@@ -12,7 +12,7 @@ const REFUSALS = registerRefusals({ subject: 'Cette confession', cited: 'citée'
 /**
  * The confessions a city's communities belong to — catholic, orthodox, Church of the East, Sunni Muslim, Jewish, pagan…
  * (CMS-433) — a list the dev grows from the admin, with no code, as the importance reasons; the historian adds one
- * over MCP when a source attests it. Its form is Payload's own: a list this simple needs nothing more.
+ * by `pnpm cms:batch` when a source attests it. Its form is Payload's own: a list this simple needs nothing more.
  */
 export const Confessions: CollectionConfig = {
   slug: 'confessions',

@@ -13,7 +13,7 @@ export const PERIOD_NAME_PATH = 'periodName'
 /**
  * A sheet's name of the time is a name **of its own place** (CMS-495): the sheet of Ankara in 1100 pointing at a name
  * entered for Smyrna would write « Smyrne » over Ankara on the map, with a source that never said so. Refused at
- * save, whatever reaches the API — the form filters its choices by the place, the MCP does not.
+ * save, whatever reaches the API — the form filters its choices by the place, `pnpm cms:batch` does not.
  * @param args - Payload's hook arguments
  * @param args.data - the sheet as it will be saved, every field filled from the saved one on an update
  * @param args.req - the request, whose Payload reads the name

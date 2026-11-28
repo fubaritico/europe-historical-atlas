@@ -1,5 +1,4 @@
 import { trimmedText } from '../fields/trimmedText'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 
 import { refuseDeletingCited, refuseTrashingCited } from './claimDependants'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
@@ -35,8 +34,6 @@ export const Sources: CollectionConfig = {
   hooks: {
     // A source something still cites is never deleted from under it (CMS-454): a line would keep its quotation and
     // lose where it comes from. What cites it is changed or deleted first.
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     beforeDelete: SOURCE_CITERS.map(({ collection, field, what }) =>
       refuseDeletingCited({
         collection,

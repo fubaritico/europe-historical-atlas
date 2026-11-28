@@ -3,7 +3,6 @@ import { countryField, regionField } from '../fields/lot'
 import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 import { placeEndpoints } from '../wikidata/placeEndpoints'
 
 import { refuseDeletingCited, refuseTrashingCited } from './claimDependants'
@@ -43,8 +42,6 @@ export const Places: CollectionConfig = {
     afterChange: [retitlePlaceSheets],
     // A place a sheet or an event stands on is never deleted from under it (CMS-454): the base would empty their
     // field, and a city at a date would be a city nowhere. The sheet goes first, then the place.
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     beforeDelete: PLACE_CITERS.map(({ collection, field, what }) =>
       refuseDeletingCited({ collection, fields: [field], subject: 'Ce lieu', cited: 'cité', what })
     ),

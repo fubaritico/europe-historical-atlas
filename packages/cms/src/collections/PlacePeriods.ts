@@ -12,7 +12,6 @@ import { formatHistoricalDate } from '@europe-historical-atlas/core/time/formatH
 import { historicalDateField } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
 import { OVERLAP_PATH, overlappingSheet } from '../fields/sheetOverlap'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 
 import { COLLECTION_MESSAGES } from './i18n'
 import { refuseForeignPeriodName } from './refuseForeignPeriodName'
@@ -147,8 +146,6 @@ export const PlacePeriods: CollectionConfig = {
       'Une ville telle qu’elle est à une date : son importance sur la carte, et ce qu’en disent les sources. Le lieu lui-même (son nom, sa position) se saisit une fois, dans « Lieux ».',
   },
   hooks: {
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     beforeValidate: [refuseOverlap],
     beforeChange: [
       refuseRestoringOverBin,

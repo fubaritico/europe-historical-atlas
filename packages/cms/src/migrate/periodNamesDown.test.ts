@@ -43,7 +43,12 @@ beforeAll(async () => {
     payload,
     databaseUrl,
     new Date(),
-    await readMigrationFiles({ payload }),
+    // The base of its time, before the MCP's removal (CMS-592): that removal rebuilds the locks' relation table with its
+    // keys declared on the table, and SQLite then refuses this down's DROP COLUMN — a base past it no longer goes down
+    // this far (known-issues/cms.md)
+    (await readMigrationFiles({ payload })).filter(
+      ({ name }) => name !== '20261128_150311_mcp_removed'
+    ),
     () => []
   )
   const source = await payload.create({

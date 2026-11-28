@@ -12,7 +12,6 @@ import { CMS_COLLECTIONS } from './collections/cmsCollections'
 import { Users } from './collections/Users'
 import { brandMarkDataUri } from './components/BrandMark/utils/brandMarkDataUri'
 import { exportEndpoint } from './export/exportEndpoint'
-import { mcpAccess } from './mcp/mcpAccess'
 import { MIGRATION_DIR } from './migrate/paths'
 
 import type { Config } from 'payload'
@@ -84,9 +83,9 @@ export const BUSY_TIMEOUT_MS = 10_000
  *
  * Kept apart from `payload.config.ts`, which builds it — importing this module builds nothing (review ARCH-002), so a
  * command can build it once with one thing changed — the print of the content
- * sends Payload's log to the standard error (CARTO-456). **A new object at each call**: building runs the plugins, and
- * the MCP plugin adds its collection to the object it is given — built twice, one object refuses its own slug
- * (measured: `DuplicateCollection`, « payload-mcp-api-keys »).
+ * sends Payload's log to the standard error (CARTO-456). **A new object at each call**: building a configuration
+ * changes the object it is given, so a command that builds it twice is handed two. No plugin since CMS-592 (the MCP
+ * removed, the dev, 2026-11-28).
  * @param options - what a command changes in it
  * @param options.transactions - true for a command that writes several records as one gesture (the merge of two
  *   duplicates, CMS-509): Payload's SQLite adapter runs **no** transaction unless asked (3.92, `db-sqlite/index.ts`:
@@ -99,7 +98,7 @@ export function cmsConfig(options: { readonly transactions?: boolean } = {}): Co
     admin: adminConfig(),
     // The route « Exporter la base » calls (CMS-499)
     endpoints: [exportEndpoint],
-    // A copy: building runs the plugins, and the MCP plugin adds its collection to the list it is given
+    // A copy: building a configuration changes the list it is given
     collections: [...CMS_COLLECTIONS],
     localization: {
       locales: [
@@ -110,7 +109,6 @@ export function cmsConfig(options: { readonly transactions?: boolean } = {}): Co
       fallback: false,
     },
     i18n: { supportedLanguages: { fr, en }, fallbackLanguage: 'fr' },
-    plugins: [mcpAccess()],
     secret: required('PAYLOAD_SECRET'),
     typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
     // Migrations, never the push (CMS-276): the push asks its questions in the dev's terminal and freezes his server.

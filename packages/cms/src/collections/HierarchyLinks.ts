@@ -1,7 +1,6 @@
 import { claimLines } from '../fields/claimLines'
 import { historicalDateField } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 
 import { refuseDuplicateClaim } from './refuseDuplicateClaim'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
@@ -57,8 +56,6 @@ export const HierarchyLinks: CollectionConfig = {
   trash: true,
   admin: { useAsTitle: 'label', defaultColumns: ['label'] },
   hooks: {
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     // The label's hook first: it empties the suzerain of a « no one » link, so the twin is looked for as stored
     beforeChange: [
       refuseRestoringOverBin,
