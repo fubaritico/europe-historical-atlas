@@ -40,6 +40,8 @@ pas on le saura très vite et on reculera le ticket »). **Le MCP du CMS n'exist
 (`9e5cbe85`). **À lui, en attente** : `claude mcp remove cms` ; la ligne `CMS_MCP_KEY` de `.env.local` (une clé morte) ;
 vider de la corbeille la source d'essai n° 6249 « Essai cms:batch » ; **REPO-542** (« on verra », son mot).
 
+**En attente avant CARTO-588** (le dev, 28/11, 18 h) : des chaînes hiérarchiques à corriger et des territoires qui semblent manquer — les données, donc l’historien ; on reprend CARTO-588 ensuite.
+
 **▶ Ensuite, CARTO-588** (« Montrer dans l'atlas ») : sa règle est dans `files/plans/atlas/vassal-lod.md`, section
 CARTO-588 — une case par pays **de N-2 en dessous**, décochée par défaut sauf le vassal direct d'un roi dans l'empire,
 N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain montré. **Tranché le 28/11** : un souverain
