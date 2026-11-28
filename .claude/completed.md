@@ -22,17 +22,19 @@ Le détail : CARTO-580, CMS-592, CARTO-590, CARTO-591.
   rétablis ; « je change de méthode » au milieu d'un plan annoncé ; le coût du MCP jamais dit ; un `rm -rf` glissé
   dans une commande ; un `git add` dans l'index partagé avec le codeur.
 
-### 2026-11-27/28 — le codeur : les onglets de « Vérifier cette année », « chaîne hiérarchique » partout
+### 2026-11-28 — le codeur : le MCP remplacé par cms:batch, les copies automatiques coupées, CARTO-591
 
-De 23:02 à 02:50 (dans la plage 17:20 → 02:33 du journal, partagée avec l'historien). Le détail est sur les tickets.
+Plage 14:14 → 17:54 (3 h 39, 370 actions), à la suite de la nuit. Le détail est sur les tickets.
 
-- **CARTO-568** (`ccd4eaab`) : les groupes en onglets, le nombre en pastille, seul le contenu défile ; toutes les modales
-  gardent leur en-tête et leurs boutons quand le corps est long. Réglé avec lui à l'écran, capture par capture.
-- **REPO-589** (`3fa15b89`) : « vassalité » devient « hiérarchique » dans les libellés, le code et la base — la
-  collection `hierarchy-links`, migration écrite à la main, prouvée sur une copie et par un test, appliquée sur sa base.
-- **CARTO-588** : sa règle « Montrer dans l'atlas » écrite (`7b41a6d4`, `vassal-lod.md`), le glossaire ; le code reste.
-- Poussé sur son mot, CI verte (`fd3ca5e1`).
-- **Mes fautes** : des propositions en trop sur CARTO-588 (un geste « à partir de N » deux fois) quand il voulait
-  être écouté ; un commit sur l'arbre où tourne le CMS, qui a cassé les maillons jusqu'à la migration ; un remplacement
-  qui a touché une citation du dev et une note de l'historien (rétablies) ; « avec toi demain » sans raison.
+- **CARTO-590** (`cfd05a9c`) : les copies `<carte>.autosave.<date>` à cocher dans *Fichier*, décochées par défaut ; la
+  carte s'enregistre toujours seule. Les anciens dossiers supprimés par lui.
+- **CMS-592** (`23cc85b4`, `5f1aefc9`) : `pnpm cms:batch essai|ecrire` remplace le MCP, sur son ordre (« ça vire ») —
+  un fichier, une commande, tous les contrôles du CMS, pas de jeton (pas de porte réseau, dit et accepté). Le MCP retiré,
+  la table de sa clé supprimée par une migration prouvée sur une copie, montée et descente, puis appliquée.
+- **CARTO-591** (`ecfe82d1`) : un pays sans Wikidata relié par son territoire du CMS, partout ; dans le filtre de
+  `{Cities}`, chaque ville sous une case, lue par les comptes et le filtre. L'export refait par l'historien (`00aa3a16`).
+- Les scripts du manifeste par sections ; le Cartographe du port 5180 coupé sur son ordre ; poussé, CI verte.
+- **Mes fautes** : un essai qui a écrit dans sa vraie base (`payload run` avale `--essai`) — la source n° 6249, à la
+  corbeille ; « ne pas offrir la case à un souverain », du jargon ; un refus inventé pour un cas que l'interface ne
+  permet pas ; deux tickets mis « à valider » quand le test est à moi ; un `cd` dans une sous-commande.
 
