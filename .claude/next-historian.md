@@ -37,10 +37,20 @@ du groupe de Claude) et `serve.py` 8769 tournent encore pour qu'il regarde.
   Silésie ; Rethel-Mouzon à la Champagne et à Reims ; Kopčany à la Hongrie ; Chioggia à Venise ; Ravenne-Cervia au pape
   (lecture de la base). Hadeln (406 km² sous personne) à la Saxe ; 21 lanières et 112 bouts rattachés au plus grand voisin.
 
+**Puis, sur son mot (« tu dois finir le Saint-Empire »)** : **tous les vassaux de l'Empire de la base sont dessinés** —
+31 sur les communes de leurs propres fiches (`a-*` : Worms, le Palatinat, Juliers, Katzenelnbogen, Sarrebruck, Bitche,
+Dabo, Vianden, Looz, Are, Prüm, Werden, Lorsch, Dortmund, Constance, Saint-Gall, Reichenau, Oettingen, le burgraviat de
+Nuremberg, Dollnstein, Berchtesgaden, Plain, le haut Pinzgau, Bogen, Leuchtenberg, l'Egerland, Schwerin, Ratzebourg,
+Besançon, Béthune et Guînes ; la Poméranie en cadre, sous le Danemark, sans Rügen), et 9 sans fiche sur la commune de
+leur siège (`s-*`, de mémoire : Tübingen, Vaudémont, Hückeswagen, les évêchés de Meissen, Brandebourg, Havelberg,
+Ratzebourg, Olomouc, Prague). Seul reste le comté palatin de Saxe, tenu par le landgrave de Thuringe (doublon). Les
+titres de 1100 sans date de fin (Ostmark, duché de Pologne, marche du Nord, Thuringe 367) comptaient vivants en 1200
+dans mon outil : corrigé. Villes en alerte : **974**.
+
 **Erreurs relevées, à reprendre avec lui** (aucune n'est grave pour l'atlas — cadres, pas encore de couleurs) :
 1. Haute-Franconie : Hof, Wunsiedel, Kronach à la Thuringe, Coburg et Lichtenfels à Henneberg — le Regnitzland et Kronach
    (Bamberg) sont à refaire.
-2. 129 fiches « au roi » (royaume de Germanie) tombent dans des cadres de duchés : villes royales à mettre en enclaves ou
+2. 88 fiches « au roi » (royaume de Germanie) tombent dans des cadres de duchés : villes royales à mettre en enclaves ou
    non — sa décision (seules 13 le sont).
 3. 330 fiches « incomplètes » : surtout en Italie (60), Arles (52), Milan (24) — des maillons manquent en base (communes
    sans suzerain), pas une faute de dessin ; à saisir après la migration « hierarchy-links ».
