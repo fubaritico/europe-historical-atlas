@@ -2,6 +2,20 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-11-27/28 — le codeur : les onglets de « Vérifier cette année », « chaîne hiérarchique » partout
+
+De 23:02 à 02:50 (dans la plage 17:20 → 02:33 du journal, partagée avec l'historien). Le détail est sur les tickets.
+
+- **CARTO-568** (`ccd4eaab`) : les groupes en onglets, le nombre en pastille, seul le contenu défile ; toutes les modales
+  gardent leur en-tête et leurs boutons quand le corps est long. Réglé avec lui à l'écran, capture par capture.
+- **REPO-589** (`3fa15b89`) : « vassalité » devient « hiérarchique » dans les libellés, le code et la base — la
+  collection `hierarchy-links`, migration écrite à la main, prouvée sur une copie et par un test, appliquée sur sa base.
+- **CARTO-588** : sa règle « Montrer dans l'atlas » écrite (`7b41a6d4`, `vassal-lod.md`), le glossaire ; le code reste.
+- Poussé sur son mot, CI verte (`fd3ca5e1`).
+- **Mes fautes** : des propositions en trop sur CARTO-588 (un geste « à partir de N » deux fois) quand il voulait
+  être écouté ; un commit sur l'arbre où tourne le CMS, qui a cassé les maillons jusqu'à la migration ; un remplacement
+  qui a touché une citation du dev et une note de l'historien (rétablies) ; « avec toi demain » sans raison.
+
 ### 2026-11-27/28 — l'historien : l'Empire de 1200 en cadres, ton ordre de travail dans la skill
 
 Plage 22:34 → 00:45 (dans celle de 17:20, partagée avec le codeur), au journal. Le détail : CARTO-580, 585, 586, 587, 588.

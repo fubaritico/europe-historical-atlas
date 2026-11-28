@@ -32,35 +32,31 @@ le tableau** (le dev, 24/11). **Depuis le 27/11 au soir : tout dans `main`, plus
 **Le plan d'autonomie de 1200** : `files/plans/historian/autonomy-and-1200.md` (ma part au § 5). **Attendent sa décision**
 (§ 7) : le commit d'export allégé (point a) et la suppression des pays et des personnes ouverte à l'historien (point d).
 
-## ▶ ON REPREND ICI — le 28/11, 03 h, après REPO-589 ; ensuite CARTO-588
+## ▶ ON REPREND ICI — le 28/11, 18 h, après CMS-592 et CARTO-591 ; ensuite CARTO-588
 
-**Poussé le 28/11, CI verte sur ses huit jobs** (`fd3ca5e1`) : les onglets de « Vérifier cette année » (CARTO-568,
-`ccd4eaab`, vus et validés par lui à l'écran), REPO-589 (`3fa15b89`) et le plan de CARTO-588 (`7b41a6d4`).
-**REPO-589 est fini** : « chaîne hiérarchique » partout, les libellés, le code, la base. La collection du CMS
-`vassal-links` est devenue `hierarchy-links`, migration appliquée sur sa base la nuit du 28/11 (copie dans
-`packages/cms/.backups/`). Les outils MCP de l'historien sont `*HierarchyLinks` à sa prochaine session. Le vassal et le
-suzerain gardent leur nom : ce sont des rôles. **Reste au tableau** : passer REPO-589 et CARTO-568 en « Fait ». Jira m'a
-refusé le passage par le mode automatique, deux fois (REPO-542 aussi) : à lui de cliquer, ou de m'autoriser
-`mcp__atlassian__transitionJiraIssue`.
+**Poussé le 28/11, CI verte** (`ecfe82d1`) : CARTO-590, CMS-592 et CARTO-591, tous en « Fait » (le dev : « si ça marche
+pas on le saura très vite et on reculera le ticket »). **Le MCP du CMS n'existe plus** : l'historien écrit par
+`pnpm cms:batch essai|ecrire <fichier.json>` (`packages/cms/README.md`), ses skills et agents y sont passés
+(`9e5cbe85`). **À lui, en attente** : `claude mcp remove cms` ; la ligne `CMS_MCP_KEY` de `.env.local` (une clé morte) ;
+vider de la corbeille la source d'essai n° 6249 « Essai cms:batch » ; **REPO-542** (« on verra », son mot).
 
-**▶ Ensuite, CARTO-588** (« Montrer dans l'atlas », l'ordre du dev) : sa règle est dans
-`files/plans/atlas/vassal-lod.md`, section CARTO-588 — une case par pays de N-2 en dessous, décochée par défaut sauf le
-vassal direct d'un roi dans l'empire, N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain
-montré. **Pas de geste « cocher à partir de N »** (il l'a refusé net). **La forme lue dans le code** : le repli à un seul
-endroit, `core/data/yearManifest.authoredYearRegions` (le chemin de l'atlas et du build, pas du Cartographe) ; les
-contours du caché passent au suzerain montré (deux contours d'un même pays ne tracent pas de frontière,
-`derivedBorders.labelOf`), la bande des vassaux mesure déjà l'union d'un royaume (`pipeline/vassalBands`) ; l'atlas garde
-l'année entière pour le futur mode focus. Le champ `showInAtlas` optionnel, comme `shortName`. **À trancher avec lui
-avant de l'écrire** : un pays caché sans suzerain montré (un souverain décoché à la main dans un fichier) — je
-proposerais de ne pas offrir la case à un souverain, et que le repli refuse l'année s'il en rencontre un. L'essai : la
-1200 de l'historien (arbre `CARTO-580`), où La Marck est le seul N-2.
+**▶ Ensuite, CARTO-588** (« Montrer dans l'atlas ») : sa règle est dans `files/plans/atlas/vassal-lod.md`, section
+CARTO-588 — une case par pays **de N-2 en dessous**, décochée par défaut sauf le vassal direct d'un roi dans l'empire,
+N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain montré. **Tranché le 28/11** : un souverain
+et ses N-1 n'ont pas de case (toujours montrés), et **aucun refus** — le contributeur décide, le code suit (son mot :
+« pourquoi il y aurait une erreur »). **Pas de geste « cocher à partir de N »**. **La forme lue dans le code** : le repli
+à un seul endroit, `core/data/yearManifest.authoredYearRegions` ; les contours du caché passent au suzerain montré
+(`derivedBorders.labelOf`), la bande des vassaux mesure déjà l'union (`pipeline/vassalBands`) ; l'atlas garde l'année
+entière pour le futur mode focus ; le champ `showInAtlas` optionnel, comme `shortName`. **L'essai** : la `1200` de
+`main` (l'Empire seul, 141 vassaux sur plusieurs rangs, non commitée, à l'historien) — la lire, jamais l'écrire.
 
-**Leçon de la nuit** (mémoire `a-commit-on-main-reloads-the-cms`) : le CMS tourne sur l'arbre de `main` et recharge le
-code à chaud — un changement de collection commité sans sa migration appliquée casse le serveur en marche.
+**Les leçons du jour** : `payload run` avale tout `--drapeau` (`known-issues/cms.md`) ; deux sessions sur `main`
+partagent l'index git — commiter par `git commit -- <chemins>`, jamais un `git add` large ; sous zsh, une liste en
+variable se découpe par `${=F}`.
 
 **Toujours en attente** : le rangement de l'arbre `CMS-225` (4 fichiers non commités, ma proposition d'un patch puis du
 retrait, son oui avant) ; **ATLAS-522** (la navigation par siècle et `packages/atlas/src/ui/styles/README.md`) ;
-DESIGN-558 (`HANDOFF-from-fubaritico-ds.md` à recopier sur le ticket). **À valider par lui** : REPO-542, CARTO-584.
+DESIGN-558 (`HANDOFF-from-fubaritico-ds.md` à recopier sur le ticket). **À valider par lui** : REPO-542.
 **En haut d'« À faire »** : CORE-486, CMS-441, CARTO-336. **Prioritaire, à lui proposer** : ATLAS-527, le crédit
 Cliopatria sur l'atlas. **L'interface de l'atlas** (ATLAS-329) : ATLAS-520, 521, 522, la frise (ATLAS-358).
 
