@@ -17,14 +17,25 @@ and the MCP endpoint to the local network.
 `packages/cms/.env` (ignored by git) must hold `DATABASE_URL` (the SQLite file, `file:./cms.db`) and `PAYLOAD_SECRET`;
 the server refuses to start without either.
 
-| command, from the root                                          | what it does                                                                 |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev:cms`                                                  | the admin and the API on port 3100                                           |
-| `pnpm export:content`                                           | writes the content the atlas reads, then reload the atlas                    |
-| `pnpm cms:merge <collection> <kept> <merged away>`              | merges two duplicates: every citation moved, the other to the bin (CMS-509)  |
-| `pnpm cms:schema`                                               | writes the schema map, `files/plans/contribution/schema.md` (CMS-280)        |
-| `pnpm --filter @europe-historical-atlas/cms generate:types`     | after a field change: `src/payload-types.ts`, committed as Payload writes it |
-| `pnpm --filter @europe-historical-atlas/cms generate:importmap` | after a new admin component: `src/app/(payload)/admin/importMap.js`          |
+| command, from the root                                          | what it does                                                                        |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `pnpm dev:cms`                                                  | the admin and the API on port 3100                                                  |
+| `pnpm export:content`                                           | writes the content the atlas reads, then reload the atlas                           |
+| `pnpm cms:merge <collection> <kept> <merged away>`              | merges two duplicates: every citation moved, the other to the bin (CMS-509)         |
+| `pnpm cms:batch essai\|ecrire <file.json>`                      | a file of operations — find, create, update, bin — on a copy, or for real (CMS-592) |
+| `pnpm cms:schema`                                               | writes the schema map, `files/plans/contribution/schema.md` (CMS-280)               |
+| `pnpm --filter @europe-historical-atlas/cms generate:types`     | after a field change: `src/payload-types.ts`, committed as Payload writes it        |
+| `pnpm --filter @europe-historical-atlas/cms generate:importmap` | after a new admin component: `src/app/(payload)/admin/importMap.js`                 |
+
+**`pnpm cms:batch`** — the historian's entry in one run, in place of the MCP (CMS-592). The file is
+`{ "operations": [ … ] }`; each is `{ "op": "find" | "create" | "update" | "trash", "collection": …, "ref"?: … }` with,
+by gesture, `where`/`limit`/`page`/`sort`/`depth`/`trash`, `data` and `match` (a filter, or `false`), or `id`. A later
+operation cites an earlier one's id as `{ "$ref": "<its ref>" }`. A creation is looked for first — a source by `url`, a
+place, a person or a territory by `wikidata`, a sheet by its place and the year its date starts. **The mode is a word,
+never a flag** — `payload run` keeps every `--flag` for itself, and an `--essai` swallowed so wrote the real base once.
+`essai` runs on a private copy; `ecrire` copies the base into `.backups/` first. `rythme=<n>` sets the operations a second
+(20); `resultat=<path>` where the result goes (beside the file). An unknown field, a `deletedAt` written by hand, and a
+register sent to the bin are refused; a refusal never stops the run.
 
 **`pnpm seed:cms` writes into whatever base `DATABASE_URL` names** — never run it against a base that holds real
 content.
