@@ -12,7 +12,8 @@ export interface MenuItemProps {
 /**
  * One command of an open menu: its name, and its keys at the row's end — announced through `aria-keyshortcuts`, the
  * glyphs hidden from a screen reader, which would spell them out. Greyed with `aria-disabled`, so it is still read.
- * Reached by the arrows only, as a menu's items are (`tabIndex` −1).
+ * Reached by the arrows only, as a menu's items are (`tabIndex` −1). A choice on or off (`checked`) is a
+ * `menuitemcheckbox`, its tick drawn before its name.
  * @param props - the command and the press
  * @param props.command - the command
  * @param props.onClick - its press
@@ -23,7 +24,8 @@ export function MenuItem({ command, onClick }: MenuItemProps) {
   return (
     <button
       type="button"
-      role="menuitem"
+      role={command.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+      {...(command.checked === undefined ? {} : { 'aria-checked': command.checked })}
       tabIndex={-1}
       data-entry={command.id}
       aria-disabled={!command.enabled}
@@ -31,6 +33,11 @@ export function MenuItem({ command, onClick }: MenuItemProps) {
       className="menu-bar__item"
       onClick={onClick}
     >
+      {command.checked !== undefined && (
+        <span className="menu-bar__check" aria-hidden="true">
+          {command.checked ? '✓' : ''}
+        </span>
+      )}
       <span className="menu-bar__label">{command.label}</span>
       {command.keys !== null && (
         <kbd className="menu-bar__keys" aria-hidden="true">

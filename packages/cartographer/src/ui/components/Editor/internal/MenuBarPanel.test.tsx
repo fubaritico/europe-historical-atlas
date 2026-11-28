@@ -107,6 +107,29 @@ describe('MenuBarPanel', () => {
   })
 
   describe('variants', () => {
+    // The dev, 2026-11-28: the autosave copies on or off, from Fichier.
+    it('ticks and unticks the autosave copies in the store from Fichier', async () => {
+      const shared = store()
+      const { user } = mount(shared)
+      const toggle = async () => {
+        await user.click(screen.getByRole('menuitem', { name: 'File' }))
+        await user.click(
+          screen.getByRole('menuitemcheckbox', { name: 'Keep a copy at each opening' })
+        )
+      }
+      await toggle()
+      expect(shared.getState().keepAutosaveCopies).toBe(true)
+      await user.click(screen.getByRole('menuitem', { name: 'File' }))
+      expect(
+        screen
+          .getByRole('menuitemcheckbox', { name: 'Keep a copy at each opening' })
+          .getAttribute('aria-checked')
+      ).toBe('true')
+      await user.keyboard('{Escape}')
+      await toggle()
+      expect(shared.getState().keepAutosaveCopies).toBe(false)
+    })
+
     it('lights Paste polities as soon as a copy is held, with no other change in the store', async () => {
       const shared = store()
       const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100')

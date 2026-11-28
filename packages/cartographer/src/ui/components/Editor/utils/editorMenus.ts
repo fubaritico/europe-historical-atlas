@@ -34,14 +34,15 @@ function mapOpenEntries(
 
 /**
  * The *Fichier* menu: a new map and *Open…* (CARTO-536), which act on the start screen too, then the gestures of the
- * map open — Illustrator's order. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
- * @param mapOpen - whether a map is open, or the start screen is up
+ * map open — Illustrator's order — and last the choice of the autosave copies (the dev, 2026-11-28), a preference of
+ * the tool that acts with no map open too. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
+ * @param state - whether a map is open, and whether the autosave copies are kept
  * @param gestures - what they do
  * @param words - the words and the keys
  * @returns the menu
  */
 function fileMenu(
-  mapOpen: boolean,
+  state: Pick<EditorMenuState, 'mapOpen' | 'keepAutosaveCopies'>,
   gestures: EditorMenuGestures,
   words: EditorMenuWords
 ): MenuDefinition {
@@ -67,7 +68,17 @@ function fileMenu(
         onChoose: gestures.onOpen,
       },
       { kind: 'separator', id: 'maps' },
-      ...mapOpenEntries(mapOpen, gestures, words),
+      ...mapOpenEntries(state.mapOpen, gestures, words),
+      { kind: 'separator', id: 'autosave' },
+      {
+        kind: 'command',
+        id: 'keepAutosaveCopies',
+        label: action('keepAutosaveCopies'),
+        keys: null,
+        enabled: true,
+        checked: state.keepAutosaveCopies,
+        onChoose: gestures.onToggleAutosaveCopies,
+      },
     ],
   }
 }
@@ -199,5 +210,5 @@ export function editorMenus(
 ): MenuDefinition[] {
   const edit = editMenu(state, gestures, words)
   // No map, nothing to edit: Édition greyed whole, never hidden (the dev's table, CARTO-535).
-  return [fileMenu(state.mapOpen, gestures, words), ...(state.mapOpen ? [edit] : greyed([edit]))]
+  return [fileMenu(state, gestures, words), ...(state.mapOpen ? [edit] : greyed([edit]))]
 }

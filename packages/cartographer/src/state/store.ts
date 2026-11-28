@@ -6,6 +6,7 @@ import { createClipboardSlice } from './clipboardSlice'
 import { createEditionSlice } from './editionSlice'
 import { createLayersSlice } from './layersSlice'
 import { createPanelsSlice } from './panelsSlice'
+import { createSavingSlice } from './savingSlice'
 import { createToolSlice } from './toolSlice'
 import { createViewportSlice } from './viewportSlice'
 
@@ -14,6 +15,7 @@ import type { ClipboardSlice } from './clipboardSlice'
 import type { EditionDeps, EditionSlice } from './editionSlice'
 import type { LayersSlice } from './layersSlice'
 import type { PanelsSlice } from './panelsSlice'
+import type { SavingSlice } from './savingSlice'
 import type { ToolSlice } from './toolSlice'
 import type { ViewportDeps, ViewportSlice } from './viewportSlice'
 
@@ -48,7 +50,8 @@ export type CartographerStore = EditionSlice &
   LayersSlice &
   CitiesSlice &
   PanelsSlice &
-  ClipboardSlice
+  ClipboardSlice &
+  SavingSlice
 
 /**
  * What the store needs from the composition root, **one entry per slice that has dependencies**.
@@ -81,6 +84,7 @@ export function createCartographerStore(deps: CartographerStoreDeps) {
       ...createCitiesSlice(...a),
       ...createPanelsSlice(...a),
       ...createClipboardSlice(...a),
+      ...createSavingSlice(...a),
     }))
   )
 }

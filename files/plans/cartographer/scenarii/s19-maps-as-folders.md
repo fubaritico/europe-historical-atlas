@@ -200,6 +200,24 @@ Scenario: the page is saved automatically, as a map of years/
 > (`yearSession.saveSilently`); the autosave copies stay. A save already running is left to finish; a failure, the map
 > changed on disk included, is said once by the automatic save's alarm, and nothing asks. **Not walked yet.**
 
+> **Changed 2026-11-28, on the dev's word** (*« il faut couper ce truc de snapshot, ça ne nous sert à rien dans notre
+> cas »*, then *« tu peux rendre activable, désactivable »*): the copies `<map>.autosave.<date>` are **off by default**,
+> ticked in *Fichier › Garder une copie à chaque ouverture*, the choice kept by the browser
+> (`state/keepAutosaveCopies.ts`). The map open is still saved at each pause. The scenarios below about the copy hold
+> while it is ticked. **Not walked yet.**
+
+Scenario: with the copies off, the map open alone is saved
+  Given « Garder une copie à chaque ouverture » is unticked, as at first
+  When I place an anchor and wait two seconds
+  Then years/1100/ holds the page with that anchor
+  And no folder 1100.autosave.<date>/ is written
+
+Scenario: the copies ticked, the next pause writes one
+  Given the copies are off and I place an anchor
+  When I tick « Garder une copie à chaque ouverture » in Fichier and place another anchor
+  Then years/1100.autosave.<time of opening>/ is written at the next pause
+  And the choice is still ticked after a reload
+
 Scenario: one folder per opening, not one per gesture
   Given 1100 was opened at 19:05:12
   When I draw for an hour, pausing now and then

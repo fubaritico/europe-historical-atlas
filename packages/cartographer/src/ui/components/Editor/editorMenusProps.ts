@@ -17,6 +17,8 @@ export interface EditorMenuState {
   canCopy: boolean
   /** The one paste, named after what the clipboard holds (`ui/utils/pasteCommand`). */
   paste: PasteCommand
+  /** Whether the automatic save also writes the copy `<map>.autosave.<date>` (2026-11-28). */
+  keepAutosaveCopies: boolean
 }
 
 /** What the menus' commands do. */
@@ -45,6 +47,8 @@ export interface EditorMenuGestures {
   onSelectAll: () => void
   /** Copy the polity selected's sheet alone. */
   onCopySheet: () => void
+  /** « Garder une copie à chaque ouverture »: tick or untick the autosave copies (2026-11-28). */
+  onToggleAutosaveCopies: () => void
 }
 
 /** The words and the keys the menus are written with. */
