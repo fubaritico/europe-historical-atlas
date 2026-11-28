@@ -460,3 +460,27 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   another map. A well-formed name with no folder opens nothing, saving blocked, said in the alarm (`noSuchMap`). Only
   _Open…_ and _Save as…_ write the address. **Severity: cosmétique.**
   **Closed 2026-11-25 (CARTO-536)**: the address names no map any more — the dev: « je veux plus de variables d'URL ».
+
+## Closed 2026-11-28 — the CMS's MCP removed (CMS-592)
+
+- **L'outil MCP `updateTitles` ne décrit pas le champ `sovereign`** (16/11, rapporté par l'historien) : le serveur
+  l'accepte, mais un agent qui lit la description ne sait pas qu'il existe. Remède : regarder comment le greffon MCP de
+  Payload dérive ses descriptions (relance du CMS, ou description à la main). **Sévérité : à savoir.**
+  **Closed 2026-11-28 (CMS-592)**: the MCP is removed, replaced by `pnpm cms:batch`.
+- **A Claude session keeps the CMS's MCP tools as it read them at its start** (2026-11-23): Claude Code refreshes a
+  server's tools only when the server sends `list_changed` (code.claude.com/docs/en/mcp, « Dynamic tool updates »), and
+  Payload's MCP never does — it is built per request by `mcp-handler` (`plugin-mcp/dist/mcp/getMcpHandler.js`) and holds
+  no stream. A field added to a collection is therefore unknown to a session already open: the historian's
+  `createPeople` refused every person for lack of `otherNames`, which its tool did not offer. **The rule** (the dev:
+  _"why do I have to deal with this"_): **the coder changes a collection's fields while no historian session runs**, or
+  says the change before the next one starts — a new session reads the new tools. A session already open cannot reconnect itself (`/mcp` is the dev's), and the dev no longer does it (2026-11-23): the
+  historian works around it until his next session — the CMS restarted by the coder, a record the stale tool cannot
+  carry is kept aside. **Severity: gênant.**
+  **Closed 2026-11-28 (CMS-592)**: the MCP is removed, replaced by `pnpm cms:batch`.
+- **A key of the MCP plugin does not open Payload's REST API** (2026-11-25, CARTO-498): Payload 3.92 registers an API-key
+  strategy for every auth collection **except** `payload-mcp-api-keys` (`payload/src/index.ts`, line 975) — such a key
+  opens `/api/mcp` only; on `/api/<collection>` the request is nobody, and the default access refuses it. Proved on a
+  copy of the base. **Remedy taken**: the Cartographer acts with the CMS's own session (CARTO-535), « Ajouter au CMS »
+  too since 2026-11-26 (CARTO-498) — `CMS_API_KEY` in `packages/cartographer/.env` is read by nothing any more.
+  **Severity: à savoir.**
+  **Closed 2026-11-28 (CMS-592)**: the MCP is removed, replaced by `pnpm cms:batch`.

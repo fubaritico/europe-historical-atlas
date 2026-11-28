@@ -6,6 +6,7 @@ import { sql } from '@payloadcms/db-sqlite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { down, up } from '../migrations/20261128_010000_hierarchy_links'
+import { down as downMcp } from '../migrations/20261128_150311_mcp_removed'
 
 import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-sqlite'
 import type { Payload } from 'payload'
@@ -129,6 +130,8 @@ describe('hierarchy links, the rename', () => {
       expect(await count(sql`PRAGMA foreign_keys`)).toBe(1)
 
       await payload.db.drizzle.transaction(async (tx) => {
+        // The MCP's removal (CMS-592) undone first: it gives back the keys' table this rename changes
+        await downMcp({ db: tx } as unknown as MigrateDownArgs)
         await down({ db: tx } as unknown as MigrateDownArgs)
       })
       const back = [

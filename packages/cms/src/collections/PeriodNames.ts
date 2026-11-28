@@ -10,7 +10,6 @@ import { claimLines } from '../fields/claimLines'
 import { LANGUAGE_LABELS, nameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
 import { trimmedText } from '../fields/trimmedText'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 
 import { refuseDeletingCited, refuseTrashingCited } from './claimDependants'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
@@ -113,8 +112,6 @@ export const PeriodNames: CollectionConfig = {
   // CMS-508: a name removed goes to the bin, and comes back from it with « Restaurer »
   trash: true,
   hooks: {
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     // Neither deleted nor put in the bin from under a sheet that names it (CMS-508)
     beforeChange: [
       refuseRestoringOverBin,

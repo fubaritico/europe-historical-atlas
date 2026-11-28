@@ -17,7 +17,7 @@ import type { CollectionConfig } from 'payload'
 
 /**
  * The CMS's own collections, in the order the admin lists them — the one list the configuration builds, the schema map
- * draws (CMS-280) and the tests that read the whole schema walk. The MCP plugin adds its keys' collection at build.
+ * draws (CMS-280) and the tests that read the whole schema walk. No plugin adds one since CMS-592.
  */
 export const CMS_COLLECTIONS: readonly CollectionConfig[] = [
   Events,

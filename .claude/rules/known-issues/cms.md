@@ -101,11 +101,7 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   liste tient les deux bouts d'un même maillon, le crochet qui rafraîchit les maillons dépendants le réécrit deux fois à la
   fois, et l'une échoue sur un identifiant de ligne en double (16/11, titres 29 et 11). Rien de perdu (contrôlé). Remède :
   ces titres un par un ; la correction côté code reste à décider. **Sévérité : à savoir.**
-- **L'outil MCP `updateTitles` ne décrit pas le champ `sovereign`** (16/11, rapporté par l'historien) : le serveur
-  l'accepte, mais un agent qui lit la description ne sait pas qu'il existe. Remède : regarder comment le greffon MCP de
-  Payload dérive ses descriptions (relance du CMS, ou description à la main). **Sévérité : à savoir.**
-
-- **Une mise à jour MCP qui porte `lines` les remplace toutes** (16/11, historien) : `updateTitles` avec une seule ligne
+- **Une mise à jour qui porte `lines` les remplace toutes** — par `pnpm cms:batch` comme hier par le MCP (16/11, historien) : `updateTitles` avec une seule ligne
   nouvelle a effacé les deux lignes de source du titre 251 ; Payload n'a pas de versions, rien à restaurer dans la base
   (remises d'après un export du 15/11). **Remède** : lire les lignes existantes et les renvoyer avec la nouvelle.
   **Sévérité : bloquant pour les sources quand ça arrive.**
@@ -114,20 +110,14 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   travers dans la base ; (2) la région annoncée aux lecteurs d'écran de la chaîne est plus large que ses messages, et l'aide
   de la case « Souverain » n'est pas reliée à elle (outil local, courtoisie) ; (3) `refusalOf` est rangé dans
   `saveHierarchyLink.ts` alors qu'il lit tout refus de Payload. **Sévérité : cosmétique.**
-- **L'historien met à la corbeille par le MCP, et rien ne dit quelles fiches sa clé a créées** (CMS-454 le 18/11, la
-  corbeille CMS-508 le 24/11, `mcp/mcpAccess.ts`) : sa clé ne supprime plus rien ; sur les fiches de ville, les lieux,
-  les noms d'époque, les sources, les titres et les maillons (`trash: true`), il écrit `deletedAt` par l'outil de mise à
-  jour, comme l'admin. **Pourquoi pas la suppression du MCP** : son outil appelle `payload.delete`, qui efface pour de bon
-  même dans une collection à corbeille (Payload 3.92, `operations/deleteByID.ts` ; la corbeille est une mise à jour,
-  `ui/elements/DeleteDocument`). Deux refus la tiennent : ce qu'une autre fiche cite (`claimDependants.refuseTrashingCited`,
-  et pour la suppression définitive `refuseDeletingCited`, qui compte aussi les fiches déjà à la corbeille), et une mise à
-  la corbeille par filtre (`mcp/refuseBulkRemoval.ts`). La sortie se fait dans l'ordre inverse : une fiche ne revient pas
-  tant que ce qu'elle cite est encore à la corbeille (`refuseRestoringOverBin`, lu dans les champs mêmes) — Payload
-  peuple une relation vers la corbeille comme une fiche vivante (`collections/dataloader.ts`), l'export la porterait ; et
-  un lieu dont le double au même Wikidata est à la corbeille est renvoyé à « Restaurer » (`refuseBinnedTwin` : l'index
-  unique de la base compte la corbeille). **Pas tenu** : un modèle peut mettre à la corbeille une fiche
-  saisie par le dev — il la restaure dans l'admin. **Remède si ça mord** : un champ « créé par » (une migration).
-  **Sévérité : à savoir.**
+- **L'historien met à la corbeille par `pnpm cms:batch`, et rien ne dit quelles fiches il a créées** (CMS-454 le 18/11,
+  la corbeille CMS-508 le 24/11, le MCP remplacé par la commande CMS-592 le 28/11) : la commande ne supprime rien ; sur
+  les fiches de ville, les lieux, les noms d'époque, les sources, les titres et les maillons, son geste `trash` écrit
+  `deletedAt` comme l'admin, une fiche à la fois par son numéro. Ce qu'une autre fiche cite est refusé
+  (`claimDependants.refuseTrashingCited`, `refuseDeletingCited`) ; la sortie se fait dans l'ordre inverse
+  (`refuseRestoringOverBin`) ; un lieu dont le double au même Wikidata est à la corbeille est renvoyé à « Restaurer »
+  (`refuseBinnedTwin`). **Pas tenu** : la commande peut mettre à la corbeille une fiche saisie par le dev — il la restaure
+  dans l'admin. **Remède si ça mord** : un champ « créé par » (une migration). **Sévérité : à savoir.**
 - **La fiche d'une ville n'a pas de bouton « Supprimer »** (24/11, CMS-508) : sa vue d'édition est la nôtre
   (`CitySheetView`), sans les actions de Payload. La corbeille passe par la liste (cocher, « Supprimer » qui déplace à la
   corbeille), puis l'onglet « Corbeille » et « Restaurer » — essayé sur une copie. **Sévérité : cosmétique.**
@@ -144,10 +134,10 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   partir sans transaction. **Pour le serveur** : décision à prendre si un geste à moitié fait apparaît — des transactions
   pour tout le CMS veulent un verrou d'écriture par requête, à mesurer avec les agents qui écrivent en parallèle.
   **Sévérité : à savoir.**
-- **Les quatre registres ont leur corbeille, et le MCP n'y met rien** (24/11, CMS-509) : territoires, personnes,
+- **Les quatre registres ont leur corbeille, et `pnpm cms:batch` n'y met rien** (le MCP avant le 28/11) (24/11, CMS-509) : territoires, personnes,
   confessions et raisons d'importance ont `trash: true` ; ce qui les cite est lu dans le schéma (`schemaCiters`), pour
   leurs refus (`registerRefusals`) comme pour la fusion — une maison qui nomme son fondateur compte, ce que l'ancienne liste
-  des seuls titres ratait. Par le MCP, une fiche de registre ne va pas à la corbeille (`registerRefusals`) : les retirer
+  des seuls titres ratait. Par la commande, une fiche de registre ne va pas à la corbeille (`batch/batchFile.TRASHABLE`, refusée à la lecture du fichier) : les retirer
   reste au dev, ou à `pnpm cms:merge`, tant qu'il n'a pas ouvert ce geste à l'historien
   (`files/plans/historian/autonomy-and-1200.md` § 7 d). **Sévérité : à savoir.**
 - **A record without its English line is refused at its next save** (2026-11-23, CMS-495): English is required on
@@ -166,15 +156,6 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   base in `.claude/worktrees/coder/packages/cms/` and migrated it, leaving the dev's base as it was — caught by the
   counts, the stray file removed. **Remedy**: always pass `DATABASE_URL=file:<absolute path>` to a command of the CMS
   run outside `main`'s tree. **Severity: worth knowing.**
-- **A Claude session keeps the CMS's MCP tools as it read them at its start** (2026-11-23): Claude Code refreshes a
-  server's tools only when the server sends `list_changed` (code.claude.com/docs/en/mcp, « Dynamic tool updates »), and
-  Payload's MCP never does — it is built per request by `mcp-handler` (`plugin-mcp/dist/mcp/getMcpHandler.js`) and holds
-  no stream. A field added to a collection is therefore unknown to a session already open: the historian's
-  `createPeople` refused every person for lack of `otherNames`, which its tool did not offer. **The rule** (the dev:
-  _"why do I have to deal with this"_): **the coder changes a collection's fields while no historian session runs**, or
-  says the change before the next one starts — a new session reads the new tools. A session already open cannot reconnect itself (`/mcp` is the dev's), and the dev no longer does it (2026-11-23): the
-  historian works around it until his next session — the CMS restarted by the coder, a record the stale tool cannot
-  carry is kept aside. **Severity: gênant.**
 - **The « + » of « Nom d'époque » is ours, a copy of Payload's** (2026-11-23, CMS-495): Payload's own « + »
   (`elements/AddNewRelation`, 3.92) hands its drawer no initial data, so `CitySheet/internal/PrefilledAddNew.tsx` stands in
   its place to open the drawer on the sheet's place. It copies Payload's classes (`relationship-add-new*`,
@@ -198,9 +179,18 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   2026-11-23). Also left: its two writes pass their data `as never`, Payload's generated row type requiring the fields a
   condition hides (population on a holder line); a field renamed in `PlacePeriods` shows only as a city « failed ».
   **Severity: worth knowing.**
-- **A key of the MCP plugin does not open Payload's REST API** (2026-11-25, CARTO-498): Payload 3.92 registers an API-key
-  strategy for every auth collection **except** `payload-mcp-api-keys` (`payload/src/index.ts`, line 975) — such a key
-  opens `/api/mcp` only; on `/api/<collection>` the request is nobody, and the default access refuses it. Proved on a
-  copy of the base. **Remedy taken**: the Cartographer acts with the CMS's own session (CARTO-535), « Ajouter au CMS »
-  too since 2026-11-26 (CARTO-498) — `CMS_API_KEY` in `packages/cartographer/.env` is read by nothing any more.
-  **Severity: à savoir.**
+- **La base ne redescend plus avant `period_names` (21/11) une fois passé le retrait du MCP** (28/11, CMS-592) : la
+  migration `20261128_150311_mcp_removed` reconstruit les tables de relations des verrous et des préférences (la forme
+  que Payload génère), qui déclarent alors leurs clés sur la table ; la descente écrite à la main de `period_names`
+  (`ALTER TABLE … DROP COLUMN period_names_id`) est refusée par SQLite sur une telle table. Sans effet au quotidien : on
+  ne redescend jamais si loin, et les copies de `.backups/` d'avant le 28/11 le peuvent encore. Le test de cette
+  descente construit sa base sans le retrait. **Sévérité : à savoir.**
+- **`payload run` garde pour lui tout `--drapeau`** (28/11, CMS-592) : un script lancé par `payload run` ne reçoit que
+  les mots sans tiret (3.92, `bin/index.js`). Le 28/11, un `--essai` avalé a fait écrire l'essai de `cms:batch` dans la
+  vraie base (une source de test, n° 6249, mise à la corbeille aussitôt). **Remède appliqué** : les options d'une commande
+  du CMS sont des mots (`essai`, `ecrire`, `rythme=`), et le mode est obligatoire. **Sévérité : à savoir.**
+- **Les copies de `.backups/` d'avant le 28/11 sont lisibles par tout compte de la machine** (28/11, revue SEC-001) :
+  elles portent les empreintes des mots de passe. Depuis CMS-592, `copyBase` écrit une copie `0600` dans un dossier
+  `0700` ; la copie que fait `migrate` (`migrateBase`) garde la sienne, en `0644`. Sans effet sur un Mac à un seul
+  compte. **Remède** : `chmod 700 packages/cms/.backups && chmod 600 packages/cms/.backups/*.db`, et `migrateBase` sur
+  `copyBase`. **Sévérité : cosmétique.**

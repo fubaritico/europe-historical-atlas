@@ -1,6 +1,5 @@
 import { claimLines } from '../fields/claimLines'
 import { historicalDateField } from '../fields/historicalDate'
-import { refuseBulkRemovalOverMcp } from '../mcp/refuseBulkRemoval'
 import { titleEndpoints } from '../titles/attachEndpoint'
 
 import { refreshLinksOfTitle, refuseDeletingCited, refuseTrashingCited } from './claimDependants'
@@ -44,8 +43,6 @@ export const Titles: CollectionConfig = {
   // CMS-507: the cities under its authority, attached at a year — the page's block and the historian's script.
   endpoints: titleEndpoints,
   hooks: {
-    // Over MCP, one record at a time (CMS-454).
-    beforeOperation: [refuseBulkRemovalOverMcp],
     beforeChange: [
       refuseRestoringOverBin,
       writeTitleLabel,

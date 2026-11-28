@@ -41,7 +41,7 @@ function same(path: string, value: unknown): Where {
  * (`claimDependants`) — and **not atomic**: two creations sent at once can both pass the look-up (`known-issues/cms.md`).
  * Runs after the hooks that put the claim in order, so it compares what will be stored.
  * @param identity - the collection and the fields that make a claim itself
- * @returns the hook — it throws when a twin exists, naming it; Payload says it in the admin and to the MCP
+ * @returns the hook — it throws when a twin exists, naming it; Payload says it in the admin and to `pnpm cms:batch`
  */
 export function refuseDuplicateClaim(identity: ClaimIdentity): CollectionBeforeChangeHook {
   return async ({ data, originalDoc, req }) => {

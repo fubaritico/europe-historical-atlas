@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { MCP_COLLECTIONS } from '../mcp/mcpAccess'
-
 import { Events } from './Events'
 import { PERSON_KINDS, People } from './People'
 
@@ -59,15 +57,6 @@ describe('People', () => {
         type: 'relationship',
         relationTo: 'people',
         hasMany: true,
-      })
-    })
-
-    it('is open to the MCP keys: find, create, change — never delete', () => {
-      expect(MCP_COLLECTIONS[People.slug]?.enabled).toEqual({
-        find: true,
-        create: true,
-        update: true,
-        delete: false,
       })
     })
   })

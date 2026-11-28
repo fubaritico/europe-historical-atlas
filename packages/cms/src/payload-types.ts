@@ -64,7 +64,6 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
-    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -82,7 +81,6 @@ export interface Config {
     'hierarchy-links': HierarchyLink;
     sources: Source;
     users: User;
-    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -104,7 +102,6 @@ export interface Config {
     'hierarchy-links': HierarchyLinksSelect<false> | HierarchyLinksSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
-    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -120,31 +117,13 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User | PayloadMcpApiKey;
+  user: User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
-  forgotPassword: {
-    email: string;
-    password: string;
-  };
-  login: {
-    email: string;
-    password: string;
-  };
-  registerFirstUser: {
-    email: string;
-    password: string;
-  };
-  unlock: {
-    email: string;
-    password: string;
-  };
-}
-export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -1024,174 +1003,6 @@ export interface User {
   collection: 'users';
 }
 /**
- * API keys control which collections, resources, tools, and prompts MCP clients can access
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-mcp-api-keys".
- */
-export interface PayloadMcpApiKey {
-  id: number;
-  /**
-   * The user that the API key is associated with.
-   */
-  user: number | User;
-  /**
-   * A useful label for the API key.
-   */
-  label?: string | null;
-  /**
-   * The purpose of the API key.
-   */
-  description?: string | null;
-  places?: {
-    /**
-     * Allow clients to find places.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create places.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update places.
-     */
-    update?: boolean | null;
-  };
-  placePeriods?: {
-    /**
-     * Allow clients to find place-periods.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create place-periods.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update place-periods.
-     */
-    update?: boolean | null;
-  };
-  periodNames?: {
-    /**
-     * Allow clients to find period-names.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create period-names.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update period-names.
-     */
-    update?: boolean | null;
-  };
-  sources?: {
-    /**
-     * Allow clients to find sources.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create sources.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update sources.
-     */
-    update?: boolean | null;
-  };
-  importanceReasons?: {
-    /**
-     * Allow clients to find importance-reasons.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create importance-reasons.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update importance-reasons.
-     */
-    update?: boolean | null;
-  };
-  confessions?: {
-    /**
-     * Allow clients to find confessions.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create confessions.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update confessions.
-     */
-    update?: boolean | null;
-  };
-  people?: {
-    /**
-     * Allow clients to find people.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create people.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update people.
-     */
-    update?: boolean | null;
-  };
-  territories?: {
-    /**
-     * Allow clients to find territories.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create territories.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update territories.
-     */
-    update?: boolean | null;
-  };
-  titles?: {
-    /**
-     * Allow clients to find titles.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create titles.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update titles.
-     */
-    update?: boolean | null;
-  };
-  hierarchyLinks?: {
-    /**
-     * Allow clients to find hierarchy-links.
-     */
-    find?: boolean | null;
-    /**
-     * Allow clients to create hierarchy-links.
-     */
-    create?: boolean | null;
-    /**
-     * Allow clients to update hierarchy-links.
-     */
-    update?: boolean | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-  enableAPIKey?: boolean | null;
-  apiKey?: string | null;
-  apiKeyIndex?: string | null;
-  hasAPIKey?: boolean | null;
-  collection: 'payload-mcp-api-keys';
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1270,21 +1081,12 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
-      } | null)
-    | ({
-        relationTo: 'payload-mcp-api-keys';
-        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user:
-    | {
-        relationTo: 'users';
-        value: number | User;
-      }
-    | {
-        relationTo: 'payload-mcp-api-keys';
-        value: number | PayloadMcpApiKey;
-      };
+  user: {
+    relationTo: 'users';
+    value: number | User;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1294,15 +1096,10 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user:
-    | {
-        relationTo: 'users';
-        value: number | User;
-      }
-    | {
-        relationTo: 'payload-mcp-api-keys';
-        value: number | PayloadMcpApiKey;
-      };
+  user: {
+    relationTo: 'users';
+    value: number | User;
+  };
   key?: string | null;
   value?:
     | {
@@ -1839,91 +1636,6 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-mcp-api-keys_select".
- */
-export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
-  user?: T;
-  label?: T;
-  description?: T;
-  places?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  placePeriods?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  periodNames?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  sources?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  importanceReasons?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  confessions?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  people?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  territories?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  titles?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  hierarchyLinks?:
-    | T
-    | {
-        find?: T;
-        create?: T;
-        update?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  enableAPIKey?: T;
-  apiKey?: T;
-  apiKeyIndex?: T;
-  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -12,7 +12,7 @@ pnpm dev:cms                 # http://localhost:3100/admin
 ```
 
 The server listens on this machine only (`--hostname 127.0.0.1`): Next's default, every address, would open the admin
-and the MCP endpoint to the local network.
+to the local network.
 
 `packages/cms/.env` (ignored by git) must hold `DATABASE_URL` (the SQLite file, `file:./cms.db`) and `PAYLOAD_SECRET`;
 the server refuses to start without either.
@@ -67,41 +67,19 @@ whole file is read, `sql.raw(…)` and helpers included; it is a guard, not a pr
 not seen. Once read — rewritten by hand when the data must survive — the migration says so in one line, with the
 reason: `// dangers reviewed: <why>`.
 
-## Connect Claude to it — the MCP server
+## Claude enters the base by `pnpm cms:batch`
 
-The CMS is an MCP server (`@payloadcms/plugin-mcp`) at `http://localhost:3100/api/mcp`, so a Claude Code session can
-read and enter places, cities at a date, names of the time, sources, importance reasons and confessions — **never delete**. What a key may reach is set in
-`src/mcp/mcpAccess.ts`.
-
-1. **A key**: in the admin, **MCP › API Keys**, create one. In the sidebar, tick **find, create, update** for `places`,
-   `place-periods`, `period-names`, `sources`, `importance-reasons` and `confessions`. Save, copy the key. The key acts as the account that created
-   it. A key made before 2026-11-22 lacks some of these boxes (`period-names` since that day): tick them.
-2. **Keep it out of the repository**: put it in `.env.local` at the repository root (ignored by git), as `CMS_MCP_KEY=…`.
-3. **Register it once**, in a terminal, from the repository's folder:
-
-   ```bash
-   export $(grep '^CMS_MCP_KEY=' .env.local)
-   claude mcp add --transport http cms http://localhost:3100/api/mcp --header "Authorization: Bearer $CMS_MCP_KEY"
-   ```
-
-   Claude Code keeps it in `~/.claude.json`, for this folder only (`--scope user` for every folder).
-
-4. **A new Claude session** in that folder: `/mcp` shows `cms` connected. In the session, `/enter-in-cms` is the
-   procedure for entering anything.
+The MCP server is gone since 2026-11-28 (CMS-592, the dev: « ça vire »): a Claude session writes the base by
+`pnpm cms:batch`, above — one file, one run, every check of the CMS — and `/enter-in-cms` is the procedure for entering
+anything. A session that still lists `cms` in `/mcp` was registered before: `claude mcp remove cms` once.
 
 ## When something fails
 
-| what you see                                                                                     | what it means                                                                      | what to do                                                   |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `cms` missing from `/mcp`                                                                        | the session started before `claude mcp add`; a session never rereads it            | open a new session; `claude mcp list` shows the real state   |
-| `MCP server cms already exists`                                                                  | it was registered already                                                          | nothing; check with `claude mcp list`                        |
-| ✘ _connection timed out after 30000ms_                                                           | **the server is stuck, not the key** — a wrong key is refused at once              | open `/admin`: if it hangs too, read the server's terminal   |
-| `[CMS] the base was built by the schema push and differs from the collections` at `pnpm dev:cms` | the base's schema is not the one the code describes; nothing was written           | tell the coder: the differences are listed under the message |
-| `401` with the key                                                                               | the key is wrong, or `CMS_MCP_KEY` was empty when `claude mcp add` ran             | `export` it again, `claude mcp remove cms`, add it again     |
-| an entry refused on the importance reasons or the confessions                                    | the key's **find**, **create** or **update** box for that collection is not ticked | admin › MCP › API Keys, tick the three                       |
+| what you see                                                                                     | what it means                                                            | what to do                                                   |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `[CMS] the base was built by the schema push and differs from the collections` at `pnpm dev:cms` | the base's schema is not the one the code describes; nothing was written | tell the coder: the differences are listed under the message |
 
-**A healthy server, checked without a key**: an MCP `initialize` posted to `/api/mcp` answers **401 within
-milliseconds**, and `/admin` answers 200 (a few seconds the first time, while Next compiles). No answer within 20
+**A healthy server**: `/admin` answers 200 (a few seconds the first time, while Next compiles). No answer within 20
 seconds: the server is stuck — read its terminal.
 
 The story of the stuck server (2026-11-03) and what was measured: `.claude/rules/known-issues/cms.md`.

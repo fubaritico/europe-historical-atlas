@@ -99,7 +99,7 @@ export function refuseDeletingCited(citers: Citers): CollectionBeforeDeleteHook 
 /**
  * Refuse to put in the bin a record another record still cites (CMS-508) — the same rule as its deletion, for the
  * same reason: the claim citing it would point at a record nobody sees any more. Putting in the bin is an update
- * writing `deletedAt` (Payload 3.92, `ui/elements/DeleteDocument`), in the admin as over MCP. A record already in the
+ * writing `deletedAt` (Payload 3.92, `ui/elements/DeleteDocument`), in the admin as by `pnpm cms:batch`. A record already in the
  * bin that cites it does not count: the sheet goes to the bin first, then its place.
  * @param citers - where the record is cited, and how the refusal says it
  * @returns the hook — it throws when a record cites it

@@ -1,7 +1,5 @@
 import { APIError } from 'payload'
 
-import { MCP_API } from '../mcp/refuseBulkRemoval'
-
 import { isSet } from './claimDependants'
 import { schemaCiters } from './schemaCiters'
 
@@ -115,17 +113,8 @@ export function registerRefusals(words: RegisterWords): {
         isSet((data as { deletedAt?: unknown }).deletedAt) &&
         !isSet(before.deletedAt)
       if (!trashing) return data
-      // A register is the dev's to clear (2026-11-02), opening it to the historian is his decision still to take
-      // (`files/plans/historian/autonomy-and-1200.md` § 7 d): over MCP, its records never go to the bin
-      if ((req.payloadAPI as string) === MCP_API) {
-        console.warn(`[CMS] trashing ${String(before.id)} of ${collection.slug} over MCP refused`)
-        throw new APIError(
-          `Par MCP, ${words.subject.toLowerCase()} ne se met pas à la corbeille : un doublon se fusionne (pnpm cms:merge), le reste se fait dans l’admin.`,
-          403,
-          undefined,
-          true
-        )
-      }
+      // A register sent to the bin by a model is refused by `pnpm cms:batch` itself (`batch/batchFile.TRASHABLE`,
+      // CMS-592); here, in the admin as in the command, only a cited one is
       refuseWhenCited(
         words,
         await citingRecords(req, collection.slug, before.id, false),
