@@ -1,6 +1,6 @@
 ---
 name: enter-in-cms
-description: Enter what the historian found into the CMS's base through the Payload MCP server « cms » — a source, a place, a city at a date with its holder and its source lines — searching before creating, one source per line, never deleting, then telling the code instance what was entered so it checks the base. Use whenever the dev asks to put something in the base or the CMS (« saisis », « entre-le dans la base », « mets-le dans le CMS », « tenue par », « ville à une date »), and before any MCP call to the cms server.
+description: Enter what the historian found into the CMS's base with `pnpm cms:batch` (one file of operations, one run) — a source, a place, a city at a date with its holder and its source lines — searching before creating, one source per line, never deleting, then telling the code instance what was entered so it checks the base. Use whenever the dev asks to put something in the base or the CMS (« saisis », « entre-le dans la base », « mets-le dans le CMS », « tenue par », « ville à une date »), and before any write to the base.
 metadata:
   author: europe-map
   version: "1.0"
@@ -15,43 +15,35 @@ isn't wrapped in a skill with its recommendations, you end up forgetting somethi
 
 Sources of this procedure: `files/plans/maps-1100-1200-code-and-historian.md` (the two instances),
 `files/plans/contribution/source-manager.md` (« Driven by voice »), `files/plans/evidence-system.md` (sources,
-témoins, concordance), the collections in `packages/cms/src/collections/`, and `packages/cms/src/mcp/mcpAccess.ts`
-(what the key allows). When one of them changes, this skill is updated in the same change.
+témoins, concordance), the collections in `packages/cms/src/collections/`, and `packages/cms/README.md` (« `pnpm
+cms:batch` », CMS-592: the operations, their refusals, the result file). When one of them changes, this skill is updated in the same change.
 
-## Before anything — the connection, done once by the dev
+## The channel — `pnpm cms:batch`, one file, one run (since 2026-11-28)
 
-The skill works only once Claude Code reaches the CMS's MCP server. **Check first**: the `cms` server is listed as
-connected (`/mcp`), and its tools are there. If not, **stop** and give the dev these steps, in French, one at a time:
+**The MCP server « cms » is removed** (the dev, 2026-11-28: _"it doesn't work, it eats all the tokens, so it goes;
+code at once replacement scripts that do everything in one go"_ — one agent round trip per record, ~11 000 for France
+and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), run from the repository root:
 
-1. **His CMS server runs** (`pnpm dev:cms`, port 3100) — his to start, never mine.
-2. **An API key** in the admin: menu **MCP › API Keys**, create; in the sidebar tick **find, create, update** for
-   `places`, `place-periods`, `sources`, `importance-reasons` and `confessions`; save, copy the key. If his key lacks
-   **create** or **update** for one of them, he opens it and ticks them.
-3. **The key in his own terminal**, never in the conversation: it sits in `.env.local` (ignored by git); he loads it
-   into the shell, then, from the `europe-map` folder:
-   `claude mcp add --transport http cms http://localhost:3100/api/mcp --header "Authorization: Bearer $<his variable>"`.
-   Done once: Claude Code keeps it in `~/.claude.json` for this folder (another folder, a worktree: `--scope user`).
-4. **A new Claude session** in that folder (or `/mcp` to reconnect), and `/mcp` shows `cms` connected.
+- `pnpm cms:batch essai <file.json>` — on a private copy of the base, nothing of his touched: **always first**;
+- `pnpm cms:batch ecrire <file.json>` — for real, the base copied into `packages/cms/.backups/` before writing.
+- Options in words, never `--flags` (`payload run` swallows them): `rythme=<n>` (operations a second, 20 by default),
+  `resultat=<path>` (by default `<file>.resultat.json`). A command whose first word is not `essai` or `ecrire` is refused.
 
-The key acts as the dev's account: what the historian enters appears in the admin as entered by him.
+**The file**: `{ "operations": [ … ] }`, each `{ "op": "find"|"create"|"update"|"trash", "collection": "<one of the
+ten>", "ref"?: "<name>", "locale"?: "fr"|"en" }` and, by gesture — `find`: `where`, `limit`, `page`, `sort`, `depth`
+(0 by default), `trash`; `create`: `data`, `match` (a filter, or `false`); `update`: `id`, `data`; `trash`: `id`. An id
+or a value may cite an earlier operation: `{ "$ref": "<name>" }`. **A creation searches first**: a source by `url`, a
+place, a person or a territory by `wikidata`, a sheet by `place` and `date.start.year` — one found is reused (« déjà
+là »), two found refuse the creation.
 
-### When the connection fails — from what is seen to what to do
+**What it refuses, said on the line, the rest going on**: a field the collection does not know, `deletedAt` written by
+hand (use `trash`), a person, a territory, a confession or a reason of importance put in the bin, and whatever the CMS
+refuses. **An `update` carrying `lines` replaces them all**: send the existing lines with the new one.
 
-Lived on 2026-11-03, the first time; the mechanism is in `.claude/rules/known-issues/cms.md` (« Un ajout de champ pur
-peut figer le serveur »). The same table is in `packages/cms/README.md`, for a person.
-
-| what is seen | what it means | what to do |
-| --- | --- | --- |
-| `cms` absent from `/mcp` | the session started before `claude mcp add` — a session never rereads it | a new session; `claude mcp list` in a terminal shows the truth |
-| `MCP server cms already exists` | the command was already run for this folder | nothing; `claude mcp list` |
-| ✘ *connection timed out after 30000ms* | **the CMS server is stuck, not the key** — a wrong key is refused at once | probe without a key (below); if the admin hangs too, his server's terminal holds the error |
-| `index … already exists` in his terminal | a schema push failed halfway after a field change; every request waits behind it | he stops his server; on **a copy** of `cms.db`, Payload's `pushSchema` without `apply` must list nothing; then he restarts — never a push tried on his base |
-| `401` on `/api/mcp` with the key | the key is wrong, or the variable was empty when `claude mcp add` ran | he reloads it from `.env.local`, `claude mcp remove cms`, adds it again |
-| a refusal on `importance-reasons` or `confessions` | the key's **find**, **create** or **update** box for it is not ticked | admin › MCP › API Keys, tick the three |
-
-**The probe, without a key** (it changes nothing): a `POST` of an MCP `initialize` to `http://localhost:3100/api/mcp`
-answers **401 in milliseconds** when the server is healthy; no answer in 20 s means the server is stuck. The same for
-`/admin`: 200 healthy, nothing stuck. **His server is his**: I never start, stop or restart it — a stuck one, I tell him.
+**What it says**: one line per operation (rank/total, what happened, time, time left) and the result file with every
+id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. It writes while his CMS server runs
+(a write waits up to 10 s for the base). **The files are built by script, never typed by an agent**; the check of
+`/bulk-entry` (step 8) reads the base after.
 
 ## The frame — never crossed
 
@@ -67,12 +59,13 @@ answers **401 in milliseconds** when the server is healthy; no answer in 20 s me
   dienstmannen … »), says nothing of the place: it is not a holder line, even « by district ». Found on 27/11 in 447
   sheets of 1200, all given to the king of Germany on one witness line laid in series. A district whose lord is not
   read keeps no holder — never the king, nor the sovereign, by default.
-- **Through the MCP only.** Never the seed (`pnpm seed:cms` once ran on his base), never SQL that writes, never the
-  REST API by `curl`, never a script. If the `cms` tools are absent or refused, **stop and tell the dev** — no other way in.
+- **Through `pnpm cms:batch` only.** Never the seed (`pnpm seed:cms` once ran on his base), never SQL that writes, never
+  the REST API by `curl`. Always `essai` before `ecrire`; a run that ends in refusals (exit 2) is read line by line
+  before anything else.
 - **I undo my own errors — never the dev** (the dev, 2026-11-18: _"I no longer delete your mistakes"_; CMS-454,
   `77cb1589`). A wrong value is corrected by `update`. A record that should not exist **and that I entered** is **put
   in the bin**, never deleted (CMS-508, the dev's go of 2026-11-24 — 39 sheets deleted that morning had to be put back
-  by hand): `update` it by its `id` with `deletedAt` set to the current date and time (ISO 8601). It leaves every
+  by hand): a `trash` operation by its `id` (never `deletedAt` written by hand — refused). It leaves every
   search and the export; the dev restores it, or empties the bin, in the admin — my key deletes nothing. On
   `place-periods`, `places`, `period-names`, `sources`, `titles`, `hierarchy-links` only; never a record of the dev's, nor
   one I did not create; never `people`, `territories`, `confessions`, `importance-reasons`. Two refusals to expect: one
@@ -209,8 +202,9 @@ that exists is reused (its id), never created again.
        `pnpm cities:alerts`; the coder's, `49d160db`): it compares each place's name with Wikidata's and rewrites
        `noms-a-trier.md`. A name listed there is either a name of the time (the place takes today's name, the old one
        becomes its « Nom d'époque ») or a variant to keep — said to the coder, who adds it to the kept names.
-   - `location` = **`{ "longitude": …, "latitude": … }`** — the MCP tools take an object and store Payload's
-     `[longitude, latitude]` tuple; never send the tuple. Wikidata P625 gives the latitude first: read both by name.
+   - `location` — **its form for `cms:batch` (Payload's local API) is proved by an `essai` of one place before any run**:
+     the MCP took an object `{ "longitude", "latitude" }` and stored Payload's `[longitude, latitude]` tuple; the local
+     API may take the tuple. Wikidata P625 gives the latitude first: read both by name.
    - `wikidata` = `Q` followed by digits, or nothing.
    - `existsFrom` / `existsTo` only with a source; `existsTo` empty while the place exists.
 3. **The city at a date** (`place-periods`). Search by `place` first: **one sheet per place per year** — the server
@@ -295,6 +289,6 @@ Two batches never write the same sheet at once — an update re-sends all its li
 - **A change the dev made by hand in the admin is his**: an `update` over it is said to him before it is made.
 - **He dictates by voice**: a garbled name is a dictation error — say what you understood before entering it.
 - **A city entered is not shown in the atlas** (CMS-391, 2026-11-08): « Afficher la ville dans l'atlas » (`showInAtlas`)
-  is unticked by default, and only the dev ticks it — the historian's cities serve the Cartographer's borders. The MCP
-  refuses the box (`Invalid input at showInAtlas`, measured 08/11): never try to tick it that way, say it to the dev.
+  is unticked by default, and only the dev ticks it — the historian's cities serve the Cartographer's borders. The box is his:
+  never set it in a `cms:batch` file (the MCP refused it, `Invalid input at showInAtlas`, 08/11); say it to him.
 - **Reply in French**, the records' French fields in French, never franglais.

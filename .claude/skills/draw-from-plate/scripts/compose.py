@@ -35,6 +35,7 @@ A sheet held by a neutral holder (no prince) that falls inside stops --emit unti
 A sheet whose holder has `holder` in its label must fall inside; a sheet of any other holder (not neutral) outside.
 """
 import json
+import time
 import math
 import os
 import sys
@@ -224,6 +225,14 @@ def sheets(box):
     return [r for r in rows if r[1] is not None and w <= r[1] <= e and s <= r[2] <= n]
 
 
+T0 = time.perf_counter()
+
+
+def step(what):
+    """One step of the composition said with its time — the dev, 2026-11-28: every step measured, to see what is slow."""
+    print(f'  [compose] {what} — {time.perf_counter() - T0:.1f} s', flush=True)
+
+
 def main(argv):
     """Compose, check, picture, emit."""
     spec_path = argv[1]
@@ -233,8 +242,10 @@ def main(argv):
     doc = json.load(open(mp + 'polities.json'))
     reg = {p['id']: p for p in json.load(open(mp + 'registry.json'))['polities']}
     F = fills(doc, reg)
+    step(f'1/6 map read: {len(F)} polities')
 
     surface = unary_union([piece(i, folder, spec) for i in spec['add']])
+    step(f'2/6 surface of {len(spec["add"])} pieces built')
     for i in spec.get('remove', []):
         surface = surface.difference(piece(i, folder, spec))
     lord = spec['within']
@@ -308,6 +319,7 @@ def main(argv):
             surface = unary_union([surface, bite]).buffer(0)
             print(f'  sea taken offshore: {round(bite.area * 111.32 * 111.32 * math.cos(math.radians((s_ + n_) / 2)))} km²')
     surface = surface.intersection(domain)
+    step('3/6 domain cut (suzerain, frames, sea)')
     # a polity already drawn, EXTENDED (Thuringia into the Franconian frame, 28/11): only the ground it does not hold
     # yet is planned, laid as more rings of it (no create) — placeRing carves it out of the frame
     if spec.get('extend') and own in F:
@@ -329,6 +341,7 @@ def main(argv):
                   f'{[tuple(round(v, 2) for v in Polygon(h).representative_point().coords[0]) for h in big]}')
     print(f"{spec['polity']['id']}: {len(rings)} ring(s) of {[len(r) for r in rings]} points; pieces dropped under "
           f"{spec.get('min_km2', 1)} km²: {dropped}")
+    step(f'4/6 {len(rings)} ring(s) simplified')
 
     # placeRing (CARTO-584) takes an anchor within 1 m as that anchor, and refuses two positions on one anchor: a point
     # within 1.5 m of a map anchor another point of the ring already takes, or of the point kept before it, is dropped
@@ -403,9 +416,11 @@ def main(argv):
 
     json.dump({'rings': [list(map(list, r)) for r in rings]}, open(os.path.join(folder, 'plan-ring.json'), 'w'))
     json.dump(cities, open(os.path.join(folder, 'cities.json'), 'w'), ensure_ascii=False)
+    step('5/6 witnesses checked')
     os.system(f"/Volumes/Acer/atlas-historien/outils/py {HERE}/preview.py {','.join(map(str, spec['box']))} "
               f"{folder}/plan.png --map {mp} --min-up 1e12 --lines {folder}/plan-ring.json "
               f"--cities {folder}/cities.json --px 1800 > /dev/null")
+    step('6/6 picture drawn')
     print(f'  picture: {folder}/plan.png')
     if '--emit' in argv:
         ops = ([] if spec.get('extend') else [['create', spec['polity']]]) + \
@@ -429,6 +444,7 @@ def main(argv):
                 print(f'  {t}: one ring laid again without the ground taken '
                       f'({round(poly.intersection(whole).area * 111.32 * 111.32 * math.cos(math.radians(lat)))} km²)')
         json.dump(ops, open(os.path.join(folder, 'ops.json'), 'w'))
+        step(f'ops.json written: {len(ops)} operations')
         print(f'  ops.json: {len(ops)} operations')
 
 

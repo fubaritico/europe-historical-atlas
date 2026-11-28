@@ -4,7 +4,7 @@ its remedy, in the journal he follows; the exit code is 1 when one fails. Reads 
 (removed at once) and the journal.
 
 What a script cannot check is done by the historian after it, by its own tools, and said in the journal the same way:
-the MCP « cms » (one read), the Chrome extension, and his logins to the BnF, JSTOR and Gallica (one page each).
+the Chrome extension, and his logins to the BnF, JSTOR and Gallica (one page each).
 
   python3 -I preflight.py
 """
@@ -119,7 +119,22 @@ assertions = subprocess.run(['pmset', '-g', 'assertions'], capture_output=True).
 awake = re.search(r'PreventUserIdleSystemSleep\s+1|PreventSystemSleep\s+1', assertions) is not None
 check('le Mac ne s\'endormira pas', awake, 'pour la nuit : lancer « caffeinate -dims » (je peux le lancer, avec son accord)')
 
+# The base, through the channel the entry uses (the MCP is removed, 2026-11-28): one `find` run as an `essai`, on a
+# private copy, its file and its result on the archive disk.
+probe = '/Volumes/Acer/atlas-historien/outils/cms-batch-probe.json'
+try:
+    with open(probe, 'w') as fh:
+        fh.write('{"operations": [{"op": "find", "collection": "sources", "limit": 1}]}')
+    run = subprocess.run(['pnpm', '-s', 'cms:batch', 'essai', probe, 'resultat=' + probe + '.resultat.json'],
+                         cwd=REPO, capture_output=True, text=True, timeout=180,
+                         env=dict(os.environ, PATH='%s:%s' % (NODE, os.environ.get('PATH', ''))))
+    ok, detail = run.returncode == 0, (run.stdout.strip().splitlines() or ['(rien)'])[-1][:160]
+except Exception as e:  # said as a failed check, never swallowed
+    ok, detail = False, repr(e)[:160]
+check('la base répond à pnpm cms:batch (un find, en essai)', ok,
+      'lire la sortie de « pnpm cms:batch essai » : le serveur du CMS, la base, Node 24', detail)
+
 say('CONTRÔLES : %s' % ('tout est prêt pour les étapes que vérifie un script' if not failures
                         else '%d échec(s) — %s' % (len(failures), ' ; '.join(failures))))
-say('reste à vérifier par moi : le MCP « cms » (une lecture), l\'extension Chrome, ses connexions BnF, JSTOR, Gallica')
+say('reste à vérifier par moi : l\'extension Chrome, ses connexions BnF, JSTOR, Gallica')
 raise SystemExit(1 if failures else 0)
