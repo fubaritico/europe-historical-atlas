@@ -1,6 +1,7 @@
 import { handFor } from '@europe-historical-atlas/core/data/borderHands'
 import { isRingOpen } from '@europe-historical-atlas/core/data/outlines'
 import { paintRanks } from '@europe-historical-atlas/core/data/paintOrder'
+import { isIdentified, sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
 import {
   asSeenAcrossTribes,
   isTribeEdge,
@@ -21,6 +22,7 @@ import type { BackdropFrame } from '../../viewport/projection'
 import type { Point, Viewport } from '../../viewport/viewport'
 import type { OverlapPiece } from '../overlapCache'
 import type { DerivedBorder } from '@europe-historical-atlas/core/data/derivedBorders'
+import type { TerritoryIds } from '@europe-historical-atlas/core/data/territoryMatch'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 /**
@@ -128,17 +130,18 @@ export function holderColour(
 }
 
 /**
- * The polity of the map that carries a holder's Wikidata id — the one rule by which a holder of the sources is found on
- * the map, for the city's point here and for its dot and bubble in `{Cities}` (CARTO-367).
+ * The polity of the map that is a holder's territory — by the rule of the verdict (`core/data/territoryMatch`):
+ * Wikidata when both carry an id, the CMS territory's number otherwise (CARTO-591) — for its dot and bubble in
+ * `{Cities}` (CARTO-367).
  * @param document - the map
- * @param wikidata - the holder's Wikidata id by the sources
- * @returns the first polity carrying it, or `undefined` when none of the map does
+ * @param holder - the holder's ids by the sources, at least one of them set
+ * @returns the first polity that is it, or `undefined` when none of the map is
  */
 export function polityCarrying(
   document: YearDocument,
-  wikidata: string
+  holder: TerritoryIds
 ): YearDocument['polities'][number] | undefined {
-  return document.polities.find((each) => each.wikidata === wikidata)
+  return document.polities.find((each) => isIdentified(each) && sameTerritory(each, holder))
 }
 
 /**

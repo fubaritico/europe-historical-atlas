@@ -633,7 +633,7 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
       })
       const dialogue = await openFilters(user)
       const box = within(dialogue).getByRole('checkbox', {
-        name: 'Reaume de France — no Wikidata id',
+        name: 'Reaume de France — no Wikidata id nor CMS territory',
       })
       expect(box.hasAttribute('disabled')).toBe(true)
     })

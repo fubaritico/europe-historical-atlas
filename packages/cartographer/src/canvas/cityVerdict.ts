@@ -266,8 +266,8 @@ function judged(city: CityMark, onMap: PolityOnMap | null, map: MapPolities): Ju
   const bySources = city.holder
   if (bySources === null) return plain('notEntered')
   // A sheet with no title: its holder entered as text carries a Wikidata id and no CMS territory, so it is compared
-  // by its id alone — deliberately (review QUAL-001, CARTO-450)
-  if (bySources.wikidata === null) return plain('cannotCompare')
+  // by its id alone — deliberately (review QUAL-001, CARTO-450); the test reads both ids, as every match does (CARTO-591)
+  if (!isIdentified(bySources)) return plain('cannotCompare')
   if (map.find(bySources) === null) return plain('toDeclare')
   return plain(onMap !== null && sameTerritory(onMap, bySources) ? 'agrees' : 'misplaced')
 }

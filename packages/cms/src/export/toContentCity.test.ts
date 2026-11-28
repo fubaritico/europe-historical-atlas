@@ -211,6 +211,7 @@ describe('toContentCity', () => {
       expect(toContentCity(rome({ holderTitle: 1 }), register).holder).toEqual({
         name: 'États pontificaux',
         wikidata: 'Q170174',
+        territory: 9,
       })
     })
 
@@ -233,6 +234,7 @@ describe('toContentCity', () => {
       expect(toContentCity(sheet, register).holder).toEqual({
         name: 'duché d’Apulie et de Calabre',
         wikidata: 'Q3715874',
+        territory: 8,
       })
     })
 

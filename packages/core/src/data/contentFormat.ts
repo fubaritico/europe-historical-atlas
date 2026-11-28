@@ -245,18 +245,28 @@ export type ContentTestimony = ContentTestimonyValue & {
   quotation: string | null
 }
 
+/** A territory number of the CMS: a whole number from one. */
+const territoryNumber = z.int().check(z.gte(1))
+
 /** A polity that held a city at a date — « tenue par » (CMS-335). */
 export interface ContentHolder {
   /** Its name, as entered in the contribution. */
   name: string
-  /** Its Wikidata id — what a map's polity is compared by — or `null` for a polity that has none. */
+  /** Its Wikidata id — what a map's polity is compared by first — or `null` for a polity that has none. */
   wikidata: string | null
+  /**
+   * The number of its territory in the CMS — what a map's polity is compared by when either has no Wikidata id
+   * (CARTO-591, the dev, 2026-11-28: « le CMS id pris en compte si pas de wikidata ID … partout »). Absent for a
+   * holder typed as text, which has no territory, and from an export written before.
+   */
+  territory?: number
 }
 
 /** {@link ContentHolder}. */
 const holderSchema: z.ZodMiniType<ContentHolder> = z.strictObject({
   name: z.string().check(z.minLength(1)),
   wikidata: wikidataId,
+  territory: z.exactOptional(territoryNumber),
 })
 
 /** {@link ContentTestimony}. */
@@ -317,9 +327,6 @@ export interface ContentChainTitle {
    */
   kind?: string
 }
-
-/** A territory number of the CMS: a whole number from one. */
-const territoryNumber = z.int().check(z.gte(1))
 
 /** {@link ContentChainTitle}. */
 const chainTitleSchema: z.ZodMiniType<ContentChainTitle> = z.strictObject({

@@ -1,4 +1,7 @@
+import { sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
+
 import { NO_HOLDER, holderKey } from '../../../../state/citiesSlice'
+import { territoryKey } from '../../../../state/holderMatch'
 
 import type { CityHolder, CityMark } from '../../../../state/citiesSlice'
 import type { PolityRow } from '../../../utils/polityRows'
@@ -13,7 +16,10 @@ export interface MapHolderChoice {
   readonly depth: number
   /** Its colour on the map, or `null` when the colour source has none. */
   readonly colour: string | null
-  /** Its key in the filter ({@link holderKey}), or `null` without a Wikidata id: nothing to match the sources by. */
+  /**
+   * Its key in the filter — its Wikidata id and its CMS territory's number (`holderMatch.territoryKey`) — or `null`
+   * with neither: nothing to match the sources by.
+   */
   readonly key: string | null
   /** How many cities of the year the sources give it. */
   readonly count: number
@@ -39,13 +45,32 @@ export interface HolderChoices {
   readonly noHolder: number
   /** Every key a box of the dialogue stands for: a key ticked outside it filters nothing. */
   readonly keys: ReadonlySet<string>
+  /**
+   * The box a city's holder is under — the key of the first polity of the map that is it, by the verdict's rule, else its
+   * own key off the map — the one membership the counts and the filter both read (review of CARTO-591).
+   * @param holder - the city's holder by the sources
+   * @returns the key of its box
+   */
+  readonly boxOf: (holder: CityHolder | null) => string
+}
+
+/**
+ * The row of the map a city's holder is, by the rule of the verdict (`core/data/territoryMatch`): Wikidata when both
+ * carry an id, the CMS territory's number otherwise (CARTO-591).
+ * @param rows - the map's polities
+ * @param holder - the city's holder
+ * @returns the first row that is it, or `undefined`
+ */
+function rowOf(rows: readonly PolityRow[], holder: CityHolder | null): PolityRow | undefined {
+  if (holder === null || territoryKey(holder) === null) return undefined
+  return rows.find((row) => territoryKey(row) !== null && sameTerritory(row, holder))
 }
 
 /**
  * What the advanced filters offer (CARTO-370, `s20`): the polities of the map as {Polities} lists them, then the holders
  * the sources give that no polity carries, then « Sans détenteur » — so that every city of the year can be reached.
- * Matched by Wikidata id, as the verdict is.
- * @param rows - the map's polities as {Polities} lists them (`polityRows`), each with its Wikidata id
+ * Matched as the verdict is: by Wikidata id, by the CMS territory's number where one lacks an id (CARTO-591).
+ * @param rows - the map's polities as {Polities} lists them (`polityRows`), each with its Wikidata id and its number
  * @param cities - the cities of the year open
  * @returns the choices and how many cities each holds
  */
@@ -53,33 +78,42 @@ export function holderChoices(
   rows: readonly PolityRow[],
   cities: readonly CityMark[]
 ): HolderChoices {
-  const counts = new Map<string, number>()
+  const onRow = new Map<string, number>()
+  const offCounts = new Map<string, number>()
   const names = new Map<string, CityHolder>()
   for (const city of cities) {
+    const row = rowOf(rows, city.holder)
+    if (row !== undefined) {
+      onRow.set(row.id, (onRow.get(row.id) ?? 0) + 1)
+      continue
+    }
     const key = holderKey(city.holder)
-    counts.set(key, (counts.get(key) ?? 0) + 1)
+    offCounts.set(key, (offCounts.get(key) ?? 0) + 1)
     if (city.holder !== null && !names.has(key)) names.set(key, city.holder)
   }
   const onMap = rows.map((row): MapHolderChoice => {
-    const key = row.wikidata === null ? null : holderKey({ name: row.name, wikidata: row.wikidata })
+    const key = territoryKey(row)
     return {
       id: row.id,
       name: row.name,
       depth: row.depth,
       colour: row.colour,
       key,
-      count: key === null ? 0 : (counts.get(key) ?? 0),
+      count: key === null ? 0 : (onRow.get(row.id) ?? 0),
     }
   })
   const mapKeys = new Set(onMap.flatMap(({ key }) => (key === null ? [] : [key])))
   const offMap = [...names]
-    .filter(([key]) => !mapKeys.has(key))
-    .map(([key, holder]) => ({ key, name: holder.name, count: counts.get(key) ?? 0 }))
+    .map(([key, holder]) => ({ key, name: holder.name, count: offCounts.get(key) ?? 0 }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
   return {
     onMap,
     offMap,
-    noHolder: counts.get(NO_HOLDER) ?? 0,
+    noHolder: offCounts.get(NO_HOLDER) ?? 0,
     keys: new Set([...mapKeys, ...offMap.map(({ key }) => key), NO_HOLDER]),
+    boxOf: (holder) => {
+      const row = rowOf(rows, holder)
+      return (row === undefined ? null : territoryKey(row)) ?? holderKey(holder)
+    },
   }
 }

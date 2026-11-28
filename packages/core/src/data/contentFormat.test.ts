@@ -186,6 +186,25 @@ describe('contentFileSchema — the cities at a date', () => {
     })
   })
 
+  // CARTO-591, the dev, 2026-11-28: « le CMS id pris en compte si pas de wikidata ID … partout ».
+  describe('the holder’s territory number', () => {
+    it('reads a holder with the number of its territory in the CMS, Wikidata or not', () => {
+      expect(
+        acceptsCity(rome({ holder: { name: 'comté de Juliers', wikidata: null, territory: 412 } }))
+      ).toBe(true)
+      expect(
+        acceptsCity(rome({ holder: { name: 'Papal States', wikidata: 'Q170174', territory: 9 } }))
+      ).toBe(true)
+    })
+
+    it('refuses a number that is no territory’s: 0, or not a whole number', () => {
+      expect(acceptsCity(rome({ holder: { name: 'x', wikidata: null, territory: 0 } }))).toBe(false)
+      expect(acceptsCity(rome({ holder: { name: 'x', wikidata: null, territory: 1.5 } }))).toBe(
+        false
+      )
+    })
+  })
+
   describe('the holder inferred from its district (CMS-507)', () => {
     it('reads a holder line marked as inferred, and refuses the mark set to false', () => {
       const source = { id: '4', title: 'Rouergue', author: null, url: null }

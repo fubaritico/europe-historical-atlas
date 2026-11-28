@@ -1,3 +1,5 @@
+import { isIdentified } from '@europe-historical-atlas/core/data/territoryMatch'
+
 import { holderColour, polityCarrying } from '../../../../canvas/paint/scene'
 
 import type { CityHolder } from '../../../../state/citiesSlice'
@@ -20,7 +22,8 @@ export interface HolderDot {
 }
 
 /**
- * The dot of one city: its holder by the sources, looked up in the map by Wikidata id as the verdict does, and its direct
+ * The dot of one city: its holder by the sources, looked up in the map as the verdict does — Wikidata, the CMS
+ * territory's number where one lacks an id (CARTO-591) — and its direct
  * suzerain read in the map's registry — the first tier only.
  * @param document - the year open
  * @param colours - each polity's colour, by id
@@ -33,10 +36,9 @@ export function holderDot(
   holder: CityHolder | null
 ): HolderDot {
   if (holder === null) return { colour: null, key: 'dotNotEntered', values: {} }
-  if (holder.wikidata === null)
+  if (!isIdentified(holder))
     return { colour: null, key: 'noWikidata', values: { name: holder.name } }
-  const { wikidata } = holder
-  const polity = polityCarrying(document, wikidata)
+  const polity = polityCarrying(document, holder)
   if (polity === undefined) return { colour: null, key: 'dotOffMap', values: { name: holder.name } }
   const colour = holderColour(colours, polity.id)
   if (polity.suzerain === null) return { colour, key: 'dotHolder', values: { name: polity.name } }

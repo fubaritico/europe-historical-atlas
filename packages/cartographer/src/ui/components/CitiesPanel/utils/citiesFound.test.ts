@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { citiesFound } from './citiesFound'
+import { holderChoices } from './holderChoices'
 
 import type { CityVerdict } from '../../../../canvas/cityVerdict'
 import type { CityHolder, CityMark } from '../../../../state/citiesSlice'
+import type { PolityRow } from '../../../utils/polityRows'
 
 const EMPIRE: CityHolder = { name: 'Sacrum Imperium', wikidata: 'Q12548' }
 const VENICE: CityHolder = { name: 'Repubblica di Venezia', wikidata: 'Q4948' }
@@ -74,7 +76,7 @@ function names(query: string, ticked: readonly string[], states: readonly string
   return citiesFound(
     CITIES,
     query,
-    { ticked: new Set(ticked), tickedStates: new Set(states) },
+    { ticked: new Set(ticked), tickedStates: new Set(states), choices: holderChoices([], CITIES) },
     VERDICTS
   ).map(({ name }) => name)
 }
@@ -147,6 +149,40 @@ describe('citiesFound — by state', () => {
   describe('edge cases', () => {
     it('keeps nothing when the holder ticked has no city in the state ticked', () => {
       expect(names('', ['wd:Q4948'], ['misplaced'])).toEqual([])
+    })
+  })
+
+  // CARTO-591: the comté de Juliers, drawn with no Wikidata id and tied to its CMS territory.
+  describe('by the CMS territory’s number', () => {
+    const JULIERS_ROW: PolityRow = {
+      id: 'juliers',
+      name: 'Comté de Juliers',
+      rank: '',
+      dates: '',
+      colour: null,
+      hasTerritory: true,
+      depth: 0,
+      suzerainName: null,
+      wikidata: null,
+      territory: 412,
+    }
+
+    it('lists the cities whose holder has the number of the box ticked, Wikidata or not, and no other', () => {
+      const duren = city('Düren', { name: 'comté de Juliers', wikidata: 'Q2110', territory: 412 })
+      const aachen = city('Aix', { name: 'Aix', wikidata: null, territory: 413 })
+      const cities = [duren, aachen]
+      const found = citiesFound(
+        cities,
+        '',
+        {
+          ticked: new Set(['terr:412']),
+          tickedStates: new Set(),
+          choices: holderChoices([JULIERS_ROW], cities),
+        },
+        new Map()
+      )
+
+      expect(found.map(({ name }) => name)).toEqual(['Düren'])
     })
   })
 })

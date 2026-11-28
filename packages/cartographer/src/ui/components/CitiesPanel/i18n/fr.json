@@ -24,7 +24,7 @@
   "byHolder": "Par pays, selon les sources",
   "byHolderHint": "Une ville reste quand le pays qui la tient selon les sources est coché. Cocher un suzerain coche aussi ses vassaux.",
   "holderCount": "{name} ({count})",
-  "noWikidata": "{name} — sans identifiant Wikidata",
+  "noWikidata": "{name} — sans Wikidata ni territoire du CMS",
   "offMap": "Pas encore sur la carte",
   "offMapHint": "Les détenteurs que donnent les sources et qu’aucun pays de cette carte ne porte.",
   "noHolder": "Sans détenteur ({count})",

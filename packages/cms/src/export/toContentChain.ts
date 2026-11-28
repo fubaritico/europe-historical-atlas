@@ -95,11 +95,17 @@ export function chainRegister(
       throw new Error(`[CMS] ${where}: no name — save it once so the server writes it`)
     }
     const territory = namedTerritory(title, where)
-    holders.set(String(title.id), { name: territory.name, wikidata: territory.wikidata ?? null })
+    const number = territoryNumberOf(territory.id, `${where}, territory`)
+    // The holder carries its territory's number too: a polity without Wikidata is found by it (CARTO-591)
+    holders.set(String(title.id), {
+      name: territory.name,
+      wikidata: territory.wikidata ?? null,
+      territory: number,
+    })
     named.set(String(title.id), {
       name: title.label,
       wikidata: territory.wikidata ?? null,
-      territory: territoryNumberOf(territory.id, `${where}, territory`),
+      territory: number,
       // The register requires a kind; a territory read without one is written without, and its step is not checked.
       ...(typeof territory.kind === 'string' && territory.kind !== ''
         ? { kind: territory.kind }

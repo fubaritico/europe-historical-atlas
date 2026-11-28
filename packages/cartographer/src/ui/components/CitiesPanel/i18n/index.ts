@@ -50,7 +50,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `sortExport`, `sortName`, `sortVerification`, `sortHolder` — The orders in the menu.
  * - `byHolder`, `byHolderHint` — The section of the map's polities, and what ticking one does.
  * - `holderCount` — A box: `name` is the holder's, `count` how many cities of the year the sources give it.
- * - `noWikidata` — A polity of the map without a Wikidata id, greyed; `name` is its name.
+ * - `noWikidata` — A polity of the map with neither a Wikidata id nor a CMS territory, greyed; `name` is its name.
  * - `offMap`, `offMapHint` — The section of the holders no polity of the map carries.
  * - `noHolder` — The box of the cities nobody has entered a holder for; `count` is how many.
  * - `untickAll`, `closeFilters` — The dialogue's two buttons.

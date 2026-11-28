@@ -24,7 +24,7 @@
   "byHolder": "By country, by the sources",
   "byHolderHint": "A city stays when the country holding it by the sources is ticked. Ticking a suzerain ticks its vassals too.",
   "holderCount": "{name} ({count})",
-  "noWikidata": "{name} — no Wikidata id",
+  "noWikidata": "{name} — no Wikidata id nor CMS territory",
   "offMap": "Not on the map yet",
   "offMapHint": "The holders the sources give that no country of this map carries.",
   "noHolder": "No holder ({count})",

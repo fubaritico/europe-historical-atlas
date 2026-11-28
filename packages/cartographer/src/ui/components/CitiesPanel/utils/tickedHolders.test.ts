@@ -20,7 +20,26 @@ describe('tickedHolders', () => {
     })
   })
 
-  // L3–L4: N/A — a pure intersection.
+  // CARTO-591: a key is read as the box of the map open that is the same territory, by the verdict's rule.
+  describe('the same territory under another key', () => {
+    it('reads a box ticked by the Wikidata id alone, before, as the box that now carries both ids', () => {
+      expect([
+        ...tickedHolders(new Set(['wd:Q2110']), new Set(['wd:Q2110|terr:412', 'none'])),
+      ]).toEqual(['wd:Q2110|terr:412'])
+    })
+
+    it('reads a box ticked on a map that knew both ids as this map’s box by the number alone', () => {
+      expect([...tickedHolders(new Set(['wd:Q2110|terr:412']), new Set(['terr:412']))]).toEqual([
+        'terr:412',
+      ])
+    })
+
+    it('never reads a box as another territory’s: two different Wikidata ids, the same number', () => {
+      expect(tickedHolders(new Set(['wd:Q1|terr:412']), new Set(['wd:Q2|terr:412'])).size).toBe(0)
+    })
+  })
+
+  // L3–L4: N/A — pure.
 
   describe('edge cases', () => {
     it('gives nothing when nothing is ticked', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { citiesListed } from './citiesListed'
+import { holderChoices } from './holderChoices'
 
 import type { CityVerdict } from '../../../../canvas/cityVerdict'
 import type { CityHolder, CityMark } from '../../../../state/citiesSlice'
@@ -37,9 +38,12 @@ describe('citiesListed', () => {
   describe('happy path', () => {
     it('filters by name, then sorts what is found: « r » keeps Trier and Paris, by name', () => {
       expect(
-        citiesListed(CITIES, 'r', { ticked: NONE, tickedStates: NONE, sort: 'name' }, VERDICTS).map(
-          ({ name }) => name
-        )
+        citiesListed(
+          CITIES,
+          'r',
+          { ticked: NONE, tickedStates: NONE, choices: holderChoices([], CITIES), sort: 'name' },
+          VERDICTS
+        ).map(({ name }) => name)
       ).toEqual(['Paris', 'Trier'])
     })
   })
@@ -50,7 +54,7 @@ describe('citiesListed', () => {
         citiesListed(
           CITIES,
           '',
-          { ticked: NONE, tickedStates: NONE, sort: 'export' },
+          { ticked: NONE, tickedStates: NONE, choices: holderChoices([], CITIES), sort: 'export' },
           VERDICTS
         ).map(({ name }) => name)
       ).toEqual(['Trier', 'Paris', 'Aachen'])
@@ -60,7 +64,12 @@ describe('citiesListed', () => {
   describe('edge cases', () => {
     it('lists nothing when nothing is found, whatever the order', () => {
       expect(
-        citiesListed(CITIES, 'zz', { ticked: NONE, tickedStates: NONE, sort: 'name' }, VERDICTS)
+        citiesListed(
+          CITIES,
+          'zz',
+          { ticked: NONE, tickedStates: NONE, choices: holderChoices([], CITIES), sort: 'name' },
+          VERDICTS
+        )
       ).toEqual([])
     })
   })
