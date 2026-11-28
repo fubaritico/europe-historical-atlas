@@ -153,6 +153,12 @@ Scenario: nothing answers
 > verdict and the points' colour are, so a polity without one is listed greyed and cannot be ticked; the filter lives in
 > the store, so it survives the panel docked or floated, and is keyed by Wikidata id, so it means the same in every map;
 > a box ticked for a holder the map open does not list filters nothing.
+>
+> **Changed 2026-11-28, on the dev's word** (CARTO-591: _« il faudrait que le CMS id soit pris en compte si pas de
+> wikidata ID dans tout ce qui nécessite un lien de donnée, partout dans le code »_): a polity and a holder are matched
+> by the verdict's own rule (`core/data/territoryMatch`) — Wikidata when both carry an id, the CMS territory's number
+> otherwise — so a polity tied to its CMS territory is ticked by it, Wikidata or not. The export gives a holder its
+> territory's number for that. A box ticked before, kept by the Wikidata id alone, stands for no box of a polity tied to its CMS territory (its key carries both ids): it shows unticked and filters nothing, as any key no box stands for (`tickedHolders`) — tick it again once. **Not walked yet.**
 
 ```gherkin
 Scenario: the funnel opens the advanced filters
@@ -165,7 +171,14 @@ Scenario: the countries of the map, as {Polities} lists them
   Given the dialogue open
   Then under « Par pays, selon les sources » every polity of the map is listed as the tree of {Polities}: a dot of its colour,
     its vassals indented under it, and how many cities of the year the sources give it, « Royaume de France (12) »
-  And a polity without a Wikidata id is greyed, « Comté de X — sans identifiant Wikidata », and cannot be ticked
+  And a polity with neither a Wikidata id nor a CMS territory is greyed, « Comté de X — sans Wikidata ni territoire du
+    CMS », and cannot be ticked
+
+Scenario: a polity without Wikidata is ticked by its CMS territory
+  Given the comté de Juliers drawn on the 1200 map with no Wikidata id, tied to its territory of the CMS
+  And the sources give Düren to the comté de Juliers, by a title of that territory
+  When I tick « Comté de Juliers »
+  Then Düren is listed, and the count beside Juliers is not 0
 
 Scenario: the holders not on the map yet
   Given the sources give Almudévar to a holder no polity of the map carries

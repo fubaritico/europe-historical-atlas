@@ -44,13 +44,24 @@ describe('holderDot', () => {
       })
     })
 
+    // CARTO-591: Aquitaine drawn with no Wikidata id, tied to its CMS territory.
+    it('colours a holder by the CMS territory’s number where the map’s polity has no Wikidata id', () => {
+      const document = document1100()
+      const aquitaine = document.polities.find((polity) => polity.id === 'aquitaine')
+      if (aquitaine !== undefined) Object.assign(aquitaine, { wikidata: null, territory: 77 })
+
+      expect(
+        holderDot(document, COLOURS, { name: 'Aquitaine', wikidata: 'Q1033', territory: 77 }).colour
+      ).toBe('#55aa33')
+    })
+
     it('rings hollow a holder no polity of the map carries, and says it is not on the map yet', () => {
       expect(
         holderDot(document1100(), COLOURS, { name: 'Comté de Barcelone', wikidata: 'Q1360966' })
       ).toEqual({ colour: null, key: 'dotOffMap', values: { name: 'Comté de Barcelone' } })
     })
 
-    it('rings hollow a holder with no Wikidata id, and says so', () => {
+    it('rings hollow a holder with neither a Wikidata id nor a CMS number, and says so', () => {
       expect(holderDot(document1100(), COLOURS, { name: 'Taifa', wikidata: null })).toEqual({
         colour: null,
         key: 'noWikidata',

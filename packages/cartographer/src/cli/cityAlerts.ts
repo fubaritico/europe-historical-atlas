@@ -355,13 +355,15 @@ function formatCity({ city, verdict, kind }: AlertedCity): string {
   if (verdict.chain === null) {
     lines.push('  chaîne : aucune (la fiche ne nomme pas de titre)')
     if (verdict.bySources !== null) {
-      const { name, wikidata } = verdict.bySources
-      lines.push(`  détenteur saisi en texte : ${name} (${wikidata ?? 'sans identifiant'})`)
+      lines.push(
+        `  détenteur saisi en texte : ${verdict.bySources.name} (${idText(verdict.bySources)})`
+      )
     }
   } else {
     verdict.chain.forEach((reading, index) => {
       const titles = reading.titles
-        .map((title) => `${title.name} (${title.wikidata ?? 'sans identifiant'})`)
+        // Its CMS territory's number where it has no Wikidata id, as the polity under the city (CARTO-591)
+        .map((title) => `${title.name} (${idText(title)})`)
         .join(' → ')
       lines.push(`  chaîne ${String(index + 1)}, ${ENDS[reading.end]} : ${titles}`)
     })

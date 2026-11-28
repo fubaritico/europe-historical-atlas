@@ -122,10 +122,38 @@ describe('holderChoices', () => {
     })
   })
 
+  // CARTO-591, the dev, 2026-11-28: « le CMS id pris en compte si pas de wikidata ID … partout dans le code ».
+  describe('by the CMS territory’s number', () => {
+    it('counts France, with no Wikidata id but its CMS number, the cities whose holder has that number', () => {
+      const document = map(null)
+      const france = rows(document).map((row) =>
+        row.id === 'hre' ? row : { ...row, territory: 412 }
+      )
+      const juliers: CityHolder = { name: 'comté de Juliers', wikidata: 'Q2110', territory: 412 }
+      const choices = holderChoices(france, [city('juliers', juliers), city('duren', juliers)])
+      const row = choices.onMap.find(({ id }) => id !== 'hre')
+
+      expect([row?.key, row?.count]).toEqual(['terr:412', 2])
+      expect(choices.offMap).toEqual([])
+    })
+
+    it('never counts a holder whose Wikidata id is another, whatever its number', () => {
+      const document = map('Q142')
+      const france = rows(document).map((row) =>
+        row.id === 'hre' ? row : { ...row, territory: 412 }
+      )
+      const other: CityHolder = { name: 'comté de Juliers', wikidata: 'Q2110', territory: 412 }
+      const choices = holderChoices(france, [city('juliers', other)])
+
+      expect(choices.onMap.find(({ id }) => id !== 'hre')?.count).toBe(0)
+      expect(choices.offMap.map(({ name }) => name)).toEqual(['comté de Juliers'])
+    })
+  })
+
   // L3: N/A — nothing is refused.
 
   describe('unmanaged errors', () => {
-    it('gives France no key and no count when it has no Wikidata id: nothing to match the sources by', () => {
+    it('gives France no key and no count with neither a Wikidata id nor a CMS number: nothing to match by', () => {
       const document = map(null)
       const france = holderChoices(rows(document), [city('paris', null)]).onMap.find(
         ({ id }) => id !== 'hre'

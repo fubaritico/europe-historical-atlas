@@ -33,6 +33,8 @@ export interface PolityRow {
   suzerainName: string | null
   /** Its Wikidata id, or `null` — what `{Cities}`' advanced filters match the sources' holders by (CARTO-370). */
   wikidata: string | null
+  /** The number of its CMS territory, when tied to one — what the filters match by where an id is missing (CARTO-591). */
+  territory?: number
 }
 
 /**
@@ -76,6 +78,7 @@ export function polityRows(
       depth,
       suzerainName,
       wikidata: polity.wikidata,
+      ...(polity.territory === undefined ? {} : { territory: polity.territory }),
     })
     // Front first: the list order is back to front, so each level is read backwards.
     for (const vassal of [...(children.get(polity.id) ?? [])].reverse()) {

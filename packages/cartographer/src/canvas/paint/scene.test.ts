@@ -582,18 +582,41 @@ describe('tribes in the scene', () => {
     })
   })
 })
-// CARTO-367: the one rule by which a holder of the sources is found on the map — the point's and the dot's alike.
+/**
+ * The shared-border fixture, the Empire given ids.
+ * @param ids - the Empire's Wikidata id and CMS number
+ * @returns the map
+ */
+function withEmpire(ids: { wikidata: string | null; territory?: number }) {
+  const document = sharedBorderDocument()
+  const hre = document.polities.find((polity) => polity.id === 'hre')
+  if (hre !== undefined) Object.assign(hre, ids)
+  return document
+}
+
+// CARTO-367: the one rule by which a holder of the sources is found on the map — the point's and the dot's alike; by the
+// CMS territory's number where one lacks a Wikidata id since CARTO-591.
 describe('polityCarrying', () => {
   it('finds the Empire by its Wikidata id', () => {
-    const document = sharedBorderDocument()
-    const hre = document.polities.find((polity) => polity.id === 'hre')
-    if (hre !== undefined) hre.wikidata = 'Q12548'
+    expect(polityCarrying(withEmpire({ wikidata: 'Q12548' }), { wikidata: 'Q12548' })?.id).toBe(
+      'hre'
+    )
+  })
 
-    expect(polityCarrying(document, 'Q12548')?.id).toBe('hre')
+  it('finds a polity without Wikidata by its CMS territory’s number (CARTO-591)', () => {
+    const document = withEmpire({ wikidata: null, territory: 412 })
+
+    expect(polityCarrying(document, { wikidata: 'Q2110', territory: 412 })?.id).toBe('hre')
   })
 
   it('finds nobody for an id no polity of the map carries', () => {
-    expect(polityCarrying(sharedBorderDocument(), 'Q999')).toBeUndefined()
+    expect(polityCarrying(sharedBorderDocument(), { wikidata: 'Q999' })).toBeUndefined()
+  })
+
+  it('never takes two different Wikidata ids for one, whatever their numbers', () => {
+    const document = withEmpire({ wikidata: 'Q12548', territory: 412 })
+
+    expect(polityCarrying(document, { wikidata: 'Q2110', territory: 412 })).toBeUndefined()
   })
 })
 

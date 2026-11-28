@@ -131,19 +131,21 @@ describe('titleHolder', () => {
   const register = chainRegister(TITLES, LINKS)
 
   describe('happy path', () => {
-    it('gives the territory the sheet’s title holds, by its name and its Wikidata id', () => {
+    it('gives the territory the sheet’s title holds, by its name, its Wikidata id and its number (CARTO-591)', () => {
       expect(titleHolder(register, 10, 'city sheet 1')).toEqual({
         name: 'comté de Nantes',
         wikidata: 'Q1',
+        territory: 1,
       })
     })
   })
 
   describe('variants', () => {
-    it('reads a resolved title as a bare one, and a territory with no Wikidata id', () => {
+    it('reads a resolved title as a bare one, and a territory with no Wikidata id by its number alone', () => {
       expect(titleHolder(register, { id: 30 }, 'city sheet 1')).toEqual({
         name: 'royaume de France',
         wikidata: null,
+        territory: 3,
       })
     })
   })

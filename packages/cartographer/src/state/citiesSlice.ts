@@ -1,5 +1,7 @@
 import { dateCoversYear } from '@europe-historical-atlas/core/time/dateOverlap'
 
+import { territoryKey } from './holderMatch'
+
 import type {
   ContentChainReading,
   ContentTerritory,
@@ -37,12 +39,17 @@ export interface CityMark {
   readonly chain: readonly ContentChainReading[] | null
 }
 
-/** The polity holding a city by the sources: its name, and its Wikidata id — what a map's polity is compared by. */
+/**
+ * The polity holding a city by the sources: its name, its Wikidata id and its CMS territory's number — what a map's
+ * polity is compared by, Wikidata first, the number when either lacks an id (`core/data/territoryMatch`, CARTO-591).
+ */
 export interface CityHolder {
   /** Its name, as entered. */
   readonly name: string
   /** Its Wikidata id, or `null` for a polity that has none. */
   readonly wikidata: string | null
+  /** The number of its territory in the CMS, absent for a holder typed as text. */
+  readonly territory?: number
 }
 
 /** A source saying who held a city. */
@@ -217,14 +224,15 @@ export function isCitySort(value: unknown): value is CitySort {
 }
 
 /**
- * A holder's key in the advanced filters (CARTO-370): its Wikidata id — what a map's polity is matched by, as the verdict
- * and the points' colour are — or its name for a holder that has none, or {@link NO_HOLDER}.
+ * A holder's key in the advanced filters (CARTO-370): its Wikidata id and its CMS territory's number
+ * (`holderMatch.territoryKey`, CARTO-591) — matched to a map's polity by the rule of the verdict and the points' colour
+ * (`CitiesPanel/utils/holderChoices.boxOf`, `tickedHolders`) — or its name for a holder that has neither, or {@link NO_HOLDER}.
  * @param holder - the holder by the sources, or `null` while not entered
  * @returns its key
  */
 export function holderKey(holder: CityHolder | null): string {
   if (holder === null) return NO_HOLDER
-  return holder.wikidata === null ? `name:${holder.name}` : `wd:${holder.wikidata}`
+  return territoryKey(holder) ?? `name:${holder.name}`
 }
 
 /**

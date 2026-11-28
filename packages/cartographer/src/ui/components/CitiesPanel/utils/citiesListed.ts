@@ -16,7 +16,7 @@ import type { CityFiltersProps } from '../cityFiltersProps'
 export function citiesListed(
   cities: readonly CityMark[],
   query: string,
-  filters: Pick<CityFiltersProps, 'ticked' | 'tickedStates' | 'sort'>,
+  filters: Pick<CityFiltersProps, 'ticked' | 'tickedStates' | 'choices' | 'sort'>,
   verdicts: ReadonlyMap<string, CityVerdict>
 ): CityMark[] {
   return citiesSorted(citiesFound(cities, query, filters, verdicts), filters.sort, verdicts)

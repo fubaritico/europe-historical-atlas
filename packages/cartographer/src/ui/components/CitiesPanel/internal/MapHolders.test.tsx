@@ -38,6 +38,8 @@ function mount(ticked: readonly string[] = [], query = '') {
     offMap: [],
     noHolder: 0,
     keys: new Set(['wd:Q70972', 'none']),
+    // The box a holder is under: not read by this section, which lists the boxes only
+    boxOf: () => 'none',
   }
   renderInEnglish(
     <MapHolders
@@ -89,7 +91,9 @@ describe('MapHolders', () => {
       mount()
       expect([
         rowOf('Royaume de France (12)').style.getPropertyValue('--polity-depth'),
-        rowOf('Comté de Champagne — no Wikidata id').style.getPropertyValue('--polity-depth'),
+        rowOf('Comté de Champagne — no Wikidata id nor CMS territory').style.getPropertyValue(
+          '--polity-depth'
+        ),
       ]).toEqual(['0', '1'])
     })
   })
@@ -102,7 +106,7 @@ describe('MapHolders', () => {
       mount([], 'champ')
       expect([
         rowOf('Royaume de France (12)').getAttribute('data-dimmed'),
-        rowOf('Comté de Champagne — no Wikidata id').getAttribute('data-dimmed'),
+        rowOf('Comté de Champagne — no Wikidata id nor CMS territory').getAttribute('data-dimmed'),
       ]).toEqual(['true', 'false'])
     })
 
@@ -116,7 +120,7 @@ describe('MapHolders', () => {
       mount()
       expect([
         swatch('Royaume de France (12)')?.getAttribute('data-empty'),
-        swatch('Comté de Champagne — no Wikidata id')?.getAttribute('data-empty'),
+        swatch('Comté de Champagne — no Wikidata id nor CMS territory')?.getAttribute('data-empty'),
       ]).toEqual(['false', 'true'])
     })
 
@@ -124,7 +128,7 @@ describe('MapHolders', () => {
       mount()
       expect(
         screen
-          .getByRole('checkbox', { name: 'Comté de Champagne — no Wikidata id' })
+          .getByRole('checkbox', { name: 'Comté de Champagne — no Wikidata id nor CMS territory' })
           .hasAttribute('disabled')
       ).toBe(true)
     })
