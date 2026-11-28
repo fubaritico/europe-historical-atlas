@@ -71,3 +71,26 @@ place Normandy holds under the king of France; a vassal of a duke of the empire 
 
 **In the atlas** the year is kept whole and only the general map's copy is folded, so the focus mode will have the
 whole year at hand.
+
+### Built — 2026-11-28
+
+| what | where |
+| --- | --- |
+| the field, optional as `shortName` — absent, the rule decides | `showInAtlas?: boolean` in a polity of `registry.json` (`core/data/yearFormat`) |
+| the rule: depth, box, default, receiver | `core/data/atlasDisplay` |
+| the fold: a copy of the year, the files untouched | `core/data/atlasFold.foldForAtlas`, called in one place, `core/data/yearManifest.authoredYearRegions` |
+| the box in the Cartographer | `PolityForm`'s `ShowInAtlasField`, under the suzerain; its state from `ui/utils/atlasBox` |
+
+**Three readings of the rule made while building, the dev's to overturn:**
+
+1. **The default at N-2 reads the direct suzerain's rank** — « kingdom » — and not the sovereign's « empire »: the
+   Holy Roman Empire of 1200 carries no rank in its registry (measured 28/11), and the table's intent is *a king's
+   direct vassal is shown*. The two readings agree wherever the sovereign is ranked an empire.
+2. **The field is not read on a sovereign nor on its direct vassal**: they have no box, so a value written by hand
+   there could not be seen nor undone in the form.
+3. **An open outline of a folded polity is not drawn**; a dressed pair naming a folded polity becomes its receiver's.
+
+**Measured on the maps (28/11)**: 1100 folds 5 drawn polities — the marches of Verona and Tuscany, Spoleto and Romagna
+into the Kingdom of Italy, **because that kingdom carries no rank in 1100's registry**, and the Abodrites into Saxony;
+the detailed 1200 folds 54 of its 336 claims. **It does not make 1200 load**: most of its polities are direct vassals,
+shown by the rule — the cost is the bands and the names computed at each load, another remedy (their bake).

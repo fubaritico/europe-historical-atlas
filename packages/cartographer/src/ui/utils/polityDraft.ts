@@ -42,6 +42,11 @@ export interface PolityDraft {
   /** The number of the CMS territory it is tied to, as the list holds it (CARTO-450), or `null` for none. */
   territory: string | null
   /**
+   * The box « Montrer dans l'atlas » as the author left it (CARTO-588): `null` while never touched — the rule decides,
+   * by the polity's depth in the homage chain (`core/data/atlasDisplay`) — `true` or `false` once ticked or unticked.
+   */
+  showInAtlas: boolean | null
+  /**
    * As picked, `null` for "automatic" — *"the palette decides"* (`s02`) — or « no colour » (CARTO-484): nothing is
    * painted, the polity keeps its name.
    *
@@ -66,6 +71,7 @@ export const EMPTY_DRAFT: PolityDraft = {
   suzerain: null,
   wikidata: '',
   territory: null,
+  showInAtlas: null,
   colour: null,
 }
 
@@ -201,6 +207,8 @@ export function readDraft(draft: PolityDraft, taken: ReadonlySet<string>): Draft
       existsTo,
       colour: toFileColour(draft.colour),
       ...identityOf(draft),
+      // Absent while the box was never touched: the rule keeps deciding, and the file reads as one saved before it.
+      ...(draft.showInAtlas === null ? {} : { showInAtlas: draft.showInAtlas }),
     },
   }
 }
@@ -237,6 +245,7 @@ export function draftOf(polity: YearPolity): PolityDraft {
     suzerain: polity.suzerain,
     wikidata: polity.wikidata ?? '',
     territory: polity.territory === undefined ? null : String(polity.territory),
+    showInAtlas: polity.showInAtlas ?? null,
     colour: formColour(polity),
   }
 }

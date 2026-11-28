@@ -628,6 +628,43 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect('forceShortName' in (store.getState().document.polities[0] ?? {})).toBe(false)
     })
 
+    // CARTO-588 — the box from the second rank of homage down; untouched, the file carries nothing.
+    it('shows a vassal of a vassal in the atlas with its box, and writes nothing while untouched', async () => {
+      const { store, user } = mountGroup()
+      act(() => {
+        store.getState().createPolity(
+          {
+            id: 'bz',
+            name: 'Bretagne',
+            suzerain: 'nd',
+            rank: null,
+            status: null,
+            existsFrom: null,
+            existsTo: null,
+            colour: null,
+            wikidata: null,
+          },
+          { kind: 'c', label: 'c' }
+        )
+      })
+      const brittany = () => store.getState().document.polities.find(({ id }) => id === 'bz')
+      await user.dblClick(screen.getByText('Bretagne'))
+      const box = open().getByLabelText('Show in the atlas')
+      expect((box as HTMLInputElement).checked).toBe(false)
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect('showInAtlas' in (brittany() ?? {})).toBe(false)
+      await user.dblClick(screen.getByText('Bretagne'))
+      await user.click(open().getByLabelText('Show in the atlas'))
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect(brittany()?.showInAtlas).toBe(true)
+    })
+
+    it('offers no such box to a sovereign nor to its direct vassal', async () => {
+      const { user } = mountGroup()
+      await user.dblClick(screen.getByText('Normandie'))
+      expect(open().queryByLabelText('Show in the atlas')).toBeNull()
+    })
+
     // s07 — "the same polity, with the same id".
     it('shows the id but does not let it change', async () => {
       const { user } = mountGroup()

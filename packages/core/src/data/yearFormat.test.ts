@@ -105,6 +105,16 @@ describe('yearFormat schemas', () => {
       ])
     })
 
+    // CARTO-588: the box « Montrer dans l'atlas », absent from every year saved before it.
+    it('accepts a polity shown in the atlas or not, and keeps the field', () => {
+      const shown = withField(polity, { showInAtlas: true })
+      const folded = withField(polity, { showInAtlas: false })
+      expect([yearPolitySchema.parse(shown), yearPolitySchema.parse(folded)]).toEqual([
+        shown,
+        folded,
+      ])
+    })
+
     it('accepts a suzerain, which is how a hierarchical tie is declared', () => {
       const vassal = withField(polity, { id: 'aquitaine', suzerain: 'fr-couronne' })
       expect(yearPolitySchema.safeParse(vassal).success).toBe(true)
@@ -152,6 +162,11 @@ describe('yearFormat schemas', () => {
     it('refuses an empty short name, or one written as null — absent is how none is said', () => {
       for (const shortName of ['', null])
         expect(yearPolitySchema.safeParse(withField(polity, { shortName })).success).toBe(false)
+    })
+
+    it('refuses a box « Montrer dans l’atlas » that is not true or false', () => {
+      for (const showInAtlas of ['yes', 1, null])
+        expect(yearPolitySchema.safeParse(withField(polity, { showInAtlas })).success).toBe(false)
     })
 
     it('refuses a colour that is not six hex digits', () => {

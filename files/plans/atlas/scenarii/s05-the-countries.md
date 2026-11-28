@@ -75,6 +75,39 @@ Scenario: a vassal that is a tribe
 > 1.5 / 1.5 / 2.5 — taken off the settings panel. **A sub-vassal's suzerain** is banded along the sub-vassal's edge
 > from the second level, before the sub-vassal shows apart: no year has a sub-vassal today (1100, 1200 measured 09/11).
 
+## A polity not shown — folded into its suzerain (CARTO-588)
+
+```gherkin
+Scenario: a deep vassal is folded into its first suzerain shown
+  Given the Duchy of Brittany owes the Duchy of Normandy, and its box « Montrer dans l'atlas » is unticked
+  Then Brittany's ground is filled in Normandy's colour, at every level
+  And no border parts Brittany from Normandy, and no band runs between them
+  And Brittany's name is not written; Normandy's is placed over the two grounds together
+  And the border Brittany had with Anjou is Normandy's border with Anjou
+
+Scenario: a vassal of a folded polity moves one rank up
+  Given the Viscounty of Léon owes Brittany, Brittany is folded, and Léon's box is ticked
+  Then Léon shows as a direct vassal of Normandy: its colour and its border come in at Normandy's vassals' level
+
+Scenario: a folded polity under a folded one
+  Given Léon and Brittany are both folded
+  Then both grounds are Normandy's, one surface
+
+Scenario: nothing is lost
+  Given a year with folded polities
+  Then its three files still hold every polity and every outline
+  And the Cartographer shows them all
+```
+
+> **Built 2026-11-28, tried on the files, not walked yet.** The rule is the dev's (`../vassal-lod.md`, « A polity shown
+> or not in the atlas »): a sovereign and its direct vassals always; at the second rank of homage, the box, ticked by
+> default under a king; deeper, the box, unticked by default. **One place folds a year** — `core/data/yearManifest`'s
+> `authoredYearRegions`, through `core/data/atlasFold` — read by the page and by the build's bakes, so fills, borders,
+> bands, names and the levels of the zoom all read a year already folded. The shared limit is removed by its two anchor
+> indices, no polygon clipped: 23 ms on the 328 polities drawn of the detailed 1200 (measured under Node). **Two outlines
+> that do not share their anchors keep the line between them** — the author's drawing, to weld in the Cartographer.
+> **Not built**: a map showing more of one realm (the focus mode), which will read the year whole.
+
 ## A country with no colour
 
 ```gherkin

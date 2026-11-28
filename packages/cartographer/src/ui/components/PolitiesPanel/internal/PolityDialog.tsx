@@ -61,8 +61,7 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
   const cms = useCmsChannel()
 
   // State
-  const { draft, errors, suzerains, ranks, close, onColour, onForceShortName, onSubmit, ...rest } =
-    usePolityDraft(store, editing, onClose)
+  const { draft, close, ...rest } = usePolityDraft(store, editing, onClose)
   const reading = useWikidataItem(wikidata, draft.wikidata)
 
   // Derived
@@ -88,21 +87,18 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
   return (
     <Modal isOpen={isOpen} onClose={close} onOverlayClick={ignoreOverlayClick} aria-label={title}>
       <PolityForm
+        // The draft's errors, its choices, its box « Montrer dans l'atlas » and its gestures, as the hook gives them
+        {...rest}
         title={title}
         draft={draft}
-        errors={errors}
-        suzerains={suzerains}
         territories={territoryOptions}
-        ranks={ranks}
         rankWarnings={warnings}
         territoryProposals={proposals}
         addToCms={addToCms}
         cmsHeld={cmsHeld}
         idLocked={editing !== null}
+        // Over the hook's own: a field the CMS holds is not written
         onField={onField}
-        onColour={onColour}
-        onForceShortName={onForceShortName}
-        onSubmit={onSubmit}
         onCancel={close}
         wikidata={wikidataView}
         // Wikidata only ever writes on the author's click, through the same path as typing — the CMS's locks included

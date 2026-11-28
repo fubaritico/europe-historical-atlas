@@ -35,6 +35,7 @@ const INERT = {
   onField: () => undefined,
   onColour: () => undefined,
   onForceShortName: () => undefined,
+  onShowInAtlas: () => undefined,
   onSubmit: () => undefined,
   onCancel: () => undefined,
   onUseWikidata: () => undefined,
@@ -337,6 +338,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
         territories={[]}
         ranks={RANKS}
         rankWarnings={[]}
+        atlasBox={null}
         territoryProposals={[]}
         addToCms={null}
         {...INERT}
@@ -369,6 +371,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
         territories={[]}
         ranks={RANKS}
         rankWarnings={[]}
+        atlasBox={null}
         territoryProposals={[]}
         addToCms={null}
         {...INERT}
@@ -394,6 +397,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
         territories={[]}
         ranks={RANKS}
         rankWarnings={[]}
+        atlasBox={{ shown: false }}
         territoryProposals={[]}
         addToCms={null}
         {...INERT}

@@ -33,6 +33,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `cmsBlock` — Why it cannot be added yet, by `reason` — `addToCmsOffer`'s `AddToCmsBlock`.
  * - `rankWarning` — A vassal ranking higher than its suzerain (CORE-489), under the suzerain: `vassal` and `suzerain`
  *   their names, `vassalRank` and `suzerainRank` their ranks, named.
+ * - `showInAtlas`, `showInAtlasHint` — The box « Montrer dans l'atlas » under the suzerain, from the second rank of
+ *   homage down (CARTO-588), and what unticking it does.
  * - `nameMissing`, `idMissing`, `idTaken`, `notAYear` — Why a field is refused — `polityDraft`'s
  *   `DraftError`.
  */
