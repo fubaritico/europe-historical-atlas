@@ -6,7 +6,7 @@ import { renderInEnglish } from '../../testing/renderInEnglish'
 
 import { MenuBar } from './MenuBar'
 
-import type { MenuDefinition } from './menuBarProps'
+import type { MenuCommand, MenuDefinition } from './menuBarProps'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -41,6 +41,23 @@ function menus(chosen: (id: string) => void): MenuDefinition[] {
       ],
     },
   ]
+}
+
+/**
+ * A choice on or off, named after its state.
+ * @param checked - whether it is on
+ * @returns the command
+ */
+function choice(checked: boolean): MenuCommand {
+  return {
+    kind: 'command',
+    id: checked ? 'on' : 'off',
+    label: checked ? 'on' : 'off',
+    keys: null,
+    enabled: true,
+    checked,
+    onChoose: vi.fn(),
+  }
 }
 
 /**
@@ -100,6 +117,25 @@ describe('MenuBar', () => {
   })
 
   describe('variants', () => {
+    // The dev, 2026-11-28: « Garder une copie à chaque ouverture », a choice on or off.
+    it('announces a choice on or off as a checkbox of the menu, its tick shown when on', async () => {
+      const user = userEvent.setup()
+      renderInEnglish(
+        <MenuBar
+          label="Menus"
+          menus={[{ id: 'file', label: 'File', entries: [choice(true), choice(false)] }]}
+        />
+      )
+      await user.click(screen.getByRole('menuitem', { name: 'File' }))
+      const on = screen.getByRole('menuitemcheckbox', { name: 'on' })
+      const off = screen.getByRole('menuitemcheckbox', { name: 'off' })
+
+      expect(on.getAttribute('aria-checked')).toBe('true')
+      expect(on.querySelector('.menu-bar__check')?.textContent).toBe('✓')
+      expect(off.getAttribute('aria-checked')).toBe('false')
+      expect(off.querySelector('.menu-bar__check')?.textContent).toBe('')
+    })
+
     it('opens the menu the pointer moves over while one is open', async () => {
       const { user } = mount()
       await user.click(screen.getByRole('menuitem', { name: 'File' }))

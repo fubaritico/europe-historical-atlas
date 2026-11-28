@@ -1230,6 +1230,12 @@
   flex: 1;
 }
 
+/* A choice's tick, before its name — the space kept when unticked, so the name does not move. */
+.menu-bar__check {
+  width: 16px;
+  flex: none;
+}
+
 /* A command's keys at the row's right end, quieter than its name — as the stacking menu's. */
 .menu-bar__keys {
   margin-inline-start: 24px;

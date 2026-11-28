@@ -12,8 +12,11 @@ import type { CartographerStoreHook } from '../../../../state/store'
 import type { EditorMenuGestures } from '../editorMenusProps'
 
 /** What the menu bar's binding needs: the store, the canvas's history, and the gestures. */
-export interface MenuBarPanelProps extends Omit<EditorMenuGestures, 'onUndo' | 'onRedo'> {
-  /** The store the history's state and the selection are read from. */
+export interface MenuBarPanelProps extends Omit<
+  EditorMenuGestures,
+  'onUndo' | 'onRedo' | 'onToggleAutosaveCopies'
+> {
+  /** The store the history's state, the selection and the choice of the autosave copies are read from. */
   store: CartographerStoreHook
   /** The canvas's undo and redo, gesture first — never `store.undo()` straight (ARCH-101). */
   history: HistoryRelay
@@ -47,6 +50,7 @@ export function MenuBarPanel({
   const anchors = store((state) => state.selectedAnchors.length)
   // What the clipboard holds, as the root mirrors it — the one route every menu reads it by (`clipboardSlice`).
   const held = store((state) => state.held)
+  const keepCopies = store((state) => state.keepAutosaveCopies)
   // A string, compared by value: run again at every change of the store, so a renamed polity is seen at once.
   const selected = store(
     (state) => state.document.polities.find((each) => each.id === state.target)?.name ?? null
@@ -65,6 +69,9 @@ export function MenuBarPanel({
   const handleRedo = () => {
     history.run('redo')
   }
+  const handleToggleAutosaveCopies = () => {
+    store.getState().setKeepAutosaveCopies(!store.getState().keepAutosaveCopies)
+  }
 
   // Derived
   const menus = editorMenus(
@@ -75,8 +82,14 @@ export function MenuBarPanel({
       selected,
       canCopy: selected !== null || anchors >= 2,
       paste: pasteCommand(held, selected, action),
+      keepAutosaveCopies: keepCopies,
     },
-    { ...gestures, onUndo: handleUndo, onRedo: handleRedo },
+    {
+      ...gestures,
+      onUndo: handleUndo,
+      onRedo: handleRedo,
+      onToggleAutosaveCopies: handleToggleAutosaveCopies,
+    },
     { action, shortcut }
   )
 

@@ -14,6 +14,11 @@ export interface MenuCommand {
   enabled: boolean
   /** What choosing it does — called after the menu has closed. */
   onChoose: () => void
+  /**
+   * A choice that is on or off — *Garder une copie à chaque ouverture* (2026-11-28): the line shows a tick when `true`
+   * and is announced as a checkbox of the menu. Absent for a plain command.
+   */
+  checked?: boolean
 }
 
 /** A hairline between two groups of commands. */

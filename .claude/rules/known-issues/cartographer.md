@@ -183,10 +183,10 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   (`s19`) — the automatic save is a map of `years/` now — but the folder still holds the old snapshots (26 files, 31 MB)
   and drafts, git-ignored. My `rm -rf` was refused by the permissions, rightly. **Remedy**: the dev deletes it
   (`! rm -rf ~/Desktop/WebstormProjects/europe-map/packages/cartographer/.autosave`). **Severity: cosmétique.**
-- **The automatic saves pile up in `years/`** (2026-11-02): one folder per opening of a map, kept by the dev's call
-  (_"for now we keep them"_), each listed in _Open…_. **Trigger to revisit**: the list grows too long to read. My
-  proposal of that evening, not taken: remove it at the tab's close when nothing is unsaved (a beacon), keep it
-  otherwise. **Severity: à savoir.**
+- **The automatic saves no longer pile up in `years/`** (2026-11-28): the copies `<map>.autosave.<date>` are off by
+  default (the dev: « ça ne nous sert à rien dans notre cas »), ticked in _Fichier › Garder une copie à chaque
+  ouverture_, the choice kept in the browser; the 50-odd folders already written were deleted by the dev the same day.
+  Ticked, they pile up as before, one per opening. **Severity: cosmétique.**
 - **A view carried from one map to the next that cannot be read opens on the whole backdrop, said in the console**
   (2026-11-02, `persistence/carriedView.ts`) — my choice, a comfort and not the map. **Severity: cosmétique.**
 - **A panel docked or floated is mounted again, and loses what it held on its own** (2026-11-02, CARTO-342, review

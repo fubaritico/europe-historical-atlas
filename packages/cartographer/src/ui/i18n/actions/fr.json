@@ -3,6 +3,7 @@
   "open": "Ouvrir…",
   "saveAs": "Enregistrer sous…",
   "saveCopy": "Enregistrer une copie",
+  "keepAutosaveCopies": "Garder une copie à chaque ouverture",
   "newMap": "Nouvelle carte…",
   "closeMap": "Fermer la carte",
   "undo": "Annuler",

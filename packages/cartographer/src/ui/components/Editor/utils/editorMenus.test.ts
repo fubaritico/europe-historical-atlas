@@ -34,6 +34,7 @@ function gestures(): EditorMenuGestures {
     onPaste: vi.fn(),
     onSelectAll: vi.fn(),
     onCopySheet: vi.fn(),
+    onToggleAutosaveCopies: vi.fn(),
   }
 }
 
@@ -52,6 +53,7 @@ function menus(over: Partial<EditorMenuState> = {}, to = gestures()): MenuDefini
       selected: null,
       canCopy: false,
       paste: { label: 'Coller', enabled: false },
+      keepAutosaveCopies: false,
       ...over,
     },
     to,
@@ -90,7 +92,23 @@ describe('editorMenus', () => {
         ['Enregistrer', '⌘S'],
         ['Enregistrer sous…', '⇧⌘S'],
         ['Enregistrer une copie', null],
+        'separator',
+        ['Garder une copie à chaque ouverture', null],
       ])
+    })
+
+    // The dev, 2026-11-28: the autosave copies on or off, off by default.
+    it('shows « Garder une copie à chaque ouverture » unticked while the copies are off', () => {
+      expect(find(menus(), 'keepAutosaveCopies').checked).toBe(false)
+    })
+
+    it('ticks it while the copies are kept, and toggles them through its gesture', () => {
+      const to = gestures()
+      const entry = find(menus({ keepAutosaveCopies: true }, to), 'keepAutosaveCopies')
+      entry.onChoose()
+
+      expect(entry.checked).toBe(true)
+      expect(to.onToggleAutosaveCopies).toHaveBeenCalledOnce()
     })
 
     it('runs « Nouvelle carte… » and « Fermer la carte » through their gestures (CARTO-536)', () => {
@@ -118,6 +136,7 @@ describe('editorMenus', () => {
         ['save', false],
         ['saveAs', false],
         ['saveCopy', false],
+        ['keepAutosaveCopies', true],
       ])
     })
 

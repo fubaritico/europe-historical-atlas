@@ -45,9 +45,7 @@ import { createDevServerYearArchive } from './persistence/yearArchive'
 import { createYearSession } from './persistence/yearSession'
 import { summariseClipboard } from './state/clipboardSlice'
 import { createHeldClipboard } from './state/heldClipboard'
-import { keepCityFilters } from './state/keepCityFilters'
-import { keepListView } from './state/keepListView'
-import { keepView } from './state/keepView'
+import { keepAuthorChoices } from './state/keepAuthorChoices'
 import { openEmptyYear } from './state/openEmptyYear'
 import { PANEL_IDS } from './state/panelsSlice'
 import { createPolityColourSource } from './state/polityColourSource'
@@ -193,12 +191,9 @@ store.subscribe(
   }
 )
 
-// CARTO-371: the cities' filters as the author left them, kept at each tick.
-keepCityFilters(store, pageStorage)
-
-// CARTO-427: what the lists show, and the view, as the author left them — kept at each change, put back at a reload.
-keepListView(store, pageStorage)
-keepView(store, tabStorage)
+// The cities' filters (CARTO-371), the lists and the view (CARTO-427), the autosave copies on or off (2026-11-28): as
+// the author left them, kept at each change, put back at a reload.
+keepAuthorChoices(store, { page: pageStorage, tab: tabStorage })
 
 /**
  * The compute the backdrop is baked through — a worker, so the ~1.8 s bake is nobody's frozen tab.
@@ -377,16 +372,16 @@ const yearSession: YearSession | null =
       })
 
 /**
- * The automatic save — the page written as `years/<map>.autosave.<time of opening>` two seconds after each gesture,
- * one folder per opening, kept (the dev, 2026-11-02; `persistence/autosaveKeeper.ts`). Started once the map is open
- * and saving is allowed: an autosave of an empty or unreadable page would only be noise in *Open…*. None on the start
- * screen, where no map is open (the dev's table, CARTO-535).
+ * The automatic save, two seconds after each gesture, its copy when kept (`persistence/autosaveKeeper.ts`). Started once
+ * the map is open and saving is allowed: an autosave of an empty or unreadable page would be noise in *Open…*. None on
+ * the start screen, where no map is open (the dev's table, CARTO-535).
  */
 if (yearSession !== null) {
   const autosaveKeeper = createAutosaveKeeper({
     store,
-    // The copy `<map>.autosave.<date>`, then the map open itself (the dev, 2026-11-02: "you keep everything").
+    // The copy `<map>.autosave.<date>` when kept, then the map open itself (the dev, 2026-11-02 and 2026-11-28).
     write: writeCopyThenMap({
+      keepCopy: () => store.getState().keepAutosaveCopies,
       saveCopy: (document, map) => yearArchive.save(document, map, { overwrite: true }),
       saveMap: () => yearSession.saveSilently(),
     }),
