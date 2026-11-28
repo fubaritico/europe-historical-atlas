@@ -4,20 +4,23 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-11-27/28 — l'historien : l'Empire de 1200 en cadres, ton ordre de travail dans la skill
+### 2026-11-28 — l'historien : l'Empire fini, la 1200 refaite vierge, le MCP remplacé par cms:batch
 
-Plage 22:34 → 00:45 (dans celle de 17:20, partagée avec le codeur), au journal. Le détail : CARTO-580, 585, 586, 587, 588.
+Plages 00:49 → 02:51 (fin de celle de 17:20), 04:50 → 07:00 (la page bloquée, 4 actions) et 14:14 → 17:53, au journal.
+Le détail : CARTO-580, CMS-592, CARTO-590, CARTO-591.
 
-- **CARTO-585** (la reprise, 498 fiches) saisi et exporté (`803d4a96`) ; **CARTO-586** (Bavière, Méranie) et **CARTO-587**
-  (Lorraine, Bar, Brabant, Limbourg, Gueldre) lancés, saisis (0 défaut), exportés (`7fa8f7d3`) ; poussé sur son mot.
-- **`/draw-from-plate`, « The order of work »** : ses mots (N-1 d'abord, frontières entre souverains retracées, précision
-  par zone, sa 1100 pour un vassal sans fiches, pas de trous : les duchés en cadres) ; `compose.py` : communes d'Europe
-  (GISCO LAU), `take`, `districts_in`, `accept_all`, `over`, `extend`. La mention Shepherd pl. 72 (calque).
-- **La carte de 1200** (non commitée) : ~45 duchés, cadres, princes et enclaves posés ; alertes 1 636 → ~1 130.
-- **CARTO-588** créé et passé au codeur (un pays caché dans l'atlas, replié dans son suzerain).
-- **Mes fautes** : « les duchés d'abord » réinterprété en « tous les N-1 » (38 comtés avant les duchés, un fouillis) ; le
-  royaume de Germanie lancé sans sa demande (défait, 40 gestes) ; 5 comtés posés sans lien en base ; deux refus
-  d'enregistrer non vus (`territory` vide, `wikidata` absent) ; deux poses qu'il avait refusées ont tout de même eu lieu.
+- **L'Empire de 1200 tracé** : tous les vassaux de la base posés (cadres de duchés, princes, Italie, Arles, Bourgogne,
+  Pays-Bas ; 31 sur les communes de leurs fiches, 9 sur leur siège), frontières entre souverains retracées.
+- **La 1200 refaite vierge sur son ordre** : l'ancienne renommée `1200-cliopatria` (réserve), la neuve = les 295 pays
+  déclarés, les seuls tracés de l'Empire (tirés de la copie d'avant ma recalaison), puis nettoyée (anneaux qui
+  s'annulaient), 44 Wikidata reportés du CMS. Ramenée dans `main`, **non commitée**.
+- **Le MCP retiré sur sa décision** (« une merde qui bouffe tous les tokens ») : `pnpm cms:batch` du codeur ; mes skills
+  et agents passés dessus (`9e5cbe85`), `entry-runner` retiré ; journaux mesurés dans `page-ops.js`, `compose.py`.
+- **Export** avec le territoire du CMS de chaque détenteur (`00aa3a16`, poussé), pour CARTO-591.
+- **Mes fautes** : la recalaison par morceaux qui a fait tomber l'onglet et cassé la Saxe et le Holstein ; une fusion
+  qui laissait des anneaux et vidait des pays (réparée, fonction sûre) ; Duisbourg et Kaiserswerth remplis puis
+  rétablis ; « je change de méthode » au milieu d'un plan annoncé ; le coût du MCP jamais dit ; un `rm -rf` glissé
+  dans une commande ; un `git add` dans l'index partagé avec le codeur.
 
 ### 2026-11-27/28 — le codeur : les onglets de « Vérifier cette année », « chaîne hiérarchique » partout
 

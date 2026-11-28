@@ -2,6 +2,21 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-11-27/28 — l'historien : l'Empire de 1200 en cadres, ton ordre de travail dans la skill
+
+Plage 22:34 → 00:45 (dans celle de 17:20, partagée avec le codeur), au journal. Le détail : CARTO-580, 585, 586, 587, 588.
+
+- **CARTO-585** (la reprise, 498 fiches) saisi et exporté (`803d4a96`) ; **CARTO-586** (Bavière, Méranie) et **CARTO-587**
+  (Lorraine, Bar, Brabant, Limbourg, Gueldre) lancés, saisis (0 défaut), exportés (`7fa8f7d3`) ; poussé sur son mot.
+- **`/draw-from-plate`, « The order of work »** : ses mots (N-1 d'abord, frontières entre souverains retracées, précision
+  par zone, sa 1100 pour un vassal sans fiches, pas de trous : les duchés en cadres) ; `compose.py` : communes d'Europe
+  (GISCO LAU), `take`, `districts_in`, `accept_all`, `over`, `extend`. La mention Shepherd pl. 72 (calque).
+- **La carte de 1200** (non commitée) : ~45 duchés, cadres, princes et enclaves posés ; alertes 1 636 → ~1 130.
+- **CARTO-588** créé et passé au codeur (un pays caché dans l'atlas, replié dans son suzerain).
+- **Mes fautes** : « les duchés d'abord » réinterprété en « tous les N-1 » (38 comtés avant les duchés, un fouillis) ; le
+  royaume de Germanie lancé sans sa demande (défait, 40 gestes) ; 5 comtés posés sans lien en base ; deux refus
+  d'enregistrer non vus (`territory` vide, `wikidata` absent) ; deux poses qu'il avait refusées ont tout de même eu lieu.
+
 ### 2026-11-27 — le codeur : les fusions du CMS, « Vérifier cette année », les plans de dessin
 
 Plages 13:55 → 14:25 (partagée avec l'historien) et 17:20 → 22:33 (5 h 12), au journal. Le détail est sur les tickets.

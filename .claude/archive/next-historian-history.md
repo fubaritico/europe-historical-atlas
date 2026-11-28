@@ -650,3 +650,69 @@ la bande à noms français (`comte-de-…`, `principaute-episcopale-de-…`, `ar
 `landgraviat-de-thuringe`, `marche-de-…`) restés de la première génération ; les zips `outils/geodata/bkg/*.zip` et
 `hydrorivers/*.zip` (déjà dézippés, 375 Mo). Les serveurs `serve.py` (ports 8765–8769) sont arrêtés à la fin de la session.
 
+
+
+# Archivé le 28/11 à 17 h 55, verbatim
+
+## ▶ ON REPREND ICI — 28/11, ~02 h : l'Empire de 1200 est tracé ; la retouche avec lui
+
+**Fait cette nuit, seul, sur son mot** (« finir les tracés des territoires sur le Saint-Empire », puis les retouches entre
+voisins, les erreurs, les bandes, les trous) : **le terrain propre de l'Empire est fermé** — il ne reste que les enclaves
+royales voulues (Francfort, Nuremberg, Aix, Wetzlar, Duisbourg + Kaiserswerth, Kirchheimbolanden, Oberwesel, et cette nuit
+Besançon, Goslar, Herford, Haguenau, Obernai). Villes en alerte (boîte 3,43.5,19,55, même export) : **1 166 → 1 015** ;
+« mal placées » **14 → 1** (Mende, côté France). Aucun chevauchement nouveau au-dessus de 1,4 km².
+La carte reste **non commitée** dans l'arbre `CARTO-580`, sur son mot ; mon Cartographe `http://127.0.0.1:5180/` (onglet
+du groupe de Claude) et `serve.py` 8769 tournent encore pour qu'il regarde.
+
+**Posé** (tout en cadres, « de mémoire, à lire » dans chaque spec — la recherche corrige ensuite) :
+- **Allemagne** : Brandebourg (Havelland, Zauche, Prignitz, Ruppin, Spandau, repris au Danemark), Magdebourg (Jerichow,
+  Jüterbog), l'Anhalt à la Saxe de Bernhard, Basse-Lusace élargie, Haute-Lusace et Kłodzko (sous la Bohême), Moravie,
+  Pleissenland, Augsbourg, Eichstätt, Strasbourg (Basse-Alsace), Salzbourg (avec Lungau et Friesach), Passau, Frisingue,
+  Ratisbonne, Brixen, Trente, la Méranie des Andechs (Carniole, Andechs, Wolfratshausen, Inn, Bayreuth, Kulmbach),
+  Basse-Styrie, Villach à Bamberg, Bouillon à Liège, le Barrois à l'ouest de la Meuse.
+- **Pays-Bas** (le cadre « Frisia » couvrait tout) : Hainaut, Namur, Luxembourg (hors du duché de Lorraine), Utrecht avec
+  l'Oversticht, Hollande (sous le Brabant, lecture de la base), Flandre impériale (Zélande, Quatre-Métiers, Waes, Alost),
+  Veluwe, Nimègue et Achterhoek à la Gueldre, Breda au Brabant.
+- **Sud** : Zähringen (Vaud, Fribourg, Neuchâtel, Argovie, Suisse centrale), évêché de Bâle, Souabe (Haute-Alsace,
+  Thurgovie, Rhétie, Vorarlberg), comté de Bourgogne ; **royaume d'Arles** (son suzerain était la France dans le
+  registre : corrigé) avec Provence, Albon, Genève, Aoste ; **royaume d'Italie** avec Toscane, Vérone, Aquilée, Spolète
+  (Ancône, Fermo sous lui), Romagne, Milan, Savone, Vintimille ; Istrie, Crémone, Mantoue, Reggio directs.
+- **Frontières entre souverains** : Bresse, Dombes, Lyon et la rive gauche du Rhône rendues à l'Arles (Cliopatria les
+  donnait à la France) ; Barnim, Cedynia, Myślibórz, Suchań au Danemark (Poméranie) ; Lebus et l'est de la Kwisa à la
+  Silésie ; Rethel-Mouzon à la Champagne et à Reims ; Kopčany à la Hongrie ; Chioggia à Venise ; Ravenne-Cervia au pape
+  (lecture de la base). Hadeln (406 km² sous personne) à la Saxe ; 21 lanières et 112 bouts rattachés au plus grand voisin.
+
+**Puis, sur son mot (« tu dois finir le Saint-Empire »)** : **tous les vassaux de l'Empire de la base sont dessinés** —
+31 sur les communes de leurs propres fiches (`a-*` : Worms, le Palatinat, Juliers, Katzenelnbogen, Sarrebruck, Bitche,
+Dabo, Vianden, Looz, Are, Prüm, Werden, Lorsch, Dortmund, Constance, Saint-Gall, Reichenau, Oettingen, le burgraviat de
+Nuremberg, Dollnstein, Berchtesgaden, Plain, le haut Pinzgau, Bogen, Leuchtenberg, l'Egerland, Schwerin, Ratzebourg,
+Besançon, Béthune et Guînes ; la Poméranie en cadre, sous le Danemark, sans Rügen), et 9 sans fiche sur la commune de
+leur siège (`s-*`, de mémoire : Tübingen, Vaudémont, Hückeswagen, les évêchés de Meissen, Brandebourg, Havelberg,
+Ratzebourg, Olomouc, Prague). Seul reste le comté palatin de Saxe, tenu par le landgrave de Thuringe (doublon). Les
+titres de 1100 sans date de fin (Ostmark, duché de Pologne, marche du Nord, Thuringe 367) comptaient vivants en 1200
+dans mon outil : corrigé. Villes en alerte : **974**.
+
+**Erreurs relevées, à reprendre avec lui** (aucune n'est grave pour l'atlas — cadres, pas encore de couleurs) :
+1. Haute-Franconie : Hof, Wunsiedel, Kronach à la Thuringe, Coburg et Lichtenfels à Henneberg — le Regnitzland et Kronach
+   (Bamberg) sont à refaire.
+2. 88 fiches « au roi » (royaume de Germanie) tombent dans des cadres de duchés : villes royales à mettre en enclaves ou
+   non — sa décision (seules 13 le sont).
+3. 330 fiches « incomplètes » : surtout en Italie (60), Arles (52), Milan (24) — des maillons manquent en base (communes
+   sans suzerain), pas une faute de dessin ; à saisir après la migration « hierarchy-links ».
+4. La Savoie n'est pas en base : la Maurienne et le Chablais restent au cadre d'Arles / de Genève.
+5. La Poméranie : en base sous le Brandebourg, sur la carte dans le Danemark (Cliopatria) — deux lectures, à trancher.
+6. Spolète et Ancône : deux lectures en base (Italie ou États pontificaux, récupérations de 1198) ; posés sous l'Italie.
+7. Petits chevauchements laissés (≤ 1,4 km²) : Danemark × Silésie (Oder), Ravensberg × Utrecht, Saxe × Utrecht, Münster ×
+   Gueldre, Arles × Aragon, Arles × Toulouse.
+8. Mende (Gévaudan) dans l'Aragon : la France et l'Espagne, après l'Empire (ordre de travail, point 6).
+
+**Ensuite** : sa retouche ; puis la France et l'Espagne retracées de même (point 6). Les specs de la nuit sont dans
+`cartes/1200/hre/x-*`, `m-*`, `f-*`, `b-*` (83 dossiers, à moi) ; les outils dans `_outils/`.
+
+**Reste de la veille, toujours vrai** : les 5 comtés sans lien en base (Weimar-Orlamünde, Schwarzbourg, Beichlingen,
+Klettenberg, Blankenburg) ; ≈ 540 fiches vidées (le tour suivant de lectures, `besoin-de-toi.md` de CARTO-585/586/587) ;
+**à lui** : la corbeille de la personne 1479 et du territoire 1063 ; vider les `travail/` de `1200/duches-est` et
+`duches-ouest` ; **à moi** : réindexer l'oracle, CARTO-585 « Fait » sur son mot, Neuwied. **La migration
+« hierarchy-links »** (codeur, REPO-589) se fait avec lui et ma pause ; mes `count_chains.py` et `direct_vassals.py`
+liront alors `hierarchy_links`.
+
