@@ -19,19 +19,17 @@ Plage 22:34 → 00:45 (dans celle de 17:20, partagée avec le codeur), au journa
   royaume de Germanie lancé sans sa demande (défait, 40 gestes) ; 5 comtés posés sans lien en base ; deux refus
   d'enregistrer non vus (`territory` vide, `wikidata` absent) ; deux poses qu'il avait refusées ont tout de même eu lieu.
 
-### 2026-11-27 — le codeur : les fusions du CMS, « Vérifier cette année », les plans de dessin
+### 2026-11-27/28 — le codeur : les onglets de « Vérifier cette année », « chaîne hiérarchique » partout
 
-Plages 13:55 → 14:25 (partagée avec l'historien) et 17:20 → 22:33 (5 h 12), au journal. Le détail est sur les tickets.
+De 23:02 à 02:50 (dans la plage 17:20 → 02:33 du journal, partagée avec l'historien). Le détail est sur les tickets.
 
-- **CARTO-571, CARTO-575** : six doublons fusionnés par `pnpm cms:merge` sur l'ordre du dev (export `3c1d8a28`).
-- **CARTO-568** (`1c5b14ce`, fusion `0ff19d9f`, « À valider ») : le bouton « Vérifier cette année » confronte la carte au
-  CMS lu par la session, aligne (tout d'un coup ; un par un pour un pays relié par Wikidata seul), garde une date que le
-  CMS n'a pas, verrouille nom et dates dans la fiche. Tes trois décisions dans `names.md` (D) et `s10`. Essayé sur une
-  copie de 1200 (45 / 70 / 36). Revue : la garde d'origine refusait le GET de la page (corrigé, `isFromThisPage`
-  partagé), un écart d'identifiant Wikidata fait désormais partie de l'alignement.
-- **CARTO-584** (`1f0d9676`, « À valider ») : `placeRing` et `replaceRun` dans le store, pour les plans de dessin de
-  l'historien ; 300 positions en 67 ms sur 1200. Pas encore essayé dans la page — l'historien s'en sert.
-- **Ta règle du soir** : tout dans `main`, plus d'arbre par ticket (mémoire `everything-in-main-no-tree-per-ticket`).
-  Arbres `CARTO-568` et `coder` retirés.
-- **Mes fautes** : « J'ai rien compris » deux fois (le blocage de SEC-001 mal dit, puis « te montrer les arbres ») ; un
-  commit `--no-verify` tenté pour garder CMS-225, refusé à raison ; le titre d'un commit à 101 caractères.
+- **CARTO-568** (`ccd4eaab`) : les groupes en onglets, le nombre en pastille, seul le contenu défile ; toutes les modales
+  gardent leur en-tête et leurs boutons quand le corps est long. Réglé avec lui à l'écran, capture par capture.
+- **REPO-589** (`3fa15b89`) : « vassalité » devient « hiérarchique » dans les libellés, le code et la base — la
+  collection `hierarchy-links`, migration écrite à la main, prouvée sur une copie et par un test, appliquée sur sa base.
+- **CARTO-588** : sa règle « Montrer dans l'atlas » écrite (`7b41a6d4`, `vassal-lod.md`), le glossaire ; le code reste.
+- Poussé sur son mot, CI verte (`fd3ca5e1`).
+- **Mes fautes** : des propositions en trop sur CARTO-588 (un geste « à partir de N » deux fois) quand il voulait
+  être écouté ; un commit sur l'arbre où tourne le CMS, qui a cassé les maillons jusqu'à la migration ; un remplacement
+  qui a touché une citation du dev et une note de l'historien (rétablies) ; « avec toi demain » sans raison.
+
