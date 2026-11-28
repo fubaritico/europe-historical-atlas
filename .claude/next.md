@@ -32,41 +32,37 @@ le tableau** (le dev, 24/11). **Depuis le 27/11 au soir : tout dans `main`, plus
 **Le plan d'autonomie de 1200** : `files/plans/historian/autonomy-and-1200.md` (ma part au § 5). **Attendent sa décision**
 (§ 7) : le commit d'export allégé (point a) et la suppression des pays et des personnes ouverte à l'historien (point d).
 
-## ▶ ON REPREND ICI — le 27/11 au soir, après CARTO-568 et CARTO-584
+## ▶ ON REPREND ICI — le 28/11, 03 h, après REPO-589 ; ensuite CARTO-588
 
-**Fait et fusionné dans `main` le 27/11, pas poussé** : CARTO-568 (`0ff19d9f`, « Vérifier cette année » face au CMS) et
-CARTO-584 (`1f0d9676`, `placeRing` / `replaceRun` pour les plans de dessin de l'historien), tous deux « À valider ».
-**À lui dire** : pour essayer CARTO-568, relancer une fois le serveur du Cartographe (une route neuve du serveur de dev).
-**De l'historien** : il essaie CARTO-584 depuis son arbre `CARTO-580` (serveur 5180) — attendre son retour sur un refus
-à tort. **Les trois propositions laissées sans réponse** (une à la fois) : la ligne pour la revue (« une garde d'origine
-sur un GET ne s'appuie pas sur `Origin` seul : le navigateur ne l'envoie pas à sa propre adresse »), et rien d'autre.
+**Poussé le 28/11, CI verte sur ses huit jobs** (`fd3ca5e1`) : les onglets de « Vérifier cette année » (CARTO-568,
+`ccd4eaab`, vus et validés par lui à l'écran), REPO-589 (`3fa15b89`) et le plan de CARTO-588 (`7b41a6d4`).
+**REPO-589 est fini** : « chaîne hiérarchique » partout, les libellés, le code, la base. La collection du CMS
+`vassal-links` est devenue `hierarchy-links`, migration appliquée sur sa base la nuit du 28/11 (copie dans
+`packages/cms/.backups/`). Les outils MCP de l'historien sont `*HierarchyLinks` à sa prochaine session. Le vassal et le
+suzerain gardent leur nom : ce sont des rôles. **Reste au tableau** : passer REPO-589 et CARTO-568 en « Fait ». Jira m'a
+refusé le passage par le mode automatique, deux fois (REPO-542 aussi) : à lui de cliquer, ou de m'autoriser
+`mcp__atlassian__transitionJiraIssue`.
 
-**▶ D'abord, finir le rangement qu'il a demandé** (_« je veux juste que tout revienne à sa place »_) : l'arbre `CMS-225`
-garde 4 fichiers commencés et non commités (`packages/cms/src/names/{fetchLabels,nameReport}.ts`, `src/report/`,
-`src/wikidata/askPatiently.ts`). Ma proposition, sans réponse : les écrire dans `files/patches/CMS-225.patch` (sur son
-disque, réappliquables), puis retirer l'arbre — **son oui avant**, le retrait efface ce qui n'est pas commité. Un commit
-`--no-verify` dans la branche a été refusé (règle du projet). Les arbres `historian` (1100) et `CARTO-580` (1200) sont à
-l'historien, avec ses cartes en cours : lui demander de les ranger quand il a fini. **Sur `main`, à moi et non commité** :
-`files/plans/atlas/interface-integration.md` (sa règle : les coins d'ornement ne sont pas les mêmes partout) — commité
-avec ce point de reprise.
+**▶ Ensuite, CARTO-588** (« Montrer dans l'atlas », l'ordre du dev) : sa règle est dans
+`files/plans/atlas/vassal-lod.md`, section CARTO-588 — une case par pays de N-2 en dessous, décochée par défaut sauf le
+vassal direct d'un roi dans l'empire, N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain
+montré. **Pas de geste « cocher à partir de N »** (il l'a refusé net). **La forme lue dans le code** : le repli à un seul
+endroit, `core/data/yearManifest.authoredYearRegions` (le chemin de l'atlas et du build, pas du Cartographe) ; les
+contours du caché passent au suzerain montré (deux contours d'un même pays ne tracent pas de frontière,
+`derivedBorders.labelOf`), la bande des vassaux mesure déjà l'union d'un royaume (`pipeline/vassalBands`) ; l'atlas garde
+l'année entière pour le futur mode focus. Le champ `showInAtlas` optionnel, comme `shortName`. **À trancher avec lui
+avant de l'écrire** : un pays caché sans suzerain montré (un souverain décoché à la main dans un fichier) — je
+proposerais de ne pas offrir la case à un souverain, et que le repli refuse l'année s'il en rencontre un. L'essai : la
+1200 de l'historien (arbre `CARTO-580`), où La Marck est le seul N-2.
 
-**Ensuite, sa demande du 27/11** : **ATLAS-522**, la navigation par siècle (la capsule, les deux flèches), à faire seul
-sans attendre ATLAS-520/521 ; une feuille CSS par composant (`Century/century.css`, chargée par `ui/styles/sheets.ts`) ;
-**il en écrira lui-même le cadre et les ornements**, je corrige ce qui n'est pas à sa place — et je lui livre
-`packages/atlas/src/ui/styles/README.md` (où sont les styles, la nomenclature `atlas-<bloc>__<élément>`, l'état par
-`aria-*`, les variables `--atlas-*` de `theme.css`, l'établi).
-**À préparer** : DESIGN-558 — la réponse est arrivée : `HANDOFF-from-fubaritico-ds.md` à la racine (non suivi) annonce
-`fubaritico-ds` 0.11.0 (`Chat`, `Textarea`) ; la recopier sur le ticket puis supprimer la note ; la montée du catalogue
-avec ATLAS-559. **De l'historien, 26/11** : relire `count_chains.py` et `direct_vassals.py` (non commités, dans
-`.claude/skills/bulk-entry/scripts/`) avant de les prendre. **`pnpm cms:merge` demande l'ordre du dev écrit en toutes
-lettres**, et sous zsh les arguments d'une variable se passent `${=args}`.
+**Leçon de la nuit** (mémoire `a-commit-on-main-reloads-the-cms`) : le CMS tourne sur l'arbre de `main` et recharge le
+code à chaud — un changement de collection commité sans sa migration appliquée casse le serveur en marche.
 
-**À valider par lui** : REPO-542, CARTO-568, CARTO-584. **En haut d'« À faire »** : CORE-486, CMS-441, CARTO-336 ;
-**CARTO-554** (les vignettes des cartes récentes), mis de côté. **En cours** : ATLAS-136, ATLAS-408, ATLAS-448 (bloqué),
-ATLAS-461, CMS-279, CARTO-525 et 526 (l'historien), et les épiques.
-**Prioritaire, à lui proposer** : ATLAS-527, le crédit Cliopatria sur l'atlas — le site en ligne n'est pas en règle.
-**L'interface de l'atlas** (épique ATLAS-329, `files/plans/atlas/interface-integration.md`) : suivent ATLAS-520,
-521, 522, la frise (ATLAS-358).
+**Toujours en attente** : le rangement de l'arbre `CMS-225` (4 fichiers non commités, ma proposition d'un patch puis du
+retrait, son oui avant) ; **ATLAS-522** (la navigation par siècle et `packages/atlas/src/ui/styles/README.md`) ;
+DESIGN-558 (`HANDOFF-from-fubaritico-ds.md` à recopier sur le ticket). **À valider par lui** : REPO-542, CARTO-584.
+**En haut d'« À faire »** : CORE-486, CMS-441, CARTO-336. **Prioritaire, à lui proposer** : ATLAS-527, le crédit
+Cliopatria sur l'atlas. **L'interface de l'atlas** (ATLAS-329) : ATLAS-520, 521, 522, la frise (ATLAS-358).
 
 ## Ce qui reste d'avant, toujours vrai
 
