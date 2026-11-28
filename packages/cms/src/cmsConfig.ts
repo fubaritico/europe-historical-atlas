@@ -72,6 +72,9 @@ function adminConfig(): NonNullable<Config['admin']> {
   }
 }
 
+/** How long a write waits for the base held by another — the server, a batch, a merge — before it fails, in ms. */
+export const BUSY_TIMEOUT_MS = 10_000
+
 /**
  * The contribution tool — local, a SQLite file, French first (CMS-219).
  *
@@ -113,6 +116,9 @@ export function cmsConfig(options: { readonly transactions?: boolean } = {}): Co
     // Migrations, never the push (CMS-276): the push asks its questions in the dev's terminal and freezes his server.
     db: sqliteAdapter({
       client: { url: required('DATABASE_URL') },
+      // A write that meets another waits for it, rather than failing at once (2026-11-28): `pnpm cms:batch` and the
+      // server write the same file, and Payload's default is no wait at all (3.92, `db-sqlite/index.ts`: 0)
+      busyTimeout: BUSY_TIMEOUT_MS,
       push: false,
       migrationDir: MIGRATION_DIR,
       ...(options.transactions === true ? { transactionOptions: { behavior: 'immediate' } } : {}),

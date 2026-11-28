@@ -1,11 +1,8 @@
-import { mkdirSync } from 'node:fs'
-import path from 'node:path'
-
-import { sql } from '@payloadcms/db-sqlite'
 import { buildConfig, getPayload } from 'payload'
 
 import { cmsConfig } from '../cmsConfig'
 import { backupPath, fileStamp } from '../migrate/baseline'
+import { copyBase } from '../migrate/copyBase'
 
 import { parseMergeArgs } from './mergeArgs'
 import { mergeRecords, mergeableRecords } from './mergeRecords'
@@ -29,11 +26,7 @@ try {
     fileStamp(new Date()),
     `merge-${asked.collection}-${String(asked.remove)}`
   )
-  mkdirSync(path.dirname(backup), { recursive: true })
-  const db = payload.db as unknown as {
-    drizzle: { run: (query: ReturnType<typeof sql>) => Promise<unknown> }
-  }
-  await db.drizzle.run(sql`VACUUM INTO ${backup}`)
+  await copyBase(payload, backup)
   console.warn(`[CMS] base copied before the merge: ${backup}`)
 
   const report = await mergeRecords(payload, asked)
