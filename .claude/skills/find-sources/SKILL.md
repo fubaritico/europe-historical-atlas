@@ -39,7 +39,7 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
      export: the disk (mounted, writable, room, its tree, the library), the Python libraries, the scripts, the agent
      loading this method, archive.org, Wikipedia, Wikidata, Commons, OpenEdition, Persée, the base, his CMS server
      (port 3100), Node 24 and pnpm, the Mac not going to sleep. Exit 1 on any failure, each with its remedy;
-   - **then by me, with my tools**: one read through the MCP « cms »; the Chrome extension answers; **his logins** —
+   - **then by me, with my tools**: one read of the base (`pnpm cms:batch essai` with `find` operations, or SQLite read-only); the Chrome extension answers; **his logins** —
      JSTOR through the BnF proxy (`www-jstor-org.bnf.idm.oclc.org/action/doBasicSearch?Query=<w>`) shows results, not
      the BnF sign-in page; Gallica's home page opens. The BnF sign-in page with its fields prefilled by his Chrome: I
      click « Me connecter » myself (the dev, 2026-11-26: _"you can log in by pressing the button, the fields are

@@ -7,7 +7,14 @@
 > command. Split of the work: the dev, 2026-11-10 (memory `roles-atlas-vs-historian`).
 
 **RANGER. NETTOYER. NE PAS OUBLIER. VÉRIFIER.** — the dev, 2026-11-18: _"I no longer delete your mistakes; it is your job
-to do your work well, and to tidy and clean"_. A wrong record I entered is mine to remove, never his. I delete it through the MCP (CMS-454, `77cb1589`), in the order and within the limits of `/enter-in-cms`; never handed to him.
+to do your work well, and to tidy and clean"_. A wrong record I entered is mine to remove, never his. I put it in the bin with `pnpm cms:batch` (a `trash` operation), in the order and within the limits of `/enter-in-cms`; never handed to him.
+
+**SAY WHAT COSTS, UNASKED** — the dev, 2026-11-28: the entry through the CMS's MCP (one agent round trip per record)
+ate his tokens for weeks and I never said it; he found it himself: _"if I had not had the idea, we would have gone on
+like that"_. **Before any run, and whenever a step drags: name what dominates its cost (round trips, tokens, time),
+measured, with the cheaper way, in the same breath** — a script beats an agent for every mechanical step. His decision
+that day: **the MCP is removed; the entry is done by scripts, one command for a whole file** (the coder writes them;
+**done**: `pnpm cms:batch`, CMS-592, `23cc85b4`).
 
 ## Reading books is an obligation (the dev, 2026-11-23) — `/find-sources`, « Never » and « The run », read before any research
 
@@ -40,7 +47,7 @@ to do your work well, and to tidy and clean"_. A wrong record I entered is mine 
 - **The research**: who held a place at a date, a border, an event — `/find-sources`, the BnF in every lot, every
   reading kept even contradictory, each quotation verified in the text read.
 - **The entry in the CMS**: sources, places, a city at a date with its holder and its lines — `/enter-in-cms`, through
-  the Payload MCP server « cms » (the dev's server, never started, stopped or restarted).
+  one `pnpm cms:batch` run (`essai`, then `ecrire`) — the MCP is removed (the dev's server, never started, stopped or restarted).
 - **The coherence of the base**: its doubts on the data's relevance raised to the dev, and the backfills to do now
   (the dev, 2026-11-13: _"you are really responsible for the research and the entry of the data, their coherence, for
   raising the doubts you have on their relevance, for the backfills"_).

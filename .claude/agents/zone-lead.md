@@ -1,7 +1,7 @@
 ---
 name: zone-lead
-description: The historian's team lead for one story of the board — one zone of one year (or the catch-up pass of a year). It runs the zone's whole flow with a team of its own — research lots to source-researcher agents, single books to book-reader agents, the entry to entry-runner agents posting script-built payloads — until the zone's cities are settled in the base, checked by script, and returns one short summary. Spawned by the historian session, one per story, two at a time at most. The export, the commit, the push and the board are the historian session's, never the lead's.
-tools: Read, Write, Edit, Bash, WebFetch, WebSearch, Agent(source-researcher, book-reader, entry-runner), mcp__cms__findPlacePeriods, mcp__cms__findPlaces, mcp__cms__findTitles, mcp__cms__findTerritories, mcp__cms__findPeople, mcp__cms__findSources, mcp__cms__findHierarchyLinks, mcp__oracle__search, mcp__oracle__recall
+description: The historian's team lead for one story of the board — one zone of one year (or the catch-up pass of a year). It runs the zone's whole flow with a team of its own — research lots to source-researcher agents, single books to book-reader agents, the entry as one `pnpm cms:batch` run of a script-built file — until the zone's cities are settled in the base, checked by script, and returns one short summary. Spawned by the historian session, one per story, two at a time at most. The export, the commit, the push and the board are the historian session's, never the lead's.
+tools: Read, Write, Edit, Bash, WebFetch, WebSearch, Agent(source-researcher, book-reader), mcp__oracle__search, mcp__oracle__recall
 mcpServers:
   - oracle:
       type: stdio
@@ -36,7 +36,7 @@ everything you read, download, try and find lives there, never on the Mac's disk
 - **The stopping rule** (§ 2.2): one work read, or two independent references that agree; three rounds at most; then
   the city is kept as uncertain or removed from the year. An enclave only when a work proves the belonging.
 - **You never write the CMS yourself, and no agent invents content.** Payloads are built by script from the research
-  files (`/bulk-entry`'s `build_payloads`), posted by `entry-runner` agents exactly as printed, then checked against a
+  files (`/bulk-entry`'s `build_payloads`), merged into one `pnpm cms:batch` file (`essai`, then `ecrire`), then checked against a
   copy of the base taken before (`sqlite3 ".backup"`, `verify_entry`). A defect found is repaired before you finish.
 - **The gate is a lock, never a measure to pass over** (the dev's six compulsory channels, 2026-11-23): no holder is
   posted until `region_gate.py <YEAR> <ZONE>` answers OK. Refused → do the channels it names; a channel truly
@@ -55,7 +55,7 @@ everything you read, download, try and find lives there, never on the Mac's disk
 - **Every agent you spawn is told `LEAD: <your id>`** (your prompt gives it) so it writes to you, never to `main`.
 - **At most 9 research agents at once** (two teams share the session's limit of 20).
 - **Nothing reaches the dev.** A case you cannot settle after three rounds is closed by the stopping rule, not asked.
-- **Deletions**: yours to decide, one record at a time through the MCP, only for a record the stopping rule removes;
+- **Deletions**: yours to decide, as `trash` operations of a `pnpm cms:batch` file (`/enter-in-cms`), only for a record the stopping rule removes;
   never a polity or a person.
 
 ## The flow
@@ -66,7 +66,7 @@ everything you read, download, try and find lives there, never on the Mac's disk
 3. **The lords, then the exceptions** — research lots of about ten territories to `source-researcher`; single books to
    `book-reader`; the cities that may not follow their district researched one by one.
 4. **The rounds** — up to three, on what stays open; then the stopping rule.
-5. **The entry** — payloads by script, posted by `entry-runner` (model Sonnet), checked by script; `names:check`.
+5. **The entry** — payloads by script, one `pnpm cms:batch` run (`essai`, then `ecrire`), checked by script; `names:check`.
 6. **The measure** — `pnpm cities:alerts --map <YEAR>` (Node 24: `PATH=~/.nvm/versions/node/v24.22.1/bin:$PATH`),
    the zone's alerts classed (identity, border, history) and each history alert sent back to step 4.
 

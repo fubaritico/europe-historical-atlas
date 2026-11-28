@@ -178,13 +178,34 @@ async function load() {
 async function run(from, to) {
   if (OPS === null) await load()
   const out = []
-  for (let k = from; k < Math.min(to, OPS.length); k++) {
+  const end = Math.min(to, OPS.length)
+  // the dev, 2026-11-28: every step said, measured, against the whole pile — "12 min without knowing where it stands is
+  // not acceptable"; the times per kind say what is slow
+  const plan = `${BASE} ops ${from}–${end - 1} of ${OPS.length}`
+  console.group(`[page-ops] ${plan}`)
+  console.time(`[page-ops] ${plan}`)
+  const byKind = {}
+  const tStart = performance.now()
+  for (let k = from; k < end; k++) {
     const t0 = performance.now()
     const r = await op(OPS[k])
-    out.push([k, OPS[k][0], typeof OPS[k][1] === 'string' ? OPS[k][1] : '', r, Math.round(performance.now() - t0)])
+    const ms = Math.round(performance.now() - t0)
+    out.push([k, OPS[k][0], typeof OPS[k][1] === 'string' ? OPS[k][1] : '', r, ms])
     log.push(out[out.length - 1])
+    const kind = (byKind[OPS[k][0]] ??= { n: 0, ms: 0 })
+    kind.n++
+    kind.ms += ms
+    const done = k - from + 1
+    const left = Math.round(((performance.now() - tStart) / done) * (end - from - done) / 1000)
+    console.info(
+      `[page-ops] ${done}/${end - from} ${OPS[k][0]} ${typeof OPS[k][1] === 'string' ? OPS[k][1] : ''} — ${ms} ms` +
+        `${r && r.ok === false ? ` REFUSED: ${r.why ?? r.refusal}` : ''}${Number.isFinite(left) ? `, ~${left} s left` : ''}`,
+    )
     if (!r || r.ok === false || r.refusal) break
   }
+  console.timeEnd(`[page-ops] ${plan}`)
+  console.table(Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, { n: v.n, ms: v.ms, avg: Math.round(v.ms / v.n) }])))
+  console.groupEnd()
   return out
 }
 
