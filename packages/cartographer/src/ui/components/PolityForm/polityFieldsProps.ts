@@ -1,6 +1,7 @@
 import type { TerritoryAdded } from '../../../persistence/cmsTerritory'
 import type { WikidataField } from '../../../wikidata/wikidataFacts'
 import type { AddToCmsOffer } from '../../utils/addToCmsOffer'
+import type { AtlasBox } from '../../utils/atlasBox'
 import type { DraftError, DraftField, DraftOption, PolityDraft } from '../../utils/polityDraft'
 import type { RankWarning } from '../../utils/rankWarnings'
 import type { TerritoryProposal } from '../../utils/territoryProposals'
@@ -34,8 +35,11 @@ export interface CmsHeld {
   page: string | null
 }
 
-/** The fields a form event can name: every text field and every list of the draft — the colour and the box their own. */
-export type PolityFormField = Exclude<keyof PolityDraft, 'idEdited' | 'colour' | 'forceShortName'>
+/** The fields a form event can name: every text field and every list of the draft — the colour and the boxes their own. */
+export type PolityFormField = Exclude<
+  keyof PolityDraft,
+  'idEdited' | 'colour' | 'forceShortName' | 'showInAtlas'
+>
 
 /** What the form's fields show and what they report — the form's own props extend these. */
 export interface PolityFieldsProps {
@@ -79,6 +83,16 @@ export interface PolityFieldsProps {
    * @param force - whether the short name is written everywhere
    */
   onForceShortName: (force: boolean) => void
+  /**
+   * The box « Montrer dans l'atlas » (CARTO-588): whether it is ticked — the author's choice, else the rule's — or
+   * `null` for a sovereign and its direct vassals, always shown, which have no box.
+   */
+  atlasBox: AtlasBox | null
+  /**
+   * The box « Montrer dans l'atlas » ticked or unticked.
+   * @param show - whether the atlas's general map shows the polity
+   */
+  onShowInAtlas: (show: boolean) => void
   /** What Wikidata says about the id typed (CARTO-243). */
   wikidata: WikidataView
   /**

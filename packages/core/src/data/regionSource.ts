@@ -33,7 +33,8 @@ export interface RegionSet {
   /** The polities. */
   regions: Region[]
   /**
-   * The year as the Cartographer authored it, and the frame its anchors project against — present only
+   * The year as the Cartographer authored it — **as the general map shows it**, the polities not shown folded into
+   * their suzerain (`data/atlasFold`, CARTO-588) — and the frame its anchors project against — present only
    * when the year was read from `years/<year>/`. Kept past the lossy adapter so the atlas can draw the
    * borders **exact**, from the shared anchors, with their hands and overrides (D1, 2026-10-13); the
    * worker never sees it, only `regions` cross.

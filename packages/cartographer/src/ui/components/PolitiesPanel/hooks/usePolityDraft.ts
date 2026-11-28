@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useTranslation } from '../../../hooks/useTranslation'
+import { atlasBoxOf } from '../../../utils/atlasBox'
 import {
   EMPTY_DRAFT,
   draftOf,
@@ -87,8 +88,8 @@ function openingOf(editing: YearPolity | null): PolityDraft {
  * @param store - the store the polity is created in or updated through
  * @param editing - the polity edited, or `null` when creating one
  * @param onClose - close the dialogue, after a commit or on cancel
- * @returns the draft and its errors, the suzerains and ranks to choose from, and the gestures: close, a field
- *   changed, the colour changed, the short name forced or not, submit
+ * @returns the draft and its errors, the suzerains and ranks to choose from, its box « Montrer dans l'atlas », and the gestures: close, a field
+ *   changed, the colour changed, the short name forced or not, shown in the atlas or not, submit
  */
 export function usePolityDraft(
   store: CartographerStoreHook,
@@ -113,6 +114,7 @@ export function usePolityDraft(
   const taken = new Set(polities.map((polity) => polity.id).filter((id) => id !== editing?.id))
   const suzerains = suzerainChoices(polities, editing?.id ?? null)
   const ranks = rankChoices(polities)
+  const atlasBox = atlasBoxOf(draft, editing?.id ?? null, polities)
 
   // Handlers
   const close = () => {
@@ -133,9 +135,11 @@ export function usePolityDraft(
   const onColour = (colour: ColorValue) => {
     setDraft((current) => ({ ...current, colour }))
   }
-
   const onForceShortName = (force: boolean) => {
     setDraft((current) => ({ ...current, forceShortName: force }))
+  }
+  const onShowInAtlas = (show: boolean) => {
+    setDraft((current) => ({ ...current, showInAtlas: show }))
   }
 
   const onSubmit = () => {
@@ -149,6 +153,9 @@ export function usePolityDraft(
     else setErrors(refused)
   }
 
+  // Derived
+  const gestures = { close, onField, onColour, onForceShortName, onShowInAtlas, onSubmit }
+
   // Return
-  return { draft, errors, suzerains, ranks, close, onField, onColour, onForceShortName, onSubmit }
+  return { draft, errors, suzerains, ranks, atlasBox, ...gestures }
 }

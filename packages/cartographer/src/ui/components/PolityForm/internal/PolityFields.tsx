@@ -13,6 +13,7 @@ import { ColourField } from './ColourField'
 import { ExistenceFields } from './ExistenceFields'
 import { RankWarnings } from './RankWarnings'
 import { ShortNameFields } from './ShortNameFields'
+import { ShowInAtlasField } from './ShowInAtlasField'
 import { StandingFields } from './StandingFields'
 import { SuzerainField } from './SuzerainField'
 import { TerritoryField } from './TerritoryField'
@@ -57,6 +58,7 @@ export function PolityFields(props: PolityFieldsProps) {
       <ExistenceFields {...props} />
       <SuzerainField options={suzerains} value={draft.suzerain} onSelect={choose('suzerain')} />
       <RankWarnings warnings={props.rankWarnings} />
+      <ShowInAtlasField box={props.atlasBox} onChange={props.onShowInAtlas} />
       <ColourField value={draft.colour} onChange={onColour} />
       <Input label={t('wikidata')} placeholder="Q…" {...textField('wikidata', props)} />
       <WikidataPanel view={props.wikidata} onUse={props.onUseWikidata} />

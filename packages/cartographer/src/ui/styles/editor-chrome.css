@@ -88,6 +88,11 @@
   padding-inline-start: calc(88px + 8px);
 }
 
+/* A box inside a field's row is in the controls' column already (« Montrer dans l'atlas », with its line under it). */
+.polity-form .ui-field > .ui-checkbox-field {
+  padding-inline-start: 0;
+}
+
 /*
  * Every button at a field's proportions — the same 22px line, the same 12px type, the focus ring inside —
  * so a button reads like the fields it sits under rather than like a foreign widget (the dev's call,

@@ -124,6 +124,24 @@ describe('parseYearManifest', () => {
   })
 })
 
+const entry = (id: string, suzerain: string | null, rank: string, more: object = {}) => ({
+  ...registry.polities[0],
+  id,
+  name: id,
+  suzerain,
+  rank,
+  ...more,
+})
+
+const chain = (more: object) => ({
+  ...registry,
+  polities: [
+    entry('fr-couronne', null, 'kingdom'),
+    entry('normandie', 'fr-couronne', 'duchy'),
+    entry('bretagne', 'normandie', 'duchy', more),
+  ],
+})
+
 describe('createAuthoredYearSource', () => {
   describe('happy path', () => {
     it('reads a listed year from its folder and projects it', async () => {
@@ -143,6 +161,34 @@ describe('createAuthoredYearSource', () => {
   })
 
   describe('variants', () => {
+    // CARTO-588 — the one place a year is folded: the page's regions and the year kept beside them are the general
+    // map's. A duke's vassal is folded by the rule, and shown once its box is ticked.
+    it('folds a polity not shown in the atlas into its suzerain, and keeps one whose box is ticked', async () => {
+      const claims = {
+        ...polities,
+        claims: [
+          { polity: 'fr-couronne', rings: [[0, 1, 2, 3]] },
+          { polity: 'bretagne', rings: [[0, 1, 2]] },
+        ],
+      }
+      const load = async (more: object) => {
+        stubFetch({
+          ...served,
+          '/years/1100/registry.json': chain(more),
+          '/years/1100/polities.json': claims,
+        })
+        return source().load(1100)
+      }
+      const folded = await load({})
+      expect(folded.regions.map((region) => region.polityId)).toEqual(['fr-couronne', 'normandie'])
+      expect(folded.authored?.year.registry.polities.map(({ id }) => id)).toEqual([
+        'fr-couronne',
+        'normandie',
+      ])
+      const shown = await load({ showInAtlas: true })
+      expect(shown.regions.map((region) => region.polityId)).toEqual(['fr-couronne', 'bretagne'])
+    })
+
     it('fetches the manifest once and keeps it, so a slider costs no round trip', async () => {
       stubFetch(served)
       const source_ = source()

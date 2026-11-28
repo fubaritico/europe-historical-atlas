@@ -256,6 +256,21 @@ describe('draftOf', () => {
       ])
     })
 
+    // CARTO-588: the box round-trips, and a polity whose box was never touched is written without the field.
+    it('reads the box « Montrer dans l’atlas » back as it was saved, ticked or unticked', () => {
+      const shown = { ...polity('fr'), showInAtlas: true }
+      const hidden = { ...polity('fr'), showInAtlas: false }
+      expect([readDraft(draftOf(shown), NONE), readDraft(draftOf(hidden), NONE)]).toEqual([
+        { ok: true, polity: shown },
+        { ok: true, polity: hidden },
+      ])
+    })
+
+    it('writes no box for a polity whose box was never touched', () => {
+      const reading = readDraft(draftOf(polity('fr')), NONE)
+      expect(reading.ok && 'showInAtlas' in reading.polity).toBe(false)
+    })
+
     // CARTO-484: « no colour » is a state of the form's field, as it is of the file (CARTO-445).
     it('opens « no colour » for a polity with no colour, and reads it back untouched', () => {
       const original = { ...polity('fr'), colour: 'none' }

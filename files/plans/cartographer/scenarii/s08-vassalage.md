@@ -32,6 +32,43 @@ Scenario: make a polity a vassal
 > **The pair decides, so inclusion needs no test.** Burgundy owing France is dotted against France and
 > solid against the Empire, in the same outline.
 
+## Shown in the atlas, or folded — the box of a deep vassal (CARTO-588)
+
+> **The dev, 2026-11-28**: the historian draws the whole chain of homage — duchies, then the counties, bishoprics and
+> abbeys inside them — and the atlas's general map shows only what it should. *Hiding is a choice of display, never a
+> loss of data*: the polity stays drawn here and in the year's files. The rule and its table:
+> [`../../atlas/vassal-lod.md`](../../atlas/vassal-lod.md), « A polity shown or not in the atlas ». **Built 2026-11-28**
+> (`core/data/atlasDisplay`, the form's `ShowInAtlasField`), tried in the suite, not walked by the dev yet.
+
+```gherkin
+Scenario: a vassal of a vassal carries the box
+  Given "Duchy of Brittany" owes "Duchy of Normandy", which owes "Kingdom of France"
+  When I open Brittany's properties
+  Then under its suzerain a box reads « Montrer dans l'atlas », with a line saying what unticking does
+  And it is unticked, because Brittany's suzerain is not a king
+  And nothing changes on the Cartographer's canvas, ticked or not: every polity is drawn here
+
+Scenario: a direct vassal of a king under the emperor is shown by default
+  Given "Margraviate of Moravia" owes "Kingdom of Bohemia", which owes the Holy Roman Empire
+  When I open Moravia's properties
+  Then the box is ticked
+
+Scenario: a sovereign and its direct vassals have no box
+  When I open the properties of "Kingdom of France", or of "Duchy of Normandy"
+  Then there is no box « Montrer dans l'atlas »: they are always shown
+
+Scenario: the box follows the suzerain chosen in the form
+  Given Brittany's properties are open, its box showing
+  When I set its suzerain to "Kingdom of France"
+  Then the box goes away before I validate
+
+Scenario: an untouched box writes nothing
+  Given I open Brittany's properties and press OK without touching the box
+  Then the year's registry carries no `showInAtlas` for Brittany, and the rule keeps deciding
+  When I tick it and press OK
+  Then the registry carries `"showInAtlas": true`, and it holds whatever the rule would say later
+```
+
 ## The tree is the gesture — {Polities} nests, like Illustrator's layers
 
 > **The dev, 2026-09-27**: _"si une polity a des suzerains, pouvoir faire un genre de calque sous-calque
