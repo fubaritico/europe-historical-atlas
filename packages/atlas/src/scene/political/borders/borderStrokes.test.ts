@@ -85,26 +85,6 @@ describe('patternStrokes', () => {
       expect(patternStrokes('dashed', segments, STYLE).map((s) => s.role)).toEqual(['pattern'])
     })
 
-    // The dev, 2026-10-29: « frontière entre vassaux couleur parchemin ».
-    it('draws a border between vassals as one parchment stroke, whatever its pattern', () => {
-      const strokes = patternStrokes('solid', segments, STYLE, true)
-      expect(strokes.map(({ role, color }) => [role, color])).toEqual([
-        ['vassal', STYLE.vassalColor],
-      ])
-      expect(patternStrokes('double', segments, STYLE, true)).toHaveLength(1)
-    })
-
-    // The dev, 2026-10-29: « entre vassaux plus fin, essayer de n'avoir que des points, pas de tirets ».
-    it('dots a border between vassals with its own thin width and its own dots, whatever its pattern', () => {
-      for (const pattern of ['solid', 'dashed'] as const)
-        expect(patternStrokes(pattern, segments, STYLE, true)[0]).toMatchObject({
-          width: STYLE.vassalWidth,
-          dashed: true,
-          dashSize: STYLE.vassalDotSize,
-          gapSize: STYLE.vassalDotGap,
-        })
-    })
-
     it('draws the parchment afar thinner than the brown edge close up', () => {
       const [far, edge] = patternStrokes('solid', segments, STYLE)
       expect([far?.color, edge?.color]).toEqual([STYLE.parchmentColor, STYLE.edgeColor])

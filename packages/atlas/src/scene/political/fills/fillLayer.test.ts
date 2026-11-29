@@ -66,7 +66,7 @@ describe('createFillLayer', () => {
       const count = layer.object.geometry.getAttribute('position').count
       expect(layer.object.geometry.getAttribute('bandDepth').count).toBe(count)
       expect(layer.object.geometry.getAttribute('bandKm').count).toBe(count)
-      expect(layer.object.material.fragmentShader).toContain('bandOpacity')
+      expect(layer.object.material.fragmentShader).toContain('bandShade')
       layer.dispose()
     })
 

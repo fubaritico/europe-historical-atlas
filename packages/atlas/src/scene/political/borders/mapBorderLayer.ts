@@ -4,7 +4,6 @@
  */
 
 import { pairKey } from '@europe-historical-atlas/core/data/atlasBorders'
-import { VASSAL_HAND_WEIGHT } from '@europe-historical-atlas/core/data/borderHands'
 import { borderPatternFor } from '@europe-historical-atlas/core/data/borderStyles'
 
 import { disposeHandle } from '../../layers/disposeHandle'
@@ -25,20 +24,17 @@ import type { BorderPattern } from '@europe-historical-atlas/core/data/borderSty
 export const BORDER_RENDER_ORDER = 10
 
 /**
- * A border between vassals at weight one, in CSS pixels — the values of the dev panel's former sliders (the dev,
- * 2026-10-29: *« entre vassaux plus fin »*), taken off the panel on 2026-11-09 (*"we don't do settings like that any
- * more"*). Drawn at core's `VASSAL_HAND_WEIGHT`, which the Cartographer's stroke reads too: 1.8, 1.8 and 2.7 px — finer, the
- * dots closer, since the dev's word of the same evening (*"un peu plus fines avec les points un peu plus serrés"*; 2.25,
- * 2.25 and 3.75 before).
+ * The borders the atlas draws: those between sovereigns, and the frontier — **none between vassals since ATLAS-597**
+ * (the dev, 2026-11-29: after a white line, a black one, and its opacity brought down to nought on the screen, *"you
+ * are going to disable the borders between vassals"* — their bands part them). A border's split level is `0` between
+ * two realms and above between two polities of one realm (`core/data/homageLevels`).
+ * @param byLevel - what each split level holds
+ * @returns the sovereigns' level alone, when there is one
  */
-export const VASSAL_BORDER_PX = {
-  /** The stroke's width. */
-  width: 1.2,
-  /** Each dot's length along the line — about the width, so a dash reads as a point. */
-  dot: 1.2,
-  /** The gap between two dots. */
-  gap: 1.8,
-} as const
+export function sovereignLevelOnly<T>(byLevel: ReadonlyMap<number, T>): Map<number, T> {
+  const sovereigns = byLevel.get(0)
+  return sovereigns === undefined ? new Map<number, T>() : new Map<number, T>([[0, sovereigns]])
+}
 
 /**
  * How a border group is drawn: its hand when the year is authored, else looked up by name in the editorial
@@ -103,11 +99,11 @@ export function rebuildBorders(context: LayerContext): void {
   // Sort the borders by split level, then dress each level's lines in its passes.
   const style = borderStrokeStyle(dev)
   const byLevel = splitBordersByLevel(sources.derivedBorders, (pair) => levelForPair(context, pair))
+  // Past the sovereigns' level the borders lie between vassals, and are not drawn (ATLAS-597).
   const strokesByLevel = new Map(
-    [...byLevel].map(([level, borders]) => [
+    [...sovereignLevelOnly(byLevel)].map(([level, borders]) => [
       level,
-      // Past the sovereigns' level, the borders lie between vassals: one parchment line.
-      buildBorderStrokes(borders, style, (pair) => patternForPair(context, pair), level > 0),
+      buildBorderStrokes(borders, style, (pair) => patternForPair(context, pair)),
     ])
   )
   // Every level came out empty: no layer to build.
@@ -154,12 +150,6 @@ export function borderStrokeStyle(dev: DevState): Parameters<typeof buildBorderS
     frontierSideGap: dev.political.frontierSideGap,
     frontierSideWidth: dev.political.frontierSideWidth,
     frontierFadeShare: dev.political.frontierFadeShare,
-    vassalColor: dev.political.vassalBorderColor,
-    // The vassals' border at core's weight (ATLAS-398): its width, its dot and its gap alike, so the dots keep their
-    // proportion.
-    vassalWidth: VASSAL_BORDER_PX.width * VASSAL_HAND_WEIGHT,
-    vassalDotSize: VASSAL_BORDER_PX.dot * VASSAL_HAND_WEIGHT,
-    vassalDotGap: VASSAL_BORDER_PX.gap * VASSAL_HAND_WEIGHT,
     dashSize: dev.political.borderDashSize,
     gapSize: dev.political.borderDashGap,
     doubleGap: dev.political.borderDoubleGap,

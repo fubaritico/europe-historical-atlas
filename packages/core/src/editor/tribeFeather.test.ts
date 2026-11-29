@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   SOVEREIGN_BAND_IRREGULARITY,
   SOVEREIGN_BAND_WAVE_KM,
-  VASSAL_BAND_SHARE,
   VASSAL_BAND_WIDTH_KM,
 } from '../data/vassalBand'
 
@@ -344,20 +343,18 @@ describe('bandWidthKm', () => {
   })
 })
 
-// ATLAS-398, the dev, 2026-11-09: the vassals' band is the tribes' "regular" and "thinner" — the same half, a narrower
-// width. Held here, where both are in reach: `data/` may not import the editor.
+// ATLAS-398, the dev, 2026-11-09: the vassals' band is the tribes' "regular" and "thinner". Held here, where both are
+// in reach: `data/` may not import the editor. Its colour is its own since ATLAS-597 — darker, no longer the tribes' half.
 describe('the vassals’ band beside the tribes’', () => {
-  it('shares the tribes’ band share, and is thinner than their band', () => {
-    expect(VASSAL_BAND_SHARE).toBe(BAND_SHARE)
+  it('is thinner than the tribes’ band', () => {
     expect(VASSAL_BAND_WIDTH_KM).toBeLessThan(TRIBE_FEATHER.widthKm)
   })
 
-  // The dev, 2026-11-09: the sovereigns' band undulates as the tribes' does — the same irregularity and wavelength.
-  it('gives the sovereigns’ band the tribes’ undulation', () => {
-    expect([SOVEREIGN_BAND_IRREGULARITY, SOVEREIGN_BAND_WAVE_KM]).toEqual([
-      TRIBE_FEATHER.irregularity,
-      BAND_WAVE_KM,
-    ])
+  // ATLAS-597, the dev, 2026-11-29: the sovereigns' band is regular — it undulated as the tribes' since 2026-11-09.
+  it('leaves the sovereigns’ band regular, where the tribes’ undulates', () => {
+    expect(SOVEREIGN_BAND_IRREGULARITY).toBe(0)
+    expect(TRIBE_FEATHER.irregularity).toBeGreaterThan(0)
+    expect(SOVEREIGN_BAND_WAVE_KM).toBe(BAND_WAVE_KM)
   })
 })
 

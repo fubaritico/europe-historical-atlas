@@ -37,9 +37,9 @@ export interface ComposedStroke {
    * inside a dark edging stops reading as one line and starts reading as an alternation. `pattern` is a
    * border whose meaning is in its shape (a union, a contested limit), drawn as a single dark stroke so
    * the shape stays legible. `far` is the parchment line a border or the frontier shows from afar, `side` the
-   * parchment line beside the frontier on the unclaimed side close up, `vassal` the parchment line between vassals.
+   * parchment line beside the frontier on the unclaimed side close up.
    */
-  role: 'edge' | 'inlay' | 'pattern' | 'frontier' | 'far' | 'side' | 'vassal'
+  role: 'edge' | 'inlay' | 'pattern' | 'frontier' | 'far' | 'side'
 }
 
 /**

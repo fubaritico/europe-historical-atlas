@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { VASSAL_HAND_WEIGHT } from '@europe-historical-atlas/core/data/borderHands'
-
 import { createMapSources } from '../../../sources/mapSources'
-import { createDevState } from '../../../tunables/devState'
 
-import { VASSAL_BORDER_PX, borderStrokeStyle, levelForPair, patternForPair } from './mapBorderLayer'
+import { levelForPair, patternForPair, sovereignLevelOnly } from './mapBorderLayer'
 
 import type { MapSources } from '../../../sources/mapSources'
 import type { LayerContext } from '../../layers/layerContext'
@@ -109,28 +106,37 @@ describe('levelForPair', () => {
   })
 })
 
-// ATLAS-398, the dev, 2026-11-09: the vassals' dotted border at core's weight — thicker first, then finer and its dots
-// closer the same evening; no panel setting.
-describe('borderStrokeStyle', () => {
+// ATLAS-597, the dev, 2026-11-29: no border is drawn between vassals — their bands part them.
+describe('sovereignLevelOnly', () => {
   describe('happy path', () => {
-    it('draws the vassals’ border at core’s weight: 1.8 px wide, 1.8 px dots, 2.7 px gaps', () => {
-      const style = borderStrokeStyle(createDevState())
-      expect(
-        [style.vassalWidth, style.vassalDotSize, style.vassalDotGap].map((px) => +px.toFixed(6))
-      ).toEqual([1.8, 1.8, 2.7])
+    it('keeps the borders between sovereigns and drops every level between vassals', () => {
+      const byLevel = new Map([
+        [0, 'sovereigns'],
+        [1, 'vassals'],
+        [2, 'sub-vassals'],
+      ])
+      expect([...sovereignLevelOnly(byLevel)]).toEqual([[0, 'sovereigns']])
     })
   })
 
   describe('variants', () => {
-    // Mutation: the width scaled and the dots left at weight one would turn the dots into dashes.
-    it('keeps the dots in proportion to the width', () => {
-      const style = borderStrokeStyle(createDevState())
-      expect(style.vassalDotSize / style.vassalWidth).toBe(
-        VASSAL_BORDER_PX.dot / VASSAL_BORDER_PX.width
-      )
-      expect(style.vassalWidth).toBe(VASSAL_BORDER_PX.width * VASSAL_HAND_WEIGHT)
+    it('keeps the map it was given untouched', () => {
+      const byLevel = new Map([
+        [0, 'sovereigns'],
+        [1, 'vassals'],
+      ])
+      sovereignLevelOnly(byLevel)
+      expect(byLevel.size).toBe(2)
     })
   })
 
-  // L3–L5: N/A — constants multiplied, nothing to refuse, no async, no boundary.
+  describe('edge cases', () => {
+    // A year whose only borders lie inside one realm: nothing to draw, never a level of vassals in the sovereigns' place.
+    it('answers nothing for a year with no border between sovereigns', () => {
+      expect(sovereignLevelOnly(new Map([[1, 'vassals']])).size).toBe(0)
+      expect(sovereignLevelOnly(new Map()).size).toBe(0)
+    })
+  })
+
+  // L3, L4: N/A — a map filtered, nothing to refuse, no async.
 })
