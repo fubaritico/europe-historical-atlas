@@ -53,14 +53,22 @@ Scenario: a direct vassal of a king under the emperor is shown by default
   When I open Moravia's properties
   Then the box is ticked
 
-Scenario: a sovereign and its direct vassals have no box
-  When I open the properties of "Kingdom of France", or of "Duchy of Normandy"
-  Then there is no box « Montrer dans l'atlas »: they are always shown
+Scenario: a direct vassal has the box, ticked — the dev, 2026-11-29
+  When I open the properties of "Duchy of Normandy", which owes "Kingdom of France"
+  Then the box « Montrer dans l'atlas » is there, ticked
+  When I untick it and validate
+  Then the atlas's general map shows Normandy's ground, and its vassals', in France's colour
+
+Scenario: a sovereign has no box
+  When I open the properties of "Kingdom of France"
+  Then there is no box « Montrer dans l'atlas »: nothing stands above it to be folded into
 
 Scenario: the box follows the suzerain chosen in the form
   Given Brittany's properties are open, its box showing
   When I set its suzerain to "Kingdom of France"
-  Then the box goes away before I validate
+  Then the box turns ticked before I validate — a direct vassal is shown by default
+  When I remove its suzerain
+  Then the box goes away
 
 Scenario: an untouched box writes nothing
   Given I open Brittany's properties and press OK without touching the box

@@ -70,10 +70,10 @@ describe('atlasDisplay', () => {
       expect(atlasDisplay(YEAR).isShown('moravia')).toBe(true)
     })
 
-    it('gives the box from the second rank of homage down', () => {
+    it('gives the box to every polity that owes homage, and none to a sovereign', () => {
       const display = atlasDisplay(YEAR)
       expect(display.hasBox('france')).toBe(false)
-      expect(display.hasBox('normandy')).toBe(false)
+      expect(display.hasBox('normandy')).toBe(true)
       expect(display.hasBox('brittany')).toBe(true)
       expect(display.hasBox('leon')).toBe(true)
     })
@@ -110,12 +110,23 @@ describe('atlasDisplay', () => {
   })
 
   describe('managed errors', () => {
-    // The box is not read above the second rank: a sovereign and its direct vassals have none to untick.
-    it('shows a direct vassal even when its file says not to', () => {
+    // The dev, 2026-11-29: a direct vassal can be taken off the general map — the Empire's counties and lordships.
+    it('folds a direct vassal whose box is unticked into its sovereign, its own vassals with it', () => {
       const year = YEAR.map((polity) =>
         polity.id === 'normandy' ? p('normandy', 'france', 'duchy', false) : polity
       )
-      expect(atlasDisplay(year).isShown('normandy')).toBe(true)
+      const display = atlasDisplay(year)
+      expect(display.isShown('normandy')).toBe(false)
+      expect(display.receiverOf('normandy')).toBe('france')
+      expect(display.receiverOf('brittany')).toBe('france')
+    })
+
+    // A sovereign has no box: nothing stands above it to be folded into.
+    it('shows a sovereign even when its file says not to', () => {
+      const year = YEAR.map((polity) =>
+        polity.id === 'france' ? p('france', null, 'kingdom', false) : polity
+      )
+      expect(atlasDisplay(year).isShown('france')).toBe(true)
     })
 
     it('says a loop of homage through the reporter it is given', () => {

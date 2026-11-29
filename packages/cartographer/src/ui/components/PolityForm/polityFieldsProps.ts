@@ -85,7 +85,7 @@ export interface PolityFieldsProps {
   onForceShortName: (force: boolean) => void
   /**
    * The box « Montrer dans l'atlas » (CARTO-588): whether it is ticked — the author's choice, else the rule's — or
-   * `null` for a sovereign and its direct vassals, always shown, which have no box.
+   * `null` for a sovereign, always shown, which has no box.
    */
   atlasBox: AtlasBox | null
   /**

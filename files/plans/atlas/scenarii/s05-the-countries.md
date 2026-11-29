@@ -100,8 +100,9 @@ Scenario: nothing is lost
 ```
 
 > **Built 2026-11-28, tried on the files, not walked yet.** The rule is the dev's (`../vassal-lod.md`, « A polity shown
-> or not in the atlas »): a sovereign and its direct vassals always; at the second rank of homage, the box, ticked by
-> default under a king; deeper, the box, unticked by default. **One place folds a year** — `core/data/yearManifest`'s
+> or not in the atlas »): a sovereign always; its direct vassals by their box, ticked by default (the dev, 2026-11-29,
+> on the close-up of Germany: 108 direct vassals of the Empire drawn in 1200); at the second rank of homage, the box,
+> ticked by default under a king; deeper, the box, unticked by default. **One place folds a year** — `core/data/yearManifest`'s
 > `authoredYearRegions`, through `core/data/atlasFold` — read by the page and by the build's bakes, so fills, borders,
 > bands, names and the levels of the zoom all read a year already folded. The shared limit is removed by its two anchor
 > indices, no polygon clipped: 23 ms on the 328 polities drawn of the detailed 1200 (measured under Node). **Two outlines

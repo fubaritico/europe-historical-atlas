@@ -7,13 +7,18 @@
  *
  * | depth | shown |
  * | --- | --- |
- * | 0, a sovereign, and 1, its direct vassal | always — no box, the field is not read |
+ * | 0, a sovereign | always — no box, the field is not read: it has no suzerain to be folded into |
+ * | 1, its direct vassal | by its box; unsaid, yes |
  * | 2 | by its box; unsaid, **when its direct suzerain is a kingdom** — a king under the emperor holds the place the king of France holds, so his vassals hold Normandy's |
  * | 3 and deeper | by its box; unsaid, no |
  *
  * **The default at depth 2 reads the suzerain's rank, not the sovereign's**: the dev's table says « the empire » for the
  * sovereign above the king, and the registry of 1200 gives the Holy Roman Empire no rank at all (measured 2026-11-28),
  * so the rule would have hidden Bohemia's vassals on a blank field. A king's direct vassal is what the table shows.
+ *
+ * **A direct vassal carries the box since 2026-11-29** (the dev, on the atlas's close-up of Germany: the Empire of 1200
+ * has 108 direct vassals drawn — counties, lordships, abbeys beside its duchies — and with no box none could be taken
+ * off the general map). Ticked while untouched, so a year saved before shows what it showed.
  *
  * Shared by the atlas's fold (`data/atlasFold`) and the Cartographer's form, so the box and the map cannot disagree.
  */
@@ -26,8 +31,11 @@ import type { YearPolity } from './yearFormat'
 /** The rank whose direct vassals the general map shows by default, even under an emperor — one of core's list. */
 const KINGDOM_RANK: PolityRank = 'kingdom'
 
-/** The first depth of homage at which a polity carries the box: a sovereign and its direct vassals have none. */
-const FIRST_FOLDABLE_DEPTH = 2
+/** The first depth of homage at which a polity carries the box: a sovereign has none, nothing stands above it. */
+const FIRST_FOLDABLE_DEPTH = 1
+
+/** The depth at which the default asks the suzerain's rank: above it a polity is shown, below it folded. */
+const KINGS_VASSAL_DEPTH = 2
 
 /** What the display rule needs of a polity. */
 export type DisplayedPolity = Pick<YearPolity, 'id' | 'suzerain' | 'rank' | 'showInAtlas'>
@@ -37,7 +45,7 @@ export interface AtlasDisplay {
   /**
    * Whether the polity carries the box « Montrer dans l'atlas ».
    * @param id - the polity
-   * @returns `true` from the second rank of homage down
+   * @returns `true` for every polity that owes homage, `false` for a sovereign
    * @throws when the id names no polity of the year
    */
   hasBox: (id: string) => boolean
@@ -76,8 +84,8 @@ export function atlasDisplay(
   const shownByDefault = (id: string): boolean => {
     const chain = levels.chainOf(id)
     const depth = chain.length - 1
-    if (depth < FIRST_FOLDABLE_DEPTH) return true
-    if (depth > FIRST_FOLDABLE_DEPTH) return false
+    if (depth < KINGS_VASSAL_DEPTH) return true
+    if (depth > KINGS_VASSAL_DEPTH) return false
     // The chain runs root first, itself last: its direct suzerain is the one before it.
     const suzerain = chain[chain.length - 2]
     return suzerain !== undefined && byId.get(suzerain)?.rank === KINGDOM_RANK

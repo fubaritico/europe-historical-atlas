@@ -659,9 +659,14 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect(brittany()?.showInAtlas).toBe(true)
     })
 
-    it('offers no such box to a sovereign nor to its direct vassal', async () => {
+    // The dev, 2026-11-29: a direct vassal has the box, ticked; a sovereign has none.
+    it('offers the box, ticked, to a direct vassal, and none to a sovereign', async () => {
       const { user } = mountGroup()
       await user.dblClick(screen.getByText('Normandie'))
+      const box = open().getByLabelText('Show in the atlas')
+      expect((box as HTMLInputElement).checked).toBe(true)
+      await user.click(open().getByRole('button', { name: 'Cancel' }))
+      await user.dblClick(screen.getByText('Reaume de France'))
       expect(open().queryByLabelText('Show in the atlas')).toBeNull()
     })
 
