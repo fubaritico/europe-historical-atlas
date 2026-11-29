@@ -1621,7 +1621,7 @@
     {
       "id": "kingdom-of-italy",
       "name": "Kingdom of Italy",
-      "rank": null,
+      "rank": "kingdom",
       "status": null,
       "suzerain": "holy-roman-empire",
       "existsFrom": 961,
