@@ -90,7 +90,9 @@ whole year at hand.
    there could not be seen nor undone in the form.
 3. **An open outline of a folded polity is not drawn**; a dressed pair naming a folded polity becomes its receiver's.
 
-**Measured on the maps (28/11)**: 1100 folds 5 drawn polities — the marches of Verona and Tuscany, Spoleto and Romagna
-into the Kingdom of Italy, **because that kingdom carries no rank in 1100's registry**, and the Abodrites into Saxony;
+**Measured on the maps (28/11)**: 1100 folded 5 drawn polities — the marches of Verona and Tuscany, Spoleto and Romagna
+into the Kingdom of Italy, because that kingdom carried no rank in 1100's registry, and the Abodrites into Saxony.
+**The dev, 2026-11-29**: Italy's vassals are to show as Germany's and Arles's do — its rank written (`c66a4ed7`) — and
+the Abodrites stay folded;
 the detailed 1200 folds 54 of its 336 claims. **It does not make 1200 load**: most of its polities are direct vassals,
 shown by the rule — the cost is the bands and the names computed at each load, another remedy (their bake).

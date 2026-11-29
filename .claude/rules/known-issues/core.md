@@ -80,4 +80,13 @@ Open issues of `packages/core`: the document model, the history, the derivations
   call); and, on the CMS's city sheet, a title whose territory's kind the answer did not carry. A chain through one
   of them is not checked at that step, and no line says so. **Remedy**: a score for the episcopal lordship and the
   despotate, the dev's to give. **Severity: à savoir.**
-
+- **The fold leaves slivers where a folded polity and its neighbours do not share their anchors, and one receiver's
+  shape is then refused** (2026-11-29, CARTO-588, seen in the dev's atlas): `data/atlasFold` removes a shared limit by
+  its two anchor indices, so it needs both outlines on the same anchors. Measured: 73 rings of six points or fewer left
+  in the 24 receivers of the detailed 1200, 78 in the atlas's 1200 — in the drawing, not made by the simplification —
+  and `polygon-clipping` refuses the folded shape of the Duchy of Spoleto (and of Aquitaine in the detail): *"Unable to
+  complete output ring"*, a `console.error`, **its overlaps not hatched**; its fill, its borders and its name are drawn.
+  Unfolded, no shape of either map is refused. Dropping the rings of no area (six of them) did not cure Spoleto — tried
+  and taken back. **Remedy**: in the data, the folded polities welded on their neighbours' anchors (the historian's
+  scripts; `editor/anchorWeld` does it for a paste); in the code, only if the data cannot — the diagnostic of CORE-428
+  naming the polity and the point. **Severity: gênant.**
