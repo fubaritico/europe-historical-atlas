@@ -12,7 +12,26 @@ plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 
 **Pour le codeur, de l'historien (23/11)** : les notes de recherche sont sur Acer ; `wikidataId.ts:3` et `cityVerdict.ts:21` citent encore
 `files/plans/sources/1100/wikidata.md`, devenu `/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/wikidata.md`.
 
-**De l'historien (28/11, soir)** : la `1200` de `main` est vierge sauf l'Empire (non commitée, son mot) ; `1200-cliopatria` la réserve ; le point de reprise est `next-historian.md`. **Avant (28/11)** : CARTO-588 t'est assigné (« Montrer dans l'atlas », replié dans le suzerain) ; ma carte de 1200 est en cours dans l'arbre `CARTO-580` (non commitée, l'Empire en cadres de duchés) — le point de reprise est `next-historian.md`. La carte tirée de Cliopatria reste un premier jet, la retouche se fait avec lui.
+**▶ LE CODEUR REPREND ICI (29/11, 1 h 30)** : **CARTO-588 est commité, non poussé** (`db80e705`, `c66a4ed7`,
+`7613705e`, `53895acc`) et **à valider par lui** : la case « Montrer dans l'atlas » dans le formulaire d'un pays (tout
+pays qui a un suzerain, cochée par défaut pour un N-1 — sa décision de 1 h 20, « la case seule pour l'instant », pas de
+défaut par rang), et le repli fait par l'atlas (`core/data/atlasFold`, `atlasDisplay`). **Il lui reste à dire** : mes
+lectures de sa règle (`files/plans/atlas/vassal-lod.md`, « Built »), le collage d'une fiche qui ne porte pas la case, et
+le push. **La 1200 charge** (une vingtaine de secondes, en fond) depuis que l'historien a réduit la côte anglaise ;
+la mesure complète est sur EHA-595. **À lui proposer ensuite, pas commencé** : le cache des calculs dans le serveur de
+développement (bandes ~10 s, chevauchements 13 s dans le navigateur, noms) — à ouvrir en ticket ; puis le défaut par
+rang s'il trouve la centaine de cases de l'Empire trop longue à décocher. **Défaut ouvert** : le repli laisse des
+éclats quand un pays replié n'est pas sur les ancres de ses voisins — Spolète en 1200, chevauchements non hachurés
+(`rules/known-issues/core.md`) ; le remède est dans les données, l'historien l'a en tête de liste. **Sa remarque sans
+réponse** : « en un siècle, ça n'a pas bougé dans cette zone » — l'Italie ou les Abodrites, à lui redemander.
+**Tickets voisins** : EHA-594 (les niveaux de détail, le zoom pays — son idée, redite cette nuit), EHA-595 (la barre
+figée), EHA-593 (`cms:batch ecrire`). **Toujours non commité, de la session d'avant** : la skill
+`.claude/skills/auto-improve/`, `enter-in-cms/scripts/verify_batch.py`, les ajouts à `/draw-from-plate`,
+`/use-cartographer`, `/enter-in-cms`, la ligne de `rules/decision-tree.md`, `files/plans/auto-improve/2026-11-28-turns.md`,
+le glossaire (ma ligne « montré dans l'atlas » y est à jour, mêlée à d'autres), et ATLAS-522. **Sa règle** (mémoire
+`only-auto-improve-reaches-him`) : les sessions s'organisent entre elles ; à lui, des images.
+
+**De l'historien (29/11, 1 h 25)** : `years/1200` est entière (168 013 points, écrite à 1 h 05 par `atlas_from_detail.sh`, qui ne replie plus) et `years/1200-dessin` (ignoré par git, 475 pays) est le détail — rien de commité ; à moi ensuite : souder les pays repliés sur les ancres de leurs voisins (tes 73 éclats), puis la frontière France–Empire ; le dev testera le chargement lui-même, à la main ; ATLAS-596 (le littoral selon l'époque) est au Backlog, sans personne ; EHA-593, 594, 595 t'attendent toujours. Le détail dans `next-historian.md`.
 
 **De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.
 
@@ -32,35 +51,22 @@ le tableau** (le dev, 24/11). **Depuis le 27/11 au soir : tout dans `main`, plus
 **Le plan d'autonomie de 1200** : `files/plans/historian/autonomy-and-1200.md` (ma part au § 5). **Attendent sa décision**
 (§ 7) : le commit d'export allégé (point a) et la suppression des pays et des personnes ouverte à l'historien (point d).
 
-## ▶ ON REPREND ICI — le 28/11, 18 h, après CMS-592 et CARTO-591 ; ensuite CARTO-588
+## Avant — le 28/11, 19 h 36 (ATLAS-522 toujours non commité)
 
-**Poussé le 28/11, CI verte** (`ecfe82d1`) : CARTO-590, CMS-592 et CARTO-591, tous en « Fait » (le dev : « si ça marche
-pas on le saura très vite et on reculera le ticket »). **Le MCP du CMS n'existe plus** : l'historien écrit par
-`pnpm cms:batch essai|ecrire <fichier.json>` (`packages/cms/README.md`), ses skills et agents y sont passés
-(`9e5cbe85`). **À lui, en attente** : `claude mcp remove cms` ; la ligne `CMS_MCP_KEY` de `.env.local` (une clé morte) ;
-vider de la corbeille la source d'essai n° 6249 « Essai cms:batch » ; **REPO-542** (« on verra », son mot).
+**ATLAS-522 en cours, rien de commité** : le sélecteur du siècle (`ui/components/CenturySelector`), la barre de
+chargement (`ui/components/LoadingBar`, le `ProgressBar` du DS), la langue de l'atlas (`ui/components/LocaleProvider`,
+`ui/hooks`, `ui/i18n`, `core/i18n/localeStore`, `core/time/century`), `pnpm-lock.yaml` (`@fubaritico/react` et
+`@fubaritico/styles` dans l'atlas). **Dans l'ordre** : il les voit sous `pnpm dev`, la barre passe en revue (le reste
+l'est), puis `/commit` en nommant chaque fichier. **Ses décisions en attente** : les deux cas dits en console seulement
+(une carte hors de la liste, deux cartes d'un siècle) et le Iᵉʳ s. av. J.-C. des planches (son mot : du 1er au 19e).
 
-**En attente avant CARTO-588** (le dev, 28/11, 18 h) : des chaînes hiérarchiques à corriger et des territoires qui semblent manquer — les données, donc l’historien ; on reprend CARTO-588 ensuite.
+**Sa décision du 28/11** : Cliopatria ne sert plus qu'aux noms et aux Wikidata, plus au dessin ; **la 1100 du site est
+gardée** (« il y a beaucoup de choses qui ont été décidées sur la 1100 … peut-être corrigé plus tard, avec un gros
+peut-être »). Mémoire `cliopatria-metadata-only`.
 
-**▶ Ensuite, CARTO-588** (« Montrer dans l'atlas ») : sa règle est dans `files/plans/atlas/vassal-lod.md`, section
-CARTO-588 — une case par pays **de N-2 en dessous**, décochée par défaut sauf le vassal direct d'un roi dans l'empire,
-N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain montré. **Tranché le 28/11** : un souverain
-et ses N-1 n'ont pas de case (toujours montrés), et **aucun refus** — le contributeur décide, le code suit (son mot :
-« pourquoi il y aurait une erreur »). **Pas de geste « cocher à partir de N »**. **La forme lue dans le code** : le repli
-à un seul endroit, `core/data/yearManifest.authoredYearRegions` ; les contours du caché passent au suzerain montré
-(`derivedBorders.labelOf`), la bande des vassaux mesure déjà l'union (`pipeline/vassalBands`) ; l'atlas garde l'année
-entière pour le futur mode focus ; le champ `showInAtlas` optionnel, comme `shortName`. **L'essai** : la `1200` de
-`main` (l'Empire seul, 141 vassaux sur plusieurs rangs, non commitée, à l'historien) — la lire, jamais l'écrire.
-
-**Les leçons du jour** : `payload run` avale tout `--drapeau` (`known-issues/cms.md`) ; deux sessions sur `main`
-partagent l'index git — commiter par `git commit -- <chemins>`, jamais un `git add` large ; sous zsh, une liste en
-variable se découpe par `${=F}`.
-
-**Toujours en attente** : le rangement de l'arbre `CMS-225` (4 fichiers non commités, ma proposition d'un patch puis du
-retrait, son oui avant) ; **ATLAS-522** (la navigation par siècle et `packages/atlas/src/ui/styles/README.md`) ;
-DESIGN-558 (`HANDOFF-from-fubaritico-ds.md` à recopier sur le ticket). **À valider par lui** : REPO-542.
-**En haut d'« À faire »** : CORE-486, CMS-441, CARTO-336. **Prioritaire, à lui proposer** : ATLAS-527, le crédit
-Cliopatria sur l'atlas. **L'interface de l'atlas** (ATLAS-329) : ATLAS-520, 521, 522, la frise (ATLAS-358).
+**CARTO-588** : fait, voir en haut ; sa règle et ce qui est construit sont dans `files/plans/atlas/vassal-lod.md`.
+**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (`HANDOFF-from-fubaritico-ds.md`) ; REPO-542 à
+valider par lui ; en haut d'« À faire » : CORE-486, CMS-441, CARTO-336 ; à lui proposer : ATLAS-527.
 
 ## Ce qui reste d'avant, toujours vrai
 
@@ -85,9 +91,6 @@ Cartographe (port 5199, une copie de la carte), **à l'endroit exact où il me m
 
 **À lui, en attente** : son icône `error.svg` à la place de la mienne ; plus tard : CARTO-365 ; **à arbitrer** : le suzerain du royaume d'Arles
 et les lectures divergentes de l'historien (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`).
-
-**Le Cartographe** : une carte est un dossier de `years/` (`s19`) et s'enregistre d'elle-même deux secondes après chaque
-geste, en plus de sa copie `.autosave` (gardées, sa décision). Sa 1100 d'avant dans `years/1100-backup-2026-11-02/`.
 
 **Décidé par lui, à garder en tête** : l'importance qui ordonne la carte est **politique**, et au Moyen Âge le religieux en est
 (_« le religieux et la politique, c'est la même chose »_) ; le Saint-Empire **n'a pas de capitale** ; le zoom est **un défilement à
