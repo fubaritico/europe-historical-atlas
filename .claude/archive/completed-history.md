@@ -2,6 +2,85 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-11-28 (soir) — la deuxième session, historien puis codeur : le dessin de la 1200 par script, /auto-improve
+
+Plage 19:38 → 22:59 (dans la plage 14:14 → 22:58 du journal, 8 h 44 à deux sessions). **Rien de commité.**
+
+- **Le dessin de toute la 1200 par script** (`build_communes.py` et ses voisins, sur Acer) : communes, hundreds du
+  Domesday, communes galloises, districts libres en Orient, Cliopatria pour le nord et la Rus' (sa décision) ; 67 pays
+  déclarés (405 → 472) ; la règle des côtes (le remplissage empiète sur la mer) dans `/draw-from-plate`.
+- **`/auto-improve`** (sa demande) : `measure.py` sur les transcriptions — 95 à 98 % des jetons relisent le contexte ;
+  `verify_batch.py`, la vérification commune après `cms:batch ecrire` ; le plan `files/plans/auto-improve/`.
+- **Villes** : Hongrie-Pologne, 134 lieux en deux tours ; les peuples du nord-est, 47 opérations prêtes, non écrites.
+- **Codeur à 22 h 50** : la 1200 ne charge plus — 58 s de bandes, 22 s de noms, mesurés — au ticket CARTO-588.
+- **Mes fautes** : tout le détail fusionné dans `years/1200` contre sa règle de la case ; une simplification à 44 km
+  d'écart, des frontières droites à l'écran ; 25 formes cassées 8 secondes dans la carte de l'atlas ; trois passes
+  jetées (deux bornes, les Ayyoubides non déclarés) ; des heures écrites de tête ; un `rm -rf` et des `cd` glissés.
+
+### 2026-11-28 (soir) — l'historien : la 1200 couverte, villes et maillons de l'ouest, le détail et la carte de l'atlas
+
+Plage 17:56 → 22:55 (journal), avec une deuxième session (historien, puis codeur à 22 h 50). **Rien de commité.**
+
+- **L'Empire** : 110 pays déclarés, 41 puis 69 maillons (les couronnes d'Italie et d'Arles de Philippe de Souabe créées),
+  les alertes de chaîne de 311 à 1 ; 209 villes restent mal placées (dessin).
+- **Villes en plus, des villes et non des villages** (sa règle) : France 40, Angleterre 33, Powys 6 ; 21 déductions
+  relues dans un ouvrage, Corvey sous Otton IV ; 12 titres reliés (Champagne, roi Jean). Export 25 289 fiches.
+- **Le dessin par script** (l'autre session) : Ibérie, est, France, îles Britanniques, Italie, Orient, nord depuis
+  Cliopatria ; `years/1200-dessin` = le détail, `years/1200` = l'atlas (÷2, repliée ; l'essai à 57 714 points retiré : frontières droites).
+- **Ses décisions** : Cliopatria hors du dessin sauf zones floues ; sans source on déduit, « source requise » ; export
+  immédiat ; des images, pas de récit. Tickets EHA-593, 594, 595.
+- **Mes fautes** : des choix remontés au lieu d'être tranchés ; une boîte « France » qui débordait sur l'Angleterre ;
+  607 fiches sans ligne saisies le 25/11 ; une jauge qui ne mesurait rien ; tout le détail fusionné dans la carte de
+  l'atlas contre sa règle de la case ; deux chefs de zone lancés en double ; une mauvaise capture envoyée.
+
+### 2026-11-28 (soir) — le codeur : le sélecteur du siècle, la langue dans l'atlas, la barre de chargement en React
+
+Plage 18:06 → 19:36 (1 h 30 au journal, la fin de celle de 14:14). **Rien de commité** : ATLAS-522 attend son regard.
+
+- **Le sélecteur du siècle (ATLAS-522)**, structure et comportement, l'habillage à lui : en bas au centre, les flèches au
+  siècle voisin qui a une carte, la liste du Iᵉʳ au XIXᵉ (son mot) en deux colonnes (planches 6 et 23), le clavier qui
+  suit la grille, le siècle annoncé une fois la carte posée ; la rangée d'années provisoire retirée ; s15 et A-21 à jour.
+- **La langue dans l'atlas** : le fournisseur de langue du Cartographe, et le magasin de langue passé dans `core`.
+- **La barre de chargement d'un changement de siècle, en React**, sur le `ProgressBar` du design system ; la barre
+  flottante ne sert plus qu'au démarrage.
+- **La revue** : 8 constats corrigés (le focus volé par la liste, les touches de zoom qui fuyaient, rien d'annoncé…),
+  1 écarté, 1 ouvert (une année avant l'an 1, `known-issues/atlas.md`).
+- **Mes fautes** : une barre écrite à la main avant de regarder le design system ; un `cd /dev/null` en sous-commande.
+
+### 2026-11-28 — le codeur : le MCP remplacé par cms:batch, les copies automatiques coupées, CARTO-591
+
+Plage 14:14 → 17:54 (3 h 39, 370 actions), à la suite de la nuit. Le détail est sur les tickets.
+
+- **CARTO-590** (`cfd05a9c`) : les copies `<carte>.autosave.<date>` à cocher dans *Fichier*, décochées par défaut ; la
+  carte s'enregistre toujours seule. Les anciens dossiers supprimés par lui.
+- **CMS-592** (`23cc85b4`, `5f1aefc9`) : `pnpm cms:batch essai|ecrire` remplace le MCP, sur son ordre (« ça vire ») —
+  un fichier, une commande, tous les contrôles du CMS, pas de jeton (pas de porte réseau, dit et accepté). Le MCP retiré,
+  la table de sa clé supprimée par une migration prouvée sur une copie, montée et descente, puis appliquée.
+- **CARTO-591** (`ecfe82d1`) : un pays sans Wikidata relié par son territoire du CMS, partout ; dans le filtre de
+  `{Cities}`, chaque ville sous une case, lue par les comptes et le filtre. L'export refait par l'historien (`00aa3a16`).
+- Les scripts du manifeste par sections ; le Cartographe du port 5180 coupé sur son ordre ; poussé, CI verte.
+- **Mes fautes** : un essai qui a écrit dans sa vraie base (`payload run` avale `--essai`) — la source n° 6249, à la
+  corbeille ; « ne pas offrir la case à un souverain », du jargon ; un refus inventé pour un cas que l'interface ne
+  permet pas ; deux tickets mis « à valider » quand le test est à moi ; un `cd` dans une sous-commande.
+
+### 2026-11-28 — l'historien : l'Empire fini, la 1200 refaite vierge, le MCP remplacé par cms:batch
+
+Plages 00:49 → 02:51 (fin de celle de 17:20), 04:50 → 07:00 (la page bloquée, 4 actions) et 14:14 → 17:53, au journal.
+Le détail : CARTO-580, CMS-592, CARTO-590, CARTO-591.
+
+- **L'Empire de 1200 tracé** : tous les vassaux de la base posés (cadres de duchés, princes, Italie, Arles, Bourgogne,
+  Pays-Bas ; 31 sur les communes de leurs fiches, 9 sur leur siège), frontières entre souverains retracées.
+- **La 1200 refaite vierge sur son ordre** : l'ancienne renommée `1200-cliopatria` (réserve), la neuve = les 295 pays
+  déclarés, les seuls tracés de l'Empire (tirés de la copie d'avant ma recalaison), puis nettoyée (anneaux qui
+  s'annulaient), 44 Wikidata reportés du CMS. Ramenée dans `main`, **non commitée**.
+- **Le MCP retiré sur sa décision** (« une merde qui bouffe tous les tokens ») : `pnpm cms:batch` du codeur ; mes skills
+  et agents passés dessus (`9e5cbe85`), `entry-runner` retiré ; journaux mesurés dans `page-ops.js`, `compose.py`.
+- **Export** avec le territoire du CMS de chaque détenteur (`00aa3a16`, poussé), pour CARTO-591.
+- **Mes fautes** : la recalaison par morceaux qui a fait tomber l'onglet et cassé la Saxe et le Holstein ; une fusion
+  qui laissait des anneaux et vidait des pays (réparée, fonction sûre) ; Duisbourg et Kaiserswerth remplis puis
+  rétablis ; « je change de méthode » au milieu d'un plan annoncé ; le coût du MCP jamais dit ; un `rm -rf` glissé
+  dans une commande ; un `git add` dans l'index partagé avec le codeur.
+
 ### 2026-11-27/28 — le codeur : les onglets de « Vérifier cette année », « chaîne hiérarchique » partout
 
 De 23:02 à 02:50 (dans la plage 17:20 → 02:33 du journal, partagée avec l'historien). Le détail est sur les tickets.
