@@ -9,8 +9,8 @@ import type { ChangeEvent } from 'react'
 
 /**
  * The box « Montrer dans l'atlas » (CARTO-588, the dev, 2026-11-28): unticked, the atlas's general map folds the polity
- * into its suzerain; it stays drawn here. Shown from the second rank of homage down — a sovereign and its direct
- * vassals are always shown and have no box.
+ * into its suzerain; it stays drawn here. Shown for every polity that owes homage — a sovereign is always shown and
+ * has no box (a direct vassal has it since 2026-11-29).
  * @param props - the box and where its change goes
  * @param props.box - whether it is ticked, or `null` when the polity has no box
  * @param props.onChange - called with the box's new state

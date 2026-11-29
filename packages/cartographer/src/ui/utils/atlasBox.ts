@@ -18,7 +18,7 @@ const DRAFT_ID = '\u0000draft'
  * @param draft - the form's values: its suzerain, its rank, and the box as the author left it
  * @param editing - the id of the polity edited, or `null` when creating one
  * @param polities - the year's polities
- * @returns the box, or `null` for a sovereign and its direct vassals: always shown, they have none
+ * @returns the box, or `null` for a sovereign: always shown, it has none
  */
 export function atlasBoxOf(
   draft: Pick<PolityDraft, 'suzerain' | 'rank' | 'showInAtlas'>,

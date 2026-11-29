@@ -147,8 +147,8 @@ export interface YearPolity {
    * Whether the atlas's general map shows it, **when the author said so** — the box « Montrer dans l'atlas » of the
    * Cartographer's form (CARTO-588, the dev, 2026-11-28: a choice of display, never a loss of data). `false`, it is
    * folded into its first suzerain shown (`data/atlasFold`); `true`, it is shown where the rule would fold it.
-   * **Absent, the rule decides** by its depth in the homage chain (`data/atlasDisplay`), and it is read only from the
-   * second rank of homage down: a sovereign and its direct vassals are always shown. Optional for the same reason as
+   * **Absent, the rule decides** by its depth in the homage chain (`data/atlasDisplay`), and it is not read on a
+   * sovereign, which is always shown. Optional for the same reason as
    * {@link YearPolity.shortName}.
    */
   showInAtlas?: boolean

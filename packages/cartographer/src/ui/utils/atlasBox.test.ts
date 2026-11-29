@@ -21,9 +21,13 @@ describe('atlasBoxOf', () => {
       expect(atlasBoxOf(draft('normandy'), 'brittany', YEAR)).toEqual({ shown: false })
     })
 
-    it('gives no box to a sovereign nor to its direct vassal', () => {
+    it('gives no box to a sovereign', () => {
       expect(atlasBoxOf(draft(null), 'france', YEAR)).toBeNull()
-      expect(atlasBoxOf(draft('france'), 'normandy', YEAR)).toBeNull()
+    })
+
+    // The dev, 2026-11-29: a direct vassal has the box too, ticked while untouched.
+    it('gives a direct vassal a box, ticked while never touched', () => {
+      expect(atlasBoxOf(draft('france'), 'normandy', YEAR)).toEqual({ shown: true })
     })
   })
 
@@ -39,14 +43,8 @@ describe('atlasBoxOf', () => {
 
     // Guard against a box read off the saved polity: the form's suzerain is the one that counts.
     it('follows the suzerain chosen in the form, not the one saved', () => {
-      expect(atlasBoxOf(draft('france'), 'brittany', YEAR)).toBeNull()
-      expect(
-        atlasBoxOf(draft('brittany'), 'normandy', [
-          FRANCE,
-          NORMANDY,
-          { ...BRITTANY, suzerain: 'france' },
-        ])
-      ).toEqual({ shown: false })
+      expect(atlasBoxOf(draft('france'), 'brittany', YEAR)).toEqual({ shown: true })
+      expect(atlasBoxOf(draft(null), 'brittany', YEAR)).toBeNull()
     })
 
     it('reads a new polity, which has no id in the year yet', () => {
@@ -55,9 +53,9 @@ describe('atlasBoxOf', () => {
   })
 
   describe('managed errors', () => {
-    // A choice left on a polity moved up to the first rank is kept in the draft and not read: no box.
-    it('gives no box to a direct vassal even with a choice left from before', () => {
-      expect(atlasBoxOf(draft('france', false), 'brittany', YEAR)).toBeNull()
+    // A choice left on a polity made a sovereign is kept in the draft and not read: no box.
+    it('gives no box to a sovereign even with a choice left from before', () => {
+      expect(atlasBoxOf(draft(null, false), 'brittany', YEAR)).toBeNull()
     })
   })
 

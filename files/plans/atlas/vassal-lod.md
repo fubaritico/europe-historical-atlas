@@ -86,8 +86,10 @@ whole year at hand.
 1. **The default at N-2 reads the direct suzerain's rank** — « kingdom » — and not the sovereign's « empire »: the
    Holy Roman Empire of 1200 carries no rank in its registry (measured 28/11), and the table's intent is *a king's
    direct vassal is shown*. The two readings agree wherever the sovereign is ranked an empire.
-2. **The field is not read on a sovereign nor on its direct vassal**: they have no box, so a value written by hand
-   there could not be seen nor undone in the form.
+2. **The field is not read on a sovereign**: it has no box, nothing stands above it to be folded into. **A direct
+   vassal has the box since 2026-11-29**, ticked while untouched — the dev, seeing the atlas's close-up of Germany:
+   the Empire of 1200 has 108 direct vassals drawn (34 counties, 30 principalities, 15 duchies, 12 lordships…), all
+   shown by the rule of the 28th, which this replaces for N-1. *« La case seule pour l'instant »*: no default by rank.
 3. **An open outline of a folded polity is not drawn**; a dressed pair naming a folded polity becomes its receiver's.
 
 **Measured on the maps (28/11)**: 1100 folded 5 drawn polities — the marches of Verona and Tuscany, Spoleto and Romagna
