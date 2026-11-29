@@ -217,8 +217,8 @@ export interface CanvasScene {
     rings: readonly (readonly Point[])[]
     colour: string
     /**
-     * A vassal's band (ATLAS-398, `core/data/vassalBand`): its colour as an image, half within the band and full
-     * deeper, and where it lies on screen — drawn in place of the flat colour, clipped by the fill's own outline.
+     * A vassal's band (ATLAS-398, `core/data/vassalBand`): its colour as an image, darkened to a gradient within the
+     * band (ATLAS-597) and plain deeper, and where it lies on screen — drawn in place of the flat colour, clipped by the fill's own outline.
      * Absent for a polity that wears none.
      */
     band?: { image: CanvasImageSource; rect: Rect }

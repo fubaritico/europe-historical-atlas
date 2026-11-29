@@ -212,7 +212,7 @@ describe('composedLineLayer', () => {
         dashed: true,
         dashSize: 1.5,
         gapSize: 2.5,
-        role: 'vassal',
+        role: 'pattern',
       }
       const { dashSize: _dash, gapSize: _gap, ...plain } = dotted
       const layer = createComposedLineLayer([dotted, plain], { project, dashSize: 7, gapSize: 9 })

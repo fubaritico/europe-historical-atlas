@@ -8,7 +8,7 @@
  * copies the GPU reads from afar — blend the colours rather than flicker between them.
  */
 
-import { BAND_OPACITY_GLSL, BAND_VERTEX_GLSL } from '../fills/fillShader'
+import { BAND_SHADE_GLSL, BAND_VERTEX_GLSL } from '../fills/fillShader'
 import { BLEND_GLSL, LAND_GLSL } from '../tintOnRelief'
 import { BAND_WAVE_GLSL } from '../tribes/tribeShader'
 
@@ -35,7 +35,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   uniform float stripeWorld;
   uniform float detail;
   varying float vBandKm;
-  varying float vBandShare;
+  varying float vBandShade;
   varying float vRealmKm;
   varying float vSovereign;
   varying float vBandWidth;
@@ -82,7 +82,7 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColour3;
   varying float vCount;
   varying float vBandKm;
-  varying float vBandShare;
+  varying float vBandShade;
   varying float vRealmKm;
   varying float vSovereign;
   varying float vBandWidth;
@@ -99,8 +99,8 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
     vec4 weights = vCount < 2.5 ? two : (vCount < 3.5 ? three : four);
     vec3 tint = weights.r * vColour0 + weights.g * vColour1 + weights.b * vColour2 + weights.a * vColour3;
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
-    ${BAND_OPACITY_GLSL}
-    vec3 tinted = base + (blend(base, tint) - base) * strength * bandOpacity;
+    ${BAND_SHADE_GLSL}
+    vec3 tinted = base + (blend(base, tint * bandShade) - base) * strength;
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }

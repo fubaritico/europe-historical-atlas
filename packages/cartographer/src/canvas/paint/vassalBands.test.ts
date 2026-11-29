@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import {
   VASSAL_BAND_REACH_KM,
-  VASSAL_BAND_SHARE,
+  VASSAL_BAND_SHADE,
   VASSAL_BAND_WIDTH_KM,
-  vassalBandOpacity,
+  vassalBandShade,
 } from '@europe-historical-atlas/core/data/vassalBand'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 import { signedDistanceField } from '@europe-historical-atlas/core/geo/signedDistance'
@@ -51,15 +51,20 @@ const COLOURS = new Map([
 const plansOf = (doc: YearDocument, colours = COLOURS): ReturnType<typeof vassalBandPlans> =>
   vassalBandPlans(doc, colours, TEST_BACKDROP_FRAME, createGridProjection(TEST_BACKDROP_FRAME))
 
+/** The blue of the Empire's colour, `#204060` — the channel the tests read the band's shade on. */
+const HRE_BLUE = 0x60
+
 /**
- * The share a raster's pixel holds.
+ * A raster's pixel: its blue and its alpha.
  * @param raster - the raster
  * @param raster.pixels - its RGBA pixels
  * @param at - the pixel's index
- * @returns its alpha, `0..1`
+ * @returns the two bytes
  */
-const alphaAt = (raster: { pixels: Uint8ClampedArray }, at: number): number =>
-  (raster.pixels[4 * at + 3] ?? Number.NaN) / 255
+const blueAndAlphaAt = (raster: { pixels: Uint8ClampedArray }, at: number): [number, number] => [
+  raster.pixels[4 * at + 2] ?? Number.NaN,
+  raster.pixels[4 * at + 3] ?? Number.NaN,
+]
 
 describe('vassalBands', () => {
   describe('happy path', () => {
@@ -69,7 +74,7 @@ describe('vassalBands', () => {
       expect(plans[0]?.signature.colour).toBe('#204060')
     })
 
-    it('holds each pixel at core’s share of the signed distance at its centre — half near the outline, full deep', () => {
+    it('holds each pixel at core’s shade of the signed distance at its centre — darkest near the outline, plain deep, opaque everywhere', () => {
       const doc = withVassal()
       const [plan] = plansOf(doc)
       const raster = plan?.raster()
@@ -84,17 +89,19 @@ describe('vassalBands', () => {
       )
       const distance = signedDistanceField(rings, TEST_BACKDROP_FRAME.bounds, VASSAL_BAND_REACH_KM)
       const { width: W, height: H } = TEST_BACKDROP_FRAME.size
-      const shares = new Set<number>()
+      const blues = new Set<number>()
       for (let row = 0; row < raster.box.height; row++)
         for (let col = 0; col < raster.box.width; col++) {
           const km = distance((raster.box.x + col + 0.5) / W, (raster.box.y + row + 0.5) / H)
-          const expected = Math.round(vassalBandOpacity(km, VASSAL_BAND_WIDTH_KM) * 255) / 255
-          const share = alphaAt(raster, row * raster.box.width + col)
-          expect(share).toBe(expected)
-          shares.add(share)
+          const expected = Math.round(HRE_BLUE * vassalBandShade(km, VASSAL_BAND_WIDTH_KM))
+          const [blue, alpha] = blueAndAlphaAt(raster, row * raster.box.width + col)
+          expect([blue, alpha]).toEqual([expected, 255])
+          blues.add(blue)
         }
-      // Both tones are there: a square of ~150 km has ground deeper than the band.
-      expect([...shares].sort()).toEqual([Math.round(VASSAL_BAND_SHARE * 255) / 255, 1])
+      // Both ends of the gradient are there: a square of ~150 km has ground deeper than the band.
+      expect(Math.max(...blues)).toBe(HRE_BLUE)
+      expect(Math.min(...blues)).toBeLessThan(HRE_BLUE)
+      expect(Math.min(...blues)).toBeGreaterThanOrEqual(Math.round(HRE_BLUE * VASSAL_BAND_SHADE))
     })
   })
 

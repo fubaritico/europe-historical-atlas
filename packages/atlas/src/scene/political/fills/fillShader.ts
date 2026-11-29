@@ -1,16 +1,16 @@
 /**
  * The fills' shaders: the vertex stage mixes the two levels of homage the zoom stands between, the fragment stage
- * blends the tint over the baked terrain as the bake does — **within a band at the polity's edge** (ATLAS-398 and the
+ * blends the tint over the baked terrain as the bake does — **darker within a band at the polity's edge** (ATLAS-597; ATLAS-398 and the
  * trial of 2026-11-09, `core/data/vassalBand`): from afar the realm's, on its sovereign and vassals' outline together;
- * as a polity's colour comes, its own — a vassal's regular, a sovereign's undulating.
+ * as a polity's colour comes, its own — regular for a vassal and for a sovereign alike since ATLAS-597.
  */
 
 import {
   SOVEREIGN_BAND_IRREGULARITY,
-  SOVEREIGN_BAND_SHARE,
+  SOVEREIGN_BAND_SHADE,
   SOVEREIGN_BAND_WAVE_KM,
   SOVEREIGN_BAND_WIDTH_KM,
-  VASSAL_BAND_SHARE,
+  VASSAL_BAND_SHADE,
   VASSAL_BAND_WIDTH_KM,
   sovereignBandWidthKm,
 } from '@europe-historical-atlas/core/data/vassalBand'
@@ -51,7 +51,7 @@ export function fillVertexShader(levels: number): string {
   varying vec2 vUv;
   varying vec4 vTint;
   varying float vBandKm;
-  varying float vBandShare;
+  varying float vBandShade;
   varying float vRealmKm;
   varying float vSovereign;
   varying float vBandWidth;
@@ -79,51 +79,53 @@ export function fillVertexShader(levels: number): string {
 
 /**
  * A polity's band read off its vertex (ATLAS-398, and the sovereigns' trial of 2026-11-09): a sovereign (depth nought)
- * keeps `SOVEREIGN_BAND_SHARE` at every zoom; a vassal keeps `VASSAL_BAND_SHARE`, shown as its own colour is —
+ * is shaded by `SOVEREIGN_BAND_SHADE` at every zoom; a vassal by `VASSAL_BAND_SHADE`, shown as its own colour is —
  * nothing at the level above its own, whole from its own on. Read by the fills' and the hatches' vertex stages, which
  * declare `bandDepth`, `bandKm`, `realmKm`, `detail` and the six band varyings.
  */
 export const BAND_VERTEX_GLSL = /* glsl */ `
     vBandKm = bandKm;
     vRealmKm = realmKm;
-    vBandShare = bandDepth < 0.5 ? ${SOVEREIGN_BAND_SHARE.toFixed(3)} : ${VASSAL_BAND_SHARE.toFixed(3)};
+    vBandShade = bandDepth < 0.5 ? ${SOVEREIGN_BAND_SHADE.toFixed(3)} : ${VASSAL_BAND_SHADE.toFixed(3)};
     vBandWidth = bandDepth < 0.5 ? ${SOVEREIGN_BAND_WIDTH_KM.toFixed(3)} : ${VASSAL_BAND_WIDTH_KM.toFixed(3)};
     vSovereign = bandDepth < 0.5 ? 1.0 : 0.0;
     vBandReveal = clamp(detail - max(bandDepth - 1.0, 0.0), 0.0, 1.0);
 `
 
 /**
- * The share of the colour a fragment keeps: from afar the realm's band (the sovereigns' share, within an undulating
+ * What a fragment's colour is multiplied by: from afar the realm's band (the sovereigns' shade, within a
  * width of at most `SOVEREIGN_BAND_WIDTH_KM` of the realm's outline), mixed by the reveal into the polity's own (its
- * share within its width of its outline — a vassal's regular, as core's `vassalBandOpacity`). **Mirrored on the CPU by
- * {@link shaderBandOpacity}**, expression for expression, which a test compares with core; its own test pins this text.
+ * shade within its width of its outline — a vassal's regular, as core's `vassalBandShade`). **Mirrored on the CPU by
+ * {@link shaderBandShade}**, expression for expression, which a test compares with core; its own test pins this text.
  */
-export const BAND_OPACITY_GLSL = /* glsl */ `
-    // A sovereign's band undulates as a tribe's, at most its width (the dev, 2026-11-09); a vassal's stays regular.
+export const BAND_SHADE_GLSL = /* glsl */ `
+    // A gradient from the outline inwards (ATLAS-597): the shade on the outline, the plain colour from the width on.
     float sovereignWidth = ${SOVEREIGN_BAND_WIDTH_KM.toFixed(3)}
       * (1.0 + ${SOVEREIGN_BAND_IRREGULARITY.toFixed(3)} * bandWave(vec2(vUv.x, 1.0 - vUv.y), ${SOVEREIGN_BAND_WAVE_KM.toFixed(1)}))
       / ${(1 + SOVEREIGN_BAND_IRREGULARITY).toFixed(3)};
-    float realmBand = mix(1.0, ${SOVEREIGN_BAND_SHARE.toFixed(3)}, step(-sovereignWidth, vRealmKm));
+    float realmBand = mix(${SOVEREIGN_BAND_SHADE.toFixed(3)}, 1.0, clamp(-vRealmKm / sovereignWidth, 0.0, 1.0));
     float ownWidth = mix(vBandWidth, sovereignWidth, vSovereign);
-    float ownBand = mix(1.0, vBandShare, step(-ownWidth, vBandKm));
-    float bandOpacity = mix(realmBand, ownBand, vBandReveal);
+    float ownBand = mix(vBandShade, 1.0, clamp(-vBandKm / ownWidth, 0.0, 1.0));
+    float bandShade = mix(realmBand, ownBand, vBandReveal);
 `
 
 /**
- * GLSL's `step(edge, x)`: `0` below the edge, `1` from it.
- * @param edge - the edge
- * @param x - the value
- * @returns `0` or `1`
+ * A band's gradient as the GLSL writes it: the shade on the outline, `1` from the width on.
+ * @param shade - the band's shade on the outline
+ * @param km - the signed distance to the outline, km, negative inside
+ * @param width - the band's width, km, above zero
+ * @returns the multiplier of the colour
  */
-function glslStep(edge: number, x: number): number {
-  return x < edge ? 0 : 1
+function bandGradient(shade: number, km: number, width: number): number {
+  return shade + (1 - shade) * clamp01(-km / width)
 }
 
 /**
- * A fragment's share of its colour as {@link BAND_OPACITY_GLSL} computes it, with the reveal the vertex stage gives —
+ * What a fragment's colour is multiplied by, as {@link BAND_SHADE_GLSL} computes it, with the reveal the vertex stage gives —
  * on the CPU, so the shader's band can be compared with core's without a GPU. From afar, the realm's band on the realm's
  * outline (a sovereign and its vassals together, the dev, 2026-11-09); as a polity's own colour comes, its own band on
- * its own outline. A sovereign's width undulates as a tribe's, at most `SOVEREIGN_BAND_WIDTH_KM`.
+ * its own outline. A sovereign's width would undulate as a tribe's, at most `SOVEREIGN_BAND_WIDTH_KM`, were
+ * `SOVEREIGN_BAND_IRREGULARITY` above nought; it is regular since ATLAS-597.
  * @param at - what one fragment reads
  * @param at.bandKm - the signed distance to its polity's outline, km
  * @param at.realmKm - the signed distance to its realm's outline, km — `bandKm` for a polity alone in its realm
@@ -131,19 +133,19 @@ function glslStep(edge: number, x: number): number {
  * @param at.u - the fragment's frame `u`, for the undulation
  * @param at.v - its frame `v`, north to south
  * @param detail - the display level, continuous
- * @returns the share, `VASSAL_BAND_SHARE` to `1`
+ * @returns the multiplier, `VASSAL_BAND_SHADE` to `1`
  */
-export function shaderBandOpacity(
+export function shaderBandShade(
   at: { bandKm: number; realmKm: number; bandDepth: number; u: number; v: number },
   detail: number
 ): number {
   const sovereign = at.bandDepth < 0.5
   const reveal = clamp01(detail - Math.max(at.bandDepth - 1, 0))
   const sovereignWidth = sovereignBandWidthKm(bandWave(at.u, at.v, SOVEREIGN_BAND_WAVE_KM))
-  const realmBand = 1 + (SOVEREIGN_BAND_SHARE - 1) * glslStep(-sovereignWidth, at.realmKm)
-  const share = sovereign ? SOVEREIGN_BAND_SHARE : VASSAL_BAND_SHARE
+  const realmBand = bandGradient(SOVEREIGN_BAND_SHADE, at.realmKm, sovereignWidth)
+  const share = sovereign ? SOVEREIGN_BAND_SHADE : VASSAL_BAND_SHADE
   const width = sovereign ? sovereignWidth : VASSAL_BAND_WIDTH_KM
-  const ownBand = 1 + (share - 1) * glslStep(-width, at.bandKm)
+  const ownBand = bandGradient(share, at.bandKm, width)
   return realmBand + (ownBand - realmBand) * reveal
 }
 
@@ -154,7 +156,7 @@ export const FILL_FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vUv;
   varying vec4 vTint;
   varying float vBandKm;
-  varying float vBandShare;
+  varying float vBandShade;
   varying float vRealmKm;
   varying float vSovereign;
   varying float vBandWidth;
@@ -166,13 +168,12 @@ export const FILL_FRAGMENT_SHADER = /* glsl */ `
     // Over water nothing is drawn: the colour stops on the land mask's coast (CORE-421).
     if (overWater(vUv)) discard;
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
-    ${BAND_OPACITY_GLSL}
-    // The band lays the colour at its share over the terrain the fragment reads — the blend an alpha would make, with
-    // no transparency to sort.
+    ${BAND_SHADE_GLSL}
+    // The band darkens the colour itself (ATLAS-597): the hue multiplied by the band's shade, then laid whole.
     // CARTO-445, a separate step: a tint's alpha is its painted share (255 painted, four zeros bare), so the mix of two
     // levels is premultiplied by construction — divided back, the hue; multiplied in, the fade toward bare ground.
     vec3 hue = vTint.rgb / max(vTint.a, 1e-3);
-    vec3 tinted = base + (blend(base, hue) - base) * strength * bandOpacity * vTint.a;
+    vec3 tinted = base + (blend(base, hue * bandShade) - base) * strength * vTint.a;
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }

@@ -4,13 +4,13 @@ import { homageLevels } from './homageLevels'
 import {
   SOVEREIGN_BAND_WIDTH_KM,
   VASSAL_BAND_REACH_KM,
-  VASSAL_BAND_SHARE,
+  VASSAL_BAND_SHADE,
   VASSAL_BAND_WIDTH_KM,
   bandedVassalIds,
   isBandedVassal,
   regionBandDepths,
   sovereignBandWidthKm,
-  vassalBandOpacity,
+  vassalBandShade,
 } from './vassalBand'
 
 /** A small registry: a crown, its vassal, its sub-vassal, a vassal tribe and an independent realm. */
@@ -24,9 +24,12 @@ const POLITIES = [
 
 describe('vassalBand', () => {
   describe('happy path', () => {
-    it('gives half the colour within the width of the outline and the full colour deeper', () => {
-      expect(vassalBandOpacity(-4, 10)).toBe(VASSAL_BAND_SHARE)
-      expect(vassalBandOpacity(-25, 10)).toBe(1)
+    // ATLAS-597: a gradient. Mutation: a plain band (the shade up to the width) fails the half-way point.
+    it('is darkest on the outline, half way back at half the width, and plain from the width on', () => {
+      expect(vassalBandShade(0, 10)).toBe(VASSAL_BAND_SHADE)
+      expect(vassalBandShade(-5, 10)).toBeCloseTo((VASSAL_BAND_SHADE + 1) / 2, 12)
+      expect(vassalBandShade(-10, 10)).toBe(1)
+      expect(vassalBandShade(-25, 10)).toBe(1)
     })
 
     it('bands a vassal and not a sovereign', () => {
@@ -67,8 +70,8 @@ describe('vassalBand', () => {
 
   describe('unmanaged errors', () => {
     it('keeps a NaN distance or width NaN, never a plausible share', () => {
-      expect(vassalBandOpacity(Number.NaN, 10)).toBeNaN()
-      expect(vassalBandOpacity(-4, Number.NaN)).toBeNaN()
+      expect(vassalBandShade(Number.NaN, 10)).toBeNaN()
+      expect(vassalBandShade(-4, Number.NaN)).toBeNaN()
     })
 
     it('throws for a banded polity the homage does not hold — a defect, never depth nought', () => {
@@ -81,32 +84,33 @@ describe('vassalBand', () => {
   describe('edge cases', () => {
     // Mutation: a cut at the outline, as the tribes' band has (`>= 0 → 0`), would empty a fill's edge vertices.
     it('keeps the band on the outline and a hair past it — a fill’s own edge stops the colour', () => {
-      expect(vassalBandOpacity(0, 10)).toBe(VASSAL_BAND_SHARE)
-      expect(vassalBandOpacity(1e-6, 10)).toBe(VASSAL_BAND_SHARE)
+      expect(vassalBandShade(0, 10)).toBe(VASSAL_BAND_SHADE)
+      expect(vassalBandShade(1e-6, 10)).toBe(VASSAL_BAND_SHADE)
     })
 
-    it('puts the width itself in the band', () => {
-      expect(vassalBandOpacity(-10, 10)).toBe(VASSAL_BAND_SHARE)
-      expect(vassalBandOpacity(-10.001, 10)).toBe(1)
+    it('reaches the plain colour at the width, not before', () => {
+      expect(vassalBandShade(-9.99, 10)).toBeLessThan(1)
+      expect(vassalBandShade(-10, 10)).toBe(1)
     })
 
-    it('leaves only the outline at half for a width of nought', () => {
-      expect(vassalBandOpacity(-0.001, 0)).toBe(1)
+    it('never lightens the colour, nor darkens it past the shade', () => {
+      for (const km of [5, 0, -1, -3, -7, -10, -40]) {
+        const shade = vassalBandShade(km, 10)
+        expect(shade >= VASSAL_BAND_SHADE && shade <= 1).toBe(true)
+      }
+    })
+
+    it('leaves only the outline shaded for a width of nought', () => {
+      expect(vassalBandShade(0, 0)).toBe(VASSAL_BAND_SHADE)
+      expect(vassalBandShade(-0.001, 0)).toBe(1)
     })
   })
 })
 
-// The dev's trial, 2026-11-09: the sovereigns' band undulates as the tribes', at most its width.
+// ATLAS-597, the dev, 2026-11-29: the sovereigns' band is regular — it undulated as the tribes' since 2026-11-09.
 describe('sovereignBandWidthKm', () => {
-  it('reaches its width at the crest and a third of it in the trough', () => {
-    expect([sovereignBandWidthKm(1), sovereignBandWidthKm(-1)]).toEqual([
-      SOVEREIGN_BAND_WIDTH_KM,
-      SOVEREIGN_BAND_WIDTH_KM / 3,
-    ])
-  })
-
-  it('never passes its width between the two', () => {
-    for (const wave of [-0.5, 0, 0.5, 0.99])
-      expect(sovereignBandWidthKm(wave)).toBeLessThan(SOVEREIGN_BAND_WIDTH_KM)
+  it('is the band’s width whatever the wave reads', () => {
+    for (const wave of [-1, -0.5, 0, 0.5, 1])
+      expect(sovereignBandWidthKm(wave)).toBe(SOVEREIGN_BAND_WIDTH_KM)
   })
 })

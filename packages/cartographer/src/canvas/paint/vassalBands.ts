@@ -2,7 +2,7 @@ import {
   VASSAL_BAND_REACH_KM,
   VASSAL_BAND_WIDTH_KM,
   bandedVassalIds,
-  vassalBandOpacity,
+  vassalBandShade,
 } from '@europe-historical-atlas/core/data/vassalBand'
 import { paddedBox, signedDistanceField } from '@europe-historical-atlas/core/geo/signedDistance'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
@@ -17,12 +17,12 @@ import type { GridPoint } from '@europe-historical-atlas/core/geo/signedDistance
 
 /**
  * Each vassal's band as an image — the Cartographer's half of ATLAS-398, the same look as the atlas
- * (`core/data/vassalBand`): half the vassal's colour from its outline to `VASSAL_BAND_WIDTH_KM` inside it, its full
- * colour deeper, as Illustrator's inner offset path.
+ * (`core/data/vassalBand`): the vassal's colour darkened from its outline to `VASSAL_BAND_WIDTH_KM` inside it
+ * (ATLAS-597), its plain colour deeper, as Illustrator's inner offset path.
  *
  * **The image is the vassal's fill, its edge left to the vector**: the painter draws it clipped by the vassal's own
  * outline (`paintFills`), so the fill's edge stays as exact as every other fill's; only the band's inner edge comes from
- * the image, one pixel per backdrop pixel, as a tribe's band does. Each pixel's share is `vassalBandOpacity` of the
+ * the image, one pixel per backdrop pixel, as a tribe's band does. Each pixel's shade is `vassalBandShade` of the
  * signed distance at its centre (`core/geo/signedDistance`), the very rule and distance the atlas's shader reads — so
  * the two applications draw the band alike, in kilometres on the ground, at every latitude.
  *
@@ -94,16 +94,17 @@ export function vassalBandRaster(
   for (let row = 0; row < box.height; row++) {
     const v = (box.y + row + 0.5) / H
     for (let col = 0; col < box.width; col++) {
-      const share = vassalBandOpacity(distance((box.x + col + 0.5) / W, v), VASSAL_BAND_WIDTH_KM)
-      if (Number.isNaN(share)) {
+      const shade = vassalBandShade(distance((box.x + col + 0.5) / W, v), VASSAL_BAND_WIDTH_KM)
+      if (Number.isNaN(shade)) {
         sayNotANumber(polity)
         return null
       }
       const at = 4 * (row * box.width + col)
-      pixels[at] = r
-      pixels[at + 1] = g
-      pixels[at + 2] = b
-      pixels[at + 3] = Math.round(share * 255)
+      // The colour itself darkened, laid opaque: the band is a colour, no longer a transparency (ATLAS-597).
+      pixels[at] = Math.round(r * shade)
+      pixels[at + 1] = Math.round(g * shade)
+      pixels[at + 2] = Math.round(b * shade)
+      pixels[at + 3] = 255
     }
   }
   return { box, pixels }

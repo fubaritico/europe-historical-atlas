@@ -96,8 +96,6 @@ export interface PoliticalDevParams {
    * légère disparition […] avec 50 % de transparence »*.
    */
   frontierFadeShare: number
-  /** Colour of a border between vassals — the dev, 2026-10-29: *« passe les frontières entre vassaux en blanc »*. */
-  vassalBorderColor: string
   /**
    * Dash length in screen pixels for the borders `data/borderStyles` marks as broken — a personal union is
    * a border the map should admit is a fiction.
@@ -188,9 +186,9 @@ export const DEFAULT_POLITICAL_PARAMS: PoliticalDevParams = {
   // flou qu'il y a sur les icônes », then « on va garder ça comme ça »).
   iconBlur: 0.35,
   borderColor: '#f3e7cd',
-  // At 0.7 each stroke is 30 % of whatever lies under it, which collapses the casing back toward the
-  // fill it is meant to separate from. 0.9 is what makes the line read as a border rather than a scratch.
-  borderOpacity: 0.9,
+  // 0.9 until ATLAS-597 (0.7 collapsed the casing back toward the fill it separates from). The dev, 2026-11-29: *"a
+  // transparency on the borders between suzerains / states"* — 0.6 first, then *"more transparency"*.
+  borderOpacity: 0.4,
   borderWidth: 2,
   borderEdgeColor: '#5c3a2e',
   borderEdgeWidth: 4,
@@ -215,7 +213,6 @@ export const DEFAULT_POLITICAL_PARAMS: PoliticalDevParams = {
   // « fais le trait blanc un petit peu plus épais » (the dev, 29/10).
   frontierSideWidth: 2.25,
   frontierFadeShare: 0.5,
-  vassalBorderColor: '#ffffff',
   // Screen pixels, the same size at every zoom: in world units (0.018, some 16 km) the dashes grew as the
   // camera came in, *« trop allongés »* (the dev, 2026-10-16). Retuned by the dev on 2026-10-18, with the
   // borders made more visible: short dashes, a gap half their length.
@@ -273,7 +270,6 @@ export const POLITICAL_CONTROLS: ControlTable<PoliticalDevParams> = {
     step: 0.25,
     label: 'frontier width afar (px)',
   },
-  vassalBorderColor: { kind: 'hexColor', label: 'vassal border colour' },
   frontierFadeShare: {
     kind: 'number',
     min: 0,
@@ -362,7 +358,7 @@ export const POLITICAL_CONTROL_GROUPS: ControlGroup<PoliticalDevParams>[] = [
   },
   {
     title: '4 \u00b7 border types',
-    keys: ['borderDashSize', 'borderDashGap', 'borderDoubleGap', 'vassalBorderColor'],
+    keys: ['borderDashSize', 'borderDashGap', 'borderDoubleGap'],
   },
   {
     title: '5 \u00b7 frontier (unclaimed land)',
@@ -427,7 +423,6 @@ export const POLITICAL_CONTROL_ORDER: (keyof PoliticalDevParams)[] = [
   'borderDashSize',
   'borderDashGap',
   'borderDoubleGap',
-  'vassalBorderColor',
   'palette1',
   'palette2',
   'palette3',
@@ -476,7 +471,6 @@ const POLITICAL_REDRAW_ONLY: readonly (keyof PoliticalDevParams)[] = [
   'borderDashSize',
   'borderDashGap',
   'borderDoubleGap',
-  'vassalBorderColor',
   'borderWidthZoomOut',
   'borderOpacityZoomOut',
 ]
