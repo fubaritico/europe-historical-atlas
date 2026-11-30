@@ -24,7 +24,7 @@ export const PANEL_TOGGLE_KEY = 'h'
 export interface DevTools {
   /** The frame counter the frame loop tells of each frame — counting nothing when the tools are not shown. */
   readonly stats: { update: () => void }
-  /** Redraw every control from its value — after a setting changed outside the panel (the year switch). */
+  /** Redraw every control from its value — after a setting changed outside the panel (the century selector). */
   refresh: () => void
   /** Take the tools off the page. */
   dispose: () => void

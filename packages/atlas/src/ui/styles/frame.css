@@ -1,0 +1,480 @@
+/*
+ * The frame of the atlas's windows, the component `Frame` — the dev's 15-slice (2026-11-30): a grid of five columns and
+ * three rows, corners and middle marks fixed, the edges between them long or short with the box. Names after Claude Design's (planches 40–49):
+ * `.fr.k-<corner>.t-<top mark>.b-<bottom mark>`.
+ *
+ *   corner | edge | mark | edge | corner        ← row 1, the top edge
+ *   side   |     body (3 columns)   | side      ← row 2: the design system's Card, ghost
+ *   corner | edge | mark | edge | corner        ← row 3, the bottom edge
+ *
+ * **A variant is a set of variables** (`.k-…` below): its pieces' SVGs, its corner's size, its paper's notch. The grid,
+ * the masks and the marks never change — a new frame is a class and its drawings.
+ *
+ * Every piece is an SVG used as a **mask**, painted with the frame's ink (`--fr-ink`): one drawing serves the parchment
+ * frame and the night one. The paper is the frame's `::before`, cut at the corners by the variant's notch; the shadow
+ * is a `drop-shadow` on the frame, so it follows the cut.
+ */
+
+.fr {
+  --fr-corner: 18px; /* the corner's side — the edges' thickness */
+  --fr-tile: 8px; /* the length of one tile of an edge */
+  --fr-notch: 0px; /* the radius of the quarter circle cut from the paper at each corner, 0 for none */
+  --fr-bleed: 0px; /* how far the paper runs past the outer rule */
+  --fr-mark: 40px; /* the least width of the middle marks' column */
+  --fr-rule-bold: 2px; /* the variant's thickest rule — the ring of every piece astride takes it (the dev, 30/11) */
+  --fr-ink: var(--atlas-ink);
+  --fr-paper-light: var(--atlas-plate-light);
+  --fr-paper-dark: var(--atlas-plate-dark);
+  --fr-focus: var(--atlas-ink); /* a control's focus ring, drawn outside its outer ring */
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--fr-corner) 1fr minmax(var(--fr-mark), auto) 1fr var(--fr-corner);
+  grid-template-rows: var(--fr-corner) minmax(0, 1fr) var(--fr-corner);
+  /* Two shadows (the dev, 2026-11-30: « plus marqué »): a short one that seats the box, a long one that lifts it off
+     the map. A filter, so both follow the notched paper and the pieces astride. */
+  filter: drop-shadow(0 2px 3px rgb(36 19 10 / 40%)) drop-shadow(0 14px 22px rgb(36 19 10 / 55%));
+  color: var(--atlas-ink);
+}
+
+/* — the named variants: a whole frame under one name (`Frame/utils/frameVariants`). Its corner's drawings come from
+   its `k-` class, which the component always sets; the `v-` class carries only what is the variant's own — */
+
+/* « Sceau » (the dev, 2026-11-30): the corner « encoches », the Λ in a dark domed medallion set on the top edge as a
+   seal, a dark capsule astride the bottom one — all from its corner and its pieces, nothing of its own yet. */
+
+/* « Palmette » (the dev, 2026-11-30): the corner « emboîté », three rules, the palmette he joined to them on the top
+   edge. */
+.fr.v-palmette {
+  --fr-bleed: 3px; /* the paper 3 px past the outer rule (the dev, 2026-11-30) */
+}
+
+/* — the corners: their drawings and measures, Claude Design's `k-` classes — */
+
+/* Claude Design's « encoches » (planche 41), redrawn: a thin rule and a thick one 3 px apart, a notch of 14 px. */
+.fr.k-encoches {
+  --fr-corner-image: url('../svg/frame/sceau/corner.svg');
+  --fr-edge-h-image: url('../svg/frame/sceau/edge-h.svg');
+  --fr-edge-v-image: url('../svg/frame/sceau/edge-v.svg');
+  --fr-notch: 14px;
+}
+
+/* The same two rules meeting square — the plainest frame, and the proof a variant is only its variables. */
+.fr.k-droit {
+  --fr-corner-image: url('../svg/frame/corner-droit.svg');
+  --fr-edge-h-image: url('../svg/frame/sceau/edge-h.svg');
+  --fr-edge-v-image: url('../svg/frame/sceau/edge-v.svg');
+}
+
+/* Claude Design's « rectangles emboîtés » (planche 40), redrawn: three rules of 1 px, 3 px apart, turning each corner in
+   three nested squares; the paper square-cornered. */
+.fr.k-emboite {
+  --fr-corner: 20px;
+  --fr-corner-image: url('../svg/frame/palmette/corner.svg');
+  --fr-edge-h-image: url('../svg/frame/palmette/edge-h.svg');
+  --fr-edge-v-image: url('../svg/frame/palmette/edge-v.svg');
+}
+
+/* The palmette on the top edge, the dev's drawing (2026-11-30): a piece of 68 × 21 px, its rule ends included, its
+   palmette rising 8 px over the frame's edge. Its column is exactly its width, so the edges' rules meet its own. */
+.fr.t-palmette {
+  --fr-mark: 68px;
+  --fr-mark-piece-height: 21px;
+  --fr-mark-piece-rise: 8px;
+
+  grid-template-columns: var(--fr-corner) 1fr var(--fr-mark) 1fr var(--fr-corner);
+}
+
+.fr.t-palmette .fr-mark.top {
+  position: relative;
+  mask: none;
+  background: none;
+}
+
+.fr.t-palmette .fr-mark.top::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--fr-mark-piece-rise));
+  left: 0;
+  width: var(--fr-mark);
+  height: var(--fr-mark-piece-height);
+  background-color: var(--fr-ink);
+  mask: url('../svg/frame/palmette/top.svg') no-repeat 0 0 / 100% 100%;
+}
+
+/* The night frame: the same pieces, the colours turned (Claude Design's « boîte de nuit »). */
+.fr.nuit {
+  --fr-ink: var(--atlas-cream-rule);
+  --fr-paper-light: #3a2416;
+  --fr-paper-dark: #1a0d06;
+  --fr-focus: var(--atlas-cream);
+
+  color: var(--atlas-cream);
+}
+
+/* — the paper, under every piece, its corners notched by the variant — */
+
+.fr::before {
+  --fr-cut: calc(var(--fr-notch) - 0.5px);
+
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fr-bleed));
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 0%, var(--fr-paper-light), var(--fr-paper-dark) 75%);
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--fr-cut), #000 var(--fr-notch)) top left / 51%
+      51% no-repeat,
+    radial-gradient(circle at 100% 0, transparent var(--fr-cut), #000 var(--fr-notch)) top right /
+      51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--fr-cut), #000 var(--fr-notch)) bottom left /
+      51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--fr-cut), #000 var(--fr-notch)) bottom
+      right / 51% 51% no-repeat;
+}
+
+/* — the pieces: a cell each, placed by name (a piece astride shares its mark's cell, so nothing is left to the
+   grid's automatic placement, which would step around it) and painted with the ink through the variant's SVG — */
+
+.fr-corner.tl {
+  grid-area: 1 / 1;
+}
+.fr-edge.top.left {
+  grid-area: 1 / 2;
+}
+.fr-mark.top {
+  grid-area: 1 / 3;
+}
+.fr-edge.top.right {
+  grid-area: 1 / 4;
+}
+.fr-corner.tr {
+  grid-area: 1 / 5;
+}
+.fr-side.l {
+  grid-area: 2 / 1;
+}
+.fr-side.r {
+  grid-area: 2 / 5;
+}
+.fr-corner.bl {
+  grid-area: 3 / 1;
+}
+.fr-edge.bottom.left {
+  grid-area: 3 / 2;
+}
+.fr-mark.bottom {
+  grid-area: 3 / 3;
+}
+.fr-edge.bottom.right {
+  grid-area: 3 / 4;
+}
+.fr-corner.br {
+  grid-area: 3 / 5;
+}
+
+.fr-corner,
+.fr-edge,
+.fr-mark,
+.fr-side {
+  background-color: var(--fr-ink);
+}
+
+.fr-corner {
+  mask: var(--fr-corner-image) no-repeat 0 0 / 100% 100%;
+}
+
+.fr-corner.tr {
+  transform: scaleX(-1);
+}
+
+.fr-corner.bl {
+  transform: scaleY(-1);
+}
+
+.fr-corner.br {
+  transform: scale(-1);
+}
+
+/* The edges and an empty mark repeat the edge's tile; each half starts from the mark, so the two sides match. */
+.fr-edge,
+.fr-mark {
+  mask: var(--fr-edge-h-image) repeat-x 0 0 / var(--fr-tile) 100%;
+}
+
+.fr-edge.left {
+  mask-position: right;
+}
+
+.fr-edge.right {
+  mask-position: left;
+}
+
+.fr-edge.bottom,
+.fr-mark.bottom {
+  transform: scaleY(-1);
+}
+
+.fr-side {
+  mask: var(--fr-edge-v-image) repeat-y 0 0 / 100% var(--fr-tile);
+}
+
+.fr-side.r {
+  transform: scaleX(-1);
+}
+
+/* A mark that holds a piece (the medallion, the button) shows it astride the rules, which run on under it. */
+.fr-mark-piece {
+  grid-row: 1;
+  grid-column: 3;
+  place-self: center;
+  z-index: 1;
+}
+
+.fr-mark-piece.bottom {
+  grid-row: 3;
+}
+
+/* The medallion half out of the box (the dev, 2026-11-30: « 50 % de chevauchement »): its centre on the frame's outer
+   edge, whatever the corner's size. */
+.fr-mark-piece.top.fr-medallion {
+  align-self: start;
+  translate: 0 -50%;
+}
+
+/* — the body: the design system's Card, ghost — its slots lay the content out, the frame dresses it — */
+
+.fr-body {
+  --ui-card-radius: 0; /* a radius would clip the dark band's corners */
+  --ui-card-fg: currentcolor; /* the frame's ink, not the theme's: the night frame writes in cream */
+
+  grid-column: 2 / 5;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A long text scrolls in the body, never past the frame: the Card clips what overflows it. */
+.fr-body > .ui-card__body {
+  overflow: auto;
+  min-height: 0;
+}
+
+/* The dark band of a panel's head (lot B), on the Card's header. */
+.fr-band {
+  background: var(--atlas-ink);
+  color: var(--atlas-cream);
+  font-family: var(--atlas-font-caps);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.fr.nuit .fr-band {
+  background: var(--atlas-cream);
+  color: var(--atlas-ink);
+}
+
+/* The window's title and text — read by the story only until the atlas's typography component takes them
+   (`/ui-atlas-extract-typography`, review ARCH-003 of 2026-11-30). */
+.fr-title {
+  margin: 0;
+  font-family: var(--atlas-font-title);
+  font-size: 22px;
+  font-weight: normal;
+}
+
+.fr-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* — the pieces astride, after Claude Design's planches 44 and 49, drawn here until the dev hands his — */
+
+/* The atlas's Λ in a medallion (the dev, 2026-11-30): a domed round — lit at its top, shaded inside at its bottom —,
+   no ring of its own, set in 3 px of parchment and a ring as thick as the frame's thick rule, lifted off the paper, the
+   letter large in it. Dark or light (`.sombre`, `.clair`), with or without an inner ring (`.anneau`), 36 px or the
+   larger 48 (`.grand`). */
+.fr-medallion {
+  --fr-medallion-size: 36px; /* its ring included — the size the dev kept */
+  --fr-medallion-letter: 22px; /* the dev: the Λ takes more of the round */
+  /* Set as the button is: 3 px of parchment — the frame's paper at its top, its light end —, then a ring as thick as
+     the frame's thick rule (the dev, 2026-11-30). */
+  --fr-medallion-rings:
+    0 0 0 3px var(--fr-paper-light), 0 0 0 calc(3px + var(--fr-rule-bold)) var(--fr-ink);
+  --fr-medallion-dome: inset 0 -3px 6px rgb(10 5 2 / 45%), inset 0 2px 3px rgb(255 246 222 / 30%);
+  --fr-medallion-lift: 0 3px 6px rgb(36 19 10 / 40%);
+  --fr-medallion-inner: 0 0 0 0 transparent; /* the inner ring, `.anneau` */
+
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--fr-medallion-size);
+  height: var(--fr-medallion-size);
+  border-radius: 50%;
+  box-shadow:
+    var(--fr-medallion-inner), var(--fr-medallion-dome), var(--fr-medallion-rings),
+    var(--fr-medallion-lift);
+  font-family: var(--atlas-font-caps);
+  font-size: var(--fr-medallion-letter);
+  font-weight: normal;
+  line-height: 1;
+}
+
+.fr-medallion.grand {
+  --fr-medallion-size: 48px;
+  --fr-medallion-letter: 30px;
+}
+
+/* The dome: a spot of light high on the round, falling to the dark at its rim. */
+.fr-medallion.sombre {
+  background: radial-gradient(
+    circle at 50% 26%,
+    color-mix(in srgb, var(--atlas-button-top) 70%, var(--atlas-cream)),
+    var(--atlas-button-top) 28%,
+    var(--atlas-button-middle) 64%,
+    var(--atlas-button-bottom)
+  );
+  color: var(--atlas-cream);
+}
+
+.fr-medallion.clair {
+  background: radial-gradient(
+    circle at 50% 26%,
+    var(--atlas-cream),
+    var(--atlas-panel-light) 30%,
+    var(--atlas-panel-dark) 70%,
+    var(--atlas-plate-dark)
+  );
+  color: var(--atlas-ink);
+}
+
+.fr-medallion.sombre.anneau {
+  --fr-medallion-inner: inset 0 0 0 2px var(--atlas-cream-rule);
+}
+
+.fr-medallion.clair.anneau {
+  --fr-medallion-inner:
+    inset 0 0 0 1.5px var(--atlas-panel-light), inset 0 0 0 3px var(--atlas-ink);
+}
+
+/* A capsule: the design system's Button, dressed — its ring the frame's thickest rule, a thin one 3 px outside it as the
+   frame's two rules, lit from above, a shadow under it. Dark or light (`.sombre`, `.clair`); a lateral on each side
+   (`.fr-capsule`). The Button's variables set what they can; the gradients, the outer ring and the press are ours,
+   unlayered, so they win over the design system's `@layer`. */
+.fr-button.ui-button {
+  --ui-button-radius: 999px;
+  --ui-button-height: auto;
+  --ui-button-padding-inline: 18px;
+  --ui-button-border-color: var(--fr-ink);
+  --ui-button-font-family: var(--atlas-font-caps);
+  --ui-button-font-weight: 600;
+  --ui-button-font-size: 12px;
+  --ui-button-ring-color: var(--fr-focus);
+  --ui-button-ring-offset: 6px; /* outside the thin outer ring */
+  /* The thin outer ring, 3 px out, over the paper — the gap between the two rings is the frame's paper, never the rules
+     or the map seen through (the dev, 2026-11-30); a shadow, so `outline` stays the focus ring's. */
+  --fr-button-rings: 0 0 0 3px var(--fr-paper-dark), 0 0 0 4px var(--fr-ink);
+  --fr-button-lift: 0 6px 18px rgb(36 19 10 / 35%);
+  --fr-button-gloss: inset 0 1px 0 rgb(255 246 222 / 70%);
+
+  padding-block: 7px;
+  border-width: var(--fr-rule-bold);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--fr-button-rings), var(--fr-button-lift), var(--fr-button-gloss);
+  transition: box-shadow 120ms ease-out;
+}
+
+.fr-button.ui-button.sombre {
+  --ui-button-fg: var(--atlas-cream);
+  --ui-button-fg-hover: var(--atlas-cream);
+
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+}
+
+.fr-button.ui-button.clair {
+  --ui-button-fg: var(--atlas-ink);
+  --ui-button-fg-hover: var(--atlas-ink);
+
+  background-image: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
+}
+
+/* Hovered: the light spreads further down the capsule. */
+.fr-button.ui-button.sombre:hover {
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 85%,
+    var(--atlas-button-bottom)
+  );
+}
+
+.fr-button.ui-button.clair:hover {
+  background-image: linear-gradient(var(--atlas-panel-light), var(--atlas-plate-light));
+}
+
+/* Pressed: the capsule sinks inside its rings, which never move (the dev, 2026-11-30) — its word a pixel lower, the
+   light gone from its top, a shadow inside it, the lift halved. */
+.fr-button.ui-button:active {
+  padding-block: 8px 6px;
+  box-shadow:
+    var(--fr-button-rings),
+    0 3px 8px rgb(36 19 10 / 30%),
+    inset 0 2px 4px rgb(10 5 2 / 45%);
+}
+
+.fr-button.ui-button.sombre:active {
+  background-image: linear-gradient(
+    var(--atlas-button-pressed-top),
+    var(--atlas-button-pressed-bottom)
+  );
+}
+
+.fr-button.ui-button.clair:active {
+  background-image: linear-gradient(var(--atlas-plate-dark), var(--atlas-plate-light));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-button.ui-button {
+    transition: none;
+  }
+}
+
+/* A capsule and its two laterals, which touch its outer ring. */
+.fr-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* the outer ring's reach past the Button's border box */
+}
+
+.fr-lateral {
+  display: block;
+  height: 10px;
+  background-color: var(--fr-ink);
+  mask: var(--fr-lateral-image) no-repeat center / 100% 100%;
+}
+
+.fr-lateral.l {
+  transform: scaleX(-1);
+}
+
+.fr-lateral.losange-filet {
+  --fr-lateral-image: url('../svg/frame/lateral-losange-filet.svg');
+
+  width: 32px;
+}
+
+.fr-lateral.lame-losange {
+  --fr-lateral-image: url('../svg/frame/lateral-lame-losange.svg');
+
+  width: 40px;
+}

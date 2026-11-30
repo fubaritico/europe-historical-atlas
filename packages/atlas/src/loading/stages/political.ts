@@ -15,6 +15,7 @@ import { politicalPalette } from '../../tunables/params'
 import { bandsOnGrid } from '../bakedBandsSource'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
 import { AheadReadFailure } from '../workerCut'
+import { workerSteps } from '../workerSteps'
 import { installSettledYear, settleYearBorders } from '../yearBorders'
 import { startStep, timedStep } from '../yearTiming'
 
@@ -98,12 +99,15 @@ async function drawYear(
           loaded: await timedStep(clock, asked, 'fetch', () => context.assets.regions.load(asked)),
           cut: null,
         }
-      : await timedStep(clock, asked, 'join', () => joinAhead(ahead))
+      : await timedStep(clock, asked, 'join', () => {
+          // The bar takes up the compute where it stands, then follows it (EHA-595).
+          ahead.follow(report)
+          return joinAhead(ahead.result)
+        })
   if (context.isDisposed() || !isCurrent()) return null
   // 2. The year's tints and traced lines: from the compute's grid, or — for a year the fills paint — straight from it,
-  //    its polities then cut in the worker (said on the bar before the wait).
+  //    its polities then settled and cut in the worker, each step said on the bar as it starts (`prepareYear`).
   const exact = yearPaintsExactFills(context.dev, loaded)
-  if (exact) report(EXACT_SPLIT.fetch, 'cut')
   // A year the fills paint traces nothing: its lines and tints are settled from its anchors, in the worker.
   const result = exact
     ? await releaseGrid(context)
@@ -276,6 +280,9 @@ export async function prepareYear(
   }
   const bounds = authored.bbox
   const grid = meshVertexGrid(heightmap.meta, dev.relief.segments)
+  // Each of the worker's steps said on the bar as it starts (EHA-595).
+  const steps = workerSteps(report, { from: EXACT_SPLIT.fetch, to: EXACT_SPLIT.cut })
+  steps.overlaps()
   const settling = settleInWorker(context, loaded, authored)
   // The bands' distances measured ahead, fetched beside the settling: the build's on the built site, where a file that
   // does not arrive fails the year (ATLAS-407); on the dev server, those of a year baked ahead (ATLAS-598) — none, or
@@ -288,21 +295,18 @@ export async function prepareYear(
   const [, fillArrays, settled, tribes] = await Promise.all([
     bake,
     // Each polity measured for its band beside its cut (ATLAS-398), off this thread like it — or its distances laid.
-    Promise.all([settling, bands]).then(([year, baked]) =>
-      layYearFills(
-        context,
-        loaded,
-        {
-          year,
-          cut: vassalBandCut(loaded.regions, authored.year.registry.polities, bounds),
-          baked,
-        },
-        relief
-      )
-    ),
+    Promise.all([settling, bands])
+      .then(([year, baked]) => {
+        steps.cut()
+        const cut = vassalBandCut(loaded.regions, authored.year.registry.polities, bounds)
+        return layYearFills(context, loaded, { year, cut, baked }, relief)
+      })
+      .then(steps.cutDone),
     settling,
     // The tribes the settling coloured, measured once it has.
-    settling.then((year) => measureTribes(context, loaded, year.tribes, { bounds, grid })),
+    settling
+      .then((year) => measureTribes(context, loaded, year.tribes, { bounds, grid }))
+      .then(steps.tribesDone),
   ])
   return { grid, fillArrays, relief: read.relief, tribes, settled }
 }

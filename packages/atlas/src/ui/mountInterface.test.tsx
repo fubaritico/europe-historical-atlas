@@ -1,6 +1,8 @@
 import { act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+
 import { createAtlasStore, interfaceSideOf } from '../state/atlasStore'
 
 import { mountInterface } from './mountInterface'
@@ -21,7 +23,7 @@ function mounted() {
     faces.push(
       mountInterface(document.body, {
         side: interfaceSideOf(store),
-        yearSwitchLabel: 'Changer d’année',
+        locale: createLocaleStore('fr'),
       })
     )
   })
@@ -33,7 +35,7 @@ function mounted() {
 // ATLAS-519: the React interface, in an element of its own beside the canvas.
 describe('mountInterface', () => {
   describe('happy path', () => {
-    it('lays the interface in its own element of the host, the year switch in it', () => {
+    it('lays the interface in its own element of the host, the century’s selector in it, in French', () => {
       const canvas = document.createElement('canvas')
       document.body.append(canvas)
       mounted()
@@ -41,13 +43,13 @@ describe('mountInterface', () => {
       expect(root?.parentElement).toBe(document.body)
       expect(root?.contains(canvas)).toBe(false)
       expect(root?.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe(
-        'Changer d’année'
+        'Siècle de la carte'
       )
     })
   })
 
   // L2: N/A — one interface, one layout today; the screens come with ATLAS-520 to 524.
-  // L3, L4: N/A — mounting decides nothing; what the interface shows is its components' (YearSwitch.test.tsx).
+  // L3, L4: N/A — mounting decides nothing; what the interface shows is its components' (CenturySelector.test.tsx).
 
   describe('edge cases', () => {
     it('lets go of the store on dispose, so a hot reload leaves no listener on the old one (review QUAL-002)', () => {
@@ -68,7 +70,10 @@ describe('mountInterface', () => {
       const faces: ReturnType<typeof mountInterface>[] = []
       act(() => {
         faces.push(
-          mountInterface(document.body, { side: interfaceSideOf(store), yearSwitchLabel: 'x' })
+          mountInterface(document.body, {
+            side: interfaceSideOf(store),
+            locale: createLocaleStore('fr'),
+          })
         )
       })
       expect(listening).toBeGreaterThan(0)

@@ -142,6 +142,7 @@ describe('createMapPipeline', () => {
         FR('phaseBake'),
         FR('phaseRelief'),
         FR('loadingYear', { year: '1100' }),
+        FR('phaseOverlaps'),
         FR('phaseCut'),
         FR('phaseBorders'),
         FR('phaseNames'),

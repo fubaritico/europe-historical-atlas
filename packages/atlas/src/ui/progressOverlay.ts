@@ -23,6 +23,9 @@ export interface ProgressOverlayOptions {
   background?: string
 }
 
+/** What drives a progress bar — the panel below, or the store the interface's bar reads (`app/storeProgress`). */
+export type ProgressPort = Pick<ProgressOverlay, 'begin' | 'report' | 'end'>
+
 /** A mounted progress panel. */
 export interface ProgressOverlay {
   /** The panel element, for tests and for callers that need to position it. */

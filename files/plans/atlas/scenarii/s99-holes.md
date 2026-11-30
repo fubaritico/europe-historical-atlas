@@ -159,9 +159,12 @@ more at a higher definition — a second or two of waiting, and the GPU's textur
 
 ### A-21 · Where the century's selector sits
 
-[s15](s15-the-century.md) puts it at the top; the dev hesitates between **centred** and **at the top left**. To the
+> **Settled 2026-11-24 by the dev**: at the bottom, centred, in the bottom column, pushed up by the frieze; the button
+> bar moves to the right, vertical (`../interface-integration.md`, § 2b). Built there on 2026-11-28 (ATLAS-522).
+
+~~[s15](s15-the-century.md) puts it at the top; the dev hesitates between **centred** and **at the top left**. To the
 mock-up. The bottom is taken by the button bar (A-15), and a timeline along it is GeaCron's kind of feature, set aside.
-**Severity: a design question.**
+**Severity: a design question.**~~
 
 ### A-18 · How « walkthrough seen » is kept
 

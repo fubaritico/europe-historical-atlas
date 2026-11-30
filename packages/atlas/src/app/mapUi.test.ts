@@ -16,7 +16,12 @@ function mount(isDisposed: () => boolean = () => false): {
   document.body.appendChild(host)
   return {
     host,
-    ui: createMapUi({ host, isDisposed, translate: createTranslator(ATLAS_MESSAGES, 'fr') }),
+    ui: createMapUi({
+      host,
+      isDisposed,
+      translate: createTranslator(ATLAS_MESSAGES, 'fr'),
+      afterSplash: { begin: vi.fn(), report: vi.fn(), end: vi.fn() },
+    }),
   }
 }
 
@@ -77,6 +82,29 @@ describe('createMapUi', () => {
   })
 
   describe('variants', () => {
+    it('tells the progress on its panel while the splash is up, then where the interface reads it', () => {
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      const afterSplash = { begin: vi.fn(), report: vi.fn(), end: vi.fn() }
+      const ui = createMapUi({
+        host,
+        isDisposed: () => false,
+        translate: createTranslator(ATLAS_MESSAGES, 'fr'),
+        afterSplash,
+      })
+      ui.progress.begin('Chargement du relief…')
+      expect(afterSplash.begin).not.toHaveBeenCalled()
+      ui.dismissSplash()
+      expect(ui.progress.element.hidden).toBe(true)
+      ui.progress.begin('Tracé des territoires…')
+      ui.progress.report(0.5)
+      ui.progress.end()
+      expect(afterSplash.begin).toHaveBeenCalledWith('Tracé des territoires…')
+      expect(afterSplash.report).toHaveBeenCalledWith(0.5, undefined)
+      expect(afterSplash.end).toHaveBeenCalledOnce()
+      expect(ui.progress.element.hidden).toBe(true)
+    })
+
     it('takes the splash down when asked, and survives being asked twice', () => {
       const { ui } = mount()
       ui.dismissSplash()

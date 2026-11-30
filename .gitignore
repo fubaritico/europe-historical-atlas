@@ -55,6 +55,10 @@ files/spikes/*/out/
 !**/public/years/1300/
 **/public/years/*.tmp
 
+# A year's computations made ahead on the developer's machine (`bake:year`, ATLAS-598): served by the dev server,
+# never committed — the site's build computes its own.
+**/.baked/
+
 # Turbo task cache
 .turbo
 
@@ -77,3 +81,6 @@ files/spikes/*/out/
 **/*.db-shm
 # A trial on a copy of the base (REPO-542): the copy, its server's log and state — removed by `pnpm trial:stop`
 **/packages/cms/.trial/
+
+# Storybook's build (`build-storybook`), never committed
+**/storybook-static/

@@ -1,0 +1,12 @@
+{
+  "label": "Century of the map",
+  "previous": "Previous century",
+  "next": "Next century",
+  "list": "The centuries",
+  "century": "{century, select, 1 {1st century} 2 {2nd century} 3 {3rd century} 21 {21st century} other {{century}th century}}",
+  "centuryShort": "{century, select, 1 {1st} 2 {2nd} 3 {3rd} 21 {21st} other {{century}th}}",
+  "withMap": "{century}, map of {year}",
+  "loading": "{century}, loading the map of {year}",
+  "unavailable": "{century}, not available",
+  "upcoming": "coming"
+}

@@ -1,7 +1,9 @@
 # 15 — Choosing the century
 
 > [Index](s00-index.md) · **the interface over the map** (ATLAS-329, ATLAS-150), written 2026-11-02 for Claude Design.
-> **Not built** — the atlas shows one year, 1100. The dev's words: _"I see it at the top — centred, or at the top left with a
+> **Built 2026-11-28 (ATLAS-522), not walked yet** — structure and behaviour; the dressing is the dev's, who hands the
+> code over and I lay it in (`packages/atlas/src/ui/components/CenturySelector/`, its hooks listed in
+> `ui/styles/interface.css`). ~~**Not built** — the atlas shows one year, 1100.~~ The dev's words: _"I see it at the top — centred, or at the top left with a
 > left-right button […] for now we would have only 20 centuries, 20 dates, in our first version, before taking on the
 > decades."_ He liked the centuries as the label: _"first century, second century — since that is all we'll have at the
 > start, it goes down better."_
@@ -23,7 +25,7 @@
 ```gherkin
 Scenario: the century shown
   Given the atlas open on the map of 1100
-  Then at the top of the screen a small piece reads « ‹  XIᵉ siècle  › », and under it, small, « 1100 »
+  Then at the bottom of the screen, centred, a small piece reads « ‹  XIᵉ siècle  › », and under the name, small, « 1100 »
 
 Scenario: the next and the previous century
   When I click the right arrow « › »
@@ -40,9 +42,30 @@ Scenario: the map before and the map after are ready
 
 Scenario: the list of the centuries
   When I click the century's name
-  Then a simple list of the twenty centuries opens below it
+  Then a list of the centuries, from the Iᵉʳ to the XIXᵉ, opens above it, in two columns read row by row
+  And the century shown is marked, with its map's year; each other one with its year, or « à venir »
   And I choose one, and its map comes in
+  And the list closes, the focus back on the century's name
+
+Scenario: the century asked, while its map loads
+  Given the map of 1100 shown and 1200 drawn
+  When I click « › »
+  Then the selector reads « XIIᵉ siècle » at once, and says it is busy until the map is in
+  And every arrow and every line refuses its press meanwhile — two changes of map never overlap
+  And if the map of 1200 fails, the selector reads « XIᵉ siècle » again
 ```
+
+> **Read from lot B, plates 6 and 23 (28/11, the dev: « il y a des infos de comportement à déduire de ses écrans »)**:
+> the list in **two columns, row by row**, on the desk and the phone; the century shown dark, with its year; the others
+> « à venir ». The phone's list names a century short, « XIᵉ » — both names are written, the dressing shows one. The
+> plates list twenty, from the « Iᵉʳ s. av. J.-C. »; the dev's word of the same day stands: the 1st to the 19th.
+>
+> **Settled 2026-11-28 by the dev**: the list runs from the 1st to the 19th century, _« 1er au 19e pour l'instant »_ — not
+> twenty. **The list opens above the name** (mine, 28/11): the selector sits at the bottom since the dev's layout of
+> 24/11 (A-21), so below would leave the screen. **Two cases only the console hears** (mine, 28/11, the dev to confirm):
+> a map whose century is outside the list cannot be reached, and two maps in one century list the later — the selector
+> has one line a century. **The century named while a map loads is the one asked** (mine, 28/11): the reader sees at
+> once where the arrow went.
 
 > **The label is right to the year**: there is no year zero, so the 11th century runs from 1001 to 1100 — the map of 1100 is
 > the **XIᵉ** siècle's, not the XIIᵉ's (`core/time/`, the historical date). Each century names its map's year under it, so
@@ -69,6 +92,44 @@ Scenario: the view is kept across centuries
   And the progress shows while the new year loads (s01)
 ```
 
+> ~~**The progress, built 2026-11-28, not walked** (the dev: « une barre comme celle de l'écran de chargement … en
+> React »): the step running and the design system's `ProgressBar` with its percentage, in the bottom column over the
+> selector, while the map is made (`ui/components/LoadingBar`); the startup keeps its own bar (ATLAS-394).~~
+> **Replaced on 2026-11-29, on the dev's word** — it stood still (_« ça reste bloqué, et puis c'est tout »_), and he
+> wants it in the middle, in a cartouche, saying what the startup's bar says:
+
+```gherkin
+Scenario: the loading bar, in a cartouche at the middle of the window
+  Given the map of 1100 shown
+  When I choose the XIIᵉ siècle
+  Then a cartouche opens at the middle of the window, over the map
+  And it reads, from top to bottom: the step running, the bar, the percentage — « 58 % »
+  And it closes when the map is in, or has failed
+
+Scenario: the bar says each step of the year's making
+  Given a year the fills paint, not prepared ahead
+  When its map is made
+  Then the bar reads in turn « Chargement de l’année 1200… », « Calcul des chevauchements… »,
+    « Découpe des territoires et de leurs bandes… », « Mesure des tribus… », « Tracé des frontières… »
+  And it stands further at each step, never back
+  And « Mesure des tribus… » is not said when the tribes were measured before the cut ended
+
+Scenario: the navigation is off while a map loads
+  When a map loads
+  Then the two arrows and the century's name are greyed
+  And a press on the name opens no list, and the console says so
+  And they answer again once the map is in
+```
+
+> **Built 2026-11-29 (not committed yet, EHA-595 · ATLAS-522), tried in the suite, not walked by the dev.** His words:
+> _« la barre de chargement, je la verrai bien au milieu, dans un cartouche … avec ce qui se passe au-dessus, le
+> pourcentage, le progrès, toutes les infos qu'il faut »_; _« quand ça charge, les boutons de navigation, ils sont
+> disablés … on va faire comme ça pour l'instant, on verra si c'est utile »_; not the design system's bar. **The
+> cartouche is his to draw** — a plain frame until then (`ui/styles/interface.css`). **What this does not do**: the bar
+> moves by steps, not continuously — a long step stays on its figure, its name shown; and the shares of the steps are
+> estimated from 1200's costs, not measured (`loading/workerSteps`). The names are placed after the bar closes, as
+> before.
+
 > How the change shows — a fade from one map to the other, or the new one simply replacing the old: to the mock-up, with the
 > reduced-motion setting respected.
 
@@ -78,8 +139,20 @@ Scenario: the view is kept across centuries
 Scenario: from the keyboard and a screen reader
   Given the selector reached by ‹tab›
   Then the arrows are buttons named « Siècle précédent », « Siècle suivant »
-  And the century's name opens the list, the arrows move in it, ‹enter› chooses, ‹escape› closes
-  And a screen reader hears « XIᵉ siècle, carte de 1100 », and a greyed century as « non disponible »
+  And the century's name opens the list; ‹↑› ‹↓› go a row up or down, ‹←› ‹→› a line, ‹home› and ‹end› to its ends;
+    ‹enter› chooses, ‹escape› closes, ‹tab› closes and goes on
+  And a screen reader hears « XIᵉ siècle, carte de 1100 », and a greyed century as « IIᵉ siècle, non disponible »
+  And no key pressed in the list reaches the map: an arrow does not move the camera, ‹page up› does not zoom,
+    ‹escape› does not leave the focus
+  And the loading is heard on the press: « XIIᵉ siècle, chargement de la carte de 1200 » (review A11Y-001, 2026-11-30)
+  And the change is heard once the map is drawn: « XIIᵉ siècle, carte de 1200 » — when it fails, the century still
+    shown: « XIᵉ siècle, carte de 1100 »
+
+Scenario: a press outside
+  Given the list open
+  When I press anywhere outside the selector
+  Then the list closes
 ```
 
-> Where at the top — centred, or at the top left: [s99](s99-holes.md) A-21.
+> ~~Where at the top — centred, or at the top left: [s99](s99-holes.md) A-21.~~ **Settled by the dev, 2026-11-24**: at the
+> bottom, centred, in the bottom column, pushed up by the frieze (`../interface-integration.md`, § 2b).

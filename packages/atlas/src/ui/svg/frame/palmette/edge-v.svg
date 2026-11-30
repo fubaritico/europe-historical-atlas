@@ -1,0 +1,6 @@
+<!-- A tile of the « emboîté » frame's left edge, repeated down it. The right edge is this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 8" width="20" height="8" fill="#000">
+  <rect x="0" y="0" width="1" height="8" />
+  <rect x="3" y="0" width="1" height="8" />
+  <rect x="6" y="0" width="1" height="8" />
+</svg>

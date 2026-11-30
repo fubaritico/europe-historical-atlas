@@ -3,7 +3,9 @@
   "phaseRasterise": "Drawing the territories…",
   "phaseExpand": "Extending them to the coasts…",
   "phaseColours": "Choosing the colours…",
-  "phaseCut": "Cutting the territories…",
+  "phaseOverlaps": "Working out the overlaps…",
+  "phaseCut": "Cutting the territories and their bands…",
+  "phaseTribes": "Measuring the tribes…",
   "phaseTerrain": "Loading the relief…",
   "phaseRelief": "Raising the relief…",
   "phaseBake": "Composing the texture…",
@@ -28,6 +30,5 @@
   "yearBordersLoss": "Borders show in their derived style: the strokes set by hand are lost.",
   "assetNotice": "{failed}. {loss}",
   "unexpectedError": "An unexpected error occurred. The map may be incomplete.",
-  "dismiss": "Close",
-  "yearSwitchLabel": "Change the year"
+  "dismiss": "Close"
 }

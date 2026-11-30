@@ -104,6 +104,10 @@ packages/
 │           ├── styles/     # the sheets; styles/sheets.ts holds the one stylesheet order
 │           ├── icons/ testing/       # the glyphs; the render helpers of the chrome's tests
 │           └── workbench/  # the workbench page's plates
+├── storybook/          # @europe-historical-atlas/storybook — the atlas's interface out of the application (2026-11-30):
+│   ├── .storybook/         # Storybook 10, the design system's version; preview imports the atlas's own `ui/styles/sheets`
+│   ├── stories/            # atlas/ one story per component (Playground, Showcase); screens/ it all over a still of the map
+│   └── assets/             # the still of the map
 ├── cms/                # @europe-historical-atlas/cms — Payload 3 on Next: places and events; SQLite, local only; vitest under node
 └── eslint-plugin-eha/  # the lint rules of this repository: where each declaration sits (2026-10-12)
     ├── tsconfig.json       # JavaScript checked by tsc (`checkJs`): ESLint imports it with no build step

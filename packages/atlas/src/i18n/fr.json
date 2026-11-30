@@ -3,7 +3,9 @@
   "phaseRasterise": "Tracé des territoires…",
   "phaseExpand": "Extension jusqu’aux côtes…",
   "phaseColours": "Attribution des couleurs…",
-  "phaseCut": "Découpe des territoires…",
+  "phaseOverlaps": "Calcul des chevauchements…",
+  "phaseCut": "Découpe des territoires et de leurs bandes…",
+  "phaseTribes": "Mesure des tribus…",
   "phaseTerrain": "Chargement du relief…",
   "phaseRelief": "Mise en relief…",
   "phaseBake": "Composition de la texture…",
@@ -28,6 +30,5 @@
   "yearBordersLoss": "Les frontières s’affichent avec leur style déduit : les traits posés à la main sont perdus.",
   "assetNotice": "{failed}. {loss}",
   "unexpectedError": "Une erreur inattendue s’est produite. La carte peut être incomplète.",
-  "dismiss": "Fermer",
-  "yearSwitchLabel": "Changer d’année"
+  "dismiss": "Fermer"
 }

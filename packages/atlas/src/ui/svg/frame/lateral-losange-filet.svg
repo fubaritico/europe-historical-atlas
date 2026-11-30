@@ -1,0 +1,7 @@
+<!-- A lateral of a capsule, « losange et filet », drawn for this repository (2026-11-30) after Claude Design's
+     `.side.s-losange-filet` (planche 40): a diamond against the capsule, a rule running away from it. Drawn for the right
+     side; the left one is this one mirrored. A mask: its shape matters, not its colour. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 10" width="32" height="10" fill="#000">
+  <path d="M0 5 L4 1 L8 5 L4 9 Z" />
+  <rect x="8" y="4.5" width="24" height="1" />
+</svg>

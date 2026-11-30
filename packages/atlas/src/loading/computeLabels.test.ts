@@ -10,7 +10,17 @@ import { COMPUTE_PHASE_MESSAGES } from './computeLabels'
 import type { ComputePhase } from '@europe-historical-atlas/core/pipeline/mapCompute'
 
 /** Every phase the protocol declares, listed here so a new one has to be labelled deliberately. */
-const PHASES: ComputePhase[] = ['rasterise', 'expand', 'colours', 'cut', 'bake', 'borders', 'names']
+const PHASES: ComputePhase[] = [
+  'rasterise',
+  'expand',
+  'colours',
+  'overlaps',
+  'cut',
+  'tribes',
+  'bake',
+  'borders',
+  'names',
+]
 
 describe('COMPUTE_PHASE_MESSAGES', () => {
   describe('happy path', () => {

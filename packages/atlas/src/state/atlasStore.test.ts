@@ -75,6 +75,41 @@ describe('createAtlasStore', () => {
 
   // L4: N/A — no input reaches the store but the map's and the interface's own numbers.
 
+  describe('the loading of a map', () => {
+    it('holds the step and the percentage while a map is made, and nothing once it is over', () => {
+      const store = createAtlasStore()
+      store.getState().loadingBegan('Tracé des territoires…')
+      store.getState().loadingReported(40, 'Tracé des frontières…')
+      expect(store.getState().loading).toEqual({ label: 'Tracé des frontières…', percent: 40 })
+      store.getState().loadingEnded()
+      expect(store.getState().loading).toBeNull()
+    })
+
+    it('keeps the step when a report names none', () => {
+      const store = createAtlasStore()
+      store.getState().loadingBegan('Tracé des territoires…')
+      store.getState().loadingReported(10)
+      expect(store.getState().loading).toEqual({ label: 'Tracé des territoires…', percent: 10 })
+    })
+
+    it('tells nobody of a report that changes nothing — a bake reporting each row re-renders nothing', () => {
+      const store = createAtlasStore()
+      store.getState().loadingBegan('Tracé des territoires…')
+      store.getState().loadingReported(10)
+      const heard = vi.fn()
+      store.subscribe(heard)
+      store.getState().loadingReported(10)
+      store.getState().loadingReported(10, 'Tracé des territoires…')
+      expect(heard).not.toHaveBeenCalled()
+    })
+
+    it('ignores a report when no map is being made', () => {
+      const store = createAtlasStore()
+      store.getState().loadingReported(50, 'Tracé des frontières…')
+      expect(store.getState().loading).toBeNull()
+    })
+  })
+
   describe('edge cases', () => {
     it('lets a request overtaken by a newer one settle nothing — the newer settles for itself', () => {
       const store = createAtlasStore()
