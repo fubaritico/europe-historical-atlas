@@ -49,6 +49,7 @@ function mount(shared = store(), held: ClipboardContent | null = null) {
       onSave={vi.fn()}
       onSaveAs={vi.fn()}
       onSaveCopy={vi.fn()}
+      onBakeTexture={vi.fn()}
       onNewMap={vi.fn()}
       onCloseMap={vi.fn()}
       mapOpen

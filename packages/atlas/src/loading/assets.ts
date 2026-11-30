@@ -10,6 +10,7 @@ import {
   createAuthoredYearSource,
   readYearManifest,
 } from '@europe-historical-atlas/core/data/yearManifest'
+import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 import { MEASURED_BANDS, createFetchBakedBandsSource } from './bakedBandsSource'
 import { createFetchBakedNamesSource } from './bakedNamesSource'
@@ -87,13 +88,15 @@ export function createFetchAssets(): MapAssetSources {
 }
 
 /**
- * Where the band distances come from (ATLAS-407): the build's files on the built site, none on the dev server — the
- * composition root says which, from Vite's `import.meta.env.DEV`. No fallback between the two (the dev, 2026-11-10).
+ * Where the band distances come from (ATLAS-407): the build's files on the built site, where a file that does not
+ * arrive fails the year (the dev, 2026-11-10); on the dev server, the files of a year baked ahead (ATLAS-598, the dev,
+ * 2026-11-29), the worker measuring a year that has none. The composition root says which, from Vite's
+ * `import.meta.env.DEV`.
  * @param built - whether the page runs from the site's build
  * @returns the source
  */
 export function bandsSource(built: boolean): BakedBandsSource {
-  return built ? createFetchBakedBandsSource(YEARS_BASE) : MEASURED_BANDS
+  return createFetchBakedBandsSource(YEARS_BASE, fetchWithin, built ? 'fail' : 'measure')
 }
 
 /**

@@ -3,12 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { encodeBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 
 import { bandsSource } from './assets'
-import { MEASURED_BANDS, createFetchBakedBandsSource } from './bakedBandsSource'
+import { MEASURED_BANDS, bandsOnGrid, createFetchBakedBandsSource } from './bakedBandsSource'
 
 import type { IndexedFill } from '@europe-historical-atlas/core/pipeline/indexFill'
 
-// ATLAS-407: the bands' distances the build measured, read by the built site; the dev server reads none. No fallback
-// between the two (the dev, 2026-11-10): on the built site a file that does not arrive fails the year.
+// ATLAS-407: the bands' distances the build measured, read by the built site, where a file that does not arrive fails
+// the year (the dev, 2026-11-10). ATLAS-598 (the dev, 2026-11-29): the dev server reads those of a year baked ahead,
+// and the worker measures a year that has none.
 
 /** One banded vertex, 12 km inside its outline, its realm's 3 km. */
 const FILL = {
@@ -72,15 +73,36 @@ describe('createFetchBakedBandsSource', () => {
       ]).toEqual(['/years/1100/bands.bin', -36])
     })
 
-    it('reads nothing on the dev server: the worker measures', async () => {
-      expect([await bandsSource(false).load(1100), bandsSource(false)]).toEqual([
-        null,
-        MEASURED_BANDS,
-      ])
+    it('reads the file of a year baked ahead on the dev server', async () => {
+      vi.stubGlobal('fetch', answering(await gzip(BYTES.slice()), { status: 200 }))
+      expect((await bandsSource(false).load(1100))?.own[0]).toBe(-36)
+    })
+
+    // Mutation: the built site's failure on the dev server would stop every year not baked ahead.
+    it('reads nothing on the dev server for a year with no file, said: the worker measures', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      vi.stubGlobal('fetch', answering('', { status: 404 }))
+      expect(await bandsSource(false).load(1200)).toBeNull()
+      expect(warn).toHaveBeenCalledWith('[atlas] 1200: no bands measured ahead — measured here.')
+      warn.mockRestore()
+    })
+
+    it('keeps a source that reads none, for a composition that measures every year', async () => {
+      expect(await MEASURED_BANDS.load(1100)).toBeNull()
     })
   })
 
   describe('managed errors', () => {
+    // A server answering an error is not a year with no file: it fails the year on the dev server too.
+    it('fails the year on the dev server when the server answers an error', async () => {
+      const source = createFetchBakedBandsSource(
+        '/years',
+        answering('', { status: 500 }),
+        'measure'
+      )
+      await expect(source.load(1200)).rejects.toThrow('/years/1200/bands.bin: HTTP 500')
+    })
+
     it('fails the year when the built site holds no file for it — never measured instead', async () => {
       const source = createFetchBakedBandsSource('/years', answering('', { status: 404 }))
       await expect(source.load(1200)).rejects.toThrow('/years/1200/bands.bin: HTTP 404')
@@ -119,4 +141,34 @@ describe('createFetchBakedBandsSource', () => {
   })
 
   // L5: N/A — the file's own edges (a clamped distance, a short file) are core's, bakedBands.test.ts.
+})
+
+// ATLAS-598: distances measured ahead on another grid than the page's belong to another cut.
+describe('bandsOnGrid', () => {
+  const baked = {
+    grid: { segX: 4, segY: 4 },
+    polities: [],
+    own: new Int8Array(),
+    realm: new Int8Array(),
+  }
+
+  it('keeps the distances measured on the page’s own grid', () => {
+    expect(bandsOnGrid(baked, { segX: 4, segY: 4 }, 1200)).toBe(baked)
+  })
+
+  it('answers none when there are none', () => {
+    expect(bandsOnGrid(null, { segX: 4, segY: 4 }, 1200)).toBeNull()
+  })
+
+  // Mutation: a check of the width alone lets a grid of another height through.
+  it('drops distances measured on another grid, across or down, and says so', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect([
+      bandsOnGrid(baked, { segX: 8, segY: 4 }, 1200),
+      bandsOnGrid(baked, { segX: 4, segY: 8 }, 1200),
+    ]).toEqual([null, null])
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(String(warn.mock.calls[0]?.[0])).toContain('4 × 4, the relief is cut on 8 × 4')
+    warn.mockRestore()
+  })
 })

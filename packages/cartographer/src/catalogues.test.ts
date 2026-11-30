@@ -83,6 +83,7 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     overlap: true,
     session: true,
     cms: true,
+    texture: true,
   }),
   'TOOL_MESSAGES.toolName.tool': all<EditorTool>({
     navigate: true,

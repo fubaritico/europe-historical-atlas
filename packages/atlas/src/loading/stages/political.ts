@@ -12,6 +12,7 @@ import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
 import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
 import { WORLD_WIDTH } from '../../scene/world'
 import { politicalPalette } from '../../tunables/params'
+import { bandsOnGrid } from '../bakedBandsSource'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
 import { AheadReadFailure } from '../workerCut'
 import { installSettledYear, settleYearBorders } from '../yearBorders'
@@ -276,9 +277,12 @@ export async function prepareYear(
   const bounds = authored.bbox
   const grid = meshVertexGrid(heightmap.meta, dev.relief.segments)
   const settling = settleInWorker(context, loaded, authored)
-  // The bands' distances from the build on the built site, fetched beside the settling; none on the dev server, where
-  // the worker measures them (ATLAS-407). A file that does not arrive fails the year, as any of its files.
-  const bands = context.assets.bakedBands.load(loaded.year)
+  // The bands' distances measured ahead, fetched beside the settling: the build's on the built site, where a file that
+  // does not arrive fails the year (ATLAS-407); on the dev server, those of a year baked ahead (ATLAS-598) — none, or
+  // some measured on another grid than the panel's, and the worker measures.
+  const bands = context.assets.bakedBands
+    .load(loaded.year)
+    .then((baked) => bandsOnGrid(baked, grid, loaded.year))
   const { heights } = read
   const relief = { grid, heights, worldDepth: meshWorldDepth(heightmap.meta, WORLD_WIDTH) }
   const [, fillArrays, settled, tribes] = await Promise.all([

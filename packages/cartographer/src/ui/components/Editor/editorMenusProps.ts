@@ -35,6 +35,8 @@ export interface EditorMenuGestures {
   onSaveAs: () => void
   /** *Save a copy*. */
   onSaveCopy: () => void
+  /** « Générer la texture »: the map saved, then computed ahead for the atlas (ATLAS-598). */
+  onBakeTexture: () => void
   /** Undo, the gesture in progress first. */
   onUndo: () => void
   /** Redo. */

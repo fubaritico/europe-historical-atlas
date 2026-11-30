@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
 import { namesBake } from './bake/namesBake'
 import { overlapsBake } from './bake/overlapsBake'
@@ -40,6 +41,8 @@ export default defineConfig({
       heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
     }),
     overlapsBake(here('./public')),
+    // The dev server's half of ATLAS-598: a year's baked files (`bake:year`), served while they are fresh.
+    bakedYearsServe({ bakedDir: here('./.baked'), publicDir: here('./public') }),
     bandsBake({
       publicDir: here('./public'),
       heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),

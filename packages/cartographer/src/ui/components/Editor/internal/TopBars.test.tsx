@@ -44,6 +44,7 @@ describe('top bars, bound', () => {
           onSave={vi.fn()}
           onSaveAs={vi.fn()}
           onSaveCopy={vi.fn()}
+          onBakeTexture={vi.fn()}
           onNewMap={vi.fn()}
           onCloseMap={vi.fn()}
           onCopy={vi.fn()}

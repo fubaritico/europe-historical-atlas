@@ -1,3 +1,4 @@
+import { execFile } from 'node:child_process'
 import {
   appendFileSync,
   mkdirSync,
@@ -13,12 +14,14 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
+import { YEAR_BAKE_ROUTE } from './src/devServer/bakeRoute.ts'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './src/devServer/cmsRoutes.ts'
 import { REFUSAL_EVENT } from './src/devServer/refusalJournalRoute.ts'
 import { isRefusalEntry, refusalLine } from './src/devServer/refusalLine.ts'
 import { createYearsFolderOnDisk } from './src/devServer/yearsOnDisk.ts'
 import { YEAR_WRITE_ROUTE } from './src/devServer/yearWriteRoute.ts'
 
+import type * as BakeEndpoint from './src/devServer/bakeEndpoint.ts'
 import type { BodyStream, ResponseSink } from './src/devServer/httpEndpoint.ts'
 import type { YearFolder } from './src/devServer/diskFolder.ts'
 import type * as CmsSessionModule from './src/devServer/cmsSession.ts'
@@ -39,6 +42,9 @@ const YEARS_DIR = fileURLToPath(new URL('../atlas/public/years/', import.meta.ur
 const REFUSAL_JOURNAL = fileURLToPath(
   new URL('../../files/cartographer-refusals.log', import.meta.url)
 )
+
+/** The repository's root, where the workspace's commands are run from. */
+const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** `node:fs`'s synchronous calls, handed to the adapters, which hold the logic and its tests. */
 const disk = {
@@ -137,6 +143,54 @@ function saveYearsFromTheEditor(): Plugin {
     apply: 'serve',
     configureServer(server) {
       mountEndpoint(server, YEAR_WRITE_ROUTE, loadYearWriteMiddleware, 'save')
+    },
+  }
+}
+
+/**
+ * Build the « Générer la texture » middleware (ATLAS-598): the atlas's own command, `bake:year`, run from the
+ * repository's root — the year the only thing of the request that reaches it, checked as digits by the endpoint, and
+ * handed as an argument, never through a shell.
+ * @param server - the dev server
+ * @returns the endpoint's middleware
+ */
+async function loadBakeMiddleware(server: ViteDevServer): Promise<Middleware> {
+  const endpoint = (await server.ssrLoadModule(
+    '/src/devServer/bakeEndpoint.ts'
+  )) as typeof BakeEndpoint
+  return endpoint.createBakeMiddleware(
+    (year) =>
+      new Promise((resolve) => {
+        const started = performance.now()
+        execFile(
+          'pnpm',
+          ['--filter', '@europe-historical-atlas/atlas', 'bake:year', String(year)],
+          { cwd: REPO_ROOT, maxBuffer: 16 * 1024 * 1024 },
+          (error, _stdout, stderr) => {
+            const code = typeof error?.code === 'number' ? error.code : null
+            resolve(
+              error === null
+                ? { ok: true, seconds: (performance.now() - started) / 1000 }
+                : { ok: false, reason: endpoint.bakeFailureReason(stderr, code) }
+            )
+          }
+        )
+      })
+  )
+}
+
+/**
+ * « Générer la texture » from the editor (ATLAS-598): `POST /__bake/<year>` has the atlas compute a year's names,
+ * overlaps and bands ahead, so the atlas loads them instead of computing them at each opening of the map.
+ * `apply: 'serve'` — the built site's years are computed by its build.
+ * @returns the plugin
+ */
+function generateTheTexture(): Plugin {
+  return {
+    name: 'cartographer-generate-the-texture',
+    apply: 'serve',
+    configureServer(server) {
+      mountEndpoint(server, YEAR_BAKE_ROUTE, loadBakeMiddleware, 'bake')
     },
   }
 }
@@ -276,6 +330,7 @@ export default defineConfig({
   plugins: [
     react(),
     saveYearsFromTheEditor(),
+    generateTheTexture(),
     refusalJournalPlugin(),
     signInWithTheCms(),
     addTerritoriesToTheCms(),

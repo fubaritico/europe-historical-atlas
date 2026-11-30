@@ -10,6 +10,7 @@ const NEEDED = [
   'onSave',
   'onSaveAs',
   'onSaveCopy',
+  'onBakeTexture',
   'onNewMap',
   'onCloseMap',
   'onCopy',

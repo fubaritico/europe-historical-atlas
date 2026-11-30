@@ -28,6 +28,7 @@ function gestures(): EditorMenuGestures {
     onSave: vi.fn(),
     onSaveAs: vi.fn(),
     onSaveCopy: vi.fn(),
+    onBakeTexture: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     onCopy: vi.fn(),
@@ -92,6 +93,7 @@ describe('editorMenus', () => {
         ['Enregistrer', '⌘S'],
         ['Enregistrer sous…', '⇧⌘S'],
         ['Enregistrer une copie', null],
+        ['Générer la texture', null],
         'separator',
         ['Garder une copie à chaque ouverture', null],
       ])
@@ -136,6 +138,7 @@ describe('editorMenus', () => {
         ['save', false],
         ['saveAs', false],
         ['saveCopy', false],
+        ['bakeTexture', false],
         ['keepAutosaveCopies', true],
       ])
     })

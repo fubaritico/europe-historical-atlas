@@ -38,6 +38,7 @@ import type { ReactNode } from 'react'
  * @param props.onSave - saves the map open, called by the top bar's `[Save]`
  * @param props.onSaveAs - opens the *Save as…* dialogue, called by the top bar
  * @param props.onSaveCopy - saves a copy, called by the top bar
+ * @param props.onBakeTexture - saves the map and computes it ahead for the atlas, called by the menu bar
  * @param props.onNewMap - opens « Nouvelle carte », called by the menu bar
  * @param props.onCloseMap - closes the map, back to the start screen, called by the menu bar
  * @param props.onCopy - copies what is selected, called by the menu bar
@@ -63,7 +64,7 @@ export function SignedInEditor({
   results,
   account,
   // The top bar's gestures, the map's name and the clipboard — onNewMap, onOpen, onCloseMap, onSave, onSaveAs,
-  // onSaveCopy, onCopy, onPaste, onSelectAll, onCopySheet, mapName — handed on as they are.
+  // onSaveCopy, onBakeTexture, onCopy, onPaste, onSelectAll, onCopySheet, mapName — handed on as they are.
   ...bar
 }: Omit<EditorProps, 'session' | 'start'> & { account: ReactNode }) {
   // Store

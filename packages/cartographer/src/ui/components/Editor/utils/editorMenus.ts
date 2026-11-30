@@ -4,13 +4,13 @@ import type { MenuCommand, MenuDefinition, MenuEntry } from '../../MenuBar'
 import type { EditorMenuGestures, EditorMenuState, EditorMenuWords } from '../editorMenusProps'
 
 /**
- * The gestures of the map open, in *Fichier* (`s19`, CARTO-536): « Fermer la carte », then the three saves — greyed on
- * the start screen, where no map is open (the dev's table, CARTO-535). « Fermer la carte » takes no key: ‹cmd+W› is the
- * browser's.
+ * The gestures of the map open, in *Fichier* (`s19`, CARTO-536): « Fermer la carte », then the three saves, then
+ * « Générer la texture » (ATLAS-598) — greyed on the start screen, where no map is open (the dev's table, CARTO-535).
+ * « Fermer la carte » takes no key: ‹cmd+W› is the browser's.
  * @param mapOpen - whether a map is open, or the start screen is up
  * @param gestures - what they do
  * @param words - the words and the keys
- * @returns the four entries
+ * @returns the five entries
  */
 function mapOpenEntries(
   mapOpen: boolean,
@@ -29,6 +29,7 @@ function mapOpenEntries(
     entry('save', action('save'), shortcut('save'), gestures.onSave),
     entry('saveAs', action('saveAs'), shortcut('saveAs'), gestures.onSaveAs),
     entry('saveCopy', action('saveCopy'), null, gestures.onSaveCopy),
+    entry('bakeTexture', action('bakeTexture'), null, gestures.onBakeTexture),
   ]
 }
 
