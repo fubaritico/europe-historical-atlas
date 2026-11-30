@@ -1,0 +1,207 @@
+/**
+ * **A year's computations made once, ahead of its opening, on the developer's machine** (ATLAS-598, the dev,
+ * 2026-11-29: *"the textures should simply exist before the map is loaded"*; *"we can add « Générer la texture » to
+ * the menus"*): the names placed, the overlaps computed and the bands' distances measured — the three files the
+ * site's build writes for every year (`namesBake`, `overlapsBake`, `bandsBake`), written here for one year into a
+ * folder the dev server serves (`bakedYearsServe`), so the atlas opens the year without computing them again.
+ *
+ * Measured on 1200, 2026-11-29, under Node: some 13 s of bands and 13 s of overlaps at each opening of the map, and
+ * its names after them; 1100, 2 s and 1 s.
+ *
+ * **Never in the repository**: the folder is ignored by git, as the build's own files are never committed. Run by
+ * `pnpm --filter @europe-historical-atlas/atlas bake:year <year>…`, with no year for every year of the manifest.
+ */
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+
+import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
+import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
+import { bakedBandsPath } from '@europe-historical-atlas/core/pipeline/bakedBands'
+import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
+import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+
+import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
+import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
+
+import { bakeYearNames } from './bakeYearNames'
+import { bakeYearOverlaps } from './bakeYearOverlaps'
+import { bakeYearBands } from './bandsBake'
+import { faceMeasure } from './faceMetrics'
+import { readJson, readYearOnDisk } from './yearOnDisk'
+
+/** The folder of the years inside a public folder and inside the folder of the baked files alike. */
+export const YEARS_FOLDER = 'years'
+
+/** Where the atlas's files stand on disk — what a year is baked from. */
+export interface YearBakePaths {
+  /** The atlas's public folder, which holds `years/`. */
+  readonly publicDir: string
+  /** The names' face, a `.woff2`. */
+  readonly face: string
+  /** The relief's sidecar, whose frame the names and the bands are placed in. */
+  readonly heightmapMeta: string
+  /** The relief's subdivision the page cuts on — its default. */
+  readonly segments: number
+}
+
+/** One of a year's three computations. */
+export type YearBakeStep = 'names' | 'overlaps' | 'bands'
+
+/** A year's three files, ready to be written. */
+export interface YearBake {
+  /** The year. */
+  readonly year: number
+  /** Each file's path under a folder of years' parent, and its bytes. */
+  readonly files: readonly { readonly path: string; readonly bytes: Uint8Array }[]
+}
+
+/** The atlas's own paths, from this file's place in the package. */
+export const ATLAS_BAKE_PATHS: YearBakePaths = {
+  publicDir: fileURLToPath(new URL('../public', import.meta.url)),
+  face: fileURLToPath(
+    new URL('../src/scene/political/names/face/fondamento.woff2', import.meta.url)
+  ),
+  heightmapMeta: fileURLToPath(
+    new URL('../public/heightmaps/europe-dem-z6-1920.json', import.meta.url)
+  ),
+  segments: DEFAULT_RELIEF_PARAMS.segments,
+}
+
+/** Where the baked files are written and served from: beside `public/`, ignored by git. */
+export const BAKED_DIR = fileURLToPath(new URL('../.baked', import.meta.url))
+
+/**
+ * The years the manifest lists.
+ * @param paths - where the atlas's files stand
+ * @returns the years, as the manifest orders them
+ * @throws when the manifest is missing or is not one
+ */
+export function manifestYears(paths: YearBakePaths): number[] {
+  const where = resolve(paths.publicDir, YEARS_FOLDER, 'index.json')
+  return [...parseYearManifest(readJson(where), where).years]
+}
+
+/**
+ * Run a step and say what it took.
+ * @param step - the step
+ * @param compute - its work
+ * @param onStep - told the step and its time in ms, once it is done
+ * @returns what the step computed
+ */
+function timedStep<T>(
+  step: YearBakeStep,
+  compute: () => T,
+  onStep: (step: YearBakeStep, ms: number) => void
+): T {
+  const started = performance.now()
+  const out = compute()
+  onStep(step, performance.now() - started)
+  return out
+}
+
+/**
+ * Compute a year's three files, as the site's build does.
+ * @param paths - where the atlas's files stand
+ * @param year - the year
+ * @param onStep - told each step once it is done, with the time it took in ms
+ * @returns the files, their paths relative to the folder that holds `years/`
+ * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
+ */
+export function bakeYear(
+  paths: YearBakePaths,
+  year: number,
+  onStep: (step: YearBakeStep, ms: number) => void = () => undefined
+): YearBake {
+  const years = resolve(paths.publicDir, YEARS_FOLDER)
+  const manifestJson = readJson(resolve(years, 'index.json'))
+  const manifest = parseYearManifest(manifestJson, '/years/index.json')
+  const metaJson = readJson(paths.heightmapMeta)
+  const folder = resolve(years, String(year))
+  const text = new TextEncoder()
+  const timed = <T>(step: YearBakeStep, compute: () => T): T => timedStep(step, compute, onStep)
+
+  const names = timed('names', () =>
+    bakeYearNames({
+      year,
+      files: {
+        registry: readJson(resolve(folder, 'registry.json')),
+        polities: readJson(resolve(folder, 'polities.json')),
+        borders: readJson(resolve(folder, 'borders.json')),
+      },
+      manifest: manifestJson,
+      heightmapMeta: metaJson,
+      measure: faceMeasure(readFileSync(paths.face)),
+      params: { ...DEFAULT_NAME_PARAMS },
+    })
+  )
+  const overlaps = timed('overlaps', () =>
+    bakeYearOverlaps(readYearOnDisk(years, year, manifest.bbox).authored.year)
+  )
+  const bands = timed('bands', () => {
+    const { segX, segY } = meshVertexGrid(
+      parseHeightmapMeta(metaJson, paths.heightmapMeta),
+      paths.segments
+    )
+    return gzipSync(bakeYearBands(years, year, { bbox: manifest.bbox, grid: { segX, segY } }))
+  })
+  return {
+    year,
+    files: [
+      { path: bakedNamesPath(YEARS_FOLDER, year), bytes: text.encode(JSON.stringify(names)) },
+      {
+        path: bakedOverlapsPath(YEARS_FOLDER, year),
+        bytes: text.encode(JSON.stringify(overlaps)),
+      },
+      { path: bakedBandsPath(YEARS_FOLDER, year), bytes: bands },
+    ],
+  }
+}
+
+/**
+ * Write a year's baked files under a folder.
+ * @param outDir - the folder that will hold `years/<year>/…`
+ * @param bake - the year's files
+ * @returns where each file was written
+ */
+export function writeYearBake(outDir: string, bake: YearBake): string[] {
+  return bake.files.map(({ path, bytes }) => {
+    const where = resolve(outDir, path)
+    mkdirSync(dirname(where), { recursive: true })
+    writeFileSync(where, bytes)
+    return where
+  })
+}
+
+/**
+ * The years a command line asks for.
+ * @param args - the arguments after the script's name
+ * @param all - every year of the manifest, baked when none is named
+ * @returns the years, in the order given
+ * @throws when an argument is not a year of the manifest — said with the years it holds
+ */
+export function yearsAsked(args: readonly string[], all: readonly number[]): number[] {
+  if (args.length === 0) return [...all]
+  return args.map((arg) => {
+    const year = Number(arg)
+    if (!Number.isInteger(year) || !all.includes(year))
+      throw new Error(`bake:year — "${arg}" is not a year of the manifest (${all.join(', ')})`)
+    return year
+  })
+}
+
+/** Run as a script: bake the years named, or every year, and say what each step took. */
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const year of yearsAsked(process.argv.slice(2), manifestYears(ATLAS_BAKE_PATHS))) {
+    const started = performance.now()
+    const bake = bakeYear(ATLAS_BAKE_PATHS, year, (step, ms) => {
+      console.warn(`[bake] ${String(year)}: ${step} in ${(ms / 1000).toFixed(1)} s`)
+    })
+    writeYearBake(BAKED_DIR, bake)
+    console.warn(
+      `[bake] ${String(year)}: written under ${BAKED_DIR} in ${((performance.now() - started) / 1000).toFixed(1)} s`
+    )
+  }
+}

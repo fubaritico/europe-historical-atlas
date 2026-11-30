@@ -14,6 +14,7 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 import { createHistoryRelay } from './canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from './canvas/paint/style'
+import { YEAR_BAKE_ROUTE } from './devServer/bakeRoute'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './devServer/cmsRoutes'
 import { REFUSAL_EVENT } from './devServer/refusalJournalRoute'
 import { YEAR_WRITE_ROUTE } from './devServer/yearWriteRoute'
@@ -26,6 +27,7 @@ import { createAlarmBoard } from './persistence/alarmBoard'
 import { autosaveFollowsSession } from './persistence/autosaveFollowsSession'
 import { AUTOSAVE_DELAY_MS, createAutosaveKeeper } from './persistence/autosaveKeeper'
 import { writeCopyThenMap } from './persistence/autosaveWrite'
+import { bakeAfterSave } from './persistence/bakeTexture'
 import { carryView, takeCarriedView } from './persistence/carriedView'
 import { keepClipboard, keptClipboard } from './persistence/clipboardStorage'
 import { guardedStorage } from './persistence/guardedStorage'
@@ -473,6 +475,8 @@ const handleCloseMap = onMap('closeMap', () => {
 const handleSaveCopy = onMap('saveCopy', (mapSession) => {
   void mapSession.saveCopy()
 })
+/** « Générer la texture » (ATLAS-598): the map saved, then computed ahead by the atlas (`persistence/bakeTexture`). */
+const handleBake = onMap('bake', bakeAfterSave(writeFetch, YEAR_BAKE_ROUTE, notices, diskWords))
 // ‹cmd+↑ ↓›, with ‹shift› to the end: the selected polity up or down the stacking order, from anywhere.
 // Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected from before a sign-out would
 // otherwise be moved in the pile with nobody signed in
@@ -611,6 +615,7 @@ createRoot(container).render(
               onSave={handleSave}
               onSaveAs={saveAsPicker.open}
               onSaveCopy={handleSaveCopy}
+              onBakeTexture={handleBake}
               onNewMap={newMapPicker.open}
               onCloseMap={handleCloseMap}
               start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}

@@ -106,6 +106,7 @@ function mount(
       onSave={() => undefined}
       onSaveAs={() => undefined}
       onSaveCopy={() => undefined}
+      onBakeTexture={() => undefined}
       onNewMap={onNewMap}
       onCloseMap={() => undefined}
       start={start}

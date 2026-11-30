@@ -29,6 +29,8 @@ export interface EditorProps {
   onSaveAs: () => void
   /** The top bar's *Save a copy*. */
   onSaveCopy: () => void
+  /** Fichier › Générer la texture: the map saved, then computed ahead for the atlas (ATLAS-598). */
+  onBakeTexture: () => void
   /** Fichier › Nouvelle carte…, and the start screen's main button (CARTO-536). */
   onNewMap: () => void
   /** Fichier › Fermer la carte: back to the start screen (CARTO-536). */

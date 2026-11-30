@@ -21,9 +21,10 @@ export type NoticeTone = 'success' | 'info' | 'warning' | 'alarm'
  * `success` withdraws the alarm of its topic: a save confirmed after its doubt closes it. `carving` is the canvas's: a
  * vassal not closed over a suzerain still open (`open-outlines.md`), raised as an alarm only. `session` is the sign-in's:
  * an answer of the dev server it cannot read (CARTO-535), an alarm only. `cms` is « Ajouter au CMS »'s: the CMS not
- * started (CARTO-498), an alarm only.
+ * started (CARTO-498), an alarm only. `texture` is « Générer la texture »'s (ATLAS-598): started, done, or not done.
  */
-export type NoticeTopic = 'year' | 'autosave' | 'carving' | 'overlap' | 'session' | 'cms'
+export type NoticeTopic =
+  'year' | 'autosave' | 'carving' | 'overlap' | 'session' | 'cms' | 'texture'
 
 /** One notice. */
 export interface Notice {
