@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createComputedYears } from './computedYears'
 
+import type { ProgressReport } from '@europe-historical-atlas/core/pipeline/mapCompute'
+
 // ATLAS-396, the dev, 2026-11-10: a map being prepared is joined by the click on it, never computed twice.
 
 /**
@@ -11,11 +13,24 @@ import { createComputedYears } from './computedYears'
 function deferredCompute() {
   let resolve: (value: string) => void = () => undefined
   let reject: (error: unknown) => void = () => undefined
+  // Where the register asked the compute to say its steps.
+  let say: ProgressReport = () => undefined
   const promise = new Promise<string>((ok, ko) => {
     resolve = ok
     reject = ko
   })
-  return { compute: vi.fn(() => promise), resolve, reject }
+  const compute = vi.fn((report: ProgressReport) => {
+    say = report
+    return promise
+  })
+  return {
+    compute,
+    resolve,
+    reject,
+    say: (fraction: number) => {
+      say(fraction, 'cut')
+    },
+  }
 }
 
 describe('createComputedYears', () => {
@@ -26,7 +41,7 @@ describe('createComputedYears', () => {
       const started = register.start(1300, 'stamp', compute)
       const taken = register.take(1300, 'stamp')
       resolve('1300 cut')
-      expect([taken === started, await taken, compute.mock.calls.length]).toEqual([
+      expect([taken?.result === started, await taken?.result, compute.mock.calls.length]).toEqual([
         true,
         '1300 cut',
         1,
@@ -79,6 +94,32 @@ describe('createComputedYears', () => {
     })
   })
 
+  // EHA-595, the dev, 2026-11-30: the bar stayed empty on a click that joined a map computed ahead.
+  describe('progress', () => {
+    it('hands the click the step the compute stands at, then every step it says after', () => {
+      const register = createComputedYears<string>()
+      const { compute, say } = deferredCompute()
+      void register.start(1300, 'stamp', compute)
+      say(0.2)
+      say(0.4)
+      const bar = vi.fn<ProgressReport>()
+      register.take(1300, 'stamp')?.follow(bar)
+      say(0.9)
+      expect(bar.mock.calls).toEqual([
+        [0.4, 'cut'],
+        [0.9, 'cut'],
+      ])
+    })
+
+    it('says nothing to the bar before the compute’s first step', () => {
+      const register = createComputedYears<string>()
+      void register.start(1300, 'stamp', deferredCompute().compute)
+      const bar = vi.fn<ProgressReport>()
+      register.take(1300, 'stamp')?.follow(bar)
+      expect(bar).not.toHaveBeenCalled()
+    })
+  })
+
   describe('managed errors', () => {
     it('leaves a failed compute to whoever awaits it, and lets a later try start again', async () => {
       const register = createComputedYears<string>()
@@ -101,7 +142,7 @@ describe('createComputedYears', () => {
       const freshResult = register.start(1300, 'after', fresh.compute)
       old.reject(new Error('late failure'))
       await expect(oldResult).rejects.toThrow('late failure')
-      expect(register.take(1300, 'after')).toBe(freshResult)
+      expect(register.take(1300, 'after')?.result).toBe(freshResult)
     })
   })
 

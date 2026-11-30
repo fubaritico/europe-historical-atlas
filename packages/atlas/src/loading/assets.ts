@@ -100,7 +100,7 @@ export function bandsSource(built: boolean): BakedBandsSource {
 }
 
 /**
- * The years drawn in the Cartographer, in order — what the year switch offers (ATLAS-333, temporary).
+ * The years drawn in the Cartographer, in order — what the century selector offers (ATLAS-522).
  * @returns the years of `years/index.json`, ascending
  * @throws an asset error under `yearRegistry` when the manifest cannot be fetched or read
  */

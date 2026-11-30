@@ -37,7 +37,7 @@ export function bridgeYear(deps: YearBridgeDeps): () => void {
     (request) => {
       if (request === null) return
       deps.setYear(request.year)
-      // `finally` passes a rejection on: settled first, so the switch gives its buttons back, then the error net.
+      // `finally` passes a rejection on: settled first, so the century selector takes choices again, then the error net.
       void deps.draw().finally(() => {
         deps.store.getState().yearSettled(request.serial, deps.drawnYear())
       })

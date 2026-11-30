@@ -50,7 +50,20 @@ export default tseslint.config(
   {
     files: ['src/ui/**/*.{ts,tsx}'],
     rules: {
-      'eha/component-body-order': ['error', { stores: ['store'], hooks: { useStore: 'store' } }],
+      'eha/component-body-order': [
+        'error',
+        {
+          stores: ['store'],
+          hooks: {
+            useCenturyList: 'state',
+            useCenturyView: 'derived',
+            useLocale: 'context',
+            useLocaleStore: 'context',
+            useStore: 'store',
+            useTranslation: 'context',
+          },
+        },
+      ],
       'eha/no-inline-event-handlers': 'error',
     },
   },

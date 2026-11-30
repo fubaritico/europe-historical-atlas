@@ -1,0 +1,12 @@
+{
+  "label": "Siècle de la carte",
+  "previous": "Siècle précédent",
+  "next": "Siècle suivant",
+  "list": "Les siècles",
+  "century": "{century, select, 1 {Iᵉʳ siècle} 2 {IIᵉ siècle} 3 {IIIᵉ siècle} 4 {IVᵉ siècle} 5 {Vᵉ siècle} 6 {VIᵉ siècle} 7 {VIIᵉ siècle} 8 {VIIIᵉ siècle} 9 {IXᵉ siècle} 10 {Xᵉ siècle} 11 {XIᵉ siècle} 12 {XIIᵉ siècle} 13 {XIIIᵉ siècle} 14 {XIVᵉ siècle} 15 {XVᵉ siècle} 16 {XVIᵉ siècle} 17 {XVIIᵉ siècle} 18 {XVIIIᵉ siècle} 19 {XIXᵉ siècle} 20 {XXᵉ siècle} 21 {XXIᵉ siècle} other {{century}ᵉ siècle}}",
+  "centuryShort": "{century, select, 1 {Iᵉʳ} 2 {IIᵉ} 3 {IIIᵉ} 4 {IVᵉ} 5 {Vᵉ} 6 {VIᵉ} 7 {VIIᵉ} 8 {VIIIᵉ} 9 {IXᵉ} 10 {Xᵉ} 11 {XIᵉ} 12 {XIIᵉ} 13 {XIIIᵉ} 14 {XIVᵉ} 15 {XVᵉ} 16 {XVIᵉ} 17 {XVIIᵉ} 18 {XVIIIᵉ} 19 {XIXᵉ} 20 {XXᵉ} 21 {XXIᵉ} other {{century}ᵉ}}",
+  "withMap": "{century}, carte de {year}",
+  "loading": "{century}, chargement de la carte de {year}",
+  "unavailable": "{century}, non disponible",
+  "upcoming": "à venir"
+}

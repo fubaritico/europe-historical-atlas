@@ -2,8 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { AtlasInterface } from './components/AtlasInterface'
+import { LocaleProvider } from './components/LocaleProvider'
 
 import type { AtlasInterfaceProps } from './components/AtlasInterface'
+import type { LocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+
+/** What the interface is mounted with: what it needs, and the language it speaks. */
+export interface InterfaceMount extends AtlasInterfaceProps {
+  /** The page's language — every text of the interface follows it. */
+  locale: LocaleStore
+}
 
 /** A mounted interface. */
 export interface MountedInterface {
@@ -16,17 +24,20 @@ export interface MountedInterface {
  * the canvas, which is not a React component (the dev, 2026-11-01). `StrictMode` stays on in development, so an effect
  * whose cleanup leaves something behind shows at once.
  * @param host - where the interface's element goes — the document body
- * @param props - what the interface needs
+ * @param mount - what the interface needs, and its language
  * @returns its teardown
  */
-export function mountInterface(host: HTMLElement, props: AtlasInterfaceProps): MountedInterface {
+export function mountInterface(host: HTMLElement, mount: InterfaceMount): MountedInterface {
+  const { locale, ...props } = mount
   const element = document.createElement('div')
   element.className = 'atlas-interface-root'
   host.append(element)
   const root = createRoot(element)
   root.render(
     <StrictMode>
-      <AtlasInterface {...props} />
+      <LocaleProvider store={locale}>
+        <AtlasInterface {...props} />
+      </LocaleProvider>
     </StrictMode>
   )
   return {

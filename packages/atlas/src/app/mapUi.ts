@@ -17,13 +17,16 @@ import { assetNotice } from './assetMessages'
 import { PARCHMENT } from './viewport'
 
 import type { AtlasMessageKey } from '../i18n'
-import type { ProgressOverlay } from '../ui/progressOverlay'
+import type { ProgressOverlay, ProgressPort } from '../ui/progressOverlay'
 import type { AssetKind } from '@europe-historical-atlas/core/data/assetError'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /** The map's surrounding interface. */
 export interface MapUi {
-  /** The progress panel, driven by whatever is computing. */
+  /**
+   * The progress, driven by whatever is computing: told on the splash's panel while the splash is up, on
+   * {@link MapUiOptions.afterSplash} once it is gone — a map made after the first.
+   */
   readonly progress: ProgressOverlay
   /**
    * Take the splash down. Safe to call twice.
@@ -56,6 +59,11 @@ export interface MapUiOptions {
   isDisposed: () => boolean
   /** The atlas's messages in the reader's language, chosen by the composition root. */
   translate: Translate<AtlasMessageKey>
+  /**
+   * Where the progress goes once the splash is gone — the store the interface's loading bar reads (the dev, 2026-11-28:
+   * a bar like the loading screen's, in React).
+   */
+  afterSplash: ProgressPort
 }
 
 /**
@@ -64,7 +72,9 @@ export interface MapUiOptions {
  * @returns the interface
  */
 export function createMapUi(options: MapUiOptions): MapUi {
-  const progress = createProgressOverlay({ host: options.host })
+  const panel = createProgressOverlay({ host: options.host })
+  let splashUp = true
+  const progress = routedProgress(panel, () => (splashUp ? panel : options.afterSplash))
   // Mounted before a single byte is fetched, and taken down the moment there is a map underneath it.
   // The relief and the mask are three megabytes each; without this the reader gets a blank page for as
   // long as that takes, which reads as broken rather than as loading.
@@ -88,6 +98,8 @@ export function createMapUi(options: MapUiOptions): MapUi {
     progress,
     dismissSplash(): void {
       splash.dismiss()
+      panel.end()
+      splashUp = false
     },
     reportAssetFailure(asset: AssetKind, error: unknown): void {
       // The console line always; the notice only while the page is still up.
@@ -105,6 +117,31 @@ export function createMapUi(options: MapUiOptions): MapUi {
       splash.dispose() // a load abandoned mid-flight must not leave the silhouette over a dead canvas
       notices.dispose()
       errorNet.dispose()
+    },
+  }
+}
+
+/**
+ * One progress for the map's drawing, told where the reader looks: on the splash's panel at startup, in the interface
+ * after (`MapUiOptions.afterSplash`).
+ * @param panel - the splash's panel, which keeps the element and is the one disposed
+ * @param to - where the progress goes now
+ * @returns the progress the map drives
+ */
+function routedProgress(panel: ProgressOverlay, to: () => ProgressPort): ProgressOverlay {
+  return {
+    element: panel.element,
+    begin: (label) => {
+      to().begin(label)
+    },
+    report: (fraction, label) => {
+      to().report(fraction, label)
+    },
+    end: () => {
+      to().end()
+    },
+    dispose: () => {
+      panel.dispose()
     },
   }
 }

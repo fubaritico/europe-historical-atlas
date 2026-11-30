@@ -26,6 +26,14 @@ export interface YearRequest {
   readonly serial: number
 }
 
+/** A map being made after the first: the step running and how far it is. */
+export interface MapLoading {
+  /** The step running, in the reader's language: « Tracé des frontières… ». */
+  readonly label: string
+  /** How far, a whole percentage in `[0, 100]`. */
+  readonly percent: number
+}
+
 /** What the map and the interface share. */
 export interface AtlasState {
   /** The years that have a map, in their order — written by the map once it has started; empty until then. */
@@ -37,11 +45,16 @@ export interface AtlasState {
    */
   readonly shownYear: number | null
   /**
-   * The request the map is drawing — written by the interface (the year switch, the dev panel's slider); replaced by a
+   * The request the map is drawing — written by the interface (the century selector, the dev panel's slider); replaced by a
    * newer request that overtakes it, `null` once the newest is over, its year drawn or failed. Named apart from the
    * map's own `sources.askedYear`, which is the year drawn (review ARCH-001).
    */
   readonly requested: YearRequest | null
+  /**
+   * The map being made after the first, as the interface's loading bar shows it — written by the map; `null` when
+   * nothing is being made. The startup's own bar stays on its loading screen (ATLAS-394).
+   */
+  readonly loading: MapLoading | null
 }
 
 /** What may be done to it, each by its owner. */
@@ -65,6 +78,21 @@ export interface AtlasActions {
    * @param drawn - the year now on the map: the one requested, or the one before when the request failed
    */
   yearSettled: (serial: number, drawn: number | null) => void
+  /**
+   * A map has started being made (written by the map).
+   * @param label - its first step, in the reader's language
+   */
+  loadingBegan: (label: string) => void
+  /**
+   * It moved on (written by the map). **Ignored when nothing would change** — the same percentage under the same
+   * step — so a compute reporting each row of a bake re-renders the bar a hundred times at most, never per row.
+   * Ignored too when no map is being made.
+   * @param percent - how far, a whole percentage
+   * @param label - the step now running, when it changed
+   */
+  loadingReported: (percent: number, label?: string) => void
+  /** It is over — drawn, failed or overtaken (written by the map). */
+  loadingEnded: () => void
 }
 
 /** The store's whole state: the facts and their actions. */
@@ -81,6 +109,7 @@ export function createAtlasStore() {
       years: [],
       shownYear: null,
       requested: null,
+      loading: null,
       started: (years, shown): void => {
         set({ years: [...years], shownYear: shown })
       },
@@ -91,6 +120,19 @@ export function createAtlasStore() {
       yearSettled: (serial, drawn): void => {
         if (get().requested?.serial !== serial) return
         set({ shownYear: drawn, requested: null })
+      },
+      loadingBegan: (label): void => {
+        set({ loading: { label, percent: 0 } })
+      },
+      loadingReported: (percent, label): void => {
+        const loading = get().loading
+        if (loading === null) return
+        const next = { label: label ?? loading.label, percent }
+        if (next.label === loading.label && next.percent === loading.percent) return
+        set({ loading: next })
+      },
+      loadingEnded: (): void => {
+        set({ loading: null })
       },
     }))
   )

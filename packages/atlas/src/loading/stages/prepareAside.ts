@@ -164,7 +164,7 @@ function cannotSetAside(context: PipelineContext, loaded: RegionSet): string | n
  */
 export function computeAhead(context: PipelineContext, year: number): Promise<AheadYear> {
   const stamp = context.layers.yearStamp()
-  return context.computed.start(year, stamp, () =>
+  return context.computed.start(year, stamp, (report) =>
     timedStep(context.clock, year, 'ahead', async () => {
       const loaded = await context.assets.regions.load(year).catch((error: unknown) => {
         throw new AheadReadFailure(error)
@@ -172,7 +172,8 @@ export function computeAhead(context: PipelineContext, year: number): Promise<Ah
       // A year the texture carries, or a map shown that cannot take one aside: nothing to cut ahead — no bake started
       // for a map nobody asked for (`prepareYear` would tint the texture).
       if (cannotSetAside(context, loaded) !== null) return { loaded, cut: null, stamp }
-      return { loaded, cut: await prepareYear(context, loaded, () => undefined), stamp }
+      // Its steps kept by the register, so a click joining it shows where it stands (EHA-595).
+      return { loaded, cut: await prepareYear(context, loaded, report), stamp }
     })
   )
 }

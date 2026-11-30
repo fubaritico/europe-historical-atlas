@@ -1,0 +1,15 @@
+{
+  // The workspace root's strictness, as every package: `strict`, `noUncheckedIndexedAccess`,
+  // `exactOptionalPropertyTypes`, `verbatimModuleSyntax`.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // React 19's automatic runtime, as the atlas.
+    "jsx": "react-jsx",
+    // `*.css` and `*.png` imports, which Storybook's Vite resolves.
+    "types": ["vite/client"]
+  },
+  // The configuration and the stories: there is no `src`, a story package holds nothing else. And the atlas's
+  // declarations of the design system's sheets, which its `ui/styles/sheets` imports by a bare name.
+  "include": [".storybook/**/*", "stories/**/*", "../atlas/src/ui/designSystem.d.ts"]
+}

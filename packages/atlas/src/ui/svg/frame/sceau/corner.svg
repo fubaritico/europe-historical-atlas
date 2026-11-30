@@ -1,0 +1,7 @@
+<!-- The top-left corner of the « encoches » frame, drawn for this repository (2026-11-30) after the measures Claude Design
+     took of its frame (planche 41: an 18 px corner, a thin rule and a thick one 3 px apart, a notch of 14 px). A mask:
+     its shape matters, not its colour. The other three corners are this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="#000">
+  <path d="M0.5 18 V13.99 A14 14 0 0 0 13.99 0.5 H18" stroke-width="1" />
+  <path d="M4 18 V17.55 A18 18 0 0 0 17.55 4 H18" stroke-width="2" />
+</svg>

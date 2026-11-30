@@ -10,6 +10,7 @@
 
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
+import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import ComputeWorker from '@europe-historical-atlas/core/pipeline/computeWorker?worker'
 
 import { startFrameLoop } from './app/frameLoop'
@@ -18,6 +19,7 @@ import { createMapUi } from './app/mapUi'
 import { pageAfterPaint } from './app/pageAfterPaint'
 import { previewIcons } from './app/preview'
 import { createQuietTime } from './app/quietTime'
+import { storeProgress } from './app/storeProgress'
 import { createViewport } from './app/viewport'
 import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
@@ -162,9 +164,9 @@ function bridgeOver(deps: {
 }
 
 /**
- * Start the map, then tell the atlas's store the years it has and the year it laid first — the interface's year switch
- * shows its buttons from then on, so they never overtake the startup. The year goes through the store (ATLAS-392): the
- * switch and the dev panel's slider request it there, the bridge has the map draw it, the maps kept ready follow the year shown. The bridge listens from
+ * Start the map, then tell the atlas's store the years it has and the year it laid first — the interface's century
+ * selector shows from then on, so it never overtakes the startup. The year goes through the store (ATLAS-392): the
+ * selector and the dev panel's slider request it there, the bridge has the map draw it, the maps kept ready follow the year shown. The bridge listens from
  * the first moment, so the dev panel's slider — mounted before — may request a year during the startup, as it always
  * could: once the relief is loaded the map's political gate lets the newest drawing win; before, the drawing does
  * nothing and the request settles on the year drawn at that moment, which the startup then replaces (review QUAL-002,
@@ -273,9 +275,17 @@ function bootstrap(): () => void {
   // The browser's language when it is French, English otherwise (the dev, 2026-10-21); the page says
   // which, so a screen reader pronounces it right.
   const locale = pickLocale(navigator.languages)
+  // The interface follows this store; the map's texts and the page's `lang` are made once, from `locale` (review
+  // ARCH-003 of ATLAS-522, `rules/known-issues/atlas.md`).
+  const localeStore = createLocaleStore(locale)
   document.documentElement.lang = locale
   const translate = createTranslator(ATLAS_MESSAGES, locale)
-  const ui = createMapUi({ host: document.body, isDisposed, translate })
+  const ui = createMapUi({
+    host: document.body,
+    isDisposed,
+    translate,
+    afterSplash: storeProgress(store),
+  })
   const layers = createLayers(view.scene, dev, sources, view.uploadUnseen, locale)
   const pipeline = pagePipeline({ dev, sources, layers, ui, translate, isDisposed })
   const interaction = createMapInteraction({
@@ -292,10 +302,7 @@ function bootstrap(): () => void {
   window.addEventListener('resize', onResize)
 
   // The interface over the map (ATLAS-519), in React beside the canvas; the map started under it.
-  const face = mountInterface(document.body, {
-    side: interfaceSideOf(store),
-    yearSwitchLabel: translate('yearSwitchLabel'),
-  })
+  const face = mountInterface(document.body, { side: interfaceSideOf(store), locale: localeStore })
   const map = startMap({ store, dev, pipeline, tools, isDisposed, sources, map: canvas })
   const stopLoop = startFrameLoop(view, layers, tools.stats)
 

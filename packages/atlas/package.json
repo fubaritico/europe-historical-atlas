@@ -4,6 +4,11 @@
   "description": "The 3D atlas: renderer, scene modules, camera, controls, the React interface over the map, and the composition root.",
   "type": "module",
   "private": true,
+  "exports": {
+    "./ui/components/*": "./src/ui/components/*/index.ts",
+    "./ui/styles/sheets": "./src/ui/styles/sheets.ts",
+    "./state/atlasStore": "./src/state/atlasStore.ts"
+  },
   "scripts": {
     "dev": "vite --configLoader runner",
     "build": "vite build --configLoader runner",
@@ -22,7 +27,10 @@
     "@fontsource/cinzel": "catalog:",
     "@fontsource/eb-garamond": "catalog:",
     "@fontsource/im-fell-english": "catalog:",
+    "@fubaritico/react": "catalog:",
+    "@fubaritico/styles": "catalog:",
     "@fubaritico/tokens": "catalog:",
+    "clsx": "catalog:",
     "lil-gui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

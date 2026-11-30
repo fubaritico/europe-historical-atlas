@@ -455,3 +455,24 @@ target.z)` would be coherent with the navigation that already exists.
   a movement that starts by itself and lasts. **Remedy**: the setting read once at the composition root and handed to
   the markers, each motion given a rest pose — a frozen clock would stop the cloth mid-wave and the trebuchet
   mid-throw — ATLAS-490, in Idées. **Severity: gênant** for the readers who asked for it.
+- **The interface follows the language store, the map's texts and the page's `lang` do not** (2026-11-28, ATLAS-522,
+  review ARCH-003): `main.ts` makes `localeStore` for the React interface, and builds the map's translator and sets
+  `<html lang>` once from the same starting language. Nothing changes the language today. **Trigger**: the language
+  switch, ATLAS-266 — the map's texts (`translate`, the layers' `locale`) and the page's `lang` then read the store.
+  **Severity: worth knowing.**
+- **A map year before 1 would take the whole interface down** (2026-11-28, ATLAS-522, review ARCH-004): the century
+  selector calls `core/time/century.centuryOfYear` on every year of the store while rendering, and it throws on a year
+  below 1; the atlas's React root has no error boundary, so the interface would unmount with nothing said on screen.
+  No map is before 1100, and the years' format still accepts a year 0 (`known-issues/core.md`). **Remedy**: the error
+  screen of ATLAS-394, or the years' manifest refusing such a year at its reader. **Severity: worth knowing.**
+- **A year of many shown vassals does not load on the dev server** (2026-11-28, measured under Node, CARTO-588 / EHA-588,
+  EHA-594, EHA-595): 1200 covered — 274 polities drawn — costs 58 s for the fill cut and the vassals' bands
+  (`bake/bandsBake.bakeYearBands`; 1100: ~1.5 s), 22 s for its 1 007 names, 3.2 s for its overlaps, all redone at each
+  load since nothing is baked there; the loading bar stays still. Halving or quartering the outlines' points changed
+  nothing. **Remedy**: the conditional display of CARTO-588 — only what is shown is cut, banded and named — then the
+  bands' cost per vassal looked at. **Since 2026-11-29 (ATLAS-598)** a year is computed ahead
+  (`bake:year`, or « Générer la texture » in the Cartographer) and the dev server serves it while it is newer than the
+  map; 1200, lightened to 54 000 points the same evening, costs 5 s of bands and 4 s of overlaps when it is not. **The
+  bar says each of the worker's steps since 2026-11-29** (EHA-595, `loading/workerSteps`) — by
+  steps, their shares estimated, not measured; the fill no longer slides, so it moves with its figure (30/11). **Severity: gênant** — a map retouched and not
+  baked again computes as before.
