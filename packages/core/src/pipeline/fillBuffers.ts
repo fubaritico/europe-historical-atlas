@@ -99,12 +99,10 @@ export interface FillArrays {
   /** Each vertex's polity band depth, `0` for a sovereign — one byte a vertex. */
   bandDepth: Uint8Array
   /**
-   * Each vertex's signed distance to its polity's outline, km; `UNMEASURED_BAND_KM` for a polity cut with no band to
-   * measure, so it wears its colour whole.
+   * One array per level of homage, level 0 first: each vertex's signed distance to the outline of the colour it wears
+   * there, km (ATLAS-603); `UNMEASURED_BAND_KM` for a polity cut with no band to measure, so it wears its colour whole.
    */
-  bandKm: Float32Array
-  /** Each vertex's signed distance to its realm's outline, km — its own outline's for a polity alone in its realm. */
-  realmKm: Float32Array
+  bandKm: Float32Array[]
   /** Three indices per triangle. */
   indices: Uint32Array
 }
@@ -139,8 +137,7 @@ export function fillBuffers(options: FillGeometry): FillArrays {
   const positions = new Float32Array(vertices * 3)
   const tints = levels.map(() => new Uint8Array(vertices * TINT_BYTES))
   const bandDepth = new Uint8Array(vertices)
-  const bandKm = new Float32Array(vertices)
-  const realmKm = new Float32Array(vertices)
+  const bandKm = levels.map(() => new Float32Array(vertices))
   const indices = new Uint32Array(corners)
   // 3. Write each filled polity's triangles, vertices and tints, one polity after the other.
   let at = 0
@@ -149,10 +146,10 @@ export function fillBuffers(options: FillGeometry): FillArrays {
     if (!filled(i)) return
     // Its triangles, shifted past the vertices of the polities written before it.
     for (const index of fill.indices) indices[corner++] = at + index
-    writeBand(fill, polityBandDepth(options.bandDepths, i), { bandDepth, bandKm, realmKm }, at)
+    writeBand(fill, polityBandDepth(options.bandDepths, i), { bandDepth, bandKm }, at)
     at = writeFill(fill.vertices, polityTints(levels, i), { positions, tints }, at, options)
   })
-  return { positions, tints, bandDepth, bandKm, realmKm, indices }
+  return { positions, tints, bandDepth, bandKm, indices }
 }
 
 /**
@@ -170,42 +167,48 @@ function polityBandDepth(depths: readonly number[], polity: number): number {
 }
 
 /**
- * Write one polity's band: its depth over its whole run, and a vassal's distances.
- * @param fill - the polity's fill, a vassal's with its distances
+ * Write one polity's band: its depth over its whole run, and its distances at every level.
+ * @param fill - the polity's fill, a banded one with its distances
  * @param depth - its band depth, `0` for a sovereign
  * @param buffers - the buffers, written in place
  * @param buffers.bandDepth - one byte per vertex
- * @param buffers.bandKm - one float per vertex
- * @param buffers.realmKm - one float per vertex, the realm's distance
+ * @param buffers.bandKm - one float per vertex, one array per level
  * @param at - the first vertex to write
- * @throws when a banded polity has no distances, or not one per vertex — its cut was not measured for the band
+ * @throws when a vassal has no distances, or a level holds not one per vertex — its cut was not measured for the band
  */
 function writeBand(
   fill: IndexedFill,
   depth: number,
-  buffers: { bandDepth: Uint8Array; bandKm: Float32Array; realmKm: Float32Array },
+  buffers: { bandDepth: Uint8Array; bandKm: readonly Float32Array[] },
   at: number
 ): void {
   const count = Math.floor(fill.vertices.length / 2)
   // A sovereign measured wears its own band (depth nought, the dev's trial of 2026-11-09); a vassal must be measured.
-  if (fill.bandKm === undefined) {
+  const measured = fill.levelKm
+  if (measured === undefined) {
     if (depth > 0)
       throw new Error(
         `fill layer: a vassal of depth ${String(depth)} was cut without its band's distances`
       )
     // Unmeasured: deep inside, its colour whole — never a distance of nought, which would put it all in its band.
-    buffers.bandKm.fill(UNMEASURED_BAND_KM, at, at + count)
-    buffers.realmKm.fill(UNMEASURED_BAND_KM, at, at + count)
+    for (const level of buffers.bandKm) level.fill(UNMEASURED_BAND_KM, at, at + count)
     return
   }
-  if (fill.bandKm.length !== count)
-    throw new Error(
-      `fill layer: a polity's band holds ${String(fill.bandKm.length)} distances for ${String(count)} vertices`
-    )
   buffers.bandDepth.fill(depth, at, at + count)
-  buffers.bandKm.set(fill.bandKm, at)
-  // A polity alone in its realm: the realm's outline is its own.
-  buffers.realmKm.set(fill.realmKm ?? fill.bandKm, at)
+  // One level of distances per level of tints, exactly: a file or a cut of another depth is a defect, said — never a
+  // level laid with another level's distances, which would draw the band along the wrong edges (review QUAL-001).
+  if (measured.length !== buffers.bandKm.length)
+    throw new Error(
+      `fill layer: a polity's band holds ${String(measured.length)} levels for ${String(buffers.bandKm.length)} levels of tints`
+    )
+  buffers.bandKm.forEach((level, index) => {
+    const distances = measured[index]
+    if (distances?.length !== count)
+      throw new Error(
+        `fill layer: a polity's band holds ${String(distances?.length ?? 0)} distances for ${String(count)} vertices`
+      )
+    level.set(distances, at)
+  })
 }
 
 /**

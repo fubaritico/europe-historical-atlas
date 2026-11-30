@@ -1,3 +1,4 @@
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
 import { RIVER_DISPLAY, riverStrokeCss } from '@europe-historical-atlas/core/data/riverDisplay'
 
 import type { PaintStyle } from './painter'
@@ -29,13 +30,9 @@ export const CHROME_PAINT_STYLE: PaintStyle = {
   snapAnchorRadius: 2,
   // The stretch a retrace would replace: `--warn` (theme.css), the palette's one alert ink (2026-10-14).
   replacedStroke: '#c86a52',
-  // The atlas's border, from its political defaults (`atlas/src/devParams/political.ts`): a cream core inside
-  // a dark brown casing, because no single ink reads against every fill; the frontier is the casing alone.
-  borderCore: '#f3e7cd',
-  borderEdge: '#5c3a2e',
-  borderWidth: 1.4,
-  borderEdgeWidth: 3.2,
-  frontierWidth: 2.4,
+  // The atlas's three strokes, from the one definition both read (CARTO-602, the dev, 2026-11-30: *"exactement les
+  // mêmes règles … de frontières dans le cartographeur"*).
+  borders: BORDER_DISPLAY,
   // The atlas's political tint, at full strength — the dev's call, 2026-10-11, over the mockup's 70 %.
   fillBlend: 'overlay',
   // The shoreline reads darker than the terrain's own painted edge, so it stays legible over land and
@@ -88,9 +85,15 @@ export function inDevicePixels(style: PaintStyle, pixelRatio: number): PaintStyl
     pathWidth: style.pathWidth * pixelRatio,
     anchorRadius: style.anchorRadius * pixelRatio,
     snapAnchorRadius: style.snapAnchorRadius * pixelRatio,
-    borderWidth: style.borderWidth * pixelRatio,
-    borderEdgeWidth: style.borderEdgeWidth * pixelRatio,
-    frontierWidth: style.frontierWidth * pixelRatio,
+    borders: {
+      state: {
+        ...style.borders.state,
+        coreWidth: style.borders.state.coreWidth * pixelRatio,
+        edgeWidth: style.borders.state.edgeWidth * pixelRatio,
+      },
+      vassal: { ...style.borders.vassal, width: style.borders.vassal.width * pixelRatio },
+      frontier: { ...style.borders.frontier, width: style.borders.frontier.width * pixelRatio },
+    },
     coastWidth: style.coastWidth * pixelRatio,
     riverWidthMajor: style.riverWidthMajor * pixelRatio,
     riverWidthMinor: style.riverWidthMinor * pixelRatio,

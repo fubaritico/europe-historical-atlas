@@ -484,3 +484,15 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   too since 2026-11-26 (CARTO-498) — `CMS_API_KEY` in `packages/cartographer/.env` is read by nothing any more.
   **Severity: à savoir.**
   **Closed 2026-11-28 (CMS-592)**: the MCP is removed, replaced by `pnpm cms:batch`.
+
+- **A suzerain's band would run along a sub-vassal it still wears the colour of** (2026-11-09, ATLAS-398,
+  `core/pipeline/vassalBands`): a vassal's band is measured against its own outline, and a sub-vassal is carved out of
+  it — so at the level where the sub-vassal still wears its suzerain's colour, the suzerain's half-colour band would
+  outline it before its border shows. **No year has a sub-vassal** (1100 and 1200 measured the same day: depth 1 at
+  most). **Remedy the day one appears**: one distance per level — at level `L`, measured against the union of the
+  polities wearing the same colour (shared edges cancelled), mixed across levels as the tints are. **Severity: worth
+  knowing.**
+  **Closed 2026-11-30 by ATLAS-603**: 1200 has sub-vassals (Germany's duchies), and the band went missing on every
+  inner edge of a colour worn by several polities. Each vertex now carries, at every display level, its distance to
+  the outline of the polities wearing its colour there (`pipeline/vassalBands`, `fillShader`'s `kmAt`), the remedy
+  this entry named.

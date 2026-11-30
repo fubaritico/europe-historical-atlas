@@ -40,26 +40,29 @@ function square(u0: number, v0: number, side: number): FillRegion['rings'] {
   ]
 }
 
-/** A sovereign and its vassal side by side (one realm of two), a lone sovereign, and a tribe, unbanded. */
+/**
+ * A sovereign and its vassal side by side (one group of two at level 0, each its own at level 1), a lone sovereign, and a
+ * tribe, unbanded.
+ */
 const REGIONS: FillRegion[] = [
-  { rings: square(0.1, 0.1, 0.3), banded: true, realm: 'king' },
-  { rings: square(0.4, 0.1, 0.3), banded: true, realm: 'king' },
-  { rings: square(0.1, 0.6, 0.3), banded: true, realm: 'alone' },
+  { rings: square(0.1, 0.1, 0.3), banded: true, groups: ['king', 'king'] },
+  { rings: square(0.4, 0.1, 0.3), banded: true, groups: ['king', 'vassal'] },
+  { rings: square(0.1, 0.6, 0.3), banded: true, groups: ['alone', 'alone'] },
   { rings: square(0.6, 0.6, 0.3) },
 ]
 
 /**
- * The largest gap between two fills' distances, over every banded vertex.
+ * The largest gap between two fills' distances at one level, over every banded vertex.
  * @param a - one cut
  * @param b - the other
- * @param key - which distance
+ * @param level - the display level
  * @returns the gap, km
  */
-function widestGap(a: IndexedFill[], b: IndexedFill[], key: 'bandKm' | 'realmKm'): number {
+function widestGap(a: IndexedFill[], b: IndexedFill[], level: number): number {
   let gap = 0
   a.forEach((fill, index) => {
-    const own = fill[key] ?? fill.bandKm
-    const other = b[index]?.[key]
+    const own = fill.levelKm?.[level]
+    const other = b[index]?.levelKm?.[level]
     if (own === undefined || other === undefined) return
     own.forEach((km, i) => (gap = Math.max(gap, Math.abs(km - (other[i] ?? Number.NaN)))))
   })
@@ -85,13 +88,30 @@ function bakedThenRead(): ReturnType<typeof readBakedBands> {
 
 describe('the bands baked at the build', () => {
   describe('happy path', () => {
-    it('lays each vertex within half a step of what the cut measures, own and realm', () => {
+    it('lays each vertex within half a step of what the cut measures, at both levels', () => {
       const laid = cutYearFills(REGIONS, GRID, BAND, bakedThenRead())
       const halfStep = 0.5 / BAND_STEPS_PER_KM + 1e-6
       expect([
-        widestGap(measured(), laid, 'bandKm') <= halfStep,
-        widestGap(measured(), laid, 'realmKm') <= halfStep,
+        widestGap(measured(), laid, 0) <= halfStep,
+        widestGap(measured(), laid, 1) <= halfStep,
       ]).toEqual([true, true])
+    })
+
+    it('keeps every one of three levels through encode, read and apply', () => {
+      const three: FillRegion[] = [
+        { rings: square(0.1, 0.6, 0.3), banded: true, groups: ['empire', 'empire', 'empire'] },
+        { rings: square(0.1, 0.1, 0.3), banded: true, groups: ['empire', 'kingdom', 'west'] },
+        { rings: square(0.4, 0.1, 0.3), banded: true, groups: ['empire', 'kingdom', 'east'] },
+      ]
+      const exact = cutYearFills(three, GRID, BAND)
+      const read = readBakedBands(encodeBakedBands(exact, GRID).slice().buffer, 'bands.bin')
+      const laid = cutYearFills(three, GRID, BAND, read)
+      const halfStep = 0.5 / BAND_STEPS_PER_KM + 1e-6
+      expect([
+        read.levels.length,
+        laid.map((fill) => fill.levelKm?.length),
+        [0, 1, 2].map((level) => widestGap(exact, laid, level) <= halfStep),
+      ]).toEqual([3, [3, 3, 3], [true, true, true]])
     })
   })
 
@@ -103,11 +123,11 @@ describe('the bands baked at the build', () => {
       ])
     })
 
-    it('gives the lone sovereign its own distance as its realm’s, and leaves the tribe unmeasured', () => {
+    it('gives the lone sovereign the same distances at both levels, and leaves the tribe unmeasured', () => {
       const laid = cutYearFills(REGIONS, GRID, BAND, bakedThenRead())
       expect([
-        [...(laid[2]?.realmKm ?? [])].join() === [...(laid[2]?.bandKm ?? [])].join(),
-        laid[3]?.bandKm,
+        [...(laid[2]?.levelKm?.[1] ?? [])].join() === [...(laid[2]?.levelKm?.[0] ?? [])].join(),
+        laid[3]?.levelKm,
       ]).toEqual([true, undefined])
     })
   })
@@ -122,10 +142,10 @@ describe('the bands baked at the build', () => {
       const far: IndexedFill = {
         vertices: [0.5, 0.5],
         indices: [],
-        bandKm: new Float32Array([-1e6]),
+        levelKm: [new Float32Array([-1e6]), new Float32Array([1e6])],
       } as unknown as IndexedFill
       const read = readBakedBands(encodeBakedBands([far], GRID).slice().buffer, 'bands.bin')
-      expect([read.own[0], read.realm[0]]).toEqual([-127, -127])
+      expect(read.levels.map((level) => level[0])).toEqual([-127, 127])
     })
   })
 
@@ -157,12 +177,12 @@ describe('the bands baked at the build', () => {
       const exact = cutYearFills(moved, GRID, BAND)
       // The moved polity measured here to the float, the others laid from the file to the step.
       const fromFile = (index: number): boolean =>
-        [...(laid[index]?.bandKm ?? [])].every(
+        [...(laid[index]?.levelKm?.[0] ?? [])].every(
           (km) => Math.abs(km * BAND_STEPS_PER_KM - Math.round(km * BAND_STEPS_PER_KM)) < 1e-4
         )
       expect([
         [0, 1, 2].map(fromFile),
-        widestGap(exact, laid, 'bandKm') <= 0.5 / BAND_STEPS_PER_KM + 1e-6,
+        widestGap(exact, laid, 0) <= 0.5 / BAND_STEPS_PER_KM + 1e-6,
         warn.mock.calls.map(([message]) => String(message)),
       ]).toEqual([
         [true, true, false],
@@ -174,7 +194,11 @@ describe('the bands baked at the build', () => {
     })
 
     it('refuses to write a distance that is not a number', () => {
-      const broken = { vertices: [0.5, 0.5], indices: [], bandKm: new Float32Array([Number.NaN]) }
+      const broken = {
+        vertices: [0.5, 0.5],
+        indices: [],
+        levelKm: [new Float32Array([Number.NaN])],
+      }
       expect(() => encodeBakedBands([broken as unknown as IndexedFill], GRID)).toThrow(
         /not a number/
       )
@@ -188,9 +212,11 @@ describe('the bands baked at the build', () => {
       otherVersion[4] = 9
       const otherSteps = good.slice()
       otherSteps[5] = 2
+      const noLevel = good.slice()
+      noLevel[6] = 0
       const cut = good.slice(0, good.length - 1)
       expect(
-        [new Uint8Array(3), otherMagic, otherVersion, otherSteps, cut].map((bytes) => {
+        [new Uint8Array(3), otherMagic, otherVersion, otherSteps, noLevel, cut].map((bytes) => {
           try {
             readBakedBands(bytes.buffer, 'bands.bin')
             return 'read'
@@ -204,8 +230,9 @@ describe('the bands baked at the build', () => {
       ).toEqual([
         '3 bytes',
         'not opened by EHAB',
-        'version 9, 2 expected',
+        'version 9, 3 expected',
         '2 steps a km, 3 expected',
+        'no level',
         `${String(good.length - 1)} bytes for 4 polities and ${String((good.length - 24 - 32) / 2)} vertices`,
       ])
     })

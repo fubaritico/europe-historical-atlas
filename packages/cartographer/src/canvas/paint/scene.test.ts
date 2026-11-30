@@ -533,6 +533,7 @@ describe('tribes in the scene', () => {
       expect(kept).toHaveLength(2)
       expect(kept[0]?.hand).toEqual({ pattern: 'solid', cased: false, weight: 1 })
       expect(kept[0]?.layer).toBe('unclaimed')
+      expect(kept[0]?.kind).toBe('frontier')
     })
 
     it('drops the border between two tribes side by side', () => {
@@ -582,6 +583,43 @@ describe('tribes in the scene', () => {
     })
   })
 })
+// CARTO-602: each border drawn as the atlas draws its kind — between states, between vassals, the frontier.
+describe('projectedBorders — the kind of each border', () => {
+  const anchors = projectAnchors(sharedBorderDocument().anchors, FRAME, NATIVE)
+  const kindOf = (relation: DerivedBorder['relation']) =>
+    projectedBorders([{ ...border(['fr-couronne', 'hre']), relation }], anchors, new Set())[0]?.kind
+
+  describe('happy path', () => {
+    it('gives a border between two sovereigns the kind of a border between states', () => {
+      expect(kindOf('sovereign')).toBe('state')
+    })
+  })
+
+  describe('variants', () => {
+    it('gives a vassal’s border with its lord, and a co-vassal’s with its peer, the kind between vassals', () => {
+      expect([kindOf('vassal'), kindOf('co-vassal')]).toEqual(['vassal', 'vassal'])
+    })
+
+    it('gives a border against unclaimed ground the frontier’s kind, on the unclaimed layer', () => {
+      const [projected] = projectedBorders(
+        [{ ...border(['fr-couronne']), relation: 'unclaimed' }],
+        anchors,
+        new Set()
+      )
+      expect([projected?.kind, projected?.layer]).toEqual(['frontier', 'unclaimed'])
+    })
+  })
+
+  // L3/L4: N/A — a relation is one of the union's five; the compiler holds the rest.
+
+  describe('edge cases', () => {
+    // Its hand draws nothing (`paintBorders`); the kind is only what a stroke would be.
+    it('gives a coastline the kind of a border between states', () => {
+      expect(kindOf('coastline')).toBe('state')
+    })
+  })
+})
+
 /**
  * The shared-border fixture, the Empire given ids.
  * @param ids - the Empire's Wikidata id and CMS number

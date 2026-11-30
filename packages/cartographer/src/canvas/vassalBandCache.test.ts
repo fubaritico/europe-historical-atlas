@@ -35,16 +35,31 @@ function counting(): {
   return { cache: createVassalBandCache(TEST_BACKDROP_FRAME, toImage), toImage }
 }
 
+/**
+ * A document's claim of a polity.
+ * @param doc - the document
+ * @param polity - the polity's id
+ * @returns its claim
+ */
+function claimOf(doc: YearDocument, polity: string): YearDocument['claims'][number] {
+  const claim = doc.claims.find((each) => each.polity === polity)
+  if (claim === undefined) throw new Error(`test: the claim of ${polity}`)
+  return claim
+}
+
 describe('createVassalBandCache', () => {
   describe('happy path', () => {
-    it('makes one image per vassal claim, by the claim it fills', () => {
+    // CARTO-602: every polity filled is banded, the sovereign as the vassal.
+    it('makes one image per claim of a polity filled, by the claim it fills', () => {
       const { cache, toImage } = counting()
       const doc = withVassal()
       const bands = cache.bandsOf(doc, 1, COLOURS)
-      const claim = doc.claims.find((each) => each.polity === 'hre')
-      if (claim === undefined) throw new Error('test: the vassal’s claim')
-      expect([...bands.keys()]).toEqual([claim])
-      expect(bands.get(claim)?.box).toEqual(toImage.mock.calls[0]?.[0].box)
+      expect(new Set(bands.keys())).toEqual(
+        new Set([claimOf(doc, 'fr-couronne'), claimOf(doc, 'hre')])
+      )
+      const boxes = toImage.mock.calls.map(([raster]) => raster.box)
+      expect(boxes).toContainEqual(bands.get(claimOf(doc, 'hre'))?.box)
+      expect(boxes).toContainEqual(bands.get(claimOf(doc, 'fr-couronne'))?.box)
     })
   })
 
@@ -55,26 +70,28 @@ describe('createVassalBandCache', () => {
       const first = cache.bandsOf(doc, 4, COLOURS)
       for (let repaint = 0; repaint < 5; repaint++)
         expect(cache.bandsOf(doc, 4, COLOURS)).toBe(first)
-      expect(toImage).toHaveBeenCalledTimes(1)
-    })
-
-    // An edit elsewhere must not measure the vassal again. Anchor 0 is France's alone.
-    it('reuses the image when the edit touched nothing the vassal reads, and makes it again when it did', () => {
-      const { cache, toImage } = counting()
-      const doc = withVassal()
-      const claim = doc.claims.find((each) => each.polity === 'hre')
-      if (claim === undefined) throw new Error('test: the vassal’s claim')
-      const first = cache.bandsOf(doc, 4, COLOURS).get(claim)
-      moveAnchors(doc, [{ index: 0, to: [-0.5, 48] }])
-      expect(cache.bandsOf(doc, 5, COLOURS).get(claim)).toBe(first)
-      expect(toImage).toHaveBeenCalledTimes(1)
-      // Anchor 4 is the Empire's eastern corner.
-      moveAnchors(doc, [{ index: 4, to: [4.5, 48] }])
-      expect(cache.bandsOf(doc, 6, COLOURS).get(claim)).not.toBe(first)
       expect(toImage).toHaveBeenCalledTimes(2)
     })
 
-    it('makes the image again when the vassal’s colour changes', () => {
+    // An edit elsewhere must not measure the vassal again. Anchor 0 is France's alone.
+    it('reuses the image when the edit touched nothing the polity reads, and makes it again when it did', () => {
+      const { cache, toImage } = counting()
+      const doc = withVassal()
+      const claim = claimOf(doc, 'hre')
+      const first = cache.bandsOf(doc, 4, COLOURS).get(claim)
+      expect(toImage).toHaveBeenCalledTimes(2)
+      moveAnchors(doc, [{ index: 0, to: [-0.5, 48] }])
+      expect(cache.bandsOf(doc, 5, COLOURS).get(claim)).toBe(first)
+      // France's own band, measured again: the one image made.
+      expect(toImage).toHaveBeenCalledTimes(3)
+      // Anchor 4 is the Empire's eastern corner.
+      moveAnchors(doc, [{ index: 4, to: [4.5, 48] }])
+      expect(cache.bandsOf(doc, 6, COLOURS).get(claim)).not.toBe(first)
+      expect(toImage).toHaveBeenCalledTimes(4)
+    })
+
+    // The raster is a grey since CARTO-602: a colour changed leaves every band as it was.
+    it('keeps the images when only a polity’s colour changes', () => {
       const { cache, toImage } = counting()
       const doc = withVassal()
       cache.bandsOf(doc, 1, COLOURS)
@@ -84,9 +101,11 @@ describe('createVassalBandCache', () => {
   })
 
   describe('managed errors', () => {
-    it('answers an empty map for a year with no vassal', () => {
+    it('answers an empty map for a year whose polities are all tribes', () => {
       const { cache, toImage } = counting()
-      expect(cache.bandsOf(sharedBorderDocument(), 1, COLOURS).size).toBe(0)
+      const doc = sharedBorderDocument()
+      for (const polity of doc.polities) polity.rank = 'tribe'
+      expect(cache.bandsOf(doc, 1, COLOURS).size).toBe(0)
       expect(toImage).not.toHaveBeenCalled()
     })
   })
@@ -105,13 +124,18 @@ describe('createVassalBandCache', () => {
   })
 
   describe('edge cases', () => {
-    it('drops the band of a vassal made sovereign again', () => {
-      const { cache } = counting()
+    // Its look changes with its suzerain, so its image does.
+    it('makes a new band for a vassal made sovereign again', () => {
+      const { cache, toImage } = counting()
       const doc = withVassal()
-      expect(cache.bandsOf(doc, 1, COLOURS).size).toBe(1)
+      const claim = claimOf(doc, 'hre')
+      const asVassal = cache.bandsOf(doc, 1, COLOURS).get(claim)
       const hre = doc.polities.find((polity) => polity.id === 'hre')
       if (hre) hre.suzerain = null
-      expect(cache.bandsOf(doc, 2, COLOURS).size).toBe(0)
+      const bands = cache.bandsOf(doc, 2, COLOURS)
+      expect(bands.size).toBe(2)
+      expect(bands.get(claim)).not.toBe(asVassal)
+      expect(toImage).toHaveBeenCalledTimes(3)
     })
   })
 })

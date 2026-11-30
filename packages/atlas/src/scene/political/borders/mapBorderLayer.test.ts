@@ -113,7 +113,7 @@ describe('borderStrokeStyle', () => {
     it('draws the vassals’ border black, 1 px wide, at a twentieth of its opacity', () => {
       const style = borderStrokeStyle(createDevState())
       expect([style.vassalColor, style.vassalWidth, style.vassalOpacity]).toEqual([
-        VASSAL_BORDER.colour,
+        VASSAL_BORDER.color,
         VASSAL_BORDER.width,
         VASSAL_BORDER.opacity,
       ])

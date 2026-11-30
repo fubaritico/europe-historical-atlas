@@ -12,6 +12,7 @@ import type { Rect } from '../../geometry/marquee'
 import type { LayerSetting, LayerSettings } from '../../state/layersSlice'
 import type { Box } from '../../viewport/culling'
 import type { PixelSize, Point } from '../../viewport/viewport'
+import type { BorderDisplay } from '@europe-historical-atlas/core/data/borderDisplay'
 import type { BorderHand } from '@europe-historical-atlas/core/data/borderHands'
 
 /**
@@ -94,9 +95,9 @@ export interface Painter2D {
    * `pointermove` of a pan.
    */
   setTransform: (a: number, b: number, c: number, d: number, e: number, f: number) => void
-  /** The dash pattern of what is stroked next — the dotted and dashed hands of a border. */
+  /** The dash pattern of what is stroked next — the dashed hands of a border between states. */
   setLineDash: (segments: number[]) => void
-  /** How a stroke ends — round, so a dotted hand reads as dots. */
+  /** How a stroke ends — round, so a dash and a joint end soft. */
   lineCap: CanvasLineCap
   /** The face text is written in — a city's name (CARTO-193). */
   font: string
@@ -113,6 +114,9 @@ export interface Painter2D {
   /** Pop it. */
   restore: () => void
 }
+
+/** Which of the atlas's three strokes a border takes (CARTO-602). */
+export type BorderKind = 'state' | 'vassal' | 'frontier'
 
 /**
  * Every colour and size the painter uses, injected.
@@ -138,16 +142,11 @@ export interface PaintStyle extends CityStyle {
   snapAnchorRadius: number
   /** The stretch ⟨retrace⟩ would replace, dashed — the palette's alert ink, `--warn`. */
   replacedStroke: string
-  /** A border's light core — the atlas's. */
-  borderCore: string
-  /** A border's dark casing, and the frontier's one stroke — the atlas's. */
-  borderEdge: string
-  /** The core's width in screen pixels. */
-  borderWidth: number
-  /** The casing's width in screen pixels, wider than the core so it shows either side. */
-  borderEdgeWidth: number
-  /** The frontier's width, against ground nobody claims, in screen pixels. */
-  frontierWidth: number
+  /**
+   * The borders' three strokes — between states, between vassals, the frontier — as the atlas draws them at its
+   * closest zoom (core's `BORDER_DISPLAY`, CARTO-602), widths in screen pixels.
+   */
+  borders: BorderDisplay
   /**
    * How a polity's fill combines with the relief under it: `overlay`, at full strength — the atlas's own
    * `politicalMode` (`core/pipeline/terrainOptions.ts`), whose formula in `terrainCompose.ts` is the
@@ -231,10 +230,16 @@ export interface CanvasScene {
   /** Every anchor, projected, parallel to the document's own table. */
   anchors: readonly Point[]
   /**
-   * The borders, each a run of projected anchors and the hand it is drawn in (`core/editor/borderHands`) —
-   * derived from the shared anchors, never drawn by hand.
+   * The borders, each a run of projected anchors, the hand it is drawn in (`core/editor/borderHands`) and which of the
+   * atlas's three strokes it takes — derived from the shared anchors, never drawn by hand.
    */
-  borders: readonly { points: readonly Point[]; hand: BorderHand; layer: 'borders' | 'unclaimed' }[]
+  borders: readonly {
+    points: readonly Point[]
+    hand: BorderHand
+    /** Which stroke: between states, between vassals, or the frontier against unclaimed ground (CARTO-602). */
+    kind: BorderKind
+    layer: 'borders' | 'unclaimed'
+  }[]
   /** What `{Layers}` shows, and how opaque — read by the painter, decided by the author. */
   layers: LayerSettings
   /** Which anchors get a handle drawn, by index — the drawing target's, under a tool that acts on them. */
@@ -351,15 +356,14 @@ function layerAlpha(ctx: Painter2D, setting: LayerSetting): boolean {
 }
 
 /**
- * The dash pattern of a hand, scaled to the stroke it dresses.
+ * The dash pattern of a hand, scaled to the stroke it dresses — a dotted hand dashed, as the atlas draws it
+ * (`data/atlasBorders`, which has no dot pattern; CARTO-602).
  * @param pattern - the hand's pattern
  * @param width - the stroke's width
  * @returns the segments for `setLineDash`; empty for a continuous line
  */
 function dashOf(pattern: BorderHand['pattern'], width: number): number[] {
-  if (pattern === 'dotted') return [0.1, width * 2.5]
-  if (pattern === 'dashed') return [width * 6, width * 3]
-  return []
+  return pattern === 'dashed' || pattern === 'dotted' ? [width * 6, width * 3] : []
 }
 
 /**
@@ -394,37 +398,41 @@ function paintTribeFeathers(ctx: Painter2D, scene: CanvasScene, style: PaintStyl
 }
 
 /**
- * Draw the borders, each in its hand: a light core inside a dark casing, as the atlas draws them, or one
- * dark stroke for a frontier against unclaimed ground; dotted or dashed as the hand says; doubled by a thin
- * casing line down the middle of the core. A coast draws nothing — the coastline is there already.
+ * Draw the borders as the atlas draws them at its closest zoom (CARTO-602, the dev, 2026-11-30: *"exactement les mêmes
+ * règles … de frontières"*): between states a light core inside a dark casing, faint, dashed where the hand is dotted
+ * or dashed as the atlas dashes it, doubled by a thin casing line down the core; between vassals one thin black line,
+ * barely there — their bands part them, no dotted hand any more; against unclaimed ground the frontier's one brown
+ * stroke. A coast draws nothing — the coastline is there already. Each stroke's opacity is laid under the layer's.
  * @param ctx - the context to draw into
  * @param scene - what to draw
  * @param style - the colours and sizes
  */
 function paintBorders(ctx: Painter2D, scene: CanvasScene, style: PaintStyle): void {
   ctx.lineCap = 'round'
-  for (const { points, hand, layer } of scene.borders) {
+  const { state, vassal, frontier } = style.borders
+  for (const { points, hand, kind, layer } of scene.borders) {
     if (hand.pattern === 'none' || !layerAlpha(ctx, scene.layers[layer])) continue
-    if (!hand.cased) {
-      const width = style.frontierWidth * hand.weight
-      ctx.setLineDash(dashOf(hand.pattern, width))
-      ctx.strokeStyle = style.borderEdge
-      ctx.lineWidth = width
+    const layerOpacity = ctx.globalAlpha
+    if (kind !== 'state') {
+      const line = kind === 'vassal' ? vassal : frontier
+      ctx.globalAlpha = layerOpacity * line.opacity
+      ctx.setLineDash([])
+      ctx.strokeStyle = line.color
+      ctx.lineWidth = line.width
       strokeRun(ctx, points)
       continue
     }
-    const edge = style.borderEdgeWidth * hand.weight
-    const core = style.borderWidth * hand.weight
-    ctx.setLineDash(dashOf(hand.pattern, edge))
-    ctx.strokeStyle = style.borderEdge
-    ctx.lineWidth = edge
+    ctx.globalAlpha = layerOpacity * state.opacity
+    ctx.setLineDash(dashOf(hand.pattern, state.edgeWidth))
+    ctx.strokeStyle = state.edgeColor
+    ctx.lineWidth = state.edgeWidth
     strokeRun(ctx, points)
-    ctx.strokeStyle = style.borderCore
-    ctx.lineWidth = core
+    ctx.strokeStyle = state.coreColor
+    ctx.lineWidth = state.coreWidth
     strokeRun(ctx, points)
     if (hand.pattern === 'double') {
-      ctx.strokeStyle = style.borderEdge
-      ctx.lineWidth = core / 3
+      ctx.strokeStyle = state.edgeColor
+      ctx.lineWidth = state.coreWidth / 3
       strokeRun(ctx, points)
     }
   }
@@ -555,15 +563,15 @@ function paintFills(ctx: Painter2D, scene: CanvasScene, style: PaintStyle): void
     ctx.fillStyle = fill.colour
     ctx.beginPath()
     for (const ring of fill.rings) addRingToPath(ctx, ring)
-    if (fill.band === undefined) {
-      ctx.fill('evenodd')
-      continue
-    }
-    // A vassal's band: its image, clipped by its own outline so the fill's edge stays the vector's (ATLAS-398). The
-    // state is saved after the blend and the opacity were set, so the restore leaves them for the next fill.
+    ctx.fill('evenodd')
+    if (fill.band === undefined) continue
+    // Its band (ATLAS-398, CARTO-602): a grey image multiplied over the blended fill — the blend darkened, as the
+    // atlas's shader does — clipped by its own outline so the fill's edge stays the vector's. The state is saved after
+    // the blend and the opacity were set, so the restore leaves them for the next fill.
     const { image, rect } = fill.band
     ctx.save()
     ctx.clip('evenodd')
+    ctx.globalCompositeOperation = 'multiply'
     ctx.drawImage(image, rect.x, rect.y, rect.width, rect.height)
     ctx.restore()
   }

@@ -1,7 +1,7 @@
 /**
  * **The bands' distances computed at the site's build** (ATLAS-407, the dev, 2026-11-10): every banded vertex's signed
- * distance to its polity's outline and to its realm's — what the fill shader draws the sovereigns', the vassals' and the
- * realm's bands from — measured once by the build rather than at each opening of a map, where it cost 0.8 to 1.6 s
+ * distance, at every display level, to the outline of the colour it wears there (ATLAS-603) — what the fill shader draws
+ * the bands from — measured once by the build rather than at each opening of a map, where it cost 0.8 to 1.6 s
  * (`files/plans/atlas/band-distances-at-build.md`).
  *
  * **One byte a distance, in steps of a third of a kilometre**, clamped to ±127 steps (±42⅓ km, past `BAND_REACH_KM`):
@@ -21,9 +21,10 @@
  * **No fallback for a file** (the dev, 2026-11-10: *"why would the file be missing?"*): the built site always has it, the
  * dev server never reads it and measures as before. A file for another grid or another count of polities is refused.
  *
- * Layout, little-endian: `EHAB`, the version (a byte), the steps per km (a byte), two bytes of nought, the grid's cells
- * across and down, the count of polities and of distances (four `uint32`); then each polity's count of vertices and print
- * (two `uint32`); then every own distance, then every realm distance (`int8` each), the polities in turn.
+ * Layout, little-endian: `EHAB`, the version (a byte), the steps per km (a byte), the count of levels (a byte), a byte
+ * of nought, the grid's cells across and down, the count of polities and of distances a level (four `uint32`); then each
+ * polity's count of vertices and print (two `uint32`); then each level's distances in turn, level 0 first (`int8` each),
+ * the polities in turn within a level.
  */
 
 import type { FillGrid } from './fillTriangles'
@@ -33,7 +34,7 @@ import type { IndexedFill } from './indexFill'
 export const BAKED_BANDS_FILE = 'bands.bin'
 
 /** The format's version: a file of another one is refused. */
-export const BAKED_BANDS_VERSION = 2
+export const BAKED_BANDS_VERSION = 3
 
 /** How many steps a kilometre is cut into — a step is a third of a kilometre. */
 export const BAND_STEPS_PER_KM = 3
@@ -70,15 +71,13 @@ export interface BakedBands {
   readonly grid: FillGrid
   /** Each region's entry, in the regions' order. */
   readonly polities: readonly BakedPolity[]
-  /** Every banded vertex's distance to its own outline, in steps, the polities in turn. */
-  readonly own: Int8Array
-  /** Every banded vertex's distance to its realm's outline, in steps — its own outline's for a polity alone in its realm. */
-  readonly realm: Int8Array
+  /** One run per display level, level 0 first: every banded vertex's distance there, in steps, the polities in turn. */
+  readonly levels: readonly Int8Array[]
 }
 
 /** A year's fills with the build's distances laid, and the polities whose cut did not match. */
 export interface LaidBands {
-  /** The fills, each matching banded polity's with its `bandKm` and `realmKm`; the others as they came. */
+  /** The fills, each matching banded polity's with its `levelKm`; the others as they came. */
   readonly fills: IndexedFill[]
   /** The indices of the banded polities whose cut differs from the build's — to be measured on the page. */
   readonly unmatched: number[]
@@ -118,32 +117,38 @@ function toSteps(km: number): number {
 }
 
 /**
+ * How many vertices of a fill carry distances.
+ * @param fill - the fill
+ * @returns its count of vertices when it is measured, nought otherwise
+ */
+function measuredCount(fill: IndexedFill): number {
+  return fill.levelKm === undefined ? 0 : Math.floor(fill.vertices.length / 2)
+}
+
+/**
  * Write a fill's distances in steps, from a place in the file's runs.
  * @param fill - the fill, its distances measured or none
- * @param runs - the own and the realm distances of the whole file
- * @param runs.own - every own distance, in steps
- * @param runs.realm - every realm distance, in steps
+ * @param runs - each level's distances of the whole file
  * @param at - where the fill's run starts
  * @returns where the next fill's starts
- * @throws when a distance is not a number — a broken measure, never written as a plausible one
+ * @throws when a distance is not a number, or a level is missing — a broken measure, never written as a plausible one
  */
-function writeDistances(
-  fill: IndexedFill,
-  runs: { own: Int8Array; realm: Int8Array },
-  at: number
-): number {
-  const { bandKm, realmKm } = fill
-  if (bandKm === undefined) return at
-  for (let i = 0; i < bandKm.length; i++) {
-    // Indices the loop keeps in range (`noUncheckedIndexedAccess`): the `NaN` stands in for nothing, it is refused.
-    const ownKm = bandKm[i] ?? Number.NaN
-    const realmOf = realmKm === undefined ? ownKm : (realmKm[i] ?? Number.NaN)
-    if (Number.isNaN(ownKm) || Number.isNaN(realmOf))
-      throw new Error(`baked bands: vertex ${String(at + i)} has a distance that is not a number`)
-    runs.own[at + i] = toSteps(ownKm)
-    runs.realm[at + i] = toSteps(realmOf)
-  }
-  return at + bandKm.length
+function writeDistances(fill: IndexedFill, runs: readonly Int8Array[], at: number): number {
+  const count = measuredCount(fill)
+  if (count === 0) return at
+  runs.forEach((run, level) => {
+    const distances = fill.levelKm?.[level]
+    if (distances?.length !== count)
+      throw new Error(`baked bands: a polity has no distances at level ${String(level)}`)
+    for (let i = 0; i < count; i++) {
+      // Indices the loop keeps in range (`noUncheckedIndexedAccess`): the `NaN` stands in for nothing, it is refused.
+      const km = distances[i] ?? Number.NaN
+      if (Number.isNaN(km))
+        throw new Error(`baked bands: vertex ${String(at + i)} has a distance that is not a number`)
+      run[at + i] = toSteps(km)
+    }
+  })
+  return at + count
 }
 
 /**
@@ -154,25 +159,29 @@ function writeDistances(
  * @throws when a distance is not a number — a broken measure, never written as a plausible one
  */
 export function encodeBakedBands(fills: readonly IndexedFill[], grid: FillGrid): Uint8Array {
-  const total = fills.reduce((sum, fill) => sum + (fill.bandKm?.length ?? 0), 0)
+  const total = fills.reduce((sum, fill) => sum + measuredCount(fill), 0)
+  const depth = Math.max(1, ...fills.map((fill) => fill.levelKm?.length ?? 1))
   const start = HEADER_BYTES + POLITY_BYTES * fills.length
-  const bytes = new Uint8Array(start + 2 * total)
+  const bytes = new Uint8Array(start + depth * total)
   const view = new DataView(bytes.buffer)
   bytes.set(MAGIC, 0)
   view.setUint8(4, BAKED_BANDS_VERSION)
   view.setUint8(5, BAND_STEPS_PER_KM)
+  view.setUint8(6, depth)
   view.setUint32(8, grid.segX, true)
   view.setUint32(12, grid.segY, true)
   view.setUint32(16, fills.length, true)
   view.setUint32(20, total, true)
-  const own = new Int8Array(bytes.buffer, start, total)
-  const realm = new Int8Array(bytes.buffer, start + total, total)
+  const runs = Array.from(
+    { length: depth },
+    (_, level) => new Int8Array(bytes.buffer, start + level * total, total)
+  )
   let at = 0
   fills.forEach((fill, index) => {
     const entry = HEADER_BYTES + POLITY_BYTES * index
-    view.setUint32(entry, fill.bandKm?.length ?? 0, true)
-    view.setUint32(entry + 4, fill.bandKm === undefined ? 0 : vertexPrint(fill), true)
-    at = writeDistances(fill, { own, realm }, at)
+    view.setUint32(entry, measuredCount(fill), true)
+    view.setUint32(entry + 4, fill.levelKm === undefined ? 0 : vertexPrint(fill), true)
+    at = writeDistances(fill, runs, at)
   })
   return bytes
 }
@@ -194,10 +203,12 @@ export function readBakedBands(buffer: ArrayBuffer, where: string): BakedBands {
     throw refuse(`version ${String(view.getUint8(4))}, ${String(BAKED_BANDS_VERSION)} expected`)
   if (view.getUint8(5) !== BAND_STEPS_PER_KM)
     throw refuse(`${String(view.getUint8(5))} steps a km, ${String(BAND_STEPS_PER_KM)} expected`)
+  const depth = view.getUint8(6)
+  if (depth === 0) throw refuse('no level')
   const regions = view.getUint32(16, true)
   const total = view.getUint32(20, true)
   const start = HEADER_BYTES + POLITY_BYTES * regions
-  if (buffer.byteLength !== start + 2 * total)
+  if (buffer.byteLength !== start + depth * total)
     throw refuse(
       `${String(buffer.byteLength)} bytes for ${String(regions)} polities and ${String(total)} vertices`
     )
@@ -210,8 +221,10 @@ export function readBakedBands(buffer: ArrayBuffer, where: string): BakedBands {
   return {
     grid: { segX: view.getUint32(8, true), segY: view.getUint32(12, true) },
     polities,
-    own: new Int8Array(buffer, start, total),
-    realm: new Int8Array(buffer, start + total, total),
+    levels: Array.from(
+      { length: depth },
+      (_, level) => new Int8Array(buffer, start + level * total, total)
+    ),
   }
 }
 
@@ -222,7 +235,7 @@ export function readBakedBands(buffer: ArrayBuffer, where: string): BakedBands {
  * @param regions - the regions, saying which wear a band (`FillRegion`, read for its flag alone)
  * @param grid - the grid the fills were cut on
  * @param baked - the year's distances
- * @returns the fills, a matching banded one with its `bandKm` and `realmKm`, and the banded polities that did not match
+ * @returns the fills, a matching banded one with its `levelKm`, and the banded polities that did not match
  * @throws when the file was written for another grid or another count of polities — not a rounding but another map, a
  *   defect said before a distance is laid anywhere
  */
@@ -253,14 +266,13 @@ export function applyBakedBands(
       unmatched.push(index)
       return fill
     }
-    const bandKm = new Float32Array(count)
-    const realmKm = new Float32Array(count)
-    for (let i = 0; i < count; i++) {
+    const levelKm = baked.levels.map((run) => {
+      const km = new Float32Array(count)
       // `from + i` stays within the polity's own run, its count checked against the file's total on reading.
-      bandKm[i] = (baked.own[from + i] ?? Number.NaN) / BAND_STEPS_PER_KM
-      realmKm[i] = (baked.realm[from + i] ?? Number.NaN) / BAND_STEPS_PER_KM
-    }
-    return { ...fill, bandKm, realmKm }
+      for (let i = 0; i < count; i++) km[i] = (run[from + i] ?? Number.NaN) / BAND_STEPS_PER_KM
+      return km
+    })
+    return { ...fill, levelKm }
   })
   return { fills: laid, unmatched }
 }

@@ -142,6 +142,7 @@ describe('createMapPipeline', () => {
         FR('phaseBake'),
         FR('phaseRelief'),
         FR('loadingYear', { year: '1100' }),
+        FR('phaseOverlaps'),
         FR('phaseCut'),
         FR('phaseBorders'),
         FR('phaseNames'),
@@ -446,9 +447,12 @@ describe('createMapPipeline', () => {
       ]).toEqual([true, false, 1])
       const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
         unknown,
-        { bandDepth: Uint8Array; bandKm: Float32Array },
+        { bandDepth: Uint8Array; bandKm: Float32Array[] },
       ]
-      const banded = Array.from(arrays.bandKm).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
+      // Every level's distances of the vassal's vertices (ATLAS-603).
+      const banded = arrays.bandKm.flatMap((level) =>
+        Array.from(level).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
+      )
       expect(banded.length > 0 && banded.some((km) => km !== 0)).toBe(true)
     })
 
@@ -472,7 +476,7 @@ describe('createMapPipeline', () => {
         'bands.bin'
       )
       // Distances no measure would give — 20 steps everywhere — so the arrays can only have them from the file.
-      const baked = { ...read, own: read.own.fill(-20), realm: read.realm.fill(-20) }
+      const baked = { ...read, levels: read.levels.map((level) => level.fill(-20)) }
       const { deps, pipeline } = build({
         assets: fakeAssets({
           regions: { load: () => Promise.resolve(VASSAL_YEAR) },
@@ -482,9 +486,12 @@ describe('createMapPipeline', () => {
       await pipeline.start()
       const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
         unknown,
-        { bandDepth: Uint8Array; bandKm: Float32Array },
+        { bandDepth: Uint8Array; bandKm: Float32Array[] },
       ]
-      const banded = Array.from(arrays.bandKm).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
+      // Every level's distances of the vassal's vertices (ATLAS-603).
+      const banded = arrays.bandKm.flatMap((level) =>
+        Array.from(level).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
+      )
       expect([
         lay.mock.calls[1]?.[0].bakedBands,
         banded.length > 0 && banded.every((km) => km === Math.fround(-20 / 3)),

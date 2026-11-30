@@ -183,6 +183,8 @@ export const bandedPolities = (): FillGeometry['fills'] => {
           ],
         ],
         banded: true,
+        // Its colour at the two levels of the tints: its lord's, then its own (ATLAS-603) — alone at both here.
+        groups: ['lord', 'vassal'],
       },
     ],
     { bounds: META.bbox, reachKm: VASSAL_BAND_REACH_KM }

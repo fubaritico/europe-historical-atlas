@@ -1,13 +1,18 @@
 /**
- * A year's fills cut on the relief's grid, **each filled polity's vertices carrying their signed distance to its own
- * outline** — what the atlas's fill shader turns into the bands (ATLAS-398, `data/vassalBand`) — **and to its realm's**,
- * its sovereign and every vassal under it together, for the band the realm wears from afar (the dev's trial of 2026-11-09).
+ * A year's fills cut on the relief's grid, **each filled polity's vertices carrying, at every display level, their signed
+ * distance to the outline of the colour they wear there** — what the atlas's fill shader turns into the bands
+ * (ATLAS-398, `data/vassalBand`). At a level, the polities wearing one colour — a suzerain's, its vassals in it — are
+ * measured against their outline together, the limits between them cancelled: **a band runs along every edge of colour
+ * the screen shows, and along no other** (ATLAS-603, the dev, 2026-11-30: *"il faut afficher les bandes partout … tu te
+ * bases sur le zoom"*). Before, a polity was measured against its own outline and its realm's only, so a kingdom made of
+ * its duchies (Germany in 1200) wore no band on its inner edges at the level that shows it.
  *
  * **Measured once per vertex, here, not per frame** — as a tribe's distance is (`tribePatches`). **Every filled polity is
  * measured** since the trial: the sovereigns wear a band too (`banded` means measured); a tribe is not filled, and is
- * not. **Against the region's own rings** — one claim, one region — so a vassal's band runs along
- * every edge of its ground: against its suzerain, against a foreign realm and along the sea, as Illustrator's inner
- * offset runs along the whole path.
+ * not. **At a level where a region wears its own colour, against its own rings** — one claim, one region — so its band
+ * runs along every edge of its ground: against its suzerain, against a foreign realm and along the sea, as
+ * Illustrator's inner offset runs along the whole path; **where it wears a suzerain's, against the union** of the
+ * regions wearing that colour, the limits between them cancelled.
  *
  * **Between two vertices the distance is interpolated** by the GPU, so the band's inner edge follows the true one to
  * within the straightness of a relief cell — the accuracy a tribe's band already has.
@@ -15,6 +20,7 @@
 
 import polygonClipping from 'polygon-clipping'
 
+import { homageLevels } from '../data/homageLevels'
 import { unfilledIds } from '../data/tribes'
 import { BAND_REACH_KM } from '../data/vassalBand'
 import { signedDistanceField } from '../geo/signedDistance'
@@ -35,13 +41,14 @@ import type { Polygon } from 'polygon-clipping'
 export interface FillRegion {
   /** The rings. */
   readonly rings: readonly (readonly UvPoint[])[]
-  /** Whether it wears the vassals' band (`data/vassalBand`), its vertices then measured; absent, it does not. */
+  /** Whether it wears a band (`data/vassalBand`), its vertices then measured; absent, it does not. */
   readonly banded?: boolean
   /**
-   * The realm it belongs to — the sovereign at the top of its homage — when it wears a band: the realms of several regions
-   * are measured against their outline together, for the band a realm wears from afar (the dev, 2026-11-09).
+   * The polity whose colour it wears at each display level, level 0 first (`HomageLevels.ancestorAt`) — the regions
+   * naming one polity at a level are measured against their outline together (ATLAS-603). Absent, the region is
+   * measured against its own outline, one level.
    */
-  readonly realm?: string
+  readonly groups?: readonly string[]
 }
 
 /** What the vassals' band is measured with (ATLAS-398): the frame the rings were projected against, and the reach. */
@@ -75,15 +82,17 @@ function bandedFillRegions(
   polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank'>[]
 ): FillRegion[] {
   // Every polity filled is measured since the sovereigns wear a band too (the dev's trial, 2026-11-09): the vassals and
-  // the sovereigns, never a tribe, which is not filled.
+  // the sovereigns, never a tribe, which is not filled. At each level, the colour it wears — the tints' own rule
+  // (`authoredTintLevels`), so a band follows the very edge the colours draw.
   const tribes = unfilledIds(polities)
-  const realmOf = realms(polities)
-  return regions.map(({ rings, polityId }) => {
-    const realm = polityId === undefined ? undefined : realmOf.get(polityId)
-    return realm !== undefined && polityId !== undefined && !tribes.has(polityId)
-      ? { rings, banded: true, realm }
+  const known = new Set(polities.map(({ id }) => id))
+  const homage = homageLevels(polities)
+  const levels = Array.from({ length: homage.deepest + 1 }, (_, level) => level)
+  return regions.map(({ rings, polityId }) =>
+    polityId !== undefined && known.has(polityId) && !tribes.has(polityId)
+      ? { rings, banded: true, groups: levels.map((level) => homage.ancestorAt(polityId, level)) }
       : { rings }
-  })
+  )
 }
 
 /**
@@ -106,31 +115,6 @@ export function vassalBandCut(
     regions: bandedFillRegions(regions, polities),
     band: { bounds, reachKm: BAND_REACH_KM },
   }
-}
-
-/**
- * Each polity's realm: the sovereign at the top of its chain of homage, itself for a sovereign. A loop of homage — refused
- * on reading — ends the walk where it closes.
- * @param polities - the year's registry
- * @returns the realm of every polity, by id
- */
-function realms(polities: readonly Pick<YearPolity, 'id' | 'suzerain'>[]): Map<string, string> {
-  const suzerainOf = new Map(polities.map(({ id, suzerain }) => [id, suzerain]))
-  const out = new Map<string, string>()
-  for (const { id } of polities) {
-    let top = id
-    const seen = new Set([id])
-    for (
-      let next = suzerainOf.get(top) ?? null;
-      next !== null && suzerainOf.has(next) && !seen.has(next);
-      next = suzerainOf.get(top) ?? null
-    ) {
-      seen.add(next)
-      top = next
-    }
-    out.set(id, top)
-  }
-  return out
 }
 
 /**
@@ -174,13 +158,14 @@ function measured(fill: IndexedFill, distance: (u: number, v: number) => number)
 }
 
 /**
- * Each banded region's vertices measured against its own outline.
+ * Each banded region's vertices measured, at every display level, against the outline of the regions wearing its colour
+ * there (ATLAS-603) — its own outline where it wears its own colour. A group met at several levels is measured once.
  * @param fills - each region's fill, in the regions' order (`indexFill`)
- * @param regions - the regions, their rings and whether they wear the band
+ * @param regions - the regions, their rings, whether they wear the band, and the colour they wear at each level
  * @param band - the frame the rings were projected against, and how deep the distance is computed
  * @param only - the regions to measure, by index — those whose baked distances did not match (ATLAS-407); all the banded
  *   ones when absent
- * @returns the fills, a banded one with its `bandKm`; the others as they came
+ * @returns the fills, a banded one with its `levelKm`; the others as they came
  * @throws when the fills and the regions do not pair up — one fill per region is the cut's contract, so a defect
  */
 export function measureVassalBands(
@@ -194,32 +179,71 @@ export function measureVassalBands(
       `vassal bands: ${String(fills.length)} fills for ${String(regions.length)} regions`
     )
   const wanted = (index: number): boolean => only === undefined || only.has(index)
-  // A realm of several regions measured against its outline together, once — only a realm a wanted region belongs to.
-  const asked = new Set(regions.filter((_, index) => wanted(index)).map(({ realm }) => realm))
-  const members = new Map<string, FillRegion[]>()
-  for (const region of regions) {
-    if (region.banded !== true || region.realm === undefined || !asked.has(region.realm)) continue
-    const list = members.get(region.realm)
-    if (list === undefined) members.set(region.realm, [region])
-    else list.push(region)
+  const members = groupsByLevel(regions)
+  // One distance per set of members, whatever the level it is met at: a sovereign alone is measured once.
+  const fields = new Map<string, (u: number, v: number) => number>()
+  const fieldOf = (indices: readonly number[]): ((u: number, v: number) => number) => {
+    const key = indices.join(',')
+    const known = fields.get(key)
+    if (known !== undefined) return known
+    const rings =
+      indices.length === 1
+        ? (regions[indices[0] ?? -1]?.rings ?? [])
+        : unionRings(indices.flatMap((index) => regions[index] ?? []))
+    const field = signedDistanceField(rings, band.bounds, band.reachKm)
+    fields.set(key, field)
+    return field
   }
-  const realmDistance = new Map(
-    [...members]
-      .filter(([, list]) => list.length > 1)
-      .map(([realm, list]) => [
-        realm,
-        signedDistanceField(unionRings(list), band.bounds, band.reachKm),
-      ])
-  )
   return fills.map((fill, index) => {
     const region = regions[index]
     if (region?.banded !== true || !wanted(index)) return fill
-    const bandKm = measured(fill, signedDistanceField(region.rings, band.bounds, band.reachKm))
-    const realm = region.realm === undefined ? undefined : realmDistance.get(region.realm)
-    return realm === undefined
-      ? { ...fill, bandKm }
-      : { ...fill, bandKm, realmKm: measured(fill, realm) }
+    // A field met at several levels — a sovereign's own at every one, a vassal's own past its depth — measured once: the
+    // vertices are what costs, not the fields (1200: 6.7 s of bands where each level was measured, ATLAS-603).
+    const byField = new Map<(u: number, v: number) => number, Float32Array>()
+    const levelKm = members.map((byGroup, level) => {
+      const field = fieldOf(byGroup.get(groupAt(region, index, level)) ?? [index])
+      const known = byField.get(field)
+      if (known !== undefined) return known
+      const km = measured(fill, field)
+      byField.set(field, km)
+      return km
+    })
+    return { ...fill, levelKm }
   })
+}
+
+/**
+ * Each level's groups: the banded regions wearing one colour there, by the polity whose colour it is.
+ * @param regions - the regions, whether they wear the band and the colour they wear at each level
+ * @returns one map a level, level 0 first, from a group's key to its regions' indices
+ */
+function groupsByLevel(regions: readonly FillRegion[]): Map<string, number[]>[] {
+  const banded = regions.flatMap((region, index) => (region.banded === true ? [index] : []))
+  const depth = Math.max(1, ...regions.map(({ groups }) => groups?.length ?? 1))
+  return Array.from({ length: depth }, (_, level) => {
+    const byGroup = new Map<string, number[]>()
+    for (const index of banded) {
+      const key = groupAt(regions[index], index, level)
+      const list = byGroup.get(key)
+      if (list === undefined) byGroup.set(key, [index])
+      else list.push(index)
+    }
+    return byGroup
+  })
+}
+
+/**
+ * The group a region belongs to at a level: the polity whose colour it wears there, or — past the levels it names, or
+ * naming none — the region itself.
+ * @param region - the region
+ * @param index - its index, standing for itself
+ * @param level - the display level
+ * @returns the group's key
+ */
+function groupAt(region: FillRegion | undefined, index: number, level: number): string {
+  const groups = region?.groups
+  const named = groups === undefined ? undefined : (groups[level] ?? groups.at(-1))
+  return named === undefined ? `#${String(index)}` : `@${named}`
 }
 
 /**

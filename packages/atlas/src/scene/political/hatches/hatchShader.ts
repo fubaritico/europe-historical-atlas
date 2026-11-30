@@ -8,7 +8,12 @@
  * copies the GPU reads from afar — blend the colours rather than flicker between them.
  */
 
-import { BAND_SHADE_GLSL, BAND_VERTEX_GLSL } from '../fills/fillShader'
+import {
+  BAND_FUNCTION_GLSL,
+  BAND_SHADE_GLSL,
+  BAND_VARYINGS_GLSL,
+  BAND_VERTEX_GLSL,
+} from '../fills/fillShader'
 import { BLEND_GLSL, LAND_GLSL } from '../tintOnRelief'
 import { BAND_WAVE_GLSL } from '../tribes/tribeShader'
 
@@ -30,16 +35,10 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   attribute float count;
   attribute float bandDepth;
   attribute float bandKm;
-  attribute float realmKm;
   uniform vec2 plane;
   uniform float stripeWorld;
   uniform float detail;
-  varying float vBandKm;
-  varying float vBandShade;
-  varying float vRealmKm;
-  varying float vSovereign;
-  varying float vBandWidth;
-  varying float vBandReveal;
+  ${BAND_VARYINGS_GLSL}
   varying vec2 vUv;
   varying float vStripe;
   varying vec3 vColour0;
@@ -47,6 +46,9 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   varying vec3 vColour2;
   varying vec3 vColour3;
   varying float vCount;
+  float kmAt(float level) {
+    return bandKm;
+  }
   void main() {
     // The relief's uv, as the fills read it: u west→east, v = 1 at the north edge.
     vUv = vec2(position.x / plane.x + 0.5, 0.5 - position.z / plane.y);
@@ -57,7 +59,11 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
     vColour2 = colour2;
     vColour3 = colour3;
     vCount = count;
-    // A contested polity's band, as a fill's: a vassal's revealed with the zoom, a sovereign's always.
+    // A contested polity's band, as a fill's: one distance at every level — a piece is its own outline — in a
+    // sovereign's look from afar, a vassal's as its colour comes.
+    float bandBelow = floor(max(detail, 0.0));
+    float bandAbove = bandBelow + 1.0;
+    float bandMix = max(detail, 0.0) - bandBelow;
     ${BAND_VERTEX_GLSL}
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -81,15 +87,11 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColour2;
   varying vec3 vColour3;
   varying float vCount;
-  varying float vBandKm;
-  varying float vBandShade;
-  varying float vRealmKm;
-  varying float vSovereign;
-  varying float vBandWidth;
-  varying float vBandReveal;
+  ${BAND_VARYINGS_GLSL}
   ${BLEND_GLSL}
   ${LAND_GLSL}
   ${BAND_WAVE_GLSL}
+  ${BAND_FUNCTION_GLSL}
   void main() {
     // Over water nothing is drawn: the colour stops on the land mask's coast (CORE-421).
     if (overWater(vUv)) discard;

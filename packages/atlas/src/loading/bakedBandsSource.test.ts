@@ -11,12 +11,11 @@ import type { IndexedFill } from '@europe-historical-atlas/core/pipeline/indexFi
 // the year (the dev, 2026-11-10). ATLAS-598 (the dev, 2026-11-29): the dev server reads those of a year baked ahead,
 // and the worker measures a year that has none.
 
-/** One banded vertex, 12 km inside its outline, its realm's 3 km. */
+/** One banded vertex, at level 0 3 km inside its realm's outline, at level 1 12 km inside its own (ATLAS-603). */
 const FILL = {
   vertices: [0.5, 0.5],
   indices: [],
-  bandKm: new Float32Array([-12]),
-  realmKm: new Float32Array([-3]),
+  levelKm: [new Float32Array([-3]), new Float32Array([-12])],
 } as unknown as IndexedFill
 
 /**
@@ -52,11 +51,10 @@ describe('createFetchBakedBandsSource', () => {
     it('reads 1100’s distances from its folder', async () => {
       const fetchFile = answering(await gzip(BYTES.slice()), { status: 200 })
       const read = await createFetchBakedBandsSource('/years', fetchFile).load(1100)
-      expect([fetchFile.mock.calls[0], read?.grid, read?.own[0], read?.realm[0]]).toEqual([
+      expect([fetchFile.mock.calls[0], read?.grid, read?.levels.map((level) => level[0])]).toEqual([
         ['/years/1100/bands.bin'],
         { segX: 4, segY: 4 },
-        -36,
-        -9,
+        [-9, -36],
       ])
     })
   })
@@ -69,13 +67,13 @@ describe('createFetchBakedBandsSource', () => {
       const read = await bandsSource(true).load(1100)
       expect([
         String((fetchFile.mock.calls[0] as unknown[] | undefined)?.[0]),
-        read?.own[0],
+        read?.levels[1]?.[0],
       ]).toEqual(['/years/1100/bands.bin', -36])
     })
 
     it('reads the file of a year baked ahead on the dev server', async () => {
       vi.stubGlobal('fetch', answering(await gzip(BYTES.slice()), { status: 200 }))
-      expect((await bandsSource(false).load(1100))?.own[0]).toBe(-36)
+      expect((await bandsSource(false).load(1100))?.levels[1]?.[0]).toBe(-36)
     })
 
     // Mutation: the built site's failure on the dev server would stop every year not baked ahead.
@@ -148,8 +146,7 @@ describe('bandsOnGrid', () => {
   const baked = {
     grid: { segX: 4, segY: 4 },
     polities: [],
-    own: new Int8Array(),
-    realm: new Int8Array(),
+    levels: [new Int8Array()],
   }
 
   it('keeps the distances measured on the page’s own grid', () => {

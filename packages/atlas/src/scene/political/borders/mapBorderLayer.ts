@@ -4,6 +4,7 @@
  */
 
 import { pairKey } from '@europe-historical-atlas/core/data/atlasBorders'
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
 import { borderPatternFor } from '@europe-historical-atlas/core/data/borderStyles'
 
 import { disposeHandle } from '../../layers/disposeHandle'
@@ -25,19 +26,10 @@ export const BORDER_RENDER_ORDER = 10
 
 /**
  * A border between vassals (ATLAS-597, the dev, 2026-11-29): a continuous black line, thinner than a border between
- * countries — whose inlay is 2 px on a 4 px edge, 3 px from afar — and at a twentieth of its opacity. Set on his
- * screen: white at 75 %, black at 50, 25 and 12.5 %, none at all, then *"put the vassals' borders back, opacity
- * 0.05"*. No panel setting (the dev, 2026-11-09: *"we don't do settings like that any more"*). The Cartographer still
- * strokes its own dotted hand, at core's `VASSAL_HAND_WEIGHT`.
+ * countries and at a twentieth of its opacity — core's `BORDER_DISPLAY.vassal`, which the Cartographer draws too
+ * (CARTO-602). No panel setting (the dev, 2026-11-09: *"we don't do settings like that any more"*).
  */
-export const VASSAL_BORDER = {
-  /** The stroke's colour. */
-  colour: '#000000',
-  /** The stroke's width, in CSS pixels. */
-  width: 1,
-  /** The stroke's opacity. */
-  opacity: 0.05,
-} as const
+export const VASSAL_BORDER = BORDER_DISPLAY.vassal
 
 /**
  * How a border group is drawn: its hand when the year is authored, else looked up by name in the editorial
@@ -153,7 +145,7 @@ export function borderStrokeStyle(dev: DevState): Parameters<typeof buildBorderS
     frontierSideGap: dev.political.frontierSideGap,
     frontierSideWidth: dev.political.frontierSideWidth,
     frontierFadeShare: dev.political.frontierFadeShare,
-    vassalColor: VASSAL_BORDER.colour,
+    vassalColor: VASSAL_BORDER.color,
     vassalWidth: VASSAL_BORDER.width,
     vassalOpacity: VASSAL_BORDER.opacity,
     dashSize: dev.political.borderDashSize,

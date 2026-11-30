@@ -157,8 +157,7 @@ describe('mapComputeOver', () => {
         positions: new Float32Array(9),
         tints: [new Uint8Array(9)],
         bandDepth: new Uint8Array(3),
-        bandKm: new Float32Array(3),
-        realmKm: new Float32Array(3),
+        bandKm: [new Float32Array(3), new Float32Array(3)],
         indices: Uint32Array.of(0, 1, 2),
       }
       const laid = answering((id) => ({

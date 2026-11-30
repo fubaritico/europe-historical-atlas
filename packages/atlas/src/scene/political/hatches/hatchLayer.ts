@@ -87,7 +87,7 @@ export interface HatchLayer {
  * @returns the geometry
  */
 function hatchGeometry(arrays: HatchArrays): BufferGeometry {
-  const { positions, colours, counts, bandDepth, bandKm, realmKm, indices } = arrays
+  const { positions, colours, counts, bandDepth, bandKm, indices } = arrays
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setIndex(new Uint32BufferAttribute(indices, 1))
@@ -98,7 +98,6 @@ function hatchGeometry(arrays: HatchArrays): BufferGeometry {
   // A contested vassal's band (ATLAS-398): its depth of homage, read as a number, and each vertex's distance to the edge.
   geometry.setAttribute('bandDepth', new Uint8BufferAttribute(bandDepth, 1, false))
   geometry.setAttribute('bandKm', new Float32BufferAttribute(bandKm, 1))
-  geometry.setAttribute('realmKm', new Float32BufferAttribute(realmKm, 1))
   return geometry
 }
 

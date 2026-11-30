@@ -7,7 +7,7 @@
  * half transparent (*"instead of being semi-transparent it will be a darker colour, from the fill colour"*), and the
  * bands of vassals and sovereigns are thinner, regular, and a gradient. **The atlas's border between vassals is a
  * black line at a twentieth of its opacity** — the band parts them, the line only closes their edge; the Cartographer
- * still strokes its dotted hand.
+ * draws the same line since CARTO-602 (`data/borderDisplay`).
  *
  * **Only the fill changes**: a vassal keeps its name and its picking — it is not a tribe, and nothing here
  * reads `data/tribes` but to leave a tribe to its own look (a vassal that is also a tribe stays a tribe).
@@ -19,8 +19,8 @@
  * more — that was for starting the project"*), so the two applications cannot differ.
  *
  * **The sovereigns' band, a trial of the same evening, in the atlas only**: every filled polity is banded — a sovereign
- * at `SOVEREIGN_BAND_SHADE` over its own regular width, the realm together from afar. The Cartographer draws the vassals'
- * band alone until the trial is kept.
+ * at `SOVEREIGN_BAND_SHADE` over its own regular width, the realm together from afar. The Cartographer draws the
+ * sovereigns' band too since CARTO-602, as the atlas does close up.
  */
 
 import { clamp01 } from '../utils/math'
@@ -33,29 +33,32 @@ import type { YearPolity } from './yearFormat'
 /**
  * How dark a vassal's band is: what its fill colour is multiplied by inside the band — `1` would be no band. A first
  * value of ATLAS-597 was 0.8; 0.65 the same evening (*"more dark"*), then 0.75 once the shade was laid after the
- * blend and showed at its true strength (*"a little less strong"*).
+ * blend and showed at its true strength (*"a little less strong"*). 0.55 on 2026-11-30 (at 0.75 the band between the
+ * Empire's kingdoms was lost in the relief's shading), 0.68 then 0.74 the same day (*"beaucoup trop foncé"*, *"encore un peu moins"*); one value for every
+ * depth of vassal (the dev: no N-2 of its own).
  */
-export const VASSAL_BAND_SHADE = 0.75
+export const VASSAL_BAND_SHADE = 0.74
 
 /**
  * How dark a sovereign's band is on its outline, as {@link VASSAL_BAND_SHADE}. 0.72 first, the fainter of the two; 0.6
  * when the dev asked for the kingdoms' gradient toward a dark colour (2026-11-29, ATLAS-597), 0.7 once it showed
  * (*"a little less strong"*) — a realm's edge reads
- * from afar, where its vassals wear its colour. Shown at every zoom; the vassals' comes with the zoom. The atlas only.
+ * from afar, where its vassals wear its colour. Shown at every zoom; the vassals' comes with the zoom. Both applications.
  */
 export const SOVEREIGN_BAND_SHADE = 0.7
 
 /**
  * The band's width, km — thinner than a tribe's 30 (the dev, 2026-11-09: *"thinner"*), and finer by ATLAS-597
- * (2026-11-29: *"affiner les bandes des vassaux et des suzerains"*; 10 before): the gradient runs out over 8 km, so
- * the band reads about half as wide as a plain one of 10 did. Read by both applications.
+ * (2026-11-29: *"affiner les bandes des vassaux et des suzerains"*; 10 before, then 8). 12 since 2026-11-30, once the
+ * bands show at every zoom (*"un peu plus étendu"*), at 8 the band between the Empire's kingdoms did not read; his own
+ * value to come. Read by both applications.
  */
-export const VASSAL_BAND_WIDTH_KM = 8
+export const VASSAL_BAND_WIDTH_KM = 12
 
 /**
  * A sovereign's band width, km — wider than a vassal's, as in the trial of 2026-11-09 (*"deux fois plus petit que pour
  * les états souverains"*). 20 since the dev asked, on 2026-11-29, for the kingdoms' own gradient toward a dark colour:
- * at 16 it did not read on his screen. The atlas only, for the trial.
+ * at 16 it did not read on his screen. Both applications since CARTO-602.
  */
 export const SOVEREIGN_BAND_WIDTH_KM = 20
 
@@ -92,8 +95,8 @@ export const VASSAL_BAND_REACH_KM = 2 * VASSAL_BAND_WIDTH_KM
 
 /**
  * How deep the atlas's cut measures every filled polity, km — twice the widest band, the sovereigns' (the trial of
- * 2026-11-09): the vassals' own reach would clip a sovereign's band. The Cartographer, which draws the vassals' band alone,
- * keeps {@link VASSAL_BAND_REACH_KM} (review ARCH-003: twice the work for nothing).
+ * 2026-11-09): the vassals' own reach would clip a sovereign's band. The Cartographer measures a vassal to
+ * {@link VASSAL_BAND_REACH_KM} and a sovereign to this reach (CARTO-602).
  */
 export const BAND_REACH_KM = 2 * SOVEREIGN_BAND_WIDTH_KM
 
@@ -173,7 +176,20 @@ export function regionBandDepths(
  * @returns the multiplier of the colour, from {@link VASSAL_BAND_SHADE} to `1`
  */
 export function vassalBandShade(signedKm: number, widthKm: number): number {
+  return bandShadeAt(VASSAL_BAND_SHADE, signedKm, widthKm)
+}
+
+/**
+ * Any band's gradient — a vassal's, a sovereign's — the one formula the atlas's CPU mirror and the Cartographer's raster
+ * read (CARTO-602, review ARCH-001): `shade` on the outline, lighter inwards, `1` from the width on, with the rules of
+ * {@link vassalBandShade} — a width of nought or less is no band, a NaN stays NaN. The GLSL writes the same expression.
+ * @param shade - what the colour is multiplied by on the outline
+ * @param signedKm - the distance to the outline, km, negative inside
+ * @param widthKm - where the gradient runs out, km
+ * @returns the multiplier of the colour, from `shade` to `1`
+ */
+export function bandShadeAt(shade: number, signedKm: number, widthKm: number): number {
   if (Number.isNaN(signedKm) || Number.isNaN(widthKm)) return Number.NaN
-  if (widthKm <= 0) return signedKm >= 0 ? VASSAL_BAND_SHADE : 1
-  return VASSAL_BAND_SHADE + (1 - VASSAL_BAND_SHADE) * clamp01(-signedKm / widthKm)
+  if (widthKm <= 0) return signedKm >= 0 ? shade : 1
+  return shade + (1 - shade) * clamp01(-signedKm / widthKm)
 }
