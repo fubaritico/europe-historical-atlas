@@ -38,7 +38,7 @@ export interface CmsHeld {
 /** The fields a form event can name: every text field and every list of the draft — the colour and the boxes their own. */
 export type PolityFormField = Exclude<
   keyof PolityDraft,
-  'idEdited' | 'colour' | 'forceShortName' | 'showInAtlas'
+  'idEdited' | 'colour' | 'forceShortName' | 'showName' | 'showInAtlas'
 >
 
 /** What the form's fields show and what they report — the form's own props extend these. */
@@ -83,6 +83,11 @@ export interface PolityFieldsProps {
    * @param force - whether the short name is written everywhere
    */
   onForceShortName: (force: boolean) => void
+  /**
+   * The box « Afficher le nom » ticked or unticked (CARTO-599).
+   * @param show - whether the atlas writes the polity's name
+   */
+  onShowName: (show: boolean) => void
   /**
    * The box « Montrer dans l'atlas » (CARTO-588): whether it is ticked — the author's choice, else the rule's — or
    * `null` for a sovereign, always shown, which has no box.

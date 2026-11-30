@@ -35,6 +35,7 @@ const INERT = {
   onField: () => undefined,
   onColour: () => undefined,
   onForceShortName: () => undefined,
+  onShowName: () => undefined,
   onShowInAtlas: () => undefined,
   onSubmit: () => undefined,
   onCancel: () => undefined,

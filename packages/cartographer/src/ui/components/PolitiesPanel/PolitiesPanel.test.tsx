@@ -486,6 +486,13 @@ const open = () => {
  * @param field - the field
  * @returns its value
  */
+/** A box of the open form, by its label. */
+const boxOf = (label: string): HTMLInputElement => open().getByLabelText<HTMLInputElement>(label)
+
+/** Whether each of the form's two name boxes is greyed: « Show the name », then the short name's. */
+const nameBoxesGreyed = (): boolean[] =>
+  ['Show the name', 'Always the short name on the map'].map((label) => boxOf(label).disabled)
+
 const valueOf = (field: HTMLElement): string =>
   field instanceof HTMLInputElement ? field.value : 'not an input'
 
@@ -668,6 +675,43 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       await user.click(open().getByRole('button', { name: 'Cancel' }))
       await user.dblClick(screen.getByText('Reaume de France'))
       expect(open().queryByLabelText('Show in the atlas')).toBeNull()
+    })
+
+    // CARTO-599 — « Afficher le nom »: ticked by default, written only once unticked, taken off when ticked again.
+    it('hides a polity’s name with the box, and takes the field off when it is ticked again', async () => {
+      const { store, user } = mountGroup()
+      const france = () => store.getState().document.polities[0]
+      await user.dblClick(screen.getByText('Reaume de France'))
+      const box = open().getByLabelText('Show the name')
+      expect((box as HTMLInputElement).checked).toBe(true)
+      await user.click(box)
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect(france()?.showName).toBe(false)
+      await user.dblClick(screen.getByText('Reaume de France'))
+      await user.click(open().getByLabelText('Show the name'))
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect('showName' in (france() ?? {})).toBe(false)
+    })
+
+    // CARTO-599 — no name to shorten: the short name's box is greyed, and comes back as it was left.
+    it('greys the short name’s box while the name is hidden, and gives it back ticked', async () => {
+      const { user } = mountGroup()
+      await user.dblClick(screen.getByText('Reaume de France'))
+      const force = 'Always the short name on the map'
+      await user.click(boxOf(force))
+      await user.click(boxOf('Show the name'))
+      expect([boxOf(force).disabled, boxOf(force).checked]).toEqual([true, true])
+      await user.click(boxOf('Show the name'))
+      expect([boxOf(force).disabled, boxOf(force).checked]).toEqual([false, true])
+    })
+
+    // CARTO-599 — the dev, 2026-11-29: no rule greys the name's boxes of a polity folded into its suzerain.
+    it('leaves both name boxes free on a polity not shown in the atlas', async () => {
+      const { user } = mountGroup()
+      await user.dblClick(screen.getByText('Normandie'))
+      expect(nameBoxesGreyed()).toEqual([false, false])
+      await user.click(open().getByLabelText('Show in the atlas'))
+      expect(nameBoxesGreyed()).toEqual([false, false])
     })
 
     // s07 — "the same polity, with the same id".

@@ -3,6 +3,8 @@
   "name": "Name",
   "shortName": "Short name",
   "shortNameHint": "Written on the map where the full name does not fit.",
+  "showName": "Show the name",
+  "showNameHint": "Unticked, the atlas does not write its name. Its colour and its borders do not change.",
   "forceShortName": "Always the short name on the map",
   "id": "Id",
   "rank": "Rank",

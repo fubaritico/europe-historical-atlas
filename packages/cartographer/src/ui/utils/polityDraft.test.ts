@@ -87,6 +87,25 @@ describe('polityDraft', () => {
       ]).toEqual([true, false])
     })
 
+    // CARTO-599: « Afficher le nom » — written only when unticked, so a year saved before reads the same.
+    it('writes the name hidden when the box is unticked, and nothing when it is ticked', () => {
+      const unticked = readDraft(draft({ name: 'France', id: 'france', showName: false }), NONE)
+      const ticked = readDraft(draft({ name: 'France', id: 'france' }), NONE)
+      expect([
+        unticked.ok && unticked.polity.showName,
+        ticked.ok && 'showName' in ticked.polity,
+      ]).toEqual([false, false])
+    })
+
+    // CARTO-599: the short name's box is greyed while the name is hidden, never cleared.
+    it('keeps the short name forced on a polity whose name is hidden', () => {
+      const reading = readDraft(
+        draft({ name: 'France', id: 'france', forceShortName: true, showName: false }),
+        NONE
+      )
+      expect(reading.ok && reading.polity.forceShortName).toBe(true)
+    })
+
     // s02 — "explicit when given": the picker's HSVA becomes the file's #rrggbb.
     it("writes a chosen colour as the file's six-digit hex", () => {
       const reading = readDraft(
@@ -254,6 +273,16 @@ describe('draftOf', () => {
         true,
         { ok: true, polity: original },
       ])
+    })
+
+    // CARTO-599: a hidden name round-trips; a polity saved before the box opens with it ticked.
+    it('reads back a polity whose name is hidden, its box unticked, and ticks it for any other', () => {
+      const hidden = { ...polity('fr'), showName: false }
+      expect([
+        draftOf(hidden).showName,
+        readDraft(draftOf(hidden), NONE),
+        draftOf(polity('fr')).showName,
+      ]).toEqual([false, { ok: true, polity: hidden }, true])
     })
 
     // CARTO-588: the box round-trips, and a polity whose box was never touched is written without the field.

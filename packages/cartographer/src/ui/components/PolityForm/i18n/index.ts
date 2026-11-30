@@ -12,6 +12,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `name`, `shortName`, `id`, `rank`, `status`, `existsFrom`, `existsTo`, `suzerain`, `colour`, `wikidata` — The
  *   fields' labels, in `s02`'s order.
  * - `shortNameHint` — What the short name is for, under its field (CARTO-307).
+ * - `showName`, `showNameHint` — The box « Afficher le nom » and what unticking does (CARTO-599).
  * - `stillExists` — The end year's placeholder — empty means it still exists.
  * - `none` — The choice standing for no value in a list, and for no suzerain.
  * - `suzerainPlaceholder`, `suzerainList`, `noSuzerainMatch` — The suzerain search: its placeholder, its

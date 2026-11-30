@@ -10,7 +10,7 @@ import { createNameCache, namesKey } from '../nameCache'
 import { stubNameFace } from '../testing/nameFaceStubs'
 import { AUTHORED_FILES, AUTHORED_YEAR, META, YEAR } from '../testing/yearFixtures'
 
-import { rebuildYearNames, unplacedNote, unshortenedNote } from './names'
+import { missingNotes, rebuildYearNames, unplacedNote, unshortenedNote } from './names'
 
 import type { MapLayers } from '../../scene/layers/mapLayers'
 import type { MapSources } from '../../sources/mapSources'
@@ -321,6 +321,38 @@ describe('rebuildYearNames', () => {
  */
 const levels = (...refused: string[][]): Pick<YearNames, 'levels'> => ({
   levels: refused.map((tooSmall) => ({ placed: [], tooSmall })),
+})
+
+// CARTO-599: a name its author hid is a choice, and the console counts it nowhere.
+describe('missingNotes', () => {
+  const ENGLAND = { id: 'en', name: 'Kingdom of England', shortName: 'England' }
+  const WALES = { id: 'wa', name: 'Principality of Wales' }
+
+  describe('happy path', () => {
+    it('says the three lacks, in order: no name, no short name, no room', () => {
+      const placed = { ...levels(['wa']), unnamed: ['x'] }
+      expect(missingNotes(placed, [ENGLAND, WALES])).toEqual([
+        '[atlas] 1 countries have no name to write.',
+        '[atlas] 1 countries have no short name — the map writes their name without its title: Principality of Wales.',
+        '[atlas] No room for the name of 1 countries, at one level at least: Principality of Wales.',
+      ])
+    })
+  })
+
+  describe('variants', () => {
+    it('counts nowhere a country whose name is hidden', () => {
+      const placed = { ...levels(['wa']), unnamed: ['wa'] }
+      expect(missingNotes(placed, [ENGLAND, { ...WALES, showName: false }])).toEqual([])
+    })
+  })
+
+  // L3, L4: N/A — messages built from a placement and a registry, nothing refused.
+
+  describe('edge cases', () => {
+    it('says nothing when every country is named', () => {
+      expect(missingNotes({ ...levels([]), unnamed: [] }, [ENGLAND])).toEqual([])
+    })
+  })
 })
 
 // ATLAS-310: a country no level names is said in the console, never left silent (the dev, 2026-10-11).

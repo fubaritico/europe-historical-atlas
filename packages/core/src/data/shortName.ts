@@ -43,3 +43,14 @@ export function fullNameOf(polity: Pick<YearPolity, 'name' | 'forceShortName'>):
 export function shortNameOf(polity: Pick<YearPolity, 'name' | 'shortName'>): string {
   return polity.shortName ?? untitledName(polity.name)
 }
+
+/**
+ * Whether the atlas writes a polity's name at all — the box « Afficher le nom » (CARTO-599): unticked by its author,
+ * no name is written for it at any level. One reading for the atlas that writes the names and the Cartographer's form
+ * that greys the short name's box.
+ * @param polity - whether its author hid its name
+ * @returns `false` only when the author unticked the box; `true` when the registry says nothing
+ */
+export function isNameShown(polity: Pick<YearPolity, 'showName'>): boolean {
+  return polity.showName !== false
+}
