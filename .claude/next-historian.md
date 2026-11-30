@@ -9,47 +9,78 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 28/11, 17 h 55 : les villes du Saint-Empire sur la nouvelle 1200
+## ▶ ON REPREND ICI — mercredi 02/12 au matin (fin le 30/11, 21 h 05) : les shires faits, l'Empire en attente
 
-**Sa demande, au moment de clore** : « tu dois d'abord traiter les villes de HRE » — avant la France. **La mesure faite**
-(export du 28/11 16 h 28, `cities:alerts --map 1200 --box=3,43.5,19,55`, fichier
-`/Volumes/Acer/atlas-historien/cartes/1200/hre/alerts-hre-new.txt`) : **1 489 villes en alerte sur 3 018** — 411 mal
-placées (le pays dessiné n'est pas dans leur chaîne), 314 incomplètes (maillon manquant), 145 à déclarer (titre vérifié non
-dessiné), 12 sans rien à comparer, 607 sans détenteur. La boîte déborde sur la France vierge : **à refaire bornée à
-l'Empire** (ses villes seules) avant de lire les chiffres. **Il a filtré les villes sur l'Empire dans son Cartographe**
-(118 détenteurs cochés, 1 352 villes) : je peux lire ce filtre dans la page (`cityHolders`, `listedCities`), sans y toucher.
+**Le dev, 30/11 au soir** : pas de travail le 01/12 (son budget), reprise mercredi matin. **Tout est commité et poussé**
+(`b29d8405`, `4c291d16`, `d9046f2f`, `5e1ac137`, `62f35974`) ; `years/` et `content/` propres.
 
-**La carte `years/1200` de `main`** (non commitée, sur son mot) : **vierge sauf l'Empire** — les 295 pays déclarés (rang,
-suzerain, couleur, Wikidata), les seuls tracés de l'Empire et de ses 141 vassaux ; tirée de la copie saine
-`/Volumes/Acer/atlas-historien/cartes/1200/1200.avant-retouche-2026-11-28-0225` (avant ma recalaison), puis nettoyée :
-plus d'anneau qui s'annule, 8 chevauchements < 1 km². **`years/1200-cliopatria`** : la réserve des pays qui n'auront pas
-le haut détail (git l'ignore, sur le disque seul). Les copies `.autosave.` sont coupées (CARTO-590).
+**Fait le 30/11** (le détail dans `completed.md`) : les shires d'Angleterre, 34 en 1100 et 39 en 1200, dans la base (37
+territoires « shire de … », 69 titres du roi, 69 maillons, source Morris n° 6277) et dessinés par script (Historic
+County Borders Project, mention sur ATLAS-152) ; les fiches recâblées (8 545 au roi sur son shire, 419 du Cheshire et du
+Shropshire à leur comte, déduites « source requise ») ; **1100 : 0 alerte** ; 1200 : enclaves de Durham, Man au royaume
+de Man, Galloway réduite, Berwick à l'Écosse, **25 enclaves royales** (sa décision : « des enclaves, oui » — jamais de
+règle dans la vérification des villes, CARTO-604 annulé). Il reste 6 alertes britanniques : chaînes incomplètes (Chirk,
+Llangollen, Llandovery, Pilleth, Iona, Kintyre) — un maillon à lire.
 
-**La méthode de dessin proposée et acceptée dans son principe** (« on avance sur la méthodo ») : **par script, dans le
-fichier de la carte, commune par commune** — une commune au pays que nomment ses fiches (le détenteur remonté par les
-maillons jusqu'à un pays déclaré), sinon au pays de la carte de référence qui en tient le plus ; chaque pays = l'union
-de ses communes, points partagés par position ; la page seulement pour regarder et retoucher. **Le script est écrit,
-jamais lancé** : `/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/build_communes.py <carte> <référence> FR,BE
-[--write]` (sans `--write` : le plan seul). Arrêté sur son mot avant le premier essai (la France attend l'Empire). **Avant
-d'écrire une carte par script** : aucune page ne doit l'avoir ouverte (mon onglet est sur la 1200, port 5173).
+**À faire, dans SON ordre** (« le 1 puis le 3 puis le 2 », 30/11) :
+1. **Les 191 enclaves de seigneurs dans l'Empire** (villes tenues par un seigneur dessiné ailleurs : Bamberg, Méranie,
+   Hohenlohe, Savoie, Gorizia… ; un cercle de 3 km à son seigneur) : **la copie est prête**,
+   `/Volumes/Acer/atlas-historien/cartes/1200/enclaves-seigneurs/` (0 forme cassée, 131 pays redessinés). **L'écriture a
+   été refusée deux fois par le contrôle des permissions** : lui demander son mot explicite (« écris les enclaves de
+   l'Empire »), puis `clean_map.sh 1200 --write`, la chaîne, l'export, `cities:alerts`, le commit. La ville de l'évêché
+   de Luni (pas dessiné) reste listée.
+2. **La vraie lecture de l'Empire**, région par région, `/find-sources` — sur son mot, zone par zone (le coût : agents,
+   jours, jetons — le dire avant).
+3. **Les 607 fiches rouges de l'Empire** (aucun détenteur) : déduites des voisines lues, « source requise » (sa règle
+   du 28/11), par script.
 
-**Les villes de France et d'Espagne** (sa demande : la densité de l'Empire, répartie sans amas) : mesuré — 9 lieux par
-case de 50 km, ≈ 2 180 à ajouter en France, ≈ 1 420 en Espagne (`1200/toutes-zones/travail/density.py`). Le gate refuse
-encore les détenteurs des deux zones (France : oracle, bibliographie, JSTOR, Gallica, BnF, archive.org ; Ibérie : oracle,
-bibliographie). **La saisie passe désormais par `pnpm cms:batch`** (`/enter-in-cms`, « The channel ») : plus d'agent par
-fiche.
+**À vérifier par une lecture** (fait de mémoire le 30/11, dit à lui) : Galloway en 1200 limitée au Wigtownshire et au
+Kirkcudbrightshire (Carrick détaché en 1186) ; l'île de Man au royaume de Man ; les 4 villes de la Tees données à
+l'évêque de Durham (Mickleton, Romaldkirk, Ovington, Yarm), aujourd'hui en enclave royale. **Ses questions ouvertes** :
+le camaïeu de rouge pour les shires (à lui) ; l'autonomie des princes d'Empire en 1100–1200 (une recherche, sur son mot) ;
+les seigneuries de la Marche galloise, laissées au royaume (~11 000 km² en 1200).
 
-**Mes outils** (sur Acer, `cartes/1200/hre/_outils/`, pointés sur `main`) : `boot.js` (dans la page :
-`import('http://127.0.0.1:8770/_outils/boot.js')` — `layFrame`, `runPairs`, `mergeRingsSafe`, journaux mesurés),
-`fixeo.py` (pays dont les anneaux s'annulent), `minus.py`, `merge.py`, `snap.py`, `gaps.py`, `straight.py`, `status.py`,
-`undrawn.py`, `auto.py`, `blank_from.py`. **Le serveur des plans** pour la page de `main` : `serve.py … --port 8770
---origin http://127.0.0.1:5173` (tâche de fond de cette session, à relancer). **Leçons** : `pilot.removeRings` refuse un
-anneau dont le retrait touche un autre anneau (doublons) — vider un pays par un seul `deleteAnchors` ; un pays posé sous
-l'Empire découpe aussi les cadres ; une carte se refait par script en une seconde, jamais par milliers de gestes.
+**À vider sur son mot** (Acer) : `1200/shires-angleterre/travail/` (68 fichiers, 40 Mo) ; `cartes/1100/shires`,
+`shires-net` ; `cartes/1200/shires`, `enclaves-durham`, `enclaves-roi`, `ile-de-man`, `ecosse`, `nettoyage-2026-11-30-*`
+(et `enclaves-seigneurs` après l'étape 1). La recherche est rangée (`archive.py close`).
 
-**À lui** : `claude mcp remove cms` ; retirer `CMS_MCP_KEY` de `.env.local` ; vider de la corbeille la source d'essai
-n° 6249. **Ma réserve** : `count_chains.py`, `direct_vassals.py` (non commités, lisent `hierarchy_links`, relus par le
-codeur avant d'être pris) ; les dossiers de la nuit sur Acer (`x-*`, `m-*`, `a-*`, `s-*`, `c-*`…) à ranger sur son mot.
+**La méthode apprise** (`/clean-map`, commitée) : après toute découpe d'une carte, `cities:alerts` et le recâblage des
+fiches avant de la lui montrer ; une carte sans détail (1100) se nettoie par `partition.py` sur un cadre, jamais
+`clean_map.sh`.
+
+## Avant — 30/11, 0 h 35
+
+
+**L'état, rien de commité** (le dev, 30/11 : « demain, que du coding, peu de contributions, mais je te solliciterai ») :
+
+| quoi | où | état |
+| --- | --- | --- |
+| le détail | `years/1200-dessin` (ignoré par git) | 270 473 points, un seul découpage (`/clean-map`), formes à 0 ; copies d'avant chaque passe dans `/Volumes/Acer/atlas-historien/cartes/1200/1200-dessin.avant-*` |
+| la carte de l'atlas | `years/1200`, enregistrée par **lui** dans le Cartographe le 30/11 à 0 h 28 | 54 094 points, 1,5 Mo ; ses noms (51 masqués, `showName` de CARTO-599) |
+| le registre | identique dans les deux dossiers depuis 0 h 32 | aligné sur la base ce soir (voir `completed.md`) |
+
+**La chaîne** (`atlas_from_detail.sh`) : vise 55 000 points (`TARGET`), lance `bake:year`, **refuse de tourner si les
+deux registres diffèrent** — il règle ses cases et ses noms dans la carte de l'atlas : les reporter dans le détail
+d'abord (copier le registre). **Avant toute écriture de carte** : `/clean-map`, puis la chaîne.
+
+**À faire, dans l'ordre**
+1. **Les îlots du 2ᵉ niveau de zoom** (annoncé, pas fait) : 14 pays que la base met sous deux suzerains, laissés sous
+   l'Empire (Metz, Liège, Strasbourg, Trente, Brixen, Bar, Luxembourg, Gueldre, Hainaut, Bitche, Sarrebruck, Besançon,
+   comté de Bourgogne, Istrie) + Crémone, Mantoue, Reggio (sous l'Empire, la base dit Italie), Beichlingen,
+   Blankenburg : les trancher par la lecture et les mettre sous leur royaume.
+2. **Le 3ᵉ niveau** (la mosaïque de la Germanie, ~100 vassaux directs) : il décide par les cases ; lui proposer une liste.
+3. **La base à corriger** : le maillon Weimar-Orlamünde → « Thuringe » (territoire 367, doublon du 589) sur une citation
+   qui dit le contraire ; les 61 suzerains de la carte qui diffèrent de la base hors de l'Empire (communes d'Italie,
+   Barcelone sous la France, la Serbie sous Byzance — ces deux-là douteux dans la base) : `align_suzerains.py` les liste.
+4. **Des déductions à lire** : le pays de Lebus donné au Brandebourg (silésien en 1200), l'est de la Bosnie et
+   l'Herzégovine partagés entre six voisins, l'Aquitaine d'Aliénor (sous l'Angleterre par son oui).
+5. **Une question laissée** : des teintes du Danemark pour ses vassaux d'outre-mer (Poméranie, Rügen, Mecklembourg,
+   Schleswig), qu'on ne voit pas danois.
+6. Puis la liste d'avant (ci-dessous) : la frontière France–Empire et Suède–Danemark (lignes droites de Cliopatria),
+   le Slesvig, le Holstein, les peuples du nord-est.
+
+**À ranger sur son mot** (Acer, `cartes/1200/`) : `travail-cotes-britanniques/`, `travail-frontieres-empire/`, les
+dossiers `atlas-*`, `nettoyage-*`, `registre.avant-*`, `1200-dessin.avant-*` de ce soir.
 
 ## Les cartes — l'épique CARTO-400 (les vingt cartes de base)
 
