@@ -152,6 +152,14 @@ export interface YearPolity {
    * {@link YearPolity.shortName}.
    */
   showInAtlas?: boolean
+  /**
+   * Whether the atlas writes its name, **when the author said so** — the box « Afficher le nom » of the Cartographer's
+   * form (CARTO-599, the dev, 2026-11-29, before the hundred principalities of 1200's Empire: the names shown are
+   * chosen by hand, polity by polity). `false`, the atlas writes no name for it at any level; its fill and its borders
+   * do not change. **Absent, the name is written** — read through `isNameShown` (`data/shortName`). Optional for the
+   * same reason as {@link YearPolity.shortName}.
+   */
+  showName?: boolean
 }
 
 /** {@link YearPolity}. */
@@ -169,6 +177,7 @@ export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
   wikidata: wikidataId,
   territory: z.exactOptional(z.int().check(z.gte(1))),
   showInAtlas: z.exactOptional(z.boolean()),
+  showName: z.exactOptional(z.boolean()),
 })
 
 /** `<year>/registry.json` — who exists that year. */

@@ -1,5 +1,6 @@
 import { Checkbox } from '@fubaritico/react/Checkbox'
 import { Input } from '@fubaritico/react/Input'
+import { useId } from 'react'
 
 import { shortNameOf } from '@europe-historical-atlas/core/data/shortName'
 
@@ -11,16 +12,27 @@ import type { PolityFieldsProps } from '../polityFieldsProps'
 import type { ChangeEvent } from 'react'
 
 /**
- * The name the map writes (CARTO-307), and the box that writes it everywhere, even where the full one fits (the dev,
+ * The name the map writes (CARTO-307), the box that writes it at all (CARTO-599, the dev, 2026-11-29: the names shown
+ * are chosen by hand) and the box that writes the short one everywhere, even where the full one fits (the dev,
  * 2026-10-29: *« je veux pouvoir, dans certains cas, forcer le nom court »*).
- * @param props - the form's props: the draft read, `onField` and `onForceShortName` called
- * @returns the field and its box, as a fragment
+ *
+ * **The short name's box is greyed while the name is hidden, its value kept** — there is no name to shorten. **Nothing
+ * else greys a box**: a polity folded into its suzerain keeps both free (the dev, 2026-11-29, on the greying the ticket
+ * asked for: a rule that *« restreint, qui contraint »* — the box alone decides, whatever « Montrer dans l'atlas » says).
+ * @param props - the form's props: the draft read, `onField`, `onShowName` and `onForceShortName` called
+ * @returns the field and its boxes, as a fragment
  */
 export function ShortNameFields(props: PolityFieldsProps) {
   // Context
   const t = useTranslation(POLITY_FORM_MESSAGES)
 
+  // Ids
+  const hint = useId()
+
   // Handlers
+  const handleShow = (event: ChangeEvent<HTMLInputElement>) => {
+    props.onShowName(event.target.checked)
+  }
   const handleForce = (event: ChangeEvent<HTMLInputElement>) => {
     props.onForceShortName(event.target.checked)
   }
@@ -35,10 +47,24 @@ export function ShortNameFields(props: PolityFieldsProps) {
         message={t('shortNameHint')}
         {...textField('shortName', props)}
       />
+      {/* A field's row with no label, as « Montrer dans l'atlas »: the line under the box says what unticking does. */}
+      <div className="ui-field">
+        <Checkbox
+          size="sm"
+          label={t('showName')}
+          checked={props.draft.showName}
+          aria-describedby={hint}
+          onChange={handleShow}
+        />
+        <p id={hint} className="ui-field__message">
+          {t('showNameHint')}
+        </p>
+      </div>
       <Checkbox
         size="sm"
         label={t('forceShortName')}
         checked={props.draft.forceShortName}
+        disabled={!props.draft.showName}
         onChange={handleForce}
       />
     </>

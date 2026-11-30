@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fullNameOf, shortNameOf, untitledName } from './shortName'
+import { fullNameOf, isNameShown, shortNameOf, untitledName } from './shortName'
 
 describe('untitledName', () => {
   describe('happy path', () => {
@@ -87,6 +87,26 @@ describe('fullNameOf', () => {
       expect(
         fullNameOf({ name: 'Obotrites Tribes Confederation', forceShortName: true })
       ).toBeNull()
+    })
+  })
+
+  // L3, L4, L5: N/A — a field read.
+})
+
+// CARTO-599: the box « Afficher le nom », absent from every year saved before it.
+describe('isNameShown', () => {
+  describe('happy path', () => {
+    it('writes the name of a polity whose registry says nothing', () => {
+      expect(isNameShown({})).toBe(true)
+    })
+  })
+
+  describe('variants', () => {
+    it('hides the name only when the author unticked the box', () => {
+      expect([isNameShown({ showName: false }), isNameShown({ showName: true })]).toEqual([
+        false,
+        true,
+      ])
     })
   })
 

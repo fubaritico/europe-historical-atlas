@@ -269,6 +269,45 @@ Scenario: the box unticked
   And the atlas writes the full name where it fits, as before
 ```
 
+> **Built 2026-11-29 (CARTO-599, the dev's request, relayed by the historian)** — the box « Afficher le nom », before the
+> hundred principalities of 1200's Empire at the third level of zoom: *not every name can be written*, so he chooses
+> them by hand, polity by polity, as he does for « Montrer dans l'atlas ». Every polity has the box, a sovereign too.
+> **Where it sits is my reading, not his word**: the ticket says « in the same block as "Montrer dans l'atlas" and
+> "Afficher le nom court" », and those two are not together in the form — it is laid under the short name, above the box
+> that forces it, with a line of its own. Tried in the suite; not walked by the dev yet.
+
+```gherkin
+Scenario: every polity carries the box « Afficher le nom », ticked
+  When I open the properties of "Kingdom of France"
+  Then under Short name a box reads "Show the name" (« Afficher le nom »), ticked
+  And under it: "Unticked, the atlas does not write its name. Its colour and its borders do not change."
+  When I press [OK] without touching it
+  Then the registry holds no "showName" for it — a year saved before the box opens and saves as it was
+
+Scenario: a name hidden
+  When I untick "Show the name" and press [OK]
+  Then the registry of the year holds "showName": false for it
+  And the atlas writes no name for it at any level; its fill and its borders are as before
+  When I tick it again and press [OK]
+  Then the registry holds no "showName" for it — absent, never true
+
+Scenario: no name, so no short name to force
+  Given "Always the short name on the map" is ticked
+  When I untick "Show the name"
+  Then "Always the short name on the map" is greyed, still ticked, and no longer answers a click
+  When I tick "Show the name" again
+  Then it is back as I left it, ticked
+  And saved while the name is hidden, the registry keeps "forceShortName": true
+
+Scenario: a polity folded into its suzerain keeps its boxes free
+  Given the properties of "Duchy of Normandy" are open
+  When I untick « Montrer dans l'atlas »
+  Then "Show the name" and "Always the short name on the map" still answer a click
+```
+
+> ~~A folded polity's two name boxes are greyed~~ — asked by the ticket, built, and **refused by the dev the same
+> evening (2026-11-29)** on small territories he could not untick: *a rule that restricts*. The box alone decides.
+
 > **The dev's call, 2026-10-29**: a usage name entered with the polity, as Crusader Kings does, after two evenings of
 > rules that shortened names badly; one short name, not one per language, for now; a polity without one is written
 > without its title and *« signalé par la console »* — *« faut afficher les informations, c'est primordial »*. The field

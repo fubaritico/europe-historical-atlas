@@ -4,6 +4,8 @@
  * placing every level takes seconds — and the progress bar does not carry them.
  */
 
+import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
+
 import { drawNameSheet } from '../../scene/political/names/glyphSheet'
 import { NAME_FACE_URL, NAME_FAMILY } from '../../scene/political/names/nameFace'
 import { namesKey } from '../nameCache'
@@ -50,16 +52,27 @@ export function unplacedNote(
 }
 
 /**
- * Say in the console, once a placement, every country the map writes short of its own: with no name at all, with no
- * short name entered, or with no room for its name.
+ * What the console says, once a placement, of every country the map writes short of its own: with no name at all,
+ * with no short name entered, or with no room for its name. **A name its author hid** (« Afficher le nom » unticked,
+ * CARTO-599) **is a choice, not a lack**: it is left out of every count.
  * @param placed - the year's names, every level
  * @param polities - the year's registry
+ * @returns the warnings, in that order; none when nothing is missing
  */
-function sayWhatIsMissing(placed: YearNames, polities: readonly NamedPolity[]): void {
-  if (placed.unnamed.length > 0)
-    console.warn(`[atlas] ${String(placed.unnamed.length)} countries have no name to write.`)
-  for (const note of [unshortenedNote(polities), unplacedNote(placed, polities)])
-    if (note !== null) console.warn(note)
+export function missingNotes(
+  placed: Pick<YearNames, 'levels' | 'unnamed'>,
+  polities: readonly NamedPolity[]
+): string[] {
+  const named = polities.filter(isNameShown)
+  const hidden = new Set(polities.filter((polity) => !isNameShown(polity)).map(({ id }) => id))
+  const unnamed = placed.unnamed.filter((id) => !hidden.has(id))
+  return [
+    unnamed.length === 0
+      ? null
+      : `[atlas] ${String(unnamed.length)} countries have no name to write.`,
+    unshortenedNote(named),
+    unplacedNote(placed, named),
+  ].filter((note) => note !== null)
 }
 
 /**
@@ -276,7 +289,8 @@ async function placeNames(
   try {
     const cached = await namesOf(context, loaded, placement)
     if (cached === null || context.isDisposed() || !isCurrent()) return
-    sayWhatIsMissing(cached.placed, authored.year.registry.polities)
+    for (const note of missingNotes(cached.placed, authored.year.registry.polities))
+      console.warn(note)
     layNames(context, cached)
   } catch (error: unknown) {
     // The map stands without its names; the console says why (to settle with the dev: a notice on screen?).

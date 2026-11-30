@@ -89,7 +89,7 @@ function openingOf(editing: YearPolity | null): PolityDraft {
  * @param editing - the polity edited, or `null` when creating one
  * @param onClose - close the dialogue, after a commit or on cancel
  * @returns the draft and its errors, the suzerains and ranks to choose from, its box « Montrer dans l'atlas », and the gestures: close, a field
- *   changed, the colour changed, the short name forced or not, shown in the atlas or not, submit
+ *   changed, the colour changed, the short name forced or not, the name shown or not, shown in the atlas or not, submit
  */
 export function usePolityDraft(
   store: CartographerStoreHook,
@@ -135,13 +135,19 @@ export function usePolityDraft(
   const onColour = (colour: ColorValue) => {
     setDraft((current) => ({ ...current, colour }))
   }
-  const onForceShortName = (force: boolean) => {
-    setDraft((current) => ({ ...current, forceShortName: force }))
-  }
-  const onShowInAtlas = (show: boolean) => {
-    setDraft((current) => ({ ...current, showInAtlas: show }))
+  // The form's three boxes, each writing its own field of the draft.
+  const onBox = (box: 'forceShortName' | 'showName' | 'showInAtlas') => (ticked: boolean) => {
+    setDraft((current) => ({ ...current, [box]: ticked }))
   }
 
+  // Derived
+  const boxes = {
+    onForceShortName: onBox('forceShortName'),
+    onShowName: onBox('showName'),
+    onShowInAtlas: onBox('showInAtlas'),
+  }
+
+  // Handlers
   const onSubmit = () => {
     const reading = readDraft(draft, taken)
     if (!reading.ok) {
@@ -153,9 +159,6 @@ export function usePolityDraft(
     else setErrors(refused)
   }
 
-  // Derived
-  const gestures = { close, onField, onColour, onForceShortName, onShowInAtlas, onSubmit }
-
   // Return
-  return { draft, errors, suzerains, ranks, atlasBox, ...gestures }
+  return { draft, errors, suzerains, ranks, atlasBox, close, onField, onColour, ...boxes, onSubmit }
 }

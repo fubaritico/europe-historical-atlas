@@ -35,6 +35,21 @@ describe('writtenNames', () => {
         writtenNames([{ ...ENGLAND, forceShortName: true }], DEFAULT_NAME_PARAMS).full
       ).toEqual({})
     })
+
+    // CARTO-599: « Afficher le nom » unticked — no form of the name reaches the placement.
+    it('writes no name, short or full, for a polity whose name is hidden', () => {
+      const wales = { id: 'wa', name: 'Principality of Wales', showName: false }
+      expect(writtenNames([ENGLAND, wales], DEFAULT_NAME_PARAMS)).toEqual({
+        short: { en: 'England' },
+        full: { en: 'Kingdom of England' },
+      })
+    })
+
+    it('writes the name of a polity whose box is ticked, as one whose registry says nothing', () => {
+      expect(writtenNames([{ ...ENGLAND, showName: true }], DEFAULT_NAME_PARAMS).short).toEqual({
+        en: 'England',
+      })
+    })
   })
 
   // L3, L4: N/A — names in, names out.

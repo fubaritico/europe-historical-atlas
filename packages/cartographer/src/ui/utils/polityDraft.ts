@@ -1,5 +1,6 @@
 import { vassalsOf, wouldExceedHomageDepth } from '@europe-historical-atlas/core/data/paintOrder'
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
+import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
 import { PEOPLE_RANK } from '@europe-historical-atlas/core/data/tribes'
 import { NO_COLOUR } from '@europe-historical-atlas/core/data/yearFormat'
 import { proposePolityId } from '@europe-historical-atlas/core/editor/polityId'
@@ -23,6 +24,8 @@ export interface PolityDraft {
   shortName: string
   /** Whether the short name is written everywhere, even where the full one fits — the box under it. */
   forceShortName: boolean
+  /** Whether the atlas writes its name at all — the box « Afficher le nom » (CARTO-599); ticked until the author unticks it. */
+  showName: boolean
   /** As typed, or as proposed from the name while {@link PolityDraft.idEdited} is false. */
   id: string
   /** Whether the author has written the id themselves — from then on the name no longer proposes one. */
@@ -62,6 +65,7 @@ export const EMPTY_DRAFT: PolityDraft = {
   name: '',
   shortName: '',
   forceShortName: false,
+  showName: true,
   id: '',
   idEdited: false,
   rank: null,
@@ -154,15 +158,19 @@ function readYear(text: string): number | null | undefined {
 /**
  * The short name the form gives the polity, trimmed, and whether it is forced — each **absent rather than empty or
  * false** when not given: optional fields of the format, so a polity without them is written as a year saved before
- * they were (CARTO-307; the box, the dev, 2026-10-29).
+ * they were (CARTO-307; the box, the dev, 2026-10-29). **A name hidden keeps its forced short name** (CARTO-599): the
+ * box is greyed, not cleared, so ticking « Afficher le nom » again finds it as it was left.
  * @param draft - the form
- * @returns `{ shortName, forceShortName }`, each only when given
+ * @returns `{ shortName, forceShortName, showName }`, each only when given — `showName` only when unticked
  */
-function shortNameOf(draft: PolityDraft): Pick<YearPolity, 'shortName' | 'forceShortName'> {
+function shortNameOf(
+  draft: PolityDraft
+): Pick<YearPolity, 'shortName' | 'forceShortName' | 'showName'> {
   const shortName = draft.shortName.trim()
   return {
     ...(shortName === '' ? {} : { shortName }),
     ...(draft.forceShortName ? { forceShortName: true as const } : {}),
+    ...(draft.showName ? {} : { showName: false }),
   }
 }
 
@@ -236,6 +244,7 @@ export function draftOf(polity: YearPolity): PolityDraft {
     // An absent short name is the author's « none », shown as the empty field it was left.
     shortName: polity.shortName ?? '',
     forceShortName: polity.forceShortName === true,
+    showName: isNameShown(polity),
     id: polity.id,
     idEdited: true,
     rank: polity.rank,

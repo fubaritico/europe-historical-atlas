@@ -5,7 +5,7 @@
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
-import { fullNameOf, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
+import { fullNameOf, isNameShown, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
 import { bearersByLevel } from '@europe-historical-atlas/core/editor/regionBearers'
 import { LEADER_DOT } from '@europe-historical-atlas/core/pipeline/nameOffset'
 import { NAME_GRID_WIDTH } from '@europe-historical-atlas/core/pipeline/yearNames'
@@ -39,10 +39,14 @@ export interface NamedPolity {
   readonly shortName?: string
   /** Whether its short name is written everywhere, even where the full one fits; absent when not. */
   readonly forceShortName?: true
+  /** Whether the map writes its name (CARTO-599); `false` when its author hid it, absent or `true` otherwise. */
+  readonly showName?: boolean
 }
 
 /**
  * Each polity's name as the map writes it, short and full, as it is written — in capitals only when the panel says so.
+ * **A polity whose author unticked « Afficher le nom » has neither** (CARTO-599): absent from the names, the placement
+ * writes nothing for it (`YearNamesRequest.names`), and its ground stays its own — no other name is laid over it.
  * @param polities - the year's polities
  * @param params - the names' settings
  * @returns the names, by polity id
@@ -52,10 +56,11 @@ export function writtenNames(
   params: NameDevParams
 ): WrittenNames {
   const written = (text: string): string => (params.capitals ? text.toLocaleUpperCase('en') : text)
+  const named = polities.filter(isNameShown)
   return {
-    short: Object.fromEntries(polities.map((polity) => [polity.id, written(shortNameOf(polity))])),
+    short: Object.fromEntries(named.map((polity) => [polity.id, written(shortNameOf(polity))])),
     full: Object.fromEntries(
-      polities.flatMap((polity) => {
+      named.flatMap((polity) => {
         const full = fullNameOf(polity)
         return full === null ? [] : [[polity.id, written(full)]]
       })

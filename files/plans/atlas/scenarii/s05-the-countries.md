@@ -245,6 +245,20 @@ Scenario: a name written inside its country, as large as it allows
 > initials, « K. of France »~~ — refused by the dev as an abbreviation; struck in `country-names.md` on 2026-11-01.
 
 ```gherkin
+Scenario: a country whose name its author hid
+  Given a polity whose box « Afficher le nom » is unticked in the Cartographer
+  Then no name is written for it at any level, short or full, inside its land or beside it
+  And its fill and its borders are drawn as any country's
+  And no other country's name is laid over its ground
+  And the console does not count it among the countries with no name, no short name or no room
+```
+
+> **Built 2026-11-29 (CARTO-599)** — the dev, before 1200's Empire at the third level: the names shown are chosen by
+> hand. One reading, `isNameShown` (`core/data/shortName`); the polity is left out of the names asked for
+> (`loading/namesRequest`'s `writtenNames`), so the page and the build place the same; the console's counts leave it out
+> (`stages/names`'s `missingNotes`). Tried in the suite; not seen in the atlas yet.
+
+```gherkin
 Scenario: a country too small for its name is named beside it
   Given a coastal polity with no room for its name inside
   Then its short name is written straight on the nearest free ground — the sea, or unclaimed land — near its coast

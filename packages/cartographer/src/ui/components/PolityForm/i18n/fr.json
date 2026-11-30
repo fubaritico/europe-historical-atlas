@@ -3,6 +3,8 @@
   "name": "Nom",
   "shortName": "Nom court",
   "shortNameHint": "Écrit sur la carte là où le nom complet ne tient pas.",
+  "showName": "Afficher le nom",
+  "showNameHint": "Décoché, l’atlas n’écrit pas son nom. Sa couleur et ses frontières ne changent pas.",
   "forceShortName": "Toujours le nom court sur la carte",
   "id": "Identifiant",
   "rank": "Rang",

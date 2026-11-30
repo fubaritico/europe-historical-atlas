@@ -115,6 +115,16 @@ describe('yearFormat schemas', () => {
       ])
     })
 
+    // CARTO-599: the box « Afficher le nom », absent from every year saved before it.
+    it('accepts a polity whose name is hidden or shown, and keeps the field', () => {
+      const hidden = withField(polity, { showName: false })
+      const shown = withField(polity, { showName: true })
+      expect([yearPolitySchema.parse(hidden), yearPolitySchema.parse(shown)]).toEqual([
+        hidden,
+        shown,
+      ])
+    })
+
     it('accepts a suzerain, which is how a hierarchical tie is declared', () => {
       const vassal = withField(polity, { id: 'aquitaine', suzerain: 'fr-couronne' })
       expect(yearPolitySchema.safeParse(vassal).success).toBe(true)
@@ -167,6 +177,11 @@ describe('yearFormat schemas', () => {
     it('refuses a box « Montrer dans l’atlas » that is not true or false', () => {
       for (const showInAtlas of ['yes', 1, null])
         expect(yearPolitySchema.safeParse(withField(polity, { showInAtlas })).success).toBe(false)
+    })
+
+    it('refuses a box « Afficher le nom » that is not true or false', () => {
+      for (const showName of ['no', 0, null])
+        expect(yearPolitySchema.safeParse(withField(polity, { showName })).success).toBe(false)
     })
 
     it('refuses a colour that is not six hex digits', () => {
