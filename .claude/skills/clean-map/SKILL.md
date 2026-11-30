@@ -1,0 +1,85 @@
+---
+name: clean-map
+description: Clean a year's map file in one command — one partition of every polity (no gap, no overlap, every border one line of shared points), land no polity holds given to the holders of the sheets inside it, every polity compared with before, written only when the shapes pass. Use after drawing or merging a region, before the chain makes the atlas's map, and whenever the dev shows white dots between neighbours, borders that do not share their points, a grey strip, an unclaimed zone or « une passe sur toute la carte » — « nettoie la carte », « frontières sales », « points blancs », « pas soudées », « zone non revendiquée ».
+metadata:
+  author: europe-map
+  version: "1.0"
+---
+
+# Clean a map
+
+Written on the night of 2026-11-29, after the dev showed the 1200's Empire in the atlas: white dots between vassals,
+borders drawn twice a few metres apart, a 24 000 km² hole between Austria and Carinthia. Measured that night on the
+detail: 3 361 gaps, 133 overlaps, 9 926 border points not shared — the trace of a map drawn by several runs
+(`compose.py`, `build_communes.py`, `consolidate.py`), each laying its own points. After this pass: 0 gaps, 0
+overlaps, 4 stretches of sea left empty on purpose. **It works on the detail, `years/<year>-dessin`**; the atlas's
+map is made from it afterwards by the chain, never cleaned by hand.
+
+## The command
+
+```bash
+zsh .claude/skills/clean-map/scripts/clean_map.sh <year>            # on a copy, on Acer: measures, cleans, checks
+zsh .claude/skills/clean-map/scripts/clean_map.sh <year> --write    # the same, then replaces the detail
+zsh /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh <year>   # then the atlas's map
+```
+
+~4 minutes for the whole map of 1200 (330 polities, 270 000 points). It refuses to write when a shape fails, when a
+polity outside the set changed, or when the registry changed during the run. The detail before is kept in the run's
+folder (`/Volumes/Acer/atlas-historien/cartes/<year>/nettoyage-<date>/avant/`). **Tell the coder before the chain**
+(it rewrites `years/<year>`), and tell the dev to reload his Cartographer **without saving** — his open page holds the
+old outlines and would write them back.
+
+## What each step decides — the rules, and why
+
+| step | the rule | why |
+| --- | --- | --- |
+| land held by no polity (`terres_libres.py`) | a piece with sheets of the year inside goes to their holder (one holder: the whole piece; several: each part to its nearest sheet), with 10 km of its sea; **only pieces under 50 000 km², only the land within 150 km of a sheet** | Scania was open to the sea, so no face of the partition held it. Without the limits, one run gave Siberia to Rostov-Suzdal and the north Caucasus to Georgia on one sheet: the zones of blur stay empty and are listed |
+| a gap between polities (`partition.py`) | to the holder its sheets name; a polity of the registry with **no outline anywhere** named by a sheet inside takes it (Masovia); a tie goes to the longest edge; **a gap over 1 000 km² is shared** between its neighbours, each part to the nearest of their edges or sheets; a gap with no sheet under 1 000 km² goes to the neighbour with the longest edge; **a gap over 25 km² that is mostly sea stays empty** | given whole by two sheets, eastern Bosnia went to Doclea; shared, it went to six neighbours. The sea guard: the bands of sea close the Mediterranean and the Baltic |
+| an overlap | to the holder its sheets name, else **shared** when over 100 km², else the longest edge | given whole by edge length, Spoleto lost 695 km² to Tuscany on no reading |
+| the border's points | all outlines noded together, each polity written back from its faces: two neighbours have the very same points | the white dots of the atlas are the slivers between two lines a few metres apart |
+
+**Every gap or overlap given without a sheet is a deduction, not a reading** (memory `no-source-deduce-the-holder`):
+the run lists those over 25 km² — say them to the dev with the deductions likely wrong (Lebus to Brandenburg, 1200),
+and put them in the research list of `next-historian.md`.
+
+## Before cleaning: declare the polities the base has and the map lacks
+
+A region the base fills with sheets but the registry has no polity for (Masovia, 20 sheets, 2026-11-29) is a gap the
+partition would give to a neighbour. Declare it first, from the base:
+`$P /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A polity of the
+registry not linked to its CMS territory (`territory` missing, Bosnia) does not receive its sheets' votes: link it.
+
+## The other scripts, by need
+
+- `mesure.py <map> <box>` — the defects alone (gaps, overlaps, border points not shared).
+- `compare.py <before> <after> <box>` — who lost or gained ground; any polity outside the set that changed.
+- `ici.py <map> lon,lat …` — who holds a point, and the sheets around it (to answer a screenshot of the dev's).
+- `voir.py <map> <out.png> <box> [scale]` — the outlines of a box as an image, to look at before writing.
+- `align_suzerains.py <year> [--scope id] [--keep ids] [--only ids] [--write]` — the registry's suzerain aligned on the
+  base's hierarchy links (the 86 princes put under the Empire instead of the kingdom of Germany, 2026-11-29). Read its
+  plan first: a polity the base gives two suzerains, or one not on the map, is listed and left.
+- `resea.py <map> [--sea-km 40] [--write]` — the sea of the British Isles redone as smooth bands (the comb teeth of
+  2026-11-29); its frame is the British Isles' — copy and change it for another coast.
+- `check_shapes.py <map>` — each polity's shape built the way the atlas builds it.
+
+All run with `$P=/Volumes/Acer/atlas-historien/outils/py` (shapely 2.0, pillow, on the archive disk); the geodata
+(Natural Earth admin 1) comes from `compose.GEO`.
+
+## Gotchas
+
+- **The disk can drop mid-run** (2026-11-29): the script stops on « DISQUE ABSENT »; the detail is only replaced at
+  the end, from a finished copy — nothing half-written.
+- **Never in the same run as a drawing**: one writer per map. The Cartographer's page open on the year writes back
+  its own copy at its next save.
+- **A map with no detail (`years/1100`) is cleaned by `partition.py` alone, on a box around what was cut** (2026-11-30,
+  the shires of 1100: 366 gaps and 76 overlaps after a cut by script, the dev: _"anticipate it, it is not mine to
+  do"_). `clean_map.sh` takes the whole map and would touch regions nobody changed. Keep the box off the neighbours'
+  own gaps: a first box reaching the Irish Sea filled 2 600 km² inside Ireland (`compare.py` said `OUTSIDE THE SET`).
+  Measure with `mesure.py` after every cut, before saying it is done.
+- **A polity cut into new ones breaks the chains of the cities inside it** (2026-11-30: England cut into shires,
+  8 343 sheets of 1100 held « by the king, on the kingdom » turned yellow in the Cartographer — the shire under them
+  was not in their chain). After any cut: `pnpm cities:alerts --map <year>`, re-point the sheets to the new level's
+  titles by script (`/Volumes/Acer/atlas-historien/1200/shires-angleterre/travail/fiches_shires.py`), then the export —
+  before showing the dev.
+- **The shape of a border is not cleaned**: a straight line from Cliopatria (Sweden–Denmark, France–Empire) stays
+  straight — that is a redrawing (`/draw-from-plate`, `build_communes.py`), not this pass.

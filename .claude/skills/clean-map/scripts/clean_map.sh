@@ -1,0 +1,41 @@
+#!/bin/zsh
+# The cleaning pass of a year's map (the dev, 2026-11-29: borders that do not share their points, white dots between
+# neighbours, unclaimed land, « une passe sur toute la carte »). On a COPY of years/<year>-dessin, on the archive disk:
+#   1. the defects measured (gaps, overlaps, unshared border points)
+#   2. land no polity holds, given to the holders of the sheets inside it, within reach (terres_libres.py)
+#   3. ONE partition of every polity, twice (partition.py): no gap, no overlap, each border one line of shared points
+#   4. the shapes checked (check_shapes.py = 0), the defects measured again, every polity compared with before
+# With --write, and only when 4 passes: the detail is copied to the archive disk, then replaced. The atlas's map is
+# made after it by the chain (atlas_from_detail.sh), never by this script.
+# usage: clean_map.sh <year> [--write]
+set -e
+year=$1
+K=${0:A:h}
+R=${K:h:h:h:h}
+Y=$R/packages/atlas/public/years
+P=/Volumes/Acer/atlas-historien/outils/py
+[ -x $P ] || { echo "DISQUE ABSENT — /Volumes/Acer"; exit 1 }
+BOX=-30,15,75,75
+work=/Volumes/Acer/atlas-historien/cartes/$year/nettoyage-$(date +%Y-%m-%d-%H%M)
+mkdir -p $work/copie
+cp $Y/$year-dessin/polities.json $Y/$year-dessin/registry.json $Y/$year-dessin/borders.json $work/copie/
+echo "== 1. before"; $P $K/mesure.py $work/copie $BOX | head -4
+echo "== 2. land held by no polity"; $P $K/terres_libres.py $work/copie --write | grep -E "given|shared|2/3"
+echo "== 3. one partition"; $P $K/partition.py $work/copie $BOX --write | grep -E "overlap|gap [0-9]{4,}|sea left|lost|new outline|4/6"
+$P $K/partition.py $work/copie $BOX --write | grep -E "lost|points"
+echo "== 4. checks"
+check=$($P $K/check_shapes.py $work/copie | head -1)
+echo "$check"
+$P $K/mesure.py $work/copie $BOX | head -4
+moved=$($P $K/compare.py $Y/$year-dessin $work/copie $BOX)
+echo "$moved" | grep -E "loses [0-9]{3,}|gains [0-9]{4,}|ABSENT" || true
+if echo "$moved" | grep -q "OUTSIDE"; then echo "NOT WRITTEN — a polity outside the set changed"; exit 1; fi
+if [ "$check" != "0 shapes that fail" ]; then echo "NOT WRITTEN — $check"; exit 1; fi
+if [[ " $* " == *" --write "* ]]; then
+  cmp -s $Y/$year-dessin/registry.json $work/copie/registry.json || { echo "NOT WRITTEN — the registry changed meanwhile"; exit 1 }
+  mkdir -p $work/avant && cp $Y/$year-dessin/*.json $work/avant/
+  cp $work/copie/polities.json $Y/$year-dessin/polities.json
+  echo "written $Y/$year-dessin at $(date +%H:%M:%S) — before kept in $work/avant; next: atlas_from_detail.sh $year"
+else
+  echo "plan only — the result is in $work/copie"
+fi
