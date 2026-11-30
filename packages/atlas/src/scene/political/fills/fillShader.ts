@@ -169,11 +169,14 @@ export const FILL_FRAGMENT_SHADER = /* glsl */ `
     if (overWater(vUv)) discard;
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     ${BAND_SHADE_GLSL}
-    // The band darkens the colour itself (ATLAS-597): the hue multiplied by the band's shade, then laid whole.
+    // The band darkens what is drawn, after the blend (ATLAS-597): shading the hue before it was lost in the blend
+    // with the relief — the kingdoms' gradient did not show on the dev's screen (2026-11-29). By the fill's painted
+    // share, so a bare level is not darkened.
     // CARTO-445, a separate step: a tint's alpha is its painted share (255 painted, four zeros bare), so the mix of two
     // levels is premultiplied by construction — divided back, the hue; multiplied in, the fade toward bare ground.
     vec3 hue = vTint.rgb / max(vTint.a, 1e-3);
-    vec3 tinted = base + (blend(base, hue * bandShade) - base) * strength * vTint.a;
+    vec3 tinted = base + (blend(base, hue) - base) * strength * vTint.a;
+    tinted *= mix(1.0, bandShade, strength * vTint.a);
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }

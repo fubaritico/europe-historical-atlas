@@ -180,15 +180,16 @@ export const DEFAULT_POLITICAL_PARAMS: PoliticalDevParams = {
   // earlier gold-core-in-brown failed to do — and it landed within four units of pinned Spain, drawing a
   // gold border on a gold country.
   // Claude's start, to tune on the map.
-  borderBlur: 1,
+  // None since ATLAS-597 (the dev, 2026-11-29: *"less blur on the sovereigns' borders — or take the blur off"*); 1 before.
+  borderBlur: 0,
   // The borders' less a little: « un tout petit peu moins de flou juste sur les icônes » (the dev, 29/10), 0.75;
   // halved for legibility once the icons stood at three quarters of their size (the dev, 2026-11-17: « réduire le
   // flou qu'il y a sur les icônes », then « on va garder ça comme ça »).
   iconBlur: 0.35,
   borderColor: '#f3e7cd',
   // 0.9 until ATLAS-597 (0.7 collapsed the casing back toward the fill it separates from). The dev, 2026-11-29: *"a
-  // transparency on the borders between suzerains / states"* — 0.6 first, then *"more transparency"*.
-  borderOpacity: 0.4,
+  // transparency on the borders between suzerains / states"* — 0.6 first, then *"more transparency"* twice (0.4, 0.25), zoomed in and out.
+  borderOpacity: 0.25,
   borderWidth: 2,
   borderEdgeColor: '#5c3a2e',
   borderEdgeWidth: 4,

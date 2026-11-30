@@ -105,7 +105,7 @@ describe('createHatchLayer', () => {
         ['bandDepth', 'bandKm', 'realmKm'].every((name) => name in geometry.attributes),
         material.uniforms.detail?.value,
         HATCH_VERTEX_SHADER.includes('attribute float realmKm;'),
-        HATCH_FRAGMENT_SHADER.includes('blend(base, tint * bandShade)'),
+        HATCH_FRAGMENT_SHADER.includes('tinted *= mix(1.0, bandShade, strength);'),
       ]).toEqual([true, 1.5, true, true])
       layer.dispose()
     })

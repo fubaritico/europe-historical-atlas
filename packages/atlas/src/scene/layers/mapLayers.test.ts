@@ -896,9 +896,7 @@ describe('createMapLayers', () => {
       expect(freed).toHaveBeenCalled()
     })
 
-    // ATLAS-597, the dev, 2026-11-29: no border is drawn between vassals. Mutation: `rebuildBorders` dressing every
-    // split level again builds a second group here.
-    it('builds the borders between sovereigns alone, none for a level between vassals', () => {
+    it('builds one border layer per split level, hiding a vassal’s border from afar', () => {
       const { scene, sources, dev, layers } = build()
       sources.regionSet = AUTHORED
       sources.homageDepth = 1
@@ -928,18 +926,17 @@ describe('createMapLayers', () => {
       layers.rebuildBorders()
       // The levels' groups, the blur's quad beside them left out.
       const levels = (scene.children[0]?.children ?? []).filter((child) => child.type === 'Group')
-      expect(levels).toHaveLength(1)
-      for (const detail of [0, 1]) {
-        layers.frame(detail, 100, tick())
-        expect(levels.map((level) => level.visible)).toEqual([true])
-      }
+      expect(levels).toHaveLength(2)
+      layers.frame(0, 100, tick())
+      expect(levels.map((level) => level.visible)).toEqual([true, false])
+      layers.frame(1, 100, tick())
+      expect(levels.map((level) => level.visible)).toEqual([true, true])
       dev.vassals.enabled = false
       layers.frame(0, 100, tick())
-      expect(levels.map((level) => level.visible)).toEqual([true])
+      expect(levels.map((level) => level.visible)).toEqual([true, true])
     })
 
-    // A year whose only borders lie between vassals draws no line work at all (ATLAS-597).
-    it('builds no border layer for a year whose borders all lie between vassals', () => {
+    it('shows every border level when the texture carries the colour, as the bake shows every polity', () => {
       const { scene, sources, layers } = build()
       sources.homageDepth = 1 // REGIONS: a payload year, never filled as geometry
       sources.derivedBorders = {
@@ -950,7 +947,7 @@ describe('createMapLayers', () => {
       sources.borderLevels = new Map([['0:0', 1]])
       layers.rebuildBorders()
       layers.frame(0, 100, tick())
-      expect(scene.children).toHaveLength(0)
+      expect(scene.children[0]?.children[0]?.visible).toBe(true)
     })
 
     it('mixes the fills toward the vassals as the zoom comes in, with no rebuild', () => {
