@@ -85,6 +85,21 @@ describe('patternStrokes', () => {
       expect(patternStrokes('dashed', segments, STYLE).map((s) => s.role)).toEqual(['pattern'])
     })
 
+    // ATLAS-597, the dev, 2026-11-29: a continuous line, thinner than the countries' borders, barely there.
+    it('draws a border between vassals as one continuous stroke of its own, whatever its pattern', () => {
+      for (const pattern of ['solid', 'dashed', 'double'] as const) {
+        const strokes = patternStrokes(pattern, segments, STYLE, true)
+        expect(strokes).toHaveLength(1)
+        expect(strokes[0]).toMatchObject({
+          role: 'vassal',
+          color: STYLE.vassalColor,
+          width: STYLE.vassalWidth,
+          opacity: STYLE.vassalOpacity,
+        })
+        expect(strokes[0]?.dashed ?? false).toBe(false)
+      }
+    })
+
     it('draws the parchment afar thinner than the brown edge close up', () => {
       const [far, edge] = patternStrokes('solid', segments, STYLE)
       expect([far?.color, edge?.color]).toEqual([STYLE.parchmentColor, STYLE.edgeColor])

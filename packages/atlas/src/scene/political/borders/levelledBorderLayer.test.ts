@@ -186,8 +186,8 @@ describe('createLevelledBorderLayer', () => {
       const layer = createLevelledBorderLayer(
         new Map([
           [0, [stroke(0.4)]],
-          // A patterned line stays as built; a close-up pass follows the closeness.
-          [1, [stroke(0.5, 'pattern'), stroke(0.8, 'inlay')]],
+          // A vassals' parchment line stays as built; a close-up pass follows the closeness.
+          [1, [stroke(0.5, 'vassal'), stroke(0.8, 'inlay')]],
         ]),
         { project },
         TARGETS

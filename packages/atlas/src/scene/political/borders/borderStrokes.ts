@@ -45,6 +45,12 @@ export interface BorderStrokeStyle {
   frontierSideWidth: number
   /** Share of its opacity the fading line beyond it takes. */
   frontierFadeShare: number
+  /** Colour of a border between vassals. */
+  vassalColor: string
+  /** Width of a border between vassals. */
+  vassalWidth: number
+  /** Opacity of a border between vassals. */
+  vassalOpacity: number
   /** Dash length in screen pixels, for borders the style table marks as broken (`setDashScale`). */
   dashSize: number
   /** Gap length in screen pixels, for those same borders. */
@@ -88,24 +94,45 @@ export function groupSegmentsByPattern(
 }
 
 /**
+ * A border between vassals: one thin continuous stroke, whatever its pattern — thinner than a border between
+ * countries and barely there (ATLAS-597, the dev, 2026-11-29: dots before; a white line, a black one, none at all,
+ * then back the same evening as a black line at a twentieth of its opacity — the bands part the vassals, the line only
+ * closes their edge).
+ * @param segments - its stretches
+ * @param style - how to dress them
+ * @returns the pass
+ */
+function vassalStroke(segments: UvSegment[], style: BorderStrokeStyle): ComposedStroke {
+  return {
+    segments,
+    color: style.vassalColor,
+    width: style.vassalWidth,
+    opacity: style.vassalOpacity,
+    role: 'vassal',
+  }
+}
+
+/**
  * The passes one pattern is drawn with.
  *
- * **Only the borders between sovereigns are dressed**: a border between vassals is not drawn since ATLAS-597 (the dev,
- * 2026-11-29 — their bands alone part them), and never reaches here (`mapBorderLayer`'s `sovereignLevelOnly`).
- * A patterned border stays a single dark
+ * A border between vassals is one faint continuous stroke at every zoom (ATLAS-597). Between sovereigns, a patterned
+ * border stays a single dark
  * stroke, because its meaning is in its shape and a light inlay would break that shape up; a plain one is a thin
  * parchment line from afar (*« couleur parchemin, un peu plus fin »*), and close up the dark edge with the light
  * inlay on top — the caller crosses from one to the other with the zoom (`setCloseness`).
  * @param pattern - how this group is drawn
  * @param segments - its stretches
  * @param style - how to dress them
+ * @param vassal - whether the group lies between vassals — shown only once the zoom shows them
  * @returns the passes, in draw order
  */
 export function patternStrokes(
   pattern: BorderPattern,
   segments: UvSegment[],
-  style: BorderStrokeStyle
+  style: BorderStrokeStyle,
+  vassal = false
 ): ComposedStroke[] {
+  if (vassal) return [vassalStroke(segments, style)]
   // A patterned border: one dark stroke, dashed when the pattern says so.
   if (pattern !== 'solid') {
     return [
@@ -163,12 +190,14 @@ export function patternStrokes(
  * @param borders - the derived stretches, by kind
  * @param style - how to dress them
  * @param patternFor - the pattern a pair of polities is drawn with
+ * @param vassal - whether the borders lie between vassals — a split level past the sovereigns'
  * @returns the passes, in draw order
  */
 export function buildBorderStrokes(
   borders: RegionBorders,
   style: BorderStrokeStyle,
-  patternFor: (pair: readonly [number, number]) => BorderPattern = () => 'solid'
+  patternFor: (pair: readonly [number, number]) => BorderPattern = () => 'solid',
+  vassal = false
 ): ComposedStroke[] {
   const strokes: ComposedStroke[] = []
   // The frontier goes down first so a negotiated border always wins where the two meet.
@@ -177,7 +206,7 @@ export function buildBorderStrokes(
   // Then the borders between polities, pattern by pattern, each with its own passes.
   const byPattern = groupSegmentsByPattern(borders.between, patternFor, style.doubleGap)
   for (const [pattern, segments] of byPattern) {
-    if (segments.length > 0) strokes.push(...patternStrokes(pattern, segments, style))
+    if (segments.length > 0) strokes.push(...patternStrokes(pattern, segments, style, vassal))
   }
   return strokes
 }

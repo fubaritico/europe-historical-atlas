@@ -144,7 +144,7 @@ describe('shaderBandShade', () => {
         'mix(vBandShade, 1.0, clamp(-vBandKm / ownWidth, 0.0, 1.0))'
       )
       expect(BAND_SHADE_GLSL).toContain('mix(realmBand, ownBand, vBandReveal)')
-      expect(FILL_FRAGMENT_SHADER).toContain('blend(base, hue * bandShade)')
+      expect(FILL_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, strength * vTint.a);')
     })
   })
 

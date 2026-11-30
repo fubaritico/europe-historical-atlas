@@ -100,7 +100,8 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
     vec3 tint = weights.r * vColour0 + weights.g * vColour1 + weights.b * vColour2 + weights.a * vColour3;
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     ${BAND_SHADE_GLSL}
-    vec3 tinted = base + (blend(base, tint * bandShade) - base) * strength;
+    vec3 tinted = base + (blend(base, tint) - base) * strength;
+    tinted *= mix(1.0, bandShade, strength);
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }

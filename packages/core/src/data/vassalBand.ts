@@ -5,8 +5,9 @@
  *
  * **Since ATLAS-597 (the dev, 2026-11-29) the band is a darker colour made from the fill's own**, no longer the colour
  * half transparent (*"instead of being semi-transparent it will be a darker colour, from the fill colour"*), and the
- * bands of vassals and sovereigns are thinner, regular, and a gradient. **The atlas draws no border between vassals
- * any more** — the band alone parts them; the Cartographer still strokes its dotted hand.
+ * bands of vassals and sovereigns are thinner, regular, and a gradient. **The atlas's border between vassals is a
+ * black line at a twentieth of its opacity** — the band parts them, the line only closes their edge; the Cartographer
+ * still strokes its dotted hand.
  *
  * **Only the fill changes**: a vassal keeps its name and its picking — it is not a tribe, and nothing here
  * reads `data/tribes` but to leave a tribe to its own look (a vassal that is also a tribe stays a tribe).
@@ -31,16 +32,18 @@ import type { YearPolity } from './yearFormat'
 
 /**
  * How dark a vassal's band is: what its fill colour is multiplied by inside the band — `1` would be no band. A first
- * value of ATLAS-597 was 0.8; darker the same evening, on the dev's look at the screen (*"more dark"*).
+ * value of ATLAS-597 was 0.8; 0.65 the same evening (*"more dark"*), then 0.75 once the shade was laid after the
+ * blend and showed at its true strength (*"a little less strong"*).
  */
-export const VASSAL_BAND_SHADE = 0.65
+export const VASSAL_BAND_SHADE = 0.75
 
 /**
- * How dark a sovereign's band is, as {@link VASSAL_BAND_SHADE} — lighter than a vassal's, as the sovereigns' band was
- * the fainter of the two in the trial of 2026-11-09. Shown at every zoom; the vassals' comes with the zoom. The atlas
- * only, for the trial.
+ * How dark a sovereign's band is on its outline, as {@link VASSAL_BAND_SHADE}. 0.72 first, the fainter of the two; 0.6
+ * when the dev asked for the kingdoms' gradient toward a dark colour (2026-11-29, ATLAS-597), 0.7 once it showed
+ * (*"a little less strong"*) — a realm's edge reads
+ * from afar, where its vassals wear its colour. Shown at every zoom; the vassals' comes with the zoom. The atlas only.
  */
-export const SOVEREIGN_BAND_SHADE = 0.72
+export const SOVEREIGN_BAND_SHADE = 0.7
 
 /**
  * The band's width, km — thinner than a tribe's 30 (the dev, 2026-11-09: *"thinner"*), and finer by ATLAS-597
@@ -50,10 +53,11 @@ export const SOVEREIGN_BAND_SHADE = 0.72
 export const VASSAL_BAND_WIDTH_KM = 8
 
 /**
- * A sovereign's band width, km — the dev's trial of 2026-11-09: the vassals' band half the sovereigns' (*"deux fois plus
- * petit que pour les états souverains"*). The atlas only, for the trial.
+ * A sovereign's band width, km — wider than a vassal's, as in the trial of 2026-11-09 (*"deux fois plus petit que pour
+ * les états souverains"*). 20 since the dev asked, on 2026-11-29, for the kingdoms' own gradient toward a dark colour:
+ * at 16 it did not read on his screen. The atlas only, for the trial.
  */
-export const SOVEREIGN_BAND_WIDTH_KM = 2 * VASSAL_BAND_WIDTH_KM
+export const SOVEREIGN_BAND_WIDTH_KM = 20
 
 /**
  * How much a sovereign's band undulates: **not at all since ATLAS-597** (the dev, 2026-11-29, on the screen: *"they

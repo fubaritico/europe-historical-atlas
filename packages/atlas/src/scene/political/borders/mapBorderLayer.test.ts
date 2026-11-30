@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { createMapSources } from '../../../sources/mapSources'
+import { createDevState } from '../../../tunables/devState'
 
-import { levelForPair, patternForPair, sovereignLevelOnly } from './mapBorderLayer'
+import { VASSAL_BORDER, borderStrokeStyle, levelForPair, patternForPair } from './mapBorderLayer'
 
 import type { MapSources } from '../../../sources/mapSources'
 import type { LayerContext } from '../../layers/layerContext'
@@ -106,37 +107,34 @@ describe('levelForPair', () => {
   })
 })
 
-// ATLAS-597, the dev, 2026-11-29: no border is drawn between vassals — their bands part them.
-describe('sovereignLevelOnly', () => {
+// ATLAS-597, the dev, 2026-11-29: the vassals' border a continuous black line, thinner than the countries', barely there.
+describe('borderStrokeStyle', () => {
   describe('happy path', () => {
-    it('keeps the borders between sovereigns and drops every level between vassals', () => {
-      const byLevel = new Map([
-        [0, 'sovereigns'],
-        [1, 'vassals'],
-        [2, 'sub-vassals'],
+    it('draws the vassals’ border black, 1 px wide, at a twentieth of its opacity', () => {
+      const style = borderStrokeStyle(createDevState())
+      expect([style.vassalColor, style.vassalWidth, style.vassalOpacity]).toEqual([
+        VASSAL_BORDER.colour,
+        VASSAL_BORDER.width,
+        VASSAL_BORDER.opacity,
       ])
-      expect([...sovereignLevelOnly(byLevel)]).toEqual([[0, 'sovereigns']])
+      expect([style.vassalColor, style.vassalWidth, style.vassalOpacity]).toEqual([
+        '#000000',
+        1,
+        0.05,
+      ])
     })
   })
 
   describe('variants', () => {
-    it('keeps the map it was given untouched', () => {
-      const byLevel = new Map([
-        [0, 'sovereigns'],
-        [1, 'vassals'],
-      ])
-      sovereignLevelOnly(byLevel)
-      expect(byLevel.size).toBe(2)
+    // Mutation: a vassals' border as wide as a country's inlay, its edge or its line afar would not read as the finer one.
+    it('keeps the vassals’ border thinner and fainter than every stroke of a border between countries', () => {
+      const style = borderStrokeStyle(createDevState())
+      expect(style.vassalWidth).toBeLessThan(
+        Math.min(style.coreWidth, style.edgeWidth, style.farWidth)
+      )
+      expect(style.vassalOpacity).toBeLessThan(style.opacity)
     })
   })
 
-  describe('edge cases', () => {
-    // A year whose only borders lie inside one realm: nothing to draw, never a level of vassals in the sovereigns' place.
-    it('answers nothing for a year with no border between sovereigns', () => {
-      expect(sovereignLevelOnly(new Map([[1, 'vassals']])).size).toBe(0)
-      expect(sovereignLevelOnly(new Map()).size).toBe(0)
-    })
-  })
-
-  // L3, L4: N/A — a map filtered, nothing to refuse, no async.
+  // L3–L5: N/A — constants handed on, nothing to refuse, no async, no boundary.
 })

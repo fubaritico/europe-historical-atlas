@@ -24,17 +24,20 @@ import type { BorderPattern } from '@europe-historical-atlas/core/data/borderSty
 export const BORDER_RENDER_ORDER = 10
 
 /**
- * The borders the atlas draws: those between sovereigns, and the frontier — **none between vassals since ATLAS-597**
- * (the dev, 2026-11-29: after a white line, a black one, and its opacity brought down to nought on the screen, *"you
- * are going to disable the borders between vassals"* — their bands part them). A border's split level is `0` between
- * two realms and above between two polities of one realm (`core/data/homageLevels`).
- * @param byLevel - what each split level holds
- * @returns the sovereigns' level alone, when there is one
+ * A border between vassals (ATLAS-597, the dev, 2026-11-29): a continuous black line, thinner than a border between
+ * countries — whose inlay is 2 px on a 4 px edge, 3 px from afar — and at a twentieth of its opacity. Set on his
+ * screen: white at 75 %, black at 50, 25 and 12.5 %, none at all, then *"put the vassals' borders back, opacity
+ * 0.05"*. No panel setting (the dev, 2026-11-09: *"we don't do settings like that any more"*). The Cartographer still
+ * strokes its own dotted hand, at core's `VASSAL_HAND_WEIGHT`.
  */
-export function sovereignLevelOnly<T>(byLevel: ReadonlyMap<number, T>): Map<number, T> {
-  const sovereigns = byLevel.get(0)
-  return sovereigns === undefined ? new Map<number, T>() : new Map<number, T>([[0, sovereigns]])
-}
+export const VASSAL_BORDER = {
+  /** The stroke's colour. */
+  colour: '#000000',
+  /** The stroke's width, in CSS pixels. */
+  width: 1,
+  /** The stroke's opacity. */
+  opacity: 0.05,
+} as const
 
 /**
  * How a border group is drawn: its hand when the year is authored, else looked up by name in the editorial
@@ -99,11 +102,11 @@ export function rebuildBorders(context: LayerContext): void {
   // Sort the borders by split level, then dress each level's lines in its passes.
   const style = borderStrokeStyle(dev)
   const byLevel = splitBordersByLevel(sources.derivedBorders, (pair) => levelForPair(context, pair))
-  // Past the sovereigns' level the borders lie between vassals, and are not drawn (ATLAS-597).
   const strokesByLevel = new Map(
-    [...sovereignLevelOnly(byLevel)].map(([level, borders]) => [
+    [...byLevel].map(([level, borders]) => [
       level,
-      buildBorderStrokes(borders, style, (pair) => patternForPair(context, pair)),
+      // Past the sovereigns' level, the borders lie between vassals: one faint line.
+      buildBorderStrokes(borders, style, (pair) => patternForPair(context, pair), level > 0),
     ])
   )
   // Every level came out empty: no layer to build.
@@ -150,6 +153,9 @@ export function borderStrokeStyle(dev: DevState): Parameters<typeof buildBorderS
     frontierSideGap: dev.political.frontierSideGap,
     frontierSideWidth: dev.political.frontierSideWidth,
     frontierFadeShare: dev.political.frontierFadeShare,
+    vassalColor: VASSAL_BORDER.colour,
+    vassalWidth: VASSAL_BORDER.width,
+    vassalOpacity: VASSAL_BORDER.opacity,
     dashSize: dev.political.borderDashSize,
     gapSize: dev.political.borderDashGap,
     doubleGap: dev.political.borderDoubleGap,
