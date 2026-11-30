@@ -28,8 +28,12 @@
 | Reason about a subject whose rules are not loaded                                                            | `/rules`                   |
 | **Make an event icon, or change how one looks** — its 3D model or its flat drawing                           | **`/make-event-icon`**     |
 | Write or review a Cartographer component                                                                     | `/react-canvas-and-panels` |
+| **A variant of the atlas's window frame** — a new box, a corner, a top motif, Claude Design's pieces, the joins | **`/ui-atlas-frame-variant`** |
+| **The atlas's typography** — a text style, a role, Claude Design's fonts and sizes                           | **`/ui-atlas-extract-typography`** |
+| **A button of the atlas's interface** — round or long, its ring, its side pieces, `Button` or `IconButton`   | **`/ui-atlas-buttons`**    |
 | **Draw or retouch a map in the Cartographer** — « dessine », « retouche », move a border, a polity, a vassal | **`/use-cartographer`**    |
 | Copy a plate of a historical atlas into the Cartographer (then `/use-cartographer`)                          | `/draw-from-plate`         |
+| **Clean a year's map** — gaps, overlaps, borders not sharing their points, unclaimed land (after a drawing, before the chain) | **`/clean-map`** |
 | Write or review a Zustand store, slice, selector or subscription                                             | `/zustand-react-pattern`   |
 | Audit the whole codebase's security (OWASP Top 10)                                                           | `/audit-owasp`             |
 
