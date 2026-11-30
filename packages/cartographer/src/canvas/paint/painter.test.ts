@@ -4,8 +4,9 @@ import { DEFAULT_LAYERS } from '../../state/layersSlice'
 
 import { paintCanvas } from './painter'
 
-import type { CanvasScene, PaintStyle, Painter2D } from './painter'
+import type { BorderKind, CanvasScene, PaintStyle, Painter2D } from './painter'
 import type { PixelSize, Point } from '../../viewport/viewport'
+import type { BorderHand } from '@europe-historical-atlas/core/data/borderHands'
 
 /** One call the fake recorded: what was asked for, and the state the context was in. */
 interface Call {
@@ -23,6 +24,8 @@ interface Call {
   globalAlpha: number
   /** The stroke width at the time. */
   lineWidth: number
+  /** The dash at the time — empty for a continuous line. */
+  lineDash: number[]
 }
 
 /**
@@ -40,12 +43,14 @@ function recordingContext(): { ctx: Painter2D; calls: Call[] } {
     lineWidth: number
     globalCompositeOperation: GlobalCompositeOperation
     globalAlpha: number
+    lineDash: number[]
   } = {
     fillStyle: '',
     strokeStyle: '',
     lineWidth: 0,
     globalCompositeOperation: 'source-over',
     globalAlpha: 1,
+    lineDash: [],
   }
   const record =
     (op: string) =>
@@ -58,6 +63,7 @@ function recordingContext(): { ctx: Painter2D; calls: Call[] } {
         lineWidth: state.lineWidth,
         globalCompositeOperation: state.globalCompositeOperation,
         globalAlpha: state.globalAlpha,
+        lineDash: state.lineDash,
       })
     }
   const ctx: Painter2D = {
@@ -75,6 +81,7 @@ function recordingContext(): { ctx: Painter2D; calls: Call[] } {
     setTransform: record('setTransform'),
     setLineDash: (segments: number[]) => {
       record('setLineDash')(...segments)
+      state.lineDash = [...segments]
     },
     lineCap: 'butt',
     font: '',
@@ -128,11 +135,18 @@ const STYLE: PaintStyle = {
   anchorRadius: 4,
   replacedStroke: '#c86a52',
   snapAnchorRadius: 2,
-  borderCore: '#f3e7cd',
-  borderEdge: '#5c3a2e',
-  borderWidth: 1.4,
-  borderEdgeWidth: 3.2,
-  frontierWidth: 2.4,
+  // Widths and inks of the test's own, so a test reads the style it is handed, never the design's numbers.
+  borders: {
+    state: {
+      coreColor: '#f3e7cd',
+      coreWidth: 1.4,
+      edgeColor: '#5c3a2e',
+      edgeWidth: 3.2,
+      opacity: 0.25,
+    },
+    vassal: { color: '#000000', width: 0.8, opacity: 0.05 },
+    frontier: { color: '#6b4a30', width: 2.4, opacity: 0.75 },
+  },
   fillBlend: 'overlay',
   coastStroke: 'rgba(60, 50, 38, 0.85)',
   coastWidth: 1,
@@ -833,9 +847,9 @@ describe('painter — fills and handles', () => {
       expect(ctx.globalCompositeOperation).toBe('source-over')
     })
 
-    // ATLAS-398: a vassal's band is its image, clipped by its own outline, in the fills' blend and opacity — the fill's
-    // edge stays the vector's. Mutation: drawing the image unclipped would spill its box's corners over the neighbours.
-    it('draws a vassal’s band as its image clipped by its outline, in the fills’ blend, and fills it no flat colour', () => {
+    // ATLAS-398, CARTO-602: a band is a grey image multiplied over the fill already blended, clipped by the polity's own
+    // outline. Mutation: drawing the image in the fills' blend, or unclipped, or in place of the fill, fails here.
+    it('fills a banded polity first, then draws its band clipped by its outline in multiply', () => {
       const { ctx, calls } = recordingContext()
       const image = {} as CanvasImageSource
       const layers = { ...DEFAULT_LAYERS, fills: { ...DEFAULT_LAYERS.fills, opacity: 40 } }
@@ -855,13 +869,17 @@ describe('painter — fills and handles', () => {
         STYLE
       )
       const order = ops(calls)
+      const filled = calls.findIndex((call) => call.op === 'fill' && call.fillStyle === '#54719b')
       const drawn = calls.findIndex((call) => call.op === 'drawImage' && call.args[0] === image)
+      expect(filled).toBeGreaterThan(-1)
+      expect(calls[filled]?.globalCompositeOperation).toBe(STYLE.fillBlend)
+      expect(drawn).toBeGreaterThan(filled)
       expect(order.lastIndexOf('clip', drawn)).toBeGreaterThan(order.lastIndexOf('save', drawn))
+      expect(order.lastIndexOf('save', drawn)).toBeGreaterThan(filled)
       expect(order.indexOf('restore', drawn)).toBeGreaterThan(drawn)
       expect(calls[drawn]?.args.slice(1)).toEqual([90, 90, 120, 120])
-      expect(calls[drawn]?.globalCompositeOperation).toBe(STYLE.fillBlend)
+      expect(calls[drawn]?.globalCompositeOperation).toBe('multiply')
       expect(calls[drawn]?.globalAlpha).toBeCloseTo(0.4)
-      expect(calls.some((call) => call.op === 'fill' && call.fillStyle === '#54719b')).toBe(false)
     })
 
     // As the atlas bakes it: the tint on the relief, the coastline drawn over the tint.
@@ -974,71 +992,95 @@ describe('painter — fills and handles', () => {
 const strokesOf = (calls: Call[]) =>
   calls.filter((call) => call.op === 'stroke' && call.strokeStyle !== STYLE.pathStroke)
 
-// The borders of 2026-10-13: derived from the shared anchors, each drawn in its hand (`core/borderHands`).
+// The borders of 2026-10-13, drawn since CARTO-602 as the atlas draws them: three kinds, each its stroke.
 describe('painter — borders', () => {
   const RUN: Point[] = [
     [100, 100],
     [200, 100],
     [300, 150],
   ]
-  const SOVEREIGN = { pattern: 'solid', cased: true, weight: 1 } as const
+  const { state, vassal, frontier } = STYLE.borders
+  const SOLID = { pattern: 'solid', cased: true, weight: 1 } as const
+  const DOTTED = { pattern: 'dotted', cased: true, weight: 1 } as const
+  const border = (
+    kind: BorderKind,
+    hand: BorderHand = SOLID,
+    layer: 'borders' | 'unclaimed' = 'borders'
+  ): CanvasScene['borders'][number] => ({ points: RUN, hand, kind, layer })
+  const LAYERS_AT_40 = { ...DEFAULT_LAYERS, borders: { visible: true, opacity: 40 } }
+
   describe('happy path', () => {
-    it('draws a sovereign border as a cream core inside a brown casing, casing first', () => {
+    it('draws a border between states as its core inside its casing, casing first', () => {
       const { ctx, calls } = recordingContext()
-      paintCanvas(
-        ctx,
-        SIZE,
-        scene({ borders: [{ points: RUN, hand: SOVEREIGN, layer: 'borders' as const }] }),
-        STYLE
-      )
+      paintCanvas(ctx, SIZE, scene({ borders: [border('state')] }), STYLE)
       expect(strokesOf(calls).map((call) => [call.strokeStyle, call.lineWidth])).toEqual([
-        [STYLE.borderEdge, STYLE.borderEdgeWidth],
-        [STYLE.borderCore, STYLE.borderWidth],
+        [state.edgeColor, state.edgeWidth],
+        [state.coreColor, state.coreWidth],
       ])
+    })
+
+    it('draws a border between states at 25 % of its layer’s opacity', () => {
+      const { ctx, calls } = recordingContext()
+      paintCanvas(ctx, SIZE, scene({ borders: [border('state')], layers: LAYERS_AT_40 }), STYLE)
+      const alphas = strokesOf(calls).map((call) => call.globalAlpha)
+      expect(alphas).toHaveLength(2)
+      for (const alpha of alphas) expect(alpha).toBeCloseTo(0.4 * 0.25)
     })
   })
 
   describe('variants', () => {
-    it('draws a frontier against unclaimed ground as one brown stroke', () => {
+    it('draws a border between vassals as one solid black line at 5 % of its layer’s opacity', () => {
       const { ctx, calls } = recordingContext()
-      const hand = { pattern: 'solid', cased: false, weight: 1 } as const
-      paintCanvas(
-        ctx,
-        SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }] }),
-        STYLE
-      )
-      expect(strokesOf(calls).map((call) => [call.strokeStyle, call.lineWidth])).toEqual([
-        [STYLE.borderEdge, STYLE.frontierWidth],
+      paintCanvas(ctx, SIZE, scene({ borders: [border('vassal')], layers: LAYERS_AT_40 }), STYLE)
+      const strokes = strokesOf(calls)
+      expect(strokes.map((call) => [call.strokeStyle, call.lineWidth, call.lineDash])).toEqual([
+        ['#000000', vassal.width, []],
       ])
+      expect(strokes[0]?.globalAlpha).toBeCloseTo(0.4 * 0.05)
     })
 
-    it('dots a vassal’s limit, then clears the dash for what follows', () => {
+    // Mutation: dashing a vassal's line by its hand, as before CARTO-602, fails here.
+    it('draws a border between vassals undashed even when its hand is dotted', () => {
       const { ctx, calls } = recordingContext()
-      const hand = { pattern: 'dotted', cased: true, weight: 1 } as const
+      paintCanvas(ctx, SIZE, scene({ borders: [border('vassal', DOTTED)] }), STYLE)
+      const strokes = strokesOf(calls)
+      expect(strokes).toHaveLength(1)
+      expect(strokes[0]?.lineDash).toEqual([])
+    })
+
+    it('draws the frontier as one stroke in its colour at 75 % of its layer’s opacity', () => {
+      const { ctx, calls } = recordingContext()
+      const layers = { ...DEFAULT_LAYERS, unclaimed: { visible: true, opacity: 40 } }
       paintCanvas(
         ctx,
         SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }] }),
+        scene({ borders: [border('frontier', SOLID, 'unclaimed')], layers }),
         STYLE
       )
-      const dashes = calls.filter((call) => call.op === 'setLineDash').map((call) => call.args)
-      expect(dashes[0]?.length).toBe(2)
-      expect(dashes.at(-1)).toEqual([])
+      const strokes = strokesOf(calls)
+      expect(strokes.map((call) => [call.strokeStyle, call.lineWidth, call.lineDash])).toEqual([
+        [frontier.color, frontier.width, []],
+      ])
+      expect(strokes[0]?.globalAlpha).toBeCloseTo(0.4 * 0.75)
     })
 
-    it('scales a lighter hand’s widths by its weight', () => {
+    it('dashes a border between states whose hand is dotted, then clears the dash for what follows', () => {
+      const { ctx, calls } = recordingContext()
+      paintCanvas(ctx, SIZE, scene({ borders: [border('state', DOTTED)] }), STYLE)
+      const strokes = strokesOf(calls)
+      expect(strokes).toHaveLength(2)
+      for (const stroke of strokes)
+        expect(stroke.lineDash).toEqual([state.edgeWidth * 6, state.edgeWidth * 3])
+      expect(calls.filter((call) => call.op === 'setLineDash').at(-1)?.args).toEqual([])
+    })
+
+    it('draws a lighter hand at the style’s widths, its weight no longer read', () => {
       const { ctx, calls } = recordingContext()
       const hand = { pattern: 'solid', cased: true, weight: 0.5 } as const
-      paintCanvas(
-        ctx,
-        SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }] }),
-        STYLE
-      )
+      paintCanvas(ctx, SIZE, scene({ borders: [border('state', hand)] }), STYLE)
       expect(strokesOf(calls).map((call) => call.lineWidth)).toEqual([
-        STYLE.borderEdgeWidth * 0.5,
-        STYLE.borderWidth * 0.5,
+        state.edgeWidth,
+        state.coreWidth,
       ])
     })
   })
@@ -1050,7 +1092,9 @@ describe('painter — borders', () => {
       paintCanvas(
         ctx,
         SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }] }),
+        scene({
+          borders: [border('state', hand), border('vassal', hand), border('frontier', hand)],
+        }),
         STYLE
       )
       expect(strokesOf(calls)).toEqual([])
@@ -1062,17 +1106,9 @@ describe('painter — borders', () => {
   describe('edge cases', () => {
     it('draws the borders under the edit outlines, so the tool’s blue stays on top', () => {
       const { ctx, calls } = recordingContext()
-      paintCanvas(
-        ctx,
-        SIZE,
-        scene({
-          rings: [SQUARE],
-          borders: [{ points: RUN, hand: SOVEREIGN, layer: 'borders' as const }],
-        }),
-        STYLE
-      )
+      paintCanvas(ctx, SIZE, scene({ rings: [SQUARE], borders: [border('state')] }), STYLE)
       const core = calls.findIndex(
-        (call) => call.op === 'stroke' && call.strokeStyle === STYLE.borderCore
+        (call) => call.op === 'stroke' && call.strokeStyle === state.coreColor
       )
       const outline = calls.findIndex(
         (call) => call.op === 'stroke' && call.strokeStyle === STYLE.pathStroke
@@ -1081,16 +1117,18 @@ describe('painter — borders', () => {
       expect(outline).toBeGreaterThan(core)
     })
 
-    it('doubles a contested hand with a thin casing line down its core', () => {
+    it('doubles a contested hand with a casing line a third of the core down its middle', () => {
       const { ctx, calls } = recordingContext()
       const hand = { pattern: 'double', cased: true, weight: 1 } as const
-      paintCanvas(
-        ctx,
-        SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }] }),
-        STYLE
-      )
+      paintCanvas(ctx, SIZE, scene({ borders: [border('state', hand)] }), STYLE)
+      expect(strokesOf(calls).at(-1)?.lineWidth).toBeCloseTo(state.coreWidth / 3)
       expect(strokesOf(calls)).toHaveLength(3)
+    })
+
+    it('hands the context back at full opacity after a faint border', () => {
+      const { ctx } = recordingContext()
+      paintCanvas(ctx, SIZE, scene({ borders: [border('vassal')] }), STYLE)
+      expect(ctx.globalAlpha).toBe(1)
     })
   })
 })
@@ -1102,6 +1140,7 @@ describe('painter — layers', () => {
     [200, 100],
   ]
   const hand = { pattern: 'solid', cased: false, weight: 1 } as const
+  const FRONTIER = STYLE.borders.frontier.color
 
   describe('happy path', () => {
     it('draws nothing of a hidden layer', () => {
@@ -1110,39 +1149,41 @@ describe('painter — layers', () => {
       paintCanvas(
         ctx,
         SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'unclaimed' as const }], layers }),
+        scene({
+          borders: [{ points: RUN, hand, kind: 'frontier' as const, layer: 'unclaimed' as const }],
+          layers,
+        }),
         STYLE
       )
-      expect(
-        calls.filter((call) => call.op === 'stroke' && call.strokeStyle === STYLE.borderEdge)
-      ).toEqual([])
+      expect(calls.filter((call) => call.op === 'stroke' && call.strokeStyle === FRONTIER)).toEqual(
+        []
+      )
     })
   })
 
   describe('variants', () => {
-    it('draws a layer at its opacity, then restores full opacity', () => {
+    it('draws a layer at its opacity times the stroke’s own, then restores full opacity', () => {
       const { ctx, calls } = recordingContext()
       const layers = { ...DEFAULT_LAYERS, borders: { visible: true, opacity: 40 } }
       paintCanvas(
         ctx,
         SIZE,
         scene({
-          borders: [{ points: RUN, hand, layer: 'borders' as const }],
+          borders: [{ points: RUN, hand, kind: 'frontier' as const, layer: 'borders' as const }],
           rings: [SQUARE],
           layers,
         }),
         STYLE
       )
-      const at = calls.findIndex(
-        (call) => call.op === 'stroke' && call.strokeStyle === STYLE.borderEdge
-      )
+      const at = calls.findIndex((call) => call.op === 'stroke' && call.strokeStyle === FRONTIER)
       const stroke = calls[at]
       // A ring stroked after the borders shows whether their opacity was put back — taken past the
       // border's own index, so no earlier stroke of the same colour can stand in for it.
       const ring = calls.find(
         (call, i) => i > at && call.op === 'stroke' && call.strokeStyle === STYLE.pathStroke
       )
-      expect(stroke?.globalAlpha).toBe(0.4)
+      // The layer's opacity, under which the frontier's own is laid.
+      expect(stroke?.globalAlpha).toBeCloseTo(0.4 * STYLE.borders.frontier.opacity)
       expect(ring?.globalAlpha).toBe(1)
     })
   })
@@ -1156,11 +1197,14 @@ describe('painter — layers', () => {
       paintCanvas(
         ctx,
         SIZE,
-        scene({ borders: [{ points: RUN, hand, layer: 'borders' as const }], layers }),
+        scene({
+          borders: [{ points: RUN, hand, kind: 'frontier' as const, layer: 'borders' as const }],
+          layers,
+        }),
         STYLE
       )
       expect(
-        calls.filter((call) => call.op === 'stroke' && call.strokeStyle === STYLE.borderEdge)
+        calls.filter((call) => call.op === 'stroke' && call.strokeStyle === FRONTIER)
       ).toHaveLength(1)
     })
   })
@@ -1203,6 +1247,7 @@ describe('paintCanvas — a tribe’s fade', () => {
             {
               points: SQUARE,
               hand: { pattern: 'solid', cased: true, weight: 1 } as const,
+              kind: 'state' as const,
               layer: 'borders' as const,
             },
           ],
@@ -1212,7 +1257,7 @@ describe('paintCanvas — a tribe’s fade', () => {
       const fill = calls.findIndex((call) => call.op === 'fill' && call.fillStyle === '#aa0000')
       const tribe = calls.findIndex((call) => call.op === 'drawImage' && call.args[0] === IMAGE)
       const border = calls.findIndex(
-        (call) => call.op === 'stroke' && call.strokeStyle === STYLE.borderEdge
+        (call) => call.op === 'stroke' && call.strokeStyle === STYLE.borders.state.edgeColor
       )
       expect(fill).toBeLessThan(tribe)
       expect(tribe).toBeLessThan(border)

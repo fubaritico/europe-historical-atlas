@@ -87,10 +87,11 @@ describe('bandsBake', () => {
       const laid = cutYearFills(cut.regions, read.grid, cut.band, read)
       const measured = cutYearFills(cut.regions, read.grid, cut.band)
       // Every vertex's distances within half a step of what the page measures — the right polity's, not a neighbour's.
+      // At every display level (ATLAS-603).
       const gaps = measured.flatMap((fill, index) =>
-        (['bandKm', 'realmKm'] as const).flatMap((key) =>
-          Array.from(fill[key] ?? fill.bandKm ?? [], (km, i) =>
-            Math.abs(km - (laid[index]?.[key]?.[i] ?? Number.NaN))
+        (fill.levelKm ?? []).flatMap((level, at) =>
+          Array.from(level, (km, i) =>
+            Math.abs(km - (laid[index]?.levelKm?.[at]?.[i] ?? Number.NaN))
           )
         )
       )

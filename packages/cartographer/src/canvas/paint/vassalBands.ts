@@ -1,11 +1,14 @@
+import { isUnfilled } from '@europe-historical-atlas/core/data/tribes'
 import {
+  BAND_REACH_KM,
+  SOVEREIGN_BAND_SHADE,
+  SOVEREIGN_BAND_WIDTH_KM,
   VASSAL_BAND_REACH_KM,
+  VASSAL_BAND_SHADE,
   VASSAL_BAND_WIDTH_KM,
-  bandedVassalIds,
-  vassalBandShade,
+  bandShadeAt,
 } from '@europe-historical-atlas/core/data/vassalBand'
 import { paddedBox, signedDistanceField } from '@europe-historical-atlas/core/geo/signedDistance'
-import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
 import { claimsInPaintOrder } from './scene'
 import { flattenRings, pixelBoxOf, ringsOnGrid } from './tribeFeathers'
@@ -16,18 +19,22 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import type { GridPoint } from '@europe-historical-atlas/core/geo/signedDistance'
 
 /**
- * Each vassal's band as an image — the Cartographer's half of ATLAS-398, the same look as the atlas
- * (`core/data/vassalBand`): the vassal's colour darkened from its outline to `VASSAL_BAND_WIDTH_KM` inside it
- * (ATLAS-597), its plain colour deeper, as Illustrator's inner offset path.
+ * Each polity's band as an image — the Cartographer's half of ATLAS-398, the same look as the atlas
+ * (`core/data/vassalBand`): its colour darkened from its outline inwards in a gradient (ATLAS-597), its plain colour
+ * deeper, as Illustrator's inner offset path.
  *
- * **The image is the vassal's fill, its edge left to the vector**: the painter draws it clipped by the vassal's own
- * outline (`paintFills`), so the fill's edge stays as exact as every other fill's; only the band's inner edge comes from
- * the image, one pixel per backdrop pixel, as a tribe's band does. Each pixel's shade is `vassalBandShade` of the
+ * **The image is a grey multiplied over the fill, its edge left to the vector** (CARTO-602): the painter lays the fill
+ * blended on the relief, then this image in `multiply`, clipped by the polity's own outline (`paintFills`) — the blend
+ * darkened by the shade, as the atlas's shader does it, and the fill's edge as exact as every other fill's; only the
+ * band's inner edge comes from the image, one pixel per backdrop pixel, as a tribe's band does. Each pixel's shade is
+ * {@link bandShade} of the
  * signed distance at its centre (`core/geo/signedDistance`), the very rule and distance the atlas's shader reads — so
  * the two applications draw the band alike, in kilometres on the ground, at every latitude.
  *
- * **Every vassal is banded, at every zoom**: the Cartographer shows every polity in its own colour with every border,
- * so the band the atlas reveals by zoom is always revealed here.
+ * **Every polity filled is banded, at every zoom** (CARTO-602, the dev, 2026-11-30: *"exactement les mêmes règles … de
+ * bande"*): a vassal at `VASSAL_BAND_SHADE` over `VASSAL_BAND_WIDTH_KM`, a sovereign at `SOVEREIGN_BAND_SHADE` over
+ * `SOVEREIGN_BAND_WIDTH_KM`, as the atlas draws them at its closest zoom; a tribe keeps its own band. The Cartographer
+ * shows every polity in its own colour, so the band the atlas reveals by zoom is always revealed here.
  *
  * **Pure** — rings in, pixels out: the canvas that makes an image of them is the cache's collaborator
  * (`canvas/vassalBandCache`).
@@ -62,21 +69,55 @@ function sayNotANumber(polity: { id: string; name: string }): void {
   )
 }
 
+/** How a polity's band looks: how dark on its outline, how wide, how deep the distance is measured. */
+export interface BandLook {
+  /** What its colour is multiplied by on its outline. */
+  shade: number
+  /** Where the gradient runs out, km. */
+  widthKm: number
+  /** How deep the distance is computed, km — past the width. */
+  reachKm: number
+}
+
+/** A vassal's band, as the atlas draws it. */
+export const VASSAL_BAND_LOOK: BandLook = {
+  shade: VASSAL_BAND_SHADE,
+  widthKm: VASSAL_BAND_WIDTH_KM,
+  reachKm: VASSAL_BAND_REACH_KM,
+}
+
+/** A sovereign's band, as the atlas draws it at its closest zoom. */
+export const SOVEREIGN_BAND_LOOK: BandLook = {
+  shade: SOVEREIGN_BAND_SHADE,
+  widthKm: SOVEREIGN_BAND_WIDTH_KM,
+  reachKm: BAND_REACH_KM,
+}
+
 /**
- * One vassal's band over its box, in whole backdrop pixels, one more on each side so the outline's own pixels are in.
- * @param polity - the vassal, named in a refusal
+ * A band's gradient in a look: core's one formula (`bandShadeAt`), so a sovereign's reads as the atlas's shader reads it.
+ * @param signedKm - the distance to the outline, km, negative inside
+ * @param look - the band's look
+ * @returns the multiplier of the colour; NaN for a NaN distance
+ */
+export function bandShade(signedKm: number, look: BandLook): number {
+  return bandShadeAt(look.shade, signedKm, look.widthKm)
+}
+
+/**
+ * One polity's band over its box, in whole backdrop pixels, one more on each side so the outline's own pixels are in.
+ * @param polity - the polity, named in a refusal
  * @param polity.id - its id
  * @param polity.name - its name
  * @param rings - its rings, on the backdrop's grid
- * @param colour - its `#rrggbb`
  * @param frame - the backdrop's coordinate system
+ * @param look - its band's look, a vassal's or a sovereign's
  * @returns the raster, or `null` for rings with no point, a box with no pixel, or a band that is not a number
  */
 export function vassalBandRaster(
   polity: { id: string; name: string },
   rings: readonly (readonly GridPoint[])[],
-  colour: string,
-  frame: BackdropFrame
+  frame: BackdropFrame,
+  look: BandLook = VASSAL_BAND_LOOK
 ): TribeFeatherRaster | null {
   const { width: W, height: H } = frame.size
   // The rings' own box: a band stays inside the outline, so nothing past it is measured.
@@ -88,22 +129,23 @@ export function vassalBandRaster(
   }
   const box = pixelBoxOf(grid, frame)
   if (box === null) return null
-  const distance = signedDistanceField(rings, frame.bounds, VASSAL_BAND_REACH_KM)
-  const { r, g, b } = hexToRgb(colour)
+  const distance = signedDistanceField(rings, frame.bounds, look.reachKm)
   const pixels = new Uint8ClampedArray(box.width * box.height * 4)
   for (let row = 0; row < box.height; row++) {
     const v = (box.y + row + 0.5) / H
     for (let col = 0; col < box.width; col++) {
-      const shade = vassalBandShade(distance((box.x + col + 0.5) / W, v), VASSAL_BAND_WIDTH_KM)
+      const shade = bandShade(distance((box.x + col + 0.5) / W, v), look)
       if (Number.isNaN(shade)) {
         sayNotANumber(polity)
         return null
       }
       const at = 4 * (row * box.width + col)
-      // The colour itself darkened, laid opaque: the band is a colour, no longer a transparency (ATLAS-597).
-      pixels[at] = Math.round(r * shade)
-      pixels[at + 1] = Math.round(g * shade)
-      pixels[at + 2] = Math.round(b * shade)
+      // The shade as a grey, laid in `multiply` over the blended fill (CARTO-602): the result times the shade, as the
+      // atlas's shader darkens the tint once it is blended on the relief (`tinted *= bandShade`).
+      const grey = Math.round(255 * shade)
+      pixels[at] = grey
+      pixels[at + 1] = grey
+      pixels[at + 2] = grey
       pixels[at + 3] = 255
     }
   }
@@ -111,8 +153,8 @@ export function vassalBandRaster(
 }
 
 /**
- * Every vassal's band, in painting order — one plan per claim of a polity wearing it (`isBandedVassal`: a suzerain set,
- * not a tribe), nothing measured yet. A claim whose polity has no colour is skipped, as its fill is (`projectedFills`).
+ * Every polity's band, in painting order — one plan per claim of a polity filled (not a tribe, which keeps its own
+ * band), a vassal's look or a sovereign's by its suzerain, nothing measured yet. A claim whose polity has no colour is skipped, as its fill is (`projectedFills`).
  * @param document - the document to read
  * @param colours - each polity's colour, by id
  * @param frame - the backdrop's coordinate system
@@ -125,21 +167,25 @@ export function vassalBandPlans(
   frame: BackdropFrame,
   projection: GridProjection
 ): VassalBandPlan[] {
-  const banded = bandedVassalIds(document.polities)
   const byId = new Map(document.polities.map((polity) => [polity.id, polity]))
   const out: VassalBandPlan[] = []
   for (const claim of claimsInPaintOrder(document)) {
     const colour = colours.get(claim.polity)
     const vassal = byId.get(claim.polity)
-    if (!banded.has(claim.polity) || colour === undefined || vassal === undefined) continue
+    if (colour === undefined || vassal === undefined || isUnfilled(vassal)) continue
+    const look = vassal.suzerain === null ? SOVEREIGN_BAND_LOOK : VASSAL_BAND_LOOK
     const rings = ringsOnGrid(claim.rings, document.anchors, projection)
     const named = { id: vassal.id, name: vassal.name }
     out.push({
       polity: claim.polity,
       claim,
-      // A vassal's band has one look; its mode only keeps the signature the tribes' cache shares.
-      signature: { colour, mode: 'vassal-band', numbers: flattenRings([rings]) },
-      raster: () => vassalBandRaster(named, rings, colour, frame),
+      // A grey since CARTO-602: no colour in its signature, so a polity recoloured keeps its band; its look is its mode.
+      signature: {
+        colour: '',
+        mode: look === SOVEREIGN_BAND_LOOK ? 'sovereign-band' : 'vassal-band',
+        numbers: flattenRings([rings]),
+      },
+      raster: () => vassalBandRaster(named, rings, frame, look),
     })
   }
   return out

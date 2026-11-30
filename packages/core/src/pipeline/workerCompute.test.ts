@@ -248,8 +248,7 @@ describe('createWorkerMapCompute', () => {
         arrays.positions.buffer,
         arrays.indices.buffer,
         arrays.bandDepth.buffer,
-        arrays.bandKm.buffer,
-        arrays.realmKm.buffer,
+        ...arrays.bandKm.map((level) => level.buffer),
         ...arrays.tints.map((tint) => tint.buffer),
       ])
     })
@@ -288,11 +287,11 @@ describe('createWorkerMapCompute', () => {
       // inside its outline (a negative distance).
       const depths = new Set(arrays.bandDepth)
       expect(depths).toEqual(new Set([0, 1]))
-      const vassalKm = Array.from(arrays.bandKm).filter(
+      const vassalKm = Array.from(arrays.bandKm[0] ?? []).filter(
         (_, vertex) => arrays.bandDepth[vertex] === 1
       )
       expect(vassalKm.some((km) => km !== 0)).toBe(true)
-      const sovereignKm = Array.from(arrays.bandKm).filter(
+      const sovereignKm = Array.from(arrays.bandKm[0] ?? []).filter(
         (_, vertex) => arrays.bandDepth[vertex] === 0
       )
       // The sovereign was not flagged in this request, so it reads deep inside: its colour whole.

@@ -21,10 +21,8 @@ import type { RgbColor } from '../utils/color'
 export interface HatchArrays {
   /** Each vertex's band depth — its piece's vassal's depth of homage, `0` for none (ATLAS-398) — one byte a vertex. */
   bandDepth: Uint8Array
-  /** Each vertex's signed distance to its piece's outline, km. */
+  /** Each vertex's signed distance to its piece's outline, km — one level: a piece is its own outline at every zoom. */
   bandKm: Float32Array
-  /** The same — a contested piece is its own realm's outline, from afar as close up. */
-  realmKm: Float32Array
   /** Three floats per vertex, in world space. */
   positions: Float32Array
   /** Three bytes per vertex for each of the {@link HATCH_MAX_COLOURS} colours, the first polity's first. */
@@ -72,13 +70,23 @@ export function hatchBuffers(
     band
   )
   // The fills' own laying, every piece in one placeholder tint, so the positions and indices are the fills' exactly.
-  const { positions, indices, bandDepth, bandKm, realmKm } = fillBuffers({
+  const {
+    positions,
+    indices,
+    bandDepth,
+    bandKm: levels,
+  } = fillBuffers({
     ...surface,
     fills,
     tintLevels: [hatches.map(() => ({ r: 0, g: 0, b: 0 }))],
     bandDepths: band === null ? hatches.map(() => 0) : hatches.map(({ bandDepth }) => bandDepth),
   })
   const vertices = positions.length / 3
+  // One level of tints, so one level of distances: none is a defect of the laying, said — never a distance of nought,
+  // which would put every piece wholly in its band.
+  const bandKm = levels[0]
+  if (bandKm === undefined)
+    throw new Error('[atlas] the hatches were laid with no level of distances')
   const colours = Array.from({ length: HATCH_MAX_COLOURS }, () => new Uint8Array(vertices * 3))
   const counts = new Uint8Array(vertices)
   let at = 0
@@ -99,5 +107,5 @@ export function hatchBuffers(
     counts.fill(taken.length, at, at + run)
     at += run
   })
-  return { positions, colours, counts, bandDepth, bandKm, realmKm, indices }
+  return { positions, colours, counts, bandDepth, bandKm, indices }
 }

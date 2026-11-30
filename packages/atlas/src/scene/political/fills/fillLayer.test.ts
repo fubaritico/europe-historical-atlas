@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { createFillLayer } from './fillLayer'
+import { bandKmAttribute } from './fillShader'
 import {
   LORD,
   VASSAL,
@@ -51,8 +52,8 @@ describe('createFillLayer', () => {
       layer.dispose()
     })
 
-    // ATLAS-398: the vassal's band rides on two attributes, read by the shader's band.
-    it('carries each vertex’s band depth and distance for the shader', () => {
+    // ATLAS-398, ATLAS-603: the vassal's band rides on its depth and one distance per level, read by the shader's band.
+    it('carries each vertex’s band depth and its distance at each level for the shader', () => {
       const layer = createFillLayer(
         options({
           fills: bandedPolities(),
@@ -65,7 +66,11 @@ describe('createFillLayer', () => {
       )
       const count = layer.object.geometry.getAttribute('position').count
       expect(layer.object.geometry.getAttribute('bandDepth').count).toBe(count)
-      expect(layer.object.geometry.getAttribute('bandKm').count).toBe(count)
+      expect([
+        layer.object.geometry.getAttribute(bandKmAttribute(0)).count,
+        layer.object.geometry.getAttribute(bandKmAttribute(1)).count,
+        'bandKm2' in layer.object.geometry.attributes,
+      ]).toEqual([count, count, false])
       expect(layer.object.material.fragmentShader).toContain('bandShade')
       layer.dispose()
     })

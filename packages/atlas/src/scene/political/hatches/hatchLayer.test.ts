@@ -21,7 +21,6 @@ const ARRAYS = (): HatchArrays => ({
   counts: new Uint8Array([2, 2, 2]),
   bandDepth: new Uint8Array(3),
   bandKm: new Float32Array(3),
-  realmKm: new Float32Array(3),
   indices: Uint32Array.of(0, 1, 2),
 })
 
@@ -102,11 +101,16 @@ describe('createHatchLayer', () => {
       layer.setDetail(1.5)
       const { geometry, material } = layer.object
       expect([
-        ['bandDepth', 'bandKm', 'realmKm'].every((name) => name in geometry.attributes),
+        ['bandDepth', 'bandKm'].every((name) => name in geometry.attributes),
+        'realmKm' in geometry.attributes,
         material.uniforms.detail?.value,
-        HATCH_VERTEX_SHADER.includes('attribute float realmKm;'),
+        HATCH_VERTEX_SHADER.includes('attribute float bandKm;'),
+        // ATLAS-603: a piece is its own outline at every level, so its one distance stands for each.
+        HATCH_VERTEX_SHADER.replace(/\s+/g, ' ').includes(
+          'float kmAt(float level) { return bandKm; }'
+        ),
         HATCH_FRAGMENT_SHADER.includes('tinted *= mix(1.0, bandShade, strength);'),
-      ]).toEqual([true, 1.5, true, true])
+      ]).toEqual([true, false, 1.5, true, true, true])
       layer.dispose()
     })
   })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
 import { RIVER_DISPLAY, riverStrokeCss } from '@europe-historical-atlas/core/data/riverDisplay'
 
 import { CHROME_PAINT_STYLE, inDevicePixels } from './style'
@@ -36,6 +37,17 @@ describe('inDevicePixels', () => {
           expect({ [key]: scaled[key as keyof typeof scaled] }).toEqual({ [key]: value })
     })
 
+    // The borders' widths sit one level down, where the guard over the object's own numbers does not look.
+    it('scales the borders’ widths, and leaves their colours and opacities alone', () => {
+      const { borders } = inDevicePixels(CHROME_PAINT_STYLE, 2)
+      const { state, vassal, frontier } = CHROME_PAINT_STYLE.borders
+      expect(borders).toEqual({
+        state: { ...state, coreWidth: state.coreWidth * 2, edgeWidth: state.edgeWidth * 2 },
+        vassal: { ...vassal, width: vassal.width * 2 },
+        frontier: { ...frontier, width: frontier.width * 2 },
+      })
+    })
+
     it('is the identity at a ratio of one, which is what a 1× display asks for', () => {
       expect(inDevicePixels(CHROME_PAINT_STYLE, 1)).toEqual(CHROME_PAINT_STYLE)
     })
@@ -50,7 +62,7 @@ describe('inDevicePixels', () => {
 
   describe('managed errors', () => {
     it('does not mutate the style it was given, which is a module constant', () => {
-      const before = { ...CHROME_PAINT_STYLE }
+      const before = structuredClone(CHROME_PAINT_STYLE)
 
       inDevicePixels(CHROME_PAINT_STYLE, 4)
 
@@ -70,6 +82,10 @@ describe('inDevicePixels', () => {
 })
 
 describe('CHROME_PAINT_STYLE', () => {
+  it('paints the borders from the one definition the atlas reads too', () => {
+    expect(CHROME_PAINT_STYLE.borders).toBe(BORDER_DISPLAY)
+  })
+
   it('paints the rivers from the one definition the atlas reads too', () => {
     expect(CHROME_PAINT_STYLE.riverStroke).toBe(riverStrokeCss(RIVER_DISPLAY))
     expect(CHROME_PAINT_STYLE.riverWidthMajor).toBe(RIVER_DISPLAY.widthMajor)

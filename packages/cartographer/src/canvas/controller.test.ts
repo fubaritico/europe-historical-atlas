@@ -3131,7 +3131,33 @@ function attachWithTribe() {
   const settle = (): void => {
     while (frames.asked() > 0) frames.run()
   }
-  return { store, tribeImage, drawn, settle, dispose }
+  return { store, tribeImage, tribeImages: () => tribeImagesOf(tribeImage), drawn, settle, dispose }
+}
+
+/**
+ * Whether a raster is a band's — an opaque grey (`vassalBands`); a tribe's is its colour, fading.
+ * @param pixels - the raster's RGBA pixels
+ * @returns `true` when every pixel is opaque and grey
+ */
+function isBandRaster(pixels: Uint8ClampedArray): boolean {
+  for (let at = 0; at < pixels.length; at += 4)
+    if (pixels[at + 3] !== 255 || pixels[at] !== pixels[at + 1] || pixels[at] !== pixels[at + 2])
+      return false
+  return true
+}
+
+/**
+ * The images the maker made for a tribe — the one maker makes the bands' too (`documentCaches`), and since CARTO-602
+ * every polity filled is banded, the fixture's France with it.
+ * @param tribeImage - the injected maker
+ * @returns what it returned for a tribe, in order
+ */
+function tribeImagesOf(tribeImage: ReturnType<typeof vi.fn<RasterToImage>>): CanvasImageSource[] {
+  return tribeImage.mock.results.flatMap((result, index) => {
+    const raster = tribeImage.mock.calls[index]?.[0]
+    if (raster === undefined || isBandRaster(raster.pixels) || result.type !== 'return') return []
+    return [result.value]
+  })
 }
 
 // QUAL-005: the tribes' fade, from the document to the static canvas, through the injected image maker.
@@ -3142,37 +3168,37 @@ describe('the tribes’ fade on the canvas', () => {
 
   describe('happy path', () => {
     it('draws the image the injected maker made for the tribe', () => {
-      const { tribeImage, drawn, settle, dispose } = attachWithTribe()
+      const { tribeImages, drawn, settle, dispose } = attachWithTribe()
       settle()
-      expect(tribeImage).toHaveBeenCalledTimes(1)
-      expect(drawn).toContain(tribeImage.mock.results[0]?.value)
+      expect(tribeImages()).toHaveLength(1)
+      expect(drawn).toContain(tribeImages()[0])
       dispose()
     })
   })
 
   describe('variants', () => {
     it('makes and draws a new image when an edit moves the tribe’s outline', () => {
-      const { store, tribeImage, drawn, settle, dispose } = attachWithTribe()
+      const { store, tribeImages, drawn, settle, dispose } = attachWithTribe()
       settle()
       // Anchor 4 is the Empire's alone.
       expect(store.getState().moveAnchors([{ index: 4, to: [4.5, 48] }], TRIBE_MOVE)).toBe(true)
       settle()
-      expect(tribeImage).toHaveBeenCalledTimes(2)
-      const second: unknown = tribeImage.mock.results[1]?.value
-      expect(second).not.toBe(tribeImage.mock.results[0]?.value)
+      expect(tribeImages()).toHaveLength(2)
+      const second = tribeImages()[1]
+      expect(second).not.toBe(tribeImages()[0])
       expect(drawn).toContain(second)
       dispose()
     })
 
     it('draws the same image again after an edit that leaves the tribe alone', () => {
-      const { store, tribeImage, drawn, settle, dispose } = attachWithTribe()
+      const { store, tribeImages, drawn, settle, dispose } = attachWithTribe()
       settle()
       drawn.length = 0
       // Anchor 0 is France's alone; the fade is inset, so a neighbour's edit is nothing it reads.
       expect(store.getState().moveAnchors([{ index: 0, to: [-0.5, 48] }], TRIBE_MOVE)).toBe(true)
       settle()
-      expect(tribeImage).toHaveBeenCalledTimes(1)
-      expect(drawn).toContain(tribeImage.mock.results[0]?.value)
+      expect(tribeImages()).toHaveLength(1)
+      expect(drawn).toContain(tribeImages()[0])
       dispose()
     })
   })
@@ -3181,12 +3207,12 @@ describe('the tribes’ fade on the canvas', () => {
 
   describe('edge cases', () => {
     it('makes no tribe image for a document without a tribe', () => {
-      const { store, tribeImage, settle, dispose } = attachWithTribe()
+      const { store, tribeImage, tribeImages, settle, dispose } = attachWithTribe()
       const hre = store.getState().document.polities.find((polity) => polity.id === 'hre')
       if (hre) store.getState().editPolity({ ...hre, rank: 'empire' }, TRIBE_MOVE)
       tribeImage.mockClear()
       settle()
-      expect(tribeImage).not.toHaveBeenCalled()
+      expect(tribeImages()).toEqual([])
       dispose()
     })
   })

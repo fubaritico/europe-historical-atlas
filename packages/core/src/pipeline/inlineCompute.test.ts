@@ -544,10 +544,10 @@ describe('layFills', () => {
     it('lays a vassal’s square with its depth on every vertex and its distances measured', async () => {
       const compute = createInlineMapCompute()
       const { bandDepth, bandKm } = await compute.layFills(request)
-      expect([bandDepth.every((depth) => depth === 1), bandKm.some((km) => km !== 0)]).toEqual([
-        true,
-        true,
-      ])
+      expect([
+        bandDepth.every((depth) => depth === 1),
+        bandKm.every((level) => level.some((km) => km !== 0)),
+      ]).toEqual([true, true])
     })
   })
 

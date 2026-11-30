@@ -144,10 +144,16 @@ describe('fillBuffers', () => {
       expect(lordVertices).toBeGreaterThan(0)
       expect(Array.from(bandDepth.slice(0, lordVertices)).every((depth) => depth === 0)).toBe(true)
       expect(Array.from(bandDepth.slice(lordVertices)).every((depth) => depth === 1)).toBe(true)
-      expect(Array.from(bandKm.slice(lordVertices))).toEqual(Array.from(fills[1]?.bandKm ?? []))
-      expect(
-        Array.from(bandKm.slice(0, lordVertices)).every((km) => km === UNMEASURED_BAND_KM)
-      ).toBe(true)
+      // Measured at both levels, alone in its colour at each: its own outline twice (ATLAS-603).
+      const own = Array.from(fills[1]?.levelKm?.[0] ?? [])
+      expect(own.length).toBeGreaterThan(0)
+      expect(bandKm).toHaveLength(2)
+      for (const level of bandKm) {
+        expect(Array.from(level.slice(lordVertices))).toEqual(own)
+        expect(
+          Array.from(level.slice(0, lordVertices)).every((km) => km === UNMEASURED_BAND_KM)
+        ).toBe(true)
+      }
     })
 
     it('starts the indices at the first written vertex when the polity before is unfilled', () => {

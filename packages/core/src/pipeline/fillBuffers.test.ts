@@ -33,6 +33,27 @@ function request(
 }
 
 // ATLAS-396: a year's fills cut, shared and laid in one go, for the worker.
+/**
+ * A request of two tint levels for a banded square, laid from a build's file whose every distance is one value a level
+ * — values the cut could not measure, so a test fails if the request's file is dropped on the way to the cut (ATLAS-407).
+ * @param steps - the distance at each level of the file, in steps
+ * @returns the request
+ */
+function bakedRequest(steps: readonly number[]): Parameters<typeof layFills>[0] {
+  const regions = [{ rings: [SQUARE], banded: true, groups: ['alone', 'alone'] }]
+  const band = { bounds: { west: 0, east: 10, south: 40, north: 50 }, reachKm: 40 }
+  const [cut] = cutYearFills(regions, { segX: 4, segY: 4 }, null)
+  if (cut === undefined) throw new Error('test: the square was not cut')
+  const count = cut.vertices.length / 2
+  const bakedBands = {
+    grid: { segX: 4, segY: 4 },
+    polities: [{ count, print: vertexPrint(cut) }],
+    levels: steps.map((step) => new Int8Array(count).fill(step)),
+  }
+  const tint = { r: 200, g: 40, b: 10 }
+  return request({ regions, band, bakedBands, tintLevels: [[tint], [tint]] })
+}
+
 describe('layFills', () => {
   describe('happy path', () => {
     it('lays every vertex at the relief’s height, in world space, its polity’s tint on it', () => {
@@ -56,19 +77,8 @@ describe('layFills', () => {
     // ATLAS-407: on the built site the request carries the build's distances, laid rather than measured — values the cut
     // could not measure, so the test fails if the request's file is dropped on the way to the cut.
     it('lays the distances of the build’s file on a banded polity, not the ones the cut would measure', () => {
-      const regions = [{ rings: [SQUARE], banded: true, realm: 'alone' }]
-      const band = { bounds: { west: 0, east: 10, south: 40, north: 50 }, reachKm: 40 }
-      const [cut] = cutYearFills(regions, { segX: 4, segY: 4 }, null)
-      if (cut === undefined) throw new Error('test: the square was not cut')
-      const count = cut.vertices.length / 2
-      const bakedBands = {
-        grid: { segX: 4, segY: 4 },
-        polities: [{ count, print: vertexPrint(cut) }],
-        own: new Int8Array(count).fill(-100),
-        realm: new Int8Array(count).fill(-50),
-      }
-      const { bandKm, realmKm } = layFills(request({ regions, band, bakedBands }))
-      expect([new Set(bandKm), new Set(realmKm)]).toEqual([
+      const { bandKm } = layFills(bakedRequest([-100, -50]))
+      expect(bandKm.map((level) => new Set(level))).toEqual([
         new Set([Math.fround(-100 / BAND_STEPS_PER_KM)]),
         new Set([Math.fround(-50 / BAND_STEPS_PER_KM)]),
       ])
@@ -88,6 +98,11 @@ describe('layFills', () => {
   })
 
   describe('unmanaged errors', () => {
+    // Review QUAL-001: a file of another depth is a defect said, never a level laid with another level's distances.
+    it('refuses a polity measured on fewer levels than the tints', () => {
+      expect(() => layFills(bakedRequest([-100]))).toThrow('holds 1 levels for 2 levels of tints')
+    })
+
     it('carries a missing height as NaN, never a plausible one', () => {
       const ys = layFills(request({ heights: new Float32Array(0) })).positions.filter(
         (_, k) => k % 3 === 1

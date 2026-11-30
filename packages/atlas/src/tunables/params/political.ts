@@ -6,6 +6,7 @@
  * own slider without failing type-check.
  */
 
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 
 import type { ControlGroup, ControlTable } from '@europe-historical-atlas/core/utils/controlSpec'
@@ -186,24 +187,24 @@ export const DEFAULT_POLITICAL_PARAMS: PoliticalDevParams = {
   // halved for legibility once the icons stood at three quarters of their size (the dev, 2026-11-17: « réduire le
   // flou qu'il y a sur les icônes », then « on va garder ça comme ça »).
   iconBlur: 0.35,
-  borderColor: '#f3e7cd',
-  // 0.9 until ATLAS-597 (0.7 collapsed the casing back toward the fill it separates from). The dev, 2026-11-29: *"a
-  // transparency on the borders between suzerains / states"* — 0.6 first, then *"more transparency"* twice (0.4, 0.25), zoomed in and out.
-  borderOpacity: 0.25,
-  borderWidth: 2,
-  borderEdgeColor: '#5c3a2e',
-  borderEdgeWidth: 4,
+  // The borders between states and the frontier open with the values the Cartographer draws too (core's
+  // `BORDER_DISPLAY`, CARTO-602), their history written there.
+  borderColor: BORDER_DISPLAY.state.coreColor,
+  borderOpacity: BORDER_DISPLAY.state.opacity,
+  borderWidth: BORDER_DISPLAY.state.coreWidth,
+  borderEdgeColor: BORDER_DISPLAY.state.edgeColor,
+  borderEdgeWidth: BORDER_DISPLAY.state.edgeWidth,
   // Back on, having been switched off for a shoreline artefact it turned out not to cause: measured on
   // 1700, the frontier is 3429 inland points against 109 coastal ones — 97 % inland, which is exactly
   // where a limit between a claim and unclaimed ground belongs.
   showFrontier: true,
-  frontierColor: '#5c3a2e',
-  frontierOpacity: 0.75,
+  frontierColor: BORDER_DISPLAY.frontier.color,
+  frontierOpacity: BORDER_DISPLAY.frontier.opacity,
   // Thicker than a negotiated border: it is the edge of what the map knows, and reads as an outer limit
   // rather than as a line between two named things.
   // 2.75 until 29/10, thinned with its parchment side line by the dev on sight: « le trait brun et le trait blanc plus fin ».
   // The brown stroke alone, thinned again on sight: « le trait marron, il est trop épais en zoomé » (the dev, 29/10).
-  frontierWidth: 1,
+  frontierWidth: BORDER_DISPLAY.frontier.width,
   // The map's own paper (`app/viewport` PARCHMENT, #efe6d2) darkened a little on sight — the dev, 2026-10-29: « un peu
   // plus foncé à la place du parchemin ».
   borderParchmentColor: '#ddd0b3',

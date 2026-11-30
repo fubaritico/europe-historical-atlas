@@ -37,7 +37,7 @@ import type { GeoBounds } from '../geo/mercator'
  *
  * **What the atlas does not draw yet, said here and at run time**: a hand's **weight** — the atlas's widths
  * being one per kind of line — a **border between vassals** has its own, a faint continuous line since ATLAS-597
- * (2026-11-29: their bands part them; the Cartographer still strokes it dotted) — and an authored hand on a **frontier**, which the atlas draws in its one dark
+ * (2026-11-29: their bands part them; the Cartographer draws the same line since CARTO-602) — and an authored hand on a **frontier**, which the atlas draws in its one dark
  * stroke whatever the author chose. The latter is warned once per derivation.
  *
  * **A tribe has no borders of its own** — as in the Cartographer (`tribes.ts`): a border between two tribes,

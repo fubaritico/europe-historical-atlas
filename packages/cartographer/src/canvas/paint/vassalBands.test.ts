@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  VASSAL_BAND_REACH_KM,
   VASSAL_BAND_SHADE,
   VASSAL_BAND_WIDTH_KM,
   vassalBandShade,
@@ -12,8 +11,15 @@ import { signedDistanceField } from '@europe-historical-atlas/core/geo/signedDis
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
 
 import { createGridProjection } from './tribeFeathers'
-import { vassalBandPlans, vassalBandRaster } from './vassalBands'
+import {
+  SOVEREIGN_BAND_LOOK,
+  VASSAL_BAND_LOOK,
+  bandShade,
+  vassalBandPlans,
+  vassalBandRaster,
+} from './vassalBands'
 
+import type { BandLook } from './vassalBands'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import type * as SignedDistance from '@europe-historical-atlas/core/geo/signedDistance'
 
@@ -51,79 +57,110 @@ const COLOURS = new Map([
 const plansOf = (doc: YearDocument, colours = COLOURS): ReturnType<typeof vassalBandPlans> =>
   vassalBandPlans(doc, colours, TEST_BACKDROP_FRAME, createGridProjection(TEST_BACKDROP_FRAME))
 
-/** The blue of the Empire's colour, `#204060` — the channel the tests read the band's shade on. */
-const HRE_BLUE = 0x60
-
 /**
- * A raster's pixel: its blue and its alpha.
- * @param raster - the raster
- * @param raster.pixels - its RGBA pixels
- * @param at - the pixel's index
- * @returns the two bytes
+ * Each pixel of a polity's band against the shade of the signed distance at its centre, measured here.
+ * @param doc - the document
+ * @param polity - the polity's id
+ * @param look - the look its band should have
+ * @returns every grey the raster holds
  */
-const blueAndAlphaAt = (raster: { pixels: Uint8ClampedArray }, at: number): [number, number] => [
-  raster.pixels[4 * at + 2] ?? Number.NaN,
-  raster.pixels[4 * at + 3] ?? Number.NaN,
-]
+function expectRasterOfLook(doc: YearDocument, polity: string, look: BandLook): number[] {
+  const raster = plansOf(doc)
+    .find((plan) => plan.polity === polity)
+    ?.raster()
+  if (!raster) throw new Error('test: a raster')
+  const claim = doc.claims.find((each) => each.polity === polity)
+  const projection = createGridProjection(TEST_BACKDROP_FRAME)
+  const rings = (claim?.rings ?? []).map((ring) =>
+    ring.flatMap((index) => {
+      const point = projection.pointOf(index, doc.anchors[index])
+      return point === undefined ? [] : [point]
+    })
+  )
+  const distance = signedDistanceField(rings, TEST_BACKDROP_FRAME.bounds, look.reachKm)
+  const { width: W, height: H } = TEST_BACKDROP_FRAME.size
+  const greys: number[] = []
+  for (let row = 0; row < raster.box.height; row++)
+    for (let col = 0; col < raster.box.width; col++) {
+      const km = distance((raster.box.x + col + 0.5) / W, (raster.box.y + row + 0.5) / H)
+      const grey = Math.round(255 * bandShade(km, look))
+      const at = 4 * (row * raster.box.width + col)
+      expect(Array.from(raster.pixels.slice(at, at + 4))).toEqual([grey, grey, grey, 255])
+      greys.push(grey)
+    }
+  return greys
+}
 
 describe('vassalBands', () => {
   describe('happy path', () => {
-    it('plans one band per vassal claim, in its colour, none for the sovereign', () => {
+    it('plans one band per polity filled, a vassal’s look for the vassal and a sovereign’s for the sovereign', () => {
       const plans = plansOf(withVassal())
-      expect(plans.map((plan) => plan.polity)).toEqual(['hre'])
-      expect(plans[0]?.signature.colour).toBe('#204060')
+      const modes = new Map(plans.map((plan) => [plan.polity, plan.signature.mode]))
+      expect(modes).toEqual(
+        new Map([
+          ['fr-couronne', 'sovereign-band'],
+          ['hre', 'vassal-band'],
+        ])
+      )
+      expect(plans.find((plan) => plan.polity === 'hre')?.signature.colour).toBe('')
     })
 
-    it('holds each pixel at core’s shade of the signed distance at its centre — darkest near the outline, plain deep, opaque everywhere', () => {
-      const doc = withVassal()
-      const [plan] = plansOf(doc)
-      const raster = plan?.raster()
-      if (!raster) throw new Error('test: a raster')
-      const claim = doc.claims.find((each) => each.polity === 'hre')
-      const projection = createGridProjection(TEST_BACKDROP_FRAME)
-      const rings = (claim?.rings ?? []).map((ring) =>
-        ring.flatMap((index) => {
-          const point = projection.pointOf(index, doc.anchors[index])
-          return point === undefined ? [] : [point]
-        })
-      )
-      const distance = signedDistanceField(rings, TEST_BACKDROP_FRAME.bounds, VASSAL_BAND_REACH_KM)
-      const { width: W, height: H } = TEST_BACKDROP_FRAME.size
-      const blues = new Set<number>()
-      for (let row = 0; row < raster.box.height; row++)
-        for (let col = 0; col < raster.box.width; col++) {
-          const km = distance((raster.box.x + col + 0.5) / W, (raster.box.y + row + 0.5) / H)
-          const expected = Math.round(HRE_BLUE * vassalBandShade(km, VASSAL_BAND_WIDTH_KM))
-          const [blue, alpha] = blueAndAlphaAt(raster, row * raster.box.width + col)
-          expect([blue, alpha]).toEqual([expected, 255])
-          blues.add(blue)
-        }
+    // Mutation: the colour darkened in the raster, as before CARTO-602, fails here — r, g and b would differ.
+    it('holds each pixel of a vassal’s band as a grey at the shade of its distance — opaque, darkest near the outline', () => {
+      const greys = expectRasterOfLook(withVassal(), 'hre', VASSAL_BAND_LOOK)
       // Both ends of the gradient are there: a square of ~150 km has ground deeper than the band.
-      expect(Math.max(...blues)).toBe(HRE_BLUE)
-      expect(Math.min(...blues)).toBeLessThan(HRE_BLUE)
-      expect(Math.min(...blues)).toBeGreaterThanOrEqual(Math.round(HRE_BLUE * VASSAL_BAND_SHADE))
+      expect(Math.max(...greys)).toBe(255)
+      expect(Math.min(...greys)).toBeLessThan(255)
+      expect(Math.min(...greys)).toBeGreaterThanOrEqual(Math.round(255 * VASSAL_BAND_SHADE))
+    })
+
+    it('gives a band its look’s shade on the outline and no shade from its width inwards', () => {
+      expect(bandShade(0, VASSAL_BAND_LOOK)).toBe(VASSAL_BAND_LOOK.shade)
+      expect(bandShade(0, SOVEREIGN_BAND_LOOK)).toBe(SOVEREIGN_BAND_LOOK.shade)
+      expect(bandShade(-SOVEREIGN_BAND_LOOK.widthKm, SOVEREIGN_BAND_LOOK)).toBe(1)
+      expect(bandShade(-10 * VASSAL_BAND_LOOK.widthKm, VASSAL_BAND_LOOK)).toBe(1)
     })
   })
 
   describe('variants', () => {
-    // Mutation: banding by the suzerain alone would band a vassal that is a tribe.
-    it('plans no band for a vassal that is a tribe, nor for a year of sovereigns', () => {
+    it('measures a sovereign’s band in the sovereign’s look', () => {
+      const greys = expectRasterOfLook(withVassal(), 'fr-couronne', SOVEREIGN_BAND_LOOK)
+      expect(Math.min(...greys)).toBeGreaterThanOrEqual(Math.round(255 * SOVEREIGN_BAND_LOOK.shade))
+    })
+
+    it('reads a vassal’s band as core’s own shade, the one the atlas’s shader reads', () => {
+      for (const km of [0, -3, -6, -11.9, -12, -40, 5])
+        expect(bandShade(km, VASSAL_BAND_LOOK)).toBeCloseTo(
+          vassalBandShade(km, VASSAL_BAND_WIDTH_KM)
+        )
+    })
+
+    // Mutation: banding every polity whatever its rank would band a tribe, which keeps its own band.
+    it('plans no band for a tribe, vassal or sovereign', () => {
       const doc = withVassal()
-      const hre = doc.polities.find((polity) => polity.id === 'hre')
-      if (hre) hre.rank = 'tribe'
+      for (const polity of doc.polities) polity.rank = 'tribe'
       expect(plansOf(doc)).toEqual([])
-      expect(plansOf(sharedBorderDocument())).toEqual([])
+    })
+
+    it('plans a sovereign’s band for every polity of a year of sovereigns', () => {
+      expect(plansOf(sharedBorderDocument()).map((plan) => plan.signature.mode)).toEqual([
+        'sovereign-band',
+        'sovereign-band',
+      ])
     })
 
     it('points each plan at the document’s own claim, which the scene matches its fill by', () => {
       const doc = withVassal()
-      expect(plansOf(doc)[0]?.claim).toBe(doc.claims.find((claim) => claim.polity === 'hre'))
+      expect(plansOf(doc).find((plan) => plan.polity === 'hre')?.claim).toBe(
+        doc.claims.find((claim) => claim.polity === 'hre')
+      )
     })
   })
 
   describe('managed errors', () => {
-    it('skips a vassal with no colour, as its fill is skipped', () => {
-      expect(plansOf(withVassal(), new Map([['fr-couronne', '#aa0000']]))).toEqual([])
+    it('skips a polity with no colour, as its fill is skipped', () => {
+      const plans = plansOf(withVassal(), new Map([['fr-couronne', '#aa0000']]))
+      expect(plans.map((plan) => plan.polity)).toEqual(['fr-couronne'])
     })
   })
 
@@ -140,7 +177,6 @@ describe('vassalBands', () => {
             { u: 0.6, v: 0.6 },
           ],
         ],
-        '#204060',
         TEST_BACKDROP_FRAME
       )
       expect(raster).toBeNull()
@@ -163,7 +199,6 @@ describe('vassalBands', () => {
               { u: 0.6, v: 0.6 },
             ],
           ],
-          '#204060',
           TEST_BACKDROP_FRAME
         )
         expect(raster).toBeNull()
@@ -176,10 +211,12 @@ describe('vassalBands', () => {
   })
 
   describe('edge cases', () => {
+    it('says a distance that is not a number NaN in the band’s shade, never a plausible grey', () => {
+      expect(bandShade(Number.NaN, VASSAL_BAND_LOOK)).toBeNaN()
+    })
+
     it('gives rings with no point no raster', () => {
-      expect(
-        vassalBandRaster({ id: 'x', name: 'X' }, [[]], '#204060', TEST_BACKDROP_FRAME)
-      ).toBeNull()
+      expect(vassalBandRaster({ id: 'x', name: 'X' }, [[]], TEST_BACKDROP_FRAME)).toBeNull()
     })
 
     it('reaches one pixel past the outline on each side, held within the backdrop', () => {
@@ -192,7 +229,6 @@ describe('vassalBands', () => {
             { u: 0.01, v: 0.01 },
           ],
         ],
-        '#204060',
         TEST_BACKDROP_FRAME
       )
       expect(raster?.box.x).toBe(0)
@@ -209,7 +245,6 @@ describe('vassalBands', () => {
             { u: 1, v: 1 },
           ],
         ],
-        '#204060',
         TEST_BACKDROP_FRAME
       )
       const { width: W, height: H } = TEST_BACKDROP_FRAME.size
@@ -227,7 +262,6 @@ describe('vassalBands', () => {
             { u: 1.6, v: 1.6 },
           ],
         ],
-        '#204060',
         TEST_BACKDROP_FRAME
       )
       expect(raster).toBeNull()

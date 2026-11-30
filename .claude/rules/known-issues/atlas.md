@@ -181,10 +181,16 @@ target.z)` would be coherent with the navigation that already exists.
   but only if the two sit at opposite ends of the lightness scale. Hence cream core `#f3e7cd` inside dark
   brown `#5c3a2e` at 0.9 opacity. _(An intermediate gold core `#d8b24a` was wrong on both counts: same
   lightness band as the casing, and four units from pinned Spain — a gold border on a gold country.)_
+  **Given up by the dev's call, 2026-11-29 → 30** (ATLAS-597, CARTO-602, review A11Y-001): the states' casing at **25 %**
+  (*"more transparency"*, 0.6 → 0.4 → 0.25), the vassals' line at 5 %, the frontier at 75 % (`data/borderDisplay`) —
+  about 1.1 to 1.7:1 against the fills, computed by the review, not measured. What parts two polities now is the
+  fill's difference and the darker band on every edge of colour (ATLAS-603), itself a lightness cue of about 1.2 to
+  1.9:1. The 0.9 above is history. **Severity: worth knowing** — a decided trade, reopened only by him.
   **Still open**: `assignRegionColors` knows nothing about either stroke, so it cannot avoid a fill that
   sits between them; and a guard test asserting every palette slot and pinned colour clears 3:1 against at
   least one stroke would stop a future palette edit reintroducing the problem silently.
-- **The frontier line is deliberately faint** (`frontierOpacity` 0.45 over parchment ≈ 1.6:1). It marks
+- **The frontier line is deliberately faint** (`frontierOpacity` 0.75 since 2026-11-29, about 2.9:1 over parchment — 0.45 and
+  ≈ 1.6:1 before). It marks
   where the mapped world ends, which is illustrative rather than load-bearing — the coastline and the
   borders carry the functional information. Revisit if it ever becomes the only cue for something.
 - **Two error-surface details worth knowing.** A `role="alert"` on a degraded failure would shout about a
@@ -358,13 +364,6 @@ target.z)` would be coherent with the navigation that already exists.
   (`prepareAside.ts`) lay the year's sources, cuts, fills, borders and events in the same order. A new layer added to
   one must be added to the other. **Remedy at a third copy**: one `layYear`, with the timing and the settling as seams.
   **Severity: worth knowing.**
-- **A suzerain's band would run along a sub-vassal it still wears the colour of** (2026-11-09, ATLAS-398,
-  `core/pipeline/vassalBands`): a vassal's band is measured against its own outline, and a sub-vassal is carved out of
-  it — so at the level where the sub-vassal still wears its suzerain's colour, the suzerain's half-colour band would
-  outline it before its border shows. **No year has a sub-vassal** (1100 and 1200 measured the same day: depth 1 at
-  most). **Remedy the day one appears**: one distance per level — at level `L`, measured against the union of the
-  polities wearing the same colour (shared edges cancelled), mixed across levels as the tints are. **Severity: worth
-  knowing.**
 - **After a year laid in the worker, the first fill rebuild from the dev panel cuts on the page** (review ARCH-002 of
   2026-11-08, ATLAS-396, `scene/political/fills/mapFillLayer.ts`): the worker hands back the fills' arrays, not their
   cut, so the page's cut cache (`fillCut`) is empty until a fill is laid here; a height-curve slider or a fill switch then

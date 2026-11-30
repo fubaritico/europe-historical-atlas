@@ -42,7 +42,12 @@ import { TINT_BYTES, fillBuffers } from '@europe-historical-atlas/core/pipeline/
 
 import { FILL_POLYGON_OFFSET, MODE_INDEX, landUniforms, setUniform } from '../tintOnRelief'
 
-import { FILL_FRAGMENT_SHADER, fillVertexShader, tintAttribute } from './fillShader'
+import {
+  FILL_FRAGMENT_SHADER,
+  bandKmAttribute,
+  fillVertexShader,
+  tintAttribute,
+} from './fillShader'
 
 import type { TintLook } from '../tintOnRelief'
 import type { FillArrays, FillGeometry } from '@europe-historical-atlas/core/pipeline/fillBuffers'
@@ -108,16 +113,17 @@ export interface FillLayer {
 export function createFillLayer(options: FillLayerOptions): FillLayer {
   // The geometry: the positions, one tint attribute per level of homage and the vassals' band — laid already, or laid
   // now.
-  const { positions, tints, bandDepth, bandKm, realmKm, indices } =
+  const { positions, tints, bandDepth, bandKm, indices } =
     'arrays' in options ? options.arrays : fillBuffers(options)
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setIndex(new Uint32BufferAttribute(indices, 1))
-  // The vassals' band (ATLAS-398): each vertex's depth of homage, read as a number, and its distance to the outline.
+  // The bands (ATLAS-398, ATLAS-603): each vertex's depth of homage, read as a number, and at each level its distance to
+  // the outline of the colour it wears there.
   geometry.setAttribute('bandDepth', new Uint8BufferAttribute(bandDepth, 1, false))
-  geometry.setAttribute('bandKm', new Float32BufferAttribute(bandKm, 1))
-  // The realm's outline, for the band the realm wears from afar, its vassals in its colour.
-  geometry.setAttribute('realmKm', new Float32BufferAttribute(realmKm, 1))
+  bandKm.forEach((km, level) => {
+    geometry.setAttribute(bandKmAttribute(level), new Float32BufferAttribute(km, 1))
+  })
   tints.forEach((bytes, level) => {
     geometry.setAttribute(tintAttribute(level), new Uint8BufferAttribute(bytes, TINT_BYTES, true))
   })

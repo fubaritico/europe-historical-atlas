@@ -13,7 +13,7 @@ import { lonLatToBackdrop, remapToScreen } from '../../viewport/projection'
 import { backdropToScreen } from '../../viewport/viewport'
 
 import type { CityAlert } from './cityPainter'
-import type { CanvasScene } from './painter'
+import type { BorderKind, CanvasScene } from './painter'
 import type { PolityRings } from '../../geometry/fillHit'
 import type { Rect } from '../../geometry/marquee'
 import type { VectorLayers } from '../../loaders/vectorLayers'
@@ -324,6 +324,17 @@ export function projectedTerritories(
 }
 
 /**
+ * Which of the atlas's three strokes a border takes (CARTO-602): the frontier against unclaimed ground, the vassals'
+ * line between a vassal and its lord or two vassals of one lord, a state's border against another lineage.
+ * @param relation - the border's relation, as derived
+ * @returns its stroke
+ */
+function borderKindOf(relation: DerivedBorder['relation']): BorderKind {
+  if (relation === 'unclaimed') return 'frontier'
+  return relation === 'vassal' || relation === 'co-vassal' ? 'vassal' : 'state'
+}
+
+/**
  * Each border as the painter takes it: its run on screen, and the hand it is drawn in. A border with a
  * tribe's edge alone — two tribes, or a tribe against the sea or unclaimed ground — is left out: the tribe's
  * fading colour is its limit there. One between a tribe and a state is drawn, the state's (`core/editor/tribes`).
@@ -347,6 +358,7 @@ export function projectedBorders(
           .map((index) => anchors[index])
           .filter((point): point is Point => point !== undefined),
         hand: handFor(border),
+        kind: borderKindOf(border.relation),
         layer: border.relation === 'unclaimed' ? ('unclaimed' as const) : ('borders' as const),
       }))
   )

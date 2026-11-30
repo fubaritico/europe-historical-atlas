@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
 import {
   findControlInconsistencies,
   findGroupingProblems,
@@ -8,6 +9,7 @@ import {
 import {
   ALL_CONTROL_TABLES,
   DEFAULT_NAME_PARAMS,
+  DEFAULT_POLITICAL_PARAMS,
   POLITICAL_CONTROLS,
   POLITICAL_CONTROL_GROUPS,
   POLITICAL_CONTROL_ORDER,
@@ -211,5 +213,33 @@ describe('namePlacement', () => {
       maxSize: 10,
       offsetSize: 11,
     })
+  })
+})
+
+// CARTO-602: the atlas's panel opens on the borders the Cartographer draws — equality of the two readers, not the
+// values, so a tuning on the dev's screen moves both and fails nothing.
+describe('tunables/params borders', () => {
+  it('opens the borders between states and the frontier on core’s BORDER_DISPLAY', () => {
+    const { state, frontier } = BORDER_DISPLAY
+    const p = DEFAULT_POLITICAL_PARAMS
+    expect([
+      p.borderColor,
+      p.borderWidth,
+      p.borderEdgeColor,
+      p.borderEdgeWidth,
+      p.borderOpacity,
+      p.frontierColor,
+      p.frontierWidth,
+      p.frontierOpacity,
+    ]).toEqual([
+      state.coreColor,
+      state.coreWidth,
+      state.edgeColor,
+      state.edgeWidth,
+      state.opacity,
+      frontier.color,
+      frontier.width,
+      frontier.opacity,
+    ])
   })
 })
