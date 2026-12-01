@@ -25,8 +25,8 @@ export interface SiteNavProps {
  * The site's bar (ATLAS-614), lot B's « barre du site » unfolded (`NavStatesB`, plate 19): a capsule in two rules — the
  * atlas's Λ, its name in spaced capitals, an ornament, the three pages, the page the reader is on underlined, a rule
  * upright, the three networks in round buttons. **No link yet** (the dev, 2026-12-01: React Router comes in a ticket of
- * its own): the pages are words, the networks images. The short and folded states of lot B (a tablet, a phone) are
- * not built.
+ * its own): the pages are words, the networks images. Lot B's short and folded states follow the window's width
+ * (`site.css`); the menu the folded Λ opens comes with the links.
  * @param props - the page the reader is on
  * @param props.current - that page
  * @returns the bar
