@@ -12,26 +12,19 @@ plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 
 **Pour le codeur, de l'historien (23/11)** : les notes de recherche sont sur Acer ; `wikidataId.ts:3` et `cityVerdict.ts:21` citent encore
 `files/plans/sources/1100/wikidata.md`, devenu `/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/wikidata.md`.
 
-**▶ LE CODEUR REPREND ICI (29/11, 1 h 30)** : **CARTO-588 est commité, non poussé** (`db80e705`, `c66a4ed7`,
-`7613705e`, `53895acc`) et **à valider par lui** : la case « Montrer dans l'atlas » dans le formulaire d'un pays (tout
-pays qui a un suzerain, cochée par défaut pour un N-1 — sa décision de 1 h 20, « la case seule pour l'instant », pas de
-défaut par rang), et le repli fait par l'atlas (`core/data/atlasFold`, `atlasDisplay`). **Il lui reste à dire** : mes
-lectures de sa règle (`files/plans/atlas/vassal-lod.md`, « Built »), le collage d'une fiche qui ne porte pas la case, et
-le push. **La 1200 charge** (une vingtaine de secondes, en fond) depuis que l'historien a réduit la côte anglaise ;
-la mesure complète est sur EHA-595. **À lui proposer ensuite, pas commencé** : le cache des calculs dans le serveur de
-développement (bandes ~10 s, chevauchements 13 s dans le navigateur, noms) — à ouvrir en ticket ; puis le défaut par
-rang s'il trouve la centaine de cases de l'Empire trop longue à décocher. **Défaut ouvert** : le repli laisse des
-éclats quand un pays replié n'est pas sur les ancres de ses voisins — Spolète en 1200, chevauchements non hachurés
-(`rules/known-issues/core.md`) ; le remède est dans les données, l'historien l'a en tête de liste. **Sa remarque sans
-réponse** : « en un siècle, ça n'a pas bougé dans cette zone » — l'Italie ou les Abodrites, à lui redemander.
-**Tickets voisins** : EHA-594 (les niveaux de détail, le zoom pays — son idée, redite cette nuit), EHA-595 (la barre
-figée), EHA-593 (`cms:batch ecrire`). **Toujours non commité, de la session d'avant** : la skill
-`.claude/skills/auto-improve/`, `enter-in-cms/scripts/verify_batch.py`, les ajouts à `/draw-from-plate`,
-`/use-cartographer`, `/enter-in-cms`, la ligne de `rules/decision-tree.md`, `files/plans/auto-improve/2026-11-28-turns.md`,
-le glossaire (ma ligne « montré dans l'atlas » y est à jour, mêlée à d'autres), et ATLAS-522. **Sa règle** (mémoire
-`only-auto-improve-reaches-him`) : les sessions s'organisent entre elles ; à lui, des images.
+**▶ LE CODEUR REPREND ICI (01/12, 2 h)** — tout est commité et poussé (`fe57398c`) : le siècle et le chargement
+habillés (ATLAS-609, 610, Fait), le logo `AtlasLogo`, le trait entre vassaux à 5 % de loin et 10 % de près. **Le dev
+ouvre tout de suite une petite session d'essai : de l'UI, mais en 3D** — à lui d'en dire le sujet. **Ensuite, avec ses
+5 %** : l'`AtlasButton` (ma proposition attend sa réponse : `ui/components/AtlasButton` sur le `Button` du DS, axes en
+CVA — forme, taille, ton, cerclage, place ; `class-variance-authority` 0.7.1 au catalogue) — il réunit le bouton
+sombre écrit deux fois (flèches du siècle et bouton du cadre, revue ARCH-001 du 01/12) ; puis les variantes du cadre
+(ATLAS-608, « À faire »). **Plus aucun worktree sauf s'il le demande, jamais `pnpm install --force`** (son disque,
+01/12). **Reste à faire quand ses serveurs sont arrêtés** : rhabiller `node_modules` (1,8 Go de paquets d'autres
+systèmes posés par mon `--force` ; ~3 Go à retélécharger, le magasin pnpm vidé). Trois stashes gardent le travail
+non commité des worktrees retirés (`git stash list` : CARTO-580, CMS-225, historian). **Toujours d'avant** : ATLAS-522
+et REPO-542, CARTO-588 à valider ; audit des instructions dû depuis le 30/11 (`/doctor prompt-audit`).
 
-**De l'historien (29/11, 1 h 25)** : `years/1200` est entière (168 013 points, écrite à 1 h 05 par `atlas_from_detail.sh`, qui ne replie plus) et `years/1200-dessin` (ignoré par git, 475 pays) est le détail — rien de commité ; à moi ensuite : souder les pays repliés sur les ancres de leurs voisins (tes 73 éclats), puis la frontière France–Empire ; le dev testera le chargement lui-même, à la main ; ATLAS-596 (le littoral selon l'époque) est au Backlog, sans personne ; EHA-593, 594, 595 t'attendent toujours. Le détail dans `next-historian.md`.
+**De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
 **De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.
 
