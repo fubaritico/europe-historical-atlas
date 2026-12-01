@@ -16,21 +16,15 @@ import {
   SphereGeometry,
 } from 'three'
 
-import { FINIALS } from './meshes/finials'
+import { FINIALS } from './finials'
 
-import type { FinialName } from './meshes/finials'
-import type { Motions, Part } from '../events/icons/meshes/parts'
-import type { EventIconPalette } from '../events/icons/palette'
-import type { BannerDegree } from '@europe-historical-atlas/core/data/bannerName'
+import type { FinialName } from './finials'
+import type { Motions, Part } from '../../events/icons/meshes/parts'
+import type { EventIconPalette } from '../../events/icons/palette'
 
 /** How tall the mast stands to its tip, in build units — the model is fitted to its box afterwards. */
 export const MAST_HEIGHT = 2.1
 
-/**
- * The mast's share of a banner's height on screen at its degree's size (`BANNER_SIZES`): the banner is sized by its
- * mast, its finial standing over it at its own height (the dev, 2026-12-01) — about the empire's banner's share.
- */
-export const MAST_SHARE = 0.85
 /** The mast's radius. */
 const MAST_RADIUS = 0.03
 
@@ -100,19 +94,6 @@ function onTip(parts: Part[], scale: number): Part[] {
     }
   }
   return parts
-}
-
-/**
- * How tall each degree's mast stands beside the empire's, which is 1 — its finial over it at its own height — **the order of the ranks' scale** (the
- * dev, 2026-12-01: kept for the sizes, whatever the finial).
- */
-export const BANNER_SIZES: Readonly<Record<BannerDegree, number>> = {
-  6: 1,
-  5: 0.88,
-  4: 0.84,
-  3: 0.8,
-  2: 0.58,
-  1: 0.52,
 }
 
 /**
@@ -261,7 +242,7 @@ function cloth(): Part[] {
 }
 
 /** How each strip is placed at a moment: moved forward along the wave, turned about the bar's line to run along it. */
-export const BANNER_MOTIONS: Motions = Object.fromEntries(
+const BANNER_MOTIONS: Motions = Object.fromEntries(
   Array.from({ length: STRIPS }, (_, index) => [
     stripMotion(index),
     {

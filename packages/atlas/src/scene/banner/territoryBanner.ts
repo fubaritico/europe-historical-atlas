@@ -18,18 +18,23 @@ import { EVENT_ICON_PALETTE } from '../events/icons/palette'
 import { EVENT_RENDER_ORDER } from '../events/markers'
 
 import {
-  BANNER_SIZES,
   MAST_HEIGHT,
-  MAST_SHARE,
   PANEL,
   bannerMotions,
   bannerParts,
   builtHeight,
   panelPlacement,
-} from './bannerModel'
-import { NAME_LETTER_PX, TITLE_LETTER_PX, drawNameBoard } from './nameBoard'
+} from './meshes/bannerModel'
+import { drawNameBoard } from './nameBoard'
+import {
+  BANNER_SCREEN_HEIGHT,
+  BANNER_SIZES,
+  MAST_SHARE,
+  NAME_LETTER_PX,
+  TITLE_LETTER_PX,
+} from './settings'
 
-import type { PanelGrowth } from './bannerModel'
+import type { PanelGrowth } from './meshes/bannerModel'
 import type { FinialName } from './meshes/finials'
 import type { LetterSizes, MakeCanvas } from './nameBoard'
 import type { EventIcon } from '../events/icons/meshes/eventIcons'
@@ -38,12 +43,6 @@ import type { Part } from '../events/icons/meshes/parts'
 import type { WorldPoint } from '../relief/drapeProjection'
 import type { BannerDegree, BannerLines } from '@europe-historical-atlas/core/data/bannerName'
 import type { CanvasTexture, Vector3 } from 'three'
-
-/**
- * How tall the empire's banner stands on screen, in pixels — the first value, to tune once seen on the map (the dev,
- * 2026-12-01: *"we'll set the size once it is shown"*).
- */
-export const BANNER_SCREEN_HEIGHT = 150
 
 /**
  * The banner's draw order among the overlay's pieces. Over the map it is drawn whatever its order: the overlay is drawn

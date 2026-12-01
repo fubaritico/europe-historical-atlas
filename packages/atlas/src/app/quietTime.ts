@@ -6,6 +6,8 @@
  * The window is handed in, the slice it reads named, so both run under a test with a stand-in.
  */
 
+import { pageIdle } from './pageIdle'
+
 /** How long after the reader's last gesture the map counts as quiet. */
 export const QUIET_AFTER_MS = 800
 
@@ -121,10 +123,7 @@ export function createQuietTime(win: QuietWindow, map: QuietMap, now: () => numb
   map.addEventListener(MAP_PRESS, reader.mark, { passive: true })
   for (const type of GESTURES) win.addEventListener(type, reader.mark, { passive: true })
   for (const type of LETS_GO) win.addEventListener(type, reader.letGo, { passive: true })
-  const idle = (callback: () => void): void => {
-    if (win.requestIdleCallback) win.requestIdleCallback(callback)
-    else win.setTimeout(callback, 50)
-  }
+  const idle = pageIdle(win, 50)
   return {
     whenQuiet() {
       return new Promise((resolve) => {

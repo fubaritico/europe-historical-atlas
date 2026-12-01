@@ -1,7 +1,7 @@
 import { LinearFilter } from 'three'
 import { describe, expect, it } from 'vitest'
 
-import { PANEL } from './bannerModel'
+import { PANEL } from './meshes/bannerModel'
 import { drawNameBoard } from './nameBoard'
 import { fontSize, recordingCanvas } from './testing/recordingCanvas'
 

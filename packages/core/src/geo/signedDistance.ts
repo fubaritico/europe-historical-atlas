@@ -17,6 +17,7 @@
  */
 
 import { latitudeToMercatorY, verticalToLatitude } from './mercator'
+import { squaredDistanceToSegment } from './segmentDistance'
 
 import type { GeoBounds } from './mercator'
 
@@ -56,25 +57,6 @@ export type SignedDistance = (u: number, v: number) => number
  */
 function kmPerProjectedUnit(v: number, bounds: GeoBounds): number {
   return EARTH_RADIUS_KM * Math.cos(verticalToLatitude(v, bounds) * DEG2RAD)
-}
-
-/**
- * The squared distance from a point to a segment, in the segment's own units — squared, so a query takes
- * one square root for its nearest edge rather than one per edge it reads.
- * @param x - the point's x
- * @param y - the point's y
- * @param edge - the segment
- * @returns the squared distance
- */
-function squaredDistanceToEdge(x: number, y: number, edge: Edge): number {
-  const [x0, y0, x1, y1] = edge
-  const dx = x1 - x0
-  const dy = y1 - y0
-  const length2 = dx * dx + dy * dy
-  const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / length2))
-  const ex = x - (x0 + t * dx)
-  const ey = y - (y0 + t * dy)
-  return ex * ex + ey * ey
 }
 
 /**
@@ -231,7 +213,7 @@ function nearestWithin(buckets: EdgeBuckets, x: number, y: number, radius: numbe
   for (let row = r0; row <= r1; row++) {
     for (let col = c0; col <= c1; col++) {
       for (const edge of cells.get(bucketKey(col, row)) ?? [])
-        nearest2 = Math.min(nearest2, squaredDistanceToEdge(x, y, edge))
+        nearest2 = Math.min(nearest2, squaredDistanceToSegment(x, y, edge))
     }
   }
   return Math.sqrt(nearest2)

@@ -1,67 +1,31 @@
-import { Mesh, Quaternion, Vector3 } from 'three'
+import { Mesh, Quaternion, Scene, Vector3 } from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { franceAndAquitaine } from '@europe-historical-atlas/core/data/testing/authoredYearFixture'
-
 import { createBannerLayer } from './mapBannerLayer'
+import { franceYear } from './testing/franceYear'
 import { recordingCanvas } from './testing/recordingCanvas'
 
 import type { BannerLayerDeps } from './mapBannerLayer'
-import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { MeshStandardMaterial } from 'three'
-
-/**
- * A rectangle's ring in grid coordinates.
- * @param u0 - its west edge
- * @param u1 - its east edge
- * @returns the ring, from north to south
- */
-function band(u0: number, u1: number): UvPoint[] {
-  return [
-    { u: u0, v: 0 },
-    { u: u1, v: 0 },
-    { u: u1, v: 1 },
-    { u: u0, v: 1 },
-  ]
-}
-
-/** France to the west of u = 0.5, Aquitaine, its vassal, to the east, as the Cartographer drew them. */
-function franceYear(): RegionSet {
-  return {
-    year: 1100,
-    regions: [
-      {
-        name: 'Reaume de France',
-        subjectTo: null,
-        partOf: null,
-        polityId: 'fr-couronne',
-        rings: [band(0, 0.5)],
-      },
-      {
-        name: 'Duché d’Aquitaine',
-        subjectTo: null,
-        partOf: null,
-        polityId: 'aquitaine',
-        rings: [band(0.5, 1)],
-      },
-    ],
-    authored: { year: franceAndAquitaine(), bbox: { west: 0, east: 2, south: 46, north: 48 } },
-  }
-}
 
 const BLUE = { r: 5, g: 93, b: 217 }
 const GREEN = { r: 89, g: 192, b: 102 }
 
 /**
- * The layer over the year, its sources a literal.
+ * The layer over the year, its sources a literal, on two scenes of its own.
  * @param regionSet - the year, or none
- * @returns the layer, its sources, and the texts its banner wrote
+ * @param idle - the idle moments: none run unless a test hands its own queue
+ * @returns the layer, its sources, its scenes, and the texts its banner wrote
  */
-function setup(regionSet: RegionSet | null = franceYear()): {
+function setup(
+  regionSet: RegionSet | null = franceYear(),
+  idle: BannerLayerDeps['idle'] = () => undefined
+): {
   layer: ReturnType<typeof createBannerLayer>
   sources: BannerLayerDeps['sources']
+  scenes: { overlay: Scene; map: Scene }
   written: ReturnType<typeof recordingCanvas>['written']
 } {
   const { makeCanvas, written } = recordingCanvas()
@@ -74,6 +38,7 @@ function setup(regionSet: RegionSet | null = franceYear()): {
     ],
     heightmap: { meta: { width: 100, height: 100 } } as unknown as Heightmap,
   }
+  const scenes = { overlay: new Scene(), map: new Scene() }
   const layer = createBannerLayer({
     sources,
     projection: {
@@ -82,8 +47,10 @@ function setup(regionSet: RegionSet | null = franceYear()): {
     },
     makeCanvas,
     pixelRatio: () => 2,
+    idle,
+    scenes,
   })
-  return { layer, sources, written }
+  return { layer, sources, scenes, written }
 }
 
 /**
@@ -206,18 +173,7 @@ describe('createBannerLayer', () => {
 
     it('prepares its models and every territory’s centre while the page is idle, and stops once disposed', () => {
       const pieces: (() => void)[] = []
-      const { makeCanvas } = recordingCanvas()
-      const sources = setup().sources
-      const layer = createBannerLayer({
-        sources,
-        projection: {
-          draped: (u, v) => [u * 10, 0.2, v * 10],
-          toWorld: (u, v) => [u * 10, 0, v * 10],
-        },
-        makeCanvas,
-        pixelRatio: () => 2,
-        idle: (piece) => pieces.push(piece),
-      })
+      const { layer } = setup(franceYear(), (piece) => pieces.push(piece))
       // The year is read at the first frame: the warm-up is asked for then, nothing built before.
       layer.setDetail(0)
       expect(pieces).toHaveLength(1)
@@ -226,6 +182,29 @@ describe('createBannerLayer', () => {
       layer.dispose()
       pieces.shift()?.()
       expect(pieces).toHaveLength(0)
+    })
+
+    // Review QUAL-002: the warm-up of a year left would go on centring its territories, off screen.
+    it('stops warming a year up once another is read', () => {
+      const pieces: (() => void)[] = []
+      const { layer, sources } = setup(franceYear(), (piece) => pieces.push(piece))
+      layer.setDetail(0)
+      const first = pieces.shift()
+      ;(sources as { regionSet: RegionSet }).regionSet = franceYear()
+      layer.setDetail(0)
+      // The new year's warm-up is asked for; the old one's piece, run now, asks for no other.
+      expect(pieces).toHaveLength(1)
+      first?.()
+      expect(pieces).toHaveLength(1)
+    })
+
+    it('stands on the overlay, its darkened ground on the map, and leaves both when disposed', () => {
+      const { layer, scenes } = setup()
+      expect(scenes.overlay.children).toEqual([layer.object])
+      expect(scenes.map.children).toHaveLength(1)
+      layer.dispose()
+      expect(scenes.overlay.children).toHaveLength(0)
+      expect(scenes.map.children).toHaveLength(0)
     })
 
     it('shows nothing before a year', () => {

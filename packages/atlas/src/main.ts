@@ -17,6 +17,7 @@ import { startFrameLoop } from './app/frameLoop'
 import { createMapInteraction } from './app/mapInteraction'
 import { createMapUi } from './app/mapUi'
 import { pageAfterPaint } from './app/pageAfterPaint'
+import { pageIdle } from './app/pageIdle'
 import { previewIcons } from './app/preview'
 import { createQuietTime } from './app/quietTime'
 import { storeProgress } from './app/storeProgress'
@@ -101,6 +102,7 @@ function createLayers(
     seaLabels,
     makeCanvas: () => document.createElement('canvas'),
     pixelRatio: () => window.devicePixelRatio,
+    idle: pageIdle(window, 0),
     locale,
     previewIcons: previewIcons(window.location.search),
     territoryBanners: TERRITORY_BANNERS,

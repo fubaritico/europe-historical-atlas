@@ -96,6 +96,7 @@ function drawYear(loaded: RegionSet): {
     seaLabels: () => new Promise(() => undefined),
     makeCanvas: () => document.createElement('canvas'),
     pixelRatio: () => 2,
+    idle: () => undefined,
     territoryBanners: true,
     overlay: new Scene(),
     previewIcons: [],
