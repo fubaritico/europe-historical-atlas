@@ -17,6 +17,66 @@ procedure below is the slow way. Do not skip a step to go faster: every skipped 
 Read first: `/use-cartographer` (how an agent uses the Cartographer — its journal, local, says how the Pen behaves under my hands) and
 `files/plans/cartographer/scenarii/s99-holes.md` from `H-36` on (what the tool still gets wrong).
 
+## Coasts are never followed — the fill bites on the sea (the dev, 2026-11-28, « règle ultra importante »)
+
+> _« Les côtes ne doivent pas être suivies. Le dessin de remplissage doit empiéter sur la mer. »_
+
+Every polity with a coast takes **the sea next to it, 40 km wide**, each stretch going to the nearest coast (a Voronoi
+diagram of points along every coast, its own against all other land and the ground already drawn); the atlas's land
+mask cuts the coast at the render. An outline stopped at the shore is a defect. Done by script: `compose.py`
+(`sea_km`, default 40) for one polity, `build_communes.py` (step 5b, `--sea-km`, default 40; step 5c fills the holes
+the seam leaves between the land and its sea) for a whole country. Measured on the dev's 1100: its outlines run 15 to
+19 km out to sea (median).
+
+**40 km is a ceiling, not a rule** (the dev, same evening: _« 40 km, c'est vous qui avez décidé ça ; c'est pas obligé
+d'être aussi loin, ça va peut-être vous apporter des problèmes ; n'hésitez pas à réduire cette marge lorsque vous en
+avez besoin »_). Lower `sea_km` / `--sea-km` wherever the band causes trouble — a narrow strait or gulf where two
+coasts' bands meet, an island swallowed, a sea limit that crosses another polity's coast — down to the 15–19 km of his
+own 1100; say in the journal which margin was used where.
+
+## A whole country by script — `build_communes.py` (2026-11-28, the 1200 outside the Empire)
+
+`/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/build_communes.py <map> <ref> <countries> [--write]` gives each
+unit of a grid to the polity its 1200 sheets name, a unit without a sheet to its neighbours', and writes each polity as
+the union of its units. Learned the first evening, now its rules:
+
+- **The grid must be finer than the sheets.** A grid too coarse for them is replaced by a finer one, never accepted: the
+  Welsh counties of geoBoundaries gave Gwynedd 5 600 km² and the rest of Wales to England — the Welsh communities
+  (DataMap Wales, OGL, 878) replace them. The grids on Acer, `outils/geodata/`: GISCO LAU (the EU and EFTA communes,
+  default), the Domesday hundreds of 1086 for England (Brookes 2020, CC BY 4.0 — the territory moves little after),
+  the Welsh communities, geoBoundaries ADM2 (each file's licence in `geoboundaries/sources.tsv`; ODbL and BY-SA ones to
+  avoid before publishing) — `--units a.geojson,b.geojson` (each cut by the ones before), `--gb-skip <ISO3>`.
+- **A unit far from every sheet stays undrawn** (`--reach-km`, 150): the propagation gave Lapland and Finland to Norway.
+  The list goes to the research (`beyond-reach-*.tsv` beside the map).
+- **The zone of blur takes Cliopatria's outlines** (the dev, 2026-11-28: the north of Scandinavia, the Baltic, the Rus',
+  the steppe and Central Asia — Byzantium is NOT one): `from_reference.py <map> <ref> <box> --only <ids> --write`, the
+  smallest first, each carved by the ground drawn and the outlines before it.
+- **Missing vassals declared first** (`declare_missing.py`), then the country redrawn, so they get their units.
+- **A script being run is never edited**: a chain (`chaine.sh`) changed mid-run is stopped and started again.
+- **Missing sovereigns declared before a region is drawn**: `untied.py <map> <box>` lists the holders no polity carries,
+  `declare_untied.py <map> <box> --write` declares them (suzerain from the base's links, else sovereign). Undeclared,
+  their units go to a neighbour (the Ayyubids missing: Jerusalem over Syria).
+- **One surface per polity after every run**: a polity drawn by two runs has rings that touch without sharing their
+  points, and the atlas cannot build its shape (« imperial-flanders could not be computed »). `consolidate.py <map>
+  --only <ids touched> --write` rebuilds it as one union minus its true holes; GEOS (`check_shapes.py`) is laxer than
+  the atlas's JSTS — the atlas's console is the proof.
+- **Merging into the map the atlas reads**: its copy on Acer first, its md5 checked unchanged since my last write, then
+  the file copied whole; said at once to the other session and in the journal.
+- **Clean the detail before the chain: `/clean-map`** (2026-11-29) — a map drawn by several runs leaves gaps, overlaps
+  and borders laid twice a few metres apart (3 361 gaps in the Empire of 1200); one command makes it one partition.
+- **Never the full detail into the atlas's map** (2026-11-28: everything merged into `years/1200` — 328 polities,
+  318 868 points, 19.6 MB against 2.8 — the atlas took 2 min to load and zoomed at 5 frames a second, and the dev's
+  CARTO-588 rule was broken: a vassal enters the atlas only when its box is ticked). The detail lives in
+  `years/1200-dessin`; the atlas's map gets what the dev decides, its weight measured before and after the write.
+  The atlas's map is made by script from the detail: `simplify_topo.py <map> --ratio 0.5 --write` (fewer points on
+  the shared anchors, so no gap between neighbours; the chains near a crossing protected round after round until no
+  shape fails), then `fold.py` (CARTO-588: sovereigns and N-1 shown, N-2 only under a king, the rest folded into its
+  first suzerain shown) + `consolidate.py` on the receivers + `prune.py`. **Every write gated on `check_shapes.py` = 0**
+  — a write sent before its check's answer put 25 broken shapes in the atlas's map for 8 seconds (2026-11-28).
+- **Every grid under an attribution licence gets its mention before publishing** (Brookes 2020 CC BY 4.0, DataMap Wales
+  OGL, GISCO © EuroGeographics, geoBoundaries per `sources.tsv`, Cliopatria CC BY 4.0) — `/create-data-mention` on the
+  year's provenance ticket; the drawing session names the grids that entered the map at each merge.
+
 ## The surface method — the way to draw since 2026-11-27 (the Empire of 1200, CARTO-580)
 
 > The dev, 27/11: _"extreme precision — no potatoes, no triangles"_, then _"precision, and speed: proceed as a machine,

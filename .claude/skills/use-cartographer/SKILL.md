@@ -65,7 +65,7 @@ Each prints plain lines; `--help` gives its usage. `--map` is a folder of `years
 | `coasts.mjs --map 1100 [--polity <id>] [--refused] [--json out.json] [--sea] [--lobes islands.json]` (`tsx`) | every coast run planned: the junctions inland, the old anchors that leave, the area gained or lost |
 | `islands.mjs --map 1100 [--owners-from <copy>] [--box=…] [--all] [--json out.json]` (`tsx`) | every island of the coast: its polity, and `done`, `redo` or `missing` |
 | `lakes.mjs --map 1100 [--crossed] [--json out.json]` (`tsx`) | the lakes to carve, wholly in one polity; with `--crossed`, those two polities share |
-| `offcoast.mjs --map 1100 [--min-km 5]` (`tsx`) | the coasts the shore pass left wrong: `out` over the sea, `short` before the shore |
+| `offcoast.mjs --map 1100 [--min-km 5]` (`tsx`) | the coasts the shore pass left wrong: `short` before the shore (a defect); `out` over the sea is **wanted** since 2026-11-28 (coasts are never followed) |
 
 The CMS base is read **read-only**, from the main checkout when the worktree has none. The tests, from the checkout's
 root: `node --test ".claude/skills/use-cartographer/scripts/lib/*.test.mjs"`. The commands only parse, call a measure
@@ -75,7 +75,7 @@ gap); Prettier does when called with `--ignore-path /dev/null`.
 
 ## The order of work on a map (the dev, 2026-11-08)
 
-1. **Clean** — an imported map first (`nettoyage`, in the glossary): coasts followed, lakes carved, borders softened,
+1. **Clean** — an imported map first (`nettoyage`, in the glossary): **coasts never followed — the fill bites on the sea, 40 km at most, less where the band causes trouble** (the dev, 2026-11-28, « règle ultra importante »; `/draw-from-plate`, « Coasts are never followed »), lakes carved, borders softened,
    crenellations and doubled points removed. Redrawing, not drawing: nothing historical changes, so nothing to source —
    but every city is re-tested after it (`sides.mjs --against`), since a softened border can cross one. **A messy path is
    erased and drawn again, never retouched point by point** (the dev, 2026-11-09 — `gestures.md`, « A messy path »).

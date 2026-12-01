@@ -28,6 +28,9 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - `pnpm cms:batch ecrire <file.json>` — for real, the base copied into `packages/cms/.backups/` before writing.
 - Options in words, never `--flags` (`payload run` swallows them): `rythme=<n>` (operations a second, 20 by default),
   `resultat=<path>` (by default `<file>.resultat.json`). A command whose first word is not `essai` or `ecrire` is refused.
+- **After every `ecrire`, the one check: `python3 .claude/skills/enter-in-cms/scripts/verify_batch.py <file.json>`** —
+  every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
+  for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
 
 **The file**: `{ "operations": [ … ] }`, each `{ "op": "find"|"create"|"update"|"trash", "collection": "<one of the
 ten>", "ref"?: "<name>", "locale"?: "fr"|"en" }` and, by gesture — `find`: `where`, `limit`, `page`, `sort`, `depth`
@@ -159,6 +162,12 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   chain above it, up to the highest suzerain, is the register's (« Every place carries the hierarchical tree », above),
   each link proven once. « No witness names a lord below the Empire » is never a reason
   to leave a place out: climb one level, not to nothing. Only the Empire itself, when no vassal is between, is the holder.
+- **No source → the holder is deduced, marked « source requise »** (the dev, 2026-11-28: _« tu déduis, tu fais comme
+  tout le monde »_): the lord of the district, else the holder of the nearest neighbours **whose holder line is read in a
+  work** — every read neighbour counts, the king's or a sovereign's included (28/11: a script that skipped royal
+  neighbours sent Saint-Flour to Rodez and Gellone to Montpellier, while Issoire, Le Puy and Lodève, read, were the
+  king's). The line's `where` begins « source requise — déduit du district de … : ». A neighbour itself deduced is never
+  the witness. In England the district is the Domesday shire.
 - **No sheet without a line** (the coder's remark, 2026-11-14, taken by the historian): a sheet with no line asserts the
   place at the date with no source — so the climb above always brings its line. A place is left out only when it did not
   exist at the date (`not-yet`) or its existence is unknown; it is listed in the region's note (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`).
