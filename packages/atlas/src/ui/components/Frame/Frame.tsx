@@ -2,10 +2,11 @@ import { Card } from '@fubaritico/react'
 import clsx from 'clsx'
 import { useId } from 'react'
 
+import { FrameBand } from './internal/FrameBand'
 import { FrameCapsule } from './internal/FrameCapsule'
 import { FrameMedallion } from './internal/FrameMedallion'
 import { FrameRules } from './internal/FrameRules'
-import { FRAME_VARIANTS_PIECES } from './utils/frameVariants'
+import { framePiecesOf } from './utils/framePiecesOf'
 
 import type { FrameProps } from './frameProps'
 
@@ -20,10 +21,12 @@ import type { FrameProps } from './frameProps'
  * The window is named by its band's text, for a screen reader; its drawing is hidden from one.
  * @param props - the frame's variant, title, content, button, paper and pieces
  * @param props.variant - the named variant
- * @param props.title - the dark band's text, the window's name
+ * @param props.title - the dark band's text, the window's name; none, no band
  * @param props.children - the content
  * @param props.action - the button, or none
  * @param props.night - whether it is the night frame, kept in reserve
+ * @param props.displayLogo - the Λ on the top edge in place of the variant's ornament
+ * @param props.animateLogo - whether that Λ turns
  * @param props.pieces - pieces replacing the variant's
  * @param props.className - the caller's class, for its layout
  * @returns the framed window
@@ -34,6 +37,8 @@ export function Frame({
   children,
   action,
   night = false,
+  displayLogo = false,
+  animateLogo = false,
   pieces,
   className,
 }: Readonly<FrameProps>) {
@@ -41,8 +46,8 @@ export function Frame({
   const titleId = useId()
 
   // Derived
-  const { corner, top, lambdaTone, lambdaRing, lambdaLarge, bottom, buttonTone, lateral } =
-    pieces ?? FRAME_VARIANTS_PIECES[variant]
+  const drawn = framePiecesOf(variant, pieces, displayLogo)
+  const { corner, top, bottom, buttonTone, lateral } = drawn
 
   // Render
   return (
@@ -55,13 +60,11 @@ export function Frame({
         { [`v-${variant}`]: pieces === undefined, nuit: night },
         className
       )}
-      aria-labelledby={titleId}
+      aria-labelledby={title === undefined ? undefined : titleId}
     >
       <FrameRules />
       <Card variant="ghost" className="fr-body">
-        <Card.Header id={titleId} className="fr-band">
-          {title}
-        </Card.Header>
+        <FrameBand id={titleId} title={title} />
         <Card.Body>{children}</Card.Body>
         {action !== undefined && bottom === 'pied' && (
           <Card.Footer>
@@ -69,9 +72,7 @@ export function Frame({
           </Card.Footer>
         )}
       </Card>
-      {top === 'lambda' && (
-        <FrameMedallion tone={lambdaTone} ring={lambdaRing} large={lambdaLarge} />
-      )}
+      {top === 'lambda' && <FrameMedallion pieces={drawn} animated={animateLogo} />}
       {action !== undefined && bottom === 'bouton' && (
         <FrameCapsule
           action={action}

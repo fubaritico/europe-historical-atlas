@@ -6,6 +6,9 @@ import { catalogueMismatches } from '@europe-historical-atlas/core/i18n/catalogu
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 
 import { createAtlasStore, interfaceSideOf } from '../../../state/atlasStore'
+// The interface's own sheet, loaded for real (`vitest.config.ts`, `css.include`): its `pointer-events` decide what a
+// click reaches.
+import '../../styles/interface.css'
 import { LocaleProvider } from '../LocaleProvider'
 
 import { CenturySelector } from './CenturySelector'
@@ -33,9 +36,19 @@ function setup(
   if (shown !== null) store.getState().started(years, shown)
   render(
     <LocaleProvider store={createLocaleStore(locale)}>
-      <CenturySelector side={interfaceSideOf(store)} />
+      <CenturySelector side={interfaceSideOf(store)} place="bottom" />
     </LocaleProvider>
   )
+  return store
+}
+
+/**
+ * A store whose map of 1100 is shown, among 1100 and 1200.
+ * @returns the store
+ */
+function started() {
+  const store = createAtlasStore()
+  store.getState().started([1100, 1200], 1100)
   return store
 }
 
@@ -78,6 +91,104 @@ describe('CenturySelector', () => {
   })
 
   describe('variants', () => {
+    it.each(['top', 'bottom'] as const)(
+      'says where it stands, %s, so the list opens away from that edge (ATLAS-609)',
+      async (place) => {
+        render(
+          <LocaleProvider store={createLocaleStore('fr')}>
+            <CenturySelector side={interfaceSideOf(started())} place={place} />
+          </LocaleProvider>
+        )
+        expect(screen.getByRole('group').parentElement?.getAttribute('data-place')).toBe(place)
+        await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+        const frame = screen.getByRole('listbox').closest('.fr')
+        expect(frame?.className).toContain('v-palmette')
+        expect(frame?.parentElement?.className).toBe('atlas-century__box')
+      }
+    )
+
+    it('takes a click on a century inside the interface’s layer, which lets the pointer through (2026-12-01)', async () => {
+      const store = started()
+      render(
+        <div className="atlas-interface">
+          <LocaleProvider store={createLocaleStore('fr')}>
+            <CenturySelector side={interfaceSideOf(store)} place="bottom" />
+          </LocaleProvider>
+        </div>
+      )
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      await userEvent.click(screen.getByRole('option', { name: 'XIIᵉ siècle, carte de 1200' }))
+      expect(store.getState().requested?.year).toBe(1200)
+    })
+
+    it('sets an ornament on each side of the capsule, hidden from a screen reader (ATLAS-609)', () => {
+      const { container } = render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <CenturySelector side={interfaceSideOf(started())} place="bottom" />
+        </LocaleProvider>
+      )
+      const sides = container.querySelectorAll('.atlas-century__capsule > .atlas-century__side')
+      expect([...sides].map((side) => side.getAttribute('class'))).toEqual([
+        'atlas-century__side l',
+        'atlas-century__side r',
+      ])
+      sides.forEach((side) => {
+        expect(side.getAttribute('aria-hidden')).toBe('true')
+      })
+    })
+
+    it('takes the list back the way it came, out of reach, then away at the end of its way out (ATLAS-609)', async () => {
+      const { container } = render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <CenturySelector side={interfaceSideOf(started())} place="top" />
+        </LocaleProvider>
+      )
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      await userEvent.keyboard('{Escape}')
+      const box = container.querySelector('.atlas-century__box')
+      expect(box?.getAttribute('data-closing')).toBe('true')
+      expect(box?.hasAttribute('inert')).toBe(true)
+      expect(screen.queryByRole('listbox')).toBeNull()
+      // Under jsdom, which has no `AnimationEvent`, React listens to the prefixed name; a browser sends `animationend`.
+      if (box) fireEvent(box, new Event('webkitAnimationEnd', { bubbles: true }))
+      expect(container.querySelector('.atlas-century__box')).toBeNull()
+    })
+
+    it('opens again while the list is on its way out', async () => {
+      const { container } = render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <CenturySelector side={interfaceSideOf(started())} place="top" />
+        </LocaleProvider>
+      )
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      expect(container.querySelector('.atlas-century__box')?.getAttribute('data-closing')).toBe(
+        'false'
+      )
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
+    // The end of the opening animation, or of one inside the frame, must never take an open list away.
+    it('keeps an open list at the end of its opening, and after it was opened again on its way out', async () => {
+      const { container } = render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <CenturySelector side={interfaceSideOf(started())} place="top" />
+        </LocaleProvider>
+      )
+      const settle = (): void => {
+        const box = container.querySelector('.atlas-century__box')
+        if (box) fireEvent(box, new Event('webkitAnimationEnd', { bubbles: true }))
+      }
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      settle()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+      await userEvent.keyboard('{Escape}')
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      settle()
+      expect(screen.getByRole('listbox')).toBeTruthy()
+    })
+
     it('goes back on « ‹ »', async () => {
       const store = setup([1100, 1200], 1200)
       await userEvent.click(button('Siècle précédent'))

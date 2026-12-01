@@ -10,6 +10,11 @@ import { defineConfig } from 'vitest/config'
  * as well as in `vite.config.ts`, which this file replaces rather than extends: without it a `.tsx` suite fails to parse
  * at its first tag (the Cartographer's lesson).
  *
+ * **The interface's stylesheet is loaded for real** (`css.include`, 2026-12-01): a test that renders inside
+ * `.atlas-interface` then gets its `pointer-events`, and `user-event` refuses a click on what the sheet leaves
+ * unclickable — how a list that let its clicks fall through to the map went unseen (ATLAS-609). Every other sheet stays
+ * out, as Vitest's default.
+ *
  * `computeWorker.ts` is excluded from coverage rather than from the run: it is the worker's entry point, a few
  * lines of wiring around `serveCompute`, and it is `core` that owns and tests the compute itself.
  */
@@ -20,6 +25,7 @@ export default defineConfig({
     // `bake/` is what the site's build computes ahead (ATLAS-333): its tests run in node, each file saying so.
     include: ['src/**/*.test.{ts,tsx}', 'bake/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
+    css: { include: [/src\/ui\/styles\/interface\.css$/] },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],

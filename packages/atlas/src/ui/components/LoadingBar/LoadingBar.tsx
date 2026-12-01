@@ -1,5 +1,9 @@
 import { useStore } from 'zustand'
 
+import { Frame } from '../Frame'
+
+import { LoadingBarEnd } from './internal/LoadingBarEnd'
+
 import type { InterfaceSide } from '../../../state/atlasStore'
 import type { CSSProperties } from 'react'
 
@@ -17,7 +21,10 @@ export interface LoadingBarProps {
  * startup's bar stays on its own screen (ATLAS-394).
  *
  * **Its own bar, not the design system's** (the dev, same day): it must say what the startup's says, and the
- * cartouche around it is his to draw — its hooks are listed in `ui/styles/interface.css`.
+ * cartouche around it is the atlas's `Frame` (the dev, 2026-12-01), « Palmette » with the atlas's Λ on its top edge
+ * (`displayLogo`). **Dressed as Claude Design's loading screen** (planche `MainB`, the dev's capture, 2026-11-30,
+ * ATLAS-610): the step in italics, the track in two rules with an ornament at each end, the percentage in spaced
+ * capitals — its hooks in `ui/styles/interface.css`.
  *
  * The bar carries its value and its step for a screen reader, so the percentage written under it is not said twice;
  * the end is said by the century's selector, once the map is drawn.
@@ -32,7 +39,7 @@ export function LoadingBar({ side }: LoadingBarProps) {
   // Render
   if (loading === null) return null
   return (
-    <div className="atlas-loading">
+    <Frame variant="palmette" displayLogo animateLogo className="atlas-loading">
       <p className="atlas-loading__label">{loading.label}</p>
       <div
         className="atlas-loading__track"
@@ -45,10 +52,12 @@ export function LoadingBar({ side }: LoadingBarProps) {
         style={{ '--atlas-loading-value': `${String(loading.percent)}%` } as CSSProperties}
       >
         <div className="atlas-loading__fill" />
+        <LoadingBarEnd side="l" />
+        <LoadingBarEnd side="r" />
       </div>
       <p className="atlas-loading__percent" aria-hidden="true">
         {`${String(loading.percent)} %`}
       </p>
-    </div>
+    </Frame>
   )
 }

@@ -1,0 +1,105 @@
+/*
+ * The atlas's logo (`components/AtlasLogo`): its Λ in a domed medallion, moved out of the frame's sheet on 2026-12-01 so
+ * that any piece of the interface can show it — the frame's top edge, the loading box. Its hooks:
+ *   .atlas-logo                the medallion; `.sombre` or `.clair`, `.anneau`, `.grand`, `.anime`
+ *   .atlas-logo__letter        the Λ, which turns when `.anime`
+ */
+
+/* The atlas's Λ in a medallion (the dev, 2026-11-30): a domed round — lit at its top, shaded inside at its bottom —,
+   no ring of its own, set in 3 px of parchment and a ring as thick as the frame's thick rule, lifted off the paper, the
+   letter large in it. Dark or light (`.sombre`, `.clair`), with or without an inner ring (`.anneau`), 36 px or the
+   larger 48 (`.grand`). */
+.atlas-logo {
+  --atlas-logo-size: 36px; /* its ring included — the size the dev kept */
+  --atlas-logo-letter: 22px; /* the dev: the Λ takes more of the round */
+  /* Set as the button is: 3 px of parchment, then a ring as thick as the frame's thick rule (the dev, 2026-11-30) —
+     the frame hands its own paper, rule and ink (`frame.css`); alone, the theme's. */
+  --atlas-logo-paper: var(--atlas-panel-light);
+  --atlas-logo-rule: 2px;
+  --atlas-logo-ink: var(--atlas-ink);
+  --atlas-logo-rings:
+    0 0 0 3px var(--atlas-logo-paper),
+    0 0 0 calc(3px + var(--atlas-logo-rule)) var(--atlas-logo-ink);
+  --atlas-logo-dome: inset 0 -3px 6px rgb(10 5 2 / 45%), inset 0 2px 3px rgb(255 246 222 / 30%);
+  --atlas-logo-lift: 0 3px 6px rgb(36 19 10 / 40%);
+  --atlas-logo-inner: 0 0 0 0 transparent; /* the inner ring, `.anneau` */
+
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--atlas-logo-size);
+  height: var(--atlas-logo-size);
+  border-radius: 50%;
+  box-shadow:
+    var(--atlas-logo-inner), var(--atlas-logo-dome), var(--atlas-logo-rings), var(--atlas-logo-lift);
+  font-family: var(--atlas-font-caps);
+  font-size: var(--atlas-logo-letter);
+  font-weight: normal;
+  line-height: 1;
+}
+
+.atlas-logo.grand {
+  --atlas-logo-size: 48px;
+  --atlas-logo-letter: 30px;
+}
+
+/* The dome: a spot of light high on the round, falling to the dark at its rim. */
+.atlas-logo.sombre {
+  background: radial-gradient(
+    circle at 50% 26%,
+    color-mix(in srgb, var(--atlas-button-top) 70%, var(--atlas-cream)),
+    var(--atlas-button-top) 28%,
+    var(--atlas-button-middle) 64%,
+    var(--atlas-button-bottom)
+  );
+  color: var(--atlas-cream);
+}
+
+.atlas-logo.clair {
+  background: radial-gradient(
+    circle at 50% 26%,
+    var(--atlas-cream),
+    var(--atlas-panel-light) 30%,
+    var(--atlas-panel-dark) 70%,
+    var(--atlas-plate-dark)
+  );
+  color: var(--atlas-ink);
+}
+
+.atlas-logo.sombre.anneau {
+  --atlas-logo-inner: inset 0 0 0 2px var(--atlas-cream-rule);
+}
+
+.atlas-logo.clair.anneau {
+  --atlas-logo-inner: inset 0 0 0 1.5px var(--atlas-panel-light), inset 0 0 0 3px var(--atlas-ink);
+}
+
+/*
+ * Animated (the dev, 2026-12-01: « le lambda doit tourner sur lui-même avec une légère inertie »): the Λ turns once on
+ * its upright axis, as a medal does — slow to start, slow to stop —, then rests before the next turn. Still for a reader
+ * who asked for less motion.
+ */
+.atlas-logo__letter {
+  display: inline-block;
+}
+
+.atlas-logo.anime .atlas-logo__letter {
+  animation: atlas-logo-turn 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes atlas-logo-turn {
+  0% {
+    transform: perspective(120px) rotateY(0);
+  }
+
+  60%,
+  100% {
+    transform: perspective(120px) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-logo.anime .atlas-logo__letter {
+    animation: none;
+  }
+}

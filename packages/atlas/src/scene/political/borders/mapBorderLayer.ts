@@ -26,7 +26,7 @@ export const BORDER_RENDER_ORDER = 10
 
 /**
  * A border between vassals (ATLAS-597, the dev, 2026-11-29): a continuous black line, thinner than a border between
- * countries and at a twentieth of its opacity — core's `BORDER_DISPLAY.vassal`, which the Cartographer draws too
+ * countries, at a twentieth of its opacity from afar and a tenth close up (2026-12-01) — core's `BORDER_DISPLAY.vassal`, which the Cartographer draws too
  * (CARTO-602). No panel setting (the dev, 2026-11-09: *"we don't do settings like that any more"*).
  */
 export const VASSAL_BORDER = BORDER_DISPLAY.vassal

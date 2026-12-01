@@ -33,6 +33,28 @@ describe('LoadingBar', () => {
   })
 
   describe('variants', () => {
+    it('dresses the bar as the loading screen, in the frame « Palmette » with the Λ, the two ends hidden (ATLAS-610)', () => {
+      const store = setup()
+      act(() => {
+        store.getState().loadingBegan('Tracé des frontières…')
+      })
+      const frame = screen.getByRole('progressbar').closest('.fr')
+      expect(frame?.className.split(' ')).toEqual(
+        expect.arrayContaining(['v-palmette', 't-lambda', 'atlas-loading'])
+      )
+      const logo = frame?.querySelector('.atlas-logo')
+      expect(logo?.getAttribute('aria-hidden')).toBe('true')
+      expect(logo?.className.split(' ')).toContain('anime')
+      const ends = screen.getByRole('progressbar').querySelectorAll('.atlas-loading__end')
+      expect([...ends].map((end) => end.getAttribute('class'))).toEqual([
+        'atlas-loading__end l',
+        'atlas-loading__end r',
+      ])
+      ends.forEach((end) => {
+        expect(end.getAttribute('aria-hidden')).toBe('true')
+      })
+    })
+
     it('follows the map as it moves on', () => {
       const store = setup()
       act(() => {

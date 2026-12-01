@@ -110,7 +110,7 @@ describe('levelForPair', () => {
 // ATLAS-597, the dev, 2026-11-29: the vassals' border a continuous black line, thinner than the countries', barely there.
 describe('borderStrokeStyle', () => {
   describe('happy path', () => {
-    it('draws the vassals’ border black, 1 px wide, at a twentieth of its opacity', () => {
+    it('builds the vassals’ border black, 1 px wide, at its close-up opacity, a tenth', () => {
       const style = borderStrokeStyle(createDevState())
       expect([style.vassalColor, style.vassalWidth, style.vassalOpacity]).toEqual([
         VASSAL_BORDER.color,
@@ -120,7 +120,7 @@ describe('borderStrokeStyle', () => {
       expect([style.vassalColor, style.vassalWidth, style.vassalOpacity]).toEqual([
         '#000000',
         1,
-        0.05,
+        0.1,
       ])
     })
   })

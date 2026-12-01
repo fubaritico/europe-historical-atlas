@@ -46,7 +46,7 @@ describe('Frame', () => {
       expect(frame.className.split(' ')).toEqual(
         expect.arrayContaining(['fr', 'v-sceau', 'k-encoches', 't-lambda'])
       )
-      expect(container.querySelector('.fr-medallion')?.textContent).toBe('Λ')
+      expect(container.querySelector('.atlas-logo')?.textContent).toBe('Λ')
       const button = screen.getByRole('button', { name: 'Fermer' })
       expect(button.closest('.fr-mark-piece.bottom')).not.toBeNull()
       expect(button.closest('.ui-card__footer')).toBeNull()
@@ -59,7 +59,7 @@ describe('Frame', () => {
       expect(windowNamed('Aide').className.split(' ')).toEqual(
         expect.arrayContaining(['v-palmette', 'k-emboite', 't-palmette'])
       )
-      expect(container.querySelector('.fr-medallion')).toBeNull()
+      expect(container.querySelector('.atlas-logo')).toBeNull()
       const button = screen.getByRole('button', { name: 'Annuler' })
       expect(button.closest('.ui-card__footer')).not.toBeNull()
       expect(button.closest('.fr-mark-piece')).toBeNull()
@@ -86,9 +86,47 @@ describe('Frame', () => {
       const classes = windowNamed('Aide').className.split(' ')
       expect(classes).toEqual(expect.arrayContaining(['k-droit', 't-lambda']))
       expect(classes).not.toContain('v-palmette')
-      expect(container.querySelector('.fr-medallion')?.className).toContain('clair anneau grand')
+      expect(container.querySelector('.atlas-logo')?.className).toContain('clair anneau grand')
       expect(container.querySelectorAll('.fr-lateral.losange-filet')).toHaveLength(2)
       expect(screen.getByRole('button', { name: 'Fermer' }).className).toContain('fr-button clair')
+    })
+
+    it.each(['sceau', 'palmette'] as const)(
+      'sets the Λ on the top edge of « %s » when the logo is asked, in place of its ornament',
+      (variant) => {
+        const { container } = render(<Frame variant={variant} title="Aide" displayLogo />)
+        const classes = windowNamed('Aide').className.split(' ')
+        expect(classes).toContain('t-lambda')
+        expect(classes).not.toContain('t-palmette')
+        expect(container.querySelector('.atlas-logo')).not.toBeNull()
+      }
+    )
+
+    it('turns the Λ of the top edge when asked, and only then', () => {
+      const { container } = render(<Frame variant="sceau" title="Aide" animateLogo />)
+      expect(container.querySelector('.atlas-logo')?.className.split(' ')).toContain('anime')
+      const still = render(<Frame variant="sceau" title="Note" />)
+      expect(still.container.querySelector('.atlas-logo')?.className.split(' ')).not.toContain(
+        'anime'
+      )
+    })
+
+    it('draws no band and no named window without a title, its content still shown', () => {
+      const { container } = render(
+        <Frame variant="palmette">
+          <p>Les siècles</p>
+        </Frame>
+      )
+      expect(container.querySelector('.fr-band')).toBeNull()
+      expect(screen.queryByRole('region')).toBeNull()
+      expect(container.querySelector('section.fr')?.hasAttribute('aria-labelledby')).toBe(false)
+      expect(screen.getByText('Les siècles')).toBeTruthy()
+    })
+
+    it('keeps the variant’s own ornament without the logo', () => {
+      const { container } = render(<Frame variant="palmette" title="Aide" />)
+      expect(windowNamed('Aide').className.split(' ')).toContain('t-palmette')
+      expect(container.querySelector('.atlas-logo')).toBeNull()
     })
 
     it('turns to the night frame when asked', () => {
@@ -180,7 +218,7 @@ describe('Frame', () => {
       const { container } = render(
         <Frame variant="sceau" title="Aide" action={{ label: 'Fermer', onAction: vi.fn() }} />
       )
-      expect(container.querySelector('.fr-medallion')?.className).toContain('sombre')
+      expect(container.querySelector('.atlas-logo')?.className).toContain('sombre')
       expect(screen.getByRole('button', { name: 'Fermer' }).className).toContain('fr-button sombre')
     })
   })

@@ -28,6 +28,8 @@ interface FrameArgs extends FramePieces {
   buttonLabel: string
   /** The night frame, kept in reserve (DESIGN-606). */
   night: boolean
+  /** The atlas's Λ on the top edge, in place of the variant's ornament (2026-12-01). */
+  displayLogo: boolean
 }
 
 /** The detail panel's example of Claude Design's planches. */
@@ -41,13 +43,15 @@ const MELITENE =
  * @returns the framed window
  */
 function renderFrame(args: FrameArgs) {
-  const { variant, freePieces, width, title, text, buttonLabel, night, ...pieces } = args
+  const { variant, freePieces, width, title, text, buttonLabel, night, displayLogo, ...pieces } =
+    args
   return (
     <div style={{ width }}>
       <Frame
         variant={variant}
         title={title}
         night={night}
+        displayLogo={displayLogo}
         {...(freePieces ? { pieces } : {})}
         {...(buttonLabel === ''
           ? {}
@@ -93,6 +97,7 @@ const meta = {
     text: MELITENE,
     buttonLabel: 'Fermer',
     night: false,
+    displayLogo: false,
   },
   render: renderFrame,
 } satisfies Meta<FrameArgs>
