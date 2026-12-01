@@ -4,45 +4,37 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-11-30 (soir) — le codeur : le cadre des fenêtres (Frame), deux variantes, deux skills `ui-atlas-`
+### 2026-12-01 (soir) — le codeur : ATLAS-611 commitée et rangée, la barre du site (ATLAS-614)
 
-Plage 16:44 → 20:24 (la fin de la plage 11:45 → 20:24 du journal, 8 h 38 ; l'historien à côté). **Rien de commité.**
+Plage 16:54 → 20:19 (3 h 25).
 
-- **ATLAS-607** (En cours) : le composant `Frame` (`atlas/src/ui/components/Frame`), la grille de 15 cases du dev, ses
-  pièces SVG en masques (`ui/svg/frame/<variante>/`), le `Card` du DS dedans, le `Button` du DS en capsule (survol,
-  appui qui ne bouge que le bouton) ; variantes **Sceau** et **Palmette** (palmette raccordée par le dev dans
-  Illustrator) ; 11 tests ; story `Atlas/Frame`. **ATLAS-605** : les quatre fonds de 1200, revue (8 constats corrigés),
-  Vitest dans le paquet Storybook. **CARTO-604** fermé sans règle (le dev : des enclaves, faites par l'historien).
-  **DESIGN-606** (Idées) : la boîte de nuit en réserve.
-- **Trois choses de fond** : les 55 pièces de Claude Design extraites (`files/resources/claude-design/pieces/`, 537
-  règles CSS) ; les skills `/ui-atlas-frame-variant` (et ses trois scripts) et `/ui-atlas-extract-typography`
-  (le relevé : une douzaine de rôles, recommandation d'un composant de l'atlas sur le `Typography` du DS en `inherit`).
-- **Mes fautes** : un coin « emboîté » inventé au lieu de celui de la maquette (« tu les sors d'où les coins ? »),
-  parce que mon gabarit n'avait pas les filets des côtés — retracé au pixel, leçon en mémoire
-  (`reproduce-the-reference`) ; une règle CARTO-604 codée sur la parole relayée de l'historien avant son « annulé » —
-  retirée ; des backticks dans un heredoc (rien exécuté, texte réparé) ; trop de remarques sur ses raccords au
-  demi-pixel (« prends les choses telles qu'elles sont »).
-- **Après un `/clear`, 20:35 → 21:15** (même plage) : la skill `/ui-atlas-buttons` (les quatre axes d'un bouton, les
-  vérifications systématiques, `pairs.mjs` qui apparie chaque planche HTML du lot B à son PNG ; sa décision : le bouton
-  rond est le `Button` du DS aux classes `iconButtonVariants`, une icône à nous — l'`IconButton` ne s'étend pas) ;
-  « bouton », « cerclage », « latéral » au glossaire ; les trois skills `ui-atlas-` commitées, **`2c614dbe`**, poussé
-  avec le push de l'historien (ATLAS-607). Sa décision : le bouton sort du `Frame`, CVA à étudier (`next.md`).
+- **ATLAS-611**, commitée (`6dc22fe3`) après ses derniers réglages à l'écran : le mât s'arrête sous le panneau, la tige de
+  tête de l'archevêché à 0,12 et sa croix à 0,22 ; une police qui ne charge pas est un avertissement en console (sa
+  décision). Revue de huit agents, ses constats corrigés ou ouverts sur le ticket ; le dossier `scene/banner/` rangé
+  (`b6016fbd` : `meshes/bannerModel`, `settings`, `bannerYear`, `warmUp`, `app/pageIdle`, la couche qui se place
+  et se retire seule, `core/geo/segmentDistance`). Il a passé Cologne, Mayence et Trèves en « archevêché souverain ».
+- **REPO-613**, `/auto-improve` commitée et fermée (`d9651a7d`) ; les skills de l'historien (`be2dfcf3`) et les cartes
+  1100 et 1200 (`12fdbe05`) commitées à sa demande.
+- **ATLAS-614**, la barre du site : `ui/components/SiteNav`, le rond Λ de Claude Design, centrée en haut, sans lien, ses
+  états courte et pliée par la largeur, sa story (`00a66d31`, `f4798918`, `9adf2ef4`) ; le nom du siècle centré sur son
+  encre (l'espacement après la dernière lettre le décalait de 2 px).
+- **Mes fautes** : la tige et la croix réglées à l'aveugle sur Cologne, qui porte l'anneau à arches (rang principauté) ;
+  un rangement à moitié fait qui a fait échouer le contrôle d'un amend ; un commit `--no-verify`, à sa demande.
 
-### 2026-11-30 → 01/12 (nuit) — le codeur : le siècle et le chargement habillés, le logo, le disque
+### 2026-12-01 (après-midi) — le codeur : la bannière réglée à l'écran avec lui (ATLAS-611, rien de commité)
 
-Plage 11:45 → 01:59 du journal (14 h 13, la fin de la plage, après `/clear` à 21 h 18). Poussés : `2d4b39cb`
-(ATLAS-522, 595, 605, 607), `1f84ee87` (Storybook 10.6.2, les deux failles de Dependabot fermées), `fe57398c` (ATLAS-609,
-610).
+Plages 13:46 → 15:10 et 16:54 → 18:20 (2 h 49).
 
-- **Fait** : ATLAS-595 (la barre suit son chiffre, plus de transition), 605, 607 (le principe du cadre validé ; les
-  variantes suivantes, ATLAS-608 en « À faire »), **609** (la capsule du siècle, ses flèches aux centres de ses bouts,
-  les rosettes des pièces de Claude Design, la liste pendue en Palmette qui arrive du hors-écran et repart par le même
-  chemin), **610** (le chargement dans le cadre Palmette, le logo `AtlasLogo` dont seule la lettre tourne). Le trait
-  entre vassaux : 5 % de loin, 10 % de près. Le cadre : titre facultatif, `displayLogo`, `animateLogo`.
-- **Le disque du dev** : quatre worktrees retirés (3,5 Go, travail non commité mis en stash), règle durcie dans
-  `roles/coder.md` et en mémoire ; il a vidé ses caches (10 → 42 Go libres) ; `~/bin/purge.sh` écrit pour lui.
-- **Mes fautes** : la liste rendue inclickable dans l'atlas (`pointer-events` laissé sur la capsule seule) ; « les
-  tests ne peuvent pas le voir », faux — `user-event` le voit, la feuille est désormais chargée dans les tests ; trois
-  tests jamais insérés (un script sans vérification de sa cible) ; `pnpm install --force` (1,8 Go de paquets d'autres
-  systèmes) ; une sauvegarde dans un dossier disparu pendant un sabotage de vérification ; un `cd`.
-
+- **Ses décisions** : la bannière dès le **palier 2** (colonne `banner` de `detail/detailLevels`) et un interrupteur,
+  `TERRITORY_BANNERS` dans `main.ts` ; **la taille par le degré, l'ornement par le rang** (`scene/banner/meshes/finials.ts`
+  : croissants de l'islam, anneau du comté plus petit, couronne murale des républiques, anneau à arches des principautés
+  « P3 », heaume des seigneuries, globe et grande croix des archevêchés, petite bille des peuples) ; la bannière mise à
+  l'échelle **sur son mât**, l'ornement en plus ; **le nom à 14 px, le titre à 8 px, partout** ; le panneau à la hauteur
+  de son texte (largeur du degré), puis agrandi en proportion pour un mot trop long ; marge et interligne mesurés sur
+  l'encre ; l'ombre portée retirée (**ATLAS-612**, « À faire », son code en commentaire), la terre noircie au pied à la
+  place ; le rayon ne manque plus la mer (4 % des pointés). La liste des rangs à saisir, qu'il a saisis :
+  `files/plans/atlas/banner-ranks-to-enter.md`.
+- **Mes fautes** : un `cd`, des backticks dans le shell ; des « c'est fait » sur la foi du banc, jamais vérifiés sur sa
+  carte — Cologne était une principauté dans sa carte, d'où « aucune différence » ; des tests réécrits entre ses
+  réglages (mémoire `feature-first-tests-after-while-he-tunes`) ; deux interruptions qui ont laissé le code à moitié
+  écrit.
