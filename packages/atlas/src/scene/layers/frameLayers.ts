@@ -90,6 +90,8 @@ function frameNames(
 function frameTintDetail(handles: LayerContext['handles'], detail: number): void {
   handles.fills?.setDetail(detail)
   handles.hatches?.setDetail(detail)
+  // The banner follows the level the colours show: a vassal's once its colour is revealed (ATLAS-611).
+  handles.banner?.setDetail(detail)
 }
 
 /**
@@ -175,6 +177,8 @@ export function frameLineWork(
   const detail = frameDetail(context, view)
   handles.events?.setDetailView?.(view)
   frameTintDetail(handles, detail)
+  // The banner rises only from the level that raises it (ATLAS-611, the dev: from level 2 on).
+  handles.banner?.setRaised(view.banner)
   frameReveal(context)
   // How close up the line work looks, `0` from afar: what crosses the borders to their close-up look and blurs them.
   // By level, never with the zoom (the dev, 2026-11-09): the borders change look at the step, with the rest.

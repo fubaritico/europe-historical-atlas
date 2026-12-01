@@ -476,3 +476,11 @@ target.z)` would be coherent with the navigation that already exists.
   bar says each of the worker's steps since 2026-11-29** (EHA-595, `loading/workerSteps`) — by
   steps, their shares estimated, not measured; the fill no longer slides, so it moves with its figure (30/11). **Severity: gênant** — a map retouched and not
   baked again computes as before.
+- **The territory's banner is drawn over everything, a mountain included** (2026-12-01, ATLAS-611, `app/viewport.drawOver`):
+  it stands in the overlay, a scene drawn after the map with its depth cleared and its own lights (the dev: it was drawn
+  under the names, the borders and the cities, and dark under the icons' lights). So a ridge between the camera and
+  the territory's centre never hides it. Wanted for a banner the reader asked for; worth knowing if anything else is
+  ever put in the overlay. **Its darkened ground is not in the overlay** (`scene/banner/bannerSoil`, 2026-12-01; the
+  shadow it replaced is ATLAS-612): it lies on the relief in the map's scene — so a ridge may hide the ground of a banner
+  it does not hide, and the ground is drawn under the names where the banner is drawn over them. **Severity: worth
+  knowing.**

@@ -85,6 +85,7 @@ describe('viewOf', () => {
       nameReach: Number.POSITIVE_INFINITY,
       citiesOverNames: false,
       closeness: 0,
+      banner: false,
     })
   })
 
@@ -102,6 +103,15 @@ describe('viewOf', () => {
       vassals: 2,
       cityNames: { capital: 1, 'large-city': 1, city: 1 },
     })
+  })
+
+  it('raises the territory’s banner from level 2 on, the last two levels only', () => {
+    expect([0, 1, 2, 3].map((index) => viewOf(entry(index), 2, true).banner)).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ])
   })
 
   it('shows every vassal at every level when the panel’s switch is off', () => {
@@ -125,6 +135,14 @@ describe('fadeView', () => {
     expect(half.cityNames.city).toBeCloseTo(0.5)
   })
 
+  it('turns the banner at once, with the level, never faded', () => {
+    const from = viewOf(entry(1), 2, true)
+    const to = viewOf(entry(2), 2, true)
+
+    expect(fadeView(from, to, 0.01, 2).banner).toBe(true)
+    expect(fadeView(to, from, 0.01, 2).banner).toBe(false)
+  })
+
   it('stops at the target, never past it', () => {
     const from = viewOf(entry(0), 2, true)
     const to = viewOf(entry(2), 2, true)
@@ -141,11 +159,13 @@ describe('fadeView', () => {
       ...from,
       nameReach: to.nameReach,
       citiesOverNames: to.citiesOverNames,
+      banner: to.banner,
     })
     expect(fadeView(from, to, -1, 2)).toEqual({
       ...from,
       nameReach: to.nameReach,
       citiesOverNames: to.citiesOverNames,
+      banner: to.banner,
     })
   })
 })

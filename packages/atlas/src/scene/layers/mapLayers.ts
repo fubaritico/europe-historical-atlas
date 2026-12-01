@@ -12,6 +12,7 @@
 
 import { createLatestOnly } from '@europe-historical-atlas/core/utils/latestOnly'
 
+import { createBannerLayer } from '../banner/mapBannerLayer'
 import { rebuildRhumb } from '../decor/rhumbs/mapRhumbLayer'
 import { rebuildRose } from '../decor/rose/mapRoseLayer'
 import { laySeaNames } from '../decor/seas/mapSeaNameLayer'
@@ -21,11 +22,13 @@ import { rebuildBorders } from '../political/borders/mapBorderLayer'
 import { primeFillArrays, rebuildFills } from '../political/fills/mapFillLayer'
 import { rebuildNames } from '../political/names/mapNameLayer'
 import { primeTribeCut } from '../political/tribes/mapTribeLayer'
+import { groundOf } from '../relief/groundSurface'
 import { disposeRelief, rebuildRelief, setTexture } from '../relief/mapReliefLayer'
 import { reliefHeights } from '../relief/reliefMesh'
 import { rebuildFrame } from '../sheet/mapFrameLayer'
 import { rebuildCoastline } from '../waters/mapCoastLayer'
 import { rebuildRivers } from '../waters/mapRiverLayer'
+import { WORLD_WIDTH } from '../world'
 
 import { disposeHandle } from './disposeHandle'
 import { frameLineWork, frameRelief } from './frameLayers'
@@ -35,9 +38,12 @@ import { rebuildSurface } from './rebuildSurface'
 import { createObjectIds, createYearShelf, yearStamp } from './yearShelf'
 
 import type { LayerContext, LayerHandles, MapLayersDeps } from './layerContext'
+import type { Ground } from '../../picking/groundPicker'
+import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { CameraPose } from '../events/markers'
 import type { FillArraysKey, ReliefHeights } from '../political/fills/mapFillLayer'
 import type { MeasuredTribes } from '../political/tribes/mapTribeLayer'
+import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
 import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { DataTexture, Object3D } from 'three'
 
@@ -188,6 +194,17 @@ export interface MapLayers {
    * @returns the relief mesh
    */
   pickTarget: () => Object3D | null
+  /**
+   * The relief as a ray walks it, for the territory's banner (ATLAS-611) — read again at each call, as `pickTarget`.
+   * @returns the ground, or `null` before the relief is built
+   */
+  ground: () => Ground | null
+  /**
+   * The point of the map the reader's pointer rests on, for the territory's banner (ATLAS-611).
+   * @param point - the grid point, or `null` off the map, while dragging, or gone
+   * @returns nothing
+   */
+  pointTerritory: (point: UvPoint | null) => void
   /**
    * Set the year on screen aside, whole — its countries, tribes, hatches, borders and names taken off the scene but kept, its
    * sources emptied — so the next year is built in their place and this one can come back in a frame (ATLAS-333).
@@ -430,7 +447,10 @@ function layerLifecycle(
   context: LayerContext,
   viewport: ViewportSize,
   disposeYears: () => void
-): Pick<MapLayers, 'setResolution' | 'frame' | 'faceCamera' | 'dispose' | 'pickTarget'> {
+): Pick<
+  MapLayers,
+  'setResolution' | 'frame' | 'faceCamera' | 'dispose' | 'pickTarget' | 'ground' | 'pointTerritory'
+> {
   const { scene, handles } = context
   return {
     setResolution(width: number, height: number): void {
@@ -445,12 +465,20 @@ function layerLifecycle(
       frameRelief(context, zoom)
       frameLineWork(context, zoom, pixelsPerUnit, seconds)
       handles.events?.setZoom(zoom, pixelsPerUnit)
+      handles.banner?.setZoom(pixelsPerUnit)
     },
     faceCamera(camera: CameraPose, seconds: number): void {
       handles.events?.faceCamera(camera, seconds)
+      handles.banner?.faceCamera(camera, seconds)
     },
     pickTarget(): Object3D | null {
       return handles.relief
+    },
+    ground(): Ground | null {
+      return groundOfLayers(context)
+    },
+    pointTerritory(point: UvPoint | null): void {
+      handles.banner?.point(point)
     },
     dispose(): void {
       // The years set aside first: off the scene already, held by the shelf alone.
@@ -474,6 +502,37 @@ function layerLifecycle(
 function readReliefHeights(context: LayerContext): ReliefHeights | null {
   const relief = context.handles.relief
   return relief === null ? null : { relief, heights: reliefHeights(relief) }
+}
+
+/**
+ * The relief as a ray walks it, as it stands this moment (ATLAS-611).
+ * @param context - the layers and what they read
+ * @returns the ground, or `null` before the relief and its grid are in
+ */
+function groundOfLayers(context: LayerContext): Ground | null {
+  const relief = context.handles.relief
+  const frame = context.sources.heightmap?.meta
+  if (relief === null || frame === undefined) return null
+  return groundOf({ relief, projection: context.projection, frame, worldWidth: WORLD_WIDTH })
+}
+
+/**
+ * Build the territory's banner and lay it on the overlay, the scene drawn over the map (ATLAS-611), its soiled ground
+ * on the map's scene.
+ * @param context - the layers and what they read
+ * @returns the banner's layer
+ */
+function addBanner(context: LayerContext): BannerLayer {
+  const banner = createBannerLayer({
+    sources: context.sources,
+    projection: context.projection,
+    makeCanvas: context.makeCanvas,
+    pixelRatio: context.pixelRatio,
+  })
+  context.overlay.add(banner.object)
+  // Its soiled ground lies on the relief, in the map's scene: in the overlay, drawn over everything, it would float.
+  context.scene.add(banner.soil)
+  return banner
 }
 
 /**
@@ -502,6 +561,9 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
     // The level of detail the zoom chooses, fading in time toward what it shows.
     detail: createDetailState(),
   }
+  // The territory's banner, on the overlay from the start: it reads each year as it comes and prepares its models and
+  // centres while the page is idle, so the first hover waits for nothing (ATLAS-611). Switched off, never built.
+  context.handles.banner = deps.territoryBanners ? addBanner(context) : null
   // The viewport last told, and the years set aside, shared by the slices that read them.
   const viewport: ViewportSize = { size: null }
   const { disposeYears, ...years } = layerYears(context, viewport)

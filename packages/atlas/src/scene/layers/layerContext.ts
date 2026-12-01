@@ -5,6 +5,8 @@
 
 import type { MapSources } from '../../sources/mapSources'
 import type { DevState } from '../../tunables/devState'
+import type { BannerLayer } from '../banner/mapBannerLayer'
+import type { MakeCanvas } from '../banner/nameBoard'
 import type { BlurMethod } from '../blur/blurMethod'
 import type { DrawCityLabel } from '../cities/cityLabel'
 import type { CompassRose } from '../decor/rose/compassRose'
@@ -91,6 +93,8 @@ export interface LayerHandles {
   names: NameLayer | null
   /** The events pinned on the relief (CMS-224), or `null` when there is none to pin. */
   events: EventMarkers | null
+  /** The territory's banner the pointer raises (ATLAS-611), built with the layers. */
+  banner: BannerLayer | null
   /** The compass rose. */
   compass: CompassRose | null
   /** The seas' names (ATLAS-440), or `null` before the relief's frame and the names' face are in. */
@@ -111,6 +115,8 @@ export interface LayerHandles {
 export interface MapLayersDeps {
   /** The scene every layer is added to. */
   scene: Scene
+  /** The scene drawn over the map, its depth cleared, with its own lights — where the territory's banner stands. */
+  overlay: Scene
   /** The live tunables. */
   dev: DevState
   /** What has been loaded so far. */
@@ -127,6 +133,18 @@ export interface MapLayersDeps {
   cityLabels: DrawCityLabel
   /** How a sea's name is drawn (`decor/seas/seaLabel`, ATLAS-440): made once by the composition root, as the cities'. */
   seaLabels: DrawSeaLabel
+  /** Where the territory's banner gets the canvas its name is written on (ATLAS-611): the page's, or a test's. */
+  makeCanvas: MakeCanvas
+  /**
+   * How many device pixels a CSS pixel is on the screen — the banner's name is drawn at its size there (ATLAS-611).
+   * @returns the ratio: the page's, or a test's
+   */
+  pixelRatio: () => number
+  /**
+   * Whether the territory's banner is built (ATLAS-611, the dev's switch, `main.ts`): `false`, no banner layer at all —
+   * its handle stays `null`, and the pointer rests on nothing.
+   */
+  territoryBanners: boolean
   /** The reader's language, the seas' names written in it (ATLAS-440, the dev: *"multilingual"*). */
   locale: Locale
   /**
