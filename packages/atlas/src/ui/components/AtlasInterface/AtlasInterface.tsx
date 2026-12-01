@@ -32,7 +32,7 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
         <LoadingBar side={side} />
       </div>
       <div className="atlas-interface__bottom">
-        <CenturySelector side={side} />
+        <CenturySelector side={side} place="bottom" />
       </div>
     </div>
   )

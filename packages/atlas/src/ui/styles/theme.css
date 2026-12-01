@@ -14,6 +14,7 @@
   --atlas-ink: #24130a; /* text, rules, strokes */
   --atlas-ink-secondary: #5a3e2b;
   --atlas-ink-disabled: #8a6b4f;
+  --atlas-ink-faint: #a68b6a; /* a disabled line's second word, fainter still (lot B, plate 6) */
   --atlas-cream: #f3e9d2; /* text and signs on a dark band or button */
   --atlas-cream-rule: #cdb88c; /* the cream rule inside a button */
   --atlas-button-top: #4a2e1c; /* a button's gradient, top to bottom */
@@ -27,6 +28,11 @@
   --atlas-panel-dark: #e6dabc;
   --atlas-gold-light: #b08a3e; /* the contextual gold, light to dark */
   --atlas-gold-dark: #4a3410;
+
+  /* — the shadow a window casts on the map: a close one and a far one, as a `filter` so it follows a cut outline —
+     the frame's, and the century's capsule's (the dev, 2026-12-01: « la même que les modales ») — */
+  --atlas-window-shadow: drop-shadow(0 2px 3px rgb(36 19 10 / 40%))
+    drop-shadow(0 14px 22px rgb(36 19 10 / 55%));
 
   /* — the three faces — */
   --atlas-font-caps: 'Cinzel', 'Times New Roman', serif; /* capitals, spaced */

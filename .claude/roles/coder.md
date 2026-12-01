@@ -32,9 +32,11 @@
 - **On `main`, no tree per ticket** (the dev, 2026-11-27: « tout dans main … il n'y a jamais de limite » — it replaces
   the tree per ticket of 2026-11-24 and the `coder` tree): a ticket is committed on `main`, the historian told so he can
   sync his drawing tree. The dev's servers run on `main`'s tree and are his; a change his Cartographer reloads is said.
-  A trial that needs a server of my own (`trial:start`) is the one case for a short-lived tree, entered with
-  `EnterWorktree` (`path`), left with `ExitWorktree` (`keep`), and removed at once.
-- **A second coder**, when the dev wants two at once: its own tree `coder-2`, its own tickets, never the same files;
+  **No worktree at all unless the dev asks for one** (the dev, 2026-12-01: « c'est si je te le dis … ça remplit mon
+  disque »): each one is a gigabyte or more of his disk. The trial on a copy of the base (`trial:start`) no longer
+  makes one on its own. A tree he asked for is removed the moment its work is merged, its uncommitted work set aside
+  first (`git stash push --include-untracked`), and said to him.
+- **A second coder**, when the dev wants two at once and says so: its own tree `coder-2`, its own tickets, never the same files;
   each merges into `main` at the end of each ticket.
 - The status line shows the role, the tree and the branch at all times (`.claude/statusline.mjs`).
 

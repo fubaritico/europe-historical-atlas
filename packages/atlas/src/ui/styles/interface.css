@@ -29,102 +29,288 @@
 }
 
 /*
- * The century's selector (s15, ATLAS-522) — **structure only, the dressing is the dev's**: what follows lays the pieces
- * out and keeps them legible, in lot B's tokens, nothing more. Its hooks:
- *   .atlas-century                      the capsule; [aria-busy='true'] while a map loads
+ * The century's selector (s15, ATLAS-522), dressed as lot B's capsule (plates 6 and `CenturyB`, the dev's captures,
+ * 2026-11-30, ATLAS-609): a capsule in two rules, two round dark arrows ringed in cream, the century in spaced
+ * capitals and its map's year in italics under it; the list of every century in the frame « Palmette », opening away
+ * from the edge the selector stands on and sliding out of it; « rosettes » on each side of the capsule. Hooks:
+ *   .atlas-century                      the selector: the capsule and the list hung on it; [data-place='top' |
+ *                                       'bottom']
+ *   .atlas-century__capsule             the capsule; [aria-busy='true'] while a map loads
+ *   .atlas-century__side                its side ornaments, `.l` and `.r`
  *   .atlas-century__arrow               the two arrows; [data-direction='previous' | 'next'], [aria-disabled='true']
  *   .atlas-century__name                the century's name, which opens the list; [aria-expanded='true'],
  *                                       [aria-disabled='true'] while a map loads
  *   .atlas-century__century, __year     the name and the map's year under it
- *   .atlas-century__list                the list, opened **above** the name — the selector sits at the bottom —
- *                                       in `--atlas-century-columns` columns read row by row (set by the component,
- *                                       which moves the keyboard by the same count: lot B, plates 6 and 23)
+ *   .atlas-century__box                 the frame the list opens in, hung on the capsule — under it at the top,
+ *                                       above it at the bottom
+ *   .atlas-century__list                the list, in `--atlas-century-columns` columns read row by row (set by the
+ *                                       component, which moves the keyboard by the same count: lot B, plates 6, 23)
  *   .atlas-century__option              a line; [aria-selected='true'] the century shown, [data-active='true'] the
  *                                       keyboard's line, [aria-disabled='true'] a century with no map
  *   .atlas-century__option-name, -short its name, long « XIᵉ siècle » and short « XIᵉ » (plate 23, the phone): show one
  *   .atlas-century__option-year         its map's year, or « à venir »
- *   [role='status']                     what a screen reader hears once a map is drawn — hidden on screen
+ *   [role='status']                     what a screen reader hears — hidden on screen
  */
 .atlas-century {
+  position: relative;
+}
+
+/*
+ * The capsule: one padding all round, so each arrow's circle shares its centre with the capsule's rounded end — the
+ * gap between them the same at the top, the bottom and the side (the dev, 2026-11-30). Above the list, which slides
+ * under it.
+ */
+.atlas-century__capsule {
+  --atlas-century-pad: 5px;
+  --atlas-century-arrow: 34px;
+
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border: 1.5px solid var(--atlas-ink);
+  gap: 10px;
+  padding: var(--atlas-century-pad);
+  border: 2px solid var(--atlas-ink);
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 3px;
   border-radius: 999px;
-  background: linear-gradient(var(--atlas-panel-light), var(--atlas-panel-dark));
+  background: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
+  box-shadow: inset 0 1px 0 rgb(255 246 222 / 70%);
+  /* The windows' shadow (`theme.css`), under the capsule, its rings and its ornaments. */
+  filter: var(--atlas-window-shadow);
+  color: var(--atlas-ink);
   pointer-events: auto;
 }
 
-.atlas-century[aria-busy='true'] {
+/*
+ * The capsule's side ornaments, « rosettes » (the dev, 2026-11-30, kept on 2026-12-01 after trying « fleurons
+ * pleins »): Claude Design's own piece, `.side.s-rosettes` (`files/resources/claude-design/pieces/lateraux/
+ * s-rosettes-35x30.svg`, copied unchanged), placed as its planches place it — 6 px off the capsule, raised by 15 px on
+ * its middle; drawn for the right side, the left one mirrored. A mask, painted in the ink.
+ */
+.atlas-century__side {
+  position: absolute;
+  top: 50%;
+  width: 35px;
+  height: 30px;
+  margin-top: -15px;
+  background-color: var(--atlas-ink);
+  mask: url('../svg/century/lateral-rosettes.svg') no-repeat center / 100% 100%;
+  pointer-events: none;
+}
+
+.atlas-century__side.r {
+  left: calc(100% + 6px);
+}
+
+.atlas-century__side.l {
+  right: calc(100% + 6px);
+  transform: scaleX(-1);
+}
+
+.atlas-century__capsule[aria-busy='true'] {
   cursor: wait;
 }
 
 .atlas-century__arrow,
 .atlas-century__name {
+  margin: 0;
+  padding: 0;
   border: 0;
-  background: transparent;
-  color: var(--atlas-ink);
   cursor: pointer;
 }
 
+/*
+ * An arrow: a dark round button ringed in cream, lit from above, a shadow under it — the frame's button's volume
+ * (`ui/styles/frame.css`, `.fr-button`). Hovered, the light spreads; pressed, it sinks inside its ring, its sign a
+ * pixel lower.
+ */
 .atlas-century__arrow {
-  padding: 4px 10px;
-  font: 600 18px/1 var(--atlas-font-caps);
+  --atlas-century-arrow-rings:
+    inset 0 0 0 1.5px var(--atlas-ink), inset 0 0 0 3px var(--atlas-cream-rule);
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--atlas-century-arrow);
+  height: var(--atlas-century-arrow);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    var(--atlas-century-arrow-rings),
+    inset 0 2px 1px -1px rgb(255 246 222 / 35%),
+    0 2px 5px rgb(36 19 10 / 50%);
+  color: var(--atlas-cream);
+  font: 400 20px/1 var(--atlas-font-title);
+  transition: box-shadow 120ms ease-out;
 }
 
-.atlas-century__arrow[aria-disabled='true'],
-.atlas-century__name[aria-disabled='true'] {
-  opacity: 0.4;
+.atlas-century__arrow:not([aria-disabled='true']):hover {
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 85%,
+    var(--atlas-button-bottom)
+  );
+}
+
+.atlas-century__arrow:not([aria-disabled='true']):active {
+  padding-top: 2px;
+  background: linear-gradient(var(--atlas-button-pressed-top), var(--atlas-button-pressed-bottom));
+  box-shadow:
+    var(--atlas-century-arrow-rings),
+    inset 0 2px 4px rgb(10 5 2 / 45%),
+    0 1px 2px rgb(36 19 10 / 40%);
+}
+
+.atlas-century__arrow[aria-disabled='true'] {
+  opacity: 0.45;
   cursor: default;
 }
 
-.atlas-century__current {
-  position: relative;
+.atlas-century__name[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .atlas-century__name {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px 12px;
+  min-width: 120px;
+  max-height: var(--atlas-century-arrow);
+  background: transparent;
+  color: var(--atlas-ink);
+  line-height: 1.1;
 }
 
 .atlas-century__century {
-  font: 600 14px/1.2 var(--atlas-font-caps);
-  letter-spacing: 0.08em;
+  font: 600 13px/1.1 var(--atlas-font-caps);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
 }
 
 .atlas-century__year {
-  font: 400 11px/1.2 var(--atlas-font-body);
+  font: italic 400 14px/1.1 var(--atlas-font-title);
+  letter-spacing: 0.1em;
+}
+
+/*
+ * The frame the list opens in, hung on the capsule (plate `OrnamentAstrideB`, the dev's capture, 2026-11-30): it slides
+ * under the capsule and stops with its edge near the capsule's middle — its top edge when the selector stands at the
+ * top, its bottom edge at the bottom. It comes in from off screen, from that edge, transparent to opaque, in 300 ms
+ * ease-out, and goes back the same way when it closes. Under reduced motion both last a millisecond: the component
+ * waits for the end of the closing one to take the list away.
+ */
+.atlas-century__box {
+  /* The interface's layer lets the pointer through; the list takes it back, as the capsule does — without it a click on
+     a century fell through to the map and closed the list (the dev, 2026-12-01). */
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  width: 470px;
+  max-width: calc(100vw - 32px);
+  translate: -50% 0;
+  animation: atlas-century-in 300ms ease-out both;
+}
+
+.atlas-century__box[data-closing='true'] {
+  pointer-events: none;
+  animation-name: atlas-century-out;
+}
+
+/*
+ * Where the list stops: its edge `--atlas-century-hang` past the capsule's middle, towards the list — raised so the
+ * frame's corners and the capsule's ornaments stand clear of each other (the dev, 2026-12-01: « un peu plus haut »).
+ */
+.atlas-century {
+  --atlas-century-hang: 16px;
+}
+
+.atlas-century[data-place='top'] .atlas-century__box {
+  top: calc(50% + var(--atlas-century-hang));
+  --atlas-century-from: -100vh;
+}
+
+.atlas-century[data-place='bottom'] .atlas-century__box {
+  bottom: calc(50% + var(--atlas-century-hang));
+  --atlas-century-from: 100vh;
+}
+
+/* The lines start clear of the part of the capsule that lies over the frame. */
+.atlas-century[data-place='top'] .atlas-century__list {
+  padding-top: calc(24px - var(--atlas-century-hang));
+}
+
+.atlas-century[data-place='bottom'] .atlas-century__list {
+  padding-bottom: calc(24px - var(--atlas-century-hang));
+}
+
+@keyframes atlas-century-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--atlas-century-from, 0));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-century-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(var(--atlas-century-from, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-century__box {
+    animation-duration: 1ms;
+  }
 }
 
 .atlas-century__list {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
   display: grid;
   grid-template-columns: repeat(var(--atlas-century-columns), minmax(0, 1fr));
-  column-gap: 16px;
-  min-width: 420px;
+  column-gap: 14px;
   max-height: 60vh;
   margin: 0;
-  padding: 4px;
+  padding-inline: 0;
   overflow-y: auto;
   list-style: none;
-  border: 1.5px solid var(--atlas-ink);
-  border-radius: 8px;
-  background: var(--atlas-panel-light);
 }
 
 .atlas-century__option {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  padding: 4px 8px;
-  border-radius: 4px;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid rgb(90 58 42 / 25%);
+  color: var(--atlas-ink);
+  font: 400 13px/1.3 var(--atlas-font-caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
+}
+
+.atlas-century__option-year {
+  font: italic 400 13px/1.3 var(--atlas-font-title);
+  letter-spacing: 0.04em;
+  text-transform: none;
 }
 
 .atlas-century__option-short {
@@ -132,7 +318,17 @@
 }
 
 .atlas-century__option[aria-selected='true'] {
-  font-weight: 600;
+  border-radius: 4px;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule);
+  color: var(--atlas-cream);
 }
 
 .atlas-century__option[data-active='true'] {
@@ -140,9 +336,18 @@
   outline-offset: -2px;
 }
 
+.atlas-century__option[aria-selected='true'][data-active='true'] {
+  outline-color: var(--atlas-cream);
+  outline-offset: -5px;
+}
+
 .atlas-century__option[aria-disabled='true'] {
-  opacity: 0.5;
+  color: var(--atlas-ink-disabled);
   cursor: default;
+}
+
+.atlas-century__option[aria-disabled='true'] .atlas-century__option-year {
+  color: var(--atlas-ink-faint);
 }
 
 /*
@@ -181,45 +386,55 @@
 }
 
 /*
- * The loading bar of a map made after the first, in its cartouche (the dev, 2026-11-29) — **the cartouche is the dev's
- * to draw**: what follows is a plain frame in lot B's tokens, and the same three lines as the startup's bar. Its hooks:
- *   .atlas-loading            the cartouche: the step, the bar, the percentage
+ * The loading bar of a map made after the first, in its cartouche (the dev, 2026-11-29) — dressed as Claude Design's
+ * loading screen (planche `MainB`, the dev's capture, 2026-11-30, ATLAS-610), in the atlas's `Frame` (the dev,
+ * 2026-12-01: « Palmette », its Λ on the top edge). Its hooks:
+ *   .atlas-loading            the frame: the step, the bar, the percentage
  *   .atlas-loading__label     the step running
- *   .atlas-loading__track     the bar's track; `--atlas-loading-value` says how far it is filled (« 58% »)
+ *   .atlas-loading__track     the bar's track, two rules; `--atlas-loading-value` says how far it is filled (« 58% »)
  *   .atlas-loading__fill      the part filled
+ *   .atlas-loading__end       the ornament at each end (`.l`, `.r`)
  *   .atlas-loading__percent   « 58 % », under the bar
  */
 .atlas-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  width: 340px;
+  /* Wide enough for the bar of the planche, 520 px between its two ornaments (`MainB`). */
+  width: 674px;
   max-width: calc(100vw - 48px);
-  padding: 16px 20px;
-  border: 1.5px solid var(--atlas-ink);
-  border-radius: 4px;
-  background: linear-gradient(var(--atlas-panel-light), var(--atlas-panel-dark));
+  color: var(--atlas-ink);
   text-align: center;
   pointer-events: none;
 }
 
 .atlas-loading__label {
-  margin: 0;
-  font: italic 400 15px/1.3 var(--atlas-font-body);
+  margin: 12px 0 0;
+  font: italic 400 17px/1.3 var(--atlas-font-title);
 }
 
 .atlas-loading__track {
-  height: 6px;
-  border: 1px solid var(--atlas-ink);
-  border-radius: 3px;
-  overflow: hidden;
+  position: relative;
+  width: calc(100% - 80px); /* room for the ornaments, 36 px out on each side */
+  height: 12px;
+  margin: 14px auto 12px;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 1.5px solid var(--atlas-ink);
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 4px;
+  border-radius: 999px;
+  background: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
 }
 
 .atlas-loading__fill {
   width: var(--atlas-loading-value, 0%);
   height: 100%;
-  background: var(--atlas-ink);
+  border-radius: 999px;
+  background: linear-gradient(
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 60%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow: inset 0 1px 0 rgb(255 246 222 / 30%);
+
   /*
    * No transition (EHA-595, the dev, 2026-11-30: « 82 % mais la barre ne suit pas »): a width is animated on the main
    * thread, which the year's laying blocks right after a step is said — the percentage showed the new figure while the
@@ -227,8 +442,30 @@
    */
 }
 
+.atlas-loading__end {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  fill: none;
+  stroke: var(--atlas-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.atlas-loading__end.l {
+  left: -36px;
+}
+
+.atlas-loading__end.r {
+  right: -36px;
+  transform: scaleX(-1);
+}
+
 .atlas-loading__percent {
   margin: 0;
-  font: 400 13px/1.2 var(--atlas-font-body);
-  letter-spacing: 0.12em;
+  font: 400 11px/1.2 var(--atlas-font-caps);
+  letter-spacing: 0.3em;
 }

@@ -62,12 +62,22 @@ export interface FrameAction {
 export interface FrameProps {
   /** The named variant: its corner and its pieces. */
   variant: FrameVariant
-  /** The dark band's text, which also names the window for a screen reader. */
-  title: string
+  /**
+   * The dark band's text, which also names the window for a screen reader; none, no band — a frame around a piece that
+   * names itself (the list of the centuries, ATLAS-609).
+   */
+  title?: string
   /** The window's content, under the band. */
   children?: ReactNode
   /** The window's button; none when absent. */
   action?: FrameAction
+  /**
+   * The atlas's Λ in its medallion on the top edge, in place of the variant's own ornament — for every variant (the dev,
+   * 2026-12-01: « le flag displayLogo sera effectif pour toutes les variantes »); its tone and ring stay the variant's.
+   */
+  displayLogo?: boolean
+  /** Whether the Λ on the top edge turns on itself (`AtlasLogo`) — the loading box's (the dev, 2026-12-01). */
+  animateLogo?: boolean
   /** The night frame — the same pieces in cream on dark paper, kept in reserve (DESIGN-606). */
   night?: boolean
   /** Pieces that replace the variant's, all of them — to try a frame the variants do not name. */

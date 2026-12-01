@@ -55,7 +55,8 @@ export interface BorderDisplay {
  * - the states' opacity — 0.9 until ATLAS-597, then *"a transparency on the borders between suzerains / states"*: 0.6,
  *   then *"more transparency"* twice, 0.4 and 0.25 (2026-11-29);
  * - the vassals' line — white at 75 %, black at 50, 25 and 12.5 %, none, then *"put the vassals' borders back,
- *   opacity 0.05"* (2026-11-29);
+ *   opacity 0.05"* (2026-11-29), then *"0.05 zoomed out and 0.1 zoomed in"* (2026-12-01): `opacity` is the close-up
+ *   one, {@link VASSAL_BORDER_FAR_OPACITY} the one seen from afar;
  * - the frontier — thinned twice on sight, *"le trait marron, il est trop épais en zoomé"* (2026-10-29).
  */
 export const BORDER_DISPLAY: BorderDisplay = {
@@ -66,6 +67,13 @@ export const BORDER_DISPLAY: BorderDisplay = {
     edgeWidth: 4,
     opacity: 0.25,
   },
-  vassal: { color: '#000000', width: 1, opacity: 0.05 },
+  vassal: { color: '#000000', width: 1, opacity: 0.1 },
   frontier: { color: '#5c3a2e', width: 1, opacity: 0.75 },
 }
+
+/**
+ * The vassals' line seen from afar (the dev, 2026-12-01: *"0.05 dézoomé et 0.1 zoomé"*): the atlas eases it to
+ * `BORDER_DISPLAY.vassal.opacity` as the camera nears. The Cartographer, which shows the map close up, keeps the
+ * close-up one.
+ */
+export const VASSAL_BORDER_FAR_OPACITY = 0.05

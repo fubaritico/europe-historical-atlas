@@ -5,6 +5,11 @@
 
 import { Group } from 'three'
 
+import {
+  BORDER_DISPLAY,
+  VASSAL_BORDER_FAR_OPACITY,
+} from '@europe-historical-atlas/core/data/borderDisplay'
+
 import { FADE_HIDDEN } from '../../fadeHidden'
 import { createLineLayer } from '../../lines/lineLayer'
 
@@ -87,7 +92,7 @@ export interface ComposedLineLayer {
   /**
    * Cross the line work from how it is seen from afar to how it is seen close up (29/10): the close-up passes — the
    * brown edge, its light inlay, the frontier's two strokes — at `closeness`, the parchment line seen from afar at
-   * `1 - closeness`. Patterns and the vassals' borders stay as built. Nothing is rebuilt.
+   * `1 - closeness`. Patterns stay as built; the vassals' borders ease from their far share to whole (2026-12-01). Nothing is rebuilt.
    * @param closeness - `0` from afar, `1` close up
    * @returns nothing
    */
@@ -122,6 +127,9 @@ export interface ComposedLineLayer {
   dispose(): void
 }
 
+/** The share of a vassals' border's close-up opacity it keeps from afar — `0.05` of `0.1`, a half. */
+const VASSAL_FAR_SHARE = VASSAL_BORDER_FAR_OPACITY / BORDER_DISPLAY.vassal.opacity
+
 /** The passes seen close up: they come in as the camera nears. */
 const CLOSE_UP_ROLES: ReadonlySet<ComposedStroke['role']> = new Set([
   'edge',
@@ -132,13 +140,15 @@ const CLOSE_UP_ROLES: ReadonlySet<ComposedStroke['role']> = new Set([
 
 /**
  * How much of a pass shows at a closeness: a close-up pass as much as the closeness, the line seen from afar the rest,
- * a pattern and a vassals' border whole.
+ * a pattern whole; a vassals' border, built at its close-up opacity, from its far share up to whole (the dev, 2026-12-01:
+ * 0.05 zoomed out, 0.1 zoomed in).
  * @param role - the pass's role
  * @param closeness - `0` from afar, `1` close up
  * @returns the multiplier on its opacity
  */
 export function closenessFactor(role: ComposedStroke['role'], closeness: number): number {
   if (CLOSE_UP_ROLES.has(role)) return closeness
+  if (role === 'vassal') return VASSAL_FAR_SHARE + (1 - VASSAL_FAR_SHARE) * closeness
   return role === 'far' ? 1 - closeness : 1
 }
 

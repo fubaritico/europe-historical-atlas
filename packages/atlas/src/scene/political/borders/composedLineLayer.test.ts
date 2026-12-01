@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { BORDER_DISPLAY } from '@europe-historical-atlas/core/data/borderDisplay'
+
 import { run } from '../../lines/testing/lineFixtures'
 
 import { buildBorderStrokes } from './borderStrokes'
@@ -303,6 +305,26 @@ describe('composedLineLayer', () => {
         STYLE.opacity * 0.25,
         STYLE.frontierOpacity * 0.25,
       ])
+      layer.dispose()
+    })
+
+    // The dev, 2026-12-01: « 0.05 dézoomé et 0.1 zoomé ».
+    it('shows a vassals’ border at 5 % from afar and 10 % close up, eased between', () => {
+      const vassal: ComposedStroke = {
+        segments: [[run(0.1)[0], run(0.1)[1]]] as ComposedStroke['segments'],
+        color: '#000000',
+        width: 1,
+        opacity: BORDER_DISPLAY.vassal.opacity,
+        role: 'vassal',
+      }
+      const layer = createComposedLineLayer([vassal], { project })
+      const at = (closeness: number): number => {
+        layer.setCloseness(closeness)
+        return liveValues(layer, 'opacity')[0] ?? Number.NaN
+      }
+      expect(at(0)).toBeCloseTo(0.05)
+      expect(at(0.5)).toBeCloseTo(0.075)
+      expect(at(1)).toBeCloseTo(0.1)
       layer.dispose()
     })
 

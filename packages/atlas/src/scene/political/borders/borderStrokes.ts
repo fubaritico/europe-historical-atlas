@@ -96,8 +96,8 @@ export function groupSegmentsByPattern(
 /**
  * A border between vassals: one thin continuous stroke, whatever its pattern — thinner than a border between
  * countries and barely there (ATLAS-597, the dev, 2026-11-29: dots before; a white line, a black one, none at all,
- * then back the same evening as a black line at a twentieth of its opacity — the bands part the vassals, the line only
- * closes their edge).
+ * then back the same evening as a black line at a twentieth of its opacity; since 2026-12-01 a twentieth from afar, a
+ * tenth close up — the bands part the vassals, the line only closes their edge).
  * @param segments - its stretches
  * @param style - how to dress them
  * @returns the pass

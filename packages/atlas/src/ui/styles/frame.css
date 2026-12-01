@@ -34,7 +34,7 @@
   grid-template-rows: var(--fr-corner) minmax(0, 1fr) var(--fr-corner);
   /* Two shadows (the dev, 2026-11-30: « plus marqué »): a short one that seats the box, a long one that lifts it off
      the map. A filter, so both follow the notched paper and the pieces astride. */
-  filter: drop-shadow(0 2px 3px rgb(36 19 10 / 40%)) drop-shadow(0 14px 22px rgb(36 19 10 / 55%));
+  filter: var(--atlas-window-shadow);
   color: var(--atlas-ink);
 }
 
@@ -238,7 +238,7 @@
 
 /* The medallion half out of the box (the dev, 2026-11-30: « 50 % de chevauchement »): its centre on the frame's outer
    edge, whatever the corner's size. */
-.fr-mark-piece.top.fr-medallion {
+.fr-mark-piece.top.atlas-logo {
   align-self: start;
   translate: 0 -50%;
 }
@@ -293,71 +293,12 @@
 
 /* — the pieces astride, after Claude Design's planches 44 and 49, drawn here until the dev hands his — */
 
-/* The atlas's Λ in a medallion (the dev, 2026-11-30): a domed round — lit at its top, shaded inside at its bottom —,
-   no ring of its own, set in 3 px of parchment and a ring as thick as the frame's thick rule, lifted off the paper, the
-   letter large in it. Dark or light (`.sombre`, `.clair`), with or without an inner ring (`.anneau`), 36 px or the
-   larger 48 (`.grand`). */
-.fr-medallion {
-  --fr-medallion-size: 36px; /* its ring included — the size the dev kept */
-  --fr-medallion-letter: 22px; /* the dev: the Λ takes more of the round */
-  /* Set as the button is: 3 px of parchment — the frame's paper at its top, its light end —, then a ring as thick as
-     the frame's thick rule (the dev, 2026-11-30). */
-  --fr-medallion-rings:
-    0 0 0 3px var(--fr-paper-light), 0 0 0 calc(3px + var(--fr-rule-bold)) var(--fr-ink);
-  --fr-medallion-dome: inset 0 -3px 6px rgb(10 5 2 / 45%), inset 0 2px 3px rgb(255 246 222 / 30%);
-  --fr-medallion-lift: 0 3px 6px rgb(36 19 10 / 40%);
-  --fr-medallion-inner: 0 0 0 0 transparent; /* the inner ring, `.anneau` */
-
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: var(--fr-medallion-size);
-  height: var(--fr-medallion-size);
-  border-radius: 50%;
-  box-shadow:
-    var(--fr-medallion-inner), var(--fr-medallion-dome), var(--fr-medallion-rings),
-    var(--fr-medallion-lift);
-  font-family: var(--atlas-font-caps);
-  font-size: var(--fr-medallion-letter);
-  font-weight: normal;
-  line-height: 1;
-}
-
-.fr-medallion.grand {
-  --fr-medallion-size: 48px;
-  --fr-medallion-letter: 30px;
-}
-
-/* The dome: a spot of light high on the round, falling to the dark at its rim. */
-.fr-medallion.sombre {
-  background: radial-gradient(
-    circle at 50% 26%,
-    color-mix(in srgb, var(--atlas-button-top) 70%, var(--atlas-cream)),
-    var(--atlas-button-top) 28%,
-    var(--atlas-button-middle) 64%,
-    var(--atlas-button-bottom)
-  );
-  color: var(--atlas-cream);
-}
-
-.fr-medallion.clair {
-  background: radial-gradient(
-    circle at 50% 26%,
-    var(--atlas-cream),
-    var(--atlas-panel-light) 30%,
-    var(--atlas-panel-dark) 70%,
-    var(--atlas-plate-dark)
-  );
-  color: var(--atlas-ink);
-}
-
-.fr-medallion.sombre.anneau {
-  --fr-medallion-inner: inset 0 0 0 2px var(--atlas-cream-rule);
-}
-
-.fr-medallion.clair.anneau {
-  --fr-medallion-inner:
-    inset 0 0 0 1.5px var(--atlas-panel-light), inset 0 0 0 3px var(--atlas-ink);
+/* The atlas's Λ (`AtlasLogo`, `logo.css`) set in the frame: its parchment the frame's paper, its ring the frame's thick
+   rule in the frame's ink. */
+.fr .atlas-logo {
+  --atlas-logo-paper: var(--fr-paper-light);
+  --atlas-logo-rule: var(--fr-rule-bold);
+  --atlas-logo-ink: var(--fr-ink);
 }
 
 /* A capsule: the design system's Button, dressed — its ring the frame's thickest rule, a thin one 3 px outside it as the
