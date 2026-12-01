@@ -11,7 +11,7 @@ import { frameLineWork, frameRelief } from './frameLayers'
 import type { LayerContext, LayerHandles } from './layerContext'
 
 /** The layers laid on the relief that keep a height of their own, and are told the relief's scale instead. */
-const TOLD = ['edge', 'events'] as const
+const TOLD = ['edge', 'events', 'banner'] as const
 
 /** The layers laid on the relief that are scaled as a whole. */
 const SCALED = ['coastline', 'rivers', 'borders', 'fills', 'tribes', 'hatches', 'names'] as const
@@ -188,6 +188,28 @@ describe('frameLineWork', () => {
     frameLineWork(context, 0, 120, 20)
     expect(handles.fills.setDetail).toHaveBeenLastCalledWith(sources.homageDepth)
     exact.mockRestore()
+  })
+
+  // ATLAS-611, the dev, 2026-12-01: the banner rises from level 2 on, the one entered at 0.65.
+  it('raises the territory’s banner from level 2 on, and lowers it below', () => {
+    const banner = { setDetail: vi.fn(), setRaised: vi.fn() }
+    const context = {
+      dev: createDevState(),
+      sources: createMapSources(),
+      handles: { banner } as unknown as LayerHandles,
+      reveal: { value: 1 },
+      detail: createDetailState(),
+    } as unknown as LayerContext
+
+    for (const zoom of [0, 0.5, 0.7, 0.9, 0.5]) frameLineWork(context, zoom, 120, 0)
+
+    expect(banner.setRaised.mock.calls.map(([raised]) => raised as boolean)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      false,
+    ])
   })
 
   // ATLAS-302: the blur reads the borders without the relief, so it must be off when the relief may hide them.

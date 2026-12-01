@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { BufferGeometry, Mesh, WebGLRenderTarget } from 'three'
+import { BufferGeometry, Mesh, Object3D, PerspectiveCamera, Scene, WebGLRenderTarget } from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createDevState } from '../tunables/devState'
 
-import { createNavigation, createRenderTarget, createViewport } from './viewport'
+import { createNavigation, createRenderTarget, createViewport, drawOver } from './viewport'
 
 import type { RendererHandle } from './viewport'
 
@@ -22,6 +22,8 @@ function fakeRenderer(canvas: HTMLCanvasElement): RendererHandle & {
     frames: 0,
     disposed: 0,
     setPixelRatio: vi.fn(),
+    autoClear: true,
+    clearDepth: vi.fn(),
     getRenderTarget: () => null,
     setRenderTarget(target: unknown): void {
       handle.targets.push(target)
@@ -63,6 +65,36 @@ afterEach(() => {
   document.body.innerHTML = ''
   sessionStorage.clear()
   vi.restoreAllMocks()
+})
+
+describe('drawOver', () => {
+  it('draws the overlay after the map, its depth cleared, and gives the clearing back', () => {
+    const calls: string[] = []
+    const renderer = {
+      autoClear: true,
+      clearDepth: (): void => {
+        calls.push('clear depth')
+      },
+      // The clearing read as the overlay is drawn: on, it would wipe the map drawn before it.
+      render: (scene: Scene): void => {
+        calls.push(`render ${scene.name} autoClear=${String(renderer.autoClear)}`)
+      },
+    }
+    const overlay = new Scene()
+    overlay.name = 'overlay'
+    overlay.add(new Object3D())
+    drawOver(renderer, overlay, new PerspectiveCamera())
+    expect(calls).toEqual(['clear depth', 'render overlay autoClear=false'])
+    expect(renderer.autoClear).toBe(true)
+  })
+
+  it('skips an overlay with nothing shown in it', () => {
+    const render = vi.fn()
+    const overlay = new Scene()
+    overlay.add(Object.assign(new Object3D(), { visible: false }))
+    drawOver({ autoClear: true, clearDepth: vi.fn(), render }, overlay, new PerspectiveCamera())
+    expect(render).not.toHaveBeenCalled()
+  })
 })
 
 describe('createRenderTarget', () => {

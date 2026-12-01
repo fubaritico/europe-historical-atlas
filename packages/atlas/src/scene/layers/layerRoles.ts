@@ -37,6 +37,7 @@ export const LAYER_ROLES = {
   tribeCut: 'cache',
   names: 'draped',
   events: 'draped',
+  banner: 'draped',
   compass: 'flat',
   seaNames: 'flat',
   sheet: 'flat',

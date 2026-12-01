@@ -29,6 +29,8 @@ export interface DetailView {
   citiesOverNames: boolean
   /** How close up the line work looks, `0` afar to `1` close — faded in time at a level's change, as the rest. */
   closeness: number
+  /** Whether the territory's banner rises under the pointer — an order, not faded: it turns at the level's change. */
+  banner: boolean
 }
 
 const share = (orders: readonly CityImportance[]): Record<CityImportance, number> =>
@@ -56,6 +58,7 @@ export function viewOf(level: DetailLevel, deepest: number, vassalsByLevel: bool
     nameReach: level.nameReach[0],
     citiesOverNames: level.citiesOverNames,
     closeness: level.closeness,
+    banner: level.banner,
   }
 }
 
@@ -102,6 +105,7 @@ export function fadeView(
     nameReach: target.nameReach,
     citiesOverNames: target.citiesOverNames,
     closeness: toward(current.closeness, target.closeness, step),
+    banner: target.banner,
   }
 }
 

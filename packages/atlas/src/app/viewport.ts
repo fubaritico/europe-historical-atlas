@@ -56,6 +56,10 @@ export interface RendererHandle extends UploadRenderer {
    * @param height - the height
    */
   setSize(width: number, height: number): void
+  /** Whether a render clears the buffers first: off for the overlay's pass, drawn on the map. */
+  autoClear: boolean
+  /** Clear the depth buffer: the overlay's pass is then drawn over everything the map drew. */
+  clearDepth(): void
   /** Free the GPU resources. */
   dispose(): void
 }
@@ -74,6 +78,12 @@ export interface ViewportOptions {
 export interface Viewport {
   /** The scene every layer is added to. */
   readonly scene: Scene
+  /**
+   * The scene drawn after the map, over it whole — its depth cleared, its own lights: what stands above every layer,
+   * the territory's banner (ATLAS-611, the dev, 2026-12-01: it was drawn under the names, the borders and the cities,
+   * and dark under the icons' lights).
+   */
+  readonly overlay: Scene
   /** The camera, whose `fov` the dev panel tunes live. */
   readonly camera: PerspectiveCamera
   /** Map navigation — arrow pan, wheel zoom, yaw locked north. */
@@ -229,6 +239,24 @@ function createFrustumOverlays(
 }
 
 /**
+ * Draw a scene over what the renderer already drew: the depth cleared, the colour kept. Skipped when it holds nothing.
+ * @param renderer - the renderer
+ * @param overlay - the scene drawn over
+ * @param camera - the camera
+ */
+export function drawOver(
+  renderer: Pick<RendererHandle, 'autoClear' | 'clearDepth' | 'render'>,
+  overlay: Scene,
+  camera: PerspectiveCamera
+): void {
+  if (!overlay.children.some((child) => child.visible)) return
+  renderer.autoClear = false
+  renderer.clearDepth()
+  renderer.render(overlay, camera)
+  renderer.autoClear = true
+}
+
+/**
  * Build the viewport and restore the persisted viewpoint before the first frame.
  * @param canvas - the canvas to render into
  * @param dev - the live tunables the camera reads
@@ -251,9 +279,11 @@ export function createViewport(
 
   const overlays = createFrustumOverlays(scene, controls)
   const unseen = createGpuUpload(renderer, camera)
+  const overlay = new Scene()
 
   return {
     scene,
+    overlay,
     camera,
     controls,
     applyExtent(): void {
@@ -270,6 +300,7 @@ export function createViewport(
     },
     render(): void {
       renderer.render(scene, camera)
+      drawOver(renderer, overlay, camera)
     },
     uploadUnseen: unseen.upload,
     saveCamera,

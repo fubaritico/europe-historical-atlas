@@ -210,7 +210,7 @@ function drawIconShadow(
 }
 
 /** The tiles' layout in the one texture: how many across, how many down, and its pixels. */
-interface TileSheet {
+export interface TileSheet {
   /** Tiles across. */
   columns: number
   /** Tiles down. */
@@ -224,12 +224,13 @@ interface TileSheet {
 }
 
 /**
- * One texture for every icon's tile, in a square-ish grid.
+ * One texture for every icon's tile, in a square-ish grid — one tile for the territory's banner's soiled ground
+ * (ATLAS-611).
  * @param count - how many icons
  * @param tile - one tile's pixels
  * @returns the sheet
  */
-function tileSheet(count: number, tile: IconShadowOptions['tile']): TileSheet {
+export function tileSheet(count: number, tile: IconShadowOptions['tile']): TileSheet {
   const columns = Math.max(1, Math.ceil(Math.sqrt(count)))
   const rows = Math.max(1, Math.ceil(count / columns))
   const width = columns * tile.along
@@ -256,14 +257,14 @@ function tileOf(index: number, sheet: Pick<TileSheet, 'columns' | 'rows'>): Shad
 }
 
 /**
- * Write one tile's coverage into the sheet's alpha.
+ * Write one tile's coverage into the sheet's alpha — shared with the territory's banner's soiled ground (ATLAS-611).
  * @param sheet - the sheet
  * @param index - the icon whose tile it is
  * @param coverage - its coverage, 0 to 1, row by row
  * @param tile - one tile's pixels
  * @returns nothing
  */
-function writeTile(
+export function writeTile(
   sheet: TileSheet,
   index: number,
   coverage: Float32Array,

@@ -168,20 +168,26 @@ function ankara(id: string, periodName: ContentCity['periodName']): ContentCity 
  * A scene with layers over a fully loaded set of sources.
  * @param loaded - whether the sources are loaded
  * @param blurMethod - how the blurs are drawn; the standard unless a test says otherwise
- * @returns the scene, the sources, the tunables and the layers
+ * @param preview - the dev's preview icons
+ * @param territoryBanners - the banner's switch, off unless a test says otherwise: on, its hidden soiled ground stands in
+ * the scene from the start, and the scene's children the other tests count would include it
+ * @returns the scene, the overlay, the sources, the tunables and the layers
  */
 function build(
   loaded = true,
   blurMethod: BlurMethod = createSeparateImagesBlur(),
-  preview: readonly PreviewIcon[] = []
+  preview: readonly PreviewIcon[] = [],
+  territoryBanners = false
 ): {
   scene: Scene
+  overlay: Scene
   sources: MapSources
   dev: ReturnType<typeof createDevState>
   layers: ReturnType<typeof createMapLayers>
   uploadUnseen: ReturnType<typeof vi.fn>
 } {
   const scene = new Scene()
+  const overlay = new Scene()
   const dev = createDevState()
   const uploadUnseen = vi.fn()
   // The production default builds the relief at the DEM's 1280 segments: 1.4 s a test here, past the
@@ -199,6 +205,7 @@ function build(
   }
   return {
     scene,
+    overlay,
     sources,
     dev,
     layers: createMapLayers({
@@ -208,6 +215,10 @@ function build(
       blurMethod,
       cityLabels: NAME_STUB,
       seaLabels: () => Promise.resolve({ canvas: document.createElement('canvas'), aspect: 4 }),
+      makeCanvas: () => document.createElement('canvas'),
+      pixelRatio: () => 2,
+      territoryBanners,
+      overlay,
       previewIcons: preview,
       locale: 'en',
       uploadUnseen,
@@ -704,6 +715,23 @@ describe('createMapLayers', () => {
   })
 
   describe('variants', () => {
+    it('lays the territory’s banner on the overlay and its hidden soiled ground on the map while its switch is on', () => {
+      const { overlay, scene } = build(true, createSeparateImagesBlur(), [], true)
+      expect(overlay.children).toHaveLength(1)
+      expect(scene.children).toHaveLength(1)
+      expect(scene.children[0]?.visible).toBe(false)
+    })
+
+    it('builds no banner at all while its switch is off', () => {
+      const { overlay, scene, layers } = build()
+      expect(overlay.children).toHaveLength(0)
+      expect(scene.children).toHaveLength(0)
+      // The pointer rests on nothing: no layer to tell, and nothing thrown.
+      expect(() => {
+        layers.pointTerritory({ u: 0.5, v: 0.5 })
+      }).not.toThrow()
+    })
+
     it('replaces a layer rather than stacking a second one', () => {
       const { scene, layers } = build()
       layers.rebuildCoastline()

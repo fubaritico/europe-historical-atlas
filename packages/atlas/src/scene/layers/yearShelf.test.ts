@@ -33,6 +33,7 @@ function emptyHandles(): LayerHandles {
     tribeCut: null,
     names: null,
     events: null,
+    banner: null,
     compass: null,
     seaNames: null,
     sheet: null,

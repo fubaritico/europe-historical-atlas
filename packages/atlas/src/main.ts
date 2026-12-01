@@ -20,6 +20,7 @@ import { pageAfterPaint } from './app/pageAfterPaint'
 import { previewIcons } from './app/preview'
 import { createQuietTime } from './app/quietTime'
 import { storeProgress } from './app/storeProgress'
+import { attachTerritoryPointer } from './app/territoryPointer'
 import { createViewport } from './app/viewport'
 import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
@@ -31,7 +32,9 @@ import { createMapPipeline } from './loading/mapPipeline'
 // Vite resolves `?worker` into a constructor for the bundled worker module. It is the one
 // bundler-specific line in the compute, and it lives here on purpose: the client that talks to the
 // worker takes it as an injected `spawn`, so nothing below the composition root depends on Vite.
+import { createGroundPicker } from './picking/groundPicker'
 import { createSurfacePicker } from './picking/surfacePicker'
+import { NAME_BOARD_FONTS } from './scene/banner/nameBoard'
 import { createStandardBlur as standardBlur } from './scene/blur/standardBlur'
 import { canvasLabelDrawer } from './scene/cities/cityLabel'
 import { canvasSeaLabelDrawer } from './scene/decor/seas/seaLabel'
@@ -49,6 +52,15 @@ import type { MapBuffer } from './loading/mapBuffer'
 import type { MapSources } from './sources/mapSources'
 import type { AtlasStore } from './state/atlasStore'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
+import type { Camera } from 'three'
+
+/**
+ * Whether the territory's banner rises under the pointer (ATLAS-611) — **the switch, a trial the dev may keep or not**
+ * (2026-12-01: *"rends-la activable, désactivable … ne pas effacer le code"*). `false`: the banner's layer is not
+ * built, its faces not loaded, the pointer not listened to; the code stays whole. On, it rises from the level of
+ * detail that raises it (`scene/detail/detailLevels`, `banner`).
+ */
+const TERRITORY_BANNERS = true
 
 /**
  * The page's canvas the map is drawn on.
@@ -64,7 +76,7 @@ function sceneCanvas(): HTMLCanvasElement {
 /**
  * The map's layers, with the standard blur and the cities' names drawn in the countries' names' face — made once here,
  * so the face loads once, at the first name.
- * @param scene - the scene every layer is added to
+ * @param scenes - the scene every layer is added to, and the overlay drawn over it
  * @param dev - the live tunables
  * @param sources - what has been loaded so far
  * @param uploadUnseen - the viewport's way to send a map set aside to the GPU unseen (ATLAS-396)
@@ -72,7 +84,7 @@ function sceneCanvas(): HTMLCanvasElement {
  * @returns the layers
  */
 function createLayers(
-  scene: Parameters<typeof createMapLayers>[0]['scene'],
+  scenes: Pick<Parameters<typeof createMapLayers>[0], 'scene' | 'overlay'>,
   dev: Parameters<typeof createMapLayers>[0]['dev'],
   sources: Parameters<typeof createMapLayers>[0]['sources'],
   uploadUnseen: Parameters<typeof createMapLayers>[0]['uploadUnseen'],
@@ -81,15 +93,55 @@ function createLayers(
   const cityLabels = canvasLabelDrawer(NAME_FACE_URL)
   const seaLabels = canvasSeaLabelDrawer(NAME_FACE_URL)
   return createMapLayers({
-    scene,
+    ...scenes,
     dev,
     sources,
     blurMethod: standardBlur(),
     cityLabels,
     seaLabels,
+    makeCanvas: () => document.createElement('canvas'),
+    pixelRatio: () => window.devicePixelRatio,
     locale,
     previewIcons: previewIcons(window.location.search),
+    territoryBanners: TERRITORY_BANNERS,
     uploadUnseen,
+  })
+}
+
+/**
+ * Raise the territory's banner where the pointer rests (ATLAS-611), its name's faces asked for now so the first banner
+ * is written in them — or nothing at all while its switch is off.
+ * @param switchedOn - the switch, {@link TERRITORY_BANNERS}
+ * @param on - where the pointer is read and what it tells
+ * @param on.canvas - the map's canvas, whose pointer is read
+ * @param on.camera - the camera the map is seen through
+ * @param on.layers - the map's layers: the ground, and the banner told where the pointer rests
+ * @returns a function that stops listening — one with nothing to stop while the switch is off
+ */
+function raiseBanners(
+  switchedOn: boolean,
+  {
+    canvas,
+    camera,
+    layers,
+  }: {
+    canvas: HTMLCanvasElement
+    camera: Camera
+    layers: Pick<ReturnType<typeof createMapLayers>, 'ground' | 'pointTerritory'>
+  }
+): () => void {
+  if (!switchedOn) return (): void => undefined
+  // A declared degraded mode, said in the console only (the dev, 2026-12-01): the name stays legible in the page's serif.
+  Promise.all(NAME_BOARD_FONTS.map((font) => document.fonts.load(font))).catch((error: unknown) => {
+    console.warn(
+      '[Atlas] the banner’s faces did not load; its names are written in the page’s serif',
+      error
+    )
+  })
+  return attachTerritoryPointer({
+    element: canvas,
+    pick: createGroundPicker({ camera, ground: layers.ground }),
+    point: layers.pointTerritory,
   })
 }
 
@@ -286,13 +338,14 @@ function bootstrap(): () => void {
     translate,
     afterSplash: storeProgress(store),
   })
-  const layers = createLayers(view.scene, dev, sources, view.uploadUnseen, locale)
+  const layers = createLayers(view, dev, sources, view.uploadUnseen, locale)
   const pipeline = pagePipeline({ dev, sources, layers, ui, translate, isDisposed })
   const interaction = createMapInteraction({
     element: canvas,
     picker: createSurfacePicker({ camera: view.camera, target: layers.pickTarget }),
     controls: view.controls,
   })
+  const stopPointer = raiseBanners(TERRITORY_BANNERS, { canvas, camera: view.camera, layers })
   const tools = devToolsFor({ dev, layers, pipeline, view, store })
 
   const onResize = (): void => {
@@ -314,6 +367,7 @@ function bootstrap(): () => void {
     // alone, and a bake in flight has nothing left to hand its pixels to.
     pipeline.dispose()
     interaction.dispose()
+    stopPointer()
     tools.dispose()
     map.dispose()
     face.dispose()

@@ -41,6 +41,12 @@ export interface DetailLevel {
    * zoom's own scale left the borders between two looks between two steps).
    */
   readonly closeness: number
+  /**
+   * Whether the territory's banner rises under the pointer (ATLAS-611) — **from level 2 on, the one entered at 0.65**
+   * (the dev, 2026-12-01: afar the names on the ground already say what the banner would, as a tooltip would; it is
+   * tried where the zones grow too small to read). An order, not faded: it turns at the level's change, with the rest.
+   */
+  readonly banner: boolean
 }
 
 /** No reach: every name the level shows, wherever it stands. */
@@ -92,6 +98,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
     nameReach: EVERYWHERE,
     citiesOverNames: false,
     closeness: 0,
+    banner: false,
   },
   {
     from: 0.45,
@@ -102,6 +109,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
     nameReach: EVERYWHERE,
     citiesOverNames: true,
     closeness: 1,
+    banner: false,
   },
   {
     from: 0.65,
@@ -112,6 +120,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
     nameReach: [1.5, 1.5],
     citiesOverNames: true,
     closeness: 1,
+    banner: true,
   },
   {
     from: 0.8,
@@ -122,6 +131,7 @@ export const DETAIL_LEVELS: readonly DetailLevel[] = [
     nameReach: [1.45, 1.25],
     citiesOverNames: true,
     closeness: 1,
+    banner: true,
   },
 ]
 
