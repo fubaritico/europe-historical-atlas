@@ -35,7 +35,7 @@ function mounted() {
 // ATLAS-519: the React interface, in an element of its own beside the canvas.
 describe('mountInterface', () => {
   describe('happy path', () => {
-    it('lays the interface in its own element of the host, the century’s selector in it, in French', () => {
+    it('lays the interface in its own element of the host, the site’s bar and the century’s selector in it, in French', () => {
       const canvas = document.createElement('canvas')
       document.body.append(canvas)
       mounted()
@@ -45,6 +45,9 @@ describe('mountInterface', () => {
       expect(root?.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe(
         'Siècle de la carte'
       )
+      // The site's bar, on the page « Atlas » (ATLAS-614).
+      const bar = root?.querySelector('nav[aria-label="Site"]')
+      expect(bar?.querySelector('[aria-current="page"]')?.textContent).toBe('Atlas')
     })
   })
 

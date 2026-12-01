@@ -12,6 +12,17 @@
 }
 
 /*
+ * The top row (ATLAS-614): the site's bar, centred at the top (the dev, 2026-12-01 — lot B set it on the left), 20 px
+ * from the edge as lot B does. The row lets the pointer through; the bar takes it back.
+ */
+.atlas-interface__top {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/*
  * The bottom column (`files/plans/atlas/interface-integration.md`, § 2b, the dev, 2026-11-24): centred at the bottom,
  * what opens in it stacks vertically — the frieze (ATLAS-358) will sit under the century and push it up. Above the
  * 24 px band where the map scrolls toward the edge (`app/viewport.ts`): at 12 px, reaching a button sent the map moving

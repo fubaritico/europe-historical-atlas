@@ -1,5 +1,6 @@
 import { CenturySelector } from '../CenturySelector'
 import { LoadingBar } from '../LoadingBar'
+import { SiteNav } from '../SiteNav'
 
 import type { InterfaceSide } from '../../../state/atlasStore'
 
@@ -16,7 +17,8 @@ export interface AtlasInterfaceProps {
  * **The bottom column** (`files/plans/atlas/interface-integration.md`, § 2b, the dev, 2026-11-24): centred at the
  * bottom, it holds the century's selector (ATLAS-522); what opens there later — the frieze (ATLAS-358) — stacks in it
  * below, pushing the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
- * 2026-11-29: « au milieu, dans un cartouche »). The top row and the button bar come with ATLAS-521.
+ * 2026-11-29: « au milieu, dans un cartouche »). **The top row** holds the site's bar, centred (ATLAS-614, the dev,
+ * 2026-12-01), on the page « Atlas ». The button bar comes with ATLAS-521.
  *
  * The layer lets the pointer through to the map where it holds nothing (`interface.css`), so the canvas keeps its
  * gestures under the interface's empty space.
@@ -28,6 +30,9 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
   // Render
   return (
     <div className="atlas-interface">
+      <div className="atlas-interface__top">
+        <SiteNav current="atlas" />
+      </div>
       <div className="atlas-interface__centre">
         <LoadingBar side={side} />
       </div>
