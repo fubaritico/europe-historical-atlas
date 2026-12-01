@@ -217,6 +217,7 @@ function build(
       seaLabels: () => Promise.resolve({ canvas: document.createElement('canvas'), aspect: 4 }),
       makeCanvas: () => document.createElement('canvas'),
       pixelRatio: () => 2,
+      idle: () => undefined,
       territoryBanners,
       overlay,
       previewIcons: preview,

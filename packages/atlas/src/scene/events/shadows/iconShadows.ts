@@ -210,7 +210,7 @@ function drawIconShadow(
 }
 
 /** The tiles' layout in the one texture: how many across, how many down, and its pixels. */
-export interface TileSheet {
+interface TileSheet {
   /** Tiles across. */
   columns: number
   /** Tiles down. */

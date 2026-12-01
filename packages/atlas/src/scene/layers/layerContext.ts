@@ -7,6 +7,7 @@ import type { MapSources } from '../../sources/mapSources'
 import type { DevState } from '../../tunables/devState'
 import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { MakeCanvas } from '../banner/nameBoard'
+import type { Idle } from '../banner/warmUp'
 import type { BlurMethod } from '../blur/blurMethod'
 import type { DrawCityLabel } from '../cities/cityLabel'
 import type { CompassRose } from '../decor/rose/compassRose'
@@ -140,6 +141,8 @@ export interface MapLayersDeps {
    * @returns the ratio: the page's, or a test's
    */
   pixelRatio: () => number
+  /** The page's idle moments, when the territory's banner prepares its models and centres ahead (`app/pageIdle`). */
+  idle: Idle
   /**
    * Whether the territory's banner is built (ATLAS-611, the dev's switch, `main.ts`): `false`, no banner layer at all —
    * its handle stays `null`, and the pointer rests on nothing.

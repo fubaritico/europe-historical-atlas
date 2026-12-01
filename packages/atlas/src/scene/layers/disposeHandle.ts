@@ -1,5 +1,7 @@
 /**
- * Taking a layer off the scene and freeing what it holds on the GPU — the one way every layer leaves.
+ * Taking a layer off the scene and freeing what it holds on the GPU — the one way every layer leaves. The territory's
+ * banner, which stands on the overlay and on the map's scene, takes itself off both in its own `dispose`: the
+ * `scene.remove` here does nothing for it.
  */
 
 import type { Object3D, Scene } from 'three'

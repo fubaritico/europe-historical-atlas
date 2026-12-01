@@ -1,0 +1,117 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { describerOf, yearReader } from './bannerYear'
+import { franceYear } from './testing/franceYear'
+
+import type { BannerYearSources } from './bannerYear'
+import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
+import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
+
+const BLUE = { r: 5, g: 93, b: 217 }
+const GREEN = { r: 89, g: 192, b: 102 }
+
+/**
+ * The map's sources over a year: from afar both wear France's blue, close up Aquitaine its own green.
+ * @param regionSet - the year, or none
+ * @returns the sources
+ */
+function sources(regionSet: RegionSet | null = franceYear()): BannerYearSources {
+  return {
+    regionSet,
+    tintLevels: [
+      [BLUE, BLUE],
+      [BLUE, GREEN],
+    ],
+    heightmap: { meta: { width: 100, height: 100 } } as unknown as Heightmap,
+  }
+}
+
+describe('yearReader', () => {
+  describe('happy path', () => {
+    it('reads the year’s territories and homage, and tells the reading once', () => {
+      const onRead = vi.fn()
+      const read = yearReader(sources(), onRead)
+      const year = read()
+      expect(year?.homage.ancestorAt('aquitaine', 0)).toBe('fr-couronne')
+      expect(year?.locator.territoryAt({ u: 0.8, v: 0.5 }, 1)).toBe('aquitaine')
+      expect(read()).toBe(year)
+      expect(onRead).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('variants', () => {
+    it('reads again, and tells it, when the region set changes', () => {
+      const onRead = vi.fn()
+      const map = sources()
+      const read = yearReader(map, onRead)
+      const first = read()
+      ;(map as { regionSet: RegionSet }).regionSet = franceYear()
+      expect(read()).not.toBe(first)
+      expect(onRead).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('managed errors', () => {
+    it('reads nothing of a year from the payloads, with no registry, and tells nothing', () => {
+      const { year, regions } = franceYear()
+      const onRead = vi.fn()
+      expect(yearReader(sources({ year, regions }), onRead)()).toBeNull()
+      expect(onRead).not.toHaveBeenCalled()
+    })
+  })
+
+  // L4: N/A — the year is checked when it is read from its files (`yearConsistency`), never here.
+
+  describe('edge cases', () => {
+    it('reads nothing before a year', () => {
+      expect(yearReader(sources(null), vi.fn())()).toBeNull()
+    })
+
+    // Review QUAL-020: a reading kept from before the relief left the year with no banner until the next year.
+    it('reads the year once the relief’s grid is in, not before', () => {
+      const onRead = vi.fn()
+      const map = { ...sources(), heightmap: null }
+      const read = yearReader(map, onRead)
+      expect(read()).toBeNull()
+      ;(map as { heightmap: unknown }).heightmap = { meta: { width: 100, height: 100 } }
+      expect(read()).not.toBeNull()
+      expect(onRead).toHaveBeenCalledOnce()
+    })
+  })
+})
+
+describe('describerOf', () => {
+  describe('happy path', () => {
+    it('describes a territory in the colour the fills paint it at a level', () => {
+      const map = sources()
+      const describe = describerOf(map, yearReader(map, vi.fn()))
+      expect(describe('fr-couronne', 0)).toEqual({
+        name: 'Reaume de France',
+        rank: 'kingdom',
+        colour: 'rgb(5, 93, 217)',
+      })
+      expect(describe('aquitaine', 1)?.colour).toBe('rgb(89, 192, 102)')
+    })
+  })
+
+  describe('variants', () => {
+    it('dresses a polity the map does not fill in its colour from the registry', () => {
+      const year = franceYear()
+      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      if (france === undefined) throw new Error('no France in the fixture')
+      ;(france as { colour: string | null }).colour = '#c9a46a'
+      const map = { ...sources(year), tintLevels: [[null, null]] } as BannerYearSources
+      expect(describerOf(map, yearReader(map, vi.fn()))('fr-couronne', 0)?.colour).toBe('#c9a46a')
+    })
+  })
+
+  describe('managed errors', () => {
+    it('describes nothing the registry does not hold', () => {
+      const map = sources()
+      expect(describerOf(map, yearReader(map, vi.fn()))('nowhere', 0)).toBeNull()
+    })
+  })
+
+  // L4: N/A — the year's reading and the registry are the map's own, read above.
+  // L5: N/A — a level past the deepest reads the deepest tints (`tintOf`), covered by the layer's vassal case.
+})

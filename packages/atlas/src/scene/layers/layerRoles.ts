@@ -37,6 +37,8 @@ export const LAYER_ROLES = {
   tribeCut: 'cache',
   names: 'draped',
   events: 'draped',
+  // Draped: it follows the relief's exaggeration. It stands on the overlay and on the map's scene, and takes itself
+  // off both when disposed (`banner/mapBannerLayer`).
   banner: 'draped',
   compass: 'flat',
   seaNames: 'flat',

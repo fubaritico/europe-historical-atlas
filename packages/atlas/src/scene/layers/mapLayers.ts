@@ -517,22 +517,20 @@ function groundOfLayers(context: LayerContext): Ground | null {
 }
 
 /**
- * Build the territory's banner and lay it on the overlay, the scene drawn over the map (ATLAS-611), its soiled ground
- * on the map's scene.
+ * Build the territory's banner (ATLAS-611): it places itself on the overlay, the scene drawn over the map, and its
+ * darkened ground on the map's scene — and takes both off when disposed.
  * @param context - the layers and what they read
  * @returns the banner's layer
  */
 function addBanner(context: LayerContext): BannerLayer {
-  const banner = createBannerLayer({
+  return createBannerLayer({
     sources: context.sources,
     projection: context.projection,
     makeCanvas: context.makeCanvas,
     pixelRatio: context.pixelRatio,
+    idle: context.idle,
+    scenes: { overlay: context.overlay, map: context.scene },
   })
-  context.overlay.add(banner.object)
-  // Its soiled ground lies on the relief, in the map's scene: in the overlay, drawn over everything, it would float.
-  context.scene.add(banner.soil)
-  return banner
 }
 
 /**

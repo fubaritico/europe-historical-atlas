@@ -13,6 +13,7 @@
 
 import { indexRings, pointInIndexedRings } from '../geo/pointInRing'
 import { poleOfInaccessibility } from '../geo/poleOfInaccessibility'
+import { squaredDistanceToSegment } from '../geo/segmentDistance'
 
 import type { UvPoint } from './coastlineSource'
 import type { HomageLevels } from './homageLevels'
@@ -88,27 +89,6 @@ interface IndexedRegion {
 function edgeKey(a: readonly [number, number], b: readonly [number, number]): string {
   const [first, second] = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? [a, b] : [b, a]
   return `${String(first[0])},${String(first[1])},${String(second[0])},${String(second[1])}`
-}
-
-/**
- * The distance from a point to a segment.
- * @param x - the point's first coordinate
- * @param y - its second
- * @param edge - the segment, `[ax, ay, bx, by]`
- * @returns the distance
- */
-function distanceToEdge(
-  x: number,
-  y: number,
-  edge: readonly [number, number, number, number]
-): number {
-  const [ax, ay, bx, by] = edge
-  const dx = bx - ax
-  const dy = by - ay
-  const length = dx * dx + dy * dy
-  const along =
-    length === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length))
-  return Math.hypot(x - (ax + along * dx), y - (ay + along * dy))
 }
 
 /**
@@ -193,9 +173,13 @@ function poleOf(members: readonly IndexedRegion[], precision: number): [number, 
     {
       bounds,
       signedDistance: (x, y) => {
-        let nearest = Infinity
+        let nearest2 = Infinity
         for (const edge of outer)
-          nearest = Math.min(nearest, distanceToEdge(x, y, [edge[0], edge[1], edge[2], edge[3]]))
+          nearest2 = Math.min(
+            nearest2,
+            squaredDistanceToSegment(x, y, [edge[0], edge[1], edge[2], edge[3]])
+          )
+        const nearest = Math.sqrt(nearest2)
         const inside = members.some(({ index }) => pointInIndexedRings([x, y], index))
         return inside ? nearest : -nearest
       },

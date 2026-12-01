@@ -8,9 +8,9 @@
 
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three'
 
-import { PANEL } from './bannerModel'
+import { PANEL } from './meshes/bannerModel'
 
-import type { PanelGrowth } from './bannerModel'
+import type { PanelGrowth } from './meshes/bannerModel'
 import type { BannerLines } from '@europe-historical-atlas/core/data/bannerName'
 
 /** The ink the name is written in, the interface's dark brown. */
@@ -51,16 +51,6 @@ interface Line {
   /** Its face at its size, as CSS writes it. */
   readonly font: string
 }
-
-/**
- * The name's letters on screen, in CSS pixels — **one size for every banner**, whatever its degree and however its name
- * is laid (the dev, 2026-12-01: « pourquoi ça fait une taille différente de texte sur le nom principal »; « le texte
- * doit avoir une taille minimum »). The degree shows in the mast, the cloth and the finial, never in the letters.
- */
-export const NAME_LETTER_PX = 14
-
-/** The title's capitals on screen, in CSS pixels, over the name: one size for every banner. */
-export const TITLE_LETTER_PX = 8
 
 /** The space between two lines' inks, as a share of the name's letters. */
 const GAP = 0.3
