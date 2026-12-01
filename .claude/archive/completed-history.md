@@ -3,6 +3,66 @@
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
 
+### 2026-12-01 (nuit) — le codeur : la bannière du territoire au survol (ATLAS-611, rien de commité)
+
+Plage 02:01 → 04:15 (2 h 14, la fin de la plage 11:45 → 04:08 du journal, après `/clear`).
+
+- **ATLAS-611** (En cours), sa demande : une bannière en 3D au survol d'un territoire, à la mesure de son rang. Au banc
+  (`/banners.html`) il a choisi sa forme : de haut en bas l'ornement du rang (couronne fermée, ouverte, à boules, globe,
+  boule), le panneau du nom, la bannière pendue « D » du banc de la conquête à la couleur du pays, la hampe — « ça rend
+  bien ». Puis sur la carte : le pays le plus profond que le zoom montre, son centre (le point le plus loin de ses bords,
+  `core/geo/poleOfInaccessibility`, `core/data/territoryAt`), le nom sur deux lignes (`core/data/bannerName`), droite et
+  tournée vers la caméra, dessinée **par-dessus la carte** dans une deuxième passe à ses **propres lumières**
+  (`viewport.overlay`) — ses trois retours de la nuit (sous les noms, foncée, plus d'une seconde). Le rayon suivi sur la
+  grille des hauteurs (option A, la B — `three-mesh-bvh` — notée sur le ticket), plus de délai d'arrêt, modèles et
+  centres préparés quand la page est au repos. Duchés et comtés agrandis (0,84 et 0,80).
+- Les couronnes « E » et « B » du banc déplacées dans `meshes/regalCrowns.ts`. Glossaire : bannière, degré, panneau du
+  nom, repos du pointeur. Gardes vérifiées contre le code naïf ; atlas 2 136 tests, core 2 363, verts.
+- **Mes fautes** : un `cd` dans une commande ; deux jeux d'essai faux (corrigés, le code était juste) ; la bannière posée
+  dans la scène de la carte sans regarder l'ordre de dessin ni l'éclairage — ses deux premiers retours.
+
+### 2026-11-30 → 01/12 (nuit) — le codeur : le siècle et le chargement habillés, le logo, le disque
+
+Plage 11:45 → 01:59 du journal (14 h 13, la fin de la plage, après `/clear` à 21 h 18). Poussés : `2d4b39cb`
+(ATLAS-522, 595, 605, 607), `1f84ee87` (Storybook 10.6.2, les deux failles de Dependabot fermées), `fe57398c` (ATLAS-609,
+610).
+
+- **Fait** : ATLAS-595 (la barre suit son chiffre, plus de transition), 605, 607 (le principe du cadre validé ; les
+  variantes suivantes, ATLAS-608 en « À faire »), **609** (la capsule du siècle, ses flèches aux centres de ses bouts,
+  les rosettes des pièces de Claude Design, la liste pendue en Palmette qui arrive du hors-écran et repart par le même
+  chemin), **610** (le chargement dans le cadre Palmette, le logo `AtlasLogo` dont seule la lettre tourne). Le trait
+  entre vassaux : 5 % de loin, 10 % de près. Le cadre : titre facultatif, `displayLogo`, `animateLogo`.
+- **Le disque du dev** : quatre worktrees retirés (3,5 Go, travail non commité mis en stash), règle durcie dans
+  `roles/coder.md` et en mémoire ; il a vidé ses caches (10 → 42 Go libres) ; `~/bin/purge.sh` écrit pour lui.
+- **Mes fautes** : la liste rendue inclickable dans l'atlas (`pointer-events` laissé sur la capsule seule) ; « les
+  tests ne peuvent pas le voir », faux — `user-event` le voit, la feuille est désormais chargée dans les tests ; trois
+  tests jamais insérés (un script sans vérification de sa cible) ; `pnpm install --force` (1,8 Go de paquets d'autres
+  systèmes) ; une sauvegarde dans un dossier disparu pendant un sabotage de vérification ; un `cd`.
+
+### 2026-11-30 (soir) — le codeur : le cadre des fenêtres (Frame), deux variantes, deux skills `ui-atlas-`
+
+Plage 16:44 → 20:24 (la fin de la plage 11:45 → 20:24 du journal, 8 h 38 ; l'historien à côté). **Rien de commité.**
+
+- **ATLAS-607** (En cours) : le composant `Frame` (`atlas/src/ui/components/Frame`), la grille de 15 cases du dev, ses
+  pièces SVG en masques (`ui/svg/frame/<variante>/`), le `Card` du DS dedans, le `Button` du DS en capsule (survol,
+  appui qui ne bouge que le bouton) ; variantes **Sceau** et **Palmette** (palmette raccordée par le dev dans
+  Illustrator) ; 11 tests ; story `Atlas/Frame`. **ATLAS-605** : les quatre fonds de 1200, revue (8 constats corrigés),
+  Vitest dans le paquet Storybook. **CARTO-604** fermé sans règle (le dev : des enclaves, faites par l'historien).
+  **DESIGN-606** (Idées) : la boîte de nuit en réserve.
+- **Trois choses de fond** : les 55 pièces de Claude Design extraites (`files/resources/claude-design/pieces/`, 537
+  règles CSS) ; les skills `/ui-atlas-frame-variant` (et ses trois scripts) et `/ui-atlas-extract-typography`
+  (le relevé : une douzaine de rôles, recommandation d'un composant de l'atlas sur le `Typography` du DS en `inherit`).
+- **Mes fautes** : un coin « emboîté » inventé au lieu de celui de la maquette (« tu les sors d'où les coins ? »),
+  parce que mon gabarit n'avait pas les filets des côtés — retracé au pixel, leçon en mémoire
+  (`reproduce-the-reference`) ; une règle CARTO-604 codée sur la parole relayée de l'historien avant son « annulé » —
+  retirée ; des backticks dans un heredoc (rien exécuté, texte réparé) ; trop de remarques sur ses raccords au
+  demi-pixel (« prends les choses telles qu'elles sont »).
+- **Après un `/clear`, 20:35 → 21:15** (même plage) : la skill `/ui-atlas-buttons` (les quatre axes d'un bouton, les
+  vérifications systématiques, `pairs.mjs` qui apparie chaque planche HTML du lot B à son PNG ; sa décision : le bouton
+  rond est le `Button` du DS aux classes `iconButtonVariants`, une icône à nous — l'`IconButton` ne s'étend pas) ;
+  « bouton », « cerclage », « latéral » au glossaire ; les trois skills `ui-atlas-` commitées, **`2c614dbe`**, poussé
+  avec le push de l'historien (ATLAS-607). Sa décision : le bouton sort du `Frame`, CVA à étudier (`next.md`).
+
 ### 2026-11-30 (jour) — l'historien : les shires d'Angleterre, en 1100 et en 1200, et les villes recâblées
 
 Plage 11:45 → 21:01 (9 h 16 au journal, le codeur à côté). Poussés : `b29d8405`, `4c291d16`, `d9046f2f`, `5e1ac137`,

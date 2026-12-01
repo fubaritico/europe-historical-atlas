@@ -12,17 +12,16 @@ plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 
 **Pour le codeur, de l'historien (23/11)** : les notes de recherche sont sur Acer ; `wikidataId.ts:3` et `cityVerdict.ts:21` citent encore
 `files/plans/sources/1100/wikidata.md`, devenu `/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/wikidata.md`.
 
-**▶ LE CODEUR REPREND ICI (01/12, 2 h)** — tout est commité et poussé (`fe57398c`) : le siècle et le chargement
-habillés (ATLAS-609, 610, Fait), le logo `AtlasLogo`, le trait entre vassaux à 5 % de loin et 10 % de près. **Le dev
-ouvre tout de suite une petite session d'essai : de l'UI, mais en 3D** — à lui d'en dire le sujet. **Ensuite, avec ses
-5 %** : l'`AtlasButton` (ma proposition attend sa réponse : `ui/components/AtlasButton` sur le `Button` du DS, axes en
-CVA — forme, taille, ton, cerclage, place ; `class-variance-authority` 0.7.1 au catalogue) — il réunit le bouton
-sombre écrit deux fois (flèches du siècle et bouton du cadre, revue ARCH-001 du 01/12) ; puis les variantes du cadre
-(ATLAS-608, « À faire »). **Plus aucun worktree sauf s'il le demande, jamais `pnpm install --force`** (son disque,
-01/12). **Reste à faire quand ses serveurs sont arrêtés** : rhabiller `node_modules` (1,8 Go de paquets d'autres
-systèmes posés par mon `--force` ; ~3 Go à retélécharger, le magasin pnpm vidé). Trois stashes gardent le travail
-non commité des worktrees retirés (`git stash list` : CARTO-580, CMS-225, historian). **Toujours d'avant** : ATLAS-522
-et REPO-542, CARTO-588 à valider ; audit des instructions dû depuis le 30/11 (`/doctor prompt-audit`).
+**▶ LE CODEUR REPREND ICI (01/12, 20 h 20)** — tout est commité et poussé (`9adf2ef4`). **ATLAS-614** (la barre du site)
+attend son œil, en « À valider » : la barre en haut, son rond Λ, ses états courte (< 1 200 px) et pliée (< 900 px) — je
+ne l'ai pas vue en entier à l'écran. **Ensuite, sa demande** : un ticket pour le React Router et l'hébergement (« un serveur
+Express ? Netlify ? »), puis les liens de la barre et le menu de la pastille Λ (lot B, planche 19). **ATLAS-611** reste
+« En cours » pour qu'il juge s'il se ferme ; ses ouverts (sur le ticket) : l'étendard sous « réduire les animations »
+(avec ATLAS-490), pas de bannière au clavier ni au tactile, la bannière qui ne suit pas une caméra bougée sous un pointeur
+immobile ; ATLAS-612 (l'ombre) en « À faire ». **Ensuite, d'avant** : l'`AtlasButton`, puis ATLAS-608. **Plus aucun
+worktree sauf s'il le demande, jamais `pnpm install --force`.** Rhabiller `node_modules` quand ses serveurs sont arrêtés ;
+trois stashes (`git stash list`). REPO-542 et CARTO-588 à valider ; **audit des instructions dû depuis le 30/11**
+(`/doctor prompt-audit`, à lui de le taper).
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
