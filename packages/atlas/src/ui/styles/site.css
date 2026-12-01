@@ -146,3 +146,28 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/*
+ * The bar's states by the window's width (lot B, plate 19, `NavStatesB`): unfolded from 1200 px; **short** from 900 to
+ * 1200 px — the networks leave the bar (lot B sends them to the footer, which the atlas has not yet); **folded** under
+ * 900 px — the Λ alone. The menu lot B opens with a touch on the Λ comes with the site's links (React Router).
+ */
+@media (width < 1200px) {
+  .atlas-site__rule,
+  .atlas-site__social {
+    display: none;
+  }
+}
+
+@media (width < 900px) {
+  .atlas-site {
+    gap: 0;
+    padding: 4px;
+  }
+
+  .atlas-site__name,
+  .atlas-site__ornament,
+  .atlas-site__pages {
+    display: none;
+  }
+}
