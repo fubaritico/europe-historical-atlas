@@ -16,7 +16,7 @@
     {
       "id": "khwarezmid-dynasty",
       "name": "Khwarezmid Dynasty",
-      "rank": null,
+      "rank": "kingdom",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -82,11 +82,11 @@
     {
       "id": "byzantine-empire",
       "name": "Byzantine Empire",
-      "rank": null,
+      "rank": "empire",
       "status": "country",
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 395,
+      "existsTo": 1453,
       "colour": "#7105a0",
       "wikidata": "Q12544"
     },
@@ -237,7 +237,7 @@
     {
       "id": "second-bulgarian-empire",
       "name": "Second Bulgarian Empire",
-      "rank": null,
+      "rank": "kingdom",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -426,7 +426,7 @@
     {
       "id": "almohad-caliphate",
       "name": "Almohad Caliphate",
-      "rank": null,
+      "rank": "kingdom",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -448,7 +448,7 @@
     {
       "id": "novgorod-republic",
       "name": "Novgorod Republic",
-      "rank": null,
+      "rank": "republic",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -1061,11 +1061,11 @@
     {
       "id": "icelandic-commonwealth",
       "name": "Icelandic Commonwealth",
-      "rank": null,
+      "rank": "county",
       "status": "country",
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 930,
+      "existsTo": 1262,
       "colour": "#59c082",
       "wikidata": "Q62389"
     },

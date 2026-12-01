@@ -197,7 +197,7 @@
       "id": "tripoli-des-banu-ammar",
       "name": "Tripoli des Banu Ammar",
       "shortName": "Tripoli",
-      "rank": null,
+      "rank": "emirate",
       "status": null,
       "suzerain": null,
       "existsFrom": null,
@@ -209,7 +209,7 @@
     {
       "id": "jable",
       "name": "Jablé",
-      "rank": null,
+      "rank": "lordship",
       "status": null,
       "suzerain": null,
       "existsFrom": null,
@@ -388,7 +388,7 @@
     {
       "id": "brythons",
       "name": "Brythons",
-      "rank": null,
+      "rank": "county",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -445,7 +445,7 @@
     {
       "id": "duche-de-fondi",
       "name": "Duchy of Gaeta",
-      "rank": null,
+      "rank": "duchy",
       "status": null,
       "suzerain": null,
       "existsFrom": 839,
@@ -568,7 +568,7 @@
       "id": "norman-italy",
       "name": "Duchy of Apulia and Calabria",
       "shortName": "Apulia and Calabria",
-      "rank": null,
+      "rank": "duchy",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -579,7 +579,7 @@
     {
       "id": "khwarezmid-dynasty",
       "name": "Khwarezmid Dynasty",
-      "rank": null,
+      "rank": "kingdom",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -667,7 +667,7 @@
     {
       "id": "gahadavala-dynasty",
       "name": "Gahadavala Dynasty",
-      "rank": null,
+      "rank": "distant",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -744,7 +744,7 @@
     {
       "id": "zurayid-dynasty",
       "name": "Zurayid dynasty",
-      "rank": null,
+      "rank": "emirate",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -823,7 +823,7 @@
     {
       "id": "uyunid-emirate",
       "name": "Uyunid Emirate",
-      "rank": null,
+      "rank": "emirate",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -856,7 +856,7 @@
     {
       "id": "hammadid-dynasty",
       "name": "Hammadid Dynasty",
-      "rank": null,
+      "rank": "emirate",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -956,7 +956,7 @@
     {
       "id": "zirid-dynasty",
       "name": "Zirid dynasty",
-      "rank": null,
+      "rank": "emirate",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -1033,7 +1033,7 @@
     {
       "id": "tibetans",
       "name": "Tibetans",
-      "rank": null,
+      "rank": "distant",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -1066,7 +1066,7 @@
     {
       "id": "kingdom-of-poland",
       "name": "Duchy of Poland",
-      "rank": "kingdom",
+      "rank": "duchy",
       "status": "country",
       "suzerain": null,
       "existsFrom": 1079,
@@ -1154,11 +1154,11 @@
     {
       "id": "kievan-rus",
       "name": "Kievan Rus'",
-      "rank": null,
+      "rank": "kingdom",
       "status": "country",
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 882,
+      "existsTo": 1240,
       "colour": "#67a308",
       "wikidata": "Q1108445"
     },
@@ -1187,7 +1187,7 @@
     {
       "id": "viking-settlements",
       "name": "Viking settlements",
-      "rank": null,
+      "rank": "state",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
@@ -1220,7 +1220,7 @@
     {
       "id": "jaemtland",
       "name": "Jämtland",
-      "rank": null,
+      "rank": "county",
       "status": "country",
       "suzerain": "kingdom-of-sweden",
       "existsFrom": null,
@@ -1442,7 +1442,7 @@
     {
       "id": "kingdom-of-bohemia",
       "name": "Duchy of Bohemia",
-      "rank": "kingdom",
+      "rank": "duchy",
       "status": null,
       "suzerain": "holy-roman-empire",
       "existsFrom": 870,
@@ -1454,7 +1454,7 @@
       "id": "bosnia-early-medieval",
       "name": "Bosnia (early medieval)",
       "shortName": "Bosnia",
-      "rank": null,
+      "rank": "county",
       "status": null,
       "suzerain": "kingdom-of-duklja",
       "existsFrom": 838,
@@ -1599,7 +1599,7 @@
     {
       "id": "duchy-of-swabia",
       "name": "Duchy of Swabia",
-      "rank": null,
+      "rank": "duchy",
       "status": null,
       "suzerain": "kingdom-of-germany",
       "existsFrom": 917,
@@ -1643,7 +1643,7 @@
     {
       "id": "duchy-of-spoleto",
       "name": "Duchy of Spoleto",
-      "rank": null,
+      "rank": "duchy",
       "status": null,
       "suzerain": "kingdom-of-italy",
       "existsFrom": 570,
@@ -1654,7 +1654,7 @@
     {
       "id": "march-of-tuscany",
       "name": "March of Tuscany",
-      "rank": null,
+      "rank": "march",
       "status": null,
       "suzerain": "kingdom-of-italy",
       "existsFrom": 846,
@@ -1665,7 +1665,7 @@
     {
       "id": "romagna",
       "name": "Romagna",
-      "rank": null,
+      "rank": "county",
       "status": null,
       "suzerain": "kingdom-of-italy",
       "existsFrom": null,
@@ -1698,7 +1698,7 @@
     {
       "id": "archbishopric-of-cologne",
       "name": "Archbishopric of Cologne",
-      "rank": "principality",
+      "rank": "archiepiscopal_lordship",
       "status": "country",
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
