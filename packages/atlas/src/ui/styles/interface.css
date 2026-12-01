@@ -201,13 +201,17 @@
   line-height: 1.1;
 }
 
+/* The letter spacing is also laid after the last letter: a negative margin as wide takes it back, so the ink is centred
+   and not the box only (the dev, 2026-12-01: « la nav date est un peu à gauche » — 2 px, measured). */
 .atlas-century__century {
+  margin-right: -0.3em;
   font: 600 13px/1.1 var(--atlas-font-caps);
   letter-spacing: 0.3em;
   text-transform: uppercase;
 }
 
 .atlas-century__year {
+  margin-right: -0.1em;
   font: italic 400 14px/1.1 var(--atlas-font-title);
   letter-spacing: 0.1em;
 }

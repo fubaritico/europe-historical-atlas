@@ -1,5 +1,4 @@
 import { useTranslation } from '../../hooks/useTranslation'
-import { AtlasLogo } from '../AtlasLogo'
 
 import { SITE_NAV_MESSAGES } from './i18n'
 import { SiteOrnament } from './internal/SiteOrnament'
@@ -40,7 +39,10 @@ export function SiteNav({ current }: Readonly<SiteNavProps>) {
   return (
     <nav className="atlas-site" aria-label={t('label')}>
       <span className="atlas-site__brand">
-        <AtlasLogo tone="sombre" ring />
+        {/* Lot B's own Λ (`.lam`), not the atlas's `AtlasLogo` (the dev, 2026-12-01). */}
+        <span className="atlas-site__mark" aria-hidden="true">
+          Λ
+        </span>
         <span className="atlas-site__name">
           <span className="atlas-visually-hidden">{t('name')}</span>
           <span aria-hidden="true">Europe Historicλl λtlλs</span>

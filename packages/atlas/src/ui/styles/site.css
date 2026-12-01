@@ -2,7 +2,7 @@
  * The site's bar (`components/SiteNav`, ATLAS-614), lot B's « barre du site » unfolded (`NavStatesB`, plate 19; on the
  * map, `RestB`): its measures are Claude Design's, its colours the theme's. Its hooks:
  *   .atlas-site                    the capsule: two rules, the plates' gradient, lifted off the map
- *   .atlas-site__brand             the Λ and the name
+ *   .atlas-site__brand             the Λ and the name; `.atlas-site__mark` the Λ in its round
  *   .atlas-site__name              the name in spaced capitals; its plain spelling in `.atlas-visually-hidden`
  *   .atlas-site__ornament          the small drawing between the name and the pages
  *   .atlas-site__pages             the three pages; [aria-current='page'] the one the reader is on, underlined
@@ -31,6 +31,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* The Λ in lot B's dark round (`.lam`): 40 px, two rings inside it — the ink, then the cream —, the Λ in Cinzel. */
+.atlas-site__mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule);
+  color: var(--atlas-cream);
+  font-family: var(--atlas-font-caps);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 /* The name and the pages in Cinzel's spaced capitals: its « A » written « λ », which the capitals turn into « Λ ». */
