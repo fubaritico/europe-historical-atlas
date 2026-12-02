@@ -28,6 +28,11 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
 - Never skip a channel. Never enter a holder while the gate refuses. Never delete without his word.
 - Never end a research without filing it in the archive; never fetch again what the archive already holds.
 - Never settle a divergence: two readings are two lines, each with its work and page.
+- **Never confuse who holds and to whom homage is owed** (the dev, 2026-12-02: _"who effectively holds the lands, and to
+  whom homage is rendered and owed — the de jure; do not confuse"_). For every holder, two questions: **who
+  effectively holds the place and takes its revenues** (de facto — the map's chain follows it) and **to whom homage is
+  owed** (de jure). A de jure lord who differs is its own line in the note, with its work and page, never the map's
+  suzerain (Normandy in 1200: held by John, homage to Philip Augustus at Le Goulet).
 
 ## The run
 
