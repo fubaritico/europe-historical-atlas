@@ -8,6 +8,16 @@
  *   .atlas-site__pages             the three pages, each a link; [aria-current='page'] the one the reader is on, underlined
  *   .atlas-site__rule              the rule upright before the networks
  *   .atlas-site__social            the networks; `.atlas-site__social-button` each round button
+ *   .atlas-site__toggle            the folded bar's Λ, a button: opens the menu; [aria-expanded]
+ *   [data-menu='open' | 'closed']  on the bar: whether its menu is open
+ *   .atlas-site__menu              the menu, in the Λ's place (lot B, plates 19 and 22); [data-open='true' | 'false']
+ *   .atlas-site__menu-frame        its box: the atlas's window frame, « Entrelacs » (`frame.css`)
+ *   .atlas-site__menu-inner        its content; `__menu-head` the Λ, the name and `.atlas-site__close`, the round ×
+ *   .atlas-site__menu-rule         the ornament between two rules
+ *   .atlas-site__menu-pages        the three pages; [aria-current='page'] in bold, `.atlas-site__here` « vous êtes ici »
+ *   .atlas-site__follow            « Suivre l'atlas » and the networks
+ *   .atlas-site__veil              what darkens the page under the open menu, when the application asks for it
+ * The bar's own pieces are named as its direct children (`.atlas-site > …`), the menu reusing some of their classes.
  */
 .atlas-site {
   position: relative;
@@ -158,24 +168,299 @@
 /*
  * The bar's states by the window's width (lot B, plate 19, `NavStatesB`): unfolded from 1200 px; **short** from 900 to
  * 1200 px — the networks leave the bar (lot B sends them to the footer, which the atlas has not yet); **folded** under
- * 900 px — the Λ alone. The menu lot B opens with a touch on the Λ comes with the site's links (React Router).
+ * 900 px — the Λ alone, a button that opens the site's menu (below).
  */
 @media (width < 1200px) {
-  .atlas-site__rule,
-  .atlas-site__social {
+  .atlas-site > .atlas-site__rule,
+  .atlas-site > .atlas-site__social {
     display: none;
   }
 }
 
+/* `SITE_FOLDED_QUERY` (`components/SiteNav/sitePages.ts`) says the same width: the menu closes when it stops holding. */
 @media (width < 900px) {
   .atlas-site {
     gap: 0;
     padding: 4px;
   }
 
-  .atlas-site__name,
-  .atlas-site__ornament,
-  .atlas-site__pages {
+  .atlas-site > .atlas-site__brand > .atlas-site__mark:not(.atlas-site__toggle),
+  .atlas-site > .atlas-site__brand > .atlas-site__name,
+  .atlas-site > .atlas-site__ornament,
+  .atlas-site > .atlas-site__pages {
     display: none;
   }
+
+  /* The menu replaces the Λ, at the same place (lot B): the bar goes while it is open, its menu shows. */
+  .atlas-site[data-menu='open'] {
+    visibility: hidden;
+  }
+}
+
+/*
+ * The folded bar's Λ is the design system's Button dressed as the Λ's round (`.atlas-site__mark`): shown under 900 px
+ * only, where the Λ alone is the way to the pages. Pressed, it sinks as lot B's `.btn.open`.
+ */
+.atlas-site__toggle.ui-button {
+  --ui-button-height: 40px;
+  --ui-button-padding-inline: 0;
+  --ui-button-border-color: transparent;
+  --ui-button-ring-color: var(--atlas-ink);
+  --ui-button-ring-offset: 5px; /* outside the bar's outer rule, 3 px out */
+
+  display: none;
+  width: 40px;
+}
+
+.atlas-site__toggle.ui-button:active {
+  background: radial-gradient(
+    circle at 50% 75%,
+    var(--atlas-button-pressed-top),
+    var(--atlas-button-pressed-bottom)
+  );
+}
+
+@media (width < 900px) {
+  .atlas-site__toggle.ui-button {
+    display: flex;
+  }
+}
+
+/*
+ * The site's menu (lot B, `NavStatesB` `.frame.menu`, plates 19 and 22): fixed at the top of the window, centred, as
+ * wide as plate 19's box or the window less its margins — the whole width of a phone, as on plate 22. It exists under
+ * 900 px only, where the bar is folded. **It opens out of the Λ** — a fade and a small growth from its top — and closes
+ * the same way, quicker; at once for a reader who asked for less motion. Closed, it stays in the page, hidden and inert,
+ * so it can fade out.
+ */
+.atlas-site__menu,
+.atlas-site__veil {
+  display: none;
+}
+
+@media (width < 900px) {
+  .atlas-site__menu {
+    position: fixed;
+    top: 14px;
+    right: 0;
+    left: 0;
+    z-index: 3;
+    display: block;
+    box-sizing: border-box;
+    width: min(362px, calc(100vw - 28px));
+    margin-inline: auto;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.96);
+    transform-origin: 50% 0;
+    transition:
+      opacity 140ms ease-in,
+      transform 140ms ease-in,
+      visibility 0s linear 140ms;
+  }
+
+  .atlas-site__menu[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      visibility 0s;
+  }
+
+  /* The veil, when the application asks for one: the page darkened under the menu; a press on it closes the menu. */
+  .atlas-site__veil {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    background: rgb(36 19 10 / 35%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 140ms ease-in,
+      visibility 0s linear 140ms;
+  }
+
+  .atlas-site__veil[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 180ms ease-out,
+      visibility 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-site__menu,
+  .atlas-site__menu[data-open='true'],
+  .atlas-site__veil,
+  .atlas-site__veil[data-open='true'] {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The frame never taller than the window less its margins: past that, its body scrolls (`frame.css`) — a phone on its
+   side, a page zoomed to 400 %. */
+.atlas-site__menu-frame {
+  max-height: calc(100dvh - 28px);
+}
+
+/* The frame's border already holds the content off its rules: its body keeps a few pixels only (`--fr-body-padding`,
+   `frame.css`), so the head — the Λ, the name and the × — fits a phone's width (lot B: the name on one line). */
+.atlas-site__menu-frame {
+  --fr-body-padding: 4px 6px;
+}
+
+.atlas-site__menu-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 4px 8px;
+}
+
+.atlas-site__menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* The menu's ×: lot B's small round (`.vbtn`), 28 px drawn, its target 44 px. */
+.atlas-site__close.ui-button {
+  --ui-button-height: 28px;
+  --ui-button-padding-inline: 0;
+  --ui-button-border-color: transparent;
+  --ui-button-ring-color: var(--atlas-ink);
+  --ui-button-ring-offset: 3px;
+
+  position: relative;
+  flex: none;
+  width: 28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule),
+    0 2px 5px rgb(36 19 10 / 50%);
+}
+
+.atlas-site__close.ui-button::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.atlas-site__close.ui-button:active {
+  background: radial-gradient(
+    circle at 50% 75%,
+    var(--atlas-button-pressed-top),
+    var(--atlas-button-pressed-bottom)
+  );
+}
+
+.atlas-site__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--atlas-cream);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * The name on one line, as the bar's (lot B's `.brand .t`), a little tighter than in the bar: our Cinzel is wider than
+ * the plates', and at 0.24em it pushed the × 7 px out of the box on a 414 px phone (measured, 2026-12-02); tighter
+ * still under 400 px (375 px, a common phone, overflowed by 11 px at 0.2em); under 370 px it may wrap, rather than
+ * overflow.
+ */
+.atlas-site__menu-head .atlas-site__name {
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+
+@media (width < 400px) {
+  .atlas-site__menu-head .atlas-site__name {
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (width < 370px) {
+  .atlas-site__menu-head .atlas-site__name {
+    white-space: normal;
+  }
+}
+
+.atlas-site__menu-rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.atlas-site__menu-rule > span {
+  flex: 1;
+  height: 1px;
+  background: var(--atlas-ink);
+}
+
+.atlas-site__menu-pages {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas-site__menu-pages a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--atlas-ink) 25%, transparent);
+  color: var(--atlas-ink);
+  font-family: var(--atlas-font-caps);
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.atlas-site__menu-pages a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.atlas-site__menu-pages a:focus-visible {
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 2px;
+}
+
+.atlas-site__here {
+  font-family: var(--atlas-font-title);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.atlas-site__follow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.atlas-site__follow-label {
+  font-family: var(--atlas-font-title);
+  font-size: 14px;
+  font-style: italic;
 }

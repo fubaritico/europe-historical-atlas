@@ -1,0 +1,5 @@
+<!-- A tile of the « Entrelacs » frame's left edge, repeated down it. The right edge is this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 8" width="15" height="8" fill="#000">
+  <rect x="0" y="0" width="1" height="8" />
+  <rect x="3" y="0" width="1" height="8" />
+</svg>

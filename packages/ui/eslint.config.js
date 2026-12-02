@@ -51,6 +51,7 @@ export default tseslint.config(
           hooks: {
             useCenturyList: 'state',
             useCenturyView: 'derived',
+            useSiteMenu: 'state',
             useLocale: 'context',
             useLocaleStore: 'context',
             useStore: 'store',

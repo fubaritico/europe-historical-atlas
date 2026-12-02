@@ -19,7 +19,7 @@ export interface AtlasInterfaceProps {
  * bottom, it holds the century's selector (ATLAS-522); what opens there later — the frieze (ATLAS-358) — stacks in it
  * below, pushing the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
  * 2026-11-29: « au milieu, dans un cartouche »). **The top row** holds the site's bar, centred (ATLAS-614, the dev,
- * 2026-12-01), on the page « Atlas ». The button bar comes with ATLAS-521.
+ * 2026-12-01), on the page « Atlas »; its menu, folded, with a veil over the map (the dev, 2026-12-02). The button bar comes with ATLAS-521.
  *
  * The layer lets the pointer through to the map where it holds nothing (`interface.css`), so the canvas keeps its
  * gestures under the interface's empty space.
@@ -32,7 +32,7 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
   return (
     <div className="atlas-interface">
       <div className="atlas-interface__top">
-        <SiteNav current="atlas" link={AnchorLink} />
+        <SiteNav current="atlas" link={AnchorLink} veil />
       </div>
       <div className="atlas-interface__centre">
         <LoadingBar side={side} />

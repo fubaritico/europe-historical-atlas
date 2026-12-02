@@ -6,6 +6,8 @@ import type { FramePieces, FrameVariant } from '../frameProps'
  *   edge, as a seal closes a letter, and a dark capsule astride the bottom edge.
  * - **Palmette** — the corner « rectangles emboîtés », three rules, and on the top edge the palmette the dev joined to
  *   them in Illustrator; the button in the footer, the middle column being the palmette's width.
+ * - **Entrelacs** (2026-12-02) — the corner « carrés double », two rules, nothing on the edges and no button: the
+ *   site's menu (`SiteNav`).
  */
 export const FRAME_VARIANTS_PIECES: Readonly<Record<FrameVariant, FramePieces>> = {
   sceau: {
@@ -25,6 +27,16 @@ export const FRAME_VARIANTS_PIECES: Readonly<Record<FrameVariant, FramePieces>> 
     lambdaRing: false,
     lambdaLarge: false,
     bottom: 'pied',
+    buttonTone: 'sombre',
+    lateral: 'aucun',
+  },
+  entrelacs: {
+    corner: 'carres-double',
+    top: '0',
+    lambdaTone: 'sombre',
+    lambdaRing: false,
+    lambdaLarge: false,
+    bottom: '0',
     buttonTone: 'sombre',
     lateral: 'aucun',
   },

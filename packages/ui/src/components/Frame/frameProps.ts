@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /** The corners drawn (`ui/svg/frame/`: a variant's folder, `corner-droit.svg` at the root), Claude Design's `k-` classes. */
-export const FRAME_CORNERS = ['encoches', 'droit', 'emboite'] as const
+export const FRAME_CORNERS = ['encoches', 'droit', 'emboite', 'carres-double'] as const
 
 /**
  * What sits on the middle of the top edge: nothing (the rules run on), the atlas's Λ in a medallion, or the dev's
@@ -19,7 +19,7 @@ export const FRAME_TONES = ['sombre', 'clair'] as const
 export const FRAME_LATERALS = ['aucun', 'losange-filet', 'lame-losange'] as const
 
 /** The frame's named variants — each a whole frame under one name (`utils/frameVariants`). */
-export const FRAME_VARIANTS = ['sceau', 'palmette'] as const
+export const FRAME_VARIANTS = ['sceau', 'palmette', 'entrelacs'] as const
 
 /** A named variant. */
 export type FrameVariant = (typeof FRAME_VARIANTS)[number]

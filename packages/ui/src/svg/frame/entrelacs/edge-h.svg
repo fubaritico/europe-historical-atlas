@@ -1,0 +1,6 @@
+<!-- A tile of the « Entrelacs » frame's top edge, repeated along it: two rules of 1 px, 3 px apart, the outer one on the
+     frame's edge (Claude Design's `k-carres-double`). A mask. The bottom edge is this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 15" width="8" height="15" fill="#000">
+  <rect x="0" y="0" width="8" height="1" />
+  <rect x="0" y="3" width="8" height="1" />
+</svg>

@@ -50,6 +50,9 @@
   --fr-bleed: 3px; /* the paper 3 px past the outer rule (the dev, 2026-11-30) */
 }
 
+/* « Entrelacs » (the dev, 2026-12-02): the corner « carrés double », two rules, nothing on the edges — the site's menu
+   (`SiteNav`). All from its corner, nothing of its own. */
+
 /* — the corners: their drawings and measures, Claude Design's `k-` classes — */
 
 /* Claude Design's « encoches » (planche 41), redrawn: a thin rule and a thick one 3 px apart, a notch of 14 px. */
@@ -74,6 +77,16 @@
   --fr-corner-image: url('../svg/frame/palmette/corner.svg');
   --fr-edge-h-image: url('../svg/frame/palmette/edge-h.svg');
   --fr-edge-v-image: url('../svg/frame/palmette/edge-v.svg');
+}
+
+/* Claude Design's « carrés double » (planche 46): two rules of 1 px, 3 px apart, interlaced in two squares at each corner;
+   15 px square (its 14 px of height made 15, the dev: a corner is square), so the frame sits closer to its content than
+   « Palmette »'s 20; the paper square-cornered. */
+.fr.k-carres-double {
+  --fr-corner: 15px;
+  --fr-corner-image: url('../svg/frame/entrelacs/corner.svg');
+  --fr-edge-h-image: url('../svg/frame/entrelacs/edge-h.svg');
+  --fr-edge-v-image: url('../svg/frame/entrelacs/edge-v.svg');
 }
 
 /* The palmette on the top edge, the dev's drawing (2026-11-30): a piece of 68 × 21 px, its rule ends included, its
@@ -255,8 +268,12 @@
   min-height: 0;
 }
 
-/* A long text scrolls in the body, never past the frame: the Card clips what overflows it. */
+/* A long text scrolls in the body, never past the frame: the Card clips what overflows it. Its padding is the frame's own
+   variable, `--fr-body-padding`, set by a caller on the frame: the Card's variable stays the frame's business; unset,
+   the design system's own value. */
 .fr-body > .ui-card__body {
+  --ui-card-body-padding: var(--fr-body-padding, var(--spacing-4));
+
   overflow: auto;
   min-height: 0;
 }
