@@ -50,7 +50,7 @@ gardée** (« il y a beaucoup de choses qui ont été décidées sur la 1100 …
 peut-être »). Mémoire `cliopatria-metadata-only`.
 
 **CARTO-588** : fait, voir en haut ; sa règle et ce qui est construit sont dans `files/plans/atlas/vassal-lod.md`.
-**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (`HANDOFF-from-fubaritico-ds.md`) ; REPO-542 à
+**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (le `Chat` du DS 0.11, son contrat : `node_modules/@fubaritico/react/dist/components/Chat/README.md`) ; REPO-542 à
 valider par lui ; en haut d'« À faire » : CORE-486, CMS-441, CARTO-336 ; à lui proposer : ATLAS-527.
 
 ## Ce qui reste d'avant, toujours vrai
