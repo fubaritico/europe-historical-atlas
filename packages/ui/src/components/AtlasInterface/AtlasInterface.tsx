@@ -2,7 +2,7 @@ import { CenturySelector } from '../CenturySelector'
 import { LoadingBar } from '../LoadingBar'
 import { SiteNav } from '../SiteNav'
 
-import type { InterfaceSide } from '../../../state/atlasStore'
+import type { InterfaceSide } from '../../state/atlasStore'
 
 /** What the interface needs. */
 export interface AtlasInterfaceProps {

@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // React 19's automatic runtime, as the atlas and the Cartographer.
+    "jsx": "react-jsx"
+  },
+  // `vitest.setup.ts` is test code — it calls `cleanup()` — so it is typed with the suites.
+  "include": ["src", "vitest.setup.ts"]
+}

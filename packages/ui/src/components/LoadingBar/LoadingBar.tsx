@@ -4,7 +4,7 @@ import { Frame } from '../Frame'
 
 import { LoadingBarEnd } from './internal/LoadingBarEnd'
 
-import type { InterfaceSide } from '../../../state/atlasStore'
+import type { InterfaceSide } from '../../state/atlasStore'
 import type { CSSProperties } from 'react'
 
 /** What the bar needs. */
@@ -17,7 +17,7 @@ export interface LoadingBarProps {
  * The loading bar of a map made after the first, **in a cartouche at the middle of the window** (the dev, 2026-11-29:
  * « la barre de chargement, je la verrai bien au milieu, dans un cartouche … avec ce qui se passe au-dessus, le
  * pourcentage, le progrès, toutes les infos qu'il faut »): the step running above, the bar, the percentage under it —
- * what the startup's bar says on its loading screen (`ui/progressOverlay`). Shown only while a map is made; the
+ * what the startup's bar says on its loading screen (the atlas's `src/ui/progressOverlay`). Shown only while a map is made; the
  * startup's bar stays on its own screen (ATLAS-394).
  *
  * **Its own bar, not the design system's** (the dev, same day): it must say what the startup's says, and the

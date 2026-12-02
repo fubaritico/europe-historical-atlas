@@ -1,6 +1,7 @@
 ---
 paths:
   - 'packages/atlas/**'
+  - 'packages/ui/**'
   - 'packages/core/src/pipeline/**'
 ---
 

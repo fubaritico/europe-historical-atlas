@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createAtlasStore } from '../state/atlasStore'
+import { createAtlasStore } from '@europe-historical-atlas/ui/state/atlasStore'
 
 import { bridgeYear } from './yearBridge'
 

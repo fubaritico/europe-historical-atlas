@@ -12,7 +12,7 @@ import { CenturyName } from './internal/CenturyName'
 import { CenturyStatus } from './internal/CenturyStatus'
 import { centuryGestures } from './utils/centuryGestures'
 
-import type { InterfaceSide } from '../../../state/atlasStore'
+import type { InterfaceSide } from '../../state/atlasStore'
 
 /** Where the selector stands on the screen — the list opens away from that edge. */
 export type CenturySelectorPlace = 'top' | 'bottom'

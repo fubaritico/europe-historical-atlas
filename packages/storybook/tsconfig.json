@@ -9,7 +9,7 @@
     // `*.css` and `*.png` imports, which Storybook's Vite resolves.
     "types": ["vite/client"]
   },
-  // The configuration and the stories: there is no `src`, a story package holds nothing else. And the atlas's
-  // declarations of the design system's sheets, which its `ui/styles/sheets` imports by a bare name.
-  "include": [".storybook/**/*", "stories/**/*", "../atlas/src/ui/designSystem.d.ts"]
+  // The configuration and the stories: there is no `src`, a story package holds nothing else. And the interface's
+  // declarations of the design system's sheets, which its `styles/sheets` imports by a bare name.
+  "include": [".storybook/**/*", "stories/**/*", "../ui/src/designSystem.d.ts"]
 }

@@ -1,9 +1,9 @@
 // The atlas's own sheets, in the atlas's order: the design system's tokens and skin, the faces, the atlas's theme and
 // its interface — so a story looks as the interface will once it is laid over the map.
-import '@europe-historical-atlas/atlas/ui/styles/sheets'
+import '@europe-historical-atlas/ui/styles/sheets'
 
-import { LocaleProvider } from '@europe-historical-atlas/atlas/ui/components/LocaleProvider'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+import { LocaleProvider } from '@europe-historical-atlas/ui/components/LocaleProvider'
 
 import {
   DEFAULT_MAP_STILL,

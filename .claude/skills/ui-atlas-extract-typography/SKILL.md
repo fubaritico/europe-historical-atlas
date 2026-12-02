@@ -15,7 +15,7 @@ metadata:
 > the decision is the dev's.
 
 **The outcome**: every text of the atlas's interface set by **a named role** (its family, size, weight, spacing, case),
-the roles read from Claude Design's planches, their values as tokens in `packages/atlas/src/ui/styles/theme.css`, and
+the roles read from Claude Design's planches, their values as tokens in `packages/ui/src/styles/theme.css`, and
 one way to apply a role in React — never a font set by hand in a component's CSS.
 
 ## The flow common to the `ui-atlas-` skills (the dev, 2026-11-30)
@@ -34,7 +34,7 @@ one way to apply a role in React — never a font set by hand in a component's C
 | the planches' HTML and CSS | `files/resources/claude-design/atlas-html/planches-lot-b/*.dc.html` (CSS in `<style>`), lot A in `planches/`, the sources' pages in `pages-sources/` |
 | their renderings, to check on sight | `files/resources/claude-design/atlas-png/` (lot B's boxes: `Europe Historical Atlas — boites-png/`), `ornements/rendus/` |
 | **the extraction** | `files/resources/claude-design/typographie/styles.md` (read it) and `styles.json` (every rule: family, italic, weight, size, line-height, letter-spacing, case, colour, selector, planche) — git-ignored |
-| the faces, served by the atlas | `ui/styles/sheets.ts`: Cinzel 400/600, EB Garamond 400 and italic, IM Fell English 400 and italic (self-hosted, OFL) — tokens `--atlas-font-caps`, `--atlas-font-title`, `--atlas-font-body` in `theme.css` |
+| the faces, served by the atlas | `ui/src/styles/sheets.ts`: Cinzel 400/600, EB Garamond 400 and italic, IM Fell English 400 and italic (self-hosted, OFL) — tokens `--atlas-font-caps`, `--atlas-font-title`, `--atlas-font-body` in `theme.css` |
 | the design system's Typography | `@fubaritico/react` `Typography` (its README in `node_modules/.pnpm/@fubaritico+react@*/…/Typography/README.md`); its CSS `.ui-typography--<variant>` in `@fubaritico/styles` |
 
 ## Extract
@@ -77,7 +77,7 @@ faces only**, `--font-roboto` for the headings and `--font-inter` for the rest (
 - **What holds**: a component of the atlas's own, its variants the roles above, **built on the design system's
   Typography with `variant="inherit"`** — keeping its polymorphism (`as`), `gutterBottom`, `noWrap`, `align` — and an
   atlas class per role whose values are `theme.css` tokens (`--atlas-type-<role>-size`, `-weight`, `-tracking`).
-  Its place: `ui/components/AtlasText/` (name to settle with the dev), its story `Atlas/AtlasText`, a Showcase of every
+  Its place: `ui/src/components/AtlasText/` (name to settle with the dev), its story `Atlas/AtlasText`, a Showcase of every
   role over the stills.
 - **Later, in the design system itself** (the dev's own, `fubaritico-ds`): variants an application may declare — then
   the atlas's component goes. Raise it with him; never edit the design system from here.

@@ -7,7 +7,7 @@ import { CENTURY_RANGE } from '../centuryEntry'
 import { adjacentEntry } from '../utils/adjacentEntry'
 import { centuryEntries } from '../utils/centuryEntries'
 
-import type { InterfaceSide } from '../../../../state/atlasStore'
+import type { InterfaceSide } from '../../../state/atlasStore'
 import type { CenturyView } from '../centuryView'
 
 /**

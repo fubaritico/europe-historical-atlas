@@ -1,4 +1,4 @@
-import { AtlasInterface } from '@europe-historical-atlas/atlas/ui/components/AtlasInterface'
+import { AtlasInterface } from '@europe-historical-atlas/ui/components/AtlasInterface'
 
 import { ATLAS_YEARS, atlasSide } from './atlasSide'
 

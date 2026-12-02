@@ -1,4 +1,4 @@
-import type { InterfaceSide } from '../../../../state/atlasStore'
+import type { InterfaceSide } from '../../../state/atlasStore'
 import type { CenturyEntry } from '../centuryEntry'
 
 /** What a choice needs to know. */

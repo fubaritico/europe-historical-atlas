@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { createAtlasStore, interfaceSideOf } from '../../../state/atlasStore'
+import { createAtlasStore, interfaceSideOf } from '../../state/atlasStore'
 
 import { LoadingBar } from './LoadingBar'
 

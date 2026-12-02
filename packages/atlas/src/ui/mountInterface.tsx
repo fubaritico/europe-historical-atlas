@@ -1,11 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { AtlasInterface } from './components/AtlasInterface'
-import { LocaleProvider } from './components/LocaleProvider'
+import { AtlasInterface } from '@europe-historical-atlas/ui/components/AtlasInterface'
+import { LocaleProvider } from '@europe-historical-atlas/ui/components/LocaleProvider'
 
-import type { AtlasInterfaceProps } from './components/AtlasInterface'
 import type { LocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+import type { AtlasInterfaceProps } from '@europe-historical-atlas/ui/components/AtlasInterface'
 
 /** What the interface is mounted with: what it needs, and the language it speaks. */
 export interface InterfaceMount extends AtlasInterfaceProps {

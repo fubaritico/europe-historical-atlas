@@ -4,7 +4,7 @@ import type { StorybookConfig } from '@storybook/react-vite'
  * Storybook for the atlas's interface (the dev, 2026-11-30: *« chaque composant de l'interface aura sa story
  * indépendante avec showcase, playground »*, and one screen gathering everything, *« la vision la plus proche possible
  * du produit fini »*). The design system's convention (`fubaritico-ds`, `apps/storybook-react`): stories live in this
- * package under `stories/`, not beside the components; the atlas's components are imported through its `exports`.
+ * package under `stories/`, not beside the components; the interface's components are imported through `@europe-historical-atlas/ui`'s `exports`.
  */
 const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.@(ts|tsx)'],

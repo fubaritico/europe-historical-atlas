@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { catalogueMismatches } from '@europe-historical-atlas/core/i18n/catalogue'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 
-import { createAtlasStore, interfaceSideOf } from '../../../state/atlasStore'
+import { createAtlasStore, interfaceSideOf } from '../../state/atlasStore'
 // The interface's own sheet, loaded for real (`vitest.config.ts`, `css.include`): its `pointer-events` decide what a
 // click reaches.
 import '../../styles/interface.css'

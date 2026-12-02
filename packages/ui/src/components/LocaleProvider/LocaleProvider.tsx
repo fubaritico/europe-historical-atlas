@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 
 /** What the provider needs. */
 export interface LocaleProviderProps {
-  /** The language store — built at the composition root. Only the interface follows it today; the map's texts are made once from the language it starts in (`main.ts`). */
+  /** The language store — built at the composition root. Only the interface follows it today; the map's texts are made once from the language it starts in (the atlas's `main.ts`). */
   store: LocaleStore
   /** The application. */
   children: ReactNode
