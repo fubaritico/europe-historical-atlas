@@ -9,16 +9,19 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (01/12, 20 h 20)** — tout est commité et poussé (`9adf2ef4`). **ATLAS-614** (la barre du site)
-attend son œil, en « À valider » : la barre en haut, son rond Λ, ses états courte (< 1 200 px) et pliée (< 900 px) — je
-ne l'ai pas vue en entier à l'écran. **Ensuite, sa demande** : un ticket pour le React Router et l'hébergement (« un serveur
-Express ? Netlify ? »), puis les liens de la barre et le menu de la pastille Λ (lot B, planche 19). **ATLAS-611** reste
-« En cours » pour qu'il juge s'il se ferme ; ses ouverts (sur le ticket) : l'étendard sous « réduire les animations »
-(avec ATLAS-490), pas de bannière au clavier ni au tactile, la bannière qui ne suit pas une caméra bougée sous un pointeur
-immobile ; ATLAS-612 (l'ombre) en « À faire ». **Ensuite, d'avant** : l'`AtlasButton`, puis ATLAS-608. **Plus aucun
-worktree sauf s'il le demande, jamais `pnpm install --force`.** Rhabiller `node_modules` quand ses serveurs sont arrêtés ;
-trois stashes (`git stash list`). REPO-542 et CARTO-588 à valider ; **audit des instructions dû depuis le 30/11**
-(`/doctor prompt-audit`, à lui de le taper).
+**▶ LE CODEUR REPREND ICI (02/12, 20 h 45)** — **ATLAS-615 en cours** (le site autour de l'atlas, plan
+`files/plans/atlas/site-routing.md`). Étape 1 `packages/ui` (`755974c7`) et étape 2 `packages/site` sous React Router 8
+pré-rendu (`8769174e`) **commitées, non poussées par moi** : l'historien voulait les pousser avec sa 1200 (`2b4e2a86`), sur le
+mot du dev — `git ls-remote origin main` pour savoir. **D'abord, lui reposer la question laissée ouverte** (revue A11Y-001,
+**bloquant le déploiement**) : sous 900 px la barre pliée cache les trois pages et le menu du Λ (planche 19) n'existe pas —
+**le menu du Λ d'abord** (ma recommandation) **ou les liens visibles sous 900 px** en attendant. **Puis** l'étape 3 (l'atlas
+construit sous `/atlas/`, un script d'assemblage des deux builds, `_redirects`, la CI) et l'étape 4 (le dev sur une seule
+adresse — le serveur du site renvoyant `/atlas` et les données à celui de l'atlas ; **à prouver d'abord**, repli : deux ports).
+Laissé ouvert, noté au plan § 4b : sortir le store de `ui` (ARCH-003) quand le site importera un composant. **Le design
+system** passe `LinkButton` à `react-router` (notre demande, `fubaritico-ds/files/REQUEST-react-router-8-…`) : à sa
+publication, sa passation à la racine, la lire avant tout, monter la version. **ATLAS-611** reste « En cours » pour qu'il
+juge ; ATLAS-612 en « À faire ». **Plus aucun worktree sauf s'il le demande, jamais `pnpm install --force`** ; un `pnpm
+install` se demande à l'historien (il écrit la base par `cms:batch`) et se fait serveurs arrêtés.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
@@ -50,8 +53,8 @@ gardée** (« il y a beaucoup de choses qui ont été décidées sur la 1100 …
 peut-être »). Mémoire `cliopatria-metadata-only`.
 
 **CARTO-588** : fait, voir en haut ; sa règle et ce qui est construit sont dans `files/plans/atlas/vassal-lod.md`.
-**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (le `Chat` du DS 0.11, son contrat : `node_modules/@fubaritico/react/dist/components/Chat/README.md`) ; REPO-542 à
-valider par lui ; en haut d'« À faire » : CORE-486, CMS-441, CARTO-336 ; à lui proposer : ATLAS-527.
+**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (le `Chat` du DS 0.11, son contrat : `node_modules/@fubaritico/react/dist/components/Chat/README.md`) ; REPO-542 remis en « À faire »
+le 02/12 (ne plus le lui soumettre ; le fermer au premier essai sans lui) ; en haut d'« À faire » : ATLAS-615 en cours, CORE-486, CMS-441 ; à lui proposer : ATLAS-527.
 
 ## Ce qui reste d'avant, toujours vrai
 
@@ -119,8 +122,8 @@ three.js et le Cartographe émet le même, au même hash — vérifié par la CI
 
 **Dernier contrôle des versions** : 2026-11-06 — 35 à jour proposées (8 alertes de sécurité, toutes dans le CMS), 0
 montées, rapport `files/versions/2026-11-06.md`. **Fait le 17/11 (CMS-468)** : Next 16.4.6 et le kit MCP forcé en 1.32.0 ; il reste 3 alertes (zod, minimatch, esbuild).
-**Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **23/11**, ses six corrections appliquées avec son accord le jour même (rapport `files/prompt-audit-2026-11-23.md` ;
-laissé ouvert : les `allowed-tools` de `/repo-version-manager`, et les signalements de fin de rapport) ; **le suivant est dû le 30/11**.
+**Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
+`e971d712` ; ses points laissés à son arbitrage y sont) ; **le suivant est dû le 09/12**.
 
 **Trois faits de structure à ne pas re-découvrir** : _flat config n'a aucune cascade_, donc la config d'un
 paquet **réimporte** la racine et ESLint résout **une** config depuis le **répertoire courant** — d'où un
