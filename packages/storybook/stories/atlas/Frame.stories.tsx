@@ -65,8 +65,9 @@ function renderFrame(args: FrameArgs) {
 }
 
 /**
- * The frame of the atlas's windows (`ui/components/Frame`): the dev's 15-slice, its named variants « Sceau » and
- * « Palmette », the design system's Card inside and its Button as the capsule. Over the still of the map chosen in the
+ * The frame of the atlas's windows (`ui/components/Frame`): the dev's 15-slice, its named variants « Sceau »,
+ * « Palmette » and « Entrelacs » (the site's menu, no button), the design system's Card inside and its Button as the
+ * capsule. Over the still of the map chosen in the
  * toolbar.
  */
 const meta = {

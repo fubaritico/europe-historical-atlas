@@ -65,6 +65,18 @@ describe('Frame', () => {
       expect(button.closest('.fr-mark-piece')).toBeNull()
     })
 
+    it('dresses « Entrelacs » with its corner alone: nothing on its edges, no button even when one is handed', () => {
+      const { container } = render(
+        <Frame variant="entrelacs" title="Aide" action={{ label: 'Fermer', onAction: vi.fn() }} />
+      )
+      expect(windowNamed('Aide').className.split(' ')).toEqual(
+        expect.arrayContaining(['v-entrelacs', 'k-carres-double', 't-0'])
+      )
+      expect(container.querySelector('.atlas-logo')).toBeNull()
+      expect(container.querySelector('.fr-mark-piece')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull()
+    })
+
     it('replaces the variant’s pieces by the ones handed, and drops the variant’s own class', () => {
       const pieces: FramePieces = {
         ...FRAME_VARIANTS_PIECES.sceau,
@@ -144,7 +156,7 @@ describe('Frame', () => {
   // L4: N/A — nothing asynchronous, nothing read from outside the props.
 
   describe('edge cases', () => {
-    it.each(['sceau', 'palmette'] as const)(
+    it.each(['sceau', 'palmette', 'entrelacs'] as const)(
       'draws no button at all without an action — %s',
       (variant) => {
         render(<Frame variant={variant} title="Aide" />)

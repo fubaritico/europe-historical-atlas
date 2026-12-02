@@ -12,6 +12,10 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `atlas`, `sources`, `about` — The three pages of the site.
  * - `social` — The social networks' group.
  * - `facebook`, `x`, `instagram` — The three round buttons' names.
+ * - `menu` — The folded bar's Λ, which opens the site's menu.
+ * - `close` — The menu's round ×.
+ * - `here` — Beside the page the reader is on, in the menu (lot B: « vous êtes ici »).
+ * - `follow` — Before the networks, at the foot of the menu.
  */
 export type SiteNavMessageKey = keyof typeof en
 

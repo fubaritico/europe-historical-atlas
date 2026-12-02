@@ -1,3 +1,4 @@
+import type { SocialNetwork } from './internal/SocialButton'
 import type { ComponentType, ReactNode } from 'react'
 
 /** The site's three pages. */
@@ -5,6 +6,15 @@ export type SitePage = 'atlas' | 'sources' | 'about'
 
 /** The pages, in the bar's order. */
 export const SITE_PAGES: readonly SitePage[] = ['atlas', 'sources', 'about']
+
+/**
+ * When the bar is folded to its Λ and its menu exists — the width `site.css` folds it at, the two kept in step by hand
+ * (a stylesheet cannot read it). Read by the menu, which closes when the window widens past it.
+ */
+export const SITE_FOLDED_QUERY = '(width < 900px)'
+
+/** The networks, in the bar's and the menu's order. */
+export const SITE_NETWORKS: readonly SocialNetwork[] = ['facebook', 'x', 'instagram']
 
 /**
  * Where each page lives (ATLAS-615, `files/plans/atlas/site-routing.md` § 1). « Atlas » is the page that presents the

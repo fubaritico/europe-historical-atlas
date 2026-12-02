@@ -123,8 +123,9 @@ component**: until then nothing outside the atlas loads the store module (a modu
 **Before the site is published (review A11Y-001, 2026-12-02)**: under 900 px the bar folds to its Λ and hides the
 three pages (`site.css`, ATLAS-614's folded state), and the menu the Λ opens (lot B, plate 19) is not built — on a
 phone, or a desktop zoomed to 400 %, the site's pages cannot be reached. Harmless while the pages were words; now
-they are links. **Blocking for step 3's deploy**: the Λ menu first (the next ticket the dev named), or the links kept
-visible under 900 px until it exists — his call.
+they are links. **Blocking for step 3's deploy** — **closed on 2026-12-02**: the Λ menu first (the dev's call), built
+the same evening — the folded Λ a button opening the site's menu in its place, framed by the frame « Entrelacs », a veil
+over the map and none on the site's pages (`ui/components/SiteNav`, `SiteMenu`, `useSiteMenu`).
 
 ## 4c. The Cartographer and the CMS online — later, the same rule (asked by the dev, 2026-12-02)
 

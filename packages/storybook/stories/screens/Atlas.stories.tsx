@@ -1,3 +1,5 @@
+import { userEvent, within } from 'storybook/test'
+
 import { INTERFACE_ARGS, INTERFACE_ARG_TYPES, renderInterface } from '../support/interfaceStory'
 
 import type { InterfaceArgs } from '../support/interfaceStory'
@@ -27,3 +29,11 @@ export const Screen: Story = {}
 
 /** The screen while the next century's map is made. */
 export const WhileLoading: Story = { args: { loading: true, percent: 55 } }
+
+/** The screen at a phone's width, the site's menu open over a veil (plate 22) — what the folded Λ opens. */
+export const PhoneMenuOpen: Story = {
+  globals: { viewport: { value: 'mobile2', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: /menu/i }))
+  },
+}
