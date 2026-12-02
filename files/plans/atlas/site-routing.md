@@ -1,0 +1,104 @@
+# The site and its routes — the atlas becomes one page of a site
+
+> Asked by the dev on 2026-12-02: React Router or Next, micro-frontends or not, and where it is hosted — after the
+> site bar (ATLAS-614) gave the atlas links to pages that do not exist yet. **Approach validated by the dev on 2026-12-02** (R-1 to R-4; R-5 and R-6 still open, § 5).
+
+## 1. The pages — the inventory, from Claude Design's lot B
+
+| path (proposed) | what | plates | content | rendered |
+| --- | --- | --- | --- | --- |
+| `/` | **the Atlas page**: what the map shows, the legend, what it does not show yet, « Ouvrir l'atlas » | 16 | text + a still of the map | static |
+| `/atlas` | **the map itself**, full screen — the three.js canvas and its interface | 2, 6, 14, 15, 21–32 | the map | client only |
+| `/atlas/:year` | the same map opened on a year; a share link carries the view (s16, no plate yet) | — | — | client only |
+| `/sources` | the stack of dates — every year drawn and what it rests on | 17, 26 | the content export | static |
+| `/sources/:year` | the page of a year (1100: its works, its readings) | 36, 37 | the content export | static, one page per year |
+| `/sources/oeuvre/:slug` | the page of a work (Šišić 1925) | 38, 39 | the content export | static, one page per work |
+| `/a-propos` | about | 18 | text | static |
+| **later** | the contribution (accounts), the Cartographer online | — | the CMS (CMS-228, REPO-533) | **another application**, not this site |
+
+Two kinds of page, and the whole choice follows from them: **text pages built from our files**, which want to be read
+fast and found by a search engine (the sourced mass is what sets the atlas apart — memory
+`the-difference-is-sourced-mass`), and **one heavy client page**, the map, which no server can render.
+
+## 2. The options
+
+| | what it costs | what it gives | verdict |
+| --- | --- | --- | --- |
+| **Next** (App Router, `output: 'export'`) | leaving Vite for the atlas: the worker chunk shared with the Cartographer at the same hash (checked by the CI) is a Vite build; the atlas's `vite.config`, its bake steps, its dev server serving baked years (ATLAS-598) all move | static pages, file routing | **no** — it rebuilds the build for what React Router gives on Vite. Next stays where it already is: the CMS (Payload) |
+| **React Router, framework mode**, `ssr: false` + `prerender` | its Vite plugin and `react-router.config.ts`; the atlas's entry becomes a route | the text pages pre-rendered to HTML at the build, the rest an SPA fallback; one code chunk per route (automatic in this mode); **still a static site** | **recommended for the site's pages** (§ 2b) |
+| React Router, data mode (`createBrowserRouter`) | least change | routes and lazy loading; **no pre-rendering** — every page is blank until its JavaScript runs | second best: fine for the map, poor for the sources |
+| Two pages (Vite multi-page): the site in one entry, the atlas untouched in another | nothing in the atlas moves | the atlas exactly as today | **recommended since the dev's objection** (§ 2b), with React Router for the site's entry; leaving the map reloads it |
+| **Micro-frontends** (Module Federation) | one React shared at runtime across bundles, versions aligned by hand, a remote that fails to load is a new error case (`rules/error-handling.md`) | separate deploys for separate teams | **no** — one developer, one deploy, one design system. The « progressive loading » it promises is the per-route chunk of React Router: the text pages never download three.js, the map downloads it when opened |
+
+**Hosting: Netlify stays.** A static site needs no server — no Express. The fallback is one line of `_redirects`
+(`/* /__spa-fallback.html 200`, from React Router's docs). A server arrives only with the CMS online, and it is the
+CMS's (Payload on Next), on its own address.
+
+**Which version**: the docs now show React Router **8.5.3** as latest; the design system's `LinkButton` declares
+`react-router-dom >= 7` as its peer. **Start on the latest 7 (7.18.7)**, the one the design system is written against;
+8 is a later bump, checked with `/repo-version-manager`. Every API above is to be re-read in its source (`/opensrc`)
+before the first line — read in the docs on 2026-12-02, not from memory: `ssr: false` with a `prerender` list or
+function, the fallback file `__spa-fallback.html` when `/` is pre-rendered, no `loader` on a route that is not
+pre-rendered (a `clientLoader` instead), automatic code splitting per route.
+
+## 2b. The dev's objection, 2026-12-02 — and the recommendation it changes
+
+> _« La page de l'Atlas, elle n'est pas full React. C'est ça qu'il ne faut pas oublier »_ — why he had thought of
+> Express: the atlas is a three.js canvas with a React interface beside it, not a React page.
+
+He is right, and it moves the recommendation to **two documents**: the atlas stays its own HTML page, its own Vite
+build, its `main.ts` untouched; the site's pages are a React Router application (framework mode, pre-rendered) in a
+package of their own (`packages/site`). **No Express for that**: what a server would do — send `/atlas/…` one HTML
+file and the rest another — Netlify does with two lines of `_redirects`, both builds laid in one deploy folder. A
+server would add a process to host, pay for and secure, in a public repository, for no page that needs one.
+
+| | one application (§ 3) | **two documents (recommended now)** |
+| --- | --- | --- |
+| the atlas | hosted by a route; `architecture.md`'s « beside, never around » changes | **untouched** |
+| atlas → Sources → atlas | instant, if kept alive | the map starts again (the files from the cache; the startup measured at ~2.2 s plus the relief) |
+| the site bar | one component | the same component (`ui/components/SiteNav`) in both, its links plain `<a href>` |
+| three.js on the text pages | absent (per-route chunk) | absent (another build) |
+| risk to what works | the composition root under React, StrictMode, keep-alive | **none to the atlas** |
+
+The cost is the reload on the way back to the map. If it is felt, the one-application path (§ 3) stays open, and the
+site's pages do not change for it.
+
+## 3. The one-application path — kept for reference
+
+The map is built today by `main.ts`, the composition root, which mounts the React interface **beside** the canvas
+(architecture, 2026-11-24: « a root mounted beside the canvas, never around it »). Under a router, the router is the
+root: **the atlas's route hosts a `<div>` and calls the composition root on it in an effect** — the canvas is still
+never a React component, React only owns the box it lives in. That is a change to a decided line of
+`rules/architecture.md`, so it is his.
+
+Then **leaving `/atlas` for `/sources` and coming back**: two ways, and they are not equivalent.
+
+- **Keep the map alive** — mounted once, hidden, its frame loop stopped while away. Coming back is instant; the GPU
+  memory (a year weighs 54 to 84 MB, `known-issues/atlas.md`) stays held while the reader reads a source page.
+- **Tear it down** — every `dispose()` already exists; coming back costs the startup again (2.2 s of fills and borders
+  measured, plus the relief), the files from the browser's cache.
+
+Recommended: **keep it alive** — the reader goes back and forth between a year's map and its sources, and a reload
+each time would be the slowness the atlas is built against. A StrictMode double effect must not build two maps (memory
+`strictmode-one-shot-holds-the-promise`).
+
+## 4. The order, ticket by ticket
+
+1. **The shell** (ATLAS-615): `packages/site` with React Router (7, framework mode, `ssr: false`), its root layout with the site
+   bar (ATLAS-614, shared with the atlas); the atlas built under `/atlas/`, untouched; one deploy folder holding both
+   and its `_redirects`. Proof: the map served as today at `/atlas`, the site at `/`, three.js absent from the site.
+2. **The text pages** (ATLAS-616): `/` and `/a-propos`, pre-rendered, from plates 16 and 18.
+3. **The sources** (ATLAS-617): `/sources`, `/sources/:year`, `/sources/oeuvre/:slug`, pre-rendered from the content export
+   (the `prerender` function lists the years and the works).
+4. **The share link** (s16, ATLAS-618): the year and the view in the URL of `/atlas/:year`.
+
+## 5. Decisions
+
+| # | decision | proposed | by |
+| --- | --- | --- | --- |
+| R-1 | React Router, not Next; no micro-frontends | yes | the dev, 2026-12-02 |
+| R-2 | framework mode with pre-rendering, not data mode | yes | the dev, 2026-12-02 |
+| R-3 | two documents: the atlas its own page, untouched; the site a React Router app in `packages/site` (§ 2b) | yes | the dev, 2026-12-02 |
+| R-4 | no Express: Netlify's `_redirects` send each path to its document | yes | the dev, 2026-12-02 |
+| R-5 | the paths, in French (`/a-propos`, `/sources/oeuvre/…`) — and the language in the path or not (ATLAS-266) | French, no prefix until ATLAS-266 | proposed, not decided |
+| R-6 | `/` is the Atlas page, the map at `/atlas` (plate 16's « Ouvrir l'atlas ») — or the map at `/` | the page at `/` | proposed, not decided |
