@@ -25,17 +25,17 @@ catalogs:
       specifier: ^5.3.0
       version: 5.3.0
     '@fubaritico/behaviors':
-      specifier: ^0.10.0
-      version: 0.10.0
+      specifier: ^0.11.0
+      version: 0.11.0
     '@fubaritico/react':
-      specifier: ^0.10.0
-      version: 0.10.0
+      specifier: ^0.11.0
+      version: 0.11.0
     '@fubaritico/styles':
-      specifier: ^0.10.0
-      version: 0.10.0
+      specifier: ^0.11.0
+      version: 0.11.0
     '@fubaritico/tokens':
-      specifier: ^0.10.0
-      version: 0.10.0
+      specifier: ^0.11.0
+      version: 0.11.0
     '@storybook/addon-docs':
       specifier: 10.6.2
       version: 10.6.2
@@ -256,13 +256,13 @@ importers:
         version: 5.3.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.10.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.10.0(@fubaritico/tokens@0.10.0)
+        version: 0.11.0(@fubaritico/tokens@0.11.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.10.0
+        version: 0.11.0
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -356,16 +356,16 @@ importers:
         version: link:../core
       '@fubaritico/behaviors':
         specifier: 'catalog:'
-        version: 0.10.0
+        version: 0.11.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.10.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.10.0(@fubaritico/tokens@0.10.0)
+        version: 0.11.0(@fubaritico/tokens@0.11.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.10.0
+        version: 0.11.0
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -444,13 +444,13 @@ importers:
         version: link:../core
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.10.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.10.0(@fubaritico/tokens@0.10.0)
+        version: 0.11.0(@fubaritico/tokens@0.11.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.10.0
+        version: 0.11.0
       '@payloadcms/db-sqlite':
         specifier: 3.92.0
         version: 3.92.0(payload@3.92.0(graphql@16.14.2)(typescript@5.7.3))
@@ -1507,32 +1507,27 @@ packages:
   '@fontsource/im-fell-english@5.3.0':
     resolution: {integrity: sha512-FcgdWfY9WeUM2gQkfmwhn4Ed9LVtlll8LSSZvHfbsUrnHK5tHHnGg6BgwAfHogp52adU3eE89J/3B52qV3b+Vw==}
 
-  '@fubaritico/behaviors@0.10.0':
-    resolution: {integrity: sha512-bQDBtQ6U86kodsqQGqTcAkTu6Qk1t97mFjn30KZBoQXDIypmAeFqX5UvUsYtu73keDA8TrfdzQJpGt6CYj4jaA==, tarball: https://npm.pkg.github.com/download/@fubaritico/behaviors/0.10.0/1046454ba285515ff91bda06ee88a7b5cc069626}
+  '@fubaritico/behaviors@0.11.0':
+    resolution: {integrity: sha512-7K8pNbgt/UiTGSSMVNE+wQ0xgNCFtT6siS/RlJHBBoo+6lm/Wo+gfKVxZ3CPj8fOuomjJnqZ+qH/66HgyASIsA==, tarball: https://npm.pkg.github.com/download/@fubaritico/behaviors/0.11.0/a41f729807221331f9b2c7f3dd86fc0f13d6baa2}
 
-  '@fubaritico/react@0.10.0':
-    resolution: {integrity: sha512-0A6/uf6CAMmXZAVnj5ONmltRDHP2kMfTTZBOVMuEsEKo68wRHSvTKCQ3H4Wu6j92Dc0PgkhYQN1LS7cqfirytQ==, tarball: https://npm.pkg.github.com/download/@fubaritico/react/0.10.0/9f2441e605b608e1de723d6920afb4f610071e24}
+  '@fubaritico/react@0.11.0':
+    resolution: {integrity: sha512-UMycoP5uQJzO/nit9g94nw0L2EQ9b9/n5V3dy5Q8ir+2EdwrChsKsE++tHvgExJwaDITWx4MfGzHOWglil8cNw==, tarball: https://npm.pkg.github.com/download/@fubaritico/react/0.11.0/57ca6224d77e6d7649fbe81d2a13a1e341d52b32}
     peerDependencies:
       next: '>=14'
       react: '>=19'
       react-dom: '>=19'
       react-router-dom: '>=7'
-    peerDependenciesMeta:
-      next:
-        optional: true
-      react-router-dom:
-        optional: true
 
-  '@fubaritico/styles@0.10.0':
-    resolution: {integrity: sha512-Cufrx7d/LnEiFxkZOjRAgkxlbLUuc7aSKXYzA4GQ6ATLGWTWYS8KnZkBoyENpnhJxbVNfqq+JicJrUvPtnlswg==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.10.0/96b6410bd8266a8268a72dc5995edf9474bb7923}
+  '@fubaritico/styles@0.11.0':
+    resolution: {integrity: sha512-+87vgHAEnRl/pqQNuZa+0K0khT0LPnviUZV3bDgSiUlMN1urunD2EnmMpvpw2CvHXkYw8QywtjFWs7hQdELQfA==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.11.0/810fe49f1c65c8726ffdd391b219308fae490886}
     peerDependencies:
-      '@fubaritico/tokens': 0.10.0
+      '@fubaritico/tokens': 0.11.0
 
-  '@fubaritico/tokens@0.10.0':
-    resolution: {integrity: sha512-eN+E7fhCESHfOtSas/zTHFiI3J63Wrxi0Ah3GtQNso5f5zYLmT3LOY8EkrwhK+0MYXy2HbKb6VY9OugXVtzjMw==, tarball: https://npm.pkg.github.com/download/@fubaritico/tokens/0.10.0/8083c5cd2a12244ea801e2c068ad43396bdd40f0}
+  '@fubaritico/tokens@0.11.0':
+    resolution: {integrity: sha512-y0Yqqv2Aknzk/0nijZcHBhoNvTIUJPCdkxEp8Hdi3YmwiTyTulSzzpEIMAZY7PN/1WtrygXfAgga5Vp/WnqHBA==, tarball: https://npm.pkg.github.com/download/@fubaritico/tokens/0.11.0/834dbc2fbd7e1911c79c2822687f0bc60e89264a}
 
-  '@fubaritico/variants@0.10.0':
-    resolution: {integrity: sha512-/RWrtlLWt6sVjb76r4SdRAGsJI9zdrhTTmnUm5m+VrbuWWKi5vR76YrWPZ5z5P/UDG80vX0bysoFdf7Srhbh0g==, tarball: https://npm.pkg.github.com/download/@fubaritico/variants/0.10.0/812b0a3f737c96a6da1ae0edc2b93b0702846c33}
+  '@fubaritico/variants@0.11.0':
+    resolution: {integrity: sha512-5FCX22gS2mkzXPJQ7R2/D46uHnyX6DutuYQzKRDSQXRhX8CazToYuKZzTTEtarEARdOoRtxFB1edQoPmyMB6Aw==, tarball: https://npm.pkg.github.com/download/@fubaritico/variants/0.11.0/c79dd33557a8b37481b7595a75545d8a0ac05871}
 
   '@heroicons/react@2.2.0':
     resolution: {integrity: sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ==}
@@ -6008,29 +6003,28 @@ snapshots:
 
   '@fontsource/im-fell-english@5.3.0': {}
 
-  '@fubaritico/behaviors@0.10.0': {}
+  '@fubaritico/behaviors@0.11.0': {}
 
-  '@fubaritico/react@0.10.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@fubaritico/react@0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@fubaritico/behaviors': 0.10.0
-      '@fubaritico/variants': 0.10.0
+      '@fubaritico/behaviors': 0.11.0
+      '@fubaritico/variants': 0.11.0
       '@heroicons/react': 2.2.0(react@19.3.0)
       '@tanstack/react-table': 8.21.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tanstack/react-virtual': 3.14.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       clsx: 2.1.1
       html-entities: 2.6.0
+      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-    optionalDependencies:
-      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
 
-  '@fubaritico/styles@0.10.0(@fubaritico/tokens@0.10.0)':
+  '@fubaritico/styles@0.11.0(@fubaritico/tokens@0.11.0)':
     dependencies:
-      '@fubaritico/tokens': 0.10.0
+      '@fubaritico/tokens': 0.11.0
 
-  '@fubaritico/tokens@0.10.0': {}
+  '@fubaritico/tokens@0.11.0': {}
 
-  '@fubaritico/variants@0.10.0':
+  '@fubaritico/variants@0.11.0':
     dependencies:
       class-variance-authority: 0.7.1
 

@@ -42,11 +42,11 @@ catalog:
   '@fontsource/eb-garamond': ^5.3.0
   '@fontsource/im-fell-english': ^5.3.0
 
-  # Design system — fubaritico-ds, from GitHub Packages; the Cartographer and the CMS on one version
-  '@fubaritico/behaviors': ^0.10.0
-  '@fubaritico/react': ^0.10.0
-  '@fubaritico/styles': ^0.10.0
-  '@fubaritico/tokens': ^0.10.0
+  # Design system — fubaritico-ds, from GitHub Packages; the atlas, the Cartographer and the CMS on one version
+  '@fubaritico/behaviors': ^0.11.0
+  '@fubaritico/react': ^0.11.0
+  '@fubaritico/styles': ^0.11.0
+  '@fubaritico/tokens': ^0.11.0
   # Class names joined by condition — the design system's own (it ships it), so one copy in the tree (2026-11-30)
   clsx: ^2.1.1
 
