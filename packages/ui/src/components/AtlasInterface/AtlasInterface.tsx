@@ -1,3 +1,4 @@
+import { AnchorLink } from '../AnchorLink'
 import { CenturySelector } from '../CenturySelector'
 import { LoadingBar } from '../LoadingBar'
 import { SiteNav } from '../SiteNav'
@@ -31,7 +32,7 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
   return (
     <div className="atlas-interface">
       <div className="atlas-interface__top">
-        <SiteNav current="atlas" />
+        <SiteNav current="atlas" link={AnchorLink} />
       </div>
       <div className="atlas-interface__centre">
         <LoadingBar side={side} />

@@ -34,12 +34,16 @@ fast and found by a search engine (the sourced mass is what sets the atlas apart
 (`/* /__spa-fallback.html 200`, from React Router's docs). A server arrives only with the CMS online, and it is the
 CMS's (Payload on Next), on its own address.
 
-**Which version**: the docs now show React Router **8.5.3** as latest; the design system's `LinkButton` declares
-`react-router-dom >= 7` as its peer. **Start on the latest 7 (7.18.7)**, the one the design system is written against;
-8 is a later bump, checked with `/repo-version-manager`. Every API above is to be re-read in its source (`/opensrc`)
-before the first line — read in the docs on 2026-12-02, not from memory: `ssr: false` with a `prerender` list or
-function, the fallback file `__spa-fallback.html` when `/` is pre-rendered, no `loader` on a route that is not
-pre-rendered (a `clientLoader` instead), automatic code splitting per route.
+**Which version: React Router 8.5.3** (the dev, 2026-12-02: _« pars sur la 8 »_). Read in the npm registry that day:
+8 asks Node ≥ 22.22, React ≥ 19.2.7, Vite 7 or 8, TypeScript 5 to 7 — all met (Node 24, React 19.3, Vite 8.3,
+TypeScript 5). **In 8, `react-router-dom` is gone** (its last version is 7.18.7): everything is `react-router`. The
+design system's `LinkButton` imports `react-router-dom`, so in an application on 8 it would bring a second router of
+version 7, whose `Link` never sees the site's — the atlas does not use it (`SiteNav` is handed the site's link), and the
+design system is asked to move to `react-router`
+(`fubaritico-ds/files/REQUEST-react-router-8-from-europe-historical-atlas.md`, the dev's call). Every API is re-read in
+8's own docs and installed source before the first line, never from a memory of 7: `ssr: false` with a `prerender`
+list or function, the fallback file `__spa-fallback.html` when `/` is pre-rendered, no `loader` on a route that is not
+pre-rendered (a `clientLoader` instead), code split per route.
 
 ## 2b. The dev's objection, 2026-12-02 — and the recommendation it changes
 
@@ -84,7 +88,7 @@ each time would be the slowness the atlas is built against. A StrictMode double 
 
 ## 4. The order, ticket by ticket
 
-1. **The shell** (ATLAS-615): `packages/site` with React Router (7, framework mode, `ssr: false`), its root layout with the site
+1. **The shell** (ATLAS-615): `packages/site` with React Router (8, framework mode, `ssr: false`), its root layout with the site
    bar (ATLAS-614, shared with the atlas); the atlas built under `/atlas/`, untouched; one deploy folder holding both
    and its `_redirects`. Proof: the map served as today at `/atlas`, the site at `/`, three.js absent from the site.
 2. **The text pages** (ATLAS-616): `/` and `/a-propos`, pre-rendered, from plates 16 and 18.
@@ -116,6 +120,12 @@ map). The components read only its `InterfaceSide`. Splitting it — the contrac
 the atlas, a test double in `ui` for the suites and the stories — is worth doing **when the site first imports a
 component**: until then nothing outside the atlas loads the store module (a module is bundled only when imported).
 
+**Before the site is published (review A11Y-001, 2026-12-02)**: under 900 px the bar folds to its Λ and hides the
+three pages (`site.css`, ATLAS-614's folded state), and the menu the Λ opens (lot B, plate 19) is not built — on a
+phone, or a desktop zoomed to 400 %, the site's pages cannot be reached. Harmless while the pages were words; now
+they are links. **Blocking for step 3's deploy**: the Λ menu first (the next ticket the dev named), or the links kept
+visible under 900 px until it exists — his call.
+
 ## 4c. The Cartographer and the CMS online — later, the same rule (asked by the dev, 2026-12-02)
 
 **The site's router owns the reading pages only. Each tool is its own document or its own server, reached by a plain
@@ -140,7 +150,8 @@ link.**
 | # | decision | proposed | by |
 | --- | --- | --- | --- |
 | R-1 | React Router, not Next; no micro-frontends | yes | the dev, 2026-12-02 |
-| R-2 | framework mode with pre-rendering, not data mode | yes | the dev, 2026-12-02 |
+| R-2 | framework mode with pre-rendering, not data mode; SSR stays a switch for later (`ssr: true` + Netlify's adapter) | yes | the dev, 2026-12-02 |
+| R-7 | React Router 8, the design system asked to move `LinkButton` to `react-router` | yes | the dev, 2026-12-02 |
 | R-3 | two documents: the atlas its own page, untouched; the site a React Router app in `packages/site` (§ 2b) | yes | the dev, 2026-12-02 |
 | R-4 | no Express: Netlify's `_redirects` send each path to its document | yes | the dev, 2026-12-02 |
 | R-5 | the paths, in French (`/a-propos`, `/sources/oeuvre/…`) — and the language in the path or not (ATLAS-266) | French, no prefix until ATLAS-266 | proposed, not decided |

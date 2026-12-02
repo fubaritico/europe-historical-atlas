@@ -1,0 +1,14 @@
+import { index, route } from '@react-router/dev/routes'
+
+import type { RouteConfig } from '@react-router/dev/routes'
+
+/**
+ * The site's pages, at the paths of the site's bar (`@europe-historical-atlas/ui`'s `SITE_PATHS`; `routes.test.ts` holds
+ * the two in step — this file is read by React Router's build in Node, so it names the paths rather than import the
+ * interface). The map is no route: it is the atlas's own page, at `/atlas`.
+ */
+export default [
+  index('routes/home.tsx'),
+  route('sources', 'routes/sources.tsx'),
+  route('a-propos', 'routes/about.tsx'),
+] satisfies RouteConfig

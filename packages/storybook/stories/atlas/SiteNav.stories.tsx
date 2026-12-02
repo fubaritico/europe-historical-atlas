@@ -1,3 +1,4 @@
+import { AnchorLink } from '@europe-historical-atlas/ui/components/AnchorLink'
 import { SiteNav } from '@europe-historical-atlas/ui/components/SiteNav'
 
 import type { SitePage } from '@europe-historical-atlas/ui/components/SiteNav'
@@ -11,7 +12,8 @@ interface SiteNavArgs {
 
 /**
  * The site's bar (ATLAS-614), lot B's « barre du site » unfolded (plate 19): the atlas's Λ and name, an ornament, the
- * three pages — the one the reader is on underlined —, a rule, the three networks. No link yet.
+ * three pages, links — the one the reader is on underlined —, a rule, the three networks. Its links are plain here,
+ * as on the atlas's page (`AnchorLink`); the site hands it the router's.
  */
 const meta = {
   title: 'Atlas/SiteNav',
@@ -20,7 +22,7 @@ const meta = {
     current: { control: 'inline-radio', options: ['atlas', 'sources', 'about'] },
   },
   args: { current: 'atlas' },
-  render: (args) => <SiteNav {...args} />,
+  render: (args) => <SiteNav {...args} link={AnchorLink} />,
 } satisfies Meta<SiteNavArgs>
 
 export default meta
@@ -36,9 +38,9 @@ export const Showcase: Story = {
     <div
       style={{ display: 'flex', flexDirection: 'column', gap: '2rem', alignItems: 'flex-start' }}
     >
-      <SiteNav current="atlas" />
-      <SiteNav current="sources" />
-      <SiteNav current="about" />
+      <SiteNav current="atlas" link={AnchorLink} />
+      <SiteNav current="sources" link={AnchorLink} />
+      <SiteNav current="about" link={AnchorLink} />
     </div>
   ),
 }

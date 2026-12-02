@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    // React 19's automatic runtime, as every React package here.
+    "jsx": "react-jsx",
+    // React Router's generated types for each route (`react-router typegen`, written under `.react-router/types`) read
+    // as if they sat beside the routes.
+    "rootDirs": [".", "./.react-router/types"],
+    "types": ["node", "vite/client"]
+  },
+  // The configs are TypeScript the build reads; the interface's declarations of the design system's sheets come with
+  // its source, which this package type-checks through its imports.
+  "include": [
+    "src",
+    "react-router.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    ".react-router/types/**/*",
+    "../ui/src/designSystem.d.ts"
+  ]
+}

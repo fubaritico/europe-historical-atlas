@@ -5,7 +5,7 @@
  *   .atlas-site__brand             the Λ and the name; `.atlas-site__mark` the Λ in its round
  *   .atlas-site__name              the name in spaced capitals; its plain spelling in `.atlas-visually-hidden`
  *   .atlas-site__ornament          the small drawing between the name and the pages
- *   .atlas-site__pages             the three pages; [aria-current='page'] the one the reader is on, underlined
+ *   .atlas-site__pages             the three pages, each a link; [aria-current='page'] the one the reader is on, underlined
  *   .atlas-site__rule              the rule upright before the networks
  *   .atlas-site__social            the networks; `.atlas-site__social-button` each round button
  */
@@ -91,13 +91,21 @@
   letter-spacing: 0.2em;
 }
 
-.atlas-site__pages li {
+.atlas-site__pages a {
+  display: block;
   padding: 6px 2px;
   border-bottom: 1px solid transparent;
+  color: inherit;
+  text-decoration: none;
 }
 
-.atlas-site__pages li[aria-current='page'] {
+.atlas-site__pages a[aria-current='page'] {
   border-bottom-color: var(--atlas-ink);
+}
+
+.atlas-site__pages a:focus-visible {
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 2px;
 }
 
 .atlas-site__rule {
