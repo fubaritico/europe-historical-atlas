@@ -77,7 +77,7 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   le nôtre ne le pose pas — sans effet tant que le CMS est local et à lui seul. **Sévérité : à savoir.**
 - **Depuis le 13/11, son serveur du CMS n'écoute que sur `127.0.0.1`** (`3337dbc`) : un mot de passe que Chrome avait
   enregistré pour une autre adresse ne se remplit plus, et un mot de passe tapé de mémoire est refusé — vécu le 14/11 à sa
-  première relance, sans que je l'aie prévenu. **Remède** : ouvrir `http://localhost:3100/admin` et laisser Chrome y
+  première relance, sans que je l'aie prévenu. **Remède** : ouvrir `http://127.0.0.1:3100/admin` et laisser Chrome y
   enregistrer le compte ; son mot de passe se retrouve dans `chrome://password-manager`. **Sévérité : à savoir.**
 - **Une validation à soi (`validate`) remplace celle de Payload, `required` compris** (16/11, `84e227e`) : l'année de
   début obligatoire n'était jamais vérifiée, un titre sans année partait jusqu'à SQLite (NOT NULL, erreur 500). Corrigé
@@ -101,7 +101,7 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   liste tient les deux bouts d'un même maillon, le crochet qui rafraîchit les maillons dépendants le réécrit deux fois à la
   fois, et l'une échoue sur un identifiant de ligne en double (16/11, titres 29 et 11). Rien de perdu (contrôlé). Remède :
   ces titres un par un ; la correction côté code reste à décider. **Sévérité : à savoir.**
-- **Une mise à jour qui porte `lines` les remplace toutes** — par `pnpm cms:batch` comme hier par le MCP (16/11, historien) : `updateTitles` avec une seule ligne
+- **Une mise à jour qui porte `lines` les remplace toutes** — par `pnpm cms:batch` comme hier par le MCP (16/11, historien) : `updateTitles` du MCP (aujourd'hui un `update` qui porte `lines`) avec une seule ligne
   nouvelle a effacé les deux lignes de source du titre 251 ; Payload n'a pas de versions, rien à restaurer dans la base
   (remises d'après un export du 15/11). **Remède** : lire les lignes existantes et les renvoyer avec la nouvelle.
   **Sévérité : bloquant pour les sources quand ça arrive.**

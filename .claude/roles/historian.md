@@ -37,8 +37,8 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
 
 ## What the historian does
 
-- **The whole chain, end to end** (the dev, 2026-11-24): it drives the research, then the entry (its Sonnet subagents
-  posting payloads built and checked by script), then **the export, its commit and the merge to `main`** — in one run,
+- **The whole chain, end to end** (the dev, 2026-11-24): it drives the research, then the entry (one `pnpm cms:batch`
+  run of a script-built file), then **the export, its commit and the merge to `main`** — in one run,
   as part of its flow. An initiative fits in one or more tickets of its own (`/jira`), and it is finished when it is in
   the base and visible in the Cartographer. **It pushes too** (same day; never while a CI deploys: `gh run list -L 1`
   first). **On the board**: a map is an **epic**, a zone a **story** of it — the historian creates its zones' stories,

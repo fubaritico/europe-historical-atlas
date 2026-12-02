@@ -13,6 +13,13 @@ Open issues of `packages/cartographer`, its tests and its tooling. Loaded by pat
   vu sur _Open snapshot_ (_« "/1100/snapshots" is not a draft »_). Modifier `vite.config.ts`, lui, redémarre le serveur.
   Remède : après un changement dans `devServer/`, demander au dev de relancer `pnpm dev:cartographer` ; remède durable,
   oublier le module chargé quand un fichier de `devServer/` change (`server.watcher`). **Sévérité : à savoir.**
+  **The same trap from `core`, and there it blocks** (2026-11-29, CARTO-588): the write endpoint keeps the year's
+  schema it loaded (`core/data/yearFormat`, a strict object), so **a key added to the year's format is refused by a
+  server started before the commit** — every save of a year carrying it answers 422 (_« yearRegistry (schema) …
+  polities[132]: Invalid input »_: 1200's Duchy of Brittany, the one polity with `showInAtlas`, the dev's server up
+  since 27/11, the key committed on 28/11). **Remedy**: a commit that changes the year's format says, in the same
+  breath, that the Cartographer's server must be restarted; the lasting one is above. **Severity: blocking until the
+  restart.**
 - **Les raccourcis d'empilement (16/10) laissent un constat de revue ouvert, par ma décision.** — CARTO-123 (1) ~~A11Y-002 :
   le même message répété n'est pas relu~~ — **fait le 18/10** (CARTO-121) : `writeResult` alterne un espace sans
   largeur sur une répétition ; pas d'essai au lecteur d'écran, par décision du dev (_« l'accessibilité pour la

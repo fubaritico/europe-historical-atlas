@@ -45,7 +45,7 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   d'`eslint-plugin-jsdoc` 65 (`engines` ≥ 22.22.2), que la 24 couvre. **Sévérité : à savoir.**
 - **Sous `turbo … --force`, des tests dépassent les 5 s de Vitest : la machine est saturée, pas le code** — REPO-260 (18/10, cause
   trouvée). Log capturé : `Error: Test timed out in 5000ms` sur un test de `core/geo/pointInRing` qui passe en **287 ms** au
-  repos, pendant une charge moyenne de **71 sur 8 cœurs**. Turbo lance les cinq suites en parallèle, chaque Vitest ouvre un
+  repos, pendant une charge moyenne de **71 sur 8 cœurs**. Turbo lance les six suites en parallèle, chaque Vitest ouvre un
   travailleur par cœur, plus les `tsc` et le build : ~40 processus pour 8 cœurs. Le même mal a fait tomber `main.test.tsx`
   (1 sur 17 passages, puis 5 tests d'un coup) — seul, il passe toujours. **Remède** : plafonner les travailleurs de Vitest
   par paquet (`maxWorkers`) ou la concurrence de Turbo, puis remesurer la durée de la gate. **Sévérité : gênant** (une
@@ -59,11 +59,8 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   **Réglé le 09/11 au contrôle avant commit** : `.husky/pre-commit` lance `turbo test --concurrency=1`, comme la CI — trois
   refus de suite sur trois tests différents, verts seuls, la charge à 97 (ATLAS-399). Sa règle le même jour : le contrôle
   complet avant livraison seulement, le paquet touché pendant le travail.
-  **Revenu le 29/10 au contrôle avant commit** (`.husky/pre-commit` lance `pnpm run test`, les cinq suites ensemble) : des
-  tests du Cartographe au-delà de 5 s, verts seuls ; le même commit relancé une fois est passé (Turbo rejoue de son cache les
-  paquets déjà verts). Relancer **une** fois, jamais `--no-verify`.
 - **Le design system vient de GitHub Packages, et GitHub exige un token même pour l'installer.**
-  `@fubaritico/{tokens,styles,react,behaviors}` en `^0.9.0` (depuis le 09/10 en `0.2.0` ; la 0.7.0 du 21/10 renomme
+  `@fubaritico/{tokens,styles,react,behaviors}` en `^0.10.0` (depuis le 09/10 en `0.2.0` ; la 0.7.0 du 21/10 renomme
   les jetons de couleur, CARTO-117). **Après une montée, relancer le serveur de dev** : un Vite déjà lancé garde les
   chemins `.pnpm/…@0.6.0` résolus à son démarrage et sert l'ancienne peau sous le nouveau thème — vu le 21/10. Le `.npmrc` du dépôt ne fait que **router**
   le scope, sans aucun token : une ligne `${NODE_AUTH_TOKEN}` y faisait **ignorer tout le fichier** en
@@ -82,7 +79,7 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   3. **Depuis le 19/10 le dépôt est public, et un visiteur qui le clone ne peut pas l'installer** sans un
      token GitHub à lui. La sortie est de publier le DS sur npmjs. **À décider à ce moment-là.**
      **Monter de version** : le DS sort ses cinq paquets à la même version, et un composant neuf est une
-     mineure. En `0.x` le caret ne franchit pas une mineure, donc `^0.9.0` ne prendra jamais `0.10.0` seul —
+     mineure. En `0.x` le caret ne franchit pas une mineure, donc `^0.10.0` ne prendra jamais `0.11.0` seul —
      il faut bumper les quatre lignes ensemble.
      **Un arbre de travail secondaire (`.claude/worktrees/*`) n'a pas le `.npmrc`** (17/11, CARTO-465) : le fichier est ignoré
      par git (`.gitignore`), donc absent de tout arbre créé depuis le dépôt, et `pnpm install` y cherche `@fubaritico` sur
@@ -90,7 +87,7 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
      jeton) dans l'arbre avant d'installer.
      **Sévérité : à savoir.**
 - **Depuis le 12/10, `lint` attend `^lint` : si le plugin `eslint-plugin-eha` échoue à son propre lint,
-  Turbo n'exécute pas le lint des quatre autres paquets.** C'est le prix de la correction du cache (sans
+  Turbo n'exécute pas le lint des cinq autres paquets.** C'est le prix de la correction du cache (sans
   `^lint`, un changement de règle laissait le lint des paquets en `cache hit`, vert sur du code que la règle
   n'avait pas lu — voir `troubleshooting.md`). Conséquence : on ne voit que la première panne ; une fois le
   plugin réparé, le reste s'exécute. Remède si ça gêne : `pnpm exec turbo lint --continue`. **Sévérité : à savoir.**
@@ -153,9 +150,9 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   (the run of `c27432e9` ended « cancelled » when `79de18d5` was pushed), so what the dev waits to see online is delayed
   by a whole run, about a quarter of an hour. **Remedy**: `gh run list -L 2` before pushing; while a run deploys, commit
   and wait. **Severity: à savoir.**
-- **The export's whole file, `content/cartographer.json`, is 14.5 MB** (2026-11-18, CMS-223): every city sheet of the
-  base (12 762), written one record a line, so a city changed is one line of a diff. The atlas no longer reads it —
+- **The export's whole file, `content/cartographer.json`, is 35.7 MB** (measured 2026-12-02; 14.5 MB on 2026-11-18, CMS-223): every city sheet of the
+  base (~26 400 lines), written one record a line, so a city changed is one line of a diff. The atlas no longer reads it —
   its own `content/atlas.json` holds the 116 cities it shows, 0.4 MB (79 kB gzipped) — but the built site still
   carries it (the two apps share a public folder) and each export still adds to the repository's history. **Remedy
   if it bites**: one file a year, and the Cartographer's kept out of the atlas's build. **Severity: à savoir** (was
-  gênant: one file of 21 MB, read whole at every visit).
+  gênant: one file of 21 MB, read whole at every visit) — **sévérité à rejuger par le dev**: past those 21 MB since.

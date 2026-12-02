@@ -10,7 +10,7 @@ Produces a structured JSON report with findings sorted by severity.
 
 ## Prerequisites
 
-- `pnpm type-check && pnpm lint && pnpm test` must pass before triggering review. If any fail, fix them first — the reviewer assumes clean static analysis.
+- The touched package's type-check, lint and tests must pass before triggering review. If any fail, fix them first — the reviewer assumes clean static analysis.
 
 ## Execution Flow
 
@@ -59,7 +59,7 @@ Subagents (by `name` / `agent_type`):
 
 Each subagent returns JSON only: an array of findings, or the `clean` object (`checked`, `verdict`) when it
 has few or none. Schema: `references/schema.json`.
-An empty array is a legitimate, welcome answer — see the shared protocol appended to each agent file.
+An empty array is a legitimate, welcome answer — see the shared protocol, `references/protocol.md`, which each agent reads first.
 
 ### Step 4 — Aggregate
 

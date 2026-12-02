@@ -1,5 +1,12 @@
 # Known issues — closed
 
+- **Closed 2026-12-02** (since 2026-11-09 `.husky/pre-commit` runs `turbo test --concurrency=1`, one package at a time,
+  as the CI — ATLAS-399; archived by the prompt audit of 2026-12-02) — from `rules/known-issues/tooling.md`, the REPO-260
+  entry:
+- **Revenu le 29/10 au contrôle avant commit** (`.husky/pre-commit` lance `pnpm run test`, les cinq suites ensemble) : des
+  tests du Cartographe au-delà de 5 s, verts seuls ; le même commit relancé une fois est passé (Turbo rejoue de son cache les
+  paquets déjà verts). Relancer **une** fois, jamais `--no-verify`.
+
 - **Closed 2026-11-24** (measured, read-only, by `files/spikes/year-overlaps/measure.ts` on the dev's working copy of
   `years/1200/`: 112 polities, 66 pieces covered twice, every one under 1 % of the smaller polity, the largest 916 km²
   between the Qara Khitai and the Kimek Khanate; Mann over Alba 7 km² — border slivers, no epoch laid over another) —

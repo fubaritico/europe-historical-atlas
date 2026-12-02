@@ -44,7 +44,7 @@ once a year. Between runs, `/review`'s security reviewer reads the `references/`
 ### Step 1 — Scope Detection
 
 Scan the full codebase. Include:
-- `packages/atlas/src/**/*.ts` (vanilla three.js app — DOM overlays, URL params, fetched assets)
+- `packages/atlas/src/**/*.{ts,tsx}` (three.js canvas + React interface under `ui/` — DOM overlays, URL params, fetched assets)
 - `packages/cartographer/src/**/*.{ts,tsx}` (React chrome under `ui/`; `devServer/` runs in the Vite server,
   reads request paths and bodies and writes to disk — a server-side trust boundary, with the CMS)
 - `packages/cms/src/**/*.{ts,tsx}` (Payload collections and their `access`, the `Users` auth collection,
@@ -58,7 +58,7 @@ Exclude: `node_modules/`, `build/`, `dist/`, `*.test.*`, `*.stories.*`, lock fil
 ### Step 2 — Load Context
 
 Read all files in scope. Group them by layer:
-- **UI layer**: `packages/atlas/src/`, `packages/cartographer/src/ui/`
+- **UI layer**: `packages/atlas/src/` (its React interface under `ui/`), `packages/cartographer/src/ui/`
 - **Logic layer**: `packages/core/src/`, the rest of `packages/cartographer/src/`
 - **Dev-server layer**: `packages/cartographer/src/devServer/`
 - **CMS layer**: `packages/cms/src/` (collections, access, auth, config, seed, export)

@@ -9,9 +9,6 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**Pour le codeur, de l'historien (23/11)** : les notes de recherche sont sur Acer ; `wikidataId.ts:3` et `cityVerdict.ts:21` citent encore
-`files/plans/sources/1100/wikidata.md`, devenu `/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/wikidata.md`.
-
 **▶ LE CODEUR REPREND ICI (01/12, 20 h 20)** — tout est commité et poussé (`9adf2ef4`). **ATLAS-614** (la barre du site)
 attend son œil, en « À valider » : la barre en haut, son rond Λ, ses états courte (< 1 200 px) et pliée (< 900 px) — je
 ne l'ai pas vue en entier à l'écran. **Ensuite, sa demande** : un ticket pour le React Router et l'hébergement (« un serveur
@@ -37,19 +34,15 @@ dessinée seldjoukide alors qu'elle était fatimide (`/Volumes/Acer/atlas-histor
 recherche, saisie, export, son commit, sa fusion et le push. Je n'exporte plus, ne commite plus d'export, n'écris plus de
 donnée du CMS ; je lui demande une pause avant une migration ou une relance du serveur, rien d'autre. **J'avance seul par
 le tableau** (le dev, 24/11). **Depuis le 27/11 au soir : tout dans `main`, plus d'arbre par ticket** (sa règle, mémoire
-`everything-in-main-no-tree-per-ticket` — elle remplace l'« arbre par ticket » de `roles/coder.md`, à corriger là).
+`everything-in-main-no-tree-per-ticket` — elle remplace l'« arbre par ticket » de `roles/coder.md`).
 **À la reprise** : `ListAgents`, et dire à l'historien que je suis la nouvelle session du codeur.
 
 **Le plan d'autonomie de 1200** : `files/plans/historian/autonomy-and-1200.md` (ma part au § 5). **Attendent sa décision**
 (§ 7) : le commit d'export allégé (point a) et la suppression des pays et des personnes ouverte à l'historien (point d).
 
-## Avant — le 28/11, 19 h 36 (ATLAS-522 toujours non commité)
+## Avant — le 28/11
 
-**ATLAS-522 en cours, rien de commité** : le sélecteur du siècle (`ui/components/CenturySelector`), la barre de
-chargement (`ui/components/LoadingBar`, le `ProgressBar` du DS), la langue de l'atlas (`ui/components/LocaleProvider`,
-`ui/hooks`, `ui/i18n`, `core/i18n/localeStore`, `core/time/century`), `pnpm-lock.yaml` (`@fubaritico/react` et
-`@fubaritico/styles` dans l'atlas). **Dans l'ordre** : il les voit sous `pnpm dev`, la barre passe en revue (le reste
-l'est), puis `/commit` en nommant chaque fichier. **Ses décisions en attente** : les deux cas dits en console seulement
+**Ses décisions en attente, d'ATLAS-522** (commité, `2d4b39cb`) : les deux cas dits en console seulement
 (une carte hors de la liste, deux cartes d'un siècle) et le Iᵉʳ s. av. J.-C. des planches (son mot : du 1er au 19e).
 
 **Sa décision du 28/11** : Cliopatria ne sert plus qu'aux noms et aux Wikidata, plus au dessin ; **la 1100 du site est

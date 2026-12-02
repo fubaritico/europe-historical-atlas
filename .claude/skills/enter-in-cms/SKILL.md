@@ -31,6 +31,7 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - **After every `ecrire`, the one check: `python3 .claude/skills/enter-in-cms/scripts/verify_batch.py <file.json>`** —
   every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
   for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
+- Two runs never write the same sheet at once — an update re-sends all its lines.
 
 **The file**: `{ "operations": [ … ] }`, each `{ "op": "find"|"create"|"update"|"trash", "collection": "<one of the
 ten>", "ref"?: "<name>", "locale"?: "fr"|"en" }` and, by gesture — `find`: `where`, `limit`, `page`, `sort`, `depth`
@@ -85,7 +86,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 - **A quotation is pasted, never retyped** (2026-11-23: eight quotations altered in one evening — maître for maitre,
   uğrattı for uğratıp — by entry agents and by me, each retyping a text it had read). The content of every call is
   printed by a script from the checked report, JSON-escaped, and pasted as it stands; after a wave, a script compares
-  the base with the report (`verify_entry.py` in the research's `travail/`). An agent that enters is given that file.
+  the base with the report (`verify_batch.py`, « The channel »).
 - **Every fact with its source.** A value with no source is not entered. A fact *de mémoire* is never entered — it is
   researched first (climb the chain of reference: the quotation, then the work Wikipedia or the page cites).
 - **A line speaks of the sheet's date** (the dev, 2026-11-10). A quotation is a line of the 1100 sheet when the holding
@@ -118,7 +119,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 - **Every place carries the hierarchical tree above its holder, up to the sovereign** (the dev, 2026-11-14: *"we must
   have the tree of vassalage per place"* — held by Schmurtz, who answers to the counts of Basel, who answer to the duchy
   of Alsace, which answers to the Holy Roman Empire). **A point in the Cartographer is valid only when this chain climbs
-  without a gap to the duchy drawn under it and to that duchy's suzerain.** Climbing it is also the check: each link —
+  without a gap to the sovereign.** Climbing it is also the check: each link —
   this vassal really held of that suzerain at the date — is proven by its own witness, so a wrong holder shows up as a
   link no source carries. **Each link is established once for a given date**, then reused by every place under that
   lord: more work once, more reliability everywhere (the dev, same day). They are entered in the base as titles and hierarchical links
@@ -144,8 +145,8 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   reading accounts he opened — the BnF in every lot, JSTOR.
 - **Then decide.** When the search ends with no source naming the holder at the date, the most probable one is entered
   anyway, with its QID. **The line names the source it stands on** — the one that names the predecessor's or the
-  neighbour's holder — with its quotation. The line does not announce a deduction; the reasoning is written in the
-  year's file (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`), the home of the questions.
+  neighbour's holder — with its quotation, and is marked as a deduction (« source requise », below); the reasoning is
+  written in the year's file (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`), the home of the questions.
 - **A source created is cited by a line of the same batch.** A source attached to nothing is a fault (06/11, « Sos,
   castillo », created and never cited).
 - **A QID written in an entry brief is read on Wikidata first, never from memory** (2026-11-14: three Czech regions given
@@ -156,8 +157,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   words, under about 200 characters — never a passage. Public-domain editions and CC texts are quoted as needed.
 - **Every place has a belonging — climb until there is one** (the dev, 2026-11-14: *"tous les lieux doivent avoir une
   appartenance, c'est ça le jeu, il faut les trouver"*). When no witness names a local lord, the holder is **the vassal
-  that holds the district** at the date (the duke, the margrave, the count of the county — the map's vassal when a source
-  confirms it), with a line citing a source on that vassal's tenure; the holderName is that vassal's own name, nothing
+  that holds the district** at the date (the duke, the margrave, the count of the county), with a line citing a source on that vassal's tenure; the holderName is that vassal's own name, nothing
   added (Kraubath → the duke of Carinthia, Würmla → the margrave of Austria). The sheet names the first link only: the
   chain above it, up to the highest suzerain, is the register's (« Every place carries the hierarchical tree », above),
   each link proven once. « No witness names a lord below the Empire » is never a reason
@@ -262,12 +262,6 @@ that exists is reused (its id), never created again.
      never. A territory saved without it is refused (« Le nom en anglais est obligatoire ») — **an update too**, so a
      territory still without one (the list in `noms-anglais-a-faire.md`) is given its English line in the same update.
      An update that carries `otherNames` replaces the whole table: send back the lines it holds.
-
-## Entry by agents — the dev sets how many
-
-The same rule as `/find-sources` (« Agents »; `references/rules-in-full.md`, the dev, 2026-11-13): an entry batch given to an agent
-only with the number of agents he set, one at a time, on a lighter model (`model: "sonnet"`); none set, I enter myself.
-Two batches never write the same sheet at once — an update re-sends all its lines.
 
 ## After each batch — say it, then let it be checked
 

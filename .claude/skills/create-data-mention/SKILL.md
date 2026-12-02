@@ -92,8 +92,8 @@ for word is a **citation**, in quotation marks with its author — never paraphr
 - **The Wikipedia article is not the source's page.** `en.wikipedia.org/wiki/X#/media/File:Y` shows the file; its
   licence and declared source are on `commons.wikimedia.org/wiki/File:Y`.
 - **The first such map (Shaddadid.gif, 22/10) was CC BY-SA 3.0 and declared itself redrawn from Hewsen's 2001
-  atlas** — a free licence over a copied plate. That is the case this skill exists to catch: read the declared
-  source before trusting the licence.
+  atlas** — a free licence over a copied plate. That is the case this skill exists to catch: outside Commons, read the
+  declared source before trusting the licence (on Commons it is read and credited, « Classify »).
 - **A wording from memory is marked so** — a publisher, an edition, a page not read on the page itself is
   written as *de mémoire* in the line, or checked first.
 - **Never ticks the line.** A ticked item means *cited where the year is published* — that is ATLAS-152's display,

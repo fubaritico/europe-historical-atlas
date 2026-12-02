@@ -28,3 +28,8 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   worktree comes back to `main` and is committed like code, then pushed. The `*.autosave.*` folders beside them stay
   the Cartographer's copies, ignored; the historian's copy of a map before drawing goes to the archive disk
   (`/Volumes/Acer/atlas-historien/cartes/<year>/`), never beside it. **Severity: à savoir.**
+- **Since 2026-11-28 `years/1200` is made from `years/1200-dessin`, never drawn in directly**: the detail (472 polities,
+  318 868 ring points) lives in `1200-dessin` (ignored by git); the atlas's `1200` is its half-simplified, folded copy
+  (153 809 points), written by `/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh 1200`, which
+  refuses to write while a shape fails. The atlas's `1200` is committed and published (drawn, since `12fdbe05`); `1200-dessin` stays ignored. A
+  simplification past one half draws straight borders (44 km of tolerance at one quarter). **Severity: à savoir.**

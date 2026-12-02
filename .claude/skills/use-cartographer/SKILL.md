@@ -41,7 +41,7 @@ derive the public map — read and compared, never traced); the **cities** settl
    open page keeps a live Vite connection to its server — `lsof -nP -iTCP:5174 -sTCP:ESTABLISHED` prints nothing when
    no page is open (the server alone shows as `LISTEN`). The Chrome extension cannot tell: it sees only its own tab
    group. Measure again just before the first gesture, and say the result in one line.
-2. **Copy the map before touching it**: `cp -R years/<map> years/<map>.before-<who>-<date>` (git-ignored). It is the way
+2. **Copy the map before touching it**: `cp -R years/<map> /Volumes/Acer/atlas-historien/cartes/<year>/<map>.before-<who>-<date>`. It is the way
    back, and the `--against` of every measure.
 3. **Drawing is facts, not tracings.** A plate in copyright is read, never traced (`/draw-from-plate`). Every historical
    choice made without a source is said to the dev.

@@ -6,17 +6,19 @@
 camera (arrow keys), with clickable polygons. End goal: one map per century (1st → 21st); clicking a
 region shows a historical event (battle, political decision, invention…), its consequences and its actors.
 
-- **Stack**: **TypeScript** + **Vite** (bundler + HMR), web-only. **pnpm workspace of five packages** — `core`, `atlas`,
-  `cartographer`, `cms` (Payload) and the lint plugin `eslint-plugin-eha` — orchestrated by **Turbo**, with one declared version per dependency in `pnpm-workspace.yaml`'s catalogue.
+- **Stack**: **TypeScript** + **Vite** (bundler + HMR), web-only. **pnpm workspace of six packages** — `core`, `atlas`,
+  `cartographer`, `cms` (Payload), `storybook` and the lint plugin `eslint-plugin-eha` — orchestrated by **Turbo**, with one declared version per dependency in `pnpm-workspace.yaml`'s catalogue.
 - **Three applications, and they do not render alike.** The **atlas** is a WebGL canvas in **vanilla
   three.js** — no framework anywhere near the render loop. The **Cartographer** is a **2D canvas** with a
   **React + Zustand** chrome (the dev's call, 2026-09-29): its chrome *is* the application, which is what a
   component library is for. The **CMS** (`packages/cms`) is a Payload + Next app for places and events, local only,
   its server the dev's. `@europe-historical-atlas/core` is a resource, pure TypeScript, and is forbidden
   three.js, React, react-dom and zustand **by ESLint**.
-- **The design system is `fubaritico-ds`**, as an external dependency (decided 2026-09-24). The atlas will use it
-  for its flat interface over the canvas — **not wired yet**, and **in React** (the dev, 2026-11-08; `rules/architecture.md`). `Lerna` and `Nx` remain refused; so do Storybook and Tailwind
-  here. A reference to Stencil is about that design system's web-component variant, not about this repo.
+- **The design system is `fubaritico-ds`**, as an external dependency (decided 2026-09-24). The atlas uses it
+  for its flat interface over the canvas, **in React** (the dev, 2026-11-08; `rules/architecture.md`), wired since ATLAS-519 (2026-11-24). `Lerna`, `Nx` and Tailwind remain refused here.
+  **Storybook**, refused until then, is **the atlas's interface workshop since 2026-11-30** (the dev:
+  `packages/storybook`, a story per component — Playground and Showcase — and a screen of it all over a still of the
+  map, `pnpm dev:storybook`, skill `/story`); the Cartographer keeps its workbench. A reference to Stencil is about that design system's web-component variant, not about this repo.
 - **Relief**: extracted from a black & white heightmap (elevation bitmap) → displacement of a subdivided plane.
 - **Historical borders**: a separate layer, versioned by date (relief is stable over time, the political
   partition is not).

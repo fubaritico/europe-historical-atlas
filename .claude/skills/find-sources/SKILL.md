@@ -256,8 +256,8 @@ agent of 13/11; the rewritten agent (60 turns) is measured on its first lot and 
 the first lot runs alone and **I** check it in its files — it opened the library, looked at maps, followed links, found
 books (`worksFound`); if so the others start, ten at a time at most; if not, the run stops and the report says why. A
 case it cannot settle goes to « J'AI BESOIN DE TOI » and the others go on; emptying `travail/` waits for his word in
-the morning. Research on Opus (`subagent_type: "source-researcher"`, lots of 10–15 places), entry on
-Sonnet. I re-check every quotation an agent brings. An agent saves the texts it reads in its lot's folder
+the morning. Research on Opus (`subagent_type: "source-researcher"`, lots of 10–15 places); the entry is one
+`pnpm cms:batch` run, no agent (`/enter-in-cms`). I re-check every quotation an agent brings. An agent saves the texts it reads in its lot's folder
 (`<year>/<zone>/travail/<lot>/sources/`) and files each work it finds in `ouvrages/` at once (`archive.py work`), so
 the lots running beside it find it; I check the filed works at the lot's end.
 Detail and costs: `references/rules-in-full.md`, « Agents ».
@@ -267,7 +267,7 @@ Detail and costs: `references/rules-in-full.md`, « Agents ».
 The pattern of `/review`: rounds, each checked, bounded, and at the end a deliverable — **`resultats/saisie.json` and
 `saisie.md`, the data to enter in the CMS** (`build_saisie.py`), never only reports.
 
-- **Round 1 — research.** The lots, ten agents (`source-researcher`). Each report re-checked by me (`recheck.py`), then
+- **Round 1 — research.** The lots, ten agents (`source-researcher`). Each report re-checked by me, then
   `build_saisie.py`.
 - **Between rounds — the state.** `loop_state.py <year> <zone>` lists **the open questions** (a sheet with no holder, an
   existence unknown, a divergence not settled, a holder on one fragile witness) and **the book queue**
