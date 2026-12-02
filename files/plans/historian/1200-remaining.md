@@ -7,10 +7,35 @@
 > `/Volumes/Acer/atlas-historien/1200/toutes-zones/travail/revue-2026-12-02/`. Ticket: **CARTO-580**.
 > **« from memory »** marks what no work has been read for yet: to be checked before it is entered or drawn.
 
-**The state.** 515 polities in the registry, 372 drawn, 143 declared without a shape. 6 366 city sheets of 1200,
-1 041 in alert: 285 under a polity not in their chain, 116 with a chain cut short, 23 whose checked holder is not
-drawn,
-617 with no holder at all.
+**The state in the morning.** 515 polities in the registry, 372 drawn, 143 declared without a shape. 6 366 city sheets
+of 1200, 1 041 in alert: 285 under a polity not in their chain, 116 with a chain cut short, 23 whose checked holder is
+not drawn, 617 with no holder at all.
+
+## Done on 2026-12-02 (pushed `2b4e2a86`, `02e56ea5`)
+
+**The state in the evening**: 508 polities in the registry, 456 drawn; 6 446 sheets, **857 in alert — 87 % right**,
+over the dev's bar of about 80 % (his rule of the day: a map passes at about 80 % of good cities).
+
+- **The lords' enclaves of the Empire (point 5)**: tested on the dev's word, the discs welded after his look (« c'est
+  mieux comme ça »); kept.
+- **One chain per polity, the closest lord** (the dev's call): the 19 polities placed directly under the Empire moved
+  under their lord or their king; Guelders under Brabant, as a county.
+- **The Middle East (point 1)** — CARTO-619: researched (Le Strange 1905, Bosworth, Humphreys 1977), 80 sheets entered,
+  ten polities assembled from Natural Earth's provinces; 19 polities from Cliopatria (India, Tibet, Africa, Shirvan,
+  the Uyunids); the Ghurids brought back east of Iran; Antioch cut by its witness cities; Wrocław's land to Silesia.
+- **Polities dead before 1200 out** (by Wikidata's dates): the Great Seljuks, the Hamdanids and six more; Halych and
+  Volhynia one Galicia-Volhynia; one patriarchate of Aquileia.
+- **The frames gone before 1200** (Franconia, the marches of Verona and Tuscany, Lower Lorraine, Romagna): each one's
+  successor read, or none; their 29 vassals under the suzerain read, 22 links entered
+  (`/Volumes/Acer/atlas-historien/1200/cadres-disparus/`).
+- **De facto and de jure, never confused** (the dev's rule): the map follows who holds and takes the taxes; the homage
+  owed is noted apart (glossary, `/find-sources`); the base cannot tell them apart yet — CMS-620. Normandy and
+  Aquitaine stay under England, Bohemia and Serbia unchanged.
+
+**Left from point 1**: the Shirvan reduced to 479 km²; Maragha and al-Bira to draw by hand; Kerman given to the
+Khwarazm on one reading of three; Gilan, Hadramawt, Najd and Cyrenaica without a holder read; Quhistan (Nizaris) and
+Jableh to check; three straight cuts around Antioch, to redraw along the relief if they show. **Left from point 2**:
+Przemyśl, Sanok, Czerwień and Polonne (Roman's) still under Hungary, Sandomierz and Kiev.
 
 ## A. The drawing — first, by the dev's call
 
@@ -57,7 +82,7 @@ Germany (Fulda, Paderborn, Württemberg, Baden…).
 
 Lunigiana (1 457 km², the bishopric of Luni not drawn), near Duisburg (449 km²), eleven pieces under 300 km².
 
-### 5. The 191 lords' enclaves in the Empire
+### 5. The 191 lords' enclaves in the Empire — done 2026-12-02, see above
 
 209 cities of the Empire are held by a lord drawn elsewhere. The copy that answers 191 of them is ready
 (`/Volumes/Acer/atlas-historien/cartes/1200/enclaves-seigneurs/`, 0 broken shape) and waits on the dev's word; the
