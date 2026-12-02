@@ -245,27 +245,15 @@ importers:
       '@europe-historical-atlas/core':
         specifier: workspace:^
         version: link:../core
+      '@europe-historical-atlas/ui':
+        specifier: workspace:^
+        version: link:../ui
       '@fontsource/cinzel':
-        specifier: 'catalog:'
-        version: 5.3.0
-      '@fontsource/eb-garamond':
         specifier: 'catalog:'
         version: 5.3.0
       '@fontsource/im-fell-english':
         specifier: 'catalog:'
         version: 5.3.0
-      '@fubaritico/react':
-        specifier: 'catalog:'
-        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@fubaritico/styles':
-        specifier: 'catalog:'
-        version: 0.11.0(@fubaritico/tokens@0.11.0)
-      '@fubaritico/tokens':
-        specifier: 'catalog:'
-        version: 0.11.0
-      clsx:
-        specifier: 'catalog:'
-        version: 2.1.1
       lil-gui:
         specifier: 'catalog:'
         version: 0.21.0
@@ -278,9 +266,6 @@ importers:
       three:
         specifier: 'catalog:'
         version: 0.186.0
-      zustand:
-        specifier: 'catalog:'
-        version: 5.0.15(@types/react@19.3.0)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
     devDependencies:
       '@testing-library/dom':
         specifier: 'catalog:'
@@ -288,9 +273,6 @@ importers:
       '@testing-library/react':
         specifier: 'catalog:'
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@testing-library/user-event':
-        specifier: 'catalog:'
-        version: 14.6.7(@testing-library/dom@10.4.2)
       '@types/fontkit':
         specifier: 'catalog:'
         version: 2.0.9
@@ -574,12 +556,12 @@ importers:
 
   packages/storybook:
     dependencies:
-      '@europe-historical-atlas/atlas':
-        specifier: workspace:^
-        version: link:../atlas
       '@europe-historical-atlas/core':
         specifier: workspace:^
         version: link:../core
+      '@europe-historical-atlas/ui':
+        specifier: workspace:^
+        version: link:../ui
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -623,6 +605,97 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 5.7.3
+      typescript-eslint:
+        specifier: 'catalog:'
+        version: 8.70.0(eslint@9.39.5(jiti@2.6.1))(typescript@5.7.3)
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@types/node@24.19.1)(@vitest/coverage-v8@5.0.3)(jsdom@30.0.1)(vite@8.3.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/ui:
+    dependencies:
+      '@europe-historical-atlas/core':
+        specifier: workspace:^
+        version: link:../core
+      '@fontsource/cinzel':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/eb-garamond':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/im-fell-english':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fubaritico/react':
+        specifier: 'catalog:'
+        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@fubaritico/styles':
+        specifier: 'catalog:'
+        version: 0.11.0(@fubaritico/tokens@0.11.0)
+      '@fubaritico/tokens':
+        specifier: 'catalog:'
+        version: 0.11.0
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      zustand:
+        specifier: 'catalog:'
+        version: 5.0.15(@types/react@19.3.0)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
+    devDependencies:
+      '@testing-library/dom':
+        specifier: 'catalog:'
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@testing-library/user-event':
+        specifier: 'catalog:'
+        version: 14.6.7(@testing-library/dom@10.4.2)
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.1.1(vite@8.3.5(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.77.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.0.3(vitest@5.0.3)
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.6.1)
+      eslint-plugin-eha:
+        specifier: workspace:*
+        version: link:../eslint-plugin-eha
+      eslint-plugin-jsx-a11y:
+        specifier: 'catalog:'
+        version: 6.10.2(eslint@9.39.5(jiti@2.6.1))
+      eslint-plugin-react:
+        specifier: 'catalog:'
+        version: 7.37.5(eslint@9.39.5(jiti@2.6.1))
+      eslint-plugin-react-hooks:
+        specifier: 'catalog:'
+        version: 7.1.1(eslint@9.39.5(jiti@2.6.1))
+      eslint-plugin-react-refresh:
+        specifier: 'catalog:'
+        version: 0.5.7(eslint@9.39.5(jiti@2.6.1))
+      globals:
+        specifier: 'catalog:'
+        version: 17.12.0
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.0.1
       typescript-eslint:
         specifier: 'catalog:'
         version: 8.70.0(eslint@9.39.5(jiti@2.6.1))(typescript@5.7.3)
@@ -1517,6 +1590,11 @@ packages:
       react: '>=19'
       react-dom: '>=19'
       react-router-dom: '>=7'
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react-router-dom:
+        optional: true
 
   '@fubaritico/styles@0.11.0':
     resolution: {integrity: sha512-+87vgHAEnRl/pqQNuZa+0K0khT0LPnviUZV3bDgSiUlMN1urunD2EnmMpvpw2CvHXkYw8QywtjFWs7hQdELQfA==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.11.0/810fe49f1c65c8726ffdd391b219308fae490886}
@@ -6014,9 +6092,10 @@ snapshots:
       '@tanstack/react-virtual': 3.14.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       clsx: 2.1.1
       html-entities: 2.6.0
-      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
+    optionalDependencies:
+      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
 
   '@fubaritico/styles@0.11.0(@fubaritico/tokens@0.11.0)':
     dependencies:

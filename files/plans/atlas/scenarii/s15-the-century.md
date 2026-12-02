@@ -2,7 +2,7 @@
 
 > [Index](s00-index.md) · **the interface over the map** (ATLAS-329, ATLAS-150), written 2026-11-02 for Claude Design.
 > **Built 2026-11-28 (ATLAS-522), not walked yet** — structure and behaviour; the dressing is the dev's, who hands the
-> code over and I lay it in (`packages/atlas/src/ui/components/CenturySelector/`, its hooks listed in
+> code over and I lay it in (`packages/ui/src/components/CenturySelector/`, its hooks listed in
 > `ui/styles/interface.css`). ~~**Not built** — the atlas shows one year, 1100.~~ The dev's words: _"I see it at the top — centred, or at the top left with a
 > left-right button […] for now we would have only 20 centuries, 20 dates, in our first version, before taking on the
 > decades."_ He liked the centuries as the label: _"first century, second century — since that is all we'll have at the

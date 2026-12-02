@@ -6,6 +6,7 @@
     // `react/react-in-jsx-scope` off to agree — the Cartographer's setting.
     "jsx": "react-jsx"
   },
-  // `vitest.setup.ts` is test code — it calls `cleanup()` — so it is typed with the suites.
-  "include": ["src", "vitest.setup.ts"]
+  // `vitest.setup.ts` is test code — it calls `cleanup()` — so it is typed with the suites. The shared interface's
+  // declarations of the design system's sheets come with its source, which this package type-checks through its imports.
+  "include": ["src", "vitest.setup.ts", "../ui/src/designSystem.d.ts"]
 }

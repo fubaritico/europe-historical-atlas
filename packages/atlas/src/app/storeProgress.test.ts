@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createAtlasStore } from '../state/atlasStore'
+import { createAtlasStore } from '@europe-historical-atlas/ui/state/atlasStore'
 
 import { storeProgress } from './storeProgress'
 

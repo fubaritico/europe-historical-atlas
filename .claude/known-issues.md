@@ -8,7 +8,7 @@
 | slice | holds | loads when a file matches |
 | --- | --- | --- |
 | `rules/known-issues/cartographer.md` | the Cartographer: canvas, tools, chrome, its React tests, the design system's quirks | `packages/cartographer/**` |
-| `rules/known-issues/atlas.md` | the atlas: render, pipeline wiring, dev panel | `packages/atlas/**`, `packages/core/src/pipeline/**` |
+| `rules/known-issues/atlas.md` | the atlas: render, pipeline wiring, dev panel | `packages/atlas/**`, `packages/ui/**`, `packages/core/src/pipeline/**` |
 | `rules/known-issues/core.md` | core: the document model, the history, the derivations, its README | `packages/core/**` |
 | `rules/known-issues/data.md` | the data on disk: `years/`, the relief, the spikes that write them | `packages/atlas/public/**`, `files/spikes/**` |
 | `rules/known-issues/tooling.md` | install, lint, Turbo, CI, commits, ignores, the plugin | root configs, `.github/**`, `scripts/**`, `packages/eslint-plugin-eha/**` |

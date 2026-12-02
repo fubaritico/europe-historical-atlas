@@ -2,8 +2,7 @@ import { act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
-
-import { createAtlasStore, interfaceSideOf } from '../state/atlasStore'
+import { createAtlasStore, interfaceSideOf } from '@europe-historical-atlas/ui/state/atlasStore'
 
 import { mountInterface } from './mountInterface'
 

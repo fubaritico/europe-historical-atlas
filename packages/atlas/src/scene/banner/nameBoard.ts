@@ -1,7 +1,7 @@
 /**
  * The name written on the banner's panel (ATLAS-611): a title small in spaced capitals over the proper name, or one or
  * two lines alike — in the interface's two faces, Cinzel for the capitals and IM Fell English for the name
- * (`ui/styles/theme.css`), the interface's dark brown ink. Drawn on a canvas made into a texture, **at the size the
+ * (`packages/ui/src/styles/theme.css`), the interface's dark brown ink. Drawn on a canvas made into a texture, **at the size the
  * panel shows on screen, pixel for pixel** (the dev, 2026-12-01: a name drawn large and shrunk by the card's mipmaps read
  * soft), and read with no mipmaps.
  */

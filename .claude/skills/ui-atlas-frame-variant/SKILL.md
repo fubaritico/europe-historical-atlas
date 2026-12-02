@@ -13,8 +13,8 @@ metadata:
 > est perfectible »* — improve it here, in concert with him). First of the `ui-atlas-` skills: the atlas's interface,
 > one skill a recurring gesture.
 
-**The outcome**: a named variant of `Frame` (`packages/atlas/src/ui/components/Frame`), its pieces in
-`ui/svg/frame/<variant>/`, its class in `ui/styles/frame.css`, its entry in `Frame/utils/frameVariants.ts`, shown by the
+**The outcome**: a named variant of `Frame` (`packages/ui/src/components/Frame`), its pieces in
+`ui/src/svg/frame/<variant>/`, its class in `ui/src/styles/frame.css`, its entry in `Frame/utils/frameVariants.ts`, shown by the
 story `Atlas/Frame` over the stills of the map, tested, its name in `files/plans/glossaire.md` — looking **exactly like
 Claude Design's mockup**, with the joins the dev drew.
 
@@ -40,7 +40,7 @@ the rules, not his curves.
 | the planches themselves | `files/resources/claude-design/atlas-html/planches-lot-b/Ornament*B.dc.html` (pieces inline, CSS in `<helmet><style>`), their renderings `ornements/rendus/`, PNG exports `atlas-png/Europe Historical Atlas — boites-png/` (planches 40–49) | read the HTML/CSS, never open it (its runtime is absent); README: `atlas-html/README.md` |
 | Claude Design's own tools | `ornements/outils/*.py`, `ornements/mesures/*.json` | how it cut the pieces from the stock SVGs |
 | the stock SVGs the pieces came from | `files/resources/ui-ornaments/` (`selection-*/LISEZ-MOI.md` says each file's source) | bought or free of rights — see « Licence » |
-| what ships | `packages/atlas/src/ui/svg/frame/<variant>/` (`corner.svg`, `edge-h.svg`, `edge-v.svg`, `top.svg`…); pieces of no variant (`corner-droit.svg`, `lateral-*.svg`) at `ui/svg/frame/` | masks: shape only, painted with `--fr-ink` |
+| what ships | `packages/ui/src/svg/frame/<variant>/` (`corner.svg`, `edge-h.svg`, `edge-v.svg`, `top.svg`…); pieces of no variant (`corner-droit.svg`, `lateral-*.svg`) at `ui/src/svg/frame/` | masks: shape only, painted with `--fr-ink` |
 
 To refresh `pieces/` after Claude Design hands over new planches: the extraction is not scripted yet (done by hand on 2026-11-30)
 — an inline `<svg class="corner tl|edge-mark … m-…|side r s-…">` per piece, the corner named by the `fr k-…` before it,
@@ -66,7 +66,7 @@ To refresh `pieces/` after Claude Design hands over new planches: the extraction
    `height="1"`…), both sides symmetric about the centre. Say in one line « les lignes sont raccord » or the one rule
    that is not. **Never lecture him on half-pixels or curves he chose.**
 6. **Cut**:
-   - the middle — `node scripts/cut-middle.mjs <his file> <ui/svg/frame/<variant>/top.svg> <edge y>`: the cell from
+   - the middle — `node scripts/cut-middle.mjs <his file> <ui/src/svg/frame/<variant>/top.svg> <edge y>`: the cell from
      the rule end farthest from the centre, whole px, centred; it prints the cell's width, height and rise;
    - the corner — geometric (rules, squares): `node scripts/trace-corner.mjs <pieces/coins/k-….svg> <px> <…/corner.svg>`
      traces it pixel for pixel and proves the trace identical; an ornamented corner is the dev's to draw;
@@ -75,7 +75,7 @@ To refresh `pieces/` after Claude Design hands over new planches: the extraction
    (`--fr-mark` = the cell's width, `--fr-mark-piece-height`, `--fr-mark-piece-rise`, the column fixed), a `.fr.v-<variant>`
    block (what is the frame's own: `--fr-bleed`…); in `frameVariants.ts` its pieces; in `frameProps.ts` the new
    `FRAME_*` values; a test per new class in `Frame.test.tsx`; the glossary's « cadre » entry.
-8. **Prove it**: `pnpm -C packages/atlas exec vitest run src/ui/components/Frame`, the atlas's and the storybook's
+8. **Prove it**: `pnpm -C packages/ui exec vitest run src/components/Frame`, the atlas's and the storybook's
    `type-check` and `lint`; then a headless capture of `atlas-frame--showcase` from the dev's Storybook (never a tab in
    his Chrome), the corners and the middle cropped ×4 — compared with the mockup's capture, side by side.
 9. **He looks** at `Atlas/Frame` in his Storybook (a hard reload if a piece seems unchanged). Nothing is committed until he

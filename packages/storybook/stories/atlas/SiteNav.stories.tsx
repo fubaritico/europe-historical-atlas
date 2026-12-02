@@ -1,6 +1,6 @@
-import { SiteNav } from '@europe-historical-atlas/atlas/ui/components/SiteNav'
+import { SiteNav } from '@europe-historical-atlas/ui/components/SiteNav'
 
-import type { SitePage } from '@europe-historical-atlas/atlas/ui/components/SiteNav'
+import type { SitePage } from '@europe-historical-atlas/ui/components/SiteNav'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** What a story of the bar sets: the page the reader is on. */

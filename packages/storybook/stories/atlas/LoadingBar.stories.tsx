@@ -1,4 +1,4 @@
-import { LoadingBar } from '@europe-historical-atlas/atlas/ui/components/LoadingBar'
+import { LoadingBar } from '@europe-historical-atlas/ui/components/LoadingBar'
 
 import { atlasSide } from '../support/atlasSide'
 

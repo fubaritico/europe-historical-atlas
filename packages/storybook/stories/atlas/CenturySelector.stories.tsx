@@ -1,8 +1,8 @@
-import { CenturySelector } from '@europe-historical-atlas/atlas/ui/components/CenturySelector'
+import { CenturySelector } from '@europe-historical-atlas/ui/components/CenturySelector'
 
 import { ATLAS_YEARS, atlasSide } from '../support/atlasSide'
 
-import type { CenturySelectorPlace } from '@europe-historical-atlas/atlas/ui/components/CenturySelector'
+import type { CenturySelectorPlace } from '@europe-historical-atlas/ui/components/CenturySelector'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** What a story of the selector sets: the map shown, and whether another is being made. */

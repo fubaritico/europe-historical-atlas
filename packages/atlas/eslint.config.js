@@ -7,9 +7,6 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 import rootEslintConfig, { atlasBoundaries, atlasTestingRule } from '../../eslint.config.js'
 
-/** Where the interface's components live, from this package's root — read by the `eha` rules that police their folders. */
-const COMPONENTS_DIR = 'src/ui/components'
-
 /**
  * The atlas's ESLint config — the root config, plus React (ATLAS-519, the dev, 2026-11-24: everything but the canvas is
  * React). The Cartographer's shape, for the same reasons, read there: flat config has no cascade, so the root is
@@ -66,21 +63,6 @@ export default tseslint.config(
       ],
       'eha/no-inline-event-handlers': 'error',
     },
-  },
-
-  // One entity per file, in a folder per component behind its barrel (the dev, 2026-10-18).
-  {
-    files: ['src/ui/components/*/**/*.{ts,tsx}'],
-    ignores: ['**/*.test.{ts,tsx}'],
-    rules: {
-      'react/no-multi-comp': 'error',
-      'eha/one-hook-per-file': 'error',
-      'eha/component-folder-layout': ['error', { componentsDir: COMPONENTS_DIR }],
-    },
-  },
-  {
-    files: ['src/**/*.{ts,tsx}'],
-    rules: { 'eha/no-reach-into-component': ['error', { componentsDir: COMPONENTS_DIR }] },
   },
 
   // Last, so nothing replaces the single `no-restricted-imports` rule after them.

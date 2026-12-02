@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createAtlasStore, interfaceSideOf } from '../../../../state/atlasStore'
+import { createAtlasStore, interfaceSideOf } from '../../../state/atlasStore'
 
 import { chooseCentury } from './chooseCentury'
 

@@ -143,6 +143,24 @@ const ATLAS_UI_HAS_NO_THREE = {
 }
 
 /**
+ * What the shared interface (`packages/ui`, 2026-12-02 — the atlas's interface moved out so the site and the atlas show
+ * the same pieces) may never import, with the reason: it is a resource the applications read, as `core` is — so it
+ * holds no renderer and no application. Read by this root config and by the package's own.
+ */
+export const UI_IS_A_RESOURCE = [
+  {
+    name: 'three',
+    message:
+      'Package boundary: the shared interface is the flat interface over the map and the site. A 3D element belongs in the atlas\u2019s scene/, handed what it shows.',
+  },
+  ...['atlas', 'cartographer', 'cms', 'site', 'storybook'].map((app) => ({
+    name: `@europe-historical-atlas/${app}`,
+    message:
+      'Package boundary: the shared interface is a resource — the applications read it, it never reads them. Declare the shape you need there and let the application hand it in.',
+  })),
+]
+
+/**
  * The atlas's layers, with **package-relative** directories — one table read twice: by this root config, prefixed with
  * the package's path, for `eslint` run from the repository's root (lint-staged at the commit); by the atlas's own
  * config, as they are, for `pnpm lint` run from the package (ATLAS-519, when React came to the atlas). A glob resolves
@@ -208,25 +226,7 @@ export const ATLAS_LAYERS = [
       'main',
     ],
     paths: [ATLAS_UI_HAS_NO_THREE],
-    why: 'ui/ is the interface over the canvas, React since ATLAS-519 — it must know nothing of the scene, the data or what is being computed. It reads the atlas\u2019s store (state/) and is handed the map\u2019s commands; the composition root drives it.',
-  },
-  {
-    dir: 'src/state',
-    forbid: [
-      'scene',
-      'camera',
-      'controls',
-      'picking',
-      'ui',
-      'pipeline',
-      'app',
-      'loading',
-      'sources',
-      'tunables',
-      'devPanel',
-      'main',
-    ],
-    why: 'state/ is the atlas\u2019s store, the facts the map and the interface share (ATLAS-392) — a leaf both read, knowing nothing of either.',
+    why: 'ui/ is the interface over the canvas, React since ATLAS-519 — it must know nothing of the scene, the data or what is being computed. Since 2026-12-02 its components live in `@europe-historical-atlas/ui`; what stays here is the atlas\u2019s wiring of them (`mountInterface`) and the plain-DOM screens of the loading.',
   },
   {
     dir: 'src/tunables',
@@ -564,11 +564,12 @@ export default tseslint.config(
   // Architecture boundaries — the dependency direction, enforced rather than documented.
   // Direction: geo/ and utils/ are leaves <- data/ (domain and ports) <- pipeline/ (the CPU work) ;
   // all four form the three-free core package. In the atlas: camera/ is independent, controls/ depends
-  // on camera/, scene/ renders, picking/ answers WHERE, ui/ is the React interface, state/ the store it shares
-  // with the map (a leaf), tunables/ is the settings (a leaf), app/ the running map, loading/ what the map is made from, devPanel/ the panel over the settings,
+  // on camera/, scene/ renders, picking/ answers WHERE, ui/ mounts the React interface (its components and the store it
+  // shares with the map are `@europe-historical-atlas/ui`, a resource), tunables/ is the settings (a leaf), app/ the running map, loading/ what the map is made from, devPanel/ the panel over the settings,
   // and main.ts is the composition root that may be imported by nobody.
   ...BOUNDARIES.map(boundaryConfig),
   ...atlasBoundaries('packages/atlas/'),
+  layerBoundary({ files: ['packages/ui/src/**/*.{ts,tsx}'], paths: UI_IS_A_RESOURCE }),
 
   atlasTestingRule('packages/atlas/')
 )

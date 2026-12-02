@@ -76,12 +76,12 @@ of ours**, exactly how `IconButton` itself is built (`fubaritico-ds/packages/ref
      planches' inline `<svg>` — extract it, or find its Heroicon; a bought or free SVG otherwise (memory
      `ornament-svgs-are-not-shareable`). Say which before drawing it into the round button;
    - **a side piece not cut yet**: `pieces/lateraux/` has them at Claude Design's size; the atlas's are in
-     `ui/svg/frame/` (`lateral-*.svg`, masks painted with the ink);
+     `ui/src/svg/frame/` (`lateral-*.svg`, masks painted with the ink);
    - **a target under 44 × 44 px** (the 28 px round): the hit area grows, the drawing does not.
 5. **Build**: the design system's variables first (`--ui-button-*`: radius, height, padding, border colour, font,
    ring colour and offset), then what they cannot carry (the gradients, the outer ring, the press) in the atlas's
-   stylesheet; colours from the theme's tokens (`ui/styles/theme.css`: `--atlas-button-top`, `--atlas-ink`…), never
-   the planche's hex. The dressing in place today is `.fr-button` in `ui/styles/frame.css` with
+   stylesheet; colours from the theme's tokens (`ui/src/styles/theme.css`: `--atlas-button-top`, `--atlas-ink`…), never
+   the planche's hex. The dressing in place today is `.fr-button` in `ui/src/styles/frame.css` with
    `Frame/internal/FrameCapsule` — start from it, never write a second one beside it.
 6. **The systematic checks**, every button, every time:
    - **only the button moves when pressed** — the side pieces stay;

@@ -34,7 +34,7 @@ paths:
 
 ## Project Structure
 
-> Split into a pnpm workspace on **2026-09-24**. Six packages since 2026-11-30 (`storybook`), and the boundary that matters is a
+> Split into a pnpm workspace on **2026-09-24**. Seven packages since 2026-12-02 (`ui`; `storybook` since 2026-11-30), and the boundary that matters is a
 > contract, not a folder: **`core` contains no three.js**, enforced by ESLint and proved by breaking it.
 > That is what keeps the worker chunk free of any renderer — the CI checks that both apps emit the same chunk, same hash.
 
@@ -60,11 +60,20 @@ packages/
 │       ├── time/       # the historical date type
 │       ├── i18n/       # the translators (ICU)
 │       └── editor/     # the Cartographer's document model: anchors, rings, edits, history
+├── ui/                 # @europe-historical-atlas/ui — the atlas's React interface, shared with the coming site (2026-12-02,
+│   │                   #   files/plans/atlas/site-routing.md § 4b). A resource: React + zustand; NO three.js, no app (lint)
+│   ├── vitest.config.ts    # jsdom + the React plugin
+│   └── src/            # exports: ./components/*, ./hooks/*, ./state/*, ./styles/sheets
+│       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, SiteNav
+│       ├── hooks/ i18n/    # what several components share: useTranslation, useLocale…; the language's React context
+│       ├── styles/     # sheets.ts (the one stylesheet order), theme.css, interface.css, logo.css, site.css, frame.css
+│       ├── svg/        # the frame's and the century's pieces
+│       └── state/      # atlasStore: the store shared by the map and the interface (ATLAS-392; moved from the atlas)
 ├── atlas/              # @europe-historical-atlas/atlas — the 3D map
 │   ├── index.html      # Vite entry point (canvas)
 │   ├── public/         # DEM, land mask, rivers
 │   ├── vite.config.ts
-│   ├── vitest.config.ts    # jsdom: sessionStorage, lil-gui and ui/ are the subject
+│   ├── vitest.config.ts    # jsdom: sessionStorage, lil-gui and the plain-DOM ui/ are the subject
 │   └── src/            # main.ts and folders, nothing else (2026-10-27, ATLAS-291 — files/plans/atlas/src-layout.md)
 │       ├── main.ts     # composition root: create, inject, connect, tear down
 │       ├── app/        # the running map: viewport, frameLoop, mapInteraction, mapUi, assetMessages
@@ -77,8 +86,7 @@ packages/
 │       ├── camera/     # camera + CameraStateStore (independent of everything else)
 │       ├── controls/   # navigation; depends on camera/ only
 │       ├── picking/    # raycasting: answers WHERE, never WHAT
-│       ├── ui/         # the React interface over the canvas (ATLAS-519); splash, notices still plain DOM
-│       ├── state/      # the atlas's store, shared by the map and the interface (ATLAS-392)
+│       ├── ui/         # mounts the shared interface (mountInterface); splash, notices still plain DOM
 │       ├── i18n/       # the atlas's message catalogue (en, fr): loading captions, asset failures, notices
 │       ├── utils/      # small shared guards: editableFocus (a key for a form field), motion (reduced motion)
 │       └── bench/      # the benches: /icons.html, /svg-icons.html, /names.html, /cities.html
@@ -107,7 +115,7 @@ packages/
 │           ├── icons/ testing/       # the glyphs; the render helpers of the chrome's tests
 │           └── workbench/  # the workbench page's plates
 ├── storybook/          # @europe-historical-atlas/storybook — the atlas's interface out of the application (2026-11-30):
-│   ├── .storybook/         # Storybook 10, the design system's version; preview imports the atlas's own `ui/styles/sheets`
+│   ├── .storybook/         # Storybook 10, the design system's version; preview imports `@europe-historical-atlas/ui/styles/sheets`
 │   ├── stories/            # atlas/ one story per component (Playground, Showcase); screens/ it all over a still of the map
 │   └── assets/             # the still of the map
 ├── cms/                # @europe-historical-atlas/cms — Payload 3 on Next: places and events; SQLite, local only; vitest under node
@@ -211,7 +219,7 @@ packages at one version. Read from its `INTEGRATION.md`, not assumed:
 
 **What this repository installs** (checked in each `package.json`, 2026-12-02), four of the five, at the one version of
 `pnpm-workspace.yaml`'s catalogue: the **Cartographer** — `tokens`, `styles`, `behaviors`, `react`; the **CMS** — `tokens`,
-`styles`, `react`; the **atlas** — `tokens`, `styles`, `react`; `storybook`, `core` and the lint plugin — none. `@fubaritico/variants` is installed and
+`styles`, `react`; **`ui`** — `tokens`, `styles`, `react`, which the atlas and `storybook` read through it (2026-12-02); the atlas, `storybook`, `core` and the lint plugin — none directly. `@fubaritico/variants` is installed and
 imported nowhere.
 
 The Stencil variant recorded here on 2026-09-24 is not published; it stays the design system's
@@ -222,7 +230,7 @@ the packages are public — see `rules/known-issues/tooling.md`.
 
 - **Decided**: the atlas will have a flat interface over the canvas — panels, buttons, menus, in HTML —
   built with the design system. **Wired since ATLAS-519** (2026-11-24): the React root and the lot B theme over the
-  design system's tokens; its components live in `ui/components/`. Its
+  design system's tokens; its components live in `packages/ui/src/components/` since 2026-12-02. Its
   interface elements _inside_ the map, in 3D, are drawn by three.js, not by the design system.
 - **Decided**: the canvas is never a React component, unlike the Cartographer's.
 - **Decided, 2026-11-08: React** (the dev: _"the interface will be in React — the elements laid over the

@@ -92,6 +92,49 @@ each time would be the slowness the atlas is built against. A StrictMode double 
    (the `prerender` function lists the years and the works).
 4. **The share link** (s16, ATLAS-618): the year and the view in the URL of `/atlas/:year`.
 
+## 4b. The shared interface — `packages/ui` (the dev, 2026-12-02: validated)
+
+> _« Ce serait bien de tout avoir au même endroit, dans UI … il y aura plein de petites choses en commun … qu'une chose
+> ne serve qu'à l'Atlas n'est pas un motif suffisant. Le tout, c'est d'avoir les choses bien rangées. »_ — the dev,
+> 2026-12-02, replacing my first proposal (the site bar alone).
+
+**Every component of the interface moves to `ui`**: `ui/components/*` (AtlasInterface, AtlasLogo, CenturySelector,
+Frame, LoadingBar, LocaleProvider, SiteNav), `ui/hooks`, `ui/i18n`, `ui/styles`, `ui/svg`. `ui` is a resource like
+`core`: read by the applications, forbidden three.js, and never importing an application. **What stays in the atlas is
+its wiring**: `mountInterface` (the root mounted beside the canvas, handed the atlas's store), the splash, the notices
+and the error net (plain DOM of the loading, `rules/error-handling.md`), and the store itself.
+
+**One seam to turn round**: three components import the type `InterfaceSide` from the atlas's store
+(`state/atlasStore`), and the loading bar reads the store through `zustand`'s `useStore`. In `ui` the component
+declares the shape it reads; the atlas's store satisfies it — the store is handed in, never imported (dependency
+inversion, `rules/modular-architecture.md`). The bar is handed how to make a link: the atlas gives a plain `<a>`, the
+site gives the router's link — except « Atlas », always a plain link.
+
+**Left open on purpose (review ARCH-003, 2026-12-02)**: the store (`ui/src/state/atlasStore`) moved with the
+components, so the shared package carries the map's loading lifecycle (`started`, `loadingBegan`…, written by the
+map). The components read only its `InterfaceSide`. Splitting it — the contract in `ui`, `createAtlasStore` back in
+the atlas, a test double in `ui` for the suites and the stories — is worth doing **when the site first imports a
+component**: until then nothing outside the atlas loads the store module (a module is bundled only when imported).
+
+## 4c. The Cartographer and the CMS online — later, the same rule (asked by the dev, 2026-12-02)
+
+**The site's router owns the reading pages only. Each tool is its own document or its own server, reached by a plain
+link.**
+
+- **The Cartographer** (React + Zustand on a 2D canvas, a Vite app): its own page at `/cartographe/`, built with that
+  base and laid in the same deploy folder, exactly as the atlas. It is React, so it *could* be a route of the site — it
+  is not: it is a whole application with its own store, its own error boundaries and its own bundle, and a route would
+  tie its release and its React tree to the site's for nothing. What it lacks to go online is not a route but saving
+  without its dev server (`devServer/` writes the year to disk) — through the CMS's account (s23, REPO-533).
+- **The CMS** (Payload on Next): **on Netlify too, as a site of its own** at `cms.<domain>` (the dev, 2026-12-02 —
+  Netlify runs Next on its functions, as his `nextjs-multizone-tmdb` does, `apps/*/netlify.toml`), not in the static
+  site's deploy folder. What Payload asks beyond Next, to verify with CMS-228: a database reachable from a function
+  (`architecture.md`: libSQL / Turso or Postgres — a SQLite file does not survive a function), the uploaded media in a
+  store of their own, and its admin within the functions' size and time limits. A plain link from the site's bar or
+  footer. A Netlify rewrite to keep one domain is possible but asks Payload for a base path, and its
+  cookie follows the host (`known-issues/cms.md`) — to decide with CMS-228, together with how the Cartographer signs in
+  against the CMS from another address.
+
 ## 5. Decisions
 
 | # | decision | proposed | by |

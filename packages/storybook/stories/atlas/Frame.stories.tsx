@@ -7,9 +7,9 @@ import {
   FRAME_VARIANTS,
   FRAME_VARIANTS_PIECES,
   Frame,
-} from '@europe-historical-atlas/atlas/ui/components/Frame'
+} from '@europe-historical-atlas/ui/components/Frame'
 
-import type { FramePieces, FrameVariant } from '@europe-historical-atlas/atlas/ui/components/Frame'
+import type { FramePieces, FrameVariant } from '@europe-historical-atlas/ui/components/Frame'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** What a story of the frame sets: the variant, the window's text and button, and — to try others — its pieces. */

@@ -1,6 +1,6 @@
-import { createAtlasStore, interfaceSideOf } from '@europe-historical-atlas/atlas/state/atlasStore'
+import { createAtlasStore, interfaceSideOf } from '@europe-historical-atlas/ui/state/atlasStore'
 
-import type { AtlasState, InterfaceSide } from '@europe-historical-atlas/atlas/state/atlasStore'
+import type { AtlasState, InterfaceSide } from '@europe-historical-atlas/ui/state/atlasStore'
 
 /** The maps the atlas offers today, the years of `years/index.json`. */
 export const ATLAS_YEARS = [1100, 1200, 1300] as const

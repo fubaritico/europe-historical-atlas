@@ -1,6 +1,6 @@
 ---
 name: story
-description: Write the Storybook story of a component of the atlas's interface — Playground (controls) and Showcase (every state in one view), in packages/storybook, the facts handed through a real atlas store — and keep the screen story (Screens/Atlas) showing the whole interface over the map. Use after every new or changed component of packages/atlas/src/ui/components, and when the dev says « story », « storybook », « showcase », « playground », « l'écran », « mets-le dans Storybook ». - Adapted on 2026-11-30 from fubaritico-ds's own `story` skill (its convention, its version).
+description: Write the Storybook story of a component of the atlas's interface — Playground (controls) and Showcase (every state in one view), in packages/storybook, the facts handed through a real atlas store — and keep the screen story (Screens/Atlas) showing the whole interface over the map. Use after every new or changed component of packages/ui/src/components, and when the dev says « story », « storybook », « showcase », « playground », « l'écran », « mets-le dans Storybook ». - Adapted on 2026-11-30 from fubaritico-ds's own `story` skill (its convention, its version).
 ---
 
 # Story
@@ -9,7 +9,7 @@ description: Write the Storybook story of a component of the atlas's interface �
 `stories/screens/Atlas.stories.tsx`, group **`Screens/*`**. Stories live in the package, never beside the component
 (the design system's convention). Run it: `pnpm dev:storybook` → http://localhost:6006.
 
-**The atlas's own look, not a copy**: `.storybook/preview.tsx` imports `@europe-historical-atlas/atlas/ui/styles/sheets`
+**The atlas's own look, not a copy**: `.storybook/preview.tsx` imports `@europe-historical-atlas/ui/styles/sheets`
 — the very sheets the application loads, in its order — and wraps every story in the atlas's `LocaleProvider` (the
 toolbar's language). Never import a sheet in a story; never restyle a component there.
 
@@ -17,13 +17,13 @@ toolbar's language). Never import a sheet in a story; never restyle a component 
 atlas store set to the facts the story wants (`years`, `shownYear`, `requested`, `loading`). The args are those facts,
 not the component's `side` prop.
 
-**A component is reached through the atlas's `exports`** (`@europe-historical-atlas/atlas/ui/components/<Name>`,
-its `index.ts`) — a new seam the atlas does not export yet is added to its `package.json`, never imported by path.
+**A component is reached through the `ui` package's `exports`** (`@europe-historical-atlas/ui/components/<Name>`,
+its `index.ts`) — a new seam `ui` does not export yet is added to its `package.json`, never imported by path.
 
 ## The shape — two stories per component, autodocs for the third
 
 ```tsx
-import { LoadingBar } from '@europe-historical-atlas/atlas/ui/components/LoadingBar'
+import { LoadingBar } from '@europe-historical-atlas/ui/components/LoadingBar'
 
 import { atlasSide } from '../support/atlasSide'
 

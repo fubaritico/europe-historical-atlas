@@ -1,6 +1,6 @@
-import { AtlasLogo } from '@europe-historical-atlas/atlas/ui/components/AtlasLogo'
+import { AtlasLogo } from '@europe-historical-atlas/ui/components/AtlasLogo'
 
-import type { AtlasLogoTone } from '@europe-historical-atlas/atlas/ui/components/AtlasLogo'
+import type { AtlasLogoTone } from '@europe-historical-atlas/ui/components/AtlasLogo'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** What a story of the logo sets: its tone, ring, size and motion. */

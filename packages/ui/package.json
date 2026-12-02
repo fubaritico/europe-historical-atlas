@@ -1,0 +1,54 @@
+{
+  "name": "@europe-historical-atlas/ui",
+  "version": "1.0.0",
+  "description": "The interface shared by the atlas and the site: its React components, their hooks and texts, the theme's sheets, and the store the map and the interface share. No three.js.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./components/*": "./src/components/*/index.ts",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./state/*": "./src/state/*.ts",
+    "./styles/sheets": "./src/styles/sheets.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@europe-historical-atlas/core": "workspace:^",
+    "@fontsource/cinzel": "catalog:",
+    "@fontsource/eb-garamond": "catalog:",
+    "@fontsource/im-fell-english": "catalog:",
+    "@fubaritico/react": "catalog:",
+    "@fubaritico/styles": "catalog:",
+    "@fubaritico/tokens": "catalog:",
+    "clsx": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-eha": "workspace:*",
+    "eslint-plugin-jsx-a11y": "catalog:",
+    "eslint-plugin-react": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "eslint-plugin-react-refresh": "catalog:",
+    "globals": "catalog:",
+    "jsdom": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

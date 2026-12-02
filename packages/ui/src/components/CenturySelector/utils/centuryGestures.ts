@@ -3,7 +3,7 @@ import { CENTURY_LIST_COLUMNS } from '../centuryEntry'
 import { chooseCentury } from './chooseCentury'
 import { listKeyAction } from './listKeyAction'
 
-import type { InterfaceSide } from '../../../../state/atlasStore'
+import type { InterfaceSide } from '../../../state/atlasStore'
 import type { CenturyView } from '../centuryView'
 import type { CenturyListState } from '../hooks/useCenturyList'
 import type { KeyboardEvent, MouseEvent } from 'react'
