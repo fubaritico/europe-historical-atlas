@@ -25,17 +25,17 @@ catalogs:
       specifier: ^5.3.0
       version: 5.3.0
     '@fubaritico/behaviors':
-      specifier: ^0.11.0
-      version: 0.11.0
+      specifier: ^0.12.0
+      version: 0.12.0
     '@fubaritico/react':
-      specifier: ^0.11.0
-      version: 0.11.0
+      specifier: ^0.12.0
+      version: 0.12.0
     '@fubaritico/styles':
-      specifier: ^0.11.0
-      version: 0.11.0
+      specifier: ^0.12.0
+      version: 0.12.0
     '@fubaritico/tokens':
-      specifier: ^0.11.0
-      version: 0.11.0
+      specifier: ^0.12.0
+      version: 0.12.0
     '@react-router/dev':
       specifier: ^8.5.3
       version: 8.5.3
@@ -347,16 +347,16 @@ importers:
         version: link:../core
       '@fubaritico/behaviors':
         specifier: 'catalog:'
-        version: 0.11.0
+        version: 0.12.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.12.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.11.0(@fubaritico/tokens@0.11.0)
+        version: 0.12.0(@fubaritico/tokens@0.12.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.11.0
+        version: 0.12.0
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -435,13 +435,13 @@ importers:
         version: link:../core
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.12.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.11.0(@fubaritico/tokens@0.11.0)
+        version: 0.12.0(@fubaritico/tokens@0.12.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.11.0
+        version: 0.12.0
       '@payloadcms/db-sqlite':
         specifier: 3.92.0
         version: 3.92.0(payload@3.92.0(graphql@16.14.2)(typescript@5.7.3))
@@ -719,13 +719,13 @@ importers:
         version: 5.3.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        version: 0.12.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@fubaritico/styles':
         specifier: 'catalog:'
-        version: 0.11.0(@fubaritico/tokens@0.11.0)
+        version: 0.12.0(@fubaritico/tokens@0.12.0)
       '@fubaritico/tokens':
         specifier: 'catalog:'
-        version: 0.11.0
+        version: 0.12.0
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
@@ -1668,32 +1668,27 @@ packages:
   '@fontsource/im-fell-english@5.3.0':
     resolution: {integrity: sha512-FcgdWfY9WeUM2gQkfmwhn4Ed9LVtlll8LSSZvHfbsUrnHK5tHHnGg6BgwAfHogp52adU3eE89J/3B52qV3b+Vw==}
 
-  '@fubaritico/behaviors@0.11.0':
-    resolution: {integrity: sha512-7K8pNbgt/UiTGSSMVNE+wQ0xgNCFtT6siS/RlJHBBoo+6lm/Wo+gfKVxZ3CPj8fOuomjJnqZ+qH/66HgyASIsA==, tarball: https://npm.pkg.github.com/download/@fubaritico/behaviors/0.11.0/a41f729807221331f9b2c7f3dd86fc0f13d6baa2}
+  '@fubaritico/behaviors@0.12.0':
+    resolution: {integrity: sha512-FZww3JwyoXNTTHwpYiYLoNtRoz6Pq982avGOuMQ/702hI1+ad5/Myi0GA/XIAakUErnQGJbRgKZS55Bf5zxvKg==, tarball: https://npm.pkg.github.com/download/@fubaritico/behaviors/0.12.0/4efd5d7ee35d6e2623aeb9a3c285649b2acd5ece}
 
-  '@fubaritico/react@0.11.0':
-    resolution: {integrity: sha512-UMycoP5uQJzO/nit9g94nw0L2EQ9b9/n5V3dy5Q8ir+2EdwrChsKsE++tHvgExJwaDITWx4MfGzHOWglil8cNw==, tarball: https://npm.pkg.github.com/download/@fubaritico/react/0.11.0/57ca6224d77e6d7649fbe81d2a13a1e341d52b32}
+  '@fubaritico/react@0.12.0':
+    resolution: {integrity: sha512-j4sp8IJ0FM7uvGNzHtFc0n+DwL7a1crm2Zoch7E22wFWR9izduUDavNZiHC3pdXiVH0RGhfS5XNksEFTBlWFLQ==, tarball: https://npm.pkg.github.com/download/@fubaritico/react/0.12.0/24f70290de07b3a37e78d965d292fec1cafdf5c6}
     peerDependencies:
       next: '>=14'
       react: '>=19'
       react-dom: '>=19'
-      react-router-dom: '>=7'
-    peerDependenciesMeta:
-      next:
-        optional: true
-      react-router-dom:
-        optional: true
+      react-router: '>=7'
 
-  '@fubaritico/styles@0.11.0':
-    resolution: {integrity: sha512-+87vgHAEnRl/pqQNuZa+0K0khT0LPnviUZV3bDgSiUlMN1urunD2EnmMpvpw2CvHXkYw8QywtjFWs7hQdELQfA==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.11.0/810fe49f1c65c8726ffdd391b219308fae490886}
+  '@fubaritico/styles@0.12.0':
+    resolution: {integrity: sha512-dYO3B3pkQ0gR8Sj+g5EOCD6a5IqtUAdXz7naRHpq2S/rqrJ+SS5BTmrE5QBhPMCrVsDxDS/T3u9H9ABDpOXTfA==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.12.0/ab84a7a9318f63a1cea279fa0281a23a7c682703}
     peerDependencies:
-      '@fubaritico/tokens': 0.11.0
+      '@fubaritico/tokens': 0.12.0
 
-  '@fubaritico/tokens@0.11.0':
-    resolution: {integrity: sha512-y0Yqqv2Aknzk/0nijZcHBhoNvTIUJPCdkxEp8Hdi3YmwiTyTulSzzpEIMAZY7PN/1WtrygXfAgga5Vp/WnqHBA==, tarball: https://npm.pkg.github.com/download/@fubaritico/tokens/0.11.0/834dbc2fbd7e1911c79c2822687f0bc60e89264a}
+  '@fubaritico/tokens@0.12.0':
+    resolution: {integrity: sha512-jtqu88tFhpBKOf1F8fIKZ6YLu/Vf8W9+rOCbNM9Q6F97KVyul0hEE8XHq04ni6doZHKqxvDrBfTV+pO7c36Qlw==, tarball: https://npm.pkg.github.com/download/@fubaritico/tokens/0.12.0/ad1c57215db76b4ff864309768325c25cf8f853c}
 
-  '@fubaritico/variants@0.11.0':
-    resolution: {integrity: sha512-5FCX22gS2mkzXPJQ7R2/D46uHnyX6DutuYQzKRDSQXRhX8CazToYuKZzTTEtarEARdOoRtxFB1edQoPmyMB6Aw==, tarball: https://npm.pkg.github.com/download/@fubaritico/variants/0.11.0/c79dd33557a8b37481b7595a75545d8a0ac05871}
+  '@fubaritico/variants@0.12.0':
+    resolution: {integrity: sha512-2XhSvQVJID8tHsECp2ceoYuV1cgYTgIFN51pfUiBYV0PhhJSQ58z2l6qBW75huCZLp+mtCU9H92G83hp4dfpxw==, tarball: https://npm.pkg.github.com/download/@fubaritico/variants/0.12.0/49d5d7347ec90a095eb65be7ad526260d137a8fa}
 
   '@heroicons/react@2.2.0':
     resolution: {integrity: sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ==}
@@ -6287,29 +6282,29 @@ snapshots:
 
   '@fontsource/im-fell-english@5.3.0': {}
 
-  '@fubaritico/behaviors@0.11.0': {}
+  '@fubaritico/behaviors@0.12.0': {}
 
-  '@fubaritico/react@0.11.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@fubaritico/react@0.12.0(next@16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(react-dom@19.3.0(react@19.3.0))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@fubaritico/behaviors': 0.11.0
-      '@fubaritico/variants': 0.11.0
+      '@fubaritico/behaviors': 0.12.0
+      '@fubaritico/variants': 0.12.0
       '@heroicons/react': 2.2.0(react@19.3.0)
       '@tanstack/react-table': 8.21.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tanstack/react-virtual': 3.14.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       clsx: 2.1.1
       html-entities: 2.6.0
+      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
-    optionalDependencies:
-      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
+      react-router: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
-  '@fubaritico/styles@0.11.0(@fubaritico/tokens@0.11.0)':
+  '@fubaritico/styles@0.12.0(@fubaritico/tokens@0.12.0)':
     dependencies:
-      '@fubaritico/tokens': 0.11.0
+      '@fubaritico/tokens': 0.12.0
 
-  '@fubaritico/tokens@0.11.0': {}
+  '@fubaritico/tokens@0.12.0': {}
 
-  '@fubaritico/variants@0.11.0':
+  '@fubaritico/variants@0.12.0':
     dependencies:
       class-variance-authority: 0.7.1
 
