@@ -49,6 +49,16 @@ partition would give to a neighbour. Declare it first, from the base:
 `$P /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A polity of the
 registry not linked to its CMS territory (`territory` missing, Bosnia) does not receive its sheets' votes: link it.
 
+## Before cleaning: a coast laid by script bites the sea
+
+**The coasts are never followed** (the dev, 2026-11-28, and again 2026-12-02, after a day of polities laid by script —
+Natural Earth's provinces, Cliopatria's outlines — that stopped at the shore: _« on mord sur la mer … je ne comprends pas
+comment ça a été oublié »_). The rule lived only in the hand-drawing skills, so every script that lays a polity skipped
+it. **Any polity laid by a script from a reference, from provinces or from a box takes its sea before the partition**:
+`$P .claude/skills/clean-map/scripts/sea_bite.py <map> <w,s,e,n> <polity id,…> [--sea-km 40]` — each stretch of sea up
+to 40 km to the nearest coast (Voronoi), the sea measured against Natural Earth's land, so a desert left empty is never
+taken for sea. Then `clean_map.sh`.
+
 ## The other scripts, by need
 
 - `mesure.py <map> <box>` — the defects alone (gaps, overlaps, border points not shared).
