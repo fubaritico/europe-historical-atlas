@@ -54,6 +54,12 @@ catalog:
   vite: ^8.3.3
   '@vitejs/plugin-react': ^6.1.1
 
+  # React Router — the site around the atlas (ATLAS-615, the dev, 2026-12-02: 8, framework mode, pre-rendered). In 8
+  # `react-router-dom` is gone; `@react-router/node` is still asked with `ssr: false`, the root being rendered at the build.
+  react-router: ^8.5.3
+  '@react-router/dev': ^8.5.3
+  '@react-router/node': ^8.5.3
+
   # TypeScript
   typescript: ^5.7.3
   '@types/node': ^24.13.3

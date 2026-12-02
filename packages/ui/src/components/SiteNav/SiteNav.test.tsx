@@ -4,16 +4,17 @@ import { describe, expect, it } from 'vitest'
 import { catalogueMismatches } from '@europe-historical-atlas/core/i18n/catalogue'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 
+import { AnchorLink } from '../AnchorLink'
 import { LocaleProvider } from '../LocaleProvider'
 
 import { SITE_NAV_MESSAGES } from './i18n'
 import { SiteNav } from './SiteNav'
 
-import type { SitePage } from './SiteNav'
+import type { SiteLinkProps, SitePage } from './sitePages'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 
 /**
- * The bar in a language.
+ * The bar in a language, its links plain.
  * @param current - the page the reader is on
  * @param locale - the language
  * @returns the rendering
@@ -21,8 +22,22 @@ import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 function renderBar(current: SitePage = 'atlas', locale: Locale = 'fr'): ReturnType<typeof render> {
   return render(
     <LocaleProvider store={createLocaleStore(locale)}>
-      <SiteNav current={current} />
+      <SiteNav current={current} link={AnchorLink} />
     </LocaleProvider>
+  )
+}
+
+/**
+ * A link that says it is the one it was handed — a router's stands in its place on the site.
+ * @param props - what the bar hands a link
+ * @returns the stand-in
+ */
+function MarkedLink({ children, ...rest }: Readonly<SiteLinkProps>) {
+  // Render
+  return (
+    <a data-made-by="the application" {...rest}>
+      {children}
+    </a>
   )
 }
 
@@ -64,10 +79,34 @@ describe('SiteNav', () => {
       expect(screen.getByRole('list', { name: 'Social networks' })).toBeTruthy()
     })
 
-    // The dev, 2026-12-01: no navigation link yet — React Router comes in a ticket of its own.
-    it('holds no link yet', () => {
-      const { container } = renderBar()
-      expect(container.querySelectorAll('a')).toHaveLength(0)
+    it('links each page to its path: Atlas to the page that presents the map, not the map', () => {
+      renderBar()
+      const bar = screen.getByRole('navigation', { name: 'Site' })
+      expect(
+        within(bar)
+          .getAllByRole('link')
+          .map((link) => [link.textContent, link.getAttribute('href')])
+      ).toEqual([
+        ['Atlas', '/'],
+        ['Sources', '/sources'],
+        ['À propos', '/a-propos'],
+      ])
+    })
+
+    it('makes every page’s link with the link it is handed', () => {
+      const { container } = render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <SiteNav current="sources" link={MarkedLink} />
+        </LocaleProvider>
+      )
+      const links = container.querySelectorAll('.atlas-site__pages a')
+      expect(links).toHaveLength(3)
+      links.forEach((link) => {
+        expect(link.getAttribute('data-made-by')).toBe('the application')
+      })
+      expect(screen.getByRole('link', { name: 'Sources' }).getAttribute('aria-current')).toBe(
+        'page'
+      )
     })
 
     it('writes the drawn name with lot B’s « λ » for a sighted reader, hidden from a screen reader', () => {
