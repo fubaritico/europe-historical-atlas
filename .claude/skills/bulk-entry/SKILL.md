@@ -22,8 +22,8 @@ The rules of entry are `/enter-in-cms`'s and the rules of reading `/find-sources
 **Wikipedia is only the first layer, the priming of a research — never a point of validation** (the dev, 2026-11-23).
 
 The ten steps below prove one thing only: **that a place existed at the year**, by its page's sentence. **They never
-give a holder.** Until 2026-11-23 step 2 gave each place the title of the polity drawn under it: the base repeated the
-map and could never contradict it. Now (`/find-sources`, « Never » and « The run »):
+give a holder.** A place takes its district's holder from the region's note; the polity drawn under it is never used
+(`/find-sources`, « Never » and « The run »):
 
 1. **Before any place of a region**: the region's holders at the year are read in books — the works its Wikipedia
    pages cite (listed from the pages, the most cited first), their notes, bibliography and index, the atlases on disk,
@@ -31,7 +31,7 @@ map and could never contradict it. Now (`/find-sources`, « Never » and « The 
    (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`: holders, chain, index references, attempts counted).
 2. **A place takes the holder of its district from that note**, with the book's line and quotation. **The polity
    drawn under the point is not used at all** — not as a holder, not as a check (the dev, 2026-11-23: _"we do not care
-   whether the city is in the country drawn"_): `under.mts` and the holder title of step 2 leave the run. What step 8
+   whether the city is in the country drawn"_). What step 8
    checks is only that the base holds what was read — the quotation, the source, the name — never an agreement with
    the map.
 3. **A district the note does not cover**: its places are entered without a holder and listed as _holder to read_.
@@ -68,7 +68,7 @@ Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Py
 
 | #   | step                                                                                                                                                                                                                           | output                            | how                       |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ------------------------- |
-| 0   | **Before**: **say what the run will cost and what dominates it** (pages, round trips, tokens, hours — measured), with the cheaper way, unasked (`roles/historian.md`, « SAY WHAT COSTS »); give him the journal's `tail -f` command; run `region_gate.py` (refused → the books first, « The holder is read in books first »); write the resume point in `next-historian.md`; ask the dev **the number of agents** by the scale of `/find-sources`, « Agents » (5 · 10 · 15 · 20, each with its cost); check the CMS answers (his server)             | a resumable run                   | —                         |
+| 0   | **Before**: **say what the run will cost and what dominates it** (pages, round trips, tokens, hours — measured), with the cheaper way, unasked (`roles/historian.md`, « SAY WHAT COSTS »); give him the journal's `tail -f` command; run `region_gate.py` (refused → the books first, « The holder is read in books first »); write the resume point in `next-historian.md`; **ten agents by default, another number only if his request names one** (`/find-sources`, « Agents »); check the CMS answers (his server)             | a resumable run                   | —                         |
 | 1   | **Candidates**: a list from Wikidata (QLever) or a pool; drop a QID already in the base and a point within 1.5 km of a sheet of the year (one sign per place)                                                                  | `cand.json`                       | `cand.py`                 |
 | 2   | **Place data**: name (fr, else de/en label — **Wikidata's label is the present name, which the place bears; a name of the time that differs is a record of `period-names`, read in the sources at step 3**, `/enter-in-cms` « The place »), country, region (the CMS rule: P17, first-level division of P131*), **its district and the holder title the region's note gives that district — none when the note has none; never the polity drawn under the point** | `meta.json`                       | `meta.py`                 |
 | 3   | **Reading**: the **rendered** page, once, through the REST API (`/api/rest_v1/page/html/`, 4 threads), said in the journal                                                                                                     | `rend/` (temporary)               | `fetch_rest.py`           |

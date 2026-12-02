@@ -285,18 +285,6 @@ Every step is said in the journal as it happens. The detail of each is below.
    (`get_page_text`, or the page image); the quotation and its page noted as for any other text. Never while he tests
    the Cartographer in the same browser.
 
-## Keep what was read — for every year (the dev, 2026-11-18) — **replaced on 2026-11-23 by the tear down (step 13)**
-
-**Since 2026-11-23 nothing of the research material is kept**: what follows describes the register and the extracts
-as they were, and holds only until the tear down of the research in progress.
-
-A source read for one year is read once. Before reading, look in `files/resources/historien/extraits/<q>.json` and
-`registre/reads.jsonl` (what was already read for the place). After reading: append the read to `registre/reads.jsonl`
-(url, place QID, year asked, date), and copy into `extraits/<q>.json` **every sentence that carries a date about the
-place, whatever the year** — the one that answers today and those that will answer 1200 or 1300. Then the downloaded
-copy is deleted at the end of the run: the disk is lent (`.claude/roles/historian.md`). Layout and steps at scale:
-`/bulk-entry`.
-
 ## What comes back, per place
 
 One block per place, in the lot's report (`<year>/<zone>/travail/<lot>/report.md` on the archive), in English:
@@ -326,21 +314,18 @@ and reused: read the year's register `/Volumes/Acer/atlas-historien/<year>/toute
 batches, ~25 million tokens, 27 % of his weekly allowance in one day — _« il faudrait que moi je te dise combien d'agents tu
 sollicites »_). So:
 
-- **Ask him the number before launching any** — at most what he says, at the same time and in all. Without his number,
-  none: the lots are done by me, one after another.
+- **Ten agents by default, decided at the start, then no human step until the end** (the dev, 2026-11-23 evening;
+  `SKILL.md`, « Agents »). Another number only if his request names one.
 - **Time is not the constraint, tokens are**: _« si ça met 8 heures, c'est pas grave »_ — an unattended run goes slowly,
   few agents in sequence, never a fan-out to finish sooner.
-- **The entry agents take a lighter model** (`model: "sonnet"` on the Agent call): a general-purpose agent otherwise
-  inherits the session's model, the costliest (code.claude.com/docs/en/sub-agents, « Choose a model »). The research
-  agent stays on Opus and pins it itself (below).
 - **Measure before running the rest**: after the first lots of a region, if they bring nothing (the north-Slovak lots,
   1 place in 60), stop that region and say so — never run a list to its end because it was planned.
-- One agent costs ~200–300k tokens: give him that estimate with the number asked. Measured on 14/11: a research lot on
-  Opus 120–190k, its entry on Sonnet ~145k — about 0.25–0.3 % of his week per lot, both together. **Research stays on
+- One agent costs ~200–300k tokens: give him that estimate before the run. Measured on 14/11: a research lot on
+  Opus 120–190k. **Research stays on
   Opus** (the dev, 14/11 and 15/11: a cheaper model risks a hallucination, or a wrong reading of a text whose sense is
   complex, that the quotation check cannot see).
 - **Pipeline, never idle** (the dev, 14/11, after a night with two gaps of several hours): the next lot's research runs
-  while the previous lot is entered — two agents at once, no more tokens in all. **A question waiting on him never stops
+  while the previous lot is entered — no more tokens in all. **A question waiting on him never stops
   the lots that do not depend on it**: ask it, send it to his phone (`PushNotification`), and go on.
 
 **The agent is `source-researcher`** (`.claude/agents/source-researcher.md`, written 2026-11-13): the frame, the few-round-

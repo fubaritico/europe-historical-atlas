@@ -8,7 +8,7 @@ paths:
 
 > Every scene module, util, hook, port, or bug fix ships with tests.
 
-Stack: **Vitest**, one config per package — `core`, `cms` and `eslint-plugin-eha` under `node`, `atlas` and
+Stack: **Vitest**, one config per package — `core`, `cms`, `eslint-plugin-eha` and `storybook` under `node`, `atlas` and
 `cartographer` under `jsdom`. For real WebGL, mock the context (three.js can run in tests with a
 mocked renderer/context — verify via `opensrc/three`).
 

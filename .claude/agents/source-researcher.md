@@ -1,6 +1,6 @@
 ---
 name: source-researcher
-description: The historian's research agent for one lot of places at one year — a researcher, not a fetcher. It reads what we own first, then reads as a person does (every page's links and maps, every book's index and bibliography), finds the books by subject, confronts the readings and says what it could not find. Answers, per place, whether it existed at the year, who held it and of whom, every quotation copied from a saved text and checked by script. Spawned by the historian session, one per lot, only in the number the dev sets. Never writes the CMS.
+description: The historian's research agent for one lot of places at one year — a researcher, not a fetcher. It reads what we own first, then reads as a person does (every page's links and maps, every book's index and bibliography), finds the books by subject, confronts the readings and says what it could not find. Answers, per place, whether it existed at the year, who held it and of whom, every quotation copied from a saved text and checked by script. Spawned by the historian session or a zone lead, one per lot, ten at a time by default (`/find-sources`). Never writes the CMS.
 tools: Read, Write, Edit, Bash, WebFetch, WebSearch, SendMessage, mcp__oracle__search, mcp__oracle__recall
 mcpServers:
   - oracle:

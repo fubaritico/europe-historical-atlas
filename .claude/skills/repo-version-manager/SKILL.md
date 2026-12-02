@@ -85,8 +85,8 @@ After a `check`, set the line in `.claude/next.md`, under « Where we are »:
   unreachable, a 401 from GitHub Packages without the token in `~/.npmrc`) is told to the dev as it is, with the packages it
   left unchecked; the report says which part is missing, never a partial list presented as whole.
 - **In 0.x, a minor is a major**: `three` 0.186 → 0.187 is one three.js release, and each can rename or remove an API;
-  `@fubaritico/*` 0.9 → 0.10 likewise. Read the release notes (three's on GitHub; the DS's hand-off, `HANDOFF-from-fubaritico-ds.md` at the repository root
-  when its Claude has left one — none today).
+  `@fubaritico/*` 0.9 → 0.10 likewise. Read the release notes (three's on GitHub; the DS's hand-off, `HANDOFF-from-fubaritico-ds.md` at the repository root,
+  when present).
 - **Packages that move together**: `three` and `@types/three`; `react`, `react-dom` and their `@types`; the four
   `@fubaritico/*`; `payload` and every `@payloadcms/*` (pinned exact, one version); `eslint` and `@eslint/js`;
   `typescript-eslint` and `@typescript-eslint/utils`; `vitest` and `@vitest/coverage-v8`; the two `@commitlint/*`.

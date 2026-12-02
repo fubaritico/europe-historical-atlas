@@ -1,12 +1,12 @@
 ---
 name: react-canvas-and-panels
-description: How React is written in this repository — a generic panel that is handed its slice, and a component that owns an imperative 2D canvas. Use before writing or reviewing any component in the Cartographer, any ref that holds a canvas, and any effect that subscribes to the store. For Zustand itself, read zustand-react-pattern.
+description: How React is written in this repository — a generic panel that is handed its slice, and a component that owns an imperative 2D canvas. Use before writing or reviewing any component in the Cartographer or in the atlas's interface (`packages/atlas/src/ui/`), any ref that holds a canvas, and any effect that subscribes to the store. For Zustand itself, read zustand-react-pattern.
 ---
 
 # React here — panels that are handed their slice, canvases owned by a ref
 
-This repository has exactly one React application, the **Cartographer**: a 2D canvas with a React
-chrome. The atlas stays vanilla three.js and must never see one of these rules.
+Two React surfaces: the Cartographer's chrome and the atlas's interface over the canvas (`packages/atlas/src/ui/`).
+The three.js render loop never sees React.
 
 Everything below is either measured in this repository's own `node_modules` on 2026-10-05, or a
 decision already recorded in `rules/` — nothing is recalled. **React 19.3.0** is what is installed.

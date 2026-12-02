@@ -37,7 +37,7 @@ the vertex shader (GPU); the CPU geometry stays flat → the `Raycaster` hits th
 
 - **Plain three.js in the atlas, and no framework near its render loop.** The atlas's canvas is never a
   React component (the dev, 2026-11-01). Its flat interface over the canvas — panels, buttons, menus, built
-  with the design system — is **not built yet; it will be React** (the dev, 2026-11-08), a root mounted beside
+  with the design system — is **React** (the dev, 2026-11-08), built since ATLAS-519, a root mounted beside
   the canvas, sharing state through a vanilla Zustand store that lives outside React (decided 2026-11-24, ATLAS-392). See
   `architecture.md`, "apps and resources". The Cartographer's chrome is **React + Zustand** (the dev's call,
   2026-09-29) because its chrome *is* the application.
@@ -58,7 +58,7 @@ are declared once in `pnpm-workspace.yaml`'s `catalog:`, and every `package.json
 
 ### Quality tooling layout
 ESLint 9 flat config (`eslint.config.js`) + Prettier (`.prettierrc`) + commitlint + husky (`pre-commit`
-= lint-staged + type-check + test; `commit-msg` = commitlint) + lint-staged, over a pnpm workspace of five packages
+= lint-staged + type-check + test; `commit-msg` = commitlint) + lint-staged, over a pnpm workspace of six packages
 fanned out by Turbo — why the split and why Turbo: `architecture.md`. **Lerna stays refused** — it
 publishes, we publish nothing.
 Prettier ignores `.claude`, `files`, `.husky`.

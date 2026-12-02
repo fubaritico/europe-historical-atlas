@@ -24,7 +24,7 @@ Stack: **Vitest**, one config per package — `core`, `cms` and `eslint-plugin-e
 1. **Read the source** — read all files of the unit to understand its ports, branches, async behavior.
 2. **Determine the layer** — scene module / three.js, port (data/camera/controls), or util/hook.
 3. **Write the test file** following the 5-level structure below, injecting **mocks** for collaborators.
-4. **Run tests** — `pnpm test` to verify all pass.
+4. **Run tests** — the touched package's type-check, lint and tests (the whole check is the commit's).
 
 ## 5-Level Structure (MANDATORY — no level skipped)
 

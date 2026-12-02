@@ -66,7 +66,7 @@ Backlog (a view removed comes back by the « + »).
 | status | where | holds | who moves a ticket in |
 | --- | --- | --- | --- |
 | **Idées** | Backlog page | a raw thought, the *Idée* template | anyone |
-| **Backlog** | Backlog page | a shaped ticket, validated as written, unordered. **A new ticket is born here** | the dev, once I shaped it — never me alone |
+| **Backlog** | Backlog page | a shaped ticket, validated as written, unordered. **A new ticket is born here**, except his dictated feature | the dev, once I shaped it — never me alone |
 | **À faire** | board | what he decided to do, **in his order** | the dev |
 | **En cours** | board | what we are working on — several subjects in parallel, no cap. **The ten epics live here** | me when I start, and the dev |
 | **À valider par le développeur** | board | waiting on his gesture: a look, or a decision | me, the moment the ball is his |
@@ -87,7 +87,7 @@ decided goes to **À valider par le développeur**, as one gesture.
 | **severity** | labels `critique` · `gênant` · `cosmétique` | one at most, only on a ticket that fixes a problem |
 | **kind** | labels `dette` · `doc` · `décision` · `retour-d-usage` | with the type `Tâche` |
 | **epic's label** | `épique-cms`, `épique-incertitude`, `épique-villes`… | kept beside the parent, so one click filters it |
-| **importance** | the **Priority** field: `High` · `Medium` · `Low` (none) | the dev's call |
+| **importance** | the **Priority** field: `High` · `Medium` · `Low` (none) | mine (the dev, 2026-11-25) |
 | **who holds it** | the **assignee** | Claude Coder, Claude Historian or the dev |
 | **blocked** | Jira's flag + a link « is blocked by » | never a status: the ticket keeps its stage |
 
@@ -138,7 +138,7 @@ API**; their MCP inputs below are read from the tools' own descriptions — chec
 | **place** a ticket above another | `editJiraIssue` | `rankBeforeIssue: "EHA-12"` — never in À faire unless he asked |
 | **close** (the old `done`) | the closing comment, `transitionJiraIssue` `41`, then `editJiraIssue` | **« Fait » reads newest on top** (the dev, 2026-11-20): place the ticket before the first of `project = EHA AND status = Fait ORDER BY Rank ASC` — a column follows the rank, never a date — and set its end date (below) in the same edit |
 | **date** a ticket | `editJiraIssue` | `fields: { "customfield_10015": "2026-11-24" }` (« Date de début ») when it starts · `fields: { "duedate": "2026-11-25" }` (« Date d'échéance », used as the end) when it closes — see « Every ticket carries its dates » |
-| **block** | `editJiraIssue` + `createJiraIssueLink` | flag: `customfield_10021: [{ "value": "Impediment" }]` (unflag: `null`); link type `Blocks`, the blocker inward |
+| **block** | `editJiraIssue` + `createJiraIssueLink` through `executeWrite` (find it with `discover`) | flag: `customfield_10021: [{ "value": "Impediment" }]` (unflag: `null`); link type `Blocks`, the blocker inward |
 | **an epic's progress** | `searchJiraIssuesUsingJql` | `parent = EHA-363 ORDER BY status` |
 
 A long answer costs context: `executeWrite({ name: "editJiraIssue", inputs, responseFields: ["key", "fields.status.name"] })`
@@ -212,7 +212,7 @@ behaviour before. **The line numbers are read from the committed file**, never g
 | a review or a test surfaces a new problem | Idées — never straight into Backlog |
 | **end-session** | every ticket I touched carries a comment saying where it stands |
 
-Never: create a ticket in À faire, reorder it, delete a ticket. Those are his. A subject written in a plan he decided
+Never: create a ticket in À faire (except his dictated feature, below), reorder it, delete a ticket. Those are his. A subject written in a plan he decided
 may enter Backlog directly; what comes from me goes to Idées. **His dictated feature goes to À faire** (memory
 `his-dictated-feature-is-to-do`).
 

@@ -1,6 +1,6 @@
 ---
 name: scenarii-to-code
-description: Keep scenarios and code in step, both ways. Scenario → code — load the scenario that governs the work, make every Then line either an assertion or a declared gap, say what the rung deliberately does not do yet. Code → scenario — a gesture shipped, changed or walked is written back into its scenario in the same commit, and an audit finds what shipped without one. Use before writing any code a scenario specifies, after shipping a gesture, at end-session, and when asked whether the scenarios are up to date. Triggers on "scenario", "scenarii", "gherkin", "sNN" (s01…s22), "code to scenario", "synchronise les scénarios", a P4 step, "what does this stage not do", "degraded on purpose".
+description: Keep scenarios and code in step, both ways. Scenario → code — load the scenario that governs the work, make every Then line either an assertion or a declared gap, say what the rung deliberately does not do yet. Code → scenario — a gesture shipped, changed or walked is written back into its scenario in the same commit, and an audit finds what shipped without one. Use before writing any code a scenario specifies, after shipping a gesture, at end-session, and when asked whether the scenarios are up to date. Triggers on "scenario", "scenarii", "gherkin", "sNN" (a scenario number), "code to scenario", "synchronise les scénarios", a P4 step, "what does this stage not do", "degraded on purpose".
 argument-hint: '[step or scenario, e.g. 4d-2 or s02]'
 metadata:
   author: europe-map

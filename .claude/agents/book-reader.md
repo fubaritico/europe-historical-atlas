@@ -1,6 +1,6 @@
 ---
 name: book-reader
-description: The historian's reader for one book in the research loop — given a book and the open questions waiting on it (a place, a year, holder or existence), it fetches the book, reads its index and the passages under every name, answers each question with quotations copied from the saved text and checked by script, files the book in the archive and queues the books its notes point to. Spawned by the historian session in the rounds after the research lots, ten at a time at most. Never writes the CMS.
+description: The historian's reader for one book in the research loop — given a book and the open questions waiting on it (a place, a year, holder or existence), it fetches the book, reads its index and the passages under every name, answers each question with quotations copied from the saved text and checked by script, files the book in the archive and queues the books its notes point to. Spawned by the historian session or a zone lead in the rounds after the research lots, ten at a time at most. Never writes the CMS.
 tools: Read, Write, Edit, Bash, WebFetch, WebSearch, SendMessage, mcp__oracle__search, mcp__oracle__recall
 mcpServers:
   - oracle:

@@ -21,7 +21,7 @@ story, its new words in `files/plans/glossaire.md`.
 
 **A button is a button whatever its shape** (the dev, 2026-11-30): a long, rounded one is still a button, never a
 « capsule » — the capsule is the container (the bar of buttons, the century selector, the loading bar:
-`/ui-atlas-capsules`). Claude Design calls its long button `capsule b`; we do not.
+the capsule's own skill, when written). Claude Design calls its long button `capsule b`; we do not.
 
 ## The four axes, decided for every button
 
@@ -49,9 +49,10 @@ of ours**, exactly how `IconButton` itself is built (`fubaritico-ds/packages/ref
 </Button>
 ```
 
-- **The icon**: a React element — one of our SVGs, or any glyph of `@heroicons/react` (MIT) installed in the atlas.
+- **The icon**: a React element — one of our SVGs, or any glyph of `@heroicons/react` (MIT), to add to the atlas's deps the first time.
 - **Its props type is ours**: `icon: ReactElement` and `'aria-label': string` **required**, as `IconButton` requires it.
-- **The shape comes from `iconButtonVariants`** (`@fubaritico/variants`), never re-written: its focus ring, hover and
+- **The shape comes from `iconButtonVariants`** (`@fubaritico/variants` — not re-exported by `@fubaritico/react`, only its transitive dependency: add
+  it to the atlas's deps the first time), never re-written: its focus ring, hover and
   sizes stay the design system's.
 - **The cost, known**: about ten lines of `IconButton` redone; if the design system changes how it builds its own, ours
   may drift — read `IconButton.tsx` again at each design-system bump. **The way out, later**: `IconButton` accepting

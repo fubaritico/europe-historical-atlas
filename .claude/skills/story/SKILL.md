@@ -60,7 +60,7 @@ export const Showcase: Story = {
 
 ## Rules
 
-- Types from **`@storybook/react-vite`** (Storybook 10, the catalogue's `10.4.3`, the design system's version).
+- Types from **`@storybook/react-vite`** (Storybook 10, the catalogue's version).
 - `satisfies Meta<Args>` + `type Story = StoryObj<typeof meta>`; `tags: ['autodocs']` always.
 - **Showcase = every state** (at rest, being made, the first and the last map…), inline styles for the layout only.
 - A component laid over the map (`position` absolute in `interface.css`) gets `layout: 'fullscreen'` and a positioned

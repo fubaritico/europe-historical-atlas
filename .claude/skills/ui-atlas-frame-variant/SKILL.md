@@ -42,9 +42,9 @@ the rules, not his curves.
 | the stock SVGs the pieces came from | `files/resources/ui-ornaments/` (`selection-*/LISEZ-MOI.md` says each file's source) | bought or free of rights — see « Licence » |
 | what ships | `packages/atlas/src/ui/svg/frame/<variant>/` (`corner.svg`, `edge-h.svg`, `edge-v.svg`, `top.svg`…); pieces of no variant (`corner-droit.svg`, `lateral-*.svg`) at `ui/svg/frame/` | masks: shape only, painted with `--fr-ink` |
 
-To refresh `pieces/` after Claude Design hands over new planches: the extraction is in this session's history (2026-11-30)
+To refresh `pieces/` after Claude Design hands over new planches: the extraction is not scripted yet (done by hand on 2026-11-30)
 — an inline `<svg class="corner tl|edge-mark … m-…|side r s-…">` per piece, the corner named by the `fr k-…` before it,
-`shape-rendering="crispEdges"` kept. Turn it into `scripts/` the second time it is needed.
+`shape-rendering="crispEdges"` kept. Script it under `scripts/` the next time it is needed.
 
 ## The flow
 

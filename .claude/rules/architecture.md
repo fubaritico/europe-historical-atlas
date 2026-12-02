@@ -34,7 +34,7 @@ paths:
 
 ## Project Structure
 
-> Split into a pnpm workspace on **2026-09-24**. Five packages since, and the boundary that matters is a
+> Split into a pnpm workspace on **2026-09-24**. Six packages since 2026-11-30 (`storybook`), and the boundary that matters is a
 > contract, not a folder: **`core` contains no three.js**, enforced by ESLint and proved by breaking it.
 > That is what keeps the worker chunk free of any renderer — the CI checks that both apps emit the same chunk, same hash.
 
@@ -79,6 +79,8 @@ packages/
 │       ├── picking/    # raycasting: answers WHERE, never WHAT
 │       ├── ui/         # the React interface over the canvas (ATLAS-519); splash, notices still plain DOM
 │       ├── state/      # the atlas's store, shared by the map and the interface (ATLAS-392)
+│       ├── i18n/       # the atlas's message catalogue (en, fr): loading captions, asset failures, notices
+│       ├── utils/      # small shared guards: editableFocus (a key for a form field), motion (reduced motion)
 │       └── bench/      # the benches: /icons.html, /svg-icons.html, /names.html, /cities.html
 ├── cartographer/       # @europe-historical-atlas/cartographer — the territory editor
 │   ├── eslint.config.js    # re-imports the root config, then adds React; forbids `three`
@@ -207,9 +209,9 @@ packages at one version. Read from its `INTEGRATION.md`, not assumed:
 | `@fubaritico/behaviors` | behaviour services (`TabsService`, colour conversions)            | **none**                  |
 | `@fubaritico/react`     | the React components — what the Cartographer installs             | React                     |
 
-**What this repository installs** (checked in each `package.json`, 2026-11-01), four of the five, at the one version of
+**What this repository installs** (checked in each `package.json`, 2026-12-02), four of the five, at the one version of
 `pnpm-workspace.yaml`'s catalogue: the **Cartographer** — `tokens`, `styles`, `behaviors`, `react`; the **CMS** — `tokens`,
-`styles`, `react`; the **atlas** — `tokens` (ATLAS-519, its other packages with their first component); `core` and the lint plugin — none. `@fubaritico/variants` is installed and
+`styles`, `react`; the **atlas** — `tokens`, `styles`, `react`; `storybook`, `core` and the lint plugin — none. `@fubaritico/variants` is installed and
 imported nowhere.
 
 The Stencil variant recorded here on 2026-09-24 is not published; it stays the design system's
@@ -220,7 +222,7 @@ the packages are public — see `rules/known-issues/tooling.md`.
 
 - **Decided**: the atlas will have a flat interface over the canvas — panels, buttons, menus, in HTML —
   built with the design system. **Wired since ATLAS-519** (2026-11-24): the React root and the lot B theme over the
-  design system's tokens; its components arrive with ATLAS-520. Its
+  design system's tokens; its components live in `ui/components/`. Its
   interface elements _inside_ the map, in 3D, are drawn by three.js, not by the design system.
 - **Decided**: the canvas is never a React component, unlike the Cartographer's.
 - **Decided, 2026-11-08: React** (the dev: _"the interface will be in React — the elements laid over the
@@ -228,9 +230,8 @@ the packages are public — see `rules/known-issues/tooling.md`.
   (ATLAS-392, `files/plans/atlas/interface-integration.md`): **everything but the canvas and its gestures is React**,
   the loading screen included; the map and the interface share **one store outside React** (Zustand's
   `createStore` from `zustand/vanilla`, read in React by `useStore(store, selector)`) for settled facts, and what the
-  interface asks the map to do goes through a port of **commands**, never a value in the store. Until that root
-  exists, a message to the reader goes through the plain-DOM notices (`ui/notice.ts`, `ui/errorNet.ts`), which
-  move into it then.
+  interface asks the map to do goes through a port of **commands**, never a value in the store. A message to the reader
+  still goes through the plain-DOM notices (`ui/notice.ts`, `ui/errorNet.ts`) until they move into the root.
 - **Undecided**: whether the 3D elements share the design system's redefined tokens (_"I don't want to
   commit to that yet"_).
 - **To measure, not assumed**: whether the React root delays the map's first display. Mounted after the

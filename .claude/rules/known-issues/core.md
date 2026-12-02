@@ -89,4 +89,6 @@ Open issues of `packages/core`: the document model, the history, the derivations
   Unfolded, no shape of either map is refused. Dropping the rings of no area (six of them) did not cure Spoleto — tried
   and taken back. **Remedy**: in the data, the folded polities welded on their neighbours' anchors (the historian's
   scripts; `editor/anchorWeld` does it for a paste); in the code, only if the data cannot — the diagnostic of CORE-428
-  naming the polity and the point. **Severity: gênant.**
+  naming the polity and the point. **Since the evening of 2026-11-29** the historian's
+  clean-up welded the map: 23 such rings left in 1200, and no shape refused any more — Spoleto's overlaps are hatched.
+  **Severity: cosmétique.**
