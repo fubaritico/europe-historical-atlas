@@ -9,44 +9,42 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — mercredi 02/12 au matin (fin le 30/11, 21 h 05) : les shires faits, l'Empire en attente
+## ▶ ON REPREND ICI — après la nuit du 02 au 03/12 (fin 02 h 20) : la 1200 revue, le Moyen-Orient fait
 
-**Le dev, 30/11 au soir** : pas de travail le 01/12 (son budget), reprise mercredi matin. **Tout est commité et poussé**
-(`b29d8405`, `4c291d16`, `d9046f2f`, `5e1ac137`, `62f35974`) ; `years/` et `content/` propres.
+**Le détail est dans `files/plans/historian/1200-remaining.md`** (l'inventaire de la 1200, mis à jour le 02/12 au soir)
+et sur **CARTO-580** et **CARTO-619**. État : 508 pays, 460 dessinés ; 844 villes en alerte sur 6 446 (87 % bonnes —
+**sa règle du 02/12 : une carte passe à ~80 %**, mémoire `a-map-passes-at-80-percent`).
 
-**Fait le 30/11** (le détail dans `completed.md`) : les shires d'Angleterre, 34 en 1100 et 39 en 1200, dans la base (37
-territoires « shire de … », 69 titres du roi, 69 maillons, source Morris n° 6277) et dessinés par script (Historic
-County Borders Project, mention sur ATLAS-152) ; les fiches recâblées (8 545 au roi sur son shire, 419 du Cheshire et du
-Shropshire à leur comte, déduites « source requise ») ; **1100 : 0 alerte** ; 1200 : enclaves de Durham, Man au royaume
-de Man, Galloway réduite, Berwick à l'Écosse, **25 enclaves royales** (sa décision : « des enclaves, oui » — jamais de
-règle dans la vérification des villes, CARTO-604 annulé). Il reste 6 alertes britanniques : chaînes incomplètes (Chirk,
-Llangollen, Llandovery, Pilleth, Iona, Kintyre) — un maillon à lire.
+**Poussé** : jusqu'à `cc9c3067` (les côtes). **Commité, PAS poussé** : `313ec9f1` (les débris, 17 villes de l'Orient) —
+il est après les commits du site du codeur ; **sa décision : rien du site ne part avant que la page d'accueil soit
+finie** ; le codeur prévient, puis tout part ensemble (sur son mot).
 
-**À faire, dans SON ordre** (« le 1 puis le 3 puis le 2 », 30/11) :
-1. **Les 191 enclaves de seigneurs dans l'Empire** (villes tenues par un seigneur dessiné ailleurs : Bamberg, Méranie,
-   Hohenlohe, Savoie, Gorizia… ; un cercle de 3 km à son seigneur) : **la copie est prête**,
-   `/Volumes/Acer/atlas-historien/cartes/1200/enclaves-seigneurs/` (0 forme cassée, 131 pays redessinés). **L'écriture a
-   été refusée deux fois par le contrôle des permissions** : lui demander son mot explicite (« écris les enclaves de
-   l'Empire »), puis `clean_map.sh 1200 --write`, la chaîne, l'export, `cities:alerts`, le commit. La ville de l'évêché
-   de Luni (pas dessiné) reste listée.
-2. **La vraie lecture de l'Empire**, région par région, `/find-sources` — sur son mot, zone par zone (le coût : agents,
-   jours, jetons — le dire avant).
-3. **Les 607 fiches rouges de l'Empire** (aucun détenteur) : déduites des voisines lues, « source requise » (sa règle
-   du 28/11), par script.
+**Ses règles du 02/12, toutes écrites** : (1) **une seule chaîne par pays, le seigneur le plus proche** ; (2) **de facto /
+de jure** : la carte suit qui tient et encaisse, l'hommage se note à part (glossaire, `/find-sources`, mémoire ; la base
+ne sait pas encore les distinguer : **CMS-620**, au codeur) ; (3) **les côtes ne sont jamais suivies** — oubliée toute la
+journée par mes poses par script, désormais dans `/clean-map` (`sea_bite.py`) ; (4) **aucun débris** : `debris.py` après
+toute pose par script (`/clean-map`, « After cleaning »).
 
-**À vérifier par une lecture** (fait de mémoire le 30/11, dit à lui) : Galloway en 1200 limitée au Wigtownshire et au
-Kirkcudbrightshire (Carrick détaché en 1186) ; l'île de Man au royaume de Man ; les 4 villes de la Tees données à
-l'évêque de Durham (Mickleton, Romaldkirk, Ovington, Yarm), aujourd'hui en enclave royale. **Ses questions ouvertes** :
-le camaïeu de rouge pour les shires (à lui) ; l'autonomie des princes d'Empire en 1100–1200 (une recherche, sur son mot) ;
-les seigneuries de la Marche galloise, laissées au royaume (~11 000 km² en 1200).
+**À faire, dans l'ordre**
+1. **Les 11 villes restantes de l'Orient** (sa capture du 02/12, 23 h 58) : 8 dont la zone ne touche pas le détenteur
+   (Alanya, Çakırhüyük, Çemişgezek, Gündoğan, Kafartab, Kars, Margat, Şebinkarahisar) — la frontière voisine est fausse
+   plus loin, à reprendre par zone ; 3 chaînes coupées dans la base (Birecik, Masyaf, Nusaybin).
+2. **Le reste du Moyen-Orient** : le Chirvan réduit (479 km²) ; al-Bira à dessiner ; le Kerman (trois lectures) ; le
+   Gilan, le Hadramaout, le Nadjd, la Cyrénaïque sans détenteur lu ; les trois coupes droites autour d'Antioche.
+3. **La Galicie-Volhynie** : Przemyśl, Sanok, Czerwień, Polonne encore sous la Hongrie, Sandomierz, Kiev.
+4. **Les points B à D de l'inventaire, à revoir AVEC LUI, expliqués** (il ne savait pas ce que c'était : toujours dire le
+   contenu, jamais « point B »).
+5. **Le reste des cadres disparus** : Solms, Magenheim, Bade, Diez non lus ; Arezzo, Colle, Poggibonsi sans lien ; Moore
+   1987 (JSTOR, la prétention du pape sur la Toscane) à lire.
 
-**À vider sur son mot** (Acer) : `1200/shires-angleterre/travail/` (68 fichiers, 40 Mo) ; `cartes/1100/shires`,
-`shires-net` ; `cartes/1200/shires`, `enclaves-durham`, `enclaves-roi`, `ile-de-man`, `ecosse`, `nettoyage-2026-11-30-*`
-(et `enclaves-seigneurs` après l'étape 1). La recherche est rangée (`archive.py close`).
+**À vider sur son mot (Acer)** : `1200/moyen-orient/travail/` (72 Mo), `1200/cadres-disparus/travail/`,
+`1200/toutes-zones/travail/revue-2026-12-02/`, et les copies de `cartes/1200/` de ce jour (`SAUVEGARDE-…`,
+`moyen-orient-provinces`, `avant-point-2-…`, `avant-cadres-…`, `debris-*`, `lissage-…`, `villes-orient-…`,
+`dessin-pays-manquants-…`, `nettoyage-2026-12-0*`), plus celles du 30/11 (liste plus bas). Les ouvrages rangés par les
+deux zones sont à réindexer dans l'oracle (le chef de zone les liste sur CARTO-619 et dans la note des cadres).
 
-**La méthode apprise** (`/clean-map`, commitée) : après toute découpe d'une carte, `cities:alerts` et le recâblage des
-fiches avant de la lui montrer ; une carte sans détail (1100) se nettoie par `partition.py` sur un cadre, jamais
-`clean_map.sh`.
+**D'avant, encore vrai** : les 607 fiches rouges de l'Empire (déduction « source requise », sa règle du 28/11) ; la
+vraie lecture de l'Empire, zone par zone (coût à dire avant) ; Galloway, Man, la Tees faits de mémoire le 30/11.
 
 ## Avant — 30/11, 0 h 35
 

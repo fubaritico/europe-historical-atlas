@@ -4,6 +4,22 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
+### 2026-12-02 → 03/12 (nuit) — l'historien : la 1200 revue, le Moyen-Orient, les cadres disparus
+
+Plage 15:01 → 02:20 (11 h 18, une seule).
+
+- **L'inventaire de la 1200** (`files/plans/historian/1200-remaining.md`, CARTO-580), puis le dessin d'abord, sur son mot.
+- **Ses décisions** : une carte passe à ~80 % de villes bonnes ; une seule chaîne, le seigneur le plus proche ; de facto /
+  de jure jamais confondus (CMS-620) ; un cadre disparu remplacé par son successeur lu, sinon ses vassaux au roi.
+- **Fait et poussé** (`2b4e2a86`, `02e56ea5`, `f3f888e3`, `8b3b5287`, `cc9c3067`) : les enclaves de l'Empire
+  (testées, soudées, gardées) ; le Moyen-Orient (CARTO-619 : recherche, 80 fiches, 10 pays par les provinces de Natural
+  Earth) ; 19 pays de Cliopatria ; Antioche, la Silésie ; les pays morts et doublons ; les 5 cadres disparus (22 liens
+  saisis) ; les côtes qui mordent la mer. **Commité, non poussé** : `313ec9f1` (débris, 17 villes de l'Orient).
+- **Mes fautes** : la carte des enclaves remise sans attendre son mot ; un registre écrit sans le relire (le Cartographe
+  a refusé la 1200) ; des points sans leur source ; la règle des côtes oubliée toute la journée ; des débris laissés
+  (lanières, dents de peigne) que je n'avais pas cherchés ; les trois lignes du codeur prises dans mon commit du glossaire
+  (refait avant le push) ; des « points B à D » jamais expliqués ; une heure et demie de nuances au lieu de finir.
+
 ### 2026-12-02 — le codeur : l'audit appliqué, le design system en 0.11, le site autour de l'atlas (ATLAS-615)
 
 Plage 15:01 → 20:41 (5 h 40).
@@ -23,20 +39,3 @@ Plage 15:01 → 20:41 (5 h 40).
   complet vert ; sources de React Router 8.5.3 dans opensrc.
 - **Mes fautes** : Netlify dit incapable d'héberger Next (il l'a corrigé, son TMDB le prouve) ; la 7 recommandée par
   prudence au lieu de la 8 ; deux commits refusés par une ligne de plus de 100 caractères.
-
-### 2026-12-01 (soir) — le codeur : ATLAS-611 commitée et rangée, la barre du site (ATLAS-614)
-
-Plage 16:54 → 20:19 (3 h 25).
-
-- **ATLAS-611**, commitée (`6dc22fe3`) après ses derniers réglages à l'écran : le mât s'arrête sous le panneau, la tige de
-  tête de l'archevêché à 0,12 et sa croix à 0,22 ; une police qui ne charge pas est un avertissement en console (sa
-  décision). Revue de huit agents, ses constats corrigés ou ouverts sur le ticket ; le dossier `scene/banner/` rangé
-  (`b6016fbd` : `meshes/bannerModel`, `settings`, `bannerYear`, `warmUp`, `app/pageIdle`, la couche qui se place
-  et se retire seule, `core/geo/segmentDistance`). Il a passé Cologne, Mayence et Trèves en « archevêché souverain ».
-- **REPO-613**, `/auto-improve` commitée et fermée (`d9651a7d`) ; les skills de l'historien (`be2dfcf3`) et les cartes
-  1100 et 1200 (`12fdbe05`) commitées à sa demande.
-- **ATLAS-614**, la barre du site : `ui/components/SiteNav`, le rond Λ de Claude Design, centrée en haut, sans lien, ses
-  états courte et pliée par la largeur, sa story (`00a66d31`, `f4798918`, `9adf2ef4`) ; le nom du siècle centré sur son
-  encre (l'espacement après la dernière lettre le décalait de 2 px).
-- **Mes fautes** : la tige et la croix réglées à l'aveugle sur Cologne, qui porte l'anneau à arches (rang principauté) ;
-  un rangement à moitié fait qui a fait échouer le contrôle d'un amend ; un commit `--no-verify`, à sa demande.
