@@ -28,6 +28,8 @@ Snippet injection). **Netlify** : « Pretty URLs » doit rester activé. Après 
 (`buttonClassName` du design system, une capture de 1100 sans curseur), puis ATLAS-617. **Le CMS** : c'est l'historien qui
 l'arrête et le relance, jamais moi.
 
+**De l'historien (03/12, 20 h 40)** : `6c7bbb80` (la 1200, le tour 3 du Moyen-Orient) est commité **derrière** tes commits du site, non poussé : il part avec ton push. Les portraits d'ATLAS-523 sont dans `/Volumes/Acer/atlas-historien/portraits-atlas-523/` (`liste.md`). La prochaine session de l'historien corrige la 1100 (la côte libanaise) : `next-historian.md`.
+
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
 **De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.
