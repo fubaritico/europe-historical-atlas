@@ -724,7 +724,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59b0c0",
-      "wikidata": "Q638064"
+      "wikidata": "Q17526620",
+      "territory": 516
     },
     {
       "id": "tibetans",
@@ -6119,7 +6120,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#d9a441",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 1147
     },
     {
       "id": "zaydi-imamate",
@@ -6142,6 +6144,42 @@
       "existsTo": null,
       "colour": "#9b5a3c",
       "wikidata": null
+    },
+    {
+      "id": "banu-sulaym",
+      "name": "Banu Sulaym",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#c9a66b",
+      "wikidata": "Q2456206",
+      "territory": 1144
+    },
+    {
+      "id": "maliks-de-derbent",
+      "name": "Maliks de Derbent",
+      "rank": "lordship",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#7a9e6b",
+      "wikidata": null,
+      "territory": 1145
+    },
+    {
+      "id": "ishaqwand-de-fuman",
+      "name": "Ishaqwand de Fuman",
+      "rank": "lordship",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#6b8fa8",
+      "wikidata": null,
+      "territory": 1146
     }
   ]
 }

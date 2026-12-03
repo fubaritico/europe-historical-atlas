@@ -78,6 +78,11 @@ by `debris.py`, since a cut leaves its own slivers. **A city whose holder's grou
 sheet cell, snapped to today's districts (`outils/geodata/geoboundaries/`) so no straight band is left; `--enclave`
 makes the city's own district an enclave when the way is barred. A sheet with no holder on the map blocks nothing:
 check the neighbours' cities after it (`cities:alerts` — Ani went to Kars's lord and came back by `city_cells.py`).
+**Ground from a reading** (2026-12-03, the Middle East of 1200): `give_ground.py <map> <polity> --units
+<geojson>:<name>|… [--replace]` gives today's districts read for a polity (the Shirvan between the Gök Çay and the
+Caspian; Antioch kept to its districts, the rest left to `partition.py` and the sheets), and `--free <lon,lat>;… --km R`
+gives the land nobody holds within R km of the cities read (Cyrenaica to the Banu Sulaym, 80 km: the coast and the
+Jebel, not the desert). A new polity is declared in **both** registries first. Then `sea_bite.py`, `partition.py`.
 **`debris.py --fix-in w,s,e,n`** bounds the fixes to a box: without it, a fix over Veneto touched Norway.
 
 ## The other scripts, by need
