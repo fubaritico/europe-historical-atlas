@@ -2,6 +2,23 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-01 (soir) — le codeur : ATLAS-611 commitée et rangée, la barre du site (ATLAS-614)
+
+Plage 16:54 → 20:19 (3 h 25).
+
+- **ATLAS-611**, commitée (`6dc22fe3`) après ses derniers réglages à l'écran : le mât s'arrête sous le panneau, la tige de
+  tête de l'archevêché à 0,12 et sa croix à 0,22 ; une police qui ne charge pas est un avertissement en console (sa
+  décision). Revue de huit agents, ses constats corrigés ou ouverts sur le ticket ; le dossier `scene/banner/` rangé
+  (`b6016fbd` : `meshes/bannerModel`, `settings`, `bannerYear`, `warmUp`, `app/pageIdle`, la couche qui se place
+  et se retire seule, `core/geo/segmentDistance`). Il a passé Cologne, Mayence et Trèves en « archevêché souverain ».
+- **REPO-613**, `/auto-improve` commitée et fermée (`d9651a7d`) ; les skills de l'historien (`be2dfcf3`) et les cartes
+  1100 et 1200 (`12fdbe05`) commitées à sa demande.
+- **ATLAS-614**, la barre du site : `ui/components/SiteNav`, le rond Λ de Claude Design, centrée en haut, sans lien, ses
+  états courte et pliée par la largeur, sa story (`00a66d31`, `f4798918`, `9adf2ef4`) ; le nom du siècle centré sur son
+  encre (l'espacement après la dernière lettre le décalait de 2 px).
+- **Mes fautes** : la tige et la croix réglées à l'aveugle sur Cologne, qui porte l'anneau à arches (rang principauté) ;
+  un rangement à moitié fait qui a fait échouer le contrôle d'un amend ; un commit `--no-verify`, à sa demande.
+
 
 ### 2026-12-01 (après-midi) — le codeur : la bannière réglée à l'écran avec lui (ATLAS-611, rien de commité)
 
