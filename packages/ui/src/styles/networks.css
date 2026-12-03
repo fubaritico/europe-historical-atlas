@@ -1,0 +1,46 @@
+/*
+ * The site's three networks (`components/SiteNetworks`, ATLAS-614, ATLAS-616), lot B's `.soc`: a row of round buttons —
+ * in the site's bar, at the foot of its menu, in the site's foot. Their own look only; where they sit, and when the bar
+ * hides them, is the bar's (`site.css`) and the foot's (`page.css`). Hooks:
+ *   .atlas-site-networks           the list
+ *   .atlas-site-networks__button   a network's round button
+ */
+.atlas-site-networks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A network's round button: the century's arrows' dark round and cream rings, 28 px (lot B, `.sb`). */
+.atlas-site-networks__button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule),
+    0 2px 5px rgb(36 19 10 / 50%);
+}
+
+.atlas-site-networks__button svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--atlas-cream);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

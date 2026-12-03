@@ -36,6 +36,9 @@ export default tseslint.config(
     rules: {
       // Prop types are the types.
       'react/prop-types': 'off',
+      // A list with its markers removed (`list-style: none`) loses its role in Safari, so a `ul` the screen reader must
+      // still read as a list says `role="list"` (review A11Y-001, 2026-12-03). The rule's own default kept for `nav`.
+      'jsx-a11y/no-redundant-roles': ['error', { nav: ['navigation'], ul: ['list'] }],
     },
   },
 

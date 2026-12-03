@@ -1,0 +1,477 @@
+/*
+ * The site's pages (ATLAS-616): lot B's plates 16 to 18 — « L'Atlas », « Les sources », « À propos » —, the pieces they
+ * share and the page around them. Measures are Claude Design's, colours and text roles the theme's (`theme.css`). Hooks:
+ *   .atlas-page-body                 the document's body on a page of the site: no margin
+ *   .atlas-page                      the page: a column at least the window's height, parchment
+ *   .atlas-page__header              the site's bar, centred at the top (lot B, `header`)
+ *   .atlas-page__main                its content, growing — so the footer, last, sits at the window's bottom when the
+ *                                    content is shorter, and is pushed down when it is taller (the dev, 2026-12-03)
+ *   .atlas-page__column              the reading column, `--atlas-column-width` at most (lot B, `.wrap`: 960 px)
+ *   .atlas-page__figure, __actions, __end   the column's picture, its buttons and its closing ornament
+ *   .atlas-text--<role>              a text role (`components/AtlasText`)
+ *   .atlas-separator--<variant>      a separator: `double` (two rules), `frieze` (beads), `fleuron` (rule, fleuron, rule)
+ *   .atlas-title-band                a page's title between two double rules, a frieze under them
+ *   .atlas-section-heading           a section's heading centred between two rules (`__rule`), `__note` a remark beside it
+ *   .atlas-kbd                       a keyboard key in a sentence
+ *   .atlas-button-link.sombre|clair  a link dressed as lot B's long button (`.btn`, `.btn.ghost`)
+ *   .atlas-legend                    a legend: a round dark mark with its glyph, a term, a line
+ *   .atlas-framed-image              a picture in the atlas's frame
+ *   .atlas-site-footer               the site's foot: a frieze, the atlas's name, the links, the networks
+ *
+ * **One breakpoint, 640 px** (lot B, plate 17's narrow screen; a custom property cannot be read in a media query, so it
+ * is written three times): the lead's narrow size, the legend in one column, the foot stacked.
+ */
+
+/* — the page — */
+
+.atlas-page-body {
+  margin: 0;
+}
+
+.atlas-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
+  color: var(--atlas-ink);
+  font-family: var(--atlas-font-body);
+}
+
+.atlas-page__header {
+  display: flex;
+  justify-content: center;
+  padding: 14px 24px;
+}
+
+.atlas-page__main {
+  flex: 1 0 auto;
+}
+
+.atlas-page__main:focus {
+  outline: none; /* the focus is moved here after a navigation, for a screen reader; nothing to show */
+}
+
+.atlas-page__column {
+  box-sizing: border-box;
+  width: min(var(--atlas-column-width), 100%);
+  margin: 0 auto;
+  padding: 44px 16px 0;
+}
+
+.atlas-page__figure {
+  margin: 40px 10px 0;
+}
+
+.atlas-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.atlas-page__end {
+  margin-top: 48px;
+}
+
+/* — the text roles: Typography's `inherit` variant, set by the theme's tokens — */
+
+.atlas-text a {
+  color: inherit;
+}
+
+.atlas-text a:focus-visible {
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 2px;
+}
+
+.atlas-text--title,
+.atlas-text--section,
+.atlas-text--signature {
+  font-family: var(--atlas-font-caps);
+  text-transform: uppercase;
+}
+
+.atlas-text--title {
+  font-size: var(--atlas-type-title-size);
+  font-weight: var(--atlas-type-title-weight);
+  letter-spacing: var(--atlas-type-title-tracking);
+}
+
+.atlas-text--section {
+  font-size: var(--atlas-type-section-size);
+  font-weight: var(--atlas-type-section-weight);
+  letter-spacing: var(--atlas-type-section-tracking);
+}
+
+.atlas-text--signature {
+  font-size: var(--atlas-type-signature-size);
+  letter-spacing: var(--atlas-type-signature-tracking);
+}
+
+.atlas-text--lead,
+.atlas-text--aside {
+  font-family: var(--atlas-font-title);
+  font-style: italic;
+}
+
+.atlas-text--lead {
+  font-size: var(--atlas-type-lead-size);
+  line-height: var(--atlas-type-lead-leading);
+}
+
+.atlas-text--aside {
+  font-size: var(--atlas-type-aside-size);
+  color: var(--atlas-ink-secondary);
+}
+
+.atlas-text--body {
+  margin: 0 0 16px;
+  font-family: var(--atlas-font-body);
+  font-size: var(--atlas-type-body-size);
+  line-height: var(--atlas-type-body-leading);
+}
+
+.atlas-text--term {
+  font-family: var(--atlas-font-title);
+  font-size: var(--atlas-type-term-size);
+}
+
+.atlas-text--note {
+  font-family: var(--atlas-font-body);
+  font-size: var(--atlas-type-note-size);
+  line-height: var(--atlas-type-note-leading);
+}
+
+.atlas-text--small {
+  font-family: var(--atlas-font-body);
+  font-size: var(--atlas-type-small-size);
+}
+
+/* A phone: the lead smaller (lot B, plate 17's narrow screen). */
+@media (width < 640px) {
+  .atlas-text--lead {
+    font-size: var(--atlas-type-lead-size-narrow);
+  }
+}
+
+/* — the separators (lot B, `.rule`, `.frieze`, the closing fleuron) — */
+
+.atlas-separator--double {
+  box-sizing: border-box;
+  width: 100%;
+  height: 7px;
+  border-top: 2.5px solid var(--atlas-ink);
+  border-bottom: 1px solid var(--atlas-ink);
+}
+
+/* Beads on a line, a dot between two: two rows of a 16 px tile, a rule above and below. */
+.atlas-separator--frieze {
+  width: 100%;
+  height: 16px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--atlas-ink) 0 1.4px, transparent 2px) 0 0 / 16px 16px
+      repeat-x,
+    radial-gradient(
+        circle at 50% 50%,
+        transparent 4px,
+        var(--atlas-ink) 4.6px,
+        var(--atlas-ink) 5.4px,
+        transparent 6px
+      )
+      8px 0 / 16px 16px repeat-x,
+    linear-gradient(var(--atlas-ink), var(--atlas-ink)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--atlas-ink), var(--atlas-ink)) 0 100% / 100% 1px no-repeat;
+}
+
+.atlas-separator--fleuron {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.atlas-separator__line {
+  flex: 1;
+  height: 1px;
+  background: var(--atlas-ink);
+}
+
+.atlas-separator__fleuron {
+  flex: none;
+  width: 42px;
+  height: 28px;
+  fill: none;
+  stroke: var(--atlas-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* — a page's title band (lot B, `.band`) — */
+
+.atlas-title-band {
+  margin-top: 36px;
+}
+
+.atlas-title-band__title {
+  margin: 14px 16px;
+  text-align: center;
+}
+
+.atlas-title-band .atlas-separator--frieze {
+  margin-top: 10px;
+}
+
+/* — a section's heading (lot B, `.sect`, `h2.sec`) — */
+
+.atlas-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 56px 0 22px;
+}
+
+.atlas-section-heading__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--atlas-ink);
+}
+
+.atlas-section-heading__title {
+  margin: 0;
+  text-align: center;
+}
+
+.atlas-section-heading__note {
+  white-space: nowrap;
+}
+
+/* — a keyboard key (lot B, `.kbd`): EB Garamond 500 in the plate, served at 400 (`sheets.ts`) — */
+
+.atlas-kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--atlas-ink);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: linear-gradient(var(--atlas-key-top), var(--atlas-key-bottom));
+  color: var(--atlas-ink);
+  font: 400 13px / 18px var(--atlas-font-body);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* — a link dressed as lot B's long button (`.btn`): the design system's Button skin (`ui-button`), its variables — */
+
+.atlas-button-link.ui-button {
+  --ui-button-height: 40px;
+  --ui-button-padding-inline: 20px;
+  --ui-button-radius: 999px;
+  --ui-button-gap: 10px;
+  --ui-button-border-color: transparent;
+  --ui-button-bg: transparent;
+  --ui-button-bg-hover: transparent;
+  --ui-button-font-family: var(--atlas-font-title);
+  --ui-button-font-weight: 400;
+  --ui-button-font-size: 16px;
+  --ui-button-ring-color: var(--atlas-ink);
+  --ui-button-ring-offset: 3px;
+
+  white-space: nowrap;
+}
+
+.atlas-button-link.ui-button.sombre {
+  --ui-button-fg: var(--atlas-cream);
+  --ui-button-fg-hover: var(--atlas-cream);
+
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule),
+    0 2px 5px rgb(36 19 10 / 50%);
+}
+
+.atlas-button-link.ui-button.clair {
+  --ui-button-fg: var(--atlas-ink);
+  --ui-button-fg-hover: var(--atlas-ink);
+
+  background-image: linear-gradient(var(--atlas-ghost-top), var(--atlas-ghost-bottom));
+  box-shadow:
+    inset 0 0 0 1px var(--atlas-ink),
+    0 2px 5px rgb(36 19 10 / 25%);
+}
+
+/* Hovered: the light spreads further down, as the frame's buttons. */
+.atlas-button-link.ui-button.sombre:hover {
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 85%,
+    var(--atlas-button-bottom)
+  );
+}
+
+.atlas-button-link.ui-button.clair:hover {
+  background-image: linear-gradient(var(--atlas-panel-light), var(--atlas-ghost-top));
+}
+
+/* Pressed: the button sinks, its rings with it — it has no side pieces. */
+.atlas-button-link.ui-button.sombre:active {
+  background-image: linear-gradient(
+    var(--atlas-button-pressed-top),
+    var(--atlas-button-pressed-bottom)
+  );
+}
+
+.atlas-button-link.ui-button.clair:active {
+  background-image: linear-gradient(var(--atlas-ghost-bottom), var(--atlas-ghost-top));
+}
+
+.atlas-button-link__arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* — a legend (lot B, `dl.leg`): two columns, a round dark mark before each term and its line — */
+
+.atlas-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 32px;
+  margin: 0;
+}
+
+@media (width < 640px) {
+  .atlas-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.atlas-legend__entry {
+  position: relative;
+  min-height: 44px;
+  padding-left: 58px;
+}
+
+.atlas-legend__term {
+  display: block;
+}
+
+.atlas-legend__mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule);
+}
+
+.atlas-legend__mark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--atlas-cream);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.atlas-legend__line {
+  margin: 0;
+}
+
+/* — a picture in the atlas's frame (`Frame`, « Entrelacs »): the frame's body holds it 6 px off its rules — */
+
+.atlas-framed-image.fr {
+  --fr-body-padding: 6px;
+}
+
+.atlas-framed-image__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* — the site's foot (lot B, `footer`): its links in a line, the networks after them — */
+
+.atlas-site-footer {
+  margin-top: 60px;
+  padding-bottom: 40px;
+}
+
+.atlas-site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(var(--atlas-column-width), 100%);
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+
+.atlas-site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atlas-site-footer__links a {
+  color: var(--atlas-ink);
+}
+
+.atlas-site-footer__links a:focus-visible {
+  outline: 1px solid var(--atlas-ink);
+  outline-offset: 2px;
+}
+
+/* The middle dot between two links, drawn — a screen reader reads a list. */
+.atlas-site-footer__links li + li::before {
+  margin-right: 16px;
+  content: '·';
+  content: '·' / ''; /* drawn only: a screen reader reads the list, not the dots */
+}
+
+.atlas-site-footer__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (width < 640px) {
+  .atlas-site-footer__inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}

@@ -11,6 +11,7 @@ import {
 
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import { LocaleProvider } from '@europe-historical-atlas/ui/components/LocaleProvider'
+import { SiteFooter } from '@europe-historical-atlas/ui/components/SiteFooter'
 import { SiteNav } from '@europe-historical-atlas/ui/components/SiteNav'
 import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation'
 import '@europe-historical-atlas/ui/styles/sheets'
@@ -40,7 +41,7 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="atlas-page-body">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -50,8 +51,11 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 /**
- * The site's frame around each page: its language, and the site's bar, its current page read from the path, its links
- * the router's (`RouterLink`); the focus goes to the page's content after each navigation (`useFocusOnNavigation`).
+ * The site's frame around each page: its language, the site's bar — its current page read from the path —, the page,
+ * and the site's foot, their links the router's (`RouterLink`); the focus goes to the page's content after each
+ * navigation (`useFocusOnNavigation`). **The foot is always at the bottom of the window** (the dev, 2026-12-03): the
+ * frame is a column at least the window's height (`100dvh`), the page grows in it, the foot comes last — pushed down by
+ * a long page, never laid over it (`ui/styles/page.css`, `.atlas-page`).
  * @param props - the page
  * @param props.children - the page's content
  * @returns the page in the site's frame
@@ -72,12 +76,15 @@ function SiteFrame({ children }: Readonly<{ children: ReactNode }>) {
   // Render
   return (
     <LocaleProvider store={localeStore}>
-      <header className="site-header">
-        <SiteNav current={pageOf(location.pathname)} link={RouterLink} />
-      </header>
-      <main ref={main} className="site-main" tabIndex={-1}>
-        {children}
-      </main>
+      <div className="atlas-page">
+        <header className="atlas-page__header">
+          <SiteNav current={pageOf(location.pathname)} link={RouterLink} />
+        </header>
+        <main ref={main} className="atlas-page__main" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter link={RouterLink} />
+      </div>
     </LocaleProvider>
   )
 }

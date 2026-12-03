@@ -7,6 +7,10 @@
  * `ProgressBar` (ATLAS-522, 28/11), before the theme so the theme's tokens win. It weighed 18 kB gzipped of CSS that
  * holds the first paint (measured on the built site, 24/11).
  *
+ * **The networks (`networks.css`)** come before the bar's sheet, which places them and hides them in the short bar.
+ * **The site's pages (`page.css`, ATLAS-616)** come after the bar's sheet: their text roles, separators, title band,
+ * legend, link-buttons and footer, and the page that holds them.
+ *
  * **The windows' frame (`frame.css`, the component `Frame`) comes last**: its pieces are the atlas's own drawings
  * (`ui/svg/frame/`, a folder per variant), dressing the design system's `Card` and `Button`.
  */
@@ -21,5 +25,7 @@ import '@fontsource/im-fell-english/400-italic.css'
 import './theme.css'
 import './interface.css'
 import './logo.css'
+import './networks.css'
 import './site.css'
+import './page.css'
 import './frame.css'
