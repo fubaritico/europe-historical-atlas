@@ -3,6 +3,20 @@
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
 
+### 2026-12-03 — le codeur : le gabarit du site, la licence des tracés, l'interstitiel commencé
+
+Deux plages, 12:04 → 13:04 et 15:06 → 19:16 (5 h 09).
+
+- **ATLAS-616 fait, commité, non poussé** (`7c642917`) : le gabarit commun des pages (`PageLayout`), le thème « lot 2 (b) »,
+  la barre fixe qui chevauche le bandeau, les textes balisés (`core/i18n/richText`, une liste d'interdits — sa décision),
+  la légende dessinée par les signes de la carte (icônes et marques des villes déplacées dans `core/data`), « Les
+  commandes », Contribuer et Mentions légales, la licence des tracés en CC BY-SA 4.0 (LICENSE, README, pied de page),
+  l'icône d'onglet ; revue en quatre dimensions, tout corrigé.
+- **`pnpm dev:site` lance le site et l'atlas** et ouvre l'accueil (`218bd6d4`, non poussé).
+- **ATLAS-523 commencé** (l'interstitiel) : voir `next.md`.
+- **Mes fautes** : « toutes les pages marchent » dit sans avoir regardé la version en ligne ; `files/` et `.claude/`
+  nommés dans un texte public ; trois `cd` dans mes commandes.
+
 ### 2026-12-02 → 03/12 (nuit) — l'historien : la 1200 revue, le Moyen-Orient, les cadres disparus
 
 Plage 15:01 → 02:20 (11 h 18, une seule).

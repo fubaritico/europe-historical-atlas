@@ -493,3 +493,10 @@ target.z)` would be coherent with the navigation that already exists.
   a title on two lines, may leave a link half under it. **Remedy**: change the tokens with the bar and the band; or one
   sticky wrapper around the bar and the band, which needs the band out of the page's route into the site's frame.
   **Severity: worth knowing.**
+- **After a blocking failure, the loading screen keeps turning and keeps saying it is busy** (2026-12-03, ATLAS-523,
+  reviews A11Y-002 and A11Y-004): the screen stays up by design (never a half-made map) and the failure's notice is laid
+  over it, but nothing in the store says a load failed — so the Λ spins, the pictures turn every five seconds and
+  `aria-busy` stays true with nothing loading (WCAG 2.2.2 for the readers who did not ask for less motion). And the
+  step is read twice (the bar's name and its line), the end of the loading is not announced — the shared
+  `LoadingProgress`, so the cartouche too. **Remedy**: with the error screen of ATLAS-394 — a failure written to the
+  store stills the screen and its turn; the bar named once, the step said politely. **Severity: worth knowing.**
