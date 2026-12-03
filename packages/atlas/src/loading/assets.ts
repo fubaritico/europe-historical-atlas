@@ -25,19 +25,32 @@ import type { LandMaskSource } from '@europe-historical-atlas/core/data/landMask
 import type { RegionSource } from '@europe-historical-atlas/core/data/regionSource'
 import type { RiverSource } from '@europe-historical-atlas/core/data/riverSource'
 
-/** The elevation grid. */
-const HEIGHTMAP_URL = '/heightmaps/europe-dem-z6-1920'
-/** Which cells are land — named in a refusal when its frame is not the relief's. */
-export const LAND_MASK_URL = '/masks/europe-land'
-/** The river centrelines — named in a refusal when they cover other ground. */
-export const RIVERS_URL = '/rivers/europe-rivers.json'
+/**
+ * Where the atlas is served from, ending in `/` — Vite's `base` (`vite.config.ts`): `/` on the dev server, `/atlas/` on
+ * the site (ATLAS-615, `files/plans/atlas/site-routing.md`). Every payload is read from under it, never from the root.
+ */
+const BASE = import.meta.env.BASE_URL
 
-/** The contribution's export: the events pinned on the map (CMS-223, CMS-224). */
-const CONTENT_URL = '/content/atlas.json'
-/** Where the years drawn in the Cartographer are, one folder each. */
-const YEARS_BASE = '/years'
-/** The list of the years drawn in the Cartographer, which decides how a year is read. */
-const YEAR_MANIFEST_URL = '/years/index.json'
+/** Where every payload of the map is read, under the base. */
+export const ASSET_URLS = {
+  /** The elevation grid. */
+  heightmap: `${BASE}heightmaps/europe-dem-z6-1920`,
+  /** Which cells are land — named in a refusal when its frame is not the relief's. */
+  landMask: `${BASE}masks/europe-land`,
+  /** The river centrelines — named in a refusal when they cover other ground. */
+  rivers: `${BASE}rivers/europe-rivers.json`,
+  /** The contribution's export: the events pinned on the map (CMS-223, CMS-224). */
+  content: `${BASE}content/atlas.json`,
+  /** Where the years drawn in the Cartographer are, one folder each. */
+  years: `${BASE}years`,
+  /** The list of the years drawn in the Cartographer, which decides how a year is read. */
+  yearManifest: `${BASE}years/index.json`,
+} as const
+
+/** {@link ASSET_URLS}' land mask, named in a refusal when its frame is not the relief's. */
+export const LAND_MASK_URL = ASSET_URLS.landMask
+/** {@link ASSET_URLS}' rivers, named in a refusal when they cover other ground. */
+export const RIVERS_URL = ASSET_URLS.rivers
 
 /** Where the map's five payloads come from. */
 export interface MapAssetSources {
@@ -72,16 +85,16 @@ export interface MapAssetSources {
  */
 export function createFetchAssets(): MapAssetSources {
   return {
-    heightmap: createFetchHeightmapSource(HEIGHTMAP_URL),
+    heightmap: createFetchHeightmapSource(ASSET_URLS.heightmap),
     landMask: createFetchLandMaskSource(LAND_MASK_URL),
     rivers: createFetchRiverSource(RIVERS_URL),
-    content: createFetchContentSource(CONTENT_URL),
+    content: createFetchContentSource(ASSET_URLS.content),
     regions: createAuthoredYearSource({
-      manifestUrl: YEAR_MANIFEST_URL,
-      yearsBase: YEARS_BASE,
+      manifestUrl: ASSET_URLS.yearManifest,
+      yearsBase: ASSET_URLS.years,
     }),
-    bakedNames: createFetchBakedNamesSource(YEARS_BASE),
-    bakedOverlaps: createFetchBakedOverlapsSource(YEARS_BASE),
+    bakedNames: createFetchBakedNamesSource(ASSET_URLS.years),
+    bakedOverlaps: createFetchBakedOverlapsSource(ASSET_URLS.years),
     // None by default — the dev server's and the tests' — the built site's chosen by the composition root (`bandsSource`).
     bakedBands: MEASURED_BANDS,
   }
@@ -96,7 +109,7 @@ export function createFetchAssets(): MapAssetSources {
  * @returns the source
  */
 export function bandsSource(built: boolean): BakedBandsSource {
-  return createFetchBakedBandsSource(YEARS_BASE, fetchWithin, built ? 'fail' : 'measure')
+  return createFetchBakedBandsSource(ASSET_URLS.years, fetchWithin, built ? 'fail' : 'measure')
 }
 
 /**
@@ -105,6 +118,6 @@ export function bandsSource(built: boolean): BakedBandsSource {
  * @throws an asset error under `yearRegistry` when the manifest cannot be fetched or read
  */
 export async function fetchAuthoredYears(): Promise<number[]> {
-  const manifest = await readYearManifest(YEAR_MANIFEST_URL)
+  const manifest = await readYearManifest(ASSET_URLS.yearManifest)
   return [...manifest.years].sort((a, b) => a - b)
 }

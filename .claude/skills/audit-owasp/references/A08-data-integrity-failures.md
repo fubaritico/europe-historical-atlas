@@ -44,7 +44,7 @@ OWASP Top 10 #8. Code and data whose integrity is assumed rather than checked. H
 - **Check**: No script or stylesheet from a CDN; if one is ever added, it carries Subresource Integrity
 
 #### OWASP-A08-009: Content Security Policy against injected scripts
-- **Where**: `packages/atlas/public/_headers`
+- **Where**: the deploy folder's `_headers`, written by `packages/site/deploy/assemble.ts` — one CSP for the whole domain, the site's inline scripts allowed by their hashes; the atlas's caching rules from `packages/atlas/deploy/headers` under `/atlas` (since 2026-12-03, ATLAS-615)
 - **Check**: A CSP without `'unsafe-inline'` / `'unsafe-eval'` for scripts (none today — see A02-002)
 
 #### OWASP-A08-010: Provenance of the published data

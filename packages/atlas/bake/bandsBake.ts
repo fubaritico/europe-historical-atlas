@@ -31,7 +31,7 @@ import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { Plugin } from 'vite'
 
-/** The folder of the years in the site's output — the page reads them under `/years`. */
+/** The folder of the years in the atlas's output — the page reads them under its base, `/atlas/years` on the site. */
 const OUTPUT_YEARS = 'years'
 
 /** Where the build reads. */
