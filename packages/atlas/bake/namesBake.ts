@@ -39,7 +39,7 @@ export interface NamesBakePaths {
  */
 export type MeasureFace = (bytes: Uint8Array) => BakeInputs['measure']
 
-/** The folder of the years in the site's output — the page reads them under `/years`. */
+/** The folder of the years in the atlas's output — the page reads them under its base, `/atlas/years` on the site. */
 const OUTPUT_YEARS = 'years'
 
 /**

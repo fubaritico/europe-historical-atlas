@@ -16,6 +16,9 @@ import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
  */
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
 
+/** Where the built atlas is served on the site: one page of it, under this path (ATLAS-615). */
+const ATLAS_BASE = '/atlas/'
+
 /**
  * Vite config — the map in three.js, the interface over it in React (ATLAS-519, the dev, 2026-11-24: everything but the
  * canvas is React). HMR is on by default; the dev server opens the browser.
@@ -26,8 +29,14 @@ const here = (path: string): string => fileURLToPath(new URL(path, import.meta.u
  *
  * At build only, the countries' names of every year are placed ahead of the visit (`bake/namesBake.ts`, ATLAS-333), and
  * its overlaps computed (`bake/overlapsBake.ts`, ATLAS-399) and its bands measured (`bake/bandsBake.ts`, ATLAS-407).
+ *
+ * **Built, the atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the
+ * root, the map is one page of it. The dev server stays at `/`; `vite preview` serves the build as the site does, under
+ * the base (it resolves the config as `serve` with `isPreview`, Vite's `preview`). Every payload is read from under the
+ * base (`loading/assets.ts`), so the same code serves all three.
  */
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview === true ? ATLAS_BASE : '/',
   server: {
     open: true,
     watch: { ignored: ['**/opensrc/**', '**/files/**'] },
@@ -49,4 +58,4 @@ export default defineConfig({
       segments: DEFAULT_RELIEF_PARAMS.segments,
     }),
   ],
-})
+}))

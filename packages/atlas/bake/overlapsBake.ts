@@ -18,7 +18,7 @@ import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { Plugin } from 'vite'
 
-/** The folder of the years in the site's output — the page reads them under `/years`. */
+/** The folder of the years in the atlas's output — the page reads them under its base, `/atlas/years` on the site. */
 const OUTPUT_YEARS = 'years'
 
 /**

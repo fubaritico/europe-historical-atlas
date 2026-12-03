@@ -137,8 +137,8 @@ function gridHeight(bbox: { west: number; east: number; south: number; north: nu
  */
 async function prepare(): Promise<Prepared> {
   const source = createAuthoredYearSource({
-    manifestUrl: '/years/index.json',
-    yearsBase: '/years',
+    manifestUrl: `${import.meta.env.BASE_URL}years/index.json`,
+    yearsBase: `${import.meta.env.BASE_URL}years`,
   })
   const set = await source.load(YEAR)
   if (set.authored === undefined) throw new Error(`[atlas] ${String(YEAR)} came back unauthored`)

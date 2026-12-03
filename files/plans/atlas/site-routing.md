@@ -30,8 +30,9 @@ fast and found by a search engine (the sourced mass is what sets the atlas apart
 | Two pages (Vite multi-page): the site in one entry, the atlas untouched in another | nothing in the atlas moves | the atlas exactly as today | **recommended since the dev's objection** (§ 2b), with React Router for the site's entry; leaving the map reloads it |
 | **Micro-frontends** (Module Federation) | one React shared at runtime across bundles, versions aligned by hand, a remote that fails to load is a new error case (`rules/error-handling.md`) | separate deploys for separate teams | **no** — one developer, one deploy, one design system. The « progressive loading » it promises is the per-route chunk of React Router: the text pages never download three.js, the map downloads it when opened |
 
-**Hosting: Netlify stays.** A static site needs no server — no Express. The fallback is one line of `_redirects`
-(`/* /__spa-fallback.html 200`, from React Router's docs). A server arrives only with the CMS online, and it is the
+**Hosting: Netlify stays.** A static site needs no server — no Express. React Router's fallback (`/*
+/__spa-fallback.html 200` in `_redirects`, from its docs) is needed only by a route that is not pre-rendered — none
+yet (step 3, 2026-12-03). A server arrives only with the CMS online, and it is the
 CMS's (Payload on Next), on its own address.
 
 **Which version: React Router 8.5.3** (the dev, 2026-12-02: _« pars sur la 8 »_). Read in the npm registry that day:
@@ -91,6 +92,15 @@ each time would be the slowness the atlas is built against. A StrictMode double 
 1. **The shell** (ATLAS-615): `packages/site` with React Router (8, framework mode, `ssr: false`), its root layout with the site
    bar (ATLAS-614, shared with the atlas); the atlas built under `/atlas/`, untouched; one deploy folder holding both
    and its `_redirects`. Proof: the map served as today at `/atlas`, the site at `/`, three.js absent from the site.
+   **Built on 2026-12-03**: the atlas's base `/atlas/` at the build only (its dev server stays at `/`), its payloads read
+   from under it (`loading/assets.ts`); `pnpm assemble:site` (`packages/site/deploy/assemble.ts`) lays both builds in
+   `site-dist/` and writes `_headers` — **one policy for the whole domain on `/*`**, the atlas's, **the site's inline
+   scripts allowed by their hash** (the dev's call, 2026-12-02: no `'unsafe-inline'` for scripts; one policy because
+   Netlify joins two rules matching a path and the browser enforces both), and the atlas's caching rules under `/atlas`.
+   **No `_redirects`** (review of 2026-12-03): every route is pre-rendered, so a path no file answers is a real 404 —
+   the site's shell with a 200 would have hidden a missing year from the atlas; `/atlas/:year` (ATLAS-618) brings its
+   own rewrite. The CI builds, assembles, checks and deploys that folder. Proved on the assembled folder served with its
+   headers: the three pages hydrate under the policy, the atlas reads every file from `/atlas/`.
 2. **The text pages** (ATLAS-616): `/` and `/a-propos`, pre-rendered, from plates 16 and 18.
 3. **The sources** (ATLAS-617): `/sources`, `/sources/:year`, `/sources/oeuvre/:slug`, pre-rendered from the content export
    (the `prerender` function lists the years and the works).

@@ -12,6 +12,8 @@ node_modules
 # Build
 dist
 build
+# The site's deploy folder, assembled from the site's and the atlas's builds (`pnpm assemble:site`, ATLAS-615)
+site-dist
 coverage
 *.tsbuildinfo
 

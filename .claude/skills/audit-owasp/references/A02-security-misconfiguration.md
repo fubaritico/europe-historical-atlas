@@ -15,7 +15,7 @@ OWASP Top 10 #2 (was #5 in 2021). Insecure defaults, missing hardening, overly p
 ### High
 
 #### OWASP-A02-002: Security headers on the published site
-- **Where**: `packages/atlas/public/_headers` (carried inside the artefact, per its own comment; there is no `netlify.toml`)
+- **Where**: the deploy folder's `_headers` (carried inside the artefact; there is no `netlify.toml`), written by `packages/site/deploy/assemble.ts`: one CSP for the whole domain on `/*` (the site's inline scripts allowed by their hashes — one policy, since Netlify joins two matching rules), the atlas's caching rules from `packages/atlas/deploy/headers` under `/atlas` (ATLAS-615)
 - **Check**: Today it sets only `Cache-Control`. Check for a `Content-Security-Policy` (scripts `'self'`, a `worker-src 'self'` for the compute worker, `connect-src 'self'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors` / `X-Frame-Options`, `Permissions-Policy`
 - **Check**: A CSP must still allow what the atlas really loads: WebGL, a module worker, same-origin JSON and binary assets — test it on a deploy preview, not by reading
 
@@ -53,7 +53,7 @@ OWASP Top 10 #2 (was #5 in 2021). Insecure defaults, missing hardening, overly p
 ### Low
 
 #### OWASP-A02-009: Directory listing and fallbacks on the host
-- **Where**: `packages/atlas/public/_headers`, Netlify defaults (there is no `_redirects`)
+- **Where**: the deploy folder's `_headers`, written by `packages/site/deploy/assemble.ts`; no `_redirects` (every route pre-rendered, an unknown path a real 404)
 - **Check**: Netlify serves no directory index; an unknown path answers 404, not the app shell masking a missing asset
 - **Note**: Verify Netlify's behaviour against its docs on the web, not from memory
 

@@ -1,0 +1,26 @@
+# The atlas's Netlify headers. Its paths are the atlas's own, from its base: the site's assembly
+# (`packages/site/deploy/assemble.ts`, ATLAS-615) lays each under `/atlas` and writes them into the one `_headers`
+# of the deploy folder, beside the domain's own — Netlify reads that file only at the folder's root.
+#
+# The site is deployed with `netlify deploy --no-build` from a CI artefact, not built by Netlify.
+# In that mode `netlify.toml` is resolved from whatever directory the CLI runs in, which is easy to
+# get wrong and impossible to notice — a missing header is silent. `_headers` lives in the publish
+# directory itself, so it travels with the artefact and always applies.
+
+# Vite fingerprints what it emits: safe to cache forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The physical payloads are NOT fingerprinted — their names are stable, so a regenerated DEM keeps
+# the same URL. One day helps a returning reader without making a replaced asset invisible forever.
+/heightmaps/*
+  Cache-Control: public, max-age=86400
+/masks/*
+  Cache-Control: public, max-age=86400
+/rivers/*
+  Cache-Control: public, max-age=86400
+
+# The Content-Security-Policy is not here: it is the whole domain's, one policy on `/*` for the site's pages and the
+# atlas alike — the atlas's own, plus the hashes of the site's inline scripts (`packages/site/deploy/assemble.ts`,
+# `sitePolicy`). Netlify joins the values of two rules matching one path and a browser enforces every policy it is
+# sent, so a second policy here, under `/atlas/*`, would be intersected with the domain's.
