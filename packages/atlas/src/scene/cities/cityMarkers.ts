@@ -16,13 +16,13 @@
 import { CanvasTexture, Group, LinearFilter, SRGBColorSpace, Sprite, SpriteMaterial } from 'three'
 
 import { CITY_IMPORTANCES } from '@europe-historical-atlas/core/data/cityImportance'
+import { CITY_MARKS, cityMarkSvg } from '@europe-historical-atlas/core/data/cityMarks'
 
 import { DETAIL_FADE_SECONDS, toward } from '../detail/detailView'
 import { EVENT_RENDER_ORDER } from '../events/markers'
 import { NAME_RENDER_ORDER } from '../political/names/nameLayer'
 
 import { LABEL_RATIO } from './cityLabel'
-import { CITY_MARKS, cityMarkSvg } from './cityMarks'
 import { coveredByNames } from './nameCover'
 import { inNameReach, lookedAt } from './nameReach'
 

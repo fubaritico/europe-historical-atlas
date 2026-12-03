@@ -10,7 +10,7 @@ import { createStandardBlur } from '../scene/blur/standardBlur'
 import { createEventIconMarkers } from '../scene/events/icons/eventIconMarkers'
 import { svgToTexture } from '../scene/svgTexture'
 
-import type { EventIconKind } from '../scene/events/icons/kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')
 const count = document.querySelector<HTMLElement>('#count')

@@ -11,8 +11,8 @@
 
 import { CylinderGeometry, ExtrudeGeometry, Shape, SphereGeometry } from 'three'
 
-import type { EventIconPalette } from '../palette'
 import type { Motions, Part } from './parts'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 
 /** How tall the staff stands, in build units — the model is fitted to its box afterwards. */
 export const STAFF_HEIGHT = 1.5

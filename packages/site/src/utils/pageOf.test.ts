@@ -7,6 +7,7 @@ describe('pageOf', () => {
     it.each([
       ['/', 'atlas'],
       ['/sources', 'sources'],
+      ['/contribuer', 'contribute'],
       ['/a-propos', 'about'],
     ] as const)('gives « %s » to the page « %s »', (path, page) => {
       expect(pageOf(path)).toBe(page)
@@ -27,6 +28,10 @@ describe('pageOf', () => {
   describe('managed errors', () => {
     it('gives no page to a path under none of them', () => {
       expect(pageOf('/inconnue')).toBeNull()
+    })
+
+    it('gives the legal notice no page of the bar: it is the foot’s alone, the bar underlines none', () => {
+      expect(pageOf('/mentions-legales')).toBeNull()
     })
   })
 

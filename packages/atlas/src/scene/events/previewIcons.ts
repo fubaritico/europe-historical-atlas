@@ -10,8 +10,8 @@ import {
 } from '@europe-historical-atlas/core/geo/mercator'
 
 import type { PlacedEventIcon } from './icons/forms'
-import type { EventIconKind } from './icons/kinds'
 import type { WorldPoint } from '../relief/drapeProjection'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 
 /** An icon to stand at a place of the world. */

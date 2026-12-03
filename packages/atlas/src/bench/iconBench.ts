@@ -11,10 +11,11 @@
 
 import { Box3, Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { createIconLights } from '../scene/events/icons/light/lighting'
 import { createEventIcon, iconOf } from '../scene/events/icons/meshes/eventIcons'
 import { buildModel } from '../scene/events/icons/meshes/iconModel'
-import { EVENT_ICON_PALETTE } from '../scene/events/icons/palette'
 import { EVENT_MARKER_STYLE, createPinMarkers } from '../scene/events/pin'
 import { svgToTexture } from '../scene/svgTexture'
 
@@ -23,7 +24,7 @@ import { COUNCIL_CANDIDATES } from './councilCandidates'
 import { CROWN_CANDIDATES } from './crownCandidates'
 import { TOMB_CANDIDATES } from './tombCandidates'
 
-import type { EventIconKind } from '../scene/events/icons/kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')
 if (canvas === null) throw new Error('[Atlas] icons bench: no #scene canvas')

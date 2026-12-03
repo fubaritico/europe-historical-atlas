@@ -1,13 +1,17 @@
 import { Color, Group, Matrix4, Quaternion, ShaderLib, Texture, Vector3 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
+import {
+  EVENT_ICON_SVG_STYLE,
+  drawingSvg,
+} from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
+import { PIN_DRAWING } from '@europe-historical-atlas/core/data/eventIcons/flat/pin'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { DEPTH_BIAS_UNIFORM } from '../depthBias'
 import { BORDER_RENDER_ORDER } from '../political/borders/mapBorderLayer'
 import { compileHook } from '../testing/compileHook'
 
-import { EVENT_ICON_SVG_STYLE, drawingSvg } from './icons/flat/eventIconSvg'
-import { PIN_DRAWING } from './icons/flat/pin'
-import { EVENT_ICON_PALETTE } from './icons/palette'
 import { ICON_CROSS_FADE, ICON_DEPTH_PULL, ICON_HALO_SPAN } from './icons/settings'
 import { EVENT_RENDER_ORDER, HALO_RENDER_ORDER } from './markers'
 import { EVENT_MARKER_STYLE, createPinMarkers } from './pin'

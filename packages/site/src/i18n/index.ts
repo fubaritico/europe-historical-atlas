@@ -7,8 +7,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * A message of {@link SITE_MESSAGES}.
  *
  * Its messages, none taking a value:
- * - `atlasTitle`, `sourcesTitle`, `aboutTitle` — each page's title, its heading and its tab's name.
- * - `atlasTab`, `sourcesTab`, `aboutTab` — each page's name in the browser's tab.
+ * - `atlasTitle`, `sourcesTitle`, `contributeTitle`, `aboutTitle`, `legalTitle` — each page's title, its heading and its tab's name.
+ * - `atlasTab`, `sourcesTab`, `contributeTab`, `aboutTab`, `legalTab` — each page's name in the browser's tab.
  * - `openAtlas` — the link from the Atlas page to the map (plate 16's « Ouvrir l'atlas »).
  * - `atlasLettering` — the Atlas page's title as it is drawn, its « A » written « λ » (lot B, plate 16).
  * - `atlasLead` — the italic paragraph under the Atlas page's title.
@@ -16,10 +16,11 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `howItIsMade` — the light button-link from the Atlas page to the About page.
  * - `seenTitle`, `legendTitle`, `unseenTitle` — the Atlas page's three section headings.
  * - `seenBody` — the first paragraph of « Ce que l'on voit ».
- * - `seenKeysBefore`, `keyEscape`, `seenKeysMiddle`, `keyHelp`, `seenKeysAfter` — its second paragraph, cut around its
- *   two keyboard keys (each a `<kbd>`): the catalogue takes no markup, so the sentence is its pieces, in its order.
- * - `legendSwordsTerm`, `legendSwordsLine`, `legendCrossTerm`, `legendCrossLine`, `legendRingsTerm`,
- *   `legendRingsLine`, `legendHouseTerm`, `legendHouseLine` — the legend's four signs, a term and a line each.
+ * - `controlsTitle`, `ctl<Theme>Title`, `ctl<Theme>Body` — « Les commandes », told by theme in prose (the dev,
+ *   2026-12-03: « pas de tableau, on explique »): `Navigation`, `Territory`, `Century`, `Event`.
+ * - `legend<Sign>Term`, `legend<Sign>Line` — the legend's signs, a term and a line each, the map's own drawings (the
+ *   dev, 2026-12-03): the events' icons `Swords`, `Siege`, `Conquest`, `Crown`, `Tomb`, `Council`, `Bishopric`, `Pin`,
+ *   then the cities' marks `Capital`, `LargeCity`, `City`.
  * - `unseenBody`, `unseenLink` — « Ce que l'on ne voit pas encore », and the words of its link to the Sources page.
  * - `errorTitle`, `errorBody` — what a page that failed to render says in its place.
  */

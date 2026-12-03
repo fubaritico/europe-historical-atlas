@@ -10,9 +10,9 @@ import {
   EVENT_ICON_SVG_STYLE,
   drawingSvg,
   eventIconSvg,
-} from '../scene/events/icons/flat/eventIconSvg'
-import { PIN_DRAWING } from '../scene/events/icons/flat/pin'
-import { EVENT_ICON_PALETTE } from '../scene/events/icons/palette'
+} from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
+import { PIN_DRAWING } from '@europe-historical-atlas/core/data/eventIcons/flat/pin'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
 
 /** The sizes a flat icon has on screen, in CSS pixels — 20 is its floor zoomed out. */
 const SIZES = [16, 20, 24, 32, 48, 96]

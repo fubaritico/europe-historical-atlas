@@ -13,10 +13,10 @@ import { EVENT_RENDER_ORDER } from '../markers'
 import { buildIconModel } from './meshes/iconModel'
 import { slotsByKey } from './slots'
 
-import type { EventIconKind } from './kinds'
 import type { IconModel } from './meshes/iconModel'
 import type { Reach } from './meshes/parts'
-import type { EventIconPalette } from './palette'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 import type { BufferAttribute, InterleavedBufferAttribute, Quaternion } from 'three'
 
 /** Every icon of the map as instances, and what is set on them. */

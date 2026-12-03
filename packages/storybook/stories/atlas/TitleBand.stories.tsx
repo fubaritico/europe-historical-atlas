@@ -10,7 +10,10 @@ interface TitleBandArgs {
   lettering: string
 }
 
-/** The band at the top of a page of the site (ATLAS-616): two rules, the title in spaced capitals, two rules, a frieze. */
+/**
+ * The band at the top of a page of the site (ATLAS-616): the title's part — two rules, the title on a dark strip, two
+ * rules — then, white between, the frieze (the dev, 2026-12-03).
+ */
 const meta = {
   title: 'Atlas/TitleBand',
   tags: ['autodocs'],
@@ -27,14 +30,16 @@ type Story = StoryObj<typeof meta>
 /** A band, driven by the controls. */
 export const Playground: Story = {}
 
-/** The three pages' bands: the Atlas (its Λ drawn), the Sources, About. */
+/** The pages' bands: the Atlas (its Λ drawn), the Sources, Contribuer, About, the legal notice. */
 export const Showcase: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
       <TitleBand title="L'Atlas" lettering="L'λtlλs" />
       <TitleBand title="Les sources" />
+      <TitleBand title="Contribuer" />
       <TitleBand title="À propos" />
+      <TitleBand title="Mentions légales" />
     </div>
   ),
 }

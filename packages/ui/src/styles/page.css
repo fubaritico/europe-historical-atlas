@@ -2,7 +2,7 @@
  * The site's pages (ATLAS-616): lot B's plates 16 to 18 — « L'Atlas », « Les sources », « À propos » —, the pieces they
  * share and the page around them. Measures are Claude Design's, colours and text roles the theme's (`theme.css`). Hooks:
  *   .atlas-page-body                 the document's body on a page of the site: no margin
- *   .atlas-page                      the page: a column at least the window's height, parchment
+ *   .atlas-page                      the page: a column at least the window's height, white
  *   .atlas-page__header              the site's bar, centred at the top (lot B, `header`)
  *   .atlas-page__main                its content, growing — so the footer, last, sits at the window's bottom when the
  *                                    content is shorter, and is pushed down when it is taller (the dev, 2026-12-03)
@@ -13,10 +13,15 @@
  *   .atlas-title-band                a page's title between two double rules, a frieze under them
  *   .atlas-section-heading           a section's heading centred between two rules (`__rule`), `__note` a remark beside it
  *   .atlas-kbd                       a keyboard key in a sentence
- *   .atlas-button-link.sombre|clair  a link dressed as lot B's long button (`.btn`, `.btn.ghost`)
- *   .atlas-legend                    a legend: a round dark mark with its glyph, a term, a line
+ *   .atlas-button-link--dark|light   a link dressed as lot B's long button (`.btn`, `.btn.ghost`)
+ *   .atlas-legend                    a legend: the map's own sign (`__sign`: an event's icon, a city's mark), a term, a line
  *   .atlas-framed-image              a picture in the atlas's frame
- *   .atlas-site-footer               the site's foot: a frieze, the atlas's name, the links, the networks
+ *   .atlas-site-footer               the site's foot: a frieze, the atlas's name, the licence, the links, the networks
+ *
+ * **The theme, « lot 2 (b) »** (the dev, 2026-12-03): the page's body white, the site's bar laid on it as it is, the
+ * title band and the foot in their dark version — the title's strip and the foot's body dark, drawn in cream by turning
+ * the ink tokens inside them (`.atlas-title-band__strip`, `.atlas-site-footer__body`); their rules and friezes stay ink,
+ * on a parchment strip (`--atlas-band-paper`), as the loading screen's band (plate 1).
  *
  * **One breakpoint, 640 px** (lot B, plate 17's narrow screen; a custom property cannot be read in a media query, so it
  * is written three times): the lead's narrow size, the legend in one column, the foot stacked.
@@ -28,19 +33,77 @@
   margin: 0;
 }
 
+/* A link or a field reached by the keyboard is scrolled below the stuck bar and band, never under them (WCAG 2.4.11). */
+:root:has(.atlas-page-body) {
+  scroll-padding-top: var(--atlas-site-stuck-height);
+}
+
 .atlas-page {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
+  background: var(--atlas-page-surface);
   color: var(--atlas-ink);
   font-family: var(--atlas-font-body);
 }
 
+/*
+ * The bar straddles the title band under it (the dev, 2026-12-03: « plus »): the header gives back
+ * `--atlas-site-bar-overlap`, so the band runs up under the bar, which stands over it.
+ */
+/*
+ * The bar and the title band stay at the top while the page scrolls (the dev, 2026-12-03: « la partie nav + bandeau
+ * titre doit être fixe »): both sticky, the band held where it starts under the bar. The header's white stops where
+ * the band begins, so the bar's overlap shows the band, never a white strip over it.
+ */
 .atlas-page__header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
   display: flex;
   justify-content: center;
-  padding: 14px 24px;
+  margin-bottom: calc(-1 * var(--atlas-site-bar-overlap));
+  padding: var(--atlas-site-header-top) 24px 0;
+  background: linear-gradient(var(--atlas-page-surface), var(--atlas-page-surface)) top / 100%
+    calc(100% - var(--atlas-site-bar-overlap)) no-repeat;
+}
+
+/* The bar's height, so the band knows where to hold: folded, it is the Λ's round alone (`site.css`). */
+@media (width < 900px) {
+  .atlas-page {
+    --atlas-site-bar-height: 50px;
+  }
+}
+
+/*
+ * On a low window — a phone turned, a page zoomed — the bar and the band scroll away with the page: stuck, they would
+ * take most of it (WCAG 1.4.10). Nothing then covers the content, so no padding is kept either.
+ */
+@media (height < 560px) {
+  :root:has(.atlas-page-body) {
+    scroll-padding-top: 0;
+  }
+
+  .atlas-page .atlas-page__header,
+  .atlas-page .atlas-title-band {
+    position: static; /* above the band's own sticky rule, written further down */
+  }
+}
+
+/*
+ * On a page, the unfolded bar is as wide as the column's content (the dev, 2026-12-03): the Λ, the name and the pages
+ * on the left (the dev, same day: « ramène les liens … vers la gauche »), the networks pushed to the right; folded
+ * (under 900 px, `site.css`), it stays the Λ alone.
+ */
+@media (width >= 900px) {
+  .atlas-page__header > .atlas-site {
+    box-sizing: border-box;
+    width: min(calc(var(--atlas-column-width) - 32px), 100%);
+  }
+
+  .atlas-page__header > .atlas-site > .atlas-site__rule {
+    margin-left: auto;
+  }
 }
 
 .atlas-page__main {
@@ -75,6 +138,29 @@
 }
 
 /* — the text roles: Typography's `inherit` variant, set by the theme's tokens — */
+
+/* A run of keys read together — the four arrows — kept on one line (the dev, 2026-12-03). */
+.atlas-text .atlas-keys {
+  white-space: nowrap;
+}
+
+/* An exponent or an index in a text — « XIXᵉ » — raised or lowered without opening the line (the dev, 2026-12-03). */
+.atlas-text sup,
+.atlas-text sub {
+  position: relative;
+  margin-left: 0.2em; /* a little room from the letter before, by the text's size (the dev, 2026-12-03) */
+  font-size: 0.7em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.atlas-text sup {
+  top: -0.45em;
+}
+
+.atlas-text sub {
+  top: 0.25em;
+}
 
 .atlas-text a {
   color: inherit;
@@ -135,6 +221,14 @@
 .atlas-text--term {
   font-family: var(--atlas-font-title);
   font-size: var(--atlas-type-term-size);
+}
+
+.atlas-text--subsection {
+  display: block;
+  margin: 22px 0 6px;
+  font-family: var(--atlas-font-title);
+  font-size: var(--atlas-type-term-size);
+  font-weight: 400;
 }
 
 .atlas-text--note {
@@ -207,19 +301,50 @@
   stroke-linejoin: round;
 }
 
+/* — the dark bands (the theme « lot 2 (b) »): the title's strip and the foot's body on a dark surface, the ink turned
+   cream for all they draw; the rules and the friezes around them stay ink, on parchment — */
+
+.atlas-title-band__strip,
+.atlas-site-footer__body {
+  --atlas-ink: var(--atlas-cream);
+  --atlas-ink-secondary: var(--atlas-cream-rule);
+
+  background: var(--atlas-band-dark);
+  color: var(--atlas-ink);
+}
+
 /* — a page's title band (lot B, `.band`) — */
 
 .atlas-title-band {
-  margin-top: 36px;
+  position: sticky;
+  z-index: 1;
+  top: calc(
+    var(--atlas-site-header-top) + var(--atlas-site-bar-height) - var(--atlas-site-bar-overlap)
+  ); /* held where it starts, under the bar */
+  margin-top: 0; /* the site's bar straddles its top (`.atlas-page__header`) */
+  background: var(
+    --atlas-page-surface
+  ); /* the white between its two parts, opaque over what scrolls under */
+}
+
+/* Its two parts on parchment, as the loading screen's band; white between them (the dev, 2026-12-03). */
+.atlas-title-band__heading,
+.atlas-title-band__decor {
+  background: var(--atlas-band-paper);
+}
+
+.atlas-title-band__decor {
+  margin-top: 8px;
+}
+
+/* Its top gives back what the bar covers, so the title stays clear under it: the overlap, less the rule above. */
+.atlas-title-band__strip {
+  padding: calc(var(--atlas-site-bar-overlap) - 3px) 0 4px;
 }
 
 .atlas-title-band__title {
-  margin: 14px 16px;
+  margin: 4px 16px; /* lower than the loading screen's 14 (the dev, 2026-12-03: « moins de hauteur ») */
   text-align: center;
-}
-
-.atlas-title-band .atlas-separator--frieze {
-  margin-top: 10px;
 }
 
 /* — a section's heading (lot B, `.sect`, `h2.sec`) — */
@@ -281,7 +406,7 @@
   white-space: nowrap;
 }
 
-.atlas-button-link.ui-button.sombre {
+.atlas-button-link--dark.ui-button {
   --ui-button-fg: var(--atlas-cream);
   --ui-button-fg-hover: var(--atlas-cream);
 
@@ -293,22 +418,21 @@
   );
   box-shadow:
     inset 0 0 0 1.5px var(--atlas-ink),
-    inset 0 0 0 3px var(--atlas-cream-rule),
-    0 2px 5px rgb(36 19 10 / 50%);
+    inset 0 0 0 3px var(--atlas-cream-rule); /* no drop shadow on a page (the dev, 2026-12-03) */
 }
 
-.atlas-button-link.ui-button.clair {
+.atlas-button-link--light.ui-button {
   --ui-button-fg: var(--atlas-ink);
   --ui-button-fg-hover: var(--atlas-ink);
 
   background-image: linear-gradient(var(--atlas-ghost-top), var(--atlas-ghost-bottom));
   box-shadow:
-    inset 0 0 0 1px var(--atlas-ink),
-    0 2px 5px rgb(36 19 10 / 25%);
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule); /* the dark one's two rules, no drop shadow (the dev, 2026-12-03) */
 }
 
 /* Hovered: the light spreads further down, as the frame's buttons. */
-.atlas-button-link.ui-button.sombre:hover {
+.atlas-button-link--dark.ui-button:hover {
   background-image: radial-gradient(
     circle at 50% 28%,
     var(--atlas-button-top),
@@ -317,19 +441,19 @@
   );
 }
 
-.atlas-button-link.ui-button.clair:hover {
+.atlas-button-link--light.ui-button:hover {
   background-image: linear-gradient(var(--atlas-panel-light), var(--atlas-ghost-top));
 }
 
 /* Pressed: the button sinks, its rings with it — it has no side pieces. */
-.atlas-button-link.ui-button.sombre:active {
+.atlas-button-link--dark.ui-button:active {
   background-image: linear-gradient(
     var(--atlas-button-pressed-top),
     var(--atlas-button-pressed-bottom)
   );
 }
 
-.atlas-button-link.ui-button.clair:active {
+.atlas-button-link--light.ui-button:active {
   background-image: linear-gradient(var(--atlas-ghost-bottom), var(--atlas-ghost-top));
 }
 
@@ -348,6 +472,7 @@
 .atlas-legend {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* every row as tall as the tallest: an even step down the legend (the dev, 2026-12-03) */
   gap: 14px 32px;
   margin: 0;
 }
@@ -360,53 +485,45 @@
 
 .atlas-legend__entry {
   position: relative;
-  min-height: 44px;
-  padding-left: 58px;
+  min-height: 32px;
+  padding-left: 46px;
 }
 
 .atlas-legend__term {
   display: block;
 }
 
-.atlas-legend__mark {
+.atlas-legend__sign {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 28%,
-    var(--atlas-button-top),
-    var(--atlas-button-middle) 62%,
-    var(--atlas-button-bottom)
-  );
-  box-shadow:
-    inset 0 0 0 1.5px var(--atlas-ink),
-    inset 0 0 0 3px var(--atlas-cream-rule);
+  width: 32px;
+  height: 32px;
 }
 
-.atlas-legend__mark svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: var(--atlas-cream);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* An event's icon fills the square; a city's mark keeps its own size (`LEGEND_CITY_SCALE`), centred. */
+.atlas-legend__sign--event img {
+  width: 32px;
+  height: 32px;
 }
 
 .atlas-legend__line {
   margin: 0;
 }
 
+/* — the atlas's commands: a heading per theme, a paragraph under it — */
+
 /* — a picture in the atlas's frame (`Frame`, « Entrelacs »): the frame's body holds it 6 px off its rules — */
 
 .atlas-framed-image.fr {
   --fr-body-padding: 6px;
+
+  /* Less shadow than a window over the map (`--atlas-window-shadow`): on a white page, it only seats the picture (the
+     dev, 2026-12-03: « moins d'ombre portée », then « un peu plus »). */
+  filter: drop-shadow(0 2px 3px rgb(36 19 10 / 35%)) drop-shadow(0 9px 14px rgb(36 19 10 / 30%));
 }
 
 .atlas-framed-image__image {
@@ -421,6 +538,14 @@
 
 .atlas-site-footer {
   margin-top: 60px;
+  background: var(--atlas-band-paper); /* the frieze on parchment, the body dark under it */
+}
+
+.atlas-site-footer__body {
+  --atlas-ink: var(
+    --atlas-foot-text
+  ); /* its words and links white, not the title strip's cream (the dev, 2026-12-03) */
+
   padding-bottom: 40px;
 }
 
@@ -446,11 +571,17 @@
   list-style: none;
 }
 
-.atlas-site-footer__links a {
+.atlas-site-footer__licence {
+  margin: 0;
+}
+
+.atlas-site-footer__links a,
+.atlas-site-footer__licence a {
   color: var(--atlas-ink);
 }
 
-.atlas-site-footer__links a:focus-visible {
+.atlas-site-footer__links a:focus-visible,
+.atlas-site-footer__licence a:focus-visible {
   outline: 1px solid var(--atlas-ink);
   outline-offset: 2px;
 }

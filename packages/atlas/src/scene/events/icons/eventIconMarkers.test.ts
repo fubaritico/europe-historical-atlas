@@ -13,6 +13,8 @@ import {
 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
+import { flatIconShift } from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
+
 import { createSeparateImagesBlur } from '../../blur/separateImages'
 import { DEPTH_BIAS_UNIFORM } from '../../depthBias'
 import { compileHook } from '../../testing/compileHook'
@@ -20,7 +22,6 @@ import { EVENT_RENDER_ORDER, HALO_RENDER_ORDER } from '../markers'
 import { SOIL_OPACITY } from '../shadows/soil'
 
 import { EVENT_BLUR_LAYER, createEventIconMarkers } from './eventIconMarkers'
-import { flatIconShift } from './flat/eventIconSvg'
 import { buildIconModel } from './meshes/iconModel'
 import {
   EVENT_ICON_HEIGHT,
@@ -37,7 +38,7 @@ import {
 } from './settings'
 
 import type { PlacedEventIcon } from './forms'
-import type { EventIconKind } from './kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 import type { BufferGeometry, Material, Object3D } from 'three'
 
 /** How tall each kind's model really stands, in icon heights — what its halo and its flat drawing are set from. */

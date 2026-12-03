@@ -445,12 +445,17 @@ The design of the project, as it was decided — reversals and rejected alternat
 ## 11. Licence
 
 **Source-available, not open source.** The repository is public so that it can be read; no commercial use
-of any part of it is permitted to anyone but its author.
+of any part of it is permitted to anyone but its author — except the maps' outlines.
 
 - **The software** (`packages/`, `scripts/`, the root configuration) is under the
   [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0): read it and run it for
   a noncommercial purpose; no distribution, no changes or derived works, no commercial use.
-- **The design corpus** (`files/`, `.claude/`) and **the drawn years** (`packages/atlas/public/years/`) are
-  not licensed: all rights reserved.
+- **The maps' outlines** (each year's `polities.json` and `borders.json` under `packages/atlas/public/years/`,
+  and their downloads on the site) are under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): free to reuse, crediting the atlas and
+  sharing alike. They are built in part on Cliopatria (CC BY 4.0) and Natural Earth (public domain).
+- **Everything else** — the years' registries (`registry.json`) and the content
+  (`packages/atlas/public/content/`: places, events, their texts) included — is not licensed: all rights
+  reserved.
 
 The full terms are in [`LICENSE`](LICENSE). Any other use needs a written licence from the author.

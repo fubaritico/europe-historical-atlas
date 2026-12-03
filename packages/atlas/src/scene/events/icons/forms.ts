@@ -15,8 +15,8 @@ import {
   ICON_YAW,
 } from './settings'
 
-import type { EventIconKind } from './kinds'
 import type { WorldPoint } from '../../relief/drapeProjection'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 /** An icon to stand on the relief. */
 export interface PlacedEventIcon {

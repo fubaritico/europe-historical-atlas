@@ -13,7 +13,7 @@ export interface SiteMenuPagesProps {
 }
 
 /**
- * The menu's three pages, one under the other (lot B, `.menu .links`): the one the reader is on in bold, « vous êtes
+ * The menu's pages, one under the other (lot B, `.menu .links`): the one the reader is on in bold, « vous êtes
  * ici » beside it — drawn only, its link already says it (`aria-current`). Choosing one closes the menu (`useSiteMenu`).
  * @param props - the page the reader is on and how a link is made
  * @param props.current - that page

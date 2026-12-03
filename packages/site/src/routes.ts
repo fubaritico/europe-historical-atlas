@@ -10,5 +10,7 @@ import type { RouteConfig } from '@react-router/dev/routes'
 export default [
   index('routes/home.tsx'),
   route('sources', 'routes/sources.tsx'),
+  route('contribuer', 'routes/contribute.tsx'),
   route('a-propos', 'routes/about.tsx'),
+  route('mentions-legales', 'routes/legal.tsx'),
 ] satisfies RouteConfig

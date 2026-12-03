@@ -112,7 +112,7 @@ function MarkedLink({ children, ...rest }: Readonly<SiteLinkProps>) {
 
 describe('SiteNav', () => {
   describe('happy path', () => {
-    it('is the site’s navigation: the atlas’s name, its three pages and its three networks', () => {
+    it('is the site’s navigation: the atlas’s name, its four pages and its three networks', () => {
       renderBar()
       const bar = screen.getByRole('navigation', { name: 'Site' })
       // The menu's head writes the name too, inside its brand hidden from a screen reader: the bar's is the one read.
@@ -124,7 +124,7 @@ describe('SiteNav', () => {
         within(bar)
           .getAllByRole('listitem')
           .map((item) => item.textContent)
-      ).toEqual(['Atlas', 'Sources', 'À propos', '', '', ''])
+      ).toEqual(['Atlas', 'Sources', 'Contribuer', 'À propos', '', '', ''])
       const networks = within(bar).getByRole('list', { name: 'Réseaux sociaux' })
       expect(
         within(networks)
@@ -135,13 +135,18 @@ describe('SiteNav', () => {
   })
 
   describe('variants', () => {
-    it.each(['atlas', 'sources', 'about'] as const)(
+    it.each(['atlas', 'sources', 'contribute', 'about'] as const)(
       'marks the page « %s » as the one the reader is on',
       (page) => {
         const { container } = renderBar(page)
         const current = container.querySelectorAll('.atlas-site__pages [aria-current="page"]')
         expect(current).toHaveLength(1)
-        const expected = { atlas: 'Atlas', sources: 'Sources', about: 'À propos' }[page]
+        const expected = {
+          atlas: 'Atlas',
+          sources: 'Sources',
+          contribute: 'Contribuer',
+          about: 'À propos',
+        }[page]
         expect(current[0]?.textContent).toBe(expected)
       }
     )
@@ -165,6 +170,7 @@ describe('SiteNav', () => {
       ).toEqual([
         ['Atlas', '/'],
         ['Sources', '/sources'],
+        ['Contribuer', '/contribuer'],
         ['À propos', '/a-propos'],
       ])
     })
@@ -176,7 +182,7 @@ describe('SiteNav', () => {
         </LocaleProvider>
       )
       const links = container.querySelectorAll('.atlas-site__pages a')
-      expect(links).toHaveLength(3)
+      expect(links).toHaveLength(4)
       links.forEach((link) => {
         expect(link.getAttribute('data-made-by')).toBe('the application')
       })
@@ -212,12 +218,13 @@ describe('SiteNav', () => {
         expect(document.activeElement?.textContent).toBe('Atlasvous êtes ici')
       })
 
-      it('lists the three pages, the name, the × and the networks', async () => {
+      it('lists the four pages, the name, the × and the networks', async () => {
         const { container } = await openMenu('sources')
         const menu = within(menuOf(container))
         expect(menu.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
           '/',
           '/sources',
+          '/contribuer',
           '/a-propos',
         ])
         expect(menu.getByRole('button', { name: 'Fermer le menu' })).toBeTruthy()

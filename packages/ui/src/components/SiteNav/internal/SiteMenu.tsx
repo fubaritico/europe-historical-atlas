@@ -32,7 +32,7 @@ export interface SiteMenuProps {
 /**
  * The site's menu, opened by a touch on the folded bar's Λ (lot B, plates 19 and 22): **it replaces the Λ, at the same
  * place** — the atlas's window frame, its variant « Entrelacs » (the dev, 2026-12-02); its head (the Λ, the name, the ×); the ornament between two
- * rules; the three pages; « Suivre l'atlas » and the three networks. Its ×, Escape, a page chosen, a press or the focus
+ * rules; the pages; « Suivre l'atlas » and the three networks. Its ×, Escape, a page chosen, a press or the focus
  * outside it close it (`useSiteMenu`).
  * @param props - its id, whether it is open, the page, the links and how to close it
  * @param props.id - its element's id

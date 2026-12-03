@@ -1,15 +1,15 @@
 import { AnchorLink } from '@europe-historical-atlas/ui/components/AnchorLink'
 import { ButtonLink } from '@europe-historical-atlas/ui/components/ButtonLink'
 
-import type { ButtonLinkTone } from '@europe-historical-atlas/ui/components/ButtonLink'
+import type { ButtonLinkVariant } from '@europe-historical-atlas/ui/components/ButtonLink'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 /** What a story of a link-button sets. */
 interface ButtonLinkArgs {
   /** Its words. */
   label: string
-  /** Its tone. */
-  tone: ButtonLinkTone
+  /** Its variant. */
+  variant: ButtonLinkVariant
   /** Whether an arrow follows its words. */
   arrow: boolean
 }
@@ -23,12 +23,12 @@ const meta = {
   tags: ['autodocs'],
   argTypes: {
     label: { control: 'text' },
-    tone: { control: 'inline-radio', options: ['sombre', 'clair'] },
+    variant: { control: 'inline-radio', options: ['dark', 'light'] },
     arrow: { control: 'boolean' },
   },
-  args: { label: "Ouvrir l'atlas", tone: 'sombre', arrow: true },
-  render: ({ label, tone, arrow }) => (
-    <ButtonLink href="#" tone={tone} arrow={arrow} link={AnchorLink}>
+  args: { label: "Ouvrir l'atlas", variant: 'dark', arrow: true },
+  render: ({ label, variant, arrow }) => (
+    <ButtonLink href="#" variant={variant} arrow={arrow} link={AnchorLink}>
       {label}
     </ButtonLink>
   ),
@@ -40,24 +40,24 @@ type Story = StoryObj<typeof meta>
 /** A link-button, driven by the controls. */
 export const Playground: Story = {}
 
-/** Plate 16's pair, and each tone with and without its arrow. Hover, press and tab through them to see their states. */
+/** Plate 16's pair, and each variant with and without its arrow. Hover, press and tab through them to see their states. */
 export const Showcase: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', gap: 14 }}>
-        <ButtonLink href="#" tone="sombre" arrow link={AnchorLink}>
+        <ButtonLink href="#" variant="dark" arrow link={AnchorLink}>
           Ouvrir l&apos;atlas
         </ButtonLink>
-        <ButtonLink href="#" tone="clair" link={AnchorLink}>
+        <ButtonLink href="#" variant="light" link={AnchorLink}>
           Comment c&apos;est fait
         </ButtonLink>
       </div>
       <div style={{ display: 'flex', gap: 14 }}>
-        <ButtonLink href="#" tone="sombre" link={AnchorLink}>
+        <ButtonLink href="#" variant="dark" link={AnchorLink}>
           Sans flèche
         </ButtonLink>
-        <ButtonLink href="#" tone="clair" arrow link={AnchorLink}>
+        <ButtonLink href="#" variant="light" arrow link={AnchorLink}>
           Avec flèche
         </ButtonLink>
       </div>

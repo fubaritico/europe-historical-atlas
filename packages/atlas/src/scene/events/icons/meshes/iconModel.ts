@@ -8,7 +8,8 @@
 import { Matrix4 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-import { EVENT_ICON_PALETTE } from '../palette'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { iconBoxSide } from '../settings'
 
 import { cathedralParts } from './cathedral'
@@ -20,9 +21,9 @@ import { tiaraParts } from './tiara'
 import { tombParts } from './tomb'
 import { TREBUCHET_MOTIONS, trebuchetParts } from './trebuchet'
 
-import type { EventIconKind } from '../kinds'
-import type { EventIconPalette } from '../palette'
 import type { Fit, Motions, Part, Reach } from './parts'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 import type { BufferGeometry, MeshStandardMaterial } from 'three'
 
 /**

@@ -15,7 +15,7 @@ import type { SiteLink, SitePage } from './sitePages'
 
 /** What the bar needs. */
 export interface SiteNavProps {
-  /** The page the reader is on: underlined, and said to a screen reader; `null` on a page that is none of the three. */
+  /** The page the reader is on: underlined, and said to a screen reader; `null` on a page that is none of the bar's — the legal notice, for one. */
   current: SitePage | null
   /** How a page's link is made — its application's (`sitePages.ts`): a plain `<a>` on the atlas, the router's on the site. */
   link: SiteLink
@@ -28,7 +28,7 @@ export interface SiteNavProps {
 
 /**
  * The site's bar (ATLAS-614), lot B's « barre du site » (`NavStatesB`, plate 19): a capsule in two rules — the atlas's
- * Λ, its name in spaced capitals, an ornament, the three pages, the page the reader is on underlined, a rule upright,
+ * Λ, its name in spaced capitals, an ornament, the pages, the page the reader is on underlined, a rule upright,
  * the three networks in round buttons. **The pages are links** (ATLAS-615), made by the link the application hands
  * in; the networks are still images, their addresses not chosen. Lot B's short and folded states follow the window's
  * width (`site.css`); **folded, the Λ is a button that opens the site's menu** in its place (`SiteMenu`, plates 19 and

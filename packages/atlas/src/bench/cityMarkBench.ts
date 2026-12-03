@@ -6,8 +6,9 @@
  * 2026-10-31, after the value alone (« C »), the size alone, rings around the point and a square for the capital.
  */
 
+import { cityMarkSvg } from '@europe-historical-atlas/core/data/cityMarks'
+
 import { CITY_NAME_TYPE } from '../scene/cities/cityLabel'
-import { cityMarkSvg } from '../scene/cities/cityMarks'
 import { NAME_FACE_URL } from '../scene/political/names/nameFace'
 
 import type { CityImportance } from '@europe-historical-atlas/core/data/cityImportance'

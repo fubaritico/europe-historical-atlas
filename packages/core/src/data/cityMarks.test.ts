@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CITY_IMPORTANCES } from '@europe-historical-atlas/core/data/cityImportance'
-
+import { CITY_IMPORTANCES } from './cityImportance'
 import {
   CITY_MARKS,
   CITY_MARK_INK,

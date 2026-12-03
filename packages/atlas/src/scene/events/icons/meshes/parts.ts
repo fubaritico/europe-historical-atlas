@@ -7,7 +7,7 @@
 
 import { Box3, MeshStandardMaterial, Vector3 } from 'three'
 
-import type { EventIconPalette } from '../palette'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 import type { BufferGeometry, Matrix4 } from 'three'
 
 /** What a part of an icon is: its geometry, its colour, where it sits. */

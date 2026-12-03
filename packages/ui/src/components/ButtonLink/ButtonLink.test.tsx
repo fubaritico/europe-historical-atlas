@@ -19,9 +19,9 @@ function MarkedLink({ href, children, className }: Readonly<SiteLinkProps>) {
 
 describe('ButtonLink', () => {
   describe('happy path', () => {
-    it('is a link to its address, dressed in the design system’s Button skin and its tone', () => {
+    it('is a link to its address, dressed in the design system’s Button skin and its variant', () => {
       render(
-        <ButtonLink href="/atlas" tone="sombre" link={AnchorLink}>
+        <ButtonLink href="/atlas" variant="dark" link={AnchorLink}>
           Ouvrir l’atlas
         </ButtonLink>
       )
@@ -29,24 +29,24 @@ describe('ButtonLink', () => {
       expect(link.getAttribute('href')).toBe('/atlas')
       expect(link.classList.contains('ui-button')).toBe(true)
       expect(link.classList.contains('atlas-button-link')).toBe(true)
-      expect(link.classList.contains('sombre')).toBe(true)
+      expect(link.classList.contains('atlas-button-link--dark')).toBe(true)
       expect(screen.queryByRole('button')).toBeNull()
     })
   })
 
   describe('variants', () => {
-    it('wears the light tone', () => {
+    it('wears the light variant', () => {
       render(
-        <ButtonLink href="/a-propos" tone="clair" link={AnchorLink}>
+        <ButtonLink href="/a-propos" variant="light" link={AnchorLink}>
           Comment c’est fait
         </ButtonLink>
       )
-      expect(screen.getByRole('link').classList.contains('clair')).toBe(true)
+      expect(screen.getByRole('link').classList.contains('atlas-button-link--light')).toBe(true)
     })
 
     it('draws an arrow after its words, hidden from a screen reader, its name unchanged', () => {
       render(
-        <ButtonLink href="/atlas" tone="sombre" link={AnchorLink} arrow>
+        <ButtonLink href="/atlas" variant="dark" link={AnchorLink} arrow>
           Ouvrir l’atlas
         </ButtonLink>
       )
@@ -58,7 +58,7 @@ describe('ButtonLink', () => {
 
     it('is made by the link it is handed — the router’s on the site', () => {
       render(
-        <ButtonLink href="/a-propos" tone="clair" link={MarkedLink}>
+        <ButtonLink href="/a-propos" variant="light" link={MarkedLink}>
           Comment c’est fait
         </ButtonLink>
       )
@@ -69,10 +69,10 @@ describe('ButtonLink', () => {
   })
 
   describe('managed errors', () => {
-    // L3: N/A — an address, words, a tone and a link are all it takes; the types require them.
+    // L3: N/A — an address, words, a variant and a link are all it takes; the types require them.
     it('has no arrow unless asked', () => {
       render(
-        <ButtonLink href="/atlas" tone="sombre" link={AnchorLink}>
+        <ButtonLink href="/atlas" variant="dark" link={AnchorLink}>
           Ouvrir l’atlas
         </ButtonLink>
       )
@@ -85,7 +85,7 @@ describe('ButtonLink', () => {
   describe('edge cases', () => {
     it('leads to an address outside the site’s routes all the same', () => {
       render(
-        <ButtonLink href="/atlas/?year=1100" tone="sombre" link={AnchorLink}>
+        <ButtonLink href="/atlas/?year=1100" variant="dark" link={AnchorLink}>
           1100
         </ButtonLink>
       )

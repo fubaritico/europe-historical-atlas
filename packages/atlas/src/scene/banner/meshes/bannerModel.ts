@@ -20,7 +20,7 @@ import { FINIALS } from './finials'
 
 import type { FinialName } from './finials'
 import type { Motions, Part } from '../../events/icons/meshes/parts'
-import type { EventIconPalette } from '../../events/icons/palette'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 
 /** How tall the mast stands to its tip, in build units — the model is fitted to its box afterwards. */
 export const MAST_HEIGHT = 2.1

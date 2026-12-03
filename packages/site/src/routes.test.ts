@@ -12,9 +12,9 @@ const { default: routes } = await import('./routes')
 
 describe('the site’s routes', () => {
   describe('happy path', () => {
-    it('serve every page of the site’s bar at the bar’s own path', () => {
+    it('serve every page of the site at the interface’s own path — the bar’s, then the foot’s legal notice', () => {
       const paths = (routes as { path: string }[]).map((entry) => entry.path)
-      expect(paths).toEqual(SITE_PAGES.map((page) => SITE_PATHS[page]))
+      expect(paths).toEqual([...SITE_PAGES.map((page) => SITE_PATHS[page]), SITE_PATHS.legal])
     })
 
     it('serve each path by its own page’s module', () => {
@@ -25,7 +25,9 @@ describe('the site’s routes', () => {
       expect(pairs).toEqual([
         ['/', 'routes/home.tsx'],
         ['/sources', 'routes/sources.tsx'],
+        ['/contribuer', 'routes/contribute.tsx'],
         ['/a-propos', 'routes/about.tsx'],
+        ['/mentions-legales', 'routes/legal.tsx'],
       ])
     })
   })
