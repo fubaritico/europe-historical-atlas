@@ -9,19 +9,15 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (02/12, 20 h 45)** — **ATLAS-615 en cours** (le site autour de l'atlas, plan
-`files/plans/atlas/site-routing.md`). Étape 1 `packages/ui` (`755974c7`) et étape 2 `packages/site` sous React Router 8
-pré-rendu (`8769174e`) **commitées, non poussées par moi** : l'historien voulait les pousser avec sa 1200 (`2b4e2a86`), sur le
-mot du dev — `git ls-remote origin main` pour savoir. **D'abord, lui reposer la question laissée ouverte** (revue A11Y-001,
-**bloquant le déploiement**) : sous 900 px la barre pliée cache les trois pages et le menu du Λ (planche 19) n'existe pas —
-**le menu du Λ d'abord** (ma recommandation) **ou les liens visibles sous 900 px** en attendant. **Puis** l'étape 3 (l'atlas
-construit sous `/atlas/`, un script d'assemblage des deux builds, `_redirects`, la CI) et l'étape 4 (le dev sur une seule
-adresse — le serveur du site renvoyant `/atlas` et les données à celui de l'atlas ; **à prouver d'abord**, repli : deux ports).
-Laissé ouvert, noté au plan § 4b : sortir le store de `ui` (ARCH-003) quand le site importera un composant. **Le design
-system** passe `LinkButton` à `react-router` (notre demande, `fubaritico-ds/files/REQUEST-react-router-8-…`) : à sa
-publication, sa passation à la racine, la lire avant tout, monter la version. **ATLAS-611** reste « En cours » pour qu'il
-juge ; ATLAS-612 en « À faire ». **Plus aucun worktree sauf s'il le demande, jamais `pnpm install --force`** ; un `pnpm
-install` se demande à l'historien (il écrit la base par `cms:batch`) et se fait serveurs arrêtés.
+**▶ LE CODEUR REPREND ICI (03/12, 3 h)** — **ATLAS-615 fini et poussé** (`1cff7169`) : le site en ligne, la page « Atlas »
+à la racine, la carte à `/atlas` — **vérifier le déploiement** (la CI du push de 3 h) si la session de la nuit ne l'a pas
+dit. **Netlify** : « Pretty URLs » doit rester activé (sans lui `/a-propos`, `/atlas` donnent 404) et ses builds arrêtés
+— au dev de le regarder. **ATLAS-616** (la page « Atlas », `d3fab957`) en « En cours » : **ses quatre points** — la licence
+du pied de page (rien d'écrit), le nom `AtlasText` et ses rôles, demander au design system d'exporter `buttonClassName`
+(`ButtonLink` écrit `ui-button` à la main), une capture de 1100 sans curseur (`packages/site/public/images/`). **Ensuite**
+ATLAS-617 (les pages des sources, planches 17, 36–39), en réutilisant les pièces de `ui`. **Les ports du dev** (depuis le
+03/12) : l'atlas 5173 sous `/atlas/` (fixe), `pnpm dev:site` 5190 qui renvoie `/atlas`, le Cartographe 5174. **Le CMS** :
+c'est l'historien qui l'arrête et le relance, jamais moi (mémoire `the-historian-stops-the-cms`).
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
