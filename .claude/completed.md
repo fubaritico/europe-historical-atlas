@@ -18,18 +18,20 @@ Deux plages, 12:04 → 13:04 et 15:06 → 19:16 (5 h 09).
 - **Mes fautes** : « toutes les pages marchent » dit sans avoir regardé la version en ligne ; `files/` et `.claude/`
   nommés dans un texte public ; trois `cd` dans mes commandes.
 
-### 2026-12-02 → 03/12 (nuit) — l'historien : la 1200 revue, le Moyen-Orient, les cadres disparus
+### 2026-12-03 — l'historien : la Vénétie rendue, les 11 villes de l'Orient, le Moyen-Orient lu et dessiné (CARTO-580, 619)
 
-Plage 15:01 → 02:20 (11 h 18, une seule).
+Deux plages, 12:04 → 13:04 et 15:06 → 20:36 (6 h 30).
 
-- **L'inventaire de la 1200** (`files/plans/historian/1200-remaining.md`, CARTO-580), puis le dessin d'abord, sur son mot.
-- **Ses décisions** : une carte passe à ~80 % de villes bonnes ; une seule chaîne, le seigneur le plus proche ; de facto /
-  de jure jamais confondus (CMS-620) ; un cadre disparu remplacé par son successeur lu, sinon ses vassaux au roi.
-- **Fait et poussé** (`2b4e2a86`, `02e56ea5`, `f3f888e3`, `8b3b5287`, `cc9c3067`) : les enclaves de l'Empire
-  (testées, soudées, gardées) ; le Moyen-Orient (CARTO-619 : recherche, 80 fiches, 10 pays par les provinces de Natural
-  Earth) ; 19 pays de Cliopatria ; Antioche, la Silésie ; les pays morts et doublons ; les 5 cadres disparus (22 liens
-  saisis) ; les côtes qui mordent la mer. **Commité, non poussé** : `313ec9f1` (débris, 17 villes de l'Orient).
-- **Mes fautes** : la carte des enclaves remise sans attendre son mot ; un registre écrit sans le relire (le Cartographe
-  a refusé la 1200) ; des points sans leur source ; la règle des côtes oubliée toute la journée ; des débris laissés
-  (lanières, dents de peigne) que je n'avais pas cherchés ; les trois lignes du codeur prises dans mon commit du glossaire
-  (refait avant le push) ; des « points B à D » jamais expliqués ; une heure et demie de nuances au lieu de finir.
+- **Le vide de Vénétie** (ma faute de la veille : la marche de Vérone supprimée sans rendre sa terre) : 15 000 km² rendus aux
+  communes, commune moderne par commune moderne (GISCO) ; **les 11 villes de l'Orient** sur la terre de leur détenteur
+  (couloirs calés sur les districts, enclaves, al-Bira dessinée) — `73624916`, poussé.
+- **Deux défauts de `partition.py` corrigés** (un passage par zone refaisait un pays lointain d'un seul morceau ; le trou d'un
+  vassal hors zone pris pour un vide) ; `debris.py --fix-in` ; `corridor.py` et `give_ground.py` ajoutés à `/clean-map`.
+- **Le tour 3 du Moyen-Orient** (5 lots, la note de région « Tour 3 ») : Kerman au Khwarazmshah, la Cyrénaïque aux Banu
+  Sulaym, le Hadramaout aux Ayyoubides du Yémen (fragile), le Chirvan entre le Gök Çay et la Caspienne (pris à la Géorgie),
+  Derbent à ses maliks, Fuman aux Is-haqi, Antioche par ses districts ; 52 opérations saisies (OK) ; 826 villes en alerte sur
+  6 455 — `6c7bbb80`, **commité, non poussé** (il part avec le push du site du codeur).
+- **Les huit portraits d'ATLAS-523** sur Acer (`portraits-atlas-523/`, domaine public, sur son accord).
+- **Mes fautes** : la page de Rabino écrite « p. 87 » sans l'avoir lue (corrigée en p. 93 avant l'écriture) ; une portée de
+  150 km qui donnait le désert aux Banu Sulaym (refaite à 80 km) ; les QID des agents pris sans contrôle (Fuman était un
+  chef jurchen, Shabran un district).

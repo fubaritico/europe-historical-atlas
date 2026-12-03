@@ -9,39 +9,47 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — après la nuit du 02 au 03/12 (fin 02 h 20) : la 1200 revue, le Moyen-Orient fait
+## ▶ ON REPREND ICI — 03/12, 20 h 40 : la 1100, la côte libanaise (son mot : « tu vas faire les corrections sur la 1100 »)
 
-**Le détail est dans `files/plans/historian/1200-remaining.md`** (l'inventaire de la 1200, mis à jour le 02/12 au soir)
-et sur **CARTO-580** et **CARTO-619**. État : 508 pays, 460 dessinés ; 844 villes en alerte sur 6 446 (87 % bonnes —
-**sa règle du 02/12 : une carte passe à ~80 %**, mémoire `a-map-passes-at-80-percent`).
+**La prochaine session corrige la 1100** — la côte libanaise et palestinienne est dessinée **seldjoukide** alors qu'en 1100
+elle était **fatimide** (Acre jusqu'en 1104, Beyrouth et Sidon jusqu'en 1110, Tyr), et Tripoli et Jablé aux **Banu Ammar**.
+Ce qui est écrit : `/Volumes/Acer/atlas-historien/1100/levant/resultats/note-de-region.md`, « Where the map and the sources
+part » — Acre est saisie sous le pays dessiné, sa phrase (Nasir Khusraw, 1047) ne dit rien du détenteur : **à lire
+avant de la déplacer** ; Tibériade dessinée seldjoukide, Tancrède en Galilée dès 1099 (de mémoire, **à lire**) ; Apamée,
+Salamya, Alep (Ridwan), Damas (Duqaq), Shaizar (Munqidhites) sans titre propre. **L'ordre** : `/find-sources` d'abord
+(1100, levant — les ouvrages déjà rangés : l'oracle ; Ibn al-Athir trad. Richards part 1 ; Runciman ; Prawer ; la TIB 15
+pour la côte), la saisie par `cms:batch`, puis la carte. **La 1100 est sa carte, retouchée par lui, sans détail**
+(`years/1100`, pas de `-dessin`) : **lui demander avant de redessiner**, ou lui donner les lectures ; si c'est moi,
+`partition.py` sur une boîte autour de la côte seulement (`/clean-map`, « A map with no detail »), `pnpm cities:alerts --map
+1100` avant de le lui montrer.
 
-**Poussé** : jusqu'à `cc9c3067` (les côtes). **Commité, PAS poussé** : `313ec9f1` (les débris, 17 villes de l'Orient) —
-il est après les commits du site du codeur ; **sa décision : rien du site ne part avant que la page d'accueil soit
-finie** ; le codeur prévient, puis tout part ensemble (sur son mot).
+**La 1200, où elle en est** : 826 villes en alerte sur 6 455 (87 %). **Poussé** jusqu'à `73624916` (la Vénétie, les 11
+villes de l'Orient). **Commité, PAS poussé** : `6c7bbb80` (le tour 3 du Moyen-Orient) — derrière les commits du site du
+codeur (`7c642917`, `218bd6d4`), qui ne partent qu'avec l'interstitiel fini (ATLAS-523) : **le codeur pousse le tout**.
+Le détail du tour 3 : la note de région du Moyen-Orient, « Tour 3 » ; CARTO-619.
 
-**Ses règles du 02/12, toutes écrites** : (1) **une seule chaîne par pays, le seigneur le plus proche** ; (2) **de facto /
-de jure** : la carte suit qui tient et encaisse, l'hommage se note à part (glossaire, `/find-sources`, mémoire ; la base
-ne sait pas encore les distinguer : **CMS-620**, au codeur) ; (3) **les côtes ne sont jamais suivies** — oubliée toute la
-journée par mes poses par script, désormais dans `/clean-map` (`sea_bite.py`) ; (4) **aucun débris** : `debris.py` après
-toute pose par script (`/clean-map`, « After cleaning »).
+**Ses règles, toutes écrites** : une seule chaîne par pays, le seigneur le plus proche ; de facto / de jure (CMS-620 au
+codeur) ; les côtes ne sont jamais suivies (`sea_bite.py`) ; aucun débris (`debris.py`, maintenant `--fix-in` pour borner) ;
+**un pays supprimé rend sa terre** (la marche de Vérone, `/clean-map`, Gotchas).
 
-**À faire, dans l'ordre**
-1. **Les 11 villes restantes de l'Orient** (sa capture du 02/12, 23 h 58) : 8 dont la zone ne touche pas le détenteur
-   (Alanya, Çakırhüyük, Çemişgezek, Gündoğan, Kafartab, Kars, Margat, Şebinkarahisar) — la frontière voisine est fausse
-   plus loin, à reprendre par zone ; 3 chaînes coupées dans la base (Birecik, Masyaf, Nusaybin).
-2. **Le reste du Moyen-Orient** : le Chirvan réduit (479 km²) ; al-Bira à dessiner ; le Kerman (trois lectures) ; le
-   Gilan, le Hadramaout, le Nadjd, la Cyrénaïque sans détenteur lu ; les trois coupes droites autour d'Antioche.
+**À faire ensuite, dans l'ordre (la 1200)**
+1. **Les lectures du tour 3 à faire par moi** (JSTOR par la BnF, Gallica) : `1200/moyen-orient/travail/a-lire.jsonl` —
+   Piacentini 2004 (Kish, Ormuz), Serjeant 1962 (Hadramaout), Minorsky 1945 (Akhsitan), Rabino 1949 (Lahijan, Talish),
+   Hiestand 1993 (Antioche et l'Empire), Baadj 2015 (Barqa). **Télécharger un PDF demande son accord.**
+2. **Ce qui reste ouvert au Moyen-Orient** : le Nadjd, Taïf, Lahijan sans détenteur ; le nord du Chirvan (Quba) non lu ;
+   la coupe droite Cilicie–Alep au nord-est d'Antioche ; Thetford qui bascule à la simplification (pivot Norfolk/Suffolk).
 3. **La Galicie-Volhynie** : Przemyśl, Sanok, Czerwień, Polonne encore sous la Hongrie, Sandomierz, Kiev.
-4. **Les points B à D de l'inventaire, à revoir AVEC LUI, expliqués** (il ne savait pas ce que c'était : toujours dire le
-   contenu, jamais « point B »).
+4. **Les points B à D de l'inventaire, à revoir AVEC LUI, expliqués** (toujours dire le contenu, jamais « point B »).
 5. **Le reste des cadres disparus** : Solms, Magenheim, Bade, Diez non lus ; Arezzo, Colle, Poggibonsi sans lien ; Moore
-   1987 (JSTOR, la prétention du pape sur la Toscane) à lire.
+   1987 (JSTOR) à lire.
 
-**À vider sur son mot (Acer)** : `1200/moyen-orient/travail/` (72 Mo), `1200/cadres-disparus/travail/`,
-`1200/toutes-zones/travail/revue-2026-12-02/`, et les copies de `cartes/1200/` de ce jour (`SAUVEGARDE-…`,
-`moyen-orient-provinces`, `avant-point-2-…`, `avant-cadres-…`, `debris-*`, `lissage-…`, `villes-orient-…`,
-`dessin-pays-manquants-…`, `nettoyage-2026-12-0*`), plus celles du 30/11 (liste plus bas). Les ouvrages rangés par les
-deux zones sont à réindexer dans l'oracle (le chef de zone les liste sur CARTO-619 et dans la note des cadres).
+**À ranger** : le tome II d'Ibn Khaldoun est rangé deux fois (`ibn-khaldoun-slane-1854-histoire-des-berberes-2` et
+`ibn-khaldun-slane-1854-berberes-2`) ; les tomes VI et VII de l'EI2 sont dans `1200/moyen-orient/travail/sources/t3-arabie/`,
+pas rangés ; les ouvrages du tour 3 à réindexer dans l'oracle.
+
+**À vider sur son mot (Acer)** : `1200/moyen-orient/travail/` (avec le tour 3), `1200/cadres-disparus/travail/`,
+`1200/toutes-zones/travail/revue-2026-12-02/` ; dans `cartes/1200/` : `venetie-2026-12-03/`, `villes-orient-2026-12-03/`,
+`moyen-orient-t3-2026-12-03/`, les `atlas-2026-12-03-*` de la chaîne, et les copies des 30/11 et 02/12 (liste plus bas).
 
 **D'avant, encore vrai** : les 607 fiches rouges de l'Empire (déduction « source requise », sa règle du 28/11) ; la
 vraie lecture de l'Empire, zone par zone (coût à dire avant) ; Galloway, Man, la Tees faits de mémoire le 30/11.
