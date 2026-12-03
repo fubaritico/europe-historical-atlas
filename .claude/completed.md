@@ -4,23 +4,19 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-12-02 → 03/12 (nuit) — le codeur : le site en ligne (ATLAS-615, 616), la vue plafonnée à 2 pour 1
+### 2026-12-03 — le codeur : le gabarit du site, la licence des tracés, l'interstitiel commencé
 
-Plage 20:52 → 03:00 (6 h 08, dans la plage du 02/12 ouverte à 15:01).
+Deux plages, 12:04 → 13:04 et 15:06 → 19:16 (5 h 09).
 
-- **Le design system en 0.12** (`bc8024ec`), `LinkButton` sur `react-router` 8 ; sa passation lue et supprimée.
-- **ATLAS-615 fini** : le menu du Λ dans le cadre **Entrelacs** (coin « carrés double », 15 px carré ; `f62db704`) ; un seul
-  dossier de déploiement — l'atlas sous `/atlas/`, **une seule CSP pour tout le domaine**, les scripts en ligne du site
-  par empreinte (sa décision), **pas de `_redirects`** (`7f99b0d3`) ; le dev sur une seule adresse — atlas 5173 sous
-  `/atlas/`, site 5190, Cartographe 5174 (`97631bfd`).
-- **ATLAS-616** : la page « Atlas » (planche 16) et ses pièces réutilisables dans `ui` (`AtlasText`, `Separator`,
-  `TitleBand`, `SectionHeading`, `Kbd`, `ButtonLink`, `MapLegend`, `FramedImage`, `SiteFooter`, `SiteName`,
-  `SiteNetworks`) ; le pied de page toujours en bas de la fenêtre (sa règle) (`d3fab957`).
-- **Son bug** : une fenêtre large et basse montrait les bords de la carte — la vue plafonnée à 2 pour 1 par `camera.zoom`
-  (`1cff7169`). **Tout poussé à 3 h** (`cc9c3067..1cff7169`). Tickets créés : ATLAS-621 (plein écran), DESIGN-622 (idée).
-- **Mes fautes** : le CMS coupé sans le demander à l'historien ; deux commits refusés par le lint de la racine (des
-  désactivations `jsx-a11y` qu'il ne connaît pas) ; le champ de vision oublié dans la boucle d'affichage, rattrapé par la
-  revue.
+- **ATLAS-616 fait, commité, non poussé** (`7c642917`) : le gabarit commun des pages (`PageLayout`), le thème « lot 2 (b) »,
+  la barre fixe qui chevauche le bandeau, les textes balisés (`core/i18n/richText`, une liste d'interdits — sa décision),
+  la légende dessinée par les signes de la carte (icônes et marques des villes déplacées dans `core/data`), « Les
+  commandes », Contribuer et Mentions légales, la licence des tracés en CC BY-SA 4.0 (LICENSE, README, pied de page),
+  l'icône d'onglet ; revue en quatre dimensions, tout corrigé.
+- **`pnpm dev:site` lance le site et l'atlas** et ouvre l'accueil (`218bd6d4`, non poussé).
+- **ATLAS-523 commencé** (l'interstitiel) : voir `next.md`.
+- **Mes fautes** : « toutes les pages marchent » dit sans avoir regardé la version en ligne ; `files/` et `.claude/`
+  nommés dans un texte public ; trois `cd` dans mes commandes.
 
 ### 2026-12-02 → 03/12 (nuit) — l'historien : la 1200 revue, le Moyen-Orient, les cadres disparus
 

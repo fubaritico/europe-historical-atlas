@@ -1,4 +1,147 @@
+<!-- moved from next-historian.md on 2026-11-30 -->
+## Avant — 29/11, 1 h 25 : la 1200 charge, trois reprises de dessin dans le détail
+
+**L'état, rien de commité de mon côté** (le codeur a commité CARTO-588, `db80e705`, `c66a4ed7`, `7613705e`) :
+
+| quoi | où | état |
+| --- | --- | --- |
+| le détail, **la seule carte qu'on retouche** | `years/1200-dessin` — **ignoré par git** ; sa copie de fin de session : `cartes/1200/1200-dessin.fin-de-session-2026-11-29-0125/` | 475 pays, 337 333 points, `check_shapes` = 0, plus aucun trou au sud du Danemark |
+| la carte de l'atlas | `years/1200`, écrite à 1 h 05 par la chaîne | 168 013 points, 9,9 Mo, entière (plus repliée), formes à 0 |
+| la base | export de 23 h 08 | 25 291 fiches |
+
+**La chaîne, une commande** : `zsh /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh 1200` —
+copie le détail sur Acer, fusionne les pays à 50 anneaux ou plus (`consolidate.py`), divise les points par deux
+(`simplify_topo.py`), contrôle les formes et n'écrit `years/1200` que si `check_shapes` donne 0. **Elle ne replie plus** :
+l'atlas replie lui-même au chargement (`core/data/atlasFold`) et lit `showInAtlas` dans le registre (optionnel, à partir
+de N-2 ; absent = la règle décide). **Prévenir le codeur avant de la lancer, et pas pendant que le dev teste l'atlas** :
+il testera lui-même, à la main (mes temps d'onglet ne sont pas les siens).
+
+**Ce que la nuit a tranché ou fait**
+- **La Bretagne (son défaut 1)** : Arthur tient de Jean depuis Le Goulet — le traité (« Arturus Britanniam tenebit de
+  nobis », Powicke p. 200 n. 4), Powicke p. 200, Norgate p. 85. Le registre avait raison ; le maillon 418 (vers
+  Philippe, sa citation disait la chaîne par Jean) est à la corbeille, le 419 a la ligne de Norgate. Sa case
+  `showInAtlas: true` est cochée dans le détail et dans `years/1200`.
+- **Les trous au sud du Danemark (son défaut 2)** : duché de Schleswig (territoire 752), principauté de Rügen (633),
+  seigneurie de Mecklembourg (650) déclarés sous le Danemark ; maillon 1125 (Borwin → Knud VI : Usinger p. 57, Klempin
+  n° 135), fiches 25340 (château de Mecklembourg) et 25341 (Rostock) ; dessin par
+  `build_communes.py <détail> <years/1200> DE --lau-de --box 7.5,53.0,15.5,55.3` (deux options nouvelles : les communes
+  du VG250, une boîte). Image : `cartes/1200/travail-sud-danemark/sud-danemark-apres.png`. **Fragile** : 16 communes
+  sur 1 145 ont une fiche, le reste est donné de voisin en voisin.
+- **Le chargement** : l'Angleterre était un seul anneau de 25 735 points de côte que la réduction laissait entier (une
+  chaîne de milliers de km, protégée dès qu'une forme cassait à côté) ; `simplify_topo.py` coupe maintenant les chaînes
+  à 150 ancres — Angleterre 28 058 → 7 196 points, les bandes de vassaux de 62,5 s à 10,1 s (mesure du codeur). Le reste
+  de la lenteur est du code (EHA-595). **Aucune île n'est retirée.**
+- **ATLAS-596**, au Backlog, priorité haute, sa demande (« c'est pas une idée, c'est important ») : le littoral selon
+  l'époque — le Zuiderzee, la Flandre, la Hollande, la côte est de l'Angleterre.
+
+**Il surveille le nombre de points** (28/11 : « fais attention au nombre de points ajoutés ») : compter avant et après
+chaque écriture d'une carte, le dire avec l'image. Mesuré : 25 % des points de `years/1200` (46 % du détail) sont de la
+côte, sur aucun autre pays — la piste de réduction s'il en redemande ; son barème de 50 000 à 60 000 reste à reprendre
+avec lui.
+
+**À faire, dans l'ordre — tout dans le détail, puis la chaîne**
+1. **Souder les pays repliés sur les ancres de leurs voisins** (le codeur, 29/11 ; `rules/known-issues/core.md`) : le
+   repli de l'atlas efface une limite par ses numéros d'ancre ; 73 éclats (anneaux de 6 points ou moins) chez 24
+   receveurs — Bavière, Lorraine, Brabant, Brixen, Liège, Spolète, Toscane, Normandie, Toulouse, Aquitaine, Champagne,
+   Bretagne… La forme repliée du duché de Spolète est refusée (vers 12,03° E, 43,42° N), l'Aquitaine aussi. Gênant,
+   pas bloquant.
+2. **La frontière France–Empire raide (son défaut 3)**, 49,4° → 48,1° N vers 4,85–5,1° E : le cadre de l'Empire tracé
+   en segments par `compose.py` ; le retracer par communes (Bar, Lorraine, comté de Bourgogne). **Même cause** : le bord
+   ouest du Mecklembourg, droit, vers 11,2° E.
+3. **Le Slesvig du côté danois** (Haderslev…), dessiné « Danemark » avant la déclaration du duché ; plus de villes au
+   Mecklembourg et au Slesvig (Ilow à saisir : Usinger p. 57 le donne à Borwin).
+4. Un anneau du comté de Holstein qui se touche (la forme entière est valide) :
+   `consolidate.py <détail> --only county-of-holstein --min-rings 1 --write`.
+5. **Du codeur d'avant, prêt et non écrit** : les peuples du nord-est (Estes, Finnois, Caréliens ; 47 opérations, essai
+   0 refus) — `1200/nord-est-peuples/travail/payloads/saisie-nord-est.json` (verrou, `cms:batch ecrire rythme=5`,
+   `verify_batch.py`, export), puis déclarer les pays de sa `resultats/note-de-region.md` ; Hongrie-Pologne : la suite
+   dans `resultats/besoin-de-toi.md`, la Pologne à 0,26 fiche pour 1 000 km².
+6. Puis ce qui restait : les 13 pays à déclarer de 22 h 37 le 28/11 (territoires 1094–1105 et 291), le pays de Galles
+   redessiné, les 209 villes de l'Empire « mal placées » (`cartes/1200/hre/a-dessiner-empire.txt`), la Cyrénaïque et la
+   Finlande vides.
+
+**À ranger sur son mot** (Acer, `cartes/1200/`) : `travail-sud-danemark/`, `travail-mosaique/` (trois petits outils de
+mesure : `rings_of.py`, `lace.py`, `slits.py`, à verser dans `_outils/` s'ils resservent), les deux dossiers de travail
+de la chaîne `atlas-2026-11-28-2325/` et `atlas-2026-11-29-0101/`, les copies `1200-dessin.avant-…`. **À citer**
+(`/create-data-mention`) : le VG250 (les communes allemandes du nord), avec les grilles déjà listées plus bas.
+
+**Ses règles du 28/11 au soir** (mémoire) : des villes, pas des villages (`no-source-deduce-the-holder` : sans source le
+détenteur est déduit, la ligne commence par « source requise — déduit de … : », 92 restent à l'ouest) ; Cliopatria
+jamais pour dire qui possède quoi, ses tracés seulement dans les zones floues (nord de la Scandinavie, Rus', steppe) —
+Byzance comme l'ouest (`cliopatria-metadata-only`) ; la mer : 40 km au plus ; export tout de suite et prévenir l'autre
+session (`export-at-once-and-warn-the-other`, verrou « ECRIRE en cours / fini » au journal) ; à lui des images, pas de
+récit, et les skills améliorées entre nous (`images-not-stories-improve-between-us`) ; je lance l'atlas moi-même
+(`launch-the-atlas-myself`, port 5174). **Un vassal n'entre dans l'atlas que par sa case** (`showInAtlas`), et c'est
+l'atlas qui replie : `years/1200` reste entière, jamais repliée ni fusionnée à la main.
+
+**Les outils du soir** (Acer, `cartes/1200/hre/_outils/`) : `missing_holders.py`, `declare_missing.py`, `alerts_in.py`
+(alertes bornées aux contours), `town_filter.py` (villes/villages), `oracle_all.py`, `jauge.py`, `build_communes.py`
+(grilles : LAU, hundreds du Domesday, communities galloises, `--units`, `--sea-km`, `--reach-km`), `from_reference.py`.
+La vérification commune : `.claude/skills/enter-in-cms/scripts/verify_batch.py`. **La porte JSTOR** bloque les chefs de
+zone : je la passe moi-même dans son Chrome (BnF connectée). Qdrant figé : `kill` puis `session.ts start`.
+
+**En attente** : les 607 villages de l'Empire sans source (intacts, pour sa « zone d'influence ») ; les deux titres de
+Paderborn en double (1501, 1512 — `cms:merge` refuse, EHA-593) ; les mentions des grilles (/create-data-mention : Brookes
+2020 CC BY 4.0, DataMap Wales OGL, geoBoundaries, Natural Earth, GISCO) ; livres à indexer dans l'oracle (Hoare, Hutchins,
+La Mure, Longnon, les dix de l'Angleterre) ; une copie égarée à ranger sur son mot
+(`/Volumes/Acer/boehmer-ficker-1881-regesta-imperii-5-1/`) ; les `travail/` de la soirée à vider sur son mot ; à lui :
+`claude mcp remove cms`, `CMS_MCP_KEY`, la source d'essai n° 6249. Tickets ouverts ce soir : EHA-593 (défauts de
+`cms:batch` et `cms:merge`), EHA-594 (niveaux de détail, son idée), EHA-595 (la barre de chargement).
+
+
 # Next — archive
+
+## Moved out of `next.md` on 2026-11-30, 16 h 35 — verbatim
+
+**▶ LE CODEUR REPREND ICI (30/11, matin)** — il reprend dans quelques minutes avec **10 % de son quota** : du code
+surtout, tranquille (la saisie est ce qui en mange le plus). **Premier geste : ATLAS-595, court, rien d'autre avant.**
+**La nouvelle 1200 est en ligne** (CI verte et déployée sur `7fe1c7a3`, le site sert 476 pays, 52 noms masqués). **La cause de la barre vide est trouvée, pas corrigée** :
+la carte voisine est calculée d'avance en arrière-plan (`stages/prepareAside.computeAhead`, qui passe `() => undefined`
+comme avancement) et le clic la rejoint (`political.drawYear`, le chemin `join`), donc rien n'arrive à la barre. **Le
+remède décidé, à coder** : le registre `loading/computedYears` garde la dernière étape de chaque calcul à l'avance, et
+`take` permet à la barre de s'y brancher — elle reprend là où il en est, puis suit ; tests du registre à adapter. Puis
+il regarde la barre, puis `/review`, puis le commit. **Commités et poussés à sa demande, sans `/review`** (à faire avant de les passer en
+Fait) : CARTO-599 `e2508a52`, ATLAS-597 `a717b1c9` (il contient aussi `years/1200` de l'historien, indexée dans
+l'index commun juste avant — étiquette fausse, historique non réécrit), ATLAS-598 `7fe1c7a3` (vérifié seul dans un
+arbre à part ; l'arbre `scratchpad/verify-head` reste à retirer par `git worktree remove`). **Écrit et non commité** :
+ATLAS-595 — la barre en cartouche (`ui/components/LoadingBar`, `interface.css`), le
+nom du siècle grisé (`CenturySelector`, `CenturyName`, `centuryGestures`), les étapes (`loading/workerSteps`,
+`ComputePhase` + `overlaps`, `tribes`, leurs textes). **Sa proposition** : les flux (« streamables ») pour le
+progrès — ma réponse : utile au téléchargement seulement ; pour le calcul, le worker doit annoncer pays par pays (fait
+pour la texture) — **il a dit vouloir voir la barre d'abord**, rien n'est décidé. **Toujours en cours, d'avant** :
+ATLAS-598 (scénarios du menu ; l'attente à l'écran pendant « Générer la texture » à faire), ATLAS-522 (à deux, ne pas commiter avant
+l'habillage), CARTO-588 et REPO-542 à valider par lui. **Le serveur du Cartographe** : relancé par lui pour CARTO-599
+(il a enregistré des noms décochés). **L'audit des instructions est dû aujourd'hui (30/11)** : lui demander
+`/doctor prompt-audit`.
+
+
+## Moved out of `next.md` on 2026-11-28, 23 h (the file past 200 lines) — verbatim
+
+### Avant — le 28/11, 18 h, après CMS-592 et CARTO-591
+
+**Poussé le 28/11, CI verte** (`ecfe82d1`) : CARTO-590, CMS-592 et CARTO-591, tous en « Fait » (le dev : « si ça marche
+pas on le saura très vite et on reculera le ticket »). **Le MCP du CMS n'existe plus** : l'historien écrit par
+`pnpm cms:batch essai|ecrire <fichier.json>` (`packages/cms/README.md`), ses skills et agents y sont passés
+(`9e5cbe85`). **À lui, en attente** : `claude mcp remove cms` ; la ligne `CMS_MCP_KEY` de `.env.local` (une clé morte) ;
+vider de la corbeille la source d'essai n° 6249 « Essai cms:batch » ; **REPO-542** (« on verra », son mot).
+
+**En attente avant CARTO-588** (le dev, 28/11, 18 h) : des chaînes hiérarchiques à corriger et des territoires qui semblent manquer — les données, donc l’historien ; on reprend CARTO-588 ensuite.
+
+**▶ Ensuite, CARTO-588** (« Montrer dans l'atlas ») : sa règle est dans `files/plans/atlas/vassal-lod.md`, section
+CARTO-588 — une case par pays **de N-2 en dessous**, décochée par défaut sauf le vassal direct d'un roi dans l'empire,
+N-3 toujours décochée ; un pays décoché **replié** dans son premier suzerain montré. **Tranché le 28/11** : un souverain
+et ses N-1 n'ont pas de case (toujours montrés), et **aucun refus** — le contributeur décide, le code suit (son mot :
+« pourquoi il y aurait une erreur »). **Pas de geste « cocher à partir de N »**. **La forme lue dans le code** : le repli
+à un seul endroit, `core/data/yearManifest.authoredYearRegions` ; les contours du caché passent au suzerain montré
+(`derivedBorders.labelOf`), la bande des vassaux mesure déjà l'union (`pipeline/vassalBands`) ; l'atlas garde l'année
+entière pour le futur mode focus ; le champ `showInAtlas` optionnel, comme `shortName`. **L'essai** : la `1200` de
+`main` (l'Empire seul, 141 vassaux sur plusieurs rangs, non commitée, à l'historien) — la lire, jamais l'écrire.
+
+**Toujours en attente** : le rangement de l'arbre `CMS-225` (4 fichiers non commités, ma proposition d'un patch puis du
+retrait, son oui avant) ; **ATLAS-522** (la navigation par siècle et `packages/atlas/src/ui/styles/README.md`) ;
+DESIGN-558 (`HANDOFF-from-fubaritico-ds.md` à recopier sur le ticket). **À valider par lui** : REPO-542.
+**En haut d'« À faire »** : CORE-486, CMS-441, CARTO-336. **Prioritaire, à lui proposer** : ATLAS-527, le crédit
+Cliopatria sur l'atlas. **L'interface de l'atlas** (ATLAS-329) : ATLAS-520, 521, 522, la frise (ATLAS-358).
 
 
 ## Moved out of `next.md` on 2026-11-18, evening (the file past 200 lines) — verbatim
@@ -1320,3 +1463,28 @@ _« comment on peut faire une zone partiellement assurée »_.
 **Dessiner dans le Cartographe** : dans l'arbre principal (sa décision, 19/11), sur son serveur une fois qu'il a fermé la
 carte, accordé avec le codeur (un seul auteur par carte) ; copier la carte avant, **sur Acer** (`/Volumes/Acer/atlas-historien/cartes/<année>/<carte>.before-claude-<date>/`, sa règle du 23/11 : rien de moi sur le Mac),
 la supprimer après sa validation.
+
+
+## Moved from next.md on 2026-11-28 (evening), verbatim
+
+**Les leçons du jour** : `payload run` avale tout `--drapeau` (`known-issues/cms.md`) ; deux sessions sur `main`
+partagent l'index git — commiter par `git commit -- <chemins>`, jamais un `git add` large ; sous zsh, une liste en
+variable se découpe par `${=F}`.
+
+
+**Le Cartographe** : une carte est un dossier de `years/` (`s19`) et s'enregistre d'elle-même deux secondes après chaque
+geste, en plus de sa copie `.autosave` (gardées, sa décision). Sa 1100 d'avant dans `years/1100-backup-2026-11-02/`.
+
+(Stale since CARTO-590, 28/11: the `.autosave` copies are now a box in *Fichier*, unticked by default.)
+
+## Replaced on 2026-12-03, 19 h
+
+**▶ LE CODEUR REPREND ICI (03/12, 3 h)** — **ATLAS-615 fini et poussé** (`1cff7169`) : le site en ligne, la page « Atlas »
+à la racine, la carte à `/atlas` — **vérifier le déploiement** (la CI du push de 3 h) si la session de la nuit ne l'a pas
+dit. **Netlify** : « Pretty URLs » doit rester activé (sans lui `/a-propos`, `/atlas` donnent 404) et ses builds arrêtés
+— au dev de le regarder. **ATLAS-616** (la page « Atlas », `d3fab957`) en « En cours » : **ses quatre points** — la licence
+du pied de page (rien d'écrit), le nom `AtlasText` et ses rôles, demander au design system d'exporter `buttonClassName`
+(`ButtonLink` écrit `ui-button` à la main), une capture de 1100 sans curseur (`packages/site/public/images/`). **Ensuite**
+ATLAS-617 (les pages des sources, planches 17, 36–39), en réutilisant les pièces de `ui`. **Les ports du dev** (depuis le
+03/12) : l'atlas 5173 sous `/atlas/` (fixe), `pnpm dev:site` 5190 qui renvoie `/atlas`, le Cartographe 5174. **Le CMS** :
+c'est l'historien qui l'arrête et le relance, jamais moi (mémoire `the-historian-stops-the-cms`).

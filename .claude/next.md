@@ -9,15 +9,24 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (03/12, 3 h)** — **ATLAS-615 fini et poussé** (`1cff7169`) : le site en ligne, la page « Atlas »
-à la racine, la carte à `/atlas` — **vérifier le déploiement** (la CI du push de 3 h) si la session de la nuit ne l'a pas
-dit. **Netlify** : « Pretty URLs » doit rester activé (sans lui `/a-propos`, `/atlas` donnent 404) et ses builds arrêtés
-— au dev de le regarder. **ATLAS-616** (la page « Atlas », `d3fab957`) en « En cours » : **ses quatre points** — la licence
-du pied de page (rien d'écrit), le nom `AtlasText` et ses rôles, demander au design system d'exporter `buttonClassName`
-(`ButtonLink` écrit `ui-button` à la main), une capture de 1100 sans curseur (`packages/site/public/images/`). **Ensuite**
-ATLAS-617 (les pages des sources, planches 17, 36–39), en réutilisant les pièces de `ui`. **Les ports du dev** (depuis le
-03/12) : l'atlas 5173 sous `/atlas/` (fixe), `pnpm dev:site` 5190 qui renvoie `/atlas`, le Cartographe 5174. **Le CMS** :
-c'est l'historien qui l'arrête et le relance, jamais moi (mémoire `the-historian-stops-the-cms`).
+**▶ LE CODEUR REPREND ICI (03/12, 19 h)** — **ne pas pousser** `7c642917` (ATLAS-616, le gabarit du site) ni `218bd6d4`
+(`pnpm dev:site` lance le site et l'atlas) **avant que l'interstitiel soit fini** (sa décision). **ATLAS-523, l'interstitiel,
+en cours, rien de commité** — fait : le format des images et leur tirage (`core/data/interstitial`, testés) ; le réservoir
+`packages/atlas/interstitial/` (quatre vues de la carte, `pool.json` : id, fichier, point focal, crédit) et
+`pnpm interstitial:images` (`bake/interstitialImages.ts`, sharp ajouté au catalogue : AVIF q50 et WebP q72 en 800/1600/2560,
+jamais agrandi, 20 à 120 Ko) vers `public/images/interstitial/` et son manifeste ; la barre partagée `ui/LoadingProgress`
+(sortie de `LoadingBar`) ; le store (`opening`, `pictures`, `opened`, `picturesDrawn`) — **son test ajouté par une
+commande interrompue, ni lancé ni formaté**. Reste : `ui/LoadingScreen` (le bandeau des pages, le Λ animé `AtlasLogo`,
+la barre, 3–4 images tirées en fondu, `cover` sur leur point focal, leur crédit ; fondu de sortie à `opened`) ; dans
+l'atlas, lire le manifeste et écrire les images au store (un échec : `console.warn`, le fond parchemin), monter
+l'interface tout de suite, retirer `ui/splash.ts`, `ui/progressOverlay.ts`, `ui/europeSilhouette.ts` (garder
+`progressPercent` et `ProgressPort` dans `app/storeProgress`), masquer le cartouche tant que l'écran est là ; la story, les
+tests, la revue, puis pousser les trois. **Les portraits** : l'historien les dépose dans
+`/Volumes/Acer/atlas-historien/portraits-atlas-523/` avec leur licence (domaine public). **En ligne, l'erreur React
+#418** vient des balises `og:image` que Netlify injecte dans l'en-tête — au dev de trouver le réglage (Extensions, ou
+Snippet injection). **Netlify** : « Pretty URLs » doit rester activé. Après : les deux points d'ATLAS-616 restants
+(`buttonClassName` du design system, une capture de 1100 sans curseur), puis ATLAS-617. **Le CMS** : c'est l'historien qui
+l'arrête et le relance, jamais moi.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 

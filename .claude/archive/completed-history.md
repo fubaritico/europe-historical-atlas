@@ -2,6 +2,24 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-02 → 03/12 (nuit) — le codeur : le site en ligne (ATLAS-615, 616), la vue plafonnée à 2 pour 1
+
+Plage 20:52 → 03:00 (6 h 08, dans la plage du 02/12 ouverte à 15:01).
+
+- **Le design system en 0.12** (`bc8024ec`), `LinkButton` sur `react-router` 8 ; sa passation lue et supprimée.
+- **ATLAS-615 fini** : le menu du Λ dans le cadre **Entrelacs** (coin « carrés double », 15 px carré ; `f62db704`) ; un seul
+  dossier de déploiement — l'atlas sous `/atlas/`, **une seule CSP pour tout le domaine**, les scripts en ligne du site
+  par empreinte (sa décision), **pas de `_redirects`** (`7f99b0d3`) ; le dev sur une seule adresse — atlas 5173 sous
+  `/atlas/`, site 5190, Cartographe 5174 (`97631bfd`).
+- **ATLAS-616** : la page « Atlas » (planche 16) et ses pièces réutilisables dans `ui` (`AtlasText`, `Separator`,
+  `TitleBand`, `SectionHeading`, `Kbd`, `ButtonLink`, `MapLegend`, `FramedImage`, `SiteFooter`, `SiteName`,
+  `SiteNetworks`) ; le pied de page toujours en bas de la fenêtre (sa règle) (`d3fab957`).
+- **Son bug** : une fenêtre large et basse montrait les bords de la carte — la vue plafonnée à 2 pour 1 par `camera.zoom`
+  (`1cff7169`). **Tout poussé à 3 h** (`cc9c3067..1cff7169`). Tickets créés : ATLAS-621 (plein écran), DESIGN-622 (idée).
+- **Mes fautes** : le CMS coupé sans le demander à l'historien ; deux commits refusés par le lint de la racine (des
+  désactivations `jsx-a11y` qu'il ne connaît pas) ; le champ de vision oublié dans la boucle d'affichage, rattrapé par la
+  revue.
+
 ### 2026-12-02 — le codeur : l'audit appliqué, le design system en 0.11, le site autour de l'atlas (ATLAS-615)
 
 Plage 15:01 → 20:41 (5 h 40).
