@@ -76,15 +76,17 @@ describe('createMapPipeline', () => {
       expect(deps.sources.reliefSource).not.toBeNull()
     })
 
-    // ATLAS-333, the dev, 2026-11-08: the splash stays until the first map is wholly laid.
-    it('takes the splash down once, after the year, its names and the events are laid', async () => {
+    // ATLAS-333, the dev, 2026-11-08: the loading screen stays until the first map is wholly laid.
+    it('takes the loading screen down once, after the year, its names and the events are laid', async () => {
       const { deps, pipeline } = build()
       await pipeline.start()
-      expect(asMock(deps.ui.dismissSplash)).toHaveBeenCalledTimes(1)
+      expect(asMock(deps.ui.dismissLoadingScreen)).toHaveBeenCalledTimes(1)
       expect(Math.max(...asMock(deps.layers.rebuildEvents).mock.invocationCallOrder)).toBeLessThan(
-        firstCall(deps.ui.dismissSplash)
+        firstCall(deps.ui.dismissLoadingScreen)
       )
-      expect(firstCall(deps.layers.rebuildRelief)).toBeLessThan(firstCall(deps.ui.dismissSplash))
+      expect(firstCall(deps.layers.rebuildRelief)).toBeLessThan(
+        firstCall(deps.ui.dismissLoadingScreen)
+      )
     })
   })
 
@@ -115,8 +117,8 @@ describe('createMapPipeline', () => {
       expect(Math.max(...events)).toBeGreaterThan(Math.max(...fills))
     })
 
-    // ATLAS-333, the dev, 2026-11-08: one bar on the splash, from the first byte to the first map wholly laid.
-    it('keeps one bar open from the relief to the events, closed before the splash goes', async () => {
+    // ATLAS-333, the dev, 2026-11-08: one bar on the loading screen, from the first byte to the first map wholly laid.
+    it('keeps one bar open from the relief to the events, closed before the loading screen goes', async () => {
       const { deps, pipeline } = build()
       await pipeline.start()
       const ended = Math.min(...asMock(deps.ui.progress.end).mock.invocationCallOrder)
@@ -126,7 +128,7 @@ describe('createMapPipeline', () => {
       expect(Math.max(...asMock(deps.layers.rebuildEvents).mock.invocationCallOrder)).toBeLessThan(
         ended
       )
-      expect(ended).toBeLessThan(firstCall(deps.ui.dismissSplash))
+      expect(ended).toBeLessThan(firstCall(deps.ui.dismissLoadingScreen))
     })
 
     it('tells every step of an authored year’s opening in turn, the bar never going back', async () => {
@@ -175,7 +177,7 @@ describe('createMapPipeline', () => {
       )
     })
 
-    it('waits for the events before the splash goes', async () => {
+    it('waits for the events before the loading screen goes', async () => {
       const content = deferred<{ version: number; events: []; cities: [] }>()
       const { deps, pipeline } = build({
         assets: fakeAssets({ content: { load: () => content.promise } }),
@@ -189,22 +191,22 @@ describe('createMapPipeline', () => {
         )
       })
       await flush()
-      expect(asMock(deps.ui.dismissSplash)).not.toHaveBeenCalled()
+      expect(asMock(deps.ui.dismissLoadingScreen)).not.toHaveBeenCalled()
       content.resolve({ version: CONTENT_FORMAT_VERSION, events: [], cities: [] })
       await started
-      expect(asMock(deps.ui.dismissSplash)).toHaveBeenCalledTimes(1)
+      expect(asMock(deps.ui.dismissLoadingScreen)).toHaveBeenCalledTimes(1)
     })
 
-    it('places the year’s names before the splash goes', async () => {
+    it('places the year’s names before the loading screen goes', async () => {
       stubNameFace()
       const { deps, pipeline } = build({
         assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
       })
       await pipeline.start()
-      // The names laid on the map: their layer rebuilt once taken off, once placed — both before the splash goes.
+      // The names laid on the map: their layer rebuilt once taken off, once placed — both before the loading screen goes.
       const names = asMock(deps.layers.rebuildNames).mock.invocationCallOrder
       expect([deps.sources.yearNames === null, names.length]).toEqual([false, 2])
-      expect(Math.max(...names)).toBeLessThan(firstCall(deps.ui.dismissSplash))
+      expect(Math.max(...names)).toBeLessThan(firstCall(deps.ui.dismissLoadingScreen))
     })
 
     it('pins the events of the year drawn once a change of year has landed', async () => {
@@ -218,14 +220,14 @@ describe('createMapPipeline', () => {
       )
     })
 
-    it('draws a year changed later under its own bar, the splash long gone and not brought back', async () => {
+    it('draws a year changed later under its own bar, the loading screen long gone and not brought back', async () => {
       const { deps, pipeline } = build()
       await pipeline.start()
       await pipeline.rebuildPolitical()
       expect(asMock(deps.ui.progress.begin)).toHaveBeenLastCalledWith(
         FR('loadingYear', { year: '1100' })
       )
-      expect(asMock(deps.ui.dismissSplash)).toHaveBeenCalledTimes(1)
+      expect(asMock(deps.ui.dismissLoadingScreen)).toHaveBeenCalledTimes(1)
     })
 
     it('draws the rivers when they land', async () => {
@@ -784,8 +786,8 @@ describe('createMapPipeline', () => {
       await pipeline.start()
       expect(asMock(deps.ui.reportAssetFailure)).toHaveBeenCalledWith('regions', expect.anything())
       expect(asMock(deps.ui.progress.end)).toHaveBeenCalled()
-      // A degraded failure: the splash goes on the relief, the failure told over it (review QUAL-002, ATLAS-333).
-      expect(asMock(deps.ui.dismissSplash)).toHaveBeenCalledTimes(1)
+      // A degraded failure: the loading screen goes on the relief, the failure told over it (review QUAL-002, ATLAS-333).
+      expect(asMock(deps.ui.dismissLoadingScreen)).toHaveBeenCalledTimes(1)
     })
 
     it('still stands the events when the year cannot be fetched, under its failure', async () => {
@@ -821,8 +823,8 @@ describe('createMapPipeline', () => {
         expect.anything()
       )
       expect(asMock(deps.layers.rebuildRelief)).not.toHaveBeenCalled()
-      // Nothing behind it: the splash stays under the message, the bar closed (review QUAL-002, ATLAS-333).
-      expect(asMock(deps.ui.dismissSplash)).not.toHaveBeenCalled()
+      // Nothing behind it: the loading screen stays under the message, the bar closed (review QUAL-002, ATLAS-333).
+      expect(asMock(deps.ui.dismissLoadingScreen)).not.toHaveBeenCalled()
       expect(asMock(deps.ui.progress.end)).toHaveBeenCalled()
     })
 

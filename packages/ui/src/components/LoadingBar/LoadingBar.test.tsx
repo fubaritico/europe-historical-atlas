@@ -6,12 +6,13 @@ import { createAtlasStore, interfaceSideOf } from '../../state/atlasStore'
 import { LoadingBar } from './LoadingBar'
 
 /**
- * A bar over a store whose map has started.
+ * A bar over a store whose map has started and whose loading screen is gone.
  * @returns the store
  */
 function setup() {
   const store = createAtlasStore()
   store.getState().started([1100, 1200], 1100)
+  store.getState().opened()
   render(<LoadingBar side={interfaceSideOf(store)} />)
   return store
 }
@@ -85,6 +86,19 @@ describe('LoadingBar', () => {
     it('shows nothing while no map is being made', () => {
       setup()
       expect(screen.queryByRole('progressbar')).toBeNull()
+    })
+
+    it('shows nothing while the atlas opens: the first map is the loading screen’s (ATLAS-523)', () => {
+      const store = createAtlasStore()
+      render(<LoadingBar side={interfaceSideOf(store)} />)
+      act(() => {
+        store.getState().loadingBegan('Lecture du relief…')
+      })
+      expect(screen.queryByRole('progressbar')).toBeNull()
+      act(() => {
+        store.getState().opened()
+      })
+      expect(screen.getByRole('progressbar')).toBeTruthy()
     })
   })
 })

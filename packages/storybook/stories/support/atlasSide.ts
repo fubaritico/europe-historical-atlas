@@ -8,7 +8,8 @@ export const ATLAS_YEARS = [1100, 1200, 1300] as const
 /**
  * The interface's side of a real atlas store, set to the facts a story wants — the component reads it as it reads the
  * map's in the application, and the reader's choices write it back (a year asked stays asked: nothing draws it here).
- * @param facts - the facts to start from; the maps of today, 1100 shown, nothing loading, by default
+ * @param facts - the facts to start from; the maps of today, 1100 shown, nothing loading, the atlas open (its loading
+ *   screen gone — `opening: true` brings it back), by default
  * @returns the side to hand a component
  */
 export function atlasSide(facts: Partial<AtlasState> = {}): InterfaceSide {
@@ -18,6 +19,7 @@ export function atlasSide(facts: Partial<AtlasState> = {}): InterfaceSide {
     shownYear: 1100,
     requested: null,
     loading: null,
+    opening: false,
     ...facts,
   })
   return interfaceSideOf(store)

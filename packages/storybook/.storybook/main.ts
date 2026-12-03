@@ -14,7 +14,11 @@ const config: StorybookConfig = {
     options: {},
   },
   // The still of the map the screen story lays the interface over.
-  staticDirs: ['../assets'],
+  staticDirs: [
+    '../assets',
+    // The loading screen's pictures, as the atlas's bake made them (ATLAS-523): read where they are, never copied.
+    { from: '../../atlas/public/images/interstitial', to: '/interstitial' },
+  ],
   // Nothing of this machine leaves it: Storybook's usage statistics are off.
   core: { disableTelemetry: true },
 }

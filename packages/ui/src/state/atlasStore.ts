@@ -1,6 +1,7 @@
 import { subscribeWithSelector } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
 
+import type { InterstitialPicture } from '@europe-historical-atlas/core/data/interstitial'
 import type { StoreApi } from 'zustand/vanilla'
 
 /**
@@ -26,13 +27,19 @@ export interface YearRequest {
   readonly serial: number
 }
 
-/** A map being made after the first: the step running and how far it is. */
+/** A map being made: the step running and how far it is. */
 export interface MapLoading {
   /** The step running, in the reader's language: « Tracé des frontières… ». */
   readonly label: string
   /** How far, a whole percentage in `[0, 100]`. */
   readonly percent: number
 }
+
+/**
+ * A picture of the loading screen (ATLAS-523), ready to be shown: its files by format as a `srcset`, the lightest format
+ * first, and where its focus is — made from the pictures' manifest (`core/data/interstitial`), drawn in the page.
+ */
+export type LoadingPicture = InterstitialPicture
 
 /** What the map and the interface share. */
 export interface AtlasState {
@@ -51,10 +58,18 @@ export interface AtlasState {
    */
   readonly requested: YearRequest | null
   /**
-   * The map being made after the first, as the interface's loading bar shows it — written by the map; `null` when
-   * nothing is being made. The startup's own bar stays on its loading screen (ATLAS-394).
+   * The map being made, as the interface shows it — written by the map; `null` when nothing is being made. The first
+   * map's progress is shown on the loading screen while the atlas is {@link AtlasState.opening}, a later map's in the
+   * cartouche (ATLAS-523).
    */
   readonly loading: MapLoading | null
+  /**
+   * Whether the atlas is opening — its loading screen up, from the page's first moment until the first map is wholly laid
+   * (ATLAS-523): written by the map, `true` until then. The progress of that first map is `loading`, shown on the screen.
+   */
+  readonly opening: boolean
+  /** The pictures the loading screen shows, drawn at this visit — written by the map; none until they are drawn. */
+  readonly pictures: readonly LoadingPicture[]
 }
 
 /** What may be done to it, each by its owner. */
@@ -93,6 +108,13 @@ export interface AtlasActions {
   loadingReported: (percent: number, label?: string) => void
   /** It is over — drawn, failed or overtaken (written by the map). */
   loadingEnded: () => void
+  /** The first map is wholly laid: the loading screen gives way to it (written by the map). */
+  opened: () => void
+  /**
+   * The loading screen's pictures for this visit (written by the map).
+   * @param pictures - the pictures, in the order they are shown
+   */
+  picturesDrawn: (pictures: readonly LoadingPicture[]) => void
 }
 
 /** The store's whole state: the facts and their actions. */
@@ -110,6 +132,14 @@ export function createAtlasStore() {
       shownYear: null,
       requested: null,
       loading: null,
+      opening: true,
+      pictures: [],
+      opened: (): void => {
+        set({ opening: false })
+      },
+      picturesDrawn: (pictures): void => {
+        set({ pictures: [...pictures] })
+      },
       started: (years, shown): void => {
         set({ years: [...years], shownYear: shown })
       },

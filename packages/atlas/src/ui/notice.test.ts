@@ -164,7 +164,7 @@ describe('buildNoticeBoardElement', () => {
   })
 
   describe('variants', () => {
-    it('sits above the splash, which a blocking notice has to be readable on', () => {
+    it('sits above the loading screen, which a blocking notice has to be readable on', () => {
       expect(buildNoticeBoardElement().style.zIndex).toBe('30')
     })
 

@@ -484,6 +484,6 @@
 
 .atlas-loading__percent {
   margin: 0;
-  font: 400 11px/1.2 var(--atlas-font-caps);
+  font: 600 11px/1.2 var(--atlas-font-caps); /* bold (the dev, 2026-12-03), the plate's 400 */
   letter-spacing: 0.3em;
 }

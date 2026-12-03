@@ -34,6 +34,10 @@ catalog:
   # Forms — the CMS's contribution screens first, the Cartographer's dialogues may follow
   formik: ^2.4.9
 
+  # Images — the atlas's loading screen's pictures, made in three widths and two formats ahead of the visit (ATLAS-523);
+  # never shipped. The version the CMS's Payload already installs.
+  sharp: 0.35.5
+
   # Fonts — the atlas's build reads the names' face to place them ahead of the visit (ATLAS-333); never shipped
   fontkit: ^2.0.4
   '@types/fontkit': ^2.0.9

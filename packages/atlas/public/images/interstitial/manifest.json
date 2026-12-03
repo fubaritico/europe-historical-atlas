@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "id": "atlas-1100-loin",
+      "focus": [
+        0.35,
+        0.55
+      ],
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "atlas-1100-loin-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-loin-1600.avif"
+          },
+          {
+            "width": 1831,
+            "file": "atlas-1100-loin-1831.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "atlas-1100-loin-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-loin-1600.webp"
+          },
+          {
+            "width": 1831,
+            "file": "atlas-1100-loin-1831.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "atlas-1100-france-empire",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "atlas-1100-france-empire-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-france-empire-1600.avif"
+          },
+          {
+            "width": 1885,
+            "file": "atlas-1100-france-empire-1885.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "atlas-1100-france-empire-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-france-empire-1600.webp"
+          },
+          {
+            "width": 1885,
+            "file": "atlas-1100-france-empire-1885.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "atlas-1100-seldjoukides",
+      "focus": [
+        0.55,
+        0.5
+      ],
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "atlas-1100-seldjoukides-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-seldjoukides-1600.avif"
+          },
+          {
+            "width": 1660,
+            "file": "atlas-1100-seldjoukides-1660.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "atlas-1100-seldjoukides-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-seldjoukides-1600.webp"
+          },
+          {
+            "width": 1660,
+            "file": "atlas-1100-seldjoukides-1660.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "atlas-1100-sud",
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "atlas-1100-sud-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-sud-1600.avif"
+          },
+          {
+            "width": 1721,
+            "file": "atlas-1100-sud-1721.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "atlas-1100-sud-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "atlas-1100-sud-1600.webp"
+          },
+          {
+            "width": 1721,
+            "file": "atlas-1100-sud-1721.webp"
+          }
+        ]
+      }
+    }
+  ]
+}

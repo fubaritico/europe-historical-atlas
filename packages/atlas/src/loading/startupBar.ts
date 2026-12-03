@@ -1,5 +1,5 @@
 /**
- * The startup's one bar, on the splash (ATLAS-333, the dev, 2026-11-08: *"as long as the first map is not loaded, the
+ * The startup's one bar, on the loading screen (ATLAS-333, the dev, 2026-11-08: *"as long as the first map is not loaded, the
  * splash stays, with the bar taking stock of the progress"*).
  *
  * **The slices are measured, not estimated**: two startups in Chrome on the built site served locally, 2026-11-08, each

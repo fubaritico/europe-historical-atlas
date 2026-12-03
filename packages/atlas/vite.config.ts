@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
+import { loadingShell } from './bake/loadingShell'
 import { namesBake } from './bake/namesBake'
 import { overlapsBake } from './bake/overlapsBake'
 import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
@@ -54,6 +55,12 @@ export default defineConfig({
   optimizeDeps: { entries: ['index.html'] },
   plugins: [
     react(),
+    // The loading screen ahead of the atlas's script (ATLAS-523): its pictures drawn and the first preloaded by the page;
+    // built, the screen itself in HTML.
+    loadingShell({
+      manifest: here('./public/images/interstitial/manifest.json'),
+      folder: `${ATLAS_BASE}images/interstitial/`,
+    }),
     namesBake({
       publicDir: here('./public'),
       face: here('./src/scene/political/names/face/fondamento.woff2'),

@@ -7,22 +7,20 @@ import { ATLAS_MESSAGES } from '../i18n'
 
 import { createMapUi } from './mapUi'
 
-/** Mount an interface into a fresh host. */
-function mount(isDisposed: () => boolean = () => false): {
-  host: HTMLElement
-  ui: ReturnType<typeof createMapUi>
-} {
+/** Mount an interface into a fresh host, its progress and its opening stand-ins. */
+function mount(isDisposed: () => boolean = () => false) {
   const host = document.createElement('div')
   document.body.appendChild(host)
-  return {
+  const progress = { begin: vi.fn(), report: vi.fn(), end: vi.fn() }
+  const opened = vi.fn()
+  const ui = createMapUi({
     host,
-    ui: createMapUi({
-      host,
-      isDisposed,
-      translate: createTranslator(ATLAS_MESSAGES, 'fr'),
-      afterSplash: { begin: vi.fn(), report: vi.fn(), end: vi.fn() },
-    }),
-  }
+    isDisposed,
+    translate: createTranslator(ATLAS_MESSAGES, 'fr'),
+    progress,
+    opened,
+  })
+  return { host, ui, progress, opened }
 }
 
 describe('createMapUi — its words', () => {
@@ -50,66 +48,35 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/**
- * How many polite live regions exist before any notice is posted.
- *
- * Two, and both deliberately: the splash announces that the map is loading, and the progress panel
- * announces what it is doing. A notice is whatever appears on top of those.
- */
-const BASELINE_STATUS = 2
-
 /** How many elements carry a given ARIA role. */
 const withRole = (host: HTMLElement, role: string): number =>
   host.querySelectorAll(`[role="${role}"]`).length
 
-/** How many degraded notices are posted, discounting the two panels that are always there. */
-const degradedNotices = (host: HTMLElement): number => withRole(host, 'status') - BASELINE_STATUS
+/** How many degraded notices are posted — the loading screen's progress is the interface's, not here. */
+const degradedNotices = (host: HTMLElement): number => withRole(host, 'status')
 
 describe('createMapUi', () => {
   describe('happy path', () => {
-    it('mounts the splash, the progress panel and the board', () => {
+    it('mounts the notice board alone: the loading screen is the interface’s (ATLAS-523)', () => {
       const { host } = mount()
-      // Three children: the reader sees the splash, and the other two are ready before anything loads.
-      expect(host.children).toHaveLength(3)
+      expect(host.children).toHaveLength(1)
     })
 
-    it('hands back a progress panel the compute can drive', () => {
-      const { ui } = mount()
+    it('hands the compute the progress it was given, which the store reads', () => {
+      const { ui, progress } = mount()
       ui.progress.begin('Chargement…')
-      expect(ui.progress.element.hidden).toBe(false)
-      expect(ui.progress.element.textContent).toContain('Chargement…')
+      ui.progress.report(0.5)
+      expect(progress.begin).toHaveBeenCalledWith('Chargement…')
+      expect(progress.report).toHaveBeenCalledWith(0.5)
     })
   })
 
   describe('variants', () => {
-    it('tells the progress on its panel while the splash is up, then where the interface reads it', () => {
-      const host = document.createElement('div')
-      document.body.appendChild(host)
-      const afterSplash = { begin: vi.fn(), report: vi.fn(), end: vi.fn() }
-      const ui = createMapUi({
-        host,
-        isDisposed: () => false,
-        translate: createTranslator(ATLAS_MESSAGES, 'fr'),
-        afterSplash,
-      })
-      ui.progress.begin('Chargement du relief…')
-      expect(afterSplash.begin).not.toHaveBeenCalled()
-      ui.dismissSplash()
-      expect(ui.progress.element.hidden).toBe(true)
-      ui.progress.begin('Tracé des territoires…')
-      ui.progress.report(0.5)
-      ui.progress.end()
-      expect(afterSplash.begin).toHaveBeenCalledWith('Tracé des territoires…')
-      expect(afterSplash.report).toHaveBeenCalledWith(0.5, undefined)
-      expect(afterSplash.end).toHaveBeenCalledOnce()
-      expect(ui.progress.element.hidden).toBe(true)
-    })
-
-    it('takes the splash down when asked, and survives being asked twice', () => {
-      const { ui } = mount()
-      ui.dismissSplash()
-      ui.dismissSplash()
-      expect(true).toBe(true) // the point is that the second call does not throw
+    it('says the atlas open when the loading screen is to go, as often as it is asked', () => {
+      const { ui, opened } = mount()
+      ui.dismissLoadingScreen()
+      ui.dismissLoadingScreen()
+      expect(opened).toHaveBeenCalledTimes(2)
     })
 
     it('tells a degraded failure over a working map, without interrupting', () => {
@@ -138,21 +105,20 @@ describe('createMapUi', () => {
       expect(spy).toHaveBeenCalledWith('asset rivers failed', error)
     })
 
-    it('ends the progress bar on a blocking failure, the splash staying up over it', () => {
+    it('ends the progress bar on a blocking failure, the loading screen staying up over it', () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
-      const { ui } = mount()
-      ui.progress.begin('Chargement…')
+      const { ui, progress, opened } = mount()
       ui.reportAssetFailure('heightmap', new Error('404'))
-      expect(ui.progress.element.hidden).toBe(true)
+      expect(progress.end).toHaveBeenCalledOnce()
+      expect(opened).not.toHaveBeenCalled()
     })
 
     it('leaves the progress bar running on a degraded one', () => {
       // The map is still coming; hiding the bar would say otherwise.
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
-      const { ui } = mount()
-      ui.progress.begin('Chargement…')
+      const { ui, progress } = mount()
       ui.reportAssetFailure('rivers', new Error('404'))
-      expect(ui.progress.element.hidden).toBe(false)
+      expect(progress.end).not.toHaveBeenCalled()
     })
   })
 

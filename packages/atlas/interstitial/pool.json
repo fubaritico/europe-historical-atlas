@@ -1,0 +1,16 @@
+{
+  "images": [
+    { "id": "atlas-1100-loin", "file": "atlas-1100-loin.webp", "focus": [0.35, 0.55] },
+    {
+      "id": "atlas-1100-france-empire",
+      "file": "atlas-1100-france-empire.webp",
+      "focus": [0.5, 0.5]
+    },
+    {
+      "id": "atlas-1100-seldjoukides",
+      "file": "atlas-1100-seldjoukides.webp",
+      "focus": [0.55, 0.5]
+    },
+    { "id": "atlas-1100-sud", "file": "atlas-1100-sud.webp", "focus": [0.5, 0.5] }
+  ]
+}

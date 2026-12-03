@@ -153,6 +153,9 @@ catalogs:
     react-router:
       specifier: ^8.5.3
       version: 8.5.3
+    sharp:
+      specifier: 0.35.5
+      version: 0.35.5
     storybook:
       specifier: 10.6.2
       version: 10.6.2
@@ -327,6 +330,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 30.0.1
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.5(@types/node@24.19.1)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -1678,6 +1684,11 @@ packages:
       react: '>=19'
       react-dom: '>=19'
       react-router: '>=7'
+    peerDependenciesMeta:
+      next:
+        optional: true
+      react-router:
+        optional: true
 
   '@fubaritico/styles@0.12.0':
     resolution: {integrity: sha512-dYO3B3pkQ0gR8Sj+g5EOCD6a5IqtUAdXz7naRHpq2S/rqrJ+SS5BTmrE5QBhPMCrVsDxDS/T3u9H9ABDpOXTfA==, tarball: https://npm.pkg.github.com/download/@fubaritico/styles/0.12.0/ab84a7a9318f63a1cea279fa0281a23a7c682703}
@@ -6293,9 +6304,10 @@ snapshots:
       '@tanstack/react-virtual': 3.14.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       clsx: 2.1.1
       html-entities: 2.6.0
-      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
+    optionalDependencies:
+      next: 16.4.6(@types/node@24.19.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
       react-router: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   '@fubaritico/styles@0.12.0(@fubaritico/tokens@0.12.0)':
@@ -6328,8 +6340,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.5':
     optionalDependencies:
@@ -9717,7 +9728,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 24.19.1
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:

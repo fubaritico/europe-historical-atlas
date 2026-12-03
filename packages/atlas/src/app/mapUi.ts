@@ -1,38 +1,35 @@
 /**
- * The only DOM the app owns besides the canvas: a splash, a progress bar, and somewhere to say a load
- * failed.
+ * What the map tells the reader of its loading: its progress and its opening, written into the store where the
+ * interface's loading screen and cartouche read them (ATLAS-523), and somewhere to say a load failed — the notices,
+ * still plain DOM, laid over the loading screen.
  *
- * The three are built together because a failure has to reach exactly one of them and the choice is not
- * free: a blocking failure means there is no map behind the splash, so the splash stays up and the
- * message lands on it, while a degraded one is told over a map that works. Holding them apart is how a
- * caller ends up deciding that per catch block.
+ * Built together because a failure has to reach the right place and the choice is not free: a blocking failure means
+ * there is no map behind the loading screen, so the screen stays up and the message lands on it, while a degraded one
+ * is told over a map that works. Holding them apart is how a caller ends up deciding that per catch block.
  */
 
 import { createErrorNet } from '../ui/errorNet'
 import { createNoticeBoard } from '../ui/notice'
-import { createProgressOverlay } from '../ui/progressOverlay'
-import { createSplash } from '../ui/splash'
 
 import { assetNotice } from './assetMessages'
-import { PARCHMENT } from './viewport'
 
 import type { AtlasMessageKey } from '../i18n'
-import type { ProgressOverlay, ProgressPort } from '../ui/progressOverlay'
+import type { ProgressPort } from './storeProgress'
 import type { AssetKind } from '@europe-historical-atlas/core/data/assetError'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /** The map's surrounding interface. */
 export interface MapUi {
   /**
-   * The progress, driven by whatever is computing: told on the splash's panel while the splash is up, on
-   * {@link MapUiOptions.afterSplash} once it is gone — a map made after the first.
+   * The progress, driven by whatever is computing: shown on the loading screen while the atlas opens, in the
+   * interface's cartouche for a map made after the first — the interface tells which.
    */
-  readonly progress: ProgressOverlay
+  readonly progress: ProgressPort
   /**
-   * Take the splash down. Safe to call twice.
+   * The first map is wholly laid: the loading screen gives way to it. Safe to call twice.
    * @returns nothing
    */
-  dismissSplash: () => void
+  dismissLoadingScreen: () => void
   /**
    * Tell the reader an asset failed, and keep the console line for whoever is looking at one.
    *
@@ -59,26 +56,22 @@ export interface MapUiOptions {
   isDisposed: () => boolean
   /** The atlas's messages in the reader's language, chosen by the composition root. */
   translate: Translate<AtlasMessageKey>
+  /** Where the progress goes — the store the loading screen and the cartouche read (`app/storeProgress`). */
+  progress: ProgressPort
   /**
-   * Where the progress goes once the splash is gone — the store the interface's loading bar reads (the dev, 2026-11-28:
-   * a bar like the loading screen's, in React).
+   * Say the atlas is open — the store's `opened`, which takes the loading screen down.
+   * @returns nothing
    */
-  afterSplash: ProgressPort
+  opened: () => void
 }
 
 /**
- * Build the splash, the progress panel and the notice board, and mount them.
- * @param options - where to mount, and how to know the app is gone
+ * Build the notice board and the error net, and hand back what tells the loading.
+ * @param options - where to mount, how to know the app is gone, where the progress and the opening go
  * @returns the interface
  */
 export function createMapUi(options: MapUiOptions): MapUi {
-  const panel = createProgressOverlay({ host: options.host })
-  let splashUp = true
-  const progress = routedProgress(panel, () => (splashUp ? panel : options.afterSplash))
-  // Mounted before a single byte is fetched, and taken down the moment there is a map underneath it.
-  // The relief and the mask are three megabytes each; without this the reader gets a blank page for as
-  // long as that takes, which reads as broken rather than as loading.
-  const splash = createSplash({ host: options.host, background: PARCHMENT })
+  const { progress } = options
   // Until this existed every failure ended in `console.error` and nothing else, so a relief that failed
   // to load showed a blank canvas and no explanation. A console is not a user interface.
   const { translate } = options
@@ -96,10 +89,8 @@ export function createMapUi(options: MapUiOptions): MapUi {
 
   return {
     progress,
-    dismissSplash(): void {
-      splash.dismiss()
-      panel.end()
-      splashUp = false
+    dismissLoadingScreen(): void {
+      options.opened()
     },
     reportAssetFailure(asset: AssetKind, error: unknown): void {
       // The console line always; the notice only while the page is still up.
@@ -107,41 +98,14 @@ export function createMapUi(options: MapUiOptions): MapUi {
       if (options.isDisposed()) return
       const notice = assetNotice(asset, error, translate)
       notices.show(notice)
-      // A blocking failure means there is no map behind the splash, so the splash stays and the message
-      // lands on it. Dismissing it would reveal an empty canvas and call that an improvement.
+      // A blocking failure means there is no map behind the loading screen, so the screen stays and the message
+      // lands on it. Taking it down would reveal an empty canvas and call that an improvement.
       if (notice.severity !== 'blocking') return
       progress.end()
     },
     dispose(): void {
-      progress.dispose()
-      splash.dispose() // a load abandoned mid-flight must not leave the silhouette over a dead canvas
       notices.dispose()
       errorNet.dispose()
-    },
-  }
-}
-
-/**
- * One progress for the map's drawing, told where the reader looks: on the splash's panel at startup, in the interface
- * after (`MapUiOptions.afterSplash`).
- * @param panel - the splash's panel, which keeps the element and is the one disposed
- * @param to - where the progress goes now
- * @returns the progress the map drives
- */
-function routedProgress(panel: ProgressOverlay, to: () => ProgressPort): ProgressOverlay {
-  return {
-    element: panel.element,
-    begin: (label) => {
-      to().begin(label)
-    },
-    report: (fraction, label) => {
-      to().report(fraction, label)
-    },
-    end: () => {
-      to().end()
-    },
-    dispose: () => {
-      panel.dispose()
     },
   }
 }

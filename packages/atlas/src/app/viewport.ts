@@ -23,7 +23,7 @@ import type { MapControls } from '../controls/mapControls'
 import type { DevState } from '../tunables/devState'
 import type { Object3D } from 'three'
 
-/** The parchment the map is drawn on, and the page behind the splash. */
+/** The parchment the map is drawn on, and the page behind the loading screen. */
 export const PARCHMENT = '#efe6d2'
 
 /** How far the camera can see. Beyond this the map is behind you, not far away. */
