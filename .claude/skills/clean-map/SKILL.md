@@ -59,6 +59,21 @@ it. **Any polity laid by a script from a reference, from provinces or from a box
 to 40 km to the nearest coast (Voronoi), the sea measured against Natural Earth's land, so a desert left empty is never
 taken for sea. Then `clean_map.sh`.
 
+## After cleaning: the debris the checks do not see
+
+**`clean_map.sh` sees gaps, overlaps and unshared points — not debris** (the dev, 2026-12-03: _« des trucs qui traînent,
+des tracés parasites … ta fonction de nettoyage, elle repérait pas ces trucs-là ? »_). After any move made by script —
+provinces, a reference, a box, cities — count them, on the detail and on the atlas's map:
+`$P .claude/skills/clean-map/scripts/debris.py <map>` lists slivers (thin detached parts), coastal shards, enclaves and
+islands. **Slivers and shards are never left**: `--fix <out> [--fix-km2 50]` gives each to the polity around it (or the
+sea), on a copy, then `clean_map.sh`. Enclaves are fixed only inside a box where none is wanted
+(`--fix-enclaves-in w,s,e,n`), never the lords' enclaves of the Empire, and `--keep` the real ones (castles of the
+Nizaris, of the military orders). Measured 2026-12-03: 42 slivers and 62 shards on the atlas's map before, 6 and 9 after.
+Two more tools of that night: `smooth_box.py <map> <box> [--km 2]` (spikes and notches under 4 km, comb teeth of a carve
+against provinces) and `city_cells.py <map> <box> <cities.json> [--cap-km 45]` (a misplaced city's ground to its holder,
+the cell of the sheets' Voronoi, capped and smoothed; a cell that would make an enclave is listed, left) — each followed
+by `debris.py`, since a cut leaves its own slivers.
+
 ## The other scripts, by need
 
 - `mesure.py <map> <box>` — the defects alone (gaps, overlaps, border points not shared).
