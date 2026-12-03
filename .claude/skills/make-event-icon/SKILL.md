@@ -20,8 +20,8 @@ Every icon has **two forms**, and a remark is about one of them ([[name-the-form
 
 | form | what it is | its code | its bench |
 | --- | --- | --- | --- |
-| **the 3D icon** | the model, seen close up | `scene/events/icons/meshes/<kind>.ts` | `/icons.html` |
-| **the flat drawing** (« le sprite », « l'image plate ») | an SVG ringed with light, seen from afar | `scene/events/icons/flat/<kind>.ts` | `/svg-icons.html` |
+| **the 3D icon** | the model, seen close up | `scene/events/icons/meshes/<kind>.ts` | `/atlas/icons.html` |
+| **the flat drawing** (« le sprite », « l'image plate ») | an SVG ringed with light, seen from afar | `scene/events/icons/flat/<kind>.ts` | `/atlas/svg-icons.html` |
 
 Say which one in the first sentence. If the remark is ambiguous, ask — it is the one question worth asking.
 
@@ -32,7 +32,7 @@ camera; the tower stands on the ground, still (the dev, 2026-10-27).
 
 ## 2. Find his server — never start one
 
-His atlas server is his ([[one-dev-server]]): read the page title on 5173 to 5176 (`curl -s`) — `lsof` does not say which app, and the port moves (REPO-383).
+His atlas server is his ([[one-dev-server]]): since 2026-12-03 it is fixed on 5173 and serves under `/atlas/` (ATLAS-615) — read the page title of `http://localhost:5173/atlas/` (`curl -s`) to be sure it runs; `lsof` does not say which app.
 Give him the address of the bench page on **his** server. If none runs, ask him to start it (`pnpm dev`).
 
 ## 3. Put the candidates on the bench, beside the current one

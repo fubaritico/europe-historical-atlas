@@ -14,6 +14,7 @@
   "include": [
     "src",
     "deploy",
+    "dev",
     "react-router.config.ts",
     "vite.config.ts",
     "vitest.config.ts",

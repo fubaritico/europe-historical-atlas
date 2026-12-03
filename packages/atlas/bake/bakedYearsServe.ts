@@ -58,6 +58,17 @@ export function writtenAt(path: string): number | null {
 }
 
 /**
+ * A request's path as the atlas's own, its base taken off: the server's middleware meets the URL before Vite takes the
+ * base off itself, and the atlas is served under `/atlas/` (ATLAS-615) — on the dev server as on the site.
+ * @param url - the request's path, its query included
+ * @param base - the server's base, ending in `/`
+ * @returns the path from the atlas's root, or the URL as it came when it is not under the base
+ */
+export function withoutBase(url: string, base: string): string {
+  return url.startsWith(base) ? `/${url.slice(base.length)}` : url
+}
+
+/**
  * Decide what a request comes to.
  * @param url - the request's path, its query included
  * @param folders - where the baked files and the years are
@@ -98,7 +109,7 @@ export function bakedYearsServe(folders: BakedYearsFolders): Plugin {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const answer = bakedAnswer(req.url ?? '', folders)
+        const answer = bakedAnswer(withoutBase(req.url ?? '', server.config.base), folders)
         if (answer.kind === 'file') {
           res.setHeader('Content-Type', answer.type)
           // Never kept by the browser: the next request must meet the freshness check again.

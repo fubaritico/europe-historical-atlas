@@ -9,13 +9,13 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}', 'deploy/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'deploy/**/*.test.ts', 'dev/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
       reportsDirectory: 'coverage',
-      include: ['src/**/*.{ts,tsx}', 'deploy/**/*.ts'],
+      include: ['src/**/*.{ts,tsx}', 'deploy/**/*.ts', 'dev/**/*.ts'],
       exclude: ['**/*.test.{ts,tsx}'],
     },
   },
