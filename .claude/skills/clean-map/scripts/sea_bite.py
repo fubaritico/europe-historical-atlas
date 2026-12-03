@@ -25,6 +25,19 @@ deg = lambda k: k / (111.32 * math.cos(math.radians(lat)))
 inframe = {k: g for k, g in F.items() if g.intersects(frame)}
 land = unary_union(list(inframe.values())).buffer(0)
 from shapely.geometry import shape
+
+def computed_source(doc):
+    """The id of the map's source for points computed by these scripts, declared once by name (a fixed id named
+    another source in another year: 7 is Natural Earth admin-1 in 1200 and undeclared in 1100, 2026-12-03)."""
+    name = "computed by script from the year's city sheets (Voronoi cells, smoothing, corridors, slivers)"
+    for s in doc['sources']:
+        if s['name'] == name:
+            return s['id']
+    i = max((s['id'] for s in doc['sources']), default=-1) + 1
+    doc['sources'].append({'id': i, 'name': name, 'licence': 'fact'})
+    return i
+
+
 NE = '/Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne_10m_admin_1.geojson'
 earth = unary_union([shape(f['geometry']).buffer(0) for f in json.load(open(NE))['features']
                      if f['geometry'] and shape(f['geometry']).intersects(frame)]).buffer(0)
@@ -55,6 +68,6 @@ for k, cs in zones.items():
         if poly.geom_type != 'Polygon' or poly.area < deg(2) ** 2: continue
         for ring in [poly.exterior, *poly.interiors]:
             p = list(ring.coords)[:-1]; idx = list(range(len(A), len(A) + len(p)))
-            A += [list(x) for x in p]; doc['anchorSource'] += [7] * len(p); cl[k]['rings'].append(idx); n += 1
+            A += [list(x) for x in p]; doc['anchorSource'] += [computed_source(doc)] * len(p); cl[k]['rings'].append(idx); n += 1
     print(f'{k}: {bite.area * 111.32**2 * math.cos(math.radians(lat)):.0f} km² of sea, {n} rings', flush=True)
 json.dump(doc, open(folder + '/polities.json', 'w'))

@@ -1,22 +1,36 @@
 """Move a misplaced city's ground to its holder (the dev, 2026-12-03: « traite ces villes » — cities are border
-pivots): around each city of the list, the cell of a Voronoi diagram of all the base's 1200 sheets of the box, cut from
+pivots): around each city of the list, the cell of a Voronoi diagram of all the base's sheets of the year (--year, 1200 by default) in the box, cut from
 the polity drawn under it, smoothed by --km (3), goes to the holder's polity — only when the cell touches that polity
 (else it would be an enclave: listed, left), or when the holder has no shape yet (its first ground). On a copy;
-/clean-map's partition welds after. usage: py city_cells.py <map folder> <w,s,e,n> <cities.json> [--km 3] [--cap-km 45]
+/clean-map's partition welds after. usage: py city_cells.py <map folder> <w,s,e,n> <cities.json> [--km 3] [--cap-km 45] [--year 1200]
 cities.json: [{"name", "x", "y", "to": <registry polity id>}]"""
 import json, sys, math, sqlite3
 from shapely.geometry import Polygon, Point, MultiPoint, box
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 from shapely import voronoi_polygons
+
+def computed_source(doc):
+    """The id of the map's source for points computed by these scripts, declared once by name (a fixed id named
+    another source in another year: 7 is Natural Earth admin-1 in 1200 and undeclared in 1100, 2026-12-03)."""
+    name = "computed by script from the year's city sheets (Voronoi cells, smoothing, corridors, slivers)"
+    for s in doc['sources']:
+        if s['name'] == name:
+            return s['id']
+    i = max((s['id'] for s in doc['sources']), default=-1) + 1
+    doc['sources'].append({'id': i, 'name': name, 'licence': 'fact'})
+    return i
+
+
 folder, bx, cities = sys.argv[1], [float(v) for v in sys.argv[2].split(',')], json.load(open(sys.argv[3]))
 KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 3
+YEAR = int(sys.argv[sys.argv.index('--year') + 1]) if '--year' in sys.argv else 1200
 CAP = float(sys.argv[sys.argv.index('--cap-km') + 1]) if '--cap-km' in sys.argv else 45   # where the sheets are few, a cell runs far
 lat = (bx[1] + bx[3]) / 2; d = KM / (111.32 * math.cos(math.radians(lat)))
 db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
 pts = [Point(x, y) for x, y in db.execute("""select json_extract(p.location,'$.coordinates[0]'), json_extract(p.location,'$.coordinates[1]')
   from place_periods pp join places p on p.id = pp.place_id where pp.deleted_at is null and p.deleted_at is null
-  and pp.date_start_year <= 1200 and coalesce(pp.date_end_year, pp.date_start_year) >= 1200""")
+  and pp.date_start_year <= ? and coalesce(pp.date_end_year, pp.date_start_year) >= ?""", (YEAR, YEAR))
        if x is not None and bx[0] - 1 <= x <= bx[2] + 1 and bx[1] - 1 <= y <= bx[3] + 1]
 cells = list(voronoi_polygons(MultiPoint(pts), extend_to=box(bx[0] - 2, bx[1] - 2, bx[2] + 2, bx[3] + 2)).geoms)
 doc = json.load(open(folder + '/polities.json')); A = doc['anchors']
@@ -35,7 +49,7 @@ def add(pid, geom):
         for ring in [q.exterior, *q.interiors]:
             p = list(ring.coords)[:-1]
             if len(p) < 3: continue
-            idx = list(range(len(A), len(A) + len(p))); A.extend([list(x) for x in p]); doc['anchorSource'].extend([7] * len(p))
+            idx = list(range(len(A), len(A) + len(p))); A.extend([list(x) for x in p]); doc['anchorSource'].extend([computed_source(doc)] * len(p))
             cl[pid]['rings'].append(idx)
 for c in cities:
     pt = Point(c['x'], c['y']); to = c['to']

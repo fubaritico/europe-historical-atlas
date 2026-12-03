@@ -70,7 +70,7 @@ sea), on a copy, then `clean_map.sh`. Enclaves are fixed only inside a box where
 (`--fix-enclaves-in w,s,e,n`), never the lords' enclaves of the Empire, and `--keep` the real ones (castles of the
 Nizaris, of the military orders). Measured 2026-12-03: 42 slivers and 62 shards on the atlas's map before, 6 and 9 after.
 Two more tools of that night: `smooth_box.py <map> <box> [--km 2]` (spikes and notches under 4 km, comb teeth of a carve
-against provinces) and `city_cells.py <map> <box> <cities.json> [--cap-km 45]` (a misplaced city's ground to its holder,
+against provinces) and `city_cells.py <map> <box> <cities.json> [--cap-km 45] [--year 1200]` (a misplaced city's ground to its holder,
 the cell of the sheets' Voronoi, capped and smoothed; a cell that would make an enclave is listed, left) — each followed
 by `debris.py`, since a cut leaves its own slivers. **A city whose holder's ground does not touch its cell**
 (2026-12-03, Kars behind Georgia, Alanya behind Byzantium): `corridor.py <map> <cities.json> <names> [--units
@@ -123,5 +123,9 @@ All run with `$P=/Volumes/Acer/atlas-historien/outils/py` (shapely 2.0, pillow, 
   was not in their chain). After any cut: `pnpm cities:alerts --map <year>`, re-point the sheets to the new level's
   titles by script (`/Volumes/Acer/atlas-historien/1200/shires-angleterre/travail/fiches_shires.py`), then the export —
   before showing the dev.
+- **A script never writes a source by its number** (2026-12-03, the Levant of 1100: the points of `city_cells`, `smooth_box`,
+  `debris`, `sea_bite` were sourced 7 — Natural Earth admin-1 in 1200, undeclared in 1100 — and `cities:alerts` refused the
+  map). They declare « computed by script from the year's city sheets » by name (`computed_source`). A map written by
+  script goes through `prettier --ignore-path /dev/null --write` before its commit, or the whole file shows in the diff.
 - **The shape of a border is not cleaned**: a straight line from Cliopatria (Sweden–Denmark, France–Empire) stays
   straight — that is a redrawing (`/draw-from-plate`, `build_communes.py`), not this pass.
