@@ -233,6 +233,16 @@ describe('createViewport', () => {
       expect(view.camera.aspect).toBeCloseTo(640 / 480)
     })
 
+    it('holds a window wider than 2:1 at the widest view, its fov untouched', () => {
+      const { view } = mount()
+      const fov = view.camera.fov
+      Object.defineProperty(window, 'innerWidth', { value: 1980, configurable: true })
+      Object.defineProperty(window, 'innerHeight', { value: 500, configurable: true })
+      view.resize()
+      expect(view.camera.zoom).toBeCloseTo(1980 / 500 / 2)
+      expect(view.camera.fov).toBe(fov)
+    })
+
     it('re-derives the pannable range from a retuned extent', () => {
       const { dev, view } = mount()
       dev.extent.halfWidth = 1
