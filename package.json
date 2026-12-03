@@ -19,7 +19,7 @@
     "dev:cartographer": "pnpm --filter @europe-historical-atlas/cartographer dev",
     "dev:cms": "pnpm --filter @europe-historical-atlas/cms dev",
     "dev:storybook": "pnpm --filter @europe-historical-atlas/storybook storybook",
-    "dev:site": "pnpm --filter @europe-historical-atlas/site dev",
+    "dev:site": "ATLAS_DEV_OPEN=false pnpm --parallel --filter @europe-historical-atlas/atlas --filter @europe-historical-atlas/site dev",
     "preview": "pnpm --filter @europe-historical-atlas/atlas preview",
     "------------ CMS ----------------------": "",
     "export:content": "pnpm --filter @europe-historical-atlas/cms export",

@@ -47,7 +47,8 @@ export default defineConfig({
   server: {
     port: ATLAS_DEV_PORT,
     strictPort: true,
-    open: ATLAS_BASE,
+    // Launched with the site (`pnpm dev:site`), the site opens the browser on its home; alone (`pnpm dev`), the map.
+    open: process.env.ATLAS_DEV_OPEN === 'false' ? false : ATLAS_BASE,
     watch: { ignored: ['**/opensrc/**', '**/files/**'] },
   },
   optimizeDeps: { entries: ['index.html'] },
