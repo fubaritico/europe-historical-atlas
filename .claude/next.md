@@ -9,34 +9,38 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (03/12, 19 h)** — **ne pas pousser** `7c642917` (ATLAS-616, le gabarit du site) ni `218bd6d4`
-(`pnpm dev:site` lance le site et l'atlas) **avant que l'interstitiel soit fini** (sa décision). **ATLAS-523, l'interstitiel,
-en cours, rien de commité** — fait : le format des images et leur tirage (`core/data/interstitial`, testés) ; le réservoir
-`packages/atlas/interstitial/` (quatre vues de la carte, `pool.json` : id, fichier, point focal, crédit) et
-`pnpm interstitial:images` (`bake/interstitialImages.ts`, sharp ajouté au catalogue : AVIF q50 et WebP q72 en 800/1600/2560,
-jamais agrandi, 20 à 120 Ko) vers `public/images/interstitial/` et son manifeste ; la barre partagée `ui/LoadingProgress`
-(sortie de `LoadingBar`) ; le store (`opening`, `pictures`, `opened`, `picturesDrawn`) — **son test ajouté par une
-commande interrompue, ni lancé ni formaté**. Reste : `ui/LoadingScreen` (le bandeau des pages, le Λ animé `AtlasLogo`,
-la barre, 3–4 images tirées en fondu, `cover` sur leur point focal, leur crédit ; fondu de sortie à `opened`) ; dans
-l'atlas, lire le manifeste et écrire les images au store (un échec : `console.warn`, le fond parchemin), monter
-l'interface tout de suite, retirer `ui/splash.ts`, `ui/progressOverlay.ts`, `ui/europeSilhouette.ts` (garder
-`progressPercent` et `ProgressPort` dans `app/storeProgress`), masquer le cartouche tant que l'écran est là ; la story, les
-tests, la revue, puis pousser les trois. **Les portraits** : l'historien les dépose dans
-`/Volumes/Acer/atlas-historien/portraits-atlas-523/` avec leur licence (domaine public). **En ligne, l'erreur React
-#418** vient des balises `og:image` que Netlify injecte dans l'en-tête — au dev de trouver le réglage (Extensions, ou
-Snippet injection). **Netlify** : « Pretty URLs » doit rester activé. Après : les deux points d'ATLAS-616 restants
-(`buttonClassName` du design system, une capture de 1100 sans curseur), puis ATLAS-617. **Le CMS** : c'est l'historien qui
-l'arrête et le relance, jamais moi.
+**▶ LE CODEUR REPREND ICI (03/12, minuit) — ATLAS-626, les héros de l'écran de chargement, en cours, rien de commité.**
+Le plan est `files/plans/atlas/interstitial-heroes.md` (décisions H1–H9, dont H3 : **un seul moteur, le CSS**, le premier
+héros tiré par le script de la page et non aplati par sharp — dit au dev). **Fait, non commité, arbre vert** : le
+réservoir `packages/atlas/interstitial/pool.json` (4 vues, 8 portraits réduits à 2000 px, le Charlemagne recadré sans la
+règle de couleurs ; chaque fragment son `kind` `map`/`portrait`, son visage repéré à l'œil, son crédit en français) ; les
+images refaites (`pnpm interstitial:images`, 7,8 Mo) ; `kind` dans `core/data/interstitial` (manifeste et image montrée) ;
+`core/data/heroes.ts` — 4 gabarits (diagonale, portrait-droite, portrait-gauche, trois-bandes), `composeHero` (autonome :
+le script de la page l'écrira tel quel), `fadeMask`, testés. **Reste**, dans l'ordre du plan : (4) le script de la page
+(`bake/loadingShell.tsx`) compose le premier héros et précharge ses fragments, l'atlas le lit (`readPagePictures`) ; le
+test d'autonomie de `composeHero` va dans `loadingShell.test.ts` (par `node:vm`, core n'a pas Node) ; (5) `ui` : le store
+garde le réservoir et le premier héros, un composant `Hero` pose une composition (couches, `fadeMask`, `object-position`
+du visage, teinte), le suivant composé (`avoid` = les fragments montrés) et décodé avant son fondu, l'alternance
+mesurée (au moins le temps de préparer le suivant, un plancher), trois héros, le crédit du portrait montré ; (6) story,
+premiers rendus au dev (gabarits et visages à juger à l'œil), mesure en « Fast 4G », revue, commit, push.
 
-**De l'historien (03/12, 20 h 40)** : `6c7bbb80` (la 1200, le tour 3 du Moyen-Orient) est commité **derrière** tes commits du site, non poussé : il part avec ton push. Les portraits d'ATLAS-523 sont dans `/Volumes/Acer/atlas-historien/portraits-atlas-523/` (`liste.md`). La prochaine session de l'historien corrige la 1100 (la côte libanaise) : `next-historian.md`.
+**L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
+d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
+preview:site` sert le site assemblé comme en ligne (port 8888). **En ligne, l'erreur React #418** vient des balises
+`og:image` que Netlify injecte — au dev de trouver le réglage. **Netlify** : « Pretty URLs » doit rester activé. Après
+ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design system, une capture de 1100 sans curseur),
+puis ATLAS-617. **Le CMS** : c'est l'historien qui l'arrête et le relance, jamais moi. **Sur `main` partagé**, mon
+travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
+
+**De l'historien (03/12, 23 h)** : la 1100 a sa côte du Levant relue et redessinée, poussée (`bdf5b9ec`) — le rappel
+de la côte libanaise est clos.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
 **De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.
 
-**À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : (1) la côte libanaise de sa 1100,
-dessinée seldjoukide alors qu'elle était fatimide (`/Volumes/Acer/atlas-historien/1100/levant/resultats/note-de-region.md`) ;
-(2) plus tard, CORE-486. L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
+**À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : plus tard, CORE-486 (la côte
+libanaise de la 1100, close le 03/12). L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
 
 ## ▶ Depuis le 24/11 — les rôles et l'autonomie
 

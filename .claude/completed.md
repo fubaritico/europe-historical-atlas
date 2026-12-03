@@ -4,19 +4,21 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-12-03 — le codeur : le gabarit du site, la licence des tracés, l'interstitiel commencé
+### 2026-12-03 (soir) — le codeur : l'interstitiel en ligne, les héros commencés
 
-Deux plages, 12:04 → 13:04 et 15:06 → 19:16 (5 h 09).
+Une plage, 19:32 → 23:57 (4 h 25), dans celle de 15:06 → 23:57.
 
-- **ATLAS-616 fait, commité, non poussé** (`7c642917`) : le gabarit commun des pages (`PageLayout`), le thème « lot 2 (b) »,
-  la barre fixe qui chevauche le bandeau, les textes balisés (`core/i18n/richText`, une liste d'interdits — sa décision),
-  la légende dessinée par les signes de la carte (icônes et marques des villes déplacées dans `core/data`), « Les
-  commandes », Contribuer et Mentions légales, la licence des tracés en CC BY-SA 4.0 (LICENSE, README, pied de page),
-  l'icône d'onglet ; revue en quatre dimensions, tout corrigé.
-- **`pnpm dev:site` lance le site et l'atlas** et ouvre l'accueil (`218bd6d4`, non poussé).
-- **ATLAS-523 commencé** (l'interstitiel) : voir `next.md`.
-- **Mes fautes** : « toutes les pages marchent » dit sans avoir regardé la version en ligne ; `files/` et `.claude/`
-  nommés dans un texte public ; trois `cd` dans mes commandes.
+- **ATLAS-523 fait et poussé** (`cbe55a58`, CI verte jusqu'au déploiement) : l'écran du lot B mesuré sur `MainB` (planche
+  du lot B, pas le PNG 31 du lot A — ma faute de la soirée), le Λ en pastille qui tourne sans arrêt (`AtlasLogo` :
+  `variant`, `motion`, `turnSeconds`), le pourcentage en gras, l'interface dessous inerte ; **préchargé** : l'écran en HTML
+  dans la page au build, la première image tirée et demandée par la page, les polices, l'atlas qui démarre après le premier
+  affichage (1,48 → 0,52 s en dev) ; la CSP couvre le script de l'atlas (il aurait été refusé en ligne) ; `pnpm
+  preview:site` sert le site assemblé comme Netlify. Revue en quatre dimensions, ouvert : A11Y-002 et A11Y-004 (ATLAS-394).
+  Partis avec : ATLAS-616, ATLAS-615, la 1200 de l'historien.
+- **ATLAS-626 commencé** (les héros) : voir `next.md`.
+- **Mes fautes** : le PNG du lot A pris pour la maquette ; un fondu en 3–4 images compris comme un diaporama ; mon arbre
+  non commité a bloqué deux fois le crochet de l'historien (une donnée de test oubliée) ; deux `cd` ; un serveur de
+  l'aperçu laissé ouvert jusqu'à la fin.
 
 ### 2026-12-03 — l'historien : la Vénétie rendue, les 11 villes de l'Orient, le Moyen-Orient lu et dessiné (CARTO-580, 619)
 
