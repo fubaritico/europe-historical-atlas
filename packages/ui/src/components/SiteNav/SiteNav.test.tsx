@@ -115,7 +115,11 @@ describe('SiteNav', () => {
     it('is the site’s navigation: the atlas’s name, its three pages and its three networks', () => {
       renderBar()
       const bar = screen.getByRole('navigation', { name: 'Site' })
-      expect(within(bar).getByText('Europe Historical Atlas')).toBeTruthy()
+      // The menu's head writes the name too, inside its brand hidden from a screen reader: the bar's is the one read.
+      const read = within(bar)
+        .getAllByText('Europe Historical Atlas')
+        .filter((name) => name.closest('[aria-hidden="true"]') === null)
+      expect(read).toHaveLength(1)
       expect(
         within(bar)
           .getAllByRole('listitem')

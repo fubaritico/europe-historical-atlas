@@ -1,4 +1,3 @@
-import type { SocialNetwork } from './internal/SocialButton'
 import type { ComponentType, ReactNode } from 'react'
 
 /** The site's three pages. */
@@ -12,9 +11,6 @@ export const SITE_PAGES: readonly SitePage[] = ['atlas', 'sources', 'about']
  * (a stylesheet cannot read it). Read by the menu, which closes when the window widens past it.
  */
 export const SITE_FOLDED_QUERY = '(width < 900px)'
-
-/** The networks, in the bar's and the menu's order. */
-export const SITE_NETWORKS: readonly SocialNetwork[] = ['facebook', 'x', 'instagram']
 
 /**
  * Where each page lives (ATLAS-615, `files/plans/atlas/site-routing.md` § 1). « Atlas » is the page that presents the
@@ -34,8 +30,10 @@ export interface SiteLinkProps {
   href: string
   /** Set on the page the reader is on, for the underline and a screen reader. */
   'aria-current'?: 'page'
-  /** The page's name. */
+  /** The page's name — or, in a sentence or a footer, the words that lead to it. */
   children: ReactNode
+  /** A class for the link's dressing, where it wears one — a button's (`ButtonLink`, ATLAS-616); the bar sets none. */
+  className?: string
 }
 
 /**

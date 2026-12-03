@@ -60,6 +60,35 @@ describe('the site’s frame', () => {
     })
   })
 
+  describe('the foot at the bottom of the window (the dev, 2026-12-03)', () => {
+    // jsdom lays nothing out: this proves the structure the sheet needs — a column holding the bar, the page that grows
+    // and the foot, last. In a browser: a short page (the error's) shows the foot against the window's bottom edge, a
+    // long one (the Atlas page) pushes it below the fold (`.atlas-page`: `min-height: 100dvh`, `.atlas-page__main`:
+    // `flex: 1 0 auto`, `ui/styles/page.css`).
+    it('lays the bar, the page and the foot in one column, the foot last', async () => {
+      renderSite('/sources')
+      await screen.findByRole('heading', { level: 1 })
+      const main = screen.getByRole('main')
+      const column = main.parentElement
+      expect(column?.classList.contains('atlas-page')).toBe(true)
+      expect(main.classList.contains('atlas-page__main')).toBe(true)
+      expect([...(column?.children ?? [])].map((child) => child.tagName)).toEqual([
+        'HEADER',
+        'MAIN',
+        'FOOTER',
+      ])
+      expect(column?.lastElementChild).toBe(screen.getByRole('contentinfo'))
+    })
+
+    it('keeps the foot on a page that failed, under its message', async () => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      renderSite('/casse')
+      await screen.findByRole('alert')
+      expect(screen.getByRole('main').nextElementSibling).toBe(screen.getByRole('contentinfo'))
+      logged.mockRestore()
+    })
+  })
+
   describe('variants', () => {
     it('shows the About page under the bar, About underlined', async () => {
       renderSite('/a-propos')

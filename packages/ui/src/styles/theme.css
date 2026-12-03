@@ -28,6 +28,10 @@
   --atlas-panel-dark: #e6dabc;
   --atlas-gold-light: #b08a3e; /* the contextual gold, light to dark */
   --atlas-gold-dark: #4a3410;
+  --atlas-ghost-top: #efe5ce; /* a light button's gradient, top to bottom (lot B, `.btn.ghost`, plate 16) */
+  --atlas-ghost-bottom: #d9cbaa;
+  --atlas-key-top: #f5edd8; /* a keyboard key's face, top to bottom (lot B, `.kbd`) */
+  --atlas-key-bottom: #dfd0ae;
 
   /* — the shadow a window casts on the map: a close one and a far one, as a `filter` so it follows a cut outline —
      the frame's, and the century's capsule's (the dev, 2026-12-01: « la même que les modales ») — */
@@ -38,6 +42,34 @@
   --atlas-font-caps: 'Cinzel', 'Times New Roman', serif; /* capitals, spaced */
   --atlas-font-title: 'IM Fell English', 'Times New Roman', serif; /* titles, italics */
   --atlas-font-body: 'EB Garamond', 'Times New Roman', serif; /* the body */
+
+  /* — the reading column of the site's pages (lot B, `.wrap`): the column and the foot's line (`page.css`) — */
+  --atlas-column-width: 960px;
+
+  /* — the text roles of the site's pages (ATLAS-616, `components/AtlasText`): lot B's plates 16 to 18, measured in their
+     CSS — a role's face, size, weight, spacing and line; its case is the role's class (`page.css`) — */
+  --atlas-type-title-size: clamp(
+    20px,
+    2.6vw,
+    36px
+  ); /* a page's title in its band, Cinzel capitals */
+  --atlas-type-title-weight: 400;
+  --atlas-type-title-tracking: 0.3em;
+  --atlas-type-section-size: 17px; /* a section's heading between two rules, Cinzel capitals */
+  --atlas-type-section-weight: 600;
+  --atlas-type-section-tracking: 0.26em;
+  --atlas-type-lead-size: 22px; /* the italic paragraph under a page's title, IM Fell English */
+  --atlas-type-lead-leading: 1.45;
+  --atlas-type-lead-size-narrow: 18px; /* the lead under 640 px (lot B, plate 17's narrow screen) */
+  --atlas-type-body-size: 18px; /* a paragraph, EB Garamond */
+  --atlas-type-body-leading: 1.55;
+  --atlas-type-term-size: 18px; /* a term set apart — a legend's entry —, IM Fell English */
+  --atlas-type-note-size: 16px; /* a line under a term, EB Garamond */
+  --atlas-type-note-leading: 1.45;
+  --atlas-type-aside-size: 14px; /* a remark beside a heading, IM Fell English italic */
+  --atlas-type-signature-size: 11px; /* the atlas's name signing a page's foot, Cinzel capitals */
+  --atlas-type-signature-tracking: 0.24em;
+  --atlas-type-small-size: 14px; /* the foot's links, EB Garamond */
 
   /* — the design system's roles, on the palette — */
   --font-inter: var(--atlas-font-body);

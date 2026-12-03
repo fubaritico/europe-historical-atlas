@@ -1,11 +1,12 @@
 import { useRef } from 'react'
 
 import { useTranslation } from '../../hooks/useTranslation'
+import { SiteName } from '../SiteName'
+import { SiteNetworks } from '../SiteNetworks'
 
 import { useSiteMenu } from './hooks/useSiteMenu'
 import { SITE_NAV_MESSAGES } from './i18n'
 import { SiteMenu } from './internal/SiteMenu'
-import { SiteNetworks } from './internal/SiteNetworks'
 import { SiteOrnament } from './internal/SiteOrnament'
 import { SiteToggle } from './internal/SiteToggle'
 import { SITE_PAGES, SITE_PATHS } from './sitePages'
@@ -58,10 +59,7 @@ export function SiteNav({ current, link: Link, veil = false }: Readonly<SiteNavP
           Λ
         </span>
         <SiteToggle toggle={toggleRef} menuId={menu.id} open={menu.open} onOpen={menu.show} />
-        <span className="atlas-site__name">
-          <span className="atlas-visually-hidden">{t('name')}</span>
-          <span aria-hidden="true">Europe Historicλl λtlλs</span>
-        </span>
+        <SiteName className="atlas-site__name" />
       </span>
       <SiteOrnament />
       <ul className="atlas-site__pages">

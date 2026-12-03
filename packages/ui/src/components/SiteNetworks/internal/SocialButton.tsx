@@ -1,5 +1,4 @@
-/** The three networks the atlas is followed on. */
-export type SocialNetwork = 'facebook' | 'x' | 'instagram'
+import type { SocialNetwork } from '../socialNetworks'
 
 /** Each network's glyph, drawn in a 24-unit box (lot B, `NavStatesB`). */
 const GLYPHS: Readonly<Record<SocialNetwork, React.ReactElement>> = {
@@ -34,7 +33,7 @@ export interface SocialButtonProps {
 export function SocialButton({ network, label }: SocialButtonProps) {
   // Render
   return (
-    <span className="atlas-site__social-button" role="img" aria-label={label}>
+    <span className="atlas-site-networks__button" role="img" aria-label={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {GLYPHS[network]}
       </svg>

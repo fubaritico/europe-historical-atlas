@@ -1,6 +1,7 @@
 import { Button } from '@fubaritico/react'
 
 import { useTranslation } from '../../../hooks/useTranslation'
+import { SiteName } from '../../SiteName'
 import { SITE_NAV_MESSAGES } from '../i18n'
 
 /** What the menu's head needs. */
@@ -25,7 +26,7 @@ export function SiteMenuHead({ onClose }: Readonly<SiteMenuHeadProps>) {
     <div className="atlas-site__menu-head">
       <span className="atlas-site__brand" aria-hidden="true">
         <span className="atlas-site__mark">Λ</span>
-        <span className="atlas-site__name">Europe Historicλl λtlλs</span>
+        <SiteName className="atlas-site__name" />
       </span>
       <Button
         type="button"

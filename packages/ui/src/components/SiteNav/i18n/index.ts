@@ -8,10 +8,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *
  * Its messages, none taking a value:
  * - `label` — The bar's accessible name, a navigation landmark.
- * - `name` — The atlas's name, read in place of the drawn title (its « A » written « λ », lot B).
  * - `atlas`, `sources`, `about` — The three pages of the site.
- * - `social` — The social networks' group.
- * - `facebook`, `x`, `instagram` — The three round buttons' names.
  * - `menu` — The folded bar's Λ, which opens the site's menu.
  * - `close` — The menu's round ×.
  * - `here` — Beside the page the reader is on, in the menu (lot B: « vous êtes ici »).

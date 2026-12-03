@@ -1,10 +1,10 @@
 import { useTranslation } from '../../../hooks/useTranslation'
 import { Frame } from '../../Frame'
+import { SiteNetworks } from '../../SiteNetworks'
 import { SITE_NAV_MESSAGES } from '../i18n'
 
 import { SiteMenuHead } from './SiteMenuHead'
 import { SiteMenuPages } from './SiteMenuPages'
-import { SiteNetworks } from './SiteNetworks'
 import { SiteOrnament } from './SiteOrnament'
 
 import type { SiteLink, SitePage } from '../sitePages'

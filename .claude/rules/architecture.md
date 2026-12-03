@@ -64,9 +64,11 @@ packages/
 │   │                   #   files/plans/atlas/site-routing.md § 4b). A resource: React + zustand; NO three.js, no app (lint)
 │   ├── vitest.config.ts    # jsdom + the React plugin
 │   └── src/            # exports: ./components/*, ./hooks/*, ./state/*, ./styles/sheets
-│       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, SiteNav
+│       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, SiteNav, SiteName, SiteNetworks;
+│       │               #   the site's pages' pieces (ATLAS-616): AtlasText, Separator, TitleBand, SectionHeading, Kbd,
+│       │               #   ButtonLink, MapLegend, FramedImage, SiteFooter
 │       ├── hooks/ i18n/    # what several components share: useTranslation, useLocale…; the language's React context
-│       ├── styles/     # sheets.ts (the one stylesheet order), theme.css, interface.css, logo.css, site.css, frame.css
+│       ├── styles/     # sheets.ts (the one stylesheet order), theme.css, interface.css, logo.css, networks.css, site.css, page.css, frame.css
 │       ├── svg/        # the frame's and the century's pieces
 │       └── state/      # atlasStore: the store shared by the map and the interface (ATLAS-392; moved from the atlas)
 ├── atlas/              # @europe-historical-atlas/atlas — the 3D map
