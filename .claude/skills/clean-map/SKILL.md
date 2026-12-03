@@ -72,7 +72,13 @@ Nizaris, of the military orders). Measured 2026-12-03: 42 slivers and 62 shards 
 Two more tools of that night: `smooth_box.py <map> <box> [--km 2]` (spikes and notches under 4 km, comb teeth of a carve
 against provinces) and `city_cells.py <map> <box> <cities.json> [--cap-km 45]` (a misplaced city's ground to its holder,
 the cell of the sheets' Voronoi, capped and smoothed; a cell that would make an enclave is listed, left) — each followed
-by `debris.py`, since a cut leaves its own slivers.
+by `debris.py`, since a cut leaves its own slivers. **A city whose holder's ground does not touch its cell**
+(2026-12-03, Kars behind Georgia, Alanya behind Byzantium): `corridor.py <map> <cities.json> <names> [--units
+<geoBoundaries ADM2,…>] [--enclave] [--write]` gives the land between them to the holder, minus every other holder's
+sheet cell, snapped to today's districts (`outils/geodata/geoboundaries/`) so no straight band is left; `--enclave`
+makes the city's own district an enclave when the way is barred. A sheet with no holder on the map blocks nothing:
+check the neighbours' cities after it (`cities:alerts` — Ani went to Kars's lord and came back by `city_cells.py`).
+**`debris.py --fix-in w,s,e,n`** bounds the fixes to a box: without it, a fix over Veneto touched Norway.
 
 ## The other scripts, by need
 
@@ -101,6 +107,12 @@ All run with `$P=/Volumes/Acer/atlas-historien/outils/py` (shapely 2.0, pillow, 
   do"_). `clean_map.sh` takes the whole map and would touch regions nobody changed. Keep the box off the neighbours'
   own gaps: a first box reaching the Irish Sea filled 2 600 km² inside Ireland (`compare.py` said `OUTSIDE THE SET`).
   Measure with `mesure.py` after every cut, before saying it is done.
+- **A polity removed leaves its land empty** (2026-12-03: the March of Verona, removed with the vanished frames the
+  night before, left 15 000 km² of Veneto to nobody — open to the sea, so no check saw a gap). After removing a polity,
+  give its ground to the holders of the sheets inside it, by today's communes or districts, then `partition.py`.
+- **A box run of `partition.py` must leave the polities outside the box whole** (fixed 2026-12-03): a sheet of a far
+  holder inside a big gap rebuilt Eichstätt from that one piece; the hole a vassal outside the box makes in its
+  suzerain (Milan in the kingdom of Italy) was taken for a gap. Always read `compare.py`'s `OUTSIDE THE SET` lines.
 - **A polity cut into new ones breaks the chains of the cities inside it** (2026-11-30: England cut into shires,
   8 343 sheets of 1100 held « by the king, on the kingdom » turned yellow in the Cartographer — the shire under them
   was not in their chain). After any cut: `pnpm cities:alerts --map <year>`, re-point the sheets to the new level's

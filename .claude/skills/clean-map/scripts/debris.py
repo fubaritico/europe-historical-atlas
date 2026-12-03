@@ -5,7 +5,7 @@ inside the polity. Real islands and the lords' enclaves are listed apart: a part
 inside is kept. With --fix <out folder>: every sliver, and every coastal shard under --fix-km2 (50), is given to the polity that
 surrounds it most (its collar), or dropped when only the sea is around — written as rings to both (even-odd), on a
 copy; /clean-map's partition welds them after. Enclaves and islands are never touched.
-usage: py debris.py <map folder> [--max-km2 300] [--far-km 15] [--out report.json] [--fix <out folder> [--fix-km2 50] [--fix-enclaves-in w,s,e,n] [--keep id,…]]"""
+usage: py debris.py <map folder> [--max-km2 300] [--far-km 15] [--out report.json] [--fix <out folder> [--fix-km2 50] [--fix-enclaves-in w,s,e,n] [--keep id,…] [--fix-in w,s,e,n]]"""
 import json, sys, math, collections
 from shapely.geometry import Polygon
 from shapely.validation import make_valid
@@ -20,6 +20,7 @@ FIXES = []
 from shapely.geometry import box as _bx
 ENCL = _bx(*map(float, sys.argv[sys.argv.index('--fix-enclaves-in') + 1].split(','))) if '--fix-enclaves-in' in sys.argv else None   # a box where no enclave is wanted (no lord's disc there)
 KEEP = set(sys.argv[sys.argv.index('--keep') + 1].split(',')) if '--keep' in sys.argv else set()   # polities whose enclaves are real (castles)
+FIXBOX = _bx(*map(float, sys.argv[sys.argv.index('--fix-in') + 1].split(','))) if '--fix-in' in sys.argv else None   # fix only inside this box (2026-12-03: a fix over Veneto touched Norway)
 FIXKM = float(sys.argv[sys.argv.index('--fix-km2') + 1]) if '--fix-km2' in sys.argv else 50
 F = {}
 for c in doc['claims']:
@@ -54,7 +55,8 @@ for c in doc['claims']:
         ring = q.buffer(0.02).difference(q)                       # a ~2 km collar: what lies around the part
         around = sum(F[o].intersection(ring).area for o in tree_query(ring) if o != pid) / ring.area
         if kind == 'shard': kind = 'enclave' if around > 0.9 else 'shard-coast' if around > 0.05 else 'island'
-        if kind == 'sliver' or (kind == 'shard-coast' and a < FIXKM) or (kind == 'enclave' and ENCL is not None and ENCL.contains(q.centroid) and pid not in KEEP):
+        if FIXBOX is not None and not FIXBOX.contains(q.centroid): pass
+        elif kind == 'sliver' or (kind == 'shard-coast' and a < FIXKM) or (kind == 'enclave' and ENCL is not None and ENCL.contains(q.centroid) and pid not in KEEP):
             best = max(((F[o].intersection(ring).area, o) for o in tree_query(ring) if o != pid), default=(0, None))
             FIXES.append((pid, best[1] if best[0] > 0.05 * ring.area else None, q))
         out[kind].append((pid, round(a, 1), round(d, 1), round(q.centroid.x, 3), round(q.centroid.y, 3), round(thin, 2)))

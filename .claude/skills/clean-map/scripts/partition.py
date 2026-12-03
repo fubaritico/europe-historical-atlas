@@ -33,11 +33,14 @@ noded = unary_union(lines)
 faces = list(shapely.get_parts(shapely.polygonize(list(shapely.get_parts(noded)))))
 log(f'2/6 {len(lines)} rings noded into {len(faces)} faces')
 ft = STRtree([F[i] for i in ids]); owner = {}; multi = {}; none = []
+_out = [i for i in F if i not in set(ids)]; _otree = STRtree([F[i] for i in _out]) if _out else None
+def outside_tree_query(p): return [_out[j] for j in _otree.query(p)] if _otree is not None else []
 for k, f in enumerate(faces):
     p = f.representative_point()
     hold = [ids[j] for j in ft.query(p) if F[ids[j]].contains(p)]
     if len(hold) == 1: owner[k] = hold[0]
     elif hold: multi[k] = hold
+    elif any(F[o].contains(p) for o in outside_tree_query(p)): owner[k] = None   # a hole of a polity of the set filled by one outside it (Milan in the kingdom of Italy, 2026-12-03): not a gap
     else: none.append(k)
 log(f'3/6 faces held by one: {len(owner)}, by several: {len(multi)}, by none: {len(none)}')
 facet = STRtree(faces)
@@ -113,8 +116,8 @@ for k in sorted(none, key=lambda k: faces[k].area):
                 if ln.length == 0: continue
                 n = max(int(ln.length / (2 / 111.32)), 1)
                 for q in range(n + 1): seeds.append(ln.interpolate(q / n, normalized=True)); slab.append(i)
-        for j in st.query(f):
-            if f.contains(sheets[j][0]): seeds.append(sheets[j][0]); slab.append(sheets[j][1])
+        for j in st.query(f):   # only sheets of the polities rebuilt here: a far holder's sheet would rebuild it from this piece alone
+            if f.contains(sheets[j][0]) and sheets[j][1] in ids: seeds.append(sheets[j][0]); slab.append(sheets[j][1])
         if seeds:
             cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(seeds), extend_to=f.envelope.buffer(0.5)))
             stree = STRtree(seeds); parts = collections.defaultdict(list)
@@ -149,7 +152,9 @@ new = collections.defaultdict(list)
 for k, i in owner.items():
     if i: new[i].append(faces[k])
 for i, g in shared + shared_ov: new[i].append(g)
-geom = {i: unary_union(fs).buffer(0) for i, fs in new.items()}
+# a polity outside the box that receives a gap keeps its own ground (2026-12-03: a box run over Veneto rebuilt Eichstätt,
+# Milan, Savoy from the one piece their sheets won, and dropped the rest)
+geom = {i: unary_union(fs + ([F[i]] if i in F and i not in ids else [])).buffer(0) for i, fs in new.items()}
 lost = [i for i in ids if i not in geom]
 log(f'5/6 {len(geom)} polities rebuilt; lost: {lost}')
 if lost: raise SystemExit('a polity lost all its ground: stop')
