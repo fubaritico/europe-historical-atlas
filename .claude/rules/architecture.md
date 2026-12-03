@@ -89,7 +89,7 @@ packages/
 │       ├── ui/         # mounts the shared interface (mountInterface); splash, notices still plain DOM
 │       ├── i18n/       # the atlas's message catalogue (en, fr): loading captions, asset failures, notices
 │       ├── utils/      # small shared guards: editableFocus (a key for a form field), motion (reduced motion)
-│       └── bench/      # the benches: /icons.html, /svg-icons.html, /names.html, /cities.html
+│       └── bench/      # the benches, under the base: /atlas/icons.html, /atlas/svg-icons.html, /atlas/names.html…
 ├── cartographer/       # @europe-historical-atlas/cartographer — the territory editor
 │   ├── eslint.config.js    # re-imports the root config, then adds React; forbids `three`
 │   ├── vite.config.ts
@@ -314,8 +314,9 @@ choice (the relief) or a debt to close (the border weights).
 ## Scripts
 
 ```bash
-pnpm dev                # Vite server + HMR — the atlas
-pnpm dev:cartographer   # Vite server + HMR — the Cartographer
+pnpm dev                # Vite server + HMR — the atlas, on 5173 (fixed) under /atlas/
+pnpm dev:site           # the site's pages, on 5190 (fixed): the one address — it sends /atlas to the atlas's server
+pnpm dev:cartographer   # Vite server + HMR — the Cartographer, on 5174 (or the next free port)
 pnpm dev:cms            # the CMS (Payload + Next, port 3100) — the dev's server, never started by me
 pnpm export:content     # the CMS's places and events into the atlas's content file
 pnpm seed:cms           # seeds a CMS base — never on his (it ran on it once, 27/10)

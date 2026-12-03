@@ -3,9 +3,13 @@ import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { bakedAnswer, writtenAt } from './bakedYearsServe'
+import { bakedAnswer, bakedYearsServe, withoutBase, writtenAt } from './bakedYearsServe'
+
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import type { Connect, ViteDevServer } from 'vite'
+import type { Mock } from 'vitest'
 
 // ATLAS-598, the dev, 2026-11-29: the dev server serves a year's baked files — never one older than the year itself.
 
@@ -125,5 +129,100 @@ describe('writtenAt', () => {
     writeFileSync(file, 'x')
     utimesSync(file, 1000, 1000)
     expect([writtenAt(file), writtenAt(join(root, 'none.bin'))]).toEqual([1_000_000, null])
+  })
+})
+
+describe('withoutBase', () => {
+  describe('happy path', () => {
+    it('takes the atlas’s base off a request, so a year’s file is recognised under /atlas/', () => {
+      expect(withoutBase('/atlas/years/1200/bands.bin?t=3', '/atlas/')).toBe(
+        '/years/1200/bands.bin?t=3'
+      )
+    })
+  })
+
+  describe('variants', () => {
+    it('leaves a request as it came at the root base', () => {
+      expect(withoutBase('/years/1200/bands.bin', '/')).toBe('/years/1200/bands.bin')
+    })
+
+    it('leaves a request outside the base as it came, someone else’s', () => {
+      expect(withoutBase('/sources', '/atlas/')).toBe('/sources')
+    })
+  })
+
+  // L3: N/A — nothing refused: a path is the atlas's or not.
+  // L4: N/A — a path and a base, both strings from Vite.
+
+  describe('edge cases', () => {
+    it('makes the base alone the atlas’s root', () => {
+      expect(withoutBase('/atlas/', '/atlas/')).toBe('/')
+    })
+  })
+})
+
+/**
+ * The plugin's middleware on a dev server whose base is the atlas's, the server faked: its base, its logger and the
+ * one middleware the plugin hands it.
+ * @returns the middleware and the logger's warning
+ */
+function middlewareUnderAtlasBase(): {
+  handle: Connect.NextHandleFunction
+  warn: ReturnType<typeof vi.fn>
+} {
+  const handlers: Connect.NextHandleFunction[] = []
+  const warn = vi.fn()
+  const server = {
+    config: { base: '/atlas/', logger: { warn } },
+    middlewares: { use: (handler: Connect.NextHandleFunction) => handlers.push(handler) },
+  }
+  const plugin = bakedYearsServe({ bakedDir: '/nowhere/baked', publicDir: '/nowhere/public' })
+  const hook = plugin.configureServer
+  if (typeof hook !== 'function') throw new Error('the plugin has no server hook')
+  void hook.call({} as never, server as unknown as ViteDevServer)
+  const [handle] = handlers
+  if (handle === undefined) throw new Error('the plugin hands the server no middleware')
+  return { handle, warn }
+}
+
+/**
+ * A request and its answer, faked as far as the middleware reads and writes them.
+ * @param url - the request's path
+ * @returns the request, the answer and what the middleware calls when the request is not its own
+ */
+function exchange(url: string): {
+  req: IncomingMessage
+  res: ServerResponse & { statusCode: number }
+  next: Mock<() => void>
+} {
+  const res = { statusCode: 200, end: vi.fn(), setHeader: vi.fn() }
+  return {
+    req: { url } as IncomingMessage,
+    res: res as unknown as ServerResponse & { statusCode: number },
+    next: vi.fn<() => void>(),
+  }
+}
+
+describe('bakedYearsServe', () => {
+  describe('happy path', () => {
+    it('answers a year’s baked file asked under /atlas/ itself — here none, a 404 the page reads as « compute »', () => {
+      const { handle, warn } = middlewareUnderAtlasBase()
+      const { req, res, next } = exchange('/atlas/years/1200/bands.bin')
+      handle(req, res, next)
+      expect(res.statusCode).toBe(404)
+      expect(next).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('variants', () => {
+    it('hands every other request on, the atlas’s page and its modules included', () => {
+      const { handle } = middlewareUnderAtlasBase()
+      for (const url of ['/atlas/', '/atlas/src/main.ts', '/atlas/years/index.json']) {
+        const { req, res, next } = exchange(url)
+        handle(req, res, next)
+        expect(next).toHaveBeenCalledTimes(1)
+      }
+    })
   })
 })

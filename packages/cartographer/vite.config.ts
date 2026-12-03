@@ -336,4 +336,7 @@ export default defineConfig({
     addTerritoriesToTheCms(),
   ],
   publicDir: '../atlas/public',
+  // Never the atlas's port, 5173, which the site's dev server sends `/atlas` to (ATLAS-615, step 4): started first, the
+  // Cartographer took it and the atlas, fixed there, could not start. Not strict: busy, Vite takes the next one.
+  server: { port: 5174 },
 })

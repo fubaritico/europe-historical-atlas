@@ -16,8 +16,14 @@ import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
  */
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url))
 
-/** Where the built atlas is served on the site: one page of it, under this path (ATLAS-615). */
+/** Where the atlas is served: one page of the site, under this path (ATLAS-615) — built, previewed and in development. */
 const ATLAS_BASE = '/atlas/'
+
+/**
+ * The atlas's dev server's port, fixed: the site's dev server sends `/atlas` to it (`packages/site/vite.config.ts`), so
+ * a second atlas started beside the first is refused rather than moved to another port the site would not find.
+ */
+const ATLAS_DEV_PORT = 5173
 
 /**
  * Vite config — the map in three.js, the interface over it in React (ATLAS-519, the dev, 2026-11-24: everything but the
@@ -30,15 +36,18 @@ const ATLAS_BASE = '/atlas/'
  * At build only, the countries' names of every year are placed ahead of the visit (`bake/namesBake.ts`, ATLAS-333), and
  * its overlaps computed (`bake/overlapsBake.ts`, ATLAS-399) and its bands measured (`bake/bandsBake.ts`, ATLAS-407).
  *
- * **Built, the atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the
- * root, the map is one page of it. The dev server stays at `/`; `vite preview` serves the build as the site does, under
- * the base (it resolves the config as `serve` with `isPreview`, Vite's `preview`). Every payload is read from under the
- * base (`loading/assets.ts`), so the same code serves all three.
+ * **The atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the
+ * root, the map is one page of it — built, previewed and on the dev server alike, so that the site's dev server can send
+ * `/atlas` to this one and the two read as one address (step 4: the site's own `/@vite/client` and `/src/…` would meet
+ * the atlas's at the root). Every payload is read from under the base (`loading/assets.ts`); the baked years' server takes
+ * it off before reading a path (`bake/bakedYearsServe.ts`).
  */
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview === true ? ATLAS_BASE : '/',
+export default defineConfig({
+  base: ATLAS_BASE,
   server: {
-    open: true,
+    port: ATLAS_DEV_PORT,
+    strictPort: true,
+    open: ATLAS_BASE,
     watch: { ignored: ['**/opensrc/**', '**/files/**'] },
   },
   optimizeDeps: { entries: ['index.html'] },
@@ -58,4 +67,4 @@ export default defineConfig(({ command, isPreview }) => ({
       segments: DEFAULT_RELIEF_PARAMS.segments,
     }),
   ],
-}))
+})

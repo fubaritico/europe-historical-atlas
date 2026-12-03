@@ -9,12 +9,12 @@ otherwise leave nothing behind"_ (2026-11-18).
 | script | what it does |
 | --- | --- |
 | `shoot-map.mjs` | the atlas at named places (Poitiers, Rome, Malagón, Haïfa, New Forest, Lyon), at a zoom: the camera is set through the page's own saved view, `sessionStorage` key `europe-map:map-camera` |
-| `shoot-page.mjs` | any one page — a bench (`/icons.html?council`), a local HTML file — at a window size; prints the page's errors |
+| `shoot-page.mjs` | any one page — a bench (`/atlas/icons.html?council` — the atlas serves under `/atlas/` since 2026-12-03), a local HTML file — at a window size; prints the page's errors |
 | `measure-page.mjs` | times gestures in a page and says where the CPU time went: it runs the steps of a steps file (`steps-cities.mjs`, the « Cities » panel of the Cartographer, CARTO-485), each timed to the second frame after it, with a CPU profile's top functions for the steps that ask for one |
 
 ```bash
-node files/spikes/headless-shots/shoot-map.mjs after http://localhost:5173/ /some/out/dir 0.97 25 rome,lyon
-node files/spikes/headless-shots/shoot-page.mjs "http://localhost:5173/icons.html?council" /some/out/council.png 1500 800 6
+node files/spikes/headless-shots/shoot-map.mjs after http://localhost:5173/atlas/ /some/out/dir 0.97 25 rome,lyon
+node files/spikes/headless-shots/shoot-page.mjs "http://localhost:5173/atlas/icons.html?council" /some/out/council.png 1500 800 6
 node files/spikes/headless-shots/measure-page.mjs "http://localhost:5199/?map=1100" files/spikes/headless-shots/steps-cities.mjs
 ```
 

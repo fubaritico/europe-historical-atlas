@@ -101,6 +101,12 @@ each time would be the slowness the atlas is built against. A StrictMode double 
    the site's shell with a 200 would have hidden a missing year from the atlas; `/atlas/:year` (ATLAS-618) brings its
    own rewrite. The CI builds, assembles, checks and deploys that folder. Proved on the assembled folder served with its
    headers: the three pages hydrate under the policy, the atlas reads every file from `/atlas/`.
+   **Development on one address, built on 2026-12-03** (step 4, proved — the fallback of two ports not needed): the atlas's
+   dev server serves under `/atlas/` too, fixed on 5173 (a second one refused, not moved); `pnpm dev:site` (5190, fixed)
+   sends `/atlas` and everything under it to it, hot reload included (`packages/site/vite.config.ts`, `ATLAS_DEV_URL` to
+   point elsewhere); the baked years' server takes the base off (`bake/bakedYearsServe.ts`, `withoutBase`); the
+   Cartographer prefers 5174, so it never takes the atlas's port. Proved with both servers: every request of the site
+   and of the map on the site's port, the atlas's hot reload connected through it.
 2. **The text pages** (ATLAS-616): `/` and `/a-propos`, pre-rendered, from plates 16 and 18.
 3. **The sources** (ATLAS-617): `/sources`, `/sources/:year`, `/sources/oeuvre/:slug`, pre-rendered from the content export
    (the `prerender` function lists the years and the works).
