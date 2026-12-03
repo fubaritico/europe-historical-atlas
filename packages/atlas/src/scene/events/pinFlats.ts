@@ -7,13 +7,17 @@
 
 import { Group, MeshBasicMaterial, Quaternion, Vector3 } from 'three'
 
+import {
+  EVENT_ICON_SVG_STYLE,
+  drawingSvg,
+} from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
+import { PIN_DRAWING } from '@europe-historical-atlas/core/data/eventIcons/flat/pin'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { applyLiveDepthBias } from '../depthBias'
 
 import { createBillboards } from './icons/billboards'
-import { EVENT_ICON_SVG_STYLE, drawingSvg } from './icons/flat/eventIconSvg'
-import { PIN_DRAWING } from './icons/flat/pin'
 import { withHalos } from './icons/light/haloSquares'
-import { EVENT_ICON_PALETTE } from './icons/palette'
 import { FLAT_HALO_SPAN, ICON_DEPTH_PULL } from './icons/settings'
 import { EVENT_RENDER_ORDER } from './markers'
 

@@ -1,5 +1,10 @@
 {
   "pages": "Site pages",
   "sources": "sources",
-  "about": "about"
+  "about": "about",
+  "legal": "legal notice",
+  "licence": "map outlines under",
+  "licenceName": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "reserved": "texts and software © all rights reserved"
 }

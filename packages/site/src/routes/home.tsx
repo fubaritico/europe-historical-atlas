@@ -3,19 +3,18 @@ import { AnchorLink } from '@europe-historical-atlas/ui/components/AnchorLink'
 import { AtlasText } from '@europe-historical-atlas/ui/components/AtlasText'
 import { ButtonLink } from '@europe-historical-atlas/ui/components/ButtonLink'
 import { FramedImage } from '@europe-historical-atlas/ui/components/FramedImage'
-import { Kbd } from '@europe-historical-atlas/ui/components/Kbd'
 import { MapLegend } from '@europe-historical-atlas/ui/components/MapLegend'
+import { PageLayout } from '@europe-historical-atlas/ui/components/PageLayout'
 import { SectionHeading } from '@europe-historical-atlas/ui/components/SectionHeading'
 import { Separator } from '@europe-historical-atlas/ui/components/Separator'
 import { SITE_PATHS } from '@europe-historical-atlas/ui/components/SiteNav'
-import { TitleBand } from '@europe-historical-atlas/ui/components/TitleBand'
 import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation'
 
+import { AtlasControls } from '../components/AtlasControls'
 import { RouterLink } from '../components/RouterLink'
 import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
-
-import type { LegendEntry } from '@europe-historical-atlas/ui/components/MapLegend'
+import { atlasLegend } from '../utils/atlasLegend'
 
 /** The map's own page — the atlas, served under the site's domain, no route of the site: reached by a plain link. */
 const ATLAS_HREF = '/atlas'
@@ -43,48 +42,46 @@ export default function Home() {
   const t = useTranslation(SITE_MESSAGES)
 
   // Derived
-  const legend: readonly LegendEntry[] = [
-    { glyph: 'swords', term: t('legendSwordsTerm'), line: t('legendSwordsLine') },
-    { glyph: 'cross', term: t('legendCrossTerm'), line: t('legendCrossLine') },
-    { glyph: 'rings', term: t('legendRingsTerm'), line: t('legendRingsLine') },
-    { glyph: 'house', term: t('legendHouseTerm'), line: t('legendHouseLine') },
-  ]
+  const legend = atlasLegend(t)
 
   // Render
   return (
-    <article>
-      <TitleBand title={t('atlasTitle')} lettering={t('atlasLettering')} />
-      <div className="atlas-page__column">
-        <AtlasText variant="lead">{t('atlasLead')}</AtlasText>
-        <FramedImage className="atlas-page__figure" src={ATLAS_STILL} alt={t('atlasImageAlt')} />
+    <PageLayout title={t('atlasTitle')} lettering={t('atlasLettering')}>
+      <AtlasText variant="lead" html={t('atlasLead')} />
+      <div className="atlas-page__actions">
+        <ButtonLink href={ATLAS_HREF} variant="dark" link={AnchorLink} arrow>
+          {t('openAtlas')}
+        </ButtonLink>
+      </div>
+      <section aria-labelledby="atlas-seen">
+        <SectionHeading id="atlas-seen" title={t('seenTitle')} />
+        <AtlasText variant="body">{t('seenBody')}</AtlasText>
+      </section>
+      <AtlasControls />
+      <section aria-labelledby="atlas-legend">
+        <SectionHeading id="atlas-legend" title={t('legendTitle')} />
+        <MapLegend entries={legend} />
+      </section>
+      <section aria-labelledby="atlas-unseen">
+        <SectionHeading id="atlas-unseen" title={t('unseenTitle')} />
+        <AtlasText variant="body" html={t('unseenBody')} />
+        <AtlasText variant="body">{t('sourcesLink')}</AtlasText>
         <div className="atlas-page__actions">
-          <ButtonLink href={ATLAS_HREF} tone="sombre" link={AnchorLink} arrow>
-            {t('openAtlas')}
-          </ButtonLink>
-          <ButtonLink href={SITE_PATHS.about} tone="clair" link={RouterLink}>
-            {t('howItIsMade')}
+          <ButtonLink href={SITE_PATHS.sources} variant="dark" link={RouterLink}>
+            {t('sourcesTitle')}
           </ButtonLink>
         </div>
-        <section aria-labelledby="atlas-seen">
-          <SectionHeading id="atlas-seen" title={t('seenTitle')} />
-          <AtlasText variant="body">{t('seenBody')}</AtlasText>
-          <AtlasText variant="body">
-            {t('seenKeysBefore')} <Kbd>{t('keyEscape')}</Kbd> {t('seenKeysMiddle')}{' '}
-            <Kbd>{t('keyHelp')}</Kbd> {t('seenKeysAfter')}
-          </AtlasText>
-        </section>
-        <section aria-labelledby="atlas-legend">
-          <SectionHeading id="atlas-legend" title={t('legendTitle')} />
-          <MapLegend entries={legend} />
-        </section>
-        <section aria-labelledby="atlas-unseen">
-          <SectionHeading id="atlas-unseen" title={t('unseenTitle')} />
-          <AtlasText variant="body">
-            {t('unseenBody')} <RouterLink href={SITE_PATHS.sources}>{t('unseenLink')}</RouterLink>.
-          </AtlasText>
-        </section>
-        <Separator variant="fleuron" className="atlas-page__end" />
+      </section>
+      <Separator variant="fleuron" className="atlas-page__end" />
+      <FramedImage className="atlas-page__figure" src={ATLAS_STILL} alt={t('atlasImageAlt')} />
+      <div className="atlas-page__actions">
+        <ButtonLink href={ATLAS_HREF} variant="dark" link={AnchorLink} arrow>
+          {t('openAtlas')}
+        </ButtonLink>
+        <ButtonLink href={SITE_PATHS.about} variant="light" link={RouterLink}>
+          {t('howItIsMade')}
+        </ButtonLink>
       </div>
-    </article>
+    </PageLayout>
   )
 }

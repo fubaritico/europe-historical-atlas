@@ -1,10 +1,16 @@
 import type { ComponentType, ReactNode } from 'react'
 
-/** The site's three pages. */
-export type SitePage = 'atlas' | 'sources' | 'about'
+/**
+ * The site's pages — « Contribuer » and the legal notice since 2026-12-03 (the dev). The legal notice is reached from
+ * the foot only: it is in no bar.
+ */
+export type SitePage = 'atlas' | 'sources' | 'contribute' | 'about' | 'legal'
 
-/** The pages, in the bar's order. */
-export const SITE_PAGES: readonly SitePage[] = ['atlas', 'sources', 'about']
+/** A page of the bar — every page but the legal notice. */
+export type SiteBarPage = Exclude<SitePage, 'legal'>
+
+/** The bar's pages, in its order — the legal notice is the foot's alone. */
+export const SITE_PAGES: readonly SiteBarPage[] = ['atlas', 'sources', 'contribute', 'about']
 
 /**
  * When the bar is folded to its Λ and its menu exists — the width `site.css` folds it at, the two kept in step by hand
@@ -21,7 +27,9 @@ export const SITE_FOLDED_QUERY = '(width < 900px)'
 export const SITE_PATHS: Readonly<Record<SitePage, string>> = {
   atlas: '/',
   sources: '/sources',
+  contribute: '/contribuer',
   about: '/a-propos',
+  legal: '/mentions-legales',
 }
 
 /** What the bar hands the link it is given, for one page. */

@@ -5,15 +5,24 @@ import { TitleBand } from './TitleBand'
 
 describe('TitleBand', () => {
   describe('happy path', () => {
-    it('names the page by its one h1, between two double rules, a frieze under them', () => {
+    it('names the page by its one h1 on a dark strip, between two double rules', () => {
       const { container } = render(<TitleBand title="Les sources" />)
       expect(screen.getByRole('heading', { level: 1, name: 'Les sources' })).toBeTruthy()
-      const band = container.firstElementChild
-      const parts = [...(band?.children ?? [])].map((child) => child.className)
-      expect(parts[0]).toContain('atlas-separator--double')
-      expect(parts[1]).toContain('atlas-text--title')
-      expect(parts[2]).toContain('atlas-separator--double')
-      expect(parts[3]).toContain('atlas-separator--frieze')
+      const heading = container.querySelector('.atlas-title-band > .atlas-title-band__heading')
+      expect([...(heading?.children ?? [])].map((child) => child.className)).toEqual([
+        expect.stringContaining('atlas-separator--double'),
+        'atlas-title-band__strip',
+        expect.stringContaining('atlas-separator--double'),
+      ])
+      expect(
+        container.querySelector('.atlas-title-band__strip > h1.atlas-text--title')
+      ).not.toBeNull()
+    })
+
+    it('sets its frieze apart, after the title’s part', () => {
+      const { container } = render(<TitleBand title="Les sources" />)
+      const decor = container.querySelector('.atlas-title-band__heading + .atlas-title-band__decor')
+      expect(decor?.firstElementChild?.classList.contains('atlas-separator--frieze')).toBe(true)
     })
   })
 

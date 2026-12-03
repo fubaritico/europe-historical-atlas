@@ -3,9 +3,10 @@ import { createRoutesStub } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { catalogueMismatches } from '@europe-historical-atlas/core/i18n/catalogue'
+import { TAB_MARK_SIDE, brandMarkSvg } from '@europe-historical-atlas/core/utils/brandMark'
 
 import { SITE_MESSAGES } from './i18n'
-import App, { ErrorBoundary } from './root'
+import App, { ErrorBoundary, links } from './root'
 import About from './routes/about'
 import Home from './routes/home'
 import Sources from './routes/sources'
@@ -46,6 +47,14 @@ afterEach(() => {
 
 describe('the site’s frame', () => {
   describe('happy path', () => {
+    it('gives the tab the atlas’s mark, the one of the atlas, the Cartographer and the CMS', () => {
+      const [icon] = links()
+      expect(icon?.rel).toBe('icon')
+      expect(decodeURIComponent(icon?.href.replace('data:image/svg+xml,', '') ?? '')).toBe(
+        brandMarkSvg(TAB_MARK_SIDE)
+      )
+    })
+
     it('shows the page of the path under the site’s bar, that page underlined', async () => {
       renderSite('/sources')
       expect(await screen.findByRole('heading', { name: 'Sources', level: 1 })).toBeTruthy()
@@ -55,8 +64,8 @@ describe('the site’s frame', () => {
 
     it('opens the map from the Atlas page by a plain link to its own page', async () => {
       renderSite('/')
-      const open = await screen.findByRole('link', { name: "Ouvrir l'atlas" })
-      expect(open.getAttribute('href')).toBe('/atlas')
+      const [open] = await screen.findAllByRole('link', { name: "Ouvrir l'atlas" })
+      expect(open?.getAttribute('href')).toBe('/atlas')
     })
   })
 

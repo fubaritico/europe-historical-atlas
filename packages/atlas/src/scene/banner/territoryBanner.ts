@@ -12,9 +12,10 @@
 
 import { Group, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three'
 
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { iconOf } from '../events/icons/meshes/eventIcons'
 import { buildModel } from '../events/icons/meshes/iconModel'
-import { EVENT_ICON_PALETTE } from '../events/icons/palette'
 import { EVENT_RENDER_ORDER } from '../events/markers'
 
 import {

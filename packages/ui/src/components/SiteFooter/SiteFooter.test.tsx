@@ -42,7 +42,7 @@ function Marked({ href, children }: Readonly<{ href: string; children: React.Rea
 
 describe('SiteFooter', () => {
   describe('happy path', () => {
-    it('is the page’s foot: the frieze, the atlas’s name, the two links, the networks', () => {
+    it('is the page’s foot: the frieze, the atlas’s name, the three links, the networks', () => {
       renderFooter()
       const footer = screen.getByRole('contentinfo')
       expect(footer.firstElementChild?.classList.contains('atlas-separator--frieze')).toBe(true)
@@ -53,15 +53,34 @@ describe('SiteFooter', () => {
       expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
         ['sources', '/sources'],
         ['à propos', '/a-propos'],
+        ['mentions légales', '/mentions-legales'],
       ])
       expect(within(footer).getByRole('list', { name: 'Réseaux sociaux' })).toBeTruthy()
       expect(within(footer).getByRole('list', { name: 'Pages du site' }).getAttribute('role')).toBe(
         'list'
       )
     })
+
+    it('states the licence of LICENSE: the outlines under CC BY-SA 4.0, the rest reserved', () => {
+      renderFooter()
+      const footer = screen.getByRole('contentinfo')
+      expect(within(footer).getByRole('link', { name: 'CC BY-SA 4.0' }).getAttribute('href')).toBe(
+        'https://creativecommons.org/licenses/by-sa/4.0/deed.fr'
+      )
+      expect(footer.textContent).toContain(
+        'tracés des cartes sous CC BY-SA 4.0 · textes et logiciel © tous droits réservés'
+      )
+    })
   })
 
   describe('variants', () => {
+    it('points an English reader to the deed in English', () => {
+      renderFooter('en')
+      expect(screen.getByRole('link', { name: 'CC BY-SA 4.0' }).getAttribute('href')).toBe(
+        'https://creativecommons.org/licenses/by-sa/4.0/deed.en'
+      )
+    })
+
     it('speaks English', () => {
       renderFooter('en')
       expect(screen.getByRole('link', { name: 'about' })).toBeTruthy()
@@ -78,11 +97,6 @@ describe('SiteFooter', () => {
   describe('managed errors', () => {
     it('has the same messages in both languages', () => {
       expect(catalogueMismatches(SITE_FOOTER_MESSAGES)).toEqual([])
-    })
-
-    it('says no licence: the dev has not stated one', () => {
-      renderFooter()
-      expect(screen.getByRole('contentinfo').textContent).not.toMatch(/CC BY/)
     })
   })
 

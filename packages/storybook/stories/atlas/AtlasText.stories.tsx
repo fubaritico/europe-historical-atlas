@@ -17,6 +17,7 @@ const SAMPLES: Readonly<Record<AtlasTextVariant, string>> = {
   section: "Ce que l'on voit",
   lead: "Une carte de l'Europe en relief, à une année donnée, où chaque pays, chaque vassal, chaque ville et chaque événement est posé là où il se trouvait.",
   body: 'De loin, les royaumes et les empires, chacun de sa couleur, et leur nom calligraphié en travers.',
+  subsection: 'La navigation',
   term: 'Épées croisées',
   note: 'Une bataille, un siège.',
   aside: 'du plus ancien au plus récent',
@@ -42,8 +43,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A text, driven by the controls. */
-export const Playground: Story = {}
+/** A text, driven by the controls — its words read as markup, as a catalogue's are (`html`). */
+export const Playground: Story = {
+  render: ({ variant, text }) => <AtlasText variant={variant} html={text} />,
+}
 
 /** Every role, with the words it carries on plate 16. */
 export const Showcase: Story = {
@@ -55,6 +58,23 @@ export const Showcase: Story = {
           {SAMPLES[variant]}
         </AtlasText>
       ))}
+    </div>
+  ),
+}
+
+/** A text with markup, as a catalogue writes it: keys, a run of keys kept together, an exponent, a link. */
+export const WithMarkup: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ maxWidth: 960 }}>
+      <AtlasText
+        variant="body"
+        html={
+          'Avec les flèches <span class="atlas-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></span>, ' +
+          'du I<sup>er</sup> au XIX<sup>e</sup> siècle ; <kbd>Échap</kbd> ramène en arrière. Les ' +
+          '<a href="/sources">sources</a>.'
+        }
+      />
     </div>
   ),
 }

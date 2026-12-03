@@ -5,13 +5,13 @@
 
 import { Group, Mesh } from 'three'
 
-import { EVENT_ICON_PALETTE } from '../palette'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
 
 import { buildIconModel } from './iconModel'
 
 import type { IconModel } from './iconModel'
-import type { EventIconKind } from '../kinds'
-import type { EventIconPalette } from '../palette'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
+import type { EventIconPalette } from '@europe-historical-atlas/core/data/eventIcons/palette'
 
 /** One icon: a group standing on its base at the origin, its model fitted in its box (`iconModel`). */
 export interface EventIcon {

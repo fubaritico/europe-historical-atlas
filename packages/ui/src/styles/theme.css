@@ -32,6 +32,14 @@
   --atlas-ghost-bottom: #d9cbaa;
   --atlas-key-top: #f5edd8; /* a keyboard key's face, top to bottom (lot B, `.kbd`) */
   --atlas-key-bottom: #dfd0ae;
+  --atlas-page-surface: #ffffff; /* a page of the site, its body (the dev's theme « lot 2 (b) », 2026-12-03) */
+  --atlas-band-dark: #24130a; /* a dark band of the site: a page's title, the foot (same theme) */
+  --atlas-foot-text: #ffffff; /* the foot's words and links, white on its dark body (the dev, 2026-12-03) */
+  --atlas-band-paper: #ded1b2; /* the parchment a band's rules and frieze lie on, the plates' middle (same theme) */
+  --atlas-site-header-top: 14px; /* the room above the site's bar on a page */
+  --atlas-site-bar-height: 54px; /* the site's bar unfolded, its outline aside; folded, `page.css` says 50 */
+  --atlas-site-stuck-height: 180px; /* what the bar and the title band cover while stuck, and a breath: a focused link is scrolled below it */
+  --atlas-site-bar-overlap: 22px; /* how far a page's title band runs up under the site's bar (the dev: 20 to 25 px) */
 
   /* — the shadow a window casts on the map: a close one and a far one, as a `filter` so it follows a cut outline —
      the frame's, and the century's capsule's (the dev, 2026-12-01: « la même que les modales ») — */

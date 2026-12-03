@@ -1,4 +1,4 @@
-import type { CityImportance } from '@europe-historical-atlas/core/data/cityImportance'
+import type { CityImportance } from './cityImportance'
 
 /**
  * A city's mark on the map, one an order of importance (ATLAS-295, `files/plans/atlas/cities.md`) — chosen on the city

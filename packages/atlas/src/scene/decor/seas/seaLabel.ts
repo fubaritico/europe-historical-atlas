@@ -3,7 +3,8 @@
  * the convention of the old maps for water, the letters apart so the name spans its sea.
  */
 
-import { CITY_MARK_INK } from '../../cities/cityMarks'
+import { CITY_MARK_INK } from '@europe-historical-atlas/core/data/cityMarks'
+
 import { LABEL_FAMILY, lazyLabelFace } from '../../political/names/nameFace'
 
 import type { SeaLabel } from './seaNameLayer'

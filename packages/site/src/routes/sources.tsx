@@ -1,4 +1,5 @@
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
+import { PageLayout } from '@europe-historical-atlas/ui/components/PageLayout'
 import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation'
 
 import { SITE_MESSAGES } from '../i18n'
@@ -13,7 +14,7 @@ export function meta() {
 }
 
 /**
- * The Sources page (plates 17, 26) — its title, for now (ATLAS-617 fills it).
+ * The Sources page (plates 17, 26) — its title band, the site's own (`PageLayout`), its content to come (ATLAS-617 fills it).
  * @returns the page
  */
 export default function Sources() {
@@ -21,9 +22,5 @@ export default function Sources() {
   const t = useTranslation(SITE_MESSAGES)
 
   // Render
-  return (
-    <article className="site-page">
-      <h1>{t('sourcesTitle')}</h1>
-    </article>
-  )
+  return <PageLayout title={t('sourcesTitle')} />
 }

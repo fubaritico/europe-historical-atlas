@@ -1,25 +1,34 @@
 Europe — Historical Atlas
 Copyright (c) 2026 Stéphane Cottereau. All rights reserved, except as granted below.
 
-This repository is public so that it can be read. It is source-available, not open source:
-no commercial use of any part of it is permitted to anyone but the copyright holder.
+This repository is public so that it can be read. It is source-available, not open source: no commercial
+use of any part of it is permitted to anyone but the copyright holder — except the maps' outlines, which are
+free under the licence of section 2.
 
-1. THE SOFTWARE — everything under `packages/` and `scripts/`, and the configuration files at the
-   root of the repository — is licensed under the PolyForm Strict License 1.0.0, reproduced in full
-   below. In short: you may read it and run it for a noncommercial purpose; you may not distribute it,
-   make changes or new works based on it, or use it commercially.
+1. THE SOFTWARE — everything under `packages/` and `scripts/` but what sections 2 and 3 name, and the
+   configuration files at the root of the repository — is licensed under the PolyForm Strict License 1.0.0,
+   reproduced in full below. In short: you may read it and run it for a noncommercial purpose; you may not
+   distribute it, make changes or new works based on it, or use it commercially.
 
-2. NOT LICENSED — ALL RIGHTS RESERVED. No licence of any kind is granted for:
-   - `files/` — the design corpus: plans, scenarios, formats, screens, glossary, spikes;
-   - `.claude/` — the project's working rules and notes;
-   - `packages/atlas/public/years/` — the historical years drawn for this project, their geometry and
-     their registries.
+2. THE MAPS' OUTLINES — the geometry of the historical years drawn for this project
+   (`packages/atlas/public/years/<year>/polities.json`, the borders derived from it, `borders.json`) and every
+   download of those outlines the site offers — are licensed under the Creative Commons
+   Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0,
+   <https://creativecommons.org/licenses/by-sa/4.0/>). Credit them as « Europe Historical Atlas, Stéphane
+   Cottereau, CC BY-SA 4.0 ». They are built in part on Cliopatria (Seshat Global History Databank,
+   CC BY 4.0, <https://github.com/Seshat-Global-History-Databank/cliopatria>) and on Natural Earth (public
+   domain), whose credit goes with them.
 
-3. THIRD-PARTY MATERIAL keeps its own terms: the relief is derived from AWS Terrain Tiles (Terrarium);
+3. NOT LICENSED — ALL RIGHTS RESERVED. No licence of any kind is granted for anything sections 1 and 2 do
+   not name, the years' registries (`packages/atlas/public/years/<year>/registry.json`: names, ranks,
+   holders, colours) and the content (`packages/atlas/public/content/`: places, events, their texts)
+   included.
+
+4. THIRD-PARTY MATERIAL keeps its own terms: the relief is derived from AWS Terrain Tiles (Terrarium);
    the coastline, land mask, rivers and lakes from Natural Earth (public domain); the dependencies
    installed by `pnpm install` each carry their own licence.
 
-4. COMMERCIAL USE, or any use beyond the licence below, requires a separate written licence from the
+5. COMMERCIAL USE, or any use beyond the licences granted here, requires a separate written licence from the
    copyright holder.
 
 --------------------------------------------------------------------------------------------------------

@@ -7,8 +7,8 @@ import { clamp01 } from '@europe-historical-atlas/core/utils/math'
 
 import { ICON_CROSS_FADE, ICON_FLAT_MIN_PIXELS, ICON_FLAT_SPAN, iconBoxSide } from './settings'
 
-import type { EventIconKind } from './kinds'
 import type { IconFootprint } from '../../cities/iconFootprint'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 /**
  * How far the 3D icon is in, at a zoom: 0 the flat icon alone, 1 the 3D icon alone, linear across the span.

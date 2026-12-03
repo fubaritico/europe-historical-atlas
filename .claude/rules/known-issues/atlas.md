@@ -485,3 +485,11 @@ target.z)` would be coherent with the navigation that already exists.
   shadow it replaced is ATLAS-612): it lies on the relief in the map's scene — so a ridge may hide the ground of a banner
   it does not hide, and the ground is drawn under the names where the banner is drawn over them. **Severity: worth
   knowing.**
+- **The site's bar height is written by hand for the title band to hold under it** (2026-12-03, ATLAS-616,
+  `ui/styles/theme.css` `--atlas-site-bar-height`, 54 px — 50 folded, in `page.css`): the band is sticky at the bar's
+  bottom less the overlap, and a stylesheet cannot read the bar's real height. A bar made taller or shorter leaves the
+  band a few pixels off where it starts, a jump as the page scrolls. **Same for `--atlas-site-stuck-height`** (180 px),
+  what the bar and the band cover, by which a focused link is scrolled clear of them (review A11Y-001): a taller band, or
+  a title on two lines, may leave a link half under it. **Remedy**: change the tokens with the bar and the band; or one
+  sticky wrapper around the bar and the band, which needs the band out of the page's route into the site's frame.
+  **Severity: worth knowing.**

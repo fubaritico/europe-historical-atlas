@@ -6,6 +6,8 @@
  * - `section` — a section's heading between two rules: Cinzel capitals, bold, spaced.
  * - `lead` — the paragraph under a page's title: IM Fell English, italic.
  * - `body` — a paragraph: EB Garamond.
+ * - `subsection` — a theme's heading inside a section, « La navigation » (the dev, 2026-12-03): IM Fell English, a
+ *   line of its own.
  * - `term` — a term set apart, a legend's entry: IM Fell English.
  * - `note` — the line under a term: EB Garamond, smaller.
  * - `aside` — a remark beside a heading: IM Fell English, italic, in the secondary ink.
@@ -17,6 +19,7 @@ export const ATLAS_TEXT_VARIANTS = [
   'section',
   'lead',
   'body',
+  'subsection',
   'term',
   'note',
   'aside',
@@ -36,6 +39,7 @@ export const ATLAS_TEXT_ELEMENTS: Readonly<Record<AtlasTextVariant, AtlasTextEle
   section: 'h2',
   lead: 'p',
   body: 'p',
+  subsection: 'h3',
   term: 'span',
   note: 'span',
   aside: 'span',

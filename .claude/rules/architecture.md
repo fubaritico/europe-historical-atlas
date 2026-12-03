@@ -53,7 +53,8 @@ packages/
 │   └── src/
 │       ├── utils/      # leaf: small pure helpers, importing nothing
 │       ├── geo/        # leaf: projection maths
-│       ├── data/       # domain + ports (heightmap, land mask, regions, rivers), and what a year says — opened,
+│       ├── data/       # domain + ports (heightmap, land mask, regions, rivers), the events' flat icons and the cities'
+│       │               #   marks (eventIcons/, cityMarks — moved from the atlas on 2026-12-03, the site's legend draws them), and what a year says — opened,
 │       │               #   its outlines, borders and their hands, homage, colours, tribes (moved from editor/ on
 │       │               #   2026-11-08, the dev's call: shared by both apps, read by the worker); reads geo/ + utils/
 │       ├── pipeline/   # the CPU work, worker-safe; reads data/, geo/, utils/
@@ -65,8 +66,9 @@ packages/
 │   ├── vitest.config.ts    # jsdom + the React plugin
 │   └── src/            # exports: ./components/*, ./hooks/*, ./state/*, ./styles/sheets
 │       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, SiteNav, SiteName, SiteNetworks;
-│       │               #   the site's pages' pieces (ATLAS-616): AtlasText, Separator, TitleBand, SectionHeading, Kbd,
-│       │               #   ButtonLink, MapLegend, FramedImage, SiteFooter
+│       │               #   the site's pages' pieces (ATLAS-616): PageLayout (every page: its TitleBand, its column),
+│       │               #   AtlasText (a text's markup read by core/i18n/richText, what is forbidden refused), Separator,
+│       │               #   TitleBand, SectionHeading, Kbd, ButtonLink, MapLegend (the map's own signs), FramedImage, SiteFooter
 │       ├── hooks/ i18n/    # what several components share: useTranslation, useLocale…; the language's React context
 │       ├── styles/     # sheets.ts (the one stylesheet order), theme.css, interface.css, logo.css, networks.css, site.css, page.css, frame.css
 │       ├── svg/        # the frame's and the century's pieces

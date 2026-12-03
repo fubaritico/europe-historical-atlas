@@ -5,7 +5,7 @@
  * in `light/`, the colours in `palette`.
  */
 
-import type { EventIconKind } from './kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 /**
  * How tall an icon stands, in world units — the map is 12 wide; a pin is 0.12 to the top of its head. Set on sight

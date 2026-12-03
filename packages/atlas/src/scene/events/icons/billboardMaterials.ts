@@ -5,9 +5,9 @@
 
 import { LinearFilter, MeshBasicMaterial } from 'three'
 
-import { eventIconSvg } from './flat/eventIconSvg'
+import { eventIconSvg } from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
 
-import type { EventIconKind } from './kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 import type { Texture } from 'three'
 
 /** Rasterise an SVG into a texture — `svgToTexture` on the map, a stub in the tests. */

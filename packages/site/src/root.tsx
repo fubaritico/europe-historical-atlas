@@ -10,6 +10,7 @@ import {
 } from 'react-router'
 
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+import { TAB_MARK_SIDE, brandMarkSvg } from '@europe-historical-atlas/core/utils/brandMark'
 import { LocaleProvider } from '@europe-historical-atlas/ui/components/LocaleProvider'
 import { SiteFooter } from '@europe-historical-atlas/ui/components/SiteFooter'
 import { SiteNav } from '@europe-historical-atlas/ui/components/SiteNav'
@@ -23,6 +24,21 @@ import { SITE_LOCALE } from './i18n/siteLocale'
 import { pageOf } from './utils/pageOf'
 
 import type { ReactNode } from 'react'
+
+/**
+ * The tab's icon: the atlas's mark, the one the atlas, the Cartographer and the CMS show (the dev, 2026-12-03) — drawn
+ * by core (`utils/brandMark`), inline, so no file of its own to keep in step.
+ * @returns the document's links
+ */
+export function links() {
+  return [
+    {
+      rel: 'icon',
+      type: 'image/svg+xml',
+      href: `data:image/svg+xml,${encodeURIComponent(brandMarkSvg(TAB_MARK_SIDE))}`,
+    },
+  ]
+}
 
 /**
  * The document every page of the site is rendered into — at the build for each pre-rendered page, then in the

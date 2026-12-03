@@ -10,6 +10,8 @@
 
 import { Group, Quaternion } from 'three'
 
+import { flatIconShift } from '@europe-historical-atlas/core/data/eventIcons/flat/eventIconSvg'
+
 import { BLUR_LAYERS } from '../../blurLayers'
 import { applyLiveDepthBias } from '../../depthBias'
 import { EVENT_RENDER_ORDER } from '../markers'
@@ -19,7 +21,6 @@ import { billboardMaterials } from './billboardMaterials'
 import { createBillboards } from './billboards'
 import { crossFading, flatIconSize, iconCrossFade } from './crossFade'
 import { createIconTurner } from './facing'
-import { flatIconShift } from './flat/eventIconSvg'
 import { placeIcon, standForms } from './forms'
 import { createIconInstances } from './iconInstances'
 import { createHaloSquares, withHalos } from './light/haloSquares'
@@ -34,10 +35,10 @@ import {
 
 import type { LoadSvgTexture } from './billboardMaterials'
 import type { PlacedEventIcon } from './forms'
-import type { EventIconKind } from './kinds'
 import type { BlurMethod, ScreenBlur } from '../../blur/blurMethod'
 import type { CameraPose, EventMarkers } from '../markers'
 import type { GroundAt } from '../shadows/groundShadows'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 import type { Object3D } from 'three'
 
 /**

@@ -2,4 +2,4 @@
 export { SiteNav } from './SiteNav'
 export { SITE_PAGES, SITE_PATHS } from './sitePages'
 export type { SiteNavProps } from './SiteNav'
-export type { SiteLink, SiteLinkProps, SitePage } from './sitePages'
+export type { SiteBarPage, SiteLink, SiteLinkProps, SitePage } from './sitePages'

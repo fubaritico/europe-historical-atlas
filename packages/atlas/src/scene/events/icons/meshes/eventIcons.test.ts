@@ -1,13 +1,14 @@
 import { Box3, BoxGeometry, Mesh, MeshStandardMaterial } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
-import { EVENT_ICON_PALETTE } from '../palette'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { ICON_SIZE } from '../settings'
 
 import { createEventIcon, iconOf } from './eventIcons'
 import { towerParts } from './tower'
 
-import type { EventIconKind } from '../kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 import type { Material, Object3D } from 'three'
 
 /**

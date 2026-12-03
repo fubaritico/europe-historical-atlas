@@ -1,13 +1,14 @@
 import { BoxGeometry, Matrix4, Vector3 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 
-import { EVENT_ICON_PALETTE } from '../palette'
+import { EVENT_ICON_PALETTE } from '@europe-historical-atlas/core/data/eventIcons/palette'
+
 import { ICON_SIZE } from '../settings'
 
 import { buildIconModel, buildModel, placedGeometry } from './iconModel'
 import { fitInBox } from './parts'
 
-import type { EventIconKind } from '../kinds'
+import type { EventIconKind } from '@europe-historical-atlas/core/data/eventIcons/kinds'
 
 /**
  * How tall each kind's model stood on the map, in icon heights, the day before every model was fitted in one box

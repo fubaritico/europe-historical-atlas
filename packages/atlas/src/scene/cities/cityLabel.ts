@@ -5,9 +5,9 @@
  * (Bertin: size reads as an order), never in capitals (`CITY_NAME_TYPE`).
  */
 
-import { LABEL_FAMILY, lazyLabelFace } from '../political/names/nameFace'
+import { CITY_MARKS, CITY_MARK_INK } from '@europe-historical-atlas/core/data/cityMarks'
 
-import { CITY_MARKS, CITY_MARK_INK } from './cityMarks'
+import { LABEL_FAMILY, lazyLabelFace } from '../political/names/nameFace'
 
 import type { CityImportance } from '@europe-historical-atlas/core/data/cityImportance'
 
