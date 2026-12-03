@@ -7,6 +7,19 @@ import json, sys, math
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapely.validation import make_valid
+
+def computed_source(doc):
+    """The id of the map's source for points computed by these scripts, declared once by name (a fixed id named
+    another source in another year: 7 is Natural Earth admin-1 in 1200 and undeclared in 1100, 2026-12-03)."""
+    name = "computed by script from the year's city sheets (Voronoi cells, smoothing, corridors, slivers)"
+    for s in doc['sources']:
+        if s['name'] == name:
+            return s['id']
+    i = max((s['id'] for s in doc['sources']), default=-1) + 1
+    doc['sources'].append({'id': i, 'name': name, 'licence': 'fact'})
+    return i
+
+
 folder, bx = sys.argv[1], [float(v) for v in sys.argv[2].split(',')]
 KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 2
 MIN = float(sys.argv[sys.argv.index('--min-km2') + 1]) if '--min-km2' in sys.argv else 50
@@ -32,7 +45,7 @@ for c in doc['claims']:
         for ring in [q.exterior, *q.interiors]:
             pts = list(ring.coords)[:-1]
             if len(pts) < 3: continue
-            rings.append(list(range(len(A), len(A) + len(pts)))); A += [list(x) for x in pts]; doc['anchorSource'] += [7] * len(pts)
+            rings.append(list(range(len(A), len(A) + len(pts)))); A += [list(x) for x in pts]; doc['anchorSource'] += [computed_source(doc)] * len(pts)
     c['rings'] = rings; n_touched += 1
 json.dump(doc, open(out + '/polities.json', 'w'))
 print(f'{n_touched} polities smoothed in the box')
