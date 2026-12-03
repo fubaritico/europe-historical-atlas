@@ -12,14 +12,16 @@ const SITE_DEV_PORT = 5190
  *
  * **One address in development** (ATLAS-615, step 4): this server sends `/atlas` and everything under it to the atlas's
  * dev server, served under the same base — its page, its modules, its payloads and its hot reload (`ws`) — so the site
- * and the map are read at one address, as on the site (`dev/atlasProxy.ts`). The atlas's server must be running (`pnpm dev`); while it is not,
- * `/atlas` answers the proxy's error.
+ * and the map are read at one address, as on the site (`dev/atlasProxy.ts`). `pnpm dev:site` starts the atlas's server with it (the dev, 2026-12-03: « je lance le
+ * site, j'ai les pages, j'ai l'atlas »); started alone, while the atlas's is not running, `/atlas` answers the proxy's error.
  */
 export default defineConfig({
   plugins: [reactRouter()],
   server: {
     port: SITE_DEV_PORT,
     strictPort: true,
+    open: '/', // the site's home, never the map: `pnpm dev:site` keeps the atlas's server from opening its own
+
     proxy: {
       [ATLAS_ROUTE]: { target: atlasDevTarget(process.env), ws: true, rewrite: atlasPath },
     },
