@@ -2598,6 +2598,70 @@
       "wikidata": "Q67393660",
       "territory": 1113,
       "showInAtlas": true
+    },
+    {
+      "id": "principality-of-galilee",
+      "name": "Principality of Galilee",
+      "shortName": "Galilee",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "kingdom-of-jerusalem",
+      "existsFrom": 1099,
+      "existsTo": 1187,
+      "colour": "#d8c9a8",
+      "wikidata": "Q2109946",
+      "territory": 1150
+    },
+    {
+      "id": "emirate-of-homs",
+      "name": "Emirate of Homs",
+      "shortName": "Homs",
+      "rank": "emirate",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#7fae5a",
+      "wikidata": null,
+      "territory": 1148
+    },
+    {
+      "id": "emirate-of-apamea",
+      "name": "Emirate of Apamea",
+      "shortName": "Apamea",
+      "rank": "emirate",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#9bc27a",
+      "wikidata": null,
+      "territory": 1149
+    },
+    {
+      "id": "lordship-of-shaizar",
+      "name": "Lordship of Shaizar",
+      "shortName": "Shaizar",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#6f9a4c",
+      "wikidata": null,
+      "territory": 667
+    },
+    {
+      "id": "mirdasids-masyaf",
+      "name": "Mirdasids of Masyaf",
+      "shortName": "Masyaf",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#8db86a",
+      "wikidata": "Q3175929"
     }
   ]
 }
