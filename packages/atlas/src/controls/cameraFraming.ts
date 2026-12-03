@@ -39,7 +39,8 @@ export function footprintOffsets(
   scratch.f.set(0, -camY, -camZ).normalize() // forward: from camera toward the target (origin)
   scratch.r.crossVectors(scratch.f, WORLD_UP).normalize() // right (east)
   scratch.u.crossVectors(scratch.r, scratch.f).normalize() // camera up
-  const halfH = Math.tan(degToRad(camera.fov) / 2)
+  // The field as projected: past the widest view the camera is zoomed (`camera/aspectZoom`), its `fov` untouched.
+  const halfH = Math.tan(degToRad(camera.getEffectiveFOV()) / 2)
   const halfW = halfH * camera.aspect
   let dxMin = Infinity
   let dxMax = -Infinity

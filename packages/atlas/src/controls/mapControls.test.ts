@@ -2,6 +2,8 @@
 import { PerspectiveCamera } from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { fitCameraToWindow } from '../camera/aspectZoom'
+
 import { createMapControls } from './mapControls'
 import { driveOrGlide, easeOutDecay } from './mapControlsDrive'
 
@@ -108,6 +110,11 @@ describe('inertia helpers', () => {
   })
 })
 
+const width = (controls: MapControls): number => {
+  const f = controls.getFootprint()
+  return f.maxX - f.minX
+}
+
 describe('MapControls', () => {
   describe('happy path', () => {
     it('places the camera above and south of the target, view inside the extent', () => {
@@ -126,6 +133,17 @@ describe('MapControls', () => {
   })
 
   describe('variants', () => {
+    it('sees no wider a ground from a window wider than 2:1 than from the widest view, so its stops still hold', () => {
+      const widest = setup()
+      fitCameraToWindow(widest.camera, 2000, 1000)
+      widest.controls.update(0)
+      const wide = setup()
+      fitCameraToWindow(wide.camera, 4000, 1000)
+      wide.controls.update(0)
+      // The camera is tilted: the narrower vertical field brings the far edge nearer, so the ground is a little narrower.
+      expect(width(wide.controls)).toBeLessThanOrEqual(width(widest.controls))
+    })
+
     it('pans east/west and north/south with the arrow keys', () => {
       const { keyTarget, controls } = setup()
       const x0 = controls.target.x

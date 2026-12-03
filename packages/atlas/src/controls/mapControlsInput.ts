@@ -105,7 +105,8 @@ function createPointerListeners(state: ControlsState): {
       // amount moved is accumulated too, so a frame can turn it into release momentum.
       const distance = distanceForZoom(state.opts, state.zoom)
       const worldPerPixel =
-        (2 * distance * Math.tan(degToRad(state.camera.fov) / 2)) / viewportHeight(state)
+        (2 * distance * Math.tan(degToRad(state.camera.getEffectiveFOV()) / 2)) /
+        viewportHeight(state)
       const dx = -(pe.clientX - state.lastX) * worldPerPixel
       const dz = -(pe.clientY - state.lastY) * worldPerPixel
       state.target.x += dx

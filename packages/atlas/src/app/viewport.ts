@@ -8,6 +8,7 @@
 
 import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 
+import { fitCameraToWindow } from '../camera/aspectZoom'
 import { createSessionStorageMapCameraStore } from '../controls/mapCameraStore'
 import { createMapControls } from '../controls/mapControls'
 import { createDebugRect } from '../scene/debugRect'
@@ -162,6 +163,8 @@ export function createRenderTarget(
   // line. Adding one would flatten the painted look rather than improve it.
 
   const camera = new PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 0.1, FAR_PLANE)
+  // Never wider than the widest view: past it the horizontal field is held, the vertical one narrowed.
+  fitCameraToWindow(camera, window.innerWidth, window.innerHeight)
   return { renderer, scene, camera }
 }
 
@@ -294,8 +297,7 @@ export function createViewport(
       if (dev.debug.showFrustum) overlays.update()
     },
     resize(): void {
-      camera.aspect = window.innerWidth / window.innerHeight
-      camera.updateProjectionMatrix()
+      fitCameraToWindow(camera, window.innerWidth, window.innerHeight)
       renderer.setSize(window.innerWidth, window.innerHeight)
     },
     render(): void {

@@ -42,7 +42,8 @@ export function startFrameLoop(view: Viewport, layers: MapLayers, stats: FrameSt
       controls.zoom,
       pixelsPerWorldUnit(
         camera.position.distanceTo(controls.target),
-        camera.fov,
+        // The field as projected: past the widest view the camera is zoomed (`camera/aspectZoom`).
+        camera.getEffectiveFOV(),
         window.innerHeight
       ),
       timer.getElapsed()
