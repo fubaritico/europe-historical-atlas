@@ -8,6 +8,10 @@
  * in a module that can be exercised with a literal.
  */
 
+import {
+  LOADING_PICTURES_ID,
+  LOADING_SHELL_ID,
+} from '@europe-historical-atlas/core/data/interstitial'
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
@@ -29,6 +33,7 @@ import { panelDepsFor } from './devPanel/devPanelCallbacks'
 import { NO_DEV_TOOLS, mountDevTools } from './devPanel/devTools'
 import { ATLAS_MESSAGES } from './i18n'
 import { bandsSource, fetchAuthoredYears } from './loading/assets'
+import { readPagePictures } from './loading/loadingPictures'
 import { createMapBuffer } from './loading/mapBuffer'
 import { createMapPipeline } from './loading/mapPipeline'
 // Vite resolves `?worker` into a constructor for the bundled worker module. It is the one
@@ -47,11 +52,16 @@ import { createDevState } from './tunables/devState'
 import { mountInterface } from './ui/mountInterface'
 import '@europe-historical-atlas/ui/styles/sheets'
 
+import type { MapUi } from './app/mapUi'
 import type { QuietMap, QuietTime } from './app/quietTime'
 import type { DevTools } from './devPanel/devTools'
+import type { AtlasMessageKey } from './i18n'
 import type { MapBuffer } from './loading/mapBuffer'
 import type { MapSources } from './sources/mapSources'
+import type { MountedInterface } from './ui/mountInterface'
+import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
+import type { LocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import type { AtlasStore } from '@europe-historical-atlas/ui/state/atlasStore'
 import type { Camera } from 'three'
 
@@ -309,6 +319,44 @@ function devToolsFor(
 }
 
 /**
+ * What the reader sees before the map and around it (ATLAS-523): the interface first — its loading screen is the
+ * reader's first sight, before a byte of the map arrives, taking over the one the page drew —, this visit's pictures, drawn
+ * by the page, and the notices and the
+ * progress the map's drawing reports to.
+ * @param deps - the store, the interface's language, the map's texts, and how to know the app is gone
+ * @param deps.store - the atlas's store
+ * @param deps.locale - the interface's language
+ * @param deps.translate - the map's texts
+ * @param deps.isDisposed - whether the app has been torn down
+ * @returns the mounted interface and the map's interface
+ */
+function openScreens(deps: {
+  store: AtlasStore
+  locale: LocaleStore
+  translate: Translate<AtlasMessageKey>
+  isDisposed: () => boolean
+}): { face: MountedInterface; ui: MapUi } {
+  const { store } = deps
+  // The pictures the page drew before this script arrived, the first already asked for (`bake/loadingShell.tsx`).
+  store.getState().picturesDrawn(readPagePictures(document.getElementById(LOADING_PICTURES_ID)))
+  const face = mountInterface(document.body, {
+    side: interfaceSideOf(store),
+    locale: deps.locale,
+    shell: document.getElementById(LOADING_SHELL_ID),
+  })
+  const ui = createMapUi({
+    host: document.body,
+    isDisposed: deps.isDisposed,
+    translate: deps.translate,
+    progress: storeProgress(store),
+    opened: () => {
+      store.getState().opened()
+    },
+  })
+  return { face, ui }
+}
+
+/**
  * Assemble the map and start it.
  * @returns the teardown, which frees every GPU resource and stops the worker
  */
@@ -334,12 +382,7 @@ function bootstrap(): () => void {
   const localeStore = createLocaleStore(locale)
   document.documentElement.lang = locale
   const translate = createTranslator(ATLAS_MESSAGES, locale)
-  const ui = createMapUi({
-    host: document.body,
-    isDisposed,
-    translate,
-    afterSplash: storeProgress(store),
-  })
+  const { face, ui } = openScreens({ store, locale: localeStore, translate, isDisposed })
   const layers = createLayers(view, dev, sources, view.uploadUnseen, locale)
   const pipeline = pagePipeline({ dev, sources, layers, ui, translate, isDisposed })
   const interaction = createMapInteraction({
@@ -356,8 +399,6 @@ function bootstrap(): () => void {
   }
   window.addEventListener('resize', onResize)
 
-  // The interface over the map (ATLAS-519), in React beside the canvas; the map started under it.
-  const face = mountInterface(document.body, { side: interfaceSideOf(store), locale: localeStore })
   const map = startMap({ store, dev, pipeline, tools, isDisposed, sources, map: canvas })
   const stopLoop = startFrameLoop(view, layers, tools.stats)
 
@@ -379,11 +420,26 @@ function bootstrap(): () => void {
   }
 }
 
-const dispose = bootstrap()
+/** The running atlas's teardown, once it has started. */
+let dispose: (() => void) | null = null
+/** Whether this instance was torn down — by a hot reload — before it started. */
+let tornDown = false
+
+// The page paints its loading screen first (ATLAS-523, the dev, 2026-12-03: « ça devrait apparaître directement »):
+// starting the atlas holds the page's only thread for about a second, and nothing is painted meanwhile — the screen
+// would wait behind it. The page's paint wait, then the atlas; at once in a hidden tab, which paints nothing (review
+// ARCH-101: a frame never comes there, and a tab opened in the background would not start).
+void pageAfterPaint().then(() => {
+  if (tornDown) return
+  dispose = bootstrap()
+})
 
 // Vite HMR: tear the old instance down (which persists the viewpoint) then let the module re-run and
-// restore it — no full reload, no camera transition.
+// restore it — no full reload, no camera transition. One torn down before it started is only cancelled.
 if (import.meta.hot) {
-  import.meta.hot.dispose(dispose)
+  import.meta.hot.dispose(() => {
+    tornDown = true
+    dispose?.()
+  })
   import.meta.hot.accept()
 }

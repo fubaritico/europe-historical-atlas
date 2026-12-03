@@ -1,5 +1,5 @@
 /**
- * Bringing the map up behind the splash, under one bar that tells every step, until the first map is wholly laid.
+ * Bringing the map up behind the loading screen, under one bar that tells every step, until the first map is wholly laid.
  */
 
 import { refreshReliefSource } from '../../sources/mapSources'
@@ -17,15 +17,15 @@ import type { PipelineContext } from '../pipelineContext'
 import type { StartupBar } from '../startupBar'
 
 /**
- * Bring the map up **behind the splash, which stays until the first map is wholly laid** (the dev, 2026-11-08: *"as long
+ * Bring the map up **behind the loading screen, which stays until the first map is wholly laid** (the dev, 2026-11-08: *"as long
  * as the first map is not loaded, 1100 by default, the splash stays, with the bar taking stock of the progress"* — the
  * screens of Claude Design): the relief, the texture, the sheet and its decor, then the year, its names and the events,
- * each told on the one bar before it runs; then the splash goes, on the whole map. The bare relief never shows alone.
+ * each told on the one bar before it runs; then the loading screen goes, on the whole map. The bare relief never shows alone.
  *
  * Two bakes and not one stays the dev's call of 2026-10-29: the bare terrain first, the year's fills laid over it.
  * @param context - the pipeline's world
  * @param content - the events loading beside the startup, settled once they are pinned or told failed
- * @returns once the map is on screen and the splash gone — or once a failure is told, the splash kept over it
+ * @returns once the map is on screen and the loading screen gone — or once a failure is told, the loading screen kept over it
  */
 export async function startup(context: PipelineContext, content: Promise<void>): Promise<void> {
   const { ui, translate } = context
@@ -39,21 +39,21 @@ export async function startup(context: PipelineContext, content: Promise<void>):
     if (!(await bringTheRelief(context, bar, year))) return
     await bringTheYear(context, content, bar)
     if (context.isDisposed()) return
-    // The bar full on screen, then the splash goes on the whole map.
+    // The bar full on screen, then the loading screen goes on the whole map.
     await context.afterPaint()
   } finally {
     ui.progress.end()
   }
   if (context.isDisposed()) return
-  ui.dismissSplash()
+  ui.dismissLoadingScreen()
 }
 
 /**
- * The relief, the mask, the bare terrain and the sheet with its decor — the map's ground, built behind the splash.
+ * The relief, the mask, the bare terrain and the sheet with its decor — the map's ground, built behind the loading screen.
  * @param context - the pipeline's world
  * @param bar - the startup's bar
  * @param year - the year asked, for the measures' names
- * @returns whether the ground is in; `false` when torn down or when the relief failed — told, the splash kept
+ * @returns whether the ground is in; `false` when torn down or when the relief failed — told, the loading screen kept
  */
 async function bringTheRelief(
   context: PipelineContext,

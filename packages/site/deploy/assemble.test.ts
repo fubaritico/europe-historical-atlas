@@ -53,6 +53,9 @@ function directive(policy: string, name: string): string | undefined {
   return policy.split('; ').find((part) => part.startsWith(`${name} `))
 }
 
+/** The atlas's built page: its inline script, the one that draws the loading screen's pictures (ATLAS-523). */
+const ATLAS_PAGE = '<html><body><script>draw()</script>map</body></html>'
+
 describe('assemble', () => {
   let work = ''
 
@@ -79,7 +82,7 @@ describe('assemble', () => {
     writeFileSync(join(siteBuild, '__spa-fallback.html'), '<script>fallback()</script>')
     writeFileSync(join(siteBuild, 'assets', 'root.js'), '')
     writeFileSync(join(siteBuild, 'assets', 'stray.html'), '<script>never()</script>')
-    writeFileSync(join(atlasBuild, 'index.html'), '<html>map</html>')
+    writeFileSync(join(atlasBuild, 'index.html'), ATLAS_PAGE)
     writeFileSync(join(atlasBuild, 'assets', 'main.js'), '')
     const atlasHeaders = join(work, 'headers')
     writeFileSync(atlasHeaders, ATLAS)
@@ -89,14 +92,16 @@ describe('assemble', () => {
   describe('happy path', () => {
     it('lays the site at the root and the atlas under /atlas, with _headers and no _redirects', () => {
       const paths = builds()
-      expect(assemble(paths)).toBe(3)
+      expect(assemble(paths)).toBe(4)
       expect(readFileSync(join(paths.out, 'index.html'), 'utf8')).toBe(PAGE)
-      expect(readFileSync(join(paths.out, 'atlas', 'index.html'), 'utf8')).toBe('<html>map</html>')
+      expect(readFileSync(join(paths.out, 'atlas', 'index.html'), 'utf8')).toBe(ATLAS_PAGE)
       expect(existsSync(join(paths.out, 'atlas', 'assets', 'main.js'))).toBe(true)
       expect(existsSync(join(paths.out, '_redirects'))).toBe(false)
       const headers = readFileSync(join(paths.out, '_headers'), 'utf8')
       expect(headers).toContain('/atlas/heightmaps/*')
       expect(headers).toContain(sourceOf('window.__reactRouterContext = {"basename":"/"};'))
+      // The atlas's own inline script — the loading screen's draw (ATLAS-523) — allowed by its hash too.
+      expect(headers).toContain(sourceOf('draw()'))
     })
 
     it('hashes a page’s inline scripts as a browser does, and leaves its own files to self', () => {

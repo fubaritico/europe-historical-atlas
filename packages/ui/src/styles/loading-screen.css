@@ -1,0 +1,166 @@
+/*
+ * The atlas's loading screen (ATLAS-523, `components/LoadingScreen`, Claude Design's plate 1a): the pictures above, the
+ * pages' title band across, the Λ and the first map's progress below. Its hooks:
+ *   .atlas-loading-screen              the screen, over the map and the interface; `.is-leaving` while it fades out
+ *   .atlas-loading-screen__pictures    the pictures' space and its backdrop — a darker parchment, moiré (the dev, 2026-12-03)
+ *   .atlas-loading-screen__picture     one picture, cropped on its focus; `.is-shown` the one faded in
+ *   .atlas-loading-screen__credit      the credit of the picture shown, in its corner
+ *   .atlas-loading-screen__progress    the Λ, the step, the bar, the percentage (`.atlas-loading__…`, `interface.css`), on white
+ *   .atlas-loading-screen__logo        the Λ, 56 px, turning without rest
+ *
+ * Its fade out lasts `--atlas-loading-screen-fade`, handed by the component from `SCREEN_FADE_MS`, the time after which
+ * it unmounts the screen — one number for both.
+ */
+
+/* The screen drawn into the page (`atlas/bake/loadingShell.tsx`), hidden by the page until this sheet is there. */
+#atlas-loading-shell.atlas-interface {
+  visibility: visible;
+}
+
+.atlas-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5; /* over the site's bar and the century (`site.css`, `interface.css`); under the map's notices (z 30) */
+  display: flex;
+  flex-direction: column;
+  background: var(--atlas-page-surface);
+  color: var(--atlas-ink);
+  pointer-events: auto; /* the map under it is not there yet: nothing reaches it */
+  opacity: 1;
+  transition: opacity var(--atlas-loading-screen-fade, 0ms) ease-out;
+}
+
+.atlas-loading-screen.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* — the pictures — */
+
+.atlas-loading-screen__pictures {
+  position: relative;
+  flex: 0 0 50vh;
+  min-height: 260px;
+  overflow: hidden;
+
+  /*
+   * The backdrop (the dev, 2026-12-03: « un parchemin … un marron un peu plus foncé … pas la même couleur partout … un
+   * léger dégradé … un peu moiré »): a brown parchment, lit unevenly by two soft patches, under a faint watered weave of
+   * fine rings — what shows while a picture arrives, and in its place when none can be shown.
+   */
+  background:
+    radial-gradient(ellipse at 28% 35%, var(--atlas-backdrop-light), transparent 60%),
+    radial-gradient(ellipse at 78% 70%, var(--atlas-backdrop-shade), transparent 55%),
+    repeating-radial-gradient(
+      ellipse at 50% 130%,
+      var(--atlas-backdrop-weave) 0 1px,
+      transparent 1px 6px
+    ),
+    repeating-radial-gradient(
+      ellipse at 46% 128%,
+      var(--atlas-backdrop-weave) 0 1px,
+      transparent 1px 6px
+    ),
+    linear-gradient(
+      160deg,
+      var(--atlas-backdrop-top),
+      var(--atlas-backdrop-middle) 55%,
+      var(--atlas-backdrop-bottom)
+    );
+}
+
+.atlas-loading-screen__picture {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1200ms ease-in-out;
+}
+
+.atlas-loading-screen__picture.is-shown {
+  opacity: 1;
+}
+
+.atlas-loading-screen__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* fills the space, cropped around `object-position`, the picture's focus */
+}
+
+/* On a dark chip, so it reads over any picture, a light map as a dark portrait (review A11Y-003). */
+.atlas-loading-screen__credit {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgb(36 19 10 / 72%);
+  color: var(--atlas-cream);
+  font: italic 400 13px/1.3 var(--atlas-font-title);
+}
+
+/*
+ * — the band: the pages' own (`TitleBand`), measured to lot B's loading screen (planche `MainB`, plates 1a and 31 in B,
+ * the dev, 2026-12-03: « ça doit avoir le même aspect ») — the title in cream on the dark strip between its two double
+ * rules, the frieze 10 px under them. The white between the two parts is the dev's (same day: « je valide la séparation
+ * blanche »), not the plate's parchment. —
+ */
+
+.atlas-loading-screen .atlas-title-band {
+  position: static;
+}
+
+.atlas-loading-screen .atlas-title-band__strip {
+  padding: 4px 0;
+}
+
+.atlas-loading-screen .atlas-title-band__title {
+  margin: 14px 16px;
+  font-size: clamp(20px, 2.6vw, 38px);
+}
+
+.atlas-loading-screen .atlas-title-band__decor {
+  margin-top: 10px;
+}
+
+/* — the Λ and the progress, on white (lot B: « la zone de la barre en blanc », a Λ of 56 px above the bar) — */
+
+.atlas-loading-screen__progress {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 24px 16px;
+  background: var(--atlas-page-surface);
+}
+
+.atlas-loading-screen__logo {
+  --atlas-logo-size: 56px;
+  --atlas-logo-letter: 30px;
+
+  margin-bottom: 22px;
+}
+
+/* The bar as wide as the plate's, 520 px or 70 % of the screen, and the room of its two ornaments either side. */
+.atlas-loading-screen__progress .atlas-loading {
+  width: calc(min(520px, 70%) + 80px);
+  max-width: none;
+}
+
+.atlas-loading-screen__progress .atlas-loading__label {
+  margin: 0;
+}
+
+.atlas-loading-screen__progress .atlas-loading__track {
+  margin: 12px auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-loading-screen,
+  .atlas-loading-screen__picture {
+    transition: none;
+  }
+}

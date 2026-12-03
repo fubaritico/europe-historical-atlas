@@ -1,7 +1,8 @@
 /*
  * The atlas's logo (`components/AtlasLogo`): its Λ in a domed medallion, moved out of the frame's sheet on 2026-12-01 so
  * that any piece of the interface can show it — the frame's top edge, the loading box. Its hooks:
- *   .atlas-logo                the medallion; `.sombre` or `.clair`, `.anneau`, `.grand`, `.anime`
+ *   .atlas-logo                the medallion; `.sombre` or `.clair`, `.anneau`, `.grand`, `.anime`, `.tourne`;
+ *                              `.pastille`, lot B's own flat Λ
  *   .atlas-logo__letter        the Λ, which turns when `.anime`
  */
 
@@ -75,16 +76,51 @@
 }
 
 /*
- * Animated (the dev, 2026-12-01: « le lambda doit tourner sur lui-même avec une légère inertie »): the Λ turns once on
- * its upright axis, as a medal does — slow to start, slow to stop —, then rests before the next turn. Still for a reader
- * who asked for less motion.
+ * Lot B's own Λ (`.pastille`, its `.lam` in planche `MainB`, the loading screen's — the dev, 2026-12-03: « exactement
+ * pareil que sur la maquette »): a flat dark round, lit high, a dark rule then a cream one inside its edge, a soft shadow
+ * under it, the letter heavier — none of the medallion's parchment, outer ring or dome. Its size stays the caller's.
+ */
+.atlas-logo.pastille {
+  background: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule),
+    0 2px 6px rgb(20 10 4 / 45%);
+  color: var(--atlas-cream);
+  font-weight: 600;
+}
+
+/*
+ * Animated, two motions (`AtlasLogo`'s `motion`), each lasting `--atlas-logo-turn` a turn (its `turnSeconds`). The medal
+ * (the dev, 2026-12-01: « le lambda doit tourner sur lui-même avec une légère inertie »): the Λ turns once on its upright
+ * axis — slow to start, slow to stop —, then rests before the next turn. The spin (`.tourne`, the dev, 2026-12-03: « il
+ * doit tourner tout le temps »): it turns without a rest, at an even pace. Still for a reader who asked for less motion.
  */
 .atlas-logo__letter {
   display: inline-block;
 }
 
 .atlas-logo.anime .atlas-logo__letter {
-  animation: atlas-logo-turn 3.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation: atlas-logo-turn var(--atlas-logo-turn, 3.2s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.atlas-logo.anime.tourne .atlas-logo__letter {
+  animation: atlas-logo-spin var(--atlas-logo-turn, 2.4s) linear infinite;
+}
+
+@keyframes atlas-logo-spin {
+  from {
+    transform: perspective(120px) rotateY(0);
+  }
+
+  to {
+    transform: perspective(120px) rotateY(360deg);
+  }
 }
 
 @keyframes atlas-logo-turn {
@@ -99,7 +135,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atlas-logo.anime .atlas-logo__letter {
+  .atlas-logo.anime .atlas-logo__letter,
+  .atlas-logo.anime.tourne .atlas-logo__letter {
     animation: none;
   }
 }

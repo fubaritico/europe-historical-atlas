@@ -168,11 +168,11 @@ export function createMapPipeline(deps: MapPipelineDeps): MapPipeline {
   return {
     async start(): Promise<void> {
       // The rivers and the events load on their own, beside the startup; the startup waits for the events before the
-      // splash goes, the rivers never.
+      // loading screen goes, the rivers never.
       loadRivers(context)
       const content = loadContent(context, context.assets.content)
       await startup(context, content).catch((error: unknown) => {
-        // Told as the relief, the splash kept under the message — true of a relief that failed; since the splash stays
+        // Told as the relief, the loading screen kept under the message — true of a relief that failed; since the loading screen stays
         // until the whole map (ATLAS-333), an unexpected throw after the relief is told the same way, wrongly. The error
         // screen of ATLAS-394 replaces this (rules/error-handling.md, « a whole map or an error screen »).
         deps.ui.reportAssetFailure('heightmap', error)

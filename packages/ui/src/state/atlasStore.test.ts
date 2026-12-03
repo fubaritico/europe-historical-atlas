@@ -110,6 +110,27 @@ describe('createAtlasStore', () => {
     })
   })
 
+  describe('the opening of the atlas (ATLAS-523)', () => {
+    it('opens on its loading screen, with no picture yet, and leaves it once the first map is laid', () => {
+      const store = createAtlasStore()
+      expect(store.getState().opening).toBe(true)
+      expect(store.getState().pictures).toEqual([])
+      store.getState().opened()
+      expect(store.getState().opening).toBe(false)
+    })
+
+    it('keeps the pictures drawn for the visit, in their order, as a copy', () => {
+      const store = createAtlasStore()
+      const pictures = [
+        { id: 'a', avif: 'a.avif 800w', webp: 'a.webp 800w', src: 'a.webp', position: '50% 50%' },
+        { id: 'b', avif: 'b.avif 800w', webp: 'b.webp 800w', src: 'b.webp', position: '30% 40%' },
+      ]
+      store.getState().picturesDrawn(pictures)
+      pictures.pop()
+      expect(store.getState().pictures.map((picture) => picture.id)).toEqual(['a', 'b'])
+    })
+  })
+
   describe('edge cases', () => {
     it('lets a request overtaken by a newer one settle nothing — the newer settles for itself', () => {
       const store = createAtlasStore()

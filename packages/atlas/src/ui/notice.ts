@@ -78,7 +78,7 @@ export function buildNoticeBoardElement(): HTMLElement {
     'flex-direction:column',
     'gap:10px',
     'max-width:min(560px, calc(100vw - 32px))',
-    'z-index:30', // above the splash: a relief that never arrives must be explained *on* the splash
+    'z-index:30', // above the loading screen: a relief that never arrives must be explained *on* the loading screen
     'pointer-events:none', // the board is a container; only its buttons take clicks
   ].join(';')
   return element

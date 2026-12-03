@@ -1,13 +1,23 @@
 import { act } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import { createAtlasStore, interfaceSideOf } from '@europe-historical-atlas/ui/state/atlasStore'
 
 import { mountInterface } from './mountInterface'
 
+beforeEach(() => {
+  // The loading screen reads the reader's motion setting (ATLAS-523); jsdom has no `matchMedia`.
+  vi.stubGlobal('matchMedia', () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }))
+})
+
 afterEach(() => {
   document.body.replaceChildren()
+  vi.unstubAllGlobals()
 })
 
 /**
@@ -47,6 +57,62 @@ describe('mountInterface', () => {
       // The site's bar, on the page « Atlas » (ATLAS-614).
       const bar = root?.querySelector('nav[aria-label="Site"]')
       expect(bar?.querySelector('[aria-current="page"]')?.textContent).toBe('Atlas')
+    })
+
+    it('takes the page’s own loading screen off once its own is drawn, never before', () => {
+      const shell = document.createElement('div')
+      shell.id = 'atlas-loading-shell'
+      document.body.append(shell)
+      const store = createAtlasStore()
+      act(() => {
+        mountInterface(document.body, {
+          side: interfaceSideOf(store),
+          locale: createLocaleStore('fr'),
+          shell,
+        })
+      })
+      expect(shell.isConnected).toBe(false)
+      expect(document.querySelector('.atlas-interface-root .atlas-loading-screen')).toBeTruthy()
+    })
+
+    it('makes the interface under the loading screen inert until the atlas is open (review A11Y-001)', () => {
+      const store = createAtlasStore()
+      const faces: ReturnType<typeof mountInterface>[] = []
+      act(() => {
+        faces.push(
+          mountInterface(document.body, {
+            side: interfaceSideOf(store),
+            locale: createLocaleStore('fr'),
+          })
+        )
+      })
+      const rows = ['top', 'centre', 'bottom'].map((row) =>
+        document.querySelector(`.atlas-interface__${row}`)
+      )
+      expect(rows.map((row) => row?.hasAttribute('inert'))).toEqual([true, true, true])
+      expect(document.querySelector('.atlas-loading-screen')?.closest('[inert]')).toBeNull()
+      act(() => {
+        store.getState().opened()
+      })
+      expect(rows.map((row) => row?.hasAttribute('inert'))).toEqual([false, false, false])
+      // Taken down before the screen's fade ends, as at a hot reload: no timer left behind.
+      faces.forEach((face) => {
+        face.dispose()
+      })
+    })
+
+    it('lays the loading screen over it from the first moment, until the atlas is open (ATLAS-523)', () => {
+      vi.useFakeTimers()
+      const { store } = mounted()
+      expect(document.querySelector('.atlas-loading-screen')).toBeTruthy()
+      act(() => {
+        store.getState().opened()
+      })
+      act(() => {
+        vi.runAllTimers()
+      })
+      expect(document.querySelector('.atlas-loading-screen')).toBeNull()
+      vi.useRealTimers()
     })
   })
 

@@ -1,6 +1,9 @@
+import { useStore } from 'zustand'
+
 import { AnchorLink } from '../AnchorLink'
 import { CenturySelector } from '../CenturySelector'
 import { LoadingBar } from '../LoadingBar'
+import { LoadingScreen } from '../LoadingScreen'
 import { SiteNav } from '../SiteNav'
 
 import type { InterfaceSide } from '../../state/atlasStore'
@@ -20,6 +23,8 @@ export interface AtlasInterfaceProps {
  * below, pushing the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
  * 2026-11-29: « au milieu, dans un cartouche »). **The top row** holds the site's bar, centred (ATLAS-614, the dev,
  * 2026-12-01), on the page « Atlas »; its menu, folded, with a veil over the map (the dev, 2026-12-02). The button bar comes with ATLAS-521.
+ * **The loading screen** (ATLAS-523) lies over all of it until the first map is laid — and all of it is `inert` meanwhile
+ * (review A11Y-001): a key or a screen reader never reaches a control the screen hides.
  *
  * The layer lets the pointer through to the map where it holds nothing (`interface.css`), so the canvas keeps its
  * gestures under the interface's empty space.
@@ -28,18 +33,22 @@ export interface AtlasInterfaceProps {
  * @returns the interface
  */
 export function AtlasInterface({ side }: AtlasInterfaceProps) {
+  // Store
+  const opening = useStore(side.facts, (state) => state.opening)
+
   // Render
   return (
     <div className="atlas-interface">
-      <div className="atlas-interface__top">
+      <div className="atlas-interface__top" inert={opening}>
         <SiteNav current="atlas" link={AnchorLink} veil />
       </div>
-      <div className="atlas-interface__centre">
+      <div className="atlas-interface__centre" inert={opening}>
         <LoadingBar side={side} />
       </div>
-      <div className="atlas-interface__bottom">
+      <div className="atlas-interface__bottom" inert={opening}>
         <CenturySelector side={side} place="bottom" />
       </div>
+      <LoadingScreen side={side} />
     </div>
   )
 }

@@ -44,7 +44,10 @@ describe.each(['atlas.json', 'cartographer.json'])('the committed %s', (name) =>
 
 // CMS-223: the two files are one export — the atlas's is the Cartographer's without the cities the atlas does not
 // show. Committed apart, the map and the Cartographer would disagree on a city.
-describe('the two committed files', () => {
+// Two whole reads of the export, which grows with every zone of the historian's (6 s alone on 2026-12-03, past the
+// default 5 s once the commit hook runs the eight packages side by side — REPO-260): its own time, not a red gate on
+// correct data.
+describe('the two committed files', { timeout: 30_000 }, () => {
   it('are of one export: the atlas’s file is what the split makes of the Cartographer’s', () => {
     const whole = contentFileSchema.parse(committed('cartographer.json'))
     const atlas = contentFileSchema.parse(committed('atlas.json'))

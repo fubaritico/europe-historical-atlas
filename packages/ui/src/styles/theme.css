@@ -36,6 +36,12 @@
   --atlas-band-dark: #24130a; /* a dark band of the site: a page's title, the foot (same theme) */
   --atlas-foot-text: #ffffff; /* the foot's words and links, white on its dark body (the dev, 2026-12-03) */
   --atlas-band-paper: #ded1b2; /* the parchment a band's rules and frieze lie on, the plates' middle (same theme) */
+  --atlas-backdrop-top: #7d5f40; /* the loading screen's backdrop where no picture shows: a darker parchment, top to bottom (the dev, 2026-12-03) */
+  --atlas-backdrop-middle: #66492f;
+  --atlas-backdrop-bottom: #74573a;
+  --atlas-backdrop-light: rgb(240 222 184 / 22%); /* its lit patch */
+  --atlas-backdrop-shade: rgb(36 19 10 / 28%); /* its shaded patch */
+  --atlas-backdrop-weave: rgb(36 19 10 / 7%); /* the rings of its watered weave */
   --atlas-site-header-top: 14px; /* the room above the site's bar on a page */
   --atlas-site-bar-height: 54px; /* the site's bar unfolded, its outline aside; folded, `page.css` says 50 */
   --atlas-site-stuck-height: 180px; /* what the bar and the title band cover while stuck, and a breath: a focused link is scrolled below it */

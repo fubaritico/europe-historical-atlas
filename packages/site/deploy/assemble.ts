@@ -164,7 +164,7 @@ export function defaultPaths(root: string): AssemblyPaths {
  * @param paths.atlasBuild
  * @param paths.atlasHeaders
  * @param paths.out
- * @returns the number of the site's HTML files whose inline scripts the policy allows
+ * @returns the number of HTML files — the site's and the atlas's page — whose inline scripts the policy allows
  */
 export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyPaths): number {
   for (const input of [siteBuild, atlasBuild, atlasHeaders]) {
@@ -175,7 +175,12 @@ export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyP
   rmSync(out, { recursive: true, force: true })
   cpSync(siteBuild, out, { recursive: true })
   cpSync(atlasBuild, join(out, ATLAS_PATH), { recursive: true })
-  const pages = readSiteHtml(siteBuild)
+  // The atlas's page has its inline script too since ATLAS-523 — the one that draws the loading screen's pictures and
+  // preloads the first (`packages/atlas/bake/loadingShell.tsx`): allowed by its hash like the site's.
+  const pages = [
+    ...readSiteHtml(siteBuild),
+    { file: 'atlas/index.html', html: readFileSync(join(atlasBuild, 'index.html'), 'utf8') },
+  ]
   writeFileSync(join(out, '_headers'), headersFile(readFileSync(atlasHeaders, 'utf8'), pages))
   return pages.length
 }

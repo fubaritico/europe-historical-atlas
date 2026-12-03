@@ -1,6 +1,10 @@
 import { userEvent, within } from 'storybook/test'
 
+import { AtlasInterface } from '@europe-historical-atlas/ui/components/AtlasInterface'
+
+import { atlasSide } from '../support/atlasSide'
 import { INTERFACE_ARGS, INTERFACE_ARG_TYPES, renderInterface } from '../support/interfaceStory'
+import { LOADING_PICTURES } from '../support/loadingPictures'
 
 import type { InterfaceArgs } from '../support/interfaceStory'
 import type { Meta, StoryObj } from '@storybook/react-vite'
@@ -29,6 +33,22 @@ export const Screen: Story = {}
 
 /** The screen while the next century's map is made. */
 export const WhileLoading: Story = { args: { loading: true, percent: 55 } }
+
+/** The atlas opening (ATLAS-523): its loading screen over everything, the first map at its borders. */
+export const Opening: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+      <AtlasInterface
+        side={atlasSide({
+          opening: true,
+          pictures: LOADING_PICTURES,
+          loading: { label: 'Tracé des frontières…', percent: 58 },
+        })}
+      />
+    </div>
+  ),
+}
 
 /** The screen at a phone's width, the site's menu open over a veil (plate 22) — what the folded Λ opens. */
 export const PhoneMenuOpen: Story = {

@@ -115,14 +115,8 @@ export function shelvingLayers(layers: MapLayers, sources: MapPipelineDeps['sour
  */
 export function fakeUi(): MapUi {
   return {
-    progress: {
-      element: document.createElement('div'),
-      begin: vi.fn(),
-      report: vi.fn(),
-      end: vi.fn(),
-      dispose: vi.fn(),
-    },
-    dismissSplash: vi.fn(),
+    progress: { begin: vi.fn(), report: vi.fn(), end: vi.fn() },
+    dismissLoadingScreen: vi.fn(),
     reportAssetFailure: vi.fn(),
     dispose: vi.fn(),
   }
