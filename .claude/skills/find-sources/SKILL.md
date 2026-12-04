@@ -33,6 +33,15 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
   effectively holds the place and takes its revenues** (de facto — the map's chain follows it) and **to whom homage is
   owed** (de jure). A de jure lord who differs is its own line in the note, with its work and page, never the map's
   suzerain (Normandy in 1200: held by John, homage to Philip Augustus at Le Goulet).
+- **Never ask the suzerain of a person: ask it of each title** (the dev, 2026-12-04, on Poland: _"each title must be
+  studied as a separate branch, even held by the same person, since the hierarchical chain prevails"_ — the de jure /
+  de facto of Crusader Kings, his reference). A bond read for one title never serves another of the same man
+  (Wenceslas II in 1300: his homage for Bohemia had been copied onto Poland). And **three bonds are never confused**:
+  an **alliance, a marriage or a policy** is no link at all (Władysław Herman in 1100, « appeasing the Empire », had
+  been entered as « overlordship »); a **homage or a tribute alone** is the de jure line of the note, never the map's
+  suzerain (_"paying homage does not mean being a vassal in fact; technically maybe, but in fact, what happens?"_); an
+  **effective subjection** is the link — and it needs one fact read in a work: the suzerain takes the taxes, calls the
+  host, judges, or invests the successor. The entry checks it by script (`enter-in-cms/scripts/chain_check.py`).
 
 ## The run
 
