@@ -4,6 +4,20 @@ Sessions moved out of `completed.md` so the auto-loaded context stays under its 
 
 
 
+### 2026-12-04 (jour) — l'historien : la carte synchronisée avec le CMS, une seule source de vérité (CARTO-572)
+
+Deux plages : 07:58 → 12:30 et 14:07 → 16:23 (6 h 48, la machine partagée avec le codeur).
+
+- **Sa décision** : la base est la seule source de vérité, dès le départ, dans le Cartographe comme dans l'atlas.
+  `sync_with_cms.py` remplace `align_suzerains.py`, obligatoire dans la chaîne : 1300 (78 pays liés, 336 suzerains
+  corrigés), 1200 (68, 72) ; la 1100 attend son regard. **Indexé, pas commité** (contrôle refusé, machine saturée).
+- **Ses retours sur la 1300 en ligne** expliqués : l'Empire défait par un suzerain perdu (faute d'outil, corrigée), la
+  Pologne sous l'Empire (erreur de saisie de chaîne, à corriger dans la base).
+- **La compression des points** : outil de comparaison sur Acer, essai non abouti ; son idée des tuiles sur ATLAS-598.
+- **Mes fautes** : une décision « gratuit / payant » sur GISCO qu'il n'avait pas prise ; « un point sur 13 » dit sans
+  lire l'outil ; une sortie avalée par `| tail` 48 min ; l'atlas lancé attaché à ma session, coupé deux fois ; un `grep`
+  d'agent oublié 12 h ; Qdrant à 560 % deux jours, dit arrêté ; un commentaire posté sur le mauvais ticket (EHA-584).
+
 ### 2026-12-03 → 04 (nuit) — l'historien : la 1100 du Levant corrigée, la 1300 redessinée depuis une carte vierge (CARTO-572)
 
 Deux plages : 21:00 → 05:59 du 03/12 et 07:58 → 10:46 du 04/12 (11 h 47).
