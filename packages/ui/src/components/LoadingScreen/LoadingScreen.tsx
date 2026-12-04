@@ -6,11 +6,11 @@ import { AtlasLogo } from '../AtlasLogo'
 import { LoadingProgress } from '../LoadingProgress'
 import { TitleBand } from '../TitleBand'
 
-import { usePictureTurn } from './hooks/usePictureTurn'
+import { useHeroTurn } from './hooks/useHeroTurn'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { SCREEN_FADE_MS, useScreenLeaving } from './hooks/useScreenLeaving'
 import { LOADING_SCREEN_MESSAGES } from './i18n'
-import { LoadingPictures } from './internal/LoadingPictures'
+import { Heroes } from './internal/Heroes'
 
 import type { InterfaceSide } from '../../state/atlasStore'
 import type { CSSProperties } from 'react'
@@ -20,14 +20,14 @@ const DRAWN_TITLE = 'Europe Historicλl λtlλs'
 
 /** What the screen needs. */
 export interface LoadingScreenProps {
-  /** The store, read for the opening, its pictures and the first map's progress. */
+  /** The store, read for the opening, its pictures, its first hero and the first map's progress. */
   side: InterfaceSide
 }
 
 /**
  * The atlas's loading screen (ATLAS-523, Claude Design's plate 1a; the dev, 2026-12-03: « le même bandeau de titre
- * que les pages, le logo animé du lambda et la barre de chargement »): the pictures drawn for this visit in turn above
- * (`LoadingPictures`), the pages' title band across, then the atlas's Λ turning and the first map's progress. Up from
+ * que les pages, le logo animé du lambda et la barre de chargement »): this visit's heroes in turn above (`Heroes`,
+ * ATLAS-626), the pages' title band across, then the atlas's Λ turning and the first map's progress. Up from
  * the page's first moment, over the map and the interface, until the map is wholly laid — then it fades out and is
  * gone. A failure meanwhile is said over it, by the map's notices, and it stays (`rules/error-handling.md`: never a
  * half-made map).
@@ -41,6 +41,7 @@ export function LoadingScreen({ side }: Readonly<LoadingScreenProps>) {
   // Store
   const opening = useStore(side.facts, (state) => state.opening)
   const pictures = useStore(side.facts, (state) => state.pictures)
+  const firstHero = useStore(side.facts, (state) => state.firstHero)
   const loading = useStore(side.facts, (state) => state.loading)
 
   // Context
@@ -48,7 +49,7 @@ export function LoadingScreen({ side }: Readonly<LoadingScreenProps>) {
   const still = useReducedMotion()
 
   // State
-  const shown = usePictureTurn(pictures.length, still)
+  const { heroes, visit, shown, settled } = useHeroTurn(pictures, firstHero, still)
   const phase = useScreenLeaving(opening, still)
 
   // Render
@@ -61,7 +62,7 @@ export function LoadingScreen({ side }: Readonly<LoadingScreenProps>) {
       // How long it fades out, handed to the stylesheet: the same time after which it is unmounted.
       style={{ '--atlas-loading-screen-fade': `${String(SCREEN_FADE_MS)}ms` } as CSSProperties}
     >
-      <LoadingPictures pictures={pictures} shown={shown} />
+      <Heroes key={visit} heroes={heroes} shown={shown} pictures={pictures} onSettled={settled} />
       <TitleBand title={t('title')} lettering={DRAWN_TITLE} />
       <div className="atlas-loading-screen__progress">
         <AtlasLogo

@@ -2,9 +2,10 @@
  * The atlas's loading screen (ATLAS-523, `components/LoadingScreen`, Claude Design's plate 1a): the pictures above, the
  * pages' title band across, the Λ and the first map's progress below. Its hooks:
  *   .atlas-loading-screen              the screen, over the map and the interface; `.is-leaving` while it fades out
- *   .atlas-loading-screen__pictures    the pictures' space and its backdrop — a darker parchment, moiré (the dev, 2026-12-03)
- *   .atlas-loading-screen__picture     one picture, cropped on its focus; `.is-shown` the one faded in
- *   .atlas-loading-screen__credit      the credit of the picture shown, in its corner
+ *   .atlas-loading-screen__pictures    the heroes' space and its backdrop — a darker parchment, moiré (the dev, 2026-12-03)
+ *   .atlas-loading-screen__hero        one hero (ATLAS-626); `.is-shown` the one faded in, `.is-sepia` its tone
+ *   .atlas-loading-screen__fragment    one fragment of a hero, placed, turned and faded by its template (inline)
+ *   .atlas-loading-screen__credit      the credit of the portrait shown, in its corner
  *   .atlas-loading-screen__progress    the Λ, the step, the bar, the percentage (`.atlas-loading__…`, `interface.css`), on white
  *   .atlas-loading-screen__logo        the Λ, 56 px, turning without rest
  *
@@ -69,27 +70,48 @@
     );
 }
 
-.atlas-loading-screen__picture {
+/*
+ * A hero: laid at once, so its files are fetched while the one before is shown, and faded in when its turn comes —
+ * **over** the one before, which stays whole until it is covered, then goes (review QUAL-003): faded across each other,
+ * two heroes at one half would let the parchment show between them.
+ */
+.atlas-loading-screen__hero {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   opacity: 0;
+  transition: opacity 0ms linear 1200ms;
+}
+
+.atlas-loading-screen__hero.is-shown {
+  z-index: 1;
+  opacity: 1;
   transition: opacity 1200ms ease-in-out;
 }
 
-.atlas-loading-screen__picture.is-shown {
-  opacity: 1;
+/* Lot B's tone (`MainB`, `.hero .a`, `.hero .c`): the pictures aged together, one sepia over the whole hero. */
+.atlas-loading-screen__hero.is-sepia {
+  filter: sepia(0.75) saturate(0.55);
 }
 
-.atlas-loading-screen__picture img {
+/* Its place, enlargement, turn and fade are its template's, written inline (`HeroFragment`). */
+.atlas-loading-screen__fragment {
+  position: absolute;
+  display: block;
+  transform-origin: center;
+}
+
+.atlas-loading-screen__fragment img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover; /* fills the space, cropped around `object-position`, the picture's focus */
+  object-fit: cover; /* fills its place, cropped around `object-position`, the picture's focus */
 }
 
 /* On a dark chip, so it reads over any picture, a light map as a dark portrait (review A11Y-003). */
 .atlas-loading-screen__credit {
   position: absolute;
+  z-index: 2; /* over the hero shown, which is lifted over the one before (`.is-shown`) */
   right: 16px;
   bottom: 10px;
   margin: 0;
@@ -160,7 +182,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atlas-loading-screen,
-  .atlas-loading-screen__picture {
+  .atlas-loading-screen__hero,
+  .atlas-loading-screen__hero.is-shown {
     transition: none;
   }
 }

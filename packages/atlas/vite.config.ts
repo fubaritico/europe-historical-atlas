@@ -5,7 +5,7 @@ import { defineConfig } from 'vite'
 
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
-import { loadingShell } from './bake/loadingShell'
+import { loadingShell, loadingShellSheets } from './bake/loadingShell'
 import { namesBake } from './bake/namesBake'
 import { overlapsBake } from './bake/overlapsBake'
 import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
@@ -61,6 +61,8 @@ export default defineConfig({
       manifest: here('./public/images/interstitial/manifest.json'),
       folder: `${ATLAS_BASE}images/interstitial/`,
     }),
+    // On the dev server, the screen's sheets by a module script of their own, laid before Vite rewrites its import.
+    loadingShellSheets(),
     namesBake({
       publicDir: here('./public'),
       face: here('./src/scene/political/names/face/fondamento.woff2'),

@@ -6,9 +6,10 @@ import type { PoolImage } from './interstitialPlan'
 
 /** A map's view and a portrait, credited. */
 const POOL: readonly PoolImage[] = [
-  { id: 'carte', file: 'carte.webp', focus: [0.5, 0.5] },
+  { id: 'carte', kind: 'map', file: 'carte.webp', focus: [0.5, 0.5] },
   {
     id: 'charlemagne',
+    kind: 'portrait',
     file: 'charlemagne.jpg',
     focus: [0.5, 0.3],
     credit: 'Albrecht Dürer, Charlemagne, 1512',
@@ -65,14 +66,14 @@ describe('interstitialPlan', () => {
       ['a file in a folder', { id: 'carte', file: 'sub/carte.webp' }],
       ['a name with a capital', { id: 'Carte', file: 'carte.webp' }],
     ])('refuses %s: it would become a path on disk and a word of a srcset', (_, named) => {
-      expect(() => planInterstitial([{ ...named, focus: [0.5, 0.5] }], widthOf)).toThrow(
-        /not named in small letters/
-      )
+      expect(() =>
+        planInterstitial([{ ...named, kind: 'map', focus: [0.5, 0.5] }], widthOf)
+      ).toThrow(/not named in small letters/)
     })
 
     it('refuses a focus outside the picture, as the screen would', () => {
       expect(() =>
-        planInterstitial([{ id: 'x', file: 'x.jpg', focus: [1.5, 0] }], widthOf)
+        planInterstitial([{ id: 'x', kind: 'map', file: 'x.jpg', focus: [1.5, 0] }], widthOf)
       ).toThrow()
     })
   })

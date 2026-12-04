@@ -27,6 +27,8 @@ both `sepia(.75) saturate(.55)`). **Composed at random at each visit**: never tw
 | H7  | **three heroes a visit**                                                                                                                                                               | yes                                   | the dev                                                                                                                  |
 | H8  | the portraits' sources, downscaled (2000 px on the long side), committed beside the map views so the pictures can be made again from a clone; the originals stay on Acer               | —                                     | me                                                                                                                       |
 | H9  | the credit said is the portrait's (painter, work, date); a hero of maps only has none                                                                                                  | —                                     | me                                                                                                                       |
+| H10 | ~~a portrait's box has a portrait's shape (3 × 4), fading on both sides~~ — **replaced by H11** the same day | — | me, 04/12 |
+| H11 | **a portrait is laid as a map is, never a medallion**: a wide place, lot B's fade (clear on the inner edge, whole at 40 %), its picture **cropped close on the face and the top of the chest at its source** — cut by eye from the originals on Acer, its focus on the eyes (`interstitial/pool.json`); `PORTRAIT_ASPECT` removed | yes | the dev, 04/12: « beaucoup plus zoomé … quasiment que le visage … ou le visage et le haut du torse … avec les mêmes fondus de transparence que les screenshots … c'est pas un médaillon que je veux » |
 
 ## How it is built
 
@@ -47,4 +49,11 @@ both `sepia(.75) saturate(.55)`). **Composed at random at each visit**: never tw
 
 - How many templates to start with: three (diagonal pair, three bands, a portrait over a wide map), the dev judging on
   sight in Storybook.
-- The portraits' faces are placed by eye (03/12): to correct on the first renders.
+- The portraits' faces are placed by eye (03/12); the first renders (04/12) showed the box, not the focus, cut them (H10).
+- The crops of H11 (04/12) are cut from the originals, so Napoleon and Louis XIV, painted full length, keep 1386 and
+  1153 px across their face and chest: a little under what a wide place asks on a dense screen, softened by the sepia and
+  the fade. The crops' boxes, as shares of each original (`/Volumes/Acer/atlas-historien/portraits-atlas-523/`), `x0 y0 x1
+  y1`, then the eyes: Henri VIII .18 .04 .92 .46 · .60 .21; Charles VII .22 .05 .88 .47 · .55 .27; Napoleon .30 .08 .75 .30
+  · .50 .145; Louis XIV .30 .15 .70 .38 · .47 .22; Elisabeth I .15 .02 .85 .42 · .50 .21; Charlemagne .20 .14 .80 .40 · .50
+  .26; César .14 .20 .86 .70 · .58 .38 (inside the oval); Victoria .22 .14 .64 .37 · .42 .205 — each cut, at most 2000 px
+  wide, WebP 90, by sharp.
