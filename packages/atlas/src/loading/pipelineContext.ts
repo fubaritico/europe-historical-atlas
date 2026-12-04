@@ -15,6 +15,7 @@ import type { MapSources } from '../sources/mapSources'
 import type { DevState } from '../tunables/devState'
 import type { RiverSet } from '@europe-historical-atlas/core/data/riverSource'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { MapCompute } from '@europe-historical-atlas/core/pipeline/mapCompute'
 import type { ComputeWorkerHandle } from '@europe-historical-atlas/core/pipeline/workerCompute'
 import type { LatestOnly } from '@europe-historical-atlas/core/utils/latestOnly'
@@ -31,6 +32,8 @@ export interface MapPipelineDeps {
   ui: MapUi
   /** The atlas's messages in the reader's language, for the progress captions. */
   translate: Translate<AtlasMessageKey>
+  /** The page's language — the countries' names are written in it (ATLAS-448). */
+  locale: Locale
   /**
    * Create the compute worker. Injected because naming a worker module is bundler-specific, and a module
    * that carries one can neither be unit-tested nor moved to another bundler.

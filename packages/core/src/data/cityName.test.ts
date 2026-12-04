@@ -35,12 +35,25 @@ describe('cityName', () => {
     it('writes the place’s name when the sheet names no name of the time', () => {
       expect(cityName({ place, periodName: null }, 'fr')).toBe('Ankara')
     })
+
+    it('writes the place’s English name to an English reader when it has one', () => {
+      const cologne = { ...place, name: { fr: 'Cologne', en: 'Cologne (en)' } }
+      expect(cityName({ place: cologne, periodName: null }, 'en')).toBe('Cologne (en)')
+      expect(cityName({ place: cologne, periodName: null }, 'fr')).toBe('Cologne')
+    })
   })
 
   // L3–L4: N/A — a pure reading of a checked export; a missing form is an answer, below.
   describe('edge cases', () => {
-    it('writes the place’s name for a reader whose language the name of the time has no form in', () => {
-      expect(cityName(ancyra, 'de')).toBe('Ankara')
+    // The dev, 2026-12-04: the page's language, then English, then French — the name of the time first
+    it('writes the name of the time in English for a reader whose language it has no form in', () => {
+      expect(cityName(ancyra, 'de')).toBe('Ancyra')
+    })
+
+    it('writes the French name of the time when it has no other form', () => {
+      expect(cityName({ place, periodName: [{ language: 'fr', form: 'Ancyre' }] }, 'en')).toBe(
+        'Ancyre'
+      )
     })
   })
 })

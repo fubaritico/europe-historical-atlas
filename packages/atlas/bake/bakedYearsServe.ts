@@ -1,10 +1,11 @@
 /**
- * **The dev server serves a year's baked files** (ATLAS-598) — `names.json`, `overlaps.json`, `bands.bin`, written by
+ * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `bands.bin`, written by
  * `bake:year` (`yearBake`) under `.baked/years/<year>/` — at the very paths the built site holds them, so the page
  * reads them as it does there and computes nothing.
  *
  * **Never a file older than the year it was computed from** (the dev, 2026-11-29, on the risk of a map retouched and
- * not baked again): a baked file is served only when it was written after the year's three files were last written.
+ * not baked again): a baked file is served only when it was written after the year's three files were last written —
+ * and, for the names, after the content's file, whose territories name the countries (ATLAS-448).
  * Otherwise the request falls through — the page finds no file and computes, as it always did — and the server says
  * so once per file, with the command to run. A map is never shown with the bands, the names or the overlaps of an
  * earlier version of itself.
@@ -13,8 +14,9 @@
 import { createReadStream, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { BAKED_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedBands'
-import { BAKED_NAMES_FILE } from '@europe-historical-atlas/core/pipeline/bakedNames'
+import { bakedNamesFile } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_FILE } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 
 import { YEARS_FOLDER } from './yearBake'
@@ -24,9 +26,18 @@ import type { Plugin } from 'vite'
 /** The files a year is computed from: a baked file older than any of them is stale. */
 const YEAR_SOURCES = ['registry.json', 'polities.json', 'borders.json'] as const
 
+/** The names' files, one per language of the page (ATLAS-448). */
+const NAMES_FILES: ReadonlySet<string> = new Set(LOCALES.map(bakedNamesFile))
+
+/**
+ * The content's file, which the names are also computed from: a country is written by its territory's name (ATLAS-448).
+ * From the public folder.
+ */
+const CONTENT_SOURCE = 'content/atlas.json'
+
 /** Each baked file's name and the type it is served with. */
 const BAKED_TYPES: Readonly<Record<string, string>> = {
-  [BAKED_NAMES_FILE]: 'application/json',
+  ...Object.fromEntries([...NAMES_FILES].map((file) => [file, 'application/json'])),
   [BAKED_OVERLAPS_FILE]: 'application/json',
   [BAKED_BANDS_FILE]: 'application/octet-stream',
 }
@@ -88,9 +99,12 @@ export function bakedAnswer(
   const path = resolve(folders.bakedDir, YEARS_FOLDER, String(year), name)
   const baked = mtime(path)
   if (baked === null) return { kind: 'none', why: 'missing', year }
-  const sources = YEAR_SOURCES.map((source) =>
-    mtime(resolve(folders.publicDir, YEARS_FOLDER, String(year), source))
-  )
+  const sources = [
+    ...YEAR_SOURCES.map((source) =>
+      mtime(resolve(folders.publicDir, YEARS_FOLDER, String(year), source))
+    ),
+    ...(NAMES_FILES.has(name) ? [mtime(resolve(folders.publicDir, CONTENT_SOURCE))] : []),
+  ]
   // A source that is not there is the year's own failure, said by the page: nothing baked is served for it.
   const fresh = sources.every((written) => written !== null && written <= baked)
   return fresh ? { kind: 'file', path, type } : { kind: 'none', why: 'stale', year }

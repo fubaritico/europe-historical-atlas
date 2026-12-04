@@ -11,19 +11,28 @@
 import { z } from 'zod/mini'
 
 import type { YearNames } from './yearNames'
+import type { Locale } from '../i18n/locale'
 
-/** The file's name, in a year's folder. */
-export const BAKED_NAMES_FILE = 'names.json'
+/**
+ * The file's name in a year's folder, one per language of the page (ATLAS-448): the names are written in the reader's
+ * language, so they are placed once for each.
+ * @param locale - the page's language
+ * @returns `names.fr.json`, `names.en.json`
+ */
+export function bakedNamesFile(locale: Locale): string {
+  return `names.${locale}.json`
+}
 
 /**
  * Where a year's baked names live under a folder of years — the one path the build writes and the page reads, so the
  * two cannot drift apart.
  * @param yearsBase - the folder of the years, e.g. `/years` for the page, `years` for the build's output
  * @param year - the year
+ * @param locale - the page's language
  * @returns the file's path
  */
-export function bakedNamesPath(yearsBase: string, year: number): string {
-  return `${yearsBase.replace(/\/$/, '')}/${String(year)}/${BAKED_NAMES_FILE}`
+export function bakedNamesPath(yearsBase: string, year: number, locale: Locale): string {
+  return `${yearsBase.replace(/\/$/, '')}/${String(year)}/${bakedNamesFile(locale)}`
 }
 
 /** The format's version: a file of another one is not read. */

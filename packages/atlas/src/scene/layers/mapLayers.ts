@@ -525,6 +525,7 @@ function groundOfLayers(context: LayerContext): Ground | null {
 function addBanner(context: LayerContext): BannerLayer {
   return createBannerLayer({
     sources: context.sources,
+    locale: context.locale,
     projection: context.projection,
     makeCanvas: context.makeCanvas,
     pixelRatio: context.pixelRatio,

@@ -14,15 +14,26 @@ const TITLE =
   /^(?:\p{Lu}[\p{L}'-]* )*?(?:Grand |Palatine )?(?:Kingdom|Principality|Duchy|County|Republic|Lordship|Emirate|Caliphate|Imamate|Khanate|Sultanate|Margraviate|March|Despotate|Archbishopric|Bishopric|Empire|Barony|City|Dominions|Confederacy|Land|Lands|Realm) of (?:the )?/u
 
 /**
+ * The French titles a formal name of the base opens with (ATLAS-448: the names read from the CMS are French first),
+ * in small letters or a capital, with the adjectives that may follow them before the « de » — « seigneurie épiscopale
+ * de Passau », « émirat zengide de Djézireh » — and every form of the « de » (« du Maine », « des Abodrites »,
+ * « d'Angleterre », « de la Marche »). Read on the 1,266 territories of the base (2026-12-04): « marche » is left out,
+ * « Marche de l'Est saxonne » being a name, not a title over one.
+ */
+const FRENCH_TITLE =
+  /^(?:[Gg]rand-|[Gg]rande-)?(?:[Rr]oyaume|[Pp]rincipauté|[Dd]uché|[Cc]omté|[Vv]icomté|[Mm]arquisat|[Mm]argraviat|[Ll]andgraviat|[Bb]aronnie|[Ss]eigneurie|[Rr]épublique|[Éé]mirat|[Cc]alifat|[Ii]mamat|[Kk]hanat|[Ss]ultanat|[Bb]eylicat|[Dd]espotat|[Aa]rchevêché|[Éé]vêché|[Pp]atriarcat|[Ee]mpire|[Cc]ité|[Tt]erres?)(?: \p{Ll}[\p{L}-]*)*? (?:de la |de l['’]|des |du |d['’]|de )/u
+
+/**
  * A formal name without its title — and without the dynasty or adjective before the title, which belongs to it. A name
  * with no title before an « of » — a people, « Byzantine Empire » — is short already, and stays whole. What the map
  * writes for a polity whose author entered no short name ({@link shortNameOf}).
  * @param formal - the registry's name
- * @returns « France » for « Kingdom of France », « Ifriqiya » for « Zirid Emirate of Ifriqiya », « Kievan Rus » for
- *   « Principality of the Kievan Rus »; the name itself when it has no title before an « of »
+ * @returns « France » for « Kingdom of France » and « royaume de France », « Ifriqiya » for « Zirid Emirate of
+ *   Ifriqiya », « Kievan Rus » for « Principality of the Kievan Rus », « Angleterre » for « Royaume d'Angleterre »; the
+ *   name itself when it has no title before an « of » or a « de »
  */
 export function untitledName(formal: string): string {
-  return formal.replace(TITLE, '')
+  return formal.replace(TITLE, '').replace(FRENCH_TITLE, '')
 }
 
 /**

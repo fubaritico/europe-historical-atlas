@@ -25,8 +25,16 @@ function city(id: string, showInAtlas: boolean): ContentCity {
 }
 
 const EVENT = { id: 'e1' } as ContentEvent
-// Never read by the split nor by the writer: carried as it is.
-const TERRITORY = { id: 't1' } as unknown as ContentTerritory
+/** A territory as the export reads it, whole. */
+const TERRITORY: ContentTerritory = {
+  id: 1,
+  name: 'royaume de Hongrie',
+  wikidata: 'Q171150',
+  kind: 'kingdom',
+  existsFrom: null,
+  existsTo: null,
+  names: [{ language: 'en', form: 'Kingdom of Hungary' }],
+}
 
 /** A content of one event, three cities — one shown — and one territory. */
 const CONTENT: ContentFile = {
@@ -50,8 +58,21 @@ describe('contentFiles', () => {
   })
 
   describe('variants', () => {
-    it('leaves the territories out of the atlas’s file: it never reads them', () => {
-      expect('territories' in contentFiles(CONTENT).atlas).toBe(false)
+    // ATLAS-448: a country of a map is written by its territory's name in the reader's language
+    it('gives the atlas each territory by its names alone', () => {
+      expect(contentFiles(CONTENT).atlas.territories).toEqual([
+        {
+          id: 1,
+          name: 'royaume de Hongrie',
+          wikidata: 'Q171150',
+          names: [{ language: 'en', form: 'Kingdom of Hungary' }],
+        },
+      ])
+    })
+
+    it('gives the atlas no territories from a content that has none', () => {
+      const { territories: _none, ...withoutTerritories } = CONTENT
+      expect('territories' in contentFiles(withoutTerritories).atlas).toBe(false)
     })
 
     it('keeps the version in both files', () => {
@@ -91,9 +112,11 @@ describe('contentText', () => {
 
   describe('variants', () => {
     it('leaves out the territories of a file that has none', () => {
-      const text = contentText(contentFiles(CONTENT).atlas)
+      const { territories: _none, ...withoutTerritories } = CONTENT
+      const atlas = contentFiles(withoutTerritories).atlas
+      const text = contentText(atlas)
       expect(text).not.toContain('territories')
-      expect(JSON.parse(text)).toEqual(contentFiles(CONTENT).atlas)
+      expect(JSON.parse(text)).toEqual(atlas)
     })
 
     it('writes a field it was never told of, a list one record a line and anything else as it is', () => {

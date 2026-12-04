@@ -430,6 +430,7 @@ describe('createMapLayers', () => {
     })
 
     // CMS-495: one rule with the Cartographer (`core/data/cityName`) — the layers of these tests read in English.
+    // ATLAS-448: a name of the time in French only is still written to an English reader — the fallback's last language
     it('writes a city by its name of the time in the reader’s language, and by its place’s name without one', () => {
       const { sources, layers } = build()
       sources.cities = [
@@ -444,7 +445,7 @@ describe('createMapLayers', () => {
       sources.mapDrawn = true
       NAME_STUB.mockClear()
       layers.rebuildEvents()
-      expect(NAME_STUB.mock.calls.map(([name]) => name)).toEqual(['Ancyra', 'Ankara', 'Ankara'])
+      expect(NAME_STUB.mock.calls.map(([name]) => name)).toEqual(['Ancyra', 'Ancyre', 'Ankara'])
     })
 
     it('draws the cities of a content that has no event, and frees them on the next build', () => {

@@ -183,11 +183,12 @@ describe('createMapPipeline', () => {
         assets: fakeAssets({ content: { load: () => content.promise } }),
       })
       const started = pipeline.start()
-      // Once the bar tells the events, the year and its names are in: only the events are awaited.
+      // Once the bar tells the names, the year is in: the names wait for the content's file too, whose territories
+      // name the countries (ATLAS-448) — so the content is awaited from there.
       await vi.waitFor(() => {
         expect(asMock(deps.ui.progress.report)).toHaveBeenCalledWith(
           expect.any(Number),
-          FR('phaseEvents')
+          FR('phaseNames')
         )
       })
       await flush()

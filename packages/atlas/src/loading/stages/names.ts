@@ -8,8 +8,8 @@ import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
 
 import { drawNameSheet } from '../../scene/political/names/glyphSheet'
 import { NAME_FACE_URL, NAME_FAMILY } from '../../scene/political/names/nameFace'
-import { namesKey } from '../nameCache'
-import { charactersToMeasure, writtenNames, yearNamesRequest } from '../namesRequest'
+import { yearNamesKey } from '../nameCache'
+import { charactersToMeasure, namedYear, writtenNames, yearNamesRequest } from '../namesRequest'
 
 import type { CachedNames } from '../nameCache'
 import type { NamedPolity, WrittenNames } from '../namesRequest'
@@ -56,12 +56,15 @@ export function unplacedNote(
  * with no short name entered, or with no room for its name. **A name its author hid** (« Afficher le nom » unticked,
  * CARTO-599) **is a choice, not a lack**: it is left out of every count.
  * @param placed - the year's names, every level
- * @param polities - the year's registry
+ * @param polities - the year's countries as written — named in the page's language (ATLAS-448)
+ * @param entered - the year's registry as its author entered it: whether a short name was entered is read there, a
+ *   country named from the contribution having its entered short name set aside (`polityName.politiesInLanguage`)
  * @returns the warnings, in that order; none when nothing is missing
  */
 export function missingNotes(
   placed: Pick<YearNames, 'levels' | 'unnamed'>,
-  polities: readonly NamedPolity[]
+  polities: readonly NamedPolity[],
+  entered: readonly NamedPolity[]
 ): string[] {
   const named = polities.filter(isNameShown)
   const hidden = new Set(polities.filter((polity) => !isNameShown(polity)).map(({ id }) => id))
@@ -70,9 +73,25 @@ export function missingNotes(
     unnamed.length === 0
       ? null
       : `[atlas] ${String(unnamed.length)} countries have no name to write.`,
-    unshortenedNote(named),
+    unshortenedNote(entered.filter(isNameShown)),
     unplacedNote(placed, named),
   ].filter((note) => note !== null)
+}
+
+/**
+ * A year as its names are written for the reader, from the page's language and the contribution's territories
+ * (`namesRequest.namedYear`).
+ * @param context - the pipeline's world: the page's language and the territories of the contribution
+ * @param loaded - the year
+ * @returns the authored year, its countries renamed; `undefined` for a year not authored
+ */
+function namedAuthored(
+  context: Pick<PipelineContext, 'locale' | 'sources'>,
+  loaded: RegionSet
+): RegionSet['authored'] {
+  return loaded.authored === undefined
+    ? undefined
+    : namedYear(loaded.authored, context.sources.territories, context.locale)
 }
 
 /**
@@ -159,7 +178,7 @@ async function bakedNamesFor(
   key: string
 ): Promise<YearNames | null> {
   try {
-    const baked = await context.assets.bakedNames.load(year)
+    const baked = await context.assets.bakedNames.load(year, context.locale)
     if (baked === null) {
       console.warn(`[atlas] ${String(year)}: no names placed at the build — placed here.`)
       return null
@@ -234,7 +253,7 @@ export async function warmYearNames(
   loaded: RegionSet,
   isCurrent: () => boolean
 ): Promise<void> {
-  const authored = loaded.authored
+  const authored = namedAuthored(context, loaded)
   const heightmap = context.sources.heightmap
   const key = cacheKeyOf(context, loaded)
   if (authored === undefined || heightmap === null || key === null) return
@@ -249,14 +268,10 @@ export async function warmYearNames(
  * @returns the key; `null` for a year not authored, or with no relief in yet — it is never named
  */
 function cacheKeyOf(context: PipelineContext, loaded: RegionSet): string | null {
-  const authored = loaded.authored
+  const authored = namedAuthored(context, loaded)
   const heightmap = context.sources.heightmap
   if (authored === undefined || heightmap === null) return null
-  return namesKey(authored.year, {
-    names: context.dev.names,
-    bbox: authored.bbox,
-    grid: heightmap.meta,
-  })
+  return yearNamesKey(authored, context.dev.names, heightmap.meta)
 }
 
 /**
@@ -289,7 +304,9 @@ async function placeNames(
   try {
     const cached = await namesOf(context, loaded, placement)
     if (cached === null || context.isDisposed() || !isCurrent()) return
-    for (const note of missingNotes(cached.placed, authored.year.registry.polities))
+    // The registry as entered — never absent here: the named year was made from it (`namedAuthored`)
+    const entered = loaded.authored?.year.registry.polities ?? []
+    for (const note of missingNotes(cached.placed, authored.year.registry.polities, entered))
       console.warn(note)
     layNames(context, cached)
   } catch (error: unknown) {
@@ -312,12 +329,9 @@ export async function rebuildYearNames(context: PipelineContext, loaded: RegionS
   const { sources, layers, dev } = context
   // A newer request — another year, or the panel again — supersedes this one.
   const isCurrent = context.namesGate.begin()
-  const authored = loaded.authored
+  const authored = namedAuthored(context, loaded)
   const heightmap = sources.heightmap
-  const key =
-    authored === undefined
-      ? null
-      : namesKey(authored.year, { names: dev.names, bbox: authored.bbox, grid: heightmap?.meta })
+  const key = authored === undefined ? null : yearNamesKey(authored, dev.names, heightmap?.meta)
   if (key !== null && layKeptNames(context, key)) return
   // The last year's names come off at once: they name ground that is no longer theirs.
   sources.yearNames = null

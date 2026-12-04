@@ -5,23 +5,25 @@
  * its names in the other languages.
  *
  * The dev's rule, 2026-11-22: *"what is available by default, but everything will have to be translated — there can
- * be no missing name"*. So a name is always written — the territory's in the reader's language, else its French one,
- * else the map's own — and **where it comes from is said**, for a control to list everything still to translate.
+ * be no missing name"*. So a name is always written — the territory's in the reader's language, else in the first
+ * language of the fallback that has one (English, then French: the dev, 2026-12-04), else the map's own — and **where
+ * it comes from is said**, for a control to list everything still to translate. The territory's name opens with a
+ * capital on the map, whatever its case in the base (« royaume de Hongrie » → « Royaume de Hongrie »).
  */
 
-import { formIn } from './periodName'
+import { capitalised, nameIn } from './periodName'
 import { sameTerritory } from './territoryMatch'
 
 import type { ContentTerritory } from './contentFormat'
-import type { NameLanguage } from './periodName'
+import type { NameForm, NameLanguage } from './periodName'
 import type { YearPolity } from './yearFormat'
 
 /** Where a written name comes from, best first. */
 export type NameOrigin =
   /** The territory's name in the reader's language: nothing to do. */
   | 'territory'
-  /** The territory's French name, for want of one in the reader's language: to translate. */
-  | 'territory-french'
+  /** The territory's name in a language of the fallback, for want of one in the reader's: to translate. */
+  | 'territory-fallback'
   /** The map's own name: the country is tied to no territory of the CMS. */
   | 'map'
 
@@ -58,18 +60,12 @@ export function territoryOf(
 }
 
 /**
- * A territory's name in a language, when it has one: its French name is the register's own, the others are
- * contributed beside it.
+ * A territory's names, every language: its French name is the register's own, the others are contributed beside it.
  * @param territory - the territory
- * @param language - the reader's language
- * @returns the name, or `null` when none is entered in that language
+ * @returns its table of correspondence, French first
  */
-export function territoryNameIn(
-  territory: Pick<ContentTerritory, 'name' | 'names'>,
-  language: NameLanguage
-): string | null {
-  if (language === 'fr') return territory.name
-  return territory.names === undefined ? null : formIn(territory.names, language)
+export function territoryForms(territory: Pick<ContentTerritory, 'name' | 'names'>): NameForm[] {
+  return [{ language: 'fr', form: territory.name }, ...(territory.names ?? [])]
 }
 
 /**
@@ -85,11 +81,35 @@ export function polityNaming(
   language: NameLanguage
 ): PolityNaming {
   const territory = territoryOf(polity, territories)
-  if (territory === null) return { name: polity.name, origin: 'map' }
-  const named = territoryNameIn(territory, language)
-  return named === null
-    ? { name: territory.name, origin: 'territory-french' }
-    : { name: named, origin: 'territory' }
+  const named = territory === null ? null : nameIn(territoryForms(territory), language)
+  if (named === null) return { name: polity.name, origin: 'map' }
+  return {
+    name: capitalised(named.form, named.language),
+    origin: named.language === language ? 'territory' : 'territory-fallback',
+  }
+}
+
+/**
+ * A map's countries as a reader is shown them: each one's formal name the contribution's in their language
+ * ({@link polityNaming}). **The short name its author entered is kept only beside the map's own name**: it was written
+ * in the map's language, and beside a name read from the base the map writes that name without its title instead
+ * (`shortName.shortNameOf`).
+ * @param polities - the map's countries
+ * @param territories - every territory of the export
+ * @param language - the reader's language
+ * @returns the countries, renamed — the other fields as they were
+ */
+export function politiesInLanguage<P extends NamedPolity & { readonly shortName?: string }>(
+  polities: readonly P[],
+  territories: readonly ContentTerritory[],
+  language: NameLanguage
+): P[] {
+  return polities.map((polity) => {
+    const { name, origin } = polityNaming(polity, territories, language)
+    if (origin === 'map') return polity
+    const { shortName: _entered, ...rest } = polity
+    return { ...rest, name } as P
+  })
 }
 
 /** A country whose name a reader does not get from the contribution in their language. */

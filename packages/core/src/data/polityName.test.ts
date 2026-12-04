@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { namesToFill, polityNaming, territoryNameIn, territoryOf } from './polityName'
+import {
+  namesToFill,
+  politiesInLanguage,
+  polityNaming,
+  territoryForms,
+  territoryOf,
+} from './polityName'
 
 import type { ContentTerritory } from './contentFormat'
 import type { NamedPolity } from './polityName'
@@ -31,7 +37,7 @@ describe('polityName', () => {
   describe('happy path', () => {
     it('names a country by its territory, in the reader’s language', () => {
       expect(polityNaming(champagne, TERRITORIES, 'fr')).toEqual({
-        name: 'comté de Champagne',
+        name: 'Comté de Champagne',
         origin: 'territory',
       })
       expect(polityNaming(champagne, TERRITORIES, 'en')).toEqual({
@@ -54,8 +60,26 @@ describe('polityName', () => {
     it('writes the French name of a territory nobody named in the reader’s language, and says so', () => {
       expect(polityNaming(thuringia, TERRITORIES, 'en')).toEqual({
         name: 'Thuringe',
-        origin: 'territory-french',
+        origin: 'territory-fallback',
       })
+    })
+
+    // The dev, 2026-12-04: the page's language, then English, then French
+    it('writes the English name before the French one for a language nobody wrote', () => {
+      expect(polityNaming(champagne, TERRITORIES, 'de')).toEqual({
+        name: 'County of Champagne',
+        origin: 'territory-fallback',
+      })
+      expect(polityNaming(thuringia, TERRITORIES, 'de').name).toBe('Thuringe')
+    })
+
+    it('renames the map’s countries in the reader’s language, the entered short name kept only beside the map’s own', () => {
+      const entered = { ...champagne, shortName: 'Champagne (en)' }
+      const kept = { ...friesland, shortName: 'Frisia' }
+      expect(politiesInLanguage([entered, kept], TERRITORIES, 'fr')).toEqual([
+        { id: 'county-of-champagne', name: 'Comté de Champagne', wikidata: 'Q546266' },
+        kept,
+      ])
     })
 
     it('writes the map’s own name for a country tied to no territory, and says so', () => {
@@ -67,7 +91,7 @@ describe('polityName', () => {
 
     it('lists what is still to translate or to tie, in the map’s order', () => {
       expect(namesToFill([champagne, thuringia, friesland], TERRITORIES, 'en')).toEqual([
-        { id: 'thuringia', written: 'Thuringe', origin: 'territory-french' },
+        { id: 'thuringia', written: 'Thuringe', origin: 'territory-fallback' },
         { id: 'friesland', written: 'Friesland', origin: 'map' },
       ])
     })
@@ -81,8 +105,7 @@ describe('polityName', () => {
     })
 
     it('reads no name in another language from a territory of an export written before them', () => {
-      expect(territoryNameIn({ name: 'Thuringe' }, 'en')).toBeNull()
-      expect(territoryNameIn({ name: 'Thuringe' }, 'fr')).toBe('Thuringe')
+      expect(territoryForms({ name: 'Thuringe' })).toEqual([{ language: 'fr', form: 'Thuringe' }])
     })
 
     it('finds no territory in an export that holds none', () => {

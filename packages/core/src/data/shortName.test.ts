@@ -20,6 +20,24 @@ describe('untitledName', () => {
       ['Principality of the Kievan Rus', 'Kievan Rus'],
       ['Kingdom of England', 'England'],
       ['Republic of Novgorod', 'Novgorod'],
+      // ATLAS-448: the base's names, French, in small letters or with a capital
+      ['royaume de Hongrie', 'Hongrie'],
+      ['Royaume de France', 'France'],
+      ["royaume d'Angleterre", 'Angleterre'],
+      ['comté du Maine', 'Maine'],
+      ['principauté des Abodrites', 'Abodrites'],
+      ['duché de Basse Lotharingie', 'Basse Lotharingie'],
+      ['seigneurie épiscopale de Passau', 'Passau'],
+      ['émirat zengide de Djézireh ibn Omar', 'Djézireh ibn Omar'],
+      ['Grand-duché de Lituanie', 'Lituanie'],
+      ['comté de la Marche', 'Marche'],
+      ['comté palatin du Rhin', 'Rhin'],
+      ['principauté épiscopale de Trente', 'Trente'],
+      ["principauté épiscopale d'Augsbourg", 'Augsbourg'],
+      ["seigneurie de l'Église de Compostelle", 'Église de Compostelle'],
+      ['Terres de la Couronne', 'Couronne'],
+      ['république de Venise', 'Venise'],
+      ['sultanat seldjoukide de Kerman', 'Kerman'],
     ])('writes %s as %s', (formal, short) => {
       expect(untitledName(formal)).toBe(short)
     })
@@ -30,6 +48,10 @@ describe('untitledName', () => {
       'Byzantine Empire',
       'Holy Roman Empire',
       'Cumans',
+      'Saint-Empire romain germanique',
+      'États pontificaux',
+      'Ilkhanat',
+      "Marche de l'Est saxonne (Basse-Lusace)",
     ])('leaves %s, with no title before an « of », whole', (formal) => {
       expect(untitledName(formal)).toBe(formal)
     })

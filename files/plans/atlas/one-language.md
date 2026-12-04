@@ -63,9 +63,9 @@ it: the translator and the sea names.** The code that writes the countries, the 
 | # | question | decision | by |
 | --- | --- | --- | --- |
 | 1 | Which language is « the one language »? | the page's — the browser's, French or English — as the ticket says | the dev, 2026-11-15 |
-| 2 | Who writes the 481 French names of the countries? | _open_ — proposed: taken from Wikidata's French label (477 have an id), written into the year's file by a script, corrected by hand in the Cartographer where wrong | — |
-| 3 | What does a French page show for a country with no French name? | _open_ — proposed: its English name, and the Cartographer lists the names still missing | — |
-| 4 | What does an English page show for a city with no English name? | _open_ — proposed: its French name (most cities bear one name in both) | — |
+| 2 | Who writes the countries' names in each language? | **the contribution**: a country tied to its territory of the CMS is written by the territory's name in the page's language; the year's file keeps only the drawing (the dev, 2026-11-21, and 2026-12-04: « une seule source de vérité, la base ») | the dev |
+| 3 | What does a page show for a name missing in its language — a country, a city, a sea? | **the page's language, then English, then French** — never an empty place; a country tied to no territory keeps its map's own name, and a name read from the base opens with a capital | the dev, 2026-12-04 |
+| 4 | What does an English page show for a city with no English name? | settled by row 3: its name of the time first, in the page's language, then English, then French; else the place's today, the same way | the dev, 2026-12-04 |
 | 5 | The frame's letterings (degrees, winds, sheet title): the page's language, or the sheet's own? | _open_ | — |
 
 ## Steps (to become the ticket's checklist once the decisions are taken)
@@ -77,3 +77,18 @@ it: the translator and the sea names.** The code that writes the countries, the 
 4. The atlas writes each country's name in the page's language; the names placed at the build, one file per language.
 5. The cities in the page's language.
 6. The fixed letterings, as decided.
+
+## Built — 2026-12-04 (ATLAS-448)
+
+| what | where |
+| --- | --- |
+| the languages, and the fallback (page → English → French) | `core/data/periodName` (`NAME_LANGUAGES`, `NAME_FALLBACK`, `nameIn`, `capitalised`) — a language is added there |
+| a country's name from its territory, in the page's language | `core/data/polityName` (`polityNaming`, `politiesInLanguage`); the short name learns the French titles (`shortName.untitledName`) |
+| the territories in the atlas's file, by their names alone | `cms/export/contentFiles` — `content/atlas.json` |
+| the countries' names placed on the map | `atlas/loading/namesRequest.namedYear`, `stages/names.ts` — after the content's file |
+| the names placed at the build, one file per language | `years/<year>/names.<locale>.json` (`core/pipeline/bakedNames`, `bake/namesBake`, `bake/yearBake`) |
+| the banner | `atlas/scene/banner/bannerYear.describerOf` |
+| the cities | `core/data/cityName` — the place's other languages than French and English are not in the export yet (`LocalizedText`) |
+
+**Left**: the countries tied to no territory keep their map's own name (162 in 1100, 31 in 1200, 130 in 1300, counted
+2026-12-04) — the historian ties them; the fixed letterings of the inventory (rows 5 and 6 of the steps).

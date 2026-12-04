@@ -28,6 +28,7 @@ import type { CameraPose } from '../events/markers'
 import type { DrapeProjection } from '../relief/drapeProjection'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { Object3D } from 'three'
 
 /** The banner's layer, as the map's layers hold it. */
@@ -60,8 +61,10 @@ export interface BannerLayer extends Omit<
 
 /** What the layer reads. */
 export interface BannerLayerDeps {
-  /** The map's sources: the year on screen, its colours, the grid. */
+  /** The map's sources: the year on screen, its colours, the grid, the contribution's territories. */
   readonly sources: BannerYearSources
+  /** The page's language, the territory's name written in it (ATLAS-448). */
+  readonly locale: Locale
   /** Where a grid point stands on the relief. */
   readonly projection: Pick<DrapeProjection, 'draped' | 'toWorld'>
   /** Where the panel's canvas comes from. */
@@ -95,7 +98,7 @@ function hoverOver(
   const { banner, object } = shown
   return createBannerHover({
     locator: () => year()?.locator ?? null,
-    describe: describerOf(deps.sources, year),
+    describe: describerOf(deps.sources, year, deps.locale),
     ground: ({ u, v }) => deps.projection.draped(u, v),
     banner: {
       show: (what) => {
