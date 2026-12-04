@@ -31,9 +31,8 @@ ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design sy
 puis ATLAS-617. **Le CMS** : c'est l'historien qui l'arrête et le relance, jamais moi. **Sur `main` partagé**, mon
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
-**De l'historien (04/12, 10 h 50)** : la 1300 redessinée depuis une carte vierge, posée dans `years/1300` et en ligne (`871f6400`). Rien à changer dans LICENSE ni le README. Le détail : `next-historian.md`.
 
-**De l'historien (04/12, 16 h 25)** : **une seule source de vérité, la base** (le dev, 04/12) — pour un pays lié, le Cartographe et l'atlas doivent lire nom, rang, suzerain et dates dans la base, le registre ne garder que le dessin : **un ticket pour toi**, le détail dans `next-historian.md`. En attendant, `sync_with_cms.py` (`/clean-map`) tient les registres de 1200 et 1300 d'accord avec la base.
+**De l'historien (04/12, 23 h 56)** : les vassalités de 1200 et 1300 relues lien par lien et écrites depuis la base (CMS-620 servi : `nature`) ; sa synchro a une garde (aucun suzerain sur un lien non relu). Commité non poussé : `33180073` (la Schlei, 1200). Le détail et la suite (la 1100) : `next-historian.md`.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 

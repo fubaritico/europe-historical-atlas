@@ -9,11 +9,47 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 04/12, 11 h : la 1300 en ligne, dessinée depuis une carte vierge
+## ▶ ON REPREND ICI — 05/12 : les liens de 1100 à relire ; tout le reste de la nuit du 04/12 est fait
+
+**Fait le 04/12 au soir** (le détail : `completed.md`) — les vassalités de 1200 et 1300 relues lien par lien, la carte
+écrite depuis la base. Les règles posées par le dev ce soir-là, toutes écrites dans `/find-sources` (« Never ») :
+un titre = une chaîne ; alliance / hommage seul / sujétion effective (CMS-620, champ `nature`) ; une commune indépendante
+de fait se montre indépendante ; l'appartenance à l'Empire suffit à y placer un pays. Les outils : `chain_check.py`,
+`chain_fix.py` (`enter-in-cms/scripts/`), le registre `/Volumes/Acer/atlas-historien/liens-relus.tsv`, et la **garde de
+`sync_with_cms.py`** : elle n'écrit aucun changement de suzerain fondé sur un lien non relu. Dates : lues comme le cœur
+(`dateCoversYear`, sa décision du 30/10 : une date seule couvre son année).
+
+**Commité, PAS poussé** : `33180073` (la 1200 sans le nœud de la Schlei) ; tout le reste est en ligne, la 1300 du tour 3
+comprise. Pousser **sur son mot**, la CI libre (`gh run list -L 1`).
+
+**À REPRENDRE AVEC LUI (sa remarque, 04/12, 20 h 45)** : une même personne tient plusieurs terres dont l'allégeance peut
+différer — jamais une terre sous une autre parce que le même homme les tient. Refait ce soir-là à revoir à cette aune :
+Novare et Verceil sous Milan (liens 1419-1420, Matteo Visconti) et les Plantagenêts sous l'Angleterre (1415-1418, qu'il a
+pourtant voulus « comme tout le monde »). À écrire dans `/find-sources` et à vérifier par `chain_check.py`.
+
+**À faire, dans l'ordre**
+1. **La 1100** : `sync_with_cms.py 1100` (plan) puis la relecture de ses liens comme 1200 et 1300 (`chain_check.py --year
+   1100`, `chain_fix.py`), avant toute écriture — la garde la refuse tant qu'un lien n'est pas relu. Sa carte est la sienne :
+   lui montrer les changements avant d'écrire.
+2. **Les 1300 restés hors de l'Empire faute de source** : Mansfeld, Barby, Oldenbourg, Tecklembourg, Lippe, Heinsberg,
+   Brenz, le comté de Schwerin ; Waldeck, Chiny, Sulz, Hungen écartés ; les livres qui répondraient : `1300/maillons/travail/
+   a-lire.jsonl` et les `report.json` de `travail/r3/`. Emsigerland et la liberté frisonne laissées libres (sa règle).
+3. **Le nœud de l'Elbe (1300, Holstein / Brême, 9,6-9,9° E)** : `cartes/noeuds-2026-12-04/fix_knot.py` casse une forme du
+   Holstein vers 9,573, 53,632 même à 300 m — un redessin à la main de la bande, ou laisser : le code du codeur le rend
+   gratuit (0,5 s). Le détail de 1300 est refait par `cartes/1300/chaine.sh`.
+4. **Défauts de la base vus par les lots** : titres en double d'Oettingen (1215/1412, et 1270/1271) ; Trauchburg au nom
+   d'Eberhard († 1292) au lieu de Johannes ; la commanderie de Fribourg (titre 1715 de 1297) et l'ordre de Saint-Jean sans
+   titre juste ; Schwarzbourg à créer (avoué de Saalfeld) ; Glatz à mettre sous la Bohême ; la Serbie en double (1300).
+5. **Ses tickets** : CARTO-582, 583, 585, 586, 587 faits (27-28/11), dits au codeur pour « À valider » — vérifier qu'ils y
+   sont ; le ménage d'Acer (`travail/` des zones) et l'index de l'oracle attendent son mot.
+6. **Qdrant** (l'oracle) : `recall` muet toute la soirée ; ses deux jours à 560 % jamais expliqués — mesurer avant de
+   relancer.
+
+## Avant — 04/12, 11 h
 
 **D'ABORD, sa remarque du 04/12, 11 h** : _« le Luxembourg a exactement la même forme qu'aujourd'hui sur la 1200 »_. Mesuré : le comté de 1200 couvre 95 % du Luxembourg actuel (1300 : 57 %). Causes : dans l'Empire de 1200, le vote par districts NUTS (le Luxembourg = un seul district) ; et la 1200 dessinée pays par pays, le remplissage des communes sans fiche s'arrêtant aux frontières actuelles. **À faire** : un script qui mesure, par pays de la carte, la part de sa frontière posée sur une frontière d'aujourd'hui (1200 et 1300) ; puis redessiner les zones touchées de la 1200 avec la chaîne de la 1300 (une passe, communes, pas de NUTS). Lui dire le résultat de la mesure, avec les cas.
 
-**GISCO — tranché par le dev (04/12, 11 h, transmis par le codeur ; ne pas lui en reparler)** : la 1300 reste telle quelle ; les cartes avec GISCO vont dans l'accès gratuit, les cartes payantes se feront sans GISCO. Rien à changer dans LICENSE ni le README. Le codeur a poussé `main` jusqu'à `871f6400` : **la 1300 est en ligne**.
+**La 1300 est en ligne** (`871f6400`, poussé par le codeur).
 
 **La 1300 est posée** (`9f3df210`, poussée) : dessinée depuis une
 carte vierge par les fiches (`years/1300-dessin`, chaîne `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh` — sa tête
@@ -85,7 +121,7 @@ d'abord (copier le registre). **Avant toute écriture de carte** : `/clean-map`,
 2. **Le 3ᵉ niveau** (la mosaïque de la Germanie, ~100 vassaux directs) : il décide par les cases ; lui proposer une liste.
 3. **La base à corriger** : le maillon Weimar-Orlamünde → « Thuringe » (territoire 367, doublon du 589) sur une citation
    qui dit le contraire ; les 61 suzerains de la carte qui diffèrent de la base hors de l'Empire (communes d'Italie,
-   Barcelone sous la France, la Serbie sous Byzance — ces deux-là douteux dans la base) : `align_suzerains.py` les liste.
+   Barcelone sous la France, la Serbie sous Byzance — ces deux-là douteux dans la base) : `sync_with_cms.py` les liste.
 4. **Des déductions à lire** : le pays de Lebus donné au Brandebourg (silésien en 1200), l'est de la Bosnie et
    l'Herzégovine partagés entre six voisins, l'Aquitaine d'Aliénor (sous l'Angleterre par son oui).
 5. **Une question laissée** : des teintes du Danemark pour ses vassaux d'outre-mer (Poméranie, Rügen, Mecklembourg,
