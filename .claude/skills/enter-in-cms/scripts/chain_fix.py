@@ -8,10 +8,13 @@ The decisions file is one link a line, tab-separated, a header line first:
     lien    décision        raison
     124     retirer         Wikipédia seul ; une alliance, pas une sujétion (règle du 04/12)
     897     suzerain=912    Knoll 1972, p. 14 : …
+    318     hommage         Norgate 1902 : l'hommage du Goulet ; Jean tient la Normandie
     921     garder          Palacký, Geschichte Böhmens I, p. 386 : le fief de Bohême, effectif
 
   retirer        the link goes to the bin (a `trash` operation) — it never had an effective subjection behind it
   suzerain=<id>  the link is moved to another suzerain title (an `update`), the reading in the reason
+  hommage        the link is a homage or a tribute alone, de jure (CMS-620 `nature: homage`): kept in the base, never
+                 followed by the maps
   garder         the link stands, re-read in a work: the reason (work and page) goes to the register of links read,
                  which `chain_check.py` no longer flags — the register is the trace of the reading, never a source
 
@@ -60,10 +63,12 @@ def main():
                 refused.append(f'ligne {n} : le titre suzerain « {target} » n’est pas dans la base')
                 continue
             ops.append({'op': 'update', 'collection': 'hierarchy-links', 'id': lid, 'data': {'suzerain': int(target)}})
+        elif decision == 'hommage':
+            ops.append({'op': 'update', 'collection': 'hierarchy-links', 'id': lid, 'data': {'nature': 'homage'}})
         elif decision == 'garder':
             kept.append((lid, reason))
         else:
-            refused.append(f'ligne {n} : décision « {decision} » inconnue (retirer, suzerain=<id>, garder)')
+            refused.append(f'ligne {n} : décision « {decision} » inconnue (retirer, suzerain=<id>, hommage, garder)')
     if refused:
         print('\n'.join(refused))
         print(f'{len(refused)} ligne(s) refusée(s) : rien n’est écrit')
@@ -79,7 +84,8 @@ def main():
             for lid, reason in kept:
                 f.write(f'{lid}\t{reason}\n')
     trash = sum(o['op'] == 'trash' for o in ops)
-    print(f'{out} : {trash} lien(s) à la corbeille, {len(ops) - trash} déplacé(s) ; {len(kept)} gardé(s), '
+    homage = sum(o.get('data', {}).get('nature') == 'homage' for o in ops)
+    print(f'{out} : {trash} lien(s) à la corbeille, {homage} en hommage, {len(ops) - trash - homage} déplacé(s) ; {len(kept)} gardé(s), '
           f'inscrit(s) au registre {a.relus}')
 
 

@@ -81,12 +81,12 @@ for p in reg:
 by_t = {p['territory']: p['id'] for p in reg if p.get('territory') is not None}
 
 # 2. SUZERAIN
-# A record without an end date is a reading AT its start year, never « from then on » (2026-12-04: the 1100's links,
-# all entered without an end, held in 1200 and 1300 — Greater Poland and Silesia under the Empire through Poland 1100).
-at = ('((date_end_year is null and date_start_year = ?) or '
-      '(date_end_year is not null and (date_start_year is null or date_start_year <= ?) and date_end_year >= ?))')
+# The dates are read as the base writes them — no reading of mine over them (the dev, 2026-12-04: « on ne va pas écrire
+# des règles sur des données biaisées ; c'est les données qui doivent être d'équerre »). A record without an end date
+# holds on: an end missing is a fault of the data, listed by enter-in-cms/scripts/chain_check.py and completed in the base.
+at = '(date_start_year is null or date_start_year <= ?) and (date_end_year is null or date_end_year >= ?)'
 sovereign = {r[0] for r in db.execute(
-    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year, year))}
+    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year))}
 links = collections.defaultdict(list)  # vassal territory → [(suzerain territory or None, sourced)]
 for vt, st, answers, n in db.execute(f'''
     select tv.territory_id, ts.territory_id, h.answers_to,
@@ -94,7 +94,7 @@ for vt, st, answers, n in db.execute(f'''
          and lower(coalesce(l.quotation, '')) not like '%source requise%')
     from hierarchy_links h join titles tv on tv.id = h.vassal_id and tv.deleted_at is null
     left join titles ts on ts.id = h.suzerain_id and ts.deleted_at is null
-    where h.deleted_at is null and {at.replace('date_', 'h.date_')}''', (year, year, year)):
+    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year)):
     if answers == 'no-one':
         sovereign.add(vt)
     elif st is not None:
