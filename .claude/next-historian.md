@@ -11,6 +11,8 @@ de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) resten
 
 ## ▶ ON REPREND ICI — 04/12, 11 h : la 1300 en ligne, dessinée depuis une carte vierge
 
+**D'ABORD, sa remarque du 04/12, 11 h** : _« le Luxembourg a exactement la même forme qu'aujourd'hui sur la 1200 »_. Mesuré : le comté de 1200 couvre 95 % du Luxembourg actuel (1300 : 57 %). Causes : dans l'Empire de 1200, le vote par districts NUTS (le Luxembourg = un seul district) ; et la 1200 dessinée pays par pays, le remplissage des communes sans fiche s'arrêtant aux frontières actuelles. **À faire** : un script qui mesure, par pays de la carte, la part de sa frontière posée sur une frontière d'aujourd'hui (1200 et 1300) ; puis redessiner les zones touchées de la 1200 avec la chaîne de la 1300 (une passe, communes, pas de NUTS). Lui dire le résultat de la mesure, avec les cas.
+
 **GISCO — tranché par le dev (04/12, 11 h, transmis par le codeur ; ne pas lui en reparler)** : la 1300 reste telle quelle ; les cartes avec GISCO vont dans l'accès gratuit, les cartes payantes se feront sans GISCO. Rien à changer dans LICENSE ni le README. Le codeur a poussé `main` jusqu'à `871f6400` : **la 1300 est en ligne**.
 
 **La 1300 est posée** (`9f3df210`, poussée) : dessinée depuis une
