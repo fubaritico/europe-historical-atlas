@@ -11,7 +11,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7c4424",
-      "wikidata": "Q171150"
+      "wikidata": "Q171150",
+      "territory": 15
     },
     {
       "id": "khwarezmid-dynasty",
@@ -34,7 +35,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bfbebf",
-      "wikidata": "Q55502"
+      "wikidata": "Q55502",
+      "territory": 205
     },
     {
       "id": "county-of-urgell",
@@ -45,7 +47,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0a859",
-      "wikidata": "Q1514510"
+      "wikidata": "Q1514510",
+      "territory": 26
     },
     {
       "id": "principality-of-halych",
@@ -68,7 +71,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0af59",
-      "wikidata": "Q154667"
+      "wikidata": "Q154667",
+      "territory": 515
     },
     {
       "id": "ghana-empire",
@@ -90,7 +94,8 @@
       "existsFrom": 395,
       "existsTo": 1453,
       "colour": "#7105a0",
-      "wikidata": "Q12544"
+      "wikidata": "Q12544",
+      "territory": 2
     },
     {
       "id": "kingdom-of-cyprus",
@@ -101,7 +106,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0af59",
-      "wikidata": "Q213638"
+      "wikidata": "Q213638",
+      "territory": 509
     },
     {
       "id": "ghurid-dynasty",
@@ -123,7 +129,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c05963",
-      "wikidata": "Q16933165"
+      "wikidata": "Q16933165",
+      "territory": 764
     },
     {
       "id": "kashmir",
@@ -141,18 +148,19 @@
       "name": "County of Pallars Sobirà",
       "rank": "county",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-france",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#598bc0",
-      "wikidata": "Q2069303"
+      "wikidata": "Q2069303",
+      "territory": 27
     },
     {
       "id": "kingdom-of-serbia",
       "name": "Grand Principality of Serbia",
       "rank": "principality",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "byzantine-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c09c59",
@@ -168,7 +176,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#595cc0",
-      "wikidata": "Q975405"
+      "wikidata": "Q975405",
+      "territory": 218
     },
     {
       "id": "second-bulgarian-empire",
@@ -179,7 +188,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#aac059",
-      "wikidata": "Q420759"
+      "wikidata": "Q420759",
+      "territory": 511
     },
     {
       "id": "chauhan-dynasty",
@@ -197,22 +207,24 @@
       "name": "Armenian Kingdom of Cilicia",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c09359",
-      "wikidata": "Q335088"
+      "wikidata": "Q335088",
+      "territory": 520
     },
     {
       "id": "republic-of-venice",
       "name": "Republic of Venice",
       "rank": "republic",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "byzantine-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#54a0f1",
-      "wikidata": "Q4948"
+      "wikidata": "Q4948",
+      "territory": 4
     },
     {
       "id": "kingdom-of-portugal",
@@ -223,29 +235,32 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59c06a",
-      "wikidata": "Q45670"
+      "wikidata": "Q45670",
+      "territory": 415
     },
     {
       "id": "county-of-ampuria",
       "name": "County of Ampuria",
       "rank": "county",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "county-of-barcelona",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59c08c",
-      "wikidata": "Q1541699"
+      "wikidata": "Q1541699",
+      "territory": 22
     },
     {
       "id": "principality-of-kiev",
       "name": "Principality of Kiev",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-rostov-suzdal",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q1483430"
+      "wikidata": "Q1483430",
+      "territory": 164
     },
     {
       "id": "principality-of-minsk",
@@ -279,18 +294,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q671362"
+      "wikidata": "Q671362",
+      "territory": 778
     },
     {
       "id": "duchy-of-greater-poland",
       "name": "Duchy of Greater Poland",
       "rank": "duchy",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c059a4",
-      "wikidata": "Q1515009"
+      "wikidata": "Q1515009",
+      "territory": 235
     },
     {
       "id": "county-of-tripoli",
@@ -301,7 +318,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c059a4",
-      "wikidata": "Q272033"
+      "wikidata": "Q272033",
+      "territory": 657
     },
     {
       "id": "kingdom-of-castile",
@@ -312,7 +330,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#d4982f",
-      "wikidata": "Q179293"
+      "wikidata": "Q179293",
+      "territory": 6
     },
     {
       "id": "county-of-flanders",
@@ -323,7 +342,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c059b9",
-      "wikidata": "Q157070"
+      "wikidata": "Q157070",
+      "territory": 110
     },
     {
       "id": "principality-of-drutsk",
@@ -334,7 +354,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q2596884"
+      "wikidata": "Q2596884",
+      "territory": 775
     },
     {
       "id": "hoysala-kingdom",
@@ -357,7 +378,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#1e9802",
-      "wikidata": "Q199688"
+      "wikidata": "Q199688",
+      "territory": 410
     },
     {
       "id": "kingdom-of-denmark",
@@ -368,18 +390,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#cea140",
-      "wikidata": "Q756617"
+      "wikidata": "Q756617",
+      "territory": 107
     },
     {
       "id": "novgorod-republic",
       "name": "Novgorod Republic",
       "rank": "republic",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "principality-of-rostov-suzdal",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a8c059",
-      "wikidata": "Q151536"
+      "wikidata": "Q151536",
+      "territory": 773
     },
     {
       "id": "kingdom-of-arles",
@@ -390,29 +414,32 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7d9a6a",
-      "wikidata": "Q3271735"
+      "wikidata": "Q3271735",
+      "territory": 91
     },
     {
       "id": "republic-of-pisa",
       "name": "Republic of Pisa",
       "rank": "republic",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#5f59c0",
-      "wikidata": "Q1365493"
+      "wikidata": "Q1365493",
+      "territory": 116
     },
     {
       "id": "duchy-of-silesia",
       "name": "Duchy of Silesia",
       "rank": "duchy",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59c09a",
-      "wikidata": "Q568638"
+      "wikidata": "Q568638",
+      "territory": 240
     },
     {
       "id": "yadava-dynasty",
@@ -441,11 +468,12 @@
       "name": "Principality of Smolensk",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-pereyaslavl",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q1483495"
+      "wikidata": "Q1483495",
+      "territory": 165
     },
     {
       "id": "duchy-of-kuyavia",
@@ -480,7 +508,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b7c059",
-      "wikidata": "Q235030"
+      "wikidata": "Q235030",
+      "territory": 184
     },
     {
       "id": "kingdom-of-france",
@@ -491,7 +520,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q70972"
+      "wikidata": "Q70972",
+      "territory": 106
     },
     {
       "id": "county-of-toulouse",
@@ -502,7 +532,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q1334322"
+      "wikidata": "Q1334322",
+      "territory": 12
     },
     {
       "id": "kingdom-of-leon",
@@ -513,18 +544,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c97676",
-      "wikidata": "Q175276"
+      "wikidata": "Q175276",
+      "territory": 176
     },
     {
       "id": "county-of-boulogne",
       "name": "County of Boulogne",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-france",
+      "suzerain": "county-of-flanders",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59afc0",
-      "wikidata": "Q1431527"
+      "wikidata": "Q1431527",
+      "territory": 257
     },
     {
       "id": "old-kingdom-of-norway",
@@ -535,7 +568,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c05980",
-      "wikidata": "Q2196956"
+      "wikidata": "Q2196956",
+      "territory": 324
     },
     {
       "id": "holy-roman-empire",
@@ -546,7 +580,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c06c59",
-      "wikidata": "Q12548"
+      "wikidata": "Q12548",
+      "territory": 42
     },
     {
       "id": "chola-empire",
@@ -566,11 +601,12 @@
       "name": "Duchy of Opole",
       "rank": "duchy",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "duchy-of-silesia",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c09559",
-      "wikidata": "Q661980"
+      "wikidata": "Q661980",
+      "territory": 767
     },
     {
       "id": "kingdom-of-mann",
@@ -581,7 +617,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c07459",
-      "wikidata": "Q459188"
+      "wikidata": "Q459188",
+      "territory": 430
     },
     {
       "id": "uyunid-emirate",
@@ -603,7 +640,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q19336869"
+      "wikidata": "Q19336869",
+      "territory": 246
     },
     {
       "id": "county-of-nevers",
@@ -614,29 +652,32 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q2070440"
+      "wikidata": "Q2070440",
+      "territory": 272
     },
     {
       "id": "kingdom-of-gwynedd",
       "name": "Kingdom of Gwynedd",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7bc059",
-      "wikidata": "Q816814"
+      "wikidata": "Q816814",
+      "territory": 433
     },
     {
       "id": "kingdom-of-powys-wenwynwyn",
       "name": "Kingdom of Powys Wenwynwyn",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59c0a8",
-      "wikidata": "Q2670639"
+      "wikidata": "Q2670639",
+      "territory": 434
     },
     {
       "id": "kingdom-of-powys-fadog",
@@ -647,18 +688,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c07259",
-      "wikidata": "Q2564694"
+      "wikidata": "Q2564694",
+      "territory": 435
     },
     {
       "id": "republic-of-genoa",
       "name": "Republic of Genoa",
       "rank": "republic",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c059b0",
-      "wikidata": "Q174306"
+      "wikidata": "Q174306",
+      "territory": 175
     },
     {
       "id": "kara-khitans",
@@ -676,22 +719,24 @@
       "name": "County of Champagne",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-france",
+      "suzerain": "duchy-of-burgundy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q546266"
+      "wikidata": "Q546266",
+      "territory": 130
     },
     {
       "id": "kingdom-of-sicily",
       "name": "Kingdom of Sicily",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a59249",
-      "wikidata": "Q188586"
+      "wikidata": "Q188586",
+      "territory": 676
     },
     {
       "id": "papal-states",
@@ -702,7 +747,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bfbebf",
-      "wikidata": "Q170174"
+      "wikidata": "Q170174",
+      "territory": 1
     },
     {
       "id": "kingdom-of-navarre",
@@ -713,14 +759,15 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c45b1e",
-      "wikidata": "Q200262"
+      "wikidata": "Q200262",
+      "territory": 411
     },
     {
       "id": "shirvan",
       "name": "Shirvan",
       "rank": null,
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-georgia",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59b0c0",
@@ -767,11 +814,12 @@
       "name": "Principality of Rostov-Suzdal",
       "rank": "principality",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kievan-rus",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#62c059",
-      "wikidata": "Q83546"
+      "wikidata": "Q83546",
+      "territory": 147
     },
     {
       "id": "principality-of-koknese",
@@ -782,7 +830,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#5976c0",
-      "wikidata": "Q2502248"
+      "wikidata": "Q2502248",
+      "territory": 750
     },
     {
       "id": "chaulukya-dynasty",
@@ -804,7 +853,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59b6c0",
-      "wikidata": "Q1687929"
+      "wikidata": "Q1687929",
+      "territory": 746
     },
     {
       "id": "makuria",
@@ -822,55 +872,60 @@
       "name": "Kingdom of Alba",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9e8447",
-      "wikidata": "Q1991742"
+      "wikidata": "Q1991742",
+      "territory": 140
     },
     {
       "id": "principality-of-ryazan",
       "name": "Principality of Ryazan",
       "rank": "principality",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "principality-of-rostov-suzdal",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#04a233",
-      "wikidata": "Q269109"
+      "wikidata": "Q269109",
+      "territory": 776
     },
     {
       "id": "principality-of-chernigov",
       "name": "Principality of Chernigov",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-rostov-suzdal",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q1322662"
+      "wikidata": "Q1322662",
+      "territory": 134
     },
     {
       "id": "giudicato-of-arborea",
       "name": "Giudicato of Arborea",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59c0b6",
-      "wikidata": "Q1241847"
+      "wikidata": "Q1241847",
+      "territory": 160
     },
     {
       "id": "principality-of-pereyaslavl",
       "name": "Principality of Pereyaslavl",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-rostov-suzdal",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q1261908"
+      "wikidata": "Q1261908",
+      "territory": 162
     },
     {
       "id": "volga-bulgaria",
@@ -881,7 +936,8 @@
       "existsFrom": 601,
       "existsTo": 1240,
       "colour": "#dc8265",
-      "wikidata": "Q185488"
+      "wikidata": "Q185488",
+      "territory": 358
     },
     {
       "id": "empire-of-kanem",
@@ -901,11 +957,12 @@
       "name": "Giudicato of Logudoro",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b4c059",
-      "wikidata": "Q1761381"
+      "wikidata": "Q1761381",
+      "territory": 138
     },
     {
       "id": "kingdom-of-sweden",
@@ -916,7 +973,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#5368de",
-      "wikidata": "Q34"
+      "wikidata": "Q34",
+      "territory": 129
     },
     {
       "id": "kievan-rus",
@@ -927,18 +985,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#67a308",
-      "wikidata": "Q1108445"
+      "wikidata": "Q1108445",
+      "territory": 113
     },
     {
       "id": "giudicato-of-gallura",
       "name": "Giudicato of Gallura",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0599d",
-      "wikidata": "Q2723760"
+      "wikidata": "Q2723760",
+      "territory": 188
     },
     {
       "id": "icelandic-commonwealth",
@@ -949,7 +1009,8 @@
       "existsFrom": 930,
       "existsTo": 1262,
       "colour": "#59c082",
-      "wikidata": "Q62389"
+      "wikidata": "Q62389",
+      "territory": 758
     },
     {
       "id": "alodia",
@@ -993,7 +1054,8 @@
       "existsFrom": -5000,
       "existsTo": null,
       "colour": "#5d1939",
-      "wikidata": "Q690126"
+      "wikidata": "Q690126",
+      "territory": 759
     },
     {
       "id": "latvians",
@@ -1015,7 +1077,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#36134b",
-      "wikidata": "Q287800"
+      "wikidata": "Q287800",
+      "territory": 754
     },
     {
       "id": "lithuanians",
@@ -1026,7 +1089,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#65391e",
-      "wikidata": "Q4263549"
+      "wikidata": "Q4263549",
+      "territory": 756
     },
     {
       "id": "zhmuds",
@@ -1048,7 +1112,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#4a8c24",
-      "wikidata": "Q756922"
+      "wikidata": "Q756922",
+      "territory": 761
     },
     {
       "id": "sudovians",
@@ -1070,7 +1135,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#41580b",
-      "wikidata": "Q109073"
+      "wikidata": "Q109073",
+      "territory": 741
     },
     {
       "id": "kingdom-of-england",
@@ -1293,7 +1359,7 @@
       "name": "County of Barcelona",
       "rank": "county",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-france",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1367,7 +1433,7 @@
       "name": "Duchy of Normandy",
       "rank": "duchy",
       "status": "country",
-      "suzerain": "kingdom-of-england",
+      "suzerain": "kingdom-of-france",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1392,7 +1458,7 @@
       "name": "County of Anjou",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-england",
+      "suzerain": "county-of-blois",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1416,7 +1482,7 @@
       "name": "County of Maine",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-england",
+      "suzerain": "county-of-anjou",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1428,7 +1494,7 @@
       "name": "Duchy of Aquitaine",
       "rank": "duchy",
       "status": "country",
-      "suzerain": "kingdom-of-england",
+      "suzerain": "kingdom-of-france",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1440,7 +1506,7 @@
       "name": "County of Auvergne",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-france",
+      "suzerain": "duchy-of-aquitaine",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1464,7 +1530,7 @@
       "name": "Viscounty of Lomagne",
       "rank": "viscounty",
       "status": "country",
-      "suzerain": "kingdom-of-france",
+      "suzerain": "duchy-of-aquitaine",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -1787,7 +1853,7 @@
       "name": "comté de Beichlingen",
       "rank": "county",
       "status": "country",
-      "suzerain": "landgraviate-of-thuringia",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c9b458",
@@ -2265,7 +2331,7 @@
       "name": "Duchy of Bar",
       "rank": "duchy",
       "status": "country",
-      "suzerain": "kingdom-of-germany",
+      "suzerain": "duchy-of-lorraine",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c9b458",
@@ -2353,7 +2419,7 @@
       "name": "Kingdom of Bohemia",
       "rank": "kingdom",
       "status": "country",
-      "suzerain": "holy-roman-empire",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -2478,7 +2544,7 @@
       "name": "County of Luxembourg",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-germany",
+      "suzerain": "duchy-of-lorraine",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7f8fb5",
@@ -2673,7 +2739,7 @@
       "name": "County of Geneva",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-arles",
+      "suzerain": "diocese-de-geneve",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7a9a7a",
@@ -2721,7 +2787,7 @@
       "name": "March of Istria",
       "rank": "march",
       "status": "country",
-      "suzerain": "kingdom-of-germany",
+      "suzerain": "duchy-of-carinthia",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b98a4e",
@@ -2807,7 +2873,7 @@
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
-      "suzerain": "kingdom-of-italy",
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b89a6a",
@@ -2821,7 +2887,7 @@
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
-      "suzerain": "kingdom-of-italy",
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b0925e",
@@ -2835,7 +2901,7 @@
       "forceShortName": true,
       "rank": "republic",
       "status": "country",
-      "suzerain": "kingdom-of-italy",
+      "suzerain": "holy-roman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a88a5a",
@@ -3263,7 +3329,7 @@
       "name": "County of Vaudémont",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-lorraine",
+      "suzerain": "duchy-of-bar",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a89070",
@@ -3439,7 +3505,7 @@
       "name": "comté de Forcalquier",
       "rank": "county",
       "status": "country",
-      "suzerain": "county-of-provence",
+      "suzerain": "kingdom-of-arles",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c9a04a",
@@ -3583,7 +3649,7 @@
       "name": "principauté épiscopale de Paderborn",
       "rank": "principality",
       "status": "country",
-      "suzerain": "duchy-of-saxony",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -3607,7 +3673,7 @@
       "name": "marquisat de Saluces",
       "rank": "march",
       "status": "country",
-      "suzerain": "kingdom-of-italy",
+      "suzerain": "commune-d-asti",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5a26a",
@@ -3715,7 +3781,7 @@
       "name": "comté de Moosburg",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-bavaria",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#6a9e4f",
@@ -3919,7 +3985,7 @@
       "name": "comté de Ferrette",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-swabia",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9e5f74",
@@ -3931,7 +3997,7 @@
       "name": "seigneurie de Hals",
       "rank": "lordship",
       "status": "country",
-      "suzerain": "duchy-of-bavaria",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#6a9e4f",
@@ -3943,7 +4009,7 @@
       "name": "comté de Windisch-Matrei",
       "rank": "county",
       "status": "country",
-      "suzerain": "prince-bishopric-of-brixen",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b26a62",
@@ -4039,7 +4105,7 @@
       "name": "comté de Sulzbach",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-bavaria",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#6a9e4f",
@@ -4051,7 +4117,7 @@
       "name": "comté de Chiny",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-lorraine",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7f6bb3",
@@ -4219,7 +4285,7 @@
       "name": "commune de Pérouse",
       "rank": "republic",
       "status": "country",
-      "suzerain": "duchy-of-spoleto",
+      "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a87a5a",
@@ -4267,7 +4333,7 @@
       "name": "évêché de Trieste",
       "rank": "bishopric",
       "status": "country",
-      "suzerain": "patriarchate-of-aquileia",
+      "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b07a6a",
@@ -4339,7 +4405,7 @@
       "name": "commune de Crema",
       "rank": "republic",
       "status": "country",
-      "suzerain": "commune-of-cremona",
+      "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b89a6a",
@@ -4375,7 +4441,7 @@
       "name": "commune d'Urbino",
       "rank": "republic",
       "status": "country",
-      "suzerain": "march-of-ancona",
+      "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b0825e",
@@ -4411,7 +4477,7 @@
       "name": "avouerie de Weida",
       "rank": "lordship",
       "status": "country",
-      "suzerain": "pleissenland",
+      "suzerain": "landgraviate-of-thuringia",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a7a27a",
@@ -4435,7 +4501,7 @@
       "name": "comté de Gleichen",
       "rank": "county",
       "status": "country",
-      "suzerain": "landgraviate-of-thuringia",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8f9e3f",
@@ -4447,7 +4513,7 @@
       "name": "comté de Lechsgemünd-Graisbach",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-swabia",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9e5f74",
@@ -4459,7 +4525,7 @@
       "name": "comté de Dassel",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-saxony",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -4471,7 +4537,7 @@
       "name": "abbaye de Corvey",
       "rank": "abbey",
       "status": "country",
-      "suzerain": "duchy-of-saxony",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -4483,7 +4549,7 @@
       "name": "principauté épiscopale de Verden",
       "rank": "episcopal_lordship",
       "status": "country",
-      "suzerain": "duchy-of-saxony",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -4495,7 +4561,7 @@
       "name": "comté de Wölpe",
       "rank": "county",
       "status": "country",
-      "suzerain": "duchy-of-saxony",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c27d3e",
@@ -4507,7 +4573,7 @@
       "name": "diocèse de Genève",
       "rank": "episcopal_lordship",
       "status": "country",
-      "suzerain": "county-of-geneva",
+      "suzerain": "kingdom-of-arles",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7a9a7a",
@@ -4543,7 +4609,7 @@
       "name": "diocèse de Grenoble",
       "rank": "episcopal_lordship",
       "status": "country",
-      "suzerain": "county-of-albon",
+      "suzerain": "kingdom-of-arles",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8fa05a",
@@ -4579,7 +4645,7 @@
       "name": "principauté de Montbéliard",
       "rank": "principality",
       "status": "country",
-      "suzerain": "county-of-burgundy",
+      "suzerain": "kingdom-of-arles",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9a8a4e",
@@ -4603,7 +4669,7 @@
       "name": "diocèse de Toul",
       "rank": "episcopal_lordship",
       "status": "country",
-      "suzerain": "duchy-of-lorraine",
+      "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7f6bb3",
@@ -4615,7 +4681,7 @@
       "name": "archevêché d'Arles",
       "rank": "archiepiscopal_lordship",
       "status": "country",
-      "suzerain": "county-of-provence",
+      "suzerain": "kingdom-of-arles",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c9a04a",
@@ -4735,7 +4801,7 @@
       "name": "Agenais",
       "rank": "county",
       "status": "country",
-      "suzerain": "kingdom-of-france",
+      "suzerain": "duchy-of-aquitaine",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
@@ -5039,7 +5105,7 @@
       "name": "seigneurie de Laval",
       "rank": "lordship",
       "status": "country",
-      "suzerain": "county-of-anjou",
+      "suzerain": "county-of-maine",
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
@@ -5255,7 +5321,7 @@
       "name": "seigneurie des Banu al-Muqaddam",
       "rank": "lordship",
       "status": "country",
-      "suzerain": "sultanat-ayyoubide",
+      "suzerain": "principaute-ayyoubide-de-hama",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#d08a1e",
@@ -6065,7 +6131,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8e6fae",
-      "wikidata": "Q1592066"
+      "wikidata": "Q1592066",
+      "territory": 1191
     },
     {
       "id": "atabegs-of-yazd",
@@ -6098,7 +6165,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a8475f",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 1189
     },
     {
       "id": "emirate-of-medina",

@@ -21,6 +21,7 @@ map is made from it afterwards by the chain, never cleaned by hand.
 zsh .claude/skills/clean-map/scripts/clean_map.sh <year>            # on a copy, on Acer: measures, cleans, checks
 zsh .claude/skills/clean-map/scripts/clean_map.sh <year> --write    # the same, then replaces the detail
 zsh /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh <year>   # then the atlas's map
+/Volumes/Acer/atlas-historien/outils/py .claude/skills/clean-map/scripts/sync_with_cms.py <year> --write   # alone, after an entry
 ```
 
 ~4 minutes for the whole map of 1200 (330 polities, 270 000 points). It refuses to write when a shape fails, when a
@@ -91,9 +92,13 @@ Jebel, not the desert). A new polity is declared in **both** registries first. T
 - `compare.py <before> <after> <box>` — who lost or gained ground; any polity outside the set that changed.
 - `ici.py <map> lon,lat …` — who holds a point, and the sheets around it (to answer a screenshot of the dev's).
 - `voir.py <map> <out.png> <box> [scale]` — the outlines of a box as an image, to look at before writing.
-- `align_suzerains.py <year> [--scope id] [--keep ids] [--only ids] [--write]` — the registry's suzerain aligned on the
-  base's hierarchy links (the 86 princes put under the Empire instead of the kingdom of Germany, 2026-11-29). Read its
-  plan first: a polity the base gives two suzerains, or one not on the map, is listed and left.
+- **`sync_with_cms.py <year> [--write]`** — **the map synchronized with the CMS, the one source of truth** (the dev,
+  2026-12-04: « une seule source de vérité … dès le départ … plus jamais ce genre de questions »; replaces
+  `align_suzerains.py`). Ties every country to its CMS territory (Wikidata, else name), sets every tied country's
+  suzerain from the base's links at the year — the nearest lord, climbing over a level the map does not draw — and
+  removes it where the base says sovereign. What the base does not settle (two suzerains, a suzerain not drawn, nothing
+  at the year, a cycle) is listed and left: **corrected in the base, never in the registry**. Run by the chain
+  (`atlas_from_detail.sh`) before every write of a map; run it alone after any entry that touches a chain.
 - `resea.py <map> [--sea-km 40] [--write]` — the sea of the British Isles redone as smooth bands (the comb teeth of
   2026-11-29); its frame is the British Isles' — copy and change it for another coast.
 - `check_shapes.py <map>` — each polity's shape built the way the atlas builds it.
