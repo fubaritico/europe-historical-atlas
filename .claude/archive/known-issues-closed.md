@@ -503,3 +503,13 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   inner edge of a colour worn by several polities. Each vertex now carries, at every display level, its distance to
   the outline of the polities wearing its colour there (`pipeline/vassalBands`, `fillShader`'s `kmAt`), the remedy
   this entry named.
+
+- **`fillTriangles` slows sharply on a coarse grid** (measured 2026-10-18, ATLAS-258): the 137 polities of 1100
+  cut in ~0.45 s at 1280 or 640 cells across, ~1.1 s at 320, and **~237 s at 32** — a cell then holds hundreds
+  of edges, and each of its two planes is split along every one of them. Harmless at the relief's real
+  subdivision; it bit a test built at 32 segments (`tribeYear.test.ts` now builds at 640). Remedy if a coarse
+  grid is ever wanted (a phone's `segments` step-down, see the first entry): split a cell only by the edges
+  that cross the piece being split, or clip the ring to the cell first. **Severity: worth knowing.**
+  **Closed 2026-12-04 (ATLAS-638)**: a piece is cut only by the edges that run through it
+  (`fillTriangles.crossesPiece`). Measured again the same night, 1100's polities: 0.81 s at 1280, 0.47 s at 640,
+  0.46 s at 320, 0.63 s at 128, **1.3 s at 32** (237 s before); 1300: 0.86 s at 1280, 2.1 s at 32.
