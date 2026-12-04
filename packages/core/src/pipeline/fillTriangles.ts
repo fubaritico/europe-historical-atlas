@@ -10,7 +10,8 @@
  *
  * - a cell **no ring edge crosses** is wholly in or wholly out; in, it is the relief's own two triangles;
  * - in a cell **edges cross**, each of its two planes is cut along the line of every edge crossing the
- *   cell, so no piece straddles an edge, and a piece is kept when the even-odd rule says its centroid is in.
+ *   cell — a piece only when the edge itself runs through it — so no piece straddles an edge, and a piece is
+ *   kept when the even-odd rule says its centroid is in.
  *
  * **The fill rule is even-odd, the Cartographer's**, and it holds exactly even where a ring crosses
  * itself or overlaps another of the same polity — 19 polities of 1100 did on 2026-10-16, and a
@@ -22,6 +23,7 @@
  */
 
 import type { UvPoint } from '../data/coastlineSource'
+import type { CellRange } from '../geo/tileGrid'
 
 /** The relief's subdivision: how many cells across and down. */
 export interface FillGrid {
@@ -300,6 +302,67 @@ function splitByEdge(piece: Convex, edge: Edge): Convex[] {
   return [clipHalfPlane(piece, a, b, c), clipHalfPlane(piece, -a, -b, -c)].filter(isSurface)
 }
 
+/** Length of an edge inside a piece, in cells, under which the edge only touches it. */
+const MIN_CROSSING = 1e-9
+
+/**
+ * Whether an edge runs through a convex piece — some of its length inside, not a mere touch.
+ *
+ * What keeps a crowded cell affordable (ATLAS-638): a piece is cut along an edge's line only when the edge itself
+ * crosses it. Cutting every piece along every edge's line made a cell of 180 edges cost a second — two such cells
+ * were nine tenths of 1200's whole cut (measured 2026-12-04).
+ * @param piece - flat `x, y`, either winding
+ * @param edge - the edge
+ * @returns `true` when the edge has length inside the piece
+ */
+function crossesPiece(piece: Convex, edge: Edge): boolean {
+  const [xa, ya, xb, yb] = edge
+  const winding = windingOf(piece)
+  let t0 = 0
+  let t1 = 1
+  for (let side = 0; side < piece.length / 2; side++) {
+    // Each end's side of this side of the piece, positive inside.
+    const da = winding * sideOf(piece, side, xa, ya)
+    const db = winding * sideOf(piece, side, xb, yb)
+    if (da < 0 && db < 0) return false
+    if (da < 0) t0 = Math.max(t0, da / (da - db))
+    else if (db < 0) t1 = Math.min(t1, da / (da - db))
+    if (t0 >= t1) return false
+  }
+  return (t1 - t0) * Math.hypot(xb - xa, yb - ya) > MIN_CROSSING
+}
+
+/**
+ * Which way a convex piece winds.
+ * @param piece - flat `x, y`
+ * @returns `1` or `-1`, the sign of its doubled area
+ */
+function windingOf(piece: Convex): 1 | -1 {
+  let doubled = 0
+  const n = piece.length / 2
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n
+    doubled +=
+      (piece[2 * i] ?? 0) * (piece[2 * j + 1] ?? 0) - (piece[2 * j] ?? 0) * (piece[2 * i + 1] ?? 0)
+  }
+  return doubled < 0 ? -1 : 1
+}
+
+/**
+ * Which side of one side of a piece a point lies on.
+ * @param piece - flat `x, y`
+ * @param side - the side, from vertex `side` to the next
+ * @param x - the point's x
+ * @param y - the point's y
+ * @returns a number of the winding's sign when the point is inside that side, zero on its line
+ */
+function sideOf(piece: Convex, side: number, x: number, y: number): number {
+  const next = (side + 1) % (piece.length / 2)
+  const xi = piece[2 * side] ?? 0
+  const yi = piece[2 * side + 1] ?? 0
+  return ((piece[2 * next] ?? 0) - xi) * (y - yi) - ((piece[2 * next + 1] ?? 0) - yi) * (x - xi)
+}
+
 /**
  * Append, in `(u, v)`, the fan of a convex piece.
  * @param piece - flat `x, y` in cells
@@ -342,7 +405,10 @@ function fillBorderCell(
 ): void {
   for (const plane of cellPlanes(ix, iy)) {
     let pieces: Convex[] = [plane]
-    for (const edge of edges) pieces = pieces.flatMap((piece) => splitByEdge(piece, edge))
+    for (const edge of edges)
+      pieces = pieces.flatMap((piece) =>
+        crossesPiece(piece, edge) ? splitByEdge(piece, edge) : [piece]
+      )
     for (const piece of pieces)
       if (context.inside(...centroid(piece))) emitFan(piece, context.grid, context.out)
   }
@@ -376,17 +442,124 @@ function fillInteriorCells(
   grid: FillGrid,
   out: number[]
 ): void {
-  for (const [iy, edges] of rows) {
-    const crossings = centreCrossings(edges, iy + 0.5)
-    for (let k = 0; k + 1 < crossings.length; k += 2) {
-      const from = Math.max(0, Math.ceil((crossings[k] ?? 0) - 0.5))
-      const to = Math.min(grid.segX - 1, Math.floor((crossings[k + 1] ?? 0) - 0.5))
-      for (let ix = from; ix <= to; ix++) {
-        if (boundary.has(iy * grid.segX + ix)) continue
-        for (const plane of cellPlanes(ix, iy)) emitFan(plane, grid, out)
-      }
+  for (const [iy, edges] of rows) fillInteriorRow(iy, edges, boundary, grid, [0, grid.segX], out)
+}
+
+/**
+ * Append the relief planes of one row's cells wholly inside the rings, between two columns.
+ * @param iy - the row
+ * @param edges - the row's edges, every one of them: a span is read between two crossings of the whole row
+ * @param boundary - the cells an edge crosses, which are cut elsewhere
+ * @param grid - the relief's subdivision
+ * @param columns - the first column and the one after the last
+ * @param out - where the triangles' `u, v` go
+ * @returns nothing; `out` grows
+ */
+function fillInteriorRow(
+  iy: number,
+  edges: readonly Edge[],
+  boundary: ReadonlyMap<number, unknown>,
+  grid: FillGrid,
+  columns: readonly [number, number],
+  out: number[]
+): void {
+  const crossings = centreCrossings(edges, iy + 0.5)
+  for (let k = 0; k + 1 < crossings.length; k += 2) {
+    const from = Math.max(columns[0], Math.ceil((crossings[k] ?? 0) - 0.5))
+    const to = Math.min(columns[1] - 1, Math.floor((crossings[k + 1] ?? 0) - 0.5))
+    for (let ix = from; ix <= to; ix++) {
+      if (boundary.has(iy * grid.segX + ix)) continue
+      for (const plane of cellPlanes(ix, iy)) emitFan(plane, grid, out)
     }
   }
+}
+
+/**
+ * A polity's outline made ready to be cut, once for the year: what every tile's cut reads (ATLAS-635).
+ *
+ * **The cells an edge crosses are marked here, over the whole map, never per tile**: marking is conservative — a
+ * cell an edge only grazes is marked and cut too — so a tile marking its own cells from edges clipped to its box
+ * could cut a grazed cell the whole cut leaves plain, and the two would no longer hold the same triangles.
+ */
+export interface PreparedFill {
+  /** The outline's edges filed by the rows they span. */
+  readonly rows: ReadonlyMap<number, readonly Edge[]>
+  /** The edges crossing each marked cell, by index `iy · segX + ix`. */
+  readonly boundary: ReadonlyMap<number, readonly Edge[]>
+  /** The marked cells' columns, row by row — how a tile finds its own without reading every marked cell. */
+  readonly boundaryColumns: ReadonlyMap<number, readonly number[]>
+  /** The even-odd test over the outline. */
+  readonly inside: (x: number, y: number) => boolean
+}
+
+/**
+ * Make a polity's outline ready to be cut.
+ * @param region - the polity, its rings in `(u, v)`, outer and holes alike
+ * @param region.rings - the rings
+ * @param grid - the relief's subdivision
+ * @returns what the cut of the whole map, or of any block of its cells, reads
+ */
+export function prepareFill(
+  region: { rings: readonly (readonly UvPoint[])[] },
+  grid: FillGrid
+): PreparedFill {
+  const rings = region.rings.map((ring) => toCells(ring, grid)).filter((ring) => ring.length >= 6)
+  const edges = edgesOf(rings)
+  const rows = edgesByRow(edges, grid)
+  const boundary = boundaryCells(edges, grid)
+  const boundaryColumns = new Map<number, number[]>()
+  for (const key of boundary.keys()) {
+    const iy = Math.floor(key / grid.segX)
+    const columns = boundaryColumns.get(iy)
+    if (columns === undefined) boundaryColumns.set(iy, [key % grid.segX])
+    else columns.push(key % grid.segX)
+  }
+  return { rows, boundary, boundaryColumns, inside: evenOddTest(rows) }
+}
+
+/**
+ * Refuse a block of cells that leaves the grid.
+ * @param cells - the block
+ * @param grid - the relief's subdivision
+ * @returns nothing
+ * @throws RangeError when a side of the block lies outside the grid
+ */
+function requireInGrid(cells: CellRange, grid: FillGrid): void {
+  if (cells.x0 < 0 || cells.y0 < 0 || cells.x1 > grid.segX || cells.y1 > grid.segY)
+    throw new RangeError(
+      `[fillTrianglesIn] cells ${String(cells.x0)}–${String(cells.x1)} × ${String(cells.y0)}–${String(cells.y1)} leave a grid of ${String(grid.segX)} × ${String(grid.segY)}`
+    )
+}
+
+/**
+ * A polity's fill over a block of the relief's cells — a tile's (ATLAS-635). The triangles of every block of a
+ * partition of the map are, together, the triangles of {@link fillTriangles}: a triangle lies in one cell, and a
+ * cell is cut here exactly as there.
+ * @param prepared - the polity's outline, made ready
+ * @param grid - the relief's subdivision
+ * @param cells - the block of cells
+ * @returns the flat `u, v` list, three vertices per triangle — empty when the polity holds nothing there
+ * @throws RangeError when the block leaves the grid — a tile's block never does (`geo/tileGrid.tileCells`), so this is
+ *   a defect of the caller: past the east edge a cell's index would name a cell of the next row
+ */
+export function fillTrianglesIn(
+  prepared: PreparedFill,
+  grid: FillGrid,
+  cells: CellRange
+): Float32Array {
+  requireInGrid(cells, grid)
+  const out: number[] = []
+  const context: BorderCellContext = { inside: prepared.inside, grid, out }
+  for (let iy = cells.y0; iy < cells.y1; iy++) {
+    const edges = prepared.rows.get(iy)
+    if (edges !== undefined)
+      fillInteriorRow(iy, edges, prepared.boundary, grid, [cells.x0, cells.x1], out)
+    for (const ix of prepared.boundaryColumns.get(iy) ?? []) {
+      if (ix < cells.x0 || ix >= cells.x1) continue
+      fillBorderCell(ix, iy, prepared.boundary.get(iy * grid.segX + ix) ?? [], context)
+    }
+  }
+  return Float32Array.from(out)
 }
 
 /**
@@ -400,13 +573,10 @@ export function fillTriangles(
   grid: FillGrid
 ): Float32Array[] {
   return regions.map((region) => {
-    const rings = region.rings.map((ring) => toCells(ring, grid)).filter((ring) => ring.length >= 6)
-    const edges = edgesOf(rings)
-    const rows = edgesByRow(edges, grid)
-    const boundary = boundaryCells(edges, grid)
+    const { rows, boundary, inside } = prepareFill(region, grid)
     const out: number[] = []
     fillInteriorCells(rows, boundary, grid, out)
-    const context: BorderCellContext = { inside: evenOddTest(rows), grid, out }
+    const context: BorderCellContext = { inside, grid, out }
     for (const [key, crossing] of boundary)
       fillBorderCell(key % grid.segX, Math.floor(key / grid.segX), crossing, context)
     return Float32Array.from(out)
