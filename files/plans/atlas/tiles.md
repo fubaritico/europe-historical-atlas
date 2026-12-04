@@ -49,6 +49,13 @@ the map as it is online, and the tiers above it are lighter, never finer.
 - **By tile, on the real maps** (`files/spikes/cut-bench/tileBench.ts`): the tiles' triangles are the whole cut's, exactly; a
   tile of 64 cells cuts in ~3 ms at the median, ~30 ms at the 95th centile; preparing a year's outlines for its
   tiles, once, 80 to 130 ms.
+- **In the browser, the fills by tile save almost nothing of a frame** (2026-12-05, the built site, a headless Chrome
+  counting draws, `files/spikes/headless-shots/count-draws.mjs`, over Lyon): a frame draws **6.2 M triangles fully out
+  and 6.1 M at the closest** — the relief alone 2.98 M at every zoom, the lines and the rest ~2.8 M, the fills 0.42 M
+  from afar and 0.22 M close up (29 tiles drawn, then 14). The culling works and is 3 % of the frame; the draw calls
+  go from 91 to 204 with the zoom, the icons' mostly. **A frame's cost is the relief and the lines, drawn whole at
+  every zoom** — the mesh of fewer polygons (ATLAS-643) and the lines by tile are what would lighten it. The fills'
+  tiles are for the loading and the cache, steps 1 to 3.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)
