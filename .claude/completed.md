@@ -4,6 +4,26 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
+### 2026-12-04 (soir) — l'historien : les vassalités de 1200 et 1300 relues lien par lien, la carte écrite depuis la base
+
+Une plage : 16:44 → 23:56 (7 h 12), la machine partagée avec le codeur.
+
+- **Sa demande, après « des vassalités qui n'existent pas »** (la Normandie sous la France, la Grande-Pologne sous
+  l'Empire, nées de ma synchro de l'après-midi) : ses règles écrites dans `/find-sources` et le glossaire — un titre, une
+  chaîne ; alliance, hommage seul ou sujétion effective (CMS-620, le champ `nature` du codeur) ; une commune indépendante
+  de fait se montre indépendante ; l'appartenance à l'Empire suffit. Outils : `chain_check.py`, `chain_fix.py`, le registre
+  des liens relus, la garde de `sync_with_cms.py` (aucun changement sur un lien non relu) ; dates lues comme le cœur.
+- **1200** : 60 liens relus (23 à la corbeille, 14 en hommage), les Plantagenêts sous l'Angleterre (sa décision), la
+  Mazovie redessinée par les communes (34 villes au bon pays, alertes 832 → 799), le nœud de la Schlei redressé.
+- **1300** : 283 liens relus (4 corbeille, 15 hommage), puis le Temple sous le pape, Milan en hommage ; un tour 3 de dix
+  lots sur 52 seigneurs d'Empire : 36 placés, 8 titres et 5 détenteurs créés (CARTO-628). Poussé, sauf `33180073`.
+- **Avec le codeur** : la simplification ne règle pas la vitesse (le découpage suit la surface) ; les nœuds de points,
+  si (ATLAS-598, commentaire). Tickets 582, 583, 585-587 dits faits.
+- **Mes fautes** : la synchro de l'après-midi écrite sans relire ses 72 et 336 changements ; une règle de lecture des dates
+  présentée comme la mienne alors que c'était la sienne du 30/10 ; Novare et Verceil mises sous Milan par la personne
+  (sa remarque) ; des auteurs nommés de mémoire dans des raisons (corrigés) ; le compte des villes du mauvais côté lancé
+  sans demander au codeur à quoi il servait.
+
 ### 2026-12-04 (soir) — le codeur : CMS-620 et ATLAS-448 faits, les tuiles planifiées
 
 Une plage : 16:43 → 20:26 (3 h 43), la machine partagée avec l'historien.
@@ -19,21 +39,3 @@ Une plage : 16:43 → 20:26 (3 h 43), la machine partagée avec l'historien.
 - **Mes fautes** : des backticks dans un `perl` entre guillemets doubles (rien d'écrit) ; un `cd` ; dit à l'historien
   que sa synchro écrivait les noms (elle ne le fait pas) ; un rapport de versions trop long pour lui.
 
-### 2026-12-04 (jour) — le codeur : les portraits recadrés, l'erreur des styles en dev corrigée (ATLAS-626, non commité)
-
-Deux plages : 07:58 → 12:30 et 14:07 → 16:25 (6 h 50 avec celles de l'historien sur la même machine).
-
-- **Mesure en « Fast 4G »** (Playwright sans fenêtre sur `pnpm preview:site`, `/atlas`, cache vidé, 3 passages) : les
-  images du premier héros reçues à 1,1 s, héros 1 prêt en 0,05–0,15 s, héros 2 en 1,4–1,6 s, héros 3 en 0,5 s ; le
-  plancher de 4 s n'attend jamais le réseau ; 43–100 Ko par image.
-- **H11, la décision du dev** (« c'est pas un médaillon que je veux ») : le portrait posé comme une carte, une large place
-  et le fondu du lot B, ses images **recoupées des originaux d'Acer** sur le visage et le haut du buste (les boîtes dans
-  le plan) ; `PORTRAIT_ASPECT`, la case en `vh` de `slotSizes` et `HERO_BAND_VH` retirés ; images refaites (66).
-- **L'erreur « Failed to resolve module specifier …/ui/styles/sheets »** vue par l'historien sur son serveur de dev :
-  défaut d'ATLAS-523 (`cbe55a58`), le script des styles injecté en `post`, après la réécriture des imports par Vite
-  (lu dans `createDevHtmlTransformFn`) ; corrigé par une extension `pre` de dev, `loadingShellSheets`, prouvé en passant
-  la page par le serveur de Vite en mémoire. Les arrêts de son serveur n'en venaient pas (cause inconnue).
-- **Poussé sur son mot** : les deux commits de l'historien (`9f3df210`, `871f6400`).
-- **Mes fautes** : sa décision sur GISCO transmise à l'historien sans qu'il le demande (mémoire
-  `he-talks-to-the-historian-himself`) ; une règle « gratuit avec GISCO, payant sans » déduite et classée comme la sienne
-  (corrigée par une autre session) ; la question de la licence posée deux fois ; deux `cd`.
