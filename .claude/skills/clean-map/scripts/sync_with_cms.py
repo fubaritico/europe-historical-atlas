@@ -26,6 +26,12 @@ DB = ROOT + '/packages/cms/cms.db'
 
 year = int(sys.argv[1])
 write = '--write' in sys.argv
+if write:
+    # 2026-12-04, the dev on the 1200 written from the base: « des vassalités qui n'existent pas » — the base mixes
+    # homage owed (de jure: Normandy and Aquitaine to France) with effective holding, and holds wrong links (Anjou
+    # under Blois, Barcelona under France). Nothing is written to a map until every link says its kind (CMS-620) and
+    # the links flagged by chain_check.py are read. The plan stays readable.
+    sys.exit('[sync_with_cms] --write refused until the base says which links are effective (CMS-620): plan only')
 folders = [str(year)] + ([f'{year}-dessin'] if os.path.isdir(f'{Y}{year}-dessin') else [])
 texts = [open(f'{Y}{f}/registry.json', encoding='utf-8').read() for f in folders]
 if len(set(texts)) > 1:
@@ -75,9 +81,12 @@ for p in reg:
 by_t = {p['territory']: p['id'] for p in reg if p.get('territory') is not None}
 
 # 2. SUZERAIN
-at = '(date_start_year is null or date_start_year <= ?) and (date_end_year is null or date_end_year >= ?)'
+# A record without an end date is a reading AT its start year, never « from then on » (2026-12-04: the 1100's links,
+# all entered without an end, held in 1200 and 1300 — Greater Poland and Silesia under the Empire through Poland 1100).
+at = ('((date_end_year is null and date_start_year = ?) or '
+      '(date_end_year is not null and (date_start_year is null or date_start_year <= ?) and date_end_year >= ?))')
 sovereign = {r[0] for r in db.execute(
-    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year))}
+    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year, year))}
 links = collections.defaultdict(list)  # vassal territory → [(suzerain territory or None, sourced)]
 for vt, st, answers, n in db.execute(f'''
     select tv.territory_id, ts.territory_id, h.answers_to,
@@ -85,7 +94,7 @@ for vt, st, answers, n in db.execute(f'''
          and lower(coalesce(l.quotation, '')) not like '%source requise%')
     from hierarchy_links h join titles tv on tv.id = h.vassal_id and tv.deleted_at is null
     left join titles ts on ts.id = h.suzerain_id and ts.deleted_at is null
-    where h.deleted_at is null and {at.replace('date_', 'h.date_')}''', (year, year)):
+    where h.deleted_at is null and {at.replace('date_', 'h.date_')}''', (year, year, year)):
     if answers == 'no-one':
         sovereign.add(vt)
     elif st is not None:
