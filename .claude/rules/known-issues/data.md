@@ -35,7 +35,6 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   simplification past one half draws straight borders (44 km of tolerance at one quarter). **Severity: à savoir.**
 - **Since 2026-12-04 `years/1300` is drawn from a blank map out of the CMS's sheets of 1300** (the dev's call, `9f3df210`):
   its detail is `years/1300-dessin` (ignored), made by `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh`; the former
-  map, from Cliopatria, is kept as `years/1300-cliopatria-avant-2026-12-04` (ignored, never to publish). **Not pushed while
-  the licence of GISCO is open**: the borders of Western and Central Europe of 1200 and 1300 follow GISCO's communes,
-  « © EuroGeographics », non-commercial use only, against the drawn years' CC BY-SA 4.0 (ATLAS-616) — the dev decides
-  (`next-historian.md`). **Severity: blocking for publishing 1300; worth knowing for 1200 (online since 28/11).**
+  map, from Cliopatria, is kept as `years/1300-cliopatria-avant-2026-12-04` (ignored, never to publish). **GISCO settled by the dev, 2026-12-04, 11 h** (relayed by the coder): the maps
+  with GISCO's communes go in the free access, the paid maps will be drawn without GISCO; nothing changes in LICENSE.
+  Pushed (`871f6400`). **Severity: à savoir** — a paid map is never drawn on GISCO.
