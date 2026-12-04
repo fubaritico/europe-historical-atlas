@@ -28,6 +28,9 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - `pnpm cms:batch ecrire <file.json>` — for real, the base copied into `packages/cms/.backups/` before writing.
 - Options in words, never `--flags` (`payload run` swallows them): `rythme=<n>` (operations a second, 20 by default),
   `resultat=<path>` (by default `<file>.resultat.json`). A command whose first word is not `essai` or `ecrire` is refused.
+- **After every `ecrire` that writes links, `python3 -I .claude/skills/enter-in-cms/scripts/chain_check.py --since
+  <the day>`** (2026-12-04) — every link to re-read is listed (WIKIPEDIA SEUL, AUTRE TITRE, RECOPIÉ, ALLIANCE): each is
+  re-read in a work, then kept, corrected or put in the bin before the export. It flags, it never decides.
 - **After every `ecrire`, the one check: `python3 .claude/skills/enter-in-cms/scripts/verify_batch.py <file.json>`** —
   every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
   for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
@@ -256,6 +259,10 @@ that exists is reused (its id), never created again.
    Enter titles and links **in series, never in parallel** (two creates sent together can both pass). A person holding
    several titles is given the one under which the place lies; a family named as holder is the person at its head in
    1100, the family being his `house`. Our own register (`vassalage.md`) is never a source.
+   **A link is an effective subjection, title by title** (the dev, 2026-12-04; `/find-sources`, « Never »): never an
+   alliance, a marriage or a policy; a homage or a tribute alone stays the de jure line of the note; a bond read for
+   one title of a person is never entered on another of his titles. The base has only « suzerain » for now — the
+   kind of the bond (effective / homage alone) is asked of the coder (CMS-620).
    - **A territory** (`territories`, « Territoires »): `name` — its French name, French alone —
      `kind`, `wikidata`, and **`otherNames` with an English line, required since 2026-11-23** (CMS-495):
      `[{ "language": "en", "form": "County of Champagne" }]`, other languages (`es`, `it`, `de`) optional, French
