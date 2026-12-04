@@ -2,7 +2,9 @@
 seeded on two coasts a little apart). Each polity keeps its LAND (its present fill cut by Natural Earth's land), and
 takes the sea next to it up to --sea-km, each stretch to the nearest coast — one smooth band, the coast not followed
 (the dev's rule). Polities outside the target are not touched; their ground is not sea.
-usage: py resea.py <map folder> [--sea-km 40] [--write]"""
+usage: py resea.py <map folder> [--sea-km 40] [--frame w,s,e,n --target GB,IM,IE --land GB,IM,IE,FR,…] [--write]
+--frame, --target (the coasts whose polities are redone), --land (all the land of the frame): the British Isles by
+default; any coast with comb teeth since 2026-12-04 (Anatolia's Black Sea, the map of 1300)."""
 import os as _os
 ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..', '..', '..'))   # the repository
 import json, math, sys, time
@@ -16,17 +18,21 @@ T0 = time.perf_counter()
 log = lambda m: print(f'[resea] {m} — {time.perf_counter() - T0:.1f} s', flush=True)
 mp = sys.argv[1].rstrip('/'); write = '--write' in sys.argv
 SEA_KM = float(sys.argv[sys.argv.index('--sea-km') + 1]) if '--sea-km' in sys.argv else 40
-LAT = 54.5; deg = lambda k: k / (111.32 * math.cos(math.radians(LAT)))
+_arg = lambda k, d: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+FRAME = [float(v) for v in _arg('--frame', '-12.5,48.5,4.5,62.0').split(',')]
+TARGET = _arg('--target', 'GB,IM,IE').split(',')
+LAND = _arg('--land', 'GB,IM,IE,FR,BE,NL,FO,NO,DE,DK').split(',')
+LAT = (FRAME[1] + FRAME[3]) / 2; deg = lambda k: k / (111.32 * math.cos(math.radians(LAT)))
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(LAT))
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
 doc = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
 F = {i: g.buffer(0) for i, g in compose.fills(doc, reg).items()}
-frame = bbox_(-12.5, 48.5, 4.5, 62.0)
+frame = bbox_(*FRAME)
 ne = json.load(open(compose.GEO + 'naturalearth/ne_10m_admin_1.geojson'))['features']
-isl = [(f['properties'], shape(f['geometry']).buffer(0)) for f in ne if f['properties'].get('iso_a2') in ('GB', 'IM', 'IE', 'FR', 'BE', 'NL', 'FO', 'NO', 'DE', 'DK')]
+isl = [(f['properties'], shape(f['geometry']).buffer(0)) for f in ne if f['properties'].get('iso_a2') in LAND]
 isl = [(p, g) for p, g in isl if g.intersects(frame)]
 is_ni = lambda p: 'Northern Ireland' in (p.get('geonunit') or '') or 'Northern Ireland' in (p.get('region') or '')
-gb = unary_union([g for p, g in isl if p['iso_a2'] in ('GB', 'IM', 'IE')]).buffer(0)
+gb = unary_union([g for p, g in isl if p['iso_a2'] in TARGET]).buffer(0)
 land_all = unary_union([g for _, g in isl]).buffer(0)
 log(f'1/6 {len(F)} polities, Natural Earth land read (the British Isles {km2(gb):.0f} km²)')
 targets = [i for i, g in F.items() if g.intersects(frame) and km2(g.intersection(gb)) > 5]
