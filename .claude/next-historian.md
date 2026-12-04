@@ -9,19 +9,32 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 03/12, 20 h 40 : la 1100, la côte libanaise (son mot : « tu vas faire les corrections sur la 1100 »)
+## ▶ ON REPREND ICI — 04/12, 10 h 50 : la 1300 posée, à pousser après SA décision sur la licence de GISCO
 
-**La prochaine session corrige la 1100** — la côte libanaise et palestinienne est dessinée **seldjoukide** alors qu'en 1100
-elle était **fatimide** (Acre jusqu'en 1104, Beyrouth et Sidon jusqu'en 1110, Tyr), et Tripoli et Jablé aux **Banu Ammar**.
-Ce qui est écrit : `/Volumes/Acer/atlas-historien/1100/levant/resultats/note-de-region.md`, « Where the map and the sources
-part » — Acre est saisie sous le pays dessiné, sa phrase (Nasir Khusraw, 1047) ne dit rien du détenteur : **à lire
-avant de la déplacer** ; Tibériade dessinée seldjoukide, Tancrède en Galilée dès 1099 (de mémoire, **à lire**) ; Apamée,
-Salamya, Alep (Ridwan), Damas (Duqaq), Shaizar (Munqidhites) sans titre propre. **L'ordre** : `/find-sources` d'abord
-(1100, levant — les ouvrages déjà rangés : l'oracle ; Ibn al-Athir trad. Richards part 1 ; Runciman ; Prawer ; la TIB 15
-pour la côte), la saisie par `cms:batch`, puis la carte. **La 1100 est sa carte, retouchée par lui, sans détail**
-(`years/1100`, pas de `-dessin`) : **lui demander avant de redessiner**, ou lui donner les lectures ; si c'est moi,
-`partition.py` sur une boîte autour de la côte seulement (`/clean-map`, « A map with no detail »), `pnpm cities:alerts --map
-1100` avant de le lui montrer.
+**À lui demander d'abord, une seule question** : la licence des frontières. Les frontières d'Europe occidentale et
+centrale (1200 publiée depuis le 28/11, et la nouvelle 1300) suivent les communes **GISCO** d'Eurostat — « © EuroGeographics »,
+**usage non commercial** (vérifié sur la page d'Eurostat le 04/12) — alors que ses tracés sont en **CC BY-SA 4.0**
+(ATLAS-616, qui permet l'usage commercial). Ses trois issues : (1) garder GISCO, mention « © EuroGeographics » et
+licence des frontières en CC BY-NC-SA (LICENSE, README — au codeur) — **ma recommandation** ; (2) demander une
+autorisation à EuroGeographics ; (3) remplacer GISCO par une grille libre et relancer la chaîne (~2 h). **La 1300 n'est
+pas poussée tant qu'il n'a pas tranché** ; la 1200 en ligne a le même défaut, sans mention de GISCO (ma faute).
+
+**La 1300 est posée** (`9f3df210`, commitée, **non poussée** ; l'export `d9d12955` est poussé) : dessinée depuis une
+carte vierge par les fiches (`years/1300-dessin`, chaîne `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh` — sa tête
+dit l'ordre, vassaux compris), simplifiée à 54 987 points (un sur 13 : 588 pays ; passer à ~80 000 si l'atlas tient),
+précalculée (`bake:year 1300`) : **314 villes en alerte sur 6 219** (295 sur le détail). Sa carte d'avant :
+`years/1300-cliopatria-avant-2026-12-04` (ignorée par git) et sa copie sur Acer. L'image avant/après :
+`cartes/1300/comparaison-1300.png`. Les sources listées sur **ATLAS-408** ; reste la mention FR/EN en commentaire (après
+sa décision) et les URL des Domesday et de DataMap Wales à recopier de leurs fiches.
+
+**La recherche de 1300 est finie** (CARTO-623 à 634, tous en Fait sauf ATLAS-408) ; 35 titres sans suzerain et les
+lieux hors de 1300 par la règle d'arrêt sont dans les notes de zone. Tour 4 nord : 6 des 54 lectures sur image relues.
+
+**À ranger** (sur son mot) : les `travail/` des zones de 1300 (tour4-sud 1,86 Go avec le dump Wikisource), les copies
+`cartes/1300/run-*`, `nettoyage-*`, `debris-*`, `atlas-candidate-*` ; **les ouvrages rangés cette nuit à indexer dans
+l'oracle** (listes dans chaque note ; `recall` / Qdrant est arrêté depuis la nuit — à relancer) ; doublons signalés
+(Zollern-Schalksburg 1269/1709, Hillesheim 13458/13301, Ibn Khaldoun t. II rangé deux fois, Ohsson t. 4 deux fois,
+Schmid 1862 deux fois). **Laissés** : les 7 articles JSTOR de la 1200 (Chrome les ouvre sans les déposer).
 
 **La 1200, où elle en est** : 826 villes en alerte sur 6 455 (87 %). **Poussé** jusqu'à `73624916` (la Vénétie, les 11
 villes de l'Orient). **Commité, PAS poussé** : `6c7bbb80` (le tour 3 du Moyen-Orient) — derrière les commits du site du
