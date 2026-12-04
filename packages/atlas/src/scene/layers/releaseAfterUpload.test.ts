@@ -1,10 +1,13 @@
 import {
+  Box3,
   BufferGeometry,
   Float32BufferAttribute,
   Group,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
   Mesh,
+  Sphere,
+  Vector3,
 } from 'three'
 import { describe, expect, it } from 'vitest'
 
@@ -44,6 +47,26 @@ describe('releaseAfterUpload', () => {
       position.onUploadCallback()
       expect(geometry.boundingSphere?.radius).toBeGreaterThan(0)
       expect(geometry.boundingBox?.max.x).toBe(1)
+    })
+
+    // ATLAS-638: a fills' tile is culled by its own ball, never the whole map's.
+    it('keeps a ball the layer gave its geometry', () => {
+      const { mesh, geometry } = indexedMesh()
+      const own = new Sphere(new Vector3(5, 5, 5), 0.25)
+      geometry.boundingSphere = own
+      releaseAfterUpload(mesh)
+      expect(geometry.boundingSphere).toBe(own)
+      expect(geometry.boundingSphere.radius).toBe(0.25)
+    })
+
+    it('keeps a box the layer gave its geometry, and reads no position for it', () => {
+      const { mesh, geometry } = indexedMesh()
+      const own = new Box3(new Vector3(4, 4, 4), new Vector3(6, 6, 6))
+      geometry.boundingSphere = new Sphere(new Vector3(5, 5, 5), 1)
+      geometry.boundingBox = own
+      releaseAfterUpload(mesh)
+      expect(geometry.boundingBox).toBe(own)
+      expect(geometry.boundingBox.max.x).toBe(6)
     })
 
     it('lets the index go too', () => {
