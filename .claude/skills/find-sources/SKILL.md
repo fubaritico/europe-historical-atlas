@@ -42,6 +42,9 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
   suzerain (_"paying homage does not mean being a vassal in fact; technically maybe, but in fact, what happens?"_); an
   **effective subjection** is the link — and it needs one fact read in a work: the suzerain takes the taxes, calls the
   host, judges, or invests the successor. The entry checks it by script (`enter-in-cms/scripts/chain_check.py`).
+  **A commune independent in fact is shown independent** (the dev, 2026-12-04, on the Lombard and Tuscan communes of
+  1300: _"if it is something we can bring to the representation of our atlas, let us show it, and own the choice"_):
+  its tie to the Empire or the kingdom of Italy, an imperial vicariate included, is a homage (de jure), never the link.
 
 ## The run
 
