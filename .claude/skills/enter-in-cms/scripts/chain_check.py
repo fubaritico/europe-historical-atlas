@@ -19,10 +19,6 @@ put in the bin — decided in a file that `chain_fix.py` turns into a `pnpm cms:
   ALLIANCE        a line speaks of alliance, marriage, treaty or policy — a reading that is not a subjection until a
                   work shows taxes, host, justice or investiture taken by the suzerain
 
-And it counts, without listing them, the links whose vassal title has no end date (SANS FIN): the base was entered as a
-picture of each year, so such a link holds on in every later year (Zbigniew, dead in 1112, holding Greater Poland in
-1200). The end is a fault of the data, completed in the base — never guessed by a script. `--sans-fin` lists them.
-
 Prints one block per flagged link, in French, then the count by flag. Exit code 0 when nothing is flagged, 1 otherwise.
 Reads the base read-only.
 """
@@ -76,8 +72,11 @@ def names_in(quotation, keys):
 
 
 def in_force(start, end, year):
-    """Whether a record dated start–end holds at the year, as the base writes it (an open end holds on)."""
-    return (start is None or start <= year) and (end is None or end >= year)
+    """Whether a record dated start–end covers the year, as the core reads it (`dateCoversYear`, the dev, 2026-10-30):
+    a date alone covers its year only, an interval its years."""
+    if end is None:
+        return start == year
+    return start <= year <= end
 
 
 def main():
@@ -86,7 +85,6 @@ def main():
     ap.add_argument('--since')
     ap.add_argument('--db', default=DB)
     ap.add_argument('--relus', default=RELUS)
-    ap.add_argument('--sans-fin', action='store_true')
     a = ap.parse_args()
     read = set()
     if os.path.exists(a.relus):
@@ -162,13 +160,8 @@ def main():
         print(f'lien {lid} — {label} → {titles[s][0]} ({start}–{end or ""}) : {", ".join(flags)}')
         for sid, q in ls:
             print(f'    {sources.get(sid, ("?", ""))[0][:70]} : « {q[:220]} »')
-    open_end = [(lid, v) for lid, v, s, start, end in links if end is None and titles[v][4] is None]
-    if a.sans_fin:
-        for lid, v in open_end:
-            print(f'lien {lid} — {titles[v][0]} : SANS FIN (ni le lien ni le titre n’ont de date de fin)')
     detail = ', '.join(f'{k} {n}' for k, n in flagged.most_common())
-    print(f'\n{len(links)} liens lus ; {n_links} à relire' + (f' ({detail})' if detail else '')
-          + f' ; {len(open_end)} sans date de fin (--sans-fin)')
+    print(f'\n{len(links)} liens lus ; {n_links} à relire' + (f' ({detail})' if detail else ''))
     sys.exit(1 if flagged else 0)
 
 

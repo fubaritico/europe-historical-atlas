@@ -26,12 +26,6 @@ DB = ROOT + '/packages/cms/cms.db'
 
 year = int(sys.argv[1])
 write = '--write' in sys.argv
-if write:
-    # 2026-12-04, the dev on the 1200 written from the base: « des vassalités qui n'existent pas » — the base mixes
-    # homage owed (de jure: Normandy and Aquitaine to France) with effective holding, and holds wrong links (Anjou
-    # under Blois, Barcelona under France). Nothing is written to a map until every link says its kind (CMS-620) and
-    # the links flagged by chain_check.py are read. The plan stays readable.
-    sys.exit('[sync_with_cms] --write refused until the base says which links are effective (CMS-620): plan only')
 folders = [str(year)] + ([f'{year}-dessin'] if os.path.isdir(f'{Y}{year}-dessin') else [])
 texts = [open(f'{Y}{f}/registry.json', encoding='utf-8').read() for f in folders]
 if len(set(texts)) > 1:
@@ -81,20 +75,23 @@ for p in reg:
 by_t = {p['territory']: p['id'] for p in reg if p.get('territory') is not None}
 
 # 2. SUZERAIN
-# The dates are read as the base writes them — no reading of mine over them (the dev, 2026-12-04: « on ne va pas écrire
-# des règles sur des données biaisées ; c'est les données qui doivent être d'équerre »). A record without an end date
-# holds on: an end missing is a fault of the data, listed by enter-in-cms/scripts/chain_check.py and completed in the base.
-at = '(date_start_year is null or date_start_year <= ?) and (date_end_year is null or date_end_year >= ?)'
+# A date is read as the core reads it (`core/time/dateOverlap.ts`, `dateCoversYear`), by the dev's decision of 2026-10-30:
+# « a date alone covers its year » — an empty end is an instant, an interval covers its start to its end. (Read « from
+# then on » until 2026-12-04, this script carried the 1100's links into 1200: Greater Poland under the Empire.)
+at = ('((date_end_year is null and date_start_year = ?) or '
+      '(date_end_year is not null and date_start_year <= ? and date_end_year >= ?))')
 sovereign = {r[0] for r in db.execute(
-    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year))}
+    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year, year))}
 links = collections.defaultdict(list)  # vassal territory → [(suzerain territory or None, sourced)]
-for vt, st, answers, n in db.execute(f'''
-    select tv.territory_id, ts.territory_id, h.answers_to,
+link_ids = collections.defaultdict(set)  # vassal territory → the ids of its links at the year
+for lid, vt, st, answers, n in db.execute(f'''
+    select h.id, tv.territory_id, ts.territory_id, h.answers_to,
       (select count(*) from hierarchy_links_lines l where l._parent_id = h.id
          and lower(coalesce(l.quotation, '')) not like '%source requise%')
     from hierarchy_links h join titles tv on tv.id = h.vassal_id and tv.deleted_at is null
     left join titles ts on ts.id = h.suzerain_id and ts.deleted_at is null
-    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year)):
+    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year, year)):
+    link_ids[vt].add(lid)
     if answers == 'no-one':
         sovereign.add(vt)
     elif st is not None:
@@ -143,7 +140,7 @@ def under(a, b):
     return False
 
 
-moved_all, made_all = [], []
+moved_all, made_all, moved_links = [], [], {}
 for _pass in range(5):  # a move can free another (a cycle that is no longer one): until nothing moves
     moved, same, made_sovereign, several, not_drawn, silent, cycles = [], 0, [], [], [], [], []
     for p in reg:
@@ -180,6 +177,7 @@ for _pass in range(5):  # a move can free another (a cycle that is no longer one
             continue
         moved.append((p['name'], byid[p['suzerain']]['name'] if p.get('suzerain') in byid else p.get('suzerain'),
                       byid[pid]['name']))
+        moved_links[p['name']] = link_ids[t]
         p['suzerain'] = pid
 
 
@@ -205,6 +203,20 @@ for title, rows in sections:
         print(f'\n{title} ({len(rows)})')
         for r in rows:
             print('  ' + ' | '.join(str(x) for x in r))
+# The guard (the dev, 2026-12-04, after the 1200 written from unread links: « des vassalités qui n'existent pas »):
+# a move is written only when every link of its country at the year was re-read and kept — in the register of links
+# read (`enter-in-cms/scripts/chain_fix.py`, « garder »). One unread link refuses the whole write, and says which.
+RELUS = '/Volumes/Acer/atlas-historien/liens-relus.tsv'
+read = set()
+if os.path.exists(RELUS):
+    read = {int(line.split('\t', 1)[0]) for line in open(RELUS, encoding='utf-8').readlines()[1:] if line.strip()}
+unread = {name: sorted(ids - read) for name, ids in moved_links.items() if ids - read}
+if unread:
+    print(f'\nUNREAD LINKS BEHIND A MOVE ({len(unread)}) — to re-read with chain_fix.py before any write')
+    for name, ids in unread.items():
+        print(f'  {name} | links {", ".join(map(str, ids))}')
+if write and unread:
+    sys.exit(f'[sync_with_cms] --write refused: {len(unread)} moves rest on links not re-read')
 if write:
     out = dump(doc)
     for f in folders:
