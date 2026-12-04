@@ -3,14 +3,15 @@ an effective subjection is a link — never an alliance, a marriage or a policy,
 of the same person (Wenceslas II: his homage for Bohemia copied onto Poland; Władysław Herman: « appeasing the Empire »
 read as « overlordship »). The distinction is the de jure / de facto of Crusader Kings, his reference.
 
-usage: python3 chain_check.py [--year Y] [--since YYYY-MM-DD] [--db <path to a copy of the base>]
+usage: python3 chain_check.py [--year Y] [--since YYYY-MM-DD] [--db <path to a copy of the base>] [--relus <tsv>]
 
   --year   the links in force at that year only (default: every link)
   --since  the links created or updated since that day only — the check after an `ecrire`, before the export
   --db     another base than his (a copy, an `essai`)
+  --relus  the register of links re-read and kept (`chain_fix.py`, « garder »): not flagged again
 
 It flags, never decides: each flag is a link to re-read in a work, then kept (its line said in the note), corrected or
-put in the bin with `pnpm cms:batch`. Four flags:
+put in the bin — decided in a file that `chain_fix.py` turns into a `pnpm cms:batch` run. Four flags:
 
   WIKIPEDIA SEUL  every line of the link rests on Wikipedia — never a point of validation (/find-sources, « Never »)
   AUTRE TITRE     a line names another territory the same person holds at the date, and not the vassal's own
@@ -23,12 +24,15 @@ Reads the base read-only.
 """
 import argparse
 import collections
+import csv
+import os
 import re
 import sqlite3
 import sys
 import unicodedata
 
 DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+RELUS = '/Volumes/Acer/atlas-historien/liens-relus.tsv'
 
 # Words of a territory's name that say its rank, not its place — dropped before a name is looked for in a quotation.
 GENERIC = set('''
@@ -77,7 +81,11 @@ def main():
     ap.add_argument('--year', type=int)
     ap.add_argument('--since')
     ap.add_argument('--db', default=DB)
+    ap.add_argument('--relus', default=RELUS)
     a = ap.parse_args()
+    read = set()
+    if os.path.exists(a.relus):
+        read = {int(r['lien']) for r in csv.DictReader(open(a.relus, encoding='utf-8'), delimiter='\t')}
     db = sqlite3.connect(f'file:{a.db}?mode=ro', uri=True)
 
     names = collections.defaultdict(list)
@@ -108,7 +116,7 @@ def main():
         args += [a.since, a.since]
     links = [r for r in db.execute(
         f'select id, vassal_id, suzerain_id, date_start_year, date_end_year from hierarchy_links where {where}', args)
-        if r[1] in titles and r[2] in titles and (a.year is None or in_force(r[3], r[4], a.year))]
+        if r[0] not in read and r[1] in titles and r[2] in titles and (a.year is None or in_force(r[3], r[4], a.year))]
 
     # RECOPIÉ: one quotation, one suzerain, two titles of one person
     seen = collections.defaultdict(set)
