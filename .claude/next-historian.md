@@ -9,23 +9,16 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 04/12, 10 h 50 : la 1300 posée, à pousser après SA décision sur la licence de GISCO
+## ▶ ON REPREND ICI — 04/12, 11 h : la 1300 en ligne, dessinée depuis une carte vierge
 
-**À lui demander d'abord, une seule question** : la licence des frontières. Les frontières d'Europe occidentale et
-centrale (1200 publiée depuis le 28/11, et la nouvelle 1300) suivent les communes **GISCO** d'Eurostat — « © EuroGeographics »,
-**usage non commercial** (vérifié sur la page d'Eurostat le 04/12) — alors que ses tracés sont en **CC BY-SA 4.0**
-(ATLAS-616, qui permet l'usage commercial). Ses trois issues : (1) garder GISCO, mention « © EuroGeographics » et
-licence des frontières en CC BY-NC-SA (LICENSE, README — au codeur) — **ma recommandation** ; (2) demander une
-autorisation à EuroGeographics ; (3) remplacer GISCO par une grille libre et relancer la chaîne (~2 h). **La 1300 n'est
-pas poussée tant qu'il n'a pas tranché** ; la 1200 en ligne a le même défaut, sans mention de GISCO (ma faute).
+**GISCO — tranché par le dev (04/12, 11 h, transmis par le codeur ; ne pas lui en reparler)** : la 1300 reste telle quelle ; les cartes avec GISCO vont dans l'accès gratuit, les cartes payantes se feront sans GISCO. Rien à changer dans LICENSE ni le README. Le codeur a poussé `main` jusqu'à `871f6400` : **la 1300 est en ligne**.
 
-**La 1300 est posée** (`9f3df210`, commitée, **non poussée** ; l'export `d9d12955` est poussé) : dessinée depuis une
+**La 1300 est posée** (`9f3df210`, poussée) : dessinée depuis une
 carte vierge par les fiches (`years/1300-dessin`, chaîne `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh` — sa tête
 dit l'ordre, vassaux compris), simplifiée à 54 987 points (un sur 13 : 588 pays ; passer à ~80 000 si l'atlas tient),
 précalculée (`bake:year 1300`) : **314 villes en alerte sur 6 219** (295 sur le détail). Sa carte d'avant :
 `years/1300-cliopatria-avant-2026-12-04` (ignorée par git) et sa copie sur Acer. L'image avant/après :
-`cartes/1300/comparaison-1300.png`. Les sources listées sur **ATLAS-408** ; reste la mention FR/EN en commentaire (après
-sa décision) et les URL des Domesday et de DataMap Wales à recopier de leurs fiches.
+`cartes/1300/comparaison-1300.png`. Les sources listées sur **ATLAS-408** ; reste la mention FR/EN de chaque grille en commentaire et les URL des Domesday et de DataMap Wales à recopier de leurs fiches.
 
 **La recherche de 1300 est finie** (CARTO-623 à 634, tous en Fait sauf ATLAS-408) ; 35 titres sans suzerain et les
 lieux hors de 1300 par la règle d'arrêt sont dans les notes de zone. Tour 4 nord : 6 des 54 lectures sur image relues.
