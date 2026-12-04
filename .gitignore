@@ -86,3 +86,5 @@ files/spikes/*/out/
 
 # Storybook's build (`build-storybook`), never committed
 **/storybook-static/
+# Storybook's crash log: it carries this machine's absolute paths, and the repo is public
+**/debug-storybook.log

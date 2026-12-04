@@ -122,12 +122,31 @@ describe('createAtlasStore', () => {
     it('keeps the pictures drawn for the visit, in their order, as a copy', () => {
       const store = createAtlasStore()
       const pictures = [
-        { id: 'a', avif: 'a.avif 800w', webp: 'a.webp 800w', src: 'a.webp', position: '50% 50%' },
-        { id: 'b', avif: 'b.avif 800w', webp: 'b.webp 800w', src: 'b.webp', position: '30% 40%' },
+        {
+          id: 'a',
+          kind: 'map' as const,
+          avif: 'a.avif 800w',
+          webp: 'a.webp 800w',
+          src: 'a.webp',
+          position: '50% 50%',
+        },
+        {
+          id: 'b',
+          kind: 'map' as const,
+          avif: 'b.avif 800w',
+          webp: 'b.webp 800w',
+          src: 'b.webp',
+          position: '30% 40%',
+        },
       ]
-      store.getState().picturesDrawn(pictures)
+      store.getState().picturesDrawn(pictures, { template: 'diagonale', fragments: ['a', 'b'] })
       pictures.pop()
       expect(store.getState().pictures.map((picture) => picture.id)).toEqual(['a', 'b'])
+      expect(store.getState().firstHero).toEqual({ template: 'diagonale', fragments: ['a', 'b'] })
+    })
+
+    it('has no first hero before the pictures are drawn', () => {
+      expect(createAtlasStore().getState().firstHero).toBeNull()
     })
   })
 

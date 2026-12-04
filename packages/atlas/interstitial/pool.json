@@ -1,16 +1,84 @@
 {
   "images": [
-    { "id": "atlas-1100-loin", "file": "atlas-1100-loin.webp", "focus": [0.35, 0.55] },
+    {
+      "id": "atlas-1100-loin",
+      "kind": "map",
+      "file": "atlas-1100-loin.webp",
+      "focus": [0.35, 0.55]
+    },
     {
       "id": "atlas-1100-france-empire",
+      "kind": "map",
       "file": "atlas-1100-france-empire.webp",
       "focus": [0.5, 0.5]
     },
     {
       "id": "atlas-1100-seldjoukides",
+      "kind": "map",
       "file": "atlas-1100-seldjoukides.webp",
       "focus": [0.55, 0.5]
     },
-    { "id": "atlas-1100-sud", "file": "atlas-1100-sud.webp", "focus": [0.5, 0.5] }
+    {
+      "id": "atlas-1100-sud",
+      "kind": "map",
+      "file": "atlas-1100-sud.webp",
+      "focus": [0.5, 0.5]
+    },
+    {
+      "id": "portrait-henri-viii",
+      "kind": "portrait",
+      "file": "portrait-henri-viii.webp",
+      "focus": [0.57, 0.4],
+      "credit": "Hans Holbein le Jeune, Portrait d’Henri VIII, 1537"
+    },
+    {
+      "id": "portrait-charles-vii",
+      "kind": "portrait",
+      "file": "portrait-charles-vii.webp",
+      "focus": [0.5, 0.52],
+      "credit": "Jean Fouquet, Portrait de Charles VII, vers 1445-1450"
+    },
+    {
+      "id": "portrait-napoleon",
+      "kind": "portrait",
+      "file": "portrait-napoleon.webp",
+      "focus": [0.44, 0.3],
+      "credit": "Jacques-Louis David, L’Empereur Napoléon dans son cabinet de travail aux Tuileries, 1812"
+    },
+    {
+      "id": "portrait-louis-xiv",
+      "kind": "portrait",
+      "file": "portrait-louis-xiv.webp",
+      "focus": [0.43, 0.3],
+      "credit": "Hyacinthe Rigaud, Portrait de Louis XIV en costume de sacre, 1701"
+    },
+    {
+      "id": "portrait-elisabeth-i",
+      "kind": "portrait",
+      "file": "portrait-elisabeth-i.webp",
+      "focus": [0.5, 0.48],
+      "credit": "D’après Levina Teerlinc, Élisabeth Ire en robes du couronnement, vers 1600-1610"
+    },
+    {
+      "id": "portrait-charlemagne",
+      "kind": "portrait",
+      "file": "portrait-charlemagne.webp",
+      "focus": [0.5, 0.46],
+      "credit": "Albrecht Dürer, L’Empereur Charlemagne, vers 1511-1513"
+    },
+    {
+      "id": "portrait-cesar",
+      "kind": "portrait",
+      "file": "portrait-cesar.webp",
+      "focus": [0.61, 0.36],
+      "credit": "Pierre Paul Rubens, César, vers 1625-1626"
+    },
+    {
+      "id": "portrait-victoria",
+      "kind": "portrait",
+      "file": "portrait-victoria.webp",
+      "focus": [0.48, 0.28],
+      "credit": "George Hayter, La Reine Victoria prêtant le serment du couronnement, 1850"
+    }
   ]
 }

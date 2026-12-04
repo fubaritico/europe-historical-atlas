@@ -338,7 +338,8 @@ function openScreens(deps: {
 }): { face: MountedInterface; ui: MapUi } {
   const { store } = deps
   // The pictures the page drew before this script arrived, the first already asked for (`bake/loadingShell.tsx`).
-  store.getState().picturesDrawn(readPagePictures(document.getElementById(LOADING_PICTURES_ID)))
+  const page = readPagePictures(document.getElementById(LOADING_PICTURES_ID))
+  store.getState().picturesDrawn(page.pictures, page.first)
   const face = mountInterface(document.body, {
     side: interfaceSideOf(store),
     locale: deps.locale,

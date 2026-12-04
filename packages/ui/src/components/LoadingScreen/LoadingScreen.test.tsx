@@ -7,17 +7,19 @@ import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStor
 import { createAtlasStore, interfaceSideOf } from '../../state/atlasStore'
 import { LocaleProvider } from '../LocaleProvider'
 
-import { PICTURE_TURN_MS } from './hooks/usePictureTurn'
+import { HERO_TURN_FLOOR_MS } from './hooks/useHeroTurn'
 import { SCREEN_FADE_MS } from './hooks/useScreenLeaving'
 import { LOADING_SCREEN_MESSAGES } from './i18n'
 import { LoadingScreen } from './LoadingScreen'
 
 import type { LoadingPicture } from '../../state/atlasStore'
+import type { HeroComposition } from '@europe-historical-atlas/core/data/heroes'
 
-/** Three pictures as the map draws them, the second an artist's work. */
+/** Four views of the map and a portrait, as the map draws them. */
 const PICTURES: readonly LoadingPicture[] = [
   {
     id: 'loin',
+    kind: 'map',
     avif: 'loin-800.avif 800w, loin-1600.avif 1600w',
     webp: 'loin-800.webp 800w, loin-1600.webp 1600w',
     src: 'loin-800.webp',
@@ -25,20 +27,25 @@ const PICTURES: readonly LoadingPicture[] = [
   },
   {
     id: 'durer',
+    kind: 'portrait',
     avif: 'durer-800.avif 800w',
     webp: 'durer-800.webp 800w',
     src: 'durer-800.webp',
     position: '50% 30%',
     credit: 'Albrecht Dürer, Charlemagne, 1512',
   },
-  {
-    id: 'sud',
-    avif: 'sud-800.avif 800w',
-    webp: 'sud-800.webp 800w',
-    src: 'sud-800.webp',
+  ...['sud', 'est', 'nord'].map((id): LoadingPicture => ({
+    id,
+    kind: 'map',
+    avif: `${id}-800.avif 800w`,
+    webp: `${id}-800.webp 800w`,
+    src: `${id}-800.webp`,
     position: '50% 50%',
-  },
+  })),
 ]
+
+/** The hero the page composed: lot B's two maps on a diagonal. */
+const FIRST: HeroComposition = { template: 'diagonale', fragments: ['loin', 'sud'] }
 
 /**
  * Stand in for the reader's motion setting — `matchMedia` is absent from jsdom.
@@ -72,29 +79,87 @@ function setup(store = createAtlasStore()) {
 }
 
 /**
- * The pictures laid on the screen, in their order.
+ * The heroes laid on the screen, in their order.
  * @returns their elements
  */
-function pictures(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('.atlas-loading-screen__picture')]
+function heroes(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('.atlas-loading-screen__hero')]
 }
 
 /**
- * The name of the picture faded in, read from its file.
- * @returns its `src`, or `undefined` when none is
+ * The pictures of a hero, by their names.
+ * @param hero - the hero
+ * @returns the `src` of each of its fragments' images, in their order
  */
-function shownSrc(): string | undefined {
-  return document.querySelector('.is-shown img')?.getAttribute('src') ?? undefined
+function sources(hero: HTMLElement | undefined): (string | null)[] {
+  return [...(hero?.querySelectorAll('img') ?? [])].map((image) => image.getAttribute('src'))
 }
+
+/**
+ * The pictures of the hero faded in.
+ * @returns their `src`, in their order
+ */
+function shown(): (string | null)[] {
+  return sources(
+    document.querySelector<HTMLElement>('.atlas-loading-screen__hero.is-shown') ?? undefined
+  )
+}
+
+/**
+ * Load and decode every fragment of a hero, as the browser would.
+ * @param index - the hero's index
+ */
+async function arrive(index: number): Promise<void> {
+  const images = [...(heroes()[index]?.querySelectorAll('img') ?? [])]
+  if (images.length === 0) throw new Error(`no hero ${String(index)} is laid`)
+  await act(async () => {
+    images.forEach((image) => fireEvent.load(image))
+    await Promise.resolve()
+  })
+}
+
+/**
+ * Let time pass.
+ * @param ms - how long
+ */
+function wait(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms)
+  })
+}
+
+/**
+ * A screen whose pictures and first hero are drawn.
+ * @param first - the page's first hero
+ * @returns the store
+ */
+function drawn(first: HeroComposition | null = FIRST) {
+  const store = setup()
+  act(() => {
+    store.getState().picturesDrawn(PICTURES, first)
+  })
+  return store
+}
+
+/** What `decode` answers — jsdom has none. */
+let decode: () => Promise<void>
 
 beforeEach(() => {
   motion(false)
+  decode = () => Promise.resolve()
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+    configurable: true,
+    value: () => decode(),
+  })
+  // Each new hero composed with the first template and fragments that fit, from a still chance.
+  vi.spyOn(Math, 'random').mockReturnValue(0)
 })
 
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
 })
 
 describe('LoadingScreen', () => {
@@ -119,91 +184,160 @@ describe('LoadingScreen', () => {
       expect(screen.getByText('42 %')).toBeTruthy()
     })
 
-    it('lays the pictures drawn, each in two formats, cropped on its focus, the first shown', () => {
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      expect(pictures()).toHaveLength(3)
-      const first = pictures()[0]
-      const sources = [...(first?.querySelectorAll('source') ?? [])]
-      expect(sources.map((source) => [source.type, source.getAttribute('srcset')])).toEqual([
+    it('shows the hero the page composed, each fragment in two formats at its place’s width, cropped on its focus', () => {
+      drawn()
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+      const hero = heroes()[0]
+      expect(hero?.className.split(' ')).toEqual(expect.arrayContaining(['is-shown', 'is-sepia']))
+      const fragment = hero?.querySelector<HTMLElement>('.atlas-loading-screen__fragment')
+      const formats = [...(fragment?.querySelectorAll('source') ?? [])]
+      expect(formats.map((source) => [source.type, source.getAttribute('srcset')])).toEqual([
         ['image/avif', 'loin-800.avif 800w, loin-1600.avif 1600w'],
         ['image/webp', 'loin-800.webp 800w, loin-1600.webp 1600w'],
       ])
-      expect(first?.querySelector('img')?.style.objectPosition).toBe('35% 55%')
-      // The first fetched before the others.
-      expect(
-        pictures().map((picture) => picture.querySelector('img')?.getAttribute('fetchpriority'))
-      ).toEqual(['high', 'low', 'low'])
-      expect(shownSrc()).toBe('loin-800.webp')
+      // The diagonal's first map: 0.75 of the band enlarged 1.8 times, the whole width asked for.
+      expect(formats[0]?.getAttribute('sizes')).toBe('100vw')
+      expect(fragment?.style.transform).toBe('scale(1.8) rotate(-6deg)')
+      expect(fragment?.querySelector('img')?.style.objectPosition).toBe('35% 55%')
+    })
+
+    it('lays the next hero at once, unseen, its fragments fetched after the first’s and none of them', () => {
+      drawn()
+      expect(heroes()).toHaveLength(2)
+      expect(heroes()[1]?.className.split(' ')).not.toContain('is-shown')
+      expect(sources(heroes()[1])).toEqual(['est-800.webp', 'nord-800.webp'])
+      const priorities = heroes().map((hero) =>
+        [...hero.querySelectorAll('img')].map((image) => image.getAttribute('fetchpriority'))
+      )
+      expect(priorities).toEqual([
+        ['high', 'high'],
+        ['low', 'low'],
+      ])
     })
   })
 
   describe('variants', () => {
-    it('fades the next picture in every turn, back to the first after the last', () => {
+    it('fades the next hero in at the floor when it was ready before', async () => {
       vi.useFakeTimers()
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      const seen = [shownSrc()]
-      for (let turn = 0; turn < 3; turn += 1) {
-        act(() => {
-          vi.advanceTimersByTime(PICTURE_TURN_MS)
-        })
-        seen.push(shownSrc())
-      }
-      expect(seen).toEqual(['loin-800.webp', 'durer-800.webp', 'sud-800.webp', 'loin-800.webp'])
+      drawn()
+      await arrive(1)
+      wait(HERO_TURN_FLOOR_MS - 1)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+      wait(1)
+      expect(shown()).toEqual(['est-800.webp', 'nord-800.webp'])
     })
 
-    it('says the credit of the picture shown, and none for a view of the map', () => {
+    it('waits for the next hero as long as it takes to be ready — the turn is measured (H6)', async () => {
       vi.useFakeTimers()
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      expect(document.querySelector('.atlas-loading-screen__credit')).toBeNull()
-      act(() => {
-        vi.advanceTimersByTime(PICTURE_TURN_MS)
-      })
+      drawn()
+      wait(HERO_TURN_FLOOR_MS * 2)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+      await arrive(1)
+      wait(0)
+      expect(shown()).toEqual(['est-800.webp', 'nord-800.webp'])
+    })
+
+    it('composes three heroes a visit, then turns through them again', async () => {
+      vi.useFakeTimers()
+      drawn()
+      await arrive(0)
+      await arrive(1)
+      wait(HERO_TURN_FLOOR_MS)
+      expect(heroes()).toHaveLength(3)
+      await arrive(2)
+      wait(HERO_TURN_FLOOR_MS)
+      expect(shown()).toEqual(sources(heroes()[2]))
+      wait(HERO_TURN_FLOOR_MS)
+      expect(heroes()).toHaveLength(3)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+    })
+
+    it('says the credit of the portrait shown, and none for a hero of maps', async () => {
+      vi.useFakeTimers()
+      drawn({ template: 'portrait-droite', fragments: ['loin', 'durer'] })
       expect(document.querySelector('.atlas-loading-screen__credit')?.textContent).toBe(
         'Albrecht Dürer, Charlemagne, 1512'
       )
+      await arrive(1)
+      wait(HERO_TURN_FLOOR_MS)
+      expect(document.querySelector('.atlas-loading-screen__credit')).toBeNull()
     })
 
-    it('keeps the first picture and the Λ still when the reader asked for less motion', () => {
+    it('starts the visit again on new pictures, its heroes laid anew — a hero ready before is ready again only once it says so', async () => {
+      vi.useFakeTimers()
+      const store = drawn()
+      await arrive(1)
+      act(() => {
+        store.getState().picturesDrawn([...PICTURES], FIRST)
+      })
+      wait(HERO_TURN_FLOOR_MS)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+      await arrive(1)
+      wait(HERO_TURN_FLOOR_MS)
+      expect(shown()).toEqual(['est-800.webp', 'nord-800.webp'])
+    })
+
+    it('measures once how long each hero took to be ready, for the browser’s tools', async () => {
+      const measure = vi.spyOn(performance, 'measure').mockImplementation(() => undefined as never)
+      drawn()
+      await arrive(1)
+      await arrive(1)
+      expect(measure.mock.calls.map(([name]) => name)).toEqual(['atlas:hero 2'])
+    })
+
+    it('composes the first hero itself when the page composed none', () => {
+      drawn(null)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
+    })
+
+    it('keeps the first hero and the Λ still when the reader asked for less motion, and prepares no other', async () => {
       motion(true)
       vi.useFakeTimers()
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      act(() => {
-        vi.advanceTimersByTime(PICTURE_TURN_MS * 2)
-      })
-      expect(shownSrc()).toBe('loin-800.webp')
+      drawn()
+      await arrive(0)
+      wait(HERO_TURN_FLOOR_MS * 2)
+      expect(heroes()).toHaveLength(1)
+      expect(shown()).toEqual(['loin-800.webp', 'sud-800.webp'])
       expect(document.querySelector('.atlas-logo')?.className.split(' ')).not.toContain('anime')
     })
   })
 
   describe('managed errors', () => {
-    it('says in the console a picture that could not be loaded, and takes it off over the backdrop', () => {
+    it('says in the console a fragment that could not be loaded, and takes it off over the backdrop', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      const image = pictures()[0]?.querySelector('img')
-      if (image === null || image === undefined) throw new Error('the first picture has no image')
+      drawn()
+      const image = heroes()[0]?.querySelector('img')
+      if (image === null || image === undefined) throw new Error('the first hero has no image')
       fireEvent.error(image)
       expect(warn).toHaveBeenCalledOnce()
       expect(warn.mock.calls[0]?.[0]).toContain('« loin »')
       // Taken off, never the browser's broken image over the backdrop.
-      expect(
-        pictures().map((picture) => picture.querySelector('img')?.getAttribute('src'))
-      ).toEqual(['durer-800.webp', 'sud-800.webp'])
+      expect(shown()).toEqual(['sud-800.webp'])
       expect(document.querySelector('.atlas-loading-screen__pictures')).toBeTruthy()
+    })
+
+    it('does not hold the turn on a fragment that failed: its hero is ready without it', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      vi.useFakeTimers()
+      drawn()
+      const [est, nord] = [...(heroes()[1]?.querySelectorAll('img') ?? [])]
+      if (est === undefined || nord === undefined) throw new Error('the next hero is not laid')
+      fireEvent.error(est)
+      await act(async () => {
+        fireEvent.load(nord)
+        await Promise.resolve()
+      })
+      wait(HERO_TURN_FLOOR_MS)
+      expect(shown()).toEqual(['nord-800.webp'])
+    })
+
+    it('never says the credit of a portrait that failed: the reader cannot see it (review QUAL-001)', () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      drawn({ template: 'portrait-droite', fragments: ['loin', 'durer'] })
+      const durer = heroes()[0]?.querySelectorAll('img')[1]
+      if (durer === undefined) throw new Error('the portrait has no image')
+      fireEvent.error(durer)
+      expect(document.querySelector('.atlas-loading-screen__credit')).toBeNull()
     })
 
     it('stays, the bar gone, when the first map failed — the failure is said over it', () => {
@@ -215,31 +349,26 @@ describe('LoadingScreen', () => {
       expect(screen.getByRole('region', { name: 'Opening the atlas' })).toBeTruthy()
       expect(screen.queryByRole('progressbar')).toBeNull()
     })
+  })
 
-    it('never says the credit of a picture that failed: the reader cannot see it (review QUAL-001)', () => {
-      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  describe('unmanaged errors', () => {
+    it('says a fragment the browser could not decode ahead, and lets its hero turn', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      decode = () => Promise.reject(new Error('EncodingError'))
       vi.useFakeTimers()
-      const store = setup()
-      act(() => {
-        store.getState().picturesDrawn(PICTURES)
-      })
-      const durer = pictures()[1]?.querySelector('img')
-      if (durer === null || durer === undefined) throw new Error('the second picture has no image')
-      fireEvent.error(durer)
-      act(() => {
-        vi.advanceTimersByTime(PICTURE_TURN_MS)
-      })
-      expect(document.querySelector('.atlas-loading-screen__credit')).toBeNull()
+      drawn()
+      await arrive(1)
+      expect(warn).toHaveBeenCalledTimes(2)
+      wait(HERO_TURN_FLOOR_MS)
+      expect(shown()).toEqual(['est-800.webp', 'nord-800.webp'])
     })
   })
 
-  // L4: N/A — it reads the store, whose facts are typed; a picture's failure is L3.
-
   describe('edge cases', () => {
-    it('shows its backdrop alone while no picture is drawn — the manifest late or unread', () => {
+    it('shows its backdrop alone while no picture is drawn — the page held none it could read', () => {
       setup()
       expect(document.querySelector('.atlas-loading-screen__pictures')).toBeTruthy()
-      expect(pictures()).toHaveLength(0)
+      expect(heroes()).toHaveLength(0)
       expect(document.querySelector('.atlas-loading-screen__credit')).toBeNull()
     })
 
@@ -252,13 +381,9 @@ describe('LoadingScreen', () => {
       const section = document.querySelector('.atlas-loading-screen')
       expect(section?.className.split(' ')).toContain('is-leaving')
       expect(section?.getAttribute('aria-busy')).toBe('false')
-      act(() => {
-        vi.advanceTimersByTime(SCREEN_FADE_MS - 1)
-      })
+      wait(SCREEN_FADE_MS - 1)
       expect(document.querySelector('.atlas-loading-screen')).toBeTruthy()
-      act(() => {
-        vi.advanceTimersByTime(1)
-      })
+      wait(1)
       expect(document.querySelector('.atlas-loading-screen')).toBeNull()
     })
 
@@ -269,9 +394,7 @@ describe('LoadingScreen', () => {
       act(() => {
         store.getState().opened()
       })
-      act(() => {
-        vi.advanceTimersByTime(0)
-      })
+      wait(0)
       expect(document.querySelector('.atlas-loading-screen')).toBeNull()
     })
 

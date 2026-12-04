@@ -1,6 +1,7 @@
 import { subscribeWithSelector } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
 
+import type { HeroComposition } from '@europe-historical-atlas/core/data/heroes'
 import type { InterstitialPicture } from '@europe-historical-atlas/core/data/interstitial'
 import type { StoreApi } from 'zustand/vanilla'
 
@@ -70,6 +71,11 @@ export interface AtlasState {
   readonly opening: boolean
   /** The pictures the loading screen shows, drawn at this visit — written by the map; none until they are drawn. */
   readonly pictures: readonly LoadingPicture[]
+  /**
+   * The visit's first hero (ATLAS-626), composed by the page and its fragments already asked for — written by the map
+   * with the pictures; `null` when the page composed none, and the screen composes it.
+   */
+  readonly firstHero: HeroComposition | null
 }
 
 /** What may be done to it, each by its owner. */
@@ -111,10 +117,11 @@ export interface AtlasActions {
   /** The first map is wholly laid: the loading screen gives way to it (written by the map). */
   opened: () => void
   /**
-   * The loading screen's pictures for this visit (written by the map).
-   * @param pictures - the pictures, in the order they are shown
+   * The loading screen's pictures for this visit, and its first hero (written by the map).
+   * @param pictures - every picture the screen may show
+   * @param first - the first hero the page composed; `null` when it composed none
    */
-  picturesDrawn: (pictures: readonly LoadingPicture[]) => void
+  picturesDrawn: (pictures: readonly LoadingPicture[], first: HeroComposition | null) => void
 }
 
 /** The store's whole state: the facts and their actions. */
@@ -134,11 +141,12 @@ export function createAtlasStore() {
       loading: null,
       opening: true,
       pictures: [],
+      firstHero: null,
       opened: (): void => {
         set({ opening: false })
       },
-      picturesDrawn: (pictures): void => {
-        set({ pictures: [...pictures] })
+      picturesDrawn: (pictures, first): void => {
+        set({ pictures: [...pictures], firstHero: first })
       },
       started: (years, shown): void => {
         set({ years: [...years], shownYear: shown })

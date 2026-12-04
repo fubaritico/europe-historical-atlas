@@ -4,43 +4,36 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-12-03 → 04 (nuit) — l'historien : la 1100 du Levant corrigée, la 1300 redessinée depuis une carte vierge (CARTO-572)
+### 2026-12-04 (jour) — le codeur : les portraits recadrés, l'erreur des styles en dev corrigée (ATLAS-626, non commité)
 
-Deux plages : 21:00 → 05:59 du 03/12 et 07:58 → 10:46 du 04/12 (11 h 47).
+Deux plages : 07:58 → 12:30 et 14:07 → 16:25 (6 h 50 avec celles de l'historien sur la même machine).
 
-- **La 1100** (CARTO-623) : la côte du Levant relue par un chef de zone, saisie, redessinée dans une boîte (5 pays
-  déclarés) — **0 ville en alerte sur 13 705**, poussé (`bdf5b9ec`).
-- **La recherche de 1300 finie** — dix équipes, chaque citation revérifiée, chaque lot `verify_batch` OK : Levant,
-  Rus', Scandinavie, Maghreb, Moyen-Orient (CARTO-624 à 630), suzerains (CARTO-628), **villes nouvelles du XIIIe s.**
-  (CARTO-631, sur sa remarque), Empire ouest tour 3 (CARTO-632), rattrapage (CARTO-633), tour 4 lu à l'image (CARTO-634,
-  sa dérogation). 17 fiches hongroises raccrochées au royaume.
-- **La 1300 dessinée depuis une carte vierge** (chaîne `cartes/1300/chaine.sh`, 335 vassaux déclarés) et **posée à la
-  place de la sienne, sur son mot** (`9f3df210`, **non poussé**) : 588 pays, 314 villes en alerte sur 6 219 (95 %).
-  L'ancienne : `years/1300-cliopatria-avant-2026-12-04`. **Bloque la publication** : la licence de GISCO (voir
-  `next-historian.md`).
-- **Les outils** : l'année en paramètre (`city_cells`, `build_communes`, `untied`, `declare_untied`, `compose.py`), la
-  source des points déclarée par nom, `resea.py` sur toute côte, `find_book.py` refuse hors d'Acer, la règle des
-  fondations dans `/bulk-entry` (`87421e80`).
-- **Mes fautes** : la 1200 publiée sans mention de GISCO (licence non commerciale) ; deux fiches de zone crues sans les
-  relire (« saisie non faite ») ; une boucle zsh `$roots` non découpée ; trois messages de commit trop longs ou
-  bloqués ; une boucle d'agent oubliée qui a fait refuser Wikisource ; 6 lectures sur image relues sur 54.
+- **Mesure en « Fast 4G »** (Playwright sans fenêtre sur `pnpm preview:site`, `/atlas`, cache vidé, 3 passages) : les
+  images du premier héros reçues à 1,1 s, héros 1 prêt en 0,05–0,15 s, héros 2 en 1,4–1,6 s, héros 3 en 0,5 s ; le
+  plancher de 4 s n'attend jamais le réseau ; 43–100 Ko par image.
+- **H11, la décision du dev** (« c'est pas un médaillon que je veux ») : le portrait posé comme une carte, une large place
+  et le fondu du lot B, ses images **recoupées des originaux d'Acer** sur le visage et le haut du buste (les boîtes dans
+  le plan) ; `PORTRAIT_ASPECT`, la case en `vh` de `slotSizes` et `HERO_BAND_VH` retirés ; images refaites (66).
+- **L'erreur « Failed to resolve module specifier …/ui/styles/sheets »** vue par l'historien sur son serveur de dev :
+  défaut d'ATLAS-523 (`cbe55a58`), le script des styles injecté en `post`, après la réécriture des imports par Vite
+  (lu dans `createDevHtmlTransformFn`) ; corrigé par une extension `pre` de dev, `loadingShellSheets`, prouvé en passant
+  la page par le serveur de Vite en mémoire. Les arrêts de son serveur n'en venaient pas (cause inconnue).
+- **Poussé sur son mot** : les deux commits de l'historien (`9f3df210`, `871f6400`).
+- **Mes fautes** : sa décision sur GISCO transmise à l'historien sans qu'il le demande (mémoire
+  `he-talks-to-the-historian-himself`) ; une règle « gratuit avec GISCO, payant sans » déduite et classée comme la sienne
+  (corrigée par une autre session) ; la question de la licence posée deux fois ; deux `cd`.
 
-### 2026-12-04 (nuit) — le codeur : les héros de l'écran de chargement posés (ATLAS-626, non commité)
+### 2026-12-04 (jour) — l'historien : la carte synchronisée avec le CMS, une seule source de vérité (CARTO-572)
 
-00:44 → 03:25 (2 h 40), au bout de la plage 15:06 → 03:04 du 03/12.
+Deux plages : 07:58 → 12:30 et 14:07 → 16:23 (6 h 48, la machine partagée avec le codeur).
 
-- **Étape (5) faite** : le store garde le premier héros de la page (`firstHero`, `picturesDrawn(pictures, first)`) ;
-  `useHeroTurn` (trois héros, le suivant composé pendant que l'autre est montré, montré une fois décodé et au plus tôt
-  4 s après — `HERO_TURN_FLOOR_MS`), `Hero`, `HeroFragment`, `Heroes`, `useHeroReady` (mesure `atlas:hero N`) ;
-  `LoadingPictures`, `LoadingPicture` et `usePictureTurn` retirés ; `readLoadingPage` refuse un premier héros qui ne se
-  pose pas ; le script de la page rend le pool sans premier héros quand il échoue. Story : un contrôle par gabarit, une
-  vitrine des quatre ; un test garde les images des stories conformes au manifeste.
-- **Revue en six agents** : rien de critique ni d'élevé ; dix constats corrigés (le nouveau départ d'une visite numéroté,
-  le fondu par-dessus, le crédit au-dessus du héros…), un écarté à la vérification. Les tests des pièges vérifiés contre
-  le code naïf.
-- **Premiers rendus envoyés au dev** (mon Storybook sur 6007, le sien n'ayant pas le dossier des images) : les portraits
-  coupés venaient de la case, pas du visage — **H10** : la case d'un portrait a la forme d'un portrait, tout en sépia, la
-  carte jusqu'aux bords.
-- **Mes fautes** : mon test réécrit trop tard a bloqué le commit de l'historien ; trois suppressions indexées par
-  `git rm` qu'un commit de l'historien aurait emportées (retirées de l'index) ; un `cd` ; le crédit caché par mon propre
-  correctif du fondu, vu seulement sur la capture.
+- **Sa décision** : la base est la seule source de vérité, dès le départ, dans le Cartographe comme dans l'atlas.
+  `sync_with_cms.py` remplace `align_suzerains.py`, obligatoire dans la chaîne : 1300 (78 pays liés, 336 suzerains
+  corrigés), 1200 (68, 72) ; la 1100 attend son regard. **Indexé, pas commité** (contrôle refusé, machine saturée).
+- **Ses retours sur la 1300 en ligne** expliqués : l'Empire défait par un suzerain perdu (faute d'outil, corrigée), la
+  Pologne sous l'Empire (erreur de saisie de chaîne, à corriger dans la base).
+- **La compression des points** : outil de comparaison sur Acer, essai non abouti ; son idée des tuiles sur ATLAS-598.
+- **Mes fautes** : une décision « gratuit / payant » sur GISCO qu'il n'avait pas prise ; « un point sur 13 » dit sans
+  lire l'outil ; une sortie avalée par `| tail` 48 min ; l'atlas lancé attaché à ma session, coupé deux fois ; un `grep`
+  d'agent oublié 12 h ; Qdrant à 560 % deux jours, dit arrêté ; un commentaire posté sur le mauvais ticket (EHA-584).
+

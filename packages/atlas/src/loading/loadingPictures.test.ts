@@ -8,6 +8,7 @@ import type { InterstitialPicture } from '@europe-historical-atlas/core/data/int
 const DRAWN: readonly InterstitialPicture[] = [
   {
     id: 'loin',
+    kind: 'map',
     avif: '/atlas/images/interstitial/loin-800.avif 800w',
     webp: '/atlas/images/interstitial/loin-800.webp 800w',
     src: '/atlas/images/interstitial/loin-800.webp',
@@ -15,6 +16,7 @@ const DRAWN: readonly InterstitialPicture[] = [
   },
   {
     id: 'durer',
+    kind: 'portrait',
     avif: '/atlas/images/interstitial/durer-800.avif 800w',
     webp: '/atlas/images/interstitial/durer-800.webp 800w',
     src: '/atlas/images/interstitial/durer-800.webp',
@@ -41,23 +43,47 @@ afterEach(() => {
 
 describe('readPagePictures', () => {
   describe('happy path', () => {
-    it('reads the pictures the page drew, in their order', () => {
-      expect(readPagePictures(holding(JSON.stringify(DRAWN)))).toEqual(DRAWN)
+    it('reads the pictures the page drew, in their order, and the hero it composed', () => {
+      const first = { template: 'portrait-droite', fragments: ['loin', 'durer'] }
+      expect(readPagePictures(holding(JSON.stringify({ pictures: DRAWN, first })))).toEqual({
+        pictures: DRAWN,
+        first,
+      })
     })
   })
 
-  // L2: N/A — one way to read them; a credit or none is the reader's (core).
+  describe('variations', () => {
+    it('reads a page that composed no hero: the screen composes it', () => {
+      expect(readPagePictures(holding(JSON.stringify({ pictures: DRAWN, first: null })))).toEqual({
+        pictures: DRAWN,
+        first: null,
+      })
+    })
+  })
 
   describe('managed errors', () => {
     it('says in the console a page that holds no pictures, and hands none: the backdrop shows', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      expect(readPagePictures(null)).toEqual([])
+      expect(readPagePictures(null)).toEqual({ pictures: [], first: null })
+      expect(warn).toHaveBeenCalledOnce()
+    })
+
+    it('says in the console a hero that cannot be laid with the pictures, and hands nothing', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const first = { template: 'portrait-droite', fragments: ['durer', 'loin'] }
+      expect(readPagePictures(holding(JSON.stringify({ pictures: DRAWN, first })))).toEqual({
+        pictures: [],
+        first: null,
+      })
       expect(warn).toHaveBeenCalledOnce()
     })
 
     it('says in the console pictures it cannot read, and hands none', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      expect(readPagePictures(holding(JSON.stringify([{ id: 'loin' }])))).toEqual([])
+      expect(readPagePictures(holding(JSON.stringify([{ id: 'loin' }])))).toEqual({
+        pictures: [],
+        first: null,
+      })
       expect(warn).toHaveBeenCalledOnce()
     })
   })
@@ -65,13 +91,16 @@ describe('readPagePictures', () => {
   describe('unmanaged errors', () => {
     it('never throws on a text that is not JSON', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      expect(readPagePictures(holding('<not json'))).toEqual([])
+      expect(readPagePictures(holding('<not json'))).toEqual({ pictures: [], first: null })
     })
   })
 
   describe('edge cases', () => {
     it('hands an empty list for a page that drew none', () => {
-      expect(readPagePictures(holding('[]'))).toEqual([])
+      expect(readPagePictures(holding(JSON.stringify({ pictures: [], first: null })))).toEqual({
+        pictures: [],
+        first: null,
+      })
     })
   })
 })

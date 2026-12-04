@@ -3,6 +3,7 @@
   "images": [
     {
       "id": "atlas-1100-loin",
+      "kind": "map",
       "focus": [
         0.35,
         0.55
@@ -40,6 +41,7 @@
     },
     {
       "id": "atlas-1100-france-empire",
+      "kind": "map",
       "focus": [
         0.5,
         0.5
@@ -77,6 +79,7 @@
     },
     {
       "id": "atlas-1100-seldjoukides",
+      "kind": "map",
       "focus": [
         0.55,
         0.5
@@ -114,6 +117,7 @@
     },
     {
       "id": "atlas-1100-sud",
+      "kind": "map",
       "focus": [
         0.5,
         0.5
@@ -145,6 +149,294 @@
           {
             "width": 1721,
             "file": "atlas-1100-sud-1721.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-henri-viii",
+      "kind": "portrait",
+      "focus": [
+        0.57,
+        0.4
+      ],
+      "credit": "Hans Holbein le Jeune, Portrait d’Henri VIII, 1537",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-henri-viii-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-henri-viii-1600.avif"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-henri-viii-2000.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-henri-viii-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-henri-viii-1600.webp"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-henri-viii-2000.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-charles-vii",
+      "kind": "portrait",
+      "focus": [
+        0.5,
+        0.52
+      ],
+      "credit": "Jean Fouquet, Portrait de Charles VII, vers 1445-1450",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-charles-vii-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-charles-vii-1600.avif"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-charles-vii-2000.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-charles-vii-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-charles-vii-1600.webp"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-charles-vii-2000.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-napoleon",
+      "kind": "portrait",
+      "focus": [
+        0.44,
+        0.3
+      ],
+      "credit": "Jacques-Louis David, L’Empereur Napoléon dans son cabinet de travail aux Tuileries, 1812",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-napoleon-800.avif"
+          },
+          {
+            "width": 1386,
+            "file": "portrait-napoleon-1386.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-napoleon-800.webp"
+          },
+          {
+            "width": 1386,
+            "file": "portrait-napoleon-1386.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-louis-xiv",
+      "kind": "portrait",
+      "focus": [
+        0.43,
+        0.3
+      ],
+      "credit": "Hyacinthe Rigaud, Portrait de Louis XIV en costume de sacre, 1701",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-louis-xiv-800.avif"
+          },
+          {
+            "width": 1153,
+            "file": "portrait-louis-xiv-1153.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-louis-xiv-800.webp"
+          },
+          {
+            "width": 1153,
+            "file": "portrait-louis-xiv-1153.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-elisabeth-i",
+      "kind": "portrait",
+      "focus": [
+        0.5,
+        0.48
+      ],
+      "credit": "D’après Levina Teerlinc, Élisabeth Ire en robes du couronnement, vers 1600-1610",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-elisabeth-i-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-elisabeth-i-1600.avif"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-elisabeth-i-2000.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-elisabeth-i-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-elisabeth-i-1600.webp"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-elisabeth-i-2000.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-charlemagne",
+      "kind": "portrait",
+      "focus": [
+        0.5,
+        0.46
+      ],
+      "credit": "Albrecht Dürer, L’Empereur Charlemagne, vers 1511-1513",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-charlemagne-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-charlemagne-1600.avif"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-charlemagne-2000.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-charlemagne-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-charlemagne-1600.webp"
+          },
+          {
+            "width": 2000,
+            "file": "portrait-charlemagne-2000.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-cesar",
+      "kind": "portrait",
+      "focus": [
+        0.61,
+        0.36
+      ],
+      "credit": "Pierre Paul Rubens, César, vers 1625-1626",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-cesar-800.avif"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-cesar-1600.avif"
+          },
+          {
+            "width": 1836,
+            "file": "portrait-cesar-1836.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-cesar-800.webp"
+          },
+          {
+            "width": 1600,
+            "file": "portrait-cesar-1600.webp"
+          },
+          {
+            "width": 1836,
+            "file": "portrait-cesar-1836.webp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait-victoria",
+      "kind": "portrait",
+      "focus": [
+        0.48,
+        0.28
+      ],
+      "credit": "George Hayter, La Reine Victoria prêtant le serment du couronnement, 1850",
+      "files": {
+        "avif": [
+          {
+            "width": 800,
+            "file": "portrait-victoria-800.avif"
+          },
+          {
+            "width": 1460,
+            "file": "portrait-victoria-1460.avif"
+          }
+        ],
+        "webp": [
+          {
+            "width": 800,
+            "file": "portrait-victoria-800.webp"
+          },
+          {
+            "width": 1460,
+            "file": "portrait-victoria-1460.webp"
           }
         ]
       }

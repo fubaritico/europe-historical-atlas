@@ -25,6 +25,12 @@ export const LOADING_SHELL_ID = 'atlas-loading-shell'
 /** The widths each picture is made in, never wider than its original. */
 export const INTERSTITIAL_WIDTHS = [800, 1600, 2560] as const
 
+/** What a picture is — what a hero's slot asks for (ATLAS-626): a view of the map or a capture, or a portrait. */
+export const INTERSTITIAL_KINDS = ['map', 'portrait'] as const
+
+/** One of {@link INTERSTITIAL_KINDS}. */
+export type InterstitialKind = (typeof INTERSTITIAL_KINDS)[number]
+
 /** One made file of a picture: its width and its path, under the manifest's folder. */
 export interface InterstitialFile {
   /** Its width, in pixels. */
@@ -37,6 +43,8 @@ export interface InterstitialFile {
 export interface InterstitialImage {
   /** Its name, unique in the manifest. */
   readonly id: string
+  /** What it is: a view of the map, or a portrait. */
+  readonly kind: InterstitialKind
   /**
    * The point that stays in view however the picture is cropped — a face, the heart of a map: `[x, y]`, each a share of
    * its width and height in `[0, 1]`.
@@ -78,6 +86,7 @@ export const interstitialManifestSchema = z.strictObject({
   images: z.array(
     z.strictObject({
       id: z.string().check(z.regex(INTERSTITIAL_NAME)),
+      kind: z.enum(INTERSTITIAL_KINDS),
       focus: z.tuple([share, share]),
       credit: z.optional(z.string().check(z.minLength(1))),
       files: z.strictObject({ avif: filesSchema, webp: filesSchema }),
@@ -96,38 +105,15 @@ export function readInterstitialManifest(json: unknown): InterstitialManifest {
 }
 
 /**
- * Draw the pictures of one visit: `count` of them, each once, in a random order. **Self-contained** — it reads nothing
- * outside its body — because the page runs it as it is, written into `index.html` at the build
- * (`packages/atlas/bake/loadingShell.tsx`), before the atlas's script arrives.
- * @param pictures - what to draw from: the manifest's pictures, or the pictures made from them
- * @param count - how many; fewer when there are fewer
- * @param random - a number in `[0, 1)` at each call — `Math.random`, or a test's
- * @returns the pictures drawn
- */
-export function drawInterstitial<T>(
-  pictures: readonly T[],
-  count: number,
-  random: () => number
-): T[] {
-  const pool = [...pictures]
-  // A partial Fisher–Yates: each of the first `count` places takes one of what is left.
-  const drawn: T[] = []
-  while (drawn.length < count && pool.length > 0) {
-    const at = Math.floor(random() * pool.length)
-    const [picked] = pool.splice(at, 1)
-    if (picked !== undefined) drawn.push(picked)
-  }
-  return drawn
-}
-
-/**
  * A picture as the loading screen shows it: its two formats as `srcset`s, the lightest first, its narrowest WebP as the
  * `src` of a browser that reads no `srcset`, its focus as an `object-position` — made at the build from the manifest
- * (`interstitialPictureOf`), drawn in the page (`drawInterstitial`), read by the atlas (`readInterstitialPictures`).
+ * (`interstitialPictureOf`), composed into heroes (`heroes.ts`), read by the atlas (`heroes.readLoadingPage`).
  */
 export interface InterstitialPicture {
   /** Its name. */
   readonly id: string
+  /** What it is: a view of the map, or a portrait. */
+  readonly kind: InterstitialKind
   /** Its files in AVIF, as a `srcset`: « …-800.avif 800w, …-1600.avif 1600w ». */
   readonly avif: string
   /** Its files in WebP, as a `srcset`, for a browser that reads no AVIF. */
@@ -176,6 +162,7 @@ export function interstitialPictureOf(
   if (narrowest === undefined) throw new Error(`the picture « ${image.id} » has no WebP file`)
   return {
     id: image.id,
+    kind: image.kind,
     avif: srcsetOf(folder, image.files.avif),
     webp: srcsetOf(folder, image.files.webp),
     src: `${folder}${narrowest}`,
@@ -190,6 +177,7 @@ const filled = z.string().check(z.minLength(1))
 export const interstitialPicturesSchema = z.array(
   z.strictObject({
     id: filled,
+    kind: z.enum(INTERSTITIAL_KINDS),
     avif: filled,
     webp: filled,
     src: filled,
@@ -197,13 +185,3 @@ export const interstitialPicturesSchema = z.array(
     credit: z.optional(filled),
   })
 )
-
-/**
- * Read the pictures the page drew.
- * @param json - the pictures as parsed from the page
- * @returns the pictures, in the order they are shown
- * @throws {z.core.$ZodError} when they are not pictures
- */
-export function readInterstitialPictures(json: unknown): InterstitialPicture[] {
-  return interstitialPicturesSchema.parse(json) as InterstitialPicture[]
-}

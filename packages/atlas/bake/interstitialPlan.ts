@@ -17,6 +17,7 @@ import type {
   InterstitialFile,
   InterstitialFormat,
   InterstitialImage,
+  InterstitialKind,
   InterstitialManifest,
 } from '@europe-historical-atlas/core/data/interstitial'
 
@@ -24,6 +25,8 @@ import type {
 export interface PoolImage {
   /** Its name, unique in the pool — the made files are named after it. */
   readonly id: string
+  /** What it is: a view of the map, or a portrait. */
+  readonly kind: InterstitialKind
   /** Its original, in the pool's folder. */
   readonly file: string
   /** The point that stays in view, `[x, y]` as shares of its width and height. */
@@ -97,6 +100,7 @@ export function planInterstitial(
     }
     images.push({
       id: picture.id,
+      kind: picture.kind,
       focus: picture.focus,
       ...(picture.credit === undefined ? {} : { credit: picture.credit }),
       files: byFormat,

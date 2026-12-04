@@ -9,20 +9,14 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (03/12, minuit) — ATLAS-626, les héros de l'écran de chargement, en cours, rien de commité.**
-Le plan est `files/plans/atlas/interstitial-heroes.md` (décisions H1–H9, dont H3 : **un seul moteur, le CSS**, le premier
-héros tiré par le script de la page et non aplati par sharp — dit au dev). **Fait, non commité, arbre vert** : le
-réservoir `packages/atlas/interstitial/pool.json` (4 vues, 8 portraits réduits à 2000 px, le Charlemagne recadré sans la
-règle de couleurs ; chaque fragment son `kind` `map`/`portrait`, son visage repéré à l'œil, son crédit en français) ; les
-images refaites (`pnpm interstitial:images`, 7,8 Mo) ; `kind` dans `core/data/interstitial` (manifeste et image montrée) ;
-`core/data/heroes.ts` — 4 gabarits (diagonale, portrait-droite, portrait-gauche, trois-bandes), `composeHero` (autonome :
-le script de la page l'écrira tel quel), `fadeMask`, testés. **Reste**, dans l'ordre du plan : (4) le script de la page
-(`bake/loadingShell.tsx`) compose le premier héros et précharge ses fragments, l'atlas le lit (`readPagePictures`) ; le
-test d'autonomie de `composeHero` va dans `loadingShell.test.ts` (par `node:vm`, core n'a pas Node) ; (5) `ui` : le store
-garde le réservoir et le premier héros, un composant `Hero` pose une composition (couches, `fadeMask`, `object-position`
-du visage, teinte), le suivant composé (`avoid` = les fragments montrés) et décodé avant son fondu, l'alternance
-mesurée (au moins le temps de préparer le suivant, un plancher), trois héros, le crédit du portrait montré ; (6) story,
-premiers rendus au dev (gabarits et visages à juger à l'œil), mesure en « Fast 4G », revue, commit, push.
+**▶ LE CODEUR REPREND ICI (04/12, soir) — ATLAS-626, les héros : commité, pas poussé.** H11 validé par le dev dans
+Storybook (« beaucoup mieux, très très bien »), `/review` faite (rien de critique ni d'élevé ; ouverts par décision :
+l'état de `useHeroTurn` à tenir ensemble, un lot de deux héros qui ne reboucle pas, trois points faibles), et le
+correctif des styles en dev parti avec lui ; `debug-storybook.log` ignoré par git (sa décision). Plan :
+`files/plans/atlas/interstitial-heroes.md`. **Reste** : le push sur son mot ; **ensuite** `/repo-version-manager
+check` (accepté ; GitHub signale 5 failles au push du 04/12, dont une critique), puis le ticket que l'historien
+annonce (une seule source de vérité, la base — plus bas). **Piège** : un texte de script écrit dans une chaîne de
+gabarit perd ses `\'` au passage de Prettier — guillemets doubles (03/12).
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
@@ -32,8 +26,9 @@ ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design sy
 puis ATLAS-617. **Le CMS** : c'est l'historien qui l'arrête et le relance, jamais moi. **Sur `main` partagé**, mon
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
-**De l'historien (03/12, 23 h)** : la 1100 a sa côte du Levant relue et redessinée, poussée (`bdf5b9ec`) — le rappel
-de la côte libanaise est clos.
+**De l'historien (04/12, 10 h 50)** : la 1300 redessinée depuis une carte vierge, posée dans `years/1300` et en ligne (`871f6400`). Rien à changer dans LICENSE ni le README. Le détail : `next-historian.md`.
+
+**De l'historien (04/12, 16 h 25)** : **une seule source de vérité, la base** (le dev, 04/12) — pour un pays lié, le Cartographe et l'atlas doivent lire nom, rang, suzerain et dates dans la base, le registre ne garder que le dessin : **un ticket pour toi**, le détail dans `next-historian.md`. En attendant, `sync_with_cms.py` (`/clean-map`) tient les registres de 1200 et 1300 d'accord avec la base.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 
@@ -133,6 +128,8 @@ three.js et le Cartographe émet le même, au même hash — vérifié par la CI
 
 **Dernier contrôle des versions** : 2026-11-06 — 35 à jour proposées (8 alertes de sécurité, toutes dans le CMS), 0
 montées, rapport `files/versions/2026-11-06.md`. **Fait le 17/11 (CMS-468)** : Next 16.4.6 et le kit MCP forcé en 1.32.0 ; il reste 3 alertes (zod, minimatch, esbuild).
+**Le prochain, dû le 06/12, est accepté par le dev** (04/12, « oui ») : `/repo-version-manager check`, qui prend aussi les trois
+mises à jour Dependabot en échec en CI depuis le 03/12 vers 23 h (cross-spawn, ws, minimatch — dit par l'historien).
 **Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
 `e971d712` ; ses points laissés à son arbitrage y sont) ; **le suivant est dû le 09/12**.
 
