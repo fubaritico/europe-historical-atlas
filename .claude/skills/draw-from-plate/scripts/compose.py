@@ -49,6 +49,8 @@ CMS = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+YEAR = 1200   # replaced by the spec's map year when a spec is composed
+
 def km_to_deg(km, lat):
     """A distance in km as degrees of longitude at a latitude (the larger of the two degrees, so a band is never thin)."""
     return km / (111.32 * max(math.cos(math.radians(lat)), 0.2))
@@ -213,14 +215,14 @@ def fills(doc, reg):
 
 
 def sheets(box):
-    """The CMS's 1200 sheets in a box: [(name, lon, lat, holder label)]."""
+    """The CMS's sheets of the map's year (YEAR, set from the spec's map) in a box: [(name, lon, lat, holder label)]."""
     import sqlite3
     db = sqlite3.connect(f'file:{CMS}?mode=ro', uri=True)
     rows = db.execute(
         "select p.name, json_extract(p.location,'$.coordinates[0]'), json_extract(p.location,'$.coordinates[1]'), "
         "coalesce(t.label, pp.holder_name, '') from place_periods pp join places p on p.id = pp.place_id "
-        "left join titles t on t.id = pp.holder_title_id where pp.deleted_at is null and pp.date_start_year <= 1200 "
-        "and coalesce(pp.date_end_year, pp.date_start_year) >= 1200").fetchall()
+        "left join titles t on t.id = pp.holder_title_id where pp.deleted_at is null and pp.date_start_year <= ? "
+        "and coalesce(pp.date_end_year, pp.date_start_year) >= ?", (YEAR, YEAR)).fetchall()
     w, s, e, n = box
     return [r for r in rows if r[1] is not None and w <= r[1] <= e and s <= r[2] <= n]
 
@@ -239,6 +241,8 @@ def main(argv):
     folder = os.path.dirname(os.path.abspath(spec_path))
     spec = json.load(open(spec_path))
     mp = spec['map'].rstrip('/') + '/'
+    global YEAR
+    YEAR = json.load(open(mp + 'polities.json'))['year']   # the map's own year (was 1200, fixed 2026-12-03)
     doc = json.load(open(mp + 'polities.json'))
     reg = {p['id']: p for p in json.load(open(mp + 'registry.json'))['polities']}
     F = fills(doc, reg)
