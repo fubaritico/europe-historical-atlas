@@ -17,6 +17,7 @@ import * as migration_20261124_155239_bin from './20261124_155239_bin';
 import * as migration_20261124_165133_register_bin from './20261124_165133_register_bin';
 import * as migration_20261128_010000_hierarchy_links from './20261128_010000_hierarchy_links';
 import * as migration_20261128_150311_mcp_removed from './20261128_150311_mcp_removed';
+import * as migration_20261204_164932_link_nature from './20261204_164932_link_nature';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261128_150311_mcp_removed.up,
     down: migration_20261128_150311_mcp_removed.down,
-    name: '20261128_150311_mcp_removed'
+    name: '20261128_150311_mcp_removed',
+  },
+  {
+    up: migration_20261204_164932_link_nature.up,
+    down: migration_20261204_164932_link_nature.down,
+    name: '20261204_164932_link_nature'
   },
 ];

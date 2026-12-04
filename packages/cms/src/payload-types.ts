@@ -922,6 +922,10 @@ export interface HierarchyLink {
    */
   suzerain?: (number | null) | Title;
   /**
+   * Effective quand le suzerain lève l’impôt, convoque l’ost, juge ou investit le successeur. Un hommage ou un tribut seul est dû de jure : la carte ne le suit pas.
+   */
+  nature: 'effective' | 'homage';
+  /**
    * Quand ce lien vaut. Une année suffit ; remplir la fin en fait une durée.
    */
   date: {
@@ -1560,6 +1564,7 @@ export interface HierarchyLinksSelect<T extends boolean = true> {
   vassal?: T;
   answersTo?: T;
   suzerain?: T;
+  nature?: T;
   date?:
     | T
     | {

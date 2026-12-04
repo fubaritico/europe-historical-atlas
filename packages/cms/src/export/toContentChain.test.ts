@@ -34,8 +34,22 @@ const TITLES: DocTitle[] = [
 ]
 
 const LINKS = [
-  { id: 1, vassal: 10, answersTo: 'suzerain', suzerain: 20, date: span(1084, 1103) },
-  { id: 2, vassal: 20, answersTo: 'suzerain', suzerain: 30, date: span(1084, 1112) },
+  {
+    id: 1,
+    vassal: 10,
+    nature: 'effective',
+    answersTo: 'suzerain',
+    suzerain: 20,
+    date: span(1084, 1103),
+  },
+  {
+    id: 2,
+    vassal: 20,
+    nature: 'effective',
+    answersTo: 'suzerain',
+    suzerain: 30,
+    date: span(1084, 1112),
+  },
 ]
 
 describe('contentChain', () => {
@@ -83,6 +97,27 @@ describe('contentChain', () => {
       expect(contentChain(register, { id: 10 }, 1100, 'city sheet 1')).toEqual(
         contentChain(register, 10, 1100, 'city sheet 1')
       )
+    })
+
+    // CMS-620: the export the map and cities:alerts read follows the effective subjection alone
+    it('writes no step for a homage alone: above it, the chain does not know', () => {
+      const homage = [
+        {
+          id: 1,
+          vassal: 10,
+          nature: 'homage',
+          answersTo: 'suzerain',
+          suzerain: 20,
+          date: span(1084, 1103),
+        },
+        ...LINKS.slice(1),
+      ]
+      expect(contentChain(chainRegister(TITLES, homage), 10, 1100, 'city sheet 1')).toEqual([
+        {
+          titles: [{ name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 }],
+          end: 'unknown',
+        },
+      ])
     })
 
     it('writes no chain for a sheet that names no title', () => {

@@ -4,9 +4,30 @@ import { fetchHierarchyLinks, fetchTitleNames, readHierarchyChain } from './read
 
 /** Nantes in 1100, as the plan tells it: the count to the duke, the duke to the king, the king to no one. */
 const LINKS = [
-  { id: 1, vassal: 10, answersTo: 'suzerain', suzerain: 20, date: span(1084, 1103) },
-  { id: 2, vassal: 20, answersTo: 'suzerain', suzerain: 30, date: span(1084, 1112) },
-  { id: 3, vassal: 30, answersTo: 'no-one', suzerain: null, date: span(1060, 1108) },
+  {
+    id: 1,
+    vassal: 10,
+    nature: 'effective',
+    answersTo: 'suzerain',
+    suzerain: 20,
+    date: span(1084, 1103),
+  },
+  {
+    id: 2,
+    vassal: 20,
+    nature: 'effective',
+    answersTo: 'suzerain',
+    suzerain: 30,
+    date: span(1084, 1112),
+  },
+  {
+    id: 3,
+    vassal: 30,
+    nature: 'effective',
+    answersTo: 'no-one',
+    suzerain: null,
+    date: span(1060, 1108),
+  },
 ]
 
 const NAMES: Record<string, string> = {
@@ -102,13 +123,46 @@ describe('readHierarchyChain', () => {
     it('keeps both readings when the sources diverge', async () => {
       const diverging = [
         ...LINKS,
-        { id: 4, vassal: 20, answersTo: 'suzerain', suzerain: 40, date: span(1100, 1100) },
+        {
+          id: 4,
+          vassal: 20,
+          nature: 'effective',
+          answersTo: 'suzerain',
+          suzerain: 40,
+          date: span(1100, 1100),
+        },
       ]
       const chain = await readHierarchyChain(stubFetch(diverging), '/api', 10, 1100)
       expect(chain.map((reading) => reading.titles.map((title) => title.id))).toEqual([
         [10, 20, 30],
         [10, 20, 40],
       ])
+    })
+
+    // CMS-620: the Goulet's case — a homage owed to another lord beside the effective holder is kept, never followed
+    it('follows the effective link and not a homage alone beside it', async () => {
+      const homage = [
+        ...LINKS,
+        {
+          id: 4,
+          vassal: 20,
+          nature: 'homage',
+          answersTo: 'suzerain',
+          suzerain: 40,
+          date: span(1100, 1100),
+        },
+      ]
+      const chain = await readHierarchyChain(stubFetch(homage), '/api', 10, 1100)
+      expect(chain.map((reading) => reading.titles.map((title) => title.id))).toEqual([
+        [10, 20, 30],
+      ])
+    })
+
+    it("asks the base for each link's nature, without which no link would be followed", async () => {
+      const fetcher = stubFetch()
+      await fetchHierarchyLinks(fetcher, '/api')
+      const url = new URL(fetcher.mock.calls[0]?.[0] as string, 'http://cms.test')
+      expect(url.searchParams.get('select[nature]')).toBe('true')
     })
   })
 
@@ -137,7 +191,9 @@ describe('readHierarchyChain', () => {
     })
 
     it('refuses a link without its id', async () => {
-      const fetcher = stubFetch([{ vassal: 10, answersTo: 'no-one', date: span(1100, 1100) }])
+      const fetcher = stubFetch([
+        { vassal: 10, nature: 'effective', answersTo: 'no-one', date: span(1100, 1100) },
+      ])
       await expect(fetchHierarchyLinks(fetcher, '/api')).rejects.toThrow('without its id')
     })
   })
@@ -151,7 +207,14 @@ describe('readHierarchyChain', () => {
 
     it('leaves out a link whose suzerain is gone — the chain then says we do not know', async () => {
       const broken = [
-        { id: 1, vassal: 10, answersTo: 'suzerain', suzerain: null, date: span(1084, 1103) },
+        {
+          id: 1,
+          vassal: 10,
+          nature: 'effective',
+          answersTo: 'suzerain',
+          suzerain: null,
+          date: span(1084, 1103),
+        },
       ]
       const chain = await readHierarchyChain(stubFetch(broken), '/api', 10, 1100)
       expect(chain[0]?.end).toBe('unknown')

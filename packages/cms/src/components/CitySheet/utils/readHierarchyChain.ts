@@ -62,6 +62,7 @@ export async function fetchHierarchyLinks(
     pagination: 'false',
     'select[vassal]': 'true',
     'select[answersTo]': 'true',
+    'select[nature]': 'true',
     'select[suzerain]': 'true',
     'select[date]': 'true',
   })

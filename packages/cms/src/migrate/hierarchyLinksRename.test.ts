@@ -111,6 +111,7 @@ beforeAll(async () => {
     collection: 'hierarchy-links',
     data: {
       vassal,
+      nature: 'effective',
       answersTo: 'suzerain',
       suzerain,
       date: { start: { year: 1084 }, end: { year: 1103 } },

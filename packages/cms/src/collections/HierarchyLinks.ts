@@ -1,11 +1,13 @@
 import { claimLines } from '../fields/claimLines'
 import { historicalDateField } from '../fields/historicalDate'
+import { FOLLOWED_NATURE, LINK_NATURES } from '../fields/linkNature'
 import { relationId } from '../fields/relationId'
 
 import { refuseDuplicateClaim } from './refuseDuplicateClaim'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 import { writeLinkLabel } from './writeClaimTitles'
 
+import type { LinkNature } from '../fields/linkNature'
 import type { CollectionConfig, Validate } from 'payload'
 
 /** Whom a link says the title answers to: a suzerain's title, or no one — a sovereign, as a source states it. */
@@ -18,6 +20,12 @@ export type AnswersTo = (typeof ANSWERS_TO)[number]
 const ANSWER_LABELS: Record<AnswersTo, string> = {
   suzerain: 'Un titre — son suzerain',
   'no-one': 'Personne — il est souverain',
+}
+
+/** The form's label of each nature. */
+const NATURE_LABELS: Record<LinkNature, string> = {
+  effective: 'Sujétion effective — la carte la suit',
+  homage: 'Hommage ou tribut seul — gardé, la carte ne le suit pas',
 }
 
 /**
@@ -54,7 +62,7 @@ export const HierarchyLinks: CollectionConfig = {
   labels: { singular: 'Maillon', plural: 'Maillons' },
   // CMS-508: a link removed goes to the bin, and comes back from it with « Restaurer »
   trash: true,
-  admin: { useAsTitle: 'label', defaultColumns: ['label'] },
+  admin: { useAsTitle: 'label', defaultColumns: ['label', 'nature'] },
   hooks: {
     // The label's hook first: it empties the suzerain of a « no one » link, so the twin is looked for as stored
     beforeChange: [
@@ -105,6 +113,19 @@ export const HierarchyLinks: CollectionConfig = {
       admin: {
         condition: (_data, sibling) => (sibling as { answersTo?: unknown }).answersTo !== 'no-one',
         description: 'Le titre dont il relève, choisi dans « Titres ».',
+      },
+    },
+    {
+      name: 'nature',
+      type: 'radio',
+      label: 'Nature du lien',
+      required: true,
+      // Every link entered before CMS-620 was read as effective, and the map followed it: the dev's call (2026-12-04)
+      defaultValue: FOLLOWED_NATURE,
+      options: LINK_NATURES.map((value) => ({ value, label: NATURE_LABELS[value] })),
+      admin: {
+        description:
+          'Effective quand le suzerain lève l’impôt, convoque l’ost, juge ou investit le successeur. Un hommage ou un tribut seul est dû de jure : la carte ne le suit pas.',
       },
     },
     historicalDateField({

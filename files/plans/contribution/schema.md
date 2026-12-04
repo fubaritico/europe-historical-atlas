@@ -295,6 +295,7 @@ erDiagram
     relationship vassal "Vassal · requis"
     radio answersTo "Relève de · requis"
     relationship suzerain "Suzerain"
+    radio nature "Nature du lien · requis"
     group date "Date"
     group date_start "Début"
     number date_start_year "Année · requis"

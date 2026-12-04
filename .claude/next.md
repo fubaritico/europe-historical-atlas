@@ -9,7 +9,13 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (04/12, soir) — ATLAS-626, les héros : commité, pas poussé.** H11 validé par le dev dans
+**▶ LE CODEUR REPREND ICI (04/12, soir) — CMS-620 commité, pas poussé** : le maillon a sa nature (`nature` :
+`effective` / `homage`, migration `20261204_164932_link_nature` appliquée sur sa base, les 1 406 liens `effective`) ;
+l'export et la fiche de ville ne suivent que l'effectif. L'historien filtre lui-même `sync_with_cms.py` et
+`chain_check.py`, et bascule ses liens d'hommage (la Normandie de 1200) ; son commit `d0668d0b` attend sa réparation.
+Le contrôle des versions attend le dev (« pas la tête à ça », 04/12) : une question courte à la fois, plus tard.
+
+**Avant — ATLAS-626, les héros : commité (`8873c392`) et poussé.** H11 validé par le dev dans
 Storybook (« beaucoup mieux, très très bien »), `/review` faite (rien de critique ni d'élevé ; ouverts par décision :
 l'état de `useHeroTurn` à tenir ensemble, un lot de deux héros qui ne reboucle pas, trois points faibles), et le
 correctif des styles en dev parti avec lui ; `debug-storybook.log` ignoré par git (sa décision). Plan :
@@ -126,10 +132,9 @@ three.js et le Cartographe émet le même, au même hash — vérifié par la CI
 | CI    | huit jobs — validate ×4 (lint, type-check, test, format), build, sonarqube, quality-gate, deploy — **verte depuis le 21/10, sous Node 24** |
 | Sonar | `europe-historical-atlas` sous l'organisation `fubaritico`                                                                                 |
 
-**Dernier contrôle des versions** : 2026-11-06 — 35 à jour proposées (8 alertes de sécurité, toutes dans le CMS), 0
-montées, rapport `files/versions/2026-11-06.md`. **Fait le 17/11 (CMS-468)** : Next 16.4.6 et le kit MCP forcé en 1.32.0 ; il reste 3 alertes (zod, minimatch, esbuild).
-**Le prochain, dû le 06/12, est accepté par le dev** (04/12, « oui ») : `/repo-version-manager check`, qui prend aussi les trois
-mises à jour Dependabot en échec en CI depuis le 03/12 vers 23 h (cross-spawn, ws, minimatch — dit par l'historien).
+**Dernier contrôle des versions** : 2026-12-04 — 41 à jour proposées (5 alertes Dependabot, aucune dans ce qui part en
+ligne), 0 montées, rapport `files/versions/2026-12-04.md` ; les décisions du dev attendues, un point à la fois. Avant :
+2026-11-06 (35 proposées, rapport du même nom), et le 17/11 (CMS-468) Next 16.4.6 et le kit MCP forcé en 1.32.0.
 **Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
 `e971d712` ; ses points laissés à son arbitrage y sont) ; **le suivant est dû le 09/12**.
 
