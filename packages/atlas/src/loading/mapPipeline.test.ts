@@ -16,6 +16,8 @@ import * as settleYearModule from '@europe-historical-atlas/core/pipeline/settle
 import * as patchModule from '@europe-historical-atlas/core/pipeline/tribePatches'
 import * as vassalBandsModule from '@europe-historical-atlas/core/pipeline/vassalBands'
 
+import { FILL_TILE_CELLS } from '../scene/political/fills/fillLayer'
+
 import { STARTUP_SLICES } from './startupBar'
 import { stubNameFace } from './testing/nameFaceStubs'
 import {
@@ -406,6 +408,22 @@ describe('createMapPipeline', () => {
       expect(lay.mock.calls[0]?.[0].heights).toBe(read.heights)
       const [key] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [{ relief: unknown }]
       expect(key.relief).toBe(RELIEF)
+    })
+
+    // ATLAS-638, review QUAL-001: the one line that asks the fills by tile — without it they come back as one run, and
+    // the whole map is drawn whatever the camera sees.
+    it('asks the fills sorted by tile, and hands their runs to the layers', async () => {
+      const lay = vi.spyOn(fillBuffersModule, 'layFills')
+      const { deps, pipeline } = build({
+        assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
+      })
+      await pipeline.start()
+      expect(lay.mock.calls[0]?.[0].tileCells).toBe(FILL_TILE_CELLS)
+      const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
+        unknown,
+        { tileRanges?: readonly unknown[] },
+      ]
+      expect(arrays.tileRanges?.length).toBeGreaterThan(0)
     })
 
     // ATLAS-399, review QUAL-001: the build's file read on the page reaches the settling, which takes it under the key.

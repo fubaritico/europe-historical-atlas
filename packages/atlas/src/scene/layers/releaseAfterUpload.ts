@@ -3,8 +3,9 @@
  * array on the page, and its copy on the GPU. A year's countries, tribes, borders and names weigh 54 to 84 MB
  * (measured 2026-11-08 on 1100 and 1200), and the years set aside keep theirs — so the page's copies are let go.
  *
- * **Safe because nothing reads them after**: the bounds, the one reader of the positions in three, are computed here
- * before anything is let go — three reads the positions only to compute bounds it lacks — and three never uploads a
+ * **Safe because nothing reads them after**: the bounds, the one reader of the positions in three, are there before
+ * anything is let go — computed here, or kept when the layer gave its own (a fills' tile, ATLAS-638); three reads the
+ * positions only to compute bounds it lacks — and three never uploads a
  * buffer again unless its version moves, which no year layer does. A layer whose buffers change after it is built (the
  * events, their shadows) must not be handed here.
  *
@@ -49,8 +50,12 @@ export function releaseAfterUpload(object: Object3D): void {
     // missing — and for an object not culled by the camera it does so after the upload, to sort the transparent ones
     // (`WebGLRenderer.projectObject`): with the positions gone, `Cannot read properties of null` (seen by the dev,
     // 2026-11-08).
-    geometry.computeBoundingSphere()
-    geometry.computeBoundingBox()
+    // Bounds the layer gave itself are kept: a fills' tile is culled by its own ball, where the positions' would be
+    // the whole map's (ATLAS-638).
+    if (geometry.boundingSphere === null) geometry.computeBoundingSphere()
+    // The box likewise: computed, it reads every position — once a tile, over buffers the tiles share, that is the
+    // whole year's vertices read some fifty times on the page (review ARCH-001).
+    if (geometry.boundingBox === null) geometry.computeBoundingBox()
     for (const buffer of buffersOf(geometry)) buffer.onUpload(letGo)
   })
 }

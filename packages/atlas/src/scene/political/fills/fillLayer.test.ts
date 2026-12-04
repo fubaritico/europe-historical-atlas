@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Group } from 'three'
 import { describe, expect, it } from 'vitest'
 
 import { createFillLayer } from './fillLayer'
@@ -13,13 +14,45 @@ import {
   twoPolities,
 } from './testing/fillFixtures'
 
+import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
+
+/**
+ * The first mesh of a fill layer.
+ * @param layer - the layer
+ * @returns its first mesh
+ * @throws when the layer holds none — a layer always holds one at least
+ */
+function first(layer: ReturnType<typeof createFillLayer>): (typeof layer.meshes)[number] {
+  const [mesh] = layer.meshes
+  if (mesh === undefined) throw new Error('test: the fill layer holds no mesh')
+  return mesh
+}
+
+/**
+ * Fills of two triangles, each its own tile's run.
+ * @returns the arrays, sorted by tile
+ */
+function tiledArrays(): FillArrays {
+  return {
+    positions: Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0, 1, 5, 2, 5, 6, 2, 5, 5, 2, 6]),
+    tints: [new Uint8Array(24).fill(255)],
+    bandDepth: new Uint8Array(6),
+    bandKm: [new Float32Array(6)],
+    indices: Uint32Array.from([0, 1, 2, 3, 4, 5]),
+    tileRanges: [
+      { tile: 0, start: 0, count: 3, sphere: [0.5, 0, 0.5, 0.8] },
+      { tile: 3, start: 3, count: 3, sphere: [5.5, 2, 5.5, 0.8] },
+    ],
+  }
+}
+
 describe('createFillLayer', () => {
   describe('happy path', () => {
     it('builds one mesh drawn after the relief, pulled forward in depth to win against it', () => {
       const layer = createFillLayer(options())
       expect(layer.object.renderOrder).toBeGreaterThan(relief.renderOrder)
-      expect(layer.object.material.polygonOffset).toBe(true)
-      expect(layer.object.material.polygonOffsetFactor).toBeLessThan(0)
+      expect(first(layer).material.polygonOffset).toBe(true)
+      expect(first(layer).material.polygonOffsetFactor).toBeLessThan(0)
       layer.dispose()
     })
   })
@@ -30,9 +63,9 @@ describe('createFillLayer', () => {
       const next = texture()
       layer.setMap(next)
       layer.setLook('multiply', 0.4)
-      expect(layer.object.material.uniforms.map?.value).toBe(next)
-      expect(layer.object.material.uniforms.mode?.value).toBe(1)
-      expect(layer.object.material.uniforms.strength?.value).toBe(0.4)
+      expect(first(layer).material.uniforms.map?.value).toBe(next)
+      expect(first(layer).material.uniforms.mode?.value).toBe(1)
+      expect(first(layer).material.uniforms.strength?.value).toBe(0.4)
       layer.dispose()
     })
 
@@ -46,9 +79,9 @@ describe('createFillLayer', () => {
           ],
         })
       )
-      expect(layer.object.geometry.getAttribute('tint0')).toBeDefined()
-      expect(layer.object.geometry.getAttribute('tint1')).toBeDefined()
-      expect(layer.object.material.uniforms.detail?.value).toBe(1)
+      expect(first(layer).geometry.getAttribute('tint0')).toBeDefined()
+      expect(first(layer).geometry.getAttribute('tint1')).toBeDefined()
+      expect(first(layer).material.uniforms.detail?.value).toBe(1)
       layer.dispose()
     })
 
@@ -64,14 +97,14 @@ describe('createFillLayer', () => {
           bandDepths: [0, 1],
         })
       )
-      const count = layer.object.geometry.getAttribute('position').count
-      expect(layer.object.geometry.getAttribute('bandDepth').count).toBe(count)
+      const count = first(layer).geometry.getAttribute('position').count
+      expect(first(layer).geometry.getAttribute('bandDepth').count).toBe(count)
       expect([
-        layer.object.geometry.getAttribute(bandKmAttribute(0)).count,
-        layer.object.geometry.getAttribute(bandKmAttribute(1)).count,
-        'bandKm2' in layer.object.geometry.attributes,
+        first(layer).geometry.getAttribute(bandKmAttribute(0)).count,
+        first(layer).geometry.getAttribute(bandKmAttribute(1)).count,
+        'bandKm2' in first(layer).geometry.attributes,
       ]).toEqual([count, count, false])
-      expect(layer.object.material.fragmentShader).toContain('bandShade')
+      expect(first(layer).material.fragmentShader).toContain('bandShade')
       layer.dispose()
     })
 
@@ -85,10 +118,116 @@ describe('createFillLayer', () => {
           ],
         })
       )
-      const before = layer.object.geometry.getAttribute('tint0')
+      const before = first(layer).geometry.getAttribute('tint0')
       layer.setDetail(0.25)
-      expect(layer.object.material.uniforms.detail?.value).toBe(0.25)
-      expect(layer.object.geometry.getAttribute('tint0')).toBe(before)
+      expect(first(layer).material.uniforms.detail?.value).toBe(0.25)
+      expect(first(layer).geometry.getAttribute('tint0')).toBe(before)
+      layer.dispose()
+    })
+  })
+
+  // ATLAS-638: the triangles sorted by tile, one mesh a tile over the same buffers.
+  describe('by tile', () => {
+    it('draws one mesh a tile, each its tile’s run of the one index buffer', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+
+      expect(layer.object).toBeInstanceOf(Group)
+      expect(layer.object.children).toEqual(layer.meshes)
+      expect(layer.meshes.map(({ geometry }) => geometry.drawRange)).toEqual([
+        { start: 0, count: 3 },
+        { start: 3, count: 3 },
+      ])
+      layer.dispose()
+    })
+
+    it('gives each tile its own ball, so the renderer can leave it out', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      const balls = layer.meshes.map(({ geometry }) => geometry.boundingSphere)
+
+      expect(balls.map((ball) => [ball?.center.x, ball?.center.y, ball?.center.z])).toEqual([
+        [0.5, 0, 0.5],
+        [5.5, 2, 5.5],
+      ])
+      expect(balls.map((ball) => ball?.radius)).toEqual([0.8, 0.8])
+      // Its box too, around the ball: none is computed from the positions, which are the whole year's.
+      expect(layer.meshes.map(({ geometry }) => geometry.boundingBox?.min.x)).toEqual([
+        0.5 - 0.8,
+        5.5 - 0.8,
+      ])
+      layer.dispose()
+    })
+
+    it('shares every buffer and the material across the tiles, so nothing is uploaded twice', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      const [west, east] = layer.meshes
+
+      expect(east?.material).toBe(west?.material)
+      expect(east?.geometry.index).toBe(west?.geometry.index)
+      expect(east?.geometry.getAttribute('position')).toBe(west?.geometry.getAttribute('position'))
+      expect(east?.geometry.getAttribute('tint0')).toBe(west?.geometry.getAttribute('tint0'))
+      layer.dispose()
+    })
+
+    it('draws every tile after the relief, and retunes them all at once', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      layer.setDetail(0.5)
+
+      expect(layer.meshes.every((mesh) => mesh.renderOrder > relief.renderOrder)).toBe(true)
+      expect(layer.meshes.map((mesh) => mesh.material.uniforms.detail?.value as number)).toEqual([
+        0.5, 0.5,
+      ])
+      layer.dispose()
+    })
+
+    it('frees every tile’s geometry on dispose', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      let freed = 0
+      for (const mesh of layer.meshes) mesh.geometry.addEventListener('dispose', () => (freed += 1))
+      layer.dispose()
+
+      expect(freed).toBe(2)
+    })
+
+    it('is its one mesh, with no group, when the fills hold a single tile', () => {
+      const [range] = tiledArrays().tileRanges ?? []
+      const layer = createFillLayer({
+        ...options(),
+        arrays: { ...tiledArrays(), tileRanges: range === undefined ? [] : [range] },
+      })
+
+      expect(layer.meshes).toEqual([layer.object])
+      expect(first(layer).geometry.drawRange).toEqual({ start: 0, count: 3 })
+      layer.dispose()
+    })
+
+    it('is an empty group, drawing nothing, when a year sorted by tile fills no polity', () => {
+      const layer = createFillLayer({
+        ...options(),
+        arrays: {
+          positions: new Float32Array(),
+          tints: [new Uint8Array()],
+          bandDepth: new Uint8Array(),
+          bandKm: [new Float32Array()],
+          indices: new Uint32Array(),
+          tileRanges: [],
+        },
+      })
+
+      expect(layer.meshes).toEqual([])
+      expect(layer.object).toBeInstanceOf(Group)
+      expect(layer.object.children).toEqual([])
+      // Its setters and its dispose still hold: the layer is a handle like any other.
+      expect(() => {
+        layer.setDetail(0)
+        layer.dispose()
+      }).not.toThrow()
+    })
+
+    it('stays one mesh, the object itself, when the fills come as one run', () => {
+      const layer = createFillLayer(options())
+
+      expect(layer.meshes).toEqual([layer.object])
+      expect(first(layer).geometry.boundingSphere).toBeNull()
       layer.dispose()
     })
   })
@@ -96,7 +235,7 @@ describe('createFillLayer', () => {
   describe('managed errors', () => {
     it('builds an empty mesh when no polity has a tint', () => {
       const layer = createFillLayer(options({ tintLevels: [[null]] }))
-      expect(layer.object.geometry.getAttribute('position').count).toBe(0)
+      expect(first(layer).geometry.getAttribute('position').count).toBe(0)
       layer.dispose()
     })
   })
@@ -108,8 +247,8 @@ describe('createFillLayer', () => {
     it('frees its geometry and material on dispose', () => {
       const layer = createFillLayer(options())
       let freed = 0
-      layer.object.geometry.addEventListener('dispose', () => (freed += 1))
-      layer.object.material.addEventListener('dispose', () => (freed += 1))
+      first(layer).geometry.addEventListener('dispose', () => (freed += 1))
+      first(layer).material.addEventListener('dispose', () => (freed += 1))
       layer.dispose()
       expect(freed).toBe(2)
     })

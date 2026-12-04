@@ -27,5 +27,6 @@
 
 | [`cliopatria-import`](cliopatria-import/) | Can **Cliopatria** (CC BY 4.0, the data YearMaps runs on) open in the Cartographer as a year, to be looked at and retouched? | **first run** (1100: 106 polities, schema and assembly pass; coarser than the dev's 1100) |
 | [`headless-shots`](headless-shots/) | Can the dev be shown what a change does on the map, or on a bench, without his screen being touched — a headless Chrome photographing a page at a place and a zoom? | **in use** (the captures sent before a push, 2026-11-17 and 18) |
+| [`cut-bench`](cut-bench/) | What does a year's load cost, step by step — and where does the fills' cut spend its time, by tile and by cell? | **in use** (the measures of the tiles' plan, ATLAS-635 and ATLAS-638, 2026-12-04) |
 
 _(Add a row per new spike. Mark `done` / `graduated` / `dropped` as they evolve.)_

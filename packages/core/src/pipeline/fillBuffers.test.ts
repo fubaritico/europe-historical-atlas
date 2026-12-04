@@ -90,6 +90,30 @@ describe('layFills', () => {
     })
   })
 
+  // ATLAS-638: the triangles sorted by tile, for the page to draw a tile as a run.
+  describe('by tile', () => {
+    it('comes as one run when no tile size is asked', () => {
+      expect(layFills(request()).tileRanges).toBeUndefined()
+    })
+
+    it('sorts the triangles by tile and says each tile’s run, the same triangles in all', () => {
+      const whole = layFills(request())
+      const tiled = layFills(request({ tileCells: 2 }))
+      const ranges = tiled.tileRanges ?? []
+
+      expect(ranges.length).toBeGreaterThan(1)
+      expect(ranges.reduce((sum, { count }) => sum + count, 0)).toBe(whole.indices.length)
+      expect(Array.from(tiled.indices).sort((a, b) => a - b)).toEqual(
+        Array.from(whole.indices).sort((a, b) => a - b)
+      )
+      expect(tiled.positions).toEqual(whole.positions)
+    })
+
+    it('refuses a tile size that counts nothing', () => {
+      expect(() => layFills(request({ tileCells: 0 }))).toThrow(RangeError)
+    })
+  })
+
   describe('managed errors', () => {
     it('leaves a polity unfilled at the deepest level out of every buffer', () => {
       const { positions, indices } = layFills(request({ tintLevels: [[null]] }))

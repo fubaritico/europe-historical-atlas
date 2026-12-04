@@ -7,11 +7,14 @@
  */
 
 import { UNMEASURED_BAND_KM } from '../data/vassalBand'
+import { tileGrid } from '../geo/tileGrid'
 
+import { sortFillsByTile } from './fillTileRanges'
 import { planeHeightIn } from './gridDrape'
 import { cutYearFills } from './vassalBands'
 
 import type { BakedBands } from './bakedBands'
+import type { FillTileRange } from './fillTileRanges'
 import type { FillGrid } from './fillTriangles'
 import type { NodeHeights } from './gridDrape'
 import type { IndexedFill } from './indexFill'
@@ -55,6 +58,11 @@ export interface FillLayRequest {
   readonly worldWidth: number
   /** World-space depth of the map plane on Z. */
   readonly worldDepth: number
+  /**
+   * Cells along a tile's side, when the fills are wanted sorted by tile (ATLAS-638): their triangles then come tile
+   * after tile, with each tile's run (`FillArrays.tileRanges`). Absent, the fills come as one run, as before the tiles.
+   */
+  readonly tileCells?: number
 }
 
 /**
@@ -63,14 +71,22 @@ export interface FillLayRequest {
  * the worker (ATLAS-396, ATLAS-398).
  * @param request - the outlines, the grid, the tints, the band and the relief's heights
  * @returns the fills' arrays, ready to be wrapped in buffers
- * @throws what {@link fillBuffers} throws — tints or band depths the cut does not agree with, a defect
+ * @throws what {@link fillBuffers} throws — tints or band depths the cut does not agree with, a defect; and, sorted by
+ *   tile, what `tileGrid` and `sortFillsByTile` throw — a tile size that counts nothing, a triangle off the map
  */
 export function layFills(request: FillLayRequest): FillArrays {
   const { regions, grid, tintLevels, bandDepths, band, heights, worldWidth, worldDepth } = request
   const fills = cutYearFills(regions, grid, band, request.bakedBands ?? null)
   // One height a node: the heights are their own buffer, not a mesh's positions.
   const nodes = { array: heights, stride: 1, offset: 0 }
-  return fillBuffers({ fills, tintLevels, bandDepths, grid, nodes, worldWidth, worldDepth })
+  const arrays = fillBuffers({ fills, tintLevels, bandDepths, grid, nodes, worldWidth, worldDepth })
+  if (request.tileCells === undefined) return arrays
+  const { indices, ranges } = sortFillsByTile(
+    arrays,
+    { worldWidth, worldDepth },
+    tileGrid(grid, request.tileCells)
+  )
+  return { ...arrays, indices, tileRanges: ranges }
 }
 
 /** What the fills' geometry is built from: the triangles, their tints by level, and the surface. */
@@ -105,6 +121,11 @@ export interface FillArrays {
   bandKm: Float32Array[]
   /** Three indices per triangle. */
   indices: Uint32Array
+  /**
+   * Each tile's run of `indices` and the ball holding its triangles, when the fills were asked sorted by tile
+   * (ATLAS-638); absent, the fills are one run.
+   */
+  tileRanges?: readonly FillTileRange[]
 }
 
 /**

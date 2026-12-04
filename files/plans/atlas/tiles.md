@@ -38,7 +38,7 @@ the map as it is online, and the tiers above it are lighter, never finer.
   denser than Scandinavia; not yet measured in the browser, nor the upload to the GPU, nor the borders.
 - **Fully out, every tile of today's map is in frame**, and a map stays at ~2.6 s: the far view needs its own
   tier — the pyramid, step 2.
-- **A knot of points in one cell was most of the cut** (measured the same night, `.baked/bench/hotCells.ts`): two
+- **A knot of points in one cell was most of the cut** (measured the same night, `files/spikes/cut-bench/hotCells.ts`): two
   neighbouring cells of 180 and 134 edges on the limit of Schleswig and Denmark took 2.2 s of 1200's 2.5 s, one cell of
   Holstein 0.5 s of 1300's. Since ATLAS-638 a piece is cut only by the edges that run through it
   (`fillTriangles.crossesPiece`): **1200 from 3.4 s to 1.3 s, 1300 from 2.6 s to 1.4 s, 1100 from 1.6 s to 1.5 s.**
@@ -46,10 +46,10 @@ the map as it is online, and the tiers above it are lighter, never finer.
   points, cut in 0.8 to 1.9 s (one pass each, noisy) into 0.90 to 1.04 M triangles — the two planes of every cell a
   polity covers. So a coarser drawing alone does not make the top tier instant: **it needs fewer cells** — the dev's
   mesh of half the polygons from afar — or a cut made at the build.
-- **By tile, on the real maps** (`.baked/bench/tileBench.ts`): the tiles' triangles are the whole cut's, exactly; a
+- **By tile, on the real maps** (`files/spikes/cut-bench/tileBench.ts`): the tiles' triangles are the whole cut's, exactly; a
   tile of 64 cells cuts in ~3 ms at the median, ~30 ms at the 95th centile; preparing a year's outlines for its
   tiles, once, 80 to 130 ms.
-- The benches are in `packages/atlas/.baked/bench/` (git-ignored), run again after each step.
+- The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)
 

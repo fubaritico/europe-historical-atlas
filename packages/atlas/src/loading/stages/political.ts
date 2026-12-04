@@ -7,6 +7,7 @@ import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineComp
 import { vassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
+import { FILL_TILE_CELLS } from '../../scene/political/fills/fillLayer'
 import { paintsExactFills, yearPaintsExactFills } from '../../scene/political/paintsExactFills'
 import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
 import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
@@ -369,6 +370,7 @@ function layYearFills(
       band: cut.band,
       ...(baked === null ? {} : { bakedBands: baked }),
       worldWidth: WORLD_WIDTH,
+      tileCells: FILL_TILE_CELLS,
       ...relief,
     })
   )
