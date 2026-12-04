@@ -31,6 +31,10 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - **After every `ecrire` that writes links, `python3 -I .claude/skills/enter-in-cms/scripts/chain_check.py --since
   <the day>`** (2026-12-04) — every link to re-read is listed (WIKIPEDIA SEUL, AUTRE TITRE, RECOPIÉ, ALLIANCE): each is
   re-read in a work, then kept, corrected or put in the bin before the export. It flags, it never decides.
+  **The decisions are a file, never typed operations**: `chain_fix.py <decisions.tsv>` (one link a line: `retirer`,
+  `suzerain=<title id>` or `garder`, each with its reason — the work and page, or the rule) writes the `cms:batch` file,
+  then `essai`, `ecrire`, `verify_batch.py`, `chain_check.py` again. A link kept goes to the register of links read,
+  `/Volumes/Acer/atlas-historien/liens-relus.tsv`, and is not flagged again. Tried on 2026-12-04: Poland 1100 (link 124).
 - **After every `ecrire`, the one check: `python3 .claude/skills/enter-in-cms/scripts/verify_batch.py <file.json>`** —
   every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
   for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
