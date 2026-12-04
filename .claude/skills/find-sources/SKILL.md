@@ -45,6 +45,11 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
   **A commune independent in fact is shown independent** (the dev, 2026-12-04, on the Lombard and Tuscan communes of
   1300: _"if it is something we can bring to the representation of our atlas, let us show it, and own the choice"_):
   its tie to the Empire or the kingdom of Italy, an imperial vicariate included, is a homage (de jure), never the link.
+  **Belonging to the Empire is enough to place a country in it** (the dev, 2026-12-04, on the 54 lords of 1300 left
+  without a link after two rounds): a county of the Empire **depends** on it even when it holds no fief of the king
+  (Waldeck, an allod « ohne alle Lehnsverbindlichkeit » until 1349). One fact read in a work proves the belonging — the
+  king's court judges it, it enters the king's peace (Landfrieden), it sits or is summoned among the princes of the
+  Empire, a work calls it a county of the Empire — and is entered as the effective link to the kingdom of Germany.
 
 ## The run
 
