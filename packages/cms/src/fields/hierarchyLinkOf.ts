@@ -1,6 +1,7 @@
 import { isDateRefusal } from '@europe-historical-atlas/core/time/historicalDate'
 
 import { toHistoricalDate } from './dateReading'
+import { FOLLOWED_NATURE } from './linkNature'
 import { relationId } from './relationId'
 
 import type { EventDateFields } from './historicalDate'
@@ -14,6 +15,8 @@ export interface StoredLink {
   readonly vassal?: unknown
   /** Whom it answers to: `suzerain` or `no-one`. */
   readonly answersTo?: unknown
+  /** What the link is: `effective` (the map follows it) or `homage` (owed de jure, CMS-620). */
+  readonly nature?: unknown
   /** The suzerain's title, when it names one. */
   readonly suzerain?: unknown
   /** Its date group. */
@@ -24,12 +27,17 @@ export interface StoredLink {
  * A stored link as `core`'s chain reads it (`hierarchyChain`): « no one » becomes a sovereign link, a suzerain becomes
  * the title it answers to.
  *
- * A link that cannot say whom it answers to — its suzerain gone, its vassal gone, its date unreadable — is left out:
- * the chain then says « we do not know » above that title, never a sovereign, so nothing broken reads as certain.
+ * **Only an effective subjection is followed** (CMS-620): a homage or tribute alone is owed de jure, kept in the base and
+ * left out here — the chain the map draws is the de facto one.
+ *
+ * A link that cannot say whom it answers to — its suzerain gone, its vassal gone, its date unreadable, its nature
+ * neither — is left out: the chain then says « we do not know » above that title, never a sovereign, so nothing broken
+ * reads as certain.
  * @param link - the link as stored
  * @returns the link for the chain, or `null` when it is left out
  */
 export function hierarchyLinkOf(link: StoredLink): HierarchyLink | null {
+  if (link.nature !== FOLLOWED_NATURE) return null
   const vassal = relationId(link.vassal)
   if (vassal === null || link.date === undefined || link.date === null) return null
   const date = toHistoricalDate(link.date)

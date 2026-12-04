@@ -346,8 +346,22 @@ describe('CitySheetForm', () => {
         const json = url.startsWith('/api/hierarchy-links?')
           ? {
               docs: [
-                { id: 1, vassal: 10, answersTo: 'suzerain', suzerain: 20, date: span },
-                { id: 2, vassal: 20, answersTo: 'no-one', suzerain: null, date: span },
+                {
+                  id: 1,
+                  vassal: 10,
+                  nature: 'effective',
+                  answersTo: 'suzerain',
+                  suzerain: 20,
+                  date: span,
+                },
+                {
+                  id: 2,
+                  vassal: 20,
+                  nature: 'effective',
+                  answersTo: 'no-one',
+                  suzerain: null,
+                  date: span,
+                },
               ],
             }
           : url.startsWith('/api/titles?')
