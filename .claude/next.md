@@ -9,20 +9,19 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (04/12, soir) — CMS-620 commité, pas poussé** : le maillon a sa nature (`nature` :
-`effective` / `homage`, migration `20261204_164932_link_nature` appliquée sur sa base, les 1 406 liens `effective`) ;
-l'export et la fiche de ville ne suivent que l'effectif. L'historien filtre lui-même `sync_with_cms.py` et
-`chain_check.py`, et bascule ses liens d'hommage (la Normandie de 1200) ; son commit `d0668d0b` attend sa réparation.
-Le contrôle des versions attend le dev (« pas la tête à ça », 04/12) : une question courte à la fois, plus tard.
-
-**Avant — ATLAS-626, les héros : commité (`8873c392`) et poussé.** H11 validé par le dev dans
-Storybook (« beaucoup mieux, très très bien »), `/review` faite (rien de critique ni d'élevé ; ouverts par décision :
-l'état de `useHeroTurn` à tenir ensemble, un lot de deux héros qui ne reboucle pas, trois points faibles), et le
-correctif des styles en dev parti avec lui ; `debug-storybook.log` ignoré par git (sa décision). Plan :
-`files/plans/atlas/interstitial-heroes.md`. **Reste** : le push sur son mot ; **ensuite** `/repo-version-manager
-check` (accepté ; GitHub signale 5 failles au push du 04/12, dont une critique), puis le ticket que l'historien
-annonce (une seule source de vérité, la base — plus bas). **Piège** : un texte de script écrit dans une chaîne de
-gabarit perd ses `\'` au passage de Prettier — guillemets doubles (03/12).
+**▶ LE CODEUR REPREND ICI (04/12, 20 h 30, session close à 60 % de contexte) — premier geste : le point des tickets
+que le dev a demandé** (ce qui avance, ce qui stagne ; « En cours » en a trop). **Rien de mi-parcours, arbre vert.**
+Non poussés : `b0c7b3a4` (le plan des tuiles, ATLAS-635) et `7b368e6d` (**ATLAS-448**, les noms dans la langue de la
+page : validé par le dev en preview, français et anglais) — **pousser sur son mot, de préférence après le commit de la
+1300 de l'historien** (son export complet suit mon commit). Poussés aujourd'hui : ATLAS-626 (`8873c392`), CMS-620
+(`51bd623b`, migration `link_nature` appliquée sur sa base). **ATLAS-448 reste « En cours »** : relier les pays sans
+territoire (162 en 1100, 31 en 1200, 130 en 1300 — l'historien, mode « relier seulement » de sa synchro), et les
+inscriptions fixes (degrés, rose des vents, titre de la feuille). **ATLAS-635** (les tuiles), « À faire » : plan
+`files/plans/atlas/tiles.md`, d'abord la porte (le tableau d'écarts de l'historien, deux captures jugées par le dev).
+**Le contrôle des versions** attend le dev (« pas la tête à ça ») : rapport `files/versions/2026-12-04.md`, une question
+courte à la fois ; la plus utile, ESLint 9 en fin de vie. **Hors commit, à moi** : une ligne de `CLAUDE.md` (« prendre
+du recul », 03/12) et `skills/auto-improve/SKILL.md`, d'une session passée — à commiter à part. **Piège** : un texte
+de script dans une chaîne de gabarit perd ses `\'` au passage de Prettier — guillemets doubles (03/12).
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm

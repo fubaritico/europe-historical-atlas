@@ -4,6 +4,21 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
+### 2026-12-04 (soir) — le codeur : CMS-620 et ATLAS-448 faits, les tuiles planifiées
+
+Une plage : 16:43 → 20:26 (3 h 43), la machine partagée avec l'historien.
+
+- **ATLAS-626** revu et validé par le dev dans Storybook (« beaucoup mieux… très très bien »), commité, poussé
+  (`8873c392`, avec les commits de l'historien) ; `debug-storybook.log` ignoré par git (sa décision).
+- **Contrôle des versions** (`files/versions/2026-12-04.md`) : 41 à jour, 0 montée ; le dev n'a pas voulu trancher.
+- **CMS-620** : la nature du lien (`effective` / `homage`), migration appliquée et vérifiée, poussé (`51bd623b`) ;
+  l'historien a basculé ses hommages de 1200 et réparé la carte.
+- **ATLAS-635** créé à sa demande (les tuiles, « comme Google ») et son plan écrit (`b0c7b3a4`).
+- **ATLAS-448** : tout nom posé sur la carte suit la langue de la page, repli anglais puis français (sa décision) ;
+  validé par lui en preview (`7b368e6d`, non poussé).
+- **Mes fautes** : des backticks dans un `perl` entre guillemets doubles (rien d'écrit) ; un `cd` ; dit à l'historien
+  que sa synchro écrivait les noms (elle ne le fait pas) ; un rapport de versions trop long pour lui.
+
 ### 2026-12-04 (jour) — le codeur : les portraits recadrés, l'erreur des styles en dev corrigée (ATLAS-626, non commité)
 
 Deux plages : 07:58 → 12:30 et 14:07 → 16:25 (6 h 50 avec celles de l'historien sur la même machine).
@@ -22,18 +37,3 @@ Deux plages : 07:58 → 12:30 et 14:07 → 16:25 (6 h 50 avec celles de l'histor
 - **Mes fautes** : sa décision sur GISCO transmise à l'historien sans qu'il le demande (mémoire
   `he-talks-to-the-historian-himself`) ; une règle « gratuit avec GISCO, payant sans » déduite et classée comme la sienne
   (corrigée par une autre session) ; la question de la licence posée deux fois ; deux `cd`.
-
-### 2026-12-04 (jour) — l'historien : la carte synchronisée avec le CMS, une seule source de vérité (CARTO-572)
-
-Deux plages : 07:58 → 12:30 et 14:07 → 16:23 (6 h 48, la machine partagée avec le codeur).
-
-- **Sa décision** : la base est la seule source de vérité, dès le départ, dans le Cartographe comme dans l'atlas.
-  `sync_with_cms.py` remplace `align_suzerains.py`, obligatoire dans la chaîne : 1300 (78 pays liés, 336 suzerains
-  corrigés), 1200 (68, 72) ; la 1100 attend son regard. **Indexé, pas commité** (contrôle refusé, machine saturée).
-- **Ses retours sur la 1300 en ligne** expliqués : l'Empire défait par un suzerain perdu (faute d'outil, corrigée), la
-  Pologne sous l'Empire (erreur de saisie de chaîne, à corriger dans la base).
-- **La compression des points** : outil de comparaison sur Acer, essai non abouti ; son idée des tuiles sur ATLAS-598.
-- **Mes fautes** : une décision « gratuit / payant » sur GISCO qu'il n'avait pas prise ; « un point sur 13 » dit sans
-  lire l'outil ; une sortie avalée par `| tail` 48 min ; l'atlas lancé attaché à ma session, coupé deux fois ; un `grep`
-  d'agent oublié 12 h ; Qdrant à 560 % deux jours, dit arrêté ; un commentaire posté sur le mauvais ticket (EHA-584).
-
