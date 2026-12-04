@@ -115,6 +115,10 @@ if len(sys.argv) == 3 and sys.argv[1] == 'search':
     say('archive.org : %d résultats pour « %s »' % (len(found), words))
 elif len(sys.argv) == 4 and sys.argv[1] == 'get':
     identifier, folder = sys.argv[2], pathlib.Path(sys.argv[3])
+    # 2026-12-04: a relative folder wrote two books into the repository (the agent's current directory). The
+    # archive disk is the only home of a download: an absolute path under it, or nothing.
+    if not str(folder.resolve()).startswith('/Volumes/Acer/atlas-historien/'):
+        sys.exit('find_book : refusé — le dossier doit être un chemin absolu sur /Volumes/Acer/atlas-historien/ (reçu : %s)' % sys.argv[3])
     there = already_filed(identifier)
     if there and there != folder.name:
         say('archive.org : %s est déjà rangé dans ouvrages/%s — rien n\'est téléchargé' % (identifier, there))

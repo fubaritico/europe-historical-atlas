@@ -79,6 +79,15 @@ Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Py
 | 8   | **Check**: the base against the files (quotation, title, line, name, region); fix by `update`; `pnpm cities:alerts --map <year>`; one message to the coder (ids, form, counts)                                                 | `bad.json` empty                  | `verifyv.py`, `fixcut.py` |
 | 9   | **Archive and tear down** (`/find-sources`, steps 23–24 and « The archive »): the works read and the run's lists, verdicts and results are filed on the external disk (`/Volumes/Acer/atlas-historien/`, the works at its root, the run under `<year>/<zone>/`); **then the run's `travail/` is emptied** — `rend/`, every downloaded copy, the lot folder — the list and its size shown, the deletion asked of the dev each time. Wikipedia pages are not archived | `travail/` empty, nothing on the Mac | `inventory.py`            |
 
+**The candidates of a new century include its foundations** (the dev, 2026-12-03: _« à partir du XIVe siècle, il y a plus de
+villes dans le nord de l'Europe, en Russie »_). A zone that takes its candidates from the sheets of the century before
+never sees a town founded since: the 1300 zones did, and 237 of the 293 foundations Wikidata dates 1201–1300 in the north
+and east were absent from the base. So step 1 always adds, for the century before the year: Wikidata's settlements with an
+inception (P571) or earliest record (P1249) in it, **and** the works' lists of foundations and charters (German eastward
+settlement, Lübeck, Magdeburg, Chełmno law, royal and Hanseatic towns) — the works first, Wikidata dates only part of the
+towns. The measure of 2026-12-03: `1300/toutes-zones/resultats/fondations-1201-1300-wikidata.csv`; the story CARTO-631.
+
+
 **A run serves the next ones through the archive**: a later year starts from the region's note, the base and what
 the archive holds of the works read.
 
