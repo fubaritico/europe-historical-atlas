@@ -72,8 +72,10 @@ def names_in(quotation, keys):
 
 
 def in_force(start, end, year):
-    """Whether a record dated start–end holds at the year (an open end holds)."""
-    return (start is None or start <= year) and (end is None or end >= year)
+    """Whether a record dated start–end holds at the year: without an end it is a reading at its start year only."""
+    if end is None:
+        return start == year
+    return (start is None or start <= year) and end >= year
 
 
 def main():
