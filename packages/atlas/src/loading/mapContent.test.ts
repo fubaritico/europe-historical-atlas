@@ -20,7 +20,7 @@ const OSTIA = { id: 'ostia', showInAtlas: false } as ContentCity
  */
 function deps(disposed = false): ContentLoadDeps {
   return {
-    sources: { events: [], cities: [] },
+    sources: { events: [], cities: [], territories: [] },
     layers: { rebuildEvents: vi.fn() },
     ui: { reportAssetFailure: vi.fn() },
     isDisposed: () => disposed,
@@ -50,6 +50,26 @@ describe('loadContent', () => {
       const d = deps()
       await loadContent(d, answering({ version: 1, events: [], cities: [ROME, OSTIA] }))
       expect(d.sources.cities).toEqual([ROME])
+    })
+
+    // ATLAS-448: the countries are named from the contribution's territories, in the page's language
+    it('keeps the territories, by their names, for the countries to be named from', async () => {
+      const d = deps()
+      const hungary = { id: 15, name: 'royaume de Hongrie', wikidata: 'Q171150' }
+      await loadContent(
+        d,
+        answering({ version: 1, events: [], cities: [], territories: [hungary] })
+      )
+      expect(d.sources.territories).toEqual([hungary])
+    })
+
+    it('says in the console that a file with no territories leaves the maps’ own names', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const d = deps()
+      await loadContent(d, answering({ version: 1, events: [], cities: [] }))
+      expect(d.sources.territories).toEqual([])
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('no territories'))
+      warn.mockRestore()
     })
 
     it('pins nothing new for an empty file, and says nothing', async () => {

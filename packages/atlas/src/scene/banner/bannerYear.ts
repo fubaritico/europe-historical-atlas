@@ -6,6 +6,7 @@
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
+import { polityNaming } from '@europe-historical-atlas/core/data/polityName'
 import { createTerritoryLocator } from '@europe-historical-atlas/core/data/territoryAt'
 
 import type { DescribedTerritory } from './bannerHover'
@@ -13,10 +14,14 @@ import type { MapSources } from '../../sources/mapSources'
 import type { HomageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { TerritoryLocator } from '@europe-historical-atlas/core/data/territoryAt'
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { RgbColor } from '@europe-historical-atlas/core/utils/color'
 
 /** What the banner reads of the map's sources: the year on screen, its colours, the grid. */
-export type BannerYearSources = Pick<MapSources, 'regionSet' | 'tintLevels' | 'heightmap'>
+export type BannerYearSources = Pick<
+  MapSources,
+  'regionSet' | 'tintLevels' | 'heightmap' | 'territories'
+>
 
 /** The territories of a year and its homage, as the banner reads them. */
 export interface ReadYear {
@@ -98,11 +103,13 @@ function tintOf(
  * The describer of the year's territories, each in the colour the fills paint it at a level.
  * @param sources - the map's sources
  * @param year - the year's reading
+ * @param locale - the page's language: the banner writes the country's name in it, as the map does (ATLAS-448)
  * @returns the describer: a territory at a level, or `null` when the year does not hold it
  */
 export function describerOf(
   sources: BannerYearSources,
-  year: () => ReadYear | null
+  year: () => ReadYear | null,
+  locale: Locale
 ): (id: string, level: number) => DescribedTerritory | null {
   return (id, level) => {
     const regions = sources.regionSet
@@ -118,6 +125,10 @@ export function describerOf(
     // A people drawn with no fill — a tribe — wears its own colour from the registry, the one its band is drawn in (the
     // dev, 2026-12-01: a banner for the peoples too, so for those the map does not fill).
     const colour = tint === null ? (polity.colour ?? null) : cssOf(tint)
-    return { name: polity.name, rank: polity.rank, colour }
+    return {
+      name: polityNaming(polity, sources.territories, locale).name,
+      rank: polity.rank,
+      colour,
+    }
   }
 }

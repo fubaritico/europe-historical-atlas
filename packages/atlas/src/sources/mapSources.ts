@@ -16,7 +16,11 @@ import { taperHeightmapToShore } from '@europe-historical-atlas/core/data/shoreR
 
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
-import type { ContentCity, ContentEvent } from '@europe-historical-atlas/core/data/contentFormat'
+import type {
+  ContentCity,
+  ContentEvent,
+  ContentTerritory,
+} from '@europe-historical-atlas/core/data/contentFormat'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 import type { OverlapHatch } from '@europe-historical-atlas/core/data/overlapHatches'
@@ -70,6 +74,12 @@ export interface MapSources {
   events: ContentEvent[]
   /** The contribution's cities at a date (ATLAS-295), empty until they land or when there are none. */
   cities: ContentCity[]
+  /**
+   * The contribution's territories, by their names in every language (ATLAS-448): a country tied to one is written by
+   * its name in the page's language. Empty until the content lands, or when it failed — the countries then bear their
+   * map's own names.
+   */
+  territories: ContentTerritory[]
   /**
    * The year last asked for — the events shown are those of this year only (the dev, 2026-11-02: *"the events are shown
    * on one year only"*); `null` before a year is asked.
@@ -176,6 +186,7 @@ export function createMapSources(): MapSources {
     riverData: [],
     events: [],
     cities: [],
+    territories: [],
     askedYear: null,
     mapDrawn: false,
     derivedBorders: null,

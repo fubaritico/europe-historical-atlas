@@ -12,11 +12,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
+import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 
 import { DEFAULT_NAME_PARAMS } from '../src/tunables/params'
 
-import { bakeYearNames } from './bakeYearNames'
+import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { faceMeasure } from './faceMetrics'
 
 import type { BakeInputs } from './bakeYearNames'
@@ -66,7 +67,12 @@ export function namesBake(paths: NamesBakePaths, measureFace: MeasureFace = face
       const manifest = readJson(resolve(years, 'index.json'))
       const heightmapMeta = readJson(paths.heightmapMeta)
       const measure = measureFace(readFileSync(paths.face))
-      for (const year of parseYearManifest(manifest, 'years/index.json').years) {
+      const territories = territoriesOfContent(
+        readJson(resolve(paths.publicDir, 'content', 'atlas.json'))
+      )
+      for (const [year, locale] of parseYearManifest(manifest, 'years/index.json').years.flatMap(
+        (each) => LOCALES.map((language) => [each, language] as const)
+      )) {
         const folder = resolve(years, String(year))
         const started = performance.now()
         const baked = bakeYearNames({
@@ -80,14 +86,16 @@ export function namesBake(paths: NamesBakePaths, measureFace: MeasureFace = face
           heightmapMeta,
           measure,
           params: { ...DEFAULT_NAME_PARAMS },
+          territories,
+          locale,
         })
         this.emitFile({
           type: 'asset',
-          fileName: bakedNamesPath(OUTPUT_YEARS, year),
+          fileName: bakedNamesPath(OUTPUT_YEARS, year, locale),
           source: JSON.stringify(baked),
         })
         this.info(
-          `${String(year)}: names placed at the build in ${String(Math.round(performance.now() - started))} ms`
+          `${String(year)} (${locale}): names placed at the build in ${String(Math.round(performance.now() - started))} ms`
         )
       }
     },

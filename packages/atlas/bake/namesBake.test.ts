@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { readBakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
@@ -47,6 +48,11 @@ function publicFolder(
   )
   writeFileSync(join(root, 'years', '1100', 'borders.json'), JSON.stringify(AUTHORED_FILES.borders))
   writeFileSync(join(root, 'meta.json'), JSON.stringify(META))
+  mkdirSync(join(root, 'content'))
+  writeFileSync(
+    join(root, 'content', 'atlas.json'),
+    JSON.stringify({ version: CONTENT_FORMAT_VERSION, events: [], cities: [], territories: [] })
+  )
   writeFileSync(join(root, 'face.woff2'), 'not read: the measure is a stand-in')
   return { publicDir: root, face: join(root, 'face.woff2'), heightmapMeta: join(root, 'meta.json') }
 }
@@ -69,14 +75,21 @@ function build(paths: NamesBakePaths) {
   return context
 }
 
-// ATLAS-333: the build writes each year's names where the page fetches them, `years/<year>/names.json`.
+// ATLAS-333: the build writes each year's names where the page fetches them, `years/<year>/names.<locale>.json` — one
+// file per language of the page (ATLAS-448).
 describe('namesBake', () => {
   describe('happy path', () => {
-    it('writes 1100’s names into the site at years/1100/names.json, readable by the page', () => {
+    it('writes 1100’s names into the site once per language, readable by the page', () => {
       const { emitFile } = build(publicFolder([1100]))
-      expect(emitFile).toHaveBeenCalledOnce()
-      const [asset] = emitFile.mock.calls[0] as [{ type: string; fileName: string; source: string }]
-      expect([asset.type, asset.fileName]).toEqual(['asset', 'years/1100/names.json'])
+      const assets = emitFile.mock.calls.map(
+        (call) => call[0] as { type: string; fileName: string; source: string }
+      )
+      expect(assets.map(({ fileName }) => fileName)).toEqual([
+        'years/1100/names.fr.json',
+        'years/1100/names.en.json',
+      ])
+      const [asset] = assets
+      if (asset === undefined) throw new Error('test: nothing emitted')
       expect(
         readBakedNames(JSON.parse(asset.source), asset.fileName).names.levels.length
       ).toBeGreaterThan(0)
@@ -92,7 +105,7 @@ describe('namesBake', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { info } = build(publicFolder([1100]))
       expect(info).toHaveBeenCalledWith(
-        expect.stringMatching(/^1100: names placed at the build in \d+ ms$/)
+        expect.stringMatching(/^1100 \(fr\): names placed at the build in \d+ ms$/)
       )
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()

@@ -193,6 +193,7 @@ export function build(over: Partial<MapPipelineDeps> = {}): {
     layers: fakeLayers(),
     ui: fakeUi(),
     translate: FR,
+    locale: 'fr',
     // No worker in a test environment: the pipeline falls back to the inline compute, which is the
     // same implementation the worker runs, so this drives the real thing rather than a stand-in.
     spawn: (): never => {

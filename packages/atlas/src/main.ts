@@ -385,7 +385,7 @@ function bootstrap(): () => void {
   const translate = createTranslator(ATLAS_MESSAGES, locale)
   const { face, ui } = openScreens({ store, locale: localeStore, translate, isDisposed })
   const layers = createLayers(view, dev, sources, view.uploadUnseen, locale)
-  const pipeline = pagePipeline({ dev, sources, layers, ui, translate, isDisposed })
+  const pipeline = pagePipeline({ dev, sources, layers, ui, translate, locale, isDisposed })
   const interaction = createMapInteraction({
     element: canvas,
     picker: createSurfacePicker({ camera: view.camera, target: layers.pickTarget }),

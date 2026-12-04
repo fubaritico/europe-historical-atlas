@@ -87,3 +87,21 @@ export function createNameCache(limit: number = NAME_CACHE_LIMIT): NameCache {
 export function namesKey(year: AuthoredYear, placement: object): string {
   return `${fingerprint(JSON.stringify(year))}|${JSON.stringify(placement)}`
 }
+
+/**
+ * A year's names' key, the one recipe for the page's live placement, its warm cache and the build's file — the build's
+ * names are laid only under the very key the page computes, so a second recipe would silently refuse them.
+ * @param named - the year named for the reader (`namesRequest.namedYear`), and the frame it is projected in
+ * @param named.year - the year, its countries renamed
+ * @param named.bbox - its frame
+ * @param names - the names' settings
+ * @param grid - the relief's frame; `undefined` before the relief is in
+ * @returns the key
+ */
+export function yearNamesKey(
+  named: { readonly year: AuthoredYear; readonly bbox: object },
+  names: object,
+  grid: object | undefined
+): string {
+  return namesKey(named.year, { names, bbox: named.bbox, grid })
+}

@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { readBakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import {
@@ -54,6 +55,11 @@ function pathsOf(years: number[] = [1100]): YearBakePaths {
   writeFileSync(join(year, 'polities.json'), JSON.stringify(AUTHORED_FILES.polities))
   writeFileSync(join(year, 'borders.json'), JSON.stringify(AUTHORED_FILES.borders))
   writeFileSync(join(root, 'meta.json'), JSON.stringify(META))
+  mkdirSync(join(root, 'public', 'content'))
+  writeFileSync(
+    join(root, 'public', 'content', 'atlas.json'),
+    JSON.stringify({ version: CONTENT_FORMAT_VERSION, events: [], cities: [], territories: [] })
+  )
   return {
     publicDir: join(root, 'public'),
     face: ATLAS_BAKE_PATHS.face,
@@ -68,12 +74,13 @@ describe('bakeYear', () => {
       const { files } = bakeYear(pathsOf(), 1100)
       const byPath = new Map(files.map(({ path, bytes }) => [path, bytes]))
       expect([...byPath.keys()]).toEqual([
-        'years/1100/names.json',
+        'years/1100/names.fr.json',
+        'years/1100/names.en.json',
         'years/1100/overlaps.json',
         'years/1100/bands.bin',
       ])
       const text = (path: string): unknown => JSON.parse(new TextDecoder().decode(byPath.get(path)))
-      expect(() => readBakedNames(text('years/1100/names.json'), 'names')).not.toThrow()
+      expect(() => readBakedNames(text('years/1100/names.en.json'), 'names')).not.toThrow()
       expect(readBakedOverlaps(text('years/1100/overlaps.json'), 'overlaps').key).toBe(
         overlapsKey(AUTHORED_FILES)
       )

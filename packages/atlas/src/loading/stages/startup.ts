@@ -122,6 +122,10 @@ async function bringTheYear(
   if (context.isDisposed()) return
   if (year !== null) {
     bar.step('names', 0, translate('phaseNames'))
+    // The countries are named from the contribution's territories, in the page's language (ATLAS-448): their file is
+    // the events' one, so the names wait for it — read beside the year, it is in by now on any ordinary visit
+    await content
+    if (context.isDisposed()) return
     await timedStep(context.clock, year.year, 'names', () => rebuildYearNames(context, year))
     if (context.isDisposed()) return
   }

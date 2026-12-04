@@ -37,10 +37,12 @@ function setup(
       [BLUE, GREEN],
     ],
     heightmap: { meta: { width: 100, height: 100 } } as unknown as Heightmap,
+    territories: [],
   }
   const scenes = { overlay: new Scene(), map: new Scene() }
   const layer = createBannerLayer({
     sources,
+    locale: 'fr',
     projection: {
       draped: (u, v) => [u * 10, 0.2, v * 10],
       toWorld: (u, v) => [u * 10, 0, v * 10],
@@ -105,8 +107,8 @@ describe('createBannerLayer', () => {
       const { layer, written } = setup()
       layer.point({ u: 0.8, v: 0.5 })
       layer.setDetail(1)
-      // The name as written, whatever lines it was wrapped into.
-      expect(written.map(({ text }) => text).join(' ')).toContain('Duché d’Aquitaine')
+      // The name as written: its French title on its own line, in capitals, the proper name under it (ATLAS-448).
+      expect(written.map(({ text }) => text).join(' ')).toContain('DUCHÉ D’ Aquitaine')
       expect(colours(layer)).toContain('59c066')
       // Aquitaine alone, the east half: its centre there.
       expect(standing(layer).x).toBeCloseTo(7.5, 1)

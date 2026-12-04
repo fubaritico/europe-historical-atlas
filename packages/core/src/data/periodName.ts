@@ -69,3 +69,36 @@ export function repeatedLanguage(forms: readonly NameForm[]): NameLanguage | nul
 export function formIn(forms: readonly NameForm[], language: NameLanguage): string | null {
   return forms.find((line) => line.language === language)?.form ?? null
 }
+
+/**
+ * The languages a name falls back to when the reader's has none, in order (the dev, 2026-12-04: the page's language,
+ * then English, then French) — so a page in a language added later still writes a name, never an empty place.
+ */
+export const NAME_FALLBACK: readonly NameLanguage[] = ['en', 'fr']
+
+/**
+ * The form a reader is shown: the one in their language, else the first of {@link NAME_FALLBACK} the table has.
+ * @param forms - the table of correspondence
+ * @param language - the reader's language
+ * @returns the form and the language it is in; `null` when the table has none of them — what is shown then is the
+ *   caller's decision
+ */
+export function nameIn(forms: readonly NameForm[], language: NameLanguage): NameForm | null {
+  for (const wanted of [language, ...NAME_FALLBACK]) {
+    const form = formIn(forms, wanted)
+    if (form !== null) return { language: wanted, form }
+  }
+  return null
+}
+
+/**
+ * A name as it opens a line on the map: its first letter a capital, in the reader's language — the base writes the
+ * rank in small letters (« royaume de Hongrie »), a map writes « Royaume de Hongrie ». The rest is left as entered.
+ * @param name - the name
+ * @param language - the reader's language, whose rules make the capital (« é » → « É »)
+ * @returns the name with a capital first letter
+ */
+export function capitalised(name: string, language: NameLanguage): string {
+  const [first = ''] = name
+  return first.toLocaleUpperCase(language) + name.slice(first.length)
+}

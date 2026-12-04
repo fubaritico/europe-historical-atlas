@@ -21,6 +21,8 @@ interface Times {
   readonly baked: number | null
   /** The registry's, the polities' and the borders' time, each `null` for a file not there. */
   readonly sources?: readonly [number | null, number | null, number | null]
+  /** The content's file's time — the names are computed from its territories too. */
+  readonly content?: number | null
 }
 
 /**
@@ -32,6 +34,7 @@ function clock(times: Times): (path: string) => number | null {
   const [registry, polities, borders] = times.sources ?? [10, 10, 10]
   return (path) => {
     if (path.startsWith('/baked/')) return times.baked
+    if (path.endsWith('content/atlas.json')) return times.content === undefined ? 10 : times.content
     if (path.endsWith('registry.json')) return registry
     if (path.endsWith('polities.json')) return polities
     return borders
@@ -42,11 +45,12 @@ describe('bakedAnswer', () => {
   describe('happy path', () => {
     it('serves a baked file written after the year’s files, each with its type', () => {
       expect(
-        ['names.json', 'overlaps.json', 'bands.bin'].map((name) =>
+        ['names.fr.json', 'names.en.json', 'overlaps.json', 'bands.bin'].map((name) =>
           bakedAnswer(`/years/1200/${name}`, FOLDERS, clock({ baked: 20 }))
         )
       ).toEqual([
-        { kind: 'file', path: '/baked/years/1200/names.json', type: 'application/json' },
+        { kind: 'file', path: '/baked/years/1200/names.fr.json', type: 'application/json' },
+        { kind: 'file', path: '/baked/years/1200/names.en.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/overlaps.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/bands.bin', type: 'application/octet-stream' },
       ])
@@ -90,15 +94,31 @@ describe('bakedAnswer', () => {
         [10, 10, 30],
       ] as const)
         expect(
-          bakedAnswer('/years/1200/names.json', FOLDERS, clock({ baked: 20, sources }))
+          bakedAnswer('/years/1200/names.fr.json', FOLDERS, clock({ baked: 20, sources }))
         ).toEqual({ kind: 'none', why: 'stale', year: 1200 })
+    })
+
+    // ATLAS-448: a territory renamed in the base renames the country — the names of before are not served
+    it('answers none for names older than the content’s file, and serves the other files', () => {
+      const late = clock({ baked: 20, content: 30 })
+      expect(bakedAnswer('/years/1200/names.en.json', FOLDERS, late)).toEqual({
+        kind: 'none',
+        why: 'stale',
+        year: 1200,
+      })
+      expect(bakedAnswer('/years/1200/overlaps.json', FOLDERS, late).kind).toBe('file')
+    })
+
+    it('leaves alone the names of a language the page does not speak, and the old single file', () => {
+      for (const url of ['/years/1200/names.xx.json', '/years/1200/names.json'])
+        expect(bakedAnswer(url, FOLDERS, clock({ baked: 20 }))).toEqual({ kind: 'other' })
     })
 
     // A year with a file missing is the page's failure to say: nothing baked is served for it.
     it('answers none when one of the year’s files is not there', () => {
       expect(
         bakedAnswer(
-          '/years/1200/names.json',
+          '/years/1200/names.fr.json',
           FOLDERS,
           clock({ baked: 20, sources: [10, null, 10] })
         ).kind

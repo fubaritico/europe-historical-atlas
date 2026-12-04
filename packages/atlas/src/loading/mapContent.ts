@@ -14,7 +14,7 @@ import type { ContentSource } from '@europe-historical-atlas/core/data/contentSo
 /** What loading the events reads and writes. */
 export interface ContentLoadDeps {
   /** Where the events are written once they land. */
-  sources: Pick<MapSources, 'events' | 'cities'>
+  sources: Pick<MapSources, 'events' | 'cities' | 'territories'>
   /** What pins them. */
   layers: Pick<MapLayers, 'rebuildEvents'>
   /** Where a failure is told. */
@@ -41,6 +41,14 @@ export async function loadContent(deps: ContentLoadDeps, source: ContentSource):
     // Only the cities whose sheet is ticked « show in the atlas » (CMS-391). The atlas's file holds no other since
     // CMS-223 — the rest are in the Cartographer's — and the tick is still read: a file is not trusted on its name.
     deps.sources.cities = loaded.cities.filter(({ showInAtlas }) => showInAtlas)
+    // The countries' names in every language (ATLAS-448). A file written before them holds none: the countries keep
+    // their maps' own names, and the console says why — the page's language is then not followed
+    if (loaded.territories === undefined) {
+      console.warn(
+        '[atlas] the content’s file holds no territories: the countries bear their maps’ own names, not the page’s language.'
+      )
+    }
+    deps.sources.territories = loaded.territories ?? []
     deps.layers.rebuildEvents()
   } catch (error: unknown) {
     deps.ui.reportAssetFailure('content', error)

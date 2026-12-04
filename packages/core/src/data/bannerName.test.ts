@@ -76,8 +76,20 @@ describe('bannerLines', () => {
     })
 
     it('breaks after a liaison word the title rule does not know', () => {
-      expect(bannerLines('vicomté de Carcassonne')).toEqual({
-        lines: ['vicomté de', 'Carcassonne'],
+      expect(bannerLines('patrimoine de Saint Pierre')).toEqual({
+        lines: ['patrimoine de', 'Saint Pierre'],
+        titled: true,
+      })
+    })
+
+    // ATLAS-448: the names read from the base, French
+    it('puts a French title on its own line, its elision with it', () => {
+      expect(bannerLines('Vicomté de Carcassonne')).toEqual({
+        lines: ['Vicomté de', 'Carcassonne'],
+        titled: true,
+      })
+      expect(bannerLines("Royaume d'Angleterre")).toEqual({
+        lines: ["Royaume d'", 'Angleterre'],
         titled: true,
       })
     })

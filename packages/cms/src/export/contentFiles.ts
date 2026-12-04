@@ -1,4 +1,7 @@
-import type { ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
+import type {
+  ContentFile,
+  ContentTerritory,
+} from '@europe-historical-atlas/core/data/contentFormat'
 
 /**
  * The export's two files, one per reader (CMS-223; the dev, 2026-11-18: « un fichier d'export qui ne concerne que les
@@ -8,17 +11,31 @@ import type { ContentFile } from '@europe-historical-atlas/core/data/contentForm
 
 /** The export's files, by the name each is written under in the atlas's `public/content/`. */
 export interface ContentFiles {
-  /** `atlas.json` — what the atlas shows: every event, and the cities whose sheet is ticked « show in the atlas ». */
+  /**
+   * `atlas.json` — what the atlas shows: every event, the cities whose sheet is ticked « show in the atlas », and every
+   * territory by its names alone — what a country of a map is written by, in the reader's language (ATLAS-448).
+   */
   atlas: ContentFile
   /** `cartographer.json` — everything: every event, every city sheet, every territory. */
   cartographer: ContentFile
 }
 
 /**
+ * A territory as the atlas reads it: what a country is tied to it by, and its names — not its kind nor its dates, which
+ * the Cartographer reads.
+ * @param territory - the territory, whole
+ * @returns its number, its Wikidata id and its names
+ */
+function namesOnly(territory: ContentTerritory): ContentTerritory {
+  const { id, name, wikidata, names } = territory
+  return names === undefined ? { id, name, wikidata } : { id, name, wikidata, names }
+}
+
+/**
  * Split the content read out of the base into its two files. Both keep the content format, so one reader and one
  * schema read either.
  * @param content - every event, every city sheet and every territory
- * @returns the atlas's file, without the cities it does not show nor the territories it never reads, and the whole
+ * @returns the atlas's file, without the cities it does not show and with only the territories' names, and the whole
  */
 export function contentFiles(content: ContentFile): ContentFiles {
   return {
@@ -26,6 +43,9 @@ export function contentFiles(content: ContentFile): ContentFiles {
       version: content.version,
       events: content.events,
       cities: content.cities.filter(({ showInAtlas }) => showInAtlas),
+      ...(content.territories === undefined
+        ? {}
+        : { territories: content.territories.map(namesOnly) }),
     },
     cartographer: content,
   }

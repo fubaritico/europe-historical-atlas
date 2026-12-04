@@ -19,6 +19,7 @@ import { gzipSync } from 'node:zlib'
 
 import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
+import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { bakedBandsPath } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
@@ -26,11 +27,14 @@ import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedO
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
 
-import { bakeYearNames } from './bakeYearNames'
+import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
 import { bakeYearBands } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
 import { readJson, readYearOnDisk } from './yearOnDisk'
+
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
+import type { BakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 
 /** The folder of the years inside a public folder and inside the folder of the baked files alike. */
 export const YEARS_FOLDER = 'years'
@@ -103,6 +107,45 @@ function timedStep<T>(
 }
 
 /**
+ * A year's names, placed once per language of the page (ATLAS-448), from the contribution's territories.
+ * @param paths - where the atlas's files stand
+ * @param year - the year
+ * @param read - the manifest and the relief's frame, already read
+ * @param read.manifestJson - `years/index.json`, parsed
+ * @param read.metaJson - the relief's `.json`, parsed
+ * @returns the names of each language
+ */
+function bakeNamesEveryLanguage(
+  paths: YearBakePaths,
+  year: number,
+  read: { readonly manifestJson: unknown; readonly metaJson: unknown }
+): { readonly locale: Locale; readonly baked: BakedNames }[] {
+  const folder = resolve(paths.publicDir, YEARS_FOLDER, String(year))
+  const territories = territoriesOfContent(
+    readJson(resolve(paths.publicDir, 'content', 'atlas.json'))
+  )
+  const measure = faceMeasure(readFileSync(paths.face))
+  const files = {
+    registry: readJson(resolve(folder, 'registry.json')),
+    polities: readJson(resolve(folder, 'polities.json')),
+    borders: readJson(resolve(folder, 'borders.json')),
+  }
+  return LOCALES.map((locale) => ({
+    locale,
+    baked: bakeYearNames({
+      year,
+      files,
+      manifest: read.manifestJson,
+      heightmapMeta: read.metaJson,
+      measure,
+      params: { ...DEFAULT_NAME_PARAMS },
+      territories,
+      locale,
+    }),
+  }))
+}
+
+/**
  * Compute a year's three files, as the site's build does.
  * @param paths - where the atlas's files stand
  * @param year - the year
@@ -119,23 +162,12 @@ export function bakeYear(
   const manifestJson = readJson(resolve(years, 'index.json'))
   const manifest = parseYearManifest(manifestJson, '/years/index.json')
   const metaJson = readJson(paths.heightmapMeta)
-  const folder = resolve(years, String(year))
   const text = new TextEncoder()
   const timed = <T>(step: YearBakeStep, compute: () => T): T => timedStep(step, compute, onStep)
 
+  // One file per language of the page (ATLAS-448): the names are written in the reader's language
   const names = timed('names', () =>
-    bakeYearNames({
-      year,
-      files: {
-        registry: readJson(resolve(folder, 'registry.json')),
-        polities: readJson(resolve(folder, 'polities.json')),
-        borders: readJson(resolve(folder, 'borders.json')),
-      },
-      manifest: manifestJson,
-      heightmapMeta: metaJson,
-      measure: faceMeasure(readFileSync(paths.face)),
-      params: { ...DEFAULT_NAME_PARAMS },
-    })
+    bakeNamesEveryLanguage(paths, year, { manifestJson, metaJson })
   )
   const overlaps = timed('overlaps', () =>
     bakeYearOverlaps(readYearOnDisk(years, year, manifest.bbox).authored.year)
@@ -150,7 +182,10 @@ export function bakeYear(
   return {
     year,
     files: [
-      { path: bakedNamesPath(YEARS_FOLDER, year), bytes: text.encode(JSON.stringify(names)) },
+      ...names.map(({ locale, baked }) => ({
+        path: bakedNamesPath(YEARS_FOLDER, year, locale),
+        bytes: text.encode(JSON.stringify(baked)),
+      })),
       {
         path: bakedOverlapsPath(YEARS_FOLDER, year),
         bytes: text.encode(JSON.stringify(overlaps)),

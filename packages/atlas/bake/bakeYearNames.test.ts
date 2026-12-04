@@ -3,11 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAuthoredYearSource } from '@europe-historical-atlas/core/data/yearManifest'
 
 import { namesKey } from '../src/loading/nameCache'
+import { namedYear } from '../src/loading/namesRequest'
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
 import { createDevState } from '../src/tunables/devState'
 import { DEFAULT_NAME_PARAMS } from '../src/tunables/params'
 
-import { bakeYearNames } from './bakeYearNames'
+import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
+
+import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 
 /** The manifest listing the fixture's year, on the fixture's frame. */
 const MANIFEST = { version: 1, bbox: META.bbox, years: [1100] }
@@ -21,11 +25,18 @@ const MEASURE = (characters: readonly string[]) =>
  * @param params - the names' settings
  * @returns the inputs
  */
-function inputs(params = { ...DEFAULT_NAME_PARAMS }) {
+function inputs(
+  params = { ...DEFAULT_NAME_PARAMS },
+  territories: readonly ContentTerritory[] = [],
+  locale: Locale = 'fr',
+  registry: unknown = AUTHORED_FILES.registry
+) {
   return {
+    territories,
+    locale,
     year: 1100,
     files: {
-      registry: AUTHORED_FILES.registry,
+      registry,
       polities: AUTHORED_FILES.polities,
       borders: AUTHORED_FILES.borders,
     },
@@ -41,10 +52,14 @@ function inputs(params = { ...DEFAULT_NAME_PARAMS }) {
  * authored source, the names' settings as the page opens with them (`createDevState`).
  * @returns the key
  */
-async function pageKey(): Promise<string> {
+async function pageKey(
+  territories: readonly ContentTerritory[] = [],
+  locale: Locale = 'fr',
+  registry: unknown = AUTHORED_FILES.registry
+): Promise<string> {
   const files: Record<string, unknown> = {
     '/years/index.json': MANIFEST,
-    '/years/1100/registry.json': AUTHORED_FILES.registry,
+    '/years/1100/registry.json': registry,
     '/years/1100/polities.json': AUTHORED_FILES.polities,
     '/years/1100/borders.json': AUTHORED_FILES.borders,
   }
@@ -59,7 +74,8 @@ async function pageKey(): Promise<string> {
     yearsBase: '/years',
   }).load(1100)
   if (loaded.authored === undefined) throw new Error('fixture: not an authored year')
-  return namesKey(loaded.authored.year, {
+  // As the page's names stage does (`stages/names.ts`): the year named in the page's language first
+  return namesKey(namedYear(loaded.authored, territories, locale).year, {
     names: createDevState().names,
     bbox: loaded.authored.bbox,
     grid: META,
@@ -84,6 +100,31 @@ describe('bakeYearNames', () => {
       expect(moved.key).not.toBe(await pageKey())
     })
 
+    // ATLAS-448: the names are written in the page's language, from the contribution's territories
+    it('bakes each language under the key the page of that language computes, a named country renaming it', async () => {
+      // The fixture's first country tied to a territory of the contribution by its Wikidata id
+      const [first, ...rest] = AUTHORED_FILES.registry.polities
+      if (first === undefined) throw new Error('fixture: no polity')
+      const registry = {
+        ...AUTHORED_FILES.registry,
+        polities: [{ ...first, wikidata: 'Q999' }, ...rest],
+      }
+      const tied: ContentTerritory[] = [
+        {
+          id: 1,
+          name: 'royaume de la fixture',
+          wikidata: 'Q999',
+          names: [{ language: 'en', form: 'Kingdom of the Fixture' }],
+        },
+      ]
+      const french = bakeYearNames(inputs(undefined, tied, 'fr', registry))
+      const english = bakeYearNames(inputs(undefined, tied, 'en', registry))
+      expect(french.key).toBe(await pageKey(tied, 'fr', registry))
+      expect(english.key).toBe(await pageKey(tied, 'en', registry))
+      expect(french.key).not.toBe(english.key)
+      expect(french.key).not.toBe(bakeYearNames(inputs(undefined, [], 'fr', registry)).key)
+    })
+
     it('measures every character the names hold, the leader’s dot with them', () => {
       const measure = vi.fn(MEASURE)
       bakeYearNames({ ...inputs(), measure })
@@ -105,9 +146,17 @@ describe('bakeYearNames', () => {
     it('refuses a relief frame that is not one', () => {
       expect(() => bakeYearNames({ ...inputs(), heightmapMeta: { width: 'wide' } })).toThrow()
     })
+
+    it('refuses a content file that is not one, rather than place names the page would not', () => {
+      expect(() => territoriesOfContent({ version: 'x' })).toThrow('content/atlas.json')
+    })
   })
 
   describe('edge cases', () => {
+    it('reads no territory from a content file written before they were exported', () => {
+      expect(territoriesOfContent({ version: 10, events: [], cities: [] })).toEqual([])
+    })
+
     it('places every level of the year, on the names’ grid', () => {
       const { names } = bakeYearNames(inputs())
       expect(names.levels.length).toBeGreaterThan(0)

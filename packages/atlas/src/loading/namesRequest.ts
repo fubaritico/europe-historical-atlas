@@ -5,6 +5,7 @@
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
+import { politiesInLanguage } from '@europe-historical-atlas/core/data/polityName'
 import { fullNameOf, isNameShown, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
 import { bearersByLevel } from '@europe-historical-atlas/core/editor/regionBearers'
 import { LEADER_DOT } from '@europe-historical-atlas/core/pipeline/nameOffset'
@@ -14,8 +15,10 @@ import { charactersOf } from '../scene/political/names/glyphSheet'
 import { namePlacement } from '../tunables/params'
 
 import type { NameDevParams } from '../tunables/params'
+import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
 import type { HeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
+import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type {
   GlyphMetric,
   YearNamesRequest,
@@ -41,6 +44,29 @@ export interface NamedPolity {
   readonly forceShortName?: true
   /** Whether the map writes its name (CARTO-599); `false` when its author hid it, absent or `true` otherwise. */
   readonly showName?: boolean
+}
+
+/** An authored year as the names read it: its files and the frame it is projected in. */
+type Authored = NonNullable<RegionSet['authored']>
+
+/**
+ * A year as its names are written for the reader (ATLAS-448): each country named by its territory of the contribution
+ * in the page's language (`polityName.politiesInLanguage`), the map's own name where none is tied — so the names placed,
+ * their key in the cache and the build's file all follow the language and the contribution. One function for the page
+ * and the build.
+ * @param authored - the authored year
+ * @param territories - the contribution's territories
+ * @param locale - the page's language
+ * @returns the year, its countries renamed — nothing else changed
+ */
+export function namedYear(
+  authored: Authored,
+  territories: readonly ContentTerritory[],
+  locale: Locale
+): Authored {
+  const { registry } = authored.year
+  const polities = politiesInLanguage(registry.polities, territories, locale)
+  return { ...authored, year: { ...authored.year, registry: { ...registry, polities } } }
 }
 
 /**

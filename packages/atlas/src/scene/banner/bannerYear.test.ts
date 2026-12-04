@@ -23,6 +23,7 @@ function sources(regionSet: RegionSet | null = franceYear()): BannerYearSources 
       [BLUE, GREEN],
     ],
     heightmap: { meta: { width: 100, height: 100 } } as unknown as Heightmap,
+    territories: [],
   }
 }
 
@@ -84,7 +85,7 @@ describe('describerOf', () => {
   describe('happy path', () => {
     it('describes a territory in the colour the fills paint it at a level', () => {
       const map = sources()
-      const describe = describerOf(map, yearReader(map, vi.fn()))
+      const describe = describerOf(map, yearReader(map, vi.fn()), 'fr')
       expect(describe('fr-couronne', 0)).toEqual({
         name: 'Reaume de France',
         rank: 'kingdom',
@@ -101,14 +102,34 @@ describe('describerOf', () => {
       if (france === undefined) throw new Error('no France in the fixture')
       ;(france as { colour: string | null }).colour = '#c9a46a'
       const map = { ...sources(year), tintLevels: [[null, null]] } as BannerYearSources
-      expect(describerOf(map, yearReader(map, vi.fn()))('fr-couronne', 0)?.colour).toBe('#c9a46a')
+      expect(describerOf(map, yearReader(map, vi.fn()), 'fr')('fr-couronne', 0)?.colour).toBe(
+        '#c9a46a'
+      )
     })
   })
 
   describe('managed errors', () => {
+    // ATLAS-448: the country's name read from its territory, in the page's language
+    it('writes the territory’s name in the page’s language, with its capital', () => {
+      const year = franceYear()
+      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      if (france === undefined) throw new Error('no France in the fixture')
+      const territory = {
+        id: 106,
+        name: 'royaume de France',
+        wikidata: france.wikidata,
+        names: [{ language: 'en' as const, form: 'Kingdom of France' }],
+      }
+      const map = { ...sources(year), territories: [territory] }
+      if (france.wikidata === null) (france as { territory?: number }).territory = 106
+      const describe = (locale: 'fr' | 'en') =>
+        describerOf(map, yearReader(map, vi.fn()), locale)('fr-couronne', 0)?.name
+      expect([describe('fr'), describe('en')]).toEqual(['Royaume de France', 'Kingdom of France'])
+    })
+
     it('describes nothing the registry does not hold', () => {
       const map = sources()
-      expect(describerOf(map, yearReader(map, vi.fn()))('nowhere', 0)).toBeNull()
+      expect(describerOf(map, yearReader(map, vi.fn()), 'fr')('nowhere', 0)).toBeNull()
     })
   })
 

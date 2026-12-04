@@ -331,7 +331,7 @@ describe('missingNotes', () => {
   describe('happy path', () => {
     it('says the three lacks, in order: no name, no short name, no room', () => {
       const placed = { ...levels(['wa']), unnamed: ['x'] }
-      expect(missingNotes(placed, [ENGLAND, WALES])).toEqual([
+      expect(missingNotes(placed, [ENGLAND, WALES], [ENGLAND, WALES])).toEqual([
         '[atlas] 1 countries have no name to write.',
         '[atlas] 1 countries have no short name — the map writes their name without its title: Principality of Wales.',
         '[atlas] No room for the name of 1 countries, at one level at least: Principality of Wales.',
@@ -340,9 +340,24 @@ describe('missingNotes', () => {
   })
 
   describe('variants', () => {
+    // ATLAS-448: a country named from the contribution has its entered short name set aside — not an author's omission
+    it('reads whether a short name was entered in the registry as entered, the other lacks in the names written', () => {
+      const placed = { ...levels(['en']), unnamed: [] }
+      const written = [{ id: 'en', name: "Royaume d'Angleterre" }]
+      expect(missingNotes(placed, written, [ENGLAND])).toEqual([
+        "[atlas] No room for the name of 1 countries, at one level at least: Royaume d'Angleterre.",
+      ])
+    })
+
     it('counts nowhere a country whose name is hidden', () => {
       const placed = { ...levels(['wa']), unnamed: ['wa'] }
-      expect(missingNotes(placed, [ENGLAND, { ...WALES, showName: false }])).toEqual([])
+      expect(
+        missingNotes(
+          placed,
+          [ENGLAND, { ...WALES, showName: false }],
+          [ENGLAND, { ...WALES, showName: false }]
+        )
+      ).toEqual([])
     })
   })
 
@@ -350,7 +365,7 @@ describe('missingNotes', () => {
 
   describe('edge cases', () => {
     it('says nothing when every country is named', () => {
-      expect(missingNotes({ ...levels([]), unnamed: [] }, [ENGLAND])).toEqual([])
+      expect(missingNotes({ ...levels([]), unnamed: [] }, [ENGLAND], [ENGLAND])).toEqual([])
     })
   })
 })
