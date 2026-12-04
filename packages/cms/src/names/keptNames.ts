@@ -4,7 +4,10 @@
  * a variant of spelling (« Carrare », « château d'Eger »: Wikidata frenchifies or adds a precision) or a present local
  * name Wikidata gives only in English (« Castillo de Onda »). `pnpm names:check` leaves them out of its list while the
  * name is the same; a kept name that changes comes back. The thirty names of the time renamed that night are not here:
- * their present name is Wikidata's now.
+ * their present name is Wikidata's now. **Eighteen more on 2026-12-05**, sorted one by one by the historian after the
+ * entry of 1300: a precision of ours (« Kirchberg (Jülich) »), a local or French name where Wikidata has only the English
+ * one, or a label of Wikidata's that is worse than ours (« Toron des chevaliers », « Höhenburg ») — for the Toron and
+ * Giechburg he checked that the item is the right one, by its coordinates.
  */
 export const KEPT_NAMES: ReadonlyMap<number, string> = new Map<number, string>([
   [2, 'New Forest'],
@@ -271,6 +274,7 @@ export const KEPT_NAMES: ReadonlyMap<number, string> = new Map<number, string>([
   [11671, 'Benediktinerabtei Helmarshausen'],
   [11696, 'Stift Bassum'],
   [11703, 'Katlenburg (Burg)'],
+  [12604, 'Kirchberg (Jülich)'],
   [13003, 'Burg Dollendorf'],
   [13004, 'Burg Are'],
   [13005, 'Burg Hayn'],
@@ -334,6 +338,7 @@ export const KEPT_NAMES: ReadonlyMap<number, string> = new Map<number, string>([
   [13434, 'Stillern'],
   [13438, 'Hattenhofen'],
   [13452, 'Aminghausen'],
+  [13461, 'Gersfeld (Rhön)'],
   [13503, 'Eilmsen'],
   [13511, 'Breitenbach (Oberleichtersbach)'],
   [13516, 'Albach'],
@@ -364,4 +369,20 @@ export const KEPT_NAMES: ReadonlyMap<number, string> = new Map<number, string>([
   [13668, 'Kutin'],
   [13680, 'Arkona (Jaromarsburg)'],
   [13685, 'Spandau (Burgwall)'],
+  [13783, 'Castillo de Alarcos'],
+  [14152, 'château du Toron (Tibnine)'],
+  [14178, 'Varbola'],
+  [14189, 'Apuolė'],
+  [14215, 'Daugmale'],
+  [14217, 'Borgund'],
+  [14225, 'Valjala'],
+  [14230, 'abbaye de Munkeliv'],
+  [14253, 'Vchtchij'],
+  [14414, 'Burgruine Vellenberg'],
+  [14426, 'Giechburg'],
+  [14444, 'Plainburg'],
+  [14464, 'Schloss Glanegg'],
+  [14525, 'Burgstall Ottenburg'],
+  [14736, 'Darbsak'],
+  [14752, "Landskrona (fort suédois de l'Okhta)"],
 ])
