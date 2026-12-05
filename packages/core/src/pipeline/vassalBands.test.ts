@@ -1,14 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { BAND_REACH_KM } from '../data/vassalBand'
 import { signedDistanceField } from '../geo/signedDistance'
+import { tileCells, tileCount, tileGrid } from '../geo/tileGrid'
 
 import { fillTriangles } from './fillTriangles'
 import { indexFill } from './indexFill'
-import { cutYearFills, measureVassalBands, vassalBandCut } from './vassalBands'
+import { cutYearFills, measureVassalBands, prepareYearFills, vassalBandCut } from './vassalBands'
 
 import type { IndexedFill } from './indexFill'
 import type { YearPolity } from '../data/yearFormat'
+
+// The real distance, counted: how many are made is part of what a year's tiles promise (review QUAL-001).
+vi.mock('../geo/signedDistance', async (importActual) => {
+  const actual = await importActual<typeof import('../geo/signedDistance')>()
+  return { ...actual, signedDistanceField: vi.fn(actual.signedDistanceField) }
+})
 
 const BOUNDS = { west: 0, south: 40, east: 10, north: 50 }
 const BAND = { bounds: BOUNDS, reachKm: 20 }
@@ -228,6 +235,191 @@ describe('vassalBands', () => {
       const [fill] = cutYearFills([tiny], GRID, BAND)
       expect(fill?.vertices).toHaveLength(0)
       expect(fill?.levelKm).toEqual([new Float32Array(0)])
+    })
+  })
+})
+
+/**
+ * A cut's triangles as sorted texts — each corner's `u, v` and its distance at every level — to compare two cuts
+ * whatever the order of their triangles and the numbering of their vertices.
+ * @param fill - a region's fill
+ * @returns one text a triangle
+ */
+function cornersOf(fill: IndexedFill | undefined): string[] {
+  if (fill === undefined) return []
+  const out: string[] = []
+  for (let t = 0; t < fill.indices.length; t += 3) {
+    const corners = [0, 1, 2].map((corner) => {
+      const vertex = fill.indices[t + corner] ?? -1
+      const km = (fill.levelKm ?? []).map((level) => (level[vertex] ?? Number.NaN).toFixed(4))
+      return [fill.vertices[2 * vertex], fill.vertices[2 * vertex + 1], ...km].join(' ')
+    })
+    out.push(corners.join(' | '))
+  }
+  return out.sort()
+}
+
+/**
+ * A year cut tile by tile, each region's triangles of every tile put together.
+ * @param regions - the regions
+ * @param size - cells along a tile's side
+ * @param band - the band to measure with, or `null`
+ * @returns one list of triangles a region
+ */
+function cutByTiles(
+  regions: Parameters<typeof prepareYearFills>[0],
+  size: number,
+  band: Parameters<typeof prepareYearFills>[2]
+): string[][] {
+  const tiles = tileGrid(GRID, size)
+  const year = prepareYearFills(regions, GRID, band)
+  const all: string[][] = regions.map(() => [])
+  for (let tile = 0; tile < tileCount(tiles); tile++)
+    year
+      .cutTile(tileCells(tiles, tile))
+      .forEach((fill, index) => all[index]?.push(...cornersOf(fill)))
+  return all.map((triangles) => triangles.sort())
+}
+
+/**
+ * The distances of a fill's vertices standing on one line of the grid, by where they stand along it.
+ * @param fill - a region's fill
+ * @param v - the line
+ * @returns each vertex's distances at every level, by its `u`
+ */
+function distancesOnRow(fill: IndexedFill | undefined, v: number): Map<string, string> {
+  const found = new Map<string, string>()
+  const count = (fill?.vertices.length ?? 0) / 2
+  for (let vertex = 0; vertex < count; vertex++) {
+    if (fill?.vertices[2 * vertex + 1] !== v) continue
+    const km = (fill.levelKm ?? []).map((level) => level[vertex]).join(' ')
+    found.set(String(fill.vertices[2 * vertex]), km)
+  }
+  return found
+}
+
+// ATLAS-638: a year cut tile by tile is the year cut whole — the shapes and the bands.
+describe('prepareYearFills', () => {
+  /** A realm of two: a suzerain and its vassal side by side, wearing one colour from afar. */
+  const REALM = vassalBandCut(
+    [
+      { rings: [square(0.1, 0.1, 0.4)], polityId: 'lord' },
+      { rings: [square(0.5, 0.1, 0.4)], polityId: 'vassal' },
+    ],
+    [
+      { id: 'lord', rank: 'kingdom' },
+      { id: 'vassal', rank: 'duchy', suzerain: 'lord' },
+    ] as Pick<YearPolity, 'id' | 'suzerain' | 'rank'>[],
+    BOUNDS
+  )
+
+  describe('happy path', () => {
+    it('cuts, tile by tile, the whole cut’s triangles with the whole cut’s distances', () => {
+      const whole = cutYearFills(REALM.regions, GRID, REALM.band)
+
+      expect(cutByTiles(REALM.regions, 4, REALM.band)).toEqual(whole.map((fill) => cornersOf(fill)))
+    })
+
+    it('gives one fill a region, in the regions’ order, an empty one where a region holds nothing', () => {
+      const tiles = tileGrid(GRID, 8)
+      const fills = prepareYearFills(REALM.regions, GRID, REALM.band).cutTile(tileCells(tiles, 0))
+
+      // The north-west tile holds the lord (u 0.1–0.5) and none of the vassal (u 0.5–0.9).
+      expect(fills).toHaveLength(2)
+      expect(fills[0]?.indices.length).toBeGreaterThan(0)
+      expect(fills[1]?.indices).toHaveLength(0)
+    })
+  })
+
+  describe('variants', () => {
+    it.each([1, 3, 8, 16])('holds for tiles of %i cells', (size) => {
+      const whole = cutYearFills(REALM.regions, GRID, REALM.band)
+
+      expect(cutByTiles(REALM.regions, size, REALM.band)).toEqual(
+        whole.map((fill) => cornersOf(fill))
+      )
+    })
+
+    it('measures a vertex on a tile line the same from both sides — no seam in the band', () => {
+      // The vassal (u 0.5–0.9, v 0.1–0.5) crosses the tile line v = 0.25 of tiles of 4 cells: tiles 2 and 6.
+      const tiles = tileGrid(GRID, 4)
+      const year = prepareYearFills(REALM.regions, GRID, REALM.band)
+      const north = distancesOnRow(year.cutTile(tileCells(tiles, 2))[1], 0.25)
+      const south = distancesOnRow(year.cutTile(tileCells(tiles, 6))[1], 0.25)
+
+      expect(north.size).toBeGreaterThan(0)
+      expect(south).toEqual(north)
+    })
+
+    it('measures nothing when the year is prepared with no band', () => {
+      const tiles = tileGrid(GRID, 8)
+      const fills = prepareYearFills(REALM.regions, GRID, null).cutTile(tileCells(tiles, 0))
+
+      expect(fills.every((fill) => fill.levelKm === undefined)).toBe(true)
+    })
+
+    it('leaves a region that wears no band unmeasured among measured ones', () => {
+      const regions = [{ rings: [square(0.1, 0.1, 0.4)] }, ...REALM.regions.slice(1)]
+      const tiles = tileGrid(GRID, 16)
+      const fills = prepareYearFills(regions, GRID, REALM.band).cutTile(tileCells(tiles, 0))
+
+      expect(fills[0]?.levelKm).toBeUndefined()
+      expect(fills[1]?.levelKm).toBeDefined()
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses a block of cells that leaves the grid', () => {
+      const year = prepareYearFills(REALM.regions, GRID, REALM.band)
+
+      expect(() => year.cutTile({ x0: 8, y0: 8, x1: 24, y1: 16 })).toThrow(RangeError)
+    })
+  })
+
+  describe('unmanaged errors', () => {
+    // L4: N/A — no asynchronous operation; a broken outline is the cut's own to refuse (`fillTriangles`).
+    it('gives empty fills, each with its levels, for a tile no region reaches', () => {
+      const tiles = tileGrid(GRID, 4)
+      // The south-east corner: rows and columns 12 to 16, past both squares (they end at 0.5 and 0.9 of 16 = 8 and 14.4).
+      const fills = prepareYearFills(REALM.regions, GRID, REALM.band).cutTile(tileCells(tiles, 15))
+
+      expect(fills.map((fill) => fill.indices.length)).toEqual([0, 0])
+      expect(fills.map((fill) => fill.levelKm?.every((level) => level.length === 0))).toEqual([
+        true,
+        true,
+      ])
+    })
+  })
+
+  describe('edge cases', () => {
+    it('gives nothing for a year of no region', () => {
+      expect(
+        prepareYearFills([], GRID, REALM.band).cutTile({ x0: 0, y0: 0, x1: 16, y1: 16 })
+      ).toEqual([])
+    })
+
+    it('cuts a tile twice to the same fills', () => {
+      const tiles = tileGrid(GRID, 8)
+      const year = prepareYearFills(REALM.regions, GRID, REALM.band)
+
+      expect(year.cutTile(tileCells(tiles, 1)).map((fill) => cornersOf(fill))).toEqual(
+        year.cutTile(tileCells(tiles, 1)).map((fill) => cornersOf(fill))
+      )
+    })
+
+    // Review QUAL-001: a distance costs seconds on a real year — made again at each tile, the tiles would be right and
+    // each as slow as the whole year.
+    it('makes the year’s distances once, however many tiles are cut', () => {
+      const tiles = tileGrid(GRID, 4)
+      const made = vi.mocked(signedDistanceField)
+      const year = prepareYearFills(REALM.regions, GRID, REALM.band)
+      for (let tile = 0; tile < tileCount(tiles); tile++) year.cutTile(tileCells(tiles, tile))
+      const afterEveryTile = made.mock.calls.length
+      made.mockClear()
+      for (let tile = 0; tile < tileCount(tiles); tile++) year.cutTile(tileCells(tiles, tile))
+
+      expect(afterEveryTile).toBeGreaterThan(0)
+      expect(made).not.toHaveBeenCalled()
     })
   })
 })
