@@ -9,19 +9,24 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (04/12, 20 h 30, session close à 60 % de contexte) — premier geste : le point des tickets
-que le dev a demandé** (ce qui avance, ce qui stagne ; « En cours » en a trop). **Rien de mi-parcours, arbre vert.**
-Non poussés : `b0c7b3a4` (le plan des tuiles, ATLAS-635) et `7b368e6d` (**ATLAS-448**, les noms dans la langue de la
-page : validé par le dev en preview, français et anglais) — **pousser sur son mot, de préférence après le commit de la
-1300 de l'historien** (son export complet suit mon commit). Poussés aujourd'hui : ATLAS-626 (`8873c392`), CMS-620
-(`51bd623b`, migration `link_nature` appliquée sur sa base). **ATLAS-448 reste « En cours »** : relier les pays sans
-territoire (162 en 1100, 31 en 1200, 130 en 1300 — l'historien, mode « relier seulement » de sa synchro), et les
-inscriptions fixes (degrés, rose des vents, titre de la feuille). **ATLAS-635** (les tuiles), « À faire » : plan
-`files/plans/atlas/tiles.md`, d'abord la porte (le tableau d'écarts de l'historien, deux captures jugées par le dev).
-**Le contrôle des versions** attend le dev (« pas la tête à ça ») : rapport `files/versions/2026-12-04.md`, une question
-courte à la fois ; la plus utile, ESLint 9 en fin de vie. **Hors commit, à moi** : une ligne de `CLAUDE.md` (« prendre
-du recul », 03/12) et `skills/auto-improve/SKILL.md`, d'une session passée — à commiter à part. **Piège** : un texte
-de script dans une chaîne de gabarit perd ses `\'` au passage de Prettier — guillemets doubles (03/12).
+**▶ LE CODEUR REPREND ICI (05/12, 1 h 50, session close à 63 % sur sa demande) — ATLAS-638, le point 2 : les bandes
+préparées à la construction, rangées par tuile.** Tout est poussé (`5838f064`). **Mi-parcours, non commité, arbre vert**
+(les 2 650 tests de `core`, lint, type-check) : `core/pipeline/bakedTileBands.ts` (nouveau, **sans tests** : le fichier
+`bands.tiles.bin`, un bloc `bakedBands` par tuile, `bakeYearTileBands`, `readBakedTileBands`) et `vassalBands.ts`
+(`cutTile(cells, baked)` prend les distances d'une tuile, `measuredDespiteBuild`). **Suite, dans l'ordre** : (1) les
+tests de ces deux-là — l'aller-retour construction → lecture → tuile, le pays dont l'empreinte diffère mesuré sur place ;
+(2) la construction écrit le fichier (`bake/bandsBake`, `bake/yearBake`, `bakedYearsServe`) avec la taille de tuile de
+la page — `FILL_TILE_CELLS` est dans l'atlas (`fills/fillLayer`), à descendre dans `core` ; (3) le worker pose les
+tuiles du champ d'abord (`layFills` par tuile, `prepareYearFills`) ; (4) l'atlas les demande et les pose à mesure,
+l'ancienne date dessous. Le plan et toutes les mesures : `files/plans/atlas/tiles.md` ; les bancs : `files/spikes/cut-bench/`
+et `headless-shots/count-draws.mjs`. **Ses décisions de la nuit** : le but est la vitesse ; une pyramide d'étages par
+cran de zoom — **ne pas la rediscuter** ; le tracé détaillé hors sujet ; le relief à moins de polygones (ATLAS-643) est
+voulu, après le chargement. **Laissé ouvert par la revue** : le découpage entier et par tuile en deux boucles tenues par
+un test ; `sortFillsByTile` deviendra inutile quand le worker posera par tuile. **Sur son serveur de dev**, les bandes
+d'avant `6425607a` ne correspondent plus : recalculées et dites en console jusqu'à « Générer la texture ». **Le crochet
+de commit a un verrou** (`.husky/commit-lock.sh`) : plus besoin de se prévenir avec l'historien. **À valider par lui** :
+CARTO-582, 583, 585, 586, 587 (l'historien). **Le contrôle des versions** attend toujours (`files/versions/2026-12-04.md`).
+**Hors commit, à moi** : une ligne de `CLAUDE.md` (03/12) et `skills/auto-improve/SKILL.md`, à commiter à part.
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm

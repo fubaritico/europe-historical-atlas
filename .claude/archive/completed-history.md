@@ -4,6 +4,21 @@ Sessions moved out of `completed.md` so the auto-loaded context stays under its 
 
 
 
+### 2026-12-04 (soir) — le codeur : CMS-620 et ATLAS-448 faits, les tuiles planifiées
+
+Une plage : 16:43 → 20:26 (3 h 43), la machine partagée avec l'historien.
+
+- **ATLAS-626** revu et validé par le dev dans Storybook (« beaucoup mieux… très très bien »), commité, poussé
+  (`8873c392`, avec les commits de l'historien) ; `debug-storybook.log` ignoré par git (sa décision).
+- **Contrôle des versions** (`files/versions/2026-12-04.md`) : 41 à jour, 0 montée ; le dev n'a pas voulu trancher.
+- **CMS-620** : la nature du lien (`effective` / `homage`), migration appliquée et vérifiée, poussé (`51bd623b`) ;
+  l'historien a basculé ses hommages de 1200 et réparé la carte.
+- **ATLAS-635** créé à sa demande (les tuiles, « comme Google ») et son plan écrit (`b0c7b3a4`).
+- **ATLAS-448** : tout nom posé sur la carte suit la langue de la page, repli anglais puis français (sa décision) ;
+  validé par lui en preview (`7b368e6d`, non poussé).
+- **Mes fautes** : des backticks dans un `perl` entre guillemets doubles (rien d'écrit) ; un `cd` ; dit à l'historien
+  que sa synchro écrivait les noms (elle ne le fait pas) ; un rapport de versions trop long pour lui.
+
 ### 2026-12-04 (jour) — le codeur : les portraits recadrés, l'erreur des styles en dev corrigée (ATLAS-626, non commité)
 
 Deux plages : 07:58 → 12:30 et 14:07 → 16:25 (6 h 50 avec celles de l'historien sur la même machine).
