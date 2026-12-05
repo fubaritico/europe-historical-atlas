@@ -11,7 +11,8 @@
       "existsFrom": 1065,
       "existsTo": 1833,
       "colour": "#d4982f",
-      "wikidata": "Q179293"
+      "wikidata": "Q179293",
+      "territory": 6
     },
     {
       "id": "kingdom-of-leon",
@@ -22,18 +23,20 @@
       "existsFrom": 910,
       "existsTo": 1833,
       "colour": "#c97676",
-      "wikidata": "Q175276"
+      "wikidata": "Q175276",
+      "territory": 176
     },
     {
       "id": "county-of-edessa",
       "name": "County of Edessa",
       "rank": "county",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-jerusalem",
       "existsFrom": 1098,
       "existsTo": 1150,
       "colour": "#c0b659",
-      "wikidata": "Q232806"
+      "wikidata": "Q232806",
+      "territory": 183
     },
     {
       "id": "kingdom-of-gwynedd",
@@ -44,7 +47,8 @@
       "existsFrom": 401,
       "existsTo": 1216,
       "colour": "#7bc059",
-      "wikidata": "Q816814"
+      "wikidata": "Q816814",
+      "territory": 433
     },
     {
       "id": "taifa-of-zaragoza",
@@ -55,7 +59,8 @@
       "existsFrom": 1018,
       "existsTo": 1110,
       "colour": "#5987c0",
-      "wikidata": "Q33061"
+      "wikidata": "Q33061",
+      "territory": 11
     },
     {
       "id": "taifa-de-molina",
@@ -66,7 +71,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q2232777"
+      "wikidata": "Q2232777",
+      "territory": 35
     },
     {
       "id": "taifa-of-lerida",
@@ -78,7 +84,8 @@
       "existsFrom": 1039,
       "existsTo": 1110,
       "colour": null,
-      "wikidata": "Q2166417"
+      "wikidata": "Q2166417",
+      "territory": 29
     },
     {
       "id": "kingdom-of-alba",
@@ -89,7 +96,8 @@
       "existsFrom": 900,
       "existsTo": 1286,
       "colour": "#9e8447",
-      "wikidata": "Q1991742"
+      "wikidata": "Q1991742",
+      "territory": 140
     },
     {
       "id": "danishmendids",
@@ -100,7 +108,8 @@
       "existsFrom": 1071,
       "existsTo": 1178,
       "colour": "#c05987",
-      "wikidata": "Q846670"
+      "wikidata": "Q846670",
+      "territory": 248
     },
     {
       "id": "taifa-of-tortosa",
@@ -111,7 +120,8 @@
       "existsFrom": 1010,
       "existsTo": 1099,
       "colour": "#b959c0",
-      "wikidata": "Q605930"
+      "wikidata": "Q605930",
+      "territory": 30
     },
     {
       "id": "almoravid-dynasty",
@@ -122,7 +132,8 @@
       "existsFrom": 1040,
       "existsTo": 1147,
       "colour": "#1e9802",
-      "wikidata": "Q75613"
+      "wikidata": "Q75613",
+      "territory": 230
     },
     {
       "id": "lordship-of-valencia",
@@ -134,7 +145,8 @@
       "existsFrom": 1094,
       "existsTo": 1102,
       "colour": null,
-      "wikidata": "Q15714699"
+      "wikidata": "Q15714699",
+      "territory": 10
     },
     {
       "id": "taifa-of-albarracin",
@@ -145,7 +157,8 @@
       "existsFrom": 1012,
       "existsTo": 1104,
       "colour": "#95c059",
-      "wikidata": "Q2060937"
+      "wikidata": "Q2060937",
+      "territory": 182
     },
     {
       "id": "great-seljuk-empire",
@@ -157,7 +170,8 @@
       "existsFrom": 1037,
       "existsTo": 1194,
       "colour": "#009900",
-      "wikidata": "Q3708094"
+      "wikidata": "Q3708094",
+      "territory": 103
     },
     {
       "id": "principality-of-sasun",
@@ -180,7 +194,8 @@
       "existsFrom": 909,
       "existsTo": 1171,
       "colour": "#1a7904",
-      "wikidata": "Q160307"
+      "wikidata": "Q160307",
+      "territory": 114
     },
     {
       "id": "sultanate-of-rum",
@@ -191,7 +206,8 @@
       "existsFrom": 1077,
       "existsTo": 1307,
       "colour": "#595cc0",
-      "wikidata": "Q975405"
+      "wikidata": "Q975405",
+      "territory": 218
     },
     {
       "id": "tripoli-des-banu-ammar",
@@ -223,11 +239,12 @@
       "name": "Inalids",
       "rank": "county",
       "status": null,
-      "suzerain": null,
+      "suzerain": "great-seljuk-empire",
       "existsFrom": 1098,
       "existsTo": 1183,
       "colour": null,
-      "wikidata": "Q2060041"
+      "wikidata": "Q2060041",
+      "territory": 181
     },
     {
       "id": "republic-of-genoa",
@@ -238,7 +255,8 @@
       "existsFrom": 1005,
       "existsTo": 1797,
       "colour": "#c059b0",
-      "wikidata": "Q174306"
+      "wikidata": "Q174306",
+      "territory": 175
     },
     {
       "id": "armenian-kingdom-of-cilicia",
@@ -249,7 +267,8 @@
       "existsFrom": 1080,
       "existsTo": 1375,
       "colour": "#c09359",
-      "wikidata": "Q335088"
+      "wikidata": "Q335088",
+      "territory": 520
     },
     {
       "id": "kingdom-of-hungary",
@@ -260,7 +279,8 @@
       "existsFrom": 1000,
       "existsTo": 1946,
       "colour": "#7c4424",
-      "wikidata": "Q171150"
+      "wikidata": "Q171150",
+      "territory": 15
     },
     {
       "id": "norman-england",
@@ -271,7 +291,8 @@
       "existsFrom": 927,
       "existsTo": 1707,
       "colour": "#c44242",
-      "wikidata": "Q179876"
+      "wikidata": "Q179876",
+      "territory": 118
     },
     {
       "id": "county-of-osona",
@@ -283,7 +304,8 @@
       "existsFrom": 988,
       "existsTo": 1111,
       "colour": "#8bc059",
-      "wikidata": "Q1541642"
+      "wikidata": "Q1541642",
+      "territory": 23
     },
     {
       "id": "county-of-berga",
@@ -295,7 +317,8 @@
       "existsFrom": 798,
       "existsTo": 1118,
       "colour": "#8c59c0",
-      "wikidata": "Q652275"
+      "wikidata": "Q652275",
+      "territory": 25
     },
     {
       "id": "kingdom-of-aragon",
@@ -306,7 +329,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8c4513",
-      "wikidata": "Q199442"
+      "wikidata": "Q199442",
+      "territory": 28
     },
     {
       "id": "kingdom-of-pamplona",
@@ -317,7 +341,8 @@
       "existsFrom": 824,
       "existsTo": 1162,
       "colour": null,
-      "wikidata": "Q3446210"
+      "wikidata": "Q3446210",
+      "territory": 34
     },
     {
       "id": "western-chalukya-empire",
@@ -339,7 +364,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bfbebf",
-      "wikidata": "Q55502"
+      "wikidata": "Q55502",
+      "territory": 205
     },
     {
       "id": "holy-roman-empire",
@@ -350,7 +376,8 @@
       "existsFrom": 962,
       "existsTo": 1806,
       "colour": "#c06c59",
-      "wikidata": "Q12548"
+      "wikidata": "Q12548",
+      "territory": 42
     },
     {
       "id": "kingdom-of-powys",
@@ -372,7 +399,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0a859",
-      "wikidata": "Q1514510"
+      "wikidata": "Q1514510",
+      "territory": 26
     },
     {
       "id": "kingdom-of-georgia",
@@ -383,7 +411,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c0af59",
-      "wikidata": "Q154667"
+      "wikidata": "Q154667",
+      "territory": 515
     },
     {
       "id": "brythons",
@@ -417,7 +446,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#63c059",
-      "wikidata": "Q2670895"
+      "wikidata": "Q2670895",
+      "territory": 352
     },
     {
       "id": "byzantine-empire",
@@ -428,7 +458,8 @@
       "existsFrom": 395,
       "existsTo": 1453,
       "colour": "#7105a0",
-      "wikidata": "Q12544"
+      "wikidata": "Q12544",
+      "territory": 2
     },
     {
       "id": "lordship-of-melitene",
@@ -451,7 +482,8 @@
       "existsFrom": 839,
       "existsTo": 1140,
       "colour": "#5b991c",
-      "wikidata": "Q2457072"
+      "wikidata": "Q2457072",
+      "territory": 74
     },
     {
       "id": "najahid-dynasty",
@@ -473,7 +505,8 @@
       "existsFrom": 1097,
       "existsTo": 1521,
       "colour": "#04a233",
-      "wikidata": "Q549817"
+      "wikidata": "Q549817",
+      "territory": 284
     },
     {
       "id": "principality-of-antioch",
@@ -484,7 +517,8 @@
       "existsFrom": 1098,
       "existsTo": 1268,
       "colour": "#b7c059",
-      "wikidata": "Q235030"
+      "wikidata": "Q235030",
+      "territory": 184
     },
     {
       "id": "principality-of-chernigov",
@@ -495,7 +529,8 @@
       "existsFrom": 988,
       "existsTo": 1402,
       "colour": "#67a308",
-      "wikidata": "Q1322662"
+      "wikidata": "Q1322662",
+      "territory": 134
     },
     {
       "id": "kimek-kipchak-confederation",
@@ -517,7 +552,8 @@
       "existsFrom": 1048,
       "existsTo": 1141,
       "colour": "#5982c0",
-      "wikidata": "Q680530"
+      "wikidata": "Q680530",
+      "territory": 208
     },
     {
       "id": "halych-volhynia-occupation",
@@ -540,7 +576,8 @@
       "existsFrom": 1125,
       "existsTo": 1389,
       "colour": "#67a308",
-      "wikidata": "Q83546"
+      "wikidata": "Q83546",
+      "territory": 147
     },
     {
       "id": "principality-of-kiev",
@@ -551,7 +588,8 @@
       "existsFrom": 500,
       "existsTo": 1471,
       "colour": "#67a308",
-      "wikidata": "Q1483430"
+      "wikidata": "Q1483430",
+      "territory": 164
     },
     {
       "id": "kingdom-of-duklja",
@@ -562,7 +600,8 @@
       "existsFrom": 854,
       "existsTo": 1252,
       "colour": "#9a7a40",
-      "wikidata": "Q1252942"
+      "wikidata": "Q1252942",
+      "territory": 37
     },
     {
       "id": "norman-italy",
@@ -574,7 +613,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a59249",
-      "wikidata": "Q3715874"
+      "wikidata": "Q3715874",
+      "territory": 50
     },
     {
       "id": "khwarezmid-dynasty",
@@ -596,7 +636,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c05995",
-      "wikidata": "Q459188"
+      "wikidata": "Q459188",
+      "territory": 430
     },
     {
       "id": "eastern-kara-khanids",
@@ -614,11 +655,12 @@
       "name": "Grand Principality of Serbia",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kingdom-of-duklja",
+      "suzerain": null,
       "existsFrom": 1084,
       "existsTo": 1217,
       "colour": "#c09c59",
-      "wikidata": "Q1311990"
+      "wikidata": "Q1311990",
+      "territory": 36
     },
     {
       "id": "ghaznavid-empire",
@@ -640,18 +682,20 @@
       "existsFrom": 967,
       "existsTo": 1314,
       "colour": "#0768f0",
-      "wikidata": "Q546266"
+      "wikidata": "Q546266",
+      "territory": 130
     },
     {
       "id": "novgorod-republic",
       "name": "Principality of Novgorod",
       "rank": null,
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-pereyaslavl",
       "existsFrom": 882,
       "existsTo": 1136,
       "colour": "#67a308",
-      "wikidata": "Q130499974"
+      "wikidata": "Q130499974",
+      "territory": 261
     },
     {
       "id": "papal-states",
@@ -662,7 +706,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bfbebf",
-      "wikidata": "Q170174"
+      "wikidata": "Q170174",
+      "territory": 1
     },
     {
       "id": "gahadavala-dynasty",
@@ -684,18 +729,20 @@
       "existsFrom": 987,
       "existsTo": 1791,
       "colour": "#055dd9",
-      "wikidata": "Q70972"
+      "wikidata": "Q70972",
+      "territory": 106
     },
     {
       "id": "principality-of-smolensk",
       "name": "Principality of Smolensk",
       "rank": "principality",
       "status": "country",
-      "suzerain": "kievan-rus",
+      "suzerain": "principality-of-pereyaslavl",
       "existsFrom": 1010,
       "existsTo": 1508,
       "colour": "#64a005",
-      "wikidata": "Q1483495"
+      "wikidata": "Q1483495",
+      "territory": 165
     },
     {
       "id": "ghana-empire",
@@ -717,18 +764,20 @@
       "existsFrom": 900,
       "existsTo": 1397,
       "colour": "#bdca05",
-      "wikidata": "Q517333"
+      "wikidata": "Q517333",
+      "territory": 204
     },
     {
       "id": "republic-of-pisa",
       "name": "Republic of Pisa",
       "rank": "republic",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#5f59c0",
-      "wikidata": "Q1365493"
+      "wikidata": "Q1365493",
+      "territory": 116
     },
     {
       "id": "principality-of-peremyshl",
@@ -739,7 +788,8 @@
       "existsFrom": 1031,
       "existsTo": 1124,
       "colour": "#67a308",
-      "wikidata": "Q4350658"
+      "wikidata": "Q4350658",
+      "territory": 301
     },
     {
       "id": "zurayid-dynasty",
@@ -761,7 +811,8 @@
       "existsFrom": null,
       "existsTo": 1137,
       "colour": "#c059b7",
-      "wikidata": "Q1051600"
+      "wikidata": "Q1051600",
+      "territory": 99
     },
     {
       "id": "county-of-barcelona",
@@ -772,7 +823,8 @@
       "existsFrom": 801,
       "existsTo": 1164,
       "colour": "#59c066",
-      "wikidata": "Q1233672"
+      "wikidata": "Q1233672",
+      "territory": 24
     },
     {
       "id": "viscomte-de-carcassone",
@@ -796,7 +848,8 @@
       "existsFrom": 500,
       "existsTo": 1660,
       "colour": "#0768f0",
-      "wikidata": "Q19336869"
+      "wikidata": "Q19336869",
+      "territory": 246
     },
     {
       "id": "duchy-of-aquitaine",
@@ -807,7 +860,8 @@
       "existsFrom": 841,
       "existsTo": 1449,
       "colour": "#0768f0",
-      "wikidata": "Q7703611"
+      "wikidata": "Q7703611",
+      "territory": 9
     },
     {
       "id": "county-of-vermandois",
@@ -818,7 +872,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#0768f0",
-      "wikidata": "Q26385"
+      "wikidata": "Q26385",
+      "territory": 186
     },
     {
       "id": "uyunid-emirate",
@@ -840,7 +895,8 @@
       "existsFrom": 800,
       "existsTo": 1420,
       "colour": "#59c0b6",
-      "wikidata": "Q1241847"
+      "wikidata": "Q1241847",
+      "territory": 160
     },
     {
       "id": "principality-of-pereyaslavl",
@@ -851,7 +907,8 @@
       "existsFrom": 900,
       "existsTo": 1239,
       "colour": "#67a308",
-      "wikidata": "Q1261908"
+      "wikidata": "Q1261908",
+      "territory": 162
     },
     {
       "id": "hammadid-dynasty",
@@ -862,7 +919,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c07259",
-      "wikidata": "Q588672"
+      "wikidata": "Q588672",
+      "territory": 289
     },
     {
       "id": "volga-bulgaria",
@@ -873,7 +931,8 @@
       "existsFrom": 601,
       "existsTo": 1240,
       "colour": "#dc8265",
-      "wikidata": "Q185488"
+      "wikidata": "Q185488",
+      "territory": 358
     },
     {
       "id": "empire-of-kanem",
@@ -895,7 +954,8 @@
       "existsFrom": 800,
       "existsTo": 1259,
       "colour": "#b4c059",
-      "wikidata": "Q1761381"
+      "wikidata": "Q1761381",
+      "territory": 138
     },
     {
       "id": "county-of-toulouse",
@@ -906,7 +966,8 @@
       "existsFrom": 778,
       "existsTo": 1271,
       "colour": "#0768f0",
-      "wikidata": "Q1334322"
+      "wikidata": "Q1334322",
+      "territory": 12
     },
     {
       "id": "taifa-of-denia",
@@ -929,18 +990,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c05980",
-      "wikidata": "Q2196956"
+      "wikidata": "Q2196956",
+      "territory": 324
     },
     {
       "id": "county-of-maine",
       "name": "County of Maine",
       "rank": "county",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "county-of-anjou",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#27bd8d",
-      "wikidata": "Q732738"
+      "wikidata": "Q732738",
+      "territory": 258
     },
     {
       "id": "county-of-rosellon",
@@ -951,7 +1014,8 @@
       "existsFrom": 812,
       "existsTo": 1172,
       "colour": "#8b59c0",
-      "wikidata": "Q1541813"
+      "wikidata": "Q1541813",
+      "territory": 21
     },
     {
       "id": "zirid-dynasty",
@@ -962,7 +1026,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#59a1c0",
-      "wikidata": "Q205718"
+      "wikidata": "Q205718",
+      "territory": 310
     },
     {
       "id": "lohara-dynasty",
@@ -984,7 +1049,8 @@
       "existsFrom": 930,
       "existsTo": 1360,
       "colour": "#0768f0",
-      "wikidata": "Q2991084"
+      "wikidata": "Q2991084",
+      "territory": 98
     },
     {
       "id": "kingdom-of-denmark",
@@ -995,7 +1061,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#cea140",
-      "wikidata": "Q756617"
+      "wikidata": "Q756617",
+      "territory": 107
     },
     {
       "id": "kashmir",
@@ -1017,7 +1084,8 @@
       "existsFrom": 987,
       "existsTo": 1452,
       "colour": "#67a308",
-      "wikidata": "Q680472"
+      "wikidata": "Q680472",
+      "territory": 207
     },
     {
       "id": "takrur",
@@ -1061,7 +1129,8 @@
       "existsFrom": 801,
       "existsTo": 1789,
       "colour": "#0768f0",
-      "wikidata": "Q2070440"
+      "wikidata": "Q2070440",
+      "territory": 272
     },
     {
       "id": "kingdom-of-poland",
@@ -1072,7 +1141,8 @@
       "existsFrom": 1079,
       "existsTo": 1138,
       "colour": "#c05963",
-      "wikidata": "Q108084610"
+      "wikidata": "Q108084610",
+      "territory": 100
     },
     {
       "id": "pomerania",
@@ -1083,7 +1153,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8bc059",
-      "wikidata": "Q1937043"
+      "wikidata": "Q1937043",
+      "territory": 115
     },
     {
       "id": "paramara-dynasty",
@@ -1105,7 +1176,8 @@
       "existsFrom": 900,
       "existsTo": null,
       "colour": "#5368de",
-      "wikidata": "Q34"
+      "wikidata": "Q34",
+      "territory": 129
     },
     {
       "id": "sind-habbari-dynasty",
@@ -1127,7 +1199,8 @@
       "existsFrom": 880,
       "existsTo": 1477,
       "colour": "#0768f0",
-      "wikidata": "Q4712"
+      "wikidata": "Q4712",
+      "territory": 18
     },
     {
       "id": "county-of-pallars-jussa",
@@ -1138,7 +1211,8 @@
       "existsFrom": 1011,
       "existsTo": 1192,
       "colour": "#c06c59",
-      "wikidata": "Q2068891"
+      "wikidata": "Q2068891",
+      "territory": 95
     },
     {
       "id": "county-of-pallars-sobira",
@@ -1149,7 +1223,8 @@
       "existsFrom": 1011,
       "existsTo": 1491,
       "colour": "#598bc0",
-      "wikidata": "Q2069303"
+      "wikidata": "Q2069303",
+      "territory": 27
     },
     {
       "id": "kievan-rus",
@@ -1160,7 +1235,8 @@
       "existsFrom": 882,
       "existsTo": 1240,
       "colour": "#67a308",
-      "wikidata": "Q1108445"
+      "wikidata": "Q1108445",
+      "territory": 113
     },
     {
       "id": "county-of-ampuria",
@@ -1171,7 +1247,8 @@
       "existsFrom": 812,
       "existsTo": 1402,
       "colour": "#59c08c",
-      "wikidata": "Q1541699"
+      "wikidata": "Q1541699",
+      "territory": 22
     },
     {
       "id": "republic-of-venice",
@@ -1182,7 +1259,8 @@
       "existsFrom": 697,
       "existsTo": 1797,
       "colour": "#54a0f1",
-      "wikidata": "Q4948"
+      "wikidata": "Q4948",
+      "territory": 4
     },
     {
       "id": "viking-settlements",
@@ -1204,7 +1282,8 @@
       "existsFrom": 1000,
       "existsTo": 1258,
       "colour": "#c09759",
-      "wikidata": "Q2297073"
+      "wikidata": "Q2297073",
+      "territory": 128
     },
     {
       "id": "giudicato-of-gallura",
@@ -1215,7 +1294,8 @@
       "existsFrom": 800,
       "existsTo": 1296,
       "colour": "#c0599d",
-      "wikidata": "Q2723760"
+      "wikidata": "Q2723760",
+      "territory": 188
     },
     {
       "id": "jaemtland",
@@ -1237,7 +1317,8 @@
       "existsFrom": 866,
       "existsTo": 1797,
       "colour": "#0768f0",
-      "wikidata": "Q157070"
+      "wikidata": "Q157070",
+      "territory": 110
     },
     {
       "id": "duchy-of-brittany",
@@ -1248,7 +1329,8 @@
       "existsFrom": 939,
       "existsTo": 1547,
       "colour": "#86aee5",
-      "wikidata": "Q71747"
+      "wikidata": "Q71747",
+      "territory": 234
     },
     {
       "id": "chaulukya-dynasty",
@@ -1281,7 +1363,8 @@
       "existsFrom": 930,
       "existsTo": 1262,
       "colour": "#59c082",
-      "wikidata": "Q62389"
+      "wikidata": "Q62389",
+      "territory": 758
     },
     {
       "id": "makuria",
@@ -1303,7 +1386,8 @@
       "existsFrom": 801,
       "existsTo": 1201,
       "colour": "#66b900",
-      "wikidata": "Q1771706"
+      "wikidata": "Q1771706",
+      "territory": 359
     },
     {
       "id": "alodia",
@@ -1326,7 +1410,8 @@
       "existsFrom": 1071,
       "existsTo": 1130,
       "colour": null,
-      "wikidata": "Q1917014"
+      "wikidata": "Q1917014",
+      "territory": 3
     },
     {
       "id": "livonians",
@@ -1337,7 +1422,8 @@
       "existsFrom": -5000,
       "existsTo": null,
       "colour": "#5d1939",
-      "wikidata": "Q690126"
+      "wikidata": "Q690126",
+      "territory": 759
     },
     {
       "id": "viscounty-of-fenouilledes",
@@ -1349,7 +1435,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q3556991"
+      "wikidata": "Q3556991",
+      "territory": 33
     },
     {
       "id": "latvians",
@@ -1371,7 +1458,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#65391e",
-      "wikidata": "Q4263549"
+      "wikidata": "Q4263549",
+      "territory": 756
     },
     {
       "id": "prussians",
@@ -1382,7 +1470,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#41580b",
-      "wikidata": "Q109073"
+      "wikidata": "Q109073",
+      "territory": 741
     },
     {
       "id": "sudovians",
@@ -1404,7 +1493,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#36134b",
-      "wikidata": "Q287800"
+      "wikidata": "Q287800",
+      "territory": 754
     },
     {
       "id": "zhmuds",
@@ -1426,7 +1516,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#4a8c24",
-      "wikidata": "Q756922"
+      "wikidata": "Q756922",
+      "territory": 761
     },
     {
       "id": "kingdom-of-croatia",
@@ -1437,7 +1528,8 @@
       "existsFrom": 925,
       "existsTo": 1102,
       "colour": "#ab3030",
-      "wikidata": "Q858841"
+      "wikidata": "Q858841",
+      "territory": 229
     },
     {
       "id": "kingdom-of-bohemia",
@@ -1448,7 +1540,8 @@
       "existsFrom": 870,
       "existsTo": 1198,
       "colour": "#db9380",
-      "wikidata": "Q2162698"
+      "wikidata": "Q2162698",
+      "territory": 14
     },
     {
       "id": "bosnia-early-medieval",
@@ -1460,7 +1553,8 @@
       "existsFrom": 838,
       "existsTo": 1154,
       "colour": "#5989c0",
-      "wikidata": "Q25340956"
+      "wikidata": "Q25340956",
+      "territory": 185
     },
     {
       "id": "duchy-of-saxony",
@@ -1471,7 +1565,8 @@
       "existsFrom": 804,
       "existsTo": 1296,
       "colour": "#c06c59",
-      "wikidata": "Q164092"
+      "wikidata": "Q164092",
+      "territory": 252
     },
     {
       "id": "northern-march",
@@ -1482,7 +1577,8 @@
       "existsFrom": 965,
       "existsTo": 1157,
       "colour": "#c06c59",
-      "wikidata": "Q701627"
+      "wikidata": "Q701627",
+      "territory": 267
     },
     {
       "id": "duchy-of-thuringia",
@@ -1505,7 +1601,8 @@
       "existsFrom": 965,
       "existsTo": 1128,
       "colour": "#c06c59",
-      "wikidata": "Q703390"
+      "wikidata": "Q703390",
+      "territory": 365
     },
     {
       "id": "friesland",
@@ -1528,7 +1625,8 @@
       "existsFrom": 959,
       "existsTo": 1766,
       "colour": "#c06c59",
-      "wikidata": "Q155019"
+      "wikidata": "Q155019",
+      "territory": 256
     },
     {
       "id": "lower-lotharingia",
@@ -1539,7 +1637,8 @@
       "existsFrom": 959,
       "existsTo": 1190,
       "colour": "#c06c59",
-      "wikidata": "Q660393"
+      "wikidata": "Q660393",
+      "territory": 362
     },
     {
       "id": "margraviate-of-meissen",
@@ -1550,7 +1649,8 @@
       "existsFrom": 965,
       "existsTo": 1423,
       "colour": "#c06c59",
-      "wikidata": "Q170180"
+      "wikidata": "Q170180",
+      "territory": 127
     },
     {
       "id": "duchy-of-franconia",
@@ -1561,7 +1661,8 @@
       "existsFrom": 906,
       "existsTo": 1168,
       "colour": "#c06c59",
-      "wikidata": "Q703265"
+      "wikidata": "Q703265",
+      "territory": 364
     },
     {
       "id": "duchy-of-bavaria",
@@ -1572,7 +1673,8 @@
       "existsFrom": 907,
       "existsTo": 1805,
       "colour": "#c06c59",
-      "wikidata": "Q47261"
+      "wikidata": "Q47261",
+      "territory": 231
     },
     {
       "id": "duchy-of-carinthia",
@@ -1583,7 +1685,8 @@
       "existsFrom": 976,
       "existsTo": 1335,
       "colour": "#c06c59",
-      "wikidata": "Q702224"
+      "wikidata": "Q702224",
+      "territory": 363
     },
     {
       "id": "march-of-verona",
@@ -1594,7 +1697,8 @@
       "existsFrom": 952,
       "existsTo": 1167,
       "colour": "#c06c59",
-      "wikidata": "Q701920"
+      "wikidata": "Q701920",
+      "territory": 105
     },
     {
       "id": "duchy-of-swabia",
@@ -1605,7 +1709,8 @@
       "existsFrom": 917,
       "existsTo": 1313,
       "colour": "#c06c59",
-      "wikidata": "Q693980"
+      "wikidata": "Q693980",
+      "territory": 255
     },
     {
       "id": "kingdom-of-arles-2",
@@ -1616,7 +1721,8 @@
       "existsFrom": 933,
       "existsTo": 1378,
       "colour": "#a659c0",
-      "wikidata": "Q3271735"
+      "wikidata": "Q3271735",
+      "territory": 91
     },
     {
       "id": "kingdom-of-italy",
@@ -1627,18 +1733,20 @@
       "existsFrom": 961,
       "existsTo": 1806,
       "colour": "#009d6e",
-      "wikidata": "Q838931"
+      "wikidata": "Q838931",
+      "territory": 97
     },
     {
       "id": "duchy-of-normandy",
       "name": "Duchy of Normandy",
       "rank": "duchy",
       "status": "country",
-      "suzerain": "norman-england",
+      "suzerain": "kingdom-of-france",
       "existsFrom": 911,
       "existsTo": 1259,
       "colour": null,
-      "wikidata": "Q842091"
+      "wikidata": "Q842091",
+      "territory": 212
     },
     {
       "id": "duchy-of-spoleto",
@@ -1649,7 +1757,8 @@
       "existsFrom": 570,
       "existsTo": 1203,
       "colour": "#009d6e",
-      "wikidata": "Q2829270"
+      "wikidata": "Q2829270",
+      "territory": 89
     },
     {
       "id": "march-of-tuscany",
@@ -1660,7 +1769,8 @@
       "existsFrom": 846,
       "existsTo": 1197,
       "colour": "#009d6e",
-      "wikidata": "Q1867844"
+      "wikidata": "Q1867844",
+      "territory": 344
     },
     {
       "id": "romagna",
@@ -1671,7 +1781,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#009d6e",
-      "wikidata": "Q244482"
+      "wikidata": "Q244482",
+      "territory": 366
     },
     {
       "id": "kingdom-of-germany",
@@ -1682,7 +1793,8 @@
       "existsFrom": 843,
       "existsTo": 1806,
       "colour": null,
-      "wikidata": "Q175211"
+      "wikidata": "Q175211",
+      "territory": 346
     },
     {
       "id": "county-of-provence",
@@ -1693,7 +1805,8 @@
       "existsFrom": 879,
       "existsTo": 1481,
       "colour": null,
-      "wikidata": "Q2991382"
+      "wikidata": "Q2991382",
+      "territory": 102
     },
     {
       "id": "archbishopric-of-cologne",
@@ -1704,7 +1817,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q11805"
+      "wikidata": "Q11805",
+      "territory": 5
     },
     {
       "id": "archbishopric-of-trier",
@@ -1715,7 +1829,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q1794352"
+      "wikidata": "Q1794352",
+      "territory": 179
     },
     {
       "id": "archbishopric-of-mainz",
@@ -1726,7 +1841,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q284667"
+      "wikidata": "Q284667",
+      "territory": 191
     },
     {
       "id": "county-palatine-of-saxony",
@@ -1737,7 +1853,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q102585753"
+      "wikidata": "Q102585753",
+      "territory": 304
     },
     {
       "id": "karelians",
@@ -1959,7 +2076,8 @@
       "existsFrom": -100,
       "existsTo": 1138,
       "colour": null,
-      "wikidata": "Q20973653"
+      "wikidata": "Q20973653",
+      "territory": 124
     },
     {
       "id": "kingdom-of-ailech",
@@ -1970,7 +2088,8 @@
       "existsFrom": 600,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q15104874"
+      "wikidata": "Q15104874",
+      "territory": 166
     },
     {
       "id": "norse-greenland",
@@ -1981,7 +2100,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q16488964"
+      "wikidata": "Q16488964",
+      "territory": 361
     },
     {
       "id": "emirate-of-gafsa",
@@ -1992,7 +2112,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q132690209"
+      "wikidata": "Q132690209",
+      "territory": 347
     },
     {
       "id": "emirate-of-gabes",
@@ -2003,18 +2124,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q134514492"
+      "wikidata": "Q134514492",
+      "territory": 350
     },
     {
       "id": "seljuk-sultanate-of-kerman",
       "name": "Seljuk Sultanate of Kerman",
       "rank": "sultanate",
       "status": null,
-      "suzerain": "great-seljuk-empire",
+      "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q491790"
+      "wikidata": "Q491790",
+      "territory": 202
     },
     {
       "id": "sharifate-of-medina",
@@ -2025,7 +2148,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q122206321"
+      "wikidata": "Q122206321",
+      "territory": 159
     },
     {
       "id": "emirate-of-mosul",
@@ -2071,7 +2195,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": null,
-      "wikidata": "Q4224856"
+      "wikidata": "Q4224856",
+      "territory": 398
     },
     {
       "id": "archbishopric-of-salzburg",
