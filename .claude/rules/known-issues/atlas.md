@@ -502,3 +502,12 @@ target.z)` would be coherent with the navigation that already exists.
   the sheet needs Node's types, which `ui` does not have (review QUAL-001). **Remedy if it comes back**: a test
   reading `frame.css` for the two declarations, once `ui` has `@types/node`; and **any new mask or gradient with a
   computed stop is looked at in Safari** before it ships. **Severity: worth knowing.**
+- **In Safari the windows' shadows still misbehave around the list of the centuries** (2026-12-05, ATLAS-646, the dev
+  on the built site: *"ça déconne toujours, mais moins qu'avant … on verra plus tard"*): the frame's shadow is a filter
+  running past its box (`ui/styles/frame.css`, `--atlas-window-shadow`), and when the box started or stopped moving
+  Safari left the shadow on the map, or drew it without its sides (his captures). The list's frame wears no shadow
+  in Safari since (`interface.css`, an `@supports` only Safari's engine reads — from memory, not from a source);
+  what still shows was not captured — the capsule keeps its own filter shadow. **Not reproduced outside the atlas**:
+  two test pages with the real markup and sheets over an animated WebGL canvas showed nothing, so the cause is not
+  proved. **Left open by the dev's call.** **Remedy to try next**: the shadow as a `box-shadow` on the paper where a
+  frame has no notch, a filter only where the shape needs it. **Severity: cosmétique.**

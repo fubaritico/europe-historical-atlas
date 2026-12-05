@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 
+import { quietFocus } from '../utils/quietFocus'
+
 import type { RefObject } from 'react'
 
 /** The elements the list moves the focus between — the component's own, handed to the hook. */
@@ -34,13 +36,19 @@ export interface CenturyListState {
   moveTo: (at: number) => void
   /**
    * Close the list.
-   * @param refocus - `true` to give the focus back to the century's name (‹escape›, a choice); `false` when the focus
-   *   is going elsewhere (‹tab›, a press outside)
+   * @param focus - where the focus goes ({@link FocusBack})
    */
-  close: (refocus: boolean) => void
+  close: (focus: FocusBack) => void
   /** Its way out is over: it leaves the page. Called at the end of its closing animation. */
   settled: () => void
 }
+
+/**
+ * Where the focus goes when the list closes: `ring`, back to the century's name with its ring (‹escape›, a choice made
+ * from the keyboard); `quiet`, back to the name without its ring (a pointer's click, ATLAS-646 — `utils/quietFocus`);
+ * `none`, left alone because it is going elsewhere (‹tab›, a press outside).
+ */
+export type FocusBack = 'ring' | 'quiet' | 'none'
 
 /** Where the list stands: closed, open, or on its way out. */
 type ListPhase = 'closed' | 'open' | 'closing'
@@ -81,9 +89,13 @@ export function useCenturyList({ root, button, list }: CenturyListElements): Cen
     setActive(at)
     setPhase('open')
   }
-  const close = (refocus: boolean): void => {
+  const close = (focus: FocusBack): void => {
     setPhase(goOut)
-    if (refocus) button.current?.focus()
+    const name = button.current
+    // No name to focus: the selector is leaving the page with its list.
+    if (focus === 'none' || name === null) return
+    if (focus === 'quiet') quietFocus(name)
+    else name.focus()
   }
   const settled = (): void => {
     setPhase((now) => (now === 'closing' ? 'closed' : now))

@@ -328,6 +328,45 @@ describe('CenturySelector', () => {
       expect(screen.getByRole('listbox')).toBeTruthy()
     })
 
+    // ATLAS-646: Safari draws the focus ring on a focus given by the code, even after a click — the name wore a
+    // rectangle nobody had asked for. The name always takes the focus back (a screen reader's reader keeps their
+    // place); after a pointer it is marked quiet, and the stylesheet draws no ring on it.
+    it('gives the focus back to the name without its ring when a century is chosen by a click of the pointer', async () => {
+      setup()
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      await userEvent.click(screen.getByRole('option', { name: 'XIIᵉ siècle, carte de 1200' }))
+      const name = button('XIIᵉ siècle, carte de 1200')
+      expect([document.activeElement === name, name.hasAttribute('data-quiet-focus')]).toEqual([
+        true,
+        true,
+      ])
+    })
+
+    it('gives the focus back to the name with its ring when the choosing click came from the keyboard', async () => {
+      setup()
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      // A click with no pointer press: what a browser sends for ‹enter› on a focused element.
+      fireEvent.click(screen.getByRole('option', { name: 'XIIᵉ siècle, carte de 1200' }), {
+        detail: 0,
+      })
+      const name = button('XIIᵉ siècle, carte de 1200')
+      expect([document.activeElement === name, name.hasAttribute('data-quiet-focus')]).toEqual([
+        true,
+        false,
+      ])
+    })
+
+    it('closes the list by a pointer’s click on the name, the name focused without its ring', async () => {
+      setup()
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      const name = button('XIᵉ siècle, carte de 1100')
+      expect([document.activeElement === name, name.hasAttribute('data-quiet-focus')]).toEqual([
+        true,
+        true,
+      ])
+    })
+
     it('closes the list on ‹tab› without taking the focus back to the name', async () => {
       setup()
       await userEvent.click(button('XIᵉ siècle, carte de 1100'))
