@@ -100,6 +100,12 @@ the map as it is online, and the tiers above it are lighter, never finer.
   frame that holds every tile — fully out — where the two lots would be one. **A file missing or unreadable never
   fails the year** (the dev, 2026-12-05): measured, the map shown, the reader told on screen that the generated map
   is not up to date — a notice for now, the atlas's own window to come.
+- **The cut is not the wait** (2026-12-05, evening, the built site read from an automation tab — proportions, not the
+  dev's times; his word on screen: *"it does nothing"*): of 1100's load, the relief's texture 55 %, the tribes'
+  measure 13 %, the scene 8 %, the year's read 6 %, **the tiles in frame's cut 6 %**, the other tiles 4 %, the names
+  3 %. The tiles in frame also wait behind the tribes, the worker doing one thing at a time. « The wait is the cut »,
+  above, was measured under Node on the cut alone. **Before any other step of this plan**: the dev's own figures (the
+  page's `performance.measure` entries, `atlas year …`), then the texture and the tribes computed at the build.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)
