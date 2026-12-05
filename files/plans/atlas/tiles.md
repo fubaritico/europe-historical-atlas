@@ -75,6 +75,20 @@ the map as it is online, and the tiers above it are lighter, never finer.
   One vertex in a hundred is filed twice (those on a tile line); the file is still lighter gzipped, a tile's vertices
   standing side by side. The file is gzipped whole, so the page reads all of it before its first tile — a tile fetched
   alone (a range of the file, each block gzipped) is step 3's, if the network ever counts.
+- **A request lays the tiles it names** (2026-12-05, `core/pipeline/fillTileCut`, `fillBuffers.layFills` with `tiles`
+  and `bakedTiles`): the tiles in frame in a first request, the others in a second — no state kept in the worker
+  between the two, the outlines prepared twice. Measured under Node, one pass, the cut alone (not the laying on the
+  relief, nor the upload), the four tiles of 128 cells around Lyon:
+
+  | map | the four tiles, from the file | the 96 others, from the file | the four tiles, measured (no file) | the whole year, measured |
+  | --- | --- | --- | --- | --- |
+  | 1100 | 0.12 s | 0.88 s | 0.40 s | 1.07 s |
+  | 1200 | 0.21 s | 0.88 s | 0.71 s | 1.18 s |
+  | 1300 | 0.15 s | 0.73 s | 0.85 s | 1.58 s |
+
+  No polity measured despite the file, under Node as the build. **The file is what makes it fast**: without it the four
+  tiles cost half the whole year, the distances' preparation being the year's. The page's side — which tiles are in
+  frame, the two requests, the former date under — is the next point.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)
