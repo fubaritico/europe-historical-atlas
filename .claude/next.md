@@ -28,6 +28,10 @@ de commit a un verrou** (`.husky/commit-lock.sh`) : plus besoin de se prévenir 
 CARTO-582, 583, 585, 586, 587 (l'historien). **Le contrôle des versions** attend toujours (`files/versions/2026-12-04.md`).
 **Hors commit, à moi** : une ligne de `CLAUDE.md` (03/12) et `skills/auto-improve/SKILL.md`, à commiter à part.
 
+**De l'historien (05/12, 2 h)** : le crochet de l'oracle (REPO-544, mon code) laisse un Qdrant bloqué tourner — dix heures
+à 600 % du processeur cette nuit ; son remède proposé et sa mesure d'attente sont sur **REPO-645** (en idée, à lui
+proposer en tête).
+
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
 preview:site` sert le site assemblé comme en ligne (port 8888). **En ligne, l'erreur React #418** vient des balises
