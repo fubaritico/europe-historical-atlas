@@ -1,14 +1,15 @@
-import { execFile } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import {
   appendFileSync,
   mkdirSync,
   readFileSync,
   readdirSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import react from '@vitejs/plugin-react'
@@ -22,7 +23,10 @@ import { createYearsFolderOnDisk } from './src/devServer/yearsOnDisk.ts'
 import { YEAR_WRITE_ROUTE } from './src/devServer/yearWriteRoute.ts'
 
 import type * as BakeEndpoint from './src/devServer/bakeEndpoint.ts'
-import type { BodyStream, ResponseSink } from './src/devServer/httpEndpoint.ts'
+import type * as BakeParts from './src/devServer/bakeParts.ts'
+import type * as BakeProcess from './src/devServer/bakeProcess.ts'
+import type { StreamSink } from './src/devServer/bakeEndpoint.ts'
+import type { BodyStream } from './src/devServer/httpEndpoint.ts'
 import type { YearFolder } from './src/devServer/diskFolder.ts'
 import type * as CmsSessionModule from './src/devServer/cmsSession.ts'
 import type * as CmsSessionEndpoint from './src/devServer/cmsSessionEndpoint.ts'
@@ -45,6 +49,9 @@ const REFUSAL_JOURNAL = fileURLToPath(
 
 /** The repository's root, where the workspace's commands are run from. */
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
+
+/** Where `bake:year` writes a year's files — the atlas's `BAKED_DIR`, its `years/` folder (`atlas/bake/yearBake.ts`). */
+const BAKED_YEARS_DIR = fileURLToPath(new URL('../atlas/.baked/years/', import.meta.url))
 
 /** `node:fs`'s synchronous calls, handed to the adapters, which hold the logic and its tests. */
 const disk = {
@@ -73,7 +80,7 @@ const yearsOnDisk: YearFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
 type YearEndpointModule = typeof YearWriteEndpoint
 
 /** A Connect middleware, as the endpoints build them. */
-type Middleware = (req: BodyStream, res: ResponseSink) => void
+type Middleware = (req: BodyStream, res: StreamSink) => void
 
 /**
  * Load the endpoint through the dev server itself, once.
@@ -148,34 +155,70 @@ function saveYearsFromTheEditor(): Plugin {
 }
 
 /**
- * Build the « Générer la texture » middleware (ATLAS-598): the atlas's own command, `bake:year`, run from the
+ * Build the « Générer la texture » middleware (ATLAS-598, CARTO-648): the atlas's own command, `bake:year`, run from the
  * repository's root — the year the only thing of the request that reaches it, checked as digits by the endpoint, and
- * handed as an argument, never through a shell.
+ * handed as an argument, never through a shell. Started in a process group of its own, so « Annuler » stops `pnpm` and
+ * the processes under it together.
  * @param server - the dev server
  * @returns the endpoint's middleware
  */
 async function loadBakeMiddleware(server: ViteDevServer): Promise<Middleware> {
-  const endpoint = (await server.ssrLoadModule(
-    '/src/devServer/bakeEndpoint.ts'
-  )) as typeof BakeEndpoint
+  const [endpoint, runner, parts] = (await Promise.all([
+    server.ssrLoadModule('/src/devServer/bakeEndpoint.ts'),
+    server.ssrLoadModule('/src/devServer/bakeProcess.ts'),
+    server.ssrLoadModule('/src/devServer/bakeParts.ts'),
+  ])) as [typeof BakeEndpoint, typeof BakeProcess, typeof BakeParts]
+  // The server closing — ‹ctrl+C›, a restart — stops a computation as « Annuler » does (review ARCH-001).
+  const closing = new AbortController()
+  server.httpServer?.on('close', () => {
+    closing.abort()
+  })
   return endpoint.createBakeMiddleware(
-    (year) =>
-      new Promise((resolve) => {
-        const started = performance.now()
-        execFile(
+    runner.createBakeProcess({
+      start: (year) => {
+        const child = spawn(
           'pnpm',
           ['--filter', '@europe-historical-atlas/atlas', 'bake:year', String(year)],
-          { cwd: REPO_ROOT, maxBuffer: 16 * 1024 * 1024 },
-          (error, _stdout, stderr) => {
-            const code = typeof error?.code === 'number' ? error.code : null
-            resolve(
-              error === null
-                ? { ok: true, seconds: (performance.now() - started) / 1000 }
-                : { ok: false, reason: endpoint.bakeFailureReason(stderr, code) }
-            )
-          }
+          { cwd: REPO_ROOT, detached: true, stdio: ['ignore', 'ignore', 'pipe'] }
         )
-      })
+        return {
+          onOutput: (listener) => {
+            child.stderr.setEncoding('utf8')
+            child.stderr.on('data', listener)
+          },
+          onExit: (listener) => {
+            child.on('close', listener)
+          },
+          onError: (listener) => {
+            child.on('error', listener)
+          },
+          stop: () => {
+            if (child.pid === undefined || child.exitCode !== null) return
+            try {
+              // The minus: the whole group — pnpm, tsx and the node computing.
+              process.kill(-child.pid, 'SIGTERM')
+            } catch (error: unknown) {
+              // Gone between the check and the signal: it ended on its own, which `close` says.
+              console.warn(
+                `[Cartographer dev server] the bake of ${String(year)} was already over`,
+                error
+              )
+            }
+          },
+        }
+      },
+      removeParts: (year) => {
+        parts.removeBakeParts(
+          {
+            list: (folder) => readdirSync(folder),
+            remove: (path) => rmSync(path, { force: true }),
+          },
+          join(BAKED_YEARS_DIR, String(year))
+        )
+      },
+      now: () => performance.now(),
+      closing: closing.signal,
+    })
   )
 }
 

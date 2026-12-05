@@ -60,6 +60,7 @@ import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 import type { BakedOverlaps } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import type { YearBakeStep } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { VassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 import type { Plugin } from 'vite'
@@ -181,7 +182,7 @@ export interface GridFrame {
 /** One of a year's files cut on the relief's grid or settled against the land. */
 export interface GridFile {
   /** The step it is timed under by `bake:year`. */
-  readonly step: 'bands' | 'tiles' | 'fills' | 'ready'
+  readonly step: Exclude<YearBakeStep, 'names' | 'overlaps'>
   /** Its name in a year's folder — what the dev server serves it by. */
   readonly file: string
   /**

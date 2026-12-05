@@ -13,7 +13,7 @@
  * `pnpm --filter @europe-historical-atlas/atlas bake:year <year>…`, with no year for every year of the manifest.
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,6 +22,11 @@ import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManife
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import {
+  PART_SUFFIX,
+  bakeDoneLine,
+  bakeStepLine,
+} from '@europe-historical-atlas/core/pipeline/bakeProgress'
 import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
@@ -33,9 +38,9 @@ import { GRID_FILES } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
-import type { GridFile } from './bandsBake'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { BakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
+import type { YearBakeStep } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 
 /** The folder of the years inside a public folder and inside the folder of the baked files alike. */
 export const YEARS_FOLDER = 'years'
@@ -54,11 +59,16 @@ export interface YearBakePaths {
   readonly tileCells: number
 }
 
-/**
- * One of a year's computations: `tiles` is the bands' distances filed by tile, `fills` the fills written ready to lay,
- * by tile, `ready` the year settled and its tribes measured (ATLAS-638).
- */
-export type YearBakeStep = 'names' | 'overlaps' | GridFile['step']
+/** Who is told of each step as it runs — the script's console, a test's spy. */
+export interface YearBakeSteps {
+  /** Told a step as it starts — what the Cartographer's window shows (CARTO-648). */
+  readonly started: (step: YearBakeStep) => void
+  /** Told a step once it is done, with the time it took in ms. */
+  readonly done: (step: YearBakeStep, ms: number) => void
+}
+
+/** Nobody told. */
+const SILENT_STEPS: YearBakeSteps = { started: () => undefined, done: () => undefined }
 
 /** A year's baked files, ready to be written. */
 export interface YearBake {
@@ -96,20 +106,17 @@ export function manifestYears(paths: YearBakePaths): number[] {
 }
 
 /**
- * Run a step and say what it took.
+ * Run a step, saying when it starts and what it took.
  * @param step - the step
  * @param compute - its work
- * @param onStep - told the step and its time in ms, once it is done
+ * @param steps - who is told
  * @returns what the step computed
  */
-function timedStep<T>(
-  step: YearBakeStep,
-  compute: () => T,
-  onStep: (step: YearBakeStep, ms: number) => void
-): T {
+function timedStep<T>(step: YearBakeStep, compute: () => T, steps: YearBakeSteps): T {
+  steps.started(step)
   const started = performance.now()
   const out = compute()
-  onStep(step, performance.now() - started)
+  steps.done(step, performance.now() - started)
   return out
 }
 
@@ -156,21 +163,21 @@ function bakeNamesEveryLanguage(
  * Compute a year's baked files, as the site's build does.
  * @param paths - where the atlas's files stand
  * @param year - the year
- * @param onStep - told each step once it is done, with the time it took in ms
+ * @param steps - told each step as it starts, and once it is done with the time it took
  * @returns the files, their paths relative to the folder that holds `years/`
  * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
  */
 export function bakeYear(
   paths: YearBakePaths,
   year: number,
-  onStep: (step: YearBakeStep, ms: number) => void = () => undefined
+  steps: YearBakeSteps = SILENT_STEPS
 ): YearBake {
   const years = resolve(paths.publicDir, YEARS_FOLDER)
   const manifestJson = readJson(resolve(years, 'index.json'))
   const manifest = parseYearManifest(manifestJson, '/years/index.json')
   const metaJson = readJson(paths.heightmapMeta)
   const text = new TextEncoder()
-  const timed = <T>(step: YearBakeStep, compute: () => T): T => timedStep(step, compute, onStep)
+  const timed = <T>(step: YearBakeStep, compute: () => T): T => timedStep(step, compute, steps)
 
   // One file per language of the page (ATLAS-448): the names are written in the reader's language
   const names = timed('names', () =>
@@ -207,7 +214,9 @@ export function bakeYear(
 }
 
 /**
- * Write a year's baked files under a folder.
+ * Write a year's baked files under a folder — each under a temporary name, renamed once whole (CARTO-648): a generation
+ * stopped while it writes leaves no half file under a name the atlas reads, only a `.part` the Cartographer's dev
+ * server removes, and the files of the generation before stay as they were.
  * @param outDir - the folder that will hold `years/<year>/…`
  * @param bake - the year's files
  * @returns where each file was written
@@ -216,7 +225,8 @@ export function writeYearBake(outDir: string, bake: YearBake): string[] {
   return bake.files.map(({ path, bytes }) => {
     const where = resolve(outDir, path)
     mkdirSync(dirname(where), { recursive: true })
-    writeFileSync(where, bytes)
+    writeFileSync(`${where}${PART_SUFFIX}`, bytes)
+    renameSync(`${where}${PART_SUFFIX}`, where)
     return where
   })
 }
@@ -242,8 +252,14 @@ export function yearsAsked(args: readonly string[], all: readonly number[]): num
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const year of yearsAsked(process.argv.slice(2), manifestYears(ATLAS_BAKE_PATHS))) {
     const started = performance.now()
-    const bake = bakeYear(ATLAS_BAKE_PATHS, year, (step, ms) => {
-      console.warn(`[bake] ${String(year)}: ${step} in ${(ms / 1000).toFixed(1)} s`)
+    // The start of each step is read by the Cartographer's dev server, line by line (`core/pipeline/bakeProgress`).
+    const bake = bakeYear(ATLAS_BAKE_PATHS, year, {
+      started: (step) => {
+        console.warn(bakeStepLine(year, step))
+      },
+      done: (step, ms) => {
+        console.warn(bakeDoneLine(year, step, ms))
+      },
     })
     writeYearBake(BAKED_DIR, bake)
     console.warn(

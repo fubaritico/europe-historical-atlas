@@ -471,6 +471,50 @@
   margin-inline-start: 8px;
 }
 
+/* « Générer la texture »'s window (CARTO-648): the steps in order, the done ones dimmed and ticked, the one under way in
+   the primary ink and pointed at, the ones to come in the boundary grey; a failure's own words under its sentence. */
+.bake-dialog__steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.bake-dialog__step::before {
+  display: inline-block;
+  width: 16px;
+  content: '';
+}
+
+.bake-dialog__step--done {
+  color: var(--ink-dim);
+}
+
+.bake-dialog__step--done::before {
+  content: '✓';
+}
+
+.bake-dialog__step--current {
+  color: var(--ink);
+}
+
+.bake-dialog__step--current::before {
+  content: '▸';
+}
+
+.bake-dialog__step--waiting {
+  color: var(--ink-off);
+}
+
+.bake-dialog__reason {
+  margin: 8px 0 0;
+  color: var(--ink-dim);
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
 .map-list {
   --ui-listbox-bg: var(--bg);
   --ui-listbox-border-color: var(--ink-off);

@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
@@ -14,6 +22,7 @@ import {
   readBakedOverlaps,
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import { YEAR_BAKE_STEPS } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
 
@@ -115,18 +124,19 @@ describe('bakeYear', () => {
   })
 
   describe('variants', () => {
-    it('says each step once it is done, in the order they run', () => {
-      const onStep = vi.fn()
-      bakeYear(pathsOf(), 1100, onStep)
-      expect(onStep.mock.calls.map(([step]) => step as string)).toEqual([
-        'names',
-        'overlaps',
-        'bands',
-        'tiles',
-        'fills',
-        'ready',
-      ])
-      for (const [, ms] of onStep.mock.calls) expect(ms).toBeGreaterThanOrEqual(0)
+    it('says each step as it starts and once it is done, in the order core lists them', () => {
+      const said: string[] = []
+      const done = vi.fn<(step: string, ms: number) => void>((step) => {
+        said.push(`done ${step}`)
+      })
+      bakeYear(pathsOf(), 1100, {
+        started: (step) => {
+          said.push(`start ${step}`)
+        },
+        done,
+      })
+      expect(said).toEqual(YEAR_BAKE_STEPS.flatMap((step) => [`start ${step}`, `done ${step}`]))
+      for (const [, ms] of done.mock.calls) expect(ms).toBeGreaterThanOrEqual(0)
     })
   })
 
@@ -160,6 +170,12 @@ describe('writeYearBake', () => {
     writeYearBake(out, file('new'))
     expect(readFileSync(join(out, 'years', '1100', 'names.json'), 'utf8')).toBe('new')
     expect(existsSync(join(out, 'years', '1100', 'bands.bin'))).toBe(false)
+  })
+
+  it('leaves no temporary file once written (CARTO-648)', () => {
+    const out = folderOfItsOwn()
+    writeYearBake(out, file('whole'))
+    expect(readdirSync(join(out, 'years', '1100'))).toEqual(['names.json'])
   })
 })
 

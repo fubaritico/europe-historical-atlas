@@ -29,6 +29,14 @@ describe('questionWords', () => {
     it('asks before signing out (CARTO-535)', () => {
       expect(questionWords({ kind: 'signOut' }, t).title).toBe('Se déconnecter')
     })
+
+    // The dev's words, 2026-12-05.
+    it('asks before generating the texture (CARTO-648)', () => {
+      expect(questionWords({ kind: 'bake' }, t)).toEqual({
+        title: 'Générer la texture',
+        question: 'Voulez-vous enregistrer la carte et lancer la génération ?',
+      })
+    })
   })
 
   // L3, L4: N/A — words chosen from a closed union.
