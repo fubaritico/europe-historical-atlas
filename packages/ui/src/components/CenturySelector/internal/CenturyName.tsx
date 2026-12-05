@@ -1,7 +1,7 @@
 import { useTranslation } from '../../../hooks/useTranslation'
 import { CENTURY_SELECTOR_MESSAGES } from '../i18n'
 
-import type { Ref } from 'react'
+import type { MouseEvent, Ref } from 'react'
 
 /** What the century's name needs. */
 export interface CenturyNameProps {
@@ -18,8 +18,8 @@ export interface CenturyNameProps {
   }
   /** The list's id while it is open, `undefined` while it is closed — so `aria-expanded` says which. */
   listId: string | undefined
-  /** Its press: open or close the list. */
-  onPress: () => void
+  /** Its press: open or close the list. The click says whether it came from the keyboard. */
+  onPress: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**

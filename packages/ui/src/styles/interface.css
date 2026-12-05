@@ -238,6 +238,19 @@
   animation: atlas-century-in 300ms ease-out both;
 }
 
+/*
+ * In Safari the list's frame wears no shadow (the dev, 2026-12-05, ATLAS-646: « enlève l'ombre portée si c'est Safari »).
+ * Its shadow is a filter that runs past the box (`frame.css`), and Safari, on the Mac and on iOS, repaints only the
+ * box's own rectangle when the box starts or stops moving: the shadow stayed on the map after the box had left, or
+ * came without its sides (his captures). `font: -apple-system-body` is a value only Safari's engine reads — every
+ * browser on iOS is that engine, and has the defect. The other browsers keep the shadow.
+ */
+@supports (font: -apple-system-body) {
+  .atlas-century__box > .fr {
+    filter: none;
+  }
+}
+
 .atlas-century__box[data-closing='true'] {
   pointer-events: none;
   animation-name: atlas-century-out;
@@ -377,6 +390,13 @@
 .atlas-century__list:focus-visible {
   outline: 2px solid var(--atlas-ink);
   outline-offset: 2px;
+}
+
+/* The name given the focus back after a pointer's click wears no ring (ATLAS-646, `CenturySelector/utils/quietFocus`):
+   Safari drew it on any focus given by the code. The focus is there all the same, and the ring is back at the first
+   key. */
+.atlas-century__name[data-quiet-focus]:focus-visible {
+  outline: none;
 }
 
 /* Read by a screen reader, hidden on screen — the classic clip, so the element keeps its place in the page. */
