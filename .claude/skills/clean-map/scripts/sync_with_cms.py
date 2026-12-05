@@ -9,6 +9,9 @@ when it exists — the two must be equal before).
    when none is sourced): the suzerain's territory, or — when that territory is not drawn — the first drawn territory
    above it, following the links up (the kingdom of Germany between Bremen and the Empire). A country the base calls
    sovereign at the year (its title's « souverain » box, or a link « ne répond à personne ») gets no suzerain.
+   When several titles (holders) of one territory share the year, only the links of the one holding it the longer part
+   of the year are read — counted in months, an unknown month read as the whole year (the dev, 2026-12-05: Normandy in
+   1100, William Rufus January to August, Robert Curthose from September — « anglais la majeure partie de l'année »).
 3. LISTED, never written: several suzerains the base does not settle, a suzerain the map does not draw, a country the
    base says nothing about at the year, a tie that is ambiguous, a cycle. These are corrected in the base, never here.
 
@@ -84,13 +87,33 @@ sovereign = {r[0] for r in db.execute(
     f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year, year))}
 links = collections.defaultdict(list)  # vassal territory → [(suzerain territory or None, sourced)]
 link_ids = collections.defaultdict(set)  # vassal territory → the ids of its links at the year
-for lid, vt, st, answers, n in db.execute(f'''
+
+
+def months_held(sy, sm, ey, em):
+    """How many months of the map's year a title covers: from its start month (January when it starts before the year,
+    or when the month is unknown) to its end month (December when it ends after the year, has no end, or no month)."""
+    first = 1 if sy < year or not sm else sm
+    last = 12 if ey is None or ey > year or not em else em
+    return max(0, last - first + 1)
+
+
+rows = list(db.execute(f'''
     select h.id, tv.territory_id, ts.territory_id, h.answers_to,
       (select count(*) from hierarchy_links_lines l where l._parent_id = h.id
-         and lower(coalesce(l.quotation, '')) not like '%source requise%')
+         and lower(coalesce(l.quotation, '')) not like '%source requise%'),
+      tv.id, tv.date_start_year, tv.date_start_month, tv.date_end_year, tv.date_end_month
     from hierarchy_links h join titles tv on tv.id = h.vassal_id and tv.deleted_at is null
     left join titles ts on ts.id = h.suzerain_id and ts.deleted_at is null
-    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year, year)):
+    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year, year)))
+# The longest holder of the year, per territory: the titles that hold it fewer months are not read.
+held = collections.defaultdict(dict)  # vassal territory → {title id: months of the year}
+for r in rows:
+    held[r[1]][r[5]] = months_held(*r[6:10])
+longest = {vt: max(ts.values()) for vt, ts in held.items()}
+shorter = [(vt, tid) for vt, ts in held.items() for tid, m in ts.items() if m < longest[vt]]
+for lid, vt, st, answers, n, tid, *_ in rows:
+    if held[vt][tid] < longest[vt]:
+        continue
     link_ids[vt].add(lid)
     if answers == 'no-one':
         sovereign.add(vt)
@@ -197,7 +220,10 @@ sections = [('TIED NOW', tied), ('SUZERAIN MOVED (country | was | now)', moved),
             ('SUZERAIN NOT DRAWN — to draw, or to correct in the base', not_drawn),
             ('THE BASE SAYS NOTHING AT THE YEAR — research to do', [(n,) for n in silent]),
             ('AMBIGUOUS TIE', ambiguous), ('STILL UNTIED (no territory in the CMS)', [(n,) for n in untied]),
-            ('CYCLES', cycles)]
+            ('CYCLES', cycles),
+            ('NOT READ — a shorter holder of the year (title | months held)',
+             [(db.execute('select label from titles where id = ?', (tid,)).fetchone()[0], held[vt][tid])
+              for vt, tid in shorter])]
 for title, rows in sections:
     if rows:
         print(f'\n{title} ({len(rows)})')
