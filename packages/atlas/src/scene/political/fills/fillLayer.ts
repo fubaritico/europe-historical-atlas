@@ -116,6 +116,15 @@ export interface FillLayer {
    */
   setDetail: (detail: number) => void
   /**
+   * Add more of the same year's tiles to the layer (ATLAS-638): the tiles in frame are laid first, the others come in
+   * a second lot. Their meshes join the layer's object and wear its material, so every setter reaches them.
+   * @param arrays - the other tiles' fills, sorted by tile, in as many levels of homage as the layer was built with
+   * @returns the meshes added; `null` when the layer was freed meanwhile — nothing is added, the caller says so
+   * @throws when the layer was laid as one run, when the arrays are not sorted by tile, or come in other levels — a
+   *   lot that is not this layer's, a defect
+   */
+  add: (arrays: FillArrays) => Mesh<BufferGeometry, ShaderMaterial>[] | null
+  /**
    * Free the geometry and the material; the texture is the caller's and is left alone. Remove the object
    * from the scene first.
    * @returns nothing
@@ -158,12 +167,10 @@ export function createFillLayer(options: FillLayerOptions): FillLayer {
   })
   // One mesh a tile, or one for the whole when the fills came as one run — after the relief, so the depth it wrote is
   // there to test against.
-  const meshes = (arrays.tileRanges ?? [null]).map((range) => {
-    const mesh = new Mesh(fillGeometry(attributes, index, range), material)
-    mesh.renderOrder = FILL_RENDER_ORDER
-    return mesh
-  })
-  const object = groupOf(meshes)
+  const meshes = tileMeshes(arrays, { attributes, index }, material)
+  // Fills sorted by tile are a group, whatever their count: more tiles may join it (`add`).
+  const object = arrays.tileRanges === undefined ? groupOf(meshes) : groupOf(meshes, true)
+  let freed = false
   // The handle: every setter only writes a uniform, so nothing is rebuilt.
   return {
     object,
@@ -178,12 +185,73 @@ export function createFillLayer(options: FillLayerOptions): FillLayer {
     setDetail(detail: number): void {
       setUniform(material, 'detail', detail, 'fill layer')
     },
+    add(more: FillArrays): Mesh<BufferGeometry, ShaderMaterial>[] | null {
+      if (freed) return null
+      const added = moreTileMeshes(more, { object, material, levels: tints.length })
+      meshes.push(...added)
+      return added
+    },
     dispose(): void {
+      freed = true
       // The meshes share their buffers: freeing each geometry frees them once, the next finds them gone.
       for (const mesh of meshes) mesh.geometry.dispose()
       material.dispose()
     },
   }
+}
+
+/**
+ * The meshes of more tiles of a year, added to its layer's group under its material.
+ * @param more - the other tiles' fills, sorted by tile
+ * @param layer - the layer they join
+ * @param layer.object - what stands for the layer in the scene
+ * @param layer.material - its material
+ * @param layer.levels - how many levels of homage its shader reads
+ * @returns the meshes added
+ * @throws when the layer was laid as one run, when the fills are not sorted by tile, or come in other levels
+ */
+function moreTileMeshes(
+  more: FillArrays,
+  layer: { object: Object3D; material: ShaderMaterial; levels: number }
+): Mesh<BufferGeometry, ShaderMaterial>[] {
+  if (!(layer.object instanceof Group))
+    throw new Error('fill layer: tiles added to fills laid as one run')
+  if (more.tileRanges === undefined)
+    throw new Error('fill layer: the fills added are not sorted by tile')
+  // The shader reads one tint a level: a lot in other levels would be drawn in the wrong colours, or none.
+  if (more.tints.length !== layer.levels)
+    throw new Error(
+      `fill layer: the fills added come in ${String(more.tints.length)} levels, the layer in ${String(layer.levels)}`
+    )
+  const added = tileMeshes(
+    more,
+    { attributes: fillAttributes(more), index: new Uint32BufferAttribute(more.indices, 1) },
+    layer.material
+  )
+  for (const mesh of added) layer.object.add(mesh)
+  return added
+}
+
+/**
+ * One mesh a tile of a lot of fills, or one for the whole when they came as one run — after the relief, so the depth
+ * it wrote is there to test against.
+ * @param arrays - the fills' arrays
+ * @param buffers - their vertex buffers and their index buffer, made once: every mesh of the lot reads the same ones
+ * @param buffers.attributes - the vertex buffers, by name
+ * @param buffers.index - the index buffer
+ * @param material - the layer's material
+ * @returns the meshes
+ */
+function tileMeshes(
+  arrays: FillArrays,
+  buffers: { attributes: Readonly<Record<string, BufferAttribute>>; index: BufferAttribute },
+  material: ShaderMaterial
+): Mesh<BufferGeometry, ShaderMaterial>[] {
+  return (arrays.tileRanges ?? [null]).map((range) => {
+    const mesh = new Mesh(fillGeometry(buffers.attributes, buffers.index, range), material)
+    mesh.renderOrder = FILL_RENDER_ORDER
+    return mesh
+  })
 }
 
 /**
@@ -240,11 +308,12 @@ function fillGeometry(
 /**
  * What stands for the layer in the scene: its one mesh, or a group of its meshes.
  * @param meshes - the layer's meshes
- * @returns the mesh when there is one, a group otherwise
+ * @param always - `true` for a group whatever their count — a layer more meshes may join
+ * @returns the mesh when there is one and no group is asked, a group otherwise
  */
-function groupOf(meshes: readonly Mesh[]): Object3D {
+function groupOf(meshes: readonly Mesh[], always = false): Object3D {
   const [only] = meshes
-  if (only !== undefined && meshes.length === 1) return only
+  if (!always && only !== undefined && meshes.length === 1) return only
   const group = new Group()
   for (const mesh of meshes) group.add(mesh)
   return group

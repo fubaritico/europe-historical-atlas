@@ -19,7 +19,7 @@ import { laySeaNames } from '../decor/seas/mapSeaNameLayer'
 import { createDetailState } from '../detail/detailView'
 import { rebuildEvents } from '../events/mapEventLayer'
 import { rebuildBorders } from '../political/borders/mapBorderLayer'
-import { primeFillArrays, rebuildFills } from '../political/fills/mapFillLayer'
+import { addLaidFills, primeFillArrays, rebuildFills } from '../political/fills/mapFillLayer'
 import { rebuildNames } from '../political/names/mapNameLayer'
 import { primeTribeCut } from '../political/tribes/mapTribeLayer'
 import { groundOf } from '../relief/groundSurface'
@@ -41,6 +41,7 @@ import type { LayerContext, LayerHandles, MapLayersDeps } from './layerContext'
 import type { Ground } from '../../picking/groundPicker'
 import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { CameraPose } from '../events/markers'
+import type { FillLayer } from '../political/fills/fillLayer'
 import type { FillArraysKey, ReliefHeights } from '../political/fills/mapFillLayer'
 import type { MeasuredTribes } from '../political/tribes/mapTribeLayer'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
@@ -228,6 +229,20 @@ export interface MapLayers {
    */
   primeFillArrays: (key: FillArraysKey, arrays: FillArrays) => void
   /**
+   * Lay the year's fills as {@link MapLayers.rebuildFills} does, and hand back their layer when it was built from the
+   * arrays the worker laid — the tiles in frame, to which the rest of the year's tiles will be added (ATLAS-638).
+   * @returns the layer the rest is owed to; `null` when the fills were cut here, whole, or not built at all — the rest
+   *   is then owed to nothing
+   */
+  layPrimedFills: () => FillLayer | null
+  /**
+   * Add the rest of a year's tiles to the layer its first tiles were laid in, wherever that layer is by now.
+   * @param layer - the layer {@link MapLayers.layPrimedFills} handed back
+   * @param arrays - the other tiles' fills
+   * @returns `false` when the layer was freed meanwhile and nothing was added
+   */
+  addFills: (layer: FillLayer, arrays: FillArrays) => boolean
+  /**
    * The relief's height at every grid node, one number a node — what the worker lays the fills on (ATLAS-396) — and the
    * relief they were read from, taken in the same step: fills laid on these heights are this relief's, and no other's,
    * whatever is rebuilt while the worker lays them (reviews QUAL-001, ARCH-001). A copy: the relief keeps its own.
@@ -269,6 +284,11 @@ export interface MapLayers {
    * @returns nothing
    */
   discardYear: () => void
+  /**
+   * Free one year set aside, if it is: its layers are unfinished, it is built again when asked (ATLAS-638).
+   * @param year - the year
+   */
+  forgetYear: (year: number) => void
   /**
    * Send a year set aside to the GPU unseen, so its first showing uploads nothing (ATLAS-396).
    * @param year - the year, aside
@@ -380,6 +400,19 @@ interface ViewportSize {
 }
 
 /**
+ * Fit a year just brought back to the page as it is now: its borders to the window's size, and its events pinned when
+ * it was set aside before the contribution landed (`loadContent` pinned the year shown then).
+ * @param context - the layers and what they read
+ * @param viewport - the window's size, when known
+ */
+function refitRestored(context: LayerContext, viewport: ViewportSize): void {
+  const { handles } = context
+  const { size } = viewport
+  if (size !== null) handles.borders?.setResolution(size.width, size.height)
+  if (handles.events === null) rebuildEvents(context)
+}
+
+/**
  * The years set aside (ATLAS-333): the shelf, and the stamp of the settings and relief the map has now.
  * @param context - the layers and what they read
  * @param viewport - the viewport last told, for borders put back after a resize made while they were aside
@@ -396,6 +429,7 @@ function layerYears(
   | 'yearStamp'
   | 'keepYears'
   | 'discardYear'
+  | 'forgetYear'
   | 'uploadYear'
   | 'primeFillArrays'
   | 'primeTribeCut'
@@ -413,16 +447,14 @@ function layerYears(
     },
     restoreYear(year: number): boolean {
       if (!shelf.restore(year, stamp())) return false
-      const { size } = viewport
-      if (size !== null) handles.borders?.setResolution(size.width, size.height)
-      // Set aside before the contribution landed, a year has no events (`loadContent` pinned the year shown): pinned now.
-      if (handles.events === null) rebuildEvents(context)
+      refitRestored(context, viewport)
       return true
     },
     holdsYear: (year: number): boolean => shelf.holds(year, stamp()),
     yearStamp: stamp,
     keepYears: shelf.keepOnly,
     discardYear: shelf.discard,
+    forgetYear: shelf.forget,
     uploadYear(year: number): void {
       context.uploadUnseen(shelf.objectsOf(year))
     },
@@ -587,6 +619,9 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
       rebuildNames(context)
     },
     ...layerSetters(context),
+    // A year's tiles in frame laid first, the others joining their layer when they come (ATLAS-638).
+    layPrimedFills: () => (rebuildFills(context) === 'laid' ? context.handles.fills : null),
+    addFills: addLaidFills,
     reliefHeights: () => readReliefHeights(context),
     ...years,
     ...lifecycle,

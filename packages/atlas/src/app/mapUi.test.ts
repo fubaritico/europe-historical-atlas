@@ -96,6 +96,40 @@ describe('createMapUi', () => {
     })
   })
 
+  // ATLAS-638, the dev, 2026-12-05: a generated map that is not up to date is told on screen, the map shown all the same.
+  describe('a generated map not up to date', () => {
+    it('tells it over the working map, in the reader’s language, with what to do — and lets the reader close it', () => {
+      const { host, ui, progress } = mount()
+      ui.reportStaleMap(1200)
+      expect(host.querySelector('[role="status"]')?.textContent).toContain(
+        'La carte générée de 1200 n’est pas à jour.'
+      )
+      expect(host.textContent).toContain('Régénérez la carte')
+      expect(host.querySelector('button')).not.toBeNull()
+      // The map works: the bar is not ended, nothing is interrupted.
+      expect([host.querySelector('[role="alert"]'), progress.end.mock.calls.length]).toEqual([
+        null,
+        0,
+      ])
+      ui.dispose()
+    })
+
+    it('says it once for a year told twice', () => {
+      const { host, ui } = mount()
+      ui.reportStaleMap(1200)
+      ui.reportStaleMap(1200)
+      expect(host.querySelectorAll('[role="status"]').length).toBe(1)
+      ui.dispose()
+    })
+
+    it('posts nothing once the app is gone', () => {
+      const { host, ui } = mount(() => true)
+      ui.reportStaleMap(1200)
+      expect(host.querySelector('[role="status"]')).toBeNull()
+      ui.dispose()
+    })
+  })
+
   describe('managed errors', () => {
     it('keeps the console line for whoever is looking at one', () => {
       const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)

@@ -13,8 +13,22 @@ import type { SettledYear } from '@europe-historical-atlas/core/pipeline/settleY
 export interface WorkerCut {
   /** The relief's subdivision. */
   readonly grid: FillGrid
-  /** Its fills laid on the relief, in the settled tints — arrays ready to be wrapped (ATLAS-396). */
+  /**
+   * Its fills laid on the relief, in the settled tints — arrays ready to be wrapped (ATLAS-396): the whole year's, or
+   * the tiles in frame alone when `rest` follows.
+   */
   readonly fillArrays: FillArrays
+  /**
+   * The year's other tiles, still being laid in the worker when the tiles in frame come back (ATLAS-638); `null` for a
+   * year laid whole. A failure is already said in the console: whoever lays the year tells it on screen.
+   */
+  readonly rest: Promise<FillArrays> | null
+  /**
+   * Whether the build's distances by tile were missing or unreadable for this year — the worker measured, and the
+   * reader is told on screen that the generated map is not up to date (the dev, 2026-12-05). `false` for a year laid
+   * whole, which reads no such file.
+   */
+  readonly staleBands: boolean
   /** The relief they were laid on — read with its heights, before the wait (reviews QUAL-001, ARCH-001). */
   readonly relief: object
   /** The tribes' patches, measured in the worker too, with their settings; `null` for a year with no tribe. */

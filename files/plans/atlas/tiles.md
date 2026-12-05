@@ -89,6 +89,17 @@ the map as it is online, and the tiers above it are lighter, never finer.
   No polity measured despite the file, under Node as the build. **The file is what makes it fast**: without it the four
   tiles cost half the whole year, the distances' preparation being the year's. The page's side — which tiles are in
   frame, the two requests, the former date under — is the next point.
+- **The page lays a year it is asked for where the reader looks first** (2026-12-05, `loading/stages/frameFirst`,
+  `yearFills`): the tiles under the camera's footprint (`controls.getFootprint`, `tilesOnGround`) in a first request,
+  the year laid with them; every other tile in a second, which joins the year's fill layer when it comes
+  (`FillLayer.add`) — on screen, or set aside with its year. Tried in a page on the dev server: the map whole, the
+  regions far out of the first frame filled, no error; the page's own measures say the two lots (`cut`, then `rest`).
+  **Not built, and to judge on screen**: until the second lot comes — under a second — the ground out of frame shows
+  the bare relief, not the former date under it (decision 2 below); the year's borders, names and events are laid
+  whole with the first lot, as before. **Not on this path**: a year prepared in the background (laid whole), and a
+  frame that holds every tile — fully out — where the two lots would be one. **A file missing or unreadable never
+  fails the year** (the dev, 2026-12-05): measured, the map shown, the reader told on screen that the generated map
+  is not up to date — a notice for now, the atlas's own window to come.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)

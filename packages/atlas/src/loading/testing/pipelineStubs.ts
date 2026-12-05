@@ -76,8 +76,11 @@ export function fakeLayers(): MapLayers {
     'yearStamp',
     'keepYears',
     'discardYear',
+    'forgetYear',
     'uploadYear',
     'primeFillArrays',
+    'layPrimedFills',
+    'addFills',
     'reliefHeights',
     'primeTribeCut',
   ]
@@ -118,6 +121,7 @@ export function fakeUi(): MapUi {
     progress: { begin: vi.fn(), report: vi.fn(), end: vi.fn() },
     dismissLoadingScreen: vi.fn(),
     reportAssetFailure: vi.fn(),
+    reportStaleMap: vi.fn(),
     dispose: vi.fn(),
   }
 }
@@ -169,6 +173,8 @@ export function fakeAssets(over: Partial<MapAssetSources> = {}): Partial<MapAsse
     bakedOverlaps: { load: () => Promise.resolve(null) },
     // The dev server's: nothing baked, the compute measures the bands (ATLAS-407).
     bakedBands: { load: () => Promise.resolve(null) },
+    // Nothing filed by tile either, and nothing said of it: the tests that lay the frame first hand their own.
+    bakedTileBands: { load: () => Promise.resolve({ kind: 'measured' }) },
     ...over,
   }
 }

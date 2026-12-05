@@ -32,7 +32,7 @@ import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
 import { NO_DEV_TOOLS, mountDevTools } from './devPanel/devTools'
 import { ATLAS_MESSAGES } from './i18n'
-import { bandsSource, fetchAuthoredYears } from './loading/assets'
+import { bandsSource, fetchAuthoredYears, tileBandsSource } from './loading/assets'
 import { readPagePictures } from './loading/loadingPictures'
 import { createMapBuffer } from './loading/mapBuffer'
 import { createMapPipeline } from './loading/mapPipeline'
@@ -62,6 +62,7 @@ import type { MountedInterface } from './ui/mountInterface'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { LocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
+import type { GroundRect } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import type { AtlasStore } from '@europe-historical-atlas/ui/state/atlasStore'
 import type { Camera } from 'three'
 
@@ -281,16 +282,22 @@ function startMap(deps: {
  * The page's pipeline: the map's collaborators, with what only the page gives — its worker, its frame, and the bands'
  * distances from the build on the built site, measured in the worker on the dev server (ATLAS-407).
  * @param deps - the map's collaborators
+ * @param controls - the navigation, asked where the camera looks
+ * @param controls.getFootprint - the camera's footprint on the ground
  * @returns the pipeline
  */
 function pagePipeline(
-  deps: Omit<Parameters<typeof createMapPipeline>[0], 'spawn' | 'afterPaint' | 'assets'>
+  deps: Omit<Parameters<typeof createMapPipeline>[0], 'spawn' | 'afterPaint' | 'assets' | 'frame'>,
+  controls: { getFootprint: () => GroundRect }
 ): ReturnType<typeof createMapPipeline> {
   return createMapPipeline({
     ...deps,
+    // The camera's footprint on the ground: the tiles of a year in frame are laid first (ATLAS-638).
+    frame: () => controls.getFootprint(),
     spawn: () => new ComputeWorker(),
     afterPaint: pageAfterPaint,
-    assets: { bakedBands: bandsSource(!import.meta.env.DEV) },
+    // The distances filed by tile are read alike on the site and on the dev server (ATLAS-638, the dev, 2026-12-05).
+    assets: { bakedBands: bandsSource(!import.meta.env.DEV), bakedTileBands: tileBandsSource() },
   })
 }
 
@@ -385,7 +392,10 @@ function bootstrap(): () => void {
   const translate = createTranslator(ATLAS_MESSAGES, locale)
   const { face, ui } = openScreens({ store, locale: localeStore, translate, isDisposed })
   const layers = createLayers(view, dev, sources, view.uploadUnseen, locale)
-  const pipeline = pagePipeline({ dev, sources, layers, ui, translate, locale, isDisposed })
+  const pipeline = pagePipeline(
+    { dev, sources, layers, ui, translate, locale, isDisposed },
+    view.controls
+  )
   const interaction = createMapInteraction({
     element: canvas,
     picker: createSurfacePicker({ camera: view.camera, target: layers.pickTarget }),
