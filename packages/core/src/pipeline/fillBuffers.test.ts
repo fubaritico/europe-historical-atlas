@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { BAND_STEPS_PER_KM, vertexPrint } from './bakedBands'
+import { bakeYearTileBands, readBakedTileBands } from './bakedTileBands'
 import { layFills } from './fillBuffers'
-import { cutYearFills } from './vassalBands'
+import { cutYearFills, prepareYearFills } from './vassalBands'
 
 const SQUARE = [
   { u: 0.25, v: 0.25 },
@@ -111,6 +112,68 @@ describe('layFills', () => {
 
     it('refuses a tile size that counts nothing', () => {
       expect(() => layFills(request({ tileCells: 0 }))).toThrow(RangeError)
+    })
+
+    // ATLAS-638: the tiles in frame first, the others in a second request.
+    it('lays only the tiles asked: the tiles in two requests hold the whole year’s triangles', () => {
+      const whole = layFills(request({ tileCells: 2 }))
+      const first = layFills(request({ tileCells: 2, tiles: [0, 3] }))
+      const rest = layFills(request({ tileCells: 2, tiles: [1, 2] }))
+      const tilesOf = (arrays: typeof whole): number[] =>
+        (arrays.tileRanges ?? []).map(({ tile }) => tile)
+      expect([tilesOf(first), tilesOf(rest)]).toEqual([
+        [0, 3],
+        [1, 2],
+      ])
+      expect(first.indices.length + rest.indices.length).toBe(whole.indices.length)
+      expect(first.indices.length).toBeLessThan(whole.indices.length)
+    })
+
+    it('lays a tile from the build’s distances for it, and says once what it measured despite them', () => {
+      const tint = { r: 200, g: 40, b: 10 }
+      const banded = request({
+        regions: [{ rings: [SQUARE], banded: true, groups: ['alone', 'alone'] }],
+        band: { bounds: { west: 0, east: 10, south: 40, north: 50 }, reachKm: 40 },
+        tintLevels: [[tint], [tint]],
+      })
+      const year = prepareYearFills(banded.regions, banded.grid, banded.band)
+      const file = readBakedTileBands(bakeYearTileBands(year, 2).slice().buffer, 'bands.tiles.bin')
+      const tiles = [0, 1]
+      const asked = {
+        ...banded,
+        tileCells: 2,
+        tiles,
+        bakedTiles: tiles.map((tile) => file.tile(tile)),
+      }
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const laid = layFills(asked)
+      const quiet = warn.mock.calls.length
+      // The same tiles with their blocks swapped: neither fits its cut, both are measured here, said in one line.
+      layFills({ ...asked, bakedTiles: [...asked.bakedTiles].reverse() })
+      const said = warn.mock.calls.map(([line]) => String(line))
+      warn.mockRestore()
+      expect([laid.bandKm.length, quiet, said.length]).toEqual([2, 0, 1])
+      expect(said[0]).toContain('measured here')
+    })
+
+    it('refuses tiles asked with no tile size', () => {
+      expect(() => layFills(request({ tiles: [0] }))).toThrow('tiles asked with no tile size')
+    })
+
+    it('refuses an empty list of tiles: the caller sends no request instead', () => {
+      expect(() => layFills(request({ tileCells: 2, tiles: [] }))).toThrow(RangeError)
+    })
+
+    it('refuses the distances of some tiles with no tile asked, rather than leave them unread', () => {
+      expect(() => layFills(request({ tileCells: 2, bakedTiles: [null] }))).toThrow(
+        'the distances of some tiles given with no tile asked'
+      )
+    })
+
+    it('refuses tiles asked beside the whole year’s distances, which no tile reads', () => {
+      expect(() => layFills({ ...bakedRequest([6, -9]), tileCells: 2, tiles: [0] })).toThrow(
+        "tiles asked with the whole year's distances"
+      )
     })
   })
 

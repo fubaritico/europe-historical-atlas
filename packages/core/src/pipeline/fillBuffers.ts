@@ -9,6 +9,7 @@
 import { UNMEASURED_BAND_KM } from '../data/vassalBand'
 import { tileGrid } from '../geo/tileGrid'
 
+import { cutFillTiles } from './fillTileCut'
 import { sortFillsByTile } from './fillTileRanges'
 import { planeHeightIn } from './gridDrape'
 import { cutYearFills } from './vassalBands'
@@ -63,6 +64,45 @@ export interface FillLayRequest {
    * after tile, with each tile's run (`FillArrays.tileRanges`). Absent, the fills come as one run, as before the tiles.
    */
   readonly tileCells?: number
+  /**
+   * The tiles to lay, when only a part of the year is wanted (ATLAS-638): those the reader looks at first, the others
+   * in a second request. By their index in the grid of `tileCells`, which must then be given; each once, and at least
+   * one — a caller with no tile to ask sends no request. Absent, the whole year. **Never with `bakedBands`**, the whole
+   * year's distances, which no tile can read: the two together are refused.
+   */
+  readonly tiles?: readonly number[]
+  /**
+   * Each asked tile's distances as the build measured and filed them (`bakedTileBands`), in the order of `tiles`;
+   * `null` for a tile the build found empty. Absent where nothing is baked, and the worker measures. **Only with
+   * `tiles`**: given for a whole year, it is refused rather than left unread.
+   */
+  readonly bakedTiles?: readonly (BakedBands | null)[]
+}
+
+/**
+ * A year's fills cut for the tiles a request asks.
+ * @param request - the request, its tiles asked
+ * @param tiles - those tiles
+ * @returns one fill per region for those tiles
+ * @throws when the request names tiles and no tile size, or tiles and the whole year's distances — defects of the
+ *   caller; and what `cutFillTiles` throws — no tile, a tile twice, a tile off the grid, blocks that do not match
+ */
+function cutAskedTiles(request: FillLayRequest, tiles: readonly number[]): IndexedFill[] {
+  const { regions, grid, band, tileCells, bakedTiles } = request
+  if (tileCells === undefined) throw new Error('fill layer: tiles asked with no tile size')
+  if (request.bakedBands !== undefined)
+    throw new Error("fill layer: tiles asked with the whole year's distances, which no tile reads")
+  const cut = cutFillTiles(regions, grid, band, {
+    grid: tileGrid(grid, tileCells),
+    tiles,
+    ...(bakedTiles === undefined ? {} : { baked: bakedTiles }),
+  })
+  // Said once a request, never once a tile — the whole cut's own words (`cutYearFills`, CORE-412).
+  if (cut.measuredDespiteBuild > 0)
+    console.warn(
+      `[atlas] bands: ${String(cut.measuredDespiteBuild)} fills of ${String(tiles.length)} tiles measured here — their cut differs from the build's by a rounding`
+    )
+  return cut.fills
 }
 
 /**
@@ -71,12 +111,20 @@ export interface FillLayRequest {
  * the worker (ATLAS-396, ATLAS-398).
  * @param request - the outlines, the grid, the tints, the band and the relief's heights
  * @returns the fills' arrays, ready to be wrapped in buffers
- * @throws what {@link fillBuffers} throws — tints or band depths the cut does not agree with, a defect; and, sorted by
- *   tile, what `tileGrid` and `sortFillsByTile` throw — a tile size that counts nothing, a triangle off the map
+ * @throws what {@link fillBuffers} throws — tints or band depths the cut does not agree with, a defect; sorted by
+ *   tile, what `tileGrid` and `sortFillsByTile` throw — a tile size that counts nothing, a triangle off the map; and,
+ *   asked some tiles only, what `cutAskedTiles` throws — no tile, a tile twice or off the grid, no tile size, the
+ *   whole year's distances beside them; and when the distances of some tiles come with no tile asked
  */
 export function layFills(request: FillLayRequest): FillArrays {
   const { regions, grid, tintLevels, bandDepths, band, heights, worldWidth, worldDepth } = request
-  const fills = cutYearFills(regions, grid, band, request.bakedBands ?? null)
+  // A whole year handed the distances of some tiles would lay none of them and say nothing: refused.
+  if (request.tiles === undefined && request.bakedTiles !== undefined)
+    throw new Error('fill layer: the distances of some tiles given with no tile asked')
+  const fills =
+    request.tiles === undefined
+      ? cutYearFills(regions, grid, band, request.bakedBands ?? null)
+      : cutAskedTiles(request, request.tiles)
   // One height a node: the heights are their own buffer, not a mesh's positions.
   const nodes = { array: heights, stride: 1, offset: 0 }
   const arrays = fillBuffers({ fills, tintLevels, bandDepths, grid, nodes, worldWidth, worldDepth })
