@@ -30,5 +30,7 @@
   "yearBordersLoss": "Borders show in their derived style: the strokes set by hand are lost.",
   "assetNotice": "{failed}. {loss}",
   "unexpectedError": "An unexpected error occurred. The map may be incomplete.",
-  "dismiss": "Close"
+  "dismiss": "Close",
+  "staleMap": "The generated map of {year} is not up to date.",
+  "staleMapDetail": "It has just been computed on the spot, which takes longer. Generate the map again for it to open without waiting."
 }

@@ -21,6 +21,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `assetNotice` — A failure's headline: what failed, then what it costs.
  * - `unexpectedError` — The headline of an error nothing anticipated.
  * - `dismiss` — The accessible name of a notice's close button.
+ * - `staleMap` — A year's generated map is not up to date (ATLAS-638); `year` is given as text.
+ * - `staleMapDetail` — What that means and what to do: computed on the spot, generate the map again.
  */
 export type AtlasMessageKey = keyof typeof en
 

@@ -107,6 +107,12 @@ export interface YearShelf {
    */
   keepOnly: (years: readonly number[]) => void
   /**
+   * Free one year set aside, if it is — a year whose layers turned out unfinished (ATLAS-638: the tiles out of frame
+   * that could not be laid), so that it is built again when asked rather than brought back with holes.
+   * @param year - the year
+   */
+  forget: (year: number) => void
+  /**
    * Free the year layers on screen, whatever is there, and empty the year's sources — a map half laid in the background
    * and failing, taken off before the one shown is put back (review ARCH-004).
    */
@@ -359,6 +365,8 @@ export function createYearShelf(deps: YearShelfDeps): YearShelf {
     keepOnly(years) {
       for (const year of [...shelf.keys()]) if (!years.includes(year)) freeShelved(shelf, year)
     },
+
+    forget: freeShelved.bind(null, shelf),
 
     discard() {
       takeSources(sources)

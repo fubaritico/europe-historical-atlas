@@ -40,6 +40,14 @@ export interface MapUi {
    * @returns nothing
    */
   reportAssetFailure: (asset: AssetKind, error: unknown) => void
+  /**
+   * Tell the reader that a year's generated map is not up to date (the dev, 2026-12-05, ATLAS-638): the files computed
+   * ahead for it are missing or older than the map, so it was computed on the spot — the map is whole and right, only
+   * slower to come. Told alike on the site and on the dev server; the console line is the caller's.
+   * @param year - the year
+   * @returns nothing
+   */
+  reportStaleMap: (year: number) => void
   /** Unmount everything. */
   dispose: () => void
 }
@@ -102,6 +110,15 @@ export function createMapUi(options: MapUiOptions): MapUi {
       // lands on it. Taking it down would reveal an empty canvas and call that an improvement.
       if (notice.severity !== 'blocking') return
       progress.end()
+    },
+    reportStaleMap(year: number): void {
+      if (options.isDisposed()) return
+      // The map is whole and works: a notice the reader closes, never one that holds the screen.
+      notices.show({
+        severity: 'degraded',
+        title: translate('staleMap', { year: String(year) }),
+        detail: translate('staleMapDetail'),
+      })
     },
     dispose(): void {
       notices.dispose()

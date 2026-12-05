@@ -46,6 +46,20 @@ function tiledArrays(): FillArrays {
   }
 }
 
+/**
+ * Two more tiles' fills, as a second lot.
+ * @returns the arrays, sorted by tile
+ */
+function moreTiles(): FillArrays {
+  return {
+    ...tiledArrays(),
+    tileRanges: [
+      { tile: 7, start: 0, count: 3, sphere: [9, 0, 9, 0.8] },
+      { tile: 8, start: 3, count: 3, sphere: [12, 0, 12, 0.8] },
+    ],
+  }
+}
+
 describe('createFillLayer', () => {
   describe('happy path', () => {
     it('builds one mesh drawn after the relief, pulled forward in depth to win against it', () => {
@@ -188,14 +202,17 @@ describe('createFillLayer', () => {
       expect(freed).toBe(2)
     })
 
-    it('is its one mesh, with no group, when the fills hold a single tile', () => {
+    // A group even for one tile (ATLAS-638): the tiles out of frame join it when they come.
+    it('is a group of its one mesh when the fills hold a single tile', () => {
       const [range] = tiledArrays().tileRanges ?? []
       const layer = createFillLayer({
         ...options(),
         arrays: { ...tiledArrays(), tileRanges: range === undefined ? [] : [range] },
       })
 
-      expect(layer.meshes).toEqual([layer.object])
+      expect(layer.object).toBeInstanceOf(Group)
+      expect(layer.object.children).toEqual(layer.meshes)
+      expect(layer.meshes.length).toBe(1)
       expect(first(layer).geometry.drawRange).toEqual({ start: 0, count: 3 })
       layer.dispose()
     })
@@ -251,6 +268,56 @@ describe('createFillLayer', () => {
       first(layer).material.addEventListener('dispose', () => (freed += 1))
       layer.dispose()
       expect(freed).toBe(2)
+    })
+  })
+
+  // ATLAS-638: the tiles in frame are laid first, the others join the layer when they come.
+  describe('more tiles', () => {
+    it('adds the other tiles’ meshes to the layer’s group, under its one material', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      const added = layer.add(moreTiles()) ?? []
+      expect([added.length, layer.meshes.length, layer.object.children.length]).toEqual([2, 4, 4])
+      expect(added.every((mesh) => mesh.material === first(layer).material)).toBe(true)
+      // Each new tile is culled by its own ball, as the first ones are.
+      expect(added.map((mesh) => mesh.geometry.boundingSphere?.center.x)).toEqual([9, 12])
+      layer.dispose()
+    })
+
+    it('reaches the added tiles with every setter, and frees them with the layer', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      const [mesh] = layer.add(moreTiles()) ?? []
+      if (mesh === undefined) throw new Error('test: nothing was added')
+      layer.setDetail(0)
+      layer.setLook('multiply', 0.4)
+      expect([
+        mesh.material.uniforms.detail?.value,
+        mesh.material.uniforms.strength?.value,
+      ]).toEqual([0, 0.4])
+      let freed = 0
+      mesh.geometry.addEventListener('dispose', () => freed++)
+      layer.dispose()
+      expect(freed).toBe(1)
+    })
+
+    it('adds nothing, and says so, once the layer was freed', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      layer.dispose()
+      expect([layer.add(moreTiles()), layer.meshes.length]).toEqual([null, 2])
+    })
+
+    it('refuses a lot that is not this layer’s: not sorted by tile, or in other levels of homage', () => {
+      const layer = createFillLayer({ ...options(), arrays: tiledArrays() })
+      const { tileRanges: _ranges, ...oneRun } = moreTiles()
+      const twoLevels = { ...moreTiles(), tints: [new Uint8Array(24), new Uint8Array(24)] }
+      expect(() => layer.add(oneRun)).toThrow('not sorted by tile')
+      expect(() => layer.add(twoLevels)).toThrow('come in 2 levels, the layer in 1')
+      layer.dispose()
+    })
+
+    it('refuses tiles added to fills laid as one run', () => {
+      const layer = createFillLayer(options())
+      expect(() => layer.add(moreTiles())).toThrow('laid as one run')
+      layer.dispose()
     })
   })
 })

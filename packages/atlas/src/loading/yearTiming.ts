@@ -19,6 +19,7 @@ export type YearStep =
   | 'fetch'
   | 'prepare'
   | 'cut'
+  | 'rest'
   | 'tribes'
   | 'settle'
   | 'fills'

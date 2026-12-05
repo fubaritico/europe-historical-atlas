@@ -30,5 +30,7 @@
   "yearBordersLoss": "Les frontières s’affichent avec leur style déduit : les traits posés à la main sont perdus.",
   "assetNotice": "{failed}. {loss}",
   "unexpectedError": "Une erreur inattendue s’est produite. La carte peut être incomplète.",
-  "dismiss": "Fermer"
+  "dismiss": "Fermer",
+  "staleMap": "La carte générée de {year} n’est pas à jour.",
+  "staleMapDetail": "Elle vient d’être calculée sur place, ce qui est plus long. Régénérez la carte pour qu’elle s’ouvre sans attendre."
 }

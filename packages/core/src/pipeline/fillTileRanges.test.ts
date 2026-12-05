@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { tileGrid } from '../geo/tileGrid'
 
-import { sortFillsByTile } from './fillTileRanges'
+import { sortFillsByTile, tilesOnGround } from './fillTileRanges'
 
 /** A plane 8 units wide and 4 deep over a grid of 8 × 4 cells: a cell is one unit, `x = ix − 4`, `z = iy − 2`. */
 const PLANE = { worldWidth: 8, worldDepth: 4 }
@@ -164,4 +164,59 @@ describe('sortFillsByTile', () => {
       expect(Array.from(sorted.indices)).toEqual([0, 1, 2])
     })
   })
+})
+
+// ATLAS-638: the tiles in frame, from the camera's footprint on the ground.
+describe('tilesOnGround', () => {
+  /** A plane of 20 by 10 world units over 8 × 4 cells, in tiles of two cells: four tiles across, two down. */
+  const GROUND = { worldWidth: 20, worldDepth: 10 }
+  const GROUND_TILES = tileGrid({ segX: 8, segY: 4 }, 2)
+
+  describe('happy path', () => {
+    it('gives the tiles under a rectangle of the ground, row by row', () => {
+      // West half of the plane, its whole depth: columns 0 and 1 of both rows.
+      expect(
+        tilesOnGround({ minX: -10, maxX: -0.1, minZ: -5, maxZ: 5 }, GROUND, GROUND_TILES)
+      ).toEqual([0, 1, 4, 5])
+    })
+  })
+
+  describe('variants', () => {
+    it('gives the one tile a small rectangle stands in', () => {
+      // 7.5 east of the middle, 2.5 south: the last column, the bottom row.
+      expect(tilesOnGround({ minX: 7, maxX: 8, minZ: 2, maxZ: 3 }, GROUND, GROUND_TILES)).toEqual([
+        7,
+      ])
+    })
+
+    it('sorts a point of the plane into the very tile its triangle is sorted into', () => {
+      // A triangle around (6, 0, −3) — the same reading of the plane, here and in `sortFillsByTile`.
+      const positions = new Float32Array([5.9, 0, -3.1, 6.1, 0, -3.1, 6, 0, -2.9])
+      const { ranges } = sortFillsByTile(
+        { positions, indices: new Uint32Array([0, 1, 2]) },
+        GROUND,
+        GROUND_TILES
+      )
+      expect(
+        tilesOnGround({ minX: 5.9, maxX: 6.1, minZ: -3.1, maxZ: -2.9 }, GROUND, GROUND_TILES)
+      ).toEqual(ranges.map(({ tile }) => tile))
+    })
+  })
+
+  describe('edge cases', () => {
+    it('keeps the part of a rectangle that is on the map, and gives none for one wholly off it', () => {
+      expect([
+        tilesOnGround({ minX: -50, maxX: -3, minZ: -50, maxZ: -3 }, GROUND, GROUND_TILES),
+        tilesOnGround({ minX: 11, maxX: 30, minZ: -5, maxZ: 5 }, GROUND, GROUND_TILES),
+      ]).toEqual([[0, 1], []])
+    })
+
+    it('gives every tile for a footprint wider than the map', () => {
+      expect(
+        tilesOnGround({ minX: -99, maxX: 99, minZ: -99, maxZ: 99 }, GROUND, GROUND_TILES)
+      ).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    })
+  })
+
+  // L3, L4: N/A — nothing is handled: a rectangle off the map touches no tile, which is the answer.
 })

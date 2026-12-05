@@ -138,6 +138,23 @@ describe('createYearShelf', () => {
       )
       expect([shelf.holds(1000, 's'), shelf.holds(1100, 's')]).toEqual([false, true])
     })
+
+    // ATLAS-638: a year whose tiles out of frame could not be laid is built again, never brought back with holes.
+    it('forgets one year set aside, freeing its layers, and leaves the others', () => {
+      const { shelf, draw } = map(3)
+      const unfinished = draw(1000)
+      shelf.shelve(1000, 's')
+      const whole = draw(1100)
+      shelf.shelve(1100, 's')
+      shelf.forget(1000)
+      // A year that is not aside is nobody's to forget: nothing moves.
+      shelf.forget(1500)
+      expect([
+        unfinished.fills.dispose.mock.calls.length,
+        whole.fills.dispose.mock.calls.length,
+      ]).toEqual([1, 0])
+      expect([shelf.holds(1000, 's'), shelf.holds(1100, 's')]).toEqual([false, true])
+    })
   })
 
   describe('managed errors', () => {

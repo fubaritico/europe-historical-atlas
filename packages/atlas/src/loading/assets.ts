@@ -15,10 +15,12 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 import { MEASURED_BANDS, createFetchBakedBandsSource } from './bakedBandsSource'
 import { createFetchBakedNamesSource } from './bakedNamesSource'
 import { createFetchBakedOverlapsSource } from './bakedOverlapsSource'
+import { MEASURED_TILE_BANDS, createFetchBakedTileBandsSource } from './bakedTileBandsSource'
 
 import type { BakedBandsSource } from './bakedBandsSource'
 import type { BakedNamesSource } from './bakedNamesSource'
 import type { BakedOverlapsSource } from './bakedOverlapsSource'
+import type { BakedTileBandsSource } from './bakedTileBandsSource'
 import type { ContentSource } from '@europe-historical-atlas/core/data/contentSource'
 import type { HeightmapSource } from '@europe-historical-atlas/core/data/heightmap'
 import type { LandMaskSource } from '@europe-historical-atlas/core/data/landMask'
@@ -70,6 +72,11 @@ export interface MapAssetSources {
   bakedOverlaps: BakedOverlapsSource
   /** Each year's band distances measured at the build (ATLAS-407) — read on the built site, none on the dev server. */
   bakedBands: BakedBandsSource
+  /**
+   * Each year's band distances filed by tile (ATLAS-638), read alike on the site and on the dev server — what lays the
+   * tiles in frame first. A missing file never fails the year (`bakedTileBandsSource`).
+   */
+  bakedTileBands: BakedTileBandsSource
 }
 
 /**
@@ -97,7 +104,18 @@ export function createFetchAssets(): MapAssetSources {
     bakedOverlaps: createFetchBakedOverlapsSource(ASSET_URLS.years),
     // None by default — the dev server's and the tests' — the built site's chosen by the composition root (`bandsSource`).
     bakedBands: MEASURED_BANDS,
+    // None by default either: the composition root hands the real one (`tileBandsSource`), the tests their own.
+    bakedTileBands: MEASURED_TILE_BANDS,
   }
+}
+
+/**
+ * Where the band distances filed by tile come from (ATLAS-638): the files under the years' folder, on the built site
+ * and on the dev server alike (the dev, 2026-12-05).
+ * @returns the source
+ */
+export function tileBandsSource(): BakedTileBandsSource {
+  return createFetchBakedTileBandsSource(ASSET_URLS.years)
 }
 
 /**

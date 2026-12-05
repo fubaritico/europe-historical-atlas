@@ -425,6 +425,95 @@ describe('createMapPipeline', () => {
       expect(arrays.tileRanges?.length).toBeGreaterThan(0)
     })
 
+    // ATLAS-638: a year the reader waits for is laid where they look first — two requests to the worker, the tiles
+    // under the camera's footprint, then the others, which join the layer the first were laid in.
+    describe('the tiles in frame first', () => {
+      /** A footprint in the middle of the map, a part of it only. */
+      const MIDDLE = { minX: -1, maxX: 1, minZ: -1, maxZ: 1 }
+
+      it('asks the worker the tiles in frame, lays the year with them, then adds the others to that layer', async () => {
+        const lay = vi.spyOn(fillBuffersModule, 'layFills')
+        const { deps, pipeline } = build({
+          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
+          frame: () => MIDDLE,
+        })
+        const layer = { name: 'the layer laid' }
+        asMock(deps.layers.layPrimedFills).mockImplementation(() => layer)
+        asMock(deps.layers.addFills).mockImplementation(() => true)
+        await pipeline.start()
+        await flush()
+
+        const [first, rest] = lay.mock.calls.map(([request]) => request.tiles ?? [])
+        if (first === undefined || rest === undefined)
+          throw new Error('test: two lots were not asked')
+        // Two lots that share no tile and hold them all, the frame's the smaller.
+        expect(first.length).toBeGreaterThan(0)
+        expect(first.length).toBeLessThan(rest.length)
+        expect(new Set([...first, ...rest]).size).toBe(first.length + rest.length)
+        // The year is laid from the first lot; the second joins the very layer it gave.
+        const [, primed] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [unknown, object]
+        const [joined, added] = asMock(deps.layers.addFills).mock.calls[0] as [object, object]
+        expect(primed).toBe(lay.mock.results[0]?.value)
+        expect([joined, added]).toEqual([layer, lay.mock.results[1]?.value])
+        expect(asMock(deps.layers.rebuildFills)).not.toHaveBeenCalled()
+      })
+
+      it('lays the year whole, in one request, when the host hands no camera', async () => {
+        const lay = vi.spyOn(fillBuffersModule, 'layFills')
+        const { deps, pipeline } = build({
+          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
+        })
+        await pipeline.start()
+        await flush()
+        expect(lay.mock.calls.map(([request]) => request.tiles)).toEqual([undefined])
+        expect(asMock(deps.layers.layPrimedFills)).not.toHaveBeenCalled()
+        expect(asMock(deps.layers.rebuildFills)).toHaveBeenCalled()
+      })
+
+      // The dev, 2026-12-05: a file missing never fails the year — the map is laid, and the reader told on screen.
+      it('lays the year all the same and tells the reader when its distances by tile are missing', async () => {
+        vi.spyOn(fillBuffersModule, 'layFills')
+        const { deps, pipeline } = build({
+          assets: fakeAssets({
+            regions: { load: () => Promise.resolve(AUTHORED_YEAR) },
+            bakedTileBands: { load: () => Promise.resolve({ kind: 'stale', why: 'missing' }) },
+          }),
+          frame: () => MIDDLE,
+        })
+        asMock(deps.layers.layPrimedFills).mockImplementation(() => ({ name: 'laid' }))
+        asMock(deps.layers.addFills).mockImplementation(() => true)
+        await pipeline.start()
+        await flush()
+        expect(asMock(deps.ui.reportStaleMap).mock.calls).toEqual([[AUTHORED_YEAR.year]])
+        expect(asMock(deps.ui.reportAssetFailure)).not.toHaveBeenCalled()
+        expect(asMock(deps.layers.addFills)).toHaveBeenCalledTimes(1)
+      })
+
+      it('says nothing of a stale map where the composition measures every year', async () => {
+        const { deps, pipeline } = build({
+          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
+          frame: () => MIDDLE,
+        })
+        asMock(deps.layers.layPrimedFills).mockImplementation(() => ({ name: 'laid' }))
+        await pipeline.start()
+        await flush()
+        expect(asMock(deps.ui.reportStaleMap)).not.toHaveBeenCalled()
+      })
+
+      it('owes the other tiles to nothing when the fills were cut here, whole', async () => {
+        vi.spyOn(fillBuffersModule, 'layFills')
+        const { deps, pipeline } = build({
+          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
+          frame: () => MIDDLE,
+        })
+        // The layers built the fills from a cut of their own: no layer to add to.
+        asMock(deps.layers.layPrimedFills).mockImplementation(() => null)
+        await pipeline.start()
+        await flush()
+        expect(asMock(deps.layers.addFills)).not.toHaveBeenCalled()
+      })
+    })
+
     // ATLAS-399, review QUAL-001: the build's file read on the page reaches the settling, which takes it under the key.
     it('hands the build’s overlaps of the year to the settling, which takes them rather than computing', async () => {
       const authored = AUTHORED_YEAR.authored

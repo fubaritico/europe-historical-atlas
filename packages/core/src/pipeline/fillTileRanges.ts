@@ -8,7 +8,7 @@
  * tile, named by its centroid.
  */
 
-import { tileCount, tileOfCell } from '../geo/tileGrid'
+import { tileCount, tileOfCell, tilesInBox } from '../geo/tileGrid'
 
 import type { TileGrid } from '../geo/tileGrid'
 
@@ -38,6 +38,38 @@ export interface FillPlane {
   readonly worldWidth: number
   /** World-space depth of the map plane on Z. */
   readonly worldDepth: number
+}
+
+/** A rectangle of the ground, in the fills' own space — a camera's footprint. */
+export interface GroundRect {
+  /** Its west side, on X. */
+  readonly minX: number
+  /** Its east side, on X. */
+  readonly maxX: number
+  /** Its north side, on Z — north faces −Z. */
+  readonly minZ: number
+  /** Its south side, on Z. */
+  readonly maxZ: number
+}
+
+/**
+ * The tiles a rectangle of the ground touches — those in frame, given the camera's footprint (ATLAS-638). The same
+ * reading of the plane as the fills' triangles (`tilesOfTriangles`): a point of the plane stands in the same cell
+ * here and there, so a tile said in frame is the tile its triangles are sorted into.
+ * @param rect - the rectangle, in world space; the part of it off the map touches no tile
+ * @param plane - the plane the fills lie on
+ * @param tiles - the tile grid
+ * @returns the tiles' indices, row by row; none for a rectangle wholly off the map
+ */
+export function tilesOnGround(rect: GroundRect, plane: FillPlane, tiles: TileGrid): number[] {
+  const column = (x: number): number => (x / plane.worldWidth + 0.5) * tiles.segX
+  const row = (z: number): number => (z / plane.worldDepth + 0.5) * tiles.segY
+  return tilesInBox(tiles, {
+    west: column(rect.minX),
+    east: column(rect.maxX),
+    north: row(rect.minZ),
+    south: row(rect.maxZ),
+  })
 }
 
 /** A tile's box while its triangles are read: the least and the greatest of each axis. */

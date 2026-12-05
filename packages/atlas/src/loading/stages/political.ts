@@ -3,9 +3,7 @@
  */
 
 import { authoredRegionColours } from '@europe-historical-atlas/core/data/polityColours'
-import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineCompute'
-import { vassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
 import { paintsExactFills, yearPaintsExactFills } from '../../scene/political/paintsExactFills'
@@ -13,7 +11,6 @@ import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
 import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
 import { WORLD_WIDTH } from '../../scene/world'
 import { politicalPalette } from '../../tunables/params'
-import { bandsOnGrid } from '../bakedBandsSource'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
 import { AheadReadFailure } from '../workerCut'
 import { workerSteps } from '../workerSteps'
@@ -21,8 +18,10 @@ import { installSettledYear, settleYearBorders } from '../yearBorders'
 import { startStep, timedStep } from '../yearTiming'
 
 import { bakedOverlapsFor, sayStaleOverlaps } from './bakedOverlaps'
+import { joinRest } from './frameFirst'
 import { rebuildYearNames } from './names'
 import { rebuildTexture } from './texture'
+import { laidLots } from './yearFills'
 
 import type { MeasuredTribes } from '../../scene/political/tribes/mapTribeLayer'
 import type { DevState } from '../../tunables/devState'
@@ -30,8 +29,6 @@ import type { PipelineContext } from '../pipelineContext'
 import type { AheadYear, WorkerCut } from '../workerCut'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
-import type { BakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
-import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type {
   MapCompute,
@@ -39,7 +36,6 @@ import type {
   ProgressReport,
 } from '@europe-historical-atlas/core/pipeline/mapCompute'
 import type { SettledYear } from '@europe-historical-atlas/core/pipeline/settleYear'
-import type { VassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 
 /**
  * How drawing a year divides the share of the bar it is given. Measured rather than chosen: the fetch is a local file,
@@ -162,7 +158,9 @@ async function installYear(
   //    screen, so nothing of it is touched before them. Done already when the year was computed ahead (ATLAS-396).
   const cut =
     year.cut ??
-    (await timedStep(context.clock, asked, 'prepare', () => prepareYear(context, loaded, report)))
+    (await timedStep(context.clock, asked, 'prepare', () =>
+      prepareYear(context, loaded, report, true)
+    ))
   if (context.isDisposed() || !isCurrent()) return null
   // 4. Lay the year — this thread's own work, held in one block: its step is said and painted first (ATLAS-333).
   report(yearPaintsExactFills(dev, loaded) ? EXACT_SPLIT.cut : POLITICAL_SPLIT.bake, 'borders')
@@ -181,7 +179,7 @@ async function installYear(
   if (cut !== null) primeWorkerCut(context, loaded, cut)
   // The fills and the border lines.
   const endFills = startStep(context.clock, asked, 'fills')
-  layers.rebuildFills()
+  layFills(context, asked, cut)
   endFills()
   const endBorders = startStep(context.clock, asked, 'borders')
   layers.rebuildBorders()
@@ -193,6 +191,27 @@ async function installYear(
   layers.rebuildEvents()
   endEvents()
   return { loaded, restored: false }
+}
+
+/**
+ * Lay a year's fills, and — when the worker laid its tiles in frame first — leave the others to join them as they
+ * come (ATLAS-638): added to the very layer laid here, wherever it is by then, on screen or set aside with its year.
+ * @param context - the pipeline's world
+ * @param year - the year
+ * @param cut - what the worker prepared for it; `null` when it prepared nothing
+ */
+function layFills(context: PipelineContext, year: number, cut: WorkerCut | null): void {
+  const { layers, ui } = context
+  const rest = cut?.rest ?? null
+  if (cut === null || rest === null) {
+    layers.rebuildFills()
+    return
+  }
+  const layer = layers.layPrimedFills()
+  // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid.
+  if (cut.staleBands) ui.reportStaleMap(year)
+  // Cut here, whole — the arrays were not this year's any more — or no layer at all: the rest is owed to nothing.
+  if (layer !== null) joinRest(context, year, layer, rest)
 }
 
 /**
@@ -250,9 +269,15 @@ export function primeWorkerCut(context: PipelineContext, loaded: RegionSet, cut:
  * re-baked with its colours, in the share's bake slice — unless the fills paint the year and the bare terrain they lie
  * on is already on the relief, which that bake would give back pixel for pixel — and, for a year the fills paint, its
  * polities cut on the relief's grid in the worker, so laying them cuts nothing here.
+ *
+ * **The tiles in frame first** (ATLAS-638), for a year the reader waits for: its fills are asked in two lots — the
+ * tiles under the camera's footprint, which the year is laid with, then the others, which join its layer when they
+ * come (`WorkerCut.rest`) — each from the build's distances filed by tile. A year prepared in the background, nobody
+ * waiting, is laid whole.
  * @param context - the pipeline's world
  * @param loaded - the year's polities
  * @param report - where the bake's progress goes
+ * @param frameFirst - `true` to lay the tiles in frame first — a year the reader asked for
  * @returns the worker's cut, or `null` when the texture carries the year or no relief is in yet — the fills then cut,
  *   or say what they wait for, as they always did
  * @throws what the bake or the cut throws — the caller tells it as the year's failure
@@ -260,7 +285,8 @@ export function primeWorkerCut(context: PipelineContext, loaded: RegionSet, cut:
 export async function prepareYear(
   context: PipelineContext,
   loaded: RegionSet,
-  report: ProgressReport
+  report: ProgressReport,
+  frameFirst = false
 ): Promise<WorkerCut | null> {
   const { dev, sources } = context
   const exact = yearPaintsExactFills(dev, loaded)
@@ -285,31 +311,24 @@ export async function prepareYear(
   const steps = workerSteps(report, { from: EXACT_SPLIT.fetch, to: EXACT_SPLIT.cut })
   steps.overlaps()
   const settling = settleInWorker(context, loaded, authored)
-  // The bands' distances measured ahead, fetched beside the settling: the build's on the built site, where a file that
-  // does not arrive fails the year (ATLAS-407); on the dev server, those of a year baked ahead (ATLAS-598) — none, or
-  // some measured on another grid than the panel's, and the worker measures.
-  const bands = context.assets.bakedBands
-    .load(loaded.year)
-    .then((baked) => bandsOnGrid(baked, grid, loaded.year))
   const { heights } = read
   const relief = { grid, heights, worldDepth: meshWorldDepth(heightmap.meta, WORLD_WIDTH) }
-  const [, fillArrays, settled, tribes] = await Promise.all([
+  const [, fills, settled, tribes] = await Promise.all([
     bake,
     // Each polity measured for its band beside its cut (ATLAS-398), off this thread like it — or its distances laid.
-    Promise.all([settling, bands])
-      .then(([year, baked]) => {
-        steps.cut()
-        const cut = vassalBandCut(loaded.regions, authored.year.registry.polities, bounds)
-        return layYearFills(context, loaded, { year, cut, baked }, relief)
-      })
-      .then(steps.cutDone),
+    laidLots(
+      context,
+      loaded,
+      { settling, relief, frameFirst, bounds, polities: authored.year.registry.polities },
+      steps
+    ),
     settling,
     // The tribes the settling coloured, measured once it has.
     settling
       .then((year) => measureTribes(context, loaded, year.tribes, { bounds, grid }))
       .then(steps.tribesDone),
   ])
-  return { grid, fillArrays, relief: read.relief, tribes, settled }
+  return { grid, ...fills, relief: read.relief, tribes, settled }
 }
 
 /**
@@ -338,42 +357,6 @@ async function settleInWorker(
   )
   sayStaleOverlaps(loaded.year, baked, settled)
   return settled
-}
-
-/**
- * A year's fills laid in the worker, in the tints its settling gave and each vassal measured for its band, so the page
- * only wraps their arrays (ATLAS-396, ATLAS-398).
- * @param context - the pipeline's world
- * @param loaded - the authored year
- * @param settled - the year as the worker settled it, and its regions as the band cuts them
- * @param settled.year - the settled year: its tints and its band depths
- * @param settled.cut - the regions flagged for the band, and the band's frame and reach
- * @param settled.baked - the distances the build measured, laid instead of measuring; `null` on the dev server
- * @param relief - the relief they are laid on
- * @param relief.grid - its subdivision
- * @param relief.heights - its height at every node
- * @param relief.worldDepth - the map plane's depth on Z
- * @returns the fills' arrays
- */
-function layYearFills(
-  context: PipelineContext,
-  loaded: RegionSet,
-  settled: { year: SettledYear; cut: VassalBandCut; baked: BakedBands | null },
-  relief: { grid: FillGrid; heights: Float32Array; worldDepth: number }
-): Promise<FillArrays> {
-  const { year, cut, baked } = settled
-  return timedStep(context.clock, loaded.year, 'cut', () =>
-    context.box.compute.layFills({
-      regions: cut.regions,
-      tintLevels: year.tintLevels,
-      bandDepths: year.bandDepths,
-      band: cut.band,
-      ...(baked === null ? {} : { bakedBands: baked }),
-      worldWidth: WORLD_WIDTH,
-      tileCells: FILL_TILE_CELLS,
-      ...relief,
-    })
-  )
 }
 
 /**

@@ -16,6 +16,7 @@ import type { DevState } from '../tunables/devState'
 import type { RiverSet } from '@europe-historical-atlas/core/data/riverSource'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
+import type { GroundRect } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import type { MapCompute } from '@europe-historical-atlas/core/pipeline/mapCompute'
 import type { ComputeWorkerHandle } from '@europe-historical-atlas/core/pipeline/workerCompute'
 import type { LatestOnly } from '@europe-historical-atlas/core/utils/latestOnly'
@@ -46,6 +47,13 @@ export interface MapPipelineDeps {
    * @returns once painted
    */
   afterPaint: () => Promise<void>
+  /**
+   * The camera's footprint on the ground, in the map's world space — what tells which tiles of a year are in frame, to
+   * lay them first (ATLAS-638). Absent, or `null` before the camera is placed: a year is laid whole, as before the
+   * tiles. Injected: the camera is the host's.
+   * @returns the footprint, or `null` when there is none yet
+   */
+  frame?: () => GroundRect | null
   /**
    * Whether the app has been torn down.
    * @returns `true` once teardown has run

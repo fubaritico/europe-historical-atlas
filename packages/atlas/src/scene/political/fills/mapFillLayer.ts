@@ -15,6 +15,7 @@ import { rebuildTribes } from '../tribes/mapTribeLayer'
 
 import { createFillLayer } from './fillLayer'
 
+import type { FillLayer } from './fillLayer'
 import type { LayerContext } from '../../layers/layerContext'
 import type { Region } from '@europe-historical-atlas/core/data/regionSource'
 import type { AuthoredYear } from '@europe-historical-atlas/core/data/yearFormat'
@@ -173,9 +174,10 @@ function clearTints(scene: LayerContext['scene'], handles: LayerContext['handles
  * Built against the relief mesh on screen — its subdivision and its very vertex heights — so a new relief
  * asks for new fills; and composited onto the texture on screen, which `setTexture` keeps current.
  * @param context - the layers and what they read
- * @returns nothing
+ * @returns what the layer was built from: `laid`, the arrays the worker laid for this very year; `cut`, a cut made
+ *   here; `none` when no layer was built — the texture carries the colour, or something is not in yet
  */
-export function rebuildFills(context: LayerContext): void {
+export function rebuildFills(context: LayerContext): 'laid' | 'cut' | 'none' {
   // Clear the fills, the tribes and the hatches on screen; the last two are rebuilt with the fills, at the end.
   const { scene, dev, sources, handles } = context
   // The arrays the worker laid, let go by the handles whatever this build does: used now, or never (review QUAL-003).
@@ -183,7 +185,7 @@ export function rebuildFills(context: LayerContext): void {
   handles.fillArrays = null
   clearTints(scene, handles)
   // Nothing to draw when the texture carries the colour.
-  if (!paintsExactFills(dev, sources)) return
+  if (!paintsExactFills(dev, sources)) return 'none'
   // Everything the fills are built from; any of it may still be loading.
   const relief = handles.relief
   const texture = handles.texture
@@ -194,7 +196,7 @@ export function rebuildFills(context: LayerContext): void {
     console.warn(
       `[atlas] exact fills asked for, but ${missingForFills(relief, texture)} is not in yet — the year shows uncoloured until the next rebuild.`
     )
-    return
+    return 'none'
   }
   const { regions, authored, tintLevels, bandDepths, heightmap } = year
   // The relief's own subdivision, and its vertex heights read straight from its mesh.
@@ -233,4 +235,21 @@ export function rebuildFills(context: LayerContext): void {
   // The tribes are laid on the same grid, over the same regions; the overlaps hatched over both.
   rebuildTribes(context, grid, regions)
   rebuildHatches(context, grid)
+  return arrays === null ? 'cut' : 'laid'
+}
+
+/**
+ * Add the rest of a year's tiles to its fill layer (ATLAS-638): the tiles in frame were laid first, the others come
+ * now — wherever the layer is by then, on screen or set aside with its year.
+ * @param layer - the layer the first tiles were laid in
+ * @param arrays - the other tiles' fills, as the worker laid them
+ * @returns `true` when they were added; `false` when the layer was freed meanwhile — rebuilt whole by the panel, or
+ *   its year dropped from the years set aside — and nothing is owed to it any more
+ * @throws what `FillLayer.add` throws — a lot that is not this layer's, a defect
+ */
+export function addLaidFills(layer: FillLayer, arrays: FillArrays): boolean {
+  if (layer.add(arrays) === null) return false
+  // The new tiles' buffers are let go once on the GPU, as the first ones were; the others' are gone already.
+  releaseAfterUpload(layer.object)
+  return true
 }
