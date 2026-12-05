@@ -56,6 +56,11 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   les deux tests suivants tombés avec elle — la frappe du test interrompu continuait dans leur page. **Réglé le 08/11** : le job
   `test` de `validate.yml` lance les paquets un par un (`turbo test --concurrency=1`), comme Sonar ; et le test du CMS colle
   son texte libre au lieu de le taper touche par touche.
+  **Revenu le 05/12, deux sessions commitant en même temps** : le crochet du codeur et celui de l'historien lancés l'un sur
+  l'autre, charge à 115, sept tests de l'atlas hors délai, les deux commits refusés deux fois. **Réglé le même soir** : un
+  verrou dans le crochet (`.husky/commit-lock.sh`) — un seul crochet de commit à la fois sur la machine, l'autre attend et
+  le dit ; un verrou dont le processus est mort est repris. Reste, hors crochet : une suite lancée à la main pendant
+  qu'un crochet tourne, et le plafond des travailleurs de Vitest.
   **Réglé le 09/11 au contrôle avant commit** : `.husky/pre-commit` lance `turbo test --concurrency=1`, comme la CI — trois
   refus de suite sur trois tests différents, verts seuls, la charge à 97 (ATLAS-399). Sa règle le même jour : le contrôle
   complet avant livraison seulement, le paquet touché pendant le travail.
