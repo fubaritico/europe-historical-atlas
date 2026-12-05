@@ -16,29 +16,24 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { gzipSync } from 'node:zlib'
 
 import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
-import { bakedBandsPath } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
-import { bakedTileBandsPath } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
-import { bakedTileFillsPath } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
-import { readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
 
 import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
-import { bakeYearBands, bakeYearBandsByTile, bakeYearFillsByTile } from './bandsBake'
+import { GRID_FILES } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
-import { bakeReadyYear } from './readyBake'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
+import type { GridFile } from './bandsBake'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { BakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 
@@ -63,7 +58,7 @@ export interface YearBakePaths {
  * One of a year's computations: `tiles` is the bands' distances filed by tile, `fills` the fills written ready to lay,
  * by tile, `ready` the year settled and its tribes measured (ATLAS-638).
  */
-export type YearBakeStep = 'names' | 'overlaps' | 'bands' | 'tiles' | 'fills' | 'ready'
+export type YearBakeStep = 'names' | 'overlaps' | GridFile['step']
 
 /** A year's baked files, ready to be written. */
 export interface YearBake {
@@ -188,15 +183,13 @@ export function bakeYear(
     parseHeightmapMeta(metaJson, paths.heightmapMeta),
     paths.segments
   )
-  const frame = { bbox: manifest.bbox, grid: { segX, segY } }
-  const bands = timed('bands', () => gzipSync(bakeYearBands(years, year, frame)))
-  const tiles = timed('tiles', () =>
-    gzipSync(bakeYearBandsByTile(years, year, { ...frame, tileCells: paths.tileCells }))
-  )
-  const fills = timed('fills', () =>
-    bakeYearFillsByTile(years, year, { ...frame, tileCells: paths.tileCells })
-  )
-  const ready = timed('ready', () => bakeReadyYear(paths.publicDir, year, frame))
+  const frame = { bbox: manifest.bbox, grid: { segX, segY }, tileCells: paths.tileCells }
+  // The files cut on the relief's grid, from the one list the build's plugin emits (`GRID_FILES`); the overlaps
+  // computed above are handed on, so the year is settled without computing them twice.
+  const gridFiles = GRID_FILES.map((file) => ({
+    path: file.path(YEARS_FOLDER, year),
+    bytes: timed(file.step, () => file.bake(paths.publicDir, year, frame, { overlaps })),
+  }))
   return {
     year,
     files: [
@@ -208,10 +201,7 @@ export function bakeYear(
         path: bakedOverlapsPath(YEARS_FOLDER, year),
         bytes: text.encode(JSON.stringify(overlaps)),
       },
-      { path: bakedBandsPath(YEARS_FOLDER, year), bytes: bands },
-      { path: bakedTileBandsPath(YEARS_FOLDER, year), bytes: tiles },
-      { path: bakedTileFillsPath(YEARS_FOLDER, year), bytes: fills },
-      { path: readyYearPath(YEARS_FOLDER, year), bytes: ready },
+      ...gridFiles,
     ],
   }
 }

@@ -206,7 +206,7 @@ describe('layFrameFirst', () => {
         { step: 'cut', tiles: [5], bakedTiles: [block(5)] },
         { step: 'rest', tiles: [0, 1], bakedTiles: null },
       ])
-      expect([laid.fillArrays, await laid.rest, laid.staleBands]).toEqual([
+      expect([laid.fillArrays, await laid.rest, laid.staleFiles]).toEqual([
         fills('cut'),
         fills('rest'),
         true,

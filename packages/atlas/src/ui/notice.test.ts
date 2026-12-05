@@ -44,6 +44,24 @@ describe('createNoticeBoard', () => {
   })
 
   describe('variants', () => {
+    // WCAG 3.1.2: the technical half is English whatever the page's language; a sentence of the catalogue is not.
+    it('says a technical detail English, and leaves a translated one in the page’s language', () => {
+      const { host, board } = mount()
+      board.show({ severity: 'degraded', title: 'Un', detail: '/rivers.json : HTTP 404' })
+      board.show({
+        severity: 'degraded',
+        title: 'Deux',
+        detail: 'Régénérez la carte.',
+        detailTranslated: true,
+      })
+      const langs = [...host.querySelectorAll('p')]
+        .filter((p) =>
+          ['/rivers.json : HTTP 404', 'Régénérez la carte.'].includes(p.textContent ?? '')
+        )
+        .map((p) => p.getAttribute('lang'))
+      expect(langs).toEqual(['en', null])
+    })
+
     it('interrupts for a blocking failure and waits for a pause on a degraded one', () => {
       // Getting this the wrong way round either shouts about a missing river or stays silent about a
       // missing map.

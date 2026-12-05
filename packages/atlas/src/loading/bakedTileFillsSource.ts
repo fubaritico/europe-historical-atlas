@@ -18,6 +18,8 @@ import {
 } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
+import { inflateGzip, readGenerated } from './generatedFile'
+
 import type { BakedTileFills } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import type { ReadyTiles } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
@@ -63,19 +65,12 @@ export function createFetchBakedTileFillsSource(
   return {
     async load(year) {
       const url = bakedTileFillsPath(yearsBase, year)
-      try {
-        const response = await fetchFile(url)
-        if (response.status === 404) {
-          console.warn(`[atlas] ${String(year)}: no fills written ahead (${url}) — cut here.`)
-          return { kind: 'stale', why: 'missing' }
-        }
-        if (!response.ok) throw new Error(`HTTP ${String(response.status)}`)
-        return { kind: 'file', fills: readBakedTileFills(await response.arrayBuffer(), url) }
-      } catch (error: unknown) {
-        // Decided by the dev (2026-12-05): never the year's failure — cut here, and told on screen by the pipeline.
-        console.error(`[atlas] ${String(year)}: ${url} could not be read — cut here.`, error)
-        return { kind: 'stale', why: 'unreadable' }
-      }
+      const read = await readGenerated(
+        { url, year, none: 'no fills written ahead', instead: 'cut here' },
+        fetchFile,
+        async (response) => readBakedTileFills(await response.arrayBuffer(), url)
+      )
+      return read.kind === 'file' ? { kind: 'file', fills: read.value } : read
     },
   }
 }
@@ -126,20 +121,6 @@ export function tileFillsOfYear(
 }
 
 /**
- * Inflate a tile's block as the build gzipped it.
- * @param block - the block's bytes; `null` for a tile the build found empty
- * @returns the block inflated, in a buffer of its own; `null` for an empty tile
- * @throws when the bytes are not gzipped, or the browser gives the block no stream
- */
-async function inflated(block: Uint8Array | null): Promise<ArrayBuffer | null> {
-  if (block === null) return null
-  // A copy of the block's bytes: the stream reads a buffer of its own, never the file's.
-  const body = new Response(block.slice()).body
-  if (body === null) throw new Error('a block with no body to inflate')
-  return new Response(body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-}
-
-/**
  * Some tiles of a year's file, inflated, ready to hand to the worker.
  * @param fills - the year's file
  * @param tiles - the tiles to lay
@@ -150,6 +131,12 @@ export async function readyTilesOf(
   fills: BakedTileFills,
   tiles: readonly number[]
 ): Promise<ReadyTiles> {
-  const blocks = await Promise.all(tiles.map((tile) => inflated(fills.block(tile))))
+  const blocks = await Promise.all(
+    tiles.map(async (tile) => {
+      const block = fills.block(tile)
+      // A copy of the block's bytes: the stream reads a buffer of its own, never the file's.
+      return block === null ? null : inflateGzip(block.slice())
+    })
+  )
   return { blocks, banded: fills.banded, levels: fills.levels }
 }

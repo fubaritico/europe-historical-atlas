@@ -30,17 +30,23 @@ import { gzipSync } from 'node:zlib'
 
 import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
-import { bakedBandsPath, encodeBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
+import {
+  BAKED_BANDS_FILE,
+  bakedBandsPath,
+  encodeBakedBands,
+} from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import {
+  BAKED_TILE_BANDS_FILE,
   bakeYearTileBands,
   bakedTileBandsPath,
 } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 import {
+  BAKED_TILE_FILLS_FILE,
   bakeYearTileFills,
   bakedTileFillsPath,
 } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
-import { readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
+import { READY_YEAR_FILE, readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 import {
   cutYearFills,
   prepareYearFills,
@@ -53,6 +59,7 @@ import { bakeReadyYear } from './readyBake'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
+import type { BakedOverlaps } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { VassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 import type { Plugin } from 'vite'
@@ -161,6 +168,88 @@ export function bakeYearFillsByTile(
   })
 }
 
+/** The frame a year's files are cut in: the manifest's frame, the relief's grid and the tiles'. */
+export interface GridFrame {
+  /** The manifest's frame. */
+  readonly bbox: GeoBounds
+  /** The grid the fills are cut on. */
+  readonly grid: FillGrid
+  /** Cells along a tile's side. */
+  readonly tileCells: number
+}
+
+/** One of a year's files cut on the relief's grid or settled against the land. */
+export interface GridFile {
+  /** The step it is timed under by `bake:year`. */
+  readonly step: 'bands' | 'tiles' | 'fills' | 'ready'
+  /** Its name in a year's folder — what the dev server serves it by. */
+  readonly file: string
+  /**
+   * Where it lives under a folder of years.
+   * @param yearsBase - the folder of the years
+   * @param year - the year
+   * @returns its path
+   */
+  readonly path: (yearsBase: string, year: number) => string
+  /** What it is, for the build's log. */
+  readonly what: string
+  /**
+   * Compute it, as the page reads it — gzipped or not, as its reader expects.
+   * @param publicDir - the atlas's public folder
+   * @param year - the year
+   * @param frame - the frame it is cut in
+   * @param shared - what the caller has computed already for this year
+   * @param shared.overlaps - its overlaps
+   * @returns the file's bytes
+   */
+  readonly bake: (
+    publicDir: string,
+    year: number,
+    frame: GridFrame,
+    shared?: { readonly overlaps?: BakedOverlaps }
+  ) => Uint8Array
+}
+
+/**
+ * **The one list of these files** (review ARCH-002, 2026-12-05: the list stood in the site's build, in `bake:year` and
+ * in the dev server, each deciding by itself what is gzipped): the build's plugin emits them, `bake:year` writes
+ * them (`yearBake`), the dev server serves them by their name (`bakedYearsServe`).
+ */
+export const GRID_FILES: readonly GridFile[] = [
+  {
+    step: 'bands',
+    file: BAKED_BANDS_FILE,
+    path: bakedBandsPath,
+    what: 'bands measured at the build',
+    bake: (publicDir, year, frame) =>
+      gzipSync(bakeYearBands(resolve(publicDir, 'years'), year, frame)),
+  },
+  {
+    step: 'tiles',
+    file: BAKED_TILE_BANDS_FILE,
+    path: bakedTileBandsPath,
+    what: 'bands filed by tile',
+    bake: (publicDir, year, frame) =>
+      gzipSync(bakeYearBandsByTile(resolve(publicDir, 'years'), year, frame)),
+  },
+  {
+    step: 'fills',
+    file: BAKED_TILE_FILLS_FILE,
+    path: bakedTileFillsPath,
+    what: 'fills written ready to lay, by tile,',
+    // Each tile is gzipped alone inside: the file is not gzipped again.
+    bake: (publicDir, year, frame) => bakeYearFillsByTile(resolve(publicDir, 'years'), year, frame),
+  },
+  {
+    step: 'ready',
+    file: READY_YEAR_FILE,
+    path: readyYearPath,
+    what: 'year settled and tribes measured',
+    bake: (publicDir, year, frame, shared) =>
+      bakeReadyYear(publicDir, year, frame, shared?.overlaps),
+  },
+]
+
 /**
  * The plugin that writes into the site, at build, every year's files cut on the relief's grid or settled against the
  * land: its bands' distances, whole and by tile, its fills ready to lay, by tile, and the year settled with its
@@ -182,33 +271,10 @@ export function bandsBake(paths: BandsBakePaths): Plugin {
       const { segX, segY } = meshVertexGrid(meta, paths.segments)
       const grid = { segX, segY }
       const frame = { bbox: manifest.bbox, grid, tileCells: paths.tileCells }
-      // Each of a year's files: its path in the site, what it is called in the log, and its bytes.
-      const files = [
-        {
-          path: bakedBandsPath,
-          what: 'bands measured at the build',
-          bake: (year: number) => gzipSync(bakeYearBands(years, year, frame)),
-        },
-        {
-          path: bakedTileBandsPath,
-          what: 'bands filed by tile',
-          bake: (year: number) => gzipSync(bakeYearBandsByTile(years, year, frame)),
-        },
-        {
-          path: bakedTileFillsPath,
-          what: 'fills written ready to lay, by tile,',
-          bake: (year: number) => bakeYearFillsByTile(years, year, frame),
-        },
-        {
-          path: readyYearPath,
-          what: 'year settled and tribes measured',
-          bake: (year: number) => bakeReadyYear(paths.publicDir, year, frame),
-        },
-      ]
       for (const year of manifest.years) {
-        for (const file of files) {
+        for (const file of GRID_FILES) {
           const started = performance.now()
-          const source = file.bake(year)
+          const source = file.bake(paths.publicDir, year, frame)
           this.emitFile({ type: 'asset', fileName: file.path(OUTPUT_YEARS, year), source })
           this.info(
             `${String(year)}: ${file.what} in ${String(Math.round(performance.now() - started))} ms, ${String(Math.round(source.length / 1024))} kB`

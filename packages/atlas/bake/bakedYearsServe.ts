@@ -16,13 +16,10 @@ import { createReadStream, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
-import { BAKED_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { bakedNamesFile } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_FILE } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
-import { BAKED_TILE_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
-import { BAKED_TILE_FILLS_FILE } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
-import { READY_YEAR_FILE } from '@europe-historical-atlas/core/pipeline/readyYear'
 
+import { GRID_FILES } from './bandsBake'
 import { YEARS_FOLDER } from './yearBake'
 
 import type { Plugin } from 'vite'
@@ -43,10 +40,8 @@ const CONTENT_SOURCE = 'content/atlas.json'
 const BAKED_TYPES: Readonly<Record<string, string>> = {
   ...Object.fromEntries([...NAMES_FILES].map((file) => [file, 'application/json'])),
   [BAKED_OVERLAPS_FILE]: 'application/json',
-  [BAKED_BANDS_FILE]: 'application/octet-stream',
-  [BAKED_TILE_BANDS_FILE]: 'application/octet-stream',
-  [BAKED_TILE_FILLS_FILE]: 'application/octet-stream',
-  [READY_YEAR_FILE]: 'application/octet-stream',
+  // The files cut on the relief's grid, from the one list the build emits and `bake:year` writes.
+  ...Object.fromEntries(GRID_FILES.map(({ file }) => [file, 'application/octet-stream'])),
 }
 
 /** What a request for a baked file comes to. */

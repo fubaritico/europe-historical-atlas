@@ -19,6 +19,8 @@ import {
 } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
+import { inflatedBody, readGenerated } from './generatedFile'
+
 import type { BakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
@@ -63,24 +65,12 @@ export function createFetchBakedTileBandsSource(
   return {
     async load(year) {
       const url = bakedTileBandsPath(yearsBase, year)
-      try {
-        const response = await fetchFile(url)
-        if (response.status === 404) {
-          console.warn(`[atlas] ${String(year)}: no bands filed by tile (${url}) — measured here.`)
-          return { kind: 'stale', why: 'missing' }
-        }
-        if (!response.ok) throw new Error(`HTTP ${String(response.status)}`)
-        if (response.body === null) throw new Error('no body')
-        const inflated = response.body.pipeThrough(new DecompressionStream('gzip'))
-        return {
-          kind: 'file',
-          bands: readBakedTileBands(await new Response(inflated).arrayBuffer(), url),
-        }
-      } catch (error: unknown) {
-        // Decided by the dev (2026-12-05): never the year's failure — measured, and told on screen by the pipeline.
-        console.error(`[atlas] ${String(year)}: ${url} could not be read — measured here.`, error)
-        return { kind: 'stale', why: 'unreadable' }
-      }
+      const read = await readGenerated(
+        { url, year, none: 'no bands filed by tile', instead: 'measured here' },
+        fetchFile,
+        async (response) => readBakedTileBands(await inflatedBody(response), url)
+      )
+      return read.kind === 'file' ? { kind: 'file', bands: read.value } : read
     },
   }
 }

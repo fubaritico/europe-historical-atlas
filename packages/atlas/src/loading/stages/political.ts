@@ -217,7 +217,7 @@ function layFills(context: PipelineContext, year: number, cut: WorkerCut | null)
   if (rest === null) layers.rebuildFills()
   // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid — whole
   // or by its tiles in frame alike (review ARCH-001, 2026-12-05: a year laid whole said nothing).
-  if (cut.staleBands) ui.reportStaleMap(year)
+  if (cut.staleFiles) ui.reportStaleMap(year)
   // Cut here, whole — the arrays were not this year's any more — or no layer at all: the rest is owed to nothing.
   if (layer !== null && rest !== null) joinRest(context, year, layer, rest)
 }
@@ -342,8 +342,8 @@ export async function prepareYear(
     prepared,
   ])
   // Told on screen once, whichever generated file was missing (the dev, 2026-12-05).
-  const staleBands = fills.staleBands || stale
-  return { grid, ...fills, staleBands, relief: read.relief, tribes, settled }
+  const staleFiles = fills.staleFiles || stale
+  return { grid, ...fills, staleFiles, relief: read.relief, tribes, settled }
 }
 
 /**

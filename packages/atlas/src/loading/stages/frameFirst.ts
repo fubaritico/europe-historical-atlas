@@ -24,7 +24,7 @@ import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuff
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 
 /** A year's fills as the worker hands them: the lot the year is laid with, and what follows it. */
-export type LaidLots = Pick<WorkerCut, 'fillArrays' | 'rest' | 'staleBands'>
+export type LaidLots = Pick<WorkerCut, 'fillArrays' | 'rest' | 'staleFiles'>
 
 /** One lot of a year's tiles, as it is asked of the worker. */
 export interface TileLot {
@@ -145,7 +145,7 @@ export async function layFrameFirst(
   rest.catch((error: unknown) => {
     console.error(`[atlas] ${String(year)}: its tiles out of frame could not be laid.`, error)
   })
-  return { fillArrays, rest, staleBands: blocks.stale }
+  return { fillArrays, rest, staleFiles: blocks.stale }
 }
 
 /**

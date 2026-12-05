@@ -134,7 +134,7 @@ export function createFetchAssets(): MapAssetSources {
  * on the dev server alike.
  * @returns the source
  */
-export function readyYearSource(): ReadyYearSource {
+export function preparedYearsSource(): ReadyYearSource {
   return createFetchReadyYearSource(ASSET_URLS.years)
 }
 

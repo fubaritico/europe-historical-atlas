@@ -5,12 +5,9 @@
  * context.
  */
 
-import {
-  CLAIM_CUT_REACH_KM,
-  TRIBE_FEATHER_REACH_KM,
-} from '@europe-historical-atlas/core/editor/tribeFeather'
 import { tribePatches } from '@europe-historical-atlas/core/pipeline/tribePatches'
 
+import { tribeCutOf } from '../../../tunables/params'
 import { landTexturesOf, maskOrFallback } from '../../landMask'
 import { releaseAfterUpload } from '../../layers/releaseAfterUpload'
 import { meshNodeHeights, meshWorldDepth } from '../../relief/reliefMesh'
@@ -19,19 +16,14 @@ import { WORLD_WIDTH } from '../../world'
 import { createTribeLayer } from './tribeLayer'
 
 import type { TribeCutKey } from './tribeCutKey'
+import type { TribeCut } from '../../../tunables/params'
 import type { LayerContext } from '../../layers/layerContext'
 import type { Region } from '@europe-historical-atlas/core/data/regionSource'
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePatches'
 
 /** What a tribe's patch is measured with, besides the year's own rings — read from the settings in one place. */
-export interface TribeCutSettings {
-  /** How far a tribe's fade may reach past its outline, in kilometres. */
-  readonly reachKm: number
-  /** How far a polity's ground cuts a spill, in kilometres. */
-  readonly claimReachKm: number
-  /** Whether the colour spills past the outline — the `outset` mode alone. */
-  readonly spill: boolean
+export interface TribeCutSettings extends TribeCut {
   /** The sea level the land is thresholded at, when no mask says where it is. */
   readonly seaLevel: number
 }
@@ -50,12 +42,7 @@ export interface MeasuredTribes {
  * @returns the reach, the spill and the sea level
  */
 export function tribeCutSettings(dev: LayerContext['dev']): TribeCutSettings {
-  return {
-    reachKm: TRIBE_FEATHER_REACH_KM,
-    claimReachKm: CLAIM_CUT_REACH_KM,
-    spill: dev.tribes.mode === 'outset',
-    seaLevel: dev.texture.seaLevel,
-  }
+  return { ...tribeCutOf(dev.tribes), seaLevel: dev.texture.seaLevel }
 }
 
 /**

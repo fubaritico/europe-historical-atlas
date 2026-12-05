@@ -48,21 +48,25 @@ export function laidLots(
   const lots = year.frameFirst ? frameLots(context, relief) : null
   return readyFillsOf(context, loaded, year)
     .then((read) => {
-      const cut = (): Promise<LaidLots> => layCut(context, loaded, year, lots, steps)
+      const cut = (said = steps): Promise<LaidLots> => layCut(context, loaded, year, lots, said)
       if (read.kind !== 'file')
         return cut().then((laid) => ({
           ...laid,
-          staleBands: laid.staleBands || read.kind === 'stale',
+          staleFiles: laid.staleFiles || read.kind === 'stale',
         }))
       return layReady(context, loaded, { ...year, lots, fills: read.fills }, steps).catch(
         (error: unknown) => {
           // Decided by the dev (2026-12-05): a generated file that cannot be used never fails the year — cut here, and
           // the reader is told. A defect of the laying itself is met again by the cut, which tells it.
           console.error(
-            `[atlas] ${String(loaded.year)}: its fills written ahead could not be laid — cut here.`,
+            `[atlas] ${String(loaded.year)}: its fills written ahead could not be laid, or its settling failed — cut here.`,
             error
           )
-          return cut().then((laid) => ({ ...laid, staleBands: true }))
+          // The cut's step is already on the bar: said once (review QUAL-002).
+          return cut({ ...steps, cut: () => undefined }).then((laid) => ({
+            ...laid,
+            staleFiles: true,
+          }))
         }
       )
     })
@@ -157,8 +161,12 @@ async function layReady(
       })
     )
   const fillArrays = await lay('cut', first, ready)
-  if (lots === null) return { fillArrays, rest: null, staleBands: false }
-  const rest = readyTilesOf(fills, lots.rest).then((tiles) => lay('rest', lots.rest, tiles))
+  if (lots === null) return { fillArrays, rest: null, staleFiles: false }
+  const rest = readyTilesOf(fills, lots.rest)
+    .then((tiles) => lay('rest', lots.rest, tiles))
+    .catch((error: unknown) =>
+      cutRest(context, loaded, { ...year, settled, rest: lots.rest }, error)
+    )
   // Said here once, whoever waits for it or no one (`layFrameFirst`'s rule).
   rest.catch((error: unknown) => {
     console.error(
@@ -166,7 +174,37 @@ async function layReady(
       error
     )
   })
-  return { fillArrays, rest, staleBands: false }
+  return { fillArrays, rest, staleFiles: false }
+}
+
+/**
+ * A year's tiles out of frame cut in the worker, when the build's could not be laid (review QUAL-001, 2026-12-05): a
+ * generated file that cannot be used never fails the year (the dev, 2026-12-05) — said in the console, the tiles cut
+ * and measured as before the build wrote them, and the reader told, the year still on screen, that the generated map
+ * is not up to date. The tiles in frame are already laid from the file: the flag they went with said nothing.
+ * @param context - the pipeline's world
+ * @param loaded - the authored year
+ * @param year - its relief, its frame, its files, the year settled and the tiles to cut
+ * @param error - why the build's tiles could not be laid
+ * @returns the tiles' fills
+ */
+function cutRest(
+  context: PipelineContext,
+  loaded: RegionSet,
+  year: YearToLay & { settled: SettledYear; rest: readonly number[] },
+  error: unknown
+): Promise<FillArrays> {
+  console.error(
+    `[atlas] ${String(loaded.year)}: its tiles out of frame written ahead could not be laid — cut here.`,
+    error
+  )
+  if (context.sources.askedYear === loaded.year) context.ui.reportStaleMap(loaded.year)
+  const cut = vassalBandCut(loaded.regions, year.files.registry.polities, year.bounds)
+  return layYearFills(context, loaded, { year: year.settled, cut, baked: null }, year.relief, {
+    step: 'rest',
+    tiles: year.rest,
+    bakedTiles: null,
+  })
 }
 
 /**
@@ -215,7 +253,7 @@ function layCut(
  * @returns the lots
  */
 function wholeYear(fillArrays: FillArrays): LaidLots {
-  return { fillArrays, rest: null, staleBands: false }
+  return { fillArrays, rest: null, staleFiles: false }
 }
 
 /**

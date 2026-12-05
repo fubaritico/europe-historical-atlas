@@ -35,7 +35,7 @@ import { ATLAS_MESSAGES } from './i18n'
 import {
   bandsSource,
   fetchAuthoredYears,
-  readyYearSource,
+  preparedYearsSource,
   tileBandsSource,
   tileFillsSource,
 } from './loading/assets'
@@ -309,7 +309,7 @@ function pagePipeline(
       // The fills the build wrote ready to lay: with them a year's fills are read, never cut (ATLAS-638).
       bakedTileFills: tileFillsSource(),
       // The year settled and its tribes measured by the build: read, never computed (ATLAS-638).
-      readyYear: readyYearSource(),
+      readyYear: preparedYearsSource(),
     },
   })
 }

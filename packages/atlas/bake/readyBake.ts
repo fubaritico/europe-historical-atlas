@@ -21,10 +21,6 @@ import {
   createPackedLandMask,
   parseLandMaskMeta,
 } from '@europe-historical-atlas/core/data/landMask'
-import {
-  CLAIM_CUT_REACH_KM,
-  TRIBE_FEATHER_REACH_KM,
-} from '@europe-historical-atlas/core/editor/tribeFeather'
 import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { encodeReadyYear, readyYearStamp } from '@europe-historical-atlas/core/pipeline/readyYear'
 import { settleAuthoredYear } from '@europe-historical-atlas/core/pipeline/settleYear'
@@ -34,6 +30,7 @@ import {
   DEFAULT_POLITICAL_PARAMS,
   DEFAULT_TRIBE_PARAMS,
   politicalPalette,
+  tribeCutOf,
 } from '../src/tunables/params'
 
 import { bakeYearOverlaps } from './bakeYearOverlaps'
@@ -41,17 +38,14 @@ import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
+import type { BakedOverlaps } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 
 /** The land mask's path under the public folder, without its extension — the page's `ASSET_URLS.landMask`. */
 const LAND_MASK = 'masks/europe-land'
 
-/** The tribes' settings the page reads by default (`tribeCutSettings`). */
-export const DEFAULT_TRIBE_CUT = {
-  reachKm: TRIBE_FEATHER_REACH_KM,
-  claimReachKm: CLAIM_CUT_REACH_KM,
-  spill: DEFAULT_TRIBE_PARAMS.mode === 'outset',
-} as const
+/** The tribes' settings the page reads by default — made by the page's own function (`tribeCutOf`). */
+export const DEFAULT_TRIBE_CUT = tribeCutOf(DEFAULT_TRIBE_PARAMS)
 
 /**
  * The land mask, read from the public folder as the page fetches it.
@@ -72,13 +66,15 @@ export function landMaskOnDisk(publicDir: string): LandMask {
  * @param frame - the manifest's frame and the relief's grid
  * @param frame.bbox - the manifest's frame
  * @param frame.grid - the grid the tribes are cut on
+ * @param overlaps - the year's overlaps when the caller has computed them already (`bake:year`); computed here otherwise
  * @returns the file's bytes, gzipped
  * @throws when the year or the mask does not read, or the year cannot be settled — the page would refuse it too
  */
 export function bakeReadyYear(
   publicDir: string,
   year: number,
-  frame: { bbox: GeoBounds; grid: FillGrid }
+  frame: { bbox: GeoBounds; grid: FillGrid },
+  overlaps?: BakedOverlaps
 ): Uint8Array {
   const { regions, authored } = readYearOnDisk(resolve(publicDir, 'years'), year, frame.bbox)
   const mask = landMaskOnDisk(publicDir)
@@ -89,8 +85,9 @@ export function bakeReadyYear(
       bbox: authored.bbox,
       regions,
       palette,
-      // The overlaps computed here once, handed as the build's own: the settling takes them, their key the year's.
-      baked: bakeYearOverlaps(authored.year),
+      // The overlaps the build already computed for this year, or computed here once: the settling takes them when
+      // their key is the year's, and computes them itself otherwise.
+      baked: overlaps ?? bakeYearOverlaps(authored.year),
     },
     mask
   )
