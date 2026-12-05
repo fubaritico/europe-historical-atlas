@@ -494,3 +494,11 @@ target.z)` would be coherent with the navigation that already exists.
   step is read twice (the bar's name and its line), the end of the loading is not announced — the shared
   `LoadingProgress`, so the cartouche too. **Remedy**: with the error screen of ATLAS-394 — a failure written to the
   store stills the screen and its turn; the bar named once, the step said politely. **Severity: worth knowing.**
+- **Safari paints nothing through a mask whose radial gradient ends at nought** (2026-12-05, ATLAS-646, seen by the dev
+  on the site, on iOS and on the Mac): the frame's paper (`ui/styles/frame.css`, `.fr::before`) is cut by four radial
+  gradients, one a corner, and a frame with no notch gave them `transparent -0.5px, #000 0px` — painted whole by
+  Chrome, not at all by Safari, so every window without a notch lost its ground. The stops are now never negative and
+  half a pixel apart (`--fr-cut`, `--fr-full`). **No test holds it**: no test environment draws a mask, and reading
+  the sheet needs Node's types, which `ui` does not have (review QUAL-001). **Remedy if it comes back**: a test
+  reading `frame.css` for the two declarations, once `ui` has `@types/node`; and **any new mask or gradient with a
+  computed stop is looked at in Safari** before it ships. **Severity: worth knowing.**

@@ -129,7 +129,12 @@
 /* — the paper, under every piece, its corners notched by the variant — */
 
 .fr::before {
-  --fr-cut: calc(var(--fr-notch) - 0.5px);
+  /* The notch's edge, half a pixel wide. **Never a negative stop, never both stops at nought** (2026-12-05): a frame
+     with no notch gave `transparent -0.5px, #000 0px`, which Chrome paints whole and Safari, on the Mac and on iOS,
+     does not paint at all — the paper was gone from every frame without a notch. With no notch the stops are 0 and
+     0.5 px: half a pixel off each corner, which nothing shows. */
+  --fr-cut: max(0px, calc(var(--fr-notch) - 0.5px));
+  --fr-full: max(0.5px, var(--fr-notch));
 
   content: '';
   position: absolute;
@@ -137,13 +142,13 @@
   z-index: -1;
   background: radial-gradient(ellipse at 50% 0%, var(--fr-paper-light), var(--fr-paper-dark) 75%);
   mask:
-    radial-gradient(circle at 0 0, transparent var(--fr-cut), #000 var(--fr-notch)) top left / 51%
+    radial-gradient(circle at 0 0, transparent var(--fr-cut), #000 var(--fr-full)) top left / 51%
       51% no-repeat,
-    radial-gradient(circle at 100% 0, transparent var(--fr-cut), #000 var(--fr-notch)) top right /
+    radial-gradient(circle at 100% 0, transparent var(--fr-cut), #000 var(--fr-full)) top right /
       51% 51% no-repeat,
-    radial-gradient(circle at 0 100%, transparent var(--fr-cut), #000 var(--fr-notch)) bottom left /
+    radial-gradient(circle at 0 100%, transparent var(--fr-cut), #000 var(--fr-full)) bottom left /
       51% 51% no-repeat,
-    radial-gradient(circle at 100% 100%, transparent var(--fr-cut), #000 var(--fr-notch)) bottom
+    radial-gradient(circle at 100% 100%, transparent var(--fr-cut), #000 var(--fr-full)) bottom
       right / 51% 51% no-repeat;
 }
 

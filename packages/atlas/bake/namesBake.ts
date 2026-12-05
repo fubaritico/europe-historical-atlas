@@ -1,8 +1,9 @@
 /**
  * The build's names (ATLAS-333, the dev, 2026-11-08: *a year in under a second*): every year of `years/index.json` has
- * its countries' names placed here, once, and written into the site as `years/<year>/names.json` — the page lays them
- * instead of spending ~2.5 s placing them. **Only at `vite build`**: the dev server places them live, since the years
- * are being drawn; and the files go into the site only, never into `public/` or the repository.
+ * its countries' names placed here, once, and written into the site as `years/<year>/names.<locale>.json`, one file a
+ * language of the page (ATLAS-448) — the page lays them instead of spending ~2.5 s placing them. **Only at
+ * `vite build`**: the dev server has them when the year was baked ahead (`bake:year`, ATLAS-598) and places them live
+ * otherwise; and the files go into the site only, never into `public/` or the repository.
  *
  * A year that does not read stops the build: the page would refuse it too, and a site shipped with a year it cannot
  * open is worse than no site.
