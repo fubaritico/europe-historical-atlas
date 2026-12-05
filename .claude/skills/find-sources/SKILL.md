@@ -50,6 +50,11 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
   (Waldeck, an allod « ohne alle Lehnsverbindlichkeit » until 1349). One fact read in a work proves the belonging — the
   king's court judges it, it enters the king's peace (Landfrieden), it sits or is summoned among the princes of the
   Empire, a work calls it a county of the Empire — and is entered as the effective link to the kingdom of Germany.
+- **Never weigh a principle against the calendar: when two holders share the map's year, the map shows the one who
+  holds the land the longer part of it** (the dev, 2026-12-05, on Normandy in 1100: held by William Rufus from January
+  to 2 August, by Robert Curthose from September — _"from January to August it is English, so it is English the greater
+  part of the year"_). Plain discernment first; a rule is never pushed to a conclusion the calendar contradicts. And a
+  change that undoes a choice already on his map is said as such, before it is written.
 
 ## The run
 
