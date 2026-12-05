@@ -45,14 +45,19 @@ describe('bakedAnswer', () => {
   describe('happy path', () => {
     it('serves a baked file written after the year’s files, each with its type', () => {
       expect(
-        ['names.fr.json', 'names.en.json', 'overlaps.json', 'bands.bin'].map((name) =>
-          bakedAnswer(`/years/1200/${name}`, FOLDERS, clock({ baked: 20 }))
+        ['names.fr.json', 'names.en.json', 'overlaps.json', 'bands.bin', 'bands.tiles.bin'].map(
+          (name) => bakedAnswer(`/years/1200/${name}`, FOLDERS, clock({ baked: 20 }))
         )
       ).toEqual([
         { kind: 'file', path: '/baked/years/1200/names.fr.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/names.en.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/overlaps.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/bands.bin', type: 'application/octet-stream' },
+        {
+          kind: 'file',
+          path: '/baked/years/1200/bands.tiles.bin',
+          type: 'application/octet-stream',
+        },
       ])
     })
   })

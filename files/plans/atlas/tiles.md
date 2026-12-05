@@ -62,6 +62,19 @@ the map as it is online, and the tiers above it are lighter, never finer.
   10.9 s. **What costs is each vertex's distance to its outline**, not the cut. On the built site those distances are
   measured at the build (`bands.bin`, ATLAS-407) — keyed today on the whole year's cut, so a tile cannot read them:
   **the build's distances filed by tile are what makes a date immediate**, the next step of ATLAS-638.
+- **The build files the distances by tile** (2026-12-05, `bake/bandsBake`, `bake:year`; tiles of 128 cells,
+  `core/pipeline/fillTileRanges.FILL_TILE_CELLS`): `years/<year>/bands.tiles.bin`, beside `bands.bin` until the page
+  lays by tile. Measured under Node, one pass, the three maps as they are that day:
+
+  | map | `bands.bin` | `bands.tiles.bin` | tiles holding something |
+  | --- | --- | --- | --- |
+  | 1100 | 0.9 s · 323 kB gzipped · 340,036 vertices | 0.9 s · 166 kB · 343,975 | 55 of 100 |
+  | 1200 | 1.2 s · 472 kB · 466,940 | 1.4 s · 264 kB · 471,990 | 57 of 100 |
+  | 1300 | 1.5 s · 492 kB · 462,690 | 1.8 s · 298 kB · 467,456 | 51 of 100 |
+
+  One vertex in a hundred is filed twice (those on a tile line); the file is still lighter gzipped, a tile's vertices
+  standing side by side. The file is gzipped whole, so the page reads all of it before its first tile — a tile fetched
+  alone (a range of the file, each block gzipped) is step 3's, if the network ever counts.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)

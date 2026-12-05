@@ -13,6 +13,7 @@ import {
   overlapsKey,
   readBakedOverlaps,
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
 
@@ -65,12 +66,13 @@ function pathsOf(years: number[] = [1100]): YearBakePaths {
     face: ATLAS_BAKE_PATHS.face,
     heightmapMeta: join(root, 'meta.json'),
     segments: 8,
+    tileCells: 4,
   }
 }
 
 describe('bakeYear', () => {
   describe('happy path', () => {
-    it('computes a year’s three files, each one the page’s own reader takes', () => {
+    it('computes a year’s files, each one the page’s own reader takes', () => {
       const { files } = bakeYear(pathsOf(), 1100)
       const byPath = new Map(files.map(({ path, bytes }) => [path, bytes]))
       expect([...byPath.keys()]).toEqual([
@@ -78,6 +80,7 @@ describe('bakeYear', () => {
         'years/1100/names.en.json',
         'years/1100/overlaps.json',
         'years/1100/bands.bin',
+        'years/1100/bands.tiles.bin',
       ])
       const text = (path: string): unknown => JSON.parse(new TextDecoder().decode(byPath.get(path)))
       expect(() => readBakedNames(text('years/1100/names.en.json'), 'names')).not.toThrow()
@@ -91,6 +94,14 @@ describe('bakeYear', () => {
           'bands'
         ).polities.length
       ).toBeGreaterThan(0)
+      const tiles = gunzipSync(byPath.get('years/1100/bands.tiles.bin') ?? new Uint8Array())
+      // Filed by the tiles the paths name: the size the page lays by.
+      expect(
+        readBakedTileBands(
+          tiles.buffer.slice(tiles.byteOffset, tiles.byteOffset + tiles.byteLength),
+          'tiles'
+        ).tileCells
+      ).toBe(4)
     })
   })
 
@@ -102,6 +113,7 @@ describe('bakeYear', () => {
         'names',
         'overlaps',
         'bands',
+        'tiles',
       ])
       for (const [, ms] of onStep.mock.calls) expect(ms).toBeGreaterThanOrEqual(0)
     })

@@ -1,7 +1,8 @@
 /**
  * **A year's computations made once, ahead of its opening, on the developer's machine** (ATLAS-598, the dev,
  * 2026-11-29: *"the textures should simply exist before the map is loaded"*; *"we can add « Générer la texture » to
- * the menus"*): the names placed, the overlaps computed and the bands' distances measured — the three files the
+ * the menus"*): the names placed, the overlaps computed and the bands' distances measured, whole and by tile
+ * (ATLAS-638) — the files the
  * site's build writes for every year (`namesBake`, `overlapsBake`, `bandsBake`), written here for one year into a
  * folder the dev server serves (`bakedYearsServe`), so the atlas opens the year without computing them again.
  *
@@ -23,13 +24,15 @@ import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { bakedBandsPath } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import { bakedTileBandsPath } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
 
 import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
-import { bakeYearBands } from './bandsBake'
+import { bakeYearBands, bakeYearBandsByTile } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
@@ -49,12 +52,14 @@ export interface YearBakePaths {
   readonly heightmapMeta: string
   /** The relief's subdivision the page cuts on — its default. */
   readonly segments: number
+  /** Cells along a side of the tiles the page lays the fills by. */
+  readonly tileCells: number
 }
 
-/** One of a year's three computations. */
-export type YearBakeStep = 'names' | 'overlaps' | 'bands'
+/** One of a year's computations: `tiles` is the bands' distances filed by tile (ATLAS-638). */
+export type YearBakeStep = 'names' | 'overlaps' | 'bands' | 'tiles'
 
-/** A year's three files, ready to be written. */
+/** A year's baked files, ready to be written. */
 export interface YearBake {
   /** The year. */
   readonly year: number
@@ -72,6 +77,7 @@ export const ATLAS_BAKE_PATHS: YearBakePaths = {
     new URL('../public/heightmaps/europe-dem-z6-1920.json', import.meta.url)
   ),
   segments: DEFAULT_RELIEF_PARAMS.segments,
+  tileCells: FILL_TILE_CELLS,
 }
 
 /** Where the baked files are written and served from: beside `public/`, ignored by git. */
@@ -146,7 +152,7 @@ function bakeNamesEveryLanguage(
 }
 
 /**
- * Compute a year's three files, as the site's build does.
+ * Compute a year's baked files, as the site's build does.
  * @param paths - where the atlas's files stand
  * @param year - the year
  * @param onStep - told each step once it is done, with the time it took in ms
@@ -172,13 +178,15 @@ export function bakeYear(
   const overlaps = timed('overlaps', () =>
     bakeYearOverlaps(readYearOnDisk(years, year, manifest.bbox).authored.year)
   )
-  const bands = timed('bands', () => {
-    const { segX, segY } = meshVertexGrid(
-      parseHeightmapMeta(metaJson, paths.heightmapMeta),
-      paths.segments
-    )
-    return gzipSync(bakeYearBands(years, year, { bbox: manifest.bbox, grid: { segX, segY } }))
-  })
+  const { segX, segY } = meshVertexGrid(
+    parseHeightmapMeta(metaJson, paths.heightmapMeta),
+    paths.segments
+  )
+  const frame = { bbox: manifest.bbox, grid: { segX, segY } }
+  const bands = timed('bands', () => gzipSync(bakeYearBands(years, year, frame)))
+  const tiles = timed('tiles', () =>
+    gzipSync(bakeYearBandsByTile(years, year, { ...frame, tileCells: paths.tileCells }))
+  )
   return {
     year,
     files: [
@@ -191,6 +199,7 @@ export function bakeYear(
         bytes: text.encode(JSON.stringify(overlaps)),
       },
       { path: bakedBandsPath(YEARS_FOLDER, year), bytes: bands },
+      { path: bakedTileBandsPath(YEARS_FOLDER, year), bytes: tiles },
     ],
   }
 }
