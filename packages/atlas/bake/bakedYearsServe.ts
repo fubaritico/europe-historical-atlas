@@ -1,6 +1,6 @@
 /**
  * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `bands.bin`,
- * `bands.tiles.bin` (ATLAS-638), written by
+ * `bands.tiles.bin`, `fills.tiles.bin` and `year.ready.bin` (ATLAS-638), written by
  * `bake:year` (`yearBake`) under `.baked/years/<year>/` — at the very paths the built site holds them, so the page
  * reads them as it does there and computes nothing.
  *
@@ -20,6 +20,8 @@ import { BAKED_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedBa
 import { bakedNamesFile } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_FILE } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { BAKED_TILE_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import { BAKED_TILE_FILLS_FILE } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
+import { READY_YEAR_FILE } from '@europe-historical-atlas/core/pipeline/readyYear'
 
 import { YEARS_FOLDER } from './yearBake'
 
@@ -43,6 +45,8 @@ const BAKED_TYPES: Readonly<Record<string, string>> = {
   [BAKED_OVERLAPS_FILE]: 'application/json',
   [BAKED_BANDS_FILE]: 'application/octet-stream',
   [BAKED_TILE_BANDS_FILE]: 'application/octet-stream',
+  [BAKED_TILE_FILLS_FILE]: 'application/octet-stream',
+  [READY_YEAR_FILE]: 'application/octet-stream',
 }
 
 /** What a request for a baked file comes to. */

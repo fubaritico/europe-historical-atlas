@@ -108,6 +108,41 @@ the map as it is online, and the tiers above it are lighter, never finer.
   page's `performance.measure` entries, `atlas year …`), then the texture and the tribes computed at the build.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
+## Decided by the dev, 2026-12-05 (night): everything is generated ahead
+
+> _"Everything must be generated ahead … every tile must exist already. The build may take five or ten minutes."_ The
+> target, the same night: on a recent Mac on fibre, **the change from a map to the next is imperceptible**; a tablet on
+> Wi-Fi may take longer. And of my steps so far: _"as if you did not dare go all the way"_ — on 2026-11-08 I had
+> measured the fills baked and set them aside as _as long to download as to compute_, a judgement made for every
+> connection, which his target does not share.
+
+**Measured before anything was changed** (the built site, an automation tab five to eight times slower than his
+Chrome — proportions; 1100 → 1200 → 1300 clicked 0.4 s apart): 1200, prepared, comes back in 6 ms; 1300, not prepared,
+waits 6.2 s — the tribes' measure 48 %, the fills' cut 31 %, the settling 12 %, the laying on the page 9 %. The
+relief's texture, 55 % of the first load, is not part of a change of map at all (`stages/startup`).
+
+**Built the same night** — each file written by the build and by `bake:year`, served by the dev server while fresh,
+read alike on the site and on the dev server; a file missing or unreadable never fails the year (his rule of the
+same day): the page computes as before and tells the reader.
+
+| file, in a year's folder | holds | made by | read by | size, build time |
+| --- | --- | --- | --- | --- |
+| `fills.tiles.bin` | the fills ready to lay, tile by tile: vertices on 16 bits a side of their tile (~15 m), triangles, the bands' distances; each tile gzipped alone | `core/pipeline/bakedTileFills`, `tileFillBlock`; `bake/bandsBake.bakeYearFillsByTile` | `loading/bakedTileFillsSource`, `stages/yearFills.layReady`; the worker's `layFills` with `readyTiles` | 4.1 to 5.0 MB, ~2 s |
+| `year.ready.bin` | the year settled (tints, levels, exact borders, band depths, hatches) and its tribes' patches | `core/pipeline/readyYear`; `bake/readyBake` | `loading/readyYearSource`, `stages/political.prepareYear` | 1.6 to 2.2 MB gzipped (25 to 29 MB raw), ~3 s |
+
+Each is kept only for the very map on screen: the fills by the key of the year's files (`overlapsKey`), the settled
+year by a stamp of that key, the palette, the grid and the tribes' settings (`readyYearStamp`) — and only while the
+land mask is in, which the build always reads.
+
+**Measured after** (the same tab, the same gesture): 1300 not prepared, **6.2 s → 1.15 s** — nothing settled, no tribe
+measured, nothing cut. What is left: reading the fills' tiles 0.7 s (inflating, placing on the relief, a sort by tile
+the file already gives), laying on the page 0.45 s (the fills' buffers, the border lines built at the click), and the
+year's own files, still fetched and parsed though nothing drawn reads their outlines any more.
+
+**Next, in this order**: the tiles' read made light (no sort, inflated in the worker, 16-bit triangles); the border
+lines built at the build; the year's outlines no longer read to show a map; then the neighbours' files fetched ahead
+in place of their computation, and the lighter tier fully out (step 2).
+
 ## What is true in the code (read 2026-12-04)
 
 - **A year is one whole document, end to end**: fetched and parsed whole (`core/data/yearSource`), settled whole in

@@ -175,6 +175,10 @@ export function fakeAssets(over: Partial<MapAssetSources> = {}): Partial<MapAsse
     bakedBands: { load: () => Promise.resolve(null) },
     // Nothing filed by tile either, and nothing said of it: the tests that lay the frame first hand their own.
     bakedTileBands: { load: () => Promise.resolve({ kind: 'measured' }) },
+    // Nothing written ready to lay: the compute cuts, as the tests expect.
+    bakedTileFills: { load: () => Promise.resolve({ kind: 'cut' }) },
+    // Nothing prepared by the build: the compute settles the year and measures its tribes.
+    readyYear: { load: () => Promise.resolve({ kind: 'computed' }) },
     ...over,
   }
 }

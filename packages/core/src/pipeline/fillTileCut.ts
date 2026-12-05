@@ -65,7 +65,7 @@ function levelsOf(parts: readonly IndexedFill[]): number | null {
  * @returns the one fill; measured when its parts are
  * @throws what {@link levelsOf} throws
  */
-function joinFills(parts: readonly IndexedFill[]): IndexedFill {
+export function joinFills(parts: readonly IndexedFill[]): IndexedFill {
   const depth = levelsOf(parts)
   const floats = parts.reduce((sum, part) => sum + part.vertices.length, 0)
   const vertices = new Float32Array(floats)
@@ -117,15 +117,30 @@ export function cutFillTiles(
   const perTile = tiles.map((tile, at) =>
     year.cutTile(tileCells(asked.grid, tile), baked?.[at] ?? null)
   )
-  const fills = regions.map((_, region) =>
+  return {
+    fills: joinTileFills(perTile, regions.length),
+    measuredDespiteBuild: year.measuredDespiteBuild(),
+  }
+}
+
+/**
+ * Several tiles' fills made one fill per region: what lays a whole year lays them unchanged.
+ * @param perTile - each tile's fills, one per region — an empty one where the region holds nothing
+ * @param regions - the count of regions
+ * @returns one fill per region, in the regions' order
+ * @throws when a tile holds no fill for a region, or what {@link joinFills} throws
+ */
+export function joinTileFills(
+  perTile: readonly (readonly IndexedFill[])[],
+  regions: number
+): IndexedFill[] {
+  return Array.from({ length: regions }, (_, region) =>
     joinFills(
       perTile.map((tile) => {
         const fill = tile[region]
-        // `cutTile` gives one fill per region, an empty one where the region holds nothing.
         if (fill === undefined) throw new Error(`fill tiles: region ${String(region)} was not cut`)
         return fill
       })
     )
   )
-  return { fills, measuredDespiteBuild: year.measuredDespiteBuild() }
 }

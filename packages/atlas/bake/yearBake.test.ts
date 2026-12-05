@@ -61,6 +61,13 @@ function pathsOf(years: number[] = [1100]): YearBakePaths {
     join(root, 'public', 'content', 'atlas.json'),
     JSON.stringify({ version: CONTENT_FORMAT_VERSION, events: [], cities: [], territories: [] })
   )
+  // A land mask of four cells by four, all dry, over the same frame: the year is settled against it.
+  mkdirSync(join(root, 'public', 'masks'))
+  writeFileSync(
+    join(root, 'public', 'masks', 'europe-land.json'),
+    JSON.stringify({ width: 4, height: 4, scale: 1, bbox: META.bbox, source: 'test' })
+  )
+  writeFileSync(join(root, 'public', 'masks', 'europe-land.bin'), new Uint8Array([0xff, 0xff]))
   return {
     publicDir: join(root, 'public'),
     face: ATLAS_BAKE_PATHS.face,
@@ -81,6 +88,8 @@ describe('bakeYear', () => {
         'years/1100/overlaps.json',
         'years/1100/bands.bin',
         'years/1100/bands.tiles.bin',
+        'years/1100/fills.tiles.bin',
+        'years/1100/year.ready.bin',
       ])
       const text = (path: string): unknown => JSON.parse(new TextDecoder().decode(byPath.get(path)))
       expect(() => readBakedNames(text('years/1100/names.en.json'), 'names')).not.toThrow()
@@ -114,6 +123,8 @@ describe('bakeYear', () => {
         'overlaps',
         'bands',
         'tiles',
+        'fills',
+        'ready',
       ])
       for (const [, ms] of onStep.mock.calls) expect(ms).toBeGreaterThanOrEqual(0)
     })

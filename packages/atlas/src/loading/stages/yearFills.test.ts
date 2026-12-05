@@ -8,6 +8,7 @@ import { AUTHORED_YEAR } from '../testing/yearFixtures'
 import { laidLots } from './yearFills'
 
 import type { TileBandsRead } from '../bakedTileBandsSource'
+import type { TileFillsRead } from '../bakedTileFillsSource'
 import type { PipelineContext } from '../pipelineContext'
 import type { workerSteps } from '../workerSteps'
 import type { BakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
@@ -37,6 +38,8 @@ const NORTH_WEST = { minX: -WORLD_WIDTH / 2, maxX: -0.1, minZ: -WORLD_WIDTH / 2,
  * @param over.frame - the camera's footprint
  * @param over.tileBands - what the distances by tile read as
  * @param over.bands - the whole year's distances, or a failure to read them
+ * @param over.tileFills - what the fills written by the build read as
+ * @param over.failReady - `true` for a compute that fails to lay ready tiles
  * @returns the world, the requests and the steps timed
  */
 function world(
@@ -44,6 +47,8 @@ function world(
     frame?: PipelineContext['frame']
     tileBands?: TileBandsRead
     bands?: () => Promise<BakedBands | null>
+    tileFills?: TileFillsRead
+    failReady?: boolean
   } = {}
 ) {
   const requests: FillLayRequest[] = []
@@ -53,11 +58,15 @@ function world(
     assets: {
       bakedBands: { load: over.bands ?? (() => Promise.resolve(null)) },
       bakedTileBands: { load: () => Promise.resolve(over.tileBands ?? { kind: 'measured' }) },
+      // Nothing written ready to lay unless a test hands a file.
+      bakedTileFills: { load: () => Promise.resolve(over.tileFills ?? { kind: 'cut' }) },
     },
     box: {
       compute: {
         layFills: (request: FillLayRequest) => {
           requests.push(request)
+          if (over.failReady === true && request.readyTiles !== undefined)
+            return Promise.reject(new Error('a block that does not read'))
           return Promise.resolve({ lot: requests.length } as unknown as FillArrays)
         },
       },
@@ -90,7 +99,8 @@ function lay(context: PipelineContext, frameFirst: boolean) {
       relief: RELIEF,
       frameFirst,
       bounds: authored.bbox,
-      polities: authored.year.registry.polities,
+      files: authored.year,
+      key: () => 'key',
     },
     STEPS
   )
@@ -188,4 +198,97 @@ describe('laidLots', () => {
   })
 
   // L5: the frame holding every tile, or none, is `frameLots`' to say (`frameFirst.test.ts`): the year is laid whole.
+})
+
+/**
+ * The year's fills as the build wrote them, every tile empty — the laying is the worker's, a stand-in here.
+ * @param key - the key the file was written under
+ * @returns the read
+ */
+function fillsFile(key = 'key'): TileFillsRead {
+  return {
+    kind: 'file',
+    fills: {
+      grid: GRID,
+      tileCells: FILL_TILE_CELLS,
+      key,
+      banded: AUTHORED_YEAR.regions.map(() => false),
+      levels: 2,
+      block: () => null,
+      shape: () => {
+        throw new Error('test: no block is read here')
+      },
+    },
+  }
+}
+
+describe('laidLots, from the fills the build wrote (ATLAS-638)', () => {
+  describe('happy path', () => {
+    it('lays a whole year from every tile of the file: nothing cut, no outline sent, no distance fetched', async () => {
+      const bands = vi.fn(() => Promise.resolve(WHOLE_BANDS))
+      const { context, requests } = world({ tileFills: fillsFile(), bands })
+      const laid = await lay(context, false)
+      const [request] = requests
+      expect([
+        requests.length,
+        request?.tiles?.length,
+        request?.readyTiles?.blocks.length,
+        request?.regions.every((region) => region.rings.length === 0),
+        request?.band,
+        request?.bakedBands,
+        bands.mock.calls.length,
+        [laid.rest, laid.staleBands],
+      ]).toEqual([1, 16, 16, true, null, undefined, 0, [null, false]])
+    })
+
+    it('lays the tiles in frame first from the file, the others after', async () => {
+      const { context, requests, timed } = world({
+        tileFills: fillsFile(),
+        frame: () => NORTH_WEST,
+      })
+      const laid = await lay(context, true)
+      await laid.rest
+      expect([
+        requests.map((request) => request.tiles?.length),
+        requests[0]?.tiles,
+        requests.every((request) => request.readyTiles !== undefined),
+        timed.map((name) => name.split(' ').at(-1)),
+        laid.staleBands,
+      ]).toEqual([[4, 12], [0, 1, 4, 5], true, ['cut', 'rest'], false])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('cuts as before and tells the reader when the file is missing, or written for another state of the map', async () => {
+      const stale = await Promise.all(
+        [{ kind: 'stale', why: 'missing' } as const, fillsFile('another key')].map(async (read) => {
+          const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+          const { context, requests } = world({ tileFills: read })
+          const laid = await lay(context, false)
+          warn.mockRestore()
+          return [requests[0]?.readyTiles, requests[0]?.band !== null, laid.staleBands]
+        })
+      )
+      expect(stale).toEqual([
+        [undefined, true, true],
+        [undefined, true, true],
+      ])
+    })
+
+    it('cuts instead, says it and tells the reader when the ready tiles cannot be laid', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const { context, requests } = world({ tileFills: fillsFile(), failReady: true })
+      const laid = await lay(context, false)
+      const said = error.mock.calls.length
+      error.mockRestore()
+      expect([
+        requests.map((request) => request.readyTiles !== undefined),
+        laid.staleBands,
+        said,
+      ]).toEqual([[true, false], true, 1])
+    })
+  })
+
+  // L2: the two lots above are the variants. L4: N/A — a failure of the cut itself is the year's, tested above this
+  // block. L5: N/A — the tiles' edges are the format's (`bakedTileFills.test`).
 })

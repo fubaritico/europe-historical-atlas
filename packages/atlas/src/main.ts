@@ -32,7 +32,13 @@ import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
 import { NO_DEV_TOOLS, mountDevTools } from './devPanel/devTools'
 import { ATLAS_MESSAGES } from './i18n'
-import { bandsSource, fetchAuthoredYears, tileBandsSource } from './loading/assets'
+import {
+  bandsSource,
+  fetchAuthoredYears,
+  readyYearSource,
+  tileBandsSource,
+  tileFillsSource,
+} from './loading/assets'
 import { readPagePictures } from './loading/loadingPictures'
 import { createMapBuffer } from './loading/mapBuffer'
 import { createMapPipeline } from './loading/mapPipeline'
@@ -297,7 +303,14 @@ function pagePipeline(
     spawn: () => new ComputeWorker(),
     afterPaint: pageAfterPaint,
     // The distances filed by tile are read alike on the site and on the dev server (ATLAS-638, the dev, 2026-12-05).
-    assets: { bakedBands: bandsSource(!import.meta.env.DEV), bakedTileBands: tileBandsSource() },
+    assets: {
+      bakedBands: bandsSource(!import.meta.env.DEV),
+      bakedTileBands: tileBandsSource(),
+      // The fills the build wrote ready to lay: with them a year's fills are read, never cut (ATLAS-638).
+      bakedTileFills: tileFillsSource(),
+      // The year settled and its tribes measured by the build: read, never computed (ATLAS-638).
+      readyYear: readyYearSource(),
+    },
   })
 }
 
