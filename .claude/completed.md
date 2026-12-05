@@ -24,18 +24,23 @@ Une plage : 16:44 → 23:56 (7 h 12), la machine partagée avec le codeur.
   (sa remarque) ; des auteurs nommés de mémoire dans des raisons (corrigés) ; le compte des villes du mauvais côté lancé
   sans demander au codeur à quoi il servait.
 
-### 2026-12-04 (soir) — le codeur : CMS-620 et ATLAS-448 faits, les tuiles planifiées
+### 2026-12-04 (nuit) — le codeur : le tri des tickets, les tuiles commencées, le découpage deux fois plus rapide
 
-Une plage : 16:43 → 20:26 (3 h 43), la machine partagée avec l'historien.
+Une plage : 20:31 → 01:50 (5 h 19), la machine partagée avec l'historien.
 
-- **ATLAS-626** revu et validé par le dev dans Storybook (« beaucoup mieux… très très bien »), commité, poussé
-  (`8873c392`, avec les commits de l'historien) ; `debug-storybook.log` ignoré par git (sa décision).
-- **Contrôle des versions** (`files/versions/2026-12-04.md`) : 41 à jour, 0 montée ; le dev n'a pas voulu trancher.
-- **CMS-620** : la nature du lien (`effective` / `homage`), migration appliquée et vérifiée, poussé (`51bd623b`) ;
-  l'historien a basculé ses hommages de 1200 et réparé la carte.
-- **ATLAS-635** créé à sa demande (les tuiles, « comme Google ») et son plan écrit (`b0c7b3a4`).
-- **ATLAS-448** : tout nom posé sur la carte suit la langue de la page, repli anglais puis français (sa décision) ;
-  validé par lui en preview (`7b368e6d`, non poussé).
-- **Mes fautes** : des backticks dans un `perl` entre guillemets doubles (rien d'écrit) ; un `cd` ; dit à l'historien
-  que sa synchro écrivait les noms (elle ne le fait pas) ; un rapport de versions trop long pour lui.
-
+- **Le tri des tickets** qu'il avait demandé : ATLAS-597, ATLAS-448, CARTO-599, ATLAS-611, l'épique ATLAS-329 passés en
+  Fait sur son mot (ses 12 tickets ouverts repris par la nouvelle épique ATLAS-637) ; CMS-279 abandonné (« on fait un
+  produit ») ; les cinq recherches de l'historien en « À valider ». ATLAS-636 en idée (les inscriptions fixes).
+- **Ses décisions sur les tuiles** (`files/plans/atlas/tiles.md`, réécrit) : le but est la vitesse — l'ouverture, d'une
+  date à l'autre, la frise ; une pyramide d'étages par cran de zoom ; le tracé détaillé de l'historien hors sujet ; un
+  relief à moins de polygones de loin. Épique **ATLAS-644**, tickets ATLAS-638 à 643.
+- **ATLAS-638** (`6425607a`, `8b12c42b`, `7a8bb849`, poussés) : un nœud de points ne coûte plus au découpage (1200 de
+  3,4 s à 1,3 s, 1300 de 2,6 s à 1,4 s) ; la grille de tuiles ; les remplissages posés une tuile à la fois, les tuiles
+  hors champ non dessinées ; une année découpée et mesurée tuile par tuile, identique à l'année entière.
+- **Mesuré** : le découpage suit la surface, pas le tracé ; une image est le relief (3 M de triangles) et les traits,
+  les remplissages 3 % ; une tuile avec ses bandes mesurées coûte des secondes — les bandes, pas le découpage.
+- **CMS-495** : 18 noms gardés, triés par l'historien (`82d32a31`). **REPO-260** : un verrou dans le crochet de commit,
+  un seul crochet à la fois (`5838f064`), après deux commits refusés sous une charge de 115.
+- **Mes fautes** : contredit deux fois sa pyramide alors qu'il avait tranché ; lui ai demandé de juger un changement
+  qui ne se voit pas, sans dire quoi constater ; des `cd` dans des commandes ; un test de garde qui ne gardait rien,
+  deux fois, rattrapé par le sabotage et par la revue.
