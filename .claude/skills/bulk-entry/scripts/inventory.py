@@ -1,4 +1,4 @@
-"""What a research leaves to clean (`/find-sources`, step 24), measured and said in the journal: every
+"""What a research leaves to clean (`/find-sources`, step 25), measured and said in the journal: every
 `<year>/<zone>/travail/` folder of the archive (the downloads and lots of a research, emptied at its end), and anything
 of the historian's still on the internal disk (files/resources/historien/, which no longer holds research since
 2026-11-23: the archive disk is the research's workspace). It deletes nothing: the list is shown to the dev, who
