@@ -57,6 +57,12 @@ Update the session-state files CLAUDE.md imports — completed.md, next.md and t
 7. **Scenarios** — if user-facing code shipped this session, run `/scenarii-to-code` §7d (the code → scenario audit)
    and include its table in the proposal.
 8. A decision of this project goes in its plan or `.claude/*.md`; a lesson about working with the dev in the file memory; a lesson that holds in other repositories in Basic Memory (`main/patterns/`).
+8b. **As the historian: stop the oracle and prove it stopped** (the dev, 2026-12-05: _"if I say end a session, you
+    stop it"_ — a Qdrant hung at 600 % of the processor for ten hours, its log silent, behind the night's saturated
+    commits, and nobody saw it). `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts stop` (Node 24), then
+    `ps aux | grep '[q]drant'`: nothing left. **Except when the embeddings still run** (`oracle-data/run/embed.pid`
+    alive, its log moving): say the hours left and leave it, Qdrant with it. A Qdrant that does not leave in 20 s is
+    killed (`kill -9 <pid>`), then the collection counted at the next start. Say the result in one line.
 9. Propose all changes to the user before writing — do not write without confirmation. The board is the exception: it
    follows `/jira`'s own latitude (a comment, a status a test settled).
 10. **The last words are a rabbit's answer** (the dev, 2026-11-20: _"a rabbit answers rabbit things — be a bit more
