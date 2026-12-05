@@ -118,6 +118,7 @@ export function createMapUi(options: MapUiOptions): MapUi {
         severity: 'degraded',
         title: translate('staleMap', { year: String(year) }),
         detail: translate('staleMapDetail'),
+        detailTranslated: true,
       })
     },
     dispose(): void {

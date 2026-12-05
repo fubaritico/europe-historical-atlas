@@ -15,6 +15,8 @@
 import { bakedBandsPath, readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
+import { inflateGzip } from './generatedFile'
+
 import type { BakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
@@ -62,8 +64,7 @@ export function createFetchBakedBandsSource(
       }
       if (!response.ok) throw new Error(`${url}: HTTP ${String(response.status)}`)
       if (response.body === null) throw new Error(`${url}: no body`)
-      const inflated = response.body.pipeThrough(new DecompressionStream('gzip'))
-      return readBakedBands(await new Response(inflated).arrayBuffer(), url)
+      return readBakedBands(await inflateGzip(response.body), url)
     },
   }
 }

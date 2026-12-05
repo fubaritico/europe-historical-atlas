@@ -105,6 +105,11 @@ describe('createMapUi', () => {
         'La carte générée de 1200 n’est pas à jour.'
       )
       expect(host.textContent).toContain('Régénérez la carte')
+      // Its second sentence is the catalogue's, in the reader's language: not said English (review A11Y-001).
+      expect(
+        [...host.querySelectorAll('p')].find((p) => (p.textContent ?? '').includes('Régénérez'))
+          ?.lang
+      ).toBe('')
       expect(host.querySelector('button')).not.toBeNull()
       // The map works: the bar is not ended, nothing is interrupted.
       expect([host.querySelector('[role="alert"]'), progress.end.mock.calls.length]).toEqual([

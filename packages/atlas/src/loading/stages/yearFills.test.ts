@@ -40,6 +40,7 @@ const NORTH_WEST = { minX: -WORLD_WIDTH / 2, maxX: -0.1, minZ: -WORLD_WIDTH / 2,
  * @param over.bands - the whole year's distances, or a failure to read them
  * @param over.tileFills - what the fills written by the build read as
  * @param over.failReady - `true` for a compute that fails to lay ready tiles
+ * @param over.failReadyRest - `true` for a compute that fails to lay the ready tiles out of frame alone
  * @returns the world, the requests and the steps timed
  */
 function world(
@@ -49,12 +50,17 @@ function world(
     bands?: () => Promise<BakedBands | null>
     tileFills?: TileFillsRead
     failReady?: boolean
+    failReadyRest?: boolean
   } = {}
 ) {
   const requests: FillLayRequest[] = []
   const timed: string[] = []
+  const told: number[] = []
   const context = {
     ...(over.frame === undefined ? {} : { frame: over.frame }),
+    // The year asked is the fixture's, on screen; what the reader is told of a stale map is recorded.
+    sources: { askedYear: AUTHORED_YEAR.year },
+    ui: { reportStaleMap: (year: number) => told.push(year) },
     assets: {
       bakedBands: { load: over.bands ?? (() => Promise.resolve(null)) },
       bakedTileBands: { load: () => Promise.resolve(over.tileBands ?? { kind: 'measured' }) },
@@ -65,7 +71,9 @@ function world(
       compute: {
         layFills: (request: FillLayRequest) => {
           requests.push(request)
-          if (over.failReady === true && request.readyTiles !== undefined)
+          const failing =
+            over.failReady === true || (over.failReadyRest === true && request.tiles?.length === 12)
+          if (failing && request.readyTiles !== undefined)
             return Promise.reject(new Error('a block that does not read'))
           return Promise.resolve({ lot: requests.length } as unknown as FillArrays)
         },
@@ -73,7 +81,7 @@ function world(
     },
     clock: { now: () => 0, measure: (name: string) => timed.push(name) },
   } as unknown as PipelineContext
-  return { context, requests, timed }
+  return { context, requests, timed, told }
 }
 
 /** The worker's steps, said to nobody. */
@@ -123,7 +131,7 @@ describe('laidLots', () => {
         'tiles' in (requests[0] ?? {}),
         'bakedTiles' in (requests[0] ?? {}),
       ]).toEqual([FILL_TILE_CELLS, WHOLE_BANDS, false, false])
-      expect([laid.rest, laid.staleBands]).toEqual([null, false])
+      expect([laid.rest, laid.staleFiles]).toEqual([null, false])
       expect(timed).toEqual([`atlas year ${String(AUTHORED_YEAR.year)} cut`])
     })
   })
@@ -180,7 +188,7 @@ describe('laidLots', () => {
       })
       const laid = await lay(context, true)
       await laid.rest
-      expect([laid.staleBands, requests.length, 'bakedTiles' in (requests[0] ?? {})]).toEqual([
+      expect([laid.staleFiles, requests.length, 'bakedTiles' in (requests[0] ?? {})]).toEqual([
         true,
         2,
         false,
@@ -237,7 +245,7 @@ describe('laidLots, from the fills the build wrote (ATLAS-638)', () => {
         request?.band,
         request?.bakedBands,
         bands.mock.calls.length,
-        [laid.rest, laid.staleBands],
+        [laid.rest, laid.staleFiles],
       ]).toEqual([1, 16, 16, true, null, undefined, 0, [null, false]])
     })
 
@@ -253,7 +261,7 @@ describe('laidLots, from the fills the build wrote (ATLAS-638)', () => {
         requests[0]?.tiles,
         requests.every((request) => request.readyTiles !== undefined),
         timed.map((name) => name.split(' ').at(-1)),
-        laid.staleBands,
+        laid.staleFiles,
       ]).toEqual([[4, 12], [0, 1, 4, 5], true, ['cut', 'rest'], false])
     })
   })
@@ -266,12 +274,40 @@ describe('laidLots, from the fills the build wrote (ATLAS-638)', () => {
           const { context, requests } = world({ tileFills: read })
           const laid = await lay(context, false)
           warn.mockRestore()
-          return [requests[0]?.readyTiles, requests[0]?.band !== null, laid.staleBands]
+          return [requests[0]?.readyTiles, requests[0]?.band !== null, laid.staleFiles]
         })
       )
       expect(stale).toEqual([
         [undefined, true, true],
         [undefined, true, true],
+      ])
+    })
+
+    it('cuts the tiles out of frame, says it and tells the reader when the build’s cannot be laid', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const { context, requests, told } = world({
+        tileFills: fillsFile(),
+        frame: () => NORTH_WEST,
+        failReadyRest: true,
+      })
+      const laid = await lay(context, true)
+      await laid.rest
+      const said = error.mock.calls.length
+      error.mockRestore()
+      expect([
+        requests.map((request) => [request.tiles?.length, request.readyTiles !== undefined]),
+        requests[2]?.band !== null,
+        told,
+        said,
+      ]).toEqual([
+        [
+          [4, true],
+          [12, true],
+          [12, false],
+        ],
+        true,
+        [AUTHORED_YEAR.year],
+        1,
       ])
     })
 
@@ -283,7 +319,7 @@ describe('laidLots, from the fills the build wrote (ATLAS-638)', () => {
       error.mockRestore()
       expect([
         requests.map((request) => request.readyTiles !== undefined),
-        laid.staleBands,
+        laid.staleFiles,
         said,
       ]).toEqual([[true, false], true, 1])
     })

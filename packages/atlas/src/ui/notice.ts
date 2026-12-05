@@ -24,6 +24,11 @@ export interface Notice {
   title: string
   /** What broke and where, for someone who can act on it. Optional. */
   detail?: string
+  /**
+   * `true` when the detail is a sentence in the reader's language rather than the technical half — a path, a
+   * parser's words — which is English whatever the page's language (review A11Y-001, 2026-12-05).
+   */
+  detailTranslated?: boolean
 }
 
 /** How the board is built. */
@@ -126,7 +131,8 @@ export function buildNoticePanel(notice: Notice, ink: string, background: string
     detail.textContent = notice.detail
     // The technical half — a path, a parser's words, a stack line — is English whatever the page's
     // language, and says so, or a French voice reads it with French sounds (WCAG 3.1.2).
-    detail.lang = 'en'
+    // A sentence of the catalogue is in the page's own language, and takes none.
+    if (notice.detailTranslated !== true) detail.lang = 'en'
     detail.style.cssText = 'margin:4px 0 0;opacity:0.72;font-size:12.5px'
     words.appendChild(detail)
   }

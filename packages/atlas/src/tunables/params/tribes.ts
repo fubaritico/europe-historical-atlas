@@ -9,6 +9,7 @@
  */
 
 import {
+  CLAIM_CUT_REACH_KM,
   FEATHER_MODES,
   TRIBE_FEATHER,
   TRIBE_FEATHER_REACH_KM,
@@ -28,6 +29,30 @@ const { innerKm: _rim, ...TUNED_FEATHER } = TRIBE_FEATHER
 
 /** Core's default, copied so the live object can be tuned without touching it — the rim left out. */
 export const DEFAULT_TRIBE_PARAMS: TribeDevParams = { ...TUNED_FEATHER }
+
+/** What a tribe's patch is measured with: the same for the page and for the build, which writes the page's defaults. */
+export interface TribeCut {
+  /** How far a tribe's fade may reach past its outline, in kilometres. */
+  readonly reachKm: number
+  /** How far a polity's ground cuts a spill, in kilometres. */
+  readonly claimReachKm: number
+  /** Whether the colour spills past the outline — the `outset` mode alone. */
+  readonly spill: boolean
+}
+
+/**
+ * What a tribe's patch is measured with, from the tribes' settings — read by the page's layers and by the build
+ * (`bake/readyBake`), so the stamp one writes is the stamp the other makes (review ARCH-004, 2026-12-05).
+ * @param tribes - the tribes' settings, read for their mode
+ * @returns the reach, the neighbours' cut reach and the spill
+ */
+export function tribeCutOf(tribes: Pick<TribeDevParams, 'mode'>): TribeCut {
+  return {
+    reachKm: TRIBE_FEATHER_REACH_KM,
+    claimReachKm: CLAIM_CUT_REACH_KM,
+    spill: tribes.mode === 'outset',
+  }
+}
 
 /**
  * Range, step and label of every {@link TribeDevParams} field. The width stops at the reach the distances

@@ -24,11 +24,11 @@ export interface WorkerCut {
    */
   readonly rest: Promise<FillArrays> | null
   /**
-   * Whether the build's distances by tile were missing or unreadable for this year — the worker measured, and the
-   * reader is told on screen that the generated map is not up to date (the dev, 2026-12-05). `false` for a year laid
-   * whole, which reads no such file.
+   * Whether a file the build generated for this year — its fills ready to lay, the year settled, its bands filed by
+   * tile — was missing, unreadable or written for another state of the map: the page computed instead, and the reader
+   * is told on screen that the generated map is not up to date (the dev, 2026-12-05).
    */
-  readonly staleBands: boolean
+  readonly staleFiles: boolean
   /** The relief they were laid on — read with its heights, before the wait (reviews QUAL-001, ARCH-001). */
   readonly relief: object
   /** The tribes' patches, measured in the worker too, with their settings; `null` for a year with no tribe. */

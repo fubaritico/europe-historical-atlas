@@ -14,6 +14,8 @@
 import { readReadyYear, readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
+import { inflatedBody, readGenerated } from './generatedFile'
+
 import type { ReadyYear } from '@europe-historical-atlas/core/pipeline/readyYear'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
@@ -57,26 +59,12 @@ export function createFetchReadyYearSource(
   return {
     async load(year) {
       const url = readyYearPath(yearsBase, year)
-      try {
-        const response = await fetchFile(url)
-        if (response.status === 404) {
-          console.warn(
-            `[atlas] ${String(year)}: not prepared by the build (${url}) — computed here.`
-          )
-          return { kind: 'stale', why: 'missing' }
-        }
-        if (!response.ok) throw new Error(`HTTP ${String(response.status)}`)
-        if (response.body === null) throw new Error('no body')
-        const inflated = response.body.pipeThrough(new DecompressionStream('gzip'))
-        return {
-          kind: 'file',
-          ready: readReadyYear(await new Response(inflated).arrayBuffer(), url),
-        }
-      } catch (error: unknown) {
-        // Decided by the dev (2026-12-05): never the year's failure — computed here, and told on screen.
-        console.error(`[atlas] ${String(year)}: ${url} could not be read — computed here.`, error)
-        return { kind: 'stale', why: 'unreadable' }
-      }
+      const read = await readGenerated(
+        { url, year, none: 'not prepared by the build', instead: 'computed here' },
+        fetchFile,
+        async (response) => readReadyYear(await inflatedBody(response), url)
+      )
+      return read.kind === 'file' ? { kind: 'file', ready: read.value } : read
     },
   }
 }
