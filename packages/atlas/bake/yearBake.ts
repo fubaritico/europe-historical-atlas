@@ -1,9 +1,9 @@
 /**
  * **A year's computations made once, ahead of its opening, on the developer's machine** (ATLAS-598, the dev,
  * 2026-11-29: *"the textures should simply exist before the map is loaded"*; *"we can add « Générer la texture » to
- * the menus"*): the names placed, the overlaps computed and the bands' distances measured, whole and by tile
- * (ATLAS-638) — the files the
- * site's build writes for every year (`namesBake`, `overlapsBake`, `bandsBake`), written here for one year into a
+ * the menus"*): the names placed, the overlaps computed, the bands' distances measured, whole and by tile, the fills
+ * written ready to lay and the year settled with its tribes measured (ATLAS-638) — the files the
+ * site's build writes for every year (`namesBake`, `overlapsBake`, `bandsBake`, `readyBake`), written here for one year into a
  * folder the dev server serves (`bakedYearsServe`), so the atlas opens the year without computing them again.
  *
  * Measured on 1200, 2026-11-29, under Node: some 13 s of bands and 13 s of overlaps at each opening of the map, and
@@ -25,15 +25,18 @@ import { bakedBandsPath } from '@europe-historical-atlas/core/pipeline/bakedBand
 import { bakedNamesPath } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { bakedOverlapsPath } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { bakedTileBandsPath } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import { bakedTileFillsPath } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
+import { readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
 
 import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
-import { bakeYearBands, bakeYearBandsByTile } from './bandsBake'
+import { bakeYearBands, bakeYearBandsByTile, bakeYearFillsByTile } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
+import { bakeReadyYear } from './readyBake'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
@@ -56,8 +59,11 @@ export interface YearBakePaths {
   readonly tileCells: number
 }
 
-/** One of a year's computations: `tiles` is the bands' distances filed by tile (ATLAS-638). */
-export type YearBakeStep = 'names' | 'overlaps' | 'bands' | 'tiles'
+/**
+ * One of a year's computations: `tiles` is the bands' distances filed by tile, `fills` the fills written ready to lay,
+ * by tile, `ready` the year settled and its tribes measured (ATLAS-638).
+ */
+export type YearBakeStep = 'names' | 'overlaps' | 'bands' | 'tiles' | 'fills' | 'ready'
 
 /** A year's baked files, ready to be written. */
 export interface YearBake {
@@ -187,6 +193,10 @@ export function bakeYear(
   const tiles = timed('tiles', () =>
     gzipSync(bakeYearBandsByTile(years, year, { ...frame, tileCells: paths.tileCells }))
   )
+  const fills = timed('fills', () =>
+    bakeYearFillsByTile(years, year, { ...frame, tileCells: paths.tileCells })
+  )
+  const ready = timed('ready', () => bakeReadyYear(paths.publicDir, year, frame))
   return {
     year,
     files: [
@@ -200,6 +210,8 @@ export function bakeYear(
       },
       { path: bakedBandsPath(YEARS_FOLDER, year), bytes: bands },
       { path: bakedTileBandsPath(YEARS_FOLDER, year), bytes: tiles },
+      { path: bakedTileFillsPath(YEARS_FOLDER, year), bytes: fills },
+      { path: readyYearPath(YEARS_FOLDER, year), bytes: ready },
     ],
   }
 }

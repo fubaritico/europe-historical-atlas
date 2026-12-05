@@ -3,7 +3,9 @@
  */
 
 import { authoredRegionColours } from '@europe-historical-atlas/core/data/polityColours'
+import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineCompute'
+import { readyYearStamp } from '@europe-historical-atlas/core/pipeline/readyYear'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
 import { paintsExactFills, yearPaintsExactFills } from '../../scene/political/paintsExactFills'
@@ -12,6 +14,7 @@ import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
 import { WORLD_WIDTH } from '../../scene/world'
 import { politicalPalette } from '../../tunables/params'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
+import { readyYearOfPage } from '../readyYearSource'
 import { AheadReadFailure } from '../workerCut'
 import { workerSteps } from '../workerSteps'
 import { installSettledYear, settleYearBorders } from '../yearBorders'
@@ -35,7 +38,9 @@ import type {
   PoliticalResult,
   ProgressReport,
 } from '@europe-historical-atlas/core/pipeline/mapCompute'
+import type { ReadyYear } from '@europe-historical-atlas/core/pipeline/readyYear'
 import type { SettledYear } from '@europe-historical-atlas/core/pipeline/settleYear'
+import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePatches'
 
 /**
  * How drawing a year divides the share of the bar it is given. Measured rather than chosen: the fetch is a local file,
@@ -202,16 +207,19 @@ async function installYear(
  */
 function layFills(context: PipelineContext, year: number, cut: WorkerCut | null): void {
   const { layers, ui } = context
-  const rest = cut?.rest ?? null
-  if (cut === null || rest === null) {
+  if (cut === null) {
     layers.rebuildFills()
     return
   }
-  const layer = layers.layPrimedFills()
-  // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid.
+  const { rest } = cut
+  // A year laid whole is built as any year; one laid by its tiles in frame keeps its layer, for the rest to join.
+  const layer = rest === null ? null : layers.layPrimedFills()
+  if (rest === null) layers.rebuildFills()
+  // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid — whole
+  // or by its tiles in frame alike (review ARCH-001, 2026-12-05: a year laid whole said nothing).
   if (cut.staleBands) ui.reportStaleMap(year)
   // Cut here, whole — the arrays were not this year's any more — or no layer at all: the rest is owed to nothing.
-  if (layer !== null) joinRest(context, year, layer, rest)
+  if (layer !== null && rest !== null) joinRest(context, year, layer, rest)
 }
 
 /**
@@ -310,25 +318,104 @@ export async function prepareYear(
   // Each of the worker's steps said on the bar as it starts (EHA-595).
   const steps = workerSteps(report, { from: EXACT_SPLIT.fetch, to: EXACT_SPLIT.cut })
   steps.overlaps()
-  const settling = settleInWorker(context, loaded, authored)
+  // The year's key, made once and only when a generated file came to be checked against it.
+  let made: string | null = null
+  const key = (): string => (made ??= overlapsKey(authored.year))
+  // The year as the build prepared it, when the site holds it for this very map: nothing settled, no tribe measured.
+  const prepared = readyYearFor(context, loaded, { key, grid })
+  const settling = prepared.then(
+    ({ ready }) => ready?.settled ?? settleInWorker(context, loaded, authored)
+  )
   const { heights } = read
   const relief = { grid, heights, worldDepth: meshWorldDepth(heightmap.meta, WORLD_WIDTH) }
-  const [, fills, settled, tribes] = await Promise.all([
+  const [, fills, settled, tribes, { stale }] = await Promise.all([
     bake,
-    // Each polity measured for its band beside its cut (ATLAS-398), off this thread like it — or its distances laid.
+    // Each polity read from the build's tiles, or cut and measured for its band, off this thread (ATLAS-398).
     laidLots(
       context,
       loaded,
-      { settling, relief, frameFirst, bounds, polities: authored.year.registry.polities },
+      { settling, relief, frameFirst, bounds, files: authored.year, key },
       steps
     ),
     settling,
-    // The tribes the settling coloured, measured once it has.
-    settling
-      .then((year) => measureTribes(context, loaded, year.tribes, { bounds, grid }))
-      .then(steps.tribesDone),
+    yearTribes(context, loaded, { prepared, settling, bounds, grid }).then(steps.tribesDone),
+    prepared,
   ])
-  return { grid, ...fills, relief: read.relief, tribes, settled }
+  // Told on screen once, whichever generated file was missing (the dev, 2026-12-05).
+  const staleBands = fills.staleBands || stale
+  return { grid, ...fills, staleBands, relief: read.relief, tribes, settled }
+}
+
+/**
+ * A year as the build prepared it — settled, its tribes measured — when the site holds it for what the page shows now.
+ * @param context - the pipeline's world
+ * @param loaded - the year's polities
+ * @param page - the year's key and the relief's grid
+ * @param page.key - makes the key of the year's files
+ * @param page.grid - the relief's subdivision
+ * @returns the prepared year, or `null` when the worker computes; and whether a file was missing or unreadable
+ */
+async function readyYearFor(
+  context: PipelineContext,
+  loaded: RegionSet,
+  page: { key: () => string; grid: FillGrid }
+): Promise<{ ready: ReadyYear | null; stale: boolean }> {
+  const { dev, sources } = context
+  // Read now, before the wait: the stamp is of the settings the year was asked under.
+  const palette = politicalPalette(dev.political)
+  const { reachKm, claimReachKm, spill } = tribeCutSettings(dev)
+  const read = readyYearOfPage(
+    await context.assets.readyYear.load(loaded.year),
+    {
+      hasLandMask: sources.landMask !== null,
+      stamp: () =>
+        readyYearStamp({
+          key: page.key(),
+          palette,
+          grid: page.grid,
+          tribes: { reachKm, claimReachKm, spill },
+        }),
+    },
+    loaded.year
+  )
+  return { ready: read.kind === 'file' ? read.ready : null, stale: read.kind === 'stale' }
+}
+
+/**
+ * A year's tribes: as the build measured them, or measured in the worker once the settling has coloured them.
+ * @param context - the pipeline's world
+ * @param loaded - the authored year
+ * @param year - what the build prepared, the year being settled, its frame and the relief's grid
+ * @param year.prepared - the year as the build prepared it, or none
+ * @param year.settling - the year being settled
+ * @param year.bounds - the frame
+ * @param year.grid - the relief's subdivision
+ * @returns the patches and their settings; `null` for a year with no tribe
+ */
+async function yearTribes(
+  context: PipelineContext,
+  loaded: RegionSet,
+  year: {
+    prepared: Promise<{ ready: ReadyYear | null }>
+    settling: Promise<SettledYear>
+    bounds: GeoBounds
+    grid: FillGrid
+  }
+): Promise<MeasuredTribes | null> {
+  const { ready } = await year.prepared
+  if (ready !== null) return readyTribes(context, ready.tribes)
+  const settled = await year.settling
+  return measureTribes(context, loaded, settled.tribes, { bounds: year.bounds, grid: year.grid })
+}
+
+/**
+ * A year's tribes as the build measured them, under the settings of now — the ones their stamp was checked against.
+ * @param context - the pipeline's world
+ * @param patches - the build's patches
+ * @returns the patches and the settings; `null` for a year with no tribe, which draws none
+ */
+function readyTribes(context: PipelineContext, patches: TribePatch[]): MeasuredTribes | null {
+  return patches.length === 0 ? null : { patches, settings: tribeCutSettings(context.dev) }
 }
 
 /**

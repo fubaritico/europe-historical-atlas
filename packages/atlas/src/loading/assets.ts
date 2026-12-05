@@ -16,11 +16,15 @@ import { MEASURED_BANDS, createFetchBakedBandsSource } from './bakedBandsSource'
 import { createFetchBakedNamesSource } from './bakedNamesSource'
 import { createFetchBakedOverlapsSource } from './bakedOverlapsSource'
 import { MEASURED_TILE_BANDS, createFetchBakedTileBandsSource } from './bakedTileBandsSource'
+import { CUT_TILE_FILLS, createFetchBakedTileFillsSource } from './bakedTileFillsSource'
+import { COMPUTED_YEARS, createFetchReadyYearSource } from './readyYearSource'
 
 import type { BakedBandsSource } from './bakedBandsSource'
 import type { BakedNamesSource } from './bakedNamesSource'
 import type { BakedOverlapsSource } from './bakedOverlapsSource'
 import type { BakedTileBandsSource } from './bakedTileBandsSource'
+import type { BakedTileFillsSource } from './bakedTileFillsSource'
+import type { ReadyYearSource } from './readyYearSource'
 import type { ContentSource } from '@europe-historical-atlas/core/data/contentSource'
 import type { HeightmapSource } from '@europe-historical-atlas/core/data/heightmap'
 import type { LandMaskSource } from '@europe-historical-atlas/core/data/landMask'
@@ -77,6 +81,18 @@ export interface MapAssetSources {
    * tiles in frame first. A missing file never fails the year (`bakedTileBandsSource`).
    */
   bakedTileBands: BakedTileBandsSource
+  /**
+   * Each year's fills written by the build ready to lay, by tile (ATLAS-638), read alike on the site and on the dev
+   * server: with them nothing of a year's fills is cut or measured here. A missing file never fails the year
+   * (`bakedTileFillsSource`).
+   */
+  bakedTileFills: BakedTileFillsSource
+  /**
+   * Each year settled and its tribes measured by the build (ATLAS-638), read alike on the site and on the dev server:
+   * with it the worker neither settles the year nor measures its tribes. A missing file never fails the year
+   * (`readyYearSource`).
+   */
+  readyYear: ReadyYearSource
 }
 
 /**
@@ -106,7 +122,29 @@ export function createFetchAssets(): MapAssetSources {
     bakedBands: MEASURED_BANDS,
     // None by default either: the composition root hands the real one (`tileBandsSource`), the tests their own.
     bakedTileBands: MEASURED_TILE_BANDS,
+    // None by default either (`tileFillsSource`).
+    bakedTileFills: CUT_TILE_FILLS,
+    // None by default either (`readyYearSource`).
+    readyYear: COMPUTED_YEARS,
   }
+}
+
+/**
+ * Where the years settled by the build come from (ATLAS-638): the files under the years' folder, on the built site and
+ * on the dev server alike.
+ * @returns the source
+ */
+export function readyYearSource(): ReadyYearSource {
+  return createFetchReadyYearSource(ASSET_URLS.years)
+}
+
+/**
+ * Where the fills written ready to lay come from (ATLAS-638): the files under the years' folder, on the built site and
+ * on the dev server alike.
+ * @returns the source
+ */
+export function tileFillsSource(): BakedTileFillsSource {
+  return createFetchBakedTileFillsSource(ASSET_URLS.years)
 }
 
 /**

@@ -112,7 +112,7 @@ export function vertexPrint(fill: Pick<IndexedFill, 'vertices'>): number {
  * @param km - the distance, km
  * @returns its steps, clamped to a byte
  */
-function toSteps(km: number): number {
+export function toSteps(km: number): number {
   return Math.max(-MAX_STEPS, Math.min(MAX_STEPS, Math.round(km * BAND_STEPS_PER_KM)))
 }
 

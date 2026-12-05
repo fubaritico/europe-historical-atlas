@@ -12,7 +12,11 @@ import {
   BAND_STEPS_PER_KM,
   readBakedBands,
 } from '@europe-historical-atlas/core/pipeline/bakedBands'
+import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import { readBakedTileFills } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
+import { readReadyYear } from '@europe-historical-atlas/core/pipeline/readyYear'
+import { decodeTileFills } from '@europe-historical-atlas/core/pipeline/tileFillBlock'
 import {
   cutYearFills,
   prepareYearFills,
@@ -59,6 +63,13 @@ function publicFolder(
   writeFileSync(join(root, 'years', '1100', 'polities.json'), JSON.stringify(polities))
   writeFileSync(join(root, 'years', '1100', 'borders.json'), JSON.stringify(AUTHORED_FILES.borders))
   writeFileSync(join(root, 'meta.json'), JSON.stringify(META))
+  // A land mask of four cells by four, all dry: the plugin also settles the year, against it (`readyBake`).
+  mkdirSync(join(root, 'masks'))
+  writeFileSync(
+    join(root, 'masks', 'europe-land.json'),
+    JSON.stringify({ width: 4, height: 4, scale: 1, bbox: META.bbox, source: 'test' })
+  )
+  writeFileSync(join(root, 'masks', 'europe-land.bin'), new Uint8Array([0xff, 0xff]))
   return { publicDir: root, heightmapMeta: join(root, 'meta.json') }
 }
 
@@ -111,6 +122,40 @@ describe('bandsBake', () => {
         read.grid,
         gaps.length > 0 && gaps.every((gap) => gap <= 0.5 / BAND_STEPS_PER_KM + 1e-6),
       ]).toEqual(['asset', 'years/1100/bands.bin', { segX: SEGMENTS, segY: SEGMENTS }, true])
+    })
+
+    // ATLAS-638: what a change of map computed, written by the build — found by name, whatever the order.
+    it('writes 1100’s fills ready to lay under the year’s key, each tile gzipped alone, and the year settled', () => {
+      const { emitFile } = build(publicFolder([1100]))
+      const assets = (emitFile.mock.calls as [{ fileName: string; source: Uint8Array }][]).map(
+        ([asset]) => asset
+      )
+      const fills = assets.find((asset) => asset.fileName === 'years/1100/fills.tiles.bin')
+      const ready = assets.find((asset) => asset.fileName === 'years/1100/year.ready.bin')
+      if (fills === undefined || ready === undefined)
+        throw new Error('test: a file was not emitted')
+      const read = readBakedTileFills(new Uint8Array(fills.source).buffer, fills.fileName)
+      const { regions, authored } = authoredYearRegions(AUTHORED_FILES, '/years/1100', META.bbox)
+      const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+      const tiles = tileGrid({ segX: SEGMENTS, segY: SEGMENTS }, TILE_CELLS)
+      const held = Array.from({ length: tileCount(tiles) }, (_, tile) => tile).filter(
+        (tile) => read.block(tile) !== null
+      )
+      const [first] = held
+      if (first === undefined) throw new Error('test: no tile holds a fill')
+      // A block inflates alone, and reads as that tile's fills: the file is not gzipped as a whole.
+      const block = new Uint8Array(gunzipSync(read.block(first) ?? new Uint8Array())).buffer
+      expect([
+        read.key,
+        read.banded,
+        decodeTileFills(block, read.shape(first), 't').length,
+        readReadyYear(new Uint8Array(gunzipSync(ready.source)).buffer, 'r').settled.tints.length,
+      ]).toEqual([
+        overlapsKey(authored.year),
+        cut.regions.map((region) => region.banded === true),
+        regions.length,
+        regions.length,
+      ])
     })
 
     // ATLAS-638: the same distances filed by tile, so a tile is laid without the rest of the year being cut.
