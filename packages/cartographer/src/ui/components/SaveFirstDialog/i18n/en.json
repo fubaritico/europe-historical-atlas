@@ -4,5 +4,7 @@
   "signOutTitle": "Sign out",
   "signOutQuestion": "You are about to sign out. Save the current map?",
   "closeTitle": "Close the map",
-  "closeQuestion": "You are about to close the map. Save the current map?"
+  "closeQuestion": "You are about to close the map. Save the current map?",
+  "bakeTitle": "Generate the texture",
+  "bakeQuestion": "Save the map and start the generation?"
 }

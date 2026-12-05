@@ -20,6 +20,7 @@ import { REFUSAL_EVENT } from './devServer/refusalJournalRoute'
 import { YEAR_WRITE_ROUTE } from './devServer/yearWriteRoute'
 import { shortcutText } from './i18n/commandKeys'
 import { createLocaleStore } from './i18n/localeStore'
+import { keepPageLanguage } from './i18n/pageLanguage'
 import { CONTENT_URL, loadCities } from './loaders/cityLoad'
 import { createEditorBackdropLoad } from './loaders/editorBackdrop'
 import { preparedBackdrop } from './loaders/preparedBackdrop'
@@ -27,7 +28,7 @@ import { createAlarmBoard } from './persistence/alarmBoard'
 import { autosaveFollowsSession } from './persistence/autosaveFollowsSession'
 import { AUTOSAVE_DELAY_MS, createAutosaveKeeper } from './persistence/autosaveKeeper'
 import { writeCopyThenMap } from './persistence/autosaveWrite'
-import { bakeAfterSave } from './persistence/bakeTexture'
+import { bakeGesture } from './persistence/bakeTexture'
 import { carryView, takeCarriedView } from './persistence/carriedView'
 import { keepClipboard, keptClipboard } from './persistence/clipboardStorage'
 import { guardedStorage } from './persistence/guardedStorage'
@@ -53,6 +54,7 @@ import { PANEL_IDS } from './state/panelsSlice'
 import { createPolityColourSource } from './state/polityColourSource'
 import { createCartographerStore } from './state/store'
 import { AlarmDialog } from './ui/components/AlarmDialog'
+import { BakeDialog } from './ui/components/BakeDialog'
 import { ChromeContexts } from './ui/components/ChromeContexts'
 import { Editor } from './ui/components/Editor'
 import { ErrorBoundary, ZoneBreaksContext, readZoneBreaks } from './ui/components/ErrorBoundary'
@@ -298,10 +300,7 @@ store.subscribe(
  * reader pronounces it right, and keeps saying it when it changes.
  */
 const localeStore = createLocaleStore(pickLocale(navigator.languages))
-document.documentElement.lang = localeStore.get()
-localeStore.subscribe(() => {
-  document.documentElement.lang = localeStore.get()
-})
+keepPageLanguage(localeStore, document.documentElement)
 
 /**
  * The words of the year on disk, for its toasts and its alarms — read at each sentence, in the language of the moment.
@@ -475,8 +474,8 @@ const handleCloseMap = onMap('closeMap', () => {
 const handleSaveCopy = onMap('saveCopy', (mapSession) => {
   void mapSession.saveCopy()
 })
-/** « Générer la texture » (ATLAS-598): the map saved, then computed ahead by the atlas (`persistence/bakeTexture`). */
-const handleBake = onMap('bake', bakeAfterSave(writeFetch, YEAR_BAKE_ROUTE, notices, diskWords))
+/** « Générer la texture » (ATLAS-598, CARTO-648): saved first, computed in a window (`persistence/bakeTexture`). */
+const bake = bakeGesture(writeFetch, YEAR_BAKE_ROUTE, saveFirstQuestions.ask, notices, diskWords)
 // ‹cmd+↑ ↓›, with ‹shift› to the end: the selected polity up or down the stacking order, from anywhere.
 // Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected from before a sign-out would
 // otherwise be moved in the pile with nobody signed in
@@ -615,7 +614,7 @@ createRoot(container).render(
               onSave={handleSave}
               onSaveAs={saveAsPicker.open}
               onSaveCopy={handleSaveCopy}
-              onBakeTexture={handleBake}
+              onBakeTexture={onMap('bake', bake.run)}
               onNewMap={newMapPicker.open}
               onCloseMap={handleCloseMap}
               start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}
@@ -646,6 +645,7 @@ createRoot(container).render(
               onOpen={handleOpenMap}
             />
             <SaveFirstDialog questions={saveFirstQuestions} />
+            <BakeDialog generation={bake.window} />
             <SaveAsDialog picker={saveAsPicker} saveAs={mapGestures.saveAs} />
             <NewMapDialog picker={newMapPicker} create={mapGestures.createMap} />
           </ErrorBoundary>

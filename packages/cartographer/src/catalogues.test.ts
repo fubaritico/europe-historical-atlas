@@ -292,8 +292,8 @@ describe('the Cartographer catalogues', () => {
       // opening added; 29 with {Cities} (CARTO-193), 30 with the panels’ frame (CARTO-342), 31 with the clipboard (CARTO-345),
       // 32 with the panels' filter (CARTO-360); 33 with the sheet's paste (CARTO-345); 34 with the sign-in (CARTO-535);
       // 36 with the start screen and « Nouvelle carte » (CARTO-536); 38 with the map's tab and their list (CARTO-556);
-      // 39 with [Check this year] (CARTO-568).
-      expect(CATALOGUES.length).toBe(39)
+      // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648).
+      expect(CATALOGUES.length).toBe(40)
     })
   })
 

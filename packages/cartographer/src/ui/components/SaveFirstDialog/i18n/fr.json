@@ -4,5 +4,7 @@
   "signOutTitle": "Se déconnecter",
   "signOutQuestion": "Vous allez vous déconnecter. Voulez-vous enregistrer la carte en cours ?",
   "closeTitle": "Fermer la carte",
-  "closeQuestion": "Vous allez fermer la carte. Voulez-vous enregistrer la carte en cours ?"
+  "closeQuestion": "Vous allez fermer la carte. Voulez-vous enregistrer la carte en cours ?",
+  "bakeTitle": "Générer la texture",
+  "bakeQuestion": "Voulez-vous enregistrer la carte et lancer la génération ?"
 }

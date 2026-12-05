@@ -20,10 +20,10 @@ export type SaveFirstAnswer = 'yes' | 'no' | 'cancel'
 
 /**
  * Why « save first? » is asked: a map about to be opened (`s19`, and a new map, CARTO-536), the map closed (CARTO-536),
- * or signing out (CARTO-535).
+ * signing out (CARTO-535), or its texture about to be generated from the disk (CARTO-648).
  */
 export type SaveFirstReason =
-  { kind: 'open'; map: string } | { kind: 'close' } | { kind: 'signOut' }
+  { kind: 'open'; map: string } | { kind: 'close' } | { kind: 'signOut' } | { kind: 'bake' }
 
 /** What leaving the map open needs. */
 export interface MapChangeDeps {

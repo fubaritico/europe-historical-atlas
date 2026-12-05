@@ -131,7 +131,7 @@ export interface ResponseSink {
  * @param value - the header
  * @returns its first value, or `undefined`
  */
-function headerOf(value: string | string[] | undefined): string | undefined {
+export function headerOf(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
 }
 

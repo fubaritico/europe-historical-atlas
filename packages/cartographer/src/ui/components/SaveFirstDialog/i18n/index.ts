@@ -12,6 +12,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `question` — The question, the dev's words (`s19`).
  * - `signOutTitle`, `signOutQuestion` — The same question before signing out (CARTO-535).
  * - `closeTitle`, `closeQuestion` — The same question before « Fermer la carte » (CARTO-536).
+ * - `bakeTitle`, `bakeQuestion` — Before « Générer la texture », the dev's words (CARTO-648): [Oui] saves, then generates.
  */
 export type SaveFirstMessageKey = keyof typeof en
 

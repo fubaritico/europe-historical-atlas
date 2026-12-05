@@ -1,0 +1,14 @@
+{
+  "title": "Generating the texture of {year}",
+  "starting": "Starting the computation…",
+  "progress": "Step {index} of {total}: {step}",
+  "names": "The countries’ names",
+  "overlaps": "The hatches of shared lands",
+  "bands": "The vassals’ bands",
+  "tiles": "The bands, by tile",
+  "fills": "The countries ready to lay",
+  "ready": "The settled year and its tribes",
+  "failedBeforeStep": "The generation could not start. The files generated before stay.",
+  "failedAt": "The generation stopped at the step “{step}”. The file under way is removed, the files generated before stay.",
+  "reason": "What the computation says: {reason}"
+}
