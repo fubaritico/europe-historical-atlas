@@ -109,7 +109,7 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
     with the book and the line or page: read those passages in the book, never the whole text again. Each query is
     an attempt of kind `oracle` (`research_log.py attempt`); the gate refuses a region without one. A passage is
     the witness of its book, never of the oracle. A book it lacks is fetched by the channels below, then indexed by
-    the historian session at the end of the zone.
+    the historian session at the end of the zone (step 24; `region_gate.py` checks it).
 10. Wikipedia, every language: priming only. List the works its pages cite (`cited_works.py`). **Follow its links,
     as a reader does** (the dev, 2026-11-23: _"I only followed links from Wikipedia pages"_): every map and image of
     the page opened on Commons — author, source, licence, then looked at, its names read; the pages of its actors,
@@ -150,7 +150,11 @@ The orders only. Why each exists, the dev's words and the detail of every step: 
 
 23. File everything with `archive.py`: `work` for each work read, `read` for each reading, `given` for what he
     gave, then `close`. Read each `.md` back.
-24. Clean: `inventory.py` lists, with sizes, what `travail/` still holds (Wikipedia pages, lots, copies) and
+24. **Index the books filed, at once** (the dev, 2026-12-05: the 428 books of 1300 filed and never indexed, the
+    rule being written only as a sentence): `node outils/oracle/src/cli.ts index build` (Node 24, from the archive;
+    minutes), then `embed` **detached**, its log in `oracle-data/embed-run.log` (≈ 6.6 passages a second: say the
+    hours before launching). `region_gate.py` refuses any region while a book filed is missing from the index.
+25. Clean: `inventory.py` lists, with sizes, what `travail/` still holds (Wikipedia pages, lots, copies) and
     anything left on the internal disk; show it, ask him, delete on his word. The base, the note and the archive stay.
 
 ## The archive — `/Volumes/Acer/atlas-historien/` — the research's workspace
@@ -196,7 +200,8 @@ atlas-historien/
   (port 11435, model in `outils/ollama-models/`), and `search` / `recall` — also as the MCP server `oracle` of the
   lead, researcher and reader agents. **Asked first, before any book is opened or downloaded.** Not a source: a
   passage it returns is its book's witness, re-read in the text. Re-indexed at the end of each zone
-  (`node outils/oracle/src/cli.ts index build`, Node 24), embeddings added by `embed`. Every text is still filed
+  (step 24: `node outils/oracle/src/cli.ts index build`, Node 24, then `embed` detached; the gate refuses a
+  region while a book filed is not indexed). Every text is still filed
   with its page numbers where the scan has them.
 
 ## A region already researched

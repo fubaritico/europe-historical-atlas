@@ -7,7 +7,8 @@ Reads the attempts register (/Volumes/Acer/atlas-historien/registre/attempts.jso
      `found`, `nothing` or `not relevant`, each one opened or ruled out by its title, never skipped;
   3. at least one attempt in each compulsory channel (the dev, 2026-11-23): `wikipedia-bibliography` (the works the
      region's pages cite, listed), `jstor`, `gallica`, `bnf`, `archive-org` — a library is never « not relevant »;
-  4. at least one work read whose result is `found` and whose kind is `book-passage` or `atlas-on-disk`.
+  4. at least one work read whose result is `found` and whose kind is `book-passage` or `atlas-on-disk`;
+  5. the oracle's index newer than every book filed in the archive (no book left out of `index build`).
 It prints the count of attempts by kind and by result: the dev judges whether it is enough.
 
 An attempt is one JSON line:
@@ -62,7 +63,8 @@ else:
             missing.append('the note has no section « %s »' % section)
 
 tried = {r['where'] for r in rows if r['kind'] == 'atlas-on-disk'}
-for pdf in sorted(p.name for p in ATLASES.iterdir() if p.suffix.lower() in ('.pdf', '.djvu')):
+for pdf in sorted(p.name for p in ATLASES.iterdir()
+                  if p.suffix.lower() in ('.pdf', '.djvu') and not p.name.startswith('._')):  # macOS's ._ shadows
     if not any(pdf in where for where in tried):
         missing.append('atlas on disk not tried: %s' % pdf)
 
@@ -75,6 +77,31 @@ for channel in CHANNELS:
         missing.append('CONNEXION IMPOSSIBLE — %s was never really searched (no « found » or « nothing »)' % channel)
 if not any(r['kind'] in ('book-passage', 'atlas-on-disk') and r['result'] == 'found' for r in rows):
     missing.append('no work read: no attempt « book-passage » or « atlas-on-disk » with the result « found »')
+
+# 5. Every book filed is in the oracle's index (the dev, 2026-12-05: 428 books of 1300 filed after the last
+# `index build` of 27/11, never indexed — written in /find-sources, never a step, so never done). Read as `index build`
+# reads it: the table `works` (folder, size, mtime) against each texte.txt of ouvrages/ and bibliotheque-texte/ —
+# a book absent, or changed in size or date (2 s of exFAT), is not indexed. Opened immutable: the disk is exFAT.
+ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
+ORACLE = ARCHIVE / 'oracle-data' / 'oracle.sqlite'
+if not ORACLE.exists():
+    missing.append('ORACLE ABSENT — %s not found' % ORACLE)
+else:
+    import sqlite3
+    db = sqlite3.connect('file:%s?mode=ro&immutable=1' % ORACLE, uri=True)
+    known = {f: (s, m) for f, s, m in db.execute('select folder, size, mtime_ms from works')}
+    stale = []
+    for d, prefix in (('ouvrages', ''), ('bibliotheque-texte', 'bibliotheque-texte/')):
+        for t in sorted((ARCHIVE / d).glob('*/texte.txt')) if (ARCHIVE / d).is_dir() else []:
+            if t.parent.name.startswith('._'):
+                continue
+            st, k = t.stat(), known.get(prefix + t.parent.name)
+            if k is None or k[0] != st.st_size or abs(k[1] - st.st_mtime * 1000) > 2000:
+                stale.append(prefix + t.parent.name)
+    if stale:
+        missing.append('ORACLE NOT INDEXED — %d book(s) filed and not in the index (%s, …): run '
+                       '`node outils/oracle/src/cli.ts index build` (Node 24), then `embed` detached'
+                       % (len(stale), stale[0]))
 
 count = collections.Counter((r['kind'], r['result']) for r in rows)
 print('%s %d — %d attempts' % (REGION, YEAR, len(rows)))
