@@ -56,6 +56,12 @@ the map as it is online, and the tiers above it are lighter, never finer.
   go from 91 to 204 with the zoom, the icons' mostly. **A frame's cost is the relief and the lines, drawn whole at
   every zoom** — the mesh of fewer polygons (ATLAS-643) and the lines by tile are what would lighten it. The fills'
   tiles are for the loading and the cache, steps 1 to 3.
+- **A tile cut whole — its bands measured — is seconds, not milliseconds** (2026-12-05,
+  `files/spikes/cut-bench/yearTileBench.ts`, the four tiles of 128 cells around Lyon, one pass): 2.2 s on 1100, 4.5 s
+  on 1200, 3.1 s on 1300 the first time; 1.1 to 2.2 s again, the distances already made. The whole years: 5.3, 6.6 and
+  10.9 s. **What costs is each vertex's distance to its outline**, not the cut. On the built site those distances are
+  measured at the build (`bands.bin`, ATLAS-407) — keyed today on the whole year's cut, so a tile cannot read them:
+  **the build's distances filed by tile are what makes a date immediate**, the next step of ATLAS-638.
 - The benches are in `files/spikes/cut-bench/` (its README says how to run them), run again after each step.
 
 ## What is true in the code (read 2026-12-04)

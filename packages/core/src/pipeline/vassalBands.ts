@@ -26,7 +26,7 @@ import { BAND_REACH_KM } from '../data/vassalBand'
 import { signedDistanceField } from '../geo/signedDistance'
 
 import { applyBakedBands } from './bakedBands'
-import { fillTriangles } from './fillTriangles'
+import { fillTriangles, fillTrianglesIn, prepareFill } from './fillTriangles'
 import { indexFill } from './indexFill'
 
 import type { BakedBands } from './bakedBands'
@@ -35,6 +35,7 @@ import type { IndexedFill } from './indexFill'
 import type { UvPoint } from '../data/coastlineSource'
 import type { YearPolity } from '../data/yearFormat'
 import type { GeoBounds } from '../geo/mercator'
+import type { CellRange } from '../geo/tileGrid'
 import type { Polygon } from 'polygon-clipping'
 
 /** A polity's outline as the fills are cut from it — its rings in `(u, v)`, outer and holes alike. */
@@ -179,6 +180,23 @@ export function measureVassalBands(
       `vassal bands: ${String(fills.length)} fills for ${String(regions.length)} regions`
     )
   const wanted = (index: number): boolean => only === undefined || only.has(index)
+  const measure = bandMeasure(regions, band)
+  return fills.map((fill, index) => (wanted(index) ? measure(fill, index) : fill))
+}
+
+/**
+ * How a year's fills are measured for their bands: the distances made once for the year — one per set of regions
+ * wearing one colour, whatever the level it is met at, and only when a fill asks for it — and kept, so the fills of a
+ * year's every tile are measured against the same ones (ATLAS-638).
+ * @param regions - the regions, their rings, whether they wear the band, and the colour they wear at each level
+ * @param band - the frame the rings were projected against, and how deep the distance is computed
+ * @returns the measure: a region's fill and its index in, the fill with its `levelKm` out — as it came for a region
+ *   that wears no band
+ */
+function bandMeasure(
+  regions: readonly FillRegion[],
+  band: FillBand
+): (fill: IndexedFill, index: number) => IndexedFill {
   const members = groupsByLevel(regions)
   // One distance per set of members, whatever the level it is met at: a sovereign alone is measured once.
   const fields = new Map<string, (u: number, v: number) => number>()
@@ -194,9 +212,9 @@ export function measureVassalBands(
     fields.set(key, field)
     return field
   }
-  return fills.map((fill, index) => {
+  return (fill, index) => {
     const region = regions[index]
-    if (region?.banded !== true || !wanted(index)) return fill
+    if (region?.banded !== true) return fill
     // A field met at several levels — a sovereign's own at every one, a vassal's own past its depth — measured once: the
     // vertices are what costs, not the fields (1200: 6.7 s of bands where each level was measured, ATLAS-603).
     const byField = new Map<(u: number, v: number) => number, Float32Array>()
@@ -209,7 +227,7 @@ export function measureVassalBands(
       return km
     })
     return { ...fill, levelKm }
-  })
+  }
 }
 
 /**
@@ -274,4 +292,43 @@ export function cutYearFills(
     `[atlas] bands: ${String(laid.unmatched.length)} of ${String(regions.filter((region) => region.banded === true).length)} polities measured here — their cut differs from the build's by a rounding`
   )
   return measureVassalBands(laid.fills, regions, band, new Set(laid.unmatched))
+}
+
+/** A year's fills made ready to be cut tile by tile (ATLAS-638). */
+export interface YearFillTiles {
+  /**
+   * Cut a block of the relief's cells — a tile's.
+   * @param cells - the block, inside the grid
+   * @returns one fill per region, in the regions' order — empty for a region that holds nothing there — a banded one
+   *   with its distances when the year was prepared with a band
+   * @throws RangeError when the block leaves the grid (`fillTrianglesIn`)
+   */
+  cutTile: (cells: CellRange) => IndexedFill[]
+}
+
+/**
+ * Make a year's fills ready to be cut tile by tile: every outline prepared once, and the bands' distances made once
+ * for the year and shared by its tiles. **A tile's fills are the whole cut's, for the triangles of that tile**: the
+ * same triangles (`fillTrianglesIn`), and each vertex's distances a function of where it stands alone — so two tiles
+ * meet with no seam, in the shape as in the band.
+ * @param regions - the polities' outlines, in the order the fills are laid, each saying whether it wears the band
+ * @param grid - the relief's subdivision
+ * @param band - the frame and the reach the bands are measured with; `null` measures none
+ * @returns the year, ready for its tiles
+ */
+export function prepareYearFills(
+  regions: readonly FillRegion[],
+  grid: FillGrid,
+  band: FillBand | null
+): YearFillTiles {
+  const prepared = regions.map((region) => prepareFill(region, grid))
+  const measure = band === null ? null : bandMeasure(regions, band)
+  return {
+    cutTile(cells: CellRange): IndexedFill[] {
+      return prepared.map((outline, index) => {
+        const fill = indexFill(fillTrianglesIn(outline, grid, cells))
+        return measure === null ? fill : measure(fill, index)
+      })
+    },
+  }
 }
