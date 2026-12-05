@@ -60,7 +60,7 @@ Update the session-state files CLAUDE.md imports — completed.md, next.md and t
 8b. **As the historian: stop the oracle and prove it stopped** (the dev, 2026-12-05: _"if I say end a session, you
     stop it"_ — a Qdrant hung at 600 % of the processor for ten hours, its log silent, behind the night's saturated
     commits, and nobody saw it). `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts stop` (Node 24), then
-    `ps aux | grep '[q]drant'`: nothing left. **Except when the embeddings still run** (`oracle-data/run/embed.pid`
+    **stopped is proved by the port**: `lsof -nP -iTCP:6333 -sTCP:LISTEN` prints nothing (and no `qdrant` in `ps`). **Except when the embeddings still run** (`oracle-data/run/embed.pid`
     alive, its log moving): say the hours left and leave it, Qdrant with it. A Qdrant that does not leave in 20 s is
     killed (`kill -9 <pid>`), then the collection counted at the next start. Say the result in one line.
 9. Propose all changes to the user before writing — do not write without confirmation. The board is the exception: it

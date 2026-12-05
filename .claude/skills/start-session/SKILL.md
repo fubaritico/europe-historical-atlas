@@ -37,9 +37,10 @@ Gather all necessary written context from previous session.
    **As the historian, the oracle is started and proved answering** (the dev, 2026-12-05: _"if I say start a session,
    you start it"_; the hook `oracle-session.mjs` launches it detached and says nothing when it fails — on 04/12 a
    Qdrant hung for ten hours at 600 % went unseen). `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts start`
-   (Node 24; idempotent), then `curl -s -m 5 http://127.0.0.1:6333/collections/passages`: status green and its
-   `points_count`. A Qdrant process that does not answer is stopped (`stop`, then `kill -9` past 20 s) and started
-   again. Then the index against the archive: `region_gate.py` (step 5) names the books not indexed — `index build`
+   (Node 24; idempotent). **Started is proved by the port and the answer together**: `lsof -nP -iTCP:6333 -sTCP:LISTEN`
+   shows `qdrant`, **and** `curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:6333/readyz` gives 200 — a hung
+   Qdrant keeps the port without answering. Then `…/collections/passages`: status green, its `points_count`. A Qdrant
+   that holds the port without answering is stopped (`stop`, then `kill -9` past 20 s) and started again. Then the index against the archive: `region_gate.py` (step 5) names the books not indexed — `index build`
    at once. Say it in one line of the briefing: « l'oracle répond, N passages, M livres hors index ».
 3. **Load the rules of the subjects `### Next` points to** — `/rules` with those topics (most rules are
    path-scoped and the prompt hook names the rest; no need to ask the dev which files)
