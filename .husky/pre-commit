@@ -1,3 +1,5 @@
+# One commit's checks at a time on this machine: wait for another session's to end (commit-lock.sh, REPO-260).
+. "$(dirname "$0")/commit-lock.sh"
 pnpm exec lint-staged
 pnpm run type-check
 # One package at a time, as the CI does since 2026-11-08: five suites at once on every core saturate the machine and
