@@ -5,7 +5,7 @@ import type { BodyStream, EndpointRequest, EndpointResponse, ResponseSink } from
 /**
  * The dev server's « Générer la texture » endpoint (ATLAS-598, the dev, 2026-11-29: *"everything that can be put before
  * and not computed on the fly must be done before, to be called, and loaded"*; *"we can add « Générer la texture » to
- * the menus"*) — `POST /__bake/<year>` has the atlas compute that year's names, overlaps and bands once, into the
+ * the menus"*) — `POST /__bake/<year>` has the atlas compute that year's names, overlaps and bands (whole and by tile) once, into the
  * folder its dev server serves (the atlas's `bake:year`), so the atlas opens the year without computing them.
  *
  * **Why the dev server.** The computation is the atlas's own, in Node, some forty seconds for 1200; the page only asks

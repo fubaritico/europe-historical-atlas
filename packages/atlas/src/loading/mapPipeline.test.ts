@@ -11,12 +11,11 @@ import {
   overlapsKey,
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import * as fillBuffersModule from '@europe-historical-atlas/core/pipeline/fillBuffers'
+import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import * as fillModule from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import * as settleYearModule from '@europe-historical-atlas/core/pipeline/settleYear'
 import * as patchModule from '@europe-historical-atlas/core/pipeline/tribePatches'
 import * as vassalBandsModule from '@europe-historical-atlas/core/pipeline/vassalBands'
-
-import { FILL_TILE_CELLS } from '../scene/political/fills/fillLayer'
 
 import { STARTUP_SLICES } from './startupBar'
 import { stubNameFace } from './testing/nameFaceStubs'

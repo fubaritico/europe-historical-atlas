@@ -70,13 +70,6 @@ import type { BufferAttribute, Object3D, Texture } from 'three'
  */
 export const FILL_RENDER_ORDER = 1
 
-/**
- * Cells of the relief along the side of a fills' tile (ATLAS-638) — about 970 km at the DEM's 7.6 km a cell: some fifty
- * tiles hold something on a map of Europe, so from afar the fills cost some fifty draws where they cost one. A first
- * value, to tune by measure (`files/plans/atlas/tiles.md`).
- */
-export const FILL_TILE_CELLS = 128
-
 /** The look the fills are blended with, and the plane they lie on. */
 export interface FillLayerLook extends TintLook {
   /** World-space width of the map plane on X. */

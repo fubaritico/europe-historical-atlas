@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
+
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
@@ -35,7 +37,8 @@ const ATLAS_DEV_PORT = 5173
  * aren't installed, which produced "could not be resolved" warnings). The watcher ignores them too.
  *
  * At build only, the countries' names of every year are placed ahead of the visit (`bake/namesBake.ts`, ATLAS-333), and
- * its overlaps computed (`bake/overlapsBake.ts`, ATLAS-399) and its bands measured (`bake/bandsBake.ts`, ATLAS-407).
+ * its overlaps computed (`bake/overlapsBake.ts`, ATLAS-399) and its bands measured, whole and by tile
+ * (`bake/bandsBake.ts`, ATLAS-407, ATLAS-638).
  *
  * **The atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the
  * root, the map is one page of it — built, previewed and on the dev server alike, so that the site's dev server can send
@@ -75,6 +78,7 @@ export default defineConfig({
       publicDir: here('./public'),
       heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
       segments: DEFAULT_RELIEF_PARAMS.segments,
+      tileCells: FILL_TILE_CELLS,
     }),
   ],
 })

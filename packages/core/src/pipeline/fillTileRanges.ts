@@ -12,6 +12,14 @@ import { tileCount, tileOfCell } from '../geo/tileGrid'
 
 import type { TileGrid } from '../geo/tileGrid'
 
+/**
+ * Cells of the relief along the side of a fills' tile (ATLAS-638) — about 970 km at the DEM's 7.6 km a cell: some fifty
+ * tiles hold something on a map of Europe, so from afar the fills cost some fifty draws where they cost one. A first
+ * value, to tune by measure (`files/plans/atlas/tiles.md`). **One value for the build and the page**: the build files
+ * the bands' distances by these tiles (`bakedTileBands`), the page cuts and lays the same ones.
+ */
+export const FILL_TILE_CELLS = 128
+
 /** One tile's triangles in a fills' index buffer, and where they stand. */
 export interface FillTileRange {
   /** The tile's index in its grid. */

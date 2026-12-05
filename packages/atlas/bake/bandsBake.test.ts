@@ -7,11 +7,17 @@ import { gunzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { authoredYearRegions } from '@europe-historical-atlas/core/data/yearManifest'
+import { tileCells, tileCount, tileGrid } from '@europe-historical-atlas/core/geo/tileGrid'
 import {
   BAND_STEPS_PER_KM,
   readBakedBands,
 } from '@europe-historical-atlas/core/pipeline/bakedBands'
-import { cutYearFills, vassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
+import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
+import {
+  cutYearFills,
+  prepareYearFills,
+  vassalBandCut,
+} from '@europe-historical-atlas/core/pipeline/vassalBands'
 
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
 
@@ -25,6 +31,9 @@ afterEach(() => {
 
 /** The subdivision the fixture is cut at — coarse, the fixture is a few polities. */
 const SEGMENTS = 64
+
+/** Cells along a tile's side: small enough that the fixture's polities spread over several tiles. */
+const TILE_CELLS = 4
 
 /**
  * A public folder on disk holding the fixture's year, listed under the given years, and the relief's metadata.
@@ -58,10 +67,11 @@ function publicFolder(
  * @param paths - where the plugin reads
  * @param paths.publicDir - the public folder
  * @param paths.heightmapMeta - the relief's metadata
+ * @param tileSize - cells along a tile's side
  * @returns the context, its spies
  */
-function build(paths: { publicDir: string; heightmapMeta: string }) {
-  const hook = bandsBake({ ...paths, segments: SEGMENTS }).generateBundle
+function build(paths: { publicDir: string; heightmapMeta: string }, tileSize = TILE_CELLS) {
+  const hook = bandsBake({ ...paths, segments: SEGMENTS, tileCells: tileSize }).generateBundle
   if (typeof hook !== 'function') throw new Error('test: the bundle hook is not a function')
   const context = { emitFile: vi.fn(), info: vi.fn(), warn: vi.fn() }
   void hook.call(
@@ -102,11 +112,65 @@ describe('bandsBake', () => {
         gaps.length > 0 && gaps.every((gap) => gap <= 0.5 / BAND_STEPS_PER_KM + 1e-6),
       ]).toEqual(['asset', 'years/1100/bands.bin', { segX: SEGMENTS, segY: SEGMENTS }, true])
     })
+
+    // ATLAS-638: the same distances filed by tile, so a tile is laid without the rest of the year being cut.
+    it('writes 1100’s distances by tile at years/1100/bands.tiles.bin, every tile’s cut laying its own block', () => {
+      const { emitFile } = build(publicFolder([1100]))
+      const [asset] = emitFile.mock.calls[1] as [
+        { type: string; fileName: string; source: Uint8Array },
+      ]
+      const read = readBakedTileBands(
+        new Uint8Array(gunzipSync(asset.source)).buffer,
+        asset.fileName
+      )
+      const { regions, authored } = authoredYearRegions(AUTHORED_FILES, '/years/1100', META.bbox)
+      const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+      // The page's cut of each tile, laid from the file and measured with none: the same distances, tile by tile.
+      const laying = prepareYearFills(cut.regions, read.grid, cut.band)
+      const measuring = prepareYearFills(cut.regions, read.grid, cut.band)
+      const tiles = tileGrid(read.grid, read.tileCells)
+      let filed = 0
+      const gaps: number[] = []
+      for (let tile = 0; tile < tileCount(tiles); tile++) {
+        const block = read.tile(tile)
+        if (block === null) continue
+        filed++
+        const cells = tileCells(tiles, tile)
+        const laid = laying.cutTile(cells, block)
+        measuring.cutTile(cells).forEach((fill, index) => {
+          ;(fill.levelKm ?? []).forEach((level, at) => {
+            level.forEach((km, i) => {
+              gaps.push(Math.abs(km - (laid[index]?.levelKm?.[at]?.[i] ?? Number.NaN)))
+            })
+          })
+        })
+      }
+      expect([
+        asset.type,
+        asset.fileName,
+        read.grid,
+        read.tileCells,
+        filed,
+        // Every polity of every tile laid from the file: none measured again for a cut that differs.
+        laying.measuredDespiteBuild(),
+        gaps.length > 0 && gaps.every((gap) => gap <= 0.5 / BAND_STEPS_PER_KM + 1e-6),
+      ]).toEqual([
+        'asset',
+        'years/1100/bands.tiles.bin',
+        { segX: SEGMENTS, segY: SEGMENTS },
+        TILE_CELLS,
+        8,
+        0,
+        true,
+      ])
+    })
   })
 
   describe('variants', () => {
     it('runs at the build only, never on the dev server', () => {
-      expect(bandsBake({ ...publicFolder([1100]), segments: SEGMENTS }).apply).toBe('build')
+      expect(
+        bandsBake({ ...publicFolder([1100]), segments: SEGMENTS, tileCells: TILE_CELLS }).apply
+      ).toBe('build')
     })
 
     it('emits nothing for a manifest with no year', () => {
@@ -118,6 +182,10 @@ describe('bandsBake', () => {
   describe('managed errors', () => {
     it('stops the build on a year that does not read', () => {
       expect(() => build(publicFolder([1100], { not: 'polities' }))).toThrow(/polities\.json/)
+    })
+
+    it('stops the build on a tile size that counts nothing', () => {
+      expect(() => build(publicFolder([1100]), 0)).toThrow(RangeError)
     })
   })
 

@@ -1,5 +1,6 @@
 /**
- * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `bands.bin`, written by
+ * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `bands.bin`,
+ * `bands.tiles.bin` (ATLAS-638), written by
  * `bake:year` (`yearBake`) under `.baked/years/<year>/` — at the very paths the built site holds them, so the page
  * reads them as it does there and computes nothing.
  *
@@ -18,6 +19,7 @@ import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { BAKED_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { bakedNamesFile } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_FILE } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import { BAKED_TILE_BANDS_FILE } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 
 import { YEARS_FOLDER } from './yearBake'
 
@@ -40,6 +42,7 @@ const BAKED_TYPES: Readonly<Record<string, string>> = {
   ...Object.fromEntries([...NAMES_FILES].map((file) => [file, 'application/json'])),
   [BAKED_OVERLAPS_FILE]: 'application/json',
   [BAKED_BANDS_FILE]: 'application/octet-stream',
+  [BAKED_TILE_BANDS_FILE]: 'application/octet-stream',
 }
 
 /** What a request for a baked file comes to. */

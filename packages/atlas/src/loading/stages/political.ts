@@ -3,11 +3,11 @@
  */
 
 import { authoredRegionColours } from '@europe-historical-atlas/core/data/polityColours'
+import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineCompute'
 import { vassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
-import { FILL_TILE_CELLS } from '../../scene/political/fills/fillLayer'
 import { paintsExactFills, yearPaintsExactFills } from '../../scene/political/paintsExactFills'
 import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
 import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
