@@ -296,14 +296,30 @@ export function cutYearFills(
 
 /** A year's fills made ready to be cut tile by tile (ATLAS-638). */
 export interface YearFillTiles {
+  /** The grid the year was prepared on: a tile's block of cells is one of its. */
+  readonly grid: FillGrid
+  /** Whether the year was prepared with a band — its banded fills come measured; `false` and none carries a distance. */
+  readonly measured: boolean
   /**
    * Cut a block of the relief's cells — a tile's.
    * @param cells - the block, inside the grid
+   * @param baked - the tile's distances as the build measured them (`bakedTileBands`), laid instead of measuring — a
+   *   polity whose cut differs from the build's measured here, it alone; `null` or absent where nothing is baked, and
+   *   every banded polity is measured
    * @returns one fill per region, in the regions' order — empty for a region that holds nothing there — a banded one
    *   with its distances when the year was prepared with a band
-   * @throws RangeError when the block leaves the grid (`fillTrianglesIn`)
+   * @throws RangeError when the block leaves the grid (`fillTrianglesIn`); and what `applyBakedBands` throws —
+   *   distances written for another grid or another count of polities, a defect
    */
-  cutTile: (cells: CellRange) => IndexedFill[]
+  cutTile: (cells: CellRange, baked?: BakedBands | null) => IndexedFill[]
+  /**
+   * How many fills were measured here though the build had measured their tile — their cut differs from the build's by
+   * a rounding (`bakedBands`, CORE-412). For the caller to say once a year, never once a tile.
+   * A tile handed no distances — the dev server's, or one the build filed as holding nothing — is measured whole and
+   * counts for nothing here.
+   * @returns the count since the year was prepared
+   */
+  measuredDespiteBuild: () => number
 }
 
 /**
@@ -323,12 +339,21 @@ export function prepareYearFills(
 ): YearFillTiles {
   const prepared = regions.map((region) => prepareFill(region, grid))
   const measure = band === null ? null : bandMeasure(regions, band)
+  let despiteBuild = 0
   return {
-    cutTile(cells: CellRange): IndexedFill[] {
-      return prepared.map((outline, index) => {
-        const fill = indexFill(fillTrianglesIn(outline, grid, cells))
-        return measure === null ? fill : measure(fill, index)
-      })
+    grid,
+    measured: measure !== null,
+    cutTile(cells: CellRange, baked: BakedBands | null = null): IndexedFill[] {
+      const fills = prepared.map((outline) => indexFill(fillTrianglesIn(outline, grid, cells)))
+      if (measure === null) return fills
+      if (baked === null) return fills.map((fill, index) => measure(fill, index))
+      // The build's distances where the tile's cut is the build's; measured here, exactly, where a rounding moved it.
+      const laid = applyBakedBands(fills, regions, grid, baked)
+      if (laid.unmatched.length === 0) return laid.fills
+      despiteBuild += laid.unmatched.length
+      const moved = new Set(laid.unmatched)
+      return laid.fills.map((fill, index) => (moved.has(index) ? measure(fill, index) : fill))
     },
+    measuredDespiteBuild: () => despiteBuild,
   }
 }
