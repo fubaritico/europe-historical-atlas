@@ -31,9 +31,13 @@ function harness(distance: number): {
   const layers = {
     frame: (zoom: number, pixelsPerUnit: number) => frames.push([zoom, pixelsPerUnit]),
     faceCamera: vi.fn(),
+    isAnimating: () => false,
   } as unknown as MapLayers
   return { view, layers, frames }
 }
+
+/** A gate that always draws. */
+const ALWAYS = { shouldDraw: () => true }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -45,7 +49,7 @@ describe('startFrameLoop', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
     const { view, layers, frames } = harness(2)
 
-    const stop = startFrameLoop(view, layers, { update: vi.fn() })
+    const stop = startFrameLoop(view, layers, { update: vi.fn() }, ALWAYS)
     stop()
 
     expect(frames).toEqual([
@@ -58,7 +62,7 @@ describe('startFrameLoop', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn())
     const { view, layers } = harness(2)
 
-    startFrameLoop(view, layers, { update: vi.fn() })()
+    startFrameLoop(view, layers, { update: vi.fn() }, ALWAYS)()
 
     expect(layers.faceCamera).toHaveBeenCalledWith(view.camera, expect.any(Number))
   })
@@ -69,8 +73,49 @@ describe('startFrameLoop', () => {
     vi.stubGlobal('cancelAnimationFrame', cancel)
     const { view, layers } = harness(1)
 
-    startFrameLoop(view, layers, { update: vi.fn() })()
+    startFrameLoop(view, layers, { update: vi.fn() }, ALWAYS)()
 
     expect(cancel).toHaveBeenCalledWith(7)
+  })
+
+  // ATLAS-304: the map is drawn when the gate says so, never at every refresh.
+  it('draws nothing, and counts no frame, when the gate says the map is still', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 1)
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    const { view, layers, frames } = harness(2)
+    const stats = { update: vi.fn() }
+
+    startFrameLoop(view, layers, stats, { shouldDraw: () => false })()
+
+    expect([frames.length, (view.render as ReturnType<typeof vi.fn>).mock.calls.length]).toEqual([
+      0, 0,
+    ])
+    expect(stats.update).not.toHaveBeenCalled()
+  })
+
+  it('tells the gate the camera moved only when it did, and whether the map animates', () => {
+    const ticks: (() => void)[] = []
+    vi.stubGlobal('requestAnimationFrame', (tick: () => void) => ticks.push(tick))
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    const { view, layers } = harness(2)
+    const asked: [boolean, boolean][] = []
+    const stop = startFrameLoop(
+      view,
+      layers,
+      { update: vi.fn() },
+      {
+        shouldDraw: (moved, animating) => asked.push([moved, animating]) > 0,
+      }
+    )
+    ticks.at(-1)?.()
+    view.camera.position.x += 1
+    ticks.at(-1)?.()
+    stop()
+    // The first frame finds a camera never seen; the second the same one; the third a camera moved.
+    expect(asked).toEqual([
+      [true, false],
+      [false, false],
+      [true, false],
+    ])
   })
 })

@@ -13,6 +13,22 @@ import type { CityImportance } from '@europe-historical-atlas/core/data/cityImpo
 /** How long a change of level takes to fade in, in seconds: 0.35 first, then « un petit peu plus doux » (the dev, 31/10). */
 export const DETAIL_FADE_SECONDS = 0.6
 
+/**
+ * The longest time between two frames a fade counts (ATLAS-304, review QUAL-001): the map draws only when something
+ * changes, so the frame after a rest may come seconds after the last — counted whole, the fade would land at once. A
+ * fade at 20 frames a second or more is unchanged.
+ */
+export const FADE_GAP_SECONDS = 0.05
+
+/**
+ * The time a fade counts between two frames: none backward, never more than {@link FADE_GAP_SECONDS}.
+ * @param seconds - the time since the last frame drawn
+ * @returns the time the fade advances by
+ */
+export function fadeGap(seconds: number): number {
+  return Math.min(Math.max(0, seconds), FADE_GAP_SECONDS)
+}
+
 /** The values the layers read, each `0` hidden to whole. */
 export interface DetailView {
   /** The share of their opacity the countries' names keep. */
@@ -160,7 +176,7 @@ export function createDetailState(levels: readonly DetailLevel[] = DETAIL_LEVELS
         ...viewOf(entry, deepest, vassalsByLevel),
         nameReach: nameReachAt(levels, level, zoom),
       }
-      view = view === null ? target : fadeView(view, target, seconds - last, deepest)
+      view = view === null ? target : fadeView(view, target, fadeGap(seconds - last), deepest)
       last = seconds
       return { ...view, dashPixelsPerUnit: dashes.scale }
     },

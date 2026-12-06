@@ -342,10 +342,18 @@ describe('createCityMarkers', () => {
         quaternion: LOOKING_AT_ORIGIN.quaternion,
       }
       markers.faceCamera(overFar, 0)
+      // Frames at 60 a second: a fade counts at most a short gap between two frames (ATLAS-304).
+      let at = 0
+      const runTo = (seconds: number): void => {
+        while (at < seconds) {
+          at = Math.min(seconds, at + 1 / 60)
+          markers.faceCamera(LOOKING_AT_ORIGIN, at)
+        }
+      }
 
-      markers.faceCamera(LOOKING_AT_ORIGIN, DETAIL_FADE_SECONDS / 2)
-      expect(city(markers.object, 0).name.material.opacity).toBeCloseTo(0.5)
-      markers.faceCamera(LOOKING_AT_ORIGIN, DETAIL_FADE_SECONDS * 2)
+      runTo(DETAIL_FADE_SECONDS / 2)
+      expect(city(markers.object, 0).name.material.opacity).toBeCloseTo(0.5, 1)
+      runTo(DETAIL_FADE_SECONDS * 2)
       expect(city(markers.object, 0).name.visible).toBe(false)
     })
   })

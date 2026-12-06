@@ -25,6 +25,7 @@ import { pageAfterPaint } from './app/pageAfterPaint'
 import { pageIdle } from './app/pageIdle'
 import { previewIcons } from './app/preview'
 import { createQuietTime } from './app/quietTime'
+import { createRedraw, redrawWhenDrawn, redrawingLayers } from './app/redraw'
 import { storeProgress } from './app/storeProgress'
 import { attachTerritoryPointer } from './app/territoryPointer'
 import { createViewport } from './app/viewport'
@@ -99,6 +100,7 @@ function sceneCanvas(): HTMLCanvasElement {
  * @param sources - what has been loaded so far
  * @param uploadUnseen - the viewport's way to send a map set aside to the GPU unseen (ATLAS-396)
  * @param locale - the reader's language, the seas' names written in it
+ * @param invalidate - told of every change to the layers, so the map is drawn (ATLAS-304)
  * @returns the layers
  */
 function createLayers(
@@ -106,11 +108,14 @@ function createLayers(
   dev: Parameters<typeof createMapLayers>[0]['dev'],
   sources: Parameters<typeof createMapLayers>[0]['sources'],
   uploadUnseen: Parameters<typeof createMapLayers>[0]['uploadUnseen'],
-  locale: Locale
+  locale: Locale,
+  invalidate: () => void
 ): ReturnType<typeof createMapLayers> {
-  const cityLabels = canvasLabelDrawer(NAME_FACE_URL)
-  const seaLabels = canvasSeaLabelDrawer(NAME_FACE_URL)
-  return createMapLayers({
+  const cityLabels = redrawWhenDrawn(canvasLabelDrawer(NAME_FACE_URL), invalidate)
+  const seaLabels = redrawWhenDrawn(canvasSeaLabelDrawer(NAME_FACE_URL), invalidate)
+  // The map is drawn when something changes, not at every refresh (ATLAS-304): every change to the layers, and every
+  // name drawn once its face is ready, tells it.
+  const layers = createMapLayers({
     ...scenes,
     dev,
     sources,
@@ -125,6 +130,7 @@ function createLayers(
     territoryBanners: TERRITORY_BANNERS,
     uploadUnseen,
   })
+  return redrawingLayers(layers, invalidate)
 }
 
 /**
@@ -404,7 +410,8 @@ function bootstrap(): () => void {
   document.documentElement.lang = locale
   const translate = createTranslator(ATLAS_MESSAGES, locale)
   const { face, ui } = openScreens({ store, locale: localeStore, translate, isDisposed })
-  const layers = createLayers(view, dev, sources, view.uploadUnseen, locale)
+  const redraw = createRedraw(window, () => performance.now() / 1000)
+  const layers = createLayers(view, dev, sources, view.uploadUnseen, locale, redraw.invalidate)
   const pipeline = pagePipeline(
     { dev, sources, layers, ui, translate, locale, isDisposed },
     view.controls
@@ -424,11 +431,12 @@ function bootstrap(): () => void {
   window.addEventListener('resize', onResize)
 
   const map = startMap({ store, dev, pipeline, tools, isDisposed, sources, map: canvas })
-  const stopLoop = startFrameLoop(view, layers, tools.stats)
+  const stopLoop = startFrameLoop(view, layers, tools.stats, redraw)
 
   return (): void => {
     disposed = true // stop any in-flight load from building onto a dead scene
     stopLoop()
+    redraw.dispose()
     window.removeEventListener('resize', onResize)
     // The worker first: it is the only part of this that outlives the page's own teardown if left
     // alone, and a bake in flight has nothing left to hand its pixels to.

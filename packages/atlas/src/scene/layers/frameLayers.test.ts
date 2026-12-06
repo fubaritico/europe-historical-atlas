@@ -176,14 +176,14 @@ describe('frameLineWork', () => {
     const exact = vi.spyOn(exactFills, 'paintsExactFills').mockReturnValue(true)
 
     frameLineWork(context, 0, 120, 0)
-    frameLineWork(context, 0.9, 120, 10)
+    // Twenty frames into the next level: a fade counts at most a short gap between two (ATLAS-304), so it takes several.
+    for (let i = 1; i <= 20; i++) frameLineWork(context, 0.9, 120, i / 2)
 
-    expect(handles.names.setWatermark.mock.calls.map(([share]) => share as number)).toEqual([
-      1,
-      expect.closeTo(0.4),
-    ])
-    expect(handles.fills.setDetail.mock.calls.map(([detail]) => detail as number)).toEqual([0, 1])
-    expect(handles.events.setDetailView).toHaveBeenCalledTimes(2)
+    const watermarks = handles.names.setWatermark.mock.calls.map(([share]) => share as number)
+    expect([watermarks[0], watermarks.at(-1)]).toEqual([1, expect.closeTo(0.4)])
+    const details = handles.fills.setDetail.mock.calls.map(([detail]) => detail as number)
+    expect([details[0], details.at(-1)]).toEqual([0, 1])
+    expect(handles.events.setDetailView).toHaveBeenCalledTimes(21)
     exact.mockReturnValue(false)
     frameLineWork(context, 0, 120, 20)
     expect(handles.fills.setDetail).toHaveBeenLastCalledWith(sources.homageDepth)

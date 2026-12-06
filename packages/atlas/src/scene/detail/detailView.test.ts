@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { DETAIL_HYSTERESIS, DETAIL_LEVELS, levelAt, nameReachAt } from './detailLevels'
-import { DETAIL_FADE_SECONDS, createDetailState, fadeView, viewOf } from './detailView'
+import {
+  DETAIL_FADE_SECONDS,
+  FADE_GAP_SECONDS,
+  createDetailState,
+  fadeView,
+  viewOf,
+} from './detailView'
 
 import type { DetailLevel } from './detailLevels'
 
@@ -180,12 +186,29 @@ describe('createDetailState', () => {
   it('fades to a new level over time, whatever the zoom does meanwhile', () => {
     const state = createDetailState()
     state.frame(0, 0, 1, true, 100)
+    // Frames at 60 a second: half the fade, then well past it.
+    let at = 0
+    const runTo = (until: number, zoom: number) => {
+      let view = state.frame(zoom, at, 1, true, 100)
+      while (at < until) {
+        at = Math.min(until, at + 1 / 60)
+        view = state.frame(zoom, at, 1, true, 100)
+      }
+      return view
+    }
+    const mid = runTo(DETAIL_FADE_SECONDS / 2, 0.9)
+    const end = runTo(DETAIL_FADE_SECONDS * 2, 0.95)
 
-    const mid = state.frame(0.9, DETAIL_FADE_SECONDS / 2, 1, true, 100)
-    const end = state.frame(0.95, DETAIL_FADE_SECONDS * 2, 1, true, 100)
-
-    expect(mid.cityNames.city).toBeCloseTo(0.5)
+    expect(mid.cityNames.city).toBeCloseTo(0.5, 1)
     expect(end.cityNames.city).toBe(1)
+  })
+
+  // ATLAS-304, review QUAL-001: the map draws only when something changes, so a frame may follow a rest of seconds.
+  it('still fades after a rest: the first frame counts no more than a short gap', () => {
+    const state = createDetailState()
+    state.frame(0, 0, 1, true, 100)
+    const after = state.frame(0.9, 1.5, 1, true, 100)
+    expect(after.cityNames.city).toBeCloseTo(FADE_GAP_SECONDS / DETAIL_FADE_SECONDS)
   })
 
   // The dev, 2026-11-09: the dashes crawled at every zoom — they lie still within a level, laid again at the next.

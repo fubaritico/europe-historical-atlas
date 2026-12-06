@@ -296,10 +296,15 @@ target.z)` would be coherent with the navigation that already exists.
   4 Mpx — waits for the quality levels (ATLAS-305). **His 13 fps were not this**: reproduced the same day, they were my measuring tab running beside his on one GPU
   (`files/plans/atlas/performance.md`, the note at the top); his monitor is 2.9 Mpx and held ~44 fps alone. The ticket is
   on hold. **Severity: worth knowing** (was gênant).
-- **The frame loop draws at every refresh, still or not** — ATLAS-304 (`app/frameLoop.ts`, measured 2026-10-29): zoomed out
-  and untouched, 7.9 ms of GPU and 1.6 ms of CPU every 16.7 ms, forever — the fan the dev hears at launch. Nothing asks
-  for a frame; nothing can skip one. **Remedy**: the ticket's R3, one invalidation gate (camera motion, a rebuild, the
-  panel, a resize, a visible animation). **Severity: gênant.**
+- **The map is drawn only when something changes, and a few things reach it late** (2026-12-06, ATLAS-304, R3 — it
+  replaces « the frame loop draws at every refresh »; the dev: « ça évite énormément de soufflement »). One gate
+  (`app/renderGate.ts`): a frame when the camera moved, while the 3D icons close up or a banner animate, for a second
+  after any input or change to the layers (`app/redraw.ts`, a proxy over every method but the quiet ones), and at rest
+  one frame every two seconds. **What still waits for that heartbeat**: anything that reaches the scene by a path that
+  tells nobody — a texture of `TextureLoader` (a city's mark, an icon's drawing), not traced one by one; the names are
+  told (`redrawWhenDrawn`). **The fades count at most 0.05 s between two frames** (`detailView.fadeGap`), or the frame
+  after a rest would land them at once. **Remedy if something shows late**: tell the gate from where it lands, injected
+  from `main.ts`. **Severity: worth knowing.**
 - **Startup blocks the main thread for 2.2 s while the fills and the borders are built**, then 249 ms for their first
   frame (shader compilation), and **37 ms the first time the blurs switch on** (their shaders and targets) — ATLAS-304
   (measured 2026-10-29 on the dev server, unminified; production not measured). The 2.2 s is the cut of the 137 polities on

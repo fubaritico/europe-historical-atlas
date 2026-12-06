@@ -18,7 +18,7 @@ import { CanvasTexture, Group, LinearFilter, SRGBColorSpace, Sprite, SpriteMater
 import { CITY_IMPORTANCES } from '@europe-historical-atlas/core/data/cityImportance'
 import { CITY_MARKS, cityMarkSvg } from '@europe-historical-atlas/core/data/cityMarks'
 
-import { DETAIL_FADE_SECONDS, toward } from '../detail/detailView'
+import { DETAIL_FADE_SECONDS, fadeGap, toward } from '../detail/detailView'
 import { EVENT_RENDER_ORDER } from '../events/markers'
 import { NAME_RENDER_ORDER } from '../political/names/nameLayer'
 
@@ -302,7 +302,8 @@ function reachFollower(
 ): (camera: CameraPose, seconds: number, share: number) => void {
   let last: number | null = null
   return (camera, seconds, share) => {
-    const step = last === null ? 1 : Math.max(0, seconds - last) / DETAIL_FADE_SECONDS
+    // The time since the last frame drawn, bounded: after a rest the map was not drawn (ATLAS-304).
+    const step = last === null ? 1 : fadeGap(seconds - last) / DETAIL_FADE_SECONDS
     last = seconds
     followReach(sprites, camera, share, step)
   }

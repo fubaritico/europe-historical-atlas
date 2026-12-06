@@ -513,3 +513,10 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   **Closed 2026-12-04 (ATLAS-638)**: a piece is cut only by the edges that run through it
   (`fillTriangles.crossesPiece`). Measured again the same night, 1100's polities: 0.81 s at 1280, 0.47 s at 640,
   0.46 s at 320, 0.63 s at 128, **1.3 s at 32** (237 s before); 1300: 0.86 s at 1280, 2.1 s at 32.
+
+## Closed 2026-12-06 — ATLAS-304, R3 (`app/renderGate.ts`)
+
+- **The frame loop draws at every refresh, still or not** — ATLAS-304 (`app/frameLoop.ts`, measured 2026-10-29): zoomed out
+  and untouched, 7.9 ms of GPU and 1.6 ms of CPU every 16.7 ms, forever — the fan the dev hears at launch. Nothing asks
+  for a frame; nothing can skip one. **Remedy**: the ticket's R3, one invalidation gate (camera motion, a rebuild, the
+  panel, a resize, a visible animation). **Severity: gênant.**
