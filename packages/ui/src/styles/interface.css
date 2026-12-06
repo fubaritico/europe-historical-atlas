@@ -36,6 +36,9 @@
   bottom: 40px;
   left: 50%;
   transform: translateX(-50%);
+  /* As wide as what it holds: placed at 50 %, the box would otherwise be given only the half of the screen right of its
+     left edge — on a phone under 200 px, and « 11TH CENTURY » went on two lines (the dev, 2026-12-06, on his iPhone). */
+  width: max-content;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -208,6 +211,8 @@
    and not the box only (the dev, 2026-12-01: « la nav date est un peu à gauche » — 2 px, measured). */
 .atlas-century__century {
   margin-right: -0.3em;
+  /* One line, whatever the language: « 11TH CENTURY » is longer than « XIᵉ SIÈCLE ». */
+  white-space: nowrap;
   font: 600 13px/1.1 var(--atlas-font-caps);
   letter-spacing: 0.3em;
   text-transform: uppercase;
