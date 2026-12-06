@@ -9,7 +9,69 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — LA NUIT DU 06/12 : l'indexation de 1300 à finir, puis la 1400 comme la 1300
+## ▶ EN COURS — LA NUIT DU 06/12, 2 h 20 : la 1400 lancée, deux équipes
+
+**Son ordre** (06/12, 2 h 20) : une carte neuve, les recherches par zones — l'Allemagne, la France, l'Ibérie,
+l'Angleterre, puis l'Europe centrale vers l'est, l'Italie, jusqu'à Constantinople et les Ottomans. L'Afrique : Cliopatria
+tel quel. La Horde d'Or, la Rus', le Moyen-Orient : à voir avec lui. « Lâche les chevaux » : deux chefs de zone à la fois.
+**Le tableau** : l'épique **CARTO-652**, ses stories **CARTO-653 à 662** dans cet ordre de lancement — 653 Empire ouest et
+654 France (lancés 2 h 20), puis 655 Empire est + 656 Ibérie, 657 îles Britanniques + 658 Hongrie-Pologne, 659 Italie +
+660 Balkans-Constantinople, 661 Scandinavie + 662 Anatolie. Chaque zone part de la note et des lots de sa zone de 1300. **Plus de villes en 1400, surtout
+à l'est** (lui, 2 h 30) : chaque chef de zone ajoute les villes fondées ou attestées 1301-1400 et crée les lieux manquants
+— à redire dans le prompt de chaque zone suivante.
+**L'oracle** : l'embed relancé à 2 h 10 (174 843 passages, ~4 h) ; tranche suivante : `stop` puis `start` vers 4 h 40.
+**3 h 52** : France (740 fiches) et Empire ouest (2 092 fiches, 623 villes nouvelles) écrits et vérifiés ; Empire
+est et Ibérie lancés (les chefs ne font plus `ecrire` : la session écrit) ; oracle réindexé à chaque zone (stop, index
+build, start) ; **la chaîne de 1400 tourne** (log `cartes/1400/chaine-2026-12-06-0351.log`, ~3 h 20). À lui soumettre :
+Cahors, Tulle, Sarlat, Compiègne, Corbie sortis de 1400 par la règle d'arrêt — un tour ciblé proposé.
+**4 h 41** : Empire est écrit (1 438 fiches, 623 lieux nouveaux, OK 3103/3103) ; îles Britanniques lancées avec
+l'Ibérie ; première course de la chaîne finie en 29 min (France + Empire ouest, 288 pays, 0 chevauchement), relancée
+à 4 h 40 avec l'Empire est (`chaine-2026-12-06-0440.log`). `chain_check --since 2026-12-06` : 20 liens à relire
+(RECOPIÉ 15, ALLIANCE 3, AUTRE TITRE 3) — par `chain_fix.py`. **La porte est globale** : un livre rangé par une autre
+zone en cours la referme ; remède appliqué : index build, porte, `ecrire` dans une seule commande.
+**5 h 28** : Ibérie (573 fiches) et îles Britanniques (1 305) écrites et vérifiées ; Hongrie-Pologne et Italie en
+cours ; les liens de la nuit tous relus (`1400/toutes-zones/travail/liens-decisions-*.tsv`, 0 à relire). Chaîne :
+course 3 lancée vers 5 h 10 (log `cartes/1400/chaine-*.log`). Restent 660 Balkans-Constantinople, 661 Scandinavie,
+662 Anatolie.
+**5 h 52 — SA DÉCISION, au réveil** : la course 3 (4 774 fiches, 461 pays) n'est pas nettoyée — `partition.py` s'arrête,
+« a polity lost all its ground » : le duché de Münsterberg (222 km², [17.01, 50.58], une fiche), recouvert par la Bohême,
+Neisse et Brzeg, perd tout au partage des chevauchements. `years/1400-dessin` reste avant nettoyage (254 chevauchements,
+10 804 km²). Remède proposé : que la partition donne d'abord à un pays la face qui porte sa propre fiche — un
+changement du garde-fou, donc le sien. Mesure : `cartes/1400/_outils/aire.py <carte> <id…>`. Course 4 lancée à 5 h 51.
+**6 h 15** : Hongrie-Pologne écrite (865 fiches) ; un ecrire tombé (COMMIT refusé : la chaîne lisait la base,
+CMS-593) puis relancé → 33 territoires et 29 personnes en double, ORPHELINS, à fusionner sur son mot (`cms:merge`,
+une copie de 47 Mo par paire ; plan `1400/hongrie-pologne/travail/doublons/plan.json`) ; titres et liens en double à
+la corbeille. **Règle : jamais d'`ecrire` pendant que la chaîne tourne.** Italie et Balkans en cours.
+**7 h** : Italie écrite (749 fiches) — même incident, relance → doublons défaits par
+`enter-in-cms/scripts/undo_duplicates.py` (nouveau) ; **orphelins en tout : 69 territoires, 75 personnes** (Hongrie +
+Italie), `cms:merge` sur son mot. Course 4 de la chaîne : même arrêt sur Münsterberg (286 chevauchements). Balkans et
+Scandinavie en cours ; Anatolie (662) à lancer.
+**8 h 25 — LES DIX ZONES SONT ÉCRITES** : 8 591 fiches de 1400 dans la base, 450 liens lus, 0 à relire, chaque
+écriture vérifiée (verify_batch). Balkans 427, Scandinavie 176, Anatolie 231. Course 6 de la chaîne lancée à 8 h 26
+avec tout ; le nettoyage final casse (Münsterberg perdu, puis une forme invalide à 19,26° E 44,64° N, `partition.py`
+l. 126) : `years/1400-dessin` est le dessin d'avant nettoyage. **Course 6 finie à 9 h 16** : 8 518 fiches tenues,
+~633 pays (602 par les communes, 11 Grande-Bretagne, 20 Orient), même cassure au nettoyage
+(`cartes/1400/chaine-2026-12-06-0823.log`) ; carte de l'atlas (`atlas_from_detail.sh 1400`) pas faite. **Piège vécu** : `pgrep -f chaine.sh` dans une commande
+qui contient ce mot se trouve elle-même — attendre par le fichier journal (« FINIE »), jamais par pgrep du nom.
+**11 h — SA DÉCISION** : la recherche est ARRÊTÉE ; le coût de la nuit (3,5 G tokens, ~30 % de sa semaine) est sur
+**CARTO-664** (plan `files/plans/auto-improve/2026-12-06-recherche-1400.md`) — aucune course avant ce ticket. L'image
+lui est envoyée : `cartes/1400/1400-dessin-2026-12-06-propre.png` (rendu `cartes/1400/_outils/rendu.py`).
+**14 h 50 — les agents changés par le codeur** (sur son ordre, non commités) : `zone-lead` et `source-researcher` ont
+`autoCompactWindow: 100000`, le chef tient `travail/etat-chef.md` et le relit après un résumé, les chercheurs groupent
+leurs appels. **Au prochain lancement** : `outils/mesures/nuit_cout.py` (il compte les `compact_boundary` : 0 = réglage
+non pris) et comparer à 0,4 M tokens par fiche. **L'oracle** : coupure de 14 h 42 (l'ordi déplacé) — image de Qdrant
+décrochée, attachée deux fois (`hdiutil detach` des deux, puis `start`) ; repris à 14 h 46, 1 288 386 points intacts.
+**15 h — SA RÈGLE** : le code et la performance passent par le codeur seul (mémoire
+`code-and-performance-go-through-the-coder`) ; tout le dossier du coût (CARTO-664, plan, `nuit_cout.py`, la mesure
+corrigée, sa position sur le tour de moins) lui est passé. Je réponds au codeur, pas au dev, sur ces sujets.
+**À lui, au réveil** : Münsterberg et le garde-fou ; les 69 territoires et 75 personnes en double (cms:merge, ~7 Go de
+copies, ou CMS-663) ; les grandes villes sorties par la règle d'arrêt (Cahors, Compiègne, villes royales d'Aragon,
+Harput, Van…) — un tour de rattrapage ; BnF/JSTOR/Gallica jamais lus cette nuit (pas de Chrome) ; la Mazovie et la
+Lituanie hors de la Pologne (hommage seul), le Slesvig souverain, la Cornouailles au prince.
+**Reste à moi** (fait : la carte vierge et la chaîne) : la carte vierge `years/1400-dessin` et la chaîne `cartes/1400/chaine.sh` adaptée de celle de 1300 ;
+l'export, le commit et le tableau après chaque zone ; `index build` des livres rangés, l'embed arrêté d'abord.
+
+## Avant — LA NUIT DU 06/12 : l'indexation de 1300 à finir, puis la 1400 comme la 1300
 
 **Ce que le dev a fixé pour cette nuit** (06/12, vers 2 h) : finir l'indexation de 1300, puis commencer la **1400 par la
 même méthode que la 1300** (recherche par zones → fiches de villes dans la base → carte dessinée depuis une carte vierge
