@@ -10,6 +10,7 @@ import { Vector3 } from 'three'
 
 import { clamp, lerp } from '@europe-historical-atlas/core/utils/math'
 
+import type { Spread, TouchPoint } from './pinchZoom'
 import type { PerspectiveCamera } from 'three'
 
 /**
@@ -48,7 +49,7 @@ export interface MapControlsOptions {
   maxPitchDeg: number
   /** Pan speed (world units/second) at full zoom-out; scaled down as the camera gets closer. */
   panSpeed: number
-  /** Zoom change per wheel notch, in normalized zoom units. */
+  /** Zoom change per press of ‹+› or ‹−›, in normalized zoom units; the wheel follows the distance scrolled (`wheelZoom`). */
   zoomSpeed: number
   /** Exponential smoothing time constant (seconds); lower = snappier, higher = more inertia. */
   smoothingTau: number
@@ -127,6 +128,12 @@ export interface ControlsState {
   lastX: number
   /** The same on Y. */
   lastY: number
+  /** The fingers on the map, by pointer id — the first two make a pinch (ATLAS-649). */
+  touches: Map<number, TouchPoint>
+  /** The two fingers' spread at their last move, `null` while fewer than two are down. */
+  pinch: Spread | null
+  /** Safari's trackpad pinch: the scale its gesture last reported, 1 at its start (ATLAS-649). */
+  gestureScale: number
   /** Live pointer position, `NaN` until the pointer has moved once. */
   pointerX: number
   /** The same on Y. */
@@ -207,6 +214,19 @@ export function viewportHeight(state: ControlsState): number {
 }
 
 /**
+ * The ground's size of one CSS pixel at the screen's centre, for a camera at a distance — what a drag and a pinch move
+ * the map by.
+ * @param state - the controls' state
+ * @param distance - the camera-to-target distance
+ * @returns world units per CSS pixel
+ */
+export function worldPerPixel(state: ControlsState, distance: number): number {
+  return (
+    (2 * distance * Math.tan(degToRad(state.camera.getEffectiveFOV()) / 2)) / viewportHeight(state)
+  )
+}
+
+/**
  * Camera-to-target distance for a zoom level — the single source of truth for that curve.
  * @param opts - the tuning
  * @param z - zoom in `[0, 1]`
@@ -259,6 +279,9 @@ export function createControlsState(
     dragging: false,
     lastX: 0,
     lastY: 0,
+    touches: new Map<number, TouchPoint>(),
+    pinch: null,
+    gestureScale: 1,
     // NaN until the pointer has moved once, so edge-scroll cannot fire before it is anywhere.
     pointerX: Number.NaN,
     pointerY: Number.NaN,

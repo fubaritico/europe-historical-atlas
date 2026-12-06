@@ -185,12 +185,14 @@ describe('MapControls', () => {
       expect(controls.zoom).toBeLessThan(zIn)
     })
 
-    it('ignores ctrl+wheel so the browser native page zoom passes through', () => {
+    // ATLAS-649, the dev, 2026-12-06: a trackpad's pinch arrives as a ctrl-wheel — the map's, on the map; the page's
+    // own zoom stays on ‹cmd +›. It replaces the pass-through of ctrl+wheel to the page.
+    it('zooms the map on ctrl+wheel, a trackpad’s pinch, and keeps it from the page', () => {
       const { dom, controls } = setup()
       const z0 = controls.zoom
-      dom.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, cancelable: true }))
-      run(controls, 20)
-      expect(controls.zoom).toBe(z0)
+      const pinch = new WheelEvent('wheel', { deltaY: -20, ctrlKey: true, cancelable: true })
+      dom.dispatchEvent(pinch)
+      expect([pinch.defaultPrevented, controls.zoom > z0]).toEqual([true, true])
     })
 
     it('moves the camera closer to the target as zoom increases', () => {

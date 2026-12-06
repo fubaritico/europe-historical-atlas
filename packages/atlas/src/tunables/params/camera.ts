@@ -12,7 +12,7 @@ import type { ControlTable } from '@europe-historical-atlas/core/utils/controlSp
 export interface CameraTuningParams {
   /** Arrow/edge pan speed in world units per second. */
   panSpeed: number
-  /** Wheel zoom increment per notch. */
+  /** Zoom increment per press of ‹+› or ‹−› — the wheel zooms by the distance scrolled (`controls/wheelZoom`). */
   zoomSpeed: number
   /** Inertia time constant in seconds. */
   smoothingTau: number
@@ -41,7 +41,7 @@ export interface CameraTuningParams {
 /** Range, step and label of every {@link CameraTuningParams} field. */
 export const CAMERA_CONTROLS: ControlTable<CameraTuningParams> = {
   panSpeed: { kind: 'number', min: 1, max: 30, step: 0.5, label: 'pan speed' },
-  zoomSpeed: { kind: 'number', min: 0.005, max: 0.02, step: 0.001, label: 'zoom speed' },
+  zoomSpeed: { kind: 'number', min: 0.005, max: 0.02, step: 0.001, label: 'key zoom speed' },
   smoothingTau: { kind: 'number', min: 0.02, max: 0.5, step: 0.01, label: 'inertia (s)' },
   enableDrag: { kind: 'boolean', label: 'drag-pan' },
   enableEdgeScroll: { kind: 'boolean', label: 'edge-scroll' },
