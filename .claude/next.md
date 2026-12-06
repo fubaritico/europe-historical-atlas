@@ -9,24 +9,21 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (05/12, 1 h 50, session close à 63 % sur sa demande) — ATLAS-638, le point 2 : les bandes
-préparées à la construction, rangées par tuile.** Tout est poussé (`5838f064`). **Mi-parcours, non commité, arbre vert**
-(les 2 650 tests de `core`, lint, type-check) : `core/pipeline/bakedTileBands.ts` (nouveau, **sans tests** : le fichier
-`bands.tiles.bin`, un bloc `bakedBands` par tuile, `bakeYearTileBands`, `readBakedTileBands`) et `vassalBands.ts`
-(`cutTile(cells, baked)` prend les distances d'une tuile, `measuredDespiteBuild`). **Suite, dans l'ordre** : (1) les
-tests de ces deux-là — l'aller-retour construction → lecture → tuile, le pays dont l'empreinte diffère mesuré sur place ;
-(2) la construction écrit le fichier (`bake/bandsBake`, `bake/yearBake`, `bakedYearsServe`) avec la taille de tuile de
-la page — `FILL_TILE_CELLS` est dans l'atlas (`fills/fillLayer`), à descendre dans `core` ; (3) le worker pose les
-tuiles du champ d'abord (`layFills` par tuile, `prepareYearFills`) ; (4) l'atlas les demande et les pose à mesure,
-l'ancienne date dessous. Le plan et toutes les mesures : `files/plans/atlas/tiles.md` ; les bancs : `files/spikes/cut-bench/`
-et `headless-shots/count-draws.mjs`. **Ses décisions de la nuit** : le but est la vitesse ; une pyramide d'étages par
-cran de zoom — **ne pas la rediscuter** ; le tracé détaillé hors sujet ; le relief à moins de polygones (ATLAS-643) est
-voulu, après le chargement. **Laissé ouvert par la revue** : le découpage entier et par tuile en deux boucles tenues par
-un test ; `sortFillsByTile` deviendra inutile quand le worker posera par tuile. **Sur son serveur de dev**, les bandes
-d'avant `6425607a` ne correspondent plus : recalculées et dites en console jusqu'à « Générer la texture ». **Le crochet
-de commit a un verrou** (`.husky/commit-lock.sh`) : plus besoin de se prévenir avec l'historien. **À valider par lui** :
-CARTO-582, 583, 585, 586, 587 (l'historien). **Le contrôle des versions** attend toujours (`files/versions/2026-12-04.md`).
-**Hors commit, à moi** : une ligne de `CLAUDE.md` (03/12) et `skills/auto-improve/SKILL.md`, à commiter à part.
+**▶ LE CODEUR REPREND ICI (05/12, 23 h 50, session close à 55 % de contexte, il reprend aussitôt, sous Opus 5.5) —
+CARTO-648, qu'il a créé critique en À faire** : pendant « Générer la texture », une fenêtre sur un voile dit l'étape en
+cours, rien d'autre n'est possible, « Annuler » arrête la tâche, la fenêtre et le voile s'en vont seuls à la fin. **Ses
+décisions, sur le ticket, ne pas les lui reposer** : au moindre problème, le fichier en cours de génération est supprimé,
+ceux d'avant restent ; une carte aux retouches non enregistrées → « Voulez-vous enregistrer la carte et lancer la
+génération ? », son oui enregistre puis lance. Les étapes à afficher : `bake/yearBake.ts` et `GRID_FILES`
+(`bake/bandsBake.ts`). **ATLAS-638 est Fait** : essayé par lui en ligne, « c'est satisfaisant … validé, considéré comme fait » ; il
+reviendra sur « une dernière chose », récurrente, peut-être pas réparable — **l'écouter d'abord, à la reprise**.
+Mesuré : 1300 non préparée, 6,2 → 1,15 s dans mon onglet. **Ce qui reste, à rouvrir dans un ticket s'il le veut** : la lecture des tuiles
+allégée (plus de tri, décompression dans le worker, index sur 16 bits) ; les lignes de frontières à la construction ;
+les contours (`polities.json`) plus lus pour afficher ; les fichiers des voisines téléchargés d'avance. Le détail et
+les mesures : `files/plans/atlas/tiles.md`. **ATLAS-646 reste en cours** pour les ombres de Safari (sa décision).
+**Scénarios non audités** deux sessions de suite (`/scenarii-to-code` § 7d). **L'historien** : ses quatre fichiers de
+`years/` modifiés et non commités sont à lui. **À valider par lui** : CARTO-582, 583, 585, 586, 587. **Hors commit, à
+moi** : une ligne de `CLAUDE.md` (03/12), `skills/auto-improve/SKILL.md`, et les fichiers d'état.
 
 **De l'historien (05/12, 2 h)** : le crochet de l'oracle (REPO-544, mon code) laisse un Qdrant bloqué tourner — dix heures
 à 600 % du processeur cette nuit ; son remède proposé et sa mesure d'attente sont sur **REPO-645** (en idée, à lui
@@ -41,7 +38,7 @@ puis ATLAS-617. **Le CMS** : c'est l'historien qui l'arrête et le relance, jama
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
 
-**De l'historien (04/12, 23 h 56)** : les vassalités de 1200 et 1300 relues lien par lien et écrites depuis la base (CMS-620 servi : `nature`) ; sa synchro a une garde (aucun suzerain sur un lien non relu). Commité non poussé : `33180073` (la Schlei, 1200). Le détail et la suite (la 1100) : `next-historian.md`.
+**De l'historien (05/12, 2 h 30)** : la 1100 relue et écrite (la Normandie sous l'Angleterre, sa règle du curseur) ; l'embed de l'oracle tourne ~20 h, **le dev a dit d'y laisser tourner** — ne pas lancer de suite de tests lourde sans le savoir. Commités non poussés : `2dd94d07` → `b1475345`. Le détail : `next-historian.md`.
 
 **De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
 

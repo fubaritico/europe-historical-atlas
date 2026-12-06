@@ -9,18 +9,41 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 05/12 : les liens de 1100 à relire ; tout le reste de la nuit du 04/12 est fait
+## ▶ ON REPREND ICI — LA NUIT DU 06/12 : l'indexation de 1300 à finir, puis la 1400 comme la 1300
 
-**Fait le 04/12 au soir** (le détail : `completed.md`) — les vassalités de 1200 et 1300 relues lien par lien, la carte
-écrite depuis la base. Les règles posées par le dev ce soir-là, toutes écrites dans `/find-sources` (« Never ») :
-un titre = une chaîne ; alliance / hommage seul / sujétion effective (CMS-620, champ `nature`) ; une commune indépendante
-de fait se montre indépendante ; l'appartenance à l'Empire suffit à y placer un pays. Les outils : `chain_check.py`,
-`chain_fix.py` (`enter-in-cms/scripts/`), le registre `/Volumes/Acer/atlas-historien/liens-relus.tsv`, et la **garde de
-`sync_with_cms.py`** : elle n'écrit aucun changement de suzerain fondé sur un lien non relu. Dates : lues comme le cœur
-(`dateCoversYear`, sa décision du 30/10 : une date seule couvre son année).
+**Ce que le dev a fixé pour cette nuit** (06/12, vers 2 h) : finir l'indexation de 1300, puis commencer la **1400 par la
+même méthode que la 1300** (recherche par zones → fiches de villes dans la base → carte dessinée depuis une carte vierge
+par la chaîne, `cartes/1300/chaine.sh` adaptée). Il a déplacé la machine : Acer branché, **le CMS tourne**, son
+Cartographe et son atlas de dev sont coupés.
 
-**Commité, PAS poussé** : `33180073` (la 1200 sans le nœud de la Schlei) ; tout le reste est en ligne, la 1300 du tour 3
-comprise. Pousser **sur son mot**, la CI libre (`gh run list -L 1`).
+1. **L'oracle, d'abord** : `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts start` (Node 24) — il relance
+   l'embed, qui reprend à **259 712 / 434 555** (environ 7 h). Prouver Qdrant par le port 6333 et `/readyz` 200.
+   **Par tranches d'environ 2 h 30** : Qdrant s'est bloqué deux fois (04/12 16 h 44, 05/12 13 h 07, plus de 500 % du
+   processeur, plus de réponse) après ~10-11 h d'écriture ; entre deux tranches, `stop` puis `start`, le port et la
+   collection vérifiés (points = 745 986 + ce qui est fait). Un Qdrant qui tient le port sans répondre : `kill -9`, puis
+   `start`. REPO-645 au codeur. Dire au codeur (session `europe-map-0e` ou la suivante) quand l'embed tourne.
+2. **La 1400** : le dev regarde d'abord la **1400 tirée de Cliopatria** que j'ai posée le 06/12 vers 2 h — `years/1400/`
+   (113 pays, 73 738 points, non suivie par git) et 1400 ajoutée à `years/index.json` (**non commités, à ne pas
+   commiter** sans son mot ; le travail sur Acer : `cartes/1400-cliopatria/`) — pour juger ce qui peut être gardé. La
+   garder comme « avant » (`years/1400-cliopatria-avant-…`, comme la 1300). L'épique des cartes est CARTO-400 ; la 1400 y
+   est CARTO-404 : une story par zone (`/jira`), les zones de 1300 pour modèle (`/Volumes/Acer/atlas-historien/1300/`).
+   **Le coût, à lui dire avant de lancer** : la 1300 a pris des dizaines d'agents par zone (CARTO-623 à 634) ; un
+   `index build` à la fin de chaque zone (étape 24 de `/find-sources`, la porte le vérifie).
+
+**Hors commit, à moi** : les quatre cartes remises en forme par son « Générer la texture » (1100, 1200 ×2, 1300 —
+contenu identique, vérifié) partent dans le prochain commit de données. Les fichiers de `packages/atlas/src/` et
+`CLAUDE.md`, `auto-improve` sont au codeur.
+
+**Fait le 05/12** (détail : `completed.md`) : les 28 liens de 1100 derrière un changement relus et écrits ; **sa règle
+du curseur** (deux tenants dans l'année : la carte montre le plus long — `/find-sources`, « Never » ; `sync_with_cms.py`
+le fait par les mois) ; la Normandie de 1100 sous l'Angleterre ; l'index de l'oracle rattrapé ; la porte refuse une zone
+tant qu'un livre manque à l'index ; la session démarre et arrête l'oracle. **Commités, PAS poussés** : de `2dd94d07` à
+`b1475345` (la 1100 `3eb96768`, `3d551a72`, et les skills) — pousser sur son mot, la CI libre.
+
+**La 1100, ce qui reste** (sans effet sur sa carte) : 145 liens signalés par `chain_check.py --year 1100` (127 Wikipédia
+seul, 36 shires « autre titre ») ; deux pays à deux suzerains (Naples, Carcassonne) ; 18 pays dont la base ne dit rien ;
+les Inalides sous Duqaq de Damas, que la carte ne dessine pas (ils apparaissent sous le sultan). Le travail :
+`/Volumes/Acer/atlas-historien/1100/liens/` (sa fiche dit ce qu'il contient).
 
 **À REPRENDRE AVEC LUI (sa remarque, 04/12, 20 h 45)** : une même personne tient plusieurs terres dont l'allégeance peut
 différer — jamais une terre sous une autre parce que le même homme les tient. Refait ce soir-là à revoir à cette aune :
@@ -28,9 +51,7 @@ Novare et Verceil sous Milan (liens 1419-1420, Matteo Visconti) et les Plantagen
 pourtant voulus « comme tout le monde »). À écrire dans `/find-sources` et à vérifier par `chain_check.py`.
 
 **À faire, dans l'ordre**
-1. **La 1100** : `sync_with_cms.py 1100` (plan) puis la relecture de ses liens comme 1200 et 1300 (`chain_check.py --year
-   1100`, `chain_fix.py`), avant toute écriture — la garde la refuse tant qu'un lien n'est pas relu. Sa carte est la sienne :
-   lui montrer les changements avant d'écrire.
+1. **La 1100** : faite le 05/12 (voir en haut) ; restent les 145 liens signalés.
 2. **Les 1300 restés hors de l'Empire faute de source** : Mansfeld, Barby, Oldenbourg, Tecklembourg, Lippe, Heinsberg,
    Brenz, le comté de Schwerin ; Waldeck, Chiny, Sulz, Hungen écartés ; les livres qui répondraient : `1300/maillons/travail/
    a-lire.jsonl` et les `report.json` de `travail/r3/`. Emsigerland et la liberté frisonne laissées libres (sa règle).
