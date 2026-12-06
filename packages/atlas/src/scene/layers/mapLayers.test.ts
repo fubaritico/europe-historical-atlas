@@ -38,8 +38,9 @@ import { PAPER_SHEET_RENDER_ORDER } from '../sheet/paperSheet'
 import { compileHook } from '../testing/compileHook'
 
 import { createLayerProjection } from './layerProjection'
-import { createMapLayers } from './mapLayers'
+import { createMapLayers, layersAnimating } from './mapLayers'
 
+import type { LayerHandles } from './layerContext'
 import type { MapSources } from '../../sources/mapSources'
 import type { BlurMethod } from '../blur/blurMethod'
 import type { DrawCityLabel } from '../cities/cityLabel'
@@ -995,7 +996,8 @@ describe('createMapLayers', () => {
       }
       layers.frame(0, 100, tick())
       expect(fill.material.uniforms.detail.value).toBe(0)
-      layers.frame(0.5, 100, tick())
+      // A fade counts at most a short gap between two frames (ATLAS-304): enough frames to see it through.
+      for (let i = 0; i < 20; i++) layers.frame(0.5, 100, tick())
       expect(fill.material.uniforms.detail.value).toBe(1)
     })
 
@@ -1018,14 +1020,20 @@ describe('createMapLayers', () => {
       ) as unknown as {
         material: { uniforms: { detail: { value: number } } }
       }
+      // Frames at 60 a second up to a time: a fade counts at most a short gap between two frames (ATLAS-304).
+      let at = 0
       const detailAt = (zoom: number, seconds: number): number => {
-        layers.frame(zoom, 100, seconds)
+        layers.frame(zoom, 100, at)
+        while (at < seconds) {
+          at = Math.min(seconds, at + 1 / 60)
+          layers.frame(zoom, 100, at)
+        }
         return fill.material.uniforms.detail.value
       }
 
       expect(detailAt(0, 0)).toBe(0)
       // Into the third level: halfway through the fade, half the way to the deepest level.
-      expect(detailAt(0.9, DETAIL_FADE_SECONDS / 2)).toBeCloseTo(1)
+      expect(detailAt(0.9, DETAIL_FADE_SECONDS / 2)).toBeCloseTo(1, 1)
       expect(detailAt(0.9, 10)).toBe(2)
       expect(detailAt(0.5, 20)).toBe(1)
     })
@@ -1902,5 +1910,37 @@ describe('the hatches', () => {
       built.layers.rebuildFills()
       expect(hatchMesh(built.scene)).toBeUndefined()
     })
+  })
+})
+
+/**
+ * The layers' handles with events or not, a banner up or not.
+ * @param over - the events' handle and whether the banner stands
+ * @param over.events - whether the year has events
+ * @param over.banner - `true` up, `false` down, `null` no banner layer
+ * @returns the handles
+ */
+const handlesWith = (over: { events: boolean; banner: boolean | null }): LayerHandles =>
+  ({
+    events: over.events ? {} : null,
+    banner: over.banner === null ? null : { object: { visible: over.banner } },
+  }) as unknown as LayerHandles
+
+// ATLAS-304, review QUAL-002: what keeps the map drawn at every frame — and, as much, what does not.
+describe('layersAnimating', () => {
+  it('animates close up when the year has events: the 3D icons sway', () => {
+    expect(layersAnimating(handlesWith({ events: true, banner: false }), 0.9)).toBe(true)
+  })
+
+  it('stands still from afar, where the icons are flat drawings', () => {
+    expect(layersAnimating(handlesWith({ events: true, banner: false }), 0.5)).toBe(false)
+  })
+
+  it('stands still close up with no events, and with no layer at all', () => {
+    expect(layersAnimating(handlesWith({ events: false, banner: null }), 0.95)).toBe(false)
+  })
+
+  it('animates while the territory’s banner stands, at any zoom', () => {
+    expect(layersAnimating(handlesWith({ events: false, banner: true }), 0)).toBe(true)
   })
 })

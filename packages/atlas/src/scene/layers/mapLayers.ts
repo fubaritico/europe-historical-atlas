@@ -17,6 +17,7 @@ import { rebuildRhumb } from '../decor/rhumbs/mapRhumbLayer'
 import { rebuildRose } from '../decor/rose/mapRoseLayer'
 import { laySeaNames } from '../decor/seas/mapSeaNameLayer'
 import { createDetailState } from '../detail/detailView'
+import { iconCrossFade } from '../events/icons/crossFade'
 import { rebuildEvents } from '../events/mapEventLayer'
 import { rebuildBorders } from '../political/borders/mapBorderLayer'
 import { addLaidFills, primeFillArrays, rebuildFills } from '../political/fills/mapFillLayer'
@@ -187,6 +188,13 @@ export interface MapLayers {
    * @returns nothing
    */
   faceCamera: (camera: CameraPose, seconds: number) => void
+  /**
+   * Whether the map moves on its own at this zoom, so it must be drawn at every frame (ATLAS-304): the 3D icons, which
+   * sway and turn, from the zoom they come in at; the territory's banner while it stands.
+   * @param zoom - the camera's zoom in `[0, 1]`
+   * @returns `true` while something animates
+   */
+  isAnimating: (zoom: number) => boolean
   /**
    * What a click raycasts against — the terrain itself, or `null` before it is built.
    *
@@ -469,6 +477,19 @@ function layerYears(
 }
 
 /**
+ * Whether the map moves on its own at a zoom (ATLAS-304): the 3D icons come in with the cross-fade and sway and turn;
+ * the flat drawings from afar stand still; the territory's banner animates while it stands.
+ * @param handles - the layers
+ * @param zoom - the camera's zoom in `[0, 1]`
+ * @returns `true` while something animates
+ */
+export function layersAnimating(handles: LayerHandles, zoom: number): boolean {
+  return (
+    (handles.events !== null && iconCrossFade(zoom) > 0) || handles.banner?.object.visible === true
+  )
+}
+
+/**
  * What the frame loop, the resize handler and teardown call.
  * @param context - the layers and what they read
  * @param viewport - where the viewport last told is kept
@@ -623,6 +644,7 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
     layPrimedFills: () => (rebuildFills(context) === 'laid' ? context.handles.fills : null),
     addFills: addLaidFills,
     reliefHeights: () => readReliefHeights(context),
+    isAnimating: (zoom) => layersAnimating(context.handles, zoom),
     ...years,
     ...lifecycle,
     dispose(): void {
