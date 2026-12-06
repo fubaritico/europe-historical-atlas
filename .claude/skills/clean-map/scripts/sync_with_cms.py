@@ -29,8 +29,10 @@ DB = ROOT + '/packages/cms/cms.db'
 
 year = int(sys.argv[1])
 write = '--write' in sys.argv
-folders = [str(year)] + ([f'{year}-dessin'] if os.path.isdir(f'{Y}{year}-dessin') else [])
-texts = [open(f'{Y}{f}/registry.json', encoding='utf-8').read() for f in folders]
+# the atlas's map in years/ and its detail on Acer (2026-12-06, the dev: only the maps in years/)
+DETAIL = f'/Volumes/Acer/atlas-historien/cartes/{year}/{year}-dessin'
+folders = [f'{Y}{year}'] + ([DETAIL] if os.path.isdir(DETAIL) else [])
+texts = [open(f'{f}/registry.json', encoding='utf-8').read() for f in folders]
 if len(set(texts)) > 1:
     sys.exit(f'NOT RUN — the registries of {", ".join(folders)} differ: merge them first')
 src = texts[0]
@@ -229,9 +231,10 @@ for title, rows in sections:
         print(f'\n{title} ({len(rows)})')
         for r in rows:
             print('  ' + ' | '.join(str(x) for x in r))
-# The guard (the dev, 2026-12-04, after the 1200 written from unread links: « des vassalités qui n'existent pas »):
-# a move is written only when every link of its country at the year was re-read and kept — in the register of links
-# read (`enter-in-cms/scripts/chain_fix.py`, « garder »). One unread link refuses the whole write, and says which.
+# The links not in the register of links read are LISTED, never a refusal (the dev, 2026-12-06: « il n'y a qu'une seule
+# source de vérité, c'est le CMS » — the guard of 04/12 refused every move resting on a link chain_check had not flagged,
+# since only flagged links enter the register: 162 countries of 1400 left sovereign, the same defect at every map).
+# A doubtful link is corrected in the base (chain_check.py, chain_fix.py), never filtered here.
 RELUS = '/Volumes/Acer/atlas-historien/liens-relus.tsv'
 read = set()
 if os.path.exists(RELUS):
@@ -241,12 +244,10 @@ if unread:
     print(f'\nUNREAD LINKS BEHIND A MOVE ({len(unread)}) — to re-read with chain_fix.py before any write')
     for name, ids in unread.items():
         print(f'  {name} | links {", ".join(map(str, ids))}')
-if write and unread:
-    sys.exit(f'[sync_with_cms] --write refused: {len(unread)} moves rest on links not re-read')
 if write:
     out = dump(doc)
     for f in folders:
-        open(f'{Y}{f}/registry.json', 'w', encoding='utf-8').write(out)
+        open(f'{f}/registry.json', 'w', encoding='utf-8').write(out)
     print(f'\nWRITTEN {", ".join(folders)}')
 else:
     print('\nplan only, nothing written')
