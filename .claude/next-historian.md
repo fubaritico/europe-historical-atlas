@@ -22,6 +22,8 @@ Afrique) et 1 lien à relire. Couleurs : celles de 1300 reportées sur 1400, cel
 1300 et 1400 ; ses couleurs à lui gardées. Textures des quatre années refaites (0 h 40). Images :
 `cartes/1400/1400-atlas-2026-12-07-liens.png` (rendu `cartes/1400/_outils/rendu.py`).
 
+**0 h 50, les derniers mots** : les tracés = la carte du Cartographe (`years/<année>`), seule vérité des lignes (mémoire `the-cartographer-map-is-the-truth-of-the-lines`) ; `atlas_from_detail.sh` refuse désormais d'écraser une carte existante ; le script de dessin a servi, on n'en parle plus. Export du CMS refait à 0 h 50, textures à jour. Hiérarchie de 1400 : Empire → Germanie (192) + 102 directs, 313 pays dans l'Empire.
+
 **Ses règles de ce jour, toutes écrites** : le CMS est la seule vérité, aucun filtre à moi entre la base et la carte
 (mémoire `the-cms-is-the-only-truth-no-filter-of-mine`) ; Cliopatria ne bouche que les trous, jamais une zone cherchée,
 jamais son registre ni ses suzerains (`cliopatria-metadata-only`) ; les couleurs, il les fait ; ce qui compte : traits,
