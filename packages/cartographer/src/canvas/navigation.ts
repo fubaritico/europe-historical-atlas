@@ -1,4 +1,5 @@
 import { isChord } from '@europe-historical-atlas/core/i18n/shortcuts'
+import { wheelPixels } from '@europe-historical-atlas/core/utils/wheelPixels'
 
 import { COMMAND_KEYS } from '../i18n/commandKeys'
 import { coverScale } from '../viewport/framing'
@@ -65,16 +66,6 @@ export const KEY_ZOOM_STEP = 1.1
 export const ZOOM_PER_PIXEL = Math.log(1.1) / 100
 
 /**
- * Device pixels of travel per unit of `deltaMode`, since a wheel does not report in one unit.
- *
- * `deltaMode` is 0 for pixels, 1 for lines and 2 for pages, and a mouse reporting lines is ordinary
- * rather than exotic — Firefox on Windows does it. Reading a line as a pixel would make that mouse
- * sixteen times gentler than the same mouse in another browser, which reads as "the zoom is broken
- * here" and is in fact a unit never converted.
- */
-const DELTA_UNIT: Record<number, number> = { 0: 1, 1: 16, 2: 400 }
-
-/**
  * What one wheel event should multiply the scale by.
  *
  * Exported so a test can read it with a literal event rather than through the DOM, and so the two
@@ -84,8 +75,8 @@ const DELTA_UNIT: Record<number, number> = { 0: 1, 1: 16, 2: 400 }
  * @returns the factor to apply to the scale
  */
 export function wheelZoomFactor(deltaY: number, deltaMode: number): number {
-  const pixels = deltaY * (DELTA_UNIT[deltaMode] ?? 1)
-  return Math.exp(-pixels * ZOOM_PER_PIXEL)
+  // Lines and pages read as the atlas reads them (`core/utils/wheelPixels`, ATLAS-649): one notch, one distance.
+  return Math.exp(-wheelPixels(deltaY, deltaMode) * ZOOM_PER_PIXEL)
 }
 
 /**

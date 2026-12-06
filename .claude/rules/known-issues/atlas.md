@@ -527,8 +527,3 @@ target.z)` would be coherent with the navigation that already exists.
   out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
   zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
   knowing.**
-- **The wheel's units are read differently in the atlas and the Cartographer** (2026-12-06, ATLAS-649, review ARCH-001):
-  a line is 100/3 px and a page 800 px in the atlas (`controls/wheelZoom.ts`, so three Firefox lines are a Chrome
-  notch), 16 px and 400 px in the Cartographer (`canvas/navigation.ts`). Left so: each was tuned on its own app, the
-  Cartographer's tests pin its figures. **Remedy if they must agree**: the conversion in `core/utils`, each app keeping
-  its own zoom per pixel. **Severity: cosmétique.**
