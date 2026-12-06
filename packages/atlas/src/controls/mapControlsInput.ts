@@ -1,15 +1,18 @@
 /**
  * What the map listens to: the arrow and zoom keys, the wheel, and a press-drag-release — and the one rule that tells
- * a click from a drag; and, on the window, the pointer leaving the page and the focus lost (ATLAS-326).
+ * a click from a drag; two fingers and a trackpad's pinch through `mapControlsPinch.ts` (ATLAS-649); and, on the window, the pointer leaving the page and the focus lost (ATLAS-326).
  */
 
 import { isEditableFocused } from '../utils/editableFocus'
 
 import { interrupt } from './cameraFlight'
-import { degToRad, distanceForZoom, viewportHeight } from './controlsState'
-import { zoomImpulse } from './mapControlsDrive'
+import { distanceForZoom, worldPerPixel } from './controlsState'
+import { zoomImpulse, zoomImpulseFor } from './mapControlsDrive'
+import { createPinchListeners } from './mapControlsPinch'
+import { wheelZoomStep } from './wheelZoom'
 
 import type { ControlsState } from './controlsState'
+import type { PinchListeners } from './mapControlsPinch'
 
 /**
  * How far the pointer may travel during a press and still count as a click, in CSS pixels.
@@ -63,26 +66,46 @@ function createKeyListeners(state: ControlsState): {
 }
 
 /**
- * The wheel and pointer listeners: zoom, and grab-the-map dragging.
+ * The wheel's listener: the zoom by the distance scrolled, or a trackpad's pinch.
  * @param state - the controls' state
+ * @param pinch - the pinch's listeners, which take a ctrl-wheel
+ * @returns the listener
+ */
+function createWheelListener(state: ControlsState, pinch: PinchListeners): (e: Event) => void {
+  return (e: Event): void => {
+    const we = e as WheelEvent
+    // A trackpad's pinch arrives as a ctrl-wheel: the map's on the map (ATLAS-649, the dev, 2026-12-06). The page's
+    // own zoom stays on ‹cmd +› and ‹cmd −› (WCAG 1.4.4), and anywhere off the map.
+    if (we.ctrlKey) {
+      pinch.ctrlWheel(we)
+      return
+    }
+    interrupt(state)
+    we.preventDefault() // stop the page from scrolling on wheel
+    // Wheel up zooms in, by the distance scrolled — not one step an event (ATLAS-649)
+    state.velZoom += zoomImpulseFor(state.opts, wheelZoomStep(we.deltaY, we.deltaMode))
+  }
+}
+
+/**
+ * The pointer listeners: grab-the-map dragging, a second finger handed to the pinch.
+ * @param state - the controls' state
+ * @param pinch - the pinch's listeners, which take a press, a move or a lift when it is theirs
  * @returns the listeners, by event name
  */
-function createPointerListeners(state: ControlsState): {
-  wheel: (e: Event) => void
+function createPointerListeners(
+  state: ControlsState,
+  pinch: PinchListeners
+): {
   pointerdown: (e: Event) => void
   pointermove: (e: Event) => void
-  pointerup: () => void
+  pointerup: (e: Event) => void
 } {
   return {
-    wheel: (e: Event): void => {
-      const we = e as WheelEvent
-      if (we.ctrlKey) return // let the browser's ctrl+wheel page zoom through (WCAG 1.4.4)
-      interrupt(state)
-      we.preventDefault() // stop the page from scrolling on wheel
-      state.velZoom += zoomImpulse(state.opts, -Math.sign(we.deltaY)) // wheel up = zoom in
-    },
     pointerdown: (e: Event): void => {
       const pe = e as PointerEvent
+      // A second finger is the pinch's (`mapControlsPinch`); the first drags, as the mouse does.
+      if (pinch.down(pe)) return
       // Reset before the early return, so a press that cannot drag still reports itself as a click.
       state.pointerTravel = 0
       state.pointerDragged = false
@@ -98,17 +121,14 @@ function createPointerListeners(state: ControlsState): {
       // Track the pointer even without a drag: edge scrolling reads it.
       state.pointerX = pe.clientX
       state.pointerY = pe.clientY
-      if (!state.dragging) return
+      if (pinch.move(pe) || !state.dragging) return
       // Add up the pixel path walked during the press: it tells a drag from a click on release.
       state.pointerTravel += Math.hypot(pe.clientX - state.lastX, pe.clientY - state.lastY)
       // Grab-the-map: the ground follows the cursor, so the target moves opposite to the drag. The
       // amount moved is accumulated too, so a frame can turn it into release momentum.
-      const distance = distanceForZoom(state.opts, state.zoom)
-      const worldPerPixel =
-        (2 * distance * Math.tan(degToRad(state.camera.getEffectiveFOV()) / 2)) /
-        viewportHeight(state)
-      const dx = -(pe.clientX - state.lastX) * worldPerPixel
-      const dz = -(pe.clientY - state.lastY) * worldPerPixel
+      const ground = worldPerPixel(state, distanceForZoom(state.opts, state.zoom))
+      const dx = -(pe.clientX - state.lastX) * ground
+      const dz = -(pe.clientY - state.lastY) * ground
       state.target.x += dx
       state.target.z += dz
       state.dragMovedX += dx
@@ -117,7 +137,9 @@ function createPointerListeners(state: ControlsState): {
       state.lastX = pe.clientX
       state.lastY = pe.clientY
     },
-    pointerup: (): void => {
+    pointerup: (e: Event): void => {
+      // A finger lifted while another stays down: the drag goes on from it (`mapControlsPinch`).
+      if (pinch.up(e as PointerEvent)) return
       // Settled before the `click` the browser is about to send, which is what lets the gestures ask.
       state.pointerDragged = state.pointerTravel > DRAG_CLICK_TOLERANCE_PX
       state.dragging = false
@@ -148,6 +170,9 @@ function createLeaveListeners(state: ControlsState): {
       // A key or a press held when the reader switched away: its release went to another window.
       state.pressed.clear()
       state.dragging = false
+      // The fingers too: their lifts went elsewhere (ATLAS-649).
+      state.touches.clear()
+      state.pinch = null
       // The drag cut off, its last moves not yet turned into a glide: dropped, or the next drag would start with them.
       state.dragMovedX = 0
       state.dragMovedZ = 0
@@ -167,29 +192,45 @@ function createLeaveListeners(state: ControlsState): {
  */
 export function bindListeners(state: ControlsState, keyTarget: EventTarget): () => void {
   const keys = createKeyListeners(state)
-  const pointer = createPointerListeners(state)
+  const pinch = createPinchListeners(state)
+  const pointer = createPointerListeners(state, pinch)
+  const wheel = createWheelListener(state, pinch)
   const leave = createLeaveListeners(state)
   const { domElement } = state
+  // A finger on the map is the map's: the browser neither scrolls nor zooms the page for it (ATLAS-649). Off the
+  // map — the interface — the page keeps its own gestures.
+  const touchAction = domElement.style.touchAction
+  domElement.style.touchAction = 'none'
   // Keys on the key target, wheel and press on the map; move and release on the window, so a
   // drag carries on when the pointer leaves the canvas; and the window's leave and blur, which forget.
   keyTarget.addEventListener('keydown', keys.keydown)
   keyTarget.addEventListener('keyup', keys.keyup)
-  domElement.addEventListener('wheel', pointer.wheel, { passive: false })
+  domElement.addEventListener('wheel', wheel, { passive: false })
   domElement.addEventListener('pointerdown', pointer.pointerdown)
   window.addEventListener('pointermove', pointer.pointermove)
   window.addEventListener('pointerup', pointer.pointerup)
+  // A touch the browser takes back ends as a lift does, so no finger stays counted.
+  window.addEventListener('pointercancel', pointer.pointerup)
+  domElement.addEventListener('gesturestart', pinch.gesturestart)
+  domElement.addEventListener('gesturechange', pinch.gesturechange)
   window.addEventListener('pointerout', leave.pointerout)
   window.addEventListener('blur', leave.blur)
   // The detach call mirrors each listener above, and forgets any key still held.
   return (): void => {
     keyTarget.removeEventListener('keydown', keys.keydown)
     keyTarget.removeEventListener('keyup', keys.keyup)
-    domElement.removeEventListener('wheel', pointer.wheel)
+    domElement.removeEventListener('wheel', wheel)
     domElement.removeEventListener('pointerdown', pointer.pointerdown)
     window.removeEventListener('pointermove', pointer.pointermove)
     window.removeEventListener('pointerup', pointer.pointerup)
+    window.removeEventListener('pointercancel', pointer.pointerup)
+    domElement.removeEventListener('gesturestart', pinch.gesturestart)
+    domElement.removeEventListener('gesturechange', pinch.gesturechange)
     window.removeEventListener('pointerout', leave.pointerout)
     window.removeEventListener('blur', leave.blur)
+    domElement.style.touchAction = touchAction
     state.pressed.clear()
+    state.touches.clear()
+    state.pinch = null
   }
 }

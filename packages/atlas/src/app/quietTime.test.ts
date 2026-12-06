@@ -69,6 +69,17 @@ describe('createQuietTime', () => {
       expect(done).toHaveBeenCalled()
     })
 
+    // ATLAS-649, review QUAL-006: Safari's trackpad pinch sends no wheel.
+    it('counts Safari’s pinch as a gesture', async () => {
+      const { win, fire } = fakeWindow()
+      const quiet = createQuietTime(win, win, () => Date.now())
+      fire('gesturechange')
+      const done = vi.fn()
+      void quiet.whenQuiet().then(done)
+      await vi.advanceTimersByTimeAsync(QUIET_AFTER_MS - 100)
+      expect(done).not.toHaveBeenCalled()
+    })
+
     // ATLAS-396, the dev, 2026-11-10: the mouse going to a button puts nothing off.
     it('counts the mouse moving for nothing', async () => {
       const { win, fire } = fakeWindow()

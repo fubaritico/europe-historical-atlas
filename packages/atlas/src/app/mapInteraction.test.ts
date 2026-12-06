@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createMapControls } from '../controls/mapControls'
 
-import { createMapInteraction } from './mapInteraction'
+import { DOUBLE_TAP_MS, DOUBLE_TAP_PX, createMapInteraction, isSecondTap } from './mapInteraction'
 
 import type { MapInteractionDeps } from './mapInteraction'
 import type { SurfaceHit, SurfacePicker } from '../picking/surfacePicker'
@@ -85,8 +85,21 @@ function mount(
 }
 
 /** Fire a mouse gesture at a place on the element. */
-function fire(element: HTMLElement, type: string, detail = 1): void {
-  element.dispatchEvent(new MouseEvent(type, { clientX: 100, clientY: 80, detail, bubbles: true }))
+function fire(element: HTMLElement, type: string, detail = 1, clientX = 100): void {
+  element.dispatchEvent(new MouseEvent(type, { clientX, clientY: 80, detail, bubbles: true }))
+}
+
+/**
+ * Fire a phone's tap: a `click` of `detail` 1, at a time and a place.
+ * @param element - the map
+ * @param at - its `timeStamp`, in ms
+ * @param clientX - where, across
+ * @param type - `click`, or the `dblclick` a browser may add
+ */
+function tap(element: HTMLElement, at: number, clientX = 100, type = 'click'): void {
+  const event = new MouseEvent(type, { clientX, clientY: 80, detail: 1, bubbles: true })
+  Object.defineProperty(event, 'timeStamp', { value: at })
+  element.dispatchEvent(event)
 }
 
 /** Fire the real sequence a browser sends for a double-click: click, click, dblclick. */
@@ -172,11 +185,12 @@ describe('createMapInteraction', () => {
       expect(controls.panTo).not.toHaveBeenCalled()
     })
 
+    // Apart on the screen: two single clicks, never a double tap (ATLAS-649).
     it('keeps only the latest of two single clicks in quick succession', () => {
       const { element, controls } = mount()
       fire(element, 'click')
       vi.advanceTimersByTime(SETTLE / 2)
-      fire(element, 'click')
+      fire(element, 'click', 1, 100 + DOUBLE_TAP_PX * 4)
       vi.advanceTimersByTime(SETTLE)
       expect(controls.panTo).toHaveBeenCalledTimes(1)
     })
@@ -194,6 +208,62 @@ describe('createMapInteraction', () => {
       press(keyTarget, 'ArrowLeft')
       press(keyTarget, 'a')
       expect(controls.exitFocus).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('a phone’s double tap', () => {
+    // ATLAS-649, the dev, 2026-12-06: on his iPhone a double tap did not fly in — two clicks of `detail` 1, no dblclick.
+    it('flies in on a phone’s double tap, with no single click after it', () => {
+      const { element, controls } = mount()
+      tap(element, 1000)
+      tap(element, 1000 + DOUBLE_TAP_MS - 50)
+      vi.advanceTimersByTime(SETTLE * 2)
+      expect([controls.focusOn.mock.calls.length, controls.panTo.mock.calls.length]).toEqual([1, 0])
+    })
+
+    // Review QUAL-002: past the single click's wait, the first tap is applied — the second is a tap of its own.
+    it('reads a second tap after the single click’s wait as a tap, never a flight after a selection', () => {
+      const { element, controls } = mount()
+      tap(element, 1000)
+      tap(element, 1000 + DOUBLE_TAP_MS + 1)
+      expect(controls.focusOn).not.toHaveBeenCalled()
+    })
+
+    it('flies in once when a browser adds a dblclick to the double tap', () => {
+      const { element, controls } = mount()
+      tap(element, 1000)
+      tap(element, 1100)
+      tap(element, 1105, 100, 'dblclick')
+      expect(controls.focusOn).toHaveBeenCalledTimes(1)
+    })
+
+    it('reads two slow taps, or two taps apart, as two single taps', () => {
+      const { element, controls } = mount()
+      tap(element, 1000)
+      tap(element, 1000 + DOUBLE_TAP_MS + 50)
+      tap(element, 2000)
+      tap(element, 2100, 100 + DOUBLE_TAP_PX * 2)
+      vi.advanceTimersByTime(SETTLE * 2)
+      expect(controls.focusOn).not.toHaveBeenCalled()
+    })
+
+    // A third tap right after a double tap starts again: it is not the second of another pair.
+    it('starts afresh after a double tap', () => {
+      const { element, controls } = mount()
+      tap(element, 1000)
+      tap(element, 1100)
+      tap(element, 1200)
+      expect(controls.focusOn).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('isSecondTap', () => {
+    it('takes a tap close in time and on the screen, and nothing after no tap', () => {
+      const first = { at: 0, x: 0, y: 0 }
+      expect(isSecondTap(first, { at: DOUBLE_TAP_MS, x: DOUBLE_TAP_PX, y: 0 })).toBe(true)
+      expect(isSecondTap(first, { at: DOUBLE_TAP_MS + 1, x: 0, y: 0 })).toBe(false)
+      expect(isSecondTap(first, { at: 10, x: DOUBLE_TAP_PX, y: 1 })).toBe(false)
+      expect(isSecondTap(null, first)).toBe(false)
     })
   })
 

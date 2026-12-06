@@ -221,8 +221,8 @@ target.z)` would be coherent with the navigation that already exists.
   keys on `window` and `preventDefault`s them app-wide (only exempting form fields via `isEditableFocused`)
   → scope to a focusable canvas with `role`/`tabindex` and gate on focus; (b) `<canvas>` needs an
   accessible name/role + a keyboard-reachable region list for picking (M1.4/M2); (c) Stats overlay is
-  mouse-only. Keyboard zoom (`+`/`-`/PageUp/Down), `prefers-reduced-motion`, and ctrl+wheel passthrough are
-  already handled.
+  mouse-only. Keyboard zoom (`+`/`-`/PageUp/Down) and `prefers-reduced-motion` are already handled; ctrl+wheel no
+  longer passes through on the map since ATLAS-649 (entry below).
 - **On an authored year, four dev-panel controls do nothing, and the panel does not say so** (2026-10-13,
   QUAL-001, **left open by decision**). The year's borders are exact and its colours are the Cartographer's
   (`files/plans/borders/plan.md`, step 4), so _snap to coast_, _colour by suzerain_, the editorial name rules
@@ -511,3 +511,24 @@ target.z)` would be coherent with the navigation that already exists.
   two test pages with the real markup and sheets over an animated WebGL canvas showed nothing, so the cause is not
   proved. **Left open by the dev's call.** **Remedy to try next**: the shadow as a `box-shadow` on the paper where a
   frame has no notch, a filter only where the shape needs it. **Severity: cosmétique.**
+- **A map's generated files weigh 6 to 7 MB on the wire** (2026-12-05, ATLAS-638): `fills.tiles.bin` 4.1 to 5.0 MB and
+  `year.ready.bin` 1.6 to 2.2 MB, beside the bands and the names, downloaded the first time a device opens the map. On
+  fibre it is a fraction of a second; on a phone over 4G it may cost more than the computation it replaces on a fast
+  machine — the dev's choice, the target being a recent Mac on fibre. **Remedy if it bites**: triangles' indices on 16
+  bits, the tiles fetched alone (a range of the file), the lighter tier fully out. **And untested on Safari**: the files
+  are inflated by `DecompressionStream` (Safari 16.4 and after); on an older one the page computes and says the
+  generated map is not up to date. **At the site's build the overlaps are computed twice** (`overlapsBake` and
+  `readyBake`, two plugins), one to two seconds a map; `bake:year` computes them once. **Severity: worth knowing.**
+- **On the map, ctrl+wheel and a pinch zoom the map, not the page** (2026-12-06, ATLAS-649, the dev's decision; reviews
+  A11Y-001 · A11Y-002): a trackpad's pinch arrives as a ctrl-wheel and cannot be told from a mouse's, so both zoom the map
+  (`controls/mapControlsPinch.ts`), and `touch-action: none` on the canvas keeps the browser's own pinch off it. The page's
+  zoom stays on ‹cmd/ctrl +› and ‹−›, and pinching over the interface (WCAG 1.4.4 met by the keyboard). **What it costs**:
+  a reader who magnified pages with ctrl+wheel over the map now zooms the map; and **on a touch screen, zooming the map
+  out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
+  zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
+  knowing.**
+- **The wheel's units are read differently in the atlas and the Cartographer** (2026-12-06, ATLAS-649, review ARCH-001):
+  a line is 100/3 px and a page 800 px in the atlas (`controls/wheelZoom.ts`, so three Firefox lines are a Chrome
+  notch), 16 px and 400 px in the Cartographer (`canvas/navigation.ts`). Left so: each was tuned on its own app, the
+  Cartographer's tests pin its figures. **Remedy if they must agree**: the conversion in `core/utils`, each app keeping
+  its own zoom per pixel. **Severity: cosmétique.**

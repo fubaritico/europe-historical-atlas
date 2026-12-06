@@ -20,8 +20,11 @@ export const QUIET_AFTER_MS = 800
  */
 const MAP_PRESS = 'pointerdown'
 
-/** Heard on the window: the release, wherever it happens, the wheel and the keyboard. */
-const GESTURES = ['pointerup', 'pointercancel', 'wheel', 'keydown'] as const
+/**
+ * Heard on the window: the release, wherever it happens, the wheel, the keyboard — and Safari's trackpad pinch, which
+ * sends no wheel (ATLAS-649, review QUAL-006).
+ */
+const GESTURES = ['pointerup', 'pointercancel', 'wheel', 'keydown', 'gesturechange'] as const
 
 /**
  * What lets every press go at once: the window losing the focus, or a context menu opening — either can swallow the

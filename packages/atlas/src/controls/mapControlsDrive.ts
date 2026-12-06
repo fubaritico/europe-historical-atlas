@@ -35,13 +35,24 @@ export function driveOrGlide(velocity: number, drive: number, decay: number): nu
 }
 
 /**
- * A wheel notch's or key press's worth of zoom-velocity impulse, which then eases out.
+ * A key press's worth of zoom-velocity impulse, which then eases out.
  * @param opts - the tuning
  * @param direction - `1` to zoom in, `-1` to zoom out
  * @returns the impulse
  */
 export function zoomImpulse(opts: MapControlsOptions, direction: number): number {
   return (direction * opts.zoomSpeed) / opts.smoothingTau
+}
+
+/**
+ * The zoom-velocity impulse that, easing out, zooms by a given change in all (ATLAS-649: the wheel's, from the
+ * distance scrolled — `wheelZoom.ts`).
+ * @param opts - the tuning
+ * @param change - the change of zoom wanted, positive to zoom in
+ * @returns the impulse
+ */
+export function zoomImpulseFor(opts: MapControlsOptions, change: number): number {
+  return change / opts.smoothingTau
 }
 
 /**
