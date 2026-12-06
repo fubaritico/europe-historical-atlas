@@ -4,43 +4,38 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-12-04 (soir) — l'historien : les vassalités de 1200 et 1300 relues lien par lien, la carte écrite depuis la base
+### 2026-12-05 (nuit) — le codeur : tout généré d'avance, un changement de carte de 6,2 s à 1,15 s
 
-Une plage : 16:44 → 23:56 (7 h 12), la machine partagée avec le codeur.
+Une plage : 22:04 → 23:48 (1 h 44), dans le prolongement de celle du soir.
 
-- **Sa demande, après « des vassalités qui n'existent pas »** (la Normandie sous la France, la Grande-Pologne sous
-  l'Empire, nées de ma synchro de l'après-midi) : ses règles écrites dans `/find-sources` et le glossaire — un titre, une
-  chaîne ; alliance, hommage seul ou sujétion effective (CMS-620, le champ `nature` du codeur) ; une commune indépendante
-  de fait se montre indépendante ; l'appartenance à l'Empire suffit. Outils : `chain_check.py`, `chain_fix.py`, le registre
-  des liens relus, la garde de `sync_with_cms.py` (aucun changement sur un lien non relu) ; dates lues comme le cœur.
-- **1200** : 60 liens relus (23 à la corbeille, 14 en hommage), les Plantagenêts sous l'Angleterre (sa décision), la
-  Mazovie redessinée par les communes (34 villes au bon pays, alertes 832 → 799), le nœud de la Schlei redressé.
-- **1300** : 283 liens relus (4 corbeille, 15 hommage), puis le Temple sous le pape, Milan en hommage ; un tour 3 de dix
-  lots sur 52 seigneurs d'Empire : 36 placés, 8 titres et 5 détenteurs créés (CARTO-628). Poussé, sauf `33180073`.
-- **Avec le codeur** : la simplification ne règle pas la vitesse (le découpage suit la surface) ; les nœuds de points,
-  si (ATLAS-598, commentaire). Tickets 582, 583, 585-587 dits faits.
-- **Mes fautes** : la synchro de l'après-midi écrite sans relire ses 72 et 336 changements ; une règle de lecture des dates
-  présentée comme la mienne alors que c'était la sienne du 30/10 ; Novare et Verceil mises sous Milan par la personne
-  (sa remarque) ; des auteurs nommés de mémoire dans des raisons (corrigés) ; le compte des villes du mauvais côté lancé
-  sans demander au codeur à quoi il servait.
+- **Sa décision** : tout est généré d'avance, plus rien au clic ; la cible, un Mac récent en fibre, un passage de carte
+  à carte imperceptible. Son reproche, juste : « comme si t'osais pas faire le truc jusqu'au bout » — le 08/11 j'avais
+  écarté les pays générés pour toute connexion, ce que sa cible ne partage pas.
+- **ATLAS-638** (critique sur son mot), `8c241a56` puis `809057cc`, poussés, déployés, CI verte : la construction et
+  « Générer la texture » écrivent `fills.tiles.bin` (les pays prêts à poser, par tuile) et `year.ready.bin` (l'année
+  calculée et ses tribus) ; la page les lit au lieu de calculer, un fichier inutilisable n'échoue jamais l'année.
+  Mesuré dans mon onglet, 1300 non préparée : **6,2 s → 1,15 s**. Revue à six relecteurs : un point haut et sept
+  moyens corrigés, puis, sur sa demande, les points laissés ouverts traités le soir même.
+- **CARTO-648** créé (critique, À faire) : la fenêtre de « Générer la texture », avec Annuler ; ses décisions dedans.
+- **Mes fautes** : le format écrit avant de lui en dire l'approche ; « aucun test » annoncé alors que le fichier refusé
+  était sur le disque ; une question de lecture posée sur une phrase qui n'avait qu'un sens ; un `cd`.
 
-### 2026-12-04 (nuit) — le codeur : le tri des tickets, les tuiles commencées, le découpage deux fois plus rapide
+### 2026-12-05 (soir) — le codeur : les tuiles posées de bout en bout, Safari, et un gain qui ne se voit pas
 
-Une plage : 20:31 → 01:50 (5 h 19), la machine partagée avec l'historien.
+Une plage : 17:20 → 21:58 (4 h 37).
 
-- **Le tri des tickets** qu'il avait demandé : ATLAS-597, ATLAS-448, CARTO-599, ATLAS-611, l'épique ATLAS-329 passés en
-  Fait sur son mot (ses 12 tickets ouverts repris par la nouvelle épique ATLAS-637) ; CMS-279 abandonné (« on fait un
-  produit ») ; les cinq recherches de l'historien en « À valider ». ATLAS-636 en idée (les inscriptions fixes).
-- **Ses décisions sur les tuiles** (`files/plans/atlas/tiles.md`, réécrit) : le but est la vitesse — l'ouverture, d'une
-  date à l'autre, la frise ; une pyramide d'étages par cran de zoom ; le tracé détaillé de l'historien hors sujet ; un
-  relief à moins de polygones de loin. Épique **ATLAS-644**, tickets ATLAS-638 à 643.
-- **ATLAS-638** (`6425607a`, `8b12c42b`, `7a8bb849`, poussés) : un nœud de points ne coûte plus au découpage (1200 de
-  3,4 s à 1,3 s, 1300 de 2,6 s à 1,4 s) ; la grille de tuiles ; les remplissages posés une tuile à la fois, les tuiles
-  hors champ non dessinées ; une année découpée et mesurée tuile par tuile, identique à l'année entière.
-- **Mesuré** : le découpage suit la surface, pas le tracé ; une image est le relief (3 M de triangles) et les traits,
-  les remplissages 3 % ; une tuile avec ses bandes mesurées coûte des secondes — les bandes, pas le découpage.
-- **CMS-495** : 18 noms gardés, triés par l'historien (`82d32a31`). **REPO-260** : un verrou dans le crochet de commit,
-  un seul crochet à la fois (`5838f064`), après deux commits refusés sous une charge de 115.
-- **Mes fautes** : contredit deux fois sa pyramide alors qu'il avait tranché ; lui ai demandé de juger un changement
-  qui ne se voit pas, sans dire quoi constater ; des `cd` dans des commandes ; un test de garde qui ne gardait rien,
-  deux fois, rattrapé par le sabotage et par la revue.
+- **ATLAS-638**, en quatre commits : la construction et « Générer la texture » écrivent `bands.tiles.bin` (`64607796`,
+  poussé) ; le worker pose une liste de tuiles depuis ce fichier (`b04f4346`) ; la page pose une année demandée là où
+  la caméra regarde d'abord, le reste ensuite, et dit à l'écran une carte générée pas à jour (`59ce2457`) — ces deux
+  derniers non poussés. Essayé dans une page, en dev puis sur son site construit : la carte entière, aucune erreur.
+- **Mesuré sur son site construit, après coup** : le découpage des tuiles du champ est 6 % du chargement de 1100 ; la
+  texture du relief 55 %, les tribus 13 % (mon onglet, des proportions). Son mot : « j'ai l'impression que ça fait
+  rien ». Le plan disait « l'attente, c'est le découpage » — mesuré sous Node, sur le découpage seul.
+- **ATLAS-646**, Safari (`cb8b0ef5`, `f938e60e`, poussés, CI verte) : le fond des fenêtres (un arrêt de dégradé
+  négatif dans le masque du cadre), le rectangle de focus après un clic (le focus toujours rendu, son contour tu), l'ombre
+  de la boîte des siècles retirée dans Safari — les ombres « déconnent toujours, mais moins », laissé ouvert par lui.
+- **Ses décisions** : un fichier préparé manquant n'échoue jamais l'année — même comportement en ligne et en local, dit
+  à l'écran ; il construit lui-même (`pnpm preview:site`) ; un seul ticket pour les défauts propres à Safari.
+- **Mes fautes** : construit trois commits de tuiles sans mesurer le chargement entier dans la page ; un script de
+  console et deux pages d'essai qui ne reproduisaient rien, là où il fallait mettre la correction dans le code ; deux
+  commits refusés pour une ligne trop longue ; un `cd` ; une coupe trop large dans `political.ts`, rattrapée par git.
