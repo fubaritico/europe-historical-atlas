@@ -6,10 +6,11 @@
  * `mapControlsInput.ts`. A gesture begun elsewhere — on the interface — is the page's, untouched.
  */
 
+import { wheelPixels } from '@europe-historical-atlas/core/utils/wheelPixels'
+
 import { interrupt } from './cameraFlight'
 import { distanceForZoom, viewportHeight, viewportWidth, worldPerPixel } from './controlsState'
 import { anchorShift, spreadOf, trackpadScale, zoomScaled } from './pinchZoom'
-import { wheelPixels } from './wheelZoom'
 
 import type { ControlsState } from './controlsState'
 import type { TouchPoint } from './pinchZoom'

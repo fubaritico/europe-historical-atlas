@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { WHEEL_ZOOM_MAX_STEP, WHEEL_ZOOM_PER_PX, wheelPixels, wheelZoomStep } from './wheelZoom'
+import { WHEEL_ZOOM_MAX_STEP, WHEEL_ZOOM_PER_PX, wheelZoomStep } from './wheelZoom'
 
 // ATLAS-649, the dev, 2026-12-06: a notch hardly zoomed on a PC, a Mac's wheel zoomed far more.
 
@@ -27,12 +27,6 @@ describe('wheelZoom', () => {
       let small = 0
       for (let i = 0; i < 20; i++) small += wheelZoomStep(-5, PIXEL)
       expect(small).toBeCloseTo(wheelZoomStep(-100, PIXEL))
-    })
-
-    it('reads the pixels of each unit', () => {
-      expect([wheelPixels(10, PIXEL), wheelPixels(3, LINE), wheelPixels(1, PAGE)]).toEqual([
-        10, 100, 800,
-      ])
     })
   })
 

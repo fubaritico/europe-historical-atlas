@@ -893,10 +893,10 @@ describe('wheelZoomFactor', () => {
     })
 
     it('reads lines and pages as the travel they are, not as pixels', () => {
-      // `deltaMode` 1 is lines, and a mouse reporting them is ordinary rather than exotic. Read as a
-      // pixel, that mouse would be sixteen times gentler than the same mouse elsewhere.
-      expect(wheelZoomFactor(-3, 1)).toBeCloseTo(wheelZoomFactor(-48, 0), 9)
-      expect(wheelZoomFactor(-1, 2)).toBeCloseTo(wheelZoomFactor(-400, 0), 9)
+      // `deltaMode` 1 is lines, and a mouse reporting them is ordinary rather than exotic. Read as the atlas reads
+      // them (ATLAS-649): three lines, a Firefox notch, are a Chrome notch of 100 px; a page is eight.
+      expect(wheelZoomFactor(-3, 1)).toBeCloseTo(wheelZoomFactor(-100, 0), 9)
+      expect(wheelZoomFactor(-1, 2)).toBeCloseTo(wheelZoomFactor(-800, 0), 9)
     })
 
     it('is symmetrical: a swipe and its opposite return where they started', () => {
