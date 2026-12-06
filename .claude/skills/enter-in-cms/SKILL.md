@@ -287,6 +287,20 @@ that exists is reused (its id), never created again.
 
 ## Gotchas
 
+- **An `ecrire` that ends in exit 2 on a « Failed query » is never re-run as it stands** (2026-12-06, Hungary-Poland
+  1400): the result announced as created sources, places, people and territories that were not in the base, and the
+  re-run created again every person and territory **without a QID** (matched by nothing): 33 territories, 29 people,
+  45 titles and 26 links twice — and again for Italy the same morning (36 territories, 46 people), the lost operations
+  having been only sources, places and sheets: **every** QID-less person or territory of the file is created again, not
+  only the lost ones. So: `verify_batch.py` (it names the ids announced and absent), re-run, `verify_batch.py <file>
+  <second result>`, then **`scripts/undo_duplicates.py <day> <out.json>`** — it moves the sheets and links citing a
+  duplicate title to the one kept and bins the duplicate titles and links (one `cms:batch` file: `essai`, `ecrire`,
+  `verify_batch.py`, the script again until 0). The duplicate people and territories go only by `pnpm cms:merge`, which
+  copies the base each time — said to the dev before a series (CMS-663: a merge by lots). **The cause** (the coder,
+  CMS-593): any reader of `cms.db` during an `ecrire` — an `essai`, a `verify_batch.py`, `sqlite3`, the drawing chain
+  (`build_communes.py` reads the sheets) — can make a COMMIT fail, which Payload swallows. **Never `ecrire` while the
+  chain runs or another run reads the base**; the operations lost are only those of the failed commit.
+
 - **A grouped update (`where`) is run in parallel by Payload** (3.92, `operations/update.js`): when the list holds both
   ends of one link (a vassal title and its suzerain title), that link is rewritten twice at once and the refusal names a
   duplicate line id in `hierarchy_links_lines` (16/11, titles 29 and 11). Nothing is lost, but update such titles one by one.
