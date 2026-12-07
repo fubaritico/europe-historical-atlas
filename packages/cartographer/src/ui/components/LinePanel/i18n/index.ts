@@ -13,7 +13,6 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `thisStretch` — Dress only the stretch selected.
  * - `wholeBorder` — Dress the whole border with the neighbour.
  * - `borderUnavailable` — Why the whole border cannot be chosen.
- * - `patterns` — The accessible name of the row of patterns.
  */
 export type LinePanelMessageKey = keyof typeof en
 

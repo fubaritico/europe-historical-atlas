@@ -4,6 +4,5 @@
   "scope": "Apply to",
   "thisStretch": "This stretch",
   "wholeBorder": "Whole border",
-  "borderUnavailable": "The stretch runs against more than one neighbour, or none",
-  "patterns": "Pattern"
+  "borderUnavailable": "The stretch runs against more than one neighbour, or none"
 }

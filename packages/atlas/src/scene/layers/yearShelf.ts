@@ -28,6 +28,7 @@ type YearSourceKey =
   | 'derivedBorders'
   | 'borderPatterns'
   | 'borderLevels'
+  | 'borderInks'
   | 'tribes'
   | 'hatches'
   | 'yearNames'
@@ -198,6 +199,7 @@ function takeSources(sources: MapSources): YearSources {
     derivedBorders: sources.derivedBorders,
     borderPatterns: sources.borderPatterns,
     borderLevels: sources.borderLevels,
+    borderInks: sources.borderInks,
     tribes: sources.tribes,
     hatches: sources.hatches,
     yearNames: sources.yearNames,
@@ -212,6 +214,7 @@ function takeSources(sources: MapSources): YearSources {
     derivedBorders: null,
     borderPatterns: null,
     borderLevels: null,
+    borderInks: null,
     tribes: [],
     hatches: [],
     yearNames: null,

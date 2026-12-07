@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { RELATION_HANDS, VASSAL_HAND_WEIGHT, handFor } from './borderHands'
+import { RELATION_HANDS, VASSAL_HAND_WEIGHT, casingFor, handFor } from './borderHands'
 
 describe('handFor', () => {
   describe('happy path', () => {
@@ -9,6 +9,8 @@ describe('handFor', () => {
         pattern: 'solid',
         cased: true,
         weight: 1,
+        color: null,
+        scale: 1,
       })
     })
   })
@@ -41,6 +43,33 @@ describe('handFor', () => {
         ...RELATION_HANDS['co-vassal'],
         pattern: 'double',
       })
+    })
+  })
+
+  describe('the author’s ink and weight (CARTO-665)', () => {
+    it('inks the stroke and multiplies the relation’s weight, whatever the pattern', () => {
+      const hand = handFor({ relation: 'vassal', hand: null, ink: { color: '#aa2200', weight: 2 } })
+      expect(hand).toEqual({
+        pattern: 'dotted',
+        cased: true,
+        weight: VASSAL_HAND_WEIGHT * 2,
+        color: '#aa2200',
+        scale: 2,
+      })
+    })
+
+    it('keeps the rule’s weight and the palette where the author set neither', () => {
+      expect(
+        handFor({ relation: 'sovereign', hand: 'dashed', ink: { color: null, weight: null } })
+      ).toEqual({
+        ...RELATION_HANDS.sovereign,
+        pattern: 'dashed',
+      })
+    })
+
+    it('cases a light ink in dark brown and a dark ink in cream', () => {
+      expect(casingFor('#f5e6a0')).toBe('#5c3a2e')
+      expect(casingFor('#1a2b8c')).toBe('#f3e7cd')
     })
   })
 

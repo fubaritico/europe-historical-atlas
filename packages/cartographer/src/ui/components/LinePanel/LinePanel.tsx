@@ -1,12 +1,13 @@
 import { useState } from 'react'
 
 import { describeDrawingTarget } from '../../../state/drawingTarget'
+import { useLineDress } from '../../hooks/useLineDress'
 import { useTranslation } from '../../hooks/useTranslation'
-import { BORDER_MESSAGES } from '../../i18n/border'
 import { Panel } from '../Panel'
 
 import { LINE_PANEL_MESSAGES } from './i18n'
 import { LineView } from './internal/LineView'
+import { dressingInForce } from './utils/dressingInForce'
 import { readLineSelection } from './utils/lineSelection'
 
 import type { LineScope } from './lineScope'
@@ -16,10 +17,11 @@ import type { CartographerStoreHook } from '../../../state/store'
  * `{Line}` — the style of the selected stretch (`s13`, *give a line a pattern*; the dev, 2026-09-27: *"tu
  * sélectionnes un trait, tu lui donnes un style, comme dans Illustrator"*).
  *
- * The white arrow's marquee selects anchors of the aimed polity; the segments between consecutive selected
- * anchors are the stretch. A pattern dresses **this stretch** (a run override) or, when the stretch runs
- * against one neighbour only, **the whole border** with it (a pair override). *Auto* gives it back to the
- * rule. Each choice is one undoable step.
+ * The white arrow's marquee selects anchors of the outline it shows — the aimed polity's, or a suzerain's extent —
+ * and its click an edge of it; the segments between consecutive selected anchors, on whatever ring, or the edge,
+ * are the stretch (the dev, 2026-12-07: *"quel qu'il soit"*). A pattern, an ink or a weight (CARTO-665) dresses **this stretch** (a run override) or,
+ * when the stretch runs against one neighbour only, **the whole border** with it (a pair override). *Auto* gives it
+ * back to the rule. Each choice is one undoable step.
  */
 
 /**
@@ -30,17 +32,17 @@ import type { CartographerStoreHook } from '../../../state/store'
  */
 export function LinePanel({ store }: { store: CartographerStoreHook }) {
   // Store
-  const selected = store((state) => state.selectedAnchors)
+  const anchors = store((state) => state.selectedAnchors)
+  const edge = store((state) => state.selectedEdge)
   store((state) => state.target)
   store((state) => state.version)
+  const copied = store((state) => state.copiedLineStyle)
 
   // Store actions
-  const dressSegments = store((state) => state.dressSegments)
-  const dressPair = store((state) => state.dressPair)
+  const copyLineStyle = store((state) => state.copyLineStyle)
 
   // Context
   const t = useTranslation(LINE_PANEL_MESSAGES)
-  const border = useTranslation(BORDER_MESSAGES)
 
   // State
   const [scope, setScope] = useState<LineScope>('stretch')
@@ -48,28 +50,22 @@ export function LinePanel({ store }: { store: CartographerStoreHook }) {
   // Derived
   const { document, target } = store.getState()
   const aimed = describeDrawingTarget(document, target)
+  // A selection is points or an edge, never both (CARTO-397): a clicked edge is its two anchors.
+  const selected = anchors.length > 0 || edge === null ? anchors : edge
   const selection = readLineSelection(document, aimed?.id ?? null, selected)
   const between = [aimed?.id, selection.neighbour]
     .filter((id): id is string => id !== undefined && id !== null)
     .map((id) => document.polities.find((polity) => polity.id === id)?.name ?? id)
     .join(' – ')
   const effectiveScope = selection.neighbour === null ? 'stretch' : scope
-  const pairHand =
-    document.pairs.find(
-      (pair) =>
-        pair.between.includes(aimed?.id ?? '') && pair.between.includes(selection.neighbour ?? '')
-    )?.hand ?? null
+  const pair: [string, string] | null =
+    effectiveScope === 'border' && aimed !== null && selection.neighbour !== null
+      ? [aimed.id, selection.neighbour]
+      : null
+  const inForce = dressingInForce(document, pair, selection)
 
   // Handlers
-  const handleHand = (hand: string | null) => {
-    const label = border('dressStep', {
-      hand: border('handName', { hand: hand ?? 'auto' }),
-      between,
-    })
-    if (effectiveScope === 'border' && aimed !== null && selection.neighbour !== null)
-      dressPair([aimed.id, selection.neighbour], hand, { kind: 'dress-pair', label })
-    else dressSegments(selection.segments, hand, { kind: 'dress-run', label })
-  }
+  const dress = useLineDress(store, { segments: selection.segments, pair, between })
 
   // Render
   return (
@@ -78,11 +74,12 @@ export function LinePanel({ store }: { store: CartographerStoreHook }) {
         segments={selection.segments.length}
         between={between}
         canDressBorder={selection.neighbour !== null}
-        hand={effectiveScope === 'border' ? pairHand : selection.hand}
-        mixed={effectiveScope === 'stretch' && selection.mixed}
         scope={effectiveScope}
         onScope={setScope}
-        onHand={handleHand}
+        {...inForce}
+        {...dress}
+        copied={copied}
+        onCopy={copyLineStyle}
       />
     </Panel>
   )

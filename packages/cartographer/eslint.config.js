@@ -183,6 +183,8 @@ export default tseslint.config(
             useArrangeMenu: 'state',
             useCloseOutside: 'effect',
             useAddToCms: 'derived',
+            useLineDress: 'handler',
+            useOverrideGestures: 'handler',
             useAdditionRefs: 'ref',
             useCitiesView: 'derived',
             useStore: 'store',

@@ -3,11 +3,14 @@
  * shows with the zoom. Pure — the strokes are data, drawn by `composedLineLayer`.
  */
 
+import { casingFor } from '@europe-historical-atlas/core/data/borderHands'
+
 import { offsetPolyline, polylinesToSegments } from '../../lines/polylines'
 
 import type { ComposedStroke } from './composedLineLayer'
 import type { UvSegment } from '../../lines/lineLayer'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
+import type { BorderInk } from '@europe-historical-atlas/core/data/derivedBorders'
 import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBorders'
 
 /**
@@ -57,13 +60,18 @@ export interface BorderStrokeStyle {
   gapSize: number
   /** Half the distance between the two runs of a doubled border, in normalized grid units. */
   doubleGap: number
+  /**
+   * The ink of a patterned border's one stroke when its author chose one (CARTO-665); absent, the edge's — a patterned
+   * border has no core for the ink to go in.
+   */
+  patternColor?: string
 }
 
 /**
  * Gather every stretch by the pattern it is drawn with, rather than by the pair it separates.
  *
  * A century can hold hundreds of pairs, and one draw call per pair would trade a rendering problem for a
- * worse one. Three patterns means at most six passes, whatever the year.
+ * worse one. Three patterns means at most six passes per ink — the rule's, then one set per ink the author chose (CARTO-665).
  * @param groups - the stretches, grouped by the pair of polities they separate
  * @param patternFor - the pattern a pair is drawn with
  * @param doubleGap - how far either half of a doubled border sits from the true line
@@ -138,7 +146,7 @@ export function patternStrokes(
     return [
       {
         segments,
-        color: style.edgeColor,
+        color: style.patternColor ?? style.edgeColor,
         // Built at the edge's weight so it matches a plain border at continent scale; the caller thins it
         // as the camera comes in, where a broken line reads heavier than a continuous one of the same
         // width because every dash carries its own two ends.
@@ -191,24 +199,82 @@ export function patternStrokes(
  * @param style - how to dress them
  * @param patternFor - the pattern a pair of polities is drawn with
  * @param vassal - whether the borders lie between vassals — a split level past the sovereigns'
+ * @param inkFor - the author's ink and weight of a pair (CARTO-665), `null` for the rule's
  * @returns the passes, in draw order
  */
 export function buildBorderStrokes(
   borders: RegionBorders,
   style: BorderStrokeStyle,
   patternFor: (pair: readonly [number, number]) => BorderPattern = () => 'solid',
-  vassal = false
+  vassal = false,
+  inkFor: (pair: readonly [number, number]) => BorderInk | null = () => null
 ): ComposedStroke[] {
   const strokes: ComposedStroke[] = []
   // The frontier goes down first so a negotiated border always wins where the two meet.
   if (style.showFrontier && borders.frontier.length > 0)
     strokes.push(...frontierStrokes(borders.frontier, style))
-  // Then the borders between polities, pattern by pattern, each with its own passes.
-  const byPattern = groupSegmentsByPattern(borders.between, patternFor, style.doubleGap)
-  for (const [pattern, segments] of byPattern) {
-    if (segments.length > 0) strokes.push(...patternStrokes(pattern, segments, style, vassal))
+  // Then the borders between polities, pattern by pattern, each with its own passes — the author's inked ones apart,
+  // one set of passes per ink: few, a style chosen by hand (CARTO-665).
+  for (const { ink, groups } of groupsByInk(borders.between, inkFor)) {
+    const dressed = ink === null ? style : withInk(style, ink)
+    for (const [pattern, segments] of groupSegmentsByPattern(groups, patternFor, dressed.doubleGap))
+      if (segments.length > 0) strokes.push(...patternStrokes(pattern, segments, dressed, vassal))
   }
   return strokes
+}
+
+/**
+ * The border groups by their author's ink — the rule's first, then one bucket per ink (CARTO-665).
+ * @param groups - the stretches, grouped by pair
+ * @param inkFor - the author's ink of a pair, `null` for the rule's
+ * @returns the buckets, the rule's first
+ */
+function groupsByInk(
+  groups: RegionBorders['between'],
+  inkFor: (pair: readonly [number, number]) => BorderInk | null
+): { ink: BorderInk | null; groups: RegionBorders['between'] }[] {
+  const buckets = new Map<string, { ink: BorderInk | null; groups: RegionBorders['between'] }>([
+    ['rule', { ink: null, groups: [] }],
+  ])
+  for (const group of groups) {
+    const ink = inkFor(group.pair)
+    const key = ink === null ? 'rule' : JSON.stringify(ink)
+    const bucket = buckets.get(key) ?? { ink, groups: [] }
+    bucket.groups.push(group)
+    buckets.set(key, bucket)
+  }
+  return [...buckets.values()]
+}
+
+/**
+ * A border's style with its author's ink and weight laid on it (CARTO-665; `s13`, *give a line its own ink*): the ink
+ * replaces the core, the casing takes the other end of the lightness scale so the line still reads over any fill, a
+ * single stroke — a patterned border, a border between vassals, the line from afar — takes the ink whole; every width
+ * is multiplied by the weight. **At the rule's opacity** (the dev, 2026-12-07: *"la même opacité sur les frontières
+ * custom que sur les frontières classiques"*): 25 % between states, 5 to 10 % between vassals — the ink changes the
+ * colour and the width, never how transparent the line is. The Cartographer keeps it opaque, to show what was laid.
+ * @param style - the rule's style
+ * @param ink - the author's ink and weight; a `null` field keeps the rule's
+ * @returns the style to draw that group with
+ */
+export function withInk(style: BorderStrokeStyle, ink: BorderInk): BorderStrokeStyle {
+  const weight = ink.weight ?? 1
+  const widths = {
+    coreWidth: style.coreWidth * weight,
+    edgeWidth: style.edgeWidth * weight,
+    farWidth: style.farWidth * weight,
+    vassalWidth: style.vassalWidth * weight,
+  }
+  if (ink.color === null) return { ...style, ...widths }
+  return {
+    ...style,
+    ...widths,
+    coreColor: ink.color,
+    edgeColor: casingFor(ink.color),
+    patternColor: ink.color,
+    parchmentColor: ink.color,
+    vassalColor: ink.color,
+  }
 }
 
 /**

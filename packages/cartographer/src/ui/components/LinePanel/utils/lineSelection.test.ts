@@ -14,6 +14,8 @@ describe('readLineSelection', () => {
         neighbour: 'hre',
         hand: null,
         mixed: false,
+        color: null,
+        weight: null,
       })
     })
   })
@@ -35,6 +37,28 @@ describe('readLineSelection', () => {
       expect(readLineSelection(doc, 'fr-couronne', [0, 1]).hand).toBe('dotted')
       expect(readLineSelection(doc, 'fr-couronne', [0, 1, 2]).mixed).toBe(true)
     })
+
+    // CARTO-665: the ink and the weight read like the hand — the one every segment carries, or none.
+    it('reads the ink and the weight the segments carry, and none when they differ', () => {
+      const doc = sharedBorderDocument()
+      doc.runs.push({
+        run: [0, 1, 2],
+        hand: null,
+        color: '#aa2200',
+        weight: 2,
+        source: null,
+        note: null,
+      })
+      expect(readLineSelection(doc, 'fr-couronne', [0, 1, 2])).toMatchObject({
+        color: '#aa2200',
+        weight: 2,
+      })
+      doc.runs.push({ run: [1, 2], hand: null, color: '#0022aa', source: null, note: null })
+      expect(readLineSelection(doc, 'fr-couronne', [0, 1, 2])).toMatchObject({
+        color: null,
+        weight: null,
+      })
+    })
   })
 
   describe('managed errors', () => {
@@ -52,6 +76,20 @@ describe('readLineSelection', () => {
   describe('edge cases', () => {
     it('reads the ring’s closing segment, last anchor to first', () => {
       expect(selectedSegments(sharedBorderDocument(), 'fr-couronne', [3, 0])).toEqual([[3, 0]])
+    })
+
+    // The dev, 2026-12-07: a suzerain's extent shows its vassals' outline, and a marquee there must dress it.
+    it('reads a selected segment of another polity’s ring, the target’s first', () => {
+      expect(selectedSegments(sharedBorderDocument(), 'fr-couronne', [1, 2, 4])).toEqual([
+        [1, 2],
+        [1, 4],
+      ])
+    })
+
+    it('offers no whole border for a segment the target does not hold', () => {
+      const selection = readLineSelection(sharedBorderDocument(), 'fr-couronne', [4, 5])
+      expect(selection.segments).toEqual([[4, 5]])
+      expect(selection.neighbour).toBeNull()
     })
 
     it('ignores selected anchors that are not consecutive on the target’s ring', () => {

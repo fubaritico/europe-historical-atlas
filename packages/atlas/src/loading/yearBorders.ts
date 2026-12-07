@@ -29,6 +29,7 @@ type SettledSources = Pick<
   | 'derivedBorders'
   | 'borderPatterns'
   | 'borderLevels'
+  | 'borderInks'
   | 'landMask'
   | 'regionTints'
   | 'tintLevels'
@@ -70,6 +71,7 @@ export function settleYearBorders(
     sources.derivedBorders = computed.borders
     sources.borderPatterns = null
     sources.borderLevels = null
+    sources.borderInks = null
     sources.tribes = []
     sources.hatches = []
     return
@@ -96,6 +98,7 @@ export function installSettledYear(sources: SettledSources, settled: SettledYear
   sources.derivedBorders = settled.borders
   sources.borderPatterns = settled.patterns
   sources.borderLevels = settled.levels
+  sources.borderInks = settled.inks
   sources.tribes = settled.tribes
   sources.hatches = settled.hatches
   // An overlap the geometry refused goes unhatched — the Cartographer's rule (the dev, 2026-11-06) — and is said here,

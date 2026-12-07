@@ -1,48 +1,59 @@
 import { useTranslation } from '../../../hooks/useTranslation'
 import { BORDER_MESSAGES } from '../../../i18n/border'
 import { OVERRIDES_PANEL_MESSAGES } from '../i18n'
+import { overrideWords } from '../utils/overrideWords'
 
+import { OverrideActions } from './OverrideActions'
+import { OverrideName } from './OverrideName'
+import { OverrideSwatch } from './OverrideSwatch'
+
+import type { OverrideActionsCallbacks } from './OverrideActions'
 import type { OverrideRow } from '../utils/overrideRows'
 
+/** What one row reports: its buttons' gestures, and an ink from its colour square. */
+export interface OverrideItemCallbacks extends OverrideActionsCallbacks {
+  /** An ink was chosen in the row's colour square, `null` for the rule's; `title` names the override by its place. */
+  onInk: (row: OverrideRow, ink: string | null, title: string) => void
+}
+
 /**
- * One override.
- * @param props - the row and the callback
+ * One override, laid out as the dev drew it (2026-12-07): its colour square, its name — *"Surcharge 1 - épais"* — with
+ * what it dresses and sets in a tooltip, then copy, paste, the pencil and the bin.
+ * @param props - the row, its place and the callbacks
  * @param props.row - the override
- * @param props.onClear - `[Clear]` was pressed
+ * @param props.number - its place in the list, from 1 — its name
+ * @param props.onInk - an ink was chosen in the colour square
  * @returns the row
  */
 export function OverrideItem({
   row,
-  onClear,
-}: {
-  row: OverrideRow
-  onClear: (row: OverrideRow) => void
-}) {
+  number,
+  onInk,
+  ...actions
+}: { row: OverrideRow; number: number } & OverrideItemCallbacks) {
   // Context
   const t = useTranslation(OVERRIDES_PANEL_MESSAGES)
   const border = useTranslation(BORDER_MESSAGES)
 
   // Derived
-  const hand = row.hand === null ? t('fact') : border('handName', { hand: row.hand })
+  const { numbered, name, details } = overrideWords(row, number, { t, border })
 
   // Handlers
-  const handleClear = () => {
-    onClear(row)
+  const handleInk = (ink: string | null) => {
+    onInk(row, ink, numbered)
   }
 
   // Render
   return (
     <li className="override-row" data-orphaned={row.orphaned}>
-      <span className="override-row__hand">{hand}</span>
-      <span className="override-row__what">{row.label}</span>
-      <button
-        type="button"
-        className="override-row__clear"
-        aria-label={t('clearLabel', { hand, what: row.label })}
-        onClick={handleClear}
-      >
-        {t('clear')}
-      </button>
+      <OverrideSwatch
+        shown={row.shownColor}
+        ink={row.color}
+        label={t('colourOf', { what: numbered })}
+        onInk={handleInk}
+      />
+      <OverrideName name={name} details={details} orphaned={row.orphaned} />
+      <OverrideActions row={row} numbered={numbered} {...actions} />
     </li>
   )
 }

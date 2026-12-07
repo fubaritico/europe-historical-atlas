@@ -325,11 +325,24 @@ export const borderFactSchema = z.enum(['agreed', 'de-facto', 'contested', 'inde
 export interface BorderDress {
   /** Which row of the editorial hands table draws it; `null` = let the derived relation choose. */
   hand: string | null
+  /**
+   * The ink of its stroke, `#rrggbb` — the core of a cased border, the whole of a single one (CARTO-665, the dev,
+   * 2026-12-06: *"la couleur et l'épaisseur"*). Absent or `null` = the rule's. Absent in every file written before.
+   */
+  color?: string | null | undefined
+  /**
+   * A multiplier of the width the rule gives this stroke — `0.5` thin, `1.5` heavy (CARTO-665). A multiplier, not a
+   * width, so it holds at every zoom and in both applications. Absent or `null` = the rule's.
+   */
+  weight?: number | null | undefined
   /** An id from the year's `sources`: where this border's course was read. */
   source: number | null
   /** Anything the author wants to say about it. */
   note: string | null
 }
+
+/** The weights the author may give a stroke — thin, the rule's, heavy, very heavy (CARTO-665). */
+export const BORDER_WEIGHTS: readonly number[] = [0.5, 1, 1.5, 2]
 
 /** A border dressed by naming its two owners — the whole boundary between them. */
 export interface PairBorder extends BorderDress {
@@ -342,6 +355,8 @@ export interface PairBorder extends BorderDress {
 /** The three fields every dressed border carries. */
 const borderDressFields = {
   hand: z.nullable(z.string().check(z.minLength(1))),
+  color: z.optional(z.nullable(z.string().check(z.regex(/^#[0-9a-f]{6}$/i)))),
+  weight: z.optional(z.nullable(z.number().check(z.positive()))),
   source: z.nullable(z.int().check(z.nonnegative())),
   note: z.nullable(z.string()),
 }

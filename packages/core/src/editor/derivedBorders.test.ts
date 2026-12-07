@@ -355,6 +355,40 @@ describe('deriveBorders', () => {
       expect(shared?.dressedBy).toBe('run')
     })
 
+    // CARTO-665: the precedence holds field by field — a run that sets an ink keeps the pair's pattern and weight.
+    it('lays a run’s ink over a pair’s pattern and weight, field by field', () => {
+      const doc = sideBySide()
+      doc.pairs.push({
+        between: ['france', 'hre'],
+        type: 'agreed',
+        hand: 'dashed',
+        weight: 2,
+        source: null,
+        note: null,
+      })
+      doc.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
+      const shared = deriveBorders(doc).find((border) => border.between.length === 2)
+      expect(shared?.hand).toBe('dashed')
+      expect(shared?.ink).toEqual({ color: '#aa2200', weight: 2 })
+      expect(shared?.dressedBy).toBe('run')
+    })
+
+    it('dresses a pair that sets only a weight, its pattern left to the rule', () => {
+      const doc = sideBySide()
+      doc.pairs.push({
+        between: ['france', 'hre'],
+        type: 'agreed',
+        hand: null,
+        weight: 0.5,
+        source: null,
+        note: null,
+      })
+      const shared = deriveBorders(doc).find((border) => border.between.length === 2)
+      expect(shared?.hand).toBeNull()
+      expect(shared?.ink).toEqual({ color: null, weight: 0.5 })
+      expect(shared?.dressedBy).toBe('pair')
+    })
+
     it('ignores a pair entry that sets no hand', () => {
       const doc = sideBySide()
       doc.pairs.push({

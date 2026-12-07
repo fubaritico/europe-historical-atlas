@@ -25,7 +25,7 @@ import type { TribeStyle } from '../data/tribes'
 export const READY_YEAR_FILE = 'year.ready.bin'
 
 /** The format's version: a file of another one is refused, and it is part of the stamp. */
-export const READY_YEAR_VERSION = 1
+export const READY_YEAR_VERSION = 2
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const
@@ -145,10 +145,10 @@ function encodeTribes(tribes: readonly TribePatch[]): Uint8Array {
  */
 export function encodeReadyYear(year: ReadyYear): Uint8Array {
   const stamp = ascii(year.stamp)
-  const { patterns, levels, ...plain } = year.settled
-  // The two maps as their entries: JSON holds no map.
+  const { patterns, levels, inks, ...plain } = year.settled
+  // The three maps as their entries: JSON holds no map.
   const settled = new TextEncoder().encode(
-    JSON.stringify({ ...plain, patterns: [...patterns], levels: [...levels] })
+    JSON.stringify({ ...plain, patterns: [...patterns], levels: [...levels], inks: [...inks] })
   )
   const tribes = encodeTribes(year.tribes)
   const bytes = new Uint8Array(HEADER_BYTES + stamp.length + settled.length + tribes.length)
@@ -239,16 +239,23 @@ function readSettled(text: string, refuse: (why: string) => Error): SettledYear 
     settled.hatchRefusals,
     settled.patterns,
     settled.levels,
+    settled.inks,
     settled.borders?.between,
     settled.borders?.frontier,
   ]
   if (!lists.every((list) => Array.isArray(list)))
     throw refuse('its settled year lacks one of its lists')
-  const plain = value as Omit<SettledYear, 'patterns' | 'levels'> & {
+  const plain = value as Omit<SettledYear, 'patterns' | 'levels' | 'inks'> & {
     patterns: [string, SettledYear['patterns'] extends ReadonlyMap<string, infer P> ? P : never][]
     levels: [string, number][]
+    inks: [string, SettledYear['inks'] extends ReadonlyMap<string, infer I> ? I : never][]
   }
-  return { ...plain, patterns: new Map(plain.patterns), levels: new Map(plain.levels) }
+  return {
+    ...plain,
+    patterns: new Map(plain.patterns),
+    levels: new Map(plain.levels),
+    inks: new Map(plain.inks),
+  }
 }
 
 /**

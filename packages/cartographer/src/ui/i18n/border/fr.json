@@ -4,5 +4,9 @@
   "stretch": "{count, plural, one {# segment} other {# segments}} · {between}",
   "orphaned": "orphelin",
   "wholeBorder": "toute la frontière · {between}",
-  "dressStep": "{hand} {between}"
+  "dressStep": "{hand} {between}",
+  "weightName": "{weight, select, auto {épaisseur auto} thin {fin} normal {normal} heavy {épais} veryHeavy {très épais} other {×{weight}}}",
+  "weightButton": "{weight, select, auto {Auto} thin {Fin} normal {Normal} heavy {Épais} veryHeavy {Très épais} other {×{weight}}}",
+  "colourName": "{colour, select, auto {couleur auto} other {couleur {colour}}}",
+  "pastedStyle": "style collé"
 }

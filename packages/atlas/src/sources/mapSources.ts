@@ -21,6 +21,7 @@ import type {
   ContentEvent,
   ContentTerritory,
 } from '@europe-historical-atlas/core/data/contentFormat'
+import type { BorderInk } from '@europe-historical-atlas/core/data/derivedBorders'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 import type { OverlapHatch } from '@europe-historical-atlas/core/data/overlapHatches'
@@ -108,6 +109,11 @@ export interface MapSources {
    */
   borderLevels: ReadonlyMap<string, number> | null
   /**
+   * The author's ink and weight of each border group that carries one (CARTO-665), keyed like
+   * {@link MapSources.borderPatterns}; empty for a group drawn by the rule, `null` for a payload year.
+   */
+  borderInks: ReadonlyMap<string, BorderInk> | null
+  /**
    * Each tribe's rings in its colour, drawn as that colour fading at its limit in place of a fill and of
    * its borders (`core/editor/tribeFeather`, ATLAS-258) — empty for a year with no tribe, and for a year
    * read from the per-century payloads, which has no ranks.
@@ -192,6 +198,7 @@ export function createMapSources(): MapSources {
     derivedBorders: null,
     borderPatterns: null,
     borderLevels: null,
+    borderInks: null,
     tribes: [],
     hatches: [],
     yearNames: null,

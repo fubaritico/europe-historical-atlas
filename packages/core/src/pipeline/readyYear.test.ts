@@ -41,6 +41,7 @@ const SETTLED: SettledYear = {
   } as unknown as SettledYear['borders'],
   patterns: new Map([['0:1', 'dashed']]),
   levels: new Map([['0:1', 1]]),
+  inks: new Map([['0:1', { color: '#aa2200', weight: 2 }]]),
   tribes: [
     {
       polity: 't',
@@ -168,7 +169,7 @@ describe('a year prepared by the build', () => {
       ]).toEqual([
         '3 bytes',
         'not its opening bytes',
-        'version 7, 1 expected',
+        'version 7, 2 expected',
         '40 bytes, cut short',
         'a tribe runs past the end of the file',
         'bytes left after its tribes',

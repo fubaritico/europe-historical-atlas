@@ -1,0 +1,8 @@
+{
+  "patterns": "Motif",
+  "colour": "Couleur",
+  "weights": "Épaisseur",
+  "copy": "Copier le style",
+  "paste": "Coller le style",
+  "nothingToPaste": "Rien à coller : copiez d’abord le style d’un trait"
+}

@@ -20,16 +20,24 @@ import { latitudeToVertical, longitudeToHorizontal } from '../geo/mercator'
 import { indexRings, pointInIndexedRings } from '../geo/pointInRing'
 
 import { borderRunsOf } from './borderGraph'
-import { coveringRun, stretchesBy } from './borderOverrides'
+import { coveringRun, dresses, stretchesBy } from './borderOverrides'
 import { relationBetween } from './borderRelation'
 import { parseProvenance } from './provenance'
 
 import type { BorderRelation } from './borderRelation'
 import type { LandMask } from './landMask'
 import type { YearDocument } from './yearDocument'
-import type { YearPolity } from './yearFormat'
+import type { BorderDress, YearPolity } from './yearFormat'
 import type { GeoBounds } from '../geo/mercator'
 import type { RingIndex } from '../geo/pointInRing'
+
+/** What an author may have set on a border, beside its pattern (CARTO-665). */
+export interface BorderInk {
+  /** The ink, `#rrggbb`, or `null` for the rule's. */
+  color: string | null
+  /** The multiplier of the rule's width, or `null` for the rule's. */
+  weight: number | null
+}
 
 /** One border, ready to draw. */
 export interface DerivedBorder {
@@ -48,6 +56,11 @@ export interface DerivedBorder {
    * is what lets a renderer tell an authored solid line from a derived one.
    */
   hand: string | null
+  /**
+   * The author's ink and weight, after the same precedence field by field — a run's colour over a pair's, a pair's
+   * weight under a run that sets only a colour (CARTO-665). `null` fields leave the rule's.
+   */
+  ink: BorderInk
   /** Where the dressing came from, so `{Overrides}` can list it and `[Clear]` can undo it. */
   dressedBy: 'run' | 'pair' | 'rule'
 }
@@ -282,19 +295,27 @@ function chainDepth(id: string, byId: ReadonlyMap<string, YearPolity>): number {
 function dressingFor(
   between: readonly string[],
   doc: YearDocument
-): { hand: string | null; dressedBy: DerivedBorder['dressedBy'] } {
+): Pick<DerivedBorder, 'hand' | 'ink' | 'dressedBy'> {
   if (between.length === 2) {
     const [a, b] = between
     const pair = doc.pairs.find(
       (override) =>
-        override.hand !== null &&
+        dresses(override) &&
         ((override.between[0] === a && override.between[1] === b) ||
           (override.between[0] === b && override.between[1] === a))
     )
-    if (pair?.hand !== undefined && pair.hand !== null)
-      return { hand: pair.hand, dressedBy: 'pair' }
+    if (pair !== undefined) return { hand: pair.hand, ink: inkOf(pair), dressedBy: 'pair' }
   }
-  return { hand: null, dressedBy: 'rule' }
+  return { hand: null, ink: { color: null, weight: null }, dressedBy: 'rule' }
+}
+
+/**
+ * An override's ink and weight, absent read as unset — a file written before CARTO-665 holds neither.
+ * @param dress - the override
+ * @returns its ink
+ */
+function inkOf(dress: BorderDress): BorderInk {
+  return { color: dress.color ?? null, weight: dress.weight ?? null }
 }
 
 /**
@@ -312,9 +333,16 @@ function splitByRunOverrides(border: DerivedBorder, doc: YearDocument): DerivedB
   const covers = border.run.slice(1).map((to, at) => coveringRun(doc, border.run[at] ?? -1, to))
   return stretchesBy(border.run, covers, (a, b) => a === b).map(({ run, label }) => {
     const override = doc.runs[label]
-    return override !== undefined && override.hand !== null
-      ? { ...border, run, hand: override.hand, dressedBy: 'run' as const }
-      : { ...border, run }
+    if (override === undefined || !dresses(override)) return { ...border, run }
+    // Field by field: what the run sets wins, what it leaves keeps the pair's or the rule's (CARTO-665).
+    const ink = inkOf(override)
+    return {
+      ...border,
+      run,
+      hand: override.hand ?? border.hand,
+      ink: { color: ink.color ?? border.ink.color, weight: ink.weight ?? border.ink.weight },
+      dressedBy: 'run' as const,
+    }
   })
 }
 

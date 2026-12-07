@@ -4,5 +4,9 @@
   "stretch": "{count, plural, one {# segment} other {# segments}} · {between}",
   "orphaned": "orphaned",
   "wholeBorder": "whole border · {between}",
-  "dressStep": "{hand} {between}"
+  "dressStep": "{hand} {between}",
+  "weightName": "{weight, select, auto {weight auto} thin {thin} normal {normal} heavy {heavy} veryHeavy {very heavy} other {×{weight}}}",
+  "weightButton": "{weight, select, auto {Auto} thin {Thin} normal {Normal} heavy {Heavy} veryHeavy {Very heavy} other {×{weight}}}",
+  "colourName": "{colour, select, auto {colour auto} other {colour {colour}}}",
+  "pastedStyle": "style pasted"
 }

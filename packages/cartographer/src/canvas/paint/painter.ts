@@ -2,10 +2,12 @@ import { riverRankWidth, wholeRiverRank } from '@europe-historical-atlas/core/da
 
 import { boxesOverlap, detailThresholdSquared, visibleBox } from '../../viewport/culling'
 
+import { paintBorder } from './borderPainter'
 import { paintCities } from './cityPainter'
 import { paintHatches } from './hatchPainter'
 import { type SeaOnScreen, paintSea } from './seaPainter'
 
+import type { BorderKind } from './borderPainter'
 import type { CityOnScreen, CityStyle } from './cityPainter'
 import type { HatchOnScreen } from './hatchPainter'
 import type { Rect } from '../../geometry/marquee'
@@ -115,8 +117,8 @@ export interface Painter2D {
   restore: () => void
 }
 
-/** Which of the atlas's three strokes a border takes (CARTO-602). */
-export type BorderKind = 'state' | 'vassal' | 'frontier'
+/** Which of the atlas's three strokes a border takes (CARTO-602) — declared beside its painter. */
+export type { BorderKind } from './borderPainter'
 
 /**
  * Every colour and size the painter uses, injected.
@@ -356,31 +358,6 @@ function layerAlpha(ctx: Painter2D, setting: LayerSetting): boolean {
 }
 
 /**
- * The dash pattern of a hand, scaled to the stroke it dresses — a dotted hand dashed, as the atlas draws it
- * (`data/atlasBorders`, which has no dot pattern; CARTO-602).
- * @param pattern - the hand's pattern
- * @param width - the stroke's width
- * @returns the segments for `setLineDash`; empty for a continuous line
- */
-function dashOf(pattern: BorderHand['pattern'], width: number): number[] {
-  return pattern === 'dashed' || pattern === 'dotted' ? [width * 6, width * 3] : []
-}
-
-/**
- * Stroke an open run of points once.
- * @param ctx - the context
- * @param points - the run, in screen pixels
- */
-function strokeRun(ctx: Painter2D, points: readonly Point[]): void {
-  const first = points[0]
-  if (first === undefined) return
-  ctx.beginPath()
-  ctx.moveTo(first[0], first[1])
-  for (const point of points.slice(1)) ctx.lineTo(point[0], point[1])
-  ctx.stroke()
-}
-
-/**
  * Draw each tribe's fade, composited onto the relief as a fill is — `overlay` at the fills' layer opacity —
  * so a tribe's colour is the tint the fills give, faded by the image's alpha (the dev, 2026-10-18, ATLAS-258).
  * The blend is set and reset here, as `paintFills` does.
@@ -398,43 +375,17 @@ function paintTribeFeathers(ctx: Painter2D, scene: CanvasScene, style: PaintStyl
 }
 
 /**
- * Draw the borders as the atlas draws them at its closest zoom (CARTO-602, the dev, 2026-11-30: *"exactement les mêmes
- * règles … de frontières"*): between states a light core inside a dark casing, faint, dashed where the hand is dotted
- * or dashed as the atlas dashes it, doubled by a thin casing line down the core; between vassals one thin black line,
- * barely there — their bands part them, no dotted hand any more; against unclaimed ground the frontier's one brown
- * stroke. A coast draws nothing — the coastline is there already. Each stroke's opacity is laid under the layer's.
+ * Draw the borders, each by `paintBorder` under its layer's opacity (CARTO-602; the author's ink and weight, CARTO-665).
+ * A coast draws nothing — the coastline is there already.
  * @param ctx - the context to draw into
  * @param scene - what to draw
  * @param style - the colours and sizes
  */
 function paintBorders(ctx: Painter2D, scene: CanvasScene, style: PaintStyle): void {
   ctx.lineCap = 'round'
-  const { state, vassal, frontier } = style.borders
-  for (const { points, hand, kind, layer } of scene.borders) {
-    if (hand.pattern === 'none' || !layerAlpha(ctx, scene.layers[layer])) continue
-    const layerOpacity = ctx.globalAlpha
-    if (kind !== 'state') {
-      const line = kind === 'vassal' ? vassal : frontier
-      ctx.globalAlpha = layerOpacity * line.opacity
-      ctx.setLineDash([])
-      ctx.strokeStyle = line.color
-      ctx.lineWidth = line.width
-      strokeRun(ctx, points)
-      continue
-    }
-    ctx.globalAlpha = layerOpacity * state.opacity
-    ctx.setLineDash(dashOf(hand.pattern, state.edgeWidth))
-    ctx.strokeStyle = state.edgeColor
-    ctx.lineWidth = state.edgeWidth
-    strokeRun(ctx, points)
-    ctx.strokeStyle = state.coreColor
-    ctx.lineWidth = state.coreWidth
-    strokeRun(ctx, points)
-    if (hand.pattern === 'double') {
-      ctx.strokeStyle = state.edgeColor
-      ctx.lineWidth = state.coreWidth / 3
-      strokeRun(ctx, points)
-    }
+  for (const border of scene.borders) {
+    if (border.hand.pattern === 'none' || !layerAlpha(ctx, scene.layers[border.layer])) continue
+    paintBorder(ctx, border, style.borders)
   }
   ctx.setLineDash([])
   ctx.lineCap = 'butt'

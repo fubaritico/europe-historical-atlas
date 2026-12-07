@@ -21,10 +21,29 @@ describe('overrideRows', () => {
           kind: 'run',
           index: 0,
           hand: 'dotted',
+          color: null,
+          weight: null,
           label: '1 segment · Reaume de France – Sacrum Imperium',
+          between: 'Reaume de France – Sacrum Imperium',
+          shownColor: '#f3e7cd',
+          segments: [[1, 2]],
+          pair: null,
           orphaned: false,
         },
       ])
+    })
+
+    it('carries the ink and the weight a stretch sets (CARTO-665)', () => {
+      const doc = sharedBorderDocument()
+      doc.runs.push({
+        run: [1, 2],
+        hand: null,
+        color: '#aa2200',
+        weight: 2,
+        source: null,
+        note: null,
+      })
+      expect(overrideRows(doc, EN)[0]).toMatchObject({ hand: null, color: '#aa2200', weight: 2 })
     })
   })
 
@@ -86,6 +105,40 @@ describe('overrideRows', () => {
         note: null,
       })
       expect(overrideRows(doc, EN)[0]?.label).toBe('whole border · Reaume de France – ghost')
+    })
+  })
+
+  // The dev, 2026-12-07: a row always shows a colour — its own, else the rule's (`data/borderDisplay`).
+  describe('the colour shown', () => {
+    it('shows the ink an override sets', () => {
+      const doc = sharedBorderDocument()
+      doc.pairs.push({
+        between: ['fr-couronne', 'hre'],
+        type: 'indefinite',
+        hand: null,
+        color: '#aa2200',
+        source: null,
+        note: null,
+      })
+      expect(overrideRows(doc, EN)[0]).toMatchObject({
+        shownColor: '#aa2200',
+        pair: ['fr-couronne', 'hre'],
+        segments: [],
+      })
+    })
+
+    it('shows the vassals’ black between a vassal and its suzerain', () => {
+      const doc = sharedBorderDocument()
+      const empire = doc.polities.find((polity) => polity.id === 'hre')
+      if (empire !== undefined) empire.suzerain = 'fr-couronne'
+      doc.runs.push({ run: [1, 2], hand: null, weight: 2, source: null, note: null })
+      expect(overrideRows(doc, EN)[0]?.shownColor).toBe('#000000')
+    })
+
+    it('shows the frontier’s brown on a stretch against nobody', () => {
+      const doc = sharedBorderDocument()
+      doc.runs.push({ run: [0, 1], hand: 'dotted', source: null, note: null })
+      expect(overrideRows(doc, EN)[0]?.shownColor).toBe('#5c3a2e')
     })
   })
 

@@ -96,6 +96,16 @@ export function nextPenMode(mode: PenMode): PenMode {
   return next
 }
 
+/** A line's style, as copied (the dev, 2026-12-07) — each field `null` for the rule's. */
+export interface CopiedLineStyle {
+  /** The pattern. */
+  hand: string | null
+  /** The ink, `#rrggbb`. */
+  color: string | null
+  /** The multiplier of the rule's width. */
+  weight: number | null
+}
+
 /** What the session holds about tools. */
 export interface ToolState {
   /** The tool a click obeys. `s00`'s Background opens on ⟨navigate⟩. */
@@ -121,6 +131,18 @@ export interface ToolState {
    * live selection; this is its copy, out of the undo line like the tool and the target.
    */
   selectedAnchors: readonly number[]
+  /**
+   * The edge the white arrow's click selected on the target's outline (CARTO-397), published like the anchors: a
+   * selection is points or an edge, never both, so `{Line}` dresses this one segment when no anchor is selected
+   * (the dev, 2026-12-07: a click on a border must dress it too). `null` when no edge is selected.
+   */
+  selectedEdge: readonly [number, number] | null
+  /**
+   * A line's style copied — its pattern, ink and weight, each `null` for the rule's — to be laid on another stretch or
+   * override (the dev, 2026-12-07: copy and paste in `{Line}` and on each row of `{Overrides}`). `null` until one is
+   * copied. Out of the undo line: copying changes nothing in the map.
+   */
+  copiedLineStyle: CopiedLineStyle | null
   /**
    * How many times ‹cmd+A› was asked — Édition › Tout sélectionner (`open-outlines.md`). A counter, so asking twice
    * is two changes the canvas hears; the canvas owns the selection, and answers by selecting every point of the
@@ -218,6 +240,16 @@ export interface ToolActions {
    */
   setSelectedAnchors: (anchors: readonly number[]) => void
   /**
+   * Publish the edge the white arrow's click selected — the canvas calls it when it changes.
+   * @param edge - the edge's two anchors, or `null` when none is selected
+   */
+  setSelectedEdge: (edge: readonly [number, number] | null) => void
+  /**
+   * Keep a line's style, to paste it elsewhere.
+   * @param style - the pattern, the ink and the weight
+   */
+  copyLineStyle: (style: CopiedLineStyle) => void
+  /**
    * ‹cmd+A›: take the white arrow and ask the canvas to select every point of the polity selected — the tool first,
    * so the canvas's restart for a new tool runs before the selection is made.
    */
@@ -242,7 +274,7 @@ export type ToolSlice = ToolState & ToolActions
  * the tool.
  * @param set - the store's setter
  * @param get - the store's getter
- * @returns the six actions
+ * @returns the eight actions
  */
 function formAndSelection(
   set: (partial: Partial<ToolState>) => void,
@@ -252,6 +284,8 @@ function formAndSelection(
   | 'openPolityForm'
   | 'closePolityForm'
   | 'setSelectedAnchors'
+  | 'setSelectedEdge'
+  | 'copyLineStyle'
   | 'askSelectAll'
   | 'raiseWarning'
   | 'raiseError'
@@ -265,6 +299,12 @@ function formAndSelection(
     },
     setSelectedAnchors: (anchors): void => {
       set({ selectedAnchors: [...anchors] })
+    },
+    setSelectedEdge: (edge): void => {
+      set({ selectedEdge: edge === null ? null : [edge[0], edge[1]] })
+    },
+    copyLineStyle: (style): void => {
+      set({ copiedLineStyle: { ...style } })
     },
     askSelectAll: (): void => {
       get().selectTool('edit')
@@ -299,6 +339,8 @@ export const createToolSlice: StateCreator<
   tool: 'navigate',
   target: null,
   selectedAnchors: [],
+  selectedEdge: null,
+  copiedLineStyle: null,
   selectAllAsked: 0,
   warning: null,
   error: null,

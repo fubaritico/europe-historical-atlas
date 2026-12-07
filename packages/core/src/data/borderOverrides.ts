@@ -1,5 +1,74 @@
 import type { YearDocument } from './yearDocument'
-import type { RunBorder } from './yearFormat'
+import type { BorderDress, RunBorder } from './yearFormat'
+
+/**
+ * What one gesture of `{Line}` sets on a border: its pattern, its ink, its weight — a key present sets that field, `null`
+ * gives it back to the rule, a key absent leaves it as it was (CARTO-665: choosing a colour keeps the pattern).
+ */
+export type BorderPatch = Partial<{
+  /** The pattern, as the hands table names it. */
+  hand: string | null
+  /** The ink, `#rrggbb`. */
+  color: string | null
+  /** The multiplier of the rule's width. */
+  weight: number | null
+}>
+
+/** The three fields a patch sets, as an override holds them. */
+interface Dressing {
+  /** The pattern. */
+  hand: string | null
+  /** The ink. */
+  color: string | null
+  /** The weight. */
+  weight: number | null
+}
+
+/**
+ * Whether an override says anything about the stroke — a pattern, an ink or a weight (CARTO-665).
+ * @param dress - the override
+ * @returns `true` when one of the three is set
+ */
+export function dresses(dress: BorderDress): boolean {
+  return dress.hand !== null || (dress.color ?? null) !== null || (dress.weight ?? null) !== null
+}
+
+/**
+ * The dressing an override holds, absent fields read as unset — a file written before CARTO-665 holds no ink.
+ * @param dress - the override, or none
+ * @returns its three fields
+ */
+function dressingOf(dress: BorderDress | undefined): Dressing {
+  return { hand: dress?.hand ?? null, color: dress?.color ?? null, weight: dress?.weight ?? null }
+}
+
+/**
+ * A dressing as a file holds it: the pattern always, the ink and the weight only when set — so a file without them, as
+ * every file before CARTO-665, is written back unchanged.
+ * @param dressing - the three fields
+ * @returns the fields to store
+ */
+function stored(dressing: Dressing): Pick<BorderDress, 'hand' | 'color' | 'weight'> {
+  return {
+    hand: dressing.hand,
+    ...(dressing.color === null ? {} : { color: dressing.color }),
+    ...(dressing.weight === null ? {} : { weight: dressing.weight }),
+  }
+}
+
+/**
+ * A dressing with a patch laid over it.
+ * @param dressing - what was there
+ * @param patch - what the gesture sets
+ * @returns the result
+ */
+function patched(dressing: Dressing, patch: BorderPatch): Dressing {
+  return {
+    hand: patch.hand === undefined ? dressing.hand : patch.hand,
+    color: patch.color === undefined ? dressing.color : patch.color,
+    weight: patch.weight === undefined ? dressing.weight : patch.weight,
+  }
+}
 
 /**
  * The author's hand on the borders (`s13`): which segments a run override covers, and the edits that set,
@@ -158,41 +227,60 @@ function withoutSegments(doc: YearDocument, keys: ReadonlySet<string>): void {
 }
 
 /**
- * Dress some segments with a hand — or clear their hand with `null` — as one stretch override each chain.
+ * Dress some segments — a pattern, an ink, a weight, or `null` to give one back — as one stretch override each chain
+ * of segments that end up dressed alike.
  *
- * **What was there keeps the rest of itself**: a segment already dressed by an older run is taken out of
- * it, and the older run's other segments keep their hand. Nothing else in the document moves.
+ * **What was there keeps the rest of itself**: a segment already dressed by an older run is taken out of it, the older
+ * run's other segments keep their dressing, and the chosen segments keep what the patch does not touch — choosing a
+ * colour keeps their pattern (CARTO-665). Nothing else in the document moves.
  * @param doc - the document, edited in place
  * @param segments - the segments chosen, from the marquee
- * @param hand - the pattern to set, or `null` to give the segments back to the pair and the rule
+ * @param patch - what to set; a `null` field gives that field back to the pair and the rule
  * @returns `false` when there was no segment to dress — and nothing happened
  */
 export function dressSegments(
   doc: YearDocument,
   segments: readonly Segment[],
-  hand: string | null
+  patch: BorderPatch
 ): boolean {
   const runs = chainSegments(segments)
   if (runs.length === 0) return false
+  // Each chosen segment's dressing once patched, read before the older runs give it up.
+  const byDressing = new Map<string, { dressing: Dressing; segments: Segment[] }>()
+  for (const run of runs)
+    for (let at = 0; at + 1 < run.length; at += 1) {
+      const a = run[at]
+      const b = run[at + 1]
+      if (a === undefined || b === undefined) continue
+      const dressing = patched(dressingOf(doc.runs[coveringRun(doc, a, b)]), patch)
+      const key = JSON.stringify(dressing)
+      const group = byDressing.get(key) ?? { dressing, segments: [] }
+      group.segments.push([a, b])
+      byDressing.set(key, group)
+    }
   withoutSegments(doc, new Set(runs.flatMap(keysOf)))
-  if (hand !== null) for (const run of runs) doc.runs.push({ run, hand, source: null, note: null })
+  for (const { dressing, segments: alike } of byDressing.values()) {
+    const dress = { ...stored(dressing), source: null, note: null }
+    if (!dresses(dress)) continue
+    for (const run of chainSegments(alike)) doc.runs.push({ run, ...dress })
+  }
   return true
 }
 
 /**
- * Dress the whole limit between two polities — or clear its hand with `null`.
+ * Dress the whole limit between two polities — a pattern, an ink, a weight, or `null` to give one back.
  *
- * A pair entry also states what the limit **is** (`type`); clearing the hand keeps that fact, and an entry
+ * A pair entry also states what the limit **is** (`type`); clearing its dressing keeps that fact, and an entry
  * left with nothing at all is removed.
  * @param doc - the document, edited in place
  * @param between - the two polities, either order
- * @param hand - the pattern to set, or `null`
+ * @param patch - what to set; a `null` field gives that field back to the rule
  * @returns `false` when the two are the same polity — and nothing happened
  */
 export function dressPair(
   doc: YearDocument,
   between: readonly [string, string],
-  hand: string | null
+  patch: BorderPatch
 ): boolean {
   const [a, b] = between
   if (a === b) return false
@@ -202,14 +290,22 @@ export function dressPair(
       (pair.between[0] === b && pair.between[1] === a)
   )
   const existing = at >= 0 ? doc.pairs[at] : undefined
+  const dressing = patched(dressingOf(existing), patch)
   if (existing === undefined) {
-    if (hand !== null)
-      doc.pairs.push({ between: [a, b], type: 'indefinite', hand, source: null, note: null })
+    const fresh = {
+      between: [a, b] as [string, string],
+      type: 'indefinite' as const,
+      ...stored(dressing),
+      source: null,
+      note: null,
+    }
+    if (dresses(fresh)) doc.pairs.push(fresh)
     return true
   }
-  const updated = { ...existing, hand }
+  const { color: _color, weight: _weight, ...rest } = existing
+  const updated = { ...rest, ...stored(dressing) }
   const empty =
-    hand === null &&
+    !dresses(updated) &&
     updated.type === 'indefinite' &&
     updated.source === null &&
     updated.note === null

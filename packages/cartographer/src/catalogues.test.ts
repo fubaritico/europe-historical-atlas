@@ -245,6 +245,11 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
  * is stored — a rank `lordship`, a key the tooltip has no word for.
  */
 const OPEN = new Set([
+  // A border's ink is any hex, its weight any multiplier a file holds — the steps are words, the rest shown as stored
+  // (CARTO-665).
+  'BORDER_MESSAGES.colourName.colour',
+  'BORDER_MESSAGES.weightButton.weight',
+  'BORDER_MESSAGES.weightName.weight',
   'POLITY_MESSAGES.rankName.rank',
   'POLITY_MESSAGES.statusName.status',
   'TOOL_MESSAGES.keyName.key',
@@ -292,8 +297,9 @@ describe('the Cartographer catalogues', () => {
       // opening added; 29 with {Cities} (CARTO-193), 30 with the panels’ frame (CARTO-342), 31 with the clipboard (CARTO-345),
       // 32 with the panels' filter (CARTO-360); 33 with the sheet's paste (CARTO-345); 34 with the sign-in (CARTO-535);
       // 36 with the start screen and « Nouvelle carte » (CARTO-536); 38 with the map's tab and their list (CARTO-556);
-      // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648).
-      expect(CATALOGUES.length).toBe(40)
+      // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648); 41 with the line's
+      // style shared by {Line} and {Overrides}' dialog (CARTO-665).
+      expect(CATALOGUES.length).toBe(41)
     })
   })
 

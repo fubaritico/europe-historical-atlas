@@ -15,7 +15,7 @@ import { openYearDocument } from './yearDocument'
 import type { HandPattern } from './borderHands'
 import type { BorderPattern } from './borderStyles'
 import type { UvPoint } from './coastlineSource'
-import type { DerivedBorder } from './derivedBorders'
+import type { BorderInk, DerivedBorder } from './derivedBorders'
 import type { HomageLevels } from './homageLevels'
 import type { LandMask } from './landMask'
 import type { RegionBorders } from './regionBorders'
@@ -35,10 +35,11 @@ import type { GeoBounds } from '../geo/mercator'
  * **No smoothing** — the dev's D3: the line goes through the anchors, so a city sitting in a bend is on the
  * side the author put it.
  *
- * **What the atlas does not draw yet, said here and at run time**: a hand's **weight** — the atlas's widths
- * being one per kind of line — a **border between vassals** has its own, a faint continuous line since ATLAS-597
- * (2026-11-29: their bands part them; the Cartographer draws the same line since CARTO-602) — and an authored hand on a **frontier**, which the atlas draws in its one dark
- * stroke whatever the author chose. The latter is warned once per derivation.
+ * **The author's ink and weight** (CARTO-665) travel beside the pattern, per group (`inks`). **What the atlas does
+ * not draw yet, said here and at run time**: a hand's **weight from the table** — the atlas's widths being one per
+ * kind of line — a **border between vassals** has its own, a faint continuous line since ATLAS-597
+ * (2026-11-29: their bands part them; the Cartographer draws the same line since CARTO-602) — and an authored hand, ink or weight on a **frontier**, which the atlas draws in its
+ * one dark stroke whatever the author chose (review ARCH-001 of CARTO-665). The latter is warned once per derivation.
  *
  * **A tribe has no borders of its own** — as in the Cartographer (`tribes.ts`): a border between two tribes,
  * or between a tribe and the sea or ground nobody claims, is left out; one between a tribe and a state is the
@@ -60,6 +61,11 @@ export interface ExactBorders {
   patterns: ReadonlyMap<string, BorderPattern>
   /** The split level of each group, keyed by its pair as `"a:b"` — `0` shows it at every zoom. */
   levels: ReadonlyMap<string, number>
+  /**
+   * The author's ink and weight of each group that carries one, keyed by its pair as `"a:b"` (CARTO-665) — a group
+   * absent is drawn in the rule's ink and width.
+   */
+  inks: ReadonlyMap<string, BorderInk>
 }
 
 /**
@@ -190,6 +196,7 @@ export function exactBordersOf(
   const borders: RegionBorders = { between: [], frontier: [] }
   const patterns = new Map<string, BorderPattern>()
   const levels = new Map<string, number>()
+  const inks = new Map<string, BorderInk>()
   // Every index resolves: `assembleAuthoredYear` refused the year if one pointed past the table.
   const toGrid = (indices: readonly number[]): UvPoint[] =>
     indices
@@ -210,7 +217,8 @@ export function exactBordersOf(
     const hand = handFor(seen, warn)
     if (hand.pattern === 'none') continue
     if (!hand.cased) {
-      if (seen.hand !== null) undrawnHands += 1
+      // An authored pattern, ink or weight on a frontier is drawn in the one frontier stroke — said, never silent.
+      if (isDressed(seen)) undrawnHands += 1
       // The polity a frontier bounds: its one side, or across a tribe the side that is not one.
       const owner = seen.between.find((id) => !tribes.has(id))
       borders.frontier.push(...overLand(toGrid(leftHanded(border.run, owner, doc, holds))))
@@ -223,9 +231,31 @@ export function exactBordersOf(
     borders.between.push({ pair: [key, key], lines })
     patterns.set(pairKey([key, key]), ATLAS_PATTERN[hand.pattern])
     levels.set(pairKey([key, key]), splitLevelOf(border, homage))
+    fileInk(inks, pairKey([key, key]), seen.ink)
   }
   warnUndrawnHands(undrawnHands, warn)
-  return { borders, patterns, levels }
+  return { borders, patterns, levels, inks }
+}
+
+/**
+ * File a group's ink when its author set one (CARTO-665); a group drawn by the rule is left out of the map.
+ * @param inks - the inks filed so far
+ * @param key - the group's key, `"a:b"`
+ * @param ink - the border's ink
+ */
+function fileInk(inks: Map<string, BorderInk>, key: string, ink: BorderInk): void {
+  if (ink.color !== null || ink.weight !== null) inks.set(key, ink)
+}
+
+/**
+ * Whether the author dressed a border at all — a pattern, an ink or a weight (CARTO-665).
+ * @param border - the border, as seen across tribes
+ * @param border.hand - its authored pattern, `null` for the rule's
+ * @param border.ink - its authored ink and weight
+ * @returns `true` when one of the three is set
+ */
+function isDressed(border: { hand: string | null; ink: BorderInk }): boolean {
+  return border.hand !== null || border.ink.color !== null || border.ink.weight !== null
 }
 
 /**
@@ -237,7 +267,7 @@ export function exactBordersOf(
 function warnUndrawnHands(count: number, warn: (message: string) => void): void {
   if (count > 0)
     warn(
-      `[atlas] ${String(count)} frontier stretch(es) carry an authored hand the atlas draws as its frontier stroke.`
+      `[atlas] ${String(count)} frontier stretch(es) carry an authored pattern, ink or weight the atlas draws as its frontier stroke.`
     )
 }
 
