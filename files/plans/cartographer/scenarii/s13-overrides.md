@@ -221,5 +221,40 @@ Scenario: a stretch over a dressed border, both listed, one cleared
 > sharing one anchor with it, so the eleven segments of the first scenario would have restyled the whole
 > 61-anchor limit. The derivation now cuts each border where an override begins and ends.
 >
-> **Not offered yet**: a line's weight and ink — only its pattern. The `[Border hands]` table is a constant in
-> `core` (`borderHands.ts`), not yet a panel.
+> **Offered since CARTO-665 (2026-12-06, the dev: *"la couleur et l'épaisseur"*)**: a line's **ink** — the design
+> system's colour field, *Auto* for the rule's — and its **weight** in steps (*Auto*, thin ×0.5, normal ×1, heavy ×1.5,
+> very heavy ×2, multipliers of the rule's width), each for the stretch or the whole border, beside its pattern. A
+> gesture sets one field and keeps the others (`core/data/borderOverrides`, `BorderPatch`); precedence holds field by
+> field (a run's ink over a pair's pattern). The ink goes in the core of a cased line, its casing at the other end of
+> the lightness scale (`borderHands.casingFor`), the whole of a single stroke; an inked line is drawn **opaque in the
+> Cartographer**, to show what was laid, and **at the rule's opacity in the atlas** (the dev, 2026-12-07). `{Line}`
+> reads any outline the white arrow selects — a suzerain's extent, a clicked edge — and copies or pastes a style.
+> `{Overrides}`, laid out as the dev drew it (2026-12-07): one row per override, *"Surcharge 1 - épais"* — numbered,
+> never named by the polities it runs along — its colour square (the rule's colour when it sets none; a click picks
+> one), a tooltip *"318 segments · colour #cc0606 · heavy"*, copy, paste, a pencil opening `{Line}`'s fields in a
+> dialog, and a bin.
+> The `[Border hands]` table is still a constant in `core` (`borderHands.ts`), not a panel.
+
+```gherkin
+Scenario: give a stretch its own ink and weight, keeping its pattern
+  Given a stretch of the France–Empire limit is selected and dotted
+  When I pick an ink in [Colour] and press [Heavy]
+  Then that stretch is drawn dotted, in that ink, half again as wide — opaque in the Cartographer, at the rule's
+    opacity in the atlas
+  And {Overrides} lists "Surcharge 1 - heavy", its square in that ink"
+  And ‹undo› takes back the weight, then the ink, one step each
+```
+
+```gherkin
+Scenario: carry a style from one override to another
+  Given {Overrides} lists "Surcharge 1 - heavy" in red and "Surcharge 2 - normal"
+  When I press copy on "Surcharge 1", then paste on "Surcharge 2"
+  Then "Surcharge 2" takes the pattern, the ink and the weight of "Surcharge 1", as one undoable step
+  And paste stays greyed, and says why, until a style is copied
+
+Scenario: dress the outline a suzerain shows
+  Given the Holy Roman Empire is selected and its extent is outlined
+  When I draw a marquee over points of that outline, held by its vassals
+  Then {Line} offers this stretch's pattern, ink and weight
+  And "the whole border" stays greyed: the stretch is the vassals', not the Empire's
+```

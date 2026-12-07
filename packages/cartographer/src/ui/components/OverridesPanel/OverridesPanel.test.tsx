@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -12,15 +12,12 @@ import { OverridesPanel } from './OverridesPanel'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 /*
- * The binding, not the view: `internal/OverridesList.test.tsx` proves [Clear] reports its row with a spy;
+ * The binding, not the view: `internal/OverridesList.test.tsx` proves the bin reports its row with a spy;
  * here a real store proves the row's kind and index reach `clearOverride` — the right override goes, and
  * only it (QUAL-005).
  *
  * France holds the ring 0 1 2 3, the Empire 1 4 5 2.
  */
-
-/** How the fixture's two polities are named on a row. */
-const BETWEEN = 'Reaume de France – Sacrum Imperium'
 
 /**
  * Mount the panel over a real store on the shared-border document, after dressing it.
@@ -53,31 +50,43 @@ function dressThree(document: YearDocument) {
   })
 }
 
+/**
+ * The element at a place of a list, or a failed test.
+ * @param list - the elements
+ * @param at - the place
+ * @returns the element
+ */
+function nth(list: readonly HTMLElement[], at: number): HTMLElement {
+  const found = list[at]
+  if (found === undefined) throw new Error(`no element at ${String(at)}`)
+  return found
+}
+
 describe('OverridesPanel', () => {
   describe('happy path', () => {
-    it('lists a stretch override and removes it from the store on [Clear], recorded as clear-override', async () => {
+    it('lists a stretch override and removes it from the store on the bin, recorded as clear-override', async () => {
       const { store, user } = mount((document) => {
         document.runs.push({ run: [1, 2], hand: 'dotted', source: null, note: null })
       })
-      expect(screen.getByText(`1 segment · ${BETWEEN}`)).toBeDefined()
-      await user.click(screen.getByRole('button', { name: /^Clear dotted/ }))
+      expect(screen.getByText('Override 1 - normal')).toBeDefined()
+      await user.click(screen.getByRole('button', { name: /^Delete/ }))
       expect(store.getState().document.runs).toEqual([])
       expect(store.getState().rows.at(-1)?.kind).toBe('clear-override')
-      expect(store.getState().rows.at(-1)?.label).toBe(`clear 1 segment · ${BETWEEN}`)
+      expect(store.getState().rows.at(-1)?.label).toBe('clear Override 1')
     })
   })
 
   describe('variants', () => {
     it('clears the second stretch override only, the first and the pair kept', async () => {
       const { store, user } = mount(dressThree)
-      await user.click(screen.getByRole('button', { name: /^Clear double/ }))
+      await user.click(nth(screen.getAllByRole('button', { name: /^Delete/ }), 1))
       expect(store.getState().document.runs.map((override) => override.hand)).toEqual(['dotted'])
       expect(store.getState().document.pairs.map((pair) => pair.hand)).toEqual(['dashed'])
     })
 
     it('clears the pair override only, both stretches kept', async () => {
       const { store, user } = mount(dressThree)
-      await user.click(screen.getByRole('button', { name: /^Clear dashed/ }))
+      await user.click(nth(screen.getAllByRole('button', { name: /^Delete/ }), 2))
       expect(store.getState().document.pairs).toEqual([])
       expect(store.getState().document.runs.map((override) => override.hand)).toEqual([
         'dotted',
@@ -93,12 +102,54 @@ describe('OverridesPanel', () => {
         document.runs.push({ run: [4, 0], hand: 'dotted', source: null, note: null })
       })
       expect(screen.getByRole('listitem').getAttribute('data-orphaned')).toBe('true')
-      await user.click(screen.getByRole('button', { name: /^Clear dotted/ }))
+      await user.click(screen.getByRole('button', { name: /^Delete/ }))
       expect(store.getState().document.runs).toEqual([])
     })
   })
 
   // L4: N/A — a row is read from the document the click clears, so its index cannot miss.
+
+  // The dev, 2026-12-07: the pencil edits the override's style in a dialog with {Line}'s fields.
+  describe('the edit dialog', () => {
+    it('opens on the pencil, dresses the pair with the weight chosen, and shows the one in force', async () => {
+      const { store, user } = mount(dressThree)
+      // Two stretches, then the pair: the pair is the third.
+      await user.click(screen.getByRole('button', { name: 'Edit Override 3' }))
+      const dialog = screen.getByRole('dialog', { name: 'Override 3' })
+      expect(
+        within(dialog).getByRole('button', { name: 'Dashed' }).getAttribute('aria-pressed')
+      ).toBe('true')
+      await user.click(within(dialog).getByRole('button', { name: 'Heavy' }))
+      expect(store.getState().document.pairs[0]).toMatchObject({ hand: 'dashed', weight: 1.5 })
+      expect(
+        within(dialog).getByRole('button', { name: 'Heavy' }).getAttribute('aria-pressed')
+      ).toBe('true')
+    })
+
+    it('keeps editing a stretch whose place in the list a dressing moved', async () => {
+      const { store, user } = mount(dressThree)
+      await user.click(screen.getByRole('button', { name: 'Edit Override 1' }))
+      const dialog = screen.getByRole('dialog')
+      await user.click(within(dialog).getByRole('button', { name: 'Heavy' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Solid' }))
+      const run = store.getState().document.runs.find((each) => each.run.includes(0))
+      expect(run).toMatchObject({ hand: 'solid', weight: 1.5 })
+    })
+  })
+
+  // The dev, 2026-12-07: a row's style copied, then laid on another in one undoable step.
+  describe('copy and paste', () => {
+    it('lays the first stretch’s style on the pair, as one step', async () => {
+      const { store, user } = mount(dressThree)
+      await user.click(screen.getByRole('button', { name: 'Copy the style of Override 1' }))
+      await user.click(screen.getByRole('button', { name: 'Paste the style on Override 3' }))
+      expect(store.getState().document.pairs[0]).toMatchObject({ hand: 'dotted' })
+      expect(store.getState().rows.at(-1)).toMatchObject({
+        kind: 'dress-pair',
+        label: 'style pasted Override 3',
+      })
+    })
+  })
 
   describe('edge cases', () => {
     it('says nothing is overridden on a document with no override', () => {
@@ -110,7 +161,7 @@ describe('OverridesPanel', () => {
       const { user } = mount((document) => {
         document.runs.push({ run: [1, 2], hand: 'dotted', source: null, note: null })
       })
-      await user.click(screen.getByRole('button', { name: /^Clear dotted/ }))
+      await user.click(screen.getByRole('button', { name: /^Delete/ }))
       expect(screen.getByText(/Nothing overridden/)).toBeDefined()
     })
   })

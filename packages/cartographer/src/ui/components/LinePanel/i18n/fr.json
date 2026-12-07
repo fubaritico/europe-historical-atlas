@@ -4,6 +4,5 @@
   "scope": "Appliquer à",
   "thisStretch": "Ce tronçon",
   "wholeBorder": "Toute la frontière",
-  "borderUnavailable": "Le tronçon longe plus d’un voisin, ou aucun",
-  "patterns": "Motif"
+  "borderUnavailable": "Le tronçon longe plus d’un voisin, ou aucun"
 }

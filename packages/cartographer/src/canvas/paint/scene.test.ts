@@ -492,6 +492,7 @@ const border = (between: string[]): DerivedBorder => ({
   relation: 'sovereign',
   degree: 0,
   hand: null,
+  ink: { color: null, weight: null },
   dressedBy: 'rule',
 })
 
@@ -531,7 +532,13 @@ describe('tribes in the scene', () => {
         new Set(['hre'])
       )
       expect(kept).toHaveLength(2)
-      expect(kept[0]?.hand).toEqual({ pattern: 'solid', cased: false, weight: 1 })
+      expect(kept[0]?.hand).toEqual({
+        pattern: 'solid',
+        cased: false,
+        weight: 1,
+        color: null,
+        scale: 1,
+      })
       expect(kept[0]?.layer).toBe('unclaimed')
       expect(kept[0]?.kind).toBe('frontier')
     })

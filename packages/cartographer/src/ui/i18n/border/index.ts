@@ -13,7 +13,11 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `stretch` — A stretch: how many segments, and whom it separates (or `orphaned`).
  * - `orphaned` — In place of the names, for a stretch no ring holds any more.
  * - `wholeBorder` — A pair override: the whole border between two polities.
+ * - `pastedStyle` — The history's word for a style pasted on a line (the dev, 2026-12-07).
  * - `dressStep` — The history's name for dressing a line: the hand, then what was dressed.
+ * - `weightName` — A weight inside a sentence or a row (CARTO-665): `weight` the step — `thin`, `normal`, `heavy`, `veryHeavy` — or `auto` for the rule's.
+ * - `weightButton` — A weight on its own button.
+ * - `colourName` — An ink inside a sentence or a row: `colour` a hex, `auto` for the rule's.
  */
 export type BorderMessageKey = keyof typeof en
 

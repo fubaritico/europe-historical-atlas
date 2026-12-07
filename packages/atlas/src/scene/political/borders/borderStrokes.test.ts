@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { frontierStrokes, groupSegmentsByPattern, patternStrokes } from './borderStrokes'
+import {
+  buildBorderStrokes,
+  frontierStrokes,
+  groupSegmentsByPattern,
+  patternStrokes,
+  withInk,
+} from './borderStrokes'
 import { STYLE } from './testing/borderFixtures'
 
 describe('groupSegmentsByPattern', () => {
@@ -185,6 +191,95 @@ describe('frontierStrokes', () => {
   describe('edge cases', () => {
     it('draws nothing for a year with no frontier, each pass empty', () => {
       expect(frontierStrokes([], STYLE).every(({ segments }) => segments.length === 0)).toBe(true)
+    })
+  })
+})
+
+/**
+ * The second group inked, the first by the rule.
+ * @param pair - a group's pair
+ * @returns its ink
+ */
+const inkOf = (pair: readonly [number, number]) =>
+  pair[0] === 1 ? { color: '#aa2200', weight: 2 } : null
+
+describe('the author’s ink and weight (CARTO-665)', () => {
+  const line = [
+    { u: 0, v: 0 },
+    { u: 1, v: 0 },
+  ]
+  const borders = {
+    between: [
+      { pair: [0, 0] as const, lines: [line] },
+      { pair: [1, 1] as const, lines: [line] },
+    ],
+    frontier: [],
+  }
+
+  describe('happy path', () => {
+    it('draws an inked group apart, its core in the ink, its casing opposite, twice as wide, at the rule’s opacity', () => {
+      const strokes = buildBorderStrokes(
+        borders,
+        { ...STYLE, showFrontier: false },
+        () => 'solid',
+        false,
+        inkOf
+      )
+      const inlays = strokes.filter((stroke) => stroke.role === 'inlay')
+      expect(inlays.map((stroke) => stroke.color)).toEqual([STYLE.coreColor, '#aa2200'])
+      const edges = strokes.filter((stroke) => stroke.role === 'edge')
+      expect(edges[1]?.color).toBe('#f3e7cd')
+      expect(edges[1]?.width).toBe(STYLE.edgeWidth * 2)
+      expect(edges[1]?.opacity).toBe(STYLE.opacity)
+    })
+  })
+
+  describe('variants', () => {
+    it('inks the one stroke of a patterned border', () => {
+      const [stroke] = patternStrokes(
+        'dashed',
+        [],
+        withInk(STYLE, { color: '#aa2200', weight: null })
+      )
+      expect(stroke?.color).toBe('#aa2200')
+      expect(stroke?.width).toBe(STYLE.edgeWidth)
+    })
+
+    it('inks a border between vassals and widens it', () => {
+      const [stroke] = patternStrokes(
+        'solid',
+        [],
+        withInk(STYLE, { color: '#aa2200', weight: 0.5 }),
+        true
+      )
+      expect(stroke).toMatchObject({
+        color: '#aa2200',
+        width: STYLE.vassalWidth * 0.5,
+        opacity: STYLE.vassalOpacity,
+      })
+    })
+
+    it('keeps the rule’s colours and opacity under a weight alone', () => {
+      const style = withInk(STYLE, { color: null, weight: 1.5 })
+      expect(style).toMatchObject({
+        coreColor: STYLE.coreColor,
+        opacity: STYLE.opacity,
+        edgeWidth: STYLE.edgeWidth * 1.5,
+      })
+    })
+  })
+
+  // L3, L4: N/A — pure arithmetic over an ink the year's reader validated.
+
+  describe('edge cases', () => {
+    it('draws every group by the rule when none is inked', () => {
+      const strokes = buildBorderStrokes(
+        borders,
+        { ...STYLE, showFrontier: false },
+        () => 'solid',
+        false
+      )
+      expect(strokes.filter((stroke) => stroke.role === 'edge')).toHaveLength(1)
     })
   })
 })

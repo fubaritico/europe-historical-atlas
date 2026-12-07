@@ -1,0 +1,8 @@
+{
+  "patterns": "Pattern",
+  "colour": "Colour",
+  "weights": "Weight",
+  "copy": "Copy the style",
+  "paste": "Paste the style",
+  "nothingToPaste": "Nothing to paste: copy a line’s style first"
+}

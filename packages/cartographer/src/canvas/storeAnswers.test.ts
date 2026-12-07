@@ -142,6 +142,22 @@ describe('storeAnswers', () => {
   })
 
   describe('variants', () => {
+    // The dev, 2026-12-07 (review QUAL-001 of CARTO-665): a click on a border selects its edge, and {Line} reads it.
+    it('publishes the edge the white arrow clicks, and takes it back on a click off the outline', () => {
+      const { node, store, dispose } = threePointsInFrance()
+      store.getState().selectTool('edit')
+      node.dispatchEvent(pointer('pointerdown', [400, 200]))
+      node.dispatchEvent(pointer('pointerup', [400, 200]))
+
+      expect(store.getState().selectedEdge).toEqual([0, 1])
+
+      node.dispatchEvent(pointer('pointerdown', [700, 550]))
+      node.dispatchEvent(pointer('pointerup', [700, 550]))
+
+      expect(store.getState().selectedEdge).toBeNull()
+      dispose()
+    })
+
     // s20 — the cities as points: ticking the box redraws the map, nothing else changes.
     it('repaints once when the cities are asked as points', () => {
       const store = createCartographerStore({

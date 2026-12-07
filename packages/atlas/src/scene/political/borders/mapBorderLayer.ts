@@ -17,6 +17,7 @@ import { createLevelledBorderLayer, splitBordersByLevel } from './levelledBorder
 import type { DevState } from '../../../tunables/devState'
 import type { LayerContext } from '../../layers/layerContext'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
+import type { BorderInk } from '@europe-historical-atlas/core/data/derivedBorders'
 
 /**
  * Draw order of the political line work. It only matters once `borderOnTop` switches depth testing off:
@@ -59,6 +60,20 @@ export function patternForPair(
 }
 
 /**
+ * The author's ink and weight of a border group (CARTO-665): the one its year filed, or `null` for a group drawn by
+ * the rule — and for every group of a payload year, which has no author.
+ * @param context - the layers and what they read
+ * @param pair - the group's two indices
+ * @returns the ink, or `null`
+ */
+export function inkForPair(
+  context: LayerContext,
+  pair: readonly [number, number]
+): BorderInk | null {
+  return context.sources.borderInks?.get(pairKey(pair)) ?? null
+}
+
+/**
  * The split level of a border group (ATLAS-253): the one its year filed when it is authored, else 0 — a
  * payload year carries no homage, and every one of its lines shows at every zoom.
  * @param context - the layers and what they read
@@ -98,7 +113,13 @@ export function rebuildBorders(context: LayerContext): void {
     [...byLevel].map(([level, borders]) => [
       level,
       // Past the sovereigns' level, the borders lie between vassals: one faint line.
-      buildBorderStrokes(borders, style, (pair) => patternForPair(context, pair), level > 0),
+      buildBorderStrokes(
+        borders,
+        style,
+        (pair) => patternForPair(context, pair),
+        level > 0,
+        (pair) => inkForPair(context, pair)
+      ),
     ])
   )
   // Every level came out empty: no layer to build.

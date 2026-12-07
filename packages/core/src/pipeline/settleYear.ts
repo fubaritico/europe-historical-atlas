@@ -32,6 +32,7 @@ import { overlapsKey } from './bakedOverlaps'
 import type { BakedOverlaps } from './bakedOverlaps'
 import type { BorderPattern } from '../data/borderStyles'
 import type { UvPoint } from '../data/coastlineSource'
+import type { BorderInk } from '../data/derivedBorders'
 import type { HomageLevels } from '../data/homageLevels'
 import type { LandMask } from '../data/landMask'
 import type { OverlapHatch } from '../data/overlapHatches'
@@ -93,6 +94,8 @@ export interface SettledYear {
   readonly patterns: ReadonlyMap<string, BorderPattern>
   /** The split level of each border group, keyed by its pair as `"a:b"`. */
   readonly levels: ReadonlyMap<string, number>
+  /** The author's ink and weight of each border group that carries one, keyed by its pair as `"a:b"` (CARTO-665). */
+  readonly inks: ReadonlyMap<string, BorderInk>
   /** Each tribe's ground, in its colour; empty for a year with no tribe. */
   readonly tribes: SettledTribe[]
   /**
@@ -145,6 +148,7 @@ export function settleAuthoredYear(
     borders: exact.borders,
     patterns: exact.patterns,
     levels: exact.levels,
+    inks: exact.inks,
     tribes: colouredTribes(year, regions, colours, uncoloured),
     bandDepths: regionBandDepths(regions, banded, homage),
     hatches: overlaps.hatches,

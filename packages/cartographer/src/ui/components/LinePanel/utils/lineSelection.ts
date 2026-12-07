@@ -13,7 +13,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 /** A selection, read for `{Line}`. */
 export interface LineSelection {
-  /** The segments between consecutive selected anchors of the target's rings. */
+  /** The segments between consecutive selected anchors, on any polity's ring — the target's first. */
   segments: Segment[]
   /**
    * The one neighbour every selected segment is shared with — what *"the whole border"* means — or `null`
@@ -24,15 +24,25 @@ export interface LineSelection {
   hand: string | null
   /** Whether the segments carry different hands — then `hand` is `null` and no pattern reads as chosen. */
   mixed: boolean
+  /** The ink every selected segment carries by a run override, `null` when none or not all alike (CARTO-665). */
+  color: string | null
+  /** The weight every selected segment carries by a run override, `null` when none or not all alike (CARTO-665). */
+  weight: number | null
 }
 
 /**
- * The segments of the target's rings whose two ends are both selected — the ring's closing segment
- * included.
+ * The segments whose two ends are both selected, on any polity's ring — the ring's closing segment included.
+ *
+ * **Any ring, not the target's alone** (the dev, 2026-12-07: *"ça doit surcharger le tracé ou le morceau de tracé
+ * sélectionné, quel qu'il soit"*): a suzerain aimed at shows its extent, and the outline the arrow selects there is
+ * mostly its vassals' rings — the Holy Roman Empire of 1200 holds twelve small rings of its own. Read on the target's
+ * rings only, a marquee on the Empire's outline found no segment and `{Line}` stayed silent. The arrow only selects
+ * the handles it shows, so what is read here is what the author sees selected. The target's rings are walked first,
+ * so a segment it holds reads in its ring order.
  * @param doc - the document
  * @param target - the polity the arrow acts on
  * @param selected - the selected anchors
- * @returns the segments, in ring order
+ * @returns the segments, the target's in ring order first
  */
 export function selectedSegments(
   doc: YearDocument,
@@ -42,8 +52,11 @@ export function selectedSegments(
   const chosen = new Set(selected)
   const out: Segment[] = []
   const seen = new Set<string>()
-  for (const claim of doc.claims) {
-    if (claim.polity !== target) continue
+  const claims = [
+    ...doc.claims.filter((claim) => claim.polity === target),
+    ...doc.claims.filter((claim) => claim.polity !== target),
+  ]
+  for (const claim of claims) {
     for (const [position, ring] of claim.rings.entries())
       ring.forEach((a, at) => {
         // An open outline's two ends are joined by no segment to dress (open-outlines.md).
@@ -84,6 +97,23 @@ function holdersBySegment(doc: YearDocument, except: string): Map<string, Set<st
 }
 
 /**
+ * The segments a polity's own rings hold, by key.
+ * @param doc - the document
+ * @param polity - whose rings
+ * @returns the keys of its segments
+ */
+function segmentsHeldBy(doc: YearDocument, polity: string): Set<string> {
+  const keys = new Set<string>()
+  for (const claim of doc.claims) {
+    if (claim.polity !== polity) continue
+    for (const [position, ring] of claim.rings.entries())
+      for (const [a, b] of ringSegments(ring, isRingOpen(claim, position)))
+        keys.add(segmentKey(a, b))
+  }
+  return keys
+}
+
+/**
  * The one neighbour every segment is shared with: each segment held by exactly one other polity, and the
  * same one throughout.
  * @param holders - for each segment, the other polities holding it
@@ -93,6 +123,13 @@ function commonNeighbour(holders: readonly (readonly string[])[]): string | null
   const first = holders[0]?.[0]
   if (first === undefined) return null
   return holders.every((others) => others.length === 1 && others[0] === first) ? first : null
+}
+
+// The one value every segment carries, or `null` when they differ or none carries one.
+const alike = <T>(values: readonly T[]): T | null => {
+  const set = new Set(values)
+  const [single] = set
+  return set.size === 1 ? (single ?? null) : null
 }
 
 /**
@@ -107,17 +144,29 @@ export function readLineSelection(
   target: string | null,
   selected: readonly number[]
 ): LineSelection {
-  if (target === null) return { segments: [], neighbour: null, hand: null, mixed: false }
+  if (target === null)
+    return { segments: [], neighbour: null, hand: null, mixed: false, color: null, weight: null }
   const segments = selectedSegments(doc, target, selected)
   const holders = holdersBySegment(doc, target)
   const others = (segment: Segment): string[] => [
     ...(holders.get(segmentKey(segment[0], segment[1])) ?? []),
   ]
-  const neighbour = commonNeighbour(segments.map(others))
-  const hands = new Set(
-    segments.map((segment) => doc.runs[coveringRun(doc, segment[0], segment[1])]?.hand ?? null)
-  )
+  // "The whole border" is the target's with one neighbour: a segment the target does not hold — a vassal's, on a
+  // suzerain's extent — belongs to no border of the target's, and is dressed as a stretch only.
+  const own = segmentsHeldBy(doc, target)
+  const neighbour = segments.every((segment) => own.has(segmentKey(segment[0], segment[1])))
+    ? commonNeighbour(segments.map(others))
+    : null
+  const dressings = segments.map((segment) => doc.runs[coveringRun(doc, segment[0], segment[1])])
+  const hands = new Set(dressings.map((run) => run?.hand ?? null))
   const [single] = hands
   const mixed = hands.size > 1
-  return { segments, neighbour, hand: mixed ? null : (single ?? null), mixed }
+  return {
+    segments,
+    neighbour,
+    hand: mixed ? null : (single ?? null),
+    mixed,
+    color: alike(dressings.map((run) => run?.color ?? null)),
+    weight: alike(dressings.map((run) => run?.weight ?? null)),
+  }
 }

@@ -515,11 +515,16 @@ export function reportFeature(it: LiveCanvas, feature: string | null): void {
  * @param it - the attachment
  */
 function publishSelection(it: LiveCanvas): void {
-  const published = it.deps.store.getState().selectedAnchors
+  const state = it.deps.store.getState()
+  const published = state.selectedAnchors
   const live = it.session.selected
   const same =
     published.length === live.length && published.every((index, at) => index === live[at])
-  if (!same) it.deps.store.getState().setSelectedAnchors(live)
+  if (!same) state.setSelectedAnchors(live)
+  // The edge a click selected (CARTO-397) — `{Line}` dresses it too.
+  const edge = it.session.edge
+  const shown = state.selectedEdge
+  if (edge?.[0] !== shown?.[0] || edge?.[1] !== shown?.[1]) state.setSelectedEdge(edge)
 }
 
 /**

@@ -87,14 +87,14 @@ describe('dressSegments, dressPair, clearOverride', () => {
   describe('happy path', () => {
     it('dresses a stretch, which then covers its segments', () => {
       const doc = sharedBorderDocument()
-      expect(dressSegments(doc, [[1, 2]], 'dotted')).toBe(true)
+      expect(dressSegments(doc, [[1, 2]], { hand: 'dotted' })).toBe(true)
       expect(doc.runs).toEqual([{ run: [1, 2], hand: 'dotted', source: null, note: null }])
       expect(coveringRun(doc, 2, 1)).toBe(0)
     })
 
     it('dresses a whole limit between two polities', () => {
       const doc = sharedBorderDocument()
-      dressPair(doc, ['hre', 'fr-couronne'], 'double')
+      dressPair(doc, ['hre', 'fr-couronne'], { hand: 'double' })
       expect(doc.pairs).toEqual([
         {
           between: ['hre', 'fr-couronne'],
@@ -117,9 +117,9 @@ describe('dressSegments, dressPair, clearOverride', () => {
           [1, 2],
           [2, 3],
         ],
-        'dashed'
+        { hand: 'dashed' }
       )
-      dressSegments(doc, [[1, 2]], 'double')
+      dressSegments(doc, [[1, 2]], { hand: 'double' })
       const hands = (a: number, b: number) => doc.runs[coveringRun(doc, a, b)]?.hand
       expect([hands(0, 1), hands(1, 2), hands(2, 3)]).toEqual(['dashed', 'double', 'dashed'])
     })
@@ -132,9 +132,9 @@ describe('dressSegments, dressPair, clearOverride', () => {
           [0, 1],
           [1, 2],
         ],
-        'dashed'
+        { hand: 'dashed' }
       )
-      dressSegments(doc, [[1, 2]], null)
+      dressSegments(doc, [[1, 2]], { hand: null })
       expect(coveringRun(doc, 1, 2)).toBe(-1)
       expect(coveringRun(doc, 0, 1)).toBeGreaterThanOrEqual(0)
     })
@@ -148,7 +148,7 @@ describe('dressSegments, dressPair, clearOverride', () => {
         source: null,
         note: null,
       })
-      dressPair(doc, ['fr-couronne', 'hre'], null)
+      dressPair(doc, ['fr-couronne', 'hre'], { hand: null })
       expect(doc.pairs).toEqual([
         {
           between: ['fr-couronne', 'hre'],
@@ -164,12 +164,12 @@ describe('dressSegments, dressPair, clearOverride', () => {
   describe('managed errors', () => {
     it('refuses to dress nothing, and changes nothing', () => {
       const doc = sharedBorderDocument()
-      expect(dressSegments(doc, [], 'dotted')).toBe(false)
+      expect(dressSegments(doc, [], { hand: 'dotted' })).toBe(false)
       expect(doc.runs).toEqual([])
     })
 
     it('refuses a pair of one polity with itself', () => {
-      expect(dressPair(sharedBorderDocument(), ['hre', 'hre'], 'dotted')).toBe(false)
+      expect(dressPair(sharedBorderDocument(), ['hre', 'hre'], { hand: 'dotted' })).toBe(false)
     })
 
     it('refuses to clear an override that does not exist', () => {
@@ -179,18 +179,79 @@ describe('dressSegments, dressPair, clearOverride', () => {
 
   // L4: N/A — pure edits on a document the readers validated.
 
+  describe('the ink and the weight (CARTO-665)', () => {
+    it('keeps a stretch’s pattern when only its colour is chosen', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[1, 2]], { hand: 'dashed' })
+      dressSegments(doc, [[1, 2]], { color: '#aa2200' })
+      expect(doc.runs).toEqual([
+        { run: [1, 2], hand: 'dashed', color: '#aa2200', source: null, note: null },
+      ])
+    })
+
+    it('splits a stretch whose segments end up dressed differently', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[0, 1]], { hand: 'dashed' })
+      dressSegments(
+        doc,
+        [
+          [0, 1],
+          [1, 2],
+        ],
+        { weight: 2 }
+      )
+      const dressed = (a: number, b: number) => {
+        const run = doc.runs[coveringRun(doc, a, b)]
+        return run && { hand: run.hand, weight: run.weight }
+      }
+      expect([dressed(0, 1), dressed(1, 2)]).toEqual([
+        { hand: 'dashed', weight: 2 },
+        { hand: null, weight: 2 },
+      ])
+    })
+
+    it('gives the colour back to the rule and drops a stretch left with nothing', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[1, 2]], { color: '#aa2200' })
+      dressSegments(doc, [[1, 2]], { color: null })
+      expect(doc.runs).toEqual([])
+    })
+
+    it('sets a whole limit’s weight and keeps its pattern', () => {
+      const doc = sharedBorderDocument()
+      dressPair(doc, ['hre', 'fr-couronne'], { hand: 'double' })
+      dressPair(doc, ['fr-couronne', 'hre'], { weight: 1.5 })
+      expect(doc.pairs).toEqual([
+        {
+          between: ['hre', 'fr-couronne'],
+          type: 'indefinite',
+          hand: 'double',
+          weight: 1.5,
+          source: null,
+          note: null,
+        },
+      ])
+    })
+
+    it('writes no ink nor weight on a stretch dressed with a pattern only, as every file before', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[1, 2]], { hand: 'dotted' })
+      expect(Object.keys(doc.runs[0] ?? {})).toEqual(['run', 'hand', 'source', 'note'])
+    })
+  })
+
   describe('edge cases', () => {
     it('removes a pair entry left with nothing to say', () => {
       const doc = sharedBorderDocument()
-      dressPair(doc, ['fr-couronne', 'hre'], 'dotted')
-      dressPair(doc, ['fr-couronne', 'hre'], null)
+      dressPair(doc, ['fr-couronne', 'hre'], { hand: 'dotted' })
+      dressPair(doc, ['fr-couronne', 'hre'], { hand: null })
       expect(doc.pairs).toEqual([])
     })
 
     it('clears one override and only that one', () => {
       const doc = sharedBorderDocument()
-      dressSegments(doc, [[0, 1]], 'dotted')
-      dressSegments(doc, [[2, 3]], 'dashed')
+      dressSegments(doc, [[0, 1]], { hand: 'dotted' })
+      dressSegments(doc, [[2, 3]], { hand: 'dashed' })
       expect(clearOverride(doc, 'run', 0)).toBe(true)
       expect(doc.runs.map((run) => run.hand)).toEqual(['dashed'])
     })

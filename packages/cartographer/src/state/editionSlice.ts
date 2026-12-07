@@ -30,7 +30,7 @@ import { scriptedActions } from './scriptedActions'
 import type { OutlineActions } from './outlineActions'
 import type { PasteActions } from './pasteActions'
 import type { ScriptedActions } from './scriptedActions'
-import type { Segment } from '@europe-historical-atlas/core/data/borderOverrides'
+import type { BorderPatch, Segment } from '@europe-historical-atlas/core/data/borderOverrides'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 import type { AnchorRemoval } from '@europe-historical-atlas/core/editor/anchorEdits'
@@ -174,19 +174,19 @@ export interface EditionActions extends OutlineActions, PasteActions, ScriptedAc
    * undoable step (`s13`: *give a line a pattern*). The unit is the segment, so half a border may be
    * dotted and the other half not (`core/editor/borderOverrides`).
    * @param segments - the segments chosen with the white arrow's marquee
-   * @param hand - the pattern, or `null`
+   * @param patch - the pattern, the ink or the weight to set — `null` gives that one back to the rule (CARTO-665)
    * @param step - how the gesture is named — *"dotted France – Burgundy"*
    * @returns `false` when there was nothing to dress — and nothing happened
    */
-  dressSegments: (segments: readonly Segment[], hand: string | null, step: HistoryStep) => boolean
+  dressSegments: (segments: readonly Segment[], patch: BorderPatch, step: HistoryStep) => boolean
   /**
    * Dress the whole limit between two polities — or clear its hand — as one undoable step.
    * @param between - the two polities
-   * @param hand - the pattern, or `null`
+   * @param patch - the pattern, the ink or the weight to set — `null` gives that one back to the rule
    * @param step - how the gesture is named
    * @returns `false` when the two are one — and nothing happened
    */
-  dressPair: (between: readonly [string, string], hand: string | null, step: HistoryStep) => boolean
+  dressPair: (between: readonly [string, string], patch: BorderPatch, step: HistoryStep) => boolean
   /**
    * Clear one override — `{Overrides}`' `[Clear]` — as one undoable step.
    * @param kind - a run override or a pair override
@@ -473,10 +473,10 @@ function overrideActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
 ): Pick<EditionActions, 'dressSegments' | 'dressPair' | 'clearOverride'> {
   return {
-    dressSegments: (segments, hand, step): boolean =>
-      record((document) => dressSegments(document, segments, hand), step),
-    dressPair: (between, hand, step): boolean =>
-      record((document) => dressPair(document, between, hand), step),
+    dressSegments: (segments, patch, step): boolean =>
+      record((document) => dressSegments(document, segments, patch), step),
+    dressPair: (between, patch, step): boolean =>
+      record((document) => dressPair(document, between, patch), step),
     clearOverride: (kind, index, step): boolean =>
       record((document) => clearOverride(document, kind, index), step),
   }

@@ -1,14 +1,12 @@
 import { useTranslation } from '../../../hooks/useTranslation'
 import { BORDER_MESSAGES } from '../../../i18n/border'
+import { LineStyleFields } from '../../LineStyleFields'
 import { LINE_PANEL_MESSAGES } from '../i18n'
 
-import { PatternButton } from './PatternButton'
 import { ScopeButton } from './ScopeButton'
 
+import type { CopiedLineStyle } from '../../../../state/toolSlice'
 import type { LineScope } from '../lineScope'
-
-/** The patterns offered, in the order of the row; `null` is *Auto*, the relation's rule. */
-const PATTERNS: readonly (string | null)[] = [null, 'solid', 'dotted', 'dashed', 'double', 'none']
 
 /** What the panel shows and reports. */
 export interface LineViewProps {
@@ -28,19 +26,40 @@ export interface LineViewProps {
   onScope: (scope: LineScope) => void
   /** A pattern was chosen — `null` for *Auto*. */
   onHand: (hand: string | null) => void
+  /** The ink in force for the scope chosen, `null` for the rule's or a stretch of mixed inks (CARTO-665). */
+  color: string | null
+  /** The weight in force for the scope chosen, `null` for the rule's or a stretch of mixed weights (CARTO-665). */
+  weight: number | null
+  /** An ink was picked — `null` for automatic. */
+  onColor: (color: string | null) => void
+  /** A weight was chosen — `null` for *Auto*. */
+  onWeight: (weight: number | null) => void
+  /** The style copied, `null` while none is. */
+  copied: CopiedLineStyle | null
+  /** Copy was pressed: keep the style in force. */
+  onCopy: (style: CopiedLineStyle) => void
+  /** Paste was pressed: lay the style copied. */
+  onStyle: (style: CopiedLineStyle) => void
 }
 
 /**
  * The panel's view.
- * @param props - the selection read, the scope and the two callbacks
- * @param props.segments - how many segments are selected; none shows the hint instead of the choices
- * @param props.between - whom the stretch separates, already named
- * @param props.canDressBorder - whether the whole border is on offer as a scope
- * @param props.hand - the hand in force for the chosen scope, `null` for the relation's rule
- * @param props.mixed - whether the stretch carries different hands, so no pattern reads as chosen
- * @param props.scope - the scope chosen: the stretch or the whole border
- * @param props.onScope - changes the scope
- * @param props.onHand - applies a pattern, `null` for *Auto*
+ * @param props - what is selected, in force and copied, and the callbacks
+ * @param props.segments - how many segments are selected — none shows the hint
+ * @param props.between - whom the stretch separates, already named — *"Royaume de France – Royaume de Bourgogne"*
+ * @param props.canDressBorder - whether the whole border is on offer: the stretch runs against one neighbour only
+ * @param props.hand - the current hand of the scope chosen, `null` for the rule
+ * @param props.mixed - whether the stretch carries different hands — no pattern then reads as chosen
+ * @param props.scope - the scope chosen
+ * @param props.onScope - the scope was changed
+ * @param props.onHand - a pattern was chosen — `null` for *Auto*
+ * @param props.color - the ink in force for the scope chosen, `null` for the rule's or a stretch of mixed inks (CARTO-665)
+ * @param props.weight - the weight in force for the scope chosen, `null` for the rule's or a stretch of mixed weights (CARTO-665)
+ * @param props.onColor - an ink was picked — `null` for automatic
+ * @param props.onWeight - a weight was chosen — `null` for *Auto*
+ * @param props.copied - the style copied, `null` while none is
+ * @param props.onCopy - copy was pressed: keep the style in force
+ * @param props.onStyle - paste was pressed: lay the style copied
  * @returns the panel's body
  */
 export function LineView({
@@ -52,6 +71,13 @@ export function LineView({
   scope,
   onScope,
   onHand,
+  color,
+  weight,
+  onColor,
+  onWeight,
+  copied,
+  onCopy,
+  onStyle,
 }: LineViewProps) {
   // Context
   const t = useTranslation(LINE_PANEL_MESSAGES)
@@ -73,16 +99,18 @@ export function LineView({
           />
         ))}
       </div>
-      <div className="line-panel__patterns" role="group" aria-label={t('patterns')}>
-        {PATTERNS.map((pattern) => (
-          <PatternButton
-            key={pattern ?? 'auto'}
-            pattern={{ hand: pattern, label: border('handButton', { hand: pattern ?? 'auto' }) }}
-            chosen={!mixed && hand === pattern}
-            onHand={onHand}
-          />
-        ))}
-      </div>
+      <LineStyleFields
+        hand={hand}
+        mixed={mixed}
+        color={color}
+        weight={weight}
+        onHand={onHand}
+        onColor={onColor}
+        onWeight={onWeight}
+        copied={copied}
+        onCopy={onCopy}
+        onStyle={onStyle}
+      />
     </>
   )
 }

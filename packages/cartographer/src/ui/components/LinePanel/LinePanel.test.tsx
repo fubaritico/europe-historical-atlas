@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -67,6 +67,30 @@ describe('LinePanel', () => {
     })
   })
 
+  describe('the weight (CARTO-665)', () => {
+    it('weighs the stretch and keeps its pattern, as one undoable step', async () => {
+      const { store, user } = mount([1, 2])
+      await user.click(screen.getByRole('button', { name: 'Dotted' }))
+      await user.click(screen.getByRole('button', { name: 'Heavy' }))
+      expect(store.getState().document.runs.map((run) => [run.hand, run.weight])).toEqual([
+        ['dotted', 1.5],
+      ])
+      expect(lastStep(store)).toEqual({ kind: 'dress-run', label: `heavy ${BETWEEN}` })
+      expect(screen.getByRole('button', { name: 'Heavy' }).getAttribute('aria-pressed')).toBe(
+        'true'
+      )
+    })
+
+    it('weighs the whole border under [Whole border]', async () => {
+      const { store, user } = mount([1, 2])
+      await user.click(screen.getByRole('radio', { name: 'Whole border' }))
+      await user.click(screen.getByRole('button', { name: 'Thin' }))
+      expect(store.getState().document.pairs.map((pair) => [pair.hand, pair.weight])).toEqual([
+        [null, 0.5],
+      ])
+    })
+  })
+
   describe('variants', () => {
     it('dresses the whole border with a pair override under [Whole border], recorded as dress-pair', async () => {
       const { store, user } = mount([1, 2])
@@ -91,7 +115,9 @@ describe('LinePanel', () => {
     it('gives a dressed stretch back to the rule on [Auto]', async () => {
       const { store, user } = mount([1, 2])
       await user.click(screen.getByRole('button', { name: 'Dotted' }))
-      await user.click(screen.getByRole('button', { name: 'Auto' }))
+      await user.click(
+        within(screen.getByRole('group', { name: 'Pattern' })).getByRole('button', { name: 'Auto' })
+      )
       expect(store.getState().document.runs).toEqual([])
       expect(lastStep(store)).toEqual({ kind: 'dress-run', label: `auto ${BETWEEN}` })
     })
@@ -136,6 +162,16 @@ describe('LinePanel', () => {
       await user.click(screen.getByRole('button', { name: 'Dotted' }))
       expect(runsOf(store)).toEqual([{ run: [0, 1], hand: 'dotted' }])
       expect(store.getState().document.pairs).toEqual([])
+    })
+
+    // The dev, 2026-12-07: a click on a border selects an edge (CARTO-397), and that edge must be dressable.
+    it('dresses the edge a click selected, with no anchor selected', async () => {
+      const { store, user } = mount([])
+      act(() => {
+        store.getState().setSelectedEdge([1, 2])
+      })
+      await user.click(screen.getByRole('button', { name: 'Dotted' }))
+      expect(runsOf(store)).toEqual([{ run: [1, 2], hand: 'dotted' }])
     })
 
     it('reads a selection published after mounting', () => {

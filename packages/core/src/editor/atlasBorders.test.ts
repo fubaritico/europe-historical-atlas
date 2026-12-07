@@ -202,6 +202,25 @@ describe('exactBordersOf', () => {
       expect(patterns.get('0:0')).toBe('double')
     })
 
+    it('files a stretch’s ink and weight beside its pattern, and none for a group drawn by the rule (CARTO-665)', () => {
+      const doc = sideBySide()
+      doc.runs.push({
+        run: [1, 2],
+        hand: null,
+        color: '#aa2200',
+        weight: 1.5,
+        source: null,
+        note: null,
+      })
+
+      const { patterns, inks } = exactBordersOf(authored(doc), bbox, seaAround(doc))
+      const plain = exactBordersOf(authored(sideBySide()), bbox, seaAround(sideBySide()))
+
+      expect(patterns.get('0:0')).toBe('solid')
+      expect(inks.get('0:0')).toEqual({ color: '#aa2200', weight: 1.5 })
+      expect(plain.inks.size).toBe(0)
+    })
+
     it('dresses a pair in its pair override', () => {
       const doc = sideBySide()
       doc.pairs.push({
@@ -368,6 +387,24 @@ describe('exactBordersOf', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('frontier'))
     })
 
+    // Review ARCH-001 of CARTO-665: the ink and the weight on a frontier are not drawn either, and that is said.
+    it('says so once when a frontier carries an ink or a weight', () => {
+      const warn = vi.fn()
+      const doc = alone()
+      doc.runs.push({
+        run: [0, 1, 2, 3, 0],
+        hand: null,
+        color: '#aa2200',
+        source: null,
+        note: null,
+      })
+
+      exactBordersOf(authored(doc), bbox, uniformMask(true), warn)
+
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('ink'))
+    })
+
     it('says nothing when no frontier was dressed', () => {
       const warn = vi.fn()
 
@@ -398,6 +435,7 @@ describe('exactBordersOf', () => {
         borders: { between: [], frontier: [] },
         patterns: new Map(),
         levels: new Map(),
+        inks: new Map(),
       })
     })
 

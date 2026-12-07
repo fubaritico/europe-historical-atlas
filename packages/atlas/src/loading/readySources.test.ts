@@ -87,6 +87,7 @@ const SETTLED = {
   borders: { between: [], frontier: [] },
   patterns: new Map(),
   levels: new Map(),
+  inks: new Map(),
   tribes: [],
   bandDepths: [],
   hatches: [],

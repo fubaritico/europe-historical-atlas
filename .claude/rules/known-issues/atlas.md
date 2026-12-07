@@ -532,3 +532,7 @@ target.z)` would be coherent with the navigation that already exists.
   out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
   zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
   knowing.**
+- **A map's prepared file is at version 2 since CARTO-665** (2026-12-06, `core/pipeline/readyYear.READY_YEAR_VERSION`):
+  it carries each border group's ink and weight. A `year.ready.bin` written before is refused, said, and the page
+  computes the map itself — slower — until « Générer la texture » or `bake:year` writes it again; the site's build
+  writes it anew. 1400 was written at version 2 the same night. **Severity: à savoir.**

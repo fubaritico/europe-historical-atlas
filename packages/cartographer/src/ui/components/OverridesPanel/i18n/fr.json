@@ -2,7 +2,15 @@
   "title": "Surcharges",
   "empty": "Aucune surcharge : chaque trait suit sa règle.",
   "fact": "fait",
-  "clear": "Effacer",
-  "clearLabel": "Effacer {hand} · {what}",
-  "clearStep": "effacer {what}"
+  "name": "Surcharge {number} - {weight}",
+  "details": "{what} · {style}",
+  "colourOf": "Couleur de {what}",
+  "editLabel": "Modifier {what}",
+  "deleteLabel": "Supprimer {what}",
+  "clearStep": "effacer {what}",
+  "numbered": "Surcharge {number}",
+  "segments": "{count, plural, one {# segment} other {# segments}}",
+  "copyLabel": "Copier le style de {what}",
+  "pasteLabel": "Coller le style sur {what}",
+  "nothingToPaste": "Rien à coller : copiez d’abord le style d’un trait"
 }
