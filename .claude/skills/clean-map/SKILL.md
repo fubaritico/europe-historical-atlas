@@ -15,6 +15,26 @@ detail: 3 361 gaps, 133 overlaps, 9 926 border points not shared — the trace o
 overlaps, 4 stretches of sea left empty on purpose. **It works on the detail, `years/<year>-dessin`**; the atlas's
 map is made from it afterwards by the chain, never cleaned by hand.
 
+## The rules of a year's map — the dev's, always (2026-12-06 and 07)
+
+- **A new year's map starts from zero**: a blank map and a blank registry, its polities drawn from the base's sheets —
+  **never Cliopatria**: not its outlines, not its registry, not its suzerains, **not even its metadata** (names, Wikidata
+  ids, polity lists; the dev, 2026-12-07: « là où il y a du Cliopatria, tout est faux »). **Every European nation: nothing
+  of Cliopatria, ever.** The nations of Asia and Africa may be taken from it as they are (« je m'en branle »), at the very
+  end, to fill the land no research covers. The Rus' and the Horde: to settle with him.
+- **The CMS is the one truth of the facts** — holders, names, the hierarchy — written into the map whole, at every pass
+  (`sync_with_cms.py --write`); no filter of mine between the base and the map.
+- **The Cartographer's map is the one truth of the lines** (`years/<year>`, his retouches in it): once it exists, nothing
+  writes its outlines again (`atlas_from_detail.sh` refuses); the base reaches it through the registry only.
+- **Every polity of the map has a rank** — all of them, no exception: from its territory's kind in the base; with no
+  territory, deduced from its name or its nature (« royaume » a kingdom, « Horde » a khanate…), even with no source. A map
+  with a polity without a rank is not finished (`ranks.py <year>` lists and fills them).
+- **Every vassal sits under its suzerain**: a crown of several realms (the crown of Aragon: Aragon, Valencia, Majorca,
+  Barcelona) is one hierarchy, its realms and their vassals under its head, never sovereigns side by side.
+- **The colours are carried from one century to the next** for every country that exists in both (`colours.py <year>
+  <year before> --write`, then `bake:year`); the colours he set himself are kept (`--keep`). 1100 and 1200 are the right
+  ones; he changes the rest after.
+
 ## The command
 
 ```bash

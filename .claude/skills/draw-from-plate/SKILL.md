@@ -17,6 +17,16 @@ procedure below is the slow way. Do not skip a step to go faster: every skipped 
 Read first: `/use-cartographer` (how an agent uses the Cartographer — its journal, local, says how the Pen behaves under my hands) and
 `files/plans/cartographer/scenarii/s99-holes.md` from `H-36` on (what the tool still gets wrong).
 
+## The first rule of a map — nothing of Cliopatria in Europe (the dev, 2026-12-07)
+
+**A year's map is made from a blank map and a blank registry.** Every European nation is drawn and named from the base —
+the countries the research contributed, their sheets, their territories, their ranks, their hierarchy — and **nothing of
+Cliopatria enters, ever**: not its outlines, not its registry, not its names, not its Wikidata ids, not its suzerains
+(« là où il y a du Cliopatria, tout est faux »). The nations of Asia and Africa may be taken from it as they are, at the
+very end, to fill the land no research covers; the Rus' and the Horde are settled with him. Checked before the map is
+written: no polity of Europe without its CMS territory. **A country drawn from the CMS carries the CMS's data, and nothing
+else** (the dev, 2026-12-07: « ce sont les données du CMS, c'est tout ») — its name, its rank, its suzerain, its territory.
+
 ## Coasts are never followed — the fill bites on the sea (the dev, 2026-11-28, « règle ultra importante »)
 
 > _« Les côtes ne doivent pas être suivies. Le dessin de remplissage doit empiéter sur la mer. »_
