@@ -24,6 +24,16 @@ table (never re-decide what is decided).
 | draw | [`references/gestures.md`](references/gestures.md) — the Pen's roles, retracing, moving, giving a territory |
 | record | [`references/journal.md`](references/journal.md) — local, never committed; a dated section per session |
 
+## The first rule of a map — nothing of Cliopatria in Europe (the dev, 2026-12-07)
+
+**A year's map is made from a blank map and a blank registry.** Every European nation is drawn and named from the base —
+the countries the research contributed, their sheets, their territories, their ranks, their hierarchy — and **nothing of
+Cliopatria enters, ever**: not its outlines, not its registry, not its names, not its Wikidata ids, not its suzerains
+(« là où il y a du Cliopatria, tout est faux »). The nations of Asia and Africa may be taken from it as they are, at the
+very end, to fill the land no research covers; the Rus' and the Horde are settled with him. Checked before the map is
+written: no polity of Europe without its CMS territory. **A country drawn from the CMS carries the CMS's data, and nothing
+else** (the dev, 2026-12-07: « ce sont les données du CMS, c'est tout ») — its name, its rank, its suzerain, its territory.
+
 ## Where a map comes from — the layers (the dev, 2026-11-09: *"c'est systématique"*)
 
 One public **base layer** (Cliopatria before 1700, OpenHistoricalMap from 1700) imported and run through the passes
