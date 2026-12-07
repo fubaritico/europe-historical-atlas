@@ -2,6 +2,76 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-06 (nuit et jour) — l'historien : la 1400, dix zones, sa carte depuis la base, sa hiérarchie
+
+Deux plages : la nuit du 05 au 06/12 (17 h 20 → 9 h 16, partagée avec le codeur), puis le 06/12 de 10 h 52 à 0 h 45.
+
+- **CARTO-652** (épique créée, stories 653 à 662) : dix chefs de zone, deux à la fois, dans son ordre ; 8 591 fiches de
+  1400 écrites et vérifiées, puis 1 688 du rattrapage du codeur → 10 279, `check_dropped` à 0. La carte de 1400 dessinée
+  depuis les fiches, nettoyée, dans l'atlas avec ses textures ; sa hiérarchie écrite depuis la base (la synchro était
+  appelée sans `--write` et filtrée par une garde à moi : le défaut des vassaux de 1200 et 1300). `b8ec1926`, `5afb2f02`.
+- **CARTO-664** : le coût de la nuit mesuré (~1,9 G tokens après correction du double compte trouvé par le codeur),
+  passé au codeur sur son ordre ; Sonnet refusé, un tour de moins « avec un gros mais ».
+- **Ses décisions** : le CMS seule vérité ; Cliopatria pour boucher les trous seulement ; `years/` = 1100 à 1400 ; le code
+  et la performance par le codeur ; l'oracle à personne.
+- **Mes fautes** : le coût pas dit avant la nuit (et compté double) ; deux relances d'écriture qui ont créé 144 doublons
+  sans QID ; une écriture lancée malgré six refus à l'essai ; l'export oublié (Münsterberg) ; des copies « avant » laissées
+  dans `years/` ; des taches blanches fabriquées par mon rendu ; Cliopatria gardée sur des zones cherchées.
+
+### 2026-12-06 (nuit) — le codeur : la fenêtre de génération, le zoom au doigt, et la carte qui ne souffle plus
+
+Une plage : 23:55 → 02:22 (2 h 27), dans le prolongement de celle du soir (17:20 → 02:22).
+
+- **CARTO-648** (`6c0399ab`) : « Générer la texture » dans une fenêtre qui dit chaque étape, « Annuler » qui arrête le
+  calcul et ses processus, les fichiers écrits en `.part` puis renommés, la question avant une carte non enregistrée.
+  Essayé par lui : « tout fonctionne correctement ». Revue à six relecteurs, douze points corrigés.
+- **ATLAS-649** (`19773239`, `365d3ecc`) : la molette selon la distance (un cran de PC = 10 % du trajet), le pincement à
+  deux doigts et au trackpad, le double-tap de l'iPhone ; chaque geste reconnu par son événement, jamais par l'OS (ma
+  proposition, il l'a prise contre son « j'aurais fait par OS »). La conversion des crans partagée avec le Cartographe.
+  Essayé sur iPhone, Lenovo et Mac. **ATLAS-651** (`d1159958`) : « 11TH CENTURY » sur une ligne sur iPhone.
+- **ATLAS-304, R3** (`f06cd0b7`) : la carte n'est plus dessinée à chaque rafraîchissement. Son mot : « ça évite
+  énormément de soufflement ». **ATLAS-650** créé en Idées (des boutons + et −, pas pour tout de suite).
+- **Mes fautes** : un `cd` en début de session ; une commande `pnpm dev -- --host` fausse donnée pour l'iPhone ; deux
+  fois des tests insérés hors de leur bloc ; deux attentes (la revue, la CI) qu'il a dû couper — il voulait que je
+  m'arrête, pas que j'attende.
+
+### 2026-12-05 (nuit) — le codeur : tout généré d'avance, un changement de carte de 6,2 s à 1,15 s
+
+Une plage : 22:04 → 23:48 (1 h 44), dans le prolongement de celle du soir.
+
+- **Sa décision** : tout est généré d'avance, plus rien au clic ; la cible, un Mac récent en fibre, un passage de carte
+  à carte imperceptible. Son reproche, juste : « comme si t'osais pas faire le truc jusqu'au bout » — le 08/11 j'avais
+  écarté les pays générés pour toute connexion, ce que sa cible ne partage pas.
+- **ATLAS-638** (critique sur son mot), `8c241a56` puis `809057cc`, poussés, déployés, CI verte : la construction et
+  « Générer la texture » écrivent `fills.tiles.bin` (les pays prêts à poser, par tuile) et `year.ready.bin` (l'année
+  calculée et ses tribus) ; la page les lit au lieu de calculer, un fichier inutilisable n'échoue jamais l'année.
+  Mesuré dans mon onglet, 1300 non préparée : **6,2 s → 1,15 s**. Revue à six relecteurs : un point haut et sept
+  moyens corrigés, puis, sur sa demande, les points laissés ouverts traités le soir même.
+- **CARTO-648** créé (critique, À faire) : la fenêtre de « Générer la texture », avec Annuler ; ses décisions dedans.
+- **Mes fautes** : le format écrit avant de lui en dire l'approche ; « aucun test » annoncé alors que le fichier refusé
+  était sur le disque ; une question de lecture posée sur une phrase qui n'avait qu'un sens ; un `cd`.
+
+### 2026-12-05 (soir) — le codeur : les tuiles posées de bout en bout, Safari, et un gain qui ne se voit pas
+
+Une plage : 17:20 → 21:58 (4 h 37).
+
+- **ATLAS-638**, en quatre commits : la construction et « Générer la texture » écrivent `bands.tiles.bin` (`64607796`,
+  poussé) ; le worker pose une liste de tuiles depuis ce fichier (`b04f4346`) ; la page pose une année demandée là où
+  la caméra regarde d'abord, le reste ensuite, et dit à l'écran une carte générée pas à jour (`59ce2457`) — ces deux
+  derniers non poussés. Essayé dans une page, en dev puis sur son site construit : la carte entière, aucune erreur.
+- **Mesuré sur son site construit, après coup** : le découpage des tuiles du champ est 6 % du chargement de 1100 ; la
+  texture du relief 55 %, les tribus 13 % (mon onglet, des proportions). Son mot : « j'ai l'impression que ça fait
+  rien ». Le plan disait « l'attente, c'est le découpage » — mesuré sous Node, sur le découpage seul.
+- **ATLAS-646**, Safari (`cb8b0ef5`, `f938e60e`, poussés, CI verte) : le fond des fenêtres (un arrêt de dégradé
+  négatif dans le masque du cadre), le rectangle de focus après un clic (le focus toujours rendu, son contour tu), l'ombre
+  de la boîte des siècles retirée dans Safari — les ombres « déconnent toujours, mais moins », laissé ouvert par lui.
+- **Ses décisions** : un fichier préparé manquant n'échoue jamais l'année — même comportement en ligne et en local, dit
+  à l'écran ; il construit lui-même (`pnpm preview:site`) ; un seul ticket pour les défauts propres à Safari.
+- **Mes fautes** : construit trois commits de tuiles sans mesurer le chargement entier dans la page ; un script de
+  console et deux pages d'essai qui ne reproduisaient rien, là où il fallait mettre la correction dans le code ; deux
+  commits refusés pour une ligne trop longue ; un `cd` ; une coupe trop large dans `political.ts`, rattrapée par git.
+
+
 
 
 ### 2026-12-05 (nuit) — l'historien : les liens de 1100 relus, la Normandie anglaise, l'oracle rattrapé

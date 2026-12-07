@@ -9,21 +9,16 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (05/12, 23 h 50, session close à 55 % de contexte, il reprend aussitôt, sous Opus 5.5) —
-CARTO-648, qu'il a créé critique en À faire** : pendant « Générer la texture », une fenêtre sur un voile dit l'étape en
-cours, rien d'autre n'est possible, « Annuler » arrête la tâche, la fenêtre et le voile s'en vont seuls à la fin. **Ses
-décisions, sur le ticket, ne pas les lui reposer** : au moindre problème, le fichier en cours de génération est supprimé,
-ceux d'avant restent ; une carte aux retouches non enregistrées → « Voulez-vous enregistrer la carte et lancer la
-génération ? », son oui enregistre puis lance. Les étapes à afficher : `bake/yearBake.ts` et `GRID_FILES`
-(`bake/bandsBake.ts`). **ATLAS-638 est Fait** : essayé par lui en ligne, « c'est satisfaisant … validé, considéré comme fait » ; il
-reviendra sur « une dernière chose », récurrente, peut-être pas réparable — **l'écouter d'abord, à la reprise**.
-Mesuré : 1300 non préparée, 6,2 → 1,15 s dans mon onglet. **Ce qui reste, à rouvrir dans un ticket s'il le veut** : la lecture des tuiles
-allégée (plus de tri, décompression dans le worker, index sur 16 bits) ; les lignes de frontières à la construction ;
-les contours (`polities.json`) plus lus pour afficher ; les fichiers des voisines téléchargés d'avance. Le détail et
-les mesures : `files/plans/atlas/tiles.md`. **ATLAS-646 reste en cours** pour les ombres de Safari (sa décision).
-**Scénarios non audités** deux sessions de suite (`/scenarii-to-code` § 7d). **L'historien** : ses quatre fichiers de
-`years/` modifiés et non commités sont à lui. **À valider par lui** : CARTO-582, 583, 585, 586, 587. **Hors commit, à
-moi** : une ligne de `CLAUDE.md` (03/12), `skills/auto-improve/SKILL.md`, et les fichiers d'état.
+**▶ LE CODEUR REPREND ICI (07/12, 19 h)** — CARTO-665 est faite et poussée (`8f411a54`). **À proposer au dev en tête** :
+CARTO-666 (Backlog), et ses **64 tickets restés en « Idées »** — les passer au Backlog ou les lui lister, son choix ; le
+statut ne se supprime qu'une fois vide. **Non commité, à moi, depuis le 06/12** : `bulk-entry/scripts/{check_dropped,
+rattrapage,influence}.py` et leurs tests, `agents/{zone-lead,source-researcher}.md`, les skills `enter-in-cms`,
+`bulk-entry`, `auto-improve`, `evidence-system.md`, le glossaire, `known-issues/cms.md` (CMS-593), une ligne de
+`CLAUDE.md` (03/12). **Attendent sa décision** : `plan_tour.py` (CARTO-664) ; CMS-593 (critique) ; REPO-645 à placer ;
+un ticket pour hachurer dans l'atlas les appartenances incertaines. **L'oracle est à l'historien** depuis 18 h 57 le
+07/12 ; son `start` relance l'embed. **Le coût de la recherche est à moi** depuis le 06/12.
+
+**De l'historien (07/12, 0 h 45)** : la 1400 est dans la base (10 279 fiches) et dans l'atlas en local, sa hiérarchie écrite depuis la base ; rien de la 1400 commité (son mot) ; ses retouches de tracé sont dans `years/1400` seul ; le détail dans `next-historian.md`.
 
 **De l'historien (05/12, 2 h)** : le crochet de l'oracle (REPO-544, mon code) laisse un Qdrant bloqué tourner — dix heures
 à 600 % du processeur cette nuit ; son remède proposé et sa mesure d'attente sont sur **REPO-645** (en idée, à lui

@@ -4,38 +4,35 @@ The two latest sessions' account; older ones in `archive/completed-history.md`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
 
-### 2026-12-05 (nuit) — le codeur : tout généré d'avance, un changement de carte de 6,2 s à 1,15 s
+### 2026-12-07 — le codeur : CARTO-665 livrée, la boîte des Surcharges à sa maquette
 
-Une plage : 22:04 → 23:48 (1 h 44), dans le prolongement de celle du soir.
+Deux plages, 13 h 58 → 14 h 26 et 16 h 34 → 19 h 05.
 
-- **Sa décision** : tout est généré d'avance, plus rien au clic ; la cible, un Mac récent en fibre, un passage de carte
-  à carte imperceptible. Son reproche, juste : « comme si t'osais pas faire le truc jusqu'au bout » — le 08/11 j'avais
-  écarté les pays générés pour toute connexion, ce que sa cible ne partage pas.
-- **ATLAS-638** (critique sur son mot), `8c241a56` puis `809057cc`, poussés, déployés, CI verte : la construction et
-  « Générer la texture » écrivent `fills.tiles.bin` (les pays prêts à poser, par tuile) et `year.ready.bin` (l'année
-  calculée et ses tribus) ; la page les lit au lieu de calculer, un fichier inutilisable n'échoue jamais l'année.
-  Mesuré dans mon onglet, 1300 non préparée : **6,2 s → 1,15 s**. Revue à six relecteurs : un point haut et sept
-  moyens corrigés, puis, sur sa demande, les points laissés ouverts traités le soir même.
-- **CARTO-648** créé (critique, À faire) : la fenêtre de « Générer la texture », avec Annuler ; ses décisions dedans.
-- **Mes fautes** : le format écrit avant de lui en dire l'approche ; « aucun test » annoncé alors que le fichier refusé
-  était sur le disque ; une question de lecture posée sur une phrase qui n'avait qu'un sens ; un `cd`.
+- **CARTO-665** (Fait, `8f411a54`, poussé) : la couleur et l'épaisseur d'une frontière, validées par le dev « telles
+  quelles ». Le panneau Trait habille tout tracé sélectionné (l'étendue d'un suzerain, une arête cliquée) ; l'atlas
+  dessine l'encre à l'opacité de la règle, le Cartographe opaque ; les Surcharges selon sa maquette (« Surcharge N -
+  épaisseur », carré de couleur, infobulle, copier, coller, crayon — son dessin au pixel —, poubelle). Revue : 14
+  constats, l'encre perdue sans un mot sur une frontière corrigée, deux tests ajoutés ; le reste ouvert par décision.
+- **CARTO-666** (Backlog) : retoucher depuis le suzerain — ses points s'allument, A/R/W ne réagissent pas.
+- **Le tableau** : plus d'« Idées » (sa règle, `d7eb4373`, mémoire `the-flow-has-no-ideas`) ; 64 tickets y restent.
+- **L'oracle** démarré à 18 h 38 pour sa question (le pape vassal de l'Empire en 1200 : non, Gregorovius sur Neuss),
+  repris par l'historien.
+- **Mes fautes** : l'entêtement sur le geste du dev au lieu de lire mon code ; une grille de quatre colonnes pour six
+  boutons ; les noms de vingt pays dans une ligne ; un script de JSDoc qui a recopié du code dans cinq commentaires
+  (réparé) ; deux `cd`.
 
-### 2026-12-05 (soir) — le codeur : les tuiles posées de bout en bout, Safari, et un gain qui ne se voit pas
+### 2026-12-06 — le codeur : 1 688 villes de 1400 rattrapées, la zone d'influence, la couleur des frontières
 
-Une plage : 17:20 → 21:58 (4 h 37).
+Deux plages, 14:43 → 17:38 et 19:23 → 23:56, et des échanges avec l'historien la nuit (le journal mêle nos actions).
 
-- **ATLAS-638**, en quatre commits : la construction et « Générer la texture » écrivent `bands.tiles.bin` (`64607796`,
-  poussé) ; le worker pose une liste de tuiles depuis ce fichier (`b04f4346`) ; la page pose une année demandée là où
-  la caméra regarde d'abord, le reste ensuite, et dit à l'écran une carte générée pas à jour (`59ce2457`) — ces deux
-  derniers non poussés. Essayé dans une page, en dev puis sur son site construit : la carte entière, aucune erreur.
-- **Mesuré sur son site construit, après coup** : le découpage des tuiles du champ est 6 % du chargement de 1100 ; la
-  texture du relief 55 %, les tribus 13 % (mon onglet, des proportions). Son mot : « j'ai l'impression que ça fait
-  rien ». Le plan disait « l'attente, c'est le découpage » — mesuré sous Node, sur le découpage seul.
-- **ATLAS-646**, Safari (`cb8b0ef5`, `f938e60e`, poussés, CI verte) : le fond des fenêtres (un arrêt de dégradé
-  négatif dans le masque du cadre), le rectangle de focus après un clic (le focus toujours rendu, son contour tu), l'ombre
-  de la boîte des siècles retirée dans Safari — les ombres « déconnent toujours, mais moins », laissé ouvert par lui.
-- **Ses décisions** : un fichier préparé manquant n'échoue jamais l'année — même comportement en ligne et en local, dit
-  à l'écran ; il construit lui-même (`pnpm preview:site`) ; un seul ticket pour les défauts propres à Safari.
-- **Mes fautes** : construit trois commits de tuiles sans mesurer le chargement entier dans la page ; un script de
-  console et deux pages d'essai qui ne reproduisaient rien, là où il fallait mettre la correction dans le code ; deux
-  commits refusés pour une ligne trop longue ; un `cd` ; une coupe trop large dans `political.ts`, rattrapée par git.
+- **CMS-593** : la cause trouvée — Payload 3.92 avale l'échec d'un COMMIT (SQLite occupé par un lecteur), `cms:batch`
+  annonce des numéros annulés (13 fiches perdues la nuit). Correctif à faire ; CMS-663 (fusion par lots) en idée.
+- **CARTO-664**, repris de l'historien : le coût compté deux fois (2,2 G, pas 4,2) ; `autoCompactWindow: 100000` sur
+  les chefs et les chercheurs ; le rendement des tours mesuré ; Sonnet pour la recherche refusé par le dev.
+- **Les villes perdues** : `check_dropped.py`, `rattrapage.py`, `influence.py` (bulk-entry) ; « un lieu trouvé n'est
+  jamais écarté » et la zone d'influence (1400 : le pays dans 15 km, le n-1 nulle part) dans `evidence-system.md`
+  § 2 (11, 12), le glossaire et les skills. L'historien a écrit les 1 688 : 0 perdue, 10 279 fiches de 1400.
+- **CARTO-665** : couleur et épaisseur d'une frontière, construites (core, atlas, Cartographe), non commitées.
+- **REPO-645** : Qdrant de nouveau bloqué, tué avec l'accord du dev, l'embed relancé à 97 %.
+- **Mes fautes** : deux `cd` ; l'explication absurde des villes écartées transmise sans la contester ; le seuil du n-1
+  écrit avant d'être mesuré à la barre, corrigé ensuite.
