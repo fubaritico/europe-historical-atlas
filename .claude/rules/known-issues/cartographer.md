@@ -297,3 +297,10 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   subscribed to every document version while the dialogue is never mounted (ARCH-002 of the second batch): the bar
   re-renders at each gesture, as it does already for its undo label. (5) **« Aligner » leaves the focus on the page's
   body** when its row goes (A11Y-002), the editor's screen-reader courtesy as CARTO-498's point 3. **Severity: à savoir.**
+- **Left open by the review of CARTO-665** (2026-12-07, my decision, all low): (1) the ink's rule — the ink in the
+  core, `casingFor` for the casing, every width times the weight — is written twice, `atlas/borderStrokes.withInk` and
+  `canvas/paint/borderPainter` (ARCH-002); a shared pure function in core the day a third reader comes. (2)
+  `BorderHand` carries `weight` (already times the author's multiplier) and `scale` side by side (ARCH-003). (3)
+  `casingFor`'s two inks and its threshold are hard-coded beside `borderDisplay`'s palette (ARCH-004). (4) An
+  override's details are in its tooltip only, at the pointer; an orphaned one is marked by its colour alone; the row's
+  targets are 18 px (A11Y-001 to 003, the editor's screen-reader courtesy and its density). **Severity: cosmétique.**
