@@ -1,6 +1,6 @@
 ---
 name: jira
-description: Track the project's work as tickets on the Europe Historical Atlas Jira board, through Atlassian's MCP server — list the board, add an idea or a backlog ticket from its template, move it, assign it, comment on it, mark it done against the Definition of Done. Use when the dev says Jira, ticket, tableau, idée, backlog, épique, "mets-le dans Jira", "c'est fait", "on en est où", and at every start-session and end-session, or when a task starts, finishes, waits on him or is tested.
+description: Track the project's work as tickets on the Europe Historical Atlas Jira board, through Atlassian's MCP server — list the board, add a backlog ticket from its template, move it, assign it, comment on it, mark it done against the Definition of Done. Use when the dev says Jira, ticket, tableau, idée, backlog, épique, "mets-le dans Jira", "c'est fait", "on en est où", and at every start-session and end-session, or when a task starts, finishes, waits on him or is tested.
 metadata:
   author: europe-map
   version: "1.0"
@@ -59,13 +59,15 @@ carrying the ticket's own description.
 
 ## The statuses — a ticket matures left to right
 
-**The backlog is a page, not a column** (the dev, 2026-11-20): « Idées » and « Backlog » are the two statuses of the
-**Backlog** view; the board shows the four others. The board's tabs are cut to Chronologie · Tableau Kanban · Liste ·
+**The flow is five statuses, no more** (the dev, 2026-12-07: _"la notion d'idée … n'est pas dans notre flow. On a un
+backlog, à faire, en cours, à valider, fait"_). **The backlog is a page, not a column** (the dev, 2026-11-20): the
+**Backlog** view shows the Backlog status; the board shows the four others. No ticket goes to « Idées » any more —
+a thought, a review finding, a problem met in a walk is shaped into a Backlog ticket, and only one worth keeping:
+the dev wants no clutter on the board. The board's tabs are cut to Chronologie · Tableau Kanban · Liste ·
 Backlog (a view removed comes back by the « + »).
 
 | status | where | holds | who moves a ticket in |
 | --- | --- | --- | --- |
-| **Idées** | Backlog page | a raw thought, the *Idée* template | anyone |
 | **Backlog** | Backlog page | a shaped ticket, validated as written, unordered. **A new ticket is born here**, except his dictated feature | the dev, once I shaped it — never me alone |
 | **À faire** | board | what he decided to do, **in his order** | the dev |
 | **En cours** | board | what we are working on — several subjects in parallel, no cap. **The ten epics live here** | me when I start, and the dev |
@@ -93,14 +95,7 @@ decided goes to **À valider par le développeur**, as one gesture.
 
 A label takes no space. `archivé` marks a ticket that was archived in Trello (all in « Fait »).
 
-## The two templates
-
-### Idée — light, so a thought is never held back
-
-```
-**Quoi** : <one line, his words>
-**D'où ça vient** : <the dev / a test / a review / a walk in the app> — <date>
-```
+## The template
 
 ### Backlog — a ticket ready to be pulled
 
@@ -131,7 +126,7 @@ API**; their MCP inputs below are read from the tools' own descriptions — chec
 | **read a status** (the old `list`) | `searchJiraIssuesUsingJql` | `project = EHA AND status = "À faire" ORDER BY Rank ASC` — one status at a time; **never list « Fait »** whole |
 | **read a ticket**, its comments | `getJiraIssue` · `listJiraIssueComments` | |
 | **create** | `createJiraIssue`, **then** `editJiraIssue` | create with `summary` `[CARTO] Title`, `issueType`, `description` (Markdown), `labels`, `parent` → the answer gives `EHA-<n>` → edit the `summary` to `[CARTO-<n>] Title` and set `components: [{ "name": "Cartographe" }]` |
-| **move** | `transitionJiraIssue` with `transitionId` | `11` Backlog · `21` À faire · `31` En cours · `41` Fait · `51` Idées · `61` À valider par le développeur — every status reaches every other |
+| **move** | `transitionJiraIssue` with `transitionId` | `11` Backlog · `21` À faire · `31` En cours · `41` Fait · `61` À valider par le développeur — every status reaches every other |
 | **comment** | `addOrEditJiraIssueComment` | Markdown; **first word « codeur — » or « historien — »**: the MCP signs with the dev's name |
 | **change** a title, a description, labels, components, the parent, the assignee | `editJiraIssue` | every field is **set, not appended**: send the whole list of labels |
 | **assign** | `editJiraIssue` | `fields: { "assignee": { "accountId": "…" } }` |
@@ -208,12 +203,11 @@ behaviour before. **The line numbers are read from the committed file**, never g
 | a look or a decision is his | transition `61` + a comment saying exactly what he has to look at or decide |
 | he reports a fault | comment his words, transition `31` |
 | done, DoD met | the closing comment, then transition `41`, then the edit that ranks it **and sets « Date d'échéance »** |
-| he mentions a thought in passing | create it in Idées (transition `51`) from the template, tell him in one line |
-| a review or a test surfaces a new problem | Idées — never straight into Backlog |
+| he mentions a thought in passing, or a review or a test surfaces a new problem | a Backlog ticket from the template (transition `11`), tell him in one line — only what is worth keeping |
 | **end-session** | every ticket I touched carries a comment saying where it stands |
 
 Never: create a ticket in À faire (except his dictated feature, below), reorder it, delete a ticket. Those are his. A subject written in a plan he decided
-may enter Backlog directly; what comes from me goes to Idées. **His dictated feature goes to À faire** (memory
+and what comes from me enter Backlog. **His dictated feature goes to À faire** (memory
 `his-dictated-feature-is-to-do`).
 
 ## Gotchas
