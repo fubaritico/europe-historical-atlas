@@ -26,6 +26,8 @@ Afrique) et 1 lien à relire. Couleurs : celles de 1300 reportées sur 1400, cel
 
 **07/12, 1 h 30** : règles en tête de `/draw-from-plate`, `/use-cartographer`, `/clean-map` (rien de Cliopatria en Europe, même pas ses métadonnées ; un pays du CMS ne porte que les données du CMS ; un rang pour chaque pays, `ranks.py` ; les couleurs d'un siècle à l'autre, `colours.py`) ; **contrôle obligatoire d'une année : `enter-in-cms/scripts/year_check.py <année>`** (tout territoire a un suzerain sauf les vrais souverains ; Germanie et Italie jamais souveraines). 1400 : Aragon réuni (Barcelone, Valence, Majorque sous l'Aragon), 88 seigneuries/comtés/évêchés décochés souverains, 30 rattachés ; **reste 45 territoires sans suzerain** (`1400/toutes-zones/travail/chaines/year-check-1400.txt`) — à lire dans les livres. Acer coupé deux fois (1 h 09, 1 h 11) ; l'oracle relancé.
 
+**07/12, 2 h 10 — fin de session** : l'indexation de l'oracle est FINIE (1 540 750 passages, 1 474 livres, 100 %), essayée devant lui sur Orléans en 1200 (Delisle, RHGF XXIV, relu) ; l'oracle arrêté, le port 6333 libre. Suite : les 45 territoires sans suzerain de 1400 (`year_check.py 1400`), à lire dans les livres, sur son mot.
+
 **Ses règles de ce jour, toutes écrites** : le CMS est la seule vérité, aucun filtre à moi entre la base et la carte
 (mémoire `the-cms-is-the-only-truth-no-filter-of-mine`) ; Cliopatria ne bouche que les trous, jamais une zone cherchée,
 jamais son registre ni ses suzerains (`cliopatria-metadata-only`) ; les couleurs, il les fait ; ce qui compte : traits,
