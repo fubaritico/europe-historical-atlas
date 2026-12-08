@@ -15,6 +15,8 @@ const SELECTION: LineSelection = {
   mixed: true,
   color: '#aa2200',
   weight: 2,
+  opacity: null,
+  closeUpOnly: null,
 }
 
 describe('dressingInForce', () => {
@@ -25,6 +27,8 @@ describe('dressingInForce', () => {
         mixed: true,
         color: '#aa2200',
         weight: 2,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })
@@ -46,6 +50,8 @@ describe('dressingInForce', () => {
         mixed: false,
         color: '#0022aa',
         weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })
@@ -59,6 +65,8 @@ describe('dressingInForce', () => {
         mixed: false,
         color: null,
         weight: null,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })

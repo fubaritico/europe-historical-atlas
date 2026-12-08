@@ -66,6 +66,18 @@ describe('createCityAlertCache', () => {
       expect(cache.alertsOf(document, 3, cities)).toBe(cache.alertsOf(document, 3, cities))
     })
 
+    // Review QUAL-001 of 2026-12-08: a gesture that only dresses a border keeps the alerts, as the verdicts' cache does.
+    it('keeps the very same alerts when a version only dresses a border or recolours a polity', () => {
+      const cache = createCityAlertCache()
+      const document = documentWithIds()
+      const cities = [PARIS, METZ]
+      const before = cache.alertsOf(document, 0, cities)
+      document.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
+      const first = document.polities[0]
+      if (first !== undefined) first.colour = '#123456'
+      expect(cache.alertsOf(document, 1, cities)).toBe(before)
+    })
+
     it('computes them again once a border is moved: Metz into France, its alert gone', () => {
       const store = testStore(documentWithIds())
       const cache = createCityAlertCache()

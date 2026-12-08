@@ -184,6 +184,7 @@ export default tseslint.config(
             useCloseOutside: 'effect',
             useAddToCms: 'derived',
             useLineDress: 'handler',
+            useOpacityDraft: 'state',
             useOverrideGestures: 'handler',
             useAdditionRefs: 'ref',
             useCitiesView: 'derived',

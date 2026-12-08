@@ -1,8 +1,17 @@
 {
-  "patterns": "Pattern",
+  "patterns": "Style",
   "colour": "Colour",
   "weights": "Weight",
+  "opacity": "Opacity",
+  "opacityValue": "Opacity, in percent",
+  "auto": "Auto",
+  "opacityClamped": "Opacity {typed} is outside 0–100: set to {kept}",
+  "actions": "Actions",
   "copy": "Copy the style",
   "paste": "Paste the style",
-  "nothingToPaste": "Nothing to paste: copy a line’s style first"
+  "nothingToPaste": "Nothing to paste: copy a line’s style first",
+  "reach": "Visible",
+  "reachAll": "Everywhere",
+  "reachClose": "Close up (level 2 on)",
+  "opacityUnreadable": "The opacity typed is not a number: nothing laid"
 }

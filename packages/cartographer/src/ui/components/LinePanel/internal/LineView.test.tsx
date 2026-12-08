@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,6 +11,34 @@ import type { LineViewProps } from './LineView'
 afterEach(() => {
   vi.restoreAllMocks()
 })
+
+/**
+ * Open a list of {Line}'s grid by its label and choose one of its options (the dev's mockup of 2026-12-08: the pattern
+ * and the weight are lists).
+ * @param user - the user
+ * @param label - the list's label, its trigger's name
+ * @param option - the option's name
+ * @param scope - where the list is, the screen or a dialogue
+ */
+async function choose(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+  option: string,
+  scope: Pick<typeof screen, 'getByRole'> = screen
+): Promise<void> {
+  await user.click(scope.getByRole('button', { name: label }))
+  await user.click(screen.getByRole('option', { name: option }))
+}
+
+/**
+ * The option a list of {Line}'s grid shows as chosen.
+ * @param label - the list's label
+ * @param scope - where the list is
+ * @returns its trigger's text
+ */
+function shown(label: string, scope: Pick<typeof screen, 'getByRole'> = screen): string {
+  return scope.getByRole('button', { name: label }).textContent ?? ''
+}
 
 /**
  * Render the view with spies, overriding what a test needs.
@@ -29,8 +57,12 @@ function mount(overrides: Partial<LineViewProps> = {}) {
     onHand: vi.fn(),
     color: null,
     weight: null,
+    opacity: null,
+    closeUpOnly: null,
     onColor: vi.fn(),
     onWeight: vi.fn(),
+    onOpacity: vi.fn(),
+    onCloseUpOnly: vi.fn(),
     copied: null,
     onCopy: vi.fn(),
     onStyle: vi.fn(),
@@ -44,21 +76,17 @@ describe('LineView', () => {
   describe('the weight (CARTO-665)', () => {
     it('dresses the stretch with the weight chosen, and shows the one in force', async () => {
       const { onWeight, user } = mount({ weight: 1.5 })
-      expect(screen.getByRole('button', { name: 'Heavy' }).getAttribute('aria-pressed')).toBe(
-        'true'
-      )
-      await user.click(screen.getByRole('button', { name: 'Thin' }))
+      expect(shown('Weight')).toContain('Heavy')
+      await choose(user, 'Weight', 'Thin')
       expect(onWeight).toHaveBeenCalledWith(0.5)
-      await user.click(
-        within(screen.getByRole('group', { name: 'Weight' })).getByRole('button', { name: 'Auto' })
-      )
+      await choose(user, 'Weight', 'Auto')
       expect(onWeight).toHaveBeenLastCalledWith(null)
     })
 
     it('offers the ink beside the pattern and the weight', () => {
       mount({ color: '#aa2200' })
       expect(screen.getByText('Colour')).toBeDefined()
-      expect(screen.getByRole('group', { name: 'Weight' })).toBeDefined()
+      expect(screen.getByRole('button', { name: 'Weight' })).toBeDefined()
     })
   })
 
@@ -68,7 +96,7 @@ describe('LineView', () => {
       expect(
         screen.getByText('11 segments · Royaume de France – Royaume de Bourgogne')
       ).toBeDefined()
-      await user.click(screen.getByRole('button', { name: 'Dotted' }))
+      await choose(user, 'Style', 'Dotted')
       expect(onHand).toHaveBeenCalledWith('dotted')
     })
   })
@@ -76,22 +104,18 @@ describe('LineView', () => {
   describe('variants', () => {
     it('gives the stretch back to the rule with Auto', async () => {
       const { onHand, user } = mount({ hand: 'dotted' })
-      await user.click(
-        within(screen.getByRole('group', { name: 'Pattern' })).getByRole('button', { name: 'Auto' })
-      )
+      await choose(user, 'Style', 'Auto')
       expect(onHand).toHaveBeenCalledWith(null)
     })
 
-    it('marks the hand in force, and Auto when none is', () => {
+    it('marks the hand in force', () => {
       mount({ hand: 'dashed' })
-      expect(screen.getByRole('button', { name: 'Dashed' }).getAttribute('aria-pressed')).toBe(
-        'true'
-      )
-      expect(
-        within(screen.getByRole('group', { name: 'Pattern' }))
-          .getByRole('button', { name: 'Auto' })
-          .getAttribute('aria-pressed')
-      ).toBe('false')
+      expect(shown('Style')).toContain('Dashed')
+    })
+
+    it('marks Auto when no hand is in force', () => {
+      mount({ hand: null })
+      expect(shown('Style')).toContain('Auto')
     })
 
     it('switches to the whole border', async () => {
@@ -119,16 +143,13 @@ describe('LineView', () => {
     it('shows the hint, and no pattern, when nothing is selected', () => {
       mount({ segments: 0 })
       expect(screen.getByText(/Select a stretch/)).toBeDefined()
-      expect(screen.queryByRole('button', { name: 'Dotted' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Style' })).toBeNull()
     })
 
     it('marks no pattern when the stretch carries different hands', () => {
       mount({ hand: null, mixed: true })
-      expect(
-        within(screen.getByRole('group', { name: 'Pattern' }))
-          .getByRole('button', { name: 'Auto' })
-          .getAttribute('aria-pressed')
-      ).toBe('false')
+      // No option reads as chosen — neither the rule's nor any pattern.
+      expect(shown('Style')).not.toMatch(/Auto|Solid|Dotted|Dashed|Double|Hidden/)
     })
   })
 })

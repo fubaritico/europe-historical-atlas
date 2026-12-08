@@ -1,8 +1,17 @@
 {
-  "patterns": "Motif",
+  "patterns": "Style",
   "colour": "Couleur",
   "weights": "Épaisseur",
+  "opacity": "Opacité",
+  "opacityValue": "Opacité, en pourcentage",
+  "auto": "Auto",
+  "opacityClamped": "L’opacité {typed} sort de 0–100 : ramenée à {kept}",
+  "actions": "Actions",
   "copy": "Copier le style",
   "paste": "Coller le style",
-  "nothingToPaste": "Rien à coller : copiez d’abord le style d’un trait"
+  "nothingToPaste": "Rien à coller : copiez d’abord le style d’un trait",
+  "reach": "Visible",
+  "reachAll": "Partout",
+  "reachClose": "De près (niveau 2 et plus)",
+  "opacityUnreadable": "L’opacité tapée n’est pas un nombre : rien n’est posé"
 }

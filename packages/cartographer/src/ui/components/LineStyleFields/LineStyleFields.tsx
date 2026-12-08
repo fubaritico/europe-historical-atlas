@@ -1,57 +1,68 @@
-import { useTranslation } from '../../hooks/useTranslation'
-import { BORDER_MESSAGES } from '../../i18n/border'
-import { StyleClipboard } from '../StyleClipboard'
-
-import { LINE_STYLE_MESSAGES } from './i18n'
 import { InkField } from './internal/InkField'
-import { PatternButton } from './internal/PatternButton'
-import { WeightRow } from './internal/WeightRow'
+import { StyleActions } from './internal/StyleActions'
+import { StyleGrid } from './internal/StyleGrid'
 
 import type { CopiedLineStyle } from '../../../state/toolSlice'
 
-/** The patterns offered: *Auto* first (the rule's), then the hands `s13` names. */
-const PATTERNS: readonly (string | null)[] = [null, 'solid', 'dotted', 'dashed', 'double', 'none']
+/**
+ * The fields that dress a line — its colour, its weight, its pattern, its opacity, and the copy and paste of the whole
+ * style — shared by `{Line}` and the edit dialogue of `{Overrides}` (CARTO-665).
+ *
+ * **Laid out as the dev's mockup of 2026-12-08** (« reportable aussi dans la modale »): the colour on a row of its own —
+ * the swatch, the hex and the field's own copy and paste of the colour —, a rule, then a grid of labelled rows — the
+ * weight and the pattern as lists, the opacity as the {Layers} slider beside a number —, a rule, and « Actions » with
+ * the copy and paste of the whole style on the right.
+ */
 
-/** What {@link LineStyleFields} shows and reports. */
+/** What the fields show and report. */
 export interface LineStyleFieldsProps {
-  /** The pattern in force, `null` for the rule's. */
+  /** The pattern in force, `null` for the rule's or a mix. */
   hand: string | null
-  /** Whether what is dressed carries different patterns — then none reads as chosen. */
+  /** Whether the stretch carries different patterns — then none reads as chosen. */
   mixed: boolean
   /** The ink in force, `#rrggbb`, `null` for the rule's. */
   color: string | null
-  /** The weight in force, a multiplier, `null` for the rule's. */
+  /** The weight in force, `null` for the rule's. */
   weight: number | null
-  /** A pattern was chosen, `null` for *Auto*. */
+  /** The opacity in force, from `0` to `1`, `null` for the rule's (2026-12-08). */
+  opacity: number | null
+  /** Whether the atlas lays it close up only, `null` at every level (2026-12-08). */
+  closeUpOnly: boolean | null
+  /** A pattern was chosen, `null` for the rule's. */
   onHand: (hand: string | null) => void
-  /** An ink was chosen, `null` for *automatic*. */
+  /** An ink was laid, `null` for the rule's. */
   onColor: (color: string | null) => void
-  /** A weight was chosen, `null` for *Auto*. */
+  /** A weight was chosen, `null` for the rule's. */
   onWeight: (weight: number | null) => void
-  /** The style copied, `null` while none is — what paste lays. */
+  /** An opacity was laid, `null` for the rule's. */
+  onOpacity: (opacity: number | null) => void
+  /** Where the atlas lays it was chosen, `null` at every level. */
+  onCloseUpOnly: (closeUpOnly: boolean | null) => void
+  /** The style kept to paste, or `null`. */
   copied: CopiedLineStyle | null
-  /** Copy was pressed: keep the style in force. */
+  /** Keep the style in force, to paste it elsewhere. */
   onCopy: (style: CopiedLineStyle) => void
-  /** Paste was pressed: lay the style copied, in one step. */
+  /** Lay a kept style, as one step. */
   onStyle: (style: CopiedLineStyle) => void
 }
 
 /**
- * The style of a line — its pattern, its ink, its weight (`s13`; CARTO-665): the fields `{Line}` shows under its
- * scope, and `{Overrides}`' edit dialog shows for one override (the dev, 2026-12-07: *"une modal, qui a le même contenu
- * que le panneau style"*). One component, so the two never drift apart; copy and paste carry a style from one line to
- * another (the dev, same day).
- * @param props - what is in force and the callbacks
- * @param props.hand - the pattern in force, `null` for the rule's
- * @param props.mixed - whether what is dressed carries different patterns — then none reads as chosen
- * @param props.color - the ink in force, `#rrggbb`, `null` for the rule's
- * @param props.weight - the weight in force, a multiplier, `null` for the rule's
- * @param props.onHand - a pattern was chosen, `null` for *Auto*
- * @param props.onColor - an ink was chosen, `null` for *automatic*
- * @param props.onWeight - a weight was chosen, `null` for *Auto*
- * @param props.copied - the style copied, `null` while none is — what paste lays
- * @param props.onCopy - copy was pressed: keep the style in force
- * @param props.onStyle - paste was pressed: lay the style copied, in one step
+ * Render the fields.
+ * @param props - what is in force, and the callbacks (each described on {@link LineStyleFieldsProps})
+ * @param props.hand - the pattern in force
+ * @param props.mixed - whether the stretch carries different patterns
+ * @param props.color - the ink in force
+ * @param props.weight - the weight in force
+ * @param props.opacity - the opacity in force
+ * @param props.onHand - a pattern was chosen
+ * @param props.onColor - an ink was laid
+ * @param props.onWeight - a weight was chosen
+ * @param props.onOpacity - an opacity was laid
+ * @param props.closeUpOnly - whether it is laid close up only
+ * @param props.onCloseUpOnly - where the atlas lays it was chosen
+ * @param props.copied - the style kept to paste
+ * @param props.onCopy - keep the style in force
+ * @param props.onStyle - lay a kept style
  * @returns the fields
  */
 export function LineStyleFields({
@@ -59,51 +70,40 @@ export function LineStyleFields({
   mixed,
   color,
   weight,
+  opacity,
+  closeUpOnly,
   onHand,
   onColor,
   onWeight,
+  onOpacity,
+  onCloseUpOnly,
   copied,
   onCopy,
   onStyle,
 }: LineStyleFieldsProps) {
-  // Context
-  const t = useTranslation(LINE_STYLE_MESSAGES)
-  const border = useTranslation(BORDER_MESSAGES)
-
-  // Handlers
-  const handleCopy = () => {
-    // A pattern mixed over the stretch is copied as the rule's: there is no one pattern to carry.
-    onCopy({ hand: mixed ? null : hand, color, weight })
-  }
-  const handlePaste = () => {
-    if (copied !== null) onStyle(copied)
-  }
-
   // Render
   return (
     <>
-      <div className="line-panel__clipboard">
-        <StyleClipboard
-          copyLabel={t('copy')}
-          pasteLabel={t('paste')}
-          nothingToPaste={t('nothingToPaste')}
-          canPaste={copied !== null}
-          onCopy={handleCopy}
-          onPaste={handlePaste}
-        />
+      <div className="line-style__section">
+        <InkField ink={color} onInk={onColor} />
       </div>
-      <div className="line-panel__patterns" role="group" aria-label={t('patterns')}>
-        {PATTERNS.map((pattern) => (
-          <PatternButton
-            key={pattern ?? 'auto'}
-            pattern={{ hand: pattern, label: border('handButton', { hand: pattern ?? 'auto' }) }}
-            chosen={!mixed && hand === pattern}
-            onHand={onHand}
-          />
-        ))}
-      </div>
-      <InkField ink={color} onInk={onColor} />
-      <WeightRow weight={weight} onWeight={onWeight} />
+      <StyleGrid
+        hand={hand}
+        mixed={mixed}
+        weight={weight}
+        opacity={opacity}
+        closeUpOnly={closeUpOnly}
+        onHand={onHand}
+        onWeight={onWeight}
+        onOpacity={onOpacity}
+        onCloseUpOnly={onCloseUpOnly}
+      />
+      <StyleActions
+        style={{ hand: mixed ? null : hand, color, weight, opacity, closeUpOnly }}
+        copied={copied}
+        onCopy={onCopy}
+        onStyle={onStyle}
+      />
     </>
   )
 }

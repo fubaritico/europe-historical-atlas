@@ -12,7 +12,8 @@ import type { BorderHand } from '@europe-historical-atlas/core/data/borderHands'
  * it, doubled by a thin casing line down the core; between vassals one thin black line, barely there; against
  * unclaimed ground the frontier's one brown stroke. **The author's ink and weight** (CARTO-665), as the atlas's
  * `borderStrokes.withInk`: the ink in the core, the casing at the other end of the lightness scale, every width times
- * the weight, opaque.
+ * the weight, opaque. **The author's opacity**, when he set one, in place of both (the dev, 2026-12-08: *"qu'on puisse
+ * définir l'opacité dans le style de la frontière"*).
  */
 
 /** A point on screen, in device pixels. */
@@ -86,9 +87,11 @@ export function paintBorder(
   const { points, hand, kind } = border
   const layerOpacity = ctx.globalAlpha
   const inked = hand.color !== null
+  // The author's opacity when he set one (the dev, 2026-12-08); else an inked line opaque, the rule's otherwise.
+  const opacityOf = (rule: number): number => hand.opacity ?? (inked ? 1 : rule)
   if (kind !== 'state') {
     const line = kind === 'vassal' ? display.vassal : display.frontier
-    ctx.globalAlpha = layerOpacity * (inked ? 1 : line.opacity)
+    ctx.globalAlpha = layerOpacity * opacityOf(line.opacity)
     ctx.setLineDash([])
     ctx.strokeStyle = hand.color ?? line.color
     ctx.lineWidth = line.width * hand.scale
@@ -99,7 +102,7 @@ export function paintBorder(
   const edgeColor = hand.color === null ? state.edgeColor : casingFor(hand.color)
   const edgeWidth = state.edgeWidth * hand.scale
   const coreWidth = state.coreWidth * hand.scale
-  ctx.globalAlpha = layerOpacity * (inked ? 1 : state.opacity)
+  ctx.globalAlpha = layerOpacity * opacityOf(state.opacity)
   ctx.setLineDash(dashOf(hand.pattern, edgeWidth))
   ctx.strokeStyle = edgeColor
   ctx.lineWidth = edgeWidth

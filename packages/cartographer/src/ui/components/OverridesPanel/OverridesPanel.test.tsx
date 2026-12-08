@@ -20,6 +20,34 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
  */
 
 /**
+ * Open a list of {Line}'s grid by its label and choose one of its options (the dev's mockup of 2026-12-08: the pattern
+ * and the weight are lists).
+ * @param user - the user
+ * @param label - the list's label, its trigger's name
+ * @param option - the option's name
+ * @param scope - where the list is, the screen or a dialogue
+ */
+async function choose(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+  option: string,
+  scope: Pick<typeof screen, 'getByRole'> = screen
+): Promise<void> {
+  await user.click(scope.getByRole('button', { name: label }))
+  await user.click(screen.getByRole('option', { name: option }))
+}
+
+/**
+ * The option a list of {Line}'s grid shows as chosen.
+ * @param label - the list's label
+ * @param scope - where the list is
+ * @returns its trigger's text
+ */
+function shown(label: string, scope: Pick<typeof screen, 'getByRole'> = screen): string {
+  return scope.getByRole('button', { name: label }).textContent ?? ''
+}
+
+/**
  * Mount the panel over a real store on the shared-border document, after dressing it.
  * @param dress - what to override before the store opens
  * @returns the store and a user
@@ -115,23 +143,19 @@ describe('OverridesPanel', () => {
       const { store, user } = mount(dressThree)
       // Two stretches, then the pair: the pair is the third.
       await user.click(screen.getByRole('button', { name: 'Edit Override 3' }))
-      const dialog = screen.getByRole('dialog', { name: 'Override 3' })
-      expect(
-        within(dialog).getByRole('button', { name: 'Dashed' }).getAttribute('aria-pressed')
-      ).toBe('true')
-      await user.click(within(dialog).getByRole('button', { name: 'Heavy' }))
+      const dialog = within(screen.getByRole('dialog', { name: 'Override 3' }))
+      expect(shown('Style', dialog)).toContain('Dashed')
+      await choose(user, 'Weight', 'Heavy', dialog)
       expect(store.getState().document.pairs[0]).toMatchObject({ hand: 'dashed', weight: 1.5 })
-      expect(
-        within(dialog).getByRole('button', { name: 'Heavy' }).getAttribute('aria-pressed')
-      ).toBe('true')
+      expect(shown('Weight', dialog)).toContain('Heavy')
     })
 
     it('keeps editing a stretch whose place in the list a dressing moved', async () => {
       const { store, user } = mount(dressThree)
       await user.click(screen.getByRole('button', { name: 'Edit Override 1' }))
-      const dialog = screen.getByRole('dialog')
-      await user.click(within(dialog).getByRole('button', { name: 'Heavy' }))
-      await user.click(within(dialog).getByRole('button', { name: 'Solid' }))
+      const dialog = within(screen.getByRole('dialog'))
+      await choose(user, 'Weight', 'Heavy', dialog)
+      await choose(user, 'Style', 'Solid', dialog)
       const run = store.getState().document.runs.find((each) => each.run.includes(0))
       expect(run).toMatchObject({ hand: 'solid', weight: 1.5 })
     })

@@ -1,4 +1,8 @@
-import { coveringRun, segmentKey } from '@europe-historical-atlas/core/data/borderOverrides'
+import {
+  coveringRun,
+  runCover,
+  segmentKey,
+} from '@europe-historical-atlas/core/data/borderOverrides'
 import { isRingOpen, ringSegments, segmentCount } from '@europe-historical-atlas/core/data/outlines'
 
 import type { Segment } from '@europe-historical-atlas/core/data/borderOverrides'
@@ -28,6 +32,10 @@ export interface LineSelection {
   color: string | null
   /** The weight every selected segment carries by a run override, `null` when none or not all alike (CARTO-665). */
   weight: number | null
+  /** The opacity every selected segment carries by a run override, `null` when none or not all alike (2026-12-08). */
+  opacity: number | null
+  /** Whether every selected segment is laid close up only by a run override, `null` when none or not all alike. */
+  closeUpOnly: boolean | null
 }
 
 /**
@@ -145,7 +153,16 @@ export function readLineSelection(
   selected: readonly number[]
 ): LineSelection {
   if (target === null)
-    return { segments: [], neighbour: null, hand: null, mixed: false, color: null, weight: null }
+    return {
+      segments: [],
+      neighbour: null,
+      hand: null,
+      mixed: false,
+      color: null,
+      weight: null,
+      opacity: null,
+      closeUpOnly: null,
+    }
   const segments = selectedSegments(doc, target, selected)
   const holders = holdersBySegment(doc, target)
   const others = (segment: Segment): string[] => [
@@ -157,7 +174,8 @@ export function readLineSelection(
   const neighbour = segments.every((segment) => own.has(segmentKey(segment[0], segment[1])))
     ? commonNeighbour(segments.map(others))
     : null
-  const dressings = segments.map((segment) => doc.runs[coveringRun(doc, segment[0], segment[1])])
+  const cover = runCover(doc)
+  const dressings = segments.map((segment) => doc.runs[coveringRun(cover, segment[0], segment[1])])
   const hands = new Set(dressings.map((run) => run?.hand ?? null))
   const [single] = hands
   const mixed = hands.size > 1
@@ -168,5 +186,7 @@ export function readLineSelection(
     mixed,
     color: alike(dressings.map((run) => run?.color ?? null)),
     weight: alike(dressings.map((run) => run?.weight ?? null)),
+    opacity: alike(dressings.map((run) => run?.opacity ?? null)),
+    closeUpOnly: alike(dressings.map((run) => run?.closeUpOnly ?? null)),
   }
 }

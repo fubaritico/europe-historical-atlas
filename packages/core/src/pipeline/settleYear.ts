@@ -30,9 +30,9 @@ import { yearOverlaps } from '../data/yearOverlaps'
 import { overlapsKey } from './bakedOverlaps'
 
 import type { BakedOverlaps } from './bakedOverlaps'
+import type { AtlasInk } from '../data/atlasBorders'
 import type { BorderPattern } from '../data/borderStyles'
 import type { UvPoint } from '../data/coastlineSource'
-import type { BorderInk } from '../data/derivedBorders'
 import type { HomageLevels } from '../data/homageLevels'
 import type { LandMask } from '../data/landMask'
 import type { OverlapHatch } from '../data/overlapHatches'
@@ -95,7 +95,7 @@ export interface SettledYear {
   /** The split level of each border group, keyed by its pair as `"a:b"`. */
   readonly levels: ReadonlyMap<string, number>
   /** The author's ink and weight of each border group that carries one, keyed by its pair as `"a:b"` (CARTO-665). */
-  readonly inks: ReadonlyMap<string, BorderInk>
+  readonly inks: ReadonlyMap<string, AtlasInk>
   /** Each tribe's ground, in its colour; empty for a year with no tribe. */
   readonly tribes: SettledTribe[]
   /**

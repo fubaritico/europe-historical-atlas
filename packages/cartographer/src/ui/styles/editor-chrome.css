@@ -237,7 +237,12 @@
   background: var(--panel);
 }
 
-.polities__action {
+/*
+ * A bar's button — the design's 26 × 24 `icon-btn` box, the glyph on whole pixels — shared by {Polities}' add and
+ * delete and by the copy and paste of a line's style (the dev, 2026-12-08: « pareil que le bouton Ajouter … du panneau
+ * Entité politique »). Greyed either natively (`disabled`) or by `aria-disabled`, which keeps a click to say why.
+ */
+.bar-action {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,21 +254,22 @@
   color: var(--ink-dim);
 }
 
-.polities__action:hover:not(:disabled) {
+.bar-action:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--raised);
   color: var(--ink);
 }
 
-.polities__action:focus-visible {
+.bar-action:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-.polities__action:disabled {
+.bar-action:disabled,
+.bar-action[aria-disabled='true'] {
   color: var(--ink-off);
 }
 
-.polities__action > svg {
+.bar-action > svg {
   flex: 0 0 auto;
 }
 
@@ -1887,7 +1893,7 @@
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
-/* {Line}: the selected stretch's style — what it is, where a choice applies, and the patterns. */
+/* {Line}: the selected stretch's style — what it is, and where a choice applies. */
 .panel__hint,
 .line-panel__what {
   margin: 0;
@@ -1900,29 +1906,30 @@
   color: var(--ink);
 }
 
-.line-panel__scope,
-.line-panel__patterns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 10px 6px;
+/* « Sélection »: the two scopes side by side, one segmented control across the width (the dev's mockup, 2026-12-08). */
+.line-panel__scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .line-panel__choice {
-  height: 22px;
+  height: 21px;
   padding: 0 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--ink-off);
   background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 11.5px;
 }
 
+.line-panel__choice + .line-panel__choice {
+  border-left: 0;
+}
+
 .line-panel__choice:hover:not([aria-disabled='true']) {
   background: var(--hover);
 }
 
-.line-panel__choice[aria-pressed='true'],
 .line-panel__choice[aria-checked='true'] {
   border-color: var(--ink-off);
   background: var(--raised);
@@ -1999,12 +2006,9 @@
   color: var(--warn);
 }
 
-/*
- * The row's buttons and {Line}'s copy and paste: the bar's pixel glyphs at their native 18 px, in the secondary ink, the
- * primary on hover; paste greyed until a style is copied.
- */
-.override-row__action,
-.style-clipboard__button {
+/* The row's own buttons — the pencil and the bin: the bar's pixel glyphs at their native 18 px, in the secondary ink, the
+ * primary on hover. */
+.override-row__action {
   display: grid;
   place-items: center;
   width: 18px;
@@ -2016,27 +2020,125 @@
   cursor: pointer;
 }
 
-.override-row__action:hover,
-.style-clipboard__button:hover:not([aria-disabled='true']) {
+.override-row__action:hover {
   color: var(--ink);
 }
 
-.style-clipboard__button[aria-disabled='true'] {
-  color: var(--ink-off);
-  cursor: default;
-}
-
-.override-row__action:focus-visible,
-.style-clipboard__button:focus-visible {
+.override-row__action:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 0;
 }
 
-/* {Line}'s copy and paste, on a line of their own above the pattern. */
-.line-panel__clipboard {
+/*
+ * {Line}'s and the edit dialogue's fields, as the dev's mockup of 2026-12-08: sections parted by a hairline inset from
+ * the sides — the scope, the colour, a grid of labelled rows (weight, pattern, opacity), the actions. Sizes read off his
+ * capture at 50 %: controls 21 px high, a label column of 60, 8 between two rows of the grid, 10 around a hairline.
+ */
+.line-style__section {
   display: flex;
-  gap: 4px;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 10px;
+  padding: 8px 0 10px;
+}
+
+.line-style__section + .line-style__section {
+  border-top: 1px solid var(--line);
+}
+
+.line-style__label {
+  color: var(--ink-dim);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.line-style__grid {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 8px 6px;
+  align-items: center;
+}
+
+/*
+ * The colour, as the mockup: its label above, then the swatch, the hex taking all the room left, and the field's copy and
+ * paste — the whole width of the section. The form's colour field (above) is a grid with an 88px label column pushed
+ * right; here it is undone (the dev, 2026-12-08: « c'est ferré vers la droite »).
+ */
+.line-style__section .ui-color-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: 6px;
+  inline-size: 100%;
+}
+
+.line-style__section .ui-color-field__label {
+  font-size: 12px;
+  text-align: left;
+}
+
+.line-style__section .ui-color-picker__hex-field {
+  flex: 1 1 auto;
+}
+
+/*
+ * The grid's lists on one line: the chosen option cut by an ellipsis rather than wrapped onto two (the dev, 2026-12-08:
+ * « De près (niveau 2 et plus) » broke the row's height). The trigger takes the column, its text shrinks before the caret.
+ */
+.line-style__grid .ui-dropdown {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.line-style__grid .ui-dropdown__control {
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+.line-style__grid .ui-dropdown__trigger-content {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The opacity: the {Layers} slider, then its number in percent, on one line — 12px apart, the slider's thumb running
+ * half its size past the track at 100 % (the dev: « ils se touchent »).
+ */
+.line-style__opacity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.line-style__opacity > :first-child {
+  flex: 1 1 auto;
+}
+
+.line-style__number {
+  flex: 0 0 52px;
+  width: 52px;
+}
+
+.line-style__unit {
+  color: var(--ink-dim);
+  font-size: 11.5px;
+}
+
+/* « Actions »: its label on the left, the copy and paste of the whole style on the right. */
+.line-style__actions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.line-style__clipboard {
+  display: flex;
+  gap: 2px;
 }
 
 /* The edit dialog: {Line}'s fields, in a card as wide as the panel's. */

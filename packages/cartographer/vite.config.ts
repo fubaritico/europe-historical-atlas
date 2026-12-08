@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import svgr from 'vite-plugin-svgr'
 
 import { YEAR_BAKE_ROUTE } from './src/devServer/bakeRoute.ts'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './src/devServer/cmsRoutes.ts'
@@ -372,6 +373,8 @@ function addTerritoriesToTheCms(): Plugin {
 export default defineConfig({
   plugins: [
     react(),
+    // An icon is a .svg file, imported as a component by `?react` (the dev, 2026-12-08).
+    svgr(),
     saveYearsFromTheEditor(),
     generateTheTexture(),
     refusalJournalPlugin(),

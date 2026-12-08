@@ -69,6 +69,8 @@ const YES_NO = all<'yes' | 'no'>({ yes: true, no: true })
  * a defect reaches, and visibly. Keyed by catalogue, message and argument.
  */
 const CLOSED: Readonly<Record<string, readonly string[]>> = {
+  // Where the atlas lays a dressing: close up only, or at every level (2026-12-08).
+  'BORDER_MESSAGES.reachName.reach': all<'close' | 'all'>({ close: true, all: true }),
   'MAP_CHECK_MESSAGES.dateFields.fields': all<'both' | DateField>({
     both: true,
     existsFrom: true,
@@ -250,6 +252,8 @@ const OPEN = new Set([
   'BORDER_MESSAGES.colourName.colour',
   'BORDER_MESSAGES.weightButton.weight',
   'BORDER_MESSAGES.weightName.weight',
+  // An opacity is any whole percent (2026-12-08).
+  'BORDER_MESSAGES.opacityName.opacity',
   'POLITY_MESSAGES.rankName.rank',
   'POLITY_MESSAGES.statusName.status',
   'TOOL_MESSAGES.keyName.key',

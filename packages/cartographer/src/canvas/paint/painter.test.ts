@@ -1000,8 +1000,22 @@ describe('painter — borders', () => {
     [300, 150],
   ]
   const { state, vassal, frontier } = STYLE.borders
-  const SOLID = { pattern: 'solid', cased: true, weight: 1, color: null, scale: 1 } as const
-  const DOTTED = { pattern: 'dotted', cased: true, weight: 1, color: null, scale: 1 } as const
+  const SOLID = {
+    pattern: 'solid',
+    cased: true,
+    weight: 1,
+    color: null,
+    scale: 1,
+    opacity: null,
+  } as const
+  const DOTTED = {
+    pattern: 'dotted',
+    cased: true,
+    weight: 1,
+    color: null,
+    scale: 1,
+    opacity: null,
+  } as const
   const border = (
     kind: BorderKind,
     hand: BorderHand = SOLID,
@@ -1088,6 +1102,23 @@ describe('painter — borders', () => {
       expect(strokes[0]?.globalAlpha).toBeCloseTo(1)
     })
 
+    // The dev, 2026-12-08: the opacity the author set, in place of opaque or the rule's.
+    it('draws a border at the opacity its author set, inked or not', () => {
+      const { ctx, calls } = recordingContext()
+      const faint = { ...SOLID, color: '#aa2200', opacity: 0.4 }
+      const plain = { ...SOLID, opacity: 0.7 }
+      paintCanvas(
+        ctx,
+        SIZE,
+        scene({ borders: [border('state', faint), border('vassal', plain)] }),
+        STYLE
+      )
+      const alphas = strokesOf(calls).map((call) => call.globalAlpha)
+      expect(alphas[0]).toBeCloseTo(0.4)
+      expect(alphas[1]).toBeCloseTo(0.4)
+      expect(alphas[2]).toBeCloseTo(0.7)
+    })
+
     it('dashes a border between states whose hand is dotted, then clears the dash for what follows', () => {
       const { ctx, calls } = recordingContext()
       paintCanvas(ctx, SIZE, scene({ borders: [border('state', DOTTED)] }), STYLE)
@@ -1100,7 +1131,14 @@ describe('painter — borders', () => {
 
     it('draws a lighter hand at the style’s widths, its weight no longer read', () => {
       const { ctx, calls } = recordingContext()
-      const hand = { pattern: 'solid', cased: true, weight: 0.5, color: null, scale: 1 } as const
+      const hand = {
+        pattern: 'solid',
+        cased: true,
+        weight: 0.5,
+        color: null,
+        scale: 1,
+        opacity: null,
+      } as const
       paintCanvas(ctx, SIZE, scene({ borders: [border('state', hand)] }), STYLE)
       expect(strokesOf(calls).map((call) => call.lineWidth)).toEqual([
         state.edgeWidth,
@@ -1112,7 +1150,14 @@ describe('painter — borders', () => {
   describe('managed errors', () => {
     it('draws nothing for a coast, whose line the coastline already is', () => {
       const { ctx, calls } = recordingContext()
-      const hand = { pattern: 'none', cased: false, weight: 1, color: null, scale: 1 } as const
+      const hand = {
+        pattern: 'none',
+        cased: false,
+        weight: 1,
+        color: null,
+        scale: 1,
+        opacity: null,
+      } as const
       paintCanvas(
         ctx,
         SIZE,
@@ -1143,7 +1188,14 @@ describe('painter — borders', () => {
 
     it('doubles a contested hand with a casing line a third of the core down its middle', () => {
       const { ctx, calls } = recordingContext()
-      const hand = { pattern: 'double', cased: true, weight: 1, color: null, scale: 1 } as const
+      const hand = {
+        pattern: 'double',
+        cased: true,
+        weight: 1,
+        color: null,
+        scale: 1,
+        opacity: null,
+      } as const
       paintCanvas(ctx, SIZE, scene({ borders: [border('state', hand)] }), STYLE)
       expect(strokesOf(calls).at(-1)?.lineWidth).toBeCloseTo(state.coreWidth / 3)
       expect(strokesOf(calls)).toHaveLength(3)
@@ -1163,7 +1215,14 @@ describe('painter — layers', () => {
     [100, 100],
     [200, 100],
   ]
-  const hand = { pattern: 'solid', cased: false, weight: 1, color: null, scale: 1 } as const
+  const hand = {
+    pattern: 'solid',
+    cased: false,
+    weight: 1,
+    color: null,
+    scale: 1,
+    opacity: null,
+  } as const
   const FRONTIER = STYLE.borders.frontier.color
 
   describe('happy path', () => {
@@ -1270,7 +1329,14 @@ describe('paintCanvas — a tribe’s fade', () => {
           borders: [
             {
               points: SQUARE,
-              hand: { pattern: 'solid', cased: true, weight: 1, color: null, scale: 1 } as const,
+              hand: {
+                pattern: 'solid',
+                cased: true,
+                weight: 1,
+                color: null,
+                scale: 1,
+                opacity: null,
+              } as const,
               kind: 'state' as const,
               layer: 'borders' as const,
             },

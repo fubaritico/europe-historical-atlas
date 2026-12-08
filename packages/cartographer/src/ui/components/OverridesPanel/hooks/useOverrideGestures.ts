@@ -53,7 +53,13 @@ export function useOverrideGestures(
       dress(row, { color: ink }, border('colourName', { colour: ink ?? 'auto' }), title)
     },
     onCopy: (row) => {
-      copyLineStyle({ hand: row.hand, color: row.color, weight: row.weight })
+      copyLineStyle({
+        hand: row.hand,
+        color: row.color,
+        weight: row.weight,
+        opacity: row.opacity,
+        closeUpOnly: row.closeUpOnly,
+      })
     },
     onPaste: (row, title) => {
       // The button is greyed and says why while nothing is kept (`StyleClipboard`); this guard only types it.

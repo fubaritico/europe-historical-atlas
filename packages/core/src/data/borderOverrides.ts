@@ -12,9 +12,13 @@ export type BorderPatch = Partial<{
   color: string | null
   /** The multiplier of the rule's width. */
   weight: number | null
+  /** How opaque the stroke is, from `0` to `1`. */
+  opacity: number | null
+  /** Whether the atlas lays it close up only. */
+  closeUpOnly: boolean | null
 }>
 
-/** The three fields a patch sets, as an override holds them. */
+/** The fields a patch sets, as an override holds them. */
 interface Dressing {
   /** The pattern. */
   hand: string | null
@@ -22,24 +26,42 @@ interface Dressing {
   color: string | null
   /** The weight. */
   weight: number | null
+  /** The opacity. */
+  opacity: number | null
+  /** Whether the atlas lays it close up only. */
+  closeUpOnly: boolean | null
 }
 
 /**
- * Whether an override says anything about the stroke — a pattern, an ink or a weight (CARTO-665).
+ * Whether an override says anything about the stroke — a pattern, an ink, a weight or an opacity (CARTO-665).
  * @param dress - the override
- * @returns `true` when one of the three is set
+ * @returns `true` when one of them is set
  */
 export function dresses(dress: BorderDress): boolean {
-  return dress.hand !== null || (dress.color ?? null) !== null || (dress.weight ?? null) !== null
+  return (
+    dress.hand !== null ||
+    (dress.color ?? null) !== null ||
+    (dress.weight ?? null) !== null ||
+    (dress.opacity ?? null) !== null ||
+    dress.closeUpOnly === true
+  )
 }
 
 /**
  * The dressing an override holds, absent fields read as unset — a file written before CARTO-665 holds no ink.
  * @param dress - the override, or none
- * @returns its three fields
+ * @returns its fields
  */
 function dressingOf(dress: BorderDress | undefined): Dressing {
-  return { hand: dress?.hand ?? null, color: dress?.color ?? null, weight: dress?.weight ?? null }
+  if (dress === undefined)
+    return { hand: null, color: null, weight: null, opacity: null, closeUpOnly: null }
+  return {
+    hand: dress.hand,
+    color: dress.color ?? null,
+    weight: dress.weight ?? null,
+    opacity: dress.opacity ?? null,
+    closeUpOnly: dress.closeUpOnly ?? null,
+  }
 }
 
 /**
@@ -48,11 +70,15 @@ function dressingOf(dress: BorderDress | undefined): Dressing {
  * @param dressing - the three fields
  * @returns the fields to store
  */
-function stored(dressing: Dressing): Pick<BorderDress, 'hand' | 'color' | 'weight'> {
+function stored(
+  dressing: Dressing
+): Pick<BorderDress, 'hand' | 'color' | 'weight' | 'opacity' | 'closeUpOnly'> {
   return {
     hand: dressing.hand,
     ...(dressing.color === null ? {} : { color: dressing.color }),
     ...(dressing.weight === null ? {} : { weight: dressing.weight }),
+    ...(dressing.opacity === null ? {} : { opacity: dressing.opacity }),
+    ...(dressing.closeUpOnly === true ? { closeUpOnly: true } : {}),
   }
 }
 
@@ -67,6 +93,8 @@ function patched(dressing: Dressing, patch: BorderPatch): Dressing {
     hand: patch.hand === undefined ? dressing.hand : patch.hand,
     color: patch.color === undefined ? dressing.color : patch.color,
     weight: patch.weight === undefined ? dressing.weight : patch.weight,
+    opacity: patch.opacity === undefined ? dressing.opacity : patch.opacity,
+    closeUpOnly: patch.closeUpOnly === undefined ? dressing.closeUpOnly : patch.closeUpOnly,
   }
 }
 
@@ -108,20 +136,33 @@ function keysOf(run: readonly number[]): string[] {
   return keys
 }
 
+/** Which run override covers each dressed segment, by {@link segmentKey} — built once, read per segment. */
+export type RunCover = ReadonlyMap<string, number>
+
+/**
+ * Index every segment the run overrides dress, the **last** override listed winning, so a later style wins over an
+ * earlier one. Built once per reading: scanning every override for every segment made the derivation grow with the
+ * number of dressed segments — 1.3 s a gesture on the 1400 once 62 stretches were pasted (2026-12-08).
+ * @param doc - the document, as it stands; an index outlives no edit of `doc.runs`
+ * @returns each dressed segment's override index in `doc.runs`
+ */
+export function runCover(doc: YearDocument): RunCover {
+  const cover = new Map<string, number>()
+  doc.runs.forEach((override, index) => {
+    for (const key of keysOf(override.run)) cover.set(key, index)
+  })
+  return cover
+}
+
 /**
  * Which run override covers a segment — the **last** one listed, so a later style wins over an earlier one.
- * @param doc - the document
+ * @param cover - the document's index, from {@link runCover}
  * @param a - one end
  * @param b - the other
  * @returns the override's index in `doc.runs`, or `-1`
  */
-export function coveringRun(doc: YearDocument, a: number, b: number): number {
-  const key = segmentKey(a, b)
-  for (let index = doc.runs.length - 1; index >= 0; index -= 1) {
-    const override = doc.runs[index]
-    if (override !== undefined && keysOf(override.run).includes(key)) return index
-  }
-  return -1
+export function coveringRun(cover: RunCover, a: number, b: number): number {
+  return cover.get(segmentKey(a, b)) ?? -1
 }
 
 /**
@@ -227,7 +268,7 @@ function withoutSegments(doc: YearDocument, keys: ReadonlySet<string>): void {
 }
 
 /**
- * Dress some segments — a pattern, an ink, a weight, or `null` to give one back — as one stretch override each chain
+ * Dress some segments — a pattern, an ink, a weight, an opacity, a reach, or `null` to give one back — as one stretch override each chain
  * of segments that end up dressed alike.
  *
  * **What was there keeps the rest of itself**: a segment already dressed by an older run is taken out of it, the older
@@ -245,6 +286,7 @@ export function dressSegments(
 ): boolean {
   const runs = chainSegments(segments)
   if (runs.length === 0) return false
+  const cover = runCover(doc)
   // Each chosen segment's dressing once patched, read before the older runs give it up.
   const byDressing = new Map<string, { dressing: Dressing; segments: Segment[] }>()
   for (const run of runs)
@@ -252,7 +294,7 @@ export function dressSegments(
       const a = run[at]
       const b = run[at + 1]
       if (a === undefined || b === undefined) continue
-      const dressing = patched(dressingOf(doc.runs[coveringRun(doc, a, b)]), patch)
+      const dressing = patched(dressingOf(doc.runs[coveringRun(cover, a, b)]), patch)
       const key = JSON.stringify(dressing)
       const group = byDressing.get(key) ?? { dressing, segments: [] }
       group.segments.push([a, b])
@@ -268,7 +310,8 @@ export function dressSegments(
 }
 
 /**
- * Dress the whole limit between two polities — a pattern, an ink, a weight, or `null` to give one back.
+ * Dress the whole limit between two polities — a pattern, an ink, a weight, an opacity, a reach, or `null` to give one
+ * back.
  *
  * A pair entry also states what the limit **is** (`type`); clearing its dressing keeps that fact, and an entry
  * left with nothing at all is removed.
@@ -302,7 +345,13 @@ export function dressPair(
     if (dresses(fresh)) doc.pairs.push(fresh)
     return true
   }
-  const { color: _color, weight: _weight, ...rest } = existing
+  const {
+    color: _color,
+    weight: _weight,
+    opacity: _opacity,
+    closeUpOnly: _closeUpOnly,
+    ...rest
+  } = existing
   const updated = { ...rest, ...stored(dressing) }
   const empty =
     !dresses(updated) &&

@@ -21,6 +21,10 @@ export interface OverrideDialogProps {
   onColor: (color: string | null) => void
   /** A weight was chosen, `null` for *Auto*. */
   onWeight: (weight: number | null) => void
+  /** An opacity was laid, `null` for the rule's (2026-12-08). */
+  onOpacity: (opacity: number | null) => void
+  /** Where the atlas lays it was chosen (2026-12-08). */
+  onCloseUpOnly: (closeUpOnly: boolean | null) => void
   /** The style copied, `null` while none is. */
   copied: CopiedLineStyle | null
   /** Copy was pressed: keep the style in force. */
@@ -33,7 +37,7 @@ export interface OverrideDialogProps {
 
 /**
  * The edit dialog of `{Overrides}`, opened by a row's pencil (the dev, 2026-12-07: *"au click sur le crayon on peut
- * éditer dans une modal, qui a le même contenu que le panneau style"*): the override's pattern, ink and weight, the
+ * éditer dans une modal, qui a le même contenu que le panneau style"*): the override's pattern, ink, weight, opacity and reach, the
  * fields of `{Line}` itself. Each choice is applied at once, as in `{Line}`, one undoable step each; the cross closes.
  * @param props - what is edited and the callbacks
  * @param props.title - what is edited, in words — its title; `null` while the dialog is closed
@@ -41,6 +45,8 @@ export interface OverrideDialogProps {
  * @param props.onHand - a pattern was chosen, `null` for *Auto*
  * @param props.onColor - an ink was chosen, `null` for *automatic*
  * @param props.onWeight - a weight was chosen, `null` for *Auto*
+ * @param props.onOpacity - an opacity was laid, `null` for the rule's
+ * @param props.onCloseUpOnly - where the atlas lays it was chosen, `null` at every level
  * @param props.onClose - the dialog was closed
  * @param props.copied - the style copied, `null` while none is
  * @param props.onCopy - copy was pressed: keep the style in force
@@ -53,6 +59,8 @@ export function OverrideDialog({
   onHand,
   onColor,
   onWeight,
+  onOpacity,
+  onCloseUpOnly,
   onClose,
   copied,
   onCopy,
@@ -76,9 +84,13 @@ export function OverrideDialog({
               mixed={dressing.mixed}
               color={dressing.color}
               weight={dressing.weight}
+              opacity={dressing.opacity}
+              closeUpOnly={dressing.closeUpOnly}
               onHand={onHand}
               onColor={onColor}
               onWeight={onWeight}
+              onOpacity={onOpacity}
+              onCloseUpOnly={onCloseUpOnly}
               copied={copied}
               onCopy={onCopy}
               onStyle={onStyle}

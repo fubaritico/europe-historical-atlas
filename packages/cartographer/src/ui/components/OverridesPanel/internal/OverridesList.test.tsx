@@ -14,6 +14,8 @@ const DOTTED: OverrideRow = {
   hand: 'dotted',
   color: null,
   weight: null,
+  opacity: null,
+  closeUpOnly: null,
   label: '32 segments · Royaume de France – Royaume de Bourgogne',
   between: 'Royaume de France – Royaume de Bourgogne',
   shownColor: '#f3e7cd',

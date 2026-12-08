@@ -217,8 +217,32 @@ describe('exactBordersOf', () => {
       const plain = exactBordersOf(authored(sideBySide()), bbox, seaAround(sideBySide()))
 
       expect(patterns.get('0:0')).toBe('solid')
-      expect(inks.get('0:0')).toEqual({ color: '#aa2200', weight: 1.5 })
+      expect(inks.get('0:0')).toEqual({
+        color: '#aa2200',
+        weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
+        closePattern: null,
+      })
       expect(plain.inks.size).toBe(0)
+    })
+
+    // The dev, 2026-12-08: a dressing laid close up only keeps the rule's pattern afar.
+    it('files the rule’s pattern for afar and the author’s for close up when laid close up only', () => {
+      const doc = sideBySide()
+      doc.runs.push({
+        run: [1, 2],
+        hand: 'dashed',
+        color: '#aa2200',
+        closeUpOnly: true,
+        source: null,
+        note: null,
+      })
+
+      const { patterns, inks } = exactBordersOf(authored(doc), bbox, seaAround(doc))
+
+      expect(patterns.get('0:0')).toBe('solid')
+      expect(inks.get('0:0')).toMatchObject({ closeUpOnly: true, closePattern: 'dashed' })
     })
 
     it('dresses a pair in its pair override', () => {
@@ -404,6 +428,20 @@ describe('exactBordersOf', () => {
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('ink'))
     })
+
+    // Review of 2026-12-08: an opacity or a reach alone is a dressing too, and the frontier draws neither.
+    it.each([{ opacity: 0.5 }, { closeUpOnly: true }])(
+      'says so once when a frontier carries only %o',
+      (dressing) => {
+        const warn = vi.fn()
+        const doc = alone()
+        doc.runs.push({ run: [0, 1, 2, 3, 0], hand: null, ...dressing, source: null, note: null })
+
+        exactBordersOf(authored(doc), bbox, uniformMask(true), warn)
+
+        expect(warn).toHaveBeenCalledTimes(1)
+      }
+    )
 
     it('says nothing when no frontier was dressed', () => {
       const warn = vi.fn()

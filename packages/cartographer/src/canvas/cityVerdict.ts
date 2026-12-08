@@ -333,6 +333,25 @@ export function cityVerdicts(
 }
 
 /**
+ * What a city's verdict reads of the map — the points, the outlines and the registry, never how a border is dressed —
+ * as one value two states of the map are compared by. A gesture that only inks, weighs or patterns a border, or recolours
+ * a polity, moves the version and leaves this unchanged, so neither the canvas nor `{Cities}` judges ten thousand cities again for it (the
+ * dev, 2026-12-08: every gesture over a second on the 1400, `{Cities}` alone taking 1.75 s).
+ * @param document - the year open
+ * @returns the value, equal for two states a verdict cannot tell apart
+ */
+export function verdictGround(document: YearDocument): string {
+  const rings = document.claims.map(
+    (claim) => `${claim.polity}:${claim.rings.map((ring) => ring.join(',')).join(';')}`
+  )
+  // A polity's colour is left out: a dot is painted with its holder's colour at drawing time, never judged by it.
+  const registry = JSON.stringify(document.polities, (key, value: unknown) =>
+    key === 'colour' ? undefined : value
+  )
+  return `${document.anchors.flat().join(',')}|${rings.join('|')}|${registry}`
+}
+
+/**
  * The polity whose colour fills a city's dot (the dev, 2026-11-16: *"well placed, it has the colour of the country it
  * is in"*). At the right place, the polity under it. Elsewhere, the one that holds it — by its chain, the first title
  * from the holder up that the map has drawn; without a chain, the sources' holder — so a dot of one colour on

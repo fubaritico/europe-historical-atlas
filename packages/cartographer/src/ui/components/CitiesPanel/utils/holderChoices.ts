@@ -56,14 +56,24 @@ export interface HolderChoices {
 
 /**
  * The row of the map a city's holder is, by the rule of the verdict (`core/data/territoryMatch`): Wikidata when both
- * carry an id, the CMS territory's number otherwise (CARTO-591).
+ * carry an id, the CMS territory's number otherwise (CARTO-591). **Each holder looked for once**: the answer reads only
+ * the holder's two ids, and ten thousand cities share a few hundred holders — walking the 753 rows of the 1400 for each
+ * city took 0.6 s at every gesture (2026-12-08).
  * @param rows - the map's polities
- * @param holder - the city's holder
- * @returns the first row that is it, or `undefined`
+ * @returns the lookup: the first row that is a holder, or `undefined`
  */
-function rowOf(rows: readonly PolityRow[], holder: CityHolder | null): PolityRow | undefined {
-  if (holder === null || territoryKey(holder) === null) return undefined
-  return rows.find((row) => territoryKey(row) !== null && sameTerritory(row, holder))
+function rowFinder(
+  rows: readonly PolityRow[]
+): (holder: CityHolder | null) => PolityRow | undefined {
+  const found = new Map<string, PolityRow | undefined>()
+  return (holder) => {
+    if (holder === null || territoryKey(holder) === null) return undefined
+    const key = `${holder.wikidata ?? ''}|${String(holder.territory ?? '')}`
+    if (found.has(key)) return found.get(key)
+    const row = rows.find((each) => territoryKey(each) !== null && sameTerritory(each, holder))
+    found.set(key, row)
+    return row
+  }
 }
 
 /**
@@ -81,8 +91,9 @@ export function holderChoices(
   const onRow = new Map<string, number>()
   const offCounts = new Map<string, number>()
   const names = new Map<string, CityHolder>()
+  const rowOf = rowFinder(rows)
   for (const city of cities) {
-    const row = rowOf(rows, city.holder)
+    const row = rowOf(city.holder)
     if (row !== undefined) {
       onRow.set(row.id, (onRow.get(row.id) ?? 0) + 1)
       continue
@@ -112,7 +123,7 @@ export function holderChoices(
     noHolder: offCounts.get(NO_HOLDER) ?? 0,
     keys: new Set([...mapKeys, ...offMap.map(({ key }) => key), NO_HOLDER]),
     boxOf: (holder) => {
-      const row = rowOf(rows, holder)
+      const row = rowOf(holder)
       return (row === undefined ? null : territoryKey(row)) ?? holderKey(holder)
     },
   }

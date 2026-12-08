@@ -51,7 +51,7 @@ export function StyleClipboard({
     <>
       <button
         type="button"
-        className="style-clipboard__button"
+        className="bar-action"
         aria-label={copyLabel}
         title={copyLabel}
         onClick={onCopy}
@@ -60,7 +60,7 @@ export function StyleClipboard({
       </button>
       <button
         type="button"
-        className="style-clipboard__button"
+        className="bar-action"
         aria-label={pasteLabel}
         aria-disabled={!canPaste}
         title={canPaste ? pasteLabel : nothingToPaste}

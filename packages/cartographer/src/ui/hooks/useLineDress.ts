@@ -25,6 +25,10 @@ export interface LineDress {
   onColor: (color: string | null) => void
   /** Dress with a weight, `null` for *Auto* (CARTO-665). */
   onWeight: (weight: number | null) => void
+  /** Dress with an opacity from `0` to `1`, `null` for the rule's (2026-12-08). */
+  onOpacity: (opacity: number | null) => void
+  /** Lay it close up only, `null` at every level (2026-12-08). */
+  onCloseUpOnly: (closeUpOnly: boolean | null) => void
   /** Lay a copied style — pattern, ink and weight at once — as one undoable step (the dev, 2026-12-07). */
   onStyle: (style: CopiedLineStyle) => void
 }
@@ -61,6 +65,17 @@ export function useLineDress(store: CartographerStoreHook, target: LineTarget): 
     },
     onWeight: (weight) => {
       dress({ weight }, border('weightName', { weight: weightKey(weight) }))
+    },
+    onOpacity: (opacity) => {
+      dress(
+        { opacity },
+        border('opacityName', {
+          opacity: opacity === null ? 'auto' : String(Math.round(opacity * 100)),
+        })
+      )
+    },
+    onCloseUpOnly: (closeUpOnly) => {
+      dress({ closeUpOnly }, border('reachName', { reach: closeUpOnly === true ? 'close' : 'all' }))
     },
     onStyle: (style) => {
       dress({ ...style }, border('pastedStyle'))

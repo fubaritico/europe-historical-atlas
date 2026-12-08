@@ -26,7 +26,7 @@ const SHARED: DerivedBorder = {
   relation: 'sovereign',
   degree: 0,
   hand: null,
-  ink: { color: null, weight: null },
+  ink: { color: null, weight: null, opacity: null, closeUpOnly: null },
   dressedBy: 'rule',
 }
 
@@ -36,7 +36,7 @@ const COAST: DerivedBorder = {
   relation: 'coastline',
   degree: 0,
   hand: null,
-  ink: { color: null, weight: null },
+  ink: { color: null, weight: null, opacity: null, closeUpOnly: null },
   dressedBy: 'rule',
 }
 

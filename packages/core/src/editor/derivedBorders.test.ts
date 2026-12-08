@@ -369,7 +369,7 @@ describe('deriveBorders', () => {
       doc.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
       const shared = deriveBorders(doc).find((border) => border.between.length === 2)
       expect(shared?.hand).toBe('dashed')
-      expect(shared?.ink).toEqual({ color: '#aa2200', weight: 2 })
+      expect(shared?.ink).toEqual({ color: '#aa2200', weight: 2, opacity: null, closeUpOnly: null })
       expect(shared?.dressedBy).toBe('run')
     })
 
@@ -385,7 +385,7 @@ describe('deriveBorders', () => {
       })
       const shared = deriveBorders(doc).find((border) => border.between.length === 2)
       expect(shared?.hand).toBeNull()
-      expect(shared?.ink).toEqual({ color: null, weight: 0.5 })
+      expect(shared?.ink).toEqual({ color: null, weight: 0.5, opacity: null, closeUpOnly: null })
       expect(shared?.dressedBy).toBe('pair')
     })
 

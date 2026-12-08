@@ -8,5 +8,7 @@
   "weightName": "{weight, select, auto {épaisseur auto} thin {fin} normal {normal} heavy {épais} veryHeavy {très épais} other {×{weight}}}",
   "weightButton": "{weight, select, auto {Auto} thin {Fin} normal {Normal} heavy {Épais} veryHeavy {Très épais} other {×{weight}}}",
   "colourName": "{colour, select, auto {couleur auto} other {couleur {colour}}}",
+  "opacityName": "{opacity, select, auto {opacité auto} other {opacité {opacity} %}}",
+  "reachName": "{reach, select, close {de près seulement} all {à tous les niveaux} other {{reach}}}",
   "pastedStyle": "style collé"
 }

@@ -16,8 +16,8 @@ import { createLevelledBorderLayer, splitBordersByLevel } from './levelledBorder
 
 import type { DevState } from '../../../tunables/devState'
 import type { LayerContext } from '../../layers/layerContext'
+import type { AtlasInk } from '@europe-historical-atlas/core/data/atlasBorders'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
-import type { BorderInk } from '@europe-historical-atlas/core/data/derivedBorders'
 
 /**
  * Draw order of the political line work. It only matters once `borderOnTop` switches depth testing off:
@@ -69,7 +69,7 @@ export function patternForPair(
 export function inkForPair(
   context: LayerContext,
   pair: readonly [number, number]
-): BorderInk | null {
+): AtlasInk | null {
   return context.sources.borderInks?.get(pairKey(pair)) ?? null
 }
 
