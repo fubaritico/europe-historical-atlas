@@ -6,6 +6,7 @@ import {
   coveringRun,
   dressPair,
   dressSegments,
+  runCover,
 } from '../data/borderOverrides'
 
 import { sharedBorderDocument } from './documentFixtures'
@@ -89,7 +90,7 @@ describe('dressSegments, dressPair, clearOverride', () => {
       const doc = sharedBorderDocument()
       expect(dressSegments(doc, [[1, 2]], { hand: 'dotted' })).toBe(true)
       expect(doc.runs).toEqual([{ run: [1, 2], hand: 'dotted', source: null, note: null }])
-      expect(coveringRun(doc, 2, 1)).toBe(0)
+      expect(coveringRun(runCover(doc), 2, 1)).toBe(0)
     })
 
     it('dresses a whole limit between two polities', () => {
@@ -120,7 +121,7 @@ describe('dressSegments, dressPair, clearOverride', () => {
         { hand: 'dashed' }
       )
       dressSegments(doc, [[1, 2]], { hand: 'double' })
-      const hands = (a: number, b: number) => doc.runs[coveringRun(doc, a, b)]?.hand
+      const hands = (a: number, b: number) => doc.runs[coveringRun(runCover(doc), a, b)]?.hand
       expect([hands(0, 1), hands(1, 2), hands(2, 3)]).toEqual(['dashed', 'double', 'dashed'])
     })
 
@@ -135,8 +136,8 @@ describe('dressSegments, dressPair, clearOverride', () => {
         { hand: 'dashed' }
       )
       dressSegments(doc, [[1, 2]], { hand: null })
-      expect(coveringRun(doc, 1, 2)).toBe(-1)
-      expect(coveringRun(doc, 0, 1)).toBeGreaterThanOrEqual(0)
+      expect(coveringRun(runCover(doc), 1, 2)).toBe(-1)
+      expect(coveringRun(runCover(doc), 0, 1)).toBeGreaterThanOrEqual(0)
     })
 
     it('replaces a pair’s hand, and keeps the fact it states', () => {
@@ -201,13 +202,42 @@ describe('dressSegments, dressPair, clearOverride', () => {
         { weight: 2 }
       )
       const dressed = (a: number, b: number) => {
-        const run = doc.runs[coveringRun(doc, a, b)]
+        const run = doc.runs[coveringRun(runCover(doc), a, b)]
         return run && { hand: run.hand, weight: run.weight }
       }
       expect([dressed(0, 1), dressed(1, 2)]).toEqual([
         { hand: 'dashed', weight: 2 },
         { hand: null, weight: 2 },
       ])
+    })
+
+    // The dev, 2026-12-08: an opacity of the author's own, and a dressing laid close up only.
+    it('keeps a stretch’s colour when its opacity and its reach are set, and gives each back alone', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[1, 2]], { color: '#aa2200' })
+      dressSegments(doc, [[1, 2]], { opacity: 0.5 })
+      dressSegments(doc, [[1, 2]], { closeUpOnly: true })
+      expect(doc.runs).toEqual([
+        {
+          run: [1, 2],
+          hand: null,
+          color: '#aa2200',
+          opacity: 0.5,
+          closeUpOnly: true,
+          source: null,
+          note: null,
+        },
+      ])
+      dressSegments(doc, [[1, 2]], { opacity: null, closeUpOnly: null })
+      expect(doc.runs).toEqual([
+        { run: [1, 2], hand: null, color: '#aa2200', source: null, note: null },
+      ])
+    })
+
+    it('keeps a stretch set close up only and nothing else, as a dressing', () => {
+      const doc = sharedBorderDocument()
+      dressSegments(doc, [[1, 2]], { closeUpOnly: true })
+      expect(doc.runs).toHaveLength(1)
     })
 
     it('gives the colour back to the rule and drops a stretch left with nothing', () => {

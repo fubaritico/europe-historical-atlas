@@ -8,9 +8,18 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * (`borderMessages`).
  *
  * Its messages, and the values they take:
- * - `patterns` — The accessible name of the row of patterns.
+ * - `patterns` — The label of the pattern's list, « Style » (the dev's mockup, 2026-12-08).
  * - `colour` — The label of the ink's field (CARTO-665).
- * - `weights` — The accessible name of the row of weights (CARTO-665).
+ * - `weights` — The label of the weight's list (CARTO-665).
+ * - `opacity` — The label of the opacity's row (2026-12-08).
+ * - `opacityValue` — The accessible name of the opacity's number field.
+ * - `auto` — What the opacity's field shows when the rule's is in force.
+ * - `opacityUnreadable` — Said when the number holds what is not one: nothing is laid.
+ * - `opacityClamped` — Said when a typed opacity falls outside 0–100: `{typed}` and the `{kept}` value laid.
+ * - `actions` — The label of the row holding copy and paste.
+ * - `reach` — The label of the row choosing where the atlas lays the dressing (2026-12-08).
+ * - `reachAll` — At every level of detail.
+ * - `reachClose` — Close up only, from the second level on.
  * - `copy` — The button that keeps the style in force, to paste it elsewhere (the dev, 2026-12-07).
  * - `paste` — The button that lays the style kept.
  * - `nothingToPaste` — Why `paste` is greyed: no style was copied yet.

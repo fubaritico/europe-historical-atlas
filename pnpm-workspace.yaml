@@ -57,6 +57,8 @@ catalog:
   # Vite
   vite: ^8.3.3
   '@vitejs/plugin-react': ^6.1.1
+  # An icon is a .svg file imported as a component (the dev, 2026-12-08; his convention in date-time-picker).
+  vite-plugin-svgr: ^5.2.0
 
   # React Router — the site around the atlas (ATLAS-615, the dev, 2026-12-02: 8, framework mode, pre-rendered). In 8
   # `react-router-dom` is gone; `@react-router/node` is still asked with `ssr: false`, the root being rendered at the build.

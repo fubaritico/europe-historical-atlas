@@ -20,10 +20,11 @@ import { latitudeToVertical, longitudeToHorizontal } from '../geo/mercator'
 import { indexRings, pointInIndexedRings } from '../geo/pointInRing'
 
 import { borderRunsOf } from './borderGraph'
-import { coveringRun, dresses, stretchesBy } from './borderOverrides'
+import { coveringRun, dresses, runCover, stretchesBy } from './borderOverrides'
 import { relationBetween } from './borderRelation'
 import { parseProvenance } from './provenance'
 
+import type { RunCover } from './borderOverrides'
 import type { BorderRelation } from './borderRelation'
 import type { LandMask } from './landMask'
 import type { YearDocument } from './yearDocument'
@@ -37,6 +38,10 @@ export interface BorderInk {
   color: string | null
   /** The multiplier of the rule's width, or `null` for the rule's. */
   weight: number | null
+  /** How opaque the stroke is, from `0` to `1`, or `null` for the rule's (the dev, 2026-12-08). */
+  opacity: number | null
+  /** Whether the atlas lays it close up only, `null` at every level (the dev, 2026-12-08). */
+  closeUpOnly: boolean | null
 }
 
 /** One border, ready to draw. */
@@ -306,7 +311,11 @@ function dressingFor(
     )
     if (pair !== undefined) return { hand: pair.hand, ink: inkOf(pair), dressedBy: 'pair' }
   }
-  return { hand: null, ink: { color: null, weight: null }, dressedBy: 'rule' }
+  return {
+    hand: null,
+    ink: { color: null, weight: null, opacity: null, closeUpOnly: null },
+    dressedBy: 'rule',
+  }
 }
 
 /**
@@ -315,7 +324,12 @@ function dressingFor(
  * @returns its ink
  */
 function inkOf(dress: BorderDress): BorderInk {
-  return { color: dress.color ?? null, weight: dress.weight ?? null }
+  return {
+    color: dress.color ?? null,
+    weight: dress.weight ?? null,
+    opacity: dress.opacity ?? null,
+    closeUpOnly: dress.closeUpOnly ?? null,
+  }
 }
 
 /**
@@ -326,11 +340,16 @@ function inkOf(dress: BorderDress): BorderInk {
  * whole 61-anchor France–Burgundy limit — where `s13` wants half a border bold and the other half not.
  * @param border - the border, dressed by its pair or its rule
  * @param doc - the document, for its run overrides
+ * @param cover - its dressed segments, indexed once for the whole derivation
  * @returns the border, cut into stretches of one dressing each
  */
-function splitByRunOverrides(border: DerivedBorder, doc: YearDocument): DerivedBorder[] {
+function splitByRunOverrides(
+  border: DerivedBorder,
+  doc: YearDocument,
+  cover: RunCover
+): DerivedBorder[] {
   if (doc.runs.length === 0) return [border]
-  const covers = border.run.slice(1).map((to, at) => coveringRun(doc, border.run[at] ?? -1, to))
+  const covers = border.run.slice(1).map((to, at) => coveringRun(cover, border.run[at] ?? -1, to))
   return stretchesBy(border.run, covers, (a, b) => a === b).map(({ run, label }) => {
     const override = doc.runs[label]
     if (override === undefined || !dresses(override)) return { ...border, run }
@@ -340,7 +359,12 @@ function splitByRunOverrides(border: DerivedBorder, doc: YearDocument): DerivedB
       ...border,
       run,
       hand: override.hand ?? border.hand,
-      ink: { color: ink.color ?? border.ink.color, weight: ink.weight ?? border.ink.weight },
+      ink: {
+        color: ink.color ?? border.ink.color,
+        weight: ink.weight ?? border.ink.weight,
+        opacity: ink.opacity ?? border.ink.opacity,
+        closeUpOnly: ink.closeUpOnly ?? border.ink.closeUpOnly,
+      },
       dressedBy: 'run' as const,
     }
   })
@@ -692,5 +716,6 @@ export function deriveBorders(doc: YearDocument, deps: DerivationDeps = {}): Der
     if (owners.length >= 2) out.push(...bordersOfShared(run, owners, derivation))
     else if (owner !== undefined) out.push(...bordersOfSingle(run, owner, derivation))
   }
-  return out.flatMap((border) => splitByRunOverrides(border, doc))
+  const cover = runCover(doc)
+  return out.flatMap((border) => splitByRunOverrides(border, doc, cover))
 }

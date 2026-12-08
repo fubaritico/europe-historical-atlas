@@ -24,8 +24,11 @@ import type { TribeStyle } from '../data/tribes'
 /** The file's name, in a year's folder. */
 export const READY_YEAR_FILE = 'year.ready.bin'
 
-/** The format's version: a file of another one is refused, and it is part of the stamp. */
-export const READY_YEAR_VERSION = 2
+/**
+ * The format's version: a file of another one is refused, and it is part of the stamp. 2 since CARTO-665 (each group's
+ * ink and weight), 3 since its opacity (2026-12-08) — a file of 2 holds inks with no opacity.
+ */
+export const READY_YEAR_VERSION = 3
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const

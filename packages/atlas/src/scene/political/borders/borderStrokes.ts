@@ -7,10 +7,12 @@ import { casingFor } from '@europe-historical-atlas/core/data/borderHands'
 
 import { offsetPolyline, polylinesToSegments } from '../../lines/polylines'
 
+import { isCloseUpRole } from './composedLineLayer'
+
 import type { ComposedStroke } from './composedLineLayer'
 import type { UvSegment } from '../../lines/lineLayer'
+import type { AtlasInk } from '@europe-historical-atlas/core/data/atlasBorders'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
-import type { BorderInk } from '@europe-historical-atlas/core/data/derivedBorders'
 import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBorders'
 
 /**
@@ -207,7 +209,7 @@ export function buildBorderStrokes(
   style: BorderStrokeStyle,
   patternFor: (pair: readonly [number, number]) => BorderPattern = () => 'solid',
   vassal = false,
-  inkFor: (pair: readonly [number, number]) => BorderInk | null = () => null
+  inkFor: (pair: readonly [number, number]) => AtlasInk | null = () => null
 ): ComposedStroke[] {
   const strokes: ComposedStroke[] = []
   // The frontier goes down first so a negotiated border always wins where the two meet.
@@ -215,12 +217,60 @@ export function buildBorderStrokes(
     strokes.push(...frontierStrokes(borders.frontier, style))
   // Then the borders between polities, pattern by pattern, each with its own passes — the author's inked ones apart,
   // one set of passes per ink: few, a style chosen by hand (CARTO-665).
-  for (const { ink, groups } of groupsByInk(borders.between, inkFor)) {
-    const dressed = ink === null ? style : withInk(style, ink)
-    for (const [pattern, segments] of groupSegmentsByPattern(groups, patternFor, dressed.doubleGap))
-      if (segments.length > 0) strokes.push(...patternStrokes(pattern, segments, dressed, vassal))
-  }
+  for (const { ink, groups } of groupsByInk(borders.between, inkFor))
+    strokes.push(...bucketStrokes(groups, ink, style, patternFor, vassal))
   return strokes
+}
+
+/**
+ * The passes of one bucket of groups — one ink — in its pattern: the rule's, the author's, or the rule's from afar and
+ * the author's close up when the dressing is laid close up only (2026-12-08).
+ * @param groups - the bucket's groups
+ * @param ink - their ink, `null` for the rule's
+ * @param style - the rule's style
+ * @param patternFor - the pattern a pair is drawn with
+ * @param vassal - whether the borders lie between vassals
+ * @returns the passes
+ */
+function bucketStrokes(
+  groups: RegionBorders['between'],
+  ink: AtlasInk | null,
+  style: BorderStrokeStyle,
+  patternFor: (pair: readonly [number, number]) => BorderPattern,
+  vassal: boolean
+): ComposedStroke[] {
+  const dressed = ink === null ? style : withInk(style, ink)
+  const passes = (by: typeof patternFor, dress: BorderStrokeStyle): ComposedStroke[] =>
+    [...groupSegmentsByPattern(groups, by, dress.doubleGap)].flatMap(([pattern, segments]) =>
+      segments.length > 0 ? patternStrokes(pattern, segments, dress, vassal) : []
+    )
+  const closePattern = ink?.closePattern ?? null
+  if (closePattern === null) return passes(patternFor, dressed)
+  return closeUpOnly(
+    passes(patternFor, style),
+    passes(() => closePattern, dressed)
+  )
+}
+
+/**
+ * A dressing laid close up only (the dev, 2026-12-08): the rule's passes seen from afar — the line from afar, a pattern
+ * or a vassals' line faded out as the camera nears —, then the author's passes seen close up — the edge and the inlay,
+ * a pattern or a vassals' line faded in. The step between the two is the one the borders already take, from the first
+ * level of detail to the second.
+ * @param rule - the group's passes in the rule's style and pattern
+ * @param authored - its passes in the author's
+ * @returns the passes, the rule's afar then the author's close up
+ */
+function closeUpOnly(rule: ComposedStroke[], authored: ComposedStroke[]): ComposedStroke[] {
+  const afar = rule
+    .filter((stroke) => !isCloseUpRole(stroke.role))
+    .map((stroke): ComposedStroke => (stroke.role === 'far' ? stroke : { ...stroke, phase: 'far' }))
+  const close = authored
+    .filter((stroke) => stroke.role !== 'far')
+    .map((stroke): ComposedStroke =>
+      isCloseUpRole(stroke.role) ? stroke : { ...stroke, phase: 'close' }
+    )
+  return [...afar, ...close]
 }
 
 /**
@@ -231,9 +281,9 @@ export function buildBorderStrokes(
  */
 function groupsByInk(
   groups: RegionBorders['between'],
-  inkFor: (pair: readonly [number, number]) => BorderInk | null
-): { ink: BorderInk | null; groups: RegionBorders['between'] }[] {
-  const buckets = new Map<string, { ink: BorderInk | null; groups: RegionBorders['between'] }>([
+  inkFor: (pair: readonly [number, number]) => AtlasInk | null
+): { ink: AtlasInk | null; groups: RegionBorders['between'] }[] {
+  const buckets = new Map<string, { ink: AtlasInk | null; groups: RegionBorders['between'] }>([
     ['rule', { ink: null, groups: [] }],
   ])
   for (const group of groups) {
@@ -252,12 +302,14 @@ function groupsByInk(
  * single stroke — a patterned border, a border between vassals, the line from afar — takes the ink whole; every width
  * is multiplied by the weight. **At the rule's opacity** (the dev, 2026-12-07: *"la même opacité sur les frontières
  * custom que sur les frontières classiques"*): 25 % between states, 5 to 10 % between vassals — the ink changes the
- * colour and the width, never how transparent the line is. The Cartographer keeps it opaque, to show what was laid.
+ * colour and the width, never how transparent the line is. **Unless the author set an opacity** (the dev, 2026-12-08:
+ * *"qu'on puisse définir l'opacité dans le style de la frontière plutôt que par rapport à une constante"*): then it
+ * is the group's, for every stroke. The Cartographer keeps it opaque, to show what was laid.
  * @param style - the rule's style
  * @param ink - the author's ink and weight; a `null` field keeps the rule's
  * @returns the style to draw that group with
  */
-export function withInk(style: BorderStrokeStyle, ink: BorderInk): BorderStrokeStyle {
+export function withInk(style: BorderStrokeStyle, ink: AtlasInk): BorderStrokeStyle {
   const weight = ink.weight ?? 1
   const widths = {
     coreWidth: style.coreWidth * weight,
@@ -265,10 +317,16 @@ export function withInk(style: BorderStrokeStyle, ink: BorderInk): BorderStrokeS
     farWidth: style.farWidth * weight,
     vassalWidth: style.vassalWidth * weight,
   }
-  if (ink.color === null) return { ...style, ...widths }
+  // The author's opacity, when he set one, in place of the rule's for every stroke of the group (the dev, 2026-12-08).
+  const opacities =
+    ink.opacity === null
+      ? {}
+      : { opacity: ink.opacity, vassalOpacity: ink.opacity, frontierOpacity: ink.opacity }
+  if (ink.color === null) return { ...style, ...widths, ...opacities }
   return {
     ...style,
     ...widths,
+    ...opacities,
     coreColor: ink.color,
     edgeColor: casingFor(ink.color),
     patternColor: ink.color,

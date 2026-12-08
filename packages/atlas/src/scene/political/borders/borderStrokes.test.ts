@@ -7,6 +7,7 @@ import {
   patternStrokes,
   withInk,
 } from './borderStrokes'
+import { closenessFactor } from './composedLineLayer'
 import { STYLE } from './testing/borderFixtures'
 
 describe('groupSegmentsByPattern', () => {
@@ -201,7 +202,9 @@ describe('frontierStrokes', () => {
  * @returns its ink
  */
 const inkOf = (pair: readonly [number, number]) =>
-  pair[0] === 1 ? { color: '#aa2200', weight: 2 } : null
+  pair[0] === 1
+    ? { color: '#aa2200', weight: 2, opacity: null, closeUpOnly: null, closePattern: null }
+    : null
 
 describe('the author’s ink and weight (CARTO-665)', () => {
   const line = [
@@ -239,7 +242,13 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       const [stroke] = patternStrokes(
         'dashed',
         [],
-        withInk(STYLE, { color: '#aa2200', weight: null })
+        withInk(STYLE, {
+          color: '#aa2200',
+          weight: null,
+          opacity: null,
+          closeUpOnly: null,
+          closePattern: null,
+        })
       )
       expect(stroke?.color).toBe('#aa2200')
       expect(stroke?.width).toBe(STYLE.edgeWidth)
@@ -249,7 +258,13 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       const [stroke] = patternStrokes(
         'solid',
         [],
-        withInk(STYLE, { color: '#aa2200', weight: 0.5 }),
+        withInk(STYLE, {
+          color: '#aa2200',
+          weight: 0.5,
+          opacity: null,
+          closeUpOnly: null,
+          closePattern: null,
+        }),
         true
       )
       expect(stroke).toMatchObject({
@@ -260,7 +275,13 @@ describe('the author’s ink and weight (CARTO-665)', () => {
     })
 
     it('keeps the rule’s colours and opacity under a weight alone', () => {
-      const style = withInk(STYLE, { color: null, weight: 1.5 })
+      const style = withInk(STYLE, {
+        color: null,
+        weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
+        closePattern: null,
+      })
       expect(style).toMatchObject({
         coreColor: STYLE.coreColor,
         opacity: STYLE.opacity,
@@ -280,6 +301,93 @@ describe('the author’s ink and weight (CARTO-665)', () => {
         false
       )
       expect(strokes.filter((stroke) => stroke.role === 'edge')).toHaveLength(1)
+    })
+  })
+})
+
+// The dev, 2026-12-08: an opacity of the author's own, and a dressing laid close up only.
+describe('the author’s opacity and reach', () => {
+  const line = [
+    { u: 0, v: 0 },
+    { u: 1, v: 0 },
+  ]
+  const borders = {
+    between: [
+      { pair: [0, 0] as const, lines: [line] },
+      { pair: [1, 1] as const, lines: [line] },
+    ],
+    frontier: [],
+  }
+  const ink = {
+    color: '#aa2200',
+    weight: null,
+    opacity: 0.6,
+    closeUpOnly: true,
+    closePattern: 'dashed' as const,
+  }
+
+  describe('happy path', () => {
+    it('draws every stroke of the group at the author’s opacity', () => {
+      expect(withInk(STYLE, ink)).toMatchObject({
+        opacity: 0.6,
+        vassalOpacity: 0.6,
+        frontierOpacity: 0.6,
+      })
+    })
+
+    it('keeps the rule’s line afar and lays the author’s pattern close up', () => {
+      const strokes = buildBorderStrokes(
+        borders,
+        { ...STYLE, showFrontier: false },
+        () => 'solid',
+        false,
+        (pair) => (pair[0] === 1 ? ink : null)
+      )
+      // The rule's group whole, then the inked group's line afar and its dashes close up.
+      expect(strokes.filter((stroke) => stroke.role === 'far')).toHaveLength(2)
+      expect(strokes.filter((stroke) => stroke.role === 'edge')).toHaveLength(1)
+      const close = strokes.filter((stroke) => stroke.phase === 'close')
+      expect(close).toEqual([
+        expect.objectContaining({ role: 'pattern', color: '#aa2200', opacity: 0.6, dashed: true }),
+      ])
+      const far = strokes.filter((stroke) => stroke.role === 'far')
+      expect(far.every((stroke) => stroke.opacity === STYLE.opacity)).toBe(true)
+    })
+  })
+
+  describe('a plain border laid close up only', () => {
+    it('keeps the rule’s line afar, and lays the author’s edge and inlay close up', () => {
+      const plain = { ...ink, closePattern: 'solid' as const }
+      const strokes = buildBorderStrokes(
+        borders,
+        { ...STYLE, showFrontier: false },
+        () => 'solid',
+        false,
+        (pair) => (pair[0] === 1 ? plain : null)
+      )
+      const inked = strokes.filter((stroke) => stroke.color === '#aa2200')
+      expect(inked.map((stroke) => stroke.role)).toEqual(['inlay'])
+      expect(strokes.filter((stroke) => stroke.role === 'edge')).toHaveLength(2)
+      expect(strokes.filter((stroke) => stroke.role === 'far')).toHaveLength(2)
+      expect(strokes.some((stroke) => stroke.role === 'far' && stroke.opacity === 0.6)).toBe(false)
+    })
+  })
+
+  describe('variants', () => {
+    it('fades a pass afar out and a pass close up in as the camera nears', () => {
+      expect(closenessFactor('pattern', 0, 'far')).toBe(1)
+      expect(closenessFactor('pattern', 1, 'far')).toBe(0)
+      expect(closenessFactor('pattern', 0, 'close')).toBe(0)
+      expect(closenessFactor('pattern', 1, 'close')).toBe(1)
+    })
+  })
+
+  // L3, L4: N/A — pure arithmetic over an ink the year's reader validated.
+
+  describe('edge cases', () => {
+    it('leaves a pass with no phase as its role says', () => {
+      expect(closenessFactor('pattern', 0)).toBe(1)
+      expect(closenessFactor('edge', 0)).toBe(0)
     })
   })
 })

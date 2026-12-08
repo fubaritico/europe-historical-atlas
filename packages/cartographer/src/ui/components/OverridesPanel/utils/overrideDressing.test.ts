@@ -25,6 +25,8 @@ describe('lineDressing', () => {
         mixed: false,
         color: '#aa2200',
         weight: 2,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })
@@ -46,6 +48,8 @@ describe('lineDressing', () => {
         mixed: false,
         color: null,
         weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
 
@@ -75,6 +79,8 @@ describe('lineDressing', () => {
         mixed: false,
         color: null,
         weight: null,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })

@@ -45,6 +45,11 @@ export interface ComposedStroke {
    * parchment line beside the frontier on the unclaimed side close up, `vassal` the faint line between vassals.
    */
   role: 'edge' | 'inlay' | 'pattern' | 'frontier' | 'far' | 'side' | 'vassal'
+  /**
+   * When the pass shows, over what its role says: `far` from afar only, `close` close up only — an author's dressing
+   * laid close up only, the rule's line kept from afar (the dev, 2026-12-08). Left out, as its role says.
+   */
+  phase?: 'far' | 'close'
 }
 
 /**
@@ -144,12 +149,28 @@ const CLOSE_UP_ROLES: ReadonlySet<ComposedStroke['role']> = new Set([
  * 0.05 zoomed out, 0.1 zoomed in).
  * @param role - the pass's role
  * @param closeness - `0` from afar, `1` close up
+ * @param phase - from afar only or close up only, over what the role says; left out, as the role says
  * @returns the multiplier on its opacity
  */
-export function closenessFactor(role: ComposedStroke['role'], closeness: number): number {
+export function closenessFactor(
+  role: ComposedStroke['role'],
+  closeness: number,
+  phase?: ComposedStroke['phase']
+): number {
+  const phased = phase === 'far' ? 1 - closeness : phase === 'close' ? closeness : 1
   if (CLOSE_UP_ROLES.has(role)) return closeness
-  if (role === 'vassal') return VASSAL_FAR_SHARE + (1 - VASSAL_FAR_SHARE) * closeness
-  return role === 'far' ? 1 - closeness : 1
+  if (role === 'vassal') return phased * (VASSAL_FAR_SHARE + (1 - VASSAL_FAR_SHARE) * closeness)
+  return role === 'far' ? 1 - closeness : phased
+}
+
+/**
+ * Whether a pass is one of those seen close up — what a dressing laid close up only keeps of the author's (the dev,
+ * 2026-12-08).
+ * @param role - the pass's role
+ * @returns `true` for the passes that come in as the camera nears
+ */
+export function isCloseUpRole(role: ComposedStroke['role']): boolean {
+  return CLOSE_UP_ROLES.has(role)
 }
 
 /**
@@ -173,7 +194,7 @@ function opacityScales(
           stroke.opacity *
             scales.whole *
             scales.fade *
-            closenessFactor(stroke.role, scales.closeness)
+            closenessFactor(stroke.role, scales.closeness, stroke.phase)
         )
     },
   }

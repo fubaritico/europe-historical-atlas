@@ -1,6 +1,6 @@
 ---
 name: react-canvas-and-panels
-description: How React is written in this repository — a generic panel that is handed its slice, and a component that owns an imperative 2D canvas. Use before writing or reviewing any component in the Cartographer or in the atlas's interface (`packages/ui/src/`), any ref that holds a canvas, and any effect that subscribes to the store. For Zustand itself, read zustand-react-pattern.
+description: How React is written in this repository — a generic panel that is handed its slice, and a component that owns an imperative 2D canvas. Use before writing or reviewing any component in the Cartographer or in the atlas's interface (`packages/ui/src/`), any ref that holds a canvas, any effect that subscribes to the store, and any icon or glyph a component shows (an icon is a `.svg` file, never drawn in JSX). For Zustand itself, read zustand-react-pattern.
 ---
 
 # React here — panels that are handed their slice, canvases owned by a ref
@@ -25,6 +25,27 @@ The table is in `rules/architecture.md`, *Components*.
 **A text comes from the language provider**: `useTranslation(ITS_MESSAGES)` in the component, no memo (`core`
 keeps the translator). A part outside React (the canvas, the year on disk) is handed a function that reads
 the language at each sentence, so a language switch (ATLAS-266) reaches it too.
+
+---
+
+## An icon is a `.svg` file, never drawn in JSX (the dev, 2026-12-08)
+
+> *« ça doit être des icônes SVG, pourquoi ce ne sont pas des icônes SVG ? »* — on the copy and paste of a line's style
+> (CARTO-665), which had been written as lists of pixel coordinates in `ui/icons/barIcons.tsx`.
+
+- **Every icon, glyph or pictogram is its own `.svg` file**, the dev's drawing as he exported it (or as he drew it in his
+  capture, one `<rect>` per pixel), beside the others in the package's icons folder (`src/ui/icons/` in the
+  Cartographer, `src/svg/` in `ui`). **Never** a list of points, polygons or paths typed into a `.tsx`, never an inline
+  `<svg>` written by hand in a component: he opens, retouches and swaps a file in Illustrator, not a TypeScript array.
+- **Imported as a React component, so it takes the button's ink**: `import CopyIcon from './copy.svg?react'`
+  through `vite-plugin-svgr` — **his convention**, read in his repositories (`date-time-picker`, `vite-plugin-svgr`;
+  `react-and-react-native-financial-app/apps/web/vite.config.ts`, `svgr()`). The file fills in `currentColor` (or has
+  no `fill`, set on the component), so enabled, hovered and disabled are the button's colours, as before.
+- **An `<img src>` or a CSS `url()` only where the colour never changes** (the alarm's warning sign, the frame's
+  pieces read through `mask`). A pixel-exact glyph keeps `shape-rendering="crispEdges"` on whole units — the bar's
+  sharpness rule of 2026-10-12 (`ui/icons/barIcons.tsx`'s header) moves into the file, not into code.
+- **Before writing one**: look for a file the dev already gave (`ls src/ui/icons`); if he gave a capture, the `.svg`
+  is written from it pixel for pixel and shown to him in the workbench beside the capture.
 
 ---
 

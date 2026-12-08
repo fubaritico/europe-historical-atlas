@@ -104,6 +104,10 @@ export interface CopiedLineStyle {
   color: string | null
   /** The multiplier of the rule's width. */
   weight: number | null
+  /** How opaque the stroke is, from `0` to `1` (the dev, 2026-12-08). */
+  opacity: number | null
+  /** Whether the atlas lays it close up only (the dev, 2026-12-08). */
+  closeUpOnly: boolean | null
 }
 
 /** What the session holds about tools. */

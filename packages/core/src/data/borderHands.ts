@@ -33,6 +33,11 @@ export interface BorderHand {
    * application whose widths no longer follow the table's (the Cartographer since CARTO-602).
    */
   scale: number
+  /**
+   * The author's opacity, from `0` to `1`, or `null` for the application's own — the rule's in the atlas, opaque in the
+   * Cartographer (the dev, 2026-12-08).
+   */
+  opacity: number | null
 }
 
 /**
@@ -55,17 +60,25 @@ export const VASSAL_HAND_WEIGHT = 1.5
  * - a coastline, nothing.
  */
 export const RELATION_HANDS: Readonly<Record<BorderRelation, BorderHand>> = {
-  sovereign: { pattern: 'solid', cased: true, weight: 1, color: null, scale: 1 },
-  vassal: { pattern: 'dotted', cased: true, weight: VASSAL_HAND_WEIGHT, color: null, scale: 1 },
+  sovereign: { pattern: 'solid', cased: true, weight: 1, color: null, scale: 1, opacity: null },
+  vassal: {
+    pattern: 'dotted',
+    cased: true,
+    weight: VASSAL_HAND_WEIGHT,
+    color: null,
+    scale: 1,
+    opacity: null,
+  },
   'co-vassal': {
     pattern: 'dotted',
     cased: true,
     weight: VASSAL_HAND_WEIGHT,
     color: null,
     scale: 1,
+    opacity: null,
   },
-  unclaimed: { pattern: 'solid', cased: false, weight: 1, color: null, scale: 1 },
-  coastline: { pattern: 'none', cased: false, weight: 1, color: null, scale: 1 },
+  unclaimed: { pattern: 'solid', cased: false, weight: 1, color: null, scale: 1, opacity: null },
+  coastline: { pattern: 'none', cased: false, weight: 1, color: null, scale: 1, opacity: null },
 }
 
 /**
@@ -119,6 +132,7 @@ export function handFor(
     weight: relation.weight * scale,
     color: border.ink?.color ?? null,
     scale,
+    opacity: border.ink?.opacity ?? null,
   }
   if (border.hand === null) return rule
   if (isHandPattern(border.hand)) return { ...rule, pattern: border.hand }

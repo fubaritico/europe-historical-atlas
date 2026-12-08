@@ -53,6 +53,15 @@ import type { GeoBounds } from '../geo/mercator'
  * the zoom.
  */
 
+/**
+ * A group's ink as the atlas lays it: the author's ink, weight and opacity, and — for a dressing laid close up only —
+ * the pattern drawn close up, the group's own pattern being then the rule's, kept from afar (the dev, 2026-12-08).
+ */
+export interface AtlasInk extends BorderInk {
+  /** The pattern drawn close up when the dressing is laid close up only; `null` otherwise. */
+  closePattern: BorderPattern | null
+}
+
 /** An authored year's borders, and the pattern each group is drawn in. */
 export interface ExactBorders {
   /** The lines, in grid coordinates — the frontier against unclaimed ground apart, as the atlas draws it. */
@@ -65,7 +74,7 @@ export interface ExactBorders {
    * The author's ink and weight of each group that carries one, keyed by its pair as `"a:b"` (CARTO-665) — a group
    * absent is drawn in the rule's ink and width.
    */
-  inks: ReadonlyMap<string, BorderInk>
+  inks: ReadonlyMap<string, AtlasInk>
 }
 
 /**
@@ -196,7 +205,7 @@ export function exactBordersOf(
   const borders: RegionBorders = { between: [], frontier: [] }
   const patterns = new Map<string, BorderPattern>()
   const levels = new Map<string, number>()
-  const inks = new Map<string, BorderInk>()
+  const inks = new Map<string, AtlasInk>()
   // Every index resolves: `assembleAuthoredYear` refused the year if one pointed past the table.
   const toGrid = (indices: readonly number[]): UvPoint[] =>
     indices
@@ -229,33 +238,71 @@ export function exactBordersOf(
     if (lines.length === 0) continue
     const key = borders.between.length
     borders.between.push({ pair: [key, key], lines })
-    patterns.set(pairKey([key, key]), ATLAS_PATTERN[hand.pattern])
+    const { pattern, ink } = patternAndInk(seen, hand.pattern, warn)
+    patterns.set(pairKey([key, key]), pattern)
     levels.set(pairKey([key, key]), splitLevelOf(border, homage))
-    fileInk(inks, pairKey([key, key]), seen.ink)
+    fileInk(inks, pairKey([key, key]), ink)
   }
   warnUndrawnHands(undrawnHands, warn)
   return { borders, patterns, levels, inks }
 }
 
 /**
- * File a group's ink when its author set one (CARTO-665); a group drawn by the rule is left out of the map.
+ * A drawn group's pattern and ink. **Laid close up only** (the dev, 2026-12-08): the group keeps its relation's pattern,
+ * drawn from afar, and the author's goes with the ink, drawn close up.
+ * @param seen - the border, as seen across tribes
+ * @param authored - the pattern its hand draws, the author's when he set one
+ * @param warn - where an unknown hand is said
+ * @returns the group's pattern and its ink
+ */
+function patternAndInk(
+  seen: Parameters<typeof handFor>[0] & { ink: BorderInk },
+  authored: Exclude<HandPattern, 'none'>,
+  warn: (message: string) => void
+): { pattern: BorderPattern; ink: AtlasInk } {
+  if (seen.ink.closeUpOnly !== true)
+    return { pattern: ATLAS_PATTERN[authored], ink: { ...seen.ink, closePattern: null } }
+  const rule = handFor({ ...seen, hand: null }, warn).pattern
+  return {
+    pattern: ATLAS_PATTERN[rule === 'none' ? authored : rule],
+    ink: { ...seen.ink, closePattern: ATLAS_PATTERN[authored] },
+  }
+}
+
+/**
+ * File a group's ink, weight, opacity or close-up pattern when its author set one (CARTO-665); a group drawn by the
+ * rule is left out of the map.
  * @param inks - the inks filed so far
  * @param key - the group's key, `"a:b"`
  * @param ink - the border's ink
  */
-function fileInk(inks: Map<string, BorderInk>, key: string, ink: BorderInk): void {
-  if (ink.color !== null || ink.weight !== null) inks.set(key, ink)
+function fileInk(inks: Map<string, AtlasInk>, key: string, ink: AtlasInk): void {
+  if (
+    ink.color !== null ||
+    ink.weight !== null ||
+    ink.opacity !== null ||
+    ink.closePattern !== null
+  )
+    inks.set(key, ink)
 }
 
 /**
- * Whether the author dressed a border at all — a pattern, an ink or a weight (CARTO-665).
+ * Whether the author dressed a border at all — a pattern, an ink, a weight, an opacity or a reach (CARTO-665,
+ * 2026-12-08).
  * @param border - the border, as seen across tribes
  * @param border.hand - its authored pattern, `null` for the rule's
- * @param border.ink - its authored ink and weight
- * @returns `true` when one of the three is set
+ * @param border.ink - its authored ink, weight, opacity and reach
+ * @returns `true` when one of them is set
  */
 function isDressed(border: { hand: string | null; ink: BorderInk }): boolean {
-  return border.hand !== null || border.ink.color !== null || border.ink.weight !== null
+  const { color, weight, opacity, closeUpOnly } = border.ink
+  return (
+    border.hand !== null ||
+    color !== null ||
+    weight !== null ||
+    opacity !== null ||
+    closeUpOnly === true
+  )
 }
 
 /**

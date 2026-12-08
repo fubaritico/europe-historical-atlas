@@ -19,6 +19,8 @@ const STRETCH: OverrideRow = {
   hand: 'dotted',
   color: null,
   weight: null,
+  opacity: null,
+  closeUpOnly: null,
   label: '1 segment · A – B',
   between: 'A – B',
   shownColor: '#f3e7cd',
@@ -104,11 +106,19 @@ describe('useOverrideGestures', () => {
     it('keeps the row’s style on copy, changing nothing in the map', () => {
       const { store, gestures } = mount(() => undefined)
       const version = store.getState().version
-      gestures.onCopy({ ...STRETCH, color: '#aa2200', weight: 1.5 })
+      gestures.onCopy({
+        ...STRETCH,
+        color: '#aa2200',
+        weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
+      })
       expect(store.getState().copiedLineStyle).toEqual({
         hand: 'dotted',
         color: '#aa2200',
         weight: 1.5,
+        opacity: null,
+        closeUpOnly: null,
       })
       expect(store.getState().version).toBe(version)
     })

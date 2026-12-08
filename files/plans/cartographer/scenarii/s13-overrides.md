@@ -258,3 +258,34 @@ Scenario: dress the outline a suzerain shows
   Then {Line} offers this stretch's pattern, ink and weight
   And "the whole border" stays greyed: the stretch is the vassals', not the Empire's
 ```
+
+> **Opacity, reach and the mockup's layout (2026-12-08, the dev)**: `{Line}` and the edit dialog follow his mockup —
+> the scope (« Sélection »), the colour on its own row (swatch, hex, the field's copy and paste of the colour), a grid of
+> labelled rows (« Épaisseur » and « Style » as lists, « Opacité » as the {Layers} slider beside a number 0–100,
+> « Visible »), and « Actions » with the copy and paste of the whole style. A line's **opacity** is the author's own in
+> both applications (absent: opaque in the Cartographer when inked, the rule's in the atlas); its **reach** lays the
+> dressing **close up only** in the atlas — from the second level of detail, where the borders already turn from the
+> line seen afar to the cased one — the rule's line kept afar; the Cartographer, close up by nature, always draws it.
+> The slider, the number and the colour are laid when they settle (release, ‹enter›, blur), never at pointer rate: one
+> gesture per settle froze the panel over the Empire's border (the same evening). Each is copied and pasted with the
+> style.
+
+```gherkin
+Scenario: give a stretch an opacity of its own
+  Given a stretch of the Empire–Denmark limit is selected and inked
+  When I slide [Opacité] to 60 and let go
+  Then that stretch is drawn at 60 % in the Cartographer and in the atlas
+  And one undoable step "opacité 60 %" is in the history, none while the slider moved
+  When I empty the number
+  Then the stretch takes the rule's opacity back
+
+Scenario: lay a dressing close up only
+  Given a stretch of the Empire–Denmark limit is inked red
+  When I choose [Visible] « De près (niveau 2 et plus) »
+  Then the atlas draws the rule's line at the first level of detail, and the red one from the second on, faded in
+  And the Cartographer still draws it red
+
+Scenario: an opacity typed outside 0–100
+  When I type 140 in [Opacité] and press ‹enter›
+  Then 100 is laid, and the console says it was brought inside
+```

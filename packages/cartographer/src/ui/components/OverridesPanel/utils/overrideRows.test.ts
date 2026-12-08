@@ -23,6 +23,8 @@ describe('overrideRows', () => {
           hand: 'dotted',
           color: null,
           weight: null,
+          opacity: null,
+          closeUpOnly: null,
           label: '1 segment · Reaume de France – Sacrum Imperium',
           between: 'Reaume de France – Sacrum Imperium',
           shownColor: '#f3e7cd',
@@ -43,7 +45,13 @@ describe('overrideRows', () => {
         source: null,
         note: null,
       })
-      expect(overrideRows(doc, EN)[0]).toMatchObject({ hand: null, color: '#aa2200', weight: 2 })
+      expect(overrideRows(doc, EN)[0]).toMatchObject({
+        hand: null,
+        color: '#aa2200',
+        weight: 2,
+        opacity: null,
+        closeUpOnly: null,
+      })
     })
   })
 

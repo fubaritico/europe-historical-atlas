@@ -335,6 +335,18 @@ export interface BorderDress {
    * width, so it holds at every zoom and in both applications. Absent or `null` = the rule's.
    */
   weight?: number | null | undefined
+  /**
+   * How opaque its stroke is, from `0` to `1` — the author's own, in both applications (the dev, 2026-12-08: *"qu'on
+   * puisse définir l'opacité dans le style de la frontière plutôt que par rapport à une constante"*). Absent or `null` =
+   * the rule's opacity in the atlas, opaque in the Cartographer — as every border dressed before.
+   */
+  opacity?: number | null | undefined
+  /**
+   * Whether the atlas lays this dressing **close up only** — from the second level of detail on, where its borders turn
+   * from the line seen from afar to the cased one —, the rule's line kept from afar (the dev, 2026-12-08). Absent,
+   * `null` or `false` = at every level. The Cartographer, which shows the map close up, always draws it.
+   */
+  closeUpOnly?: boolean | null | undefined
   /** An id from the year's `sources`: where this border's course was read. */
   source: number | null
   /** Anything the author wants to say about it. */
@@ -352,11 +364,13 @@ export interface PairBorder extends BorderDress {
   type: BorderFact
 }
 
-/** The three fields every dressed border carries. */
+/** The fields every dressed border carries. */
 const borderDressFields = {
   hand: z.nullable(z.string().check(z.minLength(1))),
   color: z.optional(z.nullable(z.string().check(z.regex(/^#[0-9a-f]{6}$/i)))),
   weight: z.optional(z.nullable(z.number().check(z.positive()))),
+  opacity: z.optional(z.nullable(z.number().check(z.gte(0), z.lte(1)))),
+  closeUpOnly: z.optional(z.nullable(z.boolean())),
   source: z.nullable(z.int().check(z.nonnegative())),
   note: z.nullable(z.string()),
 }

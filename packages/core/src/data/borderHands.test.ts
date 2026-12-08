@@ -10,6 +10,7 @@ describe('handFor', () => {
         cased: true,
         weight: 1,
         color: null,
+        opacity: null,
         scale: 1,
       })
     })
@@ -48,19 +49,28 @@ describe('handFor', () => {
 
   describe('the author’s ink and weight (CARTO-665)', () => {
     it('inks the stroke and multiplies the relation’s weight, whatever the pattern', () => {
-      const hand = handFor({ relation: 'vassal', hand: null, ink: { color: '#aa2200', weight: 2 } })
+      const hand = handFor({
+        relation: 'vassal',
+        hand: null,
+        ink: { color: '#aa2200', weight: 2, opacity: null, closeUpOnly: null },
+      })
       expect(hand).toEqual({
         pattern: 'dotted',
         cased: true,
         weight: VASSAL_HAND_WEIGHT * 2,
         color: '#aa2200',
         scale: 2,
+        opacity: null,
       })
     })
 
     it('keeps the rule’s weight and the palette where the author set neither', () => {
       expect(
-        handFor({ relation: 'sovereign', hand: 'dashed', ink: { color: null, weight: null } })
+        handFor({
+          relation: 'sovereign',
+          hand: 'dashed',
+          ink: { color: null, weight: null, opacity: null, closeUpOnly: null },
+        })
       ).toEqual({
         ...RELATION_HANDS.sovereign,
         pattern: 'dashed',

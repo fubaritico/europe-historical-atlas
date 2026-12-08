@@ -1,6 +1,6 @@
 import { citiesOfYear, shownCityPoints } from '../state/citiesSlice'
 
-import { cityAlert, cityVerdicts, mapPolities, paintedHolder } from './cityVerdict'
+import { cityAlert, cityVerdicts, mapPolities, paintedHolder, verdictGround } from './cityVerdict'
 
 import type { CityAlert } from './paint/cityPainter'
 import type { CitiesState, CityMark, ShownCity } from '../state/citiesSlice'
@@ -18,8 +18,9 @@ export interface CityPaint {
 
 /**
  * Each city's alert and colour on the map (CARTO-389), kept for one document version — a pan repaints on every pointer move, and
- * a verdict projects every anchor of the document. **Keyed on the document, its version and the cities read**: a
- * gesture, another map opened, or the cities read again computes them anew; nothing else does.
+ * a verdict projects every anchor of the document. **Keyed on the document, the cities read and what a verdict reads of
+ * the map** (`verdictGround`): another map opened, the cities read again, or a gesture that moves a point, an outline
+ * or the registry computes them anew; a version that only dresses a border or recolours a polity keeps them (2026-12-08).
  */
 
 /** The cache. */
@@ -47,6 +48,7 @@ export function createCityAlertCache(): CityAlertCache {
     document: YearDocument
     version: number
     cities: readonly CityMark[]
+    ground: string
     alerts: ReadonlyMap<string, CityPaint>
   } | null = null
   return {
@@ -59,19 +61,36 @@ export function createCityAlertCache(): CityAlertCache {
       ) {
         return last.alerts
       }
-      const alerts = new Map<string, CityPaint>()
-      const map = mapPolities(document)
-      for (const [id, verdict] of cityVerdicts(document, citiesOfYear(cities, document.year))) {
-        alerts.set(id, {
-          alert: cityAlert(verdict.kind),
-          holder: paintedHolder(verdict, map),
-          sharedWith: verdict.disputedWith?.id ?? null,
-        })
+      // A new version that changed nothing a verdict reads — a border inked, weighed or patterned — keeps the alerts.
+      const ground = verdictGround(document)
+      if (last?.document === document && last.cities === cities && last.ground === ground) {
+        last = { ...last, version }
+        return last.alerts
       }
-      last = { document, version, cities, alerts }
+      const alerts = paintsOf(document, cities)
+      last = { document, version, cities, ground, alerts }
       return alerts
     },
   }
+}
+
+/**
+ * Each city's paint, judged against the map.
+ * @param document - the year open
+ * @param cities - every city of the export
+ * @returns each city's alert and colours, by its id
+ */
+function paintsOf(document: YearDocument, cities: readonly CityMark[]): Map<string, CityPaint> {
+  const alerts = new Map<string, CityPaint>()
+  const map = mapPolities(document)
+  for (const [id, verdict] of cityVerdicts(document, citiesOfYear(cities, document.year))) {
+    alerts.set(id, {
+      alert: cityAlert(verdict.kind),
+      holder: paintedHolder(verdict, map),
+      sharedWith: verdict.disputedWith?.id ?? null,
+    })
+  }
+  return alerts
 }
 
 /** No city's alert — the cities drawn as a dot and its name, or none shown. */
@@ -79,8 +98,8 @@ const NO_ALERTS: ReadonlyMap<string, CityPaint> = new Map()
 
 /**
  * The cities the canvas paints, each with its alert (CARTO-389). The alerts are asked of the cache only where they are
- * drawn — the cities as points, one shown at least (review ARCH-001): every gesture is a new version, and a verdict
- * tests each city of the year against every ring.
+ * drawn — the cities as points, one shown at least (review ARCH-001): a verdict tests each city of the year against
+ * every ring.
  * @param state - the store's document, its version and the cities' state
  * @param state.document - the year open
  * @param state.version - the edition's version counter

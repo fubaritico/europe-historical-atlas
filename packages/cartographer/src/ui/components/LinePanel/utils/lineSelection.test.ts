@@ -16,6 +16,8 @@ describe('readLineSelection', () => {
         mixed: false,
         color: null,
         weight: null,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })
@@ -52,11 +54,15 @@ describe('readLineSelection', () => {
       expect(readLineSelection(doc, 'fr-couronne', [0, 1, 2])).toMatchObject({
         color: '#aa2200',
         weight: 2,
+        opacity: null,
+        closeUpOnly: null,
       })
       doc.runs.push({ run: [1, 2], hand: null, color: '#0022aa', source: null, note: null })
       expect(readLineSelection(doc, 'fr-couronne', [0, 1, 2])).toMatchObject({
         color: null,
         weight: null,
+        opacity: null,
+        closeUpOnly: null,
       })
     })
   })

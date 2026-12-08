@@ -57,6 +57,31 @@ describe('createCityVerdictCache', () => {
       expect(cache.verdictsOf(document, 0, cities)).toBe(cache.verdictsOf(document, 0, cities))
     })
 
+    // The dev, 2026-12-08: every gesture over a second on the 1400, `{Cities}` judging ten thousand cities each time.
+    it('keeps the very same verdicts when a version only dresses a border or recolours a polity', () => {
+      const cache = createCityVerdictCache()
+      const document = documentWithIds()
+      const cities = [PARIS, METZ]
+      const before = cache.verdictsOf(document, 0, cities)
+      document.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
+      const france = document.polities.find((polity) => polity.id !== 'hre')
+      if (france !== undefined) france.colour = '#123456'
+      expect(cache.verdictsOf(document, 1, cities)).toBe(before)
+    })
+
+    // Review QUAL-002 of 2026-12-08: what a verdict reads of the registry still judges again.
+    it('judges again once a polity’s Wikidata id changes', () => {
+      const cache = createCityVerdictCache()
+      const document = documentWithIds()
+      const cities = [PARIS, METZ]
+      const before = cache.verdictsOf(document, 0, cities)
+      const empire = document.polities.find((polity) => polity.id === 'hre')
+      if (empire !== undefined) empire.wikidata = 'Q1'
+      const after = cache.verdictsOf(document, 1, cities)
+      expect(after).not.toBe(before)
+      expect(after.get('metz')?.kind).not.toBe('agrees')
+    })
+
     it('judges again once a border is moved: Metz, moved into France, is misplaced', () => {
       const store = testStore(documentWithIds())
       const cache = createCityVerdictCache()

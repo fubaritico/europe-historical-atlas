@@ -29,6 +29,10 @@ export interface OverrideRow {
   color: string | null
   /** The weight it sets, or `null` (CARTO-665). */
   weight: number | null
+  /** The opacity it sets, from `0` to `1`, or `null` (2026-12-08). */
+  opacity: number | null
+  /** Whether it is laid close up only, or `null` (2026-12-08). */
+  closeUpOnly: boolean | null
   /** What it dresses: *"32 segments · Royaume de France – Royaume de Bourgogne"*, or *"whole border · …"*. */
   label: string
   /** Whom it separates, named — *"Royaume de France – Royaume de Bourgogne"* — the row's name (the dev, 2026-12-07). */
@@ -79,26 +83,41 @@ function segmentsOf(run: readonly number[]): Segment[] {
 }
 
 /**
- * Who holds a run's segments: every polity whose rings walk one of them.
+ * Who holds each segment of the map: every polity whose rings walk it, in claim order — built once for all the rows,
+ * where reading every ring again for each row froze the Cartographer once 62 stretches were pasted (2026-12-08).
  * @param doc - the document
+ * @returns each walked segment's holders, by `segmentKey`
+ */
+function holdersBySegment(doc: YearDocument): Map<string, string[]> {
+  const holders = new Map<string, string[]>()
+  for (const claim of doc.claims)
+    claim.rings.forEach((ring, position) => {
+      for (const [a, b] of ringSegments(ring, isRingOpen(claim, position))) {
+        const key = segmentKey(a, b)
+        const here = holders.get(key)
+        if (here === undefined) holders.set(key, [claim.polity])
+        else if (!here.includes(claim.polity)) here.push(claim.polity)
+      }
+    })
+  return holders
+}
+
+/**
+ * Who holds a run's segments: every polity whose rings walk one of them.
+ * @param order - every polity that claims, in claim order — read once for all the rows (review ARCH-002)
+ * @param bySegment - each segment's holders, from {@link holdersBySegment}
  * @param run - the run's anchors
  * @returns the polities' ids, in claim order
  */
-function holdersOf(doc: YearDocument, run: readonly number[]): string[] {
-  const keys = new Set<string>()
-  for (let at = 0; at + 1 < run.length; at += 1) {
-    const a = run[at]
-    const b = run[at + 1]
-    if (a !== undefined && b !== undefined) keys.add(segmentKey(a, b))
-  }
-  const holders: string[] = []
-  for (const claim of doc.claims) {
-    const holds = claim.rings.some((ring, position) =>
-      ringSegments(ring, isRingOpen(claim, position)).some(([a, b]) => keys.has(segmentKey(a, b)))
-    )
-    if (holds && !holders.includes(claim.polity)) holders.push(claim.polity)
-  }
-  return holders
+function holdersOf(
+  order: readonly string[],
+  bySegment: ReadonlyMap<string, readonly string[]>,
+  run: readonly number[]
+): string[] {
+  const found = new Set<string>()
+  for (const [a, b] of segmentsOf(run))
+    for (const polity of bySegment.get(segmentKey(a, b)) ?? []) found.add(polity)
+  return order.filter((polity) => found.has(polity))
 }
 
 /**
@@ -108,9 +127,12 @@ function holdersOf(doc: YearDocument, run: readonly number[]): string[] {
  * @returns the rows
  */
 export function overrideRows(doc: YearDocument, t: Translate<BorderMessageKey>): OverrideRow[] {
-  const nameOf = (id: string): string => doc.polities.find((polity) => polity.id === id)?.name ?? id
+  const names = new Map(doc.polities.map((polity) => [polity.id, polity.name]))
+  const nameOf = (id: string): string => names.get(id) ?? id
+  const bySegment = doc.runs.length === 0 ? new Map<string, string[]>() : holdersBySegment(doc)
+  const order = [...new Set(doc.claims.map((claim) => claim.polity))]
   const stretches = doc.runs.map((override, index): OverrideRow => {
-    const holders = holdersOf(doc, override.run)
+    const holders = holdersOf(order, bySegment, override.run)
     const segments = override.run.length - 1
     const between = holders.length === 0 ? t('orphaned') : holders.map(nameOf).join(' – ')
     return {
@@ -119,6 +141,8 @@ export function overrideRows(doc: YearDocument, t: Translate<BorderMessageKey>):
       hand: override.hand,
       color: override.color ?? null,
       weight: override.weight ?? null,
+      opacity: override.opacity ?? null,
+      closeUpOnly: override.closeUpOnly ?? null,
       label: t('stretch', { count: segments, between }),
       between,
       shownColor: override.color ?? ruleColour(doc, holders),
@@ -135,6 +159,8 @@ export function overrideRows(doc: YearDocument, t: Translate<BorderMessageKey>):
       hand: override.hand,
       color: override.color ?? null,
       weight: override.weight ?? null,
+      opacity: override.opacity ?? null,
+      closeUpOnly: override.closeUpOnly ?? null,
       label: t('wholeBorder', { between }),
       between,
       shownColor: override.color ?? ruleColour(doc, override.between),

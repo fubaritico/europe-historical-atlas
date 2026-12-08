@@ -49,7 +49,7 @@ export function PolitiesActions({ onNew, onDelete, canDelete }: PolitiesActionsP
     <div className="polities__actions" role="toolbar" aria-label={t('actionsLabel')}>
       <button
         type="button"
-        className="polities__action"
+        className="bar-action"
         aria-label={action('newPolity')}
         title={action('newPolity')}
         onClick={onNew}
@@ -58,7 +58,7 @@ export function PolitiesActions({ onNew, onDelete, canDelete }: PolitiesActionsP
       </button>
       <button
         type="button"
-        className="polities__action"
+        className="bar-action"
         aria-label={action('deletePolity')}
         title={canDelete ? action('deletePolity') : t('deleteNeedsPolity')}
         disabled={!canDelete}
