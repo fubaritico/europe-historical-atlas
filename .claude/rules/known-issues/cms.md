@@ -194,3 +194,15 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   `0700` ; la copie que fait `migrate` (`migrateBase`) garde la sienne, en `0644`. Sans effet sur un Mac à un seul
   compte. **Remède** : `chmod 700 packages/cms/.backups && chmod 600 packages/cms/.backups/*.db`, et `migrateBase` sur
   `copyBase`. **Sévérité : cosmétique.**
+- **`pnpm cms:batch ecrire` can announce records the base gave back** — CMS-593 (2026-11-28, cause found 2026-12-06):
+  each operation is its own `immediate` transaction, and when its COMMIT fails — SQLite busy, another program reading
+  `cms.db` (the base is in `journal_mode = delete`) — Payload 3.92 swallows the error (`@payloadcms/drizzle`
+  `beginTransaction.js`: `done`'s `.catch` calls a `transactionFailed` already settled), so `create` returns an id
+  the rollback freed and the next operation takes it again. Seen: ops 758–770 of the 1400 Hungary-Poland entry, 13
+  records, all « created » under two ids; again on 2026-12-09, four sheets of the year 1000 under n° 39097.
+  **Fixed on 2026-12-09**: each created record is read back by its id at once (`batch/runBatch.isKept`, the bin
+  searched too); one the base did not keep is a refusal — « introuvable à la relecture », the line `REFUSÉ`, what cites
+  it refused, the next operation run (the dev's brief of 2026-11-28). The connection already waits on a busy base
+  (`busyTimeout`, 2026-11-28). **Still open**: an `update` or a `trash` whose COMMIT is swallowed is not read back —
+  the same cause, not seen yet; `verify_batch.py` after each `ecrire` stays the historian's check. **Severity: à
+  savoir** (was critical).
