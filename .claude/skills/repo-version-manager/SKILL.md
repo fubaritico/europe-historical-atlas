@@ -23,7 +23,7 @@ public build. Two outcomes:
 Run, read-only (it queries the registry and changes nothing):
 
 ```bash
-PATH=~/.nvm/versions/node/v24.22.1/bin:$PATH pnpm -C <root> outdated -r --format json
+PATH=~/.nvm/versions/node/v24.24.0/bin:$PATH pnpm -C <root> outdated -r --format json
 ```
 
 Then compare `opensrc/sources.json` (each source's `version`) with `pnpm-lock.yaml`: a source older than what is installed

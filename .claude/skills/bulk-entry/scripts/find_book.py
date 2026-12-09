@@ -32,7 +32,7 @@ def say(message):
 
 
 ORACLE = pathlib.Path('/Volumes/Acer/atlas-historien/outils/oracle')
-NODE = pathlib.Path.home() / '.nvm/versions/node/v24.22.1/bin/node'
+NODE = pathlib.Path.home() / '.nvm/versions/node/v24.24.0/bin/node'
 
 
 def already_filed(query):

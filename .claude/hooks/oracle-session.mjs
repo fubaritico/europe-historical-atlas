@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url'
 import { NOTE_KEEP_MS, isSessionId, readRole, roleFromPrompt } from './role-state.mjs'
 
 /** Node 24, which runs the oracle's TypeScript directly (the shell's default Node is older). */
-export const ORACLE_NODE = join(homedir(), '.nvm', 'versions', 'node', 'v24.22.1', 'bin', 'node')
+export const ORACLE_NODE = join(homedir(), '.nvm', 'versions', 'node', 'v24.24.0', 'bin', 'node')
 
 /** The oracle's session commands, on the external disk. */
 export const ORACLE_SESSION_SCRIPT = '/Volumes/Acer/atlas-historien/outils/oracle/src/session.ts'

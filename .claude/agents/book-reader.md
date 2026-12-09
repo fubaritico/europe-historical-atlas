@@ -5,7 +5,7 @@ tools: Read, Write, Edit, Bash, WebFetch, WebSearch, SendMessage, mcp__oracle__s
 mcpServers:
   - oracle:
       type: stdio
-      command: /Users/stephanecottereau/.nvm/versions/node/v24.22.1/bin/node
+      command: /Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin/node
       args: ["/Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts", "mcp"]
 model: opus
 omitClaudeMd: true
