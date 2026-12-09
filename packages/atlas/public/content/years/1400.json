@@ -1,4 +1,4 @@
-{"version":11,
+{"version":12,
 "year":1400,
 "cities":[
 {"id":"39644","place":{"id":"18934","name":{"fr":"Samothrace","en":"Samothrace"},"lon":25.5875,"lat":40.45,"wikidata":"Q203175","existsFrom":null,"existsTo":null},"periodName":null,"date":{"kind":"instant","at":{"year":1400,"month":null,"day":null,"calendar":null,"circa":false,"margin":null}},"importance":"city","reasons":[],"testimonies":[{"source":"5785","where":"p. 274, s.v. Samothrake (texte l. 20739-20740) — depuis 1384, fief byzantin des Gattilusi ; fragile : le livre écrit Palamede, seigneur d'Ainos de 1409, et dit plus bas « vor 1431 Übergabe … an Palamede »","quotation":"zusammen mit — Imbros 1384 als byz. Lehen an Palamede Gattilusi geht","subject":"holder","holder":{"name":"seigneurie d'Ainos","wikidata":null}}],"holder":{"name":"seigneurie d'Ainos","wikidata":null,"territory":1792},"chain":[{"titles":[{"name":"Niccolò Gattilusio — seigneurie d'Ainos, 1384–1409","wikidata":null,"territory":1792,"kind":"lordship"},{"name":"Bayezid Ier — beylik ottoman, 1389–1402","wikidata":"Q12560","territory":1017,"kind":"emirate"}],"end":"sovereign"}],"communities":[],"showInAtlas":false},
