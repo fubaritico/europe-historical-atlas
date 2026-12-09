@@ -305,7 +305,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c059a4",
+      "colour": "#c05963",
       "wikidata": "Q1515009",
       "territory": 235
     },
@@ -604,7 +604,7 @@
       "suzerain": "duchy-of-silesia",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c09559",
+      "colour": "#7bc7ab",
       "wikidata": "Q661980",
       "territory": 767
     },
@@ -1146,7 +1146,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c44242",
       "wikidata": "Q179876",
       "territory": 118
     },
@@ -1350,7 +1350,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8c4513",
       "wikidata": "Q199442",
       "territory": 28
     },
@@ -1400,7 +1400,7 @@
       "suzerain": "kingdom-of-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#945b33",
       "wikidata": null,
       "territory": 238
     },
@@ -1412,7 +1412,7 @@
       "suzerain": "kingdom-of-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#945b33",
       "wikidata": "Q3137677",
       "territory": 282
     },
@@ -1424,7 +1424,7 @@
       "suzerain": "kingdom-of-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#945b33",
       "wikidata": "Q2067314",
       "territory": 412
     },
@@ -1448,7 +1448,7 @@
       "suzerain": "duchy-of-normandy",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#86aee5",
       "wikidata": "Q71747",
       "territory": 234,
       "showInAtlas": true
@@ -1619,7 +1619,7 @@
       "suzerain": "kingdom-of-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#945b33",
       "wikidata": "Q58701851",
       "territory": 8
     },
@@ -5588,7 +5588,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#34a0d1",
+      "colour": "#c6747c",
       "wikidata": "Q2361927",
       "territory": 765
     },
