@@ -184,6 +184,82 @@ describe('runBatch', () => {
       })
     })
 
+    // CMS-593: Payload 3.92 swallows a failed COMMIT and hands back the id its rollback freed
+    it('refuses a creation the base did not keep, though Payload announced its id, and runs the next', async () => {
+      const base = payloadBatchBase(payload)
+      const { results, lines } = await run(
+        [
+          {
+            op: 'create',
+            collection: 'sources',
+            ref: 'lost',
+            data: { title: 'Perdue', kind: 'scholarly' },
+          },
+          { op: 'find', collection: 'sources', limit: 1 },
+        ],
+        { base: { ...base, create: () => Promise.resolve({ id: 987_654 }) } }
+      )
+
+      expect(results[0]).toMatchObject({
+        status: 'refused',
+        reason: expect.stringContaining('n° 987654, introuvable à la relecture') as unknown,
+      })
+      expect(results[0]?.id).toBeUndefined()
+      expect(lines[0]).toContain('REFUSÉ')
+      expect(results[1]?.status).toBe('read')
+    })
+
+    it('counts a record created and gone to the bin at once as kept: the read-back searches the bin', async () => {
+      const base = payloadBatchBase(payload)
+      const { results } = await run(
+        [
+          {
+            op: 'create',
+            collection: 'sources',
+            data: { title: 'À la corbeille', kind: 'scholarly' },
+            match: false,
+          },
+        ],
+        {
+          base: {
+            ...base,
+            create: async (args) => {
+              const created = await base.create(args)
+              await payload.update({
+                collection: 'sources',
+                id: created.id,
+                data: { deletedAt: new Date().toISOString() },
+              })
+              return created
+            },
+          },
+        }
+      )
+
+      expect(results[0]?.status).toBe('created')
+    })
+
+    it('refuses what cites a creation the base did not keep, naming it', async () => {
+      const base = payloadBatchBase(payload)
+      const { results } = await run(
+        [
+          {
+            op: 'create',
+            collection: 'sources',
+            ref: 'lost',
+            data: { title: 'Perdue', kind: 'scholarly' },
+          },
+          { op: 'update', collection: 'sources', id: { $ref: 'lost' }, data: { title: 'Z' } },
+        ],
+        { base: { ...base, create: () => Promise.resolve({ id: 987_654 }) } }
+      )
+
+      expect(results[1]).toMatchObject({
+        status: 'refused',
+        reason: expect.stringContaining('« lost » a été refusée') as unknown,
+      })
+    })
+
     it('refuses writing the bin date by hand: a record goes to the bin by « trash »', async () => {
       const { results } = await run([
         { op: 'update', collection: 'sources', id: 1, data: { deletedAt: '2026-11-28T00:00:00Z' } },

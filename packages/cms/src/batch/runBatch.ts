@@ -193,10 +193,11 @@ async function performFind(op: FindOp, base: BatchBase): Promise<Outcome> {
 }
 
 /**
- * Create a record, unless its key finds it first.
+ * Create a record, unless its key finds it first; the record created is read back (CMS-593).
  * @param op - the creation
  * @param base - the base
- * @returns the record created or found, or the refusal when two answer the search
+ * @returns the record created or found, or the refusal when two answer the search or when the base does not hold the
+ * record it announced
  */
 async function performCreate(op: CreateOp, base: BatchBase): Promise<Outcome> {
   const locale = op.locale ?? 'fr'
@@ -218,7 +219,44 @@ async function performCreate(op: CreateOp, base: BatchBase): Promise<Outcome> {
       }
   }
   const created = await base.create({ collection: op.collection, data: { ...op.data }, locale })
-  return { status: 'created', id: numericId(created.id) }
+  const id = numericId(created.id)
+  if (!(await isKept(base, op.collection, id, locale)))
+    return {
+      status: 'refused',
+      reason:
+        `la base n’a pas gardé la fiche : Payload a rendu le n° ${String(id)}, introuvable à la relecture ` +
+        '(CMS-593, base occupée à l’enregistrement) — rien de créé, à relancer',
+    }
+  return { status: 'created', id }
+}
+
+/**
+ * Whether a record the base announced created is there. **Payload 3.92 can announce one its COMMIT gave back**
+ * (CMS-593): a failed COMMIT is swallowed (`@payloadcms/drizzle`, `commitTransaction` → `beginTransaction`'s `.catch`),
+ * `create` returns the id the rollback freed, and SQLite hands it to the next record — four sheets of the year 1000
+ * « created » under n° 39097 on 2026-12-09, thirteen of 1400 on 2026-11-28. Read back at once, before anything else
+ * can take the id; the bin is searched too, a record created there being still a record.
+ * @param base - the base
+ * @param collection - the record's collection
+ * @param id - the id the base announced
+ * @param locale - the language of the creation
+ * @returns true when a record of that id is in the base
+ */
+async function isKept(
+  base: BatchBase,
+  collection: BatchCollection,
+  id: number,
+  locale: 'fr' | 'en'
+): Promise<boolean> {
+  const { totalDocs } = await base.find({
+    collection,
+    where: { id: { equals: id } },
+    limit: 1,
+    depth: 0,
+    trash: true,
+    locale,
+  })
+  return totalDocs === 1
 }
 
 /**
