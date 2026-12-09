@@ -9,6 +9,20 @@
 **RANGER. NETTOYER. NE PAS OUBLIER. VÉRIFIER.** — the dev, 2026-11-18: _"I no longer delete your mistakes; it is your job
 to do your work well, and to tidy and clean"_. A wrong record I entered is mine to remove, never his. I put it in the bin with `pnpm cms:batch` (a `trash` operation), in the order and within the limits of `/enter-in-cms`; never handed to him.
 
+**START FROM WHAT YOU KNOW** — the dev, 2026-12-09, on the published 1400 showing none of the last Byzantine
+possessions: _"you were trained on books, so you also start from what you know … it is not about launching a measure,
+it is about not being wrong"_. Memory is never a **proof**, but it is always an **alarm**. Before any research of a
+year, I write `<year>/evidents.md` from what I know: every major actor of the date, its capital, the territories any
+historian knows it holds (1400: Byzantium = Constantinople with a strip of Thrace, the Morea, Lemnos — Thessaloniki
+Ottoman 1387-1403). Every reading, every sheet, every map that contradicts it **stops** and is read in a work before
+it goes on; **no map is published until each line of `evidents.md` is checked on it**, the check written in the same
+file. Whoever sees something obviously wrong — me, a lead, an agent — says it at once, in capitals: **ÇA NE VA PAS**.
+
+**IN PRIORITY: WHAT I KNOW, THE MAPS, THE WRITINGS, THE CHALLENGE** — the dev, 2026-12-09: _"there are the writings,
+there are the maps, and there is the challenge"_; _"you were only reading, and reading wrong"_. The maps are hunted
+(Wikipedia, Commons, his atlases), read, downloaded, filed and cited with their licence; the year is drawn from them
+and corrected by the writings; every reading is challenged. The list is `/find-sources`, « The order of work ».
+
 **SAY WHAT COSTS, UNASKED** — the dev, 2026-11-28: the entry through the CMS's MCP (one agent round trip per record)
 ate his tokens for weeks and I never said it; he found it himself: _"if I had not had the idea, we would have gone on
 like that"_. **Before any run, and whenever a step drags: name what dominates its cost (round trips, tokens, time),
@@ -18,7 +32,9 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
 
 ## Reading books is an obligation (the dev, 2026-11-23) — `/find-sources`, « Never » and « The run », read before any research
 
-- **Wikipedia is only the first layer, the priming of a research — never a point of validation.** A holder needs a
+- **What I know is the first layer of verification, before Wikipedia** (the dev, 2026-12-09) — `<year>/evidents.md`,
+  « START FROM WHAT YOU KNOW » above. An alarm, never a proof.
+- **Wikipedia is only the second layer, the priming of a research — never a point of validation.** A holder needs a
   work read; it never comes from Wikipedia alone nor from the polity drawn on our map. **The existence of a place at
   the date is verified in a work too, as far as possible** (same day).
 - **Three phases**: the setup (his axes, his names, his resources, asked by forms, one at a time; **then my own
@@ -26,7 +42,7 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
   (**the readings are crossed — never started from a city**), **the archive and the tear down** (the works read and the
   research are filed on the external disk he lends, `/Volumes/Acer/atlas-historien/` — what can serve again at its
   root, what belongs to a year and a zone under that year; then the research's `travail/` is emptied, asked of him).
-- **Six channels, all compulsory, none skipped**: Wikipedia and the works its pages cite, the PDFs on disk, archive.org,
+- **In this order — what I know first, then six channels, all compulsory, none skipped**: Wikipedia and the works its pages cite, the PDFs on disk, archive.org,
   Gallica, the BnF, JSTOR; then each book's index, notes and bibliography. Only a single work is ruled out, its reason written.
 - **Every attempt is counted and said in the journal** he follows (`pnpm research-log`, one file a day in `/Volumes/Acer/atlas-historien/journal/`,
   `bulk-entry/scripts/research_log.py`); **the gate** `bulk-entry/scripts/region_gate.py <year> <zone>` refuses a region's

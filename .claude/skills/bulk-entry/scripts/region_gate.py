@@ -8,7 +8,8 @@ Reads the attempts register (/Volumes/Acer/atlas-historien/registre/attempts.jso
   3. at least one attempt in each compulsory channel (the dev, 2026-11-23): `wikipedia-bibliography` (the works the
      region's pages cite, listed), `jstor`, `gallica`, `bnf`, `archive-org` — a library is never « not relevant »;
   4. at least one work read whose result is `found` and whose kind is `book-passage` or `atlas-on-disk`;
-  5. the oracle's index newer than every book filed in the archive (no book left out of `index build`).
+  5. the oracle's index newer than every book filed in the archive (no book left out of `index build`);
+  6. `<year>/evidents.md`, what I know of the year written from memory (the dev, 2026-12-09).
 It prints the count of attempts by kind and by result: the dev judges whether it is enough.
 
 An attempt is one JSON line:
@@ -102,6 +103,11 @@ else:
         missing.append('ORACLE NOT INDEXED — %d book(s) filed and not in the index (%s, …): run '
                        '`node outils/oracle/src/cli.ts index build` (Node 24), then `embed` detached'
                        % (len(stale), stale[0]))
+
+EVIDENTS = ARCHIVE / str(YEAR) / 'evidents.md'  # what I know, the first layer (the dev, 2026-12-09)
+if not EVIDENTS.exists() or sum(1 for l in EVIDENTS.read_text().splitlines() if l.startswith('- ')) < 3:
+    missing.append('EVIDENTS ABSENT — write %s from memory first (the major actors, their capitals, what they hold): '
+                   '/find-sources « Think »' % EVIDENTS)
 
 count = collections.Counter((r['kind'], r['result']) for r in rows)
 print('%s %d — %d attempts' % (REGION, YEAR, len(rows)))

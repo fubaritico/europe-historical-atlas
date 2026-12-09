@@ -17,6 +17,21 @@ procedure below is the slow way. Do not skip a step to go faster: every skipped 
 Read first: `/use-cartographer` (how an agent uses the Cartographer — its journal, local, says how the Pen behaves under my hands) and
 `files/plans/cartographer/scenarii/s99-holes.md` from `H-36` on (what the tool still gets wrong).
 
+
+**From the largest to the smallest** (the dev, 2026-12-09): the order of work starts with **the territory of each
+sovereign**, roughed out from the maps; then, inside it, the vassals rank by rank through the hierarchy; then the
+cities, which place the inner borders and check the frame. Both ways count: the maps keep the cities from absurd
+results (1400: votes of modern quarters drew Byzantium away, gave Venice to Treviso), and a city read in a work can
+show that a map is wrong (1400: Johnston's band was the state after 1403). When the two disagree, investigate and
+decide on the readings. In practice, `build_communes.py`'s vote of the cities works inside the sovereigns
+already roughed out; a vote that would take a capital or a whole sovereign away is a disagreement to investigate.
+
+**Always: look at the map produced, then set it against every map gathered** (the dev, 2026-12-09) — Commons and
+the scanned PDFs, through `/Volumes/Acer/atlas-historien/cartes-sommaire.md`. Render ours in each map's frame
+(`/Volumes/Acer/atlas-historien/cartes/1400/_outils/rendu.py <map> <w,s,e,n> <out.png>`), Read both, and compare: the
+same sovereigns, their capitals, their borders roughly in place. The aim is **coherence** — exactness when it can be
+had. A difference stays only with a reading that explains it (1400: Selymbria Ottoman in 1399-1402, against Johnston's
+post-1403 map); without one, it is an error to correct.
 ## The first rule of a map — nothing of Cliopatria in Europe (the dev, 2026-12-07)
 
 **A year's map is made from a blank map and a blank registry.** Every European nation is drawn and named from the base —
