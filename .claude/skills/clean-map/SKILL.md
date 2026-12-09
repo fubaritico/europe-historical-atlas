@@ -153,8 +153,9 @@ added to his file:
 | measure the lines | `qualite.py <map>` | points closer than 150 m, clusters, spikes, useless points; compare with `<before>` |
 | write | `format_cartographe.py <file.json>…` | the Cartographer's layout, numbers as JavaScript writes them: the diff shows only additions |
 
-`remap_borders.py <before> <after> [--write]` carries `borders.json` over a renumbered map (by coordinates) — needed only
-when a pass renumbered his anchors, which an add never does. The sea band (`sea_bite.py`) goes to the NEW polities only:
+`remap_borders.py <before> <after> [--write]` carries `borders.json` over a renumbered map (by coordinates) — **compulsory
+after any script that rewrites `polities.json`** (2026-12-09: three correction scripts renumbered 1200, 1300, 1400 and broke
+105 of his 112 border overrides, silently; he redid them by hand). An add never renumbers. The sea band (`sea_bite.py`) goes to the NEW polities only:
 given to his, it rewrites his coasts (Norway of 1300 gained 191 000 km² of sea).
 
 ## Gotchas
