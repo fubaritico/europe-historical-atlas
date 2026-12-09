@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { strokeWeight } from '@europe-historical-atlas/core/data/borderHands'
+
 import {
   buildBorderStrokes,
   frontierStrokes,
@@ -220,7 +222,7 @@ describe('the author’s ink and weight (CARTO-665)', () => {
   }
 
   describe('happy path', () => {
-    it('draws an inked group apart, its core in the ink, its casing opposite, twice as wide, at the rule’s opacity', () => {
+    it('draws an inked group apart, its core in the ink, its casing opposite, at its weight’s width, at the rule’s opacity', () => {
       const strokes = buildBorderStrokes(
         borders,
         { ...STYLE, showFrontier: false },
@@ -232,7 +234,7 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       expect(inlays.map((stroke) => stroke.color)).toEqual([STYLE.coreColor, '#aa2200'])
       const edges = strokes.filter((stroke) => stroke.role === 'edge')
       expect(edges[1]?.color).toBe('#f3e7cd')
-      expect(edges[1]?.width).toBe(STYLE.edgeWidth * 2)
+      expect(edges[1]?.width).toBe(STYLE.edgeWidth * strokeWeight(2))
       expect(edges[1]?.opacity).toBe(STYLE.opacity)
     })
   })
@@ -254,7 +256,7 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       expect(stroke?.width).toBe(STYLE.edgeWidth)
     })
 
-    it('inks a border between vassals and widens it', () => {
+    it('inks a border between vassals and draws it as wide as a border between sovereigns of that weight', () => {
       const [stroke] = patternStrokes(
         'solid',
         [],
@@ -269,7 +271,7 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       )
       expect(stroke).toMatchObject({
         color: '#aa2200',
-        width: STYLE.vassalWidth * 0.5,
+        width: STYLE.edgeWidth * strokeWeight(0.5),
         opacity: STYLE.vassalOpacity,
       })
     })
@@ -285,7 +287,7 @@ describe('the author’s ink and weight (CARTO-665)', () => {
       expect(style).toMatchObject({
         coreColor: STYLE.coreColor,
         opacity: STYLE.opacity,
-        edgeWidth: STYLE.edgeWidth * 1.5,
+        edgeWidth: STYLE.edgeWidth * strokeWeight(1.5),
       })
     })
   })

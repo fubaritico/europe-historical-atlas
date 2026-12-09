@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { RELATION_HANDS, VASSAL_HAND_WEIGHT, casingFor, handFor } from './borderHands'
+import { RELATION_HANDS, VASSAL_HAND_WEIGHT, casingFor, handFor, strokeWeight } from './borderHands'
 
 describe('handFor', () => {
   describe('happy path', () => {
@@ -11,7 +11,7 @@ describe('handFor', () => {
         weight: 1,
         color: null,
         opacity: null,
-        scale: 1,
+        scale: null,
       })
     })
   })
@@ -48,7 +48,7 @@ describe('handFor', () => {
   })
 
   describe('the author’s ink and weight (CARTO-665)', () => {
-    it('inks the stroke and multiplies the relation’s weight, whatever the pattern', () => {
+    it('inks the stroke and gives it the author’s weight in place of the relation’s, whatever the pattern', () => {
       const hand = handFor({
         relation: 'vassal',
         hand: null,
@@ -57,11 +57,23 @@ describe('handFor', () => {
       expect(hand).toEqual({
         pattern: 'dotted',
         cased: true,
-        weight: VASSAL_HAND_WEIGHT * 2,
+        weight: 1.5,
         color: '#aa2200',
-        scale: 2,
+        scale: 1.5,
         opacity: null,
       })
+    })
+
+    // The dev, 2026-12-09: the steps drawn 3, 4, 5 and 6 wide, a sovereigns' border being 4; a hand-written one as is.
+    it('draws the four steps at 3, 4, 5 and 6 of a sovereigns’ 4, and a weight no button offers as it is', () => {
+      expect([0.5, 1, 1.5, 2].map((step) => strokeWeight(step) * 4)).toEqual([3, 4, 5, 6])
+      expect(strokeWeight(1.1)).toBe(1.1)
+      const thin = handFor({
+        relation: 'co-vassal',
+        hand: null,
+        ink: { color: null, weight: 0.5, opacity: null, closeUpOnly: null },
+      })
+      expect([thin.weight, thin.scale]).toEqual([0.75, 0.75])
     })
 
     it('keeps the rule’s weight and the palette where the author set neither', () => {

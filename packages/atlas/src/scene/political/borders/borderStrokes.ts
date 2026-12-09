@@ -3,7 +3,7 @@
  * shows with the zoom. Pure — the strokes are data, drawn by `composedLineLayer`.
  */
 
-import { casingFor } from '@europe-historical-atlas/core/data/borderHands'
+import { casingFor, strokeWeight } from '@europe-historical-atlas/core/data/borderHands'
 
 import { offsetPolyline, polylinesToSegments } from '../../lines/polylines'
 
@@ -299,8 +299,10 @@ function groupsByInk(
 /**
  * A border's style with its author's ink and weight laid on it (CARTO-665; `s13`, *give a line its own ink*): the ink
  * replaces the core, the casing takes the other end of the lightness scale so the line still reads over any fill, a
- * single stroke — a patterned border, a border between vassals, the line from afar — takes the ink whole; every width
- * is multiplied by the weight. **At the rule's opacity** (the dev, 2026-12-07: *"la même opacité sur les frontières
+ * single stroke — a patterned border, a border between vassals, the line from afar — takes the ink whole. **The weight
+ * is a thickness, not a factor of the rule's** (the dev, 2026-12-09: *"it is not a factor, it is a thickness"*): a
+ * border between sovereigns being `1`, the same weight draws the same stroke on a border between vassals — whose own
+ * line, a quarter as wide, a factor left unreadable. Unset, every width is the rule's. **At the rule's opacity** (the dev, 2026-12-07: *"la même opacité sur les frontières
  * custom que sur les frontières classiques"*): 25 % between states, 5 to 10 % between vassals — the ink changes the
  * colour and the width, never how transparent the line is. **Unless the author set an opacity** (the dev, 2026-12-08:
  * *"qu'on puisse définir l'opacité dans le style de la frontière plutôt que par rapport à une constante"*): then it
@@ -310,12 +312,12 @@ function groupsByInk(
  * @returns the style to draw that group with
  */
 export function withInk(style: BorderStrokeStyle, ink: AtlasInk): BorderStrokeStyle {
-  const weight = ink.weight ?? 1
+  const weight = ink.weight === null ? 1 : strokeWeight(ink.weight)
   const widths = {
     coreWidth: style.coreWidth * weight,
     edgeWidth: style.edgeWidth * weight,
     farWidth: style.farWidth * weight,
-    vassalWidth: style.vassalWidth * weight,
+    vassalWidth: ink.weight === null ? style.vassalWidth : style.edgeWidth * weight,
   }
   // The author's opacity, when he set one, in place of the rule's for every stroke of the group (the dev, 2026-12-08).
   const opacities =
