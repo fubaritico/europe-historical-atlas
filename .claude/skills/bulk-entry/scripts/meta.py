@@ -7,7 +7,7 @@ When that file exists the region is named (third argument) and region_gate.py mu
 file is entered without a holder. Usage: python3 -I meta.py <lot folder> <year> [<zone>]"""
 import json, os, sys, subprocess, time, urllib.parse, urllib.request, collections, sqlite3
 ROOT = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map'
-NODE = '/Users/stephanecottereau/.nvm/versions/node/v24.22.1/bin'
+NODE = '/Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin'
 G = os.path.abspath(sys.argv[1])  # the lot folder
 YEAR = sys.argv[2]  # the map's year
 def say(message):

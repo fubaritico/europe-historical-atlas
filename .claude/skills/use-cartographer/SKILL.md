@@ -19,7 +19,7 @@ table (never re-decide what is decided).
 
 | step | where |
 | --- | --- |
-| measure | `scripts/` below — run with `node`, Node 24 (`PATH=~/.nvm/versions/node/v24.22.1/bin:$PATH`), or with `tsx` where the script's usage says so (those that read `core`) |
+| measure | `scripts/` below — run with `node`, Node 24 (`PATH=~/.nvm/versions/node/v24.24.0/bin:$PATH`), or with `tsx` where the script's usage says so (those that read `core`) |
 | decide | [`references/decide.md`](references/decide.md) — the table: border move, enclave, disputed zone, river, straight line, spikes |
 | draw | [`references/gestures.md`](references/gestures.md) — the Pen's roles, retracing, moving, giving a territory |
 | record | [`references/journal.md`](references/journal.md) — local, never committed; a dated section per session |
