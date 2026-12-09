@@ -1,98 +1,94 @@
-# The Sources pages — what Claude Design drew, where each piece comes from, how it is built
+# The Sources pages — generated from the base, at any volume
 
-> ATLAS-617, prepared on 2026-12-09 at the dev's request (*« comment templater la page source … quels appels on fait,
-> comment on rassemble tout ça dans la page »*). Plates: lot B, 17 and 26 (the stack of dates), 36 and 37 (a year),
-> 38 and 39 (a work); the stack's construction in `files/resources/claude-design/atlas-html/planches-lot-b/`
-> `SiteSourcesB.dc.html` and `PhoneSourcesB.dc.html` — **the year's and the work's pages exist as PNG only**.
-> The routes are already decided in `site-routing.md` § 4.3. Measures below taken on the export of 2026-12-09.
+> ATLAS-617. Prepared on 2026-12-09 with the dev: _"everything must be automated"_ · _"we are at four maps already, and
+> there will be many"_ · _"will it hold the volume"_. The pages and how they are read: `scenarii/s18-the-sources-pages.md`.
+> How professionals present sources, and the measures of the base: the ticket's comments of 2026-12-09. This file is
+> the plan of the generation. Rewritten the same day: its first version handed the dev six decisions that were mine.
 
-## 1. The three pages, as drawn
+## 1. The rule
 
-| page | path | what it holds, top to bottom |
+**Nothing is written by hand.** A page exists because data exists: the historian exports the base, the build makes
+every page. A new map online adds its pages with no gesture; a date with sheets and no map says « en cours » by itself.
+
+## 2. The volume — today, and where it goes
+
+| | today (4 maps) | at 20 centuries | with intermediate dates (~40) |
+| --- | --- | --- | --- |
+| city sheets | 36 900 | ~200 000 | ~400 000 |
+| the export, one file | **59.6 MB** | ~300 MB | ~600 MB |
+| regions' pages (486–634 a year) | ~2 300 | ~11 000 | ~23 000 |
+| works' pages | ~1 760 | several thousand (works are shared by the years) | — |
+
+**Three things break on the way, in this order:**
+
+1. **The export as one file — soon.** `content/cartographer.json` is 59.6 MB; GitHub warns past 50 MB and **refuses a
+   file past 100 MB**: two more full maps and the historian's push is refused. Every export also rewrites the whole
+   file into the repository's history. **Severity: blocking within two maps.** Remedy, step 1 below: one file a year.
+2. **The build redoing everything.** Pre-rendering every page at every build grows with every map. Remedy: a year
+   whose content did not change is not generated again (step 3).
+3. **A list too long for a page.** England in 1100 is 8 314 cities in one region. Remedy: automatic pages (step 2).
+
+What does not grow: a page's size (bounded by rule), the reader's path (the same four levels at 4 maps or 40).
+
+## 3. The chain, each link automatic
+
+```
+the CMS ──export──▶ content/years/<year>.json + content/sources.json ──index──▶ a year's index ──pages──▶ the site
+ (historian)          one file a year, a source written once            (cached by the year's hash)   (only what changed)
+```
+
+**Step 1 — the export, one file a year (format 11).** `pnpm export:content` writes `content/years/1100.json` (that
+year's sheets and events), and `content/sources.json` — **each source once** (title, author, publisher, year, nature,
+licence, address, what it repeats), a testimony naming it by its id; today a source is copied into each of its
+testimonies. Each place gains its country and region of today; the links of homage with their sources are exported. A
+year's file changes only when that year changes: small diffs, no file near 100 MB (the largest year ~15 MB, measured
+after the split). The Cartographer and the atlas read the year they show. The single file goes.
+
+**Step 2 — the index of a year, pure and bounded.** `core/content/sourcesIndex`: from a year's file and the sources,
+everything its pages show — the counters (proofs and deductions apart), the works ranked by the cities they prove and
+the cut at 80 %, the tree country → region → cities, the contradictions (computed: two holders for one place), the
+state of each date (online / sheets without a map / nothing). **The bounds are rules of the index, not of the pages**:
+a list over 200 cities is cut into pages by the alphabet; a page's weight has a budget, and the build fails past it.
+Tested with literals, the five levels.
+
+**Step 3 — the pages, a year at a time, kept when unchanged.** Each year's pages are generated from its index into the
+site's output, **stamped with the hash of what they were made from** (the year's file, the sources it names, the
+templates' version) — the pattern of `bake:year` and its `year.ready.bin`. A year whose stamp matches is copied from
+the cache (locally, a folder; in the CI, a cache keyed by the stamp). The work pages are stamped per work the same way.
+So a build after one map's correction regenerates one year, whatever the number of maps.
+
+**Step 4 — the checks, in the build.** No orphan: every link of a generated page resolves. The counts on the pages
+equal the counts of the base's export. No page over its budget. The search file of a year (its cities' names and where
+each lives) under its budget. Any failure fails the build and names the page.
+
+**Step 5 — the search.** One small file a year — the cities' names and their page — fetched when the reader types
+(~13 700 names for 1100, a few hundred kB). Never one file for all the years.
+
+## 4. How the pages are rendered — to measure before choosing
+
+Two ways to write a page's HTML, and the choice is a measure, not a taste:
+
+| way | for | against |
 | --- | --- | --- |
-| **the stack of dates** (17, 26) | `/sources` | title band « Les sources » · crumb · a lead in italics · **« Le fond, commun à toutes les années »**: GEBCO, Natural Earth, the three faces, each with its licence pill · **« Date par date »**: a vertical line, one capsule per date — a **century's date large**, an **intermediate date small**, hooked under its century (1110 under 1100) · beside each, its **state** in small capitals and one line · a note (« à terme une vingtaine de dates ») · the legend of the signs (déplier, le texte en ligne, voir sur la carte, pointillé = une page du site) |
-| **a year** (36, 37) | `/sources/1100` | title « L'année 1100 » · crumb · ‹ 1000 · **1100** · 1200 › · one sentence · **four counters** (villes, témoignages, sources, événements) · an anchor bar (frontières · vassaux · villes · événements · incertitudes) · **a filter**: nature of the source (toutes, encyclopédie, ouvrage savant, document d'époque, atlas d'historien, base collaborative), licence (libres seulement), a search field · five sections: **Frontières** (the works the map was drawn from, each with its nature, its licence and **calque / référence**) · **Vassaux** (who answers to whom, the contested links with their sources, « voir sur la carte ») · **Villes** (grouped by **country of today, then region**, each folding open; a city: its holder and its sources) · « les sources les plus citées de l'année » · **Événements** (date, name, its source) · **Incertitudes** (each zone: hatching or blur, the why, « voir sur la carte ») · back to all the dates, the previous and next year |
-| **a work** (38, 39) | `/sources/oeuvre/<slug>` | title « Une source » · crumb Atlas › Sources › 1100 › Šišić 1925 · author, title, translation of the title, publisher, year · nature and licence pills, « lire l'ouvrage sur archive.org » · **Reprise par** (who copies it) · **Sert les années** (capsules) · **Ce qu'elle prouve** (47 villes, 11 régions, 52 témoignages, 4 contredits) · a filter (tout · contredits, a place) · **« Ce qu'elle affirme, lieu par lieu »**: grouped by region, each line the place, what it says, the page, **the quotation in its language** to fold open, and the red mark « contredit par … » |
+| **React Router's pre-rendering** (what the site uses for its four pages) | one way for the whole site; a click between pages loads a small data file | renders **every** page at every build — no per-year cache of its own; its time per page is unknown at 2 300 pages |
+| **our own generation per year** (the `ui` components rendered to HTML by a build script, as `bake:` does for the map's files) | per-year cache by construction; scales to 40 dates | a second way to make pages; a click between two source pages is a plain page load |
 
-**How the years are told apart** (the dev's question): on the stack, by **state** — *publiée* (a dark capsule, a full
-dot, its page opens), *en cours* (a parchment capsule, an empty dot, one line on where it stands, no page yet), *à venir*
-(an outlined capsule in italics, nothing behind it) — and by **rank**, a century's date large, an intermediate date small
-under its century. On a year's page, by the ‹ › around the date and the crumb. A work serves several years: its
-capsules say which.
+**First gesture of the build**: generate 1100's pages both ways and time them. Under ~10 ms a page, React Router holds
+to 20 centuries with the CI's cache of its output; over, our own generation per year. Decided on the figure.
 
-## 2. Where each piece comes from — and the three gaps
+## 5. The order
 
-| piece | source today | measured | gap |
-| --- | --- | --- | --- |
-| the dates published | `years/index.json` (`years`) | 1100–1400 | — |
-| a date *en cours* and its line | nothing | 1000, 1500 have sheets in the base (190 for 1500) | **gap 1**: a small editorial file, `years/plan.json` — each date, its state, its line, fr and en |
-| the common ground | the credits the site already writes (`SiteFooter`, About) | — | the list written once in `ui`, read by both |
-| a year's counters | the export, `content/cartographer.json` | 1100: 13 705 sheets, 19 346 testimonies, 5 194 sources; 1400: 10 307, 22 651, 1 927 | — |
-| a source's nature and licence | the CMS (`sources.kind`, `sources.licence`) | nature on every source; licence on 80 % (1 103 without → « licence à préciser », as on 38) | **gap 2**: the export writes neither — its format moves to 11 |
-| « reprise par » | the CMS (`sources.copyOf`) | — | in gap 2 |
-| a city's country and region of today | the CMS (`places.country_name`, `region_name`) | 89 % of 1100's sheets have both | in gap 2; the rest under « lieu sans région », said |
-| the page, apart from « where » | `testimonies[].where` holds it in free text (« ch. XII, p. 385 ») | — | shown as written; no field split now |
-| a contradiction (the red mark) | computed: two testimonies of one place and one year naming two holders | — | computed at the build — *concordance*, never typed |
-| the map's works (Frontières) with calque / référence | `years/<y>/polities.json` `sources` names the outlines' sources and their licence; calque / référence lives on **ATLAS-152** (the board) | 1100: Cliopatria, Natural Earth, GISCO … | **gap 3**: a file per year, `years/<y>/provenance.json` — the works read for the drawing, their role (calque / référence), their licence — filled from ATLAS-152 |
-| the vassals and their contested links | the export's `chain` on each city (the holder and his suzerains) | — | the links themselves with their sources are not exported — first cut: the chains, the contested ones later (CARTO-588's data) |
-| the events | the export's `events` (`sources` on each) | 11 in 1100 | — |
-| the uncertainties | the year's overlaps (`overlaps.json`, built) | 1100: 26 pieces | the *why* of each zone is not stored — first cut: the zone and its kind (hatching / blur), the why with DESIGN-262 |
+1. The export in one file a year, format 11 — the Cartographer's and the atlas's readers follow; the historian runs it.
+   **First, because the 100 MB wall is near whatever happens to the pages.**
+2. `sourcesIndex` and its bounds.
+3. The measure of § 4 on 1100, then the generation and its cache.
+4. The components (`ui`, a story each) and the pages of `s18`, the phone, the checks of step 4.
+5. The link « ses sources » from the atlas's city panel.
 
-## 3. The calls — none at runtime
+## 6. What stays outside this plan
 
-The site has no server (`ssr: false`, `prerender: true`, decision R-2). So **every call is made at the build**:
-
-1. **The CMS → the export** — the historian's chain, unchanged (`pnpm export:content`), its format moved to 11 (gap 2).
-2. **The export → the site's build** — one reader in `core` (pure, tested with literals), `content/sourcesIndex`: from
-   the export it makes, once per build, the index the pages need — the years and their counters, the works and what
-   each proves, the cities by country and region, the contradictions.
-3. **The build → the pages** — React Router's own: a `loader` per route reads the index at the build; `prerender`
-   lists the paths (every published year, every work). React Router writes beside each page its data file
-   (`<page>.data`, read in `@react-router/dev` 8, `createDataRequest`), so a click from one source page to another loads
-   that file, never the 20 MB export.
-4. **Folding open a region** — the only fetch in the page: a region's cities and testimonies are **a static file written
-   at the build** (a resource route, pre-rendered like a page), fetched when the reader opens it.
-
-**TanStack Query, or something else?** Not now. What it brings — a cache, de-duplication, retries, refetching — serves
-data that changes while the page is open, from a live API. Here everything is a file written at the build: React
-Router's loaders and its `useFetcher` cover the pages and the regions, with no dependency added. **It becomes worth it**
-the day the site reads live data — the atlas's agent (ATLAS-557), or the CMS online (CMS-228). Said so it is not added
-by habit.
-
-## 4. The weight — why a year cannot be one page of HTML
-
-1100's sheets weigh **19.8 MB** in the export, 1400's **21.6 MB**. A year's page holding every testimony would be
-several megabytes of HTML. So:
-
-- **in the page's HTML**: everything above the cities, and the cities' tree — countries, regions, **every city's name
-  and holder** (what a search engine should find; about 13 700 short lines for 1100, to measure);
-- **folded, fetched on opening**: a region's testimonies — sources, pages, quotations — one file per region and year.
-
-A work's page holds its own testimonies whole (Šišić: 52); a work cited thousands of times — Wikipedia — is the case
-to measure (decision D-3).
-
-## 5. Decisions for the dev
-
-| # | question | recommended | why |
-| --- | --- | --- | --- |
-| D-1 | the states and lines of the stack: `years/plan.json`, written by hand | yes, in the repository, fr and en | the export does not know what is « en cours »; one file, read at the build |
-| D-2 | the export at version 11: nature, licence, `copyOf` of each source, country and region of each place | yes — my code, the historian runs it | the year's filter and the work's pills cannot be drawn without |
-| D-3 | **a page for every source**, or only for works | **only works**: a page per source of nature *ouvrage savant, document d'époque, atlas d'historien, base collaborative* (~1 760); an encyclopedia's article is listed under its city, with its link, no page | 6 367 encyclopedia articles would make 6 367 thin pages; the plate's work is a book |
-| D-4 | the map's works (Frontières) and their calque / référence: `years/<y>/provenance.json` | yes, filled from ATLAS-152 — by the historian (`/create-data-mention` writes it from now on) | the board is not data a build can read |
-| D-5 | the slug of a work: « sisic-1925 » (author's name, year) | yes, unique by a suffix when two collide | short, readable, stable while the title is corrected |
-| D-6 | the vassals and the uncertainties: a first cut (chains; zones and their kind), the rest later | yes | the full data comes with CARTO-588 and DESIGN-262 |
-
-## 6. The order of the work, once D-1 to D-6 are settled
-
-1. The export at version 11 (CMS, `toContentCity`, `toContent`) — tests; the historian told, he exports.
-2. `core/content/sourcesIndex` — the index from the export: counters, works, regions, contradictions — tests with
-   literals (the 5 levels).
-3. The components in `ui`, each with its story (`/story`): `DateStack` (the stack, its capsules and states), `YearCounters`,
-   `SourceFilter`, `SourceLine` (author, title, pills), `RegionFold`, `Testimony` (quotation folded), `ContradictionMark`.
-   Their look from the lot B HTML (`SiteSourcesB.dc.html`: `.pile`, `.yrow`, `.ycap.wip/.todo`, `.st`, `.pill.nat/.lic/
-   .calque/.ref`, `.src`, `.legend`), never its markup.
-4. The routes: `/sources` (fills `routes/sources.tsx`), `/sources/:year`, `/sources/oeuvre/:slug`, the regions' resource
-   route; `prerender` lists the paths; the build's time and weight measured (1100 and 1400).
-5. The phone (26, 37, 39), then the ticket's criteria walked in the built site (`pnpm preview:site`).
-
-**Glossary**: *pile des dates*, *date intermédiaire*, *état d'une date*, *page d'une œuvre* added on 2026-12-09.
+- **A page per city across the centuries** — the natural next step; 18 900 places today, so it waits for the cache of
+  step 3 to be proven.
+- **The export out of the repository** (a data store read at the build) — when even a year's file weighs too much in the
+  history; not before 20 maps at today's rate.
+- **The why of an uncertain zone** — not stored; the zone and its kind are shown, the why with DESIGN-262.

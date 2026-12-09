@@ -62,4 +62,5 @@ as rules:
 | 15 | [choosing the century](s15-the-century.md) | the interface: « ‹ XIᵉ siècle › » at the bottom, a list from the Iᵉʳ to the XIXᵉ, the undrawn greyed — **built 28/11, not walked** (ATLAS-522) | written 02/11 |
 | 16 | [the share link](s16-the-share-link.md) | the interface: a share button, the address that reopens the same year, view and focus — **not built** (ATLAS-138) | written 06/11 |
 | 17 | [the map as a list](s17-the-map-as-a-list.md) | the interface: what the map shows as a tree — sovereigns, vassals, cities, events — reached by the keyboard and heard by a screen reader, a line chosen moves the map — **not built** (ATLAS-140) | written 06/11 |
+| 18 | [the Sources pages](s18-the-sources-pages.md) | the site: the stack of dates, a year as a summary, its works, a country, a region, a city unfolding on its proofs, the contradictions, a work — generated, never kept by hand — **not built** (ATLAS-617) | written 09/12 |
 | 99 | [holes](s99-holes.md) | what is not decided | open |
