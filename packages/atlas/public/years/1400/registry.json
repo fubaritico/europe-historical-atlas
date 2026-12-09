@@ -406,14 +406,15 @@
     },
     {
       "id": "serbian-despots",
-      "name": "Serbian Despots",
-      "rank": "despotate",
+      "name": "Serbie morave",
+      "rank": "principality",
       "status": "country",
-      "suzerain": null,
+      "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
       "colour": "#c05f59",
-      "wikidata": "Q878319"
+      "wikidata": "Q2273304",
+      "territory": 1783
     },
     {
       "id": "timurid-empire",
@@ -496,17 +497,6 @@
       "existsTo": null,
       "colour": "#596ac0",
       "wikidata": "Q58389"
-    },
-    {
-      "id": "byzantine-empire",
-      "name": "Byzantine Empire",
-      "rank": "empire",
-      "status": "country",
-      "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
-      "colour": "#7105a0",
-      "wikidata": "Q112039853"
     },
     {
       "id": "republic-of-pisa",
