@@ -59,6 +59,12 @@ avez besoin »_). Lower `sea_km` / `--sea-km` wherever the band causes trouble �
 coasts' bands meet, an island swallowed, a sea limit that crosses another polity's coast — down to the 15–19 km of his
 own 1100; say in the journal which margin was used where.
 
+**And a sea limit he can retouch** (the dev, 2026-12-09: _« pas de trucs dégueulasses, pas de cafouillis, pas de
+chiffonnade … quand on veut le retoucher, c'est super chiant »_): the line out at sea is simplified (a few points
+a stretch, never a cascade of Voronoi crumbs), with no teeth, no slivers, no islet of one polity left in another's band.
+Before he sees a map (the scripts of `/clean-map`): `smooth_box.py` over the coasts touched, `check_shapes.py` = 0, every coastal land held
+(`vides.py`), `remap_borders.py` if anything was renumbered.
+
 ## A whole country by script — `build_communes.py` (2026-11-28, the 1200 outside the Empire)
 
 `/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/build_communes.py <map> <ref> <countries> [--write]` gives each
