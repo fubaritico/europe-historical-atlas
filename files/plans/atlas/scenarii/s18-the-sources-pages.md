@@ -72,10 +72,17 @@ Scenario: an encyclopedia is one line
 
 ```gherkin
 Scenario: from the year to a city, by the tree
-  When I choose « royaume de France » in the list of sovereigns
-  Then the page of the kingdom of France in 1100 lists the cities the king holds himself, then his direct vassals with their number of cities
-  When I choose « comté de Toulouse »
-  Then the vassal's page lists its cities, those of its own vassals with them, one line each: the name, the holder, the chain from the holder up to the count, the number of sources
+  Given the Empire holds more cities in 1400 than a page lists
+  When I choose « Saint-Empire romain germanique » in the list of sovereigns
+  Then its page lists the cities it holds itself, then its direct vassals with their number of cities
+  When I choose « royaume de Germanie », which holds more than a page too
+  Then its page lists its own cities, then its direct vassals — the tree goes as deep as the volume asks
+  When I choose « duché de Bavière », whose cities fit a page
+  Then its page lists all its cities, those of its vassals with them, one line each: the name, the chain from the holder up, the number of sources
+
+Scenario: a sovereign whose cities fit a page
+  Given the kingdom of Denmark holds 52 cities in 1500
+  Then its page lists them all, and no page of a vassal exists under it
 
 Scenario: a city's chain, each step with its proof
   When I open « Carcassonne »
