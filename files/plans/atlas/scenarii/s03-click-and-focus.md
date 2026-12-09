@@ -51,6 +51,21 @@ Scenario: a double-click looks closely
   And it remembers where it stood: zoom 0.3, and the point it looked at
 ```
 
+```gherkin
+Scenario: on a phone, a double tap looks closely
+  Given zoom 0.3, outside the focus, on a phone
+  When I tap twice on Paris, within 300 ms and 24 px, the finger moving up to 10 px during each tap
+  Then the camera flies into the focus on Paris, as a double-click does, and no recentring comes before it
+  And a single tap waits 300 ms, then recentres
+
+```
+
+> **The double tap** — built 2026-12-06 (ATLAS-649, `19773239`) for Safari's two clicks of `detail` 1; on 2026-12-09 the
+> dev found it recentring as a single tap (ATLAS-667). Three suspects, none measured on his phone, all three fixed: a
+> finger is held to a 10 px tolerance before its tap is a drag (a mouse, 4), its two taps may be 300 ms apart (a mouse's
+> double-click, 250), and a second tap is taken whatever `detail` the browser gives it. **Walked by the dev on his phone
+> the same night**: it flies in, no side effect seen.
+
 > **The arc is what makes the trip legible**, not a flourish (`focus-mode.md`): from zoom 1 to zoom 1, a straight flight
 > would slide across the map at ground level. Accepted trade-off, stated with it: the arc is the same whatever the
 > distance, so a neighbouring target is visited like a far one (`flyArcZoom` 0).

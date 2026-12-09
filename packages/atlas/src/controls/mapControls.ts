@@ -100,6 +100,8 @@ export interface MapControls extends CameraControls {
    * two definitions of the same fact come to disagree.
    */
   readonly pointerDragged: boolean
+  /** Whether the press that just ended was a finger's — the double tap's, read by the map's clicks (ATLAS-667). */
+  readonly pointerTouch: boolean
   /** Remove all input listeners — call on teardown (no leak). */
   dispose(): void
 }
@@ -128,6 +130,7 @@ function controlsView(
   | 'flying'
   | 'focused'
   | 'pointerDragged'
+  | 'pointerTouch'
 > {
   return {
     setExtent(extent: MapRect): void {
@@ -218,6 +221,10 @@ export function createMapControls(
     // Likewise.
     get pointerDragged(): boolean {
       return state.pointerDragged
+    },
+    // Likewise.
+    get pointerTouch(): boolean {
+      return state.pointerTouch
     },
     dispose: detach,
   }
