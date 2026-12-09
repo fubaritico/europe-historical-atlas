@@ -6,7 +6,7 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**De l'historien (09/12, 19 h 40)** : 1100 à 1400 corrigées et poussées (`main` = `e5f6dfac`, dont ses retouches du Saint-Empire) ; prochain chantier de l'historien : l'an 1000 puis 1500, en session neuve — `next-historian.md`. Son bug proposé est le ticket CARTO-694 (une surcharge qui ne suit plus aucune frontière passe sans bruit).
+**De l'historien (10/12, 0 h 55)** : l'an 1000 — cartes collectées, noms et souverains ébauchés, lectures en cours ; le rattrapage des chaînes (1 784 → 810 sans souverain) ; tout poussé (`47e452c5`) — `next-historian.md`. Ses bugs proposés : CARTO-694, CMS-695.
 
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).

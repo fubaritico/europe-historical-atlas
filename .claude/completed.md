@@ -2,17 +2,22 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-09 (soir) — l'historien : les îles de 1400, l'Égypte de 1200, les surcharges cassées puis refaites
+### 2026-12-09/10 (nuit) — l'historien : les cartes de l'an 1000, les chaînes rattrapées, le couronnement d'Étienne
 
-Une plage, 17 h 11 → 19 h 40, la suite de la précédente après un `/clear`, sur `main`.
+Deux plages après un `/clear`, 09/12 19 h 47 → 22 h 03 et 10/12 0 h 08 → 0 h 54, sur `main`, le codeur à côté (CMS-676).
 
-- **La 1400 et la 1200 corrigées, poussées** (`b56b3ecd`) : Lemnos, Imbros, Thasos byzantines, Samothrace et Enez à la
-  seigneurie d'Ainos (Koder, TIB 10 ; la carte de Commons « Byzantium1400 » montre l'état d'après 1403) ; l'Égypte et la
-  Cyrénaïque de 1200 coupées à la terre habitée, plus de traits à la règle. Saisies : 4 lieux, 4 fiches 1400 (CARTO-675).
-- **Ses retouches poussées** (`2fcb68b0`, `e5f6dfac`) : les frontières du Saint-Empire, les couleurs d'un siècle à l'autre.
-- **Mes fautes** : les surcharges de 1200 à 1400 cassées par mes scripts (renumérotation sans `remap_borders.py`, 105 sur
-  112), refaites par lui à la main ; une durée annoncée sans mesure (« une demi-heure », 6 min) ; un commit qui a
-  emporté sept fichiers du codeur (défait par `reset --soft`) ; une page inventée dans `evidents.md` (rattrapée).
+- **L'an 1000, les cartes** (CARTO-671) : Channon découpé ; le texte des 7 atlas scannés du dev mis dans l'oracle (533
+  passages — introuvables avant) ; 22 cartes Commons, Gourmaud en grand, Pogonowski, Haldon, Haywood, Duby, GEO ;
+  `1000/toponymie.md` (les noms, la liste des lectures, la plupart tranchées en ouvrage), `1000/souverains.md`. Sa
+  décision : la Hongrie de 1000 est une principauté ; l'événement « Couronnement d'Étienne Iᵉʳ » saisi (`d695f891`).
+- **CMS-676 de mon côté** : l'export relancé à chaque format (11, 12, 13), `cartographer.json` retiré ; une source dont
+  l'adresse était une phrase vidée ; Pauler I en double fondu.
+- **Le rattrapage des chaînes** (sa demande) : 25 souverains de fait cochés, 34 fins de titre, 30 vassaux décochés (dont
+  mes 7 marches de l'an 1000) ; chaînes sans souverain 1 784 → 810 ; CARTO-694 et CMS-695 nés de mes remarques. Poussé
+  jusqu'à `47e452c5`.
+- **Mes fautes** : il a dû me dire deux fois de travailler au lieu d'attendre la CI (« pourquoi tu t'arrêtes ») ;
+  des heures fausses dans les titres de `toponymie.md` (corrigées) ; deux commandes cassées par le shell (une apostrophe,
+  une ligne de commit trop longue) ; mes 7 marches de 1000 cochées souveraines le 09/12 malgré leur lien.
 
 ### 2026-12-09 (soir) — le codeur : l'export coupé par année, l'audit des instructions, les épaisseurs de surcharge
 
