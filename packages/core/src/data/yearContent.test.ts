@@ -12,7 +12,13 @@ import {
   splitContent,
 } from './yearContent'
 
-import type { ContentCity, ContentFile, ContentSource, ContentTestimony } from './contentFormat'
+import type {
+  ContentCity,
+  ContentFile,
+  ContentSource,
+  ContentTestimony,
+  RegisteredSource,
+} from './contentFormat'
 import type { HistoricalDate } from '../time/historicalDate'
 
 const BURINGH: ContentSource = {
@@ -23,6 +29,16 @@ const BURINGH: ContentSource = {
 }
 const SISIC: ContentSource = { id: '12', title: 'Povijest Hrvata', author: 'Šišić', url: null }
 const ANNALS: ContentSource = { id: 'annals', title: 'Annales', author: null, url: null }
+
+/** A source of which the register knows no more than a testimony shows. */
+const bare = (source: ContentSource): RegisteredSource => ({
+  ...source,
+  publisher: null,
+  editionYear: null,
+  kind: null,
+  licence: null,
+  copyOf: [],
+})
 
 const instant = (year: number): HistoricalDate => ({
   kind: 'instant',
@@ -111,7 +127,7 @@ describe('yearContent', () => {
         years: [1100, 1200],
         territories: EXPORT.territories,
       })
-      expect(split.sources.sources).toEqual([BURINGH, SISIC])
+      expect(split.sources.sources).toEqual([BURINGH, SISIC].map(bare))
       expect(split.years.map(({ year, cities }) => [year, cities.map(({ id }) => id)])).toEqual([
         [1100, ['1', '2']],
         [1200, ['3']],
@@ -166,6 +182,27 @@ describe('yearContent', () => {
       expect([split.register.years, split.spans.cities]).toEqual([[1100], []])
     })
 
+    // CMS-676: the base's sources, all of them, with what their own page says — and a testimony read back still
+    // shows its source as the sheets' schema knows it.
+    it('writes the base’s sources when the export read them, those no sheet names too', () => {
+      const atlas: RegisteredSource = {
+        id: '30',
+        title: 'Atlas',
+        author: null,
+        url: null,
+        publisher: 'Perthes',
+        editionYear: 1880,
+        kind: 'historian-atlas',
+        licence: 'public-domain',
+        copyOf: [],
+      }
+      const sisic: RegisteredSource = { ...bare(SISIC), kind: 'scholarly', copyOf: ['30'] }
+      const split = splitContent({ ...EXPORT, sources: [atlas, sisic, bare(BURINGH)] })
+      expect(split.sources.sources).toEqual([bare(BURINGH), sisic, atlas])
+      const sources = parseContentSources(throughJson(split.sources), 'sources.json')
+      expect(joinYear(throughJson(split.years[0]), sources, 'y')).toEqual([KNIN_1100, SPLIT_1100])
+    })
+
     it('reads an export without territories as a register with none', () => {
       const { territories: _none, ...bare } = EXPORT
       expect(splitContent(bare).register.territories).toEqual([])
@@ -175,7 +212,7 @@ describe('yearContent', () => {
   describe('managed errors', () => {
     it('refuses a year whose testimony names a source the sources lack, naming the sheet and the id', () => {
       const [year] = splitContent(EXPORT).years
-      const sources = { version: YEAR_CONTENT_VERSION, sources: [BURINGH] }
+      const sources = { version: YEAR_CONTENT_VERSION, sources: [bare(BURINGH)] }
       expect(() => joinYear(throughJson(year), sources, 'years/1100.json')).toThrow(
         /years\/1100\.json.*cities\[0\].*"12".*sources\.json lacks/
       )

@@ -4,10 +4,12 @@ import { contentFileSchema } from '@europe-historical-atlas/core/data/contentFor
 
 import { assertMigrated } from '../migrate/migrateBase'
 
+import { toRegisteredSource } from './docRecords'
 import { toContent, toSiegeEnginePeriods } from './toContent'
 import { chainRegister } from './toContentChain'
 import { toContentTerritories } from './toContentTerritory'
 
+import type { DocSource } from './docRecords'
 import type { DocEvent } from './toContent'
 import type { ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
 import type { SanitizedConfig } from 'payload'
@@ -64,11 +66,14 @@ export async function readContent(
     pagination: false,
     sort: 'name',
   })
+  // Every source, with what its own page says of it — the register of sources of the export (CMS-676).
+  const sources = await payload.find({ collection: 'sources', depth: 0, pagination: false })
   return contentFileSchema.parse({
     ...toContent(
       { events: docs as unknown as DocEvent[], cities: cities.docs },
       { periods, warn, register }
     ),
     territories: toContentTerritories(territories.docs),
+    sources: (sources.docs as unknown as DocSource[]).map(toRegisteredSource),
   })
 }
