@@ -9,7 +9,33 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 09/12, 19 h 40 : L'AN 1000, PUIS 1500 — D'ABORD COLLECTER LES CARTES
+## ▶ ON REPREND ICI — 10/12, 0 h 50 : L'AN 1000, LES CARTES FAITES, LES SOUVERAINS ÉBAUCHÉS, 15 LECTURES TRANCHÉES
+
+**Budget** (son compteur) : départ ~10,8 %, 13 % à 21 h 15 (codeur compris) ; plafond **25 %**. Mesure :
+`outils/mesures/nuit_cout.py ~/.claude/projects 1796842163 …` (ma part ≈ 1/5 des tokens de la soirée).
+
+**Fait** (tout sur Acer, `1000/`) : Channon découpé + sommaire ; **le texte des 7 atlas scannés du dev dans l'oracle**
+(`bibliotheque-texte/scan-*`, 533 passages) ; 22 cartes Commons (`1000/cartes/`, Shepherd et Droysen calquables) ;
+Gourmaud en 6000 px (6 tuiles) ; Pogonowski, Haldon, Haywood (`1000/cartes/bibliotheque/`) ; Duby, GEO, Hupchick, España
+regardés. **`1000/toponymie.md`** (tous les noms + **la liste des lectures**, la plupart tranchées avec ouvrage, page,
+citation) ; **`1000/souverains.md`** (≈ 45 souverains, chacun C / L / À LIRE ; les noms des princes de mémoire).
+**Ses décisions** : la Hongrie de 1000 est une **principauté** ; l'événement « Couronnement d'Étienne Iᵉʳ » saisi (n° 12,
+Esztergom, fin 1000 « vers », Shepard + Pauler ; personne n° 2566).
+
+**À lire encore** (`1000/fiche.md`, `toponymie.md`) : Slaves de l'Elbe ; Venise en Dalmatie (Kretschmayr p. 135) ; Tao
+(l'année) ; Viken (la date) ; Orcades ; sud du Douro ; Bohême → Empire (un fait de 1000) ; Namur et Luxembourg →
+Lotharingie (Vanderkindere II) ; la dette de lecture (Berend 2013, Barford, NCMH III : prêt seulement — son Chrome).
+**Ensuite** : saisir les souverains et leurs liens lus, puis les villes ; la page « pas trouvé ».
+
+**Le rattrapage des chaînes** (sa demande « Ok go », `/Volumes/Acer/atlas-historien/rattrapage-chaines/fiche.md`) : 5
+lots écrits — 25 souverains de fait cochés, 34 fins de titre posées, 30 vassaux décochés ; chaînes sans souverain sur
+1100-1500 : 1 784 → 810 ; 1500 entière. **Reste à lire** : 21 hommages peut-être effectifs, ~210 vassaux sans lien, 721
+fiches sans tenant (1200 : 614, 1300 : 107), 7 cas de sa 1100 (Sicile, Naples aux deux suzerains, Dioclée, Zirides,
+Antioche, Jérusalem, Médine). **CMS-695** (un titre souverain d'une seule année) : son arbitrage. Pauler I : doublon fondu.
+
+**Commits** : jusqu'à `3df9c78e` ; poussé jusqu'à `81bda6c6` ; le reste à pousser après la CI en cours.
+
+## ▶ Avant — 09/12, 19 h 40 : L'AN 1000, PUIS 1500 — D'ABORD COLLECTER LES CARTES
 
 **Sa demande du soir** (09/12, 19 h) : faire **l'an 1000 puis l'an 1500**, **sans rien inventer** — ce qui n'est pas
 trouvé est dit (« je n'ai pas trouvé ceci, cela »), sur une page, jamais bouché par un pays inventé. Une session neuve,
