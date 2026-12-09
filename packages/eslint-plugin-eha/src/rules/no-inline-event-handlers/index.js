@@ -143,6 +143,11 @@ const rule = {
         'and declare the handler in its body.',
     },
   },
+  /**
+   * Finds the event handlers written inline in the JSX of the file.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create(context) {
     /** @type {Map<FunctionNode, Set<string>>} the names proposed so far, by component */
     const proposedBy = new Map()

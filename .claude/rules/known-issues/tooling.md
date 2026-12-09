@@ -161,3 +161,10 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   carries it (the two apps share a public folder) and each export still adds to the repository's history. **Remedy
   if it bites**: one file a year, and the Cartographer's kept out of the atlas's build. **Severity: à savoir** (was
   gênant: one file of 21 MB, read whole at every visit) — **sévérité à rejuger par le dev**: past those 21 MB since.
+- **The atlas loads its Vite config with the `runner` loader, deprecated since Vite 8.4** (2026-12-09): `dev`, `build`
+  and `preview` pass `--configLoader runner` (since `d704875e`, 2026-11-08, when the build began to place the names), and
+  Vite 8.4 warns that it goes in Vite 9. **Why it is there**: the config's build plugins import `core`'s sources, whose
+  relative imports carry no extension; `bundle` and `native` hand them to Node, which refuses them
+  (`ERR_MODULE_NOT_FOUND … core/src/geo/tileGrid`, both tried on 2026-12-09); `runner` resolves them through Vite.
+  **Remedy, before Vite 9**: run Vite under `tsx` (as `bake:year` runs) with `native`, or write `.ts` extensions in
+  `core`'s relative imports (`allowImportingTsExtensions`). **Severity: cosmétique** — one line of warning at each start.

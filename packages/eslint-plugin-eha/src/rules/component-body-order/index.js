@@ -44,10 +44,14 @@ const settingsOf = (context) => {
     stores: options?.stores ?? [],
     isAction: (declared) => {
       services ??= ESLintUtils.getParserServices(
+        // ESLint's context and node are the objects typescript-eslint types: one runtime object seen through two
+        // declarations, whose enums TypeScript cannot match (typescript-eslint 8.75's new rule, 2026-12-09)
         /** @type {import('@typescript-eslint/utils').TSESLint.RuleContext<string, readonly unknown[]>} */ (
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- the same object, see above
           /** @type {unknown} */ (context)
         )
       )
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-assignment -- the same object, see above
       const node = /** @type {import('@typescript-eslint/utils').TSESTree.Node} */ (
         /** @type {unknown} */ (declared)
       )
@@ -150,6 +154,11 @@ const rule = {
         'Leave a blank line above `// {{label}}`: it is where one group ends and the next begins.',
     },
   },
+  /**
+   * Checks the order of the declarations, and their separators, in every component or hook body of the file.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create(context) {
     const settings = settingsOf(context)
     /** @type {OpenFunction[]} the functions being visited, innermost last */

@@ -558,6 +558,9 @@ export default tseslint.config(
     rules: {
       'max-lines': 'off',
       'max-lines-per-function': 'off',
+      // A test hands a module its collaborators as stand-ins, never built by their class's constructor — what
+      // rules/modular-architecture.md asks. typescript-eslint 8.75's rule refuses exactly that (17, 2026-12-09).
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
 
