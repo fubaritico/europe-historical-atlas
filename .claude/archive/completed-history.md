@@ -2,6 +2,18 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-09 (soir) — l'historien : les îles de 1400, l'Égypte de 1200, les surcharges cassées puis refaites
+
+Une plage, 17 h 11 → 19 h 40, la suite de la précédente après un `/clear`, sur `main`.
+
+- **La 1400 et la 1200 corrigées, poussées** (`b56b3ecd`) : Lemnos, Imbros, Thasos byzantines, Samothrace et Enez à la
+  seigneurie d'Ainos (Koder, TIB 10 ; la carte de Commons « Byzantium1400 » montre l'état d'après 1403) ; l'Égypte et la
+  Cyrénaïque de 1200 coupées à la terre habitée, plus de traits à la règle. Saisies : 4 lieux, 4 fiches 1400 (CARTO-675).
+- **Ses retouches poussées** (`2fcb68b0`, `e5f6dfac`) : les frontières du Saint-Empire, les couleurs d'un siècle à l'autre.
+- **Mes fautes** : les surcharges de 1200 à 1400 cassées par mes scripts (renumérotation sans `remap_borders.py`, 105 sur
+  112), refaites par lui à la main ; une durée annoncée sans mesure (« une demi-heure », 6 min) ; un commit qui a
+  emporté sept fichiers du codeur (défait par `reset --soft`) ; une page inventée dans `evidents.md` (rattrapée).
+
 ### 2026-12-09 — le codeur : les versions, le débord des frontières, CMS-593, la rubrique Sources en épique
 
 Une plage, 9 h 49 → 17 h 50 (8 h), sur `main`, l'historien à côté (les cartes, l'an 1000).
