@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 
-import { contentText } from './contentFiles'
 import { folderWriter, writeContent } from './writeContent'
 
 import type { ContentFileName } from './writeContent'
@@ -59,11 +58,11 @@ function keeping() {
 
 describe('writeContent', () => {
   describe('happy path', () => {
-    it('writes the atlas’s file then the Cartographer’s, and counts what they hold', async () => {
+    it('writes the atlas’s file first, no single file of everything, and counts what was written', async () => {
       const { write, files } = keeping()
       const written = await writeContent(CONTENT, write)
-      expect(files.map(([name]) => name).slice(0, 2)).toEqual(['atlas.json', 'cartographer.json'])
-      expect(files[1]?.[1]).toBe(contentText(CONTENT))
+      expect(files[0]?.[0]).toBe('atlas.json')
+      expect(files.map(([name]) => name)).not.toContain('cartographer.json')
       expect(written).toEqual({ events: 2, atlasCities: 1, cities: 3, territories: 2 })
     })
 
@@ -72,7 +71,7 @@ describe('writeContent', () => {
       const { write, files } = keeping()
       await writeContent(CONTENT, write)
       const read = new Map(files.map(([name, text]) => [name, JSON.parse(text)]))
-      expect([...read.keys()].slice(2)).toEqual([
+      expect([...read.keys()].slice(1)).toEqual([
         'register.json',
         'sources.json',
         'spans.json',
@@ -103,7 +102,6 @@ describe('writeContent', () => {
       const root = await mkdtemp(path.join(tmpdir(), 'cms-export-'))
       const dir = path.join(root, 'content')
       await writeContent(CONTENT, folderWriter(dir))
-      expect(await readFile(path.join(dir, 'cartographer.json'), 'utf8')).toBe(contentText(CONTENT))
       expect(JSON.parse(await readFile(path.join(dir, 'atlas.json'), 'utf8'))).toMatchObject({
         cities: [{ id: 'b' }],
       })

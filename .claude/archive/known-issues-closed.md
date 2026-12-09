@@ -520,3 +520,14 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   and untouched, 7.9 ms of GPU and 1.6 ms of CPU every 16.7 ms, forever — the fan the dev hears at launch. Nothing asks
   for a frame; nothing can skip one. **Remedy**: the ticket's R3, one invalidation gate (camera motion, a rebuild, the
   panel, a resize, a visible animation). **Severity: gênant.**
+
+## Closed 2026-12-09 — CMS-676, the export cut a file a year (`3b1987a4`, `111ca68e`)
+
+- **The export's whole file, `content/cartographer.json`, is 35.7 MB** (measured 2026-12-02; 14.5 MB on 2026-11-18, CMS-223): every city sheet of the
+  base (~26 400 lines), written one record a line, so a city changed is one line of a diff. The atlas no longer reads it —
+  its own `content/atlas.json` holds the 116 cities it shows, 0.4 MB (79 kB gzipped) — but the built site still
+  carries it (the two apps share a public folder) and each export still adds to the repository's history. **Remedy
+  if it bites**: one file a year, and the Cartographer's kept out of the atlas's build. **Severity: à savoir** (was
+  gênant: one file of 21 MB, read whole at every visit) — **sévérité à rejuger par le dev**: past those 21 MB since.
+  **Closed**: the single file reached 59.6 MB; the export now writes a file a year and the sources once, the largest
+  15.6 MB, and `cartographer.json` is gone.

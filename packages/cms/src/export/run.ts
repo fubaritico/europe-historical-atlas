@@ -13,6 +13,6 @@ const content = await readContent(await config, (message) => {
 })
 const written = await writeContent(content, folderWriter(CONTENT_DIR))
 console.warn(
-  `[CMS] ${String(written.events)} event(s) written to ${CONTENT_DIR}: ${String(written.atlasCities)} city sheet(s) in atlas.json, ${String(written.cities)} in cartographer.json`
+  `[CMS] ${String(written.events)} event(s) written to ${CONTENT_DIR}: ${String(written.atlasCities)} city sheet(s) in atlas.json, ${String(written.cities)} in the years' files`
 )
 process.exit(0)

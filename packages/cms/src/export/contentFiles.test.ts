@@ -51,10 +51,6 @@ describe('contentFiles', () => {
       expect(atlas.events).toEqual([EVENT])
       expect(atlas.cities.map(({ id }) => id)).toEqual(['b'])
     })
-
-    it('gives the Cartographer everything, as read', () => {
-      expect(contentFiles(CONTENT).cartographer).toBe(CONTENT)
-    })
   })
 
   describe('variants', () => {
@@ -75,12 +71,8 @@ describe('contentFiles', () => {
       expect('territories' in contentFiles(withoutTerritories).atlas).toBe(false)
     })
 
-    it('keeps the version in both files', () => {
-      const { atlas, cartographer } = contentFiles(CONTENT)
-      expect([atlas.version, cartographer.version]).toEqual([
-        CONTENT_FORMAT_VERSION,
-        CONTENT_FORMAT_VERSION,
-      ])
+    it('keeps the version in the atlas’s file', () => {
+      expect(contentFiles(CONTENT).atlas.version).toBe(CONTENT_FORMAT_VERSION)
     })
   })
 
