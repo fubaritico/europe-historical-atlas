@@ -158,7 +158,10 @@ function writeDistances(fill: IndexedFill, runs: readonly Int8Array[], at: numbe
  * @returns the file's bytes
  * @throws when a distance is not a number — a broken measure, never written as a plausible one
  */
-export function encodeBakedBands(fills: readonly IndexedFill[], grid: FillGrid): Uint8Array {
+export function encodeBakedBands(
+  fills: readonly IndexedFill[],
+  grid: FillGrid
+): Uint8Array<ArrayBuffer> {
   const total = fills.reduce((sum, fill) => sum + measuredCount(fill), 0)
   const depth = Math.max(1, ...fills.map((fill) => fill.levelKm?.length ?? 1))
   const start = HEADER_BYTES + POLITY_BYTES * fills.length

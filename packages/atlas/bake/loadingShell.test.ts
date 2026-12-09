@@ -118,7 +118,7 @@ describe('loadingShell', () => {
     it('composes the visit’s first hero in the page and asks the browser for each of its fragments at once', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0)
       const pool = runInPage(JSON.stringify(POOL))
-      const page = JSON.parse(pool.textContent ?? '') as {
+      const page = JSON.parse(pool.textContent) as {
         pictures: InterstitialPicture[]
         first: { template: string; fragments: string[] }
       }
@@ -165,7 +165,7 @@ describe('loadingShell', () => {
       // 0.3 draws the second of the four templates a pool of maps and portraits fills: the portrait on the right.
       vi.spyOn(Math, 'random').mockReturnValue(0.3)
       const pool = runInPage(JSON.stringify([...POOL, picture('henri', 'portrait')]))
-      const page = JSON.parse(pool.textContent ?? '') as { first: { template: string } }
+      const page = JSON.parse(pool.textContent) as { first: { template: string } }
       expect(page.first.template).toBe('portrait-droite')
       const slots = HERO_TEMPLATES.find((template) => template.id === 'portrait-droite')?.slots
       const links = [...document.head.querySelectorAll('link[rel="preload"]')]
@@ -293,7 +293,7 @@ describe('loadingShell', () => {
   describe('edge cases', () => {
     it('composes no hero and asks for nothing from an empty pool', () => {
       const pool = runInPage('[]')
-      expect(JSON.parse(pool.textContent ?? '')).toEqual({ pictures: [], first: null })
+      expect(JSON.parse(pool.textContent)).toEqual({ pictures: [], first: null })
       expect(document.head.querySelector('link')).toBeNull()
     })
 

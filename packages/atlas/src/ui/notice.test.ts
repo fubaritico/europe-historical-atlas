@@ -55,9 +55,7 @@ describe('createNoticeBoard', () => {
         detailTranslated: true,
       })
       const langs = [...host.querySelectorAll('p')]
-        .filter((p) =>
-          ['/rivers.json : HTTP 404', 'Régénérez la carte.'].includes(p.textContent ?? '')
-        )
+        .filter((p) => ['/rivers.json : HTTP 404', 'Régénérez la carte.'].includes(p.textContent))
         .map((p) => p.getAttribute('lang'))
       expect(langs).toEqual(['en', null])
     })

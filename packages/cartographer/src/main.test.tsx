@@ -281,7 +281,7 @@ describe('the application entry', { timeout: ENTRY_TIMEOUT_MS }, () => {
         const dialogues = [...document.querySelectorAll('dialog')].map(
           (dialog) => dialog.textContent
         )
-        expect(dialogues.some((text) => text?.includes('The session could not be read'))).toBe(true)
+        expect(dialogues.some((text) => text.includes('The session could not be read'))).toBe(true)
       })
       expect(root.querySelector('.sign-in-form [role="alert"]')?.textContent).toContain(
         'cannot read'

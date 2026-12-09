@@ -46,7 +46,7 @@ describe('PolityStackMenu', () => {
     it('shows each command’s keys at its row’s end, and announces them', () => {
       const shell = mountAt({ x: 100, y: 100 })
       const front = [...shell.querySelectorAll('[role="option"]')].find((option) =>
-        option.textContent?.startsWith('Bring to Front')
+        option.textContent.startsWith('Bring to Front')
       )
       expect(front?.querySelector('kbd')?.textContent).toBe('⇧⌘↑')
       expect(front?.querySelector('kbd')?.getAttribute('aria-hidden')).toBe('true')

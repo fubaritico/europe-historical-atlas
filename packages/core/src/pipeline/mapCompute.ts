@@ -96,7 +96,7 @@ export interface PoliticalResult {
 /** A composited terrain image, ready for the renderer to wrap as a texture. */
 export interface TerrainBakeResult {
   /** The composited `RGBA` bytes, of length `width * height * 4`. */
-  rgba: Uint8Array
+  rgba: Uint8Array<ArrayBuffer>
   /** Image width in pixels. */
   width: number
   /** Image height in pixels. */

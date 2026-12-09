@@ -107,8 +107,7 @@ describe('createMapUi', () => {
       expect(host.textContent).toContain('Régénérez la carte')
       // Its second sentence is the catalogue's, in the reader's language: not said English (review A11Y-001).
       expect(
-        [...host.querySelectorAll('p')].find((p) => (p.textContent ?? '').includes('Régénérez'))
-          ?.lang
+        [...host.querySelectorAll('p')].find((p) => p.textContent.includes('Régénérez'))?.lang
       ).toBe('')
       expect(host.querySelector('button')).not.toBeNull()
       // The map works: the bar is not ended, nothing is interrupted.
@@ -175,7 +174,7 @@ describe('createMapUi', () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const { host, ui } = mount()
       ui.reportAssetFailure('rivers', 'just a string')
-      expect(host.textContent?.length).toBeGreaterThan(0)
+      expect(host.textContent.length).toBeGreaterThan(0)
     })
   })
 

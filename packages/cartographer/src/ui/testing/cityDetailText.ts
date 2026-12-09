@@ -11,5 +11,5 @@ export function cityDetailText(region: HTMLElement): string[] {
     return `${heading}: ${lines.join('; ')}`
   })
   const verdict = region.querySelector('.city-detail__verdict')?.textContent
-  return verdict === undefined || verdict === null ? sections : [...sections, verdict]
+  return verdict === undefined ? sections : [...sections, verdict]
 }

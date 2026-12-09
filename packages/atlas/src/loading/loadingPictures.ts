@@ -14,7 +14,7 @@ import type { LoadingPage } from '@europe-historical-atlas/core/data/heroes'
 export function readPagePictures(element: Element | null): LoadingPage {
   try {
     const text = element?.textContent
-    if (text === null || text === undefined) throw new Error('the page holds no pictures')
+    if (text === undefined) throw new Error('the page holds no pictures')
     return readLoadingPage(JSON.parse(text))
   } catch (error) {
     console.warn(

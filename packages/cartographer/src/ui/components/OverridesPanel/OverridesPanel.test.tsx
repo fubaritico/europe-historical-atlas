@@ -44,7 +44,7 @@ async function choose(
  * @returns its trigger's text
  */
 function shown(label: string, scope: Pick<typeof screen, 'getByRole'> = screen): string {
-  return scope.getByRole('button', { name: label }).textContent ?? ''
+  return scope.getByRole('button', { name: label }).textContent
 }
 
 /**

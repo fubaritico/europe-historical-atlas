@@ -1175,7 +1175,7 @@ function hundredCities(): CityMark[] {
 function namesInThePage(): string[] {
   return within(screen.getByRole('list', { name: 'Cities' }))
     .getAllByRole('listitem')
-    .map((row) => row.textContent ?? '')
+    .map((row) => row.textContent)
 }
 
 // CARTO-485: the list draws only the rows in view — jsdom lays nothing out, so the view is one row and the twenty

@@ -496,7 +496,7 @@ export function composeTerrainRgba(
   landMask?: LandMask,
   areaTint?: AreaTint,
   onRows?: (fraction: number) => void
-): Uint8Array {
+): Uint8Array<ArrayBuffer> {
   // The elevation fallback is a documented degraded mode, not an equivalent: it drowns land lying below
   // sea level and dries out every lake above it.
   const mask = landMask ?? createElevationLandMask(heightmap, options.seaLevel)
