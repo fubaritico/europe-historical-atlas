@@ -54,6 +54,14 @@ function create(over: Partial<CreateOp> & Pick<CreateOp, 'collection'>): CreateO
 }
 
 describe('matchOf', () => {
+  // 2026-12-10: an event run twice is entered once — found by its title and the year it starts.
+  it('looks for an event by its title and the year its date starts', () => {
+    const data = { title: ' Sacre ', date: { start: { year: 1000, circa: true } } }
+    expect(matchOf(create({ collection: 'events', data }))).toEqual({
+      and: [{ title: { equals: 'Sacre' } }, { 'date.start.year': { equals: 1000 } }],
+    })
+  })
+
   describe('happy path', () => {
     it('looks for a source by its address, a place by its Wikidata', () => {
       expect(matchOf(create({ collection: 'sources', data: { url: 'https://a.b' } }))).toEqual({
@@ -90,6 +98,7 @@ describe('matchOf', () => {
     it('looks for nothing when the data lacks its key', () => {
       expect(matchOf(create({ collection: 'sources', data: { title: 'Brunel' } }))).toBeNull()
       expect(matchOf(create({ collection: 'place-periods', data: { place: 3 } }))).toBeNull()
+      expect(matchOf(create({ collection: 'events', data: { title: 'Sacre' } }))).toBeNull()
     })
   })
 

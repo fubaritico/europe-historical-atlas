@@ -13,7 +13,7 @@ export function payloadBatchBase(payload: Payload): BatchBase {
   return {
     fields: (collection) => {
       const config = payload.config.collections.find((each) => each.slug === collection)
-      // The ten collections are the CMS's own (`batchFile.BATCH_COLLECTIONS`): one missing is a defect, said loudly
+      // The collections are the CMS's own (`batchFile.BATCH_COLLECTIONS`): one missing is a defect, said loudly
       if (config === undefined)
         throw new Error(`la collection ${collection} n’est pas dans la configuration`)
       return config.fields

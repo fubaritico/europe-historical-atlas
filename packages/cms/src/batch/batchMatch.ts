@@ -10,6 +10,7 @@ import type { BatchCollection, BatchWhere, CreateOp } from './batchFile'
  * | sources | `url` |
  * | places, people, territories | `wikidata` |
  * | place-periods | `place` and the year the date starts |
+ * | events | `title`, in the operation's language, and the year the date starts |
  * | the others | nothing — created as they are, unless the operation gives `match` |
  *
  * A key the data does not carry (a source with no address) looks for nothing: the record is created.
@@ -49,6 +50,14 @@ const KEYS: Partial<
     const year = startYear(data.date)
     if (typeof data.place !== 'number' || year === null) return null
     return { and: [{ place: { equals: data.place } }, { 'date.start.year': { equals: year } }] }
+  },
+  events: (data) => {
+    // Trimmed, as the collection stores it (`trimmedText`): searched as written, a title with a space after it
+    // would never be found again and be entered at each run
+    const title = byField('title', typeof data.title === 'string' ? data.title.trim() : null)
+    const year = startYear(data.date)
+    if (title === null || year === null) return null
+    return { and: [title, { 'date.start.year': { equals: year } }] }
   },
 }
 

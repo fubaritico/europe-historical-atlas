@@ -45,6 +45,29 @@ describe('readBatchFile', () => {
       expect(ops.every((each) => 'op' in each)).toBe(true)
     })
 
+    // 2026-12-10: the events opened to the command — created and changed, in French then in English, never binned.
+    it('reads an event created and changed in English, and refuses to put one in the bin', () => {
+      const ops = readBatchFile(
+        file(
+          { op: 'create', collection: 'events', data: { title: 'Sacre' }, ref: 'sacre' },
+          {
+            op: 'update',
+            collection: 'events',
+            id: { $ref: 'sacre' },
+            locale: 'en',
+            data: { title: 'Coronation' },
+          },
+          { op: 'trash', collection: 'events', id: 3 }
+        )
+      )
+
+      expect(ops.map((each) => ('op' in each ? each.op.op : 'refused'))).toEqual([
+        'create',
+        'update',
+        'refused',
+      ])
+    })
+
     it('reads a find in English, its page and its bin', () => {
       const [read] = readBatchFile(
         file({
