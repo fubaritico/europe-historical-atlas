@@ -54,7 +54,7 @@ export interface TribeFeatherRaster {
   /** Where it lies, in whole backdrop pixels. */
   box: Rect
   /** `box.width × box.height` RGBA pixels: the tribe's colour, the opacity as alpha. */
-  pixels: Uint8ClampedArray
+  pixels: Uint8ClampedArray<ArrayBuffer>
 }
 
 /** What a tribe's fade is measured against, beside the document. */
