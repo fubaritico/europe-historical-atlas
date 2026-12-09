@@ -78,6 +78,11 @@ to 20 centuries with the CI's cache of its output; over, our own generation per 
 
 ## 5. The order
 
+> **An epic since 2026-12-09** (the dev: _"the Sources section becomes an epic, it has to be laid piece by piece"_):
+> ATLAS-617, its pieces CMS-676 (the export a file a year), CORE-677 (the index), ATLAS-678 (the generation and its
+> checks), then the pages — ATLAS-679 the dates, 680 a year, 681 its works, 682 its cities, 683 its contradictions,
+> 684 its vassals, 685 a work, 686 the search, 687 from the map. Progress is read on the board.
+
 1. The export in one file a year, format 11 — the Cartographer's and the atlas's readers follow; the historian runs it.
    **First, because the 100 MB wall is near whatever happens to the pages.**
 2. `sourcesIndex` and its bounds.
