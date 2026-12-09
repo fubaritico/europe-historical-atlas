@@ -1546,7 +1546,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q1233672",
       "territory": 24
     },
@@ -1610,7 +1610,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#34b6d1",
+      "colour": "#c09c59",
       "wikidata": "Q2415003",
       "territory": 1044
     },
@@ -1634,7 +1634,7 @@
       "suzerain": "royaume-de-serbie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#34b6d1",
+      "colour": "#c09c59",
       "wikidata": "Q11750130",
       "territory": 1035
     },
@@ -1877,7 +1877,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": null,
       "territory": 816,
       "showName": false
@@ -1994,7 +1994,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": null,
       "territory": 824,
       "showName": false
@@ -2188,7 +2188,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q2069303",
       "territory": 27,
       "showName": false
@@ -2962,7 +2962,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q1365705",
       "territory": 803,
       "showName": false
@@ -8836,6 +8836,7 @@
     {
       "id": "maris",
       "name": "Maris",
+      "forceShortName": true,
       "rank": "tribe",
       "status": "country",
       "suzerain": null,
@@ -8843,8 +8844,7 @@
       "existsTo": null,
       "colour": "#8fae7d",
       "wikidata": "Q214361",
-      "territory": 1820,
-      "forceShortName": true
+      "territory": 1820
     },
     {
       "id": "sames",

@@ -1362,7 +1362,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#d77d3e",
       "wikidata": "Q1233672",
       "territory": 24
     },
@@ -6301,6 +6301,7 @@
     {
       "id": "maris",
       "name": "Maris",
+      "forceShortName": true,
       "rank": "tribe",
       "status": "country",
       "suzerain": null,
@@ -6308,8 +6309,7 @@
       "existsTo": null,
       "colour": "#8fae7d",
       "wikidata": "Q214361",
-      "territory": 1820,
-      "forceShortName": true
+      "territory": 1820
     },
     {
       "id": "sames",
@@ -6482,13 +6482,13 @@
     {
       "id": "turkmenes-de-mangychlak",
       "name": "Turkmènes de Mangychlak",
+      "forceShortName": true,
       "rank": "tribe",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5a582",
-      "forceShortName": true,
       "wikidata": null
     },
     {

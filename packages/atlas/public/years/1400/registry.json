@@ -92,7 +92,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c059b2",
+      "colour": "#5989c0",
       "wikidata": "Q2980623",
       "territory": 1780
     },
@@ -412,7 +412,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c05f59",
+      "colour": "#c09c59",
       "wikidata": "Q2273304",
       "territory": 1783
     },
@@ -6817,7 +6817,7 @@
       "suzerain": "royaume-d-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q1233672",
       "territory": 24
     },
@@ -6841,7 +6841,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q724375",
       "territory": 1564,
       "showName": false
@@ -6932,7 +6932,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": "Q877736",
       "territory": 1534,
       "showName": false
@@ -7178,7 +7178,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": null,
       "territory": 1566,
       "showName": false
@@ -7191,7 +7191,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bd134",
+      "colour": "#d77d3e",
       "wikidata": null,
       "territory": 1565,
       "showName": false
@@ -7230,7 +7230,7 @@
       "suzerain": "comte-de-barcelone",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#34ccd1",
+      "colour": "#d77d3e",
       "wikidata": null,
       "territory": 1569,
       "showName": false
