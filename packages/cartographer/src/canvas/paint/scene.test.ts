@@ -537,7 +537,7 @@ describe('tribes in the scene', () => {
         cased: false,
         weight: 1,
         color: null,
-        scale: 1,
+        scale: null,
         opacity: null,
       })
       expect(kept[0]?.layer).toBe('unclaimed')

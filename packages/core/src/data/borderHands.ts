@@ -21,7 +21,11 @@ export interface BorderHand {
   pattern: HandPattern
   /** Whether it is a light core inside a dark casing — the atlas's border — or one dark stroke. */
   cased: boolean
-  /** A multiplier of the application's base width — the relation's, times the author's (CARTO-665). */
+  /**
+   * A multiplier of the application's base width, a border between sovereigns being `1`: the author's when he set one,
+   * else the relation's. **The author's is a thickness, not a factor of the rule's** (the dev, 2026-12-09: *"it is not
+   * a factor, it is a thickness"*) — the same stroke on a border between vassals as between sovereigns.
+   */
   weight: number
   /**
    * The author's ink, `#rrggbb`, or `null` for the application's palette (CARTO-665). It inks the core of a cased
@@ -29,10 +33,10 @@ export interface BorderHand {
    */
   color: string | null
   /**
-   * The author's own multiplier, `1` when unset — already folded into {@link BorderHand.weight}, kept apart for an
-   * application whose widths no longer follow the table's (the Cartographer since CARTO-602).
+   * The author's own weight, `null` when unset — {@link BorderHand.weight} then, kept apart for an application whose
+   * widths no longer follow the table's (the Cartographer since CARTO-602) and must know the rule's from a chosen one.
    */
-  scale: number
+  scale: number | null
   /**
    * The author's opacity, from `0` to `1`, or `null` for the application's own — the rule's in the atlas, opaque in the
    * Cartographer (the dev, 2026-12-08).
@@ -60,13 +64,13 @@ export const VASSAL_HAND_WEIGHT = 1.5
  * - a coastline, nothing.
  */
 export const RELATION_HANDS: Readonly<Record<BorderRelation, BorderHand>> = {
-  sovereign: { pattern: 'solid', cased: true, weight: 1, color: null, scale: 1, opacity: null },
+  sovereign: { pattern: 'solid', cased: true, weight: 1, color: null, scale: null, opacity: null },
   vassal: {
     pattern: 'dotted',
     cased: true,
     weight: VASSAL_HAND_WEIGHT,
     color: null,
-    scale: 1,
+    scale: null,
     opacity: null,
   },
   'co-vassal': {
@@ -74,11 +78,11 @@ export const RELATION_HANDS: Readonly<Record<BorderRelation, BorderHand>> = {
     cased: true,
     weight: VASSAL_HAND_WEIGHT,
     color: null,
-    scale: 1,
+    scale: null,
     opacity: null,
   },
-  unclaimed: { pattern: 'solid', cased: false, weight: 1, color: null, scale: 1, opacity: null },
-  coastline: { pattern: 'none', cased: false, weight: 1, color: null, scale: 1, opacity: null },
+  unclaimed: { pattern: 'solid', cased: false, weight: 1, color: null, scale: null, opacity: null },
+  coastline: { pattern: 'none', cased: false, weight: 1, color: null, scale: null, opacity: null },
 }
 
 /**
@@ -110,6 +114,36 @@ function isHandPattern(hand: string): hand is HandPattern {
 }
 
 /**
+ * The weight each step is drawn at, a border between sovereigns — 4 wide — being `1` (the dev, 2026-12-09, on sight:
+ * *"mets fin à 3 … épais à 5, très épais à 6 — on n'aura jamais besoin d'épaisseurs pareilles"*): thin 3, the rule's
+ * 4, heavy 5, very heavy 6, where the file's own steps gave 2, 4, 6 and 8. The file keeps its steps (`BORDER_WEIGHTS`),
+ * so the list still words them.
+ */
+export const STROKE_WEIGHTS: ReadonlyMap<number, number> = new Map([
+  [0.5, 0.75],
+  [1, 1],
+  [1.5, 1.25],
+  [2, 1.5],
+])
+
+/**
+ * The weight a stroke is drawn at for the weight its author chose: its step's in {@link STROKE_WEIGHTS}, or the number
+ * itself for a weight no button offers, written by hand in the file.
+ * @param weight - the author's weight, as the file holds it
+ * @returns the multiplier of a border between sovereigns to draw it at
+ */
+export function strokeWeight(weight: number): number {
+  return STROKE_WEIGHTS.get(weight) ?? weight
+}
+
+/** A border its author dressed with nothing: the rule's colour, weight and opacity. */
+const NO_INK: Pick<DerivedBorder['ink'], 'color' | 'weight' | 'opacity'> = {
+  color: null,
+  weight: null,
+  opacity: null,
+}
+
+/**
  * The hand a border is drawn in: the one its author set, else its relation's.
  *
  * An authored hand that names no known pattern is drawn by the relation's rule and **said** — the file
@@ -126,13 +160,14 @@ export function handFor(
 ): BorderHand {
   const relation = RELATION_HANDS[border.relation]
   // The author's ink and weight dress the stroke whatever its pattern (CARTO-665).
-  const scale = border.ink?.weight ?? 1
+  const ink = border.ink ?? NO_INK
+  const scale = ink.weight === null ? null : strokeWeight(ink.weight)
   const rule: BorderHand = {
     ...relation,
-    weight: relation.weight * scale,
-    color: border.ink?.color ?? null,
+    weight: scale ?? relation.weight,
+    color: ink.color,
     scale,
-    opacity: border.ink?.opacity ?? null,
+    opacity: ink.opacity,
   }
   if (border.hand === null) return rule
   if (isHandPattern(border.hand)) return { ...rule, pattern: border.hand }

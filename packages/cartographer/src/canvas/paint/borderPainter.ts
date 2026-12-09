@@ -94,14 +94,17 @@ export function paintBorder(
     ctx.globalAlpha = layerOpacity * opacityOf(line.opacity)
     ctx.setLineDash([])
     ctx.strokeStyle = hand.color ?? line.color
-    ctx.lineWidth = line.width * hand.scale
+    // A weight the author chose is a thickness of its own, the same on any border: the state's edge times it, never
+    // a factor of this thin line (the dev, 2026-12-09). Unset, the rule's.
+    ctx.lineWidth = hand.scale === null ? line.width : display.state.edgeWidth * hand.scale
     strokeRun(ctx, points)
     return
   }
   const { state } = display
   const edgeColor = hand.color === null ? state.edgeColor : casingFor(hand.color)
-  const edgeWidth = state.edgeWidth * hand.scale
-  const coreWidth = state.coreWidth * hand.scale
+  const scale = hand.scale ?? 1
+  const edgeWidth = state.edgeWidth * scale
+  const coreWidth = state.coreWidth * scale
   ctx.globalAlpha = layerOpacity * opacityOf(state.opacity)
   ctx.setLineDash(dashOf(hand.pattern, edgeWidth))
   ctx.strokeStyle = edgeColor

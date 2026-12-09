@@ -1005,7 +1005,7 @@ describe('painter — borders', () => {
     cased: true,
     weight: 1,
     color: null,
-    scale: 1,
+    scale: null,
     opacity: null,
   } as const
   const DOTTED = {
@@ -1013,7 +1013,7 @@ describe('painter — borders', () => {
     cased: true,
     weight: 1,
     color: null,
-    scale: 1,
+    scale: null,
     opacity: null,
   } as const
   const border = (
@@ -1091,13 +1091,14 @@ describe('painter — borders', () => {
       expect(strokes[0]?.globalAlpha).toBeCloseTo(1)
     })
 
-    it('inks a border between vassals whole, at its weight', () => {
+    // The dev, 2026-12-09: a chosen weight is a thickness, the same on any border — not a factor of the vassals' thin line.
+    it('inks a border between vassals whole, as wide as a border between states of that weight', () => {
       const { ctx, calls } = recordingContext()
       const inked = { ...SOLID, color: '#aa2200', scale: 0.5 }
       paintCanvas(ctx, SIZE, scene({ borders: [border('vassal', inked)] }), STYLE)
       const strokes = strokesOf(calls)
       expect(strokes.map((call) => [call.strokeStyle, call.lineWidth])).toEqual([
-        ['#aa2200', vassal.width * 0.5],
+        ['#aa2200', state.edgeWidth * 0.5],
       ])
       expect(strokes[0]?.globalAlpha).toBeCloseTo(1)
     })
