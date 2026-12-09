@@ -2,13 +2,14 @@
  * The file `pnpm cms:batch` reads (the dev, 2026-11-28: « des scripts de remplacement qui font tout en une seule fois
  * … le parfait équivalent de ce que tu peux faire avec le MCP »): one JSON object, `{ "operations": [...] }`, each
  * operation one gesture the MCP offered — find, create, update, put in the bin — on one of the ten collections it
- * reached. Read here, checked one by one: an operation that cannot be read is refused alone, the others run.
+ * reached, and on the events (opened on 2026-12-10, for the historian to enter an event with its actors and its
+ * sources). Read here, checked one by one: an operation that cannot be read is refused alone, the others run.
  *
  * An operation may name itself (`ref`), and a later one cite the id it got as `{ "$ref": "<name>" }` anywhere in its
  * data, its filter or its id — so a place, its name of the time and its sheet go in one file, one run.
  */
 
-/** The collections the MCP reached, the only ones a file may name. */
+/** The collections the MCP reached, then the events: the only ones a file may name. */
 export const BATCH_COLLECTIONS = [
   'sources',
   'places',
@@ -20,6 +21,7 @@ export const BATCH_COLLECTIONS = [
   'hierarchy-links',
   'confessions',
   'importance-reasons',
+  'events',
 ] as const
 
 /** One of {@link BATCH_COLLECTIONS}. */
