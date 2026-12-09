@@ -42,6 +42,9 @@ export function OverrideItem({
   const handleInk = (ink: string | null) => {
     onInk(row, ink, numbered)
   }
+  const handleOpen = () => {
+    actions.onEdit(row, numbered)
+  }
 
   // Render
   return (
@@ -52,7 +55,7 @@ export function OverrideItem({
         label={t('colourOf', { what: numbered })}
         onInk={handleInk}
       />
-      <OverrideName name={name} details={details} orphaned={row.orphaned} />
+      <OverrideName name={name} details={details} orphaned={row.orphaned} onOpen={handleOpen} />
       <OverrideActions row={row} numbered={numbered} {...actions} />
     </li>
   )
