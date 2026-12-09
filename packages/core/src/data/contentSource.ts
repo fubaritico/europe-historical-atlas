@@ -34,7 +34,8 @@ export function parseContentFile(value: unknown, source: string): ContentFile {
 
 /**
  * Create a {@link ContentSource} that fetches the exported file.
- * @param path - its URL: `/content/atlas.json` for the atlas, `/content/cartographer.json` for the Cartographer
+ * @param path - its URL: `/content/atlas.json` for the atlas; the Cartographer reads a year at a time
+ *   (`yearContentSource`, CMS-676)
  * @returns a fetch-backed content source
  */
 export function createFetchContentSource(path: string): ContentSource {

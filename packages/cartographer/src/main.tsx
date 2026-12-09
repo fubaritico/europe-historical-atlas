@@ -3,8 +3,8 @@ import { createToastApi } from '@fubaritico/react/Toast'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import { createFetchContentSource } from '@europe-historical-atlas/core/data/contentSource'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
+import { createFetchYearContentSource } from '@europe-historical-atlas/core/data/yearContentSource'
 import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
 import ComputeWorker from '@europe-historical-atlas/core/pipeline/computeWorker?worker'
@@ -21,7 +21,7 @@ import { YEAR_WRITE_ROUTE } from './devServer/yearWriteRoute'
 import { shortcutText } from './i18n/commandKeys'
 import { createLocaleStore } from './i18n/localeStore'
 import { keepPageLanguage } from './i18n/pageLanguage'
-import { CONTENT_URL, loadCities } from './loaders/cityLoad'
+import { CONTENT_BASE, citiesOnceOpen } from './loaders/cityLoad'
 import { createEditorBackdropLoad } from './loaders/editorBackdrop'
 import { preparedBackdrop } from './loaders/preparedBackdrop'
 import { createAlarmBoard } from './persistence/alarmBoard'
@@ -179,8 +179,8 @@ const store = createCartographerStore({
   viewport: { viewport: CARRIED_VIEW ?? UNFRAMED },
 })
 
-// `{Cities}` (CARTO-193): the contribution's cities, read once beside the backdrop — guides, never part of the year.
-void loadCities(createFetchContentSource(CONTENT_URL), store.getState())
+// `{Cities}` (CARTO-193): the cities of the map's year, read once that year is known — at once on the start screen.
+const showCities = citiesOnceOpen(createFetchYearContentSource(CONTENT_BASE), store, MAP === null)
 
 // The page's storage, guarded (CARTO-371): the browser refusing it keeps nothing, said once in the console.
 const pageStorage = guardedStorage(() => window.localStorage)
@@ -400,7 +400,8 @@ if (yearSession !== null) {
     session.store,
     () => yearSession.phase() === 'ready'
   )
-  void yearSession.openOnStartup().then(autosave.follow)
+  // The map read or refused, the year the page holds is the one whose cities are shown (CMS-676).
+  void yearSession.openOnStartup().then(autosave.follow).finally(showCities)
 }
 
 /**

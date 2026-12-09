@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   CONTENT_FORMAT_VERSION,
@@ -11,12 +11,16 @@ import {
 import {
   joinSpans,
   joinYear,
+  parseContentSources,
   sheetsOfYear,
   splitContent,
 } from '@europe-historical-atlas/core/data/yearContent'
 import { dateCoversYear } from '@europe-historical-atlas/core/time/dateOverlap'
 
 import { contentFiles, contentText } from './contentFiles'
+
+import type { ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
+import type { SplitContent } from '@europe-historical-atlas/core/data/yearContent'
 
 /** The folder the export's files are committed in — where `run.ts` writes them. */
 const COMMITTED = path.resolve(
@@ -67,34 +71,54 @@ describe('the two committed files', { timeout: 30_000 }, () => {
   })
 })
 
-// CMS-676: the same export cut a file a year. Proved on the committed single file, cut here in memory, while it is
-// still written: nothing a reader of a year had is lost, and no file comes near what GitHub refuses (100 MB). **Not yet
-// a guard of the committed cut files**: once they are committed, this reads them from the disk instead (review
-// ARCH-001 · QUAL-002 of 2026-12-09).
-describe('the committed export, cut a file a year', { timeout: 120_000 }, () => {
-  const whole = contentFileSchema.parse(committed('cartographer.json'))
-  const split = splitContent(whole)
+// CMS-676: the same export cut a file a year, read from the disk as committed. While the single file is still written,
+// the cut files are what the cut makes of it — committed apart, a year's reader and the single file's would disagree on
+// a city; a year's file the register does not list, left behind by an older export, is said too.
+describe('the committed files of the export cut a file a year', { timeout: 120_000 }, () => {
+  // Read and cut once, inside the block's own time: at collection, a failure would name no test and take the whole
+  // file down (review QUAL-002 of 2026-12-09).
+  let whole: ContentFile
+  let split: SplitContent
+  beforeAll(() => {
+    whole = contentFileSchema.parse(committed('cartographer.json'))
+    split = splitContent(whole)
+  }, 120_000)
 
-  it('gives back each year’s sheets as the single file holds them', () => {
-    const spans = joinSpans(JSON.parse(contentText(split.spans)), split.sources, 'spans.json')
-    for (const year of split.years) {
-      const read = joinYear(JSON.parse(contentText(year)), split.sources, String(year.year))
-      expect(sheetsOfYear(read, spans, year.year)).toEqual(
-        whole.cities.filter(({ date }) => dateCoversYear(date, year.year))
+  it('are what the cut makes of the single file', () => {
+    expect(committed('register.json')).toEqual(split.register)
+    expect(committed('sources.json')).toEqual(split.sources)
+    expect(committed('spans.json')).toEqual(split.spans)
+    for (const year of split.years)
+      expect(committed(`years/${String(year.year)}.json`)).toEqual(JSON.parse(contentText(year)))
+  })
+
+  it('hold a file for each year of the register, and no other', () => {
+    const files = readdirSync(path.join(COMMITTED, 'years')).sort()
+    expect(files).toEqual(split.register.years.map((year) => `${String(year)}.json`).sort())
+  })
+
+  it('give back each year’s sheets as the single file holds them', () => {
+    const sources = parseContentSources(committed('sources.json'), 'sources.json')
+    const spans = joinSpans(committed('spans.json'), sources, 'spans.json')
+    for (const year of split.register.years) {
+      const read = joinYear(committed(`years/${String(year)}.json`), sources, String(year))
+      expect(sheetsOfYear(read, spans, year)).toEqual(
+        whole.cities.filter(({ date }) => dateCoversYear(date, year))
       )
     }
   })
 
-  it('leaves no sheet out of the years’ files', () => {
+  it('leave no sheet out', () => {
     const files = [...split.years, split.spans]
     const filed = new Set(files.flatMap(({ cities }) => cities.map(({ id }) => id)))
     expect(filed.size).toBe(whole.cities.length)
   })
 
-  it('writes no file over 25 MB', () => {
-    const megabytes = [split.register, split.sources, split.spans, ...split.years].map(
-      (file) => Buffer.byteLength(contentText(file)) / 1e6
+  it('are each under 25 MB', () => {
+    const names = ['register.json', 'sources.json', 'spans.json'].concat(
+      split.register.years.map((year) => `years/${String(year)}.json`)
     )
+    const megabytes = names.map((name) => statSync(path.join(COMMITTED, name)).size / 1e6)
     expect(Math.max(...megabytes)).toBeLessThan(25)
   })
 })

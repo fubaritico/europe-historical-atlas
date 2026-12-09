@@ -15,7 +15,7 @@ m = sys.argv[1].rstrip('/'); KM = float(sys.argv[sys.argv.index('--km') + 1]) if
 ENC = float(sys.argv[sys.argv.index("--enc-km") + 1]) if "--enc-km" in sys.argv else 15
 d = json.load(open(m + '/polities.json')); reg = {p['id']: p for p in json.load(open(m + '/registry.json'))['polities']}
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
-c = json.load(open(ROOT + '/packages/atlas/public/content/cartographer.json'))
+c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
 def polity_of(x):
     h = x.get('holder') or {}

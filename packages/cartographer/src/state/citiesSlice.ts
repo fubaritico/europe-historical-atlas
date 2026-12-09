@@ -16,7 +16,7 @@ import type { StateCreator } from 'zustand'
  * **Out of the undo line, like the layers**: showing a city changes what the author sees, never the year.
  */
 
-/** A city as the Cartographer reads it from the contribution's export (`content/cartographer.json`). */
+/** A city as the Cartographer reads it from the contribution's export (`content/years/<year>.json`, CMS-676). */
 export interface CityMark {
   /** The sheet's id in the contribution — one city at one date. */
   readonly id: string
@@ -70,7 +70,10 @@ export type CitiesLoad =
 
 /** The cities' state. */
 export interface CitiesState {
-  /** Every city of the export, whatever its date. */
+  /**
+   * The cities read from the export: those of the year of the map open (CMS-676; every city of every map before).
+   * `citiesOfYear` still filters them — a guard kept, the page reloads on another map today.
+   */
   cities: readonly CityMark[]
   /**
    * Every territory of the CMS, for a polity of the map to be tied to one (CARTO-450); empty until read. The export's
@@ -119,7 +122,7 @@ export interface CitiesState {
 export interface CitiesActions {
   /**
    * Install the cities read from the export.
-   * @param cities - every city, whatever its date
+   * @param cities - the cities of the map's year
    */
   setCities: (cities: readonly CityMark[]) => void
   /**
