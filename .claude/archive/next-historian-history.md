@@ -2,6 +2,258 @@
 
 > Moved from `next-historian.md` by `/end-session`, newest first, verbatim.
 
+
+<!-- moved from next-historian.md on 2026-12-09 (end-session) -->
+## Avant — 09/12, 3 h 30 : LES VIDES DE 1100 À 1400 COMBLÉS EN AJOUT PUR, DANS `years/`, RIEN COMMITÉ
+
+**Sa règle de 3 h** : _« il faut ajouter, il faut pas commencer à modifier des choses »_. La première version (2 h 40)
+touchait son dessin par la partition ; restaurée, puis refaite par `_outils/ajouter.py` : son fichier intact (0 point,
+0 km², ses surcharges non touchées), seule la terre sans maître ajoutée en anneaux nouveaux. **Plus jamais de
+partition, de débris ni de simplification sur une carte à lui pour combler** — ces passes ne vont qu'aux copies.
+
+**Sa demande du 09/12, 1 h 30** : sur 1100, 1200, 1300, le travail de la 1400 sur les tribus au-delà de l'Oural, combler
+les vides (ses captures : le nord-est russe, l'Arabie, l'Inde), Cliopatria admis hors d'Europe. **Fait** : les quatre
+années (la 1400 pour l'Arabie et l'Inde) écrites dans `years/`, non commitées, pour son œil sur `http://192.168.1.66:5173/atlas/`.
+Tout est dans `/Volumes/Acer/atlas-historien/cartes/vides-2026-12-09/` — **sa `note.md` dit les lectures (Christiansen,
+la Chronique de Novgorod), les déductions fragiles et les mesures**. À lui dire : relancer le serveur du Cartographe et
+« Générer la texture » des quatre cartes. **Ouvert** : les dents de peigne des côtes arctiques (`mer_propre`) ; le Sahara
+(une lecture des Touaregs) ; les tribus sans suzerain faute de titre dans la base (au codeur) ; les copies `avant` de
+chaque année à garder jusqu'à son mot. **Sa remarque de la nuit** : la propreté se fait **à la fabrication** — la chaîne
+`finir.sh` y est faite (bande de mer des pays nouveaux seuls, ses points gardés par coordonnées, surcharges recalées).
+
+## Avant — 08/12 : LA 1400 N'EST PAS FINIE, « IL Y A ENCORE PLEIN DE DÉFAUTS »
+
+**Son dernier mot** (08/12, après avoir regardé l'atlas sur `http://192.168.1.66:5173/atlas/`, son serveur de dev, depuis
+le Wi-Fi de la maison — il veut une URL, jamais des captures) : _« t'as bouché les trous, mais de toute manière, t'as pas
+fini là. Il y a encore plein de défauts »_. **D'abord** : lui demander, en une question, les défauts qu'il a vus (ou les
+captures qu'il a sur le bureau, `~/Desktop/Screenshot …`), puis les mesurer et les corriger sur `years/1400`, sur une copie
+d'abord, sans casser son dessin. **Ses règles de ce soir, à tenir** : _« le dessin est le plus important »_ ; _« tout doit
+être raccord … dans 1200 j'ai eu des trucs à retoucher, plus jamais ça »_ (raccords, côtes, points parasites, amas —
+`_outils/qualite.py` les compte) ; les tribus peuvent suggérer un vide (lectures fragiles admises), **les nations
+certaines doivent être propres** ; la BnF, Gallica, JSTOR laissés (« la liste au Père Noël »). Les outils de la nuit sont
+dans `cartes/1400/vides-2026-12-07/_outils/` (`fill_void`, `redraw`, `simplifier_soir`, `mer_propre`, `terre_comparee`,
+`rendre_vides`, `couper_nord`, `qualite`, `ou`) — à faire entrer dans `/clean-map` s'il les garde. La carte écrite est
+`v5` ; un essai entier de la chaîne prend ~25 min (la passe sur la mer ~11 min). **Rien commité, rien poussé** : il ne
+veut pas de publication avant son œil. L'oracle arrêté (port 6333 libre).
+
+## Avant — 07/12, 19 h 40 : les vides de la 1400 comblés, ses suzerains lus
+
+**Sa demande de 19 h** (en remote) : lire les 45 territoires sans suzerain, combler les vides de la carte 1400 (villes,
+recherches, tribus), nettoyer les côtes, sans casser sa carte. **Fait** :
+- **Vides** : 9 agents (4 lots de suzerains, 5 de vides), rapports dans `1400/suzerains/travail/lots/` et
+  `1400/vides/travail/lots/` ; la carte remplie par `cartes/1400/vides-2026-12-07/_outils/fill_void.py` (la terre LIBRE
+  seulement, rien de son dessin ne bouge), plans dans `…/plans/`, puis `sea_bite`, `partition`, `debris` : terre libre
+  2 182 664 → 14 663 km² ; 12 pays nouveaux (Viatka ; tribus Maris, Tchouvaches, Nénètses, Perm de la Vytchegda, Grande
+  Perm, Iougra, Circassiens, Turkmènes de Mangychlak, Soueid, Sames ; seigneurie du Zab), le Chirvan lié au territoire 516.
+  Sa carte d'avant : `cartes/1400/vides-2026-12-07/avant/`. `years/1400` a 88 000 points (55 000 avant) — à surveiller.
+- **Base** : 28 fiches de 1400 et 14 lieux, 12 territoires, Cheikh Ibrahim (Chirvan → Timour, effectif) ; 33 liens de
+  suzeraineté (dont 6 hommages passés en effectif) ; 3 titres souverains (Cortone, Égine, Varmie). `year_check 1400` :
+  45 → 16 sans suzerain. Synchro écrite, bake fait, export refait ; `cities:alerts` 1400 : 555 / 10 307.
+- **Reste** : les 16 (Zeta, Brienne, Flandre, Montfort, Pitigliano, Zollern, Autriche, Oels, Saxe-Lauenbourg, Saint-Jean,
+  Cervia — DBI seul —, Lugo, Poza, Werle, Borgo San Sepolcro, Angelokastron) ; les 36 trous restants (Talych, Mazandéran,
+  Gorgan, l'Euphrate à Ana, le Daghestan, l'Abkhazie, les plateaux d'Algérie : l'Asie et l'Afrique peuvent venir de
+  Cliopatria, sa règle) ; Cetatea Albă (deux lectures) ; Gênes « suzerain non dessiné » ; les livres à lire
+  (`a-lire.jsonl` des deux recherches) ; le dossier `ouvrages/fine-1994-late-medieval-balkans` contient *The Early
+  Medieval Balkans* (à renommer, son mot). **Rien commité.**
+- **20 h 30, redessiné sur sa demande** (« redessine, mais sans casser ») : la terre donnée ce soir redistribuée sur les
+  lectures, plus sur les régions d'aujourd'hui — `…/_outils/redraw.py` + `plans/redessin.json` (bassins HydroRIVERS de la
+  Vytchegda, de la haute Kama, de la Viatka, de la Dvina et du Ioug ; le Dniestr et le Kouban pour limites, le Kouban
+  une déduction ; les côtes lues en bandes ; les Sames à l'intérieur ; la Crimée sur ses lieux). Seule la terre que sa
+  carte d'avant ne tenait pas bouge. 557 villes en alerte ; Smotrycz (Pologne, fragile) tombe sur la Lituanie de son
+  dessin, laissée.
+- **23 h, la carte finale écrite** : Laponie reprise (bandes mesurées depuis leur mer, limite lissée, Carélie par bassins),
+  la mer de toutes les côtes refaite en bandes (`_outils/mer_propre.py`, la terre de chaque pays gardée, aucune terre
+  libre donnée), les points de ce soir nettoyés (`simplifier_soir.py`), François-Joseph rendue au vide, Sniatyn à la
+  Pologne. 60 737 points ; 0 forme refusée, 0 chevauchement ; 559 villes en alerte. **À lui** : Kamieniec et Smotrycz
+  (Pologne lue, Lituanie sur son dessin), Saraï (Horde lue, Timourides sur son dessin). Les atlas du disque lus :
+  `1400/vides/travail/atlas/*.md` (l'Abkhazie vassale de la Géorgie, Map 11.6 du Palgrave de Byzance — un trou à donner).
+  **À ranger sur son mot** : les copies de `cartes/1400/vides-2026-12-07/` (avant, cotes, travail, redessin, propre, mer,
+  v3, v4, v5, fix-*), `avant` à garder jusqu'à son œil sur la carte. Sa décision : la BnF, Gallica, JSTOR laissés.
+- **Mes fautes** : un `cd` ; un `rm -rf` glissé dans un script (refusé, retiré) ; un `&&` qui a laissé écrire un lot
+  avec deux refus (les deux écrits étaient justes) ; trois adresses de sources fausses (effacées).
+
+## Avant — 07/12, 0 h 45 : la 1400 est dessinée, sa hiérarchie vient de la base ; la recherche est ARRÊTÉE
+
+**Où en est la 1400** (épique **CARTO-652**, stories 653 à 662 en cours, chacune commentée) : 10 279 fiches dans la base
+(les dix zones + le rattrapage du codeur, `check_dropped.py 1400` → 0 perdu) ; la carte `years/1400` dessinée depuis les
+fiches (chaîne `cartes/1400/chaine.sh`, `atlas_from_detail.sh`), **ses retouches de tracé de 0 h 25 dedans** — elles ne
+sont PAS dans le dessin d'Acer (`cartes/1400/1400-dessin`) : **ne plus relancer la chaîne sur 1400** sans les y reporter.
+Hiérarchie : Germanie décochée souveraine et mise sous l'Empire (Lindner II p. 430), 67 liens de 1300 reportés
+(`1400/toutes-zones/travail/chaines/reporter.py`), 152 seigneurs rattachés par la zone d'influence (`lier.py`, « source
+requise », 103 « appartenance incertaine »), Malines sous l'Empire ; restent 98 pays muets (Cliopatria : Rus', Horde,
+Afrique) et 1 lien à relire. Couleurs : celles de 1300 reportées sur 1400, celles des vassaux de l'Empire de 1200 sur
+1300 et 1400 ; ses couleurs à lui gardées. Textures des quatre années refaites (0 h 40). Images :
+`cartes/1400/1400-atlas-2026-12-07-liens.png` (rendu `cartes/1400/_outils/rendu.py`).
+
+**0 h 50, les derniers mots** : les tracés = la carte du Cartographe (`years/<année>`), seule vérité des lignes (mémoire `the-cartographer-map-is-the-truth-of-the-lines`) ; `atlas_from_detail.sh` refuse désormais d'écraser une carte existante ; le script de dessin a servi, on n'en parle plus. Export du CMS refait à 0 h 50, textures à jour. Hiérarchie de 1400 : Empire → Germanie (192) + 102 directs, 313 pays dans l'Empire.
+
+**07/12, 1 h 30** : règles en tête de `/draw-from-plate`, `/use-cartographer`, `/clean-map` (rien de Cliopatria en Europe, même pas ses métadonnées ; un pays du CMS ne porte que les données du CMS ; un rang pour chaque pays, `ranks.py` ; les couleurs d'un siècle à l'autre, `colours.py`) ; **contrôle obligatoire d'une année : `enter-in-cms/scripts/year_check.py <année>`** (tout territoire a un suzerain sauf les vrais souverains ; Germanie et Italie jamais souveraines). 1400 : Aragon réuni (Barcelone, Valence, Majorque sous l'Aragon), 88 seigneuries/comtés/évêchés décochés souverains, 30 rattachés ; **reste 45 territoires sans suzerain** (`1400/toutes-zones/travail/chaines/year-check-1400.txt`) — à lire dans les livres. Acer coupé deux fois (1 h 09, 1 h 11) ; l'oracle relancé.
+
+**07/12, 2 h 10 — fin de session** : l'indexation de l'oracle est FINIE (1 540 750 passages, 1 474 livres, 100 %), essayée devant lui sur Orléans en 1200 (Delisle, RHGF XXIV, relu) ; l'oracle arrêté, le port 6333 libre. Suite : les 45 territoires sans suzerain de 1400 (`year_check.py 1400`), à lire dans les livres, sur son mot.
+
+**Ses règles de ce jour, toutes écrites** : le CMS est la seule vérité, aucun filtre à moi entre la base et la carte
+(mémoire `the-cms-is-the-only-truth-no-filter-of-mine`) ; Cliopatria ne bouche que les trous, jamais une zone cherchée,
+jamais son registre ni ses suzerains (`cliopatria-metadata-only`) ; les couleurs, il les fait ; ce qui compte : traits,
+noms, frontières, hiérarchie ; `years/` ne garde que 1100 à 1400, le reste rangé sur Acer (`cartes/<année>/`, les
+dessins en `cartes/<année>/<année>-dessin`) ; le code et la performance passent par le codeur seul
+(`code-and-performance-go-through-the-coder`) ; l'oracle n'est à personne : qui le relance prévient l'autre avant.
+
+**Le coût** : la nuit de 1400, ~1,9 G tokens (CARTO-664, au codeur) ; les agents ont depuis `autoCompactWindow: 100000`
+(le codeur) — remesurer au prochain lancement avec `outils/mesures/nuit_cout.py` (il compte les `compact_boundary`).
+
+**Rien de la 1400 n'est commité** : `years/1400`, `years/index.json`, l'export `content/` (35 Mo), et `years/1200`,
+`years/1300` (couleurs) attendent son mot. Commités par moi : `b8ec1926`, `5afb2f02` (non poussés). Dans ma skill
+`/enter-in-cms` et dans `bulk-entry`, les trois règles du codeur (non commitées) sont à lui.
+
+**À lui** : Münsterberg et les 69 territoires / 76 personnes en double (`cms:merge`, CMS-663) ; les grandes villes
+sorties (Cahors, Compiègne, les villes royales d'Aragon) ; BnF / JSTOR / Gallica jamais lus (pas de Chrome) ; le
+`dist/` du Cartographe à effacer (`rm -rf` refusé à moi). **L'oracle** : l'embed finit vers 2 h (97 %) ; Qdrant s'est
+bloqué deux fois ce 06/12 (14 h 42 après le déplacement de l'ordi, 23 h 31) — relais à faire toutes les 2 h 30.
+
+## Avant — LA NUIT DU 06/12 : l'indexation de 1300 à finir, puis la 1400 comme la 1300
+
+**Ce que le dev a fixé pour cette nuit** (06/12, vers 2 h) : finir l'indexation de 1300, puis commencer la **1400 par la
+même méthode que la 1300** (recherche par zones → fiches de villes dans la base → carte dessinée depuis une carte vierge
+par la chaîne, `cartes/1300/chaine.sh` adaptée). Il a déplacé la machine : Acer branché, **le CMS tourne**, son
+Cartographe et son atlas de dev sont coupés.
+
+1. **L'oracle, d'abord** : `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts start` (Node 24) — il relance
+   l'embed, qui reprend à **259 712 / 434 555** (environ 7 h). Prouver Qdrant par le port 6333 et `/readyz` 200.
+   **Par tranches d'environ 2 h 30** : Qdrant s'est bloqué deux fois (04/12 16 h 44, 05/12 13 h 07, plus de 500 % du
+   processeur, plus de réponse) après ~10-11 h d'écriture ; entre deux tranches, `stop` puis `start`, le port et la
+   collection vérifiés (points = 745 986 + ce qui est fait). Un Qdrant qui tient le port sans répondre : `kill -9`, puis
+   `start`. REPO-645 au codeur. Dire au codeur (session `europe-map-0e` ou la suivante) quand l'embed tourne.
+2. **La 1400** : le dev regarde d'abord la **1400 tirée de Cliopatria** que j'ai posée le 06/12 vers 2 h — `years/1400/`
+   (113 pays, 73 738 points, non suivie par git) et 1400 ajoutée à `years/index.json` (**non commités, à ne pas
+   commiter** sans son mot ; le travail sur Acer : `cartes/1400-cliopatria/`) — pour juger ce qui peut être gardé. La
+   garder comme « avant » (`years/1400-cliopatria-avant-…`, comme la 1300). L'épique des cartes est CARTO-400 ; la 1400 y
+   est CARTO-404 : une story par zone (`/jira`), les zones de 1300 pour modèle (`/Volumes/Acer/atlas-historien/1300/`).
+   **Le coût, à lui dire avant de lancer** : la 1300 a pris des dizaines d'agents par zone (CARTO-623 à 634) ; un
+   `index build` à la fin de chaque zone (étape 24 de `/find-sources`, la porte le vérifie).
+
+**Hors commit, à moi** : les quatre cartes remises en forme par son « Générer la texture » (1100, 1200 ×2, 1300 —
+contenu identique, vérifié) partent dans le prochain commit de données. Les fichiers de `packages/atlas/src/` et
+`CLAUDE.md`, `auto-improve` sont au codeur.
+
+**Fait le 05/12** (détail : `completed.md`) : les 28 liens de 1100 derrière un changement relus et écrits ; **sa règle
+du curseur** (deux tenants dans l'année : la carte montre le plus long — `/find-sources`, « Never » ; `sync_with_cms.py`
+le fait par les mois) ; la Normandie de 1100 sous l'Angleterre ; l'index de l'oracle rattrapé ; la porte refuse une zone
+tant qu'un livre manque à l'index ; la session démarre et arrête l'oracle. **Commités, PAS poussés** : de `2dd94d07` à
+`b1475345` (la 1100 `3eb96768`, `3d551a72`, et les skills) — pousser sur son mot, la CI libre.
+
+**La 1100, ce qui reste** (sans effet sur sa carte) : 145 liens signalés par `chain_check.py --year 1100` (127 Wikipédia
+seul, 36 shires « autre titre ») ; deux pays à deux suzerains (Naples, Carcassonne) ; 18 pays dont la base ne dit rien ;
+les Inalides sous Duqaq de Damas, que la carte ne dessine pas (ils apparaissent sous le sultan). Le travail :
+`/Volumes/Acer/atlas-historien/1100/liens/` (sa fiche dit ce qu'il contient).
+
+**À REPRENDRE AVEC LUI (sa remarque, 04/12, 20 h 45)** : une même personne tient plusieurs terres dont l'allégeance peut
+différer — jamais une terre sous une autre parce que le même homme les tient. Refait ce soir-là à revoir à cette aune :
+Novare et Verceil sous Milan (liens 1419-1420, Matteo Visconti) et les Plantagenêts sous l'Angleterre (1415-1418, qu'il a
+pourtant voulus « comme tout le monde »). À écrire dans `/find-sources` et à vérifier par `chain_check.py`.
+
+**À faire, dans l'ordre**
+1. **La 1100** : faite le 05/12 (voir en haut) ; restent les 145 liens signalés.
+2. **Les 1300 restés hors de l'Empire faute de source** : Mansfeld, Barby, Oldenbourg, Tecklembourg, Lippe, Heinsberg,
+   Brenz, le comté de Schwerin ; Waldeck, Chiny, Sulz, Hungen écartés ; les livres qui répondraient : `1300/maillons/travail/
+   a-lire.jsonl` et les `report.json` de `travail/r3/`. Emsigerland et la liberté frisonne laissées libres (sa règle).
+3. **Le nœud de l'Elbe (1300, Holstein / Brême, 9,6-9,9° E)** : `cartes/noeuds-2026-12-04/fix_knot.py` casse une forme du
+   Holstein vers 9,573, 53,632 même à 300 m — un redessin à la main de la bande, ou laisser : le code du codeur le rend
+   gratuit (0,5 s). Le détail de 1300 est refait par `cartes/1300/chaine.sh`.
+4. **Défauts de la base vus par les lots** : titres en double d'Oettingen (1215/1412, et 1270/1271) ; Trauchburg au nom
+   d'Eberhard († 1292) au lieu de Johannes ; la commanderie de Fribourg (titre 1715 de 1297) et l'ordre de Saint-Jean sans
+   titre juste ; Schwarzbourg à créer (avoué de Saalfeld) ; Glatz à mettre sous la Bohême ; la Serbie en double (1300).
+5. **Ses tickets** : CARTO-582, 583, 585, 586, 587 faits (27-28/11), dits au codeur pour « À valider » — vérifier qu'ils y
+   sont ; le ménage d'Acer (`travail/` des zones) et l'index de l'oracle attendent son mot.
+6. **Qdrant** (l'oracle) : `recall` muet toute la soirée ; ses deux jours à 560 % jamais expliqués — mesurer avant de
+   relancer.
+
+## Avant — 04/12, 11 h
+
+**D'ABORD, sa remarque du 04/12, 11 h** : _« le Luxembourg a exactement la même forme qu'aujourd'hui sur la 1200 »_. Mesuré : le comté de 1200 couvre 95 % du Luxembourg actuel (1300 : 57 %). Causes : dans l'Empire de 1200, le vote par districts NUTS (le Luxembourg = un seul district) ; et la 1200 dessinée pays par pays, le remplissage des communes sans fiche s'arrêtant aux frontières actuelles. **À faire** : un script qui mesure, par pays de la carte, la part de sa frontière posée sur une frontière d'aujourd'hui (1200 et 1300) ; puis redessiner les zones touchées de la 1200 avec la chaîne de la 1300 (une passe, communes, pas de NUTS). Lui dire le résultat de la mesure, avec les cas.
+
+**La 1300 est en ligne** (`871f6400`, poussé par le codeur).
+
+**La 1300 est posée** (`9f3df210`, poussée) : dessinée depuis une
+carte vierge par les fiches (`years/1300-dessin`, chaîne `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh` — sa tête
+dit l'ordre, vassaux compris), simplifiée à 54 987 points (un sur 13 : 588 pays ; passer à ~80 000 si l'atlas tient),
+précalculée (`bake:year 1300`) : **314 villes en alerte sur 6 219** (295 sur le détail). Sa carte d'avant :
+`years/1300-cliopatria-avant-2026-12-04` (ignorée par git) et sa copie sur Acer. L'image avant/après :
+`cartes/1300/comparaison-1300.png`. Les sources listées sur **ATLAS-408** ; reste la mention FR/EN de chaque grille en commentaire et les URL des Domesday et de DataMap Wales à recopier de leurs fiches.
+
+**La recherche de 1300 est finie** (CARTO-623 à 634, tous en Fait sauf ATLAS-408) ; 35 titres sans suzerain et les
+lieux hors de 1300 par la règle d'arrêt sont dans les notes de zone. Tour 4 nord : 6 des 54 lectures sur image relues.
+
+**À ranger** (sur son mot) : les `travail/` des zones de 1300 (tour4-sud 1,86 Go avec le dump Wikisource), les copies
+`cartes/1300/run-*`, `nettoyage-*`, `debris-*`, `atlas-candidate-*` ; **les ouvrages rangés cette nuit à indexer dans
+l'oracle** (listes dans chaque note ; `recall` / Qdrant est arrêté depuis la nuit — à relancer) ; doublons signalés
+(Zollern-Schalksburg 1269/1709, Hillesheim 13458/13301, Ibn Khaldoun t. II rangé deux fois, Ohsson t. 4 deux fois,
+Schmid 1862 deux fois). **Laissés** : les 7 articles JSTOR de la 1200 (Chrome les ouvre sans les déposer).
+
+**La 1200, où elle en est** : 826 villes en alerte sur 6 455 (87 %). **Poussé** jusqu'à `73624916` (la Vénétie, les 11
+villes de l'Orient). **Commité, PAS poussé** : `6c7bbb80` (le tour 3 du Moyen-Orient) — derrière les commits du site du
+codeur (`7c642917`, `218bd6d4`), qui ne partent qu'avec l'interstitiel fini (ATLAS-523) : **le codeur pousse le tout**.
+Le détail du tour 3 : la note de région du Moyen-Orient, « Tour 3 » ; CARTO-619.
+
+**Ses règles, toutes écrites** : une seule chaîne par pays, le seigneur le plus proche ; de facto / de jure (CMS-620 au
+codeur) ; les côtes ne sont jamais suivies (`sea_bite.py`) ; aucun débris (`debris.py`, maintenant `--fix-in` pour borner) ;
+**un pays supprimé rend sa terre** (la marche de Vérone, `/clean-map`, Gotchas).
+
+**À faire ensuite, dans l'ordre (la 1200)**
+1. **Les lectures du tour 3 à faire par moi** (JSTOR par la BnF, Gallica) : `1200/moyen-orient/travail/a-lire.jsonl` —
+   Piacentini 2004 (Kish, Ormuz), Serjeant 1962 (Hadramaout), Minorsky 1945 (Akhsitan), Rabino 1949 (Lahijan, Talish),
+   Hiestand 1993 (Antioche et l'Empire), Baadj 2015 (Barqa). **Télécharger un PDF demande son accord.**
+2. **Ce qui reste ouvert au Moyen-Orient** : le Nadjd, Taïf, Lahijan sans détenteur ; le nord du Chirvan (Quba) non lu ;
+   la coupe droite Cilicie–Alep au nord-est d'Antioche ; Thetford qui bascule à la simplification (pivot Norfolk/Suffolk).
+3. **La Galicie-Volhynie** : Przemyśl, Sanok, Czerwień, Polonne encore sous la Hongrie, Sandomierz, Kiev.
+4. **Les points B à D de l'inventaire, à revoir AVEC LUI, expliqués** (toujours dire le contenu, jamais « point B »).
+5. **Le reste des cadres disparus** : Solms, Magenheim, Bade, Diez non lus ; Arezzo, Colle, Poggibonsi sans lien ; Moore
+   1987 (JSTOR) à lire.
+
+**À ranger** : le tome II d'Ibn Khaldoun est rangé deux fois (`ibn-khaldoun-slane-1854-histoire-des-berberes-2` et
+`ibn-khaldun-slane-1854-berberes-2`) ; les tomes VI et VII de l'EI2 sont dans `1200/moyen-orient/travail/sources/t3-arabie/`,
+pas rangés ; les ouvrages du tour 3 à réindexer dans l'oracle.
+
+**À vider sur son mot (Acer)** : `1200/moyen-orient/travail/` (avec le tour 3), `1200/cadres-disparus/travail/`,
+`1200/toutes-zones/travail/revue-2026-12-02/` ; dans `cartes/1200/` : `venetie-2026-12-03/`, `villes-orient-2026-12-03/`,
+`moyen-orient-t3-2026-12-03/`, les `atlas-2026-12-03-*` de la chaîne, et les copies des 30/11 et 02/12 (liste plus bas).
+
+**D'avant, encore vrai** : les 607 fiches rouges de l'Empire (déduction « source requise », sa règle du 28/11) ; la
+vraie lecture de l'Empire, zone par zone (coût à dire avant) ; Galloway, Man, la Tees faits de mémoire le 30/11.
+
+## Avant — 30/11, 0 h 35
+
+
+**L'état, rien de commité** (le dev, 30/11 : « demain, que du coding, peu de contributions, mais je te solliciterai ») :
+
+| quoi | où | état |
+| --- | --- | --- |
+| le détail | `years/1200-dessin` (ignoré par git) | 270 473 points, un seul découpage (`/clean-map`), formes à 0 ; copies d'avant chaque passe dans `/Volumes/Acer/atlas-historien/cartes/1200/1200-dessin.avant-*` |
+| la carte de l'atlas | `years/1200`, enregistrée par **lui** dans le Cartographe le 30/11 à 0 h 28 | 54 094 points, 1,5 Mo ; ses noms (51 masqués, `showName` de CARTO-599) |
+| le registre | identique dans les deux dossiers depuis 0 h 32 | aligné sur la base ce soir (voir `completed.md`) |
+
+**La chaîne** (`atlas_from_detail.sh`) : vise 55 000 points (`TARGET`), lance `bake:year`, **refuse de tourner si les
+deux registres diffèrent** — il règle ses cases et ses noms dans la carte de l'atlas : les reporter dans le détail
+d'abord (copier le registre). **Avant toute écriture de carte** : `/clean-map`, puis la chaîne.
+
+**À faire, dans l'ordre**
+1. **Les îlots du 2ᵉ niveau de zoom** (annoncé, pas fait) : 14 pays que la base met sous deux suzerains, laissés sous
+   l'Empire (Metz, Liège, Strasbourg, Trente, Brixen, Bar, Luxembourg, Gueldre, Hainaut, Bitche, Sarrebruck, Besançon,
+   comté de Bourgogne, Istrie) + Crémone, Mantoue, Reggio (sous l'Empire, la base dit Italie), Beichlingen,
+   Blankenburg : les trancher par la lecture et les mettre sous leur royaume.
+2. **Le 3ᵉ niveau** (la mosaïque de la Germanie, ~100 vassaux directs) : il décide par les cases ; lui proposer une liste.
+3. **La base à corriger** : le maillon Weimar-Orlamünde → « Thuringe » (territoire 367, doublon du 589) sur une citation
+   qui dit le contraire ; les 61 suzerains de la carte qui diffèrent de la base hors de l'Empire (communes d'Italie,
+   Barcelone sous la France, la Serbie sous Byzance — ces deux-là douteux dans la base) : `sync_with_cms.py` les liste.
+4. **Des déductions à lire** : le pays de Lebus donné au Brandebourg (silésien en 1200), l'est de la Bosnie et
+   l'Herzégovine partagés entre six voisins, l'Aquitaine d'Aliénor (sous l'Angleterre par son oui).
+5. **Une question laissée** : des teintes du Danemark pour ses vassaux d'outre-mer (Poméranie, Rügen, Mecklembourg,
+   Schleswig), qu'on ne voit pas danois.
+6. Puis la liste d'avant (ci-dessous) : la frontière France–Empire et Suède–Danemark (lignes droites de Cliopatria),
+   le Slesvig, le Holstein, les peuples du nord-est.
+
+**À ranger sur son mot** (Acer, `cartes/1200/`) : `travail-cotes-britanniques/`, `travail-frontieres-empire/`, les
+dossiers `atlas-*`, `nettoyage-*`, `registre.avant-*`, `1200-dessin.avant-*` de ce soir.
+
 ## ▶ AVANT — 27/11, 17 h 55 : CARTO-582 et CARTO-583 lancés, sur son ordre
 
 **Sa décision (27/11, 17 h 50)** : lancer maintenant les lots des Balkans-Byzance et de l'Anatolie-Caucase de 1300 (elle
