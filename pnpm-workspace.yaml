@@ -22,7 +22,7 @@ catalog:
   '@types/react-dom': ^19.3.0
 
   # State
-  zustand: ^5.0.15
+  zustand: ^5.1.0
 
   # Storybook — the atlas's interface worked out of the application (the dev, 2026-11-30, over the refusal of
   # 2026-09). Pinned; 10.6.2 since 2026-11-30, the fix of two advisories on its dev server (Dependabot 59, 60), above
@@ -55,8 +55,8 @@ catalog:
   clsx: ^2.1.1
 
   # Vite
-  vite: ^8.3.3
-  '@vitejs/plugin-react': ^6.1.1
+  vite: ^8.4.2
+  '@vitejs/plugin-react': ^6.3.1
   # An icon is a .svg file imported as a component (the dev, 2026-12-08; his convention in date-time-picker).
   vite-plugin-svgr: ^5.2.0
 
@@ -73,12 +73,15 @@ catalog:
   # Linting
   eslint: ^9.39.5
   '@eslint/js': ^9.39.5
-  typescript-eslint: ^8.70.0
-  globals: ^17.12.0
+  typescript-eslint: ^8.75.0
+  globals: ^17.15.0
   prettier: ^3.9.6
   eslint-config-prettier: ^10.1.8
   eslint-plugin-prettier: ^5.5.6
   eslint-plugin-import: ^2.32.0
+  # Held to 65.0 (the tilde): 65.7 counts every function inside an exported object as public, so require-jsdoc
+  # asked a comment of each story's `render` and each port's `load` (50, measured 2026-12-09) — not the rule's intent,
+  # which is every exported function.
   eslint-plugin-jsdoc: ~65.0.2
   eslint-plugin-react: ^7.37.5
   eslint-plugin-react-hooks: ^7.1.1
@@ -86,11 +89,11 @@ catalog:
   eslint-plugin-react-refresh: ^0.5.7
   # Writing lint rules — the types of the tree and of a rule's context
   '@types/estree': ^1.0.9
-  '@typescript-eslint/utils': ^8.70.0
+  '@typescript-eslint/utils': ^8.75.0
 
   # Testing
-  vitest: ^5.0.3
-  '@vitest/coverage-v8': ^5.0.3
+  vitest: ^5.1.2
+  '@vitest/coverage-v8': ^5.1.2
   jsdom: ^30.0.1
   '@testing-library/dom': ^10.4.2
   '@testing-library/react': ^16.3.3
@@ -111,10 +114,10 @@ catalog:
   turbo: ^2.11.6
 
   # Commits and hooks
-  '@commitlint/cli': ^21.2.2
-  '@commitlint/config-conventional': ^21.2.2
+  '@commitlint/cli': ^21.3.0
+  '@commitlint/config-conventional': ^21.3.0
   husky: ^9.1.7
-  lint-staged: ^17.5.1
+  lint-staged: ^17.7.0
 
   # Spike and asset tooling
   pngjs: ^7.0.0

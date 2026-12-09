@@ -288,13 +288,13 @@ export function createLayerBlur(
   const quad = layQuad(images.result.texture, options.renderOrder, options.blend)
   const members = options.members ?? ((): Object3D[] => everyBut(source, quad))
   let radius = 0
-  quad.onBeforeRender = (renderer: WebGLRenderer, scene: Object3D, camera: Camera): void => {
+  quad.onBeforeRender = (renderer: WebGLRenderer, scene: Scene, camera: Camera): void => {
     if (options.wholeScene !== true) {
       drawBlurred(renderer, camera, source, images, { layer: options.layer, radius })
       return
     }
     // The scene's background would fill the image the blur needs clear: left out for this one render.
-    const held = scene as Scene
+    const held = scene
     const background = held.background
     held.background = null
     drawBlurred(renderer, camera, scene, images, { layer: options.layer, radius })

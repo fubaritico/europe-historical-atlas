@@ -149,6 +149,11 @@ const rule = {
         'the module it can be tested alone.',
     },
   },
+  /**
+   * Finds the inner functions of the file that read nothing from the function holding them.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create(context) {
     /** @param {import('../../utils/ast.js').FunctionNode} owner - a function whose body is checked */
     const check = (owner) => {

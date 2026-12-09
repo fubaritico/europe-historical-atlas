@@ -25,6 +25,11 @@ const rule = {
         'One hook per file, named after it, so the reader opens the file that bears its name.',
     },
   },
+  /**
+   * Counts the hooks of the file, and refuses one in a component’s file.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create: (context) => ({
     Program: (program) => {
       const { hooks, components } = topLevel(program)

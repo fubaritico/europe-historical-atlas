@@ -2,7 +2,7 @@ import { isMomentRefusal, orderRefusal, toHistoricalMoment } from './dateReading
 
 import type { MomentFields } from './dateReading'
 import type { DateRefusal } from '@europe-historical-atlas/core/time/historicalDate'
-import type { Field, GroupField } from 'payload'
+import type { Field, GroupField, NumberField } from 'payload'
 
 export { isMomentRefusal, orderRefusal, toHistoricalDate, toHistoricalMoment } from './dateReading'
 export type { EventDateFields, MomentFields } from './dateReading'
@@ -58,7 +58,7 @@ export interface MomentGroupOptions {
  * @param max - the highest value, if any
  * @returns the field
  */
-function part(name: string, label: string, min: number, max?: number): Field {
+function part(name: string, label: string, min: number, max?: number): NumberField {
   return {
     name,
     type: 'number',
@@ -115,7 +115,7 @@ const ESTIMATE_ROW: Field = {
         width: '33%',
         description: 'Avec « vers » seulement. Vide : ±10 ans.',
       },
-    } as Field,
+    },
     {
       name: 'calendar',
       type: 'select',

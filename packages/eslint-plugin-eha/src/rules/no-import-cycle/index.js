@@ -53,6 +53,11 @@ const rule = {
       cycle: "Import cycle: {{cycle}}. The child declares its type and the parent's extends it.",
     },
   },
+  /**
+   * Follows the imports of the file and reports the first cycle that leads back to it.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create: (context) => {
     const file = context.filename
     const folder = dirname(file)

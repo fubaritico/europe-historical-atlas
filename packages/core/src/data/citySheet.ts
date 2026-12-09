@@ -149,7 +149,7 @@ export const citySheetSchema: z.ZodMiniType<CitySheet> = z
     // A Wikidata id with no name would be a holder nobody reading the sheet can name: the name comes first. A blank
     // name is the name's own rule to refuse, so this one asks only that a name be there.
     z.refine((sheet) => !hasText(sheet.holderQid) || typeof sheet.holderName === 'string', {
-      message: 'a holder’s Wikidata id needs its name',
+      error: 'a holder’s Wikidata id needs its name',
       path: ['holderName'],
     }),
     z.superRefine((sheet, context) => {

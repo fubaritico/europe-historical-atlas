@@ -26,7 +26,12 @@ import type {
   CityImportance,
   TestimonySubject,
 } from '@europe-historical-atlas/core/data/cityImportance'
-import type { CollectionBeforeValidateHook, CollectionConfig, PayloadRequest } from 'payload'
+import type {
+  CollectionBeforeValidateHook,
+  CollectionConfig,
+  NumberField,
+  PayloadRequest,
+} from 'payload'
 
 /** What the form calls each importance. */
 const IMPORTANCE_LABELS: Readonly<Record<CityImportance, string>> = {
@@ -345,7 +350,8 @@ export const PlacePeriods: CollectionConfig = {
           min: 0,
           required: true,
           admin: { condition: (_data, sibling) => sibling.subject === 'population' },
-        },
+          // Typed as a number field: in the union of every field, `min` reads as a relation's deprecated one.
+        } satisfies NumberField,
         {
           name: 'importance',
           type: 'select',

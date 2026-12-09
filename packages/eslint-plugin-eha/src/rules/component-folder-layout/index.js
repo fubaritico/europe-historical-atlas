@@ -41,6 +41,11 @@ const rule = {
         'The component a folder is named after sits at its root, beside its barrel.',
     },
   },
+  /**
+   * Checks where the file sits in its component folder.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create: (context) => {
     const place = componentPathOf(context.filename, componentsDirOf(context))
     if (place === null || isExempt(place.file)) return {}

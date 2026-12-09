@@ -57,6 +57,11 @@ const rule = {
         'Import what `{{folder}}` shares from `{{folder}}` itself — its `index` — the rest is its own.',
     },
   },
+  /**
+   * Checks every import of the file that reaches into a component folder.
+   * @param {import('eslint').Rule.RuleContext} context - the context of the file being linted
+   * @returns {import('eslint').Rule.RuleListener} the visitors of the rule
+   */
   create: (context) => {
     const componentsDir = componentsDirOf(context)
     /**
