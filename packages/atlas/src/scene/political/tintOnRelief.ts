@@ -32,6 +32,11 @@ export interface TintLook {
  * The land test in GLSL, for every layer that tints the relief: `landAt(vUv)` reads the mask's half the fragment lies
  * in, one over land, nought over water; `overWater` thresholds it at core's `COAST_COVERAGE`, the coast the borders and
  * the Cartographer's sea are cut at — a fragment over water is discarded, so a colour stops on the coast.
+ *
+ * **Off the relief there is no land** (ATLAS-566): `offMap` is true outside the mask's square, and `overWater` with it.
+ * The mask's textures clamp to their edge, so without it the land of the map's last column ran on past the relief, and a
+ * polity drawn beyond the frame (the Golden Horde, Ifat in 1400) coloured the margin. Core's `isLandAt` says the same for
+ * the borders.
  */
 export const LAND_GLSL = /* glsl */ `
   uniform sampler2D landWest;
@@ -43,8 +48,12 @@ export const LAND_GLSL = /* glsl */ `
     return texture2D(landEast, vec2((uv.x - landSplit) / (1.0 - landSplit), uv.y)).r;
   }
 
+  bool offMap(vec2 uv) {
+    return uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0;
+  }
+
   bool overWater(vec2 uv) {
-    return landAt(uv) < ${COAST_COVERAGE.toFixed(2)};
+    return offMap(uv) || landAt(uv) < ${COAST_COVERAGE.toFixed(2)};
   }
 `
 

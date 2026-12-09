@@ -15,13 +15,17 @@ import type { LandMask } from './landMask'
 export const COAST_COVERAGE = 0.5
 
 /**
- * Whether a point lies over land, by {@link COAST_COVERAGE}.
+ * Whether a point lies over land, by {@link COAST_COVERAGE}. **Off the relief there is no land** (ATLAS-566): the mask's
+ * coverage clamps to its edge, so a point past the frame would read the land of the map's last column, and a border
+ * drawn beyond the frame (the Golden Horde, Ifat in 1400) would run out over the margin. The atlas's tints say the same
+ * in GLSL (`offMap`, `scene/political/tintOnRelief`).
  * @param mask - the land mask
- * @param u - the point's horizontal coordinate in the mask's uv
- * @param v - its vertical coordinate
- * @returns true over land
+ * @param u - the point's horizontal coordinate in the mask's uv, `[0, 1]` across the relief
+ * @param v - its vertical coordinate, `[0, 1]` likewise
+ * @returns true over land, false over water and anywhere off the relief
  */
 export function isLandAt(mask: LandMask, u: number, v: number): boolean {
+  if (u < 0 || u > 1 || v < 0 || v > 1) return false
   return mask.coverage(u, v) >= COAST_COVERAGE
 }
 

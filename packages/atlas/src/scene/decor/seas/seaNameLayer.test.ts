@@ -59,7 +59,9 @@ describe('createSeaNameLayer', () => {
         material.uniforms.landSplit?.value,
         material.uniforms.plane?.value,
       ]).toEqual([LAND.west, LAND.east, 0.5, [12, 9]])
-      expect(SEA_NAME_FRAGMENT_SHADER).toContain('if (!overWater(vMapUv)) discard;')
+      expect(SEA_NAME_FRAGMENT_SHADER).toContain(
+        'if (offMap(vMapUv) || !overWater(vMapUv)) discard;'
+      )
     })
   })
 

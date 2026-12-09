@@ -174,7 +174,7 @@ describe('a year prepared by the build', () => {
       ]).toEqual([
         '3 bytes',
         'not its opening bytes',
-        'version 7, 3 expected',
+        'version 7, 4 expected',
         '40 bytes, cut short',
         'a tribe runs past the end of the file',
         'bytes left after its tribes',
