@@ -16,7 +16,7 @@ every page. A new map online adds its pages with no gesture; a date with sheets 
 | --- | --- | --- | --- |
 | city sheets | 36 900 | ~200 000 | ~400 000 |
 | the export, one file | **59.6 MB** | ~300 MB | ~600 MB |
-| regions' pages (486–634 a year) | ~2 300 | ~11 000 | ~23 000 |
+| sovereigns' and direct vassals' pages (190–570 a year, counted in the export) | ~1 600 | ~8 000 | ~16 000 |
 | works' pages | ~1 760 | several thousand (works are shared by the years) | — |
 
 **Three things break on the way, in this order:**
@@ -26,7 +26,8 @@ every page. A new map online adds its pages with no gesture; a date with sheets 
    file into the repository's history. **Severity: blocking within two maps.** Remedy, step 1 below: one file a year.
 2. **The build redoing everything.** Pre-rendering every page at every build grows with every map. Remedy: a year
    whose content did not change is not generated again (step 3).
-3. **A list too long for a page.** England in 1100 is 8 314 cities in one region. Remedy: automatic pages (step 2).
+3. **A list too long for a page.** The kingdom of Germany under the Empire in 1400 is 3 256 cities under one direct
+   vassal. Remedy: automatic pages (step 2).
 
 What does not grow: a page's size (bounded by rule), the reader's path (the same four levels at 4 maps or 40).
 
@@ -37,16 +38,21 @@ the CMS ──export──▶ content/years/<year>.json + content/sources.json �
  (historian)          one file a year, a source written once            (cached by the year's hash)   (only what changed)
 ```
 
-**Step 1 — the export, one file a year (format 11).** `pnpm export:content` writes `content/years/1100.json` (that
+**Step 1 — the export, one file a year (format 13).** `pnpm export:content` writes `content/years/1100.json` (that
 year's sheets and events), and `content/sources.json` — **each source once** (title, author, publisher, year, nature,
 licence, address, what it repeats), a testimony naming it by its id; today a source is copied into each of its
-testimonies. Each place gains its country and region of today; the links of homage with their sources are exported. A
+testimonies. **The hierarchical links are exported with their sources** (`content/links.json`: every link, effective or
+homage alone, its lines, and the titles it names), and each title of a city's chain carries its id — so a step of a
+chain finds the links, and the proofs, between its two titles. **No country nor region of today** (the dev, 2026-12-09
+at night: the chain of the time is what situates a city; the first version of this plan, mine, asked for a ground of
+present borders). A
 year's file changes only when that year changes: small diffs, no file near 100 MB (the largest year ~15 MB, measured
 after the split). The Cartographer and the atlas read the year they show. The single file goes.
 
 **Step 2 — the index of a year, pure and bounded.** `core/content/sourcesIndex`: from a year's file and the sources,
 everything its pages show — the counters (proofs and deductions apart), the works ranked by the cities they prove and
-the cut at 80 %, the tree country → region → cities, the contradictions (computed: two holders for one place), the
+the cut at 80 %, the tree sovereign → direct vassal → cities (from each sheet's chain; a chain that stops short of a
+sovereign filed under its last title, said unknown), the contradictions (computed: two holders for one place), the
 state of each date (online / sheets without a map / nothing). **The bounds are rules of the index, not of the pages**:
 a list over 200 cities is cut into pages by the alphabet; a page's weight has a budget, and the build fails past it.
 Tested with literals, the five levels.
@@ -83,7 +89,7 @@ to 20 centuries with the CI's cache of its output; over, our own generation per 
 > checks), then the pages — ATLAS-679 the dates, 680 a year, 681 its works, 682 its cities, 683 its contradictions,
 > 684 its vassals, 685 a work, 686 the search, 687 from the map. Progress is read on the board.
 
-1. The export in one file a year, format 11 — the Cartographer's and the atlas's readers follow; the historian runs it.
+1. The export in one file a year, format 13 — the Cartographer's and the atlas's readers follow; the historian runs it.
    **First, because the 100 MB wall is near whatever happens to the pages.**
 2. `sourcesIndex` and its bounds.
 3. The measure of § 4 on 1100, then the generation and its cache.

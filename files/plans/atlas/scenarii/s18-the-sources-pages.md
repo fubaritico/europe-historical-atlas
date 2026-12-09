@@ -4,8 +4,16 @@
 > be as digestible as possible, easy to read"_, and _"everything must be automated"_. **Not built.** Plates of lot B: 17
 > and 26 (the dates), 36 and 37 (a year), 38 and 39 (a work) — the year's plate nests three folds in one page; these
 > scenarios replace it by short pages, each with its address, and **one fold only: a city, on its proofs**. The pages of
-> the works of a year, of a country, of a region, of the contradictions and of the vassals have no plate: built from the
-> pieces of plates 36 and 38. How they are generated: `../sources-pages.md`.
+> the works of a year, of a sovereign, of a direct vassal, of the contradictions and of the vassals have no plate: built
+> from the pieces of plates 36 and 38. How they are generated: `../sources-pages.md`.
+>
+> **The cities are filed by the hierarchical chain of their time, never by today's countries** (the dev, 2026-12-09 at
+> night: _"it is the hierarchical chain that helps to situate — Carcassonne, the viscounty of Carcassonne, which
+> depends on the county of Toulouse, which depends on the king of France"_ · _"the names of the time are very good"_).
+> The first version of these scenarios filed them by country and region of today (« Croatie › Šibenik-Knin »): mine,
+> never his, and it asked the export for a ground of present borders the base does not have. The tree is **the
+> sovereign, then its direct vassals, then the cities**; the search by name is how a reader who knows only « Knin »
+> finds it.
 >
 > **The words**: a _proof_ is a testimony read in a source, with its page and its quotation; a _deduction_ is a holder
 > taken from the city's district and never read — said as such, never counted as a proof.
@@ -64,10 +72,30 @@ Scenario: an encyclopedia is one line
 
 ```gherkin
 Scenario: from the year to a city, by the tree
-  When I choose « Croatie » in the list of countries
-  Then the page of Croatia in 1100 lists its large cities, then its regions with their number of cities
-  When I choose « Šibenik-Knin »
-  Then the region's page lists its cities, one line each: the name, the holder, the number of sources
+  When I choose « royaume de France » in the list of sovereigns
+  Then the page of the kingdom of France in 1100 lists the cities the king holds himself, then his direct vassals with their number of cities
+  When I choose « comté de Toulouse »
+  Then the vassal's page lists its cities, those of its own vassals with them, one line each: the name, the holder, the chain from the holder up to the count, the number of sources
+
+Scenario: a city's chain, each step with its proof
+  When I open « Carcassonne »
+  Then its chain reads from its holder up — « vicomté de Carcassonne › comté de Toulouse › royaume de France »
+  And under each step, the sources that say this title answers to that one, each with its page and its quotation
+  And a step no source says yet reads « saisi sans source »
+
+Scenario: a chain that does not reach a sovereign
+  Given a city whose chain stops at a title no link places under another
+  Then it is filed under that title, in the list « on ne sait pas de qui ils relèvent », after the sovereigns
+  And nothing presents that title as a sovereign
+
+Scenario: a city two readings place under two lords
+  Given a city whose chain has two readings
+  Then it is filed under the reading the map shows, its line marked « lecture divergente », the other reading on its line
+  And it is listed in the contradictions
+
+Scenario: a city without a holder
+  Given a city whose sheet names no holder
+  Then it is filed in the year's list « sans détenteur », never under a sovereign
 
 Scenario: a city's proofs
   When I open « Knin »
@@ -79,7 +107,7 @@ Scenario: a city's proofs
 Scenario: searching a city
   Given any page of the year 1100
   When I type « Knin » in the search field and choose it
-  Then its region's page opens, Knin unfolded
+  Then the page it is filed on opens, Knin unfolded
 
 Scenario: the search finds nothing
   When I type a name no city of 1100 bears
@@ -88,22 +116,22 @@ Scenario: the search finds nothing
 Scenario: coming from the map
   Given the atlas on 1100, the detail of Knin open
   When I choose « ses sources »
-  Then its region's page opens, Knin unfolded
+  Then the page it is filed on opens, Knin unfolded
 
 Scenario: a deduced city
   Given a city whose holder was taken from its district and never read
   Then its line bears « déduit », and opened it reads « déduit de son district, jamais lu », with no quotation
   And it is counted in the deductions, never in the proofs
 
-Scenario: a long region
-  Given England in 1100, 8 314 cities
+Scenario: a long list
+  Given the kingdom of Germany under the Empire in 1400, 3 256 cities
   Then its list is cut into pages by the alphabet, each page's range said — nothing is left out
 
 Scenario: changing the year, keeping the place
-  Given the page of Croatia in 1100
+  Given the page of the kingdom of Croatia in 1100
   When I click « 1200 › »
-  Then the page of Croatia in 1200 opens
-  And when the place has no city at that date, the page says so and offers the year's page
+  Then the page of the kingdom of Croatia in 1200 opens
+  And when that territory holds no city at that date, the page says so and offers the year's page
 ```
 
 ## The disagreements, the vassals
@@ -128,12 +156,12 @@ Scenario: the page of a work
   Then I read its author, title, publisher and year, its nature and licence, « lire en ligne », who repeats it
   And the years it serves, as capsules, and what it proves: cities, proofs, deductions, contradicted
   When I choose the capsule 1100
-  Then what it asserts in 1100 is listed place by place, by region, each with its page and its quotation
+  Then what it asserts in 1100 is listed place by place, by sovereign, each with its page and its quotation
   And a red mark where another source says otherwise, that source named
 
 Scenario: an encyclopedia's page
   Given the page of Wikipédia
-  Then its articles are reached by year, then by region, each with its link — never one page per article
+  Then its articles are reached by year, then by sovereign, each with its link — never one page per article
 ```
 
 ## Reading anywhere
@@ -145,10 +173,10 @@ Scenario: on a phone
 Scenario: without scripts
   Given a browser with JavaScript off
   Then every page reads whole and a city still unfolds
-  And only the search is missing: the list of countries stands in for it
+  And only the search is missing: the list of sovereigns stands in for it
 
 Scenario: a page sent to someone
-  Given the address of a region's page ending in « #knin »
+  Given the address of a vassal's page ending in « #knin »
   When someone opens it
   Then the page opens on Knin, unfolded
 ```

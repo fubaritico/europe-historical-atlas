@@ -16,10 +16,15 @@ export const CONTENT_DIR = path.resolve(
 
 /**
  * The files of an export: the atlas's, then the whole cut a file a year (CMS-676) — the register, the sources written
- * once, the sheets over several years and one file a year.
+ * once, the sheets over several years, the hierarchical links with their sources and one file a year.
  */
 export type ContentFileName =
-  'atlas.json' | 'register.json' | 'sources.json' | 'spans.json' | `years/${string}.json`
+  | 'atlas.json'
+  | 'register.json'
+  | 'sources.json'
+  | 'spans.json'
+  | 'links.json'
+  | `years/${string}.json`
 
 /** How an export's file is written — the disk in the script and the CMS, a stand-in in a test. */
 export type ContentWriter = (name: ContentFileName, text: string) => Promise<void>
@@ -64,8 +69,8 @@ export function folderWriter(dir: string): ContentWriter {
 
 /**
  * Write an export read out of the base as its files (CMS-223, ATLAS-295, CMS-499, CMS-676): `atlas.json`, what the
- * atlas shows, then everything cut a file a year (`splitContent`): `register.json`, `sources.json`, `spans.json` and
- * `years/<year>.json`. The single file of everything, `cartographer.json`, is no longer written: it weighed 59.6 MB for
+ * atlas shows, then everything cut a file a year (`splitContent`): `register.json`, `sources.json`, `spans.json`,
+ * `links.json` and `years/<year>.json`. The single file of everything, `cartographer.json`, is no longer written: it weighed 59.6 MB for
  * four maps, where GitHub refuses a file past 100 MB. Every text is made before any is written, so what can fail
  * between two writes is the disk alone: should one fail, the files are of two exports — said by the test of the
  * committed files (`committedContent.test.ts`), and mended by running the export again. **A year that no longer has a
@@ -86,6 +91,7 @@ export async function writeContent(
     ['register.json', contentText(split.register)],
     ['sources.json', contentText(split.sources)],
     ['spans.json', contentText(split.spans)],
+    ['links.json', contentText(split.links)],
     ...split.years.map((year): [ContentFileName, string] => [
       `years/${String(year.year)}.json`,
       contentText(year),

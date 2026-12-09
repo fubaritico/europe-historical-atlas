@@ -52,9 +52,9 @@ describe('exportBase', () => {
         cities: 2,
         territories: 0,
       })
-      // The atlas's file, then the register, the sources, the sheets over several years and the one year of the two
-      // cities (CMS-676).
-      expect(exportSteps.write).toHaveBeenCalledTimes(5)
+      // The atlas's file, then the register, the sources, the sheets over several years, the links and the one year of
+      // the two cities (CMS-676).
+      expect(exportSteps.write).toHaveBeenCalledTimes(6)
     })
   })
 

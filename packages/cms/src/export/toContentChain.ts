@@ -16,8 +16,8 @@ import type { StoredLink } from '../fields/hierarchyLinkOf'
 import type { EventDateFields } from '../fields/historicalDate'
 import type {
   ContentChainReading,
-  ContentChainTitle,
   ContentHolder,
+  ContentLinkTitle,
 } from '@europe-historical-atlas/core/data/contentFormat'
 import type { HierarchyLink } from '@europe-historical-atlas/core/data/hierarchyChain'
 
@@ -50,7 +50,7 @@ export interface DocTitle {
 /** What every city's chain is computed from: the titles, named, and the links — read once for the whole export. */
 export interface ChainRegister {
   /** Each title as the map compares it, by its id as text. */
-  readonly titles: ReadonlyMap<string, ContentChainTitle>
+  readonly titles: ReadonlyMap<string, ContentLinkTitle>
   /** The territory each title holds, as a city held by that title is said to be held: by its title's id as text. */
   readonly holders: ReadonlyMap<string, ContentHolder>
   /** Every link the base holds, as `core`'s chain reads them. */
@@ -87,7 +87,7 @@ export function chainRegister(
   titles: readonly DocTitle[],
   links: readonly StoredLink[]
 ): ChainRegister {
-  const named = new Map<string, ContentChainTitle>()
+  const named = new Map<string, ContentLinkTitle>()
   const holders = new Map<string, ContentHolder>()
   for (const title of titles) {
     const where = `title ${String(title.id)}`
@@ -103,6 +103,8 @@ export function chainRegister(
       territory: number,
     })
     named.set(String(title.id), {
+      // Its id: what a link of the export names it by, so a chain's step finds its sources (CMS-676)
+      id: String(title.id),
       name: title.label,
       wikidata: territory.wikidata ?? null,
       territory: number,

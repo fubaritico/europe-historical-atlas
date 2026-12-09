@@ -75,6 +75,7 @@ describe('writeContent', () => {
         'register.json',
         'sources.json',
         'spans.json',
+        'links.json',
         'years/1100.json',
         'years/1200.json',
       ])
@@ -92,6 +93,40 @@ describe('writeContent', () => {
   })
 
   describe('variants', () => {
+    // CMS-676: the links with their sources, in a file of their own — a link holds over years, so no year's file.
+    it('writes the hierarchical links and the titles they name in links.json', async () => {
+      const { write, files } = keeping()
+      const hierarchy = {
+        titles: [
+          { id: '20', name: 'duc', wikidata: null },
+          { id: '10', name: 'comte', wikidata: null },
+        ],
+        links: [
+          {
+            id: '1',
+            vassal: '10',
+            suzerain: '20',
+            nature: 'effective' as const,
+            date: { kind: 'instant', at: { year: 1100 } } as never,
+            lines: [{ source: '7', where: null, quotation: 'comes', asWritten: null }],
+          },
+        ],
+      }
+      await writeContent({ ...CONTENT, hierarchy }, write)
+      const links = files.find(([name]) => name === 'links.json')?.[1] ?? ''
+      expect(JSON.parse(links)).toMatchObject({
+        titles: [{ id: '10' }, { id: '20' }],
+        links: [{ id: '1', lines: [{ source: '7' }] }],
+      })
+    })
+
+    it('writes links.json empty for content that carries no link', async () => {
+      const { write, files } = keeping()
+      await writeContent(CONTENT, write)
+      const links = files.find(([name]) => name === 'links.json')?.[1] ?? ''
+      expect(JSON.parse(links)).toMatchObject({ titles: [], links: [] })
+    })
+
     it('counts no territory when the base has none', async () => {
       const { write } = keeping()
       const { territories: _left, ...noTerritory } = CONTENT
