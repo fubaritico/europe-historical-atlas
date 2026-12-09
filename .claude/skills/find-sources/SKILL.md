@@ -42,6 +42,12 @@ decide on the readings.
       and again.
 3. a. **The BnF**. b. **JSTOR**. c. **Gallica**.
 
+**Collect many maps before any city — for their names** (the dev, 2026-12-09: _« il te faut la toponymie … tu peux faire des
+recherches à partir de la toponymie »_). A map gives the names of the time — polities, peoples, towns, castles, regions —
+each a lead to search in the works, and an estimate of the shapes; a CC map may serve the drawing, cited. Wikipedia and
+Commons first, _« même si c'est des cartes toutes pourries … faut des cartes »_, to set what he gave against what is
+found. Their names go in `<year>/toponymie.md`, by map and region, before the cities.
+
 **The maps are the frame that keeps us from error.** The inventory of cities and the hierarchical chains can produce
 absurdities: **challenge the teams**, and say at once what does not hold — **ÇA NE VA PAS**.
 
