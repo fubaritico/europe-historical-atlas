@@ -15,16 +15,11 @@ export const CONTENT_DIR = path.resolve(
 )
 
 /**
- * The files of an export: the atlas's, the whole in one file — still written while its readers move to a file a year
- * (CMS-676) —, then the register, the sources written once, and one file a year.
+ * The files of an export: the atlas's, then the whole cut a file a year (CMS-676) — the register, the sources written
+ * once, the sheets over several years and one file a year.
  */
 export type ContentFileName =
-  | 'atlas.json'
-  | 'cartographer.json'
-  | 'register.json'
-  | 'sources.json'
-  | 'spans.json'
-  | `years/${string}.json`
+  'atlas.json' | 'register.json' | 'sources.json' | 'spans.json' | `years/${string}.json`
 
 /** How an export's file is written — the disk in the script and the CMS, a stand-in in a test. */
 export type ContentWriter = (name: ContentFileName, text: string) => Promise<void>
@@ -35,9 +30,9 @@ export interface ExportSummary {
   readonly events: number
   /** The city sheets the atlas shows, in `atlas.json`. */
   readonly atlasCities: number
-  /** Every city sheet, in `cartographer.json`. */
+  /** Every city sheet, in the years' files and `spans.json`. */
   readonly cities: number
-  /** The territories of the register, in `cartographer.json`. */
+  /** The territories of the register, in `register.json`. */
   readonly territories: number
 }
 
@@ -68,12 +63,14 @@ export function folderWriter(dir: string): ContentWriter {
 }
 
 /**
- * Write an export read out of the base as its files (CMS-223, ATLAS-295, CMS-499): `atlas.json`, what the atlas
- * shows, and `cartographer.json`, everything; then the same everything cut a file a year (CMS-676, `splitContent`):
- * `register.json`, `sources.json`, `spans.json` and `years/<year>.json`. Every text is made before any is written, so what can fail
+ * Write an export read out of the base as its files (CMS-223, ATLAS-295, CMS-499, CMS-676): `atlas.json`, what the
+ * atlas shows, then everything cut a file a year (`splitContent`): `register.json`, `sources.json`, `spans.json` and
+ * `years/<year>.json`. The single file of everything, `cartographer.json`, is no longer written: it weighed 59.6 MB for
+ * four maps, where GitHub refuses a file past 100 MB. Every text is made before any is written, so what can fail
  * between two writes is the disk alone: should one fail, the files are of two exports — said by the test of the
  * committed files (`committedContent.test.ts`), and mended by running the export again. **A year that no longer has a
- * sheet keeps its old file on the disk**: the register no longer lists it, so nothing reads it; it is removed by hand.
+ * sheet keeps its old file on the disk**: the register no longer lists it, so nothing reads it — said by that same
+ * test, and removed by hand.
  * @param content - the content read out of the base (`readContent`), which refuses a wrong record before this
  * @param write - how each file is written
  * @returns what was written, counted
@@ -86,7 +83,6 @@ export async function writeContent(
   const split = splitContent(content)
   const texts: [ContentFileName, string][] = [
     ['atlas.json', contentText(files.atlas)],
-    ['cartographer.json', contentText(files.cartographer)],
     ['register.json', contentText(split.register)],
     ['sources.json', contentText(split.sources)],
     ['spans.json', contentText(split.spans)],
@@ -100,6 +96,6 @@ export async function writeContent(
     events: content.events.length,
     atlasCities: files.atlas.cities.length,
     cities: content.cities.length,
-    territories: files.cartographer.territories?.length ?? 0,
+    territories: split.register.territories.length,
   }
 }

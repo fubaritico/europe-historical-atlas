@@ -4,21 +4,19 @@ import type {
 } from '@europe-historical-atlas/core/data/contentFormat'
 
 /**
- * The export's two single files, one per reader (CMS-223; the same content cut a file a year is core's
- * `yearContent`, CMS-676; the dev, 2026-11-18: « un fichier d'export qui ne concerne que les
- * villes dont les cases ont été cochées »). One file held everything and weighed 21 MB for 116 cities shown: the atlas
- * read 11 600 city sheets at every visit to draw a hundredth of them.
+ * The atlas's file of the export (CMS-223; the dev, 2026-11-18: « un fichier d'export qui ne concerne que les villes
+ * dont les cases ont été cochées »). One file held everything and weighed 21 MB for 116 cities shown: the atlas read
+ * 11 600 city sheets at every visit to draw a hundredth of them. The whole, which the Cartographer read from one file
+ * of its own until CMS-676, is now cut a file a year by core's `yearContent`.
  */
 
-/** The export's files, by the name each is written under in the atlas's `public/content/`. */
+/** The export's single file, by the name it is written under in the atlas's `public/content/`. */
 export interface ContentFiles {
   /**
    * `atlas.json` — what the atlas shows: every event, the cities whose sheet is ticked « show in the atlas », and every
    * territory by its names alone — what a country of a map is written by, in the reader's language (ATLAS-448).
    */
   atlas: ContentFile
-  /** `cartographer.json` — everything: every event, every city sheet, every territory. */
-  cartographer: ContentFile
 }
 
 /**
@@ -33,10 +31,10 @@ function namesOnly(territory: ContentTerritory): ContentTerritory {
 }
 
 /**
- * Split the content read out of the base into its two files. Both keep the content format, so one reader and one
- * schema read either.
+ * Make the atlas's file from the content read out of the base. It keeps the content format, so the content's reader
+ * and schema read it.
  * @param content - every event, every city sheet and every territory
- * @returns the atlas's file, without the cities it does not show and with only the territories' names, and the whole
+ * @returns the atlas's file, without the cities it does not show and with only the territories' names
  */
 export function contentFiles(content: ContentFile): ContentFiles {
   return {
@@ -48,7 +46,6 @@ export function contentFiles(content: ContentFile): ContentFiles {
         ? {}
         : { territories: content.territories.map(namesOnly) }),
     },
-    cartographer: content,
   }
 }
 

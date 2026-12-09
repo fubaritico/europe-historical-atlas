@@ -155,12 +155,11 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   (the run of `c27432e9` ended « cancelled » when `79de18d5` was pushed), so what the dev waits to see online is delayed
   by a whole run, about a quarter of an hour. **Remedy**: `gh run list -L 2` before pushing; while a run deploys, commit
   and wait. **Severity: à savoir.**
-- **The export's whole file, `content/cartographer.json`, is 35.7 MB** (measured 2026-12-02; 14.5 MB on 2026-11-18, CMS-223): every city sheet of the
-  base (~26 400 lines), written one record a line, so a city changed is one line of a diff. The atlas no longer reads it —
-  its own `content/atlas.json` holds the 116 cities it shows, 0.4 MB (79 kB gzipped) — but the built site still
-  carries it (the two apps share a public folder) and each export still adds to the repository's history. **Remedy
-  if it bites**: one file a year, and the Cartographer's kept out of the atlas's build. **Severity: à savoir** (was
-  gênant: one file of 21 MB, read whole at every visit) — **sévérité à rejuger par le dev**: past those 21 MB since.
+- **The built site carries the Cartographer's year files, ~47 MB** (2026-12-09, CMS-676): the export is cut a file a
+  year (`content/register.json`, `sources.json`, `spans.json`, `years/<year>.json` — the largest 15.6 MB), which only the
+  Cartographer and the scripts read; the atlas reads its own `content/atlas.json` (0.7 MB). The two apps share a public
+  folder, so the atlas's build copies them all into the site. **Remedy**: keep them out of the atlas's build, or serve
+  only what the Sources pages need once they are generated — ATLAS-678. **Severity: à savoir.**
 - **The atlas loads its Vite config with the `runner` loader, deprecated since Vite 8.4** (2026-12-09): `dev`, `build`
   and `preview` pass `--configLoader runner` (since `d704875e`, 2026-11-08, when the build began to place the names), and
   Vite 8.4 warns that it goes in Vite 9. **Why it is there**: the config's build plugins import `core`'s sources, whose

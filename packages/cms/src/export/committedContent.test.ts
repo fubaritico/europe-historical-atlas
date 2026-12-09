@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,18 +11,16 @@ import {
 import {
   joinSpans,
   joinYear,
+  parseContentRegister,
   parseContentSources,
-  sheetsOfYear,
-  splitContent,
 } from '@europe-historical-atlas/core/data/yearContent'
-import { dateCoversYear } from '@europe-historical-atlas/core/time/dateOverlap'
 
-import { contentFiles, contentText } from './contentFiles'
+import { contentFiles } from './contentFiles'
 
-import type { ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
-import type { SplitContent } from '@europe-historical-atlas/core/data/yearContent'
+import type { ContentCity, ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
+import type { ContentRegister } from '@europe-historical-atlas/core/data/yearContent'
 
-/** The folder the export's files are committed in — where `run.ts` writes them. */
+/** The folder the export's files are committed in. */
 const COMMITTED = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../atlas/public/content'
@@ -30,18 +28,27 @@ const COMMITTED = path.resolve(
 
 /**
  * Read a committed content file.
- * @param name - `atlas.json` or `cartographer.json`
+ * @param name - its name under the folder: `atlas.json`, `register.json`, `years/1100.json`…
  * @returns its parsed JSON
  */
 function committed(name: string): unknown {
   return JSON.parse(readFileSync(path.join(COMMITTED, name), 'utf8'))
 }
 
+/**
+ * Order sheets by their id — the years' files hold them year by year, the atlas's in the base's order.
+ * @param cities - the sheets
+ * @returns them, by id
+ */
+function byId(cities: readonly ContentCity[]): ContentCity[] {
+  return [...cities].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+}
+
 // The dev, 2026-11-14: a change of the content format is never committed without the export that follows it — the
-// atlas and the Cartographer refuse a whole file of another version, its events and its cities alike. When this
-// fails: run `pnpm export:content`, and commit the files with the code.
-describe.each(['atlas.json', 'cartographer.json'])('the committed %s', (name) => {
-  const content = committed(name)
+// atlas refuses a whole file of another version, its events and its cities alike. When this fails: run
+// `pnpm export:content`, and commit the files with the code.
+describe('the committed atlas.json', () => {
+  const content = committed('atlas.json')
 
   it('is of the version the code reads', () => {
     expect((content as { version?: unknown }).version).toBe(CONTENT_FORMAT_VERSION)
@@ -53,72 +60,65 @@ describe.each(['atlas.json', 'cartographer.json'])('the committed %s', (name) =>
   })
 })
 
-// CMS-223: the two files are one export — the atlas's is the Cartographer's without the cities the atlas does not
-// show. Committed apart, the map and the Cartographer would disagree on a city.
-// Two whole reads of the export, which grows with every zone of the historian's (6 s alone on 2026-12-03, past the
-// default 5 s once the commit hook runs the eight packages side by side — REPO-260): its own time, not a red gate on
-// correct data.
-describe('the two committed files', { timeout: 30_000 }, () => {
-  it('are of one export: the atlas’s file is what the split makes of the Cartographer’s', () => {
-    const whole = contentFileSchema.parse(committed('cartographer.json'))
-    const atlas = contentFileSchema.parse(committed('atlas.json'))
-    expect(atlas).toEqual(contentFiles(whole).atlas)
-  })
-
-  it('leave in the atlas’s file only cities ticked « show in the atlas »', () => {
-    const atlas = contentFileSchema.parse(committed('atlas.json'))
-    expect(atlas.cities.every(({ showInAtlas }) => showInAtlas)).toBe(true)
-  })
-})
-
-// CMS-676: the same export cut a file a year, read from the disk as committed. While the single file is still written,
-// the cut files are what the cut makes of it — committed apart, a year's reader and the single file's would disagree on
-// a city; a year's file the register does not list, left behind by an older export, is said too.
+// CMS-676: everything, cut a file a year — the register, the sources once each, the sheets over several years and a
+// file a year. Read from the disk as committed, each by the reader the Cartographer reads it with: a file of another
+// version, a sheet naming a source the sources lack or a year's file left behind by an older export fails here, before
+// it fails in front of the author. The whole export is read once, inside the block's own time (REPO-260: it grows
+// with every zone of the historian's, and the commit hook runs the eight packages side by side).
 describe('the committed files of the export cut a file a year', { timeout: 120_000 }, () => {
-  // Read and cut once, inside the block's own time: at collection, a failure would name no test and take the whole
-  // file down (review QUAL-002 of 2026-12-09).
-  let whole: ContentFile
-  let split: SplitContent
+  let register: ContentRegister
+  let sheets: ContentCity[]
   beforeAll(() => {
-    whole = contentFileSchema.parse(committed('cartographer.json'))
-    split = splitContent(whole)
+    register = parseContentRegister(committed('register.json'), 'register.json')
+    const sources = parseContentSources(committed('sources.json'), 'sources.json')
+    sheets = [
+      ...register.years.flatMap((year) => {
+        const name = `years/${String(year)}.json`
+        return joinYear(committed(name), sources, name)
+      }),
+      ...joinSpans(committed('spans.json'), sources, 'spans.json'),
+    ]
   }, 120_000)
 
-  it('are what the cut makes of the single file', () => {
-    expect(committed('register.json')).toEqual(split.register)
-    expect(committed('sources.json')).toEqual(split.sources)
-    expect(committed('spans.json')).toEqual(split.spans)
-    for (const year of split.years)
-      expect(committed(`years/${String(year.year)}.json`)).toEqual(JSON.parse(contentText(year)))
+  it('are read whole, every sheet with its sources', () => {
+    expect(sheets.length).toBeGreaterThan(0)
   })
 
   it('hold a file for each year of the register, and no other', () => {
     const files = readdirSync(path.join(COMMITTED, 'years')).sort()
-    expect(files).toEqual(split.register.years.map((year) => `${String(year)}.json`).sort())
+    expect(files).toEqual(register.years.map((year) => `${String(year)}.json`).sort())
   })
 
-  it('give back each year’s sheets as the single file holds them', () => {
-    const sources = parseContentSources(committed('sources.json'), 'sources.json')
-    const spans = joinSpans(committed('spans.json'), sources, 'spans.json')
-    for (const year of split.register.years) {
-      const read = joinYear(committed(`years/${String(year)}.json`), sources, String(year))
-      expect(sheetsOfYear(read, spans, year)).toEqual(
-        whole.cities.filter(({ date }) => dateCoversYear(date, year))
-      )
+  it('hold each sheet once', () => {
+    expect(new Set(sheets.map(({ id }) => id)).size).toBe(sheets.length)
+  })
+
+  // CMS-223: the atlas's file and the years' are one export — the atlas's is the whole without the cities the atlas
+  // does not show. Committed apart, the map and the Cartographer would disagree on a city.
+  it('are of one export with atlas.json: its cities are the sheets ticked « show in the atlas »', () => {
+    const atlas = contentFileSchema.parse(committed('atlas.json'))
+    const whole: ContentFile = {
+      version: CONTENT_FORMAT_VERSION,
+      events: atlas.events,
+      cities: sheets,
+      territories: register.territories,
     }
+    const expected = contentFiles(whole).atlas
+    expect(byId(atlas.cities)).toEqual(byId(expected.cities))
+    expect(atlas.territories).toEqual(expected.territories)
+    expect(atlas.cities.every(({ showInAtlas }) => showInAtlas)).toBe(true)
   })
 
-  it('leave no sheet out', () => {
-    const files = [...split.years, split.spans]
-    const filed = new Set(files.flatMap(({ cities }) => cities.map(({ id }) => id)))
-    expect(filed.size).toBe(whole.cities.length)
-  })
-
+  // GitHub warns past 50 MB and refuses a file past 100: the reason the single file was cut.
   it('are each under 25 MB', () => {
     const names = ['register.json', 'sources.json', 'spans.json'].concat(
-      split.register.years.map((year) => `years/${String(year)}.json`)
+      register.years.map((year) => `years/${String(year)}.json`)
     )
     const megabytes = names.map((name) => statSync(path.join(COMMITTED, name)).size / 1e6)
     expect(Math.max(...megabytes)).toBeLessThan(25)
+  })
+
+  it('no longer sit beside the single file of everything', () => {
+    expect(existsSync(path.join(COMMITTED, 'cartographer.json'))).toBe(false)
   })
 })
