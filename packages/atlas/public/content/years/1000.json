@@ -1,4 +1,4 @@
-{"version":11,
+{"version":12,
 "year":1000,
 "cities":[
 {"id":"37040","place":{"id":"1660","name":{"fr":"Francfort-sur-le-Main","en":"Frankfurt"},"lon":8.68222,"lat":50.11056,"wikidata":"Q1794","existsFrom":null,"existsTo":null},"periodName":null,"date":{"kind":"instant","at":{"year":1000,"month":null,"day":null,"calendar":null,"circa":false,"margin":null}},"importance":"city","reasons":[],"testimonies":[{"source":"6112","where":"n° 14 (texte l. 1210) — 994","quotation":"Otto III. schenkt den Chorbrudern dcs h^iligcn Sahators im CastcU Frankfurt","subject":"holder","holder":{"name":"royaume de Germanie","wikidata":"Q175211"}},{"source":"6112","where":"texte l. 1213 — 994","quotation":"Frankfurt, 994 Mai 9.","subject":"holder","holder":{"name":"royaume de Germanie","wikidata":"Q175211"}}],"holder":{"name":"royaume de Germanie","wikidata":"Q175211","territory":346},"chain":[{"titles":[{"name":"Otton III — royaume de Germanie, vers 1000 – 1002","wikidata":"Q175211","territory":346,"kind":"kingdom"}],"end":"sovereign"}],"communities":[],"showInAtlas":false},
