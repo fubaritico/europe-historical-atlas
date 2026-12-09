@@ -4,7 +4,7 @@ description: Measure what a session's work costs (turns, tokens, wall time, gest
 when_to_use: « auto-improve », « optimisez », « mesurez », « ce qui prend du temps », « vous vous concertez », « brainstormez », between two zones of a map, before writing the same kind of command a third time.
 metadata:
   author: europe-map
-  version: "1.0"
+  version: '1.0'
 ---
 
 # Auto-improve — measure, confer, optimise, report
@@ -31,7 +31,7 @@ day, **95 to 98 % of the tokens were cache reads** (the historian's 108 min: 160
 ## The loop
 
 1. **Measure** — `python3 scripts/measure.py <session ids or .jsonl paths> --out
-   /Volumes/Acer/atlas-historien/outils/mesures/<date>-<what>.md` (transcripts in
+/Volumes/Acer/atlas-historien/outils/mesures/<date>-<what>.md` (transcripts in
    `~/.claude/projects/-Users-stephanecottereau-Desktop-WebstormProjects-europe-map/`; my own id is in my scratchpad's
    path). It ranks the steps by the tokens of their turns, with calls, wall time, errors and the failed calls. Add the
    domain's own counter when there is one: `pnpm research-log` (research attempts), the `[build_communes]` timings, a

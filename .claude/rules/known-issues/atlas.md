@@ -455,7 +455,7 @@ target.z)` would be coherent with the navigation that already exists.
   the splash and the progress bar honour the setting (`app/viewport`, `ui/splash`, `ui/progressOverlay`). WCAG 2.2.2:
   a movement that starts by itself and lasts. **Remedy**: the setting read once at the composition root and handed to
   the markers, each motion given a rest pose — a frozen clock would stop the cloth mid-wave and the trebuchet
-  mid-throw — ATLAS-490, in Idées. **Severity: gênant** for the readers who asked for it.
+  mid-throw — ATLAS-490. **Severity: gênant** for the readers who asked for it.
 - **The interface follows the language store, the map's texts and the page's `lang` do not** (2026-11-28, ATLAS-522,
   review ARCH-003): `main.ts` makes `localeStore` for the React interface, and builds the map's translator and sets
   `<html lang>` once from the same starting language. Nothing changes the language today. **Trigger**: the language

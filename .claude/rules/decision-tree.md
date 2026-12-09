@@ -45,7 +45,7 @@
 
 ## Pre-flight — BEFORE writing code
 
-1. Confirm the approach with the dev (never code without confirming).
+1. Confirm the approach with the dev — unless he said I work alone (a night's work, him remote or in bed: `CLAUDE.md`).
 2. The rules of the place must be loaded: touching its files loads them; for a discussion the prompt hook names
    them, and `/rules` covers what it missed.
 3. Check if a skill handles the task (table above).

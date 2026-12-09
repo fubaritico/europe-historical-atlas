@@ -101,6 +101,25 @@ an exercised control — `BorderFact`'s `de-facto` beside `agreed` and `conteste
    claims, under the same rules.
 10. **Geometry is a claim too** — several sources drawing one border can be compared as several witnesses:
     where they agree the line is crisp, where they part it blurs (Angelov's majority map, §7).
+11. **A place found is never dropped for want of proof** (the dev, 2026-12-06: _« s'il y a un détenteur et qu'il y
+    a un lieu, ça ne sort pas de nulle part »_). A holder read at a date is also a witness that the place existed at
+    that date; a holder read with no title in the base makes the title be created, never the place dropped. A place
+    leaves a year only when a source says it did not exist yet. What is not proven is kept, and marked: the
+    deduced holder is fragile (« source requise »), shown hatched — never an empty map that looks more certain.
+12. **The zone of influence** (the dev, 2026-12-06: _« ça exprime bien le pays ou le n-1 du suzerain »_). A place
+    with no holder read at the place itself takes, from the nearest place whose holder **is** read there, its
+    **country** (the sovereign at the top of its chain of homage) and its **direct vassal of the sovereign** (the
+    n-1) — never its immediate lord. Measured on 1400 the same day, on the 1,409 places whose holder is read at the
+    place and whose chain reaches a sovereign: the nearest such place has the same country 98 % of the time within
+    5 km, 94 % within 10, 91 % within 15, 88–90 % from 15 to 30, 85 % to 50; the same n-1 88 % within 5 km and
+    about 70 % beyond; the same immediate lord barely more than one time in two past 5 km (feudal
+    fragmentation: Tourcoing and Menin are neighbours with two lords). So, as a rule: **each takes the farthest
+    distance up to which the year's measure agrees at least 9 times in 10** — in 1400 the country within 15 km, the
+    n-1 nowhere (88 % from 5 km already: it falls short, and the bar is not lowered to let it in) — each marked
+    « déduit de la zone d'influence de <place>, <n> km »; beyond, or when
+    two read places of different countries lie at comparable distances (a border town: Menin, Mouscron,
+    Tourcoing), the belonging is uncertain and shown hatched. The thresholds are re-measured on each year by the
+    script that applies the rule, never typed from this paragraph.
 
 ## 3. The contribution system — derived
 

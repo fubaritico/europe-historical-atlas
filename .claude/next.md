@@ -6,38 +6,40 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
+**De l'historien (09/12, 19 h 40)** : 1100 à 1400 corrigées et poussées (`main` = `e5f6dfac`, dont ses retouches du Saint-Empire) ; prochain chantier de l'historien : l'an 1000 puis 1500, en session neuve — `next-historian.md`. Un bug à toi, proposé, pas encore en ticket : une surcharge de frontière qui ne suit plus aucune frontière passe sans bruit (mes scripts en ont cassé 105 sur 112 en renumérotant les points).
+
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (07/12, 19 h)** — CARTO-665 est faite et poussée (`8f411a54`). **À proposer au dev en tête** :
-CARTO-666 (Backlog), et ses **64 tickets restés en « Idées »** — les passer au Backlog ou les lui lister, son choix ; le
-statut ne se supprime qu'une fois vide. **Non commité, à moi, depuis le 06/12** : `bulk-entry/scripts/{check_dropped,
-rattrapage,influence}.py` et leurs tests, `agents/{zone-lead,source-researcher}.md`, les skills `enter-in-cms`,
-`bulk-entry`, `auto-improve`, `evidence-system.md`, le glossaire, `known-issues/cms.md` (CMS-593), une ligne de
-`CLAUDE.md` (03/12). **Attendent sa décision** : `plan_tour.py` (CARTO-664) ; CMS-593 (critique) ; REPO-645 à placer ;
-un ticket pour hachurer dans l'atlas les appartenances incertaines. **L'oracle est à l'historien** depuis 18 h 57 le
-07/12 ; son `start` relance l'embed. **Le coût de la recherche est à moi** depuis le 06/12.
-
-**De l'historien (07/12, 0 h 45)** : la 1400 est dans la base (10 279 fiches) et dans l'atlas en local, sa hiérarchie écrite depuis la base ; rien de la 1400 commité (son mot) ; ses retouches de tracé sont dans `years/1400` seul ; le détail dans `next-historian.md`.
-
-**De l'historien (05/12, 2 h)** : le crochet de l'oracle (REPO-544, mon code) laisse un Qdrant bloqué tourner — dix heures
-à 600 % du processeur cette nuit ; son remède proposé et sa mesure d'attente sont sur **REPO-645** (en idée, à lui
-proposer en tête).
+**▶ LE CODEUR REPREND ICI (09/12, 17 h 50)** — **l'épique Sources, ATLAS-617** : tout est dans ses
+commentaires du 09/12, celui qui s'intitule « Les décisions prises » fait foi (15 décisions, le contenu de chaque page) ;
+ses douze tickets (CMS-676 à ATLAS-687) sont au Backlog — **c'est lui qui en met un dans « À faire »** ; je propose
+CMS-676, l'export en un fichier par année (le fichier unique pèse 59,6 Mo, GitHub en refuse 100 ; prévenir l'historien
+avant). Sa règle du jour : un système que j'ai conçu, j'en décide et je l'automatise, je ne lui renvoie pas mes choix ;
+il ne lit pas les `.md`, tout se dit dans la conversation et se garde sur le ticket. **Non poussés** : `dd2073ac`,
+`8b97aeb3`, `dc6eb2f8` (les plans et `s18`), `b56b3ecd` et `496e7edb` (l'historien), à son mot. **Le Mac est en Node 24.24.0** (Payload 3.95 l'exige).
+**À valider par lui** : ATLAS-646 (Safari : plus de rectangle autour du nom du siècle après un clic, le contour visible
+au clavier), et les cinq de l'historien (CARTO-582, 583, 585, 586, 587). **En cours, à moi** : ATLAS-598 (il manque la
+revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite), ATLAS-615 ; ATLAS-461
+est son chantier des variantes du cadre. **Versions** : il reste three 0.187, qui change les flous de près — son regard
+sur l'atlas avant de partir. **Toujours ouverts** : un tronçon ne peut pas redemander « partout » sous une frontière
+entière « de près » ; l'habillage d'une frontière testé à trois endroits de core ; l'infobulle d'un libellé coupé ; les
+scripts des noms par superficie restés dans un scratchpad (peut-être effacé : à réécrire si on applique le seuil à une
+autre année). **Non commité, à moi** : les quatre mots du glossaire ajoutés aujourd'hui (pile des dates…), avec ce qui
+attend depuis le 06/12 (les agents, les skills `enter-in-cms` et `auto-improve`, `evidence-system.md`, une ligne de
+`CLAUDE.md`). **Attendent sa décision** : un peuple sans titre ne peut pas avoir de suzerain (`HierarchyLinks.ts` relie
+deux titres ; ma recommandation : le vassal d'un lien peut être un titre ou un peuple, une demi-journée) ; CARTO-666 ;
+`plan_tour.py` (CARTO-664). **L'historien** (europe-map-f5) a commité ses retouches de 1200 à 1400 et prépare
+l'an 1000 ; l'oracle est à lui.
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
 preview:site` sert le site assemblé comme en ligne (port 8888). **En ligne, l'erreur React #418** vient des balises
 `og:image` que Netlify injecte — au dev de trouver le réglage. **Netlify** : « Pretty URLs » doit rester activé. Après
 ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design system, une capture de 1100 sans curseur),
-puis ATLAS-617. **Le CMS** : c'est l'historien qui l'arrête et le relance, jamais moi. **Sur `main` partagé**, mon
+puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrainte (sa décision, 09/12). **Sur `main` partagé**, mon
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
-
-**De l'historien (05/12, 2 h 30)** : la 1100 relue et écrite (la Normandie sous l'Angleterre, sa règle du curseur) ; l'embed de l'oracle tourne ~20 h, **le dev a dit d'y laisser tourner** — ne pas lancer de suite de tests lourde sans le savoir. Commités non poussés : `2dd94d07` → `b1475345`. Le détail : `next-historian.md`.
-
-**De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
-
-**De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.
 
 **À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : plus tard, CORE-486 (la côte
 libanaise de la 1100, close le 03/12). L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
@@ -46,26 +48,13 @@ libanaise de la 1100, close le 03/12). L'index de la mémoire est rangé (24/11 
 
 **Les données sont à l'historien, toute la chaîne** (le dev, 24/11 ; `roles/coder.md`, mémoire `data-chain-is-the-historians`) :
 recherche, saisie, export, son commit, sa fusion et le push. Je n'exporte plus, ne commite plus d'export, n'écris plus de
-donnée du CMS ; je lui demande une pause avant une migration ou une relance du serveur, rien d'autre. **J'avance seul par
-le tableau** (le dev, 24/11). **Depuis le 27/11 au soir : tout dans `main`, plus d'arbre par ticket** (sa règle, mémoire
-`everything-in-main-no-tree-per-ticket` — elle remplace l'« arbre par ticket » de `roles/coder.md`).
+donnée du CMS ; je lui demande une pause avant une migration ou une relance du serveur, rien d'autre. **Je n'avance seul que s'il me le dit**
+(le dev, 09/12 : la nuit, quand il va se coucher, ou en remote ; sinon on travaille ensemble, l'approche confirmée d'abord). **Depuis le 27/11 au soir : tout dans `main`, plus d'arbre par ticket** (sa règle, mémoire
+`everything-in-main-no-tree-per-ticket`).
 **À la reprise** : `ListAgents`, et dire à l'historien que je suis la nouvelle session du codeur.
 
 **Le plan d'autonomie de 1200** : `files/plans/historian/autonomy-and-1200.md` (ma part au § 5). **Attendent sa décision**
 (§ 7) : le commit d'export allégé (point a) et la suppression des pays et des personnes ouverte à l'historien (point d).
-
-## Avant — le 28/11
-
-**Ses décisions en attente, d'ATLAS-522** (commité, `2d4b39cb`) : les deux cas dits en console seulement
-(une carte hors de la liste, deux cartes d'un siècle) et le Iᵉʳ s. av. J.-C. des planches (son mot : du 1er au 19e).
-
-**Sa décision du 28/11** : Cliopatria ne sert plus qu'aux noms et aux Wikidata, plus au dessin ; **la 1100 du site est
-gardée** (« il y a beaucoup de choses qui ont été décidées sur la 1100 … peut-être corrigé plus tard, avec un gros
-peut-être »). Mémoire `cliopatria-metadata-only`.
-
-**CARTO-588** : fait, voir en haut ; sa règle et ce qui est construit sont dans `files/plans/atlas/vassal-lod.md`.
-**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (le `Chat` du DS 0.11, son contrat : `node_modules/@fubaritico/react/dist/components/Chat/README.md`) ; REPO-542 remis en « À faire »
-le 02/12 (ne plus le lui soumettre ; le fermer au premier essai sans lui) ; en haut d'« À faire » : ATLAS-615 en cours, CORE-486, CMS-441 ; à lui proposer : ATLAS-527.
 
 ## Ce qui reste d'avant, toujours vrai
 
@@ -100,10 +89,9 @@ entre guillemets doubles** : le 27/10, ça a lancé le seed sur sa base — édi
 
 **Trois règles du CMS, toujours** :
 
-- **Le serveur du CMS est à nous deux, l'historien et moi, depuis le 23/11 au soir** (sa décision : _« c'est pas à moi,
-  c'est à vous, vous vous démerdez entre vous deux »_) : je le relance moi-même quand un changement le demande, après
-  avoir demandé à l'historien qu'aucun agent n'écrive, détaché (`/Volumes/Acer/atlas-historien/outils/start-cms.sh`), et
-  je vérifie `/admin`. Il ne relance plus qu'une session dont le contexte est plein, depuis son téléphone : on le lui dit.
+- **Le serveur du CMS se lance, s'arrête et se relance sans contrainte, par qui en a besoin** (sa décision, 09/12 :
+  _« lancer ce que tu veux, y a pas de contrainte, sinon on s'en sort pas »_) : détaché
+  (`/Volumes/Acer/atlas-historien/outils/start-cms.sh`), puis je vérifie `/admin`. Prévenir l'autre session est entre nous.
 - **Aucun changement de champ sans migration, même un champ ajouté** (CMS-276) : depuis le 15/11 le schéma ne change
   plus par le push (`push: false`, `f49efbb6`) ; `pnpm dev:cms` lance `migrate` avant le serveur.
 - **Un `rm -rf` ne se glisse jamais dans une commande.**
@@ -111,7 +99,7 @@ entre guillemets doubles** : le 27/10, ça a lancé le seed sur sa base — édi
 **Une source qu'il donne** → `/create-data-mention`, toujours ; la liste vit sur ATLAS-152. Ses atlas :
 `/Volumes/Acer/atlas-historien/bibliotheque.md` (l'Italie et la Scandinavie manquent ; piste : Spruner-Menke 1880, domaine public).
 
-**Pour travailler** : mon shell démarre sous Node 22 : préfixer `PATH=~/.nvm/versions/node/v24.22.1/bin:$PATH`. **Jamais
+**Pour travailler** : mon shell démarre sous Node 22 : préfixer `PATH=~/.nvm/versions/node/v24.24.0/bin:$PATH`. **Jamais
 de `cd`.** **Jamais de `git add` d'une liste calculée** : nommer chaque fichier. Parler avec **ses** mots, un point à la fois.
 
 **Un élément du tableau est un ticket**, jamais une « carte » ; c'est lui qui dit l'état de chaque ticket (01/11).
@@ -127,15 +115,17 @@ three.js et le Cartographe émet le même, au même hash — vérifié par la CI
 |       |                                                                                                                                            |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | dépôt | `fubaritico/europe-historical-atlas`, **public** depuis le 19/10, branche `main`                                                           |
-| site  | **https://europe-historical-atlas.netlify.app** — 1100 y est publié, refaite depuis Cliopatria le 06/11 (`b02ce87`)                        |
+| site  | **https://europe-historical-atlas.netlify.app** — 1100 à 1400 publiées (la 1400 le 09/12, `bc3f7436`)                        |
 | CI    | huit jobs — validate ×4 (lint, type-check, test, format), build, sonarqube, quality-gate, deploy — **verte depuis le 21/10, sous Node 24** |
 | Sonar | `europe-historical-atlas` sous l'organisation `fubaritico`                                                                                 |
 
-**Dernier contrôle des versions** : 2026-12-04 — 41 à jour proposées (5 alertes Dependabot, aucune dans ce qui part en
-ligne), 0 montées, rapport `files/versions/2026-12-04.md` ; les décisions du dev attendues, un point à la fois. Avant :
-2026-11-06 (35 proposées, rapport du même nom), et le 17/11 (CMS-468) Next 16.4.6 et le kit MCP forcé en 1.32.0.
+**Dernier contrôle des versions** : 2026-12-09 — 45 à jour proposées, **les 8 alertes Dependabot fermées** ; montées le
+jour même : sécurité, mineures, correctifs, Payload 3.95 + Next 16.5.1 (le Mac en Node 24.24.0), jsdom 31, fontkit 3,
+TypeScript 5.9, Storybook 11 ; restent three 0.187 (le regard du dev sur l'atlas), ESLint 10 (bloqué par trois greffons),
+TypeScript 7, `@types/node` 26, graphql 17 — rapport `files/versions/2026-12-09.md`. Avant : 2026-12-04 (41 proposées,
+aucune montée), 2026-11-06 (35 proposées, rapport du même nom), et le 17/11 (CMS-468) Next 16.4.6 et le kit MCP forcé en 1.32.0.
 **Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
-`e971d712` ; ses points laissés à son arbitrage y sont) ; **le suivant est dû le 09/12**.
+`e971d712` ; ses points laissés à son arbitrage y sont) ; refait le **09/12** (douze constats, tous des faits périmés ou des règles en conflit ; ses deux arbitrages : le CMS sans contrainte, seul seulement s'il le dit) ; **le suivant est dû le 16/12** (`/doctor prompt-audit`).
 
 **Trois faits de structure à ne pas re-découvrir** : _flat config n'a aucune cascade_, donc la config d'un
 paquet **réimporte** la racine et ESLint résout **une** config depuis le **répertoire courant** — d'où un
@@ -144,7 +134,7 @@ production n'a jamais · la **couverture est fusionnée** par `scripts/merge-cov
 paquet écrit `SF:src/…` et que Sonar résout depuis la racine (sinon **0 % sans erreur**).
 
 **Les serveurs** : l'atlas et le Cartographe sont les siens, jamais lancés, coupés ni relancés par moi ; le CMS est à
-l'historien et à moi (« Trois règles du CMS », plus haut) ; le mien
+qui en a besoin (« Trois règles du CMS », plus haut) ; le mien
 seulement depuis un worktree, après avoir lu le titre des pages sur les ports ouverts — les ports bougent (REPO-383).
 
 ## ▶ P4, LE CARTOGRAPHE — les cinq étapes
