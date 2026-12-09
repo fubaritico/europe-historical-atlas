@@ -322,7 +322,7 @@ pnpm dev                # Vite server + HMR — the atlas, on 5173 (fixed) under
 pnpm dev:site           # the site and the atlas together (2026-12-03): the browser opens on the site's home, 5190 —
                         #   its /atlas sent to the atlas's server, started with it and kept from opening its own page
 pnpm dev:cartographer   # Vite server + HMR — the Cartographer, on 5174 (or the next free port)
-pnpm dev:cms            # the CMS (Payload + Next, port 3100) — the dev's server, never started by me
+pnpm dev:cms            # the CMS (Payload + Next, port 3100) — anyone starts, stops or restarts it (the dev, 2026-12-09)
 pnpm export:content     # the CMS's places and events into the atlas's content file
 pnpm seed:cms           # seeds a CMS base — never on his (it ran on it once, 27/10)
 pnpm format:check       # prettier --check, a job of the CI

@@ -6,13 +6,13 @@
 camera (arrow keys), with clickable polygons. End goal: one map per century (1st → 21st); clicking a
 region shows a historical event (battle, political decision, invention…), its consequences and its actors.
 
-- **Stack**: **TypeScript** + **Vite** (bundler + HMR), web-only. **pnpm workspace of seven packages** — `core`, `ui`, `atlas`,
-  `cartographer`, `cms` (Payload), `storybook` and the lint plugin `eslint-plugin-eha` — orchestrated by **Turbo**, with one declared version per dependency in `pnpm-workspace.yaml`'s catalogue.
+- **Stack**: **TypeScript** + **Vite** (bundler + HMR), web-only. **pnpm workspace of eight packages** — `core`, `ui`, `atlas`,
+  `cartographer`, `cms` (Payload), `site`, `storybook` and the lint plugin `eslint-plugin-eha` — orchestrated by **Turbo**, with one declared version per dependency in `pnpm-workspace.yaml`'s catalogue.
 - **Three applications, and they do not render alike.** The **atlas** is a WebGL canvas in **vanilla
   three.js** — no framework anywhere near the render loop. The **Cartographer** is a **2D canvas** with a
   **React + Zustand** chrome (the dev's call, 2026-09-29): its chrome *is* the application, which is what a
   component library is for. The **CMS** (`packages/cms`) is a Payload + Next app for places and events, local only,
-  its server the dev's. `@europe-historical-atlas/core` is a resource, pure TypeScript, and is forbidden
+  its server anyone's to start, stop or restart (the dev, 2026-12-09). `@europe-historical-atlas/core` is a resource, pure TypeScript, and is forbidden
   three.js, React, react-dom and zustand **by ESLint**. `@europe-historical-atlas/ui` is a resource too — the atlas's
   React interface and the store the map shares with it (2026-12-02), React and zustand allowed, three.js and any
   application forbidden **by ESLint**.
@@ -69,7 +69,13 @@ When the dev proposes something:
 - **Any new term of cartography or of the software itself goes straight into `files/plans/glossaire.md`** —
   the shared vocabulary is what makes the rest legible; general tooling (build, packages, cache, CI) stays out.
   Using such a word that is not in there yet is a debt; adding it is part of the answer.
-- **Discuss the approach FIRST, then execute the whole block** — confirm the _approach_ once. Once agreed
+- **The big picture before the next gesture** (the dev, 2026-12-03: _« des fois on a la tête dans le guidon, donc
+  prendre du recul »_) — before each step, ask whether it serves **his last request**, not the task I was in; if it is a
+  detail, do the least that is safe (the tree green, say what is left) and stop.
+- **We work together unless he says I work alone** (the dev, 2026-12-09: _"you go on alone only if I tell you;
+  otherwise we work together"_) — he says it when he goes to bed, leaves me a night's work, or is remote
+  (semi-autonomy); then I decide and carry on without asking. Otherwise:
+  **discuss the approach FIRST, then execute the whole block** — confirm the _approach_ once. Once agreed
   (or "go"/"fais-le"), execute end-to-end without re-asking on each sub-step. Only stop again for a
   genuinely undecided fork or an irreversible/outward-facing action.
 - **A pasted `Screenshot …` name means `~/Desktop`** — the dev's screenshots always land there, so read
@@ -144,7 +150,7 @@ When the dev proposes something:
 - Pluggable scene modules (single responsibility: renderer, camera, controls, relief mesh, picking…).
 - Never couple a scene module to a global singleton; inject renderer/scene/camera.
 - Systematic cleanup (`dispose()` geometries/materials/textures) on teardown — no GPU leak.
-- Verify APIs against `opensrc/three` before using an uncertain method.
+- Verify APIs against the three.js source under `opensrc/` (`/opensrc`) before using an uncertain method.
 
 ## Session State (updated by `/end-session`)
 

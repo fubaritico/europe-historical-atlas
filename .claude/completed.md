@@ -2,37 +2,34 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
+### 2026-12-09 (soir) — l'historien : les îles de 1400, l'Égypte de 1200, les surcharges cassées puis refaites
+
+Une plage, 17 h 11 → 19 h 40, la suite de la précédente après un `/clear`, sur `main`.
+
+- **La 1400 et la 1200 corrigées, poussées** (`b56b3ecd`) : Lemnos, Imbros, Thasos byzantines, Samothrace et Enez à la
+  seigneurie d'Ainos (Koder, TIB 10 ; la carte de Commons « Byzantium1400 » montre l'état d'après 1403) ; l'Égypte et la
+  Cyrénaïque de 1200 coupées à la terre habitée, plus de traits à la règle. Saisies : 4 lieux, 4 fiches 1400 (CARTO-675).
+- **Ses retouches poussées** (`2fcb68b0`, `e5f6dfac`) : les frontières du Saint-Empire, les couleurs d'un siècle à l'autre.
+- **Mes fautes** : les surcharges de 1200 à 1400 cassées par mes scripts (renumérotation sans `remap_borders.py`, 105 sur
+  112), refaites par lui à la main ; une durée annoncée sans mesure (« une demi-heure », 6 min) ; un commit qui a
+  emporté sept fichiers du codeur (défait par `reset --soft`) ; une page inventée dans `evidents.md` (rattrapée).
+
+### 2026-12-09 — le codeur : les versions, le débord des frontières, CMS-593, la rubrique Sources en épique
+
+Une plage, 9 h 49 → 17 h 50 (8 h), sur `main`, l'historien à côté (les cartes, l'an 1000).
+
+- **Les versions** (`files/versions/2026-12-09.md`) : les 8 alertes Dependabot fermées. `76f37616` (cross-spawn, ws),
+  `4fa1a986` (les mineures), `ccd10e54` (les correctifs), `6eefd79d` (Payload 3.95, Next 16.5.1, **le Mac en Node
+  24.24.0**, le CMS relancé), `ee7b62a9` (jsdom 31, fontkit 3), `e50bc0af` (TypeScript 5.9), `602322a7` (Storybook 11).
+  Restent : three 0.187 (son regard), ESLint 10 (bloqué par trois greffons).
+- **ATLAS-566** (`53334b5d`) et **CMS-593** (`5a1bc0f2`, son second sujet devenu CMS-688) : faits, en ligne.
+- **ATLAS-617 devient l'épique « La rubrique Sources »**, douze tickets (CMS-676 à ATLAS-687) : le volume mesuré, la
+  recherche sur les professionnels, la navigation, les scénarios (`s18`), le plan de génération
+  (`files/plans/atlas/sources-pages.md`). Trois commits de plans, **non poussés**.
+- **Le ménage du tableau** : ATLAS-304 et ATLAS-649 fermés (le tableau était en retard), ATLAS-646 à valider par lui,
+  ATLAS-136, 635, 639 et REPO-645 au Backlog, ATLAS-689 créé (des lettres absentes de la police des noms).
+- **Mes fautes** : six « décisions » renvoyées au dev sur un système qui est le mien, dont un fichier tenu à la main
+  (mémoire `my-design-my-decisions-automate`) ; le volume des sources pas anticipé ; une commande sans effet (une
+  variable non découpée par zsh, rattrapée) ; une CI suivie sur le mauvais run.
+
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
-
-### 2026-12-07 — le codeur : CARTO-665 livrée, la boîte des Surcharges à sa maquette
-
-Deux plages, 13 h 58 → 14 h 26 et 16 h 34 → 19 h 05.
-
-- **CARTO-665** (Fait, `8f411a54`, poussé) : la couleur et l'épaisseur d'une frontière, validées par le dev « telles
-  quelles ». Le panneau Trait habille tout tracé sélectionné (l'étendue d'un suzerain, une arête cliquée) ; l'atlas
-  dessine l'encre à l'opacité de la règle, le Cartographe opaque ; les Surcharges selon sa maquette (« Surcharge N -
-  épaisseur », carré de couleur, infobulle, copier, coller, crayon — son dessin au pixel —, poubelle). Revue : 14
-  constats, l'encre perdue sans un mot sur une frontière corrigée, deux tests ajoutés ; le reste ouvert par décision.
-- **CARTO-666** (Backlog) : retoucher depuis le suzerain — ses points s'allument, A/R/W ne réagissent pas.
-- **Le tableau** : plus d'« Idées » (sa règle, `d7eb4373`, mémoire `the-flow-has-no-ideas`) ; 64 tickets y restent.
-- **L'oracle** démarré à 18 h 38 pour sa question (le pape vassal de l'Empire en 1200 : non, Gregorovius sur Neuss),
-  repris par l'historien.
-- **Mes fautes** : l'entêtement sur le geste du dev au lieu de lire mon code ; une grille de quatre colonnes pour six
-  boutons ; les noms de vingt pays dans une ligne ; un script de JSDoc qui a recopié du code dans cinq commentaires
-  (réparé) ; deux `cd`.
-
-### 2026-12-06 — le codeur : 1 688 villes de 1400 rattrapées, la zone d'influence, la couleur des frontières
-
-Deux plages, 14:43 → 17:38 et 19:23 → 23:56, et des échanges avec l'historien la nuit (le journal mêle nos actions).
-
-- **CMS-593** : la cause trouvée — Payload 3.92 avale l'échec d'un COMMIT (SQLite occupé par un lecteur), `cms:batch`
-  annonce des numéros annulés (13 fiches perdues la nuit). Correctif à faire ; CMS-663 (fusion par lots) en idée.
-- **CARTO-664**, repris de l'historien : le coût compté deux fois (2,2 G, pas 4,2) ; `autoCompactWindow: 100000` sur
-  les chefs et les chercheurs ; le rendement des tours mesuré ; Sonnet pour la recherche refusé par le dev.
-- **Les villes perdues** : `check_dropped.py`, `rattrapage.py`, `influence.py` (bulk-entry) ; « un lieu trouvé n'est
-  jamais écarté » et la zone d'influence (1400 : le pays dans 15 km, le n-1 nulle part) dans `evidence-system.md`
-  § 2 (11, 12), le glossaire et les skills. L'historien a écrit les 1 688 : 0 perdue, 10 279 fiches de 1400.
-- **CARTO-665** : couleur et épaisseur d'une frontière, construites (core, atlas, Cartographe), non commitées.
-- **REPO-645** : Qdrant de nouveau bloqué, tué avec l'accord du dev, l'embed relancé à 97 %.
-- **Mes fautes** : deux `cd` ; l'explication absurde des villes écartées transmise sans la contester ; le seuil du n-1
-  écrit avant d'être mesuré à la barre, corrigé ensuite.

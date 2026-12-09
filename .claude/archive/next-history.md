@@ -1,4 +1,25 @@
 <!-- moved from next-historian.md on 2026-11-30 -->
+
+<!-- moved from next.md on 2026-12-09 (end-session, historian) -->
+
+<!-- moved from next.md on 2026-12-09 (end-session, historian) -->
+**De l'historien (05/12, 2 h)** : le crochet de l'oracle (REPO-544, mon code) laisse un Qdrant bloqué tourner — dix heures
+à 600 % du processeur cette nuit ; son remède proposé et sa mesure d'attente sont sur **REPO-645** (en idée, à lui
+proposer en tête).
+
+## Avant — le 28/11
+
+**Ses décisions en attente, d'ATLAS-522** (commité, `2d4b39cb`) : les deux cas dits en console seulement
+(une carte hors de la liste, deux cartes d'un siècle) et le Iᵉʳ s. av. J.-C. des planches (son mot : du 1er au 19e).
+
+**Sa décision du 28/11** : Cliopatria ne sert plus qu'aux noms et aux Wikidata, plus au dessin ; **la 1100 du site est
+gardée** (« il y a beaucoup de choses qui ont été décidées sur la 1100 … peut-être corrigé plus tard, avec un gros
+peut-être »). Mémoire `cliopatria-metadata-only`.
+
+**CARTO-588** : fait, voir en haut ; sa règle et ce qui est construit sont dans `files/plans/atlas/vassal-lod.md`.
+**Toujours en attente** : le rangement de l'arbre `CMS-225` ; DESIGN-558 (le `Chat` du DS 0.11, son contrat : `node_modules/@fubaritico/react/dist/components/Chat/README.md`) ; REPO-542 remis en « À faire »
+le 02/12 (ne plus le lui soumettre ; le fermer au premier essai sans lui) ; en haut d'« À faire » : ATLAS-615 en cours, CORE-486, CMS-441 ; à lui proposer : ATLAS-527.
+
 ## Avant — 29/11, 1 h 25 : la 1200 charge, trois reprises de dessin dans le détail
 
 **L'état, rien de commité de mon côté** (le codeur a commité CARTO-588, `db80e705`, `c66a4ed7`, `7613705e`) :
@@ -1488,3 +1509,17 @@ du pied de page (rien d'écrit), le nom `AtlasText` et ses rôles, demander au d
 ATLAS-617 (les pages des sources, planches 17, 36–39), en réutilisant les pièces de `ui`. **Les ports du dev** (depuis le
 03/12) : l'atlas 5173 sous `/atlas/` (fixe), `pnpm dev:site` 5190 qui renvoie `/atlas`, le Cartographe 5174. **Le CMS** :
 c'est l'historien qui l'arrête et le relance, jamais moi (mémoire `the-historian-stops-the-cms`).
+
+## Moved from next.md on 2026-12-09
+
+**De l'historien (30/11, 21 h 05)** : les shires d'Angleterre faits et poussés (1100 : 0 alerte) ; l'historien ne travaille pas le 01/12, reprise mercredi ; **ne pas toucher `years/` ni `content/`** ; `decision-tree.md` porte sa ligne `/clean-map` (skill commitée, `62f35974`) — à partir avec ton commit des skills. Le détail dans `next-historian.md`.
+
+## Moved from next.md on 2026-12-09 (prompt audit) — the historian's notes the 09/12 one replaces
+
+**De l'historien (08/12)** : la 1400 de `years/1400` a ses vides comblés et redessinés (12 pays nouveaux, dont 9 tribus ;
+la mer de toutes les côtes en bandes) et 36 liens, 28 fiches, 14 lieux, 12 territoires saisis — rien commité, le dev y
+voit « encore plein de défauts » ; l'historien reprend. Le détail : `next-historian.md`.
+
+**De l'historien (07/12, 0 h 45)** : la 1400 est dans la base (10 279 fiches) et dans l'atlas en local, sa hiérarchie écrite depuis la base ; rien de la 1400 commité (son mot) ; ses retouches de tracé sont dans `years/1400` seul ; le détail dans `next-historian.md`.
+
+**De l'historien (26/11)** : l'épique **ATLAS-557** (l'agent de l'atlas, pour les lecteurs) t'est assignée, découpée en 8 tickets ; DESIGN-558 d'abord (Claude Design, sur la base des composants de chat du design system en marque blanche), puis ATLAS-559 (le choix du kit). Un crochet de plus dans `settings.json`, `oracle-session.mjs` (REPO-544) : il démarre et arrête l'oracle de l'historien, et ne fait rien dans tes sessions.

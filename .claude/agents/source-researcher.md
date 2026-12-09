@@ -5,11 +5,12 @@ tools: Read, Write, Edit, Bash, WebFetch, WebSearch, SendMessage, mcp__oracle__s
 mcpServers:
   - oracle:
       type: stdio
-      command: /Users/stephanecottereau/.nvm/versions/node/v24.22.1/bin/node
+      command: /Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin/node
       args: ["/Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts", "mcp"]
 model: opus
 omitClaudeMd: true
 maxTurns: 60
+autoCompactWindow: 100000
 skills:
   - find-sources
 color: purple
@@ -110,9 +111,25 @@ from the start, never at the end** (2026-11-23: four lots of two rounds cut at t
 does not count its turns well): `build.py` is written as soon as the first place is settled and re-run after each
 place, so a report always exists; at turn 50, stop reading whatever is left. Past 60 you are stopped.
 
+**Every turn re-reads your whole context** (the dev, 2026-12-06: the 1400 night's researchers made 1.06 tool calls a
+turn, their context growing from 25 k to 160 k — 1.28 G tokens). So:
+
+- **Group the calls of one step in one turn**: the oracle's searches for several names, the greps of several books,
+  the fetches of several pages — sent together (several tool calls in one answer), or in one script that writes its
+  results to a file you then read by passage. One call per turn is the exception, when the next depends on the last.
+- **Your context is summarised at 100 000 tokens** (`autoCompactWindow`). A summary loses detail: what you settled is
+  in `build.py` and its report, what you tried in `attempts.jsonl`, what you read in `passages.txt` — after a summary,
+  read `build.py` and the end of `attempts.jsonl` before going on, never re-read a book already read.
+
 ## The frame — never crossed
 
 - **Nothing from memory**: every fact from a text you saved in this run; what you remember is only a lead.
+- **But what you know is an alarm** (the dev, 2026-12-09: the 1400 went out without the last Byzantine possessions):
+  a reading that contradicts what any historian knows of the date — or the lines of `<year>/evidents.md` your prompt
+  gives — is said at once to your lead, **ÇA NE VA PAS**, and read in a work before it is reported.
+- **Think over every reading** (`/find-sources`, « Think »): compare it with what you know; trace both back (who says it,
+  from what, when); discriminate (a specialist over a survey, a source of the time over a later one, two copies are one
+  witness); step back — does your lot look like the zone at that date?
 - **Every quotation copied from a saved file** as it stands (OCR errors included), the file named beside it — a file of
   `ROOT/sources/<LOT>/`, or a work's `texte.txt` in `ouvrages/` by its absolute path. A name read on an image goes in
   `note`, never in `quote`.

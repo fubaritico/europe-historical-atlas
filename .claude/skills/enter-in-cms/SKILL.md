@@ -160,7 +160,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   from memory were a calendar, a national anthem and a TV series — the agent caught them). The brief gives the place's
   QID from the report and lets the agent read the region on Wikidata.
 - **A work in copyright is quoted short** (the coder's remark, 2026-11-14, as for the Duby): the lines go out in the public
-  export (`content/cartographer.json`), so a quotation from a recent book or article is the one fact — one stretch of its own
+  export (`content/years/<year>.json`), so a quotation from a recent book or article is the one fact — one stretch of its own
   words, under about 200 characters — never a passage. Public-domain editions and CC texts are quoted as needed.
 - **Every place has a belonging — climb until there is one** (the dev, 2026-11-14: *"tous les lieux doivent avoir une
   appartenance, c'est ça le jeu, il faut les trouver"*). When no witness names a local lord, the holder is **the vassal
@@ -175,9 +175,24 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   neighbours sent Saint-Flour to Rodez and Gellone to Montpellier, while Issoire, Le Puy and Lodève, read, were the
   king's). The line's `where` begins « source requise — déduit du district de … : ». A neighbour itself deduced is never
   the witness. In England the district is the Domesday shire.
+- **The zone of influence decides what a neighbour gives** (the dev, 2026-12-06; `files/plans/evidence-system.md` § 2,
+  principle 12): the nearest place whose holder is read **at that place** gives its **country**, and its **direct vassal
+  of the sovereign** (the n-1), each up to the distance where the year's measure still agrees 9 times in 10 — never
+  its immediate lord, which two neighbours share barely one time in two. **Applied by script, never by hand**:
+  `python3 -I ../bulk-entry/scripts/influence.py measure <year>` gives the year's distances (1400: the country within
+  15 km, the n-1 nowhere), and the preparer calls `influence.deduce`. The line's `where` begins « source requise —
+  déduit de la zone d'influence de <place>, <n> km : ». Beyond, or between two read places of different countries at
+  comparable distances, the belonging is uncertain (« appartenance incertaine »): the sheet is entered fragile with
+  the nearest country, and the map hatches it.
+- **A place found is never dropped for want of proof** (the dev, 2026-12-06: _« s'il y a un détenteur et qu'il y a un
+  lieu, ça ne sort pas de nulle part »_): **a holder read at the date is also the witness that the place existed then**
+  (`existed`, the same line); **a holder with no title in the base makes the title be created** (its territory, its
+  person, its line), never the place set aside. A builder that cannot enter a place **stops and names it with its
+  reason** — never a silent drop.
 - **No sheet without a line** (the coder's remark, 2026-11-14, taken by the historian): a sheet with no line asserts the
-  place at the date with no source — so the climb above always brings its line. A place is left out only when it did not
-  exist at the date (`not-yet`) or its existence is unknown; it is listed in the region's note (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`).
+  place at the date with no source — so the climb above always brings its line. A place is left out only when a source
+  says it **did not exist yet** (`not-yet`); an unknown existence with no holder read is entered fragile by the zone of
+  influence, never left out. What is left out is listed in the region's note (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`).
 
 ## The order — sources first, then the place, then the city at a date
 

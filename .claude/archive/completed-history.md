@@ -2,6 +2,105 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-09 — l'historien : les cartes publiées confrontées à ce que l'on sait, `/find-sources` réécrite et testée
+
+Une plage, 9 h 34 → 17 h 05 (7 h 30), sur `main`, le codeur à côté (versions, CMS-593).
+
+- **Le dev a trouvé la 1400 publiée sans Byzance** : la recherche avait juste, la chaîne de dessin l'a perdue (vote de
+  quartiers modernes déduits ; pays de la base sans pays dans le registre). Corrigé : 1400 (Byzance, Serbie morave,
+  Chypre), 1300 (Venise, Vladimir, Tlemcen, Asti dans la base), 1200 (le doublon ayyoubide, les ordres en Syrie dessinés
+  pontificaux, Vladimir, Cracovie, Polotsk) — dans `years/`, au format d'origine (`b56b3ecd`).
+- **Ses règles, écrites** : partir de ce que l'on sait ; sa priorité de recherche ; les cartes cadrent ; du plus grand au
+  plus petit ; toujours confronter la carte aux cartes recueillies ; des principes, pas des interdits secs.
+  `/find-sources` v3 (sous 5 000 tokens, une checklist, la case R), testée quatre fois sur pièces.
+- **Le sommaire de toutes les cartes** sur Acer (ses scans, la bibliothèque, Commons, ses captures).
+- **L'an 1000** : deux équipes ; l'Empire saisi puis mis à la corbeille (2 686 fiches déduites), la Pologne-Hongrie
+  non écrite. CARTO-673, CARTO-674.
+- **Mes fautes** : la chaîne de dessin lancée sans regarder son résultat ; des règles en interdits secs ; un test faussé
+  par mes indications ; des titres de tickets aux mauvais numéros ; des fichiers de carte écrits sur une ligne (rattrapé).
+
+### 2026-12-08 (nuit) — le codeur : les noms par superficie, la 1400 publiée, les Mamelouks de 1300, le double tap
+
+Une plage, 23 h 26 → 1 h 55 (2 h 29), la suite de la précédente après un `/clear`, sur `main`.
+
+- **Les noms par superficie** (sa demande, sans ticket) : superficie de chaque pays sur les terres seules (le masque de
+  l'atlas, la mer des côtes en bandes faussait tout : Milos 10 791 km² → 329). Son seuil, le duché de Bavière-Landshut
+  arrondi : sous 9 000 km² « Afficher le nom » décoché, de 9 000 à 15 000 km² le nom court forcé ; 1400 (563 décochés,
+  23 courts) et 1300 (466, 33). Scripts dans le scratchpad, pas rangés.
+- **Les Mamelouks de 1300** redessinés depuis ceux de 1400, coupés par les voisins de 1300, ses terres propres gardées
+  (`shapely`, l'environnement de l'historien), puis ses retouches.
+- **Poussés** : `eb7f2e31` (CARTO-665, le nom d'une surcharge ouvre sa fenêtre, s13), `bc3f7436` (les quatre cartes, la
+  1400 publiée, l'export de l'historien), `7c857ddf` (la Géorgie). **ATLAS-667** fait, `f1540b1b`, **non poussé**.
+- **Mes fautes** : un heredoc non protégé encore (backticks exécutés dans un commentaire, rattrapé) ; un `rm -rf` glissé
+  (refusé) ; un message de commit refusé (majuscule) ; le Cartographe a réécrit mon registre à la fermeture de
+  l'onglet — refait.
+
+### 2026-12-08 — le codeur : CARTO-665, la lenteur des surcharges, l'opacité et la portée, le panneau Trait de la maquette
+
+Une plage, 18 h 53 → 23 h 24 (4 h 31), sur `main`, l'historien sur la 1400 à côté.
+
+- **CARTO-665 suite** (`b41ac823`, poussé, commentaire sur le ticket) : chaque geste sur la 1400 passait la seconde.
+  Mesuré au chronomètre posé dans sa page, puis retiré : les surcharges relues par segment (1,3 s), le panneau Villes à
+  1,75 s (le filtre des détenteurs, 0,6 s ; les verdicts rejugés deux fois) — indexés une fois ; la couleur et le
+  curseur posés au relâchement. Il dit « acceptable, ~150 ms ».
+- **Ses demandes du soir, livrées dans le même ticket** : le panneau Trait et la fenêtre d'une surcharge selon sa
+  maquette (listes, opacité en curseur + champ 0–100, « Visible : partout / de près », Actions) ; l'opacité et « de
+  près seulement » d'une surcharge, Cartographe et atlas (fichier préparé en version 3) ; les icônes de la barre en
+  fichiers SVG (svgr, sa convention), et ses règles : skill React, mémoire `icons-are-svg-files`, pas de commit avant
+  que la fonctionnalité marche.
+- **Revue** : rien de critique ni de grave ; un défaut trouvé par un test (un arrondi pris pour un débordement).
+- **Mes fautes** : un enregistrement refusé (422) parce que je n'ai pas dit assez fort que le serveur devait être
+  relancé après un changement de format — son travail sauvé en retirant les réglages avant la relance ; des tests
+  écrits alors qu'il les avait refusés tant que ça ne marchait pas ; un heredoc non protégé (backticks passés au
+  shell) ; des fichiers supprimés par `rm` sans le dire.
+
+### 2026-12-07 (soir) — l'historien : les vides de la 1400 comblés et redessinés, ses suzerains lus
+
+Une plage, 18 h 56 → 23 h 48, en remote du dev (son mot à la fin : « il y a encore plein de défauts »).
+
+- **CARTO-652** (la 1400) : 9 agents (45 territoires sans suzerain, 5 zones de vides) ; 36 liens de suzeraineté, 28
+  fiches, 14 lieux, 12 territoires saisis, chaque citation revérifiée ; `year_check 1400` 45 → 16. Les vides comblés
+  (2,18 M km² → 15 000), puis redessinés sur les lectures (bassins, le Dniestr, les côtes), la mer de toutes les côtes en
+  bandes, les points de la nuit nettoyés ; `years/1400` écrite, 60 737 points, 559 villes en alerte. Rien commité.
+- **Ses décisions** : le dessin prime ; tout raccord, plus jamais à retoucher comme la 1200 ; tribus suggérées admises,
+  nations certaines propres ; la BnF laissée ; une URL de son serveur, jamais des captures.
+- **Mes fautes** : saisi alors que la porte refusait (BnF, atlas du disque non ouverts) ; des frontières sur les régions
+  d'aujourd'hui, des lignes droites, des festons, 33 000 points inutiles avant nettoyage ; un `cd`, un `rm -rf` glissé ;
+  des réponses en anglais.
+
+### 2026-12-07 — le codeur : CARTO-665 livrée, la boîte des Surcharges à sa maquette
+
+Deux plages, 13 h 58 → 14 h 26 et 16 h 34 → 19 h 05.
+
+- **CARTO-665** (Fait, `8f411a54`, poussé) : la couleur et l'épaisseur d'une frontière, validées par le dev « telles
+  quelles ». Le panneau Trait habille tout tracé sélectionné (l'étendue d'un suzerain, une arête cliquée) ; l'atlas
+  dessine l'encre à l'opacité de la règle, le Cartographe opaque ; les Surcharges selon sa maquette (« Surcharge N -
+  épaisseur », carré de couleur, infobulle, copier, coller, crayon — son dessin au pixel —, poubelle). Revue : 14
+  constats, l'encre perdue sans un mot sur une frontière corrigée, deux tests ajoutés ; le reste ouvert par décision.
+- **CARTO-666** (Backlog) : retoucher depuis le suzerain — ses points s'allument, A/R/W ne réagissent pas.
+- **Le tableau** : plus d'« Idées » (sa règle, `d7eb4373`, mémoire `the-flow-has-no-ideas`) ; 64 tickets y restent.
+- **L'oracle** démarré à 18 h 38 pour sa question (le pape vassal de l'Empire en 1200 : non, Gregorovius sur Neuss),
+  repris par l'historien.
+- **Mes fautes** : l'entêtement sur le geste du dev au lieu de lire mon code ; une grille de quatre colonnes pour six
+  boutons ; les noms de vingt pays dans une ligne ; un script de JSDoc qui a recopié du code dans cinq commentaires
+  (réparé) ; deux `cd`.
+
+### 2026-12-06 — le codeur : 1 688 villes de 1400 rattrapées, la zone d'influence, la couleur des frontières
+
+Deux plages, 14:43 → 17:38 et 19:23 → 23:56, et des échanges avec l'historien la nuit (le journal mêle nos actions).
+
+- **CMS-593** : la cause trouvée — Payload 3.92 avale l'échec d'un COMMIT (SQLite occupé par un lecteur), `cms:batch`
+  annonce des numéros annulés (13 fiches perdues la nuit). Correctif à faire ; CMS-663 (fusion par lots) en idée.
+- **CARTO-664**, repris de l'historien : le coût compté deux fois (2,2 G, pas 4,2) ; `autoCompactWindow: 100000` sur
+  les chefs et les chercheurs ; le rendement des tours mesuré ; Sonnet pour la recherche refusé par le dev.
+- **Les villes perdues** : `check_dropped.py`, `rattrapage.py`, `influence.py` (bulk-entry) ; « un lieu trouvé n'est
+  jamais écarté » et la zone d'influence (1400 : le pays dans 15 km, le n-1 nulle part) dans `evidence-system.md`
+  § 2 (11, 12), le glossaire et les skills. L'historien a écrit les 1 688 : 0 perdue, 10 279 fiches de 1400.
+- **CARTO-665** : couleur et épaisseur d'une frontière, construites (core, atlas, Cartographe), non commitées.
+- **REPO-645** : Qdrant de nouveau bloqué, tué avec l'accord du dev, l'embed relancé à 97 %.
+- **Mes fautes** : deux `cd` ; l'explication absurde des villes écartées transmise sans la contester ; le seuil du n-1
+  écrit avant d'être mesuré à la barre, corrigé ensuite.
+
 ### 2026-12-06 (nuit et jour) — l'historien : la 1400, dix zones, sa carte depuis la base, sa hiérarchie
 
 Deux plages : la nuit du 05 au 06/12 (17 h 20 → 9 h 16, partagée avec le codeur), puis le 06/12 de 10 h 52 à 0 h 45.
