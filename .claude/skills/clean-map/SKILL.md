@@ -134,6 +134,29 @@ Jebel, not the desert). A new polity is declared in **both** registries first. T
 All run with `$P=/Volumes/Acer/atlas-historien/outils/py` (shapely 2.0, pillow, on the archive disk); the geodata
 (Natural Earth admin 1) comes from `compose.GEO`.
 
+## Filling the voids of a map he drew — ADD ONLY (2026-12-09)
+
+The dev, 3 h: _« il faut ajouter, il faut pas commencer à modifier des choses … je t'ai demandé d'ajouter, de combler
+les trous »_. A first fill of 1100–1400 ran the partition over his map: −1 233 of his points and −3 047 km² in 1100
+(Poland, Khwarezm). And, earlier that night: _« pour la propreté des cartes, c'est vraiment à la fabrication qu'il faut
+que ce soit fait de manière méticuleuse »_. So the fill is built on a COPY, cleaned there, and only its new ground is
+added to his file:
+
+| step | script | what it does |
+| --- | --- | --- |
+| measure | `vides.py <map> [--min km2]` | free land inside the relief's bounds (45° W – 78.75° E), each piece with its regions of today and the polities on its edge |
+| fill | `fill_void.py <map> <plan.json> [--write]` | a plan of polities and regions/places → FREE land only, new polities declared (`wikidata` kept, null when unknown — the registry's schema requires the key) |
+| redraw | `redraw.py <map> <before> <rivers.json> <plan.json> [--write]` | the night's ground redrawn on river basins (HydroRIVERS), places, sea bands — never today's regions; only ground `<before>` did not hold moves |
+| clean the copy | `simplifier.py <map> <before> [--close-m 150] [--write]` | the night's points: aligned within 300 m, or closer than 150 m to a neighbour; **his points kept by their coordinates**, not by his area (his sea bands cover the night's coasts) |
+| add | `ajouter.py <before> <copy> <out>` | his file kept whole (anchors at their index, rings, `borders.json`); only land no polity of `<before>` holds goes in, as new rings reusing his points; a ring that would break a valid shape is not added |
+| prove | `ce_qui_a_bouge.py <before> <after>` | his points gone and km² lost per polity — **must be 0 and 0** |
+| measure the lines | `qualite.py <map>` | points closer than 150 m, clusters, spikes, useless points; compare with `<before>` |
+| write | `format_cartographe.py <file.json>…` | the Cartographer's layout, numbers as JavaScript writes them: the diff shows only additions |
+
+`remap_borders.py <before> <after> [--write]` carries `borders.json` over a renumbered map (by coordinates) — needed only
+when a pass renumbered his anchors, which an add never does. The sea band (`sea_bite.py`) goes to the NEW polities only:
+given to his, it rewrites his coasts (Norway of 1300 gained 191 000 km² of sea).
+
 ## Gotchas
 
 - **The disk can drop mid-run** (2026-11-29): the script stops on « DISQUE ABSENT »; the detail is only replaced at
