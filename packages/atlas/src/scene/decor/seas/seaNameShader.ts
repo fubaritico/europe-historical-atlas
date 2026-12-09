@@ -22,7 +22,10 @@ export const SEA_NAME_VERTEX_SHADER = /* glsl */ `
   }
 `
 
-/** The fragment shader: nothing over land; over the sea, the image at the names' opacity. */
+/**
+ * The fragment shader: nothing over land, nothing off the relief (`overWater` counts the margin as water, ATLAS-566);
+ * over the sea, the image at the names' opacity.
+ */
 export const SEA_NAME_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform float opacity;
@@ -30,7 +33,7 @@ export const SEA_NAME_FRAGMENT_SHADER = /* glsl */ `
   varying vec2 vMapUv;
   ${LAND_GLSL}
   void main() {
-    if (!overWater(vMapUv)) discard;
+    if (offMap(vMapUv) || !overWater(vMapUv)) discard;
     vec4 texel = texture2D(map, vUv);
     gl_FragColor = vec4(texel.rgb, texel.a * opacity);
     #include <colorspace_fragment>

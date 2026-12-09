@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { landPieces } from './landClip'
+import { isLandAt, landPieces } from './landClip'
 import { createLandMask } from './landMask'
 
 import type { LandMask } from './landMask'
@@ -81,5 +81,36 @@ describe('landPieces', () => {
     expect(pieces).toHaveLength(1)
     expect(pieces[0]?.[0]?.u).toBeCloseTo(0.45, 3)
     expect(pieces[0]?.at(-1)).toEqual({ u: 0.1, v: 0.5 })
+  })
+})
+
+describe('off the relief (ATLAS-566)', () => {
+  const everywhere = maskWhere(() => true)
+
+  it.each([
+    [-0.01, 0.5],
+    [1.01, 0.5],
+    [0.5, -0.01],
+    [0.5, 1.01],
+  ])('is no land at (%s, %s), though the mask is land to its edge', (u, v) => {
+    expect(isLandAt(everywhere, u, v)).toBe(false)
+  })
+
+  it('is land on the frame itself', () => {
+    expect([isLandAt(everywhere, 0, 0.5), isLandAt(everywhere, 1, 0.5)]).toEqual([true, true])
+  })
+
+  it('cuts a border that runs out past the frame at the frame', () => {
+    const pieces = landPieces(
+      [
+        { u: 0.5, v: 0.5 },
+        { u: 1.5, v: 0.5 },
+      ],
+      everywhere
+    )
+    expect(pieces).toHaveLength(1)
+    const end = pieces[0]?.at(-1)
+    expect(end?.u).toBeCloseTo(1, 3)
+    expect(end?.v).toBe(0.5)
   })
 })

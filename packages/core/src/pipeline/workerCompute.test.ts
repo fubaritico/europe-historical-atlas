@@ -19,6 +19,7 @@ import type { ComputeWorkerHandle } from './workerCompute'
 import type { YearNamesRequest } from './yearNames'
 import type { HeightmapMeta } from '../data/heightmap'
 import type { Region } from '../data/regionSource'
+import type { GeoBounds } from '../geo/mercator'
 
 const MASK_META = {
   width: 4,
@@ -56,11 +57,16 @@ function box(name: string, u0: number, u1: number): Region {
   }
 }
 
-/** Fresh sources each call — a transferred buffer must not be shared between tests. */
-function sources(): ComputeSources {
+/**
+ * Fresh sources each call — a transferred buffer must not be shared between tests.
+ * @param maskBbox - the land mask's frame; off it there is no land (ATLAS-566), so an authored year is given its own
+ * @returns the sources
+ */
+function sources(maskBbox: GeoBounds = MASK_META.bbox): ComputeSources {
+  const meta = { ...MASK_META, bbox: maskBbox }
   return {
     heightmap: { meta: HEIGHTMAP_META, data: new Int16Array(16).fill(500) },
-    landMask: { meta: MASK_META, bits: createLandMask(MASK_META, () => true).pack() },
+    landMask: { meta, bits: createLandMask(meta, () => true).pack() },
   }
 }
 
@@ -300,11 +306,11 @@ describe('createWorkerMapCompute', () => {
 
     // ATLAS-333: the year settled across the wire, as the main thread would settle it.
     it('settles an authored year across the wire as the main thread would', async () => {
+      const bbox = { west: -10, south: 35, east: 10, north: 60 }
       const link = loopback(createInlineMapCompute())
       const client = createWorkerMapCompute({ spawn: () => link.handle })
-      await client.setSources(sources())
+      await client.setSources(sources(bbox))
       const year = franceAndAquitaine()
-      const bbox = { west: -10, south: 35, east: 10, north: 60 }
       const request = {
         year,
         bbox,
@@ -313,7 +319,7 @@ describe('createWorkerMapCompute', () => {
       }
       const across = await client.settleYear(request)
       const here = createInlineMapCompute()
-      await here.setSources(sources())
+      await here.setSources(sources(bbox))
       expect(across).toEqual(await here.settleYear(request))
       expect(across.borders.between.length).toBeGreaterThan(0)
     })
