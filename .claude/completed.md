@@ -14,22 +14,21 @@ Une plage, 17 h 11 → 19 h 40, la suite de la précédente après un `/clear`, 
   112), refaites par lui à la main ; une durée annoncée sans mesure (« une demi-heure », 6 min) ; un commit qui a
   emporté sept fichiers du codeur (défait par `reset --soft`) ; une page inventée dans `evidents.md` (rattrapée).
 
-### 2026-12-09 — le codeur : les versions, le débord des frontières, CMS-593, la rubrique Sources en épique
+### 2026-12-09 (soir) — le codeur : l'export coupé par année, l'audit des instructions, les épaisseurs de surcharge
 
-Une plage, 9 h 49 → 17 h 50 (8 h), sur `main`, l'historien à côté (les cartes, l'an 1000).
+La suite de la plage du jour après un `/clear`, 17 h 48 → 21 h 10, sur `main`, l'historien à côté.
 
-- **Les versions** (`files/versions/2026-12-09.md`) : les 8 alertes Dependabot fermées. `76f37616` (cross-spawn, ws),
-  `4fa1a986` (les mineures), `ccd10e54` (les correctifs), `6eefd79d` (Payload 3.95, Next 16.5.1, **le Mac en Node
-  24.24.0**, le CMS relancé), `ee7b62a9` (jsdom 31, fontkit 3), `e50bc0af` (TypeScript 5.9), `602322a7` (Storybook 11).
-  Restent : three 0.187 (son regard), ESLint 10 (bloqué par trois greffons).
-- **ATLAS-566** (`53334b5d`) et **CMS-593** (`5a1bc0f2`, son second sujet devenu CMS-688) : faits, en ligne.
-- **ATLAS-617 devient l'épique « La rubrique Sources »**, douze tickets (CMS-676 à ATLAS-687) : le volume mesuré, la
-  recherche sur les professionnels, la navigation, les scénarios (`s18`), le plan de génération
-  (`files/plans/atlas/sources-pages.md`). Trois commits de plans, **non poussés**.
-- **Le ménage du tableau** : ATLAS-304 et ATLAS-649 fermés (le tableau était en retard), ATLAS-646 à valider par lui,
-  ATLAS-136, 635, 639 et REPO-645 au Backlog, ATLAS-689 créé (des lettres absentes de la police des noms).
-- **Mes fautes** : six « décisions » renvoyées au dev sur un système qui est le mien, dont un fichier tenu à la main
-  (mémoire `my-design-my-decisions-automate`) ; le volume des sources pas anticipé ; une commande sans effet (une
-  variable non découpée par zsh, rattrapée) ; une CI suivie sur le mauvais run.
+- **CMS-676, en cours** : le fichier unique de 59,6 Mo n'existe plus. L'export écrit un fichier par année, un registre
+  et chaque source une fois, avec son genre et sa licence (format 12) ; le Cartographe et les scripts de l'historien
+  lisent l'année ouverte. `3b1987a4`, `111ca68e`, `ff9ae9ca`, `763b372d`, **non poussés**. Restent le pays et la région
+  d'aujourd'hui, les liens de suzeraineté.
+- **L'audit des instructions** (`/doctor prompt-audit`, `911945a3`) : douze constats, aucun texte daté. Ses deux
+  arbitrages : on travaille ensemble sauf s'il dit que je travaille seul ; le CMS se relance sans contrainte.
+- **Les épaisseurs d'une frontière surchargée** (`d540187b`, en ligne) : une épaisseur, pas un facteur — 3, 4, 5, 6.
+  Le reste de sa critique est CARTO-690.
+- **Tickets créés** : CARTO-690, ATLAS-691 (une ville en paysage avec Blender, à mûrir), CMS-692, CARTO-693, CARTO-694.
+  Sa règle pour l'épique Sources, sur ATLAS-617 : du texte n'attend jamais.
+- **Mes fautes** : l'épaisseur conçue comme un facteur sans lui demander (« tu demandes rien ») ; un commit croisé avec
+  celui de l'historien ; deux lignes de commit trop longues ; une commande sans effet (la même variable zsh qu'hier).
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
