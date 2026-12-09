@@ -74,6 +74,14 @@ describe('OverridesList', () => {
       await user.click(screen.getByRole('button', { name: 'Delete Override 1' }))
       expect(spies.onClear).toHaveBeenCalledWith(DOTTED, 'Override 1')
     })
+
+    // The dev, 2026-12-08: the list clickable as the cities' and the polities' are — the name opens the edit dialog.
+    it('opens the edit dialog on a click on the name, as the pencil does', async () => {
+      const spies = mount([DOTTED])
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Override 1 - normal' }))
+      expect(spies.onEdit).toHaveBeenCalledWith(DOTTED, 'Override 1')
+      expect(spies.onClear).not.toHaveBeenCalled()
+    })
   })
 
   describe('variants', () => {

@@ -1989,12 +1989,25 @@
   outline-offset: 1px;
 }
 
+/* The row lights up under the pointer as a city's or a polity's does: its name opens the edit dialog (2026-12-08). */
+.override-row:hover {
+  background: var(--hover);
+}
+
+/* The name is a button with no look of one: the row's text, its whole column the click's zone. */
 .override-row__name {
   overflow: hidden;
-  margin-left: 4px;
+  height: 100%;
+  margin: 0 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
+  font: inherit;
+  text-align: left;
   white-space: nowrap;
   text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .override-row__name:focus-visible {

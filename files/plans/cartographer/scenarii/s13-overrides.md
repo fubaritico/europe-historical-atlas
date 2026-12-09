@@ -289,3 +289,17 @@ Scenario: an opacity typed outside 0–100
   When I type 140 in [Opacité] and press ‹enter›
   Then 100 is laid, and the console says it was brought inside
 ```
+
+> **The list is clickable (2026-12-08, the dev, CARTO-665: _"que les listes soient cliquables … comme les villes ou les
+> entités politiques … à voir où tu mets la zone cliquable sur un item"_)**: the row's **name** is the click's zone — the
+> widest part of the row, its four buttons keeping their own — and it opens the same edit dialog as the pencil, a single
+> click (a city's name chooses on one click and opens on two; an override has nothing to choose). The row lights up
+> under the pointer, as a city's does. **Built 2026-12-08 (CARTO-665), walked by the dev the same night.**
+
+```gherkin
+Scenario: open an override from its name
+  Given {Overrides} lists "Surcharge 1 - épais"
+  When I click its name
+  Then the edit dialog opens on "Surcharge 1", as the pencil opens it
+  And the tooltip still shows what it dresses and sets when the pointer rests on the name
+```
