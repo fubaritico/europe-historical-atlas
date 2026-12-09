@@ -9579,6 +9579,28 @@
       "colour": "#b8a98a",
       "wikidata": "Q48199",
       "territory": 1830
+    },
+    {
+      "id": "selkoupes",
+      "name": "Selkoupes (Samoyèdes de l'Ob)",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#9db0a4",
+      "wikidata": null
+    },
+    {
+      "id": "bedouins-du-desert-de-syrie",
+      "name": "Bédouins du désert de Syrie",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#c4b087",
+      "wikidata": null
     }
   ]
 }

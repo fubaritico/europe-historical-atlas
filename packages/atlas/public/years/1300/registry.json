@@ -8784,6 +8784,146 @@
       "wikidata": "Q1900722",
       "territory": 987,
       "showName": false
+    },
+    {
+      "id": "nenets",
+      "name": "Nénètses (Samoyèdes)",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#9fb4b8",
+      "wikidata": "Q166176",
+      "territory": 1822
+    },
+    {
+      "id": "iougra",
+      "name": "Iougra",
+      "rank": "confederation",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#a0a888",
+      "wikidata": "Q1580934",
+      "territory": 1825
+    },
+    {
+      "id": "perm-de-la-vytchegda",
+      "name": "Perm de la Vytchegda",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#88a87c",
+      "wikidata": "Q4351573",
+      "territory": 1823
+    },
+    {
+      "id": "grande-perm",
+      "name": "Grande Perm",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#7f9f6e",
+      "wikidata": "Q385084",
+      "territory": 1824
+    },
+    {
+      "id": "maris",
+      "name": "Maris",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#8fae7d",
+      "wikidata": "Q214361",
+      "territory": 1820,
+      "forceShortName": true
+    },
+    {
+      "id": "sames",
+      "name": "Sames",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#b8a98a",
+      "wikidata": "Q48199",
+      "territory": 1830
+    },
+    {
+      "id": "kvens",
+      "name": "Kvens",
+      "rank": "people",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "none",
+      "wikidata": "Q610315",
+      "showName": false
+    },
+    {
+      "id": "petchora",
+      "name": "Petchora (Petchera)",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#93b19b",
+      "wikidata": null
+    },
+    {
+      "id": "oudmourtes",
+      "name": "Oudmourtes (Votiaks)",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#9aa673",
+      "wikidata": null
+    },
+    {
+      "id": "selkoupes",
+      "name": "Selkoupes (Samoyèdes de l'Ob)",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#9db0a4",
+      "wikidata": null
+    },
+    {
+      "id": "bedouins-du-desert-de-syrie",
+      "name": "Bédouins du désert de Syrie",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#c4b087",
+      "wikidata": null
+    },
+    {
+      "id": "circassiens",
+      "name": "Circassiens",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#7f9c6a",
+      "wikidata": "Q27015"
     }
   ]
 }
