@@ -7,6 +7,7 @@ import { assertMigrated } from '../migrate/migrateBase'
 import { toRegisteredSource } from './docRecords'
 import { toContent, toSiegeEnginePeriods } from './toContent'
 import { chainRegister } from './toContentChain'
+import { toContentHierarchy } from './toContentLinks'
 import { toContentTerritories } from './toContentTerritory'
 
 import type { DocSource } from './docRecords'
@@ -68,12 +69,15 @@ export async function readContent(
   })
   // Every source, with what its own page says of it — the register of sources of the export (CMS-676).
   const sources = await payload.find({ collection: 'sources', depth: 0, pagination: false })
+  const registered = (sources.docs as unknown as DocSource[]).map(toRegisteredSource)
   return contentFileSchema.parse({
     ...toContent(
       { events: docs as unknown as DocEvent[], cities: cities.docs },
       { periods, warn, register }
     ),
     territories: toContentTerritories(territories.docs),
-    sources: (sources.docs as unknown as DocSource[]).map(toRegisteredSource),
+    sources: registered,
+    // Every link with the sources that say it — the same links the chains were computed from (CMS-676).
+    hierarchy: toContentHierarchy(register, links.docs, new Set(registered.map(({ id }) => id))),
   })
 }

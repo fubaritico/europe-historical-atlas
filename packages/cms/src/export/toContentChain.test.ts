@@ -69,21 +69,27 @@ describe('contentChain', () => {
       ]
       const register = chainRegister(titles, [])
       expect(register.titles.get('10')).toEqual({
+        id: '10',
         name: 'Mathias II',
         wikidata: 'Q1',
         territory: 1,
         kind: 'county',
       })
-      expect(register.titles.get('20')).toEqual({ name: 'Alain IV', wikidata: null, territory: 2 })
+      expect(register.titles.get('20')).toEqual({
+        id: '20',
+        name: 'Alain IV',
+        wikidata: null,
+        territory: 2,
+      })
     })
 
     it('writes the chain of Nantes in 1100, each title with its territory’s Wikidata id and number', () => {
       expect(contentChain(chainRegister(TITLES, LINKS), 10, 1100, 'city sheet 1')).toEqual([
         {
           titles: [
-            { name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 },
-            { name: 'Alain IV — duché de Bretagne', wikidata: 'Q2', territory: 2 },
-            { name: 'Philippe Ier — royaume de France', wikidata: null, territory: 3 },
+            { id: '10', name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 },
+            { id: '20', name: 'Alain IV — duché de Bretagne', wikidata: 'Q2', territory: 2 },
+            { id: '30', name: 'Philippe Ier — royaume de France', wikidata: null, territory: 3 },
           ],
           end: 'unknown',
         },
@@ -114,7 +120,9 @@ describe('contentChain', () => {
       ]
       expect(contentChain(chainRegister(TITLES, homage), 10, 1100, 'city sheet 1')).toEqual([
         {
-          titles: [{ name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 }],
+          titles: [
+            { id: '10', name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 },
+          ],
           end: 'unknown',
         },
       ])
@@ -214,7 +222,9 @@ describe('titleHolder', () => {
       const chain = contentChain(chainRegister(TITLES, LINKS), 10, 1110, 'city sheet 1')
       expect(chain).toEqual([
         {
-          titles: [{ name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 }],
+          titles: [
+            { id: '10', name: 'Mathias II — comté de Nantes', wikidata: 'Q1', territory: 1 },
+          ],
           end: 'unknown',
         },
       ])

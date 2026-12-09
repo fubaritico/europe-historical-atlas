@@ -11,6 +11,7 @@ import {
 import {
   joinSpans,
   joinYear,
+  parseContentLinks,
   parseContentRegister,
   parseContentSources,
 } from '@europe-historical-atlas/core/data/yearContent'
@@ -18,7 +19,7 @@ import {
 import { contentFiles } from './contentFiles'
 
 import type { ContentCity, ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
-import type { ContentRegister } from '@europe-historical-atlas/core/data/yearContent'
+import type { ContentLinks, ContentRegister } from '@europe-historical-atlas/core/data/yearContent'
 
 /** The folder the export's files are committed in. */
 const COMMITTED = path.resolve(
@@ -68,6 +69,7 @@ describe('the committed atlas.json', () => {
 describe('the committed files of the export cut a file a year', { timeout: 120_000 }, () => {
   let register: ContentRegister
   let sheets: ContentCity[]
+  let links: ContentLinks
   beforeAll(() => {
     register = parseContentRegister(committed('register.json'), 'register.json')
     const sources = parseContentSources(committed('sources.json'), 'sources.json')
@@ -78,6 +80,7 @@ describe('the committed files of the export cut a file a year', { timeout: 120_0
       }),
       ...joinSpans(committed('spans.json'), sources, 'spans.json'),
     ]
+    links = parseContentLinks(committed('links.json'), sources, 'links.json')
   }, 120_000)
 
   it('are read whole, every sheet with its sources', () => {
@@ -87,6 +90,17 @@ describe('the committed files of the export cut a file a year', { timeout: 120_0
   it('hold a file for each year of the register, and no other', () => {
     const files = readdirSync(path.join(COMMITTED, 'years')).sort()
     expect(files).toEqual(register.years.map((year) => `${String(year)}.json`).sort())
+  })
+
+  // What a page of sources shows under a step of a chain: the links between the two titles of the step. A chain
+  // naming a title by an id the links' file does not know would show a step without its proof.
+  it('hold the links, every step of a sheet’s chain between two titles the links name', () => {
+    const titles = new Set(links.titles.map(({ id }) => id))
+    const stepped = sheets.flatMap(({ chain }) =>
+      (chain ?? []).filter((path) => path.titles.length > 1).flatMap((path) => path.titles)
+    )
+    expect(links.links.length).toBeGreaterThan(0)
+    expect(stepped.filter(({ id }) => id === undefined || !titles.has(id))).toEqual([])
   })
 
   it('hold each sheet once', () => {
@@ -111,7 +125,7 @@ describe('the committed files of the export cut a file a year', { timeout: 120_0
 
   // GitHub warns past 50 MB and refuses a file past 100: the reason the single file was cut.
   it('are each under 25 MB', () => {
-    const names = ['register.json', 'sources.json', 'spans.json'].concat(
+    const names = ['register.json', 'sources.json', 'spans.json', 'links.json'].concat(
       register.years.map((year) => `years/${String(year)}.json`)
     )
     const megabytes = names.map((name) => statSync(path.join(COMMITTED, name)).size / 1e6)

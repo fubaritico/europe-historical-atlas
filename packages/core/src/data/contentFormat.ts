@@ -24,6 +24,7 @@ import { historicalDateSchema, historicalMomentSchema } from '../time/historical
 import { COMMUNITY_WEIGHTS } from './cityCommunity'
 import { CITY_IMPORTANCES } from './cityImportance'
 import { CHAIN_ENDS } from './hierarchyChain'
+import { LINK_NATURES } from './linkNature'
 import { NAME_LANGUAGES } from './periodName'
 import { SIEGE_ENGINES } from './siegeEngines'
 import { WIKIDATA_ID } from './wikidataId'
@@ -31,6 +32,7 @@ import { WIKIDATA_ID } from './wikidataId'
 import type { CommunityWeight } from './cityCommunity'
 import type { CityImportance } from './cityImportance'
 import type { ChainEnd } from './hierarchyChain'
+import type { LinkNature } from './linkNature'
 import type { NameForm } from './periodName'
 import type { SiegeEngine } from './siegeEngines'
 import type { HistoricalDate, HistoricalMoment } from '../time/historicalDate'
@@ -372,6 +374,11 @@ const testimonySchema: z.ZodMiniType<ContentTestimony> = z.discriminatedUnion('s
  * (CARTO-450, `data/territoryMatch`).
  */
 export interface ContentChainTitle {
+  /**
+   * The title's id in the CMS — what a link of the export names its vassal and its suzerain by (CMS-676), so a step of
+   * a chain is tied to the links, and the sources, that say it; absent from an export written before it.
+   */
+  id?: string
   /** The title's name, as the contribution writes it: « Mathias II — comté de Nantes, 1084–1103 ». */
   name: string
   /** The Wikidata id of the territory it holds — what a map's polity is compared by — or `null` when it has none. */
@@ -385,13 +392,101 @@ export interface ContentChainTitle {
   kind?: string
 }
 
-/** {@link ContentChainTitle}. */
-const chainTitleSchema: z.ZodMiniType<ContentChainTitle> = z.strictObject({
+/** What a chain's title and a link's title share: everything but the id, which a link's title always carries. */
+const titleFields = {
   name: z.string().check(z.minLength(1)),
   wikidata: wikidataId,
   territory: z.exactOptional(territoryNumber),
   kind: z.exactOptional(z.string().check(z.minLength(1))),
+}
+
+/** {@link ContentChainTitle}. */
+const chainTitleSchema: z.ZodMiniType<ContentChainTitle> = z.strictObject({
+  id: z.exactOptional(recordId),
+  ...titleFields,
 })
+
+/** A title a link of the export names: a chain's title, its id always written. */
+export type ContentLinkTitle = ContentChainTitle & {
+  /** The title's id in the CMS. */
+  id: string
+}
+
+/** {@link ContentLinkTitle}. */
+const linkTitleSchema: z.ZodMiniType<ContentLinkTitle> = z.strictObject({
+  id: recordId,
+  ...titleFields,
+})
+
+/** One source line of a hierarchical link: a source that says it, where, and in which words. */
+export interface ContentLinkLine {
+  /** The source, by its id in the register of sources. */
+  source: string
+  /** Where the source says it — a page, a column — or `null`. */
+  where: string | null
+  /** The source's own words, or `null` when none was copied. */
+  quotation: string | null
+  /** The name as the source writes the person or the land, or `null`. */
+  asWritten: string | null
+}
+
+/** {@link ContentLinkLine}. */
+const linkLineSchema: z.ZodMiniType<ContentLinkLine> = z.strictObject({
+  source: recordId,
+  where: z.nullable(z.string().check(z.minLength(1))),
+  quotation: z.nullable(z.string().check(z.minLength(1))),
+  asWritten: z.nullable(z.string().check(z.minLength(1))),
+})
+
+/**
+ * A hierarchical link as the base holds it (CMS-676): a title answering to another over a period, **with the sources
+ * that say it** — what a page of sources shows under a step of a city's chain. Every link is written, the homages the
+ * map does not follow too: its `nature` says which.
+ */
+export interface ContentLink {
+  /** The link's id in the CMS. */
+  id: string
+  /** The title that answers, by its id. */
+  vassal: string
+  /** The title it answers to, by its id — or `null` when a source states it answers to no one. */
+  suzerain: string | null
+  /** An effective subjection, which the chains follow, or a homage or tribute alone. */
+  nature: LinkNature
+  /** When it holds. */
+  date: HistoricalDate
+  /** What the sources say, one line a source — empty for a link entered before its source. */
+  lines: ContentLinkLine[]
+}
+
+/** {@link ContentLink}. */
+const linkSchema: z.ZodMiniType<ContentLink> = z.strictObject({
+  id: recordId,
+  vassal: recordId,
+  suzerain: z.nullable(recordId),
+  nature: z.enum(LINK_NATURES),
+  date: historicalDateSchema,
+  lines: z.array(linkLineSchema),
+})
+
+/** The hierarchical links of the base, and the titles they name (CMS-676). */
+export interface ContentHierarchy {
+  /** Every title a link names, by ascending id. */
+  titles: ContentLinkTitle[]
+  /** Every link, by ascending id. */
+  links: ContentLink[]
+}
+
+/** {@link ContentHierarchy}. */
+export const hierarchySchema: z.ZodMiniType<ContentHierarchy> = z.strictObject({
+  titles: z.array(linkTitleSchema),
+  links: z.array(linkSchema),
+})
+
+/** The titles the links name, as `links.json` lists them. */
+export const linkTitleListSchema: z.ZodMiniType<ContentLinkTitle[]> = z.array(linkTitleSchema)
+
+/** The links, as `links.json` lists them. */
+export const linkListSchema: z.ZodMiniType<ContentLink[]> = z.array(linkSchema)
 
 /** A territory of the CMS, as the Cartographer offers it to a polity of the map (CARTO-450). */
 export interface ContentTerritory {
@@ -557,6 +652,11 @@ export interface ContentFile {
    * sources. In neither single file: the atlas's is written without it.
    */
   sources?: RegisteredSource[]
+  /**
+   * The hierarchical links with their sources, and the titles they name (CMS-676) — what the export reads to write
+   * `links.json`. In neither single file, as the sources.
+   */
+  hierarchy?: ContentHierarchy
 }
 
 /**
@@ -577,4 +677,5 @@ export const contentFileSchema: z.ZodMiniType<ContentFile> = z.strictObject({
   cities: z.array(citySchema),
   territories: z.exactOptional(z.array(territorySchema)),
   sources: z.exactOptional(z.array(registeredSourceSchema)),
+  hierarchy: z.exactOptional(hierarchySchema),
 })

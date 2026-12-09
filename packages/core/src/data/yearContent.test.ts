@@ -6,6 +6,7 @@ import {
   YEAR_CONTENT_VERSION,
   joinSpans,
   joinYear,
+  parseContentLinks,
   parseContentRegister,
   parseContentSources,
   sheetsOfYear,
@@ -15,6 +16,7 @@ import {
 import type {
   ContentCity,
   ContentFile,
+  ContentHierarchy,
   ContentSource,
   ContentTestimony,
   RegisteredSource,
@@ -101,6 +103,33 @@ const EXPORT: ContentFile = {
   territories: [{ id: 7, name: 'Croatie', wikidata: 'Q224' }],
 }
 
+/** The count answering to the duke, read in Šišić; the duke's homage to the king, entered before its source. */
+const HIERARCHY: ContentHierarchy = {
+  titles: [
+    { id: '30', name: 'roi', wikidata: null },
+    { id: '10', name: 'comte', wikidata: null, territory: 7, kind: 'county' },
+    { id: '20', name: 'duc', wikidata: 'Q2' },
+  ],
+  links: [
+    {
+      id: '12',
+      vassal: '20',
+      suzerain: '30',
+      nature: 'homage',
+      date: between(1084, 1112),
+      lines: [],
+    },
+    {
+      id: '3',
+      vassal: '10',
+      suzerain: '20',
+      nature: 'effective',
+      date: instant(1100),
+      lines: [{ source: '12', where: 'p. 4', quotation: 'comes', asWritten: null }],
+    },
+  ],
+}
+
 /**
  * What a read throws, said as the kind of failure it is.
  * @param read - the read
@@ -145,6 +174,16 @@ describe('yearContent', () => {
       const sources = parseContentSources(throughJson(split.sources), 'sources.json')
       const read = split.years.map((year) => joinYear(throughJson(year), sources, 'a year'))
       expect(read).toEqual([[KNIN_1100, SPLIT_1100], [KNIN_1200]])
+    })
+
+    // CMS-676: the links with the sources that say them, in a file of their own.
+    it('writes the links and their titles by id, and reads them back', () => {
+      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+      expect(split.links.links.map(({ id }) => id)).toEqual(['3', '12'])
+      expect(split.links.titles.map(({ id }) => id)).toEqual(['10', '20', '30'])
+      expect(parseContentLinks(throughJson(split.links), split.sources, 'links.json')).toEqual(
+        split.links
+      )
     })
 
     it('reads the register back', () => {
@@ -203,6 +242,13 @@ describe('yearContent', () => {
       expect(joinYear(throughJson(split.years[0]), sources, 'y')).toEqual([KNIN_1100, SPLIT_1100])
     })
 
+    it('reads a link a source says answers to no one', () => {
+      const sovereign = { ...HIERARCHY.links[0], suzerain: null }
+      const file = { version: YEAR_CONTENT_VERSION, titles: HIERARCHY.titles, links: [sovereign] }
+      const { sources } = splitContent(EXPORT)
+      expect(parseContentLinks(file, sources, 'links.json').links[0]?.suzerain).toBeNull()
+    })
+
     it('reads an export without territories as a register with none', () => {
       const { territories: _none, ...bare } = EXPORT
       expect(splitContent(bare).register.territories).toEqual([])
@@ -219,6 +265,35 @@ describe('yearContent', () => {
       expect(refusal(() => joinYear(throughJson(year), sources, 'years/1100.json'))).toBe('asset')
     })
 
+    it('refuses a link naming a title the file lacks, naming the link and the title', () => {
+      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+      const file = { ...split.links, titles: split.links.titles.slice(0, 2) }
+      const read = () => parseContentLinks(throughJson(file), split.sources, 'links.json')
+      expect(read).toThrow(/links\.json.*link "12".*title "30".*the file lacks/)
+      expect(refusal(read)).toBe('asset')
+    })
+
+    it('refuses a link naming a vassal the file lacks', () => {
+      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+      const file = { ...split.links, titles: split.links.titles.slice(1) }
+      const read = () => parseContentLinks(throughJson(file), split.sources, 'links.json')
+      expect(read).toThrow(/link "3".*title "10".*the file lacks/)
+    })
+
+    it('refuses a link whose line names a source the sources lack, naming the link and the id', () => {
+      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+      const sources = { version: YEAR_CONTENT_VERSION, sources: [bare(BURINGH)] }
+      const read = () => parseContentLinks(throughJson(split.links), sources, 'links.json')
+      expect(read).toThrow(/link "3".*source "12".*sources\.json lacks/)
+      expect(refusal(read)).toBe('asset')
+    })
+
+    it('refuses a link of a nature the format does not know', () => {
+      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+      const file = { ...split.links, links: [{ ...split.links.links[0], nature: 'alliance' }] }
+      expect(refusal(() => parseContentLinks(file, split.sources, 'links.json'))).toBe('asset')
+    })
+
     it('refuses a file of another version', () => {
       const split = splitContent(EXPORT)
       expect(refusal(() => parseContentRegister({ ...split.register, version: 10 }, 'r'))).toBe(
@@ -230,6 +305,9 @@ describe('yearContent', () => {
       expect(refusal(() => joinYear({ ...split.years[0], version: 10 }, split.sources, 'y'))).toBe(
         'asset'
       )
+      expect(
+        refusal(() => parseContentLinks({ ...split.links, version: 12 }, split.sources, 'l'))
+      ).toBe('asset')
     })
 
     // The envelope reads the sources' ids only: the sheet's own fields are checked once joined, by the sheets' schema.
@@ -248,6 +326,7 @@ describe('yearContent', () => {
       expect(refusal(() => joinYear(null, sources, 'y'))).toBe('asset')
       expect(refusal(() => parseContentRegister('register', 'r'))).toBe('asset')
       expect(refusal(() => parseContentSources([], 's'))).toBe('asset')
+      expect(refusal(() => parseContentLinks(null, sources, 'l'))).toBe('asset')
     })
   })
 
@@ -256,6 +335,12 @@ describe('yearContent', () => {
       const split = splitContent({ ...EXPORT, cities: [] })
       expect([split.register.years, split.sources.sources, split.years]).toEqual([[], [], []])
       expect(joinSpans(throughJson(split.spans), split.sources, 'spans.json')).toEqual([])
+    })
+
+    it('writes no link and no title for an export that carries none', () => {
+      const { links, sources } = splitContent(EXPORT)
+      expect([links.titles, links.links]).toEqual([[], []])
+      expect(parseContentLinks(throughJson(links), sources, 'links.json')).toEqual(links)
     })
 
     it('reads a year with no sheet', () => {
