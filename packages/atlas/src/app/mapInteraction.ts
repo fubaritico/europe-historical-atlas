@@ -35,11 +35,13 @@ const CLICK_SETTLE_MS = 250
 
 /**
  * Two taps closer than this in time are a double tap (ATLAS-649, the dev, 2026-12-06: on his iPhone, a double tap did
- * not fly in). Safari on a phone sends two `click`s, each of `detail` 1, and no `dblclick`. **The single click's wait
- * itself** (review QUAL-002): a longer window would let a second tap find the first already applied — a selection
- * said, then a flight. Hammer.js waits 300 ms, from memory.
+ * not fly in). A phone's second tap may come as a `click` of `detail` 1 or 2, with a `dblclick` or none. **It is also
+ * how long a finger's single tap waits before it recentres** (review QUAL-002): a window longer than that wait would let
+ * a second tap find the first already applied — a selection said, then a flight. 300 ms, Hammer.js's, from memory
+ * (ATLAS-667, the dev, 2026-12-09: a double tap recentred the map as a single tap did, at 250); a mouse's click keeps
+ * {@link CLICK_SETTLE_MS}, its double-click being named by the browser.
  */
-export const DOUBLE_TAP_MS = CLICK_SETTLE_MS
+export const DOUBLE_TAP_MS = 300
 
 /** Two taps farther apart than this, in CSS pixels, are two single taps — a finger is not a cursor. */
 export const DOUBLE_TAP_PX = 24
@@ -79,7 +81,7 @@ export interface MapInteractionDeps {
    * hand-written copy of the signatures would be free to drift from them, and nothing would fail until
    * runtime. It also lets a test hand over a stand-in with no cast.
    */
-  controls: Pick<MapControls, 'focusOn' | 'panTo' | 'exitFocus' | 'pointerDragged'>
+  controls: Pick<MapControls, 'focusOn' | 'panTo' | 'exitFocus' | 'pointerDragged' | 'pointerTouch'>
   /**
    * Where keyboard input is read from.
    *
@@ -135,8 +137,9 @@ interface ClickSettler {
   /**
    * Wait, then apply a click — dropping one still waiting.
    * @param hit - what the click landed on
+   * @param waitMs - how long to wait, the settler's own wait when not given — a finger's tap waits longer
    */
-  settle: (hit: SurfaceHit | null) => void
+  settle: (hit: SurfaceHit | null, waitMs?: number) => void
   /** Drop the click still waiting, if any. */
   cancel: () => void
 }
@@ -155,12 +158,12 @@ function createClickSettler(deps: MapInteractionDeps, settleMs: number): ClickSe
     pending = null
   }
   return {
-    settle: (hit) => {
+    settle: (hit, waitMs = settleMs) => {
       cancel()
       pending = setTimeout(() => {
         pending = null
         applyClick(deps, hit)
-      }, settleMs)
+      }, waitMs)
     },
     cancel,
   }
@@ -195,13 +198,15 @@ export function createMapInteraction(deps: MapInteractionDeps): MapInteraction {
   let doubledAt = Number.NEGATIVE_INFINITY
   const onClick = (event: Event): void => {
     const me = event as MouseEvent
-    // The second press of a double-click. The `dblclick` that follows speaks for both of them.
-    if (me.detail > 1) return
+    // A finger's tap, told by the press the controls saw — a phone's second tap may or may not be named (ATLAS-667).
+    const touch = deps.controls.pointerTouch
+    // The second press of a mouse's double-click. The `dblclick` that follows speaks for both of them.
+    if (me.detail > 1 && !touch) return
     // The browser sends a `click` at the end of a drag-pan too, and acting on it would answer every
     // release of the map with a flight nobody asked for. The controls own that distinction.
     if (deps.controls.pointerDragged) return
-    // A phone's double tap: two clicks of `detail` 1, no `dblclick` (ATLAS-649). A mouse's second click has a
-    // `detail` of 2 and never comes this far.
+    // A phone's double tap: two clicks, of `detail` 1 or 2, a `dblclick` or none (ATLAS-649, ATLAS-667). A mouse's
+    // second click has a `detail` of 2 and never comes this far.
     const tap = { at: me.timeStamp, x: me.clientX, y: me.clientY }
     const second = isSecondTap(lastTap, tap)
     lastTap = second ? null : tap
@@ -211,7 +216,8 @@ export function createMapInteraction(deps: MapInteractionDeps): MapInteraction {
       return
     }
     // Pick now, while the pointer is where it was clicked, and act only once the wait is over.
-    settler.settle(hitOf(deps, me))
+    // A finger waits for its second tap as long as a double tap may take; a mouse, its own settle.
+    settler.settle(hitOf(deps, me), touch ? DOUBLE_TAP_MS : undefined)
   }
   const onDoubleClick = (event: Event): void => {
     // Already flown in by the double tap it ends.

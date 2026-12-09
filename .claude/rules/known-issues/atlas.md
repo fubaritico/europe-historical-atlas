@@ -48,7 +48,8 @@ target.z)` would be coherent with the navigation that already exists.
   given a meaning (`panTo`), so every release of a drag-pan would have been answered by a 1400 ms
   flight with a full pull-out and dive.
   The fix is `MapControls.pointerDragged`, decided **once, where the drag lives**, from the pixel path
-  walked during the press against a 4 px tolerance. **Do not let a second module decide it again**: a
+  walked during the press against a 4 px tolerance — **10 px for a finger** since 2026-12-09 (ATLAS-667: a double tap
+  recentred as a single tap; `TOUCH_TOLERANCE_PX`, the press's `pointerType` kept as `pointerTouch`). **Do not let a second module decide it again**: a
   threshold in the gestures and a threshold in the controls would disagree about a slightly imprecise
   click, and no test could see the disagreement because it would live in two places. Note the
   tolerance also fixes something that predated it — `mapControls` treated _any_ movement during a

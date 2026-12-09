@@ -120,6 +120,11 @@ export interface ControlsState {
    * with this one about a slightly imprecise click, and nothing would fail.
    */
   pointerDragged: boolean
+  /**
+   * Whether the press that just ended was a finger's (`pointerType` « touch ») — a finger is held to a wider tolerance
+   * than a mouse, and its two taps make the double tap a phone never names (ATLAS-667).
+   */
+  pointerTouch: boolean
   /** Which pan keys are held. */
   pressed: Set<string>
   /** Whether the map is being dragged. */
@@ -275,6 +280,7 @@ export function createControlsState(
     dragMovedZ: 0,
     pointerTravel: 0,
     pointerDragged: false,
+    pointerTouch: false,
     pressed: new Set<string>(),
     dragging: false,
     lastX: 0,

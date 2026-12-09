@@ -22,6 +22,14 @@ import type { PinchListeners } from './mapControlsPinch'
  */
 const DRAG_CLICK_TOLERANCE_PX = 4
 
+/**
+ * The same tolerance for a finger, in CSS pixels (ATLAS-667, the dev, 2026-12-09: a double tap recentred the map as a
+ * single tap did). A fingertip lands and lifts wider than a mouse moves, and at 4 px the second tap of a double tap read
+ * as a drag — a suspect, not measured on his phone. Ten is a phone's usual « touch slop » (Android's is 8 dp), from
+ * memory.
+ */
+const TOUCH_TOLERANCE_PX = 10
+
 /** Keys that pan the map (arrow keys). Held keys accumulate a continuous pan. */
 const PAN_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
@@ -109,6 +117,7 @@ function createPointerListeners(
       // Reset before the early return, so a press that cannot drag still reports itself as a click.
       state.pointerTravel = 0
       state.pointerDragged = false
+      state.pointerTouch = pe.pointerType === 'touch'
       if (!state.opts.enableDrag || pe.button !== 0) return
       // A left press starts a drag: stop any flight and remember where the pointer was.
       interrupt(state)
@@ -141,7 +150,8 @@ function createPointerListeners(
       // A finger lifted while another stays down: the drag goes on from it (`mapControlsPinch`).
       if (pinch.up(e as PointerEvent)) return
       // Settled before the `click` the browser is about to send, which is what lets the gestures ask.
-      state.pointerDragged = state.pointerTravel > DRAG_CLICK_TOLERANCE_PX
+      const tolerance = state.pointerTouch ? TOUCH_TOLERANCE_PX : DRAG_CLICK_TOLERANCE_PX
+      state.pointerDragged = state.pointerTravel > tolerance
       state.dragging = false
     },
   }

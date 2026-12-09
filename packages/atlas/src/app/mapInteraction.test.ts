@@ -27,6 +27,7 @@ type FakeControls = MapInteractionDeps['controls'] & {
   panTo: Mock<(x: number, z: number) => void>
   exitFocus: Mock<() => boolean>
   pointerDragged: boolean
+  pointerTouch: boolean
 }
 
 /**
@@ -34,12 +35,15 @@ type FakeControls = MapInteractionDeps['controls'] & {
  * @param over - what to vary: whether there is a focus to leave, and whether a drag just ended
  * @returns the stand-in controls
  */
-function fakeControls(over: { wasFocused?: boolean; pointerDragged?: boolean } = {}): FakeControls {
+function fakeControls(
+  over: { wasFocused?: boolean; pointerDragged?: boolean; pointerTouch?: boolean } = {}
+): FakeControls {
   return {
     focusOn: vi.fn<(x: number, z: number) => void>(),
     panTo: vi.fn<(x: number, z: number) => void>(),
     exitFocus: vi.fn<() => boolean>(() => over.wasFocused ?? true),
     pointerDragged: over.pointerDragged ?? false,
+    pointerTouch: over.pointerTouch ?? false,
   }
 }
 
@@ -63,6 +67,7 @@ function mount(
     onSelect?: (h: SurfaceHit | null) => void
     wasFocused?: boolean
     pointerDragged?: boolean
+    pointerTouch?: boolean
   } = {}
 ) {
   const element = document.createElement('canvas')
@@ -70,6 +75,7 @@ function mount(
   const controls = fakeControls({
     ...(over.wasFocused === undefined ? {} : { wasFocused: over.wasFocused }),
     ...(over.pointerDragged === undefined ? {} : { pointerDragged: over.pointerDragged }),
+    ...(over.pointerTouch === undefined ? {} : { pointerTouch: over.pointerTouch }),
   })
   const picker = fakePicker(over.hit === undefined ? HIT : over.hit)
   const keyTarget = new EventTarget()
@@ -95,9 +101,10 @@ function fire(element: HTMLElement, type: string, detail = 1, clientX = 100): vo
  * @param at - its `timeStamp`, in ms
  * @param clientX - where, across
  * @param type - `click`, or the `dblclick` a browser may add
+ * @param detail - the click's count, 1 unless a browser names the second tap
  */
-function tap(element: HTMLElement, at: number, clientX = 100, type = 'click'): void {
-  const event = new MouseEvent(type, { clientX, clientY: 80, detail: 1, bubbles: true })
+function tap(element: HTMLElement, at: number, clientX = 100, type = 'click', detail = 1): void {
+  const event = new MouseEvent(type, { clientX, clientY: 80, detail, bubbles: true })
   Object.defineProperty(event, 'timeStamp', { value: at })
   element.dispatchEvent(event)
 }
@@ -245,6 +252,28 @@ describe('createMapInteraction', () => {
       tap(element, 2100, 100 + DOUBLE_TAP_PX * 2)
       vi.advanceTimersByTime(SETTLE * 2)
       expect(controls.focusOn).not.toHaveBeenCalled()
+    })
+
+    // ATLAS-667, the dev, 2026-12-09: on his phone a double tap recentred the map, as a single tap does.
+    it('flies in on a finger’s double tap whose second click is named, with no dblclick after it', () => {
+      const { element, controls } = mount({ pointerTouch: true })
+      tap(element, 1000)
+      tap(element, 1100, 100, 'click', 2)
+      vi.advanceTimersByTime(DOUBLE_TAP_MS * 2)
+      expect([controls.focusOn.mock.calls.length, controls.panTo.mock.calls.length]).toEqual([1, 0])
+    })
+
+    it('holds a finger’s single tap as long as a double tap may take, a mouse’s click only its own wait', () => {
+      const finger = mount({ pointerTouch: true })
+      tap(finger.element, 1000)
+      vi.advanceTimersByTime(DOUBLE_TAP_MS - 1)
+      expect(finger.controls.panTo).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(1)
+      expect(finger.controls.panTo).toHaveBeenCalledTimes(1)
+      const mouse = mount()
+      fire(mouse.element, 'click', 1)
+      vi.advanceTimersByTime(SETTLE)
+      expect(mouse.controls.panTo).toHaveBeenCalledTimes(1)
     })
 
     // A third tap right after a double tap starts again: it is not the second of another pair.
@@ -421,6 +450,28 @@ describe('createMapInteraction over the real controls', () => {
       fire(element, 'click')
       vi.advanceTimersByTime(SETTLE)
       expect(controls.flying).toBe(true)
+      interaction.dispose()
+      controls.dispose()
+    })
+    // ATLAS-667: the controls tell a finger's press, and its wobble, to the clicks that follow (review QUAL-003).
+    it('flies into the focus on a finger’s double tap that wobbled 8 px, its second click named', () => {
+      const { element, controls, interaction } = compose()
+      const fingerPress = (): void => {
+        const down = new MouseEvent('pointerdown', { clientX: 100, clientY: 80, bubbles: true })
+        Object.defineProperty(down, 'pointerType', { value: 'touch' })
+        element.dispatchEvent(down)
+        window.dispatchEvent(
+          new MouseEvent('pointermove', { clientX: 108, clientY: 80, bubbles: true })
+        )
+        window.dispatchEvent(
+          new MouseEvent('pointerup', { clientX: 108, clientY: 80, bubbles: true })
+        )
+      }
+      fingerPress()
+      tap(element, 1000, 108)
+      fingerPress()
+      tap(element, 1150, 108, 'click', 2)
+      expect(controls.focused).toBe(true)
       interaction.dispose()
       controls.dispose()
     })

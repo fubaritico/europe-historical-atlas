@@ -607,6 +607,19 @@ describe('MapControls pointerDragged', () => {
       expect(controls.pointerDragged).toBe(false)
     })
 
+    // ATLAS-667, the dev, 2026-12-09: a double tap recentred the map as a single tap did.
+    it('holds a finger to a wider tolerance than a mouse: 8 px is a tap for one, a drag for the other', () => {
+      const { controls, dom } = setup()
+      const down = makeMouse('pointerdown', 100, 100)
+      Object.defineProperty(down, 'pointerType', { value: 'touch' })
+      dom.dispatchEvent(down)
+      window.dispatchEvent(makeMouse('pointermove', 108, 100))
+      window.dispatchEvent(makeMouse('pointerup', 108, 100))
+      expect([controls.pointerTouch, controls.pointerDragged]).toEqual([true, false])
+      press(dom, 100, 108)
+      expect([controls.pointerTouch, controls.pointerDragged]).toEqual([false, true])
+    })
+
     it('measures the path walked, not the distance between the ends', () => {
       // Out and back is a drag, even though it finishes where it started.
       const { controls, dom } = setup()
