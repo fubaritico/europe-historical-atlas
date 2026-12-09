@@ -24,9 +24,8 @@ travaille seul** (la nuit, en remote) — **le 09/12 à 21 h 20 il relance la se
 messages courts. **Avec l'historien** : on se prévient avant chaque commit, et on commite par
 `git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : `3b1987a4`, `490b6dfc`, `111ca68e`,
 `ff9ae9ca`, `4d3bca44`, `763b372d`, `69137363`, `911945a3` et les deux de l'historien avant eux. **Le Mac est en Node
-24.24.0**. **À valider par lui** : ATLAS-646 (Safari : plus de rectangle autour du nom du siècle après un clic, le
-contour visible au clavier) ; les cinq de l'historien (CARTO-582, 583, 585, 586, 587) sont passés en « Fait » par lui
-le 09/12. **En cours, à moi** : CMS-676,
+24.24.0**. **À valider par lui** : plus rien — ATLAS-646 (Safari) et les cinq de l'historien (CARTO-582, 583, 585, 586, 587)
+sont en « Fait », validés par lui le 09/12. **En cours, à moi** : CMS-676,
 ATLAS-598 (il manque la revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite),
 ATLAS-615 ; ATLAS-461 est son chantier des variantes du cadre. **À reprendre avec lui, réglage par réglage** :
 CARTO-690 (une surcharge est un style complet et autonome, « ce n'est pas une CSS » ; les tirets à régler ou à
