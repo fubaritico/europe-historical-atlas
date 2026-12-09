@@ -11,19 +11,21 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (09/12, 21 h 10)** — **CMS-676, en cours** (son dernier commentaire dit tout) : l'export est
-coupé par année et le registre des sources est complet (format 12). **Il reste deux choses** : (1) le pays et la région
-d'aujourd'hui de chaque lieu — la base n'a que les coordonnées, il faut un fond de frontières actuelles ; je recommande
-Natural Earth (domaine public), calculé à l'export, **à lui en parler avant** ; regarder d'abord
-`/Volumes/Acer/atlas-historien/outils/geodata/` (`naturalearth`, `geoboundaries`) ; (2) les liens de suzeraineté avec
-leurs sources (`HierarchyLinks.ts`, ses lignes de source), sans décision à prendre. Chaque changement de format demande
-à l'historien de relancer l'export **avant** mon commit (le test relit les fichiers commités). Puis CORE-677, l'index
+**▶ LE CODEUR REPREND ICI (09/12, 22 h 10)** — **CMS-676 : plus rien à coder** (son dernier commentaire dit tout) :
+les maillons sont exportés avec leurs sources (`links.json`, format 13, `2975c70f` ; l'export de l'historien
+`401d3c01`). **Le pays et la région d'aujourd'hui sont abandonnés** (sa décision, 09/12 au soir : les pages Sources
+rangent une ville par la chaîne de son époque — souverain, vassal direct, villes ; pas de Natural Earth) ; `s18` et
+`sources-pages.md` réécrits. **À lui faire lire avant CORE-677**, mes choix dans le scénario réécrit : une chaîne qui
+s'arrête sans souverain rangée sous son dernier titre, dans « on ne sait pas de qui ils relèvent » (environ 500 villes
+par année) ; une ville à deux lectures rangée sous celle que la carte montre ; une ville sans détenteur dans une liste
+à part (649 en 1200). **Sa décision attendue** : un maillon cassé arrête l'export en le nommant (mon choix, pris seul ;
+il bloquerait aussi les alertes de villes du Cartographe) ou est écarté avec un avertissement. Chaque changement de
+format demande à l'historien de relancer l'export **avant** mon commit (le test relit les fichiers commités). Puis CORE-677, l'index
 d'une année. **Sa règle pour toute l'épique** (ATLAS-617) : du texte n'attend jamais — chargement progressif, affiché
 à mesure, ni attente ni squelette ; CARTO-693 pour le panneau Villes. **On travaille ensemble sauf s'il dit que je
 travaille seul** (la nuit, en remote) — **le 09/12 à 21 h 20 il relance la session en remote** : semi-autonomie,
 messages courts. **Avec l'historien** : on se prévient avant chaque commit, et on commite par
-`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : `3b1987a4`, `490b6dfc`, `111ca68e`,
-`ff9ae9ca`, `4d3bca44`, `763b372d`, `69137363`, `911945a3` et les deux de l'historien avant eux. **Le Mac est en Node
+`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : tout depuis `e5f6dfac` (seize commits, dont `401d3c01` et `2975c70f`). **Le Mac est en Node
 24.24.0**. **À valider par lui** : plus rien — ATLAS-646 (Safari) et les cinq de l'historien (CARTO-582, 583, 585, 586, 587)
 sont en « Fait », validés par lui le 09/12. **En cours, à moi** : CMS-676,
 ATLAS-598 (il manque la revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite),
@@ -74,7 +76,7 @@ donnée du CMS ; je lui demande une pause avant une migration ou une relance du 
 
 **Le CMS** : les migrations (`packages/cms/README.md`) ; **relire chaque `down` généré** (il a reconstruit une table pour
 une simple colonne le 15/11) ; jamais de DROP TABLE, sauf une table enfant de traductions que rien ne référence (`known-issues/cms.md`) ; prouver sur une copie (`sqlite3 ".backup"`, `DATABASE_URL=file:…`).
-Le format de l'export : **version 10** pour `atlas.json`, **version 12** pour les fichiers par année (CMS-676).
+Le format de l'export : **version 10** pour `atlas.json`, **version 13** pour les fichiers par année (CMS-676).
 
 **Sa règle, la nuit du 12/11 : la liberté de manipulation** (mémoire `freedom-of-handling`) — un geste n'est jamais bloqué
 par une règle qu'il n'a pas demandée ; **l'outil choisi reste choisi**. Quand un geste échoue : le refaire dans mon
