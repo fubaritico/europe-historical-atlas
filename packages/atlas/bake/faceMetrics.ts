@@ -36,10 +36,10 @@ export function faceMeasure(
         console.warn(
           `[atlas] the names’ face has no « ${character} »: the build measures it as a missing glyph`
         )
-      // A glyph with no ink — the space — has an empty box, which fontkit writes as infinities; the canvas measures
-      // such a letter's ink as reaching nowhere, 0 either side.
+      // A glyph with no ink — the space — has an empty box, which fontkit 2 wrote as infinities and fontkit 3 writes as
+      // zeros; the canvas measures such a letter's ink as reaching nowhere, 0 either side.
       const { minY, maxY } = glyph.bbox
-      const inked = Number.isFinite(minY) && Number.isFinite(maxY)
+      const inked = Number.isFinite(minY) && Number.isFinite(maxY) && maxY > minY
       measured[character] = {
         advance: glyph.advanceWidth / font.unitsPerEm,
         ascent: inked ? maxY / font.unitsPerEm : 0,

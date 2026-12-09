@@ -39,7 +39,7 @@ catalog:
   sharp: 0.35.6
 
   # Fonts — the atlas's build reads the names' face to place them ahead of the visit (ATLAS-333); never shipped
-  fontkit: ^2.0.4
+  fontkit: ^3.0.0
   '@types/fontkit': ^2.0.9
   # The atlas's interface, lot B (ATLAS-519): self-hosted, all three under the OFL-1.1 (read from the registry, 24/11)
   '@fontsource/cinzel': ^5.3.1
@@ -94,7 +94,7 @@ catalog:
   # Testing
   vitest: ^5.1.2
   '@vitest/coverage-v8': ^5.1.2
-  jsdom: ^30.0.1
+  jsdom: ^31.0.1
   '@testing-library/dom': ^10.4.2
   '@testing-library/react': ^16.3.3
   '@testing-library/user-event': ^14.6.14
