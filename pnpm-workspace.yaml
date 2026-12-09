@@ -16,9 +16,9 @@ catalog:
   # Runs a TypeScript script of the repository — the atlas's tab icon written from core (REPO-415).
   tsx: ^4.23.15
   # React
-  react: ^19.3.0
-  react-dom: ^19.3.0
-  '@types/react': ^19.3.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
 
   # State
@@ -36,15 +36,15 @@ catalog:
 
   # Images — the atlas's loading screen's pictures, made in three widths and two formats ahead of the visit (ATLAS-523);
   # never shipped. The version the CMS's Payload already installs.
-  sharp: 0.35.5
+  sharp: 0.35.6
 
   # Fonts — the atlas's build reads the names' face to place them ahead of the visit (ATLAS-333); never shipped
   fontkit: ^2.0.4
   '@types/fontkit': ^2.0.9
   # The atlas's interface, lot B (ATLAS-519): self-hosted, all three under the OFL-1.1 (read from the registry, 24/11)
-  '@fontsource/cinzel': ^5.3.0
-  '@fontsource/eb-garamond': ^5.3.0
-  '@fontsource/im-fell-english': ^5.3.0
+  '@fontsource/cinzel': ^5.3.1
+  '@fontsource/eb-garamond': ^5.3.1
+  '@fontsource/im-fell-english': ^5.3.1
 
   # Design system — fubaritico-ds, from GitHub Packages; the atlas, the Cartographer and the CMS on one version
   '@fubaritico/behaviors': ^0.12.0
@@ -75,9 +75,9 @@ catalog:
   '@eslint/js': ^9.39.5
   typescript-eslint: ^8.75.0
   globals: ^17.15.0
-  prettier: ^3.9.6
-  eslint-config-prettier: ^10.1.8
-  eslint-plugin-prettier: ^5.5.6
+  prettier: ^3.10.2
+  eslint-config-prettier: ^10.2.0
+  eslint-plugin-prettier: ^5.5.7
   eslint-plugin-import: ^2.32.0
   # Held to 65.0 (the tilde): 65.7 counts every function inside an exported object as public, so require-jsdoc
   # asked a comment of each story's `render` and each port's `load` (50, measured 2026-12-09) — not the rule's intent,
@@ -86,9 +86,9 @@ catalog:
   eslint-plugin-react: ^7.37.5
   eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-jsx-a11y: ^6.10.2
-  eslint-plugin-react-refresh: ^0.5.7
+  eslint-plugin-react-refresh: ^0.5.8
   # Writing lint rules — the types of the tree and of a rule's context
-  '@types/estree': ^1.0.9
+  '@types/estree': ^1.0.11
   '@typescript-eslint/utils': ^8.75.0
 
   # Testing
@@ -97,7 +97,7 @@ catalog:
   jsdom: ^30.0.1
   '@testing-library/dom': ^10.4.2
   '@testing-library/react': ^16.3.3
-  '@testing-library/user-event': ^14.6.7
+  '@testing-library/user-event': ^14.6.14
 
   # 3D
   three: ^0.186.0
@@ -111,7 +111,7 @@ catalog:
   polygon-clipping: ^0.15.7
 
   # Task orchestration
-  turbo: ^2.11.6
+  turbo: ^2.11.14
 
   # Commits and hooks
   '@commitlint/cli': ^21.3.0
