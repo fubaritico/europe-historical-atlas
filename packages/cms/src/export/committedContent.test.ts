@@ -8,10 +8,17 @@ import {
   CONTENT_FORMAT_VERSION,
   contentFileSchema,
 } from '@europe-historical-atlas/core/data/contentFormat'
+import {
+  joinSpans,
+  joinYear,
+  sheetsOfYear,
+  splitContent,
+} from '@europe-historical-atlas/core/data/yearContent'
+import { dateCoversYear } from '@europe-historical-atlas/core/time/dateOverlap'
 
-import { contentFiles } from './contentFiles'
+import { contentFiles, contentText } from './contentFiles'
 
-/** The folder the export's two files are committed in — where `run.ts` writes them. */
+/** The folder the export's files are committed in — where `run.ts` writes them. */
 const COMMITTED = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../../atlas/public/content'
@@ -57,5 +64,37 @@ describe('the two committed files', { timeout: 30_000 }, () => {
   it('leave in the atlas’s file only cities ticked « show in the atlas »', () => {
     const atlas = contentFileSchema.parse(committed('atlas.json'))
     expect(atlas.cities.every(({ showInAtlas }) => showInAtlas)).toBe(true)
+  })
+})
+
+// CMS-676: the same export cut a file a year. Proved on the committed single file, cut here in memory, while it is
+// still written: nothing a reader of a year had is lost, and no file comes near what GitHub refuses (100 MB). **Not yet
+// a guard of the committed cut files**: once they are committed, this reads them from the disk instead (review
+// ARCH-001 · QUAL-002 of 2026-12-09).
+describe('the committed export, cut a file a year', { timeout: 120_000 }, () => {
+  const whole = contentFileSchema.parse(committed('cartographer.json'))
+  const split = splitContent(whole)
+
+  it('gives back each year’s sheets as the single file holds them', () => {
+    const spans = joinSpans(JSON.parse(contentText(split.spans)), split.sources, 'spans.json')
+    for (const year of split.years) {
+      const read = joinYear(JSON.parse(contentText(year)), split.sources, String(year.year))
+      expect(sheetsOfYear(read, spans, year.year)).toEqual(
+        whole.cities.filter(({ date }) => dateCoversYear(date, year.year))
+      )
+    }
+  })
+
+  it('leaves no sheet out of the years’ files', () => {
+    const files = [...split.years, split.spans]
+    const filed = new Set(files.flatMap(({ cities }) => cities.map(({ id }) => id)))
+    expect(filed.size).toBe(whole.cities.length)
+  })
+
+  it('writes no file over 25 MB', () => {
+    const megabytes = [split.register, split.sources, split.spans, ...split.years].map(
+      (file) => Buffer.byteLength(contentText(file)) / 1e6
+    )
+    expect(Math.max(...megabytes)).toBeLessThan(25)
   })
 })

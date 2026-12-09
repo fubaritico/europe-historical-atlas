@@ -171,7 +171,7 @@ export interface ContentSource {
 }
 
 /** {@link ContentSource}. */
-const sourceSchema: z.ZodMiniType<ContentSource> = z.strictObject({
+export const sourceSchema: z.ZodMiniType<ContentSource> = z.strictObject({
   id: recordId,
   title: z.string().check(z.minLength(1)),
   author: z.nullable(z.string().check(z.minLength(1))),
@@ -372,7 +372,7 @@ const territorySchema: z.ZodMiniType<ContentTerritory> = z.strictObject({
 })
 
 /** A list of the CMS's territories. */
-const territoryListSchema = z.array(territorySchema)
+export const territoryListSchema: z.ZodMiniType<ContentTerritory[]> = z.array(territorySchema)
 
 /**
  * The CMS's territories in a value read from outside — the Cartographer's live reading of the CMS (CARTO-568), held in
@@ -475,6 +475,9 @@ const citySchema: z.ZodMiniType<ContentCity> = z.strictObject({
   communities: z.array(communitySchema),
   showInAtlas: z.boolean(),
 })
+
+/** A list of city sheets, each read whole — what a year's file holds once its sources are written back in (CMS-676). */
+export const cityListSchema: z.ZodMiniType<ContentCity[]> = z.array(citySchema)
 
 /**
  * The contribution's export — its events and its cities at a date. Written twice, one file per reader (CMS-223):

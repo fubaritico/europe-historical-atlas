@@ -1,0 +1,235 @@
+import { describe, expect, it } from 'vitest'
+
+import { isAssetError } from './assetError'
+import { CONTENT_FORMAT_VERSION } from './contentFormat'
+import {
+  YEAR_CONTENT_VERSION,
+  joinSpans,
+  joinYear,
+  parseContentRegister,
+  parseContentSources,
+  sheetsOfYear,
+  splitContent,
+} from './yearContent'
+
+import type { ContentCity, ContentFile, ContentSource, ContentTestimony } from './contentFormat'
+import type { HistoricalDate } from '../time/historicalDate'
+
+const BURINGH: ContentSource = {
+  id: '4',
+  title: 'Buringh 2021',
+  author: 'Eltjo Buringh',
+  url: null,
+}
+const SISIC: ContentSource = { id: '12', title: 'Povijest Hrvata', author: 'Šišić', url: null }
+const ANNALS: ContentSource = { id: 'annals', title: 'Annales', author: null, url: null }
+
+const instant = (year: number): HistoricalDate => ({
+  kind: 'instant',
+  at: { year, month: null, day: null, calendar: null, circa: false, margin: null },
+})
+
+const between = (from: number, to: number): HistoricalDate => ({
+  kind: 'interval',
+  from: { year: from, month: null, day: null, calendar: null, circa: false, margin: null },
+  to: { year: to, month: null, day: null, calendar: null, circa: false, margin: null },
+})
+
+const population = (source: ContentSource, count: number): ContentTestimony => ({
+  source,
+  where: 'p. 12',
+  quotation: null,
+  subject: 'population',
+  population: count,
+})
+
+const held = (source: ContentSource, name: string): ContentTestimony => ({
+  source,
+  where: null,
+  quotation: 'regnum Croatiae',
+  subject: 'holder',
+  holder: { name, wikidata: null },
+  byDistrict: true,
+})
+
+const city = (id: string, date: HistoricalDate, testimonies: ContentTestimony[]): ContentCity => ({
+  id,
+  place: {
+    id: `p${id}`,
+    name: { fr: `Ville ${id}`, en: null },
+    lon: 16.2,
+    lat: 44.04,
+    wikidata: null,
+    existsFrom: null,
+    existsTo: null,
+  },
+  periodName: null,
+  date,
+  importance: 'capital',
+  reasons: [],
+  testimonies,
+  holder: null,
+  chain: null,
+  communities: [],
+  showInAtlas: false,
+})
+
+const KNIN_1100 = city('1', instant(1100), [held(SISIC, 'Croatie'), population(BURINGH, 2000)])
+const SPLIT_1100 = city('2', instant(1100), [held(SISIC, 'Venise')])
+const KNIN_1200 = city('3', instant(1200), [population(BURINGH, 2500)])
+
+const EXPORT: ContentFile = {
+  version: CONTENT_FORMAT_VERSION,
+  events: [],
+  cities: [KNIN_1100, KNIN_1200, SPLIT_1100],
+  territories: [{ id: 7, name: 'Croatie', wikidata: 'Q224' }],
+}
+
+/**
+ * What a read throws, said as the kind of failure it is.
+ * @param read - the read
+ * @returns `asset` for an asset error naming its file, else what was thrown
+ */
+const refusal = (read: () => unknown): unknown => {
+  try {
+    read()
+  } catch (error: unknown) {
+    return isAssetError(error) ? 'asset' : error
+  }
+  return 'read'
+}
+
+/** A split as its files are read back: through JSON, as the disk and the network hand them. */
+const throughJson = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
+
+describe('yearContent', () => {
+  describe('happy path', () => {
+    it('cuts an export into a register, the sources once each, and a file a year', () => {
+      const split = splitContent(EXPORT)
+      expect(split.register).toEqual({
+        version: YEAR_CONTENT_VERSION,
+        years: [1100, 1200],
+        territories: EXPORT.territories,
+      })
+      expect(split.sources.sources).toEqual([BURINGH, SISIC])
+      expect(split.years.map(({ year, cities }) => [year, cities.map(({ id }) => id)])).toEqual([
+        [1100, ['1', '2']],
+        [1200, ['3']],
+      ])
+    })
+
+    it('names a testimony’s source by its id in a year’s file', () => {
+      const [first] = splitContent(EXPORT).years
+      expect(first?.cities[0]?.testimonies.map(({ source }) => source)).toEqual(['12', '4'])
+    })
+
+    // The guard of the whole cut: nothing a reader of a year had is lost on the way through the files.
+    it('gives back a year’s sheets as the export held them', () => {
+      const split = splitContent(EXPORT)
+      const sources = parseContentSources(throughJson(split.sources), 'sources.json')
+      const read = split.years.map((year) => joinYear(throughJson(year), sources, 'a year'))
+      expect(read).toEqual([[KNIN_1100, SPLIT_1100], [KNIN_1200]])
+    })
+
+    it('reads the register back', () => {
+      const { register } = splitContent(EXPORT)
+      expect(parseContentRegister(throughJson(register), 'register.json')).toEqual(register)
+    })
+  })
+
+  describe('variants', () => {
+    it('orders the sources by id, numbers as numbers and before names', () => {
+      const cities = [
+        city('1', instant(1100), [held(ANNALS, 'x'), held(SISIC, 'x'), held(BURINGH, 'x')]),
+      ]
+      const { sources } = splitContent({ ...EXPORT, cities })
+      expect(sources.sources.map(({ id }) => id)).toEqual(['4', '12', 'annals'])
+    })
+
+    // The Cartographer shows a year's cities by `dateCoversYear`. A sheet over several years is in no year's file:
+    // filed under the year it begins in, the map of a year between two files (1150 here) would lose it.
+    it('keeps a sheet over several years apart, and shows it in every year its date covers', () => {
+      const long = city('9', between(1100, 1250), [held(SISIC, 'Croatie')])
+      const split = splitContent({ ...EXPORT, cities: [long, KNIN_1200] })
+      expect(split.register.years).toEqual([1200])
+      expect(split.spans.cities.map(({ id }) => id)).toEqual(['9'])
+      const spans = joinSpans(throughJson(split.spans), split.sources, 'spans.json')
+      const shown = (year: number, ofYear: ContentCity[]) =>
+        sheetsOfYear(ofYear, spans, year).map(({ id }) => id)
+      expect(shown(1150, [])).toEqual(['9'])
+      expect(shown(1200, [KNIN_1200])).toEqual(['3', '9'])
+      expect(shown(1300, [])).toEqual([])
+    })
+
+    it('files an interval inside one year with that year', () => {
+      const split = splitContent({ ...EXPORT, cities: [city('6', between(1100, 1100), [])] })
+      expect([split.register.years, split.spans.cities]).toEqual([[1100], []])
+    })
+
+    it('reads an export without territories as a register with none', () => {
+      const { territories: _none, ...bare } = EXPORT
+      expect(splitContent(bare).register.territories).toEqual([])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses a year whose testimony names a source the sources lack, naming the sheet and the id', () => {
+      const [year] = splitContent(EXPORT).years
+      const sources = { version: YEAR_CONTENT_VERSION, sources: [BURINGH] }
+      expect(() => joinYear(throughJson(year), sources, 'years/1100.json')).toThrow(
+        /years\/1100\.json.*cities\[0\].*"12".*sources\.json lacks/
+      )
+      expect(refusal(() => joinYear(throughJson(year), sources, 'years/1100.json'))).toBe('asset')
+    })
+
+    it('refuses a file of another version', () => {
+      const split = splitContent(EXPORT)
+      expect(refusal(() => parseContentRegister({ ...split.register, version: 10 }, 'r'))).toBe(
+        'asset'
+      )
+      expect(refusal(() => parseContentSources({ ...split.sources, version: 10 }, 's'))).toBe(
+        'asset'
+      )
+      expect(refusal(() => joinYear({ ...split.years[0], version: 10 }, split.sources, 'y'))).toBe(
+        'asset'
+      )
+    })
+
+    // The envelope reads the sources' ids only: the sheet's own fields are checked once joined, by the sheets' schema.
+    it('refuses a year whose sheet is not a city sheet, once its sources are written in', () => {
+      const [year] = splitContent(EXPORT).years
+      const broken = { ...year, cities: [{ ...year?.cities[0], importance: 'huge' }] }
+      expect(() => joinYear(throughJson(broken), splitContent(EXPORT).sources, 'y')).toThrow(
+        /importance/
+      )
+    })
+  })
+
+  describe('unmanaged errors', () => {
+    it('refuses what is not a file at all', () => {
+      const { sources } = splitContent(EXPORT)
+      expect(refusal(() => joinYear(null, sources, 'y'))).toBe('asset')
+      expect(refusal(() => parseContentRegister('register', 'r'))).toBe('asset')
+      expect(refusal(() => parseContentSources([], 's'))).toBe('asset')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('cuts an export with no city into no year and no source', () => {
+      const split = splitContent({ ...EXPORT, cities: [] })
+      expect([split.register.years, split.sources.sources, split.years]).toEqual([[], [], []])
+      expect(joinSpans(throughJson(split.spans), split.sources, 'spans.json')).toEqual([])
+    })
+
+    it('reads a year with no sheet', () => {
+      const empty = { version: YEAR_CONTENT_VERSION, year: 1500, cities: [] }
+      expect(joinYear(empty, splitContent(EXPORT).sources, 'y')).toEqual([])
+    })
+
+    it('keeps a sheet with no testimony, and counts no source for it', () => {
+      const split = splitContent({ ...EXPORT, cities: [city('5', instant(1000), [])] })
+      expect(split.sources.sources).toEqual([])
+      expect(joinYear(throughJson(split.years[0]), split.sources, 'y')).toHaveLength(1)
+    })
+  })
+})

@@ -128,7 +128,7 @@ describe('contentText', () => {
     })
 
     it('leaves out a field left undefined, as the format reads it', () => {
-      const text = contentText({ ...CONTENT, territories: undefined } as unknown as ContentFile)
+      const text = contentText({ ...CONTENT, territories: undefined })
       expect(text).not.toContain('territories')
       expect(() => JSON.parse(text) as unknown).not.toThrow()
     })
