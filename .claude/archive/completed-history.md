@@ -2,6 +2,24 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-09 — le codeur : les versions, le débord des frontières, CMS-593, la rubrique Sources en épique
+
+Une plage, 9 h 49 → 17 h 50 (8 h), sur `main`, l'historien à côté (les cartes, l'an 1000).
+
+- **Les versions** (`files/versions/2026-12-09.md`) : les 8 alertes Dependabot fermées. `76f37616` (cross-spawn, ws),
+  `4fa1a986` (les mineures), `ccd10e54` (les correctifs), `6eefd79d` (Payload 3.95, Next 16.5.1, **le Mac en Node
+  24.24.0**, le CMS relancé), `ee7b62a9` (jsdom 31, fontkit 3), `e50bc0af` (TypeScript 5.9), `602322a7` (Storybook 11).
+  Restent : three 0.187 (son regard), ESLint 10 (bloqué par trois greffons).
+- **ATLAS-566** (`53334b5d`) et **CMS-593** (`5a1bc0f2`, son second sujet devenu CMS-688) : faits, en ligne.
+- **ATLAS-617 devient l'épique « La rubrique Sources »**, douze tickets (CMS-676 à ATLAS-687) : le volume mesuré, la
+  recherche sur les professionnels, la navigation, les scénarios (`s18`), le plan de génération
+  (`files/plans/atlas/sources-pages.md`). Trois commits de plans, **non poussés**.
+- **Le ménage du tableau** : ATLAS-304 et ATLAS-649 fermés (le tableau était en retard), ATLAS-646 à valider par lui,
+  ATLAS-136, 635, 639 et REPO-645 au Backlog, ATLAS-689 créé (des lettres absentes de la police des noms).
+- **Mes fautes** : six « décisions » renvoyées au dev sur un système qui est le mien, dont un fichier tenu à la main
+  (mémoire `my-design-my-decisions-automate`) ; le volume des sources pas anticipé ; une commande sans effet (une
+  variable non découpée par zsh, rattrapée) ; une CI suivie sur le mauvais run.
+
 ### 2026-12-09 — l'historien : les cartes publiées confrontées à ce que l'on sait, `/find-sources` réécrite et testée
 
 Une plage, 9 h 34 → 17 h 05 (7 h 30), sur `main`, le codeur à côté (versions, CMS-593).

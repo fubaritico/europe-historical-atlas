@@ -6,31 +6,36 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**De l'historien (09/12, 19 h 40)** : 1100 à 1400 corrigées et poussées (`main` = `e5f6dfac`, dont ses retouches du Saint-Empire) ; prochain chantier de l'historien : l'an 1000 puis 1500, en session neuve — `next-historian.md`. Un bug à toi, proposé, pas encore en ticket : une surcharge de frontière qui ne suit plus aucune frontière passe sans bruit (mes scripts en ont cassé 105 sur 112 en renumérotant les points).
+**De l'historien (09/12, 19 h 40)** : 1100 à 1400 corrigées et poussées (`main` = `e5f6dfac`, dont ses retouches du Saint-Empire) ; prochain chantier de l'historien : l'an 1000 puis 1500, en session neuve — `next-historian.md`. Son bug proposé est le ticket CARTO-694 (une surcharge qui ne suit plus aucune frontière passe sans bruit).
 
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (09/12, 17 h 50)** — **l'épique Sources, ATLAS-617** : tout est dans ses
-commentaires du 09/12, celui qui s'intitule « Les décisions prises » fait foi (15 décisions, le contenu de chaque page) ;
-ses douze tickets (CMS-676 à ATLAS-687) sont au Backlog — **c'est lui qui en met un dans « À faire »** ; je propose
-CMS-676, l'export en un fichier par année (le fichier unique pèse 59,6 Mo, GitHub en refuse 100 ; prévenir l'historien
-avant). Sa règle du jour : un système que j'ai conçu, j'en décide et je l'automatise, je ne lui renvoie pas mes choix ;
-il ne lit pas les `.md`, tout se dit dans la conversation et se garde sur le ticket. **Non poussés** : `dd2073ac`,
-`8b97aeb3`, `dc6eb2f8` (les plans et `s18`), `b56b3ecd` et `496e7edb` (l'historien), à son mot. **Le Mac est en Node 24.24.0** (Payload 3.95 l'exige).
-**À valider par lui** : ATLAS-646 (Safari : plus de rectangle autour du nom du siècle après un clic, le contour visible
-au clavier), et les cinq de l'historien (CARTO-582, 583, 585, 586, 587). **En cours, à moi** : ATLAS-598 (il manque la
-revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite), ATLAS-615 ; ATLAS-461
-est son chantier des variantes du cadre. **Versions** : il reste three 0.187, qui change les flous de près — son regard
-sur l'atlas avant de partir. **Toujours ouverts** : un tronçon ne peut pas redemander « partout » sous une frontière
-entière « de près » ; l'habillage d'une frontière testé à trois endroits de core ; l'infobulle d'un libellé coupé ; les
-scripts des noms par superficie restés dans un scratchpad (peut-être effacé : à réécrire si on applique le seuil à une
-autre année). **Non commité, à moi** : les quatre mots du glossaire ajoutés aujourd'hui (pile des dates…), avec ce qui
-attend depuis le 06/12 (les agents, les skills `enter-in-cms` et `auto-improve`, `evidence-system.md`, une ligne de
-`CLAUDE.md`). **Attendent sa décision** : un peuple sans titre ne peut pas avoir de suzerain (`HierarchyLinks.ts` relie
-deux titres ; ma recommandation : le vassal d'un lien peut être un titre ou un peuple, une demi-journée) ; CARTO-666 ;
-`plan_tour.py` (CARTO-664). **L'historien** (europe-map-f5) a commité ses retouches de 1200 à 1400 et prépare
-l'an 1000 ; l'oracle est à lui.
+**▶ LE CODEUR REPREND ICI (09/12, 21 h 10)** — **CMS-676, en cours** (son dernier commentaire dit tout) : l'export est
+coupé par année et le registre des sources est complet (format 12). **Il reste deux choses** : (1) le pays et la région
+d'aujourd'hui de chaque lieu — la base n'a que les coordonnées, il faut un fond de frontières actuelles ; je recommande
+Natural Earth (domaine public), calculé à l'export, **à lui en parler avant** ; regarder d'abord
+`/Volumes/Acer/atlas-historien/outils/geodata/` (`naturalearth`, `geoboundaries`) ; (2) les liens de suzeraineté avec
+leurs sources (`HierarchyLinks.ts`, ses lignes de source), sans décision à prendre. Chaque changement de format demande
+à l'historien de relancer l'export **avant** mon commit (le test relit les fichiers commités). Puis CORE-677, l'index
+d'une année. **Sa règle pour toute l'épique** (ATLAS-617) : du texte n'attend jamais — chargement progressif, affiché
+à mesure, ni attente ni squelette ; CARTO-693 pour le panneau Villes. **On travaille ensemble sauf s'il dit que je
+travaille seul** (la nuit, en remote). **Avec l'historien** : on se prévient avant chaque commit, et on commite par
+`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : `3b1987a4`, `490b6dfc`, `111ca68e`,
+`ff9ae9ca`, `4d3bca44`, `763b372d`, `69137363`, `911945a3` et les deux de l'historien avant eux. **Le Mac est en Node
+24.24.0**. **À valider par lui** : ATLAS-646 (Safari : plus de rectangle autour du nom du siècle après un clic, le
+contour visible au clavier), et les cinq de l'historien (CARTO-582, 583, 585, 586, 587). **En cours, à moi** : CMS-676,
+ATLAS-598 (il manque la revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite),
+ATLAS-615 ; ATLAS-461 est son chantier des variantes du cadre. **À reprendre avec lui, réglage par réglage** :
+CARTO-690 (une surcharge est un style complet et autonome, « ce n'est pas une CSS » ; les tirets à régler ou à
+retirer). **À mûrir, rien à lancer** : ATLAS-691 (Blender n'est pas installé). **Versions** : il reste three 0.187, qui
+change les flous de près — son regard sur l'atlas avant de partir. **Toujours ouverts** : le site construit embarque
+les fichiers par année, 47 Mo (ATLAS-678) ; une année sans fiche garde son ancien fichier (le test le dit) ; les champs
+d'en-tête `autoCompactWindow` et `maxTurns` des agents de l'historien pas vérifiés dans la doc ; l'infobulle d'un
+libellé coupé ; les scripts des noms par superficie restés dans un scratchpad. **Attendent sa décision** : un peuple
+sans titre ne peut pas avoir de suzerain (`HierarchyLinks.ts` relie deux titres ; ma recommandation : le vassal d'un
+lien peut être un titre ou un peuple, une demi-journée) ; CARTO-666 ; `plan_tour.py` (CARTO-664). **L'historien**
+(europe-map-f5) prépare l'an 1000 puis 1500 ; l'oracle est à lui.
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
@@ -41,8 +46,8 @@ puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrai
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
 
-**À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : plus tard, CORE-486 (la côte
-libanaise de la 1100, close le 03/12). L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
+**À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : plus tard, CORE-486 (des hachures moitié
+pays, moitié transparentes : la Carélie). L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
 
 ## ▶ Depuis le 24/11 — les rôles et l'autonomie
 
@@ -68,7 +73,7 @@ donnée du CMS ; je lui demande une pause avant une migration ou une relance du 
 
 **Le CMS** : les migrations (`packages/cms/README.md`) ; **relire chaque `down` généré** (il a reconstruit une table pour
 une simple colonne le 15/11) ; jamais de DROP TABLE, sauf une table enfant de traductions que rien ne référence (`known-issues/cms.md`) ; prouver sur une copie (`sqlite3 ".backup"`, `DATABASE_URL=file:…`).
-Le format de l'export est à la **version 10** (le nom d'époque de chaque ville).
+Le format de l'export : **version 10** pour `atlas.json`, **version 12** pour les fichiers par année (CMS-676).
 
 **Sa règle, la nuit du 12/11 : la liberté de manipulation** (mémoire `freedom-of-handling`) — un geste n'est jamais bloqué
 par une règle qu'il n'a pas demandée ; **l'outil choisi reste choisi**. Quand un geste échoue : le refaire dans mon
@@ -134,8 +139,9 @@ production n'a jamais · la **couverture est fusionnée** par `scripts/merge-cov
 paquet écrit `SF:src/…` et que Sonar résout depuis la racine (sinon **0 % sans erreur**).
 
 **Les serveurs** : l'atlas et le Cartographe sont les siens, jamais lancés, coupés ni relancés par moi ; le CMS est à
-qui en a besoin (« Trois règles du CMS », plus haut) ; le mien
-seulement depuis un worktree, après avoir lu le titre des pages sur les ports ouverts — les ports bougent (REPO-383).
+qui en a besoin (« Trois règles du CMS », plus haut) ; je n'ai pas
+de serveur à moi tant qu'il ne demande pas un worktree ; avant un onglet, lire le titre des pages sur les ports
+ouverts — les ports bougent (REPO-383).
 
 ## ▶ P4, LE CARTOGRAPHE — les cinq étapes
 
