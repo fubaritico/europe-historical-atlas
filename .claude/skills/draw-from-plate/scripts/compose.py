@@ -51,6 +51,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 YEAR = 1200   # replaced by the spec's map year when a spec is composed
 
+def year_sheets(year):
+    """The city sheets of a year, from the CMS's export cut a file a year (CMS-676), under the repository's
+    packages/atlas/public/content/. A year the register does not list has no sheet: said, and none returned. A year it
+    lists whose file is missing is an export half written or half committed: the script stops."""
+    content = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..',
+                           'packages', 'atlas', 'public', 'content')
+    listed = json.load(open(os.path.join(content, 'register.json')))['years']
+    if year not in listed:
+        print('year_sheets: no sheet at %d in the export (its years: %s)' % (year, listed), file=sys.stderr)
+        return []
+    path = os.path.join(content, 'years', '%d.json' % year)
+    if not os.path.exists(path):
+        sys.exit('year_sheets: the register lists %d but %s is missing — run the export again' % (year, path))
+    return json.load(open(path))['cities']
+
+
 def km_to_deg(km, lat):
     """A distance in km as degrees of longitude at a latitude (the larger of the two degrees, so a band is never thin)."""
     return km / (111.32 * max(math.cos(math.radians(lat)), 0.2))

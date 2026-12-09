@@ -53,7 +53,7 @@ def edges(k):
             if x.length: out[owner[j]] += x.length
     return out
 # the sheets of the year, to vote on a gap
-c = json.load(open(ROOT + '/packages/atlas/public/content/cartographer.json'))
+c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
 def polity_of(city):

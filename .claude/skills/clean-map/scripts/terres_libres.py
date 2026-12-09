@@ -19,7 +19,7 @@ polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q fo
 d = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 ft = STRtree(list(F.values())); fid = list(F)
-c = json.load(open(ROOT + '/packages/atlas/public/content/cartographer.json'))
+c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
 def polity_of(city):

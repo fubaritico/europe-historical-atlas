@@ -4,11 +4,11 @@ import type {
   ContentCity,
   ContentTerritory,
 } from '@europe-historical-atlas/core/data/contentFormat'
-import type { ContentSource } from '@europe-historical-atlas/core/data/contentSource'
+import type { YearContentSource } from '@europe-historical-atlas/core/data/yearContentSource'
 
 /**
- * The cities `{Cities}` lists (CARTO-193), read from the contribution's export — `content/cartographer.json`, every
- * city sheet, beside the atlas's own `atlas.json` in the public folder the two share (CMS-223). The CMS's server need not run while the author draws.
+ * The cities `{Cities}` lists (CARTO-193), read from the contribution's export — `content/years/<year>.json`, the
+ * city sheets of the map's year (CMS-676), beside the atlas's own `atlas.json` in the public folder the two share (CMS-223). The CMS's server need not run while the author draws.
  */
 
 /**
@@ -38,14 +38,17 @@ export interface LoadedCity {
   }[]
 }
 
-/** Where the export is, under the public folder the Cartographer shares with the atlas. */
-export const CONTENT_URL = '/content/cartographer.json'
+/**
+ * Where the export is, under the public folder the Cartographer shares with the atlas — its register, its sources and
+ * a file a year (CMS-676).
+ */
+export const CONTENT_BASE = '/content/'
 
 /** Where the cities go once read, or the reason they could not be. */
 export interface CitySink {
   /**
    * The cities, read.
-   * @param cities - every city of the export
+   * @param cities - the cities of the map's year
    */
   setCities: (cities: readonly LoadedCity[]) => void
   /**
@@ -83,22 +86,52 @@ export function toLoadedCity(city: ContentCity): LoadedCity {
 }
 
 /**
- * Read the cities and hand them to the store. A failure is said twice and replaced by nothing: in the panel, which
- * shows it in place of the list, and in the console with its detail — the rest of the Cartographer works without them.
+ * Read the cities of the map's year and hand them to the store (CMS-676: the year's own file, no longer every city of
+ * every map). A failure is said twice and replaced by nothing: in the panel, which shows it in place of the list, and
+ * in the console with its detail — the rest of the Cartographer works without them.
  * @param source - where the export is read from
- * @param sink - the store's two actions
+ * @param year - the year of the map open
+ * @param sink - the store's three actions
  * @returns once the cities are in, or the failure said
  */
-export async function loadCities(source: ContentSource, sink: CitySink): Promise<void> {
+export async function loadCities(
+  source: YearContentSource,
+  year: number,
+  sink: CitySink
+): Promise<void> {
   try {
-    const content = await source.load()
+    const content = await source.load(year)
     sink.setCities(content.cities.map(toLoadedCity))
-    // An export written before CARTO-450 has no territories: none to offer, and the form says to export again
-    if (content.territories === undefined)
-      console.warn('[Cartographer] the export has no territories: run the CMS export again')
-    sink.setTerritories(content.territories ?? [])
+    sink.setTerritories(content.territories)
   } catch (error: unknown) {
     console.error('[Cartographer] the cities could not be read', error)
     sink.setCitiesFailed(error instanceof Error ? error.message : String(error))
   }
+}
+
+/** What the cities' loading reads of the store, and writes to it. */
+export interface CityLoadStore {
+  /** The state of the moment: the year of the map open, and the actions the cities are handed to. */
+  getState: () => CitySink & { readonly document: { readonly year: number } }
+}
+
+/**
+ * The loading of the cities of the map open, to run once its year is known (CMS-676): the page holds an empty 1100
+ * until its map is read, and the cities are read a year at a time — read before, they would be another year's.
+ * @param source - where the export is read from
+ * @param store - the store
+ * @param now - whether to load at once: the start screen, where no map is to be read
+ * @returns the loading, to run when the map is read — or refused: the year the page then holds is the one shown
+ */
+export function citiesOnceOpen(
+  source: YearContentSource,
+  store: CityLoadStore,
+  now: boolean
+): () => void {
+  const load = (): void => {
+    const state = store.getState()
+    void loadCities(source, state.document.year, state)
+  }
+  if (now) load()
+  return load
 }

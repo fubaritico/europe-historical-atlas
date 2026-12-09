@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { loadCities, toLoadedCity } from './cityLoad'
+import { citiesOnceOpen, loadCities, toLoadedCity } from './cityLoad'
 
-import type { ContentCity, ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
+import type { ContentCity } from '@europe-historical-atlas/core/data/contentFormat'
 
 const SARKEL: ContentCity = {
   id: '113',
@@ -53,18 +53,27 @@ function sink() {
   }
 }
 
+/**
+ * A store holding a map of a year, and a source that keeps the years it is asked.
+ * @param year - the year the page holds
+ * @returns the store, the source's `load` and a way to change the year
+ */
+function page(year: number) {
+  const state = { ...sink(), document: { year } }
+  const load = vi.fn(() => Promise.resolve({ cities: [], territories: [] }))
+  return { store: { getState: () => state }, load, state }
+}
+
 describe('cityLoad', () => {
   describe('happy path', () => {
     it('hands the store Sarkel with its French name, its position and its date', async () => {
       const into = sink()
       const thuringia = { id: 42, name: 'Thuringe', wikidata: null }
-      const file: ContentFile = {
-        version: 1,
-        events: [],
-        cities: [SARKEL],
-        territories: [thuringia],
-      }
-      await loadCities({ load: () => Promise.resolve(file) }, into)
+      const sheets = { cities: [SARKEL], territories: [thuringia] }
+      const load = vi.fn(() => Promise.resolve(sheets))
+      await loadCities({ load }, 1100, into)
+      // The year of the map open is the one asked of the source (CMS-676).
+      expect(load).toHaveBeenCalledWith(1100)
       expect(into.got).toEqual({
         cities: [toLoadedCity(SARKEL)],
         failed: null,
@@ -84,16 +93,6 @@ describe('cityLoad', () => {
   })
 
   describe('variants', () => {
-    // CARTO-450: an export written before the territories offers none, and says to export again
-    it('hands no territory from an export that has none, and says to export again', async () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      const into = sink()
-      const file: ContentFile = { version: 1, events: [], cities: [SARKEL] }
-      await loadCities({ load: () => Promise.resolve(file) }, into)
-      expect(into.got.territories).toEqual([])
-      expect(warn).toHaveBeenCalledOnce()
-    })
-
     // CMS-495: one rule with the atlas (`core/data/cityName`).
     it('names a city by its name of the time in French, when its sheet has one', () => {
       const periodName: ContentCity['periodName'] = [
@@ -131,11 +130,29 @@ describe('cityLoad', () => {
     })
   })
 
+  describe('the cities of the map open (CMS-676)', () => {
+    it('loads at once on the start screen', () => {
+      const { store, load } = page(1100)
+      citiesOnceOpen({ load }, store, true)
+      expect(load).toHaveBeenCalledWith(1100)
+    })
+
+    // The page holds an empty 1100 until its map is read: read before, the cities would be 1100's on a map of 1400.
+    it('waits for the map, then loads the year the page holds at that moment', () => {
+      const { store, load, state } = page(1100)
+      const show = citiesOnceOpen({ load }, store, false)
+      expect(load).not.toHaveBeenCalled()
+      state.document = { year: 1400 }
+      show()
+      expect(load.mock.calls).toEqual([[1400]])
+    })
+  })
+
   describe('managed errors', () => {
     it('says a failed read to the store and to the console, and hands no city', async () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const into = sink()
-      await loadCities({ load: () => Promise.reject(new Error('HTTP 404')) }, into)
+      await loadCities({ load: () => Promise.reject(new Error('HTTP 404')) }, 1100, into)
       expect(into.got).toEqual({ cities: null, failed: 'HTTP 404' })
       expect(error).toHaveBeenCalledTimes(1)
     })
@@ -146,7 +163,7 @@ describe('cityLoad', () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const into = sink()
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the case under test
-      await loadCities({ load: () => Promise.reject('offline') }, into)
+      await loadCities({ load: () => Promise.reject('offline') }, 1100, into)
       expect(into.got.failed).toBe('offline')
     })
   })
