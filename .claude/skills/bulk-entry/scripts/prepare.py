@@ -75,7 +75,7 @@ if NOTE.exists():
 else:
     todo.append("écrire dans la note le contexte des dix années d'avant (%d–%d), « Context — the ten years before »"
                 % (YEAR - 10, YEAR))
-    todo.append("créer la note de région %s, avec ses axes de recherche demandés d'abord" % NOTE.relative_to(ROOT))
+    todo.append("créer la note de région %s, avec ses axes de recherche demandés d'abord" % NOTE)
 
 pdfs = sorted(p for p in ATLASES.iterdir() if p.suffix.lower() in ('.pdf', '.djvu'))
 say('%d ouvrages sur le disque (la liste est relue à chaque fois : un fichier ajouté y est), chacun à ouvrir ou à '

@@ -19,7 +19,8 @@ The rules of entry are `/enter-in-cms`'s and the rules of reading `/find-sources
 
 ## The holder is read in books first — before step 1 (the dev, 2026-11-23)
 
-**Wikipedia is only the first layer, the priming of a research — never a point of validation** (the dev, 2026-11-23).
+**What I know is the first layer of verification** (`<year>/evidents.md`, `/find-sources` step 4 bis — the dev,
+2026-12-09); **Wikipedia only the second, the priming of a research — never a point of validation** (the dev, 2026-11-23).
 
 The ten steps below prove one thing only: **that a place existed at the year**, by its page's sentence. **They never
 give a holder.** A place takes its district's holder from the region's note; the polity drawn under it is never used
