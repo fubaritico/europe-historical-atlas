@@ -8,6 +8,7 @@ import type {
   ContentSource,
   EventIcon,
   LocalizedText,
+  RegisteredSource,
 } from '@europe-historical-atlas/core/data/contentFormat'
 import type { HistoricalMoment } from '@europe-historical-atlas/core/time/historicalDate'
 
@@ -65,6 +66,16 @@ export interface DocSource {
   author?: string | null
   /** Its address. */
   url?: string | null
+  /** Its publisher. */
+  publisher?: string | null
+  /** The year of the edition read. */
+  editionYear?: number | null
+  /** Its kind, one of the collection's options. */
+  kind?: string | null
+  /** Its licence, one of the collection's options. */
+  licence?: string | null
+  /** The sources it repeats, resolved or not. */
+  copyOf?: (DocSource | DocId)[] | null
 }
 
 /**
@@ -177,5 +188,31 @@ export function toSource(value: DocSource | DocId, where: string): ContentSource
     title: source.title,
     author: present(source.author),
     url: present(source.url),
+  }
+}
+
+/**
+ * The id of a relation, resolved or not.
+ * @param value - the record, or its id
+ * @returns the id, as text
+ */
+function idOf(value: DocSource | DocId): string {
+  return String(typeof value === 'object' ? value.id : value)
+}
+
+/**
+ * A source as the register of sources holds it (CMS-676). Its kind and its licence are written as the base holds
+ * them: the content's schema refuses one the format does not know, and names it.
+ * @param source - the source, read out of the base
+ * @returns it, with what its own page says of it
+ */
+export function toRegisteredSource(source: DocSource): RegisteredSource {
+  return {
+    ...toSource(source, `source ${String(source.id)}`),
+    publisher: present(source.publisher),
+    editionYear: source.editionYear ?? null,
+    kind: present(source.kind) as RegisteredSource['kind'],
+    licence: present(source.licence) as RegisteredSource['licence'],
+    copyOf: (source.copyOf ?? []).map(idOf),
   }
 }

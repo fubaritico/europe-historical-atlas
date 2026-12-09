@@ -165,7 +165,7 @@ describe('yearContentSource', () => {
           path === '/content/sources.json'
             ? Promise.resolve({
                 ok: true,
-                json: () => Promise.resolve({ version: 11, sources: [] }),
+                json: () => Promise.resolve({ version: 12, sources: [] }),
               })
             : served?.(path)
         )

@@ -5,7 +5,8 @@
  * wrote each source into every testimony that names it. The export is now cut in three kinds of file:
  *
  * - `register.json` — the years that have a file, and the territories of the register;
- * - `sources.json` — every source a testimony names, **written once**;
+ * - `sources.json` — every source of the base, **written once**, with what its own page says of it: its publisher,
+ *   its kind, its licence, the sources it repeats;
  * - `years/<year>.json` — the city sheets dated to that year alone, a testimony naming its source by its id;
  * - `spans.json` — the sheets whose date covers several years, which belong to no one year's file.
  *
@@ -23,7 +24,7 @@ import { z } from 'zod/mini'
 import { dateCoversYear, yearSpanOf } from '../time/dateOverlap'
 
 import { assetError } from './assetError'
-import { cityListSchema, sourceSchema, territoryListSchema } from './contentFormat'
+import { cityListSchema, registeredSourceSchema, territoryListSchema } from './contentFormat'
 import { checkPayload } from './yearSource'
 
 import type {
@@ -32,10 +33,11 @@ import type {
   ContentSource,
   ContentTerritory,
   ContentTestimony,
+  RegisteredSource,
 } from './contentFormat'
 
 /** The version of the files a year is read from. Bumped whenever one of their shapes changes. */
-export const YEAR_CONTENT_VERSION = 11
+export const YEAR_CONTENT_VERSION = 12
 
 /** `register.json`: what every year shares, but the sources. */
 export interface ContentRegister {
@@ -50,12 +52,12 @@ export interface ContentRegister {
   territories: ContentTerritory[]
 }
 
-/** `sources.json`: every source a testimony names, once. */
+/** `sources.json`: every source of the base, once — those no sheet names too, a source repeated being one of them. */
 export interface ContentSources {
   /** The format's version. */
   version: number
   /** The sources, by ascending id. */
-  sources: ContentSource[]
+  sources: RegisteredSource[]
 }
 
 /** A testimony as a year's file holds it: its source named by its id in `sources.json`. */
@@ -111,7 +113,7 @@ const registerSchema: z.ZodMiniType<ContentRegister> = z.strictObject({
 /** {@link ContentSources}. */
 const sourcesSchema: z.ZodMiniType<ContentSources> = z.strictObject({
   version: z.literal(YEAR_CONTENT_VERSION),
-  sources: z.array(sourceSchema),
+  sources: z.array(registeredSourceSchema),
 })
 
 /**
@@ -176,6 +178,29 @@ function isOfOneYear(city: ContentCity): boolean {
 }
 
 /**
+ * A source a sheet names, as the register holds one of which nothing more is known.
+ * @param source - the source, as a testimony shows it
+ * @returns it, its own page's fields unset
+ */
+function bare(source: ContentSource): RegisteredSource {
+  return { ...source, publisher: null, editionYear: null, kind: null, licence: null, copyOf: [] }
+}
+
+/**
+ * The sources an export's register holds: the base's, when the export read them — all of them, named by a sheet or
+ * not; else, for content that carries none (a test's, a file of before CMS-676), those its sheets name, bare.
+ * @param content - the export
+ * @returns the sources, in no order
+ */
+function registered(content: ContentFile): RegisteredSource[] {
+  if (content.sources !== undefined) return content.sources
+  const named = new Map<string, RegisteredSource>()
+  for (const city of content.cities)
+    for (const { source } of city.testimonies) named.set(source.id, bare(source))
+  return [...named.values()]
+}
+
+/**
  * Cut an export into its files.
  *
  * **A sheet dated to one year goes in that year's file** — every sheet today; **a sheet over several years goes in
@@ -187,9 +212,6 @@ function isOfOneYear(city: ContentCity): boolean {
 export function splitContent(content: ContentFile): SplitContent {
   const dated = content.cities.filter(isOfOneYear)
   const years = [...new Set(dated.map(({ date }) => yearSpanOf(date).from))].sort((a, b) => a - b)
-  const sources = new Map<string, ContentSource>()
-  for (const city of content.cities)
-    for (const { source } of city.testimonies) sources.set(source.id, source)
   return {
     register: {
       version: YEAR_CONTENT_VERSION,
@@ -198,7 +220,7 @@ export function splitContent(content: ContentFile): SplitContent {
     },
     sources: {
       version: YEAR_CONTENT_VERSION,
-      sources: [...sources.values()].sort((a, b) => byId(a.id, b.id)),
+      sources: [...registered(content)].sort((a, b) => byId(a.id, b.id)),
     },
     years: years.map((year) => ({
       version: YEAR_CONTENT_VERSION,
@@ -247,7 +269,13 @@ function joined(
   sources: ContentSources,
   where: string
 ): ContentCity[] {
-  const byKey = new Map(sources.sources.map((source) => [source.id, source]))
+  // A testimony shows of its source what the sheets' schema knows: its id, its title, its author, its address.
+  const byKey = new Map(
+    sources.sources.map(({ id, title, author, url }): [string, ContentSource] => [
+      id,
+      { id, title, author, url },
+    ])
+  )
   const whole = cities.map((city, at) => ({
     ...city,
     testimonies: city.testimonies.map((testimony) => {

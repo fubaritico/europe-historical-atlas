@@ -178,6 +178,63 @@ export const sourceSchema: z.ZodMiniType<ContentSource> = z.strictObject({
   url: z.nullable(z.url()),
 })
 
+/**
+ * What kind of source it is, as the contribution files it: a document of the time, an historian's atlas, a scholarly
+ * work, an encyclopaedia, a collaborative database — what a year's bibliography is ordered by (ATLAS-617).
+ */
+export const SOURCE_KINDS = [
+  'primary',
+  'historian-atlas',
+  'scholarly',
+  'encyclopaedia',
+  'crowd-database',
+] as const
+
+/** One of {@link SOURCE_KINDS}. */
+export type SourceKind = (typeof SOURCE_KINDS)[number]
+
+/** The licence a source is under, as the contribution files it — what says whether a map may be traced over it. */
+export const SOURCE_LICENCES = [
+  'public-domain',
+  'cc0',
+  'cc-by',
+  'cc-by-sa',
+  'all-rights-reserved',
+] as const
+
+/** One of {@link SOURCE_LICENCES}. */
+export type SourceLicence = (typeof SOURCE_LICENCES)[number]
+
+/**
+ * A source as the register of sources holds it (CMS-676): what a testimony shows of it, and what its own page and a
+ * year's bibliography say — each `null` while the contribution has not filed it.
+ */
+export interface RegisteredSource extends ContentSource {
+  /** Its publisher, or `null`. */
+  publisher: string | null
+  /** The year of the edition read, or `null`. */
+  editionYear: number | null
+  /** What kind of source it is, or `null`. */
+  kind: SourceKind | null
+  /** Its licence, or `null`. */
+  licence: SourceLicence | null
+  /** The ids of the sources it repeats — a map redrawn from an atlas; none for most. */
+  copyOf: string[]
+}
+
+/** {@link RegisteredSource}. */
+export const registeredSourceSchema: z.ZodMiniType<RegisteredSource> = z.strictObject({
+  id: recordId,
+  title: z.string().check(z.minLength(1)),
+  author: z.nullable(z.string().check(z.minLength(1))),
+  url: z.nullable(z.url()),
+  publisher: z.nullable(z.string().check(z.minLength(1))),
+  editionYear: z.nullable(z.int()),
+  kind: z.nullable(z.enum(SOURCE_KINDS)),
+  licence: z.nullable(z.enum(SOURCE_LICENCES)),
+  copyOf: z.array(recordId),
+})
+
 /** Something that happened at a date and a place. */
 export interface ContentEvent {
   /** The record's id in the contribution. */
@@ -495,6 +552,11 @@ export interface ContentFile {
    * before it. Added without a version: a reader of 9 that knows it reads both, and the atlas never looks at it.
    */
   territories?: ContentTerritory[]
+  /**
+   * Every source of the base, with what its page says of it (CMS-676) — what the export reads to write the register of
+   * sources. In neither single file: the atlas's is written without it.
+   */
+  sources?: RegisteredSource[]
 }
 
 /**
@@ -514,4 +576,5 @@ export const contentFileSchema: z.ZodMiniType<ContentFile> = z.strictObject({
   events: z.array(eventSchema),
   cities: z.array(citySchema),
   territories: z.exactOptional(z.array(territorySchema)),
+  sources: z.exactOptional(z.array(registeredSourceSchema)),
 })
