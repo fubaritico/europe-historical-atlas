@@ -6165,19 +6165,20 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a8475f",
-      "wikidata": null,
+      "wikidata": "Q4121369",
       "territory": 1189
     },
     {
       "id": "emirate-of-medina",
-      "name": "émirat de Médine",
+      "name": "chérifat de Médine",
       "rank": "emirate",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
       "colour": "#6a9a3b",
-      "wikidata": null
+      "wikidata": "Q122206321",
+      "territory": 159
     },
     {
       "id": "ayyubids-of-yemen",
@@ -6489,6 +6490,54 @@
       "colour": "#b5a582",
       "forceShortName": true,
       "wikidata": null
+    },
+    {
+      "id": "ordre-du-temple",
+      "name": "ordre du Temple",
+      "rank": "military_order",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#8b2323",
+      "wikidata": null,
+      "territory": 669
+    },
+    {
+      "id": "ordre-de-saint-jean",
+      "name": "ordre de Saint-Jean de Jérusalem",
+      "rank": "military_order",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#2f4f6f",
+      "wikidata": null,
+      "territory": 656
+    },
+    {
+      "id": "duche-de-cracovie",
+      "name": "duché de Cracovie",
+      "rank": "duchy",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#b5651d",
+      "wikidata": "Q75036",
+      "territory": 769
+    },
+    {
+      "id": "principaute-de-polotsk",
+      "name": "principauté de Polotsk",
+      "rank": "principality",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#6b8e23",
+      "wikidata": "Q517333",
+      "territory": 204
     }
   ]
 }

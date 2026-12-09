@@ -2816,7 +2816,7 @@
       "name": "commune d'Asti",
       "rank": "republic",
       "status": "country",
-      "suzerain": "marquisat-de-montferrat",
+      "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5a26a",
