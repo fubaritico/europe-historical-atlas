@@ -10,13 +10,16 @@ import type { ContentCity, ContentFile } from '@europe-historical-atlas/core/dat
 /** A signed-in contributor. */
 const SIGNED_IN = { user: { id: 1 } } as unknown as ExportRequest
 
+/** The date of both cities, as far as the cut by year reads it. */
+const AT_1100 = { kind: 'instant', at: { year: 1100 } }
+
 /** One event and two cities, one shown in the atlas. */
 const CONTENT: ContentFile = {
   version: CONTENT_FORMAT_VERSION,
   events: [],
   cities: [
-    { id: 'a', showInAtlas: true } as ContentCity,
-    { id: 'b', showInAtlas: false } as ContentCity,
+    { id: 'a', showInAtlas: true, date: AT_1100, testimonies: [] } as unknown as ContentCity,
+    { id: 'b', showInAtlas: false, date: AT_1100, testimonies: [] } as unknown as ContentCity,
   ],
 }
 
@@ -39,7 +42,7 @@ afterEach(() => {
 
 describe('exportBase', () => {
   describe('happy path', () => {
-    it('reads the base, writes the two files and answers what it wrote', async () => {
+    it('reads the base, writes the export’s files and answers what it wrote', async () => {
       const exportSteps = steps()
       const response = await exportBase(SIGNED_IN, exportSteps)
       expect(response.status).toBe(200)
@@ -49,7 +52,9 @@ describe('exportBase', () => {
         cities: 2,
         territories: 0,
       })
-      expect(exportSteps.write).toHaveBeenCalledTimes(2)
+      // The atlas's file, the whole, then the register, the sources, the sheets over several years and the one
+      // year of the two cities (CMS-676).
+      expect(exportSteps.write).toHaveBeenCalledTimes(6)
     })
   })
 

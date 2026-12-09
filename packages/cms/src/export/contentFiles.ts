@@ -4,7 +4,8 @@ import type {
 } from '@europe-historical-atlas/core/data/contentFormat'
 
 /**
- * The export's two files, one per reader (CMS-223; the dev, 2026-11-18: « un fichier d'export qui ne concerne que les
+ * The export's two single files, one per reader (CMS-223; the same content cut a file a year is core's
+ * `yearContent`, CMS-676; the dev, 2026-11-18: « un fichier d'export qui ne concerne que les
  * villes dont les cases ont été cochées »). One file held everything and weighed 21 MB for 116 cities shown: the atlas
  * read 11 600 city sheets at every visit to draw a hundredth of them.
  */
@@ -70,7 +71,7 @@ function recordLines(records: readonly unknown[]): string {
  * @param content - the file
  * @returns its JSON, ending with a new line
  */
-export function contentText(content: ContentFile): string {
+export function contentText(content: object): string {
   const fields = Object.entries(content)
     // A field left undefined is absent from the file, as `JSON.stringify` has it.
     .filter(([, value]) => value !== undefined)
