@@ -1,0 +1,273 @@
+/**
+ * What each page of sources is handed (ATLAS-678): the part of the year's index its page shows, with the addresses of
+ * the pages it links to — computed here, at the build, so a page receives nothing it does not show and builds no
+ * address itself.
+ */
+
+import { compareNames } from '@europe-historical-atlas/core/content/alphabetPages'
+
+import {
+  NO_HOLDER_SEGMENT,
+  UNPLACED_SEGMENT,
+  citiesPath,
+  citiesPlaceAt,
+  yearPath,
+} from './sourcePaths'
+
+import type { SourcesData, YearSources } from './sourcesData.server'
+import type { DateState } from '@europe-historical-atlas/core/content/dateStates'
+import type {
+  IndexCity,
+  IndexCounters,
+  IndexNode,
+} from '@europe-historical-atlas/core/content/sourcesIndex'
+
+/** A date of the stack, as its line shows it. */
+export interface DateLine {
+  /** The year. */
+  readonly year: number
+  /** Where it stands. */
+  readonly state: DateState
+  /** How many city sheets the base holds for it. */
+  readonly cities: number
+  /** Its page and its counters, for a date whose map is online — `null` for the others, which have no page. */
+  readonly published: { readonly path: string; readonly counters: IndexCounters } | null
+}
+
+/** A link to a list of cities, with its number of cities. */
+export interface PlaceLink {
+  /** The territory's name. */
+  readonly name: string
+  /** Its page. */
+  readonly path: string
+  /** How many cities are filed under it. */
+  readonly cities: number
+}
+
+/** A work of the year, as the year's page lists it. */
+export interface WorkLine {
+  /** Its key. */
+  readonly key: string
+  /** Its title. */
+  readonly title: string
+  /** Its author, or `null`. */
+  readonly author: string | null
+  /** How many cities it proves that year. */
+  readonly cities: number
+}
+
+/** What a year's page shows. */
+export interface YearPageData {
+  /** The year. */
+  readonly year: number
+  /** Its counters. */
+  readonly counters: IndexCounters
+  /** The year before whose map is online, or `null`. */
+  readonly before: number | null
+  /** The year after whose map is online, or `null`. */
+  readonly after: number | null
+  /** The sovereigns, the one with most cities first. */
+  readonly sovereigns: readonly PlaceLink[]
+  /** The titles no link places under another. */
+  readonly unplaced: readonly PlaceLink[]
+  /** The cities without a holder: their page and their number, the page naming them — `null` when there is none. */
+  readonly noHolder: Omit<PlaceLink, 'name'> | null
+  /** The first works of the year: the documents and the scholars' works that prove the most cities. */
+  readonly works: readonly WorkLine[]
+  /** How many cities have two holders read. */
+  readonly contradictions: number
+}
+
+/** One testimony under a city. */
+export interface ProofLine {
+  /** Its source's author, or `null`. */
+  readonly author: string | null
+  /** Its source's title. */
+  readonly title: string
+  /** Where in the source, or `null`. */
+  readonly where: string | null
+  /** The source's own words, or `null`. */
+  readonly quotation: string | null
+  /** Whether it is a holder taken from the city's district, never read. */
+  readonly deduction: boolean
+}
+
+/** A city's line, with what it unfolds on. */
+export interface CityLine extends IndexCity {
+  /** Its testimonies, in the sheet's order. */
+  readonly testimonies: readonly ProofLine[]
+}
+
+/** A page of a list, as the list's navigation names it. */
+export interface PageLink {
+  /** Its first city's name. */
+  readonly from: string
+  /** Its last city's name. */
+  readonly to: string
+  /** Its address. */
+  readonly path: string
+  /** Whether it is the page shown. */
+  readonly current: boolean
+}
+
+/** What a page of cities shows. */
+export interface CitiesPageData {
+  /** The year. */
+  readonly year: number
+  /** The territory's name — `null` for the cities without a holder. */
+  readonly name: string | null
+  /** Whether its head is a title no link places under another. */
+  readonly unplaced: boolean
+  /** The territories above it, the head first, each with its page. */
+  readonly trail: readonly PlaceLink[]
+  /** Its direct vassals, each with its page — empty when its cities fit its own pages. */
+  readonly vassals: readonly PlaceLink[]
+  /** The pages of its list — empty when it has one page or none. */
+  readonly pages: readonly PageLink[]
+  /** The cities of the page shown. */
+  readonly cities: readonly CityLine[]
+}
+
+/** How many works a year's page lists first. */
+const FIRST_WORKS = 10
+
+/**
+ * The stack of dates, each published date with its page and its counters.
+ * @param data - the site's sources
+ * @returns the dates, ascending
+ */
+export function datesPageData(data: SourcesData): DateLine[] {
+  return data.stack.map(({ year, state, cities }) => ({
+    year,
+    state,
+    cities,
+    published:
+      state === 'published'
+        ? { path: yearPath(year), counters: data.year(year).index.counters }
+        : null,
+  }))
+}
+
+/**
+ * Links to the nodes of one level of a year's tree.
+ * @param data - the site's sources
+ * @param year - the year
+ * @param nodes - the nodes
+ * @param above - the segments of the nodes above them
+ * @returns one link a node
+ */
+function placeLinks(
+  data: SourcesData,
+  year: number,
+  nodes: readonly IndexNode[],
+  above: readonly string[]
+): PlaceLink[] {
+  return nodes.map(({ territory, name, cities }) => ({
+    name,
+    path: citiesPath(year, [...above, data.addressOf(territory)]),
+    cities,
+  }))
+}
+
+/**
+ * What a year's page shows.
+ * @param data - the site's sources
+ * @param year - the year
+ * @returns its data, or `null` for a year whose map is not online — it has no page
+ */
+export function yearPageData(data: SourcesData, year: number): YearPageData | null {
+  const at = data.published.indexOf(year)
+  if (at === -1) return null
+  const { index, works } = data.year(year)
+  const missing = index.noHolder.reduce((sum, { items }) => sum + items.length, 0)
+  return {
+    year,
+    counters: index.counters,
+    before: data.published[at - 1] ?? null,
+    after: data.published[at + 1] ?? null,
+    sovereigns: placeLinks(data, year, index.sovereigns, []),
+    unplaced: placeLinks(data, year, index.unplaced, [UNPLACED_SEGMENT]),
+    noHolder:
+      missing === 0 ? null : { path: citiesPath(year, [NO_HOLDER_SEGMENT]), cities: missing },
+    works: [...works.primary, ...works.scholarly]
+      // The sections' own order, over the two together: the cities proved, then the proofs, then the title
+      .sort(
+        (a, b) =>
+          b.cities - a.cities || b.proofs - a.proofs || compareNames(a.work.title, b.work.title)
+      )
+      .slice(0, FIRST_WORKS)
+      .map(({ work, cities }) => ({
+        key: work.key,
+        title: work.title,
+        author: work.author,
+        cities,
+      })),
+    contradictions: index.contradictions.length,
+  }
+}
+
+/**
+ * A city's line with its testimonies.
+ * @param line - the line of the index
+ * @param sources - the year's sources
+ * @returns the line, unfolding on its proofs
+ * @throws {Error} when the index names a sheet the year lacks — the two are of two readings
+ */
+function cityLine(line: IndexCity, sources: YearSources): CityLine {
+  const sheet = sources.sheets.get(line.id)
+  if (sheet === undefined)
+    throw new Error(`[site] the index names the city sheet ${line.id}, which the year lacks`)
+  return {
+    ...line,
+    testimonies: sheet.testimonies.map((testimony) => ({
+      author: testimony.source.author,
+      title: testimony.source.title,
+      where: testimony.where,
+      quotation: testimony.quotation,
+      deduction: testimony.subject === 'holder' && testimony.byDistrict === true,
+    })),
+  }
+}
+
+/**
+ * What a page of cities shows.
+ * @param data - the site's sources
+ * @param year - the year
+ * @param segments - the address under the year's cities, as the router splits it
+ * @returns its data, or `null` when the year has no page or the address names no list
+ */
+export function citiesPageData(
+  data: SourcesData,
+  year: number,
+  segments: readonly string[]
+): CitiesPageData | null {
+  if (!data.published.includes(year)) return null
+  const sources = data.year(year)
+  const place = citiesPlaceAt(sources.index, segments, data.addressOf)
+  if (place === null) return null
+  const prefix = place.unplaced ? [UNPLACED_SEGMENT] : []
+  const addresses = place.trail.map(({ territory }) => data.addressOf(territory))
+  const trail = place.trail.map(({ name, cities }, at): PlaceLink => ({
+    name,
+    path: citiesPath(year, [...prefix, ...addresses.slice(0, at + 1)]),
+    cities,
+  }))
+  const node = place.trail[place.trail.length - 1]
+  return {
+    year,
+    name: node?.name ?? null,
+    unplaced: place.unplaced,
+    trail: trail.slice(0, -1),
+    vassals: node === undefined ? [] : placeLinks(data, year, node.vassals, place.segments),
+    pages:
+      place.pages.length > 1
+        ? place.pages.map(({ from, to }, at) => ({
+            from,
+            to,
+            path: citiesPath(year, place.segments, at + 1),
+            current: at + 1 === place.page,
+          }))
+        : [],
+    cities: (place.pages[place.page - 1]?.items ?? []).map((line) => cityLine(line, sources)),
+  }
+}

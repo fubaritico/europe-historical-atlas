@@ -6,7 +6,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
 /**
  * A message of {@link SITE_MESSAGES}.
  *
- * Its messages, none taking a value:
+ * Its messages — none takes a value but those of the pages of sources, said with each:
  * - `atlasTitle`, `sourcesTitle`, `contributeTitle`, `aboutTitle`, `legalTitle` — each page's title, its heading and its tab's name.
  * - `atlasTab`, `sourcesTab`, `contributeTab`, `aboutTab`, `legalTab` — each page's name in the browser's tab.
  * - `openAtlas` — the link from the Atlas page to the map (plate 16's « Ouvrir l'atlas »).
@@ -23,6 +23,15 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   then the cities' marks `Capital`, `LargeCity`, `City`.
  * - `unseenBody`, `unseenLink` — « Ce que l'on ne voit pas encore », and the words of its link to the Sources page.
  * - `errorTitle`, `errorBody` — what a page that failed to render says in its place.
+ * - the pages of sources (ATLAS-678): `sourcesIntro`, `sourcesDatesTitle`, `sourcesDatesNote` — the page of the dates;
+ *   `sourcesCounters` (`cities`, `proofs`, `deductions`, `sources`), `sourcesDateUnderWay` (`cities`),
+ *   `sourcesDateToCome` — a date's line; `sourcesYearTitle`, `sourcesYearTab` (`year`), `sourcesAllDates` — a year's
+ *   page; `sourcesSovereignsTitle`, `sourcesUnplacedTitle`, `sourcesUnplacedNote`, `sourcesNoHolderTitle`,
+ *   `sourcesNoHolderNote`, `sourcesCityCount` (`cities`) — the year's tree; `sourcesWorksTitle`, `sourcesWorksNote`,
+ *   `sourcesWorkProves` (`cities`) — its works; `sourcesContradictionsTitle`, `sourcesContradictions` (`count`);
+ *   `sourcesCitiesTitle`, `sourcesCitiesTab` (`name`, `year`), `sourcesVassalsTitle`, `sourcesOwnCitiesTitle`,
+ *   `sourcesPagesLabel`, `sourcesTrailLabel`, `sourcesNoCity` — a page of cities; `sourcesLineSources` (`sources`),
+ *   `sourcesDeduced`, `sourcesDivergent`, `sourcesContradicted`, `sourcesDeduction` — a city's line and its proofs.
  */
 export type SiteMessageKey = keyof typeof en
 

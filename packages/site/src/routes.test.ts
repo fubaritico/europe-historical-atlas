@@ -14,7 +14,8 @@ describe('the site’s routes', () => {
   describe('happy path', () => {
     it('serve every page of the site at the interface’s own path — the bar’s, then the foot’s legal notice', () => {
       const paths = (routes as { path: string }[]).map((entry) => entry.path)
-      expect(paths).toEqual([...SITE_PAGES.map((page) => SITE_PATHS[page]), SITE_PATHS.legal])
+      const own = paths.filter((path) => !path.startsWith(`${SITE_PATHS.sources}/`))
+      expect(own).toEqual([...SITE_PAGES.map((page) => SITE_PATHS[page]), SITE_PATHS.legal])
     })
 
     it('serve each path by its own page’s module', () => {
@@ -25,10 +26,21 @@ describe('the site’s routes', () => {
       expect(pairs).toEqual([
         ['/', 'routes/home.tsx'],
         ['/sources', 'routes/sources.tsx'],
+        ['/sources/:year', 'routes/sourcesYear.tsx'],
+        ['/sources/:year/villes/*', 'routes/sourcesCities.tsx'],
         ['/contribuer', 'routes/contribute.tsx'],
         ['/a-propos', 'routes/about.tsx'],
         ['/mentions-legales', 'routes/legal.tsx'],
       ])
+    })
+  })
+
+  describe('variants', () => {
+    // ATLAS-678: the pages of sources live under the Sources page, which the site's bar then underlines (`pageOf`).
+    it('serve the pages of sources under the Sources page’s own path', () => {
+      const paths = (routes as { path: string }[]).map((entry) => entry.path)
+      const under = paths.filter((path) => path.startsWith(`${SITE_PATHS.sources}/`))
+      expect(under).toEqual(['/sources/:year', '/sources/:year/villes/*'])
     })
   })
 
@@ -39,5 +51,5 @@ describe('the site’s routes', () => {
     })
   })
 
-  // L2: N/A — one table, no variant. L3, L4: N/A — a list read at the build, nothing to refuse.
+  // L3, L4: N/A — a list read at the build, nothing to refuse.
 })

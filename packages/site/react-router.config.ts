@@ -9,5 +9,17 @@ import type { Config } from '@react-router/dev/config'
 export default {
   appDirectory: 'src',
   ssr: false,
-  prerender: true,
+  // The static paths of `src/routes.ts`, then every page of sources of every year whose map is online (ATLAS-678):
+  // listed from the same reading of the export the pages' loaders answer from.
+  prerender: async ({ getStaticPaths }) => {
+    const { siteSources } = await import('./src/sources/sourcesData.server')
+    const { yearPaths } = await import('./src/sources/sourcePaths')
+    const sources = siteSources()
+    return [
+      ...getStaticPaths(),
+      ...sources.published.flatMap((year) =>
+        yearPaths(sources.year(year).index, sources.addressOf)
+      ),
+    ]
+  },
 } satisfies Config

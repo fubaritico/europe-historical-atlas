@@ -1,0 +1,204 @@
+// @vitest-environment node
+import { rmSync } from 'node:fs'
+
+import { afterAll, describe, expect, it } from 'vitest'
+
+import { writeSampleExport } from './sampleExport'
+import { citiesPath, citiesPlaceAt, yearPath, yearPaths } from './sourcePaths'
+import { readSourcesData } from './sourcesData.server'
+
+const dir = writeSampleExport()
+afterAll(() => {
+  rmSync(dir, { recursive: true })
+})
+
+/** The sample, a page holding two cities: France is split, Toulouse too. */
+const split = readSourcesData(dir, 2)
+/** The sample, every list on one page. */
+const whole = readSourcesData(dir)
+
+/**
+ * The list an address names in the split sample.
+ * @param address - the address under the year's cities
+ * @returns the place, or `null`
+ */
+const at = (address: string) =>
+  citiesPlaceAt(split.year(1100).index, address.split('/'), split.addressOf)
+
+describe('yearPath, citiesPath', () => {
+  describe('happy path', () => {
+    it('address a year, and a list of its cities by its chain from the head down', () => {
+      expect(yearPath(1100)).toBe('/sources/1100')
+      expect(citiesPath(1100, ['royaume-de-france', 'comte-de-toulouse'])).toBe(
+        '/sources/1100/villes/royaume-de-france/comte-de-toulouse'
+      )
+    })
+  })
+
+  describe('variants', () => {
+    it('name a page after the first, never the first', () => {
+      expect(citiesPath(1100, ['sans-detenteur'], 1)).toBe('/sources/1100/villes/sans-detenteur')
+      expect(citiesPath(1100, ['sans-detenteur'], 3)).toBe(
+        '/sources/1100/villes/sans-detenteur/page-3'
+      )
+    })
+  })
+
+  // L3, L4, L5: N/A — two joins of what they are handed.
+})
+
+const head = (territory: number) => ({
+  territory,
+  name: 'x',
+  cities: 0,
+  pages: [],
+  vassals: [],
+})
+
+describe('yearPaths', () => {
+  describe('happy path', () => {
+    it('list the year, then one page a list while every list fits a page', () => {
+      expect(yearPaths(whole.year(1100).index, whole.addressOf)).toEqual([
+        '/sources/1100',
+        '/sources/1100/villes/royaume-de-france',
+        '/sources/1100/villes/suzerain-inconnu/comte-de-foix',
+        '/sources/1100/villes/sans-detenteur',
+      ])
+    })
+  })
+
+  describe('variants', () => {
+    it('list every territory a split opens, down the tree', () => {
+      expect(yearPaths(split.year(1100).index, split.addressOf)).toEqual([
+        '/sources/1100',
+        '/sources/1100/villes/royaume-de-france',
+        '/sources/1100/villes/royaume-de-france/comte-de-toulouse',
+        '/sources/1100/villes/royaume-de-france/comte-de-toulouse/vicomte-de-carcassonne',
+        '/sources/1100/villes/suzerain-inconnu/comte-de-foix',
+        '/sources/1100/villes/sans-detenteur',
+      ])
+    })
+
+    it('list each page of a list cut by the alphabet', () => {
+      const paths = yearPaths(readSourcesData(dir, 1).year(1100).index, split.addressOf)
+      expect(paths).toContain('/sources/1100/villes/royaume-de-france/comte-de-toulouse/page-2')
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuse two pages of one path, naming it', () => {
+      const index = { ...whole.year(1100).index, sovereigns: [head(1), head(2)] }
+      expect(() => yearPaths(index, () => 'same')).toThrow(
+        'two pages of sources get the path /sources/1100/villes/same'
+      )
+    })
+  })
+
+  describe('edge cases', () => {
+    it('list the year alone when it has no city', () => {
+      const empty = readSourcesData(writeSampleExportOnce([1100, 1200])).year(1200).index
+      expect(yearPaths(empty, whole.addressOf)).toEqual(['/sources/1200'])
+    })
+  })
+
+  // L4: N/A — a walk of an index the core built.
+})
+
+const extra: string[] = []
+afterAll(() => {
+  for (const each of extra) rmSync(each, { recursive: true })
+})
+
+/**
+ * Another sample folder, removed after the suite.
+ * @param published - the years online
+ * @returns the folder
+ */
+function writeSampleExportOnce(published: readonly number[]): string {
+  const made = writeSampleExport(published)
+  extra.push(made)
+  return made
+}
+
+describe('citiesPlaceAt', () => {
+  describe('happy path', () => {
+    it('finds a territory by its address, with the territories down to it', () => {
+      const place = at('royaume-de-france/comte-de-toulouse')
+      expect(place?.trail.map(({ name }) => name)).toEqual([
+        'royaume de France',
+        'comté de Toulouse',
+      ])
+      expect([place?.unplaced, place?.page]).toEqual([false, 1])
+      expect(place?.pages.flatMap(({ items }) => items.map(({ name }) => name.fr))).toEqual([
+        'Albi',
+        'Toulouse',
+      ])
+    })
+  })
+
+  describe('variants', () => {
+    it('finds a head no link places under its own segment, and says so', () => {
+      const place = at('suzerain-inconnu/comte-de-foix')
+      expect([place?.unplaced, place?.trail.map(({ name }) => name)]).toEqual([
+        true,
+        ['comté de Foix'],
+      ])
+    })
+
+    it('finds the cities without a holder, under no territory', () => {
+      const place = at('sans-detenteur')
+      expect([place?.trail, place?.pages[0]?.items[0]?.name.fr]).toEqual([[], 'Ys'])
+    })
+
+    it('reads the page an address names', () => {
+      const index = readSourcesData(dir, 1).year(1100).index
+      const place = citiesPlaceAt(
+        index,
+        ['royaume-de-france', 'comte-de-toulouse', 'page-2'],
+        split.addressOf
+      )
+      expect([place?.page, place?.pages[1]?.items[0]?.name.fr]).toEqual([2, 'Toulouse'])
+    })
+  })
+
+  describe('managed errors', () => {
+    it.each([
+      ['a territory the year does not have', 'royaume-de-castille'],
+      ['a vassal under the wrong head', 'comte-de-toulouse'],
+      ['a sovereign among the unplaced', 'suzerain-inconnu/royaume-de-france'],
+      ['a page past the list’s last', 'royaume-de-france/page-9'],
+      ['something under the cities without a holder', 'sans-detenteur/royaume-de-france'],
+      ['the unplaced segment alone', 'suzerain-inconnu'],
+    ])('finds nothing for %s', (_what, address) => {
+      expect(at(address)).toBeNull()
+    })
+  })
+
+  describe('unmanaged errors', () => {
+    it('finds nothing for an empty address', () => {
+      expect(citiesPlaceAt(split.year(1100).index, [], split.addressOf)).toBeNull()
+    })
+
+    it('reads « page-0 » as a territory’s address, which names none', () => {
+      expect(at('royaume-de-france/page-0')).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('finds no page of cities without a holder in a year that has none', () => {
+      const empty = readSourcesData(writeSampleExportOnce([1100, 1200])).year(1200).index
+      expect(citiesPlaceAt(empty, ['sans-detenteur'], whole.addressOf)).toBeNull()
+    })
+
+    // Review QUAL-003: the pages the build lists and the pages a loader answers are the same pages.
+    it.each([1, 2, 200])('finds every page the build lists, a page holding %s', (limit) => {
+      const data = readSourcesData(dir, limit)
+      const { index } = data.year(1100)
+      const found = yearPaths(index, data.addressOf)
+        .slice(1)
+        .map((path) => path.replace('/sources/1100/villes/', '').split('/'))
+        .map((segments) => citiesPlaceAt(index, segments, data.addressOf))
+      expect(found).not.toContain(null)
+    })
+  })
+})
