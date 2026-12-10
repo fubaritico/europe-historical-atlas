@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router'
+
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { AtlasText } from '@europe-historical-atlas/ui/components/AtlasText'
 import { PageLayout } from '@europe-historical-atlas/ui/components/PageLayout'
@@ -7,6 +9,7 @@ import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation
 import { RouterLink } from '../components/RouterLink'
 import { SourcePages } from '../components/SourcePages'
 import { SourcePlaces } from '../components/SourcePlaces'
+import { useOpenAnchored } from '../hooks/useOpenAnchored'
 import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
 import { notFound } from '../sources/notFound'
@@ -100,7 +103,8 @@ function City({ city }: Readonly<{ city: CityLine }>) {
 /**
  * A page of cities (scenario 18, « The cities »): a territory of the year's tree — the way back up its chain, its
  * direct vassals when its cities do not fit its own pages, then its cities, each unfolding on its proofs; a list over
- * a page is cut by the alphabet, each page's range said.
+ * a page is cut by the alphabet, each page's range said. An address that ends with a city's anchor opens on that
+ * city, unfolded.
  * @param props - what React Router hands the page
  * @param props.loaderData - the page's data
  * @returns the page
@@ -108,10 +112,14 @@ function City({ city }: Readonly<{ city: CityLine }>) {
 export default function SourcesCities({ loaderData }: Readonly<Route.ComponentProps>) {
   // Context
   const t = useTranslation(SITE_MESSAGES)
+  const { hash } = useLocation()
 
   // Derived
   const { year, trail, vassals, pages, cities, unplaced } = loaderData
   const name = loaderData.name ?? t('sourcesNoHolderTitle')
+
+  // Effects
+  useOpenAnchored(hash)
 
   // Render
   return (

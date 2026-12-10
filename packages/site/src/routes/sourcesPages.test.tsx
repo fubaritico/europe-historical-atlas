@@ -298,6 +298,26 @@ describe('a page of cities', () => {
       ])
     })
 
+    // Scenario 18, « a page sent to someone »: the address ends with the city's anchor.
+    it('opens on the city its address names, unfolded', async () => {
+      Element.prototype.scrollIntoView = vi.fn()
+      const Stub = createRoutesStub([
+        {
+          path: '/villes',
+          Component: SourcesCities as ComponentType,
+          loader: () => CITIES,
+          HydrateFallback: () => null,
+        },
+      ])
+      render(
+        <LocaleProvider store={createLocaleStore('fr')}>
+          <Stub initialEntries={['/villes#albi-3']} />
+        </LocaleProvider>
+      )
+      const city = (await screen.findByText('Albi')).closest('details')
+      expect(city?.open).toBe(true)
+    })
+
     it('titles the cities without a holder, and says what the list is', async () => {
       renderPage(SourcesCities, { ...CITIES, name: null, trail: [], vassals: [], pages: [] })
       expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain(
