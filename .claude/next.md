@@ -18,9 +18,15 @@ leurs sources dans `links.json`, format 13 — plus rien à coder) ; CORE-677 (l
 `packages/core/src/content/` : `citiesIndex`, `worksIndex`, `worksOf`, `stackOfDates`, `traceUse`, `alphabetPages`,
 `uniqueAddresses` ; `9241d4a8`, `ea7eb81d` ; son commentaire dit mes sept décisions). **Les villes se rangent par la
 chaîne de leur époque** (sa décision, 09/12 au soir), plus de pays ni de région d'aujourd'hui, pas de Natural Earth.
-**Suite : ATLAS-678**, la génération des pages — son premier geste est la mesure du plan § 4 (le pré-rendu de React
-Router contre notre génération par année, chronométrés sur 1100), puis les pages 679 à 687 avec leurs composants dans
-`ui` et une story chacun. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
+**ATLAS-678, en cours** (son commentaire du 10/12 dit tout) : la mesure a tranché pour React Router (1 ms la page par
+notre génération, 6 ms par lui, sous le seuil de 10 ms ; une page y pèse 2,6 fois plus, la sortie est écrite au plan
+§ 4) ; **cinq pages se construisent** à partir de l'export, en balisage simple (`e8eed7b0`, `cb285039`) : `/sources`,
+`/sources/<année>`, `…/villes/…`, `…/ouvrages`, `…/contradictions` — `packages/site/src/sources/` (la lecture de
+l'export, ce que chaque page reçoit, les adresses) et `src/routes/sources*.tsx`. 1 788 pages en 8 s, 99 Mo produits.
+**Reste, dans cet ordre** : la page des vassaux (lire `links.json`), les preuves de chaque étape de la chaîne sous
+une ville, la page d'une œuvre, la recherche, la ville dépliée à l'arrivée sur son ancre, « ses sources » depuis
+l'atlas ; puis la mise en forme d'après les planches 17, 26, 36 à 39 (`/story`, une story par composant). Pour voir
+les pages : `pnpm dev:site`, puis `/sources`. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
 recommande de le lire « jusqu'à nouvel ordre ») ; un maillon cassé arrête l'export en le nommant (mon choix) ; les
 événements ouverts à `pnpm cms:batch` sur la parole de l'historien (`36e60d64`, à défaire s'il ne le voulait pas) ; en
 1100, 779 villes ont deux détenteurs lus (à l'historien). Chaque changement de format demande à l'historien de relancer
