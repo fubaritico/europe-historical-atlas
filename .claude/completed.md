@@ -19,21 +19,21 @@ Deux plages après un `/clear`, 09/12 19 h 47 → 22 h 03 et 10/12 0 h 08 → 0 
   des heures fausses dans les titres de `toponymie.md` (corrigées) ; deux commandes cassées par le shell (une apostrophe,
   une ligne de commit trop longue) ; mes 7 marches de 1000 cochées souveraines le 09/12 malgré leur lien.
 
-### 2026-12-09 (soir) — le codeur : l'export coupé par année, l'audit des instructions, les épaisseurs de surcharge
+### 2026-12-09/10 (nuit) — le codeur : les maillons exportés, l'index d'une année, sept pages de sources
 
-La suite de la plage du jour après un `/clear`, 17 h 48 → 21 h 10, sur `main`, l'historien à côté.
+Deux plages après un `/clear`, 09/12 21 h 39 → 22 h 10 et 10/12 0 h 08 → 1 h 45, sur `main`, l'historien à côté.
 
-- **CMS-676, en cours** : le fichier unique de 59,6 Mo n'existe plus. L'export écrit un fichier par année, un registre
-  et chaque source une fois, avec son genre et sa licence (format 12) ; le Cartographe et les scripts de l'historien
-  lisent l'année ouverte. `3b1987a4`, `111ca68e`, `ff9ae9ca`, `763b372d`, **non poussés**. Restent le pays et la région
-  d'aujourd'hui, les liens de suzeraineté.
-- **L'audit des instructions** (`/doctor prompt-audit`, `911945a3`) : douze constats, aucun texte daté. Ses deux
-  arbitrages : on travaille ensemble sauf s'il dit que je travaille seul ; le CMS se relance sans contrainte.
-- **Les épaisseurs d'une frontière surchargée** (`d540187b`, en ligne) : une épaisseur, pas un facteur — 3, 4, 5, 6.
-  Le reste de sa critique est CARTO-690.
-- **Tickets créés** : CARTO-690, ATLAS-691 (une ville en paysage avec Blender, à mûrir), CMS-692, CARTO-693, CARTO-694.
-  Sa règle pour l'épique Sources, sur ATLAS-617 : du texte n'attend jamais.
-- **Mes fautes** : l'épaisseur conçue comme un facteur sans lui demander (« tu demandes rien ») ; un commit croisé avec
-  celui de l'historien ; deux lignes de commit trop longues ; une commande sans effet (la même variable zsh qu'hier).
+- **Sa décision** (09/12 au soir) : les pages Sources rangent une ville par la chaîne de son époque, pas par pays et
+  région d'aujourd'hui ; plus de Natural Earth. `s18` et `sources-pages.md` réécrits.
+- **CMS-676, plus rien à coder** : les maillons exportés avec leurs sources (`links.json`, format 13, `2975c70f`).
+- **CORE-677** : l'index d'une année dans `core/src/content/` (`9241d4a8`, `ea7eb81d`) — l'arbre aussi profond que le
+  volume le demande, les ouvrages, les adresses, la coupe par l'alphabet ; essayé sur l'export réel.
+- **ATLAS-678, en cours** : React Router choisi sur mesure (1 ms contre 6 ms la page) ; sept sortes de pages construites
+  depuis l'export, en balisage simple (`e8eed7b0` → `702202e0`) : les dates, l'année, les villes, les ouvrages, les
+  contradictions, qui relève de qui, une œuvre. 3 400 pages en 12 s, 129 Mo.
+- **À côté** : les événements ouverts à `pnpm cms:batch` sur la demande de l'historien (`36e60d64`) ; CMS-695 créé.
+- **Mes fautes** : quatre « réponses attendues » remises au dev sur des choix qui étaient les miens (« pourquoi je dois
+  intervenir ? ») ; un tour rendu en plein travail ; trois `cd` ; des remplacements en lot qui ont laissé l'arbre rouge
+  quelques minutes ; « rien n'est poussé » répété alors que l'historien avait poussé mes commits jusqu'à `36e60d64`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.

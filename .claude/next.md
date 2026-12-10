@@ -11,22 +11,18 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (10/12, 1 h)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander** (le
-10/12 à 0 h 40 : _"why do I have to step in? weren't you supposed to make a Sources page?"_ — les choix de construction
-sont les miens, je les prends et je les écris sur le ticket). **Fait** : CMS-676 (l'export par année, les maillons avec
-leurs sources dans `links.json`, format 13 — plus rien à coder) ; CORE-677 (l'index d'une année dans
-`packages/core/src/content/` : `citiesIndex`, `worksIndex`, `worksOf`, `stackOfDates`, `traceUse`, `alphabetPages`,
-`uniqueAddresses` ; `9241d4a8`, `ea7eb81d` ; son commentaire dit mes sept décisions). **Les villes se rangent par la
-chaîne de leur époque** (sa décision, 09/12 au soir), plus de pays ni de région d'aujourd'hui, pas de Natural Earth.
-**ATLAS-678, en cours** (son commentaire du 10/12 dit tout) : la mesure a tranché pour React Router (1 ms la page par
-notre génération, 6 ms par lui, sous le seuil de 10 ms ; une page y pèse 2,6 fois plus, la sortie est écrite au plan
-§ 4) ; **cinq pages se construisent** à partir de l'export, en balisage simple (`e8eed7b0`, `cb285039`) : `/sources`,
-`/sources/<année>`, `…/villes/…`, `…/ouvrages`, `…/contradictions` — `packages/site/src/sources/` (la lecture de
-l'export, ce que chaque page reçoit, les adresses) et `src/routes/sources*.tsx`. 1 788 pages en 8 s, 99 Mo produits.
-**Reste, dans cet ordre** : la page des vassaux (lire `links.json`), les preuves de chaque étape de la chaîne sous
-une ville, la page d'une œuvre, la recherche, la ville dépliée à l'arrivée sur son ancre, « ses sources » depuis
-l'atlas ; puis la mise en forme d'après les planches 17, 26, 36 à 39 (`/story`, une story par composant). Pour voir
-les pages : `pnpm dev:site`, puis `/sources`. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
+**▶ LE CODEUR REPREND ICI (10/12, 1 h 45)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander**
+(le 10/12 : _"why do I have to step in? weren't you supposed to make a Sources page?"_ — les choix de construction sont
+les miens, écrits sur le ticket). **Fait** : CMS-676, CORE-677 (leurs commentaires disent tout). **ATLAS-678, en
+cours** : sept sortes de pages construites depuis l'export, en balisage simple — `packages/site/src/sources/` (la
+lecture de l'export, ce que chaque page reçoit, les adresses) et `src/routes/sources*.tsx` ; pour les voir :
+`pnpm dev:site`, puis `/sources`. **Reste, dans cet ordre** : les preuves de chaque étape de la chaîne sous une ville
+(l'index ne garde que les noms : y porter les titres), ce qu'une œuvre affirme lieu par lieu, la recherche d'une
+ville, « ses sources » depuis l'atlas ; puis la mise en forme d'après les planches 17, 26, 36 à 39 (`/story`, une
+story par composant). **Poussé par l'historien jusqu'à `47e452c5`** (mes commits jusqu'à `36e60d64` compris, CI
+verte) ; **non poussés, à son mot** : `607f3d7e` → `702202e0` — les pages ajoutent 3 400 pages et 129 Mo au site.
+**À savoir** : la langue d'une citation n'est pas dite au lecteur d'écran (il faudrait un champ dans le CMS) ;
+`years/1300/borders.json` est modifié dans l'arbre, pas par moi. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
 recommande de le lire « jusqu'à nouvel ordre ») ; un maillon cassé arrête l'export en le nommant (mon choix) ; les
 événements ouverts à `pnpm cms:batch` sur la parole de l'historien (`36e60d64`, à défaire s'il ne le voulait pas) ; en
 1100, 779 villes ont deux détenteurs lus (à l'historien). Chaque changement de format demande à l'historien de relancer
