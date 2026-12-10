@@ -24,6 +24,7 @@ const cities = await import('./sourcesCities')
 const year = await import('./sourcesYear')
 const works = await import('./sourcesWorks')
 const contradictions = await import('./sourcesContradictions')
+const vassals = await import('./sourcesVassals')
 
 /**
  * A year's loader's arguments, as much as it reads: the path's values.
@@ -78,6 +79,24 @@ describe('the loaders of the pages of sources', () => {
         typeof contradictions.loader
       >[0])
       expect([bibliography.sections.unfiled.length, disagreed.cities.length]).toEqual([2, 1])
+    })
+
+    it('hand who answers to whom in a year, and refuse a year not online', () => {
+      type Args = Parameters<typeof vassals.loader>[0]
+      const page = vassals.loader({ params: { year: '1100' } } as unknown as Args)
+      expect(page.groups.map(({ suzerain }) => suzerain)).toEqual([
+        'comté de Toulouse',
+        'royaume de France',
+      ])
+      const refused = [
+        { year: '1500' },
+        { year: '1100', page: 'page-9' },
+        { year: '1100', page: 'deux' },
+      ]
+      for (const params of refused) {
+        const thrown = thrownBy(() => vassals.loader({ params } as unknown as Args))
+        expect(thrown).toMatchObject({ init: { status: 404 } })
+      }
     })
 
     it('hand a page of cities the list its address names', () => {

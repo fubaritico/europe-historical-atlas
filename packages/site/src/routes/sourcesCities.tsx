@@ -5,6 +5,7 @@ import { SectionHeading } from '@europe-historical-atlas/ui/components/SectionHe
 import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation'
 
 import { RouterLink } from '../components/RouterLink'
+import { SourcePages } from '../components/SourcePages'
 import { SourcePlaces } from '../components/SourcePlaces'
 import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
@@ -14,7 +15,7 @@ import { yearPath } from '../sources/sourcePaths'
 import { siteSources } from '../sources/sourcesData.server'
 
 import type { Route } from './+types/sourcesCities'
-import type { CityLine, PageLink } from '../sources/pageData.server'
+import type { CityLine } from '../sources/pageData.server'
 
 /**
  * A page of cities, read from the export at the build.
@@ -97,32 +98,6 @@ function City({ city }: Readonly<{ city: CityLine }>) {
 }
 
 /**
- * The pages of a list cut by the alphabet, each named by its range, the one shown marked.
- * @param props - the pages
- * @param props.pages - the pages of the list
- * @returns the navigation
- */
-function Pages({ pages }: Readonly<{ pages: readonly PageLink[] }>) {
-  // Context
-  const t = useTranslation(SITE_MESSAGES)
-
-  // Render
-  return (
-    <nav aria-label={t('sourcesPagesLabel')} className="atlas-sources__pages">
-      <ol>
-        {pages.map(({ from, to, path, current }) => (
-          <li key={path}>
-            <RouterLink href={path} {...(current ? { 'aria-current': 'page' as const } : {})}>
-              {from} – {to}
-            </RouterLink>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
-}
-
-/**
  * A page of cities (scenario 18, « The cities »): a territory of the year's tree — the way back up its chain, its
  * direct vassals when its cities do not fit its own pages, then its cities, each unfolding on its proofs; a list over
  * a page is cut by the alphabet, each page's range said.
@@ -162,7 +137,7 @@ export default function SourcesCities({ loaderData }: Readonly<Route.ComponentPr
       )}
       <section aria-labelledby="sources-cities">
         <SectionHeading id="sources-cities" title={t('sourcesOwnCitiesTitle')} />
-        {pages.length > 0 && <Pages pages={pages} />}
+        <SourcePages pages={pages} />
         {cities.length === 0 ? (
           <AtlasText variant="body">{t('sourcesNoCity')}</AtlasText>
         ) : (

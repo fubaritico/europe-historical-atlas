@@ -17,9 +17,11 @@ export default {
     const sources = siteSources()
     return [
       ...getStaticPaths(),
-      ...sources.published.flatMap((year) =>
-        yearPaths(sources.year(year).index, sources.addressOf)
-      ),
+      ...sources.published.flatMap((year) => {
+        const { index, vassals, contradictions } = sources.year(year)
+        const pages = { links: vassals.length, contradictions: contradictions.length }
+        return yearPaths(index, sources.addressOf, pages)
+      }),
     ]
   },
 } satisfies Config

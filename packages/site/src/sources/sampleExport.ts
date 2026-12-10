@@ -3,7 +3,8 @@
  * and the atlas's list of years online — so a suite reads them as the build does, through `readSourcesData`.
  *
  * 1100, online: Paris (the king's own, a capital), Toulouse and Albi (the count's), Carcassonne (the viscount's, under
- * the count), Foix (a count no link places), Ys (no holder). 1500, not online: one city.
+ * the count), Foix (a count no link places), Ys (no holder). 1500, not online: one city. Two links hold from 1090 to
+ * 1110: the viscount answers to the count, read in Devic; the count to the king, entered before its source.
  */
 
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -16,10 +17,12 @@ import { splitContent } from '@europe-historical-atlas/core/data/yearContent'
 import type {
   ContentChainReading,
   ContentCity,
+  ContentHierarchy,
   ContentSource,
   ContentTestimony,
 } from '@europe-historical-atlas/core/data/contentFormat'
 import type { ChainEnd } from '@europe-historical-atlas/core/data/hierarchyChain'
+import type { HistoricalMoment } from '@europe-historical-atlas/core/time/historicalDate'
 
 /** Devic and Vaissète's history of Languedoc, a scholars' work. */
 export const DEVIC: ContentSource = {
@@ -31,6 +34,15 @@ export const DEVIC: ContentSource = {
 
 /** A chronicle, read for Paris. */
 export const SUGER: ContentSource = { id: '5', title: 'Vita Ludovici', author: 'Suger', url: null }
+
+/**
+ * A year alone, as a date's end.
+ * @param year - the year
+ * @returns the moment
+ */
+function moment(year: number): HistoricalMoment {
+  return { year, month: null, day: null, calendar: null, circa: false, margin: null }
+}
 
 /** What the register of sources says of a source nothing more is known of. */
 const UNSAID = { publisher: null, editionYear: null, licence: null, copyOf: [] }
@@ -105,14 +117,7 @@ function city(id: string, name: string, sheet: Sheet = {}): ContentCity {
     periodName: null,
     date: {
       kind: 'instant',
-      at: {
-        year: sheet.year ?? 1100,
-        month: null,
-        day: null,
-        calendar: null,
-        circa: false,
-        margin: null,
-      },
+      at: moment(sheet.year ?? 1100),
     },
     importance: sheet.capital === true ? 'capital' : 'city',
     reasons: [],
@@ -142,6 +147,34 @@ export const SAMPLE_CITIES: readonly ContentCity[] = [
   city('7', 'Roskilde', { year: 1500 }),
 ]
 
+/** The sample's links: the viscount to the count, read in Devic; the count's homage to the king, without a source. */
+const SAMPLE_HIERARCHY: ContentHierarchy = {
+  titles: [1, 2, 3].map((territory) => ({
+    id: `t${String(territory)}`,
+    name: `titre ${String(territory)}`,
+    wikidata: null,
+    territory,
+  })),
+  links: [
+    {
+      id: '1',
+      vassal: 't3',
+      suzerain: 't2',
+      nature: 'effective',
+      date: { kind: 'interval', from: moment(1090), to: moment(1110) },
+      lines: [{ source: '30', where: 'p. 40', quotation: 'hominium fecit', asWritten: null }],
+    },
+    {
+      id: '2',
+      vassal: 't2',
+      suzerain: 't1',
+      nature: 'homage',
+      date: { kind: 'interval', from: moment(1090), to: moment(1110) },
+      lines: [],
+    },
+  ],
+}
+
 /**
  * Write the sample to a new folder shaped as the atlas's `public/`.
  * @param published - the years whose map is online
@@ -159,6 +192,7 @@ export function writeSampleExport(
     version: CONTENT_FORMAT_VERSION,
     events: [],
     cities: [...SAMPLE_CITIES],
+    hierarchy: SAMPLE_HIERARCHY,
     ...(options.filed
       ? {
           sources: [
@@ -182,6 +216,7 @@ export function writeSampleExport(
   write('content/register.json', split.register)
   write('content/sources.json', split.sources)
   write('content/spans.json', split.spans)
+  write('content/links.json', split.links)
   for (const year of split.years) write(`content/years/${String(year.year)}.json`, year)
   write('years/index.json', { version: 1, years: published })
   return dir

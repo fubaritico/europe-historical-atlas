@@ -7,6 +7,7 @@ import {
   citiesPageData,
   contradictionsPageData,
   datesPageData,
+  vassalsPageData,
   worksPageData,
   yearPageData,
 } from './pageData.server'
@@ -69,10 +70,10 @@ describe('yearPageData', () => {
       expect(page?.noHolder).toEqual({ path: '/sources/1100/villes/sans-detenteur', cities: 1 })
     })
 
-    it('gives the counters and the number of contradictions', () => {
+    it('gives the counters, the number of contradictions and of links', () => {
       const page = yearPageData(split, 1100)
       expect(page?.counters).toEqual({ cities: 6, proofs: 4, deductions: 1, sources: 2 })
-      expect(page?.contradictions).toBe(1)
+      expect([page?.contradictions, page?.links]).toEqual([1, 2])
     })
 
     // Review QUAL-002: documents of the time and scholars' works together, the one that proves most cities first.
@@ -283,6 +284,7 @@ describe('contradictionsPageData', () => {
     it('lists a city two sources give to two holders, each reading with its sources named', () => {
       expect(contradictionsPageData(split, 1100)).toEqual({
         year: 1100,
+        pages: [],
         cities: [
           {
             id: '4',
@@ -314,12 +316,16 @@ describe('contradictionsPageData', () => {
     it('has no page for a year whose map is not online', () => {
       expect(contradictionsPageData(split, 1500)).toBeNull()
     })
+
+    it.each([0, 2, 1.5])('has no page %s of a list of one page', (page) => {
+      expect(contradictionsPageData(split, 1100, page)).toBeNull()
+    })
   })
 
   describe('edge cases', () => {
     it('lists no city for a year without a contradiction', () => {
       const none = readSourcesData(writeSampleExportKept([1100, 1200]))
-      expect(contradictionsPageData(none, 1200)).toEqual({ year: 1200, cities: [] })
+      expect(contradictionsPageData(none, 1200)).toEqual({ year: 1200, pages: [], cities: [] })
     })
   })
 
@@ -351,6 +357,83 @@ describe('contradictionsPageData', () => {
       )
     })
   })
+})
+
+describe('vassalsPageData', () => {
+  describe('happy path', () => {
+    it('lists each link under the territory answered to, its sources named', () => {
+      expect(vassalsPageData(readSourcesData(dirs[0] ?? ''), 1100)).toEqual({
+        year: 1100,
+        pages: [],
+        groups: [
+          {
+            suzerain: 'comté de Toulouse',
+            links: [
+              {
+                id: '1',
+                vassal: 'vicomté de Carcassonne',
+                vassalTitle: 'titre 3',
+                homage: false,
+                contested: false,
+                proofs: [
+                  {
+                    author: 'Claude Devic',
+                    title: 'Histoire générale de Languedoc',
+                    where: 'p. 40',
+                    quotation: 'hominium fecit',
+                    asWritten: null,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            suzerain: 'royaume de France',
+            links: [
+              {
+                id: '2',
+                vassal: 'comté de Toulouse',
+                vassalTitle: 'titre 2',
+                homage: true,
+                contested: false,
+                proofs: [],
+              },
+            ],
+          },
+        ],
+      })
+    })
+  })
+
+  describe('managed errors', () => {
+    it('has no page for a year whose map is not online', () => {
+      expect(vassalsPageData(split, 1500)).toBeNull()
+    })
+
+    it.each([0, 3, 1.5, Number.NaN])('has no page %s of two', (page) => {
+      expect(vassalsPageData(readSourcesData(dirs[0] ?? '', 1), 1100, page)).toBeNull()
+    })
+
+    // A page holding one link: the year's two links are two pages, each named by its suzerain.
+    it('cuts the year’s links into pages, the one shown marked, each with its own links', () => {
+      const second = vassalsPageData(readSourcesData(dirs[0] ?? '', 1), 1100, 2)
+      expect(second?.pages.map(({ from, path, current }) => [from, path, current])).toEqual([
+        ['comté de Toulouse', '/sources/1100/vassaux', false],
+        ['royaume de France', '/sources/1100/vassaux/page-2', true],
+      ])
+      expect(second?.groups.map(({ suzerain }) => suzerain)).toEqual(['royaume de France'])
+    })
+  })
+
+  describe('edge cases', () => {
+    it('lists no link for a year none covers', () => {
+      const later = readSourcesData(writeSampleExportKept([1100, 1500]))
+      expect(vassalsPageData(later, 1500)).toEqual({ year: 1500, pages: [], groups: [] })
+    })
+  })
+
+  // L2: N/A — the marks are `vassalsIndex`'s, tested in core. L4: N/A — a line naming a source the register lacks
+  // stops the reading (`parseContentLinks`), before any page.
 })
 
 /**

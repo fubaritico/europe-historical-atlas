@@ -36,7 +36,10 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   `sourcesPrimaryTitle`, `sourcesScholarlyTitle`, `sourcesTertiaryTitle`, `sourcesUnfiledTitle`, `sourcesArticles`
  *   (`named`), `sourcesHeadMark`, `sourcesReadOnline` — a year's bibliography; `sourcesAllContradictions`,
  *   `sourcesContradictionsPageTitle`, `sourcesContradictionsPageTab` (`year`), `sourcesContradictionsLead`,
- *   `sourcesNoContradiction` — a year's contradictions.
+ *   `sourcesNoContradiction` — a year's contradictions; `sourcesLinksTitle`, `sourcesLinksCount` (`count`),
+ *   `sourcesAllVassals`, `sourcesVassalsPageTitle`, `sourcesVassalsPageTab` (`year`), `sourcesVassalsLead`,
+ *   `sourcesAnswersToNoOne`, `sourcesHomage`, `sourcesContested`, `sourcesNoSourceYet`, `sourcesNoLink`,
+ *   `sourcesAsWritten` (`name`) — who answers to whom in a year.
  */
 export type SiteMessageKey = keyof typeof en
 

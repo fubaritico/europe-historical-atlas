@@ -100,5 +100,17 @@
   "sourcesContradictionsPageTitle": "The contradictions of {year}",
   "sourcesContradictionsPageTab": "The contradictions of {year} — Sources — Europe Historical Atlas",
   "sourcesContradictionsLead": "The sources give each of these cities to two holders. The readings are side by side; nothing here says which is right.",
-  "sourcesNoContradiction": "No city has two holders read."
+  "sourcesNoContradiction": "No city has two holders read.",
+  "sourcesLinksTitle": "Who answers to whom",
+  "sourcesLinksCount": "{count, plural, =0 {No link is entered for this year.} one {# link read in the sources.} other {# links read in the sources.}}",
+  "sourcesAllVassals": "All the links",
+  "sourcesVassalsPageTitle": "Who answers to whom in {year}",
+  "sourcesVassalsPageTab": "Who answers to whom in {year} — Sources — Europe Historical Atlas",
+  "sourcesVassalsLead": "Each link says a territory answers to another, with the sources that say it. The map follows the effective subjections; a homage alone is noted without changing it.",
+  "sourcesAnswersToNoOne": "Answer to no one, as a source states",
+  "sourcesHomage": "homage alone",
+  "sourcesContested": "contested link",
+  "sourcesNoSourceYet": "entered without a source",
+  "sourcesNoLink": "No link is entered for this year.",
+  "sourcesAsWritten": "in the source: {name}"
 }

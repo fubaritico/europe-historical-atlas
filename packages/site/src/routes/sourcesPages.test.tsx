@@ -10,6 +10,7 @@ import type {
   CitiesPageData,
   ContradictionsPageData,
   DateLine,
+  VassalsPageData,
   WorksPageData,
   YearPageData,
 } from '../sources/pageData.server'
@@ -25,6 +26,7 @@ const { default: SourcesCities } = await import('./sourcesCities')
 const { default: SourcesYear } = await import('./sourcesYear')
 const { default: SourcesWorks } = await import('./sourcesWorks')
 const { default: SourcesContradictions } = await import('./sourcesContradictions')
+const { default: SourcesVassals } = await import('./sourcesVassals')
 
 /**
  * A page of sources alone, under a router, handed its data as its loader would.
@@ -86,6 +88,7 @@ const YEAR: YearPageData = {
     { key: '30', title: 'Histoire générale de Languedoc', author: 'Claude Devic', cities: 2 },
   ],
   contradictions: 1,
+  links: 2,
 }
 
 const CITIES: CitiesPageData = {
@@ -95,7 +98,7 @@ const CITIES: CitiesPageData = {
   trail: [{ name: 'royaume de France', path: '/sources/1100/villes/royaume-de-france', cities: 4 }],
   vassals: [{ name: 'vicomté de Carcassonne', path: '/sources/1100/villes/x/y/z', cities: 1 }],
   pages: [
-    { from: 'Albi', to: 'Albi', path: '/sources/1100/villes/x/y', current: true },
+    { from: 'Agde', to: 'Auch', path: '/sources/1100/villes/x/y', current: true },
     { from: 'Toulouse', to: 'Toulouse', path: '/sources/1100/villes/x/y/page-2', current: false },
   ],
   cities: [
@@ -184,6 +187,7 @@ describe('a year’s page', () => {
         'Villes sans détenteur',
         'Les ouvrages',
         'Les contradictions',
+        'Qui relève de qui',
       ])
       expect(screen.getByText('6 villes · 4 preuves · 1 déduction · 2 sources')).toBeTruthy()
     })
@@ -215,6 +219,7 @@ describe('a year’s page', () => {
         'Les villes, par souverain',
         'Les ouvrages',
         'Les contradictions',
+        'Qui relève de qui',
       ])
       expect(screen.getByText("Aucune ville n'a deux détenteurs lus.")).toBeTruthy()
       expect(screen.queryByRole('link', { name: 'Toutes les contradictions' })).toBeNull()
@@ -227,6 +232,10 @@ describe('a year’s page', () => {
       expect(
         screen.getByRole('link', { name: 'Toutes les contradictions' }).getAttribute('href')
       ).toBe('/sources/1100/contradictions')
+      expect(screen.getByText('2 liens lus dans les sources.')).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'Tous les liens' }).getAttribute('href')).toBe(
+        '/sources/1100/vassaux'
+      )
     })
 
     it('lists a work by its author, its title and the cities it proves', async () => {
@@ -284,8 +293,8 @@ describe('a page of cities', () => {
       const pages = await screen.findByRole('navigation', { name: 'Les pages de cette liste' })
       const links = within(pages).getAllByRole('link')
       expect(links.map((link) => [link.textContent, link.getAttribute('aria-current')])).toEqual([
-        ['Albi – Albi', 'page'],
-        ['Toulouse – Toulouse', null],
+        ['Agde – Auch', 'page'],
+        ['Toulouse', null],
       ])
     })
 
@@ -352,6 +361,7 @@ const WORKS: WorksPageData = {
 
 const CONTRADICTIONS: ContradictionsPageData = {
   year: 1100,
+  pages: [],
   cities: [
     {
       id: '4',
@@ -453,12 +463,129 @@ describe('a year’s contradictions', () => {
     })
   })
 
+  describe('variants', () => {
+    it('names the pages of a list too long for one, the one shown marked', async () => {
+      const pages = [
+        { from: 'Abbeville', to: 'Lyon', path: '/sources/1100/contradictions', current: false },
+        { from: 'Mâcon', to: 'Zara', path: '/sources/1100/contradictions/page-2', current: true },
+      ]
+      renderPage(SourcesContradictions, { ...CONTRADICTIONS, pages })
+      const nav = await screen.findByRole('navigation', { name: 'Les pages de cette liste' })
+      const links = within(nav).getAllByRole('link')
+      expect(links.map((link) => [link.textContent, link.getAttribute('aria-current')])).toEqual([
+        ['Abbeville – Lyon', null],
+        ['Mâcon – Zara', 'page'],
+      ])
+    })
+  })
+
   describe('edge cases', () => {
     it('says a year has no contradiction', async () => {
-      renderPage(SourcesContradictions, { year: 1100, cities: [] })
+      renderPage(SourcesContradictions, { year: 1100, pages: [], cities: [] })
       expect(await screen.findByText("Aucune ville n'a deux détenteurs lus.")).toBeTruthy()
     })
   })
 
-  // L2: N/A — one list. L3, L4: N/A — a year not online has no such page (`contradictionsPageData`).
+  // L3, L4: N/A — a year not online has no such page (`contradictionsPageData`).
+})
+
+const VASSALS: VassalsPageData = {
+  year: 1100,
+  pages: [],
+  groups: [
+    {
+      suzerain: 'comté de Toulouse',
+      links: [
+        {
+          id: '1',
+          vassal: 'vicomté de Carcassonne',
+          vassalTitle: 'Bernard Aton IV, 1082–1129',
+          homage: false,
+          contested: true,
+          proofs: [
+            {
+              author: 'Claude Devic',
+              title: 'Histoire de Languedoc',
+              where: 'p. 40',
+              quotation: 'hominium fecit',
+              asWritten: 'Bernardus vicecomes',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      suzerain: null,
+      links: [
+        {
+          id: '2',
+          vassal: 'royaume de France',
+          vassalTitle: 'Philippe Ier',
+          homage: true,
+          contested: false,
+          proofs: [],
+        },
+      ],
+    },
+  ],
+}
+
+describe('a year’s vassals', () => {
+  describe('happy path', () => {
+    it('lists the links under the territory answered to, each unfolding on its sources', async () => {
+      renderPage(SourcesVassals, VASSALS)
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain(
+        'Qui relève de qui en 1100'
+      )
+      const line = screen.getByText('vicomté de Carcassonne').closest('li') as HTMLElement
+      expect(line.querySelector('summary')?.textContent).toBe(
+        'vicomté de Carcassonne Bernard Aton IV, 1082–1129 · lien contesté · 1 source'
+      )
+      expect(line.querySelector('ol')?.textContent).toBe(
+        'Claude Devic, Histoire de Languedoc, p. 40 — dans la source : Bernardus vicecomeshominium fecit'
+      )
+    })
+  })
+
+  describe('variants', () => {
+    it('heads apart the links a source states answer to no one', async () => {
+      renderPage(SourcesVassals, VASSALS)
+      await screen.findByRole('heading', { level: 1 })
+      expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+        'comté de Toulouse',
+        "Ne relèvent de personne, d'après une source",
+      ])
+    })
+
+    it('names the pages of a year whose links do not fit one, a page of no suzerain by its heading', async () => {
+      const pages = [
+        { from: 'Aragon', to: 'Bavière', path: '/sources/1100/vassaux', current: true },
+        { from: null, to: null, path: '/sources/1100/vassaux/page-2', current: false },
+      ]
+      renderPage(SourcesVassals, { ...VASSALS, groups: [], pages })
+      const nav = await screen.findByRole('navigation', { name: 'Les pages de cette liste' })
+      expect(
+        within(nav)
+          .getAllByRole('link')
+          .map((link) => link.textContent)
+      ).toEqual(['Aragon – Bavière', "Ne relèvent de personne, d'après une source"])
+    })
+
+    it('marks a homage alone, and a link entered before its source', async () => {
+      renderPage(SourcesVassals, VASSALS)
+      const line = (await screen.findByText('royaume de France')).closest('li') as HTMLElement
+      expect(line.querySelector('summary')?.textContent).toBe(
+        'royaume de France Philippe Ier · hommage seul · saisi sans source'
+      )
+    })
+  })
+
+  describe('edge cases', () => {
+    it('says a year has no link', async () => {
+      renderPage(SourcesVassals, { year: 1100, pages: [], groups: [] })
+      expect(await screen.findByText("Aucun lien n'est saisi pour cette année.")).toBeTruthy()
+    })
+  })
+
+  // L3, L4: N/A — a year not online has no such page (`vassalsPageData`).
 })

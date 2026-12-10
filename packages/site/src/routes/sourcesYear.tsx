@@ -10,11 +10,17 @@ import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
 import { notFound } from '../sources/notFound'
 import { yearPageData } from '../sources/pageData.server'
-import { SOURCES_PATH, contradictionsPath, worksPath, yearPath } from '../sources/sourcePaths'
+import {
+  SOURCES_PATH,
+  contradictionsPath,
+  vassalsPath,
+  worksPath,
+  yearPath,
+} from '../sources/sourcePaths'
 import { siteSources } from '../sources/sourcesData.server'
 
 import type { Route } from './+types/sourcesYear'
-import type { WorkLine } from '../sources/pageData.server'
+import type { WorkLine, YearPageData } from '../sources/pageData.server'
 
 /**
  * The tab's name of a year's page.
@@ -68,10 +74,83 @@ function Works({ works }: Readonly<{ works: readonly WorkLine[] }>) {
   )
 }
 
+/** The cities of a year, as its page files them. */
+type CitiesProps = Pick<YearPageData, 'sovereigns' | 'unplaced' | 'noHolder'>
+
+/**
+ * The cities of a year: by sovereign, then under the titles no link places, then those without a holder — the last
+ * two only when the year has some.
+ * @param props - the three lists
+ * @param props.sovereigns - the sovereigns
+ * @param props.unplaced - the titles no link places under another
+ * @param props.noHolder - the cities without a holder
+ * @returns the sections
+ */
+function Cities({ sovereigns, unplaced, noHolder }: Readonly<CitiesProps>) {
+  // Context
+  const t = useTranslation(SITE_MESSAGES)
+
+  // Render
+  return (
+    <>
+      <section aria-labelledby="sources-sovereigns">
+        <SectionHeading id="sources-sovereigns" title={t('sourcesSovereignsTitle')} />
+        <SourcePlaces places={sovereigns} />
+      </section>
+      {unplaced.length > 0 && (
+        <section aria-labelledby="sources-unplaced">
+          <SectionHeading id="sources-unplaced" title={t('sourcesUnplacedTitle')} />
+          <AtlasText variant="body">{t('sourcesUnplacedNote')}</AtlasText>
+          <SourcePlaces places={unplaced} />
+        </section>
+      )}
+      {noHolder !== null && (
+        <section aria-labelledby="sources-no-holder">
+          <SectionHeading id="sources-no-holder" title={t('sourcesNoHolderTitle')} />
+          <AtlasText variant="body">{t('sourcesNoHolderNote')}</AtlasText>
+          <SourcePlaces places={[{ ...noHolder, name: t('sourcesNoHolderTitle') }]} />
+        </section>
+      )}
+    </>
+  )
+}
+
+/** What a short block of a year's page takes. */
+interface BlockProps {
+  /** Its heading's id. */
+  id: string
+  /** Its heading. */
+  title: string
+  /** Its sentence: a count, said. */
+  text: string
+  /** The way to its whole page, or `null` when there is nothing more to read. */
+  more: { href: string; label: string } | null
+}
+
+/**
+ * A short block of a year's page: its heading, a sentence that counts, and the way to its whole page.
+ * @param props - its heading, its sentence and its link
+ * @param props.id - its heading's id
+ * @param props.title - its heading
+ * @param props.text - its sentence
+ * @param props.more - the way to its whole page
+ * @returns the block
+ */
+function Block({ id, title, text, more }: Readonly<BlockProps>) {
+  // Render
+  return (
+    <section aria-labelledby={id}>
+      <SectionHeading id={id} title={title} />
+      <AtlasText variant="body">{text}</AtlasText>
+      {more !== null && <RouterLink href={more.href}>{more.label}</RouterLink>}
+    </section>
+  )
+}
+
 /**
  * A year's page (scenario 18, « A year — a summary »): the way to the years around it, its counters — proofs and
  * deductions apart —, its cities by sovereign, the titles no link places, the cities without a holder, its first
- * works and its contradictions.
+ * works, its contradictions and who answers to whom.
  * @param props - what React Router hands the page
  * @param props.loaderData - the year's summary
  * @returns the page
@@ -92,24 +171,7 @@ export default function SourcesYear({ loaderData }: Readonly<Route.ComponentProp
         {after !== null && <RouterLink href={yearPath(after)}>{after} ›</RouterLink>}
       </nav>
       <AtlasText variant="lead">{t('sourcesCounters', { ...counters })}</AtlasText>
-      <section aria-labelledby="sources-sovereigns">
-        <SectionHeading id="sources-sovereigns" title={t('sourcesSovereignsTitle')} />
-        <SourcePlaces places={sovereigns} />
-      </section>
-      {unplaced.length > 0 && (
-        <section aria-labelledby="sources-unplaced">
-          <SectionHeading id="sources-unplaced" title={t('sourcesUnplacedTitle')} />
-          <AtlasText variant="body">{t('sourcesUnplacedNote')}</AtlasText>
-          <SourcePlaces places={unplaced} />
-        </section>
-      )}
-      {noHolder !== null && (
-        <section aria-labelledby="sources-no-holder">
-          <SectionHeading id="sources-no-holder" title={t('sourcesNoHolderTitle')} />
-          <AtlasText variant="body">{t('sourcesNoHolderNote')}</AtlasText>
-          <SourcePlaces places={[{ ...noHolder, name: t('sourcesNoHolderTitle') }]} />
-        </section>
-      )}
+      <Cities sovereigns={sovereigns} unplaced={unplaced} noHolder={noHolder} />
       <section aria-labelledby="sources-works">
         <SectionHeading
           id="sources-works"
@@ -119,15 +181,24 @@ export default function SourcesYear({ loaderData }: Readonly<Route.ComponentProp
         <Works works={works} />
         <RouterLink href={worksPath(year)}>{t('sourcesAllWorks')}</RouterLink>
       </section>
-      <section aria-labelledby="sources-contradictions">
-        <SectionHeading id="sources-contradictions" title={t('sourcesContradictionsTitle')} />
-        <AtlasText variant="body">
-          {t('sourcesContradictions', { count: loaderData.contradictions })}
-        </AtlasText>
-        {loaderData.contradictions > 0 && (
-          <RouterLink href={contradictionsPath(year)}>{t('sourcesAllContradictions')}</RouterLink>
-        )}
-      </section>
+      <Block
+        id="sources-contradictions"
+        title={t('sourcesContradictionsTitle')}
+        text={t('sourcesContradictions', { count: loaderData.contradictions })}
+        more={
+          loaderData.contradictions > 0
+            ? { href: contradictionsPath(year), label: t('sourcesAllContradictions') }
+            : null
+        }
+      />
+      <Block
+        id="sources-links"
+        title={t('sourcesLinksTitle')}
+        text={t('sourcesLinksCount', { count: loaderData.links })}
+        more={
+          loaderData.links > 0 ? { href: vassalsPath(year), label: t('sourcesAllVassals') } : null
+        }
+      />
     </PageLayout>
   )
 }

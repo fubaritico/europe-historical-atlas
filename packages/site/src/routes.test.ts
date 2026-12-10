@@ -28,7 +28,8 @@ describe('the site’s routes', () => {
         ['/sources', 'routes/sources.tsx'],
         ['/sources/:year', 'routes/sourcesYear.tsx'],
         ['/sources/:year/ouvrages', 'routes/sourcesWorks.tsx'],
-        ['/sources/:year/contradictions', 'routes/sourcesContradictions.tsx'],
+        ['/sources/:year/contradictions/:page?', 'routes/sourcesContradictions.tsx'],
+        ['/sources/:year/vassaux/:page?', 'routes/sourcesVassals.tsx'],
         ['/sources/:year/villes/*', 'routes/sourcesCities.tsx'],
         ['/contribuer', 'routes/contribute.tsx'],
         ['/a-propos', 'routes/about.tsx'],
@@ -45,7 +46,8 @@ describe('the site’s routes', () => {
       expect(under).toEqual([
         '/sources/:year',
         '/sources/:year/ouvrages',
-        '/sources/:year/contradictions',
+        '/sources/:year/contradictions/:page?',
+        '/sources/:year/vassaux/:page?',
         '/sources/:year/villes/*',
       ])
     })
