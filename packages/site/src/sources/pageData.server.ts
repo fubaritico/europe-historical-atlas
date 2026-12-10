@@ -12,6 +12,8 @@ import {
   citiesPath,
   citiesPlaceAt,
   cityAddresses,
+  contradictionsPath,
+  vassalsPath,
   yearPath,
 } from './sourcePaths'
 
@@ -22,6 +24,7 @@ import type {
   IndexCounters,
   IndexNode,
 } from '@europe-historical-atlas/core/content/sourcesIndex'
+import type { YearLink } from '@europe-historical-atlas/core/content/vassalsIndex'
 import type { WorkSection, YearWork } from '@europe-historical-atlas/core/content/worksIndex'
 
 /** A date of the stack, as its line shows it. */
@@ -78,6 +81,8 @@ export interface YearPageData {
   readonly works: readonly WorkLine[]
   /** How many cities have two holders read. */
   readonly contradictions: number
+  /** How many links hold in the year: a title answering to another. */
+  readonly links: number
 }
 
 /** One testimony under a city. */
@@ -180,7 +185,7 @@ function placeLinks(
 export function yearPageData(data: SourcesData, year: number): YearPageData | null {
   const at = data.published.indexOf(year)
   if (at === -1) return null
-  const { index, works } = data.year(year)
+  const { index, works, vassals } = data.year(year)
   const missing = index.noHolder.reduce((sum, { items }) => sum + items.length, 0)
   return {
     year,
@@ -205,6 +210,9 @@ export function yearPageData(data: SourcesData, year: number): YearPageData | nu
         cities,
       })),
     contradictions: index.contradictions.length,
+    links: vassals
+      .flatMap(({ groups }) => groups)
+      .reduce((sum, { links }) => sum + links.length, 0),
   }
 }
 
@@ -360,7 +368,9 @@ export interface ContradictionLine {
 export interface ContradictionsPageData {
   /** The year. */
   readonly year: number
-  /** The cities, by name. */
+  /** The pages of the list — empty when it fits one page. */
+  readonly pages: readonly PageLink[]
+  /** The cities of the page shown, by name. */
   readonly cities: readonly ContradictionLine[]
 }
 
@@ -403,20 +413,140 @@ function contradictionLine(
 }
 
 /**
- * What the page of a year's contradictions shows.
+ * What a page of a year's contradictions shows.
  * @param data - the site's sources
  * @param year - the year
- * @returns its data, or `null` for a year whose map is not online
+ * @param page - which page of the list, from 1
+ * @returns its data, or `null` for a year whose map is not online or a page the list does not have
  */
 export function contradictionsPageData(
   data: SourcesData,
-  year: number
+  year: number,
+  page = 1
 ): ContradictionsPageData | null {
   if (!data.published.includes(year)) return null
   const sources = data.year(year)
+  const pages = sources.contradictions
+  if (!Number.isInteger(page) || page < 1 || page > Math.max(1, pages.length)) return null
   const addresses = cityAddresses(sources.index, data.addressOf)
   return {
     year,
-    cities: sources.index.contradictions.map((line) => contradictionLine(line, sources, addresses)),
+    pages:
+      pages.length > 1
+        ? pages.map(({ from, to }, at) => ({
+            from,
+            to,
+            path: contradictionsPath(year, at + 1),
+            current: at + 1 === page,
+          }))
+        : [],
+    cities: (pages[page - 1]?.items ?? []).map((line) =>
+      contradictionLine(line, sources, addresses)
+    ),
+  }
+}
+
+/** One source line of a link, its source named. */
+export interface LinkProof {
+  /** Its source's author, or `null`. */
+  readonly author: string | null
+  /** Its source's title. */
+  readonly title: string
+  /** Where in the source, or `null`. */
+  readonly where: string | null
+  /** The source's own words, or `null`. */
+  readonly quotation: string | null
+  /** The name as the source writes the person or the land, or `null`. */
+  readonly asWritten: string | null
+}
+
+/** A link of the year, as its line shows it. */
+export interface LinkLine {
+  /** The link's id. */
+  readonly id: string
+  /** The territory that answers. */
+  readonly vassal: string
+  /** The title that answers: who holds the territory, and when. */
+  readonly vassalTitle: string
+  /** Whether it is a homage or a tribute alone, which the map does not follow. */
+  readonly homage: boolean
+  /** Whether its vassal answers to another suzerain too that year. */
+  readonly contested: boolean
+  /** What the sources say of it. */
+  readonly proofs: readonly LinkProof[]
+}
+
+/** A page of a year's links, as the navigation names it: its first and last suzerains. */
+export interface LinksPageLink {
+  /** The first territory answered to on the page — `null` for the links that answer to no one. */
+  readonly from: string | null
+  /** The last territory answered to on the page. */
+  readonly to: string | null
+  /** Its address. */
+  readonly path: string
+  /** Whether it is the page shown. */
+  readonly current: boolean
+}
+
+/** What a page of a year's vassals shows. */
+export interface VassalsPageData {
+  /** The year. */
+  readonly year: number
+  /** The pages of the year's links — empty when they fit one page. */
+  readonly pages: readonly LinksPageLink[]
+  /** The links of the page shown, by the territory answered to — `null` for those that answer to no one. */
+  readonly groups: readonly {
+    readonly suzerain: string | null
+    readonly links: readonly LinkLine[]
+  }[]
+}
+
+/**
+ * A link of the year as its line, its sources named.
+ * @param link - the link
+ * @param data - the site's sources
+ * @returns the line
+ */
+function linkLine(link: YearLink, data: SourcesData): LinkLine {
+  const { id, vassal, vassalTitle, nature, contested, lines } = link
+  return {
+    id,
+    vassal,
+    vassalTitle,
+    homage: nature === 'homage',
+    contested,
+    proofs: lines.map(({ source, where, quotation, asWritten }) => {
+      const { author, title } = data.sourceOf(source)
+      return { author, title, where, quotation, asWritten }
+    }),
+  }
+}
+
+/**
+ * What a page of a year's vassals shows.
+ * @param data - the site's sources
+ * @param year - the year
+ * @param page - which page of the year's links, from 1
+ * @returns its data, or `null` for a year whose map is not online or a page its links do not have
+ */
+export function vassalsPageData(data: SourcesData, year: number, page = 1): VassalsPageData | null {
+  if (!data.published.includes(year)) return null
+  const pages = data.year(year).vassals
+  if (!Number.isInteger(page) || page < 1 || page > Math.max(1, pages.length)) return null
+  return {
+    year,
+    pages:
+      pages.length > 1
+        ? pages.map(({ from, to }, at) => ({
+            from,
+            to,
+            path: vassalsPath(year, at + 1),
+            current: at + 1 === page,
+          }))
+        : [],
+    groups: (pages[page - 1]?.groups ?? []).map(({ suzerain, links }) => ({
+      suzerain,
+      links: links.map((link) => linkLine(link, data)),
+    })),
   }
 }

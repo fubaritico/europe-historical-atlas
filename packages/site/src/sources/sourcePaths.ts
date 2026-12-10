@@ -4,7 +4,7 @@
  * construction:
  *
  * - `/sources/1100` — a year; `/sources/1100/ouvrages`, its bibliography; `/sources/1100/contradictions`, the cities
- *   its sources give to two holders;
+ *   its sources give to two holders; `/sources/1100/vassaux`, who answers to whom;
  * - `/sources/1100/villes/royaume-de-france/comte-de-toulouse` — a territory of the year's tree, by the addresses of
  *   its chain from its head down; `…/page-2` for a page after its first;
  * - `/sources/1100/villes/suzerain-inconnu/comte-de-foix` — the same under a head no link places under another;
@@ -50,10 +50,32 @@ export function worksPath(year: number): string {
 /**
  * The cities a year's sources give to two holders.
  * @param year - the year
+ * @param page - which page of their list, from 1
  * @returns its path
  */
-export function contradictionsPath(year: number): string {
-  return `${yearPath(year)}/contradictions`
+export function contradictionsPath(year: number, page = 1): string {
+  return `${yearPath(year)}/contradictions${page > 1 ? `/page-${String(page)}` : ''}`
+}
+
+/**
+ * Who answers to whom in a year.
+ * @param year - the year
+ * @param page - which page of the year's links, from 1
+ * @returns its path
+ */
+export function vassalsPath(year: number, page = 1): string {
+  return `${yearPath(year)}/vassaux${page > 1 ? `/page-${String(page)}` : ''}`
+}
+
+/**
+ * The page a segment of an address names.
+ * @param segment - the segment after a list's own address, absent for its first page
+ * @returns the page, from 1 — `null` for a segment that names none
+ */
+export function pageOfSegment(segment: string | undefined): number | null {
+  if (segment === undefined) return 1
+  const match = PAGE_SEGMENT.exec(segment)
+  return match === null ? null : Number(match[1])
 }
 
 /**
@@ -249,20 +271,32 @@ export function cityAddresses(
   ])
 }
 
+// A list has its first page even when it is empty: the page says so
+const numbered = (count: number | undefined): number[] =>
+  Array.from({ length: Math.max(1, count ?? 1) }, (_, at) => at + 1)
+
 /**
- * Every page of sources of a year: the year's, its bibliography, its contradictions, then each list of its cities,
- * page by page.
+ * Every page of sources of a year: the year's, its bibliography, its contradictions, its vassals, then each list of
+ * its cities, page by page.
  * @param index - the year's index
  * @param addressOf - each territory's address
+ * @param pages - how many pages the year's links and its contradictions are cut into — one each when absent
+ * @param pages.links - the pages of the year's links
+ * @param pages.contradictions - the pages of the year's contradictions
  * @returns the paths, each once
  * @throws {Error} when two pages get one path — one would be written over the other
  */
-export function yearPaths(index: CitiesIndex, addressOf: (territory: number) => string): string[] {
+export function yearPaths(
+  index: CitiesIndex,
+  addressOf: (territory: number) => string,
+  pages: { links?: number; contradictions?: number } = {}
+): string[] {
   const { year } = index
   const paths = [
     yearPath(year),
     worksPath(year),
-    contradictionsPath(year),
+    ...numbered(pages.contradictions).map((page) => contradictionsPath(year, page)),
+    ...numbered(pages.links).map((page) => vassalsPath(year, page)),
     ...index.sovereigns.flatMap((node) => nodePaths(year, node, [], addressOf)),
     ...index.unplaced.flatMap((node) => nodePaths(year, node, [UNPLACED_SEGMENT], addressOf)),
     ...index.noHolder.map((_, at) => citiesPath(year, [NO_HOLDER_SEGMENT], at + 1)),

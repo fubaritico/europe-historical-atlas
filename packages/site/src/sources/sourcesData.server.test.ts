@@ -47,6 +47,18 @@ describe('readSourcesData', () => {
   })
 
   describe('variants', () => {
+    // CMS-676: the links of `links.json` that hold in the year, by the territory answered to.
+    it('reads who answers to whom in a year, and names a source by its id', () => {
+      const data = readSourcesData(sample())
+      const groups = data.year(1100).vassals.flatMap((page) => page.groups)
+      expect(groups.map(({ suzerain, links }) => [suzerain, links.length])).toEqual([
+        ['comté de Toulouse', 1],
+        ['royaume de France', 1],
+      ])
+      expect(data.year(1500).vassals).toEqual([])
+      expect(data.sourceOf('30').author).toBe('Claude Devic')
+    })
+
     it('gives a territory the same address whatever the year', () => {
       const data = readSourcesData(sample())
       expect([data.addressOf(1), data.addressOf(3)]).toEqual([
@@ -76,8 +88,40 @@ describe('readSourcesData', () => {
       expect(data.year(1200).index.counters.cities).toBe(0)
     })
 
-    it('refuses a territory the register lacks', () => {
-      expect(() => readSourcesData(sample()).addressOf(99)).toThrow('no territory 99')
+    it('refuses a territory and a source the register lacks', () => {
+      const data = readSourcesData(sample())
+      expect(() => data.addressOf(99)).toThrow('the register has no territory 99')
+      expect(() => data.sourceOf('99')).toThrow('the register has no source 99')
+    })
+
+    it('refuses links whose line names a source the register lacks', () => {
+      const dir = sample()
+      const links = {
+        version: 13,
+        titles: [{ id: 't1', name: 'roi', wikidata: null, territory: 1 }],
+        links: [
+          {
+            id: '9',
+            vassal: 't1',
+            suzerain: null,
+            nature: 'effective',
+            date: {
+              kind: 'instant',
+              at: {
+                year: 1100,
+                month: null,
+                day: null,
+                calendar: null,
+                circa: false,
+                margin: null,
+              },
+            },
+            lines: [{ source: '404', where: null, quotation: null, asWritten: null }],
+          },
+        ],
+      }
+      writeFileSync(path.join(dir, 'content/links.json'), JSON.stringify(links))
+      expect(() => readSourcesData(dir)).toThrow(/link "9".*source "404"/)
     })
 
     it('refuses a list of years that is not one, naming the file', () => {

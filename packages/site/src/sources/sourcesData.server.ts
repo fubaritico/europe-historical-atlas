@@ -9,21 +9,28 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { slugOf, uniqueAddresses } from '@europe-historical-atlas/core/content/addressOf'
+import { alphabetPages } from '@europe-historical-atlas/core/content/alphabetPages'
 import { stackOfDates } from '@europe-historical-atlas/core/content/dateStates'
 import { citiesIndex } from '@europe-historical-atlas/core/content/sourcesIndex'
+import { linksPages, vassalsIndex } from '@europe-historical-atlas/core/content/vassalsIndex'
 import { worksIndex, worksOf } from '@europe-historical-atlas/core/content/worksIndex'
 import {
   joinSpans,
   joinYear,
+  parseContentLinks,
   parseContentRegister,
   parseContentSources,
   sheetsOfYear,
 } from '@europe-historical-atlas/core/data/yearContent'
 
 import type { StackDate } from '@europe-historical-atlas/core/content/dateStates'
-import type { CitiesIndex } from '@europe-historical-atlas/core/content/sourcesIndex'
+import type { CitiesIndex, CityPages } from '@europe-historical-atlas/core/content/sourcesIndex'
+import type { LinksPage } from '@europe-historical-atlas/core/content/vassalsIndex'
 import type { WorksIndex } from '@europe-historical-atlas/core/content/worksIndex'
-import type { ContentCity } from '@europe-historical-atlas/core/data/contentFormat'
+import type {
+  ContentCity,
+  RegisteredSource,
+} from '@europe-historical-atlas/core/data/contentFormat'
 import type { ContentSources } from '@europe-historical-atlas/core/data/yearContent'
 
 /** The centuries the atlas is to show: one map a century, at the year that closes it — 100 to 2000. */
@@ -37,6 +44,10 @@ export interface YearSources {
   readonly index: CitiesIndex
   /** Its bibliography. */
   readonly works: WorksIndex
+  /** The cities its sources give to two holders, in pages. */
+  readonly contradictions: CityPages
+  /** Who answers to whom that year: the links that hold in it, by the territory answered to, in pages. */
+  readonly vassals: readonly LinksPage[]
 }
 
 /** Everything the pages of sources read. */
@@ -52,9 +63,15 @@ export interface SourcesData {
    */
   readonly addressOf: (territory: number) => string
   /**
+   * A source of the register, by its id. Throws for a source the register lacks.
+   * @param id - the source's id
+   * @returns the source
+   */
+  readonly sourceOf: (id: string) => RegisteredSource
+  /**
    * A year's sources, indexed — computed once, at the first page that asks.
    * @param year - the year
-   * @returns its sheets, its index and its bibliography
+   * @returns its sheets, its index, its bibliography, its contradictions and its links
    */
   readonly year: (year: number) => YearSources
 }
@@ -108,9 +125,24 @@ function yearSheets(
 }
 
 /**
+ * A record of the register, by its key.
+ * @param records - the records, by key
+ * @param key - the key
+ * @param what - what kind of record it is, for the error
+ * @returns the record
+ * @throws {Error} when the register has none under that key
+ */
+function found<T>(records: ReadonlyMap<string, T>, key: string, what: string): T {
+  const record = records.get(key)
+  if (record === undefined) throw new Error(`[site] the register has no ${what} ${key}`)
+  return record
+}
+
+/**
  * Read what the pages of sources are made from.
  * @param publicDir - the atlas's `public/` folder: the export under `content/`, the maps under `years/`
- * @param limit - the most cities a page holds — the index's own (`PAGE_LIMIT`) when absent
+ * @param limit - the most lines a page of any list holds — cities, contradictions, links —, the index's own
+ *   (`PAGE_LIMIT`) when absent
  * @returns the data, each year indexed when first asked
  * @throws an asset error of the content when a file of the export is not of the format this code reads
  */
@@ -119,6 +151,8 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
   const register = parseContentRegister(readJson(content('register.json')), 'register.json')
   const sources = parseContentSources(readJson(content('sources.json')), 'sources.json')
   const spans = joinSpans(readJson(content('spans.json')), sources, 'spans.json')
+  const hierarchy = parseContentLinks(readJson(content('links.json')), sources, 'links.json')
+  const registered = new Map(sources.sources.map((source) => [source.id, source]))
   const published = publishedYears(path.join(publicDir, 'years', 'index.json'))
   const { bySource } = worksOf(sources.sources)
   const addresses = uniqueAddresses(
@@ -134,26 +168,25 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
       published: new Set(published),
     }),
     published,
-    addressOf: (territory) => {
-      const address = addresses.get(String(territory))
-      if (address === undefined)
-        throw new Error(`[site] the register has no territory ${String(territory)}`)
-      return address
-    },
+    addressOf: (territory) => found(addresses, String(territory), 'territory'),
+    sourceOf: (id) => found(registered, id, 'source'),
     year: (year) => {
       const known = indexed.get(year)
       if (known !== undefined) return known
       const cities = sheetsOf(year)
+      const index = citiesIndex({
+        year,
+        cities,
+        territories: register.territories,
+        slug: slugOf,
+        ...(limit === undefined ? {} : { limit }),
+      })
       const made: YearSources = {
         sheets: new Map(cities.map((city) => [city.id, city])),
-        index: citiesIndex({
-          year,
-          cities,
-          territories: register.territories,
-          slug: slugOf,
-          ...(limit === undefined ? {} : { limit }),
-        }),
+        index,
+        contradictions: alphabetPages(index.contradictions, ({ name }) => name.fr, limit),
         works: worksIndex(cities, bySource),
+        vassals: linksPages(vassalsIndex(hierarchy, register.territories, year), limit),
       }
       indexed.set(year, made)
       return made

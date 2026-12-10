@@ -100,5 +100,17 @@
   "sourcesContradictionsPageTitle": "Les contradictions de {year}",
   "sourcesContradictionsPageTab": "Les contradictions de {year} — Sources — Europe Historical Atlas",
   "sourcesContradictionsLead": "Les sources donnent chacune de ces villes à deux détenteurs. Les lectures sont côte à côte ; rien ici ne dit laquelle a raison.",
-  "sourcesNoContradiction": "Aucune ville n'a deux détenteurs lus."
+  "sourcesNoContradiction": "Aucune ville n'a deux détenteurs lus.",
+  "sourcesLinksTitle": "Qui relève de qui",
+  "sourcesLinksCount": "{count, plural, =0 {Aucun lien n'est saisi pour cette année.} one {# lien lu dans les sources.} other {# liens lus dans les sources.}}",
+  "sourcesAllVassals": "Tous les liens",
+  "sourcesVassalsPageTitle": "Qui relève de qui en {year}",
+  "sourcesVassalsPageTab": "Qui relève de qui en {year} — Sources — Europe Historical Atlas",
+  "sourcesVassalsLead": "Chaque lien dit qu'un territoire relève d'un autre, avec les sources qui le disent. La carte suit les sujétions effectives ; un hommage seul est noté sans la changer.",
+  "sourcesAnswersToNoOne": "Ne relèvent de personne, d'après une source",
+  "sourcesHomage": "hommage seul",
+  "sourcesContested": "lien contesté",
+  "sourcesNoSourceYet": "saisi sans source",
+  "sourcesNoLink": "Aucun lien n'est saisi pour cette année.",
+  "sourcesAsWritten": "dans la source : {name}"
 }

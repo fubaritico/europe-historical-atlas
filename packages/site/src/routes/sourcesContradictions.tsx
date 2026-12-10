@@ -4,11 +4,12 @@ import { PageLayout } from '@europe-historical-atlas/ui/components/PageLayout'
 import { useTranslation } from '@europe-historical-atlas/ui/hooks/useTranslation'
 
 import { RouterLink } from '../components/RouterLink'
+import { SourcePages } from '../components/SourcePages'
 import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
 import { notFound } from '../sources/notFound'
 import { contradictionsPageData } from '../sources/pageData.server'
-import { yearPath } from '../sources/sourcePaths'
+import { pageOfSegment, yearPath } from '../sources/sourcePaths'
 import { siteSources } from '../sources/sourcesData.server'
 
 import type { Route } from './+types/sourcesContradictions'
@@ -29,10 +30,12 @@ export function meta({ params }: Route.MetaArgs) {
  * @param args - what React Router hands a loader
  * @param args.params - the path's values
  * @returns what the page shows
- * @throws a 404 for a year whose map is not online
+ * @throws a 404 for a year whose map is not online, or a page the list does not have
  */
 export function loader({ params }: Route.LoaderArgs) {
-  return contradictionsPageData(siteSources(), Number(params.year)) ?? notFound()
+  const page = pageOfSegment(params.page)
+  if (page === null) return notFound()
+  return contradictionsPageData(siteSources(), Number(params.year), page) ?? notFound()
 }
 
 /**
@@ -48,7 +51,7 @@ export default function SourcesContradictions({ loaderData }: Readonly<Route.Com
   const t = useTranslation(SITE_MESSAGES)
 
   // Derived
-  const { year, cities } = loaderData
+  const { year, pages, cities } = loaderData
 
   // Render
   return (
@@ -61,6 +64,7 @@ export default function SourcesContradictions({ loaderData }: Readonly<Route.Com
       <AtlasText variant="lead">
         {cities.length === 0 ? t('sourcesNoContradiction') : t('sourcesContradictionsLead')}
       </AtlasText>
+      <SourcePages pages={pages} />
       <ul className="atlas-sources__contradictions">
         {cities.map(({ id, name, path, readings }) => (
           <li key={id}>

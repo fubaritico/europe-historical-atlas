@@ -9,6 +9,8 @@ import {
   citiesPlaceAt,
   cityAddresses,
   contradictionsPath,
+  pageOfSegment,
+  vassalsPath,
   worksPath,
   yearPath,
   yearPaths,
@@ -51,6 +53,18 @@ describe('yearPath, citiesPath', () => {
       ])
     })
 
+    it('address who answers to whom, and its pages after the first', () => {
+      expect([vassalsPath(1100), vassalsPath(1100, 2)]).toEqual([
+        '/sources/1100/vassaux',
+        '/sources/1100/vassaux/page-2',
+      ])
+    })
+
+    it('read the page a segment names: none said is the first, anything else is no page', () => {
+      const read = ['page-2', undefined, 'page-0', 'deux', 'page-2x'].map(pageOfSegment)
+      expect(read).toEqual([2, 1, null, null, null])
+    })
+
     it('name a page after the first, never the first', () => {
       expect(citiesPath(1100, ['sans-detenteur'], 1)).toBe('/sources/1100/villes/sans-detenteur')
       expect(citiesPath(1100, ['sans-detenteur'], 3)).toBe(
@@ -77,6 +91,7 @@ describe('yearPaths', () => {
         '/sources/1100',
         '/sources/1100/ouvrages',
         '/sources/1100/contradictions',
+        '/sources/1100/vassaux',
         '/sources/1100/villes/royaume-de-france',
         '/sources/1100/villes/suzerain-inconnu/comte-de-foix',
         '/sources/1100/villes/sans-detenteur',
@@ -90,11 +105,24 @@ describe('yearPaths', () => {
         '/sources/1100',
         '/sources/1100/ouvrages',
         '/sources/1100/contradictions',
+        '/sources/1100/vassaux',
         '/sources/1100/villes/royaume-de-france',
         '/sources/1100/villes/royaume-de-france/comte-de-toulouse',
         '/sources/1100/villes/royaume-de-france/comte-de-toulouse/vicomte-de-carcassonne',
         '/sources/1100/villes/suzerain-inconnu/comte-de-foix',
         '/sources/1100/villes/sans-detenteur',
+      ])
+    })
+
+    it('list each page of the year’s links and of its contradictions', () => {
+      const pages = { links: 3, contradictions: 2 }
+      const paths = yearPaths(whole.year(1100).index, whole.addressOf, pages)
+      expect(paths.filter((path) => /vassaux|contradictions/.test(path))).toEqual([
+        '/sources/1100/contradictions',
+        '/sources/1100/contradictions/page-2',
+        '/sources/1100/vassaux',
+        '/sources/1100/vassaux/page-2',
+        '/sources/1100/vassaux/page-3',
       ])
     })
 
@@ -120,6 +148,7 @@ describe('yearPaths', () => {
         '/sources/1200',
         '/sources/1200/ouvrages',
         '/sources/1200/contradictions',
+        '/sources/1200/vassaux',
       ])
     })
   })
