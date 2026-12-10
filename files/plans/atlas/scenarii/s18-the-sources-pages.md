@@ -1,7 +1,7 @@
 # 18 — The Sources pages
 
 > [Index](s00-index.md) · **the site around the atlas** (ATLAS-617), written 2026-12-09 from the dev's brief: _"it must
-> be as digestible as possible, easy to read"_, and _"everything must be automated"_. **Not built.** Plates of lot B: 17
+> be as digestible as possible, easy to read"_, and _"everything must be automated"_. **Built as plain markup on 2026-12-10** (ATLAS-678: the dates, a year, its cities, its works, its contradictions, its links, a work); the search, a city's chain step by step, a work place by place and the plates' styling are not. Plates of lot B: 17
 > and 26 (the dates), 36 and 37 (a year), 38 and 39 (a work) — the year's plate nests three folds in one page; these
 > scenarios replace it by short pages, each with its address, and **one fold only: a city, on its proofs**. The pages of
 > the works of a year, of a sovereign, of a direct vassal, of the contradictions and of the vassals have no plate: built
