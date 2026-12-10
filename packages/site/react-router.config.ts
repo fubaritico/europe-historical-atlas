@@ -14,9 +14,11 @@ export default {
   prerender: async ({ getStaticPaths }) => {
     const { siteSources } = await import('./src/sources/sourcesData.server')
     const { yearPaths } = await import('./src/sources/sourcePaths')
+    const { workPaths } = await import('./src/sources/workPageData.server')
     const sources = siteSources()
     return [
       ...getStaticPaths(),
+      ...workPaths(sources),
       ...sources.published.flatMap((year) => {
         const { index, vassals, contradictions } = sources.year(year)
         const pages = { links: vassals.length, contradictions: contradictions.length }

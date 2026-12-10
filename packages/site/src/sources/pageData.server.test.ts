@@ -80,8 +80,20 @@ describe('yearPageData', () => {
     it('lists the first works, documents and scholars’ works together, by the cities they prove', () => {
       const filed = readSourcesData(writeSampleExportKept([1100], { filed: true }))
       expect(yearPageData(filed, 1100)?.works).toEqual([
-        { key: '30', title: 'Histoire générale de Languedoc', author: 'Claude Devic', cities: 2 },
-        { key: '5', title: 'Vita Ludovici', author: 'Suger', cities: 2 },
+        {
+          key: '30',
+          path: '/sources/oeuvre/devic',
+          title: 'Histoire générale de Languedoc',
+          author: 'Claude Devic',
+          cities: 2,
+        },
+        {
+          key: '5',
+          path: '/sources/oeuvre/suger',
+          title: 'Vita Ludovici',
+          author: 'Suger',
+          cities: 2,
+        },
       ])
     })
 
@@ -233,6 +245,7 @@ describe('worksPageData', () => {
       expect(page?.sections.primary).toEqual([
         {
           key: '5',
+          path: '/sources/oeuvre/suger',
           title: 'Vita Ludovici',
           author: 'Suger',
           editionYear: null,

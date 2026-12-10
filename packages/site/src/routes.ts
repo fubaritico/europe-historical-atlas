@@ -11,6 +11,7 @@ import type { RouteConfig } from '@react-router/dev/routes'
 export default [
   index('routes/home.tsx'),
   route('sources', 'routes/sources.tsx'),
+  route('sources/oeuvre/:work', 'routes/sourcesWork.tsx'),
   route('sources/:year', 'routes/sourcesYear.tsx'),
   route('sources/:year/ouvrages', 'routes/sourcesWorks.tsx'),
   route('sources/:year/contradictions/:page?', 'routes/sourcesContradictions.tsx'),

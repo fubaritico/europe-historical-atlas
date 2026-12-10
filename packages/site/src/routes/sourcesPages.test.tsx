@@ -14,6 +14,7 @@ import type {
   WorksPageData,
   YearPageData,
 } from '../sources/pageData.server'
+import type { WorkPageData } from '../sources/workPageData.server'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { ComponentType } from 'react'
 
@@ -27,6 +28,7 @@ const { default: SourcesYear } = await import('./sourcesYear')
 const { default: SourcesWorks } = await import('./sourcesWorks')
 const { default: SourcesContradictions } = await import('./sourcesContradictions')
 const { default: SourcesVassals } = await import('./sourcesVassals')
+const { default: SourcesWork } = await import('./sourcesWork')
 
 /**
  * A page of sources alone, under a router, handed its data as its loader would.
@@ -85,7 +87,13 @@ const YEAR: YearPageData = {
   ],
   noHolder: { path: '/sources/1100/villes/sans-detenteur', cities: 1 },
   works: [
-    { key: '30', title: 'Histoire générale de Languedoc', author: 'Claude Devic', cities: 2 },
+    {
+      key: '30',
+      path: '/sources/oeuvre/devic-1872',
+      title: 'Histoire générale de Languedoc',
+      author: 'Claude Devic',
+      cities: 2,
+    },
   ],
   contradictions: 1,
   links: 2,
@@ -349,6 +357,7 @@ describe('a page of cities', () => {
  */
 const work = (fields: Partial<BibliographyLine>): BibliographyLine => ({
   key: '30',
+  path: '/sources/oeuvre/devic-1872',
   title: 'Histoire générale de Languedoc',
   author: 'Claude Devic',
   editionYear: 1872,
@@ -424,11 +433,11 @@ describe('a year’s bibliography', () => {
       expect(line?.textContent).toBe(
         'Claude Devic, Histoire générale de Languedoc, 1872 prouve 2 villes · en tête lire en ligne'
       )
-      expect(
-        within(line as HTMLElement)
-          .getByRole('link')
-          .getAttribute('href')
-      ).toBe('https://archive.org/details/hgl')
+      const links = within(line as HTMLElement).getAllByRole('link')
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/sources/oeuvre/devic-1872',
+        'https://archive.org/details/hgl',
+      ])
     })
   })
 
@@ -608,4 +617,81 @@ describe('a year’s vassals', () => {
   })
 
   // L3, L4: N/A — a year not online has no such page (`vassalsPageData`).
+})
+
+const WORK: WorkPageData = {
+  title: 'Povijest Hrvata',
+  author: 'Ferdo Šišić',
+  editionYear: 1925,
+  kind: 'scholarly',
+  licence: 'public-domain',
+  url: 'https://archive.org/details/povijest',
+  sources: 1,
+  years: [
+    { year: 1100, path: '/sources/1100/ouvrages', named: 1, cities: 61, proofs: 80, deductions: 0 },
+    { year: 1200, path: '/sources/1200/ouvrages', named: 1, cities: 1, proofs: 1, deductions: 4 },
+  ],
+}
+
+describe('a work’s page', () => {
+  describe('happy path', () => {
+    it('reads its title, who wrote it and when, its kind and its licence, and where it is read', async () => {
+      renderPage(SourcesWork, WORK)
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain(
+        'Povijest Hrvata'
+      )
+      expect(
+        screen.getByText("Ferdo Šišić · 1925 · travail d'historien · domaine public")
+      ).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'lire en ligne' }).getAttribute('href')).toBe(
+        'https://archive.org/details/povijest'
+      )
+    })
+
+    it('lists the years it serves, each with what it proves and the way to that year’s works', async () => {
+      renderPage(SourcesWork, WORK)
+      const link = await screen.findByRole('link', { name: '1100' })
+      expect(link.getAttribute('href')).toBe('/sources/1100/ouvrages')
+      expect(link.closest('li')?.textContent).toBe(
+        '1100 61 villes prouvées · 80 preuves · aucune déduction'
+      )
+      expect(screen.getByRole('link', { name: '1200' }).closest('li')?.textContent).toBe(
+        '1200 1 ville prouvée · 1 preuve · 4 déductions'
+      )
+    })
+  })
+
+  describe('variants', () => {
+    it('says a kind and a licence not filed, never guesses them', async () => {
+      renderPage(SourcesWork, {
+        ...WORK,
+        kind: null,
+        licence: null,
+        author: null,
+        editionYear: null,
+      })
+      expect(await screen.findByText('nature non renseignée · licence non renseignée')).toBeTruthy()
+    })
+
+    it('reads an encyclopaedia as one work, with its number of articles and no link of its own', async () => {
+      const wikipedia = {
+        ...WORK,
+        title: 'wikipedia.org',
+        author: null,
+        editionYear: null,
+        url: null,
+      }
+      renderPage(SourcesWork, {
+        ...wikipedia,
+        kind: 'encyclopaedia',
+        licence: 'cc-by-sa',
+        sources: 5695,
+      })
+      // The thousands' narrow space is folded by the query's own reading of spaces: matched as any character
+      expect(await screen.findByText(/^encyclopédie · CC BY-SA · 5.695 articles$/)).toBeTruthy()
+      expect(screen.queryByRole('link', { name: 'lire en ligne' })).toBeNull()
+    })
+  })
+
+  // L3, L4, L5: N/A — a work no year online names has no page (`workPageData`), so none is rendered.
 })
