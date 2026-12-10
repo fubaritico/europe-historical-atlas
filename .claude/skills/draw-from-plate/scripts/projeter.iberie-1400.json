@@ -1,0 +1,186 @@
+{
+ "out": "/Volumes/Acer/atlas-historien/cartes/iberie-1400",
+ "year": 1400,
+ "crop": "-11,35.5,5,45",
+ "confrontation": true,
+ "sea_km": 20,
+ "land_countries": [
+  "ESP",
+  "PRT",
+  "FRA",
+  "AND",
+  "MAR",
+  "DZA"
+ ],
+ "plate": {
+  "image": "/Volumes/Acer/atlas-historien/cartotheque/recul/1263-1492/iberie/1-souverains/poole-1902-map60.jpg",
+  "meridians": [
+   {
+    "lon": -10,
+    "x_top": 402
+   },
+   {
+    "lon": -8,
+    "x_top": 853
+   },
+   {
+    "lon": -6,
+    "x_top": 1306
+   },
+   {
+    "lon": -4,
+    "x_top": 1757
+   },
+   {
+    "lon": -2,
+    "x_top": 2198
+   },
+   {
+    "lon": 0,
+    "x_top": 2655
+   },
+   {
+    "lon": 2,
+    "x_top": 3100
+   },
+   {
+    "lon": 4,
+    "x_top": 3552
+   }
+  ],
+  "parallels": [
+   {
+    "lat": 44,
+    "y_left": 164
+   },
+   {
+    "lat": 42,
+    "y_left": 770
+   },
+   {
+    "lat": 40,
+    "y_left": 1375
+   },
+   {
+    "lat": 38,
+    "y_left": 1985
+   },
+   {
+    "lat": 36,
+    "y_left": 2595
+   }
+  ],
+  "y_top": 135,
+  "y_bottom": 2830,
+  "x_left": 200,
+  "x_right": 3780,
+  "degree": 3
+ },
+ "states": [
+  {
+   "code": "PRT",
+   "id": "royaume-de-portugal",
+   "name": "royaume de Portugal",
+   "rank": "kingdom",
+   "colour": "#dc2828",
+   "wikidata": "Q45670",
+   "words": [
+    "portugal"
+   ],
+   "trace": {
+    "country": "PRT",
+    "line": "green",
+    "radius": 20,
+    "step": 12
+   }
+  },
+  {
+   "code": "CAS",
+   "id": "couronne-de-castille",
+   "name": "couronne de Castille",
+   "rank": "kingdom",
+   "colour": "#285adc",
+   "wikidata": "Q217196",
+   "words": [
+    "castille",
+    "león",
+    "leon"
+   ],
+   "trace": {
+    "line": "yellow",
+    "guide_close": 8,
+    "radius": 14,
+    "step": 12,
+    "clip": true
+   }
+  },
+  {
+   "code": "ARA",
+   "id": "royaume-d-aragon",
+   "name": "royaume d'Aragon",
+   "rank": "kingdom",
+   "colour": "#f0aa14",
+   "wikidata": "Q199442",
+   "words": [
+    "aragon"
+   ]
+  },
+  {
+   "code": "NAV",
+   "id": "royaume-de-navarre",
+   "name": "royaume de Navarre",
+   "rank": "kingdom",
+   "colour": "#1ea050",
+   "wikidata": "Q200262",
+   "words": [
+    "navarre"
+   ]
+  },
+  {
+   "code": "GRA",
+   "id": "emirat-de-grenade",
+   "name": "émirat de Grenade",
+   "rank": "emirate",
+   "colour": "#963cbe",
+   "wikidata": "Q238445",
+   "words": [
+    "grenade"
+   ],
+   "trace": {
+    "line": "orange",
+    "guide_close": 6,
+    "radius": 12,
+    "step": 10
+   }
+  }
+ ],
+ "vassals_of": [],
+ "raccord": {
+  "prefer": [
+   [
+    "GRA",
+    "CAS"
+   ],
+   [
+    "CAS",
+    "ARA"
+   ],
+   [
+    "CAS",
+    "NAV"
+   ],
+   [
+    "ARA",
+    "NAV"
+   ]
+  ],
+  "gap_km": 10,
+  "simplify_km": 0.4,
+  "area_tol_pct": 0.5
+ },
+ "temoins": {
+  "decisions": "/Volumes/Acer/atlas-historien/1400/iberie-frontieres/resultats/traits-a-deplacer.txt",
+  "margin_km": 6,
+  "max_bridge_km": 40
+ }
+}

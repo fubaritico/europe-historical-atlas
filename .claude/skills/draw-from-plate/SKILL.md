@@ -108,6 +108,14 @@ the union of its units. Learned the first evening, now its rules:
   OGL, GISCO © EuroGeographics, geoBoundaries per `sources.tsv`, Cliopatria CC BY 4.0) — `/create-data-mention` on the
   year's provenance ticket; the drawing session names the grids that entered the map at each merge.
 
+## The whole of Europe on ONE plate — the way to draw all the sovereigns of a year at once (the dev, 2026-12-10)
+
+Not country by country: **one whole-Europe plate** (1400: Poole 1902, plate 7) is calibrated, reprojected into the Cartographer's Web Mercator,
+and each state is taken from it (a printed outline, a tint) or drawn from a real map of its country, then assembled into ONE plan, with the dev
+shown a picture at every step. The chain, its commands, its measures and what is still open: **`files/plans/historian/europe-sur-une-planche.md`**.
+Scripts (each with its `.test.py`): `caler_conique`, `reprojeter_planche`, `extraire_contour`, `classer_teintes`, `france_propre`, `zones_km`,
+`assembler_plan`, `rendre_plan --line`. The older chain for one region (`projeter.py`, Iberia) stays; `caler_grille.py` is for plates with a clean grid.
+
 ## The surface method — the way to draw since 2026-11-27 (the Empire of 1200, CARTO-580)
 
 > The dev, 27/11: _"extreme precision — no potatoes, no triangles"_, then _"precision, and speed: proceed as a machine,
