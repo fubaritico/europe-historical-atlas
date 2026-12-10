@@ -1,11 +1,10 @@
-import { useRef } from 'react'
-
 import { useTranslation } from '../../../hooks/useTranslation'
 import { APP_MESSAGES } from '../../../i18n/app'
 import { writeResult } from '../../../utils/statusBar'
 import { MapArea } from '../../MapArea'
 import { ToolRailPanel } from '../../ToolRailPanel'
 import { useRelayedResults } from '../hooks/useRelayedResults'
+import { useStatusZones } from '../hooks/useStatusZones'
 
 import { AppBarPanel } from './AppBarPanel'
 import { DocBarPanel } from './DocBarPanel'
@@ -47,6 +46,7 @@ import type { ReactNode } from 'react'
  * @param props.onCopySheet - copies the polity selected's sheet alone, called by the menu bar
  * @param props.mapName - the map open's name, for the top bar
  * @param props.history - the canvas's undo and redo, for the document bar's buttons
+ * @param props.imageDesk - the reference images' pixels, and where the canvas tells the middle of the screen
  * @param props.colours - where the polities' colours come from, for the canvas and the panels
  * @param props.wikidata - where the polity form reads Wikidata from
  * @param props.results - messages from outside React, written into the result zone
@@ -59,12 +59,13 @@ export function SignedInEditor({
   style,
   heading,
   history,
+  imageDesk,
   colours,
   wikidata,
   results,
   account,
   // The top bar's gestures, the map's name and the clipboard — onNewMap, onOpen, onCloseMap, onSave, onSaveAs,
-  // onSaveCopy, onBakeTexture, onCopy, onPaste, onSelectAll, onCopySheet, mapName — handed on as they are.
+  // onSaveCopy, onBakeTexture, onOpenImage, onCopy, onPaste, onSelectAll, onCopySheet, mapName — handed on as they are.
   ...bar
 }: Omit<EditorProps, 'session' | 'start'> & { account: ReactNode }) {
   // Store
@@ -76,10 +77,7 @@ export function SignedInEditor({
   const app = useTranslation(APP_MESSAGES)
 
   // Refs
-  const status = useRef<HTMLElement | null>(null)
-  const action = useRef<HTMLElement | null>(null)
-  const result = useRef<HTMLElement | null>(null)
-  const feature = useRef<HTMLElement | null>(null)
+  const { status, action, result, feature } = useStatusZones()
 
   // Handlers
   const handleResult = (message: string | null) => {
@@ -107,6 +105,7 @@ export function SignedInEditor({
           featureRef={feature}
           colours={colours}
           history={history}
+          imageDesk={imageDesk}
         />
       }
       rail={<ToolRailPanel store={store} colours={colours} />}

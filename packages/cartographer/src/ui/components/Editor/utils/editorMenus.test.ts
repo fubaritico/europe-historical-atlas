@@ -29,6 +29,7 @@ function gestures(): EditorMenuGestures {
     onSaveAs: vi.fn(),
     onSaveCopy: vi.fn(),
     onBakeTexture: vi.fn(),
+    onOpenImage: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     onCopy: vi.fn(),
@@ -95,6 +96,8 @@ describe('editorMenus', () => {
         ['Enregistrer une copie', null],
         ['Générer la texture', null],
         'separator',
+        ['Ouvrir une image…', null],
+        'separator',
         ['Garder une copie à chaque ouverture', null],
       ])
     })
@@ -111,6 +114,13 @@ describe('editorMenus', () => {
 
       expect(entry.checked).toBe(true)
       expect(to.onToggleAutosaveCopies).toHaveBeenCalledOnce()
+    })
+
+    it('runs « Ouvrir une image… » through its gesture (CARTO-697)', () => {
+      const to = gestures()
+      find(menus({}, to), 'openImage').onChoose()
+
+      expect(to.onOpenImage).toHaveBeenCalledOnce()
     })
 
     it('runs « Nouvelle carte… » and « Fermer la carte » through their gestures (CARTO-536)', () => {
@@ -139,6 +149,7 @@ describe('editorMenus', () => {
         ['saveAs', false],
         ['saveCopy', false],
         ['bakeTexture', false],
+        ['openImage', false],
         ['keepAutosaveCopies', true],
       ])
     })

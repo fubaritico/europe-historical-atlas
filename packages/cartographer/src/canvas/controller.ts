@@ -1,5 +1,6 @@
 import { clampToCover, openingView } from '../viewport/framing'
 import { screenToLonLatOnBackdrop } from '../viewport/projection'
+import { viewCentre } from '../viewport/viewCentre'
 import { panBy, zoomAbout } from '../viewport/viewport'
 
 import { citiesToPaint } from './cityAlertCache'
@@ -32,6 +33,7 @@ import { paintCanvas } from './paint/painter'
 import { buildScene } from './paint/scene'
 import { inDevicePixels } from './paint/style'
 import { answerOutlinesAndSelection, paintOnGuides } from './storeAnswers'
+import { sizeSurfaces } from './surfaceSize'
 import { arrowDoubleClick } from './tools/arrowDoubleClick'
 import { keptEdge } from './tools/edgeGestures'
 import { pencilCancel, pencilDrag, pencilEnd, pencilStart } from './tools/pencil'
@@ -115,6 +117,8 @@ function repaint(it: LiveCanvas): void {
   const scene = buildScene(state.document, {
     anchorsInBackdrop: it.anchors.anchorsInBackdrop(state.document, state.version),
     backdropImage: it.deps.backdropImage,
+    images: state.images,
+    imageDesk: it.deps.imageDesk,
     seaImage: it.deps.seaImage,
     vectorLayers: it.deps.vectorLayers,
     frame: it.deps.frame,
@@ -172,23 +176,6 @@ function resize(it: LiveCanvas): void {
   frameView(it)
   repaint(it)
   refreshTools(it)
-}
-
-/**
- * Match both backing stores to the element's box — which clears them both.
- * @param it - the attachment
- */
-function sizeSurfaces(it: LiveCanvas): void {
-  const ratio = window.devicePixelRatio
-  const width = Math.max(0, Math.round(it.node.clientWidth * ratio))
-  const height = Math.max(0, Math.round(it.node.clientHeight * ratio))
-  // Read at every resize and never cached at mount: a window dragged to a second screen changes it.
-  it.ratio = ratio
-  it.size = { width, height }
-  it.node.width = width
-  it.node.height = height
-  it.overlay.node.width = width
-  it.overlay.node.height = height
 }
 
 /**
@@ -695,12 +682,16 @@ export function startCanvasController(
   observer.observe(node)
 
   const unsubscribe = watchStore(it, paint)
+  const unregisterCentre = it.deps.imageDesk.registerCentre(() =>
+    viewCentre(it.deps.store.getState().viewport, it.size)
+  )
 
   resize(it)
   refreshTools(it)
 
   return (): void => {
     unsubscribe()
+    unregisterCentre()
     observer.disconnect()
     unlisten()
     // A frame already requested would otherwise paint into a torn-down attachment — and under

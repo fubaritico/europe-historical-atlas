@@ -5,11 +5,13 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import { CARRIED_VIEW_KEY } from '../persistence/carriedView'
 import { CITY_FILTERS_KEY } from '../persistence/cityFiltersStorage'
 import { LIST_VIEW_KEY } from '../persistence/listViewStorage'
+import { PANEL_LAYOUT_KEY } from '../persistence/panelLayoutStorage'
 import { UNFRAMED } from '../viewport/viewport'
 
 import { keepAuthorChoices } from './keepAuthorChoices'
 import { AUTOSAVE_COPIES_KEY } from './keepAutosaveCopies'
 import { openEmptyYear } from './openEmptyYear'
+import { DEFAULT_PANEL_LAYOUT } from './panelsSlice'
 import { createCartographerStore } from './store'
 
 import type { PageStorage } from '../persistence/guardedStorage'
@@ -42,7 +44,7 @@ function memory() {
 
 describe('keepAuthorChoices', () => {
   describe('happy path', () => {
-    it('wires each of the four keepers, each to its storage', () => {
+    it('wires each of the five keepers, each to its storage', () => {
       const store = testStore()
       const page = memory()
       const tab = memory()
@@ -51,9 +53,10 @@ describe('keepAuthorChoices', () => {
       store.getState().setListQuery('polities', 'Fra')
       store.getState().setViewport({ ...UNFRAMED, scale: 2 })
       store.getState().setKeepAutosaveCopies(true)
+      store.getState().setPanelLayout({ ...DEFAULT_PANEL_LAYOUT, dockWidth: 333 })
 
       expect([...page.items.keys()].sort()).toEqual(
-        [AUTOSAVE_COPIES_KEY, CITY_FILTERS_KEY, LIST_VIEW_KEY].sort()
+        [AUTOSAVE_COPIES_KEY, CITY_FILTERS_KEY, LIST_VIEW_KEY, PANEL_LAYOUT_KEY].sort()
       )
       expect([...tab.items.keys()]).toEqual([CARRIED_VIEW_KEY])
     })
@@ -72,6 +75,7 @@ describe('keepAuthorChoices', () => {
       store.getState().setListQuery('polities', 'Fra')
       store.getState().setViewport({ ...UNFRAMED, scale: 2 })
       store.getState().setKeepAutosaveCopies(true)
+      store.getState().setPanelLayout({ ...DEFAULT_PANEL_LAYOUT, dockWidth: 333 })
 
       expect(page.items.size + tab.items.size).toBe(0)
     })

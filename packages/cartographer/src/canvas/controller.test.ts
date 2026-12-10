@@ -24,6 +24,7 @@ import {
 } from './navigation'
 import { cursorCss } from './paint/cursors'
 import { CHROME_PAINT_STYLE } from './paint/style'
+import { createReferenceImageDesk } from './referenceImageDesk'
 import { drawOutlineAt } from './testGestureContext'
 
 import type { HistoryRelay } from './history/historyRelay'
@@ -120,9 +121,11 @@ function attach(maxSnapReachKm = Infinity): {
   acted: ReturnType<typeof vi.fn>
   resulted: ReturnType<typeof vi.fn>
   history: HistoryRelay
+  imageDesk: ReturnType<typeof createReferenceImageDesk>
   dispose: () => void
 } {
   const history = createHistoryRelay()
+  const imageDesk = createReferenceImageDesk()
   const hovered = vi.fn()
   const acted = vi.fn()
   const resulted = vi.fn()
@@ -135,6 +138,7 @@ function attach(maxSnapReachKm = Infinity): {
     store,
     frame: TEST_BACKDROP_FRAME,
     backdropImage: backdropStandIn(),
+    imageDesk,
     seaImage: backdropStandIn(),
     vectorLayers: {
       coast: [],
@@ -155,7 +159,7 @@ function attach(maxSnapReachKm = Infinity): {
     tribeImage: tribeImageStandIn,
     words: () => EN_WORDS,
   })
-  return { node, store, hovered, acted, resulted, history, dispose }
+  return { node, store, hovered, acted, resulted, history, imageDesk, dispose }
 }
 
 afterEach(() => {
@@ -496,6 +500,7 @@ describe('startCanvasController', () => {
           store,
           frame: TEST_BACKDROP_FRAME,
           backdropImage: backdropStandIn(),
+          imageDesk: createReferenceImageDesk(),
           seaImage: backdropStandIn(),
           vectorLayers: {
             coast: [],
@@ -517,6 +522,29 @@ describe('startCanvasController', () => {
           colours: createPolityColourSource(AUTOMATIC_PALETTE),
         })
       ).toThrow(/no 2D context/)
+    })
+  })
+
+  // CARTO-697: « Ouvrir une image… » lays a plate in the middle of the screen, which only the canvas knows.
+  describe('the middle of the screen for a reference image', () => {
+    it('tells the desk the point of the backdrop under the middle of the canvas', () => {
+      const { store, imageDesk, dispose } = attach()
+      store.getState().setViewport({ scale: 2, originX: -100, originY: -60 })
+
+      const ratio = window.devicePixelRatio
+      // Screen middle (device px) → backdrop px: (middle − origin) / scale.
+      expect(imageDesk.centre()).toEqual([
+        ((BOX.width * ratio) / 2 + 100) / 2,
+        ((BOX.height * ratio) / 2 + 60) / 2,
+      ])
+      dispose()
+    })
+
+    it('stops answering once the canvas is torn down', () => {
+      const { imageDesk, dispose } = attach()
+      dispose()
+
+      expect(imageDesk.centre()).toBeNull()
     })
   })
 
@@ -1389,6 +1417,7 @@ describe('the tools on the canvas', () => {
         store,
         frame: TEST_BACKDROP_FRAME,
         backdropImage: backdropStandIn(),
+        imageDesk: createReferenceImageDesk(),
         seaImage: backdropStandIn(),
         vectorLayers: {
           coast: [],
@@ -1469,6 +1498,7 @@ describe('the tools — what the review found', () => {
         store,
         frame: TEST_BACKDROP_FRAME,
         backdropImage: backdropStandIn(),
+        imageDesk: createReferenceImageDesk(),
         seaImage: backdropStandIn(),
         vectorLayers: {
           coast: [],
@@ -1810,6 +1840,7 @@ function attachWithShore(
     store,
     frame: TEST_BACKDROP_FRAME,
     backdropImage: backdropStandIn(),
+    imageDesk: createReferenceImageDesk(),
     seaImage: backdropStandIn(),
     vectorLayers: {
       coast: [shore, ...islands],
@@ -2192,6 +2223,7 @@ describe('the Pen meeting a shared border, on the canvas', () => {
       store,
       frame: TEST_BACKDROP_FRAME,
       backdropImage: backdropStandIn(),
+      imageDesk: createReferenceImageDesk(),
       seaImage: backdropStandIn(),
       vectorLayers: {
         coast: [],
@@ -3108,6 +3140,7 @@ function attachWithTribe() {
     store,
     frame: TEST_BACKDROP_FRAME,
     backdropImage: backdropStandIn(),
+    imageDesk: createReferenceImageDesk(),
     seaImage: backdropStandIn(),
     vectorLayers: {
       coast: [],
@@ -3250,6 +3283,7 @@ function attachWritingNames() {
     store,
     frame: TEST_BACKDROP_FRAME,
     backdropImage: backdropStandIn(),
+    imageDesk: createReferenceImageDesk(),
     seaImage: backdropStandIn(),
     vectorLayers: {
       coast: [],

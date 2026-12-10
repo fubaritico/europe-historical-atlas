@@ -1,0 +1,112 @@
+/**
+ * A **reference image** (CARTO-697): a map plate loaded from the disk and laid over the map, so the author can
+ * trace a country's borders over it. It is never part of the year — it belongs to the author's session, which is why
+ * this module knows nothing of `YearDocument`.
+ *
+ * Its place is **four corners in backdrop pixels** (the Cartographer's own coordinate system), not a position and a
+ * size: the transformation box of EHA-699 moves them one by one, and a corner is the one representation that holds a
+ * move, a scale, a turn, a shear and a perspective alike. Opened, the four corners form a plain rectangle.
+ */
+
+/** A point, in backdrop pixels. */
+export type ImagePoint = readonly [number, number]
+
+/** The four corners of an image in backdrop pixels — top-left, top-right, bottom-right, bottom-left, in that order. */
+export type ImageCorners = readonly [ImagePoint, ImagePoint, ImagePoint, ImagePoint]
+
+/** The pixels of the file an image was opened from. */
+export interface ImageSize {
+  /** Width of the file, in pixels. */
+  width: number
+  /** Height of the file, in pixels. */
+  height: number
+}
+
+/** One image laid over the map. */
+export interface ReferenceImage {
+  /** Unique within the session — how the list, the canvas and the selection name it. */
+  id: string
+  /** The file's name, shown in the *Images* panel. */
+  name: string
+  /** The file's own pixels — what the corners are laid over. */
+  natural: ImageSize
+  /** Where it lies on the backdrop. */
+  corners: ImageCorners
+  /** How opaque, from 0 to 100. */
+  opacity: number
+}
+
+/** The opacity an image opens with: fully opaque, as a layer does in `{Layers}`. */
+export const DEFAULT_IMAGE_OPACITY = 100
+
+/**
+ * Lay an image on the backdrop **at its own size as the author sees it now**: one pixel of the file takes one screen
+ * pixel at the view's scale, centred on the given point (the middle of the screen). « S'affiche à sa taille initiale »
+ * (the ticket).
+ * @param id - its id
+ * @param name - the file's name
+ * @param natural - the file's pixels
+ * @param centre - where its centre goes, in backdrop pixels
+ * @param scale - the view's scale, in screen pixels per backdrop pixel; positive
+ * @returns the image, its corners a rectangle
+ * @throws when the scale or the file's size is not a positive number — a view not yet framed has nothing to lay on
+ */
+export function placeReferenceImage(
+  id: string,
+  name: string,
+  natural: ImageSize,
+  centre: ImagePoint,
+  scale: number
+): ReferenceImage {
+  if (!(scale > 0) || !(natural.width > 0) || !(natural.height > 0)) {
+    throw new Error(
+      `Cannot place the image "${name}": scale ${String(scale)}, size ${String(natural.width)}×${String(natural.height)}.`
+    )
+  }
+  const halfWidth = natural.width / scale / 2
+  const halfHeight = natural.height / scale / 2
+  const [cx, cy] = centre
+  return {
+    id,
+    name,
+    natural,
+    corners: [
+      [cx - halfWidth, cy - halfHeight],
+      [cx + halfWidth, cy - halfHeight],
+      [cx + halfWidth, cy + halfHeight],
+      [cx - halfWidth, cy + halfHeight],
+    ],
+    opacity: DEFAULT_IMAGE_OPACITY,
+  }
+}
+
+/**
+ * The affine map that carries the file's pixels onto three of its corners — what `setTransform` takes: `[a, b, c, d,
+ * e, f]` with `x' = a·x + c·y + e` and `y' = b·x + d·y + f`. Exact while the corners form a parallelogram (a move, a
+ * scale, a turn, a shear); the fourth corner is not read, so a perspective needs the mesh of EHA-699.
+ * @param image - the image
+ * @param project - how a backdrop point reaches the screen
+ * @returns the six numbers
+ */
+export function imageAffine(
+  image: ReferenceImage,
+  project: (point: ImagePoint) => ImagePoint
+): [number, number, number, number, number, number] {
+  const [topLeft, topRight, , bottomLeft] = image.corners.map(project) as unknown as ImageCorners
+  const { width, height } = image.natural
+  const a = (topRight[0] - topLeft[0]) / width
+  const b = (topRight[1] - topLeft[1]) / width
+  const c = (bottomLeft[0] - topLeft[0]) / height
+  const d = (bottomLeft[1] - topLeft[1]) / height
+  return [a, b, c, d, topLeft[0], topLeft[1]]
+}
+
+/**
+ * An opacity brought into 0–100.
+ * @param opacity - what a slider gave
+ * @returns the opacity clamped, or `null` for a value that is not a number (the caller says so)
+ */
+export function clampImageOpacity(opacity: number): number | null {
+  if (!Number.isFinite(opacity)) return null
+  return Math.min(100, Math.max(0, opacity))
+}

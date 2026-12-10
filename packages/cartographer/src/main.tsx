@@ -14,6 +14,7 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 import { createHistoryRelay } from './canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from './canvas/paint/style'
+import { createReferenceImageDesk } from './canvas/referenceImageDesk'
 import { YEAR_BAKE_ROUTE } from './devServer/bakeRoute'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './devServer/cmsRoutes'
 import { REFUSAL_EVENT } from './devServer/refusalJournalRoute'
@@ -34,8 +35,8 @@ import { keepClipboard, keptClipboard } from './persistence/clipboardStorage'
 import { guardedStorage } from './persistence/guardedStorage'
 import { createMapGestures } from './persistence/mapGestures'
 import { routeNotices } from './persistence/noticeRouter'
+import { openImageGesture } from './persistence/openImage'
 import { createTabMapKeeper, keptOpenMap } from './persistence/openMapStorage'
-import { readPanelLayout, writePanelLayout } from './persistence/panelLayoutStorage'
 import { persistenceWords } from './persistence/persistenceWords'
 import { createQuestionRelay } from './persistence/questionRelay'
 import { journalRefusals } from './persistence/refusalJournal'
@@ -50,7 +51,6 @@ import { summariseClipboard } from './state/clipboardSlice'
 import { createHeldClipboard } from './state/heldClipboard'
 import { keepAuthorChoices } from './state/keepAuthorChoices'
 import { openEmptyYear } from './state/openEmptyYear'
-import { PANEL_IDS } from './state/panelsSlice'
 import { createPolityColourSource } from './state/polityColourSource'
 import { createCartographerStore } from './state/store'
 import { AlarmDialog } from './ui/components/AlarmDialog'
@@ -185,17 +185,8 @@ const showCities = citiesOnceOpen(createFetchYearContentSource(CONTENT_BASE), st
 // The page's storage, guarded (CARTO-371): the browser refusing it keeps nothing, said once in the console.
 const pageStorage = guardedStorage(() => window.localStorage)
 
-// CARTO-342: the panels where the author left them last time, kept at each change of the layout.
-const keptLayout = readPanelLayout(pageStorage, PANEL_IDS)
-if (keptLayout !== null) store.getState().setPanelLayout(keptLayout)
-store.subscribe(
-  (state) => state.panelLayout,
-  (layout) => {
-    writePanelLayout(pageStorage, layout)
-  }
-)
-
-// The cities' filters (CARTO-371), the lists and the view (CARTO-427), the autosave copies on or off (2026-11-28): as
+// The panels' layout (CARTO-342), the cities' filters (CARTO-371), the lists and the view (CARTO-427), the autosave
+// copies on or off (2026-11-28): as
 // the author left them, kept at each change, put back at a reload.
 keepAuthorChoices(store, { page: pageStorage, tab: tabStorage })
 
@@ -598,6 +589,18 @@ listenForCommand(document, 'saveAs', onMap('saveAs', saveAsPicker.open))
 const history = createHistoryRelay()
 
 /**
+ * The reference images' pixels, and where the canvas tells the middle of the screen (CARTO-697). Built here because
+ * neither end owns the other: the canvas registers once the backdrop is baked, « Ouvrir une image… » asks.
+ */
+const imageDesk = createReferenceImageDesk()
+
+/** Fichier › Ouvrir une image… — a plate from the disk, laid over the map (CARTO-697). */
+const handleOpenImage = onMap(
+  'openImage',
+  openImageGesture({ store, desk: imageDesk, page: document, report: notices, words: diskWords })
+)
+
+/**
  * The zones to make fail on purpose, `?break=polities-panel` in the address, so a boundary's fallback can be seen
  * in its real place (the dev, 2026-10-22). **Development only**: a build turns `import.meta.env.DEV` into `false`
  * and drops the reading, so no address can break the published Cartographer.
@@ -616,6 +619,8 @@ createRoot(container).render(
               onSaveAs={saveAsPicker.open}
               onSaveCopy={handleSaveCopy}
               onBakeTexture={onMap('bake', bake.run)}
+              onOpenImage={handleOpenImage}
+              imageDesk={imageDesk}
               onNewMap={newMapPicker.open}
               onCloseMap={handleCloseMap}
               start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}

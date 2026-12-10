@@ -189,6 +189,7 @@ export default tseslint.config(
             useAdditionRefs: 'ref',
             useCitiesView: 'derived',
             useStore: 'store',
+            useStatusZones: 'ref',
             useCmsChannel: 'context',
             useCityFilters: 'derived',
             useColourPickerWords: 'context',

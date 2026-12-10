@@ -4,13 +4,14 @@ import { barGestures } from './barGestures'
 
 import type { EditorProps } from '../editorProps'
 
-/** The eleven fields the bar needs, every one present. */
+/** The twelve fields the bar needs, every one present. */
 const NEEDED = [
   'onOpen',
   'onSave',
   'onSaveAs',
   'onSaveCopy',
   'onBakeTexture',
+  'onOpenImage',
   'onNewMap',
   'onCloseMap',
   'onCopy',

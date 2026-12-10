@@ -9,6 +9,7 @@ import { MapCanvas } from './internal/MapCanvas'
 import type { BackdropLoad } from './editorAssets'
 import type { HistoryRelay } from '../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../canvas/paint/painter'
+import type { ReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../state/store'
 import type { RefObject } from 'react'
@@ -58,6 +59,8 @@ export interface MapAreaProps {
   colours: PolityColourSource
   /** Where the canvas installs its undo and redo, for the document bar's buttons. */
   history: HistoryRelay
+  /** The reference images' pixels, and where the canvas tells the middle of the screen (CARTO-697). */
+  imageDesk: Pick<ReferenceImageDesk, 'get' | 'registerCentre'>
 }
 
 /**
@@ -73,6 +76,7 @@ export interface MapAreaProps {
  * @param props.featureRef - the status bar's zone naming what is under the pointer
  * @param props.colours - where the polities' colours come from, shared with the panels
  * @param props.history - where the canvas installs its undo and redo
+ * @param props.imageDesk - the reference images' pixels, and where the canvas tells the middle of the screen
  * @returns the waiting notice, the failure notice, or the canvas
  */
 export function MapArea({
@@ -86,6 +90,7 @@ export function MapArea({
   featureRef,
   colours,
   history,
+  imageDesk,
 }: MapAreaProps) {
   // State
   const { assets, error, fraction, step } = useEditorAssets(load)
@@ -123,6 +128,7 @@ export function MapArea({
         label={label}
         colours={colours}
         history={history}
+        imageDesk={imageDesk}
         landMask={assets.backdrop.mask}
       />
     </div>

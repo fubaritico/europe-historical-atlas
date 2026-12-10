@@ -7,6 +7,7 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 import { createHistoryRelay } from '../../../canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from '../../../canvas/paint/style'
+import { createReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import { createResultRelay } from '../../../persistence/resultRelay'
 import { openEmptyYear } from '../../../state/openEmptyYear'
 import { createPolityColourSource } from '../../../state/polityColourSource'
@@ -107,6 +108,8 @@ function mount(
       onSaveAs={() => undefined}
       onSaveCopy={() => undefined}
       onBakeTexture={() => undefined}
+      onOpenImage={() => undefined}
+      imageDesk={createReferenceImageDesk()}
       onNewMap={onNewMap}
       onCloseMap={() => undefined}
       start={start}

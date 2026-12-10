@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
+import { placeReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 import { openEmptyYear } from '../state/openEmptyYear'
 import { createPolityColourSource } from '../state/polityColourSource'
@@ -13,6 +14,7 @@ import { canvasWords } from './canvasWords'
 import { startCanvasController } from './controller'
 import { createHistoryRelay } from './history/historyRelay'
 import { CHROME_PAINT_STYLE } from './paint/style'
+import { createReferenceImageDesk } from './referenceImageDesk'
 import { paintOnGuides } from './storeAnswers'
 import { testPolity } from './testGestureContext'
 
@@ -74,6 +76,7 @@ function threePointsInFrance(): {
     store,
     frame: TEST_BACKDROP_FRAME,
     backdropImage: document.createElement('canvas'),
+    imageDesk: createReferenceImageDesk(),
     seaImage: document.createElement('canvas'),
     vectorLayers: {
       coast: [],
@@ -169,6 +172,28 @@ describe('storeAnswers', () => {
       store.getState().setCitiesAsPoints(true)
 
       expect(paint).toHaveBeenCalledTimes(1)
+      unsubscribe.forEach((each) => {
+        each()
+      })
+    })
+
+    // CARTO-697: a plate laid or taken off changes what the author sees, never the document.
+    it('repaints when a reference image is laid or taken off', () => {
+      const store = createCartographerStore({
+        edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
+        viewport: { viewport: UNFRAMED },
+      })
+      const paint = vi.fn()
+      const unsubscribe = paintOnGuides({ deps: { store } }, paint)
+      const version = store.getState().version
+      const step = { kind: 'add-image', label: 'open the image a.png' }
+      store
+        .getState()
+        .addImage(placeReferenceImage('a', 'a.png', { width: 10, height: 10 }, [0, 0], 1), step)
+      store.getState().removeImage('a', { kind: 'remove-image', label: 'remove the image a.png' })
+
+      expect(paint).toHaveBeenCalledTimes(2)
+      expect(store.getState().version).toBeGreaterThan(version)
       unsubscribe.forEach((each) => {
         each()
       })

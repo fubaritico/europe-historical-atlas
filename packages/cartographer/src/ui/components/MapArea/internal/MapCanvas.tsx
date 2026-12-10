@@ -10,6 +10,7 @@ import { startSurface } from '../utils/startSurface'
 
 import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../../canvas/paint/painter'
+import type { ReferenceImageDesk } from '../../../../canvas/referenceImageDesk'
 import type { VectorLayers } from '../../../../loaders/vectorLayers'
 import type { PolityColourSource } from '../../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../../state/store'
@@ -62,6 +63,8 @@ export interface MapCanvasProps {
   history: HistoryRelay
   /** Which ground is dry — what tells a frontier against unclaimed land from a coast. */
   landMask: LandMask
+  /** The reference images' pixels, and where the canvas tells the middle of the screen (CARTO-697). */
+  imageDesk: Pick<ReferenceImageDesk, 'get' | 'registerCentre'>
 }
 
 /** Off-screen but in the accessibility tree — the instruction text has nothing to show visually. */

@@ -86,6 +86,7 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     session: true,
     cms: true,
     texture: true,
+    image: true,
   }),
   'TOOL_MESSAGES.toolName.tool': all<EditorTool>({
     navigate: true,

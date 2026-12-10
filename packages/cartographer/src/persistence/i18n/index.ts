@@ -20,6 +20,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   `copySaved`, `copyNotSaved`, `noSuchMap`, `openAskFailed` — A map opened, saved as, copied, closed (`s19`, `s24`)
  * - `textureDone` (`year`, `seconds`), `textureCancelled` (`year`), `textureNotAYear` (`name`), `textureAskFailed` —
  *   « Générer la texture » (`bakeTexture.ts`, ATLAS-598, CARTO-648)
+ * - `imageUnreadable` (`name`), `imageNoView`, `imageStep` (`name`) — « Ouvrir une image… » refused (`openImage.ts`, CARTO-697)
  * - `newMapBadYear` — « Nouvelle carte »'s year, refused under its field (`newMap.ts`, CARTO-536)
  * - `tabStorageRefused` — The tab's storage refused, so no map can be kept to open (`openMapStorage.ts`, CARTO-536)
  * - `autosaveKeptAgain`, `autosaveNotKept`, `autosaveUnconfirmed` — The automatic save (`autosaveKeeper.ts`)

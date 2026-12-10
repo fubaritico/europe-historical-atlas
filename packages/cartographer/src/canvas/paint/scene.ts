@@ -8,11 +8,13 @@ import {
   tribeIds,
   unfilledIds,
 } from '@europe-historical-atlas/core/data/tribes'
+import { imageAffine } from '@europe-historical-atlas/core/editor/referenceImage'
 
 import { lonLatToBackdrop, remapToScreen } from '../../viewport/projection'
 import { backdropToScreen } from '../../viewport/viewport'
 
 import type { CityAlert } from './cityPainter'
+import type { ImageOnScreen } from './imagePainter'
 import type { BorderKind, CanvasScene } from './painter'
 import type { PolityRings } from '../../geometry/fillHit'
 import type { Rect } from '../../geometry/marquee'
@@ -21,9 +23,11 @@ import type { LayerSettings } from '../../state/layersSlice'
 import type { BackdropFrame } from '../../viewport/projection'
 import type { Point, Viewport } from '../../viewport/viewport'
 import type { OverlapPiece } from '../overlapCache'
+import type { ReferenceImageDesk } from '../referenceImageDesk'
 import type { DerivedBorder } from '@europe-historical-atlas/core/data/derivedBorders'
 import type { TerritoryIds } from '@europe-historical-atlas/core/data/territoryMatch'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
+import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 /**
  * The adapter from the document to what gets painted.
@@ -81,6 +85,10 @@ export interface SceneInputs {
   vassalBands: ReadonlyMap<YearDocument['claims'][number], { image: CanvasImageSource; box: Rect }>
   /** The baked terrain, or `null` while it is still being baked. */
   backdropImage: CanvasImageSource | null
+  /** The reference images (CARTO-697), back to front, in backdrop pixels — projected through the view here. */
+  images: readonly ReferenceImage[]
+  /** The decoded pixels of those images, by id. */
+  imageDesk: Pick<ReferenceImageDesk, 'get'>
   /** The baked terrain over the water only (CORE-421), or `null` while it is still being baked. */
   seaImage: CanvasImageSource | null
   /**
@@ -394,6 +402,34 @@ export function projectedHatches(
 }
 
 /**
+ * The reference images on screen: each one's decoded pixels carried through the view by one affine map.
+ * An image whose pixels are not held is left out — the opening of a file sets them before it adds the image, so the
+ * case is a defect the store's list would show, and drawing nothing is the honest picture of it.
+ * @param images - the images, in backdrop pixels, back to front
+ * @param bitmaps - where their decoded pixels are
+ * @param viewport - the view
+ * @returns the images to paint, back to front
+ */
+export function projectedImages(
+  images: readonly ReferenceImage[],
+  bitmaps: Pick<ReferenceImageDesk, 'get'>,
+  viewport: Viewport
+): ImageOnScreen[] {
+  return images.flatMap((held) => {
+    const image = bitmaps.get(held.id)
+    if (image === null) return []
+    return [
+      {
+        image,
+        natural: held.natural,
+        affine: imageAffine(held, (point) => backdropToScreen(viewport, point)),
+        alpha: held.opacity / 100,
+      },
+    ]
+  })
+}
+
+/**
  * The baked terrain and its sea, and where the backdrop lies on screen.
  * @param inputs - the frame, the view and the images
  * @returns the backdrop on screen, or `null` while it is still being baked
@@ -424,6 +460,7 @@ export function buildScene(document: YearDocument, inputs: SceneInputs): CanvasS
   const tribes = tribeIds(document.polities)
   return {
     backdrop: backdropOnScreen(inputs),
+    images: projectedImages(inputs.images, inputs.imageDesk, inputs.viewport),
     rings: projectedRings(document, anchors, 'closed'),
     openRings: projectedRings(document, anchors, 'open'),
     fills: projectedFills(document, anchors, inputs.colours, unfilled, {

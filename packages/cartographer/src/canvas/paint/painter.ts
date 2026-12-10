@@ -5,11 +5,13 @@ import { boxesOverlap, detailThresholdSquared, visibleBox } from '../../viewport
 import { paintBorder } from './borderPainter'
 import { paintCities } from './cityPainter'
 import { paintHatches } from './hatchPainter'
+import { paintImages } from './imagePainter'
 import { type SeaOnScreen, paintSea } from './seaPainter'
 
 import type { BorderKind } from './borderPainter'
 import type { CityOnScreen, CityStyle } from './cityPainter'
 import type { HatchOnScreen } from './hatchPainter'
+import type { ImageOnScreen } from './imagePainter'
 import type { Rect } from '../../geometry/marquee'
 import type { LayerSetting, LayerSettings } from '../../state/layersSlice'
 import type { Box } from '../../viewport/culling'
@@ -203,6 +205,11 @@ export interface CanvasScene {
    * that looks like land would say something false.
    */
   backdrop: (SeaOnScreen & { image: CanvasImageSource }) | null
+  /**
+   * The reference images (CARTO-697), back to front, each with its pixels carried onto the screen — laid over everything else.
+   * Empty when none is open.
+   */
+  images: readonly ImageOnScreen[]
   /** The closed outlines of the open document, each a run of projected anchors. */
   rings: readonly (readonly Point[])[]
   /**
@@ -731,4 +738,8 @@ export function paintCanvas(
   paintExtentOutline(ctx, scene, style)
   paintSnapAnchors(ctx, size, scene, style)
   paintAnchors(ctx, scene, style)
+  // The plates the author traces over (CARTO-697): over everything, the map and the tool alike — their opacity is the
+  // author's to set.
+  ctx.globalAlpha = 1
+  paintImages(ctx, scene.images)
 }

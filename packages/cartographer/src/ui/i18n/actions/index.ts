@@ -14,6 +14,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `saveAs` — Write the map under another name, and go on as the new map.
  * - `saveCopy` — Write a copy of the map, and stay on it.
  * - `bakeTexture` — Save the map, then have the atlas compute it ahead, so it loads without computing (ATLAS-598).
+ * - `openImage` — Lay a plate from the disk over the map, to trace borders from it (CARTO-697).
  * - `keepAutosaveCopies` — Whether the automatic save also writes `<map>.autosave.<date>` — a choice ticked or not.
  * - `newMap` — Create an empty map of a year, and open it (CARTO-536).
  * - `closeMap` — Close the map, back to the start screen (CARTO-536).

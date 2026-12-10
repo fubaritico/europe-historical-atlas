@@ -70,6 +70,15 @@ function fileMenu(
       },
       { kind: 'separator', id: 'maps' },
       ...mapOpenEntries(state.mapOpen, gestures, words),
+      { kind: 'separator', id: 'images' },
+      {
+        kind: 'command',
+        id: 'openImage',
+        label: action('openImage'),
+        keys: null,
+        enabled: state.mapOpen,
+        onChoose: gestures.onOpenImage,
+      },
       { kind: 'separator', id: 'autosave' },
       {
         kind: 'command',
