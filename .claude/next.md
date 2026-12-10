@@ -11,21 +11,24 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (09/12, 22 h 10)** — **CMS-676 : plus rien à coder** (son dernier commentaire dit tout) :
-les maillons sont exportés avec leurs sources (`links.json`, format 13, `2975c70f` ; l'export de l'historien
-`401d3c01`). **Le pays et la région d'aujourd'hui sont abandonnés** (sa décision, 09/12 au soir : les pages Sources
-rangent une ville par la chaîne de son époque — souverain, vassal direct, villes ; pas de Natural Earth) ; `s18` et
-`sources-pages.md` réécrits. **À lui faire lire avant CORE-677**, mes choix dans le scénario réécrit : une chaîne qui
-s'arrête sans souverain rangée sous son dernier titre, dans « on ne sait pas de qui ils relèvent » (environ 500 villes
-par année) ; une ville à deux lectures rangée sous celle que la carte montre ; une ville sans détenteur dans une liste
-à part (649 en 1200). **Sa décision attendue** : un maillon cassé arrête l'export en le nommant (mon choix, pris seul ;
-il bloquerait aussi les alertes de villes du Cartographe) ou est écarté avec un avertissement. Chaque changement de
-format demande à l'historien de relancer l'export **avant** mon commit (le test relit les fichiers commités). Puis CORE-677, l'index
-d'une année. **Sa règle pour toute l'épique** (ATLAS-617) : du texte n'attend jamais — chargement progressif, affiché
+**▶ LE CODEUR REPREND ICI (10/12, 1 h)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander** (le
+10/12 à 0 h 40 : _"why do I have to step in? weren't you supposed to make a Sources page?"_ — les choix de construction
+sont les miens, je les prends et je les écris sur le ticket). **Fait** : CMS-676 (l'export par année, les maillons avec
+leurs sources dans `links.json`, format 13 — plus rien à coder) ; CORE-677 (l'index d'une année dans
+`packages/core/src/content/` : `citiesIndex`, `worksIndex`, `worksOf`, `stackOfDates`, `traceUse`, `alphabetPages`,
+`uniqueAddresses` ; `9241d4a8`, `ea7eb81d` ; son commentaire dit mes sept décisions). **Les villes se rangent par la
+chaîne de leur époque** (sa décision, 09/12 au soir), plus de pays ni de région d'aujourd'hui, pas de Natural Earth.
+**Suite : ATLAS-678**, la génération des pages — son premier geste est la mesure du plan § 4 (le pré-rendu de React
+Router contre notre génération par année, chronométrés sur 1100), puis les pages 679 à 687 avec leurs composants dans
+`ui` et une story chacun. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
+recommande de le lire « jusqu'à nouvel ordre ») ; un maillon cassé arrête l'export en le nommant (mon choix) ; les
+événements ouverts à `pnpm cms:batch` sur la parole de l'historien (`36e60d64`, à défaire s'il ne le voulait pas) ; en
+1100, 779 villes ont deux détenteurs lus (à l'historien). Chaque changement de format demande à l'historien de relancer
+l'export **avant** mon commit (le test relit les fichiers commités). **Sa règle pour toute l'épique** (ATLAS-617) : du texte n'attend jamais — chargement progressif, affiché
 à mesure, ni attente ni squelette ; CARTO-693 pour le panneau Villes. **On travaille ensemble sauf s'il dit que je
 travaille seul** (la nuit, en remote) — **le 09/12 à 21 h 20 il relance la session en remote** : semi-autonomie,
 messages courts. **Avec l'historien** : on se prévient avant chaque commit, et on commite par
-`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : tout depuis `e5f6dfac` (seize commits, dont `401d3c01` et `2975c70f`). **Le Mac est en Node
+`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : tout depuis `e5f6dfac` (les miens et ceux de l'historien). **Le Mac est en Node
 24.24.0**. **À valider par lui** : plus rien — ATLAS-646 (Safari) et les cinq de l'historien (CARTO-582, 583, 585, 586, 587)
 sont en « Fait », validés par lui le 09/12. **En cours, à moi** : CMS-676,
 ATLAS-598 (il manque la revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite),
