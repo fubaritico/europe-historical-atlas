@@ -8,6 +8,7 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 import { createHistoryRelay } from '../../../canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from '../../../canvas/paint/style'
+import { createReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import { openEmptyYear } from '../../../state/openEmptyYear'
 import { createPolityColourSource } from '../../../state/polityColourSource'
 import { createCartographerStore } from '../../../state/store'
@@ -88,6 +89,7 @@ function mount(load: BackdropLoad, strict = false): HTMLParagraphElement {
       featureRef={{ current: document.createElement('span') }}
       colours={COLOURS}
       history={createHistoryRelay()}
+      imageDesk={createReferenceImageDesk()}
     />
   )
   renderInEnglish(strict ? <StrictMode>{area}</StrictMode> : area)
@@ -439,6 +441,7 @@ describe('MapCanvas, re-rendered', () => {
           onFeature={() => undefined}
           colours={COLOURS}
           history={createHistoryRelay()}
+          imageDesk={createReferenceImageDesk()}
           landMask={TEST_LAND_MASK}
           style={CHROME_PAINT_STYLE}
           label="la carte"

@@ -19,6 +19,7 @@ import {
   projectedBorders,
   projectedFills,
   projectedHatches,
+  projectedImages,
   projectedRings,
   projectedTerritories,
   projectedTribeFeathers,
@@ -55,6 +56,8 @@ function inputs(document: YearDocument, overrides: Partial<SceneInputs> = {}): S
   return {
     anchorsInBackdrop: projectToBackdrop(document.anchors, FRAME),
     backdropImage: null,
+    images: [],
+    imageDesk: { get: () => null },
     seaImage: null,
     vectorLayers: null,
     frame: FRAME,
@@ -777,5 +780,46 @@ describe('projectedHatches', () => {
     )
 
     expect(scene.hatchOrigin).toEqual([40, 7])
+  })
+})
+
+describe('projectedImages', () => {
+  const plate = {} as CanvasImageSource
+  const image = {
+    id: 'a',
+    name: 'a.png',
+    natural: { width: 100, height: 50 },
+    corners: [
+      [10, 20],
+      [110, 20],
+      [110, 70],
+      [10, 70],
+    ] as const,
+    opacity: 40,
+  }
+  const view: Viewport = { scale: 2, originX: 5, originY: 7 }
+
+  it('carries each image’s pixels through the view, at its opacity', () => {
+    const [shown] = projectedImages([image], { get: () => plate }, view)
+
+    expect(shown?.image).toBe(plate)
+    expect(shown?.alpha).toBe(0.4)
+    // The file's top-left lands on the first corner on screen: (10·2+5, 20·2+7); one file pixel is two screen pixels.
+    expect(shown?.affine).toEqual([2, 0, 0, 2, 25, 47])
+  })
+
+  it('leaves out an image whose pixels are not held', () => {
+    expect(projectedImages([image], { get: () => null }, view)).toEqual([])
+  })
+
+  it('keeps the order, back to front', () => {
+    const other = { ...image, id: 'b' }
+    const held = new Map<string, CanvasImageSource>([
+      ['a', {} as CanvasImageSource],
+      ['b', {} as CanvasImageSource],
+    ])
+    const shown = projectedImages([image, other], { get: (id) => held.get(id) ?? null }, view)
+
+    expect(shown.map((each) => each.image)).toEqual([held.get('a'), held.get('b')])
   })
 })

@@ -31,6 +31,8 @@ export interface AppBarPanelProps {
   onSaveCopy: () => void
   /** Fichier › Générer la texture (ATLAS-598). */
   onBakeTexture: () => void
+  /** Fichier › Ouvrir une image… (CARTO-697). */
+  onOpenImage: () => void
   /** Fichier › Nouvelle carte… (CARTO-536). */
   onNewMap: () => void
   /** Fichier › Fermer la carte (CARTO-536). */
@@ -62,6 +64,7 @@ export interface AppBarPanelProps {
  * @param props.onSaveAs - Fichier › Enregistrer sous…
  * @param props.onSaveCopy - Fichier › Enregistrer une copie
  * @param props.onBakeTexture - Fichier › Générer la texture
+ * @param props.onOpenImage - Fichier › Ouvrir une image…
  * @param props.store - what the menus read
  * @param props.history - the canvas's undo and redo
  * @param props.onCopy - Édition › Copier

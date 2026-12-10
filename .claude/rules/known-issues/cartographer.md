@@ -304,3 +304,9 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   `casingFor`'s two inks and its threshold are hard-coded beside `borderDisplay`'s palette (ARCH-004). (4) An
   override's details are in its tooltip only, at the pointer; an orphaned one is marked by its colour alone; the row's
   targets are 18 px (A11Y-001 to 003, the editor's screen-reader courtesy and its density). **Severity: cosmétique.**
+- **The reference images' pixels are never freed in a session** (2026-12-11, CARTO-697, review ARCH-001 · QUAL-002, my decision):
+  `canvas/referenceImageDesk` keeps each decoded plate until the page goes. An undo of « open the image » must be redone with
+  its pixels, so freeing when an id leaves the list would break the line; a map opened afterwards reloads the page, which frees
+  them all. Bounded by the plates one session opens, but a scan is tens of MB decoded. **Remedy**: free an id once no step of
+  the line nor marker holds it (the line would tell which ids it holds). **Trigger**: the Images panel's « remove » (EHA-700) and
+  the transformation box (EHA-699) multiply the images. **Severity: à savoir.**

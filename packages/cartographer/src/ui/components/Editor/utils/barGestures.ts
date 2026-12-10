@@ -15,6 +15,7 @@ export function barGestures(
   | 'onSaveAs'
   | 'onSaveCopy'
   | 'onBakeTexture'
+  | 'onOpenImage'
   | 'onNewMap'
   | 'onCloseMap'
   | 'onCopy'
@@ -29,6 +30,7 @@ export function barGestures(
     onSaveAs,
     onSaveCopy,
     onBakeTexture,
+    onOpenImage,
     onNewMap,
     onCloseMap,
     onCopy,
@@ -43,6 +45,7 @@ export function barGestures(
     onSaveAs,
     onSaveCopy,
     onBakeTexture,
+    onOpenImage,
     onNewMap,
     onCloseMap,
     onCopy,

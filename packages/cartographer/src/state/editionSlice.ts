@@ -48,9 +48,33 @@ import type {
   HistoryRow,
   HistoryStep,
 } from '@europe-historical-atlas/core/editor/history'
+import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 import type { RetraceDone, RetraceRefusal } from '@europe-historical-atlas/core/editor/retrace'
 import type { StackingMove, StackingSide } from '@europe-historical-atlas/core/editor/stacking'
 import type { StateCreator } from 'zustand'
+
+/**
+ * What one step of the undo line holds: the document, and the reference images laid over it (CARTO-697, the dev:
+ * placing an image is a gesture to undo). **The images are facts, replaced and never mutated**, so a step shares the
+ * array of its neighbour instead of copying it; their pixels are not here (`canvas/referenceImageDesk`).
+ */
+export interface Edition {
+  /** The document, mutated in place by the gestures. */
+  document: YearDocument
+  /** The images, back to front. */
+  images: readonly ReferenceImage[]
+}
+
+/**
+ * The line's copier: the document through the injected one, the images shared.
+ * @param clone - the document's copier
+ * @returns the copier of an edition
+ */
+export function editionCopier(
+  clone: (document: YearDocument) => YearDocument
+): (edition: Edition) => Edition {
+  return (edition) => ({ document: clone(edition.document), images: edition.images })
+}
 
 /**
  * What is being edited, and how to go back: the document, the undo line read flat, and a counter.
@@ -88,6 +112,8 @@ import type { StateCreator } from 'zustand'
 export interface EditionState {
   /** The document being edited. Mutated in place, so never compare it — read {@link EditionState.version}. */
   document: YearDocument
+  /** The reference images laid over the map, back to front (CARTO-697) — replaced at each change, never mutated. */
+  images: readonly ReferenceImage[]
   /** Bumped by every action. The only thing a selector can usefully watch. */
   version: number
   /** Every step of the line, oldest first, for `{History}` to list. Stable between two actions. */
@@ -115,6 +141,20 @@ export interface EditionState {
  * and forget the commit.
  */
 export interface EditionActions extends OutlineActions, PasteActions, ScriptedActions {
+  /**
+   * Lay a reference image over the map, as one undoable step (CARTO-697). An id already in use is refused and said.
+   * @param image - the image, placed
+   * @param step - how `{History}` and `[↶ Undo]` name the gesture
+   * @returns `false` when the id is taken, and nothing happened
+   */
+  addImage: (image: ReferenceImage, step: HistoryStep) => boolean
+  /**
+   * Take a reference image off the map, as one undoable step. An id nobody holds is refused and said.
+   * @param id - the image's id
+   * @param step - how the gesture is named
+   * @returns `false` when no image has that id, and nothing happened
+   */
+  removeImage: (id: string, step: HistoryStep) => boolean
   /** Record a finished gesture. One gesture is one step — never one per pointer move. */
   commit: (step: HistoryStep) => void
   /**
@@ -373,17 +413,14 @@ export interface EditionDeps {
  * **The only place in the Cartographer that touches `line.rows`.** Every getter is read here and nowhere
  * else, so the new array each one builds is built once per action instead of once per render.
  * @param line - the undo line to read
- * @param document - the working document to publish beside it
+ * @param edition - the working document and images to publish beside it
  * @param version - the counter's new value
  * @returns the state as a selector may safely watch it
  */
-export function snapshot(
-  line: History<YearDocument>,
-  document: YearDocument,
-  version: number
-): EditionState {
+export function snapshot(line: History<Edition>, edition: Edition, version: number): EditionState {
   return {
-    document,
+    document: edition.document,
+    images: edition.images,
     version,
     rows: line.rows,
     markers: line.markers,
@@ -418,7 +455,7 @@ function disagreement(what: string): Error {
  * @returns the state, never `null`
  * @throws when the line had no such row or marker
  */
-function required(restored: YearDocument | null, what: string): YearDocument {
+function required(restored: Edition | null, what: string): Edition {
   if (restored === null) throw disagreement(what)
   return restored
 }
@@ -446,20 +483,20 @@ function stackingActions(
  * **The one shape every document-changing action has**, written once: the edit refuses before it writes
  * (each `core` operation checks first), so a `false` leaves the document and the line as they were.
  * @param line - the undo line to record on
- * @param publish - hand the document to the store
- * @param current - read the working document
+ * @param publish - hand the edition to the store
+ * @param current - read the working edition
  * @returns a runner taking the edit and the step's name
  */
 function recorder(
-  line: History<YearDocument>,
-  publish: (document: YearDocument) => void,
-  current: () => YearDocument
+  line: History<Edition>,
+  publish: (edition: Edition) => void,
+  current: () => Edition
 ): (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean {
   return (edit, step) => {
-    const document = current()
-    if (!edit(document)) return false
-    line.commit(step, document)
-    publish(document)
+    const edition = current()
+    if (!edit(edition.document)) return false
+    line.commit(step, edition)
+    publish(edition)
     return true
   }
 }
@@ -528,10 +565,7 @@ function polityActions(
  * @returns the function that puts it back
  * @throws when no row is current — exactly one always is, so the line and the slice disagree
  */
-function backToTheLine(
-  line: History<YearDocument>,
-  publish: (document: YearDocument) => void
-): () => void {
+function backToTheLine(line: History<Edition>, publish: (edition: Edition) => void): () => void {
   return () => {
     const at = line.rows.find((row) => row.current)?.index ?? null
     publish(required(at === null ? null : line.goTo(at), 'the current row'))
@@ -613,6 +647,69 @@ function weldActions(
 }
 
 /**
+ * The reference images' two gestures, each one step of the line (CARTO-697): lay one, take one off. A step keeps the
+ * document as it stood and the new list of images.
+ * @param line - the undo line
+ * @param publish - hand the edition to the store
+ * @param current - read the working edition
+ * @returns `addImage` and `removeImage`
+ */
+function imageActions(
+  line: History<Edition>,
+  publish: (edition: Edition) => void,
+  current: () => Edition
+): Pick<EditionActions, 'addImage' | 'removeImage'> {
+  const recordImages = (images: readonly ReferenceImage[], step: HistoryStep): void => {
+    const next: Edition = { document: current().document, images }
+    line.commit(step, next)
+    publish(next)
+  }
+  return {
+    addImage: (image, step): boolean => {
+      const { images } = current()
+      if (images.some((held) => held.id === image.id)) {
+        console.error(
+          `[Cartographer] the image id ${image.id} is already in use; "${image.name}" not added.`
+        )
+        return false
+      }
+      recordImages([...images, image], step)
+      return true
+    },
+    removeImage: (id, step): boolean => {
+      const { images } = current()
+      if (!images.some((held) => held.id === id)) {
+        console.error(`[Cartographer] no image has the id ${id}; nothing removed.`)
+        return false
+      }
+      recordImages(
+        images.filter((held) => held.id !== id),
+        step
+      )
+      return true
+    },
+  }
+}
+
+/**
+ * Open the edition on another document: the line starts over, and no image is laid yet.
+ * @param line - the undo line
+ * @param publish - hand the edition to the store
+ * @param document - the document to open on
+ * @param origin - what the untouched state is called in the panel
+ */
+function openOn(
+  line: History<Edition>,
+  publish: (edition: Edition) => void,
+  document: YearDocument,
+  origin: HistoryStep | undefined
+): void {
+  const edition: Edition = { document, images: [] }
+  line.reset(edition, origin)
+  publish(edition)
+}
+
+/**
  * The actions, over a line and a way to publish.
  *
  * **Outside the slice creator on purpose** (ARCH-012): pure logic trapped in a closure is a module that was
@@ -628,9 +725,9 @@ function weldActions(
  * @returns the actions, bound to that line
  */
 export function editionActions(
-  line: History<YearDocument>,
-  publish: (document: YearDocument) => void,
-  current: () => YearDocument
+  line: History<Edition>,
+  publish: (edition: Edition) => void,
+  current: () => Edition
 ): EditionActions {
   const record = recorder(line, publish, current)
   return {
@@ -648,6 +745,7 @@ export function editionActions(
     ...stackingActions(record),
     ...anchorActions(record),
     ...weldActions(record),
+    ...imageActions(line, publish, current),
     undo: (): void => {
       const back = line.undo()
       if (back !== null) publish(back)
@@ -672,8 +770,7 @@ export function editionActions(
       publish(current())
     },
     open: (document: YearDocument, origin?: HistoryStep): void => {
-      line.reset(document, origin)
-      publish(document)
+      openOn(line, publish, document, origin)
     },
   }
 }
@@ -711,19 +808,20 @@ export const createEditionSlice =
     deps: EditionDeps
   ): StateCreator<EditionSlice, [['zustand/subscribeWithSelector', never]], [], EditionSlice> =>
   (set, get) => {
-    const line = createHistory(deps.document, {
-      clone: deps.clone,
+    const opening: Edition = { document: deps.document, images: [] }
+    const line = createHistory(opening, {
+      clone: editionCopier(deps.clone),
       ...(deps.limit === undefined ? {} : { limit: deps.limit }),
     })
 
     return {
-      ...snapshot(line, deps.document, 0),
+      ...snapshot(line, opening, 0),
       ...editionActions(
         line,
-        (document: YearDocument): void => {
-          set(snapshot(line, document, get().version + 1))
+        (edition: Edition): void => {
+          set(snapshot(line, edition, get().version + 1))
         },
-        (): YearDocument => get().document
+        (): Edition => ({ document: get().document, images: get().images })
       ),
     }
   }

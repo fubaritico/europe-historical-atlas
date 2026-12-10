@@ -1,5 +1,6 @@
 import type { HistoryRelay } from '../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../canvas/paint/painter'
+import type { ReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import type { ResultRelay } from '../../../persistence/resultRelay'
 import type { SessionKeeper } from '../../../persistence/sessionKeeper'
 import type { PolityColourSource } from '../../../state/polityColourSource'
@@ -31,6 +32,10 @@ export interface EditorProps {
   onSaveCopy: () => void
   /** Fichier › Générer la texture: the map saved, then computed ahead for the atlas (ATLAS-598). */
   onBakeTexture: () => void
+  /** Fichier › Ouvrir une image… : a plate from the disk, laid over the map (CARTO-697). */
+  onOpenImage: () => void
+  /** The decoded pixels of the reference images, and where the canvas tells the middle of the screen (CARTO-697). */
+  imageDesk: Pick<ReferenceImageDesk, 'get' | 'registerCentre'>
   /** Fichier › Nouvelle carte…, and the start screen's main button (CARTO-536). */
   onNewMap: () => void
   /** Fichier › Fermer la carte: back to the start screen (CARTO-536). */

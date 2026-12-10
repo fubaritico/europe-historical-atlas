@@ -19,6 +19,7 @@ import { UNFRAMED } from '../viewport/viewport'
 import { FREE_POINT_PROVENANCE, editionActions, snapshot } from './editionSlice'
 import { createCartographerStore } from './store'
 
+import type { Edition } from './editionSlice'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import type { History, HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
@@ -36,7 +37,7 @@ const CLOSE: HistoryStep = { kind: 'close-ring', label: 'close ring' }
  * @param overrides - the members this test cares about
  * @returns a complete line, inert except where overridden
  */
-function stubLine(overrides: Partial<History<YearDocument>> = {}): History<YearDocument> {
+function stubLine(overrides: Partial<History<Edition>> = {}): History<Edition> {
   return {
     rows: [],
     markers: [],
@@ -100,8 +101,9 @@ describe('editionSlice', () => {
         redoLabel: 'close ring',
       })
 
-      expect(snapshot(line, document, 4)).toEqual({
+      expect(snapshot(line, { document, images: [] }, 4)).toEqual({
         document,
+        images: [],
         version: 4,
         rows: line.rows,
         markers: line.markers,
@@ -401,7 +403,7 @@ describe('editionSlice', () => {
     it('publishes nothing when a jump it was told to make finds nothing', () => {
       const publish = vi.fn()
       const document = sharedBorderDocument()
-      const actions = editionActions(stubLine(), publish, () => document)
+      const actions = editionActions(stubLine(), publish, () => ({ document, images: [] }))
 
       expect(() => {
         actions.goTo(3)

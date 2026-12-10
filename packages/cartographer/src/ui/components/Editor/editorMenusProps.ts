@@ -37,6 +37,8 @@ export interface EditorMenuGestures {
   onSaveCopy: () => void
   /** « Générer la texture »: the map saved, then computed ahead for the atlas (ATLAS-598). */
   onBakeTexture: () => void
+  /** « Ouvrir une image… »: a plate from the disk, laid over the map (CARTO-697). */
+  onOpenImage: () => void
   /** Undo, the gesture in progress first. */
   onUndo: () => void
   /** Redo. */

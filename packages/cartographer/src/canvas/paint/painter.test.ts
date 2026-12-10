@@ -181,6 +181,7 @@ const SQUARE: Point[] = [
 function scene(overrides: Partial<CanvasScene> = {}): CanvasScene {
   return {
     backdrop: null,
+    images: [],
     rings: [],
     openRings: [],
     fills: [],
@@ -328,6 +329,50 @@ describe('painter', () => {
 
       expect(drawn?.args).toEqual([image, -40, -10, 1600, 1400])
       expect(order.indexOf('fillRect')).toBeLessThan(order.indexOf('drawImage'))
+    })
+
+    // CARTO-697: the plates the author traces over sit over everything, the sea and the outlines included.
+    it('lays a reference image over everything else, and the fills in their own blend', () => {
+      const { ctx, calls } = recordingContext()
+      const relief = {} as CanvasImageSource
+      const sea = {} as CanvasImageSource
+      const plate = {} as CanvasImageSource
+      const triangle = [
+        [0, 0],
+        [5, 0],
+        [5, 5],
+      ] as const
+
+      paintCanvas(
+        ctx,
+        SIZE,
+        scene({
+          backdrop: { image: relief, sea, rect: { x: 0, y: 0, width: 10, height: 10 } },
+          images: [
+            {
+              image: plate,
+              natural: { width: 4, height: 2 },
+              affine: [1, 0, 0, 1, 0, 0],
+              alpha: 1,
+            },
+          ],
+          fills: [{ rings: [triangle], colour: '#ff0000' }],
+          rings: [triangle],
+          anchors: [[1, 1]],
+        }),
+        STYLE
+      )
+      const order = ops(calls)
+      const fill = calls.find((call) => call.op === 'fill' && call.fillStyle === '#ff0000')
+
+      expect(calls.filter((call) => call.op === 'drawImage').map((call) => call.args[0])).toEqual([
+        relief,
+        sea,
+        plate,
+      ])
+      expect(order.indexOf('setTransform')).toBeGreaterThan(order.lastIndexOf('stroke'))
+      expect(order.indexOf('setTransform')).toBeGreaterThan(order.lastIndexOf('arc'))
+      expect(fill?.globalCompositeOperation).toBe(STYLE.fillBlend)
     })
 
     it('gives the sea back over the fills and the borders, so a colour stops on the coast', () => {

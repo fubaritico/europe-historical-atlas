@@ -1,6 +1,7 @@
 import type { CanvasWords } from './canvasWords'
 import type { HistoryRelay } from './history/historyRelay'
 import type { PaintStyle } from './paint/painter'
+import type { ReferenceImageDesk } from './referenceImageDesk'
 import type { RasterToImage } from './tribeFeatherCache'
 import type { VectorLayers } from '../loaders/vectorLayers'
 import type { PolityColourSource } from '../state/polityColourSource'
@@ -28,6 +29,11 @@ export interface CanvasControllerDeps {
   frame: BackdropFrame
   /** The baked terrain to blit under everything else. */
   backdropImage: CanvasImageSource
+  /**
+   * The decoded pixels of the reference images the store lists (CARTO-697), by id; and where the controller tells the
+   * middle of the screen, for the opening of an image.
+   */
+  imageDesk: Pick<ReferenceImageDesk, 'get' | 'registerCentre'>
   /** The same terrain over the water only, laid over the fills so a colour stops on the coast (CORE-421). */
   seaImage: CanvasImageSource
   /**
