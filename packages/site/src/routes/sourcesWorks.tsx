@@ -69,7 +69,9 @@ function Work({ work }: Readonly<{ work: BibliographyLine }>) {
   return (
     <li>
       {work.author !== null && `${work.author}, `}
-      <cite>{work.title}</cite>
+      <RouterLink href={work.path}>
+        <cite>{work.title}</cite>
+      </RouterLink>
       {work.editionYear !== null && `, ${String(work.editionYear)}`}{' '}
       <AtlasText variant="note" as="span">
         {marks.join(' · ')}

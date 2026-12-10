@@ -112,5 +112,20 @@
   "sourcesContested": "lien contesté",
   "sourcesNoSourceYet": "saisi sans source",
   "sourcesNoLink": "Aucun lien n'est saisi pour cette année.",
-  "sourcesAsWritten": "dans la source : {name}"
+  "sourcesAsWritten": "dans la source : {name}",
+  "sourcesWorkTab": "{title} — Sources — Europe Historical Atlas",
+  "sourcesWorkYearsTitle": "Les années qu'elle sert",
+  "sourcesWorkCounters": "{cities, plural, =0 {aucune ville prouvée} one {# ville prouvée} other {# villes prouvées}} · {proofs, plural, =0 {aucune preuve} one {# preuve} other {# preuves}} · {deductions, plural, =0 {aucune déduction} one {# déduction} other {# déductions}}",
+  "sourcesKindPrimary": "document d'époque",
+  "sourcesKindHistorianAtlas": "atlas d'historien",
+  "sourcesKindScholarly": "travail d'historien",
+  "sourcesKindEncyclopaedia": "encyclopédie",
+  "sourcesKindCrowdDatabase": "base collaborative",
+  "sourcesKindUnfiled": "nature non renseignée",
+  "sourcesLicencePublicDomain": "domaine public",
+  "sourcesLicenceCc0": "CC0",
+  "sourcesLicenceCcBy": "CC BY",
+  "sourcesLicenceCcBySa": "CC BY-SA",
+  "sourcesLicenceAllRightsReserved": "tous droits réservés",
+  "sourcesLicenceUnfiled": "licence non renseignée"
 }

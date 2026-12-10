@@ -61,10 +61,12 @@ function Works({ works }: Readonly<{ works: readonly WorkLine[] }>) {
   // Render
   return (
     <ol className="atlas-sources__works">
-      {works.map(({ key, title, author, cities }) => (
+      {works.map(({ key, path, title, author, cities }) => (
         <li key={key}>
           {author !== null && `${author}, `}
-          <cite>{title}</cite>{' '}
+          <RouterLink href={path}>
+            <cite>{title}</cite>
+          </RouterLink>{' '}
           <AtlasText variant="note" as="span">
             {t('sourcesWorkProves', { cities })}
           </AtlasText>

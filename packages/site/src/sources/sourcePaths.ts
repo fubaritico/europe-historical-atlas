@@ -5,6 +5,7 @@
  *
  * - `/sources/1100` — a year; `/sources/1100/ouvrages`, its bibliography; `/sources/1100/contradictions`, the cities
  *   its sources give to two holders; `/sources/1100/vassaux`, who answers to whom;
+ * - `/sources/oeuvre/sisic-1925` — a work, whatever the years it serves;
  * - `/sources/1100/villes/royaume-de-france/comte-de-toulouse` — a territory of the year's tree, by the addresses of
  *   its chain from its head down; `…/page-2` for a page after its first;
  * - `/sources/1100/villes/suzerain-inconnu/comte-de-foix` — the same under a head no link places under another;
@@ -36,6 +37,15 @@ const PAGE_SEGMENT = /^page-([1-9]\d*)$/
  */
 export function yearPath(year: number): string {
   return `${SOURCES_PATH}/${String(year)}`
+}
+
+/**
+ * A work's page.
+ * @param address - the last part of its address (`core/content/worksIndex`)
+ * @returns its path
+ */
+export function workPath(address: string): string {
+  return `${SOURCES_PATH}/oeuvre/${address}`
 }
 
 /**

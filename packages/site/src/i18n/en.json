@@ -112,5 +112,20 @@
   "sourcesContested": "contested link",
   "sourcesNoSourceYet": "entered without a source",
   "sourcesNoLink": "No link is entered for this year.",
-  "sourcesAsWritten": "in the source: {name}"
+  "sourcesAsWritten": "in the source: {name}",
+  "sourcesWorkTab": "{title} — Sources — Europe Historical Atlas",
+  "sourcesWorkYearsTitle": "The years it serves",
+  "sourcesWorkCounters": "{cities, plural, =0 {no city proved} one {# city proved} other {# cities proved}} · {proofs, plural, =0 {no proof} one {# proof} other {# proofs}} · {deductions, plural, =0 {no deduction} one {# deduction} other {# deductions}}",
+  "sourcesKindPrimary": "document of the time",
+  "sourcesKindHistorianAtlas": "historian's atlas",
+  "sourcesKindScholarly": "historian's work",
+  "sourcesKindEncyclopaedia": "encyclopaedia",
+  "sourcesKindCrowdDatabase": "collaborative database",
+  "sourcesKindUnfiled": "kind not filed",
+  "sourcesLicencePublicDomain": "public domain",
+  "sourcesLicenceCc0": "CC0",
+  "sourcesLicenceCcBy": "CC BY",
+  "sourcesLicenceCcBySa": "CC BY-SA",
+  "sourcesLicenceAllRightsReserved": "all rights reserved",
+  "sourcesLicenceUnfiled": "licence not filed"
 }

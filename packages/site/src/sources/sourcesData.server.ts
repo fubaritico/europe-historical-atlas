@@ -26,7 +26,7 @@ import {
 import type { StackDate } from '@europe-historical-atlas/core/content/dateStates'
 import type { CitiesIndex, CityPages } from '@europe-historical-atlas/core/content/sourcesIndex'
 import type { LinksPage } from '@europe-historical-atlas/core/content/vassalsIndex'
-import type { WorksIndex } from '@europe-historical-atlas/core/content/worksIndex'
+import type { Work, WorksIndex } from '@europe-historical-atlas/core/content/worksIndex'
 import type {
   ContentCity,
   RegisteredSource,
@@ -68,6 +68,14 @@ export interface SourcesData {
    * @returns the source
    */
   readonly sourceOf: (id: string) => RegisteredSource
+  /** Every work of the register: a source, or an encyclopaedia's site with its articles. */
+  readonly works: readonly Work[]
+  /**
+   * The work a page's address names.
+   * @param address - the last part of the work's page's address
+   * @returns the work, or `null` when the address names none
+   */
+  readonly workAt: (address: string) => Work | null
   /**
    * A year's sources, indexed — computed once, at the first page that asks.
    * @param year - the year
@@ -154,7 +162,8 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
   const hierarchy = parseContentLinks(readJson(content('links.json')), sources, 'links.json')
   const registered = new Map(sources.sources.map((source) => [source.id, source]))
   const published = publishedYears(path.join(publicDir, 'years', 'index.json'))
-  const { bySource } = worksOf(sources.sources)
+  const { works, bySource } = worksOf(sources.sources)
+  const byAddress = new Map(works.map((work) => [work.address, work]))
   const addresses = uniqueAddresses(
     register.territories.map(({ id, name }) => ({ key: String(id), name }))
   )
@@ -168,6 +177,8 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
       published: new Set(published),
     }),
     published,
+    works,
+    workAt: (address) => byAddress.get(address) ?? null,
     addressOf: (territory) => found(addresses, String(territory), 'territory'),
     sourceOf: (id) => found(registered, id, 'source'),
     year: (year) => {

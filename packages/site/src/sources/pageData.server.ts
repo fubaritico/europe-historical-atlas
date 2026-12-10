@@ -14,6 +14,7 @@ import {
   cityAddresses,
   contradictionsPath,
   vassalsPath,
+  workPath,
   yearPath,
 } from './sourcePaths'
 
@@ -53,6 +54,8 @@ export interface PlaceLink {
 export interface WorkLine {
   /** Its key. */
   readonly key: string
+  /** Its own page. */
+  readonly path: string
   /** Its title. */
   readonly title: string
   /** Its author, or `null`. */
@@ -205,6 +208,7 @@ export function yearPageData(data: SourcesData, year: number): YearPageData | nu
       .slice(0, FIRST_WORKS)
       .map(({ work, cities }) => ({
         key: work.key,
+        path: workPath(work.address),
         title: work.title,
         author: work.author,
         cities,
@@ -286,6 +290,8 @@ export function citiesPageData(
 export interface BibliographyLine {
   /** Its key. */
   readonly key: string
+  /** Its own page. */
+  readonly path: string
   /** Its title — an encyclopaedia's site. */
   readonly title: string
   /** Its author, or `null`. */
@@ -318,9 +324,9 @@ export interface WorksPageData {
  * @returns the line
  */
 function bibliographyLine(counted: YearWork): BibliographyLine {
-  const { key, title, author, editionYear, url } = counted.work
+  const { key, address, title, author, editionYear, url } = counted.work
   const { named, cities, head } = counted
-  return { key, title, author, editionYear, url, named, cities, head }
+  return { key, path: workPath(address), title, author, editionYear, url, named, cities, head }
 }
 
 /**

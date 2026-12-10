@@ -26,6 +26,7 @@ describe('the site’s routes', () => {
       expect(pairs).toEqual([
         ['/', 'routes/home.tsx'],
         ['/sources', 'routes/sources.tsx'],
+        ['/sources/oeuvre/:work', 'routes/sourcesWork.tsx'],
         ['/sources/:year', 'routes/sourcesYear.tsx'],
         ['/sources/:year/ouvrages', 'routes/sourcesWorks.tsx'],
         ['/sources/:year/contradictions/:page?', 'routes/sourcesContradictions.tsx'],
@@ -44,6 +45,7 @@ describe('the site’s routes', () => {
       const paths = (routes as { path: string }[]).map((entry) => entry.path)
       const under = paths.filter((path) => path.startsWith(`${SITE_PATHS.sources}/`))
       expect(under).toEqual([
+        '/sources/oeuvre/:work',
         '/sources/:year',
         '/sources/:year/ouvrages',
         '/sources/:year/contradictions/:page?',

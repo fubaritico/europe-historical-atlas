@@ -25,6 +25,7 @@ const year = await import('./sourcesYear')
 const works = await import('./sourcesWorks')
 const contradictions = await import('./sourcesContradictions')
 const vassals = await import('./sourcesVassals')
+const work = await import('./sourcesWork')
 
 /**
  * A year's loader's arguments, as much as it reads: the path's values.
@@ -97,6 +98,19 @@ describe('the loaders of the pages of sources', () => {
         const thrown = thrownBy(() => vassals.loader({ params } as unknown as Args))
         expect(thrown).toMatchObject({ init: { status: 404 } })
       }
+    })
+
+    it('hand a work’s page, name its tab, and refuse an address that names no work', () => {
+      type Args = Parameters<typeof work.loader>[0]
+      const loaderData = work.loader({ params: { work: 'devic' } } as unknown as Args)
+      expect(loaderData.years.map(({ year }) => year)).toEqual([1100])
+      expect(work.meta({ loaderData } as Parameters<typeof work.meta>[0])).toEqual([
+        { title: 'Histoire générale de Languedoc — Sources — Europe Historical Atlas' },
+      ])
+      const thrown = thrownBy(() =>
+        work.loader({ params: { work: 'personne' } } as unknown as Args)
+      )
+      expect(thrown).toMatchObject({ init: { status: 404 } })
     })
 
     it('hand a page of cities the list its address names', () => {
