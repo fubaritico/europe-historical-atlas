@@ -11,15 +11,20 @@
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
 
-**▶ LE CODEUR REPREND ICI (10/12, 1 h 45)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander**
+**⛔ ARRÊT, SA DÉCISION DU 10/12 À 1 H 50 — À LIRE AVANT TOUT** : _"you can stop anyway, all the data is wrong — all of
+it, or half, or three quarters, I don't know; a proportion such that it is no use anyway"_. **L'épique Sources est
+arrêtée** : rien de plus sur ATLAS-678 tant qu'il ne le dit pas. **La prochaine session de cette instance prend le
+rôle de l'historien** (« commence une session en tant qu'historien ») : _"I will need at least two historians to
+recover the data — I don't know yet"_. **Je ne sais pas ce qui est faux ni comment il l'a vu : l'historien
+(europe-map-f5) l'expliquera à la reprise** — lui demander d'abord, ne rien supposer, ne rien corriger avant. Lire
+aussi `next-historian.md`. Ce qui suit est l'état du code au moment de l'arrêt.
+
+**▶ LE CODEUR S'EST ARRÊTÉ ICI (10/12, 1 h 45)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander**
 (le 10/12 : _"why do I have to step in? weren't you supposed to make a Sources page?"_ — les choix de construction sont
 les miens, écrits sur le ticket). **Fait** : CMS-676, CORE-677 (leurs commentaires disent tout). **ATLAS-678, en
 cours** : sept sortes de pages construites depuis l'export, en balisage simple — `packages/site/src/sources/` (la
 lecture de l'export, ce que chaque page reçoit, les adresses) et `src/routes/sources*.tsx` ; pour les voir :
-`pnpm dev:site`, puis `/sources`. **Reste, dans cet ordre** : les preuves de chaque étape de la chaîne sous une ville
-(l'index ne garde que les noms : y porter les titres), ce qu'une œuvre affirme lieu par lieu, la recherche d'une
-ville, « ses sources » depuis l'atlas ; puis la mise en forme d'après les planches 17, 26, 36 à 39 (`/story`, une
-story par composant). **Poussé par l'historien jusqu'à `47e452c5`** (mes commits jusqu'à `36e60d64` compris, CI
+`pnpm dev:site`, puis `/sources`. **Ce qui restait est sur le ticket.** **Poussé par l'historien jusqu'à `47e452c5`** (mes commits jusqu'à `36e60d64` compris, CI
 verte) ; **non poussés, à son mot** : `607f3d7e` → `702202e0` — les pages ajoutent 3 400 pages et 129 Mo au site.
 **À savoir** : la langue d'une citation n'est pas dite au lecteur d'écran (il faudrait un champ dans le CMS) ;
 `years/1300/borders.json` est modifié dans l'arbre, pas par moi. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
