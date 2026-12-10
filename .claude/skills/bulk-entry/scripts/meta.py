@@ -34,6 +34,8 @@ PREFIX p: <http://www.wikidata.org/prop/> PREFIX ps: <http://www.wikidata.org/pr
 PREFIX pq: <http://www.wikidata.org/prop/qualifier/> PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> """
 def ask(q):
+    """Run one SPARQL query on QLever (Wikidata) and return its bindings; retries up to five times with a growing
+    delay, then stops the script (SystemExit)."""
     req = urllib.request.Request('https://qlever.dev/api/wikidata', data=urllib.parse.urlencode({'query': q}).encode(),
         headers={'User-Agent': 'historical-atlas-research/0.1 (non-commercial)', 'Accept': 'application/sparql-results+json'})
     for a in range(5):

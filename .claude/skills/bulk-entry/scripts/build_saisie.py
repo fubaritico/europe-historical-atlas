@@ -14,6 +14,9 @@ import pathlib
 import sqlite3
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from audit_lot import audit_report
+
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
 ARCH = pathlib.Path('/Volumes/Acer/atlas-historien/%d/%s' % (YEAR, ZONE))
 T = ARCH / 'travail'
@@ -52,9 +55,38 @@ def titles_for(qid):
     return [{'titleId': r[0], 'label': r[1]} for r in rows]
 
 
+def cms_chain(title_id):
+    """The chain the base holds above a sheet's title at the year, title by title up to the one that answers to no-one.
+
+    Args:
+        title_id (int | None): the sheet's holder title.
+
+    Returns:
+        list[dict]: one entry a title, {'name': '<person> — <territory>', 'qid': <territory QID or None>}, the holder
+        first and the sovereign last; empty without a title. A loop in the links stops the climb at the repeated title.
+    """
+    out, seen = [], set()
+    while title_id and title_id not in seen:
+        seen.add(title_id)
+        row = db.execute('select pe.name, tr.name, tr.wikidata from titles t join territories tr on tr.id=t.territory_id '
+                         'join people pe on pe.id=t.person_id where t.id=?', (title_id,)).fetchone()
+        if not row:
+            break
+        out.append({'name': '%s — %s' % (row[0], row[1]), 'qid': row[2]})
+        up = db.execute('select suzerain_id from hierarchy_links where vassal_id=? and deleted_at is null '
+                        'and date_start_year<=? and (date_end_year is null or date_end_year>=?) '
+                        'order by date_start_year desc', (title_id, YEAR, YEAR)).fetchone()
+        title_id = up[0] if up else None
+    return out
+
+
 sheets = {}
 for f in glob.glob(str(T / 'lots/*.json')):
-    for p in json.load(open(f))['places']:
+    lot = json.load(open(f))
+    if not isinstance(lot, dict) or not isinstance(lot.get('places'), list):
+        say('LOT ILLISIBLE (attendu : {"lot", "places": [...]}) : %s' % f)
+        sys.exit(1)
+    for p in lot['places']:
         sheets[p['qid']] = p
 base = {}
 for sheet, title, hname, hqid, terr, pers, label in db.execute(
@@ -91,15 +123,39 @@ def merge(first, later):
     t['divergence'] = ' / '.join(d for d in (t.get('divergence'), later.get('divergence')) if d) or None
     return t
 
-
-per, lot_of = {}, {}
+per, lot_of, district_map = {}, {}, {}
+accepted = 0
 for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Path(p).stat().st_mtime):
+    rep_path = pathlib.Path(rep)
+    audit_res = audit_report(rep)
+    if audit_res["status"] != "PASS":
+        say('REFUSÉ (audit_lot.py REJECT) : %s (%d erreurs)' % (rep_path.name, len(audit_res["errors"])))
+        continue
+    accepted += 1
     r = json.load(open(rep))
+    for d in r.get('districts', []):
+        dname = d.get('district')
+        if dname:
+            district_map[dname] = d
     for t in r.get('towns', []):
         q = t.get('qid')
-        if q:
-            per[q] = merge(per[q], t) if q in per else t
-            lot_of.setdefault(q, r.get('lot') or r.get('book', {}).get('folder'))
+        if not q:
+            continue
+        if 'existedAtYear' in t and 'existed1100' not in t:
+            t['existed1100'] = t['existedAtYear']
+        dref = district_map.get(t.get('districtRef'))
+        if dref and dref.get('chain'):
+            t['chain'] = dref['chain']
+            t.setdefault('topPolityQid', dref.get('topPolityQid'))
+            if not t.get('under') and len(dref['chain']) > 0:
+                t['under'] = dref['chain'][0].get('holdsOf')
+                t['underQid'] = dref['chain'][0].get('holdsOfQid')
+        per[q] = merge(per[q], t) if q in per else t
+        lot_of.setdefault(q, r.get('lot') or r.get('book', {}).get('folder'))
+
+if not accepted:
+    say('AUCUN RAPPORT ACCEPTÉ : rien à saisir (voir les REFUSÉ ci-dessus, ou aucun rapport dans %s)' % (T / 'reports'))
+    sys.exit(1)
 
 out = []
 for q, t in per.items():
@@ -119,9 +175,15 @@ for q, t in per.items():
     if ex:
         lines.append(ex)
     rec = {'qid': q, 'name': t.get('name'), 'lot': r.get('lot'), 'sheet': sheet, 'existed': existed,
-           'holder': holder, 'holderQid': hq, 'under': t.get('under'), 'holderBasis': t.get('holderBasis'),
-           'fragile': a.get('fragile', t.get('fragile')), 'divergence': a.get('divergence', t.get('divergence')),
-           'baseHolder': b.get('label'), 'lines': lines, 'why': a.get('why')}
+           'holder': holder, 'holderQid': hq, 'under': t.get('under'), 'chain': t.get('chain'),
+           'holderBasis': t.get('holderBasis'), 'fragile': a.get('fragile', t.get('fragile')),
+           'divergence': a.get('divergence', t.get('divergence')), 'baseHolder': b.get('label'),
+           'lines': lines, 'why': a.get('why'),
+           'topPolityQid': t.get('topPolityQid') if holder else None,
+           'cmsChain': cms_chain(b.get('titleId')),
+           'planState': (lot or {}).get('expectedMacroPolity') or (lot or {}).get('mapState'),
+           'planQid': (lot or {}).get('expectedMacroQid'), 'nearBorder': bool((lot or {}).get('nearBorder')),
+           'lon': (lot or {}).get('lon'), 'lat': (lot or {}).get('lat')}
     if a.get('action'):
         rec['action'] = a['action']
     elif sheet is None:
@@ -149,7 +211,7 @@ for rec in out:
     count[rec['action']] = count.get(rec['action'], 0) + 1
 md = ['# Saisie de %s, %d — ce que les livres disent, fiche par fiche' % (ZONE, YEAR), '',
       'Fait le %s à partir des rapports vérifiés. Actions : %s.' % (datetime.date.today().isoformat(),
-      ', '.join('%s %d' % kv for kv in sorted(count.items()))), '']
+                                                                    ', '.join('%s %d' % kv for kv in sorted(count.items()))), '']
 for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'créer', 'confirmer'):
     rows = [x for x in out if x['action'] == action]
     if not rows:

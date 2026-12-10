@@ -14,6 +14,7 @@
 - Never ask the dev to guide the research beyond the form of the setup: what he gives there is help, never proof,
   and the context is mine to build.
 - Never a fact from memory. Never a quotation not found word for word in the text read.
+- Never accept a researcher or book-reader report without an `AUDIT PASS` from `source-auditor` (`audit_lot.py` + semantic check on quotes, complete chains to the supreme sovereign, and `de facto` vs `de jure` separation).
 - Never a holder from Wikipedia alone, nor from the polity drawn on our map. The map is not an input, not a check.
 - **Never weigh Wikipedia like a work** (the dev, 2026-11-24, on Lérida: _"Wikipedia is popularisation; a
   professional's work has more value and credibility"_). Against a work read, a Wikipedia sentence loses. **An
@@ -107,14 +108,14 @@
 
 8. Names and hypotheses: every name of each place and actor in each language; every holder ever put forward.
 9. Resources he gave — opened first.
-9 bis. **The oracle — a channel of its own, compulsory, before any other** (the dev, 2026-11-25: _"it becomes one more
-    source"_). `mcp__oracle__search` with every name (and `qid` for the Wikidata aliases), `mcp__oracle__recall` with
-    the question in plain words, filtered by zone and century when the question allows (`zone`, `century`, `work`,
-    `lang`). It answers from every book already filed — `ouvrages/` and the dev's PDFs in `bibliotheque-texte/` —
-    with the book and the line or page: read those passages in the book, never the whole text again. Each query is
-    an attempt of kind `oracle` (`research_log.py attempt`); the gate refuses a region without one. A passage is
-    the witness of its book, never of the oracle. A book it lacks is fetched by the channels below, then indexed by
-    the historian session at the end of the zone (step 24; `region_gate.py` checks it).
+   9 bis. **The oracle — a channel of its own, compulsory, before any other** (the dev, 2026-11-25: _"it becomes one more
+   source"_). `mcp__oracle__search` with every name (and `qid` for the Wikidata aliases), `mcp__oracle__recall` with
+   the question in plain words, filtered by zone and century when the question allows (`zone`, `century`, `work`,
+   `lang`). It answers from every book already filed — `ouvrages/` and the dev's PDFs in `bibliotheque-texte/` —
+   with the book and the line or page: read those passages in the book, never the whole text again. Each query is
+   an attempt of kind `oracle` (`research_log.py attempt`); the gate refuses a region without one. A passage is
+   the witness of its book, never of the oracle. A book it lacks is fetched by the channels below, then indexed by
+   the historian session at the end of the zone (step 24; `region_gate.py` checks it).
 10. Wikipedia, every language: priming only — **the second layer, after what I know** (step 4 bis); a page that
     contradicts `evidents.md` stops and is read in a work. List the works its pages cite (`cited_works.py`). **Follow its links,
     as a reader does** (the dev, 2026-11-23: _"I only followed links from Wikipedia pages"_): every map and image of
@@ -143,13 +144,13 @@
 16. A city named in a work: identify it today (Wikidata), list it under « Cities met in the sources », enter it.
 17. The existence of each place at the date: looked for in the works too, as far as possible. None found: the
     place stays on its Wikipedia sentence, listed « Existence to read ».
-18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/<year>/toutes-zones/resultats/vassalage.md`).
+18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/<year>/toutes-zones/resultats/vassalage.md`). Every `source-researcher` and `book-reader` report (`ROOT/reports/<NAME>.json`) must pass `audit_lot.py` and receive `AUDIT PASS` from `source-auditor` before consolidation.
 19. Write the note: holders by district with work, page, quotation; contrary readings; attempts counted.
 20. A question the six channels did not answer, a work that cannot be had, readings that cannot be told apart:
-    **J'AI BESOIN DE TOI** — that case stops, the others go on. All blocked cases on one French page,
-    `<year>/<zone>/resultats/besoin-de-toi.md` in the archive, opened for him: per case, four lines at most
-    and one simple question.
-21. `region_gate.py <year> <zone>`. Refused: back to the missing channel.
+    **J'AI BESOIN DE TOI** — that case stops, the others go on. The blocked cities are his choices in the
+    report (`rapport_html.py`: the three sources in a table, the action, buttons he ticks; « Copier mes choix »),
+    never a page of text (the dev, 2026-12-10).
+21. Build `resultats/saisie.json` via `build_saisie.py` from `AUDIT PASS` reports only, then run `region_gate.py <year> <zone>`. Refused: back to the missing channel.
 22. `/enter-in-cms`, then the message to the coder.
 
 **Archive and tear down — never skipped**
@@ -173,10 +174,9 @@
 
 ## What comes back, per place
 
-```
-## <place> — <date>
-Most probable holder: <polity> (<QID>) — <why: n witnesses against m>
-| holder read | work (author, title, year, publisher) | kind | where | quotation | verified |
-Fragile: yes — one witness / Wikipedia alone | no
-Not found / dropped: <quotation not checked, lead that led nowhere>
-```
+    ## <place> — <date>
+    Most probable holder: <polity> (<QID>) — <why: n witnesses against m>
+
+    | holder read | work (author, title, year, publisher) | kind | where | quotation | verified |
+    Fragile: yes — one witness / Wikipedia alone | no
+    Not found / dropped: <quotation not checked, lead that led nowhere>

@@ -193,6 +193,9 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   place at the date with no source — so the climb above always brings its line. A place is left out only when a source
   says it **did not exist yet** (`not-yet`); an unknown existence with no holder read is entered fragile by the zone of
   influence, never left out. What is left out is listed in the region's note (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`).
+  **A sheet already in the base for a place that did not exist yet is removed** (the dev, 2026-12-10): `trash` by its
+  id, after reading it — the sheet only, the place kept when another year's sheet cites it; the work that dates the
+  foundation is named in the note and in the message to the coder.
 
 ## The order — sources first, then the place, then the city at a date
 

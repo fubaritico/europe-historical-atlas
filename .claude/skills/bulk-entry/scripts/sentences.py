@@ -32,6 +32,8 @@ BREAK = re.compile(r'([.!?])\s+(?=[A-ZÄÖÜ„"0-9])')
 
 
 def split(p):
+    """Split a paragraph into sentences at each sentence break, except after an abbreviation, a single letter, or a
+    day number followed by a month name."""
     out, last = [], 0
     for m in BREAK.finditer(p):
         seg = p[last:m.start()].split()
@@ -45,6 +47,7 @@ def split(p):
 
 
 def strip_templates(t):
+    """Remove wiki templates ({{ … }}), nested ones included."""
     out, depth, i = [], 0, 0
     while i < len(t):
         if t.startswith('{{', i):
@@ -58,6 +61,8 @@ def strip_templates(t):
 
 
 def plain(w):
+    """Reduce wikitext to plain text: comments, references, templates, files and categories, link markup, quote
+    marks, tags and list markers removed."""
     w = re.sub(r'<!--.*?-->', '', w, flags=re.S)
     w = re.sub(r'<ref[^>]*/>', '', w)
     w = re.sub(r'<ref[^>]*>.*?</ref>', '', w, flags=re.S)

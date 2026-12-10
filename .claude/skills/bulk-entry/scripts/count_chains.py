@@ -25,10 +25,14 @@ DB = pathlib.Path(__file__).resolve().parents[4] / 'packages/cms/cms.db'
 
 
 def covers(start, end, year):
+    """True when `year` lies between `start` and `end`; a title without an end year counts as ending the year it
+    starts. False without a start year."""
     return start is not None and start <= year <= (end if end is not None else start)
 
 
 def main():
+    """Entry point: count a year's chains of vassalage from the base (read-only) and write the report to the file
+    named by the second argument; `--exclude a,b,c,d` (repeatable) leaves out a box of four coordinates."""
     year = int(sys.argv[1])
     out = pathlib.Path(sys.argv[2])
     boxes = [tuple(float(x) for x in sys.argv[i + 1].split(',')) for i, a in enumerate(sys.argv) if a == '--exclude']
@@ -64,6 +68,9 @@ def main():
     excluded = con.execute('select count(*) from place_periods where deleted_at is null and date_start_year <= ? and coalesce(date_end_year, date_start_year) >= ?', (year, year)).fetchone()[0] - len(sheets)
 
     def own_state(tid):
+        """Classify what is known directly above one title: 'titre-absent', 'souverain', 'ouverte-sans-suzerain' (no
+        link), 'divergente' (several suzerains), down to 'lien' when a single usable link exists (the other cases
+        are in the body)."""
         t = titles.get(tid)
         if t is None:
             return 'titre-absent'
@@ -79,6 +86,8 @@ def main():
         return 'lien'
 
     def climb(tid):
+        """Walk from a title up through its suzerains. Returns (state, path): 'complete' once a sovereign is reached,
+        'boucle' on a cycle, otherwise the state where the walk stopped."""
         path, seen = [], set()
         while True:
             if tid in seen:
@@ -107,6 +116,7 @@ def main():
     for r in con.execute("select _parent_id, holder_qid, holder_name from place_periods_testimonies where subject = 'holder'"):
         holders[r[0]].add(r[1] or (r[2] or '').strip())
     def chain_qids(tid):
+        """The Wikidata QIDs of the titles on a title's climbed path."""
         qs = set()
         for t in (result.get(tid) or {}).get('path', [tid]):
             if t in titles and titles[t]['qid']:
@@ -137,6 +147,7 @@ def main():
     (out / ('chaines-%d.json' % year)).write_text(json.dumps(data, ensure_ascii=False, indent=1, default=list))
 
     def name(tid):
+        """A readable label for a title: 'person — territory (title id, QID or 'sans QID')'."""
         t = titles.get(tid) or {}
         return '%s — %s (titre %s, %s)' % (t.get('person'), t.get('territory'), tid, t.get('qid') or 'sans QID')
 

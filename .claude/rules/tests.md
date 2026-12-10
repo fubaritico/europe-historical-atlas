@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*.test.{ts,tsx}"
+  - "**/*.test.py"
   - "**/vitest.config.ts"
   - "**/vitest.setup.ts"
 ---
@@ -84,3 +85,18 @@ describe('ModuleName', () => {
 
 Levels are not equal in size. If a level does not apply, document it (`// L4: N/A — no async operation`).
 Quality over quantity: each test asserts one meaningful behavior.
+
+## Python scripts of the skills — the test sits beside its module, suffixed `.test.py` (the dev, 2026-12-10)
+
+> Said when the Python scripts of the skills (`.claude/skills/*/scripts/`) began to be tested and, being fully scripted skills,
+> to be pushed: the rule had nothing for Python.
+
+- **`<module>.test.py` next to `<module>.py`**, the mirror of `<module>.test.ts`. Never `test_<module>.py`. **Applied to every
+  existing file the same day** (the dev's order, 2026-12-10: _« tu fais le rattrapage sur absolument tous les fichiers. C'est
+  une règle »_): 16 files, `bulk-entry/scripts` and `draw-from-plate/scripts`, 141 tests green. A rule that arrives is applied to
+  what already exists, at once — never « when the file is next touched ». `bulk-entry/scripts/doc_index.py` lists them by the suffix.
+- **Run as a script, through the disk's launcher** (`outils/py <module>.test.py`): the dotted name is not an importable module, so
+  `unittest discover` does not find it — a CI step must glob `**/*.test.py` and run each file. Standard `unittest`, no pytest.
+- **Same policy as the rest**: a script or a fix ships with its tests; a guard is proved by breaking it on purpose (mutate the
+  code, watch the named tests fall); test names state a fact; a test of a refusal asserts the raised error.
+- **Exempt from the JSDoc rule's Python twin** (Google docstrings on every function): test files, as for the TypeScript ones.

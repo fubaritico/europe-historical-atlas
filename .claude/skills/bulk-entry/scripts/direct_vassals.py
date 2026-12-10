@@ -18,10 +18,14 @@ DB = pathlib.Path(__file__).resolve().parents[4] / 'packages/cms/cms.db'
 
 
 def covers(start, end, year):
+    """True when `year` lies between `start` and `end`; a title without an end year counts as ending the year it
+    starts. False without a start year."""
     return start is not None and start <= year <= (end if end is not None else start)
 
 
 def main():
+    """Entry point: write the page of a year's sovereigns and their direct vassals to the file named by the second
+    argument (the base is read-only); `--exclude a,b,c,d` (repeatable) leaves out a box of four coordinates."""
     year, out = int(sys.argv[1]), pathlib.Path(sys.argv[2])
     boxes = [tuple(float(x) for x in sys.argv[i + 1].split(',')) for i, a in enumerate(sys.argv) if a == '--exclude']
     con = sqlite3.connect('file:%s?mode=ro' % DB, uri=True)
@@ -59,10 +63,13 @@ def main():
         return held[tid] + sum(under(v, seen) for _, v in down[tid])
 
     def name(tid):
+        """A readable label for a title: 'person — territory (QID)'."""
         t = titles[tid]
         return '%s — %s%s' % (t['person'], t['territory'], ' (%s)' % t['qid'] if t['qid'] else '')
 
     def witness(lid):
+        """The works behind one link, as 'author, « title » (year), where [kind]' joined by ' ; ', or '**aucune
+        ligne**' when it has none."""
         ws = []
         for sid, where in lines[lid]:
             t, a, y, k = src.get(sid, ('?', None, None, None))

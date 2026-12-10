@@ -1,45 +1,20 @@
-# Agents and the loop
+# Agents and the Loop
 
-> Moved out of `SKILL.md` on 2026-12-09, word for word, when the page was cut under 5 000 tokens (Claude Code keeps only
-> the first 5 000 tokens of a skill after a compaction). The checklist in `SKILL.md` names each step; this is its detail.
+## Team Structure (No Intermediate Zone-Lead)
 
-## Agents
+- **Main session (`historian`):** Owns setup, baseline knowledge (`evidents.md`), 10-year context, top-down sovereign framing, browser-gated reading (BnF, JSTOR, Gallica), final gate (`region_gate.py`), CMS entry (`/enter-in-cms`), indexing, and teardown.
+- **Researchers & Readers (`2–3` in parallel max):** `source-researcher` (lots of 10–15 places, Opus, 60 turns) and `book-reader` (single queued books, Opus, 40 turns). Both work directly under the `historian`—never spawn `zone-lead`.
+- **Auditor (`1` per run):** `source-auditor` (Sonnet, 20 turns, offline only). Runs `audit_lot.py` and inspects every report against local source files before the `historian` sees it.
 
-**Ten agents by default, decided at the start, then no human step until the end** (the dev, 2026-11-23 evening: _"10
-by default… decided at the very start so that there is no more human intervention after"_ — it replaces the scale of
-the same afternoon). Another number only if his request names one. Measured cost: ≈ 0.3 % of his week per lot with the
-agent of 13/11; the rewritten agent (60 turns) is measured on its first lot and said in the journal. **Unattended**:
-the first lot runs alone and **I** check it in its files — it opened the library, looked at maps, followed links, found
-books (`worksFound`); if so the others start, ten at a time at most; if not, the run stops and the report says why. A
-case it cannot settle goes to « J'AI BESOIN DE TOI » and the others go on; emptying `travail/` waits for his word in
-the morning. Research on Opus (`subagent_type: "source-researcher"`, lots of 10–15 places); the entry is one
-`pnpm cms:batch` run, no agent (`/enter-in-cms`). I re-check every quotation an agent brings. An agent saves the texts it reads in its lot's folder
-(`<year>/<zone>/travail/<lot>/sources/`) and files each work it finds in `ouvrages/` at once (`archive.py work`), so
-the lots running beside it find it; I check the filed works at the lot's end.
-Detail and costs: `references/rules-in-full.md`, « Agents ».
+## The Closed Loop (`Researchers/Readers` ⇄ `Source-Auditor`)
 
-## The loop — rounds until the questions are answered (the dev, 2026-11-23: _"write the loop… like a review"_)
-
-The pattern of `/review`: rounds, each checked, bounded, and at the end a deliverable — **`resultats/saisie.json` and
-`saisie.md`, the data to enter in the CMS** (`build_saisie.py`), never only reports.
-
-- **Round 1 — research.** The lots, ten agents (`source-researcher`). Each report re-checked by me, then
-  `build_saisie.py`.
-- **Between rounds — the state.** `loop_state.py <year> <zone>` lists **the open questions** (a sheet with no holder, an
-  existence unknown, a divergence not settled, a holder on one fragile witness) and **the book queue**
-  (`travail/a-lire.jsonl`: every book an agent wants read, with the question it answers and where it can be had).
-- **Round 2 and after — reading and digging.** For every open question with a book that can be had: a reader
-  (`book-reader`) per book, ten at a time; a question with no book left: a researcher on that question alone, the
-  ladder from its last rung. A book behind a door (loan, BnF, JSTOR): read by me in his Chrome, when he is logged in.
-  Each round ends with `build_saisie.py`: the deliverable grows round by round.
-- **Talking while they work.** An agent writes to me (`SendMessage` to `main`) when it is stuck — a rung failed and it
-  wants more turns, a book it cannot open, a reading it cannot tell apart — and when it finds a fact that settles
-  another district. I answer at once: more turns or a book granted, a pointer to a work already filed, or « stop and
-  list it ». A fact that settles another lot is sent to that lot's agent while it runs (as the Danishmend of 1100,
-  read in Mélikoff, settles every Danishmendid town).
-- **When it stops** — whichever comes first: **no open question left**; **a round that moved no question** (the books
-  queued were read and the ladder climbed, nothing more to be had); **three rounds**; **the night's budget** (his share
-  of the week, said at the start; ten agents by default). A divergence kept beside a most probable reading is a result,
-  not an open question. `loop_state.py <year> <zone> <round>` says which, in the journal.
-  The last `build_saisie.py` is the deliverable; what stays open is one French page, « J'AI BESOIN DE TOI », each case
-  with the rungs climbed and the books that would answer.
+1. **Spawn & Dispatch:** The `historian` spawns `source-auditor` first (`AUDITOR_ID`), then launches 2–3 `source-researcher` agents in parallel on distinct district lots.
+2. **Research & Build:** Each researcher climbs the hierarchical chain (`City → Lord → ... → Sovereign`), saves texts in `ROOT/sources/` or `ouvrages/`, and generates `ROOT/reports/<LOT>.json` via `build.py`.
+3. **Audit Gate:** The researcher sends `ROOT/reports/<LOT>.json` to `AUDITOR_ID` via `SendMessage`.
+   - **If `REJECT`:** The auditor returns the exact error list (`quote_mismatch`, `incomplete_chain`, `wikipedia_only_holder`, `date_mismatch`). The researcher fixes the JSON and resubmits (max **2 audit cycles** per lot).
+   - **If `AUDIT PASS`:** The auditor certifies the lot to `main` (`historian`).
+4. **Book Queue & Second Pass:**
+   - Open-access books queued in `ROOT/a-lire.jsonl` are assigned to `book-reader` agents (max 3 in parallel), which also submit their reports to `AUDITOR_ID`.
+   - Books behind login walls (BnF, JSTOR, Gallica) are read directly by the `historian` in the dev's Chrome.
+5. **Stopping Rule:** Stop the loop when all open questions are resolved, when a pass resolves no new questions, or after **2 audit cycles** per lot. Remaining unresolved cases are the dev's choices in the report (`rapport_html.py`, « Choix du dev nécessaire »), never a page of text.
+6. **Consolidation:** Only reports with `AUDIT PASS` are fed into `build_saisie.py` for `region_gate.py` and `/enter-in-cms`.

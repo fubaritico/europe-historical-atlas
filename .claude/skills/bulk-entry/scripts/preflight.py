@@ -16,6 +16,7 @@ import re
 import shutil
 import sqlite3
 import subprocess
+import sys
 import urllib.request
 
 REPO = pathlib.Path('/Users/stephanecottereau/Desktop/WebstormProjects/europe-map')
@@ -77,14 +78,19 @@ if mounted:
     check('les bibliothèques Python du disque (pypdf, pillow)', libs.returncode == 0,
           'les réinstaller : pip install --target outils/python pypdf pillow', libs.stderr.strip()[-80:])
 
+# The oracle: out of service = everything stops (the dev, 2026-12-10), no degraded mode.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from oracle_status import oracle_state, notify, REMEDY as ORACLE_REMEDY  # noqa: E402
+_answering, _detail = oracle_state()
+check('l\'oracle répond (Qdrant, collection, modèle des vecteurs)', _answering, 'ORACLE HORS SERVICE — ' + ORACLE_REMEDY, _detail)
+
 # The tools of the method.
 check('qlmanage (rendre une page de PDF en image)', shutil.which('qlmanage') is not None, 'outil macOS manquant')
-for script in ('archive.py', 'research_log.py', 'find_book.py', 'follow_links.py', 'count_sheets.py', 'region_gate.py', 'prepare.py'):
+# reporter_tentatives.py carries the agents' own logs into the register region_gate.py reads: since the dev's rewrite of
+# 2026-12-10 the agents are self-contained and do one thing (« ils font un truc et ils le font bien »), the bookkeeping is a script.
+for script in ('archive.py', 'research_log.py', 'find_book.py', 'follow_links.py', 'count_sheets.py', 'region_gate.py', 'prepare.py',
+               'reporter_tentatives.py'):
     check('le script %s' % script, (REPO / '.claude/skills/bulk-entry/scripts' / script).is_file(), 'le script manque')
-agent = REPO / '.claude/agents/source-researcher.md'
-text = agent.read_text(encoding='utf-8') if agent.is_file() else ''
-check('l\'agent chercheur charge la méthode', 'skills:' in text and 'find-sources' in text,
-      'source-researcher.md doit nommer find-sources dans skills:')
 
 # The sources online.
 for name, url in (('archive.org (recherche)', 'https://archive.org/advancedsearch.php?q=Danishmend&fl[]=identifier&rows=1&output=json'),
@@ -137,4 +143,7 @@ check('la base répond à pnpm cms:batch (un find, en essai)', ok,
 say('CONTRÔLES : %s' % ('tout est prêt pour les étapes que vérifie un script' if not failures
                         else '%d échec(s) — %s' % (len(failures), ' ; '.join(failures))))
 say('reste à vérifier par moi : l\'extension Chrome, ses connexions BnF, JSTOR, Gallica')
+if any('disque' in f or 'oracle' in f for f in failures):
+    # the disk or the oracle out: the research stops and the dev is told (a macOS notification; the session also pushes)
+    notify('Recherche arrêtée', 'Disque ou oracle hors service : %s' % ' ; '.join(f for f in failures if 'disque' in f or 'oracle' in f))
 raise SystemExit(1 if failures else 0)

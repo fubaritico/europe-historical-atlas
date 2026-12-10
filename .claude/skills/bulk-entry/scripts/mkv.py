@@ -18,6 +18,8 @@ BREAK = re.compile(r'([.!?])\s+(?=[A-ZÄÖÜ„"0-9])')
 
 
 def split(p):
+    """Split a paragraph into sentences at each sentence break, except after an abbreviation, a single letter, or a
+    day number followed by a month name."""
     out, last = [], 0
     for m in BREAK.finditer(p):
         seg = p[last:m.start()].split()
@@ -44,6 +46,8 @@ for L in 'abcdefgh':
 
 
 def rendered_sentences(q):
+    """Read the rendered page of QID `q` (rend/<q>.json); returns (the page record, its sentences of at least 20
+    characters), footnote marks and headings removed."""
     r = json.load(open(G + '/rend/' + q + '.json'))
     t = re.sub(r'\[\d+\]|​|­', '', re.sub(r'\s+', ' ', r['text'] or ''))
     t = re.sub(r'==+[^=]+==+', ' | ', t)

@@ -167,3 +167,30 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   (`ERR_MODULE_NOT_FOUND … core/src/geo/tileGrid`, both tried on 2026-12-09); `runner` resolves them through Vite.
   **Remedy, before Vite 9**: run Vite under `tsx` (as `bake:year` runs) with `native`, or write `.ts` extensions in
   `core`'s relative imports (`allowImportingTsExtensions`). **Severity: cosmétique** — one line of warning at each start.
+
+- **Le shell du Mac lance Python 3.9, qui refuse `X | None` en annotation exécutée** (`list[int]` passe) (10/12) : l'ancien `cadre.py`
+  portait `dict | None` et aurait planté dès son premier lancement. **Remède** : `Optional[...]` ou rien, jamais l'union par barre ;
+  les scripts de la recherche se lancent par `outils/py` (Python du disque, numpy, pillow, shapely, pyproj). **Sévérité : à savoir.**
+- **`outils/py` met ses bibliothèques sur `sys.path`, pas dans l'environnement** (10/12) : un `subprocess` lancé avec `sys.executable`
+  ne les voit pas et échoue sur `import numpy`. **Remède** : un script qui en lance un autre appelle `outils/py` lui-même
+  (`projeter.py`). Et le disque exFAT écrit un double `._<nom>` à côté de chaque fichier : un nettoyage doit les effacer aussi
+  (`espace_travail.py` le fait). **Sévérité : à savoir.**
+
+- **`region_gate.py` reads the oracle's index with `immutable=1`, which ignores the WAL journal** (2026-12-10): a book indexed by the last
+  `index build` stays « ORACLE NOT INDEXED » while its rows are still in `oracle.sqlite-wal`. **Remedy now**: `sqlite3
+  /Volumes/Acer/atlas-historien/oracle-data/oracle.sqlite "PRAGMA wal_checkpoint(PASSIVE)"`, then the gate again (it opens). **To do**: read with
+  `mode=ro` (it worked on 10/12 on exFAT) or checkpoint in `index build`. **Severity: gênant** (a false refusal that looks like a missing step).
+- **The oracle's MCP tool `recall` fails in research agents (« fetch failed ») while the command line answers** (2026-12-10, four agents out
+  of six; `search` works): not the disk, not Ollama (the CLI's `recall` answers at once). `keep_alive: '24h'` was added to the embedder on Acer
+  (`outils/oracle/src/embed/embedder.ts`); it did not cure the agents. **Remedy now**: give the agents the command line
+  (`node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts recall|search … --work <folder>`, Node 24) — the same index, not a degraded
+  mode. **To find**: why the MCP server spawned per agent cannot reach Ollama on 11435. **Severity: gênant** (each failure stopped a lot).
+- **`montrer_peninsule.py` is written for Iberia alone and has no test file** (2026-12-10): the five states, their Wikidata ids and the Spanish
+  land are in the file; `projeter.py` calls it for the confrontation. **Remedy**: generalise it from the plan's registry (states, colours, QIDs) before the
+  France, and give it a `.test.py` (the rule of 2026-12-10). **Severity: à savoir** (a France confrontation cannot be run until then).
+- **`caler_grille.py` fails without saying so on a plate whose graticule is hair-thin under the tints** (2026-12-10, Poole plate 7): it
+  returns a calibration with a 250–1400 km error that the script *does* print, but its lines are other strokes (coasts, rivers). **Remedy**: the error in km is the
+  verdict — never accept a calibration without reading it; `caler_conique.py` for a conic graticule, `caler_grille.py` for a clean one. **Severity: à savoir.**
+- **A PIL `ImageDraw.floodfill` on an `L` picture filled nothing, with no error** (Pillow 11.3, 2026-12-10): replaced by a fill by runs of free pixels
+  (`extraire_contour.fill_inside`). **Remedy**: never trust a fill without a test that asserts the filled pixel. **Severity: cosmétique** (found by a test).
+
