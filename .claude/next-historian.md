@@ -9,7 +9,50 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
-## ▶ ON REPREND ICI — 10/12, 0 h 50 : L'AN 1000, LES CARTES FAITES, LES SOUVERAINS ÉBAUCHÉS, 15 LECTURES TRANCHÉES
+## ▶▶▶ 10/12, 15 h 30 — LE DISQUE ACER EST DÉBRANCHÉ PAR LE DEV (donc plus d'oracle, plus de recherche)
+
+**Fait cet après-midi, non commité** (le dev a validé le dictionnaire avec `places` comme format de lot) : `find-sources` v4.2 (étape du cadre
+`cadre.tsv`, étape 13b = le rapport HTML), `audit_lot.py` (cadre par identifiants de pays, rejette `missing_top_polity` et
+`unknown_district_ref`), `cadre.py` (mots entiers, deux pays = erreur, n'écrit rien tant que tout n'est pas étiqueté),
+`build_saisie.py` (rejoue l'audit, sort en erreur sans rapport accepté), **`rapport_html.py`** (la page que le dev lit,
+essayée sur 1100/anatolie), docstrings partout, `scripts/README.md` généré par `doc_index.py`, cinq suites de tests.
+**Ce qui reste, dans l'ordre que je lui ai proposé** : (1) l'oracle — l'image `qdrant-store.sparsebundle` ne se monte pas
+(`hdiutil: no mountable file systems`), probablement abîmée par le `kill -9` de Qdrant ; diagnostic en lecture seule
+au rebranchement, reconstruction (`index build` puis `embed`) seulement à son mot ; (2) `cadre.tsv` avec l'accord entre
+cartes calculé, une colonne par carte ; (3) un contrôle de citation (le détenteur et le lieu dans la citation ; l'auditeur
+lit un échantillon en contexte) ; (4) l'essai sur **l'Ibérie 1400** : le flux signale-t-il les onze villes portugaises ?
+(durée, tokens, taux de refus par cause) ; (5) le niveau des vassaux directs seulement si l'essai tient.
+
+## ▶▶ 10/12, 0 h 08 → 15 h 39 — LA COLLECTE DES CARTES (CARTO-696) : LE REGISTRE DES CARTES À 1 522 CARTES
+
+**Le plan** : `/Volumes/Acer/atlas-historien/cartotheque/PLAN-NUIT.md`. **Le registre des cartes** (son mot, 10/12 vers
+10 h, pas « catalogue ») : `cartotheque/registre-des-cartes.tsv`, une ligne par carte, produit par
+`_outils/cataloguer.py` ; `_outils/verifier.py` = 0 sur tout ; `couverture.md` = le tableau siècle × région.
+
+- **Session A (europe-map-f5)**, reprise : `cartotheque/_travail/europe-map-f5/reprise.md` (le détail : `journal.md`).
+  **Faits (669 cartes)** : Shepherd 1911 (PCL, 88 + 10), Spruner-Menke 1880 (169), Spruner 1854 (David Rumsey, NC, 60),
+  *Atlas antiquus* 1865 (17), Dow 1909 (archive.org, 43), Freeman 1903 (56), Poole 1902 (77), Muir 1911 (44),
+  Droysen 1886 (Polona, 63). **En cours** : Putzger 1905 (72 pages lues ; 12 arrivées avant la coupure du disque à
+  ~15 h — relancer `a5-putzger/telecharger.py`, il saute ce qui est là) ; puis `a6/telecharger.py tout`.
+  **Reste** : Vidal de La Blache 1894 (rcin, table OCR illisible), les 5 cartes noires de Poole (6, 20, 24, 28, 38),
+  Putzger 1923 (214 pages Polona), Shepherd 1923/1926.
+- **Session B (europe-map-33)** : B3 et B1 finis (895 lignes) ; B2 en cours sans ligne (une carte n'entre que lue en
+  grand) ; reprise : `cartotheque/_travail/europe-map-33/reprise.md`.
+- **Les cartes de Commons par siècle (A6), en quarantaine** — mon choix, à confirmer : 9 287 listées, 6 815 retenues,
+  classées par script (≈ 1 erreur sur 10 à l'essai) → `a6/fichiers/` + `a6/proposition.tsv`, **pas au registre**
+  avant lecture. ~110 téléchargées.
+- **Attendent le dev** : l'adresse du dépôt public comme contact dans les requêtes à Wikimedia (question de 3 h 40 :
+  sans elle, Commons refuse en série — 429 — et l'A6 prendrait des jours) ; la quarantaine ; Google Images
+  (CONNEXION IMPOSSIBLE par script) ; Gallica bloqué par Cloudflare pour les scripts (son Chrome passe, connecté) ;
+  la règle « toutes les cartes d'Europe datées, thématiques comprises » ; le djvu de `bibliotheque/` non lu.
+- **Pièges** : exFAT ignore la casse et décompose les accents → noms en minuscules, sans accent (`verifier.py` le
+  refuse) ; un `find -empty -delete` retire les dossiers de l'autre session (interdit) ; le PDF Google de Dow
+  (`bibliotheque/`) a son détail en JBIG2 qu'aucun outil du disque ne rend ; les grands originaux de Commons : une
+  page toutes les 90 s, cinq minutes de pause après un refus.
+- **Aucun agent, rien dans le CMS, l'export, `years/`, le code.** Après la collecte : les cartes amalgamées (cran 1
+  souverains, cran 2 vassaux directs) — il décidera. Les 91 fins de règne écrites de mémoire restent à son mot.
+
+## ▶ Avant — 10/12, 0 h 50 : L'AN 1000, LES CARTES FAITES, LES SOUVERAINS ÉBAUCHÉS, 15 LECTURES TRANCHÉES
 
 **Budget** (son compteur) : départ ~10,8 %, 13 % à 21 h 15 (codeur compris) ; plafond **25 %**. Mesure :
 `outils/mesures/nuit_cout.py ~/.claude/projects 1796842163 …` (ma part ≈ 1/5 des tokens de la soirée).
@@ -45,14 +88,15 @@ trouvé est dit (« je n'ai pas trouvé ceci, cela »), sur une page, jamais bou
 sa semaine par carte), mesuré à la fin (`outils/mesures/nuit_cout.py`).
 
 **Ses mots, à tenir — tous** :
+
 1. **Des cartes, beaucoup, avant toute ville** : _« il te faut la toponymie … tu peux faire des recherches à partir de
    la toponymie »_. Les cartes donnent **les noms** (pays, peuples, villes, châteaux, régions de l'époque) — chacun une
    piste de recherche — et **une estimation des formes** : on reprend ce qu'on veut ; une carte **CC** peut servir au
    tracé, citée (_« on va pas en mourir »_). **Wikipédia et Commons d'abord**, _« même si c'est des cartes toutes
    pourries, on s'en fout, faut des cartes »_ — pour **confronter ce qu'il m'a donné à ce que je trouve**.
 2. **Ses scans couvrent tous les pays de l'an 1000 à 1400-1500** (_« tous les pays, je te les ai tous mis »_) :
-   l'Espagne (*Atlas de historia de España*), les îles Britanniques, les Balkans, la Méditerranée, Duby, l'Atlas GEO,
-   et **l'*Atlas historique de la Russie* de Channon et Hudson**, scanné aujourd'hui à 15 h
+   l'Espagne (_Atlas de historia de España_), les îles Britanniques, les Balkans, la Méditerranée, Duby, l'Atlas GEO,
+   et **l'_Atlas historique de la Russie_ de Channon et Hudson**, scanné aujourd'hui à 15 h
    (`ATLAS-BOOKS/atlas historique de la russie/2026-12-09-0006.pdf`, 39 Mo) — **pas encore dans `cartes-sommaire.md`** :
    le découper en PNG (`outils/pdf2png.py`) et en faire le sommaire **en premier**. **La France de l'an 1000 : Duby**
    (_« facile, tu prends Georges Duby »_ — une référence sous droit : lue, jamais calquée).

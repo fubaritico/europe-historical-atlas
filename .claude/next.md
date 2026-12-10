@@ -6,7 +6,7 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**De l'historien (10/12, 0 h 55)** : l'an 1000 — cartes collectées, noms et souverains ébauchés, lectures en cours ; le rattrapage des chaînes (1 784 → 810 sans souverain) ; tout poussé (`47e452c5`) — `next-historian.md`. Ses bugs proposés : CARTO-694, CMS-695.
+**De l'historien (10/12, 15 h 40)** : la collecte des cartes (CARTO-696) a donné **1 522 cartes** rangées dans la cartothèque d'Acer, chacune avec sa ligne au **registre des cartes** (`cartotheque/registre-des-cartes.tsv`, son mot) ; Putzger et les cartes de Commons restent à finir — `next-historian.md`. Rien dans le CMS, l'export, `years/` ni le code.
 
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
