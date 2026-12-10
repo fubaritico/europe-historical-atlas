@@ -3,7 +3,13 @@ import { rmSync } from 'node:fs'
 
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { citiesPageData, datesPageData, yearPageData } from './pageData.server'
+import {
+  citiesPageData,
+  contradictionsPageData,
+  datesPageData,
+  worksPageData,
+  yearPageData,
+} from './pageData.server'
 import { writeSampleExport } from './sampleExport'
 import { readSourcesData } from './sourcesData.server'
 
@@ -215,6 +221,136 @@ describe('citiesPageData', () => {
   })
 
   // L4: N/A — an index and its sheets of two readings cannot be made through `readSourcesData`.
+})
+
+describe('worksPageData', () => {
+  describe('happy path', () => {
+    it('lists each section’s works with what they prove, and counts the head', () => {
+      const filed = readSourcesData(writeSampleExportKept([1100], { filed: true }))
+      const page = worksPageData(filed, 1100)
+      expect(page?.head).toBe(2)
+      expect(page?.sections.primary).toEqual([
+        {
+          key: '5',
+          title: 'Vita Ludovici',
+          author: 'Suger',
+          editionYear: null,
+          url: null,
+          named: 1,
+          cities: 2,
+          head: true,
+        },
+      ])
+      expect(page?.sections.scholarly.map(({ key, cities, head }) => [key, cities, head])).toEqual([
+        ['30', 2, true],
+      ])
+    })
+  })
+
+  describe('variants', () => {
+    it('lists apart the sources filed under no kind, none of them of the head', () => {
+      const page = worksPageData(split, 1100)
+      expect(page?.head).toBe(0)
+      expect(page?.sections.unfiled.map(({ key, head }) => [key, head])).toEqual([
+        ['30', false],
+        ['5', false],
+      ])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('has no page for a year whose map is not online', () => {
+      expect(worksPageData(split, 1500)).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('lists no work for a year with no city', () => {
+      const none = readSourcesData(writeSampleExportKept([1100, 1200]))
+      expect(worksPageData(none, 1200)).toEqual({
+        year: 1200,
+        head: 0,
+        sections: { primary: [], scholarly: [], tertiary: [], unfiled: [] },
+      })
+    })
+  })
+
+  // L4: N/A — a testimony naming a source the register lacks stops `worksIndex`, tested in core.
+})
+
+describe('contradictionsPageData', () => {
+  describe('happy path', () => {
+    it('lists a city two sources give to two holders, each reading with its sources named', () => {
+      expect(contradictionsPageData(split, 1100)).toEqual({
+        year: 1100,
+        cities: [
+          {
+            id: '4',
+            name: 'Carcassonne',
+            path: '/sources/1100/villes/royaume-de-france/comte-de-toulouse/vicomte-de-carcassonne#carcassonne-4',
+            readings: [
+              {
+                holder: 'Carcassonne',
+                sources: [{ author: 'Claude Devic', title: 'Histoire générale de Languedoc' }],
+              },
+              { holder: 'Toulouse', sources: [{ author: 'Suger', title: 'Vita Ludovici' }] },
+            ],
+          },
+        ],
+      })
+    })
+  })
+
+  describe('variants', () => {
+    it('links the city where it is listed, whatever the split', () => {
+      const whole = readSourcesData(dirs[0] ?? '')
+      expect(contradictionsPageData(whole, 1100)?.cities[0]?.path).toBe(
+        '/sources/1100/villes/royaume-de-france#carcassonne-4'
+      )
+    })
+  })
+
+  describe('managed errors', () => {
+    it('has no page for a year whose map is not online', () => {
+      expect(contradictionsPageData(split, 1500)).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('lists no city for a year without a contradiction', () => {
+      const none = readSourcesData(writeSampleExportKept([1100, 1200]))
+      expect(contradictionsPageData(none, 1200)).toEqual({ year: 1200, cities: [] })
+    })
+  })
+
+  // An index and its sheets of two readings: never made by `readSourcesData`, so handed here as they would be.
+  describe('unmanaged errors', () => {
+    it('refuses a contradicted city whose sheet the year lacks, naming it', () => {
+      const real = split.year(1100)
+      const drifted = { ...split, year: () => ({ ...real, sheets: new Map() }) }
+      expect(() => contradictionsPageData(drifted, 1100)).toThrow(
+        'the index names the city sheet 4, which no page of the year lists'
+      )
+    })
+
+    it('refuses a reading that names a source its sheet lacks, naming both', () => {
+      const real = split.year(1100)
+      const sheet = real.sheets.get('4')
+      const sheets = new Map(real.sheets).set('4', { ...sheet, testimonies: [] } as never)
+      const drifted = { ...split, year: () => ({ ...real, sheets }) }
+      expect(() => contradictionsPageData(drifted, 1100)).toThrow(
+        'city sheet 4: a reading names the source 30, which its sheet lacks'
+      )
+    })
+
+    it('refuses a line of cities whose sheet the year lacks', () => {
+      const real = split.year(1100)
+      const drifted = { ...split, year: () => ({ ...real, sheets: new Map() }) }
+      expect(() => citiesPageData(drifted, 1100, ['sans-detenteur'])).toThrow(
+        'the index names the city sheet 6, which the year lacks'
+      )
+    })
+  })
 })
 
 /**

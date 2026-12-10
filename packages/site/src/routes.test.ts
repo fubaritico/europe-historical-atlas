@@ -27,6 +27,8 @@ describe('the site’s routes', () => {
         ['/', 'routes/home.tsx'],
         ['/sources', 'routes/sources.tsx'],
         ['/sources/:year', 'routes/sourcesYear.tsx'],
+        ['/sources/:year/ouvrages', 'routes/sourcesWorks.tsx'],
+        ['/sources/:year/contradictions', 'routes/sourcesContradictions.tsx'],
         ['/sources/:year/villes/*', 'routes/sourcesCities.tsx'],
         ['/contribuer', 'routes/contribute.tsx'],
         ['/a-propos', 'routes/about.tsx'],
@@ -40,7 +42,12 @@ describe('the site’s routes', () => {
     it('serve the pages of sources under the Sources page’s own path', () => {
       const paths = (routes as { path: string }[]).map((entry) => entry.path)
       const under = paths.filter((path) => path.startsWith(`${SITE_PATHS.sources}/`))
-      expect(under).toEqual(['/sources/:year', '/sources/:year/villes/*'])
+      expect(under).toEqual([
+        '/sources/:year',
+        '/sources/:year/ouvrages',
+        '/sources/:year/contradictions',
+        '/sources/:year/villes/*',
+      ])
     })
   })
 

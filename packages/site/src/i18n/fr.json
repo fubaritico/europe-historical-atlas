@@ -84,5 +84,21 @@
   "sourcesDivergent": "lecture divergente",
   "sourcesContradicted": "deux détenteurs lus",
   "sourcesDeduction": "déduction",
-  "sourcesNoCity": "Aucune ville."
+  "sourcesNoCity": "Aucune ville.",
+  "sourcesAllWorks": "Tous les ouvrages",
+  "sourcesWorksPageTitle": "Les ouvrages de {year}",
+  "sourcesWorksPageTab": "Les ouvrages de {year} — Sources — Europe Historical Atlas",
+  "sourcesWorksLead": "{head, plural, =0 {Aucune preuve de cette année n'a encore été lue dans un document d'époque ou un travail d'historien.} one {Un seul ouvrage porte 80 % des preuves lues dans les documents d'époque et les travaux : il est marqué « en tête ».} other {# ouvrages portent 80 % des preuves lues dans les documents d'époque et les travaux : ils sont marqués « en tête ».}}",
+  "sourcesPrimaryTitle": "Documents d'époque",
+  "sourcesScholarlyTitle": "Travaux",
+  "sourcesTertiaryTitle": "Encyclopédies et bases collaboratives",
+  "sourcesUnfiledTitle": "Sources non classées",
+  "sourcesArticles": "{named, plural, one {# article} other {# articles}}",
+  "sourcesHeadMark": "en tête",
+  "sourcesReadOnline": "lire en ligne",
+  "sourcesAllContradictions": "Toutes les contradictions",
+  "sourcesContradictionsPageTitle": "Les contradictions de {year}",
+  "sourcesContradictionsPageTab": "Les contradictions de {year} — Sources — Europe Historical Atlas",
+  "sourcesContradictionsLead": "Les sources donnent chacune de ces villes à deux détenteurs. Les lectures sont côte à côte ; rien ici ne dit laquelle a raison.",
+  "sourcesNoContradiction": "Aucune ville n'a deux détenteurs lus."
 }

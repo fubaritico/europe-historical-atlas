@@ -12,6 +12,8 @@ export default [
   index('routes/home.tsx'),
   route('sources', 'routes/sources.tsx'),
   route('sources/:year', 'routes/sourcesYear.tsx'),
+  route('sources/:year/ouvrages', 'routes/sourcesWorks.tsx'),
+  route('sources/:year/contradictions', 'routes/sourcesContradictions.tsx'),
   route('sources/:year/villes/*', 'routes/sourcesCities.tsx'),
   route('contribuer', 'routes/contribute.tsx'),
   route('a-propos', 'routes/about.tsx'),

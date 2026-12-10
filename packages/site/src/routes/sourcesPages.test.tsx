@@ -5,7 +5,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import { LocaleProvider } from '@europe-historical-atlas/ui/components/LocaleProvider'
 
-import type { CitiesPageData, DateLine, YearPageData } from '../sources/pageData.server'
+import type {
+  BibliographyLine,
+  CitiesPageData,
+  ContradictionsPageData,
+  DateLine,
+  WorksPageData,
+  YearPageData,
+} from '../sources/pageData.server'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { ComponentType } from 'react'
 
@@ -16,6 +23,8 @@ vi.mock('../sources/sourcesData.server', () => ({ siteSources: vi.fn() }))
 const { default: Sources } = await import('./sources')
 const { default: SourcesCities } = await import('./sourcesCities')
 const { default: SourcesYear } = await import('./sourcesYear')
+const { default: SourcesWorks } = await import('./sourcesWorks')
+const { default: SourcesContradictions } = await import('./sourcesContradictions')
 
 /**
  * A page of sources alone, under a router, handed its data as its loader would.
@@ -208,6 +217,16 @@ describe('a year’s page', () => {
         'Les contradictions',
       ])
       expect(screen.getByText("Aucune ville n'a deux détenteurs lus.")).toBeTruthy()
+      expect(screen.queryByRole('link', { name: 'Toutes les contradictions' })).toBeNull()
+    })
+
+    it('links its whole bibliography and its contradictions', async () => {
+      renderPage(SourcesYear, YEAR)
+      const all = await screen.findByRole('link', { name: 'Tous les ouvrages' })
+      expect(all.getAttribute('href')).toBe('/sources/1100/ouvrages')
+      expect(
+        screen.getByRole('link', { name: 'Toutes les contradictions' }).getAttribute('href')
+      ).toBe('/sources/1100/contradictions')
     })
 
     it('lists a work by its author, its title and the cities it proves', async () => {
@@ -292,4 +311,154 @@ describe('a page of cities', () => {
   })
 
   // L3, L4: N/A — an address that names no list has no page (`citiesPageData`), so none is rendered.
+})
+
+/**
+ * A work of a bibliography.
+ * @param fields - what differs from a plain scholars' work
+ * @returns the line
+ */
+const work = (fields: Partial<BibliographyLine>): BibliographyLine => ({
+  key: '30',
+  title: 'Histoire générale de Languedoc',
+  author: 'Claude Devic',
+  editionYear: 1872,
+  url: null,
+  named: 1,
+  cities: 2,
+  head: false,
+  ...fields,
+})
+
+const WORKS: WorksPageData = {
+  year: 1100,
+  head: 1,
+  sections: {
+    primary: [],
+    scholarly: [work({ head: true, url: 'https://archive.org/details/hgl' })],
+    tertiary: [
+      work({
+        key: 'site:wikipedia.org',
+        title: 'wikipedia.org',
+        author: null,
+        editionYear: null,
+        named: 4721,
+        cities: 4325,
+      }),
+    ],
+    unfiled: [],
+  },
+}
+
+const CONTRADICTIONS: ContradictionsPageData = {
+  year: 1100,
+  cities: [
+    {
+      id: '4',
+      name: 'Carcassonne',
+      path: '/sources/1100/villes/royaume-de-france#carcassonne-4',
+      readings: [
+        {
+          holder: 'Carcassonne',
+          sources: [{ author: 'Claude Devic', title: 'Histoire de Languedoc' }],
+        },
+        {
+          holder: 'Toulouse',
+          sources: [
+            { author: 'Suger', title: 'Vita Ludovici' },
+            { author: null, title: 'Annales' },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+describe('a year’s bibliography', () => {
+  describe('happy path', () => {
+    it('says how its head was chosen, then lists the sections that have a work', async () => {
+      renderPage(SourcesWorks, WORKS)
+      expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain(
+        'Les ouvrages de 1100'
+      )
+      expect(screen.getByText(/Un seul ouvrage porte 80 % des preuves/)).toBeTruthy()
+      expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+        'Travaux',
+        'Encyclopédies et bases collaboratives',
+      ])
+    })
+
+    it('lists a work by its author, its title and its year, what it proves, and where it is read', async () => {
+      renderPage(SourcesWorks, WORKS)
+      const line = (await screen.findByText('Histoire générale de Languedoc')).closest('li')
+      expect(line?.textContent).toBe(
+        'Claude Devic, Histoire générale de Languedoc, 1872 prouve 2 villes · en tête lire en ligne'
+      )
+      expect(
+        within(line as HTMLElement)
+          .getByRole('link')
+          .getAttribute('href')
+      ).toBe('https://archive.org/details/hgl')
+    })
+  })
+
+  describe('variants', () => {
+    it('lists an encyclopaedia as one line, with its number of articles', async () => {
+      renderPage(SourcesWorks, WORKS)
+      const line = (await screen.findByText('wikipedia.org')).closest('li')
+      // The thousands are parted by French's narrow no-break space
+      expect(line?.textContent).toBe('wikipedia.org prouve 4\u202f325 villes · 4\u202f721 articles')
+    })
+
+    it('says so when nothing was read in a document nor a work', async () => {
+      renderPage(SourcesWorks, { ...WORKS, head: 0 })
+      expect(await screen.findByText(/Aucune preuve de cette année/)).toBeTruthy()
+    })
+
+    it('links back to the year', async () => {
+      renderPage(SourcesWorks, WORKS)
+      const link = await screen.findByRole('link', { name: "L'année 1100" })
+      expect(link.getAttribute('href')).toBe('/sources/1100')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('shows no section for a year with no work', async () => {
+      const sections = { primary: [], scholarly: [], tertiary: [], unfiled: [] }
+      renderPage(SourcesWorks, { year: 1100, head: 0, sections })
+      await screen.findByRole('heading', { level: 1 })
+      expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([])
+    })
+  })
+
+  // L3, L4: N/A — a year not online has no bibliography (`worksPageData`), so none is rendered.
+})
+
+describe('a year’s contradictions', () => {
+  describe('happy path', () => {
+    it('lists a city, its readings side by side, each with its sources — and links it to its line', async () => {
+      renderPage(SourcesContradictions, CONTRADICTIONS)
+      const link = await screen.findByRole('link', { name: 'Carcassonne' })
+      expect(link.getAttribute('href')).toBe('/sources/1100/villes/royaume-de-france#carcassonne-4')
+      const readings = within(link.closest('li') as HTMLElement).getAllByRole('listitem')
+      expect(readings.map((reading) => reading.textContent)).toEqual([
+        'Carcassonne — Claude Devic, Histoire de Languedoc',
+        'Toulouse — Suger, Vita Ludovici ; Annales',
+      ])
+    })
+
+    it('says that nothing tells which reading is right', async () => {
+      renderPage(SourcesContradictions, CONTRADICTIONS)
+      expect(await screen.findByText(/rien ici ne dit laquelle a raison/)).toBeTruthy()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('says a year has no contradiction', async () => {
+      renderPage(SourcesContradictions, { year: 1100, cities: [] })
+      expect(await screen.findByText("Aucune ville n'a deux détenteurs lus.")).toBeTruthy()
+    })
+  })
+
+  // L2: N/A — one list. L3, L4: N/A — a year not online has no such page (`contradictionsPageData`).
 })
