@@ -70,7 +70,7 @@ each lives) under its budget. Any failure fails the build and names the page.
 **Step 5 — the search.** One small file a year — the cities' names and their page — fetched when the reader types
 (~13 700 names for 1100, a few hundred kB). Never one file for all the years.
 
-## 4. How the pages are rendered — to measure before choosing
+## 4. How the pages are rendered — measured on 2026-12-10: React Router
 
 Two ways to write a page's HTML, and the choice is a measure, not a taste:
 
@@ -81,6 +81,24 @@ Two ways to write a page's HTML, and the choice is a measure, not a taste:
 
 **First gesture of the build**: generate 1100's pages both ways and time them. Under ~10 ms a page, React Router holds
 to 20 centuries with the CI's cache of its output; over, our own generation per year. Decided on the figure.
+
+**Measured on 2026-12-10**, on the 213 pages of cities of 1100 (a throwaway route and a throwaway script, both removed;
+the same markup both ways: a line a city, unfolding on its proofs with their quotations):
+
+| | time | a page | the 213 pages |
+| --- | --- | --- | --- |
+| our own generation (`renderToStaticMarkup`) | 0.22 s, after 0.3 s to read and index the year | **1 ms** | 7.8 MB of HTML |
+| React Router's pre-rendering | 1.35 s more than the site's build without them (1.4 s) | **~6 ms** | 20.6 MB of HTML and 8.5 MB of `.data` |
+
+**Decided on the figure, as written: React Router** — under 10 ms a page, so the whole site keeps one way to make a
+page, its bar and its links. At 40 dates and ~600 pages a date, a build spends about two and a half minutes on them.
+
+**What it costs, known**: a page ships its data twice — in its HTML and again for React to take the page over — so the
+same page weighs 2.6 times our own HTML: the fullest page (200 cities and every proof) about 600 kB before
+compression. **The way out if it bites, already measured**: the pages of cities alone made by our own generation per
+year (1 ms a page, the per-year cache with it), the rest of the site unchanged. Step 3's stamp then applies to those
+pages only; until then a year untouched is rendered again at each build — two and a half minutes at the worst, no
+cache needed.
 
 ## 5. The order
 
