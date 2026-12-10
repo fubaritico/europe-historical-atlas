@@ -3,6 +3,12 @@
   "extends": ["//"],
   "tasks": {
     "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/core/src/**",
+        "$TURBO_ROOT$/packages/atlas/public/content/**",
+        "$TURBO_ROOT$/packages/atlas/public/years/index.json"
+      ],
       "outputs": ["build/**"]
     }
   }

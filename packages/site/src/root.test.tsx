@@ -11,6 +11,8 @@ import About from './routes/about'
 import Home from './routes/home'
 import Sources from './routes/sources'
 
+import type { ComponentType } from 'react'
+
 /**
  * A route that fails to render — what the error boundary is for.
  * @returns never
@@ -32,7 +34,13 @@ function renderSite(path: string): ReturnType<typeof render> {
       ErrorBoundary,
       children: [
         { index: true, Component: Home },
-        { path: 'sources', Component: Sources },
+        // The Sources page is handed its dates by its loader (ATLAS-678): here an empty stack, the export never read
+        {
+          path: 'sources',
+          Component: Sources as ComponentType,
+          loader: () => ({ dates: [] }),
+          HydrateFallback: () => null,
+        },
         { path: 'a-propos', Component: About },
         { path: 'casse', Component: Broken },
       ],
