@@ -84,5 +84,21 @@
   "sourcesDivergent": "divergent reading",
   "sourcesContradicted": "two holders read",
   "sourcesDeduction": "deduction",
-  "sourcesNoCity": "No city."
+  "sourcesNoCity": "No city.",
+  "sourcesAllWorks": "All the works",
+  "sourcesWorksPageTitle": "The works of {year}",
+  "sourcesWorksPageTab": "The works of {year} — Sources — Europe Historical Atlas",
+  "sourcesWorksLead": "{head, plural, =0 {No proof of this year has been read yet in a document of the time or a historian's work.} one {A single work carries 80% of the proofs read in the documents of the time and the historians' works: it is marked “leading”.} other {# works carry 80% of the proofs read in the documents of the time and the historians' works: they are marked “leading”.}}",
+  "sourcesPrimaryTitle": "Documents of the time",
+  "sourcesScholarlyTitle": "Historians' works",
+  "sourcesTertiaryTitle": "Encyclopaedias and collaborative databases",
+  "sourcesUnfiledTitle": "Sources not filed",
+  "sourcesArticles": "{named, plural, one {# article} other {# articles}}",
+  "sourcesHeadMark": "leading",
+  "sourcesReadOnline": "read online",
+  "sourcesAllContradictions": "All the contradictions",
+  "sourcesContradictionsPageTitle": "The contradictions of {year}",
+  "sourcesContradictionsPageTab": "The contradictions of {year} — Sources — Europe Historical Atlas",
+  "sourcesContradictionsLead": "The sources give each of these cities to two holders. The readings are side by side; nothing here says which is right.",
+  "sourcesNoContradiction": "No city has two holders read."
 }

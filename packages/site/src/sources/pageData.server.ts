@@ -11,6 +11,7 @@ import {
   UNPLACED_SEGMENT,
   citiesPath,
   citiesPlaceAt,
+  cityAddresses,
   yearPath,
 } from './sourcePaths'
 
@@ -21,6 +22,7 @@ import type {
   IndexCounters,
   IndexNode,
 } from '@europe-historical-atlas/core/content/sourcesIndex'
+import type { WorkSection, YearWork } from '@europe-historical-atlas/core/content/worksIndex'
 
 /** A date of the stack, as its line shows it. */
 export interface DateLine {
@@ -269,5 +271,152 @@ export function citiesPageData(
           }))
         : [],
     cities: (place.pages[place.page - 1]?.items ?? []).map((line) => cityLine(line, sources)),
+  }
+}
+
+/** A work of a year's bibliography, as its line shows it. */
+export interface BibliographyLine {
+  /** Its key. */
+  readonly key: string
+  /** Its title — an encyclopaedia's site. */
+  readonly title: string
+  /** Its author, or `null`. */
+  readonly author: string | null
+  /** The year of the edition read, or `null`. */
+  readonly editionYear: number | null
+  /** Where it is read online, or `null`. */
+  readonly url: string | null
+  /** How many of its sources the year names — an encyclopaedia's articles. */
+  readonly named: number
+  /** How many cities it proves that year. */
+  readonly cities: number
+  /** Whether it is of the head of the bibliography. */
+  readonly head: boolean
+}
+
+/** What a year's bibliography shows. */
+export interface WorksPageData {
+  /** The year. */
+  readonly year: number
+  /** How many works are of the head: those that carry most of the proofs. */
+  readonly head: number
+  /** Its sections, each ranked by the cities its works prove. */
+  readonly sections: Readonly<Record<WorkSection, readonly BibliographyLine[]>>
+}
+
+/**
+ * A work of the year as its line.
+ * @param counted - the work in the year
+ * @returns the line
+ */
+function bibliographyLine(counted: YearWork): BibliographyLine {
+  const { key, title, author, editionYear, url } = counted.work
+  const { named, cities, head } = counted
+  return { key, title, author, editionYear, url, named, cities, head }
+}
+
+/**
+ * What a year's bibliography shows.
+ * @param data - the site's sources
+ * @param year - the year
+ * @returns its data, or `null` for a year whose map is not online
+ */
+export function worksPageData(data: SourcesData, year: number): WorksPageData | null {
+  if (!data.published.includes(year)) return null
+  const { works } = data.year(year)
+  return {
+    year,
+    head: [...works.primary, ...works.scholarly].filter(({ head }) => head).length,
+    sections: {
+      primary: works.primary.map(bibliographyLine),
+      scholarly: works.scholarly.map(bibliographyLine),
+      tertiary: works.tertiary.map(bibliographyLine),
+      unfiled: works.unfiled.map(bibliographyLine),
+    },
+  }
+}
+
+/** One reading of who held a city, with the sources that say it, named. */
+export interface ReadingLine {
+  /** The holder's name. */
+  readonly holder: string
+  /** The sources that give the city to it: each one's author and title. */
+  readonly sources: readonly { readonly author: string | null; readonly title: string }[]
+}
+
+/** A city two readings give to two holders. */
+export interface ContradictionLine {
+  /** Its sheet's id. */
+  readonly id: string
+  /** Its French name. */
+  readonly name: string
+  /** Where it is listed among the year's cities: its page, at its anchor. */
+  readonly path: string
+  /** Its readings, side by side — none said right. */
+  readonly readings: readonly ReadingLine[]
+}
+
+/** What the page of a year's contradictions shows. */
+export interface ContradictionsPageData {
+  /** The year. */
+  readonly year: number
+  /** The cities, by name. */
+  readonly cities: readonly ContradictionLine[]
+}
+
+/**
+ * A contradicted city as its line.
+ * @param line - the city's line of the index
+ * @param sources - the year's sources
+ * @param addresses - where each city of the year is listed
+ * @returns the line, its sources named
+ * @throws {Error} when the index names a sheet or a source the year lacks, or a city no page lists
+ */
+function contradictionLine(
+  line: IndexCity,
+  sources: YearSources,
+  addresses: ReadonlyMap<string, string>
+): ContradictionLine {
+  const sheet = sources.sheets.get(line.id)
+  const path = addresses.get(line.id)
+  if (sheet === undefined || path === undefined)
+    throw new Error(
+      `[site] the index names the city sheet ${line.id}, which no page of the year lists`
+    )
+  const named = new Map(sheet.testimonies.map(({ source }) => [source.id, source]))
+  return {
+    id: line.id,
+    name: line.name.fr,
+    path,
+    readings: line.readings.map(({ holder, sources: ids }) => ({
+      holder,
+      sources: ids.map((id) => {
+        const source = named.get(id)
+        if (source === undefined)
+          throw new Error(
+            `[site] city sheet ${line.id}: a reading names the source ${id}, which its sheet lacks`
+          )
+        return { author: source.author, title: source.title }
+      }),
+    })),
+  }
+}
+
+/**
+ * What the page of a year's contradictions shows.
+ * @param data - the site's sources
+ * @param year - the year
+ * @returns its data, or `null` for a year whose map is not online
+ */
+export function contradictionsPageData(
+  data: SourcesData,
+  year: number
+): ContradictionsPageData | null {
+  if (!data.published.includes(year)) return null
+  const sources = data.year(year)
+  const addresses = cityAddresses(sources.index, data.addressOf)
+  return {
+    year,
+    cities: sources.index.contradictions.map((line) => contradictionLine(line, sources, addresses)),
   }
 }

@@ -3,7 +3,8 @@
  * the build that lists the pages to render, the loaders that answer them and the links between them agree by
  * construction:
  *
- * - `/sources/1100` — a year;
+ * - `/sources/1100` — a year; `/sources/1100/ouvrages`, its bibliography; `/sources/1100/contradictions`, the cities
+ *   its sources give to two holders;
  * - `/sources/1100/villes/royaume-de-france/comte-de-toulouse` — a territory of the year's tree, by the addresses of
  *   its chain from its head down; `…/page-2` for a page after its first;
  * - `/sources/1100/villes/suzerain-inconnu/comte-de-foix` — the same under a head no link places under another;
@@ -35,6 +36,24 @@ const PAGE_SEGMENT = /^page-([1-9]\d*)$/
  */
 export function yearPath(year: number): string {
   return `${SOURCES_PATH}/${String(year)}`
+}
+
+/**
+ * A year's bibliography.
+ * @param year - the year
+ * @returns its path
+ */
+export function worksPath(year: number): string {
+  return `${yearPath(year)}/ouvrages`
+}
+
+/**
+ * The cities a year's sources give to two holders.
+ * @param year - the year
+ * @returns its path
+ */
+export function contradictionsPath(year: number): string {
+  return `${yearPath(year)}/contradictions`
 }
 
 /**
@@ -172,7 +191,67 @@ function nodePaths(
 }
 
 /**
- * Every page of sources of a year: the year's, then each list of its cities, page by page.
+ * Where each city of a node and of the nodes under it is listed: its page, at its anchor.
+ * @param year - the year
+ * @param node - the node
+ * @param above - the segments of the nodes above it
+ * @param addressOf - each territory's address
+ * @returns one entry a city: its sheet's id, its address
+ */
+function nodeCities(
+  year: number,
+  node: IndexNode,
+  above: readonly string[],
+  addressOf: (territory: number) => string
+): [string, string][] {
+  const segments = [...above, addressOf(node.territory)]
+  return [
+    ...pagedCities(year, segments, node.pages),
+    ...node.vassals.flatMap((vassal) => nodeCities(year, vassal, segments, addressOf)),
+  ]
+}
+
+/**
+ * Where each city of a list is: its page, at its anchor.
+ * @param year - the year
+ * @param segments - where the list is filed
+ * @param pages - the list, in pages
+ * @returns one entry a city: its sheet's id, its address
+ */
+function pagedCities(
+  year: number,
+  segments: readonly string[],
+  pages: CityPages
+): [string, string][] {
+  return pages.flatMap(({ items }, at) =>
+    items.map(({ id, anchor }): [string, string] => [
+      id,
+      `${citiesPath(year, segments, at + 1)}#${anchor}`,
+    ])
+  )
+}
+
+/**
+ * Where each city of a year is listed — what a contradiction, a work's page and the search link a city by.
+ * @param index - the year's index
+ * @param addressOf - each territory's address
+ * @returns each city's address, by its sheet's id: its page, at its anchor
+ */
+export function cityAddresses(
+  index: CitiesIndex,
+  addressOf: (territory: number) => string
+): Map<string, string> {
+  const { year } = index
+  return new Map([
+    ...index.sovereigns.flatMap((node) => nodeCities(year, node, [], addressOf)),
+    ...index.unplaced.flatMap((node) => nodeCities(year, node, [UNPLACED_SEGMENT], addressOf)),
+    ...pagedCities(year, [NO_HOLDER_SEGMENT], index.noHolder),
+  ])
+}
+
+/**
+ * Every page of sources of a year: the year's, its bibliography, its contradictions, then each list of its cities,
+ * page by page.
  * @param index - the year's index
  * @param addressOf - each territory's address
  * @returns the paths, each once
@@ -182,6 +261,8 @@ export function yearPaths(index: CitiesIndex, addressOf: (territory: number) => 
   const { year } = index
   const paths = [
     yearPath(year),
+    worksPath(year),
+    contradictionsPath(year),
     ...index.sovereigns.flatMap((node) => nodePaths(year, node, [], addressOf)),
     ...index.unplaced.flatMap((node) => nodePaths(year, node, [UNPLACED_SEGMENT], addressOf)),
     ...index.noHolder.map((_, at) => citiesPath(year, [NO_HOLDER_SEGMENT], at + 1)),

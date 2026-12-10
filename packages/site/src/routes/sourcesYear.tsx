@@ -10,7 +10,7 @@ import { SITE_MESSAGES } from '../i18n'
 import { SITE_LOCALE } from '../i18n/siteLocale'
 import { notFound } from '../sources/notFound'
 import { yearPageData } from '../sources/pageData.server'
-import { SOURCES_PATH, yearPath } from '../sources/sourcePaths'
+import { SOURCES_PATH, contradictionsPath, worksPath, yearPath } from '../sources/sourcePaths'
 import { siteSources } from '../sources/sourcesData.server'
 
 import type { Route } from './+types/sourcesYear'
@@ -117,12 +117,16 @@ export default function SourcesYear({ loaderData }: Readonly<Route.ComponentProp
           note={t('sourcesWorksNote')}
         />
         <Works works={works} />
+        <RouterLink href={worksPath(year)}>{t('sourcesAllWorks')}</RouterLink>
       </section>
       <section aria-labelledby="sources-contradictions">
         <SectionHeading id="sources-contradictions" title={t('sourcesContradictionsTitle')} />
         <AtlasText variant="body">
           {t('sourcesContradictions', { count: loaderData.contradictions })}
         </AtlasText>
+        {loaderData.contradictions > 0 && (
+          <RouterLink href={contradictionsPath(year)}>{t('sourcesAllContradictions')}</RouterLink>
+        )}
       </section>
     </PageLayout>
   )

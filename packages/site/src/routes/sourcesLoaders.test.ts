@@ -22,6 +22,8 @@ vi.mock('../sources/sourcesData.server', async (original) => {
 const sources = await import('./sources')
 const cities = await import('./sourcesCities')
 const year = await import('./sourcesYear')
+const works = await import('./sourcesWorks')
+const contradictions = await import('./sourcesContradictions')
 
 /**
  * A year's loader's arguments, as much as it reads: the path's values.
@@ -69,6 +71,15 @@ describe('the loaders of the pages of sources', () => {
       expect(year.loader(yearArgs({ year: '1100' })).counters.cities).toBe(6)
     })
 
+    it('hand a year’s bibliography and its contradictions', () => {
+      const params = { year: '1100' }
+      const bibliography = works.loader({ params } as unknown as Parameters<typeof works.loader>[0])
+      const disagreed = contradictions.loader({ params } as unknown as Parameters<
+        typeof contradictions.loader
+      >[0])
+      expect([bibliography.sections.unfiled.length, disagreed.cities.length]).toEqual([2, 1])
+    })
+
     it('hand a page of cities the list its address names', () => {
       const page = cities.loader(citiesArgs({ year: '1100', '*': 'royaume-de-france' }))
       expect([page.name, page.cities.length]).toEqual(['royaume de France', 4])
@@ -97,6 +108,18 @@ describe('the loaders of the pages of sources', () => {
     it.each(['1500', '1200', 'mille'])('answer 404 for the year « %s »', (asked) => {
       const thrown = thrownBy(() => year.loader(yearArgs({ year: asked })))
       expect(thrown).toMatchObject({ init: { status: 404 } })
+    })
+
+    it('answer 404 for the bibliography and the contradictions of a year not online', () => {
+      const params = { year: '1500' }
+      const calls = [
+        () => works.loader({ params } as unknown as Parameters<typeof works.loader>[0]),
+        () =>
+          contradictions.loader({ params } as unknown as Parameters<
+            typeof contradictions.loader
+          >[0]),
+      ]
+      for (const call of calls) expect(thrownBy(call)).toMatchObject({ init: { status: 404 } })
     })
 
     it.each([

@@ -4,7 +4,15 @@ import { rmSync } from 'node:fs'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { writeSampleExport } from './sampleExport'
-import { citiesPath, citiesPlaceAt, yearPath, yearPaths } from './sourcePaths'
+import {
+  citiesPath,
+  citiesPlaceAt,
+  cityAddresses,
+  contradictionsPath,
+  worksPath,
+  yearPath,
+  yearPaths,
+} from './sourcePaths'
 import { readSourcesData } from './sourcesData.server'
 
 const dir = writeSampleExport()
@@ -36,6 +44,13 @@ describe('yearPath, citiesPath', () => {
   })
 
   describe('variants', () => {
+    it('address a year’s bibliography and its contradictions under the year', () => {
+      expect([worksPath(1100), contradictionsPath(1100)]).toEqual([
+        '/sources/1100/ouvrages',
+        '/sources/1100/contradictions',
+      ])
+    })
+
     it('name a page after the first, never the first', () => {
       expect(citiesPath(1100, ['sans-detenteur'], 1)).toBe('/sources/1100/villes/sans-detenteur')
       expect(citiesPath(1100, ['sans-detenteur'], 3)).toBe(
@@ -60,6 +75,8 @@ describe('yearPaths', () => {
     it('list the year, then one page a list while every list fits a page', () => {
       expect(yearPaths(whole.year(1100).index, whole.addressOf)).toEqual([
         '/sources/1100',
+        '/sources/1100/ouvrages',
+        '/sources/1100/contradictions',
         '/sources/1100/villes/royaume-de-france',
         '/sources/1100/villes/suzerain-inconnu/comte-de-foix',
         '/sources/1100/villes/sans-detenteur',
@@ -71,6 +88,8 @@ describe('yearPaths', () => {
     it('list every territory a split opens, down the tree', () => {
       expect(yearPaths(split.year(1100).index, split.addressOf)).toEqual([
         '/sources/1100',
+        '/sources/1100/ouvrages',
+        '/sources/1100/contradictions',
         '/sources/1100/villes/royaume-de-france',
         '/sources/1100/villes/royaume-de-france/comte-de-toulouse',
         '/sources/1100/villes/royaume-de-france/comte-de-toulouse/vicomte-de-carcassonne',
@@ -97,7 +116,11 @@ describe('yearPaths', () => {
   describe('edge cases', () => {
     it('list the year alone when it has no city', () => {
       const empty = readSourcesData(writeSampleExportOnce([1100, 1200])).year(1200).index
-      expect(yearPaths(empty, whole.addressOf)).toEqual(['/sources/1200'])
+      expect(yearPaths(empty, whole.addressOf)).toEqual([
+        '/sources/1200',
+        '/sources/1200/ouvrages',
+        '/sources/1200/contradictions',
+      ])
     })
   })
 
@@ -195,10 +218,52 @@ describe('citiesPlaceAt', () => {
       const data = readSourcesData(dir, limit)
       const { index } = data.year(1100)
       const found = yearPaths(index, data.addressOf)
-        .slice(1)
+        .filter((path) => path.includes('/villes/'))
         .map((path) => path.replace('/sources/1100/villes/', '').split('/'))
         .map((segments) => citiesPlaceAt(index, segments, data.addressOf))
       expect(found).not.toContain(null)
     })
   })
+})
+
+describe('cityAddresses', () => {
+  describe('happy path', () => {
+    it('say where each city is listed: its page, at its anchor', () => {
+      const addresses = cityAddresses(split.year(1100).index, split.addressOf)
+      expect(Object.fromEntries(addresses)).toEqual({
+        '1': '/sources/1100/villes/royaume-de-france#paris-1',
+        '2': '/sources/1100/villes/royaume-de-france/comte-de-toulouse#toulouse-2',
+        '3': '/sources/1100/villes/royaume-de-france/comte-de-toulouse#albi-3',
+        '4': '/sources/1100/villes/royaume-de-france/comte-de-toulouse/vicomte-de-carcassonne#carcassonne-4',
+        '5': '/sources/1100/villes/suzerain-inconnu/comte-de-foix#foix-5',
+        '6': '/sources/1100/villes/sans-detenteur#ys-6',
+      })
+    })
+  })
+
+  describe('variants', () => {
+    it('name the page of a city past the first of its list', () => {
+      const cut = readSourcesData(dir, 1)
+      const addresses = cityAddresses(cut.year(1100).index, cut.addressOf)
+      expect(addresses.get('2')).toBe(
+        '/sources/1100/villes/royaume-de-france/comte-de-toulouse/page-2#toulouse-2'
+      )
+    })
+
+    it('say every city of the year, whatever the split', () => {
+      for (const limit of [1, 2, 200]) {
+        const data = readSourcesData(dir, limit)
+        expect(cityAddresses(data.year(1100).index, data.addressOf).size).toBe(6)
+      }
+    })
+  })
+
+  describe('edge cases', () => {
+    it('say none for a year with no city', () => {
+      const empty = readSourcesData(writeSampleExportOnce([1100, 1200])).year(1200).index
+      expect(cityAddresses(empty, whole.addressOf).size).toBe(0)
+    })
+  })
+
+  // L3, L4: N/A — a walk of an index the core built, nothing to refuse.
 })

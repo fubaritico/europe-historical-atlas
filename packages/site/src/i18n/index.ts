@@ -31,7 +31,12 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   `sourcesWorkProves` (`cities`) — its works; `sourcesContradictionsTitle`, `sourcesContradictions` (`count`);
  *   `sourcesCitiesTitle`, `sourcesCitiesTab` (`name`, `year`), `sourcesVassalsTitle`, `sourcesOwnCitiesTitle`,
  *   `sourcesPagesLabel`, `sourcesTrailLabel`, `sourcesNoCity` — a page of cities; `sourcesLineSources` (`sources`),
- *   `sourcesDeduced`, `sourcesDivergent`, `sourcesContradicted`, `sourcesDeduction` — a city's line and its proofs.
+ *   `sourcesDeduced`, `sourcesDivergent`, `sourcesContradicted`, `sourcesDeduction` — a city's line and its proofs;
+ *   `sourcesAllWorks`, `sourcesWorksPageTitle`, `sourcesWorksPageTab` (`year`), `sourcesWorksLead` (`head`),
+ *   `sourcesPrimaryTitle`, `sourcesScholarlyTitle`, `sourcesTertiaryTitle`, `sourcesUnfiledTitle`, `sourcesArticles`
+ *   (`named`), `sourcesHeadMark`, `sourcesReadOnline` — a year's bibliography; `sourcesAllContradictions`,
+ *   `sourcesContradictionsPageTitle`, `sourcesContradictionsPageTab` (`year`), `sourcesContradictionsLead`,
+ *   `sourcesNoContradiction` — a year's contradictions.
  */
 export type SiteMessageKey = keyof typeof en
 
