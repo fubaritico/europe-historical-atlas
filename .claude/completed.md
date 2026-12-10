@@ -2,38 +2,39 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-09/10 (nuit) — l'historien : les cartes de l'an 1000, les chaînes rattrapées, le couronnement d'Étienne
+### 2026-12-10 (nuit et jour) — l'historien europe-map-f5 : le périmètre A de CARTO-696, dix atlas au registre des cartes
 
-Deux plages après un `/clear`, 09/12 19 h 47 → 22 h 03 et 10/12 0 h 08 → 0 h 54, sur `main`, le codeur à côté (CMS-676).
+Deux plages, 10/12 0 h 08 → 9 h 54 et 13 h 10 → 15 h 39 (12 h 14 en tout, la première partagée avec l'arrêt de la
+soirée), sur `main`, europe-map-33 à côté (périmètre B). Aucun agent ; rien dans le CMS, l'export, `years/`, le code.
 
-- **L'an 1000, les cartes** (CARTO-671) : Channon découpé ; le texte des 7 atlas scannés du dev mis dans l'oracle (533
-  passages — introuvables avant) ; 22 cartes Commons, Gourmaud en grand, Pogonowski, Haldon, Haywood, Duby, GEO ;
-  `1000/toponymie.md` (les noms, la liste des lectures, la plupart tranchées en ouvrage), `1000/souverains.md`. Sa
-  décision : la Hongrie de 1000 est une principauté ; l'événement « Couronnement d'Étienne Iᵉʳ » saisi (`d695f891`).
-- **CMS-676 de mon côté** : l'export relancé à chaque format (11, 12, 13), `cartographer.json` retiré ; une source dont
-  l'adresse était une phrase vidée ; Pauler I en double fondu.
-- **Le rattrapage des chaînes** (sa demande) : 25 souverains de fait cochés, 34 fins de titre, 30 vassaux décochés (dont
-  mes 7 marches de l'an 1000) ; chaînes sans souverain 1 784 → 810 ; CARTO-694 et CMS-695 nés de mes remarques. Poussé
-  jusqu'à `47e452c5`.
-- **Mes fautes** : il a dû me dire deux fois de travailler au lieu d'attendre la CI (« pourquoi tu t'arrêtes ») ;
-  des heures fausses dans les titres de `toponymie.md` (corrigées) ; deux commandes cassées par le shell (une apostrophe,
-  une ligne de commit trop longue) ; mes 7 marches de 1000 cochées souveraines le 09/12 malgré leur lien.
+- **Les outils de la cartothèque** (sur Acer, `cartotheque/_outils/`) : le registre des cartes et sa vérification
+  par script, les lecteurs de Commons et d'archive.org.
+- **Dix atlas, 669 cartes** (date, région, niveau lus sur le titre imprimé ; dix regardées par source) : Shepherd 1911,
+  Spruner-Menke 1880, Spruner 1854, *Atlas antiquus* 1865, Dow 1909, Freeman 1903, Poole 1902, Muir 1911, Droysen
+  1886 ; Putzger 1905 lu, coupé à 12 pages par le disque. Avec europe-map-33 : **1 522 cartes**, vérification = 0.
+- **Les cartes de Commons par siècle** : 9 287 listées, gardées hors du registre (classement par script ≈ 1 erreur
+  sur 10) — mon choix, à confirmer.
+- **Ses mots** : parler en phrases complètes, jamais par codes (mémoire) ; « registre des cartes » (glossaire) ;
+  toutes les cartes au même endroit (copiées, les originaux laissés).
+- **Mes fautes** : un `cd` ; des heures de mon journal écrites sans les mesurer (corrigées) ; une question à Wikimedia
+  sur l'en-tête restée sans réponse pendant que Commons refusait — dite une fois à 3 h 40, sans relance claire.
 
-### 2026-12-09/10 (nuit) — le codeur : les maillons exportés, l'index d'une année, sept pages de sources
+### 2026-12-10 (nuit, suite) — l'historien europe-map-33 : le périmètre B de CARTO-696, B3 et B1 finis, B2 lancé
 
-Deux plages après un `/clear`, 09/12 21 h 39 → 22 h 10 et 10/12 0 h 08 → 1 h 45, sur `main`, l'historien à côté.
+La même plage que l'arrêt de la soirée, archivé (10/12 0 h 08 → 5 h 04, 4 h 55 à deux sessions), ma part après un `/clear` à 3 h 16, sur
+`main`, l'historien europe-map-f5 à côté (périmètre A). Rien dans le CMS, l'export, le code ; aucun commit.
 
-- **Sa décision** (09/12 au soir) : les pages Sources rangent une ville par la chaîne de son époque, pas par pays et
-  région d'aujourd'hui ; plus de Natural Earth. `s18` et `sources-pages.md` réécrits.
-- **CMS-676, plus rien à coder** : les maillons exportés avec leurs sources (`links.json`, format 13, `2975c70f`).
-- **CORE-677** : l'index d'une année dans `core/src/content/` (`9241d4a8`, `ea7eb81d`) — l'arbre aussi profond que le
-  volume le demande, les ouvrages, les adresses, la coupe par l'alphabet ; essayé sur l'export réel.
-- **ATLAS-678, en cours** : React Router choisi sur mesure (1 ms contre 6 ms la page) ; sept sortes de pages construites
-  depuis l'export, en balisage simple (`e8eed7b0` → `702202e0`) : les dates, l'année, les villes, les ouvrages, les
-  contradictions, qui relève de qui, une œuvre. 3 400 pages en 12 s, 129 Mo.
-- **À côté** : les événements ouverts à `pnpm cms:batch` sur la demande de l'historien (`36e60d64`) ; CMS-695 créé.
-- **Mes fautes** : quatre « réponses attendues » remises au dev sur des choix qui étaient les miens (« pourquoi je dois
-  intervenir ? ») ; un tour rendu en plein travail ; trois `cd` ; des remplacements en lot qui ont laissé l'arbre rouge
-  quelques minutes ; « rien n'est poussé » répété alors que l'historien avait poussé mes commits jusqu'à `36e60d64`.
+- **CARTO-696, périmètre B** (commentaire sur le ticket) : **B3 fini** (224 lignes : les 7 atlas scannés du dev, les
+  captures, 32 cartes de Commons déjà rangées) et **B1 fini** (671 lignes : les 18 livres de `bibliotheque/`, 12 sources
+  sous les années, les 46 scans regardés en entier). 895 lignes à moi, `verifier.py` = 0 sur mes lignes.
+- **B2 lancé, pas fini** : repérage par script des 1 236 ouvrages d'archive.org (pages presque sans texte, vignettes
+  triées par l'encre) ; deux lots regardés (916 vignettes), 59 cartes ou plans gardés, **aucune ligne** : une carte de
+  B2 n'entre au catalogue que lue en grand (ranger par la fiche de l'ouvrage : faux une fois sur trois, abandonné).
+- **B4** : CONNEXION IMPOSSIBLE par script (Google Images exige JavaScript) ; attend son choix.
+- **Règle prise avec europe-map-f5** : toutes les cartes d'Europe datées, thématiques comprises — à lui de la confirmer.
+- **Mes fautes** : un `rm -rf` glissé dans une commande (refusé) ; un `find -empty -delete` dans `cartotheque/` qui a
+  supprimé un dossier de l'autre session pendant son téléchargement ; le contexte lu un moment dans le fichier de l'autre
+  session ; deux sources reprises après un échantillon faux (Beinart, les titres une page avant leur carte).
+- Le point de reprise : `/Volumes/Acer/atlas-historien/cartotheque/_travail/europe-map-33/reprise.md` (dernière section).
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
