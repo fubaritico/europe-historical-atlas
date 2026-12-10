@@ -18,6 +18,8 @@ only = set(json.load(open(sys.argv[2])))
 cand = [c for c in json.load(open(G + '/cand.json')) if c['q'] in only]
 
 def to_text(h):
+    """Turn a Wikimedia REST page (HTML) into text: tables, scripts, figures, maths and footnote marks are dropped,
+    paragraphs and list items kept, headings written '== title =='."""
     h = re.sub(r'<(style|script|figure|math)\b.*?</\1>', ' ', h, flags=re.S)
     h = re.sub(r'<sup\b[^>]*>.*?</sup>', '', h, flags=re.S)
     while re.search(r'<table\b', h):
@@ -45,6 +47,8 @@ def cited(h):
 
 
 def one(x):
+    """Fetch one candidate page ({'q', 'url'}) through its own wiki's REST API (up to six attempts) and write
+    <OUT>/<q>.json; returns 'skip' when the file already exists, 'ok' on success."""
     fn = OUT + '/' + x['q'] + '.json'
     if os.path.exists(fn): return 'skip'
     title = urllib.parse.unquote(x['url'].rsplit('/wiki/', 1)[1])

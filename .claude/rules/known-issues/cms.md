@@ -207,3 +207,12 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   (`busyTimeout`, 2026-11-28). **Still open**: an `update` or a `trash` whose COMMIT is swallowed is not read back —
   the same cause, not seen yet; `verify_batch.py` after each `ecrire` stays the historian's check. **Severity: à
   savoir** (was critical).
+
+- **The base has no form for an institution as a holder, nor for a bishop whose name is not known** (2026-12-10): the sheets of Porto and Arouca
+  (1400) cannot be given a title, so the CMS still says « Aragon » for them — 500 km off — because a title needs a person and a territory,
+  and a monastery holding a place (Arouca) or the bishop of Porto in 1400 (no work names him) is neither. The old wrong title is the only thing
+  the base can hold. **Remedy** (the dev's call — « a case that does not fit changes the model »): a title whose holder is an institution,
+  with no named person; then the sheets are entered. **Also open**: 116 sheets of 1400 (2 011 over all years) whose holder QID contradicts the
+  territory of their title (`/Volumes/Acer/atlas-historien/diagnostics/fiches-dont-le-titre-contredit-le-detenteur-2026-12-10.tsv`); the guards
+  `bulk-entry/scripts/garde_titre.py` and `garde_influence.py` refuse them at entry, wired into `/find-sources` step 13c since 2026-12-10 (before `region_gate`, not inside it). Porto (sheet 31239) and Arouca (35916) were corrected that evening: Porto under its bishop D. Gil Alma, Arouca under the crown of Portugal, its monastery kept in the line's `holderAsWritten` until the model can carry it. **Severity: à savoir**
+  (three places of Iberia in 1400; probably other abbeys and bishoprics elsewhere).

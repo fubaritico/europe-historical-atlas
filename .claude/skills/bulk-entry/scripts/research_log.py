@@ -83,6 +83,7 @@ def follow(lines=40):
     seen = {}
 
     def paint(line):
+        """Colour one journal line by its team (the name between '[' and ' · '); the historian's own lines stay plain."""
         start, end = line.find('  ['), line.find(']  ')
         if start < 0 or end < 0:
             return line

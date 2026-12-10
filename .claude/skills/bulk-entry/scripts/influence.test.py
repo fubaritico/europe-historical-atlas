@@ -1,4 +1,4 @@
-"""Tests of influence.py — literals only, no base: python3 -I -m unittest test_influence (from this folder) or
+"""Tests of influence.py — literals only, no base: python3 -I influence.test.py (from this folder) or
 python3 -I <this file>."""
 import math
 import os

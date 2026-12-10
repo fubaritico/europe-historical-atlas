@@ -18,7 +18,10 @@ pts = []
 for loc, in db.execute('select p.location from places p join place_periods pp on pp.place_id=p.id where pp.date_start_year=' + str(YEAR) + ''):
     m = re.findall(r'-?\d+\.?\d*', loc)
     if len(m) >= 2: pts.append((float(m[0]), float(m[1])))
-def km(a, b, c, d): return 6371 * math.hypot(math.radians(c - a) * math.cos(math.radians((b + d) / 2)), math.radians(d - b))
+def km(a, b, c, d):
+    """Distance in km between two points on the flat approximation of the globe: (a, b) and (c, d) are (longitude,
+    latitude) pairs in degrees."""
+    return 6371 * math.hypot(math.radians(c - a) * math.cos(math.radians((b + d) / 2)), math.radians(d - b))
 out, near = [], 0
 for x in json.load(open(POOL)):
     if x['q'] in have: continue

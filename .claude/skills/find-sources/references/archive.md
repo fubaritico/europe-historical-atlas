@@ -28,7 +28,7 @@ atlas-historien/
     ├── fiche.md              what was asked, when, where it stands, what is left
     ├── donne/                what the dev gave, numbered
     ├── recherches/           lectures.md · essais.md · journal.log (its part) · avant-2026-11-23/ (quality not assured)
-    ├── resultats/            extraits.md · note-de-region.md · besoin-de-toi.md
+    ├── resultats/            extraits.md · note-de-region.md · saisie.json · rapport.html
     └── travail/              the work in progress: Wikipedia pages, lots, copies — emptied at the end, on his word
 ```
 

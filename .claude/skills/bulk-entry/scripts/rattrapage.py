@@ -81,6 +81,8 @@ class Zone:
     """What one zone's catch-up reads and writes: its reports, its caches, the base, the operations built."""
 
     def __init__(self, year, zone, db):
+        """Open a zone's catch-up: keep the year, zone and database, load the zone's working files (sources, files map,
+        existence choices, Wikidata cache) and start the empty lists of operations, errors and notes."""
         self.year, self.zone, self.db = year, zone, db
         self.T = os.path.join(ROOT, str(year), zone, 'travail') + '/'
         self.ops, self.errors, self.notes, self.kept = [], [], [], []
