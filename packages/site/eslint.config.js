@@ -58,6 +58,7 @@ export default tseslint.config(
           hooks: {
             useFocusOnNavigation: 'effect',
             useLocation: 'context',
+            useOpenAnchored: 'effect',
             useRouteError: 'context',
             useTranslation: 'context',
           },
