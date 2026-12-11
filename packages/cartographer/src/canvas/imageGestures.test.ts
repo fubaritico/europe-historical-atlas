@@ -22,10 +22,16 @@ function setup() {
   const image = placeReferenceImage('a', 'a.png', { width: 200, height: 200 }, [50, 50], 2)
   store.getState().addImage(image, { kind: 'add-image', label: 'open' })
   const it = {
-    deps: { store },
+    deps: {
+      store,
+      words: () => ({
+        t: (key: string, values?: { name: string }) => `${key} ${values?.name ?? ''}`,
+      }),
+    },
     ratio: 1,
     spaceHeld: false,
     swallowedPress: false,
+    imageDrag: null,
   } as unknown as LiveCanvas
   return { store, it }
 }
@@ -56,6 +62,141 @@ afterEach(() => {
 function key(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   return new KeyboardEvent('keydown', { key, ...init })
 }
+
+/**
+ * A pointer event at a screen point.
+ * @param type - its type
+ * @param x - from the canvas's left edge
+ * @param y - from its top edge
+ * @returns the event
+ */
+function pointer(type: string, x: number, y: number): MouseEvent {
+  const event = new MouseEvent(type)
+  Object.defineProperty(event, 'offsetX', { value: x })
+  Object.defineProperty(event, 'offsetY', { value: y })
+  return event
+}
+
+// The image: its corners (0,0) to (100,100) on the backdrop; the view's scale 2, so (0,0) to (200,200) on screen.
+/**
+ * The setup, the images' mode on.
+ * @returns the store and the attachment
+ */
+function inMode() {
+  const shared = setup()
+  shared.store.getState().setImageMode(true)
+  return shared
+}
+
+describe('dragging an image (EHA-699)', () => {
+  describe('happy path', () => {
+    it('carries the image with the pointer, shown at once and recorded once at the release', () => {
+      const { store, it } = inMode()
+      const rows = store.getState().rows.length
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))
+
+      expect(imageModeTakes(it, 'pointermove', pointer('pointermove', 120, 110))).toBe(true)
+      expect(store.getState().images[0]?.corners[0]).toEqual([10, 5])
+      expect(store.getState().rows).toHaveLength(rows)
+
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 140, 120))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().images[0]?.corners[0]).toEqual([20, 10])
+      expect(store.getState().rows).toHaveLength(rows + 1)
+      expect(store.getState().undoLabel).toBe('stepImageMove a.png')
+    })
+
+    it('drags one corner of the selected image by its handle, the others staying', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 240, 220))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().images[0]?.corners).toEqual([
+        [0, 0],
+        [100, 0],
+        [120, 110],
+        [0, 100],
+      ])
+      expect(store.getState().undoLabel).toBe('stepImageCorner a.png')
+    })
+
+    it('gives the image back with an undo', () => {
+      const { store, it } = inMode()
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 120, 110))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+      store.getState().undo()
+
+      expect(store.getState().images[0]?.corners[0]).toEqual([0, 0])
+    })
+  })
+
+  describe('variants', () => {
+    it('records no step for a click that moved nothing', () => {
+      const { store, it } = inMode()
+      const rows = store.getState().rows.length
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().rows).toHaveLength(rows)
+    })
+
+    it('takes no pointer move while nothing is held', () => {
+      const { it } = inMode()
+
+      expect(imageModeTakes(it, 'pointermove', pointer('pointermove', 50, 50))).toBe(false)
+    })
+
+    it('puts the image back, and records nothing, when the browser cancels the press', () => {
+      const { store, it } = inMode()
+      const rows = store.getState().rows.length
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 140, 140))
+      imageModeTakes(it, 'pointercancel', new Event('pointercancel'))
+
+      expect(store.getState().images[0]?.corners[0]).toEqual([0, 0])
+      expect(store.getState().rows).toHaveLength(rows)
+    })
+
+    it('does not move an image that is not the one the press was on', () => {
+      const { store, it } = inMode()
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 900, 900))
+
+      expect(imageModeTakes(it, 'pointermove', pointer('pointermove', 920, 920))).toBe(false)
+      expect(store.getState().images[0]?.corners[0]).toEqual([0, 0])
+    })
+  })
+
+  describe('edge cases', () => {
+    it('leaves the image as it was, and says so once, for a corner dragged past the others', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const { store, it } = inMode()
+      const rows = store.getState().rows.length
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', -40, -40))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', -60, -60))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().images[0]?.corners[2]).toEqual([100, 100])
+      expect(store.getState().rows).toHaveLength(rows)
+      expect(warn).toHaveBeenCalledOnce()
+    })
+
+    it('forgets a drag whose release never came when the next press begins', () => {
+      const { store, it } = inMode()
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 900, 900))
+
+      expect(it.imageDrag).toBeNull()
+      expect(imageModeTakes(it, 'pointermove', pointer('pointermove', 920, 920))).toBe(false)
+      expect(store.getState().images[0]?.corners[0]).toEqual([0, 0])
+    })
+  })
+})
 
 describe('imageModeTakes', () => {
   describe('happy path', () => {

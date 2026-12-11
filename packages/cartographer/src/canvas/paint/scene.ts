@@ -8,6 +8,8 @@ import {
   tribeIds,
   unfilledIds,
 } from '@europe-historical-atlas/core/data/tribes'
+import { isParallelogram } from '@europe-historical-atlas/core/editor/imageGeometry'
+import { imageMesh, meshOutline } from '@europe-historical-atlas/core/editor/imageMesh'
 import { imageAffine } from '@europe-historical-atlas/core/editor/referenceImage'
 
 import { lonLatToBackdrop, remapToScreen } from '../../viewport/projection'
@@ -15,6 +17,7 @@ import { backdropToScreen } from '../../viewport/viewport'
 
 import type { CityAlert } from './cityPainter'
 import type { ImageOnScreen } from './imagePainter'
+import type { ScreenMesh } from './meshTriangles'
 import type { BorderKind, CanvasScene } from './painter'
 import type { PolityRings } from '../../geometry/fillHit'
 import type { Rect } from '../../geometry/marquee'
@@ -88,7 +91,7 @@ export interface SceneInputs {
   /** The reference images (CARTO-697), back to front, in backdrop pixels — projected through the view here. */
   images: readonly ReferenceImage[]
   /** The decoded pixels of those images, by id. */
-  imageDesk: Pick<ReferenceImageDesk, 'get'>
+  imageDesk: Pick<ReferenceImageDesk, 'get'> & Partial<Pick<ReferenceImageDesk, 'layer'>>
   /** Whether the images are being edited: the drawing is then left unpainted. */
   imageMode: boolean
   /** The image selected, by id, or `null`. */
@@ -406,7 +409,8 @@ export function projectedHatches(
 }
 
 /**
- * The reference images on screen: each one's decoded pixels carried through the view by one affine map.
+ * The reference images on screen: each one's decoded pixels carried through the view — by one affine map for a flat image,
+ * by a mesh when it is bent or in perspective (EHA-699) — with the outline and the handles of the one selected.
  * An image whose pixels are not held is left out — the opening of a file sets them before it adds the image, so the
  * case is a defect the store's list would show, and drawing nothing is the honest picture of it.
  * @param images - the images, in backdrop pixels, back to front
@@ -424,19 +428,62 @@ export function projectedImages(
   return images.flatMap((held) => {
     const image = bitmaps.get(held.id)
     if (image === null) return []
+    const mesh = screenMeshOf(held, viewport)
     return [
       {
         image,
         natural: held.natural,
         affine: imageAffine(held, (point) => backdropToScreen(viewport, point)),
         alpha: held.opacity / 100,
-        frame:
+        mesh,
+        handles:
           held.id === selected
             ? held.corners.map((corner) => backdropToScreen(viewport, corner))
+            : null,
+        frame:
+          held.id === selected
+            ? mesh === null
+              ? held.corners.map((corner) => backdropToScreen(viewport, corner))
+              : meshOutline(mesh)
             : null,
       },
     ]
   })
+}
+
+/**
+ * What the scene says of the reference images: each on screen, and the layer a translucent mesh is painted on.
+ * @param inputs - the images, the desk that holds their pixels and layer, the view and the selection
+ * @returns the scene's `images`, and its `imageLayer` when the desk has one
+ */
+function imagesOf(
+  inputs: Pick<SceneInputs, 'images' | 'imageDesk' | 'viewport' | 'selectedImage'>
+): Pick<CanvasScene, 'images' | 'imageLayer'> {
+  const images = projectedImages(
+    inputs.images,
+    inputs.imageDesk,
+    inputs.viewport,
+    inputs.selectedImage
+  )
+  return inputs.imageDesk.layer === undefined
+    ? { images }
+    : { images, imageLayer: inputs.imageDesk.layer }
+}
+
+/** How many cells a meshed image is cut into, each way — fine enough that a cone's arcs read as arcs. */
+const MESH_CELLS = 16
+
+/**
+ * The mesh that carries an image onto the screen, for the images one affine map cannot paint: one with an envelope or a
+ * perspective (EHA-699).
+ * @param held - the image
+ * @param viewport - the view
+ * @returns the mesh on screen, or `null` for an image its corners carry exactly
+ */
+function screenMeshOf(held: ReferenceImage, viewport: Viewport): ScreenMesh | null {
+  if (held.warp === undefined && isParallelogram(held.corners)) return null
+  const { columns, rows, points } = imageMesh(held, MESH_CELLS, MESH_CELLS)
+  return { columns, rows, points: points.map((point) => backdropToScreen(viewport, point)) }
 }
 
 /**
@@ -471,7 +518,7 @@ export function buildScene(document: YearDocument, inputs: SceneInputs): CanvasS
   return {
     backdrop: backdropOnScreen(inputs),
     imageMode: inputs.imageMode,
-    images: projectedImages(inputs.images, inputs.imageDesk, inputs.viewport, inputs.selectedImage),
+    ...imagesOf(inputs),
     rings: projectedRings(document, anchors, 'closed'),
     openRings: projectedRings(document, anchors, 'open'),
     fills: projectedFills(document, anchors, inputs.colours, unfilled, {

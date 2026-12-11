@@ -328,3 +328,17 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   keys have their own tests, but that `main.tsx` passes the five commands (copy, copy sheet, paste, select all, stacking)
   through `onDrawing` is read, not asserted — the composition root has no harness. **Remedy**: a walk in the browser (the
   dev's, or Playwright) over ‹cmd+C›, ‹cmd+V›, ‹cmd+A› and ‹cmd+↑› in the mode. **Severity: cosmétique.**
+- **A meshed reference image is painted by up to 512 clipped triangles a repaint, and nobody has timed it** (2026-12-11, EHA-699,
+  review QUAL-006): each triangle is a clip, an affine map and a `drawImage` of the whole file (`canvas/paint/imagePainter`), at every
+  pan and zoom; a flat image keeps its one affine map. Fewer cells (`MESH_CELLS` = 16) is the cheap lever, a mesh kept per image is
+  not — the points cost microseconds, the draws do not. **Remedy if a pan stutters**: fewer cells while the pointer is down, or the
+  warped image baked once into a layer at the zoom's rest. **Trigger**: the dev's pan over a large plate. **Severity: à savoir.**
+- **A corner of a reference image has no keyboard path** (2026-12-11, EHA-699, review A11Y-001): the handles are canvas squares, dragged
+  by the pointer; the envelope's sliders and buttons are keyboard-operable. The dev's Illustrator has numeric fields for it (his
+  *Transform* panel: X, Y, W, H, an angle, a shear) — **the remedy, not built**: the same fields in `{Images}` for the image selected.
+  **Severity: cosmétique** (the editor's courtesy).
+- **An envelope the corners cannot carry is refused, not clamped** (2026-12-11, EHA-699): a narrow trapezium under a wide fan the other
+  way sends a point of the picture to infinity (`core/editor/imageMesh.isMeshable`), so `previewImageWarp` and `previewImageCorners`
+  decline it with a `console.error`, and a manifest that holds one is not read. The author sees the slider or the corner stop. **Remedy
+  if it bites**: say it on screen (the status bar), as a refused gesture of the tools is. **Severity: cosmétique.**
+

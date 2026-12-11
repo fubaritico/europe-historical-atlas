@@ -5,5 +5,20 @@
   "opacity": "Opacity: {name}",
   "remove": "Remove {name}",
   "removeStep": "remove the image {name}",
-  "opacityStep": "set the opacity of {name}"
+  "opacityStep": "set the opacity of {name}",
+  "warpFor": "Envelope of {name}",
+  "warpNone": "None",
+  "warpArc": "Arc",
+  "warpCone": "Cone",
+  "bend": "Bend",
+  "horizontal": "Horizontal distortion",
+  "vertical": "Vertical distortion",
+  "curvature": "Curvature",
+  "centre": "Central meridian",
+  "warpStep": "warp the image {name}",
+  "warpStyleStep": "change the envelope of {name}",
+  "axisHorizontal": "Horizontal",
+  "axisVertical": "Vertical",
+  "axisFor": "Bend axis",
+  "styleFor": "Envelope style"
 }

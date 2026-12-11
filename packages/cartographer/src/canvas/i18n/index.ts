@@ -26,7 +26,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   `deliberateGap` — Why a retrace is refused
  * - `borderUnder`, `polityUnder` — What is under the pointer
  * - `stepInsertAnchor`, `stepDeleteAnchors`, `stepMoveAnchors`, `stepWeldAnchor`, `stepDrawOutline`,
- *   `stepRetrace`, `stepKeepOutline`, `stepEraseEdge` — The history's names
+ *   `stepRetrace`, `stepKeepOutline`, `stepEraseEdge`, `stepImageMove`, `stepImageCorner` (`name`: an image's file) — The history's names
+ * - `imageCornerRefused` — Why a corner of an image would not go where it was dragged
  */
 export type CanvasMessageKey = keyof typeof en
 

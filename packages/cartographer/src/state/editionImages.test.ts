@@ -169,6 +169,74 @@ describe('reference images in the edition', () => {
     })
   })
 
+  describe('the envelope and the corners of an image (EHA-699)', () => {
+    const ARC = { style: 'arc', axis: 'horizontal', bend: 40, horizontal: 0, vertical: 0 } as const
+    const SKEWED = [
+      [10, 0],
+      [90, 0],
+      [100, 50],
+      [0, 50],
+    ] as const
+
+    it('shows an envelope or moved corners at once, recording nothing and leaving the version', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const { rows, version } = shared.getState()
+
+      expect(shared.getState().previewImageWarp('a', ARC)).toBe(true)
+      expect(shared.getState().previewImageCorners('a', SKEWED)).toBe(true)
+
+      expect(shared.getState().images[0]?.warp).toEqual(ARC)
+      expect(shared.getState().images[0]?.corners).toEqual(SKEWED)
+      expect(shared.getState().rows).toBe(rows)
+      expect(shared.getState().version).toBe(version)
+    })
+
+    it('becomes one step when recorded, and an undo gives the flat image back', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const corners = shared.getState().images[0]?.corners
+      shared.getState().previewImageWarp('a', ARC)
+      shared.getState().previewImageWarp('a', { ...ARC, bend: 70 })
+      shared.getState().commit({ kind: 'image-warp', label: 'warp' })
+
+      expect(shared.getState().undoLabel).toBe('warp')
+      shared.getState().undo()
+      expect(shared.getState().images[0]?.warp).toBeUndefined()
+      expect(shared.getState().images[0]?.corners).toEqual(corners)
+      shared.getState().redo()
+      expect(shared.getState().images[0]?.warp).toEqual({ ...ARC, bend: 70 })
+    })
+
+    it('flattens an image with null', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      shared.getState().previewImageWarp('a', ARC)
+      shared.getState().previewImageWarp('a', null)
+
+      expect(shared.getState().images[0]?.warp).toBeUndefined()
+    })
+
+    it('refuses an unknown id, a value that is no number and corners that fold, says so, and changes nothing', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const folded = [
+        [0, 0],
+        [100, 0],
+        [0, 50],
+        [100, 50],
+      ] as const
+
+      expect(shared.getState().previewImageWarp('zz', ARC)).toBe(false)
+      expect(shared.getState().previewImageWarp('a', { ...ARC, bend: Number.NaN })).toBe(false)
+      expect(shared.getState().previewImageCorners('a', folded)).toBe(false)
+      expect(shared.getState().previewImageCorners('zz', SKEWED)).toBe(false)
+      expect(shared.getState().images[0]?.warp).toBeUndefined()
+      expect(error).toHaveBeenCalledTimes(4)
+    })
+  })
+
   describe('restoring the images a map was left with', () => {
     const RESTORE: HistoryStep = { kind: 'restore-images', label: 'reopen the images' }
 

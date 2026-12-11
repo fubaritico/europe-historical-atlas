@@ -824,4 +824,53 @@ describe('projectedImages', () => {
 
     expect(shown.map((each) => each.image)).toEqual([held.get('a'), held.get('b')])
   })
+
+  describe('an image one affine map cannot paint (EHA-699)', () => {
+    const trapeze = {
+      ...image,
+      id: 'b',
+      corners: [
+        [30, 20],
+        [90, 20],
+        [110, 70],
+        [10, 70],
+      ] as const,
+    }
+    // An envelope that bends nothing is still an envelope: the image is meshed, its nodes where its corners put them.
+    const arc = { style: 'arc', axis: 'horizontal', bend: 0, horizontal: 0, vertical: 0 } as const
+
+    it('gives a flat image no mesh', () => {
+      const [shown] = projectedImages([image], { get: () => plate }, view, null)
+
+      expect(shown?.mesh).toBeNull()
+    })
+
+    it('gives an image with an envelope, or in perspective, a mesh through the view, and its border as its frame', () => {
+      const shown = projectedImages(
+        [{ ...image, warp: arc }, trapeze],
+        { get: () => plate },
+        view,
+        'a'
+      )
+
+      for (const each of shown) {
+        expect(each.mesh?.points).toHaveLength(17 * 17)
+        expect(each.mesh?.columns).toBe(16)
+      }
+      // The corner nodes land where the corners do, through the view: (10·2+5, 20·2+7).
+      expect(shown[0]?.mesh?.points[0]).toEqual([25, 47])
+      expect(shown[1]?.mesh?.points[0]).toEqual([65, 47])
+      // The selected one is framed by its mesh's border: 4 × 16 points, not four corners.
+      expect(shown[0]?.frame).toHaveLength(64)
+      expect(shown[1]?.frame).toBeNull()
+    })
+
+    it('frames an unbent image selected by its four corners, and gives its handles', () => {
+      const [shown] = projectedImages([image], { get: () => plate }, view, 'a')
+
+      expect(shown?.frame).toHaveLength(4)
+      expect(shown?.handles).toEqual(shown?.frame)
+      expect(projectedImages([image], { get: () => plate }, view, null)[0]?.handles).toBeNull()
+    })
+  })
 })

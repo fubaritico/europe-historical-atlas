@@ -115,3 +115,64 @@ describe('reference image file', () => {
     })
   })
 })
+
+describe('the envelope in the manifest (EHA-699)', () => {
+  const entry = {
+    id: 'a-1',
+    name: 'plate.png',
+    mime: 'image/png',
+    natural: { width: 100, height: 50 },
+    corners: [
+      [0, 0],
+      [100, 0],
+      [100, 50],
+      [0, 50],
+    ],
+    opacity: 80,
+  }
+
+  it('writes an image’s arc or cone and reads it back, and leaves a flat image without the key', () => {
+    const arc = {
+      ...image,
+      warp: { style: 'arc', axis: 'horizontal', bend: 30, horizontal: -10, vertical: 5 },
+    } as const
+    const cone = { ...image, id: 'b', warp: { style: 'cone', curvature: 40, centre: -20 } } as const
+    const written = manifestOf([arc, cone, { ...image, id: 'c' }], () => 'image/png')
+    const read = readImagesManifest(JSON.parse(JSON.stringify(written)))
+
+    expect(read.ok).toBe(true)
+    if (read.ok) {
+      expect(read.manifest.images.map(imageOfStored).map((each) => each.warp)).toEqual([
+        arc.warp,
+        cone.warp,
+        undefined,
+      ])
+      expect('warp' in (read.manifest.images[2] ?? {})).toBe(false)
+    }
+  })
+
+  it('refuses an envelope out of its range, of a style nobody knows, or with a stray key', () => {
+    const bad = [
+      { style: 'arc', axis: 'horizontal', bend: 101, horizontal: 0, vertical: 0 },
+      { style: 'cone', curvature: -101, centre: 0 },
+      { style: 'wave', bend: 10 },
+      { style: 'arc', axis: 'horizontal', bend: 10, horizontal: 0, vertical: 0, extra: 1 },
+    ]
+    for (const warp of bad) {
+      expect(readImagesManifest({ version: 1, images: [{ ...entry, warp }] }).ok).toBe(false)
+    }
+  })
+
+  it('refuses corners that fold, which no perspective can carry a picture onto', () => {
+    const folded = [
+      [0, 0],
+      [100, 0],
+      [0, 50],
+      [100, 50],
+    ]
+
+    expect(readImagesManifest({ version: 1, images: [{ ...entry, corners: folded }] }).ok).toBe(
+      false
+    )
+  })
+})

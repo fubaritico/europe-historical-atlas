@@ -283,6 +283,33 @@
   opacity: 0.4;
 }
 
+/* {Images}, the envelope of the image selected (EHA-699): a row of three styles, then a slider each. */
+.image-warp {
+  display: grid;
+  gap: 6px;
+  padding: 8px 6px 6px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+}
+
+.image-warp__styles {
+  display: flex;
+  gap: 4px;
+}
+
+.image-warp__row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 38px;
+  gap: 6px;
+  align-items: center;
+}
+
+.image-warp__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* {Images}: a row of the layers' — the name selects the image (CARTO-697), the bin takes it off. */
 .image-row {
   display: grid;

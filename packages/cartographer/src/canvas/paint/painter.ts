@@ -11,7 +11,7 @@ import { type SeaOnScreen, paintSea } from './seaPainter'
 import type { BorderKind } from './borderPainter'
 import type { CityOnScreen, CityStyle } from './cityPainter'
 import type { HatchOnScreen } from './hatchPainter'
-import type { ImageOnScreen } from './imagePainter'
+import type { ImageOnScreen, ImageSurface } from './imagePainter'
 import type { Rect } from '../../geometry/marquee'
 import type { LayerSetting, LayerSettings } from '../../state/layersSlice'
 import type { Box } from '../../viewport/culling'
@@ -194,6 +194,16 @@ export interface RiverRun extends VectorRun {
   rank: number
 }
 
+/**
+ * The layer of a scene built with none.
+ * @throws always: a translucent meshed image asked for one, and the scene has none — a defect of the wiring
+ */
+function noImageLayer(): never {
+  throw new Error(
+    '[Cartographer] a translucent image asked for a layer, and the scene brought none.'
+  )
+}
+
 /** What there is to draw, all of it already in screen pixels. */
 export interface CanvasScene {
   /**
@@ -210,6 +220,11 @@ export interface CanvasScene {
    * Empty when none is open.
    */
   images: readonly ImageOnScreen[]
+  /**
+   * The surface a translucent meshed image is painted on before it is laid (EHA-699) — the desk's. Absent where no image
+   * is meshed; asked for by one, its absence is a defect and says so.
+   */
+  imageLayer?: ImageSurface['layer']
   /**
    * Whether the images are being edited (CARTO-697): the drawing — fills, borders, cities, outlines and handles — is not
    * painted, so the plates can be worked on bare over the relief.
@@ -778,5 +793,10 @@ export function paintCanvas(
   // The plates the author traces over (CARTO-697): over everything, the map and the tool alike — their opacity is the
   // author's to set.
   ctx.globalAlpha = 1
-  paintImages(ctx, scene.images, { stroke: style.pathStroke, width: style.pathWidth })
+  paintImages(
+    ctx,
+    scene.images,
+    { stroke: style.pathStroke, width: style.pathWidth },
+    { size, layer: scene.imageLayer ?? noImageLayer }
+  )
 }

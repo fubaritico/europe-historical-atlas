@@ -1,14 +1,17 @@
 import { useTranslation } from '../../hooks/useTranslation'
 import { Panel } from '../Panel'
 
+import { useWarpActions } from './hooks/useWarpActions'
 import { IMAGES_PANEL_MESSAGES } from './i18n'
 import { ImageList } from './internal/ImageList'
+import { WarpFields } from './internal/WarpFields'
 
 import type { CartographerStoreHook } from '../../../state/store'
 
 /**
  * `{Images}` — the reference images laid over the map (CARTO-697): each with its name, an opacity slider and a button
- * to take it off; the name selects it while the images are edited. The one panel that stays alive in that mode.
+ * to take it off; the name selects it while the images are edited. The one panel that stays alive in that mode. Below the
+ * list, the image selected shows its envelope (EHA-699): none, an arc or a cone, with the sliders of the style.
  *
  * The shell/view/binding split (`react-canvas-and-panels`): {@link ImageList} takes the images and the callbacks,
  * {@link ImagesPanel} is the one place that knows there is a store, and words the steps of the history.
@@ -31,7 +34,11 @@ export function ImagesPanel({ store }: { store: CartographerStoreHook }) {
   // Context
   const t = useTranslation(IMAGES_PANEL_MESSAGES)
 
+  // Derived
+  const selected = images.find((image) => image.id === selectedId)
+
   // Handlers
+  const warp = useWarpActions(store)
   const nameOf = (id: string): string => images.find((image) => image.id === id)?.name ?? id
   const handleCommitOpacity = (id: string) => {
     commit({ kind: 'image-opacity', label: t('opacityStep', { name: nameOf(id) }) })
@@ -52,6 +59,7 @@ export function ImagesPanel({ store }: { store: CartographerStoreHook }) {
         onCommitOpacity={handleCommitOpacity}
         onRemove={handleRemove}
       />
+      {editing && selected !== undefined && <WarpFields image={selected} actions={warp} />}
     </Panel>
   )
 }

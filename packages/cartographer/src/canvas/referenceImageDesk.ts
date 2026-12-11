@@ -12,6 +12,7 @@
  * freed when an image leaves the list (`known-issues/cartographer.md`).
  */
 
+import type { ImageLayer } from './paint/imagePainter'
 import type { ImagePoint } from '@europe-historical-atlas/core/editor/referenceImage'
 
 /** What the canvas reads of the desk. */
@@ -40,6 +41,15 @@ export interface ReferenceImageDesk {
    * @param id - the image's id
    */
   delete: (id: string) => void
+  /**
+   * A surface to paint a translucent image's mesh on before it is laid over the map (EHA-699): one, kept and emptied at each
+   * call, grown to the size asked.
+   * @param width - its width in pixels
+   * @param height - its height in pixels
+   * @returns the surface, empty
+   * @throws when the page cannot make a 2D canvas
+   */
+  layer: (width: number, height: number) => ImageLayer
   /**
    * Install the canvas's answer to « where is the middle of the screen ». The last one registered is the one asked.
    * @param answer - the middle of the screen in backdrop pixels, or `null` when the canvas has no size yet
@@ -84,9 +94,13 @@ function forget(held: Map<string, CanvasImageSource>, files: Map<string, Blob>, 
 
 /**
  * An empty desk: no image, no canvas.
+ * @param makeCanvas - how a surface for the translucent meshes is made, asked at the first one — the page's own by default
  * @returns the desk
  */
-export function createReferenceImageDesk(): ReferenceImageDesk {
+export function createReferenceImageDesk(
+  makeCanvas: () => HTMLCanvasElement = () => document.createElement('canvas')
+): ReferenceImageDesk {
+  let surface: HTMLCanvasElement | null = null
   const held = new Map<string, CanvasImageSource>()
   const files = new Map<string, Blob>()
   let answer: (() => ImagePoint | null) | null = null
@@ -100,6 +114,20 @@ export function createReferenceImageDesk(): ReferenceImageDesk {
     fileOf: (id) => files.get(id) ?? null,
     delete: (id) => {
       forget(held, files, id)
+    },
+    layer: (width, height) => {
+      surface ??= makeCanvas()
+      // A canvas is emptied by being resized, and a resize costs: only when the size changed.
+      if (surface.width !== width || surface.height !== height) {
+        surface.width = width
+        surface.height = height
+      }
+      const ctx = surface.getContext('2d')
+      if (ctx === null)
+        throw new Error('[Cartographer] the page cannot make a 2D canvas for the images.')
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.clearRect(0, 0, width, height)
+      return { ctx, source: surface }
     },
     registerCentre: (next) => {
       answer = next
