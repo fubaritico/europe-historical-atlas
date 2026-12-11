@@ -8,19 +8,13 @@
  * move, a scale, a turn, a shear and a perspective alike. Opened, the four corners form a plain rectangle.
  */
 
-/** A point, in backdrop pixels. */
-export type ImagePoint = readonly [number, number]
+import { imageMesh, isMeshable, meshOutline } from './imageMesh'
+import { clampImageWarp } from './imageWarp'
 
-/** The four corners of an image in backdrop pixels — top-left, top-right, bottom-right, bottom-left, in that order. */
-export type ImageCorners = readonly [ImagePoint, ImagePoint, ImagePoint, ImagePoint]
+import type { ImageCorners, ImagePoint, ImageSize } from './imageGeometry'
+import type { ImageWarp } from './imageWarp'
 
-/** The pixels of the file an image was opened from. */
-export interface ImageSize {
-  /** Width of the file, in pixels. */
-  width: number
-  /** Height of the file, in pixels. */
-  height: number
-}
+export type { ImageCorners, ImagePoint, ImageSize } from './imageGeometry'
 
 /** One image laid over the map. */
 export interface ReferenceImage {
@@ -32,6 +26,8 @@ export interface ReferenceImage {
   natural: ImageSize
   /** Where it lies on the backdrop. */
   corners: ImageCorners
+  /** How its rectangle is bent before the corners carry it (EHA-699); absent for a flat image. */
+  warp?: ImageWarp
   /** How opaque, from 0 to 100. */
   opacity: number
 }
@@ -129,29 +125,86 @@ export function withImageOpacity(
 }
 
 /**
+ * The list with one image's envelope changed.
+ * @param images - the images
+ * @param id - which one
+ * @param warp - the new envelope, or `null` to flatten the image
+ * @returns a new list, the others kept as they are; `null` when no image has that id, a value is not a number, or the
+ *   corners cannot carry the envelope
+ */
+export function withImageWarp(
+  images: readonly ReferenceImage[],
+  id: string,
+  warp: ImageWarp | null
+): readonly ReferenceImage[] | null {
+  const clamped = warp === null ? null : clampImageWarp(warp)
+  if ((warp !== null && clamped === null) || !images.some((held) => held.id === id)) return null
+  const next = images.map((held) => {
+    if (held.id !== id) return held
+    const { warp: _previous, ...flat } = held
+    return clamped === null ? flat : { ...flat, warp: clamped }
+  })
+  // An envelope the corners cannot carry — a skewed box and a wide fan — is refused like a value out of reach.
+  return next.every(isMeshable) ? next : null
+}
+
+/**
+ * The list with one image's four corners moved.
+ * @param images - the images
+ * @param id - which one
+ * @param corners - where the corners go
+ * @returns a new list, the others kept as they are; `null` when no image has that id, or the corners are not a convex
+ *   quadrilateral that can carry the envelope — a corner dragged past the others would turn the picture inside out
+ */
+export function withImageCorners(
+  images: readonly ReferenceImage[],
+  id: string,
+  corners: ImageCorners
+): readonly ReferenceImage[] | null {
+  if (!images.some((held) => held.id === id)) return null
+  const next = images.map((held) => (held.id === id ? { ...held, corners } : held))
+  return next.every(isMeshable) ? next : null
+}
+
+/**
+ * The outline of an image on the backdrop: its four corners, or — once bent — the border of its mesh, whose edges are
+ * curves. What a click on the image is tested against.
+ * @param image - the image
+ * @returns the polygon, in backdrop pixels
+ */
+function outlineOf(image: ReferenceImage): readonly ImagePoint[] {
+  return image.warp === undefined
+    ? image.corners
+    : meshOutline(imageMesh(image, HIT_CELLS, HIT_CELLS))
+}
+
+/** How many cells the outline of a bent image is taken from — enough that an arc is an arc to a click. */
+const HIT_CELLS = 16
+
+/**
  * The image under a point, the one laid over the others first.
  * @param images - the images, back to front
  * @param point - a point, in backdrop pixels
- * @returns the id of the topmost image whose corners enclose the point, or `null`
+ * @returns the id of the topmost image whose outline encloses the point, or `null`
  */
 export function imageIdAt(images: readonly ReferenceImage[], point: ImagePoint): string | null {
   for (const image of [...images].reverse()) {
-    if (insideCorners(image.corners, point)) return image.id
+    if (insideOutline(outlineOf(image), point)) return image.id
   }
   return null
 }
 
 /**
- * Whether a point lies inside four corners, by the even-odd rule.
- * @param corners - the four corners
+ * Whether a point lies inside a polygon, by the even-odd rule.
+ * @param outline - the polygon's corners, in order
  * @param point - the point
  * @returns `true` when inside
  */
-function insideCorners(corners: ImageCorners, point: ImagePoint): boolean {
+function insideOutline(outline: readonly ImagePoint[], point: ImagePoint): boolean {
   const [x, y] = point
   let inside = false
-  corners.forEach(([xi, yi], i) => {
-    const [xj, yj] = corners[(i + corners.length - 1) % corners.length] ?? [xi, yi]
+  outline.forEach(([xi, yi], i) => {
+    const [xj, yj] = outline[(i + outline.length - 1) % outline.length] ?? [xi, yi]
     if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
   })
   return inside

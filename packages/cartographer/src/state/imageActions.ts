@@ -1,8 +1,16 @@
-import { withImageOpacity } from '@europe-historical-atlas/core/editor/referenceImage'
+import {
+  withImageCorners,
+  withImageOpacity,
+  withImageWarp,
+} from '@europe-historical-atlas/core/editor/referenceImage'
 
 import type { Edition } from './edition'
 import type { History, HistoryStep } from '@europe-historical-atlas/core/editor/history'
-import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
+import type { ImageWarp } from '@europe-historical-atlas/core/editor/imageWarp'
+import type {
+  ImageCorners,
+  ReferenceImage,
+} from '@europe-historical-atlas/core/editor/referenceImage'
 
 /** What the chrome may do to the reference images (CARTO-697). */
 export interface ImageActions {
@@ -36,6 +44,22 @@ export interface ImageActions {
    * @returns `false` when no image has that id or the opacity is not a number, said, and nothing changed
    */
   previewImageOpacity: (id: string, opacity: number) => boolean
+  /**
+   * Show an image with another envelope **without recording a step**, as a slider of the envelope does while it is
+   * dragged (EHA-699); the caller records the gesture once, at its end, with `commit`.
+   * @param id - the image's id
+   * @param warp - the envelope, or `null` to flatten the image
+   * @returns `false` when no image has that id or a value is not a number, said, and nothing changed
+   */
+  previewImageWarp: (id: string, warp: ImageWarp | null) => boolean
+  /**
+   * Show an image with its corners moved **without recording a step**, as a corner's handle does while it is dragged
+   * (EHA-699); the caller records the gesture once, at its end, with `commit`.
+   * @param id - the image's id
+   * @param corners - the four corners, in backdrop pixels
+   * @returns `false` when no image has that id or the corners are not a convex quadrilateral, said, and nothing changed
+   */
+  previewImageCorners: (id: string, corners: ImageCorners) => boolean
 }
 
 /** What the actions are built on. */
@@ -97,6 +121,26 @@ function listActions(base: ImageBase): Pick<ImageActions, 'addImage' | 'removeIm
 }
 
 /**
+ * Show a preview of the images, or refuse it, said.
+ * @param base - the line and the store's ways
+ * @param next - the images with the change made, or `null` when the change was refused
+ * @param refused - what was asked, for the console when it is refused
+ * @returns `false` when it was refused, and nothing changed
+ */
+function previewed(
+  base: ImageBase,
+  next: readonly ReferenceImage[] | null,
+  refused: string
+): boolean {
+  if (next === null) {
+    console.error(`[Cartographer] ${refused}; kept as it was.`)
+    return false
+  }
+  base.publishImages(next)
+  return true
+}
+
+/**
  * What changes the images without being a gesture of its own: the preview of an opacity, and the images a map was left
  * with, put back once it is open.
  * @param base - the line and the store's ways
@@ -104,7 +148,10 @@ function listActions(base: ImageBase): Pick<ImageActions, 'addImage' | 'removeIm
  */
 function ambientActions(
   base: ImageBase
-): Pick<ImageActions, 'previewImageOpacity' | 'restoreImages'> {
+): Pick<
+  ImageActions,
+  'previewImageOpacity' | 'previewImageWarp' | 'previewImageCorners' | 'restoreImages'
+> {
   return {
     restoreImages: (images, step) => {
       if (images.length === 0) return
@@ -120,17 +167,24 @@ function ambientActions(
       base.line.reset(next, { kind: origin.kind, label: origin.label })
       base.publish(next)
     },
-    previewImageOpacity: (id, opacity) => {
-      const next = withImageOpacity(base.current().images, id, opacity)
-      if (next === null) {
-        console.error(
-          `[Cartographer] the image ${id} was given the opacity ${String(opacity)}; kept as it was.`
-        )
-        return false
-      }
-      base.publishImages(next)
-      return true
-    },
+    previewImageOpacity: (id, opacity) =>
+      previewed(
+        base,
+        withImageOpacity(base.current().images, id, opacity),
+        `the image ${id} was given the opacity ${String(opacity)}`
+      ),
+    previewImageWarp: (id, warp) =>
+      previewed(
+        base,
+        withImageWarp(base.current().images, id, warp),
+        `the image ${id} was given the envelope ${JSON.stringify(warp)}`
+      ),
+    previewImageCorners: (id, corners) =>
+      previewed(
+        base,
+        withImageCorners(base.current().images, id, corners),
+        `the image ${id} was given corners ${JSON.stringify(corners)}`
+      ),
   }
 }
 

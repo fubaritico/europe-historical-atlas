@@ -32,6 +32,19 @@ function mount() {
   return { store, user: userEvent.setup() }
 }
 
+/**
+ * The panel with the images edited and the first image selected.
+ * @returns the store and a user
+ */
+function mountSelected() {
+  const shared = mount()
+  act(() => {
+    shared.store.getState().setImageMode(true)
+    shared.store.getState().selectImage('a')
+  })
+  return shared
+}
+
 describe('ImagesPanel', () => {
   describe('happy path', () => {
     it('lists the images, the one laid over the others first', () => {
@@ -115,6 +128,135 @@ describe('ImagesPanel', () => {
       })
 
       expect(store.getState().images[0]?.opacity).toBe(100)
+    })
+  })
+
+  describe('the envelope of the image selected (EHA-699)', () => {
+    it('shows no envelope while the map is edited, nor with no image selected', () => {
+      const { store } = mount()
+      expect(screen.queryByRole('group', { name: /^Envelope of/ })).toBeNull()
+
+      act(() => {
+        store.getState().setImageMode(true)
+      })
+      expect(screen.queryByRole('group', { name: /^Envelope of/ })).toBeNull()
+    })
+
+    it('offers the three styles for the image selected, none pressed', () => {
+      mountSelected()
+      const group = screen.getByRole('group', { name: 'Envelope of plate-a.png' })
+      const pressed = ['None', 'Arc', 'Cone'].map(
+        (name) => group.querySelector(`button[aria-pressed="true"]`)?.textContent === name
+      )
+
+      expect(pressed).toEqual([true, false, false])
+      expect(screen.queryByRole('slider', { name: 'Bend' })).toBeNull()
+    })
+
+    it('lays a neutral arc on the style’s button, as one step the history names, and shows its three sliders', async () => {
+      const { store, user } = mountSelected()
+      const rows = store.getState().rows.length
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+
+      expect(store.getState().images[0]?.warp).toEqual({
+        style: 'arc',
+        axis: 'horizontal',
+        bend: 0,
+        horizontal: 0,
+        vertical: 0,
+      })
+      expect(store.getState().rows).toHaveLength(rows + 1)
+      expect(store.getState().undoLabel).toBe('change the envelope of plate-a.png')
+      expect(screen.getAllByRole('slider').map((each) => each.getAttribute('aria-label'))).toEqual(
+        expect.arrayContaining(['Bend', 'Horizontal distortion', 'Vertical distortion'])
+      )
+    })
+
+    it('bends the arc down the height on the vertical axis, as one step, and offers the axis only for an arc', async () => {
+      const { store, user } = mountSelected()
+      expect(screen.queryByRole('button', { name: 'Vertical' })).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      const rows = store.getState().rows.length
+      await user.click(screen.getByRole('button', { name: 'Vertical' }))
+
+      expect(store.getState().images[0]?.warp).toMatchObject({ style: 'arc', axis: 'vertical' })
+      expect(store.getState().rows).toHaveLength(rows + 1)
+
+      await user.click(screen.getByRole('button', { name: 'Cone' }))
+      expect(screen.queryByRole('button', { name: 'Vertical' })).toBeNull()
+    })
+
+    it('records nothing when the style or the axis already pressed is pressed again', async () => {
+      const { store, user } = mountSelected()
+      const rows = store.getState().rows.length
+      await user.click(screen.getByRole('button', { name: 'None' }))
+      expect(store.getState().rows).toHaveLength(rows)
+
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      const slider = screen.getByRole('slider', { name: 'Bend' })
+      fireEvent.change(slider, { target: { value: '40' } })
+      fireEvent.pointerUp(slider)
+      fireEvent.keyUp(slider, { key: 'ArrowRight' })
+      const steps = store.getState().rows.length
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      await user.click(screen.getByRole('button', { name: 'Horizontal' }))
+
+      expect(store.getState().rows).toHaveLength(steps)
+      expect(store.getState().images[0]?.warp).toMatchObject({ bend: 40, axis: 'horizontal' })
+    })
+
+    it('offers the cone’s two sliders, and none of the arc’s', async () => {
+      const { user } = mountSelected()
+      await user.click(screen.getByRole('button', { name: 'Cone' }))
+
+      expect(screen.getByRole('slider', { name: 'Curvature' })).toBeTruthy()
+      expect(screen.getByRole('slider', { name: 'Central meridian' })).toBeTruthy()
+      expect(screen.queryByRole('slider', { name: 'Bend' })).toBeNull()
+    })
+
+    it('shows a bend at once and records one step when the slider is let go', async () => {
+      const { store, user } = mountSelected()
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      const rows = store.getState().rows.length
+      const slider = screen.getByRole('slider', { name: 'Bend' })
+      fireEvent.change(slider, { target: { value: '20' } })
+      fireEvent.change(slider, { target: { value: '45' } })
+
+      expect(store.getState().images[0]?.warp).toMatchObject({
+        style: 'arc',
+        axis: 'horizontal',
+        bend: 45,
+      })
+      expect(store.getState().rows).toHaveLength(rows)
+
+      fireEvent.pointerUp(slider)
+      fireEvent.keyUp(slider, { key: 'ArrowRight' })
+
+      expect(store.getState().rows).toHaveLength(rows + 1)
+      expect(store.getState().undoLabel).toBe('warp the image plate-a.png')
+    })
+
+    it('flattens the image on « None », and an undo brings the arc back', async () => {
+      const { store, user } = mountSelected()
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      await user.click(screen.getByRole('button', { name: 'None' }))
+
+      expect(store.getState().images[0]?.warp).toBeUndefined()
+      act(() => {
+        store.getState().undo()
+      })
+      expect(store.getState().images[0]?.warp?.style).toBe('arc')
+    })
+
+    it('records no step for a slider let go without having moved', async () => {
+      const { store, user } = mountSelected()
+      await user.click(screen.getByRole('button', { name: 'Arc' }))
+      const rows = store.getState().rows.length
+      const slider = screen.getByRole('slider', { name: 'Bend' })
+      fireEvent.pointerUp(slider)
+      fireEvent.keyUp(slider, { key: 'ArrowRight' })
+
+      expect(store.getState().rows).toHaveLength(rows)
     })
   })
 })

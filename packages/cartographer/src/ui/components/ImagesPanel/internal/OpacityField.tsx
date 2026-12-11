@@ -2,14 +2,14 @@ import { Slider } from '@fubaritico/react/Slider'
 import { Fragment } from 'react'
 
 import { useTranslation } from '../../../hooks/useTranslation'
-import { useImageOpacity } from '../hooks/useImageOpacity'
+import { useSliderGesture } from '../hooks/useSliderGesture'
 import { IMAGES_PANEL_MESSAGES } from '../i18n'
 
 import type { ImageListProps } from '../imageListProps'
 import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 /**
- * An image's opacity: the slider and its figure. **It shows at once and records once** (`useImageOpacity`).
+ * An image's opacity: the slider and its figure. **It shows at once and records once** (`useSliderGesture`).
  * @param props - the image and the two callbacks
  * @param props.image - the image
  * @param props.onPreviewOpacity - the slider moved
@@ -25,7 +25,13 @@ export function OpacityField({
   const t = useTranslation(IMAGES_PANEL_MESSAGES)
 
   // Handlers
-  const gesture = useImageOpacity(image.id, onPreviewOpacity, onCommitOpacity)
+  const handlePreview = (opacity: number) => {
+    onPreviewOpacity(image.id, opacity)
+  }
+  const handleCommit = () => {
+    onCommitOpacity(image.id)
+  }
+  const gesture = useSliderGesture(handlePreview, handleCommit)
 
   // Render
   return (

@@ -46,6 +46,7 @@ import { weldTargetOnScreen } from './tools/weldGestures'
 import type { AnchorCache } from './anchorCache'
 import type { CityAlertCache } from './cityAlertCache'
 import type { CanvasControllerDeps } from './controllerDeps'
+import type { ImageDrag } from './imageDrag'
 import type { CanvasOverlaps } from './overlapsOnCanvas'
 import type { Painter2D } from './paint/painter'
 import type { RetraceView } from './tools/retrace'
@@ -78,6 +79,8 @@ export interface LiveCanvas {
   spaceHeld: boolean
   /** Whether the images' mode took the press now held, so the release that follows is taken too (CARTO-697). */
   swallowedPress: boolean
+  /** The reference image the pointer holds, or its corner, from the press to the release (EHA-699). */
+  imageDrag: ImageDrag | null
   /** The last value written to `style.cursor`, so an unchanged one costs no DOM write. */
   cursor: string
   /** Device pixels per screen pixel, as of the last resize — what the style is scaled by. */

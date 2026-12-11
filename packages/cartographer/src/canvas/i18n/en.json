@@ -71,5 +71,8 @@
   "takingToEnd": "Take the territory of {name} — click a point of a border to end",
   "takeNoSource": "{name} not drawn: a point of the border has no recorded source — a defect, written in the journal",
   "takingAlongBorder": "Take the territory of {name} — follows this border; leave it, then come back to a border to end",
-  "takingClose": "Take the territory of {name} — close on the first point"
+  "takingClose": "Take the territory of {name} — close on the first point",
+  "stepImageMove": "move the image {name}",
+  "stepImageCorner": "reshape the image {name}",
+  "imageCornerRefused": "A corner cannot go past the others: the image is kept as it was."
 }

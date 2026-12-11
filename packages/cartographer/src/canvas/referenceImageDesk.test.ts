@@ -11,6 +11,20 @@ function bitmap() {
   return { source: { close } as unknown as CanvasImageSource, close }
 }
 
+/**
+ * A canvas that records its size and its context's calls.
+ * @returns the canvas and what it saw
+ */
+function fakeCanvas() {
+  const calls: string[] = []
+  const ctx = {
+    setTransform: () => calls.push('setTransform'),
+    clearRect: () => calls.push('clearRect'),
+  }
+  const canvas = { width: 0, height: 0, getContext: () => ctx }
+  return { canvas: canvas as unknown as HTMLCanvasElement, calls, ctx }
+}
+
 describe('reference image desk', () => {
   describe('happy path', () => {
     it('answers the pixels it was given, by id', () => {
@@ -127,6 +141,49 @@ describe('reference image desk', () => {
       desk.registerCentre(() => [2, 2])
       stale()
       expect(desk.centre()).toEqual([2, 2])
+    })
+  })
+
+  describe('the layer for a translucent mesh (EHA-699)', () => {
+    it('gives a surface of the size asked, emptied, over the canvas it made', () => {
+      const made = fakeCanvas()
+      const desk = createReferenceImageDesk(() => made.canvas)
+      const layer = desk.layer(80, 50)
+
+      expect([made.canvas.width, made.canvas.height]).toEqual([80, 50])
+      expect(layer.source).toBe(made.canvas)
+      expect(layer.ctx).toBe(made.ctx)
+      expect(made.calls).toEqual(['setTransform', 'clearRect'])
+    })
+
+    it('makes its canvas once, and resizes it only when the size changes', () => {
+      const made = fakeCanvas()
+      let makes = 0
+      const desk = createReferenceImageDesk(() => {
+        makes += 1
+        return made.canvas
+      })
+      desk.layer(80, 50)
+      let writes = 0
+      Object.defineProperty(made.canvas, 'width', {
+        get: () => 80,
+        set: () => {
+          writes += 1
+        },
+      })
+      desk.layer(80, 50)
+      desk.layer(90, 50)
+
+      expect(makes).toBe(1)
+      expect(writes).toBe(1)
+    })
+
+    it('says so when the page cannot make a 2D canvas', () => {
+      const desk = createReferenceImageDesk(
+        () => ({ width: 0, height: 0, getContext: () => null }) as unknown as HTMLCanvasElement
+      )
+
+      expect(() => desk.layer(10, 10)).toThrow(/2D canvas/)
     })
   })
 })

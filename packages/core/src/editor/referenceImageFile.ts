@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+import { isConvexQuad } from './imageGeometry'
+import { isMeshable } from './imageMesh'
+
+import type { ImageWarp } from './imageWarp'
 import type { ReferenceImage } from './referenceImage'
 
 /**
@@ -65,6 +69,21 @@ const finite = z.number().refine(Number.isFinite)
 /** A corner: two finite numbers. */
 const corner = z.tuple([finite, finite])
 
+/** A percentage of an envelope: −100 to 100. */
+const percent = finite.refine((n) => n >= -100 && n <= 100)
+
+/** An envelope (EHA-699): an arc or a cone, each with its own values. */
+const storedWarp = z.discriminatedUnion('style', [
+  z.strictObject({
+    style: z.literal('arc'),
+    axis: z.enum(['horizontal', 'vertical']),
+    bend: percent,
+    horizontal: percent,
+    vertical: percent,
+  }),
+  z.strictObject({ style: z.literal('cone'), curvature: percent, centre: percent }),
+])
+
 /** One image of the manifest. */
 const storedImage = z.strictObject({
   id: z.string().regex(IMAGE_ID),
@@ -74,7 +93,8 @@ const storedImage = z.strictObject({
     width: finite.refine((n) => n > 0),
     height: finite.refine((n) => n > 0),
   }),
-  corners: z.tuple([corner, corner, corner, corner]),
+  corners: z.tuple([corner, corner, corner, corner]).refine(isConvexQuad),
+  warp: storedWarp.optional(),
   opacity: finite.refine((n) => n >= 0 && n <= 100),
 })
 
@@ -100,7 +120,16 @@ export type ManifestReading = { ok: true; manifest: ImagesManifest } | { ok: fal
  */
 export function readImagesManifest(raw: unknown): ManifestReading {
   const result = manifest.safeParse(raw)
-  if (result.success) return { ok: true, manifest: result.data }
+  if (result.success) {
+    const unmeshable = result.data.images.find((stored) => !isMeshable(imageOfStored(stored)))
+    if (unmeshable !== undefined) {
+      return {
+        ok: false,
+        reason: `not a manifest of reference images (${unmeshable.id}: its corners cannot carry its envelope)`,
+      }
+    }
+    return { ok: true, manifest: result.data }
+  }
   const issue = result.error.issues[0]
   const where = issue === undefined ? '' : ` (${issue.path.join('.')}: ${issue.message})`
   return { ok: false, reason: `not a manifest of reference images${where}` }
@@ -124,6 +153,7 @@ export function manifestOf(
       mime: mimeOf(image.id),
       natural: { ...image.natural },
       corners: image.corners.map(([x, y]) => [x, y]) as StoredImage['corners'],
+      ...(image.warp === undefined ? {} : { warp: { ...image.warp } }),
       opacity: image.opacity,
     })),
   }
@@ -140,6 +170,7 @@ export function imageOfStored(stored: StoredImage): ReferenceImage {
     name: stored.name,
     natural: stored.natural,
     corners: stored.corners,
+    ...(stored.warp === undefined ? {} : { warp: stored.warp satisfies ImageWarp }),
     opacity: stored.opacity,
   }
 }
