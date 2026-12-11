@@ -6,12 +6,18 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  imageFilePath,
+  imagesManifestPath,
+} from '@europe-historical-atlas/core/editor/referenceImageFile'
+
+import {
   assemble,
   atlasRules,
   defaultPaths,
   domainPolicy,
   headersFile,
   inlineScriptHashes,
+  isReferenceImageFile,
   readSiteHtml,
 } from './assemble'
 
@@ -104,6 +110,21 @@ describe('assemble', () => {
       expect(headers).toContain(sourceOf('draw()'))
     })
 
+    it('leaves out the reference images a map keeps beside its files, and ships the map’s own', () => {
+      const paths = builds()
+      const years = join(paths.atlasBuild, 'years', '1400')
+      mkdirSync(join(years, 'images'), { recursive: true })
+      writeFileSync(join(years, 'borders.json'), '{}')
+      writeFileSync(join(years, 'images.json'), '{}')
+      writeFileSync(join(years, 'images', 'a-1.json'), '{}')
+      assemble(paths)
+
+      const shipped = join(paths.out, 'atlas', 'years', '1400')
+      expect(existsSync(join(shipped, 'borders.json'))).toBe(true)
+      expect(existsSync(join(shipped, 'images.json'))).toBe(false)
+      expect(existsSync(join(shipped, 'images'))).toBe(false)
+    })
+
     it('hashes a page’s inline scripts as a browser does, and leaves its own files to self', () => {
       expect(inlineScriptHashes(PAGE)).toEqual([
         sourceOf('window.__reactRouterContext = {"basename":"/"};'),
@@ -168,6 +189,21 @@ describe('assemble', () => {
   // L4: N/A — the builds are ours, read whole; a file that cannot be read throws as Node throws it.
 
   describe('edge cases', () => {
+    it('names the images exactly where the Cartographer keeps them', () => {
+      expect(isReferenceImageFile(`years/${imagesManifestPath('1400')}`)).toBe(true)
+      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'a-1')}`)).toBe(true)
+      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'registry')}`)).toBe(true)
+    })
+
+    it('does not take a year’s own files, nor a file merely named like the images', () => {
+      for (const file of ['borders.json', 'registry.json', 'polities.json', 'images.js']) {
+        expect(isReferenceImageFile(`years/1400/${file}`)).toBe(false)
+      }
+      expect(isReferenceImageFile('years/1400/imagesbis/a.json')).toBe(false)
+      expect(isReferenceImageFile('images.json')).toBe(false)
+      expect(isReferenceImageFile('assets/images/a.png')).toBe(false)
+    })
+
     it('empties a deploy folder left by an earlier assembly', () => {
       const paths = builds()
       mkdirSync(paths.out, { recursive: true })

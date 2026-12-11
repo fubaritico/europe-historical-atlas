@@ -50,15 +50,6 @@ const REFUSAL_JOURNAL = fileURLToPath(
   new URL('../../files/cartographer-refusals.log', import.meta.url)
 )
 
-/**
- * Where the reference images of a map are kept (CARTO-697): beside the maps, never inside the atlas's `public/` — which
- * the atlas serves and the site publishes — but in the repository's `files/`, which git ignores. A plate is rarely the
- * dev's to publish.
- */
-const REFERENCE_IMAGES_DIR = fileURLToPath(
-  new URL('../../files/reference-images/', import.meta.url)
-)
-
 /** The repository's root, where the workspace's commands are run from. */
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
@@ -89,7 +80,6 @@ const disk = {
 const yearsOnDisk: YearFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
 
 /** The reference images' folder on the real disk — the same adapter, another root. */
-const referenceImagesOnDisk: YearFolder = createYearsFolderOnDisk(REFERENCE_IMAGES_DIR, disk)
 
 /** The endpoints' modules, as `ssrLoadModule` hands them back. */
 type YearEndpointModule = typeof YearWriteEndpoint
@@ -172,18 +162,18 @@ function saveYearsFromTheEditor(): Plugin {
 /**
  * Build the reference images' middleware (CARTO-697).
  * @param server - the dev server
- * @returns the endpoint's middleware, built on the real disk
+ * @returns the endpoint's middleware, built on the real disk — the years folder, the map's own
  */
 async function loadReferenceImagesMiddleware(server: ViteDevServer): Promise<Middleware> {
   const endpoint = (await server.ssrLoadModule(
     '/src/devServer/referenceImagesEndpoint.ts'
   )) as typeof ReferenceImagesEndpoint
-  return endpoint.createReferenceImagesMiddleware(referenceImagesOnDisk)
+  return endpoint.createReferenceImagesMiddleware(yearsOnDisk)
 }
 
 /**
  * The plates a map is traced from, kept between two visits (CARTO-697): `/__images/<map>` keeps and gives back each
- * image and a manifest, in `files/reference-images/<map>/` — out of the repository. `apply: 'serve'`: the built site has
+ * image and a manifest, inside the map's own folder under `years/` — git ignores them, the deploy leaves them out. `apply: 'serve'`: the built site has
  * no server to keep them with.
  * @returns the plugin
  */

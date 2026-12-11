@@ -56,6 +56,9 @@ files/spikes/*/out/
 !**/public/years/1200/
 !**/public/years/1300/
 !**/public/years/1400/
+# The plates a map is traced from (CARTO-697): kept in the map's own folder, never committed nor published.
+**/public/years/*/images.json
+**/public/years/*/images/
 **/public/years/*.tmp
 
 # A year's computations made ahead on the developer's machine (`bake:year`, ATLAS-598): served by the dev server,

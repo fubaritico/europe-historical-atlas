@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { placeReferenceImage } from './referenceImage'
 import {
+  imageFilePath,
   imageOfStored,
+  imagesManifestPath,
   isImageId,
   isImageMime,
   manifestOf,
@@ -93,23 +95,11 @@ describe('reference image file', () => {
       expect(isImageId('')).toBe(false)
     })
 
-    it('refuses the manifest’s own file name as an id, which an image’s file would overwrite', () => {
-      expect(isImageId('images')).toBe(false)
-      expect(isImageId('images-2')).toBe(true)
-      const entry = {
-        id: 'images',
-        name: 'a.png',
-        mime: 'image/png',
-        natural: { width: 1, height: 1 },
-        corners: [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ],
-        opacity: 50,
-      }
-      expect(readImagesManifest({ version: 1, images: [entry] }).ok).toBe(false)
+    it('keeps the manifest and the images’ files apart, whatever an id is called', () => {
+      expect(imagesManifestPath('1400')).toBe('1400/images.json')
+      expect(imageFilePath('1400', 'a-1')).toBe('1400/images/a-1.json')
+      expect(imageFilePath('1400', 'images')).toBe('1400/images/images.json')
+      expect(imageFilePath('1400', 'registry')).not.toBe('1400/registry.json')
     })
 
     it('accepts the type of an image file, and no other', () => {

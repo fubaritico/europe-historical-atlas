@@ -19,6 +19,19 @@ import { fileURLToPath } from 'node:url'
 /** Where the atlas is served on the site — the base of its build (`packages/atlas/vite.config.ts`). */
 export const ATLAS_PATH = '/atlas'
 
+/**
+ * Whether a file of the atlas's build is a map's reference images — `years/<map>/images.json` or a file under
+ * `years/<map>/images/`, where the Cartographer keeps the plates a map is traced from (CARTO-697). The atlas's
+ * `public/` is copied whole into its build, so they would ship: a plate is rarely the dev's to publish, and weighs tens
+ * of megabytes. The layout is `core/editor/referenceImageFile`'s (`imagesManifestPath`, `imageFilePath`), which this
+ * script cannot import — run by Node alone — and a test holds the two together.
+ * @param file - the file's path in the build, `/` between folders
+ * @returns `true` when the deploy must leave it out
+ */
+export function isReferenceImageFile(file: string): boolean {
+  return /^years\/[^/]+\/(images\.json|images(\/.*)?)$/.test(file)
+}
+
 /** A page of the site's build: its file, relative to the build, and its HTML. */
 export interface SiteHtmlFile {
   /** Its file, with `/` between folders. */
@@ -157,7 +170,8 @@ export function defaultPaths(root: string): AssemblyPaths {
 
 /**
  * Assembles the deploy folder: emptied first, as Vite empties its own output; the site's build at its root, the
- * atlas's under `/atlas`, `_headers` written. **A build missing is refused**: a site without its map, or a map without
+ * atlas's under `/atlas` — without the reference images a map keeps beside its files (`isReferenceImageFile`) —
+ * `_headers` written. **A build missing is refused**: a site without its map, or a map without
  * its site, is never deployed.
  * @param paths - the two builds, the atlas's rules and the folder to write
  * @param paths.siteBuild
@@ -174,7 +188,10 @@ export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyP
   }
   rmSync(out, { recursive: true, force: true })
   cpSync(siteBuild, out, { recursive: true })
-  cpSync(atlasBuild, join(out, ATLAS_PATH), { recursive: true })
+  cpSync(atlasBuild, join(out, ATLAS_PATH), {
+    recursive: true,
+    filter: (source) => !isReferenceImageFile(relative(atlasBuild, source).split(sep).join('/')),
+  })
   // The atlas's page has its inline script too since ATLAS-523 — the one that draws the loading screen's pictures and
   // preloads the first (`packages/atlas/bake/loadingShell.tsx`): allowed by its hash like the site's.
   const pages = [

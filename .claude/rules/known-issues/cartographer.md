@@ -310,17 +310,19 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   them all. Bounded by the plates one session opens, but a scan is tens of MB decoded. **Remedy**: free an id once no step of
   the line nor marker holds it (the line would tell which ids it holds). **Trigger**: the Images panel's « remove » (EHA-700) and
   the transformation box (EHA-699) multiply the images. **Severity: à savoir.**
-- **The reference images kept beside a map are never cleaned** (2026-12-11, CARTO-697, my decision): `files/reference-images/<map>/`
-  holds an image's file (base64 in a `.json`, ~4/3 of the original) and a manifest; an image taken off the map leaves its file there,
-  and a map's folder is not removed when the map is. Local and git-ignored, so only disk. **Remedy**: the endpoint deletes the files
-  the manifest it is handed no longer lists (a `remove` on the disk port). **Trigger**: the dev's disk. **A map opened under a
-  second name** (*Save as…*) gets its own copy of the files, written at the next change. **Severity: cosmétique.**
+- **The reference images kept in a map's folder are never cleaned** (2026-12-11, CARTO-697, my decision): `years/<map>/images.json`
+  and `years/<map>/images/<id>.json` (base64, ~4/3 of the original) are the map's own since the dev's call of 11/12, so they follow
+  its folder; git ignores them (`.gitignore`) and the deploy leaves them out (`site/deploy/assemble.isReferenceImageFile`). An image
+  taken off the map leaves its file there. **Remedy**: the endpoint deletes the files the manifest it is handed no longer lists (a
+  `remove` on the disk port). **Trigger**: the dev's disk. **A map opened under a second name** (*Save as…*) gets its own copy of the
+  files, written at the next change. **Online, there is no dev server to keep them**: the images then live in the browser (IndexedDB,
+  by map) with an export to define — **not built; the dev asked to think of that scenario**. **Severity: à savoir.**
 - **The reference images' write is not flushed when the page reloads** (2026-12-11, CARTO-697, review ARCH-003, my decision):
   a change is written 600 ms after the last one (`persistence/referenceImageKeeper`), and opening another map reloads
   the page at once (`openMapStorage.reloadOn`), so an image laid or taken off in that window, or a plate still uploading,
   is not kept, and nothing says so. A `pagehide` flush would not hold: a `fetch` of tens of MB is cut with the page. **Remedy**:
-  the reload waits for the keeper (`reloadOn` becomes asynchronous across `mapGestures`) — **to be done with the dev's
-  decision of 11/12 on where the images are kept** (in the map's own file), which replaces this keeper. **Severity: à savoir.**
+  the reload waits for the keeper (`reloadOn` becomes asynchronous across `mapGestures`). Still open after the images moved into the
+  map's folder (11/12): the keeper is the same. **Severity: à savoir.**
 - **The drawing's commands are refused in the images' mode by a guard `main.tsx` wires, which no test reaches**
   (2026-12-11, review R-2): `ui/utils/drawingCommands` is tested alone (a stub `onMap`), the menu's greying and the canvas's
   keys have their own tests, but that `main.tsx` passes the five commands (copy, copy sheet, paste, select all, stacking)
