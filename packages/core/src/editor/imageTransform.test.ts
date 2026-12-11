@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { cornerAt, cornerMoved, movedCorners } from './imageTransform'
+import {
+  angleBetween,
+  centreOf,
+  cornerAt,
+  cornerMoved,
+  movedCorners,
+  proportionalCorners,
+  rotatedCorners,
+  scaledAbout,
+} from './imageTransform'
 
 import type { ImageCorners } from './imageGeometry'
 
@@ -68,5 +77,73 @@ describe('cornerMoved', () => {
 
   it('answers null for a corner dragged onto a line with its neighbours', () => {
     expect(cornerMoved(RECTANGLE, 2, [200, 0])).toBeNull()
+  })
+})
+
+describe('centreOf', () => {
+  it('is the mean of the four corners', () => {
+    expect(centreOf(RECTANGLE)).toEqual([50, 25])
+  })
+})
+
+describe('proportionalCorners', () => {
+  it('scales the box about the opposite corner, the dragged corner following the pointer along the diagonal', () => {
+    const next = proportionalCorners(RECTANGLE, 2, [200, 100])
+
+    expect(next[0]).toEqual([0, 0])
+    expect(next[2]).toEqual([200, 100])
+    expect(next[1]).toEqual([200, 0])
+  })
+
+  it('keeps the proportions whatever the pointer does off the diagonal', () => {
+    const next = proportionalCorners(RECTANGLE, 2, [150, 10])
+    const width = next[1][0] - next[0][0]
+    const height = next[3][1] - next[0][1]
+
+    expect(width / height).toBeCloseTo(2, 9)
+  })
+
+  it('scales from the corner opposite the one dragged, whichever it is', () => {
+    const next = proportionalCorners(RECTANGLE, 0, [-100, -50])
+
+    expect(next[2]).toEqual([100, 50])
+    expect(next[0][0]).toBeCloseTo(-100, 9)
+  })
+
+  it('never shrinks the image to nothing, the pointer past the opposite corner', () => {
+    const next = proportionalCorners(RECTANGLE, 2, [-300, -300])
+
+    expect(next[1][0] - next[0][0]).toBeCloseTo(100 * 0.02, 9)
+  })
+})
+
+describe('scaledAbout', () => {
+  it('moves each corner along the line from the pivot by the factor', () => {
+    expect(scaledAbout(RECTANGLE, [0, 0], 2)).toEqual([
+      [0, 0],
+      [200, 0],
+      [200, 100],
+      [0, 100],
+    ])
+  })
+})
+
+describe('rotatedCorners and angleBetween', () => {
+  it('turns the corners a quarter about the centre, and back with the opposite angle', () => {
+    const centre = centreOf(RECTANGLE)
+    const turned = rotatedCorners(RECTANGLE, centre, Math.PI / 2)
+
+    expect(turned[0][0]).toBeCloseTo(75, 9)
+    expect(turned[0][1]).toBeCloseTo(-25, 9)
+    const back = rotatedCorners(turned, centre, -Math.PI / 2)
+    back.forEach((corner, index) => {
+      expect(corner[0]).toBeCloseTo(RECTANGLE[index]?.[0] ?? Number.NaN, 9)
+      expect(corner[1]).toBeCloseTo(RECTANGLE[index]?.[1] ?? Number.NaN, 9)
+    })
+  })
+
+  it('measures the turn the pointer made about a centre', () => {
+    expect(angleBetween([0, 0], [10, 0], [0, 10])).toBeCloseTo(Math.PI / 2, 9)
+    expect(angleBetween([0, 0], [10, 0], [10, 0])).toBe(0)
   })
 })

@@ -68,10 +68,11 @@ function key(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
  * @param type - its type
  * @param x - from the canvas's left edge
  * @param y - from its top edge
+ * @param init - the modifiers
  * @returns the event
  */
-function pointer(type: string, x: number, y: number): MouseEvent {
-  const event = new MouseEvent(type)
+function pointer(type: string, x: number, y: number, init: MouseEventInit = {}): MouseEvent {
+  const event = new MouseEvent(type, init)
   Object.defineProperty(event, 'offsetX', { value: x })
   Object.defineProperty(event, 'offsetY', { value: y })
   return event
@@ -107,10 +108,31 @@ describe('dragging an image (EHA-699)', () => {
       expect(store.getState().undoLabel).toBe('stepImageMove a.png')
     })
 
-    it('drags one corner of the selected image by its handle, the others staying', () => {
+    it('scales the selected image by a corner’s handle, its proportions kept, from the opposite corner', () => {
       const { store, it } = inMode()
       store.getState().selectImage('a')
       imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 240, 220))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      const corners = store.getState().images[0]?.corners ?? []
+      const expected = [
+        [0, 0],
+        [115, 0],
+        [115, 115],
+        [0, 115],
+      ]
+      corners.forEach((corner, index) => {
+        expect(corner[0]).toBeCloseTo(expected[index]?.[0] ?? Number.NaN, 9)
+        expect(corner[1]).toBeCloseTo(expected[index]?.[1] ?? Number.NaN, 9)
+      })
+      expect(store.getState().undoLabel).toBe('stepImageScale a.png')
+    })
+
+    it('reshapes it freely, a corner alone, with ‹alt› held at the press', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198, { altKey: true }))
       imageModeTakes(it, 'pointermove', pointer('pointermove', 240, 220))
       imageModeTakes(it, 'pointerup', new Event('pointerup'))
 
@@ -121,6 +143,19 @@ describe('dragging an image (EHA-699)', () => {
         [0, 100],
       ])
       expect(store.getState().undoLabel).toBe('stepImageCorner a.png')
+    })
+
+    it('turns the selected image about its centre from just outside a corner', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 216, 216))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', -16, 216))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      const [first] = store.getState().images[0]?.corners ?? []
+      expect(first?.[0]).toBeCloseTo(100, 6)
+      expect(first?.[1]).toBeCloseTo(0, 6)
+      expect(store.getState().undoLabel).toBe('stepImageRotate a.png')
     })
 
     it('gives the image back with an undo', () => {
@@ -171,12 +206,23 @@ describe('dragging an image (EHA-699)', () => {
   })
 
   describe('edge cases', () => {
-    it('leaves the image as it was, and says so once, for a corner dragged past the others', () => {
+    it('turns nothing from outside the ring, nor for an image that is not selected', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+
+      expect(imageModeTakes(it, 'pointerdown', pointer('pointerdown', 300, 300))).toBe(false)
+      expect(it.imageDrag).toBeNull()
+      store.getState().selectImage(null)
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 216, 216))
+      expect(it.imageDrag).toBeNull()
+    })
+
+    it('leaves the image as it was, and says so once, for a freely dragged corner past the others', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { store, it } = inMode()
       const rows = store.getState().rows.length
       store.getState().selectImage('a')
-      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198, { altKey: true }))
       imageModeTakes(it, 'pointermove', pointer('pointermove', -40, -40))
       imageModeTakes(it, 'pointermove', pointer('pointermove', -60, -60))
       imageModeTakes(it, 'pointerup', new Event('pointerup'))
