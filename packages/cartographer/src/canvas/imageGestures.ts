@@ -1,7 +1,11 @@
 import {
+  angleBetween,
+  centreOf,
   cornerAt,
   cornerMoved,
   movedCorners,
+  proportionalCorners,
+  rotatedCorners,
 } from '@europe-historical-atlas/core/editor/imageTransform'
 import { imageIdAt } from '@europe-historical-atlas/core/editor/referenceImage'
 
@@ -9,8 +13,9 @@ import { screenToBackdrop } from '../viewport/viewport'
 
 import { HANDLE_HIT_RADIUS, PAN_KEYS, ZOOM_IN_KEYS, ZOOM_OUT_KEYS, historyKey } from './navigation'
 
+import type { ImageDrag, ImageDragKind } from './imageDrag'
 import type { LiveCanvas } from './liveCanvas'
-import type { ImagePoint } from '@europe-historical-atlas/core/editor/imageGeometry'
+import type { ImageCorners, ImagePoint } from '@europe-historical-atlas/core/editor/imageGeometry'
 import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 /**
@@ -48,26 +53,35 @@ function takesKey(event: Event): boolean {
   return true
 }
 
+/** How far outside a corner a press still turns the image, as a multiple of the handle's own reach. */
+const TURN_RING = 3
+
 /**
- * The image the press grabs — the selected image by one of its corners, else the one laid highest under the press — and
- * the corner, when it is a corner.
+ * What the press grabs: a corner handle of the selected image — to scale it, or with ‹alt› to reshape it — else the image
+ * under the press, carried whole, else the ring just outside a corner of the selected image, which turns it.
  * @param it - the attachment
  * @param at - the press, in backdrop pixels
- * @returns the image and its corner (`null` for the image carried whole), or `null` when the press is on none
+ * @param alt - whether ‹alt› was held
+ * @returns the image, what the drag does and the corner held; `null` when the press is on none
  */
 function grabbed(
   it: LiveCanvas,
-  at: ImagePoint
-): { image: ReferenceImage; corner: number | null } | null {
+  at: ImagePoint,
+  alt: boolean
+): { image: ReferenceImage; kind: ImageDragKind; corner: number | null } | null {
   const { images, selectedImageId, viewport } = it.deps.store.getState()
   const selected = images.find((image) => image.id === selectedImageId)
-  if (selected !== undefined) {
-    const corner = cornerAt(selected.corners, at, (HANDLE_HIT_RADIUS * it.ratio) / viewport.scale)
-    if (corner !== null) return { image: selected, corner }
+  const reach = (HANDLE_HIT_RADIUS * it.ratio) / viewport.scale
+  const handle = selected === undefined ? null : cornerAt(selected.corners, at, reach)
+  if (selected !== undefined && handle !== null) {
+    return { image: selected, kind: alt ? 'reshape' : 'scale', corner: handle }
   }
-  const id = imageIdAt(images, at)
-  const image = images.find((held) => held.id === id)
-  return image === undefined ? null : { image, corner: null }
+  const under = images.find((held) => held.id === imageIdAt(images, at))
+  if (under !== undefined) return { image: under, kind: 'move', corner: null }
+  const ring = selected === undefined ? null : cornerAt(selected.corners, at, reach * TURN_RING)
+  return selected !== undefined && ring !== null
+    ? { image: selected, kind: 'rotate', corner: ring }
+    : null
 }
 
 /**
@@ -84,12 +98,13 @@ function takesPress(it: LiveCanvas, event: Event): boolean {
   it.imageDrag = null
   if (!state.imageMode || !(event instanceof MouseEvent)) return false
   const at = screenToBackdrop(state.viewport, [event.offsetX * it.ratio, event.offsetY * it.ratio])
-  const hit = grabbed(it, at)
+  const hit = grabbed(it, at, event.altKey)
   state.selectImage(hit === null ? null : hit.image.id)
   if (hit !== null) {
     it.imageDrag = {
       id: hit.image.id,
       name: hit.image.name,
+      kind: hit.kind,
       corner: hit.corner,
       from: at,
       start: hit.image.corners,
@@ -104,6 +119,23 @@ function takesPress(it: LiveCanvas, event: Event): boolean {
 }
 
 /**
+ * The corners a drag gives the image with the pointer where it is now.
+ * @param drag - the drag held
+ * @param at - the pointer, in backdrop pixels
+ * @returns the four corners, or `null` when a free reshape would pass a corner over the others
+ */
+function draggedCorners(drag: ImageDrag, at: ImagePoint): ImageCorners | null {
+  const corner = drag.corner ?? 0
+  if (drag.kind === 'scale') return proportionalCorners(drag.start, corner, at)
+  if (drag.kind === 'reshape') return cornerMoved(drag.start, corner, at)
+  if (drag.kind === 'rotate') {
+    const centre = centreOf(drag.start)
+    return rotatedCorners(drag.start, centre, angleBetween(centre, drag.from, at))
+  }
+  return movedCorners(drag.start, at[0] - drag.from[0], at[1] - drag.from[1])
+}
+
+/**
  * Carry the image, or its corner, to where the pointer is now — shown at once, recorded at the release. A corner that
  * would pass the others is not followed, said once.
  * @param it - the attachment
@@ -115,10 +147,7 @@ function dragsImage(it: LiveCanvas, event: Event): boolean {
   if (drag === null || !(event instanceof MouseEvent)) return drag !== null
   const state = it.deps.store.getState()
   const at = screenToBackdrop(state.viewport, [event.offsetX * it.ratio, event.offsetY * it.ratio])
-  const next =
-    drag.corner === null
-      ? movedCorners(drag.start, at[0] - drag.from[0], at[1] - drag.from[1])
-      : cornerMoved(drag.start, drag.corner, at)
+  const next = draggedCorners(drag, at)
   if (next === null) {
     if (!drag.refused) {
       drag.refused = true
@@ -129,6 +158,14 @@ function dragsImage(it: LiveCanvas, event: Event): boolean {
   drag.moved = state.previewImageCorners(drag.id, next) || drag.moved
   return true
 }
+
+/** How the history names each drag. */
+const STEP = {
+  move: 'stepImageMove',
+  scale: 'stepImageScale',
+  reshape: 'stepImageCorner',
+  rotate: 'stepImageRotate',
+} as const
 
 /**
  * End a drag. At the release the step is recorded, one for the whole gesture, none for a click; when the browser cancels
@@ -146,10 +183,7 @@ function endsDrag(it: LiveCanvas, cancelled: boolean): void {
     return
   }
   const words = it.deps.words().t
-  state.commit({
-    kind: drag.corner === null ? 'image-move' : 'image-corner',
-    label: words(drag.corner === null ? 'stepImageMove' : 'stepImageCorner', { name: drag.name }),
-  })
+  state.commit({ kind: `image-${drag.kind}`, label: words(STEP[drag.kind], { name: drag.name }) })
 }
 
 /**

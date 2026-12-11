@@ -1,16 +1,24 @@
 import type { ImageCorners, ImagePoint } from '@europe-historical-atlas/core/editor/imageGeometry'
 
 /**
- * A drag of a reference image while the images are edited (EHA-699): the image carried whole, or one of its corners —
- * what the pointer holds from its press to its release. Kept on the attachment (`LiveCanvas.imageDrag`), apart from the
- * gestures that read it, which import the attachment.
+ * What the pointer does to the image it holds (EHA-699): carry it whole, scale it by a corner keeping its proportions,
+ * reshape it by a corner freely (a perspective), or turn it about its centre.
+ */
+export type ImageDragKind = 'move' | 'scale' | 'reshape' | 'rotate'
+
+/**
+ * A drag of a reference image while the images are edited (EHA-699): what the pointer holds from its press to its
+ * release. Kept on the attachment (`LiveCanvas.imageDrag`), apart from the gestures that read it, which import the
+ * attachment.
  */
 export interface ImageDrag {
   /** The image dragged. */
   id: string
   /** The image's name, for the step the release records. */
   name: string
-  /** The corner dragged, 0 to 3; `null` when the whole image is carried. */
+  /** What the drag does. */
+  kind: ImageDragKind
+  /** The corner held, 0 to 3, for a scale, a reshape and a turn; `null` when the whole image is carried. */
   corner: number | null
   /** Where the press began, in backdrop pixels. */
   from: ImagePoint

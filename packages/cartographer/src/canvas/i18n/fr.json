@@ -74,5 +74,7 @@
   "takingClose": "Prendre le territoire de {name} — fermer sur le premier point",
   "stepImageMove": "déplacer l’image {name}",
   "stepImageCorner": "remodeler l’image {name}",
-  "imageCornerRefused": "Un coin ne peut pas passer les autres : l’image reste comme elle était."
+  "imageCornerRefused": "Un coin ne peut pas passer les autres : l’image reste comme elle était.",
+  "stepImageScale": "redimensionner l’image {name}",
+  "stepImageRotate": "faire pivoter l’image {name}"
 }

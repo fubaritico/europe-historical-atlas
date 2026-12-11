@@ -74,5 +74,7 @@
   "takingClose": "Take the territory of {name} — close on the first point",
   "stepImageMove": "move the image {name}",
   "stepImageCorner": "reshape the image {name}",
-  "imageCornerRefused": "A corner cannot go past the others: the image is kept as it was."
+  "imageCornerRefused": "A corner cannot go past the others: the image is kept as it was.",
+  "stepImageScale": "resize the image {name}",
+  "stepImageRotate": "turn the image {name}"
 }
