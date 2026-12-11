@@ -121,11 +121,16 @@
   "sourcesKindScholarly": "historian's work",
   "sourcesKindEncyclopaedia": "encyclopaedia",
   "sourcesKindCrowdDatabase": "collaborative database",
+  "sourcesKindMap": "map",
   "sourcesKindUnfiled": "kind not filed",
   "sourcesLicencePublicDomain": "public domain",
   "sourcesLicenceCc0": "CC0",
   "sourcesLicenceCcBy": "CC BY",
   "sourcesLicenceCcBySa": "CC BY-SA",
+  "sourcesLicenceCcByNc": "CC BY-NC",
+  "sourcesLicenceCcByNcSa": "CC BY-NC-SA",
+  "sourcesLicenceCcByNd": "CC BY-ND",
+  "sourcesLicenceCcByNcNd": "CC BY-NC-ND",
   "sourcesLicenceAllRightsReserved": "all rights reserved",
   "sourcesLicenceUnfiled": "licence not filed"
 }

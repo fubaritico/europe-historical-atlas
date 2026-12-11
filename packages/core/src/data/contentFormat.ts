@@ -190,6 +190,8 @@ export const SOURCE_KINDS = [
   'scholarly',
   'encyclopaedia',
   'crowd-database',
+  // CMS-701: a map on its own — a file of Commons, a plate taken out of its atlas
+  'map',
 ] as const
 
 /** One of {@link SOURCE_KINDS}. */
@@ -201,6 +203,11 @@ export const SOURCE_LICENCES = [
   'cc0',
   'cc-by',
   'cc-by-sa',
+  // CMS-701: commercial use or changes forbidden
+  'cc-by-nc',
+  'cc-by-nc-sa',
+  'cc-by-nd',
+  'cc-by-nc-nd',
   'all-rights-reserved',
 ] as const
 

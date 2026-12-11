@@ -90,6 +90,13 @@ describe('traceUse', () => {
       expect(traceUse(licence)).toBe('tracing')
     })
 
+    it.each(['cc-by-nc', 'cc-by-nc-sa', 'cc-by-nd', 'cc-by-nc-nd'] as const)(
+      'keeps a map under %s a reference, never traced',
+      (licence) => {
+        expect(traceUse(licence)).toBe('reference')
+      }
+    )
+
     it('answers for every licence of the format', () => {
       expect(SOURCE_LICENCES.map(traceUse)).not.toContain(null)
     })

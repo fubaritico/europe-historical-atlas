@@ -407,9 +407,37 @@ export interface Source {
   author?: string | null;
   publisher?: string | null;
   editionYear?: number | null;
-  kind?: ('primary' | 'historian-atlas' | 'scholarly' | 'encyclopaedia' | 'crowd-database') | null;
-  licence?: ('public-domain' | 'cc0' | 'cc-by' | 'cc-by-sa' | 'all-rights-reserved') | null;
+  kind?: ('primary' | 'historian-atlas' | 'scholarly' | 'encyclopaedia' | 'crowd-database' | 'map') | null;
+  /**
+   * L’année que montre une carte (476), ou le début de sa période.
+   */
+  depictsFrom?: number | null;
+  /**
+   * La fin de sa période (1337 à 1453) ; vide pour une seule année.
+   */
+  depictsTo?: number | null;
+  licence?:
+    | (
+        | 'public-domain'
+        | 'cc0'
+        | 'cc-by'
+        | 'cc-by-sa'
+        | 'cc-by-nc'
+        | 'cc-by-nc-sa'
+        | 'cc-by-nd'
+        | 'cc-by-nc-nd'
+        | 'all-rights-reserved'
+      )
+    | null;
+  /**
+   * Comme la page de la source l’écrit : « 4.0 », « 3.0 ».
+   */
+  licenceVersion?: string | null;
   url?: string | null;
+  /**
+   * Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».
+   */
+  provenance?: string | null;
   /**
    * Les sources qu’elle reprend : une carte redessinée d’après un atlas.
    */
@@ -1612,8 +1640,12 @@ export interface SourcesSelect<T extends boolean = true> {
   publisher?: T;
   editionYear?: T;
   kind?: T;
+  depictsFrom?: T;
+  depictsTo?: T;
   licence?: T;
+  licenceVersion?: T;
   url?: T;
+  provenance?: T;
   copyOf?: T;
   updatedAt?: T;
   createdAt?: T;

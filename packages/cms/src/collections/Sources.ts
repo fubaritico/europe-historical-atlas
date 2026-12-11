@@ -1,3 +1,4 @@
+import { validateDepictsFrom, validateDepictsTo } from '../fields/depictedYears'
 import { trimmedText } from '../fields/trimmedText'
 
 import { refuseDeletingCited, refuseTrashingCited } from './claimDependants'
@@ -83,21 +84,76 @@ export const Sources: CollectionConfig = {
         { label: 'Ouvrage savant', value: 'scholarly' },
         { label: 'Encyclopédie', value: 'encyclopaedia' },
         { label: 'Base collaborative', value: 'crowd-database' },
+        // CMS-701: a map on its own — a file of Commons, a plate taken out of its atlas
+        { label: 'Carte', value: 'map' },
+      ],
+    },
+    // CMS-701: the year a map shows, apart from the year it was drawn (`editionYear`)
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'depictsFrom',
+          type: 'number',
+          label: 'Année représentée',
+          admin: {
+            step: 1,
+            description: 'L’année que montre une carte (476), ou le début de sa période.',
+          },
+          validate: validateDepictsFrom,
+        },
+        {
+          name: 'depictsTo',
+          type: 'number',
+          label: 'Année de fin',
+          admin: {
+            step: 1,
+            description: 'La fin de sa période (1337 à 1453) ; vide pour une seule année.',
+          },
+          validate: validateDepictsTo,
+        },
       ],
     },
     {
-      name: 'licence',
-      type: 'select',
-      label: 'Licence',
-      options: [
-        { label: 'Domaine public', value: 'public-domain' },
-        { label: 'CC0', value: 'cc0' },
-        { label: 'CC BY', value: 'cc-by' },
-        { label: 'CC BY-SA', value: 'cc-by-sa' },
-        { label: 'Tous droits réservés', value: 'all-rights-reserved' },
+      type: 'row',
+      fields: [
+        {
+          name: 'licence',
+          type: 'select',
+          label: 'Licence',
+          options: [
+            { label: 'Domaine public', value: 'public-domain' },
+            { label: 'CC0', value: 'cc0' },
+            { label: 'CC BY', value: 'cc-by' },
+            { label: 'CC BY-SA', value: 'cc-by-sa' },
+            // CMS-701: what forbids commercial use or changes — read, never traced
+            { label: 'CC BY-NC', value: 'cc-by-nc' },
+            { label: 'CC BY-NC-SA', value: 'cc-by-nc-sa' },
+            { label: 'CC BY-ND', value: 'cc-by-nd' },
+            { label: 'CC BY-NC-ND', value: 'cc-by-nc-nd' },
+            { label: 'Tous droits réservés', value: 'all-rights-reserved' },
+          ],
+        },
+        {
+          name: 'licenceVersion',
+          type: 'text',
+          label: 'Version de la licence',
+          admin: { description: 'Comme la page de la source l’écrit : « 4.0 », « 3.0 ».' },
+          hooks: { beforeValidate: [trimmedText] },
+        },
       ],
     },
     { name: 'url', type: 'text', label: 'Adresse en ligne' },
+    // CMS-701: how we know where a map comes from — the provenance chain of `/create-data-mention`
+    {
+      name: 'provenance',
+      type: 'textarea',
+      label: 'Provenance',
+      admin: {
+        description:
+          'Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».',
+      },
+    },
     {
       name: 'copyOf',
       type: 'relationship',

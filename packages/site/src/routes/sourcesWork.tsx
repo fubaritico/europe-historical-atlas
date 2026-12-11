@@ -24,6 +24,7 @@ const KINDS: Record<SourceKind, SiteMessageKey> = {
   scholarly: 'sourcesKindScholarly',
   encyclopaedia: 'sourcesKindEncyclopaedia',
   'crowd-database': 'sourcesKindCrowdDatabase',
+  map: 'sourcesKindMap',
 }
 
 /** How each licence is said. */
@@ -32,6 +33,10 @@ const LICENCES: Record<SourceLicence, SiteMessageKey> = {
   cc0: 'sourcesLicenceCc0',
   'cc-by': 'sourcesLicenceCcBy',
   'cc-by-sa': 'sourcesLicenceCcBySa',
+  'cc-by-nc': 'sourcesLicenceCcByNc',
+  'cc-by-nc-sa': 'sourcesLicenceCcByNcSa',
+  'cc-by-nd': 'sourcesLicenceCcByNd',
+  'cc-by-nc-nd': 'sourcesLicenceCcByNcNd',
   'all-rights-reserved': 'sourcesLicenceAllRightsReserved',
 }
 

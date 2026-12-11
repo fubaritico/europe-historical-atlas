@@ -272,6 +272,12 @@ describe('worksIndex', () => {
       const index = indexOf([city('1', [said(atlas), said(crowd)])], [atlas, crowd])
       expect([index.scholarly[0]?.work.key, index.tertiary[0]?.work.key]).toEqual(['7', '8'])
     })
+
+    it('files a map on its own with the encyclopaedias', () => {
+      const map = source('10', { kind: 'map' })
+      const index = indexOf([city('1', [said(map)])], [map])
+      expect(index.tertiary.map(({ work }) => work.key)).toEqual(['10'])
+    })
   })
 
   describe('managed errors', () => {
