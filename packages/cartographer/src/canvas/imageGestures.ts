@@ -3,9 +3,11 @@ import {
   centreOf,
   cornerAt,
   cornerMoved,
+  edgeAt,
   movedCorners,
   proportionalCorners,
   rotatedCorners,
+  stretchedCorners,
 } from '@europe-historical-atlas/core/editor/imageTransform'
 import { imageIdAt } from '@europe-historical-atlas/core/editor/referenceImage'
 
@@ -58,30 +60,50 @@ function takesKey(event: Event): boolean {
 const TURN_RING = 3
 
 /**
- * What the press grabs: a corner handle of the selected image — to scale it, or with ‹alt› to reshape it — else the image
- * under the press, carried whole, else the ring just outside a corner of the selected image, which turns it.
+ * The handle of the selected image under the press: a corner — to scale it, or with ‹alt› to reshape it — or the middle of
+ * a side, to stretch it.
+ * @param selected - the image selected, or `undefined` when none is
+ * @param at - the press, in backdrop pixels
+ * @param reach - how far from a handle still counts, in backdrop pixels
+ * @param alt - whether ‹alt› was held
+ * @returns what the drag does and the handle held, or `null`
+ */
+function handleHit(
+  selected: ReferenceImage | undefined,
+  at: ImagePoint,
+  reach: number,
+  alt: boolean
+): { kind: ImageDragKind; handle: number } | null {
+  if (selected === undefined) return null
+  const corner = cornerAt(selected.corners, at, reach)
+  if (corner !== null) return { kind: alt ? 'reshape' : 'scale', handle: corner }
+  const edge = edgeAt(selected.corners, at, reach)
+  return edge === null ? null : { kind: 'stretch', handle: edge }
+}
+
+/**
+ * What the press grabs: a handle of the selected image, else the image under the press, carried whole, else the ring just
+ * outside a corner of the selected image, which turns it.
  * @param it - the attachment
  * @param at - the press, in backdrop pixels
  * @param alt - whether ‹alt› was held
- * @returns the image, what the drag does and the corner held; `null` when the press is on none
+ * @returns the image, what the drag does and the handle held; `null` when the press is on none
  */
 function grabbed(
   it: LiveCanvas,
   at: ImagePoint,
   alt: boolean
-): { image: ReferenceImage; kind: ImageDragKind; corner: number | null } | null {
+): { image: ReferenceImage; kind: ImageDragKind; handle: number | null } | null {
   const { images, selectedImageId, viewport } = it.deps.store.getState()
   const selected = images.find((image) => image.id === selectedImageId)
   const reach = (HANDLE_HIT_RADIUS * it.ratio) / viewport.scale
-  const handle = selected === undefined ? null : cornerAt(selected.corners, at, reach)
-  if (selected !== undefined && handle !== null) {
-    return { image: selected, kind: alt ? 'reshape' : 'scale', corner: handle }
-  }
+  const onHandle = handleHit(selected, at, reach, alt)
+  if (selected !== undefined && onHandle !== null) return { image: selected, ...onHandle }
   const under = images.find((held) => held.id === imageIdAt(images, at))
-  if (under !== undefined) return { image: under, kind: 'move', corner: null }
+  if (under !== undefined) return { image: under, kind: 'move', handle: null }
   const ring = selected === undefined ? null : cornerAt(selected.corners, at, reach * TURN_RING)
   return selected !== undefined && ring !== null
-    ? { image: selected, kind: 'rotate', corner: ring }
+    ? { image: selected, kind: 'rotate', handle: ring }
     : null
 }
 
@@ -106,7 +128,7 @@ function takesPress(it: LiveCanvas, event: Event): boolean {
       id: hit.image.id,
       name: hit.image.name,
       kind: hit.kind,
-      corner: hit.corner,
+      handle: hit.handle,
       from: at,
       start: hit.image.corners,
       moved: false,
@@ -126,9 +148,10 @@ function takesPress(it: LiveCanvas, event: Event): boolean {
  * @returns the four corners, or `null` when a free reshape would pass a corner over the others
  */
 function draggedCorners(drag: ImageDrag, at: ImagePoint): ImageCorners | null {
-  const corner = drag.corner ?? 0
-  if (drag.kind === 'scale') return proportionalCorners(drag.start, corner, at)
-  if (drag.kind === 'reshape') return cornerMoved(drag.start, corner, at)
+  const handle = drag.handle ?? 0
+  if (drag.kind === 'scale') return proportionalCorners(drag.start, handle, at)
+  if (drag.kind === 'stretch') return stretchedCorners(drag.start, handle, at)
+  if (drag.kind === 'reshape') return cornerMoved(drag.start, handle, at)
   if (drag.kind === 'rotate') {
     const centre = centreOf(drag.start)
     return rotatedCorners(drag.start, centre, angleBetween(centre, drag.from, at))
@@ -153,9 +176,9 @@ function showsImageCursor(it: LiveCanvas, event: Event): void {
   const held = drag === null ? undefined : state.images.find((image) => image.id === drag.id)
   const grab =
     drag !== null && held !== undefined
-      ? { image: held, kind: drag.kind, corner: drag.corner }
+      ? { image: held, kind: drag.kind, handle: drag.handle }
       : grabbed(it, at, event.altKey)
-  it.imageCursor = grab === null ? null : imageCursorCss(grab.kind, grab.corner, grab.image.corners)
+  it.imageCursor = grab === null ? null : imageCursorCss(grab.kind, grab.handle, grab.image.corners)
 }
 
 /**
@@ -186,6 +209,7 @@ function dragsImage(it: LiveCanvas, event: Event): boolean {
 const STEP = {
   move: 'stepImageMove',
   scale: 'stepImageScale',
+  stretch: 'stepImageStretch',
   reshape: 'stepImageCorner',
   rotate: 'stepImageRotate',
 } as const

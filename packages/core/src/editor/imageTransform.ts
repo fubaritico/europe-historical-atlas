@@ -151,3 +151,63 @@ export function angleBetween(centre: ImagePoint, from: ImagePoint, to: ImagePoin
     Math.atan2(from[1] - centre[1], from[0] - centre[0])
   )
 }
+
+/**
+ * The middle of an edge of the box: edge 0 is the top, 1 the right, 2 the bottom, 3 the left.
+ * @param corners - the four corners
+ * @param edge - the edge, 0 to 3
+ * @returns the middle of the line from corner `edge` to the next one
+ */
+export function edgeMiddle(corners: ImageCorners, edge: number): ImagePoint {
+  const [ax, ay] = corners[edge] ?? [Number.NaN, Number.NaN]
+  const [bx, by] = corners[(edge + 1) % 4] ?? [Number.NaN, Number.NaN]
+  return [(ax + bx) / 2, (ay + by) / 2]
+}
+
+/**
+ * The edge a point is on, by its middle — where its handle sits.
+ * @param corners - the four corners, in backdrop pixels
+ * @param point - the point, in backdrop pixels
+ * @param radius - how far from the middle of an edge still counts, in backdrop pixels
+ * @returns the index of the nearest edge within the radius, or `null`
+ */
+export function edgeAt(corners: ImageCorners, point: ImagePoint, radius: number): number | null {
+  let nearest: number | null = null
+  let nearestDistance = radius
+  for (let edge = 0; edge < 4; edge += 1) {
+    const [x, y] = edgeMiddle(corners, edge)
+    const distance = Math.hypot(x - point[0], y - point[1])
+    if (distance <= nearestDistance) {
+      nearest = edge
+      nearestDistance = distance
+    }
+  }
+  return nearest
+}
+
+/**
+ * The image stretched by dragging the middle of one edge: the opposite edge stays, the dragged one slides along the line
+ * between the two middles to the nearest point to the pointer, and its two corners go with it — the width or the height
+ * changes alone, the rest of the box keeps its shape.
+ * @param corners - the four corners at the press
+ * @param edge - the edge dragged, 0 to 3
+ * @param to - where the pointer is
+ * @returns the four corners
+ */
+export function stretchedCorners(
+  corners: ImageCorners,
+  edge: number,
+  to: ImagePoint
+): ImageCorners {
+  const [mx, my] = edgeMiddle(corners, edge)
+  const [ox, oy] = edgeMiddle(corners, (edge + 2) % 4)
+  const length = (mx - ox) ** 2 + (my - oy) ** 2
+  const factor = length === 0 ? 1 : ((to[0] - ox) * (mx - ox) + (to[1] - oy) * (my - oy)) / length
+  const grown = Math.max(MIN_SCALE, factor)
+  const dx = (grown - 1) * (mx - ox)
+  const dy = (grown - 1) * (my - oy)
+  const [a, b, c, d] = corners.map(([x, y], index): ImagePoint =>
+    index === edge || index === (edge + 1) % 4 ? [x + dx, y + dy] : [x, y]
+  ) as unknown as [ImagePoint, ImagePoint, ImagePoint, ImagePoint]
+  return [a, b, c, d]
+}

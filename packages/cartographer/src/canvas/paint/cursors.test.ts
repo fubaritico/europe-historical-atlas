@@ -263,8 +263,16 @@ describe('imageCursorCss', () => {
     expect(imageCursorCss('scale', 3, diamond)).toBe('ew-resize')
   })
 
+  it('is the arrow of its own axis over the middle of a side, which follows the image when it is turned', () => {
+    expect(imageCursorCss('stretch', 0, upright)).toBe('ns-resize')
+    expect(imageCursorCss('stretch', 2, upright)).toBe('ns-resize')
+    expect(imageCursorCss('stretch', 1, upright)).toBe('ew-resize')
+    expect(imageCursorCss('stretch', 3, upright)).toBe('ew-resize')
+    expect(imageCursorCss('stretch', 0, diamond)).toBe('nesw-resize')
+  })
+
   it('says so when a scale is asked with no corner, a defect of the caller', () => {
-    expect(() => imageCursorCss('scale', null, upright)).toThrow(/four corners/)
-    expect(() => imageCursorCss('scale', 7, upright)).toThrow(/four corners/)
+    expect(() => imageCursorCss('scale', null, upright)).toThrow(/corners or sides/)
+    expect(() => imageCursorCss('scale', 7, upright)).toThrow(/corners or sides/)
   })
 })

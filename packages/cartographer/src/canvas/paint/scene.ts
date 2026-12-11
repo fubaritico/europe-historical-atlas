@@ -10,6 +10,7 @@ import {
 } from '@europe-historical-atlas/core/data/tribes'
 import { isParallelogram } from '@europe-historical-atlas/core/editor/imageGeometry'
 import { imageMesh, meshOutline } from '@europe-historical-atlas/core/editor/imageMesh'
+import { edgeMiddle } from '@europe-historical-atlas/core/editor/imageTransform'
 import { imageAffine } from '@europe-historical-atlas/core/editor/referenceImage'
 
 import { lonLatToBackdrop, remapToScreen } from '../../viewport/projection'
@@ -436,10 +437,7 @@ export function projectedImages(
         affine: imageAffine(held, (point) => backdropToScreen(viewport, point)),
         alpha: held.opacity / 100,
         mesh,
-        handles:
-          held.id === selected
-            ? held.corners.map((corner) => backdropToScreen(viewport, corner))
-            : null,
+        handles: held.id === selected ? handlesOf(held, viewport) : null,
         frame:
           held.id === selected
             ? mesh === null
@@ -468,6 +466,17 @@ function imagesOf(
   return inputs.imageDesk.layer === undefined
     ? { images }
     : { images, imageLayer: inputs.imageDesk.layer }
+}
+
+/**
+ * The handles of the image selected, on screen: its four corners and the middle of each side.
+ * @param held - the image
+ * @param viewport - the view
+ * @returns eight points
+ */
+function handlesOf(held: ReferenceImage, viewport: Viewport): Point[] {
+  const middles = [0, 1, 2, 3].map((edge) => edgeMiddle(held.corners, edge))
+  return [...held.corners, ...middles].map((point) => backdropToScreen(viewport, point))
 }
 
 /** How many cells a meshed image is cut into, each way — fine enough that a cone's arcs read as arcs. */
