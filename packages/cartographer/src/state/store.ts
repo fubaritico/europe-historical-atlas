@@ -4,6 +4,7 @@ import { subscribeWithSelector } from 'zustand/middleware'
 import { createCitiesSlice } from './citiesSlice'
 import { createClipboardSlice } from './clipboardSlice'
 import { createEditionSlice } from './editionSlice'
+import { createImageModeSlice } from './imageModeSlice'
 import { createLayersSlice } from './layersSlice'
 import { createPanelsSlice } from './panelsSlice'
 import { createSavingSlice } from './savingSlice'
@@ -13,6 +14,7 @@ import { createViewportSlice } from './viewportSlice'
 import type { CitiesSlice } from './citiesSlice'
 import type { ClipboardSlice } from './clipboardSlice'
 import type { EditionDeps, EditionSlice } from './editionSlice'
+import type { ImageModeSlice } from './imageModeSlice'
 import type { LayersSlice } from './layersSlice'
 import type { PanelsSlice } from './panelsSlice'
 import type { SavingSlice } from './savingSlice'
@@ -48,6 +50,7 @@ export type CartographerStore = EditionSlice &
   ViewportSlice &
   ToolSlice &
   LayersSlice &
+  ImageModeSlice &
   CitiesSlice &
   PanelsSlice &
   ClipboardSlice &
@@ -81,6 +84,7 @@ export function createCartographerStore(deps: CartographerStoreDeps) {
       ...createViewportSlice(deps.viewport)(...a),
       ...createToolSlice(...a),
       ...createLayersSlice(...a),
+      ...createImageModeSlice(...a),
       ...createCitiesSlice(...a),
       ...createPanelsSlice(...a),
       ...createClipboardSlice(...a),

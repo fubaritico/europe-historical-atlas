@@ -76,6 +76,8 @@ export interface LiveCanvas {
   deps: CanvasControllerDeps
   /** Whether ‹space› is held, which borrows the hand under any tool. Not store state: it is a key. */
   spaceHeld: boolean
+  /** Whether the images' mode took the press now held, so the release that follows is taken too (CARTO-697). */
+  swallowedPress: boolean
   /** The last value written to `style.cursor`, so an unchanged one costs no DOM write. */
   cursor: string
   /** Device pixels per screen pixel, as of the last resize — what the style is scaled by. */

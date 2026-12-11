@@ -1,0 +1,9 @@
+{
+  "title": "Images",
+  "empty": "Aucune image. Fichier › Ouvrir une image…",
+  "select": "Sélectionner {name}",
+  "opacity": "Opacité : {name}",
+  "remove": "Retirer {name}",
+  "removeStep": "retirer l’image {name}",
+  "opacityStep": "régler l’opacité de {name}"
+}

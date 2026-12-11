@@ -35,8 +35,8 @@ function mapOpenEntries(
 
 /**
  * The *Fichier* menu: a new map and *Open…* (CARTO-536), which act on the start screen too, then the gestures of the
- * map open — Illustrator's order — and last the choice of the autosave copies (the dev, 2026-11-28), a preference of
- * the tool that acts with no map open too. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
+ * map open — Illustrator's order — then the opening of an image to lay over the map (CARTO-697), and last the choice of
+ * the autosave copies (the dev, 2026-11-28), a preference of the tool that acts with no map open too. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
  * @param state - whether a map is open, and whether the autosave copies are kept
  * @param gestures - what they do
  * @param words - the words and the keys
@@ -152,7 +152,46 @@ function selectAllEntry(
 }
 
 /**
- * The *Édition* menu: the history, copying, and the pastes.
+ * The way into the mode of the reference images and back (CARTO-697, the ticket): one entry named after the mode it goes
+ * to — « Éditer les images chargées », then « Éditer la carte » — under a hairline.
+ * @param imageMode - whether the images are being edited
+ * @param onToggle - what choosing it does
+ * @param action - the shared actions' labels
+ * @returns the separator and the entry
+ */
+function imageModeEntries(
+  imageMode: boolean,
+  onToggle: () => void,
+  action: EditorMenuWords['action']
+): MenuEntry[] {
+  return [
+    { kind: 'separator', id: 'imageMode' },
+    {
+      kind: 'command',
+      id: 'toggleImageMode',
+      label: imageMode ? action('editMap') : action('editImages'),
+      keys: null,
+      enabled: true,
+      onChoose: onToggle,
+    },
+  ]
+}
+
+/**
+ * What the commands that act on the drawing read while the images are edited: nothing selected, nothing to copy,
+ * nothing to paste — the drawing is out of sight, and an edit made there is one the author cannot see (CARTO-697). The
+ * history stays as it is: the images are in it.
+ * @param state - what the menus read
+ * @returns the state the drawing's commands read
+ */
+function drawingState(state: EditorMenuState): EditorMenuState {
+  if (!state.imageMode) return state
+  return { ...state, canCopy: false, selected: null, paste: { ...state.paste, enabled: false } }
+}
+
+/**
+ * The *Édition* menu: the history, copying, the pastes, and the way into the images' mode. The commands that act on the
+ * drawing are greyed while the images are edited.
  * @param state - the history, the selection
  * @param gestures - what they do
  * @param words - the words and the keys
@@ -164,6 +203,7 @@ function editMenu(
   words: EditorMenuWords
 ): MenuDefinition {
   const { action, shortcut } = words
+  const drawing = drawingState(state)
   const undo =
     state.undoLabel === null ? action('undo') : action('undoStep', { step: state.undoLabel })
   const redo =
@@ -189,8 +229,8 @@ function editMenu(
         onChoose: gestures.onRedo,
       },
       { kind: 'separator', id: 'history' },
-      ...copyEntries(state, gestures, words),
-      selectAllEntry(state.selected, gestures.onSelectAll, words),
+      ...copyEntries(drawing, gestures, words),
+      selectAllEntry(drawing.selected, gestures.onSelectAll, words),
       { kind: 'separator', id: 'clipboard' },
       // One paste, named after what the clipboard holds (the dev, 2026-11-05: « le menu Edit s'adapte »).
       {
@@ -198,9 +238,10 @@ function editMenu(
         id: 'paste',
         label: state.paste.label,
         keys: shortcut('paste'),
-        enabled: state.paste.enabled,
+        enabled: drawing.paste.enabled,
         onChoose: gestures.onPaste,
       },
+      ...imageModeEntries(state.imageMode, gestures.onToggleImageMode, action),
     ],
   }
 }

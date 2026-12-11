@@ -210,6 +210,11 @@ export interface CanvasScene {
    * Empty when none is open.
    */
   images: readonly ImageOnScreen[]
+  /**
+   * Whether the images are being edited (CARTO-697): the drawing — fills, borders, cities, outlines and handles — is not
+   * painted, so the plates can be worked on bare over the relief.
+   */
+  imageMode: boolean
   /** The closed outlines of the open document, each a run of projected anchors. */
   rings: readonly (readonly Point[])[]
   /**
@@ -692,6 +697,52 @@ function paintVectors(
 }
 
 /**
+ * The map's own colours over the relief: the fills, the tribes' fades, the overlaps and the borders.
+ * @param ctx - the context to draw into
+ * @param size - the canvas
+ * @param scene - what to draw
+ * @param style - the colours and sizes
+ */
+function paintPolitics(
+  ctx: Painter2D,
+  size: PixelSize,
+  scene: CanvasScene,
+  style: PaintStyle
+): void {
+  // The tint goes straight onto the relief and under the coastline and the rivers, as the atlas bakes it:
+  // a shoreline blended into its country's colour would lose the contrast it is drawn for.
+  paintFills(ctx, scene, style)
+  paintTribeFeathers(ctx, scene, style)
+  paintOverlaps(ctx, size, scene, style)
+  // Under the sea given back: a border, like a fill, stops on the coast (CORE-421). Under the edit outlines: the
+  // borders belong to the map, the blue strokes to the tool.
+  paintBorders(ctx, scene, style)
+}
+
+/**
+ * What the author draws and handles over the map: the cities, the outlines, the snap dots and the anchors.
+ * @param ctx - the context to draw into
+ * @param size - the canvas
+ * @param scene - what to draw
+ * @param style - the colours and sizes
+ */
+function paintDrawing(
+  ctx: Painter2D,
+  size: PixelSize,
+  scene: CanvasScene,
+  style: PaintStyle
+): void {
+  paintCities(ctx, scene.cities, style, scene.citiesAsPoints, size)
+  ctx.strokeStyle = style.pathStroke
+  ctx.lineWidth = style.pathWidth
+  for (const ring of scene.rings) strokeRing(ctx, ring)
+  for (const ring of scene.openRings) strokeRing(ctx, ring, true)
+  paintExtentOutline(ctx, scene, style)
+  paintSnapAnchors(ctx, size, scene, style)
+  paintAnchors(ctx, scene, style)
+}
+
+/**
  * Paint the whole static scene, back to front.
  *
  * The order is the decision the painter *does* carry, and it is the only one: the vellum, then the baked
@@ -719,27 +770,13 @@ export function paintCanvas(
     ctx.drawImage(scene.backdrop.image, rect.x, rect.y, rect.width, rect.height)
     ctx.globalAlpha = 1
   }
-  // The tint goes straight onto the relief and under the coastline and the rivers, as the atlas bakes it:
-  // a shoreline blended into its country's colour would lose the contrast it is drawn for.
-  paintFills(ctx, scene, style)
-  paintTribeFeathers(ctx, scene, style)
-  paintOverlaps(ctx, size, scene, style)
-  // Under the sea given back: a border, like a fill, stops on the coast (CORE-421). Under the edit outlines: the
-  // borders belong to the map, the blue strokes to the tool.
-  paintBorders(ctx, scene, style)
+  if (!scene.imageMode) paintPolitics(ctx, size, scene, style)
   if (layerAlpha(ctx, scene.layers.backdrop)) paintSea(ctx, scene.backdrop)
   ctx.globalAlpha = 1
   paintVectors(ctx, size, scene, style)
-  paintCities(ctx, scene.cities, style, scene.citiesAsPoints, size)
-  ctx.strokeStyle = style.pathStroke
-  ctx.lineWidth = style.pathWidth
-  for (const ring of scene.rings) strokeRing(ctx, ring)
-  for (const ring of scene.openRings) strokeRing(ctx, ring, true)
-  paintExtentOutline(ctx, scene, style)
-  paintSnapAnchors(ctx, size, scene, style)
-  paintAnchors(ctx, scene, style)
+  if (!scene.imageMode) paintDrawing(ctx, size, scene, style)
   // The plates the author traces over (CARTO-697): over everything, the map and the tool alike — their opacity is the
   // author's to set.
   ctx.globalAlpha = 1
-  paintImages(ctx, scene.images)
+  paintImages(ctx, scene.images, { stroke: style.pathStroke, width: style.pathWidth })
 }

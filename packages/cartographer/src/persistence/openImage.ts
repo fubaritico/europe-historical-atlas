@@ -19,11 +19,12 @@ import type { ImagePoint } from '@europe-historical-atlas/core/editor/referenceI
  */
 export interface ImageShelf {
   /**
-   * Keep the pixels of an image.
+   * Keep the pixels of an image, and the file they come from.
    * @param id - the image's id
    * @param source - the decoded file
+   * @param file - the file itself, to be kept beside the map
    */
-  set: (id: string, source: CanvasImageSource) => void
+  set: (id: string, source: CanvasImageSource, file: Blob) => void
   /**
    * The middle of the screen, in backdrop pixels.
    * @returns the point, or `null` when no canvas is there to answer
@@ -91,7 +92,7 @@ export async function openImage(deps: OpenImageDeps): Promise<void> {
     const step = { kind: 'add-image', label: deps.words().t('imageStep', { name: file.name }) }
     // The store first, the pixels next: both run before the next frame (a repaint is coalesced on one), and an id the
     // store refuses must not replace — and free — the pixels of the image already held under it.
-    if (deps.store.getState().addImage(image, step)) deps.desk.set(id, bitmap)
+    if (deps.store.getState().addImage(image, step)) deps.desk.set(id, bitmap, file)
     else bitmap.close()
   } catch (error) {
     bitmap?.close()

@@ -130,6 +130,105 @@ describe('reference images in the edition', () => {
     })
   })
 
+  describe('opacity of an image', () => {
+    it('is shown at once, with no step recorded and the version left alone', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const { rows, version } = shared.getState()
+
+      expect(shared.getState().previewImageOpacity('a', 40)).toBe(true)
+
+      expect(shared.getState().images[0]?.opacity).toBe(40)
+      expect(shared.getState().rows).toBe(rows)
+      expect(shared.getState().version).toBe(version)
+    })
+
+    it('becomes one step when the gesture is recorded, and an undo gives the opacity back', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      shared.getState().previewImageOpacity('a', 60)
+      shared.getState().previewImageOpacity('a', 30)
+      shared.getState().commit({ kind: 'image-opacity', label: 'set the opacity' })
+
+      expect(shared.getState().undoLabel).toBe('set the opacity')
+      shared.getState().undo()
+      expect(shared.getState().images[0]?.opacity).toBe(100)
+      shared.getState().redo()
+      expect(shared.getState().images[0]?.opacity).toBe(30)
+    })
+
+    it('refuses an unknown id and a value that is no number, says so, and changes nothing', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+
+      expect(shared.getState().previewImageOpacity('zz', 40)).toBe(false)
+      expect(shared.getState().previewImageOpacity('a', Number.NaN)).toBe(false)
+      expect(shared.getState().images[0]?.opacity).toBe(100)
+      expect(error).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('restoring the images a map was left with', () => {
+    const RESTORE: HistoryStep = { kind: 'restore-images', label: 'reopen the images' }
+
+    it('makes them the origin of a line still at its origin: an undo never takes them off', () => {
+      const shared = store()
+      shared.getState().restoreImages([image('a'), image('b')], RESTORE)
+
+      expect(ids(shared)).toEqual(['a', 'b'])
+      expect(shared.getState().canUndo).toBe(false)
+      shared.getState().commit(MOVE)
+      shared.getState().undo()
+      expect(ids(shared)).toEqual(['a', 'b'])
+    })
+
+    it('keeps the label the origin had', () => {
+      const shared = store()
+      const origin = shared.getState().rows[0]?.label
+      shared.getState().restoreImages([image('a')], RESTORE)
+
+      expect(shared.getState().rows[0]?.label).toBe(origin)
+    })
+
+    it('lays them as one step when the author has already begun', () => {
+      const shared = store()
+      shared.getState().commit(MOVE)
+      shared.getState().restoreImages([image('a')], RESTORE)
+
+      expect(ids(shared)).toEqual(['a'])
+      expect(shared.getState().undoLabel).toBe('reopen the images')
+      shared.getState().undo()
+      expect(ids(shared)).toEqual([])
+    })
+
+    it('keeps an image laid while the others were being read, after them, and undoes only the restore', () => {
+      const shared = store()
+      shared.getState().addImage(image('x'), ADD)
+      shared.getState().restoreImages([image('a'), image('b')], RESTORE)
+
+      expect(ids(shared)).toEqual(['a', 'b', 'x'])
+      shared.getState().undo()
+      expect(ids(shared)).toEqual(['x'])
+    })
+
+    it('does not lay twice an image the restore brings under the id of one already laid', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      shared.getState().restoreImages([image('a'), image('b')], RESTORE)
+
+      expect(ids(shared)).toEqual(['a', 'b'])
+    })
+
+    it('does nothing for no image', () => {
+      const shared = store()
+      const version = shared.getState().version
+      shared.getState().restoreImages([], RESTORE)
+
+      expect(shared.getState().version).toBe(version)
+    })
+  })
+
   describe('managed errors', () => {
     it('refuses an id already in use, says so, and records nothing', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)

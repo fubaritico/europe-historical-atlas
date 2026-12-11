@@ -4,7 +4,9 @@ import {
   DEFAULT_IMAGE_OPACITY,
   clampImageOpacity,
   imageAffine,
+  imageIdAt,
   placeReferenceImage,
+  withImageOpacity,
 } from './referenceImage'
 
 import type { ImagePoint } from './referenceImage'
@@ -87,6 +89,70 @@ describe('reference image', () => {
 
     it('answers null for a value that is not a number', () => {
       expect(clampImageOpacity(Number.NaN)).toBeNull()
+    })
+  })
+
+  describe('withImageOpacity', () => {
+    const a = placeReferenceImage('a', 'a.png', { width: 10, height: 10 }, [0, 0], 1)
+    const b = placeReferenceImage('b', 'b.png', { width: 10, height: 10 }, [0, 0], 1)
+
+    it('changes one image and keeps the others as they are', () => {
+      const next = withImageOpacity([a, b], 'a', 40)
+      expect(next?.map((image) => image.opacity)).toEqual([40, 100])
+      expect(next?.[1]).toBe(b)
+    })
+
+    it('brings an opacity into 0–100', () => {
+      expect(withImageOpacity([a], 'a', 250)?.[0]?.opacity).toBe(100)
+    })
+
+    it('answers null for an id nobody holds', () => {
+      expect(withImageOpacity([a], 'zz', 40)).toBeNull()
+    })
+
+    it('answers null for an opacity that is not a number', () => {
+      expect(withImageOpacity([a], 'a', Number.NaN)).toBeNull()
+    })
+
+    it('does not touch the list it was given', () => {
+      withImageOpacity([a], 'a', 10)
+      expect(a.opacity).toBe(100)
+    })
+  })
+
+  describe('imageIdAt', () => {
+    const under = placeReferenceImage('under', 'u.png', { width: 100, height: 100 }, [50, 50], 1)
+    const over = placeReferenceImage('over', 'o.png', { width: 40, height: 40 }, [50, 50], 1)
+
+    it('answers the image whose corners enclose the point', () => {
+      expect(imageIdAt([under], [10, 10])).toBe('under')
+    })
+
+    it('answers the one laid over the others when several enclose it', () => {
+      expect(imageIdAt([under, over], [50, 50])).toBe('over')
+      expect(imageIdAt([under, over], [5, 5])).toBe('under')
+    })
+
+    it('answers null off every image', () => {
+      expect(imageIdAt([under, over], [500, 500])).toBeNull()
+    })
+
+    it('answers null with no image', () => {
+      expect(imageIdAt([], [1, 1])).toBeNull()
+    })
+
+    it('follows a turned image, not its bounding box', () => {
+      const diamond = {
+        ...under,
+        corners: [
+          [50, 0],
+          [100, 50],
+          [50, 100],
+          [0, 50],
+        ] as const,
+      }
+      expect(imageIdAt([diamond], [50, 50])).toBe('under')
+      expect(imageIdAt([diamond], [5, 5])).toBeNull()
     })
   })
 })

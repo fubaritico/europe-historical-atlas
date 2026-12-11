@@ -39,5 +39,8 @@
   "sessionBroken": "La session n’a pas pu être lue : le serveur du Cartographe a envoyé une réponse illisible. C’est un défaut du Cartographe ; le détail est dans la console.",
   "imageUnreadable": "« {name} » n’a pas pu être ouverte comme image (détail dans la console)",
   "imageNoView": "l’image n’est pas posée : la carte n’est pas encore affichée, rien ne montre où la mettre",
-  "imageStep": "ouvrir l’image {name}"
+  "imageStep": "ouvrir l’image {name}",
+  "imageNotKept": "les images de la carte n’ont pas pu être gardées pour la prochaine ouverture (détail dans la console)",
+  "imageNotRestored": "la carte garde des images qui n’ont pas pu être rouvertes, dont « {name} » : elles ne seront pas modifiées sur le disque cette fois (détail dans la console)",
+  "imageRestoreStep": "rouvrir les images de la carte"
 }

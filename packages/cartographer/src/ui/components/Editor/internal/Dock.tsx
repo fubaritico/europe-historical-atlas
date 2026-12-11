@@ -13,7 +13,7 @@ import type { PanelId } from '../../../../state/panelsSlice'
 import type { DockGeometry, DropTarget } from '../../PanelFrame'
 
 /**
- * The panels — `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}` — docked in the right column in the order
+ * The panels — `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}`, `{Images}` — docked in the right column in the order
  * the author left them, or floating over the window (CARTO-342). Each is in a frame that moves and resizes it; the
  * column holds the insertion line a dragged panel docks at, and its left edge widens or narrows it.
  * @param props - what the panels need
@@ -23,6 +23,7 @@ import type { DockGeometry, DropTarget } from '../../PanelFrame'
 export function Dock({ store, ...deps }: PanelDeps) {
   // Store
   const layout = store((state) => state.panelLayout)
+  const imageMode = store((state) => state.imageMode)
 
   // Store actions
   const floatPanel = store((state) => state.floatPanel)
@@ -44,6 +45,7 @@ export function Dock({ store, ...deps }: PanelDeps) {
       key={id}
       id={id}
       place={place}
+      inert={imageMode && id !== 'images'}
       geometry={geometry}
       insertLine={line}
       onDrop={handleDrop}

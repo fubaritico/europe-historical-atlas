@@ -23,11 +23,18 @@ export interface ReferenceImageDesk {
    */
   get: (id: string) => CanvasImageSource | null
   /**
-   * Keep the pixels of an image, replacing any held under that id.
+   * Keep the pixels of an image, replacing any held under that id — and the file they were decoded from, when it is given.
    * @param id - the image's id
    * @param source - the decoded file
+   * @param file - the file itself, as it was opened
    */
-  set: (id: string, source: CanvasImageSource) => void
+  set: (id: string, source: CanvasImageSource, file?: Blob) => void
+  /**
+   * The file an image was opened from, to keep it beside the map (CARTO-697).
+   * @param id - the image's id
+   * @returns the file, or `null` when none is held under that id
+   */
+  fileOf: (id: string) => Blob | null
   /**
    * Let go of an image's pixels, freeing a bitmap's memory. An id nobody holds is ignored: the store says that case.
    * @param id - the image's id
@@ -63,10 +70,12 @@ function isClosable(source: CanvasImageSource): source is CanvasImageSource & Cl
 
 /**
  * Remove an id and free its pixels.
- * @param held - the table
+ * @param held - the pixels
+ * @param files - the files they were decoded from
  * @param id - the image's id
  */
-function forget(held: Map<string, CanvasImageSource>, id: string): void {
+function forget(held: Map<string, CanvasImageSource>, files: Map<string, Blob>, id: string): void {
+  files.delete(id)
   const source = held.get(id)
   if (source === undefined) return
   if (isClosable(source)) source.close()
@@ -79,15 +88,18 @@ function forget(held: Map<string, CanvasImageSource>, id: string): void {
  */
 export function createReferenceImageDesk(): ReferenceImageDesk {
   const held = new Map<string, CanvasImageSource>()
+  const files = new Map<string, Blob>()
   let answer: (() => ImagePoint | null) | null = null
   return {
     get: (id) => held.get(id) ?? null,
-    set: (id, source) => {
-      if (held.get(id) !== source) forget(held, id)
+    set: (id, source, file) => {
+      if (held.get(id) !== source) forget(held, files, id)
       held.set(id, source)
+      if (file !== undefined) files.set(id, file)
     },
+    fileOf: (id) => files.get(id) ?? null,
     delete: (id) => {
-      forget(held, id)
+      forget(held, files, id)
     },
     registerCentre: (next) => {
       answer = next

@@ -107,6 +107,9 @@ function drag(title: string, from: [number, number], to: [number, number]): void
   })
 }
 
+const inert = (title: string) =>
+  screen.getByRole('heading', { name: title }).closest('.panel-frame')?.hasAttribute('inert')
+
 // The dev, 2026-11-02: "draggable, resizable, magnetised to the right column, like in Illustrator".
 describe('Dock', () => {
   describe('happy path', () => {
@@ -131,8 +134,42 @@ describe('Dock', () => {
         'line',
         'overrides',
         'layers',
+        'images',
       ])
       expect(document.querySelector<HTMLElement>('.dock-insert')?.hidden).toBe(true)
+    })
+  })
+
+  // CARTO-697: the images' mode sets the drawing's panels aside — the frame itself is inert, a wrapper around the panel
+  // having broken `.panel-frame > .panel` (the panels then overflowed one another).
+  describe('the images’ mode', () => {
+    it('sets every panel but {Images} aside, each frame inert', () => {
+      const store = mount()
+      act(() => {
+        store.getState().setImageMode(true)
+      })
+      expect([inert('Cities'), inert('Layers'), inert('Images')]).toEqual([true, true, false])
+    })
+
+    it('wakes the panels when the mode is left', () => {
+      const store = mount()
+      act(() => {
+        store.getState().setImageMode(true)
+      })
+      act(() => {
+        store.getState().setImageMode(false)
+      })
+
+      expect(document.querySelectorAll('.panel-frame[inert]')).toHaveLength(0)
+    })
+
+    it('keeps every panel a direct child of its frame, where the stylesheet looks for it', () => {
+      const store = mount()
+      act(() => {
+        store.getState().setImageMode(true)
+      })
+
+      expect(document.querySelectorAll('.panel-frame > .panel')).toHaveLength(6)
     })
   })
 
@@ -155,6 +192,7 @@ describe('Dock', () => {
         'line',
         'overrides',
         'cities',
+        'images',
       ])
     })
 

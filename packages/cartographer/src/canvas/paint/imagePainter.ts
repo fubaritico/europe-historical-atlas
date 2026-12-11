@@ -7,6 +7,20 @@
 
 /** The part of the 2D context the images need. */
 export interface ImageCanvas {
+  /** Start a new path. */
+  beginPath: () => void
+  /** Move the pen without drawing. */
+  moveTo: (x: number, y: number) => void
+  /** Draw to a point. */
+  lineTo: (x: number, y: number) => void
+  /** Join the path back to its start. */
+  closePath: () => void
+  /** Stroke the current path. */
+  stroke: () => void
+  /** The current stroke colour. */
+  strokeStyle: string | CanvasGradient | CanvasPattern
+  /** The current stroke width. */
+  lineWidth: number
   /** Replace the transform. */
   setTransform: (a: number, b: number, c: number, d: number, e: number, f: number) => void
   /** Lay an image in a rectangle. */
@@ -29,16 +43,31 @@ export interface ImageOnScreen {
   affine: readonly [number, number, number, number, number, number]
   /** How opaque, 0 to 1. */
   alpha: number
+  /** The four corners on screen, to outline the image selected; `null` for an image not selected. */
+  frame: readonly (readonly [number, number])[] | null
+}
+
+/** How the selected image's frame is drawn. */
+export interface FrameStyle {
+  /** The colour of its line. */
+  stroke: string
+  /** Its width, in screen pixels. */
+  width: number
 }
 
 /**
- * Lay the images, back to front, each under its own transform and opacity. The context's state is saved and restored
- * around each one, so what follows is drawn as before.
+ * Lay the images, back to front, each under its own transform and opacity; the selected one is then outlined, at full
+ * strength, over them all. The context's state is saved and restored around each one, so what follows is drawn as before.
  * @param ctx - the context to draw into
  * @param images - the images, back to front
+ * @param frame - how the selected image's frame is drawn
  * @returns nothing
  */
-export function paintImages(ctx: ImageCanvas, images: readonly ImageOnScreen[]): void {
+export function paintImages(
+  ctx: ImageCanvas,
+  images: readonly ImageOnScreen[],
+  frame: FrameStyle
+): void {
   for (const { image, natural, affine, alpha } of images) {
     ctx.save()
     ctx.setTransform(...affine)
@@ -46,4 +75,20 @@ export function paintImages(ctx: ImageCanvas, images: readonly ImageOnScreen[]):
     ctx.drawImage(image, 0, 0, natural.width, natural.height)
     ctx.restore()
   }
+  const framed = images.filter(({ frame: corners }) => corners !== null)
+  if (framed.length === 0) return
+  ctx.save()
+  ctx.strokeStyle = frame.stroke
+  ctx.lineWidth = frame.width
+  for (const { frame: corners } of framed) {
+    if (corners === null) continue
+    ctx.beginPath()
+    corners.forEach(([x, y], index) => {
+      if (index === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    })
+    ctx.closePath()
+    ctx.stroke()
+  }
+  ctx.restore()
 }

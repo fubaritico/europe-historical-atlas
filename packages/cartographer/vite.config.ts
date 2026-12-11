@@ -18,6 +18,7 @@ import svgr from 'vite-plugin-svgr'
 
 import { YEAR_BAKE_ROUTE } from './src/devServer/bakeRoute.ts'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './src/devServer/cmsRoutes.ts'
+import { REFERENCE_IMAGES_ROUTE } from './src/devServer/referenceImagesRoute.ts'
 import { REFUSAL_EVENT } from './src/devServer/refusalJournalRoute.ts'
 import { isRefusalEntry, refusalLine } from './src/devServer/refusalLine.ts'
 import { createYearsFolderOnDisk } from './src/devServer/yearsOnDisk.ts'
@@ -31,6 +32,7 @@ import type { BodyStream } from './src/devServer/httpEndpoint.ts'
 import type { YearFolder } from './src/devServer/diskFolder.ts'
 import type * as CmsSessionModule from './src/devServer/cmsSession.ts'
 import type * as CmsSessionEndpoint from './src/devServer/cmsSessionEndpoint.ts'
+import type * as ReferenceImagesEndpoint from './src/devServer/referenceImagesEndpoint.ts'
 import type * as CmsTerritoryEndpoint from './src/devServer/cmsTerritoryEndpoint.ts'
 import type * as CmsTerritoriesModule from './src/devServer/cmsTerritories.ts'
 import type * as YearWriteEndpoint from './src/devServer/yearWriteEndpoint.ts'
@@ -46,6 +48,15 @@ const YEARS_DIR = fileURLToPath(new URL('../atlas/public/years/', import.meta.ur
  */
 const REFUSAL_JOURNAL = fileURLToPath(
   new URL('../../files/cartographer-refusals.log', import.meta.url)
+)
+
+/**
+ * Where the reference images of a map are kept (CARTO-697): beside the maps, never inside the atlas's `public/` — which
+ * the atlas serves and the site publishes — but in the repository's `files/`, which git ignores. A plate is rarely the
+ * dev's to publish.
+ */
+const REFERENCE_IMAGES_DIR = fileURLToPath(
+  new URL('../../files/reference-images/', import.meta.url)
 )
 
 /** The repository's root, where the workspace's commands are run from. */
@@ -76,6 +87,9 @@ const disk = {
 
 /** The years folder on the real disk. */
 const yearsOnDisk: YearFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
+
+/** The reference images' folder on the real disk — the same adapter, another root. */
+const referenceImagesOnDisk: YearFolder = createYearsFolderOnDisk(REFERENCE_IMAGES_DIR, disk)
 
 /** The endpoints' modules, as `ssrLoadModule` hands them back. */
 type YearEndpointModule = typeof YearWriteEndpoint
@@ -151,6 +165,39 @@ function saveYearsFromTheEditor(): Plugin {
     apply: 'serve',
     configureServer(server) {
       mountEndpoint(server, YEAR_WRITE_ROUTE, loadYearWriteMiddleware, 'save')
+    },
+  }
+}
+
+/**
+ * Build the reference images' middleware (CARTO-697).
+ * @param server - the dev server
+ * @returns the endpoint's middleware, built on the real disk
+ */
+async function loadReferenceImagesMiddleware(server: ViteDevServer): Promise<Middleware> {
+  const endpoint = (await server.ssrLoadModule(
+    '/src/devServer/referenceImagesEndpoint.ts'
+  )) as typeof ReferenceImagesEndpoint
+  return endpoint.createReferenceImagesMiddleware(referenceImagesOnDisk)
+}
+
+/**
+ * The plates a map is traced from, kept between two visits (CARTO-697): `/__images/<map>` keeps and gives back each
+ * image and a manifest, in `files/reference-images/<map>/` — out of the repository. `apply: 'serve'`: the built site has
+ * no server to keep them with.
+ * @returns the plugin
+ */
+function keepReferenceImages(): Plugin {
+  return {
+    name: 'cartographer-reference-images',
+    apply: 'serve',
+    configureServer(server) {
+      mountEndpoint(
+        server,
+        REFERENCE_IMAGES_ROUTE,
+        loadReferenceImagesMiddleware,
+        'reference images'
+      )
     },
   }
 }
@@ -377,6 +424,7 @@ export default defineConfig({
     svgr(),
     saveYearsFromTheEditor(),
     generateTheTexture(),
+    keepReferenceImages(),
     refusalJournalPlugin(),
     signInWithTheCms(),
     addTerritoriesToTheCms(),

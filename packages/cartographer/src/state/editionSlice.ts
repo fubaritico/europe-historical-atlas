@@ -23,10 +23,14 @@ import { createHistory } from '@europe-historical-atlas/core/editor/history'
 import { isRetraceRefusal, retraceStretch } from '@europe-historical-atlas/core/editor/retrace'
 import { restack, restackBeside } from '@europe-historical-atlas/core/editor/stacking'
 
+import { editionCopier } from './edition'
+import { imageActions } from './imageActions'
 import { outlineActions } from './outlineActions'
 import { pasteActions } from './pasteActions'
 import { scriptedActions } from './scriptedActions'
 
+import type { Edition } from './edition'
+import type { ImageActions } from './imageActions'
 import type { OutlineActions } from './outlineActions'
 import type { PasteActions } from './pasteActions'
 import type { ScriptedActions } from './scriptedActions'
@@ -52,29 +56,6 @@ import type { ReferenceImage } from '@europe-historical-atlas/core/editor/refere
 import type { RetraceDone, RetraceRefusal } from '@europe-historical-atlas/core/editor/retrace'
 import type { StackingMove, StackingSide } from '@europe-historical-atlas/core/editor/stacking'
 import type { StateCreator } from 'zustand'
-
-/**
- * What one step of the undo line holds: the document, and the reference images laid over it (CARTO-697, the dev:
- * placing an image is a gesture to undo). **The images are facts, replaced and never mutated**, so a step shares the
- * array of its neighbour instead of copying it; their pixels are not here (`canvas/referenceImageDesk`).
- */
-export interface Edition {
-  /** The document, mutated in place by the gestures. */
-  document: YearDocument
-  /** The images, back to front. */
-  images: readonly ReferenceImage[]
-}
-
-/**
- * The line's copier: the document through the injected one, the images shared.
- * @param clone - the document's copier
- * @returns the copier of an edition
- */
-export function editionCopier(
-  clone: (document: YearDocument) => YearDocument
-): (edition: Edition) => Edition {
-  return (edition) => ({ document: clone(edition.document), images: edition.images })
-}
 
 /**
  * What is being edited, and how to go back: the document, the undo line read flat, and a counter.
@@ -140,21 +121,8 @@ export interface EditionState {
  * {@link EditionActions.drawOutline}, {@link EditionActions.moveAnchors} — so no caller can do the first half
  * and forget the commit.
  */
-export interface EditionActions extends OutlineActions, PasteActions, ScriptedActions {
-  /**
-   * Lay a reference image over the map, as one undoable step (CARTO-697). An id already in use is refused and said.
-   * @param image - the image, placed
-   * @param step - how `{History}` and `[↶ Undo]` name the gesture
-   * @returns `false` when the id is taken, and nothing happened
-   */
-  addImage: (image: ReferenceImage, step: HistoryStep) => boolean
-  /**
-   * Take a reference image off the map, as one undoable step. An id nobody holds is refused and said.
-   * @param id - the image's id
-   * @param step - how the gesture is named
-   * @returns `false` when no image has that id, and nothing happened
-   */
-  removeImage: (id: string, step: HistoryStep) => boolean
+export interface EditionActions
+  extends OutlineActions, PasteActions, ScriptedActions, ImageActions {
   /** Record a finished gesture. One gesture is one step — never one per pointer move. */
   commit: (step: HistoryStep) => void
   /**
@@ -647,51 +615,6 @@ function weldActions(
 }
 
 /**
- * The reference images' two gestures, each one step of the line (CARTO-697): lay one, take one off. A step keeps the
- * document as it stood and the new list of images.
- * @param line - the undo line
- * @param publish - hand the edition to the store
- * @param current - read the working edition
- * @returns `addImage` and `removeImage`
- */
-function imageActions(
-  line: History<Edition>,
-  publish: (edition: Edition) => void,
-  current: () => Edition
-): Pick<EditionActions, 'addImage' | 'removeImage'> {
-  const recordImages = (images: readonly ReferenceImage[], step: HistoryStep): void => {
-    const next: Edition = { document: current().document, images }
-    line.commit(step, next)
-    publish(next)
-  }
-  return {
-    addImage: (image, step): boolean => {
-      const { images } = current()
-      if (images.some((held) => held.id === image.id)) {
-        console.error(
-          `[Cartographer] the image id ${image.id} is already in use; "${image.name}" not added.`
-        )
-        return false
-      }
-      recordImages([...images, image], step)
-      return true
-    },
-    removeImage: (id, step): boolean => {
-      const { images } = current()
-      if (!images.some((held) => held.id === id)) {
-        console.error(`[Cartographer] no image has the id ${id}; nothing removed.`)
-        return false
-      }
-      recordImages(
-        images.filter((held) => held.id !== id),
-        step
-      )
-      return true
-    },
-  }
-}
-
-/**
  * Open the edition on another document: the line starts over, and no image is laid yet.
  * @param line - the undo line
  * @param publish - hand the edition to the store
@@ -718,16 +641,20 @@ function openOn(
  * against a stub line and a recording publisher, with no store and no React.
  *
  * **Every action publishes**, including the ones that leave the document alone (`commit`, `mark`,
- * `dropMarker`): they change what the line *reads as*, and nothing else would tell a selector so.
+ * `dropMarker`): they change what the line *reads as*, and nothing else would tell a selector so. **One does not bump
+ * the version**: `previewImageOpacity` hands the images alone through `publishImages` — a slider's preview, recorded by
+ * its caller at the end of the gesture — so a selector on `version` alone does not see it; one on `images` does.
  * @param line - the undo line to drive
  * @param publish - hand a working document to the store, bumping the version
  * @param current - read the working document back
+ * @param publishImages - hand a new list of images to the store without bumping the version (a preview)
  * @returns the actions, bound to that line
  */
 export function editionActions(
   line: History<Edition>,
   publish: (edition: Edition) => void,
-  current: () => Edition
+  current: () => Edition,
+  publishImages: (images: readonly ReferenceImage[]) => void
 ): EditionActions {
   const record = recorder(line, publish, current)
   return {
@@ -745,7 +672,7 @@ export function editionActions(
     ...stackingActions(record),
     ...anchorActions(record),
     ...weldActions(record),
-    ...imageActions(line, publish, current),
+    ...imageActions(line, publish, current, publishImages),
     undo: (): void => {
       const back = line.undo()
       if (back !== null) publish(back)
@@ -821,7 +748,10 @@ export const createEditionSlice =
         (edition: Edition): void => {
           set(snapshot(line, edition, get().version + 1))
         },
-        (): Edition => ({ document: get().document, images: get().images })
+        (): Edition => ({ document: get().document, images: get().images }),
+        (images): void => {
+          set({ images })
+        }
       ),
     }
   }
