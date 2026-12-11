@@ -66,6 +66,11 @@ const USES: Record<SourceLicence, TraceUse> = {
   cc0: 'tracing',
   'cc-by': 'tracing',
   'cc-by-sa': 'tracing',
+  // CMS-701: a map under NC or ND is read, never traced — the year would carry its restriction
+  'cc-by-nc': 'reference',
+  'cc-by-nc-sa': 'reference',
+  'cc-by-nd': 'reference',
+  'cc-by-nc-nd': 'reference',
   'all-rights-reserved': 'reference',
 }
 

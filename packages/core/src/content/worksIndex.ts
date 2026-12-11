@@ -27,7 +27,7 @@ export type WorkSection =
   | 'primary'
   /** The scholars' works and the historians' atlases. */
   | 'scholarly'
-  /** The encyclopaedias and the collaborative databases, last. */
+  /** The encyclopaedias, the collaborative databases and the maps on their own (CMS-701), last. */
   | 'tertiary'
   /** A source the contribution has not filed under a kind yet — said as such, never guessed. */
   | 'unfiled'
@@ -80,6 +80,8 @@ const SECTIONS: Record<SourceKind, WorkSection> = {
   'historian-atlas': 'scholarly',
   encyclopaedia: 'tertiary',
   'crowd-database': 'tertiary',
+  // CMS-701: a map on its own, most often redrawn from an atlas
+  map: 'tertiary',
 }
 
 /**
