@@ -869,7 +869,10 @@ describe('projectedImages', () => {
       const [shown] = projectedImages([image], { get: () => plate }, view, 'a')
 
       expect(shown?.frame).toHaveLength(4)
-      expect(shown?.handles).toEqual(shown?.frame)
+      // Eight handles: the four corners, then the middle of the top, right, bottom and left sides.
+      expect(shown?.handles).toHaveLength(8)
+      expect(shown?.handles?.slice(0, 4)).toEqual(shown?.frame)
+      expect(shown?.handles?.[4]).toEqual([125, 47])
       expect(projectedImages([image], { get: () => plate }, view, null)[0]?.handles).toBeNull()
     })
   })

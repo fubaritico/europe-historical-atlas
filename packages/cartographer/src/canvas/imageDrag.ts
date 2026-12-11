@@ -2,9 +2,10 @@ import type { ImageCorners, ImagePoint } from '@europe-historical-atlas/core/edi
 
 /**
  * What the pointer does to the image it holds (EHA-699): carry it whole, scale it by a corner keeping its proportions,
- * reshape it by a corner freely (a perspective), or turn it about its centre.
+ * stretch its width or its height by the middle of a side, reshape it by a corner freely (a perspective), or turn it about
+ * its centre.
  */
-export type ImageDragKind = 'move' | 'scale' | 'reshape' | 'rotate'
+export type ImageDragKind = 'move' | 'scale' | 'stretch' | 'reshape' | 'rotate'
 
 /**
  * A drag of a reference image while the images are edited (EHA-699): what the pointer holds from its press to its
@@ -18,8 +19,8 @@ export interface ImageDrag {
   name: string
   /** What the drag does. */
   kind: ImageDragKind
-  /** The corner held, 0 to 3, for a scale, a reshape and a turn; `null` when the whole image is carried. */
-  corner: number | null
+  /** The handle held — a corner, or an edge for a stretch, 0 to 3; `null` when the whole image is carried. */
+  handle: number | null
   /** Where the press began, in backdrop pixels. */
   from: ImagePoint
   /** The image's corners at the press, which the drag measures from. */

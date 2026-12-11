@@ -76,5 +76,6 @@
   "stepImageCorner": "remodeler l’image {name}",
   "imageCornerRefused": "Un coin ne peut pas passer les autres : l’image reste comme elle était.",
   "stepImageScale": "redimensionner l’image {name}",
-  "stepImageRotate": "faire pivoter l’image {name}"
+  "stepImageRotate": "faire pivoter l’image {name}",
+  "stepImageStretch": "étirer l’image {name}"
 }

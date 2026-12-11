@@ -1,4 +1,4 @@
-import { centreOf } from '@europe-historical-atlas/core/editor/imageTransform'
+import { centreOf, edgeMiddle } from '@europe-historical-atlas/core/editor/imageTransform'
 
 import arrowHandleUrl from '../../cursors/arrow-handle.svg'
 import arrowUrl from '../../cursors/arrow.svg'
@@ -189,25 +189,41 @@ export function cursorCss(name: CursorName | typeof REFUSED): string {
 }
 
 /**
+ * Where a handle sits: a corner, or the middle of an edge for a stretch.
+ * @param kind - what the handle does
+ * @param corners - the four corners
+ * @param handle - the corner or the edge, 0 to 3
+ * @returns the point, or `undefined` for a handle that is not one of the four
+ */
+function handlePoint(
+  kind: ImageDragKind,
+  corners: ImageCorners,
+  handle: number
+): readonly [number, number] | undefined {
+  if (handle < 0 || handle > 3) return undefined
+  return kind === 'stretch' ? edgeMiddle(corners, handle) : corners[handle]
+}
+
+/**
  * The cursor over a reference image while the images are edited (EHA-699): what the pointer is about to do. A corner shows
  * the resize arrow **along the diagonal it lies on** — it follows the image when it is turned — and a free reshape (with
  * ‹alt›) the cross; just outside a corner the turn; over the body the move.
  * @param kind - what a press here would do
- * @param corner - the corner held, for a scale, a reshape and a turn
+ * @param handle - the handle held: a corner, or an edge for a stretch
  * @param corners - the image's four corners, in backdrop pixels
  * @returns the CSS value of the `cursor` property
  */
 export function imageCursorCss(
   kind: ImageDragKind,
-  corner: number | null,
+  handle: number | null,
   corners: ImageCorners
 ): string {
   if (kind === 'move') return 'move'
   if (kind === 'reshape') return 'crosshair'
   if (kind === 'rotate') return `url("${rotateUrl}") 16 16, grab`
-  const point = corner === null ? undefined : corners[corner]
+  const point = handle === null ? undefined : handlePoint(kind, corners, handle)
   if (point === undefined)
-    throw new Error('A scale of an image is held by one of its four corners.')
+    throw new Error('A resize of an image is held by one of its four corners or sides.')
   const [cx, cy] = centreOf(corners)
   const eighth = Math.round(Math.atan2(point[1] - cy, point[0] - cx) / (Math.PI / 4))
   switch (((eighth % 4) + 4) % 4) {

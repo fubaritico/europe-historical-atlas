@@ -5,10 +5,13 @@ import {
   centreOf,
   cornerAt,
   cornerMoved,
+  edgeAt,
+  edgeMiddle,
   movedCorners,
   proportionalCorners,
   rotatedCorners,
   scaledAbout,
+  stretchedCorners,
 } from './imageTransform'
 
 import type { ImageCorners } from './imageGeometry'
@@ -145,5 +148,57 @@ describe('rotatedCorners and angleBetween', () => {
   it('measures the turn the pointer made about a centre', () => {
     expect(angleBetween([0, 0], [10, 0], [0, 10])).toBeCloseTo(Math.PI / 2, 9)
     expect(angleBetween([0, 0], [10, 0], [10, 0])).toBe(0)
+  })
+})
+
+describe('the edges of the box', () => {
+  it('has the middle of each side, top, right, bottom, left', () => {
+    expect([0, 1, 2, 3].map((edge) => edgeMiddle(RECTANGLE, edge))).toEqual([
+      [50, 0],
+      [100, 25],
+      [50, 50],
+      [0, 25],
+    ])
+  })
+
+  it('finds the edge a point is on by its middle, and none away from every middle', () => {
+    expect(edgeAt(RECTANGLE, [52, 2], 8)).toBe(0)
+    expect(edgeAt(RECTANGLE, [98, 27], 8)).toBe(1)
+    expect(edgeAt(RECTANGLE, [20, 10], 8)).toBeNull()
+  })
+})
+
+describe('stretchedCorners', () => {
+  it('stretches the width alone from the right edge, the left edge staying', () => {
+    const next = stretchedCorners(RECTANGLE, 1, [200, 25])
+
+    expect(next).toEqual([
+      [0, 0],
+      [200, 0],
+      [200, 50],
+      [0, 50],
+    ])
+  })
+
+  it('stretches the height alone from the top edge, the bottom edge staying', () => {
+    const next = stretchedCorners(RECTANGLE, 0, [50, -50])
+
+    expect(next[0]).toEqual([0, -50])
+    expect(next[1]).toEqual([100, -50])
+    expect(next[2]).toEqual([100, 50])
+    expect(next[3]).toEqual([0, 50])
+  })
+
+  it('follows the pointer along the axis only, whatever it does across', () => {
+    const next = stretchedCorners(RECTANGLE, 1, [150, 400])
+
+    expect(next[1]).toEqual([150, 0])
+    expect(next[2]).toEqual([150, 50])
+  })
+
+  it('never takes the image down to nothing, the pointer past the opposite edge', () => {
+    const next = stretchedCorners(RECTANGLE, 1, [-500, 25])
+
+    expect(next[1][0] - next[0][0]).toBeCloseTo(100 * 0.02, 9)
   })
 })

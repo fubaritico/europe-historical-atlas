@@ -146,6 +146,37 @@ describe('dragging an image (EHA-699)', () => {
       expect(store.getState().undoLabel).toBe('stepImageCorner a.png')
     })
 
+    it('stretches the width alone from the middle of the right side, the height and the left side staying', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 100))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 300, 20))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().images[0]?.corners).toEqual([
+        [0, 0],
+        [150, 0],
+        [150, 100],
+        [0, 100],
+      ])
+      expect(store.getState().undoLabel).toBe('stepImageStretch a.png')
+    })
+
+    it('stretches the height alone from the middle of the top side', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 2))
+      imageModeTakes(it, 'pointermove', pointer('pointermove', 400, -100))
+      imageModeTakes(it, 'pointerup', new Event('pointerup'))
+
+      expect(store.getState().images[0]?.corners).toEqual([
+        [0, -50],
+        [100, -50],
+        [100, 100],
+        [0, 100],
+      ])
+    })
+
     it('turns the selected image about its centre from just outside a corner', () => {
       const { store, it } = inMode()
       store.getState().selectImage('a')
@@ -272,6 +303,11 @@ describe('the cursor over the images (EHA-699)', () => {
     expect(over(198, 198)).toBe('nwse-resize')
     expect(over(198, 2)).toBe('nesw-resize')
     expect(over(2, 198)).toBe('nesw-resize')
+  })
+
+  it('shows the arrow of its own axis over the middle of a side', () => {
+    expect(over(100, 2)).toBe('ns-resize')
+    expect(over(198, 100)).toBe('ew-resize')
   })
 
   it('shows the cross over a handle with ‹alt› held, which reshapes it', () => {
