@@ -81,6 +81,8 @@ export interface LiveCanvas {
   swallowedPress: boolean
   /** The reference image the pointer holds, or its corner, from the press to the release (EHA-699). */
   imageDrag: ImageDrag | null
+  /** The cursor over the images while they are edited — what a press here would do; `null` outside that mode (EHA-699). */
+  imageCursor: string | null
   /** The last value written to `style.cursor`, so an unchanged one costs no DOM write. */
   cursor: string
   /** Device pixels per screen pixel, as of the last resize — what the style is scaled by. */
@@ -389,22 +391,24 @@ export function showCursor(
 ): void {
   const state = it.deps.store.getState()
   const hasTarget = describeDrawingTarget(state.document, state.target) !== null
-  const css = cursorCss(
-    cursorFor({
-      tool: state.tool,
-      hasTarget,
-      tooFar,
-      panning: it.dragging && handInHand(it),
-      spaceHeld: it.spaceHeld,
-      closing: closingOffered(it),
-      overHandle: overHandle(it),
-      overStretch: inserting,
-      snapping: offer.kind === 'layer',
-      // Only read when it can change the cursor — nobody aimed at, or too far for anything but choosing
-      // a polity — so not tested on every move (QUAL-001).
-      overFill: (!hasTarget || tooFar) && overFill(it),
-    })
-  )
+  const css =
+    it.imageCursor ??
+    cursorCss(
+      cursorFor({
+        tool: state.tool,
+        hasTarget,
+        tooFar,
+        panning: it.dragging && handInHand(it),
+        spaceHeld: it.spaceHeld,
+        closing: closingOffered(it),
+        overHandle: overHandle(it),
+        overStretch: inserting,
+        snapping: offer.kind === 'layer',
+        // Only read when it can change the cursor — nobody aimed at, or too far for anything but choosing
+        // a polity — so not tested on every move (QUAL-001).
+        overFill: (!hasTarget || tooFar) && overFill(it),
+      })
+    )
   if (css === it.cursor) return
   it.cursor = css
   it.node.style.cursor = css

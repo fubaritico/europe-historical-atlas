@@ -606,6 +606,7 @@ function freshCanvas(
     spaceHeld: false,
     swallowedPress: false,
     imageDrag: null,
+    imageCursor: null,
     cursor: '',
     ratio: 1,
     size: { width: 0, height: 0 },

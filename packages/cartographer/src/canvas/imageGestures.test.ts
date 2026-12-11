@@ -32,6 +32,7 @@ function setup() {
     spaceHeld: false,
     swallowedPress: false,
     imageDrag: null,
+    imageCursor: null,
   } as unknown as LiveCanvas
   return { store, it }
 }
@@ -241,6 +242,67 @@ describe('dragging an image (EHA-699)', () => {
       expect(imageModeTakes(it, 'pointermove', pointer('pointermove', 920, 920))).toBe(false)
       expect(store.getState().images[0]?.corners[0]).toEqual([0, 0])
     })
+  })
+})
+
+/**
+ * The cursor the pointer would show over a screen point, the selected image 'a' laid on backdrop (0,0)–(100,100).
+ * @param x - from the canvas's left edge
+ * @param y - from its top edge
+ * @param init - the modifiers
+ * @param selected - whether the image is selected
+ * @returns the cursor, or `null` for the canvas's own
+ */
+function over(x: number, y: number, init: MouseEventInit = {}, selected = true) {
+  const { store, it } = setup()
+  store.getState().setImageMode(true)
+  if (selected) store.getState().selectImage('a')
+  imageModeTakes(it, 'pointermove', pointer('pointermove', x, y, init))
+  return it.imageCursor
+}
+
+describe('the cursor over the images (EHA-699)', () => {
+  it('shows the move cursor over the body of an image', () => {
+    expect(over(100, 100)).toBe('move')
+    expect(over(100, 100, {}, false)).toBe('move')
+  })
+
+  it('shows the resize arrow of the diagonal a handle lies on, top-left and bottom-right alike', () => {
+    expect(over(2, 2)).toBe('nwse-resize')
+    expect(over(198, 198)).toBe('nwse-resize')
+    expect(over(198, 2)).toBe('nesw-resize')
+    expect(over(2, 198)).toBe('nesw-resize')
+  })
+
+  it('shows the cross over a handle with ‹alt› held, which reshapes it', () => {
+    expect(over(198, 198, { altKey: true })).toBe('crosshair')
+  })
+
+  it('shows the turn just outside a corner of the selected image, and nothing from afar', () => {
+    expect(over(216, 216)).toMatch(/^url\(.*\) 16 16, grab$/)
+    expect(over(300, 300)).toBeNull()
+  })
+
+  it('shows no handle for an image that is not selected, nor the turn', () => {
+    expect(over(2, 2, {}, false)).toBe('move')
+    expect(over(216, 216, {}, false)).toBeNull()
+  })
+
+  it('keeps the cursor of the drag while it is held, the pointer wherever it goes', () => {
+    const { store, it } = setup()
+    store.getState().setImageMode(true)
+    store.getState().selectImage('a')
+    imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))
+    imageModeTakes(it, 'pointermove', pointer('pointermove', 400, 400))
+
+    expect(it.imageCursor).toBe('nwse-resize')
+  })
+
+  it('leaves the canvas’s own cursors alone outside the images’ mode', () => {
+    const { it } = setup()
+    imageModeTakes(it, 'pointermove', pointer('pointermove', 100, 100))
+
+    expect(it.imageCursor).toBeNull()
   })
 })
 

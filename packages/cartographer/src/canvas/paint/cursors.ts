@@ -1,3 +1,5 @@
+import { centreOf } from '@europe-historical-atlas/core/editor/imageTransform'
+
 import arrowHandleUrl from '../../cursors/arrow-handle.svg'
 import arrowUrl from '../../cursors/arrow.svg'
 import crossAddUrl from '../../cursors/cross-add.svg'
@@ -6,9 +8,12 @@ import crossSnapUrl from '../../cursors/cross-snap.svg'
 import crossUrl from '../../cursors/cross.svg'
 import handClosedUrl from '../../cursors/hand-closed.svg'
 import handOpenUrl from '../../cursors/hand-open.svg'
+import rotateUrl from '../../cursors/rotate.svg'
 import { isPenTool } from '../../state/toolSlice'
 
 import type { EditorTool } from '../../state/toolSlice'
+import type { ImageDragKind } from '../imageDrag'
+import type { ImageCorners } from '@europe-historical-atlas/core/editor/imageGeometry'
 
 /**
  * Which cursor the canvas shows, and the CSS that says so.
@@ -181,4 +186,38 @@ export function cursorCss(name: CursorName | typeof REFUSED): string {
   if (name === REFUSED) return REFUSED
   const [x, y] = HOT_SPOT[name]
   return `url("${IMAGE[name]}") ${String(x)} ${String(y)}, ${FALLBACK[name]}`
+}
+
+/**
+ * The cursor over a reference image while the images are edited (EHA-699): what the pointer is about to do. A corner shows
+ * the resize arrow **along the diagonal it lies on** — it follows the image when it is turned — and a free reshape (with
+ * ‹alt›) the cross; just outside a corner the turn; over the body the move.
+ * @param kind - what a press here would do
+ * @param corner - the corner held, for a scale, a reshape and a turn
+ * @param corners - the image's four corners, in backdrop pixels
+ * @returns the CSS value of the `cursor` property
+ */
+export function imageCursorCss(
+  kind: ImageDragKind,
+  corner: number | null,
+  corners: ImageCorners
+): string {
+  if (kind === 'move') return 'move'
+  if (kind === 'reshape') return 'crosshair'
+  if (kind === 'rotate') return `url("${rotateUrl}") 16 16, grab`
+  const point = corner === null ? undefined : corners[corner]
+  if (point === undefined)
+    throw new Error('A scale of an image is held by one of its four corners.')
+  const [cx, cy] = centreOf(corners)
+  const eighth = Math.round(Math.atan2(point[1] - cy, point[0] - cx) / (Math.PI / 4))
+  switch (((eighth % 4) + 4) % 4) {
+    case 0:
+      return 'ew-resize'
+    case 1:
+      return 'nwse-resize'
+    case 2:
+      return 'ns-resize'
+    default:
+      return 'nesw-resize'
+  }
 }
