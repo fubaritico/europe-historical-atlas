@@ -19,7 +19,7 @@ import { UNFRAMED } from '../viewport/viewport'
 import { FREE_POINT_PROVENANCE, editionActions, snapshot } from './editionSlice'
 import { createCartographerStore } from './store'
 
-import type { Edition } from './editionSlice'
+import type { Edition } from './edition'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import type { History, HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
@@ -403,7 +403,7 @@ describe('editionSlice', () => {
     it('publishes nothing when a jump it was told to make finds nothing', () => {
       const publish = vi.fn()
       const document = sharedBorderDocument()
-      const actions = editionActions(stubLine(), publish, () => ({ document, images: [] }))
+      const actions = editionActions(stubLine(), publish, () => ({ document, images: [] }), vi.fn())
 
       expect(() => {
         actions.goTo(3)

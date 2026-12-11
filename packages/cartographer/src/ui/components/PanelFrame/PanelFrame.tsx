@@ -58,6 +58,7 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
       data-panel={id}
       data-place={place.kind}
       data-sized={!floating && place.height !== null}
+      inert={props.inert === true}
       style={style}
       onPointerDown={gesture.onPointerDown}
       onPointerMove={gesture.onPointerMove}
@@ -66,13 +67,7 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
     >
       {children}
       {(floating ? FLOATING_HANDLES : DOCKED_HANDLES).map(({ edges, where }) => (
-        <ResizeHandle
-          key={where}
-          where={where}
-          edges={edges}
-
-          onDown={gesture.onResizeDown}
-        />
+        <ResizeHandle key={where} where={where} edges={edges} onDown={gesture.onResizeDown} />
       ))}
     </div>
   )

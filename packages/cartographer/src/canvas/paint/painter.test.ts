@@ -182,6 +182,7 @@ function scene(overrides: Partial<CanvasScene> = {}): CanvasScene {
   return {
     backdrop: null,
     images: [],
+    imageMode: false,
     rings: [],
     openRings: [],
     fills: [],
@@ -354,6 +355,7 @@ describe('painter', () => {
               natural: { width: 4, height: 2 },
               affine: [1, 0, 0, 1, 0, 0],
               alpha: 1,
+              frame: null,
             },
           ],
           fills: [{ rings: [triangle], colour: '#ff0000' }],
@@ -373,6 +375,51 @@ describe('painter', () => {
       expect(order.indexOf('setTransform')).toBeGreaterThan(order.lastIndexOf('stroke'))
       expect(order.indexOf('setTransform')).toBeGreaterThan(order.lastIndexOf('arc'))
       expect(fill?.globalCompositeOperation).toBe(STYLE.fillBlend)
+    })
+
+    // CARTO-697: while the images are edited the drawing is left unpainted, and the plates are worked on bare.
+    it('leaves the drawing unpainted while the images are edited, and paints the relief, the coast and the images', () => {
+      const { ctx, calls } = recordingContext()
+      const relief = {} as CanvasImageSource
+      const plate = {} as CanvasImageSource
+      const triangle = [
+        [0, 0],
+        [5, 0],
+        [5, 5],
+      ] as const
+
+      paintCanvas(
+        ctx,
+        SIZE,
+        scene({
+          imageMode: true,
+          backdrop: { image: relief, sea: null, rect: { x: 0, y: 0, width: 10, height: 10 } },
+          images: [
+            {
+              image: plate,
+              natural: { width: 4, height: 2 },
+              affine: [1, 0, 0, 1, 0, 0],
+              alpha: 1,
+              frame: null,
+            },
+          ],
+          fills: [{ rings: [triangle], colour: '#ff0000' }],
+          rings: [triangle],
+          anchors: [[1, 1]],
+          handles: [0],
+          vectors: withVectors().vectors,
+        }),
+        STYLE
+      )
+      const names = ops(calls)
+
+      expect(calls.filter((call) => call.op === 'drawImage').map((call) => call.args[0])).toEqual([
+        relief,
+        plate,
+      ])
+      expect(calls.some((call) => call.fillStyle === '#ff0000' && call.op === 'fill')).toBe(false)
+      expect(names).not.toContain('arc')
+      expect(names).toContain('stroke')
     })
 
     it('gives the sea back over the fills and the borders, so a colour stops on the coast', () => {

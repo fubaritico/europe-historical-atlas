@@ -39,5 +39,8 @@
   "sessionBroken": "The session could not be read: the Cartographer’s server sent an answer it cannot read. It is a defect of the Cartographer; the details are in the console.",
   "imageUnreadable": "\"{name}\" could not be opened as an image (details in the console)",
   "imageNoView": "the image was not laid: the map is not on screen yet, so there is nowhere to put it",
-  "imageStep": "open the image {name}"
+  "imageStep": "open the image {name}",
+  "imageNotKept": "the map's images could not be kept for the next opening (details in the console)",
+  "imageNotRestored": "the map keeps images that could not be reopened, \"{name}\" among them: they will not be changed on disk this time (details in the console)",
+  "imageRestoreStep": "reopen the map's images"
 }

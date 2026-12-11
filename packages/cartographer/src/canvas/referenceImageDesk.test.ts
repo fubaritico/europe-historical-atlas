@@ -72,6 +72,31 @@ describe('reference image desk', () => {
     })
   })
 
+  describe('the file an image comes from', () => {
+    it('keeps the file beside the pixels, for the map to keep it', () => {
+      const desk = createReferenceImageDesk()
+      const file = new File(['x'], 'plate.png')
+      desk.set('a', document.createElement('canvas'), file)
+
+      expect(desk.fileOf('a')).toBe(file)
+    })
+
+    it('answers null for an image set with no file', () => {
+      const desk = createReferenceImageDesk()
+      desk.set('a', document.createElement('canvas'))
+
+      expect(desk.fileOf('a')).toBeNull()
+    })
+
+    it('lets go of the file with the pixels', () => {
+      const desk = createReferenceImageDesk()
+      desk.set('a', document.createElement('canvas'), new File(['x'], 'p.png'))
+      desk.delete('a')
+
+      expect(desk.fileOf('a')).toBeNull()
+    })
+  })
+
   describe('managed errors', () => {
     it('answers null for an id nobody holds', () => {
       expect(createReferenceImageDesk().get('zz')).toBeNull()

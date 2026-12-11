@@ -14,7 +14,6 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 import { createHistoryRelay } from './canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from './canvas/paint/style'
-import { createReferenceImageDesk } from './canvas/referenceImageDesk'
 import { YEAR_BAKE_ROUTE } from './devServer/bakeRoute'
 import { CMS_SESSION_ROUTE, CMS_TERRITORY_ROUTE } from './devServer/cmsRoutes'
 import { REFUSAL_EVENT } from './devServer/refusalJournalRoute'
@@ -35,7 +34,6 @@ import { keepClipboard, keptClipboard } from './persistence/clipboardStorage'
 import { guardedStorage } from './persistence/guardedStorage'
 import { createMapGestures } from './persistence/mapGestures'
 import { routeNotices } from './persistence/noticeRouter'
-import { openImageGesture } from './persistence/openImage'
 import { createTabMapKeeper, keptOpenMap } from './persistence/openMapStorage'
 import { persistenceWords } from './persistence/persistenceWords'
 import { createQuestionRelay } from './persistence/questionRelay'
@@ -47,6 +45,7 @@ import { wantsSlowWrites, writesFetch } from './persistence/slowWrites'
 import { windowTimers } from './persistence/windowTimers'
 import { createDevServerYearArchive } from './persistence/yearArchive'
 import { createYearSession } from './persistence/yearSession'
+import { referenceImages } from './referenceImages'
 import { summariseClipboard } from './state/clipboardSlice'
 import { createHeldClipboard } from './state/heldClipboard'
 import { keepAuthorChoices } from './state/keepAuthorChoices'
@@ -77,6 +76,7 @@ import {
   heldSentence,
 } from './ui/utils/copySelection'
 import { createDialogueOpener } from './ui/utils/dialogueOpener'
+import { drawingCommands } from './ui/utils/drawingCommands'
 import { createMapNameStore } from './ui/utils/mapNameSource'
 import { pasteClipboard } from './ui/utils/pasteClipboard'
 import { listenForStackingKeys } from './ui/utils/stackingShortcut'
@@ -404,6 +404,9 @@ if (yearSession !== null) {
 const onMap = (command: string, run: (mapSession: YearSession) => void): (() => void) =>
   whenSignedIn(session, command, whenMapOpen(yearSession, command, run))
 
+/** The commands of the map open that act on the drawing: refused while the reference images are edited. */
+const onDrawing = drawingCommands(store, onMap)
+
 /** Save the map — ‹ctrl+S› anywhere, and the top bar's `[Save]`: one call, two triggers. */
 const handleSave = onMap('save', (mapSession) => {
   void mapSession.save()
@@ -472,7 +475,7 @@ const bake = bakeGesture(writeFetch, YEAR_BAKE_ROUTE, saveFirstQuestions.ask, no
 // Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected from before a sign-out would
 // otherwise be moved in the pile with nobody signed in
 listenForStackingKeys(document, (move) => {
-  onMap('stacking', () => {
+  onDrawing('stacking', () => {
     arrangeSelected(store.getState(), move, results.say, arrangeWords(localeStore.get()))
   })()
 })
@@ -512,19 +515,19 @@ const copyDeps = (mapSession: YearSession) => ({
 })
 
 /** Copy the points or the polity selected, kept in the tab for the next map (CARTO-345) — ‹cmd+C› and Édition › Copier. */
-const handleCopy = onMap('copy', (mapSession) => {
+const handleCopy = onDrawing('copy', (mapSession) => {
   copySelection(store.getState(), copyDeps(mapSession))
 })
 listenForCommand(document, 'copy', handleCopy)
 
 /** Copy the polity selected's sheet alone (the dev, 2026-11-05) — ‹shift+cmd+C› and « Copier la fiche ». */
-const handleCopySheet = onMap('copySheet', (mapSession) => {
+const handleCopySheet = onDrawing('copySheet', (mapSession) => {
   copySheetOfSelection(store.getState(), copyDeps(mapSession))
 })
 listenForCommand(document, 'copySheet', handleCopySheet)
 
 /** Paste what the clipboard holds — polities into this map, a stretch onto the polity selected — one step (CARTO-345). */
-const handlePaste = onMap('paste', () => {
+const handlePaste = onDrawing('paste', () => {
   pasteClipboard({
     ...store.getState(),
     content: clipboard.get(),
@@ -547,7 +550,7 @@ store.subscribe(
   (state) => state.copyAsked,
   (asked) => {
     if (asked === null) return
-    onMap('copy', (mapSession) => {
+    onDrawing('copy', (mapSession) => {
       store.getState().chooseTarget(asked.polity)
       answerCopyRequest(store.getState(), asked.what, copyDeps(mapSession))
     })()
@@ -566,7 +569,7 @@ store.subscribe(
  * ‹cmd+A› — Édition › Tout sélectionner (`open-outlines.md`): every point of the polity selected, the white arrow
  * taken. With none selected, the status bar says so.
  */
-const handleSelectAll = onMap('selectAll', () => {
+const handleSelectAll = onDrawing('selectAll', () => {
   const { target, askSelectAll } = store.getState()
   if (target === null) {
     console.warn('[Cartographer] select all refused: no polity selected.')
@@ -588,17 +591,8 @@ listenForCommand(document, 'saveAs', onMap('saveAs', saveAsPicker.open))
  */
 const history = createHistoryRelay()
 
-/**
- * The reference images' pixels, and where the canvas tells the middle of the screen (CARTO-697). Built here because
- * neither end owns the other: the canvas registers once the backdrop is baked, « Ouvrir une image… » asks.
- */
-const imageDesk = createReferenceImageDesk()
-
-/** Fichier › Ouvrir une image… — a plate from the disk, laid over the map (CARTO-697). */
-const handleOpenImage = onMap(
-  'openImage',
-  openImageGesture({ store, desk: imageDesk, page: document, report: notices, words: diskWords })
-)
+/** The reference images (CARTO-697): their desk, « Ouvrir une image… », and the keeping beside the map (`referenceImages.ts`). */
+const images = referenceImages({ store, mapName, report: notices, words: diskWords })
 
 /**
  * The zones to make fail on purpose, `?break=polities-panel` in the address, so a boundary's fallback can be seen
@@ -619,8 +613,8 @@ createRoot(container).render(
               onSaveAs={saveAsPicker.open}
               onSaveCopy={handleSaveCopy}
               onBakeTexture={onMap('bake', bake.run)}
-              onOpenImage={handleOpenImage}
-              imageDesk={imageDesk}
+              onOpenImage={onMap('openImage', images.open)}
+              imageDesk={images.desk}
               onNewMap={newMapPicker.open}
               onCloseMap={handleCloseMap}
               start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}

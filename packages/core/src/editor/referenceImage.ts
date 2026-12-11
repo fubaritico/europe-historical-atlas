@@ -110,3 +110,49 @@ export function clampImageOpacity(opacity: number): number | null {
   if (!Number.isFinite(opacity)) return null
   return Math.min(100, Math.max(0, opacity))
 }
+
+/**
+ * The list with one image's opacity changed.
+ * @param images - the images
+ * @param id - which one
+ * @param opacity - the new opacity, from 0 to 100
+ * @returns a new list, the others kept as they are; `null` when no image has that id or the opacity is not a number
+ */
+export function withImageOpacity(
+  images: readonly ReferenceImage[],
+  id: string,
+  opacity: number
+): readonly ReferenceImage[] | null {
+  const clamped = clampImageOpacity(opacity)
+  if (clamped === null || !images.some((held) => held.id === id)) return null
+  return images.map((held) => (held.id === id ? { ...held, opacity: clamped } : held))
+}
+
+/**
+ * The image under a point, the one laid over the others first.
+ * @param images - the images, back to front
+ * @param point - a point, in backdrop pixels
+ * @returns the id of the topmost image whose corners enclose the point, or `null`
+ */
+export function imageIdAt(images: readonly ReferenceImage[], point: ImagePoint): string | null {
+  for (const image of [...images].reverse()) {
+    if (insideCorners(image.corners, point)) return image.id
+  }
+  return null
+}
+
+/**
+ * Whether a point lies inside four corners, by the even-odd rule.
+ * @param corners - the four corners
+ * @param point - the point
+ * @returns `true` when inside
+ */
+function insideCorners(corners: ImageCorners, point: ImagePoint): boolean {
+  const [x, y] = point
+  let inside = false
+  corners.forEach(([xi, yi], i) => {
+    const [xj, yj] = corners[(i + corners.length - 1) % corners.length] ?? [xi, yi]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  })
+  return inside
+}

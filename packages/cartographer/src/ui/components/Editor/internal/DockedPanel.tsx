@@ -1,4 +1,5 @@
 import { CitiesPanel } from '../../CitiesPanel'
+import { ImagesPanel } from '../../ImagesPanel'
 import { LayersPanel } from '../../LayersPanel'
 import { LinePanel } from '../../LinePanel'
 import { OverridesPanel } from '../../OverridesPanel'
@@ -39,5 +40,7 @@ export function DockedPanel({ id, ...deps }: PanelDeps & { id: PanelId }) {
       return <LayersPanel store={deps.store} />
     case 'cities':
       return <CitiesPanel store={deps.store} colours={deps.colours} />
+    case 'images':
+      return <ImagesPanel store={deps.store} />
   }
 }

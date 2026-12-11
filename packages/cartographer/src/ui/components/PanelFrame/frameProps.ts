@@ -23,6 +23,11 @@ export interface PanelFrameProps {
   place:
     | { readonly kind: 'docked'; readonly height: number | null }
     | { readonly kind: 'floating'; readonly rect: PanelRect }
+  /**
+   * Whether the panel is set aside — no click, no focus, no key, no drag — and dimmed: the images' mode (CARTO-697). It is
+   * the frame that is inert, not a wrapper around the panel, so `.panel-frame > .panel` still holds.
+   */
+  inert?: boolean
   /** The column and the other docked panels, read when a drag begins. */
   geometry: (id: PanelId) => DockGeometry
   /** The column's insertion line, shown where a panel would dock. */

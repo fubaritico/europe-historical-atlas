@@ -58,6 +58,8 @@ function inputs(document: YearDocument, overrides: Partial<SceneInputs> = {}): S
     backdropImage: null,
     images: [],
     imageDesk: { get: () => null },
+    imageMode: false,
+    selectedImage: null,
     seaImage: null,
     vectorLayers: null,
     frame: FRAME,
@@ -800,7 +802,7 @@ describe('projectedImages', () => {
   const view: Viewport = { scale: 2, originX: 5, originY: 7 }
 
   it('carries each image’s pixels through the view, at its opacity', () => {
-    const [shown] = projectedImages([image], { get: () => plate }, view)
+    const [shown] = projectedImages([image], { get: () => plate }, view, null)
 
     expect(shown?.image).toBe(plate)
     expect(shown?.alpha).toBe(0.4)
@@ -809,7 +811,7 @@ describe('projectedImages', () => {
   })
 
   it('leaves out an image whose pixels are not held', () => {
-    expect(projectedImages([image], { get: () => null }, view)).toEqual([])
+    expect(projectedImages([image], { get: () => null }, view, null)).toEqual([])
   })
 
   it('keeps the order, back to front', () => {
@@ -818,7 +820,7 @@ describe('projectedImages', () => {
       ['a', {} as CanvasImageSource],
       ['b', {} as CanvasImageSource],
     ])
-    const shown = projectedImages([image, other], { get: (id) => held.get(id) ?? null }, view)
+    const shown = projectedImages([image, other], { get: (id) => held.get(id) ?? null }, view, null)
 
     expect(shown.map((each) => each.image)).toEqual([held.get('a'), held.get('b')])
   })

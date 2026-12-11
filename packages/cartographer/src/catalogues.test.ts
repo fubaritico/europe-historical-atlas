@@ -303,8 +303,8 @@ describe('the Cartographer catalogues', () => {
       // 32 with the panels' filter (CARTO-360); 33 with the sheet's paste (CARTO-345); 34 with the sign-in (CARTO-535);
       // 36 with the start screen and « Nouvelle carte » (CARTO-536); 38 with the map's tab and their list (CARTO-556);
       // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648); 41 with the line's
-      // style shared by {Line} and {Overrides}' dialog (CARTO-665).
-      expect(CATALOGUES.length).toBe(41)
+      // style shared by {Line} and {Overrides}' dialog (CARTO-665); 42 with {Images} (CARTO-697).
+      expect(CATALOGUES.length).toBe(42)
     })
   })
 

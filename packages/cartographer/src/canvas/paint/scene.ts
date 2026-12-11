@@ -89,6 +89,10 @@ export interface SceneInputs {
   images: readonly ReferenceImage[]
   /** The decoded pixels of those images, by id. */
   imageDesk: Pick<ReferenceImageDesk, 'get'>
+  /** Whether the images are being edited: the drawing is then left unpainted. */
+  imageMode: boolean
+  /** The image selected, by id, or `null`. */
+  selectedImage: string | null
   /** The baked terrain over the water only (CORE-421), or `null` while it is still being baked. */
   seaImage: CanvasImageSource | null
   /**
@@ -408,12 +412,14 @@ export function projectedHatches(
  * @param images - the images, in backdrop pixels, back to front
  * @param bitmaps - where their decoded pixels are
  * @param viewport - the view
+ * @param selected - the id of the image selected, whose frame is given, or `null`
  * @returns the images to paint, back to front
  */
 export function projectedImages(
   images: readonly ReferenceImage[],
   bitmaps: Pick<ReferenceImageDesk, 'get'>,
-  viewport: Viewport
+  viewport: Viewport,
+  selected: string | null
 ): ImageOnScreen[] {
   return images.flatMap((held) => {
     const image = bitmaps.get(held.id)
@@ -424,6 +430,10 @@ export function projectedImages(
         natural: held.natural,
         affine: imageAffine(held, (point) => backdropToScreen(viewport, point)),
         alpha: held.opacity / 100,
+        frame:
+          held.id === selected
+            ? held.corners.map((corner) => backdropToScreen(viewport, corner))
+            : null,
       },
     ]
   })
@@ -460,7 +470,8 @@ export function buildScene(document: YearDocument, inputs: SceneInputs): CanvasS
   const tribes = tribeIds(document.polities)
   return {
     backdrop: backdropOnScreen(inputs),
-    images: projectedImages(inputs.images, inputs.imageDesk, inputs.viewport),
+    imageMode: inputs.imageMode,
+    images: projectedImages(inputs.images, inputs.imageDesk, inputs.viewport, inputs.selectedImage),
     rings: projectedRings(document, anchors, 'closed'),
     openRings: projectedRings(document, anchors, 'open'),
     fills: projectedFills(document, anchors, inputs.colours, unfilled, {

@@ -30,6 +30,7 @@ function gestures(): EditorMenuGestures {
     onSaveCopy: vi.fn(),
     onBakeTexture: vi.fn(),
     onOpenImage: vi.fn(),
+    onToggleImageMode: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     onCopy: vi.fn(),
@@ -56,6 +57,7 @@ function menus(over: Partial<EditorMenuState> = {}, to = gestures()): MenuDefini
       canCopy: false,
       paste: { label: 'Coller', enabled: false },
       keepAutosaveCopies: false,
+      imageMode: false,
       ...over,
     },
     to,
@@ -131,6 +133,49 @@ describe('editorMenus', () => {
 
       expect(to.onNewMap).toHaveBeenCalledOnce()
       expect(to.onCloseMap).toHaveBeenCalledOnce()
+    })
+  })
+
+  // CARTO-697, the ticket: one entry of Édition changes the mode, and takes the name of the mode it goes to.
+  describe('the images’ mode (CARTO-697)', () => {
+    it('offers « Éditer les images chargées » while the map is edited, and runs the mode’s gesture', () => {
+      const to = gestures()
+      const entry = find(menus({}, to), 'toggleImageMode')
+      entry.onChoose()
+
+      expect([entry.label, entry.enabled, entry.keys]).toEqual([
+        'Éditer les images chargées',
+        true,
+        null,
+      ])
+      expect(to.onToggleImageMode).toHaveBeenCalledOnce()
+    })
+
+    it('offers « Éditer la carte » while the images are edited', () => {
+      expect(find(menus({ imageMode: true }), 'toggleImageMode').label).toBe('Éditer la carte')
+    })
+
+    it('greys what acts on the drawing while the images are edited, and keeps the history', () => {
+      const lit = {
+        canCopy: true,
+        selected: 'France',
+        undoLabel: 'a step',
+        redoLabel: 'a step',
+        paste: { label: 'Paste', enabled: true },
+      }
+      const enabled = (imageMode: boolean) =>
+        ['copy', 'copySheet', 'selectAll', 'paste', 'undo', 'redo'].map(
+          (id) => find(menus({ ...lit, imageMode }), id).enabled
+        )
+
+      expect(enabled(false)).toEqual([true, true, true, true, true, true])
+      expect(enabled(true)).toEqual([false, false, false, false, true, true])
+    })
+
+    it('stands under the paste, apart by a hairline', () => {
+      const edit = menus()[1]?.entries.map((entry) => entry.id)
+
+      expect(edit?.slice(-3)).toEqual(['paste', 'imageMode', 'toggleImageMode'])
     })
   })
 

@@ -19,6 +19,8 @@ export interface EditorMenuState {
   paste: PasteCommand
   /** Whether the automatic save also writes the copy `<map>.autosave.<date>` (2026-11-28). */
   keepAutosaveCopies: boolean
+  /** Whether the reference images are being edited, the drawing set aside (CARTO-697). */
+  imageMode: boolean
 }
 
 /** What the menus' commands do. */
@@ -51,6 +53,8 @@ export interface EditorMenuGestures {
   onSelectAll: () => void
   /** Copy the polity selected's sheet alone. */
   onCopySheet: () => void
+  /** « Éditer les images chargées » / « Éditer la carte »: change of mode (CARTO-697). */
+  onToggleImageMode: () => void
   /** « Garder une copie à chaque ouverture »: tick or untick the autosave copies (2026-11-28). */
   onToggleAutosaveCopies: () => void
 }

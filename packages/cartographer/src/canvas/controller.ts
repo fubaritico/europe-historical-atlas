@@ -33,6 +33,7 @@ import { paintCanvas } from './paint/painter'
 import { buildScene } from './paint/scene'
 import { inDevicePixels } from './paint/style'
 import { answerOutlinesAndSelection, paintOnGuides } from './storeAnswers'
+import { listener } from './surfaceListener'
 import { sizeSurfaces } from './surfaceSize'
 import { arrowDoubleClick } from './tools/arrowDoubleClick'
 import { keptEdge } from './tools/edgeGestures'
@@ -118,6 +119,8 @@ function repaint(it: LiveCanvas): void {
     anchorsInBackdrop: it.anchors.anchorsInBackdrop(state.document, state.version),
     backdropImage: it.deps.backdropImage,
     images: state.images,
+    imageMode: state.imageMode,
+    selectedImage: state.selectedImageId,
     imageDesk: it.deps.imageDesk,
     seaImage: it.deps.seaImage,
     vectorLayers: it.deps.vectorLayers,
@@ -326,21 +329,15 @@ function onPointerLeave(it: LiveCanvas): void {
 }
 
 /**
- * Listen for a double-click on the canvas: with the white arrow, it opens the form of the polity under it
- * (CARTO-246) — or, on a shown city's point, that city's information box (CARTO-384); any other tool, or the hand
- * borrowed, ignores it.
+ * A double-click on the canvas: with the white arrow, it opens the form of the polity under it (CARTO-246) — or, on a
+ * shown city's point, that city's information box (CARTO-384); any other tool, or the hand borrowed, ignores it. Heard
+ * through the gated listener, so the images' mode takes it first.
  * @param it - the attachment
- * @returns a function that stops listening
+ * @param event - the double-click
  */
-function hearDoubleClick(it: LiveCanvas): () => void {
-  const onDoubleClick = (event: MouseEvent): void => {
-    if (it.deps.store.getState().tool !== 'edit' || handInHand(it)) return
-    arrowDoubleClick(gestureOf(it), positionOf(event))
-  }
-  it.node.addEventListener('dblclick', onDoubleClick)
-  return () => {
-    it.node.removeEventListener('dblclick', onDoubleClick)
-  }
+function onDoubleClick(it: LiveCanvas, event: MouseEvent): void {
+  if (it.deps.store.getState().tool !== 'edit' || handInHand(it)) return
+  arrowDoubleClick(gestureOf(it), positionOf(event))
 }
 
 /**
@@ -487,17 +484,7 @@ function onKeyDown(it: LiveCanvas, event: KeyboardEvent): void {
  */
 function listen(it: LiveCanvas): () => void {
   const removers: (() => void)[] = []
-  // Each listener is added and its removal recorded in the same call, so the two lists cannot differ.
-  const on = <K extends keyof HTMLElementEventMap>(
-    type: K,
-    handler: (event: HTMLElementEventMap[K]) => void,
-    options?: AddEventListenerOptions
-  ): void => {
-    it.node.addEventListener(type, handler, options)
-    removers.push(() => {
-      it.node.removeEventListener(type, handler, options)
-    })
-  }
+  const on = listener(it, removers)
   // Not passive: see `onWheel`. React would have attached it passively through an `onWheel` prop.
   on(
     'wheel',
@@ -532,7 +519,10 @@ function listen(it: LiveCanvas): () => void {
     releaseHeldKey(it, ' ')
     releaseHeldKey(it, 'Alt')
   })
-  removers.push(hearPageHistory(it), listenForPageSpace(it), hearDoubleClick(it))
+  on('dblclick', (event) => {
+    onDoubleClick(it, event)
+  })
+  removers.push(hearPageHistory(it), listenForPageSpace(it))
   return (): void => {
     for (const remove of removers) remove()
   }
@@ -614,6 +604,7 @@ function freshCanvas(
     ctx,
     deps,
     spaceHeld: false,
+    swallowedPress: false,
     cursor: '',
     ratio: 1,
     size: { width: 0, height: 0 },

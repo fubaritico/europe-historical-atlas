@@ -190,6 +190,8 @@ export default tseslint.config(
             useCitiesView: 'derived',
             useStore: 'store',
             useStatusZones: 'ref',
+            useMenuGestures: 'handler',
+            useImageOpacity: 'handler',
             useCmsChannel: 'context',
             useCityFilters: 'derived',
             useColourPickerWords: 'context',
