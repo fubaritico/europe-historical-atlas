@@ -101,7 +101,7 @@ describe('reference images endpoint', () => {
       const { folder, files } = memory()
       handleReferenceImages(request('PUT', '/1400/a-1', FILE), folder)
 
-      expect([...files.keys()]).toEqual(['1400/a-1.json'])
+      expect([...files.keys()]).toEqual(['1400/images/a-1.json'])
     })
   })
 
@@ -153,13 +153,13 @@ describe('reference images endpoint', () => {
       )
     })
 
-    it('refuses the manifest’s own name as an image id, and leaves the manifest as it was', () => {
-      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    it('keeps an image called like the manifest’s file in the images’ folder, the manifest untouched', () => {
       const { folder, files } = memory()
       files.set('1400/images.json', MANIFEST)
 
-      expect(handleReferenceImages(request('PUT', '/1400/images', FILE), folder).status).toBe(400)
+      expect(handleReferenceImages(request('PUT', '/1400/images', FILE), folder).status).toBe(200)
       expect(files.get('1400/images.json')).toBe(MANIFEST)
+      expect(files.get('1400/images/images.json')).toBe(FILE)
     })
 
     it.each([

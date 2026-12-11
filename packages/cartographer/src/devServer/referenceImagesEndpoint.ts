@@ -1,5 +1,7 @@
 import { isMapName } from '@europe-historical-atlas/core/data/mapName'
 import {
+  imageFilePath,
+  imagesManifestPath,
   isImageId,
   isImageMime,
   readImagesManifest,
@@ -17,8 +19,10 @@ import type { DiskFolder } from './diskFolder'
 import type { BodyStream, EndpointRequest, EndpointResponse, ResponseSink } from './httpEndpoint'
 
 /**
- * The dev server's reference images endpoint (CARTO-697): what keeps a map's plates between two visits, **beside the
- * map and out of the repository** — in `files/reference-images/<map>/`, which git ignores and the atlas never serves.
+ * The dev server's reference images endpoint (CARTO-697): what keeps a map's plates between two visits, **inside the
+ * map's own folder** (the dev, 2026-12-11) — `years/<map>/images.json` and `years/<map>/images/<id>.json` — so they follow
+ * the map when its folder is copied or moved. Git ignores them, and the deploy leaves them out (`site/deploy/assemble`):
+ * a plate is rarely the dev's to publish. The folder handed in is the years folder, the year's own endpoint's.
  *
  *   · `GET /__images/<map>` — the manifest, or `null` when the map has none;
  *   · `GET /__images/<map>/<id>` — an image's file, as `{ type, data }` (base64: the endpoints speak text);
@@ -72,7 +76,7 @@ function refusalOfNames(map: string, image: string | null): EndpointResponse | n
  */
 function answerRead(folder: DiskFolder, map: string, image: string | null): EndpointResponse {
   if (image === null) {
-    const text = folder.read(`${map}/images.json`)
+    const text = folder.read(imagesManifestPath(map))
     if (text === null) return answer(200, { manifest: null })
     let parsed: unknown
     try {
@@ -89,7 +93,7 @@ function answerRead(folder: DiskFolder, map: string, image: string | null): Endp
     }
     return answer(200, { manifest: read.manifest })
   }
-  const file = folder.read(`${map}/${image}.json`)
+  const file = folder.read(imageFilePath(map, image))
   if (file === null) return answer(404, { reason: 'no such image' })
   return { status: 200, body: file }
 }
@@ -145,7 +149,7 @@ function answerWrite(
       console.warn(`${LOG_TAG} refused a reference image file: ${file.refusal.body}`)
       return file.refusal
     }
-    keep(folder, `${map}/${image}.json`, file.text)
+    keep(folder, imageFilePath(map, image), file.text)
     return answer(200, { map, image })
   }
   let parsed: unknown
@@ -160,7 +164,7 @@ function answerWrite(
     console.warn(`${LOG_TAG} refused a manifest of reference images: ${read.reason}`)
     return answer(400, { reason: read.reason })
   }
-  keep(folder, `${map}/images.json`, JSON.stringify(read.manifest))
+  keep(folder, imagesManifestPath(map), JSON.stringify(read.manifest))
   return answer(200, { map, images: read.manifest.images.length })
 }
 
