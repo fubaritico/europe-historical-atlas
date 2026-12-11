@@ -12,6 +12,7 @@ import { imageIdAt } from '@europe-historical-atlas/core/editor/referenceImage'
 import { screenToBackdrop } from '../viewport/viewport'
 
 import { HANDLE_HIT_RADIUS, PAN_KEYS, ZOOM_IN_KEYS, ZOOM_OUT_KEYS, historyKey } from './navigation'
+import { imageCursorCss } from './paint/cursors'
 
 import type { ImageDrag, ImageDragKind } from './imageDrag'
 import type { LiveCanvas } from './liveCanvas'
@@ -136,6 +137,28 @@ function draggedCorners(drag: ImageDrag, at: ImagePoint): ImageCorners | null {
 }
 
 /**
+ * Set the cursor over the images, so the author reads what a press here would do: while a drag is held, the cursor of its
+ * kind; else what the press would grab. Outside the images' mode it leaves the canvas's own cursors alone.
+ * @param it - the attachment
+ * @param event - the pointer's move
+ */
+function showsImageCursor(it: LiveCanvas, event: Event): void {
+  const state = it.deps.store.getState()
+  if (!state.imageMode || !(event instanceof MouseEvent)) {
+    it.imageCursor = null
+    return
+  }
+  const at = screenToBackdrop(state.viewport, [event.offsetX * it.ratio, event.offsetY * it.ratio])
+  const drag = it.imageDrag
+  const held = drag === null ? undefined : state.images.find((image) => image.id === drag.id)
+  const grab =
+    drag !== null && held !== undefined
+      ? { image: held, kind: drag.kind, corner: drag.corner }
+      : grabbed(it, at, event.altKey)
+  it.imageCursor = grab === null ? null : imageCursorCss(grab.kind, grab.corner, grab.image.corners)
+}
+
+/**
  * Carry the image, or its corner, to where the pointer is now — shown at once, recorded at the release. A corner that
  * would pass the others is not followed, said once.
  * @param it - the attachment
@@ -201,7 +224,10 @@ export function imageModeTakes(it: LiveCanvas, type: string, event: Event): bool
     return was
   }
   if (type === 'pointerdown') return takesPress(it, event)
-  if (type === 'pointermove') return dragsImage(it, event)
+  if (type === 'pointermove') {
+    showsImageCursor(it, event)
+    return dragsImage(it, event)
+  }
   const { imageMode } = it.deps.store.getState()
   if (type === 'keydown') return imageMode && takesKey(event)
   return type === 'dblclick' && imageMode

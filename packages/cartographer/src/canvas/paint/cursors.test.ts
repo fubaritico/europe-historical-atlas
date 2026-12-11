@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { REFUSED, cursorCss, cursorFor } from './cursors'
+import { REFUSED, cursorCss, cursorFor, imageCursorCss } from './cursors'
 
 import type { CursorState } from './cursors'
+import type { ImageCorners } from '@europe-historical-atlas/core/editor/imageGeometry'
 
 /** The resting state: the hand, nothing aimed at, no gesture under way. */
 const AT_REST: CursorState = {
@@ -224,5 +225,46 @@ describe('cursorCss', () => {
         expect(cursorCss(name).length).toBeLessThan(2500)
       }
     })
+  })
+})
+
+describe('imageCursorCss', () => {
+  const upright: ImageCorners = [
+    [0, 0],
+    [100, 0],
+    [100, 100],
+    [0, 100],
+  ]
+  // The same square turned an eighth: a diamond, its corners at the top, the right, the bottom and the left.
+  const diamond: ImageCorners = [
+    [50, -20.7],
+    [120.7, 50],
+    [50, 120.7],
+    [-20.7, 50],
+  ]
+
+  it('is the move cursor over a body, the cross for a free reshape and the grab fallback for a turn', () => {
+    expect(imageCursorCss('move', null, upright)).toBe('move')
+    expect(imageCursorCss('reshape', 2, upright)).toBe('crosshair')
+    expect(imageCursorCss('rotate', 2, upright)).toMatch(/^url\(.*\) 16 16, grab$/)
+  })
+
+  it('is the resize arrow of the diagonal each corner lies on', () => {
+    expect(imageCursorCss('scale', 0, upright)).toBe('nwse-resize')
+    expect(imageCursorCss('scale', 2, upright)).toBe('nwse-resize')
+    expect(imageCursorCss('scale', 1, upright)).toBe('nesw-resize')
+    expect(imageCursorCss('scale', 3, upright)).toBe('nesw-resize')
+  })
+
+  it('follows the image when it is turned: a diamond’s corners lie on the vertical and the horizontal', () => {
+    expect(imageCursorCss('scale', 0, diamond)).toBe('ns-resize')
+    expect(imageCursorCss('scale', 1, diamond)).toBe('ew-resize')
+    expect(imageCursorCss('scale', 2, diamond)).toBe('ns-resize')
+    expect(imageCursorCss('scale', 3, diamond)).toBe('ew-resize')
+  })
+
+  it('says so when a scale is asked with no corner, a defect of the caller', () => {
+    expect(() => imageCursorCss('scale', null, upright)).toThrow(/four corners/)
+    expect(() => imageCursorCss('scale', 7, upright)).toThrow(/four corners/)
   })
 })
