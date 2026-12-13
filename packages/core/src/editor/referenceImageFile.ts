@@ -9,7 +9,7 @@ import type { ReferenceImage } from './referenceImage'
 /**
  * How the reference images of a map are kept between two visits (CARTO-697): a **manifest** — each image's facts and the
  * type of its file — and one file of pixels an image, **inside the map's own folder** (`years/<map>/images.json` and
- * `years/<map>/images/<id>.json`), so they follow the map when its folder is copied or moved (the dev, 2026-12-11). Git
+ * `years/<map>/images/<id>.<png, jpg…>`), so they follow the map when its folder is copied or moved (the dev, 2026-12-11). Git
  * ignores them and the deploy leaves them out: a plate is rarely the dev's to publish. One definition, read by the page that writes and reads it and by the
  * dev server that checks what it is handed, so the two never disagree on what a manifest may hold.
  */
@@ -36,13 +36,43 @@ export function imagesManifestPath(map: string): string {
 }
 
 /**
- * Where an image's file is, under the years folder.
+ * The extension of each common image type — a closed list, so the name on disk is never the request's to choose (review
+ * SEC-001, CARTO-730: `image/html` would have been written `.html`). No SVG: it may carry a script.
+ */
+const IMAGE_EXTENSIONS: ReadonlyMap<string, string> = new Map([
+  ['png', 'png'],
+  ['jpeg', 'jpg'],
+  ['webp', 'webp'],
+  ['gif', 'gif'],
+  ['avif', 'avif'],
+  ['bmp', 'bmp'],
+  ['tiff', 'tif'],
+])
+
+/** The extension of any other image type: kept all the same — a plate is never refused for its format — under a name no program runs. */
+const OTHER_IMAGE_EXTENSION = 'bin'
+
+/**
+ * The file extension of an image's type — `image/png` → `png`, `image/jpeg` → `jpg`, a type off the list → `bin`.
+ * @param mime - the type, already checked by {@link isImageMime}
+ * @returns the extension, without its dot
+ */
+export function imageExtension(mime: string): string {
+  const subtype = mime.slice(mime.indexOf('/') + 1).toLowerCase()
+  // A map, not an object: `image/constructor` must not find an inherited key (review QUAL-001).
+  return IMAGE_EXTENSIONS.get(subtype) ?? OTHER_IMAGE_EXTENSION
+}
+
+/**
+ * Where an image's file is, under the years folder: the image itself, by its type's extension (CARTO-730 — it was a JSON
+ * of base64 until then).
  * @param map - the map's name
  * @param id - the image's id
+ * @param mime - the image's type, already checked by {@link isImageMime}
  * @returns the path
  */
-export function imageFilePath(map: string, id: string): string {
-  return `${map}/${IMAGES_FOLDER}/${id}.json`
+export function imageFilePath(map: string, id: string, mime: string): string {
+  return `${map}/${IMAGES_FOLDER}/${id}.${imageExtension(mime)}`
 }
 
 /**
