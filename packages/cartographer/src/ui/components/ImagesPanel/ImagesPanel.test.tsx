@@ -40,7 +40,7 @@ function mount() {
   store
     .getState()
     .addImage(placeReferenceImage('b', 'plate-b.png', { width: 10, height: 10 }, [0, 0], 1), OPEN)
-  renderInEnglish(withBake(<ImagesPanel store={store} />))
+  renderInEnglish(withBake(<ImagesPanel store={store} onResult={vi.fn()} />))
   return { store, user: userEvent.setup() }
 }
 
@@ -92,7 +92,7 @@ describe('ImagesPanel', () => {
 
     it('says no image when there is none', () => {
       const store = testStore()
-      renderInEnglish(withBake(<ImagesPanel store={store} />))
+      renderInEnglish(withBake(<ImagesPanel store={store} onResult={vi.fn()} />))
 
       expect(screen.getByText('No image. File › Open an image…')).toBeTruthy()
     })
@@ -166,7 +166,7 @@ describe('the gear of a row', () => {
     act(() => {
       store.getState().setImageMode(true)
     })
-    renderInEnglish(withBake(<ImagesPanel store={store} />))
+    renderInEnglish(withBake(<ImagesPanel store={store} onResult={vi.fn()} />))
     return { store, user: userEvent.setup() }
   }
 
@@ -247,7 +247,7 @@ describe('the hidden original of a merge', () => {
     act(() => {
       store.getState().setImageMode(true)
     })
-    renderInEnglish(withBake(<ImagesPanel store={store} />))
+    renderInEnglish(withBake(<ImagesPanel store={store} onResult={vi.fn()} />))
     const user = userEvent.setup()
     await user.click(gear('plate-a.png'))
     return { store, user }
@@ -268,6 +268,73 @@ describe('the hidden original of a merge', () => {
     expect(
       screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Opacity: plate-a.png' }).disabled
     ).toBe(true)
+    warn.mockRestore()
+  })
+})
+
+/**
+ * The panel over a store holding two images, `a` at the back, the images edited.
+ * @returns the store and a user
+ */
+function mountTwo() {
+  const store = testStore()
+  store.getState().addImage(plate('a'), OPEN)
+  store.getState().addImage(plate('b'), OPEN)
+  act(() => {
+    store.getState().setImageMode(true)
+  })
+  const onResult = vi.fn()
+  renderInEnglish(withBake(<ImagesPanel store={store} onResult={onResult} />))
+  return { store, onResult, user: userEvent.setup() }
+}
+
+describe('the lock and the menu of a row (CARTO-708)', () => {
+  it('locks an image from its row, as one step, and unlocks it again', async () => {
+    const { store, user } = mountTwo()
+    const lock = screen.getByRole('button', { name: 'Lock plate-a.png' })
+
+    await user.click(lock)
+    expect(store.getState().images[0]?.locked).toBe(true)
+    expect(lock.getAttribute('aria-pressed')).toBe('true')
+    expect(store.getState().undoLabel).toBe('lock the image plate-a.png')
+    await user.click(lock)
+    expect(store.getState().images[0]?.locked).toBeUndefined()
+  })
+
+  it('opens on a right-click the lock and the four moves, and brings the image to the front', async () => {
+    const { store, onResult, user } = mountTwo()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Select plate-a.png' }))
+
+    expect(screen.getByRole('option', { name: 'Lock the image' })).toBeTruthy()
+    await user.click(screen.getByRole('option', { name: /Bring to Front/ }))
+    expect(store.getState().images.map((image) => image.id)).toEqual(['b', 'a'])
+    expect(onResult).toHaveBeenCalledWith('Bring to Front — plate-a.png')
+    expect(screen.queryByRole('option', { name: 'Lock the image' })).toBeNull()
+  })
+
+  it('locks the image from its menu', async () => {
+    const { store, user } = mountTwo()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Select plate-b.png' }))
+    await user.click(screen.getByRole('option', { name: 'Lock the image' }))
+
+    expect(store.getState().images[1]?.locked).toBe(true)
+  })
+
+  it('keeps the lock and the menu of the hidden original of a merge out of use', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const { store, user } = mountTwo()
+    act(() => {
+      store
+        .getState()
+        .mergeImage('a', { ...plate('m'), mergedFrom: 'a' }, { kind: 'bake-image', label: 'merge' })
+    })
+    const lock = screen.getByRole('button', { name: 'Lock plate-a.png' })
+
+    expect(lock.getAttribute('aria-disabled')).toBe('true')
+    await user.click(lock)
+    expect(store.getState().images[0]?.locked).toBeUndefined()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Select plate-a.png' }))
+    expect(screen.queryByRole('option', { name: 'Lock the image' })).toBeNull()
     warn.mockRestore()
   })
 })

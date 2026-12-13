@@ -37,5 +37,7 @@
   "pasteSheet": "Coller la fiche…",
   "copySheet": "Copier la fiche",
   "paste": "Coller",
-  "copyPolity": "Copier l’entité"
+  "copyPolity": "Copier l’entité",
+  "lockImage": "Verrouiller l’image",
+  "unlockImage": "Déverrouiller l’image"
 }

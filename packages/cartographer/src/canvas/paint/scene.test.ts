@@ -814,6 +814,21 @@ describe('projectedImages', () => {
     expect(projectedImages([image], { get: () => null }, view, null)).toEqual([])
   })
 
+  it('gives the image selected its frame and handles, and a locked one its frame alone (CARTO-708)', () => {
+    const [open] = projectedImages([image], { get: () => plate }, view, 'a')
+    const [locked] = projectedImages([{ ...image, locked: true }], { get: () => plate }, view, 'a')
+
+    expect(open?.handles).toHaveLength(8)
+    expect(locked?.handles).toBeNull()
+    expect(locked?.frame).not.toBeNull()
+  })
+
+  it('paints nothing of a hidden image', () => {
+    expect(projectedImages([{ ...image, hidden: true }], { get: () => plate }, view, 'a')).toEqual(
+      []
+    )
+  })
+
   it('keeps the order, back to front', () => {
     const other = { ...image, id: 'b' }
     const held = new Map<string, CanvasImageSource>([

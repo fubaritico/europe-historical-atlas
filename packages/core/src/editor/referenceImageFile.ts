@@ -112,6 +112,7 @@ const storedImage = z.strictObject({
   opacity: finite.refine((n) => n >= 0 && n <= 100),
   hidden: z.literal(true).optional(),
   mergedFrom: z.string().regex(IMAGE_ID).optional(),
+  locked: z.literal(true).optional(),
 })
 
 /** The manifest: its version and its images, back to front. */
@@ -176,6 +177,7 @@ export function manifestOf(
       opacity: image.opacity,
       ...(image.hidden === true ? { hidden: true as const } : {}),
       ...(image.mergedFrom === undefined ? {} : { mergedFrom: image.mergedFrom }),
+      ...(image.locked === true ? { locked: true as const } : {}),
     })),
   }
 }
@@ -197,6 +199,7 @@ export function imageOfStored(stored: StoredImage): ReferenceImage {
     opacity: stored.opacity,
     ...(stored.hidden === true ? { hidden: true as const } : {}),
     ...(stored.mergedFrom === undefined ? {} : { mergedFrom: stored.mergedFrom }),
+    ...(stored.locked === true ? { locked: true as const } : {}),
   }
 }
 

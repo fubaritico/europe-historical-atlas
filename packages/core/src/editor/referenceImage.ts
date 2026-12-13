@@ -48,6 +48,11 @@ export interface ReferenceImage {
   hidden?: true
   /** The id of the hidden original this image was merged from, so « Réinitialiser » can bring it back. */
   mergedFrom?: string
+  /**
+   * Locked (CARTO-708, the dev, 2026-12-13: « pour ne pas sélectionner une image rendue transparente »): a click on the
+   * map goes through it, to the image under it or to nothing; it is still set from its row and the menus.
+   */
+  locked?: true
 }
 
 /** The opacity an image opens with: fully opaque, as a layer does in `{Layers}`. */
@@ -143,6 +148,27 @@ export function withImageOpacity(
 }
 
 /**
+ * The list with one image locked or unlocked.
+ * @param images - the images
+ * @param id - which one
+ * @param locked - whether it is locked
+ * @returns a new list, the others kept as they are; `null` when no image has that id or it is already so
+ */
+export function withImageLocked(
+  images: readonly ReferenceImage[],
+  id: string,
+  locked: boolean
+): readonly ReferenceImage[] | null {
+  const held = images.find((image) => image.id === id)
+  if (held === undefined || (held.locked === true) === locked) return null
+  return images.map((image) => {
+    if (image.id !== id) return image
+    const { locked: _was, ...open } = image
+    return locked ? { ...open, locked: true as const } : open
+  })
+}
+
+/**
  * The list with one image's envelope changed.
  * @param images - the images
  * @param id - which one
@@ -228,14 +254,16 @@ function outlineOf(image: ReferenceImage): readonly ImagePoint[] {
 }
 
 /**
- * The image under a point, the one laid over the others first.
+ * The image under a point, the one laid over the others first — never a hidden one, nor a locked one: a click goes
+ * through it (CARTO-708).
  * @param images - the images, back to front
  * @param point - a point, in backdrop pixels
  * @returns the id of the topmost image whose outline encloses the point, or `null`
  */
 export function imageIdAt(images: readonly ReferenceImage[], point: ImagePoint): string | null {
   for (const image of [...images].reverse()) {
-    if (image.hidden !== true && insideOutline(outlineOf(image), point)) return image.id
+    if (image.hidden === true || image.locked === true) continue
+    if (insideOutline(outlineOf(image), point)) return image.id
   }
   return null
 }

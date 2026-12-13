@@ -207,6 +207,13 @@ describe('the envelope in the manifest (EHA-699)', () => {
     warn.mockRestore()
   })
 
+  it('keeps an image’s lock through a save and a reading (CARTO-708)', () => {
+    const read = readImagesManifest(manifestOf([{ ...image, locked: true }], () => 'image/png'))
+
+    expect(read.ok).toBe(true)
+    if (read.ok) expect(read.manifest.images.map(imageOfStored)[0]?.locked).toBe(true)
+  })
+
   it('keeps where a stretch starts even with no stretch, so a start set first is not lost', () => {
     const read = readImagesManifest(manifestOf([{ ...image, stretchStart: 40 }], () => 'image/png'))
 

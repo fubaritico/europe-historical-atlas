@@ -40,6 +40,7 @@ describe('top bars, bound', () => {
           mapName={mapName}
           store={store()}
           history={createHistoryRelay(vi.fn())}
+          onResult={vi.fn()}
           onOpen={vi.fn()}
           onSave={vi.fn()}
           onSaveAs={vi.fn()}

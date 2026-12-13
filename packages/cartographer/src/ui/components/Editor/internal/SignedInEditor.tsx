@@ -91,7 +91,7 @@ export function SignedInEditor({
   return (
     <Shell
       heading={heading}
-      appbar={<AppBarPanel {...bar} store={store} history={history} account={account} />}
+      appbar={<AppBarPanel {...bar} {...{ store, history, account }} onResult={results.say} />}
       docbar={<DocBarPanel {...bar} store={store} history={history} />}
       canvas={
         <MapArea

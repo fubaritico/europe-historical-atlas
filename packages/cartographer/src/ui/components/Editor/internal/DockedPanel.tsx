@@ -43,7 +43,7 @@ export function DockedPanel({ id, ...deps }: PanelDeps & { id: PanelId }) {
     case 'cities':
       return <CitiesPanel store={deps.store} colours={deps.colours} />
     case 'images':
-      return <ImagesPanel store={deps.store} />
+      return <ImagesPanel store={deps.store} onResult={deps.onResult} />
     case 'envelope':
       return <EnvelopePanel store={deps.store} />
     case 'transform':

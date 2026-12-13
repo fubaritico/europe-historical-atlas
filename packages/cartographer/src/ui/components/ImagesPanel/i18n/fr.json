@@ -8,5 +8,7 @@
   "opacityStep": "régler l’opacité de {name}",
   "settings": "Réglages de {name}",
   "settingsOff": "Rien n’est encore réglé",
-  "setAside": "Mise de côté par une fusion : {name}"
+  "setAside": "Mise de côté par une fusion : {name}",
+  "lock": "Verrouiller {name}",
+  "unlock": "Déverrouiller {name}"
 }

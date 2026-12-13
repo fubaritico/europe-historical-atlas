@@ -10,7 +10,9 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * Its messages, and the values they take:
  * - `moved` — A move done — the result zone's line, and the history step's name.
  * - `needsPolity` — A stacking key with no polity selected.
- * - `alreadyInPlace` — A polity already at the end it is pushed toward.
+ * - `alreadyInPlace` — A polity already at the end it is pushed toward — or an image (`name` its file's name).
+ * - `needsImage` — A stacking key in the images' mode with no image selected (CARTO-708).
+ * - `imageLocked`, `imageUnlocked` — A reference image locked or unlocked — the history step's name (`name`).
  */
 export type ArrangeMessageKey = keyof typeof en
 

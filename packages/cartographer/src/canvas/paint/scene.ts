@@ -438,7 +438,9 @@ export function projectedImages(
         affine: imageAffine(held, (point) => backdropToScreen(viewport, point)),
         alpha: held.opacity / 100,
         mesh,
-        handles: held.id === selected ? handlesOf(held, viewport) : null,
+        // A locked image keeps its frame, so the author sees which image the panels set, but no handle: the hand goes
+        // through it (CARTO-708).
+        handles: held.id === selected && held.locked !== true ? handlesOf(held, viewport) : null,
         frame:
           held.id === selected
             ? mesh === null

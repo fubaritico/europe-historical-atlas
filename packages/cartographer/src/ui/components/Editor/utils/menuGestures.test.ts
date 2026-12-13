@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { placeReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
+
 import { testStore } from '../../../../canvas/testGestureContext'
 
 import { menuGestures } from './menuGestures'
@@ -14,7 +16,7 @@ function setup() {
   const store = testStore()
   const run = vi.fn(() => true)
   const history = { register: vi.fn(), run } as unknown as HistoryRelay
-  return { store, run, gestures: menuGestures(store, history) }
+  return { store, run, gestures: menuGestures(store, history, { onResult: vi.fn(), locale: 'en' }) }
 }
 
 describe('menuGestures', () => {
@@ -66,4 +68,38 @@ describe('menuGestures', () => {
   })
 
   // L3, L4, L5: N/A — four forwards to the store and the relay; their refusals are the slices' own, tested there.
+
+  describe('the image selected (CARTO-708)', () => {
+    it('locks the image selected, and moves it in the stacking, saying the move', () => {
+      const store = testStore()
+      for (const id of ['a', 'b']) {
+        store
+          .getState()
+          .addImage(placeReferenceImage(id, `${id}.png`, { width: 10, height: 10 }, [0, 0], 1), {
+            kind: 'add-image',
+            label: 'open',
+          })
+      }
+      store.getState().setImageMode(true)
+      store.getState().selectImage('a')
+      const onResult = vi.fn()
+      const history = { register: vi.fn(), run: vi.fn() } as unknown as HistoryRelay
+      const gestures = menuGestures(store, history, { onResult, locale: 'en' })
+
+      gestures.onToggleImageLock()
+      expect(store.getState().images[0]?.locked).toBe(true)
+      gestures.onArrangeImage('front')
+      expect(store.getState().images.map((image) => image.id)).toEqual(['b', 'a'])
+      expect(onResult).toHaveBeenCalledWith('Bring to Front — a.png')
+    })
+
+    it('locks nothing with no image selected, and says it', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const { gestures } = setup()
+
+      gestures.onToggleImageLock()
+      expect(warn).toHaveBeenCalledOnce()
+      warn.mockRestore()
+    })
+  })
 })

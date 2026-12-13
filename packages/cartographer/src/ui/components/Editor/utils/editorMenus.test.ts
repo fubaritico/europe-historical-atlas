@@ -38,6 +38,8 @@ function gestures(): EditorMenuGestures {
     onSelectAll: vi.fn(),
     onCopySheet: vi.fn(),
     onToggleAutosaveCopies: vi.fn(),
+    onToggleImageLock: vi.fn(),
+    onArrangeImage: vi.fn(),
   }
 }
 
@@ -58,6 +60,7 @@ function menus(over: Partial<EditorMenuState> = {}, to = gestures()): MenuDefini
       paste: { label: 'Coller', enabled: false },
       keepAutosaveCopies: false,
       imageMode: false,
+      image: null,
       ...over,
     },
     to,
@@ -175,7 +178,51 @@ describe('editorMenus', () => {
     it('stands under the paste, apart by a hairline', () => {
       const edit = menus()[1]?.entries.map((entry) => entry.id)
 
-      expect(edit?.slice(-3)).toEqual(['paste', 'imageMode', 'toggleImageMode'])
+      expect(edit?.slice(-9, -6)).toEqual(['paste', 'imageMode', 'toggleImageMode'])
+    })
+  })
+
+  describe('the image selected (CARTO-708)', () => {
+    const MOVES = { front: true, forward: true, backward: false, back: false }
+
+    it('offers the lock and the four moves under the way into the mode, each move enabled where it changes something', () => {
+      const edit = menus({ imageMode: true, image: { locked: false, moves: MOVES } })[1]?.entries
+      const tail = edit
+        ?.slice(-5)
+        .flatMap((entry) =>
+          entry.kind === 'command' ? [[entry.id, entry.label, entry.enabled]] : []
+        )
+
+      expect(tail).toEqual([
+        ['toggleImageLock', 'Verrouiller l’image', true],
+        ['image-front', 'Premier plan', true],
+        ['image-forward', 'En avant', true],
+        ['image-backward', 'En arrière', false],
+        ['image-back', 'Arrière-plan', false],
+      ])
+    })
+
+    it('says « Déverrouiller » for a locked image, and greys all five with no image selected', () => {
+      const locked = menus({ imageMode: true, image: { locked: true, moves: MOVES } })[1]?.entries
+      const none = menus({ imageMode: true, image: null })[1]?.entries
+      const lock = locked?.find(
+        (entry) => entry.kind === 'command' && entry.id === 'toggleImageLock'
+      )
+
+      expect(lock?.kind === 'command' ? lock.label : null).toBe('Déverrouiller l’image')
+      expect(none?.slice(-5).every((entry) => entry.kind === 'command' && !entry.enabled)).toBe(
+        true
+      )
+    })
+
+    it('runs the gesture of the move chosen', () => {
+      const to = gestures()
+      const edit = menus({ imageMode: true, image: { locked: false, moves: MOVES } }, to)[1]
+        ?.entries
+      const front = edit?.find((entry) => entry.kind === 'command' && entry.id === 'image-front')
+      if (front?.kind === 'command') front.onChoose()
+
+      expect(to.onArrangeImage).toHaveBeenCalledWith('front')
     })
   })
 

@@ -1,5 +1,7 @@
+import { withImageMoved } from '@europe-historical-atlas/core/editor/imageStacking'
 import {
   withImageCorners,
+  withImageLocked,
   withImageOpacity,
   withImageStretch,
   withImageWarp,
@@ -12,6 +14,7 @@ import type {
   ImageCorners,
   ReferenceImage,
 } from '@europe-historical-atlas/core/editor/referenceImage'
+import type { StackingMove } from '@europe-historical-atlas/core/editor/stacking'
 
 /** What the chrome may do to the reference images (CARTO-697). */
 export interface ImageActions {
@@ -49,6 +52,24 @@ export interface ImageActions {
    * @returns the id of the image now in that place, or `null` when there is nothing to reset, said
    */
   resetEnvelope: (id: string, step: HistoryStep) => string | null
+  /**
+   * Lock an image, or unlock it (CARTO-708): a click on the map goes through a locked one. One undoable step. An id
+   * nobody holds, or an image already so, is declined and said.
+   * @param id - the image's id
+   * @param locked - whether it is to be locked
+   * @param step - how the gesture is named
+   * @returns `false` when nothing changed
+   */
+  setImageLocked: (id: string, locked: boolean, step: HistoryStep) => boolean
+  /**
+   * Move an image in the stacking — Illustrator's four Arrange commands (CARTO-708). One undoable step. A move that would
+   * change nothing, or an image unknown or hidden, is declined and said.
+   * @param id - the image's id
+   * @param move - the command
+   * @param step - how the gesture is named
+   * @returns `false` when nothing moved
+   */
+  restackImage: (id: string, move: StackingMove, step: HistoryStep) => boolean
   /**
    * Put back the images a map was left with (CARTO-697), read from disk once the map is open. On a line still at its
    * origin they **are** the origin — an undo never takes them off; once the author has begun, they are laid as one step.
@@ -203,11 +224,13 @@ function mergeActions(base: ImageBase): Pick<ImageActions, 'mergeImage' | 'reset
 }
 
 /**
- * Lay one image or take one off, each a step of the line.
+ * Lay one image or take one off, lock it, move it in the stacking — each a step of the line.
  * @param base - the line and the store's ways
- * @returns `addImage` and `removeImage`
+ * @returns `addImage`, `removeImage`, `setImageLocked` and `restackImage`
  */
-function listActions(base: ImageBase): Pick<ImageActions, 'addImage' | 'removeImage'> {
+function listActions(
+  base: ImageBase
+): Pick<ImageActions, 'addImage' | 'removeImage' | 'setImageLocked' | 'restackImage'> {
   return {
     addImage: (image, step) => {
       const { images } = base.current()
@@ -229,7 +252,39 @@ function listActions(base: ImageBase): Pick<ImageActions, 'addImage' | 'removeIm
       recordImages(base, withoutImage(images, id), step)
       return true
     },
+    setImageLocked: (id, locked, step) =>
+      recorded(base, withImageLocked(base.current().images, id, locked), step, () => {
+        console.warn(`[Cartographer] lock declined: no image ${id}, or it is already so.`)
+      }),
+    restackImage: (id, move, step) =>
+      recorded(base, withImageMoved(base.current().images, id, move), step, () => {
+        console.warn(
+          `[Cartographer] the move "${move}" of the image ${id} declined: it would change nothing.`
+        )
+      }),
   }
+}
+
+/**
+ * Record a new list of images as one step, or say why there is none.
+ * @param base - the line and the store's ways
+ * @param next - the new list, or `null` when the gesture was declined
+ * @param step - how the step is named
+ * @param declined - says it, when it was
+ * @returns `false` when it was declined
+ */
+function recorded(
+  base: ImageBase,
+  next: readonly ReferenceImage[] | null,
+  step: HistoryStep,
+  declined: () => void
+): boolean {
+  if (next === null) {
+    declined()
+    return false
+  }
+  recordImages(base, next, step)
+  return true
 }
 
 /**

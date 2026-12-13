@@ -5,10 +5,15 @@ import { EnvelopeSection } from '../EnvelopePanel'
 import { Panel } from '../Panel'
 import { TransformSection } from '../TransformPanel'
 
+import { useImageRowActions } from './hooks/useImageRowActions'
+import { useOpenIds } from './hooks/useOpenIds'
 import { IMAGES_PANEL_MESSAGES } from './i18n'
 import { ImageList } from './internal/ImageList'
+import { ImageMenu } from './internal/ImageMenu'
 
+import type { ImageMenuRequest } from './internal/ImageMenu'
 import type { CartographerStoreHook } from '../../../state/store'
+import type { ViewportPoint } from '../../../viewport/viewport'
 import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 /**
@@ -19,11 +24,20 @@ import type { ReferenceImage } from '@europe-historical-atlas/core/editor/refere
  *
  * The shell/view/binding split (`react-canvas-and-panels`): {@link ImageList} takes the images and the callbacks,
  * {@link ImagesPanel} is the one place that knows there is a store, and words the steps of the history.
- * @param props - the store
+ * A right-click on a row opens its menu — the lock and the four stacking commands (CARTO-708) — whose results are said in
+ * the status bar's result zone, as the polities' are.
+ * @param props - the store and where to say what was done
  * @param props.store - the store the images live in
+ * @param props.onResult - says what a command did, in the status bar's result zone
  * @returns the panel
  */
-export function ImagesPanel({ store }: { store: CartographerStoreHook }) {
+export function ImagesPanel({
+  store,
+  onResult,
+}: {
+  store: CartographerStoreHook
+  onResult: (message: string | null) => void
+}) {
   // Store
   const images = store((state) => state.images)
   const selectedId = store((state) => state.selectedImageId)
@@ -32,36 +46,32 @@ export function ImagesPanel({ store }: { store: CartographerStoreHook }) {
   // Store actions
   const selectImage = store((state) => state.selectImage)
   const previewImageOpacity = store((state) => state.previewImageOpacity)
-  const removeImage = store((state) => state.removeImage)
-  const commit = store((state) => state.commit)
 
   // Context
   const t = useTranslation(IMAGES_PANEL_MESSAGES)
 
   // State
   // The images whose settings are open under their row: a second way in to the panels of the image selected.
-  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set())
+  const { openIds, onToggle } = useOpenIds()
+  // The row whose menu is open, and where.
+  const [menu, setMenu] = useState<ImageMenuRequest | null>(null)
 
   // Handlers
-  const handleToggleSettings = (id: string) => {
-    setOpenIds((held) => {
-      const next = new Set(held)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
-  }
+  const rowActions = useImageRowActions(store)
   const renderSettings = (image: ReferenceImage) => (
     <>
       <EnvelopeSection store={store} image={image} />
       <TransformSection store={store} image={image} />
     </>
   )
-  const nameOf = (id: string): string => images.find((image) => image.id === id)?.name ?? id
-  const handleCommitOpacity = (id: string) => {
-    commit({ kind: 'image-opacity', label: t('opacityStep', { name: nameOf(id) }) })
+  const handleOpenMenu = (id: string, at: ViewportPoint) => {
+    // The hidden original of a merge is inert: no menu, said (the review of 2026-12-13).
+    if (images.find((image) => image.id === id)?.hidden === true)
+      console.warn(`[Cartographer] menu declined: the image ${id} is set aside by a merge.`)
+    else setMenu({ id, at })
   }
-  const handleRemove = (id: string) => {
-    removeImage(id, { kind: 'remove-image', label: t('removeStep', { name: nameOf(id) }) })
+  const handleCloseMenu = () => {
+    setMenu(null)
   }
 
   // Render
@@ -73,12 +83,15 @@ export function ImagesPanel({ store }: { store: CartographerStoreHook }) {
         editing={editing}
         onSelect={selectImage}
         onPreviewOpacity={previewImageOpacity}
-        onCommitOpacity={handleCommitOpacity}
-        onRemove={handleRemove}
+        {...rowActions}
+        onOpenMenu={handleOpenMenu}
         openIds={openIds}
-        onToggleSettings={handleToggleSettings}
+        onToggleSettings={onToggle}
         renderSettings={renderSettings}
       />
+      {menu !== null && (
+        <ImageMenu store={store} request={menu} onResult={onResult} onClose={handleCloseMenu} />
+      )}
     </Panel>
   )
 }

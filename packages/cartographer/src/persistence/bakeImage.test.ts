@@ -109,6 +109,13 @@ describe('bakeImage', () => {
       expect(failing.report).toHaveBeenCalledOnce()
     })
 
+    it('keeps a locked image locked once merged (CARTO-708)', async () => {
+      const { deps, store } = setup()
+      store.getState().setImageLocked('old', true, { kind: 'lock-image', label: 'lock' })
+      await bakeImage(deps, 'old')
+      expect(store.getState().images[1]?.locked).toBe(true)
+    })
+
     it('declines an original already set aside by a merge, with a warning and no second copy', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { deps, store, report } = setup()

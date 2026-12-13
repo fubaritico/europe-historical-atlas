@@ -15,6 +15,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `removeStep`, `opacityStep` — How the history names those two gestures (`name`).
  * - `settings` — The accessible name and title of a row's gear, which opens the image's envelope and transformation (`name`).
  * - `settingsOff` — The gear's title while nothing is set yet and it is off.
+ * - `lock`, `unlock` — The accessible name and title of an image's lock, which a click on the map goes through (`name`, CARTO-708).
  * - `setAside` — The name's title on the hidden original of a merge, which selects nothing (`name`).
  */
 export type ImagesPanelMessageKey = keyof typeof en

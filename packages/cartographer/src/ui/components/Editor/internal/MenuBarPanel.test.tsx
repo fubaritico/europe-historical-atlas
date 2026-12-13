@@ -45,6 +45,7 @@ function mount(shared = store(), held: ClipboardContent | null = null) {
     <MenuBarPanel
       store={shared}
       history={history}
+      onResult={vi.fn()}
       onOpen={vi.fn()}
       onSave={vi.fn()}
       onSaveAs={vi.fn()}
