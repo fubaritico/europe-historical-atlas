@@ -1,3 +1,5 @@
+import { switchImageMode } from './imageModeGestures'
+
 import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { CartographerStoreHook } from '../../../../state/store'
 
@@ -33,9 +35,7 @@ export function menuGestures(store: CartographerStoreHook, history: HistoryRelay
       store.getState().setKeepAutosaveCopies(!store.getState().keepAutosaveCopies)
     },
     onToggleImageMode: () => {
-      const state = store.getState()
-      if (!state.imageMode) state.selectTool('navigate')
-      state.setImageMode(!state.imageMode)
+      switchImageMode(store, !store.getState().imageMode)
     },
   }
 }

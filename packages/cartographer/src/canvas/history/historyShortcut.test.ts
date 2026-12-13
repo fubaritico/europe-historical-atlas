@@ -62,11 +62,31 @@ describe('isPageHistoryKey', () => {
   })
 
   describe('managed errors', () => {
-    it.each(['input', 'textarea', 'select'])('leaves ctrl+Z in a %s to the field', (tag) => {
+    it.each(['textarea', 'select'])('leaves ctrl+Z in a %s to the field', (tag) => {
       const { canvas } = page()
       const field = document.body.appendChild(document.createElement(tag))
       expect(pressedOn(field, { key: 'z', ctrlKey: true }, canvas)).toBe(false)
     })
+
+    it.each(['text', 'search', 'number'])(
+      'leaves ctrl+Z in an input of type %s to the field',
+      (type) => {
+        const { canvas } = page()
+        const field = document.body.appendChild(document.createElement('input'))
+        field.type = type
+        expect(pressedOn(field, { key: 'z', ctrlKey: true }, canvas)).toBe(false)
+      }
+    )
+
+    it.each(['range', 'checkbox', 'radio', 'color'])(
+      'answers ctrl+Z pressed on an input of type %s, which holds no text',
+      (type) => {
+        const { canvas } = page()
+        const field = document.body.appendChild(document.createElement('input'))
+        field.type = type
+        expect(pressedOn(field, { key: 'z', ctrlKey: true }, canvas)).toBe(true)
+      }
+    )
 
     it('leaves ctrl+Z in an editable element to it', () => {
       const { canvas } = page()

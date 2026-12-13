@@ -1,9 +1,11 @@
 import { CitiesPanel } from '../../CitiesPanel'
+import { EnvelopePanel } from '../../EnvelopePanel'
 import { ImagesPanel } from '../../ImagesPanel'
 import { LayersPanel } from '../../LayersPanel'
 import { LinePanel } from '../../LinePanel'
 import { OverridesPanel } from '../../OverridesPanel'
 import { PolitiesPanel } from '../../PolitiesPanel'
+import { TransformPanel } from '../../TransformPanel'
 
 import type { PanelId } from '../../../../state/panelsSlice'
 import type { PolityColourSource } from '../../../../state/polityColourSource'
@@ -42,5 +44,9 @@ export function DockedPanel({ id, ...deps }: PanelDeps & { id: PanelId }) {
       return <CitiesPanel store={deps.store} colours={deps.colours} />
     case 'images':
       return <ImagesPanel store={deps.store} />
+    case 'envelope':
+      return <EnvelopePanel store={deps.store} />
+    case 'transform':
+      return <TransformPanel store={deps.store} />
   }
 }

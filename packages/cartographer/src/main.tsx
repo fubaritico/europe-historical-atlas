@@ -77,6 +77,7 @@ import {
 } from './ui/utils/copySelection'
 import { createDialogueOpener } from './ui/utils/dialogueOpener'
 import { drawingCommands } from './ui/utils/drawingCommands'
+import { ImageBakeContext } from './ui/utils/imageBakeChannel'
 import { createMapNameStore } from './ui/utils/mapNameSource'
 import { pasteClipboard } from './ui/utils/pasteClipboard'
 import { listenForStackingKeys } from './ui/utils/stackingShortcut'
@@ -605,51 +606,53 @@ createRoot(container).render(
   <StrictMode>
     <LocaleProvider store={localeStore}>
       <ChromeContexts platform={PLATFORM} cms={pageCms(session, CMS_TERRITORY_ROUTE, notices)}>
-        <ZoneBreaksContext value={zoneBreaks}>
-          <ErrorBoundary zone="cartographer">
-            <Editor
-              onOpen={mapPicker.open}
-              onSave={handleSave}
-              onSaveAs={saveAsPicker.open}
-              onSaveCopy={handleSaveCopy}
-              onBakeTexture={onMap('bake', bake.run)}
-              onOpenImage={onMap('openImage', images.open)}
-              imageDesk={images.desk}
-              onNewMap={newMapPicker.open}
-              onCloseMap={handleCloseMap}
-              start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}
-              onCopy={handleCopy}
-              onPaste={handlePaste}
-              onSelectAll={handleSelectAll}
-              onCopySheet={handleCopySheet}
-              mapName={mapName}
-              history={history}
-              heading={<PageHeading store={store} />}
-              store={store}
-              load={backdrop.load}
-              style={CHROME_PAINT_STYLE}
-              colours={colours}
-              wikidata={wikidata}
-              results={results}
-              session={session}
-              onSignOut={handleSignOut}
-            />
-            <OverwriteDialog questions={overwriteQuestions} now={() => new Date()} />
-            <AlarmDialog alarms={alarms} />
-            <SheetPasteDialog store={store} clipboard={clipboard} say={results.say} />
-            <NoticeToaster toaster={toaster} />
-            <MapDialog
-              picker={mapPicker}
-              source={yearArchive}
-              currentMap={mapName.get}
-              onOpen={handleOpenMap}
-            />
-            <SaveFirstDialog questions={saveFirstQuestions} />
-            <BakeDialog generation={bake.window} />
-            <SaveAsDialog picker={saveAsPicker} saveAs={mapGestures.saveAs} />
-            <NewMapDialog picker={newMapPicker} create={mapGestures.createMap} />
-          </ErrorBoundary>
-        </ZoneBreaksContext>
+        <ImageBakeContext value={images.bake}>
+          <ZoneBreaksContext value={zoneBreaks}>
+            <ErrorBoundary zone="cartographer">
+              <Editor
+                onOpen={mapPicker.open}
+                onSave={handleSave}
+                onSaveAs={saveAsPicker.open}
+                onSaveCopy={handleSaveCopy}
+                onBakeTexture={onMap('bake', bake.run)}
+                onOpenImage={onMap('openImage', images.open)}
+                imageDesk={images.desk}
+                onNewMap={newMapPicker.open}
+                onCloseMap={handleCloseMap}
+                start={{ maps: yearArchive, now: () => new Date(), onOpenMap: handleOpenMap }}
+                onCopy={handleCopy}
+                onPaste={handlePaste}
+                onSelectAll={handleSelectAll}
+                onCopySheet={handleCopySheet}
+                mapName={mapName}
+                history={history}
+                heading={<PageHeading store={store} />}
+                store={store}
+                load={backdrop.load}
+                style={CHROME_PAINT_STYLE}
+                colours={colours}
+                wikidata={wikidata}
+                results={results}
+                session={session}
+                onSignOut={handleSignOut}
+              />
+              <OverwriteDialog questions={overwriteQuestions} now={() => new Date()} />
+              <AlarmDialog alarms={alarms} />
+              <SheetPasteDialog store={store} clipboard={clipboard} say={results.say} />
+              <NoticeToaster toaster={toaster} />
+              <MapDialog
+                picker={mapPicker}
+                source={yearArchive}
+                currentMap={mapName.get}
+                onOpen={handleOpenMap}
+              />
+              <SaveFirstDialog questions={saveFirstQuestions} />
+              <BakeDialog generation={bake.window} />
+              <SaveAsDialog picker={saveAsPicker} saveAs={mapGestures.saveAs} />
+              <NewMapDialog picker={newMapPicker} create={mapGestures.createMap} />
+            </ErrorBoundary>
+          </ZoneBreaksContext>
+        </ImageBakeContext>
       </ChromeContexts>
     </LocaleProvider>
   </StrictMode>

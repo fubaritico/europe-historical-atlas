@@ -1,0 +1,16 @@
+{
+  "title": "Envelope",
+  "noImage": "Select an image (Images Mode).",
+  "mode": "Mode",
+  "modeNone": "None",
+  "modeArc": "Arc",
+  "modeCone": "Cone",
+  "curvature": "Curvature",
+  "merge": "Merge the transformation",
+  "mergeHint": "Lays the bent picture into a new flat image; the original is kept",
+  "reset": "Reset",
+  "resetHint": "Gives back the image as it was before the merge, bent as it was; otherwise takes the envelope off",
+  "modeStep": "change the envelope of {name}",
+  "curveStep": "bend the image {name}",
+  "resetStep": "reset the envelope of {name}"
+}

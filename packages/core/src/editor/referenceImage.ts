@@ -8,8 +8,8 @@
  * move, a scale, a turn, a shear and a perspective alike. Opened, the four corners form a plain rectangle.
  */
 
-import { imageMesh, isMeshable, meshOutline } from './imageMesh'
-import { clampImageWarp } from './imageWarp'
+import { MESH_CELLS, imageMesh, isMeshable, meshOutline } from './imageMesh'
+import { clampImageWarp, clampRowStretch } from './imageWarp'
 
 import type { ImageCorners, ImagePoint, ImageSize } from './imageGeometry'
 import type { ImageWarp } from './imageWarp'
@@ -28,8 +28,26 @@ export interface ReferenceImage {
   corners: ImageCorners
   /** How its rectangle is bent before the corners carry it (EHA-699); absent for a flat image. */
   warp?: ImageWarp
+  /**
+   * How much the rows are stretched, from −100 to 100 (percent), absent for none — « Étirement progressif »
+   * (the dev, 2026-12-11), apart from the envelope; it acts on the bent picture last.
+   */
+  stretch?: number
+  /**
+   * Where the stretch starts, from the bottom of the box up, from 0 to 100 (percent); absent for the bottom. Kept while
+   * the stretch is 0, so a start set first, or a stretch dragged through 0, does not lose it.
+   */
+  stretchStart?: number
   /** How opaque, from 0 to 100. */
   opacity: number
+  /**
+   * Set aside: the original of an image that was merged (« Fusionner la transformation »), kept so « Réinitialiser » can
+   * bring it back (the dev's mockup, 2026-12-11). Not painted, not under a click, and inert in the list, where its row
+   * stays greyed; its file is kept beside the map as any.
+   */
+  hidden?: true
+  /** The id of the hidden original this image was merged from, so « Réinitialiser » can bring it back. */
+  mergedFrom?: string
 }
 
 /** The opacity an image opens with: fully opaque, as a layer does in `{Layers}`. */
@@ -149,6 +167,37 @@ export function withImageWarp(
 }
 
 /**
+ * The list with one image's progressive stretch changed.
+ * @param images - the images
+ * @param id - which one
+ * @param stretch - how much, from −100 to 100 (percent)
+ * @param stretchStart - where it starts, from the bottom up, from 0 to 100 (percent)
+ * @returns a new list, the others kept as they are; `null` when no image has that id, a value is not a number, or the
+ *   corners cannot carry the stretched picture
+ */
+export function withImageStretch(
+  images: readonly ReferenceImage[],
+  id: string,
+  stretch: number,
+  stretchStart: number
+): readonly ReferenceImage[] | null {
+  const clamped = clampRowStretch({ amount: stretch, start: stretchStart })
+  if (clamped === null || !images.some((held) => held.id === id)) return null
+  const next = images.map((held) => {
+    if (held.id !== id) return held
+    const { stretch: _amount, stretchStart: _start, ...rest } = held
+    // The start is the author's even while the amount is 0: dropped with it, « Départ » could not be set first, and a
+    // stretch dragged through 0 would lose it.
+    return {
+      ...rest,
+      ...(clamped.amount === 0 ? {} : { stretch: clamped.amount }),
+      ...(clamped.start === 0 ? {} : { stretchStart: clamped.start }),
+    }
+  })
+  return next.every(isMeshable) ? next : null
+}
+
+/**
  * The list with one image's four corners moved.
  * @param images - the images
  * @param id - which one
@@ -173,13 +222,10 @@ export function withImageCorners(
  * @returns the polygon, in backdrop pixels
  */
 function outlineOf(image: ReferenceImage): readonly ImagePoint[] {
-  return image.warp === undefined
+  return image.warp === undefined && image.stretch === undefined
     ? image.corners
-    : meshOutline(imageMesh(image, HIT_CELLS, HIT_CELLS))
+    : meshOutline(imageMesh(image, MESH_CELLS, MESH_CELLS))
 }
-
-/** How many cells the outline of a bent image is taken from — enough that an arc is an arc to a click. */
-const HIT_CELLS = 16
 
 /**
  * The image under a point, the one laid over the others first.
@@ -189,7 +235,7 @@ const HIT_CELLS = 16
  */
 export function imageIdAt(images: readonly ReferenceImage[], point: ImagePoint): string | null {
   for (const image of [...images].reverse()) {
-    if (insideOutline(outlineOf(image), point)) return image.id
+    if (image.hidden !== true && insideOutline(outlineOf(image), point)) return image.id
   }
   return null
 }

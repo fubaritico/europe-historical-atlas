@@ -8,6 +8,7 @@
 import { grownTriangle, meshTriangles, triangleAffine, visibleBox } from './meshTriangles'
 
 import type { ScreenMesh } from './meshTriangles'
+import type { ImageSize } from '@europe-historical-atlas/core/editor/imageGeometry'
 
 /** The part of the 2D context the images need. */
 export interface ImageCanvas {
@@ -88,13 +89,16 @@ export interface FrameStyle {
   width: number
 }
 
-/** Half the side of a corner's handle, in screen pixels. */
-const HANDLE_HALF = 4
+/** Half the side of a handle, in screen pixels: wide enough to be found on a busy plate (the dev, 2026-12-11). */
+const HANDLE_HALF = 5
+
+/** The width of the frame's line and of a handle's outline, in screen pixels: a hairline is lost over a map. */
+const FRAME_LINE = 2
 
 /**
- * The handles of the image selected: a small square on each corner, in the frame's own ink.
+ * The handles of the image selected: an open square on each corner and the middle of each side, in the frame's own ink and as thick as its line, so they read as one.
  * @param ctx - the context to paint on, its stroke already set
- * @param handles - the corners on screen
+ * @param handles - the handles on screen
  */
 function paintHandles(ctx: ImageCanvas, handles: readonly (readonly [number, number])[]): void {
   for (const [x, y] of handles) {
@@ -112,17 +116,20 @@ function paintHandles(ctx: ImageCanvas, handles: readonly (readonly [number, num
 const SEAM = 0.6
 
 /**
- * Paint a mesh's triangles, each its own clip and affine map.
+ * Paint a mesh's triangles, each its own clip and affine map — the file's pixels carried onto the mesh's points.
  * @param ctx - the context to paint on
- * @param item - the image
- * @param offset - what to take from the screen coordinates, when painting on a layer that starts inside the screen
+ * @param image - the file's decoded pixels
+ * @param natural - the file's size
+ * @param mesh - the grid of points the file is carried onto, in the context's pixels
+ * @param offset - what to take from the points, when painting on a layer that starts inside them
  */
-function paintTriangles(
+export function paintMesh(
   ctx: ImageCanvas,
-  item: ImageOnScreen & { mesh: ScreenMesh },
+  image: CanvasImageSource,
+  natural: ImageSize,
+  mesh: ScreenMesh,
   offset: readonly [number, number]
 ): void {
-  const { image, natural, mesh } = item
   for (const { source, target } of meshTriangles(mesh, natural)) {
     const moved = target.map(
       ([x, y]) => [x - offset[0], y - offset[1]] as const
@@ -140,6 +147,20 @@ function paintTriangles(
     ctx.drawImage(image, 0, 0, natural.width, natural.height)
     ctx.restore()
   }
+}
+
+/**
+ * Paint the triangles of a meshed image on screen.
+ * @param ctx - the context to paint on
+ * @param item - the image
+ * @param offset - what to take from the screen coordinates, when painting on a layer that starts inside the screen
+ */
+function paintTriangles(
+  ctx: ImageCanvas,
+  item: ImageOnScreen & { mesh: ScreenMesh },
+  offset: readonly [number, number]
+): void {
+  paintMesh(ctx, item.image, item.natural, item.mesh, offset)
 }
 
 /**
@@ -201,7 +222,7 @@ export function paintImages(
   if (framed.length === 0) return
   ctx.save()
   ctx.strokeStyle = frame.stroke
-  ctx.lineWidth = frame.width
+  ctx.lineWidth = Math.max(frame.width, FRAME_LINE)
   for (const { frame: corners } of framed) {
     if (corners === null) continue
     ctx.beginPath()

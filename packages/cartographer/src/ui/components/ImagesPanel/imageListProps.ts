@@ -1,4 +1,5 @@
 import type { ReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
+import type { ReactNode } from 'react'
 
 /*
  * The list's props, apart from both its components — the list and its row read the same shape, and a type imported
@@ -15,10 +16,16 @@ export interface ImageListProps {
   editing: boolean
   /** A row was chosen. */
   onSelect: (id: string) => void
-  /** An opacity slider moved: show it now, record nothing. */
-  onPreviewOpacity: (id: string, opacity: number) => void
+  /** An opacity slider moved: show it now, record nothing; `false` when it was refused. */
+  onPreviewOpacity: (id: string, opacity: number) => boolean
   /** An opacity slider was let go: record what it did. */
   onCommitOpacity: (id: string) => void
   /** An image's button to take it off was pressed. */
   onRemove: (id: string) => void
+  /** The ids of the images whose settings are open under their row. */
+  openIds: ReadonlySet<string>
+  /** An image's gear was pressed: open its settings, or close them. */
+  onToggleSettings: (id: string) => void
+  /** The settings of an image — its envelope and its transformation — shown under its row when they are open. */
+  renderSettings: (image: ReferenceImage) => ReactNode
 }

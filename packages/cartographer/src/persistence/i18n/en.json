@@ -42,5 +42,10 @@
   "imageStep": "open the image {name}",
   "imageNotKept": "the map's images could not be kept for the next opening (details in the console)",
   "imageNotRestored": "the map keeps images that could not be reopened, \"{name}\" among them: they will not be changed on disk this time (details in the console)",
-  "imageRestoreStep": "reopen the map's images"
+  "imageRestoreStep": "reopen the map's images",
+  "imageBakeStep": "merge the transformation of {name}",
+  "imageBakedName": "{name} (merged)",
+  "imageNotBaked": "\"{name}\" could not be merged: it has no envelope and no stretch, or the corners cannot carry it (details in the console)",
+  "imageBakeFailed": "\"{name}\" could not be merged: its picture could not be painted (details in the console)",
+  "imageChangedWhileBaking": "\"{name}\" changed during the merge: nothing is merged, try again"
 }

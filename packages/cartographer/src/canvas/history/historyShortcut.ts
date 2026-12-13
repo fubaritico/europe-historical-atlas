@@ -16,9 +16,23 @@ import { historyKey } from '../navigation'
  * - **an open dialogue**: undoing the document under a form being filled would change what it edits.
  */
 
+/** The kinds of `<input>` that hold no text: ‹ctrl+Z› there has nothing to undo, so it is the document's (CARTO-697). */
+const TEXTLESS_INPUTS: ReadonlySet<string> = new Set([
+  'range',
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'image',
+  'color',
+  'file',
+])
+
 /**
  * Whether a key's target keeps its own keys — its ‹ctrl+Z›, its ‹space›: a text field, or anything inside an
- * open dialogue. The page-level ‹ctrl+Z› and ‹space› (`toolKeys.listenForPageSpace`) both leave these alone.
+ * open dialogue — **except an input that holds no text** (a slider, a checkbox): the focus stays on a slider after it
+ * is dragged, and a ‹ctrl+Z› swallowed there left the gesture that moved it impossible to take back. The page-level ‹ctrl+Z› and ‹space› (`toolKeys.listenForPageSpace`) both leave these alone.
  * @param target - where the key was pressed
  * @returns `true` when the canvas must not answer the key
  */
@@ -26,7 +40,8 @@ export function keepsItsOwnKeys(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false
   if (target.closest('dialog[open]') !== null) return true
   if (target instanceof HTMLElement && target.isContentEditable) return true
-  return target.matches('input, textarea, select')
+  if (target instanceof HTMLInputElement) return !TEXTLESS_INPUTS.has(target.type)
+  return target.matches('textarea, select')
 }
 
 /**

@@ -3,6 +3,8 @@
   "nothingToRedo": "nothing to redo",
   "undoHint": "{label} ({keys})",
   "redoHint": "{label} ({keys})",
+  "imagesMode": "Images Mode",
+  "mapMode": "Map Mode",
   "checkYear": "Check this year",
   "checkOnline": "online, the map is not checked against the CMS",
   "menuBar": "The Cartographer’s menus",

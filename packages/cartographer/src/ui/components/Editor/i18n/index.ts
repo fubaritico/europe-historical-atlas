@@ -10,6 +10,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * Its messages, and the values they take:
  * - `nothingToUndo`, `nothingToRedo` — Why undo or redo is unavailable.
  * - `undoHint`, `redoHint` — The tooltip of undo and redo; `label` is the button's name, `keys` its shortcut.
+ * - `imagesMode`, `mapMode` — The two switches of the document bar: edit the reference images, edit the map (CARTO-697).
  * - `checkYear` — Check the year (`s10`): the map against the CMS (CARTO-568), the first check built.
  * - `checkOnline` — Why the check is unavailable online: the chrome reads no CMS there.
  * - `menuBar` — The menu bar's accessible name (CARTO-345).

@@ -8,10 +8,12 @@
  */
 
 /**
- * The largest body accepted, in bytes. A drawn year of the whole continent is a few megabytes; this
- * is ten times the worst measured, and small enough that a runaway request cannot fill the disk.
+ * The largest body accepted, in bytes. A drawn year of the whole continent is a few megabytes, but a merged reference
+ * image is a PNG of up to 4096 px a side sent in base64 — some 50 MB for a scanned plate (the review of 2026-12-13);
+ * refused, it would stop every later save of the images. Still small enough that a runaway request cannot fill the disk,
+ * and the server answers this machine alone.
  */
-export const MAX_BODY_BYTES = 32 * 1024 * 1024
+export const MAX_BODY_BYTES = 128 * 1024 * 1024
 
 /** The tag every line an endpoint logs starts with, so the dev server's terminal says who spoke. */
 export const LOG_TAG = '[Cartographer dev server]'

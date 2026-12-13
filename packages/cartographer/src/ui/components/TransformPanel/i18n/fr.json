@@ -1,0 +1,16 @@
+{
+  "title": "Transformer",
+  "noImage": "Sélectionnez une image (Images Mode).",
+  "classic": "Classique",
+  "width": "Largeur",
+  "height": "Hauteur",
+  "rotation": "Rotation",
+  "px": "px",
+  "degree": "degré",
+  "progressive": "Étirement progressif",
+  "stretch": "Étirement",
+  "start": "Départ",
+  "sizeStep": "redimensionner l’image {name}",
+  "turnStep": "faire pivoter l’image {name}",
+  "stretchStep": "étirer l’image {name}"
+}

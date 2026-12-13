@@ -13,11 +13,9 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `opacity` — The accessible name of an image's opacity slider (`name`).
  * - `remove` — The accessible name of the button that takes an image off (`name`).
  * - `removeStep`, `opacityStep` — How the history names those two gestures (`name`).
- * - `warpFor` — The accessible name of the group of an image's envelope controls (`name`).
- * - `warpNone`, `warpArc`, `warpCone` — The envelope styles' buttons.
- * - `bend`, `horizontal`, `vertical` — The arc's three sliders (the last two its distortions); `curvature`, `centre` — the cone's two.
- * - `axisHorizontal`, `axisVertical`, `axisFor`, `styleFor` — The arc's axis buttons and the style buttons, and the names of their groups.
- * - `warpStep`, `warpStyleStep` — How the history names a slider's gesture and a change of style (`name`).
+ * - `settings` — The accessible name and title of a row's gear, which opens the image's envelope and transformation (`name`).
+ * - `settingsOff` — The gear's title while nothing is set yet and it is off.
+ * - `setAside` — The name's title on the hidden original of a merge, which selects nothing (`name`).
  */
 export type ImagesPanelMessageKey = keyof typeof en
 

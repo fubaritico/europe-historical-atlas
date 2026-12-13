@@ -46,6 +46,8 @@ describe('panelsSlice', () => {
         'overrides',
         'cities',
         'images',
+        'envelope',
+        'transform',
       ])
       expect(store.getState().panelLayout.floating).toEqual({ layers: RECT })
       store.getState().dockPanel('layers', 0)
@@ -56,6 +58,8 @@ describe('panelsSlice', () => {
         'overrides',
         'cities',
         'images',
+        'envelope',
+        'transform',
       ])
       expect(store.getState().panelLayout.floating).toEqual({})
     })
@@ -70,6 +74,8 @@ describe('panelsSlice', () => {
         'overrides',
         'layers',
         'images',
+        'envelope',
+        'transform',
       ])
     })
 

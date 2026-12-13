@@ -11,7 +11,10 @@ import { BarIcon } from './barIcons'
  */
 function edges(svg: SVGSVGElement): number[] {
   const group = svg.querySelector('g')
-  const [dx, dy] = (group?.getAttribute('transform') ?? '').match(/[\d.]+/g)?.map(Number) ?? []
+  const [dx, dy] =
+    group === null
+      ? [0, 0]
+      : ((group.getAttribute('transform') ?? '').match(/[\d.]+/g)?.map(Number) ?? [])
   const shift = (values: number[]) =>
     values.map((value, index) => value + (index % 2 === 0 ? (dx ?? NaN) : (dy ?? NaN)))
   const polygons = [...svg.querySelectorAll('polygon')].flatMap((polygon) =>
@@ -28,7 +31,7 @@ function edges(svg: SVGSVGElement): number[] {
  * @param name - the glyph
  * @returns the SVG element
  */
-function glyph(name: 'plus' | 'trash'): SVGSVGElement {
+function glyph(name: 'plus' | 'trash' | 'gear'): SVGSVGElement {
   const svg = render(<BarIcon name={name} />).container.querySelector('svg')
   if (svg === null) throw new Error(`no svg for ${name}`)
   return svg
@@ -65,6 +68,17 @@ describe('BarIcon', () => {
       const found = edges(glyph('plus'))
       expect(Math.min(...found)).toBeGreaterThanOrEqual(0)
       expect(Math.max(...found)).toBeLessThanOrEqual(17)
+    })
+  })
+
+  describe('vector glyphs', () => {
+    it('draws the gear as one path with a hole, kept smooth by its own shape-rendering', () => {
+      const svg = glyph('gear')
+      const paths = svg.querySelectorAll('path')
+      expect(paths).toHaveLength(1)
+      expect(paths[0]?.getAttribute('fill-rule')).toBe('evenodd')
+      expect(paths[0]?.getAttribute('shape-rendering')).toBe('geometricPrecision')
+      expect(svg.getAttribute('viewBox')).toBe('0 0 18 18')
     })
   })
 })

@@ -6,19 +6,7 @@
   "remove": "Retirer {name}",
   "removeStep": "retirer l’image {name}",
   "opacityStep": "régler l’opacité de {name}",
-  "warpFor": "Enveloppe de {name}",
-  "warpNone": "Aucune",
-  "warpArc": "Arc",
-  "warpCone": "Cône",
-  "bend": "Courbure",
-  "horizontal": "Distorsion horizontale",
-  "vertical": "Distorsion verticale",
-  "curvature": "Courbure",
-  "centre": "Méridien central",
-  "warpStep": "déformer l’image {name}",
-  "warpStyleStep": "changer l’enveloppe de {name}",
-  "axisHorizontal": "Horizontal",
-  "axisVertical": "Vertical",
-  "axisFor": "Axe de la courbure",
-  "styleFor": "Style d’enveloppe"
+  "settings": "Réglages de {name}",
+  "settingsOff": "Rien n’est encore réglé",
+  "setAside": "Mise de côté par une fusion : {name}"
 }

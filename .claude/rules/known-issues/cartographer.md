@@ -339,6 +339,22 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   **Severity: cosmétique** (the editor's courtesy).
 - **An envelope the corners cannot carry is refused, not clamped** (2026-12-11, EHA-699): a narrow trapezium under a wide fan the other
   way sends a point of the picture to infinity (`core/editor/imageMesh.isMeshable`), so `previewImageWarp` and `previewImageCorners`
-  decline it with a `console.error`, and a manifest that holds one is not read. The author sees the slider or the corner stop. **Remedy
-  if it bites**: say it on screen (the status bar), as a refused gesture of the tools is. **Severity: cosmétique.**
+  decline it with a `console.warn`, said once for a run of the same refusal, and a gesture refused all along records no step (the review
+  of 2026-12-13); a manifest that holds one is not read. The gate meshes at the painter's resolution (`MESH_CELLS`, 16): a 4 × 4 gate let
+  through arcs the painter could not mesh. The author sees the slider or the corner stop. **Remedy if it bites**: say it on screen (the
+  status bar), as a refused gesture of the tools is. **Severity: cosmétique.**
+- **The turn cursor of a reference image was drawn without being seen** (2026-12-11, EHA-699): `cursors/rotate.svg`, an arc and an arrowhead
+  in the cursors' white-and-dark style, hot spot at its centre; the resize and move cursors are the platform's keywords. **Trigger**: the
+  dev's first try. **Severity: cosmétique.**
+- **No scenario describes opening a reference image and its handles** (2026-12-11, CARTO-697, EHA-699; audit of `/scenarii-to-code` §7d): the
+  envelope, the transformation, the gear and the merge have theirs since 2026-12-13 (`s25-reference-image-envelope.md`); opening an image, the
+  images' mode and the eight handles on the canvas still have none. **Remedy**: add them to `s25` or a sibling at the next ticket of the images
+  (CARTO-708). **Severity: à savoir.**
+- **Under ⟨retrace⟩ (`R`, and `W` too) a contour is never offered to close** (2026-12-11, the dev's walk of the 476 map): `canvas/tools/toolSession.closingOffer` answers only under the Pen (`inputs.tool === 'draw'`, `P` or `Q`), by design — a retrace ends on an anchor of the outline it corrects. The dev drew with `W`/`R`, saw no closing mark and could not close, and read it as « the tool does not work ». The Pen resumes an open outline (a click on an end) and closes it (the first point, or ‹enter›). **Remedy to decide with him**: let ⟨retrace⟩ close too, or say it on screen when the tool refuses — nothing tells him today (the refusal is silent, against `rules/error-handling.md`). His other « it does not close » of the same evening was **not reproduced**: a ring of 317 anchors closed and was written at 15 h 10. **Severity: à savoir.**
+- **The reference images' manifest changes format with EHA-703 and the dev's server keeps the schema it loaded** (2026-12-11): `stretch`, `stretchStart`, `hidden` and `mergedFrom` are keys an older server refuses — every write answers 400, the page says « images non gardées » and the transformation made since is lost at the next reload (it happened at 14 h, with the first keys). **Remedy**: the commit or the copy that changes the format says, in the same breath, that `pnpm dev:cartographer` must be restarted — the general entry at the top of this file. **Severity: blocking until the restart.**
+- **{Images}'s panel grows with the settings opened under its rows** (2026-12-11, EHA-705): with the gear of one image open, « Départ » is cut at the foot
+  of the dock and the column scrolls. **Remedy to settle with the dev**: a zone of its own that scrolls, or the panel taking the height — his call.
+  **Severity: cosmétique.**
+- **A uniform scale or a move does not count as « adjusted »** (2026-12-11, `core/editor/imageFields.ts` `isImageAdjusted`): the gear of a plate only moved or
+  enlarged without distortion stays off. **Remedy**: if the dev wants it on, the image must carry a mark that it was touched. **Severity: à savoir.**
 
