@@ -12,6 +12,9 @@ import type { PanelDeps } from './DockedPanel'
 import type { PanelId } from '../../../../state/panelsSlice'
 import type { DockGeometry, DropTarget } from '../../PanelFrame'
 
+/** The panels that stay usable in the image mode: the images' own. */
+const IMAGE_MODE_PANELS: readonly PanelId[] = ['images', 'envelope', 'transform']
+
 /**
  * The panels — `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}`, `{Images}` — docked in the right column in the order
  * the author left them, or floating over the window (CARTO-342). Each is in a frame that moves and resizes it; the
@@ -45,7 +48,7 @@ export function Dock({ store, ...deps }: PanelDeps) {
       key={id}
       id={id}
       place={place}
-      inert={imageMode && id !== 'images'}
+      inert={imageMode && !IMAGE_MODE_PANELS.includes(id)}
       geometry={geometry}
       insertLine={line}
       onDrop={handleDrop}

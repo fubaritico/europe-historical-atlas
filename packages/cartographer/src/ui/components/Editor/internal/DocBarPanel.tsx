@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { useCmsChannel } from '../../../hooks/useCmsChannel'
 import { MapCheckDialog, useMapCheck } from '../../MapCheckDialog'
 import { followZoom } from '../utils/followZoom'
+import { imageModeGestures } from '../utils/imageModeGestures'
 
 import { DocBar } from './DocBar'
 
@@ -41,6 +42,7 @@ export function DocBarPanel({ store, history, mapName, onCloseMap }: DocBarPanel
   // Store
   const undoLabel = store((state) => state.undoLabel)
   const redoLabel = store((state) => state.redoLabel)
+  const imageMode = store((state) => state.imageMode)
 
   // Context
   const cms = useCmsChannel()
@@ -52,6 +54,7 @@ export function DocBarPanel({ store, history, mapName, onCloseMap }: DocBarPanel
   // Derived
   // One map open, its tab shown — the list several maps open will fill (CARTO-556).
   const tabs = map === null ? [] : [{ id: map, name: map, active: true }]
+  const modes = imageModeGestures(store)
 
   // Handlers
   const handleUndo = () => {
@@ -80,6 +83,9 @@ export function DocBarPanel({ store, history, mapName, onCloseMap }: DocBarPanel
         redoLabel={redoLabel}
         onUndo={handleUndo}
         onRedo={handleRedo}
+        imageMode={imageMode}
+        onImageMode={modes.onImageMode}
+        onMapMode={modes.onMapMode}
         onCheck={cms.mode === 'online' ? null : check.start}
         zoomRef={handleZoomRef}
       />

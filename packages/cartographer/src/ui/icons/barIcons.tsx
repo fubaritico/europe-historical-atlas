@@ -1,5 +1,6 @@
 import CopyIcon from './copy.svg?react'
 import EditIcon from './edit.svg?react'
+import GearIcon from './gear.svg?react'
 import PasteIcon from './paste.svg?react'
 import PlusIcon from './plus.svg?react'
 import TrashIcon from './trash.svg?react'
@@ -20,7 +21,7 @@ import type { ComponentType, SVGProps } from 'react'
  */
 
 /** The glyphs the bar holds. No minus: deleting is the trash (the dev, 2026-10-12). */
-export type BarIconName = 'plus' | 'trash' | 'edit' | 'copy' | 'paste'
+export type BarIconName = 'plus' | 'trash' | 'edit' | 'copy' | 'paste' | 'gear'
 
 /** Each glyph's file, as a component. */
 const GLYPHS: Record<BarIconName, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -29,6 +30,7 @@ const GLYPHS: Record<BarIconName, ComponentType<SVGProps<SVGSVGElement>>> = {
   edit: EditIcon,
   copy: CopyIcon,
   paste: PasteIcon,
+  gear: GearIcon,
 }
 
 /**

@@ -72,16 +72,28 @@ const corner = z.tuple([finite, finite])
 /** A percentage of an envelope: −100 to 100. */
 const percent = finite.refine((n) => n >= -100 && n <= 100)
 
-/** An envelope (EHA-699): an arc or a cone, each with its own values. */
+/**
+ * An envelope (EHA-699): an arc or a cone. **Older files also hold** a centre, an anchor, a stretch and the arc's two
+ * distortions: read, then dropped by {@link imageOfStored} — the stretch is the image's own now.
+ */
 const storedWarp = z.discriminatedUnion('style', [
   z.strictObject({
     style: z.literal('arc'),
     axis: z.enum(['horizontal', 'vertical']),
     bend: percent,
-    horizontal: percent,
-    vertical: percent,
+    centre: percent.optional(),
+    anchor: percent.optional(),
+    stretch: percent.optional(),
+    horizontal: percent.optional(),
+    vertical: percent.optional(),
   }),
-  z.strictObject({ style: z.literal('cone'), curvature: percent, centre: percent }),
+  z.strictObject({
+    style: z.literal('cone'),
+    curvature: percent,
+    centre: percent.optional(),
+    anchor: percent.optional(),
+    stretch: percent.optional(),
+  }),
 ])
 
 /** One image of the manifest. */
@@ -95,7 +107,11 @@ const storedImage = z.strictObject({
   }),
   corners: z.tuple([corner, corner, corner, corner]).refine(isConvexQuad),
   warp: storedWarp.optional(),
+  stretch: percent.optional(),
+  stretchStart: finite.refine((n) => n >= 0 && n <= 100).optional(),
   opacity: finite.refine((n) => n >= 0 && n <= 100),
+  hidden: z.literal(true).optional(),
+  mergedFrom: z.string().regex(IMAGE_ID).optional(),
 })
 
 /** The manifest: its version and its images, back to front. */
@@ -128,6 +144,7 @@ export function readImagesManifest(raw: unknown): ManifestReading {
         reason: `not a manifest of reference images (${unmeshable.id}: its corners cannot carry its envelope)`,
       }
     }
+    sayDropped(result.data.images)
     return { ok: true, manifest: result.data }
   }
   const issue = result.error.issues[0]
@@ -154,7 +171,11 @@ export function manifestOf(
       natural: { ...image.natural },
       corners: image.corners.map(([x, y]) => [x, y]) as StoredImage['corners'],
       ...(image.warp === undefined ? {} : { warp: { ...image.warp } }),
+      ...(image.stretch === undefined ? {} : { stretch: image.stretch }),
+      ...(image.stretchStart === undefined ? {} : { stretchStart: image.stretchStart }),
       opacity: image.opacity,
+      ...(image.hidden === true ? { hidden: true as const } : {}),
+      ...(image.mergedFrom === undefined ? {} : { mergedFrom: image.mergedFrom }),
     })),
   }
 }
@@ -165,12 +186,65 @@ export function manifestOf(
  * @returns the image
  */
 export function imageOfStored(stored: StoredImage): ReferenceImage {
+  const { warp } = stored
   return {
     id: stored.id,
     name: stored.name,
     natural: stored.natural,
     corners: stored.corners,
-    ...(stored.warp === undefined ? {} : { warp: stored.warp satisfies ImageWarp }),
+    ...(warp === undefined ? {} : { warp: pureWarp(warp) }),
+    ...storedStretch(stored),
     opacity: stored.opacity,
+    ...(stored.hidden === true ? { hidden: true as const } : {}),
+    ...(stored.mergedFrom === undefined ? {} : { mergedFrom: stored.mergedFrom }),
   }
+}
+
+/**
+ * The stretch of a stored image: its own, or — in an older file — the one its envelope held, starting at the bottom.
+ * @param stored - the manifest's entry
+ * @returns the two numbers, or nothing for no stretch
+ */
+function storedStretch(stored: StoredImage): { stretch?: number; stretchStart?: number } {
+  const stretch = stored.stretch ?? stored.warp?.stretch
+  const start = stored.stretchStart ?? 0
+  return {
+    ...(stretch === undefined || stretch === 0 ? {} : { stretch }),
+    ...(start === 0 ? {} : { stretchStart: start }),
+  }
+}
+
+/** The keys of an older envelope that bent the picture and that the envelope no longer holds. */
+const DROPPED_KEYS: readonly string[] = ['centre', 'anchor', 'horizontal', 'vertical']
+
+/**
+ * Say, once a manifest is read, which images of an older file lose a setting of their envelope: the picture then opens
+ * bent otherwise than it was left, and the next save writes it without that setting. A warning, the file being read
+ * all the same (the dev, 2026-12-13).
+ * @param images - the manifest's images
+ */
+function sayDropped(images: readonly StoredImage[]): void {
+  for (const stored of images) {
+    const { warp } = stored
+    if (warp === undefined) continue
+    const lost = Object.entries(warp)
+      .filter(([key, value]) => DROPPED_KEYS.includes(key) && value !== 0)
+      .map(([key]) => key)
+    if (lost.length > 0) {
+      console.warn(
+        `[Cartographer] the image "${stored.name}" keeps its envelope without ${lost.join(', ')}, settings of an older file; it may open bent otherwise.`
+      )
+    }
+  }
+}
+
+/**
+ * An envelope with only what it holds now: the keys of older files are left behind, said by {@link sayDropped}.
+ * @param warp - what the file holds
+ * @returns the envelope
+ */
+function pureWarp(warp: NonNullable<StoredImage['warp']>): ImageWarp {
+  return warp.style === 'arc'
+    ? { style: 'arc', axis: warp.axis, bend: warp.bend }
+    : { style: 'cone', curvature: warp.curvature }
 }

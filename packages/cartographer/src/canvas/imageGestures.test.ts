@@ -249,6 +249,18 @@ describe('dragging an image (EHA-699)', () => {
       expect(it.imageDrag).toBeNull()
     })
 
+    it('takes no handle of the hidden original of a merge, even selected', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      const far = placeReferenceImage('m', 'm.png', { width: 20, height: 20 }, [900, 900], 2)
+      store
+        .getState()
+        .mergeImage('a', { ...far, mergedFrom: 'a' }, { kind: 'bake-image', label: 'merge' })
+
+      expect(imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))).toBe(false)
+      expect(it.imageDrag).toBeNull()
+    })
+
     it('leaves the image as it was, and says so once, for a freely dragged corner past the others', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { store, it } = inMode()

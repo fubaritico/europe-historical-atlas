@@ -1,5 +1,5 @@
 import { isConvexQuad } from './imageGeometry'
-import { warpedBoxPoint } from './imageWarp'
+import { rowStretchOf, warpedBoxPoint } from './imageWarp'
 
 import type { ImageCorners, ImagePoint, ImageSize } from './imageGeometry'
 import type { ImageWarp } from './imageWarp'
@@ -9,6 +9,27 @@ import type { ImageWarp } from './imageWarp'
  * then through the four corners onto the map by a true perspective. The canvas paints a cell between four nodes with two
  * triangles; the hit test follows the border. Pure arithmetic, no canvas.
  */
+
+/** What a mesh is made from: the file, where its box lies, its envelope and its progressive stretch. */
+export interface MeshableImage {
+  /** The file's pixels. */
+  natural: ImageSize
+  /** Where its box lies. */
+  corners: ImageCorners
+  /** Its envelope, if any. */
+  warp?: ImageWarp | undefined
+  /** How much it is stretched, in percent, if at all. */
+  stretch?: number | undefined
+  /** Where the stretch starts, from the bottom, in percent. */
+  stretchStart?: number | undefined
+}
+
+/**
+ * How many cells a meshed image is cut into, each way — by the painter, by the hit test and by `isMeshable`. One number
+ * for all three: the gate checks the very nodes the others compute, so what it accepts they can mesh (on an arc the
+ * perspective's divisor can vanish between the nodes of a coarser grid).
+ */
+export const MESH_CELLS = 16
 
 /** The share of a length below which two numbers are one. */
 const NEAR_ZERO = 1e-9
@@ -91,17 +112,15 @@ export interface ImageMesh {
  * @param image.natural - the file's pixels
  * @param image.corners - where its box lies
  * @param image.warp - its envelope, if any
+ * @param image.stretch - its progressive stretch, if any
+ * @param image.stretchStart - where the stretch starts
  * @param columns - the cells across
  * @param rows - the cells down
  * @returns the grid
  * @throws when the corners are not a convex quadrilateral, the cells are not positive whole numbers, or the corners cannot
  *   carry the envelope
  */
-export function imageMesh(
-  image: { natural: ImageSize; corners: ImageCorners; warp?: ImageWarp },
-  columns: number,
-  rows: number
-): ImageMesh {
+export function imageMesh(image: MeshableImage, columns: number, rows: number): ImageMesh {
   if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || rows < 1) {
     throw new Error(`Cannot mesh an image in ${String(columns)} × ${String(rows)} cells.`)
   }
@@ -109,14 +128,51 @@ export function imageMesh(
     throw new Error('Cannot mesh an image whose corners are not a convex quadrilateral.')
   }
   const quad = quadOf(image.corners)
+  const stretch = rowStretchOf(image)
   const points: ImagePoint[] = []
   for (let j = 0; j <= rows; j += 1) {
     for (let i = 0; i <= columns; i += 1) {
-      const [x, y] = warpedBoxPoint(image.warp, i / columns, j / rows, image.natural)
+      const [x, y] = warpedBoxPoint(image.warp, i / columns, j / rows, image.natural, stretch)
       points.push(quadPoint(quad, x, y))
     }
   }
   return { columns, rows, points }
+}
+
+/** A rectangle of the box, in box units (the box itself being 0 to 1 each way). */
+export interface BoxRect {
+  /** The left edge. */
+  minX: number
+  /** The top edge. */
+  minY: number
+  /** The right edge. */
+  maxX: number
+  /** The bottom edge. */
+  maxY: number
+}
+
+/**
+ * The four corners, on the backdrop, of a rectangle of the box — carried through the picture's own corners like any point
+ * of the box, perspective included. What a picture baked from a bent one is placed by.
+ * @param corners - where the box lies
+ * @param rect - the rectangle, in box units
+ * @returns the four corners, top-left first, clockwise; `null` when the corners are not a convex quadrilateral or carry a
+ *   corner of the rectangle to infinity
+ */
+export function boxRectCorners(corners: ImageCorners, rect: BoxRect): ImageCorners | null {
+  if (!isConvexQuad(corners)) return null
+  const quad = quadOf(corners)
+  const at = [
+    [rect.minX, rect.minY],
+    [rect.maxX, rect.minY],
+    [rect.maxX, rect.maxY],
+    [rect.minX, rect.maxY],
+  ] as const
+  if (at.some(([x, y]) => !(quad.g * x + quad.h * y + 1 > NEAR_ZERO))) return null
+  const [a, b, c, d] = at.map(([x, y]) => quadPoint(quad, x, y))
+  return a === undefined || b === undefined || c === undefined || d === undefined
+    ? null
+    : [a, b, c, d]
 }
 
 /**
@@ -126,15 +182,13 @@ export function imageMesh(
  * @param image.natural - the file's pixels
  * @param image.corners - where its box lies
  * @param image.warp - its envelope, if any
+ * @param image.stretch - its progressive stretch, if any
+ * @param image.stretchStart - where the stretch starts
  * @returns `true` when a mesh can be made
  */
-export function isMeshable(image: {
-  natural: ImageSize
-  corners: ImageCorners
-  warp?: ImageWarp
-}): boolean {
+export function isMeshable(image: MeshableImage): boolean {
   try {
-    imageMesh(image, 4, 4)
+    imageMesh(image, MESH_CELLS, MESH_CELLS)
     return true
   } catch {
     return false

@@ -158,7 +158,7 @@ describe('reference images in the edition', () => {
     })
 
     it('refuses an unknown id and a value that is no number, says so, and changes nothing', () => {
-      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const error = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const shared = store()
       shared.getState().addImage(image('a'), ADD)
 
@@ -170,7 +170,7 @@ describe('reference images in the edition', () => {
   })
 
   describe('the envelope and the corners of an image (EHA-699)', () => {
-    const ARC = { style: 'arc', axis: 'horizontal', bend: 40, horizontal: 0, vertical: 0 } as const
+    const ARC = { style: 'arc', axis: 'horizontal', bend: 40 } as const
     const SKEWED = [
       [10, 0],
       [90, 0],
@@ -208,6 +208,27 @@ describe('reference images in the edition', () => {
       expect(shared.getState().images[0]?.warp).toEqual({ ...ARC, bend: 70 })
     })
 
+    it('takes back stacked transformations one at a time, each to what it was before', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const flat = shared.getState().images[0]?.corners
+      shared.getState().previewImageCorners('a', SKEWED)
+      shared.getState().commit({ kind: 'image-reshape', label: 'reshape' })
+      shared.getState().previewImageWarp('a', ARC)
+      shared.getState().commit({ kind: 'image-warp', label: 'warp' })
+      shared.getState().previewImageWarp('a', { ...ARC, bend: 70 })
+      shared.getState().commit({ kind: 'image-warp', label: 'warp again' })
+
+      shared.getState().undo()
+      expect(shared.getState().images[0]?.warp).toEqual(ARC)
+      expect(shared.getState().images[0]?.corners).toEqual(SKEWED)
+      shared.getState().undo()
+      expect(shared.getState().images[0]?.warp).toBeUndefined()
+      expect(shared.getState().images[0]?.corners).toEqual(SKEWED)
+      shared.getState().undo()
+      expect(shared.getState().images[0]?.corners).toEqual(flat)
+    })
+
     it('flattens an image with null', () => {
       const shared = store()
       shared.getState().addImage(image('a'), ADD)
@@ -218,7 +239,7 @@ describe('reference images in the edition', () => {
     })
 
     it('refuses an unknown id, a value that is no number and corners that fold, says so, and changes nothing', () => {
-      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const error = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const shared = store()
       shared.getState().addImage(image('a'), ADD)
       const folded = [
@@ -234,6 +255,34 @@ describe('reference images in the edition', () => {
       expect(shared.getState().previewImageCorners('zz', SKEWED)).toBe(false)
       expect(shared.getState().images[0]?.warp).toBeUndefined()
       expect(error).toHaveBeenCalledTimes(4)
+    })
+
+    it('says a run of the same refusal once — a slider dragged on past what the corners carry — and the next run again', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+      const nan = { ...ARC, bend: Number.NaN }
+
+      shared.getState().previewImageWarp('a', nan)
+      shared.getState().previewImageWarp('a', nan)
+      shared.getState().previewImageWarp('a', nan)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(shared.getState().previewImageWarp('a', ARC)).toBe(true)
+      shared.getState().previewImageWarp('a', nan)
+      expect(warn).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps where the stretch starts when the stretch goes through 0', () => {
+      const shared = store()
+      shared.getState().addImage(image('a'), ADD)
+
+      expect(shared.getState().previewImageStretch('a', 0, 40)).toBe(true)
+      expect(shared.getState().images[0]?.stretchStart).toBe(40)
+      expect(shared.getState().images[0]?.stretch).toBeUndefined()
+      shared.getState().previewImageStretch('a', 30, 40)
+      shared.getState().previewImageStretch('a', 0, 40)
+      shared.getState().previewImageStretch('a', -20, 40)
+      expect(shared.getState().images[0]).toMatchObject({ stretch: -20, stretchStart: 40 })
     })
   })
 

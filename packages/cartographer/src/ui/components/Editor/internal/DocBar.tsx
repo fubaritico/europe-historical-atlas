@@ -29,6 +29,12 @@ export interface DocBarProps extends DocTabsProps {
   onUndo: () => void
   /** Redo. */
   onRedo: () => void
+  /** Whether the reference images are being edited (CARTO-697): the images' mode is on, the map's is off. */
+  imageMode: boolean
+  /** The images' mode: the drawing is set aside, the images are edited. */
+  onImageMode: () => void
+  /** The map's mode: the drawing is edited, the images are left as they are. */
+  onMapMode: () => void
   /** [Check this year] — the map against the CMS (CARTO-568); `null` online, where the chrome reads no CMS. */
   onCheck: (() => void) | null
 }
@@ -43,6 +49,9 @@ export interface DocBarProps extends DocTabsProps {
  * @param props.redoLabel - what a redo would apply again
  * @param props.onUndo - undo
  * @param props.onRedo - redo
+ * @param props.imageMode - whether the images' mode is on
+ * @param props.onImageMode - go into the images' mode
+ * @param props.onMapMode - go back to the map's mode
  * @param props.onCheck - check the year, or `null` when it cannot be
  * @param props.zoomRef - where the zoom is written
  * @returns the tab and the actions, the two ends of the bar
@@ -52,6 +61,9 @@ export function DocBar({
   redoLabel,
   onUndo,
   onRedo,
+  imageMode,
+  onImageMode,
+  onMapMode,
   onCheck,
   ...tabsProps
 }: DocBarProps) {
@@ -69,6 +81,8 @@ export function DocBar({
     <>
       <DocTabs {...tabsProps} />
       <div className="bar-actions">
+        <BarButton label={t('imagesMode')} pressed={imageMode} onPress={onImageMode} />
+        <BarButton label={t('mapMode')} pressed={!imageMode} onPress={onMapMode} />
         {/* Named after what it would revert, as the design has it; "nothing to undo" when there is none. */}
         <BarButton
           icon={<ChromeIcon name="undo" size={14} />}

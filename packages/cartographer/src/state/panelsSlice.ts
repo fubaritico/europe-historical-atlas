@@ -10,7 +10,16 @@ import type { StateCreator } from 'zustand'
  */
 
 /** The panels of the dock, in their opening order. */
-export const PANEL_IDS = ['polities', 'line', 'overrides', 'layers', 'cities', 'images'] as const
+export const PANEL_IDS = [
+  'polities',
+  'line',
+  'overrides',
+  'layers',
+  'cities',
+  'images',
+  'envelope',
+  'transform',
+] as const
 
 /** One of {@link PANEL_IDS}. */
 export type PanelId = (typeof PANEL_IDS)[number]

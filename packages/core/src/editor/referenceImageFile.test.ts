@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { placeReferenceImage } from './referenceImage'
 import {
@@ -132,11 +132,8 @@ describe('the envelope in the manifest (EHA-699)', () => {
   }
 
   it('writes an image’s arc or cone and reads it back, and leaves a flat image without the key', () => {
-    const arc = {
-      ...image,
-      warp: { style: 'arc', axis: 'horizontal', bend: 30, horizontal: -10, vertical: 5 },
-    } as const
-    const cone = { ...image, id: 'b', warp: { style: 'cone', curvature: 40, centre: -20 } } as const
+    const arc = { ...image, warp: { style: 'arc', axis: 'horizontal', bend: 30 } } as const
+    const cone = { ...image, id: 'b', warp: { style: 'cone', curvature: 40 } } as const
     const written = manifestOf([arc, cone, { ...image, id: 'c' }], () => 'image/png')
     const read = readImagesManifest(JSON.parse(JSON.stringify(written)))
 
@@ -151,10 +148,81 @@ describe('the envelope in the manifest (EHA-699)', () => {
     }
   })
 
+  it('keeps the progressive stretch, the hidden original and what an image was merged from', () => {
+    const stretched = { ...image, stretch: 40, stretchStart: 25 }
+    const merged = { ...image, id: 'b', mergedFrom: 'a' }
+    const original = { ...image, id: 'a', hidden: true } as const
+    const written = manifestOf([original, merged, stretched], () => 'image/png')
+    const read = readImagesManifest(JSON.parse(JSON.stringify(written)))
+
+    expect(read.ok).toBe(true)
+    if (read.ok) {
+      const back = read.manifest.images.map(imageOfStored)
+      expect(back[0]?.hidden).toBe(true)
+      expect(back[1]?.mergedFrom).toBe('a')
+      expect(back[2]).toMatchObject({ stretch: 40, stretchStart: 25 })
+    }
+  })
+
+  it('reads a map kept before the stretch was the image’s own: the envelope’s extras are dropped, its stretch kept', () => {
+    const old = manifestOf([image], () => 'image/png')
+    const legacy = JSON.parse(JSON.stringify(old)) as { images: Record<string, unknown>[] }
+    legacy.images[0] = {
+      ...legacy.images[0],
+      warp: { style: 'cone', curvature: 40, centre: 10, anchor: 31, stretch: 28 },
+    }
+    const read = readImagesManifest(legacy)
+
+    expect(read.ok).toBe(true)
+    if (read.ok) {
+      const [first] = read.manifest.images.map(imageOfStored)
+      expect(first?.warp).toEqual({ style: 'cone', curvature: 40 })
+      expect(first?.stretch).toBe(28)
+      expect(first?.stretchStart).toBeUndefined()
+    }
+  })
+
+  it('says, once read, which settings of an older envelope are left behind', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const legacy = JSON.parse(JSON.stringify(manifestOf([image], () => 'image/png'))) as {
+      images: Record<string, unknown>[]
+    }
+    legacy.images[0] = {
+      ...legacy.images[0],
+      warp: { style: 'arc', axis: 'horizontal', bend: 20, horizontal: 0, vertical: 15 },
+    }
+
+    expect(readImagesManifest(legacy).ok).toBe(true)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]?.[0])).toContain('vertical')
+    expect(String(warn.mock.calls[0]?.[0])).not.toContain('horizontal')
+    warn.mockRestore()
+  })
+
+  it('says nothing of a manifest in the format of now', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    expect(readImagesManifest(manifestOf([image], () => 'image/png')).ok).toBe(true)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  it('keeps where a stretch starts even with no stretch, so a start set first is not lost', () => {
+    const read = readImagesManifest(manifestOf([{ ...image, stretchStart: 40 }], () => 'image/png'))
+
+    expect(read.ok).toBe(true)
+    if (read.ok) {
+      const [first] = read.manifest.images.map(imageOfStored)
+      expect(first?.stretch).toBeUndefined()
+      expect(first?.stretchStart).toBe(40)
+    }
+  })
+
   it('refuses an envelope out of its range, of a style nobody knows, or with a stray key', () => {
     const bad = [
       { style: 'arc', axis: 'horizontal', bend: 101, horizontal: 0, vertical: 0 },
       { style: 'cone', curvature: -101, centre: 0 },
+      { style: 'arc', axis: 'horizontal', bend: 10, centre: 101 },
       { style: 'wave', bend: 10 },
       { style: 'arc', axis: 'horizontal', bend: 10, horizontal: 0, vertical: 0, extra: 1 },
     ]

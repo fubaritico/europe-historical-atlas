@@ -42,5 +42,10 @@
   "imageStep": "ouvrir l’image {name}",
   "imageNotKept": "les images de la carte n’ont pas pu être gardées pour la prochaine ouverture (détail dans la console)",
   "imageNotRestored": "la carte garde des images qui n’ont pas pu être rouvertes, dont « {name} » : elles ne seront pas modifiées sur le disque cette fois (détail dans la console)",
-  "imageRestoreStep": "rouvrir les images de la carte"
+  "imageBakeStep": "fusionner la transformation de {name}",
+  "imageBakedName": "{name} (fusionnée)",
+  "imageNotBaked": "« {name} » n’a pas pu être fusionnée : elle n’a ni enveloppe ni étirement, ou ses coins ne peuvent pas la porter (détails dans la console)",
+  "imageRestoreStep": "rouvrir les images de la carte",
+  "imageBakeFailed": "« {name} » n’a pas pu être fusionnée : son image n’a pas pu être peinte (détails dans la console)",
+  "imageChangedWhileBaking": "« {name} » a changé pendant la fusion : rien n’est fusionné, recommencez"
 }

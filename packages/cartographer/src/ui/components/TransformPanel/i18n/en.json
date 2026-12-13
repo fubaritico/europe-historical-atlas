@@ -1,0 +1,16 @@
+{
+  "title": "Transform",
+  "noImage": "Select an image (Images Mode).",
+  "classic": "Classic",
+  "width": "Width",
+  "height": "Height",
+  "rotation": "Rotation",
+  "px": "px",
+  "degree": "degree",
+  "progressive": "Progressive stretch",
+  "stretch": "Stretch",
+  "start": "Start",
+  "sizeStep": "resize the image {name}",
+  "turnStep": "turn the image {name}",
+  "stretchStep": "stretch the image {name}"
+}

@@ -22,6 +22,9 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   « Générer la texture » (`bakeTexture.ts`, ATLAS-598, CARTO-648)
  * - `imageUnreadable` (`name`), `imageNoView`, `imageStep` (`name`), `imageNotKept`, `imageNotRestored` (`name`),
  *   `imageRestoreStep` — « Ouvrir une image… » refused (`openImage.ts`, CARTO-697)
+ * - `imageBakeStep` (`name`), `imageBakedName` (`name`), `imageNotBaked` (`name`), `imageBakeFailed` (`name`),
+ *   `imageChangedWhileBaking` (`name`) — « Fusionner la transformation » of an image (`bakeImage.ts`, CARTO-702): its step,
+ *   the merged image's name, and the three refusals — nothing to merge, the picture not painted, the image changed meanwhile
  * - `newMapBadYear` — « Nouvelle carte »'s year, refused under its field (`newMap.ts`, CARTO-536)
  * - `tabStorageRefused` — The tab's storage refused, so no map can be kept to open (`openMapStorage.ts`, CARTO-536)
  * - `autosaveKeptAgain`, `autosaveNotKept`, `autosaveUnconfirmed` — The automatic save (`autosaveKeeper.ts`)

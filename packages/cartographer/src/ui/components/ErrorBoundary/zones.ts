@@ -14,6 +14,8 @@ export const ZONES = [
   'polities-panel',
   'layers-panel',
   'images-panel',
+  'envelope-panel',
+  'transform-panel',
   'cities-panel',
   'overrides-panel',
   'line-panel',

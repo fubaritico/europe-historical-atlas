@@ -1,0 +1,16 @@
+{
+  "title": "Enveloppe",
+  "noImage": "Sélectionnez une image (Images Mode).",
+  "mode": "Mode",
+  "modeNone": "Aucune",
+  "modeArc": "Arc",
+  "modeCone": "Cône",
+  "curvature": "Courbure",
+  "merge": "Fusionner la transformation",
+  "mergeHint": "Fige l’image déformée en une nouvelle image plate ; l’originale est gardée",
+  "reset": "Réinitialiser",
+  "resetHint": "Rend l’image d’avant la fusion, courbée comme elle l’était ; sinon, retire l’enveloppe",
+  "modeStep": "changer l’enveloppe de {name}",
+  "curveStep": "courber l’image {name}",
+  "resetStep": "réinitialiser l’enveloppe de {name}"
+}

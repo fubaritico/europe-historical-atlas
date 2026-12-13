@@ -9,7 +9,7 @@ import {
   unfilledIds,
 } from '@europe-historical-atlas/core/data/tribes'
 import { isParallelogram } from '@europe-historical-atlas/core/editor/imageGeometry'
-import { imageMesh, meshOutline } from '@europe-historical-atlas/core/editor/imageMesh'
+import { MESH_CELLS, imageMesh, meshOutline } from '@europe-historical-atlas/core/editor/imageMesh'
 import { edgeMiddle } from '@europe-historical-atlas/core/editor/imageTransform'
 import { imageAffine } from '@europe-historical-atlas/core/editor/referenceImage'
 
@@ -427,6 +427,7 @@ export function projectedImages(
   selected: string | null
 ): ImageOnScreen[] {
   return images.flatMap((held) => {
+    if (held.hidden === true) return []
     const image = bitmaps.get(held.id)
     if (image === null) return []
     const mesh = screenMeshOf(held, viewport)
@@ -479,9 +480,6 @@ function handlesOf(held: ReferenceImage, viewport: Viewport): Point[] {
   return [...held.corners, ...middles].map((point) => backdropToScreen(viewport, point))
 }
 
-/** How many cells a meshed image is cut into, each way — fine enough that a cone's arcs read as arcs. */
-const MESH_CELLS = 16
-
 /**
  * The mesh that carries an image onto the screen, for the images one affine map cannot paint: one with an envelope or a
  * perspective (EHA-699).
@@ -490,7 +488,8 @@ const MESH_CELLS = 16
  * @returns the mesh on screen, or `null` for an image its corners carry exactly
  */
 function screenMeshOf(held: ReferenceImage, viewport: Viewport): ScreenMesh | null {
-  if (held.warp === undefined && isParallelogram(held.corners)) return null
+  if (held.warp === undefined && held.stretch === undefined && isParallelogram(held.corners))
+    return null
   const { columns, rows, points } = imageMesh(held, MESH_CELLS, MESH_CELLS)
   return { columns, rows, points: points.map((point) => backdropToScreen(viewport, point)) }
 }

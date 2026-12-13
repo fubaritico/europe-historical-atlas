@@ -33,6 +33,8 @@ export type BarButtonProps = BarButtonAction & {
   label: string
   /** A glyph — in place of the label for the `icon` look, before it otherwise (« Se déconnecter », CARTO-555). */
   icon?: ReactNode
+  /** Whether it is a switch that is on: said to assistive technology, and shown. Absent for a button that is not one. */
+  pressed?: boolean
   /** The look: a text button, a square glyph button, or the bar's one filled button. */
   variant?: 'text' | 'icon' | 'primary'
 }
@@ -45,6 +47,7 @@ export type BarButtonProps = BarButtonAction & {
  * @param props.unavailable - why it cannot act
  * @param props.hint - its tooltip when it can act
  * @param props.icon - a glyph in place of the label
+ * @param props.pressed - whether the switch it is is on
  * @param props.variant - its look
  * @returns the button
  */
@@ -54,6 +57,7 @@ export function BarButton({
   unavailable,
   hint,
   icon,
+  pressed,
   variant = 'text',
 }: BarButtonProps) {
   // Derived
@@ -74,6 +78,7 @@ export function BarButton({
       type="button"
       className={`bar-button bar-button--${variant}`}
       aria-disabled={available ? undefined : 'true'}
+      aria-pressed={pressed}
       aria-label={variant === 'icon' ? label : undefined}
       title={available ? hint : `${label} — ${unavailable}`}
       onClick={handleClick}

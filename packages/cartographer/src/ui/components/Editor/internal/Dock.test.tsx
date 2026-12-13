@@ -135,6 +135,8 @@ describe('Dock', () => {
         'overrides',
         'layers',
         'images',
+        'envelope',
+        'transform',
       ])
       expect(document.querySelector<HTMLElement>('.dock-insert')?.hidden).toBe(true)
     })
@@ -169,7 +171,7 @@ describe('Dock', () => {
         store.getState().setImageMode(true)
       })
 
-      expect(document.querySelectorAll('.panel-frame > .panel')).toHaveLength(6)
+      expect(document.querySelectorAll('.panel-frame > .panel')).toHaveLength(8)
     })
   })
 
@@ -193,6 +195,8 @@ describe('Dock', () => {
         'overrides',
         'cities',
         'images',
+        'envelope',
+        'transform',
       ])
     })
 

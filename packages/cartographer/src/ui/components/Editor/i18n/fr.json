@@ -3,6 +3,8 @@
   "nothingToRedo": "rien à rétablir",
   "undoHint": "{label} ({keys})",
   "redoHint": "{label} ({keys})",
+  "imagesMode": "Images Mode",
+  "mapMode": "Carte Mode",
   "checkYear": "Vérifier cette année",
   "checkOnline": "en ligne, la carte ne se confronte pas au CMS",
   "menuBar": "Menus du Cartographe",

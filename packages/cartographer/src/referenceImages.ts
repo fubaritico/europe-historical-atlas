@@ -1,5 +1,7 @@
+import { renderBake } from './canvas/paint/bakeRender'
 import { createReferenceImageDesk } from './canvas/referenceImageDesk'
 import { REFERENCE_IMAGES_ROUTE } from './devServer/referenceImagesRoute'
+import { bakeImage } from './persistence/bakeImage'
 import { deploymentModeOf } from './persistence/deploymentMode'
 import { openImageGesture } from './persistence/openImage'
 import { createReferenceImageClient } from './persistence/referenceImageClient'
@@ -37,6 +39,11 @@ export interface ReferenceImages {
   desk: ReferenceImageDesk
   /** « Ouvrir une image… », as a command. */
   open: () => void
+  /**
+   * « Fusionner la transformation » of an image (CARTO-702), by its id: a command that starts it and returns at once.
+   * @param id - the image's id
+   */
+  bake: (id: string) => void
 }
 
 /**
@@ -59,5 +66,25 @@ export function referenceImages(
       timers: windowTimers,
       delayMs: KEEP_DELAY_MS,
     })
-  return { desk, open: openImageGesture({ ...deps, desk, page: document }) }
+  let baking = false
+  const bake = (id: string): void => {
+    if (baking) {
+      console.warn('[Cartographer] bake declined: an image is already being baked.')
+      return
+    }
+    baking = true
+    void bakeImage(
+      {
+        ...deps,
+        desk,
+        render: (source, natural, frame) => renderBake(source, natural, frame),
+        decode: (file) => createImageBitmap(file),
+        newId: () => crypto.randomUUID(),
+      },
+      id
+    ).finally(() => {
+      baking = false
+    })
+  }
+  return { desk, open: openImageGesture({ ...deps, desk, page: document }), bake }
 }

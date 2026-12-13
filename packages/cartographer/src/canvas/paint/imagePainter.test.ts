@@ -169,11 +169,14 @@ describe('paintImages', () => {
       // The outline, then four squares.
       expect(strokes).toHaveLength(5)
       expect(calls.filter((call) => call[0] === 'moveTo').slice(1)).toEqual([
-        ['moveTo', 6, 6],
-        ['moveTo', 46, 6],
-        ['moveTo', 46, 36],
-        ['moveTo', 6, 36],
+        ['moveTo', 5, 5],
+        ['moveTo', 45, 5],
+        ['moveTo', 45, 35],
+        ['moveTo', 5, 35],
       ])
+      // Open squares, in the frame's ink and as thick as its line.
+      expect(ctx.lineWidth).toBe(2)
+      expect(ctx.strokeStyle).toBe('#5b93d6')
     })
 
     it('draws no handle for an image that is not selected', () => {

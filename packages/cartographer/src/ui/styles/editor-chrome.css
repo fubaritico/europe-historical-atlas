@@ -283,37 +283,86 @@
   opacity: 0.4;
 }
 
-/* {Images}, the envelope of the image selected (EHA-699): a row of three styles, then a slider each. */
-.image-warp {
+/*
+ * {Envelope} and {Transform} (EHA-703, the dev's mockup of 2026-12-11): a grid of labelled rows, a slider with its number
+ * and unit, and the buttons.
+ */
+.image-fields {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   padding: 8px 6px 6px;
-  border-top: 1px solid var(--line);
   font-size: 11.5px;
 }
 
-.image-warp__styles {
-  display: flex;
-  gap: 4px;
+.image-fields__heading {
+  margin: 0;
+  color: var(--ink-dim);
 }
 
-.image-warp__row {
+.image-fields__heading--rule {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.image-fields__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.image-fields__label {
+  min-width: 52px;
+  color: var(--ink-dim);
+}
+
+.image-fields__buttons {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 38px;
+  gap: 6px;
+}
+
+.image-fields__empty {
+  margin: 0;
+  padding: 10px 8px;
+  color: var(--ink-dim);
+  font-size: 11.5px;
+}
+
+/* A slider with its name and its number: {Envelope}'s curvature, {Transform}'s stretch and start. */
+.slider-field {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
   gap: 6px;
   align-items: center;
 }
 
-.image-warp__label {
+.slider-field__label {
   overflow: hidden;
+  color: var(--ink-dim);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* A number the author types, steps with the arrows and reads in its unit. */
+.number-field {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.number-field__input {
+  width: 56px;
+  min-width: 0;
+}
+
+.number-field__unit {
+  color: var(--ink-dim);
 }
 
 /* {Images}: a row of the layers' — the name selects the image (CARTO-697), the bin takes it off. */
 .image-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 54px 32px 24px;
+  grid-template-columns: minmax(0, 1fr) 54px 52px 24px 24px;
   gap: 6px;
   align-items: center;
   height: 24px;
@@ -342,16 +391,24 @@
   white-space: nowrap;
 }
 
-.image-row__name:disabled {
+.image-row__name:disabled,
+.image-row__name[aria-disabled='true'] {
   color: var(--ink-off);
 }
 
+/* The hidden original of a merge: kept in the list, greyed, its name in italics — what « Réinitialiser » brings back. */
+.image-row[data-set-aside='true'] .image-row__name {
+  font-style: italic;
+}
+
 .image-row__name:focus-visible,
+.image-row__gear:focus-visible,
 .image-row__remove:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
+.image-row__gear,
 .image-row__remove {
   display: flex;
   align-items: center;
@@ -362,6 +419,21 @@
   border: 0;
   background: transparent;
   color: var(--ink);
+}
+
+.image-row__gear[aria-disabled='true'] {
+  color: var(--ink-off);
+}
+
+.image-row__gear[aria-expanded='true'] {
+  background: var(--raised);
+}
+
+/* An image's settings under its row (its gear): the envelope, then the transformation, in the row's own block. */
+.image-settings {
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--hover);
 }
 
 .image-list__empty {
@@ -1478,6 +1550,11 @@
   background: var(--ink);
   color: var(--bg);
   font-weight: 500;
+}
+
+.bar-button[aria-pressed='true'] {
+  background: var(--hover);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .bar-button:not([aria-disabled='true']):hover {
