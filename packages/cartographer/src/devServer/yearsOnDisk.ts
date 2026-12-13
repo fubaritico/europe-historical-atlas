@@ -1,4 +1,4 @@
-import type { YearFolder } from './diskFolder.ts'
+import type { BinaryFolder, YearFolder } from './diskFolder.ts'
 
 /**
  * The years folder on the real disk — the one implementation of {@link DiskFolder} that is not a map in
@@ -26,6 +26,19 @@ export interface DiskCalls {
    * @param text - its content
    */
   writeFile: (path: string, text: string) => void
+  /**
+   * Read a file's bytes.
+   * @param path - an absolute path
+   * @returns its bytes
+   * @throws an error carrying `code: 'ENOENT'` when there is no such file
+   */
+  readBytes: (path: string) => Uint8Array
+  /**
+   * Write a file's bytes whole.
+   * @param path - an absolute path
+   * @param bytes - its content
+   */
+  writeBytes: (path: string, bytes: Uint8Array) => void
   /**
    * Create a folder and its parents; nothing happens when it exists.
    * @param path - an absolute path
@@ -63,6 +76,22 @@ function isMissingFile(error: unknown): boolean {
 }
 
 /**
+ * A disk call's answer, or `null` when the file is not there — the one failure that is an answer: the endpoint acts on
+ * it (it refuses a save and says why, it answers 404). Any other failure, a permission or a disk error, is thrown on,
+ * and the endpoint answers 500.
+ * @param call - the disk call
+ * @returns its answer, or `null`
+ */
+function orNullWhenMissing<T>(call: () => T): T | null {
+  try {
+    return call()
+  } catch (error: unknown) {
+    if (isMissingFile(error)) return null
+    throw error
+  }
+}
+
+/**
  * The folder a path sits in, by its last slash.
  * @param path - an absolute path
  * @returns everything before the last `/`
@@ -80,37 +109,26 @@ function folderOf(path: string): string {
  * @param disk - the file-system calls
  * @returns the folder
  */
-export function createYearsFolderOnDisk(root: string, disk: DiskCalls): YearFolder {
+export function createYearsFolderOnDisk(root: string, disk: DiskCalls): YearFolder & BinaryFolder {
   const base = root.replace(/\/$/, '')
   const at = (relativePath: string): string => `${base}/${relativePath}`
   return {
-    read: (relativePath) => {
-      try {
-        return disk.readFile(at(relativePath))
-      } catch (error: unknown) {
-        // Absent is an answer the endpoint acts on — it refuses the save and says why. Any other failure,
-        // a permission or a disk error, is thrown on, and the endpoint answers 500.
-        if (isMissingFile(error)) return null
-        throw error
-      }
-    },
+    read: (relativePath) => orNullWhenMissing(() => disk.readFile(at(relativePath))),
     write: (relativePath, text) => {
       const target = at(relativePath)
       disk.makeFolder(folderOf(target))
       disk.writeFile(target, text)
     },
+    readBytes: (relativePath) => orNullWhenMissing(() => disk.readBytes(at(relativePath))),
+    writeBytes: (relativePath, bytes) => {
+      const target = at(relativePath)
+      disk.makeFolder(folderOf(target))
+      disk.writeBytes(target, bytes)
+    },
     rename: (fromPath, toPath) => {
       disk.rename(at(fromPath), at(toPath))
     },
-    modifiedAt: (relativePath) => {
-      try {
-        return disk.modifiedAt(at(relativePath))
-      } catch (error: unknown) {
-        // Absent, as for a read: the caller is told there is no such file. Anything else is thrown on.
-        if (isMissingFile(error)) return null
-        throw error
-      }
-    },
+    modifiedAt: (relativePath) => orNullWhenMissing(() => disk.modifiedAt(at(relativePath))),
     listFolders: () => {
       try {
         return disk.listFolder(base)

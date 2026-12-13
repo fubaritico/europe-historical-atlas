@@ -18,6 +18,11 @@ function disk(overrides: Partial<DiskCalls> = {}) {
       return 'text'
     },
     writeFile: (path) => log.push(`write ${path}`),
+    readBytes: (path) => {
+      log.push(`read bytes ${path}`)
+      return new Uint8Array([0x89, 0x50])
+    },
+    writeBytes: (path, bytes) => log.push(`write ${String(bytes.length)} bytes ${path}`),
     makeFolder: (path) => log.push(`mkdir ${path}`),
     rename: (from, to) => log.push(`rename ${from} → ${to}`),
     modifiedAt: (path) => {
@@ -47,6 +52,38 @@ describe('createYearsFolderOnDisk', () => {
       createYearsFolderOnDisk('/repo/years', calls).write('1100/registry.json.tmp', '{}')
 
       expect(log).toEqual(['mkdir /repo/years/1100', 'write /repo/years/1100/registry.json.tmp'])
+    })
+
+    // CARTO-730: a reference image kept as the image it is.
+    it('reads and writes a file’s bytes under the root, its folder created first', () => {
+      const { calls, log } = disk()
+      const folder = createYearsFolderOnDisk('/repo/years', calls)
+
+      expect(folder.readBytes('500/images/a.png')).toEqual(new Uint8Array([0x89, 0x50]))
+      folder.writeBytes('500/images/a.png.tmp', new Uint8Array(3))
+      expect(log).toEqual([
+        'read bytes /repo/years/500/images/a.png',
+        'mkdir /repo/years/500/images',
+        'write 3 bytes /repo/years/500/images/a.png.tmp',
+      ])
+    })
+
+    it('answers null for bytes that are not there, and throws any other failure on', () => {
+      const missing = disk({
+        readBytes: () => {
+          throw nodeError('ENOENT')
+        },
+      })
+      const refused = disk({
+        readBytes: () => {
+          throw nodeError('EACCES')
+        },
+      })
+
+      expect(createYearsFolderOnDisk('/r', missing.calls).readBytes('a.png')).toBeNull()
+      expect(() => createYearsFolderOnDisk('/r', refused.calls).readBytes('a.png')).toThrow(
+        'EACCES'
+      )
     })
 
     it('renames both ends under the root', () => {

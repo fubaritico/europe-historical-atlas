@@ -97,9 +97,28 @@ describe('reference image file', () => {
 
     it('keeps the manifest and the images’ files apart, whatever an id is called', () => {
       expect(imagesManifestPath('1400')).toBe('1400/images.json')
-      expect(imageFilePath('1400', 'a-1')).toBe('1400/images/a-1.json')
-      expect(imageFilePath('1400', 'images')).toBe('1400/images/images.json')
-      expect(imageFilePath('1400', 'registry')).not.toBe('1400/registry.json')
+      expect(imageFilePath('1400', 'a-1', 'image/png')).toBe('1400/images/a-1.png')
+      expect(imageFilePath('1400', 'images', 'image/png')).toBe('1400/images/images.png')
+      expect(imageFilePath('1400', 'registry', 'image/png')).not.toBe('1400/registry.json')
+    })
+
+    // CARTO-730: the image is kept as the file it is, by its type's extension — never a JSON of base64.
+    it('names an image’s file by its type’s extension', () => {
+      expect(imageFilePath('500', 'a-1', 'image/jpeg')).toBe('500/images/a-1.jpg')
+      expect(imageFilePath('500', 'a-1', 'image/webp')).toBe('500/images/a-1.webp')
+      expect(imageFilePath('500', 'a-1', 'image/PNG')).toBe('500/images/a-1.png')
+    })
+
+    // Review SEC-001: the name on disk is never the request's to choose.
+    it('keeps a type off the list, an SVG or one named like a page, under `.bin`', () => {
+      expect(imageFilePath('500', 'a-1', 'image/html')).toBe('500/images/a-1.bin')
+      expect(imageFilePath('500', 'a-1', 'image/svg+xml')).toBe('500/images/a-1.bin')
+      expect(imageFilePath('500', 'a-1', 'image/heic')).toBe('500/images/a-1.bin')
+    })
+
+    it('finds no extension in an object’s inherited keys', () => {
+      expect(imageFilePath('500', 'a-1', 'image/constructor')).toBe('500/images/a-1.bin')
+      expect(imageFilePath('500', 'a-1', 'image/toString')).toBe('500/images/a-1.bin')
     })
 
     it('accepts the type of an image file, and no other', () => {

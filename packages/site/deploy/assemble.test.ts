@@ -191,8 +191,11 @@ describe('assemble', () => {
   describe('edge cases', () => {
     it('names the images exactly where the Cartographer keeps them', () => {
       expect(isReferenceImageFile(`years/${imagesManifestPath('1400')}`)).toBe(true)
-      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'a-1')}`)).toBe(true)
-      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'registry')}`)).toBe(true)
+      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'a-1', 'image/png')}`)).toBe(true)
+      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'a-1', 'image/jpeg')}`)).toBe(true)
+      expect(isReferenceImageFile(`years/${imageFilePath('1400', 'registry', 'image/png')}`)).toBe(
+        true
+      )
     })
 
     it('does not take a year’s own files, nor a file merely named like the images', () => {

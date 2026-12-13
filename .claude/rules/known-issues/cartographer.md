@@ -312,7 +312,7 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   the line nor marker holds it (the line would tell which ids it holds). **Trigger**: the Images panel's « remove » (EHA-700) and
   the transformation box (EHA-699) multiply the images. **Severity: à savoir.**
 - **The reference images kept in a map's folder are never cleaned** (2026-12-11, CARTO-697, my decision): `years/<map>/images.json`
-  and `years/<map>/images/<id>.json` (base64, ~4/3 of the original) are the map's own since the dev's call of 11/12, so they follow
+  and `years/<map>/images/<id>.<png, jpg…>` (the image itself since CARTO-730, 2026-12-13; a JSON of base64 before) are the map's own since the dev's call of 11/12, so they follow
   its folder; git ignores them (`.gitignore`) and the deploy leaves them out (`site/deploy/assemble.isReferenceImageFile`). An image
   taken off the map leaves its file there. **Remedy**: the endpoint deletes the files the manifest it is handed no longer lists (a
   `remove` on the disk port). **Trigger**: the dev's disk. **A map opened under a second name** (*Save as…*) gets its own copy of the

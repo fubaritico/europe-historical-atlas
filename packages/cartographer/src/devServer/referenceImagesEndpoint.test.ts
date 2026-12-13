@@ -5,7 +5,7 @@ import { manifestOf } from '@europe-historical-atlas/core/editor/referenceImageF
 
 import { handleReferenceImages } from './referenceImagesEndpoint'
 
-import type { DiskFolder } from './diskFolder'
+import type { BinaryFolder } from './diskFolder'
 import type { EndpointRequest } from './httpEndpoint'
 
 afterEach(() => {
@@ -13,25 +13,38 @@ afterEach(() => {
 })
 
 /**
- * A folder in memory.
+ * A folder in memory, text and bytes in one map, as a disk holds them.
  * @returns the folder and its files
  */
 function memory() {
-  const files = new Map<string, string>()
-  const folder: DiskFolder = {
-    read: (path) => files.get(path) ?? null,
+  const files = new Map<string, string | Uint8Array>()
+  const folder: BinaryFolder = {
+    read: (path) => {
+      const content = files.get(path)
+      return typeof content === 'string' ? content : null
+    },
     write: (path, text) => {
       files.set(path, text)
     },
+    readBytes: (path) => {
+      const content = files.get(path)
+      return content instanceof Uint8Array ? content : null
+    },
+    writeBytes: (path, bytes) => {
+      files.set(path, bytes)
+    },
     rename: (from, to) => {
-      const text = files.get(from)
-      if (text === undefined) throw new Error(`no ${from}`)
-      files.set(to, text)
+      const content = files.get(from)
+      if (content === undefined) throw new Error(`no ${from}`)
+      files.set(to, content)
       files.delete(from)
     },
   }
   return { folder, files }
 }
+
+/** The eight bytes `iVBORw0KGgo=` stands for: a PNG's signature. */
+const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 /**
  * A request from the page this server served.
@@ -57,12 +70,47 @@ const MANIFEST = JSON.stringify(
 describe('reference images endpoint', () => {
   describe('happy path', () => {
     it('keeps an image’s file and gives it back as it was', () => {
-      const { folder } = memory()
+      const { folder, files } = memory()
+      files.set('1400/images.json', MANIFEST)
       const put = handleReferenceImages(request('PUT', '/1400/a-1', FILE), folder)
       const got = handleReferenceImages(request('GET', '/1400/a-1'), folder)
 
       expect(put.status).toBe(200)
       expect(JSON.parse(got.body)).toEqual({ type: 'image/png', data: 'iVBORw0KGgo=' })
+    })
+
+    // CARTO-730, the dev, 2026-12-13: « dans le répertoire image d'une carte, c'est des JSON et pas des images ».
+    it('keeps the image itself on disk, by its type’s extension — never a JSON of base64', () => {
+      const { folder, files } = memory()
+      handleReferenceImages(request('PUT', '/1400/a-1', FILE), folder)
+      handleReferenceImages(
+        request('PUT', '/1400/b-2', JSON.stringify({ type: 'image/jpeg', data: '/9j/4A==' })),
+        folder
+      )
+
+      expect(files.get('1400/images/a-1.png')).toEqual(PNG_SIGNATURE)
+      expect(files.get('1400/images/b-2.jpg')).toEqual(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))
+      expect([...files.keys()].some((path) => path.endsWith('.json'))).toBe(false)
+    })
+
+    // Review QUAL-002: a read finds the file by the type the manifest records, not by `.png`.
+    it('gives back a JPEG the manifest lists, from its `.jpg`, with its type', () => {
+      const { folder, files } = memory()
+      files.set(
+        '1400/images.json',
+        JSON.stringify(
+          manifestOf(
+            [placeReferenceImage('b-2', 'plate.jpg', { width: 10, height: 10 }, [0, 0], 1)],
+            () => 'image/jpeg'
+          )
+        )
+      )
+      files.set('1400/images/b-2.jpg', new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))
+
+      expect(JSON.parse(handleReferenceImages(request('GET', '/1400/b-2'), folder).body)).toEqual({
+        type: 'image/jpeg',
+        data: '/9j/4A==',
+      })
     })
 
     it('keeps a manifest and gives it back', () => {
@@ -90,8 +138,24 @@ describe('reference images endpoint', () => {
       expect(handleReferenceImages(request('GET', '/1400/zz'), memory().folder).status).toBe(404)
     })
 
+    it('answers 404 for an image the manifest does not list, its file there or not', () => {
+      const { folder, files } = memory()
+      files.set('1400/images.json', MANIFEST)
+      files.set('1400/images/zz.png', PNG_SIGNATURE)
+
+      expect(handleReferenceImages(request('GET', '/1400/zz'), folder).status).toBe(404)
+    })
+
+    it('answers 404 for an image the manifest lists whose file is gone', () => {
+      const { folder, files } = memory()
+      files.set('1400/images.json', MANIFEST)
+
+      expect(handleReferenceImages(request('GET', '/1400/a-1'), folder).status).toBe(404)
+    })
+
     it('ignores a query string', () => {
-      const { folder } = memory()
+      const { folder, files } = memory()
+      files.set('1400/images.json', MANIFEST)
       handleReferenceImages(request('PUT', '/1400/a-1', FILE), folder)
 
       expect(handleReferenceImages(request('GET', '/1400/a-1?x=1'), folder).status).toBe(200)
@@ -101,7 +165,7 @@ describe('reference images endpoint', () => {
       const { folder, files } = memory()
       handleReferenceImages(request('PUT', '/1400/a-1', FILE), folder)
 
-      expect([...files.keys()]).toEqual(['1400/images/a-1.json'])
+      expect([...files.keys()]).toEqual(['1400/images/a-1.png'])
     })
   })
 
@@ -159,7 +223,7 @@ describe('reference images endpoint', () => {
 
       expect(handleReferenceImages(request('PUT', '/1400/images', FILE), folder).status).toBe(200)
       expect(files.get('1400/images.json')).toBe(MANIFEST)
-      expect(files.get('1400/images/images.json')).toBe(FILE)
+      expect(files.get('1400/images/images.png')).toEqual(PNG_SIGNATURE)
     })
 
     it.each([
@@ -167,6 +231,7 @@ describe('reference images endpoint', () => {
       ['a file that is no image type', JSON.stringify({ type: 'text/html', data: 'AAAA' })],
       ['data that is not base64', JSON.stringify({ type: 'image/png', data: '<script>' })],
       ['empty data', JSON.stringify({ type: 'image/png', data: '' })],
+      ['base64 of a length no encoder writes', JSON.stringify({ type: 'image/png', data: 'A' })],
       ['no data', JSON.stringify({ type: 'image/png' })],
     ])('refuses an image file with %s, and keeps nothing', (_name, body) => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -200,10 +265,21 @@ describe('reference images endpoint', () => {
       expect(error).toHaveBeenCalledOnce()
     })
 
+    it('says an image asked for while the manifest on disk cannot be read, and answers 500', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const { folder, files } = memory()
+      files.set('1400/images.json', '{broken')
+
+      expect(handleReferenceImages(request('GET', '/1400/a-1'), folder).status).toBe(500)
+      expect(error).toHaveBeenCalledOnce()
+    })
+
     it('lets a failing disk propagate, for the middleware to answer 500', () => {
-      const folder: DiskFolder = {
+      const folder: BinaryFolder = {
         read: () => null,
-        write: () => {
+        write: () => undefined,
+        readBytes: () => null,
+        writeBytes: () => {
           throw new Error('ENOSPC')
         },
         rename: () => undefined,

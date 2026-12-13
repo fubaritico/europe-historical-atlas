@@ -29,7 +29,7 @@ import type * as BakeParts from './src/devServer/bakeParts.ts'
 import type * as BakeProcess from './src/devServer/bakeProcess.ts'
 import type { StreamSink } from './src/devServer/bakeEndpoint.ts'
 import type { BodyStream } from './src/devServer/httpEndpoint.ts'
-import type { YearFolder } from './src/devServer/diskFolder.ts'
+import type { BinaryFolder, YearFolder } from './src/devServer/diskFolder.ts'
 import type * as CmsSessionModule from './src/devServer/cmsSession.ts'
 import type * as CmsSessionEndpoint from './src/devServer/cmsSessionEndpoint.ts'
 import type * as ReferenceImagesEndpoint from './src/devServer/referenceImagesEndpoint.ts'
@@ -62,6 +62,10 @@ const disk = {
   writeFile: (path: string, text: string) => {
     writeFileSync(path, text, 'utf8')
   },
+  readBytes: (path: string) => readFileSync(path),
+  writeBytes: (path: string, bytes: Uint8Array) => {
+    writeFileSync(path, bytes)
+  },
   makeFolder: (path: string) => {
     mkdirSync(path, { recursive: true })
   },
@@ -77,7 +81,7 @@ const disk = {
 }
 
 /** The years folder on the real disk. */
-const yearsOnDisk: YearFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
+const yearsOnDisk: YearFolder & BinaryFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
 
 /** The endpoints' modules, as `ssrLoadModule` hands them back. */
 type YearEndpointModule = typeof YearWriteEndpoint
