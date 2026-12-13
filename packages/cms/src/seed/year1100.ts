@@ -39,8 +39,8 @@ export interface SeedSource {
   editionYear: number
   /** Its kind, as the form lists them. */
   kind: 'primary' | 'scholarly' | 'crowd-database'
-  /** Where it can be read, when the page gives an address. */
-  url?: string
+  /** Ours alone (CMS-711): where it can be read, when the page gives an address. */
+  meta?: { url: string }
   /** Its licence, as the form lists them, when the work declares one. */
   licence?: 'cc0' | 'cc-by' | 'cc-by-sa'
 }
@@ -154,7 +154,7 @@ export const SOURCES: readonly SeedSource[] = [
     publisher: 'Michaud',
     editionYear: 1815,
     kind: 'scholarly',
-    url: 'https://books.google.fr/books?id=mpQ9AAAAcAAJ&pg=PA179',
+    meta: { url: 'https://books.google.fr/books?id=mpQ9AAAAcAAJ&pg=PA179' },
   },
   {
     title: 'Vie et mort de Byzance',
@@ -162,7 +162,9 @@ export const SOURCES: readonly SeedSource[] = [
     publisher: 'Albin Michel',
     editionYear: 1946,
     kind: 'scholarly',
-    url: 'https://classiques.uqam.ca/classiques/brehier_louis/monde_byzantin/brehier_vie_et_mort_byzance.pdf',
+    meta: {
+      url: 'https://classiques.uqam.ca/classiques/brehier_louis/monde_byzantin/brehier_vie_et_mort_byzance.pdf',
+    },
   },
   {
     title: 'Chronologie de la première croisade, 1094-1100',
@@ -205,7 +207,7 @@ export const SOURCES: readonly SeedSource[] = [
     publisher: 'J. Delmas',
     editionYear: 1857,
     kind: 'scholarly',
-    url: 'https://books.google.fr/books?id=X34BAAAAYAAJ&pg=PA260',
+    meta: { url: 'https://books.google.fr/books?id=X34BAAAAYAAJ&pg=PA260' },
   },
   {
     title: 'L’épopée des Croisades',
@@ -213,7 +215,9 @@ export const SOURCES: readonly SeedSource[] = [
     publisher: 'Perrin',
     editionYear: 1995,
     kind: 'scholarly',
-    url: 'https://classiques.uqam.ca/classiques/grousset_rene/epopee_des_croisades/grousset_epopee_des_croisades.pdf',
+    meta: {
+      url: 'https://classiques.uqam.ca/classiques/grousset_rene/epopee_des_croisades/grousset_epopee_des_croisades.pdf',
+    },
   },
 ]
 

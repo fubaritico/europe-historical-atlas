@@ -143,16 +143,47 @@ export const Sources: CollectionConfig = {
         },
       ],
     },
-    { name: 'url', type: 'text', label: 'Adresse en ligne' },
-    // CMS-701: how we know where a map comes from — the provenance chain of `/create-data-mention`
+    // CMS-711 (the dev, 2026-12-13): what the reader is shown — where to find the information, nothing of ours
     {
-      name: 'provenance',
-      type: 'textarea',
-      label: 'Provenance',
+      name: 'citation',
+      type: 'text',
+      label: 'Référence pour le lecteur',
       admin: {
         description:
-          'Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».',
+          'L’ouvrage et la page où trouver l’information : « The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79 ».',
       },
+      hooks: { beforeValidate: [trimmedText] },
+    },
+    // CMS-711: what is ours alone — « ça ne regarde pas les gens » (the dev, 2026-12-13); never published
+    {
+      name: 'meta',
+      type: 'group',
+      label: 'Méta (pour nous)',
+      admin: {
+        description:
+          'Pour nous seuls, jamais montré au lecteur : où est le fichier, comment on l’a trouvé.',
+      },
+      fields: [
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Adresse ou chemin',
+          admin: {
+            description:
+              'Tout texte : un lien, un chemin du disque, une note. Seule une adresse http(s) devient « Lire en ligne ».',
+          },
+        },
+        // CMS-701: how we know where a map comes from — the provenance chain of `/create-data-mention`
+        {
+          name: 'provenance',
+          type: 'textarea',
+          label: 'Provenance',
+          admin: {
+            description:
+              'Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».',
+          },
+        },
+      ],
     },
     {
       name: 'copyOf',

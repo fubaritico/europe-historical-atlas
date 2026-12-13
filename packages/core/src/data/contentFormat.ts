@@ -168,8 +168,29 @@ export interface ContentSource {
   title: string
   /** Its author, or `null` when it has none (an anonymous chronicle, a crowd database). */
   author: string | null
-  /** Where it can be read online, or `null` — a printed book has no address. */
+  /**
+   * Where it can be found, as the contribution wrote it — a web address, a path of the disk, « URL (copie de …) » — or
+   * `null`. **Any text** (the dev, 2026-12-13: one field never stops the whole export); what a page may link to is
+   * {@link onlineAddress}'s answer.
+   */
   url: string | null
+}
+
+/**
+ * The address a page may link a source to: its `url` when it is a web address (`http:` or `https:`), `null` otherwise —
+ * a path of the author's disk is not published as a link, and no other scheme (`javascript:`) becomes one.
+ * @param url - the source's `url`, as the contribution wrote it
+ * @returns the web address, or `null`
+ */
+export function onlineAddress(url: string | null): string | null {
+  if (url === null) return null
+  try {
+    const { protocol } = new URL(url)
+    return protocol === 'http:' || protocol === 'https:' ? url : null
+  } catch {
+    // Not an address at all — a path, a note: nothing to link to, and the text stays in the export as written.
+    return null
+  }
 }
 
 /** {@link ContentSource}. */
@@ -177,7 +198,7 @@ export const sourceSchema: z.ZodMiniType<ContentSource> = z.strictObject({
   id: recordId,
   title: z.string().check(z.minLength(1)),
   author: z.nullable(z.string().check(z.minLength(1))),
-  url: z.nullable(z.url()),
+  url: z.nullable(z.string().check(z.minLength(1))),
 })
 
 /**
@@ -219,6 +240,11 @@ export type SourceLicence = (typeof SOURCE_LICENCES)[number]
  * year's bibliography say — each `null` while the contribution has not filed it.
  */
 export interface RegisteredSource extends ContentSource {
+  /**
+   * What the reader is shown: the work and the page where the information is (CMS-711, the dev, 2026-12-13), or
+   * `null`. Absent from a file exported before it — the field is added, the format kept.
+   */
+  citation?: string | null
   /** Its publisher, or `null`. */
   publisher: string | null
   /** The year of the edition read, or `null`. */
@@ -236,7 +262,8 @@ export const registeredSourceSchema: z.ZodMiniType<RegisteredSource> = z.strictO
   id: recordId,
   title: z.string().check(z.minLength(1)),
   author: z.nullable(z.string().check(z.minLength(1))),
-  url: z.nullable(z.url()),
+  url: z.nullable(z.string().check(z.minLength(1))),
+  citation: z.exactOptional(z.nullable(z.string().check(z.minLength(1)))),
   publisher: z.nullable(z.string().check(z.minLength(1))),
   editionYear: z.nullable(z.int()),
   kind: z.nullable(z.enum(SOURCE_KINDS)),

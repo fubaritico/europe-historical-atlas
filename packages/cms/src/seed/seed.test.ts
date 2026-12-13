@@ -83,7 +83,7 @@ const SMALL: SeedData = {
       publisher: 'X',
       editionYear: 1900,
       kind: 'primary',
-      url: 'https://example.org/gesta',
+      meta: { url: 'https://example.org/gesta' },
       licence: 'cc0',
     },
   ],
@@ -175,7 +175,7 @@ describe('seed', () => {
       await seed(base.store, atParis, SMALL)
 
       expect(base.records('events')[0]?.data.wikidata).toBe('Q137785638')
-      expect(base.records('sources')[0]?.data.url).toBe('https://example.org/gesta')
+      expect(base.records('sources')[0]?.data.meta).toEqual({ url: 'https://example.org/gesta' })
       expect(base.records('sources')[0]?.data.licence).toBe('cc0')
     })
 
