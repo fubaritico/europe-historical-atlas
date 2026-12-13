@@ -49,6 +49,8 @@ export interface AppBarPanelProps {
   onSelectAll: () => void
   /** Édition › Copier la fiche, and ‹shift+cmd+C›. */
   onCopySheet: () => void
+  /** Says what an image command of Édition did, in the status bar's result zone (CARTO-708). */
+  onResult: (message: string) => void
   /** Nobody signed in (CARTO-535): the menus Fichier and Édition greyed whole (CARTO-555). */
   signedOut?: boolean
   /** Who is signed in and « Se déconnecter », at the bar's right end. */
@@ -73,6 +75,7 @@ export interface AppBarPanelProps {
  * @param props.onCopySheet - Édition › Copier la fiche
  * @param props.onNewMap - Fichier › Nouvelle carte…
  * @param props.onCloseMap - Fichier › Fermer la carte
+ * @param props.onResult - says what an image command of Édition did
  * @param props.signedOut - nobody signed in: the menus greyed whole
  * @param props.account - who is signed in, at the right end
  * @returns the top bar
@@ -87,6 +90,7 @@ export function AppBarPanel({
   onCopySheet,
   onNewMap,
   onCloseMap,
+  onResult,
   signedOut,
   account,
   ...gestures
@@ -114,6 +118,7 @@ export function AppBarPanel({
           onCloseMap={onCloseMap}
           disabled={signedOut === true}
           mapOpen={map !== null}
+          onResult={onResult}
           {...gestures}
         />
       }

@@ -196,6 +196,8 @@ export default tseslint.config(
             useMenuGestures: 'handler',
             useSliderGesture: 'handler',
             useSelectedImage: 'store',
+            useOpenIds: 'state',
+            useImageRowActions: 'handler',
             useImageBake: 'context',
             useCmsChannel: 'context',
             useCityFilters: 'derived',

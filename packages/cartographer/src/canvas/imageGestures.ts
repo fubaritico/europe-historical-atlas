@@ -95,8 +95,11 @@ function grabbed(
   alt: boolean
 ): { image: ReferenceImage; kind: ImageDragKind; handle: number | null } | null {
   const { images, selectedImageId, viewport } = it.deps.store.getState()
-  // The hidden original of a merge is not under the hand, selected or not: nothing of it is painted.
-  const selected = images.find((image) => image.id === selectedImageId && image.hidden !== true)
+  // The hidden original of a merge is not under the hand, selected or not: nothing of it is painted. Nor is a locked
+  // image: a click goes through it (CARTO-708).
+  const selected = images.find(
+    (image) => image.id === selectedImageId && image.hidden !== true && image.locked !== true
+  )
   const reach = (HANDLE_HIT_RADIUS * it.ratio) / viewport.scale
   const onHandle = handleHit(selected, at, reach, alt)
   if (selected !== undefined && onHandle !== null) return { image: selected, ...onHandle }

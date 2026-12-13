@@ -1,6 +1,7 @@
 import type { Command, ShortcutText } from '../../../i18n/commandKeys'
 import type { ActionMessageKey } from '../../i18n/actions'
 import type { PasteCommand } from '../../utils/pasteCommand'
+import type { StackingMove } from '@europe-historical-atlas/core/editor/stacking'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /** What the menus read of the editor: whether a map is open, the history, the selection, the clipboard. */
@@ -21,6 +22,11 @@ export interface EditorMenuState {
   keepAutosaveCopies: boolean
   /** Whether the reference images are being edited, the drawing set aside (CARTO-697). */
   imageMode: boolean
+  /**
+   * The reference image the images' mode has selected — its lock and the moves that would change anything — or `null`
+   * when none is, or the mode is off (CARTO-708).
+   */
+  image: { locked: boolean; moves: Record<StackingMove, boolean> } | null
 }
 
 /** What the menus' commands do. */
@@ -57,6 +63,10 @@ export interface EditorMenuGestures {
   onToggleImageMode: () => void
   /** « Garder une copie à chaque ouverture »: tick or untick the autosave copies (2026-11-28). */
   onToggleAutosaveCopies: () => void
+  /** « Verrouiller l'image » / « Déverrouiller l'image »: the image selected (CARTO-708). */
+  onToggleImageLock: () => void
+  /** A stacking command on the image selected (CARTO-708). */
+  onArrangeImage: (move: StackingMove) => void
 }
 
 /** The words and the keys the menus are written with. */

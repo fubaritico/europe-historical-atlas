@@ -34,6 +34,7 @@ export function Editor({ session: handle, start, ...editor }: EditorProps) {
             {...barGestures(editor)}
             store={editor.store}
             history={editor.history}
+            onResult={editor.results.say}
             signedOut
           />
         }

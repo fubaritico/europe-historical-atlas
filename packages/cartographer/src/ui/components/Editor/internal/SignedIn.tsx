@@ -59,6 +59,7 @@ export function SignedIn({ session, keeper, start, editor }: SignedInProps) {
               store={editor.store}
               history={editor.history}
               account={account}
+              onResult={editor.results.say}
             />
           }
           start={{ ...start, onNewMap: editor.onNewMap, onOpen: editor.onOpen }}

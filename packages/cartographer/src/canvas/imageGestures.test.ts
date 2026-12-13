@@ -249,6 +249,16 @@ describe('dragging an image (EHA-699)', () => {
       expect(it.imageDrag).toBeNull()
     })
 
+    it('takes no handle of a locked image, even selected, and a press on it goes through (CARTO-708)', () => {
+      const { store, it } = inMode()
+      store.getState().selectImage('a')
+      store.getState().setImageLocked('a', true, { kind: 'lock-image', label: 'lock' })
+
+      expect(imageModeTakes(it, 'pointerdown', pointer('pointerdown', 198, 198))).toBe(false)
+      expect(imageModeTakes(it, 'pointerdown', pointer('pointerdown', 100, 100))).toBe(false)
+      expect(it.imageDrag).toBeNull()
+    })
+
     it('takes no handle of the hidden original of a merge, even selected', () => {
       const { store, it } = inMode()
       store.getState().selectImage('a')

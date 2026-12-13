@@ -1,3 +1,5 @@
+import { STACKING_MOVES } from '@europe-historical-atlas/core/editor/stacking'
+
 import { greyed } from './greyed'
 
 import type { MenuCommand, MenuDefinition, MenuEntry } from '../../MenuBar'
@@ -178,6 +180,44 @@ function imageModeEntries(
 }
 
 /**
+ * The commands of the image selected, under the way into the images' mode (CARTO-708, the dev, 2026-12-13: « dans les
+ * menus … comme pour les États »): its lock, then the four stacking commands with their keys — greyed while no image is
+ * selected, each move greyed where it would change nothing.
+ * @param image - the image selected's lock and moves, or `null`
+ * @param gestures - what they do
+ * @param words - the words and the keys
+ * @returns the separator and the five entries
+ */
+function imageEntries(
+  image: EditorMenuState['image'],
+  gestures: Pick<EditorMenuGestures, 'onToggleImageLock' | 'onArrangeImage'>,
+  words: EditorMenuWords
+): MenuEntry[] {
+  const { action, shortcut } = words
+  return [
+    { kind: 'separator', id: 'image' },
+    {
+      kind: 'command',
+      id: 'toggleImageLock',
+      label: image?.locked === true ? action('unlockImage') : action('lockImage'),
+      keys: null,
+      enabled: image !== null,
+      onChoose: gestures.onToggleImageLock,
+    },
+    ...STACKING_MOVES.map((move): MenuEntry => ({
+      kind: 'command',
+      id: `image-${move}`,
+      label: action(move),
+      keys: shortcut(move),
+      enabled: image?.moves[move] === true,
+      onChoose: () => {
+        gestures.onArrangeImage(move)
+      },
+    })),
+  ]
+}
+
+/**
  * What the commands that act on the drawing read while the images are edited: nothing selected, nothing to copy,
  * nothing to paste — the drawing is out of sight, and an edit made there is one the author cannot see (CARTO-697). The
  * history stays as it is: the images are in it.
@@ -190,7 +230,8 @@ function drawingState(state: EditorMenuState): EditorMenuState {
 }
 
 /**
- * The *Édition* menu: the history, copying, the pastes, and the way into the images' mode. The commands that act on the
+ * The *Édition* menu: the history, copying, the pastes, the way into the images' mode, and the image selected's lock and
+ * stacking. The commands that act on the
  * drawing are greyed while the images are edited.
  * @param state - the history, the selection
  * @param gestures - what they do
@@ -242,6 +283,7 @@ function editMenu(
         onChoose: gestures.onPaste,
       },
       ...imageModeEntries(state.imageMode, gestures.onToggleImageMode, action),
+      ...imageEntries(state.image, gestures, words),
     ],
   }
 }

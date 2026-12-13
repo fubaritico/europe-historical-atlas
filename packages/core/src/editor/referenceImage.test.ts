@@ -6,6 +6,7 @@ import {
   imageAffine,
   imageIdAt,
   placeReferenceImage,
+  withImageLocked,
   withImageOpacity,
 } from './referenceImage'
 
@@ -133,6 +134,12 @@ describe('reference image', () => {
       expect(imageIdAt([under, over], [5, 5])).toBe('under')
     })
 
+    it('goes through a locked image, and a hidden one, to the image under it (CARTO-708)', () => {
+      expect(imageIdAt([under, { ...over, locked: true }], [50, 50])).toBe('under')
+      expect(imageIdAt([under, { ...over, hidden: true }], [50, 50])).toBe('under')
+      expect(imageIdAt([{ ...under, locked: true }], [10, 10])).toBeNull()
+    })
+
     it('answers null off every image', () => {
       expect(imageIdAt([under, over], [500, 500])).toBeNull()
     })
@@ -153,6 +160,25 @@ describe('reference image', () => {
       }
       expect(imageIdAt([diamond], [50, 50])).toBe('under')
       expect(imageIdAt([diamond], [5, 5])).toBeNull()
+    })
+  })
+
+  describe('withImageLocked (CARTO-708)', () => {
+    const a = placeReferenceImage('a', 'a.png', { width: 10, height: 10 }, [0, 0], 1)
+
+    it('locks an image, then unlocks it, the others left as they are', () => {
+      const b = placeReferenceImage('b', 'b.png', { width: 10, height: 10 }, [0, 0], 1)
+      const locked = withImageLocked([a, b], 'a', true)
+
+      expect(locked?.[0]?.locked).toBe(true)
+      expect(locked?.[1]).toBe(b)
+      expect(withImageLocked(locked ?? [], 'a', false)?.[0]?.locked).toBeUndefined()
+    })
+
+    it('answers null for an unknown id, or an image already so', () => {
+      expect(withImageLocked([a], 'zz', true)).toBeNull()
+      expect(withImageLocked([a], 'a', false)).toBeNull()
+      expect(withImageLocked([{ ...a, locked: true }], 'a', true)).toBeNull()
     })
   })
 })

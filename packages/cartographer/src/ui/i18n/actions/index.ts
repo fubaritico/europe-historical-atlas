@@ -16,6 +16,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `bakeTexture` — Save the map, then have the atlas compute it ahead, so it loads without computing (ATLAS-598).
  * - `openImage` — Lay a plate from the disk over the map, to trace borders from it (CARTO-697).
  * - `editImages`, `editMap` — The mode of the reference images and its way back, one menu entry named after where it goes (CARTO-697).
+ * - `lockImage`, `unlockImage` — Lock the reference image selected, so a click goes through it, or unlock it (CARTO-708).
  * - `keepAutosaveCopies` — Whether the automatic save also writes `<map>.autosave.<date>` — a choice ticked or not.
  * - `newMap` — Create an empty map of a year, and open it (CARTO-536).
  * - `closeMap` — Close the map, back to the start screen (CARTO-536).

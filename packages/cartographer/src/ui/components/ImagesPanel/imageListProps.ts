@@ -22,6 +22,10 @@ export interface ImageListProps {
   onCommitOpacity: (id: string) => void
   /** An image's button to take it off was pressed. */
   onRemove: (id: string) => void
+  /** An image's lock was pressed: lock it, or unlock it (CARTO-708). */
+  onToggleLock: (id: string) => void
+  /** A row was right-clicked: open its menu there — the lock and the stacking (CARTO-708). */
+  onOpenMenu: (id: string, at: { x: number; y: number }) => void
   /** The ids of the images whose settings are open under their row. */
   openIds: ReadonlySet<string>
   /** An image's gear was pressed: open its settings, or close them. */

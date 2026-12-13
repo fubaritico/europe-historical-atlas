@@ -83,6 +83,8 @@ function bakedOf(held: ReferenceImage, id: string, name: string, frame: BakeFram
     corners: frame.corners,
     opacity: held.opacity,
     mergedFrom: held.id,
+    // A locked image stays locked once merged: the click goes through the picture that takes its place (CARTO-708).
+    ...(held.locked === true ? { locked: true as const } : {}),
   }
 }
 

@@ -38,13 +38,14 @@ function siblingSlots(doc: YearDocument, polityId: string): number[] {
 }
 
 /**
- * Where a sibling at `from` lands after a move, among `count` siblings.
+ * Where a sibling at `from` lands after a move, among `count` siblings — for the polities, and for the reference images
+ * (`imageStacking.ts`, CARTO-708).
  * @param from - its rank among them, 0 being the back
  * @param count - how many siblings there are
  * @param move - the command
  * @returns its new rank
  */
-function destination(from: number, count: number, move: StackingMove): number {
+export function destination(from: number, count: number, move: StackingMove): number {
   if (move === 'front') return count - 1
   if (move === 'back') return 0
   if (move === 'forward') return Math.min(from + 1, count - 1)

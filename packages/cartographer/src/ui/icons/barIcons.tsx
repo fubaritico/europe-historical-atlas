@@ -1,9 +1,11 @@
 import CopyIcon from './copy.svg?react'
 import EditIcon from './edit.svg?react'
 import GearIcon from './gear.svg?react'
+import LockedIcon from './locked.svg?react'
 import PasteIcon from './paste.svg?react'
 import PlusIcon from './plus.svg?react'
 import TrashIcon from './trash.svg?react'
+import UnlockedIcon from './unlocked.svg?react'
 
 import type { ComponentType, SVGProps } from 'react'
 
@@ -15,13 +17,15 @@ import type { ComponentType, SVGProps } from 'react'
  * slight blur that comes with it; **the bar is sharp** — *"ce qui doit être net est net"*. So these are filled shapes on
  * an 18-unit grid, every edge on a whole pixel: `plus.svg` and `trash.svg` are his Illustrator exports moved half a unit
  * inside the file (the export had them on half pixels, which blurs at 1×), `edit.svg`, `copy.svg` and `paste.svg` his
- * drawings of 2026-12-07, one 1 × 1 cell per pixel.
+ * drawings of 2026-12-07, one 1 × 1 cell per pixel; `locked.svg` and `unlocked.svg` his Illustrator exports of 2026-12-13
+ * (CARTO-708), on whole pixels as they came.
  *
  * Filled in `currentColor`, so a button's ink — enabled, hovered, disabled — is the glyph's.
  */
 
 /** The glyphs the bar holds. No minus: deleting is the trash (the dev, 2026-10-12). */
-export type BarIconName = 'plus' | 'trash' | 'edit' | 'copy' | 'paste' | 'gear'
+export type BarIconName =
+  'plus' | 'trash' | 'edit' | 'copy' | 'paste' | 'gear' | 'locked' | 'unlocked'
 
 /** Each glyph's file, as a component. */
 const GLYPHS: Record<BarIconName, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -31,6 +35,8 @@ const GLYPHS: Record<BarIconName, ComponentType<SVGProps<SVGSVGElement>>> = {
   copy: CopyIcon,
   paste: PasteIcon,
   gear: GearIcon,
+  locked: LockedIcon,
+  unlocked: UnlockedIcon,
 }
 
 /**

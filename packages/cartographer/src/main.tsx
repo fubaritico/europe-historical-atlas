@@ -66,7 +66,8 @@ import { PageHeading } from './ui/components/PageHeading'
 import { SaveAsDialog } from './ui/components/SaveAsDialog'
 import { SaveFirstDialog } from './ui/components/SaveFirstDialog'
 import { SheetPasteDialog } from './ui/components/SheetPasteDialog'
-import { arrangeSelected, arrangeWords } from './ui/utils/arrange'
+import { arrangeWords } from './ui/utils/arrange'
+import { arrangeSelectedOfMode } from './ui/utils/arrangeImage'
 import { listenForCommand, shownPlatform } from './ui/utils/commandListener'
 import {
   answerCopyRequest,
@@ -472,12 +473,12 @@ const handleSaveCopy = onMap('saveCopy', (mapSession) => {
 })
 /** « Générer la texture » (ATLAS-598, CARTO-648): saved first, computed in a window (`persistence/bakeTexture`). */
 const bake = bakeGesture(writeFetch, YEAR_BAKE_ROUTE, saveFirstQuestions.ask, notices, diskWords)
-// ‹cmd+↑ ↓›, with ‹shift› to the end: the selected polity up or down the stacking order, from anywhere.
-// Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected from before a sign-out would
-// otherwise be moved in the pile with nobody signed in
+// ‹cmd+↑ ↓›, with ‹shift› to the end: the selected polity — or image, in the images' mode (CARTO-708) — up or down the
+// stacking order, from anywhere. Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected
+// from before a sign-out would otherwise be moved in the pile with nobody signed in
 listenForStackingKeys(document, (move) => {
-  onDrawing('stacking', () => {
-    arrangeSelected(store.getState(), move, results.say, arrangeWords(localeStore.get()))
+  onMap('stacking', () => {
+    arrangeSelectedOfMode(store.getState(), move, results.say, arrangeWords(localeStore.get()))
   })()
 })
 

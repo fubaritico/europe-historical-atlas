@@ -5,8 +5,8 @@
 >
 > **Built 2026-12-11; validated by the dev as it is on 2026-12-13** (« validés en l'état, itération ultérieure
 > possible »). **Walked**: by the tests of the panels, the store and the canvas only — not walked by me in the app since the
-> review of 2026-12-13, whose fixes are written below as they behave. Next: locking an image and its order, front or back,
-> from the menus and the context menu as for a polity (CARTO-708).
+> review of 2026-12-13, whose fixes are written below as they behave. **The lock and the order (CARTO-708)**: built and
+> tried by the dev the same night (« ça fonctionne »).
 
 ```gherkin
 Feature: bending a reference image, and merging the bend
@@ -57,4 +57,18 @@ Scenario: taking off one half of a merge
   Then the original comes back on the map
   When I take off the set-aside original
   Then the merged plate stays, an ordinary plate that « Réinitialiser » no longer brings anything back to
+
+Scenario: locking an image (CARTO-708)
+  When I press the lock of a plate's row, or « Verrouiller l'image » in its right-click menu or in Édition
+  Then a click on the plate in the map goes through it, to the plate under it or to nothing
+  And, selected from its row, it shows its frame but no handle, and stays set by its row and the panels
+  And the lock is one step to undo, kept with the map, and kept by « Fusionner »
+  Given the set-aside original of a merge
+  Then its lock is greyed and its row opens no menu
+
+Scenario: the order of the images (CARTO-708)
+  When I choose « Premier plan », « En avant », « En arrière » or « Arrière-plan » in a row's right-click menu or in Édition,
+    or press ‹cmd+↑ ↓› (‹shift› to the end) in Images Mode
+  Then the plate selected moves among the plates shown, as one step to undo, and the status bar says it
+  And a move that would change nothing is greyed, and said when asked by the keys
 ```

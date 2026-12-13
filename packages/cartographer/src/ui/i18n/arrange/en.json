@@ -1,5 +1,8 @@
 {
   "moved": "{move} — {name}",
   "needsPolity": "Select a polity to {move}",
-  "alreadyInPlace": "{move} — {name}: already in place"
+  "alreadyInPlace": "{move} — {name}: already in place",
+  "needsImage": "Select an image to {move}",
+  "imageLocked": "lock the image {name}",
+  "imageUnlocked": "unlock the image {name}"
 }

@@ -8,5 +8,7 @@
   "opacityStep": "set the opacity of {name}",
   "settings": "Settings of {name}",
   "settingsOff": "Nothing set yet",
-  "setAside": "Set aside by a merge: {name}"
+  "setAside": "Set aside by a merge: {name}",
+  "lock": "Lock {name}",
+  "unlock": "Unlock {name}"
 }
