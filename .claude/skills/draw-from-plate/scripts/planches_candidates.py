@@ -15,45 +15,31 @@ import os
 import re
 import sys
 
-REGISTER = '/Volumes/Acer/atlas-historien/cartotheque/registre-des-cartes.tsv'
-CARTOTHEQUE = '/Volumes/Acer/atlas-historien'
+REGISTER = '/Volumes/Acer/atlas-historien/cartes/cartotheque/registre-des-cartes.tsv'
+CARTOTHEQUE = '/Volumes/Acer/atlas-historien/cartes'   # holds cartotheque/ since 2026-12-13; the register's paths are relative to it
 LEVELS = ('1-souverains', '2-vassaux-directs')
 WORKED = ('poole', 'spruner', 'droysen', 'shepherd', 'freeman', 'muir', 'putzger', 'dow')
-
-
-def level_of(path: str) -> str:
-    """Return the level folder of a register path: the folder just above the file (`…/<zone>/<level>/<file>`), whether the plate is filed
-    under `cartotheque/<year>/` or under `cartotheque/recul/<period>/`.
-
-    Args:
-        path (str): the `fichier` column of the register.
-
-    Returns:
-        str: the level folder name, or an empty string when the path has fewer than three parts.
-    """
-    parts = path.split('/')
-    return parts[-2] if len(parts) >= 3 else ''
 
 
 def is_candidate(row: dict, year: int, span: int, overlap: bool = False) -> bool:
     """Tell whether one register row is a plate of the date, not an overview of centuries.
 
     Args:
-        row (dict): one row of the register (`debut`, `fin`, `fichier`).
+        row (dict): one row of the register (`debut`, `fin`, `niveau`).
         year (int): the year to draw.
         span (int): how far from the year a plate's dates may reach, in years.
         overlap (bool): True keeps a plate whose dates merely overlap [year - span, year + span] (a map « 1180-1461 » that shows 1400);
             False (default) keeps only a plate whose dates lie inside.
 
     Returns:
-        bool: True when both dates are numbers, the level is 1 or 2 and the dates fit the window as `overlap` says.
+        bool: True when both dates are numbers, the register's `niveau` is 1 or 2 and the dates fit the window as `overlap` says.
     """
     try:
         start, end = int(row['debut']), int(row['fin'])
     except ValueError:
         return False
     fits = (start <= year + span and end >= year - span) if overlap else (year - span <= start and end <= year + span)
-    return level_of(row['fichier']) in LEVELS and fits
+    return row.get('niveau', '') in LEVELS and fits
 
 
 def has_graticule(row: dict) -> bool:
@@ -125,7 +111,7 @@ def main() -> None:
     ap.add_argument('--public', action='store_true', help='only plates in the public domain (the ones that may be traced)')
     ap.add_argument('--title', default='', help='regular expression the title must match')
     ap.add_argument('--zone', default='', help='one zone of the register (france, iberie, …); default: all')
-    ap.add_argument('--out', default=f'{CARTOTHEQUE}/cartes')
+    ap.add_argument('--out', default='/Volumes/Acer/atlas-historien/workspaces/draw-from-plate')
     a = ap.parse_args()
     rows = read_candidates(a.year, a.span, a.zone, a.overlap, a.public, a.title)
     out = os.path.join(a.out, f'planches-{a.year}' + (f'-{a.zone}' if a.zone else '') + ('-' + re.sub('[^a-z]+', '', a.title.lower())[:12] if a.title else ''))

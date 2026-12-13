@@ -16,7 +16,7 @@ def say(message):
     """Print one dated line and append it to the research journal the dev follows (copied from research_log.py)."""
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with (ARCHIVE / 'journal' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))).open('a', encoding='utf-8') as out:
+    with (ARCHIVE / 'workspaces/bulk-entry/research-log' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))).open('a', encoding='utf-8') as out:
         out.write(line + '\n')
 
 
@@ -30,7 +30,7 @@ def size(path):
 mb = lambda b: '%.0f Mo' % (b / 1e6) if b >= 1e6 else '%.0f Ko' % (b / 1e3)
 if not ARCHIVE.is_dir():
     sys.exit('DISQUE ABSENT — %s introuvable : branche le disque Acer.' % ARCHIVE)
-rows = [('archive', str(p.relative_to(ARCHIVE)), size(p)) for p in sorted(ARCHIVE.glob('*/*/travail'))
+rows = [('archive', str(p.relative_to(ARCHIVE)), size(p)) for p in sorted((ARCHIVE / 'workspaces/find-sources').glob('*/*/travail'))
         if any(p.iterdir())]
 if INTERNAL.is_dir():
     rows += [('disque interne', str(p.relative_to(INTERNAL.parent)), size(p)) for p in sorted(INTERNAL.iterdir())

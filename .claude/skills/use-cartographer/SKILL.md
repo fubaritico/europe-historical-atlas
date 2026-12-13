@@ -9,6 +9,12 @@ metadata:
 
 # Using the Cartographer, as an agent
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 The Cartographer (`packages/cartographer`) is the dev's 2D editor of the maps the atlas publishes. An agent uses it as
 he does, **through Chrome** — never by writing `polities.json`, which would bypass the shared anchors. The outcome is a
 map changed exactly where asked, **nothing else moved**, proved in the file.
@@ -51,7 +57,7 @@ derive the public map — read and compared, never traced); the **cities** settl
    open page keeps a live Vite connection to its server — `lsof -nP -iTCP:5174 -sTCP:ESTABLISHED` prints nothing when
    no page is open (the server alone shows as `LISTEN`). The Chrome extension cannot tell: it sees only its own tab
    group. Measure again just before the first gesture, and say the result in one line.
-2. **Copy the map before touching it**: `cp -R years/<map> /Volumes/Acer/atlas-historien/cartes/<year>/<map>.before-<who>-<date>`. It is the way
+2. **Copy the map before touching it**: `cp -R years/<map> /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/<year>/<map>.before-<who>-<date>`. It is the way
    back, and the `--against` of every measure.
 3. **Drawing is facts, not tracings.** A plate in copyright is read, never traced (`/draw-from-plate`). Every historical
    choice made without a source is said to the dev.
@@ -59,7 +65,7 @@ derive the public map — read and compared, never traced); the **cities** settl
 ## The measures — `scripts/`
 
 Each prints plain lines; `--help` gives its usage. `--map` is a folder of `years/` (`1100`) or a path to one — my copy of a map before drawing is on the archive disk
-(`/Volumes/Acer/atlas-historien/cartes/1100/1100.before-claude-…`).
+(`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1100/1100.before-claude-…`).
 
 | script | answers |
 | --- | --- |

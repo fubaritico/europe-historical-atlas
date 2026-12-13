@@ -76,7 +76,7 @@ def towns(year, zone):
     :returns: QID → {town: the merged reading, report: the last report's name, lot: its lot}
     """
     out = {}
-    reports = glob.glob(os.path.join(ROOT, str(year), zone, 'travail', 'reports', '*.json'))
+    reports = glob.glob(os.path.join(ROOT, 'workspaces/find-sources', str(year), zone, 'travail', 'reports', '*.json'))
     for path in sorted(reports, key=lambda p: (round_of(os.path.basename(p)), p)):
         name = os.path.basename(path)
         if name.startswith(('._', '_')):
@@ -97,8 +97,8 @@ def zones_of(year):
     :param year: the year
     :returns: the zones' folder names, sorted
     """
-    return sorted(z for z in os.listdir(os.path.join(ROOT, str(year)))
-                  if glob.glob(os.path.join(ROOT, str(year), z, 'travail', 'reports', '*.json')))
+    return sorted(z for z in os.listdir(os.path.join(ROOT, 'workspaces/find-sources', str(year)))
+                  if glob.glob(os.path.join(ROOT, 'workspaces/find-sources', str(year), z, 'travail', 'reports', '*.json')))
 
 
 def missing(year, zones=None, db=None):
@@ -118,7 +118,7 @@ def missing(year, zones=None, db=None):
     in_base = {q for (q,) in db.execute('select wikidata from places where deleted_at is null and wikidata is not null')}
     losses, legitimate, seen, held = [], [], set(), 0
     for zone in zones or zones_of(year):
-        removed = arbitrations(os.path.join(ROOT, str(year), zone))
+        removed = arbitrations(os.path.join(ROOT, 'workspaces/find-sources', str(year), zone))
         for q, got in towns(year, zone).items():
             if q in seen:
                 continue

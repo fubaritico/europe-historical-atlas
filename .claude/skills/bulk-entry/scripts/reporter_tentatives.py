@@ -20,7 +20,8 @@ import subprocess
 import sys
 
 ARCHIVE = '/Volumes/Acer/atlas-historien'
-REGISTER = ARCHIVE + '/registre/attempts.jsonl'
+REGISTER = ARCHIVE + '/workspaces/bulk-entry/registre/attempts.jsonl'
+WORKSPACE = ARCHIVE + '/workspaces/find-sources'   # the researches, <year>/<zone>/, since 2026-12-13
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'research_log.py')  # runs on import: called, never imported
 EMPTY = ('nothing', 'none', 'no ', 'aucun', '0 ')
 
@@ -116,7 +117,7 @@ def record(row):
                    stdout=subprocess.DEVNULL)
 
 
-def run(year, zone, write, archive=ARCHIVE, register=REGISTER, recorder=record):
+def run(year, zone, write, archive=WORKSPACE, register=REGISTER, recorder=record):
     """Find a zone's attempts not yet in the register, and record them when asked.
 
     Args:

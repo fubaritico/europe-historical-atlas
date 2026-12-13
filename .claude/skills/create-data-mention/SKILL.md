@@ -9,6 +9,12 @@ metadata:
 
 # Create a data mention
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 The dev's call, 2026-10-22: every source used to draw a year is cited, *« même si on se retrouve avec une liste
 longue comme le bras »* — taking from an open source means giving back on its terms (*« on ne peut pas fermer la
 porte derrière nous »*). The list lives on the year's provenance ticket, **ATLAS-152 for 1100**, not in a file;

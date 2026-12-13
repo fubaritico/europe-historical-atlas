@@ -34,9 +34,12 @@ Gather all necessary written context from previous session.
    Then work from the Session State already in context (CLAUDE.md's imports: completed.md, next.md, known-issues.md).
    **As the historian**: read **also** `.claude/next-historian.md` — the maps, the sources, the scans; `next.md` stays
    read, for what the coder is doing (the dev, 2026-11-10).
+   **As the historian, the external drive is checked against its model, first** (the dev, 2026-12-13): `/manage-external-drive`
+   — `outils/py .claude/skills/manage-external-drive/scripts/verifier_disque.py`; say in one line of the briefing « le disque
+   externe est conforme » or « N écarts : x hors modèle, y manquants, z à vider », and each deviation is decided with him.
    **As the historian, the oracle is started and proved answering** (the dev, 2026-12-05: _"if I say start a session,
    you start it"_; the hook `oracle-session.mjs` launches it detached and says nothing when it fails — on 04/12 a
-   Qdrant hung for ten hours at 600 % went unseen). `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts start`
+   Qdrant hung for ten hours at 600 % went unseen). `node /Volumes/Acer/atlas-historien/oracle/src/cli.ts start`
    (Node 24; idempotent). **Started is proved by the port and the answer together**: `lsof -nP -iTCP:6333 -sTCP:LISTEN`
    shows `qdrant`, **and** `curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:6333/readyz` gives 200 — a hung
    Qdrant keeps the port without answering. Then `…/collections/passages`: status green, its `points_count`. A Qdrant

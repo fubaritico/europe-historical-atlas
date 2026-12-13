@@ -100,7 +100,7 @@ def main():
         print("Usage: python3 -I cadre.py <year> <zone>", file=sys.stderr)
         sys.exit(2)
     year, zone = int(sys.argv[1]), sys.argv[2]
-    base = pathlib.Path(f"/Volumes/Acer/atlas-historien/{year}/{zone}")
+    base = pathlib.Path(f"/Volumes/Acer/atlas-historien/workspaces/find-sources/{year}/{zone}")
     tsv_path = base / "resultats" / "cadre.tsv"
     if not tsv_path.exists():
         print(f"ERREUR : {tsv_path} introuvable.", file=sys.stderr)

@@ -8,6 +8,12 @@ metadata:
 
 # Jira — the board of record for the work
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 Since 2026-11-20 (the dev's call) **the list of tasks is the Jira project `EHA`**:
 https://europehistoricalatlas.atlassian.net/jira/software/c/projects/EHA/boards/3 — it replaces the Trello board
 of 2026-10-17, moved whole (`files/plans/jira-migration.md`). `next.md` keeps the session pointer and the context,

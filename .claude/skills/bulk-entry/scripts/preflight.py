@@ -21,7 +21,7 @@ import urllib.request
 
 REPO = pathlib.Path('/Users/stephanecottereau/Desktop/WebstormProjects/europe-map')
 ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
-JOURNAL = ARCHIVE / 'journal' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))
+JOURNAL = ARCHIVE / 'workspaces/bulk-entry/research-log' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))
 NODE = pathlib.Path('/Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin')
 UA = {'User-Agent': 'europe-historical-atlas research (historian preflight)'}
 failures = []
@@ -70,9 +70,9 @@ if mounted:
     check('le disque Acer accepte l\'écriture', writable, 'le disque est en lecture seule : le remonter')
     free = shutil.disk_usage(ARCHIVE).free / 1e9
     check('la place libre sur Acer', free > 5, 'libérer de la place', '%.0f Go' % free)
-    for sub in ('ouvrages/index.md', 'bibliotheque.md', 'bibliotheque', 'registre/attempts.jsonl', 'outils/py'):
+    for sub in ('atlas et livres/livres/index.md', 'atlas et livres/fiche.md', 'atlas et livres/atlases/PDFs', 'workspaces/bulk-entry/registre/attempts.jsonl', 'outils/py'):
         check('l\'archive a %s' % sub, (ARCHIVE / sub).exists(), 'l\'archive est incomplète : %s manque' % sub)
-    pdfs = len([p for p in (ARCHIVE / 'bibliotheque').glob('*') if p.suffix.lower() in ('.pdf', '.djvu')]) if (ARCHIVE / 'bibliotheque').is_dir() else 0
+    pdfs = len([p for p in (ARCHIVE / 'atlas et livres' / 'atlases' / 'PDFs').glob('*') if p.suffix.lower() in ('.pdf', '.djvu')]) if (ARCHIVE / 'atlas et livres' / 'atlases' / 'PDFs').is_dir() else 0
     check('la bibliothèque de PDF', pdfs > 0, 'la bibliothèque est vide', '%d fichiers' % pdfs)
     libs = subprocess.run([str(ARCHIVE / 'outils/py'), '-c', 'import pypdf, PIL'], capture_output=True, text=True)
     check('les bibliothèques Python du disque (pypdf, pillow)', libs.returncode == 0,

@@ -27,14 +27,14 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   A year is published by its exception line in `.gitignore` and its entry in `years/index.json`; a map retouched in a
   worktree comes back to `main` and is committed like code, then pushed. The `*.autosave.*` folders beside them stay
   the Cartographer's copies, ignored; the historian's copy of a map before drawing goes to the archive disk
-  (`/Volumes/Acer/atlas-historien/cartes/<year>/`), never beside it. **Severity: à savoir.**
+  (`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/<year>/`), never beside it. **Severity: à savoir.**
 - **Since 2026-11-28 `years/1200` is made from `years/1200-dessin`, never drawn in directly**: the detail (472 polities,
   318 868 ring points) lives in `1200-dessin` (ignored by git); the atlas's `1200` is its half-simplified, folded copy
-  (153 809 points), written by `/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh 1200`, which
+  (153 809 points), written by `/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/atlas_from_detail.sh 1200`, which
   refuses to write while a shape fails. The atlas's `1200` is committed and published (drawn, since `12fdbe05`); `1200-dessin` stays ignored. A
   simplification past one half draws straight borders (44 km of tolerance at one quarter). **Severity: à savoir.**
 - **Since 2026-12-04 `years/1300` is drawn from a blank map out of the CMS's sheets of 1300** (the dev's call, `9f3df210`):
-  its detail is `years/1300-dessin` (ignored), made by `/Volumes/Acer/atlas-historien/cartes/1300/chaine.sh`; the former
+  its detail is `years/1300-dessin` (ignored), made by `/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1300/chaine.sh`; the former
   map, from Cliopatria, is kept as `years/1300-cliopatria-avant-2026-12-04` (ignored, never to publish). **GISCO settled by the dev, 2026-12-04, 11 h** (relayed by the coder): the maps
   with GISCO's communes go in the free access, the paid maps will be drawn without GISCO; nothing changes in LICENSE.
   Pushed (`871f6400`). **Severity: à savoir** — a paid map is never drawn on GISCO.

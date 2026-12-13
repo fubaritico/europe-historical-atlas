@@ -1,7 +1,7 @@
 """The research journal the dev follows in his terminal (the dev, 2026-11-23: "I want logs — I am checking, I found
 this, I do that, the date"). One line per thing done, in French, dated to the second, printed and appended to the
-day's file, /Volumes/Acer/atlas-historien/journal/<YYYY-MM-DD>.log — one file a day since 2026-11-24, never emptied;
-the single journal before it is filed as journal/ancien/journal.log. He follows it with:  pnpm research-log
+day's file, /Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/<YYYY-MM-DD>.log — one file a day since 2026-11-24, never emptied;
+the single journal before it is filed as research-log/ancien/journal.log. He follows it with:  pnpm research-log
 
   python3 -I research_log.py say "<what I am doing or what I found>"
   python3 -I research_log.py attempt '<one attempt as JSON — the fields are region_gate.py's>'
@@ -24,8 +24,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/journal/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/registre/attempts.jsonl')
+JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
 WORDS = {'found': 'TROUVÉ', 'nothing': 'RIEN', 'refused': 'REFUSÉ', 'not available': 'INACCESSIBLE',
          'not relevant': 'HORS SUJET'}
 NEEDED = ('year', 'region', 'kind', 'where', 'words', 'result')

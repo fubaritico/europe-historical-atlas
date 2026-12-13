@@ -8,6 +8,12 @@ metadata:
 
 # Clean a map
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 Written on the night of 2026-11-29, after the dev showed the 1200's Empire in the atlas: white dots between vassals,
 borders drawn twice a few metres apart, a 24 000 km² hole between Austria and Carinthia. Measured that night on the
 detail: 3 361 gaps, 133 overlaps, 9 926 border points not shared — the trace of a map drawn by several runs
@@ -40,13 +46,13 @@ map is made from it afterwards by the chain, never cleaned by hand.
 ```bash
 zsh .claude/skills/clean-map/scripts/clean_map.sh <year>            # on a copy, on Acer: measures, cleans, checks
 zsh .claude/skills/clean-map/scripts/clean_map.sh <year> --write    # the same, then replaces the detail
-zsh /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/atlas_from_detail.sh <year>   # then the atlas's map
+zsh /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/atlas_from_detail.sh <year>   # then the atlas's map
 /Volumes/Acer/atlas-historien/outils/py .claude/skills/clean-map/scripts/sync_with_cms.py <year> [--write]   # --write refused while a move rests on a link not re-read
 ```
 
 ~4 minutes for the whole map of 1200 (330 polities, 270 000 points). It refuses to write when a shape fails, when a
 polity outside the set changed, or when the registry changed during the run. The detail before is kept in the run's
-folder (`/Volumes/Acer/atlas-historien/cartes/<year>/nettoyage-<date>/avant/`). **Tell the coder before the chain**
+folder (`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/<year>/nettoyage-<date>/avant/`). **Tell the coder before the chain**
 (it rewrites `years/<year>`), and tell the dev to reload his Cartographer **without saving** — his open page holds the
 old outlines and would write them back.
 
@@ -67,7 +73,7 @@ and put them in the research list of `next-historian.md`.
 
 A region the base fills with sheets but the registry has no polity for (Masovia, 20 sheets, 2026-11-29) is a gap the
 partition would give to a neighbour. Declare it first, from the base:
-`$P /Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A polity of the
+`$P /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A polity of the
 registry not linked to its CMS territory (`territory` missing, Bosnia) does not receive its sheets' votes: link it.
 
 ## Before cleaning: a coast laid by script bites the sea
@@ -117,7 +123,7 @@ Jebel, not the desert). A new polity is declared in **both** registries first. T
   Empire (a link of 1100 read « from then on ») — the dev: « des vassalités qui n'existent pas … j'ai pas confiance ».
   Since then: only the links whose `nature` is `effective` (CMS-620) are followed; dates are read as the core reads them
   (`dateCoversYear`: a date alone covers its year — the dev, 2026-10-30); and **a move is written only when every link
-  of its country at the year is in the register of links read** (`/Volumes/Acer/atlas-historien/liens-relus.tsv`,
+  of its country at the year is in the register of links read** (`/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv`,
   written by `enter-in-cms/scripts/chain_fix.py`, « garder »). The plan lists the unread ones (UNREAD LINKS BEHIND A
   MOVE); one is enough to refuse the write. 1200 repaired that evening: 60 links read, 23 to the bin, 14 to homage.
 - **`sync_with_cms.py <year> [--write]`** — **the map synchronized with the CMS, the one source of truth** (the dev,
@@ -178,7 +184,7 @@ given to his, it rewrites his coasts (Norway of 1300 gained 191 000 km² of sea)
 - **A polity cut into new ones breaks the chains of the cities inside it** (2026-11-30: England cut into shires,
   8 343 sheets of 1100 held « by the king, on the kingdom » turned yellow in the Cartographer — the shire under them
   was not in their chain). After any cut: `pnpm cities:alerts --map <year>`, re-point the sheets to the new level's
-  titles by script (`/Volumes/Acer/atlas-historien/1200/shires-angleterre/travail/fiches_shires.py`), then the export —
+  titles by script (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1200/shires-angleterre/travail/fiches_shires.py`), then the export —
   before showing the dev.
 - **A script never writes a source by its number** (2026-12-03, the Levant of 1100: the points of `city_cells`, `smooth_box`,
   `debris`, `sea_bite` were sourced 7 — Natural Earth admin-1 in 1200, undeclared in 1100 — and `cities:alerts` refused the

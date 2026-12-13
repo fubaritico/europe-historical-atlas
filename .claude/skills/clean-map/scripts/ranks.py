@@ -38,7 +38,7 @@ def main(argv):
     """List, and with --write fill, the ranks of a year's map."""
     year, write = argv[1], '--write' in argv
     paths = [f'{ROOT}/packages/atlas/public/years/{year}/registry.json']
-    detail = f'/Volumes/Acer/atlas-historien/cartes/{year}/{year}-dessin/registry.json'
+    detail = f'/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'
     if os.path.exists(detail):
         paths.append(detail)
     src = open(paths[0], encoding='utf-8').read()

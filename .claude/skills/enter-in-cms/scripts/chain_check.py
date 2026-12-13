@@ -32,7 +32,7 @@ import sys
 import unicodedata
 
 DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
-RELUS = '/Volumes/Acer/atlas-historien/liens-relus.tsv'
+RELUS = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv'
 
 # Words of a territory's name that say its rank, not its place — dropped before a name is looked for in a quotation.
 GENERIC = set('''

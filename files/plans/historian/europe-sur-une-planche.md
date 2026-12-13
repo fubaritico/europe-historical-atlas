@@ -3,7 +3,7 @@
 > Written the evening it was built (europe-map-33, historian), at the dev's order « Documentation ! ». Words are in `files/plans/glossaire.md`
 > (planche de base, calage conique, repère de contrôle, reprojection, contour imprimé, classement par teinte, morsure en mer, enclave anglaise,
 > assemblage, aperçu non joint, jonction des frontières). All scripts: `.claude/skills/draw-from-plate/scripts/`, each with its `.test.py`
-> (run: `/Volumes/Acer/atlas-historien/outils/py <module>.test.py`). Work files: `/Volumes/Acer/atlas-historien/cartes/europe-1400/`.
+> (run: `/Volumes/Acer/atlas-historien/outils/py <module>.test.py`). Work files: `/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/europe-1400/`.
 
 ## What the dev asked, in his words
 

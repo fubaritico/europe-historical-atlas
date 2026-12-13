@@ -56,7 +56,7 @@ The dev asks, by voice, about a country at a date (*« Mourom-Riazan en 1100, de
    page; a page written from a book → cite **the book**: *"you climb the thread of the reference."* Wikipedia in fr, en
    and the country's own language; Wikidata; the declared source of a map. Never a fact from memory left ungraded.
 2. **It answers first**, short: the answer, and how sure — *lu sur la page*, *vérifié*, *de mémoire*.
-3. **It files it**, in the same breath, in the year's file (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`):
+3. **It files it**, in the same breath, in the year's file (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/questions.md`):
 
    ```markdown
    ## Mourom-Riazan — de qui dépend-il en 1100 ?

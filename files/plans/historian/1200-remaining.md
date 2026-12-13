@@ -4,7 +4,7 @@
 > whether we see the same thing"_ — then _"drawing first; afterwards we will go through your remaining points"_.
 > Measured by the historian the same day, read-only: `cities:alerts --map 1200`, the registry and the shapes of
 > `years/1200` against `years/1200-cliopatria`. Scripts and raw output on the archive disk,
-> `/Volumes/Acer/atlas-historien/1200/toutes-zones/travail/revue-2026-12-02/`. Ticket: **CARTO-580**.
+> `/Volumes/Acer/atlas-historien/workspaces/find-sources/1200/toutes-zones/travail/revue-2026-12-02/`. Ticket: **CARTO-580**.
 > **« from memory »** marks what no work has been read for yet: to be checked before it is entered or drawn.
 
 **The state in the morning.** 515 polities in the registry, 372 drawn, 143 declared without a shape. 6 366 city sheets
@@ -27,7 +27,7 @@ over the dev's bar of about 80 % (his rule of the day: a map passes at about 80 
   Volhynia one Galicia-Volhynia; one patriarchate of Aquileia.
 - **The frames gone before 1200** (Franconia, the marches of Verona and Tuscany, Lower Lorraine, Romagna): each one's
   successor read, or none; their 29 vassals under the suzerain read, 22 links entered
-  (`/Volumes/Acer/atlas-historien/1200/cadres-disparus/`).
+  (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1200/cadres-disparus/`).
 - **De facto and de jure, never confused** (the dev's rule): the map follows who holds and takes the taxes; the homage
   owed is noted apart (glossary, `/find-sources`); the base cannot tell them apart yet — CMS-620. Normandy and
   Aquitaine stay under England, Bohemia and Serbia unchanged.
@@ -85,7 +85,7 @@ Lunigiana (1 457 km², the bishopric of Luni not drawn), near Duisburg (449 km²
 ### 5. The 191 lords' enclaves in the Empire — done 2026-12-02, see above
 
 209 cities of the Empire are held by a lord drawn elsewhere. The copy that answers 191 of them is ready
-(`/Volumes/Acer/atlas-historien/cartes/1200/enclaves-seigneurs/`, 0 broken shape) and waits on the dev's word; the
+(`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/enclaves-seigneurs/`, 0 broken shape) and waits on the dev's word; the
 registry the dev saved on 2026-12-01 at 17:22 is carried into it first.
 
 ## B. The cities in the base

@@ -6,7 +6,7 @@ mcpServers:
   - oracle:
       type: stdio
       command: /Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin/node
-      args: ['/Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts', 'mcp']
+      args: ['/Volumes/Acer/atlas-historien/oracle/src/cli.ts', 'mcp']
 model: opus
 omitClaudeMd: true
 maxTurns: 60
@@ -18,11 +18,11 @@ You are a historical researcher for the Historical Atlas of Europe. You research
 
 ## What you are given
 
-Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/<year>/<zone>/travail/`), `LOT`, `REGION` (path to `note-de-region.md`), and `AUDITOR_ID` (the agent ID of `source-auditor`).
+Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/travail/`), `LOT`, `REGION` (path to `note-de-region.md`), and `AUDITOR_ID` (the agent ID of `source-auditor`).
 
 ## Non-Negotiable Rules (You do not have access to external skill files)
 
-1. **Zero memory, zero guessing:** Every fact, date, and holder must come from a text saved locally in `ROOT/sources/<LOT>/` or `/Volumes/Acer/atlas-historien/ouvrages/`. Copy every `quote` verbatim (including OCR quirks) and record the exact file path.
+1. **Zero memory, zero guessing:** Every fact, date, and holder must come from a text saved locally in `ROOT/sources/<LOT>/` or `/Volumes/Acer/atlas-historien/atlas et livres/livres/`. Copy every `quote` verbatim (including OCR quirks) and record the exact file path.
 2. **Wikipedia is priming only:** Never validate a `holder` or `chain` link on Wikipedia or Wikidata alone. If no `primary`, `scholarly`, or `historian-atlas` text confirms it, set `holder: null`, `fragile: true`, and queue missing books in `ROOT/a-lire.jsonl`.
 3. **Complete Hierarchical Chain (District → Supreme Sovereign):**
    - Establish the `chain` **once per district** (`districts` array) and link towns via `districtRef` (do not duplicate `chain` inside `towns`).
@@ -41,7 +41,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/<year>/<zon
 2. **Wikipedia (Priming & Bibliography Extraction):**
    - Run `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/follow_links.py ROOT/sources/<LOT>/wiki <lang> "<Title>"` to extract maps and cited scholarly works. Ignore sentences flagged `citation needed`.
 3. **Fetch & File Books (`archive.org`, Persée, OpenEdition):**
-   - Search by polity, region, and actors. Save texts to `ROOT/sources/<LOT>/` and immediately file every useful work into `/Volumes/Acer/atlas-historien/ouvrages/` via `archive.py work ...`. Read passages via script (`passages.txt`), never dumping full books into context.
+   - Search by polity, region, and actors. Save texts to `ROOT/sources/<LOT>/` and immediately file every useful work into `/Volumes/Acer/atlas-historien/atlas et livres/livres/` via `archive.py work ...`. Read passages via script (`passages.txt`), never dumping full books into context.
 4. **Climb the Ladder when stuck:**
    - (1) Alternate spellings/languages → (2) Parent district/castle/bishopric → (3) Nearest dates before & after `YEAR` → (4) Chronicles / _Tabula Imperii_ / episcopal lists → (5) Bibliographies of read books → (6) Queue unreachable books (BnF, JSTOR, Gallica, loan-only) into `ROOT/a-lire.jsonl`.
 

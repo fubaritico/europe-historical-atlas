@@ -3,7 +3,7 @@
 
   python3 -I rapport_html.py <year> <zone>
 
-Reads, under /Volumes/Acer/atlas-historien/<year>/<zone>/ :
+Reads, under /Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/ :
   resultats/saisie.json        the sheets to enter (a list, written by build_saisie.py) — required
   resultats/cadre.tsv          the macro-frame of the cartotheque (optional)
   travail/reports/*.json       the researchers' reports, re-audited here by audit_lot.py (optional)
@@ -35,7 +35,8 @@ from audit_lot import audit_report  # noqa: E402
 # one state when two chains are compared. Extend it when a research meets a new one.
 STATE_GROUPS = (
     ("Castille", {"Q217196", "Q179293", "Q175276"}),
-    ("Aragon", {"Q199442", "Q70972", "Q204920", "Q142417", "Q836676", "Q1233672"}),
+    ("Aragon", {"Q199442", "Q204920", "Q142417", "Q836676", "Q1233672"}),
+    ("France", {"Q70972"}),        # the base's « royaume de France »; it sat in Aragon's group by mistake until 2026-12-11
     ("Portugal", {"Q45670"}),
     ("Navarre", {"Q200262"}),
     ("Grenade", {"Q238445"}),
@@ -570,7 +571,7 @@ def main():
         print("Usage: python3 -I rapport_html.py <year> <zone>", file=sys.stderr)
         sys.exit(2)
     year, zone = int(sys.argv[1]), sys.argv[2]
-    base = pathlib.Path("/Volumes/Acer/atlas-historien/%d/%s" % (year, zone))
+    base = pathlib.Path("/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s" % (year, zone))
     saisie = base / "resultats" / "saisie.json"
     if not saisie.exists():
         print("ERREUR : %s introuvable — lancer build_saisie.py d'abord." % saisie, file=sys.stderr)
