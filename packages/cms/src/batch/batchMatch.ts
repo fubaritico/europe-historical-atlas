@@ -7,13 +7,18 @@ import type { BatchCollection, BatchWhere, CreateOp } from './batchFile'
  *
  * | collection | found by |
  * | --- | --- |
- * | sources | `meta.path` — its path or URL (CMS-711) |
+ * | sources | its address — `meta.path`, else `url` — and its `title` |
  * | places, people, territories | `wikidata` |
  * | place-periods | `place` and the year the date starts |
  * | events | `title`, in the operation's language, and the year the date starts |
  * | the others | nothing — created as they are, unless the operation gives `match` |
  *
  * A key the data does not carry (a source with no address) looks for nothing: the record is created.
+ *
+ * A source's address alone is not its key: one page of an atlas carries two plates, two sources (Freeman's n100,
+ * 1340 and 1354-1358) — found by the address, the second would be taken for the first and its lines tied to the
+ * wrong map. Its address is `meta.path` when it has one, else `url`: a file of the historian's scripts that gives
+ * only `url` finds again what it entered (the coder's fix, 2026-12-13, after CMS-711 moved the key to `meta.path`).
  */
 
 /**
@@ -38,12 +43,26 @@ function startYear(date: unknown): number | null {
   return typeof start?.year === 'number' ? start.year : null
 }
 
+/**
+ * A source's key: its address and its title, both carried, or nothing.
+ * @param data - the source's data
+ * @returns the filter, or `null`
+ */
+function sourceKey(data: Readonly<Record<string, unknown>>): BatchWhere | null {
+  const address =
+    byField('meta.path', (data.meta as { path?: unknown } | null | undefined)?.path) ??
+    byField('url', data.url)
+  // Trimmed, as the collection stores it (`trimmedText`), like an event's title
+  const title = byField('title', typeof data.title === 'string' ? data.title.trim() : null)
+  if (address === null || title === null) return null
+  return { and: [address, title] }
+}
+
 /** Each collection's own key. */
 const KEYS: Partial<
   Record<BatchCollection, (data: Readonly<Record<string, unknown>>) => BatchWhere | null>
 > = {
-  sources: (data) =>
-    byField('meta.path', (data.meta as { path?: unknown } | null | undefined)?.path),
+  sources: sourceKey,
   places: (data) => byField('wikidata', data.wikidata),
   people: (data) => byField('wikidata', data.wikidata),
   territories: (data) => byField('wikidata', data.wikidata),

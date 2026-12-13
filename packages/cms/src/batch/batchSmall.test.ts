@@ -63,10 +63,11 @@ describe('matchOf', () => {
   })
 
   describe('happy path', () => {
-    it('looks for a source by its address, a place by its Wikidata', () => {
-      expect(
-        matchOf(create({ collection: 'sources', data: { meta: { path: '/Volumes/Acer/a.pdf' } } }))
-      ).toEqual({ 'meta.path': { equals: '/Volumes/Acer/a.pdf' } })
+    it('looks for a source by its address and its title, a place by its Wikidata', () => {
+      const data = { title: 'Brunel', meta: { path: '/Volumes/Acer/a.pdf' } }
+      expect(matchOf(create({ collection: 'sources', data }))).toEqual({
+        and: [{ 'meta.path': { equals: '/Volumes/Acer/a.pdf' } }, { title: { equals: 'Brunel' } }],
+      })
       expect(matchOf(create({ collection: 'places', data: { wikidata: 'Q90' } }))).toEqual({
         wikidata: { equals: 'Q90' },
       })
@@ -92,11 +93,36 @@ describe('matchOf', () => {
         matchOf(create({ collection: 'places', data: { wikidata: 'Q90' }, match: false }))
       ).toBeNull()
     })
+
+    // 2026-12-13: the historian's scripts give a source its `url` only — found again by it, never entered twice.
+    it('looks for a source with no meta.path by its url and its title', () => {
+      const data = { title: 'Brunel', url: 'https://archive.org/details/x' }
+      expect(matchOf(create({ collection: 'sources', data }))).toEqual({
+        and: [
+          { url: { equals: 'https://archive.org/details/x' } },
+          { title: { equals: 'Brunel' } },
+        ],
+      })
+    })
+
+    it('takes meta.path over url when a source has both', () => {
+      const data = {
+        title: 'Brunel',
+        url: 'https://a.org/x',
+        meta: { path: '/Volumes/Acer/a.pdf' },
+      }
+      expect(matchOf(create({ collection: 'sources', data }))).toEqual({
+        and: [{ 'meta.path': { equals: '/Volumes/Acer/a.pdf' } }, { title: { equals: 'Brunel' } }],
+      })
+    })
   })
 
   describe('managed errors', () => {
     it('looks for nothing when the data lacks its key', () => {
       expect(matchOf(create({ collection: 'sources', data: { title: 'Brunel' } }))).toBeNull()
+      expect(
+        matchOf(create({ collection: 'sources', data: { url: 'https://a.org/x' } }))
+      ).toBeNull()
       expect(matchOf(create({ collection: 'place-periods', data: { place: 3 } }))).toBeNull()
       expect(matchOf(create({ collection: 'events', data: { title: 'Sacre' } }))).toBeNull()
     })
@@ -107,6 +133,21 @@ describe('matchOf', () => {
   describe('edge cases', () => {
     it('looks for nothing in a collection with no key of its own', () => {
       expect(matchOf(create({ collection: 'titles' }))).toBeNull()
+    })
+
+    // Two plates on one page of an atlas share their address (Freeman's n100): the title tells them apart.
+    it('tells two sources at one address apart by their title, trimmed as stored', () => {
+      const page = 'https://archive.org/details/atlastohistorica00freeiala/page/n100'
+      const first = matchOf(
+        create({ collection: 'sources', data: { url: page, title: 'c. 1340' } })
+      )
+      const second = matchOf(
+        create({ collection: 'sources', data: { url: page, title: ' c. 1354-1358 ' } })
+      )
+      expect(first).not.toEqual(second)
+      expect(second).toEqual({
+        and: [{ url: { equals: page } }, { title: { equals: 'c. 1354-1358' } }],
+      })
     })
   })
 })
