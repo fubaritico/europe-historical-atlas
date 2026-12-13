@@ -79,8 +79,6 @@ const disk = {
 /** The years folder on the real disk. */
 const yearsOnDisk: YearFolder = createYearsFolderOnDisk(YEARS_DIR, disk)
 
-/** The reference images' folder on the real disk — the same adapter, another root. */
-
 /** The endpoints' modules, as `ssrLoadModule` hands them back. */
 type YearEndpointModule = typeof YearWriteEndpoint
 
@@ -419,7 +417,10 @@ export default defineConfig({
     signInWithTheCms(),
     addTerritoriesToTheCms(),
   ],
+  // The atlas's assets, served in development only: the build ships the application alone, never a copy of the
+  // years, the relief and the content (CARTO-712, 2026-12-13: the copy put 93 MB in dist/).
   publicDir: '../atlas/public',
+  build: { copyPublicDir: false },
   // Never the atlas's port, 5173, which the site's dev server sends `/atlas` to (ATLAS-615, step 4): started first, the
   // Cartographer took it and the atlas, fixed there, could not start. Not strict: busy, Vite takes the next one.
   server: { port: 5174 },
