@@ -3,8 +3,6 @@
  * at the build from the same reading of the export as every other page of sources (`pageData.server.ts`).
  */
 
-import { onlineAddress } from '@europe-historical-atlas/core/data/contentFormat'
-
 import { workPath, worksPath } from './sourcePaths'
 
 import type { SourcesData } from './sourcesData.server'
@@ -39,7 +37,7 @@ export interface WorkPageData {
   readonly kind: SourceKind | null
   /** Its licence, or `null` when none is filed — or when an encyclopaedia's articles do not share one. */
   readonly licence: SourceLicence | null
-  /** Where it is read online — a web address alone, never a path of the disk (`onlineAddress`) — or `null`. */
+  /** Where it is read online, or `null`. */
   readonly url: string | null
   /** How many sources of the register it is made of: one, or every article of an encyclopaedia. */
   readonly sources: number
@@ -98,7 +96,7 @@ export function workPageData(data: SourcesData, address: string): WorkPageData |
     editionYear,
     kind,
     licence,
-    url: onlineAddress(url),
+    url,
     sources: sources.length,
     years: served.years,
   }

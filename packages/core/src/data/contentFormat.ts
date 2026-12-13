@@ -168,29 +168,8 @@ export interface ContentSource {
   title: string
   /** Its author, or `null` when it has none (an anonymous chronicle, a crowd database). */
   author: string | null
-  /**
-   * Where it can be found, as the contribution wrote it — a web address, a path of the disk, « URL (copie de …) » — or
-   * `null`. **Any text** (the dev, 2026-12-13: one field never stops the whole export); what a page may link to is
-   * {@link onlineAddress}'s answer.
-   */
+  /** The link the reader is given — the source's own `url` (CMS-711) — or `null`. Any text: no rule on it. */
   url: string | null
-}
-
-/**
- * The address a page may link a source to: its `url` when it is a web address (`http:` or `https:`), `null` otherwise —
- * a path of the author's disk is not published as a link, and no other scheme (`javascript:`) becomes one.
- * @param url - the source's `url`, as the contribution wrote it
- * @returns the web address, or `null`
- */
-export function onlineAddress(url: string | null): string | null {
-  if (url === null) return null
-  try {
-    const { protocol } = new URL(url)
-    return protocol === 'http:' || protocol === 'https:' ? url : null
-  } catch {
-    // Not an address at all — a path, a note: nothing to link to, and the text stays in the export as written.
-    return null
-  }
 }
 
 /** {@link ContentSource}. */

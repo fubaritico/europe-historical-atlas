@@ -437,14 +437,12 @@ export interface Source {
    * L’ouvrage et la page où trouver l’information : « The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79 ».
    */
   citation?: string | null;
+  url?: string | null;
   /**
    * Pour nous seuls, jamais montré au lecteur : où est le fichier, comment on l’a trouvé.
    */
   meta?: {
-    /**
-     * Tout texte : un lien, un chemin du disque, une note. Seule une adresse http(s) devient « Lire en ligne ».
-     */
-    url?: string | null;
+    path?: string | null;
     /**
      * Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».
      */
@@ -1657,10 +1655,11 @@ export interface SourcesSelect<T extends boolean = true> {
   licence?: T;
   licenceVersion?: T;
   citation?: T;
+  url?: T;
   meta?:
     | T
     | {
-        url?: T;
+        path?: T;
         provenance?: T;
       };
   copyOf?: T;

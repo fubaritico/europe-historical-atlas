@@ -20,6 +20,7 @@ import * as migration_20261128_150311_mcp_removed from './20261128_150311_mcp_re
 import * as migration_20261204_164932_link_nature from './20261204_164932_link_nature';
 import * as migration_20261211_163553_source_maps from './20261211_163553_source_maps';
 import * as migration_20261213_150000_source_meta from './20261213_150000_source_meta';
+import * as migration_20261213_160000_source_path from './20261213_160000_source_path';
 
 export const migrations = [
   {
@@ -131,5 +132,10 @@ export const migrations = [
     up: migration_20261213_150000_source_meta.up,
     down: migration_20261213_150000_source_meta.down,
     name: '20261213_150000_source_meta',
+  },
+  {
+    up: migration_20261213_160000_source_path.up,
+    down: migration_20261213_160000_source_path.down,
+    name: '20261213_160000_source_path',
   },
 ];

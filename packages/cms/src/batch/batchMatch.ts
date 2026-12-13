@@ -7,7 +7,7 @@ import type { BatchCollection, BatchWhere, CreateOp } from './batchFile'
  *
  * | collection | found by |
  * | --- | --- |
- * | sources | `meta.url` — its address or path (CMS-711) |
+ * | sources | `meta.path` — its path or URL (CMS-711) |
  * | places, people, territories | `wikidata` |
  * | place-periods | `place` and the year the date starts |
  * | events | `title`, in the operation's language, and the year the date starts |
@@ -42,7 +42,8 @@ function startYear(date: unknown): number | null {
 const KEYS: Partial<
   Record<BatchCollection, (data: Readonly<Record<string, unknown>>) => BatchWhere | null>
 > = {
-  sources: (data) => byField('meta.url', (data.meta as { url?: unknown } | null | undefined)?.url),
+  sources: (data) =>
+    byField('meta.path', (data.meta as { path?: unknown } | null | undefined)?.path),
   places: (data) => byField('wikidata', data.wikidata),
   people: (data) => byField('wikidata', data.wikidata),
   territories: (data) => byField('wikidata', data.wikidata),

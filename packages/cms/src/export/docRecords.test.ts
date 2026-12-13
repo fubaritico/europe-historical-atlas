@@ -12,7 +12,8 @@ describe('toRegisteredSource', () => {
         title: 'Povijest Hrvata',
         author: 'Ferdo Šišić',
         citation: 'Povijest Hrvata (Matica hrvatska, 1925), p. 412',
-        meta: { url: 'https://archive.org/details/povijest', provenance: 'lu par f5' },
+        url: 'https://archive.org/details/povijest',
+        meta: { path: '/Volumes/Acer/bibliotheque/povijest.pdf', provenance: 'lu par f5' },
         publisher: 'Matica hrvatska',
         editionYear: 1925,
         kind: 'scholarly',
@@ -36,14 +37,14 @@ describe('toRegisteredSource', () => {
   })
 
   describe('variants', () => {
-    // CMS-711: what is ours stays in the base — a path of the disk, a note, the provenance
-    it('writes no path of the disk nor any note as its address, and nothing of its provenance', () => {
+    // CMS-711: what is ours stays in the base — its path, its provenance
+    it('writes nothing of its meta, and its own url as it is', () => {
       const source = toRegisteredSource({
         id: 8237,
         title: 'A.D. 14',
         citation: 'The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79',
         meta: {
-          url: '/Volumes/Acer/atlas-historien/bibliotheque/mcevedy.pdf, page 79',
+          path: '/Volumes/Acer/atlas-historien/bibliotheque/mcevedy.pdf, page 79',
           provenance: 'Cartothèque',
         },
       })

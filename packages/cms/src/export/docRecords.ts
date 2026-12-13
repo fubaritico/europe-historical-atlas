@@ -1,5 +1,3 @@
-import { onlineAddress } from '@europe-historical-atlas/core/data/contentFormat'
-
 import { isMomentRefusal, orderRefusal, toHistoricalMoment } from '../fields/dateReading'
 import { describeDateRefusalFr } from '../fields/historicalDate'
 import { nameForms } from '../fields/nameForms'
@@ -68,8 +66,10 @@ export interface DocSource {
   author?: string | null
   /** What the reader is shown: the work and the page (CMS-711). */
   citation?: string | null
-  /** What is ours alone: its address or path, its provenance (CMS-711). */
-  meta?: { url?: string | null; provenance?: string | null } | null
+  /** The link the reader is given (CMS-711). */
+  url?: string | null
+  /** What is ours alone: its path or URL, its provenance — never exported (CMS-711). */
+  meta?: { path?: string | null; provenance?: string | null } | null
   /** Its publisher. */
   publisher?: string | null
   /** The year of the edition read. */
@@ -191,8 +191,7 @@ export function toSource(value: DocSource | DocId, where: string): ContentSource
     id: String(source.id),
     title: source.title,
     author: present(source.author),
-    // A web address alone leaves the base: a path of the disk or a note is ours (CMS-711)
-    url: onlineAddress(present(source.meta?.url)),
+    url: present(source.url),
   }
 }
 
