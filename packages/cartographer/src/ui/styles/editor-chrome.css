@@ -1718,6 +1718,18 @@
   opacity: 0.92;
 }
 
+/*
+ * The floating panels' layer (CARTO-710): one stacking context for all of them, under the menu bar's lists (20) and
+ * over the column and the canvas. Inside it, each panel's `z-index` is its rank — the last one clicked in front. No
+ * size: the panels inside are fixed to the window, not to it.
+ */
+.dock-floating {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 15;
+}
+
 .panel-frame[data-dragging='true'] .panel__head {
   cursor: grabbing;
 }

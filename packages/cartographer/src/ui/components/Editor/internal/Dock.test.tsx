@@ -110,6 +110,34 @@ function drag(title: string, from: [number, number], to: [number, number]): void
 const inert = (title: string) =>
   screen.getByRole('heading', { name: title }).closest('.panel-frame')?.hasAttribute('inert')
 
+/**
+ * Float {Cities} then {Layers} over one another: {Layers}, the last floated, in front.
+ * @returns the store
+ */
+function floatTwo() {
+  const store = mount()
+  act(() => {
+    store.getState().floatPanel('cities', { x: 400, y: 200, width: 280, height: 200 })
+    store.getState().floatPanel('layers', { x: 450, y: 250, width: 280, height: 200 })
+  })
+  return store
+}
+
+const frameOf = (title: string): HTMLElement => {
+  const frame = screen.getByRole('heading', { name: title }).closest<HTMLElement>('.panel-frame')
+  if (frame === null) throw new Error(`no frame for ${title}`)
+  return frame
+}
+
+const rank = (title: string) => Number(frameOf(title).style.zIndex)
+
+// {Layers} has its boxes whatever the year; {Cities} is sent back first, so {Layers} lies under it.
+const layersField = (): HTMLElement => {
+  const field = frameOf('Layers').querySelector<HTMLElement>('input')
+  if (field === null) throw new Error('no field in {Layers}')
+  return field
+}
+
 // The dev, 2026-11-02: "draggable, resizable, magnetised to the right column, like in Illustrator".
 describe('Dock', () => {
   describe('happy path', () => {
@@ -231,6 +259,73 @@ describe('Dock', () => {
         width: 340,
         height: 200,
       })
+    })
+  })
+
+  // CARTO-710, the dev, 2026-12-13: « lorsque je clique sur un panneau, il doit venir devant ».
+  describe('the floating panels’ order', () => {
+    it('brings the panel under the other in front when it is clicked', () => {
+      floatTwo()
+      expect(rank('Layers')).toBeGreaterThan(rank('Cities'))
+      act(() => {
+        fireEvent.pointerDown(frameOf('Cities'), { button: 0, clientX: 420, clientY: 380 })
+      })
+      expect(rank('Cities')).toBeGreaterThan(rank('Layers'))
+    })
+
+    it('brings it in front when one of its fields takes the focus, as by ‹Tab›', () => {
+      const store = floatTwo()
+      act(() => {
+        store.getState().bringPanelToFront('cities')
+      })
+      act(() => {
+        layersField().focus()
+      })
+      expect(rank('Layers')).toBeGreaterThan(rank('Cities'))
+    })
+
+    it('brings it in front as soon as its head is pressed to move it', () => {
+      floatTwo()
+      act(() => {
+        fireEvent.pointerDown(screen.getByRole('heading', { name: 'Cities' }), {
+          button: 0,
+          clientX: 420,
+          clientY: 210,
+          pointerId: 1,
+        })
+      })
+      expect(rank('Cities')).toBeGreaterThan(rank('Layers'))
+    })
+
+    it('keeps the panel in the page where it was: the focused field keeps the focus', () => {
+      const store = floatTwo()
+      act(() => {
+        store.getState().bringPanelToFront('cities')
+      })
+      const field = layersField()
+      act(() => {
+        field.focus()
+      })
+      expect(document.activeElement).toBe(field)
+    })
+
+    it('lays every floating panel in one layer, apart from the column', () => {
+      floatTwo()
+      const layer = document.querySelector('.dock-floating')
+      expect(
+        [...(layer?.children ?? [])].map((frame) => (frame as HTMLElement).dataset.panel)
+      ).toEqual(['layers', 'cities'])
+    })
+
+    it('leaves the column as it is when a docked panel is clicked', () => {
+      const store = floatTwo()
+      const before = store.getState().panelLayout
+      act(() => {
+        fireEvent.pointerDown(frameOf('Polities'), { button: 0, clientX: 1000, clientY: 50 })
+      })
+      expect(store.getState().panelLayout).toBe(before)
+      expect(store.getState().panelFront).toEqual(['cities', 'layers'])
+      expect(frameOf('Polities').style.zIndex).toBe('')
     })
   })
 

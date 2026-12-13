@@ -1,12 +1,11 @@
 import { useRef } from 'react'
-import { createPortal } from 'react-dom'
 
-import { PANEL_IDS } from '../../../../state/panelsSlice'
 import { PanelFrame } from '../../PanelFrame'
 import { dockGeometry } from '../utils/dockGeometry'
 
 import { DockEdge } from './DockEdge'
 import { DockedPanel } from './DockedPanel'
+import { FloatingLayer } from './FloatingLayer'
 
 import type { PanelDeps } from './DockedPanel'
 import type { PanelId } from '../../../../state/panelsSlice'
@@ -19,6 +18,10 @@ const IMAGE_MODE_PANELS: readonly PanelId[] = ['images', 'envelope', 'transform'
  * The panels — `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}`, `{Images}` — docked in the right column in the order
  * the author left them, or floating over the window (CARTO-342). Each is in a frame that moves and resizes it; the
  * column holds the insertion line a dragged panel docks at, and its left edge widens or narrows it.
+ *
+ * The floating panels share one layer (`.dock-floating`), under the menus; inside it each takes its rank in the order
+ * they were last handled — one never brought forward at the back (rank 1), the last clicked or focused in front
+ * (CARTO-710).
  * @param props - what the panels need
  * @param props.store - the store the layout lives in
  * @returns the column's content, and the floating panels over the window
@@ -27,11 +30,13 @@ export function Dock({ store, ...deps }: PanelDeps) {
   // Store
   const layout = store((state) => state.panelLayout)
   const imageMode = store((state) => state.imageMode)
+  const panelFront = store((state) => state.panelFront)
 
   // Store actions
   const floatPanel = store((state) => state.floatPanel)
   const dockPanel = store((state) => state.dockPanel)
   const setPanelHeight = store((state) => state.setPanelHeight)
+  const bringPanelToFront = store((state) => state.bringPanelToFront)
 
   // Refs
   const stack = useRef<HTMLDivElement | null>(null)
@@ -54,6 +59,9 @@ export function Dock({ store, ...deps }: PanelDeps) {
       onDrop={handleDrop}
       onResizeFloating={floatPanel}
       onResizeDocked={setPanelHeight}
+      {...(place.kind === 'floating'
+        ? { rank: panelFront.indexOf(id) + 2, onActivate: bringPanelToFront }
+        : {})}
     >
       <DockedPanel id={id} store={store} {...deps} />
     </PanelFrame>
@@ -69,13 +77,7 @@ export function Dock({ store, ...deps }: PanelDeps) {
         <div className="dock-insert" ref={line} hidden />
       </div>
       <DockEdge store={store} />
-      {createPortal(
-        PANEL_IDS.map((id) => {
-          const rect = layout.floating[id]
-          return rect === undefined ? null : frameOf(id, { kind: 'floating', rect })
-        }),
-        document.body
-      )}
+      <FloatingLayer floating={layout.floating} frameOf={frameOf} />
     </>
   )
 }
