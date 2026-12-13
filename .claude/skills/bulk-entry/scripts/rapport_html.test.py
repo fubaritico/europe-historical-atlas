@@ -20,7 +20,10 @@ class States(unittest.TestCase):
         self.assertEqual(R.state_of('Q179293'), R.state_of('Q217196'))
 
     def test_the_crown_of_aragon_is_aragon(self):
-        self.assertEqual(R.state_of('Q70972'), 'Aragon')
+        self.assertEqual(R.state_of('Q204920'), 'Aragon')
+
+    def test_the_kingdom_of_france_is_france_not_aragon(self):
+        self.assertEqual(R.state_of('Q70972'), 'France')
 
     def test_a_qid_outside_every_group_is_its_own_state(self):
         self.assertEqual(R.state_of('Q999'), 'Q999')

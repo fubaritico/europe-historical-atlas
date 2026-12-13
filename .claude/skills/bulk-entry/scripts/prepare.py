@@ -1,7 +1,7 @@
 """The preparation of a research, run before anything is read — Wikipedia included (the dev, 2026-11-23: "before you
 even start on Wikipedia, there is the preparation: what do you have, what will you use, in which order; then you start").
 
-It says in the journal (/Volumes/Acer/atlas-historien/journal/, one file a day, followed by the dev with pnpm research-log) what the research of a
+It says in the journal (/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/, one file a day, followed by the dev with pnpm research-log) what the research of a
 region at a year has at hand — the archive on the external disk, his axes, the region's note, the PDFs on disk, the
 attempts already made — and the order of the channels. It stops when the archive's disk is absent. It reads only; it
 writes nothing but the journal. It ends on what is still to do before the first read.
@@ -18,10 +18,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[4]
 YEAR, REGION = int(sys.argv[1]), sys.argv[2]
 ZONE = REGION  # one key since 2026-11-23: the zone as the archive names it (anatolie)
 ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/journal/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
-NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/registre/attempts.jsonl')
-ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/bibliotheque')
+JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
+ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
+ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs')
 ORDER = ("ses axes de recherche", "le contexte des dix années d'avant", "les noms et les hypothèses", "Wikipédia — amorce seulement, et les ouvrages que ses pages citent",
          "les PDF du disque", "archive.org", "Gallica", "la BnF (son Chrome, connexion vérifiée)",
          "JSTOR (son Chrome, connexion vérifiée)", "dans chaque livre : l'index, le passage, les notes et la bibliographie — un à deux degrés",
@@ -43,20 +43,20 @@ say('PRÉPARATION — %s, %d' % (REGION, YEAR))
 if not ARCHIVE.is_dir():
     say('DISQUE ABSENT — %s introuvable : la recherche ne commence pas sans lui.' % ARCHIVE)
     sys.exit(1)
-index = ARCHIVE / 'ouvrages/index.md'
+index = ARCHIVE / 'atlas et livres/livres/index.md'
 works = [l for l in index.read_text(encoding='utf-8').splitlines() if l.startswith('| `')] if index.exists() else []
-say("L'archive est branchée : %d ouvrages déjà rangés (ouvrages/index.md), à relire avant d'en chercher d'autres." % len(works))
+say("L'archive est branchée : %d ouvrages déjà rangés (atlas et livres/livres/index.md), à relire avant d'en chercher d'autres." % len(works))
 # REPO-538: the oracle (catalogue, index, recall) is asked before any book. Out of service = the research stops, no
 # fallback (the dev, 2026-12-10): said in the journal, exit 1.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from oracle_status import oracle_state  # noqa: E402
 _answering, _detail = oracle_state()
 if not _answering:
-    say("ORACLE HORS SERVICE — %s : la recherche s'arrête, sans repli (node outils/oracle/src/cli.ts start, ou brancher le disque)." % _detail)
+    say("ORACLE HORS SERVICE — %s : la recherche s'arrête, sans repli (node oracle/src/cli.ts start, ou brancher le disque)." % _detail)
     sys.exit(1)
 say("L'oracle répond (%s) : mcp__oracle__search et mcp__oracle__recall avant d'ouvrir ou de télécharger un livre." % _detail)
 if ZONE:
-    fiche = ARCHIVE / str(YEAR) / ZONE / 'fiche.md'
+    fiche = ARCHIVE / 'workspaces/find-sources' / str(YEAR) / ZONE / 'fiche.md'
     if fiche.exists():
         say("La recherche %d/%s existe déjà dans l'archive : je relis son résumé, fiche.md, avant de continuer (%s)." % (YEAR, ZONE, fiche))
     else:

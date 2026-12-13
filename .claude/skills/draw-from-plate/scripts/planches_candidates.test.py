@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planches_candidates as P  # noqa: E402
 
 
-def row(path='cartotheque/1400/france/1-souverains/x.jpg', debut='1360', fin='1360', ouvrage='Poole'):
-    return {'fichier': path, 'debut': debut, 'fin': fin, 'ouvrage': ouvrage}
+def row(niveau='1-souverains', debut='1360', fin='1360', ouvrage='Poole'):
+    return {'fichier': 'cartotheque/1400/france/x.jpg', 'niveau': niveau, 'debut': debut, 'fin': fin, 'ouvrage': ouvrage}
 
 
 class Candidates(unittest.TestCase):
@@ -22,13 +22,13 @@ class Candidates(unittest.TestCase):
         self.assertFalse(P.is_candidate(row(debut='', fin=''), 1400, 45))
 
     def test_a_detail_map_is_not_a_candidate(self):
-        self.assertFalse(P.is_candidate(row(path='cartotheque/1400/france/3-detail/x.jpg'), 1400, 45))
+        self.assertFalse(P.is_candidate(row(niveau='3-detail'), 1400, 45))
 
-    def test_the_level_is_the_folder_above_the_file_under_recul_too(self):
-        self.assertEqual(P.level_of('cartotheque/recul/1263-1492/france/1-souverains/x.jpg'), '1-souverains')
+    def test_the_level_is_read_from_the_register_not_from_the_path(self):
+        self.assertTrue(P.is_candidate(row(niveau='2-vassaux-directs'), 1400, 45))
 
-    def test_level_of_a_short_path_is_empty(self):
-        self.assertEqual(P.level_of('x.jpg'), '')
+    def test_a_row_with_no_level_is_refused(self):
+        self.assertFalse(P.is_candidate(row(niveau=''), 1400, 45))
 
     def test_graticule_guess_follows_the_atlas(self):
         self.assertTrue(P.has_graticule(row(ouvrage='Reginald Poole, Historical Atlas')))

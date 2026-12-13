@@ -7,7 +7,7 @@
 
 ## 1. Why
 
-- **516 books** filed in `/Volumes/Acer/atlas-historien/ouvrages/` (745 MB of text) and 25 atlases in `bibliotheque/`.
+- **516 books** filed in `/Volumes/Acer/atlas-historien/ouvrages/` (745 MB of text) and 25 atlases in `bibliotheque/` (moved by the dev on 2026-12-13 to `atlas et livres/livres/` and `atlas et livres/atlases/PDFs/`).
 - **The cost**: `/usage` of 25/11 puts the research agents at 42 % of the plan, most of it re-reading long book texts
   in their context. An index returns only the passages that matter.
 - **The duplicates**: nothing stops an agent downloading a book already filed under another name.
@@ -17,7 +17,7 @@
 | decision | why | by |
 | --- | --- | --- |
 | TypeScript, Node 24, no Python | the dev must read the code | the dev, 25/11 |
-| Everything on Acer: code `outils/oracle/` (own local git), data `oracle-data/`, model `outils/ollama-models/` | the disk is the research's allocated space; nothing on the Mac | the dev, 23/11 and 25/11 |
+| Everything on Acer: code `oracle/` (own local git), data `oracle/data/`, model `oracle/ollama-models/` | the disk is the research's allocated space; nothing on the Mac | the dev, 23/11 and 25/11 |
 | Structure from `vite-mf-monorepo-rag` (indexer, retriever, MCP `recall()`), its MongoDB Atlas replaced by local SQLite | the books are mostly in copyright: nothing leaves the machine (REPO-501) | the dev's example; the local store mine |
 | `node:sqlite` with FTS5 (words) + `sqlite-vec` (meaning), one file | no server; hybrid search is surest for proper names spelt ten ways | mine |
 | `bge-m3` (1 024 dims, multilingual) through a dedicated Ollama on port 11435 | the books are in French, German, Latin, English, Turkish; the dev's own Ollama (11434) stays untouched | mine, download agreed by the dev |
@@ -63,7 +63,7 @@ quantization, snapshots and a web dashboard, with an official TypeScript client.
 | --- | --- | --- |
 | Qdrant, local, over LanceDB | a real vector database with filters, quantization and a dashboard; LanceDB's own docs warn of HNSW latency variance under filters | the dev, on my recommendation |
 | Its storage in an APFS `.sparsebundle` on Acer, mounted with the session | Qdrant wants a POSIX file system; Acer is exFAT | mine |
-| The official Apple Silicon binary from Qdrant's GitHub releases, in `outils/qdrant/` | no Homebrew formula; Docker would keep its images on the Mac's disk | mine, the download agreed by the dev |
+| The official Apple Silicon binary from Qdrant's GitHub releases, in `oracle/qdrant/` | no Homebrew formula; Docker would keep its images on the Mac's disk | mine, the download agreed by the dev |
 | Listening on 127.0.0.1 only | nothing reachable from outside the machine | mine |
 | Passages, `bge-m3` and the embeddings already computed are kept | nothing recomputed | mine |
 

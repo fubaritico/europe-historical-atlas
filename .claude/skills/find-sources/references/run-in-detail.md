@@ -71,10 +71,10 @@
      click « Me connecter » myself (the dev, 2026-11-26: _"you can log in by pressing the button, the fields are
      prefilled"_) — never typing an identifier or a password. Fields empty or refused → **CONNEXION IMPOSSIBLE**, said
      now, the sign-in tab left open for him. For a night run, all of it before he goes to bed.
-   Read `ouvrages/index.md` and,
+   Read `atlas et livres/livres/index.md` and,
    when it exists, `<year>/<zone>/fiche.md`: what is already read is not fetched again. `archive.py open` the research.
    The base already has sheets for this region at this date: « A region already researched », step 1, first.
-1. Create the region's note `/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md` (sections: Axes given, Resources given,
+1. Create the region's note `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/resultats/note-de-region.md` (sections: Axes given, Resources given,
    Context points given, Context — …, Hypotheses, Holders by district, The hierarchical chain, Index references,
    Cities met in the sources, Existence to read, Attempts).
 2. **One question, once — the setup is fast** (the dev, 2026-11-23: _"there must not be half an hour of
@@ -89,7 +89,7 @@
    written there as a `.md`. Each has its line in the note's « Resources given »: what it is, where it comes
    from, what I read on it (a map: title, date, legend, names), what it gives to verify, its state. I look at
    every image myself; a name I cannot read is written « illegible », never guessed.
-3. `research_log.py say` the research; give him once: `pnpm research-log`, one file a day in `/Volumes/Acer/atlas-historien/journal/`.
+3. `research_log.py say` the research; give him once: `pnpm research-log`, one file a day in `/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/`.
 4. `prepare.py <year> <zone>`: what is at hand (the archive included), the order, what is still to do.
 4 bis. **Start from what I know — the first layer of verification, before Wikipedia and every channel** (the dev, 2026-12-09: the 1400 was published without the last Byzantine
    possessions, and nobody raised it). Before any page is opened: `<year>/evidents.md` (once per year, completed per
@@ -111,7 +111,7 @@
    9 bis. **The oracle — a channel of its own, compulsory, before any other** (the dev, 2026-11-25: _"it becomes one more
    source"_). `mcp__oracle__search` with every name (and `qid` for the Wikidata aliases), `mcp__oracle__recall` with
    the question in plain words, filtered by zone and century when the question allows (`zone`, `century`, `work`,
-   `lang`). It answers from every book already filed — `ouvrages/` and the dev's PDFs in `bibliotheque-texte/` —
+   `lang`). It answers from every book already filed — `atlas et livres/livres/` and the atlases' transcripts in `atlas et livres/atlases/transcripts/` —
    with the book and the line or page: read those passages in the book, never the whole text again. Each query is
    an attempt of kind `oracle` (`research_log.py attempt`); the gate refuses a region without one. A passage is
    the witness of its book, never of the oracle. A book it lacks is fetched by the channels below, then indexed by
@@ -125,8 +125,8 @@
     their Commons file pages, the index, and `flags.md` — the page's banners of missing sources and its annotated
     sentences with their notes: every annotated sentence that bears on a holder goes to the next channels as the work
     and page to read; every flagged one is dropped.
-11. The PDFs on disk (`/Volumes/Acer/atlas-historien/bibliotheque/`): their text, OCR included, is in
-    `bibliotheque-texte/<book>/texte.txt` page by page (REPO-553), and in the oracle — searched there first; the PDF
+11. The atlases on disk (`/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs/`, listed in its `fiche.md`): their
+    text, OCR included, is in `atlas et livres/atlases/transcripts/<book>/texte.txt` page by page (REPO-553), and in the oracle — searched there first; the PDF
     itself opened for its maps and legends, or ruled out with its reason (title, period, index — one test is enough).
 12. archive.org: `find_book.py search "<title> <author>"`, then `find_book.py get <identifier> <folder>`. **Then by
     subject, by myself** (the dev, 2026-11-23): the polities, the actors, the region, the period — never only the
@@ -144,7 +144,7 @@
 16. A city named in a work: identify it today (Wikidata), list it under « Cities met in the sources », enter it.
 17. The existence of each place at the date: looked for in the works too, as far as possible. None found: the
     place stays on its Wikipedia sentence, listed « Existence to read ».
-18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/<year>/toutes-zones/resultats/vassalage.md`). Every `source-researcher` and `book-reader` report (`ROOT/reports/<NAME>.json`) must pass `audit_lot.py` and receive `AUDIT PASS` from `source-auditor` before consolidation.
+18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md`). Every `source-researcher` and `book-reader` report (`ROOT/reports/<NAME>.json`) must pass `audit_lot.py` and receive `AUDIT PASS` from `source-auditor` before consolidation.
 19. Write the note: holders by district with work, page, quotation; contrary readings; attempts counted.
 20. A question the six channels did not answer, a work that cannot be had, readings that cannot be told apart:
     **J'AI BESOIN DE TOI** — that case stops, the others go on. The blocked cities are his choices in the
@@ -158,11 +158,12 @@
 23. File everything with `archive.py`: `work` for each work read, `read` for each reading, `given` for what he
     gave, then `close`. Read each `.md` back.
 24. **Index the books filed, at once** (the dev, 2026-12-05: the 428 books of 1300 filed and never indexed, the
-    rule being written only as a sentence): `node outils/oracle/src/cli.ts index build` (Node 24, from the archive;
-    minutes), then `embed` **detached**, its log in `oracle-data/embed-run.log` (≈ 6.6 passages a second: say the
+    rule being written only as a sentence): `node oracle/src/cli.ts index build` (Node 24, from the archive;
+    minutes), then `embed` **detached**, its log in `oracle/data/embed-run.log` (≈ 6.6 passages a second: say the
     hours before launching). `region_gate.py` refuses any region while a book filed is missing from the index.
 25. Clean: `inventory.py` lists, with sizes, what `travail/` still holds (Wikipedia pages, lots, copies) and
-    anything left on the internal disk; show it, ask him, delete on his word. The base, the note and the archive stay.
+    anything left on the internal disk; what serves again is kept under a clear name in its home (`SKILL.md`, step 18),
+    the rest deleted at once — never left « until his word » (the dev, 2026-12-13). The base, the note and the archive stay.
 
 ## A reading is kept only if
 

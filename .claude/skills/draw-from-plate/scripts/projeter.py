@@ -11,10 +11,12 @@ inside the state's outline); (5) write `polities.json` and `registry.json` in th
 states (montrer_peninsule.py). Every intermediate file goes through espace_travail.Workspace: when the run ends well, the script
 itself deletes them, and `manifest.json` says what stays and what went; when it fails, it deletes nothing and names the folder.
 
-spec.json: see projeter.iberie-1400.json next to this file. Reads packages/cms/cms.db read-only; writes only under spec['out'].
+spec.json: see projeter.iberie-1400.json next to this file. Reads packages/cms/cms.db read-only; writes under spec['out'], and,
+with « confrontation », the sovereign expected for each place in spec['souverain_attendu'] (the research's resultats/).
 """
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -217,7 +219,14 @@ def main() -> None:
             MP.render(polys, ws.deliver('confrontation.png'), year, spec.get('crop', '-11,35.5,5,45'), 2000, spec.get('band_km', 5.0), spec.get('near_km', 15.0))
             ws.deliver('confrontation.txt')
             table = ws.deliver('confrontation.tsv')
-            ws.deliver('cadre-lieux.tsv')
+            # The sovereign each place's chain must end at, read on the maps: it belongs to the research that uses it to check
+            # the top of the chains (the dev, 2026-12-13), never to the drawing's folder. The spec names it, or the run stops.
+            dest = spec.get('souverain_attendu')
+            if not dest:
+                sys.exit("ARRÊT : la spec n'a pas « souverain_attendu » — le chemin workspaces/find-sources/<année>/<zone>/resultats/"
+                         "souverain-attendu-par-lieu-d-apres-les-cartes.tsv de la recherche qui s'en sert")
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            shutil.move(os.path.join(spec['out'], 'cadre-lieux.tsv'), dest)
             with open(ws.deliver('desaccords-par-cause.md'), 'w', encoding='utf-8') as f:      # the brief of the historian who corrects the cities
                 f.write(GD.render(GD.read_table(table), 'confrontation.tsv') + '\n')
         ok = True

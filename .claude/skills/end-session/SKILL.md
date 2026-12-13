@@ -8,6 +8,12 @@ metadata:
 
 # End Session
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 Update the session-state files CLAUDE.md imports — completed.md, next.md and the known-issues slices — before closing the session.
 
 ## Steps
@@ -48,6 +54,10 @@ Update the session-state files CLAUDE.md imports — completed.md, next.md and t
    when he has. It reports stale references and
    contradictions and changes nothing; I go through its findings with him, and only what he accepts is applied
    (`.claude/rules/claude-config.md`).
+5b. **As the historian, check the external drive against its model** (the dev, 2026-12-13): `/manage-external-drive`. What
+   this session made on Acer is where the model says, `TMP/` holds only its `LISEZ-MOI.md`, every `travail/` of a finished
+   research is emptied; say the result in one line and bring each deviation left to the dev — never closed silently.
+
 6. **The Jira board — run the sync check of the `/jira` skill** (its section *Sync*): every ticket
    touched this session carries a comment saying where it stands; every ticket in **En cours** or **À valider par le développeur**
    is named in `next.md`; every file of `files/plans/`, `.claude/known-issues.md`, `.claude/rules/known-issues/*.md` or `next.md` changed this
@@ -59,8 +69,8 @@ Update the session-state files CLAUDE.md imports — completed.md, next.md and t
 8. A decision of this project goes in its plan or `.claude/*.md`; a lesson about working with the dev in the file memory; a lesson that holds in other repositories in Basic Memory (`main/patterns/`).
 8b. **As the historian: stop the oracle and prove it stopped** (the dev, 2026-12-05: _"if I say end a session, you
     stop it"_ — a Qdrant hung at 600 % of the processor for ten hours, its log silent, behind the night's saturated
-    commits, and nobody saw it). `node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts stop` (Node 24), then
-    **stopped is proved by the port**: `lsof -nP -iTCP:6333 -sTCP:LISTEN` prints nothing (and no `qdrant` in `ps`). **Except when the embeddings still run** (`oracle-data/run/embed.pid`
+    commits, and nobody saw it). `node /Volumes/Acer/atlas-historien/oracle/src/cli.ts stop` (Node 24), then
+    **stopped is proved by the port**: `lsof -nP -iTCP:6333 -sTCP:LISTEN` prints nothing (and no `qdrant` in `ps`). **Except when the embeddings still run** (`oracle/data/run/embed.pid`
     alive, its log moving): say the hours left and leave it, Qdrant with it. A Qdrant that does not leave in 20 s is
     killed (`kill -9 <pid>`), then the collection counted at the next start. Say the result in one line.
 9. Propose all changes to the user before writing — do not write without confirmation. The board is the exception: it

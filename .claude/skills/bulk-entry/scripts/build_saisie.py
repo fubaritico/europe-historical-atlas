@@ -18,7 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from audit_lot import audit_report
 
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
-ARCH = pathlib.Path('/Volumes/Acer/atlas-historien/%d/%s' % (YEAR, ZONE))
+ARCH = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s' % (YEAR, ZONE))
 T = ARCH / 'travail'
 WORKS = ('primary', 'scholarly', 'historian-atlas')
 db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
@@ -28,7 +28,7 @@ def say(message):
     """Print one dated line and append it to the research journal (copied from research_log.py)."""
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/journal/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 
 

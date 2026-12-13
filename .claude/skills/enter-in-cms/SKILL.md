@@ -8,6 +8,12 @@ metadata:
 
 # Enter in the CMS — the historian's procedure
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 **Outcome**: what the historian researched is in the dev's base, each fact with the source that says it, no record
 created twice, nothing deleted but the historian's own errors, and the code instance told what to check. Written 2026-11-03 at the dev's request: a
 procedure followed by memory drifts from one session to the next — *"the first time you do something it's fine; if it
@@ -34,7 +40,7 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
   **The decisions are a file, never typed operations**: `chain_fix.py <decisions.tsv>` (one link a line: `retirer`,
   `suzerain=<title id>` or `garder`, each with its reason — the work and page, or the rule) writes the `cms:batch` file,
   then `essai`, `ecrire`, `verify_batch.py`, `chain_check.py` again. A link kept goes to the register of links read,
-  `/Volumes/Acer/atlas-historien/liens-relus.tsv`, and is not flagged again. Tried on 2026-12-04: Poland 1100 (link 124).
+  `/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv`, and is not flagged again. Tried on 2026-12-04: Poland 1100 (link 124).
 - **After every `ecrire`, the one check: `python3 .claude/skills/enter-in-cms/scripts/verify_batch.py <file.json>`** —
   every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
   for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
@@ -43,7 +49,7 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 **The file**: `{ "operations": [ … ] }`, each `{ "op": "find"|"create"|"update"|"trash", "collection": "<one of the
 ten>", "ref"?: "<name>", "locale"?: "fr"|"en" }` and, by gesture — `find`: `where`, `limit`, `page`, `sort`, `depth`
 (0 by default), `trash`; `create`: `data`, `match` (a filter, or `false`); `update`: `id`, `data`; `trash`: `id`. An id
-or a value may cite an earlier operation: `{ "$ref": "<name>" }`. **A creation searches first**: a source by `url`, a
+or a value may cite an earlier operation: `{ "$ref": "<name>" }`. **A creation searches first**: a source by `meta.path` (CMS-711), a
 place, a person or a territory by `wikidata`, a sheet by `place` and `date.start.year` — one found is reused (« déjà
 là »), two found refuse the creation.
 
@@ -130,7 +136,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   this vassal really held of that suzerain at the date — is proven by its own witness, so a wrong holder shows up as a
   link no source carries. **Each link is established once for a given date**, then reused by every place under that
   lord: more work once, more reliability everywhere (the dev, same day). They are entered in the base as titles and hierarchical links
-  (CMS-422, step 5 below); the year's register `/Volumes/Acer/atlas-historien/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
+  (CMS-422, step 5 below); the year's register `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
   its suzerain, the witness, the doubt if any — stays the working list every research lot reads first and extends.
 - **The map is the dev's.** A fact that changes a border or a suzerain is entered as a source line *and* sent to the
   code instance; nobody touches `years/` — he decides in the Cartographer.
@@ -153,9 +159,16 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 - **Then decide.** When the search ends with no source naming the holder at the date, the most probable one is entered
   anyway, with its QID. **The line names the source it stands on** — the one that names the predecessor's or the
   neighbour's holder — with its quotation, and is marked as a deduction (« source requise », below); the reasoning is
-  written in the year's file (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`), the home of the questions.
+  written in the year's file (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/questions.md`), the home of the questions.
 - **A source created is cited by a line of the same batch.** A source attached to nothing is a fault (06/11, « Sos,
-  castillo », created and never cited).
+  castillo », created and never cited). The sources « Carte » of the cartothèque are the exception (`/archive-map-sources`).
+- **Every source created carries its `citation`, what the reader sees** (CMS-711, the dev, 13/12/2026: _« ce qui les regarde,
+  c'est où trouver l'information, la page »_): « Author, Title (Publisher, Year) », the page when the source is one place of a
+  work. **`url`** only the reader's link, an http(s) address alone; **`meta.path`** and **`meta.provenance`** are ours (a path
+  of the disk, a note, how it was found), never exported. A disk path never goes in `citation` nor `url` — on 13/12, 905 of them
+  in `url` broke the export for hours. A source without citation stays empty for the reader:
+  `outils/py .claude/skills/enter-in-cms/scripts/citation_toutes.py <batch.json>`
+  fills the gaps from the source's own fields.
 - **A QID written in an entry brief is read on Wikidata first, never from memory** (2026-11-14: three Czech regions given
   from memory were a calendar, a national anthem and a TV series — the agent caught them). The brief gives the place's
   QID from the report and lets the agent read the region on Wikidata.
@@ -192,7 +205,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 - **No sheet without a line** (the coder's remark, 2026-11-14, taken by the historian): a sheet with no line asserts the
   place at the date with no source — so the climb above always brings its line. A place is left out only when a source
   says it **did not exist yet** (`not-yet`); an unknown existence with no holder read is entered fragile by the zone of
-  influence, never left out. What is left out is listed in the region's note (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`).
+  influence, never left out. What is left out is listed in the region's note (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/resultats/note-de-region.md`).
   **A sheet already in the base for a place that did not exist yet is removed** (the dev, 2026-12-10): `trash` by its
   id, after reading it — the sheet only, the place kept when another year's sheet cites it; the work that dates the
   foundation is named in the note and in the message to the coder.
@@ -300,7 +313,7 @@ that exists is reused (its id), never created again.
    changed, **every name of the time created** (its id, its place, its forms) and every place met that still bears a
    name of the time as its name. The code instance reads the base **read-only** (`sqlite3 "file:packages/cms/cms.db?mode=ro"`) and reports
    any fault to the dev; the historian then corrects it by `update`.
-3. **The year's file stays the home of the questions** (`/Volumes/Acer/atlas-historien/<year>/toutes-zones/resultats/questions.md`): the question, the
+3. **The year's file stays the home of the questions** (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/questions.md`): the question, the
    answer, its certainty, its sources — the base holds the facts, the file the reasoning (CMS-338).
 
 ## Gotchas

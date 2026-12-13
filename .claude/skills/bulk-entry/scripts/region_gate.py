@@ -1,9 +1,9 @@
 """The gate of a region: no place of a region is entered with a holder before its books were read.
 
-Reads the attempts register (/Volumes/Acer/atlas-historien/registre/attempts.jsonl) and the region's note
-(/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md), and refuses (exit 1) while one of these is missing:
+Reads the attempts register (/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl) and the region's note
+(/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/resultats/note-de-region.md), and refuses (exit 1) while one of these is missing:
   1. the region's note, with its sections « Index references » and « Attempts »;
-  2. one attempt per atlas on disk (/Volumes/Acer/atlas-historien/bibliotheque/*.pdf) for this region —
+  2. one attempt per atlas on disk (/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs/*.pdf) for this region —
      `found`, `nothing` or `not relevant`, each one opened or ruled out by its title, never skipped;
   3. at least one attempt in each compulsory channel (the dev, 2026-11-23): `wikipedia-bibliography` (the works the
      region's pages cite, listed), `jstor`, `gallica`, `bnf`, `archive-org` — a library is never « not relevant »;
@@ -28,9 +28,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 YEAR, REGION = int(sys.argv[1]), sys.argv[2]
-NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/registre/attempts.jsonl')
-ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/bibliotheque')
+NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
+ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
+ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs')
 # The channels the dev made compulsory on 2026-11-23: none is skipped, a search there may only come back empty.
 # The oracle (the index of the books already filed) joined them on 2026-11-25: « it becomes one more source ».
 CHANNELS = ('oracle', 'wikipedia-bibliography', 'jstor', 'gallica', 'bnf', 'archive-org')
@@ -81,10 +81,10 @@ if not any(r['kind'] in ('book-passage', 'atlas-on-disk') and r['result'] == 'fo
 
 # 5. Every book filed is in the oracle's index (the dev, 2026-12-05: 428 books of 1300 filed after the last
 # `index build` of 27/11, never indexed — written in /find-sources, never a step, so never done). Read as `index build`
-# reads it: the table `works` (folder, size, mtime) against each texte.txt of ouvrages/ and bibliotheque-texte/ —
+# reads it: the table `works` (folder, size, mtime) against each texte.txt of atlas et livres/livres/ and atlas et livres/atlases/transcripts/ —
 # a book absent, or changed in size or date (2 s of exFAT), is not indexed. Opened immutable: the disk is exFAT.
 ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
-ORACLE = ARCHIVE / 'oracle-data' / 'oracle.sqlite'
+ORACLE = ARCHIVE / 'oracle/data' / 'oracle.sqlite'
 if not ORACLE.exists():
     missing.append('ORACLE ABSENT — %s not found' % ORACLE)
 else:
@@ -92,7 +92,7 @@ else:
     db = sqlite3.connect('file:%s?mode=ro&immutable=1' % ORACLE, uri=True)
     known = {f: (s, m) for f, s, m in db.execute('select folder, size, mtime_ms from works')}
     stale = []
-    for d, prefix in (('ouvrages', ''), ('bibliotheque-texte', 'bibliotheque-texte/')):
+    for d, prefix in (('atlas et livres/livres', ''), ('atlas et livres/atlases/transcripts', 'bibliotheque-texte/')):
         for t in sorted((ARCHIVE / d).glob('*/texte.txt')) if (ARCHIVE / d).is_dir() else []:
             if t.parent.name.startswith('._'):
                 continue
@@ -101,10 +101,10 @@ else:
                 stale.append(prefix + t.parent.name)
     if stale:
         missing.append('ORACLE NOT INDEXED — %d book(s) filed and not in the index (%s, …): run '
-                       '`node outils/oracle/src/cli.ts index build` (Node 24), then `embed` detached'
+                       '`node oracle/src/cli.ts index build` (Node 24), then `embed` detached'
                        % (len(stale), stale[0]))
 
-EVIDENTS = ARCHIVE / str(YEAR) / 'evidents.md'  # what I know, the first layer (the dev, 2026-12-09)
+EVIDENTS = ARCHIVE / 'workspaces/find-sources' / str(YEAR) / 'evidents.md'  # what I know, the first layer (the dev, 2026-12-09)
 if not EVIDENTS.exists() or sum(1 for l in EVIDENTS.read_text().splitlines() if l.startswith('- ')) < 3:
     missing.append('EVIDENTS ABSENT — write %s from memory first (the major actors, their capitals, what they hold): '
                    '/find-sources « Think »' % EVIDENTS)

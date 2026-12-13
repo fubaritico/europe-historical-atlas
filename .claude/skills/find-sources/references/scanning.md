@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | Input | Scan resolution | **Auto (300 dpi)** | the standard for text recognition; sharp enough for a map plate; ~0.5–1 MB a page in the PDF |
 | Input | Media / Media size | Color / A4 | A4 is the glass, not the page |
-| Input | Default folder | a folder per atlas on the external disk (`ATLAS-BOOKS/<atlas>/`) | the scans never enter the repository |
+| Input | Default folder | a folder per atlas on the external disk (`atlas et livres/atlases/PDFs/<atlas>/`) | the scans never enter the repository |
 | Input | File type · PDF file name | PDF · `<atlas>-0001+.pdf` | one PDF per atlas; the `+` numbers it |
 | Crop | Crop size · Multi crop | Auto · **Off** | Auto cuts round the page; Multi crop would split a plate |
 | Output | PDF multi page · **PDF OCR text** | On · **checked** | one file, its text searchable (Western European alphabets only — Greek or Cyrillic text needs `ocrmypdf` on the images) |
@@ -29,8 +29,8 @@ The figure at the bottom of VueScan (« 19.6 MB ») is the raw image while scann
 ## After — by me
 
 1. Count the pages and the text per page (`pypdf`, run by `/Volumes/Acer/atlas-historien/outils/py`); a page with
-   no text is looked at. Every file of the work goes to the archive, `ouvrages/<work>/`, never the Mac's disk.
-2. Find the index pages, and the legend; note the atlas in `/Volumes/Acer/atlas-historien/bibliotheque.md` (title, edition,
+   no text is looked at. The scan stays in `atlas et livres/atlases/PDFs/<atlas>/`, its transcript goes to `atlas et livres/atlases/transcripts/scan-<atlas>-<scan>/`, never the Mac's disk.
+2. Find the index pages, and the legend; note the atlas in the `fiche.md` of its folder and in `atlas et livres/atlases/PDFs/fiche.md`, and its transcript in `transcripts/fiche.md` (title, edition,
    translator, year, licence: public domain → calque, in copyright → reference).
 3. Its index is then read as any other (`SKILL.md`, step 7); its plates, as verification layers
    (`/use-cartographer`, `references/layers.md`).

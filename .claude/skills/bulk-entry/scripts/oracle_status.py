@@ -18,7 +18,7 @@ import urllib.request
 
 QDRANT = 'http://127.0.0.1:6333'
 OLLAMA = 'http://127.0.0.1:11435'
-REMEDY = 'lancer « node outils/oracle/src/cli.ts start » (Node 24) ; si le disque Acer est absent, le brancher'
+REMEDY = 'lancer « node oracle/src/cli.ts start » (Node 24) ; si le disque Acer est absent, le brancher'
 
 
 def get(url: str, timeout: int = 8):

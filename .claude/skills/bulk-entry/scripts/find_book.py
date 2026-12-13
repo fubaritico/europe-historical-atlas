@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/journal/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
 AGENT = {'User-Agent': 'historical-atlas-research/0.1 (non-commercial)'}
 
 
@@ -31,14 +31,14 @@ def say(message):
 
 
 
-ORACLE = pathlib.Path('/Volumes/Acer/atlas-historien/outils/oracle')
+ORACLE = pathlib.Path('/Volumes/Acer/atlas-historien/oracle')
 NODE = pathlib.Path.home() / '.nvm/versions/node/v24.24.0/bin/node'
 
 
 def already_filed(query):
     """Ask the oracle's catalogue (REPO-510) whether a book is already filed; its folder, or None.
 
-    `query` is an archive.org identifier or « author year title ». The oracle answers « Trouvé : ouvrages/<folder>/… »
+    `query` is an archive.org identifier or « author year title ». The oracle answers « Trouvé : atlas et livres/livres/<folder>/… »
     and exits 0 when it is there, 1 when not; anything else (the oracle missing, Node missing) stops the script, said
     in the journal — a download is never made blind."""
     import subprocess
@@ -50,8 +50,8 @@ def already_filed(query):
         say('CATALOGUE INJOIGNABLE — l\'oracle n\'a pas répondu (%s) : rien n\'est téléchargé ni rangé' % (run.stderr.strip()[:200] or run.returncode))
         sys.exit(1)
     for line in run.stdout.splitlines():
-        if 'ouvrages/' in line:
-            return line.split('ouvrages/', 1)[1].split('/', 1)[0]
+        if 'atlas et livres/livres/' in line:
+            return line.split('atlas et livres/livres/', 1)[1].split('/', 1)[0]
     return run.stdout.strip()[:200]
 
 def fetch(url):
@@ -121,7 +121,7 @@ elif len(sys.argv) == 4 and sys.argv[1] == 'get':
         sys.exit('find_book : refusé — le dossier doit être un chemin absolu sur /Volumes/Acer/atlas-historien/ (reçu : %s)' % sys.argv[3])
     there = already_filed(identifier)
     if there and there != folder.name:
-        say('archive.org : %s est déjà rangé dans ouvrages/%s — rien n\'est téléchargé' % (identifier, there))
+        say('archive.org : %s est déjà rangé dans atlas et livres/livres/%s — rien n\'est téléchargé' % (identifier, there))
         sys.exit(0)
     meta, text = files(identifier)
     if not text:

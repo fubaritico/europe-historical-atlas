@@ -41,10 +41,10 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
   briefing of the ten years before the date**, written in the region's note before anything is searched), the execution
   (**the readings are crossed — never started from a city**), **the archive and the tear down** (the works read and the
   research are filed on the external disk he lends, `/Volumes/Acer/atlas-historien/` — what can serve again at its
-  root, what belongs to a year and a zone under that year; then the research's `travail/` is emptied, asked of him).
+  root, what belongs to a year and a zone under `workspaces/find-sources/<year>/<zone>/`; then what can serve again is kept under a clear name and everything else is deleted — the dev, 2026-12-13, `/find-sources` step 18).
 - **In this order — what I know first, then six channels, all compulsory, none skipped**: Wikipedia and the works its pages cite, the PDFs on disk, archive.org,
   Gallica, the BnF, JSTOR; then each book's index, notes and bibliography. Only a single work is ruled out, its reason written.
-- **Every attempt is counted and said in the journal** he follows (`pnpm research-log`, one file a day in `/Volumes/Acer/atlas-historien/journal/`,
+- **Every attempt is counted and said in the journal** he follows (`pnpm research-log`, one file a day in `/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/`,
   `bulk-entry/scripts/research_log.py`); **the gate** `bulk-entry/scripts/region_gate.py <year> <zone>` refuses a region's
   holders until all of it is done.
 - **BnF or JSTOR unreachable → CONNEXION IMPOSSIBLE**, in capitals, and stop. **A case I cannot solve → J'AI BESOIN DE
@@ -92,15 +92,23 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
   downloads, tries and finds lives there and only there: the journal, the attempts, the works, the readings, what he
   gives, the work in progress (`<year>/<zone>/travail/`). Its layout is `/find-sources`, « The archive ». Being
   allocated, it stays tidy and readable by a person, every folder with its `fiche.md`; nothing of his on it is touched
-  (`ATLAS-BOOKS/`; his PDFs gathered in `bibliotheque/` on 2026-11-23, at his word); nothing is deleted without his word; it is never filled for nothing — Wikipedia
+  (his atlases, books and scans in `atlas et livres/`, filed there by him on 2026-12-13 — a `fiche.md` in every folder, his rule to the letter); nothing is deleted without his word; it is never filled for nothing — Wikipedia
   pages are not kept. **Absent → DISQUE ABSENT**, and the research stops.
 - **Nothing of mine stays on the Mac's disk** (the dev, 2026-11-23: _"you keep nothing on the Mac's disk"_; and
   2026-11-18: _"the hard disk does not belong to you"_ — lived that day: 22 folders flat, 7.7 GB, his disk 95 % full).
   No research, no download, no working file, no Python library, no copy of a map before I draw: all on Acer — the
   libraries in `outils/python/`, run by `outils/py <script>` (the disk is exFAT: no venv); my map copies in
-  `cartes/<year>/`. **Not even the session's scratchpad**: a research works in its `travail/`. What stays in the
+  `workspaces/draw-from-plate/<year>/`. **Not even the session's scratchpad**: a research works in its `travail/`. What stays in the
   repository is only what is versioned: the method's scripts (the skill `/bulk-entry`), the skills, this page.
   Nothing of the dev's (atlases, design, fonts) is moved by me.
+- **Every skill that needs files on the disk works in `/Volumes/Acer/atlas-historien/workspaces/<skill>/`** and nowhere
+  else (the dev, 2026-12-13): today `find-sources/`, `draw-from-plate/`, `bulk-entry/` (the register of attempts, the research log) and `enter-in-cms/` (the register of links re-read); a skill that needs one gets one, with its
+  `LISEZ-MOI.md`, and `workspaces/LISEZ-MOI.md` is updated in the same gesture (its role, what it does, what is archived,
+  what is deleted). At the end of a work, what can serve again is archived under a clear name in its home, the rest
+  deleted.
+- **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+  temporary script, temporary data, trial run, test file, anything thrown away — in a folder named for the task, deleted
+  as soon as the task is done; never in a workspace, the repository, the scratchpad or the Mac's disk.
 - **Its tree is `historian`** (`.claude/worktrees/historian`), synced with `main` whenever `main` moves.
 - **Its resume point is `.claude/next-historian.md`**, read in addition to `next.md`, written by `/end-session` in this
   role.
@@ -108,5 +116,5 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
 
 ## Skills it reaches for
 
-`/find-sources`, `/enter-in-cms`, `/bulk-entry` (a region at scale), `/use-cartographer`, `/draw-from-plate`, `/create-data-mention`, `/jira`,
+`/manage-external-drive` (start and end of every session), `/find-sources`, `/enter-in-cms`, `/bulk-entry` (a region at scale), `/use-cartographer`, `/draw-from-plate`, `/create-data-mention`, `/jira`,
 `/end-session`.

@@ -9,6 +9,12 @@ metadata:
 
 # Bulk entry — a region of a year, at scale
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 **Outcome**: every place a source attests at the year is in the base, each with the page's own sentence as its line of
 existence, and its holder only as the region's note read it in books (below — never the polity drawn under it); the run is checked by script against the base; what will serve again
 (the reading register, the dated extracts, the verdicts, the notes) is kept; the downloaded copies are deleted. Written
@@ -28,8 +34,8 @@ give a holder.** A place takes its district's holder from the region's note; the
 
 1. **Before any place of a region**: the region's holders at the year are read in books — the works its Wikipedia
    pages cite (listed from the pages, the most cited first), their notes, bibliography and index, the atlases on disk,
-   the BnF — district by district, every attempt logged in `registre/attempts.jsonl`, the result in the region's note
-   (`/Volumes/Acer/atlas-historien/<year>/<zone>/resultats/note-de-region.md`: holders, chain, index references, attempts counted).
+   the BnF — district by district, every attempt logged in `workspaces/bulk-entry/registre/attempts.jsonl`, the result in the region's note
+   (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/resultats/note-de-region.md`: holders, chain, index references, attempts counted).
 2. **A place takes the holder of its district from that note**, with the book's line and quotation. **The polity
    drawn under the point is not used at all** — not as a holder, not as a check (the dev, 2026-11-23: _"we do not care
    whether the city is in the country drawn"_). What step 8
@@ -39,7 +45,7 @@ give a holder.** A place takes its district's holder from the region's note; the
 4. **Step 8 refuses** a holder line whose source is an encyclopaedia alone, or a work absent from the register.
 
 **The gate — run it before step 1, and again before step 7**: `python3 -I scripts/region_gate.py <year> <zone>`.
-It refuses (exit 1) while the region's note is missing, while **one atlas on disk** (`/Volumes/Acer/atlas-historien/bibliotheque/`,
+It refuses (exit 1) while the region's note is missing, while **one atlas on disk** (`/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs/`,
 the Palgrave atlas of Byzantine history among them — on disk since 23/10 and never opened until 23/11) has no attempt
 for the region, while the works cited by the Wikipedia pages (their « Sources », « Bibliography », footnotes) were not
 listed, or while no work was read. It prints the attempts by kind and result — the count he judges. A refused region
@@ -54,12 +60,12 @@ records the attempt « wikipedia-bibliography ». Every script speaks in the jou
 ## The layout — always the same
 
 The research's workspace is the archive disk, `/Volumes/Acer/atlas-historien/` (`/find-sources`, « The archive »):
-the journal and `registre/attempts.jsonl` at its root, and a run's lots under its zone's `travail/`:
+the journal and `workspaces/bulk-entry/registre/attempts.jsonl` at its root, and a run's lots under its zone's `travail/`:
 
 ```
-/Volumes/Acer/atlas-historien/<year>/<zone>/travail/<lot>/
+/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/travail/<lot>/
     cand.json, meta.json, tri-*.json, verdict-*.json, wave*/enter-*.json, result-*.json, rend/
-    — the time of the run only: what serves again is filed by archive.py, the rest emptied on the dev's word
+    — the time of the run only: what serves again is filed by archive.py under a clear name, the rest deleted at the end (`/find-sources`, step 18)
 ```
 
 Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Python libraries are on the archive
@@ -78,7 +84,7 @@ Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Py
 | 6   | **Entry files**: the quotation is the exact rendered sentence, found by script (exact, else difflib ≥ 0.85 and carrying the year); the weak ones I judge myself                                                                | `wave*/enter-*.json`, `weak.json` | `mkv.py`                  |
 | 7   | **Entry**: the entry files merged by script into one `cms:batch` file; `pnpm cms:batch essai`, read, then `ecrire` — one run, no agent (the MCP is removed, 2026-11-28)                                                                                                                                 | the base, `<file>.resultat.json`  | `/enter-in-cms`, « The channel » |
 | 8   | **Check**: the base against the files (quotation, title, line, name, region); fix by `update`; `pnpm cities:alerts --map <year>`; one message to the coder (ids, form, counts)                                                 | `bad.json` empty                  | `verifyv.py`, `fixcut.py` |
-| 9   | **Archive and tear down** (`/find-sources`, steps 23–25 and « The archive »): the works read, **indexed in the oracle** (step 24, checked by `region_gate.py`), and the run's lists, verdicts and results are filed on the external disk (`/Volumes/Acer/atlas-historien/`, the works at its root, the run under `<year>/<zone>/`); **then the run's `travail/` is emptied** — `rend/`, every downloaded copy, the lot folder — the list and its size shown, the deletion asked of the dev each time. Wikipedia pages are not archived | `travail/` empty, nothing on the Mac, every book in the index | `inventory.py`, `region_gate.py`            |
+| 9   | **Archive and tear down** (`/find-sources`, steps 23–25 and « The archive »): the works read, **indexed in the oracle** (step 24, checked by `region_gate.py`), and the run's lists, verdicts and results are filed on the external disk (`/Volumes/Acer/atlas-historien/`, the works at its root, the run under `workspaces/find-sources/<year>/<zone>/`); **then the run's `travail/` is emptied** — `rend/`, every downloaded copy, the lot folder — the list and its size shown, the deletion asked of the dev each time. Wikipedia pages are not archived | `travail/` empty, nothing on the Mac, every book in the index | `inventory.py`, `region_gate.py`            |
 
 **The candidates of a new century include its foundations** (the dev, 2026-12-03: _« à partir du XIVe siècle, il y a plus de
 villes dans le nord de l'Europe, en Russie »_). A zone that takes its candidates from the sheets of the century before
@@ -135,7 +141,7 @@ quotation is fixed by an `update` in a second file, after step 8.
 | step | command                                                               | reads → writes                                                                                                                                   |
 | ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1    | `cand.py <lot> <pool.json> <year>`                                    | a pool (list of `{q, lon, lat, url}`) → `cand.json`                                                                                              |
-| 0    | `prepare.py <year> <zone>`, `research_log.py say|attempt`, `region_gate.py <year> <zone>` — the zone as the archive names it (`anatolie`) | the journal, `registre/attempts.jsonl`, the archive; the gate reads the attempts and the region's note                     |
+| 0    | `prepare.py <year> <zone>`, `research_log.py say|attempt`, `region_gate.py <year> <zone>` — the zone as the archive names it (`anatolie`) | the journal, `workspaces/bulk-entry/registre/attempts.jsonl`, the archive; the gate reads the attempts and the region's note                     |
 | 0    | `count_sheets.py <year> <west> <south> <east> <north> [--list]`       | the base (read-only) → the zone's sheets counted by what carries their holder and their existence                                               |
 | 0, 9 | `archive.py check|open|work|read|given|note|close …`                  | the archive on the external disk (`/Volumes/Acer/atlas-historien/`): its checks, the works at its root, the research under `<year>/<zone>/`     |
 | 3    | `find_book.py search "<words>"`, `find_book.py get <id> <folder>`     | archive.org → the items found; a work's text → `<folder>/texte.txt`                                                                              |

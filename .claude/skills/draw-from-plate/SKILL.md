@@ -9,6 +9,12 @@ metadata:
 
 # Draw from a plate
 
+> **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
+> temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
+> folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
+> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
+
 Written after the general test of 2026-10-13 (Euratlas 1100 copied into the Cartographer, 16 polities). The
 dev, watching me redraw Navarre three times: *"prends ton temps — tu vas à toute vitesse, du coup tu dois
 recommencer"*. Then, on Barcelona drawn the slow way: *"quand tu prends ton temps, ça va mieux"*. **The
@@ -28,7 +34,7 @@ already roughed out; a vote that would take a capital or a whole sovereign away 
 
 **Always: look at the map produced, then set it against every map gathered** (the dev, 2026-12-09) — Commons and
 the scanned PDFs, through `/Volumes/Acer/atlas-historien/cartes-sommaire.md`. Render ours in each map's frame
-(`/Volumes/Acer/atlas-historien/cartes/1400/_outils/rendu.py <map> <w,s,e,n> <out.png>`), Read both, and compare: the
+(`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1400/_outils/rendu.py <map> <w,s,e,n> <out.png>`), Read both, and compare: the
 same sovereigns, their capitals, their borders roughly in place. The aim is **coherence** — exactness when it can be
 had. A difference stays only with a reading that explains it (1400: Selymbria Ottoman in 1399-1402, against Johnston's
 post-1403 map); without one, it is an error to correct.
@@ -67,7 +73,7 @@ Before he sees a map (the scripts of `/clean-map`): `smooth_box.py` over the coa
 
 ## A whole country by script — `build_communes.py` (2026-11-28, the 1200 outside the Empire)
 
-`/Volumes/Acer/atlas-historien/cartes/1200/hre/_outils/build_communes.py <map> <ref> <countries> [--write]` gives each
+`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/build_communes.py <map> <ref> <countries> [--write]` gives each
 unit of a grid to the polity its 1200 sheets name, a unit without a sheet to its neighbours', and writes each polity as
 the union of its units. Learned the first evening, now its rules:
 
@@ -164,7 +170,7 @@ Scripts (each with its `.test.py`): `caler_conique`, `reprojeter_planche`, `extr
    (named rivers, Germany) and VG250 (communes), GISCO NUTS 3 (districts, Europe), HydroRIVERS (steps of 500 m —
    outside Germany only). `compose.py` keeps two pickles in `outils/geodata/cache/` (delete one to rebuild it).
 2. **A spec per polity** (`compose.py`, its header): the polity's registry fields (ids from the CMS's territory and
-   Wikidata — `band-specs.py` in `cartes/1200/hre/` writes a whole band of them), **`{"vote": [NUTS districts]}`** —
+   Wikidata — `band-specs.py` in `workspaces/draw-from-plate/1200/hre/` writes a whole band of them), **`{"vote": [NUTS districts]}`** —
    each commune goes to the holder most of its sheets name; a commune with no sheet follows its neighbours; a commune
    with only sheets naming no prince stays out — and `within` the suzerain. Add or remove districts and communes by hand
    only where the vote cannot know (Hadeln, saxon, left out of Bremen).
@@ -184,7 +190,7 @@ Scripts (each with its `.test.py`): `caler_conique`, `reprojeter_planche`, `extr
 
 **What it costs**: ~4 s to compose a polity, under 1 s to lay it; the time is in choosing the districts.
 
-**Closing the Empire, night of 28/11** — the tools are on the archive disk, `cartes/1200/hre/_outils/` (`status.py`
+**Closing the Empire, night of 28/11** — the tools are on the archive disk, `workspaces/draw-from-plate/1200/hre/_outils/` (`status.py`
 the Empire's own ground left, `undrawn.py` the base's vassals not drawn, `hole.py` / `hole_lau.py` a piece of ground as
 a ring, `mkspec.py` + `go.sh` a spec composed on the saved map, `move.py` ground from one polity to another, `fill.py` a
 hole under no polity, `slivers.py` and `bands.py` the lanières to their largest neighbour, `gaps.py` the holes and bands

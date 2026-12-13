@@ -1,7 +1,7 @@
 """The working space of a projection run: every intermediate file is registered when it is made, and the run's end removes
 exactly those — nothing remembered, nothing guessed (the dev, 2026-12-10: "c'est le script qui nettoie").
 
-    ws = Workspace('/Volumes/Acer/atlas-historien/cartes/iberie-1400')
+    ws = Workspace('/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/iberie-1400')
     mask = ws.work('masque-jaune.png')           # <root>/.travail/masque-jaune.png — an intermediate, registered
     plan = ws.deliver('polities.json')           # <root>/polities.json — a deliverable, registered, kept
     ...

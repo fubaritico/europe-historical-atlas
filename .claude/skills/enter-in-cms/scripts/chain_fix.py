@@ -31,7 +31,7 @@ import sqlite3
 import sys
 
 DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
-RELUS = '/Volumes/Acer/atlas-historien/liens-relus.tsv'
+RELUS = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv'
 
 
 def main():

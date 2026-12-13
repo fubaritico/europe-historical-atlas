@@ -45,7 +45,7 @@ def main(argv):
     print(f'[colours] {year} from {before}: {changed} colours carried, {len(keep)} kept as the dev set them')
     if write:
         out = json.dumps(doc, indent=2, ensure_ascii=False) + ('\n' if src.endswith('\n') else '')
-        paths = [path] + [d for d in [f'/Volumes/Acer/atlas-historien/cartes/{year}/{year}-dessin/registry.json'] if os.path.exists(d)]
+        paths = [path] + [d for d in [f'/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'] if os.path.exists(d)]
         for target in paths:
             open(target, 'w', encoding='utf-8').write(out)
         print('written', ', '.join(paths), '— then bake:year', year)

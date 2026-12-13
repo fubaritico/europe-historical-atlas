@@ -19,7 +19,7 @@ import re
 import subprocess
 import sys
 
-ORACLE = "/Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts"
+ORACLE = "/Volumes/Acer/atlas-historien/oracle/src/cli.ts"
 NODE = os.path.expanduser("~/.nvm/versions/node/v24.24.0/bin/node")
 WORK_LINE = re.compile(r"^\d+\.\s+(\S+)\s*$")
 
@@ -93,7 +93,7 @@ def main() -> int:
         int: 0 nothing left unopened, 1 towns refused, 2 the oracle does not answer.
     """
     year, zone = int(sys.argv[1]), sys.argv[2]
-    reports = sorted(glob.glob("/Volumes/Acer/atlas-historien/%d/%s/travail/reports/*.json" % (year, zone)),
+    reports = sorted(glob.glob("/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s/travail/reports/*.json" % (year, zone)),
                      key=lambda p: pathlib.Path(p).stat().st_mtime)
     refused = 0
     for path, town in latest_towns(reports):

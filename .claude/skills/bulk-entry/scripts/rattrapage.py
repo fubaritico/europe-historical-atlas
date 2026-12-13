@@ -32,7 +32,8 @@ import check_dropped  # noqa: E402
 import influence  # noqa: E402
 
 ROOT = '/Volumes/Acer/atlas-historien'
-O = ROOT + '/ouvrages/'
+O = ROOT + '/atlas et livres/livres/'
+OLD_O = ROOT + '/ouvrages/'   # where the books were until 2026-12-13: the reports written before still cite it
 WORKS = ('primary', 'scholarly', 'historian-atlas')
 ENCYC = ('ei2-', 'houtsma-', 'oesterley-')
 FREE_YEAR = 1925
@@ -84,7 +85,7 @@ class Zone:
         """Open a zone's catch-up: keep the year, zone and database, load the zone's working files (sources, files map,
         existence choices, Wikidata cache) and start the empty lists of operations, errors and notes."""
         self.year, self.zone, self.db = year, zone, db
-        self.T = os.path.join(ROOT, str(year), zone, 'travail') + '/'
+        self.T = os.path.join(ROOT, 'workspaces/find-sources', str(year), zone, 'travail') + '/'
         self.ops, self.errors, self.notes, self.kept = [], [], [], []
         self.texts, self.src, self.wpsrc, self.people, self.terr, self.titles = {}, {}, {}, {}, {}, {}
         self.src.update(literal(self.T + 'scripts/saisie.py', 'SRC') or {})
@@ -194,7 +195,7 @@ class Zone:
         """
         if not w:
             return None
-        f = w.get('file') or ''
+        f = (w.get('file') or '').replace(OLD_O, O, 1)
         if f and not f.startswith(O) and self.fmap.get(f):
             f = O + self.fmap[f] + '/texte.txt'
         if not f.startswith('/'):
@@ -220,7 +221,7 @@ class Zone:
         return {'source': s, 'where': where, 'quotation': quote, 'weak': weak}
 
     def lot_line(self, w):
-        """A line from a text a lot saved but never filed in ouvrages/ (a round 3 reading): its source is the work the
+        """A line from a text a lot saved but never filed in atlas et livres/livres/ (a round 3 reading): its source is the work the
         witness names, found by that title or created from it; an encyclopaedia, a page or a witness without a named
         work is weak (« source requise »)."""
         work = norm(w.get('work'))

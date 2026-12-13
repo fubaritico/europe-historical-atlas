@@ -19,7 +19,7 @@ You are the independent quality auditor for the historical atlas of Europe. You 
 First run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/audit_lot.py <REPORT>`
 
 1. **Verbatim quotation check (Zero tolerance):**
-   - Every `witness` in `districts`, `towns`, `existence`, and `chain` MUST point to an existing local file (`file` field) in `ROOT/sources/` or `/Volumes/Acer/atlas-historien/ouvrages/`.
+   - Every `witness` in `districts`, `towns`, `existence`, and `chain` MUST point to an existing local file (`file` field) in `ROOT/sources/` or `/Volumes/Acer/atlas-historien/atlas et livres/livres/`.
    - The `quote` string (whitespace normalized) MUST appear verbatim inside that file. If missing or paraphrased → **FAIL**.
 2. **Source authority check:**
    - A `holder` or `chain` link resting ONLY on `encyclopaedia` (Wikipedia) or `crowd-database` (Wikidata) without a `primary`, `scholarly`, or `historian-atlas` witness MUST have `holder: null` and `fragile: true`. If a holder is asserted on Wikipedia alone → **FAIL**.

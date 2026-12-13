@@ -178,12 +178,12 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
 
 - **`region_gate.py` reads the oracle's index with `immutable=1`, which ignores the WAL journal** (2026-12-10): a book indexed by the last
   `index build` stays « ORACLE NOT INDEXED » while its rows are still in `oracle.sqlite-wal`. **Remedy now**: `sqlite3
-  /Volumes/Acer/atlas-historien/oracle-data/oracle.sqlite "PRAGMA wal_checkpoint(PASSIVE)"`, then the gate again (it opens). **To do**: read with
+  /Volumes/Acer/atlas-historien/oracle/data/oracle.sqlite "PRAGMA wal_checkpoint(PASSIVE)"`, then the gate again (it opens). **To do**: read with
   `mode=ro` (it worked on 10/12 on exFAT) or checkpoint in `index build`. **Severity: gênant** (a false refusal that looks like a missing step).
 - **The oracle's MCP tool `recall` fails in research agents (« fetch failed ») while the command line answers** (2026-12-10, four agents out
   of six; `search` works): not the disk, not Ollama (the CLI's `recall` answers at once). `keep_alive: '24h'` was added to the embedder on Acer
-  (`outils/oracle/src/embed/embedder.ts`); it did not cure the agents. **Remedy now**: give the agents the command line
-  (`node /Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts recall|search … --work <folder>`, Node 24) — the same index, not a degraded
+  (`oracle/src/embed/embedder.ts`); it did not cure the agents. **Remedy now**: give the agents the command line
+  (`node /Volumes/Acer/atlas-historien/oracle/src/cli.ts recall|search … --work <folder>`, Node 24) — the same index, not a degraded
   mode. **To find**: why the MCP server spawned per agent cannot reach Ollama on 11435. **Severity: gênant** (each failure stopped a lot).
 - **`montrer_peninsule.py` is written for Iberia alone and has no test file** (2026-12-10): the five states, their Wikidata ids and the Spanish
   land are in the file; `projeter.py` calls it for the confrontation. **Remedy**: generalise it from the plan's registry (states, colours, QIDs) before the
@@ -192,5 +192,29 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   returns a calibration with a 250–1400 km error that the script *does* print, but its lines are other strokes (coasts, rivers). **Remedy**: the error in km is the
   verdict — never accept a calibration without reading it; `caler_conique.py` for a conic graticule, `caler_grille.py` for a clean one. **Severity: à savoir.**
 - **A PIL `ImageDraw.floodfill` on an `L` picture filled nothing, with no error** (Pillow 11.3, 2026-12-10): replaced by a fill by runs of free pixels
-  (`extraire_contour.fill_inside`). **Remedy**: never trust a fill without a test that asserts the filled pixel. **Severity: cosmétique** (found by a test).
+  (`extraire_contour.fill_inside`). **Cause found on 2026-12-11** (the historian, `1400/empire-coherence/travail/scripts/contour_hrr.py`): a picture made by
+  `Image.fromarray(...)` shares the array's read-only buffer, and `floodfill` writes nothing into it; `Image.fromarray(...).copy()` fills
+  (2.98 million pixels, same call). **Remedy**: copy before filling; never trust a fill without a test that asserts the filled pixel.
+  **Severity: cosmétique** (found by a test).
 
+- **The oracle stopped by itself, its Qdrant disk image unmounted** (2026-12-11, about 0 h 58): `prepare.py` said « ORACLE HORS SERVICE —
+  Qdrant ne répond pas (port 6333, HTTP 0) »; no `qdrant` process, `/Volumes/oracle-qdrant` gone, Acer still mounted. **Remedy now**:
+  `node /Volumes/Acer/atlas-historien/oracle/src/cli.ts start` (Node 24) remounts the image and starts Qdrant (green, 1 565 876 points, nothing
+  lost); then `oracle_status.py` exits 0. **To find**: why the image unmounted (sleep of the disk? a `hdiutil` eject?). **Severity: gênant** (every
+  research stops until it is restarted, by the rule « no oracle, no research »).
+
+- **`saisie_liens.py` of the Empire's review would tie a king's title to the Empire** (2026-12-11, the historian 33, on a copy): for Vénissieux, whose sheet sits on
+  title 1813 (« Charles VI — royaume de France », a sovereign), it planned a link 1813 → Empire 1950 and unticked 1813 « souverain » — France under the
+  Empire. The sheet is wrong (the Dauphiné, under the dauphin), never the link. **Remedy**: the copy in `1400/empire-marches-ouest/travail/scripts/`
+  refuses any vassal whose territory is a `kingdom` or an `empire` (f5's remark); `1400/empire-coherence/travail/scripts/saisie_liens.py` is not changed
+  (f5 does not use it any more). **Severity: gênant** if ever run on a sheet of a sovereign title.
+- **Wikipedia answers 429 to `wiki_bibliographie.py` at one page a second, and the failed pages are logged « nothing — page non lue »** (2026-12-11): the
+  copy in `empire-marches-ouest` waits four seconds, and 24 of 36 attempts still failed. **Remedy**: slower still (one page every ten seconds) or the
+  `User-Agent` of a contact address; the attempts of a failed page are not real searches. **Severity: à savoir.**
+- **The oracle's `embed` log ends in « fetch failed » after 3 961 of 3 961 passages** (2026-12-11, after `index build` of 7 books): not checked whether the
+  last batch reached Qdrant. **Remedy**: at the next `cli.ts start`, count `points_count` against the passages (`catalog`/`index` totals).
+  **Severity: à savoir.**
+
+- **`audit_lot.py` checks nothing on a lot of links and still says PASS** (2026-12-12, the historian f5): it reads `places`; a report that keeps its
+  data under `links` (the deduced links read, `lot_liens_seuls.py`) gives « checkedCount 0 » and PASS. The auditors checked the quotes with their own
+  script. **Remedy**: read `links` (each link's witnesses and chain) in `audit_lot.py`. **Severity: gênant** (a PASS that verified nothing).

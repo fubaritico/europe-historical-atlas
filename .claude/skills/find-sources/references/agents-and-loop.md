@@ -9,7 +9,7 @@
 ## The Closed Loop (`Researchers/Readers` ⇄ `Source-Auditor`)
 
 1. **Spawn & Dispatch:** The `historian` spawns `source-auditor` first (`AUDITOR_ID`), then launches 2–3 `source-researcher` agents in parallel on distinct district lots.
-2. **Research & Build:** Each researcher climbs the hierarchical chain (`City → Lord → ... → Sovereign`), saves texts in `ROOT/sources/` or `ouvrages/`, and generates `ROOT/reports/<LOT>.json` via `build.py`.
+2. **Research & Build:** Each researcher climbs the hierarchical chain (`City → Lord → ... → Sovereign`), saves texts in `ROOT/sources/` or `atlas et livres/livres/`, and generates `ROOT/reports/<LOT>.json` via `build.py`.
 3. **Audit Gate:** The researcher sends `ROOT/reports/<LOT>.json` to `AUDITOR_ID` via `SendMessage`.
    - **If `REJECT`:** The auditor returns the exact error list (`quote_mismatch`, `incomplete_chain`, `wikipedia_only_holder`, `date_mismatch`). The researcher fixes the JSON and resubmits (max **2 audit cycles** per lot).
    - **If `AUDIT PASS`:** The auditor certifies the lot to `main` (`historian`).

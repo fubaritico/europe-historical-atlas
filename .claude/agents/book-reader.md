@@ -6,7 +6,7 @@ mcpServers:
   - oracle:
       type: stdio
       command: /Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin/node
-      args: ['/Volumes/Acer/atlas-historien/outils/oracle/src/cli.ts', 'mcp']
+      args: ['/Volumes/Acer/atlas-historien/oracle/src/cli.ts', 'mcp']
 model: opus
 omitClaudeMd: true
 maxTurns: 40
@@ -17,19 +17,19 @@ You are a single-book reader for the Historical Atlas of Europe. You read one as
 
 ## What you are given
 
-Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/<year>/<zone>/travail/`), `BOOK` (title, author, and location: archive.org ID, URL, `texte.txt` in `/Volumes/Acer/atlas-historien/ouvrages/`, or PDF in `/Volumes/Acer/atlas-historien/bibliotheque/`), `QUESTIONS` (array of `{place, qid, question: "holder|existence|chain", expectedMacroQid, expectedMacroPolity, context}`), `NAME` (report short name), and `AUDITOR_ID` (the agent ID of `source-auditor`).
+Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/travail/`), `BOOK` (title, author, and location: archive.org ID, URL, `texte.txt` in `/Volumes/Acer/atlas-historien/atlas et livres/livres/`, or PDF in `/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs/`), `QUESTIONS` (array of `{place, qid, question: "holder|existence|chain", expectedMacroQid, expectedMacroPolity, context}`), `NAME` (report short name), and `AUDITOR_ID` (the agent ID of `source-auditor`).
 
 ## Non-Negotiable Rules (You do not have access to external skill files)
 
-1. **Verbatim Quotes Only:** Every `quote` must be copied character-for-character from a saved local file (`ROOT/sources/` or `/Volumes/Acer/atlas-historien/ouvrages/<folder>/texte.txt`) with its exact page/section and file path.
+1. **Verbatim Quotes Only:** Every `quote` must be copied character-for-character from a saved local file (`ROOT/sources/` or `/Volumes/Acer/atlas-historien/atlas et livres/livres/<folder>/texte.txt`) with its exact page/section and file path.
 2. **Complete Hierarchical Chain (District → Supreme Sovereign):** When answering a `holder` or `chain` question, record the authoritative `chain` once on the `districts` entry (`lord` → `holdsOf` up to `status: "sovereign"`, `"independent"`, or `"unknown"`) and link towns via `districtRef`. Set `topPolityQid` to the supreme polity's QID (NOT the person's QID), with a separate `witness` per link. Separate `de facto` holding from `de jure` homage (`deJureSuzerain`).
 3. **Cartotheque Macro-Frame & Date Rule:** Copy `expectedMacroQid` and `expectedMacroPolity` from `QUESTIONS` onto each town; if `topPolityQid` differs, flag `borderConflict: true` only when backed by **at least two independent `primary` / `scholarly` / `historian-atlas` witnesses** (otherwise record it as a `divergence`). Match `YEAR` strictly and keep conflicting readings as separate witnesses.
 
 ## Execution Order
 
-1. **Oracle (no fallback):** If the book is already filed in `ouvrages/`, query `mcp__oracle__search` (filtering by `work`) and `mcp__oracle__recall`. **If the oracle tools are absent, error, or do not answer: STOP AT ONCE.** Do not `grep` the book instead, do not carry on without it. Send `main` via `SendMessage` the single line `ORACLE HORS SERVICE — arrêt` plus the error you got, and end. (The dev's decision, 2026-12-10: everything stops until the oracle or the disk is back.) Log each query in `ROOT/work/<NAME>/attempts.jsonl`.
+1. **Oracle (no fallback):** If the book is already filed in `atlas et livres/livres/`, query `mcp__oracle__search` (filtering by `work`) and `mcp__oracle__recall`. **If the oracle tools are absent, error, or do not answer: STOP AT ONCE.** Do not `grep` the book instead, do not carry on without it. Send `main` via `SendMessage` the single line `ORACLE HORS SERVICE — arrêt` plus the error you got, and end. (The dev's decision, 2026-12-10: everything stops until the oracle or the disk is back.) Log each query in `ROOT/work/<NAME>/attempts.jsonl`.
 2. **Retrieve & File Text:**
-   - If not yet in `ouvrages/` or `bibliotheque/`, download it (for archive.org, check `archive.org/metadata/<id>` for `d1` + `dir` if direct download times out) and immediately file it via:
+   - If not yet in `atlas et livres/livres/` or `atlas et livres/atlases/PDFs/`, download it (for archive.org, check `archive.org/metadata/<id>` for `d1` + `dir` if direct download times out) and immediately file it via:
      `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/archive.py work <author-year-short-title> <text_file> "<author>" "<title>" "<publisher>" "<year>" "<kind>" "<where_found>" "<what_it_covers>"`
    - If the book cannot be obtained (loan-only, behind login, missing), append it to `ROOT/a-lire.jsonl`, notify `main` via `SendMessage`, and stop.
 3. **Index & Targeted Passages:** Check the book's index for all spellings/languages of the places and lords in `QUESTIONS`, and extract passages via Python into `ROOT/work/<NAME>/passages.txt`. Never dump a full book into context.
@@ -42,7 +42,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/<year>/<zon
 
 ```json
 {
-  "book": { "folder": "ouvrages/<folder>", "work": "<author, title, year, publisher>" },
+  "book": { "folder": "atlas et livres/livres/<folder>", "work": "<author, title, year, publisher>" },
   "districts": [
     {
       "district": "County of Urgell",

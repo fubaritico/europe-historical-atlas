@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The historian's oracle follows the historian's session: started when a session takes the historian's role, stopped
- * when that session ends (REPO-544). The oracle is `/Volumes/Acer/atlas-historien/outils/oracle` (its `session.ts`
+ * when that session ends (REPO-544). The oracle is `/Volumes/Acer/atlas-historien/oracle` (its `session.ts`
  * `start` and `stop`, both idempotent); this hook only decides when to call them.
  *
  * Declared apart in `.claude/settings.json`, not called from `session-role.mjs`: the two hooks of one event run in
@@ -33,7 +33,7 @@ import { NOTE_KEEP_MS, isSessionId, readRole, roleFromPrompt } from './role-stat
 export const ORACLE_NODE = join(homedir(), '.nvm', 'versions', 'node', 'v24.24.0', 'bin', 'node')
 
 /** The oracle's session commands, on the external disk. */
-export const ORACLE_SESSION_SCRIPT = '/Volumes/Acer/atlas-historien/outils/oracle/src/session.ts'
+export const ORACLE_SESSION_SCRIPT = '/Volumes/Acer/atlas-historien/oracle/src/session.ts'
 
 /**
  * Where a tree notes the sessions that started the oracle.
