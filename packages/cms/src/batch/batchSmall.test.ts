@@ -64,9 +64,9 @@ describe('matchOf', () => {
 
   describe('happy path', () => {
     it('looks for a source by its address, a place by its Wikidata', () => {
-      expect(matchOf(create({ collection: 'sources', data: { url: 'https://a.b' } }))).toEqual({
-        url: { equals: 'https://a.b' },
-      })
+      expect(
+        matchOf(create({ collection: 'sources', data: { meta: { url: '/Volumes/Acer/a.pdf' } } }))
+      ).toEqual({ 'meta.url': { equals: '/Volumes/Acer/a.pdf' } })
       expect(matchOf(create({ collection: 'places', data: { wikidata: 'Q90' } }))).toEqual({
         wikidata: { equals: 'Q90' },
       })

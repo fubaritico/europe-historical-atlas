@@ -433,11 +433,23 @@ export interface Source {
    * Comme la page de la source l’écrit : « 4.0 », « 3.0 ».
    */
   licenceVersion?: string | null;
-  url?: string | null;
   /**
-   * Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».
+   * L’ouvrage et la page où trouver l’information : « The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79 ».
    */
-  provenance?: string | null;
+  citation?: string | null;
+  /**
+   * Pour nous seuls, jamais montré au lecteur : où est le fichier, comment on l’a trouvé.
+   */
+  meta?: {
+    /**
+     * Tout texte : un lien, un chemin du disque, une note. Seule une adresse http(s) devient « Lire en ligne ».
+     */
+    url?: string | null;
+    /**
+     * Ce que la source déclare reprendre, son historique, un tracé disputé. L’œuvre reprise se choisit aussi dans « Copie de ».
+     */
+    provenance?: string | null;
+  };
   /**
    * Les sources qu’elle reprend : une carte redessinée d’après un atlas.
    */
@@ -1644,8 +1656,13 @@ export interface SourcesSelect<T extends boolean = true> {
   depictsTo?: T;
   licence?: T;
   licenceVersion?: T;
-  url?: T;
-  provenance?: T;
+  citation?: T;
+  meta?:
+    | T
+    | {
+        url?: T;
+        provenance?: T;
+      };
   copyOf?: T;
   updatedAt?: T;
   createdAt?: T;

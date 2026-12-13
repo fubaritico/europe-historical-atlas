@@ -72,7 +72,11 @@ describe('runBatch', () => {
           op: 'create',
           collection: 'sources',
           ref: 'kupper',
-          data: { title: 'Kupper, Liège', kind: 'scholarly', url: 'https://ex.org/kupper' },
+          data: {
+            title: 'Kupper, Liège',
+            kind: 'scholarly',
+            meta: { url: 'https://ex.org/kupper' },
+          },
         },
         {
           op: 'create',
@@ -110,7 +114,11 @@ describe('runBatch', () => {
 
   describe('variants', () => {
     it('finds a source already there by its address, and creates nothing', async () => {
-      const data = { title: 'Brunel, Ponthieu', kind: 'scholarly', url: 'https://ex.org/brunel' }
+      const data = {
+        title: 'Brunel, Ponthieu',
+        kind: 'scholarly',
+        meta: { url: 'https://ex.org/brunel' },
+      }
       const first = await run([{ op: 'create', collection: 'sources', data }])
       const again = await run([{ op: 'create', collection: 'sources', data }])
 

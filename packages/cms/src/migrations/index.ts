@@ -19,6 +19,7 @@ import * as migration_20261128_010000_hierarchy_links from './20261128_010000_hi
 import * as migration_20261128_150311_mcp_removed from './20261128_150311_mcp_removed';
 import * as migration_20261204_164932_link_nature from './20261204_164932_link_nature';
 import * as migration_20261211_163553_source_maps from './20261211_163553_source_maps';
+import * as migration_20261213_150000_source_meta from './20261213_150000_source_meta';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261211_163553_source_maps.up,
     down: migration_20261211_163553_source_maps.down,
-    name: '20261211_163553_source_maps'
+    name: '20261211_163553_source_maps',
+  },
+  {
+    up: migration_20261213_150000_source_meta.up,
+    down: migration_20261213_150000_source_meta.down,
+    name: '20261213_150000_source_meta',
   },
 ];

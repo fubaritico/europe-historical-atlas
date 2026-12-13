@@ -11,7 +11,8 @@ describe('toRegisteredSource', () => {
         id: 12,
         title: 'Povijest Hrvata',
         author: 'Ferdo Šišić',
-        url: 'https://archive.org/details/povijest',
+        citation: 'Povijest Hrvata (Matica hrvatska, 1925), p. 412',
+        meta: { url: 'https://archive.org/details/povijest', provenance: 'lu par f5' },
         publisher: 'Matica hrvatska',
         editionYear: 1925,
         kind: 'scholarly',
@@ -23,6 +24,7 @@ describe('toRegisteredSource', () => {
         title: 'Povijest Hrvata',
         author: 'Ferdo Šišić',
         url: 'https://archive.org/details/povijest',
+        citation: 'Povijest Hrvata (Matica hrvatska, 1925), p. 412',
         publisher: 'Matica hrvatska',
         editionYear: 1925,
         kind: 'scholarly',
@@ -34,6 +36,25 @@ describe('toRegisteredSource', () => {
   })
 
   describe('variants', () => {
+    // CMS-711: what is ours stays in the base — a path of the disk, a note, the provenance
+    it('writes no path of the disk nor any note as its address, and nothing of its provenance', () => {
+      const source = toRegisteredSource({
+        id: 8237,
+        title: 'A.D. 14',
+        citation: 'The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79',
+        meta: {
+          url: '/Volumes/Acer/atlas-historien/bibliotheque/mcevedy.pdf, page 79',
+          provenance: 'Cartothèque',
+        },
+      })
+      expect(source.url).toBeNull()
+      expect(source.citation).toBe(
+        'The Penguin Atlas of Ancient History (Penguin Books, 1967), p. 79'
+      )
+      expect(JSON.stringify(source)).not.toContain('/Volumes')
+      expect(JSON.stringify(source)).not.toContain('Cartothèque')
+    })
+
     it('names the sources it repeats by their id, resolved or not', () => {
       const { copyOf } = toRegisteredSource({
         id: 3,
