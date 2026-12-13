@@ -96,7 +96,7 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
         Toulouse|comtes de Toulouse]] », « {{s-|XI|e}} » — les agents de l'historien ont copié le texte source de Wikipédia.
         Un lecteur ne retrouve pas la phrase, et le passage surligné (CMS-441) ne peut pas la trouver. **Le dev : bloquant, à
         corriger maintenant.** Remède en cours : la phrase de la page, produite par l'analyseur de Wikipédia et vérifiée sur la
-        page (`/Volumes/Acer/atlas-historien/1100/toutes-zones/recherches/avant-2026-11-23/chaines/chains-1100-verify/render_quotes.py`), appliquée d'un coup par le codeur sur une copie de la base ;
+        page (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/recherches/avant-2026-11-23/chaines/chains-1100-verify/render_quotes.py`), appliquée d'un coup par le codeur sur une copie de la base ;
         et les agents citent désormais la page lue, jamais son code. **Sévérité : bloquant.**
 - **Une mise à jour groupée (`where`) est faite en parallèle par Payload** (3.92, `operations/update.js:324`) : si la
   liste tient les deux bouts d'un même maillon, le crochet qui rafraîchit les maillons dépendants le réécrit deux fois à la
@@ -216,3 +216,11 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   territory of their title (`/Volumes/Acer/atlas-historien/diagnostics/fiches-dont-le-titre-contredit-le-detenteur-2026-12-10.tsv`); the guards
   `bulk-entry/scripts/garde_titre.py` and `garde_influence.py` refuse them at entry, wired into `/find-sources` step 13c since 2026-12-10 (before `region_gate`, not inside it). Porto (sheet 31239) and Arouca (35916) were corrected that evening: Porto under its bishop D. Gil Alma, Arouca under the crown of Portugal, its monastery kept in the line's `holderAsWritten` until the model can carry it. **Severity: à savoir**
   (three places of Iberia in 1400; probably other abbeys and bishoprics elsewhere).
+
+- **`cms:batch` finds an existing source by its address and its title** (2026-12-13, after CMS-711, `batch/batchMatch.ts`): the
+  address is `meta.path`, else `url` — CMS-711 had moved the key to `meta.path` alone, and the zone scripts on Acer that give only
+  `url` (`1200/…/build_batch.py`, `1300/…/saisie.py`) created their sources again at each run; seen by the historian, fixed by the
+  coder the same day. **The title is part of the key** because one address can carry two sources: two plates on one page of an atlas
+  (Freeman's n100, sources 8956 and 8957; 79 such addresses that day). **Still open**: a source with no address, or no title, is not
+  looked for and is created — give it `match`; a title written otherwise on a second run makes a second source. Also met that day:
+  the work Longnon, *Atlas historique* (texte), twice (sources 48 and 8170) — the historian's. **Severity: à savoir.**
