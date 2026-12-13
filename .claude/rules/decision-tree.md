@@ -27,6 +27,7 @@
 | **Enter a whole region or a pool of a year at scale** (more than ~50 places, agents; after `/find-sources`)  | **`/bulk-entry`**          |
 | Reason about a subject whose rules are not loaded                                                            | `/rules`                   |
 | **Make an event icon, or change how one looks** — its 3D model or its flat drawing                           | **`/make-event-icon`**     |
+| **Make a glyph for a button of the Cartographer** — an 18 × 18 `.svg` (a gear, a bin…), drawn on a grid, made by script | **`/create-icon`** |
 | Write or review a Cartographer component                                                                     | `/react-canvas-and-panels` |
 | **Write or change a component of the atlas's interface** — its story (Playground, Showcase) and the screen   | **`/story`**               |
 | **A variant of the atlas's window frame** — a new box, a corner, a top motif, Claude Design's pieces, the joins | **`/ui-atlas-frame-variant`** |
