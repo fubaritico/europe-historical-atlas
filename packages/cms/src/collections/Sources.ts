@@ -154,6 +154,8 @@ export const Sources: CollectionConfig = {
       },
       hooks: { beforeValidate: [trimmedText] },
     },
+    // CMS-711 (the dev, 2026-12-13): the link the reader is given — filled from `meta.path` when that is a URL
+    { name: 'url', type: 'text', label: 'Lien pour le lecteur' },
     // CMS-711: what is ours alone — « ça ne regarde pas les gens » (the dev, 2026-12-13); never published
     {
       name: 'meta',
@@ -164,15 +166,7 @@ export const Sources: CollectionConfig = {
           'Pour nous seuls, jamais montré au lecteur : où est le fichier, comment on l’a trouvé.',
       },
       fields: [
-        {
-          name: 'url',
-          type: 'text',
-          label: 'Adresse ou chemin',
-          admin: {
-            description:
-              'Tout texte : un lien, un chemin du disque, une note. Seule une adresse http(s) devient « Lire en ligne ».',
-          },
-        },
+        { name: 'path', type: 'text', label: 'Chemin ou URL' },
         // CMS-701: how we know where a map comes from — the provenance chain of `/create-data-mention`
         {
           name: 'provenance',

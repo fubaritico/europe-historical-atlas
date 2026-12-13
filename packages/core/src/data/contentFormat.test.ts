@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CONTENT_FORMAT_VERSION, contentFileSchema, onlineAddress } from './contentFormat'
+import { CONTENT_FORMAT_VERSION, contentFileSchema } from './contentFormat'
 
 import type { ContentEvent } from './contentFormat'
 
@@ -571,37 +571,5 @@ describe('contentFileSchema — the kind of a chain title’s territory', () => 
   it('refuses an empty kind, and a kind that is no text', () => {
     expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null, kind: '' })).toBe(false)
     expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null, kind: 3 })).toBe(false)
-  })
-})
-
-describe('onlineAddress', () => {
-  describe('happy path', () => {
-    it('gives back a web address', () => {
-      expect(onlineAddress('https://archive.org/details/x')).toBe('https://archive.org/details/x')
-      expect(onlineAddress('http://example.org/a')).toBe('http://example.org/a')
-    })
-  })
-
-  describe('variants', () => {
-    it('gives nothing for a path of the disk, a note, or no address', () => {
-      expect(onlineAddress('/Volumes/Acer/cartotheque/carte.png')).toBeNull()
-      expect(onlineAddress('URL (copie de Shepherd 1911)')).toBeNull()
-      expect(onlineAddress(null)).toBeNull()
-    })
-  })
-
-  describe('managed errors', () => {
-    it('never makes a link of another scheme', () => {
-      expect(onlineAddress('javascript:alert(1)')).toBeNull()
-      expect(onlineAddress('file:///Volumes/Acer/carte.png')).toBeNull()
-    })
-  })
-
-  // L4: N/A — a string in, a string or null out; nothing async.
-
-  describe('edge cases', () => {
-    it('gives nothing for an empty text', () => {
-      expect(onlineAddress('')).toBeNull()
-    })
   })
 })

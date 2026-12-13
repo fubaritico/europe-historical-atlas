@@ -49,9 +49,7 @@ export const CITY_SOURCES: readonly SeedSource[] = [
     publisher: 'Wikimedia Commons',
     editionYear: 2011,
     kind: 'crowd-database',
-    meta: {
-      url: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B8%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0%D0%A0%D1%83%D1%81%D1%8C%D0%9A%D0%BD%D1%8F%D0%B7%D1%96%D0%B2%D1%81%D1%82%D0%B2%D0%B0.jpg',
-    },
+    url: 'https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B8%D1%97%D0%B2%D1%81%D1%8C%D0%BA%D0%B0%D0%A0%D1%83%D1%81%D1%8C%D0%9A%D0%BD%D1%8F%D0%B7%D1%96%D0%B2%D1%81%D1%82%D0%B2%D0%B0.jpg',
     licence: 'cc-by-sa',
   },
   {
@@ -60,7 +58,7 @@ export const CITY_SOURCES: readonly SeedSource[] = [
     publisher: 'Wikimedia Foundation',
     editionYear: 2026,
     kind: 'crowd-database',
-    meta: { url: 'https://www.wikidata.org' },
+    url: 'https://www.wikidata.org',
     licence: 'cc0',
   },
   {
@@ -70,7 +68,7 @@ export const CITY_SOURCES: readonly SeedSource[] = [
     publisher: 'Harvard Dataverse',
     editionYear: 2013,
     kind: 'scholarly',
-    meta: { url: 'https://doi.org/10.7910/DVN/24747' },
+    url: 'https://doi.org/10.7910/DVN/24747',
     licence: 'cc0',
   },
   {
@@ -79,7 +77,7 @@ export const CITY_SOURCES: readonly SeedSource[] = [
     publisher: 'DANS',
     editionYear: 2021,
     kind: 'scholarly',
-    meta: { url: 'https://doi.org/10.17026/DANS-XZY-U62Q' },
+    url: 'https://doi.org/10.17026/DANS-XZY-U62Q',
     licence: 'cc0',
   },
   {
@@ -89,7 +87,7 @@ export const CITY_SOURCES: readonly SeedSource[] = [
     publisher: 'figshare',
     editionYear: 2016,
     kind: 'scholarly',
-    meta: { url: 'https://figshare.com/articles/Chandler_Population_Data/2059494' },
+    url: 'https://figshare.com/articles/Chandler_Population_Data/2059494',
     licence: 'cc-by',
   },
 ]

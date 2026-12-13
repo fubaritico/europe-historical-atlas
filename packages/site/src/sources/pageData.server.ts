@@ -5,7 +5,6 @@
  */
 
 import { compareNames } from '@europe-historical-atlas/core/content/alphabetPages'
-import { onlineAddress } from '@europe-historical-atlas/core/data/contentFormat'
 
 import {
   NO_HOLDER_SEGMENT,
@@ -299,7 +298,7 @@ export interface BibliographyLine {
   readonly author: string | null
   /** The year of the edition read, or `null`. */
   readonly editionYear: number | null
-  /** Where it is read online — a web address alone, never a path of the disk (`onlineAddress`) — or `null`. */
+  /** Where it is read online, or `null`. */
   readonly url: string | null
   /** How many of its sources the year names — an encyclopaedia's articles. */
   readonly named: number
@@ -327,17 +326,7 @@ export interface WorksPageData {
 function bibliographyLine(counted: YearWork): BibliographyLine {
   const { key, address, title, author, editionYear, url } = counted.work
   const { named, cities, head } = counted
-  return {
-    key,
-    path: workPath(address),
-    title,
-    author,
-    editionYear,
-    url: onlineAddress(url),
-    named,
-    cities,
-    head,
-  }
+  return { key, path: workPath(address), title, author, editionYear, url, named, cities, head }
 }
 
 /**
