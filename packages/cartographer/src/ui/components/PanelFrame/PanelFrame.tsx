@@ -40,7 +40,14 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
   const { id, place } = props
   const floating = place.kind === 'floating'
   const style: CSSProperties = floating
-    ? { left: place.rect.x, top: place.rect.y, width: place.rect.width, height: place.rect.height }
+    ? {
+        left: place.rect.x,
+        top: place.rect.y,
+        width: place.rect.width,
+        height: place.rect.height,
+        // Within the floating panels' own layer (`.dock-floating`), never over the menus.
+        ...(props.rank === undefined ? {} : { zIndex: props.rank }),
+      }
     : place.height === null
       ? {}
       : // Its height as its basis: the docked panels share what the column's height leaves alike, and shrink in
@@ -49,6 +56,11 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
 
   // Handlers
   const gesture = useFrameGesture(frame, props)
+  // In the capture phase, so a click the panel's content stops still brings it forward; the frame is never moved in
+  // the page for it — moving a node would take the focus out of the field just clicked.
+  const activate = () => {
+    props.onActivate?.(id)
+  }
 
   // Render
   return (
@@ -60,6 +72,8 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
       data-sized={!floating && place.height !== null}
       inert={props.inert === true}
       style={style}
+      onPointerDownCapture={activate}
+      onFocusCapture={activate}
       onPointerDown={gesture.onPointerDown}
       onPointerMove={gesture.onPointerMove}
       onPointerUp={gesture.onPointerUp}

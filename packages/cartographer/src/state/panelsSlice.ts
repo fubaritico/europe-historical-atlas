@@ -84,6 +84,11 @@ export interface PanelsState {
    * reload the Cartographer, it remembers the zoom, the position, the filters"*), so the page's storage can keep it.
    */
   listQueries: Readonly<Record<FilteredList, string>>
+  /**
+   * The floating panels from the back to the front (CARTO-710): the last one activated — clicked, focused, floated or
+   * resized — is the last here and drawn over the others. Not part of the kept layout: a reload starts them level.
+   */
+  panelFront: readonly PanelId[]
 }
 
 /** What may be done to the panels. */
@@ -122,6 +127,12 @@ export interface PanelsActions {
    * @param query - the text
    */
   setListQuery: (list: FilteredList, query: string) => void
+  /**
+   * Bring a panel in front of the other floating panels — clicked or focused, like a window made active. Nothing is
+   * written when it is already in front, so a click inside a front panel renders nothing, nor when it is docked.
+   * @param id - the panel
+   */
+  bringPanelToFront: (id: PanelId) => void
 }
 
 /** The slice: the layout, and the ways to change it. */
@@ -159,6 +170,16 @@ export function withPanelFloating(layout: PanelLayout, id: PanelId, rect: PanelR
 }
 
 /**
+ * The order of the floating panels with one brought to the front.
+ * @param front - the order before, back to front
+ * @param id - the panel
+ * @returns the order after: the panel last, the others in their order
+ */
+export function withPanelInFront(front: readonly PanelId[], id: PanelId): readonly PanelId[] {
+  return [...front.filter((other) => other !== id), id]
+}
+
+/**
  * Open a panels slice: every panel docked, at the design's width.
  * @param set - the store's setter
  * @param get - the store's getter
@@ -172,14 +193,28 @@ export const createPanelsSlice: StateCreator<
 > = (set, get) => ({
   panelLayout: DEFAULT_PANEL_LAYOUT,
   listQueries: { polities: '', cities: '' },
+  panelFront: [],
   setListQuery: (list, query): void => {
     set({ listQueries: { ...get().listQueries, [list]: query } })
   },
   floatPanel: (id, rect): void => {
-    set({ panelLayout: withPanelFloating(get().panelLayout, id, rect) })
+    // Floated or resized, it is the one the author is handling: in front.
+    set({
+      panelLayout: withPanelFloating(get().panelLayout, id, rect),
+      panelFront: withPanelInFront(get().panelFront, id),
+    })
   },
   dockPanel: (id, index): void => {
-    set({ panelLayout: withPanelDocked(get().panelLayout, id, index) })
+    set({
+      panelLayout: withPanelDocked(get().panelLayout, id, index),
+      panelFront: get().panelFront.filter((other) => other !== id),
+    })
+  },
+  bringPanelToFront: (id): void => {
+    const front = get().panelFront
+    // A docked panel has no place among the floating ones; one already in front needs no write.
+    if (get().panelLayout.floating[id] === undefined || front[front.length - 1] === id) return
+    set({ panelFront: withPanelInFront(front, id) })
   },
   setDockWidth: (width): void => {
     // A drag never produces a non-number: reaching it is a defect, said, and the width left as it was.

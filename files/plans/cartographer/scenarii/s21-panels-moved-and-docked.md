@@ -41,6 +41,15 @@ Scenario: a click on a head is not a drag
   When I press a panel's head and release it without moving, or press a button in the head
   Then nothing moves
 
+Scenario: the panel handled comes in front (CARTO-710)
+  Given {Cities} and {Layers} float over one another, {Layers} in front
+  When I click {Cities}, press its head to move it, or reach one of its fields with ‹Tab›
+  Then {Cities} comes in front of {Layers}, whole
+  And the field I clicked keeps the focus
+  And a panel floated or resized comes in front too
+  And the docked panels do not move, and the menu bar's lists and the dialogues stay over every panel
+  And after a reload the floating panels lie level again; nothing else in the layout changes
+
 Scenario: kept across sessions
   Given I left {Cities} floating and the column at 340 px
   When I reload the Cartographer

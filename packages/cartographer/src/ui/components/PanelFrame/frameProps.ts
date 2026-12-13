@@ -38,6 +38,13 @@ export interface PanelFrameProps {
   onResizeFloating: (id: PanelId, rect: PanelRect) => void
   /** A docked panel was given a height. */
   onResizeDocked: (id: PanelId, height: number) => void
+  /**
+   * A floating panel's place among the floating panels, from the back (1) to the front (CARTO-710); left out, it lies
+   * level with the others, in the page's order.
+   */
+  rank?: number
+  /** The panel was clicked or took the focus: it is the one the author is handling (CARTO-710). */
+  onActivate?: (id: PanelId) => void
   /** The panel. */
   children: ReactNode
 }

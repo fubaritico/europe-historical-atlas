@@ -134,4 +134,54 @@ describe('panelsSlice', () => {
       expect(store.getState().version).toBe(version)
     })
   })
+
+  // CARTO-710: the floating panel last handled is drawn in front of the others.
+  describe('the floating panels’ order', () => {
+    it('opens with no panel in front of another', () => {
+      expect(testStore().getState().panelFront).toEqual([])
+    })
+
+    it('puts a panel in front when it is floated, and brings the one under it forward', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', RECT)
+      store.getState().floatPanel('layers', RECT)
+      expect(store.getState().panelFront).toEqual(['cities', 'layers'])
+      store.getState().bringPanelToFront('cities')
+      expect(store.getState().panelFront).toEqual(['layers', 'cities'])
+    })
+
+    it('takes a docked panel out of the order', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', RECT)
+      store.getState().floatPanel('layers', RECT)
+      store.getState().dockPanel('cities', 0)
+      expect(store.getState().panelFront).toEqual(['layers'])
+    })
+
+    it('leaves a docked panel out of the order when it is brought forward', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', RECT)
+      store.getState().bringPanelToFront('polities')
+      expect(store.getState().panelFront).toEqual(['cities'])
+    })
+
+    it('writes nothing when the panel is already in front', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', RECT)
+      const listener = vi.fn()
+      const stop = store.subscribe(listener)
+      store.getState().bringPanelToFront('cities')
+      stop()
+      expect(listener).not.toHaveBeenCalled()
+    })
+
+    it('leaves the kept layout untouched', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', RECT)
+      const layout = store.getState().panelLayout
+      store.getState().floatPanel('layers', RECT)
+      store.getState().bringPanelToFront('cities')
+      expect(Object.keys(store.getState().panelLayout)).toEqual(Object.keys(layout))
+    })
+  })
 })
