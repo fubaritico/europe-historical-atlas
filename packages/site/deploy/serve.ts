@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url'
 /**
  * The deploy folder served on this machine as the host serves it online (ATLAS-523, the dev, 2026-12-03: « je veux le
  * site comme s'il était en ligne »): what the site relies on of Netlify and nothing else — its pretty URLs, the rules of
- * `_headers` (the Content-Security-Policy among them, so an inline script the policy does not allow fails here as it
- * would online) and real 404s. Not a host: no compression, no redirect, no cache of its own.
+ * `_headers` (the domain's Content-Security-Policy among them; each page's own policy travels in its HTML, so an
+ * inline script a page does not allow fails here as it would online) and real 404s. Not a host: no compression, no
+ * redirect, no cache of its own.
  *
  * Run after `pnpm assemble:site`, by `pnpm preview:site`, which builds and assembles first.
  */
