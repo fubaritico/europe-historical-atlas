@@ -166,6 +166,8 @@ export function computeAhead(context: PipelineContext, year: number): Promise<Ah
   const stamp = context.layers.yearStamp()
   return context.computed.start(year, stamp, (report) =>
     timedStep(context.clock, year, 'ahead', async () => {
+      // Every file of the map started beside its polities (`earlyFiles`).
+      context.startYearFiles(year)
       const loaded = await context.assets.regions.load(year).catch((error: unknown) => {
         throw new AheadReadFailure(error)
       })

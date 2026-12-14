@@ -47,10 +47,13 @@ export const ASSET_URLS = {
   rivers: `${BASE}rivers/europe-rivers.json`,
   /** The contribution's export: the events pinned on the map (CMS-223, CMS-224). */
   content: `${BASE}content/atlas.json`,
-  /** Where the years drawn in the Cartographer are, one folder each. */
-  years: `${BASE}years`,
-  /** The list of the years drawn in the Cartographer, which decides how a year is read. */
-  yearManifest: `${BASE}years/index.json`,
+  /**
+   * Where the years drawn in the Cartographer are, one folder each — `years` on the dev server, a folder named by the
+   * build on the site, which the host caches for good (`bake/mapsFolder.ts`).
+   */
+  years: `${BASE}${__MAPS_FOLDER__}`,
+  /** The list of the years drawn in the Cartographer, which decides how a year is read — in the same folder. */
+  yearManifest: `${BASE}${__MAPS_FOLDER__}/index.json`,
 } as const
 
 /** {@link ASSET_URLS}' land mask, named in a refusal when its frame is not the relief's. */

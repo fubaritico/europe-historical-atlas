@@ -8,6 +8,7 @@ import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTile
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
+import { mapsFolder, versionedMaps } from './bake/mapsFolder'
 import { namesBake } from './bake/namesBake'
 import { overlapsBake } from './bake/overlapsBake'
 import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
@@ -45,40 +46,50 @@ const ATLAS_DEV_PORT = 5173
  * `/atlas` to this one and the two read as one address (step 4: the site's own `/@vite/client` and `/src/…` would meet
  * the atlas's at the root). Every payload is read from under the base (`loading/assets.ts`); the baked years' server takes
  * it off before reading a path (`bake/bakedYearsServe.ts`).
+ *
+ * **Built, the maps are read from a folder named by the build** (`bake/mapsFolder.ts`, the dev, 2026-12-14): the host
+ * caches it for good, so a change of year no longer asks again for files the browser holds. `__MAPS_FOLDER__` tells the
+ * page where (`loading/assets.ts`).
  */
-export default defineConfig({
-  base: ATLAS_BASE,
-  server: {
-    port: ATLAS_DEV_PORT,
-    strictPort: true,
-    // Launched with the site (`pnpm dev:site`), the site opens the browser on its home; alone (`pnpm dev`), the map.
-    open: process.env.ATLAS_DEV_OPEN === 'false' ? false : ATLAS_BASE,
-    watch: { ignored: ['**/opensrc/**', '**/files/**'] },
-  },
-  optimizeDeps: { entries: ['index.html'] },
-  plugins: [
-    react(),
-    // The loading screen ahead of the atlas's script (ATLAS-523): its pictures drawn and the first preloaded by the page;
-    // built, the screen itself in HTML.
-    loadingShell({
-      manifest: here('./public/images/interstitial/manifest.json'),
-      folder: `${ATLAS_BASE}images/interstitial/`,
-    }),
-    // On the dev server, the screen's sheets by a module script of their own, laid before Vite rewrites its import.
-    loadingShellSheets(),
-    namesBake({
-      publicDir: here('./public'),
-      face: here('./src/scene/political/names/face/fondamento.woff2'),
-      heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
-    }),
-    overlapsBake(here('./public')),
-    // The dev server's half of ATLAS-598: a year's baked files (`bake:year`), served while they are fresh.
-    bakedYearsServe({ bakedDir: here('./.baked'), publicDir: here('./public') }),
-    bandsBake({
-      publicDir: here('./public'),
-      heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
-      segments: DEFAULT_RELIEF_PARAMS.segments,
-      tileCells: FILL_TILE_CELLS,
-    }),
-  ],
+export default defineConfig(({ command }) => {
+  const maps = mapsFolder(command, Date.now().toString(36))
+  return {
+    base: ATLAS_BASE,
+    define: { __MAPS_FOLDER__: JSON.stringify(maps) },
+    server: {
+      port: ATLAS_DEV_PORT,
+      strictPort: true,
+      // Launched with the site (`pnpm dev:site`), the site opens the browser on its home; alone (`pnpm dev`), the map.
+      open: process.env.ATLAS_DEV_OPEN === 'false' ? false : ATLAS_BASE,
+      watch: { ignored: ['**/opensrc/**', '**/files/**'] },
+    },
+    optimizeDeps: { entries: ['index.html'] },
+    plugins: [
+      react(),
+      // The loading screen ahead of the atlas's script (ATLAS-523): its pictures drawn and the first preloaded by the page;
+      // built, the screen itself in HTML.
+      loadingShell({
+        manifest: here('./public/images/interstitial/manifest.json'),
+        folder: `${ATLAS_BASE}images/interstitial/`,
+      }),
+      // On the dev server, the screen's sheets by a module script of their own, laid before Vite rewrites its import.
+      loadingShellSheets(),
+      namesBake({
+        publicDir: here('./public'),
+        face: here('./src/scene/political/names/face/fondamento.woff2'),
+        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
+      }),
+      overlapsBake(here('./public')),
+      // The dev server's half of ATLAS-598: a year's baked files (`bake:year`), served while they are fresh.
+      bakedYearsServe({ bakedDir: here('./.baked'), publicDir: here('./public') }),
+      bandsBake({
+        publicDir: here('./public'),
+        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
+        segments: DEFAULT_RELIEF_PARAMS.segments,
+        tileCells: FILL_TILE_CELLS,
+      }),
+      // Last: every year file written, the years' folder moved under the build's name.
+      versionedMaps(maps),
+    ],
+  }
 })

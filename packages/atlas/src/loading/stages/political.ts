@@ -95,6 +95,8 @@ async function drawYear(
   // 1. The year's polities: from its compute in flight when the map was being prepared — joined where it stands, never
   //    a second load beside it on the one worker (ATLAS-396) — fetched otherwise. Drop out if torn down or overtaken.
   const ahead = context.computed.take(asked, context.layers.yearStamp())
+  // Not computed ahead: every file of the map started now, beside its polities — not one wave after the other.
+  if (ahead === null) context.startYearFiles(asked)
   const { loaded, cut } =
     ahead === null
       ? {
