@@ -20,8 +20,8 @@ jobs:
       - name: Build the apps
         run: pnpm build
 
-      # The site's pages at the root, the atlas under /atlas, the `_headers` (each page its policy, its inline scripts
-      # allowed by their hash) and the `_redirects` Netlify reads at the root only (packages/site/deploy/assemble.ts).
+      # The site's pages at the root, the atlas under /atlas, every HTML page given its own <meta> policy (its inline
+      # scripts allowed by their hash) and `_headers` with one small policy for the domain (packages/site/deploy/assemble.ts).
       - name: Assemble the site's deploy folder
         run: pnpm assemble:site
 

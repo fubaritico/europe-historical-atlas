@@ -32,14 +32,6 @@ export function isReferenceImageFile(file: string): boolean {
   return /^years\/[^/]+\/(images\.json|images(\/.*)?)$/.test(file)
 }
 
-/** A page of the site's build: its file, relative to the build, and its HTML. */
-export interface SiteHtmlFile {
-  /** Its file, with `/` between folders. */
-  file: string
-  /** Its HTML, its inline scripts included. */
-  html: string
-}
-
 /** An inline script's opening tag and its content: a `<script>` with no `src`. */
 const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g
 
@@ -61,21 +53,31 @@ export function inlineScriptHashes(html: string): string[] {
 }
 
 /**
- * The domain's Content-Security-Policy — one for the site's pages and the atlas alike, because Netlify joins the values
- * of two rules matching one path and a browser enforces every policy it is sent: a page under two would get their
- * intersection. It is the atlas's (REPO-275, the dev's call of 2026-10-23), **the site's inline scripts allowed one by
- * one by their hash** (the dev, 2026-12-02: no `'unsafe-inline'` for scripts) — React Router writes its context and
- * its scroll restoration into each pre-rendered page. Nothing is loaded from another origin; two exceptions, each for a
- * reason: `style-src 'unsafe-inline'` — the atlas's `<style>` block, the dev panel's injected sheet, the interface's
- * inline styles; `img-src data:` — the atlas's compass rose, title and frame labels are SVG strings loaded as data URLs.
- * A new origin (fonts, an event's image, a tile server) must be added here, or the browser refuses it.
- * @param hashes - the inline scripts' sources of every page of the site
+ * The largest `Content-Security-Policy` header the deploy may carry. On 2026-12-14 the domain's policy listed the
+ * hashes of every page's scripts — 3 514 of them, ~190 KB once the Sources pages were built (ATLAS-678) — and Netlify
+ * answered **502 on every path of the site**, the deploy itself « ready ». Netlify does not publish its limit; 8 KB is
+ * the usual bound of a server's header line, and the policy below is ~300 characters.
+ */
+export const MAX_POLICY_HEADER = 8192
+
+/**
+ * The domain's Content-Security-Policy, sent on every path — the site's pages and the atlas alike, because Netlify joins
+ * the values of two rules matching one path. It is the atlas's (REPO-275, the dev's call of 2026-10-23). **Its
+ * `script-src` says `'unsafe-inline'` only to let each page's own policy decide** (`pagePolicy`): a browser enforces
+ * every policy it is sent, so a page runs a script only if both allow it — the page's lists `'self'` and the hashes of
+ * that page's scripts, never `'unsafe-inline'`, and an inline script whose hash it does not list is refused. The dev's
+ * rule of 2026-12-02 (no `'unsafe-inline'` for scripts) holds in effect; the hashes left the header on 2026-12-14
+ * (`MAX_POLICY_HEADER`). Nothing is loaded from another origin; two exceptions, each for a reason:
+ * `style-src 'unsafe-inline'` — the atlas's `<style>` block, the dev panel's injected sheet, the interface's inline
+ * styles; `img-src data:` — the atlas's compass rose, title and frame labels are SVG strings loaded as data URLs.
+ * `frame-ancestors` stays here: a `<meta>` policy cannot carry it. A new origin (fonts, an event's image, a tile server)
+ * must be added here and in `pagePolicy` if it is a script's, or the browser refuses it.
  * @returns the policy
  */
-export function domainPolicy(hashes: readonly string[]): string {
+export function domainPolicy(): string {
   return [
     "default-src 'self'",
-    `script-src ${["'self'", ...hashes].join(' ')}`,
+    "script-src 'self' 'unsafe-inline'",
     "worker-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
@@ -86,6 +88,54 @@ export function domainPolicy(hashes: readonly string[]): string {
     "form-action 'none'",
     "frame-ancestors 'none'",
   ].join('; ')
+}
+
+/**
+ * A policy checked before it becomes a header: one past `MAX_POLICY_HEADER` would have the host answer 502 on every
+ * path, and the deploy would still say « ready » — so the assembly stops, said, instead.
+ * @param policy - the policy
+ * @returns the same policy
+ * @throws {Error} when it is longer than `MAX_POLICY_HEADER`
+ */
+export function policyHeader(policy: string): string {
+  if (policy.length > MAX_POLICY_HEADER) {
+    throw new Error(
+      `[Site] the Content-Security-Policy header is ${String(policy.length)} characters, over ${String(MAX_POLICY_HEADER)}: the host would refuse every response`
+    )
+  }
+  return policy
+}
+
+/**
+ * A page's own policy: its scripts from the site's origin, and its inline scripts one by one by their hash — the
+ * scripts of this page alone. With the domain's (`domainPolicy`), the effective rule is: the origin, plus these hashes.
+ * @param hashes - the page's inline scripts' sources (`inlineScriptHashes`)
+ * @returns the policy, for a `<meta http-equiv>`
+ */
+export function pagePolicy(hashes: readonly string[]): string {
+  return `script-src ${["'self'", ...hashes].join(' ')}`
+}
+
+/** A page's `<head>` opening tag, else its `<html>` one. */
+const HEAD_OPENING = /<head(?:\s[^>]*)?>/i
+const HTML_OPENING = /<html(?:\s[^>]*)?>/i
+/** A `<meta charset>` right where the policy would go — kept first: a browser looks for it in the first 1 024 bytes. */
+const CHARSET_FIRST = /^\s*<meta\s+charset=[^>]*>/i
+
+/**
+ * A page with its own policy laid at the top of its `<head>`, before any script — a `<meta>` policy governs only what
+ * the parser meets after it — and after its `<meta charset>` if the head opens with one, which must stay within the
+ * page's first 1 024 bytes. A page without a `<head>` gets it after `<html>`, else at its start: the parser opens the
+ * head there. The page's scripts are untouched, so their hashes are those it lists.
+ * @param html - the page as built
+ * @returns the page with its `<meta http-equiv="Content-Security-Policy">`
+ */
+export function withPagePolicy(html: string): string {
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${pagePolicy(inlineScriptHashes(html))}">`
+  const opening = HEAD_OPENING.exec(html) ?? HTML_OPENING.exec(html)
+  let at = opening ? opening.index + opening[0].length : 0
+  at += CHARSET_FIRST.exec(html.slice(at))?.[0].length ?? 0
+  return html.slice(0, at) + meta + html.slice(at)
 }
 
 /**
@@ -103,20 +153,20 @@ export function atlasRules(rules: string): string {
 
 /**
  * The deploy folder's `_headers`: the domain's policy and its two security headers on `/*` — every path, the atlas's
- * included, has that one policy and no other —, then the atlas's caching rules under `/atlas`, then the site's
- * fingerprinted assets cached for good.
+ * included, has that one header policy and no other; each page adds its own in a `<meta>` (`withPagePolicy`) —, then
+ * the atlas's caching rules under `/atlas`, then the site's fingerprinted assets cached for good.
  * @param atlas - the atlas's rules, its paths from its own base, no policy among them
- * @param pages - every HTML file of the site's build, whose inline scripts the policy allows
  * @returns the file
+ * @throws {Error} when the policy header would pass `MAX_POLICY_HEADER` (`policyHeader`)
  */
-export function headersFile(atlas: string, pages: readonly SiteHtmlFile[]): string {
-  const hashes = [...new Set(pages.flatMap(({ html }) => inlineScriptHashes(html)))]
+export function headersFile(atlas: string): string {
+  const policy = policyHeader(domainPolicy())
   return [
     '# Assembled by packages/site/deploy/assemble.ts (ATLAS-615) — written at each build, never by hand.',
     '',
-    '# — the domain: one policy for every path, the site’s inline scripts allowed by their hash —',
+    '# — the domain: one policy for every path; each page lists its own inline scripts in a <meta> —',
     '/*',
-    `  Content-Security-Policy: ${domainPolicy(hashes)}`,
+    `  Content-Security-Policy: ${policy}`,
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: strict-origin-when-cross-origin',
     '',
@@ -128,18 +178,6 @@ export function headersFile(atlas: string, pages: readonly SiteHtmlFile[]): stri
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
   ].join('\n')
-}
-
-/**
- * Every HTML file of the site's build — its pages and React Router's fallback page — with its HTML; its assets aside.
- * @param siteBuild - the site's `build/client`
- * @returns the files
- */
-export function readSiteHtml(siteBuild: string): SiteHtmlFile[] {
-  return readdirSync(siteBuild, { recursive: true, encoding: 'utf8' })
-    .map((file) => file.split(sep).join('/'))
-    .filter((file) => file.endsWith('.html') && !file.startsWith('assets/'))
-    .map((file) => ({ file, html: readFileSync(join(siteBuild, file), 'utf8') }))
 }
 
 /** The three inputs and the output of an assembly. */
@@ -171,14 +209,14 @@ export function defaultPaths(root: string): AssemblyPaths {
 /**
  * Assembles the deploy folder: emptied first, as Vite empties its own output; the site's build at its root, the
  * atlas's under `/atlas` — without the reference images a map keeps beside its files (`isReferenceImageFile`) —
- * `_headers` written. **A build missing is refused**: a site without its map, or a map without
- * its site, is never deployed.
+ * every HTML page given its own policy (`withPagePolicy`), `_headers` written. **A build missing is refused**: a site
+ * without its map, or a map without its site, is never deployed.
  * @param paths - the two builds, the atlas's rules and the folder to write
  * @param paths.siteBuild
  * @param paths.atlasBuild
  * @param paths.atlasHeaders
  * @param paths.out
- * @returns the number of HTML files — the site's and the atlas's page — whose inline scripts the policy allows
+ * @returns the number of HTML files — the site's and the atlas's page — given their own policy
  */
 export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyPaths): number {
   for (const input of [siteBuild, atlasBuild, atlasHeaders]) {
@@ -192,13 +230,17 @@ export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyP
     recursive: true,
     filter: (source) => !isReferenceImageFile(relative(atlasBuild, source).split(sep).join('/')),
   })
-  // The atlas's page has its inline script too since ATLAS-523 — the one that draws the loading screen's pictures and
-  // preloads the first (`packages/atlas/bake/loadingShell.tsx`): allowed by its hash like the site's.
-  const pages = [
-    ...readSiteHtml(siteBuild),
-    { file: 'atlas/index.html', html: readFileSync(join(atlasBuild, 'index.html'), 'utf8') },
-  ]
-  writeFileSync(join(out, '_headers'), headersFile(readFileSync(atlasHeaders, 'utf8'), pages))
+  // **Every** HTML file of the folder gets its own policy — the site's pages, the atlas's page (its inline script draws
+  // the loading screen's pictures since ATLAS-523, `packages/atlas/bake/loadingShell.tsx`), and any page a build adds
+  // later: the header's `'unsafe-inline'` relies on it, and a page left without its `<meta>` would run any inline script.
+  const pages = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((file) =>
+    file.endsWith('.html')
+  )
+  for (const file of pages) {
+    const path = join(out, file)
+    writeFileSync(path, withPagePolicy(readFileSync(path, 'utf8')))
+  }
+  writeFileSync(join(out, '_headers'), headersFile(readFileSync(atlasHeaders, 'utf8')))
   return pages.length
 }
 
@@ -208,6 +250,6 @@ if (import.meta.main) {
   const paths = defaultPaths(root)
   const count = assemble(paths)
   console.warn(
-    `[Site] deploy folder assembled: ${relative(root, paths.out)}, the inline scripts of ${String(count)} pages allowed`
+    `[Site] deploy folder assembled: ${relative(root, paths.out)}, ${String(count)} pages given their own script policy`
   )
 }

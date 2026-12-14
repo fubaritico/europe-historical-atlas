@@ -20,7 +20,8 @@
 /rivers/*
   Cache-Control: public, max-age=86400
 
-# The Content-Security-Policy is not here: it is the whole domain's, one policy on `/*` for the site's pages and the
-# atlas alike — the atlas's own, plus the hashes of the site's inline scripts (`packages/site/deploy/assemble.ts`,
-# `sitePolicy`). Netlify joins the values of two rules matching one path and a browser enforces every policy it is
-# sent, so a second policy here, under `/atlas/*`, would be intersected with the domain's.
+# The Content-Security-Policy is not here: it is the whole domain's, one small policy on `/*` for the site's pages and
+# the atlas alike (`packages/site/deploy/assemble.ts`, `domainPolicy`), and every page — this one included — carries its
+# own in a <meta> listing the hashes of its inline scripts (`withPagePolicy`; the hashes left the header on 2026-12-14,
+# 190 KB of them made Netlify answer 502). Netlify joins the values of two rules matching one path and a browser
+# enforces every policy it is sent, so a second policy here, under `/atlas/*`, would be intersected with the domain's.

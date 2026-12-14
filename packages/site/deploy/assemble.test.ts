@@ -11,6 +11,7 @@ import {
 } from '@europe-historical-atlas/core/editor/referenceImageFile'
 
 import {
+  MAX_POLICY_HEADER,
   assemble,
   atlasRules,
   defaultPaths,
@@ -18,7 +19,9 @@ import {
   headersFile,
   inlineScriptHashes,
   isReferenceImageFile,
-  readSiteHtml,
+  pagePolicy,
+  policyHeader,
+  withPagePolicy,
 } from './assemble'
 
 import type { AssemblyPaths } from './assemble'
@@ -98,16 +101,24 @@ describe('assemble', () => {
   describe('happy path', () => {
     it('lays the site at the root and the atlas under /atlas, with _headers and no _redirects', () => {
       const paths = builds()
-      expect(assemble(paths)).toBe(4)
-      expect(readFileSync(join(paths.out, 'index.html'), 'utf8')).toBe(PAGE)
-      expect(readFileSync(join(paths.out, 'atlas', 'index.html'), 'utf8')).toBe(ATLAS_PAGE)
+      expect(assemble(paths)).toBe(5)
+      expect(readFileSync(join(paths.out, 'index.html'), 'utf8')).toBe(withPagePolicy(PAGE))
+      expect(readFileSync(join(paths.out, 'atlas', 'index.html'), 'utf8')).toBe(
+        withPagePolicy(ATLAS_PAGE)
+      )
       expect(existsSync(join(paths.out, 'atlas', 'assets', 'main.js'))).toBe(true)
       expect(existsSync(join(paths.out, '_redirects'))).toBe(false)
       const headers = readFileSync(join(paths.out, '_headers'), 'utf8')
       expect(headers).toContain('/atlas/heightmaps/*')
-      expect(headers).toContain(sourceOf('window.__reactRouterContext = {"basename":"/"};'))
-      // The atlas's own inline script — the loading screen's draw (ATLAS-523) — allowed by its hash too.
-      expect(headers).toContain(sourceOf('draw()'))
+      // The hashes are in each page, never in the header (2026-12-14: 190 KB of them, 502 on every path).
+      expect(headers).not.toContain('sha256-')
+      expect(readFileSync(join(paths.out, 'index.html'), 'utf8')).toContain(
+        sourceOf('window.__reactRouterContext = {"basename":"/"};')
+      )
+      // The atlas's own inline script — the loading screen's draw (ATLAS-523) — allowed by its hash in its page.
+      expect(readFileSync(join(paths.out, 'atlas', 'index.html'), 'utf8')).toContain(
+        sourceOf('draw()')
+      )
     })
 
     it('leaves out the reference images a map keeps beside its files, and ships the map’s own', () => {
@@ -134,16 +145,72 @@ describe('assemble', () => {
   })
 
   describe('variants', () => {
-    it('reads every HTML file of the site — its pages and its fallback — but none among its assets', () => {
-      const files = readSiteHtml(builds().siteBuild).map(({ file }) => file)
-      expect(files.sort()).toEqual(['__spa-fallback.html', 'a-propos/index.html', 'index.html'])
+    it('gives every HTML file of the folder its own policy — a page a build adds later included', () => {
+      // The header's 'unsafe-inline' relies on it: a page without its <meta> would run any inline script.
+      const paths = builds()
+      writeFileSync(
+        join(paths.atlasBuild, 'bench.html'),
+        '<html><head></head><body><script>b()</script></body></html>'
+      )
+      expect(assemble(paths)).toBe(6)
+      for (const file of [
+        'index.html',
+        'a-propos/index.html',
+        '__spa-fallback.html',
+        'assets/stray.html',
+        'atlas/index.html',
+        'atlas/bench.html',
+      ]) {
+        expect(readFileSync(join(paths.out, file), 'utf8')).toContain(
+          'http-equiv="Content-Security-Policy"'
+        )
+      }
+      expect(readFileSync(join(paths.out, 'atlas', 'bench.html'), 'utf8')).toContain(
+        sourceOf('b()')
+      )
     })
 
-    it('allows the site’s inline scripts one by one, and nothing else inline', () => {
-      const policy = domainPolicy(["'sha256-a'", "'sha256-b'"])
-      expect(directive(policy, 'script-src')).toBe("script-src 'self' 'sha256-a' 'sha256-b'")
-      expect(directive(domainPolicy([]), 'script-src')).toBe("script-src 'self'")
+    it('lets a page run its own inline scripts by their hash, and no other inline script', () => {
+      expect(pagePolicy(["'sha256-a'", "'sha256-b'"])).toBe(
+        "script-src 'self' 'sha256-a' 'sha256-b'"
+      )
+      expect(pagePolicy([])).toBe("script-src 'self'")
+      expect(pagePolicy(["'sha256-a'"])).not.toContain('unsafe-inline')
+    })
+
+    it('leaves scripts to each page’s policy in the domain’s, and keeps every other rule there', () => {
+      const policy = domainPolicy()
+      expect(directive(policy, 'script-src')).toBe("script-src 'self' 'unsafe-inline'")
       expect(directive(policy, 'worker-src')).toBe("worker-src 'self'")
+      expect(directive(policy, 'frame-ancestors')).toBe("frame-ancestors 'none'")
+      expect(policy).not.toContain('sha256-')
+    })
+
+    it('lays a page’s policy first in its head, before its first script, the page otherwise unchanged', () => {
+      const page = withPagePolicy(PAGE)
+      const meta = `<meta http-equiv="Content-Security-Policy" content="${pagePolicy(inlineScriptHashes(PAGE))}">`
+      expect(page).toBe(PAGE.replace('<head>', `<head>${meta}`))
+      expect(page.indexOf(meta)).toBeLessThan(page.indexOf('<script'))
+      expect(inlineScriptHashes(page)).toEqual(inlineScriptHashes(PAGE))
+    })
+
+    it('reads a head with attributes, else lays the policy after <html>, else at the start', () => {
+      const meta = withPagePolicy('<script>a()</script>').slice(0, '<meta'.length)
+      expect(meta).toBe('<meta')
+      expect(
+        withPagePolicy('<html lang="fr"><head data-x="1"><script>a()</script></head></html>')
+      ).toMatch(/^<html lang="fr"><head data-x="1"><meta [^>]+><script>/)
+      expect(withPagePolicy('<html lang="fr"><body><script>a()</script></body></html>')).toMatch(
+        /^<html lang="fr"><meta [^>]+><body>/
+      )
+    })
+
+    it('keeps a head’s opening <meta charset> first, the policy right after it and before any script', () => {
+      // React Router's pages open their head with it; the browser reads it only in the first 1 024 bytes.
+      const page = '<html><head><meta charSet="utf-8"/><script>a()</script></head></html>'
+      expect(withPagePolicy(page)).toMatch(
+        /^<html><head><meta charSet="utf-8"\/><meta http-equiv="Content-Security-Policy" [^>]+><script>/
+      )
     })
 
     it('lays the atlas’s paths under /atlas and leaves its comments and headers as written', () => {
@@ -157,25 +224,24 @@ describe('assemble', () => {
       ])
     })
 
-    it('gives every path one policy — the domain’s, on /* — with every page’s scripts in it', () => {
-      const headers = headersFile(ATLAS, [
-        { file: 'index.html', html: PAGE },
-        { file: 'a-propos/index.html', html: '<script>about()</script><script>about()</script>' },
-      ])
+    it('gives every path one header policy — the domain’s, on /* — small, whatever the number of pages', () => {
+      const headers = headersFile(ATLAS)
       const rules = headers.split('\n').filter((line) => line.startsWith('/'))
       expect(rules).toEqual(['/*', '/atlas/assets/*', '/atlas/heightmaps/*', '/assets/*'])
       expect(headers.match(/Content-Security-Policy/g)).toHaveLength(1)
       const policy = /Content-Security-Policy: (.*)/.exec(headers)?.[1] ?? ''
-      expect(directive(policy, 'script-src')?.split(' ')).toEqual([
-        'script-src',
-        "'self'",
-        ...inlineScriptHashes(PAGE),
-        sourceOf('about()'),
-      ])
+      expect(policy).toBe(domainPolicy())
+      expect(policy.length).toBeLessThan(1000)
     })
   })
 
   describe('managed errors', () => {
+    it('stops the assembly on a policy header the host would refuse — 502 on every path', () => {
+      const huge = `script-src 'self' ${Array.from({ length: 3514 }, (_, i) => sourceOf(String(i))).join(' ')}`
+      expect(() => policyHeader(huge)).toThrow(/over 8192: the host would refuse every response/)
+      expect(policyHeader('x'.repeat(MAX_POLICY_HEADER))).toHaveLength(MAX_POLICY_HEADER)
+    })
+
     it.each(['siteBuild', 'atlasBuild', 'atlasHeaders'] as const)(
       'refuses to assemble without its %s, and writes nothing',
       (missing) => {

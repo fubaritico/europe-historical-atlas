@@ -99,7 +99,13 @@ each time would be the slowness the atlas is built against. A StrictMode double 
    Netlify joins two rules matching a path and the browser enforces both), and the atlas's caching rules under `/atlas`.
    **No `_redirects`** (review of 2026-12-03): every route is pre-rendered, so a path no file answers is a real 404 —
    the site's shell with a 200 would have hidden a missing year from the atlas; `/atlas/:year` (ATLAS-618) brings its
-   own rewrite. The CI builds, assembles, checks and deploys that folder. Proved on the assembled folder served with its
+   own rewrite. **Changed on 2026-12-14** (proposed by the coder after the site went down): with the Sources pages
+   (ATLAS-678) the one header listed ~3 500 hashes, ~190 KB, and Netlify answered **502 on every path**. Now `_headers`
+   carries one small fixed policy (`script-src 'self' 'unsafe-inline'`, the rest unchanged, `frame-ancestors` kept there)
+   and **every HTML file** carries its own `<meta http-equiv="Content-Security-Policy">`, `script-src 'self'` plus the hashes
+   of its own inline scripts, right after its `<meta charset>`; the browser enforces both, so only the listed scripts run —
+   the rule of 2026-12-02 holds in effect. The assembly stops if the header passes 8 KB (`MAX_POLICY_HEADER`).
+   The CI builds, assembles, checks and deploys that folder. Proved on the assembled folder served with its
    headers: the three pages hydrate under the policy, the atlas reads every file from `/atlas/`.
    **Development on one address, built on 2026-12-03** (step 4, proved — the fallback of two ports not needed): the atlas's
    dev server serves under `/atlas/` too, fixed on 5173 (a second one refused, not moved); `pnpm dev:site` (5190, fixed)
