@@ -23,6 +23,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `dismiss` — The accessible name of a notice's close button.
  * - `staleMap` — A year's generated map is not up to date (ATLAS-638); `year` is given as text.
  * - `staleMapDetail` — What that means and what to do: computed on the spot, generate the map again.
+ * - `tilesFailed` — Some of a year's image tiles could not be had after their tries; `year` is given as text.
+ * - `tilesFailedDetail` — What the reader sees there instead — the tier above — and what to do.
  */
 export type AtlasMessageKey = keyof typeof en
 

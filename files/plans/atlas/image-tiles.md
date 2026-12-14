@@ -73,6 +73,29 @@ holds a distance — `0` on every edge — so every edge pixel lost its polity; 
 
 If the trial passes: the tiers above it, then the atlas's fills replaced, one ticket a step (his rule of 2026-12-04).
 
+## Step 2 — the page lays the tiles (2026-12-14, afternoon)
+
+Built: the countries of every year are laid from its tiles, on the site and on the dev server; the triangles of the
+countries are no longer cut nor laid (`loading/stages/yearFills`, `frameFirst`, the fills' and bands' sources gone).
+
+- **One store of tiles for every map** (`imageTiles/tileCache`): 145 tiles of 512 px on the GPU, ~145 MB, and as much
+  in the page — whatever the number of maps; each map opens a page in it, and **keeps its farthest tier** (its net, 21
+  tiles, ~21 MB) while it is kept ready: the room is counted from the maps kept (the one shown, three aside, one being
+  prepared) and the tiers in frame (`main.ts`). The triangles cost ~60 MB a map, three kept. **What it costs**: the net
+  is what bounds the maps kept ready, ~21 MB each — tiles of 256 px for the farthest tier would make it a quarter.
+- **A change of date**: the description (`tiles.json`) and the farthest tier (1400: 21 tiles, 365 kB) are fetched with
+  the year, so it is never shown without its countries; the frames then fetch the tier the zoom asks for and the one
+  above it, under the camera (`imageTiles/tileFrame`), in the real frame loop (`mapLayers.frame`), a tile landed
+  asking for a frame.
+- **The dev's decisions, 2026-12-14**: _a map without up-to-date tiles is not shown_ — on the dev server too: the
+  description missing, or painted from another state of the map, fails the year, its message naming `pnpm bake:year`
+  or « Générer la texture »; _a tile that does not come is tried again_, the tier above shown meanwhile, each failure a
+  `console.error`; three network failures, or one unreadable file, and the tile is given up and the reader told. He
+  chose the window with « Réessayer » (ATLAS-395, not built): until it is, a notice, as every failure after the first
+  map.
+- **Left for the next step** (2b): the triangles' code in `core` and the build (`fillTileCut`, `bakedTileFills`,
+  `bakedTileBands`, `fills.tiles.bin`, `bands.bin`, the worker's laying), now read by nothing.
+
 ## At scale — hundreds of maps (REPO-731)
 
 The dev, 2026-12-14: _« on a 2000 ans, il faut qu'on puisse mettre autant de cartes qu'on veut entre les siècles »_ —

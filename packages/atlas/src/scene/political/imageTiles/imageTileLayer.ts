@@ -1,0 +1,316 @@
+/**
+ * **The polities laid on the relief by pictures, not triangles** (`files/plans/atlas/image-tiles.md`, the dev,
+ * 2026-12-14: _« faut aller jusqu'au bout de ce procédé »_). A year is a pyramid of tiers of tiles painted at the build
+ * (`core/pipeline/imageTiles`): each pixel its polity and its distances to the edge of its colour block. The relief's
+ * own geometry is drawn a second time with this material (`imageTileShader`): nothing is cut, nothing is laid per
+ * vertex — a tile placed is one layer uploaded in the store all the maps share (`tileCache`) and one byte of the year's
+ * page.
+ *
+ * Each frame the layer is told where the camera looks (`follow`): the tier its zoom stands at, and the tiles it wants
+ * fetched (`tileFrame`, `tileFetcher`).
+ */
+
+import { DataTexture, Mesh, RGBAFormat, ShaderMaterial, UnsignedByteType } from 'three'
+
+import { FILL_RENDER_ORDER } from '../fills/fillLayer'
+import { FILL_POLYGON_OFFSET, MODE_INDEX, landUniforms, setUniform } from '../tintOnRelief'
+
+import {
+  IMAGE_TILE_TIERS,
+  IMAGE_TILE_VERTEX_SHADER,
+  imageTileFragmentShader,
+} from './imageTileShader'
+import { createTileFetcher } from './tileFetcher'
+import { tierAt, tileKey, wantedTiles } from './tileFrame'
+
+import type { TilePage, TileStore } from './tileCache'
+import type { TileLoadError } from './tileFetcher'
+import type { MapRect, TileAt } from './tileFrame'
+import type { TintLook } from '../tintOnRelief'
+import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
+import type { BlendMode } from '@europe-historical-atlas/core/pipeline/terrainOptions'
+import type { RgbColor } from '@europe-historical-atlas/core/utils/color'
+import type { BufferGeometry, Texture } from 'three'
+
+/** The polities' look, by the index the tiles carry less one. */
+export interface ImageTileTints {
+  /** Each display level's tint of each polity, level 0 first; `null` for one not painted at that level. */
+  readonly levels: readonly (readonly (RgbColor | null)[])[]
+  /** Each polity's depth of homage: `0` for a sovereign. */
+  readonly depths: readonly number[]
+}
+
+/** What a year's layer is built from. */
+export interface ImageTileLayerDeps {
+  /** The relief's geometry, drawn a second time: the layer never frees it. */
+  readonly geometry: BufferGeometry
+  /** The year's tiles. */
+  readonly meta: ImageTilesMeta
+  /** The store every map's tiles share. */
+  readonly store: TileStore
+  /** The polities' tints and depths of homage. */
+  readonly tints: ImageTileTints
+  /** The terrain, the blend and the land mask, as the fills read them. */
+  readonly tint: TintLook
+  /** The map plane's world width and depth. */
+  readonly plane: readonly [number, number]
+  /** Each tier's zoom stop, the farthest first — the levels of detail's. */
+  readonly stops: readonly number[]
+  /**
+   * Fetch one of the year's tiles.
+   * @param at - the tile
+   * @returns its pixels
+   * @throws a `TileLoadError`
+   */
+  readonly load: (at: TileAt) => Promise<Uint8Array>
+  /** A tile placed: the map must be drawn again. */
+  readonly landed: () => void
+  /**
+   * A tile given up, said once per layer — the tier above it stays where it should be.
+   * @param error - its last failure
+   */
+  readonly giveUp: (error: TileLoadError) => void
+  /**
+   * The time, ms.
+   * @returns now
+   */
+  readonly now: () => number
+}
+
+/** A year's layer: one mesh over the relief's geometry, what the zoom and the camera change. */
+export interface ImageTileLayer {
+  /** What is added to the scene, scaled as the relief is. */
+  readonly object: Mesh<BufferGeometry, ShaderMaterial>
+  /**
+   * Hang the terrain the tints blend over.
+   * @param map - the baked texture
+   */
+  readonly setMap: (map: Texture) => void
+  /**
+   * Retune the blend.
+   * @param mode - how the tint blends over the terrain
+   * @param strength - how much of the blended colour is kept
+   */
+  readonly setLook: (mode: BlendMode, strength: number) => void
+  /**
+   * Show the levels of homage the zoom calls for.
+   * @param detail - the display level, continuous
+   */
+  readonly setDetail: (detail: number) => void
+  /**
+   * Place a tile fetched before the layer was built — the farthest tier, fetched with the year — at once.
+   * @param at - the tile
+   * @param pixels - its pixels
+   * @throws when the pixels are not a tile's
+   */
+  readonly seed: (at: TileAt, pixels: Uint8Array) => void
+  /**
+   * Where the camera looks this frame: the tier read, the tiles fetched.
+   * @param rect - the camera's footprint on the map, normalized
+   * @param zoom - the camera's zoom, `[0, 1]`
+   */
+  readonly follow: (rect: MapRect, zoom: number) => void
+  /** Stop fetching, let go of the year's tiles, free the material and the textures; the geometry is the relief's. */
+  readonly dispose: () => void
+}
+
+/**
+ * The polities' tints as a texture: a row a level — the tint, alpha `255` painted, `0` not — then a row saying whether
+ * each is a sovereign.
+ * @param look - the tints and the depths of homage
+ * @returns the texture
+ */
+export function tintTexture(look: ImageTileTints): DataTexture {
+  const count = Math.max(1, look.depths.length, ...look.levels.map((level) => level.length))
+  const rows = look.levels.length + 1
+  const data = new Uint8Array(count * rows * 4)
+  look.levels.forEach((tints, level) => {
+    tints.forEach((tint, index) => {
+      if (tint !== null) data.set([tint.r, tint.g, tint.b, 255], (level * count + index) * 4)
+    })
+  })
+  look.depths.forEach((depth, index) => {
+    data[(look.levels.length * count + index) * 4] = depth === 0 ? 255 : 0
+  })
+  const texture = new DataTexture(data, count, rows, RGBAFormat, UnsignedByteType)
+  texture.needsUpdate = true
+  return texture
+}
+
+/**
+ * The material: the fills' blend and band, over the tiles the store holds for this year.
+ * @param deps - the year's tiles, the store, the terrain and the blend, the plane
+ * @param page - the year's page in the store
+ * @param tints - the tints' texture
+ * @returns the material
+ */
+function imageTileMaterial(
+  deps: ImageTileLayerDeps,
+  page: TilePage,
+  tints: DataTexture
+): ShaderMaterial {
+  const { meta, tint } = deps
+  return new ShaderMaterial({
+    uniforms: {
+      map: { value: tint.map },
+      strength: { value: tint.strength },
+      mode: { value: MODE_INDEX[tint.mode] },
+      ...landUniforms(tint.land),
+      plane: { value: [...deps.plane] },
+      tiles: { value: deps.store.tiles },
+      pages: { value: page.pages },
+      tints: { value: tints },
+      tierRow: { value: [...page.rows] },
+      tierGrid: { value: meta.tiers.flatMap((tier) => [tier.tilesX, tier.tilesY]) },
+      tierTile: {
+        value: meta.tiers.flatMap((tier) => [
+          tier.tileCells * meta.cellU,
+          tier.tileCells * meta.cellV,
+        ]),
+      },
+      tilePx: { value: deps.store.tilePx },
+      bandKm: { value: meta.bandKm },
+      tier: { value: 0 },
+      detail: { value: 0 },
+    },
+    vertexShader: IMAGE_TILE_VERTEX_SHADER,
+    fragmentShader: imageTileFragmentShader(deps.tints.levels.length),
+    polygonOffset: true,
+    polygonOffsetFactor: FILL_POLYGON_OFFSET.factor,
+    polygonOffsetUnits: FILL_POLYGON_OFFSET.units,
+    depthWrite: false,
+  })
+}
+
+/**
+ * Refuse a year's tiles the shader cannot read.
+ * @param meta - the year's tiles
+ * @param store - the store
+ * @throws when the pyramid has another number of tiers than the shader reads, or a tier another pixel size than the
+ *   store's
+ */
+function refuseUnreadable(meta: ImageTilesMeta, store: TileStore): void {
+  if (meta.tiers.length !== IMAGE_TILE_TIERS)
+    throw new Error(
+      `image tiles: ${String(meta.tiers.length)} tiers, the shader reads ${String(IMAGE_TILE_TIERS)}`
+    )
+  if (meta.tiers.some((tier) => tier.tilePx !== store.tilePx))
+    throw new Error(`image tiles: a tier is not of the store's ${String(store.tilePx)} px`)
+}
+
+/** A year's tiles followed: placed, fetched for the camera, stopped. */
+interface TileFollower {
+  /**
+   * Place a tile's pixels.
+   * @param at - the tile
+   * @param pixels - its pixels
+   * @returns `false` when the store had no room — every tile in it in frame, or a map's net
+   */
+  readonly place: (at: TileAt, pixels: Uint8Array) => boolean
+  /**
+   * Where the camera looks: the tier read, the tiles fetched.
+   * @param rect - the camera's footprint on the map
+   * @param zoom - the camera's zoom
+   */
+  readonly follow: (rect: MapRect, zoom: number) => void
+  /** Stop fetching. */
+  readonly stop: () => void
+}
+
+/**
+ * The year's tiles followed: the tiles in frame kept, the others fetched as the camera asks, a tile given up said once.
+ * @param deps - the layer's collaborators
+ * @param page - the year's page in the store
+ * @param material - the layer's material, whose tier is set
+ * @returns the follower
+ */
+function tileFollower(
+  deps: ImageTileLayerDeps,
+  page: TilePage,
+  material: ShaderMaterial
+): TileFollower {
+  // The tiles in frame this frame: the ones never let go for another.
+  let keep: ReadonlySet<string> = new Set()
+  let toldGiveUp = false
+  let toldNoRoom = false
+  const place = ([tier, tx, ty]: TileAt, pixels: Uint8Array): boolean => {
+    const key = tileKey(tier, tx, ty)
+    if (page.place(key, pixels, keep)) return true
+    // Said once a layer, never at every frame (review QUAL-001): the tile is tried again after a wait.
+    if (!toldNoRoom)
+      console.warn(
+        `[atlas] image tiles: no room for ${key} — every tile held is in frame or a map's net`
+      )
+    toldNoRoom = true
+    return false
+  }
+  const fetcher = createTileFetcher({
+    load: deps.load,
+    now: deps.now,
+    place: (at, pixels) => {
+      if (!place(at, pixels)) return false
+      deps.landed()
+      return true
+    },
+    giveUp: (_at, error) => {
+      if (toldGiveUp) return
+      toldGiveUp = true
+      deps.giveUp(error)
+    },
+  })
+  return {
+    place,
+    follow: (rect, zoom) => {
+      const tier = tierAt(zoom, deps.stops)
+      setUniform(material, 'tier', tier, 'image tiles')
+      const wanted = wantedTiles(deps.meta, tier, rect)
+      const keys = wanted.map(([k, tx, ty]) => tileKey(k, tx, ty))
+      keep = new Set(keys)
+      for (const key of keys) page.touch(key)
+      wanted.forEach((at, index) => {
+        fetcher.want(at, page.holds(keys[index] ?? ''))
+      })
+    },
+    stop: fetcher.stop,
+  }
+}
+
+/**
+ * Build a year's layer over the relief's geometry, holding no tile yet: the first frames fetch them.
+ * @param deps - what it is built from
+ * @returns the layer
+ * @throws when the year's tiles are not what the shader and the store read
+ */
+export function createImageTileLayer(deps: ImageTileLayerDeps): ImageTileLayer {
+  const { meta, store } = deps
+  refuseUnreadable(meta, store)
+  const page = store.openPage(meta.tiers)
+  const tints = tintTexture(deps.tints)
+  const material = imageTileMaterial(deps, page, tints)
+  const object = new Mesh(deps.geometry, material)
+  object.renderOrder = FILL_RENDER_ORDER
+  const follower = tileFollower(deps, page, material)
+  return {
+    object,
+    setMap: (map) => {
+      setUniform(material, 'map', map, 'image tiles')
+    },
+    setLook: (mode, strength) => {
+      setUniform(material, 'mode', MODE_INDEX[mode], 'image tiles')
+      setUniform(material, 'strength', strength, 'image tiles')
+    },
+    setDetail: (detail) => {
+      setUniform(material, 'detail', detail, 'image tiles')
+    },
+    seed: (at, pixels) => {
+      follower.place(at, pixels)
+    },
+    follow: follower.follow,
+    dispose: () => {
+      follower.stop()
+      page.close()
+      material.dispose()
+      tints.dispose()
+    },
+  }
+}

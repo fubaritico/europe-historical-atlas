@@ -10,24 +10,22 @@
 import type { ProgressReport } from '@europe-historical-atlas/core/pipeline/mapCompute'
 
 /**
- * How the worker's share divides among its three steps. **Estimated, not measured**: from 1200's costs on the dev
- * server (overlaps 4 s, cut and bands 5 s — `known-issues/atlas.md`); a year computed ahead runs through them in a
- * moment.
+ * How the worker's share divides between its two steps. **Estimated, not measured**: the overlaps settled, then the
+ * tribes measured — the fills, cut there until 2026-12-14, are image tiles now; a year computed ahead runs through
+ * them in a moment.
  */
-export const WORKER_SPLIT = { overlaps: 0, cut: 0.4, tribes: 0.9 }
+export const WORKER_SPLIT = { overlaps: 0, tribes: 0.5 }
 
 /** The worker's steps of a year, each said once. */
 export interface WorkerSteps {
   /** The settling starts: the overlaps. */
   readonly overlaps: () => void
-  /** The settling is over; the polities are cut, each vassal with its band. */
-  readonly cut: () => void
   /**
-   * The cut is over: the tribes are said, when they are still being measured.
-   * @param value - what the cut gave
+   * The settling is over: the tribes are said, when they are still being measured.
+   * @param value - what the settling gave
    * @returns it, untouched
    */
-  readonly cutDone: <T>(value: T) => T
+  readonly settled: <T>(value: T) => T
   /**
    * The tribes are measured: they are no longer announced.
    * @param value - what the measure gave
@@ -54,11 +52,8 @@ export function workerSteps(
     overlaps: () => {
       report(at(WORKER_SPLIT.overlaps), 'overlaps')
     },
-    cut: () => {
-      report(at(WORKER_SPLIT.cut), 'cut')
-    },
-    cutDone: (value) => {
-      // A step already over is not announced: the tribes may have been measured before the cut ended.
+    settled: (value) => {
+      // A step already over is not announced: the tribes may have been measured before the settling ended.
       if (tribesPending) report(at(WORKER_SPLIT.tribes), 'tribes')
       return value
     },

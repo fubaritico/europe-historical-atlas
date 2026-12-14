@@ -7,25 +7,23 @@ import { createElevationLandMask } from '@europe-historical-atlas/core/data/land
 import { projectRegions } from '@europe-historical-atlas/core/data/regionSource'
 import { toRegionPayload } from '@europe-historical-atlas/core/data/toRegionPayload'
 import * as yearOverlapsModule from '@europe-historical-atlas/core/data/yearOverlaps'
-import { encodeBakedBands, readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import {
   BAKED_OVERLAPS_VERSION,
   overlapsKey,
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
-import * as fillBuffersModule from '@europe-historical-atlas/core/pipeline/fillBuffers'
-import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
-import * as fillModule from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import * as settleYearModule from '@europe-historical-atlas/core/pipeline/settleYear'
 import * as patchModule from '@europe-historical-atlas/core/pipeline/tribePatches'
-import * as vassalBandsModule from '@europe-historical-atlas/core/pipeline/vassalBands'
 
+import { TileLoadError } from '../scene/political/imageTiles/tileFetcher'
+
+import { missingTilesMessage } from './imageTilesSource'
 import { STARTUP_SLICES } from './startupBar'
 import { stubNameFace } from './testing/nameFaceStubs'
 import {
   DEM,
   FR,
   MASK,
-  RELIEF,
+  SEED_TILE,
   asMock,
   build,
   deferred,
@@ -33,15 +31,9 @@ import {
   firstCall,
   flush,
   shelvingLayers,
+  tilesMeta,
 } from './testing/pipelineStubs'
-import {
-  AUTHORED_FILES,
-  AUTHORED_YEAR,
-  META,
-  TRIBE_YEAR,
-  VASSAL_YEAR,
-  YEAR,
-} from './testing/yearFixtures'
+import { AUTHORED_FILES, AUTHORED_YEAR, META, TRIBE_YEAR, YEAR } from './testing/yearFixtures'
 import * as yearBordersModule from './yearBorders'
 
 import type { MapLayers } from '../scene/layers/mapLayers'
@@ -197,7 +189,6 @@ describe('createMapPipeline', () => {
         FR('phaseRelief'),
         FR('loadingYear', { year: '1100' }),
         FR('phaseOverlaps'),
-        FR('phaseCut'),
         FR('phaseBorders'),
         FR('phaseNames'),
         FR('phaseEvents'),
@@ -425,144 +416,84 @@ describe('createMapPipeline', () => {
       expect(deps.sources.askedYear).toBe(1100)
     })
 
-    // Review R5: the cut runs beside the bake, before anything of the year on screen is touched.
-    it('sets nothing aside and hands no cut when the next year’s cut fails, the year on screen left whole', async () => {
+    // The dev, 2026-12-14: a map without its image tiles is not shown — the year fails, the one on screen left whole.
+    it('sets nothing aside and hands no tiles when the next year has none, the year on screen left whole', async () => {
       let year: RegionSet = AUTHORED_YEAR
+      let painted = true
       const { deps, dev, pipeline } = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(year) } }),
+        assets: fakeAssets({
+          regions: { load: () => Promise.resolve(year) },
+          imageTiles: {
+            meta: () =>
+              painted
+                ? Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES)))
+                : Promise.reject(new Error(missingTilesMessage(1200))),
+            tile: () => Promise.resolve(SEED_TILE),
+          },
+        }),
       })
       shelvingLayers(deps.layers, deps.sources)
       await pipeline.start()
-      const primed = asMock(deps.layers.primeFillArrays).mock.calls.length
-      vi.spyOn(fillModule, 'fillTriangles').mockImplementation(() => {
-        throw new Error('the cut said no')
-      })
+      const primed = asMock(deps.layers.primeTileSeed).mock.calls.length
+      painted = false
       year = { ...AUTHORED_YEAR, year: 1200 }
       dev.political.year = 1200
       await pipeline.rebuildPolitical()
       expect(asMock(deps.layers.shelveYear)).not.toHaveBeenCalled()
-      expect(asMock(deps.layers.primeFillArrays).mock.calls).toHaveLength(primed)
+      expect(asMock(deps.layers.primeTileSeed).mock.calls).toHaveLength(primed)
       expect(deps.sources.regionSet).toBe(AUTHORED_YEAR)
-      expect(asMock(deps.ui.reportAssetFailure)).toHaveBeenCalledWith('regions', expect.any(Error))
+      const [, error] = asMock(deps.ui.reportAssetFailure).mock.calls.at(-1) as [string, Error]
+      expect(error.message).toContain('pnpm bake:year 1200')
     })
 
-    // Review QUAL-002: the heights the compute lays on are the relief's own, and the key carries the relief read.
-    it('lays the fills on the relief’s very heights, keyed by the relief they were read from', async () => {
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
+    // The dev, 2026-12-14: tiles painted from another state of the map are not this map's — refused, the command named.
+    it('fails the year, naming the command, when its tiles were painted from another state of the map', async () => {
+      const { deps, pipeline } = build({
+        assets: fakeAssets({
+          regions: { load: () => Promise.resolve(AUTHORED_YEAR) },
+          imageTiles: {
+            meta: () => Promise.resolve(tilesMeta('an older map')),
+            tile: () => Promise.resolve(SEED_TILE),
+          },
+        }),
+      })
+      await pipeline.start()
+      expect(asMock(deps.layers.primeTileSeed)).not.toHaveBeenCalled()
+      const [asset, error] = asMock(deps.ui.reportAssetFailure).mock.calls[0] as [string, Error]
+      expect([asset, error.message]).toEqual(['regions', missingTilesMessage(1100)])
+    })
+
+    // A tile of the farthest tier that does not come is the year's failure: never a year shown without its countries.
+    it('fails the year when one of its farthest tiles does not come', async () => {
+      const { deps, pipeline } = build({
+        assets: fakeAssets({
+          regions: { load: () => Promise.resolve(AUTHORED_YEAR) },
+          imageTiles: {
+            meta: () => Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES))),
+            tile: () => Promise.reject(new TileLoadError('network', 'cut off')),
+          },
+        }),
+      })
+      await pipeline.start()
+      expect(asMock(deps.layers.rebuildFills)).not.toHaveBeenCalled()
+      expect(asMock(deps.ui.reportAssetFailure)).toHaveBeenCalledWith(
+        'regions',
+        expect.any(TileLoadError)
+      )
+    })
+
+    // The year's tiles reach the map before its fills are built, its farthest tiles with them.
+    it('hands the map the year’s tiles and its farthest tiles, before its fills are built', async () => {
       const { deps, pipeline } = build({
         assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
       })
-      const read = { relief: RELIEF, heights: new Float32Array(4096).fill(7) }
-      asMock(deps.layers.reliefHeights).mockImplementation(() => read)
       await pipeline.start()
-      expect(lay.mock.calls[0]?.[0].heights).toBe(read.heights)
-      const [key] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [{ relief: unknown }]
-      expect(key.relief).toBe(RELIEF)
-    })
-
-    // ATLAS-638, review QUAL-001: the one line that asks the fills by tile — without it they come back as one run, and
-    // the whole map is drawn whatever the camera sees.
-    it('asks the fills sorted by tile, and hands their runs to the layers', async () => {
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
-      const { deps, pipeline } = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-      })
-      await pipeline.start()
-      expect(lay.mock.calls[0]?.[0].tileCells).toBe(FILL_TILE_CELLS)
-      const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
-        unknown,
-        { tileRanges?: readonly unknown[] },
+      const [seed] = asMock(deps.layers.primeTileSeed).mock.calls[0] as [
+        { meta: unknown; tiles: ReadonlyMap<string, Uint8Array> },
       ]
-      expect(arrays.tileRanges?.length).toBeGreaterThan(0)
-    })
-
-    // ATLAS-638: a year the reader waits for is laid where they look first — two requests to the worker, the tiles
-    // under the camera's footprint, then the others, which join the layer the first were laid in.
-    describe('the tiles in frame first', () => {
-      /** A footprint in the middle of the map, a part of it only. */
-      const MIDDLE = { minX: -1, maxX: 1, minZ: -1, maxZ: 1 }
-
-      it('asks the worker the tiles in frame, lays the year with them, then adds the others to that layer', async () => {
-        const lay = vi.spyOn(fillBuffersModule, 'layFills')
-        const { deps, pipeline } = build({
-          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-          frame: () => MIDDLE,
-        })
-        const layer = { name: 'the layer laid' }
-        asMock(deps.layers.layPrimedFills).mockImplementation(() => layer)
-        asMock(deps.layers.addFills).mockImplementation(() => true)
-        await pipeline.start()
-        await flush()
-
-        const [first, rest] = lay.mock.calls.map(([request]) => request.tiles ?? [])
-        if (first === undefined || rest === undefined)
-          throw new Error('test: two lots were not asked')
-        // Two lots that share no tile and hold them all, the frame's the smaller.
-        expect(first.length).toBeGreaterThan(0)
-        expect(first.length).toBeLessThan(rest.length)
-        expect(new Set([...first, ...rest]).size).toBe(first.length + rest.length)
-        // The year is laid from the first lot; the second joins the very layer it gave.
-        const [, primed] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [unknown, object]
-        const [joined, added] = asMock(deps.layers.addFills).mock.calls[0] as [object, object]
-        expect(primed).toBe(lay.mock.results[0]?.value)
-        expect([joined, added]).toEqual([layer, lay.mock.results[1]?.value])
-        expect(asMock(deps.layers.rebuildFills)).not.toHaveBeenCalled()
-      })
-
-      it('lays the year whole, in one request, when the host hands no camera', async () => {
-        const lay = vi.spyOn(fillBuffersModule, 'layFills')
-        const { deps, pipeline } = build({
-          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-        })
-        await pipeline.start()
-        await flush()
-        expect(lay.mock.calls.map(([request]) => request.tiles)).toEqual([undefined])
-        expect(asMock(deps.layers.layPrimedFills)).not.toHaveBeenCalled()
-        expect(asMock(deps.layers.rebuildFills)).toHaveBeenCalled()
-      })
-
-      // The dev, 2026-12-05: a file missing never fails the year — the map is laid, and the reader told on screen.
-      it('lays the year all the same and tells the reader when its distances by tile are missing', async () => {
-        vi.spyOn(fillBuffersModule, 'layFills')
-        const { deps, pipeline } = build({
-          assets: fakeAssets({
-            regions: { load: () => Promise.resolve(AUTHORED_YEAR) },
-            bakedTileBands: { load: () => Promise.resolve({ kind: 'stale', why: 'missing' }) },
-          }),
-          frame: () => MIDDLE,
-        })
-        asMock(deps.layers.layPrimedFills).mockImplementation(() => ({ name: 'laid' }))
-        asMock(deps.layers.addFills).mockImplementation(() => true)
-        await pipeline.start()
-        await flush()
-        expect(asMock(deps.ui.reportStaleMap).mock.calls).toEqual([[AUTHORED_YEAR.year]])
-        expect(asMock(deps.ui.reportAssetFailure)).not.toHaveBeenCalled()
-        expect(asMock(deps.layers.addFills)).toHaveBeenCalledTimes(1)
-      })
-
-      it('says nothing of a stale map where the composition measures every year', async () => {
-        const { deps, pipeline } = build({
-          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-          frame: () => MIDDLE,
-        })
-        asMock(deps.layers.layPrimedFills).mockImplementation(() => ({ name: 'laid' }))
-        await pipeline.start()
-        await flush()
-        expect(asMock(deps.ui.reportStaleMap)).not.toHaveBeenCalled()
-      })
-
-      it('owes the other tiles to nothing when the fills were cut here, whole', async () => {
-        vi.spyOn(fillBuffersModule, 'layFills')
-        const { deps, pipeline } = build({
-          assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-          frame: () => MIDDLE,
-        })
-        // The layers built the fills from a cut of their own: no layer to add to.
-        asMock(deps.layers.layPrimedFills).mockImplementation(() => null)
-        await pipeline.start()
-        await flush()
-        expect(asMock(deps.layers.addFills)).not.toHaveBeenCalled()
-      })
+      expect(seed.meta).toBe(deps.sources.imageTiles)
+      expect([...seed.tiles]).toEqual([['0/0/0', SEED_TILE]])
+      expect(firstCall(deps.layers.primeTileSeed)).toBeLessThan(firstCall(deps.layers.rebuildFills))
     })
 
     // ATLAS-399, review QUAL-001: the build's file read on the page reaches the settling, which takes it under the key.
@@ -590,119 +521,6 @@ describe('createMapPipeline', () => {
       ]).toEqual([baked, 'build', 0])
     })
 
-    // ATLAS-396 × ATLAS-398: the vassal is flagged on the page, measured in the compute, and its band comes back laid.
-    it('lays a vassal’s fill with its band: flagged on the way in, its distances in the arrays that come back', async () => {
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
-      const { deps, pipeline } = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(VASSAL_YEAR) } }),
-      })
-      await pipeline.start()
-      const request = lay.mock.calls[0]?.[0]
-      if (request === undefined) throw new Error('test: the compute laid nothing')
-      const vassal = VASSAL_YEAR.regions.findIndex((region) => region.polityId === 'hre')
-      expect([
-        request.regions[vassal]?.banded,
-        request.band === null,
-        request.bandDepths[vassal],
-      ]).toEqual([true, false, 1])
-      const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
-        unknown,
-        { bandDepth: Uint8Array; bandKm: Float32Array[] },
-      ]
-      // Every level's distances of the vassal's vertices (ATLAS-603).
-      const banded = arrays.bandKm.flatMap((level) =>
-        Array.from(level).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
-      )
-      expect(banded.length > 0 && banded.some((km) => km !== 0)).toBe(true)
-    })
-
-    // ATLAS-407: on the built site the year's distances come from the build, laid by the compute instead of measured.
-    it('lays the build’s distances of a vassal’s year, not the ones it would measure', async () => {
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
-      // The year cut once as the dev server cuts it, for the file the build would write of it.
-      const first = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(VASSAL_YEAR) } }),
-      })
-      await first.pipeline.start()
-      const request = lay.mock.calls[0]?.[0]
-      if (request === undefined) throw new Error('test: the compute laid nothing')
-      const measuredFills = vassalBandsModule.cutYearFills(
-        request.regions,
-        request.grid,
-        request.band
-      )
-      const read = readBakedBands(
-        encodeBakedBands(measuredFills, request.grid).slice().buffer,
-        'bands.bin'
-      )
-      // Distances no measure would give — 20 steps everywhere — so the arrays can only have them from the file.
-      const baked = { ...read, levels: read.levels.map((level) => level.fill(-20)) }
-      const { deps, pipeline } = build({
-        assets: fakeAssets({
-          regions: { load: () => Promise.resolve(VASSAL_YEAR) },
-          bakedBands: { load: () => Promise.resolve(baked) },
-        }),
-      })
-      await pipeline.start()
-      const [, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
-        unknown,
-        { bandDepth: Uint8Array; bandKm: Float32Array[] },
-      ]
-      // Every level's distances of the vassal's vertices (ATLAS-603).
-      const banded = arrays.bandKm.flatMap((level) =>
-        Array.from(level).filter((_, vertex) => arrays.bandDepth[vertex] === 1)
-      )
-      expect([
-        lay.mock.calls[1]?.[0].bakedBands,
-        banded.length > 0 && banded.every((km) => km === Math.fround(-20 / 3)),
-      ]).toEqual([baked, true])
-    })
-
-    // ATLAS-407, the dev, 2026-11-10: no fallback — on the built site a file that does not arrive fails the year.
-    it('fails the year, never measures it, when the build’s distances do not arrive', async () => {
-      const { deps, pipeline } = build({
-        assets: fakeAssets({
-          regions: { load: () => Promise.resolve(VASSAL_YEAR) },
-          bakedBands: { load: () => Promise.reject(new Error('/years/1100/bands.bin: HTTP 404')) },
-        }),
-      })
-      await pipeline.start()
-      expect(asMock(deps.layers.primeFillArrays).mock.calls.length).toBe(0)
-      expect(asMock(deps.ui.reportAssetFailure)).toHaveBeenCalledWith('regions', expect.any(Error))
-    })
-
-    it('asks the compute to lay nothing before the relief is built: the page lays the fills once it is', async () => {
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
-      const { deps, pipeline } = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-      })
-      asMock(deps.layers.reliefHeights).mockImplementation(() => null)
-      await pipeline.start()
-      expect([
-        lay.mock.calls.length,
-        asMock(deps.layers.primeFillArrays).mock.calls.length,
-      ]).toEqual([0, 0])
-    })
-
-    // ATLAS-333, ATLAS-396: the fills are laid by the compute before the year is laid, so building them lays nothing here.
-    it('hands the layers the fills laid for an authored year’s very polities and settled tints', async () => {
-      const { deps, pipeline } = build({
-        assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
-      })
-      await pipeline.start()
-      const [key, arrays] = asMock(deps.layers.primeFillArrays).mock.calls[0] as [
-        { regions: unknown; grid: { segX: number }; tintLevels: unknown },
-        { positions: Float32Array; indices: Uint32Array },
-      ]
-      expect(key.regions).toBe(AUTHORED_YEAR.regions)
-      expect(key.grid.segX).toBe(deps.dev.relief.segments)
-      expect(key.tintLevels).toBe(deps.sources.tintLevels)
-      expect([arrays.positions.length > 0, arrays.indices.length % 3]).toEqual([true, 0])
-      expect(firstCall(deps.layers.primeFillArrays)).toBeLessThan(
-        firstCall(deps.layers.rebuildFills)
-      )
-    })
-
     it('measures each step of a change to an authored year, and only the return on a year set aside', async () => {
       const names: string[] = []
       let now = 0
@@ -719,7 +537,7 @@ describe('createMapPipeline', () => {
       await pipeline.rebuildPolitical()
       expect(names).toEqual(
         expect.arrayContaining(
-          ['fetch', 'cut', 'prepare', 'settle', 'fills', 'borders', 'total'].map(
+          ['fetch', 'prepare', 'settle', 'fills', 'borders', 'total'].map(
             (step) => `atlas year 1200 ${step}`
           )
         )
@@ -775,10 +593,10 @@ describe('createMapPipeline', () => {
       expect(asMock(deps.layers.primeTribeCut)).not.toHaveBeenCalled()
     })
 
-    it('cuts nothing ahead for a year the texture carries', async () => {
+    it('reads no tiles for a year the texture carries', async () => {
       const { deps, pipeline } = build()
       await pipeline.start()
-      expect(asMock(deps.layers.primeFillArrays)).not.toHaveBeenCalled()
+      expect(asMock(deps.layers.primeTileSeed)).not.toHaveBeenCalled()
     })
 
     it('sets nothing aside when the same year is drawn again', async () => {

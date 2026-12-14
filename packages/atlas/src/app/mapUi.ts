@@ -48,6 +48,15 @@ export interface MapUi {
    * @returns nothing
    */
   reportStaleMap: (year: number) => void
+  /**
+   * Tell the reader that tiles of a year's map were given up after their tries (the dev, 2026-12-14): the tier above
+   * stands where they are missing, so the map is whole but coarser there. The window with « Réessayer » the dev chose is
+   * ATLAS-395's, not built yet: until then, a notice — as every failure after the first map (`rules/error-handling.md`).
+   * The console lines are the fetcher's.
+   * @param year - the year
+   * @returns nothing
+   */
+  reportTileFailure: (year: number) => void
   /** Unmount everything. */
   dispose: () => void
 }
@@ -118,6 +127,15 @@ export function createMapUi(options: MapUiOptions): MapUi {
         severity: 'degraded',
         title: translate('staleMap', { year: String(year) }),
         detail: translate('staleMapDetail'),
+        detailTranslated: true,
+      })
+    },
+    reportTileFailure(year: number): void {
+      if (options.isDisposed()) return
+      notices.show({
+        severity: 'degraded',
+        title: translate('tilesFailed', { year: String(year) }),
+        detail: translate('tilesFailedDetail'),
         detailTranslated: true,
       })
     },

@@ -22,21 +22,19 @@ function setup() {
 // EHA-595: the bar stood still at 29 % through the whole of the worker's work.
 describe('workerSteps', () => {
   describe('happy path', () => {
-    it('says the overlaps, the cut and the tribes in turn, each further along the share', () => {
+    it('says the overlaps, then the tribes once the year is settled, further along the share', () => {
       const { steps, said } = setup()
       steps.overlaps()
-      steps.cut()
-      steps.cutDone('arrays')
+      steps.settled('year')
       expect(said).toEqual([
         [0.29, 'overlaps'],
-        [0.522, 'cut'],
-        [0.812, 'tribes'],
+        [0.58, 'tribes'],
       ])
     })
 
     it('hands back what each step gave, untouched', () => {
       const { steps } = setup()
-      expect([steps.cutDone('arrays'), steps.tribesDone('patches')]).toEqual(['arrays', 'patches'])
+      expect([steps.settled('year'), steps.tribesDone('patches')]).toEqual(['year', 'patches'])
     })
   })
 
@@ -44,7 +42,7 @@ describe('workerSteps', () => {
     it('does not announce the tribes once they are measured', () => {
       const { steps, said } = setup()
       steps.tribesDone(null)
-      steps.cutDone(null)
+      steps.settled(null)
       expect(said).toEqual([])
     })
   })

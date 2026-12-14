@@ -23,6 +23,7 @@ import REGISTRY from '../../public/years/1100/registry.json?raw'
 import MANIFEST from '../../public/years/index.json?raw'
 import { createSeparateImagesBlur } from '../scene/blur/separateImages'
 import { createMapLayers } from '../scene/layers/mapLayers'
+import { standInTiles, tilesMeta } from '../scene/political/imageTiles/testing/tileStandIns'
 import { TRIBE_RENDER_ORDER } from '../scene/political/tribes/tribeLayer'
 import { createMapSources, refreshReliefSource } from '../sources/mapSources'
 import { createDevState } from '../tunables/devState'
@@ -87,6 +88,8 @@ function drawYear(loaded: RegionSet): {
   sources.regionSet = loaded
   const tints = loaded.regions.map(() => ({ r: 120, g: 90, b: 60 }))
   settleYearBorders(sources, loaded, { borders: { between: [], frontier: [] }, tints }, PALETTE)
+  // Its image tiles' description: the fills are laid from it, the tribes over them.
+  sources.imageTiles = tilesMeta('the year')
   const layers = createMapLayers({
     scene,
     dev,
@@ -102,6 +105,8 @@ function drawYear(loaded: RegionSet): {
     previewIcons: [],
     locale: 'en',
     uploadUnseen: () => undefined,
+    imageTiles: standInTiles(),
+    footprint: () => null,
   })
   layers.rebuildRelief()
   layers.setTexture(new DataTexture(new Uint8Array(16), 2, 2))

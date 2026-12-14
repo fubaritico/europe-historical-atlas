@@ -33,13 +33,7 @@ import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
 import { NO_DEV_TOOLS, mountDevTools } from './devPanel/devTools'
 import { ATLAS_MESSAGES } from './i18n'
-import {
-  bandsSource,
-  fetchAuthoredYears,
-  preparedYearsSource,
-  tileBandsSource,
-  tileFillsSource,
-} from './loading/assets'
+import { fetchAuthoredYears, imageTilesSource, preparedYearsSource } from './loading/assets'
 import { readPagePictures } from './loading/loadingPictures'
 import { createMapBuffer } from './loading/mapBuffer'
 import { createMapPipeline } from './loading/mapPipeline'
@@ -52,7 +46,8 @@ import { NAME_BOARD_FONTS } from './scene/banner/nameBoard'
 import { createStandardBlur as standardBlur } from './scene/blur/standardBlur'
 import { canvasLabelDrawer } from './scene/cities/cityLabel'
 import { canvasSeaLabelDrawer } from './scene/decor/seas/seaLabel'
-import { createMapLayers } from './scene/layers/mapLayers'
+import { YEAR_SHELF_CAPACITY, createMapLayers } from './scene/layers/mapLayers'
+import { createTileStore } from './scene/political/imageTiles/tileCache'
 import { NAME_FACE_URL } from './scene/political/names/nameFace'
 import { createMapSources } from './sources/mapSources'
 import { createDevState } from './tunables/devState'
@@ -81,6 +76,23 @@ import type { Camera } from 'three'
  */
 const TERRITORY_BANNERS = true
 
+/** The farthest tier's tiles of one map on the relief's grid (1400: 21) — a map's net, never let go while it is kept. */
+const FARTHEST_TILES = 21
+
+/** The tiles of the two tiers in frame close up, a tile of margin around (~40, `imageTiles/tileFrame`). */
+const FRAME_TILES = 40
+
+/**
+ * How many image tiles the GPU holds, for every map at once (`scene/political/imageTiles/tileCache`) — counted from what
+ * it must hold (review ARCH-001): the net of every map kept ready — the one shown, those set aside, one being prepared —
+ * and the tiers in frame: 5 × 21 + 40 = 145. A tile is 1 MB on the GPU and as much in the page: ~145 MB each, whatever
+ * the number of maps — where the triangles cost ~60 MB a map, three kept.
+ */
+const TILE_CAPACITY = (YEAR_SHELF_CAPACITY + 2) * FARTHEST_TILES + FRAME_TILES
+
+/** Pixels along an image tile's side — the build's (`core/pipeline/imageTiles`, `IMAGE_TIERS`). */
+const TILE_PX = 512
+
 /**
  * The page's canvas the map is drawn on.
  * @returns it
@@ -94,29 +106,36 @@ function sceneCanvas(): HTMLCanvasElement {
 
 /**
  * The map's layers, with the standard blur and the cities' names drawn in the countries' names' face — made once here,
- * so the face loads once, at the first name.
- * @param scenes - the scene every layer is added to, and the overlay drawn over it
+ * so the face loads once, at the first name — and the years' image tiles fetched from the site as the camera looks.
+ * @param scenes - the scene every layer is added to, the overlay drawn over it, and the navigation, asked where the
+ *   camera looks
  * @param dev - the live tunables
  * @param sources - what has been loaded so far
  * @param uploadUnseen - the viewport's way to send a map set aside to the GPU unseen (ATLAS-396)
- * @param locale - the reader's language, the seas' names written in it
- * @param invalidate - told of every change to the layers, so the map is drawn (ATLAS-304)
+ * @param page - the reader's language, what is told of every change to the layers (ATLAS-304), and the interface
+ * @param page.locale - the reader's language, the seas' names written in it
+ * @param page.invalidate - told of every change to the layers, so the map is drawn
+ * @param page.ui - told when a year's tiles are given up
  * @returns the layers
  */
 function createLayers(
-  scenes: Pick<Parameters<typeof createMapLayers>[0], 'scene' | 'overlay'>,
+  scenes: Pick<Parameters<typeof createMapLayers>[0], 'scene' | 'overlay'> & {
+    controls: { getFootprint: () => GroundRect }
+  },
   dev: Parameters<typeof createMapLayers>[0]['dev'],
   sources: Parameters<typeof createMapLayers>[0]['sources'],
   uploadUnseen: Parameters<typeof createMapLayers>[0]['uploadUnseen'],
-  locale: Locale,
-  invalidate: () => void
+  page: { locale: Locale; invalidate: () => void; ui: Pick<MapUi, 'reportTileFailure'> }
 ): ReturnType<typeof createMapLayers> {
+  const { locale, invalidate, ui } = page
   const cityLabels = redrawWhenDrawn(canvasLabelDrawer(NAME_FACE_URL), invalidate)
   const seaLabels = redrawWhenDrawn(canvasSeaLabelDrawer(NAME_FACE_URL), invalidate)
-  // The map is drawn when something changes, not at every refresh (ATLAS-304): every change to the layers, and every
-  // name drawn once its face is ready, tells it.
+  const tiles = imageTilesSource()
+  // The map is drawn when something changes, not at every refresh (ATLAS-304): every change to the layers, every name
+  // drawn once its face is ready, and every image tile placed, tells it.
   const layers = createMapLayers({
-    ...scenes,
+    scene: scenes.scene,
+    overlay: scenes.overlay,
     dev,
     sources,
     blurMethod: standardBlur(),
@@ -129,6 +148,16 @@ function createLayers(
     previewIcons: previewIcons(window.location.search),
     territoryBanners: TERRITORY_BANNERS,
     uploadUnseen,
+    imageTiles: {
+      store: createTileStore({ tilePx: TILE_PX, capacity: TILE_CAPACITY }),
+      load: tiles.tile,
+      landed: invalidate,
+      giveUp: (year) => {
+        ui.reportTileFailure(year)
+      },
+      now: () => performance.now(),
+    },
+    footprint: () => scenes.controls.getFootprint(),
   })
   return redrawingLayers(layers, invalidate)
 }
@@ -291,32 +320,20 @@ function startMap(deps: {
 }
 
 /**
- * The page's pipeline: the map's collaborators, with what only the page gives — its worker, its frame, and the bands'
- * distances from the build on the built site, measured in the worker on the dev server (ATLAS-407).
+ * The page's pipeline: the map's collaborators, with what only the page gives — its worker, its frame, and the year
+ * the build settled.
  * @param deps - the map's collaborators
- * @param controls - the navigation, asked where the camera looks
- * @param controls.getFootprint - the camera's footprint on the ground
  * @returns the pipeline
  */
 function pagePipeline(
-  deps: Omit<Parameters<typeof createMapPipeline>[0], 'spawn' | 'afterPaint' | 'assets' | 'frame'>,
-  controls: { getFootprint: () => GroundRect }
+  deps: Omit<Parameters<typeof createMapPipeline>[0], 'spawn' | 'afterPaint' | 'assets'>
 ): ReturnType<typeof createMapPipeline> {
   return createMapPipeline({
     ...deps,
-    // The camera's footprint on the ground: the tiles of a year in frame are laid first (ATLAS-638).
-    frame: () => controls.getFootprint(),
     spawn: () => new ComputeWorker(),
     afterPaint: pageAfterPaint,
-    // The distances filed by tile are read alike on the site and on the dev server (ATLAS-638, the dev, 2026-12-05).
-    assets: {
-      bakedBands: bandsSource(!import.meta.env.DEV),
-      bakedTileBands: tileBandsSource(),
-      // The fills the build wrote ready to lay: with them a year's fills are read, never cut (ATLAS-638).
-      bakedTileFills: tileFillsSource(),
-      // The year settled and its tribes measured by the build: read, never computed (ATLAS-638).
-      readyYear: preparedYearsSource(),
-    },
+    // The year settled and its tribes measured by the build: read, never computed (ATLAS-638).
+    assets: { readyYear: preparedYearsSource() },
   })
 }
 
@@ -411,11 +428,12 @@ function bootstrap(): () => void {
   const translate = createTranslator(ATLAS_MESSAGES, locale)
   const { face, ui } = openScreens({ store, locale: localeStore, translate, isDisposed })
   const redraw = createRedraw(window, () => performance.now() / 1000)
-  const layers = createLayers(view, dev, sources, view.uploadUnseen, locale, redraw.invalidate)
-  const pipeline = pagePipeline(
-    { dev, sources, layers, ui, translate, locale, isDisposed },
-    view.controls
-  )
+  const layers = createLayers(view, dev, sources, view.uploadUnseen, {
+    locale,
+    invalidate: redraw.invalidate,
+    ui,
+  })
+  const pipeline = pagePipeline({ dev, sources, layers, ui, translate, locale, isDisposed })
   const interaction = createMapInteraction({
     element: canvas,
     picker: createSurfacePicker({ camera: view.camera, target: layers.pickTarget }),

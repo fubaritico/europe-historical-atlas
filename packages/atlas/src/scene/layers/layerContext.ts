@@ -18,8 +18,11 @@ import type { EventMarkers } from '../events/markers'
 import type { PreviewIcon } from '../events/previewIcons'
 import type { LineLayer } from '../lines/lineLayer'
 import type { LevelledBorderLayer } from '../political/borders/levelledBorderLayer'
-import type { FillLayer } from '../political/fills/fillLayer'
 import type { HatchLayer } from '../political/hatches/hatchLayer'
+import type { ImageTileLayer } from '../political/imageTiles/imageTileLayer'
+import type { TileStore } from '../political/imageTiles/tileCache'
+import type { TileLoadError } from '../political/imageTiles/tileFetcher'
+import type { TileAt } from '../political/imageTiles/tileFrame'
 import type { NameLayer } from '../political/names/nameLayer'
 import type { TribeCutKey } from '../political/tribes/tribeCutKey'
 import type { TribeLayer } from '../political/tribes/tribeLayer'
@@ -33,8 +36,8 @@ import type { MapTitle } from '../sheet/mapTitle'
 import type { PaperSheet } from '../sheet/paperSheet'
 import type { RiverLayer } from '../waters/riverLayer'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
-import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
-import type { IndexedFill } from '@europe-historical-atlas/core/pipeline/indexFill'
+import type { GroundRect } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
+import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePatches'
 import type { DataTexture, Object3D, Scene } from 'three'
 
@@ -59,34 +62,17 @@ export interface LayerHandles {
    * composed layer per split level of homage inside it.
    */
   borders: LevelledBorderLayer | null
-  /** An authored year's polities as geometry on the relief, or `null` when the texture carries them. */
-  fills: FillLayer | null
   /**
-   * The last fills cut, and what they were cut from: the cut depends only on the year and the grid, so a
-   * height-curve slider re-lays the same triangles instead of cutting them again (~170 ms on 1100).
+   * An authored year's polities laid from its image tiles (`files/plans/atlas/image-tiles.md`), or `null` when the
+   * texture carries them.
    */
-  fillCut: { regions: object; segX: number; segY: number; fills: IndexedFill[] } | null
-  /**
-   * The fills laid in the worker for the year about to be laid (ATLAS-396), and what they were laid from — the year's
-   * polities, the grid, the tints, the band depths and the relief, all compared by identity: used once, by the next
-   * build that matches, then let go, as the GPU holds them after.
-   */
-  fillArrays: {
-    regions: object
-    segX: number
-    segY: number
-    tintLevels: object
-    bandDepths: object
-    relief: object | null
-    arrays: FillArrays
-  } | null
+  fills: ImageTileLayer | null
   /** The tribes' colour fading at their limit (ATLAS-258), or `null` when there is none to draw. */
   tribes: TribeLayer | null
   /** The overlaps hatched in their polities' colours (ATLAS-399), or `null` when there is none to draw. */
   hatches: HatchLayer | null
   /**
-   * The last tribe patches built, and what from (`mapTribeLayer`'s key): like {@link LayerHandles.fillCut},
-   * they depend on the year, the grid and the land, not the heights, so a height-curve slider re-lays them
+   * The last tribe patches built, and what from (`mapTribeLayer`'s key): they depend on the year, the grid and the land, not the heights, so a height-curve slider re-lays them
    * instead of measuring every distance again.
    */
   tribeCut: { key: TribeCutKey; patches: TribePatch[] } | null
@@ -148,6 +134,13 @@ export interface MapLayersDeps {
    * its handle stays `null`, and the pointer rests on nothing.
    */
   territoryBanners: boolean
+  /** Where the years' image tiles come from and go to: the store every map shares, how a tile is fetched, who is told. */
+  imageTiles: ImageTilesPort
+  /**
+   * The camera's footprint on the ground, in the map's world space — the tiles under it are the ones fetched.
+   * @returns the footprint, or `null` before the camera is placed
+   */
+  footprint: () => GroundRect | null
   /** The reader's language, the seas' names written in it (ATLAS-440, the dev: *"multilingual"*). */
   locale: Locale
   /**
@@ -160,6 +153,33 @@ export interface MapLayersDeps {
    * uploads nothing. The renderer's, handed in by the composition root — the layers never hold the renderer.
    */
   uploadUnseen: (objects: readonly Object3D[]) => void
+}
+
+/** The image tiles' world, handed by the composition root. */
+export interface ImageTilesPort {
+  /** The store of tiles on the GPU, shared by every year's layer: freed with the layers. */
+  readonly store: TileStore
+  /**
+   * Fetch one of a year's tiles.
+   * @param year - the year
+   * @param at - the tile
+   * @returns its pixels
+   * @throws a `TileLoadError`
+   */
+  readonly load: (year: number, at: TileAt) => Promise<Uint8Array>
+  /** A tile placed: the map must be drawn again. */
+  readonly landed: () => void
+  /**
+   * A tile of a year given up — said once per year's layer: the reader is told.
+   * @param year - the year
+   * @param error - its last failure
+   */
+  readonly giveUp: (year: number, error: TileLoadError) => void
+  /**
+   * The time, ms.
+   * @returns now
+   */
+  readonly now: () => number
 }
 
 /** The layers plus the things they need, passed to every builder instead of captured in a closure. */
@@ -176,4 +196,17 @@ export interface LayerContext extends MapLayersDeps {
   reveal: { value: number }
   /** The level of detail across frames (`scene/detail`): what the vassals, the names' watermark and the cities show. */
   detail: DetailState
+  /**
+   * The farthest tier's tiles of the year about to be laid, fetched with it (`TileSeed`): placed by the next fills built
+   * from that very description, then let go — `null` otherwise.
+   */
+  tileSeed: TileSeed | null
+}
+
+/** A year's farthest tiles, fetched before it is laid, so it is never shown without its countries. */
+export interface TileSeed {
+  /** The description they belong to — the very object the sources hold once the year is installed. */
+  readonly meta: ImageTilesMeta
+  /** Each tile's pixels, by its key (`tileKey`). */
+  readonly tiles: ReadonlyMap<string, Uint8Array>
 }

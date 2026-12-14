@@ -1,0 +1,225 @@
+import { DataTexture, PlaneGeometry } from 'three'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
+import { createElevationLandMask } from '@europe-historical-atlas/core/data/landMask'
+
+import { createLandTextures } from '../../relief/landTextures'
+import { FILL_RENDER_ORDER } from '../fills/fillLayer'
+
+import { createImageTileLayer, tintTexture } from './imageTileLayer'
+import { STAND_IN_TILE, STAND_IN_TILE_PX, tilesMeta } from './testing/tileStandIns'
+import { createTileStore } from './tileCache'
+import { TileLoadError } from './tileFetcher'
+
+import type { ImageTileLayerDeps } from './imageTileLayer'
+import type { TileAt } from './tileFrame'
+import type { Mock } from 'vitest'
+
+/** Land everywhere, two by two. */
+const LAND = createLandTextures(
+  createElevationLandMask(
+    createHeightmap(
+      {
+        width: 2,
+        height: 2,
+        zoom: 5,
+        bbox: { west: 0, south: 0, east: 1, north: 1 },
+        min: 0,
+        max: 10,
+        encoding: 'int16-le-metres',
+      },
+      Int16Array.of(5, 5, 5, 5)
+    ),
+    0
+  )
+)
+
+/** The whole map, as the camera may frame it. */
+const WHOLE = { u0: 0, v0: 0, u1: 1, v1: 1 }
+
+/**
+ * The layer's collaborators, a tile's fetch driven by the test.
+ * @param load - how a tile is fetched; never by default
+ * @returns the collaborators
+ */
+function deps(
+  load: (at: TileAt) => Promise<Uint8Array> = () => new Promise(() => undefined)
+): ImageTileLayerDeps & {
+  landed: Mock<() => void>
+  giveUp: Mock<(error: TileLoadError) => void>
+} {
+  return {
+    geometry: new PlaneGeometry(1, 1),
+    meta: tilesMeta('k'),
+    store: createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 4 }),
+    tints: { levels: [[{ r: 200, g: 40, b: 10 }]], depths: [0] },
+    tint: {
+      map: new DataTexture(new Uint8Array(4), 1, 1),
+      mode: 'overlay',
+      strength: 1,
+      land: LAND,
+    },
+    plane: [1, 1],
+    stops: [0, 0.45, 0.65, 0.8],
+    load,
+    landed: vi.fn<() => void>(),
+    giveUp: vi.fn<(error: TileLoadError) => void>(),
+    now: () => 0,
+  }
+}
+
+/**
+ * Let the promises settle.
+ * @returns once they have
+ */
+const settle = (): Promise<void> => new Promise((done) => setTimeout(done, 0))
+
+/**
+ * A uniform's value.
+ * @param layer - the layer
+ * @param name - the uniform
+ * @returns its value
+ */
+function uniform(layer: ReturnType<typeof createImageTileLayer>, name: string): unknown {
+  return layer.object.material.uniforms[name]?.value
+}
+
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('createImageTileLayer', () => {
+  describe('happy path', () => {
+    it('draws the relief’s very geometry, in the fills’ order, holding no tile yet', () => {
+      const made = deps()
+      const layer = createImageTileLayer(made)
+      expect([layer.object.geometry, layer.object.renderOrder]).toEqual([
+        made.geometry,
+        FILL_RENDER_ORDER,
+      ])
+      expect(made.store.tiles.image.data?.some((byte) => byte !== 0)).toBe(false)
+    })
+
+    it('fetches the farthest tile when the camera looks, places it, and asks for a frame', async () => {
+      const made = deps(() => Promise.resolve(STAND_IN_TILE))
+      const layer = createImageTileLayer(made)
+      layer.follow(WHOLE, 0)
+      await settle()
+      const page = uniform(layer, 'pages') as DataTexture
+      expect([page.image.data?.[0], made.landed.mock.calls.length]).toEqual([1, 1])
+    })
+  })
+
+  describe('variants', () => {
+    it('reads the tier the zoom stands at', () => {
+      const layer = createImageTileLayer(deps())
+      layer.follow(WHOLE, 0.7)
+      expect(uniform(layer, 'tier')).toBe(2)
+    })
+
+    it('sets the level of homage and the blend without a rebuild', () => {
+      const layer = createImageTileLayer(deps())
+      layer.setDetail(1.5)
+      layer.setLook('multiply', 0.5)
+      expect([uniform(layer, 'detail'), uniform(layer, 'strength')]).toEqual([1.5, 0.5])
+    })
+
+    it('places a tile fetched before it was built at once', () => {
+      const layer = createImageTileLayer(deps())
+      layer.seed([0, 0, 0], STAND_IN_TILE)
+      expect((uniform(layer, 'pages') as DataTexture).image.data?.[0]).toBe(1)
+    })
+
+    it('paints a sovereign’s row and leaves a polity not painted at a level transparent', () => {
+      const texture = tintTexture({ levels: [[{ r: 1, g: 2, b: 3 }, null]], depths: [0, 1] })
+      expect(Array.from(texture.image.data ?? [])).toEqual([
+        1, 2, 3, 255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0,
+      ])
+    })
+  })
+
+  describe('managed errors', () => {
+    // The dev, 2026-12-14: a tile given up is said to the reader, once a year's layer.
+    it('tells a tile given up once, however many are', async () => {
+      const made = deps(() => Promise.reject(new TileLoadError('unreadable', 'not a tile')))
+      const layer = createImageTileLayer({
+        ...made,
+        meta: {
+          ...tilesMeta('k'),
+          tiers: tilesMeta('k').tiers.map((tier) => ({ ...tier, held: [0] })),
+        },
+      })
+      layer.follow(WHOLE, 1)
+      await settle()
+      expect(made.giveUp).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  // Review QUAL-001: no room in the store is said once a layer, never at every frame, and asks for no frame.
+  it('says once that the store has no room, and asks for no frame for a tile it could not place', async () => {
+    const made = deps(() => Promise.resolve(STAND_IN_TILE))
+    const store = createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 1 })
+    const other = store.openPage(made.meta.tiers)
+    other.place('0/0/0', STAND_IN_TILE, new Set())
+    const layer = createImageTileLayer({ ...made, store })
+    layer.follow(WHOLE, 0)
+    await settle()
+    layer.seed([0, 0, 0], STAND_IN_TILE)
+    expect([made.landed.mock.calls.length, vi.mocked(console.warn).mock.calls.length]).toEqual([
+      0, 1,
+    ])
+  })
+
+  describe('unmanaged errors', () => {
+    it('refuses a pyramid of another number of tiers than the shader reads', () => {
+      const meta = tilesMeta('k')
+      expect(() =>
+        createImageTileLayer({ ...deps(), meta: { ...meta, tiers: meta.tiers.slice(1) } })
+      ).toThrow('3 tiers')
+    })
+
+    it('refuses tiles of another size than the store’s', () => {
+      expect(() => createImageTileLayer({ ...deps(), meta: tilesMeta('k', 8) })).toThrow('px')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('frees its material, its tints and its page, never the relief’s geometry', () => {
+      const made = deps()
+      const layer = createImageTileLayer(made)
+      const freed: string[] = []
+      made.geometry.addEventListener('dispose', () => freed.push('geometry'))
+      layer.object.material.addEventListener('dispose', () => freed.push('material'))
+      ;(uniform(layer, 'tints') as DataTexture).addEventListener('dispose', () =>
+        freed.push('tints')
+      )
+      ;(uniform(layer, 'pages') as DataTexture).addEventListener('dispose', () =>
+        freed.push('page')
+      )
+      layer.dispose()
+      expect(freed.sort()).toEqual(['material', 'page', 'tints'])
+    })
+
+    it('drops a tile that comes after it was freed', async () => {
+      let resolve: (pixels: Uint8Array) => void = () => undefined
+      const made = deps(
+        () =>
+          new Promise((done) => {
+            resolve = done
+          })
+      )
+      const layer = createImageTileLayer(made)
+      layer.follow(WHOLE, 0)
+      layer.dispose()
+      resolve(STAND_IN_TILE)
+      await settle()
+      expect(made.landed).not.toHaveBeenCalled()
+    })
+  })
+})

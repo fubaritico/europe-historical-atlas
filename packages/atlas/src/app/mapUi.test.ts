@@ -134,6 +134,30 @@ describe('createMapUi', () => {
     })
   })
 
+  // The dev, 2026-12-14: tiles given up after their tries are told on screen, the map — coarser there — kept.
+  describe('tiles of a map given up', () => {
+    it('tells it politely over the working map, the year in the title, with what to do', () => {
+      const { host, ui, progress } = mount()
+      ui.reportTileFailure(1400)
+      expect(host.querySelector('[role="status"]')?.textContent).toContain(
+        'Une partie de la carte de 1400 n’a pas pu être chargée.'
+      )
+      expect(host.textContent).toContain('Rechargez la page')
+      expect([host.querySelector('[role="alert"]'), progress.end.mock.calls.length]).toEqual([
+        null,
+        0,
+      ])
+      ui.dispose()
+    })
+
+    it('posts nothing once the app is gone', () => {
+      const { host, ui } = mount(() => true)
+      ui.reportTileFailure(1400)
+      expect(host.querySelector('[role="status"]')).toBeNull()
+      ui.dispose()
+    })
+  })
+
   describe('managed errors', () => {
     it('keeps the console line for whoever is looking at one', () => {
       const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)

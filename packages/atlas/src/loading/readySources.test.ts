@@ -1,28 +1,14 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import {
-  encodeBakedTileFills,
-  readBakedTileFills,
-} from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { encodeReadyYear } from '@europe-historical-atlas/core/pipeline/readyYear'
 
-import {
-  CUT_TILE_FILLS,
-  createFetchBakedTileFillsSource,
-  readyTilesOf,
-  tileFillsOfYear,
-} from './bakedTileFillsSource'
 import { COMPUTED_YEARS, createFetchReadyYearSource, readyYearOfPage } from './readyYearSource'
 
-import type { TileFillsRead } from './bakedTileFillsSource'
 import type { ReadyYearRead } from './readyYearSource'
 import type { SettledYear } from '@europe-historical-atlas/core/pipeline/settleYear'
 
-// ATLAS-638: what the build generated for a year — its fills by tile, the year settled and its tribes — read alike on
+// ATLAS-638: what the build generated for a year — the year settled and its tribes — read alike on
 // the site and on the dev server; a file missing or unreadable never fails the year (the dev, 2026-12-05).
-
-/** The grid the files are written for: two tiles of two cells a side each way. */
-const GRID = { segX: 4, segY: 4 }
 
 /**
  * Bytes gzipped, as the build gzips — by the browser's own stream, the page's test having no Node.
@@ -64,21 +50,6 @@ async function heard<T>(
   return counts
 }
 
-/**
- * A year's fills file: the first tile holding a block of five bytes, gzipped, the others nothing.
- * @returns the file's bytes
- */
-async function fillsFile(): Promise<Uint8Array> {
-  const block = await gzip(new Uint8Array([1, 2, 3, 4, 5]))
-  return encodeBakedTileFills([block, null, null, null], {
-    grid: GRID,
-    tileCells: 2,
-    key: 'k1',
-    banded: [true, false],
-    levels: 2,
-  })
-}
-
 /** A settled year holding nothing, enough for the file to read. */
 const SETTLED = {
   tints: [],
@@ -94,115 +65,6 @@ const SETTLED = {
   hatchRefusals: [],
   overlapsFrom: 'build',
 } as unknown as SettledYear
-
-describe("a year's fills written by the build", () => {
-  describe('happy path', () => {
-    it('reads 1100’s fills by tile from its folder, each block left as the build filed it', async () => {
-      const fetchFile = answering(await fillsFile(), 200)
-      const read = await createFetchBakedTileFillsSource('/years', fetchFile).load(1100)
-      expect([
-        fetchFile.mock.calls,
-        read.kind === 'file' && [read.fills.key, read.fills.block(1), read.fills.banded],
-      ]).toEqual([[['/years/1100/fills.tiles.bin']], ['k1', null, [true, false]]])
-    })
-
-    it('inflates the blocks of the tiles asked, in their order, an empty tile as nothing', async () => {
-      const file = readBakedTileFills((await fillsFile()).slice().buffer, 'f')
-      const ready = await readyTilesOf(file, [3, 0])
-      expect([
-        ready.blocks[0],
-        [...new Uint8Array(ready.blocks[1] ?? new ArrayBuffer(0))],
-        ready.banded,
-        ready.levels,
-      ]).toEqual([null, [1, 2, 3, 4, 5], [true, false], 2])
-    })
-
-    it('keeps a file written for the page’s grid, tiles, key and count of regions', async () => {
-      const read: TileFillsRead = {
-        kind: 'file',
-        fills: readBakedTileFills((await fillsFile()).slice().buffer, 'f'),
-      }
-      const page = { grid: GRID, tileCells: 2, key: 'k1', regions: 2 }
-      expect(tileFillsOfYear(read, page, 1100)).toBe(read)
-    })
-  })
-
-  describe('variants', () => {
-    it('cuts, with a warning, a file of another grid or of other tiles — the panel asked for another map', async () => {
-      const read: TileFillsRead = {
-        kind: 'file',
-        fills: readBakedTileFills((await fillsFile()).slice().buffer, 'f'),
-      }
-      const page = { grid: GRID, tileCells: 2, key: 'k1', regions: 2 }
-      const others = [
-        { ...page, grid: { segX: 8, segY: 4 } },
-        { ...page, tileCells: 4 },
-      ]
-      const { out, warns } = await heard(() => others.map((p) => tileFillsOfYear(read, p, 1100)))
-      expect([out, warns]).toEqual([[{ kind: 'cut' }, { kind: 'cut' }], 2])
-    })
-
-    it('says stale a file written for another state of the map: another key, or another count of regions', async () => {
-      const read: TileFillsRead = {
-        kind: 'file',
-        fills: readBakedTileFills((await fillsFile()).slice().buffer, 'f'),
-      }
-      const page = { grid: GRID, tileCells: 2, key: 'k1', regions: 2 }
-      const others = [
-        { ...page, key: 'k2' },
-        { ...page, regions: 3 },
-      ]
-      const { out, warns } = await heard(() => others.map((p) => tileFillsOfYear(read, p, 1100)))
-      expect([out, warns]).toEqual([
-        [
-          { kind: 'stale', why: 'other' },
-          { kind: 'stale', why: 'other' },
-        ],
-        2,
-      ])
-    })
-
-    it('reads nothing and says nothing where the composition cuts every year', async () => {
-      const { out, warns, errors } = await heard(() => CUT_TILE_FILLS.load(1100))
-      expect([out, warns, errors]).toEqual([{ kind: 'cut' }, 0, 0])
-    })
-  })
-
-  describe('managed errors', () => {
-    it('says a year with no file stale, missing, with a warning and no error', async () => {
-      const source = createFetchBakedTileFillsSource('/years', answering(null, 404))
-      const { out, warns, errors } = await heard(() => source.load(1100))
-      expect([out, warns, errors]).toEqual([{ kind: 'stale', why: 'missing' }, 1, 0])
-    })
-
-    it('says stale, unreadable, a file the server fails to send, a transport that throws and bytes that are not the file', async () => {
-      const throwing = vi.fn(() => Promise.reject(new Error('offline')))
-      const sources = [answering(null, 500), throwing, answering(new Uint8Array(64), 200)]
-      const { out, errors } = await heard(() =>
-        Promise.all(sources.map((f) => createFetchBakedTileFillsSource('/years', f).load(1100)))
-      )
-      expect([out, errors]).toEqual([Array(3).fill({ kind: 'stale', why: 'unreadable' }), 3])
-    })
-  })
-
-  describe('unmanaged errors', () => {
-    it('rejects when a block is not gzipped, for the pipeline to cut instead', async () => {
-      const file = readBakedTileFills(
-        encodeBakedTileFills([new Uint8Array([1, 2, 3]), null, null, null], {
-          grid: GRID,
-          tileCells: 2,
-          key: 'k',
-          banded: [],
-          levels: 0,
-        }).slice().buffer,
-        'f'
-      )
-      await expect(readyTilesOf(file, [0])).rejects.toBeDefined()
-    })
-  })
-
-  // L5: N/A here — the tiles' edges are the format's, tested in core (`bakedTileFills.test`).
-})
 
 describe('a year settled by the build', () => {
   describe('happy path', () => {
