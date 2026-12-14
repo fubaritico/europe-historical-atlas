@@ -540,3 +540,12 @@ target.z)` would be coherent with the navigation that already exists.
   `year.ready.bin` written before is refused, said, and the page computes the map itself — slower — until « Générer la
   texture » or `bake:year` writes it again; the site's build writes it anew. 1100 to 1400 baked again on 2026-12-09.
   **Severity: à savoir.**
+- **The countries are image tiles since 2026-12-14** (ATLAS-635, `8d3c48fa`; `files/plans/atlas/image-tiles.md`): the
+  entries above on the fills' cut, `fills.tiles.bin` and the bands' files describe code the page no longer reads — its
+  removal is step 2b. **Three things to know**: (1) **on the dev server a map shows only once painted** —
+  `pnpm bake:year <year>` or « Générer la texture », ~1 to 4 min a map — else the year fails, the command named (the
+  dev's call); (2) **a decoded picture's alpha is lost in Safari** (measured, Safari 26.5 multiplies the colour by it):
+  a tile's alpha is always 255, never carry data there — and a distance is told only up to `IMAGE_BAND_KM`, derived from
+  the widest band of `data/vassalBand` since 2026-12-14 (clamped short of it, whole countries came out darkened); (3) **each map kept ready holds its farthest tier on the GPU,
+  ~21 MB** (`main.ts` `TILE_CAPACITY`, 145 tiles, the store refuses past 255) — tiles of 256 px for that tier would make
+  it a quarter. **Severity: worth knowing.**

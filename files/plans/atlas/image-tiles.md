@@ -112,6 +112,14 @@ direct upload: **14 ms and 15 ms for 21 tiles** (a synthetic tile in Chrome — 
   the browser decoded it (`app/tileUpload`, three's `copyTextureToTexture`), and the picture is let go. The page's
   145 MB copy is gone.
 - The exact reader of the PNG moved to the build (`bake/pngRead.ts`): it proves what the build writes.
+- **The bands, put right the same evening** (the dev's captures, in Chrome: the Teutonic Order grey in patches, France
+  mottled — a defect of step 2, not of the decoding: the tiles on the GPU were read back byte for byte equal to the
+  files). Two causes: the distances were clamped at 12 km while a sovereign's band is 20, so a sovereign's whole ground
+  read as standing in its band and was darkened where its vassals' was not; and at level 0 a vassal was given a vassal's
+  band where the fills gave every polity a sovereign's (it wears its sovereign's block there). Now the distances run to
+  the widest band (`IMAGE_BAND_KM` from `data/vassalBand`, ~320 m a step), and the shader mixes the two levels' bands as
+  the fills did. `IMAGE_TILES_VERSION` 3; every map painted again once. Proved on the dev server against the site, the
+  same camera: with the band switched off on the GPU, the two maps were the same.
 
 ## At scale — hundreds of maps (REPO-731)
 

@@ -10,7 +10,7 @@
  * | --- | --- |
  * | the 12 high | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
  * | the next 6 | the distance to the edge of the colour block it belongs to at the tier's level, `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} |
- * | the 6 low | the same at the level below, so the band changes as the tints are mixed between the two |
+ * | the 6 low | the same at the next level, one deeper, so the band changes as the tints are mixed between the two |
  *
  * **The alpha carries nothing, always `255`** (the dev, 2026-12-14; format version 2): a browser that decodes the
  * picture itself multiplies the colour by the alpha — Safari, measured — so a value there would be lost.
@@ -21,6 +21,7 @@
  */
 
 import { rasteriseRegions } from '../data/regionRaster'
+import { SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH_KM } from '../data/vassalBand'
 import { distanceToOutside } from '../geo/distanceTransform'
 
 import type { Region } from '../data/regionSource'
@@ -46,12 +47,16 @@ export const IMAGE_TIERS: readonly ImageTier[] = [
   { tileCells: 32, tilePx: 512 },
 ]
 
-/** The widest band, km: the distances are clamped to it — the sovereigns' and the vassals' bands lie within. */
-export const IMAGE_BAND_KM = 12
+/**
+ * The widest band, km: the distances are clamped to it, so both bands must lie within — the sovereigns' (20 km) and the
+ * vassals' (12). Clamped at 12 (format 2), every pixel deeper than 12 km in a sovereign read as standing in its band, and
+ * its whole ground was darkened where its vassals' was not (seen by the dev, 2026-12-14).
+ */
+export const IMAGE_BAND_KM = Math.max(SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH_KM)
 
 /**
  * The steps a distance is told in, `0` on the edge to {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM}: six bits,
- * ~190 m a step — finer than the closest tier's pixel (~470 m), and the band is smoothed between pixels.
+ * ~320 m a step — finer than the closest tier's pixel (~470 m), and the band is smoothed between pixels.
  */
 export const IMAGE_DISTANCE_STEPS = 63
 
@@ -285,7 +290,7 @@ function tileWindow(year: ImageTileYear, at: ImageTileAt, tier: ImageTier): Tile
  * @param window - the window
  * @param cells - each window pixel's polity, `-1` for no one
  * @param here - each window pixel's distance at the tier's level, in pixels
- * @param below - the same at the level below
+ * @param below - the same at the next level, one deeper
  * @returns the pixels, each packed in its three colours as the module's table says, its alpha full; `null` when no pixel
  *   of the tile has a polity
  */
@@ -360,7 +365,7 @@ export function distanceStep(km: number): number {
  * the tests and the tools.
  * @param pixels - the tile's pixels
  * @param at - the pixel's index
- * @returns the index plus one, the step at the tier's level, the step at the level below
+ * @returns the index plus one, the step at the tier's level, the step at the next level, one deeper
  */
 export function readTilePixel(pixels: Uint8Array, at: number): [number, number, number] {
   const o = at * 4
@@ -369,7 +374,7 @@ export function readTilePixel(pixels: Uint8Array, at: number): [number, number, 
 }
 
 /** The version of a year's tiles' description: a page refuses another. */
-export const IMAGE_TILES_VERSION = 2
+export const IMAGE_TILES_VERSION = 3
 
 /** The description of a year's tiles, in its folder. */
 export const IMAGE_TILES_FILE = 'tiles.json'

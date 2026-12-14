@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH_KM } from '../data/vassalBand'
+
 import {
   IMAGE_BAND_KM,
   IMAGE_DISTANCE_STEPS,
@@ -155,6 +157,14 @@ describe('imageTiles', () => {
         distanceStep(IMAGE_BAND_KM / 2),
         distanceStep(IMAGE_BAND_KM * 3),
       ]).toEqual([0, 32, IMAGE_DISTANCE_STEPS])
+    })
+
+    // Seen by the dev, 2026-12-14: clamped at 12 km, a sovereign's ground read as standing in its 20 km band, darkened
+    // all over where its vassals' was not.
+    it('tells a distance up to the widest band apart from the band’s end, the sovereigns’ included', () => {
+      expect(distanceStep(SOVEREIGN_BAND_WIDTH_KM - 2)).toBeLessThan(IMAGE_DISTANCE_STEPS)
+      expect(distanceStep(VASSAL_BAND_WIDTH_KM)).toBeLessThan(IMAGE_DISTANCE_STEPS)
+      expect(distanceStep(SOVEREIGN_BAND_WIDTH_KM)).toBe(IMAGE_DISTANCE_STEPS)
     })
 
     // The dev, 2026-12-14: a browser that decodes the picture multiplies the colour by the alpha (Safari, measured):

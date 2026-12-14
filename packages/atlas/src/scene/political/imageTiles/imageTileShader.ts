@@ -4,7 +4,13 @@
  * its polity and its distances, mixes the tints of the two levels the zoom stands between and darkens the band.
  */
 
-import { SOVEREIGN_BAND_WIDTH_KM } from '@europe-historical-atlas/core/data/vassalBand'
+import {
+  SOVEREIGN_BAND_SHADE,
+  SOVEREIGN_BAND_WIDTH_KM,
+  VASSAL_BAND_SHADE,
+  VASSAL_BAND_WIDTH_KM,
+  bandShadeAt,
+} from '@europe-historical-atlas/core/data/vassalBand'
 import { IMAGE_DISTANCE_STEPS } from '@europe-historical-atlas/core/pipeline/imageTiles'
 
 import { BAND_FUNCTION_GLSL } from '../fills/fillShader'
@@ -44,7 +50,7 @@ const UNIFORMS_GLSL = /* glsl */ `
 
 /**
  * A tile's pixel unpacked (core's `pipeline/imageTiles`, `tilePixels`): 24 bits in its three colours, its alpha full —
- * the polity's index plus one on twelve, the distance at the tier's level on six, at the level below on six.
+ * the polity's index plus one on twelve, the distance at the tier's level on six, at the next level, one deeper, on six.
  */
 const PACKED_GLSL = /* glsl */ `
   #define DISTANCE_STEPS ${IMAGE_DISTANCE_STEPS.toFixed(1)}
@@ -92,6 +98,40 @@ const LOOKUP_GLSL = /* glsl */ `
   }
 `
 
+const bandAt = (km: number, sovereign: boolean): number =>
+  sovereign
+    ? bandShadeAt(SOVEREIGN_BAND_SHADE, -km, SOVEREIGN_BAND_WIDTH_KM)
+    : bandShadeAt(VASSAL_BAND_SHADE, -km, VASSAL_BAND_WIDTH_KM)
+
+/**
+ * What a fragment's colour is multiplied by, as the fragment stage computes its band — **on the CPU, expression for
+ * expression**, so a test can hold the tiles' band against the fills' (`fills/fillShader.shaderBandShade`) without a GPU
+ * (review QUAL-001, 2026-12-14). The sovereigns' width is the constant: it undulates only were
+ * `SOVEREIGN_BAND_IRREGULARITY` above nought, which a test pins (review QUAL-002).
+ * @param at - what one fragment reads
+ * @param at.tier - the tier of the tile it found
+ * @param at.nearKm - the tile's distance at its tier's level, km, positive inside
+ * @param at.nextKm - its distance at the next level, km
+ * @param at.sovereign - whether its polity is a sovereign
+ * @param detail - the display level, continuous
+ * @param levels - the year's display levels, at least one
+ * @returns the multiplier, `VASSAL_BAND_SHADE` or `SOVEREIGN_BAND_SHADE` to `1`
+ */
+export function tileBandShade(
+  at: { tier: number; nearKm: number; nextKm: number; sovereign: boolean },
+  detail: number,
+  levels: number
+): number {
+  const top = Math.max(0, levels - 1)
+  const d = Math.min(Math.max(detail, 0), top)
+  const below = Math.floor(d)
+  const above = Math.min(below + 1, top)
+  const own = Math.min(at.tier, top)
+  const far = own === below ? at.nextKm : at.nearKm
+  const lower = bandAt(at.nearKm, below === 0 || at.sovereign)
+  return lower + (bandAt(far, above === 0 || at.sovereign) - lower) * (d - below)
+}
+
 /**
  * The fragment stage for a year of so many display levels.
  * @param levels - the year's display levels, at least one
@@ -121,12 +161,19 @@ export function imageTileFragmentShader(levels: number): string {
     float above = min(below + 1.0, ${top});
     vec4 tint = mix(texelFetch(tints, ivec2(index, int(below)), 0), texelFetch(tints, ivec2(index, int(above)), 0), d - below);
     if (tint.a < 0.01) discard;
-    // The band at the tier's level, and at the level below it when the zoom stands between the two.
+    // The band of each of the two levels the zoom stands between, mixed as the tints are — as the fills did
+    // (\`fillShader.shaderBandShade\`): at level 0 every polity wears its sovereign's block, so its band is a sovereign's.
+    // The tile holds the distances of its tier's level and the next; a tier shown for another level (the one above,
+    // while the asked one comes in) gives its own level's for both.
     float own = min(float(found.tier), ${top});
-    float near = nearAt(p, found.layer, false);
-    float km = (abs(own - below) < 0.5 ? mix(near, nearAt(p, found.layer, true), d - below) : near) * bandKm;
+    float near = nearAt(p, found.layer, false) * bandKm;
+    float far = abs(own - below) < 0.5 ? nearAt(p, found.layer, true) * bandKm : near;
     float sovereign = texelFetch(tints, ivec2(index, ${String(levels)}), 0).r;
-    float bandShade = bandAt(-km, sovereign, ${SOVEREIGN_BAND_WIDTH_KM.toFixed(3)});
+    float bandShade = mix(
+      bandAt(-near, below < 0.5 ? 1.0 : sovereign, ${SOVEREIGN_BAND_WIDTH_KM.toFixed(3)}),
+      bandAt(-far, above < 0.5 ? 1.0 : sovereign, ${SOVEREIGN_BAND_WIDTH_KM.toFixed(3)}),
+      d - below
+    );
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     vec3 hue = tint.rgb / max(tint.a, 1e-3);
     vec3 tinted = base + (blend(base, hue) - base) * strength * tint.a;
