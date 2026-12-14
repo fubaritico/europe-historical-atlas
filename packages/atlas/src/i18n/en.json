@@ -32,5 +32,7 @@
   "unexpectedError": "An unexpected error occurred. The map may be incomplete.",
   "dismiss": "Close",
   "staleMap": "The generated map of {year} is not up to date.",
-  "staleMapDetail": "It has just been computed on the spot, which takes longer. Generate the map again for it to open without waiting."
+  "staleMapDetail": "It has just been computed on the spot, which takes longer. Generate the map again for it to open without waiting.",
+  "tilesFailed": "Part of the map of {year} could not be loaded.",
+  "tilesFailedDetail": "Where it is missing, the map shows a coarser drawing of the same countries. Reload the page to try again."
 }

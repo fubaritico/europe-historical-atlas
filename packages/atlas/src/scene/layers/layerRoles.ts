@@ -30,8 +30,6 @@ export const LAYER_ROLES = {
   rivers: 'draped',
   borders: 'draped',
   fills: 'draped',
-  fillCut: 'cache',
-  fillArrays: 'cache',
   tribes: 'draped',
   hatches: 'draped',
   tribeCut: 'cache',

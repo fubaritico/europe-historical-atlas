@@ -28,6 +28,7 @@ import type { OverlapHatch } from '@europe-historical-atlas/core/data/overlapHat
 import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBorders'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { River } from '@europe-historical-atlas/core/data/riverSource'
+import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { YearNames } from '@europe-historical-atlas/core/pipeline/yearNames'
 import type { RgbColor } from '@europe-historical-atlas/core/utils/color'
 
@@ -131,6 +132,11 @@ export interface MapSources {
   yearNames: YearNames | null
   /** The image of the letters the names are drawn from, in their face — `null` before the face has loaded. */
   nameSheet: NameSheet | null
+  /**
+   * The year's image tiles as the build painted them (`files/plans/atlas/image-tiles.md`): what its countries are laid
+   * from — `null` before they are read, and for a year the texture carries.
+   */
+  imageTiles: ImageTilesMeta | null
 }
 
 /** Where one character sits in the {@link NameSheet}, and how far it reaches, at a font size of one. */
@@ -203,6 +209,7 @@ export function createMapSources(): MapSources {
     hatches: [],
     yearNames: null,
     nameSheet: null,
+    imageTiles: null,
   }
 }
 

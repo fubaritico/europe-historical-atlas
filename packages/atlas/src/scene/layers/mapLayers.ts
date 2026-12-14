@@ -20,12 +20,11 @@ import { createDetailState } from '../detail/detailView'
 import { iconCrossFade } from '../events/icons/crossFade'
 import { rebuildEvents } from '../events/mapEventLayer'
 import { rebuildBorders } from '../political/borders/mapBorderLayer'
-import { addLaidFills, primeFillArrays, rebuildFills } from '../political/fills/mapFillLayer'
+import { followTiles, rebuildFills } from '../political/fills/mapFillLayer'
 import { rebuildNames } from '../political/names/mapNameLayer'
 import { primeTribeCut } from '../political/tribes/mapTribeLayer'
 import { groundOf } from '../relief/groundSurface'
 import { disposeRelief, rebuildRelief, setTexture } from '../relief/mapReliefLayer'
-import { reliefHeights } from '../relief/reliefMesh'
 import { rebuildFrame } from '../sheet/mapFrameLayer'
 import { rebuildCoastline } from '../waters/mapCoastLayer'
 import { rebuildRivers } from '../waters/mapRiverLayer'
@@ -38,15 +37,12 @@ import { LAYER_ROLES, layersWithRole } from './layerRoles'
 import { rebuildSurface } from './rebuildSurface'
 import { createObjectIds, createYearShelf, yearStamp } from './yearShelf'
 
-import type { LayerContext, LayerHandles, MapLayersDeps } from './layerContext'
+import type { LayerContext, LayerHandles, MapLayersDeps, TileSeed } from './layerContext'
 import type { Ground } from '../../picking/groundPicker'
 import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { CameraPose } from '../events/markers'
-import type { FillLayer } from '../political/fills/fillLayer'
-import type { FillArraysKey, ReliefHeights } from '../political/fills/mapFillLayer'
 import type { MeasuredTribes } from '../political/tribes/mapTribeLayer'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
-import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { DataTexture, Object3D } from 'three'
 
 /** Every layer drawn on the scene but the relief, which is freed on its own terms. */
@@ -89,7 +85,7 @@ export interface MapLayers {
    */
   rebuildBorders: () => void
   /**
-   * Lay an authored year's polities on the relief as geometry, or clear them when the texture carries the
+   * Lay an authored year's polities on the relief from its image tiles, or clear them when the texture carries the
    * colour. Needed after a new year, a new relief or the panel's switch.
    * @returns nothing
    */
@@ -229,34 +225,12 @@ export interface MapLayers {
    */
   restoreYear: (year: number) => boolean
   /**
-   * Hand the fills their arrays laid in the worker (ATLAS-396), so building them lays nothing on this thread: taken by
-   * the next build that reads the very same polities, grid, tints and relief.
-   * @param key - what they were laid from
-   * @param arrays - the fills' arrays
+   * Hand the fills the farthest tiles of the year about to be laid, fetched with it: placed by the next fills built from
+   * that very description, so the year is never shown without its countries.
+   * @param seed - the description and the tiles' pixels
    * @returns nothing
    */
-  primeFillArrays: (key: FillArraysKey, arrays: FillArrays) => void
-  /**
-   * Lay the year's fills as {@link MapLayers.rebuildFills} does, and hand back their layer when it was built from the
-   * arrays the worker laid — the tiles in frame, to which the rest of the year's tiles will be added (ATLAS-638).
-   * @returns the layer the rest is owed to; `null` when the fills were cut here, whole, or not built at all — the rest
-   *   is then owed to nothing
-   */
-  layPrimedFills: () => FillLayer | null
-  /**
-   * Add the rest of a year's tiles to the layer its first tiles were laid in, wherever that layer is by now.
-   * @param layer - the layer {@link MapLayers.layPrimedFills} handed back
-   * @param arrays - the other tiles' fills
-   * @returns `false` when the layer was freed meanwhile and nothing was added
-   */
-  addFills: (layer: FillLayer, arrays: FillArrays) => boolean
-  /**
-   * The relief's height at every grid node, one number a node — what the worker lays the fills on (ATLAS-396) — and the
-   * relief they were read from, taken in the same step: fills laid on these heights are this relief's, and no other's,
-   * whatever is rebuilt while the worker lays them (reviews QUAL-001, ARCH-001). A copy: the relief keeps its own.
-   * @returns the heights and their relief; `null` before the relief is built
-   */
-  reliefHeights: () => ReliefHeights | null
+  primeTileSeed: (seed: TileSeed) => void
   /**
    * Hand the tribe layer patches measured elsewhere — in the worker (ATLAS-333) — for the year the sources hold now,
    * so laying them measures nothing on this thread; kept under the settings they were measured with, so a setting
@@ -292,11 +266,6 @@ export interface MapLayers {
    * @returns nothing
    */
   discardYear: () => void
-  /**
-   * Free one year set aside, if it is: its layers are unfinished, it is built again when asked (ATLAS-638).
-   * @param year - the year
-   */
-  forgetYear: (year: number) => void
   /**
    * Send a year set aside to the GPU unseen, so its first showing uploads nothing (ATLAS-396).
    * @param year - the year, aside
@@ -437,9 +406,7 @@ function layerYears(
   | 'yearStamp'
   | 'keepYears'
   | 'discardYear'
-  | 'forgetYear'
   | 'uploadYear'
-  | 'primeFillArrays'
   | 'primeTribeCut'
 > & {
   disposeYears: () => void
@@ -462,12 +429,8 @@ function layerYears(
     yearStamp: stamp,
     keepYears: shelf.keepOnly,
     discardYear: shelf.discard,
-    forgetYear: shelf.forget,
     uploadYear(year: number): void {
       context.uploadUnseen(shelf.objectsOf(year))
-    },
-    primeFillArrays(key, arrays): void {
-      primeFillArrays(context, key, arrays)
     },
     primeTribeCut(grid, measured): void {
       primeTribeCut(context, grid, measured)
@@ -516,6 +479,8 @@ function layerLifecycle(
     frame(zoom: number, pixelsPerUnit: number, seconds: number): void {
       // The relief's scale first, then the line work, then the event icons, all for this zoom.
       frameRelief(context, zoom)
+      // The year's tiles under the camera, fetched as it moves.
+      followTiles(context, zoom)
       frameLineWork(context, zoom, pixelsPerUnit, seconds)
       handles.events?.setZoom(zoom, pixelsPerUnit)
       handles.banner?.setZoom(pixelsPerUnit)
@@ -543,18 +508,10 @@ function layerLifecycle(
       for (const key of TEXTURES) handles[key]?.dispose()
       // The blur method they were handed, with whatever it holds across its blurs.
       context.blurMethod.dispose()
+      // The tiles every map shared, once no layer reads them.
+      context.imageTiles.store.dispose()
     },
   }
-}
-
-/**
- * The relief's heights and the relief they are read from, in one step (ATLAS-396, reviews QUAL-001, ARCH-001).
- * @param context - the layers, whose handles hold the relief
- * @returns them; `null` before the relief is built
- */
-function readReliefHeights(context: LayerContext): ReliefHeights | null {
-  const relief = context.handles.relief
-  return relief === null ? null : { relief, heights: reliefHeights(relief) }
 }
 
 /**
@@ -612,6 +569,7 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
     reveal: { value: 1 },
     // The level of detail the zoom chooses, fading in time toward what it shows.
     detail: createDetailState(),
+    tileSeed: null,
   }
   // The territory's banner, on the overlay from the start: it reads each year as it comes and prepares its models and
   // centres while the page is idle, so the first hover waits for nothing (ATLAS-611). Switched off, never built.
@@ -640,11 +598,10 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
       rebuildNames(context)
     },
     ...layerSetters(context),
-    // A year's tiles in frame laid first, the others joining their layer when they come (ATLAS-638).
-    layPrimedFills: () => (rebuildFills(context) === 'laid' ? context.handles.fills : null),
-    addFills: addLaidFills,
-    reliefHeights: () => readReliefHeights(context),
     isAnimating: (zoom) => layersAnimating(context.handles, zoom),
+    primeTileSeed(seed): void {
+      context.tileSeed = seed
+    },
     ...years,
     ...lifecycle,
     dispose(): void {

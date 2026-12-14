@@ -9,9 +9,10 @@ import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/conte
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { createElevationLandMask } from '@europe-historical-atlas/core/data/landMask'
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
+import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 
 import { ATLAS_MESSAGES } from '../../i18n'
-import { meshVertexGrid } from '../../scene/relief/reliefMesh'
+import { STAND_IN_TILE, tilesMeta } from '../../scene/political/imageTiles/testing/tileStandIns'
 import { createMapSources } from '../../sources/mapSources'
 import { createDevState } from '../../tunables/devState'
 import { createMapPipeline } from '../mapPipeline'
@@ -22,8 +23,9 @@ import type { MapUi } from '../../app/mapUi'
 import type { MapLayers } from '../../scene/layers/mapLayers'
 import type { DevState } from '../../tunables/devState'
 import type { MapAssetSources } from '../assets'
+import type { ImageTilesSource } from '../imageTilesSource'
 import type { MapPipelineDeps } from '../pipelineContext'
-import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
+import type { RegionSet, RegionSource } from '@europe-historical-atlas/core/data/regionSource'
 import type { Mock } from 'vitest'
 
 /** A tiny relief: half sea, half land, so the mask has something to say. */
@@ -33,8 +35,10 @@ export const DEM = createHeightmap(
 )
 export const MASK = createElevationLandMask(DEM, 0)
 
-/** The relief the stand-in layers read their heights from — one object, so a key built on it can be compared. */
-export const RELIEF = { name: 'test relief' }
+/** The farthest tier's one tile of the stand-in years, empty. */
+export const SEED_TILE = STAND_IN_TILE
+
+export { tilesMeta }
 
 /**
  * Read a fake's call record. The fakes are typed as the contracts they stand in for, not as mocks.
@@ -76,12 +80,8 @@ export function fakeLayers(): MapLayers {
     'yearStamp',
     'keepYears',
     'discardYear',
-    'forgetYear',
     'uploadYear',
-    'primeFillArrays',
-    'layPrimedFills',
-    'addFills',
-    'reliefHeights',
+    'primeTileSeed',
     'primeTribeCut',
   ]
   const layers = Object.fromEntries(names.map((n) => [n, vi.fn()])) as unknown as MapLayers
@@ -122,6 +122,7 @@ export function fakeUi(): MapUi {
     dismissLoadingScreen: vi.fn(),
     reportAssetFailure: vi.fn(),
     reportStaleMap: vi.fn(),
+    reportTileFailure: vi.fn(),
     dispose: vi.fn(),
   }
 }
@@ -157,29 +158,62 @@ export const FR = createTranslator(ATLAS_MESSAGES, 'fr')
 export const flush = () => new Promise((settle) => setTimeout(settle, 0))
 
 /**
+ * The image tiles of whatever year the regions read: each description's key that of the files last read for its year —
+ * as the build paints them, read when the page checks it, after the year is read — and every tile the one empty tile.
+ * @param regions - the regions' source the test hands
+ * @returns the regions' source, which records each year read, and the tiles' source
+ */
+function tilesOfRegions(regions: RegionSource): {
+  regions: RegionSource
+  imageTiles: ImageTilesSource
+} {
+  const read = new Map<number, RegionSet>()
+  return {
+    regions: {
+      load: (year) =>
+        regions.load(year).then((set) => {
+          read.set(year, set)
+          return set
+        }),
+    },
+    imageTiles: {
+      meta: (year) => {
+        const meta = tilesMeta('')
+        return Promise.resolve(
+          Object.defineProperty({ ...meta }, 'key', {
+            get: () => {
+              const files = read.get(year)?.authored?.year
+              return files === undefined ? 'no files' : overlapsKey(files)
+            },
+          })
+        )
+      },
+      tile: () => Promise.resolve(SEED_TILE),
+    },
+  }
+}
+
+/**
  * Ports that answer instantly, overridable one at a time.
  * @param over - the ports to replace
  * @returns the ports
  */
 export function fakeAssets(over: Partial<MapAssetSources> = {}): Partial<MapAssetSources> {
+  const tiles = tilesOfRegions(over.regions ?? { load: () => Promise.resolve(YEAR) })
   return {
     heightmap: { load: () => Promise.resolve(DEM) },
     landMask: { load: () => Promise.resolve(MASK) },
     rivers: { load: () => Promise.resolve({ source: 'test', bbox: META.bbox, rivers: [] }) },
-    regions: { load: () => Promise.resolve(YEAR) },
     content: {
       load: () => Promise.resolve({ version: CONTENT_FORMAT_VERSION, events: [], cities: [] }),
     },
     bakedOverlaps: { load: () => Promise.resolve(null) },
-    // The dev server's: nothing baked, the compute measures the bands (ATLAS-407).
-    bakedBands: { load: () => Promise.resolve(null) },
-    // Nothing filed by tile either, and nothing said of it: the tests that lay the frame first hand their own.
-    bakedTileBands: { load: () => Promise.resolve({ kind: 'measured' }) },
-    // Nothing written ready to lay: the compute cuts, as the tests expect.
-    bakedTileFills: { load: () => Promise.resolve({ kind: 'cut' }) },
     // Nothing prepared by the build: the compute settles the year and measures its tribes.
     readyYear: { load: () => Promise.resolve({ kind: 'computed' }) },
     ...over,
+    // The year's image tiles, painted for the very year the regions read: one tile of the farthest tier, empty.
+    regions: tiles.regions,
+    imageTiles: over.imageTiles ?? tiles.imageTiles,
   }
 }
 
@@ -215,11 +249,5 @@ export function build(over: Partial<MapPipelineDeps> = {}): {
     assets: fakeAssets(),
     ...over,
   } as unknown as MapPipelineDeps
-  // The relief's heights, one a node of the grid the year is laid on: flat, as the test relief is small.
-  const { segX, segY } = meshVertexGrid(META, dev.relief.segments)
-  asMock(deps.layers.reliefHeights).mockImplementation(() => ({
-    relief: RELIEF,
-    heights: new Float32Array((segX + 1) * (segY + 1)),
-  }))
   return { deps, dev, pipeline: createMapPipeline(deps) }
 }

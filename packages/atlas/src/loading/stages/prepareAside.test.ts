@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { httpError } from '@europe-historical-atlas/core/data/assetError'
-import * as fillBuffersModule from '@europe-historical-atlas/core/pipeline/fillBuffers'
+import * as settleYearModule from '@europe-historical-atlas/core/pipeline/settleYear'
 
 import { stubNameFace } from '../testing/nameFaceStubs'
 import { asMock, build, deferred, fakeAssets, shelvingLayers } from '../testing/pipelineStubs'
@@ -95,7 +95,7 @@ describe('prepareAside', () => {
     // Review QUAL-003: the decision itself — the compute does not wait for quiet, only the laying does.
     it('computes 1200 before the map is quiet, and sets nothing aside until it is', async () => {
       const { deps, pipeline, loads } = await startedOn1100()
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
+      const lay = vi.spyOn(settleYearModule, 'settleAuthoredYear')
       const quiet = deferred<undefined>()
       const preparing = pipeline.prepareAside(
         1200,
@@ -114,9 +114,9 @@ describe('prepareAside', () => {
       ])
     })
 
-    it('lays 1200 for the click from its preparation in flight, read and cut once', async () => {
+    it('lays 1200 for the click from its preparation in flight, read and settled once', async () => {
       const { deps, dev, pipeline, loads } = await startedOn1100()
-      const lay = vi.spyOn(fillBuffersModule, 'layFills')
+      const lay = vi.spyOn(settleYearModule, 'settleAuthoredYear')
       const quiet = deferred<undefined>()
       const preparing = pipeline.prepareAside(
         1200,
@@ -234,8 +234,8 @@ describe('prepareAside', () => {
   describe('managed errors', () => {
     it('answers a compute that broke irreversible — a defect, never tried again', async () => {
       const { pipeline } = await startedOn1100()
-      const defect = new Error('the cut broke')
-      vi.spyOn(fillBuffersModule, 'layFills').mockImplementation(() => {
+      const defect = new Error('the settling broke')
+      vi.spyOn(settleYearModule, 'settleAuthoredYear').mockImplementation(() => {
         throw defect
       })
       await expect(pipeline.prepareAside(1200, () => true, QUIET)).resolves.toEqual({

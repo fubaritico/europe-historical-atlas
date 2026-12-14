@@ -8,12 +8,13 @@ import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineComp
 import { readyYearStamp } from '@europe-historical-atlas/core/pipeline/readyYear'
 import { hexToRgb } from '@europe-historical-atlas/core/utils/color'
 
+import { WHOLE_MAP, tileKey, tilesIn } from '../../scene/political/imageTiles/tileFrame'
 import { paintsExactFills, yearPaintsExactFills } from '../../scene/political/paintsExactFills'
 import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
-import { meshVertexGrid, meshWorldDepth } from '../../scene/relief/reliefMesh'
-import { WORLD_WIDTH } from '../../scene/world'
+import { meshVertexGrid } from '../../scene/relief/reliefMesh'
 import { politicalPalette } from '../../tunables/params'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
+import { missingTilesMessage } from '../imageTilesSource'
 import { readyYearOfPage } from '../readyYearSource'
 import { AheadReadFailure } from '../workerCut'
 import { workerSteps } from '../workerSteps'
@@ -21,10 +22,8 @@ import { installSettledYear, settleYearBorders } from '../yearBorders'
 import { startStep, timedStep } from '../yearTiming'
 
 import { bakedOverlapsFor, sayStaleOverlaps } from './bakedOverlaps'
-import { joinRest } from './frameFirst'
 import { rebuildYearNames } from './names'
 import { rebuildTexture } from './texture'
-import { laidLots } from './yearFills'
 
 import type { MeasuredTribes } from '../../scene/political/tribes/mapTribeLayer'
 import type { DevState } from '../../tunables/devState'
@@ -50,8 +49,9 @@ import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePat
 const POLITICAL_SPLIT = { fetch: 0.1, compute: 0.65, bake: 0.95 }
 
 /**
- * The same for a year the fills paint — no grid, no bake: read, cut in the worker, laid here. Measured in Chrome on the
- * built site, 2026-11-08, on 1100 at the startup: read 0.3–0.4 s, cut 0.7 s, settled and laid 0.15 s.
+ * The same for a year the fills paint — no grid, no bake: read, settled in the worker (or read as the build settled
+ * it), laid here from its image tiles. The shares of 2026-11-08, when the worker cut the fills (read 0.3–0.4 s, cut
+ * 0.7 s, laid 0.15 s); not measured again since the tiles.
  */
 const EXACT_SPLIT = { fetch: 0.29, cut: 0.87 }
 
@@ -165,9 +165,7 @@ async function installYear(
   //    screen, so nothing of it is touched before them. Done already when the year was computed ahead (ATLAS-396).
   const cut =
     year.cut ??
-    (await timedStep(context.clock, asked, 'prepare', () =>
-      prepareYear(context, loaded, report, true)
-    ))
+    (await timedStep(context.clock, asked, 'prepare', () => prepareYear(context, loaded, report)))
   if (context.isDisposed() || !isCurrent()) return null
   // 4. Lay the year — this thread's own work, held in one block: its step is said and painted first (ATLAS-333).
   report(yearPaintsExactFills(dev, loaded) ? EXACT_SPLIT.cut : POLITICAL_SPLIT.bake, 'borders')
@@ -182,9 +180,9 @@ async function installYear(
   // other's polities, or one kind of year's patterns against the other kind's lines.
   sources.regionSet = loaded
   settle()
-  // The worker's work, once the sources hold the year it was done for: laying the fills and the tribes does nothing here.
-  if (cut !== null) primeWorkerCut(context, loaded, cut)
-  // The fills and the border lines.
+  // The worker's work, once the sources hold the year it was done for: laying the tribes measures nothing here.
+  if (cut !== null) primeWorkerCut(context, cut)
+  // The fills — from the year's image tiles, fetched as the camera looks — and the border lines.
   const endFills = startStep(context.clock, asked, 'fills')
   layFills(context, asked, cut)
   endFills()
@@ -201,27 +199,15 @@ async function installYear(
 }
 
 /**
- * Lay a year's fills, and — when the worker laid its tiles in frame first — leave the others to join them as they
- * come (ATLAS-638): added to the very layer laid here, wherever it is by then, on screen or set aside with its year.
+ * Lay a year's fills from its image tiles; and the reader told when the year the build settled was not this map's.
  * @param context - the pipeline's world
  * @param year - the year
- * @param cut - what the worker prepared for it; `null` when it prepared nothing
+ * @param cut - what was prepared for it; `null` when nothing was
  */
 function layFills(context: PipelineContext, year: number, cut: WorkerCut | null): void {
-  const { layers, ui } = context
-  if (cut === null) {
-    layers.rebuildFills()
-    return
-  }
-  const { rest } = cut
-  // A year laid whole is built as any year; one laid by its tiles in frame keeps its layer, for the rest to join.
-  const layer = rest === null ? null : layers.layPrimedFills()
-  if (rest === null) layers.rebuildFills()
-  // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid — whole
-  // or by its tiles in frame alike (review ARCH-001, 2026-12-05: a year laid whole said nothing).
-  if (cut.staleFiles) ui.reportStaleMap(year)
-  // Cut here, whole — the arrays were not this year's any more — or no layer at all: the rest is owed to nothing.
-  if (layer !== null && rest !== null) joinRest(context, year, layer, rest)
+  context.layers.rebuildFills()
+  // The map is not out of date for the reader to mind before it is on screen: told once its fills are laid.
+  if (cut?.staleFiles === true) context.ui.reportStaleMap(year)
 }
 
 /**
@@ -255,48 +241,36 @@ function settlerOf(
 }
 
 /**
- * Hand the layers what the worker prepared for a year, once the sources hold it: its fills' arrays, keyed by the very
- * polities, grid and tints the sources now hold, and its tribes' patches.
+ * Hand the map what was prepared for a year, once the sources hold it: its image tiles, which its fills are laid from,
+ * and its tribes' patches, measured in the worker.
  * @param context - the pipeline's world
- * @param loaded - the year
- * @param cut - what the worker prepared for it
+ * @param cut - what was prepared for it
  */
-export function primeWorkerCut(context: PipelineContext, loaded: RegionSet, cut: WorkerCut): void {
-  const { layers } = context
-  const key = {
-    regions: loaded.regions,
-    grid: cut.grid,
-    tintLevels: cut.settled.tintLevels,
-    bandDepths: cut.settled.bandDepths,
-    relief: cut.relief,
-  }
-  layers.primeFillArrays(key, cut.fillArrays)
-  if (cut.tribes !== null) layers.primeTribeCut(cut.grid, cut.tribes)
+export function primeWorkerCut(context: PipelineContext, cut: WorkerCut): void {
+  context.sources.imageTiles = cut.tiles
+  context.layers.primeTileSeed({ meta: cut.tiles, tiles: cut.seed })
+  if (cut.tribes !== null) context.layers.primeTribeCut(cut.grid, cut.tribes)
 }
 
 /**
  * What a year needs before it can be laid in one go, both off this thread and side by side (ATLAS-333): the terrain
  * re-baked with its colours, in the share's bake slice — unless the fills paint the year and the bare terrain they lie
  * on is already on the relief, which that bake would give back pixel for pixel — and, for a year the fills paint, its
- * polities cut on the relief's grid in the worker, so laying them cuts nothing here.
+ * image tiles' description, the year settled and its tribes measured (or read as the build prepared them).
  *
- * **The tiles in frame first** (ATLAS-638), for a year the reader waits for: its fills are asked in two lots — the
- * tiles under the camera's footprint, which the year is laid with, then the others, which join its layer when they
- * come (`WorkerCut.rest`) — each from the build's distances filed by tile. A year prepared in the background, nobody
- * waiting, is laid whole.
+ * **A year without its image tiles is not shown** (the dev, 2026-12-14): the page does not paint them — their
+ * description missing, or painted from another state of the map, fails the year, its message naming the command.
  * @param context - the pipeline's world
  * @param loaded - the year's polities
  * @param report - where the bake's progress goes
- * @param frameFirst - `true` to lay the tiles in frame first — a year the reader asked for
- * @returns the worker's cut, or `null` when the texture carries the year or no relief is in yet — the fills then cut,
- *   or say what they wait for, as they always did
- * @throws what the bake or the cut throws — the caller tells it as the year's failure
+ * @returns what was prepared, or `null` when the texture carries the year or no relief is in yet — the fills then say
+ *   what they wait for, as they always did
+ * @throws what the bake, the settling or the tiles' description throws — the caller tells it as the year's failure
  */
 export async function prepareYear(
   context: PipelineContext,
   loaded: RegionSet,
-  report: ProgressReport,
-  frameFirst = false
+  report: ProgressReport
 ): Promise<WorkerCut | null> {
   const { dev, sources } = context
   const exact = yearPaintsExactFills(dev, loaded)
@@ -309,9 +283,7 @@ export async function prepareYear(
           scaleProgress(report, POLITICAL_SPLIT.compute, POLITICAL_SPLIT.bake)
         )
   const authored = loaded.authored
-  // The relief's heights, read now: the fills are laid on the relief on screen, a new one asks for new fills.
-  const read = context.layers.reliefHeights()
-  if (!exact || heightmap === null || authored === undefined || read === null) {
+  if (!exact || heightmap === null || authored === undefined) {
     await bake
     return null
   }
@@ -325,27 +297,48 @@ export async function prepareYear(
   const key = (): string => (made ??= overlapsKey(authored.year))
   // The year as the build prepared it, when the site holds it for this very map: nothing settled, no tribe measured.
   const prepared = readyYearFor(context, loaded, { key, grid })
-  const settling = prepared.then(
-    ({ ready }) => ready?.settled ?? settleInWorker(context, loaded, authored)
-  )
-  const { heights } = read
-  const relief = { grid, heights, worldDepth: meshWorldDepth(heightmap.meta, WORLD_WIDTH) }
-  const [, fills, settled, tribes, { stale }] = await Promise.all([
+  const settling = prepared
+    .then(({ ready }) => ready?.settled ?? settleInWorker(context, loaded, authored))
+    // The tribes are said next only when the year has some to measure.
+    .then((year) => (year.tribes.length > 0 ? steps.settled(year) : year))
+  const [, { tiles, seed }, settled, tribes, { stale }] = await Promise.all([
     bake,
-    // Each polity read from the build's tiles, or cut and measured for its band, off this thread (ATLAS-398).
-    laidLots(
-      context,
-      loaded,
-      { settling, relief, frameFirst, bounds, files: authored.year, key },
-      steps
-    ),
+    yearImageTiles(context, loaded.year, key),
     settling,
     yearTribes(context, loaded, { prepared, settling, bounds, grid }).then(steps.tribesDone),
     prepared,
   ])
-  // Told on screen once, whichever generated file was missing (the dev, 2026-12-05).
-  const staleFiles = fills.staleFiles || stale
-  return { grid, ...fills, staleFiles, relief: read.relief, tribes, settled }
+  return { grid, tiles, seed, staleFiles: stale, tribes, settled }
+}
+
+/**
+ * A year's image tiles' description — refused when it was painted from another state of the map than the one read —
+ * and its farthest tier's tiles, fetched now: the net under every other tier, so the year is never shown without its
+ * countries (`files/plans/atlas/image-tiles.md` § 3; 1400: 21 tiles, 365 kB).
+ * @param context - the pipeline's world
+ * @param year - the year
+ * @param key - makes the key of the year's files
+ * @returns the description and the farthest tiles' pixels, by key
+ * @throws when the description is missing, unreadable, or of another state of the map; or a farthest tile does not
+ *   come — the year's failure
+ */
+async function yearImageTiles(
+  context: PipelineContext,
+  year: number,
+  key: () => string
+): Promise<Pick<WorkerCut, 'tiles' | 'seed'>> {
+  const source = context.assets.imageTiles
+  const tiles = await source.meta(year)
+  if (tiles.key !== key()) throw new Error(missingTilesMessage(year))
+  // Each tile with its pixels, in one wait: one that does not come fails the year.
+  const farthest = await Promise.all(
+    tilesIn(tiles, 0, WHOLE_MAP).map(async ([tier, tx, ty]): Promise<[string, Uint8Array]> => [
+      tileKey(tier, tx, ty),
+      await source.tile(year, [tier, tx, ty]),
+    ])
+  )
+  const seed = new Map(farthest)
+  return { tiles, seed }
 }
 
 /**

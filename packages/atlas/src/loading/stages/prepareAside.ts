@@ -80,7 +80,7 @@ function layAside(context: PipelineContext, year: number, loaded: RegionSet, cut
   try {
     sources.regionSet = loaded
     installSettledYear(sources, cut.settled)
-    primeWorkerCut(context, loaded, cut)
+    primeWorkerCut(context, cut)
     layers.rebuildFills()
     layers.rebuildBorders()
     // Its events are its own, pinned for its year.

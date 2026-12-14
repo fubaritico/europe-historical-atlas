@@ -80,9 +80,8 @@ function layers() {
     isAnimating: vi.fn(() => false),
     pickTarget: vi.fn(() => null),
     ground: vi.fn(() => null),
-    reliefHeights: vi.fn(() => null),
     dispose: vi.fn(),
-    addFills: vi.fn(() => true),
+    restoreYear: vi.fn(() => true),
   }
   return { layers: spies as unknown as MapLayers, spies }
 }
@@ -91,14 +90,14 @@ describe('redrawingLayers', () => {
   it('tells of a change after it is made, and hands back what it returns', () => {
     const { layers: inner, spies } = layers()
     const told: string[] = []
-    spies.addFills.mockImplementation(() => {
-      told.push('added')
+    spies.restoreYear.mockImplementation(() => {
+      told.push('restored')
       return true
     })
     const wrapped = redrawingLayers(inner, () => told.push('told'))
-    expect(wrapped.addFills({} as never, {} as never)).toBe(true)
+    expect(wrapped.restoreYear(1100)).toBe(true)
     wrapped.rebuildNames()
-    expect(told).toEqual(['added', 'told', 'told'])
+    expect(told).toEqual(['restored', 'told', 'told'])
   })
 
   // Mutation: a wrapper that told of every call would keep a still map drawn forever — the frame calls these each tick.
@@ -111,7 +110,6 @@ describe('redrawingLayers', () => {
     wrapped.isAnimating(0)
     wrapped.pickTarget()
     wrapped.ground()
-    wrapped.reliefHeights()
     wrapped.dispose()
     expect(invalidate).not.toHaveBeenCalled()
   })

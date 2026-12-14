@@ -12,7 +12,10 @@
 import type { MapAssetSources } from './assets'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 
-/** How many files started early wait for their step at most: a year's three, and a year being prepared beside it. */
+/**
+ * How many years' files one read keeps waiting for their step, at most — each read its own: the year asked, a year being
+ * prepared beside it, and room for the reader's quick changes.
+ */
 export const EARLY_FILES_KEPT = 6
 
 /** A read that can be started before its step asks for it. */
@@ -77,7 +80,8 @@ export interface EarlyFiles {
   /** The sources, the year's prepared files and names taken from their early start when there is one. */
   readonly assets: MapAssetSources
   /**
-   * Start every file a map is laid from but its polities: the year the build prepared, its fills by tile, its names.
+   * Start every file a map is laid from but its polities: the year the build prepared, its image tiles' description,
+   * its names.
    * @param year - the map's year
    */
   readonly startYear: (year: number) => void
@@ -93,7 +97,7 @@ export interface EarlyFiles {
  */
 export function withEarlyFiles(assets: MapAssetSources, locale: Locale): EarlyFiles {
   const ready = earlyRead((year: number) => assets.readyYear.load(year), String)
-  const fills = earlyRead((year: number) => assets.bakedTileFills.load(year), String)
+  const tiles = earlyRead((year: number) => assets.imageTiles.meta(year), String)
   const names = earlyRead(
     (year: number, language: Locale) => assets.bakedNames.load(year, language),
     (year, language) => `${String(year)} ${language}`
@@ -102,17 +106,17 @@ export function withEarlyFiles(assets: MapAssetSources, locale: Locale): EarlyFi
     assets: {
       ...assets,
       readyYear: { load: ready.load },
-      bakedTileFills: { load: fills.load },
+      imageTiles: { ...assets.imageTiles, meta: tiles.load },
       bakedNames: { load: names.load },
     },
     startYear: (year) => {
       ready.start(year)
-      fills.start(year)
+      tiles.start(year)
       names.start(year, locale)
     },
     clear: () => {
       ready.clear()
-      fills.clear()
+      tiles.clear()
       names.clear()
     },
   }

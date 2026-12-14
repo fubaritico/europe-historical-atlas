@@ -30,18 +30,18 @@ describe('earlyFiles', () => {
       expect(read.calls).toEqual([1400])
     })
 
-    it('starts a year’s prepared file, its fills by tile and its names together', () => {
+    it('starts a year’s prepared file, its image tiles’ description and its names together', () => {
       const ready = vi.fn(() => Promise.resolve({ kind: 'computed' as const }))
-      const fills = vi.fn(() => Promise.resolve({ kind: 'cut' as const }))
+      const tiles = vi.fn(() => Promise.resolve({ key: 'k' }))
       const names = vi.fn(() => Promise.resolve(null))
       const assets = {
         readyYear: { load: ready },
-        bakedTileFills: { load: fills },
+        imageTiles: { meta: tiles, tile: vi.fn() },
         bakedNames: { load: names },
       } as unknown as MapAssetSources
       withEarlyFiles(assets, 'fr').startYear(1400)
       expect(ready).toHaveBeenCalledWith(1400)
-      expect(fills).toHaveBeenCalledWith(1400)
+      expect(tiles).toHaveBeenCalledWith(1400)
       expect(names).toHaveBeenCalledWith(1400, 'fr')
     })
   })
@@ -49,21 +49,21 @@ describe('earlyFiles', () => {
   describe('variants', () => {
     it('hands each of the three sources its early read, read once', async () => {
       const ready = vi.fn(() => Promise.resolve({ kind: 'computed' as const }))
-      const fills = vi.fn(() => Promise.resolve({ kind: 'cut' as const }))
+      const tiles = vi.fn(() => Promise.resolve({ key: 'k' }))
       const names = vi.fn(() => Promise.resolve(null))
       const early = withEarlyFiles(
         {
           readyYear: { load: ready },
-          bakedTileFills: { load: fills },
+          imageTiles: { meta: tiles, tile: vi.fn() },
           bakedNames: { load: names },
         } as unknown as MapAssetSources,
         'fr'
       )
       early.startYear(1400)
       await early.assets.readyYear.load(1400)
-      await early.assets.bakedTileFills.load(1400)
+      await early.assets.imageTiles.meta(1400)
       await early.assets.bakedNames.load(1400, 'fr')
-      expect([ready, fills, names].map((read) => read.mock.calls.length)).toEqual([1, 1, 1])
+      expect([ready, tiles, names].map((read) => read.mock.calls.length)).toEqual([1, 1, 1])
     })
 
     it('lets go of every read nobody took when cleared', async () => {

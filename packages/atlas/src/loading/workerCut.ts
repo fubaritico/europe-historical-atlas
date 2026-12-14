@@ -5,32 +5,24 @@
 
 import type { MeasuredTribes } from '../scene/political/tribes/mapTribeLayer'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
-import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
+import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { SettledYear } from '@europe-historical-atlas/core/pipeline/settleYear'
 
-/** A year prepared in the worker: its fills laid, its tribes measured, the year settled, and the grid they lie on. */
+/** A year prepared for its map: its image tiles' description, its tribes measured, the year settled, and the grid. */
 export interface WorkerCut {
-  /** The relief's subdivision. */
+  /** The relief's subdivision the tribes were measured on. */
   readonly grid: FillGrid
+  /** The year's image tiles as the build painted them — what its fills are laid from (`files/plans/atlas/image-tiles.md`). */
+  readonly tiles: ImageTilesMeta
+  /** Its farthest tier's tiles, fetched with it, by key (`tileKey`): placed when it is laid, then let go. */
+  readonly seed: ReadonlyMap<string, Uint8Array>
   /**
-   * Its fills laid on the relief, in the settled tints — arrays ready to be wrapped (ATLAS-396): the whole year's, or
-   * the tiles in frame alone when `rest` follows.
-   */
-  readonly fillArrays: FillArrays
-  /**
-   * The year's other tiles, still being laid in the worker when the tiles in frame come back (ATLAS-638); `null` for a
-   * year laid whole. A failure is already said in the console: whoever lays the year tells it on screen.
-   */
-  readonly rest: Promise<FillArrays> | null
-  /**
-   * Whether a file the build generated for this year — its fills ready to lay, the year settled, its bands filed by
-   * tile — was missing, unreadable or written for another state of the map: the page computed instead, and the reader
-   * is told on screen that the generated map is not up to date (the dev, 2026-12-05).
+   * Whether the year the build settled (`year.ready.bin`) was missing, unreadable or written for another state of the
+   * map: the worker settled it instead, and the reader is told on screen that the generated map is not up to date (the
+   * dev, 2026-12-05).
    */
   readonly staleFiles: boolean
-  /** The relief they were laid on — read with its heights, before the wait (reviews QUAL-001, ARCH-001). */
-  readonly relief: object
   /** The tribes' patches, measured in the worker too, with their settings; `null` for a year with no tribe. */
   readonly tribes: MeasuredTribes | null
   /** Its colours, tints by level, exact lines and tribes. */

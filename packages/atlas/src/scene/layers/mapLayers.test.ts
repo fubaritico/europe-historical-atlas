@@ -17,8 +17,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { createElevationLandMask } from '@europe-historical-atlas/core/data/landMask'
 import { TRIBE_FEATHER } from '@europe-historical-atlas/core/editor/tribeFeather'
-import * as fillBuffersModule from '@europe-historical-atlas/core/pipeline/fillBuffers'
-import * as fillModule from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import * as patchModule from '@europe-historical-atlas/core/pipeline/tribePatches'
 
 import { createMapSources, refreshReliefSource } from '../../sources/mapSources'
@@ -30,7 +28,15 @@ import { DEPTH_BIAS_UNIFORM } from '../depthBias'
 import { DETAIL_FADE_SECONDS } from '../detail/detailView'
 import { DRAPED_DEPTH_BIAS } from '../lines/lineLayer'
 import { FILL_RENDER_ORDER } from '../political/fills/fillLayer'
+import { TIER_STOPS } from '../political/fills/mapFillLayer'
 import { HATCH_RENDER_ORDER } from '../political/hatches/hatchLayer'
+import { IMAGE_TILE_TIERS } from '../political/imageTiles/imageTileShader'
+import {
+  STAND_IN_TILE,
+  standInTiles,
+  tilesMeta,
+} from '../political/imageTiles/testing/tileStandIns'
+import { TileLoadError } from '../political/imageTiles/tileFetcher'
 import { tribeCutSettings } from '../political/tribes/mapTribeLayer'
 import { TRIBE_RENDER_ORDER } from '../political/tribes/tribeLayer'
 import { MAP_TITLE_OBJECT } from '../sheet/mapTitle'
@@ -45,12 +51,11 @@ import type { MapSources } from '../../sources/mapSources'
 import type { BlurMethod } from '../blur/blurMethod'
 import type { DrawCityLabel } from '../cities/cityLabel'
 import type { PreviewIcon } from '../events/previewIcons'
-import type { FillArraysKey } from '../political/fills/mapFillLayer'
+import type { StandInTiles } from '../political/imageTiles/testing/tileStandIns'
 import type { ContentCity, ContentEvent } from '@europe-historical-atlas/core/data/contentFormat'
 import type { HeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBorders'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
-import type { FillArrays } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 import type { Material, Mesh, MeshLambertMaterial, Object3D } from 'three'
 import type { BufferAttribute, BufferGeometry } from 'three'
 import type { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
@@ -165,6 +170,9 @@ function ankara(id: string, periodName: ContentCity['periodName']): ContentCity 
   }
 }
 
+/** Where the camera looks in these tests: the middle of the map. */
+const FOOTPRINT = { minX: -1, maxX: 1, minZ: -1, maxZ: 1 }
+
 /**
  * A scene with layers over a fully loaded set of sources.
  * @param loaded - whether the sources are loaded
@@ -186,6 +194,7 @@ function build(
   dev: ReturnType<typeof createDevState>
   layers: ReturnType<typeof createMapLayers>
   uploadUnseen: ReturnType<typeof vi.fn>
+  tiles: StandInTiles
 } {
   const scene = new Scene()
   const overlay = new Scene()
@@ -202,8 +211,11 @@ function build(
     // One region, wearing no vassals' band — what the settling gives an authored year of one sovereign (ATLAS-398).
     sources.bandDepths = [0]
     sources.derivedBorders = BORDERS
+    // Its image tiles' description: an authored year's fills are laid from it.
+    sources.imageTiles = tilesMeta('the year')
     refreshReliefSource(sources, dev.relief, dev.texture.seaLevel)
   }
+  const tiles = standInTiles()
   return {
     scene,
     overlay,
@@ -224,8 +236,11 @@ function build(
       previewIcons: preview,
       locale: 'en',
       uploadUnseen,
+      imageTiles: tiles,
+      footprint: () => FOOTPRINT,
     }),
     uploadUnseen,
+    tiles,
   }
 }
 
@@ -1173,12 +1188,9 @@ describe('createMapLayers', () => {
       layers.rebuildFills()
       const first = scene.children.find((child) => child.renderOrder === FILL_RENDER_ORDER)
       let freed = 0
-      ;(first as unknown as { geometry: BufferGeometry }).geometry.addEventListener(
-        'dispose',
-        () => {
-          freed += 1
-        }
-      )
+      ;(first as unknown as { material: Material }).material.addEventListener('dispose', () => {
+        freed += 1
+      })
       layers.rebuildFills()
       expect(
         scene.children.filter((child) => child.renderOrder === FILL_RENDER_ORDER)
@@ -1189,19 +1201,35 @@ describe('createMapLayers', () => {
       expect(scene.children.some((child) => child.renderOrder === FILL_RENDER_ORDER)).toBe(false)
     })
 
-    it('cuts the fills once per year and grid, so a height-curve change only re-lays them', () => {
-      const { sources, dev, layers } = build()
+    // The tiles are drawn on the relief's own geometry: freeing the fills must leave the relief whole.
+    it('draws the fills over the relief’s very geometry, and never frees it with them', () => {
+      const { scene, sources, layers } = build()
       sources.regionSet = AUTHORED
       sources.tintLevels = [[{ r: 200, g: 40, b: 10 }]]
+      layers.rebuildRelief()
       layers.setTexture(new DataTexture(new Uint8Array(16), 2, 2))
-      layers.rebuildSurface()
-      const spy = vi.spyOn(fillModule, 'fillTriangles')
-      dev.relief.plainsCeiling += 100
-      layers.rebuildSurface()
-      expect(spy).not.toHaveBeenCalled()
-      dev.relief.segments = 4
-      layers.rebuildSurface()
-      expect(spy).toHaveBeenCalledTimes(1)
+      layers.rebuildFills()
+      const relief = layers.pickTarget() as Mesh
+      const fill = scene.children.find((child) => child.renderOrder === FILL_RENDER_ORDER) as Mesh
+      let freed = 0
+      relief.geometry.addEventListener('dispose', () => {
+        freed += 1
+      })
+      layers.rebuildFills()
+      expect([fill.geometry === relief.geometry, freed]).toEqual([true, 0])
+    })
+
+    // The dev, 2026-12-14: a year's image tiles not in leaves it uncoloured — said, never silent.
+    it('says so when an authored year’s image tiles are not in yet', () => {
+      const { sources, layers } = build()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      sources.regionSet = AUTHORED
+      sources.tintLevels = [[{ r: 200, g: 40, b: 10 }]]
+      sources.imageTiles = null
+      layers.rebuildRelief()
+      layers.setTexture(new DataTexture(new Uint8Array(16), 2, 2))
+      layers.rebuildFills()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('its image tiles'))
     })
 
     it('says so when an authored year cannot be filled yet, rather than leaving it uncoloured in silence', () => {
@@ -1642,19 +1670,20 @@ describe('the years set aside', () => {
 
 // ATLAS-333: a year's layers keep their buffers on the GPU only, once uploaded.
 describe('the page’s copy of a year’s buffers', () => {
-  it('is let go once the fills and the tribe are uploaded', () => {
+  it('is let go once the tribe is uploaded', () => {
     const { scene } = withTribe()
-    const fill = scene.children.find((child) => child.renderOrder === FILL_RENDER_ORDER) as
-      Mesh | undefined
-    const tribe = tribeMesh(scene)
-    const [fillPositions, tribePositions] = [
-      fill?.geometry.getAttribute('position') as BufferAttribute | undefined,
-      tribe?.geometry.getAttribute('position') as BufferAttribute | undefined,
-    ]
+    const tribePositions = tribeMesh(scene)?.geometry.getAttribute('position') as
+      BufferAttribute | undefined
     // What three's WebGLAttributes calls right after gl.bufferData.
-    fillPositions?.onUploadCallback()
     tribePositions?.onUploadCallback()
-    expect([fillPositions?.array, tribePositions?.array]).toEqual([null, null])
+    expect(tribePositions?.array).toBeNull()
+  })
+
+  // The fills are the relief's geometry drawn again: its copy is what a click raycasts against, never let go.
+  it('keeps the relief’s copy, which the fills draw on, once uploaded', () => {
+    const { layers } = withTribe()
+    const relief = layers.pickTarget() as Mesh
+    expect(relief.geometry.getAttribute('position').array).not.toBeNull()
   })
 
   it('is kept while not uploaded', () => {
@@ -1663,104 +1692,98 @@ describe('the page’s copy of a year’s buffers', () => {
   })
 })
 
-/** Arrays the worker might have laid: one triangle, one tint level. */
-const LAID = (): FillArrays => ({
-  positions: new Float32Array(9),
-  tints: [new Uint8Array(9)],
-  bandDepth: new Uint8Array(3),
-  bandKm: [new Float32Array(3)],
-  indices: Uint32Array.of(0, 1, 2),
-})
-
 /**
- * What a year on screen was laid from — its very polities, its grid and its tints — or throws in a test.
+ * The fills' page of tiles, read from their material.
  * @param built - the map
- * @returns the key the fills' arrays are handed under
+ * @returns the page's bytes: a tile's layer plus one, `0` for a tile not held
  */
-function laidKey(built: ReturnType<typeof withTribe>): FillArraysKey {
-  const regions = built.sources.regionSet?.regions
-  const { tintLevels, bandDepths } = built.sources
-  const read = built.layers.reliefHeights()
-  if (regions === undefined || tintLevels === null || bandDepths === null || read === null)
-    throw new Error('test: no year')
-  const segX = built.dev.relief.segments
-  const segY = Math.max(1, Math.round(segX / (META.width / META.height)))
-  return { regions, grid: { segX, segY }, tintLevels, bandDepths, relief: read.relief }
+function pageOf(built: ReturnType<typeof build>): Uint8Array {
+  const fill = built.scene.children.find((child) => child.renderOrder === FILL_RENDER_ORDER) as
+    { material: { uniforms: { pages: { value: { image: { data: Uint8Array } } } } } } | undefined
+  const data = fill?.material.uniforms.pages.value.image.data
+  if (data === undefined) throw new Error('test: no fills')
+  return data
 }
 
-// ATLAS-396: fills laid in the worker are wrapped as they came, never cut nor laid here.
-describe('primeFillArrays', () => {
+// The farthest tiles fetched with a year are placed when its fills are built, so it is never shown without them.
+describe('primeTileSeed', () => {
   describe('happy path', () => {
-    it('wraps the arrays it was handed for the year’s very polities, grid and tints, cutting nothing', () => {
+    it('places the farthest tile of the year’s very description when its fills are built', () => {
       const built = withTribe()
-      const spy = vi.spyOn(fillBuffersModule, 'fillBuffers')
-      const arrays = LAID()
-      built.layers.primeFillArrays(laidKey(built), arrays)
+      const meta = built.sources.imageTiles
+      if (meta === null) throw new Error('test: no tiles')
+      built.layers.primeTileSeed({ meta, tiles: new Map([['0/0/0', STAND_IN_TILE]]) })
       built.layers.rebuildFills()
-      expect(spy).not.toHaveBeenCalled()
-      expect(built.scene.children).toContainEqual(expect.objectContaining({ renderOrder: 1 }))
+      expect(pageOf(built)[0]).toBeGreaterThan(0)
     })
   })
 
   describe('variants', () => {
-    it('lays again when the arrays were for another grid', () => {
+    it('places nothing for another description: those tiles are another map’s', () => {
       const built = withTribe()
-      const spy = vi.spyOn(fillBuffersModule, 'fillBuffers')
-      built.layers.primeFillArrays({ ...laidKey(built), grid: { segX: 3, segY: 3 } }, LAID())
+      built.layers.primeTileSeed({
+        meta: tilesMeta('another map'),
+        tiles: new Map([['0/0/0', STAND_IN_TILE]]),
+      })
       built.layers.rebuildFills()
-      expect(spy).toHaveBeenCalledOnce()
-    })
-
-    // Review R5: the reuse compares the very arrays the sources hold, so arrays for a copy are for another year.
-    it('lays again when the arrays were for other polities, other tints, or other band depths', () => {
-      const built = withTribe()
-      const spy = vi.spyOn(fillBuffersModule, 'fillBuffers')
-      const key = laidKey(built)
-      built.layers.primeFillArrays({ ...key, regions: [...key.regions] }, LAID())
-      built.layers.rebuildFills()
-      built.layers.primeFillArrays({ ...key, tintLevels: [] }, LAID())
-      built.layers.rebuildFills()
-      built.layers.primeFillArrays({ ...key, bandDepths: [] }, LAID())
-      built.layers.rebuildFills()
-      expect(spy).toHaveBeenCalledTimes(3)
-    })
-
-    // Reviews QUAL-001, ARCH-001: the relief rebuilt while the worker laid the fills on its old heights.
-    it('lays again when the relief was rebuilt between reading its heights and handing the arrays', () => {
-      const built = withTribe()
-      const key = laidKey(built)
-      built.layers.rebuildRelief()
-      const spy = vi.spyOn(fillBuffersModule, 'fillBuffers')
-      built.layers.primeFillArrays(key, LAID())
-      built.layers.rebuildFills()
-      expect(spy).toHaveBeenCalledOnce()
+      expect(pageOf(built)[0]).toBe(0)
     })
   })
 
   describe('edge cases', () => {
-    it('takes the arrays once: the next build lays its own', () => {
+    it('takes the tiles once: the next build fetches its own', () => {
       const built = withTribe()
-      const spy = vi.spyOn(fillBuffersModule, 'fillBuffers')
-      built.layers.primeFillArrays(laidKey(built), LAID())
+      const meta = built.sources.imageTiles
+      if (meta === null) throw new Error('test: no tiles')
+      built.layers.primeTileSeed({ meta, tiles: new Map([['0/0/0', STAND_IN_TILE]]) })
       built.layers.rebuildFills()
       built.layers.rebuildFills()
-      expect(spy).toHaveBeenCalledOnce()
+      expect(pageOf(built)[0]).toBe(0)
     })
   })
 
-  // L3, L4: N/A — a handle written and read; what the arrays hold is the worker's suite.
+  // L3, L4: N/A — a handle written and read; a tile of the wrong size is the layer's suite.
 })
 
-// ATLAS-396: the relief's heights, a copy of one number a node, for the worker.
-describe('reliefHeights', () => {
-  it('copies one height a node from the relief, with the relief read, none before it is built', () => {
+// The year on screen fetches the tiles under the camera, frame by frame; the years set aside fetch nothing.
+describe('the image tiles followed', () => {
+  it('asks the year on screen’s farthest tile at the first frame', () => {
     const built = withTribe()
-    const read = built.layers.reliefHeights()
-    const segX = built.dev.relief.segments
-    const segY = Math.max(1, Math.round(segX / (META.width / META.height)))
-    expect(read?.heights.length).toBe((segX + 1) * (segY + 1))
-    expect(built.scene.children).toContain(read?.relief)
-    expect(build(false).layers.reliefHeights()).toBeNull()
+    built.layers.frame(0, 100, tick())
+    expect(built.tiles.load).toHaveBeenCalledWith(1100, [0, 0, 0])
+  })
+
+  // Review QUAL-005: a tile given up is told for the year it belongs to, never another map's.
+  it('tells a tile given up under the year of its layer', async () => {
+    const built = withTribe()
+    built.tiles.load.mockImplementation(() =>
+      Promise.reject(new TileLoadError('unreadable', 'not a tile'))
+    )
+    built.layers.frame(0, 100, tick())
+    await new Promise((done) => setTimeout(done, 0))
+    expect(built.tiles.giveUp).toHaveBeenCalledWith(1100, expect.any(TileLoadError))
+  })
+
+  // The tiers are the levels of detail, one each: a level added without a tier would read the wrong tier silently.
+  it('has one tier a level of detail, as the shader reads them', () => {
+    expect(TIER_STOPS).toHaveLength(IMAGE_TILE_TIERS)
+  })
+
+  it('asks nothing for a year set aside', () => {
+    const built = withTribe()
+    built.layers.shelveYear(1100)
+    built.layers.frame(0, 100, tick())
+    expect(built.tiles.load).not.toHaveBeenCalled()
+  })
+
+  it('frees the store every map shares with the layers', () => {
+    const built = withTribe()
+    let freed = 0
+    built.tiles.store.tiles.addEventListener('dispose', () => {
+      freed += 1
+    })
+    built.layers.dispose()
+    expect(freed).toBe(1)
   })
 })
 

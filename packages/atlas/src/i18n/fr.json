@@ -32,5 +32,7 @@
   "unexpectedError": "Une erreur inattendue s’est produite. La carte peut être incomplète.",
   "dismiss": "Fermer",
   "staleMap": "La carte générée de {year} n’est pas à jour.",
-  "staleMapDetail": "Elle vient d’être calculée sur place, ce qui est plus long. Régénérez la carte pour qu’elle s’ouvre sans attendre."
+  "staleMapDetail": "Elle vient d’être calculée sur place, ce qui est plus long. Régénérez la carte pour qu’elle s’ouvre sans attendre.",
+  "tilesFailed": "Une partie de la carte de {year} n’a pas pu être chargée.",
+  "tilesFailedDetail": "Là où elle manque, la carte montre un dessin plus grossier des mêmes pays. Rechargez la page pour réessayer."
 }

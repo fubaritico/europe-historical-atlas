@@ -19,7 +19,6 @@ const QUIET_LAYER_METHODS: ReadonlySet<keyof MapLayers> = new Set<keyof MapLayer
   'isAnimating',
   'pickTarget',
   'ground',
-  'reliefHeights',
   'dispose',
 ])
 
