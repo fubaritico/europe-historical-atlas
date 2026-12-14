@@ -88,6 +88,14 @@ export interface PipelineContext extends MapPipelineDeps {
   namesGate: LatestOnly
   /** The five payload ports, defaults filled in. */
   assets: MapAssetSources
+  /**
+   * Start a map's files but its polities — the year the build prepared, its fills by tile, its names — for its steps
+   * to take as they come to them (`earlyFiles`).
+   * @param year - the map's year
+   */
+  startYearFiles: (year: number) => void
+  /** Let go of the files started and not taken (`earlyFiles`) — at the pipeline's teardown. */
+  clearYearFiles: () => void
   /** The rivers once loaded, held until the relief is there to check their ground against. */
   pendingRivers: { set: RiverSet | null }
   /**

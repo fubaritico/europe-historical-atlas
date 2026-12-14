@@ -17,6 +17,7 @@ import { createLatestOnly } from '@europe-historical-atlas/core/utils/latestOnly
 import { createFetchAssets } from './assets'
 import { createCompute, createNameCompute } from './compute'
 import { createComputedYears } from './computedYears'
+import { withEarlyFiles } from './earlyFiles'
 import { loadContent } from './mapContent'
 import { createNameCache } from './nameCache'
 import { rebuildYearNames } from './stages/names'
@@ -137,9 +138,13 @@ async function retraceBorders(context: PipelineContext): Promise<void> {
  * @returns the context
  */
 function createContext(deps: MapPipelineDeps): PipelineContext {
+  // A map's files asked for together, not in three waves (the dev, 2026-12-14).
+  const early = withEarlyFiles({ ...createFetchAssets(), ...deps.assets }, deps.locale)
   return {
     ...deps,
-    assets: { ...createFetchAssets(), ...deps.assets },
+    assets: early.assets,
+    startYearFiles: early.startYear,
+    clearYearFiles: early.clear,
     // Two gates, because two independent results race: a dev-panel slider fires a bake per change, and a
     // change of year fires a whole political rebuild. Sharing one would have a bake cancel a year.
     bakeGate: createLatestOnly(),
@@ -205,6 +210,8 @@ export function createMapPipeline(deps: MapPipelineDeps): MapPipeline {
       // teardown if left alone, and a bake in flight has nothing left to hand its pixels to.
       context.box.compute.dispose()
       context.box.names.dispose()
+      // The files read ahead and never taken hold their bytes until let go.
+      context.clearYearFiles()
     },
   }
 }

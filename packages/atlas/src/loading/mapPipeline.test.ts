@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { createElevationLandMask } from '@europe-historical-atlas/core/data/landMask'
+import { projectRegions } from '@europe-historical-atlas/core/data/regionSource'
+import { toRegionPayload } from '@europe-historical-atlas/core/data/toRegionPayload'
 import * as yearOverlapsModule from '@europe-historical-atlas/core/data/yearOverlaps'
 import { encodeBakedBands, readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import {
@@ -32,7 +34,14 @@ import {
   flush,
   shelvingLayers,
 } from './testing/pipelineStubs'
-import { AUTHORED_YEAR, META, TRIBE_YEAR, VASSAL_YEAR, YEAR } from './testing/yearFixtures'
+import {
+  AUTHORED_FILES,
+  AUTHORED_YEAR,
+  META,
+  TRIBE_YEAR,
+  VASSAL_YEAR,
+  YEAR,
+} from './testing/yearFixtures'
 import * as yearBordersModule from './yearBorders'
 
 import type { MapLayers } from '../scene/layers/mapLayers'
@@ -56,6 +65,48 @@ afterEach(() => {
 // would show the grid's staircase under the exact fill.
 const pixels = (call: unknown[] | undefined): Uint8Array =>
   (call?.[0] as { image: { data: Uint8Array } }).image.data
+
+/**
+ * The authored year of the fixtures, under another year — a year whose prepared file its step reads.
+ * @param year - the year
+ * @returns it, read as the atlas reads it
+ */
+function authoredAt(year: number): RegionSet {
+  const files = { ...AUTHORED_FILES, year }
+  return {
+    ...projectRegions(toRegionPayload(files, META.bbox)),
+    authored: { year: files, bbox: META.bbox },
+  }
+}
+
+/**
+ * A pipeline whose year's polities wait, and whose prepared file counts its reads.
+ * @returns the pipeline, the wait on the polities, and the reads of the prepared file
+ */
+function waitingPolities(): {
+  pipeline: ReturnType<typeof build>['pipeline']
+  dev: ReturnType<typeof build>['dev']
+  polities: ReturnType<typeof deferred<RegionSet>>
+  ready: ReturnType<typeof vi.fn>
+} {
+  const polities = deferred<RegionSet>()
+  let first = true
+  const ready = vi.fn(() => Promise.resolve({ kind: 'computed' as const }))
+  const { pipeline, dev } = build({
+    assets: fakeAssets({
+      // The startup's year comes at once; the next waits, so what starts beside it can be seen.
+      regions: {
+        load: () => {
+          if (!first) return polities.promise
+          first = false
+          return Promise.resolve(AUTHORED_YEAR)
+        },
+      },
+      readyYear: { load: ready },
+    }),
+  })
+  return { pipeline, dev, polities, ready }
+}
 
 describe('createMapPipeline', () => {
   describe('happy path', () => {
@@ -1159,6 +1210,41 @@ describe('createMapPipeline', () => {
       expect(() => {
         pipeline.dispose()
       }).not.toThrow()
+    })
+  })
+  describe('a map’s files asked for together (the dev, 2026-12-14)', () => {
+    it('starts a changed year’s prepared file before its polities have arrived', async () => {
+      const { pipeline, dev, polities, ready } = waitingPolities()
+      await pipeline.start()
+      ready.mockClear()
+      dev.political.year = 1200
+      const change = pipeline.rebuildPolitical()
+      await flush()
+      expect(ready).toHaveBeenCalledWith(1200)
+      polities.resolve(authoredAt(1200))
+      await change
+    })
+
+    it('reads the prepared file once, the early read taken by its step', async () => {
+      const { pipeline, dev, polities, ready } = waitingPolities()
+      await pipeline.start()
+      ready.mockClear()
+      dev.political.year = 1200
+      const change = pipeline.rebuildPolitical()
+      await flush()
+      polities.resolve(authoredAt(1200))
+      await change
+      expect(ready.mock.calls.filter(([year]) => year === 1200)).toHaveLength(1)
+    })
+
+    it('starts a map prepared in the background’s files before its polities have arrived', async () => {
+      const { pipeline, polities, ready } = waitingPolities()
+      await pipeline.start()
+      ready.mockClear()
+      pipeline.computeAhead(1300)
+      await flush()
+      expect(ready).toHaveBeenCalledWith(1300)
+      polities.resolve(authoredAt(1300))
     })
   })
 })

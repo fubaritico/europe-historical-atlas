@@ -264,11 +264,19 @@ describe('assemble', () => {
       )
     })
 
+    it('names them in the maps folder the atlas build names too', () => {
+      expect(isReferenceImageFile(`maps/mj4k2/${imagesManifestPath('1400')}`)).toBe(true)
+      expect(isReferenceImageFile(`maps/mj4k2/${imageFilePath('1400', 'a-1', 'image/png')}`)).toBe(
+        true
+      )
+    })
+
     it('does not take a year’s own files, nor a file merely named like the images', () => {
       for (const file of ['borders.json', 'registry.json', 'polities.json', 'images.js']) {
         expect(isReferenceImageFile(`years/1400/${file}`)).toBe(false)
       }
       expect(isReferenceImageFile('years/1400/imagesbis/a.json')).toBe(false)
+      expect(isReferenceImageFile('maps/x/1400/polities.json')).toBe(false)
       expect(isReferenceImageFile('images.json')).toBe(false)
       expect(isReferenceImageFile('assets/images/a.png')).toBe(false)
     })
