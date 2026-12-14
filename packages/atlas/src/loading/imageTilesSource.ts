@@ -17,9 +17,9 @@ import {
   readImageTilesMeta,
 } from '@europe-historical-atlas/core/pipeline/imageTiles'
 
-import { pngRgba } from '../scene/political/imageTiles/pngRgba'
 import { TileLoadError } from '../scene/political/imageTiles/tileFetcher'
 
+import type { TileImage } from '../scene/political/imageTiles/tileCache'
 import type { TileAt } from '../scene/political/imageTiles/tileFrame'
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
@@ -35,13 +35,13 @@ export interface ImageTilesSource {
    */
   readonly meta: (year: number) => Promise<ImageTilesMeta>
   /**
-   * Read one tile's pixels.
+   * Read one tile.
    * @param year - the year
    * @param at - the tile
-   * @returns its RGBA pixels, byte for byte as the build wrote them
+   * @returns the tile, decoded by the browser
    * @throws a `TileLoadError`: `network` when it may come on another try, `unreadable` when the file is missing or wrong
    */
-  readonly tile: (year: number, at: TileAt) => Promise<Uint8Array>
+  readonly tile: (year: number, at: TileAt) => Promise<TileImage>
 }
 
 /**
@@ -67,13 +67,30 @@ export function missingTilesMessage(year: number): string {
 }
 
 /**
+ * How a tile's picture is decoded: by the browser, into a picture ready for the GPU — nothing multiplied, no colour
+ * conversion (the build's tiles carry data, not colour).
+ * @param picture - the PNG's bytes
+ * @returns the decoded tile
+ */
+export type TileDecode = (picture: Blob) => Promise<TileImage>
+
+/**
+ * The browser's own decoder — off the page's thread, no copy in the page.
+ * @param picture - the PNG's bytes
+ * @returns the decoded tile
+ */
+export const browserDecode: TileDecode = (picture) =>
+  createImageBitmap(picture, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+
+/**
  * Read one tile.
  * @param url - where it is
  * @param fetchFile - the transport
- * @returns its pixels
+ * @param decode - how its picture is decoded
+ * @returns the tile, decoded
  * @throws a `TileLoadError`
  */
-async function readTile(url: string, fetchFile: FetchLike): Promise<Uint8Array> {
+async function readTile(url: string, fetchFile: FetchLike, decode: TileDecode): Promise<TileImage> {
   let response: Response
   try {
     response = await fetchFile(url)
@@ -82,14 +99,14 @@ async function readTile(url: string, fetchFile: FetchLike): Promise<Uint8Array> 
   }
   if (noFile(response, 'png')) throw new TileLoadError('unreadable', `${url}: no such tile`)
   if (!response.ok) throw new TileLoadError('network', `${url}: HTTP ${String(response.status)}`)
-  let bytes: Uint8Array
+  let picture: Blob
   try {
-    bytes = new Uint8Array(await response.arrayBuffer())
+    picture = await response.blob()
   } catch (error: unknown) {
     throw new TileLoadError('network', `${url}: cut off`, error)
   }
   try {
-    return (await pngRgba(bytes, url)).pixels
+    return await decode(picture)
   } catch (error: unknown) {
     throw new TileLoadError('unreadable', `${url}: not a tile`, error)
   }
@@ -99,11 +116,13 @@ async function readTile(url: string, fetchFile: FetchLike): Promise<Uint8Array> 
  * The image tiles under a folder of years.
  * @param yearsBase - the folder holding the year folders, e.g. `/atlas/years`
  * @param fetchFile - the transport — the maps' (`MAP_FETCH`), which routes each file to its map's folder
+ * @param decode - how a tile's picture is decoded: the browser's, unless a test hands its own
  * @returns the source
  */
 export function createFetchImageTilesSource(
   yearsBase: string,
-  fetchFile: FetchLike
+  fetchFile: FetchLike,
+  decode: TileDecode = browserDecode
 ): ImageTilesSource {
   return {
     meta: async (year) => {
@@ -122,6 +141,6 @@ export function createFetchImageTilesSource(
       return readImageTilesMeta(body, url)
     },
     tile: (year, [tier, tx, ty]) =>
-      readTile(imageTilePath(yearsBase, year, { tier, tx, ty }), fetchFile),
+      readTile(imageTilePath(yearsBase, year, { tier, tx, ty }), fetchFile, decode),
   }
 }

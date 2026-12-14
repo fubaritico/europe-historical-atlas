@@ -20,7 +20,7 @@ import type { LineLayer } from '../lines/lineLayer'
 import type { LevelledBorderLayer } from '../political/borders/levelledBorderLayer'
 import type { HatchLayer } from '../political/hatches/hatchLayer'
 import type { ImageTileLayer } from '../political/imageTiles/imageTileLayer'
-import type { TileStore } from '../political/imageTiles/tileCache'
+import type { TileImage, TileStore } from '../political/imageTiles/tileCache'
 import type { TileLoadError } from '../political/imageTiles/tileFetcher'
 import type { TileAt } from '../political/imageTiles/tileFrame'
 import type { NameLayer } from '../political/names/nameLayer'
@@ -163,10 +163,10 @@ export interface ImageTilesPort {
    * Fetch one of a year's tiles.
    * @param year - the year
    * @param at - the tile
-   * @returns its pixels
+   * @returns the tile, decoded by the browser
    * @throws a `TileLoadError`
    */
-  readonly load: (year: number, at: TileAt) => Promise<Uint8Array>
+  readonly load: (year: number, at: TileAt) => Promise<TileImage>
   /** A tile placed: the map must be drawn again. */
   readonly landed: () => void
   /**
@@ -207,6 +207,6 @@ export interface LayerContext extends MapLayersDeps {
 export interface TileSeed {
   /** The description they belong to — the very object the sources hold once the year is installed. */
   readonly meta: ImageTilesMeta
-  /** Each tile's pixels, by its key (`tileKey`). */
-  readonly tiles: ReadonlyMap<string, Uint8Array>
+  /** Each tile, decoded by the browser, by its key (`tileKey`). */
+  readonly tiles: ReadonlyMap<string, TileImage>
 }

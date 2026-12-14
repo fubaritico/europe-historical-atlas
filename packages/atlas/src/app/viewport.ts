@@ -17,9 +17,12 @@ import { DEFAULT_CAMERA_TUNING } from '../tunables/params'
 import { prefersReducedMotion } from '../utils/motion'
 
 import { createGpuUpload } from './gpuUpload'
+import { tileUpload } from './tileUpload'
 
 import type { UploadRenderer } from './gpuUpload'
+import type { TileCopyRenderer } from './tileUpload'
 import type { MapControls } from '../controls/mapControls'
+import type { TileUpload } from '../scene/political/imageTiles/tileCache'
 import type { DevState } from '../tunables/devState'
 import type { Object3D } from 'three'
 
@@ -43,7 +46,7 @@ const EDGE_SCROLL_MARGIN = 24
  * unconditionally cannot be exercised at all. A real `WebGLRenderer` satisfies this shape, which is the
  * direction that matters.
  */
-export interface RendererHandle extends UploadRenderer {
+export interface RendererHandle extends UploadRenderer, TileCopyRenderer {
   /** The canvas the renderer draws into, and the element pointer events are read from. */
   readonly domElement: HTMLElement
   /**
@@ -121,6 +124,8 @@ export interface Viewport {
    * @returns nothing
    */
   uploadUnseen: (objects: readonly Object3D[]) => void
+  /** How an image tile is sent to its layer of the tiles' texture, as the browser decoded it (`tileUpload`). */
+  uploadTile: TileUpload
   /**
    * Persist the current viewpoint, so a reload comes back to it with no transition.
    * @returns nothing
@@ -305,6 +310,7 @@ export function createViewport(
       drawOver(renderer, overlay, camera)
     },
     uploadUnseen: unseen.upload,
+    uploadTile: tileUpload(renderer),
     saveCamera,
     dispose(): void {
       saveCamera() // capture the exact current viewpoint before anything is taken apart

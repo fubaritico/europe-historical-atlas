@@ -78,8 +78,8 @@ If the trial passes: the tiers above it, then the atlas's fills replaced, one ti
 Built: the countries of every year are laid from its tiles, on the site and on the dev server; the triangles of the
 countries are no longer cut nor laid (`loading/stages/yearFills`, `frameFirst`, the fills' and bands' sources gone).
 
-- **One store of tiles for every map** (`imageTiles/tileCache`): 145 tiles of 512 px on the GPU, ~145 MB, and as much
-  in the page — whatever the number of maps; each map opens a page in it, and **keeps its farthest tier** (its net, 21
+- **One store of tiles for every map** (`imageTiles/tileCache`): 145 tiles of 512 px on the GPU, ~145 MB (none in the
+  page since step 2c) — whatever the number of maps; each map opens a page in it, and **keeps its farthest tier** (its net, 21
   tiles, ~21 MB) while it is kept ready: the room is counted from the maps kept (the one shown, three aside, one being
   prepared) and the tiers in frame (`main.ts`). The triangles cost ~60 MB a map, three kept. **What it costs**: the net
   is what bounds the maps kept ready, ~21 MB each — tiles of 256 px for the farthest tier would make it a quarter.
@@ -95,6 +95,23 @@ countries are no longer cut nor laid (`loading/stages/yearFills`, `frameFirst`, 
   map.
 - **Left for the next step** (2b): the triangles' code in `core` and the build (`fillTileCut`, `bakedTileFills`,
   `bakedTileBands`, `fills.tiles.bin`, `bands.bin`, the worker's laying), now read by nothing.
+
+## Step 2c — the browser decodes, the alpha carries nothing (2026-12-14, evening)
+
+Measured after step 2 (an automation tab on the dev server, 1200 → 1400 by the list): **0.8 s** — files 171 ms, prepare
+303 ms, fills 203 ms, borders 120 ms; a neighbouring century 3 to 7 ms. The tiles' JavaScript decoding was most of it:
+**37 ms a tile, 0.7 s for 1400's 21 farthest** (under Node). The browser's own decoder (`createImageBitmap`) and a
+direct upload: **14 ms and 15 ms for 21 tiles** (a synthetic tile in Chrome — an order of magnitude, not a figure).
+
+- **Safari multiplies the colour by the alpha** — measured on the dev's Mac (Safari 26.5, a test page): every pixel whose
+  alpha was `0` or `1` lost its colour; Chrome kept the bytes. **The dev's call**: the tiles' format changed rather than
+  two decoders kept — each pixel packed in its three colours, its alpha always `255`: the polity's index plus one on
+  12 bits (4 095 polities a map — the painter refuses more, naming the count), each distance on 6 bits (~190 m a step,
+  the closest tier's pixel ~470 m). `IMAGE_TILES_VERSION` 2; every map painted again once.
+- **No copy in the page**: the tiles' texture is only allocated on the GPU (`dataReady` false); each tile goes there as
+  the browser decoded it (`app/tileUpload`, three's `copyTextureToTexture`), and the picture is let go. The page's
+  145 MB copy is gone.
+- The exact reader of the PNG moved to the build (`bake/pngRead.ts`): it proves what the build writes.
 
 ## At scale — hundreds of maps (REPO-731)
 

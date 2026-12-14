@@ -59,6 +59,7 @@ import type { QuietMap, QuietTime } from './app/quietTime'
 import type { DevTools } from './devPanel/devTools'
 import type { AtlasMessageKey } from './i18n'
 import type { MapBuffer } from './loading/mapBuffer'
+import type { TileUpload } from './scene/political/imageTiles/tileCache'
 import type { MapSources } from './sources/mapSources'
 import type { MountedInterface } from './ui/mountInterface'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
@@ -85,8 +86,8 @@ const FRAME_TILES = 40
 /**
  * How many image tiles the GPU holds, for every map at once (`scene/political/imageTiles/tileCache`) — counted from what
  * it must hold (review ARCH-001): the net of every map kept ready — the one shown, those set aside, one being prepared —
- * and the tiers in frame: 5 × 21 + 40 = 145. A tile is 1 MB on the GPU and as much in the page: ~145 MB each, whatever
- * the number of maps — where the triangles cost ~60 MB a map, three kept.
+ * and the tiers in frame: 5 × 21 + 40 = 145. A tile is 1 MB on the GPU, none in the page: ~145 MB, whatever the number of
+ * maps — where the triangles cost ~60 MB a map, three kept.
  */
 const TILE_CAPACITY = (YEAR_SHELF_CAPACITY + 2) * FARTHEST_TILES + FRAME_TILES
 
@@ -121,6 +122,7 @@ function sceneCanvas(): HTMLCanvasElement {
 function createLayers(
   scenes: Pick<Parameters<typeof createMapLayers>[0], 'scene' | 'overlay'> & {
     controls: { getFootprint: () => GroundRect }
+    uploadTile: TileUpload
   },
   dev: Parameters<typeof createMapLayers>[0]['dev'],
   sources: Parameters<typeof createMapLayers>[0]['sources'],
@@ -149,7 +151,11 @@ function createLayers(
     territoryBanners: TERRITORY_BANNERS,
     uploadUnseen,
     imageTiles: {
-      store: createTileStore({ tilePx: TILE_PX, capacity: TILE_CAPACITY }),
+      store: createTileStore({
+        tilePx: TILE_PX,
+        capacity: TILE_CAPACITY,
+        upload: scenes.uploadTile,
+      }),
       load: tiles.tile,
       landed: invalidate,
       giveUp: (year) => {

@@ -37,6 +37,7 @@ function fakeRenderer(canvas: HTMLCanvasElement): RendererHandle & {
     dispose(): void {
       handle.disposed += 1
     },
+    copyTextureToTexture: vi.fn(),
   }
   return handle
 }

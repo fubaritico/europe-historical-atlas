@@ -25,6 +25,7 @@ import { bakedOverlapsFor, sayStaleOverlaps } from './bakedOverlaps'
 import { rebuildYearNames } from './names'
 import { rebuildTexture } from './texture'
 
+import type { TileImage } from '../../scene/political/imageTiles/tileCache'
 import type { MeasuredTribes } from '../../scene/political/tribes/mapTribeLayer'
 import type { DevState } from '../../tunables/devState'
 import type { PipelineContext } from '../pipelineContext'
@@ -318,7 +319,7 @@ export async function prepareYear(
  * @param context - the pipeline's world
  * @param year - the year
  * @param key - makes the key of the year's files
- * @returns the description and the farthest tiles' pixels, by key
+ * @returns the description and the farthest tiles, decoded, by key
  * @throws when the description is missing, unreadable, or of another state of the map; or a farthest tile does not
  *   come — the year's failure
  */
@@ -330,9 +331,9 @@ async function yearImageTiles(
   const source = context.assets.imageTiles
   const tiles = await source.meta(year)
   if (tiles.key !== key()) throw new Error(missingTilesMessage(year))
-  // Each tile with its pixels, in one wait: one that does not come fails the year.
+  // Each tile decoded, in one wait: one that does not come fails the year.
   const farthest = await Promise.all(
-    tilesIn(tiles, 0, WHOLE_MAP).map(async ([tier, tx, ty]): Promise<[string, Uint8Array]> => [
+    tilesIn(tiles, 0, WHOLE_MAP).map(async ([tier, tx, ty]): Promise<[string, TileImage]> => [
       tileKey(tier, tx, ty),
       await source.tile(year, [tier, tx, ty]),
     ])

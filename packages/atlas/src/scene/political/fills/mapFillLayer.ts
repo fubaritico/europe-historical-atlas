@@ -55,6 +55,14 @@ function yearToTile(context: LayerContext): YearToTile | string {
 }
 
 /**
+ * Let go of tiles fetched with a year and never placed: a browser's decoded picture holds memory until it is closed.
+ * @param seed - the tiles, if any
+ */
+function dropSeed(seed: LayerContext['tileSeed']): void {
+  for (const image of seed?.tiles.values() ?? []) image.close()
+}
+
+/**
  * Place the farthest tiles fetched with the year, and let them go: it is never shown without its countries. Placed only
  * in the layer built from that very description.
  * @param seed - the tiles fetched with the year, if any
@@ -66,8 +74,13 @@ function placeSeed(
   layer: ImageTileLayer,
   meta: YearToTile['imageTiles']
 ): void {
-  if (seed?.meta !== meta) return
-  for (const [key, pixels] of seed.tiles) layer.seed(parseTileKey(key), pixels)
+  if (seed === null) return
+  // Another map's tiles are let go, never placed.
+  if (seed.meta !== meta) {
+    dropSeed(seed)
+    return
+  }
+  for (const [key, image] of seed.tiles) layer.seed(parseTileKey(key), image)
 }
 
 /**
@@ -134,7 +147,10 @@ export function rebuildFills(context: LayerContext): boolean {
   const seed = context.tileSeed
   context.tileSeed = null
   // Nothing to draw when the texture carries the colour.
-  if (!paintsExactFills(dev, sources)) return false
+  if (!paintsExactFills(dev, sources)) {
+    dropSeed(seed)
+    return false
+  }
   const year = yearToTile(context)
   if (typeof year === 'string') {
     // The bake has already dropped the tint for this year, so no fill means no colour at all: said, not
@@ -142,6 +158,7 @@ export function rebuildFills(context: LayerContext): boolean {
     console.warn(
       `[atlas] exact fills asked for, but ${year} is not in yet — the year shows uncoloured until the next rebuild.`
     )
+    dropSeed(seed)
     return false
   }
   const { relief, regionSet, heightmap } = year

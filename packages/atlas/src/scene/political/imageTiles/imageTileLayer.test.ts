@@ -8,11 +8,12 @@ import { createLandTextures } from '../../relief/landTextures'
 import { FILL_RENDER_ORDER } from '../fills/fillLayer'
 
 import { createImageTileLayer, tintTexture } from './imageTileLayer'
-import { STAND_IN_TILE, STAND_IN_TILE_PX, tilesMeta } from './testing/tileStandIns'
+import { STAND_IN_TILE, STAND_IN_TILE_PX, recordingUpload, tilesMeta } from './testing/tileStandIns'
 import { createTileStore } from './tileCache'
 import { TileLoadError } from './tileFetcher'
 
 import type { ImageTileLayerDeps } from './imageTileLayer'
+import type { TileImage } from './tileCache'
 import type { TileAt } from './tileFrame'
 import type { Mock } from 'vitest'
 
@@ -44,7 +45,7 @@ const WHOLE = { u0: 0, v0: 0, u1: 1, v1: 1 }
  * @returns the collaborators
  */
 function deps(
-  load: (at: TileAt) => Promise<Uint8Array> = () => new Promise(() => undefined)
+  load: (at: TileAt) => Promise<TileImage> = () => new Promise(() => undefined)
 ): ImageTileLayerDeps & {
   landed: Mock<() => void>
   giveUp: Mock<(error: TileLoadError) => void>
@@ -52,7 +53,7 @@ function deps(
   return {
     geometry: new PlaneGeometry(1, 1),
     meta: tilesMeta('k'),
-    store: createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 4 }),
+    store: createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 4, upload: recordingUpload() }),
     tints: { levels: [[{ r: 200, g: 40, b: 10 }]], depths: [0] },
     tint: {
       map: new DataTexture(new Uint8Array(4), 1, 1),
@@ -103,7 +104,9 @@ describe('createImageTileLayer', () => {
         made.geometry,
         FILL_RENDER_ORDER,
       ])
-      expect(made.store.tiles.image.data?.some((byte) => byte !== 0)).toBe(false)
+      expect(
+        made.store.openPage(made.meta.tiers).pages.image.data?.some((byte) => byte !== 0)
+      ).toBe(false)
     })
 
     it('fetches the farthest tile when the camera looks, places it, and asks for a frame', async () => {
@@ -164,7 +167,11 @@ describe('createImageTileLayer', () => {
   // Review QUAL-001: no room in the store is said once a layer, never at every frame, and asks for no frame.
   it('says once that the store has no room, and asks for no frame for a tile it could not place', async () => {
     const made = deps(() => Promise.resolve(STAND_IN_TILE))
-    const store = createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 1 })
+    const store = createTileStore({
+      tilePx: STAND_IN_TILE_PX,
+      capacity: 1,
+      upload: recordingUpload(),
+    })
     const other = store.openPage(made.meta.tiers)
     other.place('0/0/0', STAND_IN_TILE, new Set())
     const layer = createImageTileLayer({ ...made, store })
@@ -207,7 +214,7 @@ describe('createImageTileLayer', () => {
     })
 
     it('drops a tile that comes after it was freed', async () => {
-      let resolve: (pixels: Uint8Array) => void = () => undefined
+      let resolve: (image: TileImage) => void = () => undefined
       const made = deps(
         () =>
           new Promise((done) => {
