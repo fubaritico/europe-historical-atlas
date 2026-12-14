@@ -8,9 +8,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { fingerprint } from '@europe-historical-atlas/core/utils/fingerprint'
 
-import { pngParts, unfilterRgba } from '../src/scene/political/imageTiles/pngRgba'
-
 import { BAKE_VERSION, mapKeys } from './mapKeys'
+import { pngParts, unfilterRgba } from './pngRead'
 import { writeAtlasFolder } from './testing/atlasFolder'
 import { ATLAS_BAKE_PATHS, bakeYearMap } from './yearBake'
 
@@ -66,7 +65,9 @@ function bakedOutput(paths: YearBakePaths): string {
  * bytes for the same inputs: raise `BAKE_VERSION` in `mapKeys.ts` — every map is baked again once, instead of the store
  * handing out maps baked by the old code — then write the new output and version here.
  */
-const BAKED_AT_VERSION = { version: 1, output: '1rq4i4j.x9jnaf.5594713' } as const
+// 2026-12-14: the image tiles packed in three colours — their format's version raised (`IMAGE_TILES_VERSION` 2), which
+// the map's fingerprint carries: the bake's own version stays.
+const BAKED_AT_VERSION = { version: 1, output: 'u7216t.13igco7.5594713' } as const
 
 describe('mapKeys', () => {
   describe('happy path', () => {

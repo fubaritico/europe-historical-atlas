@@ -1,9 +1,9 @@
 /**
- * A PNG's bytes read as they are written (`bake/png.ts`) — 8-bit RGBA, not interlaced. Not through a canvas: a canvas
- * keeps its pixels premultiplied by their alpha, so a pixel whose alpha is `0` comes back with no colour at all — and an
- * image tile keeps a distance in its alpha, `0` on an edge: the polity of every edge pixel was lost (seen on 2026-12-14,
- * brown bands along the vassals of France). The rows are inflated by the browser's own `DecompressionStream`, then
- * unfiltered here.
+ * A PNG's bytes read exactly as they are written (`bake/png.ts`) — 8-bit RGBA, not interlaced: the build's own reader,
+ * which proves what it writes (`png.test.ts`, `mapKeys.test.ts`). The page no longer reads tiles this way: the browser
+ * decodes them (`app/tileUpload`), their alpha full so that nothing is multiplied (the dev, 2026-12-14 — Safari, measured,
+ * multiplies the colour by the alpha, and a canvas keeps its pixels so). The rows are inflated by the platform's own
+ * `DecompressionStream`, then unfiltered here.
  */
 
 /** The PNG signature's eight bytes. */

@@ -3,6 +3,7 @@
  * (ATLAS-396): the stages build it, the context's register of years computed ahead holds it.
  */
 
+import type { TileImage } from '../scene/political/imageTiles/tileCache'
 import type { MeasuredTribes } from '../scene/political/tribes/mapTribeLayer'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
@@ -16,7 +17,7 @@ export interface WorkerCut {
   /** The year's image tiles as the build painted them — what its fills are laid from (`files/plans/atlas/image-tiles.md`). */
   readonly tiles: ImageTilesMeta
   /** Its farthest tier's tiles, fetched with it, by key (`tileKey`): placed when it is laid, then let go. */
-  readonly seed: ReadonlyMap<string, Uint8Array>
+  readonly seed: ReadonlyMap<string, TileImage>
   /**
    * Whether the year the build settled (`year.ready.bin`) was missing, unreadable or written for another state of the
    * map: the worker settled it instead, and the reader is told on screen that the generated map is not up to date (the

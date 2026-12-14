@@ -23,7 +23,7 @@ import {
 import { createTileFetcher } from './tileFetcher'
 import { tierAt, tileKey, wantedTiles } from './tileFrame'
 
-import type { TilePage, TileStore } from './tileCache'
+import type { TileImage, TilePage, TileStore } from './tileCache'
 import type { TileLoadError } from './tileFetcher'
 import type { MapRect, TileAt } from './tileFrame'
 import type { TintLook } from '../tintOnRelief'
@@ -59,10 +59,10 @@ export interface ImageTileLayerDeps {
   /**
    * Fetch one of the year's tiles.
    * @param at - the tile
-   * @returns its pixels
+   * @returns the tile, decoded by the browser
    * @throws a `TileLoadError`
    */
-  readonly load: (at: TileAt) => Promise<Uint8Array>
+  readonly load: (at: TileAt) => Promise<TileImage>
   /** A tile placed: the map must be drawn again. */
   readonly landed: () => void
   /**
@@ -100,10 +100,10 @@ export interface ImageTileLayer {
   /**
    * Place a tile fetched before the layer was built — the farthest tier, fetched with the year — at once.
    * @param at - the tile
-   * @param pixels - its pixels
-   * @throws when the pixels are not a tile's
+   * @param image - the tile
+   * @throws when the image is not a tile's
    */
-  readonly seed: (at: TileAt, pixels: Uint8Array) => void
+  readonly seed: (at: TileAt, image: TileImage) => void
   /**
    * Where the camera looks this frame: the tier read, the tiles fetched.
    * @param rect - the camera's footprint on the map, normalized
@@ -201,12 +201,12 @@ function refuseUnreadable(meta: ImageTilesMeta, store: TileStore): void {
 /** A year's tiles followed: placed, fetched for the camera, stopped. */
 interface TileFollower {
   /**
-   * Place a tile's pixels.
+   * Place a tile — the image let go whatever comes of it: sent, or closed when it is not placed.
    * @param at - the tile
-   * @param pixels - its pixels
+   * @param image - the tile
    * @returns `false` when the store had no room — every tile in it in frame, or a map's net
    */
-  readonly place: (at: TileAt, pixels: Uint8Array) => boolean
+  readonly place: (at: TileAt, image: TileImage) => boolean
   /**
    * Where the camera looks: the tier read, the tiles fetched.
    * @param rect - the camera's footprint on the map
@@ -215,6 +215,41 @@ interface TileFollower {
   readonly follow: (rect: MapRect, zoom: number) => void
   /** Stop fetching. */
   readonly stop: () => void
+}
+
+/**
+ * How a year's tile is placed in its page: the picture let go whatever comes of it — sent, or closed when it is not
+ * placed — and no room said once a layer, never at every frame (review QUAL-001).
+ * @param page - the year's page
+ * @param keep - the tiles in frame now, never let go for another
+ * @returns the placing: `false` when the store had no room — the tile is tried again after a wait
+ * @throws what the page throws — a picture not a tile's size — once the picture is let go
+ */
+function placing(
+  page: TilePage,
+  keep: () => ReadonlySet<string>
+): (at: TileAt, image: TileImage) => boolean {
+  let toldNoRoom = false
+  return ([tier, tx, ty], image) => {
+    const key = tileKey(tier, tx, ty)
+    let placed: boolean
+    try {
+      placed = page.place(key, image, keep())
+    } catch (error: unknown) {
+      // Refused — not a tile's size: the picture let go before the refusal goes on (review QUAL-002).
+      image.close()
+      throw error
+    }
+    if (placed) return true
+    // Not placed: let go — fetched again after the wait, from the browser's cache.
+    image.close()
+    if (!toldNoRoom)
+      console.warn(
+        `[atlas] image tiles: no room for ${key} — every tile held is in frame or a map's net`
+      )
+    toldNoRoom = true
+    return false
+  }
 }
 
 /**
@@ -232,23 +267,12 @@ function tileFollower(
   // The tiles in frame this frame: the ones never let go for another.
   let keep: ReadonlySet<string> = new Set()
   let toldGiveUp = false
-  let toldNoRoom = false
-  const place = ([tier, tx, ty]: TileAt, pixels: Uint8Array): boolean => {
-    const key = tileKey(tier, tx, ty)
-    if (page.place(key, pixels, keep)) return true
-    // Said once a layer, never at every frame (review QUAL-001): the tile is tried again after a wait.
-    if (!toldNoRoom)
-      console.warn(
-        `[atlas] image tiles: no room for ${key} — every tile held is in frame or a map's net`
-      )
-    toldNoRoom = true
-    return false
-  }
+  const place = placing(page, () => keep)
   const fetcher = createTileFetcher({
     load: deps.load,
     now: deps.now,
-    place: (at, pixels) => {
-      if (!place(at, pixels)) return false
+    place: (at, image) => {
+      if (!place(at, image)) return false
       deps.landed()
       return true
     },
@@ -302,8 +326,8 @@ export function createImageTileLayer(deps: ImageTileLayerDeps): ImageTileLayer {
     setDetail: (detail) => {
       setUniform(material, 'detail', detail, 'image tiles')
     },
-    seed: (at, pixels) => {
-      follower.place(at, pixels)
+    seed: (at, image) => {
+      follower.place(at, image)
     },
     follow: follower.follow,
     dispose: () => {

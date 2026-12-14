@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { fakeTile } from './testing/tileStandIns'
 import {
   TILES_IN_FLIGHT,
   TILE_TRIES,
@@ -8,22 +9,23 @@ import {
   retryAfterMs,
 } from './tileFetcher'
 
+import type { TileImage } from './tileCache'
 import type { TileAt } from './tileFrame'
 
 /** A tile. */
 const AT: TileAt = [1, 2, 3]
 
-/** Its pixels. */
-const PIXELS = new Uint8Array(4)
+/** The tile, as the browser decodes it. */
+const PIXELS = fakeTile()
 
 /**
  * A fetcher over a load the test drives, on a clock it sets.
  * @param load - how a tile is fetched
  * @returns the fetcher, its spies and the clock
  */
-function setup(load: (at: TileAt) => Promise<Uint8Array>) {
+function setup(load: (at: TileAt) => Promise<TileImage>) {
   const clock = { now: 0 }
-  const place = vi.fn<(at: TileAt, pixels: Uint8Array) => boolean>(() => true)
+  const place = vi.fn<(at: TileAt, image: TileImage) => boolean>(() => true)
   const giveUp = vi.fn()
   const loads = vi.fn(load)
   const fetcher = createTileFetcher({ load: loads, place, giveUp, now: () => clock.now })
@@ -148,7 +150,7 @@ describe('createTileFetcher', () => {
 
   describe('edge cases', () => {
     it('drops a tile that comes after it was stopped, and asks for none', async () => {
-      let resolve: (pixels: Uint8Array) => void = () => undefined
+      let resolve: (image: TileImage) => void = () => undefined
       const { fetcher, place, loads } = setup(
         () =>
           new Promise((done) => {

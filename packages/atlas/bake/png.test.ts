@@ -3,9 +3,8 @@ import { inflateSync } from 'node:zlib'
 
 import { describe, expect, it } from 'vitest'
 
-import { pngParts, pngRgba, unfilterRgba } from '../src/scene/political/imageTiles/pngRgba'
-
 import { encodePng } from './png'
+import { pngParts, pngRgba, unfilterRgba } from './pngRead'
 
 /**
  * Read a PNG back as the page does, the inflate Node's own.

@@ -8,6 +8,7 @@
 
 import { tileKey } from './tileFrame'
 
+import type { TileImage } from './tileCache'
 import type { TileAt } from './tileFrame'
 
 /** How a tile failed: the network, which may come back, or the file itself, which will not. */
@@ -48,20 +49,20 @@ export function retryAfterMs(failures: number): number {
 /** What the fetcher works with. */
 export interface TileFetcherDeps {
   /**
-   * Fetch a tile's pixels.
+   * Fetch a tile.
    * @param at - the tile
-   * @returns its RGBA pixels
+   * @returns the tile, decoded by the browser
    * @throws a {@link TileLoadError}; anything else is read as the network's
    */
-  readonly load: (at: TileAt) => Promise<Uint8Array>
+  readonly load: (at: TileAt) => Promise<TileImage>
   /**
-   * Lay a tile that came.
+   * Lay a tile that came — the image is the layer's from here, let go by it whatever comes of it.
    * @param at - the tile
-   * @param pixels - its pixels
+   * @param image - the tile
    * @returns `false` when there was no room for it: tried again after a wait, never counted as a failure
-   * @throws when the pixels are not a tile's — the file is wrong
+   * @throws when the image is not a tile's — the file is wrong
    */
-  readonly place: (at: TileAt, pixels: Uint8Array) => boolean
+  readonly place: (at: TileAt, image: TileImage) => boolean
   /**
    * A tile given up — tried {@link TILE_TRIES} times over the network, or unreadable.
    * @param at - the tile
@@ -126,9 +127,9 @@ interface FailureBook {
    * A tile that came: placed, or — no room — asked again after a wait, never counted as a failure (review QUAL-001).
    * @param at - the tile
    * @param key - its key
-   * @param pixels - its pixels
+   * @param image - the tile
    */
-  readonly came: (at: TileAt, key: string, pixels: Uint8Array) => void
+  readonly came: (at: TileAt, key: string, image: TileImage) => void
 }
 
 /**
@@ -150,9 +151,9 @@ function failureBook(deps: TileFetcherDeps): FailureBook {
   return {
     until: (key) => failed.get(key)?.until ?? 0,
     fail,
-    came: (at, key, pixels) => {
+    came: (at, key, image) => {
       try {
-        if (deps.place(at, pixels)) failed.delete(key)
+        if (deps.place(at, image)) failed.delete(key)
         else
           failed.set(key, {
             count: failed.get(key)?.count ?? 0,
@@ -184,8 +185,10 @@ export function createTileFetcher(deps: TileFetcherDeps): TileFetcher {
       deps
         .load(at)
         .then(
-          (pixels) => {
-            if (!stopped) book.came(at, key, pixels)
+          (image) => {
+            // A tile that comes after the stop is let go, never laid.
+            if (stopped) image.close()
+            else book.came(at, key, image)
           },
           (error: unknown) => {
             if (!stopped) book.fail(at, key, asTileError(error, key))

@@ -3,16 +3,15 @@ import { describe, expect, it, vi } from 'vitest'
 import { isRecoverableLoadFailure } from '@europe-historical-atlas/core/data/assetError'
 import { IMAGE_TILES_VERSION } from '@europe-historical-atlas/core/pipeline/imageTiles'
 
-import { createFetchImageTilesSource, missingTilesMessage } from './imageTilesSource'
+import { fakeTile } from '../scene/political/imageTiles/testing/tileStandIns'
 
-// The PNG reader is the build's round trip's to test (`bake/png.test.ts`, under Node, where a picture is encoded): here
-// a body of the right type stands for a tile's pixels, and a body that is not, for a file that is not a tile.
-vi.mock('../scene/political/imageTiles/pngRgba', () => ({
-  pngRgba: (bytes: Uint8Array, where: string) =>
-    new TextDecoder().decode(bytes) === 'a tile'
-      ? Promise.resolve({ width: 2, height: 2, pixels: PIXELS })
-      : Promise.reject(new Error(`${where}: not a PNG`)),
-}))
+import {
+  createFetchImageTilesSource as createSource,
+  missingTilesMessage,
+} from './imageTilesSource'
+
+import type { TileDecode } from './imageTilesSource'
+import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /** A description as the build writes it. */
 const META = {
@@ -30,8 +29,27 @@ const META = {
   })),
 }
 
-/** A tile's pixels: two by two, every byte its own — hoisted, the PNG reader's stand-in reads it. */
-const { PIXELS } = vi.hoisted(() => ({ PIXELS: Uint8Array.from({ length: 16 }, (_, i) => i * 10) }))
+/** A tile as the browser decodes it. */
+const PIXELS = fakeTile(2)
+
+/**
+ * The browser's decoder, stood in for: a body reading « a tile » is one, anything else is not a picture.
+ * @param picture - the body
+ * @returns the tile
+ */
+const decode: TileDecode = async (picture) => {
+  if ((await picture.text()) === 'a tile') return PIXELS
+  throw new Error('not a PNG')
+}
+
+/**
+ * The source under test, its decoder the stand-in.
+ * @param yearsBase - the folder of years
+ * @param fetchFile - the transport
+ * @returns the source
+ */
+const createFetchImageTilesSource = (yearsBase: string, fetchFile: FetchLike) =>
+  createSource(yearsBase, fetchFile, decode)
 
 /**
  * A transport answering one response.
@@ -61,7 +79,7 @@ describe('createFetchImageTilesSource', () => {
       expect(fetchFile).toHaveBeenCalledWith('/atlas/years/1400/tiles.json')
     })
 
-    it('reads a tile’s pixels byte for byte from its tier’s folder', async () => {
+    it('reads a tile from its tier’s folder, decoded by the browser', async () => {
       const fetchFile = answering('a tile', { type: 'image/png' })
       const source = createFetchImageTilesSource('/atlas/years', fetchFile)
       await expect(source.tile(1400, [3, 5, 7])).resolves.toEqual(PIXELS)

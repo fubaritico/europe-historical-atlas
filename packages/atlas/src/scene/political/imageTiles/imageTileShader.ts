@@ -5,6 +5,7 @@
  */
 
 import { SOVEREIGN_BAND_WIDTH_KM } from '@europe-historical-atlas/core/data/vassalBand'
+import { IMAGE_DISTANCE_STEPS } from '@europe-historical-atlas/core/pipeline/imageTiles'
 
 import { BAND_FUNCTION_GLSL } from '../fills/fillShader'
 import { BLEND_GLSL, LAND_GLSL } from '../tintOnRelief'
@@ -41,11 +42,24 @@ const UNIFORMS_GLSL = /* glsl */ `
   varying vec2 vUv;
 `
 
+/**
+ * A tile's pixel unpacked (core's `pipeline/imageTiles`, `tilePixels`): 24 bits in its three colours, its alpha full —
+ * the polity's index plus one on twelve, the distance at the tier's level on six, at the level below on six.
+ */
+const PACKED_GLSL = /* glsl */ `
+  #define DISTANCE_STEPS ${IMAGE_DISTANCE_STEPS.toFixed(1)}
+  int packedAt(ivec2 px, int layer) {
+    vec4 texel = texelFetch(tiles, ivec3(clamp(px, ivec2(0), ivec2(int(tilePx) - 1)), layer), 0);
+    ivec3 b = ivec3(texel.rgb * 255.0 + 0.5);
+    return (b.r << 16) | (b.g << 8) | b.b;
+  }
+`
+
 /** A tile's distances read between the four pixels around a point, so the band is smooth between them. */
 const DISTANCE_GLSL = /* glsl */ `
   float distanceAt(ivec2 px, int layer, bool next) {
-    vec4 texel = texelFetch(tiles, ivec3(clamp(px, ivec2(0), ivec2(int(tilePx) - 1)), layer), 0);
-    return next ? texel.a : texel.b;
+    int bits = packedAt(px, layer);
+    return float(next ? bits & 63 : (bits >> 6) & 63) / DISTANCE_STEPS;
   }
   float nearAt(vec2 p, int layer, bool next) {
     vec2 q = p - 0.5;
@@ -90,6 +104,7 @@ export function imageTileFragmentShader(levels: number): string {
   ${BLEND_GLSL}
   ${LAND_GLSL}
   ${BAND_FUNCTION_GLSL}
+  ${PACKED_GLSL}
   ${DISTANCE_GLSL}
   ${LOOKUP_GLSL}
   void main() {
@@ -98,8 +113,7 @@ export function imageTileFragmentShader(levels: number): string {
     Found found = tileAt(vec2(vUv.x, 1.0 - vUv.y));
     if (found.layer < 0) discard;
     vec2 p = fract(found.at) * tilePx;
-    vec4 here = texelFetch(tiles, ivec3(min(ivec2(floor(p)), ivec2(int(tilePx) - 1)), found.layer), 0);
-    int index = int(here.r * 255.0 + 0.5) + int(here.g * 255.0 + 0.5) * 256 - 1;
+    int index = (packedAt(ivec2(floor(p)), found.layer) >> 12) - 1;
     if (index < 0) discard;
     // The tints of the two levels the zoom stands between, mixed as the fills mix them.
     float d = clamp(detail, 0.0, ${top});

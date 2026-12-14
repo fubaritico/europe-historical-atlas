@@ -10,14 +10,38 @@ import { IMAGE_TILES_VERSION } from '@europe-historical-atlas/core/pipeline/imag
 import { createTileStore } from '../tileCache'
 
 import type { ImageTilesPort } from '../../../layers/layerContext'
+import type { TileImage, TileUpload } from '../tileCache'
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { Mock } from 'vitest'
 
 /** A tile's side in the stand-ins: small, so a store of them costs nothing. */
 export const STAND_IN_TILE_PX = 4
 
-/** One tile's pixels at the stand-ins' size, empty. */
-export const STAND_IN_TILE = new Uint8Array(STAND_IN_TILE_PX * STAND_IN_TILE_PX * 4)
+/**
+ * A tile as the browser hands it, without a browser: its size, and a `close` to see it let go.
+ * @param side - its side, the stand-ins' by default
+ * @returns the tile
+ */
+export function fakeTile(side = STAND_IN_TILE_PX): TileImage & { close: Mock<() => void> } {
+  return { width: side, height: side, close: vi.fn<() => void>() }
+}
+
+/** One tile at the stand-ins' size. */
+export const STAND_IN_TILE = fakeTile()
+
+/**
+ * An upload that records each tile sent and its layer, in place of the GPU.
+ * @returns the upload and what it was sent
+ */
+export function recordingUpload(): TileUpload & { readonly sent: [number, TileImage][] } {
+  const sent: [number, TileImage][] = []
+  return Object.assign(
+    (_tiles: unknown, layer: number, image: TileImage) => {
+      sent.push([layer, image])
+    },
+    { sent }
+  )
+}
 
 /**
  * A description of image tiles: four tiers of one tile each, the farthest tile held.
@@ -59,8 +83,8 @@ export type StandInTiles = ImageTilesPort & {
  */
 export function standInTiles(): StandInTiles {
   return {
-    store: createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 8 }),
-    load: vi.fn<ImageTilesPort['load']>(() => new Promise<Uint8Array>(() => undefined)),
+    store: createTileStore({ tilePx: STAND_IN_TILE_PX, capacity: 8, upload: recordingUpload() }),
+    load: vi.fn<ImageTilesPort['load']>(() => new Promise<TileImage>(() => undefined)),
     landed: vi.fn<() => void>(),
     giveUp: vi.fn<ImageTilesPort['giveUp']>(),
     now: () => 0,

@@ -489,7 +489,7 @@ describe('createMapPipeline', () => {
       })
       await pipeline.start()
       const [seed] = asMock(deps.layers.primeTileSeed).mock.calls[0] as [
-        { meta: unknown; tiles: ReadonlyMap<string, Uint8Array> },
+        { meta: unknown; tiles: ReadonlyMap<string, unknown> },
       ]
       expect(seed.meta).toBe(deps.sources.imageTiles)
       expect([...seed.tiles]).toEqual([['0/0/0', SEED_TILE]])

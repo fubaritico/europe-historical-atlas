@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest'
 
 import {
   IMAGE_BAND_KM,
+  IMAGE_DISTANCE_STEPS,
+  IMAGE_MAX_POLITIES,
   IMAGE_TIERS,
   IMAGE_TILES_VERSION,
-  distanceByte,
+  distanceStep,
   imageTilePath,
   imageTilesPath,
   paintImageTile,
   paintImageTiles,
   readImageTilesMeta,
+  readTilePixel,
   tierLevels,
   tierSize,
 } from './imageTiles'
@@ -74,8 +77,7 @@ function pixelAt(
   x: number,
   y: number
 ): [number, number, number] {
-  const o = (Math.floor(y) * tilePx + Math.floor(x)) * 4
-  return [(pixels[o] ?? 0) + (pixels[o + 1] ?? 0) * 256, pixels[o + 2] ?? 0, pixels[o + 3] ?? 0]
+  return readTilePixel(pixels, Math.floor(y) * tilePx + Math.floor(x))
 }
 
 /**
@@ -102,9 +104,9 @@ describe('imageTiles', () => {
       const side = IMAGE_TIERS[0]?.tilePx ?? 0
       // Just west of the shared limit, at u = 0.25 of the map — half the tile.
       const [, here, below] = pixelAt(tile, side, side * 0.5 - 1, side * 0.5)
-      expect(here).toBe(255)
+      expect(here).toBe(IMAGE_DISTANCE_STEPS)
       // Within a pixel of the limit — 3.8 km a pixel here.
-      expect(below).toBeLessThanOrEqual(distanceByte(3.8))
+      expect(below).toBeLessThanOrEqual(distanceStep(3.8))
     })
 
     it('describes every tier of a year, the tiles holding a polity listed', () => {
@@ -147,12 +149,21 @@ describe('imageTiles', () => {
       )
     })
 
-    it('writes a distance as a byte, nought on the edge, full at the band', () => {
+    it('writes a distance as a step, nought on the edge, the last at the band', () => {
       expect([
-        distanceByte(0),
-        distanceByte(IMAGE_BAND_KM / 2),
-        distanceByte(IMAGE_BAND_KM * 3),
-      ]).toEqual([0, 128, 255])
+        distanceStep(0),
+        distanceStep(IMAGE_BAND_KM / 2),
+        distanceStep(IMAGE_BAND_KM * 3),
+      ]).toEqual([0, 32, IMAGE_DISTANCE_STEPS])
+    })
+
+    // The dev, 2026-12-14: a browser that decodes the picture multiplies the colour by the alpha (Safari, measured):
+    // the alpha carries nothing, full everywhere.
+    it('leaves every pixel’s alpha full, the polity and its distances in the three colours', () => {
+      const tile = paintImageTile(smallMap(), { tier: 0, tx: 0, ty: 0 })
+      if (tile === null) throw new Error('test: nothing painted')
+      const alphas = new Set(tile.filter((_, i) => i % 4 === 3))
+      expect([...alphas]).toEqual([255])
     })
   })
 
@@ -184,6 +195,18 @@ describe('imageTiles', () => {
   })
 
   describe('unmanaged errors', () => {
+    it('refuses a year of more polities than the tiles tell apart, naming the count', () => {
+      const year = smallMap()
+      const many = {
+        ...year,
+        regions: Array.from(
+          { length: IMAGE_MAX_POLITIES + 1 },
+          () => year.regions[0] ?? rect('A', [0, 0, 1, 1])
+        ),
+      }
+      expect(() => paintImageTile(many, { tier: 0, tx: 0, ty: 0 })).toThrow('4096 polities')
+    })
+
     it('refuses a description that is no object', () => {
       expect(() => readImageTilesMeta(null, 'tiles.json')).toThrow(/version/)
     })
@@ -206,8 +229,8 @@ describe('imageTiles', () => {
       const [, westLast] = pixelAt(west, side, side - 1, side / 2)
       const [, eastFirst] = pixelAt(east, side, 0, side / 2)
       // The west tile sees the limit beyond its side: without a margin it would read the band's full byte.
-      expect(westLast).toBeLessThan(255)
-      expect(westLast - eastFirst).toBeLessThanOrEqual(distanceByte(7.6 / 16) + 1)
+      expect(westLast).toBeLessThan(IMAGE_DISTANCE_STEPS)
+      expect(westLast - eastFirst).toBeLessThanOrEqual(distanceStep(7.6 / 16) + 1)
       expect(westLast).toBeGreaterThan(eastFirst)
     })
 

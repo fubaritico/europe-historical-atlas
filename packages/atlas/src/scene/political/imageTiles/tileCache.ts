@@ -9,6 +9,9 @@
  * aside comes back with its countries, and a map prepared in the background never takes the shown map's. The page that
  * loses a tile has its byte cleared, so its shader reads the tier above there, never another map's pixels. Full of
  * tiles it cannot let go, the store places nothing — said by the layer, the tile tried again later.
+ *
+ * **The page keeps no copy of the tiles** (the dev, 2026-12-14): the texture is only allocated on the GPU, and each tile
+ * goes there as the browser decoded it, through an injected upload (`app/tileUpload`).
  */
 
 import {
@@ -21,6 +24,20 @@ import {
 } from 'three'
 
 import { parseTileKey } from './tileFrame'
+
+/** A tile as the browser decoded it, ready to send to the GPU — let go by the upload. */
+export type TileImage = ImageBitmap
+
+/**
+ * How a tile is sent to a layer of the tiles' texture — the renderer's, handed by the composition root.
+ * @param tiles - the tiles' texture
+ * @param layer - the layer
+ * @param image - the tile
+ */
+export type TileUpload = (tiles: DataArrayTexture, layer: number, image: TileImage) => void
+
+/** The most tiles a store holds: a page's byte is a layer plus one. */
+export const MAX_CAPACITY = 255
 
 /** A tier's grid of tiles. */
 export interface TileGridShape {
@@ -48,14 +65,14 @@ export interface TilePage {
    */
   readonly touch: (key: string) => void
   /**
-   * Place a tile's pixels.
+   * Place a tile.
    * @param key - the tile's key
-   * @param pixels - its RGBA pixels
+   * @param image - the tile, sent to the GPU and let go — or let go at once when it is already held
    * @param keep - this page's tiles not to let go for it — those in frame
-   * @returns `false` when every layer holds a tile to keep — nothing placed
-   * @throws when the pixels are not a tile's size, or the page is closed
+   * @returns `false` when every layer holds a tile to keep — nothing placed: the image is then the caller's to let go
+   * @throws when the image is not a tile's size, or the page is closed — the image the caller's to let go
    */
-  readonly place: (key: string, pixels: Uint8Array, keep: ReadonlySet<string>) => boolean
+  readonly place: (key: string, image: TileImage, keep: ReadonlySet<string>) => boolean
   /** Let go of every tile of this page and free its page texture; the shared tiles stay. */
   readonly close: () => void
 }
@@ -79,23 +96,20 @@ export interface TileStore {
 }
 
 /**
- * The tiles' texture: so many layers, read pixel for pixel.
+ * The tiles' texture: so many layers, read pixel for pixel — only allocated on the GPU, its tiles sent one by one, no
+ * copy kept in the page (three: `dataReady` false allocates with `texStorage3D` and uploads nothing).
  * @param tilePx - a tile's side
  * @param capacity - how many layers
  * @returns the texture
  */
 function tilesTexture(tilePx: number, capacity: number): DataArrayTexture {
-  const tiles = new DataArrayTexture(
-    new Uint8Array(tilePx * tilePx * 4 * capacity),
-    tilePx,
-    tilePx,
-    capacity
-  )
+  const tiles = new DataArrayTexture(null, tilePx, tilePx, capacity)
   tiles.format = RGBAFormat
   tiles.type = UnsignedByteType
   tiles.magFilter = NearestFilter
   tiles.minFilter = NearestFilter
   tiles.generateMipmaps = false
+  tiles.source.dataReady = false
   tiles.needsUpdate = true
   return tiles
 }
@@ -179,9 +193,44 @@ interface LayerBook {
    * @param page - the page
    */
   readonly release: (page: number) => void
+  /**
+   * Let go of one tile — taken for a tile that never reached the GPU.
+   * @param page - the page
+   * @param key - the tile
+   */
+  readonly drop: (page: number, key: string) => void
 }
 
 const id = (page: number, key: string): string => `${String(page)}:${key}`
+
+/**
+ * The layer to let go for a new tile: the one used longest ago whose tile is neither in frame of the page placing nor
+ * of a farthest tier — every map kept ready keeps its net.
+ * @param book - which tile each layer holds, and when each was used last
+ * @param book.holder - the tile each layer holds
+ * @param book.used - when each layer was used last
+ * @param page - the page placing
+ * @param keep - its tiles in frame
+ * @returns the layer; `-1` when every layer holds a tile to keep
+ */
+function oldestLayer(
+  book: { holder: readonly (Holder | null)[]; used: readonly number[] },
+  page: number,
+  keep: ReadonlySet<string>
+): number {
+  let found = -1
+  let when = Infinity
+  book.holder.forEach((held, layer) => {
+    // A tile in frame of the page placing, or the farthest tier of any map — its net: never let go for another.
+    if (held === null || (held.page === page && keep.has(held.key))) return
+    if (parseTileKey(held.key)[0] === 0) return
+    if ((book.used[layer] ?? 0) < when) {
+      when = book.used[layer] ?? 0
+      found = layer
+    }
+  })
+  return found
+}
 
 /**
  * The book of a store of so many layers.
@@ -193,20 +242,8 @@ function layerBook(capacity: number): LayerBook {
   const layers = new Map<string, number>()
   const used: number[] = Array.from({ length: capacity }, () => 0)
   let clock = 0
-  const oldest = (page: number, keep: ReadonlySet<string>): number => {
-    let found = -1
-    let when = Infinity
-    holder.forEach((held, layer) => {
-      // A tile in frame of the page placing, or the farthest tier of any map — its net: never let go for another.
-      if (held === null || (held.page === page && keep.has(held.key))) return
-      if (parseTileKey(held.key)[0] === 0) return
-      if ((used[layer] ?? 0) < when) {
-        when = used[layer] ?? 0
-        found = layer
-      }
-    })
-    return found
-  }
+  const oldest = (page: number, keep: ReadonlySet<string>): number =>
+    oldestLayer({ holder, used }, page, keep)
   const free = (layer: number): void => {
     const held = holder[layer]
     if (held === null || held === undefined) return
@@ -235,6 +272,10 @@ function layerBook(capacity: number): LayerBook {
         if (held?.page === page) free(layer)
       })
     },
+    drop: (page, key) => {
+      const layer = layers.get(id(page, key))
+      if (layer !== undefined) free(layer)
+    },
   }
 }
 
@@ -246,8 +287,10 @@ interface StoreParts {
   readonly book: LayerBook
   /** Each open page's bytes, so a layer taken from one page clears its byte there. */
   readonly open: Map<number, PageGrid>
-  /** A tile's bytes. */
-  readonly side: number
+  /** A tile's side, pixels. */
+  readonly tilePx: number
+  /** How a tile is sent to its layer. */
+  readonly upload: TileUpload
 }
 
 /**
@@ -271,7 +314,7 @@ function clearGone(open: Map<number, PageGrid>, gone: Holder | null): void {
  * @returns the page
  */
 function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
-  const { tiles, book, open, side } = parts
+  const { tiles, book, open, tilePx, upload } = parts
   return {
     pages: grid.pages,
     rows: grid.rows,
@@ -279,19 +322,27 @@ function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
     touch: (key) => {
       book.touch(page, key)
     },
-    place: (key, pixels, keep) => {
+    place: (key, image, keep) => {
       if (!open.has(page)) throw new Error(`image tiles: tile ${key} placed in a closed page`)
-      if (book.layerOf(page, key) !== undefined) return true
-      if (pixels.length !== side)
+      if (book.layerOf(page, key) !== undefined) {
+        // Already held: the second picture is let go.
+        image.close()
+        return true
+      }
+      if (image.width !== tilePx || image.height !== tilePx)
         throw new Error(
-          `image tiles: tile ${key} holds ${String(pixels.length)} bytes, not ${String(side)}`
+          `image tiles: tile ${key} is ${String(image.width)} × ${String(image.height)}, not ${String(tilePx)} px`
         )
       const taken = book.take(page, key, keep)
       if (taken === null) return false
       clearGone(open, taken.gone)
-      tiles.image.data?.set(pixels, taken.layer * side)
-      tiles.addLayerUpdate(taken.layer)
-      tiles.needsUpdate = true
+      try {
+        upload(tiles, taken.layer, image)
+      } catch (error: unknown) {
+        // Never reached the GPU: its layer is free again, never held for a tile that is not there (review ARCH-001).
+        book.drop(page, key)
+        throw error
+      }
       grid.data[grid.at(key)] = taken.layer + 1
       grid.pages.needsUpdate = true
       return true
@@ -306,15 +357,26 @@ function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
 
 /**
  * Build an empty store.
- * @param shape - the tiles' side, and how many are held at once (1 to 255: a page's byte is a layer plus one)
+ * @param shape - the tiles' side, how many are held at once (1 to 255: a page's byte is a layer plus one), and how a
+ *   tile is sent to the GPU
  * @param shape.tilePx - pixels along a tile's side
+ * @param shape.upload - how a tile is sent to its layer
  * @param shape.capacity - how many tiles are held at once
  * @returns the store
  */
-export function createTileStore(shape: { tilePx: number; capacity: number }): TileStore {
-  const capacity = Math.min(255, Math.max(1, Math.floor(shape.capacity)))
+export function createTileStore(shape: {
+  tilePx: number
+  capacity: number
+  upload: TileUpload
+}): TileStore {
+  const capacity = Math.floor(shape.capacity)
+  // A page's byte is a layer plus one: past 255 layers it cannot tell them — a setting's defect, said, never clamped
+  // (review ARCH-003).
+  if (capacity < 1 || capacity > MAX_CAPACITY)
+    throw new Error(
+      `image tiles: a store of ${String(shape.capacity)} tiles — 1 to ${String(MAX_CAPACITY)}, a page's byte is a layer plus one`
+    )
   const { tilePx } = shape
-  const side = tilePx * tilePx * 4
   const tiles = tilesTexture(tilePx, capacity)
   const book = layerBook(capacity)
   // Each open page's bytes, so a layer taken from one page clears its byte there.
@@ -328,7 +390,7 @@ export function createTileStore(shape: { tilePx: number; capacity: number }): Ti
       const page = next++
       const grid = pageGrid(tierShapes)
       open.set(page, grid)
-      return pageIn({ tiles, book, open, side }, page, grid)
+      return pageIn({ tiles, book, open, tilePx, upload: shape.upload }, page, grid)
     },
     dispose: () => {
       tiles.dispose()

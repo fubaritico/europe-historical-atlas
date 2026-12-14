@@ -6,11 +6,14 @@
  *
  * **A pixel says what it belongs to, never its colour**, so one picture serves every palette and every level of homage:
  *
- * | byte | holds |
+ * | bits of red, green, blue | hold |
  * | --- | --- |
- * | red, green | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
- * | blue | the distance to the edge of the colour block it belongs to at the tier's level, `0` on the edge, `255` at {@link IMAGE_BAND_KM} |
- * | alpha | the same at the level below, so the band changes as the tints are mixed between the two |
+ * | the 12 high | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
+ * | the next 6 | the distance to the edge of the colour block it belongs to at the tier's level, `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} |
+ * | the 6 low | the same at the level below, so the band changes as the tints are mixed between the two |
+ *
+ * **The alpha carries nothing, always `255`** (the dev, 2026-12-14; format version 2): a browser that decodes the
+ * picture itself multiplies the colour by the alpha — Safari, measured — so a value there would be lost.
  *
  * **A colour block** is told by its tint at the level: two neighbours wearing their suzerain's one colour are one block,
  * as the fills' bands read them (`vassalBands`, ATLAS-603). No one beyond the edge — the sea, unclaimed land — is an edge
@@ -43,8 +46,20 @@ export const IMAGE_TIERS: readonly ImageTier[] = [
   { tileCells: 32, tilePx: 512 },
 ]
 
-/** The widest band, km: the distance bytes are clamped to it — the sovereigns' and the vassals' bands lie within. */
+/** The widest band, km: the distances are clamped to it — the sovereigns' and the vassals' bands lie within. */
 export const IMAGE_BAND_KM = 12
+
+/**
+ * The steps a distance is told in, `0` on the edge to {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM}: six bits,
+ * ~190 m a step — finer than the closest tier's pixel (~470 m), and the band is smoothed between pixels.
+ */
+export const IMAGE_DISTANCE_STEPS = 63
+
+/**
+ * How many polities a year's tiles can tell apart: twelve bits, `0` for no one (the dev, 2026-12-14 — 1400 has fewer
+ * than a thousand).
+ */
+export const IMAGE_MAX_POLITIES = 4095
 
 /** A tile's place in its tier. */
 export interface ImageTileAt {
@@ -271,7 +286,8 @@ function tileWindow(year: ImageTileYear, at: ImageTileAt, tier: ImageTier): Tile
  * @param cells - each window pixel's polity, `-1` for no one
  * @param here - each window pixel's distance at the tier's level, in pixels
  * @param below - the same at the level below
- * @returns the pixels; `null` when no pixel of the tile has a polity
+ * @returns the pixels, each packed in its three colours as the module's table says, its alpha full; `null` when no pixel
+ *   of the tile has a polity
  */
 function tilePixels(
   window: TileWindow,
@@ -287,11 +303,15 @@ function tilePixels(
       const i = (y + margin) * side + x + margin
       const index = (cells[i] ?? -1) + 1
       any ||= index > 0
+      const packed =
+        (index << 12) |
+        (distanceStep((here[i] ?? 0) * kmPerPx) << 6) |
+        distanceStep((below[i] ?? 0) * kmPerPx)
       const o = (y * tilePx + x) * 4
-      pixels[o] = index & 255
-      pixels[o + 1] = index >> 8
-      pixels[o + 2] = distanceByte((here[i] ?? 0) * kmPerPx)
-      pixels[o + 3] = distanceByte((below[i] ?? 0) * kmPerPx)
+      pixels[o] = packed >> 16
+      pixels[o + 1] = (packed >> 8) & 255
+      pixels[o + 2] = packed & 255
+      pixels[o + 3] = 255
     }
   }
   return any ? pixels : null
@@ -301,12 +321,16 @@ function tilePixels(
  * Paint one tile of a tier.
  * @param year - the year
  * @param at - the tile
- * @returns its pixels, RGBA row by row from the north; `null` when no polity is in it
- * @throws when the tier is not one of {@link IMAGE_TIERS}
+ * @returns its pixels, RGBA row by row from the north, packed as `tilePixels` says; `null` when no polity is in it
+ * @throws when the tier is not one of {@link IMAGE_TIERS}, or the year has more polities than the tiles tell apart
  */
 export function paintImageTile(year: ImageTileYear, at: ImageTileAt): Uint8Array | null {
   const tier = IMAGE_TIERS[at.tier]
   if (tier === undefined) throw new Error(`[atlas] no image tier ${String(at.tier)}`)
+  if (year.regions.length > IMAGE_MAX_POLITIES)
+    throw new Error(
+      `[atlas] ${String(year.regions.length)} polities, the image tiles tell ${String(IMAGE_MAX_POLITIES)} apart`
+    )
   const window = tileWindow(year, at, tier)
   const local = regionsIn(year.regions, window.bounds)
   if (local.every((region) => region.rings.length === 0)) return null
@@ -320,16 +344,32 @@ export function paintImageTile(year: ImageTileYear, at: ImageTileAt): Uint8Array
 }
 
 /**
- * A distance as its byte: `0` on the edge, `255` at {@link IMAGE_BAND_KM} and beyond.
+ * A distance as its step: `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} and beyond.
  * @param km - the distance
- * @returns the byte
+ * @returns the step
  */
-export function distanceByte(km: number): number {
-  return Math.min(255, Math.round((Math.max(0, km) / IMAGE_BAND_KM) * 255))
+export function distanceStep(km: number): number {
+  return Math.min(
+    IMAGE_DISTANCE_STEPS,
+    Math.round((Math.max(0, km) / IMAGE_BAND_KM) * IMAGE_DISTANCE_STEPS)
+  )
+}
+
+/**
+ * A pixel of a tile read back: its polity's index plus one, and its two distances' steps — the shader's reading, for
+ * the tests and the tools.
+ * @param pixels - the tile's pixels
+ * @param at - the pixel's index
+ * @returns the index plus one, the step at the tier's level, the step at the level below
+ */
+export function readTilePixel(pixels: Uint8Array, at: number): [number, number, number] {
+  const o = at * 4
+  const packed = ((pixels[o] ?? 0) << 16) | ((pixels[o + 1] ?? 0) << 8) | (pixels[o + 2] ?? 0)
+  return [packed >> 12, (packed >> 6) & 63, packed & 63]
 }
 
 /** The version of a year's tiles' description: a page refuses another. */
-export const IMAGE_TILES_VERSION = 1
+export const IMAGE_TILES_VERSION = 2
 
 /** The description of a year's tiles, in its folder. */
 export const IMAGE_TILES_FILE = 'tiles.json'
@@ -357,7 +397,7 @@ export interface ImageTilesMeta {
   readonly cellU: number
   /** A relief cell's side in the map's `v`. */
   readonly cellV: number
-  /** The distance a byte of `255` stands for, km. */
+  /** The distance the last step stands for, km ({@link IMAGE_DISTANCE_STEPS}). */
   readonly bandKm: number
   /** The tiers, the farthest first. */
   readonly tiers: readonly ImageTilesTier[]
