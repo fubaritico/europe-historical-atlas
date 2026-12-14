@@ -92,3 +92,9 @@ files/spikes/*/out/
 **/storybook-static/
 # Storybook's crash log: it carries this machine's absolute paths, and the repo is public
 **/debug-storybook.log
+
+# The image tiles trial (files/plans/atlas/image-tiles.md, step 3a): made by files/spikes/image-tiles, never published
+**/public/trial/
+
+# The store of the maps already baked (REPO-731, packages/atlas/bake/bakeStore.ts): rebuilt from the maps, never published
+**/.bake-store/

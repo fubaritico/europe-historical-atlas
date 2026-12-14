@@ -73,6 +73,13 @@ holds a distance — `0` on every edge — so every edge pixel lost its polity; 
 
 If the trial passes: the tiers above it, then the atlas's fills replaced, one ticket a step (his rule of 2026-12-04).
 
+## At scale — hundreds of maps (REPO-731)
+
+The dev, 2026-12-14: _« on a 2000 ans, il faut qu'on puisse mettre autant de cartes qu'on veut entre les siècles »_ —
+100 to 200 maps and more. The build, the publication and the reader's cache must cost only what changed: an address of
+files per map drawn from its content, a store of the maps already painted, and where that store lives (the GitHub
+Actions cache, Cloudflare R2, or Netlify itself) — the constraints by volume and the three ways are on REPO-731.
+
 ## Open, his to decide
 
 - **Whether all the maps are kept ready** once a map weighs its tiles in frame — the window of three of 2026-11-08 was

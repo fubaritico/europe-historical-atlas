@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 
 /**
- * The folder the maps are read from, under the base — `years` on the dev server and in the tests, `maps/<build>` on the
- * built site (`bake/mapsFolder.ts`), set by `define` in `vite.config.ts` and `vitest.config.ts`.
+ * Every map's folders, by year — written by the build (`bake/mapFolders.ts`, REPO-731) into `define` in `vite.config.ts`;
+ * empty on the dev server and in the tests (`vitest.config.ts`), where a map's files are under `years/<year>/`.
  */
-declare const __MAPS_FOLDER__: string
+declare const __MAP_FOLDERS__: Readonly<
+  Record<string, { readonly map: string; readonly names: string }>
+>

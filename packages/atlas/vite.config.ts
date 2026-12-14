@@ -3,16 +3,11 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
-
+import { createFolderStore } from './bake/bakeStore'
 import { bakedYearsServe } from './bake/bakedYearsServe'
-import { bandsBake } from './bake/bandsBake'
-import { imageTilesBake } from './bake/imageTilesBake'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
-import { mapsFolder, versionedMaps } from './bake/mapsFolder'
-import { namesBake } from './bake/namesBake'
-import { overlapsBake } from './bake/overlapsBake'
-import { DEFAULT_RELIEF_PARAMS } from './src/tunables/params'
+import { mapFolderTable, mapFoldersBake } from './bake/mapFolders'
+import { ATLAS_BAKE_PATHS } from './bake/yearBake'
 
 /**
  * A path in the atlas's package.
@@ -38,9 +33,9 @@ const ATLAS_DEV_PORT = 5173
  * vendored three.js sources under `opensrc/` (its example `.html` files import many exotic packages that
  * aren't installed, which produced "could not be resolved" warnings). The watcher ignores them too.
  *
- * At build only, the countries' names of every year are placed ahead of the visit (`bake/namesBake.ts`, ATLAS-333), and
- * its overlaps computed (`bake/overlapsBake.ts`, ATLAS-399) and its bands measured, whole and by tile
- * (`bake/bandsBake.ts`, ATLAS-407, ATLAS-638).
+ * At build only, every map's files are computed ahead of the visit — its names (ATLAS-333), overlaps (ATLAS-399), bands
+ * (ATLAS-407, ATLAS-638), the year settled and its image tiles — a map at a time, and only for a map whose fingerprint is
+ * new (`bake/mapFolders.ts`, REPO-731).
  *
  * **The atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the
  * root, the map is one page of it — built, previewed and on the dev server alike, so that the site's dev server can send
@@ -48,15 +43,16 @@ const ATLAS_DEV_PORT = 5173
  * the atlas's at the root). Every payload is read from under the base (`loading/assets.ts`); the baked years' server takes
  * it off before reading a path (`bake/bakedYearsServe.ts`).
  *
- * **Built, the maps are read from a folder named by the build** (`bake/mapsFolder.ts`, the dev, 2026-12-14): the host
- * caches it for good, so a change of year no longer asks again for files the browser holds. `__MAPS_FOLDER__` tells the
- * page where (`loading/assets.ts`).
+ * **Built, each map is in a folder named by what it is made from** (`bake/mapFolders.ts`, REPO-731): only a map whose
+ * fingerprint is new is baked — the others come from the store of the maps already baked, `ATLAS_BAKE_STORE` or
+ * `.bake-store/` beside this file — and a map not retouched keeps its folder, so neither the host nor the reader's
+ * browser takes it again. `__MAP_FOLDERS__` tells the page where each is (`loading/mapRoutes.ts`).
  */
 export default defineConfig(({ command }) => {
-  const maps = mapsFolder(command, Date.now().toString(36))
+  const folders = command === 'build' ? mapFolderTable(ATLAS_BAKE_PATHS) : {}
   return {
     base: ATLAS_BASE,
-    define: { __MAPS_FOLDER__: JSON.stringify(maps) },
+    define: { __MAP_FOLDERS__: JSON.stringify(folders) },
     server: {
       port: ATLAS_DEV_PORT,
       strictPort: true,
@@ -75,28 +71,14 @@ export default defineConfig(({ command }) => {
       }),
       // On the dev server, the screen's sheets by a module script of their own, laid before Vite rewrites its import.
       loadingShellSheets(),
-      namesBake({
-        publicDir: here('./public'),
-        face: here('./src/scene/political/names/face/fondamento.woff2'),
-        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
-      }),
-      overlapsBake(here('./public')),
       // The dev server's half of ATLAS-598: a year's baked files (`bake:year`), served while they are fresh.
       bakedYearsServe({ bakedDir: here('./.baked'), publicDir: here('./public') }),
-      bandsBake({
-        publicDir: here('./public'),
-        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
-        segments: DEFAULT_RELIEF_PARAMS.segments,
-        tileCells: FILL_TILE_CELLS,
+      // Every map's files in its own folders: from the store, or baked and kept there (REPO-731).
+      mapFoldersBake({
+        paths: ATLAS_BAKE_PATHS,
+        folders,
+        store: createFolderStore(process.env.ATLAS_BAKE_STORE ?? here('./.bake-store')),
       }),
-      // The countries in pictures, a pyramid of tiles a year (`files/plans/atlas/image-tiles.md`).
-      imageTilesBake({
-        publicDir: here('./public'),
-        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
-        segments: DEFAULT_RELIEF_PARAMS.segments,
-      }),
-      // Last: every year file written, the years' folder moved under the build's name.
-      versionedMaps(maps),
     ],
   }
 })

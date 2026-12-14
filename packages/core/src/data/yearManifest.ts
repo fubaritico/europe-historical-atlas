@@ -28,6 +28,7 @@ import { fetchYearFiles, yearPaths } from './yearSource'
 
 import type { RegionSet, RegionSource } from './regionSource'
 import type { GeoBounds } from '../geo/mercator'
+import type { FetchLike } from '../utils/fetchWithin'
 
 /** `years/index.json` — the list of authored years and the frame they were drawn for. */
 export interface YearManifest {
@@ -95,6 +96,8 @@ export interface AuthoredYearSourceDeps {
   manifestUrl: string
   /** The folder holding the year folders, e.g. `/years`. */
   yearsBase: string
+  /** The transport of the year's files; `fetchWithin` unless the page routes them (`routeMapFiles`, REPO-731). */
+  fetchFile?: FetchLike
 }
 
 /**
@@ -122,7 +125,7 @@ export function createAuthoredYearSource(deps: AuthoredYearSourceDeps): RegionSo
           `the year ${String(year)} has no map: the years drawn are ${list.years.join(', ')}`
         )
       const folder = `${deps.yearsBase.replace(/\/$/, '')}/${String(year)}`
-      const files = await fetchYearFiles(yearPaths(deps.yearsBase, year))
+      const files = await fetchYearFiles(yearPaths(deps.yearsBase, year), deps.fetchFile)
       return authoredYearRegions(files, folder, list.bbox)
     },
   }

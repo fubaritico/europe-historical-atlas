@@ -12,8 +12,6 @@
 
 import { resolve } from 'node:path'
 
-import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
-import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
 import { kmPerDegreeOfLongitude } from '@europe-historical-atlas/core/geo/groundDistance'
 import { verticalToLatitude } from '@europe-historical-atlas/core/geo/mercator'
 import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
@@ -24,21 +22,18 @@ import {
 } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import { settleAuthoredYear } from '@europe-historical-atlas/core/pipeline/settleYear'
 
-import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_POLITICAL_PARAMS, politicalPalette } from '../src/tunables/params'
 
 import { bakeYearOverlaps } from './bakeYearOverlaps'
-import { YEARS_FOLDER } from './mapsFolder'
 import { encodePng } from './png'
 import { landMaskOnDisk } from './readyBake'
-import { readJson, readYearOnDisk } from './yearOnDisk'
+import { YEARS_FOLDER, readYearOnDisk } from './yearOnDisk'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 import type { BakedOverlaps } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
-import type { Plugin } from 'vite'
 
-/** The folder of the years in the atlas's output — the maps' folder renames it after the build (`mapsFolder`). */
+/** The folder of the years the bake writes under — the build then places a map's files in its own folder (`mapFolders`). */
 const OUTPUT_YEARS = YEARS_FOLDER
 
 /** A file of a year's tiles: where, under the folder holding the years, and its bytes. */
@@ -101,51 +96,4 @@ export function bakeYearImageTiles(
     bytes: new TextEncoder().encode(JSON.stringify(meta)),
   })
   return files
-}
-
-/** Where the build reads. */
-export interface ImageTilesBakePaths {
-  /** The atlas's public folder, holding `years/` and the land mask. */
-  readonly publicDir: string
-  /** The relief's metadata — its grid's size. */
-  readonly heightmapMeta: string
-  /** The relief's subdivision — its default, `DEFAULT_RELIEF_PARAMS.segments`. */
-  readonly segments: number
-}
-
-/**
- * The plugin that writes every year's tiles into the site, at build.
- * @param paths - where it reads
- * @returns the plugin
- */
-export function imageTilesBake(paths: ImageTilesBakePaths): Plugin {
-  return {
-    name: 'atlas-image-tiles-bake',
-    apply: 'build',
-    generateBundle() {
-      const years = resolve(paths.publicDir, OUTPUT_YEARS)
-      const manifest = parseYearManifest(
-        readJson(resolve(years, 'index.json')),
-        '/years/index.json'
-      )
-      const meta = parseHeightmapMeta(readJson(paths.heightmapMeta), paths.heightmapMeta)
-      const { segX, segY } = meshVertexGrid(meta, paths.segments)
-      for (const year of manifest.years) {
-        const started = performance.now()
-        const files = bakeYearImageTiles(paths.publicDir, year, {
-          bbox: manifest.bbox,
-          grid: { segX, segY },
-        })
-        let bytes = 0
-        for (const file of files) {
-          this.emitFile({ type: 'asset', fileName: file.path, source: file.bytes })
-          bytes += file.bytes.length
-        }
-        // The description is one file of the year's, the others its tiles.
-        this.info(
-          `${String(year)}: ${String(files.length - 1)} image tiles in ${String(Math.round(performance.now() - started))} ms, ${String(Math.round(bytes / 1024))} kB`
-        )
-      }
-    },
-  }
 }

@@ -1,7 +1,7 @@
 /**
  * A year read from the public folder as the page reads it — the same chain, so what the build computes from it is what
  * the page would compute: its three files parsed, assembled and projected against the manifest's frame. Shared by the
- * build's overlaps (`overlapsBake`) and its bands (`bandsBake`).
+ * build's bake of a map (`yearBake`, `bandsBake`, `imageTilesBake`).
  *
  * A year that does not read throws: the build stops, as the page would refuse it.
  */
@@ -17,6 +17,9 @@ import {
 } from '@europe-historical-atlas/core/data/yearSource'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
+
+/** The folder of the years, in the public folder, in the folder of the baked files, and in the build before its maps are placed. */
+export const YEARS_FOLDER = 'years'
 
 /**
  * Read a JSON file.

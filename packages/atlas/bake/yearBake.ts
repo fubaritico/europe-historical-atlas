@@ -3,7 +3,7 @@
  * 2026-11-29: *"the textures should simply exist before the map is loaded"*; *"we can add « Générer la texture » to
  * the menus"*): the names placed, the overlaps computed, the bands' distances measured, whole and by tile, the fills
  * written ready to lay and the year settled with its tribes measured (ATLAS-638) — the files the
- * site's build writes for every year (`namesBake`, `overlapsBake`, `bandsBake`, `readyBake`), written here for one year into a
+ * site's build writes for every year (`mapFolders.ts`, a map at a time, kept by fingerprint), written here for one year into a
  * folder the dev server serves (`bakedYearsServe`), so the atlas opens the year without computing them again.
  *
  * Measured on 1200, 2026-11-29, under Node: some 13 s of bands and 13 s of overlaps at each opening of the map, and
@@ -37,14 +37,13 @@ import { bakeYearOverlaps } from './bakeYearOverlaps'
 import { GRID_FILES } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
 import { bakeYearImageTiles } from './imageTilesBake'
-import { readJson, readYearOnDisk } from './yearOnDisk'
+import { YEARS_FOLDER, readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { BakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import type { YearBakeStep } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 
-/** The folder of the years inside a public folder and inside the folder of the baked files alike. */
-export const YEARS_FOLDER = 'years'
+export { YEARS_FOLDER } from './yearOnDisk'
 
 /** Where the atlas's files stand on disk — what a year is baked from. */
 export interface YearBakePaths {
@@ -160,30 +159,75 @@ function bakeNamesEveryLanguage(
   }))
 }
 
+/** What a year's bake reads once and hands to its two halves. */
+interface YearBakeInputs {
+  /** The manifest, parsed and as read. */
+  readonly manifestJson: unknown
+  /** The relief's sidecar, as read. */
+  readonly metaJson: unknown
+  /** The step timer. */
+  readonly timed: <T>(step: YearBakeStep, compute: () => T) => T
+}
+
 /**
- * Compute a year's baked files, as the site's build does.
+ * What both halves of a year's bake read.
+ * @param paths - where the atlas's files stand
+ * @param steps - told each step
+ * @returns the inputs
+ */
+function bakeInputs(paths: YearBakePaths, steps: YearBakeSteps): YearBakeInputs {
+  return {
+    manifestJson: readJson(resolve(paths.publicDir, YEARS_FOLDER, 'index.json')),
+    metaJson: readJson(paths.heightmapMeta),
+    timed: (step, compute) => timedStep(step, compute, steps),
+  }
+}
+
+/**
+ * A year's names, one file a language of the page (ATLAS-448) — the half of its bake that the content's export changes:
+ * a country is written by its territory's name.
+ * @param paths - where the atlas's files stand
+ * @param year - the year
+ * @param steps - told each step as it starts, and once it is done with the time it took
+ * @returns the files, their paths relative to the folder that holds `years/`
+ * @throws when a file of the year or the content is missing or does not read
+ */
+export function bakeYearNameFiles(
+  paths: YearBakePaths,
+  year: number,
+  steps: YearBakeSteps = SILENT_STEPS
+): YearBake {
+  const { manifestJson, metaJson, timed } = bakeInputs(paths, steps)
+  const text = new TextEncoder()
+  const names = timed('names', () =>
+    bakeNamesEveryLanguage(paths, year, { manifestJson, metaJson })
+  )
+  return {
+    year,
+    files: names.map(({ locale, baked }) => ({
+      path: bakedNamesPath(YEARS_FOLDER, year, locale),
+      bytes: text.encode(JSON.stringify(baked)),
+    })),
+  }
+}
+
+/**
+ * A year's map — its overlaps, its files cut on the relief's grid, its image tiles: the half of its bake that only the
+ * map's own files change.
  * @param paths - where the atlas's files stand
  * @param year - the year
  * @param steps - told each step as it starts, and once it is done with the time it took
  * @returns the files, their paths relative to the folder that holds `years/`
  * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
  */
-export function bakeYear(
+export function bakeYearMap(
   paths: YearBakePaths,
   year: number,
   steps: YearBakeSteps = SILENT_STEPS
 ): YearBake {
+  const { manifestJson, metaJson, timed } = bakeInputs(paths, steps)
   const years = resolve(paths.publicDir, YEARS_FOLDER)
-  const manifestJson = readJson(resolve(years, 'index.json'))
   const manifest = parseYearManifest(manifestJson, '/years/index.json')
-  const metaJson = readJson(paths.heightmapMeta)
-  const text = new TextEncoder()
-  const timed = <T>(step: YearBakeStep, compute: () => T): T => timedStep(step, compute, steps)
-
-  // One file per language of the page (ATLAS-448): the names are written in the reader's language
-  const names = timed('names', () =>
-    bakeNamesEveryLanguage(paths, year, { manifestJson, metaJson })
-  )
   const overlaps = timed('overlaps', () =>
     bakeYearOverlaps(readYearOnDisk(years, year, manifest.bbox).authored.year)
   )
@@ -203,16 +247,34 @@ export function bakeYear(
   return {
     year,
     files: [
-      ...names.map(({ locale, baked }) => ({
-        path: bakedNamesPath(YEARS_FOLDER, year, locale),
-        bytes: text.encode(JSON.stringify(baked)),
-      })),
       {
         path: bakedOverlapsPath(YEARS_FOLDER, year),
-        bytes: text.encode(JSON.stringify(overlaps)),
+        bytes: new TextEncoder().encode(JSON.stringify(overlaps)),
       },
       ...gridFiles,
       ...images,
+    ],
+  }
+}
+
+/**
+ * Compute a year's baked files, as the site's build does: its names, then its map.
+ * @param paths - where the atlas's files stand
+ * @param year - the year
+ * @param steps - told each step as it starts, and once it is done with the time it took
+ * @returns the files, their paths relative to the folder that holds `years/`
+ * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
+ */
+export function bakeYear(
+  paths: YearBakePaths,
+  year: number,
+  steps: YearBakeSteps = SILENT_STEPS
+): YearBake {
+  return {
+    year,
+    files: [
+      ...bakeYearNameFiles(paths, year, steps).files,
+      ...bakeYearMap(paths, year, steps).files,
     ],
   }
 }

@@ -3,7 +3,7 @@
  * (`authoredYearRegions`), measured on the page's own list of letters (`charactersToMeasure`), placed from the page's own
  * request (`yearNamesRequest`), under the key the page computes — so the page lays them only when they are what it would
  * have placed itself. Pure: the files' parsed JSON and the letters' measures come in, the baked names go out; the
- * build's plugin reads the disk and the face (`namesBake.ts`).
+ * build reads the disk and the face (`yearBake.ts`, through `mapFolders.ts`).
  */
 
 import { parseContentFile } from '@europe-historical-atlas/core/data/contentSource'
