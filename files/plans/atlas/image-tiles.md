@@ -1,0 +1,79 @@
+# The map in image tiles — a change of date that only swaps pictures
+
+> The dev, 2026-12-14, 2 h: a map not prepared takes 1.3 s on the site and worse in local — _« il y a un truc qui est
+> fondamentalement mal fait … c'est pas un jeu vidéo »_ — and, of the tiles refined with the zoom: _« c'est ce qu'il
+> faut faire »_, then _« on y va, 1, 2, 3 »_. It carries on `tiles.md` (ATLAS-635): **the same pyramid, one tier per
+> zoom stop, the same tiles aligned on the relief's cells — but a tile is a picture, not triangles.**
+
+## Why — measured on the site, 2026-12-14 (1100 → 1400, an automation tab, the files in Chrome's cache)
+
+| what | time | nature |
+| --- | --- | --- |
+| the year's polities, borders, registry | 414 ms | the host asked again (`max-age=0`) |
+| the files the build prepared | ~290 ms | the host asked again, a second wave |
+| the cut in frame, in the worker | 325 ms | building triangles |
+| laying the fills and the lines on the page | ~350 ms | building and uploading ~60 MB of buffers |
+| the names | 243 ms | a third wave, after the map |
+
+The two first and the last are fixed by steps 1 and 2 (`bake/mapsFolder.ts`, `loading/earlyFiles.ts`). **What is
+left is the design**: every map is still made in the reader's browser — its outlines cut into ~870 000 triangles laid on
+the 3D relief, ~60 MB on the GPU per map — which is why only three maps can be kept ready. An online map draws its map
+once, at the build, in pictures; the page lays them. The tiles of `tiles.md` kept the triangles: the error to undo.
+
+**The objection, and why it no longer holds**: on 2026-10-16 the fills left the baked texture for exact triangles,
+because a picture's edge was a staircase at the relief's resolution (one texel ~2 km). A tile pyramid gives each zoom
+stop its own resolution, and the closest tier can be as fine as needed — the size on the wire is what is measured.
+
+## The design
+
+1. **One political picture per tile and per tier**, made at the build (`bake/`), beside the year's files in the maps'
+   folder. Not colours: **what each pixel belongs to**, so one picture serves every setting of the palette —
+   - **the polity's index** at the tier's display level (two bytes): its tint, its suzerain's at that level, its
+     tribe's or vassal's band, all looked up in a small table per year (`year.ready.bin` already holds them);
+   - **the distance to the nearest edge** (one byte, signed, clamped to the widest band, 12 km): the shader draws the
+     edge where the distance crosses nought, so the edge stays sharp between two pixels, however close the camera —
+     and the vassals' and tribes' bands come out of the same byte (today `pipeline/vassalBands` per vertex);
+   - **the overlap's index** where two polities share ground (one byte), for the hatches already drawn by the shader.
+2. **Laid by the relief itself**: the relief's shader reads the political picture of the tile under each fragment —
+   the tiles of the tier in frame in one `DataArrayTexture` (three 0.186, `src/textures/DataArrayTexture.js`: one
+   layer a tile, uploaded layer by layer with `addLayerUpdate`), and a small table giving each tile's layer. The fills'
+   meshes, their cut and their 60 MB go; a map on the GPU is its tiles in frame.
+3. **A change of date swaps the layers**: the tiles in frame of the new date are fetched (already in the browser's
+   cache after a first visit, step 1), uploaded, the table rewritten — no cut, no buffer built. Never a hole: the
+   former date's layer stays until the new one is in.
+4. **The borders stay lines** for this step (built at the build, `year.ready.bin`), the names and the events as they are.
+5. **The cache counts tiles** — pictures of a few tens of kB, so dozens of dates fit where three maps did.
+
+## Step 3a — the trial on 1400 (before anything is replaced)
+
+A script under `files/spikes/image-tiles/`, not the atlas: the closest tier of 1400 baked into pictures over a region
+(Lyon to the Rhine), then **one page that lays them on the relief** beside today's fills, switch on a key.
+
+- **Measured**: the bytes of a tile and of the whole tier (PNG, lossless — an index cannot be compressed with loss),
+  the build's time, the upload of a tile.
+- **Judged by the dev on his screen**: the edges and the bands at the closest zoom, against today's.
+- **Settles**: the tier's pixel size — proposal for the closest tier: tiles of 32 cells (~240 km a side) at 512 px,
+  ~470 m a pixel, about one screen pixel at the closest zoom (~0.4 km, `tiles.md` § 0); ~1 500 tiles over Europe, of
+  which the 15 to 30 in frame are fetched — and whether the distance byte is enough for the bands.
+
+**Measured, 2026-12-14, 3 h** (`bakeWindow.ts 1400 4.0 9.0 45.3 49.0 16`; the trial's layer,
+`scene/political/imageTiles/`, ‹ i › on the dev server): 3 × 3 tiles of 512 px, **0.457 km a pixel**; a tile **61 kB
+at the median, 91 kB at most**; painted and measured in ~18 ms a tile under Node; **the nine laid on the relief in
+3 ms**. At the dev server's closest framing the tiles and today's fills are indistinguishable on a crop of 360 × 200
+px — the edges, the bands, the relief under them (captures shown to the dev). Not yet: the borders' lines stay the
+fills', the lakes are cut by the land mask in both.
+
+**The whole pyramid of 1400, measured the same night** (`core/pipeline/imageTiles`, `bakeYear.ts 1400`): tier 0
+21 tiles, 365 kB, 0.9 s; tier 1 72, 1.2 MB, 2.7 s; tier 2 218, 3.4 MB, 6.2 s; tier 3 776, 9.0 MB, 22 s — **13.9 MB
+and 32 s a year**, of which a view reads its frame alone: **the whole of Europe from afar, 365 kB**. On the dev
+server, the four tiers followed the camera (‹ i ›): from afar and at the second stop, the same map as the fills', 47 to
+60 frames a second. **A trap met**: a PNG read through a canvas comes back premultiplied by its alpha, and the alpha
+holds a distance — `0` on every edge — so every edge pixel lost its polity; the tiles are read byte for byte
+(`scene/political/imageTiles/pngRgba.ts`).
+
+If the trial passes: the tiers above it, then the atlas's fills replaced, one ticket a step (his rule of 2026-12-04).
+
+## Open, his to decide
+
+- **Whether all the maps are kept ready** once a map weighs its tiles in frame — the window of three of 2026-11-08 was
+  set by the 60 MB a map; with pictures, the cache in tiles of `tiles.md` § 4 replaces it.

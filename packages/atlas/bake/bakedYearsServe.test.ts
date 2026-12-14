@@ -79,6 +79,28 @@ describe('bakedAnswer', () => {
   })
 
   describe('variants', () => {
+    it('serves the image tiles’ description and a tile, the tile as a PNG', () => {
+      expect(bakedAnswer('/years/1200/tiles.json', FOLDERS, clock({ baked: 20 }))).toEqual({
+        kind: 'file',
+        path: '/baked/years/1200/tiles.json',
+        type: 'application/json',
+      })
+      expect(bakedAnswer('/years/1200/tiles/3/12-7.png', FOLDERS, clock({ baked: 20 }))).toEqual({
+        kind: 'file',
+        path: '/baked/years/1200/tiles/3/12-7.png',
+        type: 'image/png',
+      })
+    })
+
+    it('leaves alone a path under the tiles that is not a tile', () => {
+      for (const url of [
+        '/years/1200/tiles/3/x.png',
+        '/years/1200/tiles/a/1-2.png',
+        '/years/1200/tiles/3/1-2.bin',
+      ])
+        expect(bakedAnswer(url, FOLDERS, clock({ baked: 20 }))).toEqual({ kind: 'other' })
+    })
+
     it('reads the path whatever query the page adds', () => {
       expect(bakedAnswer('/years/1200/bands.bin?t=3', FOLDERS, clock({ baked: 20 })).kind).toBe(
         'file'

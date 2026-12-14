@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  IMAGE_BAND_KM,
+  IMAGE_TIERS,
+  IMAGE_TILES_VERSION,
+  distanceByte,
+  imageTilePath,
+  imageTilesPath,
+  paintImageTile,
+  paintImageTiles,
+  readImageTilesMeta,
+  tierLevels,
+  tierSize,
+} from './imageTiles'
+
+import type { ImageTileYear } from './imageTiles'
+import type { Region } from '../data/regionSource'
+import type { RgbColor } from '../utils/color'
+
+/**
+ * A rectangle of the map as a polity.
+ * @param name - its name
+ * @param box - west, north, east, south, normalized
+ * @returns the polity
+ */
+function rect(name: string, [w, n, e, s]: [number, number, number, number]): Region {
+  return {
+    name,
+    subjectTo: null,
+    partOf: null,
+    rings: [
+      [
+        { u: w, v: n },
+        { u: e, v: n },
+        { u: e, v: s },
+        { u: w, v: s },
+      ],
+    ],
+  }
+}
+
+const BLUE: RgbColor = { r: 40, g: 80, b: 200 }
+const GOLD: RgbColor = { r: 210, g: 170, b: 60 }
+
+/**
+ * A map of 512 × 512 cells — one tile of the farthest tier over its north-west quarter — holding two polities side by side
+ * in its north-west quarter: at level 0 both wear blue, one block; at level 1 the east one wears gold.
+ * @returns the year
+ */
+function twoNeighbours(): ImageTileYear {
+  return {
+    regions: [rect('West', [0.05, 0.05, 0.25, 0.45]), rect('East', [0.25, 0.05, 0.45, 0.45])],
+    tintLevels: [
+      [BLUE, BLUE],
+      [BLUE, GOLD],
+    ],
+    grid: { segX: 512, segY: 512 },
+    kmPerCell: () => 7.6,
+  }
+}
+
+/**
+ * The polity index and the two distance bytes of a tile's pixel.
+ * @param pixels - the tile
+ * @param tilePx - its side
+ * @param x - the column
+ * @param y - the row
+ * @returns index plus one, the distance at the tier's level, the distance at the level below
+ */
+function pixelAt(
+  pixels: Uint8Array,
+  tilePx: number,
+  x: number,
+  y: number
+): [number, number, number] {
+  const o = (Math.floor(y) * tilePx + Math.floor(x)) * 4
+  return [(pixels[o] ?? 0) + (pixels[o + 1] ?? 0) * 256, pixels[o + 2] ?? 0, pixels[o + 3] ?? 0]
+}
+
+/**
+ * The same two neighbours on a map of 64 × 64 cells: a whole year painted in a few tiles.
+ * @returns the year
+ */
+function smallMap(): ImageTileYear {
+  return { ...twoNeighbours(), grid: { segX: 64, segY: 64 } }
+}
+
+describe('imageTiles', () => {
+  describe('happy path', () => {
+    it('paints each pixel with the polity that holds it', () => {
+      const tile = paintImageTile(twoNeighbours(), { tier: 0, tx: 0, ty: 0 })
+      const side = IMAGE_TIERS[0]?.tilePx ?? 0
+      // The tile is the map's 256 west and north cells: the West polity's middle at a fifth, the East's at seven tenths.
+      expect(tile).not.toBeNull()
+      expect(pixelAt(tile ?? new Uint8Array(), side, side * 0.3, side * 0.5)[0]).toBe(1)
+      expect(pixelAt(tile ?? new Uint8Array(), side, side * 0.7, side * 0.5)[0]).toBe(2)
+    })
+
+    it('sees no edge between two neighbours wearing one tint, and one where their tints part', () => {
+      const tile = paintImageTile(twoNeighbours(), { tier: 0, tx: 0, ty: 0 }) ?? new Uint8Array()
+      const side = IMAGE_TIERS[0]?.tilePx ?? 0
+      // Just west of the shared limit, at u = 0.25 of the map — half the tile.
+      const [, here, below] = pixelAt(tile, side, side * 0.5 - 1, side * 0.5)
+      expect(here).toBe(255)
+      // Within a pixel of the limit — 3.8 km a pixel here.
+      expect(below).toBeLessThanOrEqual(distanceByte(3.8))
+    })
+
+    it('describes every tier of a year, the tiles holding a polity listed', () => {
+      const taken: string[] = []
+      const meta = paintImageTiles(smallMap(), 'key', ({ at }) => {
+        taken.push(`${String(at.tier)}/${String(at.tx)}/${String(at.ty)}`)
+      })
+      expect(meta.tiers.map((tier) => tier.held.length)).toEqual(
+        meta.tiers.map(
+          (_, tier) => taken.filter((key) => key.startsWith(`${String(tier)}/`)).length
+        )
+      )
+      expect(meta.tiers[0]?.held).toEqual([0])
+      expect(readImageTilesMeta(JSON.parse(JSON.stringify(meta)), 'tiles.json')).toEqual(meta)
+      // A whole year painted, the four tiers of 512 px: seconds under the CI's coverage.
+    }, 20_000)
+  })
+
+  describe('variants', () => {
+    it('gives each tier the level it shows and the one below, within the year', () => {
+      expect([0, 1, 2, 3].map((tier) => tierLevels(tier, 3))).toEqual([
+        { level: 0, next: 1 },
+        { level: 1, next: 2 },
+        { level: 2, next: 2 },
+        { level: 2, next: 2 },
+      ])
+    })
+
+    it('counts a tier’s tiles across and down, a partial tile counted', () => {
+      expect(tierSize({ tileCells: 32, tilePx: 512 }, { segX: 1280, segY: 1163 })).toEqual({
+        tilesX: 40,
+        tilesY: 37,
+      })
+    })
+
+    it('names a tile and the description under the year’s folder', () => {
+      expect(imageTilesPath('/years', 1400)).toBe('/years/1400/tiles.json')
+      expect(imageTilePath('/years', 1400, { tier: 3, tx: 12, ty: 7 })).toBe(
+        '/years/1400/tiles/3/12-7.png'
+      )
+    })
+
+    it('writes a distance as a byte, nought on the edge, full at the band', () => {
+      expect([
+        distanceByte(0),
+        distanceByte(IMAGE_BAND_KM / 2),
+        distanceByte(IMAGE_BAND_KM * 3),
+      ]).toEqual([0, 128, 255])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses a description of another version', () => {
+      expect(() => readImageTilesMeta({ version: IMAGE_TILES_VERSION + 1 }, 'tiles.json')).toThrow(
+        /tiles.json: version/
+      )
+    })
+
+    it('refuses a description whose tiles fall out of their tier', () => {
+      const tier = { tileCells: 32, tilePx: 512, tilesX: 2, tilesY: 2, held: [4] }
+      const broken = {
+        version: IMAGE_TILES_VERSION,
+        key: 'key',
+        cellU: 1 / 64,
+        cellV: 1 / 64,
+        bandKm: IMAGE_BAND_KM,
+        tiers: IMAGE_TIERS.map(() => tier),
+      }
+      expect(() => readImageTilesMeta(broken, 'tiles.json')).toThrow(/not within it/)
+    })
+
+    it('refuses a tier the pyramid does not have', () => {
+      expect(() =>
+        paintImageTile(twoNeighbours(), { tier: IMAGE_TIERS.length, tx: 0, ty: 0 })
+      ).toThrow(/no image tier/)
+    })
+  })
+
+  describe('unmanaged errors', () => {
+    it('refuses a description that is no object', () => {
+      expect(() => readImageTilesMeta(null, 'tiles.json')).toThrow(/version/)
+    })
+  })
+
+  describe('edge cases', () => {
+    it('sees across a tile’s side: two tiles agree on the distance at their seam', () => {
+      // Tier 3, 16 pixels a cell on a 512-cell map: the seam between tiles 1 and 2 at u = 0.125; the limit four pixels
+      // east of it, both tints apart at every level.
+      const px = 1 / 512 / 16
+      const limit = 0.125 + 4 * px
+      const year = {
+        ...twoNeighbours(),
+        regions: [rect('West', [0.05, 0.05, limit, 0.45]), rect('East', [limit, 0.05, 0.45, 0.45])],
+        tintLevels: [[BLUE, GOLD]],
+      }
+      const side = IMAGE_TIERS[3]?.tilePx ?? 0
+      const west = paintImageTile(year, { tier: 3, tx: 1, ty: 3 }) ?? new Uint8Array()
+      const east = paintImageTile(year, { tier: 3, tx: 2, ty: 3 }) ?? new Uint8Array()
+      const [, westLast] = pixelAt(west, side, side - 1, side / 2)
+      const [, eastFirst] = pixelAt(east, side, 0, side / 2)
+      // The west tile sees the limit beyond its side: without a margin it would read the band's full byte.
+      expect(westLast).toBeLessThan(255)
+      expect(westLast - eastFirst).toBeLessThanOrEqual(distanceByte(7.6 / 16) + 1)
+      expect(westLast).toBeGreaterThan(eastFirst)
+    })
+
+    it('paints no tile where no polity is', () => {
+      expect(paintImageTile(twoNeighbours(), { tier: 0, tx: 1, ty: 1 })).toBeNull()
+    })
+
+    it('fills a tile a polity covers whole, none of its points inside', () => {
+      const year = {
+        ...twoNeighbours(),
+        regions: [rect('All', [-0.1, -0.1, 1.1, 1.1])],
+        tintLevels: [[BLUE]],
+      }
+      const tile = paintImageTile(year, { tier: 3, tx: 5, ty: 5 }) ?? new Uint8Array()
+      const side = IMAGE_TIERS[3]?.tilePx ?? 0
+      expect(pixelAt(tile, side, side / 2, side / 2)[0]).toBe(1)
+    })
+  })
+})

@@ -7,6 +7,7 @@ import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTile
 
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { bandsBake } from './bake/bandsBake'
+import { imageTilesBake } from './bake/imageTilesBake'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
 import { mapsFolder, versionedMaps } from './bake/mapsFolder'
 import { namesBake } from './bake/namesBake'
@@ -87,6 +88,12 @@ export default defineConfig(({ command }) => {
         heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
         segments: DEFAULT_RELIEF_PARAMS.segments,
         tileCells: FILL_TILE_CELLS,
+      }),
+      // The countries in pictures, a pyramid of tiles a year (`files/plans/atlas/image-tiles.md`).
+      imageTilesBake({
+        publicDir: here('./public'),
+        heightmapMeta: here('./public/heightmaps/europe-dem-z6-1920.json'),
+        segments: DEFAULT_RELIEF_PARAMS.segments,
       }),
       // Last: every year file written, the years' folder moved under the build's name.
       versionedMaps(maps),
