@@ -1,0 +1,496 @@
+/**
+ * **A year painted into tiles of pictures** (`files/plans/atlas/image-tiles.md`, the dev, 2026-12-14: _« faut aller
+ * jusqu'au bout de ce procédé »_): the map as an online map is — drawn once, at the build, in pictures the page only
+ * lays. One pyramid of tiers, one tier a zoom stop (`files/plans/atlas/tiles.md` § 0): the same pixel size, the tiles
+ * four times larger on the ground a tier up.
+ *
+ * **A pixel says what it belongs to, never its colour**, so one picture serves every palette and every level of homage:
+ *
+ * | byte | holds |
+ * | --- | --- |
+ * | red, green | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
+ * | blue | the distance to the edge of the colour block it belongs to at the tier's level, `0` on the edge, `255` at {@link IMAGE_BAND_KM} |
+ * | alpha | the same at the level below, so the band changes as the tints are mixed between the two |
+ *
+ * **A colour block** is told by its tint at the level: two neighbours wearing their suzerain's one colour are one block,
+ * as the fills' bands read them (`vassalBands`, ATLAS-603). No one beyond the edge — the sea, unclaimed land — is an edge
+ * too: the fills band the coast.
+ */
+
+import { rasteriseRegions } from '../data/regionRaster'
+import { distanceToOutside } from '../geo/distanceTransform'
+
+import type { Region } from '../data/regionSource'
+import type { RgbColor } from '../utils/color'
+
+/** A tier of the pyramid: the side of its tiles, in relief cells, and in pixels. */
+export interface ImageTier {
+  /** Relief cells along a tile's side. */
+  readonly tileCells: number
+  /** Pixels along a tile's side. */
+  readonly tilePx: number
+}
+
+/**
+ * The pyramid, the farthest tier first, one a zoom stop (`scene/detail/detailLevels`: 0, 0.45, 0.65, 0.8): a pixel of
+ * ~3.8, 1.9, 0.95 and 0.48 km at 45° N, against a screen pixel of ~2.3, 1.5, 1.1 and 0.4 km at those stops. A first
+ * proposal, to measure.
+ */
+export const IMAGE_TIERS: readonly ImageTier[] = [
+  { tileCells: 256, tilePx: 512 },
+  { tileCells: 128, tilePx: 512 },
+  { tileCells: 64, tilePx: 512 },
+  { tileCells: 32, tilePx: 512 },
+]
+
+/** The widest band, km: the distance bytes are clamped to it — the sovereigns' and the vassals' bands lie within. */
+export const IMAGE_BAND_KM = 12
+
+/** A tile's place in its tier. */
+export interface ImageTileAt {
+  /** The tier's index in {@link IMAGE_TIERS}. */
+  readonly tier: number
+  /** The tile's column, from the west. */
+  readonly tx: number
+  /** The tile's row, from the north. */
+  readonly ty: number
+}
+
+/** A year, as the tiles are painted from it. */
+export interface ImageTileYear {
+  /** The polities, in the year's order, in normalized map coordinates. */
+  readonly regions: readonly Region[]
+  /** Each display level's tint of each polity, level 0 first — the settled year's. */
+  readonly tintLevels: readonly (readonly (RgbColor | null)[])[]
+  /** The relief's cells across and down. */
+  readonly grid: { readonly segX: number; readonly segY: number }
+  /**
+   * A relief cell's side on the ground at a map row, km — the map is a Mercator one: the same width shrinks to the north.
+   * @param v - the row, normalized, `0` at the north
+   * @returns km per relief cell there
+   */
+  readonly kmPerCell: (v: number) => number
+}
+
+/**
+ * How many tiles a tier holds across and down.
+ * @param tier - the tier
+ * @param grid - the relief's cells
+ * @param grid.segX - across
+ * @param grid.segY - down
+ * @returns its columns and rows
+ */
+export function tierSize(
+  tier: ImageTier,
+  grid: { readonly segX: number; readonly segY: number }
+): { tilesX: number; tilesY: number } {
+  return {
+    tilesX: Math.ceil(grid.segX / tier.tileCells),
+    tilesY: Math.ceil(grid.segY / tier.tileCells),
+  }
+}
+
+/**
+ * The display level a tier shows, and the one below it, within the year's levels.
+ * @param tier - the tier's index
+ * @param levels - how many levels the year has
+ * @returns the two levels
+ */
+export function tierLevels(tier: number, levels: number): { level: number; next: number } {
+  const top = Math.max(0, levels - 1)
+  return { level: Math.min(tier, top), next: Math.min(tier + 1, top) }
+}
+
+/**
+ * Each polity's colour block at a level: its tint as one number, or a number of its own when it has none.
+ * @param tints - the level's tints
+ * @returns the blocks, by polity
+ */
+function blocksOf(tints: readonly (RgbColor | null)[]): Int32Array {
+  const blocks = new Int32Array(tints.length)
+  tints.forEach((tint, index) => {
+    blocks[index] = tint === null ? -(index + 2) : (tint.r << 16) | (tint.g << 8) | tint.b
+  })
+  return blocks
+}
+
+/**
+ * The distance of each pixel to the nearest edge of its colour block, in pixels — an edge pixel is one whose neighbour
+ * belongs to another block or to no one.
+ * @param cells - the polity of each pixel, `-1` for no one
+ * @param blocks - each polity's block
+ * @param width - the window's width in pixels
+ * @param height - its height
+ * @returns the distances; `Infinity` everywhere when the window holds no edge
+ */
+function edgeDistances(
+  cells: Int16Array,
+  blocks: Int32Array,
+  width: number,
+  height: number
+): Float32Array {
+  const block = (i: number): number => {
+    const index = cells[i] ?? -1
+    return index < 0 ? -1 : (blocks[index] ?? -1)
+  }
+  const mask = new Uint8Array(width * height).fill(1)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x
+      const here = block(i)
+      if (x + 1 < width && block(i + 1) !== here) {
+        mask[i] = 0
+        mask[i + 1] = 0
+      }
+      if (y + 1 < height && block(i + width) !== here) {
+        mask[i] = 0
+        mask[i + width] = 0
+      }
+    }
+  }
+  return mask.includes(0)
+    ? distanceToOutside(mask, width, height)
+    : new Float32Array(width * height).fill(Infinity)
+}
+
+/** A polity's box, normalized: west, north, east, south. */
+type Box = readonly [number, number, number, number]
+
+/** Each polity's box, made once a polity: every tile asks it. */
+const BOXES = new WeakMap<Region, Box>()
+
+/**
+ * A polity's box.
+ * @param region - the polity
+ * @returns its box; an empty one for a polity with no point
+ */
+function boxOf(region: Region): Box {
+  const known = BOXES.get(region)
+  if (known) return known
+  let west = Infinity
+  let north = Infinity
+  let east = -Infinity
+  let south = -Infinity
+  for (const ring of region.rings) {
+    for (const { u, v } of ring) {
+      if (u < west) west = u
+      if (u > east) east = u
+      if (v < north) north = v
+      if (v > south) south = v
+    }
+  }
+  const box: Box = [west, north, east, south]
+  BOXES.set(region, box)
+  return box
+}
+
+/**
+ * The polities whose box meets a window, moved into the window's own coordinates; the others keep their index with no
+ * ring, so a pixel's polity is its index in the year.
+ * @param regions - the year's polities
+ * @param window - the window, normalized: west, north, east, south
+ * @param window.u0 - west
+ * @param window.v0 - north
+ * @param window.u1 - east
+ * @param window.v1 - south
+ * @returns the polities, each at its index
+ */
+function regionsIn(
+  regions: readonly Region[],
+  window: { u0: number; v0: number; u1: number; v1: number }
+): Region[] {
+  const { u0, v0, u1, v1 } = window
+  return regions.map((region) => {
+    const [west, north, east, south] = boxOf(region)
+    if (east < u0 || west > u1 || south < v0 || north > v1) return { ...region, rings: [] }
+    return {
+      ...region,
+      rings: region.rings.map((ring) =>
+        ring.map(({ u, v }) => ({ u: (u - u0) / (u1 - u0), v: (v - v0) / (v1 - v0) }))
+      ),
+    }
+  })
+}
+
+/** A tile's window: the tile and a margin around it, in pixels and in normalized map coordinates. */
+interface TileWindow {
+  /** The tile's side in pixels. */
+  readonly tilePx: number
+  /** The margin's width in pixels. */
+  readonly margin: number
+  /** The window's side in pixels: the tile and its margin on both sides. */
+  readonly side: number
+  /** A pixel's side on the ground, km. */
+  readonly kmPerPx: number
+  /** The window's first and last pixel centres, normalized: west, north, east, south. */
+  readonly bounds: {
+    readonly u0: number
+    readonly v0: number
+    readonly u1: number
+    readonly v1: number
+  }
+}
+
+/**
+ * A tile's window, with a margin as wide as the band, so the distance of a pixel near the tile's side sees the edges
+ * beyond it.
+ * @param year - the year
+ * @param at - the tile
+ * @param tier - its tier
+ * @returns the window
+ */
+function tileWindow(year: ImageTileYear, at: ImageTileAt, tier: ImageTier): TileWindow {
+  const { segX, segY } = year.grid
+  const { tilePx, tileCells } = tier
+  const pxPerCell = tilePx / tileCells
+  // The tile's middle row, for the pixel's size on the ground.
+  const kmPerPx = year.kmPerCell(((at.ty + 0.5) * tileCells) / segY) / pxPerCell
+  const margin = Math.ceil(IMAGE_BAND_KM / kmPerPx) + 1
+  const pxU = 1 / segX / pxPerCell
+  const pxV = 1 / segY / pxPerCell
+  const westU = (at.tx * tileCells) / segX
+  const northV = (at.ty * tileCells) / segY
+  // A raster's columns run from its first pixel centre to its last, both included.
+  return {
+    tilePx,
+    margin,
+    side: tilePx + 2 * margin,
+    kmPerPx,
+    bounds: {
+      u0: westU - (margin - 0.5) * pxU,
+      v0: northV - (margin - 0.5) * pxV,
+      u1: westU + (tilePx + margin - 0.5) * pxU,
+      v1: northV + (tilePx + margin - 0.5) * pxV,
+    },
+  }
+}
+
+/**
+ * The tile's pixels out of its window: the polity, the two distances as bytes.
+ * @param window - the window
+ * @param cells - each window pixel's polity, `-1` for no one
+ * @param here - each window pixel's distance at the tier's level, in pixels
+ * @param below - the same at the level below
+ * @returns the pixels; `null` when no pixel of the tile has a polity
+ */
+function tilePixels(
+  window: TileWindow,
+  cells: Int16Array,
+  here: Float32Array,
+  below: Float32Array
+): Uint8Array | null {
+  const { tilePx, margin, side, kmPerPx } = window
+  const pixels = new Uint8Array(tilePx * tilePx * 4)
+  let any = false
+  for (let y = 0; y < tilePx; y++) {
+    for (let x = 0; x < tilePx; x++) {
+      const i = (y + margin) * side + x + margin
+      const index = (cells[i] ?? -1) + 1
+      any ||= index > 0
+      const o = (y * tilePx + x) * 4
+      pixels[o] = index & 255
+      pixels[o + 1] = index >> 8
+      pixels[o + 2] = distanceByte((here[i] ?? 0) * kmPerPx)
+      pixels[o + 3] = distanceByte((below[i] ?? 0) * kmPerPx)
+    }
+  }
+  return any ? pixels : null
+}
+
+/**
+ * Paint one tile of a tier.
+ * @param year - the year
+ * @param at - the tile
+ * @returns its pixels, RGBA row by row from the north; `null` when no polity is in it
+ * @throws when the tier is not one of {@link IMAGE_TIERS}
+ */
+export function paintImageTile(year: ImageTileYear, at: ImageTileAt): Uint8Array | null {
+  const tier = IMAGE_TIERS[at.tier]
+  if (tier === undefined) throw new Error(`[atlas] no image tier ${String(at.tier)}`)
+  const window = tileWindow(year, at, tier)
+  const local = regionsIn(year.regions, window.bounds)
+  if (local.every((region) => region.rings.length === 0)) return null
+  const { side } = window
+  const { cells } = rasteriseRegions(local, side, side)
+  const { level, next } = tierLevels(at.tier, year.tintLevels.length)
+  const here = edgeDistances(cells, blocksOf(year.tintLevels[level] ?? []), side, side)
+  const below =
+    next === level ? here : edgeDistances(cells, blocksOf(year.tintLevels[next] ?? []), side, side)
+  return tilePixels(window, cells, here, below)
+}
+
+/**
+ * A distance as its byte: `0` on the edge, `255` at {@link IMAGE_BAND_KM} and beyond.
+ * @param km - the distance
+ * @returns the byte
+ */
+export function distanceByte(km: number): number {
+  return Math.min(255, Math.round((Math.max(0, km) / IMAGE_BAND_KM) * 255))
+}
+
+/** The version of a year's tiles' description: a page refuses another. */
+export const IMAGE_TILES_VERSION = 1
+
+/** The description of a year's tiles, in its folder. */
+export const IMAGE_TILES_FILE = 'tiles.json'
+
+/** The folder of a year's tiles, beside its description. */
+export const IMAGE_TILES_FOLDER = 'tiles'
+
+/** One tier, as the description holds it. */
+export interface ImageTilesTier extends ImageTier {
+  /** Tiles across. */
+  readonly tilesX: number
+  /** Tiles down. */
+  readonly tilesY: number
+  /** The tiles that hold a polity, by their index row by row (`ty × tilesX + tx`); the others have no file. */
+  readonly held: readonly number[]
+}
+
+/** A year's tiles, as the build describes them beside them. */
+export interface ImageTilesMeta {
+  /** {@link IMAGE_TILES_VERSION}. */
+  readonly version: number
+  /** The key of the year's files the tiles were painted from (`overlapsKey`): another key, and they are not this map's. */
+  readonly key: string
+  /** A relief cell's side in the map's `u`. */
+  readonly cellU: number
+  /** A relief cell's side in the map's `v`. */
+  readonly cellV: number
+  /** The distance a byte of `255` stands for, km. */
+  readonly bandKm: number
+  /** The tiers, the farthest first. */
+  readonly tiers: readonly ImageTilesTier[]
+}
+
+/**
+ * Where a year's tiles' description is.
+ * @param yearsBase - the folder holding the year folders
+ * @param year - the year
+ * @returns its path
+ */
+export function imageTilesPath(yearsBase: string, year: number): string {
+  return `${yearsBase}/${String(year)}/${IMAGE_TILES_FILE}`
+}
+
+/**
+ * Where one tile is.
+ * @param yearsBase - the folder holding the year folders
+ * @param year - the year
+ * @param at - the tile
+ * @returns its path
+ */
+export function imageTilePath(yearsBase: string, year: number, at: ImageTileAt): string {
+  return `${yearsBase}/${String(year)}/${IMAGE_TILES_FOLDER}/${String(at.tier)}/${String(at.tx)}-${String(at.ty)}.png`
+}
+
+/**
+ * Whether a value is a whole number at least `min`.
+ * @param value - the value
+ * @param min - the least it may be
+ * @returns `true` when it is
+ */
+function wholeFrom(value: unknown, min: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min
+}
+
+/**
+ * One tier of a description, checked.
+ * @param value - what was read
+ * @param where - named in a refusal
+ * @returns the tier
+ * @throws when it is not a tier
+ */
+function readTier(value: unknown, where: string): ImageTilesTier {
+  const tier = (value ?? {}) as Record<string, unknown>
+  const { tileCells, tilePx, tilesX, tilesY, held } = tier
+  if (
+    !wholeFrom(tileCells, 1) ||
+    !wholeFrom(tilePx, 1) ||
+    !wholeFrom(tilesX, 1) ||
+    !wholeFrom(tilesY, 1)
+  )
+    throw new Error(`${where}: a tier without its sizes`)
+  if (
+    !Array.isArray(held) ||
+    held.some((index) => !wholeFrom(index, 0) || index >= tilesX * tilesY)
+  )
+    throw new Error(`${where}: a tier whose tiles are not within it`)
+  return { tileCells, tilePx, tilesX, tilesY, held: held as number[] }
+}
+
+/**
+ * Read a year's tiles' description.
+ * @param value - the parsed file
+ * @param where - named in a refusal
+ * @returns the description
+ * @throws when it is not one, or of another version
+ */
+export function readImageTilesMeta(value: unknown, where: string): ImageTilesMeta {
+  const meta = (value ?? {}) as Record<string, unknown>
+  if (meta.version !== IMAGE_TILES_VERSION)
+    throw new Error(
+      `${where}: version ${String(meta.version)}, the page reads ${String(IMAGE_TILES_VERSION)}`
+    )
+  const { key, cellU, cellV, bandKm, tiers } = meta
+  if (typeof key !== 'string') throw new Error(`${where}: no key`)
+  if (typeof cellU !== 'number' || typeof cellV !== 'number' || typeof bandKm !== 'number')
+    throw new Error(`${where}: no cell or band`)
+  if (!Array.isArray(tiers) || tiers.length !== IMAGE_TIERS.length)
+    throw new Error(
+      `${where}: ${String(Array.isArray(tiers) ? tiers.length : 0)} tiers, not ${String(IMAGE_TIERS.length)}`
+    )
+  return {
+    version: IMAGE_TILES_VERSION,
+    key,
+    cellU,
+    cellV,
+    bandKm,
+    tiers: tiers.map((tier) => readTier(tier, where)),
+  }
+}
+
+/** A tile painted, ready to write: where, and its pixels. */
+export interface PaintedTile {
+  /** The tile. */
+  readonly at: ImageTileAt
+  /** Its RGBA pixels. */
+  readonly pixels: Uint8Array
+}
+
+/**
+ * Paint every tile of every tier of a year, handing each to `take` as it is painted — a year's pixels are never all
+ * held at once.
+ * @param year - the year
+ * @param key - the key of its files (`overlapsKey`)
+ * @param take - what is done with each tile painted
+ * @returns the description of the tiles
+ */
+export function paintImageTiles(
+  year: ImageTileYear,
+  key: string,
+  take: (tile: PaintedTile) => void
+): ImageTilesMeta {
+  const tiers = IMAGE_TIERS.map((tier, index): ImageTilesTier => {
+    const { tilesX, tilesY } = tierSize(tier, year.grid)
+    const held: number[] = []
+    for (let ty = 0; ty < tilesY; ty++) {
+      for (let tx = 0; tx < tilesX; tx++) {
+        const at = { tier: index, tx, ty }
+        const pixels = paintImageTile(year, at)
+        if (pixels === null) continue
+        held.push(ty * tilesX + tx)
+        take({ at, pixels })
+      }
+    }
+    return { ...tier, tilesX, tilesY, held }
+  })
+  return {
+    version: IMAGE_TILES_VERSION,
+    key,
+    cellU: 1 / year.grid.segX,
+    cellV: 1 / year.grid.segY,
+    bandKm: IMAGE_BAND_KM,
+    tiers,
+  }
+}

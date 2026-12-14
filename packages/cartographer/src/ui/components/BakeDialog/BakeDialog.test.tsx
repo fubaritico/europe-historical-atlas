@@ -46,11 +46,11 @@ describe('BakeDialog', () => {
         generation.step('bands')
       })
       // The one line read aloud as it moves (review A11Y-001).
-      expect(open().getByText('Étape 3 sur 6 : Les bandes des vassaux')).toBeTruthy()
+      expect(open().getByText('Étape 3 sur 7 : Les bandes des vassaux')).toBeTruthy()
       const current = document.querySelector('[aria-current="step"]')
       expect(current?.textContent).toBe('Les bandes des vassaux')
       expect(document.querySelectorAll('.bake-dialog__step--done').length).toBe(2)
-      expect(document.querySelectorAll('.bake-dialog__step').length).toBe(6)
+      expect(document.querySelectorAll('.bake-dialog__step').length).toBe(7)
     })
 
     it('closes by itself once the generation is done', () => {

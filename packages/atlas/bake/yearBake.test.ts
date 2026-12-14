@@ -1,20 +1,11 @@
 // @vitest-environment node
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { readBakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import {
@@ -23,9 +14,11 @@ import {
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 import { YEAR_BAKE_STEPS } from '@europe-historical-atlas/core/pipeline/bakeProgress'
+import { readImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 
-import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
+import { AUTHORED_FILES } from '../src/loading/testing/yearFixtures'
 
+import { writeAtlasFolder } from './testing/atlasFolder'
 import { ATLAS_BAKE_PATHS, bakeYear, manifestYears, writeYearBake, yearsAsked } from './yearBake'
 
 import type { YearBakePaths } from './yearBake'
@@ -54,33 +47,9 @@ function folderOfItsOwn(): string {
  * @returns where they stand
  */
 function pathsOf(years: number[] = [1100]): YearBakePaths {
-  const root = folderOfItsOwn()
-  const year = join(root, 'public', 'years', '1100')
-  mkdirSync(year, { recursive: true })
-  writeFileSync(
-    join(root, 'public', 'years', 'index.json'),
-    JSON.stringify({ version: 1, bbox: META.bbox, years })
-  )
-  writeFileSync(join(year, 'registry.json'), JSON.stringify(AUTHORED_FILES.registry))
-  writeFileSync(join(year, 'polities.json'), JSON.stringify(AUTHORED_FILES.polities))
-  writeFileSync(join(year, 'borders.json'), JSON.stringify(AUTHORED_FILES.borders))
-  writeFileSync(join(root, 'meta.json'), JSON.stringify(META))
-  mkdirSync(join(root, 'public', 'content'))
-  writeFileSync(
-    join(root, 'public', 'content', 'atlas.json'),
-    JSON.stringify({ version: CONTENT_FORMAT_VERSION, events: [], cities: [], territories: [] })
-  )
-  // A land mask of four cells by four, all dry, over the same frame: the year is settled against it.
-  mkdirSync(join(root, 'public', 'masks'))
-  writeFileSync(
-    join(root, 'public', 'masks', 'europe-land.json'),
-    JSON.stringify({ width: 4, height: 4, scale: 1, bbox: META.bbox, source: 'test' })
-  )
-  writeFileSync(join(root, 'public', 'masks', 'europe-land.bin'), new Uint8Array([0xff, 0xff]))
   return {
-    publicDir: join(root, 'public'),
+    ...writeAtlasFolder(folderOfItsOwn(), years),
     face: ATLAS_BAKE_PATHS.face,
-    heightmapMeta: join(root, 'meta.json'),
     segments: 8,
     tileCells: 4,
   }
@@ -99,10 +68,19 @@ describe('bakeYear', () => {
         'years/1100/bands.tiles.bin',
         'years/1100/fills.tiles.bin',
         'years/1100/year.ready.bin',
+        'years/1100/tiles/0/0-0.png',
+        'years/1100/tiles/1/0-0.png',
+        'years/1100/tiles/2/0-0.png',
+        'years/1100/tiles/3/0-0.png',
+        'years/1100/tiles.json',
       ])
       const text = (path: string): unknown => JSON.parse(new TextDecoder().decode(byPath.get(path)))
       expect(() => readBakedNames(text('years/1100/names.en.json'), 'names')).not.toThrow()
       expect(readBakedOverlaps(text('years/1100/overlaps.json'), 'overlaps').key).toBe(
+        overlapsKey(AUTHORED_FILES)
+      )
+      // The image tiles' description, read by the page's reader, on the year's own key.
+      expect(readImageTilesMeta(text('years/1100/tiles.json'), 'tiles').key).toBe(
         overlapsKey(AUTHORED_FILES)
       )
       const bands = gunzipSync(byPath.get('years/1100/bands.bin') ?? new Uint8Array())

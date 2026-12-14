@@ -7,6 +7,7 @@
   "bands": "Les bandes des vassaux",
   "tiles": "Les bandes, par tuile",
   "fills": "Les pays prêts à poser",
+  "images": "Les pays en images, par tuile",
   "ready": "L’année calculée et ses tribus",
   "failedBeforeStep": "La génération n’a pas pu démarrer. Les fichiers générés avant restent.",
   "failedAt": "La génération s’est arrêtée à l’étape « {step} ». Le fichier en cours est supprimé, les fichiers générés avant restent.",

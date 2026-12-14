@@ -10,7 +10,15 @@
  */
 
 /** A year's steps, in the order `bake:year` runs them. */
-export const YEAR_BAKE_STEPS = ['names', 'overlaps', 'bands', 'tiles', 'fills', 'ready'] as const
+export const YEAR_BAKE_STEPS = [
+  'names',
+  'overlaps',
+  'bands',
+  'tiles',
+  'fills',
+  'ready',
+  'images',
+] as const
 
 /**
  * One of a year's steps: the names placed, the overlaps computed, the bands' distances measured whole and by tile,

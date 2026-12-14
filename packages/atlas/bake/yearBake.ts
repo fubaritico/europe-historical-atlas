@@ -36,6 +36,7 @@ import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
 import { GRID_FILES } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
+import { bakeYearImageTiles } from './imageTilesBake'
 import { readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
@@ -197,6 +198,8 @@ export function bakeYear(
     path: file.path(YEARS_FOLDER, year),
     bytes: timed(file.step, () => file.bake(paths.publicDir, year, frame, { overlaps })),
   }))
+  // The countries in pictures, a pyramid of tiles (`files/plans/atlas/image-tiles.md`), the overlaps handed on.
+  const images = timed('images', () => bakeYearImageTiles(paths.publicDir, year, frame, overlaps))
   return {
     year,
     files: [
@@ -209,6 +212,7 @@ export function bakeYear(
         bytes: text.encode(JSON.stringify(overlaps)),
       },
       ...gridFiles,
+      ...images,
     ],
   }
 }

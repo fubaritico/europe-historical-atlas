@@ -18,6 +18,10 @@ import { resolve } from 'node:path'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { bakedNamesFile } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_FILE } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
+import {
+  IMAGE_TILES_FILE,
+  IMAGE_TILES_FOLDER,
+} from '@europe-historical-atlas/core/pipeline/imageTiles'
 
 import { GRID_FILES } from './bandsBake'
 import { YEARS_FOLDER } from './yearBake'
@@ -40,8 +44,18 @@ const CONTENT_SOURCE = 'content/atlas.json'
 const BAKED_TYPES: Readonly<Record<string, string>> = {
   ...Object.fromEntries([...NAMES_FILES].map((file) => [file, 'application/json'])),
   [BAKED_OVERLAPS_FILE]: 'application/json',
+  [IMAGE_TILES_FILE]: 'application/json',
   // The files cut on the relief's grid, from the one list the build emits and `bake:year` writes.
   ...Object.fromEntries(GRID_FILES.map(({ file }) => [file, 'application/octet-stream'])),
+}
+
+/**
+ * The type a baked file is served with — an image tile is a PNG.
+ * @param name - its path in the year's folder
+ * @returns the type; `undefined` for a file that is not baked
+ */
+function bakedType(name: string): string | undefined {
+  return name.startsWith(`${IMAGE_TILES_FOLDER}/`) ? 'image/png' : BAKED_TYPES[name]
 }
 
 /** What a request for a baked file comes to. */
@@ -93,9 +107,10 @@ export function bakedAnswer(
   folders: BakedYearsFolders,
   mtime: (path: string) => number | null = writtenAt
 ): BakedAnswer {
-  const match = /^\/years\/(\d+)\/([^/?#]+)(?:[?#].*)?$/.exec(url)
+  // A file of the year's folder, or one of its image tiles (`tiles/<tier>/<tx>-<ty>.png`).
+  const match = /^\/years\/(\d+)\/((?:tiles\/\d+\/\d+-\d+\.png)|[^/?#]+)(?:[?#].*)?$/.exec(url)
   const name = match?.[2]
-  const type = name === undefined ? undefined : BAKED_TYPES[name]
+  const type = name === undefined ? undefined : bakedType(name)
   if (match === null || name === undefined || type === undefined) return { kind: 'other' }
   const year = Number(match[1])
   const path = resolve(folders.bakedDir, YEARS_FOLDER, String(year), name)

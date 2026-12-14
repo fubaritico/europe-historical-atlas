@@ -523,8 +523,9 @@ target.z)` would be coherent with the navigation that already exists.
   machine — the dev's choice, the target being a recent Mac on fibre. **Remedy if it bites**: triangles' indices on 16
   bits, the tiles fetched alone (a range of the file), the lighter tier fully out. **And untested on Safari**: the files
   are inflated by `DecompressionStream` (Safari 16.4 and after); on an older one the page computes and says the
-  generated map is not up to date. **At the site's build the overlaps are computed twice** (`overlapsBake` and
-  `readyBake`, two plugins), one to two seconds a map; `bake:year` computes them once. **Severity: worth knowing.**
+  generated map is not up to date. **At the site's build the overlaps are computed once a map** since 2026-12-14
+  (`bakeYearOverlaps` keeps them under the key of the year's files; the overlaps, the year settled and the image tiles
+  ask for them). **Severity: worth knowing.**
 - **On the map, ctrl+wheel and a pinch zoom the map, not the page** (2026-12-06, ATLAS-649, the dev's decision; reviews
   A11Y-001 · A11Y-002): a trackpad's pinch arrives as a ctrl-wheel and cannot be told from a mouse's, so both zoom the map
   (`controls/mapControlsPinch.ts`), and `touch-action: none` on the canvas keeps the browser's own pinch off it. The page's
