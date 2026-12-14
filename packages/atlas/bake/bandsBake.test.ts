@@ -1,12 +1,16 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { authoredYearRegions } from '@europe-historical-atlas/core/data/yearManifest'
+import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
+import {
+  authoredYearRegions,
+  parseYearManifest,
+} from '@europe-historical-atlas/core/data/yearManifest'
 import { tileCells, tileCount, tileGrid } from '@europe-historical-atlas/core/geo/tileGrid'
 import {
   BAND_STEPS_PER_KM,
@@ -24,8 +28,9 @@ import {
 } from '@europe-historical-atlas/core/pipeline/vassalBands'
 
 import { AUTHORED_FILES, META } from '../src/loading/testing/yearFixtures'
+import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 
-import { bandsBake } from './bandsBake'
+import { GRID_FILES } from './bandsBake'
 
 const folders: string[] = []
 
@@ -74,26 +79,35 @@ function publicFolder(
 }
 
 /**
- * Run the plugin's bundle hook as the build would, on a context that records what it emits and says.
- * @param paths - where the plugin reads
+ * Compute every grid file of every year of the manifest, as the build does (`mapFolders` through `bakeYearMap`), recording
+ * each as the plugin context used to receive it.
+ * @param paths - where the files are read
  * @param paths.publicDir - the public folder
  * @param paths.heightmapMeta - the relief's metadata
  * @param tileSize - cells along a tile's side
- * @returns the context, its spies
+ * @returns the files emitted, and what was said
  */
 function build(paths: { publicDir: string; heightmapMeta: string }, tileSize = TILE_CELLS) {
-  const hook = bandsBake({ ...paths, segments: SEGMENTS, tileCells: tileSize }).generateBundle
-  if (typeof hook !== 'function') throw new Error('test: the bundle hook is not a function')
-  const context = { emitFile: vi.fn(), info: vi.fn(), warn: vi.fn() }
-  void hook.call(
-    context as unknown as ThisParameterType<typeof hook>,
-    ...([{}, {}, false] as unknown as Parameters<typeof hook>)
+  const manifest = parseYearManifest(
+    JSON.parse(readFileSync(join(paths.publicDir, 'years', 'index.json'), 'utf8')),
+    'index.json'
   )
-  return context
+  const meta = parseHeightmapMeta(JSON.parse(readFileSync(paths.heightmapMeta, 'utf8')), 'meta')
+  const { segX, segY } = meshVertexGrid(meta, SEGMENTS)
+  const frame = { bbox: manifest.bbox, grid: { segX, segY }, tileCells: tileSize }
+  const emitFile = vi.fn()
+  for (const year of manifest.years)
+    for (const file of GRID_FILES)
+      emitFile({
+        type: 'asset',
+        fileName: file.path('years', year),
+        source: file.bake(paths.publicDir, year, frame),
+      })
+  return { emitFile, info: vi.fn(), warn: vi.fn() }
 }
 
 // ATLAS-407: the build measures each year's bands where the page fetches them, `years/<year>/bands.bin`.
-describe('bandsBake', () => {
+describe('the grid files', () => {
   describe('happy path', () => {
     it('writes 1100’s distances at years/1100/bands.bin, the page’s cut laying them whole', () => {
       const { emitFile } = build(publicFolder([1100]))
@@ -212,12 +226,6 @@ describe('bandsBake', () => {
   })
 
   describe('variants', () => {
-    it('runs at the build only, never on the dev server', () => {
-      expect(
-        bandsBake({ ...publicFolder([1100]), segments: SEGMENTS, tileCells: TILE_CELLS }).apply
-      ).toBe('build')
-    })
-
     it('emits nothing for a manifest with no year', () => {
       const { emitFile, info } = build(publicFolder([]))
       expect([emitFile.mock.calls.length, info.mock.calls.length]).toEqual([0, 0])

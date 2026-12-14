@@ -20,8 +20,9 @@
 /rivers/*
   Cache-Control: public, max-age=86400
 
-# The maps — the years' manifest and every map's files — sit in a folder named by the build (`bake/mapsFolder.ts`): a
-# new build is a new name, so they are cached for good, and a change of year asks the host for nothing it already sent.
+# Each map's files sit in a folder named by a fingerprint of what they are made from (`bake/mapFolders.ts`, REPO-731):
+# a retouched map gets a new folder, so they are cached for good, and a change of year asks the host for nothing it
+# already sent. The manifest, `years/index.json`, keeps the host's default: read anew at each visit.
 /maps/*
   Cache-Control: public, max-age=31536000, immutable
 

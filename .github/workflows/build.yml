@@ -16,6 +16,17 @@ jobs:
       # modules, so an import of a file that is not there type-checks green and only `vite build`
       # says otherwise.
       #
+      # The store of the maps already baked (REPO-731, packages/atlas/bake/bakeStore.ts): the build bakes only a map whose
+      # fingerprint is new and takes the others from here. Saved under this run, restored from the latest run's. GitHub
+      # drops a cache unused for seven days: a build after a quiet week bakes every map again — REPO-731 is where the
+      # store finds a home that lasts.
+      - name: Restore the store of the maps already baked
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/atlas/.bake-store
+          key: bake-store-${{ github.run_id }}
+          restore-keys: bake-store-
+
       # The artefact below is the site's deploy folder: the site's pages and the atlas under /atlas (ATLAS-615).
       - name: Build the apps
         run: pnpm build

@@ -19,6 +19,7 @@ import { yearBordersSchema, yearPolitiesSchema, yearRegistrySchema } from './yea
 
 import type { AssetKind } from './assetError'
 import type { YearBorders, YearPolities, YearRegistry } from './yearFormat'
+import type { FetchLike } from '../utils/fetchWithin'
 
 /** Where the three files of one year are fetched from. */
 export interface YearPaths {
@@ -126,14 +127,16 @@ export function parseYearBorders(value: unknown, source: string): YearBorders {
  * @param asset - which of the three files this is
  * @param path - where to fetch it from
  * @param parse - the reader for that file
+ * @param fetchFile - the transport
  * @returns the typed payload
  */
 async function fetchAndRead<T>(
   asset: AssetKind,
   path: string,
-  parse: (value: unknown, source: string) => T
+  parse: (value: unknown, source: string) => T,
+  fetchFile: FetchLike
 ): Promise<T> {
-  const response = await fetchWithin(path)
+  const response = await fetchFile(path)
   if (!response.ok) throw httpError(asset, path, response.status)
   return parse(await response.json(), path)
 }
@@ -145,15 +148,17 @@ async function fetchAndRead<T>(
  * sequence would pay three round trips to learn the same thing. Nothing is cross-checked here — that is
  * `assembleAuthoredYear` in `yearConsistency.ts`, which is where the files first meet.
  * @param paths - where the three files live
+ * @param fetchFile - the transport; `fetchWithin` unless the page routes the year's files (`routeMapFiles`, REPO-731)
  * @returns the three payloads, each already checked against its own schema
  */
 export async function fetchYearFiles(
-  paths: YearPaths
+  paths: YearPaths,
+  fetchFile: FetchLike = fetchWithin
 ): Promise<{ registry: YearRegistry; polities: YearPolities; borders: YearBorders }> {
   const [registry, polities, borders] = await Promise.all([
-    fetchAndRead('yearRegistry', paths.registry, parseYearRegistry),
-    fetchAndRead('yearPolities', paths.polities, parseYearPolities),
-    fetchAndRead('yearBorders', paths.borders, parseYearBorders),
+    fetchAndRead('yearRegistry', paths.registry, parseYearRegistry, fetchFile),
+    fetchAndRead('yearPolities', paths.polities, parseYearPolities, fetchFile),
+    fetchAndRead('yearBorders', paths.borders, parseYearBorders, fetchFile),
   ])
   return { registry, polities, borders }
 }

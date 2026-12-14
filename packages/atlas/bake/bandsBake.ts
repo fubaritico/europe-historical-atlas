@@ -3,7 +3,7 @@
  * here, once — each banded vertex's distance to its polity's outline and to its realm's — and written into the site as
  * `years/<year>/bands.bin`, so the page lays them instead of measuring, 0.8 to 1.6 s a map
  * (`files/plans/atlas/band-distances-at-build.md`). **Only at `vite build`**: the dev server has no build and measures.
- * The files go into the site only, never into `public/` or the repository. The overlaps' twin (`overlapsBake.ts`).
+ * The files go into the site only, never into `public/` or the repository. Baked a map at a time, kept by fingerprint (`mapFolders.ts`, REPO-731).
  *
  * **And the same distances filed by tile** (ATLAS-638), `years/<year>/bands.tiles.bin`: the year cut tile by tile, each
  * tile's distances a block of its own, so the page can lay the tiles the reader looks at before the rest of the map is
@@ -20,7 +20,7 @@
  * **And everything a change of map computed** (ATLAS-638, the dev, 2026-12-05: *"everything must be generated ahead"*):
  * `years/<year>/fills.tiles.bin`, the fills cut and measured, tile by tile, each tile gzipped alone
  * ({@link bakeYearFillsByTile}); `years/<year>/year.ready.bin`, the year settled and its tribes measured
- * (`readyBake`). The plugin keeps its name, `bandsBake`, until the years' files are listed in one table.
+ * (`readyBake`). The files cut on the grid are listed in one table, {@link GRID_FILES}, which `yearBake` bakes.
  *
  * A year that does not read stops the build: the page would refuse it too.
  */
@@ -28,8 +28,6 @@
 import { resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-import { parseHeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
-import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
 import {
   BAKED_BANDS_FILE,
   bakedBandsPath,
@@ -53,32 +51,14 @@ import {
   vassalBandCut,
 } from '@europe-historical-atlas/core/pipeline/vassalBands'
 
-import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
-
 import { bakeReadyYear } from './readyBake'
-import { readJson, readYearOnDisk } from './yearOnDisk'
+import { readYearOnDisk } from './yearOnDisk'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
 import type { BakedOverlaps } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import type { YearBakeStep } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 import type { FillGrid } from '@europe-historical-atlas/core/pipeline/fillTriangles'
 import type { VassalBandCut } from '@europe-historical-atlas/core/pipeline/vassalBands'
-import type { Plugin } from 'vite'
-
-/** The folder of the years in the atlas's output — the page reads them under its base, `/atlas/years` on the site. */
-const OUTPUT_YEARS = 'years'
-
-/** Where the build reads. */
-export interface BandsBakePaths {
-  /** The site's public folder, holding `years/`. */
-  readonly publicDir: string
-  /** The relief's metadata — its grid's size, which the cut's grid is built from. */
-  readonly heightmapMeta: string
-  /** The relief's subdivision the page cuts on — its default, `DEFAULT_RELIEF_PARAMS.segments`. */
-  readonly segments: number
-  /** Cells along a side of the tiles the page lays the fills by — `FILL_TILE_CELLS`. */
-  readonly tileCells: number
-}
 
 /**
  * A year's regions as the page cuts them, each saying whether it wears the band, and the key of the year's files — the
@@ -250,38 +230,3 @@ export const GRID_FILES: readonly GridFile[] = [
       bakeReadyYear(publicDir, year, frame, shared?.overlaps),
   },
 ]
-
-/**
- * The plugin that writes into the site, at build, every year's files cut on the relief's grid or settled against the
- * land: its bands' distances, whole and by tile, its fills ready to lay, by tile, and the year settled with its
- * tribes measured (`readyBake`).
- * @param paths - where it reads
- * @returns the plugin
- */
-export function bandsBake(paths: BandsBakePaths): Plugin {
-  return {
-    name: 'atlas-bands-bake',
-    apply: 'build',
-    generateBundle() {
-      const years = resolve(paths.publicDir, 'years')
-      const manifest = parseYearManifest(
-        readJson(resolve(years, 'index.json')),
-        '/years/index.json'
-      )
-      const meta = parseHeightmapMeta(readJson(paths.heightmapMeta), paths.heightmapMeta)
-      const { segX, segY } = meshVertexGrid(meta, paths.segments)
-      const grid = { segX, segY }
-      const frame = { bbox: manifest.bbox, grid, tileCells: paths.tileCells }
-      for (const year of manifest.years) {
-        for (const file of GRID_FILES) {
-          const started = performance.now()
-          const source = file.bake(paths.publicDir, year, frame)
-          this.emitFile({ type: 'asset', fileName: file.path(OUTPUT_YEARS, year), source })
-          this.info(
-            `${String(year)}: ${file.what} in ${String(Math.round(performance.now() - started))} ms, ${String(Math.round(source.length / 1024))} kB`
-          )
-        }
-      }
-    },
-  }
-}

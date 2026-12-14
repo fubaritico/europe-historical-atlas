@@ -21,8 +21,9 @@ import { defineConfig } from 'vitest/config'
  */
 export default defineConfig({
   plugins: [react()],
-  // The dev server's maps' folder (`bake/mapsFolder.ts`): this file replaces `vite.config.ts`, its `define` included.
-  define: { __MAPS_FOLDER__: JSON.stringify('years') },
+  // The dev server's table of the maps' folders, empty (`bake/mapFolders.ts`): this file replaces `vite.config.ts`, its
+  // `define` included.
+  define: { __MAP_FOLDERS__: JSON.stringify({}) },
   test: {
     environment: 'jsdom',
     // `bake/` is what the site's build computes ahead (ATLAS-333): its tests run in node, each file saying so.

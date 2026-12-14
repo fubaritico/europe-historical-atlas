@@ -17,6 +17,7 @@ import { createFetchBakedNamesSource } from './bakedNamesSource'
 import { createFetchBakedOverlapsSource } from './bakedOverlapsSource'
 import { MEASURED_TILE_BANDS, createFetchBakedTileBandsSource } from './bakedTileBandsSource'
 import { CUT_TILE_FILLS, createFetchBakedTileFillsSource } from './bakedTileFillsSource'
+import { routeMapFiles } from './mapRoutes'
 import { COMPUTED_YEARS, createFetchReadyYearSource } from './readyYearSource'
 
 import type { BakedBandsSource } from './bakedBandsSource'
@@ -48,13 +49,19 @@ export const ASSET_URLS = {
   /** The contribution's export: the events pinned on the map (CMS-223, CMS-224). */
   content: `${BASE}content/atlas.json`,
   /**
-   * Where the years drawn in the Cartographer are, one folder each — `years` on the dev server, a folder named by the
-   * build on the site, which the host caches for good (`bake/mapsFolder.ts`).
+   * Where the years drawn in the Cartographer are asked for, one folder each — built, each map's files are in a folder of
+   * their own, which {@link MAP_FETCH} routes them to (`bake/mapFolders.ts`, REPO-731).
    */
-  years: `${BASE}${__MAPS_FOLDER__}`,
-  /** The list of the years drawn in the Cartographer, which decides how a year is read — in the same folder. */
-  yearManifest: `${BASE}${__MAPS_FOLDER__}/index.json`,
+  years: `${BASE}years`,
+  /** The list of the years drawn in the Cartographer, which decides how a year is read — read anew at each visit. */
+  yearManifest: `${BASE}years/index.json`,
 } as const
+
+/**
+ * The transport of a map's files: each routed to its map's folder, built — the table written by the build into the
+ * script, empty on the dev server (`loading/mapRoutes.ts`).
+ */
+export const MAP_FETCH = routeMapFiles(fetchWithin, BASE, __MAP_FOLDERS__)
 
 /** {@link ASSET_URLS}' land mask, named in a refusal when its frame is not the relief's. */
 export const LAND_MASK_URL = ASSET_URLS.landMask
@@ -118,9 +125,10 @@ export function createFetchAssets(): MapAssetSources {
     regions: createAuthoredYearSource({
       manifestUrl: ASSET_URLS.yearManifest,
       yearsBase: ASSET_URLS.years,
+      fetchFile: MAP_FETCH,
     }),
-    bakedNames: createFetchBakedNamesSource(ASSET_URLS.years),
-    bakedOverlaps: createFetchBakedOverlapsSource(ASSET_URLS.years),
+    bakedNames: createFetchBakedNamesSource(ASSET_URLS.years, MAP_FETCH),
+    bakedOverlaps: createFetchBakedOverlapsSource(ASSET_URLS.years, MAP_FETCH),
     // None by default — the dev server's and the tests' — the built site's chosen by the composition root (`bandsSource`).
     bakedBands: MEASURED_BANDS,
     // None by default either: the composition root hands the real one (`tileBandsSource`), the tests their own.
@@ -138,7 +146,7 @@ export function createFetchAssets(): MapAssetSources {
  * @returns the source
  */
 export function preparedYearsSource(): ReadyYearSource {
-  return createFetchReadyYearSource(ASSET_URLS.years)
+  return createFetchReadyYearSource(ASSET_URLS.years, MAP_FETCH)
 }
 
 /**
@@ -147,7 +155,7 @@ export function preparedYearsSource(): ReadyYearSource {
  * @returns the source
  */
 export function tileFillsSource(): BakedTileFillsSource {
-  return createFetchBakedTileFillsSource(ASSET_URLS.years)
+  return createFetchBakedTileFillsSource(ASSET_URLS.years, MAP_FETCH)
 }
 
 /**
@@ -156,7 +164,7 @@ export function tileFillsSource(): BakedTileFillsSource {
  * @returns the source
  */
 export function tileBandsSource(): BakedTileBandsSource {
-  return createFetchBakedTileBandsSource(ASSET_URLS.years)
+  return createFetchBakedTileBandsSource(ASSET_URLS.years, MAP_FETCH)
 }
 
 /**
@@ -168,7 +176,7 @@ export function tileBandsSource(): BakedTileBandsSource {
  * @returns the source
  */
 export function bandsSource(built: boolean): BakedBandsSource {
-  return createFetchBakedBandsSource(ASSET_URLS.years, fetchWithin, built ? 'fail' : 'measure')
+  return createFetchBakedBandsSource(ASSET_URLS.years, MAP_FETCH, built ? 'fail' : 'measure')
 }
 
 /**

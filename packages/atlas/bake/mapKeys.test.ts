@@ -1,0 +1,133 @@
+// @vitest-environment node
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { gunzipSync, inflateSync } from 'node:zlib'
+
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { fingerprint } from '@europe-historical-atlas/core/utils/fingerprint'
+
+import { pngParts, unfilterRgba } from '../src/scene/political/imageTiles/pngRgba'
+
+import { BAKE_VERSION, mapKeys } from './mapKeys'
+import { writeAtlasFolder } from './testing/atlasFolder'
+import { ATLAS_BAKE_PATHS, bakeYearMap } from './yearBake'
+
+import type { YearBakePaths } from './yearBake'
+
+const folders: string[] = []
+
+afterEach(() => {
+  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true })
+})
+
+/**
+ * The fixture's atlas on disk.
+ * @returns where its files stand
+ */
+function pathsOf(): YearBakePaths {
+  const root = mkdtempSync(join(tmpdir(), 'map-keys-'))
+  folders.push(root)
+  return { ...writeAtlasFolder(root), face: ATLAS_BAKE_PATHS.face, segments: 8, tileCells: 4 }
+}
+
+/**
+ * A baked file's content, its compression undone — a zlib of another version may compress the same bytes otherwise.
+ * @param path - the file's path
+ * @param bytes - its bytes
+ * @returns what it holds
+ */
+function contentOf(path: string, bytes: Uint8Array): Uint8Array {
+  if (path.endsWith('.png')) {
+    const { width, height, data } = pngParts(bytes, path)
+    return unfilterRgba(inflateSync(data), width, height, path)
+  }
+  // A gzip begins with 1f 8b.
+  return bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes
+}
+
+/**
+ * What the fixture year's map bakes into, as one fingerprint of every file's path and content.
+ * @param paths - where its files stand
+ * @returns the fingerprint
+ */
+function bakedOutput(paths: YearBakePaths): string {
+  const files = bakeYearMap(paths, 1100).files
+  return fingerprint(
+    files
+      .map(({ path, bytes }) => `${path}:${Buffer.from(contentOf(path, bytes)).toString('base64')}`)
+      .join('\n')
+  )
+}
+
+/**
+ * **What the fixture year's map bakes into at {@link BAKE_VERSION}.** When this test fails, the code now writes other
+ * bytes for the same inputs: raise `BAKE_VERSION` in `mapKeys.ts` — every map is baked again once, instead of the store
+ * handing out maps baked by the old code — then write the new output and version here.
+ */
+const BAKED_AT_VERSION = { version: 1, output: '1rq4i4j.x9jnaf.5594713' } as const
+
+describe('mapKeys', () => {
+  describe('happy path', () => {
+    it('gives a map the same fingerprints for the same files', () => {
+      const paths = pathsOf()
+      expect(mapKeys(paths, 1100)).toEqual(mapKeys(paths, 1100))
+    })
+  })
+
+  describe('variants', () => {
+    it('changes both fingerprints when the map’s own files change', () => {
+      const paths = pathsOf()
+      const before = mapKeys(paths, 1100)
+      appendFileSync(join(paths.publicDir, 'years', '1100', 'borders.json'), ' ')
+      const after = mapKeys(paths, 1100)
+      expect([after.map === before.map, after.names === before.names]).toEqual([false, false])
+    })
+
+    it('changes the names’ fingerprint alone when the content’s export changes', () => {
+      const paths = pathsOf()
+      const before = mapKeys(paths, 1100)
+      appendFileSync(join(paths.publicDir, 'content', 'atlas.json'), ' ')
+      const after = mapKeys(paths, 1100)
+      expect([after.map === before.map, after.names === before.names]).toEqual([true, false])
+    })
+  })
+
+  describe('every input', () => {
+    it('changes both fingerprints when the manifest’s frame changes, not when a year is added to its list', () => {
+      const paths = pathsOf()
+      const manifest = join(paths.publicDir, 'years', 'index.json')
+      const read = (): { version: number; bbox: Record<string, number>; years: number[] } =>
+        JSON.parse(readFileSync(manifest, 'utf8')) as {
+          version: number
+          bbox: Record<string, number>
+          years: number[]
+        }
+      const before = mapKeys(paths, 1100)
+      writeFileSync(manifest, JSON.stringify({ ...read(), years: [1100, 1200] }))
+      const listed = mapKeys(paths, 1100)
+      writeFileSync(
+        manifest,
+        JSON.stringify({ ...read(), bbox: { ...read().bbox, north: (read().bbox.north ?? 0) - 1 } })
+      )
+      const framed = mapKeys(paths, 1100)
+      expect([listed.map === before.map, listed.names === before.names]).toEqual([true, true])
+      expect([framed.map === before.map, framed.names === before.names]).toEqual([false, false])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses a map whose files are not on disk', () => {
+      expect(() => mapKeys(pathsOf(), 1200)).toThrow(/ENOENT/)
+    })
+  })
+
+  // L4: N/A — a file that does not read throws as Node throws it, and stops the build.
+
+  describe('edge cases', () => {
+    it('says to raise the bake’s version the day the code bakes other bytes for the same map', () => {
+      expect({ version: BAKE_VERSION, output: bakedOutput(pathsOf()) }).toEqual(BAKED_AT_VERSION)
+    }, 20_000)
+  })
+})

@@ -21,8 +21,8 @@ export const ATLAS_PATH = '/atlas'
 
 /**
  * Whether a file of the atlas's build is a map's reference images — `<maps>/<map>/images.json` or a file under
- * `<maps>/<map>/images/`, the maps' folder being `years` or the one the build names, `maps/<build>`
- * (`packages/atlas/bake/mapsFolder.ts`) — where the Cartographer keeps the plates a map is traced from (CARTO-697). The atlas's
+ * `<maps>/<map>/images/`, `<maps>/<map>` being `years/<map>` or a map's own folder, `maps/<year>-<fingerprint>`
+ * (`packages/atlas/bake/mapFolders.ts`) — where the Cartographer keeps the plates a map is traced from (CARTO-697). The atlas's
  * `public/` is copied whole into its build, so they would ship: a plate is rarely the dev's to publish, and weighs tens
  * of megabytes. The layout is `core/editor/referenceImageFile`'s (`imagesManifestPath`, `imageFilePath`), which this
  * script cannot import — run by Node alone — and a test holds the two together.
@@ -30,7 +30,7 @@ export const ATLAS_PATH = '/atlas'
  * @returns `true` when the deploy must leave it out
  */
 export function isReferenceImageFile(file: string): boolean {
-  return /^(years|maps\/[^/]+)\/[^/]+\/(images\.json|images(\/.*)?)$/.test(file)
+  return /^(years\/[^/]+|maps\/[^/]+)\/(images\.json|images(\/.*)?)$/.test(file)
 }
 
 /** An inline script's opening tag and its content: a `<script>` with no `src`. */

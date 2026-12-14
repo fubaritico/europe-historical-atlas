@@ -98,7 +98,8 @@ describe('bakeYear', () => {
           'tiles'
         ).tileCells
       ).toBe(4)
-    })
+      // A year's map painted into its tiles too: seconds under load or the CI's coverage.
+    }, 20_000)
   })
 
   describe('variants', () => {
@@ -115,7 +116,8 @@ describe('bakeYear', () => {
       })
       expect(said).toEqual(YEAR_BAKE_STEPS.flatMap((step) => [`start ${step}`, `done ${step}`]))
       for (const [, ms] of done.mock.calls) expect(ms).toBeGreaterThanOrEqual(0)
-    })
+      // A year's map painted into its tiles too: seconds under load or the CI's coverage.
+    }, 20_000)
   })
 
   describe('unmanaged errors', () => {
