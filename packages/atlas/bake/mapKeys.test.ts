@@ -66,8 +66,9 @@ function bakedOutput(paths: YearBakePaths): string {
  * handing out maps baked by the old code — then write the new output and version here.
  */
 // 2026-12-14: the image tiles packed in three colours — their format's version raised (`IMAGE_TILES_VERSION` 2), which
-// the map's fingerprint carries: the bake's own version stays.
-const BAKED_AT_VERSION = { version: 1, output: 'u7216t.13igco7.5594713' } as const
+// the map's fingerprint carries: the bake's own version stays. The same evening, the distances told up to the sovereigns'
+// band (`IMAGE_TILES_VERSION` 3).
+const BAKED_AT_VERSION = { version: 1, output: '1ahqa3m.1f84aae.5594713' } as const
 
 describe('mapKeys', () => {
   describe('happy path', () => {
