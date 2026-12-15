@@ -10,12 +10,14 @@ Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), 
 import datetime
 import glob
 import json
+import os
 import pathlib
 import sqlite3
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from audit_lot import audit_report
+from juge_sens import latest_judgment
 
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
 ARCH = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s' % (YEAR, ZONE))
@@ -94,6 +96,13 @@ for sheet, title, hname, hqid, terr, pers, label in db.execute(
         'from place_periods pp left join titles t on t.id=pp.holder_title_id left join territories tr on tr.id=t.territory_id '
         'left join people pe on pe.id=t.person_id where pp.date_start_year=?', (YEAR,)):
     base[sheet] = {'titleId': title, 'label': label, 'holderName': hname, 'holderQid': hqid, 'qids': {terr, pers} - {None}}
+# The year's sheet of each place, by the place's QID: a lot written without 'sheet' (500, 13/12/2026) would otherwise
+# « create » a second sheet for a place that already has one (Metz, Toul, Avignon, Nevers were about to be doubled).
+sheet_of_place = {}
+for sid, pq in db.execute('select pp.id, p.wikidata from place_periods pp join places p on p.id=pp.place_id '
+                          'where pp.date_start_year=? and pp.deleted_at is null and p.deleted_at is null', (YEAR,)):
+    if pq:
+        sheet_of_place.setdefault(pq, sid)
 arb = json.load(open(ARCH / 'resultats/arbitrages.json')) if (ARCH / 'resultats/arbitrages.json').exists() else {}
 
 def tagged(report):
@@ -131,6 +140,17 @@ for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Pa
     if audit_res["status"] != "PASS":
         say('REFUSÉ (audit_lot.py REJECT) : %s (%d erreurs)' % (rep_path.name, len(audit_res["errors"])))
         continue
+    # The judge of meaning (juge_sens.py, 2026-12-15): a report it rejected is refused; one it has not judged, or judged
+    # in an older version, is refused when JUGE_OBLIGATOIRE=1 and only said otherwise, until the judge is calibrated.
+    jugement = latest_judgment(rep)
+    if jugement and jugement["status"] != "PASS":
+        say('REFUSÉ (juge_sens.py REJECT) : %s (%d erreurs, %s)' % (rep_path.name, len(jugement["errors"]), pathlib.Path(jugement["path"]).name))
+        continue
+    if not jugement:
+        if os.environ.get('JUGE_OBLIGATOIRE') == '1':
+            say('REFUSÉ (pas jugé par juge_sens.py, ou jugé avant sa dernière modification) : %s' % rep_path.name)
+            continue
+        say('PAS JUGÉ (juge_sens.py) : %s, accepté pour l\'instant, à juger avant la saisie' % rep_path.name)
     accepted += 1
     r = json.load(open(rep))
     for d in r.get('districts', []):
@@ -162,7 +182,7 @@ for q, t in per.items():
     r = {'lot': lot_of[q]}
     a = dict(arb.get(q, {}))
     lot = sheets.get(q)
-    sheet = lot['sheet'] if lot else None
+    sheet = (lot.get('sheet') if lot else None) or sheet_of_place.get(q)   # none: the place is new to the year
     b = base.get(sheet, {}) if sheet else {}
     holder, hq = a.get('holder', t.get('holder')), a.get('holderQid', t.get('holderQid'))
     existed = a.get('existed', t.get('existed1100'))

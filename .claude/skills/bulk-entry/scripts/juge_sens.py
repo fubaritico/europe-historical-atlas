@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""The judge of meaning: does each quotation really say what the report makes it say, at the year, as a fact?
+
+audit_lot.py proves that a quotation is copied word for word; it cannot tell a conditional from a fact, a regnal
+year 22 from the map's year, a homage from an effective holding. This script does that, one claim at a time, so that
+no claim is judged in the shadow of a long report (the auditor had passed, on 2026-12-14, a conditional of Jahn as
+the proof that Basel was Alamannic, and the council of Agde, regnal year 22 of Alaric II, i.e. 506, as a proof for 500).
+
+Three passes, in order:
+  1. extraction: every claim of a report (a chain link, a district or town holder witness, an existence) becomes one
+     item: the claim in a sentence, the year, the quotation, the work, its declared kind;
+  2. flags by script (no model): hedging words, years read in the quotation far from the year, a « where » with no
+     page, an old work declared scholarly — warnings handed to the judge, never a verdict alone;
+  3. the judge (a model, through `claude -p`, Sonnet by default): per claim, support (oui / partiel / non), the date
+     the quotation speaks of, hypothetical or not, the nature of the bond (contrôle / hommage / alliance / existence /
+     autre); then one pass of coherence over the whole report (two claims that cannot both be true at the year).
+The verdicts become errors and warnings by fixed rules (`decide`), never by the model.
+
+Usage:
+  python3 -I juge_sens.py extraire <report.json>                      the claims and their flags, as JSON
+  python3 -I juge_sens.py juger <report.json> [--modele sonnet] [--lot 8] [--verdicts <file>] [--sans-coherence]
+      writes <travail>/audits/<NAME>-juge-c<N>.json (N = next cycle, never overwritten); exit 0 PASS, 1 REJECT,
+      3 the judge did not answer (the research stops: no degraded mode, as for the oracle).
+  --verdicts <file>: verdicts already given (a JSON list in the judge's format, coherence under the key
+      "coherence" if the file is a dict) instead of calling the model — for the tests and for a judgment made elsewhere.
+  JUGE_CMD (environment): the command that reads the prompt on stdin, default « claude -p --output-format json
+      --max-turns 1 --model <modele> ».
+"""
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
+
+# Hedging words of the languages the reports quote. A warning for the judge, never a verdict alone: « wohl » or
+# « si » are also plain words.
+HEDGES = [
+    r"peut-être", r"probablement", r"sans doute", r"vraisemblablement", r"semble", r"il est possible",
+    r"on suppose", r"hypoth[eè]se", r"aurait", r"auraient", r"selon la tradition", r"l[ée]gende",
+    r"perhaps", r"probably", r"possibly", r"presumably", r"may have", r"might have", r"seems?", r"tradition",
+    r"vermutlich", r"wahrscheinlich", r"d[üu]rfte", r"k[öo]nnte", r"scheint", r"angeblich", r"fragt es sich",
+    r"fortasse", r"forsitan", r"ut videtur", r"fertur",
+]
+HEDGE_RE = re.compile(r"(?<![\w])(" + "|".join(HEDGES) + r")(?![\w])", re.IGNORECASE)
+# A German sentence opening on its verb (« Befanden sich … , so … ») is a conditional; so is an « if / wenn / si … ».
+CONDITIONAL_RE = re.compile(r"^\W*(befand|befanden|war|waren|hatte|hatten|ist|sind)\b|\b(wenn|falls|if|si)\b", re.IGNORECASE)
+YEAR_RE = re.compile(r"(?<![\d.,])([1-9]\d{2,3})(?![\d])")
+PUBLISHED_RE = re.compile(r"\b(1[5-8]\d\d)\b")
+
+PROMPT_HEAD = """Tu es le juge du sens d'un atlas historique. On te donne des affirmations tirées d'un rapport de recherche,
+chacune avec la citation qui est censée la prouver. La citation est recopiée mot pour mot d'un livre (OCR : lettres
+abîmées possibles, n'en tiens pas compte). Tu ne vérifies pas la copie, c'est déjà fait. Tu vérifies le SENS.
+
+Pour chaque affirmation, juge-la SEULE, sans t'appuyer sur les autres, et uniquement sur ce que dit la citation.
+Ta mémoire ne sert qu'à deux choses : convertir une date que la citation donne autrement (année de règne, consulat,
+indiction, « eo anno » d'une chronique dont l'année est dans l'œuvre citée), et reconnaître qu'une citation parle
+d'une autre personne ou d'un autre lieu homonyme. Jamais à compléter ce que la citation ne dit pas.
+
+Réponds pour chacune :
+- "soutien" : "oui" si la citation affirme ce que dit l'affirmation ; "partiel" si elle en dit une partie ou le rend
+  seulement plausible ; "non" si elle ne le dit pas, dit autre chose, ou parle d'un autre.
+- "date_lue" : l'année ou la période dont parle la citation, en chiffres (« 506 », « 461 », « 480-507 »), ou null.
+- "date_ok" : "oui" si cette date est l'année demandée ou une période qui la contient ; "proche" si elle en est à
+  moins de 15 ans ; "non" au-delà ; "absente" si la citation ne permet aucune date.
+- "hypothetique" : true si la citation présente la chose comme une hypothèse, une condition, une tradition ou une
+  probabilité (« si… », « sans doute », « vermutlich », « selon la tradition »), false si elle l'affirme comme un fait.
+- "nature" : pour un lien de chaîne ou un détenteur, "controle" (il tient, gouverne, lève l'impôt, commande, juge,
+  investit), "hommage" (hommage, tribut, reconnaissance nominale), "alliance" (alliance, mariage, politique), "autre" ;
+  pour une existence, "existence".
+- "raison" : une phrase en français, ce que dit vraiment la citation.
+
+Les indices « drapeaux » viennent d'un script : ce sont des pistes, pas des preuves.
+
+Réponds UNIQUEMENT par un tableau JSON, un objet par affirmation, avec la clé "id" recopiée.
+
+Année demandée : {year}
+
+Affirmations :
+"""
+
+COHERENCE_HEAD = """Tu es le juge de cohérence d'un atlas historique. Voici les affirmations d'un même rapport pour
+l'année {year}, avec la date que chaque citation donne. Cherche UNIQUEMENT les paires qui ne peuvent pas être vraies
+ensemble à cette année, d'après ce que disent les citations elles-mêmes : deux détenteurs du même lieu, un détenteur
+mort ou chassé pendant l'année selon une autre citation du rapport (la carte montre alors celui qui tient la plus
+longue partie de l'année : dis lequel si les citations le permettent), un lieu donné à deux souverains.
+N'invente pas de conflit, ne juge pas l'histoire avec ta mémoire.
+
+Réponds UNIQUEMENT par un tableau JSON (vide s'il n'y a rien) : [{{"ids": ["…", "…"], "raison": "une phrase"}}].
+
+Affirmations :
+"""
+
+
+def norm(text):
+    """Collapse whitespace.
+
+    Args:
+        text (str | None): any text.
+
+    Returns:
+        str: one space between words, trimmed; empty for None.
+    """
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def flags_for(quote, work, kind, where, year):
+    """The script's flags for one witness: warnings handed to the judge.
+
+    Args:
+        quote (str): the quotation.
+        work (str): the work as the report names it.
+        kind (str): the declared kind (primary, scholarly, historian-atlas, encyclopaedia…).
+        where (str): the « where » of the witness.
+        year (int): the year of the research.
+
+    Returns:
+        list[str]: zero or more of « hedge:<word> », « conditionnel », « annees:<list> loin de <year> »,
+        « sans_annee », « ou_sans_page », « ouvrage_ancien:<year> ».
+    """
+    flags = []
+    q = norm(quote)
+    for m in sorted({m.group(1).lower() for m in HEDGE_RE.finditer(q)}):
+        flags.append("hedge:" + m)
+    if CONDITIONAL_RE.search(q) and ("," in q or " so " in q):
+        flags.append("conditionnel")
+    # Page and line references are not years: « S. 112 », « p. 304 », « 8. 83 » (an OCR'd « S. »), « l. 21124 ».
+    dated = re.sub(r"\b(S|p|pp|8|l|col|n°|Bd|t)\.\s*\d+([—–-]\s*\d+)?", " ", q)
+    years = sorted({int(y) for y in YEAR_RE.findall(dated) if 200 <= int(y) <= 1900})
+    if years:
+        if all(abs(y - year) > 15 for y in years):
+            flags.append("annees:%s loin de %d" % (",".join(map(str, years)), year))
+    else:
+        flags.append("sans_annee")
+    if where and "p." not in where and "col." not in where and not re.search(r"\b(livre|ch\.|chap|n°|§|[IVXL]+,)", where):
+        flags.append("ou_sans_page")
+    pub = PUBLISHED_RE.findall(work or "")
+    if kind == "scholarly" and pub and int(pub[-1]) < 1880:
+        flags.append("ouvrage_ancien:" + pub[-1])
+    return flags
+
+
+def extract_claims(report, year):
+    """Every claim of a report, one item each.
+
+    Args:
+        report (dict): a researcher's or reader's report ('districts', 'towns').
+        year (int): the year of the research.
+
+    Returns:
+        list[dict]: items {'id', 'type' (lien | detenteur | existence), 'affirmation', 'citation', 'oeuvre', 'kind',
+        'ou', 'drapeaux', 'fragile', 'lieu'}.
+    """
+    items = []
+
+    def add(cid, ctype, claim, w, fragile, place):
+        if not isinstance(w, dict):
+            return
+        items.append({
+            "id": cid, "type": ctype, "affirmation": claim, "citation": norm(w.get("quote")),
+            "oeuvre": w.get("work") or "", "kind": w.get("kind") or "", "ou": w.get("where") or "",
+            "drapeaux": flags_for(w.get("quote"), w.get("work"), w.get("kind"), w.get("where"), year),
+            "fragile": bool(fragile), "lieu": place,
+        })
+
+    for i, d in enumerate(report.get("districts") or []):
+        name = d.get("district") or "?"
+        fragile = d.get("fragile")
+        for j, link in enumerate(d.get("chain") or []):
+            lord, above, status = link.get("lord"), link.get("holdsOf"), link.get("status")
+            if above:
+                claim = "En %d, %s tient effectivement « %s » et relève de fait de %s." % (year, lord, name, above)
+            elif status == "independent":
+                claim = "En %d, %s tient effectivement « %s » et ne relève de personne (indépendant)." % (year, lord, name)
+            else:
+                claim = "En %d, %s tient effectivement « %s » (sommet de la chaîne : %s)." % (year, lord, name, status)
+            add("D%d.c%d" % (i, j), "lien", claim, link.get("witness"), fragile, name)
+        for j, w in enumerate(d.get("witnesses") or []):
+            add("D%d.w%d" % (i, j), "detenteur", "En %d, « %s » est tenu par %s." % (year, name, d.get("holder")), w, fragile, name)
+        for j, w in enumerate(d.get("independenceWitnesses") or []):
+            add("D%d.i%d" % (i, j), "lien", "En %d, %s, qui tient « %s », ne relève de fait d'aucun souverain." % (year, d.get("holder"), name), w, fragile, name)
+
+    for i, t in enumerate(report.get("towns") or []):
+        name, holder = t.get("name") or "?", t.get("holder")
+        fragile = t.get("fragile")
+        if holder:
+            via = " (par son district « %s »)" % t.get("districtRef") if t.get("holderBasis") == "district" else ""
+            for j, w in enumerate(t.get("witnesses") or []):
+                add("T%d.w%d" % (i, j), "detenteur", "En %d, %s est tenue de fait par %s%s." % (year, name, holder, via), w, fragile, name)
+        ex = (t.get("existence") or {}).get("witness")
+        if ex:
+            state = t.get("existedAtYear")
+            claim = ("En %d, %s n'existe pas encore." % (year, name)) if state == "not-yet" else ("%s existe en %d (ou avant, sans disparition connue)." % (name, year))
+            add("T%d.ex" % i, "existence", claim, ex, fragile, name)
+    return items
+
+
+RANK = {"oui": 2, "partiel": 1, "non": 0}
+
+
+def group_claims(items):
+    """Group the witnesses of one same claim (a town's holder may rest on several quotations).
+
+    Args:
+        items (list[dict]): the claims from extract_claims.
+
+    Returns:
+        list[list[dict]]: one list per claim (same place, type and sentence), in report order.
+    """
+    groups, order = {}, []
+    for it in items:
+        key = (it["lieu"], it["type"], it["affirmation"])
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(it)
+    return [groups[k] for k in order]
+
+
+def decide(group, by_id, year):
+    """Turn the verdicts of one claim's witnesses into errors and warnings, by fixed rules (never by the model).
+
+    The claim stands on its best witness. Rules:
+      - no witness supports it (all « non ») → error semantic_unsupported;
+      - the best is « partiel »: error partial_support_not_fragile, unless the claim is fragile, or two partial
+        witnesses from two different works corroborate it (then a warning);
+      - every supporting witness is hypothetical and the claim is not fragile → error hypothetical_witness;
+      - a chain link whose supporting witnesses are all a homage or an alliance → error homage_not_control;
+      - a holder or a link whose supporting witnesses all speak of another year (« non ») → error date_mismatch,
+        a warning when fragile; all undated → warning date_absent;
+      - an existence attested only more than 15 years after the year → error (less: a warning); only long before,
+        or undated → warning;
+      - a witness that says nothing of the claim while another supports it → warning temoin_inutile (remove it).
+
+    Args:
+        group (list[dict]): the witnesses of one claim (group_claims).
+        by_id (dict): the judge's verdicts by claim id.
+        year (int): the year of the research.
+
+    Returns:
+        tuple[list[dict], list[dict]]: (errors, warnings), each {'place', 'check', 'detail'} as audit_lot.py writes them.
+    """
+    errors, warnings = [], []
+    first = group[0]
+    place = "%s [%s]" % (first["lieu"], ",".join(it["id"] for it in group))
+    fragile = any(it["fragile"] for it in group)
+    pairs = [(it, by_id.get(it["id"])) for it in group]
+    missing = [it["id"] for it, v in pairs if not v]
+    if missing:
+        errors.append({"place": place, "check": "juge_sans_verdict", "detail": "Pas de verdict pour %s : à rejuger." % ", ".join(missing)})
+        return errors, warnings
+    best = max(RANK.get(v.get("soutien"), 0) for _, v in pairs)
+    support = [(it, v) for it, v in pairs if RANK.get(v.get("soutien"), 0) >= 1]
+    reasons = " | ".join("%s : %s" % (it["id"], v.get("raison", "")) for it, v in pairs)[:900]
+
+    def err(check, detail):
+        errors.append({"place": place, "check": check, "detail": "%s — %s" % (detail, reasons)})
+
+    def warn(check, detail, who=None):
+        warnings.append({"place": who or place, "check": check, "detail": detail})
+
+    if best == 0:
+        fix = "existedAtYear: unknown + fragile: true" if first["type"] == "existence" else "holder null + fragile: true"
+        err("semantic_unsupported", "Aucune citation ne dit « %s ». Un autre témoin, ou %s." % (first["affirmation"], fix))
+        return errors, warnings
+    if best == 1:
+        works = {it["oeuvre"] for it, _ in support}
+        if len(support) >= 2 and len(works) >= 2:
+            warn("partial_corroborated", "Soutien partiel seulement, mais par %d œuvres : à dire dans la note." % len(works))
+        elif not fragile:
+            err("partial_support_not_fragile", "Les citations ne soutiennent « %s » qu'en partie. Un témoin qui l'affirme, ou fragile: true." % first["affirmation"])
+    for it, v in pairs:
+        if RANK.get(v.get("soutien"), 0) == 0:
+            warn("temoin_inutile", "Ce témoin ne dit pas l'affirmation : le retirer. %s" % v.get("raison", ""), "%s [%s]" % (it["lieu"], it["id"]))
+    if all(v.get("hypothetique") for _, v in support) and not fragile:
+        err("hypothetical_witness", "Les citations présentent la chose comme hypothèse, condition ou tradition, pas comme un fait. Un témoin qui l'affirme, ou fragile: true.")
+    if first["type"] == "lien" and all(v.get("nature") in {"hommage", "alliance"} for _, v in support):
+        err("homage_not_control", "Le lien est un %s, pas un contrôle de fait : il va dans deJureSuzerain, et la chaîne s'arrête plus bas." % support[0][1].get("nature"))
+    dates = [v.get("date_ok") for _, v in support]
+    read = ", ".join(str(v.get("date_lue")) for _, v in support if v.get("date_lue"))
+    if first["type"] in {"lien", "detenteur"}:
+        if dates and all(d == "non" for d in dates):
+            if fragile:
+                warn("date_far_fragile", "Les citations parlent de %s, pas de %d ; marqué fragile." % (read, year), place)
+            else:
+                err("date_mismatch", "Les citations parlent de %s, pas de %d. Un témoin de l'année, ou les deux dates qui l'encadrent et fragile: true." % (read, year))
+        elif dates and all(d in {"absente", "non"} for d in dates):
+            warn("date_absent", "Aucune citation ne date le fait à %d (lu : %s)." % (year, read or "rien"), place)
+        elif dates and all(d in {"absente", "non", "proche"} for d in dates):
+            warn("date_proche", "Le fait est lu à %s, pas à %d : la continuité est supposée." % (read, year), place)
+    else:
+        years = [int(m) for _, v in support for m in re.findall(r"\d{3,4}", str(v.get("date_lue") or ""))]
+        if years and min(years) > year + 15 and "pas encore" not in first["affirmation"]:
+            err("existence_after_year", "La première attestation lue (%s) est bien postérieure à %d : un témoin plus ancien, ou existedAtYear: unknown." % (read, year))
+        elif years and min(years) > year and "pas encore" not in first["affirmation"]:
+            warn("existence_attestee_apres", "Attesté seulement à %s, peu après %d." % (read, year), place)
+        elif dates and all(d in {"non", "absente"} for d in dates):
+            warn("existence_far", "Le lieu n'est attesté qu'à %s, pas autour de %d." % (read or "aucune date", year), place)
+    return errors, warnings
+
+
+def parse_json_array(text):
+    """The first JSON array in a model's answer (it may wrap it in prose or a code fence).
+
+    Args:
+        text (str): the answer.
+
+    Returns:
+        list: the array.
+
+    Raises:
+        ValueError: when no array can be read.
+    """
+    start = text.find("[")
+    end = text.rfind("]")
+    if start < 0 or end < start:
+        raise ValueError("pas de tableau JSON dans la réponse")
+    return json.loads(text[start:end + 1])
+
+
+def call_model(prompt, model):
+    """Send one prompt to the judge command and return its answer's text.
+
+    Args:
+        prompt (str): the whole prompt.
+        model (str): the model name for the default command.
+
+    Returns:
+        str: the answer.
+
+    Raises:
+        RuntimeError: when the command fails or answers nothing readable.
+    """
+    cmd = os.environ.get("JUGE_CMD") or "claude -p --output-format json --max-turns 1 --model %s" % model
+    run = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=600)
+    if run.returncode != 0:
+        raise RuntimeError("le juge a échoué (%s) : %s" % (run.returncode, (run.stderr or run.stdout)[:500]))
+    out = run.stdout.strip()
+    try:
+        wrapped = json.loads(out)
+        if isinstance(wrapped, dict) and "result" in wrapped:
+            return wrapped["result"]
+    except json.JSONDecodeError:
+        pass
+    return out
+
+
+def judge_items(items, year, model, batch):
+    """Ask the judge, a few claims per call, each judged alone.
+
+    Args:
+        items (list[dict]): the claims.
+        year (int): the year.
+        model (str): the model.
+        batch (int): claims per call.
+
+    Returns:
+        list[dict]: the verdicts, one per claim answered.
+    """
+    verdicts = []
+    for k in range(0, len(items), batch):
+        chunk = [{key: it[key] for key in ("id", "type", "affirmation", "citation", "oeuvre", "kind", "drapeaux")} for it in items[k:k + batch]]
+        prompt = PROMPT_HEAD.format(year=year) + json.dumps(chunk, ensure_ascii=False, indent=1)
+        verdicts.extend(parse_json_array(call_model(prompt, model)))
+    return verdicts
+
+
+def judge_coherence(items, verdicts, year, model):
+    """One pass over the whole report for claims that cannot be true together at the year.
+
+    Args:
+        items (list[dict]): the claims.
+        verdicts (list[dict]): their verdicts (for the date each quotation gives).
+        year (int): the year.
+        model (str): the model.
+
+    Returns:
+        list[dict]: conflicts {'ids', 'raison'}.
+    """
+    by_id = {v.get("id"): v for v in verdicts}
+    rows = [{"id": it["id"], "affirmation": it["affirmation"], "date_lue": (by_id.get(it["id"]) or {}).get("date_lue"),
+             "citation": it["citation"][:400]} for it in items if it["type"] != "existence"]
+    if len(rows) < 2:
+        return []
+    prompt = COHERENCE_HEAD.format(year=year) + json.dumps(rows, ensure_ascii=False, indent=1)
+    return parse_json_array(call_model(prompt, model))
+
+
+def next_cycle_path(report_path):
+    """Where this judgment is written: <travail>/audits/<NAME>-juge-c<N>.json, N the next free cycle.
+
+    Args:
+        report_path (str): the report's path (<travail>/reports/<NAME>.json).
+
+    Returns:
+        str: the path, never an existing file.
+    """
+    rdir = os.path.dirname(os.path.abspath(report_path))
+    adir = os.path.join(os.path.dirname(rdir), "audits")
+    os.makedirs(adir, exist_ok=True)
+    name = os.path.splitext(os.path.basename(report_path))[0]
+    n = 1
+    while os.path.exists(os.path.join(adir, "%s-juge-c%d.json" % (name, n))):
+        n += 1
+    return os.path.join(adir, "%s-juge-c%d.json" % (name, n))
+
+
+def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coherence=True):
+    """Judge every claim of a report and write the result.
+
+    Args:
+        report_path (str): the report.
+        model (str): the judge's model.
+        batch (int): claims per call.
+        verdicts_file (str | None): verdicts given instead of calling the model.
+        coherence (bool): run the coherence pass.
+
+    Returns:
+        dict: {'report', 'year', 'status', 'checkedCount', 'errors', 'warnings', 'verdicts', 'coherence', 'path'}.
+    """
+    with open(report_path, encoding="utf-8") as f:
+        report = json.load(f)
+    year = int(report.get("year") or os.environ.get("YEAR") or 0)
+    if not year:
+        raise ValueError("le rapport ne donne pas son année (clé « year ») et YEAR n'est pas posé")
+    items = extract_claims(report, year)
+    conflicts = []
+    if verdicts_file:
+        with open(verdicts_file, encoding="utf-8") as f:
+            given = json.load(f)
+        verdicts = given.get("verdicts", []) if isinstance(given, dict) else given
+        conflicts = given.get("coherence", []) if isinstance(given, dict) else []
+        judge = (given.get("juge") if isinstance(given, dict) else None) or "verdicts donnés : " + os.path.basename(verdicts_file)
+    else:
+        judge = os.environ.get("JUGE_CMD") or "claude -p --model %s" % model
+        verdicts = judge_items(items, year, model, batch)
+        if coherence:
+            conflicts = judge_coherence(items, verdicts, year, model)
+    by_id = {v.get("id"): v for v in verdicts}
+    errors, warnings = [], []
+    for group in group_claims(items):
+        e, w = decide(group, by_id, year)
+        errors += e
+        warnings += w
+    places = {it["id"]: it["lieu"] for it in items}
+    for c in conflicts:
+        ids = c.get("ids") or []
+        errors.append({"place": " / ".join("%s [%s]" % (places.get(i, "?"), i) for i in ids), "check": "calendar_conflict",
+                       "detail": "Deux affirmations du rapport ne tiennent pas ensemble en %d : %s La carte montre celui qui tient la plus longue partie de l'année ; l'autre devient une divergence datée." % (year, c.get("raison") or "")})
+    res = {"report": os.path.basename(report_path), "year": year, "juge": judge, "status": "PASS" if not errors else "REJECT",
+           "checkedCount": len(items), "errors": errors, "warnings": warnings,
+           "verdicts": [dict(v, affirmation=next((it["affirmation"] for it in items if it["id"] == v.get("id")), None)) for v in verdicts],
+           "coherence": conflicts}
+    path = next_cycle_path(report_path)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(res, f, ensure_ascii=False, indent=2)
+    res["path"] = path
+    return res
+
+
+def latest_judgment(report_path):
+    """The last judgment of a report, if it is still valid (written after the report's last change).
+
+    Args:
+        report_path (str): the report (<travail>/reports/<NAME>.json).
+
+    Returns:
+        dict | None: {'status', 'path', 'errors'} of the newest <NAME>-juge-c<N>.json, or None when there is none or
+        when the report was changed after it (a judgment of an older version judges nothing).
+    """
+    adir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(report_path))), "audits")
+    name = os.path.splitext(os.path.basename(report_path))[0]
+    found = []
+    if os.path.isdir(adir):
+        for f in os.listdir(adir):
+            m = re.fullmatch(re.escape(name) + r"-juge-c(\d+)\.json", f)
+            if m:
+                found.append((int(m.group(1)), os.path.join(adir, f)))
+    if not found:
+        return None
+    path = max(found)[1]
+    if os.path.getmtime(path) < os.path.getmtime(report_path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        res = json.load(f)
+    return {"status": res.get("status"), "path": path, "errors": res.get("errors", [])}
+
+
+def main(argv):
+    """Command line: extraire | juger.
+
+    Args:
+        argv (list[str]): the arguments after the script's name.
+
+    Returns:
+        int: the exit code.
+    """
+    if len(argv) < 2 or argv[0] not in {"extraire", "juger"}:
+        print(__doc__, file=sys.stderr)
+        return 2
+    cmd, report_path, rest = argv[0], argv[1], argv[2:]
+    if cmd == "extraire":
+        with open(report_path, encoding="utf-8") as f:
+            report = json.load(f)
+        year = int(report.get("year") or os.environ.get("YEAR") or 0)
+        print(json.dumps(extract_claims(report, year), ensure_ascii=False, indent=1))
+        return 0
+    opts = {"--modele": "sonnet", "--lot": "8", "--verdicts": None}
+    coherence = True
+    k = 0
+    while k < len(rest):
+        if rest[k] == "--sans-coherence":
+            coherence = False
+            k += 1
+        elif rest[k] in opts and k + 1 < len(rest):
+            opts[rest[k]] = rest[k + 1]
+            k += 2
+        else:
+            print("option inconnue : %s" % rest[k], file=sys.stderr)
+            return 2
+    try:
+        res = judge_report(report_path, opts["--modele"], int(opts["--lot"]), opts["--verdicts"], coherence)
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
+        print("JUGE HORS SERVICE — arrêt : %s" % e, file=sys.stderr)
+        return 3
+    summary = {k: res[k] for k in ("report", "status", "checkedCount", "path")}
+    summary["errors"] = res["errors"]
+    summary["warnings"] = len(res["warnings"])
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0 if res["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
