@@ -11,7 +11,7 @@ metadata:
 > **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
 > temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
 > folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
-> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> deleted as soon as the task is done — `/Volumes/Acer/atlas-historien/outils/vider-tmp <task>`, the one deletion a session may run (a `rm -rf` is denied; the dev, 2026-12-14). What can serve again is archived under a clear name in its home
 > (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
 
 **Outcome**: what the historian researched is in the dev's base, each fact with the source that says it, no record
@@ -167,8 +167,10 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   work. **`url`** only the reader's link, an http(s) address alone; **`meta.path`** and **`meta.provenance`** are ours (a path
   of the disk, a note, how it was found), never exported. A disk path never goes in `citation` nor `url` — on 13/12, 905 of them
   in `url` broke the export for hours. A source without citation stays empty for the reader:
-  `outils/py .claude/skills/enter-in-cms/scripts/citation_toutes.py <batch.json>`
-  fills the gaps from the source's own fields.
+  `outils/py .claude/skills/enter-in-cms/scripts/citation_toutes.py <a NEW batch.json>`
+  writes, to the path given, the updates of the sources **already in the base** without citation — **it overwrites that
+  file**: never give it the entry file (on 13/12 it emptied the Gaule 500 file). The sources a file creates get their
+  citation in the script that builds the file.
 - **A QID written in an entry brief is read on Wikidata first, never from memory** (2026-11-14: three Czech regions given
   from memory were a calendar, a national anthem and a TV series — the agent caught them). The brief gives the place's
   QID from the report and lets the agent read the region on Wikidata.
@@ -348,6 +350,8 @@ that exists is reused (its id), never created again.
 - **A change the dev made by hand in the admin is his**: an `update` over it is said to him before it is made.
 - **He dictates by voice**: a garbled name is a dictation error — say what you understood before entering it.
 - **A city entered is not shown in the atlas** (CMS-391, 2026-11-08): « Afficher la ville dans l'atlas » (`showInAtlas`)
-  is unticked by default, and only the dev ticks it — the historian's cities serve the Cartographer's borders. The box is his:
-  never set it in a `cms:batch` file (the MCP refused it, `Invalid input at showInAtlas`, 08/11); say it to him.
+  is unticked by default, and the box is the dev's — the historian's cities serve the Cartographer's borders. **Set it only
+  when he asks for it** (2026-12-13, the year 500 from Spruner-Menke K01: _« toutes les villes doivent être affichées dans
+  l'atlas »_): `"showInAtlas": true` on the sheet in the `cms:batch` file — accepted by `cms:batch` (283 sheets that day; the
+  MCP had refused it on 08/11). Unasked, never set it; say it to him.
 - **Reply in French**, the records' French fields in French, never franglais.
