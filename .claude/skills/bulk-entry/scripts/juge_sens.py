@@ -323,7 +323,8 @@ def parse_json_array(text):
 
 def model_cwd():
     """A neutral folder to run the model command in, so that no project instructions (CLAUDE.md) and no project hooks
-    of the repository are loaded with each claim: the Acer disk's TMP/modele when the disk is there, else the system's
+    of the repository are loaded with each claim: the Acer disk's workspaces/bulk-entry/modele/ when the disk is there
+    (the skill's own folder, never emptied: TMP/ is emptied at the end of every task, the dev, 2026-12-13), else the system's
     temporary folder. MODELE_CWD overrides it.
 
     Returns:
@@ -331,9 +332,14 @@ def model_cwd():
     """
     d = os.environ.get("MODELE_CWD")
     if not d:
-        d = "/Volumes/Acer/atlas-historien/TMP/modele" if os.path.isdir("/Volumes/Acer/atlas-historien") else os.path.join(tempfile.gettempdir(), "atlas-modele")
+        d = "/Volumes/Acer/atlas-historien/workspaces/bulk-entry/modele" if os.path.isdir("/Volumes/Acer/atlas-historien") else os.path.join(tempfile.gettempdir(), "atlas-modele")
     os.makedirs(d, exist_ok=True)
     return d
+
+
+# What the last call_model said of its own cost (claude -p --output-format json: total_cost_usd, duration_ms, usage);
+# read by chasse.py to measure the real cost of a hunt (2026-12-15). Empty when the command gave no such JSON.
+LAST_CALL = {}
 
 
 def call_model(prompt, model, cmd_env="JUGE_CMD"):
@@ -351,6 +357,7 @@ def call_model(prompt, model, cmd_env="JUGE_CMD"):
         RuntimeError: when the command fails or answers nothing readable.
     """
     cmd = os.environ.get(cmd_env) or "claude -p --output-format json --max-turns 1 --model %s" % model
+    LAST_CALL.clear()
     run = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=900, cwd=model_cwd())
     if run.returncode != 0:
         raise RuntimeError("le modèle a échoué (%s) : %s" % (run.returncode, (run.stderr or run.stdout)[:500]))
@@ -358,6 +365,13 @@ def call_model(prompt, model, cmd_env="JUGE_CMD"):
     try:
         wrapped = json.loads(out)
         if isinstance(wrapped, dict):
+            for key in ("total_cost_usd", "duration_ms", "num_turns"):
+                if key in wrapped:
+                    LAST_CALL[key] = wrapped[key]
+            usage = wrapped.get("usage") or {}
+            for key in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+                if isinstance(usage.get(key), (int, float)):
+                    LAST_CALL[key] = usage[key]
             if wrapped.get("is_error") or str(wrapped.get("subtype", "")).startswith("error"):
                 raise RuntimeError("le modèle n'a pas répondu (%s)" % (wrapped.get("subtype") or wrapped.get("result") or "erreur")[:300])
             if "result" in wrapped:

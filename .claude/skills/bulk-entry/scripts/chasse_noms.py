@@ -10,6 +10,10 @@ The search forms go to the oracle's full-text index (FTS5, accents ignored by it
   - OCR forms: one « m » read « rn », one inner « s » read « f » (old prints), « v » read « u », « j » read « i »;
   - the stem of a single word of seven letters or more, as a prefix (« Godegis* »: Godegiselus, Godegisels,
     Godegisilus); the hunt drops a stem the index finds everywhere (too vague, as a reader would).
+Wikidata's labels are cleaned first (the verification of 2026-12-15): a label's disambiguation is cut (« Sion i Sveits »,
+« Sion, Uswisi », « Apt (France) », « Belley vald » -> the name alone, then once), and a label that names a polity in a
+language of no book on the disk (« Kraljevstvo Burgunda », « Läänegootide kuningriik ») is left out; the words for
+« kingdom », « empire », « duchy »… of every language never make a stem (« Kraljevs* », « Regne* » found everything).
 """
 import re
 import unicodedata
@@ -20,6 +24,65 @@ STOP = {
     "von", "und", "im", "am", "zu", "royaume", "comte", "comté", "duché", "seigneurie", "cité", "civitas", "regnum",
     "kingdom", "county", "roi", "rex", "comes", "dux", "episcopus", "évêque", "saint", "sainte", "st", "ste",
 }
+
+
+# The words for a polity, folded, as prefixes. FOREIGN: in languages no book on the disk is written in (the books are in
+# French, German, English, Latin, Italian, Spanish, Catalan, Portuguese): a label holding one is left out. GENERIC: the
+# same words in the books' languages, kept in a label (« royaume des Burgondes » is a phrase a book writes) but never a stem.
+FOREIGN_POLITY = (
+    "kraljev", "kraljest", "kraljevin", "krolest", "kralovst", "kralovstv", "kraliyst", "kiralysag", "karalyst", "karalist",
+    "kuningri", "kuningaskun", "valtakun", "keisarikun", "kongedom", "kongerik", "konungarik", "kongerig", "koninkrijk",
+    "keiserrik", "kejsardom", "krallig", "kralligi", "carligi", "regatul", "reglando", "imperiestr", "erresum",
+    "rouantelezh", "riocht", "rioghachd", "teyrnas", "deyrnas", "mbreteri", "kerajaan", "ryk", "tsarstv", "carstv",
+    "cesarstw", "birodalom", "imperij", "imperiul", "vojvodstv", "vojvodin", "knezevin", "kniazivstv", "ksiestw",
+    "hercegseg", "hertugdom", "hertigdom", "hertogdom", "grofovij", "hrabstw", "vuong", "qiraliq", "kenyerseg",
+    "rijk", "kungarik", "ufalme", "rejio", "taifa ", "sultanlig", "hanl", "kenigrik", "kunigaikst", "kunigaiksti", "hertsogi", "hertsogkon", "principat ",
+)
+GENERIC_POLITY = (
+    "royaume", "regnum", "regno", "reino", "regne", "reiaume", "reinu", "kingdom", "konigreich", "koenigreich", "reich",
+    "empire", "imperium", "impero", "imperio", "imperi", "kaiserreich", "duche", "ducatus", "ducato", "ducado", "ducat",
+    "duchy", "herzogtum", "comte", "comitatus", "contea", "condado", "comtat", "county", "grafschaft", "principaute",
+    "principatus", "principato", "principado", "principality", "furstentum", "republique", "repubblica", "republica",
+    "republic", "sultanat", "sultanate", "khanat", "khanate", "emirat", "emirate", "califat", "caliphate", "kalifat",
+    "despotat", "marquisat", "marche", "margraviat", "markgrafschaft", "seigneurie", "lordship", "eveche", "bishopric",
+    "bistum", "archeveche", "abbaye", "state", "etat", "staat", "land", "lando",
+) + FOREIGN_POLITY
+# A word in the Latin script, accented letters included (« Reĝlando », « Wizygotów »): the books' script.
+LATIN_WORD = r"[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]+"
+# A label's disambiguation: « Apt (France) », « Valence, France », « Sion i Sveits », « Belley vald », « Ohrid kommune ».
+_DISAMBIGUATION = (
+    re.compile(r"\s*\([^)]*\)\s*$"),
+    re.compile(r"\s*,\s.*$"),
+    re.compile(r"\s+(?:i|in|en|em|w|v|u|na|di)\s+[^\W\d_][\w'’-]*$", re.UNICODE),
+    re.compile(r"\s+(?:vald|vallas|kommune|kommun|kunta|municipality|gemeente|gmina|obec|opstina|općina|comune)$", re.IGNORECASE),
+)
+
+
+def clean_label(label):
+    """A Wikidata label without its disambiguation (« Sion i Sveits » -> « Sion »), or None when it names a polity in a
+    language of no book on the disk (« Kraljevstvo Burgunda »).
+
+    Args:
+        label (str | None): a label or alias.
+
+    Returns:
+        str | None: the label to search, or None to leave it out.
+    """
+    lab = (label or "").strip()
+    if not lab:
+        return None
+    for rx in _DISAMBIGUATION:
+        lab = rx.sub("", lab).strip()
+    words = fold(lab).split()
+    if any(w.startswith(f.strip()) for w in words for f in FOREIGN_POLITY if len(w) >= 3):
+        return None
+    return lab or None
+
+
+def generic_word(word):
+    """Whether a word is a word for a polity (in any language): never a stem of its own."""
+    k = fold(word)
+    return any(k.startswith(g.strip()) for g in GENERIC_POLITY)
 
 
 def fold(text):
@@ -120,7 +183,9 @@ def search_forms(name, labels=None, limit=12):
     for lab in labels or []:
         # Only scripts the books on disk are in (Latin script): Cyrillic or Arabic labels find nothing.
         if re.search(r"[A-Za-zÀ-ÿ]", lab or "") and not re.search(r"[Ѐ-ۿ֐-׿぀-鿿]", lab):
-            add(lab)
+            lab = clean_label(lab)
+            if lab:
+                add(lab)
     for f in list(forms[:3]):
         for o in ocr_forms(f):
             add(o)
@@ -197,10 +262,11 @@ def key_stems(names, n=4):
     """
     out, seen = [], set()
     for name in names:
-        for w in re.findall(r"[A-Za-zÀ-ÿ]+", name or ""):
+        if re.search(r"[Ѐ-ۿ֐-׿぀-鿿]", name or "") or clean_label(name) is None:
+            continue
+        for w in re.findall(LATIN_WORD, clean_label(name) or ""):
             k = fold(w)
-            if len(k) < 5 or k in STOP or k in {"royaume", "kingdom", "konigreich", "regnum", "empire", "reich", "republic",
-                                                  "republique", "principaute", "county", "duchy", "herzogtum", "grafschaft"}:
+            if len(k) < 5 or k in STOP or generic_word(w):
                 continue
             for suffix in ("reich", "land", "ia"):
                 if k.endswith(suffix) and len(k) - len(suffix) >= 5:

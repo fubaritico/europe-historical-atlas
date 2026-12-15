@@ -39,6 +39,19 @@ The reader's gestures, kept in the state and on each place's card (travail/chass
     (the chapters whose title names the place or holds the year, their pages looked through for the name), then searched
     in its text; a rung is climbed only when something was looked through;
   - a contradiction is written on the card and asked (who held it the longer part of the year?) as soon as it arrives.
+The correction mode (a lot written by bilan_base.py, {"mode": "correction"}; the plan, § 2): each place carries what
+the base says of it (« base »: the holder, its title, its chain, its lines, its weaknesses) — a hypothesis with no more
+weight than the others, NEVER an answer: a sheet is confirmed only by a work read here and judged. The holder is always
+asked (a place left without a holder would be emptied by build_saisie.py); the weaknesses decide the rest: no line or a
+zone of influence -> who holds it, the base's holder a lead among others; by the district -> a sentence on the town
+itself, the district a lead; existence not attested -> the existence; a homage or a link without source in the base's
+chain -> a note on that link when the climb reaches it (the link in fact); a top outside the frame or an isolated
+place -> a second, independent work. The base reaches the strategist (on each place's card), never the reader. A lot of
+correction is not hunted without the year's frame (resultats/cadre.tsv).
+Questions from outside (chasse_zone.py: an incoherence between lots) arrive in travail/chasse/<lot>/questions-externes.json
+and are opened at the next start, once each; a finished hunt opens again for them.
+The cost is measured on every call (calls, seconds, tokens and dollars when claude -p gives them), by round and by
+role (stratège, lecteur, juge), in the state and in `etat`.
 When no question is open, the report is built (the researchers' schema), audited (audit_lot.py) and judged again as a
 whole, with the coherence of the year (juge_sens.py); every error becomes a question, and the loop goes on.
 
@@ -61,6 +74,7 @@ import json
 import os
 import re
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chasse_noms import ambiguous, find_quote, fold, key_stems, near_query, same_name, search_forms  # noqa: E402
@@ -140,6 +154,17 @@ def parse_json(text, expect="object"):
     return json.loads(text[start:end + 1])
 
 
+def split_title(label):
+    """A title of the base, « Person — Territory, 1100–1118 », as (person, territory); ("", "") for none."""
+    if not label:
+        return "", ""
+    person, _, territory = label.partition(" — ")
+    if not territory:
+        territory, person = person, ""
+    territory = re.sub(r",\s*[\d?–\-→ ]+$", "", territory).strip()
+    return person.strip(), territory
+
+
 def as_int(x):
     """A passage number as the model wrote it (« 1610810 », 1610810), or None."""
     try:
@@ -183,7 +208,9 @@ class Hunt(object):
             own_cache=os.path.join(self.dir, "wikidata"))
         self.state_path = os.path.join(self.dir, "etat.json")
         self.lot_data = self._read_lot()
+        self.correction = self.lot_data.get("mode") == "correction"
         self.cadre = self._read_cadre()
+        self.base_links = self._base_links()
         if os.path.exists(self.state_path):
             with open(self.state_path, encoding="utf-8") as f:
                 self.s = json.load(f)
@@ -193,6 +220,7 @@ class Hunt(object):
             self.save()
         self.mode = self.s["mode"]
         self._upgrade_state()
+        self.import_external()
 
     # ---------------------------------------------------------------------------------------------- files, state
 
@@ -224,13 +252,110 @@ class Hunt(object):
         self.s = {"lot": self.lot, "year": self.year, "zone": self.zone, "mode": mode, "tour": 0, "statut": "en cours",
                   "questions": {}, "indices": {}, "oeuvres": {}, "lus": {}, "reponses": {}, "rejets": [],
                   "souverains": {}, "n": 0, "annotations": {}, "marque_pages": [], "contradictions": []}
+        self.s["cout"] = {}
+        self.s["externes"] = []
         for p in self.lot_data["places"]:
-            self.add_question("existence", p.get("name"), p.get("qid"), place=p)
-            self.add_question("territoire" if mode == "territoire" else "detenteur", p.get("name"), p.get("qid"), place=p)
+            holder_q = "territoire" if mode == "territoire" else "detenteur"
+            b = p.get("base") if self.correction else None
+            if not b:
+                self.add_question("existence", p.get("name"), p.get("qid"), place=p)
+                self.add_question(holder_q, p.get("name"), p.get("qid"), place=p)
+                continue
+            weak = set(b.get("faiblesses") or [])
+            if "existence_non_attestee" in weak:
+                self.add_question("existence", p.get("name"), p.get("qid"), place=p,
+                                  note="la base n'atteste pas l'existence à l'année par un ouvrage")
+            note, terms = self.base_note(p, b, weak)
+            self.add_question(holder_q, p.get("name"), p.get("qid"), place=p, note=note, terms=terms)
+
+    def base_note(self, p, b, weak):
+        """The note and the leads a place of correction starts with, from what the base says and its weaknesses.
+
+        Returns:
+            tuple[str, list[str]]: the note (the place's own note first), the leads (the base's holder and title: keys to
+            search, never answers).
+        """
+        holder = b.get("detenteur") or "personne"
+        person, territory = split_title(b.get("titre"))
+        said = "la base dit : %s%s (une hypothèse, jamais une preuve)" % (holder, (", par %s" % territory) if territory else "")
+        parts = [p.get("note") or "", said]
+        if "sans_ligne" in weak:
+            parts.append("aucune ligne d'un ouvrage n'appuie ce détenteur : qui la tient de fait ?")
+        if "zone_influence" in weak:
+            parts.append("détenteur donné par une zone d'influence (« source requise ») : qui la tient de fait ?")
+        if "par_district" in weak:
+            parts.append("rattachée par le district (%s) : la ville était-elle dans ce district en %d ? il faut une phrase sur la ville elle-même" % (territory or holder, self.year))
+        if "sommet_hors_cadre" in weak or "isole" in weak:
+            parts.append("%s : un second ouvrage, indépendant du premier" % (
+                "sommet hors du cadre" if "sommet_hors_cadre" in weak else "lieu isolé parmi ses voisins"))
+        if "doublon" in weak:
+            parts.append("deux fiches pour ce lieu dans la base")
+        if weak <= {"aucune", "existence_non_attestee", "doublon"} and "aucune" in weak:
+            parts.append("la base cite un ouvrage : il est relu et jugé, jamais repris tel quel")
+        terms = [t for t in (b.get("detenteur"), territory, person) if t and t != p.get("name")]
+        return " ; ".join(x for x in parts if x), terms[:3]
+
+    def _base_links(self):
+        """The weak links of the bases' chains, by the folded names of their lower title (its person, its territory):
+        {name: note}. When the climb asks a link of one of them, the note goes on the question (the link in fact)."""
+        out = {}
+        if not self.correction:
+            return out
+        for p in self.lot_data["places"]:
+            for link in ((p.get("base") or {}).get("chaine") or []):
+                if not link.get("lien"):
+                    continue
+                why = []
+                if link.get("nature") == "homage":
+                    why.append("la base passe ici par un hommage (de jure) vers %s : le lien de fait ?" % link["lien"])
+                if not link.get("lignes"):
+                    why.append("la base a ce lien vers %s sans aucune source" % link["lien"])
+                if not why:
+                    continue
+                for name in split_title(link.get("titre")):
+                    if name:
+                        out.setdefault(fold(name), "; ".join(why))
+        return out
+
+    def _needs_second_work(self, q):
+        """A place of correction whose base's top is outside the frame, or which is isolated: two independent works."""
+        if not self.correction or q["type"] not in ("detenteur", "territoire"):
+            return False
+        weak = set(((self._place(q).get("base") or {}).get("faiblesses")) or [])
+        return bool(weak & {"sommet_hors_cadre", "isole"})
+
+    def import_external(self):
+        """Open the questions chasse_zone.py left in questions-externes.json (an incoherence between lots), once each."""
+        path = os.path.join(self.dir, "questions-externes.json")
+        if not os.path.exists(path):
+            return 0
+        with open(path, encoding="utf-8") as f:
+            items = json.load(f)
+        n = 0
+        for it in items:
+            if it.get("id") in self.s["externes"]:
+                continue
+            place = next((p for p in self.lot_data["places"] if p.get("name") == it.get("lieu")), None)
+            qtype = it.get("type") if it.get("type") in ("conflit", "lien", "detenteur", "territoire") else "conflit"
+            subject = it.get("sujet") or it.get("lieu")
+            if place is None and qtype != "lien":
+                self.journal("Question extérieure sans lieu du lot, gardée en note : %s" % json.dumps(it, ensure_ascii=False)[:300])
+            else:
+                self.add_question(qtype, subject, place=place, level=1 if qtype == "lien" else 0,
+                                  note="contrôle entre les lots : %s" % (it.get("note") or "")[:300], terms=it.get("termes") or [])
+                n += 1
+            self.s["externes"].append(it.get("id"))
+        if n:
+            if self.s["statut"] == "fini" or self.s["statut"].startswith("arrêté") or self.s["statut"].startswith("bloqué"):
+                self.s["statut"] = "en cours"
+            self.journal("### Questions venues du contrôle entre les lots : %d ouvertes" % n)
+        self.save()
+        return n
 
     def _upgrade_state(self):
         """A state written before the reader's gestures (notes, bookmarks, contradictions) gets their empty places."""
-        for key, empty in (("annotations", {}), ("marque_pages", []), ("contradictions", []), ("souverains", {})):
+        for key, empty in (("annotations", {}), ("marque_pages", []), ("contradictions", []), ("souverains", {}),
+                           ("cout", {}), ("externes", [])):
             self.s.setdefault(key, empty)
 
     def save(self):
@@ -274,6 +399,9 @@ class Hunt(object):
         if not (subject or "").strip():
             return None
         place = place or {}
+        if qtype == "lien" and self.base_links.get(fold(subject)):
+            extra = self.base_links[fold(subject)]
+            note = (note + " ; " + extra) if note and extra not in note else (note or extra)
         shared = qtype in ("lien", "second_temoin")
         for q in self.s["questions"].values():
             if q["type"] == qtype and fold(q["sujet"]) == fold(subject) and (shared or q["lieu"] == (place.get("name") or subject)):
@@ -371,6 +499,10 @@ class Hunt(object):
         Returns:
             int: 0 report PASS; 1 stopped with questions or errors left (said in the journal).
         """
+        if self.correction and not os.path.exists(os.path.join(self.zone_dir, "resultats", "cadre.tsv")):
+            say("CHASSE %s : REFUSÉ, lot de correction sans le cadre de l'année (%s) : l'historien l'écrit d'après la cartothèque" % (
+                self.lot, os.path.join(self.zone_dir, "resultats", "cadre.tsv")), self.who)
+            return 1
         say("CHASSE %s : début (mode %s, tour %d, %d questions ouvertes ; index de l'oracle lu %s)" % (
             self.lot, self.mode, self.s["tour"], len(self.open_questions()), self.oracle.open_mode), self.who)
         if self.oracle.warning:
@@ -1026,6 +1158,14 @@ class Hunt(object):
                 continue
             q["etat"] = "resolue"
             q["fragile"] = not full
+            works = {a["work"] for a in full + part}
+            if len(works) < 2 and self._needs_second_work(q) and not any(
+                    x["type"] == "confirmation" and x["parent"] == q["id"] for x in self.s["questions"].values()):
+                weak = (self._place(q).get("base") or {}).get("faiblesses") or []
+                self._open_confirmation(q, (full or part)[0]["sujet"], works,
+                                        "%s : un ouvrage dit %s ; un second, d'un autre auteur" % (
+                                            "sommet de la base hors du cadre" if "sommet_hors_cadre" in weak else "lieu isolé parmi ses voisins",
+                                            (full or part)[0]["sujet"]))
             if q["type"] == "confirmation":
                 parent = self.s["questions"].get(q["parent"])
                 if parent:
@@ -1088,11 +1228,17 @@ class Hunt(object):
         if len(works) >= 2:
             return
         holder = self.s["reponses"][(root["reponses"] + root["partiels"])[0]]["sujet"] if (root["reponses"] + root["partiels"]) else a["sujet"]
+        if any(x["type"] == "confirmation" and x["parent"] == root["id"] and x["etat"] == "ouverte" for x in self.s["questions"].values()):
+            return
+        self._open_confirmation(root, holder, works, "le cadre attend %s ; un ouvrage dit %s : un second, d'un autre auteur" % (root["attendu"].get("nom"), holder))
+
+    def _open_confirmation(self, root, holder, works, note):
+        """Ask a second work, by another author, for the holder a first work gave (the works already read are excluded)."""
         qid = self.next_id("Q")
         self.s["questions"][qid] = {
             "id": qid, "type": "confirmation", "sujet": root["lieu"], "sujet_qid": root.get("lieu_qid"), "lieu": root["lieu"],
             "lieu_qid": root.get("lieu_qid"), "parent": root["id"], "niveau": root["niveau"], "texte": self.confirmation_text(root["lieu"], holder),
-            "attendu": root["attendu"], "note": "le cadre attend %s ; un ouvrage dit %s : un second, d'un autre auteur" % (root["attendu"].get("nom"), holder),
+            "attendu": root["attendu"], "note": note,
             "etat": "ouverte", "echelons": [], "termes": {}, "sans_neuf": 0, "reponses": [], "partiels": [], "relire": [],
             "ouvert_au_tour": self.s["tour"], "exclure": sorted(works), "cherche_avec": holder}
         # what was read for the first question is not read again for this one: other books are wanted
@@ -1368,16 +1514,48 @@ class Hunt(object):
         """One call to the model and its JSON; one retry (a failed call, an unreadable answer); ModelDown after two failures."""
         last = None
         for attempt in range(2):
+            started = time.time()
+            juge_sens.LAST_CALL.clear()
             try:
                 text = self.model_fn(prompt if attempt == 0 else prompt + "\n\nRéponds UNIQUEMENT par le JSON demandé, sans outil, sans texte autour.", model)
             except Exception as e:  # noqa: BLE001 — a failed command is retried once, then the hunt stops (ModelDown)
+                self.count_cost(prompt, "", time.time() - started, failed=True)
                 last = e
                 continue
+            self.count_cost(prompt, text, time.time() - started)
             try:
                 return parse_json(text, expect)
             except ValueError as e:
                 last = e
         raise ModelDown(str(last)[:300])
+
+    def count_cost(self, prompt, answer, seconds, failed=False):
+        """Count one call, by round and by role: calls, seconds, characters, and the tokens and dollars claude -p gave."""
+        role = "stratège" if prompt.startswith("Tu es le stratège") else ("lecteur" if prompt.startswith("Tu es le lecteur") else "juge")
+        info = dict(juge_sens.LAST_CALL)
+        for key in ("total", str(self.s.get("tour", 0))):
+            c = self.s["cout"].setdefault(key, {}).setdefault(role, {})
+            for k, v in (("appels", 1), ("echecs", 1 if failed else 0), ("secondes", round(seconds, 1)),
+                         ("caracteres_envoyes", len(prompt)), ("caracteres_recus", len(answer or "")),
+                         ("dollars", info.get("total_cost_usd", 0) or 0), ("jetons_entree", info.get("input_tokens", 0) or 0),
+                         ("jetons_sortie", info.get("output_tokens", 0) or 0), ("jetons_cache", info.get("cache_read_input_tokens", 0) or 0)):
+                c[k] = round(c.get(k, 0) + v, 4)
+
+    def cost_lines(self):
+        """The cost of the hunt so far, in French."""
+        total = self.s.get("cout", {}).get("total") or {}
+        if not total:
+            return ["Coût : aucun appel au modèle encore."]
+        allc = collections.Counter()
+        for c in total.values():
+            allc.update(c)
+        rounds = max(1, self.s.get("tour", 1))
+        lines = ["Coût : %d appels (%d échecs), %.0f s, %.2f $, %d jetons en entrée, %d en sortie ; par tour : %.1f appels, %.0f s." % (
+            allc["appels"], allc["echecs"], allc["secondes"], allc["dollars"], allc["jetons_entree"], allc["jetons_sortie"],
+            allc["appels"] / float(rounds), allc["secondes"] / float(rounds))]
+        for role, c in sorted(total.items()):
+            lines.append("  %s : %d appels, %.0f s, %.2f $" % (role, c.get("appels", 0), c.get("secondes", 0), c.get("dollars", 0)))
+        return lines
 
     def ask_judge(self, items):
         out = []
@@ -1449,9 +1627,24 @@ class Hunt(object):
             if n.get("utile") is False:
                 useless[(n.get("note") or "")[:40]] += 1
         contra = [c for c in self.s["contradictions"] if c["lieu"] == name]
-        return "chaîne : %s ; établi : %s ; soupçonné : %s ; lu sans résultat : %d (%s) ; contradictions : %d" % (
+        line = "chaîne : %s ; établi : %s ; soupçonné : %s ; lu sans résultat : %d (%s) ; contradictions : %d" % (
             self.chain_view(name), "; ".join(est) or "rien", ", ".join(sus) or "rien",
             sum(useless.values()), "; ".join("%s ×%d" % kv for kv in useless.most_common(3)), len(contra))
+        base = self.base_line(name)
+        return (base + " ; " + line) if base else line
+
+    def base_line(self, name):
+        """What the base says of a place, in one line, for the strategist: a hypothesis to search, never an answer."""
+        if not self.correction:
+            return ""
+        p = next((x for x in self.lot_data["places"] if x.get("name") == name), None)
+        b = (p or {}).get("base")
+        if not b:
+            return ""
+        chain = " → ".join(x.get("lien") or "?" for x in (b.get("chaine") or []) if "lien" in x)
+        return "la base (hypothèse, jamais une preuve) : %s%s%s ; appui : %s ; faiblesses : %s" % (
+            b.get("detenteur") or "aucun détenteur", (" (%s)" % b["titre"]) if b.get("titre") else "",
+            (" → " + chain) if chain else "", b.get("appui") or "?", ", ".join(b.get("faiblesses") or []))
 
     def write_cards(self):
         """Write every place's card (fiches/<lieu>.md) and their index: the dev reads them, the strategist reads their summary."""
@@ -1561,6 +1754,7 @@ class Hunt(object):
                  "Réponses acceptées : %d ; refusées : %d ; indices : %d ; ouvrages cités : %d (%d à chercher hors du disque)." % (
                      len(self.s["reponses"]), len(self.s["rejets"]), len(self.s["indices"]), len(self.s["oeuvres"]),
                      sum(1 for o in self.s["oeuvres"].values() if o["etat"] == "à chercher"))]
+        lines += self.cost_lines()
         for q in sorted(qs, key=lambda q: (q["lieu"], q["niveau"], q["id"])):
             ans = self._answers(q)
             what = ("%s (%s)" % (ans[0]["sujet"] or "oui", ans[0]["oeuvre"][:60])) if ans else "—"
@@ -1586,6 +1780,10 @@ de "echelons_restants") :
 
 Chaque question porte la fiche de son lieu : ce qui est déjà établi, soupçonné, lu sans résultat et pourquoi (un
 homonyme, une autre date) ; ne relance pas une piste que la fiche dit morte, cherche ce qui manque à la chaîne.
+Une fiche peut dire ce que dit la base (« la base (hypothèse, jamais une preuve) ») : un détenteur, une chaîne, sur
+quoi ils reposent, et leurs faiblesses. C'est une piste comme une autre, sans plus de poids : cherche de quoi la
+confirmer ET de quoi la contredire (un autre détenteur, une autre date) ; une faiblesse dit ce qui manque (une phrase
+sur la ville elle-même plutôt que sur son district, le lien de fait plutôt que l'hommage, un second ouvrage).
 Ta mémoire sert UNIQUEMENT à trouver des mots à chercher (des noms, des graphies, des titres), jamais à répondre.
 Ne propose pas un terme déjà cherché. Au plus 4 termes par question : des noms ou des expressions courtes.
 

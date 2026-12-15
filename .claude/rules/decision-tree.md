@@ -26,6 +26,7 @@
 | **File a map or an atlas in the cartothèque** — download, a file or a Commons link he gives, « range la carte » — and enter it in the CMS as a source « Carte » | **`/archive-map-sources`** |
 | **Research, read or check anything historical** — a holder, a city, a region, a border — **before any page is opened, Wikipedia included** | **`/find-sources`** |
 | **Research a year before feudalism (500–700)** — the peoples, their royalties, kings and capitals, the limits between territories, the drawing plan; « la chasse aux noms », « les peuples », « les limites », « plan de dessin » | **`/peoples-and-territories`** (with `/find-sources`) |
+| **Correct a year already in base** — « corrige 1100 », « rattrapage », « reprends la base »: the correction mode, `bilan_base.py` ➔ `chasse_zone.py` ➔ `build_saisie.py` ➔ `cms:batch` (`references/region-already-researched.md`). Not `rattrapage.py`: that one enters the places a research found and the base lacks (`/bulk-entry`) | **`/find-sources`** |
 | Enter the research in the CMS (after `/find-sources`)                                                        | `/enter-in-cms`            |
 | **Enter a whole region or a pool of a year at scale** (more than ~50 places, agents; after `/find-sources`)  | **`/bulk-entry`**          |
 | Reason about a subject whose rules are not loaded                                                            | `/rules`                   |

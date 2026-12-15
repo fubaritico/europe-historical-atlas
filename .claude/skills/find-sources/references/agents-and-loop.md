@@ -35,6 +35,19 @@ whole (`juge_sens.py`, with the coherence of the year); every error becomes a qu
 is « inconnu » only after two rounds with nothing new and the five rungs climbed: that is an answer, said with its rungs.
 A rung is climbed only when something was looked through: a book with no passages and no text climbs nothing.
 
+## Correcting the base, many lots at once (2026-12-15)
+
+- `bilan_base.py <year> [--toutes]` reads the base (read-only), classes every sheet that starts at the year by its
+  weakness (no line of a work on the holder, by the district, zone of influence, existence not attested, a homage or a
+  link without source in the chain, a top outside the frame, an isolated place, two sheets) and writes the lots of
+  correction under `<year>/correction/` (`resultats/bilan.md`, `lots-ordre.tsv`, the year's frame): one power a lot,
+  near places together.
+- `chasse.py` hunts a lot of correction (`"mode": "correction"`): what the base says is a lead for the strategist,
+  never an answer; the questions follow the weaknesses; the holder is always asked. No frame, no hunt.
+- `chasse_zone.py lancer <year> [<zone>]` runs the lots as processes, three at most, resumable, then checks the lots
+  against each other (a title with two holders, a district under two sovereigns, a power no neighbouring lot knows);
+  each incoherence goes back to its lot as a question. `cout.md`: the cost measured, projected on 1100-1400.
+
 ## The agents left
 
 - `book-reader`: fetches and files a free book queued in `a-lire.jsonl` (`archive.py work`); then `catalog build` and

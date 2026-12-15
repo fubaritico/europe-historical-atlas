@@ -56,5 +56,23 @@ class Check(unittest.TestCase):
         self.assertEqual(self.run_check(["LISEZ-MOI.md", "TMP/LISEZ-MOI.md", "._LISEZ-MOI.md", ".DS_Store"]), [])
 
 
+class TheModel(unittest.TestCase):
+    """The drive's own model (modele.json), on the folders it names."""
+
+    def test_the_models_neutral_folder_of_bulk_entry_is_in_the_model_and_may_be_missing(self):
+        import json
+        node = json.load(open(V.MODEL, encoding="utf-8"))["dirs"]["workspaces"]["dirs"]["bulk-entry"]
+        with tempfile.TemporaryDirectory() as root:
+            for f in ("LISEZ-MOI.md", "registre/attempts.jsonl", "research-log/2026-12-15.log"):
+                touch(root, f)
+            out = []
+            V.check(root, node, "workspaces/bulk-entry", out)
+            self.assertEqual(out, [], "no modele/ yet: nothing is missing (it recreates itself)")
+            touch(root, "modele/.claude.json")
+            out = []
+            V.check(root, node, "workspaces/bulk-entry", out)
+            self.assertEqual(out, [], "modele/ and whatever claude -p leaves in it: no deviation")
+
+
 if __name__ == "__main__":
     unittest.main()
