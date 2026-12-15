@@ -36,6 +36,6 @@
   "tilesFailedDetail": "Là où elle manque, la carte montre un dessin plus grossier des mêmes pays. Rechargez la page pour réessayer.",
   "addressNoMap": "L’atlas n’a pas de carte pour {year}.",
   "addressNoMapDetail": "Il s’ouvre sur la carte la plus proche, celle de {year}.",
-  "addressUnreadable": "Le lien n’a pas pu être lu entièrement.",
-  "addressUnreadableDetail": "La carte s’ouvre sur ce qui a pu en être lu."
+  "addressUnreadable": "Le lien ne nomme pas une année.",
+  "addressUnreadableDetail": "L’atlas s’ouvre sur sa plus ancienne carte."
 }

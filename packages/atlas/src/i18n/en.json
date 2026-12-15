@@ -36,6 +36,6 @@
   "tilesFailedDetail": "Where it is missing, the map shows a coarser drawing of the same countries. Reload the page to try again.",
   "addressNoMap": "The atlas has no map for {year}.",
   "addressNoMapDetail": "It opens on the nearest map, that of {year}.",
-  "addressUnreadable": "The link could not be read entirely.",
-  "addressUnreadableDetail": "The map opens on what could be read of it."
+  "addressUnreadable": "The link names no year.",
+  "addressUnreadableDetail": "The atlas opens on its oldest map."
 }

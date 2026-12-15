@@ -1,23 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { firstYearOf, mapAddressOf, readMapAddress } from './mapAddress'
+import { firstYearOf, mapAddressOf, yearOfAddress } from './mapAddress'
 
-// ATLAS-618, s16: the year in the path, the view in the query; no year, the oldest map (the dev, 2026-12-15).
+// ATLAS-618: the year in the path, no view (the dev, 2026-12-15); no year, the oldest map; a year with no map, the
+// nearest.
 
 describe('mapAddress', () => {
   describe('happy path', () => {
-    it('reads the year and the view of an address', () => {
-      expect(readMapAddress('/atlas/1200', '?vue=0.5,-1.25,0.65', '/atlas/')).toEqual({
-        year: 1200,
-        view: { target: [0.5, 0, -1.25], zoom: 0.65 },
-      })
-    })
-
-    it('writes the address it reads back', () => {
-      const address = mapAddressOf('/atlas/', 1200, { target: [0.5, 0, -1.25], zoom: 0.65 })
-      expect(address).toBe('/atlas/1200?vue=0.5,-1.25,0.65')
-      const [path, query] = address.split('?')
-      expect(readMapAddress(path ?? '', `?${query ?? ''}`, '/atlas/').year).toBe(1200)
+    it('reads the year of an address, and writes the address of a year', () => {
+      expect([yearOfAddress('/atlas/1200', '/atlas/'), mapAddressOf('/atlas/', 1200)]).toEqual([
+        1200,
+        '/atlas/1200',
+      ])
     })
 
     it('opens the year named when the atlas has its map', () => {
@@ -36,29 +30,15 @@ describe('mapAddress', () => {
       ['the atlas without its slash', '/atlas'],
       ['the atlas’s page by its file', '/atlas/index.html'],
     ])('reads no year in %s', (_, path) => {
-      expect(readMapAddress(path, '', '/atlas/').year).toBeNull()
+      expect(yearOfAddress(path, '/atlas/')).toBeNull()
     })
 
-    it('reads a year with its slash written, and no view without the key', () => {
-      expect(readMapAddress('/atlas/500/', '?icons=crown', '/atlas/')).toEqual({
-        year: 500,
-        view: null,
-      })
+    it('reads a year with its slash written', () => {
+      expect(yearOfAddress('/atlas/500/', '/atlas/')).toBe(500)
     })
 
-    it('keeps the query’s other keys, and rounds the view to four decimals', () => {
-      expect(
-        mapAddressOf(
-          '/atlas/',
-          1100,
-          { target: [0.123456, 0, -0.00001], zoom: 1 },
-          '?icons=crown&vue=1,1,1'
-        )
-      ).toBe('/atlas/1100?icons=crown&vue=0.1235,0,1')
-    })
-
-    it('writes no view when none is given', () => {
-      expect(mapAddressOf('/atlas/', 1100, null, '?vue=1,1,1')).toBe('/atlas/1100')
+    it('keeps the query as it is', () => {
+      expect(mapAddressOf('/atlas/', 1100, '?icons=crown')).toBe('/atlas/1100?icons=crown')
     })
   })
 
@@ -80,20 +60,10 @@ describe('mapAddress', () => {
     })
 
     it.each([
-      ['a word', '/atlas/carte', ''],
-      ['a path deeper than a year', '/atlas/1200/x', ''],
-    ])('reads %s as a year that cannot be read', (_, path, search) => {
-      expect(readMapAddress(path, search, '/atlas/').year).toBe('unreadable')
-    })
-
-    it.each([
-      ['two numbers', '1,2'],
-      ['a word', '1,a,0.5'],
-      ['an empty part', '1,,0.5'],
-      ['a zoom past one', '1,2,1.5'],
-      ['an infinity', '1,Infinity,0.5'],
-    ])('reads a view of %s as one that cannot be read', (_, view) => {
-      expect(readMapAddress('/atlas/1200', `?vue=${view}`, '/atlas/').view).toBe('unreadable')
+      ['a word', '/atlas/carte'],
+      ['a path deeper than a year', '/atlas/1200/x'],
+    ])('reads %s as a year that cannot be read', (_, path) => {
+      expect(yearOfAddress(path, '/atlas/')).toBe('unreadable')
     })
   })
 
@@ -105,13 +75,7 @@ describe('mapAddress', () => {
 
   describe('edge cases', () => {
     it('reads no year off the atlas’s base', () => {
-      expect(readMapAddress('/sources/1200', '', '/atlas/').year).toBeNull()
-    })
-
-    it('never writes -0', () => {
-      expect(mapAddressOf('/atlas/', 1100, { target: [-0.00001, 0, 0], zoom: 0 })).toBe(
-        '/atlas/1100?vue=0,0,0'
-      )
+      expect(yearOfAddress('/sources/1200', '/atlas/')).toBeNull()
     })
   })
 })

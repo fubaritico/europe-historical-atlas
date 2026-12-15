@@ -1,102 +1,60 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ADDRESS_INTERVAL_MS, keepAddress } from './addressKeeper'
+import { keepAddress } from './addressKeeper'
 
-import type { AddressKeeperDeps } from './addressKeeper'
-import type { MapCameraState } from '../controls/mapCameraStore'
-
-// ATLAS-618, s16 « the address follows the map »: replaced, never pushed.
+// ATLAS-618: the address follows the year shown, replaced, never pushed.
 
 /**
- * A keeper over a page in memory.
- * @param shown - the year on screen
- * @param search - the query at the start
- * @returns the keeper, the address written, the view's setter and the interval's call
+ * A page in memory, at an address.
+ * @param pathname - its path
+ * @param search - its query
+ * @returns the keeper's collaborators and the page
  */
-function kept(shown: number | null = 1200, search = '') {
-  const page = { pathname: '/atlas/', search }
-  let view: MapCameraState = { target: [0.5, 0, -1], zoom: 0.5 }
-  let tick: () => void = () => undefined
+function page(pathname = '/atlas/', search = '') {
+  const at = { pathname, search }
   const replace = vi.fn((address: string) => {
-    const [pathname, query] = address.split('?')
-    page.pathname = pathname ?? ''
-    page.search = query === undefined ? '' : `?${query}`
+    at.pathname = address.split('?')[0] ?? ''
   })
-  const stop = vi.fn()
-  const deps: AddressKeeperDeps = {
-    base: '/atlas/',
-    shownYear: () => shown,
-    view: () => view,
-    address: () => page,
-    replace,
-    every: (call, ms) => {
-      expect(ms).toBe(ADDRESS_INTERVAL_MS)
-      tick = call
-      return stop
-    },
-  }
-  const keeper = keepAddress(deps)
-  return {
-    keeper,
-    page,
-    replace,
-    stop,
-    tick: () => {
-      tick()
-    },
-    move: (next: MapCameraState) => {
-      view = next
-    },
-  }
+  return { deps: { base: '/atlas/', address: () => at, replace }, at, replace }
 }
 
 describe('keepAddress', () => {
   describe('happy path', () => {
-    it('writes the year shown and the view once a year is shown', () => {
-      const { keeper, page } = kept()
-      keeper.sync()
-      expect(page.pathname + page.search).toBe('/atlas/1200?vue=0.5,-1,0.5')
+    it('writes the year shown in the address', () => {
+      const { deps, at } = page()
+      keepAddress(deps, 1200)
+      expect(at.pathname).toBe('/atlas/1200')
     })
   })
 
   describe('variants', () => {
-    it('follows the view at the interval', () => {
-      const { tick, move, page } = kept()
-      move({ target: [1, 0, 2], zoom: 0.8 })
-      tick()
-      expect(page.search).toBe('?vue=1,2,0.8')
+    it('follows a change of map', () => {
+      const { deps, at } = page('/atlas/1200')
+      keepAddress(deps, 1300)
+      expect(at.pathname).toBe('/atlas/1300')
     })
 
-    // Mutation: a keeper writing at every tick would replace the address sixty times a minute for nothing.
-    it('writes nothing while the address already says it', () => {
-      const { keeper, tick, replace } = kept()
-      keeper.sync()
-      tick()
-      tick()
-      expect(replace).toHaveBeenCalledTimes(1)
-    })
-
-    it('keeps the query’s other keys', () => {
-      const { keeper, page } = kept(1200, '?icons=crown')
-      keeper.sync()
-      expect(page.search).toBe('?icons=crown&vue=0.5,-1,0.5')
-    })
-  })
-
-  // L3: N/A — nothing it reads can fail; L4: N/A — no asynchronous work.
-
-  describe('edge cases', () => {
-    it('writes nothing before the first map is shown', () => {
-      const { keeper, tick, replace } = kept(null)
-      keeper.sync()
-      tick()
+    // Mutation: a keeper writing every time would replace an address that already says the year.
+    it('writes nothing when the address already says it', () => {
+      const { deps, replace } = page('/atlas/1200')
+      keepAddress(deps, 1200)
       expect(replace).not.toHaveBeenCalled()
     })
 
-    it('stops its interval when disposed', () => {
-      const { keeper, stop } = kept()
-      keeper.dispose()
-      expect(stop).toHaveBeenCalledTimes(1)
+    it('keeps the query', () => {
+      const { deps, replace } = page('/atlas/', '?icons=crown')
+      keepAddress(deps, 1100)
+      expect(replace).toHaveBeenCalledWith('/atlas/1100?icons=crown')
+    })
+  })
+
+  // L3, L4: N/A — nothing it reads can fail, no asynchronous work.
+
+  describe('edge cases', () => {
+    it('writes nothing before the first map is shown', () => {
+      const { deps, replace } = page()
+      keepAddress(deps, null)
+      expect(replace).not.toHaveBeenCalled()
     })
   })
 })

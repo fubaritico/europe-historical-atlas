@@ -22,12 +22,12 @@ Scenario: sharing what I see
 ## What the address holds
 
 > **Built 2026-12-15 (ATLAS-618), walked by Claude in an automation tab the same evening, not by the dev yet**: the
-> address is `/atlas/<year>?vue=<x>,<z>,<zoom>` — readable, the year in the path, the view in the query (hole A-22 settled
-> by Claude, the dev having said « finis ton travail »); it is replaced, never pushed, at once when a year is shown and every
-> half second for the view (`app/addressKeeper.ts`); `/atlas/1200` reopens 1200, `/atlas/1200?vue=…` its view too; **no
-> year opens the oldest map** (the dev, 2026-12-15: « même si c'est 500, même si c'est la moins finie »). Not built: the
-> share button and « Lien copié », the country in focus. **Online**, `_redirects` answers `/atlas/<year>` with the atlas's
-> page (`packages/site/deploy/assemble.ts`).
+> address carries **the year only**, `/atlas/<year>`, replaced as the year shown changes, never pushed; **no year opens
+> the oldest map** (the dev, 2026-12-15: « même si c'est 500, même si c'est la moins finie »); a year with no map, the
+> nearest. **No view in the address** (the dev, the same evening): a change of map keeps the view, a reload takes it from
+> the tab; keeping parameters in step with what the reader does is not worth it. **The share link is its own ticket**:
+> parameters read once at the arrival, fed to the atlas's store, wiped by the first navigation, never kept in step —
+> the scenarios below wait for it. **Online**, `_redirects` answers `/atlas/<year>` with the atlas's page.
 
 ```gherkin
 Scenario: the address reopens the same map
@@ -58,8 +58,8 @@ Scenario: a damaged address
 
 > **Built 2026-12-15 as a window** (the dev, the same evening: _« la boîte de dialogue avec frame + le message + bouton
 > OK »_ — a first rung that said it in a notice was replaced the same hour): `ui/components/MessageDialog`, the frame
-> « Sceau » over a veil, shown once the atlas is open, « OK » or ‹escape› close it. The texts: « Le lien n’a pas pu être
-> lu entièrement. » and « La carte s’ouvre sur ce qui a pu en être lu. » **The same inside the atlas** (the dev): an
+> « Sceau » over a veil, shown once the atlas is open, « OK » or ‹escape› close it. Today only the year is read: a path
+> that names no year says « Le lien ne nomme pas une année. » and « L’atlas s’ouvre sur sa plus ancienne carte. » **The same inside the atlas** (the dev): an
 > address typed while the atlas is open reloads the page, and the same opening follows. Walked by Claude on 1450 → 1400.
 >
 > **The dev's rule of 2026-11-06**: an error reaches the screen in a dialog, and the console keeps it

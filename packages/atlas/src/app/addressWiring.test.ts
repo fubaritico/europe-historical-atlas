@@ -19,7 +19,6 @@ import type { OpenAddressDeps } from './addressWiring'
 function opening(years: Promise<number[]> = Promise.resolve([500, 1100, 1400])) {
   const deps = {
     base: '/atlas/',
-    controls: { setState: vi.fn() },
     tell: vi.fn(),
     years,
     setYear: vi.fn(),
@@ -47,10 +46,9 @@ afterEach(() => {
 
 describe('openAddress', () => {
   describe('happy path', () => {
-    it('opens the year named, its view on the camera at once', async () => {
+    it('opens the year named', async () => {
       const deps = opening()
-      const year = openAddress(at('/atlas/1100?vue=1,2,0.7'), deps)
-      expect(deps.controls.setState).toHaveBeenCalledWith({ target: [1, 0, 2], zoom: 0.7 })
+      const year = openAddress(at('/atlas/1100'), deps)
       expect([await year, deps.setYear.mock.calls]).toEqual([1100, [[1100]]])
       expect(deps.tell).not.toHaveBeenCalled()
     })
@@ -58,10 +56,9 @@ describe('openAddress', () => {
 
   describe('variants', () => {
     // The dev, 2026-12-15: the button opens the oldest map.
-    it('opens the oldest map when the address names no year, the view kept in the tab', async () => {
+    it('opens the oldest map when the address names no year', async () => {
       const deps = opening()
       expect(await openAddress(at('/atlas/'), deps)).toBe(500)
-      expect(deps.controls.setState).not.toHaveBeenCalled()
     })
   })
 
@@ -70,13 +67,6 @@ describe('openAddress', () => {
       const deps = opening()
       expect(await openAddress(at('/atlas/1450'), deps)).toBe(1400)
       expect(deps.tell).toHaveBeenCalledWith({ kind: 'noMap', asked: 1450, opened: 1400 })
-    })
-
-    it('says an address it cannot read, and opens what it could', async () => {
-      const deps = opening()
-      expect(await openAddress(at('/atlas/1100?vue=x'), deps)).toBe(1100)
-      expect(deps.tell).toHaveBeenCalledWith({ kind: 'unreadable' })
-      expect(deps.controls.setState).not.toHaveBeenCalled()
     })
   })
 
@@ -109,9 +99,7 @@ describe('addressMessage', () => {
 
   it('says an address not read whole', () => {
     const translate = createTranslator(ATLAS_MESSAGES, 'en')
-    expect(addressMessage({ kind: 'unreadable' }, translate).title).toBe(
-      'The link could not be read entirely.'
-    )
+    expect(addressMessage({ kind: 'unreadable' }, translate).title).toBe('The link names no year.')
   })
 })
 
@@ -123,16 +111,11 @@ describe('followAddress', () => {
       const page = {
         location: { pathname: '/atlas/', search: '' },
         history: { state: null, replaceState },
-        setInterval: vi.fn(() => 1),
-        clearInterval: vi.fn(),
       }
-      const stop = followAddress(page, '/atlas/', store, {
-        getState: () => ({ target: [0, 0, 0], zoom: 0 }),
-      })
+      const stop = followAddress(page, '/atlas/', store)
       store.getState().started([500, 1100], 500)
-      expect(replaceState).toHaveBeenCalledWith(null, '', '/atlas/500?vue=0,0,0')
+      expect(replaceState).toHaveBeenCalledWith(null, '', '/atlas/500')
       stop()
-      expect(page.clearInterval).toHaveBeenCalledWith(1)
     })
   })
 
