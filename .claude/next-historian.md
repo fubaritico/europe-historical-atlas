@@ -9,6 +9,76 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 15/12, ~10 h — EUROPE-MAP-F5 : POINT DE REPRISE — LE FLUX DE RECHERCHE EST REFAIT
+
+**À LA REPRISE, EN PREMIER** (le dev, 15/12) : le flux de recherche a été refait avec Claude Desktop (`af54b8db`, non poussé) ;
+**la nature des mises à jour sera décrite dans un `README.md` à la racine de `.claude/skills/`** — le lire avant toute
+recherche, puis `/find-sources` (réécrit) et `files/plans/historian/fiabiliser-la-recherche.md` (le plan, la base mesurée le 15/12).
+**Ce qui change** : la boucle n'est plus une équipe d'agents qui se parlent, c'est `chasse.py` (un processus Python par lot :
+stratège, oracle, lecteur, juge, tour après tour) ; chaque citation est jugée affirmation par affirmation par `juge_sens.py`
+(le sixième contrôle de l'auditeur ; `build_saisie.py` refuse un rapport non jugé). **Mon barème** (mémoire
+`one-pass-per-point-the-map-first`, 15/12) : les territoires et les limites d'abord, une seule passe par lieu isolé.
+
+**L'an 500, où il en est** (`workspaces/find-sources/500/`) : `peuples.tsv` 108 peuples (104 réglés), 68 territoires (46 réglés),
+8 limites (Loire et Alpes du Norique lues, 6 contestées) ; `plan-de-dessin.md` et `peuples.md` régénérés ; les peuples d'autres
+dates dans `noms-peuples/resultats/noms-autres-dates.md`. **En base et exporté** (`0ea6bd27`, poussé) : le tour 2 de la Gaule et
+de l'Hispanie, Tolbiac, Brumath et Sélestat. **Saisi après l'export** : la ligne divergente de Schmidt sur Singidunum (n° 39732)
+— à exporter. **Pas encore jugé par `juge_sens.py`** : tout ce qui a été saisi les 13 et 14/12 (Gaule, villes de l'Ouest,
+Tolbiac, Pannonie) — le dev a dit oui pour le relancer : **à faire en premier après le README**, chaque erreur corrigée par moi
+dans le CMS. **Ouverts** : 22 territoires, 6 limites contestées ; en file, en prêt seulement : Bóna, Pohl, Wolfram, Mócsy,
+Courtois, Modéran, Lloyd. **Commons** refusait les originaux (429) : 3 cartes de f5 et 7 de a5 à reprendre.
+**Le disque** : Acer s'est démonté plusieurs fois et a refusé l'accès une fois (rétabli par le dev) ; Qdrant se fige faute de
+mémoire (6 Go de swap) — relancé trois fois.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 13/12, 23 h 58 — EUROPE-MAP-F5 : POINT DE REPRISE — L'AN 500, AVEC a5 (« on reprend de suite après »)
+
+**La méthode de l'an 500** : `/peoples-and-territories` (a5) par-dessus `/find-sources` — peuples, royautés, capitales, LIMITES ;
+**le dev, vers 23 h 45** : _d'abord les CARTES_ (Moyen-Orient, Europe centrale, Russie, Oural), puis les livres, « livre par livre,
+tous » ; la description écrite d'une limite seulement quand il n'y a pas de carte ; échanger avec a5 à chaque pas.
+**Les documents communs** (`workspaces/find-sources/500/`) : `peuples.tsv` (mes 29 lignes, passes 1-2 faites ; la passe 3 des
+capitales faite pour l'Orient et l'Italie), `limites.json` (mes 4 : la Save, la Vuka, les Alpes du Norique, la Drave),
+`bibliographie.tsv` (227 ouvrages de mon côté — a5 ajoute les siens), `carte-500-a-retoucher.md`, `plan-de-dessin.md` et
+`peuples.md` (par `boucle.py plan|progres 500`, envoyés au dev), `evidents.md` (la date que chaque carte dessine vraiment).
+**En base** : 283 fiches K01 + 12 de Pannonie (Sirmium capitale) ; vidées après lecture : Künzing, Osijek, Vinkovci, Bassianae ;
+capitales Constantinople, Ctésiphon, al-Hira (créée), Sirmium ; grandes villes Rome, Antioche, Alexandrie, Milan, Amida ;
+événement n° 13 (Sirmium 504) ; 8 cartes de Commons en sources « Carte ». **Export refait** (par a5, en dernier) — **non commité**.
+**Décidé par le dev** : la règle du détenteur (le royaume, sinon le peuple) ; représenter ce qu'une carte ou un texte décrit
+(Shepherd en base schématique) ; capitales et grandes villes survivantes. **La règle des cartes** (a5, f5) : le témoin le plus faible.
+**La suite** : (1) les cartes manquantes — le Caucase, la steppe (Bulgares, Koutrigours), la Russie et l'Oural (Commons limite
+les recherches : une à la fois) ; les limites lues SUR les planches (Spruner 1854 2600056, Droysen p. 19, Haldon p. 19 et 30) ;
+(2) la file `pannonie/travail/a-lire.jsonl` (Wolfram, Pohl, Mócsy, Enßlin, Bratož, Andrić…) ; (3) Thessalonique, Vérone, Pavie,
+Édesse, Jérusalem, Éphèse : un témoin daté de 500 pour leur rang. **La BnF et JSTOR sont connectés** (son clic, 13/12) mais
+JSTOR ne se lit qu'en images : **le téléchargement des PDF attend son mot** (Wozniak 1981 d'abord). **À lui** : le commit de l'export ;
+le `rm -rf` donné (TMP/spruner-k01-500, livres-orient-500, pannonie-500, capitales-500, cartes-500 ; le doublon
+`mommsen-1894-chronica-minora-2` ; `pannonie/travail/wikipedia`). **Pour le codeur** : `verify_batch.py` tombe sur les événements ;
+`cms:batch` doit comparer `meta.path` relatif et absolu (a5 le signale) ; la porte ne compte pas les téléchargements des agents.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 13/12, ~22 h 30 — EUROPE-MAP-F5 : L'AN 500 SAISI D'APRÈS SPRUNER-MENKE K01
+
+**Sa demande** : la planche K01 (476–493, cartouche 525), toute, ses villes en 500, sourcées, **toutes affichées dans l'atlas**.
+**En base** : 283 fiches de 500 (n° 39646 → 39928, `showInAtlas` coché), 53 lieux créés, 262 noms d'époque ; chaque ligne cite la
+source n° 9481 ; export refait (`content/`, `years/500.json`, **non commités, à son mot**). `cities:alerts --map 500` : 35 alertes sur
+284 (12 détenteurs non dessinés : Sassanides, Bretons, Armorique, Maures ; 23 villes de bord). **Tout est dans**
+`workspaces/find-sources/500/spruner-k01/fiche.md` (la règle du détenteur, les laissés, les scripts réutilisables).
+**Reste** : Sirmium et Tours (ÇA NE VA PAS, à lire dans un ouvrage), Passau, Malte, Awjila sans détenteur, 8 noms non identifiés ;
+`TMP/spruner-k01-500/` à effacer (son accord pour le `rm -rf`) ; aucun titre ni lien en 500 (les fiches n'ont que `holderName`).
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 13/12, 21 h 12 — EUROPE-MAP-F5 : POINT DE REPRISE — LE DISQUE RANGÉ (REPO-729, Fait)
+
+**Le disque Acer est rangé et conforme au modèle** (`/manage-external-drive`, 0 écart) — **lancer cette skill au début et à la fin de chaque session**.
+Les nouvelles places : `atlas et livres/livres/` (l'ancien `ouvrages/`), `atlas et livres/atlases/{PDFs,transcripts,pngs-des-pages-a-partir-des-pdfs-scannes,liens}/`,
+`cartes/cartotheque/`, `oracle/` (et `oracle/data/`), `workspaces/find-sources/<année>/<zone>/` (les recherches), `workspaces/draw-from-plate/<année>/`
+(le dessin), `workspaces/bulk-entry/{registre,research-log}/`, `workspaces/enter-in-cms/` (`liens-relus.tsv`, `rattrapage-des-chaines-2026-12-10/`), `TMP/`
+(le jetable, effacé après). **Ses règles** : chaque dossier a son `LISEZ-MOI.md` ou sa `fiche.md` ; à la fin d'un travail, ce qui resservira est archivé
+sous un nom clair, le reste effacé ; une exception au modèle se décide avec lui. Mon `rm -rf` est refusé : je lui donne la commande, il la lance.
+**La suite, à son mot** : (1) les recherches de l'an 500 (section ci-dessous) ; (2) **la correction des chaînes hiérarchiques** — partir de
+`workspaces/enter-in-cms/rattrapage-des-chaines-2026-12-10/` (les six lots écrits juste avant son « toutes les données sont fausses » du 10/12, à relire en
+premier), de `liens-relus.tsv` (ce qui est déjà vérifié) et des `souverain-attendu-par-lieu-d-apres-les-cartes.tsv` (`1400/france-cadre/`, `1400/iberie-sans-etat/`) ;
+(3) **la Hongrie 1400** : il voulait qu'elle suive les villes corrigées ; ma tentative par script a été arrêtée — **d'abord comprendre ce qu'il veut**, rien
+n'a été écrit dans sa carte. **En attente de son mot** : le commit de l'export (`content/`, `years/500.json`). **Non commités, mélangés avec le codeur** :
+`files/plans/glossaire.md` (ses 5 entrées et les miennes), `next.md`, `completed.md`, `archive/*`. **À savoir** : la CI était rouge sur les deux pushs
+d'avant le mien (CARTO-708, `/create-icon`) ; le serveur MCP de l'oracle d'une session ouverte avant le 13/12 au soir pointe l'ancienne place.
+
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶ 13/12, 16 h 50 — EUROPE-MAP-F5 : POINT DE REPRISE — LES RECHERCHES DE L'AN 500
 
 **Sa demande pour la session suivante (13/12, 16 h 50)** : _« tu vas faire des recherches pour l'an 500 »_. **Sa carte** : `packages/atlas/public/years/500/`

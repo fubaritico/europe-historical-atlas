@@ -6,7 +6,14 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**De l'historien (10/12, 15 h 40)** : la collecte des cartes (CARTO-696) a donné **1 522 cartes** rangées dans la cartothèque d'Acer, chacune avec sa ligne au **registre des cartes** (`cartotheque/registre-des-cartes.tsv`, son mot) ; Putzger et les cartes de Commons restent à finir — `next-historian.md`. Rien dans le CMS, l'export, `years/` ni le code.
+**▶ L'HISTORIEN (f5), 15/12 ~10 h — le flux de recherche est refait** (`af54b8db` : `chasse.py`, `juge_sens.py`, `/find-sources` réécrit, non poussé) ; à la reprise, lire d'abord le `README.md` à la racine de `.claude/skills/` (la nature des mises à jour), puis `next-historian.md`, section du haut. L'export de 500 (`0ea6bd27`) est poussé. **Pour toi** : `ajouter_commons.py` laisse un fichier vide sur un 429 ; `verify_batch.py` tombe sur les événements ; `cms:batch` devrait comparer `meta.path` relatif et absolu.
+
+**▶ LE CODEUR (europe-map-a5), 14/12 à 18 h 32 — l'étape 2c des tuiles d'image attend l'essai du dev, puis son commit** (plan `files/plans/atlas/image-tiles.md`, « Step 2 » et « Step 2c » ; ATLAS-635, son commentaire du 14/12). **Commité, non poussé** : `8d3c48fa` (la page pose les pays depuis les tuiles, plus de triangles ; un seul stock de 145 tuiles sur la carte graphique) — et avant lui `24e71d0c`, `f07f0096`. **Écrit, vert, NON commité** (l'atlas 2 242 tests, `core` 3 064, lint, types ; revu, tout corrigé) : **le navigateur décode les tuiles** (`createImageBitmap`) et les envoie à la carte graphique (`app/tileUpload`, `copyTextureToTexture`), sans copie dans la page ; **chaque pixel dans ses trois couleurs, l'alpha toujours plein** — sa décision, Safari multipliant la couleur par l'alpha (mesuré sur son Mac, page de test https://claude.ai/artifact/QFCmqa3npu4cWCeeWq9Zuf) : format 2, 4 095 pays par carte, `core/pipeline/imageTiles` ; `pngRgba` déplacé en `bake/pngRead.ts`. Les cinq cartes recuites au format 2 dans `.baked/`. **À la reprise** : lui demander s'il a essayé `pnpm dev` **dans Chrome et dans Safari** (les pays et leurs bandes comme avant, le saut d'année par la liste plus court que les 0,8 s d'avant) ; s'il est content, `/commit` (ATLAS-635 ; prévenir f5 ; le glossaire par lignes, il porte des lignes de l'historien), puis mesurer le saut dans un onglet à part. **Ensuite, à lui de choisir** : les frontières peintes dans les tuiles (les 120 ms qui restent, et la barre peut disparaître) ; l'étape 2b (le code mort des triangles dans `core` et la construction : `fillTileCut`, `bakedTileFills`, `bakedTileBands`, `fills.tiles.bin`, `bands.bin`, les phases « cut » du worker) ; ne pousser qu'avec son mot (la première construction de la CI repeint tout, ~10 min). **Attendent sa décision (REPO-731)** : où garder la réserve (Cloudflare R2, mon avis) ; une réserve abîmée. **Dettes d'outils des historiens, à moi** : `ajouter_commons.py` (fichier vide sur un 429), `verify_batch.py` sur `events`, `cms:batch` et `meta.path`. Toujours ouverts d'avant : CMS-711, REPO-713, ARCH-003 de CARTO-730, `stash@{0}`, EHA-704. **Le dossier `packages/atlas/public/trial/`** (16 Mo, ignoré) reste : le `rm -rf` m'est refusé, à lui de taper `!rm -rf packages/atlas/public/trial`.
+
+**Le 11/12 à ~20 h 30, cette session a pris le rôle d'historien (europe-map-33)** à sa demande : **les marches de l'ouest du Saint-Empire 1400 sont lues (5 lots audités PASS) et corrigées dans le CMS à 22 h 55** ; son point de reprise est **`.claude/next-historian.md`, section du haut** ; f5 tient le reste de la revue (est, nord, Italie, Frise, Gênes). **Pour le codeur** : l'engrenage de {Images} est un tracé vectoriel `ui/icons/gear.svg` (il le refera sous Illustrator, le fichier se remplace tel quel) ; la skill `/create-icon` range la méthode ; **le script `saisie_liens.py` de f5 liait un titre de roi à l'Empire pour Vénissieux : une garde est dans la copie de 33** ; `rattrapage.py` `title_for()` (le titre le plus récent d'une personne, sans le territoire) reste à corriger.
+**Des historiens (11/12, 1 h 55)** : l'Europe 1400 se dessine sur UNE planche (Poole 7, `europe-map-33`) ; l'Ibérie de f5 : 975 lieux d'accord sur 1 035, 0 désaccord, les 74 lieux sans détenteur ou sans État saisis ; **la France 1400 saisie** (contour v4 et cadre de f5, 774 lieux sur 780 sous la France) ; **la suite décidée par le dev : les cas fragiles de la France, puis la revue du Saint-Empire 1400** (frontières d'abord) — tout est dans `next-historian.md`. **L'export du 11/12 est commité et poussé** (`98d33e8d`, poussé le 13/12 par le codeur à son mot). **Le 11/12 à 20 h, f5 a fait trois passes de la revue du Saint-Empire 1400** (106 fiches remises sur leur titre, ~75 liens de titres, sous l'Empire 3 732 → 4 170) : son point de reprise est `next-historian.md`. **CMS-701 fait par f5 en codeur** (`2d96b8d6`, poussé le 13/12 : une source peut être une carte ; migration appliquée). **Pour le codeur** : `rattrapage.py` `title_for()` prend le dernier titre d'une personne sans regarder le territoire.
+
+**Des historiens (13/12, 16 h 50, f5)** : la cartothèque rerangée (`<siècle>/<pays>/`) et chaque carte une source « Carte » ; `citation` écrite sur toutes les sources (CMS-711) ; Bourges en 500 saisi ; l'export refait (**`content/` non commité**, `years/500.json` nouveau) ; la carte `500-test` renommée `500` et dans `years/index.json` ; la revue du Saint-Empire 1400 enfin exportée. **Pour le codeur** : la recherche avant création d'une source par `meta.path`, à défaut `url` (sinon doublons) ; plus `audit_lot.py` (rapports `links`), la nature « tribut »/« gage », les doublons de titres 2662/2742, 2665/2745. La suite de f5 : les recherches de l'an 500 — `next-historian.md`.
 
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
@@ -96,7 +103,7 @@ Cartographe (port 5199, une copie de la carte), **à l'endroit exact où il me m
 `references/journal.md`, local. **Un seul agent par carte** : une carte s'enregistre seule deux secondes après chaque geste.
 
 **À lui, en attente** : son icône `error.svg` à la place de la mienne ; plus tard : CARTO-365 ; **à arbitrer** : le suzerain du royaume d'Arles
-et les lectures divergentes de l'historien (`/Volumes/Acer/atlas-historien/1100/toutes-zones/resultats/questions.md`).
+et les lectures divergentes de l'historien (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/questions.md`).
 
 **Décidé par lui, à garder en tête** : l'importance qui ordonne la carte est **politique**, et au Moyen Âge le religieux en est
 (_« le religieux et la politique, c'est la même chose »_) ; le Saint-Empire **n'a pas de capitale** ; le zoom est **un défilement à
@@ -158,33 +165,7 @@ ouverts — les ports bougent (REPO-383).
 
 ## ▶ P4, LE CARTOGRAPHE — les cinq étapes
 
-> **À relire à chaque ouverture de session** — demande du dev, 27/09 : _« ça c'était clair, et tu me le
-> réponds à chaque prochaine session, parce qu'avec ça je comprends bien et je me souviens bien. »_
-> L'ordre est dicté par les dépendances, pas par une préférence.
-
-|          | c'est quoi                                                                                                                                                                                                             | ça livre quoi                                                                          | on sait que ça marche comment                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **1** ✅ | Les **types** des trois fichiers + trois **lecteurs** écrits à la main, dans `packages/core/src/data/` à côté de `heightmap.ts` et `landMask.ts`, derrière `assetError.ts`. Plus l'**adaptateur** vers `RegionPayload` | **L'atlas lit une année écrite à la main et l'affiche.** Zéro ligne de `src/` modifiée | on écrit un dossier `1100/` à la main, `pnpm dev`, la carte s'affiche                                               |
-| **2** ✅ | Le **modèle de document** : les ancres une fois, les anneaux en index, et les opérations — poser, déplacer, supprimer, **dupliquer un tracé**, fermer un anneau. Plus la **dérivation des frontières**                 | Un document qu'on manipule dans des tests, sans écran                                  | un aller-retour sauvegarde/chargement **conserve le partage** : on bouge une ancre après, les deux contours suivent |
-| **3** ✅ | L'**historique** : un instantané par geste, plus la ligne que `{History}` lit et les **jalons**                                                                                                                        | `ctrl+z`, et cliquer un rang                                                           | même piège : restaurer doit restaurer le **partage**, pas les coordonnées                                           |
-| **4** ✅ | Le **canevas 2D**, coupé en deux : l'**arithmétique** (hit-test, marquise, élastique, écran↔monde) qui est pure, et le **dessin**, une coquille sans logique                                                           | On dessine à l'écran                                                                   | l'arithmétique se teste avec des littéraux — et c'est cette coupe qui la rend testable du tout                      |
-| **5** ◀  | Le **chrome** : `{Polities}` en arbre, les formulaires, `{Overrides}`, les trois marques d'année dérivée                                                                                                               | L'application                                                                          | les valeurs viennent de `files/plans/cartographer/design/chrome.css`, jamais son markup                             |
-
-Les étapes **4 et 5 ont créé `packages/cartographer/`** — une application, comme la taxonomie du dev
-dans `architecture.md` : Payload est une app, l'atlas est une app, `core` est une ressource.
-
-**Comment** : chaque étape se vérifie et **se commite seule**, pas d'accumulation. `core` reste sans
-three.js et sans DOM, donc les étapes 1, 2 et 3 sont **entièrement pures**. Chaque garde se teste **en la
-cassant exprès**. Gate à chaque fois : `pnpm type-check && pnpm lint && pnpm test`, puis `/review`, puis
-`/commit`.
-
-**La vulnérabilité bloquante est fermée** (27/09, étape 2). Une seule invariante y suffit : **le tableau
-d'ancres ne perd jamais rien pendant l'édition.** Donc `removePolity` retire une _revendication_, jamais un
-point — les ancres de côte d'un pays sont aussi celles de son voisin. Ce qui n'est plus référencé disparaît
-à l'enregistrement, par une seule renumération. Vérifié en la cassant : 3 tests tombent.
-
-> Le design system branché, la skill à ouvrir avant de coder et les trois décisions de l'étape 4 sont dans
-> `rules/cartographer.md` depuis le 21/10 — chargé dès qu'un fichier du Cartographe est touché.
+Fait (les cinq étapes), sa table est dans `archive/next-history.md` (déplacée le 11/12, verbatim).
 
 ## Comment répondre, dans ce projet
 
