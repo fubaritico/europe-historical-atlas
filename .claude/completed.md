@@ -2,24 +2,23 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-14 → 15 (0 h 05 → 3 h 55, 15 h 47 → 20 h 29, 2 h 08 → 3 h 08) — l'historien europe-map-f5 : l'an 500 lu et saisi, la chasse aux noms, puis le flux de recherche refait
+### 2026-12-15 (16 h 39 → 18 h 39) — europe-map-bf, codeur : les plaques de près corrigées et en ligne, l'adresse par année, la fenêtre avec OK
 
-Plages partagées avec le codeur a5 ; le dev présent la nuit, à distance le soir du 14/12. Détail : `next-historian.md`, section du haut.
+Le dev présent. Plage de 2 h, dans le chantier des performances (ATLAS-635, ATLAS-598, ATLAS-618).
 
-- **Saisi et exporté** (`0ea6bd27`, poussé par a5 à son mot) : 27 opérations de 500 (le tour 2 de a5 et Tolbiac) — Arles et Marseille burgondes, Lyon capitale, Brumath et Sélestat sous les Alamans ; plus tard Singidunum garde l'Empire avec la ligne divergente de Schmidt.
-- **Lu, tout AUDIT PASS** : Tolbiac (van de Vyver, Lot, Daly, Wood : la victoire décisive vers 506) ; Wozniak, Curta 2006 et 2001, Croke, Stein ; Jordanès, Procope I-VIII et Zeuss pour la chasse aux noms (le registre `500/peuples.tsv` de 47 à 108 peuples) ; les limites de Gaule et du Danube (les Alpes du Norique lues) ; les îles Britanniques et le Maghreb.
-- **Rangés** : 14 cartes de Commons (puis Commons en 429) ; 13 livres (JSTOR par la BnF, Persée, archive.org), l'oracle réindexé deux fois ; Qdrant figé trois fois (6 Go de swap), relancé.
-- **`af54b8db`** (à sa demande) : le flux de recherche refait avec Claude Desktop — `chasse.py` (la boucle Python), `juge_sens.py`, `/find-sources` réécrit, `/peoples-and-territories`.
-- **Mes fautes** : six lectures sur Belgrade pendant que 22 territoires restaient ouverts (_« faut pas faire une fixette sur Belgrade »_ — mémoire `one-pass-per-point-the-map-first`) ; une conclusion sur Singidunum annoncée avant le dernier compte rendu, corrigée ; Persée renvoyé au dev alors qu'un clic de ma part suffisait ; des citations coupées « ... » d'abord acceptées par l'auditeur ; des doublons dans le registre (corrigés).
+- **`41fcb700`** (poussé, CI verte, **en ligne**, vu par lui sur le site construit) : chaque tuile à l'étage que sa distance demande, un pixel de tuile au plus par pixel d'écran, 80 au plus — une vue inclinée en demandait 240 pour 40 places. `ef3bb294`, `6aea693b`, `3c0d1bf2` poussés avec.
+- **`32437860`** : « Générer la texture » — le ménage des `.part` descend dans les dossiers des tuiles, les messages disent ce qui reste, le focus sur l'échec ; son scénario écrit dans `s19`.
+- **`e8920951`, `405f71e2`** : `/atlas/1200` ouvre 1200 ; sans année, la plus ancienne (sa décision) ; une année sans carte, la plus proche, la plus ancienne à égalité, dite dans **`MessageDialog`** (cadre « Sceau », OK — sa décision) ; les fichiers de l'année démarrent avec le relief ; `_redirects` en ligne. **Pas de vue dans l'adresse** (sa décision) : le partage est **ATLAS-734**.
+- **Mes fautes** : revenu vers lui avec une table de revue et des « je commite ? » au lieu de finir ; **repris le travail après qu'il a appuyé sur ‹échap›** ; un `?vue=` écrit sans qu'il l'ait voulu.
 
-### 2026-12-14 → 15 (18 h 35 → 20 h 29, 2 h 08 → 3 h 08, 9 h 55 → 10 h 05) — europe-map-a5, codeur : les tuiles d'image en ligne, et les bandes qui tachaient les pays
+### 2026-12-15 (9 h 55 → 16 h 36) — europe-map-bf, codeur : les outils des historiens, le changement de date allégé, le ménage des tuiles — un défaut de près vu par le dev, rien poussé
 
-Le chantier continue ; le dev présent, puis à distance.
+Le dev présent, puis à distance une à deux heures. Plage de 6 h 41. Détail sur ATLAS-635, ATLAS-394 et REPO-733.
 
-- **Son constat** (Chrome) : la Prusse teutonique grise et tachetée, la France marbrée. Le défaut datait de l'étape 2, pas du décodage : les tuiles relues octet par octet sur la carte graphique sont celles des fichiers, et la bande coupée sur la carte graphique rend la carte du site.
-- **`b9ef353b`** (ATLAS-635) : les distances jusqu'à la bande la plus large (20 km, pas 12) ; au niveau le plus éloigné, un vassal porte la bande du souverain. Format 3, cinq cartes repeintes ; un miroir de la bande sur le processeur, tenu contre celui des triangles. **`9dd72971`** : le décodage par le navigateur, commité sur son essai.
-- **Poussé à son mot, f5 d'accord** (son export de 500 avec). La CI tombait : `fills.tiles.bin` ne se compresse pas pareil sous Linux ; le test garde une empreinte par fichier et décompresse chaque morceau (`54f2fe24`, `e79fad47`, REPO-731). **En ligne depuis le 15/12**, vérifié sur 1400.
-- **`0c36929f`** à sa demande : les cinq fichiers de l'installeur juge-sens. Non poussé.
-- **Mes fautes** : revenu vers lui en plein chantier, avec des numéros d'étapes qu'il ne pouvait pas suivre (mémoire `come-back-only-when-finished`) ; une hypothèse sur Safari avancée avant d'avoir mesuré ; un `cd`.
+- **`cfa5ac14`** (poussé, rattaché à REPO-733 par un commentaire) : `ajouter_commons.py` n'écrit plus un fichier vide sur un 429 ; `verify_batch.py` passe sur les événements ; `cms:batch` refuse un `meta.path` relatif (`batch/sourceAddress.ts`, ma décision, le dev à distance).
+- **`ef3bb294`** : les sommets des tribus partagés (1400 : 2,07 M → 350 551), `year.ready.bin` version 6 (3,3 → 1,9 Mo) ; la médiane des noms par sélection (`core/utils/median`). 1400 sans rien de prêt 1,56 s en ligne → 0,62 s sur une construction locale.
+- **`6aea693b`** : le code des triangles des pays retiré (84 fichiers, −5 952 lignes, `BAKE_VERSION` 2) ; **`3c0d1bf2`** : « Failed to fetch » dit « n'ont pas pu être chargées » (ATLAS-394). Les trois **non poussés**.
+- **KO vu par le dev à 16 h 30** : de près, les tuiles fines ne couvrent pas toute la vue (l'étage grossier par plaques, différentes à chaque fois) — d'avant aujourd'hui, de l'étape 2 ; piste lue dans le code, non mesurée (`known-issues/atlas.md`).
+- **Mes fautes** : arrêté mon serveur du port 4790 sous sa page (il a cru à un défaut de 1300) ; comparé les images à la vue d'ensemble seulement ; proposé de pousser avant qu'il ait vu ; deux `cd` ; deux variables non découpées par zsh (un commit incomplet, complété).
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
