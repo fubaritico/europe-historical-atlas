@@ -1,6 +1,10 @@
-"""Tests of ajouter_commons.py: the pure parts (the name, the stem, the licence). Run: `outils/py ajouter_commons.test.py`."""
+"""Tests of ajouter_commons.py: the pure parts (the name, the stem, the licence) and the download. Run: `outils/py ajouter_commons.test.py`."""
+import contextlib
+import io
 import os
+import shutil
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +50,43 @@ class UnmanagedErrors(unittest.TestCase):
 
     def test_missing_metadata_is_empty_text(self):
         self.assertEqual(A.plain(None), "")
+
+
+class Download(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.dest = os.path.join(self.dir, "carte.jpg")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def test_the_bytes_are_written_once_arrived(self):
+        self.assertTrue(A.download(lambda: b"img", self.dest))
+        self.assertEqual(open(self.dest, "rb").read(), b"img")
+
+    def test_a_refused_download_leaves_no_file(self):
+        def refused():
+            raise OSError("429")
+        with self.assertRaises(OSError):
+            A.download(refused, self.dest)
+        self.assertFalse(os.path.exists(self.dest))
+        self.assertFalse(os.path.exists(self.dest + ".part"))
+
+    def test_a_file_already_there_is_kept(self):
+        open(self.dest, "wb").write(b"old")
+        self.assertFalse(A.download(lambda: b"new", self.dest))
+        self.assertEqual(open(self.dest, "rb").read(), b"old")
+
+    def test_an_empty_file_left_behind_is_fetched_again(self):
+        open(self.dest, "wb").close()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(A.download(lambda: b"img", self.dest))
+        self.assertEqual(open(self.dest, "rb").read(), b"img")
+
+    def test_an_empty_answer_is_refused_and_writes_nothing(self):
+        with self.assertRaises(RuntimeError):
+            A.download(lambda: b"", self.dest)
+        self.assertFalse(os.path.exists(self.dest))
 
 
 class EdgeCases(unittest.TestCase):
