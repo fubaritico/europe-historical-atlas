@@ -5389,18 +5389,6 @@
       "showName": false
     },
     {
-      "id": "nouvelle-marche",
-      "name": "Nouvelle Marche",
-      "rank": "march",
-      "status": "country",
-      "suzerain": "royaume-de-germanie",
-      "existsFrom": null,
-      "existsTo": null,
-      "colour": "#d16034",
-      "wikidata": "Q819411",
-      "territory": 1503
-    },
-    {
       "id": "comte-de-tyrol",
       "name": "comté de Tyrol",
       "forceShortName": true,
@@ -9534,17 +9522,16 @@
       "territory": 1827
     },
     {
-      "id": "seigneurie-du-zab",
-      "name": "seigneurie du Zab",
-      "forceShortName": true,
-      "rank": "lordship",
+      "id": "sames",
+      "name": "Sames",
+      "rank": "tribe",
       "status": "country",
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c7a26b",
-      "wikidata": null,
-      "territory": 1828
+      "colour": "#b8a98a",
+      "wikidata": "Q48199",
+      "territory": 1830
     },
     {
       "id": "soueid",
@@ -9557,18 +9544,6 @@
       "colour": "#c9b27a",
       "wikidata": null,
       "territory": 1829
-    },
-    {
-      "id": "sames",
-      "name": "Sames",
-      "rank": "tribe",
-      "status": "country",
-      "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
-      "colour": "#b8a98a",
-      "wikidata": "Q48199",
-      "territory": 1830
     },
     {
       "id": "selkoupes",
@@ -9591,6 +9566,42 @@
       "existsTo": null,
       "colour": "#c4b087",
       "wikidata": null
+    },
+    {
+      "id": "seigneurie-du-zab",
+      "name": "seigneurie du Zab",
+      "forceShortName": true,
+      "rank": "lordship",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#c7a26b",
+      "wikidata": null,
+      "territory": 1828
+    },
+    {
+      "id": "roman-catholic-archdiocese-of-tarragona",
+      "name": "Roman Catholic Archdiocese of Tarragona",
+      "rank": "episcopal_lordship",
+      "status": null,
+      "suzerain": "comte-de-barcelone",
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": null,
+      "wikidata": "Q1365705"
+    },
+    {
+      "id": "seigneurie-de-torregrossa-montsuar",
+      "name": "seigneurie de Torregrossa (Montsuar)",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": "comte-de-barcelone",
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": null,
+      "wikidata": "Q1765412",
+      "territory": 1878
     }
   ]
 }
