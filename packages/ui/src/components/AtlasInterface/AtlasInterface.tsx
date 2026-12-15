@@ -4,6 +4,7 @@ import { AnchorLink } from '../AnchorLink'
 import { CenturySelector } from '../CenturySelector'
 import { LoadingBar } from '../LoadingBar'
 import { LoadingScreen } from '../LoadingScreen'
+import { MessageDialog } from '../MessageDialog'
 import { SiteNav } from '../SiteNav'
 
 import type { InterfaceSide } from '../../state/atlasStore'
@@ -23,6 +24,7 @@ export interface AtlasInterfaceProps {
  * below, pushing the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
  * 2026-11-29: « au milieu, dans un cartouche »). **The top row** holds the site's bar, centred (ATLAS-614, the dev,
  * 2026-12-01), on the page « Atlas »; its menu, folded, with a veil over the map (the dev, 2026-12-02). The button bar comes with ATLAS-521.
+ * **A message of the map** (ATLAS-618) opens in a window over a veil once the atlas is open (`MessageDialog`).
  * **The loading screen** (ATLAS-523) lies over all of it until the first map is laid — and all of it is `inert` meanwhile
  * (review A11Y-001): a key or a screen reader never reaches a control the screen hides.
  *
@@ -49,6 +51,7 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
         <CenturySelector side={side} place="bottom" />
       </div>
       <LoadingScreen side={side} />
+      <MessageDialog side={side} />
     </div>
   )
 }

@@ -21,7 +21,7 @@ import { withEarlyFiles } from './earlyFiles'
 import { loadContent } from './mapContent'
 import { createNameCache } from './nameCache'
 import { rebuildYearNames } from './stages/names'
-import { rebuildPolitical } from './stages/political'
+import { centuryOf, rebuildPolitical } from './stages/political'
 import { prepareAside, startAhead } from './stages/prepareAside'
 import { loadRivers } from './stages/rivers'
 import { startup } from './stages/startup'
@@ -35,9 +35,11 @@ import type { MapCompute, ProgressReport } from '@europe-historical-atlas/core/p
 export interface MapPipeline {
   /**
    * Bring the map up: the terrain first, then the same map with its countries.
+   * @param firstYear - the year to open, known once the address and the manifest are read (ATLAS-618): its files are
+   *   started the moment it is, beside the relief. Absent, the year the tunables hold, known at once
    * @returns once the year is on screen
    */
-  start: () => Promise<void>
+  start: (firstYear?: Promise<number>) => Promise<void>
   /**
    * Re-bake the terrain texture and hang it on the relief.
    * @param onProgress - where to announce the bake, when a caller is showing a panel
@@ -171,12 +173,17 @@ export function createMapPipeline(deps: MapPipelineDeps): MapPipeline {
   installComputes(context)
 
   return {
-    async start(): Promise<void> {
+    async start(firstYear?: Promise<number>): Promise<void> {
       // The rivers and the events load on their own, beside the startup; the startup waits for the events before the
       // loading screen goes, the rivers never.
       loadRivers(context)
       const content = loadContent(context, context.assets.content)
-      await startup(context, content).catch((error: unknown) => {
+      // The year's files started the moment the year is known, beside the relief — not once the relief is laid.
+      const opening = (firstYear ?? Promise.resolve(centuryOf(context))).then((year) => {
+        if (!context.isDisposed()) context.startYearFiles(year)
+        return year
+      })
+      await startup(context, content, opening).catch((error: unknown) => {
         // Told as the relief, the loading screen kept under the message — true of a relief that failed; since the loading screen stays
         // until the whole map (ATLAS-333), an unexpected throw after the relief is told the same way, wrongly. The error
         // screen of ATLAS-394 replaces this (rules/error-handling.md, « a whole map or an error screen »).

@@ -65,7 +65,7 @@ packages/
 │   │                   #   files/plans/atlas/site-routing.md § 4b). A resource: React + zustand; NO three.js, no app (lint)
 │   ├── vitest.config.ts    # jsdom + the React plugin
 │   └── src/            # exports: ./components/*, ./hooks/*, ./state/*, ./styles/sheets
-│       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, SiteNav, SiteName, SiteNetworks;
+│       ├── components/ # AtlasInterface, AtlasLogo, CenturySelector, Frame, LoadingBar, LocaleProvider, MessageDialog, SiteNav, SiteName, SiteNetworks;
 │       │               #   the site's pages' pieces (ATLAS-616): PageLayout (every page: its TitleBand, its column),
 │       │               #   AtlasText (a text's markup read by core/i18n/richText, what is forbidden refused), Separator,
 │       │               #   TitleBand, SectionHeading, Kbd, ButtonLink, MapLegend (the map's own signs), FramedImage, SiteFooter

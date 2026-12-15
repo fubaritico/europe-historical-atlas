@@ -6,18 +6,22 @@ import { fileURLToPath } from 'node:url'
 /**
  * The site's deploy folder, assembled from two builds (ATLAS-615, `files/plans/atlas/site-routing.md` § 2b and step 3):
  * the site's pages at the root (React Router, pre-rendered), the atlas under `/atlas/` (its own Vite build, its base
- * `/atlas/`), and `_headers`, which Netlify reads at the root only.
+ * `/atlas/`), and `_headers` and `_redirects`, which Netlify reads at the root only.
  *
- * **No `_redirects`**: every route of the site is pre-rendered, so every page is a file, and a path no file answers is
- * a real 404 — never the site's shell sent with a 200 in place of a missing year or script, which the atlas would read
- * as a broken file instead of an absent one. A route the browser draws alone (`/atlas/:year`, ATLAS-618) brings its own
- * rewrite with it.
+ * **One rewrite, and one only**: every route of the site is pre-rendered, so every page is a file, and a path no file
+ * answers is a real 404 — never the site's shell sent with a 200 in place of a missing year or script, which the atlas
+ * would read as a broken file instead of an absent one. The map's address is the exception (ATLAS-618): `/atlas/1200`
+ * is the atlas's page, which reads its year from the address — a single segment under `/atlas`, and only where no file
+ * answers (a rule without `!` never shadows a file), so a missing file deeper down stays a 404.
  *
  * Run after `pnpm build`, by the CI and by hand: `pnpm assemble:site`.
  */
 
 /** Where the atlas is served on the site — the base of its build (`packages/atlas/vite.config.ts`). */
 export const ATLAS_PATH = '/atlas'
+
+/** The deploy folder's `_redirects`: the map's address, `/atlas/<year>`, answered by the atlas's page (ATLAS-618). */
+export const REDIRECTS = `${ATLAS_PATH}/:year  ${ATLAS_PATH}/index.html  200\n`
 
 /**
  * Whether a file of the atlas's build is a map's reference images — `<maps>/<map>/images.json` or a file under
@@ -210,7 +214,7 @@ export function defaultPaths(root: string): AssemblyPaths {
 /**
  * Assembles the deploy folder: emptied first, as Vite empties its own output; the site's build at its root, the
  * atlas's under `/atlas` — without the reference images a map keeps beside its files (`isReferenceImageFile`) —
- * every HTML page given its own policy (`withPagePolicy`), `_headers` written. **A build missing is refused**: a site
+ * every HTML page given its own policy (`withPagePolicy`), `_headers` and `_redirects` written. **A build missing is refused**: a site
  * without its map, or a map without its site, is never deployed.
  * @param paths - the two builds, the atlas's rules and the folder to write
  * @param paths.siteBuild
@@ -242,6 +246,7 @@ export function assemble({ siteBuild, atlasBuild, atlasHeaders, out }: AssemblyP
     writeFileSync(path, withPagePolicy(readFileSync(path, 'utf8')))
   }
   writeFileSync(join(out, '_headers'), headersFile(readFileSync(atlasHeaders, 'utf8')))
+  writeFileSync(join(out, '_redirects'), REDIRECTS)
   return pages.length
 }
 

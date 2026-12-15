@@ -25,7 +25,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `errorTitle`, `errorBody` — what a page that failed to render says in its place.
  * - the pages of sources (ATLAS-678): `sourcesIntro`, `sourcesDatesTitle`, `sourcesDatesNote` — the page of the dates;
  *   `sourcesCounters` (`cities`, `proofs`, `deductions`, `sources`), `sourcesDateUnderWay` (`cities`),
- *   `sourcesDateToCome` — a date's line; `sourcesYearTitle`, `sourcesYearTab` (`year`), `sourcesAllDates` — a year's
+ *   `sourcesDateToCome` — a date's line; `sourcesYearTitle`, `sourcesYearTab` (`year`), `sourcesAllDates`, `sourcesSeeMap` (`year`) — a year's
  *   page; `sourcesSovereignsTitle`, `sourcesUnplacedTitle`, `sourcesUnplacedNote`, `sourcesNoHolderTitle`,
  *   `sourcesNoHolderNote`, `sourcesCityCount` (`cities`) — the year's tree; `sourcesWorksTitle`, `sourcesWorksNote`,
  *   `sourcesWorkProves` (`cities`) — its works; `sourcesContradictionsTitle`, `sourcesContradictions` (`count`);

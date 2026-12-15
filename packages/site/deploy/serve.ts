@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
  * The deploy folder served on this machine as the host serves it online (ATLAS-523, the dev, 2026-12-03: « je veux le
  * site comme s'il était en ligne »): what the site relies on of Netlify and nothing else — its pretty URLs, the rules of
  * `_headers` (the domain's Content-Security-Policy among them; each page's own policy travels in its HTML, so an
- * inline script a page does not allow fails here as it would online) and real 404s. Not a host: no compression, no
+ * inline script a page does not allow fails here as it would online), the rewrites of `_redirects` (a path no file
+ * answers, sent the page a rule names — the map's address, ATLAS-618) and real 404s. Not a host: no compression, no
  * redirect, no cache of its own.
  *
  * Run after `pnpm assemble:site`, by `pnpm preview:site`, which builds and assembles first.
@@ -22,6 +23,14 @@ export interface HeaderRule {
   readonly pattern: string
   /** The headers, name and value, in their order. */
   readonly headers: readonly (readonly [string, string])[]
+}
+
+/** One rewrite of `_redirects`: a path, `:name` standing for one segment, answered by a file with a 200. */
+export interface RewriteRule {
+  /** The path, as written: `/atlas/:year`. */
+  readonly from: string
+  /** The file that answers it: `/atlas/index.html`. */
+  readonly to: string
 }
 
 /** The content types of the files the site serves. */
@@ -92,6 +101,40 @@ export function headersFor(rules: readonly HeaderRule[], path: string): Map<stri
 }
 
 /**
+ * Read the rewrites of `_redirects`: `from to 200` a line; comments, blank lines and any other status aside — the site
+ * writes no redirect.
+ * @param text - the file
+ * @returns its rewrites, in their order
+ */
+export function readRewrites(text: string): RewriteRule[] {
+  return text.split('\n').flatMap((line): RewriteRule[] => {
+    const [from, to, status] = line.trim().split(/\s+/)
+    return from?.startsWith('/') === true && to !== undefined && status === '200'
+      ? [{ from, to }]
+      : []
+  })
+}
+
+/**
+ * The file a rewrite sends a path to, as Netlify reads its placeholders: `:name` is one segment, nothing deeper.
+ * @param rules - the rewrites
+ * @param path - the path asked
+ * @returns the rule's file, or `null` when none covers the path
+ */
+export function rewriteFor(rules: readonly RewriteRule[], path: string): string | null {
+  const asked = path.replace(/\/$/, '').split('/')
+  for (const rule of rules) {
+    const pattern = rule.from.split('/')
+    if (
+      pattern.length === asked.length &&
+      pattern.every((part, i) => (part.startsWith(':') ? asked[i] !== '' : part === asked[i]))
+    )
+      return rule.to
+  }
+  return null
+}
+
+/**
  * The file a path is answered with, as Netlify's pretty URLs find it: the file itself, else the folder's `index.html`,
  * else the path with `.html`. Never a file outside the folder.
  * @param root - the deploy folder
@@ -118,12 +161,19 @@ export function fileFor(root: string, path: string): string | null {
 export function serve(root: string, port: number) {
   const headersFile = join(root, '_headers')
   const rules = existsSync(headersFile) ? readHeaderRules(readFileSync(headersFile, 'utf8')) : []
+  const redirectsFile = join(root, '_redirects')
+  const rewrites = existsSync(redirectsFile)
+    ? readRewrites(readFileSync(redirectsFile, 'utf8'))
+    : []
   return createServer((request, response) => {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname
     for (const [name, value] of headersFor(rules, path)) response.setHeader(name, value)
     let file: string | null
     try {
+      // A file first; a rewrite only where none answers, as Netlify does without `!`.
       file = fileFor(root, path)
+      const rewritten = file === null ? rewriteFor(rewrites, path) : null
+      if (rewritten !== null) file = fileFor(root, rewritten)
     } catch (error) {
       // A path whose escapes cannot be decoded (`/%`): refused and said, never a crash of the server (review SEC-001).
       console.warn(`[Site] a path that cannot be read: ${path}`, error)

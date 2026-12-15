@@ -42,6 +42,14 @@ export interface MapLoading {
  */
 export type LoadingPicture = InterstitialPicture
 
+/** A message the map has for the reader, said in a window with « OK » (ATLAS-618, the dev, 2026-12-15). */
+export interface AtlasMessage {
+  /** The window's title: what happened. */
+  readonly title: string
+  /** What the reader has instead. */
+  readonly text: string
+}
+
 /** What the map and the interface share. */
 export interface AtlasState {
   /** The years that have a map, in their order — written by the map once it has started; empty until then. */
@@ -76,6 +84,11 @@ export interface AtlasState {
    * with the pictures; `null` when the page composed none, and the screen composes it.
    */
   readonly firstHero: HeroComposition | null
+  /**
+   * The message the map has for the reader — written by the map, shown by the interface once the atlas is open, `null`
+   * once read or when there is none.
+   */
+  readonly message: AtlasMessage | null
 }
 
 /** What may be done to it, each by its owner. */
@@ -122,10 +135,35 @@ export interface AtlasActions {
    * @param first - the first hero the page composed; `null` when it composed none
    */
   picturesDrawn: (pictures: readonly LoadingPicture[], first: HeroComposition | null) => void
+  /**
+   * Say something to the reader (written by the map): a newer message replaces one not read yet.
+   * @param message - its title and its text
+   */
+  say: (message: AtlasMessage) => void
+  /** The message is read: the reader pressed « OK » (written by the interface). */
+  messageRead: () => void
 }
 
 /** The store's whole state: the facts and their actions. */
 export type AtlasStoreState = AtlasState & AtlasActions
+
+/**
+ * The message's two actions: said by the map, read by the reader.
+ * @param set - the store's setter
+ * @returns the actions
+ */
+function messageActions(
+  set: (partial: Pick<AtlasState, 'message'>) => void
+): Pick<AtlasActions, 'say' | 'messageRead'> {
+  return {
+    say: (message): void => {
+      set({ message })
+    },
+    messageRead: (): void => {
+      set({ message: null })
+    },
+  }
+}
 
 /**
  * Create the atlas's store — one per page, made at the composition root and handed to both sides.
@@ -142,6 +180,8 @@ export function createAtlasStore() {
       opening: true,
       pictures: [],
       firstHero: null,
+      message: null,
+      ...messageActions(set),
       opened: (): void => {
         set({ opening: false })
       },
@@ -196,10 +236,12 @@ export interface InterfaceSide {
    * @param year - the year
    */
   requestYear: (year: number) => void
+  /** The message is read — the reader pressed « OK ». */
+  messageRead: () => void
 }
 
 /**
- * The interface's side of a store: the facts, typed read-only, and the one action the interface owns.
+ * The interface's side of a store: the facts, typed read-only, and the actions the interface owns.
  * @param store - the atlas's store
  * @returns its interface side
  */
@@ -208,6 +250,9 @@ export function interfaceSideOf(store: AtlasStore): InterfaceSide {
     facts: store,
     requestYear: (year): void => {
       store.getState().requestYear(year)
+    },
+    messageRead: (): void => {
+      store.getState().messageRead()
     },
   }
 }

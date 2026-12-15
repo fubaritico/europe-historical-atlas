@@ -112,6 +112,21 @@ describe('createMapPipeline', () => {
       expect(texture).toBeLessThan(relief)
     })
 
+    // ATLAS-618: the year the address opens on is the one drawn.
+    it('draws the year it is given to open, once it is known — after the relief if need be', async () => {
+      const { deps, dev, pipeline } = build()
+      dev.political.year = 1100
+      // Known only after the relief is laid: a startup that does not wait for it would draw 1100.
+      const opening = new Promise<number>((done) => {
+        setTimeout(() => {
+          dev.political.year = 1400
+          done(1400)
+        }, 20)
+      })
+      await pipeline.start(opening)
+      expect(deps.sources.askedYear).toBe(1400)
+    })
+
     it('settles the loaded sources', async () => {
       const { deps, pipeline } = build()
       await pipeline.start()
@@ -727,6 +742,18 @@ describe('createMapPipeline', () => {
   })
 
   describe('managed errors', () => {
+    // ATLAS-618: with no list of the maps there is no year to open — never a half-made map.
+    it('keeps the loading screen over a manifest that failed, and draws no year', async () => {
+      const { deps, pipeline } = build()
+      await pipeline.start(Promise.reject(new Error('no manifest')))
+      expect(asMock(deps.ui.reportAssetFailure)).toHaveBeenCalledWith(
+        'yearRegistry',
+        expect.anything()
+      )
+      expect(asMock(deps.ui.dismissLoadingScreen)).not.toHaveBeenCalled()
+      expect(deps.sources.regionSet).toBeNull()
+    })
+
     it('carries on without a mask, which is a degraded map rather than no map', async () => {
       const { deps, pipeline } = build({
         assets: fakeAssets({ landMask: { load: () => Promise.reject(new Error('404')) } }),

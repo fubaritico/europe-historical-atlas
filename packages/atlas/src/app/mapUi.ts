@@ -83,6 +83,28 @@ export interface MapUiOptions {
 }
 
 /**
+ * A notice the reader closes over a map that is whole: its headline and its detail, in the reader's language — said only
+ * while the page is up.
+ * @param notices - the board it is shown on
+ * @param options - the translator, and how to know the app is gone
+ * @returns the call: the headline's and the detail's keys, and the headline's values
+ */
+function wholeMapNotice(
+  notices: Pick<ReturnType<typeof createNoticeBoard>, 'show'>,
+  options: Pick<MapUiOptions, 'translate' | 'isDisposed'>
+): (keys: readonly [AtlasMessageKey, AtlasMessageKey], values?: Record<string, string>) => void {
+  return ([title, detail], values = {}) => {
+    if (options.isDisposed()) return
+    notices.show({
+      severity: 'degraded',
+      title: options.translate(title, values),
+      detail: options.translate(detail),
+      detailTranslated: true,
+    })
+  }
+}
+
+/**
  * Build the notice board and the error net, and hand back what tells the loading.
  * @param options - where to mount, how to know the app is gone, where the progress and the opening go
  * @returns the interface
@@ -104,6 +126,8 @@ export function createMapUi(options: MapUiOptions): MapUi {
     },
   })
 
+  const show = wholeMapNotice(notices, options)
+
   return {
     progress,
     dismissLoadingScreen(): void {
@@ -121,23 +145,11 @@ export function createMapUi(options: MapUiOptions): MapUi {
       progress.end()
     },
     reportStaleMap(year: number): void {
-      if (options.isDisposed()) return
       // The map is whole and works: a notice the reader closes, never one that holds the screen.
-      notices.show({
-        severity: 'degraded',
-        title: translate('staleMap', { year: String(year) }),
-        detail: translate('staleMapDetail'),
-        detailTranslated: true,
-      })
+      show(['staleMap', 'staleMapDetail'], { year: String(year) })
     },
     reportTileFailure(year: number): void {
-      if (options.isDisposed()) return
-      notices.show({
-        severity: 'degraded',
-        title: translate('tilesFailed', { year: String(year) }),
-        detail: translate('tilesFailedDetail'),
-        detailTranslated: true,
-      })
+      show(['tilesFailed', 'tilesFailedDetail'], { year: String(year) })
     },
     dispose(): void {
       notices.dispose()
