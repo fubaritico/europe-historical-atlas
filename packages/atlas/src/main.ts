@@ -320,8 +320,7 @@ function bridgeOver(deps: {
  * @param deps.tools - the developer's tools, whose panel is redrawn so its year slider follows
  * @param deps.isDisposed - whether the map was torn down meanwhile
  * @param deps.sources - the map's sources, whose year drawn the store is told
- * @param deps.view - the viewport, whose navigation the address gives its view and reads it from (ATLAS-618)
- * @param deps.view.controls - the navigation
+ * @param deps.view - the viewport
  * @param deps.view.canvas - the map's canvas, where a press holds the maps' laying off (ATLAS-396)
  * @param deps.translate - the map's texts, a problem of the address said in them
  * @returns its teardown, safe before the map has started
@@ -333,7 +332,7 @@ function startMap(deps: {
   tools: Pick<DevTools, 'refresh'>
   isDisposed: () => boolean
   sources: Pick<MapSources, 'askedYear'>
-  view: { controls: Pick<MapControls, 'setState' | 'getState'>; canvas: QuietMap }
+  view: { canvas: QuietMap }
   translate: Translate<AtlasMessageKey>
 }): { dispose: () => void } {
   const { store } = deps
@@ -363,12 +362,9 @@ function startMap(deps: {
 }
 
 /**
- * The map's address (ATLAS-618): read now — its view on the camera before the first frame —, its year once the manifest
- * is read, and kept on the map from then on.
- * @param deps - the store, the viewport, the texts a problem is said in, the tunables and their panel
+ * The map's address (ATLAS-618): its year read once the manifest is, and kept on the year shown from then on.
+ * @param deps - the store, the texts a problem is said in, the tunables and their panel
  * @param deps.store - the atlas's store, whose year shown the address follows
- * @param deps.view - the viewport, whose navigation takes and gives the view
- * @param deps.view.controls
  * @param deps.translate - the map's texts, a problem of the address said in them
  * @param deps.dev - the live tunables, whose year is the one opened
  * @param deps.tools - the developer's tools, whose year slider follows
@@ -376,7 +372,6 @@ function startMap(deps: {
  */
 function addressOver(deps: {
   store: AtlasStore
-  view: { controls: Pick<MapControls, 'setState' | 'getState'> }
   translate: Translate<AtlasMessageKey>
   dev: ReturnType<typeof createDevState>
   tools: Pick<DevTools, 'refresh'>
@@ -384,7 +379,6 @@ function addressOver(deps: {
   const years = fetchAuthoredYears()
   const opening = openAddress(window, {
     base: import.meta.env.BASE_URL,
-    controls: deps.view.controls,
     tell: (problem) => {
       deps.store.getState().say(addressMessage(problem, deps.translate))
     },
@@ -397,7 +391,7 @@ function addressOver(deps: {
   return {
     years,
     opening,
-    stop: followAddress(window, import.meta.env.BASE_URL, deps.store, deps.view.controls),
+    stop: followAddress(window, import.meta.env.BASE_URL, deps.store),
   }
 }
 

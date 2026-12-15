@@ -1,95 +1,35 @@
 /**
- * **The map's address** (ATLAS-618, scenario s16; the dev, 2026-12-14: _« pourquoi c'est pas `/atlas/1100` ? »_): the
- * year is the path's last segment — `/atlas/1200` — and the view rides in the query — `?vue=<x>,<z>,<zoom>`. The atlas
- * opens on what the address says, and the address follows the year shown and the view, never filling the browser's
- * history. **No year in the address opens the oldest map** (the dev, 2026-12-15: _« ça doit être toujours la date la
- * plus ancienne … même si c'est 500, même si c'est la moins finie »_); a year with no map, the nearest. Pure: strings in,
- * values out.
+ * **The map's address** (ATLAS-618; the dev, 2026-12-14: _« pourquoi c'est pas `/atlas/1100` ? »_): the year is the
+ * path's last segment — `/atlas/1200`. The atlas opens on it, and the address follows the year shown, never filling the
+ * browser's history. **No year in the address opens the oldest map** (the dev, 2026-12-15: _« ça doit être toujours la
+ * date la plus ancienne … même si c'est 500, même si c'est la moins finie »_); a year with no map, the nearest. **No view
+ * in the address** (the dev, the same evening): the view is kept in the tab, and the year's change keeps it; the share
+ * link's parameters are a ticket of their own, read once at the arrival, never kept in step. Pure: strings in, values out.
  */
-
-import type { MapCameraState } from '../controls/mapCameraStore'
-
-/** The query's key for the view. */
-export const VIEW_PARAM = 'vue'
-
-/** Decimals a view's coordinates and zoom are written with: a ten-thousandth of the plane, far under a pixel. */
-const VIEW_DECIMALS = 4
-
-/** What the address asks for: each part absent, read, or present and unreadable. */
-export interface AskedMap {
-  /** The year: `null` when the path names none, `'unreadable'` when its last segment is not a year. */
-  readonly year: number | null | 'unreadable'
-  /** The view: `null` when the query has none, `'unreadable'` when it is not three finite numbers. */
-  readonly view: MapCameraState | null | 'unreadable'
-}
 
 /**
- * Read what an address asks the atlas for.
+ * The year an address asks the atlas for.
  * @param pathname - the address's path, `/atlas/1200`
- * @param search - its query, `?vue=0.5,-1.2,0.65`, or empty
  * @param base - where the atlas is served, `/atlas/` (`/` on a bench or in a test)
- * @returns the year and the view asked
+ * @returns the year; `null` when the path names none, `'unreadable'` when its last segment is not a year
  */
-export function readMapAddress(pathname: string, search: string, base: string): AskedMap {
+export function yearOfAddress(pathname: string, base: string): number | null | 'unreadable' {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : ''
   const segment = rest.replace(/\/$/, '')
   // The atlas's page named by its file is the atlas with no year (review ARCH-002).
-  const year =
-    segment === '' || segment === 'index.html'
-      ? null
-      : /^\d{1,4}$/.test(segment)
-        ? Number(segment)
-        : 'unreadable'
-  const raw = new URLSearchParams(search).get(VIEW_PARAM)
-  return { year, view: raw === null ? null : viewOf(raw) }
+  if (segment === '' || segment === 'index.html') return null
+  return /^\d{1,4}$/.test(segment) ? Number(segment) : 'unreadable'
 }
 
 /**
- * A view written in the query.
- * @param raw - `<x>,<z>,<zoom>`
- * @returns the view, or `'unreadable'` when it is not three finite numbers, the zoom within `[0, 1]`
- */
-function viewOf(raw: string): MapCameraState | 'unreadable' {
-  const parts = raw.split(',')
-  if (parts.length !== 3 || parts.some((part) => part.trim() === '')) return 'unreadable'
-  const [x, z, zoom] = parts.map(Number) as [number, number, number]
-  if (![x, z, zoom].every(Number.isFinite) || zoom < 0 || zoom > 1) return 'unreadable'
-  return { target: [x, 0, z], zoom }
-}
-
-/**
- * The address of a map and a view, the query's other keys kept (a bench's `?icons=…`).
+ * The address of a map, its query kept as it is (a bench's `?icons=…`).
  * @param base - where the atlas is served, `/atlas/`
  * @param year - the year shown
- * @param view - the view, or `null` to write none
- * @param search - the address's query now
- * @returns the path and its query, `/atlas/1200?vue=0.5,-1.2,0.65`
+ * @param search - the address's query now, `?…` or empty
+ * @returns the path and its query, `/atlas/1200`
  */
-export function mapAddressOf(
-  base: string,
-  year: number,
-  view: MapCameraState | null,
-  search = ''
-): string {
-  const params = new URLSearchParams(search)
-  if (view === null) params.delete(VIEW_PARAM)
-  else {
-    const [x, , z] = view.target
-    params.set(VIEW_PARAM, [x, z, view.zoom].map((n) => trimmed(n)).join(','))
-  }
-  // The commas kept as they are: the address stays readable.
-  const query = params.toString().replaceAll('%2C', ',')
-  return `${base}${String(year)}${query === '' ? '' : `?${query}`}`
-}
-
-/**
- * A number with at most {@link VIEW_DECIMALS} decimals, no trailing zero, never `-0`.
- * @param n - the number
- * @returns its text
- */
-function trimmed(n: number): string {
-  const rounded = Number(n.toFixed(VIEW_DECIMALS))
-  return String(Object.is(rounded, -0) ? 0 : rounded)
+export function mapAddressOf(base: string, year: number, search = ''): string {
+  return `${base}${String(year)}${search}`
 }
 
 /** The year the atlas opens on, and what of the address it could not follow. */
