@@ -85,6 +85,32 @@ describe('readBatchFile', () => {
     })
   })
 
+  describe('a source’s meta.path', () => {
+    it('reads an absolute path and a link, in the data and in the key', () => {
+      const ops = readBatchFile(
+        file(
+          {
+            op: 'create',
+            collection: 'sources',
+            data: { meta: { path: '/Volumes/Acer/atlas-historien/atlas et livres/a' } },
+            match: { 'meta.path': { equals: '/Volumes/Acer/atlas-historien/atlas et livres/a' } },
+          },
+          { op: 'create', collection: 'sources', data: { meta: { path: 'https://archive.org/x' } } }
+        )
+      )
+
+      expect(ops.every((each) => 'op' in each)).toBe(true)
+    })
+
+    it('leaves another collection’s meta alone', () => {
+      const [read] = readBatchFile(
+        file({ op: 'create', collection: 'places', data: { meta: { path: 'relative' } } })
+      )
+
+      expect(read).toHaveProperty('op')
+    })
+  })
+
   describe('managed errors', () => {
     it('refuses an operation alone, keeping the others', () => {
       const ops = readBatchFile(
@@ -130,6 +156,43 @@ describe('readBatchFile', () => {
       )
 
       expect(read).toMatchObject({ refusal: expect.stringContaining('match') as unknown })
+    })
+
+    // 2026-12-13: a relative path never equals the absolute one the base keeps — the source was created again
+    it('refuses a source whose meta.path is relative, in its data or in its key', () => {
+      const ops = readBatchFile(
+        file(
+          { op: 'create', collection: 'sources', data: { meta: { path: 'atlas et livres/a' } } },
+          {
+            op: 'create',
+            collection: 'sources',
+            data: { meta: { path: '/Volumes/Acer/atlas-historien/atlas et livres/a' } },
+            match: { 'meta.path': { equals: 'atlas et livres/a' } },
+          },
+          { op: 'update', collection: 'sources', id: 4, data: { meta: { path: 'livres/b' } } },
+          { op: 'find', collection: 'sources', where: { 'meta.path': { equals: 'livres/b' } } }
+        )
+      )
+
+      expect(ops.map((each) => ('refusal' in each ? each.refusal : 'lu'))).toEqual([
+        expect.stringContaining('« atlas et livres/a » est relatif'),
+        expect.stringContaining('« atlas et livres/a » est relatif'),
+        expect.stringContaining('« livres/b » est relatif'),
+        expect.stringContaining('« livres/b » est relatif'),
+      ])
+    })
+
+    it('refuses a source whose key hides a relative meta.path under and', () => {
+      const [read] = readBatchFile(
+        file({
+          op: 'create',
+          collection: 'sources',
+          data: {},
+          match: { and: [{ title: { equals: 'x' } }, { 'meta.path': { in: ['/a', 'b'] } }] },
+        })
+      )
+
+      expect(read).toMatchObject({ refusal: expect.stringContaining('« b »') as unknown })
     })
 
     it('refuses a find whose limit is not a whole number', () => {

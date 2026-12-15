@@ -93,11 +93,11 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   après-midi** (plus aucun territoire « bishopric », contrôlé par le codeur) : reste au codeur à retirer la valeur de la
   liste. **Sévérité : à savoir.**
 - **1 546 citations sont du code wiki, pas la phrase de la page** — CMS-459 (16/11, relevé par le codeur) : « [[comté de
-        Toulouse|comtes de Toulouse]] », « {{s-|XI|e}} » — les agents de l'historien ont copié le texte source de Wikipédia.
-        Un lecteur ne retrouve pas la phrase, et le passage surligné (CMS-441) ne peut pas la trouver. **Le dev : bloquant, à
-        corriger maintenant.** Remède en cours : la phrase de la page, produite par l'analyseur de Wikipédia et vérifiée sur la
-        page (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/recherches/avant-2026-11-23/chaines/chains-1100-verify/render_quotes.py`), appliquée d'un coup par le codeur sur une copie de la base ;
-        et les agents citent désormais la page lue, jamais son code. **Sévérité : bloquant.**
+          Toulouse|comtes de Toulouse]] », « {{s-|XI|e}} » — les agents de l'historien ont copié le texte source de Wikipédia.
+          Un lecteur ne retrouve pas la phrase, et le passage surligné (CMS-441) ne peut pas la trouver. **Le dev : bloquant, à
+          corriger maintenant.** Remède en cours : la phrase de la page, produite par l'analyseur de Wikipédia et vérifiée sur la
+          page (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/recherches/avant-2026-11-23/chaines/chains-1100-verify/render_quotes.py`), appliquée d'un coup par le codeur sur une copie de la base ;
+          et les agents citent désormais la page lue, jamais son code. **Sévérité : bloquant.**
 - **Une mise à jour groupée (`where`) est faite en parallèle par Payload** (3.92, `operations/update.js:324`) : si la
   liste tient les deux bouts d'un même maillon, le crochet qui rafraîchit les maillons dépendants le réécrit deux fois à la
   fois, et l'une échoue sur un identifiant de ligne en double (16/11, titres 29 et 11). Rien de perdu (contrôlé). Remède :
@@ -223,4 +223,6 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   coder the same day. **The title is part of the key** because one address can carry two sources: two plates on one page of an atlas
   (Freeman's n100, sources 8956 and 8957; 79 such addresses that day). **Still open**: a source with no address, or no title, is not
   looked for and is created — give it `match`; a title written otherwise on a second run makes a second source. Also met that day:
-  the work Longnon, *Atlas historique* (texte), twice (sources 48 and 8170) — the historian's. **Severity: à savoir.**
+  the work Longnon, _Atlas historique_ (texte), twice (sources 48 and 8170) — the historian's. **Since 2026-12-15** a
+  relative `meta.path` (in the data, a `match` or a `where`, by equality) is refused at the file's reading
+  (`batch/sourceAddress.ts`): the base keeps absolute paths and links only. **Severity: à savoir.**

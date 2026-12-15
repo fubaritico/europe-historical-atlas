@@ -23,6 +23,73 @@ def table_of(collection):
     return collection.replace('-', '_')
 
 
+def has_bin(db, table):
+    """Whether a table keeps a bin (a `deleted_at` column): `events` has none (f5's report, 2026-12-13)."""
+    return any(c[1] == 'deleted_at' for c in db.execute(f'pragma table_info({table})'))
+
+
+def check(db, i, st, coll, rid):
+    """The defect of one `created`, `found`, `updated` or `trashed` record against the base, or None.
+
+    Args:
+        db (sqlite3.Connection): the base, read-only.
+        i (int): the operation's index.
+        st (str): its status in the result.
+        coll (str): its collection.
+        rid (int): the record's id.
+
+    Returns:
+        Optional[str]: the defect's line, or None when the base agrees.
+    """
+    table = table_of(coll)
+    if not has_bin(db, table):
+        if st == 'trashed':
+            return f'#{i} {coll} id {rid}: announced trashed, the collection has no bin'
+        if db.execute(f'select 1 from {table} where id = ?', (rid,)).fetchone() is None:
+            return f'#{i} {coll} {st} id {rid}: not in the base'
+        return None
+    row = db.execute(f'select deleted_at from {table} where id = ?', (rid,)).fetchone()
+    if row is None:
+        return f'#{i} {coll} {st} id {rid}: not in the base'
+    if st == 'trashed' and row[0] is None:
+        return f'#{i} {coll} id {rid}: announced trashed, not in the bin'
+    if st != 'trashed' and row[0] is not None:
+        return f'#{i} {coll} id {rid}: in the bin'
+    return None
+
+
+def verdict(ops, results, db):
+    """Every defect of a run: each operation against its result, and each record against the base.
+
+    Args:
+        ops (list): the batch's operations.
+        results (list): the result file's `results`, each with its `index`.
+        db (sqlite3.Connection): the base, read-only.
+
+    Returns:
+        list: one line per defect, empty when the run is clean.
+    """
+    defects, seen = [], defaultdict(dict)
+    by_index = {r['index']: r for r in results}
+    for i, op in enumerate(ops):
+        r = by_index.get(i)
+        if r is None:
+            defects.append(f'#{i} {op.get("op")} {op.get("collection")}: no result')
+            continue
+        st, coll, rid = r.get('status'), r.get('collection') or op.get('collection'), r.get('id')
+        if st in ('created', 'found', 'updated', 'trashed'):
+            defect = check(db, i, st, coll, rid)
+            if defect:
+                defects.append(defect)
+        if st == 'created':
+            if rid in seen[coll]:
+                defects.append(f'#{i} {coll}: id {rid} already announced for #{seen[coll][rid]}')
+            seen[coll][rid] = i
+        elif st not in ('found', 'updated', 'trashed', 'read'):
+            defects.append(f'#{i} {coll}: status {st!r}')
+    return defects
+
+
 def main():
     batch_path = sys.argv[1]
     # the default of `cms:batch` itself (batchArgs.ts): <file>.json -> <file>.resultat.json
@@ -32,29 +99,7 @@ def main():
     if res.get('dryRun'):
         print('a dry run (essai): nothing to check in the base')
         sys.exit(1)
-    db = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
-    defects, seen = [], defaultdict(dict)
-    by_index = {r['index']: r for r in res['results']}
-    for i, op in enumerate(ops):
-        r = by_index.get(i)
-        if r is None:
-            defects.append(f'#{i} {op.get("op")} {op.get("collection")}: no result')
-            continue
-        st, coll, rid = r.get('status'), r.get('collection') or op.get('collection'), r.get('id')
-        if st in ('created', 'found', 'updated', 'trashed'):
-            row = db.execute(f'select deleted_at from {table_of(coll)} where id = ?', (rid,)).fetchone()
-            if row is None:
-                defects.append(f'#{i} {coll} {st} id {rid}: not in the base')
-            elif st == 'trashed' and row[0] is None:
-                defects.append(f'#{i} {coll} id {rid}: announced trashed, not in the bin')
-            elif st != 'trashed' and row[0] is not None:
-                defects.append(f'#{i} {coll} id {rid}: in the bin')
-        if st == 'created':
-            if rid in seen[coll]:
-                defects.append(f'#{i} {coll}: id {rid} already announced for #{seen[coll][rid]}')
-            seen[coll][rid] = i
-        elif st not in ('found', 'updated', 'trashed', 'read'):
-            defects.append(f'#{i} {coll}: status {st!r}')
+    defects = verdict(ops, res['results'], sqlite3.connect(f'file:{DB}?mode=ro', uri=True))
     for d in defects:
         print(d)
     n = len(ops)

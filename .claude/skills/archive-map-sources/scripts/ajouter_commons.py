@@ -88,6 +88,33 @@ def get(req, timeout: int):
             time.sleep(10 * (essai + 1))
 
 
+def download(fetch, dest: str) -> bool:
+    """Write the bytes `fetch()` returns to `dest`, only once they have all arrived — a 429 or a cut connection never
+    leaves an empty file that the next run would take for a map already filed (the historian's report, 15/12).
+
+    A file already there and not empty is kept; an empty one (left by the old code) is fetched again, and said.
+
+    Args:
+        fetch (Callable[[], bytes]): returns the file's bytes, or raises.
+        dest (str): the path in the cartothèque.
+
+    Returns:
+        bool: True when the file was downloaded, False when it was already there.
+    """
+    if os.path.isfile(dest) and os.path.getsize(dest) > 0:
+        return False
+    if os.path.isfile(dest):
+        print(f"  fichier vide trouvé, retéléchargé : {dest}", flush=True)
+    data = fetch()
+    if not data:
+        raise RuntimeError(f"Commons a renvoyé un fichier vide pour {dest}")
+    part = dest + ".part"
+    with open(part, "wb") as h:
+        h.write(data)
+    os.replace(part, dest)
+    return True
+
+
 def run(cmd: list) -> str:
     """Run a command, print its last line, stop the run when it fails."""
     p = subprocess.run(cmd, capture_output=True, text=True)
@@ -122,8 +149,7 @@ def main(argv: list) -> int:
     rel = f"cartotheque/{C.dossier_attendu(dict(debut=str(debut), zone=zone))}/{nom}{ext}"
     dest = os.path.join(CARTES, rel)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    if not os.path.isfile(dest):
-        open(dest, "wb").write(get(urllib.request.Request(i["url"] if raster else i["thumburl"], headers=UA), 120).read())
+    download(lambda: get(urllib.request.Request(i["url"] if raster else i["thumburl"], headers=UA), 120).read(), dest)
     lic = plain(m.get("LicenseShortName", {}).get("value")) or "inconnue"
     ligne = [rel, plain(m.get("ImageDescription", {}).get("value"))[:200] or os.path.splitext(name)[0],
              plain(m.get("Artist", {}).get("value"))[:120] or "inconnu", f"Wikimedia Commons, File:{name}", "—",

@@ -9,6 +9,8 @@
  * data, its filter or its id — so a place, its name of the time and its sheet go in one file, one run.
  */
 
+import { sourcePathFault } from './sourceAddress'
+
 /** The collections the MCP reached, then the events: the only ones a file may name. */
 export const BATCH_COLLECTIONS = [
   'sources',
@@ -234,7 +236,7 @@ function operationFault(raw: Record<string, unknown>): string | null {
     !(BATCH_COLLECTIONS as readonly string[]).includes(collection)
   )
     return `\`collection\` doit être l’une de : ${BATCH_COLLECTIONS.join(', ')}`
-  const common = commonFault(raw)
+  const common = commonFault(raw) ?? sourcePathFault(raw)
   if (common !== null) return common
   if (op === 'find') return findFault(raw)
   if (op === 'create') return createFault(raw)
