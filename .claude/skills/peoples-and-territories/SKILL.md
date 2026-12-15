@@ -42,12 +42,15 @@ it wins, and the map's real date is written beside it.
    a call), the index of the filed books (the oracle's `search`), the bibliography the dev gave, the works Wikipedia's pages
    cite (`bulk-entry/scripts/follow_links.py`), archive.org, Gallica and the BnF (in his Chrome), JSTOR.
 2. **Split with the other session** — by region, never the same name twice; say it by `SendMessage`.
-3. **Read** — 2–3 researchers at most per session, one auditor: lots of **peoples** (royalty, king in the year, capital — a
+3. **Read** — never a team of agents (2026-12-15): the **towns and capitals** by the hunt, `/find-sources`'s `chasse.py`
+   (`chasse_zone.py` for many lots, three processes at most; a town already in base: the correction mode, `bilan_base.py`);
+   the **peoples** and the **limits**, which the hunt does not ask yet, one reader at a time, its report judged by
+   `juge_sens.py`. Lots of **peoples** (royalty, king in the year, capital — a
    town is a capital only if a work says it was the seat **at that date**; « aucune attestée » with the works searched is an
    answer), lots of **capitals and towns** (`/find-sources` format), and lots of **limits** (the river or relief, the places on
-   each side, the witnesses). A researcher at its turn limit is resumed, never cut short.
-4. **Compare** — the maps of the cartothèque on each limit, cut and enlarged; the table updated; every disagreement handed back to
-   a researcher. **Challenge** each other's results across the sessions (f5 caught three of a5's on 13/12: Metz « franque en
+   each side, the witnesses). A reader at its turn limit is resumed, never cut short.
+4. **Compare** — the maps of the cartothèque on each limit, cut and enlarged; the table updated; every disagreement handed back as a
+   question (to the hunt, `questions-externes.json`, or to the reader). **Challenge** each other's results across the sessions (f5 caught three of a5's on 13/12: Metz « franque en
    500 » stated too strongly, Vannes not fragile, Gradlon taken from a hagiography).
 5. **Write the plan** — `boucle.py plan <year>` → `plan-de-dessin.md`: a section a territory — its capital, its king, the places
    it holds in the base and their extent, its limits with their pins, witnesses and maps. `boucle.py progres <year>` appends the

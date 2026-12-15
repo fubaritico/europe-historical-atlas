@@ -1,35 +1,50 @@
-# A region already researched
+# A region already researched — the correction mode
 
-> Moved out of `SKILL.md` on 2026-12-09, word for word, when the page was cut under 5 000 tokens (Claude Code keeps only
-> the first 5 000 tokens of a skill after a compaction). The checklist in `SKILL.md` names each step; this is its detail.
+> Moved out of `SKILL.md` on 2026-12-09; rewritten on 2026-12-15 for the correction mode (the plan
+> `files/plans/historian/fiabiliser-la-recherche.md`, § 2–4). The base's sheets are hypotheses, never proofs: a sheet is
+> confirmed only by a work read and judged. Triggers: « corrige 1100 », « reprends la base », a zone or a year already in base.
 
-## A region already researched
+## The correction, in order
 
-The base already holds sheets for the region at the date: their quality is not assured. The research is done as
-new; the old sheets are judged by it, never the reverse.
+1. **The bilan** (read-only): `python3 -I .claude/skills/bulk-entry/scripts/bilan_base.py <year> [--toutes]` — every
+   sheet that starts at the year classed by what it rests on (no line of a work on the holder, by the district, zone of
+   influence « source requise », existence not attested, a homage or a link without source in the chain, a top outside the
+   frame, an isolated place, two sheets for one place). It writes, under `<year>/correction/`: `resultats/bilan.md` (the
+   measure, to say to the dev), `bilan.tsv`, `lots-ordre.tsv`, and the lots — **one power a lot** (the frame's expected
+   polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first. `--toutes`:
+   every sheet, a weakness or not (500: all of them). `--refaire`: the lots again, a started hunt's lot kept.
+2. **The frame**: `<year>/correction/resultats/cadre.tsv` — the union of the year's zones' frames when there are some;
+   else, or when `bilan.md` lists tops outside the frame that the maps do show, written from the cartothèque
+   (`/find-sources` step 5). No frame, no hunt: `chasse.py` and `chasse_zone.py` refuse.
+3. **The hunt**: `nohup python3 -I .claude/skills/bulk-entry/scripts/chasse_zone.py lancer <year> correction > …/<year>/correction/travail/chasse-zone-lancement.log 2>&1 &`
+   — three lots at most at once, each resumable; the base reaches the strategist as a lead, never the reader, never as an
+   answer; the questions follow the weaknesses; then the lots checked against each other, each incoherence a question of
+   its lot. `chasse_zone.py etat <year> correction` says where it stands; `travail/chasse-zone/cout.md`, the cost measured
+   (said to the dev before the next year).
+4. **The deliverable**: `python3 -I .claude/skills/bulk-entry/scripts/build_saisie.py <year> correction` — the action
+   sheet by sheet, from the judged reports only (the table below), then `rapport_html.py`, the guards, the gate.
+5. **The entry**: `/enter-in-cms` (`pnpm cms:batch`), then `bulk-entry/scripts/count_chains.py` and the bilan again: the
+   measure of `bilan.md` redone after each zone corrected.
 
-1. **Before the setup, count**: `count_sheets.py <year> <west> <south> <east> <north>` (the base, read-only) — the
-   region's sheets by what carries their holder (none · a holder with no line, copied from the map · Wikipedia
-   alone · a work cited, to re-read) and their existence. Write the counts in the note and say them to him.
-2. **Run the research whole** (« The run »). The old holders enter step 8 as hypotheses among the others,
-   with no more weight.
-3. **Confront, sheet by sheet**, once the note has its holders by district:
+## What the actions mean (build_saisie.py)
 
-   | the works read say | do |
-   | --- | --- |
-   | the same holder | add the work's line; keep the sheet |
-   | another holder | the holder becomes the work's; the old reading stays as a contrary line when it had a source, goes when it had none |
-   | nothing | remove a holder that had no line; keep a Wikipedia line but no holder on it; list the place « holder to read » |
-   | the place did not exist, or is a duplicate | delete it myself (sheet, then place, then source — `/enter-in-cms`) |
+Sheet by sheet, against the works the hunt read and judged:
 
-   **Removing a holder empties three fields**, « Tenue par » (`holder_title`) **and** the holder written as text
-   (`holderName`, `holderQid`) — with the text left, the sheet is judged on it, copied from the map (the coder,
-   2026-11-23, read in `cityVerdict.ts`). The sheet stays on the map, with no country, **red in the Cartographer and in
-   `pnpm cities:alerts`** until a sourced holder is entered: wanted, nothing else is erased.
+| the works read say | do |
+| --- | --- |
+| the same holder | add the work's line; keep the sheet |
+| another holder | the holder becomes the work's; the old reading stays as a contrary line when it had a source, goes when it had none |
+| nothing | remove a holder that had no line; keep a Wikipedia line but no holder on it; list the place « holder to read » |
+| the place did not exist, or is a duplicate | delete it myself (sheet, then place, then source — `/enter-in-cms`) |
 
-4. **Re-read every old quotation of a work** in its text. Not found word for word: remove the line.
-5. **Report in the note**: sheets confirmed, corrected, emptied of their holder, deleted. Then the export,
-   `pnpm cities:alerts --map <year>`, the message to the coder.
+**Removing a holder empties three fields**, « Tenue par » (`holder_title`) **and** the holder written as text
+(`holderName`, `holderQid`) — with the text left, the sheet is judged on it, copied from the map (the coder,
+2026-11-23, read in `cityVerdict.ts`). The sheet stays on the map, with no country, **red in the Cartographer and in
+`pnpm cities:alerts`** until a sourced holder is entered: wanted, nothing else is erased.
+
+- **Re-read every old quotation of a work** in its text. Not found word for word: remove the line.
+- **Report in the note**: sheets confirmed, corrected, emptied of their holder, deleted. Then the export,
+  `pnpm cities:alerts --map <year>`, the message to the coder.
 
 Region by region, when each is redone — never the whole base at once. Before the first region: ask the coder
 what the Cartographer and `cities:alerts` do with a sheet that has no holder.

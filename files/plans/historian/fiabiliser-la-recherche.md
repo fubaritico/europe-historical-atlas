@@ -79,9 +79,46 @@
   Mesure : 458 tables lues ; parmi les livres sans index, 267 ont une table, dont environ 104 avec des pages que l'on
   retrouve dans le texte (titres courants) ; pour les autres, la recherche dans le texte prend le relais.
 
+- **15/12 — le mode correction, le bilan de la base, le multizone** (demande de l'historien, europe-map-22 ; vérifiée
+  avant d'écrire : la base n'atteignait pas le stratège, seulement la fiche `.md` du dev). `bilan_base.py` (lecture
+  seule) classe chaque fiche qui COMMENCE à l'année (`date_start_year`, la règle de `build_saisie.py`) par sa faiblesse,
+  avec les critères de `count_sheets.py` et `count_chains.py`, et écrit les lots de correction dans
+  `<année>/correction/` (treize lieux, par pays, les plus fragiles d'abord ; le cadre de l'année = l'union des
+  `cadre.tsv` des zones, jamais le sommet de la base). Mesure redonnée : celle du tableau ci-dessus, aux lieux isolés
+  près (43, 27, 63, 68 : au moins trois voisins à 50 km) et à l'existence de 1400 (85 % non attestée, pas 73 %).
+  Lots : 500 → 44, 1100 → 1 079, 1200 → 533, 1300 → 531, 1400 → 843. `chasse.py`, mode correction : la question du
+  détenteur toujours (sans elle `build_saisie.py` viderait la fiche), l'existence seulement quand la base ne l'atteste
+  pas, une note et des pistes selon la faiblesse, la note de l'hommage ou du lien sans source posée sur le lien quand
+  la montée l'atteint, un second ouvrage pour un sommet hors du cadre ou un lieu isolé ; la base va au stratège (en
+  tête de la fiche du lieu), jamais au lecteur, jamais comme réponse. Le coût est compté à chaque appel (rôle, tour,
+  secondes, jetons et dollars que `claude -p` donne). `chasse_zone.py` : trois lots au plus en même temps, chacun
+  reprenable, puis le contrôle entre les lots (un titre à deux détenteurs, un district sous deux souverains, un pouvoir
+  qu'aucun lot voisin ne connaît) ; chaque incohérence devient une question du lot (`questions-externes.json`), qui
+  repart. `cout.md` projette le coût mesuré sur 1100-1400. Tests : bilan 5, correction 10, multizone 7, plus les 26 de
+  la chasse et les 19 du juge.
+
+- **15/12 — trois corrections après vérification** (retours vérifiés sur les données avant d'écrire). Les lots de
+  `bilan_base.py` étaient faits par pays moderne : 117 lieux de 500 sans pays mêlés en sept lots (Ctésiphon et Tipaza
+  ensemble), cinq lots d'un seul lieu, et même les lots de France mêlaient Francs, Wisigoths et Burgondes. Un lot porte
+  maintenant un seul pouvoir (celui attendu par le cadre, sinon le sommet de la chaîne de la base), les lieux proches
+  ensemble, en lots égaux ; un pouvoir de moins de quatre lieux rejoint le lot voisin (dit sur la fiche) ; le pays ne
+  fait que nommer le lot. 500 : 44 lots → 30 ; 1100 → 1 073 ; 1200 → 517 ; 1300 → 506 ; 1400 → 818 ; aucun lot d'un lieu
+  sauf deux homonymes d'un même pouvoir. `chasse_noms.py` : les noms de Wikidata perdent leur complément (« Sion i
+  Sveits », « Apt (France) », « Belley vald ») ; un nom de royaume dans une langue d'aucun livre est écarté
+  (« Kraljevstvo Burgunda ») ; les mots « royaume », « empire », « duché »… de toutes les langues ne font plus de racine
+  (« Kraljevs* », « Regne* », « lando* » coupé à « ĝ »), et une racine est en alphabet latin. Les documents mènent au
+  mode correction (`/find-sources`, sa référence, `/bulk-entry` étape 0, `/peoples-and-territories` étape 3, l'arbre de
+  décision). Tests : bilan 10, noms 7.
+
 ## À faire, dans l'ordre
 
 ### 1. Premier vrai passage, sur un lot connu (G2-burgondes, 500)
+
+> Installé le 15/12. L'ordre de lancement (depuis `.claude/skills/bulk-entry/scripts/`) : `chasse.py lancer 500 gaule
+> G2-burgondes` (comparé à la main, coût par `chasse.py etat`) ; `bilan_base.py 500 --toutes` ; en fond,
+> `nohup python3 -I chasse_zone.py lancer 500 correction > …/500/correction/travail/chasse-zone-lancement.log 2>&1 &`
+> (`chasse_zone.py etat 500 correction` pour suivre) ; le coût mesuré (`500/correction/travail/chasse-zone/cout.md`)
+> donné au dev avant 1100 ; puis `bilan_base.py <année>` pour 1100 à 1400, chassés une fois leur cadre écrit.
 
 - Lancer `chasse.py lancer 500 gaule G2-burgondes`, lire `travail/chasse/G2-burgondes/journal.md`.
 - Comparer ce qu'elle trouve avec les verdicts rendus à la main le 15/12 (`travail/audits/G2-burgondes-juge-c1.json`) :
@@ -129,8 +166,14 @@
 
 ## Ce qui reste fragile (à savoir)
 
+- **Le cadre de 1100, 1200 et 1300 n'existe pas** (aucun `cadre.tsv`), celui de 1400 ne couvre que la France, l'Empire
+  et l'Ibérie (3 937 fiches de 1400 ont un sommet hors du cadre : l'Angleterre, la Hongrie, le beylik ottoman, les
+  États pontificaux… listés dans `1400/correction/resultats/bilan.md`). L'historien écrit ou complète
+  `<année>/correction/resultats/cadre.tsv` d'après la cartothèque ; `chasse.py` et `chasse_zone.py` refusent un lot
+  de correction sans cadre.
+
 - **`claude -p` n'a pas été lancé par Claude sur le Mac** : le premier passage est aussi son test. Les commandes se
-  changent par `CHASSE_CMD` et `JUGE_CMD`. Chaque appel est lancé depuis `TMP/modele` sur Acer, pour ne charger ni le
+  changent par `CHASSE_CMD` et `JUGE_CMD`. Chaque appel est lancé depuis `workspaces/bulk-entry/modele/` sur Acer (dans `TMP/` jusqu'au 15/12), pour ne charger ni le
   `CLAUDE.md` ni les hooks du repo.
 - **Les autres noms de Wikidata** demandent le réseau du Mac ; sans eux, la chasse cherche le nom seul, et le stratège
   donne les autres noms au tour suivant.

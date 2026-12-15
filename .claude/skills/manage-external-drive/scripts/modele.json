@@ -379,7 +379,7 @@
      ]
     },
     "bulk-entry": {
-     "d": "the register of attempts and the research log",
+     "d": "the register of attempts, the research log, and the model's neutral folder",
      "required": [
       "LISEZ-MOI.md",
       "registre",
@@ -413,6 +413,10 @@
          "d": "a day"
         }
        ]
+      },
+      "modele": {
+       "d": "where claude -p runs (juge_sens.model_cwd): a neutral folder, so that neither the repository's CLAUDE.md nor its hooks are loaded; nothing is archived there; it recreates itself (moved from TMP/modele on 2026-12-15)",
+       "open": true
       }
      }
     },
