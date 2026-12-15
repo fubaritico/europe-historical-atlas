@@ -12,7 +12,7 @@ metadata:
 > **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
 > temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
 > folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
-> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> deleted as soon as the task is done — `/Volumes/Acer/atlas-historien/outils/vider-tmp <task>`, the one deletion a session may run (a `rm -rf` is denied; the dev, 2026-12-14). What can serve again is archived under a clear name in its home
 > (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
 
 Written after the general test of 2026-10-13 (Euratlas 1100 copied into the Cartographer, 16 polities). The
