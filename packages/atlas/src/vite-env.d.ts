@@ -7,3 +7,9 @@
 declare const __MAP_FOLDERS__: Readonly<
   Record<string, { readonly map: string; readonly names: string }>
 >
+
+/**
+ * The bare terrain baked by the build, its path under the base (`bake/terrainImage.ts`) — `null` on the dev server and
+ * in the tests, where the page bakes it in its worker.
+ */
+declare const __BARE_TERRAIN__: string | null

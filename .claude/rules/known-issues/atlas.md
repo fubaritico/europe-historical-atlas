@@ -558,3 +558,12 @@ target.z)` would be coherent with the navigation that already exists.
   The camera's eye and focal length reach it through `LayerContext.groundView`. **What is left**: the coarse tier shows
   first, then the fine tiles land — no margin around the footprint, so a tile entering the frame comes after it; the
   loading bar came back at times on the dev server, not on the built site. **Severity: cosmetic** — to look at online.
+- **The bare terrain is a picture baked by the build since 2026-12-15** (`bake/terrainImage.ts`, `loading/stages/bareTerrain.ts`):
+  the worker's 4.2 s bake (Node, supersample 2, 13.4 Mpx) replaced at the startup by a WebP of ~0.65 MB, decoded off the
+  thread — measured on the built site, the texture step 8 to 60 s (a loaded machine) → 2 ms. **Three things to know**:
+  (1) **the picture is closed once on the GPU** (`scene/relief/terrainTexture.wrapBareTerrainImage`, ~54 MB freed): a lost
+  WebGL context could not upload it again — the same trade as the year's buffers above; remedy, on
+  `webglcontextrestored`, bake in the worker; (2) **a picture that does not come is baked in the worker, said by a
+  `console.warn`** — the same pixels, 4 s slower; the coder's call with the dev remote (review ARCH-003, QUAL-004: a
+  `console.error` and a notice of a degraded mode are the alternative), **his to confirm**; (3) the dev server has no
+  picture and bakes as before. **Severity: worth knowing.**

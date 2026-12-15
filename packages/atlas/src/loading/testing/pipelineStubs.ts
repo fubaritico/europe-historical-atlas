@@ -210,6 +210,8 @@ export function fakeAssets(over: Partial<MapAssetSources> = {}): Partial<MapAsse
     bakedOverlaps: { load: () => Promise.resolve(null) },
     // Nothing prepared by the build: the compute settles the year and measures its tribes.
     readyYear: { load: () => Promise.resolve({ kind: 'computed' }) },
+    // No bare terrain from the build: the compute bakes it, as on the dev server.
+    bareTerrain: { load: () => Promise.resolve(null) },
     ...over,
     // The year's image tiles, painted for the very year the regions read: one tile of the farthest tier, empty.
     regions: tiles.regions,

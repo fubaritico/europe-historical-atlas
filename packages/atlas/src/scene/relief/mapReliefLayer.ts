@@ -11,7 +11,7 @@ import { createReliefMesh } from './reliefMesh'
 
 import type { ReliefMesh } from './reliefMesh'
 import type { LayerContext } from '../layers/layerContext'
-import type { DataTexture, Scene } from 'three'
+import type { Scene, Texture } from 'three'
 
 /**
  * Remove the relief mesh and free it.
@@ -82,7 +82,7 @@ export function rebuildRelief(context: LayerContext): void {
  * @param texture - the baked look
  * @returns nothing
  */
-export function setTexture(context: LayerContext, texture: DataTexture): void {
+export function setTexture(context: LayerContext, texture: Texture): void {
   const { handles, dev } = context
   // The previous texture freed and replaced.
   handles.texture?.dispose()

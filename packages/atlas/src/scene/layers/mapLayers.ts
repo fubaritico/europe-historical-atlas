@@ -43,7 +43,7 @@ import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { CameraPose } from '../events/markers'
 import type { MeasuredTribes } from '../political/tribes/mapTribeLayer'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
-import type { DataTexture, Object3D } from 'three'
+import type { Object3D, Texture } from 'three'
 
 /** Every layer drawn on the scene but the relief, which is freed on its own terms. */
 const DRAWN_LAYERS = [...layersWithRole('draped'), ...layersWithRole('flat')]
@@ -63,7 +63,7 @@ export interface MapLayers {
    * @param texture - the baked look; the previous one is disposed
    * @returns nothing
    */
-  setTexture: (texture: DataTexture) => void
+  setTexture: (texture: Texture) => void
   /**
    * Retrace and redraw the shoreline.
    * @returns nothing
@@ -308,7 +308,7 @@ function layerRebuilders(
     rebuildRelief(): void {
       rebuildRelief(context)
     },
-    setTexture(texture: DataTexture): void {
+    setTexture(texture: Texture): void {
       setTexture(context, texture)
     },
     rebuildCoastline(): void {

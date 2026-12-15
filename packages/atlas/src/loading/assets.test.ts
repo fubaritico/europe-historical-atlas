@@ -27,6 +27,8 @@ describe('assets', () => {
         content: '/atlas/content/atlas.json',
         years: '/atlas/years',
         yearManifest: '/atlas/years/index.json',
+        // None from the tests' build: the page bakes the bare terrain in its worker.
+        bareTerrain: null,
       })
     })
   })
@@ -35,7 +37,9 @@ describe('assets', () => {
     it('reads them from the root on the dev server', async () => {
       const { ASSET_URLS, LAND_MASK_URL, RIVERS_URL } = await assetsUnder('/')
       expect(
-        Object.values(ASSET_URLS).every((url) => url.startsWith('/') && !url.startsWith('//'))
+        Object.values(ASSET_URLS).every(
+          (url) => url === null || (url.startsWith('/') && !url.startsWith('//'))
+        )
       ).toBe(true)
       expect(ASSET_URLS.yearManifest).toBe('/years/index.json')
       expect(LAND_MASK_URL).toBe(ASSET_URLS.landMask)
