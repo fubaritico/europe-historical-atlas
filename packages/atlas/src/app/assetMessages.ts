@@ -11,7 +11,10 @@
  * roadmap's robustness chapter names it as one of the four things to build.
  */
 
-import { isAssetError } from '@europe-historical-atlas/core/data/assetError'
+import {
+  isAssetError,
+  isRecoverableLoadFailure,
+} from '@europe-historical-atlas/core/data/assetError'
 
 import type { AtlasMessageKey } from '../i18n'
 import type { Notice } from '../ui/notice'
@@ -63,8 +66,14 @@ export function assetNotice(
 ): Notice {
   // The headline: what failed and what the reader loses, joined into one sentence.
   const policy = ASSET_POLICY[asset]
-  // A failure that is not an AssetError takes the message's `other` case: "… a échoué".
-  const failure = isAssetError(error) ? error.failure : 'unknown'
+  // A fetch the browser rejected for the network, or one not answered in time, is a load that could not be made —
+  // `transport`, as the retries already read it (`isRecoverableLoadFailure`): « Failed to fetch » on a server gone was
+  // told « ont échoué » (the dev's capture, 2026-12-15). Any other throw takes the message's `other` case.
+  const failure = isAssetError(error)
+    ? error.failure
+    : isRecoverableLoadFailure(error)
+      ? 'transport'
+      : 'unknown'
   const title = translate('assetNotice', {
     failed: translate(policy.failed, { failure }),
     loss: translate(policy.loss),
