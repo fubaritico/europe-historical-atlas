@@ -7,7 +7,7 @@
  * page.
  *
  * Each frame the layer is told where the camera looks (`follow`): the tier its zoom stands at, and the tiles it wants
- * fetched (`tileFrame`, `tileFetcher`).
+ * fetched, each at the tier its distance to the camera calls for (`tileFrame`, `tileFetcher`).
  */
 
 import { DataTexture, Mesh, RGBAFormat, ShaderMaterial, UnsignedByteType } from 'three'
@@ -30,7 +30,7 @@ import { tierAt, tileKey, wantedTiles } from './tileFrame'
 
 import type { TileImage, TilePage, TileStore } from './tileCache'
 import type { TileLoadError } from './tileFetcher'
-import type { MapRect, TileAt } from './tileFrame'
+import type { TileAt, TileView } from './tileFrame'
 import type { TintLook } from '../tintOnRelief'
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { BlendMode } from '@europe-historical-atlas/core/pipeline/terrainOptions'
@@ -80,6 +80,8 @@ export interface ImageTileLayerDeps {
    * @returns now
    */
   readonly now: () => number
+  /** The most tiles in frame at once, past the farthest tier's (`tileFrame.wantedTiles`'s budget). */
+  readonly frameTiles: number
 }
 
 /** A year's layer: one mesh over the relief's geometry, what the zoom and the camera change. */
@@ -111,10 +113,10 @@ export interface ImageTileLayer {
   readonly seed: (at: TileAt, image: TileImage) => void
   /**
    * Where the camera looks this frame: the tier read, the tiles fetched.
-   * @param rect - the camera's footprint on the map, normalized
+   * @param view - the camera's view of the map
    * @param zoom - the camera's zoom, `[0, 1]`
    */
-  readonly follow: (rect: MapRect, zoom: number) => void
+  readonly follow: (view: TileView, zoom: number) => void
   /** Stop fetching, let go of the year's tiles, free the material and the textures; the geometry is the relief's. */
   readonly dispose: () => void
 }
@@ -214,10 +216,10 @@ interface TileFollower {
   readonly place: (at: TileAt, image: TileImage) => boolean
   /**
    * Where the camera looks: the tier read, the tiles fetched.
-   * @param rect - the camera's footprint on the map
+   * @param view - the camera's view of the map
    * @param zoom - the camera's zoom
    */
-  readonly follow: (rect: MapRect, zoom: number) => void
+  readonly follow: (view: TileView, zoom: number) => void
   /** Stop fetching. */
   readonly stop: () => void
 }
@@ -289,10 +291,10 @@ function tileFollower(
   })
   return {
     place,
-    follow: (rect, zoom) => {
+    follow: (view, zoom) => {
       const tier = tierAt(zoom, deps.stops)
       setUniform(material, 'tier', tier, 'image tiles')
-      const wanted = wantedTiles(deps.meta, tier, rect)
+      const wanted = wantedTiles(deps.meta, tier, view, deps.frameTiles)
       const keys = wanted.map(([k, tx, ty]) => tileKey(k, tx, ty))
       keep = new Set(keys)
       for (const key of keys) page.touch(key)

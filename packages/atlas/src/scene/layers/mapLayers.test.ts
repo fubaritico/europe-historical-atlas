@@ -237,7 +237,7 @@ function build(
       locale: 'en',
       uploadUnseen,
       imageTiles: tiles,
-      footprint: () => FOOTPRINT,
+      groundView: () => ({ footprint: FOOTPRINT, eye: [0, 2, 2], focalPx: 800 }),
     }),
     uploadUnseen,
     tiles,

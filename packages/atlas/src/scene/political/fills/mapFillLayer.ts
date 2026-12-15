@@ -11,7 +11,7 @@ import { meshVertexGrid, meshWorldDepth } from '../../relief/reliefMesh'
 import { WORLD_WIDTH } from '../../world'
 import { rebuildHatches } from '../hatches/mapHatchLayer'
 import { createImageTileLayer } from '../imageTiles/imageTileLayer'
-import { footprintOnMap, parseTileKey } from '../imageTiles/tileFrame'
+import { parseTileKey, tileViewOf } from '../imageTiles/tileFrame'
 import { paintsExactFills } from '../paintsExactFills'
 import { rebuildTribes } from '../tribes/mapTribeLayer'
 
@@ -126,6 +126,7 @@ function tileLayerOf(context: LayerContext, year: YearToTile): ImageTileLayer {
       tiles.giveUp(at, error)
     },
     now: tiles.now,
+    frameTiles: tiles.frameTiles,
   })
 }
 
@@ -181,8 +182,8 @@ export function rebuildFills(context: LayerContext): boolean {
  */
 export function followTiles(context: LayerContext, zoom: number): void {
   const { handles, sources } = context
-  const footprint = context.footprint()
-  if (handles.fills === null || footprint === null || sources.heightmap === null) return
+  const ground = context.groundView()
+  if (handles.fills === null || ground === null || sources.heightmap === null) return
   const depth = meshWorldDepth(sources.heightmap.meta, WORLD_WIDTH)
-  handles.fills.follow(footprintOnMap(footprint, { width: WORLD_WIDTH, depth }), zoom)
+  handles.fills.follow(tileViewOf(ground, { width: WORLD_WIDTH, depth }), zoom)
 }

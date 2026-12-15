@@ -22,7 +22,7 @@ import type { HatchLayer } from '../political/hatches/hatchLayer'
 import type { ImageTileLayer } from '../political/imageTiles/imageTileLayer'
 import type { TileImage, TileStore } from '../political/imageTiles/tileCache'
 import type { TileLoadError } from '../political/imageTiles/tileFetcher'
-import type { GroundRect, TileAt } from '../political/imageTiles/tileFrame'
+import type { GroundView, TileAt } from '../political/imageTiles/tileFrame'
 import type { NameLayer } from '../political/names/nameLayer'
 import type { TribeCutKey } from '../political/tribes/tribeCutKey'
 import type { TribeLayer } from '../political/tribes/tribeLayer'
@@ -136,10 +136,11 @@ export interface MapLayersDeps {
   /** Where the years' image tiles come from and go to: the store every map shares, how a tile is fetched, who is told. */
   imageTiles: ImageTilesPort
   /**
-   * The camera's footprint on the ground, in the map's world space — the tiles under it are the ones fetched.
-   * @returns the footprint, or `null` before the camera is placed
+   * The camera's footprint on the ground, where it stands and how it projects, in the map's world space — the tiles
+   * under the footprint are the ones fetched, each at the tier its distance to the camera calls for.
+   * @returns the view, or `null` before the camera is placed
    */
-  footprint: () => GroundRect | null
+  groundView: () => GroundView | null
   /** The reader's language, the seas' names written in it (ATLAS-440, the dev: *"multilingual"*). */
   locale: Locale
   /**
@@ -179,6 +180,11 @@ export interface ImageTilesPort {
    * @returns now
    */
   readonly now: () => number
+  /**
+   * The most tiles of a year in frame at once, past its farthest tier's — the room the store keeps for them: a view
+   * that would want more takes its far side coarser.
+   */
+  readonly frameTiles: number
 }
 
 /** The layers plus the things they need, passed to every builder instead of captured in a closure. */

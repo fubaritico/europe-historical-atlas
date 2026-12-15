@@ -14,7 +14,7 @@ import { TileLoadError } from './tileFetcher'
 
 import type { ImageTileLayerDeps } from './imageTileLayer'
 import type { TileImage } from './tileCache'
-import type { TileAt } from './tileFrame'
+import type { TileAt, TileView } from './tileFrame'
 import type { Mock } from 'vitest'
 
 /** Land everywhere, two by two. */
@@ -36,8 +36,13 @@ const LAND = createLandTextures(
   )
 )
 
-/** The whole map, as the camera may frame it. */
-const WHOLE = { u0: 0, v0: 0, u1: 1, v1: 1 }
+/** The whole map framed, the camera over its middle. */
+const WHOLE: TileView = {
+  rect: { u0: 0, v0: 0, u1: 1, v1: 1 },
+  eye: [0, 1, 0],
+  focalPx: 1000,
+  plane: { width: 1, depth: 1 },
+}
 
 /**
  * The layer's collaborators, a tile's fetch driven by the test.
@@ -67,6 +72,7 @@ function deps(
     landed: vi.fn<() => void>(),
     giveUp: vi.fn<(error: TileLoadError) => void>(),
     now: () => 0,
+    frameTiles: 8,
   }
 }
 
@@ -124,6 +130,29 @@ describe('createImageTileLayer', () => {
       const layer = createImageTileLayer(deps())
       layer.follow(WHOLE, 0.7)
       expect(uniform(layer, 'tier')).toBe(2)
+    })
+
+    it('fetches no more tiles in frame than its budget', () => {
+      // Every tile painted, the camera close: the budget alone stops the splitting.
+      const meta = tilesMeta('k')
+      const painted = {
+        ...meta,
+        cellU: 1 / 256,
+        cellV: 1 / 256,
+        tiers: meta.tiers.map((tier) => {
+          const side = 256 / tier.tileCells
+          return { ...tier, tilesX: side, tilesY: side, held: [...Array(side * side).keys()] }
+        }),
+      }
+      const close = { ...WHOLE, focalPx: 1e6 }
+      const fetched = (frameTiles: number): number => {
+        const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))
+        createImageTileLayer({ ...deps(load), meta: painted, frameTiles }).follow(close, 1)
+        return load.mock.calls.length
+      }
+      // A budget of one: the farthest tile alone; of four: the four of the tier below as well — fewer than are
+      // fetched at once (`TILES_IN_FLIGHT`).
+      expect([fetched(1), fetched(4)]).toEqual([1, 5])
     })
 
     it('sets the level of homage and the blend without a rebuild', () => {

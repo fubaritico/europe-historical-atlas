@@ -88,5 +88,6 @@ export function standInTiles(): StandInTiles {
     landed: vi.fn<() => void>(),
     giveUp: vi.fn<ImageTilesPort['giveUp']>(),
     now: () => 0,
+    frameTiles: 8,
   }
 }

@@ -1,8 +1,8 @@
 /**
  * **Which image tiles a frame wants** (`files/plans/atlas/image-tiles.md`): the tier the zoom stands at — one tier a
- * level of detail, entered at the level's stop — and, of the tiers, the tiles under the camera's footprint. The
- * farthest tier is wanted whole: it is the net under every other, so a tile not in yet shows the tier above it, never a
- * hole. Pure: literals in, tiles out.
+ * level of detail, entered at the level's stop — is the finest; under the camera's footprint, each tile at the tier its
+ * distance to the camera calls for, within a budget. The farthest tier is wanted whole: it is the net under every
+ * other, so a tile not in yet shows the tier above it, never a hole. Pure: literals in, tiles out.
  */
 
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
@@ -134,17 +134,202 @@ export function tilesIn(meta: ImageTilesMeta, tier: number, rect: MapRect): Tile
 }
 
 /**
- * The tiles a frame wants, in the order they are to be fetched: the farthest tier whole, then the tier asked for in
- * frame, then the tier just above it in frame — what shows while the one asked for comes in. The tiers between are not
- * wanted: the farthest stands under them.
+ * The screen pixels one pixel of a tile may span before the tile gives way to its four children of the tier below:
+ * one — a tile's pixel no bigger than the screen's (CSS pixels). Finer would ask for tiles the screen cannot show.
+ */
+const TEXEL_PX = 1
+
+/** Where the camera stands and how it projects, in the map's world space — what a tile's size on screen is read from. */
+export interface GroundView {
+  /** The camera's footprint on the ground. */
+  readonly footprint: GroundRect
+  /** The camera's position: `x`, `y` (its height over the ground), `z`. */
+  readonly eye: readonly [x: number, y: number, z: number]
+  /** The screen pixels a world unit spans one world unit away, {@link focalPx}. */
+  readonly focalPx: number
+}
+
+/** A camera's view of the map, as the tiles are chosen from it. */
+export interface TileView {
+  /** The camera's footprint on the map, normalized. */
+  readonly rect: MapRect
+  /** The camera's position, world space. */
+  readonly eye: readonly [x: number, y: number, z: number]
+  /** The screen pixels a world unit spans one world unit away. */
+  readonly focalPx: number
+  /** The map plane's world width and depth — the plane's centre at the map's. */
+  readonly plane: { readonly width: number; readonly depth: number }
+}
+
+/**
+ * The screen pixels a world unit spans one world unit away from a camera.
+ * @param heightPx - the screen's height, CSS pixels
+ * @param fovDeg - the camera's vertical field as projected (`getEffectiveFOV`), degrees
+ * @returns the focal length, pixels
+ */
+export function focalPx(heightPx: number, fovDeg: number): number {
+  return heightPx / 2 / Math.tan((fovDeg * Math.PI) / 360)
+}
+
+/**
+ * A camera's view of the map from its view of the ground.
+ * @param ground - the footprint, the eye and the focal length
+ * @param plane - the map plane's world width and depth
+ * @param plane.width - its width, on X
+ * @param plane.depth - its depth, on Z
+ * @returns the view
+ */
+export function tileViewOf(ground: GroundView, plane: { width: number; depth: number }): TileView {
+  return {
+    rect: footprintOnMap(ground.footprint, plane),
+    eye: ground.eye,
+    focalPx: ground.focalPx,
+    plane,
+  }
+}
+
+/** A tile in the choosing: where it is, how far, and the screen pixels one of its pixels spans. */
+interface Leaf {
+  /** The tile. */
+  readonly at: TileAt
+  /** Its nearest point's distance to the camera, world units. */
+  readonly distance: number
+  /** The screen pixels one of its pixels spans, at its nearest point to the camera. */
+  readonly texelPx: number
+}
+
+/**
+ * A tier of the pyramid — only ever asked of a tier a tile was taken from.
  * @param meta - the year's tiles
- * @param tier - the tier the zoom asks for
- * @param rect - the camera's footprint, normalized
+ * @param tier - the tier's index
+ * @returns the tier
+ * @throws when the pyramid lacks it — a tile of no tier is a defect of this module
+ */
+function shapeOf(meta: ImageTilesMeta, tier: number): ImageTilesMeta['tiers'][number] {
+  const shape = meta.tiers[tier]
+  if (shape === undefined) throw new Error(`image tiles: no tier ${String(tier)} in the pyramid`)
+  return shape
+}
+
+/**
+ * A tile's extent on the map, normalized.
+ * @param meta - the year's tiles
+ * @param at - the tile
+ * @returns its rectangle
+ */
+function tileRect(meta: ImageTilesMeta, at: TileAt): MapRect {
+  const [tier, tx, ty] = at
+  const cells = shapeOf(meta, tier).tileCells
+  const sizeU = cells * meta.cellU
+  const sizeV = cells * meta.cellV
+  return { u0: tx * sizeU, u1: (tx + 1) * sizeU, v0: ty * sizeV, v1: (ty + 1) * sizeV }
+}
+
+/**
+ * Whether a tile meets the camera's footprint.
+ * @param meta - the year's tiles
+ * @param at - the tile
+ * @param rect - the footprint, normalized
+ * @returns whether it is in frame
+ */
+function inFrame(meta: ImageTilesMeta, at: TileAt, rect: MapRect): boolean {
+  const tile = tileRect(meta, at)
+  return tile.u1 > rect.u0 && tile.u0 < rect.u1 && tile.v1 > rect.v0 && tile.v0 < rect.v1
+}
+
+/**
+ * A tile with the screen pixels one of its pixels spans at its nearest point to the camera.
+ * @param meta - the year's tiles
+ * @param at - the tile
+ * @param view - the camera's view
+ * @returns the leaf
+ */
+function leafOf(meta: ImageTilesMeta, at: TileAt, view: TileView): Leaf {
+  const tile = tileRect(meta, at)
+  const { width, depth } = view.plane
+  const [ex, ey, ez] = view.eye
+  const dx = Math.max((tile.u0 - 0.5) * width - ex, 0, ex - (tile.u1 - 0.5) * width)
+  const dz = Math.max((tile.v0 - 0.5) * depth - ez, 0, ez - (tile.v1 - 0.5) * depth)
+  const distance = Math.hypot(dx, ey, dz)
+  const texel = ((tile.u1 - tile.u0) * width) / shapeOf(meta, at[0]).tilePx
+  return { at, distance, texelPx: distance > 0 ? (texel * view.focalPx) / distance : Infinity }
+}
+
+/**
+ * A tile's four children in the tier below that the build painted and the camera frames.
+ * @param meta - the year's tiles
+ * @param at - the tile
+ * @param rect - the footprint, normalized
+ * @returns the children
+ */
+function childrenOf(meta: ImageTilesMeta, at: TileAt, rect: MapRect): TileAt[] {
+  const [tier, tx, ty] = at
+  const shape = meta.tiers[tier + 1]
+  if (shape === undefined) return []
+  const held = heldOf(shape)
+  const children: TileAt[] = []
+  for (const [cx, cy] of [
+    [2 * tx, 2 * ty],
+    [2 * tx + 1, 2 * ty],
+    [2 * tx, 2 * ty + 1],
+    [2 * tx + 1, 2 * ty + 1],
+  ] as const) {
+    const child: TileAt = [tier + 1, cx, cy]
+    if (cx < shape.tilesX && cy < shape.tilesY && held.has(cy * shape.tilesX + cx))
+      if (inFrame(meta, child, rect)) children.push(child)
+  }
+  return children
+}
+
+/**
+ * The leaf to split next: the one whose pixels span the most screen pixels, of a tier above the one asked for and past
+ * {@link TEXEL_PX} — `null` when none is.
+ * @param leaves - the leaves
+ * @param tier - the tier the zoom asks for, the finest
+ * @returns the leaf and its index
+ */
+function coarsest(leaves: readonly Leaf[], tier: number): { leaf: Leaf; index: number } | null {
+  let best: { leaf: Leaf; index: number } | null = null
+  leaves.forEach((leaf, index) => {
+    if (leaf.at[0] < tier && leaf.texelPx > (best?.leaf.texelPx ?? TEXEL_PX)) best = { leaf, index }
+  })
+  return best
+}
+
+/**
+ * The tiles a frame wants, in the order they are to be fetched: the farthest tier whole — the net under every other —
+ * then the tiles in frame, **each at the tier its distance to the camera calls for** (the dev, 2026-12-15: close up, the
+ * tiles of the tier asked for covered a part of a tilted view only). From the farthest tier, the tile whose pixels span
+ * the most screen pixels is split into its children, until each spans at most {@link TEXEL_PX}, the tier the zoom asks
+ * for is reached, or a split would pass `budget` — the near side first, the horizon coarser. The nearest come first.
+ * No margin around the footprint (there was a tile of one before): the budget is spent on what the screen shows, and a
+ * tile entering the frame shows the tier above it until it lands.
+ * @param meta - the year's tiles
+ * @param tier - the tier the zoom asks for: no tile is finer
+ * @param view - the camera's view
+ * @param budget - the most tiles in frame, past the farthest tier's
  * @returns the tiles
  */
-export function wantedTiles(meta: ImageTilesMeta, tier: number, rect: MapRect): TileAt[] {
-  const wanted = tilesIn(meta, 0, WHOLE_MAP)
-  if (tier >= 1) wanted.push(...tilesIn(meta, tier, rect))
-  if (tier >= 2) wanted.push(...tilesIn(meta, tier - 1, rect))
-  return wanted
+export function wantedTiles(
+  meta: ImageTilesMeta,
+  tier: number,
+  view: TileView,
+  budget: number
+): TileAt[] {
+  const net = tilesIn(meta, 0, WHOLE_MAP)
+  if (tier < 1) return net
+  const leaves = net
+    .filter((at) => inFrame(meta, at, view.rect))
+    .map((at) => leafOf(meta, at, view))
+  let inFrameCount = 0
+  for (let split = coarsest(leaves, tier); split !== null; split = coarsest(leaves, tier)) {
+    const parent = split.leaf
+    const children = childrenOf(meta, parent.at, view.rect).map((at) => leafOf(meta, at, view))
+    const after = inFrameCount - (parent.at[0] >= 1 ? 1 : 0) + children.length
+    if (after > budget) break
+    leaves.splice(split.index, 1, ...children)
+    inFrameCount = after
+  }
+  const finer = leaves.filter((leaf) => leaf.at[0] >= 1).sort((a, b) => a.distance - b.distance)
+  return [...net, ...finer.map((leaf) => leaf.at)]
 }
