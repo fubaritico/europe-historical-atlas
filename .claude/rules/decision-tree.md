@@ -25,6 +25,7 @@
 | **Check the external drive (Acer) against its model** — at every start and end of a session as the historian, and whenever he says « le disque », « l'arbo », « c'est rangé ? » | **`/manage-external-drive`** |
 | **File a map or an atlas in the cartothèque** — download, a file or a Commons link he gives, « range la carte » — and enter it in the CMS as a source « Carte » | **`/archive-map-sources`** |
 | **Research, read or check anything historical** — a holder, a city, a region, a border — **before any page is opened, Wikipedia included** | **`/find-sources`** |
+| **Research a year before feudalism (500–700)** — the peoples, their royalties, kings and capitals, the limits between territories, the drawing plan; « la chasse aux noms », « les peuples », « les limites », « plan de dessin » | **`/peoples-and-territories`** (with `/find-sources`) |
 | Enter the research in the CMS (after `/find-sources`)                                                        | `/enter-in-cms`            |
 | **Enter a whole region or a pool of a year at scale** (more than ~50 places, agents; after `/find-sources`)  | **`/bulk-entry`**          |
 | Reason about a subject whose rules are not loaded                                                            | `/rules`                   |

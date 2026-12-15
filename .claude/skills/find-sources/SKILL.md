@@ -1,34 +1,56 @@
 ---
 name: find-sources
-description: Compulsory before ANY historical research, reading or check of a holder, a city, a region or a border — load it first, before opening a single page. Defines the historian's workflow: cartotheque macro-framing (cadre.tsv), top-down hierarchy, parallel research with 2–3 researchers/readers verified by source-auditor, and CMS entry.
+description: Compulsory before ANY historical research, reading or check of a holder, a city, a region or a border — load it first, before opening a single page. Defines the historian's workflow: the other historian session met and the zones split, the oracle kept alive, the maps compared city by city against the base, cartotheque macro-framing (cadre.tsv), parallel research with 2–3 researchers/readers verified by source-auditor, and CMS entry.
 metadata:
   author: europe-map
-  version: '4.2'
+  version: '5.0'
 ---
 
 # Find Sources — Historical Research Pipeline
 
+## The spirit — iterate: look, compare, read, again (the dev, 2026-12-13: _"take the power, we give it to you"_; _"put some flexibility in: iterate, compare, look, read"_)
+
+The checklist below is a frame, not a cage. What drives a research is a loop, run as many times as it takes, without
+waiting to be told:
+
+- **Look** — the maps of the cartothèque that cover the date (`cartes/cartotheque/<century>/<country>/`, `…/europe/`),
+  cut and enlarged on the zone (`outils/py` + PIL, in `TMP/<task>/`).
+- **Compare** — the maps with one another and with the base, a row a city: `resultats/comparaison-des-cartes.md` (a
+  column a map, the base, a verdict). Where they disagree is where to read; a map later than the date is said so (Commons
+  « Europe en 500 » shows the Provence Ostrogothic: that is 508).
+- **Read** — the works, on exactly those disagreements; each one handed to its researcher.
+- **Again** — what the reading settles goes back in the table; what it opens (a new place, a new map, a cited work) is
+  looked at, compared, read. Stop when the table no longer moves.
+
+**With the other historian**: if one is running (`ListAgents`), share the zones (never the same place twice), the tables,
+the warnings (a `cms:batch ecrire`, an export, an oracle `index build` — between two waves). Talk as often as useful.
+
+**Nothing stops for a hitch that has a way round.** The oracle half down (`recall` fails, `search` answers) is not a stop:
+go on with `search` and the books, retry `recall` later. Only the disk absent, or the whole oracle dead after a `start`, stops
+a research. The oracle is kept up by whoever runs the research (`node oracle/src/cli.ts start` when it falls, a
+`Monitor` to watch it); a researcher stopped by a hitch is relaunched, never left.
+
 > **Disposable work goes to `/Volumes/Acer/atlas-historien/TMP/`, then is deleted** (the dev, 2026-12-13): every
 > temporary script, temporary data, trial run, test file — anything thrown away after use — is written under `TMP/`, in a
 > folder named for the task, never in a workspace, the repository, the session's scratchpad or the Mac's disk; it is
-> deleted as soon as the task is done. What can serve again is archived under a clear name in its home
+> deleted as soon as the task is done — `/Volumes/Acer/atlas-historien/outils/vider-tmp <task>`, the one deletion a session may run (a `rm -rf` is denied; the dev, 2026-12-14). What can serve again is archived under a clear name in its home
 > (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
 
-**Architecture:** `Historian (Main)` ➔ `2–3 Researchers / Readers` ⇄ `Source-Auditor` ➔ `Historian (CMS Entry)`
+**Architecture:** `Historian (Main)` ➔ `chasse.py`, one process per lot (a Python loop: strategist ⇄ oracle ⇄ reader ⇄ judge, round after round) ➔ `Historian (CMS Entry)`. Agents only for what a script cannot do: `book-reader` fetches and files a queued book; the historian reads BnF / JSTOR / Gallica in the dev's Chrome.
 
-_(Agent Policy: The "no-agents" rule from 2026-12-09/10 applied ONLY to map collection (`CARTO-696`). Historical text research runs with **2 to 3 `source-researcher` / `book-reader` agents max**, always gated by **1 `source-auditor`**. Never spawn `zone-lead`, and never draw borders during research.)_
+_(2026-12-15: the research loop is Python, `chasse.py`, no longer a team of agents messaging each other: the agents stopped when their turns ran out, and their chains stopped with them. 2–3 lots at once at most, one process each. Never a lead of leads: no agent spawns agents. Never draw borders during research.)_
 
 ## Never (Non-Negotiable Rules)
 
 - **Never validate a holder on Wikipedia or our own map:** Wikipedia is priming and bibliography extraction only. Every holder or chain link requires a `primary`, `scholarly`, or `historian-atlas` work read verbatim.
 - **Never guess or use memory:** Every quote must be copied character-for-character from a saved file in `atlas et livres/livres/` or `ROOT/sources/`.
-- **Never accept an unaudited report:** Every researcher/reader JSON must pass `audit_lot.py` and receive `AUDIT PASS` from `source-auditor` before `build_saisie.py`.
+- **Never accept an unjudged report:** every report passes `audit_lot.py` and `juge_sens.py` (its `-juge-c<N>.json`, newer than the report, PASS) before `build_saisie.py`, which refuses it otherwise.
 - **Never create an unverified enclave:** If a town's supreme polity QID (`topPolityQid`) contradicts `expectedMacroQid` from `cadre.tsv`, flag `borderConflict: true` and require **two independent scholarly/primary witnesses**; otherwise keep it as a divergence for arbitration.
 - **Never confuse `de facto` holding with `de jure` homage:** The map chain follows effective control (taxes, host, justice, investiture). Homage/tribute alone goes in `deJureSuzerain`.
 - **Never ask the suzerain of a person — ask of each title:** Study each title's hierarchy separately up to the supreme sovereign.
 - **Never override the calendar:** When two holders share `YEAR`, the map shows the one who held the territory for the longer part of `YEAR`.
 - **Everything a research makes lives in `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/`** (the dev, 2026-12-13), its `LISEZ-MOI.md` saying what this skill does and how. **At its end, keep and name what can serve again, delete the rest** (step 18). Never enter data while `region_gate.py` refuses.
-- **Never carry on without the disk or the oracle** (the dev, 2026-12-10): no degraded mode, no `grep` instead. When `preflight.py`, `prepare.py` or an agent reports `ORACLE HORS SERVICE` or `DISQUE ABSENT`, **everything stops**, running agents included, and the dev is told at once: the script's macOS notification, and `PushNotification` from this session (« Recherche arrêtée : oracle hors service — <cause> »). Resume only when `oracle_status.py` exits 0.
+- **Never carry on without the disk or the whole oracle** (the dev, 2026-12-10; softened 2026-12-13, « de la souplesse »): no `grep` instead of the oracle. One oracle tool down while the other answers is a hitch, not a stop (« The spirit »): restart it, go on, relaunch any agent it stopped. When the disk is absent, or the whole oracle is still dead after a `start`, **everything stops**, running agents included, and the dev is told at once: the script's macOS notification, and `PushNotification` from this session (« Recherche arrêtée : oracle hors service — <cause> »). Resume only when `oracle_status.py` exits 0.
 
 ## The Run — Checklist (Copy and Tick in Order)
 
@@ -54,11 +76,11 @@ _(Agent Policy: The "no-agents" rule from 2026-12-09/10 applied ONLY to map coll
 
 **Parallel Research & Audit Loop (`2–3 Researchers/Readers` ⇄ `Source-Auditor`)**
 
-- [ ] 8. Spawn `source-auditor` first to get its `AUDITOR_ID` (it waits idle until a researcher sends its report via `SendMessage`).
-- [ ] 9. Spawn **2–3 `source-researcher` agents** (passing `YEAR`, `ROOT`, `LOT`, `REGION`, and `AUDITOR_ID`). Researchers climb the complete hierarchical chain (`City → Lord → ... → Sovereign`), record `topPolityQid` on each district, verify quotes verbatim via `build.py`, and send `ROOT/reports/<LOT>.json` to `source-auditor`.
-- [ ] 10. **Audit & Second Pass:** `source-auditor` runs `audit_lot.py` and checks verbatim quotes, existence witnesses, source authority, chain completeness up to the supreme sovereign, `de facto` vs `de jure` separation, and `expectedMacroQid` enclave conflicts, sending `REJECT` back to the researcher until `AUDIT PASS`.
+- [ ] 8. **Trial, no model, nothing written in the research:** `python3 -I .claude/skills/bulk-entry/scripts/chasse.py essai <year> <zone> <lot>` for each lot: what would be searched and read. A question with 0 passages is a short or ambiguous name: give its other names (Latin, old) in the lot's `note`.
+- [ ] 9. **Launch the hunt, one process per lot, 2–3 at once, in the background:** `python3 -I .claude/skills/bulk-entry/scripts/chasse.py lancer <year> <zone> <lot>` (`--tours 10`; territory mode before 800, feudal after). It reads, re-reads, follows the names and the works the notes cite, climbs every chain to the frame (`cadre.tsv`), judges every answer, audits and judges its own report and turns each error into a question. It resumes where it stopped. Exit 2 `ORACLE HORS SERVICE`, exit 3 `MODÈLE HORS SERVICE`: everything stops (the dev's rule of 2026-12-10). The dev follows `pnpm research-log`; where it stands: `chasse.py etat <year> <zone> <lot>`; one card per place (what is established, suspected, crossed out, bookmarked, the books to find, the chain so far): `travail/chasse/<lot>/fiches/index.md`; its reasoning round by round: `travail/chasse/<lot>/journal.md`.
+- [ ] 10. **Its report** is `travail/reports/<lot>-chasse.json`, audited (`audit_lot.py`) and judged (`juge_sens.py`, `travail/audits/<lot>-chasse-juge-c<N>.json`) by the hunt itself. Exit 1: questions or errors left, each said in `journal.md`, never filled from memory: say them to the dev in the report (step 12).
 - [ ] 10b. **No « nothing read » while a work names the town** (the dev, 2026-12-10: _"it is the fifteenth century — it is impossible to find nothing"_): run `python3 -I .claude/skills/bulk-entry/scripts/rien_lu_check.py <year> <zone>` — for every town left without a holder it asks the oracle which filed works name it, and refuses the town until each one is in its `checkedWorks` (`{"work": <folder>, "why": <what it says, or why it does not answer — a homonym, a later date>}`). A refused town goes back to its researcher. **A researcher is never told to stop an unfinished lot**: one that reaches its turn limit is resumed to go on reading (on 2026-12-10 I ordered two to write their report at once, and 33 towns came back « nothing read »); lots stay small, about ten towns.
-- [ ] 11. For open-access books queued in `ROOT/a-lire.jsonl`, spawn `book-reader` agents (with `AUDITOR_ID`). For BnF, JSTOR, or Gallica items, read directly in the dev's Chrome.
+- [ ] 11. **Books the hunt could not open** are in `travail/a-lire.jsonl`: the free ones fetched and filed by `book-reader` agents (`archive.py work`), then `node oracle/src/cli.ts catalog build` and `index build`, then `chasse.py lancer` again (it resumes and reads them); BnF, JSTOR, Gallica read by the historian in the dev's Chrome.
 - [ ] 12. **The dev's choices are made in the report, never in a page of text** (the dev, 2026-12-10: _"do you think I want a slab of text?"_): no `besoin-de-toi.md`. `rapport_html.py` marks « Choix du dev nécessaire » on every city where the books contradict the drawn map, the city lies near its border, or nothing was read, with the action in one sentence and buttons he ticks; the cities where books and map agree against the base are corrected without asking. Out of the research, a case the report cannot carry is still said **J'AI BESOIN DE TOI**, one simple question.
 
 **Gate, Entry & Teardown (Historian on Main)**
