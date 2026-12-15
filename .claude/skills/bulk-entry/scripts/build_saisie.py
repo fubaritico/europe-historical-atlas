@@ -10,7 +10,6 @@ Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), 
 import datetime
 import glob
 import json
-import os
 import pathlib
 import sqlite3
 import sys
@@ -140,17 +139,15 @@ for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Pa
     if audit_res["status"] != "PASS":
         say('REFUSÉ (audit_lot.py REJECT) : %s (%d erreurs)' % (rep_path.name, len(audit_res["errors"])))
         continue
-    # The judge of meaning (juge_sens.py, 2026-12-15): a report it rejected is refused; one it has not judged, or judged
-    # in an older version, is refused when JUGE_OBLIGATOIRE=1 and only said otherwise, until the judge is calibrated.
+    # The judge of meaning (juge_sens.py, 2026-12-15): a report it did not judge, judged in an older version, or rejected,
+    # is refused — the quotations are word for word (audit_lot.py) AND say what the report makes them say.
     jugement = latest_judgment(rep)
-    if jugement and jugement["status"] != "PASS":
+    if not jugement:
+        say('REFUSÉ (pas jugé par juge_sens.py, ou jugé avant sa dernière modification) : %s' % rep_path.name)
+        continue
+    if jugement["status"] != "PASS":
         say('REFUSÉ (juge_sens.py REJECT) : %s (%d erreurs, %s)' % (rep_path.name, len(jugement["errors"]), pathlib.Path(jugement["path"]).name))
         continue
-    if not jugement:
-        if os.environ.get('JUGE_OBLIGATOIRE') == '1':
-            say('REFUSÉ (pas jugé par juge_sens.py, ou jugé avant sa dernière modification) : %s' % rep_path.name)
-            continue
-        say('PAS JUGÉ (juge_sens.py) : %s, accepté pour l\'instant, à juger avant la saisie' % rep_path.name)
     accepted += 1
     r = json.load(open(rep))
     for d in r.get('districts', []):

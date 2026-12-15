@@ -32,6 +32,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 
 SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
 
@@ -320,12 +321,28 @@ def parse_json_array(text):
     return json.loads(text[start:end + 1])
 
 
-def call_model(prompt, model):
-    """Send one prompt to the judge command and return its answer's text.
+def model_cwd():
+    """A neutral folder to run the model command in, so that no project instructions (CLAUDE.md) and no project hooks
+    of the repository are loaded with each claim: the Acer disk's TMP/modele when the disk is there, else the system's
+    temporary folder. MODELE_CWD overrides it.
+
+    Returns:
+        str: the folder (created when missing).
+    """
+    d = os.environ.get("MODELE_CWD")
+    if not d:
+        d = "/Volumes/Acer/atlas-historien/TMP/modele" if os.path.isdir("/Volumes/Acer/atlas-historien") else os.path.join(tempfile.gettempdir(), "atlas-modele")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def call_model(prompt, model, cmd_env="JUGE_CMD"):
+    """Send one prompt to the model command and return its answer's text.
 
     Args:
-        prompt (str): the whole prompt.
+        prompt (str): the whole prompt (sent on stdin).
         model (str): the model name for the default command.
+        cmd_env (str): the environment variable that may replace the command (JUGE_CMD, CHASSE_CMD).
 
     Returns:
         str: the answer.
@@ -333,15 +350,18 @@ def call_model(prompt, model):
     Raises:
         RuntimeError: when the command fails or answers nothing readable.
     """
-    cmd = os.environ.get("JUGE_CMD") or "claude -p --output-format json --max-turns 1 --model %s" % model
-    run = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=600)
+    cmd = os.environ.get(cmd_env) or "claude -p --output-format json --max-turns 1 --model %s" % model
+    run = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=900, cwd=model_cwd())
     if run.returncode != 0:
-        raise RuntimeError("le juge a échoué (%s) : %s" % (run.returncode, (run.stderr or run.stdout)[:500]))
+        raise RuntimeError("le modèle a échoué (%s) : %s" % (run.returncode, (run.stderr or run.stdout)[:500]))
     out = run.stdout.strip()
     try:
         wrapped = json.loads(out)
-        if isinstance(wrapped, dict) and "result" in wrapped:
-            return wrapped["result"]
+        if isinstance(wrapped, dict):
+            if wrapped.get("is_error") or str(wrapped.get("subtype", "")).startswith("error"):
+                raise RuntimeError("le modèle n'a pas répondu (%s)" % (wrapped.get("subtype") or wrapped.get("result") or "erreur")[:300])
+            if "result" in wrapped:
+                return wrapped["result"]
     except json.JSONDecodeError:
         pass
     return out
@@ -407,7 +427,7 @@ def next_cycle_path(report_path):
     return os.path.join(adir, "%s-juge-c%d.json" % (name, n))
 
 
-def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coherence=True):
+def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coherence=True, coherence_fn=None):
     """Judge every claim of a report and write the result.
 
     Args:
@@ -416,6 +436,8 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
         batch (int): claims per call.
         verdicts_file (str | None): verdicts given instead of calling the model.
         coherence (bool): run the coherence pass.
+        coherence_fn (callable | None): (items, verdicts, year) -> conflicts, run even with verdicts given (chasse.py
+            passes its own); None: the model's coherence pass, only when the verdicts are not given.
 
     Returns:
         dict: {'report', 'year', 'status', 'checkedCount', 'errors', 'warnings', 'verdicts', 'coherence', 'path'}.
@@ -433,11 +455,13 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
         verdicts = given.get("verdicts", []) if isinstance(given, dict) else given
         conflicts = given.get("coherence", []) if isinstance(given, dict) else []
         judge = (given.get("juge") if isinstance(given, dict) else None) or "verdicts donnés : " + os.path.basename(verdicts_file)
+        if coherence and coherence_fn:
+            conflicts = list(conflicts) + list(coherence_fn(items, verdicts, year) or [])
     else:
         judge = os.environ.get("JUGE_CMD") or "claude -p --model %s" % model
         verdicts = judge_items(items, year, model, batch)
         if coherence:
-            conflicts = judge_coherence(items, verdicts, year, model)
+            conflicts = (coherence_fn or (lambda i, v, y: judge_coherence(i, v, y, model)))(items, verdicts, year)
     by_id = {v.get("id"): v for v in verdicts}
     errors, warnings = [], []
     for group in group_claims(items):
