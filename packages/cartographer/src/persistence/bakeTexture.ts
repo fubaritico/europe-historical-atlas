@@ -11,8 +11,8 @@ import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 /**
  * « Générer la texture » from the page (ATLAS-598, the dev, 2026-11-29: *"everything that can be put before and not
  * computed on the fly must be done before, to be called, and loaded"*): the request goes to the Cartographer's own dev
- * server (`devServer/bakeEndpoint.ts`), which has the atlas compute the map's names, overlaps, bands, fills and settled
- * year once — the atlas then loads them instead of computing them at each opening of the map.
+ * server (`devServer/bakeEndpoint.ts`), which has the atlas compute the map's names, overlaps, settled year and image
+ * tiles once — the atlas then loads them instead of computing them at each opening of the map.
  *
  * **In a window, from start to end** (CARTO-648, the dev, 2026-12-05): a window over a veil says each step as the server
  * announces it, nothing else can be done, « Annuler » stops the generation, and the window goes by itself once it is

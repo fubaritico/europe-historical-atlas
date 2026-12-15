@@ -99,6 +99,16 @@ describe('BakeDialog', () => {
       })
       expect(open().getByRole('alert').textContent).toContain('La génération n’a pas pu démarrer.')
     })
+
+    // Review A11Y-001: the step line held the focus and goes with the failure.
+    it('puts the focus on the failure, never on « Fermer »', () => {
+      const { generation } = mounted()
+      act(() => {
+        generation.step('overlaps')
+        generation.fail('broken')
+      })
+      expect(document.activeElement).toBe(open().getByRole('alert'))
+    })
   })
 
   describe('edge cases', () => {

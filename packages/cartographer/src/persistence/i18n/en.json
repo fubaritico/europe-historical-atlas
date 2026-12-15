@@ -23,7 +23,7 @@
   "copySaved": "copy saved as {name}",
   "copyNotSaved": "the copy was not saved (details in the console)",
   "textureDone": "texture of {year} generated in {seconds} s: the atlas loads it without computing it again",
-  "textureCancelled": "generating the texture of {year} cancelled: the files generated before stay",
+  "textureCancelled": "generating the texture of {year} cancelled: no half-written file is left",
   "textureAskFailed": "the generation is not started — the question before starting it could not be asked (details in the console)",
   "textureNotAYear": "“{name}” is not a map of the atlas: the texture is generated for a map named by its year, such as 1200",
   "noSuchMap": "no map named {map} — Open… lists the maps there are",

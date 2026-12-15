@@ -8,15 +8,16 @@ import type { PartsDisk } from './bakeParts'
 
 /**
  * A folder in memory.
- * @param names - the files it holds
+ * @param names - the files it holds, as paths relative to it
+ * @param folder - where it stands
  * @returns the disk and what is left in it
  */
-function folderOf(names: string[]) {
+function folderOf(names: string[], folder = '/f') {
   const left = new Set(names)
   const disk: PartsDisk = {
     list: () => [...left],
     remove: (path) => {
-      left.delete(path.slice(path.lastIndexOf('/') + 1))
+      left.delete(path.slice(folder.length + 1))
     },
   }
   return { disk, left }
@@ -29,7 +30,10 @@ afterEach(() => {
 describe('removeBakeParts', () => {
   describe('happy path', () => {
     it('removes the half-written files and keeps the whole ones', () => {
-      const { disk, left } = folderOf(['year.ready.bin', 'year.ready.bin.part', 'names.fr.json'])
+      const { disk, left } = folderOf(
+        ['year.ready.bin', 'year.ready.bin.part', 'names.fr.json'],
+        '/baked/years/1200'
+      )
       expect(removeBakeParts(disk, '/baked/years/1200')).toEqual(['year.ready.bin.part'])
       expect([...left]).toEqual(['year.ready.bin', 'names.fr.json'])
     })
@@ -42,6 +46,13 @@ describe('removeBakeParts', () => {
       removeBakeParts(disk, '/f')
       expect([...left]).toEqual(['part.json', 'a.partial'])
     })
+  })
+
+  // Review ARCH-001, 2026-12-15: the image tiles are written one folder down.
+  it('removes a half-written tile in a sub-folder', () => {
+    const { disk, left } = folderOf(['tiles.json', 'tiles/3/4-7.png', 'tiles/3/4-8.png.part'])
+    expect(removeBakeParts(disk, '/f')).toEqual(['tiles/3/4-8.png.part'])
+    expect([...left]).toEqual(['tiles.json', 'tiles/3/4-7.png'])
   })
 
   describe('managed errors', () => {
