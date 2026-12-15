@@ -250,7 +250,7 @@ async function loadBakeMiddleware(server: ViteDevServer): Promise<Middleware> {
       removeParts: (year) => {
         parts.removeBakeParts(
           {
-            list: (folder) => readdirSync(folder),
+            list: (folder) => readdirSync(folder, { recursive: true, encoding: 'utf8' }),
             remove: (path) => rmSync(path, { force: true }),
           },
           join(BAKED_YEARS_DIR, String(year))

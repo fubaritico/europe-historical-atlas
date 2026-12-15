@@ -23,7 +23,7 @@
   "copySaved": "copie enregistrée sous {name}",
   "copyNotSaved": "la copie n’a pas été enregistrée (détail dans la console)",
   "textureDone": "texture de {year} générée en {seconds} s : l’atlas la charge sans la recalculer",
-  "textureCancelled": "génération de la texture de {year} annulée : les fichiers générés avant restent",
+  "textureCancelled": "génération de la texture de {year} annulée : aucun fichier à moitié écrit ne reste",
   "textureAskFailed": "la génération n’est pas lancée — la question avant de la lancer n’a pas pu être posée (détail dans la console)",
   "textureNotAYear": "« {name} » n’est pas une carte de l’atlas : la texture se génère pour une carte nommée par son année, comme 1200",
   "noSuchMap": "aucune carte nommée {map} — Ouvrir… liste les cartes qui existent",

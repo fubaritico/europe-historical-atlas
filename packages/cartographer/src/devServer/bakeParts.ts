@@ -1,5 +1,7 @@
 import { PART_SUFFIX } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 
+import { LOG_TAG } from './httpEndpoint'
+
 /**
  * The files `bake:year` left under their temporary name — a generation stopped or failed while writing (CARTO-648, the
  * dev, 2026-12-05: on any problem the file being generated is deleted, the files before it kept). Out of `vite.config.ts`
@@ -8,14 +10,14 @@ import { PART_SUFFIX } from '@europe-historical-atlas/core/pipeline/bakeProgress
 
 /** The disk, reduced to what the removal does — `node:fs` in the server, a stand-in in the tests. */
 export interface PartsDisk {
-  /** The names in a folder; throws as `node:fs` does, `ENOENT` for a folder that is not there. */
+  /**
+   * The files under a folder, its sub-folders included — the image tiles are written in `<tier>/` folders (review
+   * ARCH-001, 2026-12-15) — as paths relative to it; throws as `node:fs` does, `ENOENT` for a folder that is not there.
+   */
   list: (folder: string) => readonly string[]
   /** Remove a file. */
   remove: (path: string) => void
 }
-
-/** The tag every line of the dev server's console starts with. */
-const LOG_TAG = '[Cartographer dev server]'
 
 /**
  * Whether a failure is the folder not being there — nothing was written yet.

@@ -293,3 +293,78 @@ Scenario: ~~the tooltips say the keys of this system~~
 > **Struck 2026-11-25 (CARTO-555, the dev)**: the top bar's four file buttons are gone — they doubled the menu Fichier,
 > which says each command's keys as this system writes them. [Open…], [Save], [Save as…] and [Save a copy] above are
 > Fichier's commands, and their keys.
+
+## Fichier › Générer la texture — ATLAS-598, CARTO-648
+
+> **Written from the code on 2026-12-15** (`persistence/bakeTexture.ts`, `ui/components/BakeDialog/`), the gesture having
+> shipped without its scenario. **Built 2026-11-30** (`7fe1c7a3`, ATLAS-598, the dev, 2026-11-29: *"everything that can be
+> put before and not computed on the fly must be done before"*), **its window 2026-12-05** (CARTO-648, the dev: a window
+> over a veil, the steps, « Annuler »). The dev used the first rung on his server on 2026-11-29 (1200, 37 s); **the window
+> as written here is not walked yet.** The Cartographer's dev server has the atlas's code compute the map ahead — its
+> countries' names, its shared lands' hatches, the year settled with its tribes, and its countries painted in image tiles
+> — and the atlas then loads those files instead of computing them (`pnpm bake:year <year>` does the same from a
+> terminal). The window's ‹escape› and backdrop doing nothing was proposed by Claude and agreed by the dev the same evening.
+
+```gherkin
+Scenario: generate the texture of a map saved
+  Given the map 1200 is open, saved
+  When I choose Fichier › Générer la texture
+  Then a window « Génération de la texture de 1200 » opens over a veil, the page behind inert
+  And it reads « Démarrage du calcul… », then « Étape 1 sur 4 : Les noms des pays » as the server starts it
+  And it lists the four steps in their order — « Les noms des pays », « Les hachures des terres partagées »,
+    « L’année calculée et ses tribus », « Les pays en images, par tuile » — the done ones, the one under way, the rest
+  And once the last step ends the window closes by itself
+  And the bar says « texture de 1200 générée en 37 s : l’atlas la charge sans la recalculer »
+
+Scenario: a map holding changes is saved first, on a question
+  Given the map 1200 is open, modified since its last save
+  When I choose Fichier › Générer la texture
+  Then a question « Générer la texture » asks « Voulez-vous enregistrer la carte et lancer la génération ? »
+  And [Oui] saves the map, then generates its texture — the atlas computes from what is on disk
+  And any other answer generates nothing, and the console says what the author answered
+  And a save that does not land generates nothing — the save says why itself
+
+Scenario: only a map named by its year has a texture
+  Given the map 1200-dessin is open
+  When I choose Fichier › Générer la texture
+  Then no window opens
+  And the bar says « « 1200-dessin » n’est pas une carte de l’atlas : la texture se génère pour une carte nommée par son
+    année, comme 1200 »
+
+Scenario: « Annuler » stops the generation
+  Given the window of 1200 is open on its second step
+  When I press [Annuler]
+  Then the window closes and the server stops computing
+  And the bar says « génération de la texture de 1200 annulée : aucun fichier à moitié écrit ne reste »
+
+Scenario: ‹escape› and a click beside the window do not stop it
+  Given the window of 1200 is open on a step
+  When I press ‹escape›, or click on the veil
+  Then the window stays open and the generation goes on
+  And should the browser close it anyway, it opens again while the generation runs
+
+Scenario: a failure keeps the window open, on its step and its reason
+  Given the window of 1200 is open on « Les hachures des terres partagées »
+  When the computation fails
+  Then the window says « La génération s’est arrêtée à l’étape « Les hachures des terres partagées ». Aucun fichier à
+    moitié écrit ne reste. »
+  And under it « Ce que dit le calcul : » and the computation's own words, the focus on them
+  And its button reads [Fermer], not [Annuler] — nothing runs any more
+  And the console has the reason, as an error
+
+Scenario: a failure before the first step
+  Given the dev server refuses the generation, or does not answer
+  When I choose Fichier › Générer la texture on 1200
+  Then the window says « La génération n’a pas pu démarrer. Les fichiers générés avant restent. » and the reason
+  And the reason is the server's own, or « the dev server answered HTTP <status> » when it gave none
+```
+
+> **What a stop leaves on disk** (review QUAL-002, 2026-12-15): the four steps are computed in memory and the files
+> written only after the last, each under a temporary name renamed once whole — so a failure or « Annuler » during a
+> step writes nothing of the run, and the generation before stays; a stop while the files are written may leave some
+> new and others of the generation before, never a half file. The texts said « the file under way is removed, the files
+> generated before stay », which read as files of this run kept: reworded the same day.
+>
+> **The question that could not be asked** — a second question while one is up, a fault of the wiring — generates
+> nothing and says « la génération n’est pas lancée — la question avant de la lancer n’a pas pu être posée (détail dans
+> la console) », as an alarm. No gesture reaches it today.
