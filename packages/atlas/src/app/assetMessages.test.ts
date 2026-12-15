@@ -135,6 +135,13 @@ describe('assetNotice', () => {
       expect(notice.title).toContain('Les fleuves ont échoué')
       expect(notice.detail).toBe('offline')
     })
+
+    // The dev's capture, 2026-12-15: the server stopped under the page, « Failed to fetch » told as « ont échoué »
+    it('tells a fetch the network refused as a load that could not be made', () => {
+      const notice = assetNotice('regions', new TypeError('Failed to fetch'), fr)
+      expect(notice.title).toContain('n’ont pas pu être chargées')
+      expect(notice.detail).toBe('Failed to fetch')
+    })
   })
 
   describe('unmanaged errors', () => {
