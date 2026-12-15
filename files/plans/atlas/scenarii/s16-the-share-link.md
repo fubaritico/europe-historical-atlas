@@ -21,6 +21,14 @@ Scenario: sharing what I see
 
 ## What the address holds
 
+> **Built 2026-12-15 (ATLAS-618), walked by Claude in an automation tab the same evening, not by the dev yet**: the
+> address is `/atlas/<year>?vue=<x>,<z>,<zoom>` — readable, the year in the path, the view in the query (hole A-22 settled
+> by Claude, the dev having said « finis ton travail »); it is replaced, never pushed, at once when a year is shown and every
+> half second for the view (`app/addressKeeper.ts`); `/atlas/1200` reopens 1200, `/atlas/1200?vue=…` its view too; **no
+> year opens the oldest map** (the dev, 2026-12-15: « même si c'est 500, même si c'est la moins finie »). Not built: the
+> share button and « Lien copié », the country in focus. **Online**, `_redirects` answers `/atlas/<year>` with the atlas's
+> page (`packages/site/deploy/assemble.ts`).
+
 ```gherkin
 Scenario: the address reopens the same map
   Given an address copied from the share button
@@ -48,6 +56,12 @@ Scenario: a damaged address
   And the console keeps the error
 ```
 
+> **Built 2026-12-15 as a window** (the dev, the same evening: _« la boîte de dialogue avec frame + le message + bouton
+> OK »_ — a first rung that said it in a notice was replaced the same hour): `ui/components/MessageDialog`, the frame
+> « Sceau » over a veil, shown once the atlas is open, « OK » or ‹escape› close it. The texts: « Le lien n’a pas pu être
+> lu entièrement. » and « La carte s’ouvre sur ce qui a pu en être lu. » **The same inside the atlas** (the dev): an
+> address typed while the atlas is open reloads the page, and the same opening follows. Walked by Claude on 1450 → 1400.
+>
 > **The dev's rule of 2026-11-06**: an error reaches the screen in a dialog, and the console keeps it
 > (`.claude/rules/error-handling.md`, « An error reaches the screen »). Same case as a saved view that cannot be read
 > (ATLAS-328).
@@ -56,8 +70,9 @@ Scenario: a damaged address
 Scenario: a year the atlas does not have
   Given an address naming 1450, a year with no map
   When I open it
-  Then the error dialog says the atlas has no map for 1450
-  And the atlas opens on its default year, the view kept
+  Then the atlas opens on ~~its default year~~ the nearest map in date — 1400 —, the older of two as near, the view kept
+  And once it is open, a window in the frame « Sceau » says « L’atlas n’a pas de carte pour 1450. » and « Il s’ouvre
+    sur la carte la plus proche, celle de 1400. », with « OK », which closes it
 ```
 
 ## The keyboard and the screen reader

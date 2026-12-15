@@ -40,6 +40,16 @@ export function yearPath(year: number): string {
 }
 
 /**
+ * A year's map: the atlas's own page, opened on that year (ATLAS-618) — another document than the site's, reached by a
+ * plain link.
+ * @param year - the year
+ * @returns its address
+ */
+export function mapPath(year: number): string {
+  return `/atlas/${String(year)}`
+}
+
+/**
  * A work's page.
  * @param address - the last part of its address (`core/content/worksIndex`)
  * @returns its path

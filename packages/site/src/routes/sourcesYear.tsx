@@ -13,6 +13,7 @@ import { yearPageData } from '../sources/pageData.server'
 import {
   SOURCES_PATH,
   contradictionsPath,
+  mapPath,
   vassalsPath,
   worksPath,
   yearPath,
@@ -173,6 +174,10 @@ export default function SourcesYear({ loaderData }: Readonly<Route.ComponentProp
         {after !== null && <RouterLink href={yearPath(after)}>{after} ›</RouterLink>}
       </nav>
       <AtlasText variant="lead">{t('sourcesCounters', { ...counters })}</AtlasText>
+      {/* The map is the atlas's own page, not a route of the site: a plain link (ATLAS-618). */}
+      <p>
+        <a href={mapPath(year)}>{t('sourcesSeeMap', { year: String(year) })}</a>
+      </p>
       <Cities sovereigns={sovereigns} unplaced={unplaced} noHolder={noHolder} />
       <section aria-labelledby="sources-works">
         <SectionHeading

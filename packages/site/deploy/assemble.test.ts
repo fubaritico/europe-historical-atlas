@@ -99,7 +99,7 @@ describe('assemble', () => {
   }
 
   describe('happy path', () => {
-    it('lays the site at the root and the atlas under /atlas, with _headers and no _redirects', () => {
+    it('lays the site at the root and the atlas under /atlas, with _headers and the map’s address', () => {
       const paths = builds()
       expect(assemble(paths)).toBe(5)
       expect(readFileSync(join(paths.out, 'index.html'), 'utf8')).toBe(withPagePolicy(PAGE))
@@ -107,7 +107,9 @@ describe('assemble', () => {
         withPagePolicy(ATLAS_PAGE)
       )
       expect(existsSync(join(paths.out, 'atlas', 'assets', 'main.js'))).toBe(true)
-      expect(existsSync(join(paths.out, '_redirects'))).toBe(false)
+      expect(readFileSync(join(paths.out, '_redirects'), 'utf8')).toBe(
+        '/atlas/:year  /atlas/index.html  200\n'
+      )
       const headers = readFileSync(join(paths.out, '_headers'), 'utf8')
       expect(headers).toContain('/atlas/heightmaps/*')
       // The hashes are in each page, never in the header (2026-12-14: 190 KB of them, 502 on every path).

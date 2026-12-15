@@ -25,10 +25,18 @@ import type { StartupBar } from '../startupBar'
  * Two bakes and not one stays the dev's call of 2026-10-29: the bare terrain first, the year's fills laid over it.
  * @param context - the pipeline's world
  * @param content - the events loading beside the startup, settled once they are pinned or told failed
+ * @param opening - the year to open (ATLAS-618), set in the tunables before it settles; a rejection is the manifest's
+ *   failure — told, the loading screen kept, no map drawn
  * @returns once the map is on screen and the loading screen gone — or once a failure is told, the loading screen kept over it
  */
-export async function startup(context: PipelineContext, content: Promise<void>): Promise<void> {
+export async function startup(
+  context: PipelineContext,
+  content: Promise<void>,
+  opening: Promise<number>
+): Promise<void> {
   const { ui, translate } = context
+  // A failure of the opening is the startup's to tell, once the relief is in: never reported as unhandled meanwhile.
+  opening.catch(() => undefined)
   const year = centuryOf(context)
   const bar = createStartupBar((fraction, label) => {
     ui.progress.report(fraction, label)
@@ -37,6 +45,7 @@ export async function startup(context: PipelineContext, content: Promise<void>):
   bar.step('terrain', 0, translate('phaseTerrain'))
   try {
     if (!(await bringTheRelief(context, bar, year))) return
+    if (!(await yearOpened(context, opening))) return
     await bringTheYear(context, content, bar)
     if (context.isDisposed()) return
     // The bar full on screen, then the loading screen goes on the whole map.
@@ -46,6 +55,24 @@ export async function startup(context: PipelineContext, content: Promise<void>):
   }
   if (context.isDisposed()) return
   ui.dismissLoadingScreen()
+}
+
+/**
+ * Wait for the year to open — the address and the manifest read (ATLAS-618).
+ * @param context - the pipeline's world
+ * @param opening - the year to open
+ * @returns whether it is known; `false` when torn down, or when the manifest failed — told under `yearRegistry`, the
+ *   loading screen kept: with no list of the maps there is no year to draw (`rules/error-handling.md`, a whole map or an
+ *   error screen)
+ */
+async function yearOpened(context: PipelineContext, opening: Promise<number>): Promise<boolean> {
+  try {
+    await opening
+  } catch (error: unknown) {
+    context.ui.reportAssetFailure('yearRegistry', error)
+    return false
+  }
+  return !context.isDisposed()
 }
 
 /**

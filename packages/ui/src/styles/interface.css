@@ -512,3 +512,8 @@
   font: 600 11px/1.2 var(--atlas-font-caps); /* bold (the dev, 2026-12-03), the plate's 400 */
   letter-spacing: 0.3em;
 }
+
+/* A message of the map (ATLAS-618): the frame « Sceau » in the modal's shell, centred by it — a reading width. */
+.atlas-message__frame {
+  width: min(26rem, calc(100vw - 2rem));
+}

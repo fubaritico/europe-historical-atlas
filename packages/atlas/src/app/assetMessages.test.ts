@@ -31,10 +31,11 @@ describe('ASSET_POLICY', () => {
   })
 
   describe('variants', () => {
-    it('makes the relief the only thing the map cannot do without', () => {
-      // A product decision, stated once, rather than an accident of which catch someone wrote.
+    it('makes the relief and the list of the maps the only things the map cannot do without', () => {
+      // A product decision, stated once, rather than an accident of which catch someone wrote. The list of the maps
+      // since ATLAS-618: without it no year can be opened.
       const blocking = ASSETS.filter((asset) => ASSET_POLICY[asset].severity === 'blocking')
-      expect(blocking).toEqual(['heightmap'])
+      expect(blocking).toEqual(['heightmap', 'yearRegistry'])
     })
 
     it.each(LOCALES)(

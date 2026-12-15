@@ -206,6 +206,13 @@ describe('a year’s page', () => {
       expect(link.getAttribute('href')).toBe('/sources/1100/villes/royaume-de-france')
       expect(link.closest('li')?.textContent).toContain('4 villes')
     })
+
+    // ATLAS-618: the map opened on the year, at its address.
+    it('opens the year’s map', async () => {
+      renderPage(SourcesYear, YEAR)
+      const link = await screen.findByRole('link', { name: 'Voir la carte de 1100' })
+      expect(link.getAttribute('href')).toBe('/atlas/1100')
+    })
   })
 
   describe('variants', () => {

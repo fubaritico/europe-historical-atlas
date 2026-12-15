@@ -92,6 +92,8 @@ export interface Viewport {
   readonly camera: PerspectiveCamera
   /** Map navigation — arrow pan, wheel zoom, yaw locked north. */
   readonly controls: MapControls
+  /** The page's canvas the map is drawn on, as it was handed in. */
+  readonly canvas: HTMLCanvasElement
   /**
    * Re-derive the camera's pannable range from the live extent.
    * @returns nothing
@@ -294,6 +296,7 @@ export function createViewport(
     overlay,
     camera,
     controls,
+    canvas,
     applyExtent(): void {
       controls.setExtent(extentRect(dev.extent))
     },

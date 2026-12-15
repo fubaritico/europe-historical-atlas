@@ -25,6 +25,10 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `staleMapDetail` — What that means and what to do: computed on the spot, generate the map again.
  * - `tilesFailed` — Some of a year's image tiles could not be had after their tries; `year` is given as text.
  * - `tilesFailedDetail` — What the reader sees there instead — the tier above — and what to do.
+ * - `addressNoMap` — The map's address names a year the atlas has no map for (ATLAS-618); `year` is given as text.
+ * - `addressNoMapDetail` — What the atlas opens instead: the nearest map; `year` is its year, as text.
+ * - `addressUnreadable` — The map's address holds a year or a view that cannot be read.
+ * - `addressUnreadableDetail` — What the atlas opens instead: what could be read, the default for the rest.
  */
 export type AtlasMessageKey = keyof typeof en
 

@@ -4,7 +4,15 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { fileFor, headersFor, readHeaderRules, ruleCovers, serve } from './serve'
+import {
+  fileFor,
+  headersFor,
+  readHeaderRules,
+  readRewrites,
+  rewriteFor,
+  ruleCovers,
+  serve,
+} from './serve'
 
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -34,6 +42,7 @@ function deployFolder(): string {
   writeFileSync(join(root, 'atlas', 'index.html'), '<p>map</p>')
   writeFileSync(join(root, 'atlas', 'app.js'), 'run()')
   writeFileSync(join(root, '_headers'), HEADERS)
+  writeFileSync(join(root, '_redirects'), '/atlas/:year  /atlas/index.html  200\n')
   return root
 }
 
@@ -81,6 +90,30 @@ describe('serve', () => {
     ])('finds %s as Netlify’s pretty URLs do', (_, path, expected) => {
       const root = deployFolder()
       expect(fileFor(root, path)).toBe(join(root, expected))
+    })
+
+    // ATLAS-618: the map's address is the atlas's page, which reads its year from it.
+    it('answers the map’s address with the atlas’s page, and a file under /atlas with the file', async () => {
+      const base = await served(deployFolder())
+      const page = await fetch(`${base}/atlas/1200`)
+      const file = await fetch(`${base}/atlas/app.js`)
+      expect([page.status, await page.text(), await file.text()]).toEqual([
+        200,
+        '<p>map</p>',
+        'run()',
+      ])
+    })
+
+    it('reads a placeholder as one segment, never deeper nor empty', () => {
+      const rules = readRewrites(
+        '# the map\n/atlas/:year  /atlas/index.html  200\n/old  /new  301\n'
+      )
+      expect(rules).toEqual([{ from: '/atlas/:year', to: '/atlas/index.html' }])
+      expect(
+        ['/atlas/1200', '/atlas/1200/', '/atlas/years/1200', '/atlas/', '/sources/1200'].map(
+          (path) => rewriteFor(rules, path)
+        )
+      ).toEqual(['/atlas/index.html', '/atlas/index.html', null, null, null])
     })
 
     it('sends a deeper rule’s headers on top of the domain’s', () => {
