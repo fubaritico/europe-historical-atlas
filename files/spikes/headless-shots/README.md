@@ -17,6 +17,7 @@ otherwise leave nothing behind"_ (2026-11-18).
 node files/spikes/headless-shots/shoot-map.mjs after http://localhost:5173/atlas/ /some/out/dir 0.97 25 rome,lyon
 node files/spikes/headless-shots/shoot-page.mjs "http://localhost:5173/atlas/icons.html?council" /some/out/council.png 1500 800 6
 node files/spikes/headless-shots/measure-page.mjs "http://localhost:5199/?map=1100" files/spikes/headless-shots/steps-cities.mjs
+node files/spikes/headless-shots/measure-page.mjs https://europe-historical-atlas.netlify.app/atlas/ files/spikes/headless-shots/steps-year-switch.mjs
 node files/spikes/headless-shots/count-draws.mjs http://localhost:8888/atlas/ 30 0,0.5,0.8,1 lyon
 ```
 

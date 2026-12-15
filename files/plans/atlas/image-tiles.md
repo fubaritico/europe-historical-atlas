@@ -7,13 +7,13 @@
 
 ## Why — measured on the site, 2026-12-14 (1100 → 1400, an automation tab, the files in Chrome's cache)
 
-| what | time | nature |
-| --- | --- | --- |
-| the year's polities, borders, registry | 414 ms | the host asked again (`max-age=0`) |
-| the files the build prepared | ~290 ms | the host asked again, a second wave |
-| the cut in frame, in the worker | 325 ms | building triangles |
+| what                                       | time    | nature                                   |
+| ------------------------------------------ | ------- | ---------------------------------------- |
+| the year's polities, borders, registry     | 414 ms  | the host asked again (`max-age=0`)       |
+| the files the build prepared               | ~290 ms | the host asked again, a second wave      |
+| the cut in frame, in the worker            | 325 ms  | building triangles                       |
 | laying the fills and the lines on the page | ~350 ms | building and uploading ~60 MB of buffers |
-| the names | 243 ms | a third wave, after the map |
+| the names                                  | 243 ms  | a third wave, after the map              |
 
 The two first and the last are fixed by steps 1 and 2 (`bake/mapsFolder.ts`, `loading/earlyFiles.ts`). **What is
 left is the design**: every map is still made in the reader's browser — its outlines cut into ~870 000 triangles laid on
@@ -120,6 +120,26 @@ direct upload: **14 ms and 15 ms for 21 tiles** (a synthetic tile in Chrome — 
   the widest band (`IMAGE_BAND_KM` from `data/vassalBand`, ~320 m a step), and the shader mixes the two levels' bands as
   the fills did. `IMAGE_TILES_VERSION` 3; every map painted again once. Proved on the dev server against the site, the
   same camera: with the band switched off on the GPU, the two maps were the same.
+
+## Step 2d — what a change of date still cost, and the tribes and the names lightened (2026-12-15)
+
+Measured on the site after step 2c (a headless Chrome, `files/spikes/headless-shots/steps-year-switch.mjs`): **1100 →
+1400 with nothing in cache, 1.56 s** — the prepared file `year.ready.bin` 3.3 MB of the 4.4 on the wire, ~0.6 s of
+network; **the same with every file in cache, 0.67 s** of computation; a neighbour already prepared, 0.09 s.
+
+- **The tribes were still triangles, three vertices each** (`tribePatches`): 2,071,443 vertices for 1400's eleven
+  tribes, 350,551 distinct — six to a grid node; 41 MB inflated in the page, laid on the relief vertex by vertex and
+  uploaded. Now shared by `indexFill`, as the fills' were since ATLAS-333: each vertex measured, filed, laid and uploaded
+  once, the triangles drawn by index. The prepared file's indices are written as their differences (small, they gzip):
+  **`year.ready.bin` of 1400, 3.3 MB → 1.9 MB**. `READY_YEAR_VERSION` 6, in every map's fingerprint, so every map is baked
+  again once.
+- **The names' median height** (`nameGeometry.flatten`) sorted each name's samples with a comparison function:
+  168 ms of the change to 1400. A selection (`core/utils/median`) gives the same value without the sort.
+- **Measured on an unminified build served locally** (no network, not the site's figures): 1100 → 1400 with nothing
+  prepared **0.56 s**, with the files in cache **0.42 s**. What is left: the uploads to the GPU and the shaders'
+  compilation (~0.17 to 0.27 s, native), the ground sampled under the names (~0.11 s).
+- **Next, if the dev wants it**: the tribes painted into the tiles too — their limit's band and its wave, their colour
+  spilling past the outline but not over a neighbour, need a picture of their own per tile; judged on his screen.
 
 ## At scale — hundreds of maps (REPO-731)
 

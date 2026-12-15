@@ -10,8 +10,11 @@
  *
  * Layout, little-endian: `EHAY`, the version (a byte), three bytes of nought; the stamp's length and the settled
  * year's (two `uint32`); the stamp, in ASCII; the settled year, JSON in UTF-8; then the tribes: their count
- * (`uint32`), for each its count of vertices (`uint32`), its tint (three bytes) and its style (a byte); then each
- * tribe's triangles (two `float32` a vertex), distances, claimed distances and land (one `float32` a vertex each).
+ * (`uint32`), for each its count of vertices and of indices (two `uint32`), its tint (three bytes) and its style (a
+ * byte); then each tribe's vertices (two `float32` a vertex), distances, claimed distances and land (one `float32` a
+ * vertex each), and its triangles' indices, three a triangle, each written as its difference to the one before (`int32`,
+ * the first to nought): neighbouring triangles name neighbouring vertices, so the differences are small and the file
+ * gzips to 1.2 MB of tribes for 1400 where the indices as they are made 2.8 (measured 2026-12-15).
  */
 
 import { fingerprint } from '../utils/fingerprint'
@@ -27,9 +30,11 @@ export const READY_YEAR_FILE = 'year.ready.bin'
 /**
  * The format's version: a file of another one is refused, and it is part of the stamp. 2 since CARTO-665 (each group's
  * ink and weight), 3 since its opacity (2026-12-08) — a file of 2 holds inks with no opacity; 4 since the borders stop
- * at the relief's frame (ATLAS-566, 2026-12-09) — a file of 3 holds lines run out over the margin.
+ * at the relief's frame (ATLAS-566, 2026-12-09) — a file of 3 holds lines run out over the margin; 6 since the tribes'
+ * vertices are shared and their indices written as differences (2026-12-15) — a file of 4 holds three vertices a
+ * triangle, six times the vertices (5, the indices as they are, lived an hour on the coder's machine, never published).
  */
-export const READY_YEAR_VERSION = 4
+export const READY_YEAR_VERSION = 6
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const
@@ -37,8 +42,8 @@ const MAGIC = [0x45, 0x48, 0x41, 0x59] as const
 /** The header's size, in bytes. */
 const HEADER_BYTES = 16
 
-/** Each tribe's entry: its count of vertices, its tint and its style. */
-const TRIBE_BYTES = 8
+/** Each tribe's entry: its count of vertices and of indices, its tint and its style. */
+const TRIBE_BYTES = 12
 
 /** A tribe's styles, in the order of the byte that files them. */
 const STYLES: readonly TribeStyle[] = ['band', 'outlined', 'margin', 'distant']
@@ -111,6 +116,42 @@ function ascii(text: string): number[] {
 }
 
 /**
+ * Indices as their differences, each to the one before — the first to nought.
+ * @param indices - a triangle list's indices
+ * @returns the differences, signed
+ */
+function differences(indices: Uint32Array): Int32Array {
+  const out = new Int32Array(indices.length)
+  let before = 0
+  // A plain loop: a call per index was 17 ms of the page for 1400's two million (2026-12-15)
+  for (let at = 0; at < indices.length; at++) {
+    const index = indices[at] ?? 0
+    out[at] = index - before
+    before = index
+  }
+  return out
+}
+
+/**
+ * Indices from their differences — {@link differences} undone — each checked against the tribe's vertices in the
+ * same pass: a file that names a vertex it does not hold is refused here, never drawn (review SEC-001, 2026-12-15).
+ * @param run - the differences
+ * @param vertices - the tribe's count of vertices
+ * @returns the indices; `null` when they are not triangles of those vertices
+ */
+function sums(run: Int32Array, vertices: number): Uint32Array | null {
+  if (run.length % 3 !== 0) return null
+  const out = new Uint32Array(run.length)
+  let index = 0
+  for (let at = 0; at < run.length; at++) {
+    index += run[at] ?? 0
+    if (index < 0 || index >= vertices) return null
+    out[at] = index
+  }
+  return out
+}
+
+/**
  * Write a year's tribes.
  * @param tribes - the patches
  * @returns their bytes
@@ -118,22 +159,33 @@ function ascii(text: string): number[] {
  */
 function encodeTribes(tribes: readonly TribePatch[]): Uint8Array {
   const counts = tribes.map((patch) => {
-    const count = patch.triangles.length / 2
+    const count = patch.vertices.length / 2
     if ([patch.distances, patch.claimed, patch.land].some((run) => run.length !== count))
       throw new Error(`ready year: a tribe's runs are not one per vertex of its ${String(count)}`)
     return count
   })
   const head = 4 + TRIBE_BYTES * tribes.length
-  const floats = counts.reduce((sum, count) => sum + 5 * count, 0)
-  const bytes = new Uint8Array(head + 4 * floats)
+  // Five floats a vertex, and one index of four bytes a corner of a triangle.
+  const words = tribes.reduce(
+    (sum, patch, index) => sum + 5 * (counts[index] ?? 0) + patch.indices.length,
+    0
+  )
+  const bytes = new Uint8Array(head + 4 * words)
   const view = new DataView(bytes.buffer)
   view.setUint32(0, tribes.length, true)
   let at = head
   tribes.forEach((patch, index) => {
     const entry = 4 + TRIBE_BYTES * index
     view.setUint32(entry, counts[index] ?? 0, true)
-    bytes.set([patch.tint.r, patch.tint.g, patch.tint.b, STYLES.indexOf(patch.style)], entry + 4)
-    for (const run of [patch.triangles, patch.distances, patch.claimed, patch.land]) {
+    view.setUint32(entry + 4, patch.indices.length, true)
+    bytes.set([patch.tint.r, patch.tint.g, patch.tint.b, STYLES.indexOf(patch.style)], entry + 8)
+    for (const run of [
+      patch.vertices,
+      patch.distances,
+      patch.claimed,
+      patch.land,
+      differences(patch.indices),
+    ]) {
       bytes.set(new Uint8Array(run.buffer, run.byteOffset, run.byteLength), at)
       at += run.byteLength
     }
@@ -187,29 +239,35 @@ function readTribes(
     throw refuse(`cut short in its ${String(count)} tribes`)
   let at = from + 4 + TRIBE_BYTES * count
   // A copy of each run, on a buffer of its own: the runs start anywhere, and a patch outlives the file.
-  const run = (floats: number): Float32Array => {
-    if (at + 4 * floats > buffer.byteLength) throw refuse('a tribe runs past the end of the file')
-    const copy = new Float32Array(buffer.slice(at, at + 4 * floats))
-    at += 4 * floats
+  const words = (count: number): ArrayBuffer => {
+    if (at + 4 * count > buffer.byteLength) throw refuse('a tribe runs past the end of the file')
+    const copy = buffer.slice(at, at + 4 * count)
+    at += 4 * count
     return copy
   }
+  const run = (floats: number): Float32Array => new Float32Array(words(floats))
   const patches = Array.from({ length: count }, (_, index) => {
     const entry = 4 + TRIBE_BYTES * index
     const vertices = view.getUint32(entry, true)
-    const style = STYLES[view.getUint8(entry + 7)]
+    const corners = view.getUint32(entry + 4, true)
+    const style = STYLES[view.getUint8(entry + 11)]
     if (style === undefined) throw refuse(`tribe ${String(index)} has a style there is not`)
-    return {
+    const patch = {
       tint: {
-        r: view.getUint8(entry + 4),
-        g: view.getUint8(entry + 5),
-        b: view.getUint8(entry + 6),
+        r: view.getUint8(entry + 8),
+        g: view.getUint8(entry + 9),
+        b: view.getUint8(entry + 10),
       },
-      triangles: run(2 * vertices),
+      vertices: run(2 * vertices),
       distances: run(vertices),
       claimed: run(vertices),
       land: run(vertices),
+      indices: sums(new Int32Array(words(corners)), vertices),
       style,
     }
+    if (patch.indices === null)
+      throw refuse(`tribe ${String(index)} has indices that are not triangles of its vertices`)
+    return { ...patch, indices: patch.indices }
   })
   if (at !== buffer.byteLength) throw refuse('bytes left after its tribes')
   return patches
@@ -282,7 +340,8 @@ export function readReadyYear(buffer: ArrayBuffer, where: string): ReadyYear {
   const settledLength = view.getUint32(12, true)
   const tribesAt = HEADER_BYTES + stampLength + settledLength
   if (tribesAt > buffer.byteLength) throw refuse(`${String(buffer.byteLength)} bytes, cut short`)
-  const stamp = String.fromCharCode(...new Uint8Array(buffer, HEADER_BYTES, stampLength))
+  // Decoded, not spread into a call: a stamp of a broken file's length would pass the engine's arguments (SEC-002)
+  const stamp = new TextDecoder().decode(new Uint8Array(buffer, HEADER_BYTES, stampLength))
   const text = new TextDecoder().decode(
     new Uint8Array(buffer, HEADER_BYTES + stampLength, settledLength)
   )

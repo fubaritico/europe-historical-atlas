@@ -348,9 +348,9 @@ describe('createWorkerMapCompute', () => {
       const here = createInlineMapCompute()
       await here.setSources(sources())
       expect(across).toEqual(await here.cutTribes([tribe], request))
-      expect(across[0]?.triangles.length).toBeGreaterThan(0)
-      // Its four arrays handed over, not copied.
-      expect(link.transfers.at(-1)).toHaveLength(4)
+      expect(across[0]?.indices.length).toBeGreaterThan(0)
+      // Its five arrays handed over, not copied.
+      expect(link.transfers.at(-1)).toHaveLength(5)
     })
 
     // CARTO-439, found in the dev's atlas the same day: the page sent each tribe field by field, the outlined mark left

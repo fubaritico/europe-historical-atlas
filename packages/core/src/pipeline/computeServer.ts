@@ -59,7 +59,9 @@ async function runYearCommand(
       const patches = await compute.cutTribes(command.tribes, command.request)
       // Each patch's four arrays, handed over like the fills.
       const transfer = patches.flatMap((patch) =>
-        [patch.triangles, patch.distances, patch.claimed, patch.land].flatMap(transferable)
+        [patch.vertices, patch.indices, patch.distances, patch.claimed, patch.land].flatMap(
+          transferable
+        )
       )
       return { payload: { kind: 'tribes', patches }, transfer }
     }

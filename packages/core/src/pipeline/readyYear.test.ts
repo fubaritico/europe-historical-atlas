@@ -67,11 +67,12 @@ const SETTLED: SettledYear = {
   overlapsFrom: 'build',
 }
 
-/** Two tribes: one of three vertices, outlined, and one of none. */
+/** Two tribes: one of three vertices, outlined, two triangles sharing two of them, and one of none. */
 const TRIBES: TribePatch[] = [
   {
     tint: { r: 16, g: 32, b: 48 },
-    triangles: new Float32Array([0, 0, 0.5, 0, 0.5, 0.5]),
+    vertices: new Float32Array([0, 0, 0.5, 0, 0.5, 0.5]),
+    indices: new Uint32Array([0, 1, 2, 2, 1, 0]),
     distances: new Float32Array([-3.5, 0, 12.25]),
     claimed: new Float32Array([40, 40, -1]),
     land: new Float32Array([1, 0, 1]),
@@ -79,7 +80,8 @@ const TRIBES: TribePatch[] = [
   },
   {
     tint: { r: 0, g: 0, b: 0 },
-    triangles: new Float32Array(0),
+    vertices: new Float32Array(0),
+    indices: new Uint32Array(0),
     distances: new Float32Array(0),
     claimed: new Float32Array(0),
     land: new Float32Array(0),
@@ -174,10 +176,28 @@ describe('a year prepared by the build', () => {
       ]).toEqual([
         '3 bytes',
         'not its opening bytes',
-        'version 7, 4 expected',
+        'version 7, 6 expected',
         '40 bytes, cut short',
         'a tribe runs past the end of the file',
         'bytes left after its tribes',
+      ])
+    })
+
+    // Review SEC-001, 2026-12-15: an index past the tribe's vertices is refused at the reader, so the page computes.
+    it('refuses a tribe whose indices name a vertex it does not hold, or are not whole triangles', () => {
+      const [patch] = TRIBES
+      if (patch === undefined) throw new Error('test: no tribe')
+      const past = encodeReadyYear({
+        ...YEAR,
+        tribes: [{ ...patch, indices: Uint32Array.from([0, 1, 3]) }],
+      })
+      const loose = encodeReadyYear({
+        ...YEAR,
+        tribes: [{ ...patch, indices: Uint32Array.from([0, 1]) }],
+      })
+      expect([refusal(past), refusal(loose)]).toEqual([
+        'tribe 0 has indices that are not triangles of its vertices',
+        'tribe 0 has indices that are not triangles of its vertices',
       ])
     })
 
@@ -221,10 +241,11 @@ describe('a year prepared by the build', () => {
     it('reads a tribe on a buffer of its own, whatever place its runs start at in the file', () => {
       // A stamp of an odd length shifts every run off a multiple of four.
       const read = writtenThenRead({ ...YEAR, stamp: 'abc' })
-      expect([read.tribes[0]?.distances, read.tribes[0]?.triangles.buffer.byteLength]).toEqual([
-        TRIBES[0]?.distances,
-        24,
-      ])
+      expect([
+        read.tribes[0]?.distances,
+        read.tribes[0]?.vertices.buffer.byteLength,
+        read.tribes[0]?.indices,
+      ]).toEqual([TRIBES[0]?.distances, 24, TRIBES[0]?.indices])
     })
   })
 })

@@ -40,23 +40,32 @@ export interface TribeBuffers {
   land: Float32Array
   /** Each vertex's tribe style, as {@link TRIBE_STYLE_CODES} numbers it. */
   style: Float32Array
+  /** Three indices a triangle, into every tribe's vertices — each patch's own, moved past the patches before it. */
+  indices: Uint32Array
 }
 
 /**
  * How many vertices a patch has, checked against what it carries per vertex.
  * @param patch - the patch
  * @returns its vertex count
- * @throws when a per-vertex array is of another length — built together, so a mismatch is a defect, and a
+ * @throws when a per-vertex array is of another length, or an index names no vertex of the patch — built together, so a mismatch is a defect, and a
  *   guessed distance would fade a tribe from a line nobody drew
  */
 function vertexCount(patch: TribePatch): number {
-  const count = Math.floor(patch.triangles.length / 2)
-  // Every per-vertex array must match the triangles' vertex count.
+  const count = Math.floor(patch.vertices.length / 2)
+  // Every per-vertex array must match the vertex count.
   for (const per of [patch.distances, patch.claimed, patch.land])
     if (per.length !== count)
       throw new Error(
         `tribe layer: ${String(count)} vertices but ${String(per.length)} distances or land values`
       )
+  // And every index must name one of them: past them, it would draw another tribe's vertex.
+  let highest = 0
+  for (const index of patch.indices) highest = Math.max(highest, index)
+  if (patch.indices.length % 3 !== 0 || (patch.indices.length > 0 && highest >= count))
+    throw new Error(
+      `tribe layer: ${String(patch.indices.length)} indices that are not triangles of its ${String(count)} vertices`
+    )
   return count
 }
 
@@ -74,7 +83,7 @@ function writePatch(
   at: number,
   surface: TintSurface
 ): number {
-  const { triangles, tint } = patch
+  const { vertices, tint } = patch
   const { grid, nodes, worldWidth, worldDepth } = surface
   const { positions, tints } = out
   const count = patch.distances.length
@@ -82,8 +91,8 @@ function writePatch(
   // tribes when each vertex was written through two `set([…])` (measured 2026-11-08). Indices the loop keeps in range
   // (`noUncheckedIndexedAccess`) — `vertexCount` checked every length: the `NaN` never stands in for anything.
   for (let k = 0; k < count; k++) {
-    const u = triangles[2 * k] ?? Number.NaN
-    const v = triangles[2 * k + 1] ?? Number.NaN
+    const u = vertices[2 * k] ?? Number.NaN
+    const v = vertices[2 * k + 1] ?? Number.NaN
     // Lay the vertex on the relief, then its colour beside it.
     const p = 3 * (at + k)
     positions[p] = (u - 0.5) * worldWidth
@@ -104,8 +113,8 @@ function writePatch(
 /**
  * The positions, colours, distances and land of every tribe's vertices, in world space.
  * @param options - the patches and the surface they are laid on
- * @returns the buffers, one entry per vertex in each
- * @throws when a patch carries a different number of distances or land values than vertices
+ * @returns the buffers, one entry per vertex in each, and three indices a triangle
+ * @throws when a patch carries a different number of distances or land values than vertices, or an index past them
  */
 export function tribeBuffers(options: TribeGeometry): TribeBuffers {
   // Count every vertex first, so each buffer is allocated once at its exact size.
@@ -117,9 +126,18 @@ export function tribeBuffers(options: TribeGeometry): TribeBuffers {
     claimed: new Float32Array(vertices),
     land: new Float32Array(vertices),
     style: new Float32Array(vertices),
+    indices: new Uint32Array(options.patches.reduce((sum, patch) => sum + patch.indices.length, 0)),
   }
-  // Then write the patches one after the other.
+  // Then write the patches one after the other, each one's indices moved past the vertices before it.
   let at = 0
-  for (const patch of options.patches) at = writePatch(patch, out, at, options)
+  let corner = 0
+  for (const patch of options.patches) {
+    out.indices.set(
+      patch.indices.map((index) => index + at),
+      corner
+    )
+    corner += patch.indices.length
+    at = writePatch(patch, out, at, options)
+  }
   return out
 }
