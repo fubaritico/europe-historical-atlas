@@ -1,6 +1,6 @@
 # Les noms de lieux à trier — nom d’époque ou nom actuel ?
 
-> Écrit par `pnpm names:check` le 2026-12-09 (CMS-495), depuis le contenu du CMS : le nom de chaque lieu comparé au nom
+> Écrit par `pnpm names:check` le 2026-12-13 (CMS-495), depuis le contenu du CMS : le nom de chaque lieu comparé au nom
 > que Wikidata donne au même lieu — son nom français, sinon son nom anglais, sinon son nom multilingue. Un nom déjà
 > trié et gardé tel quel n’y revient pas tant qu’il ne change pas (`packages/cms/src/names/keptNames.ts`). Un nom
 > d’époque se trie ainsi : le lieu prend son nom d’aujourd’hui, l’ancien devient son « Nom d’époque ».
@@ -9,13 +9,13 @@
 
 | ce que la comparaison dit | lieux |
 | --- | --- |
-| le nom de la base est celui de Wikidata | 18538 |
+| le nom de la base est celui de Wikidata | 18589 |
 | le nom diffère, déjà trié et gardé | 303 |
-| **le nom diffère : à trier** | **36** |
+| **le nom diffère : à trier** | **38** |
 | Wikidata ne connaît pas l’identifiant du lieu | 0 |
-| Wikidata ne donne ni nom français, ni anglais, ni multilingue | 42 |
+| Wikidata ne donne ni nom français, ni anglais, ni multilingue | 41 |
 | pas d’identifiant Wikidata | 0 |
-| **lieux lus** | **18919** |
+| **lieux lus** | **18971** |
 
 ## À trier
 
@@ -23,6 +23,8 @@
 
 | lieu | nom dans la base | nom de Wikidata | langue | alias | identifiant |
 | --- | --- | --- | --- | --- | --- |
+| 2811 | Ouistreham | Ouistreham-Riva-Bella | français | oui | Q274825 |
+| 5214 | Thorn | Thorne | anglais |  | Q135397617 |
 | 14267 | Peresopnytsia | Peressopnytsia | français |  | Q4350947 |
 | 15114 | Burg Linn | Castle Linn | anglais |  | Q1012990 |
 | 16115 | Q640355 | Kartuzy | multilingue |  | Q640355 |

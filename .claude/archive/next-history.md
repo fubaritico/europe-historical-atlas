@@ -1,5 +1,37 @@
 <!-- moved from next-historian.md on 2026-11-30 -->
 
+<!-- moved from next.md on 2026-12-11 (end-session, coder) -->
+## ▶ P4, LE CARTOGRAPHE — les cinq étapes
+
+> **À relire à chaque ouverture de session** — demande du dev, 27/09 : _« ça c'était clair, et tu me le
+> réponds à chaque prochaine session, parce qu'avec ça je comprends bien et je me souviens bien. »_
+> L'ordre est dicté par les dépendances, pas par une préférence.
+
+|          | c'est quoi                                                                                                                                                                                                             | ça livre quoi                                                                          | on sait que ça marche comment                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **1** ✅ | Les **types** des trois fichiers + trois **lecteurs** écrits à la main, dans `packages/core/src/data/` à côté de `heightmap.ts` et `landMask.ts`, derrière `assetError.ts`. Plus l'**adaptateur** vers `RegionPayload` | **L'atlas lit une année écrite à la main et l'affiche.** Zéro ligne de `src/` modifiée | on écrit un dossier `1100/` à la main, `pnpm dev`, la carte s'affiche                                               |
+| **2** ✅ | Le **modèle de document** : les ancres une fois, les anneaux en index, et les opérations — poser, déplacer, supprimer, **dupliquer un tracé**, fermer un anneau. Plus la **dérivation des frontières**                 | Un document qu'on manipule dans des tests, sans écran                                  | un aller-retour sauvegarde/chargement **conserve le partage** : on bouge une ancre après, les deux contours suivent |
+| **3** ✅ | L'**historique** : un instantané par geste, plus la ligne que `{History}` lit et les **jalons**                                                                                                                        | `ctrl+z`, et cliquer un rang                                                           | même piège : restaurer doit restaurer le **partage**, pas les coordonnées                                           |
+| **4** ✅ | Le **canevas 2D**, coupé en deux : l'**arithmétique** (hit-test, marquise, élastique, écran↔monde) qui est pure, et le **dessin**, une coquille sans logique                                                           | On dessine à l'écran                                                                   | l'arithmétique se teste avec des littéraux — et c'est cette coupe qui la rend testable du tout                      |
+| **5** ◀  | Le **chrome** : `{Polities}` en arbre, les formulaires, `{Overrides}`, les trois marques d'année dérivée                                                                                                               | L'application                                                                          | les valeurs viennent de `files/plans/cartographer/design/chrome.css`, jamais son markup                             |
+
+Les étapes **4 et 5 ont créé `packages/cartographer/`** — une application, comme la taxonomie du dev
+dans `architecture.md` : Payload est une app, l'atlas est une app, `core` est une ressource.
+
+**Comment** : chaque étape se vérifie et **se commite seule**, pas d'accumulation. `core` reste sans
+three.js et sans DOM, donc les étapes 1, 2 et 3 sont **entièrement pures**. Chaque garde se teste **en la
+cassant exprès**. Gate à chaque fois : `pnpm type-check && pnpm lint && pnpm test`, puis `/review`, puis
+`/commit`.
+
+**La vulnérabilité bloquante est fermée** (27/09, étape 2). Une seule invariante y suffit : **le tableau
+d'ancres ne perd jamais rien pendant l'édition.** Donc `removePolity` retire une _revendication_, jamais un
+point — les ancres de côte d'un pays sont aussi celles de son voisin. Ce qui n'est plus référencé disparaît
+à l'enregistrement, par une seule renumération. Vérifié en la cassant : 3 tests tombent.
+
+> Le design system branché, la skill à ouvrir avant de coder et les trois décisions de l'étape 4 sont dans
+> `rules/cartographer.md` depuis le 21/10 — chargé dès qu'un fichier du Cartographe est touché.
+
+
 <!-- moved from next.md on 2026-12-09 (end-session, historian) -->
 
 <!-- moved from next.md on 2026-12-09 (end-session, historian) -->
