@@ -577,3 +577,17 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   (+ `.test.py`, 10 tests, its duplicate guard broken on purpose: 3 fall) copies a zone's agent logs and quoted works into
   the register, never twice; `/find-sources` step 14 runs it before the gate, with the channels the agents do not search
   done by the historian. The agents are the dev's rewrite, untouched; the preflight checks that the script is there.
+
+## Closed 2026-12-15 — step 2b of the image tiles (ATLAS-635): the triangle fills and the bands' files removed
+
+- **After a year laid in the worker, the first fill rebuild from the dev panel cuts on the page** (review ARCH-002 of
+  2026-11-08, ATLAS-396, `scene/political/fills/mapFillLayer.ts`): the worker hands back the fills' arrays, not their
+  cut, so the page's cut cache (`fillCut`) is empty until a fill is laid here; a height-curve slider or a fill switch then
+  pays one cut (~0.45 s on 1100, ~1.5 s since the bands are measured on the page — ATLAS-407 bakes them for the worker only), the slides after it reuse it. **Only the dev panel reaches it.** **Remedy if it bites**:
+  the worker keeps the year's cut and lays it again on new heights. **Severity: cosmetic.**
+- **The bands' distances are measured at the build; the dev server still measures them** (2026-11-10, ATLAS-407):
+  `bake/bandsBake` writes `years/<year>/bands.bin`, gzipped (308–399 kB), and the built site lays it — the cut back at
+  0.35–0.42 s from 1.3–1.7 s. On the dev server (`bandsSource(false)`, `main.ts`) the worker measures them, ~1 to 1.3 s
+  more a map. **No fallback on the site** (the dev, 10/11): a file that does not arrive fails the year. **The file is the
+  cut's**: written for the default subdivision (1280), refused loudly on another — so a relief made finer or coarser for
+  the machine (ATLAS-165, ATLAS-305) needs one file per level. **Severity: worth knowing.**

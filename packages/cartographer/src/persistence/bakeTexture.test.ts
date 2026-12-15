@@ -103,10 +103,10 @@ describe('createBakeTexture', () => {
   describe('variants', () => {
     // Mutation: reading each piece as a line would miss an event cut in two.
     it('reads an event cut in two pieces, and a last line with no end', async () => {
-      const text = lines({ kind: 'step', step: 'bands' }, { kind: 'done', seconds: 2 }).trimEnd()
+      const text = lines({ kind: 'step', step: 'ready' }, { kind: 'done', seconds: 2 }).trimEnd()
       const { bake, shown } = gesture(streaming(text.slice(0, 10), text.slice(10)))
       expect(await bake('1100')).toBe(true)
-      expect(shown).toContainEqual({ phase: 'running', year: '1100', step: 'bands' })
+      expect(shown).toContainEqual({ phase: 'running', year: '1100', step: 'ready' })
     })
   })
 
@@ -132,8 +132,8 @@ describe('createBakeTexture', () => {
       const { bake, window } = gesture(
         streaming(
           lines(
-            { kind: 'step', step: 'fills' },
-            { kind: 'failed', step: 'fills', reason: 'Error: broken' }
+            { kind: 'step', step: 'images' },
+            { kind: 'failed', step: 'images', reason: 'Error: broken' }
           )
         )
       )
@@ -141,7 +141,7 @@ describe('createBakeTexture', () => {
       expect(window.current()).toEqual({
         phase: 'failed',
         year: '1300',
-        step: 'fills',
+        step: 'images',
         reason: 'Error: broken',
       })
       expect(String(error.mock.calls[0]?.[0])).toContain('Error: broken')

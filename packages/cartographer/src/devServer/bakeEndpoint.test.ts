@@ -184,7 +184,7 @@ describe('createBakeMiddleware', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const received = send(
         createBakeMiddleware(
-          running(['names', 'overlaps', 'bands'], {
+          running(['names', 'overlaps', 'ready'], {
             ok: false,
             reason: 'Error: a distance is broken',
             cancelled: false,
@@ -194,7 +194,7 @@ describe('createBakeMiddleware', () => {
       await received.ended
       expect(received.events().at(-1)).toEqual({
         kind: 'failed',
-        step: 'bands',
+        step: 'ready',
         reason: 'Error: a distance is broken',
       })
       expect(error).toHaveBeenCalledTimes(1)

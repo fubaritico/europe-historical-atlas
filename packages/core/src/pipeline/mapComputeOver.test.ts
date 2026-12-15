@@ -151,53 +151,6 @@ describe('mapComputeOver', () => {
       )
     })
 
-    // ATLAS-333, ATLAS-396: only the outlines of the regions cross the wire, and an answer of another kind is refused.
-    it('sends the fills’ laying the outlines alone, returns the arrays, and refuses an answer of another kind', async () => {
-      const ARRAYS = {
-        positions: new Float32Array(9),
-        tints: [new Uint8Array(9)],
-        bandDepth: new Uint8Array(3),
-        bandKm: [new Float32Array(3), new Float32Array(3)],
-        indices: Uint32Array.of(0, 1, 2),
-      }
-      const laid = answering((id) => ({
-        kind: 'done',
-        id,
-        payload: { kind: 'fills', arrays: ARRAYS },
-      }))
-      const region = { rings: [[{ u: 0, v: 0 }]], name: 'Aragon', colour: '#c00' }
-      // ATLAS-398: a vassal's flag crosses with its outline, and the band's frame and reach with the request.
-      const vassal = { rings: [[{ u: 1, v: 1 }]], name: 'Urgell', banded: true }
-      const request = {
-        regions: [region, vassal],
-        grid: { segX: 2, segY: 2 },
-        tintLevels: [
-          [
-            { r: 1, g: 2, b: 3 },
-            { r: 4, g: 5, b: 6 },
-          ],
-        ],
-        bandDepths: [0, 1],
-        band: { bounds: { west: 0, south: 40, east: 10, north: 50 }, reachKm: 30 },
-        heights: new Float32Array(9),
-        worldWidth: 10,
-        worldDepth: 5,
-      }
-      await expect(mapComputeOver(laid.send, vi.fn()).layFills(request)).resolves.toBe(ARRAYS)
-      expect(laid.sent.mock.calls[0]?.[0]).toEqual({
-        kind: 'layFills',
-        id: 7,
-        request: {
-          ...request,
-          regions: [{ rings: region.rings }, { rings: vassal.rings, banded: true }],
-        },
-      })
-      const acked = answering((id) => ({ kind: 'done', id, payload: { kind: 'ack' } }))
-      await expect(mapComputeOver(acked.send, vi.fn()).layFills(request)).rejects.toThrow(
-        /answered a fills request with ack/
-      )
-    })
-
     // ATLAS-333 (review): the ground's ids and outlines alone cross the wire, and an answer of another kind is refused.
     it('sends the tribes’ cut their outlines and the ground’s ids alone, and refuses an answer of another kind', async () => {
       const PATCHES = [{ polity: 'Cumans' }] as unknown as Awaited<

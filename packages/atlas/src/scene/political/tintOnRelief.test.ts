@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 
 import { allLand } from '../relief/testing/landFixture'
 
-import { FILL_FRAGMENT_SHADER } from './fills/fillShader'
 import { HATCH_FRAGMENT_SHADER } from './hatches/hatchShader'
 import { LAND_GLSL, MODE_INDEX, landUniforms } from './tintOnRelief'
 import { TRIBE_FRAGMENT_SHADER } from './tribes/tribeShader'
@@ -18,7 +17,6 @@ describe('MODE_INDEX', () => {
 
 describe('the land test', () => {
   it.each([
-    ['fills', FILL_FRAGMENT_SHADER],
     ['tribes', TRIBE_FRAGMENT_SHADER],
     ['hatches', HATCH_FRAGMENT_SHADER],
   ])('the %s draw nothing over water, before anything else is computed', (_layer, shader) => {

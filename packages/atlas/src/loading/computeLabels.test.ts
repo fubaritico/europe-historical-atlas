@@ -15,7 +15,6 @@ const PHASES: ComputePhase[] = [
   'expand',
   'colours',
   'overlaps',
-  'cut',
   'tribes',
   'bake',
   'borders',

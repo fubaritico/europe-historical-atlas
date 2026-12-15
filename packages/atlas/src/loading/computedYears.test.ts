@@ -28,7 +28,7 @@ function deferredCompute() {
     resolve,
     reject,
     say: (fraction: number) => {
-      say(fraction, 'cut')
+      say(fraction, 'tribes')
     },
   }
 }
@@ -106,8 +106,8 @@ describe('createComputedYears', () => {
       register.take(1300, 'stamp')?.follow(bar)
       say(0.9)
       expect(bar.mock.calls).toEqual([
-        [0.4, 'cut'],
-        [0.9, 'cut'],
+        [0.4, 'tribes'],
+        [0.9, 'tribes'],
       ])
     })
 

@@ -7,7 +7,6 @@
  * closure, a `Map`, or anything carrying a method.
  */
 
-import type { FillArrays, FillLayRequest } from './fillBuffers'
 import type {
   ComputePhase,
   ComputeSources,
@@ -30,7 +29,6 @@ export type ComputeCommand =
   | { kind: 'deriveBorders'; id: number; smoothing: number }
   | { kind: 'bakeTerrain'; id: number; options: TerrainTextureOptions }
   | { kind: 'placeNames'; id: number; request: YearNamesRequest }
-  | { kind: 'layFills'; id: number; request: FillLayRequest }
   | { kind: 'cutTribes'; id: number; tribes: readonly TribeOutline[]; request: TribeCutRequest }
   | { kind: 'settleYear'; id: number; request: SettleRequest }
   | { kind: 'dispose'; id: number }
@@ -45,7 +43,6 @@ export type ComputePayload =
   | { kind: 'borders'; borders: RegionBorders }
   | { kind: 'bake'; result: TerrainBakeResult }
   | { kind: 'names'; names: YearNames }
-  | { kind: 'fills'; arrays: FillArrays }
   | { kind: 'tribes'; patches: TribePatch[] }
   | { kind: 'settled'; settled: SettledYear }
 

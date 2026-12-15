@@ -12,8 +12,13 @@
 
 import { DataTexture, Mesh, RGBAFormat, ShaderMaterial, UnsignedByteType } from 'three'
 
-import { FILL_RENDER_ORDER } from '../fills/fillLayer'
-import { FILL_POLYGON_OFFSET, MODE_INDEX, landUniforms, setUniform } from '../tintOnRelief'
+import {
+  FILL_POLYGON_OFFSET,
+  FILL_RENDER_ORDER,
+  MODE_INDEX,
+  landUniforms,
+  setUniform,
+} from '../tintOnRelief'
 
 import {
   IMAGE_TILE_TIERS,

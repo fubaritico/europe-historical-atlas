@@ -93,8 +93,9 @@ countries are no longer cut nor laid (`loading/stages/yearFills`, `frameFirst`, 
   `console.error`; three network failures, or one unreadable file, and the tile is given up and the reader told. He
   chose the window with « Réessayer » (ATLAS-395, not built): until it is, a notice, as every failure after the first
   map.
-- **Left for the next step** (2b): the triangles' code in `core` and the build (`fillTileCut`, `bakedTileFills`,
-  `bakedTileBands`, `fills.tiles.bin`, `bands.bin`, the worker's laying), now read by nothing.
+- **Left for the next step** (2b, done on 2026-12-15, below): the triangles' code in `core` and the build
+  (`fillTileCut`, `bakedTileFills`, `bakedTileBands`, `fills.tiles.bin`, `bands.bin`, the worker's laying), now read by
+  nothing.
 
 ## Step 2c — the browser decodes, the alpha carries nothing (2026-12-14, evening)
 
@@ -140,6 +141,19 @@ network; **the same with every file in cache, 0.67 s** of computation; a neighbo
   compilation (~0.17 to 0.27 s, native), the ground sampled under the names (~0.11 s).
 - **Next, if the dev wants it**: the tribes painted into the tiles too — their limit's band and its wave, their colour
   spilling past the outline but not over a neighbour, need a picture of their own per tile; judged on his screen.
+
+## Step 2b — done (2026-12-15)
+
+What only served the countries' triangles and their per-vertex bands is gone. **Core**: `fillTileCut`, `bakedTileFills`,
+`bakedTileBands`, `bakedBands`, `tileFillBlock`, `fillTileRanges` (its `GroundRect` moved to the atlas's
+`imageTiles/tileFrame`); the worker's `layFills` command (`mapCompute` `FillCompute`, `inlineCompute`, `workerCompute`,
+`computeServer`, `computeProtocol`); in `fillBuffers` the request, the tiles and the build's distances; in `vassalBands`
+`vassalBandCut` and `prepareYearFills`. **Atlas**: `fills/fillLayer` (its `FILL_RENDER_ORDER` moved to `tintOnRelief`),
+the fill shader's vertex and fragment stages (its band GLSL stays, read by the hatches and the tiles). **Build**:
+`bake/bandsBake` — `bands.bin`, `bands.tiles.bin`, `fills.tiles.bin` no longer written nor served; the bake's steps are
+four (`names`, `overlaps`, `ready`, `images`), the Cartographer's window with them; `BAKE_VERSION` 2, so the stores of
+baked maps paint every map again once. **Kept**: `fillBuffers` and `cutYearFills`, which lay the hatches;
+`fillTriangles` and `indexFill`, which cut the tribes.
 
 ## At scale — hundreds of maps (REPO-731)
 

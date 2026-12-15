@@ -1,9 +1,9 @@
 /**
- * The fills' test fixtures: a rough relief built as the atlas builds it, one polity's options laid over it, and a
- * suzerain and its vassal with their tints.
+ * The laying's test fixtures (`core/pipeline/fillBuffers`, which lays the hatches): a rough relief built as the atlas
+ * builds it, one polity's geometry laid over it, and a suzerain and its vassal with their tints.
  */
 
-import { DataTexture, Raycaster, Vector3 } from 'three'
+import { Raycaster, Vector3 } from 'three'
 
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { VASSAL_BAND_REACH_KM } from '@europe-historical-atlas/core/data/vassalBand'
@@ -17,9 +17,7 @@ import {
   meshVertexGrid,
   meshWorldDepth,
 } from '../../../relief/reliefMesh'
-import { allLand } from '../../../relief/testing/landFixture'
 
-import type { TintLook } from '../../tintOnRelief'
 import type { HeightmapMeta } from '@europe-historical-atlas/core/data/heightmap'
 import type { FillGeometry } from '@europe-historical-atlas/core/pipeline/fillBuffers'
 
@@ -84,17 +82,11 @@ export function raycastHeight(u: number, v: number): number {
 }
 
 /**
- * A small texture to composite onto.
- * @returns it
- */
-export const texture = (): DataTexture => new DataTexture(new Uint8Array(16), 2, 2)
-
-/**
  * Options over the real relief, overridable.
  * @param over - what to change
  * @returns the options
  */
-export const options = (over: Partial<FillGeometry & TintLook> = {}): FillGeometry & TintLook => {
+export const options = (over: Partial<FillGeometry> = {}): FillGeometry => {
   const fills =
     over.fills ??
     fillTriangles(
@@ -120,10 +112,6 @@ export const options = (over: Partial<FillGeometry & TintLook> = {}): FillGeomet
     nodes: meshNodeHeights(relief),
     worldWidth: WORLD_WIDTH,
     worldDepth: DEPTH,
-    map: texture(),
-    land: allLand(),
-    mode: 'overlay',
-    strength: 1,
     ...over,
   }
 }

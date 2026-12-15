@@ -236,10 +236,12 @@ target.z)` would be coherent with the navigation that already exists.
   border alone follows `VASSAL_HAND_WEIGHT` since 2026-11-09, ATLAS-398 — every other hand is drawn at one weight), a **dotted** hand (drawn dashed — no dot pattern yet), and
   an authored style on a **frontier** against unclaimed land (drawn in the frontier stroke, warned once per
   derivation). **Trigger**: the border-style session the dev announced on 2026-10-13. **Severity: worth knowing.**
-- **With `exact fills` off, a tribe is still filled** (2026-10-16, review ARCH-101). Tribes lose their tint in
-  `sources.regionTints`, which only the exact fill layer reads; the grid path kept in the dev panel for
-  comparison bakes the compute's own tints. Remedy if that path ever ships again: a null tint per tribe in
-  the compute request, keeping the regions' indices aligned. **Severity: cosmetic** — a comparison switch.
+- **With `exact fills` off, a tribe is still filled** (2026-10-16, review ARCH-101; rewritten 2026-12-15). The settling
+  gives a tribe no tint in `sources.regionTints`, but nothing draws from it any more — the countries are laid from
+  their image tiles since 2026-12-15 (`files/plans/atlas/image-tiles.md`); the grid path kept in the dev panel for
+  comparison bakes the compute's own tints, a tribe's among them (`loading/yearBorders.ts`). Remedy if that path ever
+  ships again: a null tint per tribe in the compute request, keeping the regions' indices aligned. **Severity:
+  cosmetic** — a comparison switch.
 - **A tribe's fade is cut at the coast per vertex** (ATLAS-258): an outset spill over the sea is dropped where
   the vertices' interpolated land value falls under one half — at worst half a DEM cell either side of the
   mask's coast, under the coastline's own stroke. The cut against a neighbour's ground is exact (it reads a
@@ -306,12 +308,12 @@ target.z)` would be coherent with the navigation that already exists.
   told (`redrawWhenDrawn`). **The fades count at most 0.05 s between two frames** (`detailView.fadeGap`), or the frame
   after a rest would land them at once. **Remedy if something shows late**: tell the gate from where it lands, injected
   from `main.ts`. **Severity: worth knowing.**
-- **Startup blocks the main thread for 2.2 s while the fills and the borders are built**, then 249 ms for their first
-  frame (shader compilation), and **37 ms the first time the blurs switch on** (their shaders and targets) — ATLAS-304
-  (measured 2026-10-29 on the dev server, unminified; production not measured). The 2.2 s is the cut of the 137 polities on
-  the relief's grid and the 143 k line instances, on this thread (hypothesis H5 of the plan, to confirm with
-  `performance.mark`). **Remedy**: R5 — the cut in the worker, `renderer.compileAsync` before the first frame.
-  **Severity: worth knowing.**
+- **Startup's first frame compiles the shaders on the main thread** — 249 ms, and **37 ms the first time the blurs
+  switch on** (their shaders and targets) — ATLAS-304 (measured 2026-10-29 on the dev server, unminified; production
+  not measured). The 2.2 s measured beside them then was the cut of the 137 polities on the relief's grid — gone since
+  2026-12-15, the countries are image tiles — and the 143 k line instances of the borders, still built on this thread
+  (`rebuildBorders`); not measured again since. **Remedy**: `renderer.compileAsync` before the first frame; the borders
+  timed with `performance.mark` before anything else. **Severity: worth knowing.**
 - **The tribes' white ink is not blurred close up** (2026-10-29, `scene/political/names/nameLayer`): the blur's members are the
   ordinary names' inks only; the inverted names are laid in the ordinary blend and stay crisp, on their thin brown edge, while
   the other names soften. Not seen by the dev as a fault (_« là c'est parfait »_). **Remedy if it shows**: an inverted ink drawn
@@ -326,12 +328,13 @@ target.z)` would be coherent with the navigation that already exists.
   cities' small letters by it, while the countries' names are written as entered, mixed case (`loading/stages/names.ts:49`,
   the panel's `capitals` off). **Trigger**: the next change to that file — reword with the true reason, a capital's name in
   capitals fought the countries' names afar (31/10). **Severity: cosmetic.**
-- **The Cliopatria 1100 takes two minutes to build where the dev's took seconds** — ATLAS-333 (measured 2026-11-02,
-  `loading/tribeYear.test.ts`, the published-1100 case timing out at 121 s). Same point count (57,229 against 58,481), but
-  **1,238 rings, 748 of them under 20 km²**, against 723 and 185: the islands the import gave to the nearest polity and the
-  coasts cut into many pieces. That test is **skipped by the dev's call** while `years/1100/` holds the import; to reopen on
-  a fixed fixture, not the published file. **Remedy to measure first**: drop the crumbs under a threshold in the import, or
-  merge them; then see what `fillTriangles` costs per ring. **Severity: gênant** — it is the speed chantier's first signal.
+- **The published 1100's test stays skipped on a cost measured on a path since removed** — ATLAS-333
+  (`loading/tribeYear.test.ts`, `it.skip` « settles and draws the published 1100 »; rewritten 2026-12-15). On
+  2026-11-02 it timed out at 121 s: the Cliopatria import's **1,238 rings, 748 of them under 20 km²**, cut one by one by
+  `fillTriangles` for the countries' fills. The page no longer cuts the countries (image tiles, 2026-12-15); what the
+  test still cuts on the page is the tribes and the hatches. **Remedy**: run it again; if it holds, unskip it — on a
+  fixed fixture rather than the published file, as the dev asked; else measure the tribes' and the hatches' cut.
+  **Severity: gênant** — it is the speed chantier's first signal.
 - **"The land mask, else the elevation at sea level" is written three times** (review of 2026-11-08, ATLAS-333):
   `sources/mapSources.shorelineMask`, the bake in `core/pipeline/inlineCompute`, and the tribes' cut in the same file. If
   the fallback changes in one, the tribes' land and the map's coast disagree with no test to say so. Not merged: the
@@ -356,20 +359,18 @@ target.z)` would be coherent with the navigation that already exists.
   vanish until rebuilt — the atlas does not handle a lost context today in any case. **Remedy if it bites**: on
   `webglcontextrestored`, rebuild the year's layers from the sources (`rebuildFills`, `rebuildBorders`,
   `rebuildNames`) and empty the shelf. **Severity: worth knowing.**
-- **A cut that fails lets the bake started beside it finish** (review of 2026-11-08, ATLAS-333, `loading/stages/political.ts`
-  `prepareYear`): `Promise.all` rejects on the cut, the year is told as failed, but `rebuildTexture` — under its own gate —
-  still hangs its texture. For an authored year that texture is the bare terrain, so the map only changes when the year
-  on screen was drawn through the grid (the dev panel's _exact fills_ off) **and** the worker failed. **Remedy if it
-  bites**: `Promise.allSettled`, then rethrow the first failure, the bake's winning when both fail. **Severity: cosmetic.**
+- **A preparation that fails lets the bake started beside it finish** (review of 2026-11-08, ATLAS-333, rewritten
+  2026-12-15; `loading/stages/political.ts` `prepareYear`): `Promise.all` rejects on the settling, the tribes' measure or
+  the image tiles (a description missing or older than the map, a farthest tile that does not come), the year is told as
+  failed, but `rebuildTexture` — under its own gate — still hangs its texture. For a year the fills paint that texture
+  is the bare terrain, and it is only baked when the bare terrain is not on the relief already: so the map only changes
+  when the year on screen was drawn through the grid (the dev panel's _exact fills_ off) **and** the preparation
+  failed. **Remedy if it bites**: `Promise.allSettled`, then rethrow the first failure, the bake's winning when both
+  fail. **Severity: cosmetic.**
 - **The way a year is laid is written twice** (review ARCH-008, same day): `installYear` (`political.ts`) and `layAside`
   (`prepareAside.ts`) lay the year's sources, cuts, fills, borders and events in the same order. A new layer added to
   one must be added to the other. **Remedy at a third copy**: one `layYear`, with the timing and the settling as seams.
   **Severity: worth knowing.**
-- **After a year laid in the worker, the first fill rebuild from the dev panel cuts on the page** (review ARCH-002 of
-  2026-11-08, ATLAS-396, `scene/political/fills/mapFillLayer.ts`): the worker hands back the fills' arrays, not their
-  cut, so the page's cut cache (`fillCut`) is empty until a fill is laid here; a height-curve slider or a fill switch then
-  pays one cut (~0.45 s on 1100, ~1.5 s since the bands are measured on the page — ATLAS-407 bakes them for the worker only), the slides after it reuse it. **Only the dev panel reaches it.** **Remedy if it bites**:
-  the worker keeps the year's cut and lays it again on new heights. **Severity: cosmetic.**
 - **The overlaps are computed at the build; the dev server still computes them in the settling** (2026-11-09,
   ATLAS-399, reviews ARCH-002 and ARCH-001): `bake/overlapsBake` writes `years/<year>/overlaps.json` (1100: 26 pieces,
   12 KB, 4 KB gzipped; ~0.9–1.4 s at the build), the page hands it to the settling, which takes it when its key is the
@@ -378,16 +379,10 @@ target.z)` would be coherent with the navigation that already exists.
   page's own settling (`loading/yearBorders.settleYearBorders`, the dev panel's _exact fills_ off) reaches
   `settleAuthoredYear`, which imports the overlaps. **Remedy if the bundle matters**: the overlaps computation injected
   into the settling, the worker's given the real one. **Severity: worth knowing.**
-- **The hatches are cut again on the page at every rebuild of the fills** (2026-11-09, ATLAS-399, review ARCH-005): neither
-  cached like the fills' and tribes' cuts nor laid in the worker. A handful of small pieces a year (25 in 1100), not
-  measured. **Remedy if a height-curve slider stutters**: keep the last cut in a handle, as `fillCut`. **Severity:
-  cosmétique.**
-- **The bands' distances are measured at the build; the dev server still measures them** (2026-11-10, ATLAS-407):
-  `bake/bandsBake` writes `years/<year>/bands.bin`, gzipped (308–399 kB), and the built site lays it — the cut back at
-  0.35–0.42 s from 1.3–1.7 s. On the dev server (`bandsSource(false)`, `main.ts`) the worker measures them, ~1 to 1.3 s
-  more a map. **No fallback on the site** (the dev, 10/11): a file that does not arrive fails the year. **The file is the
-  cut's**: written for the default subdivision (1280), refused loudly on another — so a relief made finer or coarser for
-  the machine (ATLAS-165, ATLAS-305) needs one file per level. **Severity: worth knowing.**
+- **The hatches are cut again on the page at every rebuild of the fills** (2026-11-09, ATLAS-399, review ARCH-005):
+  `scene/political/hatches/mapHatchLayer.rebuildHatches` runs `hatchBuffers` each time, neither cached like the tribes'
+  cut nor laid in the worker. A handful of small pieces a year (25 in 1100), not measured. **Remedy if a height-curve
+  slider stutters**: keep the last cut in a handle, as `handles.tribeCut`. **Severity: cosmétique.**
 - **The host serves a `.bin` uncompressed** — ATLAS-411 (checked 2026-11-10 with `curl -I`, `Accept-Encoding: br, gzip`): the relief
   `europe-dem-z6-1920.bin` leaves the site at its **6.7 MB** raw, no `content-encoding` — Netlify compresses only the types
   it knows as text. The land mask's `.bin` likely the same, not checked. **Remedy**: the bands' own (gzip at the build,
@@ -466,17 +461,16 @@ target.z)` would be coherent with the navigation that already exists.
   below 1; the atlas's React root has no error boundary, so the interface would unmount with nothing said on screen.
   No map is before 1100, and the years' format still accepts a year 0 (`known-issues/core.md`). **Remedy**: the error
   screen of ATLAS-394, or the years' manifest refusing such a year at its reader. **Severity: worth knowing.**
-- **A year of many shown vassals does not load on the dev server** (2026-11-28, measured under Node, CARTO-588 / EHA-588,
-  EHA-594, EHA-595): 1200 covered — 274 polities drawn — costs 58 s for the fill cut and the vassals' bands
-  (`bake/bandsBake.bakeYearBands`; 1100: ~1.5 s), 22 s for its 1 007 names, 3.2 s for its overlaps, all redone at each
-  load since nothing is baked there; the loading bar stays still. Halving or quartering the outlines' points changed
-  nothing. **Remedy**: the conditional display of CARTO-588 — only what is shown is cut, banded and named — then the
-  bands' cost per vassal looked at. **Since 2026-11-29 (ATLAS-598)** a year is computed ahead
-  (`bake:year`, or « Générer la texture » in the Cartographer) and the dev server serves it while it is newer than the
-  map; 1200, lightened to 54 000 points the same evening, costs 5 s of bands and 4 s of overlaps when it is not. **The
-  bar says each of the worker's steps since 2026-11-29** (EHA-595, `loading/workerSteps`) — by
-  steps, their shares estimated, not measured; the fill no longer slides, so it moves with its figure (30/11). **Severity: gênant** — a map retouched and not
-  baked again computes as before.
+- **A year not baked again since its map was retouched does not load on the dev server** (2026-11-28, CARTO-588 /
+  EHA-588, EHA-594, EHA-595; rewritten 2026-12-15). Measured then under Node on 1200 covered (274 polities drawn): 58 s
+  for the fill cut and the vassals' bands — both removed on 2026-12-15, the countries are image tiles — 22 s for its
+  1 007 names, 3.2 s for its overlaps. **Since 2026-12-14 a year without its image tiles is not shown**: their
+  description missing, or painted from an older state of the map, fails the year with a message naming
+  `pnpm bake:year <year>` and « Générer la texture » (`loading/imageTilesSource.missingTilesMessage`). Once baked
+  (ATLAS-598), the dev server serves the year's files while they are newer than the map. **The bar says each of the
+  worker's steps** (EHA-595, `loading/workerSteps`) — by steps, their shares estimated, not measured. **Remedy**: the
+  conditional display of CARTO-588 — only what is shown is named — if the bake itself grows too slow. **Severity:
+  gênant** — a map retouched is not seen until it is baked again.
 - **The territory's banner is drawn over everything, a mountain included** (2026-12-01, ATLAS-611, `app/viewport.drawOver`):
   it stands in the overlay, a scene drawn after the map with its depth cleared and its own lights (the dev: it was drawn
   under the names, the borders and the cities, and dark under the icons' lights). So a ridge between the camera and
@@ -517,12 +511,12 @@ target.z)` would be coherent with the navigation that already exists.
   two test pages with the real markup and sheets over an animated WebGL canvas showed nothing, so the cause is not
   proved. **Left open by the dev's call.** **Remedy to try next**: the shadow as a `box-shadow` on the paper where a
   frame has no notch, a filter only where the shape needs it. **Severity: cosmétique.**
-- **A map's generated files weigh 6 to 7 MB on the wire** (2026-12-05, ATLAS-638): `fills.tiles.bin` 4.1 to 5.0 MB and
-  `year.ready.bin` 1.6 to 2.2 MB, beside the bands and the names, downloaded the first time a device opens the map. On
-  fibre it is a fraction of a second; on a phone over 4G it may cost more than the computation it replaces on a fast
-  machine — the dev's choice, the target being a recent Mac on fibre. **Remedy if it bites**: triangles' indices on 16
-  bits, the tiles fetched alone (a range of the file), the lighter tier fully out. **And untested on Safari**: the files
-  are inflated by `DecompressionStream` (Safari 16.4 and after); on an older one the page computes and says the
+- **A map's generated file weighs 1.6 to 2.2 MB on the wire** (2026-12-05, ATLAS-638; measured before the tribes'
+  vertices were shared, 2026-12-15, which lightens it): `year.ready.bin`, beside the names, the overlaps and the image
+  tiles, downloaded the first time a device opens the map (`fills.tiles.bin`, 4.1 to 5.0 MB more, is no longer written
+  since 2026-12-15). On fibre it is a fraction of a second; on a phone over 4G it may cost more than the computation it
+  replaces on a fast machine — the dev's choice, the target being a recent Mac on fibre. **And untested on Safari**: the
+  file is inflated by `DecompressionStream` (Safari 16.4 and after); on an older one the page computes and says the
   generated map is not up to date. **At the site's build the overlaps are computed once a map** since 2026-12-14
   (`bakeYearOverlaps` keeps them under the key of the year's files; the overlaps, the year settled and the image tiles
   ask for them). **Severity: worth knowing.**
@@ -543,8 +537,8 @@ target.z)` would be coherent with the navigation that already exists.
   texture » or `bake:year` writes it again; the site's build writes it anew (the version is in each map's fingerprint).
   **Severity: à savoir.**
 - **The countries are image tiles since 2026-12-14** (ATLAS-635, `8d3c48fa`; `files/plans/atlas/image-tiles.md`): the
-  entries above on the fills' cut, `fills.tiles.bin` and the bands' files describe code the page no longer reads — its
-  removal is step 2b. **Three things to know**: (1) **on the dev server a map shows only once painted** —
+  triangles' cut, `fills.tiles.bin`, `bands.bin` and `bands.tiles.bin` were removed on 2026-12-15 (step 2b; their entries
+  archived). **Three things to know**: (1) **on the dev server a map shows only once painted** —
   `pnpm bake:year <year>` or « Générer la texture », ~1 to 4 min a map — else the year fails, the command named (the
   dev's call); (2) **a decoded picture's alpha is lost in Safari** (measured, Safari 26.5 multiplies the colour by it):
   a tile's alpha is always 255, never carry data there — and a distance is told only up to `IMAGE_BAND_KM`, derived from

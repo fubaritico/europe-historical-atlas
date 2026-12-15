@@ -1,6 +1,6 @@
 /**
- * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `bands.bin`,
- * `bands.tiles.bin`, `fills.tiles.bin` and `year.ready.bin` (ATLAS-638), written by
+ * **The dev server serves a year's baked files** (ATLAS-598) — `names.<locale>.json`, `overlaps.json`, `year.ready.bin`
+ * (ATLAS-638), `tiles.json` and its image tiles (ATLAS-635), written by
  * `bake:year` (`yearBake`) under `.baked/years/<year>/` — at the very paths the built site holds them, so the page
  * reads them as it does there and computes nothing.
  *
@@ -8,7 +8,7 @@
  * not baked again): a baked file is served only when it was written after the year's three files were last written —
  * and, for the names, after the content's file, whose territories name the countries (ATLAS-448).
  * Otherwise the request falls through — the page finds no file and computes, as it always did — and the server says
- * so once per file, with the command to run. A map is never shown with the bands, the names or the overlaps of an
+ * so once per file, with the command to run. A map is never shown with the tiles, the names or the overlaps of an
  * earlier version of itself.
  */
 
@@ -22,8 +22,8 @@ import {
   IMAGE_TILES_FILE,
   IMAGE_TILES_FOLDER,
 } from '@europe-historical-atlas/core/pipeline/imageTiles'
+import { READY_YEAR_FILE } from '@europe-historical-atlas/core/pipeline/readyYear'
 
-import { GRID_FILES } from './bandsBake'
 import { YEARS_FOLDER } from './yearBake'
 
 import type { Plugin } from 'vite'
@@ -45,8 +45,7 @@ const BAKED_TYPES: Readonly<Record<string, string>> = {
   ...Object.fromEntries([...NAMES_FILES].map((file) => [file, 'application/json'])),
   [BAKED_OVERLAPS_FILE]: 'application/json',
   [IMAGE_TILES_FILE]: 'application/json',
-  // The files cut on the relief's grid, from the one list the build emits and `bake:year` writes.
-  ...Object.fromEntries(GRID_FILES.map(({ file }) => [file, 'application/octet-stream'])),
+  [READY_YEAR_FILE]: 'application/octet-stream',
 }
 
 /**

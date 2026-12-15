@@ -2,25 +2,17 @@
  * The fills' geometry: every filled triangle placed on the relief, with its polity's tint at each level of homage — and
  * a vassal's band (ATLAS-398): its depth of homage and each vertex's distance to its outline.
  *
- * In core since ATLAS-396, so the worker builds it: on a change to a map not prepared, laying the countries' vertices on
- * the relief held the page 156–243 ms (the built site, 2026-11-08); built in the worker, the page only wraps the arrays.
+ * The countries themselves are image tiles since 2026-12-14 (ATLAS-635, `imageTiles`): what lays triangles on the relief
+ * now is the overlaps' hatches (`hatchBuffers`), a handful of small pieces a year.
  */
 
 import { UNMEASURED_BAND_KM } from '../data/vassalBand'
-import { tileCells as cellsOfTile, tileGrid } from '../geo/tileGrid'
 
-import { cutFillTiles, joinTileFills } from './fillTileCut'
-import { sortFillsByTile } from './fillTileRanges'
 import { planeHeightIn } from './gridDrape'
-import { decodeTileFills, emptyTileFills } from './tileFillBlock'
-import { cutYearFills } from './vassalBands'
 
-import type { BakedBands } from './bakedBands'
-import type { FillTileRange } from './fillTileRanges'
 import type { FillGrid } from './fillTriangles'
 import type { NodeHeights } from './gridDrape'
 import type { IndexedFill } from './indexFill'
-import type { FillBand, FillRegion } from './vassalBands'
 import type { RgbColor } from '../utils/color'
 
 /** The bytes of one vertex's tint at one level: red, green, blue, and whether it is painted. */
@@ -36,180 +28,6 @@ export interface FillSurface {
   worldWidth: number
   /** World-space depth of the map plane on Z. */
   worldDepth: number
-}
-
-/** What laying a year's fills on the relief takes, all of it carried by the request — what crosses to the worker. */
-export interface FillLayRequest {
-  /** The polities' outlines, in the order the fills are laid. */
-  readonly regions: readonly FillRegion[]
-  /** The relief's subdivision. */
-  readonly grid: FillGrid
-  /** Each display level's tints, one per polity — the year's settled `tintLevels`. */
-  readonly tintLevels: readonly (readonly (RgbColor | null)[])[]
-  /** Each polity's band depth, one per region — the year's settled `bandDepths`, `0` for one that wears none. */
-  readonly bandDepths: readonly number[]
-  /** The frame and the reach a banded region's vertices are measured with; `null` measures none. */
-  readonly band: FillBand | null
-  /**
-   * The distances the build measured (ATLAS-407), laid instead of measuring; absent on the dev server, which measures.
-   */
-  readonly bakedBands?: BakedBands
-  /** The relief's height at every grid node, one number a node, row by row from the north. */
-  readonly heights: Float32Array
-  /** World-space width of the map plane on X. */
-  readonly worldWidth: number
-  /** World-space depth of the map plane on Z. */
-  readonly worldDepth: number
-  /**
-   * Cells along a tile's side, when the fills are wanted sorted by tile (ATLAS-638): their triangles then come tile
-   * after tile, with each tile's run (`FillArrays.tileRanges`). Absent, the fills come as one run, as before the tiles.
-   */
-  readonly tileCells?: number
-  /**
-   * The tiles to lay, when only a part of the year is wanted (ATLAS-638): those the reader looks at first, the others
-   * in a second request. By their index in the grid of `tileCells`, which must then be given; each once, and at least
-   * one — a caller with no tile to ask sends no request. Absent, the whole year. **Never with `bakedBands`**, the whole
-   * year's distances, which no tile can read: the two together are refused.
-   */
-  readonly tiles?: readonly number[]
-  /**
-   * Each asked tile's distances as the build measured and filed them (`bakedTileBands`), in the order of `tiles`;
-   * `null` for a tile the build found empty. Absent where nothing is baked, and the worker measures. **Only with
-   * `tiles`**: given for a whole year, it is refused rather than left unread.
-   */
-  readonly bakedTiles?: readonly (BakedBands | null)[]
-  /**
-   * The asked tiles as the build wrote them ready to lay (`bakedTileFills`, ATLAS-638): nothing is cut and nothing is
-   * measured, the regions' outlines are not read. **Only with `tiles`, never with `bakedTiles`**: refused otherwise.
-   */
-  readonly readyTiles?: ReadyTiles
-}
-
-/** Some tiles of a year as the build wrote them, inflated, with what they are read with. */
-export interface ReadyTiles {
-  /** Each asked tile's block, in the order of `tiles`; `null` for a tile the build found empty. */
-  readonly blocks: readonly (ArrayBuffer | null)[]
-  /** Whether each region wears a band, in the regions' order — the file's own. */
-  readonly banded: readonly boolean[]
-  /** How many display levels a banded fill is measured on — the file's own. */
-  readonly levels: number
-}
-
-/**
- * A year's fills read for the tiles a request asks, from the build's blocks.
- * @param request - the request, its ready tiles given
- * @param tiles - the tiles asked
- * @param ready - their blocks
- * @returns one fill per region for those tiles
- * @throws when no tile size is given, no tile is asked or one twice, the build's distances come beside the ready
- *   tiles, the blocks are not one per
- *   tile asked or not one fill per region of the request; and what `decodeTileFills` throws on a block that does not read
- */
-function readAskedTiles(
-  request: FillLayRequest,
-  tiles: readonly number[],
-  ready: ReadyTiles
-): IndexedFill[] {
-  const { grid, tileCells, regions } = request
-  if (tileCells === undefined) throw new Error('fill layer: tiles asked with no tile size')
-  // The cut's own refusals (`cutFillTiles`): a tile read twice would lay its triangles twice, with nothing said.
-  if (tiles.length === 0) throw new RangeError('fill tiles: no tile asked')
-  if (new Set(tiles).size !== tiles.length)
-    throw new RangeError(`fill tiles: a tile is asked twice among ${tiles.join(', ')}`)
-  if (request.bakedTiles !== undefined || request.bakedBands !== undefined)
-    throw new Error("fill layer: ready tiles given beside the build's distances, which they hold")
-  if (ready.blocks.length !== tiles.length || ready.banded.length !== regions.length)
-    throw new Error(
-      `fill layer: ${String(ready.blocks.length)} ready blocks of ${String(ready.banded.length)} regions for ${String(tiles.length)} tiles of ${String(regions.length)} regions`
-    )
-  const askedGrid = tileGrid(grid, tileCells)
-  const perTile = tiles.map((tile, at) => {
-    const shape = {
-      grid,
-      cells: cellsOfTile(askedGrid, tile),
-      banded: ready.banded,
-      levels: ready.levels,
-    }
-    const block = ready.blocks[at] ?? null
-    return block === null
-      ? emptyTileFills(shape)
-      : decodeTileFills(block, shape, `ready tile ${String(tile)}`)
-  })
-  return joinTileFills(perTile, regions.length)
-}
-
-/**
- * A year's fills cut for the tiles a request asks.
- * @param request - the request, its tiles asked
- * @param tiles - those tiles
- * @returns one fill per region for those tiles
- * @throws when the request names tiles and no tile size, or tiles and the whole year's distances — defects of the
- *   caller; and what `cutFillTiles` throws — no tile, a tile twice, a tile off the grid, blocks that do not match
- */
-function cutAskedTiles(request: FillLayRequest, tiles: readonly number[]): IndexedFill[] {
-  const { regions, grid, band, tileCells, bakedTiles } = request
-  if (tileCells === undefined) throw new Error('fill layer: tiles asked with no tile size')
-  if (request.bakedBands !== undefined)
-    throw new Error("fill layer: tiles asked with the whole year's distances, which no tile reads")
-  const cut = cutFillTiles(regions, grid, band, {
-    grid: tileGrid(grid, tileCells),
-    tiles,
-    ...(bakedTiles === undefined ? {} : { baked: bakedTiles }),
-  })
-  // Said once a request, never once a tile — the whole cut's own words (`cutYearFills`, CORE-412).
-  if (cut.measuredDespiteBuild > 0)
-    console.warn(
-      `[atlas] bands: ${String(cut.measuredDespiteBuild)} fills of ${String(tiles.length)} tiles measured here — their cut differs from the build's by a rounding`
-    )
-  return cut.fills
-}
-
-/**
- * A request's fills: the whole year cut, some tiles cut, or some tiles read as the build wrote them.
- * @param request - the request
- * @returns one fill per region
- * @throws what the cut or the read throws
- */
-function fillsOf(request: FillLayRequest): IndexedFill[] {
-  const { regions, grid, band, tiles, readyTiles } = request
-  if (tiles === undefined) return cutYearFills(regions, grid, band, request.bakedBands ?? null)
-  return readyTiles === undefined
-    ? cutAskedTiles(request, tiles)
-    : readAskedTiles(request, tiles, readyTiles)
-}
-
-/**
- * Lay a year's fills on the relief: each polity cut into triangles on the relief's planes, its vertices shared, placed
- * at the relief's height with its tints, a vassal's vertices with their distance to its outline — the whole of it, in
- * the worker (ATLAS-396, ATLAS-398).
- * @param request - the outlines, the grid, the tints, the band and the relief's heights
- * @returns the fills' arrays, ready to be wrapped in buffers
- * @throws what {@link fillBuffers} throws — tints or band depths the cut does not agree with, a defect; sorted by
- *   tile, what `tileGrid` and `sortFillsByTile` throw — a tile size that counts nothing, a triangle off the map; and,
- *   asked some tiles only, what `cutAskedTiles` throws — no tile, a tile twice or off the grid, no tile size, the
- *   whole year's distances beside them; and when the distances of some tiles come with no tile asked
- */
-export function layFills(request: FillLayRequest): FillArrays {
-  const { grid, tintLevels, bandDepths, heights, worldWidth, worldDepth } = request
-  // A whole year handed the distances of some tiles would lay none of them and say nothing: refused.
-  if (
-    request.tiles === undefined &&
-    (request.bakedTiles !== undefined || request.readyTiles !== undefined)
-  )
-    throw new Error(
-      'fill layer: the distances of some tiles given with no tile asked, or some tiles ready'
-    )
-  const fills = fillsOf(request)
-  // One height a node: the heights are their own buffer, not a mesh's positions.
-  const nodes = { array: heights, stride: 1, offset: 0 }
-  const arrays = fillBuffers({ fills, tintLevels, bandDepths, grid, nodes, worldWidth, worldDepth })
-  if (request.tileCells === undefined) return arrays
-  const { indices, ranges } = sortFillsByTile(
-    arrays,
-    { worldWidth, worldDepth },
-    tileGrid(grid, request.tileCells)
-  )
-  return { ...arrays, indices, tileRanges: ranges }
 }
 
 /** What the fills' geometry is built from: the triangles, their tints by level, and the surface. */
@@ -244,11 +62,6 @@ export interface FillArrays {
   bandKm: Float32Array[]
   /** Three indices per triangle. */
   indices: Uint32Array
-  /**
-   * Each tile's run of `indices` and the ball holding its triangles, when the fills were asked sorted by tile
-   * (ATLAS-638); absent, the fills are one run.
-   */
-  tileRanges?: readonly FillTileRange[]
 }
 
 /**

@@ -37,7 +37,6 @@ function pathsOf(): YearBakePaths {
     ...writeAtlasFolder(folderOfItsOwn()),
     face: ATLAS_BAKE_PATHS.face,
     segments: 8,
-    tileCells: 4,
   }
 }
 

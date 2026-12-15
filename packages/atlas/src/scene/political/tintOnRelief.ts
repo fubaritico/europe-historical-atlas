@@ -109,6 +109,12 @@ export const BLEND_GLSL = /* glsl */ `
 export const FILL_POLYGON_OFFSET = { factor: -1, units: -4 } as const
 
 /**
+ * Draw order of the countries' fills (`imageTiles/imageTileLayer`): after the relief (0), whose depth they test against,
+ * and before every line — the borders' order starts at `BORDER_RENDER_ORDER`.
+ */
+export const FILL_RENDER_ORDER = 1
+
+/**
  * Write a uniform a tint material was built with.
  * @param material - the material
  * @param name - the uniform, one of those its layer declares

@@ -43,14 +43,14 @@ describe('BakeDialog', () => {
       expect(open().getByText('Génération de la texture de 1200')).toBeTruthy()
       expect(open().getByText('Démarrage du calcul…')).toBeTruthy()
       act(() => {
-        generation.step('bands')
+        generation.step('ready')
       })
       // The one line read aloud as it moves (review A11Y-001).
-      expect(open().getByText('Étape 3 sur 7 : Les bandes des vassaux')).toBeTruthy()
+      expect(open().getByText('Étape 3 sur 4 : L’année calculée et ses tribus')).toBeTruthy()
       const current = document.querySelector('[aria-current="step"]')
-      expect(current?.textContent).toBe('Les bandes des vassaux')
+      expect(current?.textContent).toBe('L’année calculée et ses tribus')
       expect(document.querySelectorAll('.bake-dialog__step--done').length).toBe(2)
-      expect(document.querySelectorAll('.bake-dialog__step').length).toBe(7)
+      expect(document.querySelectorAll('.bake-dialog__step').length).toBe(4)
     })
 
     it('closes by itself once the generation is done', () => {
@@ -84,11 +84,11 @@ describe('BakeDialog', () => {
     it('says the step that failed and the computation’s words, as an alert', () => {
       const { generation } = mounted()
       act(() => {
-        generation.step('fills')
+        generation.step('images')
         generation.fail('Error: a distance is broken')
       })
       const alert = open().getByRole('alert')
-      expect(alert.textContent).toContain('l’étape « Les pays prêts à poser »')
+      expect(alert.textContent).toContain('l’étape « Les pays en images, par tuile »')
       expect(alert.textContent).toContain('Error: a distance is broken')
     })
 

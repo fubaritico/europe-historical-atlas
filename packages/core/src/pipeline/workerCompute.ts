@@ -8,7 +8,6 @@
  */
 
 import type { ComputeCommand, ComputeEvent, ComputePayload } from './computeProtocol'
-import type { FillArrays, FillLayRequest } from './fillBuffers'
 import type {
   ComputeSources,
   MapCompute,
@@ -123,28 +122,18 @@ function isKind<K extends ComputePayload['kind']>(
 }
 
 /**
- * The year's preparation over a transport (ATLAS-333, ATLAS-396): the fills laid, the tribes cut, the year settled —
- * each region sent with its rings and nothing else of it.
+ * The year's preparation over a transport (ATLAS-333): the tribes cut, the year settled — each region sent with its
+ * rings and nothing else of it.
  * @param send - post a command and wait for its answer
  * @returns that slice of the compute
  */
-function cutsOver(send: SendCommand): Pick<MapCompute, 'layFills' | 'cutTribes' | 'settleYear'> {
+function cutsOver(send: SendCommand): Pick<MapCompute, 'cutTribes' | 'settleYear'> {
   return {
-    async layFills(request: FillLayRequest): Promise<FillArrays> {
-      // Only each region's rings, its band's flag and its colour at each level cross over: its other fields are nothing
-      // the cut reads, and would all be copied. The heights are copied, not handed over: the page keeps them.
-      const regions = request.regions.map(({ rings, banded, groups }) =>
-        banded === true ? { rings, banded, ...(groups === undefined ? {} : { groups }) } : { rings }
-      )
-      const event = await send((id) => ({ kind: 'layFills', id, request: { ...request, regions } }))
-      return answerOf(event, 'fills', 'fills').arrays
-    },
-
     async cutTribes(
       tribes: readonly TribeOutline[],
       request: TribeCutRequest
     ): Promise<TribePatch[]> {
-      // The ground's outlines and ids alone cross over, like the fills'.
+      // The ground's outlines and ids alone cross over: nothing else of a region is read by the cut.
       const claims = request.claims.map(({ polityId, rings }) => ({ polityId, rings }))
       // The tribe's style crosses too (CARTO-439, CARTO-447): left behind, every tribe was cut as a confederation.
       const outlines = tribes.map(({ polity, colour, rings, style }) => ({

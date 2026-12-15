@@ -77,8 +77,8 @@ describe('createBakeProcess', () => {
       const { fake, steps } = runner()
       fake.say('[bake] 1200: sta')
       expect(steps).toEqual([])
-      fake.say('rt bands\n')
-      expect(steps).toEqual(['bands'])
+      fake.say('rt ready\n')
+      expect(steps).toEqual(['ready'])
     })
   })
 
@@ -114,7 +114,7 @@ describe('createBakeProcess', () => {
 
     it('answers the command’s last words when it ends badly, and removes its half file', async () => {
       const { fake, outcome, removeParts } = runner()
-      fake.say('[bake] 1200: start bands\nError: a distance is broken\n')
+      fake.say('[bake] 1200: start ready\nError: a distance is broken\n')
       fake.exit(1)
       expect(await outcome).toEqual({
         ok: false,

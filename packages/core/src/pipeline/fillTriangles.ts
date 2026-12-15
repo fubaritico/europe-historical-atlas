@@ -23,7 +23,6 @@
  */
 
 import type { UvPoint } from '../data/coastlineSource'
-import type { CellRange } from '../geo/tileGrid'
 
 /** The relief's subdivision: how many cells across and down. */
 export interface FillGrid {
@@ -475,19 +474,13 @@ function fillInteriorRow(
 }
 
 /**
- * A polity's outline made ready to be cut, once for the year: what every tile's cut reads (ATLAS-635).
- *
- * **The cells an edge crosses are marked here, over the whole map, never per tile**: marking is conservative — a
- * cell an edge only grazes is marked and cut too — so a tile marking its own cells from edges clipped to its box
- * could cut a grazed cell the whole cut leaves plain, and the two would no longer hold the same triangles.
+ * A polity's outline made ready to be cut: its edges by row, the cells they cross, and the even-odd test.
  */
 export interface PreparedFill {
   /** The outline's edges filed by the rows they span. */
   readonly rows: ReadonlyMap<number, readonly Edge[]>
   /** The edges crossing each marked cell, by index `iy · segX + ix`. */
   readonly boundary: ReadonlyMap<number, readonly Edge[]>
-  /** The marked cells' columns, row by row — how a tile finds its own without reading every marked cell. */
-  readonly boundaryColumns: ReadonlyMap<number, readonly number[]>
   /** The even-odd test over the outline. */
   readonly inside: (x: number, y: number) => boolean
 }
@@ -497,7 +490,7 @@ export interface PreparedFill {
  * @param region - the polity, its rings in `(u, v)`, outer and holes alike
  * @param region.rings - the rings
  * @param grid - the relief's subdivision
- * @returns what the cut of the whole map, or of any block of its cells, reads
+ * @returns what the cut reads
  */
 export function prepareFill(
   region: { rings: readonly (readonly UvPoint[])[] },
@@ -507,59 +500,7 @@ export function prepareFill(
   const edges = edgesOf(rings)
   const rows = edgesByRow(edges, grid)
   const boundary = boundaryCells(edges, grid)
-  const boundaryColumns = new Map<number, number[]>()
-  for (const key of boundary.keys()) {
-    const iy = Math.floor(key / grid.segX)
-    const columns = boundaryColumns.get(iy)
-    if (columns === undefined) boundaryColumns.set(iy, [key % grid.segX])
-    else columns.push(key % grid.segX)
-  }
-  return { rows, boundary, boundaryColumns, inside: evenOddTest(rows) }
-}
-
-/**
- * Refuse a block of cells that leaves the grid.
- * @param cells - the block
- * @param grid - the relief's subdivision
- * @returns nothing
- * @throws RangeError when a side of the block lies outside the grid
- */
-function requireInGrid(cells: CellRange, grid: FillGrid): void {
-  if (cells.x0 < 0 || cells.y0 < 0 || cells.x1 > grid.segX || cells.y1 > grid.segY)
-    throw new RangeError(
-      `[fillTrianglesIn] cells ${String(cells.x0)}–${String(cells.x1)} × ${String(cells.y0)}–${String(cells.y1)} leave a grid of ${String(grid.segX)} × ${String(grid.segY)}`
-    )
-}
-
-/**
- * A polity's fill over a block of the relief's cells — a tile's (ATLAS-635). The triangles of every block of a
- * partition of the map are, together, the triangles of {@link fillTriangles}: a triangle lies in one cell, and a
- * cell is cut here exactly as there.
- * @param prepared - the polity's outline, made ready
- * @param grid - the relief's subdivision
- * @param cells - the block of cells
- * @returns the flat `u, v` list, three vertices per triangle — empty when the polity holds nothing there
- * @throws RangeError when the block leaves the grid — a tile's block never does (`geo/tileGrid.tileCells`), so this is
- *   a defect of the caller: past the east edge a cell's index would name a cell of the next row
- */
-export function fillTrianglesIn(
-  prepared: PreparedFill,
-  grid: FillGrid,
-  cells: CellRange
-): Float32Array {
-  requireInGrid(cells, grid)
-  const out: number[] = []
-  const context: BorderCellContext = { inside: prepared.inside, grid, out }
-  for (let iy = cells.y0; iy < cells.y1; iy++) {
-    const edges = prepared.rows.get(iy)
-    if (edges !== undefined)
-      fillInteriorRow(iy, edges, prepared.boundary, grid, [cells.x0, cells.x1], out)
-    for (const ix of prepared.boundaryColumns.get(iy) ?? []) {
-      if (ix < cells.x0 || ix >= cells.x1) continue
-      fillBorderCell(ix, iy, prepared.boundary.get(iy * grid.segX + ix) ?? [], context)
-    }
-  }
-  return Float32Array.from(out)
+  return { rows, boundary, inside: evenOddTest(rows) }
 }
 
 /**

@@ -1,13 +1,13 @@
 /**
  * **A year's computations made once, ahead of its opening, on the developer's machine** (ATLAS-598, the dev,
  * 2026-11-29: *"the textures should simply exist before the map is loaded"*; *"we can add « Générer la texture » to
- * the menus"*): the names placed, the overlaps computed, the bands' distances measured, whole and by tile, the fills
- * written ready to lay and the year settled with its tribes measured (ATLAS-638) — the files the
+ * the menus"*): the names placed, the overlaps computed, the year settled with its tribes measured (ATLAS-638) and the
+ * countries painted as image tiles (ATLAS-635) — the files the
  * site's build writes for every year (`mapFolders.ts`, a map at a time, kept by fingerprint), written here for one year into a
  * folder the dev server serves (`bakedYearsServe`), so the atlas opens the year without computing them again.
  *
- * Measured on 1200, 2026-11-29, under Node: some 13 s of bands and 13 s of overlaps at each opening of the map, and
- * its names after them; 1100, 2 s and 1 s.
+ * Measured on 1200, 2026-11-29, under Node, before this bake: some 13 s of overlaps at each opening of the map, and
+ * its names after them (and 13 s of the vassals' bands, gone since with the image tiles); 1100, 2 s and 1 s.
  *
  * **Never in the repository**: the folder is ignored by git, as the build's own files are never committed. Run by
  * `pnpm --filter @europe-historical-atlas/atlas bake:year <year>…`, with no year for every year of the manifest.
@@ -27,16 +27,16 @@ import {
   bakeDoneLine,
   bakeStepLine,
 } from '@europe-historical-atlas/core/pipeline/bakeProgress'
-import { FILL_TILE_CELLS } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
+import { readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 
 import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
 import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
 
 import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
-import { GRID_FILES } from './bandsBake'
 import { faceMeasure } from './faceMetrics'
 import { bakeYearImageTiles } from './imageTilesBake'
+import { bakeReadyYear } from './readyBake'
 import { YEARS_FOLDER, readJson, readYearOnDisk } from './yearOnDisk'
 
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
@@ -51,12 +51,10 @@ export interface YearBakePaths {
   readonly publicDir: string
   /** The names' face, a `.woff2`. */
   readonly face: string
-  /** The relief's sidecar, whose frame the names and the bands are placed in. */
+  /** The relief's sidecar, whose frame the names and the map are placed in. */
   readonly heightmapMeta: string
   /** The relief's subdivision the page cuts on — its default. */
   readonly segments: number
-  /** Cells along a side of the tiles the page lays the fills by. */
-  readonly tileCells: number
 }
 
 /** Who is told of each step as it runs — the script's console, a test's spy. */
@@ -88,7 +86,6 @@ export const ATLAS_BAKE_PATHS: YearBakePaths = {
     new URL('../public/heightmaps/europe-dem-z6-1920.json', import.meta.url)
   ),
   segments: DEFAULT_RELIEF_PARAMS.segments,
-  tileCells: FILL_TILE_CELLS,
 }
 
 /** Where the baked files are written and served from: beside `public/`, ignored by git. */
@@ -212,13 +209,13 @@ export function bakeYearNameFiles(
 }
 
 /**
- * A year's map — its overlaps, its files cut on the relief's grid, its image tiles: the half of its bake that only the
+ * A year's map — its overlaps, the year settled with its tribes, its image tiles: the half of its bake that only the
  * map's own files change.
  * @param paths - where the atlas's files stand
  * @param year - the year
  * @param steps - told each step as it starts, and once it is done with the time it took
  * @returns the files, their paths relative to the folder that holds `years/`
- * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
+ * @throws when a file of the year is missing or does not read — nothing is half computed
  */
 export function bakeYearMap(
   paths: YearBakePaths,
@@ -235,13 +232,12 @@ export function bakeYearMap(
     parseHeightmapMeta(metaJson, paths.heightmapMeta),
     paths.segments
   )
-  const frame = { bbox: manifest.bbox, grid: { segX, segY }, tileCells: paths.tileCells }
-  // The files cut on the relief's grid, from the one list the build's plugin emits (`GRID_FILES`); the overlaps
-  // computed above are handed on, so the year is settled without computing them twice.
-  const gridFiles = GRID_FILES.map((file) => ({
-    path: file.path(YEARS_FOLDER, year),
-    bytes: timed(file.step, () => file.bake(paths.publicDir, year, frame, { overlaps })),
-  }))
+  const frame = { bbox: manifest.bbox, grid: { segX, segY } }
+  // The year settled and its tribes measured, the overlaps computed above handed on, so they are not computed twice.
+  const ready = {
+    path: readyYearPath(YEARS_FOLDER, year),
+    bytes: timed('ready', () => bakeReadyYear(paths.publicDir, year, frame, overlaps)),
+  }
   // The countries in pictures, a pyramid of tiles (`files/plans/atlas/image-tiles.md`), the overlaps handed on.
   const images = timed('images', () => bakeYearImageTiles(paths.publicDir, year, frame, overlaps))
   return {
@@ -251,7 +247,7 @@ export function bakeYearMap(
         path: bakedOverlapsPath(YEARS_FOLDER, year),
         bytes: new TextEncoder().encode(JSON.stringify(overlaps)),
       },
-      ...gridFiles,
+      ready,
       ...images,
     ],
   }
@@ -263,7 +259,7 @@ export function bakeYearMap(
  * @param year - the year
  * @param steps - told each step as it starts, and once it is done with the time it took
  * @returns the files, their paths relative to the folder that holds `years/`
- * @throws when a file of the year is missing or does not read, or a distance is broken — nothing is half computed
+ * @throws when a file of the year is missing or does not read — nothing is half computed
  */
 export function bakeYear(
   paths: YearBakePaths,

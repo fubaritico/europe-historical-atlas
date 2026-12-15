@@ -29,7 +29,6 @@ function standIns(): { context: LayerContext; relief: Object3D } {
     relief,
     texture: null,
     sheetTexture: null,
-    fillCut: null,
     tribeCut: null,
   }
   for (const key of TOLD) handles[key] = { object: new Object3D(), setReliefScale: vi.fn() }

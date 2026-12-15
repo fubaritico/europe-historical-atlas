@@ -50,9 +50,11 @@ import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePat
 const POLITICAL_SPLIT = { fetch: 0.1, compute: 0.65, bake: 0.95 }
 
 /**
- * The same for a year the fills paint — no grid, no bake: read, settled in the worker (or read as the build settled
- * it), laid here from its image tiles. The shares of 2026-11-08, when the worker cut the fills (read 0.3–0.4 s, cut
- * 0.7 s, laid 0.15 s); not measured again since the tiles.
+ * The same for a year the fills paint — no grid, no bake. Up to `fetch`, the year read; from there to `cut`, the work
+ * off this thread (`prepareYear`): the year settled in the worker (or read as the build settled it), its tribes
+ * measured, and beside them its image tiles' description and their farthest tier fetched; above `cut`, the year laid
+ * here. The shares of 2026-11-08, when that middle share also cut the countries' triangles (read 0.3–0.4 s, cut 0.7 s,
+ * laid 0.15 s); not measured again since the image tiles.
  */
 const EXACT_SPLIT = { fetch: 0.29, cut: 0.87 }
 

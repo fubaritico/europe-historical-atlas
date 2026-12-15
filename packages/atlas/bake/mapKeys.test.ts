@@ -6,10 +6,6 @@ import { gunzipSync, inflateSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
-import {
-  BAKED_TILE_FILLS_FILE,
-  readBakedTileFills,
-} from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { fingerprint } from '@europe-historical-atlas/core/utils/fingerprint'
 
 import { BAKE_VERSION, mapKeys } from './mapKeys'
@@ -32,33 +28,7 @@ afterEach(() => {
 function pathsOf(): YearBakePaths {
   const root = mkdtempSync(join(tmpdir(), 'map-keys-'))
   folders.push(root)
-  return { ...writeAtlasFolder(root), face: ATLAS_BAKE_PATHS.face, segments: 8, tileCells: 4 }
-}
-
-/**
- * The fills filed by tile, each tile's block inflated: the file is not gzipped whole, its blocks are, one by one — and
- * the zlib of the CI's Linux wrote other blocks than the Mac's for the same bytes (2026-12-14, the only file that
- * differed).
- * @param bytes - the file's bytes
- * @param path - its path, for the reader's messages
- * @returns its header's fields, then each tile's block inflated, `-` for an empty tile
- */
-function tileFillsContent(bytes: Uint8Array, path: string): Uint8Array {
-  const file = readBakedTileFills(bytes.slice().buffer, path)
-  const { grid, tileCells, key, banded, levels } = file
-  const parts: string[] = [JSON.stringify({ grid, tileCells, key, banded, levels })]
-  // The file names no count of tiles: read them until its reader says there is no further one.
-  for (let tile = 0; ; tile += 1) {
-    let block: Uint8Array | null
-    try {
-      block = file.block(tile)
-    } catch (error: unknown) {
-      if (error instanceof RangeError) break
-      throw error
-    }
-    parts.push(block === null ? '-' : Buffer.from(gunzipSync(block)).toString('base64'))
-  }
-  return new TextEncoder().encode(parts.join('\n'))
+  return { ...writeAtlasFolder(root), face: ATLAS_BAKE_PATHS.face, segments: 8 }
 }
 
 /**
@@ -72,7 +42,6 @@ function contentOf(path: string, bytes: Uint8Array): Uint8Array {
     const { width, height, data } = pngParts(bytes, path)
     return unfilterRgba(inflateSync(data), width, height, path)
   }
-  if (path.endsWith(BAKED_TILE_FILLS_FILE)) return tileFillsContent(bytes, path)
   // A gzip begins with 1f 8b.
   return bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes
 }
@@ -100,13 +69,11 @@ function bakedOutput(paths: YearBakePaths): Record<string, string> {
  */
 // 2026-12-14: the image tiles packed in three colours — their format's version raised (`IMAGE_TILES_VERSION` 2), which
 // the map's fingerprint carries: the bake's own version stays. The same evening, the distances told up to the sovereigns'
-// band (`IMAGE_TILES_VERSION` 3). 2026-12-15: the tribes' vertices shared (`READY_YEAR_VERSION` 6), in the fingerprint too.
+// band (`IMAGE_TILES_VERSION` 3). 2026-12-15: the tribes' vertices shared (`READY_YEAR_VERSION` 6), in the fingerprint too;
+// the same day, version 2: the triangle fills' files (`bands.bin`, `bands.tiles.bin`, `fills.tiles.bin`) no longer baked.
 const BAKED_AT_VERSION = {
-  version: 1,
+  version: 2,
   output: {
-    'years/1100/bands.bin': '1d7lozq.sow828.72',
-    'years/1100/bands.tiles.bin': '1a0ctlb.hf6d3r.148',
-    'years/1100/fills.tiles.bin': 'vbycpk.10mq0u0.552',
     'years/1100/overlaps.json': 'xedpc4.15bqkjo.104',
     'years/1100/tiles.json': 'qbi0zj.1ohrvp.460',
     'years/1100/tiles/0/0-0.png': '5a3emp.iczi3.1398104',

@@ -19,7 +19,6 @@ export const COMPUTE_PHASE_MESSAGES: Record<ComputePhase, AtlasMessageKey> = {
   expand: 'phaseExpand',
   colours: 'phaseColours',
   overlaps: 'phaseOverlaps',
-  cut: 'phaseCut',
   tribes: 'phaseTribes',
   bake: 'phaseBake',
   borders: 'phaseBorders',

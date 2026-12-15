@@ -4,10 +4,8 @@ import { createLandMask } from '../data/landMask'
 import { projectRegions } from '../data/regionSource'
 import { franceAndAquitaine } from '../data/testing/authoredYearFixture'
 import { toRegionPayload } from '../data/toRegionPayload'
-import { UNMEASURED_BAND_KM } from '../data/vassalBand'
 
 import { serveCompute } from './computeServer'
-import { layFills } from './fillBuffers'
 import { createInlineMapCompute } from './inlineCompute'
 import { DEFAULT_TERRAIN_OPTIONS } from './terrainCompose'
 import { createWorkerMapCompute } from './workerCompute'
@@ -228,82 +226,6 @@ describe('createWorkerMapCompute', () => {
   })
 
   describe('variants', () => {
-    // ATLAS-333, ATLAS-396: the fills cut and laid off the main thread.
-    it('lays a square polity across the wire as the main thread would, and hands its arrays over', async () => {
-      const link = loopback(createInlineMapCompute())
-      const client = createWorkerMapCompute({ spawn: () => link.handle })
-      const square = [
-        { u: 0.25, v: 0.25 },
-        { u: 0.75, v: 0.25 },
-        { u: 0.75, v: 0.75 },
-        { u: 0.25, v: 0.75 },
-      ]
-      const request = {
-        regions: [{ rings: [square] }],
-        grid: { segX: 4, segY: 4 },
-        tintLevels: [[{ r: 200, g: 40, b: 10 }]],
-        bandDepths: [0],
-        band: null,
-        heights: Float32Array.from({ length: 25 }, (_, node) => node / 10),
-        worldWidth: 10,
-        worldDepth: 10,
-      }
-      const arrays = await client.layFills(request)
-      expect(arrays).toEqual(layFills(request))
-      expect(link.transfers.at(-1)).toEqual([
-        arrays.positions.buffer,
-        arrays.indices.buffer,
-        arrays.bandDepth.buffer,
-        ...arrays.bandKm.map((level) => level.buffer),
-        ...arrays.tints.map((tint) => tint.buffer),
-      ])
-    })
-
-    // ATLAS-398: a vassal's distances come back with its fill, handed over too; a sovereign's carry none.
-    it('lays a vassal beside a sovereign across the wire, the vassal’s vertices with their depth and distance', async () => {
-      const link = loopback(createInlineMapCompute())
-      const client = createWorkerMapCompute({ spawn: () => link.handle })
-      const left = [
-        { u: 0.1, v: 0.25 },
-        { u: 0.45, v: 0.25 },
-        { u: 0.45, v: 0.75 },
-        { u: 0.1, v: 0.75 },
-      ]
-      const right = left.map(({ u, v }) => ({ u: u + 0.45, v }))
-      const grid = { segX: 8, segY: 8 }
-      const band = { bounds: { west: 0, south: 40, east: 10, north: 50 }, reachKm: 30 }
-      const request = {
-        regions: [{ rings: [left] }, { rings: [right], banded: true }],
-        grid,
-        tintLevels: [
-          [
-            { r: 10, g: 20, b: 30 },
-            { r: 200, g: 100, b: 50 },
-          ],
-        ],
-        bandDepths: [0, 1],
-        band,
-        heights: new Float32Array(81),
-        worldWidth: 10,
-        worldDepth: 10,
-      }
-      const arrays = await client.layFills(request)
-      expect(arrays).toEqual(layFills(request))
-      // The sovereign's run carries no depth and no distance; the vassal's every vertex has its depth, and some lie
-      // inside its outline (a negative distance).
-      const depths = new Set(arrays.bandDepth)
-      expect(depths).toEqual(new Set([0, 1]))
-      const vassalKm = Array.from(arrays.bandKm[0] ?? []).filter(
-        (_, vertex) => arrays.bandDepth[vertex] === 1
-      )
-      expect(vassalKm.some((km) => km !== 0)).toBe(true)
-      const sovereignKm = Array.from(arrays.bandKm[0] ?? []).filter(
-        (_, vertex) => arrays.bandDepth[vertex] === 0
-      )
-      // The sovereign was not flagged in this request, so it reads deep inside: its colour whole.
-      expect(sovereignKm.every((km) => km === UNMEASURED_BAND_KM)).toBe(true)
-    })
-
     // ATLAS-333: the year settled across the wire, as the main thread would settle it.
     it('settles an authored year across the wire as the main thread would', async () => {
       const bbox = { west: -10, south: 35, east: 10, north: 60 }

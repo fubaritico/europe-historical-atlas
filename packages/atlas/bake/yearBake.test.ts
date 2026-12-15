@@ -6,15 +6,14 @@ import { gunzipSync } from 'node:zlib'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { readBakedBands } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { readBakedNames } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import {
   overlapsKey,
   readBakedOverlaps,
 } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
-import { readBakedTileBands } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
 import { YEAR_BAKE_STEPS } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 import { readImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
+import { readReadyYear } from '@europe-historical-atlas/core/pipeline/readyYear'
 
 import { AUTHORED_FILES } from '../src/loading/testing/yearFixtures'
 
@@ -23,7 +22,7 @@ import { ATLAS_BAKE_PATHS, bakeYear, manifestYears, writeYearBake, yearsAsked } 
 
 import type { YearBakePaths } from './yearBake'
 
-// ATLAS-598, the dev, 2026-11-29: a year's names, overlaps and bands computed once, ahead of its opening.
+// ATLAS-598, the dev, 2026-11-29: a year's names, overlaps and map computed once, ahead of its opening.
 
 const folders: string[] = []
 
@@ -51,7 +50,6 @@ function pathsOf(years: number[] = [1100]): YearBakePaths {
     ...writeAtlasFolder(folderOfItsOwn(), years),
     face: ATLAS_BAKE_PATHS.face,
     segments: 8,
-    tileCells: 4,
   }
 }
 
@@ -64,9 +62,6 @@ describe('bakeYear', () => {
         'years/1100/names.fr.json',
         'years/1100/names.en.json',
         'years/1100/overlaps.json',
-        'years/1100/bands.bin',
-        'years/1100/bands.tiles.bin',
-        'years/1100/fills.tiles.bin',
         'years/1100/year.ready.bin',
         'years/1100/tiles/0/0-0.png',
         'years/1100/tiles/1/0-0.png',
@@ -83,21 +78,14 @@ describe('bakeYear', () => {
       expect(readImageTilesMeta(text('years/1100/tiles.json'), 'tiles').key).toBe(
         overlapsKey(AUTHORED_FILES)
       )
-      const bands = gunzipSync(byPath.get('years/1100/bands.bin') ?? new Uint8Array())
-      expect(
-        readBakedBands(
-          bands.buffer.slice(bands.byteOffset, bands.byteOffset + bands.byteLength),
-          'bands'
-        ).polities.length
-      ).toBeGreaterThan(0)
-      const tiles = gunzipSync(byPath.get('years/1100/bands.tiles.bin') ?? new Uint8Array())
-      // Filed by the tiles the paths name: the size the page lays by.
-      expect(
-        readBakedTileBands(
-          tiles.buffer.slice(tiles.byteOffset, tiles.byteOffset + tiles.byteLength),
-          'tiles'
-        ).tileCells
-      ).toBe(4)
+      // The year settled, gzipped, read by the page's reader.
+      const ready = gunzipSync(byPath.get('years/1100/year.ready.bin') ?? new Uint8Array())
+      expect(() =>
+        readReadyYear(
+          ready.buffer.slice(ready.byteOffset, ready.byteOffset + ready.byteLength),
+          'ready'
+        )
+      ).not.toThrow()
       // A year's map painted into its tiles too: seconds under load or the CI's coverage.
     }, 20_000)
   })
@@ -149,7 +137,7 @@ describe('writeYearBake', () => {
     writeYearBake(out, file('old'))
     writeYearBake(out, file('new'))
     expect(readFileSync(join(out, 'years', '1100', 'names.json'), 'utf8')).toBe('new')
-    expect(existsSync(join(out, 'years', '1100', 'bands.bin'))).toBe(false)
+    expect(existsSync(join(out, 'years', '1100', 'overlaps.json'))).toBe(false)
   })
 
   it('leaves no temporary file once written (CARTO-648)', () => {

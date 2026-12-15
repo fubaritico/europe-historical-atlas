@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { tileCells, tileCount, tileGrid } from '../geo/tileGrid'
-
 import {
   boundaryCells,
   clipEdgeToGrid,
@@ -10,8 +8,6 @@ import {
   edgesOf,
   evenOddTest,
   fillTriangles,
-  fillTrianglesIn,
-  prepareFill,
 } from './fillTriangles'
 
 import type { FillGrid } from './fillTriangles'
@@ -324,164 +320,6 @@ describe('evenOddTest', () => {
     expect(test([square])(2, 2)).toBe(true)
     expect(test([square, inner])(2, 2)).toBe(false)
     expect(test([square, inner])(0.5, 2)).toBe(true)
-  })
-})
-
-/**
- * A fill's triangles as sorted texts, one per triangle — to compare two cuts whatever their order.
- * @param fill - flat `u, v`, three vertices per triangle
- * @returns the triangles
- */
-function trianglesOf(fill: Float32Array): string[] {
-  const out: string[] = []
-  for (let o = 0; o < fill.length; o += 6) out.push(Array.from(fill.slice(o, o + 6)).join(' '))
-  return out.sort()
-}
-
-/**
- * A polity cut tile by tile, its tiles' triangles put together.
- * @param rings - the polity's rings
- * @param size - cells along a tile's side
- * @returns every tile's triangles
- */
-function cutByTiles(rings: UvPoint[][], size: number): string[] {
-  const tiles = tileGrid(GRID, size)
-  const prepared = prepareFill({ rings }, GRID)
-  const all: string[] = []
-  for (let tile = 0; tile < tileCount(tiles); tile++)
-    all.push(...trianglesOf(fillTrianglesIn(prepared, GRID, tileCells(tiles, tile))))
-  return all.sort()
-}
-
-describe('fillTrianglesIn', () => {
-  /** A triangle no grid line follows, across several tiles. */
-  const SLANTED = [ring([0.3, 0.2], [6.7, 1.1], [2.2, 5.9])]
-
-  describe('happy path', () => {
-    it('cuts, tile by tile, the very triangles of the whole cut', () => {
-      const [whole] = fillTriangles([{ rings: SLANTED }], GRID)
-
-      expect(cutByTiles(SLANTED, 2)).toEqual(trianglesOf(whole ?? new Float32Array()))
-    })
-
-    it('keeps every triangle of a tile inside the tile', () => {
-      const tiles = tileGrid(GRID, 4)
-      const prepared = prepareFill({ rings: SLANTED }, GRID)
-      const cells = tileCells(tiles, 1)
-      const fill = fillTrianglesIn(prepared, GRID, cells)
-
-      expect(fill.length).toBeGreaterThan(0)
-      for (let o = 0; o < fill.length; o += 2) {
-        expect((fill[o] ?? 0) * GRID.segX).toBeGreaterThanOrEqual(cells.x0 - 1e-6)
-        expect((fill[o] ?? 0) * GRID.segX).toBeLessThanOrEqual(cells.x1 + 1e-6)
-        expect((fill[o + 1] ?? 0) * GRID.segY).toBeGreaterThanOrEqual(cells.y0 - 1e-6)
-        expect((fill[o + 1] ?? 0) * GRID.segY).toBeLessThanOrEqual(cells.y1 + 1e-6)
-      }
-    })
-  })
-
-  describe('variants', () => {
-    it.each([1, 2, 3, 4, 8])(
-      'holds for tiles of %i cells, the narrower last ones included',
-      (size) => {
-        const [whole] = fillTriangles([{ rings: SLANTED }], GRID)
-
-        expect(cutByTiles(SLANTED, size)).toEqual(trianglesOf(whole ?? new Float32Array()))
-      }
-    )
-
-    it('holds for a polity with a hole', () => {
-      const rings = [
-        ring([0.5, 0.5], [7.5, 0.5], [7.5, 7.5], [0.5, 7.5]),
-        ring([2.4, 2.6], [5.6, 2.4], [5.4, 5.6], [2.6, 5.4]),
-      ]
-      const [whole] = fillTriangles([{ rings }], GRID)
-
-      expect(cutByTiles(rings, 2)).toEqual(trianglesOf(whole ?? new Float32Array()))
-    })
-
-    it('holds where an edge only grazes a cell of the next tile', () => {
-      // The edge from (1.2, 3.9) to (6.8, 3.95) runs just above the tile line y = 4: the whole cut marks the cells
-      // its walk boxes, and a tile must cut the same ones — not those of an edge clipped to its own box.
-      const rings = [ring([1.2, 0.4], [6.8, 0.6], [6.8, 3.95], [1.2, 3.9])]
-      const [whole] = fillTriangles([{ rings }], GRID)
-
-      expect(cutByTiles(rings, 4)).toEqual(trianglesOf(whole ?? new Float32Array()))
-    })
-
-    it('gives the relief own planes to a tile wholly inside the polity', () => {
-      const rings = [ring([0, 0], [8, 0], [8, 8], [0, 8])]
-      const tiles = tileGrid(GRID, 2)
-      const fill = fillTrianglesIn(prepareFill({ rings }, GRID), GRID, tileCells(tiles, 5))
-
-      // Four cells, two planes each.
-      expect(fill.length / 6).toBe(8)
-      expect(area(fill)).toBeCloseTo(4, 6)
-    })
-  })
-
-  describe('managed errors', () => {
-    it('gives nothing for a tile the polity does not reach', () => {
-      const rings = [ring([0.2, 0.2], [1.8, 0.2], [1.8, 1.8], [0.2, 1.8])]
-      const tiles = tileGrid(GRID, 4)
-
-      expect(fillTrianglesIn(prepareFill({ rings }, GRID), GRID, tileCells(tiles, 3))).toHaveLength(
-        0
-      )
-    })
-
-    it('gives nothing for a polity whose rings hold no surface', () => {
-      const prepared = prepareFill({ rings: [ring([1, 1], [2, 2])] }, GRID)
-
-      expect(fillTrianglesIn(prepared, GRID, { x0: 0, y0: 0, x1: 8, y1: 8 })).toHaveLength(0)
-    })
-  })
-
-  describe('unmanaged errors', () => {
-    // No asynchronous operation and no collaborator: what is unexpected is a block no tile grid would hand over.
-    it('refuses a block of cells that leaves the grid', () => {
-      const prepared = prepareFill({ rings: SLANTED }, GRID)
-
-      expect(() => fillTrianglesIn(prepared, GRID, { x0: 4, y0: 0, x1: 12, y1: 4 })).toThrow(
-        RangeError
-      )
-      expect(() => fillTrianglesIn(prepared, GRID, { x0: -1, y0: 0, x1: 4, y1: 4 })).toThrow(
-        RangeError
-      )
-    })
-
-    it('cuts, tile by tile, the whole cut of a polity that runs past the map', () => {
-      // Its east side lies four cells past the grid's edge: the tiles stop at the edge, as the whole cut does.
-      const rings = [ring([5.3, 1.2], [12, 1.6], [12, 6.4], [5.6, 6.7])]
-      const [whole] = fillTriangles([{ rings }], GRID)
-
-      expect(cutByTiles(rings, 3)).toEqual(trianglesOf(whole ?? new Float32Array()))
-    })
-  })
-
-  describe('edge cases', () => {
-    it('covers, with every tile, exactly the polity own area', () => {
-      const tiles = tileGrid(GRID, 3)
-      const prepared = prepareFill({ rings: SLANTED }, GRID)
-      let sum = 0
-      for (let tile = 0; tile < tileCount(tiles); tile++)
-        sum += area(fillTrianglesIn(prepared, GRID, tileCells(tiles, tile)))
-
-      expect(sum).toBeCloseTo(
-        shoelace([
-          [0.3, 0.2],
-          [6.7, 1.1],
-          [2.2, 5.9],
-        ]),
-        6
-      )
-    })
-
-    it('gives nothing for an empty block of cells', () => {
-      const prepared = prepareFill({ rings: SLANTED }, GRID)
-
-      expect(fillTrianglesIn(prepared, GRID, { x0: 2, y0: 2, x1: 2, y1: 2 })).toHaveLength(0)
-    })
   })
 })
 

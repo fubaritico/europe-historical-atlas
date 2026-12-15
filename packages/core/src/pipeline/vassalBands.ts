@@ -16,26 +16,22 @@
  *
  * **Between two vertices the distance is interpolated** by the GPU, so the band's inner edge follows the true one to
  * within the straightness of a relief cell — the accuracy a tribe's band already has.
+ *
+ * **Since 2026-12-14 the countries are image tiles** (ATLAS-635, `imageTiles`), their bands painted at the bake: what
+ * this cut lays now is the overlaps' hatches (`hatchBuffers`), each piece its own group, one level.
  */
 
 import polygonClipping from 'polygon-clipping'
 
-import { homageLevels } from '../data/homageLevels'
-import { unfilledIds } from '../data/tribes'
-import { BAND_REACH_KM } from '../data/vassalBand'
 import { signedDistanceField } from '../geo/signedDistance'
 
-import { applyBakedBands } from './bakedBands'
-import { fillTriangles, fillTrianglesIn, prepareFill } from './fillTriangles'
+import { fillTriangles } from './fillTriangles'
 import { indexFill } from './indexFill'
 
-import type { BakedBands } from './bakedBands'
 import type { FillGrid } from './fillTriangles'
 import type { IndexedFill } from './indexFill'
 import type { UvPoint } from '../data/coastlineSource'
-import type { YearPolity } from '../data/yearFormat'
 import type { GeoBounds } from '../geo/mercator'
-import type { CellRange } from '../geo/tileGrid'
 import type { Polygon } from 'polygon-clipping'
 
 /** A polity's outline as the fills are cut from it — its rings in `(u, v)`, outer and holes alike. */
@@ -58,64 +54,6 @@ export interface FillBand {
   readonly bounds: GeoBounds
   /** How deep the distance is computed, km — `BAND_REACH_KM`, handed in. */
   readonly reachKm: number
-}
-
-/** What a year's fills are cut from: its regions, each saying whether it wears the band, and how the vassals are measured. */
-export interface VassalBandCut {
-  /** One region to cut per region of the year, in the same order. */
-  readonly regions: FillRegion[]
-  /** The year's frame and the reach of the distance (`BAND_REACH_KM`). */
-  readonly band: FillBand
-}
-
-/**
- * A year's regions as the fills are cut from them: each one's rings, and whether its polity wears the band — read off
- * the registry (`isBandedVassal`), as the settling reads each region's depth, so the cut and the layer agree.
- * @param regions - the year's regions, each with the id of its polity
- * @param polities - the year's registry
- * @returns one region to cut per region, in the same order
- */
-function bandedFillRegions(
-  regions: readonly {
-    readonly rings: FillRegion['rings']
-    readonly polityId?: string | undefined
-  }[],
-  polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank'>[]
-): FillRegion[] {
-  // Every polity filled is measured since the sovereigns wear a band too (the dev's trial, 2026-11-09): the vassals and
-  // the sovereigns, never a tribe, which is not filled. At each level, the colour it wears — the tints' own rule
-  // (`authoredTintLevels`), so a band follows the very edge the colours draw.
-  const tribes = unfilledIds(polities)
-  const known = new Set(polities.map(({ id }) => id))
-  const homage = homageLevels(polities)
-  const levels = Array.from({ length: homage.deepest + 1 }, (_, level) => level)
-  return regions.map(({ rings, polityId }) =>
-    polityId !== undefined && known.has(polityId) && !tribes.has(polityId)
-      ? { rings, banded: true, groups: levels.map((level) => homage.ancestorAt(polityId, level)) }
-      : { rings }
-  )
-}
-
-/**
- * What to cut a year's fills from, the vassals banded — the one place the atlas's two cuts (the page's, the worker's)
- * take their regions and their band from, so the two never differ.
- * @param regions - the year's regions, each with the id of its polity, in the order the fills are laid
- * @param polities - the year's registry
- * @param bounds - the year's frame, which is the relief's
- * @returns the regions to cut and the band to measure them with
- */
-export function vassalBandCut(
-  regions: readonly {
-    readonly rings: FillRegion['rings']
-    readonly polityId?: string | undefined
-  }[],
-  polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank'>[],
-  bounds: GeoBounds
-): VassalBandCut {
-  return {
-    regions: bandedFillRegions(regions, polities),
-    band: { bounds, reachKm: BAND_REACH_KM },
-  }
 }
 
 /**
@@ -164,30 +102,25 @@ function measured(fill: IndexedFill, distance: (u: number, v: number) => number)
  * @param fills - each region's fill, in the regions' order (`indexFill`)
  * @param regions - the regions, their rings, whether they wear the band, and the colour they wear at each level
  * @param band - the frame the rings were projected against, and how deep the distance is computed
- * @param only - the regions to measure, by index — those whose baked distances did not match (ATLAS-407); all the banded
- *   ones when absent
  * @returns the fills, a banded one with its `levelKm`; the others as they came
  * @throws when the fills and the regions do not pair up — one fill per region is the cut's contract, so a defect
  */
 export function measureVassalBands(
   fills: readonly IndexedFill[],
   regions: readonly FillRegion[],
-  band: FillBand,
-  only?: ReadonlySet<number>
+  band: FillBand
 ): IndexedFill[] {
   if (fills.length !== regions.length)
     throw new Error(
       `vassal bands: ${String(fills.length)} fills for ${String(regions.length)} regions`
     )
-  const wanted = (index: number): boolean => only === undefined || only.has(index)
   const measure = bandMeasure(regions, band)
-  return fills.map((fill, index) => (wanted(index) ? measure(fill, index) : fill))
+  return fills.map((fill, index) => measure(fill, index))
 }
 
 /**
- * How a year's fills are measured for their bands: the distances made once for the year — one per set of regions
- * wearing one colour, whatever the level it is met at, and only when a fill asks for it — and kept, so the fills of a
- * year's every tile are measured against the same ones (ATLAS-638).
+ * How fills are measured for their bands: the distances made once — one per set of regions wearing one colour, whatever
+ * the level it is met at, and only when a fill asks for it.
  * @param regions - the regions, their rings, whether they wear the band, and the colour they wear at each level
  * @param band - the frame the rings were projected against, and how deep the distance is computed
  * @returns the measure: a region's fill and its index in, the fill with its `levelKm` out — as it came for a region
@@ -265,95 +198,19 @@ function groupAt(region: FillRegion | undefined, index: number, level: number): 
 }
 
 /**
- * Cut a year's fills on the relief's grid, their vertices shared, and — given a band — the vassals measured: the one
- * cut both the worker and the page run (`inlineCompute`, the atlas's `mapFillLayer`).
- * @param regions - the polities' outlines, in the order the fills are laid, each saying whether it wears the band
+ * Cut fills on the relief's grid, their vertices shared, and — given a band — the banded ones measured: what lays the
+ * overlaps' hatches (`hatchBuffers`).
+ * @param regions - the outlines, in the order the fills are laid, each saying whether it wears the band
  * @param grid - the relief's subdivision
- * @param band - the frame and the reach the vassals are measured with; `null` measures none
- * @param baked - the distances the build measured (ATLAS-407), laid instead of measuring — a polity whose cut differs
- *   from the build's measured here, it alone; `null` on the dev server, which has no build and measures
+ * @param band - the frame and the reach the banded regions are measured with; `null` measures none
  * @returns each region's fill, a banded one with its distances when a band is given
- * @throws what {@link applyBakedBands} throws — distances written for another cut, a defect
  */
 export function cutYearFills(
   regions: readonly FillRegion[],
   grid: FillGrid,
-  band: FillBand | null,
-  baked: BakedBands | null = null
+  band: FillBand | null
 ): IndexedFill[] {
   const fills = fillTriangles(regions, grid).map((fill) => indexFill(fill))
   if (band === null) return fills
-  if (baked === null) return measureVassalBands(fills, regions, band)
-  const laid = applyBakedBands(fills, regions, grid, baked)
-  if (laid.unmatched.length === 0) return laid.fills
-  // Node and the browser round the projection apart in its last digit, which can move a vertex of the cut: those
-  // polities are measured here, exactly, the rest laid from the build (CORE-412 would make this needless).
-  console.warn(
-    `[atlas] bands: ${String(laid.unmatched.length)} of ${String(regions.filter((region) => region.banded === true).length)} polities measured here — their cut differs from the build's by a rounding`
-  )
-  return measureVassalBands(laid.fills, regions, band, new Set(laid.unmatched))
-}
-
-/** A year's fills made ready to be cut tile by tile (ATLAS-638). */
-export interface YearFillTiles {
-  /** The grid the year was prepared on: a tile's block of cells is one of its. */
-  readonly grid: FillGrid
-  /** Whether the year was prepared with a band — its banded fills come measured; `false` and none carries a distance. */
-  readonly measured: boolean
-  /**
-   * Cut a block of the relief's cells — a tile's.
-   * @param cells - the block, inside the grid
-   * @param baked - the tile's distances as the build measured them (`bakedTileBands`), laid instead of measuring — a
-   *   polity whose cut differs from the build's measured here, it alone; `null` or absent where nothing is baked, and
-   *   every banded polity is measured
-   * @returns one fill per region, in the regions' order — empty for a region that holds nothing there — a banded one
-   *   with its distances when the year was prepared with a band
-   * @throws RangeError when the block leaves the grid (`fillTrianglesIn`); and what `applyBakedBands` throws —
-   *   distances written for another grid or another count of polities, a defect
-   */
-  cutTile: (cells: CellRange, baked?: BakedBands | null) => IndexedFill[]
-  /**
-   * How many fills were measured here though the build had measured their tile — their cut differs from the build's by
-   * a rounding (`bakedBands`, CORE-412). For the caller to say once a year, never once a tile.
-   * A tile handed no distances — the dev server's, or one the build filed as holding nothing — is measured whole and
-   * counts for nothing here.
-   * @returns the count since the year was prepared
-   */
-  measuredDespiteBuild: () => number
-}
-
-/**
- * Make a year's fills ready to be cut tile by tile: every outline prepared once, and the bands' distances made once
- * for the year and shared by its tiles. **A tile's fills are the whole cut's, for the triangles of that tile**: the
- * same triangles (`fillTrianglesIn`), and each vertex's distances a function of where it stands alone — so two tiles
- * meet with no seam, in the shape as in the band.
- * @param regions - the polities' outlines, in the order the fills are laid, each saying whether it wears the band
- * @param grid - the relief's subdivision
- * @param band - the frame and the reach the bands are measured with; `null` measures none
- * @returns the year, ready for its tiles
- */
-export function prepareYearFills(
-  regions: readonly FillRegion[],
-  grid: FillGrid,
-  band: FillBand | null
-): YearFillTiles {
-  const prepared = regions.map((region) => prepareFill(region, grid))
-  const measure = band === null ? null : bandMeasure(regions, band)
-  let despiteBuild = 0
-  return {
-    grid,
-    measured: measure !== null,
-    cutTile(cells: CellRange, baked: BakedBands | null = null): IndexedFill[] {
-      const fills = prepared.map((outline) => indexFill(fillTrianglesIn(outline, grid, cells)))
-      if (measure === null) return fills
-      if (baked === null) return fills.map((fill, index) => measure(fill, index))
-      // The build's distances where the tile's cut is the build's; measured here, exactly, where a rounding moved it.
-      const laid = applyBakedBands(fills, regions, grid, baked)
-      if (laid.unmatched.length === 0) return laid.fills
-      despiteBuild += laid.unmatched.length
-      const moved = new Set(laid.unmatched)
-      return laid.fills.map((fill, index) => (moved.has(index) ? measure(fill, index) : fill))
-    },
-    measuredDespiteBuild: () => despiteBuild,
-  }
+  return measureVassalBands(fills, regions, band)
 }
