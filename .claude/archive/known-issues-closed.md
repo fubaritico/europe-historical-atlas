@@ -1,5 +1,19 @@
 # Known issues — closed
 
+- **The site answered 502 on every path — the CSP header was ~190 KB** (2026-12-13 20 h 38 → 2026-12-14 ~1 h 45, closed by `09c00389`):
+  `packages/site/deploy/assemble.ts` put every page's inline-script hashes in one header on `/*`; with the Sources pages (ATLAS-678)
+  ~3 500 of them. The deploy said « ready », Netlify's edge answered 502, even on a deploy's own URL. Found by Netlify's assistant, not by
+  me (I first blamed Netlify). **Fixed**: a `<meta>` policy per HTML file, the header small and fixed, the assembly stops past 8 KB.
+  **Lesson**: when a deploy is ready and every path fails, look at what our build puts in the response headers first.
+
+- **Closed 2026-12-13** (`bd340670`, ATLAS-678; found and fixed the same day, never a slice entry) — **a lint that reads
+  generated types must generate them itself**: the site's Sources routes import React Router's types (`./+types/…`, in the
+  git-ignored `.react-router/`). `type-check` ran `react-router typegen`, `lint` did not; locally the folder was there, so
+  the lint was green, while the CI's lint job, alone on a fresh runner, met 146 unresolved types — red on three pushes
+  (11 to 13/12), the site not deployed. Reproduced by setting `.react-router/` aside; `"lint": "react-router typegen &&
+  eslint ."`. **The rule**: a package whose lint is typed reads only what its own script produces or what git holds — test
+  it with the generated folders set aside.
+
 - **Closed 2026-12-02** (since 2026-11-09 `.husky/pre-commit` runs `turbo test --concurrency=1`, one package at a time,
   as the CI — ATLAS-399; archived by the prompt audit of 2026-12-02) — from `rules/known-issues/tooling.md`, the REPO-260
   entry:
@@ -531,3 +545,14 @@ Entries closed and moved out of `known-issues.md`. Kept for the lessons they car
   gênant: one file of 21 MB, read whole at every visit) — **sévérité à rejuger par le dev**: past those 21 MB since.
   **Closed**: the single file reached 59.6 MB; the export now writes a file a year and the sources once, the largest
   15.6 MB, and `cartographer.json` is gone.
+
+- **`preflight.py` failed « l'agent chercheur charge la méthode »** (2026-12-10, `tooling.md`): it wanted `skills:` naming
+  `find-sources` in `agents/source-researcher.md`, which the dev's rewrite of 15:37 dropped (the agent is self-contained).
+  The rewrite had also lost what the gate needs: the researcher and the book reader logged their attempts only in
+  `work/<lot>/attempts.jsonl`, never in `registre/attempts.jsonl`, and searched the oracle alone — `region_gate.py`
+  refused 1400/iberie-sans-etat until the attempts were carried over and the channels searched by hand.
+  **Closed** (the dev's go, 2026-12-10 ~22 h): the bookkeeping is a script, not a duty of the agents — the dev: « ils
+  font un truc et ils le font bien » (more instructions make agents forget). `bulk-entry/scripts/reporter_tentatives.py`
+  (+ `.test.py`, 10 tests, its duplicate guard broken on purpose: 3 fall) copies a zone's agent logs and quoted works into
+  the register, never twice; `/find-sources` step 14 runs it before the gate, with the channels the agents do not search
+  done by the historian. The agents are the dev's rewrite, untouched; the preflight checks that the script is there.

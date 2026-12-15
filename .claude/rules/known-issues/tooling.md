@@ -218,3 +218,18 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
 - **`audit_lot.py` checks nothing on a lot of links and still says PASS** (2026-12-12, the historian f5): it reads `places`; a report that keeps its
   data under `links` (the deduced links read, `lot_liens_seuls.py`) gives « checkedCount 0 » and PASS. The auditors checked the quotes with their own
   script. **Remedy**: read `links` (each link's witnesses and chain) in `audit_lot.py`. **Severity: gênant** (a PASS that verified nothing).
+
+- **`verify_batch.py` fails on an `events` operation** (2026-12-13, f5, the Sirmium event n° 13): it re-reads every id with
+  `deleted_at is null`, and the table `events` has no such column — « no such column: deleted_at ». The writes were right
+  (checked by hand). **Remedy**: skip the bin clause for collections without a bin. **Severity: gênant** (a check that cannot
+  pass on events).
+- **`meta.path` written relative by one session, absolute by the other** (2026-12-13, a5 saw it): `cms:batch` finds a source by
+  equality, so each session would create the other's sources again. 12 sources of f5 rewritten absolute the same night (0 left).
+  **Remedy**: `cms:batch` compares both forms (said to the coder) ; until then, always the absolute path
+  `/Volumes/Acer/atlas-historien/atlas et livres/livres/<folder>`. **Severity: gênant.**
+- **`build_saisie.py` failed on a town new to the year** (2026-12-13, closed the same night): `lot['sheet']` with no sheet ;
+  now `lot.get('sheet')` (f5), and a5 added the lookup by QID and year.
+- **`ajouter_commons.py` leaves an empty file in the cartothèque on a Commons 429** (2026-12-14, a5 and f5): it opens the file before the
+  download; upload.wikimedia.org then refused full-resolution downloads even at one map every 30 s (« use the thumbnails »). 7 empty files
+  removed by hand (`vider-tmp`), `verifier` back to 0 errors. **Remedy**: download into a temporary file, put it in place only once full and
+  readable by PIL; fall back to the 3 840 px thumbnail on a 429. **Severity: gênant** (a broken map the verifier counts as an error).
