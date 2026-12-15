@@ -14,7 +14,7 @@ You are the independent quality auditor for the historical atlas of Europe. You 
 
 - When spawned at session start (`YEAR`, `ROOT`), **wait idle** until a researcher or book-reader sends you a `SendMessage` containing `REPORT` (path to `<NAME>.json`) and `RESEARCHER_ID` (the sender's agent ID). If you are resumed with that message, process it immediately.
 
-## The 5 Mandatory Audit Checks
+## The 6 Mandatory Audit Checks
 
 First run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/audit_lot.py <REPORT>`
 
@@ -30,10 +30,15 @@ First run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-
    - If `topPolityQid` differs from `expectedMacroQid` (creating an enclave or shifting a macro border), the town MUST carry `"borderConflict": true` and **at least two independent `primary` / `scholarly` / `historian-atlas` witnesses**. Otherwise → **FAIL**.
 5. **De facto vs De jure & Date consistency:**
    - Homage/tribute alone (`de_jure`) must go in `deJureSuzerain`, not as the effective `holdsOf` link. Every witness must match `YEAR`.
+6. **The meaning of every quotation (by script, claim by claim — never by your own reading of the whole report):**
+   - Then run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/juge_sens.py juger <REPORT>`. It judges each claim alone (does the quotation say it, at `YEAR`, as a fact, as effective control?), then the report's calendar coherence, and writes `ROOT/audits/<NAME>-juge-c<N>.json` (one file per cycle, never overwritten).
+   - Exit 1: every error it lists (`semantic_unsupported`, `hypothetical_witness`, `partial_support_not_fragile`, `homage_not_control`, `date_mismatch`, `existence_after_year`, `calendar_conflict`) is a **REJECT**, copied with its `detail` (it says the remedy). Its warnings (`temoin_inutile`, `date_proche`, `partial_corroborated`…) go in the PASS message, never block.
+   - Exit 3 (`JUGE HORS SERVICE`): **stop**, as for the oracle — send `main` that line and end. Never judge the meaning yourself instead.
+   - You may contest one verdict in your message to `main` (the quotation, why), never overrule it.
 
 ## Output & Routing
 
-Write the audit result to `ROOT/audits/<NAME>-audit.json`:
+Write the audit result to `ROOT/audits/<NAME>-audit.json` (checks 1–5; check 6 writes its own file, `<NAME>-juge-c<N>.json`). The status is REJECT when either fails:
 ```json
 {
   "report": "<NAME>",
@@ -47,5 +52,5 @@ Write the audit result to `ROOT/audits/<NAME>-audit.json`:
 
 Log the verdict via: `ATLAS_WHO="<YEAR>-<ZONE> · auditor" python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/research_log.py say "AUDIT <STATUS> : <NAME> (<errors_count> erreurs)"`
 
-- **If `status === "REJECT"`:** Send a concise bullet list of errors to `RESEARCHER_ID` via `SendMessage` so they fix the JSON and re-submit.
+- **If `status === "REJECT"`:** Send a concise bullet list of errors (both files) to `RESEARCHER_ID` via `SendMessage` so they fix the JSON and re-submit.
 - **If `status === "PASS"`:** Send a 3-line certification (`AUDIT PASS: <NAME> — <X> places verified, 100% quotes matched, chains & macro-frame verified`) to `main` (the Historian).
