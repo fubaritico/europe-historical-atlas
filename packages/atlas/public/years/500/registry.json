@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "year": 500,
+  "polities": [
+    {
+      "id": "francia",
+      "name": "Francia",
+      "rank": "kingdom",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": 481,
+      "existsTo": 843,
+      "colour": "#0037ff",
+      "wikidata": "Q146246"
+    },
+    {
+      "id": "visigothic-kingdom",
+      "name": "Visigothic Kingdom",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 476,
+      "existsTo": 718,
+      "colour": "#ff8c00",
+      "wikidata": "Q126936"
+    },
+    {
+      "id": "saxons",
+      "name": "Saxons",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": null,
+      "wikidata": "Q101985"
+    },
+    {
+      "id": "frisii",
+      "name": "Frisii",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#cdbc65",
+      "wikidata": "Q2769838"
+    },
+    {
+      "id": "alamannia",
+      "name": "Alamannia",
+      "rank": "duchy",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 300,
+      "existsTo": 911,
+      "colour": null,
+      "wikidata": "Q2208978"
+    },
+    {
+      "id": "kingdom-of-the-burgundians",
+      "name": "Kingdom of the Burgundians",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 411,
+      "existsTo": 534,
+      "colour": "#a83f0f",
+      "wikidata": "Q13590051"
+    },
+    {
+      "id": "ostrogothic-kingdom",
+      "name": "Ostrogothic Kingdom",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 493,
+      "existsTo": 553,
+      "colour": "#94cd65",
+      "wikidata": "Q583038"
+    },
+    {
+      "id": "vasconia",
+      "name": "Vasconia",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#0dae88",
+      "wikidata": "Q11705002"
+    },
+    {
+      "id": "thuringi",
+      "name": "Thuringi",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#691381",
+      "wikidata": "Q160892"
+    },
+    {
+      "id": "byzantine-empire",
+      "name": "Byzantine Empire",
+      "rank": "empire",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 395,
+      "existsTo": 1453,
+      "colour": "#7105a0",
+      "wikidata": "Q12544"
+    },
+    {
+      "id": "kingdom-of-the-suebi",
+      "name": "Kingdom of the Suebi",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 409,
+      "existsTo": 585,
+      "colour": "#099725",
+      "wikidata": "Q1048918"
+    },
+    {
+      "id": "bajuwari",
+      "name": "Rugii",
+      "rank": "people",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "none",
+      "wikidata": "Q1253884"
+    },
+    {
+      "id": "langobardii",
+      "name": "Langobardii",
+      "rank": "people",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "none",
+      "wikidata": "Q130900"
+    },
+    {
+      "id": "gepids",
+      "name": "Gepids",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": null,
+      "wikidata": "Q201706"
+    },
+    {
+      "id": "anglo-saxons",
+      "name": "Anglo-Saxons",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": null,
+      "wikidata": "Q32768"
+    },
+    {
+      "id": "celtic-britons",
+      "name": "Celtic Britons",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#bf8b1b",
+      "wikidata": "Q849967"
+    },
+    {
+      "id": "vandal-kingdom",
+      "name": "Vandal Kingdom",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": 435,
+      "existsTo": 534,
+      "colour": "#1b83bf",
+      "wikidata": "Q10416611"
+    },
+    {
+      "id": "angles",
+      "name": "Angles",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#bf7d1b",
+      "wikidata": "Q104238"
+    },
+    {
+      "id": "jutes",
+      "name": "Jutes",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#88bf1b",
+      "wikidata": "Q154845"
+    },
+    {
+      "id": "danes",
+      "name": "Danes",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#906d39",
+      "wikidata": "Q877429"
+    },
+    {
+      "id": "slavs",
+      "name": "Slavs",
+      "rank": "people",
+      "status": null,
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "none",
+      "wikidata": "Q40477"
+    }
+  ]
+}
