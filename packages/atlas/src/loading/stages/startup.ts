@@ -7,11 +7,12 @@ import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
 import { createStartupBar } from '../startupBar'
 import { startStep, timedStep } from '../yearTiming'
 
+import { layBareTerrain, releasePicture } from './bareTerrain'
 import { rebuildYearNames } from './names'
 import { centuryOf, startYear } from './political'
 import { settleRivers } from './rivers'
 import { loadTerrain } from './terrain'
-import { pushSources, rebuildTexture } from './texture'
+import { pushSources } from './texture'
 
 import type { PipelineContext } from '../pipelineContext'
 import type { StartupBar } from '../startupBar'
@@ -88,29 +89,40 @@ async function bringTheRelief(
   year: number
 ): Promise<boolean> {
   const { dev, sources, layers, translate } = context
-  // Load the relief and the mask, their bytes counted on the bar; without a relief there is nothing to draw.
-  const loading = translate('phaseTerrain')
-  await timedStep(context.clock, year, 'terrain', () =>
-    loadTerrain(context, (fraction) => {
-      bar.step('terrain', fraction, loading)
-    })
-  )
-  if (context.isDisposed() || !sources.heightmap) return false
-  refreshReliefSource(sources, dev.relief, dev.texture.seaLevel) // draping is correct from here on, mesh or no mesh
-  settleRivers(context) // when the rivers came first, they waited for the relief to drape on
-  // Hand the compute its own copy of the elevation and the mask.
-  await pushSources(context)
-  if (context.isDisposed()) return false
+  // The build's bare terrain, read beside the relief (`bareTerrain.ts`); its failure is the texture step's to say, and
+  // it is let go on every way out that does not hand it on.
+  const picture = context.assets.bareTerrain.load()
+  picture.catch(() => undefined)
+  let handed = false
+  try {
+    // Load the relief and the mask, their bytes counted on the bar; without a relief there is nothing to draw.
+    const loading = translate('phaseTerrain')
+    await timedStep(context.clock, year, 'terrain', () =>
+      loadTerrain(context, (fraction) => {
+        bar.step('terrain', fraction, loading)
+      })
+    )
+    if (context.isDisposed() || !sources.heightmap) return false
+    refreshReliefSource(sources, dev.relief, dev.texture.seaLevel) // draping is correct from here on, mesh or no mesh
+    settleRivers(context) // when the rivers came first, they waited for the relief to drape on
+    // Hand the compute its own copy of the elevation and the mask.
+    await pushSources(context)
+    if (context.isDisposed()) return false
 
-  // The bare terrain, row by row on the bar. Awaited before the mesh is built, never fired and forgotten — a relief
-  // built while the texture is still in the worker takes no map at all and shows as bare material colour.
-  const composing = translate(COMPUTE_PHASE_MESSAGES.bake)
-  bar.step('texture', 0, composing)
-  await timedStep(context.clock, year, 'texture', () =>
-    rebuildTexture(context, (fraction) => {
-      bar.step('texture', fraction, composing)
-    })
-  )
+    // The bare terrain — the build's picture, or baked row by row on the bar. Awaited before the mesh is built, never
+    // fired and forgotten — a relief built while the texture is still in the worker takes no map at all and shows as
+    // bare material colour.
+    const composing = translate(COMPUTE_PHASE_MESSAGES.bake)
+    bar.step('texture', 0, composing)
+    handed = true
+    await timedStep(context.clock, year, 'texture', () =>
+      layBareTerrain(context, picture, (fraction) => {
+        bar.step('texture', fraction, composing)
+      })
+    )
+  } finally {
+    if (!handed) releasePicture(picture)
+  }
   if (context.isDisposed()) return false
 
   // The sheet, the relief and the decor hold the page in one block: their step is painted first.

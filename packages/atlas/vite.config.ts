@@ -7,6 +7,7 @@ import { createFolderStore } from './bake/bakeStore'
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
 import { mapFolderTable, mapFoldersBake } from './bake/mapFolders'
+import { bakeBareTerrain, bareTerrainBake } from './bake/terrainImage'
 import { ATLAS_BAKE_PATHS } from './bake/yearBake'
 
 /**
@@ -47,12 +48,20 @@ const ATLAS_DEV_PORT = 5173
  * fingerprint is new is baked — the others come from the store of the maps already baked, `ATLAS_BAKE_STORE` or
  * `.bake-store/` beside this file — and a map not retouched keeps its folder, so neither the host nor the reader's
  * browser takes it again. `__MAP_FOLDERS__` tells the page where each is (`loading/mapRoutes.ts`).
+ *
+ * **Built, the bare terrain is a picture** (`bake/terrainImage.ts`): baked here once, ~5 s, where every visit baked it
+ * in its worker; `__BARE_TERRAIN__` names it, `null` on the dev server, which bakes it in the page as before.
  */
-export default defineConfig(({ command }) => {
-  const folders = command === 'build' ? mapFolderTable(ATLAS_BAKE_PATHS) : {}
+export default defineConfig(async ({ command }) => {
+  const building = command === 'build'
+  const folders = building ? mapFolderTable(ATLAS_BAKE_PATHS) : {}
+  const bareTerrain = building ? await bakeBareTerrain(ATLAS_BAKE_PATHS.publicDir) : null
   return {
     base: ATLAS_BASE,
-    define: { __MAP_FOLDERS__: JSON.stringify(folders) },
+    define: {
+      __MAP_FOLDERS__: JSON.stringify(folders),
+      __BARE_TERRAIN__: JSON.stringify(bareTerrain?.fileName ?? null),
+    },
     server: {
       port: ATLAS_DEV_PORT,
       strictPort: true,
@@ -79,6 +88,8 @@ export default defineConfig(({ command }) => {
         folders,
         store: createFolderStore(process.env.ATLAS_BAKE_STORE ?? here('./.bake-store')),
       }),
+      // The bare terrain baked above, written into the bundle.
+      bareTerrainBake(bareTerrain),
     ],
   }
 })

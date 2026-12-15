@@ -38,7 +38,7 @@ import type { RiverLayer } from '../waters/riverLayer'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import type { TribePatch } from '@europe-historical-atlas/core/pipeline/tribePatches'
-import type { DataTexture, Object3D, Scene } from 'three'
+import type { DataTexture, Object3D, Scene, Texture } from 'three'
 
 /** Every layer currently on screen, or `null` where one has not been built yet. */
 export interface LayerHandles {
@@ -47,7 +47,7 @@ export interface LayerHandles {
   /** The wall around its edge, which makes it a slab rather than a surface. */
   edge: MapEdge | null
   /** The baked look hanging on it, managed apart from the mesh: a retune is a texture swap, not a rebuild. */
-  texture: DataTexture | null
+  texture: Texture | null
   /** The land mask on the GPU, which the tints read to stop on the coast (CORE-421) — made once, at first need. */
   land: LandTextures | null
   /** The drawn shoreline. */

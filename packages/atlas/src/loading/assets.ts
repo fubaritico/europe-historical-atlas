@@ -14,12 +14,14 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 import { createFetchBakedNamesSource } from './bakedNamesSource'
 import { createFetchBakedOverlapsSource } from './bakedOverlapsSource'
+import { createFetchBareTerrainSource } from './bareTerrainSource'
 import { createFetchImageTilesSource } from './imageTilesSource'
 import { routeMapFiles } from './mapRoutes'
 import { COMPUTED_YEARS, createFetchReadyYearSource } from './readyYearSource'
 
 import type { BakedNamesSource } from './bakedNamesSource'
 import type { BakedOverlapsSource } from './bakedOverlapsSource'
+import type { BareTerrainSource } from './bareTerrainSource'
 import type { ImageTilesSource } from './imageTilesSource'
 import type { ReadyYearSource } from './readyYearSource'
 import type { ContentSource } from '@europe-historical-atlas/core/data/contentSource'
@@ -51,6 +53,8 @@ export const ASSET_URLS = {
   years: `${BASE}years`,
   /** The list of the years drawn in the Cartographer, which decides how a year is read — read anew at each visit. */
   yearManifest: `${BASE}years/index.json`,
+  /** The bare terrain baked by the build (`bake/terrainImage.ts`), `null` on the dev server. */
+  bareTerrain: __BARE_TERRAIN__ === null ? null : `${BASE}${__BARE_TERRAIN__}`,
 } as const
 
 /**
@@ -91,6 +95,11 @@ export interface MapAssetSources {
    * (`readyYearSource`).
    */
   readyYear: ReadyYearSource
+  /**
+   * The bare terrain baked by the build, laid at the startup instead of baked in the worker — when the site has it and
+   * the page bakes under the defaults (`stages/bareTerrain.ts`).
+   */
+  bareTerrain: BareTerrainSource
 }
 
 /**
@@ -120,6 +129,7 @@ export function createFetchAssets(): MapAssetSources {
     imageTiles: imageTilesSource(),
     // None by default either (`readyYearSource`).
     readyYear: COMPUTED_YEARS,
+    bareTerrain: createFetchBareTerrainSource(ASSET_URLS.bareTerrain),
   }
 }
 
