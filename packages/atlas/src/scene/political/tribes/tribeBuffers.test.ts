@@ -31,6 +31,21 @@ describe('tribeBuffers', () => {
       expect(distances.length).toBe(12)
       expect([...tints.slice(18, 21)]).toEqual([1, 2, 3])
     })
+
+    // 2026-12-15: the patches' vertices are shared — each patch's indices name its own, past the patches before it
+    it('moves each tribe’s indices past the vertices of the tribes before it', () => {
+      const shared = {
+        ...PATCH,
+        vertices: PATCH.vertices.slice(0, 8),
+        indices: Uint32Array.from([0, 1, 2, 2, 1, 3]),
+        distances: PATCH.distances.slice(0, 4),
+        claimed: PATCH.claimed.slice(0, 4),
+        land: PATCH.land.slice(0, 4),
+      }
+      const { indices, positions } = tribeBuffers(options({ patches: [PATCH, shared] }))
+      expect([...indices]).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 7, 9])
+      expect(positions.length).toBe(3 * 10)
+    })
   })
 
   describe('the three styles', () => {
@@ -55,6 +70,13 @@ describe('tribeBuffers', () => {
     it('refuses a patch with fewer land values than vertices', () => {
       const short = { ...PATCH, land: Float32Array.from([1]) }
       expect(() => tribeBuffers(options({ patches: [short] }))).toThrow(/land/)
+    })
+
+    it('refuses an index that names no vertex of its patch — it would draw another tribe’s', () => {
+      const past = { ...PATCH, indices: Uint32Array.from([0, 1, 6]) }
+      const loose = { ...PATCH, indices: Uint32Array.from([0, 1]) }
+      expect(() => tribeBuffers(options({ patches: [past, PATCH] }))).toThrow(/indices/)
+      expect(() => tribeBuffers(options({ patches: [loose] }))).toThrow(/indices/)
     })
   })
 

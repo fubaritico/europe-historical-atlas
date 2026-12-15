@@ -27,6 +27,7 @@
  */
 
 import {
+  BufferAttribute,
   BufferGeometry,
   Float32BufferAttribute,
   Mesh,
@@ -116,8 +117,10 @@ function featherUniformSlots(feather: TribeFeather): Record<string, { value: num
  */
 export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
   // The geometry: positions, the tribe's colour, and what the shader fades and cuts by, per vertex.
-  const { positions, tints, distances, claimed, land, style } = tribeBuffers(options)
+  const { positions, tints, distances, claimed, land, style, indices } = tribeBuffers(options)
   const geometry = new BufferGeometry()
+  // The vertices are shared between the triangles that meet on them (`tribePatches`, 2026-12-15): six to a grid node.
+  geometry.setIndex(new BufferAttribute(indices, 1))
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setAttribute('tint', new Uint8BufferAttribute(tints, 3, true))
   // Not `distance`: that is a GLSL built-in function, which an attribute of the name would hide.

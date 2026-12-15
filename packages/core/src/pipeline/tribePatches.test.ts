@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { signedDistanceField } from '../geo/signedDistance'
+import { paddedBox, signedDistanceField } from '../geo/signedDistance'
 
+import { fillTriangles } from './fillTriangles'
 import { tribePatches } from './tribePatches'
 
 import type { TribeGround, TribeOutline, TribePatch } from './tribePatches'
@@ -59,8 +60,8 @@ function vertices(
 ): { u: number; v: number; d: number; c: number; land: number }[] {
   if (!patch) return []
   return [...patch.distances].map((d, k) => ({
-    u: patch.triangles[2 * k] ?? 0,
-    v: patch.triangles[2 * k + 1] ?? 0,
+    u: patch.vertices[2 * k] ?? 0,
+    v: patch.vertices[2 * k + 1] ?? 0,
     d,
     c: patch.claimed[k] ?? 0,
     land: patch.land[k] ?? 0,
@@ -91,13 +92,13 @@ describe('tribePatches', () => {
       const [patch, ...rest] = tribePatches([TRIBE], ground())
       expect(rest).toEqual([])
       expect(patch?.tint).toEqual({ r: 0x41, g: 0x58, b: 0x0b })
-      expect(patch?.distances.length).toBe((patch?.triangles.length ?? 0) / 2)
+      expect(patch?.distances.length).toBe((patch?.vertices.length ?? 0) / 2)
     })
 
     it('carries at each vertex the signed distance to the tribe’s outline', () => {
       const [patch] = tribePatches([TRIBE], ground())
       const distance = signedDistanceField([SQUARE], BOUNDS, 60)
-      const triangles = patch?.triangles ?? new Float32Array(0)
+      const triangles = patch?.vertices ?? new Float32Array(0)
       for (let k = 0; k < 50; k++) {
         const u = triangles[2 * k] ?? 0
         const v = triangles[2 * k + 1] ?? 0
@@ -107,6 +108,33 @@ describe('tribePatches', () => {
   })
 
   describe('variants', () => {
+    // 2026-12-15: six triangles meet on a grid node — written once, each vertex is measured, filed and uploaded once
+    it('writes each vertex once, and the box’s triangles as indices into them', () => {
+      const [patch] = tribePatches([TRIBE], ground({ spill: false }))
+      if (!patch) throw new Error('no patch')
+      const points = Array.from({ length: patch.vertices.length / 2 }, (_, k) =>
+        [patch.vertices[2 * k], patch.vertices[2 * k + 1]].join()
+      )
+      expect(new Set(points).size).toBe(points.length)
+      expect(points.length * 3).toBeLessThan(patch.indices.length)
+      // The triangles drawn are the cut of the box, corner for corner.
+      const drawn = [...patch.indices].map((index) => points[index])
+      // The tribe's own box, as `tribePatches` makes it when the colour stays inside.
+      const box = paddedBox(TRIBE.rings, BOUNDS, 0)
+      if (!box) throw new Error('no box')
+      const ring = [
+        { u: box.u0, v: box.v0 },
+        { u: box.u1, v: box.v0 },
+        { u: box.u1, v: box.v1 },
+        { u: box.u0, v: box.v1 },
+      ]
+      const cut = fillTriangles([{ rings: [ring] }], GRID)[0] ?? new Float32Array(0)
+      const expected = Array.from({ length: cut.length / 2 }, (_, k) =>
+        [cut[2 * k], cut[2 * k + 1]].join()
+      )
+      expect(drawn).toEqual(expected)
+    })
+
     // CARTO-439, CARTO-447: the style travels from the outline to the patch, across the worker.
     it('carries a tribe’s style to its patch, a confederation’s band when none is given', () => {
       const [rim] = tribePatches([{ ...TRIBE, style: 'outlined' }], ground())
@@ -117,7 +145,7 @@ describe('tribePatches', () => {
 
     it('extends the patch past the outline by the reach, so an outset fade has room', () => {
       const [patch] = tribePatches([TRIBE], ground())
-      const box = extent(patch?.triangles ?? new Float32Array(0))
+      const box = extent(patch?.vertices ?? new Float32Array(0))
       // 60 km at the box's northern edge (~57°N) is ~1° of longitude, ~0.1 of this 10° grid.
       expect(box.u0).toBeLessThan(0.4 - 0.09)
       expect(box.u1).toBeGreaterThan(0.6 + 0.09)
@@ -136,7 +164,7 @@ describe('tribePatches', () => {
       const [spilling] = tribePatches([TRIBE], ground())
       const [inside] = tribePatches([TRIBE], ground({ spill: false }))
       if (!spilling || !inside) throw new Error('no patch')
-      expect(inside.triangles.length).toBeLessThan(spilling.triangles.length)
+      expect(inside.vertices.length).toBeLessThan(spilling.vertices.length)
       expect(inside.claimed.every((km) => km > 0)).toBe(true)
     })
 
@@ -195,7 +223,7 @@ describe('tribePatches', () => {
         rings: [SQUARE.map(({ u, v }) => ({ u: u - 0.4, v }))],
       }
       const [patch] = tribePatches([edge], ground())
-      expect(extent(patch?.triangles ?? new Float32Array(0)).u0).toBe(0)
+      expect(extent(patch?.vertices ?? new Float32Array(0)).u0).toBe(0)
     })
 
     it('hands back nothing for no tribe', () => {

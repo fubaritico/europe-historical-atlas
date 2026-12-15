@@ -7,6 +7,10 @@
  * cut by `fillTriangles`, the fills' own cutting, so every triangle lies in one plane of the relief and is
  * laid on it as a fill is.
  *
+ * **Its vertices are shared** (`indexFill`, as the fills' since ATLAS-333): the box's triangles meet on the grid's
+ * nodes, six to a node — 2.07 million vertices for 1400's eleven tribes, 350,551 distinct (measured 2026-12-15). Shared,
+ * each is measured, written in the build's file, laid on the relief and uploaded once.
+ *
  * **The distance is computed once per vertex, here, not per frame**: the ramp that turns it into an opacity
  * runs in the shader, so switching inset and outset, or dragging the width, rewrites a uniform only.
  *
@@ -23,6 +27,7 @@ import { paddedBox, signedDistanceField, unionDistanceField } from '../geo/signe
 import { hexToRgb } from '../utils/color'
 
 import { fillTriangles } from './fillTriangles'
+import { indexFill } from './indexFill'
 
 import type { FillGrid } from './fillTriangles'
 import type { UvPoint } from '../data/coastlineSource'
@@ -47,8 +52,10 @@ export interface TribeOutline {
 export interface TribePatch {
   /** Its colour. */
   tint: RgbColor
-  /** The triangles covering its grown box, flat `u, v`, three vertices each — `fillTriangles`' output. */
-  triangles: Float32Array
+  /** The distinct vertices of the triangles covering its grown box, flat `u, v` — `indexFill` of `fillTriangles`' output. */
+  vertices: Float32Array
+  /** Three indices into `vertices` per triangle. */
+  indices: Uint32Array
   /** Each vertex's signed distance to its outline, in km, negative inside — one per vertex. */
   distances: Float32Array
   /** Each vertex's signed distance to every other polity's ground, km, negative inside it — one per vertex. */
@@ -110,10 +117,9 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
       { u: box.u1, v: box.v1 },
       { u: box.u0, v: box.v1 },
     ]
-    const triangles = fillTriangles([{ rings: [ring] }], grid)[0]
+    const cut = fillTriangles([{ rings: [ring] }], grid)[0]
     // `fillTriangles` hands back one list per region given: a missing one is a defect, said, not drawn empty.
-    if (triangles === undefined)
-      throw new Error('tribe patches: the tribe box was cut into nothing')
+    if (cut === undefined) throw new Error('tribe patches: the tribe box was cut into nothing')
     // The distance fields: to the tribe's own outline, and to every other polity's ground.
     const distance = signedDistanceField(rings, bounds, reachKm)
     // Nobody's ground is in the way of a colour that stays inside: every point reads as free, never measured.
@@ -125,14 +131,15 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
           box
         )
       : (): number => claimReachKm
-    // Sample both fields, and the land, at every vertex.
-    const count = Math.floor(triangles.length / 2)
+    // Sample both fields, and the land, at every distinct vertex.
+    const { vertices, indices } = indexFill(cut)
+    const count = Math.floor(vertices.length / 2)
     const distances = new Float32Array(count)
     const claimed = new Float32Array(count)
     const dry = new Float32Array(count)
     for (let vertex = 0; vertex < count; vertex++) {
-      const u = triangles[2 * vertex] ?? 0
-      const v = triangles[2 * vertex + 1] ?? 0
+      const u = vertices[2 * vertex] ?? 0
+      const v = vertices[2 * vertex + 1] ?? 0
       distances[vertex] = distance(u, v)
       claimed[vertex] = claimedAt(u, v)
       dry[vertex] = land.isLand(u, v) ? 1 : 0
@@ -140,7 +147,8 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
     return [
       {
         tint: hexToRgb(colour),
-        triangles,
+        vertices,
+        indices,
         distances,
         claimed,
         land: dry,

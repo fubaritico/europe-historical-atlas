@@ -14,6 +14,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 
 import { LEADER_DOT } from '@europe-historical-atlas/core/pipeline/nameOffset'
+import { upperMedian } from '@europe-historical-atlas/core/utils/median'
 
 import { HALO_FIELD_EM, SHEET_PAD } from './glyphSheet'
 
@@ -149,8 +150,9 @@ function writeTile(tile: Tile, input: NameGeometryInput, out: Buffers): void {
  * @param ground - the heights sampled under the name, emptied once read
  */
 function flatten(positions: number[], first: number, ground: number[]): void {
-  ground.sort((a, b) => a - b)
-  const median = ground[Math.floor(ground.length / 2)] ?? Number.NaN
+  // Selected, not sorted: the same value a sort read at half the length gives, where `sort((a, b) => a - b)` on the
+  // plain array was 168 ms of a change of year to 1400 on the site (2026-12-15)
+  const median = upperMedian(Float64Array.from(ground))
   for (let at = first + 1; at < positions.length; at += 3) positions[at] = median
   ground.length = 0
 }

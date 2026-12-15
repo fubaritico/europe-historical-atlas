@@ -534,11 +534,13 @@ target.z)` would be coherent with the navigation that already exists.
   out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
   zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
   knowing.**
-- **A map's prepared file is at version 4 since 2026-12-09** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 2 since
+- **A map's prepared file is at version 6 since 2026-12-15** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 2 since
   CARTO-665, 3 its opacity on 2026-12-08, 4 since ATLAS-566 — the borders stop at the relief's frame, a file of 3 holds
-  lines run out over the margin): it carries each border group's ink, weight, opacity and close-up pattern. A
+  lines run out over the margin; 6 since the tribes' vertices are shared, `tribePatches` through `indexFill`, their
+  indices written as differences — a file of 4 holds three vertices a triangle, 2.07 million for 1400's tribes where 350,551 are distinct): it carries each border
+  group's ink, weight, opacity and close-up pattern. A
   `year.ready.bin` written before is refused, said, and the page computes the map itself — slower — until « Générer la
-  texture » or `bake:year` writes it again; the site's build writes it anew. 1100 to 1400 baked again on 2026-12-09.
+  texture » or `bake:year` writes it again; the site's build writes it anew (the version is in each map's fingerprint).
   **Severity: à savoir.**
 - **The countries are image tiles since 2026-12-14** (ATLAS-635, `8d3c48fa`; `files/plans/atlas/image-tiles.md`): the
   entries above on the fills' cut, `fills.tiles.bin` and the bands' files describe code the page no longer reads — its

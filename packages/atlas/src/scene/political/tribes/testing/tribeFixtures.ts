@@ -30,7 +30,8 @@ export const NODES = {
 /** Two triangles, six vertices, with a distance each: inside, on the outline, outside. */
 export const PATCH = {
   tint: { r: 65, g: 88, b: 11 },
-  triangles: Float32Array.from([0.1, 0.1, 0.3, 0.1, 0.1, 0.3, 0.6, 0.6, 0.9, 0.6, 0.6, 0.9]),
+  vertices: Float32Array.from([0.1, 0.1, 0.3, 0.1, 0.1, 0.3, 0.6, 0.6, 0.9, 0.6, 0.6, 0.9]),
+  indices: Uint32Array.from([0, 1, 2, 3, 4, 5]),
   distances: Float32Array.from([-20, -10, 0, 5, 10, 30]),
   claimed: Float32Array.from([40, 40, 40, 40, -3, 40]),
   land: Float32Array.from([1, 1, 1, 1, 1, 0]),

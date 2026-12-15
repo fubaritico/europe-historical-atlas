@@ -148,6 +148,20 @@ describe('nameGeometry', () => {
       expect(position.getY(0)).toBe(10)
     })
 
+    // 2026-12-15: the median sorted as numbers — a sort as text would put 100 before 9 and lift the name to 100
+    it('takes the median of heights as numbers, whatever their count of digits', () => {
+      // Sixteen samples on a letter of size 2 (3 steps a side): 9 west of the middle, 100 east, 10 on the line between.
+      const position = nameGeometry({
+        ...input([name('A')]),
+        draped: (u, v) => {
+          const x = u * 20
+          return [x, x < 9.99 ? 9 : x > 10.01 ? 100 : 10, v * 20]
+        },
+      }).getAttribute('position')
+      expect(tileSteps(2)).toBe(3)
+      expect(position.getY(0)).toBe(100)
+    })
+
     it('gives every vertex the edge’s width in ems of its own name, the same on the map for all', () => {
       const halo = nameGeometry({ ...input([name('A')]), haloCells: 0.2 }).getAttribute('haloEm')
       // A width of a fifth of a cell, on a name of size 2: a tenth of an em.
