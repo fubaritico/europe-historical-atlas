@@ -23,8 +23,10 @@ export function rebuildCoastline(context: LayerContext): void {
   disposeHandle(scene, handles.coastline)
   // Traced on the mask's own grid, where the tints stop (CORE-421), and drawn in the frontier's ink over them — the
   // line the polities' frontiers drew when their outlines followed the coast; now their outlines run at sea, cut by
-  // the mask. The trace costs ~2.5 s on this thread: to move to the build, as the bands were.
-  const segments = createMaskCoastlineSource(maskOrFallback(context)).load()
+  // the mask. The mask's coast comes traced, by the build or the worker (ATLAS-430); traced here, ~2 s, only when it
+  // has not come — or when the mask failed and the coast follows the elevation.
+  const traced = sources.landMask ? sources.maskCoast : null
+  const segments = traced ?? createMaskCoastlineSource(maskOrFallback(context)).load()
   handles.coastline = createLineLayer(segments, {
     project: projection.shore,
     depthBias: dev.coast.depthBias,

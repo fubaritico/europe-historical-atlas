@@ -246,6 +246,16 @@ describe('createWorkerMapCompute', () => {
       expect(across.borders.between.length).toBeGreaterThan(0)
     })
 
+    // ATLAS-430: the coast traced in the worker, its file handed back.
+    it('traces the coast across the wire as the main thread would', async () => {
+      const link = loopback(createInlineMapCompute())
+      const client = createWorkerMapCompute({ spawn: () => link.handle })
+      await client.setSources(sources())
+      const here = createInlineMapCompute()
+      await here.setSources(sources())
+      expect(await client.traceCoast()).toEqual(await here.traceCoast())
+    })
+
     it('measures a tribe across the wire as the main thread would, on the land it holds', async () => {
       const link = loopback(createInlineMapCompute())
       const client = createWorkerMapCompute({ spawn: () => link.handle })

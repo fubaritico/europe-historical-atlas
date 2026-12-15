@@ -388,11 +388,16 @@ target.z)` would be coherent with the navigation that already exists.
   it knows as text. The land mask's `.bin` likely the same, not checked. **Remedy**: the bands' own (gzip at the build,
   `DecompressionStream` in the page), or a `Content-Type` the host compresses, set for `*.bin` in its headers — to measure
   first: an elevation grid gzips less well than the bands. **Severity: gênant** for the first visit on a slow connection.
-- **The coast and the land mask are made in the page at startup** (2026-11-12, CORE-421): the coastline is traced on the mask's
-  full grid (`scene/waters/mapCoastLayer.ts`, ~2.5 s on the main thread, measured in an automation tab — to measure in the dev's
-  browser) and the mask goes to the GPU as two textures at the first tint layer (`scene/relief/landTextures.ts`, read from the
-  packed bits). **Remedy**: the coast traced at the build, as the bands are (`bake/`), and laid by the page. **Severity: gênant**
-  for the first visit until then.
+- **The coast is traced at the build since 2026-12-15, the land mask's textures are still made at startup** (CORE-421,
+  ATLAS-430): the coast (~2 s of the page's thread, measured under Node) is a file of ~0.25 MB in `core/data/coastFile`'s
+  format, read in ~10 ms (`bake/coastBake.ts`, `loading/stages/coast.ts`); on the dev server the worker traces it
+  (`traceCoast`); with no mask the page traces the elevation's coast as before. Measured on the built site: the scene
+  step 2.6–4.8 s → 0.6–1.5 s. **Its segments stay in `sources.maskCoast` for the session** (~21 MB of objects, review
+  ARCH-001, kept: a redraw from the dev panel would trace again otherwise). **Left**: the mask's two textures
+  (`scene/relief/landTextures.ts`) still made from the packed bits at the first tint layer, not measured; the
+  Cartographer still traces its own coast (`loaders/vectorLayers.ts`, `COASTLINE_TRACE_WIDTH` a literal 5120 where the
+  file takes the mask's width — review ARCH-002: to read the same file, `inflatedBody` moves to core, injected).
+  **Severity: worth knowing.**
 - **The land textures are made once and never remade** (2026-11-12, reviews ARCH-001 · QUAL-001): `scene/landMask.landTexturesOf`
   caches them on the handles; the coastline is retraced at each rebuild. Only the degraded mode can tell them apart — the mask
   asset failed, the elevation threshold standing in, and the dev panel's sea level moved: the coast follows, the tints' cut does
@@ -564,6 +569,7 @@ target.z)` would be coherent with the navigation that already exists.
   (1) **the picture is closed once on the GPU** (`scene/relief/terrainTexture.wrapBareTerrainImage`, ~54 MB freed): a lost
   WebGL context could not upload it again — the same trade as the year's buffers above; remedy, on
   `webglcontextrestored`, bake in the worker; (2) **a picture that does not come is baked in the worker, said by a
-  `console.warn`** — the same pixels, 4 s slower; the coder's call with the dev remote (review ARCH-003, QUAL-004: a
+  `console.warn`** — the same pixels, 4 s slower; **the coast the same** (`stages/coast.ts`: the file, else the worker,
+  else the page, each step a `console.warn`, reviews ARCH-003, QUAL-003); the coder's call with the dev remote (review ARCH-003, QUAL-004: a
   `console.error` and a notice of a degraded mode are the alternative), **his to confirm**; (3) the dev server has no
   picture and bakes as before. **Severity: worth knowing.**

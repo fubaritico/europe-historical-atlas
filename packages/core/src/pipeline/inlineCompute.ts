@@ -7,6 +7,7 @@
  * for how the map looks.
  */
 
+import { traceMaskCoast } from '../data/coastFile'
 import { createHeightmap } from '../data/heightmap'
 import { createElevationLandMask, createPackedLandMask } from '../data/landMask'
 import { extractRegionBorders } from '../data/regionBorders'
@@ -325,15 +326,23 @@ function statelessJobs(yieldControl: () => Promise<void>): Pick<MapCompute, 'pla
 }
 
 /**
- * The jobs that read the installed land and nothing else: the tribes' patches, and an authored year settled — its
- * coastline borders cut against the mask (ATLAS-333).
+ * The jobs that read the installed land and nothing else: the tribes' patches, an authored year settled — its
+ * coastline borders cut against the mask (ATLAS-333) — and the mask's coast traced (ATLAS-430).
  * @param installed - the elevation and the land mask installed now, read at each call
  * @returns that slice of the compute
  */
 function landJobs(
   installed: () => { heightmap: Heightmap | null; landMask: LandMask | null }
-): Pick<MapCompute, 'cutTribes' | 'settleYear'> {
+): Pick<MapCompute, 'cutTribes' | 'settleYear' | 'traceCoast'> {
   return {
+    traceCoast(): Promise<Uint8Array> {
+      // Inside the promise, so a missing mask rejects it as every other job's does.
+      return Promise.resolve().then(() => {
+        const { landMask } = installed()
+        if (!landMask) throw new Error('map compute: no land mask to trace the coast of')
+        return traceMaskCoast(landMask)
+      })
+    },
     settleYear(request: SettleRequest): Promise<SettledYear> {
       // Inside the promise, so a year that cannot be settled rejects it as every other job's does.
       return Promise.resolve().then(() => settleAuthoredYear(request, installed().landMask))

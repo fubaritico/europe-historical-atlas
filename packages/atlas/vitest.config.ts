@@ -23,7 +23,10 @@ export default defineConfig({
   plugins: [react()],
   // The dev server's table of the maps' folders, empty (`bake/mapFolders.ts`): this file replaces `vite.config.ts`, its
   // `define` included.
-  define: { __MAP_FOLDERS__: JSON.stringify({}), __BARE_TERRAIN__: JSON.stringify(null) },
+  define: {
+    __MAP_FOLDERS__: JSON.stringify({}),
+    __STARTUP_FILES__: JSON.stringify({ bareTerrain: null, coast: null }),
+  },
   test: {
     environment: 'jsdom',
     // `bake/` is what the site's build computes ahead (ATLAS-333): its tests run in node, each file saying so.

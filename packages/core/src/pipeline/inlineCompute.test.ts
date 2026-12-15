@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { decodeCoast, traceMaskCoast } from '../data/coastFile'
 import { createLandMask } from '../data/landMask'
 import { projectRegions } from '../data/regionSource'
 import { franceAndAquitaine } from '../data/testing/authoredYearFixture'
@@ -519,4 +520,39 @@ describe('cutTribes', () => {
   })
 
   // L4: the patches' own suite (tribePatches.test.ts).
+})
+
+// ATLAS-430: the mask's coast traced by the compute, in the coast file's format.
+describe('traceCoast', () => {
+  /** An island: the four middle cells of the eight by eight, land. */
+  const ISLAND = createLandMask(
+    {
+      width: 8,
+      height: 8,
+      scale: 1,
+      bbox: { west: 0, south: 0, east: 1, north: 1 },
+      source: 'test',
+    },
+    (col, row) => col >= 3 && col <= 4 && row >= 3 && row <= 4
+  )
+
+  describe('happy path', () => {
+    it('traces the coast of the mask it holds, as the file writes it', async () => {
+      const compute = createInlineMapCompute()
+      await compute.setSources(sources(ISLAND.pack()))
+      const bytes = await compute.traceCoast()
+      expect(bytes).toEqual(traceMaskCoast(ISLAND))
+      expect(decodeCoast(bytes).length).toBeGreaterThan(0)
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses when the mask failed: the page traces the elevation itself', async () => {
+      const compute = createInlineMapCompute()
+      await compute.setSources(sources())
+      await expect(compute.traceCoast()).rejects.toThrow(/no land mask/)
+    })
+  })
+
+  // L2, L4, L5: the tracing's and the format's own suites (coastlineSource.test.ts, coastFile.test.ts).
 })

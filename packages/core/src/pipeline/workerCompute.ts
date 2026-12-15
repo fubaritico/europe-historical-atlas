@@ -218,6 +218,11 @@ export function mapComputeOver(send: SendCommand, dispose: () => void): MapCompu
       return answerOf(event, 'names', 'names').names
     },
 
+    async traceCoast(): Promise<Uint8Array> {
+      const event = await send((id) => ({ kind: 'traceCoast', id }))
+      return answerOf(event, 'coast', 'coast').bytes
+    },
+
     ...cutsOver(send),
 
     dispose,

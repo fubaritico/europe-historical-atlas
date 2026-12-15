@@ -8,6 +8,7 @@ import { createStartupBar } from '../startupBar'
 import { startStep, timedStep } from '../yearTiming'
 
 import { layBareTerrain, releasePicture } from './bareTerrain'
+import { bringTheCoast } from './coast'
 import { rebuildYearNames } from './names'
 import { centuryOf, startYear } from './political'
 import { settleRivers } from './rivers'
@@ -16,6 +17,7 @@ import { pushSources } from './texture'
 
 import type { PipelineContext } from '../pipelineContext'
 import type { StartupBar } from '../startupBar'
+import type { CoastlineSegment } from '@europe-historical-atlas/core/data/coastlineSource'
 
 /**
  * Bring the map up **behind the loading screen, which stays until the first map is wholly laid** (the dev, 2026-11-08: *"as long
@@ -77,6 +79,24 @@ async function yearOpened(context: PipelineContext, opening: Promise<number>): P
 }
 
 /**
+ * Start reading the files the build baked for the startup, beside the relief: the bare terrain (`bareTerrain.ts`) and
+ * the coast (`coast.ts`). Their failures are said where they are awaited, never as unhandled meanwhile; the picture is
+ * let go on every way out that does not hand it on.
+ * @param context - the pipeline's world
+ * @returns the two reads
+ */
+function readStartupFiles(context: PipelineContext): {
+  picture: Promise<ImageBitmap | null>
+  coastFile: Promise<CoastlineSegment[] | null>
+} {
+  const picture = context.assets.bareTerrain.load()
+  picture.catch(() => undefined)
+  const coastFile = context.assets.coast.load()
+  coastFile.catch(() => undefined)
+  return { picture, coastFile }
+}
+
+/**
  * The relief, the mask, the bare terrain and the sheet with its decor — the map's ground, built behind the loading screen.
  * @param context - the pipeline's world
  * @param bar - the startup's bar
@@ -89,10 +109,7 @@ async function bringTheRelief(
   year: number
 ): Promise<boolean> {
   const { dev, sources, layers, translate } = context
-  // The build's bare terrain, read beside the relief (`bareTerrain.ts`); its failure is the texture step's to say, and
-  // it is let go on every way out that does not hand it on.
-  const picture = context.assets.bareTerrain.load()
-  picture.catch(() => undefined)
+  const { picture, coastFile } = readStartupFiles(context)
   let handed = false
   try {
     // Load the relief and the mask, their bytes counted on the bar; without a relief there is nothing to draw.
@@ -108,6 +125,8 @@ async function bringTheRelief(
     // Hand the compute its own copy of the elevation and the mask.
     await pushSources(context)
     if (context.isDisposed()) return false
+    // The mask's coast brought while the terrain is laid — the file, or the worker's trace — never on this thread.
+    const coast = bringTheCoast(context, coastFile)
 
     // The bare terrain — the build's picture, or baked row by row on the bar. Awaited before the mesh is built, never
     // fired and forgotten — a relief built while the texture is still in the worker takes no map at all and shows as
@@ -120,6 +139,7 @@ async function bringTheRelief(
         bar.step('texture', fraction, composing)
       })
     )
+    await coast
   } finally {
     if (!handed) releasePicture(picture)
   }

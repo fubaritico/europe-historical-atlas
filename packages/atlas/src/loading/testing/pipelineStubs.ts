@@ -212,6 +212,8 @@ export function fakeAssets(over: Partial<MapAssetSources> = {}): Partial<MapAsse
     readyYear: { load: () => Promise.resolve({ kind: 'computed' }) },
     // No bare terrain from the build: the compute bakes it, as on the dev server.
     bareTerrain: { load: () => Promise.resolve(null) },
+    // No coast from the build: the compute traces it, as on the dev server.
+    coast: { load: () => Promise.resolve(null) },
     ...over,
     // The year's image tiles, painted for the very year the regions read: one tile of the farthest tier, empty.
     regions: tiles.regions,

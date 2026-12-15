@@ -13,7 +13,6 @@
  * browsers may not read.
  */
 
-import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -23,11 +22,12 @@ import { createHeightmap, parseHeightmapMeta } from '@europe-historical-atlas/co
 import { bakeTerrainPixels } from '@europe-historical-atlas/core/pipeline/inlineCompute'
 import { DEFAULT_TERRAIN_OPTIONS } from '@europe-historical-atlas/core/pipeline/terrainCompose'
 
+import { namedByBytes } from './bakedFile'
 import { landMaskOnDisk } from './readyBake'
 import { readJson } from './yearOnDisk'
 
+import type { BakedFile } from './bakedFile'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
-import type { Plugin } from 'vite'
 
 /** The relief's path under the public folder, without its extension — the page's `ASSET_URLS.heightmap`. */
 const HEIGHTMAP = 'heightmaps/europe-dem-z6-1920'
@@ -37,14 +37,6 @@ export const BARE_TERRAIN_QUALITY = 90
 
 /** The folder of the built site the picture is written in, under the atlas's base. */
 const BARE_TERRAIN_FOLDER = 'terrain'
-
-/** The bare terrain baked: where it is written under the build's root, and its bytes. */
-export interface BareTerrainImage {
-  /** Its path under the build's root, named by its bytes — `terrain/bare-<hash>.webp`. */
-  readonly fileName: string
-  /** The WebP's bytes. */
-  readonly bytes: Uint8Array
-}
 
 /**
  * The relief, read from the public folder as the page fetches it.
@@ -87,7 +79,7 @@ export function flipRows(rgba: Uint8Array, width: number, height: number): Uint8
  * @returns the picture and where it is written
  * @throws when the relief or the mask cannot be read, or the picture cannot be encoded
  */
-export async function bakeBareTerrain(publicDir: string): Promise<BareTerrainImage> {
+export async function bakeBareTerrain(publicDir: string): Promise<BakedFile> {
   // The worker's own bake (`bakeTerrainPixels`), under the defaults, no political tint — its first, before any year is
   // held. The mask is required: `landMaskOnDisk` throws rather than let the bake fall back on the elevation.
   const { rgba, width, height } = bakeTerrainPixels(
@@ -100,22 +92,5 @@ export async function bakeBareTerrain(publicDir: string): Promise<BareTerrainIma
     .removeAlpha() // the bake is opaque; Safari would not keep an alpha anyway (known-issues/atlas.md)
     .webp({ quality: BARE_TERRAIN_QUALITY })
     .toBuffer()
-  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
-  return { fileName: `${BARE_TERRAIN_FOLDER}/bare-${hash}.webp`, bytes: new Uint8Array(bytes) }
-}
-
-/**
- * The build's half: the baked picture written into the bundle, under its own name.
- * @param image - the picture baked by the config, `null` on the dev server
- * @returns the plugin
- */
-export function bareTerrainBake(image: BareTerrainImage | null): Plugin {
-  return {
-    name: 'atlas-bare-terrain',
-    apply: 'build',
-    generateBundle() {
-      if (image === null) return
-      this.emitFile({ type: 'asset', fileName: image.fileName, source: image.bytes })
-    },
-  }
+  return namedByBytes(BARE_TERRAIN_FOLDER, 'bare', 'webp', new Uint8Array(bytes))
 }

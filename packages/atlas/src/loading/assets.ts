@@ -15,6 +15,7 @@ import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 import { createFetchBakedNamesSource } from './bakedNamesSource'
 import { createFetchBakedOverlapsSource } from './bakedOverlapsSource'
 import { createFetchBareTerrainSource } from './bareTerrainSource'
+import { createFetchCoastFileSource } from './coastFileSource'
 import { createFetchImageTilesSource } from './imageTilesSource'
 import { routeMapFiles } from './mapRoutes'
 import { COMPUTED_YEARS, createFetchReadyYearSource } from './readyYearSource'
@@ -22,6 +23,7 @@ import { COMPUTED_YEARS, createFetchReadyYearSource } from './readyYearSource'
 import type { BakedNamesSource } from './bakedNamesSource'
 import type { BakedOverlapsSource } from './bakedOverlapsSource'
 import type { BareTerrainSource } from './bareTerrainSource'
+import type { CoastFileSource } from './coastFileSource'
 import type { ImageTilesSource } from './imageTilesSource'
 import type { ReadyYearSource } from './readyYearSource'
 import type { ContentSource } from '@europe-historical-atlas/core/data/contentSource'
@@ -35,6 +37,15 @@ import type { RiverSource } from '@europe-historical-atlas/core/data/riverSource
  * the site (ATLAS-615, `files/plans/atlas/site-routing.md`). Every payload is read from under it, never from the root.
  */
 const BASE = import.meta.env.BASE_URL
+
+/**
+ * A file the build wrote, under the base.
+ * @param path - its path from the base, `null` when the build wrote none
+ * @returns its address, or `null`
+ */
+function underBase(path: string | null): string | null {
+  return path === null ? null : `${BASE}${path}`
+}
 
 /** Where every payload of the map is read, under the base. */
 export const ASSET_URLS = {
@@ -54,7 +65,9 @@ export const ASSET_URLS = {
   /** The list of the years drawn in the Cartographer, which decides how a year is read — read anew at each visit. */
   yearManifest: `${BASE}years/index.json`,
   /** The bare terrain baked by the build (`bake/terrainImage.ts`), `null` on the dev server. */
-  bareTerrain: __BARE_TERRAIN__ === null ? null : `${BASE}${__BARE_TERRAIN__}`,
+  bareTerrain: underBase(__STARTUP_FILES__.bareTerrain),
+  /** The land mask's coast traced by the build (`bake/coastBake.ts`), `null` on the dev server. */
+  coast: underBase(__STARTUP_FILES__.coast),
 } as const
 
 /**
@@ -100,6 +113,11 @@ export interface MapAssetSources {
    * the page bakes under the defaults (`stages/bareTerrain.ts`).
    */
   bareTerrain: BareTerrainSource
+  /**
+   * The land mask's coast traced by the build, laid at the startup instead of traced — when the site has it and the
+   * mask came (`stages/coast.ts`, ATLAS-430).
+   */
+  coast: CoastFileSource
 }
 
 /**
@@ -130,6 +148,7 @@ export function createFetchAssets(): MapAssetSources {
     // None by default either (`readyYearSource`).
     readyYear: COMPUTED_YEARS,
     bareTerrain: createFetchBareTerrainSource(ASSET_URLS.bareTerrain),
+    coast: createFetchCoastFileSource(ASSET_URLS.coast),
   }
 }
 

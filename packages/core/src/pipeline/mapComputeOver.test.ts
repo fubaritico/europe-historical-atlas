@@ -223,6 +223,18 @@ describe('mapComputeOver', () => {
       )
     })
 
+    // ATLAS-430: the coast's file asked of the worker, and nothing else taken for it.
+    it('asks for the coast and refuses an answer of another kind', async () => {
+      const bytes = new Uint8Array([1, 2, 3])
+      const coast = answering((id) => ({ kind: 'done', id, payload: { kind: 'coast', bytes } }))
+      await expect(mapComputeOver(coast.send, vi.fn()).traceCoast()).resolves.toBe(bytes)
+      expect(coast.sent.mock.calls[0]?.[0]).toEqual({ kind: 'traceCoast', id: 7 })
+      const acked = answering((id) => ({ kind: 'done', id, payload: { kind: 'ack' } }))
+      await expect(mapComputeOver(acked.send, vi.fn()).traceCoast()).rejects.toThrow(
+        /answered a coast request with ack/
+      )
+    })
+
     it('hands disposal straight to the transport', () => {
       const dispose = vi.fn()
       mapComputeOver(vi.fn(), dispose).dispose()

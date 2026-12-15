@@ -7,7 +7,7 @@ import { createFolderStore } from './bake/bakeStore'
 import { bakedYearsServe } from './bake/bakedYearsServe'
 import { loadingShell, loadingShellSheets } from './bake/loadingShell'
 import { mapFolderTable, mapFoldersBake } from './bake/mapFolders'
-import { bakeBareTerrain, bareTerrainBake } from './bake/terrainImage'
+import { bakeStartupFiles, startupFileNames, startupFilesBake } from './bake/startupFiles'
 import { ATLAS_BAKE_PATHS } from './bake/yearBake'
 
 /**
@@ -49,18 +49,19 @@ const ATLAS_DEV_PORT = 5173
  * `.bake-store/` beside this file — and a map not retouched keeps its folder, so neither the host nor the reader's
  * browser takes it again. `__MAP_FOLDERS__` tells the page where each is (`loading/mapRoutes.ts`).
  *
- * **Built, the bare terrain is a picture** (`bake/terrainImage.ts`): baked here once, ~5 s, where every visit baked it
- * in its worker; `__BARE_TERRAIN__` names it, `null` on the dev server, which bakes it in the page as before.
+ * **Built, the startup's files are baked here once** (`bake/startupFiles.ts`): the bare terrain (~5 s) and the coast
+ * (~2 s), which every visit computed before its first map; `__STARTUP_FILES__` names them, `null` each on the dev server,
+ * which computes them in its worker.
  */
 export default defineConfig(async ({ command }) => {
   const building = command === 'build'
   const folders = building ? mapFolderTable(ATLAS_BAKE_PATHS) : {}
-  const bareTerrain = building ? await bakeBareTerrain(ATLAS_BAKE_PATHS.publicDir) : null
+  const startup = building ? await bakeStartupFiles(ATLAS_BAKE_PATHS.publicDir) : null
   return {
     base: ATLAS_BASE,
     define: {
       __MAP_FOLDERS__: JSON.stringify(folders),
-      __BARE_TERRAIN__: JSON.stringify(bareTerrain?.fileName ?? null),
+      __STARTUP_FILES__: JSON.stringify(startupFileNames(startup)),
     },
     server: {
       port: ATLAS_DEV_PORT,
@@ -88,8 +89,8 @@ export default defineConfig(async ({ command }) => {
         folders,
         store: createFolderStore(process.env.ATLAS_BAKE_STORE ?? here('./.bake-store')),
       }),
-      // The bare terrain baked above, written into the bundle.
-      bareTerrainBake(bareTerrain),
+      // The startup's files baked above, written into the bundle.
+      startupFilesBake(startup),
     ],
   }
 })

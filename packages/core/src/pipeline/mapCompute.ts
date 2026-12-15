@@ -184,6 +184,16 @@ export interface SettleCompute {
   settleYear(request: SettleRequest): Promise<SettledYear>
 }
 
+/** Trace the land mask's coast (ATLAS-430) — ~2 s of the page before it moved, on the dev server; built, a file. */
+export interface CoastCompute {
+  /**
+   * Trace the coast of the land mask the compute holds, in the coast file's format (`data/coastFile`).
+   * @returns the file's bytes, handed over
+   * @throws when no land mask is installed — the page traces the elevation's coast itself then
+   */
+  traceCoast(): Promise<Uint8Array>
+}
+
 /**
  * The jobs, and the state two of them share — the names read none. Consumers should depend on the
  * narrow slice they use
@@ -191,7 +201,7 @@ export interface SettleCompute {
  * the handle the composition root holds, sets up and tears down.
  */
 export interface MapCompute
-  extends PoliticalCompute, TerrainBake, NameCompute, TribeCompute, SettleCompute {
+  extends PoliticalCompute, TerrainBake, NameCompute, TribeCompute, SettleCompute, CoastCompute {
   /**
    * Install the sources both jobs read. Safe to call again when one of them arrives late — the relief
    * and the mask load independently, and whichever lands second must not discard the first.

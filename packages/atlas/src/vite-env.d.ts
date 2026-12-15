@@ -9,7 +9,10 @@ declare const __MAP_FOLDERS__: Readonly<
 >
 
 /**
- * The bare terrain baked by the build, its path under the base (`bake/terrainImage.ts`) — `null` on the dev server and
- * in the tests, where the page bakes it in its worker.
+ * The files the build bakes for the startup, their paths under the base (`bake/startupFiles.ts`) — `null` each on the dev
+ * server and in the tests, where the page computes them in its worker.
  */
-declare const __BARE_TERRAIN__: string | null
+declare const __STARTUP_FILES__: {
+  readonly bareTerrain: string | null
+  readonly coast: string | null
+}
