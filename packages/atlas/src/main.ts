@@ -48,6 +48,7 @@ import { canvasLabelDrawer } from './scene/cities/cityLabel'
 import { canvasSeaLabelDrawer } from './scene/decor/seas/seaLabel'
 import { YEAR_SHELF_CAPACITY, createMapLayers } from './scene/layers/mapLayers'
 import { createTileStore } from './scene/political/imageTiles/tileCache'
+import { focalPx } from './scene/political/imageTiles/tileFrame'
 import { NAME_FACE_URL } from './scene/political/names/nameFace'
 import { createMapSources } from './sources/mapSources'
 import { createDevState } from './tunables/devState'
@@ -56,18 +57,19 @@ import '@europe-historical-atlas/ui/styles/sheets'
 
 import type { MapUi } from './app/mapUi'
 import type { QuietMap, QuietTime } from './app/quietTime'
+import type { MapControls } from './controls/mapControls'
 import type { DevTools } from './devPanel/devTools'
 import type { AtlasMessageKey } from './i18n'
 import type { MapBuffer } from './loading/mapBuffer'
 import type { TileUpload } from './scene/political/imageTiles/tileCache'
-import type { GroundRect } from './scene/political/imageTiles/tileFrame'
+import type { GroundView } from './scene/political/imageTiles/tileFrame'
 import type { MapSources } from './sources/mapSources'
 import type { MountedInterface } from './ui/mountInterface'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { LocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import type { AtlasStore } from '@europe-historical-atlas/ui/state/atlasStore'
-import type { Camera } from 'three'
+import type { Camera, PerspectiveCamera } from 'three'
 
 /**
  * Whether the territory's banner rises under the pointer (ATLAS-611) — **the switch, a trial the dev may keep or not**
@@ -80,13 +82,19 @@ const TERRITORY_BANNERS = true
 /** The farthest tier's tiles of one map on the relief's grid (1400: 21) — a map's net, never let go while it is kept. */
 const FARTHEST_TILES = 21
 
-/** The tiles of the two tiers in frame close up, a tile of margin around (~40, `imageTiles/tileFrame`). */
-const FRAME_TILES = 40
+/**
+ * The most tiles of a map in frame at once, past its farthest tier's (`imageTiles/tileFrame`, `wantedTiles`): each tile at
+ * the tier its distance calls for, a tile's pixel no bigger than the screen's, wants ~30 to ~60 on a laptop's screen
+ * from the closest stops and ~80 on a taller one (measured on 1400, 2026-12-15) — 80, and a view that would want more
+ * takes its far side coarser. The 40 before counted the footprint's rectangle at one tier: a tilted view wanted up to
+ * 240, and the tiles past the room stayed at the farthest tier, by patches (seen by the dev, 2026-12-15).
+ */
+const FRAME_TILES = 80
 
 /**
  * How many image tiles the GPU holds, for every map at once (`scene/political/imageTiles/tileCache`) — counted from what
  * it must hold (review ARCH-001): the net of every map kept ready — the one shown, those set aside, one being prepared —
- * and the tiers in frame: 5 × 21 + 40 = 145. A tile is 1 MB on the GPU, none in the page: ~145 MB, whatever the number of
+ * and the tiles in frame: 5 × 21 + 80 = 185. A tile is 1 MB on the GPU, none in the page: ~185 MB, whatever the number of
  * maps — where the triangles cost ~60 MB a map, three kept.
  */
 const TILE_CAPACITY = (YEAR_SHELF_CAPACITY + 2) * FARTHEST_TILES + FRAME_TILES
@@ -106,6 +114,25 @@ function sceneCanvas(): HTMLCanvasElement {
 }
 
 /**
+ * Where the camera looks on the ground, where it stands and how it projects — the image tiles are chosen from it.
+ * @param scenes - the navigation, asked the footprint, and the camera
+ * @param scenes.controls - the navigation
+ * @param scenes.camera - the camera, at its rendered pose
+ * @returns the view
+ */
+function groundViewOf(scenes: {
+  controls: Pick<MapControls, 'getFootprint'>
+  camera: PerspectiveCamera
+}): GroundView {
+  const { position } = scenes.camera
+  return {
+    footprint: scenes.controls.getFootprint(),
+    eye: [position.x, position.y, position.z],
+    focalPx: focalPx(window.innerHeight, scenes.camera.getEffectiveFOV()),
+  }
+}
+
+/**
  * The map's layers, with the standard blur and the cities' names drawn in the countries' names' face — made once here,
  * so the face loads once, at the first name — and the years' image tiles fetched from the site as the camera looks.
  * @param scenes - the scene every layer is added to, the overlay drawn over it, and the navigation, asked where the
@@ -121,7 +148,8 @@ function sceneCanvas(): HTMLCanvasElement {
  */
 function createLayers(
   scenes: Pick<Parameters<typeof createMapLayers>[0], 'scene' | 'overlay'> & {
-    controls: { getFootprint: () => GroundRect }
+    controls: Pick<MapControls, 'getFootprint'>
+    camera: PerspectiveCamera
     uploadTile: TileUpload
   },
   dev: Parameters<typeof createMapLayers>[0]['dev'],
@@ -162,8 +190,9 @@ function createLayers(
         ui.reportTileFailure(year)
       },
       now: () => performance.now(),
+      frameTiles: FRAME_TILES,
     },
-    footprint: () => scenes.controls.getFootprint(),
+    groundView: () => groundViewOf(scenes),
   })
   return redrawingLayers(layers, invalidate)
 }

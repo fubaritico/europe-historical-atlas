@@ -545,3 +545,16 @@ target.z)` would be coherent with the navigation that already exists.
   the widest band of `data/vassalBand` since 2026-12-14 (clamped short of it, whole countries came out darkened); (3) **each map kept ready holds its farthest tier on the GPU,
   ~21 MB** (`main.ts` `TILE_CAPACITY`, 145 tiles, the store refuses past 255) — tiles of 256 px for that tier would make
   it a quarter. **Severity: worth knowing.**
+- **Close up, the fine tiles do not cover the whole view: the coarse tier shows in patches, other ones at each try**
+  (2026-12-15, seen by the dev on his dev server, 1200 to 1400, tilted views; the image tiles' step 2, online since
+  2026-12-15 — not the day's changes). **Measured** (1400, out of the browser, the default camera, a 1430 × 880
+  screen): a frame wanted the tier asked for and the one above over the bounding rectangle of the camera's footprint, a
+  tile of margin around — **up to 240 tiles from the stop 0.8**, against **40 of room** (`main.ts` `FRAME_TILES`); past
+  the room `tileCache` `place` returns `false` and the coarse tier stays, which tiles miss depending on their order of
+  arrival. **Fixed, seen by the dev on the built site the same evening** (ATLAS-635): `tileFrame.wantedTiles` chooses each tile at the
+  tier its distance to the camera calls for — a tile is split while one of its pixels spans more than one screen pixel
+  (`TEXEL_PX`), never finer than the zoom's tier, within a budget of 80 (`FRAME_TILES`; a view that would want more
+  takes its far side coarser): at most 61 on that screen, 79 on a taller one; store 185 tiles, ~185 MB on the GPU.
+  The camera's eye and focal length reach it through `LayerContext.groundView`. **What is left**: the coarse tier shows
+  first, then the fine tiles land — no margin around the footprint, so a tile entering the frame comes after it; the
+  loading bar came back at times on the dev server, not on the built site. **Severity: cosmetic** — to look at online.

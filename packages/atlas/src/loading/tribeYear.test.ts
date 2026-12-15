@@ -106,7 +106,7 @@ function drawYear(loaded: RegionSet): {
     locale: 'en',
     uploadUnseen: () => undefined,
     imageTiles: standInTiles(),
-    footprint: () => null,
+    groundView: () => null,
   })
   layers.rebuildRelief()
   layers.setTexture(new DataTexture(new Uint8Array(16), 2, 2))
