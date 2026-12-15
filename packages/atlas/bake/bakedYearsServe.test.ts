@@ -45,30 +45,13 @@ describe('bakedAnswer', () => {
   describe('happy path', () => {
     it('serves a baked file written after the year’s files, each with its type', () => {
       expect(
-        [
-          'names.fr.json',
-          'names.en.json',
-          'overlaps.json',
-          'bands.bin',
-          'bands.tiles.bin',
-          'fills.tiles.bin',
-          'year.ready.bin',
-        ].map((name) => bakedAnswer(`/years/1200/${name}`, FOLDERS, clock({ baked: 20 })))
+        ['names.fr.json', 'names.en.json', 'overlaps.json', 'year.ready.bin'].map((name) =>
+          bakedAnswer(`/years/1200/${name}`, FOLDERS, clock({ baked: 20 }))
+        )
       ).toEqual([
         { kind: 'file', path: '/baked/years/1200/names.fr.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/names.en.json', type: 'application/json' },
         { kind: 'file', path: '/baked/years/1200/overlaps.json', type: 'application/json' },
-        { kind: 'file', path: '/baked/years/1200/bands.bin', type: 'application/octet-stream' },
-        {
-          kind: 'file',
-          path: '/baked/years/1200/bands.tiles.bin',
-          type: 'application/octet-stream',
-        },
-        {
-          kind: 'file',
-          path: '/baked/years/1200/fills.tiles.bin',
-          type: 'application/octet-stream',
-        },
         {
           kind: 'file',
           path: '/baked/years/1200/year.ready.bin',
@@ -102,18 +85,18 @@ describe('bakedAnswer', () => {
     })
 
     it('reads the path whatever query the page adds', () => {
-      expect(bakedAnswer('/years/1200/bands.bin?t=3', FOLDERS, clock({ baked: 20 })).kind).toBe(
-        'file'
-      )
+      expect(
+        bakedAnswer('/years/1200/year.ready.bin?t=3', FOLDERS, clock({ baked: 20 })).kind
+      ).toBe('file')
     })
 
     it('leaves every other request alone — the year’s own files, another folder, a deeper path', () => {
       for (const url of [
         '/years/1200/polities.json',
         '/years/index.json',
-        '/heightmaps/1200/bands.bin',
-        '/years/1200/sub/bands.bin',
-        '/years/douze/bands.bin',
+        '/heightmaps/1200/year.ready.bin',
+        '/years/1200/sub/year.ready.bin',
+        '/years/douze/year.ready.bin',
         '',
       ])
         expect(bakedAnswer(url, FOLDERS, clock({ baked: 20 }))).toEqual({ kind: 'other' })
@@ -122,7 +105,7 @@ describe('bakedAnswer', () => {
 
   describe('managed errors', () => {
     it('answers none for a year not baked', () => {
-      expect(bakedAnswer('/years/1200/bands.bin', FOLDERS, clock({ baked: null }))).toEqual({
+      expect(bakedAnswer('/years/1200/year.ready.bin', FOLDERS, clock({ baked: null }))).toEqual({
         kind: 'none',
         why: 'missing',
         year: 1200,
@@ -172,8 +155,11 @@ describe('bakedAnswer', () => {
   describe('edge cases', () => {
     it('serves a baked file written at the very instant of the year’s last file', () => {
       expect(
-        bakedAnswer('/years/1200/bands.bin', FOLDERS, clock({ baked: 10, sources: [10, 10, 10] }))
-          .kind
+        bakedAnswer(
+          '/years/1200/year.ready.bin',
+          FOLDERS,
+          clock({ baked: 10, sources: [10, 10, 10] })
+        ).kind
       ).toBe('file')
     })
   })
@@ -188,7 +174,7 @@ describe('writtenAt', () => {
   it('reads when a file was written, and answers null for none', () => {
     const root = mkdtempSync(join(tmpdir(), 'baked-serve-'))
     folders.push(root)
-    const file = join(root, 'bands.bin')
+    const file = join(root, 'year.ready.bin')
     writeFileSync(file, 'x')
     utimesSync(file, 1000, 1000)
     expect([writtenAt(file), writtenAt(join(root, 'none.bin'))]).toEqual([1_000_000, null])
@@ -198,15 +184,15 @@ describe('writtenAt', () => {
 describe('withoutBase', () => {
   describe('happy path', () => {
     it('takes the atlas’s base off a request, so a year’s file is recognised under /atlas/', () => {
-      expect(withoutBase('/atlas/years/1200/bands.bin?t=3', '/atlas/')).toBe(
-        '/years/1200/bands.bin?t=3'
+      expect(withoutBase('/atlas/years/1200/year.ready.bin?t=3', '/atlas/')).toBe(
+        '/years/1200/year.ready.bin?t=3'
       )
     })
   })
 
   describe('variants', () => {
     it('leaves a request as it came at the root base', () => {
-      expect(withoutBase('/years/1200/bands.bin', '/')).toBe('/years/1200/bands.bin')
+      expect(withoutBase('/years/1200/year.ready.bin', '/')).toBe('/years/1200/year.ready.bin')
     })
 
     it('leaves a request outside the base as it came, someone else’s', () => {
@@ -270,7 +256,7 @@ describe('bakedYearsServe', () => {
   describe('happy path', () => {
     it('answers a year’s baked file asked under /atlas/ itself — here none, a 404 the page reads as « compute »', () => {
       const { handle, warn } = middlewareUnderAtlasBase()
-      const { req, res, next } = exchange('/atlas/years/1200/bands.bin')
+      const { req, res, next } = exchange('/atlas/years/1200/year.ready.bin')
       handle(req, res, next)
       expect(res.statusCode).toBe(404)
       expect(next).not.toHaveBeenCalled()

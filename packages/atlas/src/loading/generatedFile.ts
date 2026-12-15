@@ -1,15 +1,12 @@
 /**
- * **How the page reads a file the build generated for a year** (ATLAS-638) — its bands filed by tile, its fills
- * ready to lay, the year settled — written once, for the sources that share the rule (review ARCH-002, 2026-12-05:
- * it was written in each of them).
+ * **How the page reads a file the build generated for a year** (ATLAS-638) — the year settled — written once, for the
+ * sources that share the rule (review ARCH-002, 2026-12-05: it was written in each of them).
  *
  * **The rule** (the dev, 2026-12-05: *"the behaviour must be the same online and locally … it must be shown on
  * screen"*): a file that is missing, that does not arrive or that cannot be read never fails the year — the page
  * computes what it held, the map is shown, and the reader is told on screen that the generated map is not up to date.
  * So a read here never throws: what went wrong is said in the console and handed back as `stale`.
- *
- * `bakedBandsSource` keeps its own read: on the built site its missing file fails the year (2026-11-10).
- */
+ * */
 
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
@@ -29,9 +26,9 @@ export interface GeneratedFile {
   readonly url: string
   /** The year, named in what is said. */
   readonly year: number
-  /** What the year lacks when there is no file, e.g. `no bands filed by tile`. */
+  /** What the year lacks when there is no file, e.g. `not prepared by the build`. */
   readonly none: string
-  /** What the page does instead, e.g. `measured here`. */
+  /** What the page does instead, e.g. `computed here`. */
   readonly instead: string
 }
 

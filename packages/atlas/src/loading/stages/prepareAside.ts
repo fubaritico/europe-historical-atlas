@@ -2,10 +2,10 @@
  * A map prepared in the background and set aside, never shown (ATLAS-333, the dev, 2026-11-08 evening: *"next,
  * previous, a bit like a video player's buffer"*) — so that when the reader reaches it, it comes back in a frame.
  *
- * **Everything slow happens off the map**: the year read, its countries cut and its lines settled in the worker, its
- * names placed into their cache. **Then one block, with no wait in it**: the map shown set aside, the prepared one laid
- * where it was, set aside in turn, and the map shown put back — the screen never draws between two lines of it, so the
- * reader never sees the prepared map. The block costs the page what laying a year does (~100 ms, its countries and
+ * **Everything slow happens off the map**: the year read, its lines settled and its tribes measured in the worker, its
+ * countries' image tiles described and their farthest tier fetched, its names placed into their cache. **Then one
+ * block, with no wait in it**: the map shown set aside, the prepared one laid where it was, set aside in turn, and the
+ * map shown put back — the screen never draws between two lines of it, so the reader never sees the prepared map. The block costs the page what laying a year does (~100 ms, its countries and
  * borders) and what sending it to the GPU unseen does (ATLAS-396 — what its first showing paid before, 43 ms).
  *
  * **Computed at once, laid when quiet** (ATLAS-396, the dev, 2026-11-10: _"it should start at once"_): the read and the

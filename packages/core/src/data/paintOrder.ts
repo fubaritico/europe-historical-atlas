@@ -120,9 +120,9 @@ export function vassalsOf(polities: readonly YearPolity[], id: string): Set<stri
  * How deep a chain of homage may go: a polity owing nobody is at depth 0, its vassal at 1, and so on —
  * depth 8 is allowed, 9 refused (the dev's call, 2026-10-18, review QUAL-005 of ATLAS-253).
  *
- * **Why a limit at all**: the atlas spends one vertex attribute per homage level on the fills
- * (`atlas/src/scene/fillLayer.ts`), and WebGL guarantees only 16 of them. A chain deeper than the shader
- * can carry would make the fills vanish with no error. The dev expects one or two levels in practice; 8
+ * **Why a limit at all**: the atlas spent one vertex attribute per homage level on its triangle fills (removed
+ * 2026-12-15, the countries are image tiles since ATLAS-635), and WebGL guarantees only 16 of them. A chain deeper than
+ * the shader could carry would have made the fills vanish with no error. The dev expects one or two levels in practice; 8
  * leaves room and stays clear of the hardware floor. **Enforced wherever a chain can be made** — the reader
  * (`checkRegistry`), the document (`addPolity`, `updatePolity`) and the form's suzerain list — so an author
  * can never save a year the reader then refuses.

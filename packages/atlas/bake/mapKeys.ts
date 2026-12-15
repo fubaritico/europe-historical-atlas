@@ -9,7 +9,7 @@
  *
  * | fingerprint | made from | covers |
  * | --- | --- | --- |
- * | `map` | the year's three files, the manifest's frame, the land mask, the relief's sidecar and subdivision, the tiles' size, the palette's and the tribes' defaults, every baked format's version, {@link BAKE_VERSION} | its overlaps, bands, fills, the year settled, its image tiles |
+ * | `map` | the year's three files, the manifest's frame, the land mask, the relief's sidecar and subdivision, the palette's and the tribes' defaults, every baked format's version, {@link BAKE_VERSION} | its overlaps, the year settled, its image tiles |
  * | `names` | the same year files, frame and sidecar, the content's export, the names' face, settings and languages, the names' format, {@link BAKE_VERSION} | its names, one file a language |
  *
  * **{@link BAKE_VERSION} is raised by hand** whenever the code changes what a bake writes without changing a format's
@@ -21,11 +21,8 @@ import { resolve } from 'node:path'
 
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
-import { BAKED_BANDS_VERSION } from '@europe-historical-atlas/core/pipeline/bakedBands'
 import { BAKED_NAMES_VERSION } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { BAKED_OVERLAPS_VERSION } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
-import { BAKED_TILE_BANDS_VERSION } from '@europe-historical-atlas/core/pipeline/bakedTileBands'
-import { BAKED_TILE_FILLS_VERSION } from '@europe-historical-atlas/core/pipeline/bakedTileFills'
 import { IMAGE_TILES_VERSION } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import { READY_YEAR_VERSION } from '@europe-historical-atlas/core/pipeline/readyYear'
 import { fingerprint } from '@europe-historical-atlas/core/utils/fingerprint'
@@ -40,9 +37,10 @@ import type { YearBakePaths } from './yearBake'
 
 /**
  * The bake's own version: raised by hand when a bake writes other bytes for the same inputs and the same formats — a
- * fix in the painting, the cut, the names' placement. Every map is then baked again once.
+ * fix in the painting, the cut, the names' placement. Every map is then baked again once. **2** (2026-12-15): the
+ * triangle fills' files are no longer baked, so a store's folders that still hold them are left behind.
  */
-export const BAKE_VERSION = 1
+export const BAKE_VERSION = 2
 
 /** A map's two fingerprints. */
 export interface MapKeys {
@@ -84,14 +82,7 @@ export function mapKeys(paths: YearBakePaths, year: number): MapKeys {
   const map = fingerprint(
     JSON.stringify({
       bake: BAKE_VERSION,
-      formats: [
-        BAKED_OVERLAPS_VERSION,
-        BAKED_BANDS_VERSION,
-        BAKED_TILE_BANDS_VERSION,
-        BAKED_TILE_FILLS_VERSION,
-        READY_YEAR_VERSION,
-        IMAGE_TILES_VERSION,
-      ],
+      formats: [BAKED_OVERLAPS_VERSION, READY_YEAR_VERSION, IMAGE_TILES_VERSION],
       yearFiles,
       sidecar,
       frame,
@@ -99,7 +90,7 @@ export function mapKeys(paths: YearBakePaths, year: number): MapKeys {
         bytesOf(resolve(paths.publicDir, 'masks', 'europe-land.json')),
         bytesOf(resolve(paths.publicDir, 'masks', 'europe-land.bin')),
       ],
-      grid: [paths.segments, paths.tileCells],
+      grid: paths.segments,
       palette: DEFAULT_POLITICAL_PARAMS,
       tribes: DEFAULT_TRIBE_PARAMS,
     })

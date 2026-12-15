@@ -5,8 +5,19 @@
  * hole. Pure: literals in, tiles out.
  */
 
-import type { GroundRect } from '@europe-historical-atlas/core/pipeline/fillTileRanges'
 import type { ImageTilesMeta } from '@europe-historical-atlas/core/pipeline/imageTiles'
+
+/** A rectangle of the ground, in world space — a camera's footprint. */
+export interface GroundRect {
+  /** Its west side, on X. */
+  readonly minX: number
+  /** Its east side, on X. */
+  readonly maxX: number
+  /** Its north side, on Z — north faces −Z. */
+  readonly minZ: number
+  /** Its south side, on Z. */
+  readonly maxZ: number
+}
 
 /** A rectangle of the map, normalized: `u` from the west, `v` from the north. */
 export interface MapRect {

@@ -6,7 +6,7 @@
  * each triangle lies in one plane of the relief and its vertices are lifted onto it with `planeHeight`.
  *
  * **Blended as the fills are, then faded**: the fragment reads the baked terrain under it and blends the
- * tribe's colour over it with the bake's formula and strength (`BLEND_GLSL`, shared with `fillLayer`) — then
+ * tribe's colour over it with the bake's formula and strength (`BLEND_GLSL`, shared with the image tiles and the hatches) — then
  * the ramp's opacity becomes the fragment's alpha, so the colour mixes into what is already drawn. Over bare
  * terrain that is exactly the Cartographer's `overlay` composited at that alpha; over a neighbour's fill, an
  * outset spill would mix toward the tribe's colour over the terrain rather than over that fill — but the spill

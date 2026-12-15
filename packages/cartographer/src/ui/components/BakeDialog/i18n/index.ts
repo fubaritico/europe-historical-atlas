@@ -10,7 +10,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `title` — The window's title and accessible name (`year`).
  * - `starting` — While the command starts, before its first step.
  * - `progress` (`index`, `total`, `step`) — The step under way, the one line read aloud as it moves.
- * - `names`, `overlaps`, `bands`, `tiles`, `fills`, `ready` — A step of the generation (`core/pipeline/bakeProgress`).
+ * - `names`, `overlaps`, `ready`, `images` — A step of the generation (`core/pipeline/bakeProgress`).
  * - `failedBeforeStep`, `failedAt` (`step`) — The generation stopped on a fault, before its first step or at one.
  * - `reason` (`reason`) — The command's own words, under the sentence.
  */

@@ -13,59 +13,14 @@ import {
 } from '@europe-historical-atlas/core/data/vassalBand'
 import { bandWave } from '@europe-historical-atlas/core/editor/tribeFeather'
 
+import { HATCH_FRAGMENT_SHADER } from '../hatches/hatchShader'
+
 import {
   BAND_FUNCTION_GLSL,
   BAND_SHADE_GLSL,
   BAND_VERTEX_GLSL,
-  FILL_FRAGMENT_SHADER,
-  bandKmAttribute,
-  fillVertexShader,
   shaderBandShade,
-  tintAttribute,
 } from './fillShader'
-
-describe('fillVertexShader', () => {
-  it('declares one tint attribute per level and compiles the count in', () => {
-    const source = fillVertexShader(3)
-    expect(source).toContain('#define LEVELS 3')
-    for (const level of [0, 1, 2])
-      expect(source).toContain(`attribute vec4 ${tintAttribute(level)};`)
-    expect(source).not.toContain('tint3')
-  })
-
-  it('mixes the two levels around the detail uniform', () => {
-    expect(fillVertexShader(2)).toMatch(
-      /mix\(tintAt\(below\), tintAt\(min\(below \+ 1\.0, top\)\), d - below\)/
-    )
-  })
-
-  it('reads one level as a single attribute', () => {
-    const source = fillVertexShader(1)
-    expect(source).toContain('#define LEVELS 1')
-    expect(source).toContain('return tint0;')
-    expect(source).not.toContain('tint1')
-  })
-
-  // ATLAS-603: each level's band distance rides on an attribute of its own, read by `kmAt` as `tintAt` reads the tints.
-  it('declares one band distance attribute per level and reads them through a kmAt chain', () => {
-    const source = fillVertexShader(3)
-    expect([0, 1, 2].map(bandKmAttribute)).toEqual(['bandKm0', 'bandKm1', 'bandKm2'])
-    for (const level of [0, 1, 2])
-      expect(source).toContain(`attribute float ${bandKmAttribute(level)};`)
-    expect(source).not.toContain('bandKm3')
-    expect(source.replace(/\s+/g, ' ')).toContain(
-      'float kmAt(float level) { if (level < 0.5) return bandKm0; if (level < 1.5) return bandKm1; return bandKm2; }'
-    )
-  })
-
-  it('hands the band the same two levels and the same mix as the tints', () => {
-    const source = fillVertexShader(2).replace(/\s+/g, ' ')
-    expect(source).toContain(
-      'float bandBelow = below; float bandAbove = min(below + 1.0, top); float bandMix = d - below;'
-    )
-    expect(source).toContain('vBelowKm = kmAt(bandBelow);')
-  })
-})
 
 // ATLAS-398, ATLAS-603 and the dev's trials: the bands as the GPU computes them, held against core's rules.
 
@@ -182,20 +137,10 @@ describe('shaderBandShade', () => {
       expect(shade).toContain(
         'float bandShade = mix( bandAt(vBelowKm, vBelowSovereign, sovereignWidth), bandAt(vAboveKm, vAboveSovereign, sovereignWidth), vBandMix );'
       )
-      expect(FILL_FRAGMENT_SHADER).toContain(
+      expect(HATCH_FRAGMENT_SHADER).toContain(
         'float bandAt(float km, float sovereign, float sovereignWidth)'
       )
-      expect(FILL_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, strength * vTint.a);')
-    })
-  })
-
-  // CARTO-445: a level's alpha is its painted share — four zeros for a bare one, so the mix is premultiplied by
-  // construction. Mutation: dropping the alpha paints a bare polity at full strength; dropping the division darkens a
-  // vassal's colour as it fades in.
-  describe('a bare level', () => {
-    it('lays the colour at its painted share, its hue taken back from the premultiplied mix', () => {
-      expect(FILL_FRAGMENT_SHADER).toContain('vec3 hue = vTint.rgb / max(vTint.a, 1e-3);')
-      expect(FILL_FRAGMENT_SHADER).toContain('* strength * vTint.a;')
+      expect(HATCH_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, strength);')
     })
   })
 

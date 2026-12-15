@@ -9,9 +9,9 @@ import type { YearBakeStep } from '@europe-historical-atlas/core/pipeline/bakePr
 /**
  * The dev server's « Générer la texture » endpoint (ATLAS-598, the dev, 2026-11-29: *"everything that can be put before
  * and not computed on the fly must be done before, to be called, and loaded"*; *"we can add « Générer la texture » to
- * the menus"*) — `POST /__bake/<year>` has the atlas compute that year's names, overlaps and bands (whole and by tile),
- * its fills and its settled year once, into the folder its dev server serves (the atlas's `bake:year`), so the atlas
- * opens the year without computing them.
+ * the menus"*) — `POST /__bake/<year>` has the atlas compute that year's names, its overlaps, the year settled with its
+ * tribes (`year.ready.bin`) and its countries painted as image tiles once, into the folder its dev server serves (the
+ * atlas's `bake:year`), so the atlas opens the year without computing them.
  *
  * **Said as it goes** (CARTO-648, the dev, 2026-12-05: a window says what is being done, « Annuler » stops it): the
  * answer is a stream, one event a line (`core/pipeline/bakeProgress`) — each step as it starts, then the end. **The page leaving the

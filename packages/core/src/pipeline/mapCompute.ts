@@ -10,7 +10,6 @@
  * raster-derived borders were built to abolish.
  */
 
-import type { FillArrays, FillLayRequest } from './fillBuffers'
 import type { SettleRequest, SettledYear } from './settleYear'
 import type { TerrainTextureOptions } from './terrainCompose'
 import type { TribeGround, TribeOutline, TribePatch } from './tribePatches'
@@ -26,7 +25,7 @@ import type { RgbColor } from '../utils/color'
  * compute module has no business holding the wording of a user-facing panel, let alone its language.
  */
 export type ComputePhase =
-  'rasterise' | 'expand' | 'colours' | 'overlaps' | 'cut' | 'tribes' | 'bake' | 'borders' | 'names'
+  'rasterise' | 'expand' | 'colours' | 'overlaps' | 'tribes' | 'bake' | 'borders' | 'names'
 
 /**
  * Announce what a computation is *about to* spend time on. Announced before the phase, never after —
@@ -153,20 +152,6 @@ export interface NameCompute {
   placeYearNames(request: YearNamesRequest, onProgress?: ProgressReport): Promise<YearNames>
 }
 
-/**
- * Lay an authored year's polities on the relief (ATLAS-333, ATLAS-396): cut into triangles on the relief's planes, their
- * vertices shared, placed at the relief's height with their tints — what held the page 0.36 s on a change of year when
- * cut there (ATLAS-333), then 156–243 ms when only laid there (ATLAS-396, the built site, 2026-11-08).
- */
-export interface FillCompute {
-  /**
-   * Lay every polity's fill. Reads none of the installed state.
-   * @param request - the outlines, the grid, the tints and the relief's heights
-   * @returns the fills' arrays, ready to be wrapped in buffers
-   */
-  layFills(request: FillLayRequest): Promise<FillArrays>
-}
-
 /** What a year's tribes are measured against in the compute — {@link TribeGround} with the land left to it. */
 export interface TribeCutRequest extends Omit<TribeGround, 'land'> {
   /** The elevation the land is thresholded at when the land mask failed — the compute holds the mask, or not. */
@@ -200,13 +185,13 @@ export interface SettleCompute {
 }
 
 /**
- * The jobs, and the state two of them share — the names and the fills read none. Consumers should depend on the
+ * The jobs, and the state two of them share — the names read none. Consumers should depend on the
  * narrow slice they use
  * ({@link TerrainBake} for a texture tunable, {@link PoliticalCompute} for a change of year); this is
  * the handle the composition root holds, sets up and tears down.
  */
 export interface MapCompute
-  extends PoliticalCompute, TerrainBake, NameCompute, FillCompute, TribeCompute, SettleCompute {
+  extends PoliticalCompute, TerrainBake, NameCompute, TribeCompute, SettleCompute {
   /**
    * Install the sources both jobs read. Safe to call again when one of them arrives late — the relief
    * and the mask load independently, and whichever lands second must not discard the first.

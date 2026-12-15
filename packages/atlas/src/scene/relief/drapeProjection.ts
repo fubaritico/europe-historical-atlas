@@ -37,7 +37,7 @@ export type WorldPoint = [number, number, number]
  * straight across some 17 km of terrain — so a point placed at its true DEM elevation can sit *below*
  * the drawn valley floor and be occluded by it. This evaluates the
  * curve on the mesh's own vertex grid and reads the plane of the triangle the point falls in — the very
- * surface being drawn, and the height the fills are laid at (`fillLayer`). Bilinear between the four
+ * surface being drawn, and the height the hatches and the tribes are laid at (`core/pipeline/gridDrape`). Bilinear between the four
  * nodes, as it was until 2026-10-16, drifts off both triangles inside a cell.
  * @param u - west→east, 0..1
  * @param v - north→south, 0..1

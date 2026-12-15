@@ -1,7 +1,7 @@
 /**
  * A year read from the public folder as the page reads it — the same chain, so what the build computes from it is what
  * the page would compute: its three files parsed, assembled and projected against the manifest's frame. Shared by the
- * build's bake of a map (`yearBake`, `bandsBake`, `imageTilesBake`).
+ * build's bake of a map (`yearBake`, `readyBake`, `imageTilesBake`).
  *
  * A year that does not read throws: the build stops, as the page would refuse it.
  */

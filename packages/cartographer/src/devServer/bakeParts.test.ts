@@ -29,9 +29,9 @@ afterEach(() => {
 describe('removeBakeParts', () => {
   describe('happy path', () => {
     it('removes the half-written files and keeps the whole ones', () => {
-      const { disk, left } = folderOf(['fills.tiles.bin', 'fills.tiles.bin.part', 'names.fr.json'])
-      expect(removeBakeParts(disk, '/baked/years/1200')).toEqual(['fills.tiles.bin.part'])
-      expect([...left]).toEqual(['fills.tiles.bin', 'names.fr.json'])
+      const { disk, left } = folderOf(['year.ready.bin', 'year.ready.bin.part', 'names.fr.json'])
+      expect(removeBakeParts(disk, '/baked/years/1200')).toEqual(['year.ready.bin.part'])
+      expect([...left]).toEqual(['year.ready.bin', 'names.fr.json'])
     })
   })
 

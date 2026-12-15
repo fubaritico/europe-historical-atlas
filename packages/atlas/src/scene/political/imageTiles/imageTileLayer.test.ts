@@ -5,7 +5,7 @@ import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { createElevationLandMask } from '@europe-historical-atlas/core/data/landMask'
 
 import { createLandTextures } from '../../relief/landTextures'
-import { FILL_RENDER_ORDER } from '../fills/fillLayer'
+import { FILL_RENDER_ORDER } from '../tintOnRelief'
 
 import { createImageTileLayer, tintTexture } from './imageTileLayer'
 import { STAND_IN_TILE, STAND_IN_TILE_PX, recordingUpload, tilesMeta } from './testing/tileStandIns'

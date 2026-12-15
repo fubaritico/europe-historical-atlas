@@ -8,7 +8,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *
  * Its messages, and the values they take:
  * - `loadingYear` — The progress caption while a year loads; `year` is given as text.
- * - `phaseRasterise`, `phaseExpand`, `phaseColours`, `phaseCut`, `phaseBake`, `phaseBorders`, `phaseNames` — The progress
+ * - `phaseRasterise`, `phaseExpand`, `phaseColours`, `phaseBake`, `phaseBorders`, `phaseNames` — The progress
  *   caption of each compute phase.
  * - `phaseTerrain`, `phaseRelief` — The startup's captions before the year: the relief and the mask downloaded, then the
  *   relief raised with the sheet and its decor (ATLAS-333).

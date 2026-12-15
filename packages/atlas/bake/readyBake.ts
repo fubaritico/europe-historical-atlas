@@ -10,7 +10,7 @@
  * **The land is the mask's**: the build reads the land mask the page loads. A page whose mask failed to arrive lays
  * its coast on the elevation instead, and must not read this file — the page's side says so (`readyYearSource`).
  *
- * Gzipped here, by the build: the host serves a `.bin` as it is (`bandsBake`).
+ * Gzipped here, by the build: the host serves a `.bin` as it is, uncompressed (checked on the site, 2026-11-10).
  */
 
 import { readFileSync } from 'node:fs'

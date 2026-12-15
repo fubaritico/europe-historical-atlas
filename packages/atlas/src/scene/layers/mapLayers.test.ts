@@ -27,7 +27,6 @@ import { CITY_RENDER_ORDER, CITY_UNDER_NAMES_ORDER } from '../cities/cityMarkers
 import { DEPTH_BIAS_UNIFORM } from '../depthBias'
 import { DETAIL_FADE_SECONDS } from '../detail/detailView'
 import { DRAPED_DEPTH_BIAS } from '../lines/lineLayer'
-import { FILL_RENDER_ORDER } from '../political/fills/fillLayer'
 import { TIER_STOPS } from '../political/fills/mapFillLayer'
 import { HATCH_RENDER_ORDER } from '../political/hatches/hatchLayer'
 import { IMAGE_TILE_TIERS } from '../political/imageTiles/imageTileShader'
@@ -37,6 +36,7 @@ import {
   tilesMeta,
 } from '../political/imageTiles/testing/tileStandIns'
 import { TileLoadError } from '../political/imageTiles/tileFetcher'
+import { FILL_RENDER_ORDER } from '../political/tintOnRelief'
 import { tribeCutSettings } from '../political/tribes/mapTribeLayer'
 import { TRIBE_RENDER_ORDER } from '../political/tribes/tribeLayer'
 import { MAP_TITLE_OBJECT } from '../sheet/mapTitle'

@@ -7,7 +7,7 @@ describe('atlasProxy', () => {
     it('sends /atlas and everything under it to the atlas, and its page at /atlas/', () => {
       const route = new RegExp(ATLAS_ROUTE)
       expect(
-        ['/atlas', '/atlas/', '/atlas/years/1100/bands.bin'].every((url) => route.test(url))
+        ['/atlas', '/atlas/', '/atlas/years/1100/year.ready.bin'].every((url) => route.test(url))
       ).toBe(true)
       expect(atlasPath('/atlas')).toBe('/atlas/')
     })

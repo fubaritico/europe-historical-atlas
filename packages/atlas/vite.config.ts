@@ -33,8 +33,8 @@ const ATLAS_DEV_PORT = 5173
  * vendored three.js sources under `opensrc/` (its example `.html` files import many exotic packages that
  * aren't installed, which produced "could not be resolved" warnings). The watcher ignores them too.
  *
- * At build only, every map's files are computed ahead of the visit — its names (ATLAS-333), overlaps (ATLAS-399), bands
- * (ATLAS-407, ATLAS-638), the year settled and its image tiles — a map at a time, and only for a map whose fingerprint is
+ * At build only, every map's files are computed ahead of the visit — its names (ATLAS-333), overlaps (ATLAS-399), the
+ * year settled with its tribes (ATLAS-638) and its image tiles (ATLAS-635) — a map at a time, and only for a map whose fingerprint is
  * new (`bake/mapFolders.ts`, REPO-731).
  *
  * **The atlas lives under `/atlas/`** (ATLAS-615, `files/plans/atlas/site-routing.md`): the site's pages are at the

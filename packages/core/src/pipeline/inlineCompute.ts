@@ -13,13 +13,11 @@ import { extractRegionBorders } from '../data/regionBorders'
 import { pinnedRegionColor } from '../data/regionPalette'
 import { assignRegionColors, expandRegionsOverLand, rasteriseRegions } from '../data/regionRaster'
 
-import { layFills } from './fillBuffers'
 import { settleAuthoredYear } from './settleYear'
 import { composeTerrainRgba, terrainTextureSize } from './terrainCompose'
 import { tribePatches } from './tribePatches'
 import { placeYearNames } from './yearNames'
 
-import type { FillArrays, FillLayRequest } from './fillBuffers'
 import type {
   ComputeSources,
   MapCompute,
@@ -314,20 +312,14 @@ async function announcedNames(request: YearNamesRequest, announce: Announce): Pr
 }
 
 /**
- * The jobs that read none of the installed state: the names and the fills' cut, each carried whole by its request.
+ * The job that reads none of the installed state: the names, carried whole by their request.
  * @param yieldControl - lets the page breathe before a long job
  * @returns that slice of the compute
  */
-function statelessJobs(
-  yieldControl: () => Promise<void>
-): Pick<MapCompute, 'placeYearNames' | 'layFills'> {
+function statelessJobs(yieldControl: () => Promise<void>): Pick<MapCompute, 'placeYearNames'> {
   return {
     placeYearNames(request: YearNamesRequest, onProgress?: ProgressReport): Promise<YearNames> {
       return announcedNames(request, announcer(onProgress, yieldControl))
-    },
-    layFills(request: FillLayRequest): Promise<FillArrays> {
-      // Inside the promise, so a defect rejects it as every other job's does (review ARCH-003).
-      return Promise.resolve().then(() => layFills(request))
     },
   }
 }

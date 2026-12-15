@@ -13,8 +13,8 @@ describe('createBakeWindow', () => {
       board.open('1200', () => undefined)
       expect(board.current()).toEqual({ phase: 'running', year: '1200', step: null })
       board.step('names')
-      board.step('bands')
-      expect(board.current()).toEqual({ phase: 'running', year: '1200', step: 'bands' })
+      board.step('ready')
+      expect(board.current()).toEqual({ phase: 'running', year: '1200', step: 'ready' })
       board.close()
       expect(board.current()).toBeNull()
       expect(heard).toHaveBeenCalledTimes(4)
@@ -34,12 +34,12 @@ describe('createBakeWindow', () => {
       const board = createBakeWindow()
       const stop = vi.fn()
       board.open('1300', stop)
-      board.step('fills')
+      board.step('images')
       board.fail('a distance is broken')
       expect(board.current()).toEqual({
         phase: 'failed',
         year: '1300',
-        step: 'fills',
+        step: 'images',
         reason: 'a distance is broken',
       })
       board.cancel()

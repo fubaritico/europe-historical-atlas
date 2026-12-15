@@ -20,18 +20,18 @@ describe('bakeProgress', () => {
   })
 
   it('reads a line with its end of line and its spaces', () => {
-    expect(stepOfBakeLine('  [bake] 1100: start fills\r')).toBe('fills')
+    expect(stepOfBakeLine('  [bake] 1100: start images\r')).toBe('images')
   })
 
   it('reads no step from a step time, a warning or an unknown step', () => {
-    expect(stepOfBakeLine('[bake] 1200: bands in 4.2 s')).toBeNull()
+    expect(stepOfBakeLine('[bake] 1200: ready in 4.2 s')).toBeNull()
     expect(stepOfBakeLine('[atlas] a border hand is not drawn')).toBeNull()
     expect(stepOfBakeLine('[bake] 1200: start everything')).toBeNull()
   })
 
   it('tells the progress lines it writes from any other line', () => {
-    expect(isBakeProgressLine(bakeStepLine(1300, 'tiles'))).toBe(true)
-    expect(isBakeProgressLine(bakeDoneLine(1300, 'tiles', 4210))).toBe(true)
+    expect(isBakeProgressLine(bakeStepLine(1300, 'images'))).toBe(true)
+    expect(isBakeProgressLine(bakeDoneLine(1300, 'images', 4210))).toBe(true)
     // A real error that happens to start with the tag is not progress.
     expect(isBakeProgressLine('[bake] 1300: Error: a distance is broken')).toBe(false)
   })
@@ -48,9 +48,9 @@ describe('bake events', () => {
   describe('happy path', () => {
     it('reads back every event from the line it is sent as', () => {
       const events: BakeEvent[] = [
-        { kind: 'step', step: 'fills' },
+        { kind: 'step', step: 'images' },
         { kind: 'done', seconds: 12.5 },
-        { kind: 'failed', step: 'bands', reason: 'broken' },
+        { kind: 'failed', step: 'ready', reason: 'broken' },
         { kind: 'failed', step: null, reason: 'could not run' },
       ]
       for (const event of events) {
@@ -72,7 +72,7 @@ describe('bake events', () => {
         '{"kind":"done","seconds":"12"}',
         '{"kind":"step","step":"everything"}',
         '{"kind":"failed","step":"everything","reason":"x"}',
-        '{"kind":"failed","step":"bands"}',
+        '{"kind":"failed","step":"ready"}',
         '{"kind":"started"}',
       ])
         expect(bakeEventOf(line)).toBeNull()
@@ -87,12 +87,12 @@ describe('bakeFailureReason', () => {
     )
   })
 
-  // Mutation: a command killed after announcing a step would give « [bake] 1200: start bands » as its reason.
+  // Mutation: a command killed after announcing a step would give « [bake] 1200: start ready » as its reason.
   it('leaves out the lines announcing a step or its time, written by the same builders', () => {
     const output = [
       bakeDoneLine(1200, 'names', 3100),
       'Error: broken',
-      bakeStepLine(1200, 'bands'),
+      bakeStepLine(1200, 'ready'),
       '',
     ].join('\n')
     expect(bakeFailureReason(output, 1)).toBe('Error: broken')
