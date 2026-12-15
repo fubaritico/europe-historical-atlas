@@ -26,8 +26,11 @@
 /maps/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The bare terrain baked by the build (`bake/terrainImage.ts`) is named by its bytes: a new bake, a new name.
+# The startup's files baked by the build — the bare terrain and the coast (`bake/startupFiles.ts`) — are named by their
+# bytes: a new bake, a new name.
 /terrain/*
+  Cache-Control: public, max-age=31536000, immutable
+/coast/*
   Cache-Control: public, max-age=31536000, immutable
 
 # The Content-Security-Policy is not here: it is the whole domain's, one small policy on `/*` for the site's pages and

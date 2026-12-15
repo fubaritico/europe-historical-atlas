@@ -29,6 +29,7 @@ describe('assets', () => {
         yearManifest: '/atlas/years/index.json',
         // None from the tests' build: the page bakes the bare terrain in its worker.
         bareTerrain: null,
+        coast: null,
       })
     })
   })

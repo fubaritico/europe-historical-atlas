@@ -17,6 +17,7 @@ import { taperHeightmapToShore } from '@europe-historical-atlas/core/data/shoreR
 import type { AtlasInk } from '@europe-historical-atlas/core/data/atlasBorders'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
+import type { CoastlineSegment } from '@europe-historical-atlas/core/data/coastlineSource'
 import type {
   ContentCity,
   ContentEvent,
@@ -43,6 +44,11 @@ export interface MapSources {
    * from its own asset, with an elevation threshold as the documented degraded fallback.
    */
   landMask: LandMask | null
+  /**
+   * The land mask's coast, traced by the build or by the worker (ATLAS-430), or `null` before it comes — or when the mask
+   * failed: the coast is then traced on the page from the elevation, which the sea level moves (`waters/mapCoastLayer`).
+   */
+  maskCoast: CoastlineSegment[] | null
   /** The grid the mesh is built from and every draped overlay samples: smoothed, and lowered to the shore. */
   reliefSource: Heightmap | null
   /**
@@ -188,6 +194,7 @@ export function createMapSources(): MapSources {
   return {
     heightmap: null,
     landMask: null,
+    maskCoast: null,
     reliefSource: null,
     reliefInputs: null,
     regionSet: null,

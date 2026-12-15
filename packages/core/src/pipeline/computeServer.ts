@@ -104,6 +104,11 @@ async function runCommand(
       const names = await compute.placeYearNames(command.request, onProgress)
       return { payload: { kind: 'names', names }, transfer: [] }
     }
+    case 'traceCoast': {
+      // The coast's file, nobody's here afterwards: handed over.
+      const bytes = await compute.traceCoast()
+      return { payload: { kind: 'coast', bytes }, transfer: transferable(bytes) }
+    }
     case 'dispose':
       compute.dispose()
       return { payload: { kind: 'ack' }, transfer: [] }

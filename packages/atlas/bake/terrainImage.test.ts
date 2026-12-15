@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import sharp from 'sharp'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 import { bakeTerrainPixels } from '@europe-historical-atlas/core/pipeline/inlineCompute'
@@ -13,7 +13,7 @@ import { DEFAULT_TERRAIN_OPTIONS } from '@europe-historical-atlas/core/pipeline/
 import { META } from '../src/loading/testing/yearFixtures'
 
 import { landMaskOnDisk } from './readyBake'
-import { bakeBareTerrain, bareTerrainBake, flipRows, heightmapOnDisk } from './terrainImage'
+import { bakeBareTerrain, flipRows, heightmapOnDisk } from './terrainImage'
 import { writeAtlasFolder } from './testing/atlasFolder'
 
 /** A relief rising from north to south, a row at a time: each row of the bake differs from the others. */
@@ -145,39 +145,4 @@ describe('bakeBareTerrain', () => {
 
   // L3, L4: the relief's refusals are heightmapOnDisk's (above), the mask's landMaskOnDisk's (readyBake.test.ts).
   // L5: N/A — the smallest relief is the one baked here.
-})
-
-describe('bareTerrainBake', () => {
-  describe('happy path', () => {
-    it('writes the picture into the bundle under its name', () => {
-      const plugin = bareTerrainBake({
-        fileName: 'terrain/bare-x.webp',
-        bytes: new Uint8Array([1]),
-      })
-      const emitFile = vi.fn()
-      const generate = plugin.generateBundle as unknown as (this: {
-        emitFile: typeof emitFile
-      }) => void
-      generate.call({ emitFile })
-      expect(emitFile).toHaveBeenCalledWith({
-        type: 'asset',
-        fileName: 'terrain/bare-x.webp',
-        source: new Uint8Array([1]),
-      })
-      expect(plugin.apply).toBe('build')
-    })
-  })
-
-  describe('variants', () => {
-    it('writes nothing without a picture', () => {
-      const emitFile = vi.fn()
-      const generate = bareTerrainBake(null).generateBundle as unknown as (this: {
-        emitFile: typeof emitFile
-      }) => void
-      generate.call({ emitFile })
-      expect(emitFile).not.toHaveBeenCalled()
-    })
-  })
-
-  // L3, L4, L5: N/A — one file handed to Rollup.
 })
