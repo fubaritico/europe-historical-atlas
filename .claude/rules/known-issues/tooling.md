@@ -218,6 +218,10 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
 - **`audit_lot.py` checks nothing on a lot of links and still says PASS** (2026-12-12, the historian f5): it reads `places`; a report that keeps its
   data under `links` (the deduced links read, `lot_liens_seuls.py`) gives « checkedCount 0 » and PASS. The auditors checked the quotes with their own
   script. **Remedy**: read `links` (each link's witnesses and chain) in `audit_lot.py`. **Severity: gênant** (a PASS that verified nothing).
+  **Since 2026-12-16 (REPO-733) a report in which nothing was checked is REJECT `nothing_checked`**, naming the lists it did not
+  read — no more PASS on 0 — and `peoples` and `limits` are read (the lots of India 500 had passed on 0). Still unread, so
+  refused: `links` (1200), `findings` of the book readers (500 `noms-peuples`, on which `peuples.tsv` rests — the historian
+  asks for it), and the formats of 1100 before 2026-11-23. **Severity now: à savoir** (a refusal that says why, never a false PASS).
 
 - **`build_saisie.py` failed on a town new to the year** (2026-12-13, closed the same night): `lot['sheet']` with no sheet ;
   now `lot.get('sheet')` (f5), and a5 added the lookup by QID and year.

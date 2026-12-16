@@ -2,11 +2,16 @@
 elle doit être faite avec des éléments rejetés »). A report the audit or the judge rejects is no longer refused whole:
 each error is tied to the towns it names, and those towns wait for the dev's decision in the HTML report; the other
 towns of the report go on. A town whose hunt left a question open waits too: nothing read is not « nothing to hold »,
-and the base's holder is never emptied on it. Pure functions, used by build_saisie.py and rapport_html.py. Python 3.8.
+and the base's holder is never emptied on it. Pure functions but read_hunt (it reads a hunt's state),
+used by build_saisie.py and rapport_html.py. Python 3.9.
 """
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_lot import LIMIT_PREFIX, PEOPLE_PREFIX  # noqa: E402
 
 # The hunt's question types, in French for the dev.
 QUESTION_TYPES = {"existence": "existence", "detenteur": "détenteur", "territoire": "pouvoir dont la ville relève",
@@ -31,7 +36,15 @@ CHECKS = {
     "weak_chain_source": "maillon de chaîne sur une source faible",
     "missing_macro_frame": "pouvoir attendu du cadre manquant",
     "unknown_district_ref": "district inconnu du rapport",
+    "nothing_checked": "rien de contrôlé dans ce rapport",
+    "nothing_judged": "rien de jugé dans ce rapport",
+    "people_without_witness": "peuple sans aucune citation",
+    "limit_without_witness": "limite sans aucune citation",
+    "juge_sans_verdict": "le juge n'a pas rendu de verdict",
 }
+# The places audit_lot.py and juge_sens.py give a people's or a limit's error (audit_lot.people_place, limit_place):
+# they concern no town of the report.
+NOT_A_TOWN = (PEOPLE_PREFIX, LIMIT_PREFIX)
 
 
 def names_in(place):
@@ -61,9 +74,14 @@ def towns_of_error(error, towns):
 
     Returns:
         list[str]: town names; every town of the report when the error names none of them nor of their districts
-        (an error that cannot be placed holds back the whole report, never nothing).
+        (an error that cannot be placed holds back the whole report, never nothing); none for an error that names
+        only peoples or limits (« peuple Gupta », « limite Huns et royaumes indiens »): a people or a limit of a year
+        before feudalism is a claim of its own, and its error never holds back the report's towns.
     """
-    names = names_in(error.get("place"))
+    every = names_in(error.get("place"))
+    names = [n for n in every if not n.startswith(NOT_A_TOWN)]
+    if every and not names:
+        return []
     hit = []
     for t in towns:
         if t.get("name") in names or (t.get("districtRef") and t.get("districtRef") in names):
@@ -93,6 +111,24 @@ def blockers(report, audit, judgment):
                                                  "label": CHECKS.get(e.get("check"), e.get("check")),
                                                  "place": e.get("place"), "detail": (e.get("detail") or "")[:600]})
     return out
+
+
+def refusal_without_town(audit, judgment):
+    """What to say of a report rejected by the audit or the judge when no town of it is held back (nothing checked, an
+    error on a people or a limit): the refusal is said, never silent (the dev, 2026-10-11).
+
+    Args:
+        audit (dict): audit_lot.audit_report's result ({'status', 'errors'}).
+        judgment (dict | None): juge_sens.latest_judgment's result ({'status', 'errors'}).
+
+    Returns:
+        str | None: « audit REJECT, juge PASS — <checks> », or None when both passed.
+    """
+    results = [("audit", audit), ("juge", judgment or {})]
+    if not any(res.get("status") == "REJECT" for _, res in results):
+        return None
+    checks = sorted({e.get("check") for _, res in results for e in (res.get("errors") or [])})
+    return "%s — %s" % (", ".join("%s %s" % (k, res.get("status") or "?") for k, res in results), ", ".join(checks))
 
 
 def open_questions(town):

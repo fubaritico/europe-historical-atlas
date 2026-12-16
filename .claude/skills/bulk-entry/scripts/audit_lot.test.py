@@ -79,5 +79,94 @@ class Witnesses(unittest.TestCase):
             self.assertEqual(checks(path), ['quote_mismatch'])
 
 
+def peoples_report(tmp, peoples=None, limits=None, **extra):
+    """Write a source file and a report of a year before feudalism (peoples, limits); return its path and a witness."""
+    src = os.path.join(tmp, 'src.txt')
+    with open(src, 'w', encoding='utf-8') as f:
+        f.write("Budha-gupta's last known date is A.D. 495, but he died probably\nabout A.D. 500.")
+    w = {'work': 'Majumdar', 'where': 'p. 31', 'quote': "last known date is A.D. 495", 'file': src, 'date': '495'}
+    data = dict({'lot': 'L1', 'peoples': peoples if peoples is not None else [{'people': 'Gupta', 'witnesses': [w]}],
+                 'limits': limits if limits is not None else []}, **extra)
+    path = os.path.join(tmp, 'r.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f)
+    return path, w
+
+
+class PeoplesAndLimits(unittest.TestCase):
+    def test_a_people_whose_quotes_are_in_their_files_passes_and_is_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp)
+            res = audit_lot.audit_report(path)
+            self.assertEqual((res['status'], res['checkedCount']), ('PASS', 1))
+
+    def test_a_people_quote_absent_from_its_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp)
+            data = json.load(open(path))
+            data['peoples'][0]['witnesses'][0]['quote'] = 'Toramana held Eran in 500'
+            json.dump(data, open(path, 'w'))
+            self.assertEqual(checks(path), ['quote_mismatch'])
+
+    def test_a_limit_quote_is_checked_in_witnesses_and_in_the_single_witness_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp, peoples=[])
+            bad = dict(w, quote='the Indus divided the Huns')
+            data = json.load(open(path))
+            data['limits'] = [{'between': ['A', 'B'], 'feature': 'Indus', 'witnesses': [w], 'status': 'lu'},
+                              {'between': ['C', 'D'], 'limit': 'Oxus', 'witness': bad, 'status': 'lu'}]
+            json.dump(data, open(path, 'w'))
+            res = audit_lot.audit_report(path)
+            self.assertEqual([e['check'] for e in res['errors']], ['quote_mismatch'])
+            self.assertEqual(res['errors'][0]['place'], 'limite C et D')
+            self.assertEqual(res['checkedCount'], 2)
+
+    def test_a_people_without_witness_is_refused_unless_fragile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp, peoples=[{'people': 'Powys', 'witnesses': []}])
+            self.assertIn('people_without_witness', checks(path))
+            path, _ = peoples_report(tmp, peoples=[{'people': 'Vascons', 'witnesses': [], 'fragile': True}])
+            self.assertNotIn('people_without_witness', checks(path))
+
+    def test_a_limit_without_witness_is_refused_unless_still_to_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp, peoples=[], limits=[{'between': ['A', 'B'], 'feature': 'f', 'status': 'lu'}])
+            self.assertIn('limit_without_witness', checks(path))
+            path, _ = peoples_report(tmp, peoples=[], limits=[{'between': ['A', 'B'], 'feature': 'f', 'status': 'à lire'}])
+            self.assertNotIn('limit_without_witness', checks(path))
+
+
+class Places(unittest.TestCase):
+    def test_a_slash_in_a_name_never_reaches_a_place(self):
+        self.assertEqual(audit_lot.people_place('Francs / Alamans'), 'peuple Francs - Alamans')
+        self.assertEqual(audit_lot.limit_place(['Huns', 'Gupta / Vakataka']), 'limite Huns et Gupta - Vakataka')
+        self.assertEqual(audit_lot.limit_place(None), 'limite ?')
+
+
+class NothingChecked(unittest.TestCase):
+    def test_a_report_made_only_of_declared_gaps_checked_no_quotation_and_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp, peoples=[{'people': 'Vascons', 'witnesses': [], 'fragile': True}],
+                                     limits=[{'between': ['A', 'B'], 'feature': 'f', 'status': 'à lire'}])
+            res = audit_lot.audit_report(path)
+            self.assertEqual((res['status'], res['checkedCount']), ('REJECT', 0))
+            self.assertEqual([e['check'] for e in res['errors']], ['nothing_checked'])
+
+    def test_a_report_with_nothing_to_check_is_refused_and_names_what_it_did_not_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp, peoples=[], links=[{'vassal': 'x'}], notFound=[])
+            res = audit_lot.audit_report(path)
+            self.assertEqual((res['status'], res['checkedCount']), ('REJECT', 0))
+            self.assertEqual([e['check'] for e in res['errors']], ['nothing_checked'])
+            self.assertIn('links', res['errors'][0]['detail'])
+            self.assertNotIn('notFound', res['errors'][0]['detail'])
+
+    def test_an_empty_report_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'r.json')
+            json.dump({}, open(path, 'w'))
+            self.assertEqual(checks(path), ['nothing_checked'])
+
+
 if __name__ == '__main__':
     unittest.main()

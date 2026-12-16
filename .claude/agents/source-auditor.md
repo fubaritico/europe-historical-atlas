@@ -32,7 +32,11 @@ First run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-
    - Homage/tribute alone (`de_jure`) must go in `deJureSuzerain`, not as the effective `holdsOf` link. Every witness must match `YEAR`.
 6. **The meaning of every quotation (by script, claim by claim — never by your own reading of the whole report):**
    - Then run: `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/juge_sens.py juger <REPORT>`. It judges each claim alone (does the quotation say it, at `YEAR`, as a fact, as effective control?), then the report's calendar coherence, and writes `ROOT/audits/<NAME>-juge-c<N>.json` (one file per cycle, never overwritten).
-   - Exit 1: every error it lists (`semantic_unsupported`, `hypothetical_witness`, `partial_support_not_fragile`, `homage_not_control`, `date_mismatch`, `existence_after_year`, `calendar_conflict`) is a **REJECT**, copied with its `detail` (it says the remedy). Its warnings (`temoin_inutile`, `date_proche`, `partial_corroborated`…) go in the PASS message, never block.
+   - Exit 1: every error it lists (`semantic_unsupported`, `hypothetical_witness`, `partial_support_not_fragile`, `homage_not_control`, `date_mismatch`, `existence_after_year`, `calendar_conflict` — when a town is among its claims —, `nothing_judged`) is a **REJECT**, copied with its `detail` (it says the remedy). Its warnings (`temoin_inutile`, `date_proche`, `partial_corroborated`, `divergence_gardee` — two readings of a people or a limit
+     that disagree, kept on purpose: name both in the message…) go in the PASS message, never block.
+   - A report of a year before feudalism keeps its claims under `peoples` and `limits`: both scripts read them. `audit_lot.py`
+     refuses a people or a limit without any witness (`people_without_witness`, `limit_without_witness`) unless it declares
+     the gap (a fragile people, a limit « à lire »), and any report in which no quotation was checked (`nothing_checked`).
    - Exit 3 (`JUGE HORS SERVICE`): **stop**, as for the oracle — send `main` that line and end. Never judge the meaning yourself instead.
    - You may contest one verdict in your message to `main` (the quotation, why), never overrule it.
 

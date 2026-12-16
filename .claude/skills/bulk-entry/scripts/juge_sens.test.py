@@ -59,6 +59,40 @@ class Extraction(unittest.TestCase):
         self.assertEqual([i["id"] for i in c], ["D0.c0", "T0.w0", "T0.w1", "T0.ex"])
         self.assertEqual([i["type"] for i in c], ["lien", "detenteur", "detenteur", "existence"])
 
+    def test_peoples_and_limits_become_claims_one_per_witness(self):
+        w = {"quote": "q", "work": "W", "where": "p. 1"}
+        report = {"peoples": [{"people": "Gupta", "roi_500": "Budhagupta", "capitale": "à lire", "witnesses": [w, w]}],
+                  "limits": [{"between": ["Huns", "royaumes indiens"], "feature": "l'Indus", "witnesses": [w], "status": "contesté"},
+                             {"between": ["A", "B"], "limit": "Oxus", "witness": w, "status": "lu"}]}
+        c = J.extract_claims(report, 500)
+        self.assertEqual([i["id"] for i in c], ["P0.w0", "P0.w1", "L0.w0", "L1.w0"])
+        self.assertEqual([i["type"] for i in c], ["peuple", "peuple", "limite", "limite"])
+        self.assertIn("roi : Budhagupta", c[0]["affirmation"])
+        self.assertEqual(c[2]["affirmation"], "En 500, la limite entre Huns et royaumes indiens passe par l'Indus.")
+        self.assertEqual(c[2]["lieu"], "limite Huns et royaumes indiens")
+        self.assertIn("passe par Oxus", c[3]["affirmation"])
+        self.assertEqual([i["fragile"] for i in c], [False, False, True, False])
+
+    def test_a_fragile_people_is_judged_fragile(self):
+        c = J.extract_claims({"peoples": [{"people": "Vascons", "fragile": True, "witnesses": [{"quote": "q"}]}]}, 500)
+        self.assertTrue(c[0]["fragile"])
+
+
+class Year(unittest.TestCase):
+    def test_the_report_year_wins_then_the_environment_then_the_path(self):
+        path = "/x/find-sources/500/inde/travail/reports/L1.json"
+        self.assertEqual(J.report_year({"year": 1100}, path), 1100)
+        os.environ["YEAR"] = "1200"
+        try:
+            self.assertEqual(J.report_year({}, path), 1200)
+        finally:
+            del os.environ["YEAR"]
+        self.assertEqual(J.report_year({}, path), 500)
+
+    def test_no_year_anywhere_is_zero(self):
+        os.environ.pop("YEAR", None)
+        self.assertEqual(J.report_year({}, "/tmp/reports/L1.json"), 0)
+
 
 class Decide(unittest.TestCase):
     def test_a_conditional_alone_is_unsupported(self):
@@ -108,6 +142,15 @@ class Decide(unittest.TestCase):
         e, _ = checks([item(ctype="existence", claim=claim)], [verdict(soutien="non", date_lue="Ve siècle", date_ok="non", nature="existence")])
         self.assertEqual(e, ["semantic_unsupported"])
 
+    def test_a_limit_read_at_another_year_is_a_date_mismatch_unless_disputed(self):
+        lim = "En 500, la limite entre Huns / royaumes indiens passe par l'Indus."
+        self.assertEqual(checks([item(ctype="limite", claim=lim)], [verdict(date_lue="525-535", date_ok="non", nature="autre")])[0], ["date_mismatch"])
+        e, w = checks([item(ctype="limite", claim=lim, fragile=True)], [verdict(date_lue="525-535", date_ok="non", nature="autre")])
+        self.assertEqual((e, w), ([], ["date_far_fragile"]))
+
+    def test_a_people_is_never_refused_as_a_homage(self):
+        self.assertEqual(checks([item(ctype="peuple")], [verdict(nature="hommage")])[0], [])
+
     def test_a_missing_verdict_is_an_error_never_a_pass(self):
         self.assertEqual(checks([item()], [])[0], ["juge_sans_verdict"])
 
@@ -144,6 +187,47 @@ class Files(unittest.TestCase):
             with open(given, "w", encoding="utf-8") as f:
                 json.dump({"verdicts": [verdict("D0.c0")], "coherence": [{"ids": ["D0.c0"], "raison": "tué en 500"}]}, f)
             self.assertEqual([e["check"] for e in J.judge_report(rep, verdicts_file=given)["errors"]], ["calendar_conflict"])
+
+    def test_a_conflict_between_readings_of_peoples_is_a_kept_divergence_not_a_refusal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "reports"))
+            rep = os.path.join(tmp, "reports", "L1.json")
+            w = {"quote": "q", "work": "W", "where": "p. 1"}
+            with open(rep, "w", encoding="utf-8") as f:
+                json.dump({"year": 500, "peoples": [{"people": "Huns", "witnesses": [w, w]}],
+                           "towns": [{"name": "Eran", "holder": "Huns", "witnesses": [w]}]}, f)
+            given = os.path.join(tmp, "v.json")
+            with open(given, "w", encoding="utf-8") as f:
+                json.dump({"verdicts": [verdict("P0.w0"), verdict("P0.w1"), verdict("T0.w0")],
+                           "coherence": [{"ids": ["P0.w0", "P0.w1"], "raison": "Toramana mort en 502 ou en 515"},
+                                         {"ids": ["P0.w0", "T0.w0"], "raison": "Eran à deux maîtres"}]}, f)
+            res = J.judge_report(rep, verdicts_file=given)
+            self.assertEqual([e["check"] for e in res["errors"]], ["calendar_conflict"])
+            self.assertIn("Eran", res["errors"][0]["place"])
+            self.assertEqual([w["check"] for w in res["warnings"]], ["divergence_gardee"])
+
+    def test_a_report_with_nothing_to_judge_is_refused_and_its_year_comes_from_its_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rdir = os.path.join(tmp, "find-sources", "500", "z", "travail", "reports")
+            os.makedirs(rdir)
+            rep = os.path.join(rdir, "N1.json")
+            with open(rep, "w", encoding="utf-8") as f:
+                json.dump({"findings": [{"name": "Gepides"}]}, f)
+            given = os.path.join(tmp, "v.json")
+            with open(given, "w", encoding="utf-8") as f:
+                json.dump({"verdicts": [], "coherence": []}, f)
+            res = J.judge_report(rep, verdicts_file=given)
+            self.assertEqual((res["year"], res["status"], res["checkedCount"]), (500, "REJECT", 0))
+            self.assertEqual([e["check"] for e in res["errors"]], ["nothing_judged"])
+
+    def test_a_report_without_any_year_stops_the_judge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ.pop("YEAR", None)
+            rep = os.path.join(tmp, "L1.json")
+            with open(rep, "w", encoding="utf-8") as f:
+                json.dump({"towns": []}, f)
+            with self.assertRaises(ValueError):
+                J.judge_report(rep, verdicts_file=rep)
 
 
 if __name__ == "__main__":
