@@ -4,6 +4,12 @@ action (confirmer, corriger, vider, supprimer, créer), the holder and its title
 encyclopaedia never does. The historian's arbitrations (a reading the reports could not settle, decided from works he
 read) are applied from <zone>/resultats/arbitrages.json when it exists. Reads the base read-only.
 
+A report the audit or the judge rejects is no longer refused whole (the dev, 2026-12-15): its errors are tied to the
+towns they name (blocages.py), and those towns, with every town whose hunt left a question open, get the action
+« à décider » — nothing of them is entered, and the base's holder is never emptied on a question still open; the
+dev decides on its card in rapport.html, and his decision comes back through arbitrages.json. The other towns of the
+report go on. A report the judge never judged is still refused whole.
+
   python3 -I build_saisie.py <year> <zone>
 Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), says it in the journal.
 """
@@ -17,9 +23,11 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from audit_lot import audit_report
 from juge_sens import latest_judgment
+import blocages
 
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
-ARCH = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s' % (YEAR, ZONE))
+# ATLAS_ARCHIVE: another root than the disk's (the installer's trial in TMP, 2026-12-15); the disk's by default.
+ARCH = pathlib.Path('%s/workspaces/find-sources/%d/%s' % (__import__('os').environ.get('ATLAS_ARCHIVE') or '/Volumes/Acer/atlas-historien', YEAR, ZONE))
 T = ARCH / 'travail'
 WORKS = ('primary', 'scholarly', 'historian-atlas')
 db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
@@ -29,7 +37,7 @@ def say(message):
     """Print one dated line and append it to the research journal (copied from research_log.py)."""
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open(__import__('os').environ.get('ATLAS_JOURNAL') or ('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 
 
@@ -129,6 +137,9 @@ def merge(first, later):
     if t.get('existed1100') not in ('existed', 'not-yet') and later.get('existed1100') in ('existed', 'not-yet'):
         t['existed1100'], t['existence'] = later['existed1100'], later.get('existence')
     t['divergence'] = ' / '.join(d for d in (t.get('divergence'), later.get('divergence')) if d) or None
+    # what holds a town back is the latest research's: a later report that passes clears an earlier rejection
+    for key in ('_blocages', '_ouvertes', '_lu'):
+        t[key] = later.get(key) or []
     return t
 
 per, lot_of, district_map = {}, {}, {}
@@ -136,20 +147,23 @@ accepted = 0
 for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Path(p).stat().st_mtime):
     rep_path = pathlib.Path(rep)
     audit_res = audit_report(rep)
-    if audit_res["status"] != "PASS":
-        say('REFUSÉ (audit_lot.py REJECT) : %s (%d erreurs)' % (rep_path.name, len(audit_res["errors"])))
-        continue
-    # The judge of meaning (juge_sens.py, 2026-12-15): a report it did not judge, judged in an older version, or rejected,
-    # is refused — the quotations are word for word (audit_lot.py) AND say what the report makes them say.
+    # The judge of meaning (juge_sens.py, 2026-12-15): a report it did not judge, or judged in an older version, is
+    # refused whole — nothing in it was checked for meaning. A report it rejected goes on, town by town (blocages.py).
     jugement = latest_judgment(rep)
     if not jugement:
         say('REFUSÉ (pas jugé par juge_sens.py, ou jugé avant sa dernière modification) : %s' % rep_path.name)
         continue
-    if jugement["status"] != "PASS":
-        say('REFUSÉ (juge_sens.py REJECT) : %s (%d erreurs, %s)' % (rep_path.name, len(jugement["errors"]), pathlib.Path(jugement["path"]).name))
-        continue
     accepted += 1
     r = json.load(open(rep))
+    held = blocages.blockers(r, audit_res, jugement)
+    hunt = blocages.read_hunt(str(T), r.get('lot'))
+    if held:
+        say('ACCEPTÉ EN PARTIE : %s (audit %s, juge %s) — %d ville(s) à décider par le dev : %s' % (
+            rep_path.name, audit_res["status"], jugement["status"], len(held), ', '.join(sorted(held))))
+    for t in r.get('towns', []):
+        t['_blocages'] = held.get(t.get('name'), []) + blocages.partial_only(t)
+        t['_ouvertes'] = blocages.open_questions(t)
+        t['_lu'] = blocages.what_was_read(hunt, t.get('name')) if (t['_blocages'] or t['_ouvertes']) else []
     for d in r.get('districts', []):
         dname = d.get('district')
         if dname:
@@ -195,6 +209,7 @@ for q, t in per.items():
            'holder': holder, 'holderQid': hq, 'under': t.get('under'), 'chain': t.get('chain'),
            'holderBasis': t.get('holderBasis'), 'fragile': a.get('fragile', t.get('fragile')),
            'divergence': a.get('divergence', t.get('divergence')), 'baseHolder': b.get('label'),
+           'baseHolderName': b.get('holderName'), 'baseHolderQid': b.get('holderQid'),
            'lines': lines, 'why': a.get('why'),
            'topPolityQid': t.get('topPolityQid') if holder else None,
            'cmsChain': cms_chain(b.get('titleId')),
@@ -203,6 +218,8 @@ for q, t in per.items():
            'lon': (lot or {}).get('lon'), 'lat': (lot or {}).get('lat')}
     if a.get('action'):
         rec['action'] = a['action']
+    elif t.get('_blocages') or t.get('_ouvertes'):
+        rec['action'] = 'à décider'
     elif sheet is None:
         rec['action'] = 'créer' if existed == 'existed' else 'ignorer'
     elif existed == 'not-yet':
@@ -220,26 +237,41 @@ for q, t in per.items():
         rec['titles'] = found or 'à créer'
     if holder and not [l for l in lines if l['subject'] == 'holder']:
         rec['problem'] = 'détenteur sans ligne de livre'
+    if rec['action'] == 'à décider':
+        # nothing of it is entered: what the books said, what holds it back, what is still open, what was read
+        rec['blocages'], rec['ouvertes'], rec['lu'] = t.get('_blocages') or [], t.get('_ouvertes') or [], t.get('_lu') or []
     out.append(rec)
 
-(ARCH / 'resultats/saisie.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
+new = json.dumps(out, ensure_ascii=False, indent=1)
+old_path = ARCH / 'resultats/saisie.json'
+if old_path.exists() and old_path.read_text(encoding='utf-8') != new:
+    # the previous deliverable is kept, never overwritten unseen (2026-12-15: a zone's saisie of 13/12 would have gone)
+    keep = ARCH / ('resultats/saisie-avant-%s.json' % datetime.datetime.now().strftime('%Y-%m-%d-%H%M'))
+    keep.write_text(old_path.read_text(encoding='utf-8'), encoding='utf-8')
+    say('saisie précédente gardée : %s' % keep.name)
+old_path.write_text(new, encoding='utf-8')
 count = {}
 for rec in out:
     count[rec['action']] = count.get(rec['action'], 0) + 1
 md = ['# Saisie de %s, %d — ce que les livres disent, fiche par fiche' % (ZONE, YEAR), '',
       'Fait le %s à partir des rapports vérifiés. Actions : %s.' % (datetime.date.today().isoformat(),
                                                                     ', '.join('%s %d' % kv for kv in sorted(count.items()))), '']
-for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'créer', 'confirmer'):
+for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'créer', 'confirmer', 'à décider'):
     rows = [x for x in out if x['action'] == action]
     if not rows:
         continue
     md += ['## %s (%d)' % (action.capitalize(), len(rows)), '']
+    if action == 'à décider':
+        md += ['Rien de ces fiches n\'est saisi : une erreur de l\'audit ou du juge, ou une question restée ouverte, les '
+               'retient. Le dev décide sur leur carte dans `rapport.html` ; sa décision revient par `arbitrages.json`.', '']
     for x in rows:
         works = sorted({l['work'].split(',')[0] for l in x['lines'] if l['subject'] == 'holder' and l.get('work')})
         md.append('- **%s** — %s%s%s%s' % (
             x['name'], x['holder'] or 'aucun détenteur prouvé',
             ' (avant : %s)' % x['baseHolder'] if x['baseHolder'] and action in ('corriger', 'vider') else '',
-            ' — %s' % ', '.join(works) if works else '', ' — fragile' if x.get('fragile') else ''))
+            ' — %s' % ', '.join(works) if works else '', ' — fragile' if x.get('fragile') else '')
+            + (' — retenue : %s' % '; '.join(sorted({b['label'] for b in x.get('blocages') or []} | {'question ouverte (%s)' % o['label'] for o in x.get('ouvertes') or []}))
+               if action == 'à décider' else ''))
     md.append('')
 problems = [x for x in out if x.get('problem')]
 if problems:
