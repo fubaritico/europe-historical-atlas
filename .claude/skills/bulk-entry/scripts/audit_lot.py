@@ -3,8 +3,11 @@
 0 = PASS, 1 = REJECT. Checks: every quotation is found verbatim in its file; chain links rest on a work
 (primary, scholarly, historian-atlas), never on an encyclopaedia; every chain reaches a sovereign; every
 holder's top polity (topPolityQid) agrees with the cartotheque macro-frame (expectedMacroQid, from
-cadre.tsv) or the town carries borderConflict with two scholarly witnesses. Writes nothing. Imported by
-build_saisie.py and rapport_html.py.
+cadre.tsv) or the town carries borderConflict with two scholarly witnesses. The reports of a year before feudalism
+(/peoples-and-territories) keep their witnesses under 'peoples' and 'limits': every quotation of those is checked the
+same way, and each people or limit must have one. A report in which nothing was checked is refused, never passed
+(2026-12-16: the lots of India 500 had passed with checkedCount 0). Writes nothing. Imported by build_saisie.py,
+rapport_html.py and chasse.py.
 """
 import json
 import os
@@ -12,6 +15,38 @@ import re
 import sys
 
 SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
+
+# The lists this audit reads. Any other non-empty list of a report (links, lords, territories, findings…) is named in
+# the refusal of a report where nothing was checked, so the reader knows what was left unread.
+READ_KEYS = ("districts", "towns", "peoples", "limits")
+# The status of a limit nobody has read yet: it claims nothing, so it needs no witness.
+OPEN_LIMIT = "à lire"
+# The prefixes of a people's and a limit's place in an error (people_place, limit_place): blocages.py reads them to
+# know that such an error concerns no town.
+PEOPLE_PREFIX = "peuple "
+LIMIT_PREFIX = "limite "
+
+def people_place(name) -> str:
+    """The place of a people in an error or a claim, shared by audit_lot.py, juge_sens.py and blocages.py.
+
+    Args:
+        name (str | None): the people's name.
+
+    Returns:
+        str: « peuple <name> »; a « / » in the name becomes « - », because blocages.py splits a place on « / ».
+    """
+    return PEOPLE_PREFIX + (name or "?").replace(" / ", " - ")
+
+def limit_place(between) -> str:
+    """The place of a limit between territories in an error or a claim, shared like people_place.
+
+    Args:
+        between (list[str] | None): the territories on each side.
+
+    Returns:
+        str: « limite <A> et <B> », never a « / » (blocages.py splits a place on it).
+    """
+    return LIMIT_PREFIX + " et ".join((side or "?").replace(" / ", " - ") for side in (between or ["?"]))
 
 def norm(text: str) -> str:
     """Normalise whitespace so a quotation can be compared with its source file.
@@ -48,6 +83,56 @@ def check_witness(w: dict, label: str, errors: list):
     if norm(quote) not in content:
         errors.append({"place": label, "check": "quote_mismatch", "detail": f"Quote not found verbatim in {fpath}"})
 
+def limit_witnesses(limit: dict) -> list:
+    """The witnesses of one limit between territories: its 'witnesses' list, or the single 'witness' some reports write.
+
+    Args:
+        limit (dict): a limit of a report ('between', 'feature', 'witnesses' or 'witness').
+
+    Returns:
+        list[dict]: the witnesses, empty when the limit has none.
+    """
+    found = list(limit.get("witnesses") or [])
+    if isinstance(limit.get("witness"), dict):
+        found.append(limit["witness"])
+    return found
+
+def audit_peoples_and_limits(data: dict, errors: list) -> int:
+    """Check the 'peoples' and 'limits' of a report of a year before feudalism (/peoples-and-territories).
+
+    Every quotation is checked by check_witness. A people or a limit without any witness is refused (people_without_witness,
+    limit_without_witness) unless it declares the gap itself: a people marked fragile, a limit whose status is « à lire »
+    (nothing read yet, nothing claimed). Kinds are not checked: these reports do not always declare one.
+
+    Args:
+        data (dict): the report.
+        errors (list): the error list, appended to in place.
+
+    Returns:
+        int: the number of peoples and limits that carry at least one witness: a declared gap (fragile people,
+        limit « à lire ») is let through but never counted, so a report made only of gaps is still nothing_checked.
+    """
+    peoples = data.get("peoples") or []
+    limits = data.get("limits") or []
+    checked = 0
+    for p in peoples:
+        name = people_place(p.get("people"))
+        witnesses = p.get("witnesses") or []
+        checked += 1 if witnesses else 0
+        if not witnesses and not p.get("fragile"):
+            errors.append({"place": name, "check": "people_without_witness", "detail": "People given without any witness: a witness, or fragile: true with what was searched in the note."})
+        for w in witnesses:
+            check_witness(w, name, errors)
+    for l in limits:
+        name = limit_place(l.get("between"))
+        witnesses = limit_witnesses(l)
+        checked += 1 if witnesses else 0
+        if not witnesses and l.get("status") != OPEN_LIMIT:
+            errors.append({"place": name, "check": "limit_without_witness", "detail": "Limit given without any witness: a witness, or status « à lire »."})
+        for w in witnesses:
+            check_witness(w, name, errors)
+    return checked
+
 def chain_top_status(chain: list):
     """Read the status of a chain's top link.
 
@@ -62,13 +147,14 @@ def chain_top_status(chain: list):
 def audit_report(report_path: str) -> dict:
     """Audit one researcher's or reader's report against the saved texts and the macro-frame.
 
-    Checks every witness of districts and towns, that a chain reaches a sovereign and its top polity is set (topPolityQid), that towns carry expectedMacroQid, that a holder is not asserted on an encyclopaedia alone, and that a top polity differing from the macro-frame carries borderConflict with two scholarly witnesses. Writes nothing.
+    Checks every witness of districts, towns, peoples and limits, that a chain reaches a sovereign and its top polity is set (topPolityQid), that towns carry expectedMacroQid, that a holder is not asserted on an encyclopaedia alone, and that a top polity differing from the macro-frame carries borderConflict with two scholarly witnesses. Writes nothing.
 
     Args:
-        report_path (str): path of the report JSON ('districts' and 'towns').
+        report_path (str): path of the report JSON ('districts', 'towns', 'peoples', 'limits').
 
     Returns:
-        dict: {'report': file name, 'status': 'PASS' or 'REJECT', 'checkedCount': int, 'errors': [{'place', 'check', 'detail'}]}.
+        dict: {'report': file name, 'status': 'PASS' or 'REJECT', 'checkedCount': int (districts, towns, and the
+        peoples and limits that carry a witness), 'errors': [{'place', 'check', 'detail'}]}; a report with nothing to check is REJECT (nothing_checked).
     """
     with open(report_path, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -137,10 +223,17 @@ def audit_report(report_path: str) -> dict:
                     "detail": f"Top polity QID '{top_qid}' contradicts macro-frame '{macro_qid}' without borderConflict + 2 scholarly witnesses."
                 })
 
+    checked = len(districts) + len(towns) + audit_peoples_and_limits(data, errors)
+    if not checked:
+        unread = sorted(k for k, v in data.items() if k not in READ_KEYS and isinstance(v, list) and v)
+        errors.append({"place": os.path.basename(report_path), "check": "nothing_checked",
+                       "detail": "No district, town, people or limit in this report: nothing was checked%s." % (
+                           " (lists not read by this audit: %s)" % ", ".join(unread) if unread else "")})
+
     return {
         "report": os.path.basename(report_path),
         "status": "PASS" if not errors else "REJECT",
-        "checkedCount": len(districts) + len(towns),
+        "checkedCount": checked,
         "errors": errors,
     }
 

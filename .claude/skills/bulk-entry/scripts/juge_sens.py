@@ -7,14 +7,17 @@ no claim is judged in the shadow of a long report (the auditor had passed, on 20
 the proof that Basel was Alamannic, and the council of Agde, regnal year 22 of Alaric II, i.e. 506, as a proof for 500).
 
 Three passes, in order:
-  1. extraction: every claim of a report (a chain link, a district or town holder witness, an existence) becomes one
+  1. extraction: every claim of a report (a chain link, a district or town holder witness, an existence, and for a year
+     before feudalism a people's royalty, king, capital and suzerain, or a limit between territories) becomes one
      item: the claim in a sentence, the year, the quotation, the work, its declared kind;
   2. flags by script (no model): hedging words, years read in the quotation far from the year, a « where » with no
      page, an old work declared scholarly — warnings handed to the judge, never a verdict alone;
   3. the judge (a model, through `claude -p`, Sonnet by default): per claim, support (oui / partiel / non), the date
      the quotation speaks of, hypothetical or not, the nature of the bond (contrôle / hommage / alliance / existence /
      autre); then one pass of coherence over the whole report (two claims that cannot both be true at the year).
-The verdicts become errors and warnings by fixed rules (`decide`), never by the model.
+The verdicts become errors and warnings by fixed rules (`decide`), never by the model. A calendar conflict is an error,
+except between claims of peoples and limits, where two readings that disagree are kept: a warning (divergence_gardee). The year is the report's « year »,
+else YEAR, else the year folder of its path (find-sources/<year>/).
 
 Usage:
   python3 -I juge_sens.py extraire <report.json>                      the claims and their flags, as JSON
@@ -34,6 +37,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_lot import LIMIT_PREFIX, OPEN_LIMIT, limit_place, limit_witnesses, people_place  # noqa: E402
+
 SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
 
 # Hedging words of the languages the reports quote. A warning for the judge, never a verdict alone: « wohl » or
@@ -48,6 +54,11 @@ HEDGES = [
 HEDGE_RE = re.compile(r"(?<![\w])(" + "|".join(HEDGES) + r")(?![\w])", re.IGNORECASE)
 # A German sentence opening on its verb (« Befanden sich … , so … ») is a conditional; so is an « if / wenn / si … ».
 CONDITIONAL_RE = re.compile(r"^\W*(befand|befanden|war|waren|hatte|hatten|ist|sind)\b|\b(wenn|falls|if|si)\b", re.IGNORECASE)
+PATH_YEAR_RE = re.compile(r"[/\\]find-sources[/\\](\d{3,4})[/\\]")
+# The claims whose contradictions are a divergence kept, never a refusal: those of peoples and limits.
+DIVERGENCE_TYPES = {"peuple", "limite"}
+# A limit whose status says it is disputed or not read yet is judged as fragile.
+FRAGILE_LIMIT = {"contesté", OPEN_LIMIT}
 YEAR_RE = re.compile(r"(?<![\d.,])([1-9]\d{2,3})(?![\d])")
 PUBLISHED_RE = re.compile(r"\b(1[5-8]\d\d)\b")
 
@@ -143,15 +154,51 @@ def flags_for(quote, work, kind, where, year):
     return flags
 
 
+def report_year(report, report_path):
+    """The year a report is judged at.
+
+    Args:
+        report (dict): the report.
+        report_path (str): its path.
+
+    Returns:
+        int: the report's « year », else the YEAR environment variable, else the year folder of the path
+        (find-sources/<year>/); 0 when none of the three gives one.
+    """
+    if report.get("year"):
+        return int(report["year"])
+    if os.environ.get("YEAR"):
+        return int(os.environ["YEAR"])
+    m = PATH_YEAR_RE.search(os.path.abspath(report_path))
+    return int(m.group(1)) if m else 0
+
+
+def people_claim(p, year):
+    """The sentence a witness of a people is judged against: everything the report says of the people at the year.
+
+    Args:
+        p (dict): a people of the report ('people', 'royaute', 'roi_500', 'capitale', 'suzerain_effectif', 'de_jure').
+        year (int): the year.
+
+    Returns:
+        str: the claim; a witness supports it when its quotation affirms at least one of the points.
+    """
+    parts = [("royauté", p.get("royaute")), ("roi", p.get("roi_500")), ("capitale", p.get("capitale")),
+             ("suzerain de fait", p.get("suzerain_effectif")), ("suzerain de droit", p.get("de_jure"))]
+    said = " ; ".join("%s : %s" % (k, v) for k, v in parts if v)
+    return "En %d, le peuple « %s » existe%s. La citation doit affirmer au moins l'un de ces points." % (
+        year, p.get("people") or "?", (" — " + said) if said else "")
+
+
 def extract_claims(report, year):
     """Every claim of a report, one item each.
 
     Args:
-        report (dict): a researcher's or reader's report ('districts', 'towns').
+        report (dict): a researcher's or reader's report ('districts', 'towns', 'peoples', 'limits').
         year (int): the year of the research.
 
     Returns:
-        list[dict]: items {'id', 'type' (lien | detenteur | existence), 'affirmation', 'citation', 'oeuvre', 'kind',
+        list[dict]: items {'id', 'type' (lien | detenteur | existence | peuple | limite), 'affirmation', 'citation', 'oeuvre', 'kind',
         'ou', 'drapeaux', 'fragile', 'lieu'}.
     """
     items = []
@@ -195,6 +242,19 @@ def extract_claims(report, year):
             state = t.get("existedAtYear")
             claim = ("En %d, %s n'existe pas encore." % (year, name)) if state == "not-yet" else ("%s existe en %d (ou avant, sans disparition connue)." % (name, year))
             add("T%d.ex" % i, "existence", claim, ex, fragile, name)
+
+    for i, p in enumerate(report.get("peoples") or []):
+        name = people_place(p.get("people"))
+        claim = people_claim(p, year)
+        for j, w in enumerate(p.get("witnesses") or []):
+            add("P%d.w%d" % (i, j), "peuple", claim, w, p.get("fragile"), name)
+
+    for i, l in enumerate(report.get("limits") or []):
+        place = limit_place(l.get("between"))
+        claim = "En %d, la limite entre %s passe par %s." % (year, place[len(LIMIT_PREFIX):], l.get("feature") or l.get("limit") or "?")
+        fragile = l.get("fragile") or l.get("status") in FRAGILE_LIMIT
+        for j, w in enumerate(limit_witnesses(l)):
+            add("L%d.w%d" % (i, j), "limite", claim, w, fragile, place)
     return items
 
 
@@ -229,7 +289,7 @@ def decide(group, by_id, year):
         witnesses from two different works corroborate it (then a warning);
       - every supporting witness is hypothetical and the claim is not fragile → error hypothetical_witness;
       - a chain link whose supporting witnesses are all a homage or an alliance → error homage_not_control;
-      - a holder or a link whose supporting witnesses all speak of another year (« non ») → error date_mismatch,
+      - a holder, a link, a people or a limit whose supporting witnesses all speak of another year (« non ») → error date_mismatch,
         a warning when fragile; all undated → warning date_absent;
       - an existence attested only more than 15 years after the year → error (less: a warning); only long before,
         or undated → warning;
@@ -281,7 +341,7 @@ def decide(group, by_id, year):
         err("homage_not_control", "Le lien est un %s, pas un contrôle de fait : il va dans deJureSuzerain, et la chaîne s'arrête plus bas." % support[0][1].get("nature"))
     dates = [v.get("date_ok") for _, v in support]
     read = ", ".join(str(v.get("date_lue")) for _, v in support if v.get("date_lue"))
-    if first["type"] in {"lien", "detenteur"}:
+    if first["type"] in {"lien", "detenteur", "peuple", "limite"}:
         if dates and all(d == "non" for d in dates):
             if fragile:
                 warn("date_far_fragile", "Les citations parlent de %s, pas de %d ; marqué fragile." % (read, year), place)
@@ -458,9 +518,9 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
     """
     with open(report_path, encoding="utf-8") as f:
         report = json.load(f)
-    year = int(report.get("year") or os.environ.get("YEAR") or 0)
+    year = report_year(report, report_path)
     if not year:
-        raise ValueError("le rapport ne donne pas son année (clé « year ») et YEAR n'est pas posé")
+        raise ValueError("le rapport ne donne pas son année (clé « year »), YEAR n'est pas posé et son chemin n'a pas de dossier find-sources/<année>/")
     items = extract_claims(report, year)
     conflicts = []
     if verdicts_file:
@@ -482,9 +542,19 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
         e, w = decide(group, by_id, year)
         errors += e
         warnings += w
+    if not items:
+        errors.append({"place": os.path.basename(report_path), "check": "nothing_judged",
+                       "detail": "Aucune affirmation à juger (ni district, ville, peuple ou limite avec une citation) : rien n'a été jugé."})
     places = {it["id"]: it["lieu"] for it in items}
+    types = {it["id"]: it["type"] for it in items}
     for c in conflicts:
         ids = c.get("ids") or []
+        if ids and all(types.get(i) in DIVERGENCE_TYPES for i in ids):
+            # Two readings of a people or a limit that disagree are kept on purpose (the dev, 2026-12-16: « la contradiction
+            # est signalée, mais elle ne provoque pas de refus »): a warning, never an error.
+            warnings.append({"place": " / ".join("%s [%s]" % (places.get(i, "?"), i) for i in ids), "check": "divergence_gardee",
+                             "detail": "Deux lectures ne tiennent pas ensemble en %d : %s Gardées toutes les deux, la divergence est signalée." % (year, c.get("raison") or "")})
+            continue
         errors.append({"place": " / ".join("%s [%s]" % (places.get(i, "?"), i) for i in ids), "check": "calendar_conflict",
                        "detail": "Deux affirmations du rapport ne tiennent pas ensemble en %d : %s La carte montre celui qui tient la plus longue partie de l'année ; l'autre devient une divergence datée." % (year, c.get("raison") or "")})
     res = {"report": os.path.basename(report_path), "year": year, "juge": judge, "status": "PASS" if not errors else "REJECT",
@@ -542,7 +612,7 @@ def main(argv):
     if cmd == "extraire":
         with open(report_path, encoding="utf-8") as f:
             report = json.load(f)
-        year = int(report.get("year") or os.environ.get("YEAR") or 0)
+        year = report_year(report, report_path)
         print(json.dumps(extract_claims(report, year), ensure_ascii=False, indent=1))
         return 0
     opts = {"--modele": "sonnet", "--lot": "8", "--verdicts": None}

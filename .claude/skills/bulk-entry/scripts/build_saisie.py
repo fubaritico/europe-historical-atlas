@@ -160,6 +160,10 @@ for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Pa
     if held:
         say('ACCEPTÉ EN PARTIE : %s (audit %s, juge %s) — %d ville(s) à décider par le dev : %s' % (
             rep_path.name, audit_res["status"], jugement["status"], len(held), ', '.join(sorted(held))))
+    else:
+        note = blocages.refusal_without_town(audit_res, jugement)
+        if note:
+            say('ACCEPTÉ, REFUS SANS VILLE : %s — %s' % (rep_path.name, note))
     for t in r.get('towns', []):
         t['_blocages'] = held.get(t.get('name'), []) + blocages.partial_only(t)
         t['_ouvertes'] = blocages.open_questions(t)

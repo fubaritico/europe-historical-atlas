@@ -25,6 +25,24 @@ class Errors(unittest.TestCase):
         self.assertEqual(sorted(hit), ["Carpentras", "Valence"])
         self.assertEqual(B.towns_of_error({"place": "Carpentras [T5.w0] / Die [T4.w0]"}, TOWNS), ["Carpentras", "Die"])
 
+    def test_an_error_on_a_people_or_a_limit_holds_back_no_town(self):
+        self.assertEqual(B.towns_of_error({"place": "limite Huns et royaumes indiens [L0.w0]"}, TOWNS), [])
+        self.assertEqual(B.towns_of_error({"place": "peuple Gupta"}, TOWNS), [])
+
+    def test_the_audits_own_places_of_peoples_and_limits_hold_back_no_town(self):
+        import audit_lot
+        for place in (audit_lot.people_place("Francs / Alamans"), audit_lot.limit_place(["Burgondes", "Wisigoths / Ostrogoths"])):
+            self.assertEqual(B.towns_of_error({"place": place + " [P0.w0]"}, TOWNS), [], place)
+
+    def test_a_refusal_that_holds_back_no_town_is_said_never_silent(self):
+        audit = {"status": "REJECT", "errors": [{"check": "people_without_witness", "place": "peuple Powys"}]}
+        self.assertEqual(B.refusal_without_town(audit, {"status": "PASS", "errors": []}),
+                         "audit REJECT, juge PASS — people_without_witness")
+        self.assertIsNone(B.refusal_without_town({"status": "PASS", "errors": []}, {"status": "PASS", "errors": []}))
+
+    def test_a_conflict_between_a_people_and_a_town_holds_back_the_town(self):
+        self.assertEqual(B.towns_of_error({"place": "peuple Burgondes [P0.w0] / Valence [T2.w0]"}, TOWNS), ["Valence"])
+
     def test_an_error_placed_nowhere_holds_back_every_town_never_none(self):
         self.assertEqual(len(B.towns_of_error({"place": "le rapport"}, TOWNS)), 4)
 
