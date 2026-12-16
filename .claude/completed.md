@@ -2,23 +2,23 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-15 (16 h 39 → 18 h 39) — europe-map-bf, codeur : les plaques de près corrigées et en ligne, l'adresse par année, la fenêtre avec OK
+### 2026-12-15 (18 h 42 → 21 h 32) et 16/12 (14 h 59 → 15 h 34) — europe-map-bf, codeur : le terrain et la côte cuits à la construction, les bandes des vassaux rendues
 
-Le dev présent. Plage de 2 h, dans le chantier des performances (ATLAS-635, ATLAS-598, ATLAS-618).
+Le dev à distance, puis présent pour un test, puis de nouveau à distance ; deux plages, la seconde de 35 min.
 
-- **`41fcb700`** (poussé, CI verte, **en ligne**, vu par lui sur le site construit) : chaque tuile à l'étage que sa distance demande, un pixel de tuile au plus par pixel d'écran, 80 au plus — une vue inclinée en demandait 240 pour 40 places. `ef3bb294`, `6aea693b`, `3c0d1bf2` poussés avec.
-- **`32437860`** : « Générer la texture » — le ménage des `.part` descend dans les dossiers des tuiles, les messages disent ce qui reste, le focus sur l'échec ; son scénario écrit dans `s19`.
-- **`e8920951`, `405f71e2`** : `/atlas/1200` ouvre 1200 ; sans année, la plus ancienne (sa décision) ; une année sans carte, la plus proche, la plus ancienne à égalité, dite dans **`MessageDialog`** (cadre « Sceau », OK — sa décision) ; les fichiers de l'année démarrent avec le relief ; `_redirects` en ligne. **Pas de vue dans l'adresse** (sa décision) : le partage est **ATLAS-734**.
-- **Mes fautes** : revenu vers lui avec une table de revue et des « je commite ? » au lieu de finir ; **repris le travail après qu'il a appuyé sur ‹échap›** ; un `?vue=` écrit sans qu'il l'ait voulu.
+- **Testé sur le site construit** : l'adresse `/atlas/<année>` et la fenêtre avec OK fonctionnent ; ces trois commits ne gagnent rien en vitesse (dit franchement quand il l'a demandé).
+- **`b121a713`** (ATLAS-598) : le terrain nu cuit une fois à la construction, une image de 645 Ko ; l'étape « texture » 8–60 s → 2 ms. **`50bc0cb9`** (ATLAS-430, part de l'atlas) : la côte tracée à la construction, 255 Ko, exacte, lue en 10 ms ; l'étape « scène » 2,6–4,8 s → 0,6–1,5 s ; le worker la trace sur le serveur de dev. Revus, mesurés ; **non poussés**.
+- **`51e5dd45`** (ATLAS-735, vu par lui à 20 h 29) : les bandes des vassaux perdues depuis les tuiles (groupées par couleur ; 241 pays pour 89 couleurs en 1100) rendues par suzerain affiché, et les tuiles proches jamais plus grossières que le niveau affiché ; vu revenu en 1100 ; `.baked/` recuit de 500 à 1400.
+- **Mes fautes** : retiré deux fichiers du site construit pour un essai sans le lui dire, au moment où il lançait son test (il a dû m'arrêter) ; d'abord accusé mon commit d'hier pour les bandes, avant de mesurer ; `--open false` lu par Vite comme une adresse (un onglet ouvert chez lui) ; deux `cd`.
 
-### 2026-12-15 (9 h 55 → 16 h 36) — europe-map-bf, codeur : les outils des historiens, le changement de date allégé, le ménage des tuiles — un défaut de près vu par le dev, rien poussé
+### 2026-12-15 (10 h 17 → 21 h 32, une plage partagée avec le codeur bf) — europe-map-22, historien : le flux de correction mis à l'essai, les peuples de 500 dans le CMS, l'Inde et l'Asie centrale lues
 
-Le dev présent, puis à distance une à deux heures. Plage de 6 h 41. Détail sur ATLAS-635, ATLAS-394 et REPO-733.
+Le dev présent, puis à distance (« tu sais ce que tu as à faire »). Tout est sur **REPO-733** (créé ce jour, commentaires 1 à 7).
 
-- **`cfa5ac14`** (poussé, rattaché à REPO-733 par un commentaire) : `ajouter_commons.py` n'écrit plus un fichier vide sur un 429 ; `verify_batch.py` passe sur les événements ; `cms:batch` refuse un `meta.path` relatif (`batch/sourceAddress.ts`, ma décision, le dev à distance).
-- **`ef3bb294`** : les sommets des tribus partagés (1400 : 2,07 M → 350 551), `year.ready.bin` version 6 (3,3 → 1,9 Mo) ; la médiane des noms par sélection (`core/utils/median`). 1400 sans rien de prêt 1,56 s en ligne → 0,62 s sur une construction locale.
-- **`6aea693b`** : le code des triangles des pays retiré (84 fichiers, −5 952 lignes, `BAKE_VERSION` 2) ; **`3c0d1bf2`** : « Failed to fetch » dit « n'ont pas pu être chargées » (ATLAS-394). Les trois **non poussés**.
-- **KO vu par le dev à 16 h 30** : de près, les tuiles fines ne couvrent pas toute la vue (l'étage grossier par plaques, différentes à chaque fois) — d'avant aujourd'hui, de l'étape 2 ; piste lue dans le code, non mesurée (`known-issues/atlas.md`).
-- **Mes fautes** : arrêté mon serveur du port 4790 sous sa page (il a cru à un défaut de 1300) ; comparé les images à la vue d'ensemble seulement ; proposé de pousser avant qu'il ait vu ; deux `cd` ; deux variables non découpées par zsh (un commit incomplet, complété).
+- **REPO-733** : l'initiative du flux de recherche tracée — le problème, l'intention, chaque retour de Claude Desktop en commentaire ; six commits renommés `[REPO-733]` et poussés en force (le dev a levé puis remis les règles « main protected » et « Copilot PR Review »).
+- **Le flux de correction** (`bilan_base.py`, `chasse_zone.py`, questions par faiblesse) demandé à Claude Desktop, vérifié, commité (`758819d7`). **La première vraie passe de `chasse.py`** (G2-burgondes, 500) : 900 passages lus, 15 réponses pleines et datées ; Carpentras lu à l'envers (Hartmann, « seitdem ») — **burgonde en 500**. Ses choix dans `rapport.html` appliqués (`arbitrages.json`), rien encore saisi pour la Gaule.
+- **Dans le CMS** : **146 territoires des peuples de 500** (n° 1898-2042, vérifiés) et 24 cartes en sources « Carte » ; export commité **`d0bcd26c`** (non poussé). **Quatre lots lus** (Inde du Nord, Inde du Sud et Ceylan, Asie centrale, Nubie-Arabie), 213 citations retrouvées mot pour mot ; 9 ouvrages et la planche III.D.1 de Schwartzberg rangés ; deux zones d'Asie ajoutées à la cartothèque.
+- **CARTO-736** (dicté par le dev, À faire) : importer au choix, dans le Cartographe, les pays contribués dans le CMS.
+- **Mes fautes** : une demande à Claude Desktop toute négative, sans ce qui marchait ; un prix en dollars avancé comme une limite (abonnement Max) ; une seule carte citée pour douter de l'Inde, sans vérifier 1100-1400 ; l'image du ciel d'abord comprise à l'envers ; un `cd`.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
