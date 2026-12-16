@@ -9,6 +9,37 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 16/12, 16 h 30 — EUROPE-MAP-4D : SES DÉCISIONS DU JOUR
+
+- **Nothing of a map is pushed until the map is drawn in the Cartographer.** The dev may draw 500 himself (it is not
+  large). **The 500 export (`d0bcd26c`) is committed and pushed after CARTO-736**: he will use that ticket to import the
+  peoples I entered.
+- **More maps is better**: the zones `asie-du-sud` and `asie-centrale` of the cartothèque need no confirmation.
+- **The order**: the zones' research (the four Inde–Asie centrale lots, the frame of 500, the Gaule), then the citations
+  of 13–14/12 re-checked by `juge_sens.py`.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 15/12, 21 h 35 — EUROPE-MAP-22 : POINT DE REPRISE — LES PEUPLES DE 500 DANS LE CMS, L'INDE ET L'ASIE CENTRALE LUES
+
+**Le ticket de tout ce chantier : REPO-733** (le flux de recherche, ses retours de Claude Desktop, la passe G2, les manques
+d'outils — commentaires 1 à 7). **Sa méthode, dite par Claude Desktop** : G2-burgondes est le lot témoin, une correction à la
+fois, G2 relancé et comparé ville par ville ; **pas de 500 entier tant que G2 n'est pas propre**. Ce qu'il a déjà en cours (à ne
+pas remonter) : les pages imprimées, la phrase datée d'une autre année lue comme raisonnement, les partielles dans `climb()`,
+les tours à vide, le roi rendu au lieu du royaume (décision du dev à venir).
+
+**Fait le 15/12** : 146 territoires de peuples de 500 dans le CMS (n° 1898-2042 ; les fichiers dans
+`workspaces/enter-in-cms/territoires-500-2026-12-15/`) ; export **`d0bcd26c` commité, non poussé**. `500/peuples.tsv` : 146
+peuples ; `plan-de-dessin.md` et `peuples.md` régénérés. La zone **`500/inde-asie-centrale/`** : `fiche.md` (le plan), quatre
+rapports `travail/reports/L1…L4` (contrôlés à la main : 213 citations retrouvées mot pour mot), `travail/a-lire.jsonl`.
+**La Gaule 500** : les choix du dev appliqués (`gaule/resultats/arbitrages.json`, Carpentras burgonde) — **rien saisi** ;
+restent Belley, Bâle, Saint-Malo (« chercher encore »).
+
+**La suite** : (1) les cases « à lire » des quatre lots (rois pallava, ruanruan, hephtalite ; capitales ; **les limites**) et
+les ouvrages de `a-lire.jsonl` (Schwartzberg en texte, Bakker, Rezakhani, Sastri, Munro-Hay) ; (2) le cadre de 500 complété
+(Alamans, Sassanides, Anglo-Saxons, et l'Asie) ; (3) **le Cartographe** quand le dev le dira (CARTO-736 « Importer des pays »,
+au codeur) ; (4) saisir la Gaule quand G2 sera propre. **À savoir** : `audit_lot.py` et `juge_sens.py` ne lisent pas les
+rapports de peuples (PASS sur 0 contrôle — REPO-733, comm. 7) : contrôler les citations par script en attendant.
+**Non poussé** : `d0bcd26c` — après CARTO-736 (sa décision du 16/12, plus haut).
+
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 15/12, ~10 h — EUROPE-MAP-F5 : POINT DE REPRISE — LE FLUX DE RECHERCHE EST REFAIT
 
 **À LA REPRISE, EN PREMIER** (le dev, 15/12) : le flux de recherche a été refait avec Claude Desktop (`af54b8db`, non poussé) ;
