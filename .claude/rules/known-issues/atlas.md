@@ -573,3 +573,11 @@ target.z)` would be coherent with the navigation that already exists.
   else the page, each step a `console.warn`, reviews ARCH-003, QUAL-003); the coder's call with the dev remote (review ARCH-003, QUAL-004: a
   `console.error` and a notice of a degraded mode are the alternative), **his to confirm**; (3) the dev server has no
   picture and bakes as before. **Severity: worth knowing.**
+- **The vassals' bands follow their displayed suzerain again, not their colour** (2026-12-16, ATLAS-735, seen by the dev in
+  1100 and 1200): the tiles measured a band to the edge of a block of one colour, so the Empire's duchies of 1100 (241
+  polities, 89 colours) lost theirs; `core/pipeline/imageTiles.groupLevelsOf` groups by `HomageLevels.ancestorAt`, the rule
+  of the fills before the tiles (ATLAS-603), and the tiles in frame are split down to the tier of the level shown
+  (`tileFrame.wantedTiles`'s floor). **Two things to know**: (1) when the budget of 80 runs out, the far side keeps a
+  coarser tier and its suzerains' bands only (review ARCH-004, tested); (2) **the dev server's `.baked/` tiles painted
+  before keep the old bands** — judged fresh by their date, not by `BAKE_VERSION` (review ARCH-001): `pnpm bake:year
+  <year>` or « Générer la texture » for each year. **Severity: worth knowing.**

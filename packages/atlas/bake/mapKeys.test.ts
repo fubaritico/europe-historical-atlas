@@ -72,7 +72,7 @@ function bakedOutput(paths: YearBakePaths): Record<string, string> {
 // band (`IMAGE_TILES_VERSION` 3). 2026-12-15: the tribes' vertices shared (`READY_YEAR_VERSION` 6), in the fingerprint too;
 // the same day, version 2: the triangle fills' files (`bands.bin`, `bands.tiles.bin`, `fills.tiles.bin`) no longer baked.
 const BAKED_AT_VERSION = {
-  version: 2,
+  version: 3,
   output: {
     'years/1100/overlaps.json': 'xedpc4.15bqkjo.104',
     'years/1100/tiles.json': 'qbi0zj.1ohrvp.460',

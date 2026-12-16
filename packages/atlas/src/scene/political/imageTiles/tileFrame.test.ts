@@ -55,7 +55,7 @@ function byTier(tiles: readonly TileAt[]): Record<number, number> {
  * @returns the two counts
  */
 function fourthOf(eye: TileView['eye']): [number, number] {
-  const fourth = wantedTiles(pyramid(), 3, { ...SOUTH_EDGE, eye }, 100).filter(([k]) => k === 3)
+  const fourth = wantedTiles(pyramid(), 3, { ...SOUTH_EDGE, eye }, 100, 0).filter(([k]) => k === 3)
   const west = fourth.filter(([, tx]) => tx < 4).length
   return [west, fourth.length - west]
 }
@@ -64,12 +64,29 @@ describe('tileFrame', () => {
   describe('happy path', () => {
     it('wants the farthest tier whole, then each tile at the tier its distance to the camera calls for', () => {
       // The far half at the second tier, the near half at the third, the two tiles under the eye at the fourth.
-      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 100)
+      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 100, 0)
       expect([wanted[0], byTier(wanted)]).toEqual([[0, 0, 0], { 1: 2, 2: 6, 3: 8 }])
     })
 
+    // ATLAS-735: a tier is a level of homage too — a tile above the level shown draws its suzerains' bands only.
+    it('splits every tile in frame down to the tier of the level shown, however small its pixels', () => {
+      // From far up, every tile's pixels already finer than the screen's: by fineness alone, the farthest tier only;
+      // held at the third, the level shown, all its tiles of the frame.
+      const high = { ...SOUTH_EDGE, eye: [0, 40, 4] as const }
+      expect(byTier(wantedTiles(pyramid(), 3, high, 100, 0))).toEqual({})
+      expect(byTier(wantedTiles(pyramid(), 3, high, 100, 2))).toEqual({ 2: 16 })
+    })
+
+    it('keeps the near side at the tier of the level shown when the budget runs out, the far side coarser', () => {
+      // A budget of seven past the farthest: the four of the third tier under the eye, the three others of the second.
+      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 7, 2).slice(1)
+      expect(byTier(wanted)).toEqual({ 1: 3, 2: 4 })
+      expect(wanted[0]?.[0]).toBe(2)
+      expect(wanted.some(([k]) => k < 2)).toBe(true)
+    })
+
     it('wants the nearest tiles first', () => {
-      expect(wantedTiles(pyramid(), 3, SOUTH_EDGE, 100)[1]?.[0]).toBe(3)
+      expect(wantedTiles(pyramid(), 3, SOUTH_EDGE, 100, 0)[1]?.[0]).toBe(3)
     })
   })
 
@@ -81,17 +98,17 @@ describe('tileFrame', () => {
     })
 
     it('wants the farthest tier alone from afar', () => {
-      expect(wantedTiles(pyramid(), 0, SOUTH_EDGE, 100)).toEqual([[0, 0, 0]])
+      expect(wantedTiles(pyramid(), 0, SOUTH_EDGE, 100, 0)).toEqual([[0, 0, 0]])
     })
 
     it('wants no tile finer than the tier the zoom asks for', () => {
-      expect(byTier(wantedTiles(pyramid(), 1, SOUTH_EDGE, 100))).toEqual({ 1: 4 })
+      expect(byTier(wantedTiles(pyramid(), 1, SOUTH_EDGE, 100, 0))).toEqual({ 1: 4 })
     })
 
     it('wants only the tiles the footprint meets', () => {
       // The far half of the map only: its two tiles of the second tier, too far to be split.
       const view = { ...SOUTH_EDGE, rect: { u0: 0, v0: 0, u1: 1, v1: 0.4 } }
-      expect(byTier(wantedTiles(pyramid(), 3, view, 100))).toEqual({ 1: 2 })
+      expect(byTier(wantedTiles(pyramid(), 3, view, 100, 0))).toEqual({ 1: 2 })
     })
 
     it('splits further the side the camera stands over', () => {
@@ -106,13 +123,13 @@ describe('tileFrame', () => {
     it('splits a tile into its children the footprint meets only', () => {
       // The west half framed: no tile of the east half, however near the camera.
       const view = { ...SOUTH_EDGE, rect: { u0: 0, v0: 0, u1: 0.5, v1: 1 } }
-      const wanted = wantedTiles(pyramid(), 3, view, 100).slice(1)
+      const wanted = wantedTiles(pyramid(), 3, view, 100, 0).slice(1)
       expect(wanted.filter(([tier, tx]) => (tx * 8) / 2 ** tier >= 4)).toEqual([])
       expect(byTier(wanted)).toEqual({ 1: 1, 2: 3, 3: 4 })
     })
 
     it('wants the nearest first when the budget stops the splitting', () => {
-      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 10).slice(1)
+      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 10, 0).slice(1)
       // The near row of the third tier before the far tiles of the second.
       expect(wanted.slice(0, 2).map(([tier, , ty]) => [tier, ty])).toEqual([
         [2, 3],
@@ -122,7 +139,7 @@ describe('tileFrame', () => {
 
     it('stops splitting before passing the budget, the near side split first', () => {
       // The two near tiles of the second tier split (2 + 8 = 10); the next split would make 13.
-      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 10)
+      const wanted = wantedTiles(pyramid(), 3, SOUTH_EDGE, 10, 0)
       expect(byTier(wanted)).toEqual({ 1: 2, 2: 8 })
     })
 
@@ -158,7 +175,7 @@ describe('tileFrame', () => {
   describe('managed errors', () => {
     it('wants no tile the build did not paint: it has no file', () => {
       const meta = pyramid([[0], [0], [], []])
-      expect(wantedTiles(meta, 1, SOUTH_EDGE, 100)).toEqual([
+      expect(wantedTiles(meta, 1, SOUTH_EDGE, 100, 0)).toEqual([
         [0, 0, 0],
         [1, 0, 0],
       ])

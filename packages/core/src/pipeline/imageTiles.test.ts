@@ -9,6 +9,7 @@ import {
   IMAGE_TIERS,
   IMAGE_TILES_VERSION,
   distanceStep,
+  groupLevelsOf,
   imageTilePath,
   imageTilesPath,
   paintImageTile,
@@ -59,6 +60,11 @@ function twoNeighbours(): ImageTileYear {
     tintLevels: [
       [BLUE, BLUE],
       [BLUE, GOLD],
+    ],
+    // One block at level 0, two at level 1 — as the two levels' suzerains would group them.
+    groupLevels: [
+      [0, 0],
+      [0, 1],
     ],
     grid: { segX: 512, segY: 512 },
     kmPerCell: () => 7.6,
@@ -128,6 +134,21 @@ describe('imageTiles', () => {
   })
 
   describe('variants', () => {
+    // ATLAS-735: the duchies of the Empire in 1100, of one colour, had lost their bands — told apart by their tints.
+    it('sees an edge between two neighbours of one tint that are not one suzerain', () => {
+      const sameTint = {
+        ...twoNeighbours(),
+        tintLevels: [
+          [BLUE, BLUE],
+          [BLUE, BLUE],
+        ],
+      }
+      const tile = paintImageTile(sameTint, { tier: 0, tx: 0, ty: 0 }) ?? new Uint8Array()
+      const side = IMAGE_TIERS[0]?.tilePx ?? 0
+      const [, , below] = pixelAt(tile, side, side * 0.5 - 1, side * 0.5)
+      expect(below).toBeLessThanOrEqual(distanceStep(3.8))
+    })
+
     it('gives each tier the level it shows and the one below, within the year', () => {
       expect([0, 1, 2, 3].map((tier) => tierLevels(tier, 3))).toEqual([
         { level: 0, next: 1 },
@@ -232,6 +253,7 @@ describe('imageTiles', () => {
         ...twoNeighbours(),
         regions: [rect('West', [0.05, 0.05, limit, 0.45]), rect('East', [limit, 0.05, 0.45, 0.45])],
         tintLevels: [[BLUE, GOLD]],
+        groupLevels: [[0, 1]],
       }
       const side = IMAGE_TIERS[3]?.tilePx ?? 0
       const west = paintImageTile(year, { tier: 3, tx: 1, ty: 3 }) ?? new Uint8Array()
@@ -259,4 +281,45 @@ describe('imageTiles', () => {
       expect(pixelAt(tile, side, side / 2, side / 2)[0]).toBe(1)
     })
   })
+})
+
+describe('groupLevelsOf', () => {
+  /** Saxony and Bavaria under Germany, under the Empire; a tribe beside them. */
+  const CHAINS: Record<string, string[]> = {
+    saxony: ['empire', 'germany', 'saxony'],
+    bavaria: ['empire', 'germany', 'bavaria'],
+    tribe: ['tribe'],
+  }
+  const homage = {
+    ancestorAt: (id: string, level: number): string => {
+      const chain = CHAINS[id] ?? [id]
+      return chain[Math.min(level, chain.length - 1)] ?? id
+    },
+  }
+  const regions = [{ polityId: 'saxony' }, { polityId: 'bavaria' }, { polityId: 'tribe' }]
+  const ORANGE: RgbColor = { r: 200, g: 110, b: 60 }
+
+  describe('happy path', () => {
+    it('groups each polity by the suzerain whose colour it wears at each level, whatever the colours', () => {
+      const tints = [ORANGE, ORANGE, BLUE]
+      const groups = groupLevelsOf(regions, [tints, tints, tints], homage)
+      expect(groups[0]?.[0]).toBe(groups[0]?.[1])
+      expect(groups[1]?.[0]).toBe(groups[1]?.[1])
+      expect(groups[2]?.[0]).not.toBe(groups[2]?.[1])
+    })
+  })
+
+  describe('variants', () => {
+    it('makes a polity with no tint at a level a block of its own', () => {
+      const groups = groupLevelsOf(regions, [[ORANGE, ORANGE, null]], homage)
+      expect(groups[0]).toEqual([0, 0, -4])
+    })
+
+    it('makes a polity with no id a block of its own', () => {
+      const groups = groupLevelsOf([{}, { polityId: 'saxony' }], [[ORANGE, ORANGE]], homage)
+      expect(groups[0]).toEqual([-2, 0])
+    })
+  })
+
+  // L3, L4, L5: N/A — a reading of the homage the settling already checked (`homageLevels`).
 })

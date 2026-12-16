@@ -1,21 +1,23 @@
 /**
  * **The build's image tiles** (`files/plans/atlas/image-tiles.md`, step 1; the dev, 2026-12-14): every year of
  * `years/index.json` painted into its pyramid of tiles (`core/pipeline/imageTiles`) — each pixel its polity and its
- * distances to the edge of its colour block — and written into the site as `years/<year>/tiles/<tier>/<tx>-<ty>.png`,
+ * distances to the edge of its block — and written into the site as `years/<year>/tiles/<tier>/<tx>-<ty>.png`,
  * described by `years/<year>/tiles.json`; and by `bake:year` under `.baked/` for the dev server (`yearBake`). Measured on
  * 1400: 1 087 tiles, 13.9 MB, ~32 s; the page reads only the tiles of its frame — the whole of Europe from afar is 21
  * tiles, 365 kB.
  *
- * Painted from the year settled as the page settles it, the palette's defaults: two polities are one colour block where
- * they wear one tint.
+ * Painted from the year settled as the page settles it, the palette's defaults: two polities are one block where they wear
+ * one displayed suzerain's colour (`groupLevelsOf`, ATLAS-735).
  */
 
 import { resolve } from 'node:path'
 
+import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import { kmPerDegreeOfLongitude } from '@europe-historical-atlas/core/geo/groundDistance'
 import { verticalToLatitude } from '@europe-historical-atlas/core/geo/mercator'
 import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import {
+  groupLevelsOf,
   imageTilePath,
   imageTilesPath,
   paintImageTiles,
@@ -79,6 +81,12 @@ export function bakeYearImageTiles(
     {
       regions,
       tintLevels: settled.tintLevels,
+      // The bands' blocks: each polity's displayed suzerain at each level, not its colour (ATLAS-735).
+      groupLevels: groupLevelsOf(
+        regions,
+        settled.tintLevels,
+        homageLevels(authored.year.registry.polities)
+      ),
       grid,
       kmPerCell: (v) => degreesPerCell * kmPerDegreeOfLongitude(verticalToLatitude(v, bbox)),
     },
