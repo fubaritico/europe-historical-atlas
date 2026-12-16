@@ -159,5 +159,69 @@ class Page(unittest.TestCase):
         self.assertIn('pour : Orihuela', html)
 
 
+
+HELD = dict(REC, action='à décider', topPolityQid=None, chain=None, holder='Théodoric (Ostrogoths)',
+            blocages=[{'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
+                       'detail': 'Valence burgonde selon T2.w0, gothe selon D1.c0'},
+                      {'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
+                       'detail': 'Die burgonde selon T4.w0, gothe selon T5.w0'}],
+            ouvertes=[{'id': 'Q141', 'type': 'lien', 'label': 'lien au-dessus'}],
+            lu=[{'question': 'pouvoir dont la ville relève', 'sujet': 'Ostrogoths', 'partiel': True, 'citation': 'seitdem gehörten Carpentras <b>',
+                 'oeuvre': 'Hartmann', 'ou': 'l. 9747', 'date': '523', 'raison': 'aucune date pour 500'}])
+
+
+class HeldBack(unittest.TestCase):
+    """A town build_saisie.py holds back (2026-12-15): the dev's card, what holds it, what was read, never entered."""
+
+    def test_a_town_held_back_is_the_devs_choice_with_the_books_offered_even_without_a_qid(self):
+        kind, action, options = R.situation(HELD)
+        self.assertEqual(kind, 'choix')
+        self.assertIn('rien n\'est saisi sans toi', action)
+        self.assertIn('question restée ouverte : lien au-dessus', action)
+        self.assertEqual(options[0], R.BOOKS)
+
+    def test_the_card_says_what_holds_it_back_once_and_what_was_read_escaped(self):
+        html = R.city_card(HELD)
+        self.assertEqual(html.count('deux affirmations ne tiennent pas ensemble'), 2, 'once in the list, once in the action')
+        self.assertIn('le juge, 2 fois', html)
+        self.assertIn('pas encore une preuve', html)
+        self.assertIn('date lue : 523', html)
+        self.assertIn('&lt;b&gt;', html)
+        self.assertNotIn('Pourquoi rien lu', html, 'the books named a holder')
+
+    def test_a_town_nothing_holds_back_shows_no_such_block(self):
+        self.assertNotIn('Ce qui la retient', R.city_card(REC))
+
+
+class BaseAsText(unittest.TestCase):
+    def test_a_base_holding_a_holder_as_text_fills_its_column(self):
+        rec = dict(REC, cmsChain=[], baseHolderName='royaume des Burgondes', baseHolderQid='Q13590051')
+        self.assertEqual(R.states(rec)[1], 'Q13590051')
+        self.assertIn('royaume des Burgondes', R.chain_table(rec))
+
+
+class Gauge(unittest.TestCase):
+    COSTS = {'G2': {'tours': 10, 'roles': {
+        'lecteur': {'appels': 79, 'echecs': 0, 'secondes': 4560.0, 'jetons_entree': 30, 'jetons_cache': 1101606, 'jetons_sortie': 535963},
+        'juge': {'appels': 29, 'echecs': 2, 'secondes': 240.0, 'jetons_entree': 10, 'jetons_cache': 376974, 'jetons_sortie': 24555}}}}
+
+    def test_the_gauge_sums_the_roles_and_the_lots(self):
+        html = R.section_gauge(self.COSTS)
+        self.assertIn('108 appels au modèle, 80 minutes de modèle, sur 1 lot(s)', html)
+        self.assertIn('1 101 636', html)
+        self.assertIn('/usage', html)
+
+    def test_no_measure_no_gauge(self):
+        self.assertEqual(R.section_gauge({}), '')
+        self.assertEqual(R.section_gauge({'L1': {'tours': 0, 'roles': {}}}), '')
+
+    def test_the_page_names_the_states_and_needs_no_drawn_map(self):
+        rec = dict(REC, planQid='Q13590051', planState='royaume des Burgondes', cmsChain=[])
+        html = R.build_page(500, 'correction', [rec], [{'polity_qid': 'Q45670', 'polity_name': 'Portugal (cadre)'}], [], [], None, self.COSTS)
+        self.assertIn('royaume des Burgondes</td>', html)
+        self.assertIn('Ce que la recherche a consommé', html)
+        self.assertNotIn('<symbol id="carte"', html)
+
+
 if __name__ == '__main__':
     unittest.main()

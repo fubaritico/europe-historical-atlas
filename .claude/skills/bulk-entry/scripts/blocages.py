@@ -1,0 +1,184 @@
+"""What holds a town back from the entry, town by town (the dev, 2026-12-15: « comment une passe peut-elle être rejetée ?
+elle doit être faite avec des éléments rejetés »). A report the audit or the judge rejects is no longer refused whole:
+each error is tied to the towns it names, and those towns wait for the dev's decision in the HTML report; the other
+towns of the report go on. A town whose hunt left a question open waits too: nothing read is not « nothing to hold »,
+and the base's holder is never emptied on it. Pure functions, used by build_saisie.py and rapport_html.py. Python 3.8.
+"""
+import json
+import os
+import re
+
+# The hunt's question types, in French for the dev.
+QUESTION_TYPES = {"existence": "existence", "detenteur": "détenteur", "territoire": "pouvoir dont la ville relève",
+                  "lien": "lien au-dessus", "conflit": "deux lectures s'opposent", "confirmation": "second ouvrage demandé",
+                  "second_temoin": "second témoin"}
+# The checks of audit_lot.py and juge_sens.py, in French for the dev (the rest shown as they are).
+CHECKS = {
+    "partial_support_not_fragile": "les citations ne le disent qu'en partie",
+    "semantic_unsupported": "aucune citation ne le dit",
+    "calendar_conflict": "deux affirmations ne tiennent pas ensemble à cette date",
+    "date_mismatch": "les citations parlent d'une autre date",
+    "hypothetical_witness": "la citation le présente comme une hypothèse",
+    "homage_not_control": "un hommage, pas un contrôle de fait",
+    "existence_after_year": "le lieu n'est attesté que bien après l'année",
+    "unverified_enclave": "pouvoir différent du cadre des cartes sans second ouvrage",
+    "quote_mismatch": "citation introuvable mot pour mot dans le livre",
+    "missing_file": "le texte du livre est introuvable",
+    "wikipedia_only_holder": "détenteur sur une encyclopédie seule",
+    "missing_top_polity": "chaîne sans souverain",
+    "incomplete_chain": "chaîne incomplète",
+    "empty_chain": "district sans chaîne",
+    "weak_chain_source": "maillon de chaîne sur une source faible",
+    "missing_macro_frame": "pouvoir attendu du cadre manquant",
+    "unknown_district_ref": "district inconnu du rapport",
+}
+
+
+def names_in(place):
+    """The names an error's place holds: « royaume des Ostrogoths [D1.c0] / Valence [T2.w0] » -> [royaume des
+    Ostrogoths, Valence]; « Lyon -> Gundobad » -> [Lyon]; « Grenoble [T3.w0,T3.w1] » -> [Grenoble].
+
+    Args:
+        place (str | None): the error's 'place'.
+
+    Returns:
+        list[str]: the names, in order, without their item marks.
+    """
+    out = []
+    for part in (place or "").split(" / "):
+        part = re.sub(r"\s*\[[^\]]*\]\s*$", "", part.split(" -> ")[0]).strip()
+        if part and part not in out:
+            out.append(part)
+    return out
+
+
+def towns_of_error(error, towns):
+    """The towns of a report an error concerns: the towns it names, and the towns of every district it names.
+
+    Args:
+        error (dict): {'place', 'check', 'detail'} of audit_lot.py or juge_sens.py.
+        towns (list[dict]): the report's towns ({'name', 'districtRef'}).
+
+    Returns:
+        list[str]: town names; every town of the report when the error names none of them nor of their districts
+        (an error that cannot be placed holds back the whole report, never nothing).
+    """
+    names = names_in(error.get("place"))
+    hit = []
+    for t in towns:
+        if t.get("name") in names or (t.get("districtRef") and t.get("districtRef") in names):
+            hit.append(t.get("name"))
+    return hit or [t.get("name") for t in towns]
+
+
+def blockers(report, audit, judgment):
+    """What holds back each town of a report: the audit's and the judge's errors tied to it.
+
+    Args:
+        report (dict): the report ({'towns', ...}).
+        audit (dict): audit_lot.audit_report's result ({'status', 'errors'}).
+        judgment (dict | None): juge_sens.latest_judgment's result ({'status', 'errors'}).
+
+    Returns:
+        dict: {town name: [{'source': 'audit' | 'juge', 'check', 'label', 'place', 'detail'}]}; empty when both passed.
+    """
+    towns = report.get("towns") or []
+    out = {}
+    for source, res in (("audit", audit), ("juge", judgment)):
+        if not res or res.get("status") == "PASS":
+            continue
+        for e in res.get("errors") or []:
+            for name in towns_of_error(e, towns):
+                out.setdefault(name, []).append({"source": source, "check": e.get("check"),
+                                                 "label": CHECKS.get(e.get("check"), e.get("check")),
+                                                 "place": e.get("place"), "detail": (e.get("detail") or "")[:600]})
+    return out
+
+
+def open_questions(town):
+    """The hunt's questions on a town left open (the report's 'chasse': {question id: '<type> : <state>'}).
+
+    Returns:
+        list[dict]: {'id', 'type', 'label'}, the open ones only.
+    """
+    out = []
+    for qid, state in sorted((town.get("chasse") or {}).items()):
+        qtype, _, etat = (state or "").partition(" : ")
+        if etat.strip() == "ouverte":
+            out.append({"id": qid, "type": qtype.strip(), "label": QUESTION_TYPES.get(qtype.strip(), qtype.strip())})
+    return out
+
+
+def partial_only(town):
+    """A town of a hunt (chasse.py) whose holder rests on partial quotations only (the hunt's « fragile »: its question
+    was closed without one full answer — the historian's review of G2, 2026-12-15: Apt, Carpentras, Cavaillon, Grenoble).
+    An older report's fragile town is not concerned: it was entered marked fragile, by the method of its day.
+
+    Returns:
+        list[dict]: one blocker, or none.
+    """
+    if "chasse" in town and town.get("holder") and town.get("fragile"):
+        return [{"source": "chasse", "check": "partial_only", "place": town.get("name"),
+                 "label": "détenteur appuyé seulement par des citations partielles",
+                 "detail": "Aucune citation ne dit en entier qui tient la ville à l'année : la question a été fermée sur des lectures partielles."}]
+    return []
+
+
+def read_hunt(work_dir, lot):
+    """A lot's hunt state (travail/chasse/<lot>/etat.json), or None when the lot was not hunted by chasse.py."""
+    path = os.path.join(work_dir, "chasse", lot or "", "etat.json")
+    if not lot or not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def what_was_read(state, town_name, limit=12):
+    """What the hunt read on a town, partial answers included — shown to the dev, never entered as such.
+
+    Args:
+        state (dict | None): the hunt state.
+        town_name (str): the town.
+        limit (int): at most this many, full answers first.
+
+    Returns:
+        list[dict]: {'question', 'sujet', 'partiel', 'citation', 'oeuvre', 'ou', 'date', 'raison'}.
+    """
+    if not state:
+        return []
+    out = []
+    answers = state.get("reponses") or {}
+    for q in (state.get("questions") or {}).values():
+        if q.get("lieu") != town_name:
+            continue
+        for rid in (q.get("reponses") or []) + (q.get("partiels") or []):
+            a = answers.get(rid)
+            if not a:
+                continue
+            out.append({"question": QUESTION_TYPES.get(q.get("type"), q.get("type")), "sujet": a.get("sujet"),
+                        "partiel": rid in (q.get("partiels") or []), "citation": (a.get("citation") or "")[:500],
+                        "oeuvre": a.get("oeuvre"), "ou": a.get("where"), "date": a.get("date_lue"),
+                        "raison": ((a.get("verdict") or {}).get("raison") or "")[:300]})
+    uniq = {}
+    for x in sorted(out, key=lambda x: x["partiel"]):
+        key = x["citation"][:160]
+        if key in uniq:
+            if x["question"] not in uniq[key]["question"]:
+                uniq[key]["question"] += ", " + x["question"]
+            continue
+        uniq[key] = x
+    return list(uniq.values())[:limit]
+
+
+def cost_of(state):
+    """The cost a hunt measured (chasse.py's 'cout'): by role in all, and the number of rounds.
+
+    Returns:
+        dict: {'tours', 'roles': {role: {appels, secondes, jetons_entree, jetons_cache, jetons_sortie, echecs}}}; empty
+        roles when nothing was measured.
+    """
+    if not state:
+        return {"tours": 0, "roles": {}}
+    total = (state.get("cout") or {}).get("total") or {}
+    keep = ("appels", "echecs", "secondes", "jetons_entree", "jetons_cache", "jetons_sortie")
+    return {"tours": state.get("tour", 0), "roles": {r: {k: c.get(k, 0) for k in keep} for r, c in total.items()}}
