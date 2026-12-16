@@ -282,17 +282,41 @@ function childrenOf(meta: ImageTilesMeta, at: TileAt, rect: MapRect): TileAt[] {
 }
 
 /**
- * The leaf to split next: the one whose pixels span the most screen pixels, of a tier above the one asked for and past
- * {@link TEXEL_PX} — `null` when none is.
+ * The leaf to split next: first one of a tier above `floor`, whose bands are not the level the zoom shows, the one whose
+ * pixels span the most screen pixels; then the one whose pixels span the most, of a tier above the one asked for and
+ * past {@link TEXEL_PX} — `null` when none is.
  * @param leaves - the leaves
  * @param tier - the tier the zoom asks for, the finest
+ * @param floor - the coarsest tier whose tiles hold the bands of the level the zoom shows
  * @returns the leaf and its index
  */
-function coarsest(leaves: readonly Leaf[], tier: number): { leaf: Leaf; index: number } | null {
+function coarsest(
+  leaves: readonly Leaf[],
+  tier: number,
+  floor: number
+): { leaf: Leaf; index: number } | null {
+  return (
+    widest(leaves, (leaf) => leaf.at[0] < floor, -1) ??
+    widest(leaves, (leaf) => leaf.at[0] < tier, TEXEL_PX)
+  )
+}
+
+/**
+ * The leaf whose pixels span the most screen pixels among those a test lets through, past a threshold.
+ * @param leaves - the leaves
+ * @param admits - whether a leaf may be split
+ * @param past - the span a leaf's pixels must pass
+ * @returns the leaf and its index, `null` when none does
+ */
+function widest(
+  leaves: readonly Leaf[],
+  admits: (leaf: Leaf) => boolean,
+  past: number
+): { leaf: Leaf; index: number } | null {
   let best: { leaf: Leaf; index: number } | null = null
-  leaves.forEach((leaf, index) => {
-    if (leaf.at[0] < tier && leaf.texelPx > (best?.leaf.texelPx ?? TEXEL_PX)) best = { leaf, index }
-  })
+  for (const [index, leaf] of leaves.entries()) {
+    if (admits(leaf) && leaf.texelPx > (best?.leaf.texelPx ?? past)) best = { leaf, index }
+  }
   return best
 }
 
@@ -302,19 +326,25 @@ function coarsest(leaves: readonly Leaf[], tier: number): { leaf: Leaf; index: n
  * tiles of the tier asked for covered a part of a tilted view only). From the farthest tier, the tile whose pixels span
  * the most screen pixels is split into its children, until each spans at most {@link TEXEL_PX}, the tier the zoom asks
  * for is reached, or a split would pass `budget` — the near side first, the horizon coarser. The nearest come first.
+ *
+ * **But never coarser than `floor` while the budget allows** (ATLAS-735): a tier is a level of homage too — its tiles
+ * hold the bands of its level and the next (`core/pipeline/imageTiles`) — so a tile above the level the zoom shows would
+ * draw its suzerains' bands only, the vassals' gone; seen in 1100, close up, the day the tiers went by distance.
  * No margin around the footprint (there was a tile of one before): the budget is spent on what the screen shows, and a
  * tile entering the frame shows the tier above it until it lands.
  * @param meta - the year's tiles
  * @param tier - the tier the zoom asks for: no tile is finer
  * @param view - the camera's view
  * @param budget - the most tiles in frame, past the farthest tier's
+ * @param floor - the coarsest tier whose tiles hold the bands of the level the zoom shows: `min(tier, levels - 1)`
  * @returns the tiles
  */
 export function wantedTiles(
   meta: ImageTilesMeta,
   tier: number,
   view: TileView,
-  budget: number
+  budget: number,
+  floor: number
 ): TileAt[] {
   const net = tilesIn(meta, 0, WHOLE_MAP)
   if (tier < 1) return net
@@ -322,7 +352,12 @@ export function wantedTiles(
     .filter((at) => inFrame(meta, at, view.rect))
     .map((at) => leafOf(meta, at, view))
   let inFrameCount = 0
-  for (let split = coarsest(leaves, tier); split !== null; split = coarsest(leaves, tier)) {
+  const least = Math.min(tier, floor)
+  for (
+    let split = coarsest(leaves, tier, least);
+    split !== null;
+    split = coarsest(leaves, tier, least)
+  ) {
     const parent = split.leaf
     const children = childrenOf(meta, parent.at, view.rect).map((at) => leafOf(meta, at, view))
     const after = inFrameCount - (parent.at[0] >= 1 ? 1 : 0) + children.length

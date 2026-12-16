@@ -9,21 +9,23 @@
  * | bits of red, green, blue | hold |
  * | --- | --- |
  * | the 12 high | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
- * | the next 6 | the distance to the edge of the colour block it belongs to at the tier's level, `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} |
+ * | the next 6 | the distance to the edge of the block it belongs to at the tier's level, `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} |
  * | the 6 low | the same at the next level, one deeper, so the band changes as the tints are mixed between the two |
  *
  * **The alpha carries nothing, always `255`** (the dev, 2026-12-14; format version 2): a browser that decodes the
  * picture itself multiplies the colour by the alpha — Safari, measured — so a value there would be lost.
  *
- * **A colour block** is told by its tint at the level: two neighbours wearing their suzerain's one colour are one block,
- * as the fills' bands read them (`vassalBands`, ATLAS-603). No one beyond the edge — the sea, unclaimed land — is an edge
- * too: the fills band the coast.
+ * **A block** is the polities wearing one displayed suzerain's colour at the level ({@link groupLevelsOf}): a suzerain and
+ * the vassals folded into it are one block, as the fills' bands read them (`vassalBands`, ATLAS-603); two neighbours of
+ * one colour that are not one suzerain's are two (ATLAS-735). No one beyond the edge — the sea, unclaimed land — is an
+ * edge too: the fills band the coast.
  */
 
 import { rasteriseRegions } from '../data/regionRaster'
 import { SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH_KM } from '../data/vassalBand'
 import { distanceToOutside } from '../geo/distanceTransform'
 
+import type { HomageLevels } from '../data/homageLevels'
 import type { Region } from '../data/regionSource'
 import type { RgbColor } from '../utils/color'
 
@@ -82,6 +84,11 @@ export interface ImageTileYear {
   readonly regions: readonly Region[]
   /** Each display level's tint of each polity, level 0 first — the settled year's. */
   readonly tintLevels: readonly (readonly (RgbColor | null)[])[]
+  /**
+   * Each display level's group of each polity, level 0 first ({@link groupLevelsOf}): the polities of one group are
+   * measured against their outline together, the limits between them cancelled — the bands' blocks.
+   */
+  readonly groupLevels: readonly (readonly number[])[]
   /** The relief's cells across and down. */
   readonly grid: { readonly segX: number; readonly segY: number }
   /**
@@ -122,20 +129,49 @@ export function tierLevels(tier: number, levels: number): { level: number; next:
 }
 
 /**
- * Each polity's colour block at a level: its tint as one number, or a number of its own when it has none.
- * @param tints - the level's tints
- * @returns the blocks, by polity
+ * **Each display level's group of each polity: the polity whose colour it wears there** (`HomageLevels.ancestorAt`) —
+ * the rule of the bands before the tiles (`vassalBands`, ATLAS-603: *"il faut afficher les bandes partout"*). A suzerain
+ * and its vassals folded into it are one block, their limits cancelled; **two polities of one colour that are not one
+ * suzerain's stay two blocks**, each banded along its own outline (ATLAS-735: told apart by their tints, the duchies of
+ * the Empire in 1100, of one colour, had lost their bands). A polity with no tint at a level — a tribe — or with no id
+ * is a block of its own.
+ * @param regions - the polities, in the year's order
+ * @param tintLevels - each level's tint of each polity, the settled year's
+ * @param homage - the year's homage read as levels
+ * @returns each level's group of each polity, level 0 first
  */
-function blocksOf(tints: readonly (RgbColor | null)[]): Int32Array {
-  const blocks = new Int32Array(tints.length)
-  tints.forEach((tint, index) => {
-    blocks[index] = tint === null ? -(index + 2) : (tint.r << 16) | (tint.g << 8) | tint.b
-  })
-  return blocks
+export function groupLevelsOf(
+  regions: readonly Pick<Region, 'polityId'>[],
+  tintLevels: readonly (readonly (RgbColor | null)[])[],
+  homage: Pick<HomageLevels, 'ancestorAt'>
+): number[][] {
+  const ids = new Map<string, number>()
+  const groupOf = (id: string): number => {
+    const known = ids.get(id)
+    if (known !== undefined) return known
+    ids.set(id, ids.size)
+    return ids.size - 1
+  }
+  return tintLevels.map((tints, level) =>
+    regions.map(({ polityId }, index) =>
+      tints[index] === null || tints[index] === undefined || polityId === undefined
+        ? -(index + 2)
+        : groupOf(homage.ancestorAt(polityId, level))
+    )
+  )
 }
 
 /**
- * The distance of each pixel to the nearest edge of its colour block, in pixels — an edge pixel is one whose neighbour
+ * Each polity's block at a level, as the distances read it.
+ * @param groups - the level's group of each polity
+ * @returns the blocks, by polity
+ */
+function blocksOf(groups: readonly number[]): Int32Array {
+  return Int32Array.from(groups)
+}
+
+/**
+ * The distance of each pixel to the nearest edge of its block, in pixels — an edge pixel is one whose neighbour
  * belongs to another block or to no one.
  * @param cells - the polity of each pixel, `-1` for no one
  * @param blocks - each polity's block
@@ -342,9 +378,9 @@ export function paintImageTile(year: ImageTileYear, at: ImageTileAt): Uint8Array
   const { side } = window
   const { cells } = rasteriseRegions(local, side, side)
   const { level, next } = tierLevels(at.tier, year.tintLevels.length)
-  const here = edgeDistances(cells, blocksOf(year.tintLevels[level] ?? []), side, side)
+  const here = edgeDistances(cells, blocksOf(year.groupLevels[level] ?? []), side, side)
   const below =
-    next === level ? here : edgeDistances(cells, blocksOf(year.tintLevels[next] ?? []), side, side)
+    next === level ? here : edgeDistances(cells, blocksOf(year.groupLevels[next] ?? []), side, side)
   return tilePixels(window, cells, here, below)
 }
 

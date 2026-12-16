@@ -38,9 +38,10 @@ import type { YearBakePaths } from './yearBake'
 /**
  * The bake's own version: raised by hand when a bake writes other bytes for the same inputs and the same formats — a
  * fix in the painting, the cut, the names' placement. Every map is then baked again once. **2** (2026-12-15): the
- * triangle fills' files are no longer baked, so a store's folders that still hold them are left behind.
+ * triangle fills' files are no longer baked, so a store's folders that still hold them are left behind. **3**
+ * (2026-12-16, ATLAS-735): the tiles' bands measured against each polity's displayed suzerain, not its colour.
  */
-export const BAKE_VERSION = 2
+export const BAKE_VERSION = 3
 
 /** A map's two fingerprints. */
 export interface MapKeys {

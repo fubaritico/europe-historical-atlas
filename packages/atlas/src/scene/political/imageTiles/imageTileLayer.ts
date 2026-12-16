@@ -12,6 +12,8 @@
 
 import { DataTexture, Mesh, RGBAFormat, ShaderMaterial, UnsignedByteType } from 'three'
 
+import { tierLevels } from '@europe-historical-atlas/core/pipeline/imageTiles'
+
 import {
   FILL_POLYGON_OFFSET,
   FILL_RENDER_ORDER,
@@ -294,7 +296,9 @@ function tileFollower(
     follow: (view, zoom) => {
       const tier = tierAt(zoom, deps.stops)
       setUniform(material, 'tier', tier, 'image tiles')
-      const wanted = wantedTiles(deps.meta, tier, view, deps.frameTiles)
+      // Never coarser than the tier of the level shown: its tiles alone hold that level's bands (ATLAS-735).
+      const floor = tierLevels(tier, deps.tints.levels.length).level
+      const wanted = wantedTiles(deps.meta, tier, view, deps.frameTiles, floor)
       const keys = wanted.map(([k, tx, ty]) => tileKey(k, tx, ty))
       keep = new Set(keys)
       for (const key of keys) page.touch(key)
