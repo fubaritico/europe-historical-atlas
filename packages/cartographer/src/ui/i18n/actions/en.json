@@ -5,6 +5,7 @@
   "saveCopy": "Save a copy",
   "bakeTexture": "Generate the texture",
   "openImage": "Open an image…",
+  "importPolities": "Import polities…",
   "editImages": "Edit the loaded images",
   "editMap": "Edit the map",
   "keepAutosaveCopies": "Keep a copy at each opening",

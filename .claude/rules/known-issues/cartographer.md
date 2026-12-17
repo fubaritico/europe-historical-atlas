@@ -358,4 +358,10 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   **Severity: cosmétique.**
 - **A uniform scale or a move does not count as « adjusted »** (2026-12-11, `core/editor/imageFields.ts` `isImageAdjusted`): the gear of a plate only moved or
   enlarged without distortion stays off. **Remedy**: if the dev wants it on, the image must carry a mark that it was touched. **Severity: à savoir.**
-
+- **« Importer des pays… » lists only the territories present at the map's year** (CARTO-736, 2026-12-17,
+  `core/content/territoriesOfYear`): named by a city sheet of the year in its chain, by a link of the year, or dated
+  around it by its own dates. **What it misses**: a territory whose only presence is a title covering the year — the
+  export writes no title's date; and the base is entered year by year (37 243 sheets and 2 366 of 2 370 links at one
+  year, 2026-12-17), so a map of 1410 gets an empty list until 1410 is entered or the durations are (the dev's next
+  step). Each row is a design-system checkbox, not timed on a long list. **Remedy if it lags**: a virtualised list.
+  **Severity: à savoir.**

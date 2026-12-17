@@ -47,6 +47,8 @@ export interface EditorMenuGestures {
   onBakeTexture: () => void
   /** « Ouvrir une image… »: a plate from the disk, laid over the map (CARTO-697). */
   onOpenImage: () => void
+  /** « Importer des pays… »: territories of the CMS ticked into the map, their chains kept (CARTO-736). */
+  onImportPolities: () => void
   /** Undo, the gesture in progress first. */
   onUndo: () => void
   /** Redo. */

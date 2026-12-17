@@ -81,6 +81,17 @@ export interface CitiesState {
    * says which it holds (`rules/known-issues/cartographer.md`).
    */
   territories: readonly ContentTerritory[]
+  /**
+   * The territories each territory answers to at the map's year, by the CMS's links (`core/content/territorySuzerains`,
+   * CARTO-736) — what « Importer des pays » lays the territories out by; empty until the export is read, and for a year
+   * the CMS holds no link of (500, 2026-12-16).
+   */
+  territorySuzerains: ReadonlyMap<number, readonly number[]>
+  /**
+   * The territories present at the map's year (`core/content/territoriesOfYear`, CARTO-736) — the ones « Importer des
+   * pays » lists; empty until the export is read.
+   */
+  yearTerritories: ReadonlySet<number>
   /** Where the load stands. */
   citiesLoad: CitiesLoad
   /** The ids of the cities shown on the canvas. */
@@ -130,6 +141,16 @@ export interface CitiesActions {
    * @param territories - every territory
    */
   setTerritories: (territories: readonly ContentTerritory[]) => void
+  /**
+   * Install the territories each territory answers to at the map's year (CARTO-736).
+   * @param suzerains - by territory number, its suzerains' numbers
+   */
+  setTerritorySuzerains: (suzerains: ReadonlyMap<number, readonly number[]>) => void
+  /**
+   * Install the territories present at the map's year (CARTO-736).
+   * @param present - their numbers
+   */
+  setYearTerritories: (present: ReadonlySet<number>) => void
   /**
    * Say the cities could not be read; the panel shows it, the canvas draws none.
    * @param reason - what went wrong, for the panel and the console
@@ -335,17 +356,36 @@ function filterActions(
 }
 
 /**
- * The CMS's territories, empty until the export is read, and their setter (CARTO-450).
+ * The CMS's territories, empty until the export is read, and their setter (CARTO-450); the territories each answers to
+ * at the map's year, and the territories present that year, and theirs (CARTO-736).
  * @param set - the store's setter
  * @returns the state and its action
  */
 function territoryActions(
-  set: (partial: Pick<CitiesSlice, 'territories'>) => void
-): Pick<CitiesSlice, 'territories' | 'setTerritories'> {
+  set: (
+    partial: Partial<Pick<CitiesSlice, 'territories' | 'territorySuzerains' | 'yearTerritories'>>
+  ) => void
+): Pick<
+  CitiesSlice,
+  | 'territories'
+  | 'setTerritories'
+  | 'territorySuzerains'
+  | 'setTerritorySuzerains'
+  | 'yearTerritories'
+  | 'setYearTerritories'
+> {
   return {
     territories: [],
     setTerritories: (territories): void => {
       set({ territories })
+    },
+    territorySuzerains: new Map(),
+    setTerritorySuzerains: (territorySuzerains): void => {
+      set({ territorySuzerains })
+    },
+    yearTerritories: new Set(),
+    setYearTerritories: (yearTerritories): void => {
+      set({ yearTerritories })
     },
   }
 }

@@ -6,6 +6,7 @@ import { AppBarPanel } from './internal/AppBarPanel'
 import { SignedIn } from './internal/SignedIn'
 import { SignedOutShell } from './internal/SignedOutShell'
 import { barGestures } from './utils/barGestures'
+import { importWithoutMap } from './utils/importWithoutMap'
 
 import type { EditorProps } from './editorProps'
 
@@ -32,6 +33,7 @@ export function Editor({ session: handle, start, ...editor }: EditorProps) {
         appbar={
           <AppBarPanel
             {...barGestures(editor)}
+            onImportPolities={importWithoutMap}
             store={editor.store}
             history={editor.history}
             onResult={editor.results.say}

@@ -36,8 +36,42 @@ function mapOpenEntries(
 }
 
 /**
+ * What *Fichier* brings into the map open: an image to lay over it (CARTO-697), and territories of the CMS (CARTO-736).
+ * @param mapOpen - whether a map is open
+ * @param gestures - what they do
+ * @param words - the words
+ * @returns the two entries
+ */
+function intoMapEntries(
+  mapOpen: boolean,
+  gestures: EditorMenuGestures,
+  words: EditorMenuWords
+): MenuEntry[] {
+  const { action } = words
+  return [
+    {
+      kind: 'command',
+      id: 'openImage',
+      label: action('openImage'),
+      keys: null,
+      enabled: mapOpen,
+      onChoose: gestures.onOpenImage,
+    },
+    {
+      kind: 'command',
+      id: 'importPolities',
+      label: action('importPolities'),
+      keys: null,
+      enabled: mapOpen,
+      onChoose: gestures.onImportPolities,
+    },
+  ]
+}
+
+/**
  * The *Fichier* menu: a new map and *Open…* (CARTO-536), which act on the start screen too, then the gestures of the
- * map open — Illustrator's order — then the opening of an image to lay over the map (CARTO-697), and last the choice of
+ * map open — Illustrator's order — then the opening of an image to lay over the map (CARTO-697) and the import of the
+ * CMS's territories (CARTO-736), and last the choice of
  * the autosave copies (the dev, 2026-11-28), a preference of the tool that acts with no map open too. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
  * @param state - whether a map is open, and whether the autosave copies are kept
  * @param gestures - what they do
@@ -73,14 +107,7 @@ function fileMenu(
       { kind: 'separator', id: 'maps' },
       ...mapOpenEntries(state.mapOpen, gestures, words),
       { kind: 'separator', id: 'images' },
-      {
-        kind: 'command',
-        id: 'openImage',
-        label: action('openImage'),
-        keys: null,
-        enabled: state.mapOpen,
-        onChoose: gestures.onOpenImage,
-      },
+      ...intoMapEntries(state.mapOpen, gestures, words),
       { kind: 'separator', id: 'autosave' },
       {
         kind: 'command',

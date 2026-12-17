@@ -1,0 +1,16 @@
+{
+  "title": "Import polities",
+  "text": "The territories of the CMS present at the map’s year, each vassal under its suzerain. Everything is ticked: untick what the map does not take. A suzerain with some vassals unticked shows a mixed box; clicking it ticks its whole descent again. Ticking a vassal ticks its chain above. Nothing is drawn: the outline is still to trace.",
+  "noLinks": "The CMS holds no link of vassalage for {year}: the list is flat.",
+  "search": "Search a territory",
+  "nothingFound": "No territory answers « {query} ».",
+  "inMap": "already in the map",
+  "contested": "two suzerains by the sources",
+  "count": "{count, plural, =0 {No polity ticked} one {One polity ticked} other {# polities ticked}}",
+  "import": "Import",
+  "step": "{count, plural, one {Import {name}} other {Import # polities}}",
+  "done": "{count, plural, one {Imported: {name}} other {Imported: # polities}}, without outline",
+  "nameTaken": "{name} is not imported: the map already has a polity of that name",
+  "homageTooDeep": "{name} is not imported: under {suzerain}, the chain would go deeper than a map allows",
+  "sovereign": "{name} is imported sovereign: its suzerain, {suzerain}, is not in the map"
+}

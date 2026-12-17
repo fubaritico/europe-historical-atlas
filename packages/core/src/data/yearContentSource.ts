@@ -12,12 +12,13 @@ import { httpError } from './assetError'
 import {
   joinSpans,
   joinYear,
+  parseContentLinks,
   parseContentRegister,
   parseContentSources,
   sheetsOfYear,
 } from './yearContent'
 
-import type { ContentCity, ContentTerritory } from './contentFormat'
+import type { ContentCity, ContentHierarchy, ContentTerritory } from './contentFormat'
 
 /** What a year's reader is handed. */
 export interface YearSheets {
@@ -25,6 +26,11 @@ export interface YearSheets {
   cities: ContentCity[]
   /** The territories of the register — the same for every year. */
   territories: ContentTerritory[]
+  /**
+   * The hierarchical links of the base and the titles they name (`links.json`) — every year's, a reader keeps those of
+   * its year (`content/territorySuzerains`): what « Importer des pays » lays the territories out by (CARTO-736).
+   */
+  hierarchy: ContentHierarchy
 }
 
 /** Something that can load a year's city sheets. */
@@ -62,10 +68,12 @@ export function createFetchYearContentSource(base: string): YearContentSource {
     async load(year: number): Promise<YearSheets> {
       const sourcesPath = `${base}sources.json`
       const spansPath = `${base}spans.json`
-      const [registerJson, sourcesJson, spansJson] = await Promise.all([
+      const linksPath = `${base}links.json`
+      const [registerJson, sourcesJson, spansJson, linksJson] = await Promise.all([
         fetchJson(`${base}register.json`),
         fetchJson(sourcesPath),
         fetchJson(spansPath),
+        fetchJson(linksPath),
       ])
       const register = parseContentRegister(registerJson, `${base}register.json`)
       const sources = parseContentSources(sourcesJson, sourcesPath)
@@ -74,7 +82,12 @@ export function createFetchYearContentSource(base: string): YearContentSource {
       const ofYear = register.years.includes(year)
         ? joinYear(await fetchJson(yearPath), sources, yearPath)
         : []
-      return { cities: sheetsOfYear(ofYear, spans, year), territories: register.territories }
+      const { titles, links } = parseContentLinks(linksJson, sources, linksPath)
+      return {
+        cities: sheetsOfYear(ofYear, spans, year),
+        territories: register.territories,
+        hierarchy: { titles, links },
+      }
     },
   }
 }
