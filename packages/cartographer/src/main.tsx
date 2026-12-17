@@ -25,9 +25,6 @@ import { CONTENT_BASE, citiesOnceOpen } from './loaders/cityLoad'
 import { createEditorBackdropLoad } from './loaders/editorBackdrop'
 import { preparedBackdrop } from './loaders/preparedBackdrop'
 import { createAlarmBoard } from './persistence/alarmBoard'
-import { autosaveFollowsSession } from './persistence/autosaveFollowsSession'
-import { AUTOSAVE_DELAY_MS, createAutosaveKeeper } from './persistence/autosaveKeeper'
-import { writeCopyThenMap } from './persistence/autosaveWrite'
 import { bakeGesture } from './persistence/bakeTexture'
 import { carryView, takeCarriedView } from './persistence/carriedView'
 import { keepClipboard, keptClipboard } from './persistence/clipboardStorage'
@@ -42,6 +39,7 @@ import { createResultRelay } from './persistence/resultRelay'
 import { installSaveShortcut } from './persistence/saveShortcut'
 import { createSignOut } from './persistence/signOut'
 import { wantsSlowWrites, writesFetch } from './persistence/slowWrites'
+import { startOpenMap } from './persistence/startOpenMap'
 import { windowTimers } from './persistence/windowTimers'
 import { createDevServerYearArchive } from './persistence/yearArchive'
 import { createYearSession } from './persistence/yearSession'
@@ -236,7 +234,7 @@ const loadTheBackdrop = createEditorBackdropLoad({
  */
 const backdrop = preparedBackdrop(loadTheBackdrop)
 // Not on the start screen: opening a map reloads the page, so a backdrop baked here would be thrown away.
-if (MAP !== null) backdrop.prepare()
+if (MAP !== null) void backdrop.prepare()
 
 /**
  * The polities' colours, for the canvas and every panel alike — one source, with the palette given here
@@ -366,36 +364,38 @@ const yearSession: YearSession | null =
       })
 
 /**
- * The automatic save, two seconds after each gesture, its copy when kept (`persistence/autosaveKeeper.ts`). Started once
- * the map is open and saving is allowed: an autosave of an empty or unreadable page would be noise in *Open…*. None on
- * the start screen, where no map is open (the dev's table, CARTO-535).
+ * The session of the map shown — asked at each command: one closed at its opening is never acted on (CARTO-600).
+ * @returns the session, or `null` with no map shown
  */
-if (yearSession !== null) {
-  const autosaveKeeper = createAutosaveKeeper({
-    store,
-    // The copy `<map>.autosave.<date>` when kept, then the map open itself (the dev, 2026-11-02 and 2026-11-28).
-    write: writeCopyThenMap({
+const shownSession = (): YearSession | null => (mapName.get() === null ? null : yearSession)
+
+/**
+ * The map open, read at the page's start (`persistence/startOpenMap.ts`): the menus greyed until it is read and its
+ * backdrop prepared (CARTO-600); then the automatic save, two seconds after each gesture, its copy when kept — started
+ * once the map is open and saving is allowed: an autosave of an empty or unreadable page would be noise in *Open…*.
+ * None on the start screen, where no map is open (the dev's table, CARTO-535).
+ */
+if (yearSession !== null)
+  void startOpenMap({
+    session: yearSession,
+    autosave: {
+      store,
       keepCopy: () => store.getState().keepAutosaveCopies,
       saveCopy: (document, map) => yearArchive.save(document, map, { overwrite: true }),
-      saveMap: () => yearSession.saveSilently(),
-    }),
-    map: () => yearSession.map(),
-    delayMs: AUTOSAVE_DELAY_MS,
-    now: () => new Date(),
-    timers: windowTimers,
-    report: notices,
-    words: diskWords,
+      now: () => new Date(),
+      timers: windowTimers,
+      report: notices,
+      words: diskWords,
+    },
+    signedIn: session.store,
+    showCities,
+    // Joined: started above, at the page's start.
+    backdrop: backdrop.prepare(),
+    setOpening: store.getState().setMapOpening,
+    alarms,
+    tabMap,
+    mapName,
   })
-  // It runs while the map is open and someone is signed in — or was, until a session expired mid-drawing — and stops
-  // while nobody is (CARTO-535, the dev's table of 2026-11-25)
-  const autosave = autosaveFollowsSession(
-    autosaveKeeper,
-    session.store,
-    () => yearSession.phase() === 'ready'
-  )
-  // The map read or refused, the year the page holds is the one whose cities are shown (CMS-676).
-  void yearSession.openOnStartup().then(autosave.follow).finally(showCities)
-}
 
 /**
  * A command of the map open — signed in, and a map open (CARTO-535, CARTO-536); declined in the console otherwise.
@@ -404,7 +404,7 @@ if (yearSession !== null) {
  * @returns the command
  */
 const onMap = (command: string, run: (mapSession: YearSession) => void): (() => void) =>
-  whenSignedIn(session, command, whenMapOpen(yearSession, command, run))
+  whenSignedIn(session, command, whenMapOpen(shownSession, command, run))
 
 /** The commands of the map open that act on the drawing: refused while the reference images are edited. */
 const onDrawing = drawingCommands(store, onMap)
@@ -449,6 +449,7 @@ const handleSignOut = (): void => {
 /** *Open…*, « Fermer la carte », « Nouvelle carte » and *Save as…*, with a map open or from the start screen (CARTO-536). */
 const mapGestures = createMapGestures({
   session: yearSession,
+  shown: mapName.get,
   version: () => store.getState().version,
   askSaveFirst: saveFirstQuestions.ask,
   carryView: () => {

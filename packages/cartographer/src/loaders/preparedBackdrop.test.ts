@@ -33,7 +33,7 @@ describe('preparedBackdrop', () => {
       const { load, last } = handLoad()
       const backdrop = preparedBackdrop(load)
 
-      backdrop.prepare()
+      void backdrop.prepare()
       const joined = backdrop.load(() => undefined)
       last()?.resolve('the relief')
 
@@ -46,7 +46,7 @@ describe('preparedBackdrop', () => {
     it('a map mounted again — after signing out and in — finds it ready, never baked anew', async () => {
       const { load, last } = handLoad()
       const backdrop = preparedBackdrop(load)
-      backdrop.prepare()
+      void backdrop.prepare()
       last()?.resolve('the relief')
       await backdrop.load(() => undefined)
 
@@ -57,7 +57,7 @@ describe('preparedBackdrop', () => {
     it('replays the progress so far to a map that joins late, then forwards the rest', () => {
       const { load, last } = handLoad()
       const backdrop = preparedBackdrop(load)
-      backdrop.prepare()
+      void backdrop.prepare()
       last()?.sink(0.4, 'relief')
       const bar = vi.fn()
 
@@ -84,7 +84,7 @@ describe('preparedBackdrop', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const { load, runs } = handLoad()
       const backdrop = preparedBackdrop(load)
-      backdrop.prepare()
+      void backdrop.prepare()
       runs[0]?.reject(new Error('offline'))
       await Promise.resolve()
       await Promise.resolve()
@@ -119,8 +119,8 @@ describe('preparedBackdrop', () => {
       const { load } = handLoad()
       const backdrop = preparedBackdrop(load)
 
-      backdrop.prepare()
-      backdrop.prepare()
+      void backdrop.prepare()
+      void backdrop.prepare()
 
       expect(load).toHaveBeenCalledTimes(1)
     })

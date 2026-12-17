@@ -12,6 +12,7 @@ function world(
     answer?: SaveFirstAnswer
     saves?: boolean
     drawsWhileSaving?: boolean
+    blocked?: boolean
   } = {}
 ): MapChangeDeps & { calls: string[] } {
   const calls: string[] = []
@@ -27,6 +28,7 @@ function world(
         return Promise.resolve(over.saves ?? true)
       },
     },
+    shown: () => (over.blocked === true ? null : '1100'),
     version: () => version,
     askSaveFirst: (reason) => {
       calls.push(`ask ${reason.kind === 'open' ? reason.map : reason.kind}`)
@@ -108,6 +110,14 @@ describe('changeMap', () => {
       const deps = world()
       expect(await changeMap(deps, '1100')).toBe(false)
       expect(deps.calls).toEqual([])
+    })
+
+    // CARTO-600: the map not opened whole was closed, the start screen shown; asked again, it is tried again
+    it('opens again a map closed at its opening, its session still naming it', async () => {
+      const deps = world({ blocked: true, modified: false })
+      expect(await changeMap(deps, '1100')).toBe(true)
+      // Never on screen, it has no view to carry
+      expect(deps.calls).toEqual(['go 1100'])
     })
   })
 })

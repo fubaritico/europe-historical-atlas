@@ -43,6 +43,7 @@ function world(open: 'none' | 'saved' | 'modified'): MapGesturesDeps & { calls: 
   return {
     calls,
     session: open === 'none' ? null : mapSession(calls, open === 'modified'),
+    shown: () => (open === 'none' ? null : '1100'),
     version: () => 1,
     askSaveFirst: (reason) => {
       calls.push(`ask ${reason.kind}`)
@@ -51,6 +52,10 @@ function world(open: 'none' | 'saved' | 'modified'): MapGesturesDeps & { calls: 
     carryView: () => calls.push('carry'),
     reloadOn: (map) => calls.push(`reload on ${map ?? 'the start screen'}`),
     archive: {
+      open: (map) =>
+        map === 'echec'
+          ? Promise.reject(new SyntaxError('not JSON'))
+          : Promise.resolve(createYearDocument(1100)),
       save: (_document, map) => {
         calls.push(`write ${map}`)
         return Promise.resolve({ map, polities: 0, vertices: 0 })
@@ -123,6 +128,18 @@ describe('createMapGestures', () => {
       })
       expect(deps.calls).toEqual([])
     })
+
+    // CARTO-600, the dev: « s'il y a un problème de chargement, tu as la modale, c'est tout »
+    it.each(['none', 'modified'] as const)(
+      'reloads nothing for a map it cannot read, from %s, said in the dialogue',
+      async (open) => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined)
+        const deps = world(open)
+        expect(await createMapGestures(deps).openMap('echec')).toBe(false)
+        expect(deps.calls).toEqual([])
+        expect(deps.report).toHaveBeenCalledWith(expect.objectContaining({ tone: 'alarm' }))
+      }
+    )
 
     it('declines to close a map on the start screen, said in the console', async () => {
       const deps = world('none')

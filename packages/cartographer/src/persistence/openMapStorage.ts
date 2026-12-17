@@ -65,10 +65,11 @@ export interface TabMapKeeper {
   /** No map kept, then the page reloaded — « Se déconnecter » closes the map (the dev, 2026-11-25). */
   forget: () => void
   /**
-   * Keep the map the page has become, with no reload — *Save as…*; a refused write said.
-   * @param map - the map's name
+   * Keep the map the page has become, with no reload — *Save as…*, or none for a map that could not be opened whole
+   * (CARTO-600); a refused write said.
+   * @param map - the map's name, or `null` for the start screen
    */
-  follow: (map: string) => void
+  follow: (map: string | null) => void
 }
 
 /** What keeping the map open needs. */
@@ -101,7 +102,8 @@ export function createTabMapKeeper(deps: TabMapKeeperDeps): TabMapKeeper {
       reloadOn(null)
     },
     follow: (map) => {
-      if (!keepOpenMap(deps.storage, map)) deps.refused(map)
+      const kept = map === null ? forgetOpenMap(deps.storage) : keepOpenMap(deps.storage, map)
+      if (!kept) deps.refused(map)
     },
   }
 }

@@ -76,8 +76,27 @@ async function editCommand(user: ReturnType<typeof userEvent.setup>, name: RegEx
   return screen.getByRole('menuitem', { name })
 }
 
+const titles = () =>
+  ['File', 'Edit'].map((name) =>
+    screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')
+  )
+
 describe('MenuBarPanel', () => {
   describe('happy path', () => {
+    // CARTO-600, the dev: « tant que c'est en train de s'ouvrir, tu peux pas utiliser les menus de la barre du haut »
+    it('greys File and Edit whole while the map opens, and gives them back once it is settled', () => {
+      const shared = store()
+      act(() => {
+        shared.getState().setMapOpening(true)
+      })
+      mount(shared)
+      expect(titles()).toEqual(['true', 'true'])
+      act(() => {
+        shared.getState().setMapOpening(false)
+      })
+      expect(titles()).toEqual([null, null])
+    })
+
     // The dev, 2026-11-05: one paste, named after what the clipboard holds and the polity selected.
     it('names the paste after a sheet held, short', async () => {
       const shared = store()

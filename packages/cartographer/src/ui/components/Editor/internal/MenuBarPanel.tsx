@@ -64,6 +64,8 @@ export function MenuBarPanel({
   // What the clipboard holds, as the root mirrors it — the one route every menu reads it by (`clipboardSlice`).
   const held = store((state) => state.held)
   const keepCopies = store((state) => state.keepAutosaveCopies)
+  // CARTO-600: while the map opens, the menus are greyed whole — nothing to close nor save yet.
+  const opening = store((state) => state.mapOpening)
   const imageMode = store((state) => state.imageMode)
   const images = store((state) => state.images)
   const selectedImageId = store((state) => state.selectedImageId)
@@ -104,5 +106,7 @@ export function MenuBarPanel({
   )
 
   // Render
-  return <MenuBar label={t('menuBar')} menus={disabled === true ? greyed(menus) : menus} />
+  return (
+    <MenuBar label={t('menuBar')} menus={disabled === true || opening ? greyed(menus) : menus} />
+  )
 }
