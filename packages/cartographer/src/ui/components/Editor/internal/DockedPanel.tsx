@@ -1,3 +1,4 @@
+import { PanelFoldContext } from '../../../utils/panelFold'
 import { CitiesPanel } from '../../CitiesPanel'
 import { EnvelopePanel } from '../../EnvelopePanel'
 import { ImagesPanel } from '../../ImagesPanel'
@@ -11,6 +12,7 @@ import type { PanelId } from '../../../../state/panelsSlice'
 import type { PolityColourSource } from '../../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { WikidataSource } from '../../../../wikidata/wikidataSource'
+import type { PanelFold } from '../../../utils/panelFold'
 
 /** What the panels need, between them. */
 export interface PanelDeps {
@@ -25,12 +27,28 @@ export interface PanelDeps {
 }
 
 /**
- * The panel a frame holds, by its id.
- * @param props - the panel's id, and what the panels need
+ * The panel a frame holds, by its id, handed its fold (CARTO-336).
+ * @param props - the panel's id, its fold, and what the panels need
  * @param props.id - the panel
+ * @param props.fold - whether it is folded on its head and how it opens; `null` for a floating panel, which never folds
  * @returns the panel
  */
-export function DockedPanel({ id, ...deps }: PanelDeps & { id: PanelId }) {
+export function DockedPanel({
+  id,
+  fold,
+  ...deps
+}: PanelDeps & { id: PanelId; fold: PanelFold | null }) {
+  // Render
+  return <PanelFoldContext value={fold}>{panelOf(id, deps)}</PanelFoldContext>
+}
+
+/**
+ * The panel of an id.
+ * @param id - the panel
+ * @param deps - what the panels need
+ * @returns the panel
+ */
+function panelOf(id: PanelId, deps: PanelDeps) {
   switch (id) {
     case 'polities':
       return <PolitiesPanel {...deps} />

@@ -83,6 +83,8 @@ export function useFrameGesture(
       session.current = null
       if (current === null || frame.current === null) return
       const outcome = endSession(current, frame.current, insertLine.current)
+      // A press on the head released before the threshold moved nothing: a click on the head.
+      if (outcome === null && current.kind === 'move') props.onHeadClick?.(id)
       if (outcome === null) return
       if (isDrop(outcome)) onDrop(id, outcome)
       else if (floating) onResizeFloating(id, outcome)

@@ -28,6 +28,16 @@ export interface PanelFrameProps {
    * the frame that is inert, not a wrapper around the panel, so `.panel-frame > .panel` still holds.
    */
   inert?: boolean
+  /**
+   * Whether the docked panel is folded on its head (CARTO-336): it then takes its head's height alone, whatever height
+   * the author dragged it to — kept for when it opens again.
+   */
+  folded?: boolean
+  /**
+   * A press on the panel's head released without moving — a click, not a drag (CARTO-336: it opens a docked panel).
+   * @param id - the panel
+   */
+  onHeadClick?: (id: PanelId) => void
   /** The column and the other docked panels, read when a drag begins. */
   geometry: (id: PanelId) => DockGeometry
   /** The column's insertion line, shown where a panel would dock. */

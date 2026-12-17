@@ -1,7 +1,6 @@
-import { writeAction, writeFeature, writePosition, writeResult } from '../../utils/statusBar'
-
 import { FILL } from './areaStyle'
 import { useEditorAssets } from './hooks/useEditorAssets'
+import { useStatusWriters } from './hooks/useStatusWriters'
 import { BackdropFailure } from './internal/BackdropFailure'
 import { BackdropWaiting } from './internal/BackdropWaiting'
 import { MapCanvas } from './internal/MapCanvas'
@@ -96,18 +95,12 @@ export function MapArea({
   const { assets, error, fraction, step } = useEditorAssets(load)
 
   // Handlers
-  const handleHover = (lonLat: [number, number] | null) => {
-    writePosition(statusRef.current, lonLat)
-  }
-  const handleAction = (sentence: string | null) => {
-    writeAction(actionRef.current, sentence)
-  }
-  const handleResult = (message: string | null) => {
-    writeResult(resultRef.current, message)
-  }
-  const handleFeature = (feature: string | null) => {
-    writeFeature(featureRef.current, feature)
-  }
+  const { handleHover, handleAction, handleResult, handleFeature } = useStatusWriters({
+    statusRef,
+    actionRef,
+    resultRef,
+    featureRef,
+  })
 
   // Render
   if (error !== null) return <BackdropFailure error={error} />

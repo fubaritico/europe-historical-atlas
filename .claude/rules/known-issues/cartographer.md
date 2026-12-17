@@ -365,3 +365,12 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   year, 2026-12-17), so a map of 1410 gets an empty list until 1410 is entered or the durations are (the dev's next
   step). Each row is a design-system checkbox, not timed on a long list. **Remedy if it lags**: a virtualised list.
   **Severity: à savoir.**
+- **The map's canvas restarts whenever one of its fourteen dependencies changes identity** (2026-12-17, CARTO-336, review
+  ARCH-003, my decision): the surface's ref callback (`MapArea/hooks/useSurface`) is kept across renders only while the
+  store, the backdrop, the layers, the style, the colours, the history, the image desk and the four status writers stay the
+  same objects — and a restart costs 3.6 s (measured on 1100: it was the slowness of a panel docked or floated, every
+  render of the editor restarting the canvas). All are stable today (module constants in `main.tsx`, `useStatusWriters`),
+  and the two hooks' tests pin their own stability; nothing pins the chain from `main.tsx` down. **Trigger**: a prop
+  handed inline (`style={{…}}`) or a wrapped `colours` — the map slow again at every render, silently. **Remedy then**: the
+  handlers behind a ref read at call time, the restart list reduced to what the canvas is made of (store, backdrop,
+  layers). **Severity: à savoir.**

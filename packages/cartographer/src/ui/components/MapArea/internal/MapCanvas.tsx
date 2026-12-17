@@ -1,12 +1,8 @@
 import { useId, useRef } from 'react'
 
-import { canvasWords } from '../../../../canvas/canvasWords'
-import { rasterToCanvas } from '../../../../canvas/tribeFeatherCache'
-import { MAX_SNAP_REACH_KM } from '../../../../viewport/toolReach'
-import { useLocaleStore } from '../../../hooks/useLocaleStore'
 import { useTranslation } from '../../../hooks/useTranslation'
+import { useSurface } from '../hooks/useSurface'
 import { MAP_AREA_MESSAGES } from '../i18n'
-import { startSurface } from '../utils/startSurface'
 
 import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../../canvas/paint/painter'
@@ -111,7 +107,6 @@ const OVERLAY_STYLE = {
 export function MapCanvas({ label, ...controller }: MapCanvasProps) {
   // Context
   const t = useTranslation(MAP_AREA_MESSAGES)
-  const localeStore = useLocaleStore()
 
   // Ids
   const instructionsId = useId()
@@ -121,6 +116,9 @@ export function MapCanvas({ label, ...controller }: MapCanvasProps) {
   // (refs attach in tree order). Being positioned, it still paints above the static canvas, and it lets
   // every pointer event through to the element that owns them.
   const overlay = useRef<HTMLCanvasElement | null>(null)
+
+  // Handlers
+  const surface = useSurface(controller, overlay)
 
   // Render
   return (
@@ -138,18 +136,7 @@ export function MapCanvas({ label, ...controller }: MapCanvasProps) {
         // order, which is the defect `jsx-a11y` has a rule against.
         tabIndex={0}
         style={{ display: 'block', width: '100%', height: '100%' }}
-        ref={(node) => {
-          if (node === null) return undefined
-          // The controller's dependencies pass through as they came, gathered rather than named one by
-          // one: a prop added to the controller is then one line in `MapCanvasProps`, not three here.
-          return startSurface(node, overlay.current, {
-            ...controller,
-            maxSnapReachKm: MAX_SNAP_REACH_KM,
-            tribeImage: rasterToCanvas,
-            // Asked at each gesture: the canvas is started once, and the language can change under it.
-            words: () => canvasWords(localeStore.get()),
-          })
-        }}
+        ref={surface}
       />
     </>
   )

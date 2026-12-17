@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 
 import { testStore } from '../../../../canvas/testGestureContext'
+import { UNFOLDED_FLOAT_HEIGHT } from '../../../../state/panelsSlice'
 import { createPolityColourSource } from '../../../../state/polityColourSource'
 import { renderInEnglish } from '../../../testing/renderInEnglish'
 
@@ -86,13 +87,24 @@ function footOf(title: string): Element {
 }
 
 /**
+ * What a press on a panel's title lands on: the title's own text — in the column, the element that opens it
+ * (CARTO-336), where the author's pointer is.
+ * @param title - the panel's title
+ * @returns the element pressed
+ */
+function titleOf(title: string): Element {
+  const head = screen.getByRole('heading', { name: title })
+  return head.querySelector('.panel__fold') ?? head
+}
+
+/**
  * Drag a panel by its head's title from one point to another.
  * @param title - the panel's title
  * @param from - where the press is
  * @param to - where the release is
  */
 function drag(title: string, from: [number, number], to: [number, number]): void {
-  const head = screen.getByRole('heading', { name: title })
+  const head = titleOf(title)
   const frame = head.closest('.panel-frame')
   if (frame === null) throw new Error(`no frame for ${title}`)
   act(() => {
@@ -138,16 +150,95 @@ const layersField = (): HTMLElement => {
   return field
 }
 
+/**
+ * Whether a docked panel is open, read on its title (CARTO-336).
+ * @param title - the panel's title
+ * @returns its `aria-expanded`
+ */
+function expanded(title: string): string | null {
+  return titleOf(title).getAttribute('aria-expanded')
+}
+
+/**
+ * Press a panel's title and release it where it was: a click, by the pointer.
+ * @param title - the panel's title
+ */
+function clickTitle(title: string): void {
+  const target = titleOf(title)
+  const frame = target.closest('.panel-frame')
+  if (frame === null) throw new Error(`no frame for ${title}`)
+  act(() => {
+    fireEvent.pointerDown(target, { button: 0, clientX: 1000, clientY: 10, pointerId: 1 })
+    fireEvent.pointerUp(frame, { clientX: 1000, clientY: 10, pointerId: 1 })
+  })
+}
+
 // The dev, 2026-11-02: "draggable, resizable, magnetised to the right column, like in Illustrator".
 describe('Dock', () => {
   describe('happy path', () => {
+    // CARTO-336, the dev: « en ouvrir un replie les autres »
+    it('opens {Polities} alone, the other docked panels folded on their head, and opens another clicked on its title', () => {
+      const store = mount()
+      expect([expanded('Polities'), expanded('Cities'), expanded('Layers')]).toEqual([
+        'true',
+        'false',
+        'false',
+      ])
+      expect(screen.queryByRole('button', { name: 'Hide borders' })).toBeNull()
+      clickTitle('Layers')
+      expect([expanded('Polities'), expanded('Layers')]).toEqual(['false', 'true'])
+      expect(screen.getByRole('button', { name: 'Hide borders' })).toBeTruthy()
+      expect(store.getState().openPanel).toBe('layers')
+      expect(store.getState().panelLayout.docked).toContain('layers')
+    })
+
+    it('opens a docked panel from the keyboard, ‹enter› on its title', () => {
+      const store = mount()
+      act(() => {
+        fireEvent.keyDown(titleOf('Cities'), { key: 'Enter' })
+      })
+      expect(store.getState().openPanel).toBe('cities')
+    })
+
+    it('drags a folded panel out of the column by its title, and opens nothing', () => {
+      const store = mount()
+      drag('Layers', [1000, 310], [500, 300])
+      expect(store.getState().panelLayout.docked).not.toContain('layers')
+      expect(store.getState().panelLayout.floating.layers).toBeDefined()
+      expect(store.getState().openPanel).toBe('polities')
+    })
+
+    it('gives a folded panel no foot, so the height set for its opening stays', () => {
+      const store = mount()
+      act(() => {
+        store.getState().setPanelHeight('cities', 410)
+      })
+      const foot = frameOf('Cities').querySelector('.panel-frame__resize--bottom')
+      expect(foot).toBeNull()
+      expect(store.getState().panelLayout.heights.cities).toBe(410)
+      clickTitle('Cities')
+      expect(frameOf('Cities').querySelector('.panel-frame__resize--bottom')).not.toBeNull()
+    })
+
+    it('keeps a floating panel open, and opens the column’s first when the open one is floated', () => {
+      const store = mount()
+      act(() => {
+        store.getState().floatPanel('polities', { x: 100, y: 100, width: 300, height: 400 })
+      })
+      const first = store.getState().panelLayout.docked[0]
+      expect(first).toBe('line')
+      expect(expanded('Line')).toBe('true')
+      // The floating {Polities} has no fold: its title opens nothing
+      expect(titleOf('Polities').getAttribute('aria-expanded')).toBeNull()
+    })
+
     it('floats {Cities} dragged over the canvas, where it is dropped, out of the column', () => {
       const store = mount()
       drag('Cities', [1000, 410], [500, 300])
       const { docked, floating } = store.getState().panelLayout
       expect(docked).not.toContain('cities')
-      // The fifth frame, 400–500 px, moved by the pointer's −500, −110.
-      expect(floating.cities).toEqual({ x: 420, y: 290, width: 280, height: 100 })
+      // The fifth frame, 400–500 px, moved by the pointer's −500, −110; folded, it floats open (CARTO-336).
+      expect(floating.cities).toEqual({ x: 420, y: 290, width: 280, height: UNFOLDED_FLOAT_HEIGHT })
     })
 
     it('docks a floating {Cities} dragged back onto the column, at the place shown, and the line hides', () => {
@@ -230,6 +321,10 @@ describe('Dock', () => {
 
     it('gives a docked panel the height its foot is dragged to', () => {
       const store = mount()
+      // Opened first: a folded panel has no foot (CARTO-336)
+      act(() => {
+        store.getState().openDockedPanel('layers')
+      })
       const foot = footOf('Layers')
       act(() => {
         fireEvent.pointerDown(foot, { button: 0, clientX: 1000, clientY: 400, pointerId: 1 })
@@ -341,6 +436,10 @@ describe('Dock', () => {
 
     it('moves nothing from a press on a control of a panel, dragged far over the canvas', () => {
       const store = mount()
+      // {Layers} opened first: folded on its head, its eye is hidden (CARTO-336)
+      act(() => {
+        store.getState().openDockedPanel('layers')
+      })
       const before = store.getState().panelLayout
       const eye = screen.getByRole('button', { name: 'Hide borders' })
       const frame = eye.closest('.panel-frame')
@@ -356,6 +455,10 @@ describe('Dock', () => {
     // Review QUAL-002: a click on a foot pinned the panel at its content's height, kept for good.
     it('pins no height on a click on a docked panel’s foot', () => {
       const store = mount()
+      // Opened first: a folded panel has no foot (CARTO-336)
+      act(() => {
+        store.getState().openDockedPanel('layers')
+      })
       const foot = footOf('Layers')
       act(() => {
         fireEvent.pointerDown(foot, { button: 0, clientX: 1000, clientY: 400, pointerId: 1 })

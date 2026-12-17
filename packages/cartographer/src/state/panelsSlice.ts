@@ -89,6 +89,12 @@ export interface PanelsState {
    * resized — is the last here and drawn over the others. Not part of the kept layout: a reload starts them level.
    */
   panelFront: readonly PanelId[]
+  /**
+   * The docked panel open (CARTO-336, the dev: *"on ne va pas avoir cinquante panneaux ouverts"*): the other docked
+   * panels are folded on their head. When it is not docked — floated, or never docked — the column's first panel is
+   * the open one ({@link openDocked}). Not part of the kept layout: a reload opens `{Polities}`.
+   */
+  openPanel: PanelId
 }
 
 /** What may be done to the panels. */
@@ -133,6 +139,11 @@ export interface PanelsActions {
    * @param id - the panel
    */
   bringPanelToFront: (id: PanelId) => void
+  /**
+   * Open a docked panel, the other docked panels folding on their head (CARTO-336).
+   * @param id - the panel
+   */
+  openDockedPanel: (id: PanelId) => void
 }
 
 /** The slice: the layout, and the ways to change it. */
@@ -180,6 +191,75 @@ export function withPanelInFront(front: readonly PanelId[], id: PanelId): readon
 }
 
 /**
+ * The height a folded panel floats at when the author never set one (CARTO-336, the dev: *"il doit être sorti
+ * ouvert"*): folded, its frame is its head alone, so the rectangle the drag hands over has no body in it. The author
+ * resizes it from there.
+ */
+export const UNFOLDED_FLOAT_HEIGHT = 320
+
+/**
+ * Where a panel floats once dropped out of the column: a folded one opens, at the height the author gave it in the
+ * column, else {@link UNFOLDED_FLOAT_HEIGHT}; the open one, or one already floating, keeps the rectangle it was dropped
+ * with (CARTO-336).
+ * @param state - the layout and the panel chosen open
+ * @param state.panelLayout - where the panels are
+ * @param state.openPanel - the panel chosen open
+ * @param id - the panel
+ * @param rect - the rectangle the gesture hands over
+ * @returns the rectangle it floats at
+ */
+export function floatedRect(
+  state: Pick<PanelsState, 'panelLayout' | 'openPanel'>,
+  id: PanelId,
+  rect: PanelRect
+): PanelRect {
+  const { panelLayout, openPanel } = state
+  if (!isFolded(panelLayout, openPanel, id)) return rect
+  return { ...rect, height: panelLayout.heights[id] ?? UNFOLDED_FLOAT_HEIGHT }
+}
+
+/**
+ * The docked panel open, `{Polities}` until another is chosen, and its setter (CARTO-336).
+ * @param set - the store's setter
+ * @param get - the store's getter
+ * @returns the state and its action
+ */
+function foldActions(
+  set: (partial: Pick<PanelsSlice, 'openPanel'>) => void,
+  get: () => Pick<PanelsSlice, 'openPanel'>
+): Pick<PanelsSlice, 'openPanel' | 'openDockedPanel'> {
+  return {
+    openPanel: 'polities',
+    openDockedPanel: (id): void => {
+      if (get().openPanel !== id) set({ openPanel: id })
+    },
+  }
+}
+
+/**
+ * The docked panel shown open: the one chosen when it is docked, else the column's first — never none while the column
+ * holds a panel (CARTO-336).
+ * @param layout - where the panels are
+ * @param open - the panel chosen open
+ * @returns the panel open, `null` for an empty column
+ */
+export function openDocked(layout: PanelLayout, open: PanelId): PanelId | null {
+  return layout.docked.includes(open) ? open : (layout.docked[0] ?? null)
+}
+
+/**
+ * Whether a panel is folded on its head: docked, and not the one open (CARTO-336) — the one rule the dock and the
+ * float read.
+ * @param layout - where the panels are
+ * @param open - the panel chosen open
+ * @param id - the panel
+ * @returns `true` for a docked panel other than the open one
+ */
+export function isFolded(layout: PanelLayout, open: PanelId, id: PanelId): boolean {
+  return layout.docked.includes(id) && openDocked(layout, open) !== id
+}
+
+/**
  * Open a panels slice: every panel docked, at the design's width.
  * @param set - the store's setter
  * @param get - the store's getter
@@ -194,13 +274,14 @@ export const createPanelsSlice: StateCreator<
   panelLayout: DEFAULT_PANEL_LAYOUT,
   listQueries: { polities: '', cities: '' },
   panelFront: [],
+  ...foldActions(set, get),
   setListQuery: (list, query): void => {
     set({ listQueries: { ...get().listQueries, [list]: query } })
   },
   floatPanel: (id, rect): void => {
     // Floated or resized, it is the one the author is handling: in front.
     set({
-      panelLayout: withPanelFloating(get().panelLayout, id, rect),
+      panelLayout: withPanelFloating(get().panelLayout, id, floatedRect(get(), id, rect)),
       panelFront: withPanelInFront(get().panelFront, id),
     })
   },
