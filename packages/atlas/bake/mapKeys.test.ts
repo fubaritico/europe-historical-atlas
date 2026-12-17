@@ -80,7 +80,7 @@ const BAKED_AT_VERSION = {
     'years/1100/tiles/1/0-0.png': '1vbbzgz.1a4iqp1.1398104',
     'years/1100/tiles/2/0-0.png': 'c984p2.1ke1pf6.1398104',
     'years/1100/tiles/3/0-0.png': '1wtohbz.n6zfh7.1398104',
-    'years/1100/year.ready.bin': 'mkliem.pf2v18.964',
+    'years/1100/year.ready.bin': '9dw6d5.1blaygl.968',
   },
 } as const
 

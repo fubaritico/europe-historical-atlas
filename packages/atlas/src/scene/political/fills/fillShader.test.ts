@@ -140,7 +140,8 @@ describe('shaderBandShade', () => {
       expect(HATCH_FRAGMENT_SHADER).toContain(
         'float bandAt(float km, float sovereign, float sovereignWidth)'
       )
-      expect(HATCH_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, strength);')
+      // A hatch lays its band as much as its painted stripes cover (CORE-486): an empty stripe bares the relief.
+      expect(HATCH_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, laid);')
     })
   })
 

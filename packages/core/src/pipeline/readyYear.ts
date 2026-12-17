@@ -32,9 +32,11 @@ export const READY_YEAR_FILE = 'year.ready.bin'
  * ink and weight), 3 since its opacity (2026-12-08) — a file of 2 holds inks with no opacity; 4 since the borders stop
  * at the relief's frame (ATLAS-566, 2026-12-09) — a file of 3 holds lines run out over the margin; 6 since the tribes'
  * vertices are shared and their indices written as differences (2026-12-15) — a file of 4 holds three vertices a
- * triangle, six times the vertices (5, the indices as they are, lived an hour on the coder's machine, never published).
+ * triangle, six times the vertices (5, the indices as they are, lived an hour on the coder's machine, never published);
+ * 7 since a polity drawn with no fill lays an empty stripe in a hatch (CORE-486, 2026-12-17) — a file of 6 left such a
+ * piece unhatched.
  */
-export const READY_YEAR_VERSION = 6
+export const READY_YEAR_VERSION = 7
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const

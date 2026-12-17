@@ -27,6 +27,11 @@ export interface HatchArrays {
   positions: Float32Array
   /** Three bytes per vertex for each of the {@link HATCH_MAX_COLOURS} colours, the first polity's first. */
   colours: Uint8Array[]
+  /**
+   * Four bytes per vertex, one per stripe: `255` where it is painted, `0` where its polity has no fill and the stripe is
+   * left empty — the relief bare between the others' (CORE-486).
+   */
+  presence: Uint8Array
   /** How many colours take turns on each vertex's piece, `2` to {@link HATCH_MAX_COLOURS} — one byte a vertex. */
   counts: Uint8Array
   /** Three indices per triangle. */
@@ -46,6 +51,31 @@ function paint(bytes: Uint8Array, colour: RgbColor, from: number, count: number)
     bytes[3 * vertex + 1] = colour.g
     bytes[3 * vertex + 2] = colour.b
   }
+}
+
+/**
+ * Write a piece's stripes over its run of vertices: each painted one's colour, and which are painted — an empty stripe
+ * keeps its colour and its presence at nought, so the shader lays nothing there (CORE-486).
+ * @param buffers - the colours' buffers and the presence buffer
+ * @param buffers.colours - one buffer per stripe, three bytes a vertex
+ * @param buffers.presence - four bytes a vertex
+ * @param taken - the piece's colours, {@link HATCH_MAX_COLOURS} at most, `null` for an empty stripe
+ * @param from - the first vertex
+ * @param count - how many vertices
+ */
+function paintStripes(
+  buffers: { colours: Uint8Array[]; presence: Uint8Array },
+  taken: readonly (RgbColor | null)[],
+  from: number,
+  count: number
+): void {
+  taken.forEach((colour, k) => {
+    const bytes = buffers.colours[k]
+    if (bytes === undefined || colour === null) return
+    paint(bytes, colour, from, count)
+    for (let vertex = from; vertex < from + count; vertex++)
+      buffers.presence[HATCH_MAX_COLOURS * vertex + k] = 255
+  })
 }
 
 /**
@@ -89,6 +119,7 @@ export function hatchBuffers(
     throw new Error('[atlas] the hatches were laid with no level of distances')
   const colours = Array.from({ length: HATCH_MAX_COLOURS }, () => new Uint8Array(vertices * 3))
   const counts = new Uint8Array(vertices)
+  const presence = new Uint8Array(vertices * HATCH_MAX_COLOURS)
   let at = 0
   hatches.forEach((hatch, i) => {
     // One fill per piece, cut from the pieces themselves: a missing one is a defect, never an empty run (review QUAL-002).
@@ -100,12 +131,9 @@ export function hatchBuffers(
         `[atlas] ${String(hatch.colours.length)} polities overlap on one piece (${hatch.polities.join(', ')}): only the first ${String(HATCH_MAX_COLOURS)} are striped`
       )
     const taken = hatch.colours.slice(0, HATCH_MAX_COLOURS)
-    taken.forEach((colour, k) => {
-      const bytes = colours[k]
-      if (bytes !== undefined) paint(bytes, colour, at, run)
-    })
+    paintStripes({ colours, presence }, taken, at, run)
     counts.fill(taken.length, at, at + run)
     at += run
   })
-  return { positions, colours, counts, bandDepth, bandKm, indices }
+  return { positions, colours, presence, counts, bandDepth, bandKm, indices }
 }

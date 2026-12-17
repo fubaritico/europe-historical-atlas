@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { encodeReadyYear, readReadyYear, readyYearPath, readyYearStamp } from './readyYear'
+import {
+  READY_YEAR_VERSION,
+  encodeReadyYear,
+  readReadyYear,
+  readyYearPath,
+  readyYearStamp,
+} from './readyYear'
 
 import type { ReadyYear, ReadyYearInputs } from './readyYear'
 import type { SettledYear } from './settleYear'
@@ -165,7 +171,7 @@ describe('a year prepared by the build', () => {
     it('refuses bytes that are not the file, another version, and a file cut short', () => {
       const bytes = encodeReadyYear(YEAR)
       const other = bytes.slice()
-      other[4] = 7
+      other[4] = READY_YEAR_VERSION + 1
       expect([
         refusal(new Uint8Array(3)),
         refusal(new Uint8Array(32)),
@@ -176,7 +182,7 @@ describe('a year prepared by the build', () => {
       ]).toEqual([
         '3 bytes',
         'not its opening bytes',
-        'version 7, 6 expected',
+        `version ${String(READY_YEAR_VERSION + 1)}, ${String(READY_YEAR_VERSION)} expected`,
         '40 bytes, cut short',
         'a tribe runs past the end of the file',
         'bytes left after its tribes',
