@@ -161,6 +161,14 @@ describe('paintHatches', () => {
       expect(stripeFills(calls)).toEqual(['#a00', '#0a0', '#00a', '#aa0'])
     })
 
+    // CORE-486: a polity drawn with no fill leaves its stripes as the relief laid under them — nothing is filled there.
+    it('lays no stripe for an empty one, the others’ keeping their rank', () => {
+      const { ctx, calls } = recording()
+      paintHatches(ctx, [{ ...SQUARE, colours: ['#0000ff', null] }], layout())
+
+      expect(stripeFills(calls)).toEqual(['#0000ff'])
+    })
+
     it('gives each colour every n-th stripe, counted from the origin', () => {
       const { ctx, calls } = recording()
       paintHatches(ctx, [SQUARE], layout({ width: 10 }))

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { overlapHatches } from './overlapHatches'
+import { isHatched, overlapHatches, stripeInks } from './overlapHatches'
 import * as overlapsModule from './overlaps'
 import { TWO_OVERLAPPING, squaresDocument } from './testing/overlapFixtures'
 import { yearOverlaps } from './yearOverlaps'
@@ -126,27 +126,32 @@ describe('overlapHatches', () => {
     })
   })
 
-  // CARTO-445: an uncoloured polity lays no stripe; a piece left with one colour is not hatched, as in the Cartographer.
+  // CORE-486 (the dev, 2026-11-19): an uncoloured polity lays an empty stripe — the Karelians half Novgorod's, half
+  // no one's. It replaced CARTO-445's rule, where such a piece was not hatched at all.
   describe('uncoloured polities', () => {
     const THREE: SquarePolity[] = [
       ...TWO_OVERLAPPING,
       { id: 'test3', square: [0.5, 40, 2], colour: '#20ff40' },
     ]
 
-    it('hatches no piece an uncoloured polity shares with one coloured polity alone', () => {
+    it('hatches a piece an uncoloured polity shares with a coloured one, its stripe left empty', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
         { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
         NO_BAND
       )
-      expect(hatches).toEqual([])
+      expect(hatches.map(({ polities, colours }) => [polities, colours])).toEqual([
+        [
+          ['test1', 'test2'],
+          [null, { r: 0x20, g: 0x40, b: 0xff }],
+        ],
+      ])
     })
 
-    it('stripes a piece in its coloured polities only', () => {
-      const document = squaresDocument(THREE)
+    it('keeps an uncoloured polity’s empty stripe among several coloured ones', () => {
       const { hatches } = overlapHatches(
-        yearOverlaps(document),
+        yearOverlaps(squaresDocument(THREE)),
         BBOX,
         {
           colours: new Map([
@@ -157,8 +162,18 @@ describe('overlapHatches', () => {
         },
         NO_BAND
       )
-      expect(hatches.length).toBeGreaterThan(0)
-      for (const hatch of hatches) expect(hatch.polities).not.toContain('test1')
+      const three = hatches.find((hatch) => hatch.polities.length === 3)
+      expect(three?.colours.filter((colour) => colour === null)).toHaveLength(1)
+    })
+
+    it('hatches no piece shared by uncoloured polities alone', () => {
+      const { hatches } = overlapHatches(
+        yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
+        BBOX,
+        { colours: new Map(), uncoloured: new Set(['test1', 'test2']) },
+        NO_BAND
+      )
+      expect(hatches).toEqual([])
     })
   })
 
@@ -189,5 +204,38 @@ describe('overlapHatches', () => {
       )
       expect(hatches).toEqual([])
     })
+  })
+})
+
+// CORE-486, review ARCH-001: one rule for both applications — which stripe is painted, which is empty, which piece kept.
+describe('stripeInks', () => {
+  const PAINTED = {
+    colours: new Map([['novgorod', '#2a8a3a']]),
+    uncoloured: new Set(['karelians']),
+  }
+
+  it('gives a coloured polity its colour and an uncoloured one an empty stripe, in order', () => {
+    expect(stripeInks(['karelians', 'novgorod'], PAINTED)).toEqual({
+      inks: [null, '#2a8a3a'],
+      missing: [],
+    })
+  })
+
+  it('sets aside a polity neither coloured nor uncoloured, laying no stripe for it', () => {
+    expect(stripeInks(['novgorod', 'unknown'], PAINTED)).toEqual({
+      inks: ['#2a8a3a'],
+      missing: ['unknown'],
+    })
+  })
+})
+
+describe('isHatched', () => {
+  it('hatches two stripes or more with one painted at least', () => {
+    expect([
+      isHatched(['#2a8a3a', null]),
+      isHatched(['#2a8a3a', '#ff0000']),
+      isHatched([null, null]),
+      isHatched(['#2a8a3a']),
+    ]).toEqual([true, true, false, false])
   })
 })

@@ -1,6 +1,8 @@
 import { handFor } from '@europe-historical-atlas/core/data/borderHands'
 import { isRingOpen } from '@europe-historical-atlas/core/data/outlines'
+import { isHatched, stripeInks } from '@europe-historical-atlas/core/data/overlapHatches'
 import { paintRanks } from '@europe-historical-atlas/core/data/paintOrder'
+import { uncolouredIds } from '@europe-historical-atlas/core/data/polityColours'
 import { isIdentified, sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
 import {
   asSeenAcrossTribes,
@@ -381,25 +383,27 @@ export function projectedBorders(
 }
 
 /**
- * Each overlap on screen, in the colours of the polities covering it, in turn (CARTO-364). A polity with no colour is
- * one the registry lacks — not painted (`projectedFills`), so not hatched either; a piece left with fewer than two
- * colours is no longer an overlap on screen.
+ * Each overlap on screen, in the colours of the polities covering it, in turn (CARTO-364). **A polity drawn with no
+ * fill lays an empty stripe** (CORE-486, the dev, 2026-11-19: the Karelians half Novgorod's, half no one's): the bare
+ * relief between the others' stripes, as the atlas does (`core/data/overlapHatches`). A polity with no colour that is
+ * not one of those is one the registry lacks — not painted (`projectedFills`), so it lays no stripe at all. A piece
+ * left with fewer than two stripes, or with no colour, is no longer an overlap on screen.
  * @param overlaps - the overlaps, in backdrop pixels
  * @param colours - each polity's colour, by id
+ * @param uncoloured - the polities drawn with no fill (`uncolouredIds`)
  * @param viewport - the current view
  * @returns the pieces to hatch
  */
 export function projectedHatches(
   overlaps: SceneInputs['overlaps'],
   colours: ReadonlyMap<string, string>,
+  uncoloured: ReadonlySet<string>,
   viewport: Viewport
 ): CanvasScene['hatches'] {
   return overlaps.flatMap(({ polities, rings }) => {
-    const inks = polities.flatMap((polity) => {
-      const colour = colours.get(polity)
-      return colour === undefined ? [] : [colour]
-    })
-    if (inks.length < 2) return []
+    // The polities the registry lacks lay no stripe at all, as before CORE-486.
+    const { inks } = stripeInks(polities, { colours, uncoloured })
+    if (!isHatched(inks)) return []
     return [
       {
         rings: rings.map((ring) => ring.map((point) => backdropToScreen(viewport, point))),
@@ -407,6 +411,21 @@ export function projectedHatches(
       },
     ]
   })
+}
+
+/**
+ * The scene's hatches: the overlaps through the view, a polity drawn with no fill laying an empty stripe.
+ * @param document - the document, whose polities say which have no fill
+ * @param inputs - the overlaps, the colours and the view
+ * @returns the pieces to hatch
+ */
+function sceneHatches(document: YearDocument, inputs: SceneInputs): CanvasScene['hatches'] {
+  return projectedHatches(
+    inputs.overlaps,
+    inputs.colours,
+    uncolouredIds(document.polities),
+    inputs.viewport
+  )
 }
 
 /**
@@ -558,7 +577,7 @@ export function buildScene(document: YearDocument, inputs: SceneInputs): CanvasS
       sharedColour: inputs.citiesAsPoints ? holderColour(inputs.colours, sharedWith) : null,
     })),
     citiesAsPoints: inputs.citiesAsPoints,
-    hatches: projectedHatches(inputs.overlaps, inputs.colours, inputs.viewport),
+    hatches: sceneHatches(document, inputs),
     hatchOrigin: backdropToScreen(inputs.viewport, [0, 0]),
     vectors:
       inputs.vectorLayers === null

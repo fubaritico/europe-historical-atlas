@@ -18,8 +18,11 @@ import type { RgbColor } from '../utils/color'
 export interface OverlapHatch {
   /** The polities covering it, two at least, in the order their stripes take turns. */
   readonly polities: readonly string[]
-  /** One colour per polity, in the same order. */
-  readonly colours: readonly RgbColor[]
+  /**
+   * One colour per polity, in the same order — `null` for a polity drawn with no fill, whose stripe is left empty: the
+   * other's stripes over the bare relief (CORE-486, the dev, 2026-11-19: the Karelians half Novgorod's, half no one's).
+   */
+  readonly colours: readonly (RgbColor | null)[]
   /** Its rings in `(u, v)`, even-odd — outer rings and holes alike, as a fill's. */
   readonly rings: UvPoint[][]
   /**
@@ -39,13 +42,47 @@ export interface YearHatches {
 }
 
 /**
+ * A piece's stripes, from its polities — **one rule for the atlas and the Cartographer** (CORE-486, review ARCH-001): a
+ * polity's colour; `null` for a polity drawn with no fill, whose stripe is left empty, the bare relief showing; and
+ * aside, the polities that are neither — a defect, each application saying it its own way.
+ * @param polities - the polities covering the piece, in the order their stripes take turns
+ * @param painted - every coloured polity's colour (hex), by id, and the polities drawn with no fill
+ * @param painted.colours - the colours
+ * @param painted.uncoloured - the polities drawn with no fill (`uncolouredIds`)
+ * @returns the stripes' inks, in order, and the polities with no colour that are not uncoloured
+ */
+export function stripeInks(
+  polities: readonly string[],
+  painted: { colours: ReadonlyMap<string, string>; uncoloured: ReadonlySet<string> }
+): { inks: (string | null)[]; missing: string[] } {
+  const inks: (string | null)[] = []
+  const missing: string[] = []
+  for (const polity of polities) {
+    const hex = painted.uncoloured.has(polity) ? null : painted.colours.get(polity)
+    if (hex === undefined) missing.push(polity)
+    else inks.push(hex)
+  }
+  return { inks, missing }
+}
+
+/**
+ * Whether a piece is hatched: two stripes at least, one of them painted — a piece of uncoloured polities alone shows
+ * nothing of anyone.
+ * @param inks - its stripes' inks, `null` for an empty one
+ * @returns whether it is hatched
+ */
+export function isHatched(inks: readonly (string | null)[]): boolean {
+  return inks.length >= 2 && inks.some((ink) => ink !== null)
+}
+
+/**
  * A year's overlaps, projected on its frame and given their polities' colours.
  * @param overlaps - the year's overlaps — computed now (`yearOverlaps`) or at the build (`bakedOverlaps`)
  * @param bbox - the frame its anchors are projected against — the DEM's
  * @param painted - every coloured polity's colour, by id, and the polities drawn with no fill
  * @param painted.colours - `polityColours` of the year
- * @param painted.uncoloured - `uncolouredIds` of the year: an uncoloured polity lays no stripe, and a piece left with
- *   fewer than two colours is not hatched — as the Cartographer does (CARTO-445)
+ * @param painted.uncoloured - `uncolouredIds` of the year: an uncoloured polity lays an empty stripe (CORE-486), and a
+ *   piece with no colour at all is not hatched — as the Cartographer does
  * @param bandDepthOf - a polity's depth of homage when it wears the vassals' band, `0` otherwise
  * @returns the pieces to hatch, and the refusals
  * @throws when a polity covering a piece has no colour and is not uncoloured — `polityColours` colours every other
@@ -58,28 +95,26 @@ export function overlapHatches(
   bandDepthOf: (polity: string) => number
 ): YearHatches {
   const { pieces, refused } = overlaps
-  const striped = pieces.flatMap(({ polities, area }) => {
-    const coloured = polities.filter((polity) => !painted.uncoloured.has(polity))
-    return coloured.length < 2 ? [] : [{ polities: coloured, area }]
-  })
-  const hatches = striped.map(({ polities, area }) => ({
-    polities,
-    colours: polities.map((polity) => {
-      const hex = painted.colours.get(polity)
-      if (hex === undefined)
-        throw new Error(`[atlas] the overlap's polity "${polity}" has no colour`)
-      return hexToRgb(hex)
-    }),
-    bandDepth: polities.map(bandDepthOf).find((depth) => depth > 0) ?? 0,
-    // Every ring of every polygon in one list: the cut's even-odd rule makes the holes holes.
-    rings: area.flatMap((polygon) =>
-      polygon.map((ring) =>
-        ring.map(([longitude, latitude]) => ({
-          u: longitudeToHorizontal(longitude, bbox),
-          v: latitudeToVertical(latitude, bbox),
-        }))
-      )
-    ),
-  }))
+  const hatches = pieces
+    .flatMap(({ polities, area }) => {
+      const { inks, missing } = stripeInks(polities, painted)
+      if (missing.length > 0)
+        throw new Error(`[atlas] the overlap's polity "${String(missing[0])}" has no colour`)
+      return isHatched(inks) ? [{ polities, area, inks }] : []
+    })
+    .map(({ polities, area, inks }) => ({
+      polities,
+      colours: inks.map((hex) => (hex === null ? null : hexToRgb(hex))),
+      bandDepth: polities.map(bandDepthOf).find((depth) => depth > 0) ?? 0,
+      // Every ring of every polygon in one list: the cut's even-odd rule makes the holes holes.
+      rings: area.flatMap((polygon) =>
+        polygon.map((ring) =>
+          ring.map(([longitude, latitude]) => ({
+            u: longitudeToHorizontal(longitude, bbox),
+            v: latitudeToVertical(latitude, bbox),
+          }))
+        )
+      ),
+    }))
   return { hatches, refused }
 }
