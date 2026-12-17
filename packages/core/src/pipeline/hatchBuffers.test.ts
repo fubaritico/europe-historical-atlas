@@ -81,6 +81,34 @@ describe('hatchBuffers', () => {
     })
   })
 
+  // CORE-486: a polity with no fill lays an empty stripe — its colour and presence at nought, the other's painted.
+  describe('an empty stripe', () => {
+    it('marks a painted stripe present and an empty one absent, on every vertex of its piece', () => {
+      const { presence, colours } = hatchBuffers(
+        [piece(0.25, 0.75, [null, BLUE])],
+        SURFACE,
+        vi.fn(),
+        null
+      )
+      const vertices = presence.length / HATCH_MAX_COLOURS
+      const of = (k: number): Set<number> =>
+        new Set(
+          Array.from({ length: vertices }, (_, v) => presence[HATCH_MAX_COLOURS * v + k] ?? -1)
+        )
+      expect([of(0), of(1), of(2), new Set(colours[0])]).toEqual([
+        new Set([0]),
+        new Set([255]),
+        new Set([0]),
+        new Set([0]),
+      ])
+    })
+
+    it('marks every stripe of a piece of colours present', () => {
+      const { presence } = hatchBuffers([piece(0.25, 0.75, [RED, BLUE])], SURFACE, vi.fn(), null)
+      expect([presence[0], presence[1], presence[2]]).toEqual([255, 255, 0])
+    })
+  })
+
   describe('a contested vassal', () => {
     const BAND = { bounds: { west: 0, south: 40, east: 10, north: 50 }, reachKm: 30 }
 

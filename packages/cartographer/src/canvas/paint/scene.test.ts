@@ -756,14 +756,35 @@ describe('projectedHatches', () => {
   ])
 
   it('gives each piece its polities’ colours in turn, through the view', () => {
-    const [hatch] = projectedHatches([PIECE], COLOURS, { scale: 2, originX: 5, originY: 0 })
+    const [hatch] = projectedHatches([PIECE], COLOURS, new Set(), {
+      scale: 2,
+      originX: 5,
+      originY: 0,
+    })
 
     expect(hatch?.colours).toEqual(['#0000ff', '#ffff00'])
     expect(hatch?.rings[0]?.[1]).toEqual([25, 0])
   })
 
-  it('leaves out a polity with no colour, and a piece left with one colour', () => {
-    expect(projectedHatches([PIECE], new Map([['france', '#0000ff']]), NATIVE)).toEqual([])
+  it('leaves out a polity the registry lacks, and a piece left with one colour', () => {
+    expect(projectedHatches([PIECE], new Map([['france', '#0000ff']]), new Set(), NATIVE)).toEqual(
+      []
+    )
+  })
+
+  // CORE-486 (the dev, 2026-11-19): the Karelians half Novgorod's, half no one's — an empty stripe, the relief bare.
+  it('gives a polity drawn with no fill an empty stripe beside the other’s colour', () => {
+    const [hatch] = projectedHatches(
+      [PIECE],
+      new Map([['france', '#0000ff']]),
+      new Set(['empire']),
+      NATIVE
+    )
+    expect(hatch?.colours).toEqual(['#0000ff', null])
+  })
+
+  it('hatches no piece of polities drawn with no fill alone', () => {
+    expect(projectedHatches([PIECE], new Map(), new Set(['france', 'empire']), NATIVE)).toEqual([])
   })
 
   // Review QUAL-004: the overlaps handed in reach the scene's hatches.

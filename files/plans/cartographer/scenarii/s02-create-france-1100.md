@@ -49,12 +49,25 @@ Scenario: a polity with no colour
   When I choose « No colour » in its colour field
   Then its fill disappears and the backdrop shows under it
   And its borders and its name stay
-  And no hatch is laid where it overlaps a neighbour
+  And where it overlaps a coloured neighbour, the neighbour's stripes alternate with empty ones, the backdrop showing
   When I save and reopen the map
   Then it still has no colour
   When I choose « Automatic » again
   Then the palette gives it a colour no neighbour uses
+
+# CORE-486 — the dev, 2026-11-19: the Karelians half Novgorod's, half no one's.
+Scenario: a contested ground half a polity's, half no one's
+  Given Novgorod's outline extends over the Karelians, who have no colour
+  Then the common ground shows Novgorod's green stripes, the backdrop between them
+  And the atlas shows the same stripes, the bare relief between them, the Karelians' name over it
+  When both polities of a ground have no colour
+  Then the ground is not hatched
 ```
+
+> **CORE-486, built 2026-12-17, not walked yet**: an uncoloured polity lays an empty stripe in both applications
+> (`core/data/overlapHatches`, the Cartographer's `projectedHatches` and `hatchPainter`, the atlas's hatch shader through
+> a presence per stripe, `core/pipeline/hatchBuffers`); the map of 1100 is not changed yet — the Karelians and Novgorod's
+> outline are the data's, the historian's or the dev's.
 
 > **Built 2026-11-14 (CARTO-445) and 2026-11-19 (CARTO-484), not walked yet**: the file, the palette and the painters
 > know « no colour » (`none`); **the form's colour field offers the three states** — « Color », « Automatic », « None »

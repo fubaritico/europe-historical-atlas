@@ -32,6 +32,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   attribute vec3 colour1;
   attribute vec3 colour2;
   attribute vec3 colour3;
+  attribute vec4 presence;
   attribute float count;
   attribute float bandDepth;
   attribute float bandKm;
@@ -45,6 +46,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   varying vec3 vColour1;
   varying vec3 vColour2;
   varying vec3 vColour3;
+  varying vec4 vPresence;
   varying float vCount;
   float kmAt(float level) {
     return bandKm;
@@ -58,6 +60,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
     vColour1 = colour1;
     vColour2 = colour2;
     vColour3 = colour3;
+    vPresence = presence;
     vCount = count;
     // A contested polity's band, as a fill's: one distance at every level — a piece is its own outline — in a
     // sovereign's look from afar, a vassal's as its colour comes.
@@ -86,6 +89,7 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vColour1;
   varying vec3 vColour2;
   varying vec3 vColour3;
+  varying vec4 vPresence;
   varying float vCount;
   ${BAND_VARYINGS_GLSL}
   ${BLEND_GLSL}
@@ -99,11 +103,17 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
     vec4 three = texture2D(stripes3, vec2(vStripe / 3.0, 0.5));
     vec4 four = texture2D(stripes4, vec2(vStripe / 4.0, 0.5));
     vec4 weights = vCount < 2.5 ? two : (vCount < 3.5 ? three : four);
-    vec3 tint = weights.r * vColour0 + weights.g * vColour1 + weights.b * vColour2 + weights.a * vColour3;
+    // An empty stripe (a polity with no fill, CORE-486) weighs nothing: the tint is the painted stripes' alone, laid only
+    // as much as they cover — so from afar, where the stripes blend, the colour pales toward the relief, never darkens.
+    vec4 painted = weights * vPresence;
+    float cover = painted.r + painted.g + painted.b + painted.a;
+    vec3 tint = (painted.r * vColour0 + painted.g * vColour1 + painted.b * vColour2 + painted.a * vColour3)
+      / max(cover, 1e-4);
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     ${BAND_SHADE_GLSL}
-    vec3 tinted = base + (blend(base, tint) - base) * strength;
-    tinted *= mix(1.0, bandShade, strength);
+    float laid = strength * cover;
+    vec3 tinted = base + (blend(base, tint) - base) * laid;
+    tinted *= mix(1.0, bandShade, laid);
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }
