@@ -39,6 +39,7 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
   // Derived
   const { id, place } = props
   const floating = place.kind === 'floating'
+  const folded = !floating && props.folded === true
   const style: CSSProperties = floating
     ? {
         left: place.rect.x,
@@ -48,7 +49,7 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
         // Within the floating panels' own layer (`.dock-floating`), never over the menus.
         ...(props.rank === undefined ? {} : { zIndex: props.rank }),
       }
-    : place.height === null
+    : place.height === null || folded
       ? {}
       : // Its height as its basis: the docked panels share what the column's height leaves alike, and shrink in
         // proportion to their bases when it lacks (`editor-chrome.css`, `.dock-stack > .panel-frame`).
@@ -69,7 +70,8 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
       className="panel-frame"
       data-panel={id}
       data-place={place.kind}
-      data-sized={!floating && place.height !== null}
+      data-sized={!floating && place.height !== null && !folded}
+      data-folded={folded}
       inert={props.inert === true}
       style={style}
       onPointerDownCapture={activate}
@@ -80,7 +82,8 @@ export function PanelFrame({ children, ...props }: PanelFrameProps) {
       onPointerCancel={gesture.onPointerCancel}
     >
       {children}
-      {(floating ? FLOATING_HANDLES : DOCKED_HANDLES).map(({ edges, where }) => (
+      {/* A folded panel has no foot to drag: its head alone shows, and its height is kept for its opening (CARTO-336). */}
+      {(floating ? FLOATING_HANDLES : folded ? [] : DOCKED_HANDLES).map(({ edges, where }) => (
         <ResizeHandle key={where} where={where} edges={edges} onDown={gesture.onResizeDown} />
       ))}
     </div>

@@ -1718,6 +1718,23 @@
   min-height: 0;
 }
 
+/*
+ * A docked panel folded on its head (CARTO-336, the dev: one panel open at a time): it keeps its head's height alone,
+ * its room left to the open one; the height the author dragged it to is kept for when it opens again.
+ */
+.dock-stack > .panel-frame[data-folded='true'] {
+  flex: 0 0 auto;
+}
+
+.panel-frame[data-folded='true'] > .panel {
+  height: auto;
+}
+
+/* A folded panel's body is hidden, whatever `display` its content asks of it (`.panel--fill`, the lists'). */
+.panel > .panel__body[hidden] {
+  display: none;
+}
+
 .panel-frame > .panel > .panel__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -1868,6 +1885,24 @@
   color: var(--ink);
   font-size: 11.5px;
   font-weight: 500;
+}
+
+/*
+ * The title of a docked panel opens it (CARTO-336): the tab's look kept; a folded panel's tab sits on the bar's fill,
+ * like an inactive tab, the open one on the panel's. A press on it still drags the panel: it is no button.
+ */
+.panel__fold {
+  cursor: pointer;
+}
+
+.panel__fold:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel--folded .panel__title {
+  background: var(--bg);
+  color: var(--ink-dim);
 }
 
 .layer-list {

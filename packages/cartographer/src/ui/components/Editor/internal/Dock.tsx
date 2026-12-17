@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
 import { PanelFrame } from '../../PanelFrame'
+import { useDockFolds } from '../hooks/useDockFolds'
 import { dockGeometry } from '../utils/dockGeometry'
 
 import { DockEdge } from './DockEdge'
@@ -31,6 +32,7 @@ export function Dock({ store, ...deps }: PanelDeps) {
   const layout = store((state) => state.panelLayout)
   const imageMode = store((state) => state.imageMode)
   const panelFront = store((state) => state.panelFront)
+  const folds = useDockFolds(store)
 
   // Store actions
   const floatPanel = store((state) => state.floatPanel)
@@ -43,29 +45,32 @@ export function Dock({ store, ...deps }: PanelDeps) {
   const line = useRef<HTMLDivElement | null>(null)
 
   // Handlers
-  const geometry = (id: PanelId): DockGeometry => dockGeometry(stack.current, id)
   const handleDrop = (id: PanelId, target: DropTarget) => {
     if (target.kind === 'dock') dockPanel(id, target.index)
     else floatPanel(id, target.rect)
   }
-  const frameOf = (id: PanelId, place: Parameters<typeof PanelFrame>[0]['place']) => (
-    <PanelFrame
-      key={id}
-      id={id}
-      place={place}
-      inert={imageMode && !IMAGE_MODE_PANELS.includes(id)}
-      geometry={geometry}
-      insertLine={line}
-      onDrop={handleDrop}
-      onResizeFloating={floatPanel}
-      onResizeDocked={setPanelHeight}
-      {...(place.kind === 'floating'
-        ? { rank: panelFront.indexOf(id) + 2, onActivate: bringPanelToFront }
-        : {})}
-    >
-      <DockedPanel id={id} store={store} {...deps} />
-    </PanelFrame>
-  )
+  const frameOf = (id: PanelId, place: Parameters<typeof PanelFrame>[0]['place']) => {
+    const fold = folds.foldOf(id, place.kind)
+    return (
+      <PanelFrame
+        key={id}
+        id={id}
+        place={place}
+        inert={imageMode && !IMAGE_MODE_PANELS.includes(id)}
+        folded={fold?.folded === true}
+        geometry={(panel): DockGeometry => dockGeometry(stack.current, panel)}
+        insertLine={line}
+        onDrop={handleDrop}
+        onResizeFloating={floatPanel}
+        onResizeDocked={setPanelHeight}
+        {...(place.kind === 'floating'
+          ? { rank: panelFront.indexOf(id) + 2, onActivate: bringPanelToFront }
+          : { onHeadClick: folds.open })}
+      >
+        <DockedPanel id={id} fold={fold} store={store} {...deps} />
+      </PanelFrame>
+    )
+  }
 
   // Render
   return (

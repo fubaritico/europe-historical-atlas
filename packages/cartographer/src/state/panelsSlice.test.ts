@@ -8,6 +8,8 @@ import { openEmptyYear } from './openEmptyYear'
 import {
   DEFAULT_PANEL_LAYOUT,
   DOCK_WIDTH_RANGE,
+  UNFOLDED_FLOAT_HEIGHT,
+  openDocked,
   withPanelDocked,
   withPanelFloating,
 } from './panelsSlice'
@@ -49,7 +51,10 @@ describe('panelsSlice', () => {
         'envelope',
         'transform',
       ])
-      expect(store.getState().panelLayout.floating).toEqual({ layers: RECT })
+      // Folded in the column, it floats open (CARTO-336)
+      expect(store.getState().panelLayout.floating).toEqual({
+        layers: { ...RECT, height: UNFOLDED_FLOAT_HEIGHT },
+      })
       store.getState().dockPanel('layers', 0)
       expect(store.getState().panelLayout.docked).toEqual([
         'layers',
@@ -182,6 +187,56 @@ describe('panelsSlice', () => {
       store.getState().floatPanel('layers', RECT)
       store.getState().bringPanelToFront('cities')
       expect(Object.keys(store.getState().panelLayout)).toEqual(Object.keys(layout))
+    })
+  })
+
+  // CARTO-336, the dev: one docked panel open at a time.
+  describe('the docked panel open', () => {
+    it('opens {Polities}, and the one chosen once it is', () => {
+      const store = testStore()
+      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('polities')
+      store.getState().openDockedPanel('cities')
+      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('cities')
+    })
+
+    it('opens the column’s first when the one chosen floats, and the one chosen again once docked back', () => {
+      const store = testStore()
+      store.getState().floatPanel('polities', RECT)
+      const { panelLayout, openPanel } = store.getState()
+      expect(openDocked(panelLayout, openPanel)).toBe(panelLayout.docked[0])
+      store.getState().dockPanel('polities', 2)
+      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('polities')
+    })
+
+    // The dev: « lorsque je sors un panneau du doc, il doit être sorti ouvert »
+    it('floats a folded panel open, at the default height, its head where it was dropped', () => {
+      const store = testStore()
+      store.getState().floatPanel('cities', { x: 10, y: 20, width: 280, height: 25 })
+      expect(store.getState().panelLayout.floating.cities).toEqual({
+        x: 10,
+        y: 20,
+        width: 280,
+        height: UNFOLDED_FLOAT_HEIGHT,
+      })
+    })
+
+    it('floats a folded panel at the height the author gave it in the column', () => {
+      const store = testStore()
+      store.getState().setPanelHeight('cities', 410)
+      store.getState().floatPanel('cities', { x: 10, y: 20, width: 280, height: 25 })
+      expect(store.getState().panelLayout.floating.cities?.height).toBe(410)
+    })
+
+    it('floats the open panel, and resizes a floating one, at the rectangle handed over', () => {
+      const store = testStore()
+      store.getState().floatPanel('polities', { x: 10, y: 20, width: 280, height: 500 })
+      expect(store.getState().panelLayout.floating.polities?.height).toBe(500)
+      store.getState().floatPanel('polities', { x: 10, y: 20, width: 280, height: 90 })
+      expect(store.getState().panelLayout.floating.polities?.height).toBe(90)
+    })
+
+    it('has none open in an empty column', () => {
+      expect(openDocked({ ...DEFAULT_PANEL_LAYOUT, docked: [] }, 'polities')).toBeNull()
     })
   })
 })

@@ -50,6 +50,19 @@ Scenario: the panel handled comes in front (CARTO-710)
   And the docked panels do not move, and the menu bar's lists and the dialogues stay over every panel
   And after a reload the floating panels lie level again; nothing else in the layout changes
 
+Scenario: one docked panel open at a time (CARTO-336)
+  Given a map is open, every panel docked
+  Then {Polities} is open and every other docked panel is folded on its head
+  When I click the title « Villes »
+  Then {Cities} opens and {Polities} folds on its head
+  And a folded panel keeps what it held — its search, its scroll — for when it opens again
+  And a press on a head, its title included, dragged past the threshold, still moves the panel: a click opens it
+  And ‹enter› or ‹space› on a title opens it
+  And a folded panel taken out of the column floats open, at the height it had in the column, else 320 px
+  And a floating panel is always open; if the open panel is floated, the column's first panel opens
+  And a panel entering or leaving the column is laid out at once: the map is not restarted (measured 3.6 s before)
+  And after a reload {Polities} is the one open
+
 Scenario: kept across sessions
   Given I left {Cities} floating and the column at 340 px
   When I reload the Cartographer
@@ -57,7 +70,7 @@ Scenario: kept across sessions
   And a layout that cannot be read opens as at first, said in the console
 ```
 
-> **What this rung does not do**: closing a panel and opening it again (a *Window* menu, CARTO-239); one panel open
-> at a time (CARTO-336); moving a panel with the keyboard — a courtesy in the editor
+> **What this rung does not do**: closing a panel and opening it again (a *Window* menu, CARTO-239); the panel open
+> kept across a reload (CARTO-336 starts on {Polities}); moving a panel with the keyboard — a courtesy in the editor
 > ([[screen-reader-is-courtesy-in-the-editor]]), not built; a floating panel kept inside the window after the window
 > shrinks — its head stays reachable only for the window it was dropped in.
