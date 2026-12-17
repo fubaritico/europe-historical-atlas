@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { BRAND_MARK_COLOURS } from '@europe-historical-atlas/core/utils/lettering'
 
+import page from '../../../index.html?raw'
 import main from '../../main.tsx?raw'
 
 import editorChrome from './editor-chrome.css?raw'
@@ -143,6 +144,11 @@ describe('theme.css', () => {
   describe('variants', () => {
     // A stylesheet cannot import core's constant, so this is what keeps the Cartographer's lambda the same colours
     // as the CMS's, which draws from it.
+    // The page's first paint, before any sheet: the dev wants no white flash when a map opens (2026-12-17).
+    it('paints the page, before its sheets arrive, in the app’s background', () => {
+      expect(page).toMatch(new RegExp(`background:\\s*${resolve('--bg')};`))
+    })
+
     it('paints the mark in core’s brand colours', () => {
       expect(resolve('--mark-ground')).toBe(BRAND_MARK_COLOURS.ground)
       expect(resolve('--mark-ink')).toBe(BRAND_MARK_COLOURS.ink)

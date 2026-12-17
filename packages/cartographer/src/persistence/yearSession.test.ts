@@ -225,8 +225,8 @@ describe('createYearSession', () => {
       expect(archive.save).not.toHaveBeenCalled()
       expect(yearSession.phase()).toBe('blocked')
       expect(reports).toEqual([
-        '1100 could not be read, so saving is blocked (details in the console)',
-        '1100 could not be read, so saving is blocked (details in the console)',
+        '1100 could not be read, so the map does not open (details in the console)',
+        '1100 could not be read, so the map does not open (details in the console)',
       ])
       // Blocked is an alarm, at the opening and again at every ‹ctrl+S›.
       expect(tones).toEqual(['alarm/year', 'alarm/year'])

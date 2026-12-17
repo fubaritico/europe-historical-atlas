@@ -14,7 +14,7 @@ describe('whenMapOpen', () => {
   describe('happy path', () => {
     it('runs the command with the map’s session', () => {
       const run = vi.fn()
-      whenMapOpen({ map: '1100' }, 'save', run)()
+      whenMapOpen(() => ({ map: '1100' }), 'save', run)()
       expect(run).toHaveBeenCalledWith({ map: '1100' })
     })
   })
@@ -24,7 +24,7 @@ describe('whenMapOpen', () => {
   describe('managed errors', () => {
     it('declines on the start screen, saying which command', () => {
       const run = vi.fn()
-      whenMapOpen(null, 'save', run)()
+      whenMapOpen(() => null, 'save', run)()
       expect(run).not.toHaveBeenCalled()
       expect(console.warn).toHaveBeenCalledWith('[Cartographer] save declined: no map is open')
     })
@@ -35,7 +35,7 @@ describe('whenMapOpen', () => {
   describe('edge cases', () => {
     it('runs each time it is called, the session read once', () => {
       const run = vi.fn()
-      const command = whenMapOpen('1100', 'copy', run)
+      const command = whenMapOpen(() => '1100', 'copy', run)
       command()
       command()
       expect(run).toHaveBeenCalledTimes(2)

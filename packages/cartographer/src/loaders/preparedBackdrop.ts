@@ -18,8 +18,11 @@ export type ProgressiveLoad<Assets> = (onProgress: OpeningProgress) => Promise<A
 
 /** The backdrop prepared once. */
 export interface PreparedBackdrop<Assets> {
-  /** Start the preparation, once — later calls join it. */
-  prepare: () => void
+  /**
+   * Start the preparation, once — later calls join it.
+   * @returns the preparation, which rejects when it fails (already logged here)
+   */
+  prepare: () => Promise<Assets>
   /** The load the map area calls: the preparation, joined, its progress replayed to the area's bar. */
   load: ProgressiveLoad<Assets>
 }
@@ -50,9 +53,7 @@ export function preparedBackdrop<Assets>(
     return started
   }
   return {
-    prepare: () => {
-      void prepare()
-    },
+    prepare,
     load: (onProgress) => {
       sink = onProgress
       const joined = prepare()

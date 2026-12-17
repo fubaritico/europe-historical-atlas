@@ -1,8 +1,10 @@
 import { changeMap, closeMap, leaveMap } from './mapChange'
+import { mapReadable } from './mapReadable'
 import { createNewMap } from './newMap'
 
 import type { MapChangeDeps } from './mapChange'
 import type { NewMapDeps, NewMapOutcome, NewMapRequest } from './newMap'
+import type { YearArchive } from './yearArchive'
 import type { SaveAsOutcome, YearSession } from './yearSession'
 
 /**
@@ -21,8 +23,8 @@ export interface MapGesturesDeps extends Omit<MapChangeDeps, 'session' | 'go'> {
    * @param map - the map to open, or `null` for the start screen
    */
   reloadOn: (map: string | null) => void
-  /** Where a new map is written. */
-  archive: NewMapDeps['archive']
+  /** Where a new map is written, and a map chosen is read before the page reloads on it (CARTO-600). */
+  archive: NewMapDeps['archive'] & Pick<YearArchive, 'open'>
   /** The empty document of a year. */
   emptyYear: NewMapDeps['emptyYear']
 }
@@ -70,10 +72,13 @@ export function createMapGestures(deps: MapGesturesDeps): MapGestures {
     go: reloadOn,
   })
   return {
-    openMap: (map) => {
+    openMap: async (map) => {
+      // A map that cannot be read is said where the page is, and nothing reloads (CARTO-600).
+      if (!(await mapReadable({ archive, report: asking.report, words: asking.words }, map)))
+        return false
       if (session !== null) return changeMap(leaving(session), map)
       reloadOn(map)
-      return Promise.resolve(true)
+      return true
     },
     closeMap: () => {
       if (session !== null) return closeMap(leaving(session))

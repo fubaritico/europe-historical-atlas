@@ -4,9 +4,9 @@
   "onDate": "on {date} at {time}",
   "unknownTime": "at an unknown time",
   "contents": "{polities, plural, one {# polity} other {# polities}} · {vertices, plural, one {# vertex} other {# vertices}}",
-  "folderHoldsOther": "the folder {year} holds year {held}, so it was not opened and saving is blocked",
-  "readAfterDrawing": "{year} was read after you started drawing, so it was not opened and saving is blocked — reload to open it",
-  "unreadable": "{year} could not be read, so saving is blocked (details in the console)",
+  "folderHoldsOther": "the folder {year} holds year {held}, so the map does not open",
+  "readAfterDrawing": "{year} was read after you started drawing, so the map does not open — open it again",
+  "unreadable": "{year} could not be read, so the map does not open (details in the console)",
   "opened": "opened {year} · {contents}",
   "stillReading": "still reading {year} from disk — save again in a moment",
   "saveRunning": "the previous save is still running",
@@ -47,5 +47,6 @@
   "imageBakedName": "{name} (merged)",
   "imageNotBaked": "\"{name}\" could not be merged: it has no envelope and no stretch, or the corners cannot carry it (details in the console)",
   "imageBakeFailed": "\"{name}\" could not be merged: its picture could not be painted (details in the console)",
-  "imageChangedWhileBaking": "\"{name}\" changed during the merge: nothing is merged, try again"
+  "imageChangedWhileBaking": "\"{name}\" changed during the merge: nothing is merged, try again",
+  "backdropFailed": "The map’s backdrop could not be prepared, so the map does not open (details in the console)."
 }

@@ -29,6 +29,11 @@ export type SaveFirstReason =
 export interface MapChangeDeps {
   /** The page's session: what it is, whether it changed, and how it saves. */
   session: Pick<YearSession, 'map' | 'isModified' | 'save'>
+  /**
+   * The map the page shows — `null` on the start screen, a map that could not be opened whole closed there (CARTO-600).
+   * @returns its name, or `null`
+   */
+  shown: () => string | null
   /** The store's version — how a gesture drawn meanwhile is seen. */
   version: () => number
   /**
@@ -95,13 +100,15 @@ export async function leaveMap(deps: MapChangeDeps, reason: SaveFirstReason): Pr
  * @returns `true` when the editor is on its way to the map
  */
 export async function changeMap(deps: MapChangeDeps, map: string): Promise<boolean> {
-  if (map === deps.session.map()) {
+  // A map that could not be opened whole was closed, the start screen shown (CARTO-600): it may be asked for again.
+  if (map === deps.shown()) {
     // The list writes the open map as open, never as a choice; reaching here is a wiring fault.
     console.warn(`${LOG_TAG} ${map} is already open — nothing to change`)
     return false
   }
   if (!(await leaveMap(deps, { kind: 'open', map }))) return false
-  deps.carryView()
+  // A map closed at its opening was never on screen: it has no view to carry.
+  if (deps.shown() !== null) deps.carryView()
   deps.go(map)
   return true
 }

@@ -133,6 +133,15 @@ describe('createTabMapKeeper', () => {
       kept.follow('1100-essai')
       expect([keptOpenMap(storage), did]).toEqual(['1100-essai', []])
     })
+
+    // CARTO-600: a map that could not be opened whole is closed, its dialogue left on screen
+    it('keeps no map with no reload, a map not opened closed', () => {
+      const storage = memory()
+      const { kept, did } = keeper(storage)
+      kept.follow('1100')
+      kept.follow(null)
+      expect([keptOpenMap(storage), did]).toEqual([null, []])
+    })
   })
 
   describe('managed errors', () => {
@@ -141,7 +150,13 @@ describe('createTabMapKeeper', () => {
       kept.reloadOn('1200')
       kept.reloadOn(null)
       kept.follow('1100-essai')
-      expect(did).toEqual(['refused 1200', 'refused the start screen', 'refused 1100-essai'])
+      kept.follow(null)
+      expect(did).toEqual([
+        'refused 1200',
+        'refused the start screen',
+        'refused 1100-essai',
+        'refused the start screen',
+      ])
     })
   })
 

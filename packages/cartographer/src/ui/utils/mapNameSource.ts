@@ -24,9 +24,9 @@ export interface MapNameSource {
 export interface MapNameStore extends MapNameSource {
   /**
    * Change the name.
-   * @param map - the map the page is now
+   * @param map - the map the page is now; `null` for none — a map that could not be opened is closed (CARTO-600)
    */
-  set: (map: string) => void
+  set: (map: string | null) => void
 }
 
 /**

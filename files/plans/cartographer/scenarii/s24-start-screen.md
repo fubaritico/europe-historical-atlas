@@ -57,6 +57,14 @@ Scenario: a map opened with one click
   Then the Cartographer opens 1200, its name in the top bar
   And the address does not change
 
+Scenario: the menus while a map opens (CARTO-600)
+  When I open a map
+  Then while « Préparation du fond de carte… » shows, Fichier and Édition are greyed and do not open on a click
+  And once the map is read and its backdrop prepared, both open again
+  When its file cannot be read, or its backdrop cannot be prepared
+  Then the error dialogue says so over the start screen: a map not opened whole is never shown (the dev, 17/12)
+  And Fichier and Édition open again
+
 Scenario: the menus and the bar on the start screen
   Then Fichier offers « Nouvelle carte… » and « Ouvrir… »
   And « Fermer la carte », « Enregistrer », « Enregistrer sous… » and « Enregistrer une copie » are greyed, never hidden

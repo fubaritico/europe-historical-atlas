@@ -6,6 +6,16 @@
     <title>Cartographer — Europe Historical Atlas</title>
     <!-- Same mark as the atlas, byte for byte; it is a copy, see known-issues.md. -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The page dark from its first paint (the dev, 2026-12-17: no white flash when a map opens and the page reloads):
+         the editor's sheets arrive with its script, after. The one colour outside theme.css; theme.test.ts keeps it
+         equal to --bg. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html,
+      body {
+        background: #22201d;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
