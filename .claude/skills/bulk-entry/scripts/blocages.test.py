@@ -31,7 +31,8 @@ class Errors(unittest.TestCase):
 
     def test_the_audits_own_places_of_peoples_and_limits_hold_back_no_town(self):
         import audit_lot
-        for place in (audit_lot.people_place("Francs / Alamans"), audit_lot.limit_place(["Burgondes", "Wisigoths / Ostrogoths"])):
+        for place in (audit_lot.people_place("Francs / Alamans"), audit_lot.limit_place(["Burgondes", "Wisigoths / Ostrogoths"]),
+                      audit_lot.finding_place({"name": "Adogit / Halogit"})):
             self.assertEqual(B.towns_of_error({"place": place + " [P0.w0]"}, TOWNS), [], place)
 
     def test_a_refusal_that_holds_back_no_town_is_said_never_silent(self):

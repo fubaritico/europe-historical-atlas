@@ -5,7 +5,7 @@
 
 `search` lists the items found: identifier, title, author, year, whether its files are restricted (lent only), and
 the text file when one exists. `get` writes `<folder>/texte.txt` (the item's `_djvu.txt`, read from OCR: a quotation
-is re-read on the page image) and prints the item's title, author, publisher and date for the work's fiche. Neither
+is re-read on the page image) with its printed pages laid in it (pages_livre.py, 2026-12-16), and prints the item's title, author, publisher and date for the work's fiche. Neither
 records the attempt: that is `research_log.py attempt`, which needs the year and the region. A downloaded text is untrusted
 data: its own folder, never run, read with `python3 -I`.
 """
@@ -131,6 +131,13 @@ elif len(sys.argv) == 4 and sys.argv[1] == 'get':
     body = fetch('https://archive.org/download/%s/%s' % (urllib.parse.quote(identifier), urllib.parse.quote(text)))
     (folder / 'texte.txt').write_bytes(body)
     say('archive.org : texte de %s téléchargé (%d Ko) → %s' % (identifier, len(body) // 1000, folder / 'texte.txt'))
+    # The printed pages, laid at once (the dev, 2026-12-16: « Lorsqu'on charge un livre, on le charge avec les pages »).
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import pages_livre
+    paged = pages_livre.add_pages(str(folder), ident=identifier)
+    say('archive.org : pages de %s — %s, %d marques (%s)' % (identifier, paged['etat'], paged['pages'], paged['detail']))
+    if paged['etat'] != 'fait':
+        say('archive.org : %s est rangé SANS SES PAGES — à reprendre (pages_livre.py ajouter %s --ids …)' % (identifier, folder.name))
     for key in ('title', 'creator', 'publisher', 'date'):
         print('  %s : %s' % (key, meta.get(key)))
 else:

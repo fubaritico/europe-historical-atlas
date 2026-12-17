@@ -136,6 +136,88 @@ class PeoplesAndLimits(unittest.TestCase):
             self.assertNotIn('limit_without_witness', checks(path))
 
 
+class Findings(unittest.TestCase):
+    """The findings of the book readers (agents/book-reader.md): the list form, Jordanes' form, Tolbiac's per author."""
+
+    def test_every_form_of_witness_is_checked_and_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp, peoples=[])
+            bad = dict(w, quote='the Adogit live in the north')
+            data = json.load(open(path))
+            data['findings'] = [{'name': 'Gupta', 'quote': 'summary without file', 'witnesses': [w]},
+                                {'name': 'Adogit', 'quote': w['quote'], 'file': w['file'], 'otherWitnesses': [bad]},
+                                {'question': 'Tolbiac, 496 ou 506 ?', 'wood': {'position': 'c. 506', 'witnesses': [w]}}]
+            json.dump(data, open(path, 'w'))
+            res = audit_lot.audit_report(path)
+            self.assertEqual(res['checkedCount'], 3)
+            self.assertEqual([(e['check'], e['place']) for e in res['errors']], [('quote_mismatch', 'trouvaille Adogit')])
+
+    def test_the_quotation_written_on_the_finding_with_its_file_is_a_witness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp, peoples=[], findings=[{'name': 'Adogit', 'quote': 'not in the book', 'file': 'x'}])
+            data = json.load(open(path))
+            data['findings'][0]['file'] = w['file']
+            json.dump(data, open(path, 'w'))
+            self.assertEqual(checks(path), ['quote_mismatch'])
+
+    def test_a_finding_without_witness_is_refused_unless_fragile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, _ = peoples_report(tmp, findings=[{'name': 'Ouarsenis', 'quote': 'no file'}])
+            self.assertIn('finding_without_witness', checks(path))
+            path, _ = peoples_report(tmp, findings=[{'name': 'Ouarsenis', 'fragile': True}])
+            self.assertNotIn('finding_without_witness', checks(path))
+
+
+class AnyFormat(unittest.TestCase):
+    """Every quotation with its file is checked, whatever the report's format (the dev, 2026-12-16)."""
+
+    def test_a_quotation_of_an_unknown_format_is_checked_counted_and_placed_by_its_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp, peoples=[])
+            data = json.load(open(path))
+            data['links'] = [{'vassal': 'Dombes', 'witnesses': [w, dict(w, quote='a line the book never wrote')]}]
+            json.dump(data, open(path, 'w'))
+            res = audit_lot.audit_report(path)
+            self.assertEqual(res['checkedCount'], 2)
+            self.assertEqual([(e['check'], e['place']) for e in res['errors']], [('quote_mismatch', 'r.json : links[0].witnesses[1]')])
+
+    def test_a_witness_read_by_its_format_is_never_checked_twice(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp)
+            data = json.load(open(path))
+            data['peoples'][0]['witnesses'][0]['quote'] = 'not in the book'
+            json.dump(data, open(path, 'w'))
+            res = audit_lot.audit_report(path)
+            self.assertEqual([(e['check'], e['place']) for e in res['errors']], [('quote_mismatch', 'peuple Gupta')])
+            self.assertEqual(res['checkedCount'], 1)
+
+    def test_a_quotation_across_two_pages_is_found_with_or_without_the_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp)
+            with open(w['file'], 'w', encoding='utf-8') as f:
+                f.write("Budha-gupta's last known date is A.D.\n=== page 32 ===\n495, but he died probably about A.D. 500.")
+            self.assertEqual(checks(path), [])
+            data = json.load(open(path))
+            data['peoples'][0]['witnesses'][0]['quote'] = 'last known date is A.D. === page 32 === 495'
+            json.dump(data, open(path, 'w'))
+            self.assertEqual(checks(path), [])
+
+    def test_a_book_changed_after_an_audit_is_read_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, w = peoples_report(tmp)
+            self.assertEqual(checks(path), [])
+            with open(w['file'], 'w', encoding='utf-8') as f:
+                f.write('another text')
+            later = os.path.getmtime(w['file']) + 5
+            os.utime(w['file'], (later, later))
+            self.assertEqual(checks(path), ['quote_mismatch'])
+
+    def test_the_walk_finds_witnesses_at_any_depth_and_never_inside_one(self):
+        w = {'quote': 'q', 'file': 'f', 'witness': {'quote': 'inner', 'file': 'g'}}
+        found = audit_lot.quoted_witnesses({'a': [{'b': {'c': w}}], 'd': {'quote': 'no file'}})
+        self.assertEqual(found, [('a[0].b.c', w)])
+
+
 class Places(unittest.TestCase):
     def test_a_slash_in_a_name_never_reaches_a_place(self):
         self.assertEqual(audit_lot.people_place('Francs / Alamans'), 'peuple Francs - Alamans')

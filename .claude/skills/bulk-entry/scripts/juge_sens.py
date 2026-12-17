@@ -16,7 +16,7 @@ Three passes, in order:
      the quotation speaks of, hypothetical or not, the nature of the bond (contrôle / hommage / alliance / existence /
      autre); then one pass of coherence over the whole report (two claims that cannot both be true at the year).
 The verdicts become errors and warnings by fixed rules (`decide`), never by the model. A calendar conflict is an error,
-except between claims of peoples and limits, where two readings that disagree are kept: a warning (divergence_gardee). The year is the report's « year »,
+except between claims of peoples, limits and book readers' findings, where two readings that disagree are kept: a warning (divergence_gardee). The year is the report's « year »,
 else YEAR, else the year folder of its path (find-sources/<year>/).
 
 Usage:
@@ -27,7 +27,7 @@ Usage:
   --verdicts <file>: verdicts already given (a JSON list in the judge's format, coherence under the key
       "coherence" if the file is a dict) instead of calling the model — for the tests and for a judgment made elsewhere.
   JUGE_CMD (environment): the command that reads the prompt on stdin, default « claude -p --output-format json
-      --max-turns 1 --model <modele> ».
+      --max-turns 1 --tools "" --strict-mcp-config --model <modele> » (no tool: a tool call would end the turn unanswered).
 """
 import json
 import os
@@ -38,7 +38,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from audit_lot import LIMIT_PREFIX, OPEN_LIMIT, limit_place, limit_witnesses, people_place  # noqa: E402
+from audit_lot import (LIMIT_PREFIX, OPEN_LIMIT, finding_place, finding_witnesses, limit_place,  # noqa: E402
+                       limit_witnesses, people_place)
 
 SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
 
@@ -55,8 +56,8 @@ HEDGE_RE = re.compile(r"(?<![\w])(" + "|".join(HEDGES) + r")(?![\w])", re.IGNORE
 # A German sentence opening on its verb (« Befanden sich … , so … ») is a conditional; so is an « if / wenn / si … ».
 CONDITIONAL_RE = re.compile(r"^\W*(befand|befanden|war|waren|hatte|hatten|ist|sind)\b|\b(wenn|falls|if|si)\b", re.IGNORECASE)
 PATH_YEAR_RE = re.compile(r"[/\\]find-sources[/\\](\d{3,4})[/\\]")
-# The claims whose contradictions are a divergence kept, never a refusal: those of peoples and limits.
-DIVERGENCE_TYPES = {"peuple", "limite"}
+# The claims whose contradictions are a divergence kept, never a refusal: those of peoples, limits and findings.
+DIVERGENCE_TYPES = {"peuple", "limite", "trouvaille"}
 # A limit whose status says it is disputed or not read yet is judged as fragile.
 FRAGILE_LIMIT = {"contesté", OPEN_LIMIT}
 YEAR_RE = re.compile(r"(?<![\d.,])([1-9]\d{2,3})(?![\d])")
@@ -190,15 +191,35 @@ def people_claim(p, year):
         year, p.get("people") or "?", (" — " + said) if said else "")
 
 
+def finding_claim(f, year):
+    """The sentence a witness of a book reader's finding is judged against.
+
+    Args:
+        f (dict): a finding ('name', 'asWritten', 'location', 'ruler', 'subjection', 'dateOfPassage'; or 'event').
+        year (int): the year.
+
+    Returns:
+        str: the claim; a witness supports it when its quotation names the people (or the event) and affirms at least
+        one of the points.
+    """
+    if f.get("event") and not f.get("name"):
+        return "En %d, l'événement « %s » a lieu. La citation doit l'affirmer." % (year, f.get("event"))
+    parts = [("écrit", f.get("asWritten")), ("lieu", f.get("location")), ("souverain", f.get("ruler") or f.get("who")),
+             ("sujétion", f.get("subjection") or f.get("under"))]
+    said = " ; ".join("%s : %s" % (k, v) for k, v in parts if v)
+    return "Vers %d, le peuple « %s » existe%s. La citation doit le nommer et affirmer au moins l'un de ces points." % (
+        year, f.get("name") or "?", (" — " + said) if said else "")
+
+
 def extract_claims(report, year):
     """Every claim of a report, one item each.
 
     Args:
-        report (dict): a researcher's or reader's report ('districts', 'towns', 'peoples', 'limits').
+        report (dict): a researcher's or reader's report ('districts', 'towns', 'peoples', 'limits', 'findings').
         year (int): the year of the research.
 
     Returns:
-        list[dict]: items {'id', 'type' (lien | detenteur | existence | peuple | limite), 'affirmation', 'citation', 'oeuvre', 'kind',
+        list[dict]: items {'id', 'type' (lien | detenteur | existence | peuple | limite | trouvaille), 'affirmation', 'citation', 'oeuvre', 'kind',
         'ou', 'drapeaux', 'fragile', 'lieu'}.
     """
     items = []
@@ -255,6 +276,11 @@ def extract_claims(report, year):
         fragile = l.get("fragile") or l.get("status") in FRAGILE_LIMIT
         for j, w in enumerate(limit_witnesses(l)):
             add("L%d.w%d" % (i, j), "limite", claim, w, fragile, place)
+
+    for i, f in enumerate(report.get("findings") or []):
+        claim, place = finding_claim(f, year), finding_place(f)
+        for j, w in enumerate(finding_witnesses(f)):
+            add("F%d.w%d" % (i, j), "trouvaille", claim, w, f.get("fragile"), place)
     return items
 
 
@@ -341,7 +367,7 @@ def decide(group, by_id, year):
         err("homage_not_control", "Le lien est un %s, pas un contrôle de fait : il va dans deJureSuzerain, et la chaîne s'arrête plus bas." % support[0][1].get("nature"))
     dates = [v.get("date_ok") for _, v in support]
     read = ", ".join(str(v.get("date_lue")) for _, v in support if v.get("date_lue"))
-    if first["type"] in {"lien", "detenteur", "peuple", "limite"}:
+    if first["type"] in {"lien", "detenteur", "peuple", "limite", "trouvaille"}:
         if dates and all(d == "non" for d in dates):
             if fragile:
                 warn("date_far_fragile", "Les citations parlent de %s, pas de %d ; marqué fragile." % (read, year), place)
@@ -374,11 +400,36 @@ def parse_json_array(text):
     Raises:
         ValueError: when no array can be read.
     """
-    start = text.find("[")
-    end = text.rfind("]")
-    if start < 0 or end < start:
-        raise ValueError("pas de tableau JSON dans la réponse")
-    return json.loads(text[start:end + 1])
+    return first_json(text, list)
+
+
+def first_json(text, kind):
+    """The first complete JSON value of a kind in a model's answer, whatever comes before or after it (2026-12-16,
+    L1-inde-nord-t2: an array followed by more text gave « Extra data » when the slice ran to the last « ] »).
+
+    Args:
+        text (str | None): the answer.
+        kind (type): list or dict.
+
+    Returns:
+        list | dict: the value.
+
+    Raises:
+        ValueError: when no value of that kind can be read.
+    """
+    text = text or ""
+    opening = "[" if kind is list else "{"
+    decoder = json.JSONDecoder()
+    start = text.find(opening)
+    while start >= 0:
+        try:
+            value, _ = decoder.raw_decode(text, start)
+            if isinstance(value, kind):
+                return value
+        except json.JSONDecodeError:
+            pass
+        start = text.find(opening, start + 1)
+    raise ValueError("pas de %s JSON dans la réponse" % ("tableau" if kind is list else "objet"))
 
 
 def model_cwd():
@@ -416,7 +467,10 @@ def call_model(prompt, model, cmd_env="JUGE_CMD"):
     Raises:
         RuntimeError: when the command fails or answers nothing readable.
     """
-    cmd = os.environ.get(cmd_env) or "claude -p --output-format json --max-turns 1 --model %s" % model
+    # No tool at all (--tools "" for the built-in ones, --strict-mcp-config for the MCP servers): the model answers in
+    # text, or under --max-turns 1 a tool call ends the turn with no answer (2026-12-16, L1-inde-nord-t2: stop_reason
+    # « tool_use », the judge out of service twice).
+    cmd = os.environ.get(cmd_env) or 'claude -p --output-format json --max-turns 1 --tools "" --strict-mcp-config --model %s' % model
     LAST_CALL.clear()
     run = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=900, cwd=model_cwd())
     if run.returncode != 0:
@@ -544,7 +598,7 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
         warnings += w
     if not items:
         errors.append({"place": os.path.basename(report_path), "check": "nothing_judged",
-                       "detail": "Aucune affirmation à juger (ni district, ville, peuple ou limite avec une citation) : rien n'a été jugé."})
+                       "detail": "Aucune affirmation à juger (ni district, ville, peuple, limite ou trouvaille avec une citation) : rien n'a été jugé."})
     places = {it["id"]: it["lieu"] for it in items}
     types = {it["id"]: it["type"] for it in items}
     for c in conflicts:

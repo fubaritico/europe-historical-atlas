@@ -73,9 +73,37 @@ class Extraction(unittest.TestCase):
         self.assertIn("passe par Oxus", c[3]["affirmation"])
         self.assertEqual([i["fragile"] for i in c], [False, False, True, False])
 
+    def test_findings_become_claims_one_per_witness_in_every_form(self):
+        w = {"quote": "q", "work": "W", "where": "p. 1", "file": "/f"}
+        report = {"findings": [{"name": "Adogit", "asWritten": "Adogit", "location": "Scandza", "quote": "q", "file": "/f",
+                                "otherWitnesses": [w]},
+                               {"name": "Huns", "quote": "résumé", "witnesses": [w], "fragile": True},
+                               {"question": "Tolbiac ?", "event": "Battle of Tolbiac", "wood": {"witnesses": [w]}}]}
+        c = J.extract_claims(report, 500)
+        self.assertEqual([i["id"] for i in c], ["F0.w0", "F0.w1", "F1.w0", "F2.w0"])
+        self.assertEqual({i["type"] for i in c}, {"trouvaille"})
+        self.assertIn("le peuple « Adogit » existe — écrit : Adogit ; lieu : Scandza", c[0]["affirmation"])
+        self.assertIn("l'événement « Battle of Tolbiac »", c[3]["affirmation"])
+        self.assertEqual(c[0]["lieu"], "trouvaille Adogit")
+        self.assertEqual([i["fragile"] for i in c], [False, False, True, False])
+
     def test_a_fragile_people_is_judged_fragile(self):
         c = J.extract_claims({"peoples": [{"people": "Vascons", "fragile": True, "witnesses": [{"quote": "q"}]}]}, 500)
         self.assertTrue(c[0]["fragile"])
+
+
+class Answer(unittest.TestCase):
+    def test_the_first_complete_array_is_read_whatever_follows_or_precedes_it(self):
+        self.assertEqual(J.parse_json_array('[{"id": "a"}]\n\nNote : voir [1].'), [{"id": "a"}])
+        self.assertEqual(J.parse_json_array('Voici [mon avis] :\n```json\n[{"id": "b"}]\n```'), [{"id": "b"}])
+        self.assertEqual(J.parse_json_array('[{"id": "c"}]\n[{"id": "d"}]'), [{"id": "c"}])
+
+    def test_the_first_complete_object_is_read_for_the_hunt(self):
+        self.assertEqual(J.first_json('{"a": {"b": 1}}\nEt aussi {"c": 2}', dict), {"a": {"b": 1}})
+
+    def test_an_answer_without_an_array_stops_the_judge(self):
+        with self.assertRaises(ValueError):
+            J.parse_json_array('{"id": "a"} et rien d\'autre')
 
 
 class Year(unittest.TestCase):

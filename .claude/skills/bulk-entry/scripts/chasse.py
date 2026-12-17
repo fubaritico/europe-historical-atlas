@@ -147,11 +147,7 @@ def parse_json(text, expect="object"):
     Raises:
         ValueError: when none can be read.
     """
-    o, c = ("{", "}") if expect == "object" else ("[", "]")
-    start, end = (text or "").find(o), (text or "").rfind(c)
-    if start < 0 or end < start:
-        raise ValueError("pas de JSON (%s) dans la réponse" % expect)
-    return json.loads(text[start:end + 1])
+    return juge_sens.first_json(text, dict if expect == "object" else list)
 
 
 def split_title(label):
