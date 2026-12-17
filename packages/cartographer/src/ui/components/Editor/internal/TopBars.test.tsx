@@ -10,9 +10,11 @@ import { createCartographerStore } from '../../../../state/store'
 import { UNFRAMED } from '../../../../viewport/viewport'
 import { renderInEnglish } from '../../../testing/renderInEnglish'
 import { createMapNameStore } from '../../../utils/mapNameSource'
+import { importWithoutMap } from '../utils/importWithoutMap'
 
 import { AppBarPanel } from './AppBarPanel'
 import { DocBarPanel } from './DocBarPanel'
+import { OpenMapAppBar } from './OpenMapAppBar'
 
 /**
  * A store on an empty 1100, unframed.
@@ -47,6 +49,7 @@ describe('top bars, bound', () => {
           onSaveCopy={vi.fn()}
           onBakeTexture={vi.fn()}
           onOpenImage={vi.fn()}
+          onImportPolities={vi.fn()}
           onNewMap={vi.fn()}
           onCloseMap={vi.fn()}
           onCopy={vi.fn()}
@@ -117,5 +120,55 @@ describe('top bars, bound', () => {
         shared.getState().setViewport({ scale: 1, originX: 0, originY: 0 })
       }).not.toThrow()
     })
+  })
+})
+
+describe('the bar of the map open, with its import (CARTO-736)', () => {
+  it('opens « Import polities… » from File, and says the import in the status bar', async () => {
+    const shared = store()
+    shared
+      .getState()
+      .setTerritories([{ id: 7, name: 'royaume de Hongrie', wikidata: null, kind: 'kingdom' }])
+    shared.getState().setYearTerritories(new Set([7]))
+    const onResult = vi.fn()
+    const user = userEvent.setup()
+    renderInEnglish(
+      <OpenMapAppBar
+        mapName={createMapNameStore('1100')}
+        store={shared}
+        history={createHistoryRelay(vi.fn())}
+        onResult={onResult}
+        onOpen={vi.fn()}
+        onSave={vi.fn()}
+        onSaveAs={vi.fn()}
+        onSaveCopy={vi.fn()}
+        onBakeTexture={vi.fn()}
+        onOpenImage={vi.fn()}
+        onNewMap={vi.fn()}
+        onCloseMap={vi.fn()}
+        onCopy={vi.fn()}
+        onPaste={vi.fn()}
+        onSelectAll={vi.fn()}
+        onCopySheet={vi.fn()}
+      />
+    )
+    expect(document.querySelector('dialog[open]')).toBeNull()
+    await user.click(screen.getByRole('menuitem', { name: 'File' }))
+    await user.click(screen.getByRole('menuitem', { name: /^Import polities/ }))
+    expect(document.querySelector('dialog[open]')).not.toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Import' }))
+    expect(onResult).toHaveBeenCalledWith('Imported: royaume de Hongrie, without outline')
+    expect(shared.getState().document.polities.map(({ name }) => name)).toContain(
+      'royaume de Hongrie'
+    )
+  })
+
+  it('declines the import where no map is open, and says it in the console', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    importWithoutMap()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('[Cartographer] « Importer des pays » declined')
+    )
+    warn.mockRestore()
   })
 })

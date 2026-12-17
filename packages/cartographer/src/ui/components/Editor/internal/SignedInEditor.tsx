@@ -5,10 +5,10 @@ import { MapArea } from '../../MapArea'
 import { useRelayedResults } from '../hooks/useRelayedResults'
 import { useStatusZones } from '../hooks/useStatusZones'
 
-import { AppBarPanel } from './AppBarPanel'
 import { DocBarPanel } from './DocBarPanel'
 import { Dock } from './Dock'
 import { InertToolRail } from './InertToolRail'
+import { OpenMapAppBar } from './OpenMapAppBar'
 import { Shell } from './Shell'
 import { StatusRow } from './StatusRow'
 
@@ -91,7 +91,7 @@ export function SignedInEditor({
   return (
     <Shell
       heading={heading}
-      appbar={<AppBarPanel {...bar} {...{ store, history, account }} onResult={results.say} />}
+      appbar={<OpenMapAppBar {...bar} {...{ store, history, account }} onResult={results.say} />}
       docbar={<DocBarPanel {...bar} store={store} history={history} />}
       canvas={
         <MapArea

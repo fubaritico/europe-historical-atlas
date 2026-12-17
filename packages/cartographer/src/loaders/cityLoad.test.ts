@@ -35,7 +35,13 @@ afterEach(() => {
 
 /** A sink that keeps what it is handed. */
 function sink() {
-  const got: { cities: unknown[] | null; failed: string | null; territories?: unknown[] } = {
+  const got: {
+    cities: unknown[] | null
+    failed: string | null
+    territories?: unknown[]
+    suzerains?: ReadonlyMap<number, readonly number[]>
+    present?: ReadonlySet<number>
+  } = {
     cities: null,
     failed: null,
   }
@@ -46,6 +52,12 @@ function sink() {
     },
     setTerritories: (territories: readonly unknown[]) => {
       got.territories = [...territories]
+    },
+    setTerritorySuzerains: (suzerains: ReadonlyMap<number, readonly number[]>) => {
+      got.suzerains = suzerains
+    },
+    setYearTerritories: (present: ReadonlySet<number>) => {
+      got.present = present
     },
     setCitiesFailed: (reason: string) => {
       got.failed = reason
@@ -60,16 +72,27 @@ function sink() {
  */
 function page(year: number) {
   const state = { ...sink(), document: { year } }
-  const load = vi.fn(() => Promise.resolve({ cities: [], territories: [] }))
+  const load = vi.fn(() =>
+    Promise.resolve({ cities: [], territories: [], hierarchy: { titles: [], links: [] } })
+  )
   return { store: { getState: () => state }, load, state }
 }
+
+const at = (year: number) => ({
+  kind: 'instant' as const,
+  at: { year, month: null, day: null, calendar: null, circa: false, margin: null },
+})
 
 describe('cityLoad', () => {
   describe('happy path', () => {
     it('hands the store Sarkel with its French name, its position and its date', async () => {
       const into = sink()
       const thuringia = { id: 42, name: 'Thuringe', wikidata: null }
-      const sheets = { cities: [SARKEL], territories: [thuringia] }
+      const sheets = {
+        cities: [SARKEL],
+        territories: [thuringia],
+        hierarchy: { titles: [], links: [] },
+      }
       const load = vi.fn(() => Promise.resolve(sheets))
       await loadCities({ load }, 1100, into)
       // The year of the map open is the one asked of the source (CMS-676).
@@ -78,6 +101,8 @@ describe('cityLoad', () => {
         cities: [toLoadedCity(SARKEL)],
         failed: null,
         territories: [thuringia],
+        suzerains: new Map(),
+        present: new Set(),
       })
       expect(toLoadedCity(SARKEL)).toEqual({
         id: '113',
@@ -127,6 +152,44 @@ describe('cityLoad', () => {
         { title: 'Duby', where: 'p. 12', holder: venice },
         { title: 'Ostrogorsky', where: null, holder: byzantium },
       ])
+    })
+  })
+
+  describe('the vassalage of the map open (CARTO-736)', () => {
+    it('hands the store each territory’s suzerain at the year asked, never another year’s', async () => {
+      const hierarchy = {
+        titles: [
+          { id: 'a', name: 'comte de Toulouse, 1100', wikidata: null, territory: 2 },
+          { id: 'b', name: 'roi de France, 1100', wikidata: null, territory: 1 },
+        ],
+        links: [
+          {
+            id: '1',
+            vassal: 'a',
+            suzerain: 'b',
+            nature: 'effective' as const,
+            date: at(1100),
+            lines: [],
+          },
+          {
+            id: '2',
+            vassal: 'b',
+            suzerain: 'a',
+            nature: 'effective' as const,
+            date: at(1200),
+            lines: [],
+          },
+        ],
+      }
+      const into = sink()
+      await loadCities(
+        { load: () => Promise.resolve({ cities: [], territories: [], hierarchy }) },
+        1100,
+        into
+      )
+      expect(into.got.suzerains).toEqual(new Map([[2, [1]]]))
+      // The territories of the link of 1100 are present at 1100; the link of 1200 names no one more (CARTO-736)
+      expect(into.got.present).toEqual(new Set([1, 2]))
     })
   })
 

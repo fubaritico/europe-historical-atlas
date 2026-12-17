@@ -1,0 +1,16 @@
+{
+  "title": "Importer des pays",
+  "text": "Les territoires du CMS présents à l’année de la carte, chaque vassal sous son suzerain. Tout est coché : décochez ce que la carte ne prend pas. Un suzerain dont une partie des vassaux est décochée montre une case intermédiaire ; un clic recoche toute sa descendance. Cocher un vassal coche sa chaîne au-dessus. Rien n’est dessiné : le contour reste à tracer.",
+  "noLinks": "Le CMS n’a aucun lien de vassalité pour {year} : la liste est à plat.",
+  "search": "Chercher un territoire",
+  "nothingFound": "Aucun territoire ne répond à « {query} ».",
+  "inMap": "déjà dans la carte",
+  "contested": "deux suzerains selon les sources",
+  "count": "{count, plural, =0 {Aucun pays coché} one {Un pays coché} other {# pays cochés}}",
+  "import": "Importer",
+  "step": "{count, plural, one {Importer {name}} other {Importer # pays}}",
+  "done": "{count, plural, one {Importé : {name}} other {Importé : # pays}}, sans contour",
+  "nameTaken": "{name} n’est pas importé : la carte a déjà un pays de ce nom",
+  "homageTooDeep": "{name} n’est pas importé : sous {suzerain}, la chaîne serait plus profonde qu’une carte ne le permet",
+  "sovereign": "{name} est importé souverain : son suzerain, {suzerain}, n’est pas dans la carte"
+}

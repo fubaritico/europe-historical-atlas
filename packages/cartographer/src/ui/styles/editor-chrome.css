@@ -880,6 +880,30 @@
   padding-inline-start: calc(var(--polity-depth, 0) * var(--polity-indent));
 }
 
+/*
+ * « Importer des pays… » (CARTO-736): the territories as their chains, each vassal indented under its suzerain as in
+ * {Polities}, in a list that scrolls inside the dialogue; how many are ticked, left of the buttons.
+ */
+.import-polities__list {
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.import-polities__row {
+  --polity-indent: calc(12px + 8px);
+
+  padding-inline-start: calc(var(--polity-depth, 0) * var(--polity-indent));
+}
+
+.import-polities__count {
+  margin-inline-end: auto;
+  color: var(--ink);
+  font-size: 12px;
+}
+
 /* The dialogue's filter field: no panel hairline, the sections under it. */
 .short-dialogue .list-filter {
   padding: 0 0 10px;

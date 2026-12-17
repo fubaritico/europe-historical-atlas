@@ -644,3 +644,60 @@ Scenario: import identities in bulk from OHM
   And I tick the ones to import
   And none of them brings geometry
 ```
+
+## Import from the CMS — built 2026-12-16 (CARTO-736)
+
+> **The dev, 2026-12-15**: the territories are contributed in the CMS as the cities are, but a map is drawn by hand —
+> choose the ones the map takes in, when deciding, rather than recreate them one by one. **The dev, 2026-12-16**: *« la
+> liste à cocher doit reproduire les chaînes de vassalité entre territoires »*. The chains are the CMS's links between
+> titles, read at the map's year, effective ones only (`core/content/territorySuzerains`). **Claude's calls, said to the
+> dev**: a territory the sources put under two suzerains is listed at the top, under neither, and marked; a territory the
+> map has already — tied to it, else of the same Wikidata id, else of the same name — is ticked and greyed. **The dev,
+> 2026-12-17**: nested boxes, a mixed state, everything ticked by default; the list kept to the map's year — a people
+> with no city and no title enters by its own dates of existence.
+
+```gherkin
+Scenario: the territories of the CMS, as their chains
+  Given the map of 1100 is open
+  When I choose Fichier › Importer des pays…
+  Then the CMS's territories present in 1100 are listed, each vassal indented under its suzerain at 1100, a box each
+  And present means named by a city sheet of 1100 in its chain, or by a link of 1100, or dated around 1100 by its own dates
+  And every box is ticked
+  And one already in the map is ticked and greyed, « déjà dans la carte »
+  And a search keeps the territories named, with their chains above and below
+
+Scenario: the boxes nested, one mixed
+  When I untick « comté de Toulouse »
+  Then « royaume de France », its suzerain, shows the mixed state
+  When I click « royaume de France »
+  Then it and every vassal below it are ticked
+  When I click it again
+  Then it and every vassal below it are unticked
+
+Scenario: a vassal enters with its chain
+  Given « royaume de France » and « comté de Toulouse » are unticked
+  When I tick « comté de Toulouse »
+  Then « royaume de France », its suzerain, is ticked too
+
+Scenario: the import, one step
+  When I press [Importer]
+  Then each ticked territory is a polity of the map — its name, its kind as its rank, its Wikidata id, its tie to the CMS
+  And « comté de Toulouse » is the vassal of « royaume de France »
+  And none has an outline: they wait to be drawn
+  And the status bar says « Importé : 2 pays, sans contour »
+  And one ‹ctrl+Z› takes the import back whole
+
+Scenario: never twice
+  Given « Gupta » was imported
+  When I open Importer des pays… again
+  Then « Gupta » is ticked and greyed, and cannot be imported a second time
+
+Scenario: a year whose CMS holds no link
+  Given the map of 500 is open, and the CMS holds no link of vassalage for 500 (2026-12-16)
+  When I open Importer des pays…
+  Then the list is flat, and says so
+```
+
+**Declared gaps**: a territory with a title of the year but no city and no link of the year, and no dates of its own,
+is not listed — the export gives a title no date. A name of the map that the paste refuses, or a chain too deep, is said in
+the status bar (`importAnswer`).

@@ -75,6 +75,7 @@ function serve(content: ContentFile, without: readonly string[] = []) {
     ['/content/register.json', split.register],
     ['/content/sources.json', split.sources],
     ['/content/spans.json', split.spans],
+    ['/content/links.json', split.links],
     ...split.years.map((year): [string, unknown] => [
       `/content/years/${String(year.year)}.json`,
       year,
@@ -118,6 +119,7 @@ describe('yearContentSource', () => {
       await expect(createFetchYearContentSource('/content/').load(1100)).resolves.toEqual({
         cities: [KNIN],
         territories: EXPORT.territories,
+        hierarchy: { titles: [], links: [] },
       })
     })
   })
@@ -145,6 +147,11 @@ describe('yearContentSource', () => {
   })
 
   describe('managed errors', () => {
+    it('refuses a missing links.json as a transport failure of the content', async () => {
+      serve(EXPORT, ['/content/links.json'])
+      expect(await failure(1100)).toEqual(['content', 'transport'])
+    })
+
     it('refuses a missing register as a transport failure of the content', async () => {
       serve(EXPORT, ['/content/register.json'])
       expect(await failure(1100)).toEqual(['content', 'transport'])

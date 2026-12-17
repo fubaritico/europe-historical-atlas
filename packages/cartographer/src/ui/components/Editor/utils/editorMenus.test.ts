@@ -30,6 +30,7 @@ function gestures(): EditorMenuGestures {
     onSaveCopy: vi.fn(),
     onBakeTexture: vi.fn(),
     onOpenImage: vi.fn(),
+    onImportPolities: vi.fn(),
     onToggleImageMode: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
@@ -102,6 +103,7 @@ describe('editorMenus', () => {
         ['Générer la texture', null],
         'separator',
         ['Ouvrir une image…', null],
+        ['Importer des pays…', null],
         'separator',
         ['Garder une copie à chaque ouverture', null],
       ])
@@ -126,6 +128,13 @@ describe('editorMenus', () => {
       find(menus({}, to), 'openImage').onChoose()
 
       expect(to.onOpenImage).toHaveBeenCalledOnce()
+    })
+
+    it('runs « Importer des pays… » through its gesture (CARTO-736)', () => {
+      const to = gestures()
+      find(menus({}, to), 'importPolities').onChoose()
+
+      expect(to.onImportPolities).toHaveBeenCalledOnce()
     })
 
     it('runs « Nouvelle carte… » and « Fermer la carte » through their gestures (CARTO-536)', () => {
@@ -242,6 +251,7 @@ describe('editorMenus', () => {
         ['saveCopy', false],
         ['bakeTexture', false],
         ['openImage', false],
+        ['importPolities', false],
         ['keepAutosaveCopies', true],
       ])
     })

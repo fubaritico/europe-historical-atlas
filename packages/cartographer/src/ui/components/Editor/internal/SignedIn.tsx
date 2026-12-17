@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { barGestures } from '../utils/barGestures'
+import { importWithoutMap } from '../utils/importWithoutMap'
 
 import { AccountBadge } from './AccountBadge'
 import { AppBarPanel } from './AppBarPanel'
@@ -56,6 +57,7 @@ export function SignedIn({ session, keeper, start, editor }: SignedInProps) {
           appbar={
             <AppBarPanel
               {...barGestures(editor)}
+              onImportPolities={importWithoutMap}
               store={editor.store}
               history={editor.history}
               account={account}

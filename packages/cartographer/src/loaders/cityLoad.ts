@@ -1,3 +1,5 @@
+import { territoriesOfYear } from '@europe-historical-atlas/core/content/territoriesOfYear'
+import { territorySuzerains } from '@europe-historical-atlas/core/content/territorySuzerains'
 import { cityName } from '@europe-historical-atlas/core/data/cityName'
 
 import type {
@@ -57,6 +59,16 @@ export interface CitySink {
    */
   setTerritories: (territories: readonly ContentTerritory[]) => void
   /**
+   * The territories each territory answers to at the map's year, by the CMS's links (CARTO-736).
+   * @param suzerains - by territory number, its suzerains' numbers
+   */
+  setTerritorySuzerains: (suzerains: ReadonlyMap<number, readonly number[]>) => void
+  /**
+   * The territories present at the map's year (CARTO-736).
+   * @param present - their numbers
+   */
+  setYearTerritories: (present: ReadonlySet<number>) => void
+  /**
    * The export could not be read.
    * @param reason - what went wrong
    */
@@ -91,7 +103,7 @@ export function toLoadedCity(city: ContentCity): LoadedCity {
  * in the console with its detail — the rest of the Cartographer works without them.
  * @param source - where the export is read from
  * @param year - the year of the map open
- * @param sink - the store's three actions
+ * @param sink - the store's five actions
  * @returns once the cities are in, or the failure said
  */
 export async function loadCities(
@@ -103,6 +115,8 @@ export async function loadCities(
     const content = await source.load(year)
     sink.setCities(content.cities.map(toLoadedCity))
     sink.setTerritories(content.territories)
+    sink.setTerritorySuzerains(territorySuzerains(content.hierarchy, year))
+    sink.setYearTerritories(territoriesOfYear(content, year))
   } catch (error: unknown) {
     console.error('[Cartographer] the cities could not be read', error)
     sink.setCitiesFailed(error instanceof Error ? error.message : String(error))
