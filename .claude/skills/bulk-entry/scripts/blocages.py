@@ -11,7 +11,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from audit_lot import LIMIT_PREFIX, PEOPLE_PREFIX  # noqa: E402
+from audit_lot import FINDING_PREFIX, LIMIT_PREFIX, PEOPLE_PREFIX  # noqa: E402
 
 # The hunt's question types, in French for the dev.
 QUESTION_TYPES = {"existence": "existence", "detenteur": "détenteur", "territoire": "pouvoir dont la ville relève",
@@ -41,10 +41,12 @@ CHECKS = {
     "people_without_witness": "peuple sans aucune citation",
     "limit_without_witness": "limite sans aucune citation",
     "juge_sans_verdict": "le juge n'a pas rendu de verdict",
+    "finding_without_witness": "trouvaille sans aucune citation",
 }
-# The places audit_lot.py and juge_sens.py give a people's or a limit's error (audit_lot.people_place, limit_place):
+# The places audit_lot.py and juge_sens.py give a people's, a limit's or a finding's error (audit_lot.people_place,
+# limit_place, finding_place):
 # they concern no town of the report.
-NOT_A_TOWN = (PEOPLE_PREFIX, LIMIT_PREFIX)
+NOT_A_TOWN = (PEOPLE_PREFIX, LIMIT_PREFIX, FINDING_PREFIX)
 
 
 def names_in(place):

@@ -102,5 +102,36 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 }
 ```
 
+- **A reading for names, not for holders** (a year before feudalism: the hunt for the peoples' names, `/peoples-and-territories`):
+  the report keeps what the book names under `findings` instead of `districts` and `towns`, one entry per name, each with its
+  own `witnesses` (the same witness as above). `audit_lot.py` checks every quotation of it word for word and refuses a finding
+  without a witness unless it is `fragile`; `juge_sens.py` judges each quotation against the finding (does it name the people,
+  and say where, under whom, at the year?).
+
+```json
+{
+  "book": { "folder": "atlas et livres/livres/<folder>", "work": "<author, title, year, publisher>" },
+  "year": 500,
+  "findings": [
+    {
+      "name": "Gépides",
+      "asWritten": "Gepidae",
+      "qid": "Q...",
+      "location": "Pannonie, entre Tisza et Danube",
+      "ruler": "Thrasaric",
+      "subjection": "aucune",
+      "dateOfPassage": "c. 500",
+      "fragile": false,
+      "witnesses": [
+        { "work": "...", "kind": "primary", "where": "p. 79", "quote": "...", "file": "/Volumes/Acer/...", "date": "c. 500" }
+      ],
+      "note": null
+    }
+  ],
+  "unanswered": [],
+  "queuedBooks": []
+}
+```
+
 - **Submit to Auditor:** Send `REPORT: ROOT/reports/<NAME>.json` and your `RESEARCHER_ID` to `AUDITOR_ID` via `SendMessage`. If `REJECT` comes back, fix the flagged errors and resubmit (max 2 audit cycles).
 - **Final message to `main` (3 lines max):** questions answered / unanswered; archived folder name; count of follow-up books queued.
