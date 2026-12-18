@@ -53,6 +53,9 @@
 /* « Entrelacs » (the dev, 2026-12-02): the corner « carrés double », two rules, nothing on the edges — the site's menu
    (`SiteNav`). All from its corner, nothing of its own. */
 
+/* « Carrés aux angles » (the dev, 2026-12-18): the corner « carrés aux angles », one rule, nothing on the edges — the
+   synchronoptic frieze's box (ATLAS-759). All from its corner, nothing of its own. */
+
 /* — the corners: their drawings and measures, Claude Design's `k-` classes — */
 
 /* Claude Design's « encoches » (planche 41), redrawn: a thin rule and a thick one 3 px apart, a notch of 14 px. */
@@ -87,6 +90,17 @@
   --fr-corner-image: url('../svg/frame/entrelacs/corner.svg');
   --fr-edge-h-image: url('../svg/frame/entrelacs/edge-h.svg');
   --fr-edge-v-image: url('../svg/frame/entrelacs/edge-v.svg');
+}
+
+/* Claude Design's « carrés aux angles » (planche 46, `k-carres-angle`): one rule of 1 px, 3 px in from the edge, a small
+   square astride it at each corner, reaching the frame's edge; 14 px square. The paper starts on the rule, 3 px in
+   (the planche's `::before`, `3.5px` its half pixel): it does not run under the squares. */
+.fr.k-carres-angle {
+  --fr-corner: 14px;
+  --fr-bleed: -3px;
+  --fr-corner-image: url('../svg/frame/carres-aux-angles/corner.svg');
+  --fr-edge-h-image: url('../svg/frame/carres-aux-angles/edge-h.svg');
+  --fr-edge-v-image: url('../svg/frame/carres-aux-angles/edge-v.svg');
 }
 
 /* The palmette on the top edge, the dev's drawing (2026-11-30): a piece of 68 × 21 px, its rule ends included, its
