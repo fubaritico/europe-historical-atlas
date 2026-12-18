@@ -6,6 +6,7 @@ import { LoadingBar } from '../LoadingBar'
 import { LoadingScreen } from '../LoadingScreen'
 import { MessageDialog } from '../MessageDialog'
 import { SiteNav } from '../SiteNav'
+import { Timeline } from '../Timeline'
 
 import type { InterfaceSide } from '../../state/atlasStore'
 
@@ -20,8 +21,8 @@ export interface AtlasInterfaceProps {
  * every screen of the interface is laid in, beside the canvas, never around it.
  *
  * **The bottom column** (`files/plans/atlas/interface-integration.md`, § 2b, the dev, 2026-11-24): centred at the
- * bottom, it holds the century's selector (ATLAS-522); what opens there later — the frieze (ATLAS-358) — stacks in it
- * below, pushing the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
+ * bottom, it holds the century's selector (ATLAS-522) and, under it, the frieze — its box and its ruler, the trial of
+ * ATLAS-759 (the whole frieze is ATLAS-358) — which pushes the century up. **The centre** holds the loading bar's cartouche while a map is made (the dev,
  * 2026-11-29: « au milieu, dans un cartouche »). **The top row** holds the site's bar, centred (ATLAS-614, the dev,
  * 2026-12-01), on the page « Atlas »; its menu, folded, with a veil over the map (the dev, 2026-12-02). The button bar comes with ATLAS-521.
  * **A message of the map** (ATLAS-618) opens in a window over a veil once the atlas is open (`MessageDialog`).
@@ -49,6 +50,7 @@ export function AtlasInterface({ side }: AtlasInterfaceProps) {
       </div>
       <div className="atlas-interface__bottom" inert={opening}>
         <CenturySelector side={side} place="bottom" />
+        <Timeline side={side} />
       </div>
       <LoadingScreen side={side} />
       <MessageDialog side={side} />

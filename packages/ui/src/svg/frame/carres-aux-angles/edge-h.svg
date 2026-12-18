@@ -1,0 +1,6 @@
+<!-- A tile of the « Carrés aux angles » frame's top edge, repeated along it: one rule of 1 px, 3 px in from the frame's
+     edge (Claude Design's `k-carres-angle`, planche 46: `left 14px top 3px / … 1px`). A mask. The bottom edge is this
+     one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 14" width="8" height="14" fill="#000">
+  <rect x="0" y="3" width="8" height="1" />
+</svg>

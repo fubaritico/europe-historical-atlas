@@ -1,0 +1,6 @@
+{
+  "label": "Timeline, from {start} to {end}",
+  "title": "Timeline",
+  "show": "show the timeline",
+  "hide": "hide the timeline"
+}
