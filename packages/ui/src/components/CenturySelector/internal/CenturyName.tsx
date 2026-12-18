@@ -1,6 +1,8 @@
 import { useTranslation } from '../../../hooks/useTranslation'
 import { CENTURY_SELECTOR_MESSAGES } from '../i18n'
 
+import { CenturyLabel } from './CenturyLabel'
+
 import type { MouseEvent, Ref } from 'react'
 
 /** What the century's name needs. */
@@ -49,7 +51,9 @@ export function CenturyName({ ref, named, listId, onPress }: CenturyNameProps) {
       aria-label={t('withMap', { century: name, year: String(year) })}
       onClick={onPress}
     >
-      <span className="atlas-century__century">{name}</span>
+      <span className="atlas-century__century">
+        <CenturyLabel name={name} />
+      </span>
       <span className="atlas-century__year">{year}</span>
     </button>
   )

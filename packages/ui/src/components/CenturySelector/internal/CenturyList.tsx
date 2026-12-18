@@ -3,6 +3,8 @@ import { CENTURY_LIST_COLUMNS } from '../centuryEntry'
 import { CENTURY_SELECTOR_MESSAGES } from '../i18n'
 import { centuryLines } from '../utils/centuryLines'
 
+import { CenturyLabel } from './CenturyLabel'
+
 import type { CenturyView } from '../centuryView'
 import type { CSSProperties, KeyboardEvent, MouseEvent, Ref } from 'react'
 
@@ -72,8 +74,12 @@ export function CenturyList({ ref, id, view, active, onKeyDown, onClick }: Centu
           aria-selected={line.century === view.century}
           aria-disabled={line.year === null}
         >
-          <span className="atlas-century__option-name">{line.name}</span>
-          <span className="atlas-century__option-short">{line.shortName}</span>
+          <span className="atlas-century__option-name">
+            <CenturyLabel name={line.name} />
+          </span>
+          <span className="atlas-century__option-short">
+            <CenturyLabel name={line.shortName} />
+          </span>
           <span className="atlas-century__option-year">{line.year ?? t('upcoming')}</span>
         </li>
       ))}
