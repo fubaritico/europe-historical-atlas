@@ -1,0 +1,14 @@
+<!-- The top-left corner of the « Carrés aux angles » frame, 14 × 14 px: Claude Design's « carrés aux angles » (planche 46, `k-carres-angle`), traced pixel for pixel from its rendering. A mask: its shape matters, not its colour. The other three corners are this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" width="14" height="14" fill="#000" shape-rendering="crispEdges">
+  <rect x="0" y="0" width="7" height="1" />
+  <rect x="0" y="1" width="1" height="5" />
+  <rect x="6" y="1" width="1" height="2" />
+  <rect x="3" y="3" width="11" height="1" />
+  <rect x="3" y="4" width="1" height="2" />
+  <rect x="6" y="4" width="1" height="2" />
+  <rect x="13" y="4" width="1" height="2" />
+  <rect x="0" y="6" width="14" height="1" />
+  <rect x="3" y="7" width="1" height="6" />
+  <rect x="6" y="7" width="1" height="6" />
+  <rect x="3" y="13" width="4" height="1" />
+</svg>

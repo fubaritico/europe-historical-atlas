@@ -77,6 +77,23 @@ describe('Frame', () => {
       expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull()
     })
 
+    // « Carrés aux angles » (ATLAS-759, the frieze's box): its corner « carrés aux angles », nothing on its edges, no
+    // button even when one is handed.
+    it('dresses « Carrés aux angles » with its corner alone: nothing on its edges, no button', () => {
+      const { container } = render(
+        <Frame
+          variant="carres-aux-angles"
+          title="Frise"
+          action={{ label: 'Fermer', onAction: vi.fn() }}
+        />
+      )
+      expect(windowNamed('Frise').className.split(' ')).toEqual(
+        expect.arrayContaining(['v-carres-aux-angles', 'k-carres-angle', 't-0'])
+      )
+      expect(container.querySelector('.fr-mark-piece')).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Fermer' })).toBeNull()
+    })
+
     it('replaces the variant’s pieces by the ones handed, and drops the variant’s own class', () => {
       const pieces: FramePieces = {
         ...FRAME_VARIANTS_PIECES.sceau,
@@ -156,7 +173,7 @@ describe('Frame', () => {
   // L4: N/A — nothing asynchronous, nothing read from outside the props.
 
   describe('edge cases', () => {
-    it.each(['sceau', 'palmette', 'entrelacs'] as const)(
+    it.each(['sceau', 'palmette', 'entrelacs', 'carres-aux-angles'] as const)(
       'draws no button at all without an action — %s',
       (variant) => {
         render(<Frame variant={variant} title="Aide" />)
