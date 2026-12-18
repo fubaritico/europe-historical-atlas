@@ -122,6 +122,11 @@ For each **confirmed** finding, and for what the review got wrong, ask one quest
 3. **What can go?** A text line that a lint rule now enforces is removed; a criterion no change has touched
    for long is named for removal. Adding without removing is how the auto-loaded context reached 126 KB.
 
+**Copilot's review reads the same criteria, copied** (the dev, 2026-12-18): it cannot follow a link, so
+`.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` carry them. A change accepted here — a
+criterion of `references/` or of an agent, a norm of a skill they copy (`react-canvas-and-panels`,
+`zustand-react-pattern`, `story`, `rules/tests.md`) — is made there too, in the same commit; each file names its sources.
+
 **Present it under the findings table** — `Proposition`, `Où` (lint rule / rule file / review criterion),
 `Pourquoi` (the finding, and the earlier case when there is one), `Retire` (what goes, or nothing). **Nothing
 is written before the dev says yes.** What he accepts ships in the same commit as the fix, and a new rule
