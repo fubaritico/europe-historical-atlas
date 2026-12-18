@@ -16,7 +16,10 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
 import { createLocaleStore } from '@europe-historical-atlas/core/i18n/localeStore'
 import ComputeWorker from '@europe-historical-atlas/core/pipeline/computeWorker?worker'
+import { IMAGE_TIERS, tierSize } from '@europe-historical-atlas/core/pipeline/imageTiles'
 import { createAtlasStore, interfaceSideOf } from '@europe-historical-atlas/ui/state/atlasStore'
+
+import reliefMeta from '../public/heightmaps/europe-dem-z6-1920.json'
 
 import { addressMessage, followAddress, openAddress } from './app/addressWiring'
 import { startFrameLoop } from './app/frameLoop'
@@ -29,6 +32,7 @@ import { createQuietTime } from './app/quietTime'
 import { createRedraw, redrawWhenDrawn, redrawingLayers } from './app/redraw'
 import { storeProgress } from './app/storeProgress'
 import { attachTerritoryPointer } from './app/territoryPointer'
+import { tileFailuresOver } from './app/tileFailures'
 import { createViewport } from './app/viewport'
 import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
@@ -48,9 +52,11 @@ import { createStandardBlur as standardBlur } from './scene/blur/standardBlur'
 import { canvasLabelDrawer } from './scene/cities/cityLabel'
 import { canvasSeaLabelDrawer } from './scene/decor/seas/seaLabel'
 import { YEAR_SHELF_CAPACITY, createMapLayers } from './scene/layers/mapLayers'
-import { createTileStore } from './scene/political/imageTiles/tileCache'
+import { MAX_CAPACITY, createTileStore } from './scene/political/imageTiles/tileCache'
 import { focalPx } from './scene/political/imageTiles/tileFrame'
 import { NAME_FACE_URL } from './scene/political/names/nameFace'
+import { meshVertexGrid, planeExtent, reliefSegments } from './scene/relief/reliefMesh'
+import { WORLD_WIDTH } from './scene/world'
 import { createMapSources } from './sources/mapSources'
 import { createDevState } from './tunables/devState'
 import { mountInterface } from './ui/mountInterface'
@@ -65,6 +71,7 @@ import type { MapBuffer } from './loading/mapBuffer'
 import type { TileUpload } from './scene/political/imageTiles/tileCache'
 import type { GroundView } from './scene/political/imageTiles/tileFrame'
 import type { MapSources } from './sources/mapSources'
+import type { DevState } from './tunables/devState'
 import type { MountedInterface } from './ui/mountInterface'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
@@ -80,8 +87,17 @@ import type { Camera, PerspectiveCamera } from 'three'
  */
 const TERRITORY_BANNERS = true
 
-/** The farthest tier's tiles of one map on the relief's grid (1400: 21) — a map's net, never let go while it is kept. */
-const FARTHEST_TILES = 21
+/**
+ * The farthest tier's tiles of one map on the relief's grid — a map's net, never let go while it is kept — counted from
+ * the relief's own description, by the bake's own rule (`tierSize`): the frame decides, never a count written by hand
+ * (the dev, 2026-12-17). 4 × 4 on the frame cut that day (21 before).
+ */
+const FARTHEST_TILES = ((): number => {
+  const tier = IMAGE_TIERS[0]
+  if (tier === undefined) throw new Error('[atlas] image tiles: the pyramid has no tier')
+  const { tilesX, tilesY } = tierSize(tier, meshVertexGrid(reliefMeta, reliefSegments(reliefMeta)))
+  return tilesX * tilesY
+})()
 
 /**
  * The most tiles of a map in frame at once, past its farthest tier's (`imageTiles/tileFrame`, `wantedTiles`): each tile at
@@ -93,15 +109,48 @@ const FARTHEST_TILES = 21
 const FRAME_TILES = 80
 
 /**
- * How many image tiles the GPU holds, for every map at once (`scene/political/imageTiles/tileCache`) — counted from what
- * it must hold (review ARCH-001): the net of every map kept ready — the one shown, those set aside, one being prepared —
- * and the tiles in frame: 5 × 21 + 80 = 185. A tile is 1 MB on the GPU, none in the page: ~185 MB, whatever the number of
- * maps — where the triangles cost ~60 MB a map, three kept.
+ * What the image tiles' store must hold at least (review ARCH-001): the net of every map kept ready — the one shown,
+ * those set aside, one being prepared — and the tiles in frame: 5 × 16 + 80 = 160 on the frame of 2026-12-17.
  */
-const TILE_CAPACITY = (YEAR_SHELF_CAPACITY + 2) * FARTHEST_TILES + FRAME_TILES
+const TILES_NEEDED = (YEAR_SHELF_CAPACITY + 2) * FARTHEST_TILES + FRAME_TILES
+
+/**
+ * How many image tiles the GPU holds, for every map at once (`scene/political/imageTiles/tileCache`): as many as a
+ * page's byte tells apart (ATLAS-640), so what {@link TILES_NEEDED} leaves — and the tiles of the map shown out of frame
+ * — takes the dates kept ready's tiles in frame, the nearest first. A tile is 1 MB on the GPU, none in the page:
+ * ~255 MB, whatever the number of maps.
+ */
+const TILE_CAPACITY = MAX_CAPACITY
 
 /** Pixels along an image tile's side — the build's (`core/pipeline/imageTiles`, `IMAGE_TIERS`). */
 const TILE_PX = 512
+
+/**
+ * The live tunables, the mesh's finesse and the camera's bounds set from the relief's frame — never a count written by
+ * hand (the dev, 2026-12-17: everything recomputed from the north-west and south-east corners).
+ * @returns the tunables
+ */
+function devStateOverRelief(): DevState {
+  const dev = createDevState()
+  dev.relief.segments = reliefSegments(reliefMeta)
+  Object.assign(dev.extent, planeExtent(reliefMeta, WORLD_WIDTH))
+  return dev
+}
+
+/**
+ * The image tiles' store every map shares.
+ * @param upload - how a tile is sent to the GPU
+ * @returns the store
+ * @throws when the nets of the maps kept ready and the tiles in frame do not fit in it — a setting's defect, said at
+ *   once, or a map would lose its countries
+ */
+function tileStoreOver(upload: TileUpload): ReturnType<typeof createTileStore> {
+  if (TILES_NEEDED > TILE_CAPACITY)
+    throw new Error(
+      `[atlas] image tiles: ${String(TILES_NEEDED)} needed, the store holds ${String(TILE_CAPACITY)}`
+    )
+  return createTileStore({ tilePx: TILE_PX, capacity: TILE_CAPACITY, upload })
+}
 
 /**
  * The page's canvas the map is drawn on.
@@ -180,11 +229,7 @@ function createLayers(
     territoryBanners: TERRITORY_BANNERS,
     uploadUnseen,
     imageTiles: {
-      store: createTileStore({
-        tilePx: TILE_PX,
-        capacity: TILE_CAPACITY,
-        upload: scenes.uploadTile,
-      }),
+      store: tileStoreOver(scenes.uploadTile),
       load: tiles.tile,
       landed: invalidate,
       giveUp: (year) => {
@@ -282,7 +327,7 @@ function bufferFollows(store: AtlasStore, buffer: MapBuffer): () => void {
  * @param deps.store - the atlas's store
  * @param deps.dev - the live tunables, whose political year the drawing reads
  * @param deps.tools - the developer's tools, whose year slider follows
- * @param deps.pipeline - what draws the year
+ * @param deps.pipeline - what draws the year, and gives a drawing up
  * @param deps.sources - the map's sources, whose year drawn settles the request
  * @returns the unsubscription
  */
@@ -290,7 +335,7 @@ function bridgeOver(deps: {
   store: AtlasStore
   dev: ReturnType<typeof createDevState>
   tools: Pick<DevTools, 'refresh'>
-  pipeline: Pick<ReturnType<typeof createMapPipeline>, 'rebuildPolitical'>
+  pipeline: Pick<ReturnType<typeof createMapPipeline>, 'rebuildPolitical' | 'cancelPolitical'>
   sources: Pick<MapSources, 'askedYear'>
 }): () => void {
   return bridgeYear({
@@ -300,6 +345,9 @@ function bridgeOver(deps: {
       deps.tools.refresh()
     },
     draw: () => deps.pipeline.rebuildPolitical(),
+    cancel: () => {
+      deps.pipeline.cancelPolitical()
+    },
     // The year drawn, not the one asked: a change overtaken or failing leaves the map where it is (review ARCH-007).
     drawnYear: () => deps.sources.askedYear,
   })
@@ -464,7 +512,7 @@ function openScreens(deps: {
     locale: deps.locale,
     shell: document.getElementById(LOADING_SHELL_ID),
   })
-  const ui = createMapUi({
+  const shown = createMapUi({
     host: document.body,
     isDisposed: deps.isDisposed,
     translate: deps.translate,
@@ -473,6 +521,16 @@ function openScreens(deps: {
       store.getState().opened()
     },
   })
+  // A year's tiles given up are told when that year is the map shown, never over another (Copilot's review of PR #5).
+  const failures = tileFailuresOver(store, shown)
+  const ui: MapUi = {
+    ...shown,
+    reportTileFailure: failures.giveUp,
+    dispose: () => {
+      failures.dispose()
+      shown.dispose()
+    },
+  }
   return { face, ui }
 }
 
@@ -489,7 +547,7 @@ function bootstrap(): () => void {
   let disposed = false
   const isDisposed = (): boolean => disposed
 
-  const dev = createDevState()
+  const dev = devStateOverRelief()
   // The state the map and the interface share (ATLAS-392), made here and handed to both.
   const store = createAtlasStore()
   const sources = createMapSources()

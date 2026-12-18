@@ -1,0 +1,4 @@
+<!-- The century's arrow, pointing to the next century: a chevron drawn in its box, so a flex centres the drawing itself — the « › » it replaces sat below the middle of its line, its place being the font's (the dev, 2026-12-18: « les flèches vont pas »). A mask, painted in the cream; the previous century's is this one mirrored. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 8" width="6" height="8" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M1.75 1.25 4.5 4 1.75 6.75" />
+</svg>

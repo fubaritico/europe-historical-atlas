@@ -179,13 +179,15 @@ export function createElevationLandMask(heightmap: Heightmap, seaLevel: number):
 /**
  * Create a {@link LandMaskSource} that fetches `<basePath>.json` + `<basePath>.bin`.
  * @param basePath - path without extension, e.g. `/masks/europe-land`
+ * @param init - the options of each read — the atlas asks its physical files to be checked anew (`cache: 'no-cache'`,
+ *   Copilot's review of PR #5: a copy cached under an older frame must not be served fresh); none, the browser's own
  * @returns a fetch-backed mask source
  */
-export function createFetchLandMaskSource(basePath: string): LandMaskSource {
+export function createFetchLandMaskSource(basePath: string, init?: RequestInit): LandMaskSource {
   return {
     async load(onBytes?: ByteReport): Promise<LandMask> {
       const metaPath = `${basePath}.json`
-      const metaResponse = await fetchWithin(metaPath)
+      const metaResponse = await fetchWithin(metaPath, init)
       if (!metaResponse.ok) throw httpError('landMask', metaPath, metaResponse.status)
       const json: unknown = await metaResponse.json()
       const meta = parseLandMaskMeta(json, metaPath)
@@ -196,7 +198,7 @@ export function createFetchLandMaskSource(basePath: string): LandMaskSource {
           : { total: parseFileBytes('landMask', json, metaPath), report: onBytes }
 
       const binPath = `${basePath}.bin`
-      const binResponse = await fetchWithin(binPath)
+      const binResponse = await fetchWithin(binPath, init)
       if (!binResponse.ok) throw httpError('landMask', binPath, binResponse.status)
       const bits = new Uint8Array(await readBytes(binResponse, counted))
 

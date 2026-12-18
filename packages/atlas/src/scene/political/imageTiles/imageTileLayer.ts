@@ -7,7 +7,10 @@
  * page.
  *
  * Each frame the layer is told where the camera looks (`follow`): the tier its zoom stands at, and the tiles it wants
- * fetched, each at the tier its distance to the camera calls for (`tileFrame`, `tileFetcher`).
+ * fetched, each at the tier its distance to the camera calls for (`tileFrame`, `tileFetcher`). **A map kept ready
+ * follows the camera too** (ATLAS-640), with its rank among the maps: it fetches no more tiles than the store has room
+ * for at its rank, so it never takes the shown map's tiles nor a nearer date's — and so never fetches a tile it could
+ * not place.
  */
 
 import { DataTexture, Mesh, RGBAFormat, ShaderMaterial, UnsignedByteType } from 'three'
@@ -117,8 +120,13 @@ export interface ImageTileLayer {
    * Where the camera looks this frame: the tier read, the tiles fetched.
    * @param view - the camera's view of the map
    * @param zoom - the camera's zoom, `[0, 1]`
+   * @param rank - `0` for the map shown; `1`, `2`… for the maps kept ready, the nearest first
+   * @param fetch - whether it fetches what it lacks; `false` tells the store its rank and frame only — a map kept ready
+   *   waits for the nearer ones to be whole, its standing still told every frame (review QUAL-002)
+   * @returns how many tiles in frame are not held yet, a tile given up not counted — `0` when the year is whole where the
+   *   camera looks, as far as it can be
    */
-  readonly follow: (view: TileView, zoom: number) => void
+  readonly follow: (view: TileView, zoom: number, rank: number, fetch: boolean) => number
   /** Stop fetching, let go of the year's tiles, free the material and the textures; the geometry is the relief's. */
   readonly dispose: () => void
 }
@@ -220,8 +228,11 @@ interface TileFollower {
    * Where the camera looks: the tier read, the tiles fetched.
    * @param view - the camera's view of the map
    * @param zoom - the camera's zoom
+   * @param rank - the map's rank, `0` for the one shown
+   * @param fetch - whether it fetches what it lacks
+   * @returns how many tiles in frame are not held yet, a tile given up not counted
    */
-  readonly follow: (view: TileView, zoom: number) => void
+  readonly follow: (view: TileView, zoom: number, rank: number, fetch: boolean) => number
   /** Stop fetching. */
   readonly stop: () => void
 }
@@ -229,21 +240,17 @@ interface TileFollower {
 /**
  * How a year's tile is placed in its page: the picture let go whatever comes of it — sent, or closed when it is not
  * placed — and no room said once a layer, never at every frame (review QUAL-001).
- * @param page - the year's page
- * @param keep - the tiles in frame now, never let go for another
+ * @param page - the year's page, its rank and frame telling the store what it may let go
  * @returns the placing: `false` when the store had no room — the tile is tried again after a wait
  * @throws what the page throws — a picture not a tile's size — once the picture is let go
  */
-function placing(
-  page: TilePage,
-  keep: () => ReadonlySet<string>
-): (at: TileAt, image: TileImage) => boolean {
+function placing(page: TilePage): (at: TileAt, image: TileImage) => boolean {
   let toldNoRoom = false
   return ([tier, tx, ty], image) => {
     const key = tileKey(tier, tx, ty)
     let placed: boolean
     try {
-      placed = page.place(key, image, keep())
+      placed = page.place(key, image)
     } catch (error: unknown) {
       // Refused — not a tile's size: the picture let go before the refusal goes on (review QUAL-002).
       image.close()
@@ -273,10 +280,8 @@ function tileFollower(
   page: TilePage,
   material: ShaderMaterial
 ): TileFollower {
-  // The tiles in frame this frame: the ones never let go for another.
-  let keep: ReadonlySet<string> = new Set()
   let toldGiveUp = false
-  const place = placing(page, () => keep)
+  const place = placing(page)
   const fetcher = createTileFetcher({
     load: deps.load,
     now: deps.now,
@@ -293,18 +298,29 @@ function tileFollower(
   })
   return {
     place,
-    follow: (view, zoom) => {
+    follow: (view, zoom, rank, fetch) => {
       const tier = tierAt(zoom, deps.stops)
       setUniform(material, 'tier', tier, 'image tiles')
       // Never coarser than the tier of the level shown: its tiles alone hold that level's bands (ATLAS-735).
       const floor = tierLevels(tier, deps.tints.levels.length).level
       const wanted = wantedTiles(deps.meta, tier, view, deps.frameTiles, floor)
       const keys = wanted.map(([k, tx, ty]) => tileKey(k, tx, ty))
-      keep = new Set(keys)
+      page.follow(new Set(keys), rank)
       for (const key of keys) page.touch(key)
+      // The map shown asks for all it wants; a map kept ready, no more than it could place — never a tile fetched to
+      // be closed for want of room, again and again.
+      let allowed = !fetch ? 0 : rank === 0 ? Infinity : page.room()
+      let missing = 0
       wanted.forEach((at, index) => {
-        fetcher.want(at, page.holds(keys[index] ?? ''))
+        const key = keys[index] ?? ''
+        // A tile given up never comes: counted, it would hold every farther map back (review ARCH-003).
+        if (page.holds(key) || fetcher.gaveUp(key)) return
+        missing += 1
+        if (allowed <= 0) return
+        allowed -= 1
+        fetcher.want(at, false)
       })
+      return missing
     },
     stop: fetcher.stop,
   }

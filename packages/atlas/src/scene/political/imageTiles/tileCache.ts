@@ -4,11 +4,14 @@
  * not grow with the number of maps, whether three or two hundred are kept ready.
  *
  * Each year's layer opens a **page** in it: a small texture telling each of its tiles its layer — one byte, `0` for a
- * tile not held. A tile placed takes a free layer, or the one used longest ago — of any page — that is neither in frame
- * of the page placing nor of a farthest tier: **every map kept ready keeps its net** (review ARCH-001), so a map set
- * aside comes back with its countries, and a map prepared in the background never takes the shown map's. The page that
- * loses a tile has its byte cleared, so its shader reads the tier above there, never another map's pixels. Full of
- * tiles it cannot let go, the store places nothing — said by the layer, the tile tried again later.
+ * tile not held. **Each page has a rank and a frame** (ATLAS-640, the cache across dates): rank `0` the map shown, `1`,
+ * `2`… the maps kept ready around it, the nearest first; its frame, the tiles the camera wants of it now. A tile placed
+ * takes a free layer; else, of any page, a tile out of its page's frame, the one used longest ago; else a tile in the
+ * frame of a page ranked after the one placing, the farthest rank first. **Never a farthest tier's tile** — every map
+ * kept ready keeps its net (review ARCH-001) — **nor a tile in frame of the page placing or of a page ranked before
+ * it**: a date prepared ahead never takes the shown map's tiles, nor a nearer date's. The page that loses a tile has its
+ * byte cleared, so its shader reads the tier above there, never another map's pixels. Full of tiles it cannot let go,
+ * the store places nothing — said by the layer, the tile tried again later.
  *
  * **The page keeps no copy of the tiles** (the dev, 2026-12-14): the texture is only allocated on the GPU, and each tile
  * goes there as the browser decoded it, through an injected upload (`app/tileUpload`).
@@ -65,14 +68,26 @@ export interface TilePage {
    */
   readonly touch: (key: string) => void
   /**
+   * Where the page stands this frame: its rank among the maps and the tiles the camera wants of it.
+   * @param frame - its tiles in frame, never let go for a page of the same rank or after
+   * @param rank - `0` for the map shown, then the maps kept ready, the nearest first
+   * @throws when the rank is not a whole number of at least nought — a caller's defect
+   */
+  readonly follow: (frame: ReadonlySet<string>, rank: number) => void
+  /**
+   * How many tiles this page could place now, letting go only what its rank allows — counted for a tile in frame, never
+   * for its net, which may take more (`take`, review QUAL-003): the count errs on the side of fetching less.
+   * @returns the free layers and the layers it may take
+   */
+  readonly room: () => number
+  /**
    * Place a tile.
    * @param key - the tile's key
    * @param image - the tile, sent to the GPU and let go — or let go at once when it is already held
-   * @param keep - this page's tiles not to let go for it — those in frame
    * @returns `false` when every layer holds a tile to keep — nothing placed: the image is then the caller's to let go
    * @throws when the image is not a tile's size, or the page is closed — the image the caller's to let go
    */
-  readonly place: (key: string, image: TileImage, keep: ReadonlySet<string>) => boolean
+  readonly place: (key: string, image: TileImage) => boolean
   /** Let go of every tile of this page and free its page texture; the shared tiles stay. */
   readonly close: () => void
 }
@@ -161,6 +176,39 @@ interface Holder {
   readonly key: string
 }
 
+/** Where a page stands: its rank and its frame. */
+interface Standing {
+  /** `0` for the map shown, then the maps kept ready; `Infinity` for a page never followed. */
+  rank: number
+  /** Its tiles in frame. */
+  frame: ReadonlySet<string>
+}
+
+/**
+ * How dear a held tile is to a page that wants its layer — the lowest let go first.
+ * @param held - the tile and its page
+ * @param standing - each page's rank and frame
+ * @param placer - the page placing
+ * @param net - whether the tile placed is of the farthest tier: a map's net takes what the map shown's frame does not
+ *   hold, whatever the rank of its page (review QUAL-003 — a map just prepared has none yet)
+ * @returns `0` for a tile out of its page's frame; between `1` and `2` for one in frame of a page ranked after the
+ *   placer, the farther the lower; `null` when it is never let go for this placer
+ */
+export function evictionCost(
+  held: Holder,
+  standing: ReadonlyMap<number, Standing>,
+  placer: number,
+  net = false
+): number | null {
+  // The farthest tier of any map — its net: never let go.
+  if (parseTileKey(held.key)[0] === 0) return null
+  const owner = standing.get(held.page)
+  if (!owner?.frame.has(held.key)) return 0
+  const mine = net ? 0 : (standing.get(placer)?.rank ?? Infinity)
+  if (held.page === placer || owner.rank <= mine) return null
+  return 1 + 1 / (1 + owner.rank)
+}
+
 /** Which tile each layer holds, and when each was used last. */
 interface LayerBook {
   /**
@@ -177,17 +225,18 @@ interface LayerBook {
    */
   readonly touch: (page: number, key: string) => void
   /**
-   * A layer for a new tile: a free one, or the one used longest ago whose tile is not kept, that tile let go.
+   * A layer for a new tile: a free one, or the cheapest to let go whose tile may go, that tile let go.
    * @param page - the new tile's page
    * @param key - the new tile
-   * @param keep - the new tile's page's tiles not to let go
    * @returns the layer and the tile let go for it; `null` when every layer holds a tile to keep
    */
-  readonly take: (
-    page: number,
-    key: string,
-    keep: ReadonlySet<string>
-  ) => { layer: number; gone: Holder | null } | null
+  readonly take: (page: number, key: string) => { layer: number; gone: Holder | null } | null
+  /**
+   * How many layers a page could take now.
+   * @param page - the page
+   * @returns the free layers and those whose tile it may let go
+   */
+  readonly room: (page: number) => number
   /**
    * Let go of every tile of a page.
    * @param page - the page
@@ -204,28 +253,32 @@ interface LayerBook {
 const id = (page: number, key: string): string => `${String(page)}:${key}`
 
 /**
- * The layer to let go for a new tile: the one used longest ago whose tile is neither in frame of the page placing nor
- * of a farthest tier — every map kept ready keeps its net.
+ * The layer to let go for a new tile: the cheapest by {@link evictionCost}, the one used longest ago among equals.
  * @param book - which tile each layer holds, and when each was used last
  * @param book.holder - the tile each layer holds
  * @param book.used - when each layer was used last
+ * @param standing - each page's rank and frame
  * @param page - the page placing
- * @param keep - its tiles in frame
+ * @param net - whether the tile placed is of the farthest tier, a map's net
  * @returns the layer; `-1` when every layer holds a tile to keep
  */
-function oldestLayer(
+function cheapestLayer(
   book: { holder: readonly (Holder | null)[]; used: readonly number[] },
+  standing: ReadonlyMap<number, Standing>,
   page: number,
-  keep: ReadonlySet<string>
+  net: boolean
 ): number {
   let found = -1
+  let best = Infinity
   let when = Infinity
   book.holder.forEach((held, layer) => {
-    // A tile in frame of the page placing, or the farthest tier of any map — its net: never let go for another.
-    if (held === null || (held.page === page && keep.has(held.key))) return
-    if (parseTileKey(held.key)[0] === 0) return
-    if ((book.used[layer] ?? 0) < when) {
-      when = book.used[layer] ?? 0
+    if (held === null) return
+    const cost = evictionCost(held, standing, page, net)
+    if (cost === null) return
+    const used = book.used[layer] ?? 0
+    if (cost < best || (cost === best && used < when)) {
+      best = cost
+      when = used
       found = layer
     }
   })
@@ -235,15 +288,14 @@ function oldestLayer(
 /**
  * The book of a store of so many layers.
  * @param capacity - the layers
+ * @param standing - each open page's rank and frame
  * @returns the book
  */
-function layerBook(capacity: number): LayerBook {
+function layerBook(capacity: number, standing: ReadonlyMap<number, Standing>): LayerBook {
   const holder: (Holder | null)[] = Array.from({ length: capacity }, () => null)
   const layers = new Map<string, number>()
   const used: number[] = Array.from({ length: capacity }, () => 0)
   let clock = 0
-  const oldest = (page: number, keep: ReadonlySet<string>): number =>
-    oldestLayer({ holder, used }, page, keep)
   const free = (layer: number): void => {
     const held = holder[layer]
     if (held === null || held === undefined) return
@@ -256,9 +308,10 @@ function layerBook(capacity: number): LayerBook {
       const layer = layers.get(id(page, key))
       if (layer !== undefined) used[layer] = clock += 1
     },
-    take: (page, key, keep) => {
+    take: (page, key) => {
       const empty = holder.indexOf(null)
-      const layer = empty >= 0 ? empty : oldest(page, keep)
+      const net = parseTileKey(key)[0] === 0
+      const layer = empty >= 0 ? empty : cheapestLayer({ holder, used }, standing, page, net)
       if (layer < 0) return null
       const gone = holder[layer] ?? null
       free(layer)
@@ -267,6 +320,8 @@ function layerBook(capacity: number): LayerBook {
       used[layer] = clock += 1
       return { layer, gone }
     },
+    room: (page) =>
+      holder.filter((held) => held === null || evictionCost(held, standing, page) !== null).length,
     release: (page) => {
       holder.forEach((held, layer) => {
         if (held?.page === page) free(layer)
@@ -287,6 +342,8 @@ interface StoreParts {
   readonly book: LayerBook
   /** Each open page's bytes, so a layer taken from one page clears its byte there. */
   readonly open: Map<number, PageGrid>
+  /** Each open page's rank and frame. */
+  readonly standing: Map<number, Standing>
   /** A tile's side, pixels. */
   readonly tilePx: number
   /** How a tile is sent to its layer. */
@@ -314,7 +371,7 @@ function clearGone(open: Map<number, PageGrid>, gone: Holder | null): void {
  * @returns the page
  */
 function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
-  const { tiles, book, open, tilePx, upload } = parts
+  const { tiles, book, open, standing, tilePx, upload } = parts
   return {
     pages: grid.pages,
     rows: grid.rows,
@@ -322,7 +379,16 @@ function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
     touch: (key) => {
       book.touch(page, key)
     },
-    place: (key, image, keep) => {
+    follow: (frame, rank) => {
+      if (!Number.isInteger(rank) || rank < 0)
+        throw new Error(`image tiles: a page ranked ${String(rank)} — a whole number from nought`)
+      const mine = standing.get(page)
+      if (mine === undefined) return
+      mine.frame = frame
+      mine.rank = rank
+    },
+    room: () => (open.has(page) ? book.room(page) : 0),
+    place: (key, image) => {
       if (!open.has(page)) throw new Error(`image tiles: tile ${key} placed in a closed page`)
       if (book.layerOf(page, key) !== undefined) {
         // Already held: the second picture is let go.
@@ -333,7 +399,7 @@ function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
         throw new Error(
           `image tiles: tile ${key} is ${String(image.width)} × ${String(image.height)}, not ${String(tilePx)} px`
         )
-      const taken = book.take(page, key, keep)
+      const taken = book.take(page, key)
       if (taken === null) return false
       clearGone(open, taken.gone)
       try {
@@ -349,6 +415,7 @@ function pageIn(parts: StoreParts, page: number, grid: PageGrid): TilePage {
     },
     close: () => {
       if (!open.delete(page)) return
+      standing.delete(page)
       book.release(page)
       grid.pages.dispose()
     },
@@ -378,7 +445,9 @@ export function createTileStore(shape: {
     )
   const { tilePx } = shape
   const tiles = tilesTexture(tilePx, capacity)
-  const book = layerBook(capacity)
+  // Each open page's rank and frame, read by the book to choose the tile let go.
+  const standing = new Map<number, Standing>()
+  const book = layerBook(capacity, standing)
   // Each open page's bytes, so a layer taken from one page clears its byte there.
   const open = new Map<number, PageGrid>()
   let next = 1
@@ -390,7 +459,8 @@ export function createTileStore(shape: {
       const page = next++
       const grid = pageGrid(tierShapes)
       open.set(page, grid)
-      return pageIn({ tiles, book, open, tilePx, upload: shape.upload }, page, grid)
+      standing.set(page, { rank: Infinity, frame: new Set() })
+      return pageIn({ tiles, book, open, standing, tilePx, upload: shape.upload }, page, grid)
     },
     dispose: () => {
       tiles.dispose()

@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { createHeightmap } from '@europe-historical-atlas/core/data/heightmap'
 
 import {
+  EXTENT_MARGIN,
   WORLD_PER_METRE,
   createReliefMesh,
   meshVertexGrid,
   meshWorldDepth,
+  planeExtent,
+  reliefSegments,
   reliefWorldY,
 } from './reliefMesh'
 
@@ -264,4 +267,42 @@ describe('meshWorldDepth', () => {
       expect(meshWorldDepth({ width: 100, height: 100 }, 0)).toBe(0)
     })
   })
+})
+
+// The dev, 2026-12-17: the mesh and the camera's bounds follow the frame the relief is cut to, never a count by hand.
+describe('reliefSegments', () => {
+  describe('happy path', () => {
+    it('lays one segment for each sample and a half of the relief', () => {
+      expect([
+        reliefSegments({ width: 1383, height: 1252 }),
+        reliefSegments({ width: 1920, height: 1745 }),
+      ]).toEqual([922, 1280])
+    })
+  })
+
+  // L2–L4: N/A — one rule, nothing fetched or refused.
+
+  describe('edge cases', () => {
+    it('keeps one segment for a relief of one sample', () => {
+      expect(reliefSegments({ width: 1, height: 1 })).toBe(1)
+    })
+  })
+})
+
+describe('planeExtent', () => {
+  describe('happy path', () => {
+    it('reaches the margin past the plane the frame makes', () => {
+      const extent = planeExtent({ width: 200, height: 100 }, 12)
+      expect([extent.halfWidth, extent.halfDepth]).toEqual([6 + EXTENT_MARGIN, 3 + EXTENT_MARGIN])
+    })
+  })
+
+  describe('variants', () => {
+    it('deepens with a taller frame, its width unchanged', () => {
+      const extent = planeExtent({ width: 100, height: 200 }, 12)
+      expect([extent.halfWidth, extent.halfDepth]).toEqual([6 + EXTENT_MARGIN, 12 + EXTENT_MARGIN])
+    })
+  })
+
+  // L3–L5: N/A — arithmetic on the frame's own sizes.
 })

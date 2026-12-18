@@ -66,7 +66,9 @@ describe('CenturySelector', () => {
     it('reads « ‹ XIᵉ siècle › » over the map of 1100, its year under the name', () => {
       setup()
       const name = button('XIᵉ siècle, carte de 1100')
-      expect(name.textContent).toBe('XIᵉ siècle1100')
+      // The ordinal's « ᵉ » is written as a plain « e », raised by the stylesheet (the names' face has no « ᵉ »).
+      expect(name.textContent).toBe('XIe siècle1100')
+      expect(name.querySelector('.atlas-century__ordinal')?.textContent).toBe('e')
       expect(button('Siècle précédent')).toBeTruthy()
       expect(button('Siècle suivant')).toBeTruthy()
     })
@@ -232,20 +234,13 @@ describe('CenturySelector', () => {
       expect(warn).toHaveBeenCalledOnce()
     })
 
-    // The dev, 2026-11-29: while a map loads, the navigation is off — the name opens no list.
-    it('greys the century’s name while a map loads, and opens no list on its press, said', async () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    // ATLAS-641 (it replaces the navigation off while a map loads, the dev, 2026-11-29): the list opens meanwhile.
+    it('opens the list while a map loads, and takes a choice in it', async () => {
       const store = setup()
       await userEvent.click(button('Siècle suivant'))
-      const name = button('XIIᵉ siècle, carte de 1200')
-      expect(name.getAttribute('aria-disabled')).toBe('true')
-      await userEvent.click(name)
-      expect(screen.queryByRole('listbox')).toBeNull()
-      expect(warn).toHaveBeenCalledWith(
-        '[atlas] a map is loading: the list of the centuries stays closed'
-      )
-      settle(store, 1200)
-      expect(button('XIIᵉ siècle, carte de 1200').getAttribute('aria-disabled')).toBe('false')
+      await userEvent.click(button('XIIᵉ siècle, carte de 1200'))
+      await userEvent.click(screen.getByRole('option', { name: /^XIᵉ siècle/ }))
+      expect(store.getState().requested?.year).toBe(1100)
     })
 
     it('marks a century with no map « à venir », heard as « non disponible », and does nothing on its click', async () => {
@@ -254,20 +249,20 @@ describe('CenturySelector', () => {
       await userEvent.click(button('XIᵉ siècle, carte de 1100'))
       const second = screen.getByRole('option', { name: 'IIᵉ siècle, non disponible' })
       expect(second.getAttribute('aria-disabled')).toBe('true')
-      expect(second.textContent).toBe('IIᵉ siècleIIᵉà venir')
+      expect(second.textContent).toBe('IIe siècleIIeà venir')
       await userEvent.click(second)
       expect(store.getState().requested).toBeNull()
       expect(screen.getByRole('listbox')).toBeTruthy()
     })
 
-    it('refuses every choice while a map loads, so two changes never overlap, and says so', async () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      const store = setup([1000, 1100, 1200], 1100)
+    // ATLAS-641: three changes in a row, fast — the newest asked wins, the century counted from the one asked.
+    it('takes every choice while a map loads, the arrows counting from the century asked', async () => {
+      const store = setup([1000, 1100, 1200, 1300], 1100)
       await userEvent.click(button('Siècle suivant'))
-      const first = store.getState().requested
+      await userEvent.click(button('Siècle suivant'))
+      expect(store.getState().requested?.year).toBe(1300)
       await userEvent.click(button('Siècle précédent'))
-      expect(store.getState().requested).toBe(first)
-      expect(warn).toHaveBeenCalledOnce()
+      expect(store.getState().requested?.year).toBe(1200)
     })
 
     it('announces the loading on the press, the century once its map is drawn (reviews A11Y-001)', async () => {

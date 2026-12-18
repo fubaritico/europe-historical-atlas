@@ -14,9 +14,10 @@ import { tribeCutSettings } from '../../scene/political/tribes/mapTribeLayer'
 import { meshVertexGrid } from '../../scene/relief/reliefMesh'
 import { politicalPalette } from '../../tunables/params'
 import { COMPUTE_PHASE_MESSAGES } from '../computeLabels'
+import { currentReport } from '../currentReport'
 import { missingTilesMessage } from '../imageTilesSource'
 import { readyYearOfPage } from '../readyYearSource'
-import { AheadReadFailure } from '../workerCut'
+import { AheadReadFailure, discardCut } from '../workerCut'
 import { workerSteps } from '../workerSteps'
 import { installSettledYear, settleYearBorders } from '../yearBorders'
 import { startStep, timedStep } from '../yearTiming'
@@ -169,11 +170,11 @@ async function installYear(
   const cut =
     year.cut ??
     (await timedStep(context.clock, asked, 'prepare', () => prepareYear(context, loaded, report)))
-  if (context.isDisposed() || !isCurrent()) return null
+  if (context.isDisposed() || !isCurrent()) return discardCut(cut)
   // 4. Lay the year — this thread's own work, held in one block: its step is said and painted first (ATLAS-333).
   report(yearPaintsExactFills(dev, loaded) ? EXACT_SPLIT.cut : POLITICAL_SPLIT.bake, 'borders')
   await context.afterPaint()
-  if (context.isDisposed() || !isCurrent()) return null
+  if (context.isDisposed() || !isCurrent()) return discardCut(cut)
   // How the year is settled, decided before anything moves: a defect here leaves the map as it was (review QUAL-002).
   const settle = settlerOf(context, loaded, cut, result)
   // From here to the end, no wait: the year on screen is set aside and the new one laid in one go, so a year overtaken
@@ -586,8 +587,12 @@ export function barReport(context: PipelineContext): ProgressReport {
 /**
  * A change of year, end to end, under its own bar; the names after it, outside the bar — the map stays on screen and
  * does not wait for them.
+ *
+ * **Overtaken, it leaves the bar and the screen to the newer one** (ATLAS-641: the reader may change the date again
+ * while a map loads): the bar is closed by the change still current only, and an overtaken change that fails is said in
+ * the console alone — nobody waits for that map any more; asked again, its loading meets the failure and tells it.
  * @param context - the pipeline's world
- * @returns once the year is on screen
+ * @returns once the year is on screen, failed or overtaken
  */
 export async function rebuildPolitical(context: PipelineContext): Promise<void> {
   const { sources, ui } = context
@@ -599,22 +604,38 @@ export async function rebuildPolitical(context: PipelineContext): Promise<void> 
   context.held.drawing += 1
   try {
     const drawn = await timedStep(context.clock, asked, 'total', () =>
-      drawYear(context, isCurrent, barReport(context))
+      drawYear(context, isCurrent, currentReport(barReport(context), isCurrent))
     )
-    if (drawn === null) return
+    // Overtaken while it was laid: the bar and the names are the newer change's (Copilot's review of PR #5).
+    if (drawn === null || !isCurrent()) return
     ui.progress.report(1)
     // A year put back with its names needs none placed; one left before they came gets them now, from their cache.
     if (!drawn.restored || sources.yearNames === null) {
       void timedStep(context.clock, asked, 'names', () => rebuildYearNames(context, drawn.loaded))
     }
   } catch (error: unknown) {
-    // A failed fetch or compute is told as a failure of the year's file.
-    ui.reportAssetFailure('regions', error)
+    // A failed fetch or compute is told as a failure of the year's file — on screen while it is the map asked for.
+    if (isCurrent()) ui.reportAssetFailure('regions', error)
+    else
+      console.error(
+        `[atlas] the map of ${String(asked)} failed after a newer one was asked — said when it is asked again.`,
+        error
+      )
   } finally {
-    // The bar closes whether the year landed, failed or was overtaken.
-    ui.progress.end()
+    // The bar closes whether the year landed or failed — an overtaken one leaves it to the newer change.
+    if (isCurrent()) ui.progress.end()
     context.held.drawing -= 1
   }
+}
+
+/**
+ * Give up the change of year under way, if any — the reader went back to the map on screen (ATLAS-641): nothing is
+ * laid, the bar closes, the map stays as it is.
+ * @param context - the pipeline's world
+ */
+export function cancelPolitical(context: PipelineContext): void {
+  context.politicalGate.begin()
+  context.ui.progress.end()
 }
 
 /**

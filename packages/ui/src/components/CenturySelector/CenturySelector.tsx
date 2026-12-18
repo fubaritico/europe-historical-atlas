@@ -33,8 +33,8 @@ export interface CenturySelectorProps {
  * nearest century that has a map, the name opening the list of the centuries of `CENTURY_RANGE`, those with no map
  * « à venir ». It replaces the temporary row of years (ATLAS-333).
  *
- * **While a map loads, the selector names the century asked** and says it is busy (`aria-busy`), and every choice is
- * refused (`utils/chooseCentury`). The camera is not touched: only the map changes under it (`app/yearBridge`).
+ * **While a map loads, the selector names the century asked** and says it is busy (`aria-busy`); a choice made
+ * meanwhile is taken, the newest winning (ATLAS-641, `utils/chooseCentury`). The camera is not touched: only the map changes under it (`app/yearBridge`).
  *
  * **Dressed as lot B's capsule** (plates 6 and `CenturyB`, ATLAS-609): the list in the frame « Palmette » (the dev,
  * 2026-11-30, a variant to choose again later), **hung on the capsule** — it slides under it and stops with its edge at
@@ -73,21 +73,17 @@ export function CenturySelector({ side, place }: CenturySelectorProps) {
       >
         <CenturyArrow
           direction="previous"
-          available={view.previous !== null && !view.busy}
+          available={view.previous !== null}
           onPress={on.previous}
         />
         <CenturyName
           ref={buttonRef}
-          named={{ century: view.century, year: view.year, busy: view.busy }}
+          named={{ century: view.century, year: view.year }}
           listId={list.open ? list.id : undefined}
           onPress={on.name}
         />
         <CenturyStatus shownYear={view.shownYear} loadingYear={view.busy ? view.year : null} />
-        <CenturyArrow
-          direction="next"
-          available={view.next !== null && !view.busy}
-          onPress={on.next}
-        />
+        <CenturyArrow direction="next" available={view.next !== null} onPress={on.next} />
         <span className="atlas-century__side l" aria-hidden="true" />
         <span className="atlas-century__side r" aria-hidden="true" />
       </div>

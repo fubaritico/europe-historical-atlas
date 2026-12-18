@@ -1,0 +1,5 @@
+{
+  "label": "Date de la frise",
+  "value": "Carte de {year}",
+  "loading": "Chargement de la carte de {year}"
+}
