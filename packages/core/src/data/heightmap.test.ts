@@ -145,6 +145,15 @@ describe('createFetchHeightmapSource', () => {
       vi.stubGlobal('fetch', serving(meta(2, 1), [5, 9]))
       expect((await createFetchHeightmapSource('/heightmaps/x').load()).sample(0, 0)).toBe(5)
     })
+
+    // Copilot's review of PR #5: the atlas asks its relief to be checked anew, a fresh cached copy included.
+    it('reads the sidecar and the grid with the options it is given', async () => {
+      const fetchMock = serving(meta(2, 1), [5, 9])
+      vi.stubGlobal('fetch', fetchMock)
+      await createFetchHeightmapSource('/heightmaps/x', { cache: 'no-cache' }).load()
+      const caches = fetchMock.mock.calls.map((call) => (call[1] as RequestInit | undefined)?.cache)
+      expect(caches).toEqual(['no-cache', 'no-cache'])
+    })
   })
 
   describe('managed errors', () => {

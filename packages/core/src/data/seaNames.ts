@@ -6,6 +6,7 @@
  * Each name follows an arc across its sea — Claude's proposal, for the dev to tune on sight.
  */
 
+import type { GeoBounds } from '../geo/mercator'
 import type { Locale } from '../i18n/locale'
 
 /** A point of the map, in degrees. */
@@ -38,15 +39,16 @@ export interface SeaName {
  * The eight seas, the dev's list, each arc drawn by Claude to fill its sea and fitted by eye and against the land mask
  * (2026-11-13), then approved by the dev on sight. That no letter shows on land (the dev: *"it must not appear on the
  * land"*) is not held by these numbers but by the atlas, which draws a name over the sea only (`seaNameShader`): a
- * retuned arc can bite a coast and lose a letter's corner there, never print on land. Inside
- * the map's frame (`years/index.json`: 45°W–78.75°E, 11.2°N–76.8°N) — the Indian Ocean by its Arabian Sea, the one part
- * of it the frame holds.
+ * retuned arc can bite a coast and lose a letter's corner there, never print on land. **A name whose arc leaves the
+ * map's frame is not laid** ({@link seasInFrame}): the frame is cut from the relief, the names follow it (the dev,
+ * 2026-12-17). On the frame cut that day (30.5°W–58.6°E, 17.4°N–69.6°N) the Atlantic's arc starts at 28°W (36°W before)
+ * and the Arabian Sea's lies outside.
  */
 export const SEA_NAMES: readonly SeaName[] = [
   {
     id: 'atlantic',
     name: { fr: 'Océan Atlantique', en: 'Atlantic Ocean' },
-    from: { lon: -36, lat: 32 },
+    from: { lon: -28, lat: 33 },
     bend: { lon: -21, lat: 44 },
     to: { lon: -24, lat: 59 },
   },
@@ -115,6 +117,36 @@ export function seaArcAt(sea: SeaName, t: number): LonLat {
     lon: a * sea.from.lon + b * sea.bend.lon + c * sea.to.lon,
     lat: a * sea.from.lat + b * sea.bend.lat + c * sea.to.lat,
   }
+}
+
+/** How many points of an arc are checked against the frame. */
+const FRAME_CHECKS = 16
+
+/**
+ * The seas whose whole arc lies in the map's frame, and those it leaves — a name half off the map is not laid.
+ * @param seas - the seas
+ * @param frame - the map's frame
+ * @returns the seas kept, and those outside
+ */
+export function seasInFrame(
+  seas: readonly SeaName[],
+  frame: GeoBounds
+): { kept: SeaName[]; outside: SeaName[] } {
+  const kept: SeaName[] = []
+  const outside: SeaName[] = []
+  for (const sea of seas) {
+    const inside = Array.from({ length: FRAME_CHECKS + 1 }, (_, k) =>
+      seaArcAt(sea, k / FRAME_CHECKS)
+    ).every(
+      (at) =>
+        at.lon >= frame.west &&
+        at.lon <= frame.east &&
+        at.lat >= frame.south &&
+        at.lat <= frame.north
+    )
+    ;(inside ? kept : outside).push(sea)
+  }
+  return { kept, outside }
 }
 
 /** How see-through the seas' names are (the dev: « à peu près 30 à 40 % », then « un petit peu moins »). */

@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { SEA_NAMES, SEA_NAME_OPACITY, seaArcAt, seaNameText } from './seaNames'
+import { SEA_NAMES, SEA_NAME_OPACITY, seaArcAt, seaNameText, seasInFrame } from './seaNames'
 
-/** The map's frame (`years/index.json`). */
-const FRAME = { west: -45, south: 11.178401873711783, east: 78.75, north: 76.84081641443098 }
+/** The map's frame (`years/index.json`), cut on 2026-12-17. */
+const FRAME = {
+  west: -30.498046875,
+  south: 17.357124709082697,
+  east: 58.640625,
+  north: 69.6200951673039,
+}
 
 describe('seaNames', () => {
   describe('happy path', () => {
@@ -31,11 +36,32 @@ describe('seaNames', () => {
     })
   })
 
+  // The dev, 2026-12-17: the names follow the frame cut from the relief.
+  describe('seasInFrame', () => {
+    it('keeps the seas whose arc lies in the frame and sets aside the one that leaves it', () => {
+      const { kept, outside } = seasInFrame(SEA_NAMES, FRAME)
+      expect([kept.length, outside.map((sea) => sea.id)]).toEqual([7, ['indian']])
+    })
+
+    // The plausible naive check reads the two ends only: an arc bent out of the frame between them passes.
+    it('sets aside an arc whose ends are inside and whose bend takes it out', () => {
+      const sea = SEA_NAMES[0]
+      if (sea === undefined) throw new Error('no sea')
+      const bent = {
+        ...sea,
+        from: { lon: 0, lat: 40 },
+        bend: { lon: 0, lat: 110 },
+        to: { lon: 10, lat: 40 },
+      }
+      expect(seasInFrame([bent], FRAME).outside).toEqual([bent])
+    })
+  })
+
   // L3–L4: N/A — constant data, no input.
 
   describe('edge cases', () => {
-    it('lays every arc inside the map’s frame, from its start to its end', () => {
-      for (const sea of SEA_NAMES)
+    it('lays every arc but the Arabian Sea’s inside the map’s frame, from its start to its end', () => {
+      for (const sea of SEA_NAMES.filter((one) => one.id !== 'indian'))
         for (const t of [0, 0.25, 0.5, 0.75, 1]) {
           const at = seaArcAt(sea, t)
           expect(at.lon, sea.id).toBeGreaterThan(FRAME.west)

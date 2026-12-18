@@ -95,13 +95,15 @@ export function createHeightmap(meta: HeightmapMeta, data: Int16Array | Float32A
 /**
  * Create a {@link HeightmapSource} that fetches `<basePath>.json` + `<basePath>.bin` (Int16 LE metres).
  * @param basePath - path without extension, e.g. `/heightmaps/europe-dem-z5`
+ * @param init - the options of each read — the atlas asks its physical files to be checked anew (`cache: 'no-cache'`,
+ *   Copilot's review of PR #5: a copy cached under an older frame must not be served fresh); none, the browser's own
  * @returns a fetch-backed heightmap source
  */
-export function createFetchHeightmapSource(basePath: string): HeightmapSource {
+export function createFetchHeightmapSource(basePath: string, init?: RequestInit): HeightmapSource {
   return {
     async load(onBytes?: ByteReport): Promise<Heightmap> {
       const metaPath = `${basePath}.json`
-      const metaRes = await fetchWithin(metaPath)
+      const metaRes = await fetchWithin(metaPath, init)
       if (!metaRes.ok) throw httpError('heightmap', metaPath, metaRes.status)
       const json: unknown = await metaRes.json()
       const meta = parseHeightmapMeta(json, metaPath)
@@ -112,7 +114,7 @@ export function createFetchHeightmapSource(basePath: string): HeightmapSource {
           : { total: parseFileBytes('heightmap', json, metaPath), report: onBytes }
 
       const binPath = `${basePath}.bin`
-      const binRes = await fetchWithin(binPath)
+      const binRes = await fetchWithin(binPath, init)
       if (!binRes.ok) throw httpError('heightmap', binPath, binRes.status)
       const data = new Int16Array(await readBytes(binRes, counted))
 

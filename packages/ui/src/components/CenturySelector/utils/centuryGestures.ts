@@ -16,8 +16,8 @@ export interface CenturyGestures {
   /** « › »: the nearest century after with a map. */
   readonly next: () => void
   /**
-   * The century's name: open the list on the century shown, or close it — never opened while a map loads. Closed, the
-   * name takes the focus back: with its ring from the keyboard, without it from a pointer (ATLAS-646).
+   * The century's name: open the list on the century named, or close it — opened while a map loads too (ATLAS-641).
+   * Closed, the name takes the focus back: with its ring from the keyboard, without it from a pointer (ATLAS-646).
    */
   readonly name: (event: MouseEvent<HTMLButtonElement>) => void
   /** A key in the list — every key stops there, kept from the map's camera, its zoom and its ‹escape›. */
@@ -50,7 +50,7 @@ export function centuryGestures(
   list: CenturyListState,
   side: InterfaceSide
 ): CenturyGestures {
-  const context = { side, shownYear: view.shownYear, busy: view.busy }
+  const context = { side, year: view.year }
   const { entries } = view
   return {
     previous: () => {
@@ -61,9 +61,6 @@ export function centuryGestures(
     },
     name: (event) => {
       if (list.open) list.close(focusAfter(event))
-      // While a map loads the navigation is off (the dev, 2026-11-29): the list does not open; one open closes.
-      else if (view.busy)
-        console.warn('[atlas] a map is loading: the list of the centuries stays closed')
       else
         list.openAt(
           Math.max(
