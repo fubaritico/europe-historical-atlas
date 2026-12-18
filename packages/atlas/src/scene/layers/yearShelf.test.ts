@@ -136,6 +136,25 @@ describe('createYearShelf', () => {
       )
       expect([shelf.holds(1000, 's'), shelf.holds(1100, 's')]).toEqual([false, true])
     })
+
+    // ATLAS-640: the dates kept ready fetch their tiles in the window's order, the one the reader heads for first.
+    it('gives the countries’ layers of the years aside in the window’s order, then the others', () => {
+      const { shelf, draw } = map(3)
+      const first = draw(1000)
+      shelf.shelve(1000, 's')
+      const second = draw(1200)
+      shelf.shelve(1200, 's')
+      shelf.keepOnly([1100, 1200, 1000])
+      expect(shelf.aheadFills()).toEqual([second.fills, first.fills])
+    })
+
+    it('gives none for a year aside without countries', () => {
+      const { shelf, draw, handles } = map(3)
+      draw(1000)
+      handles.fills = null
+      shelf.shelve(1000, 's')
+      expect(shelf.aheadFills()).toEqual([])
+    })
   })
 
   describe('managed errors', () => {

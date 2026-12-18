@@ -18,8 +18,9 @@ import type { StoreApi } from 'zustand/vanilla'
 
 /**
  * A request for a year. **Numbered**, so two requests for the same year are two requests (review QUAL-001, ARCH-002):
- * asking a year again while it is drawn starts a new drawing — the dev panel's reset asks it with every political
- * tunable reset — and the older drawing cannot settle the newer request.
+ * asking the year on screen again starts a new drawing — the dev panel asks it with every political tunable — unless
+ * another year is being drawn, which it then gives up (ATLAS-641, `app/yearBridge`); and the older drawing cannot settle
+ * the newer request.
  */
 export interface YearRequest {
   /** The year requested. */

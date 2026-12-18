@@ -8,6 +8,7 @@ import {
   createTileFetcher,
   retryAfterMs,
 } from './tileFetcher'
+import { tileKey } from './tileFrame'
 
 import type { TileImage } from './tileCache'
 import type { TileAt } from './tileFrame'
@@ -105,6 +106,21 @@ describe('createTileFetcher', () => {
       fetcher.want(AT, false)
       await settle()
       expect(giveUp).toHaveBeenCalledWith(AT, expect.objectContaining({ kind: 'unreadable' }))
+    })
+
+    // Review ARCH-003: a tile given up is known as such, so the layer stops counting it as missing.
+    it('says a tile given up as given up, and one waiting to be tried again as not', async () => {
+      const { fetcher } = setup(() => Promise.reject(new TileLoadError('unreadable', 'not a PNG')))
+      const { fetcher: waiting } = setup(() =>
+        Promise.reject(new TileLoadError('network', 'offline'))
+      )
+      fetcher.want(AT, false)
+      waiting.want(AT, false)
+      await settle()
+      expect([fetcher.gaveUp(tileKey(...AT)), waiting.gaveUp(tileKey(...AT))]).toEqual([
+        true,
+        false,
+      ])
     })
   })
 

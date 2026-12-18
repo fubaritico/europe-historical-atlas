@@ -41,6 +41,7 @@ import type { LayerContext, LayerHandles, MapLayersDeps, TileSeed } from './laye
 import type { Ground } from '../../picking/groundPicker'
 import type { BannerLayer } from '../banner/mapBannerLayer'
 import type { CameraPose } from '../events/markers'
+import type { ImageTileLayer } from '../political/imageTiles/imageTileLayer'
 import type { MeasuredTribes } from '../political/tribes/mapTribeLayer'
 import type { UvPoint } from '@europe-historical-atlas/core/data/coastlineSource'
 import type { Object3D, Texture } from 'three'
@@ -256,7 +257,8 @@ export interface MapLayers {
   yearStamp: () => string
   /**
    * Free every year set aside but these — the maps either side of the one shown (the dev's video buffer, 2026-11-08).
-   * @param years - the years to keep, if they are aside
+   * @param years - the years to keep, if they are aside, the one the reader heads for first — the order the years aside
+   *   fetch their tiles in
    * @returns nothing
    */
   keepYears: (years: readonly number[]) => void
@@ -278,8 +280,8 @@ export interface MapLayers {
 
 /**
  * How many years the shelf may hold, a ceiling: the window is three maps — the one shown, the one before, the one after
- * (the dev, 2026-11-08 evening: *"like a video player's buffer"*), trimmed by `keepYears` — and a map prepared in the
- * background is built while the one shown is aside too, three years aside for that instant.
+ * (the dev, 2026-11-08 evening: *"like a video player's buffer"*; kept at three on 2026-12-17), trimmed by `keepYears`
+ * — and a map prepared in the background is built while the one shown is aside too, three years aside for that instant.
  */
 export const YEAR_SHELF_CAPACITY = 3
 
@@ -410,6 +412,7 @@ function layerYears(
   | 'primeTribeCut'
 > & {
   disposeYears: () => void
+  aheadFills: () => ImageTileLayer[]
 } {
   const { scene, handles, dev, sources } = context
   const shelf = createYearShelf({ scene, sources, handles, capacity: YEAR_SHELF_CAPACITY })
@@ -436,6 +439,7 @@ function layerYears(
       primeTribeCut(context, grid, measured)
     },
     disposeYears: shelf.dispose,
+    aheadFills: shelf.aheadFills,
   }
 }
 
@@ -456,13 +460,15 @@ export function layersAnimating(handles: LayerHandles, zoom: number): boolean {
  * What the frame loop, the resize handler and teardown call.
  * @param context - the layers and what they read
  * @param viewport - where the viewport last told is kept
- * @param disposeYears - frees the years set aside
+ * @param years - the years set aside: their teardown, and their countries' layers, which fetch their tiles ahead
+ * @param years.disposeYears - frees the years set aside
+ * @param years.aheadFills - the countries' layers of the years set aside, the one the reader heads for first
  * @returns that slice of the handle
  */
 function layerLifecycle(
   context: LayerContext,
   viewport: ViewportSize,
-  disposeYears: () => void
+  years: { disposeYears: () => void; aheadFills: () => ImageTileLayer[] }
 ): Pick<
   MapLayers,
   'setResolution' | 'frame' | 'faceCamera' | 'dispose' | 'pickTarget' | 'ground' | 'pointTerritory'
@@ -479,8 +485,8 @@ function layerLifecycle(
     frame(zoom: number, pixelsPerUnit: number, seconds: number): void {
       // The relief's scale first, then the line work, then the event icons, all for this zoom.
       frameRelief(context, zoom)
-      // The year's tiles under the camera, fetched as it moves.
-      followTiles(context, zoom)
+      // The year's tiles under the camera, fetched as it moves; then the years set aside, ahead (ATLAS-640).
+      followTiles(context, zoom, years.aheadFills())
       frameLineWork(context, zoom, pixelsPerUnit, seconds)
       handles.events?.setZoom(zoom, pixelsPerUnit)
       handles.banner?.setZoom(pixelsPerUnit)
@@ -500,7 +506,7 @@ function layerLifecycle(
     },
     dispose(): void {
       // The years set aside first: off the scene already, held by the shelf alone.
-      disposeYears()
+      years.disposeYears()
       // Every layer taken off the scene and freed.
       disposeRelief(scene, handles.relief)
       for (const key of DRAWN_LAYERS) disposeHandle(scene, handles[key])
@@ -576,11 +582,11 @@ export function createMapLayers(deps: MapLayersDeps): MapLayers {
   context.handles.banner = deps.territoryBanners ? addBanner(context) : null
   // The viewport last told, and the years set aside, shared by the slices that read them.
   const viewport: ViewportSize = { size: null }
-  const { disposeYears, ...years } = layerYears(context, viewport)
+  const { disposeYears, aheadFills, ...years } = layerYears(context, viewport)
   // The seas' names are laid after their face loads: only the newest call lays them, never after the teardown.
   const seaNamesTurn = createLatestOnly()
   let disposed = false
-  const lifecycle = layerLifecycle(context, viewport, disposeYears)
+  const lifecycle = layerLifecycle(context, viewport, { disposeYears, aheadFills })
   // The handle, assembled from its slices over that same context.
   return {
     ...layerRebuilders(context),

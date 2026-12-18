@@ -12,13 +12,17 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # The physical payloads are NOT fingerprinted — their names are stable, so a regenerated DEM keeps
-# the same URL. One day helps a returning reader without making a replaced asset invisible forever.
+# the same URL. Asked again at every visit (`no-cache`: a "not modified" when they are the same, nothing downloaded):
+# the map's frame is read from them, and a day's cache kept the former relief under a new frame's years — the borders
+# off the terrain for a day (the frame cut on 2026-12-17). A copy cached under that former day's header is still fresh
+# for the browser: the atlas reads these files with `cache: 'no-cache'` too (`src/loading/assets.ts`, `PHYSICAL_READ`),
+# which checks them anew whatever the browser holds (Copilot's review of PR #5).
 /heightmaps/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, no-cache
 /masks/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, no-cache
 /rivers/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, no-cache
 
 # Each map's files sit in a folder named by a fingerprint of what they are made from (`bake/mapFolders.ts`, REPO-731):
 # a retouched map gets a new folder, so they are cached for good, and a change of year asks the host for nothing it

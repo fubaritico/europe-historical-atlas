@@ -394,6 +394,64 @@ describe('createMapPipeline', () => {
       expect(deps.sources.regionSet?.year).toBe(1200)
     })
 
+    // ATLAS-641: the reader changes the date again while a map loads — the overtaken change leaves the bar and the
+    // screen to the newer one.
+    it('leaves the bar open to the newer change, and says an overtaken failure in the console only', async () => {
+      let failFirst: (error: Error) => void = () => undefined
+      const first = new Promise<RegionSet>((_resolve, reject) => {
+        failFirst = reject
+      })
+      const second = deferred<RegionSet>()
+      const loads: Record<number, Promise<RegionSet>> = {
+        1100: Promise.resolve(AUTHORED_YEAR),
+        1200: first,
+        1300: second.promise,
+      }
+      const { deps, dev, pipeline } = build({
+        assets: fakeAssets({ regions: { load: (year: number) => loads[year] ?? second.promise } }),
+      })
+      shelvingLayers(deps.layers, deps.sources)
+      await pipeline.start()
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const ends = asMock(deps.ui.progress.end).mock.calls.length
+      const told = asMock(deps.ui.reportAssetFailure).mock.calls.length
+      dev.political.year = 1200
+      const older = pipeline.rebuildPolitical()
+      dev.political.year = 1300
+      const newer = pipeline.rebuildPolitical()
+      failFirst(new Error('offline'))
+      await older
+      expect(asMock(deps.ui.progress.end).mock.calls.length).toBe(ends)
+      expect(asMock(deps.ui.reportAssetFailure).mock.calls.length).toBe(told)
+      expect(error.mock.calls.map(([message]) => String(message))).toContain(
+        '[atlas] the map of 1200 failed after a newer one was asked — said when it is asked again.'
+      )
+      second.resolve({ ...AUTHORED_YEAR, year: 1300 })
+      await newer
+      expect(asMock(deps.ui.progress.end).mock.calls.length).toBe(ends + 1)
+      expect(deps.sources.regionSet?.year).toBe(1300)
+    })
+
+    it('lays nothing of a change given up, and closes its bar', async () => {
+      const later = deferred<RegionSet>()
+      let year: Promise<RegionSet> = Promise.resolve(AUTHORED_YEAR)
+      const { deps, dev, pipeline } = build({
+        assets: fakeAssets({ regions: { load: () => year } }),
+      })
+      shelvingLayers(deps.layers, deps.sources)
+      await pipeline.start()
+      year = later.promise
+      dev.political.year = 1200
+      const change = pipeline.rebuildPolitical()
+      const ends = asMock(deps.ui.progress.end).mock.calls.length
+      pipeline.cancelPolitical()
+      expect(asMock(deps.ui.progress.end).mock.calls.length).toBe(ends + 1)
+      later.resolve({ ...AUTHORED_YEAR, year: 1200 })
+      await change
+      expect(asMock(deps.layers.shelveYear)).not.toHaveBeenCalled()
+      expect(deps.sources.regionSet).toBe(AUTHORED_YEAR)
+    })
+
     it('leaves the year on screen in place when the next one fails to load', async () => {
       let year: Promise<RegionSet> = Promise.resolve(AUTHORED_YEAR)
       const { deps, dev, pipeline } = build({
@@ -460,6 +518,61 @@ describe('createMapPipeline', () => {
       const [, error] = asMock(deps.ui.reportAssetFailure).mock.calls.at(-1) as [string, Error]
       expect(error.message).toContain('pnpm bake:year 1200')
     })
+
+    // Copilot's review of PR #5: a change given up while its tiles are prepared, or just before it is laid, lays none of
+    // them — and closes their decoded pictures, which no layer will own.
+    it.each(['while it is prepared', 'just before it is laid'])(
+      'closes the farthest tiles of a change given up %s',
+      async (when) => {
+        // 1100 opens normally; 1200's tiles' description is held back, and its farthest tile is a picture we can watch
+        // being closed.
+        const tilesAsked = deferred<ReturnType<typeof tilesMeta>>()
+        const close = vi.fn()
+        const picture = { close } as unknown as ImageBitmap
+        let year: RegionSet = AUTHORED_YEAR
+        let later = false
+        const { deps, dev, pipeline } = build({
+          assets: fakeAssets({
+            regions: { load: () => Promise.resolve(year) },
+            imageTiles: {
+              meta: () =>
+                later
+                  ? tilesAsked.promise
+                  : Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES))),
+              tile: () => Promise.resolve(later ? picture : SEED_TILE),
+            },
+          }),
+        })
+        shelvingLayers(deps.layers, deps.sources)
+        await pipeline.start()
+        const primed = asMock(deps.layers.primeTileSeed).mock.calls.length
+        later = true
+        year = { ...AUTHORED_YEAR, year: 1200 }
+        dev.political.year = 1200
+        // For the second case, the wait for a painted frame before the year is laid is held back too.
+        const painted = deferred<undefined>()
+        if (when === 'just before it is laid')
+          asMock(deps.afterPaint).mockImplementationOnce(() => painted.promise)
+        const change = pipeline.rebuildPolitical()
+        // The year read, its tiles' description asked: the preparation is under way.
+        await flush()
+        // First case: the reader goes back now, while 1200 is prepared.
+        if (when === 'while it is prepared') pipeline.cancelPolitical()
+        // The description comes, the farthest tile is decoded.
+        tilesAsked.resolve(tilesMeta(overlapsKey(AUTHORED_FILES)))
+        await flush()
+        // Second case: the reader goes back once all is prepared, just before 1200 would be laid.
+        if (when === 'just before it is laid') {
+          pipeline.cancelPolitical()
+          painted.resolve(undefined)
+        }
+        await change
+        // Either way: the decoded tile is closed, no tile is handed to the map, and 1100 is still the map on screen.
+        expect(close).toHaveBeenCalledTimes(1)
+        expect(asMock(deps.layers.primeTileSeed).mock.calls).toHaveLength(primed)
+        expect(deps.sources.regionSet).toBe(AUTHORED_YEAR)
+      }
+    )
 
     // The dev, 2026-12-14: tiles painted from another state of the map are not this map's — refused, the command named.
     it('fails the year, naming the command, when its tiles were painted from another state of the map', async () => {

@@ -127,6 +127,17 @@ describe('riverSource', () => {
       vi.unstubAllGlobals()
     })
 
+    // Copilot's review of PR #5: the atlas asks its rivers to be checked anew, a fresh cached copy included.
+    it('reads the payload with the options it is given', async () => {
+      const fetchMock = vi
+        .fn<(path: string, init?: RequestInit) => Promise<unknown>>()
+        .mockResolvedValue({ ok: true, json: () => Promise.resolve(payload([])) })
+      vi.stubGlobal('fetch', fetchMock)
+      await createFetchRiverSource('/rivers/x.json', { cache: 'no-cache' }).load()
+      expect(fetchMock.mock.calls[0]?.[1]?.cache).toBe('no-cache')
+      vi.unstubAllGlobals()
+    })
+
     it('hands over the payload source and bbox beside the centrelines', async () => {
       const body = payload([])
       vi.stubGlobal(

@@ -99,12 +99,14 @@ export function projectRivers(payload: RiverPayload): River[] {
 /**
  * Create a {@link RiverSource} that fetches the pre-cropped payload and reprojects it.
  * @param path - the payload URL, e.g. `/rivers/europe-rivers.json`
+ * @param init - the options of each read — the atlas asks its physical files to be checked anew (`cache: 'no-cache'`,
+ *   Copilot's review of PR #5: a copy cached under an older frame must not be served fresh); none, the browser's own
  * @returns a fetch-backed river source
  */
-export function createFetchRiverSource(path: string): RiverSource {
+export function createFetchRiverSource(path: string, init?: RequestInit): RiverSource {
   return {
     async load(): Promise<RiverSet> {
-      const response = await fetchWithin(path)
+      const response = await fetchWithin(path, init)
       if (!response.ok) throw httpError('rivers', path, response.status)
       const payload = parseRiverPayload(await response.json(), path)
       return { source: payload.source, bbox: payload.bbox, rivers: projectRivers(payload) }

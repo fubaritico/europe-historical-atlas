@@ -9,6 +9,7 @@ import {
   SEA_NAME_OPACITY,
   seaArcAt,
   seaNameText,
+  seasInFrame,
 } from '@europe-historical-atlas/core/data/seaNames'
 import {
   latitudeToVertical,
@@ -48,8 +49,14 @@ export async function rebuildSeaNames(
   const meta = context.sources.heightmap?.meta
   if (meta === undefined) return
   const frame = meta.bbox
+  // A name whose arc leaves the frame is not laid — said, since the map shows nothing of it (the dev, 2026-12-17).
+  const { kept, outside } = seasInFrame(SEA_NAMES, frame)
+  if (outside.length > 0)
+    console.warn(
+      `[atlas] seas' names: ${outside.map((sea) => sea.id).join(', ')} not laid — their arc leaves the map's frame`
+    )
   const placed: PlacedSeaName[] = await Promise.all(
-    SEA_NAMES.map(async (sea) => {
+    kept.map(async (sea) => {
       const label = await draw(seaNameText(sea, context.locale))
       // The arc sampled finely enough that the ribbon reads as a curve, each point projected as the map's.
       const arc = Array.from({ length: ARC_SAMPLES + 1 }, (_, k) => {
