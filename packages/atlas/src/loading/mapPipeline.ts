@@ -21,7 +21,7 @@ import { withEarlyFiles } from './earlyFiles'
 import { loadContent } from './mapContent'
 import { createNameCache } from './nameCache'
 import { rebuildYearNames } from './stages/names'
-import { centuryOf, rebuildPolitical } from './stages/political'
+import { cancelPolitical, centuryOf, rebuildPolitical } from './stages/political'
 import { prepareAside, startAhead } from './stages/prepareAside'
 import { loadRivers } from './stages/rivers'
 import { startup } from './stages/startup'
@@ -51,6 +51,8 @@ export interface MapPipeline {
    * @returns once the year is on screen
    */
   rebuildPolitical: () => Promise<void>
+  /** Give up the change of year under way: the map on screen stays, the bar closes (ATLAS-641). */
+  cancelPolitical: () => void
   /**
    * Place the year on screen's names again — how they are written or chosen changed in the panel.
    * @returns once they are on the map, or given up
@@ -195,6 +197,9 @@ export function createMapPipeline(deps: MapPipelineDeps): MapPipeline {
     },
     rebuildPolitical(): Promise<void> {
       return rebuildPolitical(context)
+    },
+    cancelPolitical(): void {
+      cancelPolitical(context)
     },
     rebuildNames(): Promise<void> {
       const year = deps.sources.regionSet

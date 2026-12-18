@@ -212,6 +212,28 @@ reuse this grid), the Cartographer (it shows the map whole).
 | **3** | the cache in tiles across years, replacing the window of three; the timeline's direction | the reader plays with the dates without a bar | dates held for a framing; the page's heap over a long session |
 | **4** | failures, the flight, the change of date mid-load, the loading's place on screen | nothing is silent | the scenarios written with the step |
 
+### Steps 3 and 4 as built (2026-12-17, ATLAS-640, ATLAS-641)
+
+On the image tiles (`image-tiles.md`), not the triangles this plan was written for:
+
+- **The window is three maps** — the one shown, the one before, the one after (`loading/mapBuffer.WINDOW_REACH` 1,
+  `scene/layers/mapLayers.YEAR_SHELF_CAPACITY` 3). Five were tried and turned back by the dev the same day: every map
+  kept ready costs 75 to 105 MB of the GPU, and the store's 255 tiles hold the nets of about eight maps at most.
+- **The maps kept ready follow the camera** (`fills/mapFillLayer.followInTurn`): the map shown first; once it holds
+  every tile in frame, the map the reader heads for, then the next, each once the one before is whole. Each page of the
+  store has a **rank** (0 shown, then by nearness) and a **frame** (`tileCache` `follow`); a tile is let go out of frame
+  first, then in frame of a farther rank — never a net, never the shown map's frame nor a nearer date's. A map kept
+  ready asks for no more tiles than it has room for (`room`), so it never fetches a tile it would close.
+- **The store holds 255 tiles** (`MAX_CAPACITY`, a page's byte; WebGL 2 guarantees 256 array layers): the nets and
+  the frame need 227 (`main.ts` `TILES_NEEDED`); the rest, and the shown map's tiles out of frame, go to the dates
+  ahead — enough for most of one date's frame. More would need a page of two bytes and a GPU budget past 256 MB.
+- **A change of date may be made while a map loads** (`ui/CenturySelector`, the lock of 2026-11-29 removed): the
+  newest asked wins (`politicalGate`); an overtaken change leaves the bar to the newer one and says its failure in the
+  console only; asking the map on screen again gives the loading up (`app/yearBridge`, `cancelPolitical`).
+- **Not done**: the weight of a map kept ready (its borders, tribes, names, events) since the countries are tiles —
+  not measured; the window counts maps, not megabytes. The files of a date overtaken still arrive (into the browser's
+  cache); its compute is not started.
+
 ## What it costs
 
 - **Draw calls**: a tile carries a fill mesh and one line object per stroke and level — about ten objects; fifteen

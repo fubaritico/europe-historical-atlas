@@ -5,7 +5,7 @@ import { CENTURY_SELECTOR_MESSAGES } from '../i18n'
 export interface CenturyArrowProps {
   /** Which side it goes to — its name, « Siècle précédent » or « Siècle suivant », and `data-direction`. */
   direction: 'previous' | 'next'
-  /** `false` when no century on its side has a map, or a map is loading: greyed, its press refused. */
+  /** `false` when no century on its side has a map: greyed, its press refused. */
   available: boolean
   /** Its press, refused by the caller when it is not available. */
   onPress: () => void

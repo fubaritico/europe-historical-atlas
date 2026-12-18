@@ -47,6 +47,15 @@ function underBase(path: string | null): string | null {
   return path === null ? null : `${BASE}${path}`
 }
 
+/**
+ * How the physical files are read — the relief, the land mask, the rivers: **checked anew with the host at each visit**,
+ * even when a copy is in the browser's cache and still fresh (Copilot's review of PR #5). Their names never change, and
+ * a copy cached under the former header (a day's `max-age`) would lay the former frame's relief under the new frame's
+ * years; the host's `no-cache` (`deploy/headers`) only governs what is cached from now on. A copy still current costs a
+ * « not modified », nothing downloaded.
+ */
+const PHYSICAL_READ: RequestInit = { cache: 'no-cache' }
+
 /** Where every payload of the map is read, under the base. */
 export const ASSET_URLS = {
   /** The elevation grid. */
@@ -133,9 +142,9 @@ export interface MapAssetSources {
  */
 export function createFetchAssets(): MapAssetSources {
   return {
-    heightmap: createFetchHeightmapSource(ASSET_URLS.heightmap),
-    landMask: createFetchLandMaskSource(LAND_MASK_URL),
-    rivers: createFetchRiverSource(RIVERS_URL),
+    heightmap: createFetchHeightmapSource(ASSET_URLS.heightmap, PHYSICAL_READ),
+    landMask: createFetchLandMaskSource(LAND_MASK_URL, PHYSICAL_READ),
+    rivers: createFetchRiverSource(RIVERS_URL, PHYSICAL_READ),
     content: createFetchContentSource(ASSET_URLS.content),
     regions: createAuthoredYearSource({
       manifestUrl: ASSET_URLS.yearManifest,

@@ -33,12 +33,21 @@ Scenario: the next and the previous century
   When I click the left arrow « ‹ »
   Then the previous one comes in
 
-Scenario: the map before and the map after are ready
+Scenario: the maps around the one shown are ready
   Given the atlas showing the map of 1100, left alone a moment
   When I go to the next map, 1200
   Then it comes in within a frame, its names a moment after
-  And the map after it, and 1100 before it, are made ready in turn while I leave the map alone
+  And the map after it, then 1100 before it, are made ready in turn while I leave the map alone
   And no more than three maps are kept: the one shown, the one before, the one after
+
+Scenario: the maps ready have their countries where I look (ATLAS-640)
+  Given the atlas zoomed on a region of 1100, its countries wholly in
+  When I leave the map alone a moment
+  Then the maps ready fetch their countries' tiles where I look, the one after first, each once the one before is whole
+  When I go to the next map
+  Then its countries are in at once where I look, fine, never the coarse tier first
+  And the tiles held never pass 255, about 255 MB on the graphics card: what a map ready takes is never a tile the map
+    shown needs, nor one of a map nearer in time
 
 Scenario: the list of the centuries
   When I click the century's name
@@ -51,9 +60,25 @@ Scenario: the century asked, while its map loads
   Given the map of 1100 shown and 1200 drawn
   When I click « › »
   Then the selector reads « XIIᵉ siècle » at once, and says it is busy until the map is in
-  And every arrow and every line refuses its press meanwhile — two changes of map never overlap
   And if the map of 1200 fails, the selector reads « XIᵉ siècle » again
+
+Scenario: three changes of date in a row, fast (ATLAS-641)
+  Given the map of 1100 shown
+  When I click « › » three times, fast
+  Then the selector reads « XIVᵉ siècle », each arrow counting from the century asked
+  And only the map of 1400 is prepared and laid; 1100 stays on screen until it is, never a hole
+  And a map asked before and given up that fails is said in the console only
+
+Scenario: back to the map on screen while another loads (ATLAS-641)
+  Given the map of 1100 shown, and 1200 asked and loading
+  When I click « ‹ »
+  Then the loading of 1200 is given up, its bar closed, nothing drawn again
+  And the selector reads « XIᵉ siècle »
 ```
+
+> ~~Every arrow and every line refuses its press meanwhile — two changes of map never overlap.~~ **Replaced on
+> 2026-12-17** (ATLAS-641, the dev: « plus jamais de barre, quoi qu'on fasse »): the newest asked wins
+> (`ui/…/utils/chooseCentury`, `app/yearBridge`, `loading/stages/political.rebuildPolitical`).
 
 > **Read from lot B, plates 6 and 23 (28/11, the dev: « il y a des infos de comportement à déduire de ses écrans »)**:
 > the list in **two columns, row by row**, on the desk and the phone; the century shown dark, with its year; the others
@@ -114,12 +139,13 @@ Scenario: the bar says each step of the year's making
   And it stands further at each step, never back
   And « Mesure des tribus… » is not said when the tribes were measured before the cut ended
 
-Scenario: the navigation is off while a map loads
+Scenario: the navigation stays on while a map loads (ATLAS-641)
   When a map loads
-  Then the two arrows and the century's name are greyed
-  And a press on the name opens no list, and the console says so
-  And they answer again once the map is in
+  Then the two arrows and the century's name answer, the list opens, and a choice made in it is taken
 ```
+
+> ~~The navigation is off while a map loads~~ (the dev, 2026-11-29: _« on va faire comme ça pour l'instant, on verra si
+> c'est utile »_) — **replaced on 2026-12-17** by ATLAS-641.
 
 > **Built 2026-11-29 (not committed yet, EHA-595 · ATLAS-522), tried in the suite, not walked by the dev.** His words:
 > _« la barre de chargement, je la verrai bien au milieu, dans un cartouche … avec ce qui se passe au-dessus, le

@@ -16,6 +16,7 @@
 import type { LayerHandles } from './layerContext'
 import type { MapSources } from '../../sources/mapSources'
 import type { DevState } from '../../tunables/devState'
+import type { ImageTileLayer } from '../political/imageTiles/imageTileLayer'
 import type { Object3D, Scene } from 'three'
 
 /** What a year leaves in the map's sources — everything read for it alone. */
@@ -105,9 +106,15 @@ export interface YearShelf {
   /**
    * Free every year set aside but these — the window of maps around the one shown (the dev, 2026-11-08: *"next,
    * previous, a bit like a video player's buffer"*).
-   * @param years - the years to keep, if they are aside
+   * @param years - the years to keep, if they are aside, the one the reader heads for first
    */
   keepOnly: (years: readonly number[]) => void
+  /**
+   * The countries' layers of the years set aside, in the order of the window last kept — the one the reader heads for
+   * first (ATLAS-640): they fetch their tiles in frame in that order, once the map shown has all of its own.
+   * @returns the layers
+   */
+  aheadFills: () => ImageTileLayer[]
   /**
    * Free the year layers on screen, whatever is there, and empty the year's sources — a map half laid in the background
    * and failing, taken off before the one shown is put back (review ARCH-004).
@@ -313,6 +320,39 @@ function freeShelved(shelf: Map<number, ShelvedYear>, year: number): void {
 }
 
 /**
+ * Refuse a shelf that would keep nothing, or a part of a year.
+ * @param capacity - how many years it keeps
+ * @throws when it is not a whole number of at least one — a caller's defect
+ */
+function refuseCapacity(capacity: number): void {
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    throw new Error(
+      `[atlas] the year shelf keeps a whole number of at least one year, not ${String(capacity)}`
+    )
+  }
+}
+
+/**
+ * The countries' layers of the years aside: the window's order first, then any other year aside, in the order it was
+ * left.
+ * @param shelf - the years set aside
+ * @param order - the window last kept, the one the reader heads for first
+ * @returns the layers
+ */
+function fillsInOrder(
+  shelf: ReadonlyMap<number, ShelvedYear>,
+  order: readonly number[]
+): ImageTileLayer[] {
+  const years = [...order, ...shelf.keys()].filter(
+    (year, index, all) => all.indexOf(year) === index
+  )
+  return years.flatMap((year) => {
+    const fills = shelf.get(year)?.layers.fills
+    return fills === null || fills === undefined ? [] : [fills]
+  })
+}
+
+/**
  * The years set aside, for one map.
  * @param deps - the scene, the sources, the handles and how many years to keep
  * @returns the shelf
@@ -320,13 +360,11 @@ function freeShelved(shelf: Map<number, ShelvedYear>, year: number): void {
  */
 export function createYearShelf(deps: YearShelfDeps): YearShelf {
   const { scene, sources, handles, capacity } = deps
-  if (!Number.isInteger(capacity) || capacity < 1) {
-    throw new Error(
-      `[atlas] the year shelf keeps a whole number of at least one year, not ${String(capacity)}`
-    )
-  }
+  refuseCapacity(capacity)
   // In the order they were left, the one left longest ago first.
   const shelf = new Map<number, ShelvedYear>()
+  // The window last kept, the one the reader heads for first.
+  let order: readonly number[] = []
 
   return {
     shelve(year, stamp) {
@@ -363,8 +401,11 @@ export function createYearShelf(deps: YearShelfDeps): YearShelf {
     holds: (year, stamp) => shelf.get(year)?.stamp === stamp,
 
     keepOnly(years) {
+      order = [...years]
       for (const year of [...shelf.keys()]) if (!years.includes(year)) freeShelved(shelf, year)
     },
+
+    aheadFills: () => fillsInOrder(shelf, order),
 
     discard() {
       takeSources(sources)

@@ -84,6 +84,12 @@ export interface TileFetcher {
    * @param held - whether it is on the GPU already
    */
   readonly want: (at: TileAt, held: boolean) => void
+  /**
+   * Whether a tile was given up — it will not come, whatever the camera does.
+   * @param key - the tile's key
+   * @returns `true` once given up
+   */
+  readonly gaveUp: (key: string) => boolean
   /** Stop: a tile that comes after is dropped, none is asked again. */
   readonly stop: () => void
 }
@@ -198,6 +204,7 @@ export function createTileFetcher(deps: TileFetcherDeps): TileFetcher {
           flying.delete(key)
         })
     },
+    gaveUp: (key) => book.until(key) === Infinity,
     stop: () => {
       stopped = true
     },

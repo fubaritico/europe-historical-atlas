@@ -1,9 +1,11 @@
 /**
  * The maps kept ready around the one shown — the dev's video buffer (ATLAS-333, 2026-11-08 evening: *"next, previous,
- * a bit like a video player's buffer"*). **Three maps at most**: the one shown, the one before and the one after, in
- * the order of the maps (`mapsToPrepare`, reach one) — the one the reader is heading for prepared first. Every other
- * map set aside is freed, so the page and the GPU hold three maps between them whatever the reader does: the atlas must
- * run on as many machines as it can, and WebGL never says how much memory is left. **Where a map's weight lies**: one
+ * a bit like a video player's buffer"*). **Three maps at most**: the one shown, and {@link WINDOW_REACH} on each side
+ * in the order of the maps (`mapsToPrepare`) — the one the reader is heading for prepared first. Every other map set
+ * aside is freed, so the page and the GPU hold three maps between them whatever the reader does: the atlas must run on
+ * as many machines as it can, and WebGL never says how much memory is left. The maps set aside fetch their countries'
+ * tiles where the camera looks, once the map shown has its own (`fills/mapFillLayer.followTiles`, ATLAS-640). **Where
+ * a map's weight lies**: one
  * shown has its buffers on the GPU only (`releaseAfterUpload`); one prepared and not yet shown was never drawn, so its
  * buffers are still the page's — they go to the GPU, and leave the page, the first time it is shown (review ARCH-003).
  *
@@ -24,6 +26,12 @@ import { mapsToPrepare } from '@europe-historical-atlas/core/data/mapOfDate'
 
 import type { PrepareOutcome } from './stages/prepareAside'
 import type { SliderDirection } from '@europe-historical-atlas/core/data/mapOfDate'
+
+/**
+ * How many maps are kept ready on each side of the one shown — one (the dev, 2026-12-17: two each side, tried with
+ * ATLAS-640, was turned back).
+ */
+export const WINDOW_REACH = 1
 
 /** The longest wait between two tries of a recoverable failure. */
 export const RETRY_CEILING_MS = 30_000
@@ -219,7 +227,7 @@ export function createMapBuffer(deps: MapBufferDeps): MapBuffer {
       // Which way the reader goes: toward later maps unless the last move went back.
       const direction: SliderDirection = last !== null && year < last ? 'back' : 'forward'
       last = year
-      const window = mapsToPrepare(year, direction, deps.years, 1)
+      const window = mapsToPrepare(year, direction, deps.years, WINDOW_REACH)
       deps.keepOnly([year, ...window])
       for (const ahead of window) if (!memory.givenUp.has(ahead)) deps.compute(ahead)
       const mine = ++generation
