@@ -30,10 +30,10 @@ export interface ReliefDevParams {
   /** Render the relief as a wireframe. */
   wireframe: boolean
   /**
-   * Subdivisions of the relief mesh along X; Z follows the grid's aspect. The DEM has 1280 columns, so
-   * 1280 is one vertex per sample — the sharpest coast and six times the vertices of 512. Weighed live by
-   * the dev on 2026-10-16: 60 fps at both ends on his machine, the build 140 → 390 ms, the coasts sharp
-   * only at the top — *« plus le chiffre est élevé, mieux c'est »*.
+   * Subdivisions of the relief mesh along X; Z follows the grid's aspect. **Set from the relief's width at startup** (`main.ts`)
+   * (`scene/relief/reliefMesh.reliefSegments`, one vertex per sample of the Cartographer's relief — the dev, 2026-10-16:
+   * *« plus le chiffre est élevé, mieux c'est »*; 2026-12-17: everything recomputed from the frame's corners): 922 on
+   * the frame of 2026-12-17. The panel still moves it live; the default below is only the panel's before the relief.
    */
   segments: number
 }
@@ -48,7 +48,7 @@ export const DEFAULT_RELIEF_PARAMS: ReliefDevParams = {
   plainsCeiling: 600,
   peakTarget: 1900,
   wireframe: false,
-  segments: 1280,
+  segments: 1024,
 }
 
 /** Range, step and label of every {@link ReliefDevParams} field. */

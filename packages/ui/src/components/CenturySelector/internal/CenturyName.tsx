@@ -7,14 +7,12 @@ import type { MouseEvent, Ref } from 'react'
 export interface CenturyNameProps {
   /** Its element, which takes the focus back when the list closes. */
   ref: Ref<HTMLButtonElement>
-  /** What it names and whether it answers. */
+  /** What it names. */
   named: {
     /** The century named, by its number — shown « XIᵉ siècle », heard « XIᵉ siècle, carte de 1100 ». */
     century: number
     /** Its map's year, shown under it. */
     year: number
-    /** Whether a map is loading: the name then opens nothing (the dev, 2026-11-29) — said, not removed, so it keeps the focus. */
-    busy: boolean
   }
   /** The list's id while it is open, `undefined` while it is closed — so `aria-expanded` says which. */
   listId: string | undefined
@@ -26,7 +24,7 @@ export interface CenturyNameProps {
  * The century's name, its map's year under it — the button that opens the list of the centuries (s15).
  * @param props - its element, century, year, list and press
  * @param props.ref - its element
- * @param props.named - the century named, its map's year, and whether a map is loading
+ * @param props.named - the century named and its map's year
  * @param props.listId - the list's id while open
  * @param props.onPress - its press
  * @returns the button
@@ -36,7 +34,7 @@ export function CenturyName({ ref, named, listId, onPress }: CenturyNameProps) {
   const t = useTranslation(CENTURY_SELECTOR_MESSAGES)
 
   // Derived
-  const { century, year, busy } = named
+  const { century, year } = named
   const name = t('century', { century })
 
   // Render
@@ -48,7 +46,6 @@ export function CenturyName({ ref, named, listId, onPress }: CenturyNameProps) {
       aria-haspopup="listbox"
       aria-expanded={listId !== undefined}
       aria-controls={listId}
-      aria-disabled={busy}
       aria-label={t('withMap', { century: name, year: String(year) })}
       onClick={onPress}
     >

@@ -23,7 +23,9 @@ export interface ExtentDevParams {
 }
 
 /**
- * The default extent — the map plane, plus enough margin to reach its border.
+ * The default extent — the map plane, plus enough margin to reach its border. **Set from the relief's frame at startup**
+ * (`main.ts`, `scene/relief/reliefMesh.planeExtent`, the dev, 2026-12-17): the half-sizes below are the panel's only
+ * before that, the plane of the frame cut on 2026-12-17.
  *
  * Wider than the map itself on purpose, which it was not until 2026-09-17: the frustum clamp kept the
  * view strictly inside the terrain, so the graduated border at its edge could not be reached by any

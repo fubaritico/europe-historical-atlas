@@ -97,6 +97,23 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
 })
 
+/**
+ * A pyramid whose every tile is painted, so the camera alone decides which it wants.
+ * @returns the description
+ */
+function paintedMeta() {
+  const meta = tilesMeta('k')
+  return {
+    ...meta,
+    cellU: 1 / 256,
+    cellV: 1 / 256,
+    tiers: meta.tiers.map((tier) => {
+      const side = 256 / tier.tileCells
+      return { ...tier, tilesX: side, tilesY: side, held: [...Array(side * side).keys()] }
+    }),
+  }
+}
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -118,7 +135,7 @@ describe('createImageTileLayer', () => {
     it('fetches the farthest tile when the camera looks, places it, and asks for a frame', async () => {
       const made = deps(() => Promise.resolve(STAND_IN_TILE))
       const layer = createImageTileLayer(made)
-      layer.follow(WHOLE, 0)
+      layer.follow(WHOLE, 0, 0, true)
       await settle()
       const page = uniform(layer, 'pages') as DataTexture
       expect([page.image.data?.[0], made.landed.mock.calls.length]).toEqual([1, 1])
@@ -128,26 +145,17 @@ describe('createImageTileLayer', () => {
   describe('variants', () => {
     it('reads the tier the zoom stands at', () => {
       const layer = createImageTileLayer(deps())
-      layer.follow(WHOLE, 0.7)
+      layer.follow(WHOLE, 0.7, 0, true)
       expect(uniform(layer, 'tier')).toBe(2)
     })
 
     it('fetches no more tiles in frame than its budget', () => {
       // Every tile painted, the camera close: the budget alone stops the splitting.
-      const meta = tilesMeta('k')
-      const painted = {
-        ...meta,
-        cellU: 1 / 256,
-        cellV: 1 / 256,
-        tiers: meta.tiers.map((tier) => {
-          const side = 256 / tier.tileCells
-          return { ...tier, tilesX: side, tilesY: side, held: [...Array(side * side).keys()] }
-        }),
-      }
+      const painted = paintedMeta()
       const close = { ...WHOLE, focalPx: 1e6 }
       const fetched = (frameTiles: number): number => {
         const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))
-        createImageTileLayer({ ...deps(load), meta: painted, frameTiles }).follow(close, 1)
+        createImageTileLayer({ ...deps(load), meta: painted, frameTiles }).follow(close, 1, 0, true)
         return load.mock.calls.length
       }
       // A budget of one: the farthest tile alone; of four: the four of the tier below as well — fewer than are
@@ -166,6 +174,49 @@ describe('createImageTileLayer', () => {
       const layer = createImageTileLayer(deps())
       layer.seed([0, 0, 0], STAND_IN_TILE)
       expect((uniform(layer, 'pages') as DataTexture).image.data?.[0]).toBe(1)
+    })
+
+    // ATLAS-640: a map kept ready fetches its tiles in frame too, no more than the store has room for at its rank.
+    it('fetches for a map kept ready no more tiles than it could place, and says how many it lacks', () => {
+      const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))
+      const made = deps(load)
+      const store = createTileStore({
+        tilePx: STAND_IN_TILE_PX,
+        capacity: 1,
+        upload: recordingUpload(),
+      })
+      const shown = store.openPage(made.meta.tiers)
+      shown.place('0/0/0', STAND_IN_TILE)
+      const ahead = createImageTileLayer({ ...made, store })
+      // Its one tile is the farthest's, and the one layer holds the shown map's net: no room, nothing fetched.
+      expect([ahead.follow(WHOLE, 0, 1, true), load.mock.calls.length]).toEqual([1, 0])
+      shown.close()
+      expect([ahead.follow(WHOLE, 0, 1, true), load.mock.calls.length]).toEqual([1, 1])
+    })
+
+    // Review QUAL-002: a map kept ready waiting its turn fetches nothing, yet its rank and frame are told the store.
+    it('fetches nothing for a map waiting its turn, and tells the store its frame all the same', () => {
+      const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))
+      const store = createTileStore({
+        tilePx: STAND_IN_TILE_PX,
+        capacity: 2,
+        upload: recordingUpload(),
+      })
+      const made = { ...deps(load), meta: paintedMeta(), frameTiles: 4, store }
+      const ahead = createImageTileLayer(made)
+      ahead.seed([1, 0, 0], STAND_IN_TILE)
+      ahead.follow({ ...WHOLE, focalPx: 1e6 }, 1, 1, false)
+      // A free layer it does not take; its tile in frame is kept from a page ranked after it, told its frame.
+      const far = store.openPage(made.meta.tiers)
+      far.follow(new Set(), 2)
+      expect([load.mock.calls.length, far.room()]).toEqual([0, 1])
+    })
+
+    it('says the year whole where the camera looks once its tiles are held', async () => {
+      const layer = createImageTileLayer(deps(() => Promise.resolve(STAND_IN_TILE)))
+      expect(layer.follow(WHOLE, 0, 0, true)).toBe(1)
+      await settle()
+      expect(layer.follow(WHOLE, 0, 0, true)).toBe(0)
     })
 
     it('paints a sovereign’s row and leaves a polity not painted at a level transparent', () => {
@@ -187,9 +238,18 @@ describe('createImageTileLayer', () => {
           tiers: tilesMeta('k').tiers.map((tier) => ({ ...tier, held: [0] })),
         },
       })
-      layer.follow(WHOLE, 1)
+      layer.follow(WHOLE, 1, 0, true)
       await settle()
       expect(made.giveUp).toHaveBeenCalledTimes(1)
+    })
+
+    // Review ARCH-003: a tile that will never come is not missing — counted, it would hold every farther map back.
+    it('counts no tile given up among those the year lacks', async () => {
+      const made = deps(() => Promise.reject(new TileLoadError('unreadable', 'not a tile')))
+      const layer = createImageTileLayer(made)
+      expect(layer.follow(WHOLE, 0, 0, true)).toBe(1)
+      await settle()
+      expect(layer.follow(WHOLE, 0, 0, true)).toBe(0)
     })
   })
 
@@ -202,9 +262,9 @@ describe('createImageTileLayer', () => {
       upload: recordingUpload(),
     })
     const other = store.openPage(made.meta.tiers)
-    other.place('0/0/0', STAND_IN_TILE, new Set())
+    other.place('0/0/0', STAND_IN_TILE)
     const layer = createImageTileLayer({ ...made, store })
-    layer.follow(WHOLE, 0)
+    layer.follow(WHOLE, 0, 0, true)
     await settle()
     layer.seed([0, 0, 0], STAND_IN_TILE)
     expect([made.landed.mock.calls.length, vi.mocked(console.warn).mock.calls.length]).toEqual([
@@ -251,7 +311,7 @@ describe('createImageTileLayer', () => {
           })
       )
       const layer = createImageTileLayer(made)
-      layer.follow(WHOLE, 0)
+      layer.follow(WHOLE, 0, 0, true)
       layer.dispose()
       resolve(STAND_IN_TILE)
       await settle()

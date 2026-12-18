@@ -29,8 +29,8 @@ import {
 } from '@europe-historical-atlas/core/pipeline/bakeProgress'
 import { readyYearPath } from '@europe-historical-atlas/core/pipeline/readyYear'
 
-import { meshVertexGrid } from '../src/scene/relief/reliefMesh'
-import { DEFAULT_NAME_PARAMS, DEFAULT_RELIEF_PARAMS } from '../src/tunables/params'
+import { meshVertexGrid, reliefSegments } from '../src/scene/relief/reliefMesh'
+import { DEFAULT_NAME_PARAMS } from '../src/tunables/params'
 
 import { bakeYearNames, territoriesOfContent } from './bakeYearNames'
 import { bakeYearOverlaps } from './bakeYearOverlaps'
@@ -76,16 +76,22 @@ export interface YearBake {
   readonly files: readonly { readonly path: string; readonly bytes: Uint8Array }[]
 }
 
+/** The atlas's relief's description, whose width sets the mesh's segments and the tiles' grid. */
+const HEIGHTMAP_META = fileURLToPath(
+  new URL('../public/heightmaps/europe-dem-z6-1920.json', import.meta.url)
+)
+
 /** The atlas's own paths, from this file's place in the package. */
 export const ATLAS_BAKE_PATHS: YearBakePaths = {
   publicDir: fileURLToPath(new URL('../public', import.meta.url)),
   face: fileURLToPath(
     new URL('../src/scene/political/names/face/fondamento.woff2', import.meta.url)
   ),
-  heightmapMeta: fileURLToPath(
-    new URL('../public/heightmaps/europe-dem-z6-1920.json', import.meta.url)
+  heightmapMeta: HEIGHTMAP_META,
+  // The page's own count, from the same relief's width (`terrain.loadTerrain`).
+  segments: reliefSegments(
+    parseHeightmapMeta(JSON.parse(readFileSync(HEIGHTMAP_META, 'utf8')) as unknown, HEIGHTMAP_META)
   ),
-  segments: DEFAULT_RELIEF_PARAMS.segments,
 }
 
 /** Where the baked files are written and served from: beside `public/`, ignored by git. */

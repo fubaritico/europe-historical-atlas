@@ -53,3 +53,15 @@ export class AheadReadFailure extends Error {
     this.name = 'AheadReadFailure'
   }
 }
+
+/**
+ * Let go of what was prepared for a year that will not be laid — torn down or overtaken (Copilot's review of PR #5):
+ * its farthest tiles are decoded pictures, closed here, since no layer will own them; a cut computed ahead was taken
+ * from its registry, so it is this change's to close too.
+ * @param cut - what was prepared, `null` when nothing was
+ * @returns `null`, the year not drawn
+ */
+export function discardCut(cut: WorkerCut | null): null {
+  for (const image of cut?.seed.values() ?? []) image.close()
+  return null
+}

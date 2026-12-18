@@ -80,6 +80,22 @@ export interface GridFrame {
   readonly height: number
 }
 
+/**
+ * How many samples of the relief one segment of the mesh spans: one vertex for each sample of the Cartographer's relief,
+ * which is two thirds as fine as the atlas's (zoom 5 against zoom 6) — a finesse on the ground, so the mesh follows any
+ * frame the relief is cut to (the dev, 2026-12-17: everything recomputed from the north-west and south-east corners).
+ */
+export const RELIEF_SAMPLES_PER_SEGMENT = 1.5
+
+/**
+ * The mesh's segments across a relief, at {@link RELIEF_SAMPLES_PER_SEGMENT}.
+ * @param frame - the relief's grid
+ * @returns the segments along X, at least one
+ */
+export function reliefSegments(frame: GridFrame): number {
+  return Math.max(1, Math.round(frame.width / RELIEF_SAMPLES_PER_SEGMENT))
+}
+
 /** How the subdivided plane's vertices are laid out over a source grid. */
 export interface MeshVertexGrid {
   /** Source grid aspect, width / height. */
@@ -103,6 +119,28 @@ export interface MeshVertexGrid {
 export function meshVertexGrid(frame: GridFrame, segments: number): MeshVertexGrid {
   const aspect = frame.width / frame.height
   return { aspect, segX: segments, segY: Math.max(1, Math.round(segments / aspect)) }
+}
+
+/**
+ * How far past the map plane's edge the camera may go, world units: enough to arrive at the graduated border — 0.7 of a
+ * plane 12 wide, a share of the plane, so it follows any frame (2026-09-17; the dev, 2026-12-17).
+ */
+export const EXTENT_MARGIN = 0.7
+
+/**
+ * The half-sizes of the rectangle the camera stays within: the plane the relief's frame makes, and the margin.
+ * @param frame - the relief's grid
+ * @param worldWidth - the plane's world-space width on X
+ * @returns the half-width and half-depth
+ */
+export function planeExtent(
+  frame: GridFrame,
+  worldWidth: number
+): { halfWidth: number; halfDepth: number } {
+  return {
+    halfWidth: worldWidth / 2 + EXTENT_MARGIN,
+    halfDepth: meshWorldDepth(frame, worldWidth) / 2 + EXTENT_MARGIN,
+  }
 }
 
 /**

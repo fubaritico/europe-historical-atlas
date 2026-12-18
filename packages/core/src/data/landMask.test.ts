@@ -136,6 +136,22 @@ describe('landMask', () => {
       vi.unstubAllGlobals()
     })
 
+    // Copilot's review of PR #5: the atlas asks its mask to be checked anew, a fresh cached copy included.
+    it('reads the sidecar and the bitfield with the options it is given', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(sidecar(8, 1)) })
+        .mockResolvedValueOnce({
+          ok: true,
+          arrayBuffer: () => Promise.resolve(new Uint8Array([0]).buffer),
+        })
+      vi.stubGlobal('fetch', fetchMock)
+      await createFetchLandMaskSource('/masks/x', { cache: 'no-cache' }).load()
+      const caches = fetchMock.mock.calls.map((call) => (call[1] as RequestInit | undefined)?.cache)
+      expect(caches).toEqual(['no-cache', 'no-cache'])
+      vi.unstubAllGlobals()
+    })
+
     // The source travels with the data: the Cartographer records it on every anchor traced from it.
     it('keeps what the mask was rasterised from', async () => {
       const fetchMock = vi

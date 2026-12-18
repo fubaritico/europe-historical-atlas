@@ -17,6 +17,7 @@ import { rebuildTribes } from '../tribes/mapTribeLayer'
 
 import type { LayerContext } from '../../layers/layerContext'
 import type { ImageTileLayer } from '../imageTiles/imageTileLayer'
+import type { TileView } from '../imageTiles/tileFrame'
 
 /** Each tier's zoom stop: one tier a level of detail, entered where the level is (core's `pipeline/imageTiles`, `IMAGE_TIERS`). */
 export const TIER_STOPS = DETAIL_LEVELS.map((level) => level.from)
@@ -175,15 +176,43 @@ export function rebuildFills(context: LayerContext): boolean {
 }
 
 /**
- * Tell the year on screen where the camera looks, so its tiles in frame are fetched — the years set aside fetch
- * nothing. Each frame.
+ * Tell the year on screen where the camera looks, so its tiles in frame are fetched; then, once it holds them all, the
+ * years set aside, the one the reader heads for first (ATLAS-640) — each in turn once the one before is whole, so the
+ * map shown never waits for a date ahead, and a nearer date never for a farther one. Each frame.
  * @param context - the layers and what they read
  * @param zoom - the camera's zoom, `[0, 1]`
+ * @param ahead - the countries' layers of the years set aside, the one the reader heads for first
  */
-export function followTiles(context: LayerContext, zoom: number): void {
+export function followTiles(
+  context: LayerContext,
+  zoom: number,
+  ahead: readonly ImageTileLayer[]
+): void {
   const { handles, sources } = context
   const ground = context.groundView()
   if (handles.fills === null || ground === null || sources.heightmap === null) return
   const depth = meshWorldDepth(sources.heightmap.meta, WORLD_WIDTH)
-  handles.fills.follow(tileViewOf(ground, { width: WORLD_WIDTH, depth }), zoom)
+  followInTurn(handles.fills, ahead, tileViewOf(ground, { width: WORLD_WIDTH, depth }), zoom)
+}
+
+/**
+ * The map shown told where the camera looks, then each map kept ready in turn — every one told its rank and frame each
+ * time, so a map that was shown keeps no rank it no longer has (review QUAL-002); each fetches only once the one before
+ * it lacks no tile.
+ * @param shown - the countries' layer of the map shown, rank `0`
+ * @param ahead - those of the maps kept ready, the one the reader heads for first — ranks `1`, `2`…
+ * @param view - the camera's view of the map
+ * @param zoom - the camera's zoom, `[0, 1]`
+ */
+export function followInTurn(
+  shown: Pick<ImageTileLayer, 'follow'>,
+  ahead: readonly Pick<ImageTileLayer, 'follow'>[],
+  view: TileView,
+  zoom: number
+): void {
+  let missing = shown.follow(view, zoom, 0, true)
+  ahead.forEach((fills, index) => {
+    const lacks = fills.follow(view, zoom, index + 1, missing === 0)
+    if (missing === 0) missing = lacks
+  })
 }
