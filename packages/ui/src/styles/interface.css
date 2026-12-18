@@ -3,6 +3,10 @@
  * nothing, so the canvas under it keeps every gesture; each element of the interface takes the pointer back.
  */
 .atlas-interface {
+  /* How far the bottom column stands off the window's bottom edge: 16 px, as the frieze stands off its sides (the
+     dev's screens, 2026-12-18) — read by the column and by the frieze's slide. */
+  --atlas-interface-bottom-off: 16px;
+
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -33,16 +37,19 @@
  */
 .atlas-interface__bottom {
   position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  /* As wide as what it holds: placed at 50 %, the box would otherwise be given only the half of the screen right of its
-     left edge — on a phone under 200 px, and « 11TH CENTURY » went on two lines (the dev, 2026-12-06, on his iPhone). */
-  width: max-content;
+  /* Plus what the window's height has past a whole pixel: a window resized on a Retina screen may be a half pixel tall,
+     and the column, laid from the bottom, would sit on a half pixel — the frieze's rules blurred (the dev, 2026-12-18). */
+  bottom: calc(var(--atlas-interface-bottom-off) + mod(100vh, 1px));
+  /* The window's width, its pieces centred by its flex — **never by a `transform`**: a transform would make the column
+     the box the list of the centuries is fixed in, not the window (the list centred on the screen, the dev,
+     2026-12-18). Its width is the window's, so a piece is never given half of it (« 11TH CENTURY » on two lines on a
+     phone, the dev, 2026-12-06). */
+  right: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 18px; /* the century and the frieze's button 18 px apart (the dev, 2026-12-18: « plus d'espace … environ 10px ») */
 }
 
 /*
@@ -516,4 +523,322 @@
 /* A message of the map (ATLAS-618): the frame « Sceau » in the modal's shell, centred by it — a reading width. */
 .atlas-message__frame {
   width: min(26rem, calc(100vw - 2rem));
+}
+
+/*
+ * The synchronoptic frieze, its box and its ruler only (ATLAS-759, the frieze's trial; the whole frieze is ATLAS-358),
+ * dressed as lot B's plate 15 (`files/resources/claude-design/atlas-html/planches-lot-b/TimelineB.dc.html`, `.frame`,
+ * `.frise`, `.in`, `.tick`, `.yr`, the cursor's line and triangle), in the bottom column under the century, which it
+ * pushes up (the dev, 2026-11-24). Hooks:
+ *   .atlas-timeline                    the frieze: its toggle over its box, in a column; [data-open='true' | 'false']
+ *   .atlas-timeline__toggle            the button astride the box's top edge that shows and hides it (`.grip`)
+ *   .atlas-timeline__drawer            the row the box slides in, from nought to its height; hidden when closed
+ *   .atlas-timeline__box               the box: the atlas's window frame, « Carrés aux angles » (`Frame`)
+ *   .atlas-timeline__in                the inner rule, its two columns: the header, then the ruler; the layers will
+ *                                      come under them in the same columns
+ *   .atlas-timeline__head              the dark header, « FRISE »
+ *   .atlas-timeline__scale             the ruler's cell, the ruler and the cursor laid on each other
+ *   .atlas-timeline-ruler              the ruler: `__tick` ([data-major='true'] a century's), `__year`, `__map` (a
+ *                                      lozenge where a year has its map)
+ *   .atlas-timeline-cursor             the slider over the whole ruler; [aria-busy='true'] while its map loads
+ *   .atlas-timeline-cursor__line       the year's line and its triangle, placed by its `left`, gliding to a new map;
+ *                                      [data-dragging] while the pointer drags it
+ */
+.atlas-timeline {
+  --atlas-timeline-head: 168px;
+  --atlas-timeline-row: 34px;
+  --atlas-timeline-toggle-height: 28px;
+  --atlas-timeline-margin: 16px;
+  --atlas-timeline-max: 1840px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The button astride the box's top edge (lot B, `.grip`, « tout voir »): the design system's Button, long and dark,
+   ringed inside in the ink then the gold, its word in italics; it rides half over the edge, and stays alone when the
+   frieze is hidden. */
+.atlas-timeline__toggle.ui-button {
+  --ui-button-radius: 999px;
+  --ui-button-height: var(--atlas-timeline-toggle-height);
+  --ui-button-padding-inline: 16px;
+  --ui-button-border-color: transparent;
+  --ui-button-fg: var(--atlas-cream);
+  --ui-button-fg-hover: var(--atlas-cream);
+  --ui-button-font-family: var(--atlas-font-title);
+  --ui-button-font-size: 13px;
+  --ui-button-ring-color: var(--atlas-ink);
+  --ui-button-ring-offset: 3px;
+
+  position: relative;
+  z-index: 3;
+  font-style: italic;
+  white-space: nowrap;
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 62%,
+    var(--atlas-button-bottom)
+  );
+  box-shadow:
+    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 3px var(--atlas-cream-rule),
+    0 2px 5px rgb(36 19 10 / 50%);
+  pointer-events: auto;
+}
+
+/* Over an open box, half of it rides over the frame's top rule — which stands half its height into the box; it
+   follows the box as it slides. */
+.atlas-timeline__toggle.ui-button {
+  transition: margin-bottom 320ms ease-out;
+}
+
+.atlas-timeline[data-open='true'] .atlas-timeline__toggle.ui-button {
+  margin-bottom: calc(-1 * var(--atlas-timeline-toggle-height));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-timeline__toggle.ui-button {
+    transition: none;
+  }
+}
+
+.atlas-timeline__toggle.ui-button:hover {
+  background-image: radial-gradient(
+    circle at 50% 28%,
+    var(--atlas-button-top),
+    var(--atlas-button-middle) 85%,
+    var(--atlas-button-bottom)
+  );
+}
+
+.atlas-timeline__toggle.ui-button:active {
+  background-image: radial-gradient(
+    circle at 50% 75%,
+    var(--atlas-button-pressed-top),
+    var(--atlas-button-pressed-bottom)
+  );
+}
+
+.atlas-timeline__box {
+  align-self: start; /* its own height, not its row's: hidden, it overflows the empty row and slides by its height */
+  min-height: 0;
+  /* The window's whole width, the frame inset in it by a whole number of pixels (`.fr` below): centred at its 1840 px
+     in an odd window, a box of its own width would start on a half pixel — its rules astride two pixels, blurred and a
+     pixel off their corners (the dev, 2026-12-18). */
+  width: 100vw;
+  transform: translateY(calc(100% + var(--atlas-interface-bottom-off)));
+  transition: transform var(--atlas-timeline-slide) ease-out;
+  pointer-events: auto;
+}
+
+.atlas-timeline[data-open='true'] .atlas-timeline__box {
+  transform: none;
+}
+user-select: none; /* its texts — « FRISE », the years, the button — never selected (the dev, 2026-12-18) */
+
+/* The frame, « Carrés aux angles » (`Frame`): its body a few pixels off its rule, the inner rule inside. */
+.atlas-timeline__box > .fr {
+  --fr-body-padding: 0;
+
+  /* 16 px off each side, or as much as leaves it 1840 px wide — rounded down to a whole pixel, so it never starts on a
+     half one. */
+  --atlas-timeline-side: max(
+    var(--atlas-timeline-margin),
+    round(down, calc((100vw - var(--atlas-timeline-max)) / 2), 1px)
+  );
+
+  /* Its width rounded down to a whole pixel, at every size of the window (the dev, 2026-12-18): a window resized on a
+     Retina screen may be a half pixel wide, and the frame's right side would fall astride two pixels, blurred. */
+  width: round(down, calc(100vw - 2 * var(--atlas-timeline-side)), 1px);
+  margin: calc(var(--atlas-timeline-toggle-height) / 2) var(--atlas-timeline-side) 0;
+}
+
+/* The frame's body steps 4 px into its 14 px edges: the inner rule 10 px off the frame's edge, as lot B lays its content
+   in this frame (`.fr.k-carres-angle { padding: 10px }`; the dev, 2026-12-18: « trop de padding »). On the body, not on
+   the inner rule: the body clips what overflows it, and the rule would go under. */
+.atlas-timeline__box > .fr > .fr-body {
+  margin: -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-timeline__drawer,
+  .atlas-timeline[data-open='true'] .atlas-timeline__drawer,
+  .atlas-timeline__box {
+    transition: none;
+  }
+}
+
+.atlas-timeline__in {
+  display: grid;
+  grid-template-columns: var(--atlas-timeline-head) minmax(0, 1fr);
+  grid-template-rows: var(--atlas-timeline-row);
+  border: 1px solid var(--atlas-ink);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    var(--atlas-panel-light),
+    var(--atlas-panel-dark) 85%
+  );
+  overflow: hidden;
+}
+
+.atlas-timeline__head {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-right: 1.5px solid var(--atlas-ink);
+  background: var(--atlas-band-dark);
+  color: var(--atlas-cream);
+  font: 400 10px/1 var(--atlas-font-caps);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* The ruler's cell, in lot B's gradient: the ruler and the cursor's track laid on each other, both inset so the first
+   and last years are not cut — the same box, so a year is at the same place on both. */
+.atlas-timeline__scale {
+  position: relative;
+  background: linear-gradient(var(--atlas-panel-dark), var(--atlas-ghost-bottom));
+}
+
+/* The drawer the box slides in (the dev, 2026-12-18: hidden at first, shown by the button with a transition): a grid
+   row from nought to the box's height, so the century above follows it, while the box slides up from under the
+   window's bottom edge — never cut by a clip, so the frame's shadow stays whole; the window's edge hides it. Hidden, it
+   is also out of sight (`visibility`, once the slide is over) and `inert` (`TimelineBox`). */
+.atlas-timeline__drawer {
+  --atlas-timeline-slide: 320ms;
+
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--atlas-timeline-slide) ease-out,
+    visibility 0s linear var(--atlas-timeline-slide);
+}
+
+.atlas-timeline[data-open='true'] .atlas-timeline__drawer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--atlas-timeline-slide) ease-out;
+}
+
+/* The box: its row's content. The window's whole width, 16 px off each side as lot B lays it (`.frise`,
+   `left: 16px`), at most 1840 px — a 1920 screen less 80 (the dev, 2026-12-18); the frame holds those 16 px as its
+   margin, and as much above it for the button astride its top edge. Hidden, it stands under the window's bottom edge:
+   its own height, and the distance the bottom column stands off that edge (`--atlas-interface-bottom-off`). */
+/* Over the cursor's line, which passes behind a map's lozenge; the pointer goes through it to the track. */
+.atlas-timeline-ruler {
+  position: absolute;
+  inset: 0 24px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.atlas-timeline-ruler__tick {
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  width: 1px;
+  background: rgb(59 36 22 / 35%);
+}
+
+.atlas-timeline-ruler__tick[data-major='true'] {
+  top: 22px;
+  background: var(--atlas-ink);
+}
+
+.atlas-timeline-ruler__year {
+  position: absolute;
+  top: 5px;
+  transform: translateX(-50%);
+  font: italic 400 13px/1 var(--atlas-font-title);
+  color: var(--atlas-ink);
+}
+
+/* A year with its map: the frieze's instant (`.pt i`), a lozenge in the ink ringed in cream, on the line. */
+.atlas-timeline-ruler__map {
+  position: absolute;
+  top: 21px;
+  width: 7px;
+  height: 7px;
+  margin-left: -4.5px;
+  border: 1px solid var(--atlas-cream);
+  background: var(--atlas-ink);
+  transform: rotate(45deg);
+}
+
+.atlas-timeline-cursor {
+  position: absolute;
+  inset: 0 24px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* The focus in the ink, not the gold of `--color-focus`: on the ruler's parchment the gold is under 2:1 (review
+   A11Y-001) — an outline, which forced colors still paint. */
+.atlas-timeline-cursor:focus-visible {
+  outline: 2px solid var(--atlas-ink);
+  outline-offset: -2px; /* inside: the frieze's inner rule cuts what overflows it */
+}
+
+/* The year's line, ringed in cream, under the written years — lot B's line never crosses the ruler's years, it runs
+   down the layers — and its triangle hanging from the ruler's top edge. */
+.atlas-timeline-cursor__line {
+  --atlas-timeline-line-top: 20px;
+
+  position: absolute;
+  top: var(--atlas-timeline-line-top);
+  bottom: 0;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--atlas-ink);
+  box-shadow: 0 0 0 2px rgb(243 233 210 / 70%);
+  pointer-events: none;
+  /* It glides to a new map (the dev, 2026-12-18) — never while the pointer drags it (`data-dragging`, set by the drag). */
+  transition: left 320ms ease-out;
+}
+
+.atlas-timeline-cursor__line[data-dragging] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-timeline-cursor__line {
+    transition: none;
+  }
+}
+
+.atlas-timeline-cursor__line::before {
+  position: absolute;
+  top: calc(-1px - var(--atlas-timeline-line-top));
+  left: 50%;
+  border-top: 9px solid var(--atlas-ink);
+  border-right: 7px solid transparent;
+  border-left: 7px solid transparent;
+  transform: translateX(-50%);
+  content: '';
+}
+
+/* A narrow screen (Copilot's review of PR #5): the header shrinks, then goes — the frieze keeps its name for a screen
+   reader —, and fewer years are written, every second century then every fifth, until lot B's phone frieze (plate 25). */
+@media (max-width: 900px) {
+  .atlas-timeline {
+    --atlas-timeline-head: 80px;
+  }
+
+  .atlas-timeline-ruler__year[data-every='1'] {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .atlas-timeline__in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atlas-timeline__head,
+  .atlas-timeline-ruler__year[data-every='2'] {
+    display: none;
+  }
 }
