@@ -28,26 +28,18 @@ Done in `/jira`, step 6). Push only when he asks.
 4. Generate a conventional commit message
 5. Show the message and the files, then commit (staged by name); the hash goes in the ticket's comment
 
-## Commit format
+## Rules & format
 
-```
-type(scope): subject [TICKET-123]
-
-- bullet point detail if needed
-```
-
-## Allowed types
-
-`feat` `fix` `refactor` `style` `test` `docs` `chore` `build` `ci` `perf` `revert`
-
-## Rules
+The commit name: **the ticket in lower case, then a short slug based on commitlint**:
+**kind**: build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test.
+**scope**: carto|atlas|cms|core|repo.
+**number**: number of the ticket in JIRA.
+**slug**: ticket title as a slug.
+Ex: feat(carto): 736-importer-dans-la-carte-au-choix-les-pays-contribues-dans-le-cms, fix(atlas): 735-en-1100-de-pres-les-duches-n-ont-plus-la-bande-de-bord-des-vassaux
+**IMPORTANT**: If a commit name doesn't meet these conditions, rename it before pushing it, if already pushed amend and push force.
+When added on a PR, several commit are allowed but not recommended, please try to amend before pushing, or ask for a squash on the remote.
 
 - Subject: lowercase, no trailing period, max 100 chars total
-- **The header ends with its ticket** (REPO-460, the dev, 2026-11-16: *« il faut que tu aies la référence du ticket quand
-  tu commites quelque chose »*): `[CARTO-457]`, several split by a comma (`[CMS-422, CARTO-453]`), or `[no-ticket]` written
-  on purpose — the historian's data, a note no ticket serves. Seen in `git log --oneline` and on GitHub, where a line of
-  the body is not. **commitlint refuses a header without it** (`header-ticket`, `commitlint.config.js`). The ticket
-  counts in the 100 characters.
 - Body: bullet points for non-obvious changes
 - Never skip pre-commit hook (runs typecheck + lint + test automatically)
 - One feature per commit — do not accumulate unrelated changes

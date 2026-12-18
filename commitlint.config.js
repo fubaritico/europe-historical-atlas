@@ -1,9 +1,9 @@
 /**
- * The ticket a commit serves, at the end of its header (REPO-460, the dev, 2026-11-16: *« il faut que tu aies la
- * référence du ticket quand tu commites quelque chose »*): `[CARTO-457]`, several split by a comma, or `[no-ticket]`
- * written on purpose — seen in `git log --oneline` and on GitHub, where a line of the body is not.
+ * The ticket a commit serves, its number first in the subject (REPO-760, the dev, 2026-12-18: the number first, so it
+ * reads): `feat(carto): 736-<ticket-title-slug>` — or `[no-ticket]` at the end of the header, written on purpose (the
+ * historian's data, a note no ticket serves).
  */
-const TICKET_AT_END = /\[(?:[A-Z]+-\d+(?:, ?[A-Z]+-\d+)*|no-ticket)\]$/
+const TICKET_FIRST = /^[a-z]+(?:\([a-z0-9-]+\))?!?: \d+-[a-z0-9-]+$|\[no-ticket\]$/
 
 export default {
   extends: ['@commitlint/config-conventional'],
@@ -11,8 +11,8 @@ export default {
     {
       rules: {
         'header-ticket': ({ header }) => [
-          TICKET_AT_END.test(header ?? ''),
-          'end the header with its ticket — « [CARTO-457] », several split by a comma — or « [no-ticket] » on purpose',
+          TICKET_FIRST.test(header ?? ''),
+          'the subject starts with its ticket number — « feat(carto): 736-<ticket-title-slug> » — or the header ends with « [no-ticket] » on purpose',
         ],
       },
     },
