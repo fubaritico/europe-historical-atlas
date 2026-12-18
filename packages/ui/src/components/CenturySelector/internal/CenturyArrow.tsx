@@ -35,7 +35,7 @@ export function CenturyArrow({ direction, available, onPress }: CenturyArrowProp
       aria-disabled={!available}
       onClick={onPress}
     >
-      <span aria-hidden="true">{direction === 'previous' ? '‹' : '›'}</span>
+      <span className="atlas-century__chevron" aria-hidden="true" />
     </button>
   )
 }
