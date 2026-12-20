@@ -112,7 +112,9 @@ async function drawYear(
           ahead.follow(report)
           return joinAhead(ahead.result)
         })
-  if (context.isDisposed() || !isCurrent()) return null
+  // Taken from the register, the cut is this change's: closed when it is overtaken, as after the bake (Copilot's review
+  // of PR #7) — no one else lays it (`prepareAside` checks the register holds it still).
+  if (context.isDisposed() || !isCurrent()) return discardCut(cut)
   // 2. The year's tints and traced lines: from the compute's grid, or — for a year the fills paint — straight from it,
   //    its polities then settled and cut in the worker, each step said on the bar as it starts (`prepareYear`).
   const exact = yearPaintsExactFills(context.dev, loaded)
@@ -124,7 +126,7 @@ async function drawYear(
         loaded,
         scaleProgress(report, POLITICAL_SPLIT.fetch, POLITICAL_SPLIT.compute)
       )
-  if (context.isDisposed() || !isCurrent()) return null
+  if (context.isDisposed() || !isCurrent()) return discardCut(cut)
   return installYear(context, { asked, loaded, result, cut }, isCurrent, report)
 }
 

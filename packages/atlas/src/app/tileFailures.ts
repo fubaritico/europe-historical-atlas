@@ -31,6 +31,9 @@ export interface TileFailureDeps {
   readonly report: (year: number) => void
 }
 
+/** What the map's layers tell the notices: a year's tiles given up, a year's layer built anew. */
+export type TileNotices = Pick<MapUi, 'reportTileFailure'> & Pick<TileFailures, 'forget'>
+
 /** The notices of the tiles given up. */
 export interface TileFailures {
   /**
@@ -38,6 +41,12 @@ export interface TileFailures {
    * @param year - the year
    */
   readonly giveUp: (year: number) => void
+  /**
+   * A year's tiles are tried anew by a new layer: a failure held for the one before is let go, never told over a map
+   * that may be healthy (Copilot's review of PR #7).
+   * @param year - the year
+   */
+  readonly forget: (year: number) => void
   /** Stop listening to the year shown. */
   readonly dispose: () => void
 }
@@ -65,6 +74,9 @@ export function tileFailures(deps: TileFailureDeps): TileFailures {
       console.error(
         `[atlas] tiles of ${String(year)} given up while it is prepared in the background — said when it is shown.`
       )
+    },
+    forget: (year) => {
+      held.delete(year)
     },
     dispose: stop,
   }

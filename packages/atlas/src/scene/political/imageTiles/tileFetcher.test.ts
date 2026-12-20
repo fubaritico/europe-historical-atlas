@@ -66,6 +66,18 @@ describe('createTileFetcher', () => {
       expect(loads).toHaveBeenCalledTimes(1)
     })
 
+    // Copilot's review of PR #7: a map kept ready counts its tiles in flight against its room.
+    it('says which tiles are in flight, and how many, until they come', async () => {
+      const { fetcher } = setup(() => Promise.resolve(PIXELS))
+      fetcher.want(AT, false)
+      const flying = [fetcher.flies(tileKey(...AT)), fetcher.inFlight()]
+      await settle()
+      expect([flying, [fetcher.flies(tileKey(...AT)), fetcher.inFlight()]]).toEqual([
+        [true, 1],
+        [false, 0],
+      ])
+    })
+
     it(`fetches ${String(TILES_IN_FLIGHT)} tiles at once at most`, () => {
       const { fetcher, loads } = setup(() => new Promise(() => undefined))
       for (let tx = 0; tx < TILES_IN_FLIGHT + 2; tx++) fetcher.want([0, tx, 0], false)

@@ -308,14 +308,17 @@ function tileFollower(
       page.follow(new Set(keys), rank)
       for (const key of keys) page.touch(key)
       // The map shown asks for all it wants; a map kept ready, no more than it could place — never a tile fetched to
-      // be closed for want of room, again and again.
-      let allowed = !fetch ? 0 : rank === 0 ? Infinity : page.room()
+      // be closed for want of room, again and again. The tiles in flight hold their place already (Copilot's review of
+      // PR #7): two asked for one place, the second would be decoded only to be closed.
+      let allowed = !fetch ? 0 : rank === 0 ? Infinity : page.room() - fetcher.inFlight()
       let missing = 0
       wanted.forEach((at, index) => {
         const key = keys[index] ?? ''
         // A tile given up never comes: counted, it would hold every farther map back (review ARCH-003).
         if (page.holds(key) || fetcher.gaveUp(key)) return
         missing += 1
+        // In flight, its place is counted already.
+        if (fetcher.flies(key)) return
         if (allowed <= 0) return
         allowed -= 1
         fetcher.want(at, false)

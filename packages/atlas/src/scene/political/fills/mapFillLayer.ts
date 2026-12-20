@@ -108,6 +108,8 @@ function tileLayerOf(context: LayerContext, year: YearToTile): ImageTileLayer {
   const { dev } = context
   const tiles = context.imageTiles
   const at = year.regionSet.year
+  // A new layer for the year: what the one before gave up is not told over it (Copilot's review of PR #7).
+  tiles.renewed(at)
   return createImageTileLayer({
     geometry: year.relief.geometry,
     meta: year.imageTiles,

@@ -86,6 +86,24 @@ describe('createComputedYears', () => {
       ]).toEqual([null, true, true])
     })
 
+    // Copilot's review of PR #7: a compute taken by the reader is the taker's — the map prepared aside must know it.
+    it('holds a compute until it is taken, let go or replaced, and no other', () => {
+      const register = createComputedYears<string>()
+      const first = register.start(1300, 'stamp', deferredCompute().compute)
+      const held = register.holds(1300, first)
+      register.take(1300, 'stamp')
+      const taken = register.holds(1300, first)
+      const second = register.start(1300, 'stamp', deferredCompute().compute)
+      expect([held, taken, register.holds(1300, first), register.holds(1300, second)]).toEqual([
+        true,
+        false,
+        false,
+        true,
+      ])
+      register.forget(1300)
+      expect(register.holds(1300, second)).toBe(false)
+    })
+
     it('forgets a year set aside', () => {
       const register = createComputedYears<string>()
       void register.start(1300, 'stamp', deferredCompute().compute)

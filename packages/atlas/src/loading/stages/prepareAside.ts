@@ -21,7 +21,7 @@
 import { isRecoverableLoadFailure } from '@europe-historical-atlas/core/data/assetError'
 
 import { yearPaintsExactFills } from '../../scene/political/paintsExactFills'
-import { AheadReadFailure } from '../workerCut'
+import { AheadReadFailure, discardCut } from '../workerCut'
 import { installSettledYear } from '../yearBorders'
 import { startStep, timedStep } from '../yearTiming'
 
@@ -196,14 +196,15 @@ export function startAhead(context: PipelineContext, year: number): void {
  * A year computed ahead, its failure qualified: a read the network broke is tried again, a compute that broke is not.
  * @param context - the pipeline's world
  * @param year - the year
- * @returns the year and its cut, or the failed outcome
+ * @returns the year and its cut with the compute that gave them, or the failed outcome
  */
 async function computed(
   context: PipelineContext,
   year: number
-): Promise<{ ahead: AheadYear } | PrepareOutcome> {
+): Promise<{ ahead: AheadYear; compute: Promise<AheadYear> } | PrepareOutcome> {
+  const compute = computeAhead(context, year)
   try {
-    return { ahead: await computeAhead(context, year) }
+    return { ahead: await compute, compute }
   } catch (error: unknown) {
     if (error instanceof AheadReadFailure)
       return {
@@ -222,23 +223,31 @@ async function computed(
  * @param context - the pipeline's world
  * @param year - the year
  * @param ahead - its polities, its cut and the stamp it was computed under
+ * @param compute - the compute that gave it, as the register holds it — no longer held once the reader took it
  * @returns `ready` once laid, or `later`
  * @throws what laying it throws — a defect
  */
 function layWhenFree(
   context: PipelineContext,
   year: number,
-  ahead: AheadYear & { cut: WorkerCut }
+  ahead: AheadYear & { cut: WorkerCut },
+  compute: Promise<AheadYear>
 ): PrepareOutcome {
   const { loaded, cut, stamp } = ahead
   // The compute stays registered, so a try again lays it without computing it twice.
   const busy = busyBecause(context) ?? cannotSetAside(context, loaded)
   if (busy !== null) return { kind: 'later', why: busy }
   if (atHand(context, year)) return READY
+  // Taken meanwhile by the reader, who asked for that map then left it: the cut is the taker's to lay or close, never
+  // this one's — laid here, it could be pictures the taker closed (Copilot's review of PR #7). Computed again later.
+  if (!context.computed.holds(year, compute))
+    return { kind: 'later', why: 'the reader asked for it meanwhile' }
   // Computed under settings or a relief that changed during the wait: never laid as the map's own — computed again
   // (reviews ARCH-004, QUAL-001).
   if (stamp !== context.layers.yearStamp()) {
+    // Still the register's, so this one's to close (reviews of PR #7's fixes): its pictures closed, never left to no one.
     context.computed.forget(year)
+    discardCut(cut)
     return { kind: 'later', why: 'the map changed while it was computed' }
   }
   // Set aside, the year is the shelf's: the register lets its arrays go, or the page would hold them twice.
@@ -269,9 +278,11 @@ export async function prepareAside(
   // At once, never waiting for quiet: the worker's part touches nothing of the page.
   const result = await computed(context, year)
   if ('kind' in result) return result
-  const { loaded, cut, stamp } = result.ahead
+  const { ahead, compute } = result
+  const { loaded, cut, stamp } = ahead
   if (cut === null) {
-    context.computed.forget(year)
+    // Only this very compute, never a newer one of the year registered meanwhile (review ARCH-002 of PR #7's fixes).
+    if (context.computed.holds(year, compute)) context.computed.forget(year)
     // A year the texture carries never will be set aside; the map shown, or a relief not in yet, may let it later
     // (review QUAL-002) — computed again then.
     return yearPaintsExactFills(context.dev, loaded)
@@ -283,5 +294,5 @@ export async function prepareAside(
   // The block alone waits for the map to be quiet.
   await wait.whenQuiet()
   if (gone()) return DROPPED
-  return layWhenFree(context, year, { loaded, cut, stamp })
+  return layWhenFree(context, year, { loaded, cut, stamp }, compute)
 }
