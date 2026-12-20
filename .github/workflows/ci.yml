@@ -131,9 +131,8 @@ jobs:
         run: echo "ℹ️ NETLIFY_AUTH_TOKEN / NETLIFY_SITE_ID absent (a fork's PR gets no secrets) — preview skipped."
 
   # Deploys the artefact the build job produced — never a rebuild. That is the whole point: the
-  # build asserts that the worker chunk carries no three.js and that no GPL-3.0 geometry reached
-  # `dist/`, and those assertions only mean something if the bytes that were checked are the bytes
-  # that get served. `_headers` and `_redirects` travel inside the artefact for the same reason.
+  # build asserts that the worker chunk carries no three.js, and that assertion only means something
+  # if the bytes that were checked are the bytes that get served. `_headers` and `_redirects` travel inside the artefact for the same reason.
   #
   # Self-skips while the Netlify secrets are absent, so the pipeline is green before the site exists.
   #
