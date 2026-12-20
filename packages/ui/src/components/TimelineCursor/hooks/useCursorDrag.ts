@@ -106,14 +106,15 @@ export function useCursorDrag({
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current.pointer = event.pointerId
   }
+  // Released or the window left: the capture let go on both paths, or the map's moves would still come here (PR #11).
   const end = (): void => {
+    const { pointer } = drag.current
+    if (pointer !== null && track.current?.hasPointerCapture(pointer) === true)
+      track.current.releasePointerCapture(pointer)
     setRest(endCursorDrag({ drag: drag.current, mapYears, year, span, line: line.current }))
   }
   const onPointerUp = (event: PointerEvent<HTMLElement>): void => {
-    if (drag.current.pointer !== event.pointerId) return
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    end()
+    if (drag.current.pointer === event.pointerId) end()
   }
 
   // Effects
