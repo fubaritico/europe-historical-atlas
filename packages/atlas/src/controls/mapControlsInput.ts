@@ -39,6 +39,16 @@ const ZOOM_IN_KEYS = new Set(['+', '=', 'PageUp'])
 const ZOOM_OUT_KEYS = new Set(['-', '_', 'PageDown'])
 
 /**
+ * Whether a key is the browser's: held with ‹cmd›, ‹ctrl› or ‹alt› — the page's zoom on ‹cmd +›, Back on ‹alt ←› —
+ * never the map's, and its default never prevented (review A11Y-001 of PR #8). ‹shift› is not one: ‹+› needs it.
+ * @param ke - the key event
+ * @returns whether the map leaves it alone
+ */
+function isBrowserKey(ke: KeyboardEvent): boolean {
+  return ke.ctrlKey || ke.metaKey || ke.altKey
+}
+
+/**
  * The keyboard listeners: pan keys, and the keyboard equivalent of the wheel.
  * @param state - the controls' state
  * @returns the listeners, by event name
@@ -51,6 +61,7 @@ function createKeyListeners(state: ControlsState): {
     keydown: (e: Event): void => {
       const ke = e as KeyboardEvent
       if (isEditableFocused()) return // don't hijack keys while a form field (e.g. lil-gui) has focus
+      if (isBrowserKey(ke)) return
       // Any navigation key cancels a running flight, so the reader gets the camera back.
       if (PAN_KEYS.has(ke.key) || ZOOM_IN_KEYS.has(ke.key) || ZOOM_OUT_KEYS.has(ke.key)) {
         interrupt(state)
@@ -127,9 +138,11 @@ function createPointerListeners(
     },
     pointermove: (e: Event): void => {
       const pe = e as PointerEvent
-      // Track the pointer even without a drag: edge scrolling reads it.
-      state.pointerX = pe.clientX
-      state.pointerY = pe.clientY
+      // Track the pointer even without a drag: edge scrolling reads it — over the map only. Over the interface (a
+      // button near the window's edge) it is forgotten, so hovering a button never pans the map (Copilot, PR #8).
+      const overMap = pe.target === state.domElement
+      state.pointerX = overMap ? pe.clientX : Number.NaN
+      state.pointerY = overMap ? pe.clientY : Number.NaN
       if (pinch.move(pe) || !state.dragging) return
       // Add up the pixel path walked during the press: it tells a drag from a click on release.
       state.pointerTravel += Math.hypot(pe.clientX - state.lastX, pe.clientY - state.lastY)
