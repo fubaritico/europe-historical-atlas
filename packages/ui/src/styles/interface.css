@@ -85,18 +85,20 @@
  * under it.
  */
 .atlas-century__capsule {
-  --atlas-century-pad: 5px;
-  --atlas-century-arrow: 34px;
+  /* 36 px tall, 2 + 4 + 24 + 4 + 2 (the dev, 2026-12-18: smaller than its 48 px, « et tout devrait suivre », then « plus
+     grand … l'ensemble proportionnellement »): everything in it, and the list hung on it, at 0.75 of the 48 px capsule. */
+  --atlas-century-pad: 4px;
+  --atlas-century-arrow: 24px;
 
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: var(--atlas-century-pad);
   border: 2px solid var(--atlas-ink);
   outline: 1px solid var(--atlas-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 999px;
   background: linear-gradient(var(--atlas-plate-light), var(--atlas-plate-dark));
   box-shadow: inset 0 1px 0 rgb(255 246 222 / 70%);
@@ -104,6 +106,7 @@
   filter: var(--atlas-window-shadow);
   color: var(--atlas-ink);
   pointer-events: auto;
+  user-select: none; /* its texts are controls, never selected by a click or a drag (the dev, 2026-12-18) */
 }
 
 /*
@@ -115,20 +118,20 @@
 .atlas-century__side {
   position: absolute;
   top: 50%;
-  width: 35px;
-  height: 30px;
-  margin-top: -15px;
+  width: 26px;
+  height: 22px;
+  margin-top: -11px;
   background-color: var(--atlas-ink);
   mask: url('../svg/century/lateral-rosettes.svg') no-repeat center / 100% 100%;
   pointer-events: none;
 }
 
 .atlas-century__side.r {
-  left: calc(100% + 6px);
+  left: calc(100% + 5px);
 }
 
 .atlas-century__side.l {
-  right: calc(100% + 6px);
+  right: calc(100% + 5px);
   transform: scaleX(-1);
 }
 
@@ -151,7 +154,7 @@
  */
 .atlas-century__arrow {
   --atlas-century-arrow-rings:
-    inset 0 0 0 1.5px var(--atlas-ink), inset 0 0 0 3px var(--atlas-cream-rule);
+    inset 0 0 0 1px var(--atlas-ink), inset 0 0 0 2px var(--atlas-cream-rule);
 
   display: flex;
   flex: none;
@@ -171,8 +174,22 @@
     inset 0 2px 1px -1px rgb(255 246 222 / 35%),
     0 2px 5px rgb(36 19 10 / 50%);
   color: var(--atlas-cream);
-  font: 400 20px/1 var(--atlas-font-title);
+  font: 400 15px/1 var(--atlas-font-title);
   transition: box-shadow 120ms ease-out;
+}
+
+/* The arrow's chevron, a drawing (`svg/century/chevron.svg`) centred by the button's flex — not a « › » of the font,
+   which sat below the middle (the dev, 2026-12-18). 6 × 8 (« trop grands » at 8 × 10), even like the 24 px button,
+   so it falls on whole pixels. */
+.atlas-century__chevron {
+  width: 6px;
+  height: 8px;
+  background-color: currentcolor;
+  mask: url('../svg/century/chevron.svg') no-repeat center / 100% 100%;
+}
+
+.atlas-century__arrow[data-direction='previous'] .atlas-century__chevron {
+  transform: scaleX(-1);
 }
 
 .atlas-century__arrow:not([aria-disabled='true']):hover {
@@ -185,7 +202,7 @@
 }
 
 .atlas-century__arrow:not([aria-disabled='true']):active {
-  padding-top: 2px;
+  padding-top: 1px;
   background: linear-gradient(var(--atlas-button-pressed-top), var(--atlas-button-pressed-bottom));
   box-shadow:
     var(--atlas-century-arrow-rings),
@@ -207,8 +224,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 120px;
+  min-width: 90px;
   max-height: var(--atlas-century-arrow);
+  /* Its ink centred in the capsule, measured (the dev, 2026-12-18: « pas centré verticalement »): the two lines' boxes
+     are, but their ink sat 0.7 px low — the year's old-style figures hang under its line. */
+  position: relative;
+  top: -1px;
   background: transparent;
   color: var(--atlas-ink);
   line-height: 1.1;
@@ -220,33 +241,52 @@
   margin-right: -0.3em;
   /* One line, whatever the language: « 11TH CENTURY » is longer than « XIᵉ SIÈCLE ». */
   white-space: nowrap;
-  font: 600 13px/1.1 var(--atlas-font-caps);
+  font: 600 10px/12px var(--atlas-font-caps); /* two lines of 12 px fill the 24 px of the arrows, on whole pixels */
   letter-spacing: 0.3em;
   text-transform: uppercase;
 }
 
+/* The ordinal's raised letters (« XIIIᵉ »), a true small « e » raised to the capitals' top (the dev, 2026-12-18: « le e
+   … trop petit et mal calé », then « pourquoi c'est un E majuscule ? »): in the titles' face, upright — the capitals'
+   face (Cinzel) has no small letters, its « e » is a small capital. */
+.atlas-century__ordinal {
+  position: relative;
+  top: -0.35em;
+  font-family: var(--atlas-font-title);
+  font-size: 0.9em;
+  font-style: normal;
+  /* Out of the line's height: its larger face made the line 17.5 px, its baseline on a half pixel — the text blurred and
+     off centre (the dev, 2026-12-18). */
+  line-height: 0;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .atlas-century__year {
   margin-right: -0.1em;
-  font: italic 400 14px/1.1 var(--atlas-font-title);
+  font: italic 400 11px/12px var(--atlas-font-title);
   letter-spacing: 0.1em;
 }
 
 /*
- * The frame the list opens in, hung on the capsule (plate `OrnamentAstrideB`, the dev's capture, 2026-11-30): it slides
- * under the capsule and stops with its edge near the capsule's middle — its top edge when the selector stands at the
- * top, its bottom edge at the bottom. It comes in from off screen, from that edge, transparent to opaque, in 300 ms
- * ease-out, and goes back the same way when it closes. Under reduced motion both last a millisecond: the component
- * waits for the end of the closing one to take the list away.
+ * The frame the list opens in, **centred on the screen** (the dev, 2026-12-18: « centré verticalement par rapport à
+ * l'écran … pas la peine de l'associer à la nav des dates » — hung on the capsule before, plate `OrnamentAstrideB`). It
+ * stays in the selector's markup, so a click outside it still closes it (`useCenturyList`). It comes in from off screen,
+ * from the edge the selector stands on, transparent to opaque, in 300 ms ease-out, and goes back the same way when it
+ * closes. Under reduced motion both last a millisecond: the component waits for the end of the closing one to take the
+ * list away. Its centre on a whole pixel: its width and height even, the window's middle rounded down.
  */
 .atlas-century__box {
   /* The interface's layer lets the pointer through; the list takes it back, as the capsule does — without it a click on
      a century fell through to the map and closed the list (the dev, 2026-12-01). */
   pointer-events: auto;
-  position: absolute;
-  left: 50%;
+  position: fixed;
+  top: round(down, 50vh, 1px);
+  left: round(down, 50vw, 1px);
+  z-index: 2;
   width: 470px;
   max-width: calc(100vw - 32px);
-  translate: -50% 0;
+  translate: -50% -50%;
   animation: atlas-century-in 300ms ease-out both;
 }
 
@@ -268,31 +308,33 @@
   animation-name: atlas-century-out;
 }
 
-/*
- * Where the list stops: its edge `--atlas-century-hang` past the capsule's middle, towards the list — raised so the
- * frame's corners and the capsule's ornaments stand clear of each other (the dev, 2026-12-01: « un peu plus haut »).
- */
-.atlas-century {
-  --atlas-century-hang: 16px;
-}
-
+/* It comes from the edge the selector stands on. */
 .atlas-century[data-place='top'] .atlas-century__box {
-  top: calc(50% + var(--atlas-century-hang));
   --atlas-century-from: -100vh;
 }
 
 .atlas-century[data-place='bottom'] .atlas-century__box {
-  bottom: calc(50% + var(--atlas-century-hang));
   --atlas-century-from: 100vh;
 }
 
-/* The lines start clear of the part of the capsule that lies over the frame. */
-.atlas-century[data-place='top'] .atlas-century__list {
-  padding-top: calc(24px - var(--atlas-century-hang));
+/* The list close to the frame's rules (the dev, 2026-12-18: « 2 fois moins de padding », then less at the top and the
+   sides). */
+.atlas-century__box > .fr {
+  /* « un peu moins » at the top, then three times 2 px less at the top and the sides (the dev, 2026-12-18): past nought
+     at the top and the bottom, the body steps 2 px into the frame's 20 px edges, their three rules 7 px deep — clear of
+     them. */
+  --fr-body-padding: 0 2px;
 }
 
-.atlas-century[data-place='bottom'] .atlas-century__list {
-  padding-bottom: calc(24px - var(--atlas-century-hang));
+/* The bottom as the top (the dev, 2026-12-18, the list centred on the screen, the capsule no longer over its edge). */
+.atlas-century__box > .fr > .fr-body {
+  margin-block: -2px;
+}
+
+/* 2 px more under the last line: its text sits 8 px from its top and 6 from its bottom (`.atlas-century__option`), so
+   the ink was 21 px from the frame's rules at the top and 19 at the bottom — measured, 2026-12-18. */
+.atlas-century__list {
+  padding-bottom: 2px;
 }
 
 @keyframes atlas-century-in {
@@ -329,7 +371,9 @@
   display: grid;
   grid-template-columns: repeat(var(--atlas-century-columns), minmax(0, 1fr));
   column-gap: 14px;
-  max-height: 60vh;
+  /* At most 60 % of the window, rounded down to whole lines of 32 px: a fraction of a pixel there put the whole list,
+     centred on the screen, on half pixels (the dev, 2026-12-18) — and no line is ever cut. */
+  max-height: round(down, 60vh, 32px);
   margin: 0;
   padding-inline: 0;
   overflow-y: auto;
@@ -341,18 +385,48 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 14px;
-  border-bottom: 1px solid rgb(90 58 42 / 25%);
+  box-sizing: border-box;
+  height: 32px; /* 8 + 17 + 6 + its rule: whole — the two faces' baselines made it 32.5 px (the dev, 2026-12-18) */
+  /* 8 px over the text, 6 under: the capitals' ink sat a pixel high in the line, measured on the dev's capture. */
+  padding: 8px 9px 6px; /* 9 px at the sides: 14, halved, « un peu plus », then a pixel less (the dev, 2026-12-18) */
+  border-top: 1px solid rgb(90 58 42 / 25%);
   color: var(--atlas-ink);
-  font: 400 13px/1.3 var(--atlas-font-caps);
+  /* A line of 17 px, whole — 13 × 1.3 made each line 16.9 px tall, every line below the first on a fraction of a pixel,
+     blurred (the dev, 2026-12-18). */
+  font: 400 13px/17px var(--atlas-font-caps);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
+/* The rule is between the lines only, over each line but those of the first row — two columns (`CENTURY_LIST_COLUMNS`):
+   a rule under the last line closed the list at its bottom and not at its top, the room under it looking smaller (the
+   dev, 2026-12-18). */
+.atlas-century__option:nth-child(-n + 2) {
+  border-top-color: transparent;
+}
+
+/* A century with a map, in the capitals' medium (Cinzel 500, loaded by `sheets.ts`; the dev, 2026-12-18: « les
+   siècles activés doivent être plus gras », then 600 « un tout petit peu moins gras »); a century to come stays
+   regular. */
+.atlas-century__option:not([aria-disabled='true']) .atlas-century__option-name,
+.atlas-century__option:not([aria-disabled='true']) .atlas-century__option-short {
+  font-weight: 500;
+}
+
+/* The century shown stays regular: cream on its dark pill, the bold read too heavy (the dev, 2026-12-18). */
+.atlas-century__option[aria-selected='true'] .atlas-century__option-name,
+.atlas-century__option[aria-selected='true'] .atlas-century__option-short {
+  font-weight: 400;
+}
+
 .atlas-century__option-year {
-  font: italic 400 13px/1.3 var(--atlas-font-title);
+  font: italic 400 13px/17px var(--atlas-font-title);
   letter-spacing: 0.04em;
+  /* Its old-style figures' body (5.4 px over the baseline, its middle 2.6 px) centred on the capitals' (9.3 px, 4.6) —
+     measured in the faces, 2026-12-18 (the dev: « le 1300, il n'est pas centré verticalement »). */
+  position: relative;
+  top: -2px;
   text-transform: none;
 }
 
@@ -360,7 +434,20 @@
   display: none;
 }
 
+/* The century shown: a dark pill drawn 3 px inside its line, clear of the rules between the lines, its rings on whole
+   pixels — 1 px of ink, then the cream to 2 px (the dev, 2026-12-18: it touched the lines, its 1.5 px ring was blurred
+   and its cream bled white). */
 .atlas-century__option[aria-selected='true'] {
+  position: relative;
+  isolation: isolate;
+  color: var(--atlas-cream);
+}
+
+.atlas-century__option[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
   border-radius: 4px;
   background: radial-gradient(
     circle at 50% 28%,
@@ -369,19 +456,36 @@
     var(--atlas-button-bottom)
   );
   box-shadow:
-    inset 0 0 0 1.5px var(--atlas-ink),
+    inset 0 0 0 1px var(--atlas-ink),
+    inset 0 0 0 2px var(--atlas-cream-rule);
+}
+
+/*
+ * The keyboard's line, only while the keyboard moves in the list (`:focus-visible` — any key, ‹cmd› or ‹shift› too,
+ * turns it on). No ring of its own (the dev, 2026-12-18: a pale ring inside the pill, « il y a du blanc », then « doit
+ * être la deuxième image … avec un bord plus épais … le même espacement entre le remplissage et le bord »): the pill's
+ * own drawing, its cream rule 2 px instead of 1, still right inside its rule of ink. A line that is not the century
+ * shown takes the pill's outline, in the ink, 2 px — the same place and corners.
+ */
+.atlas-century__list:focus-visible .atlas-century__option[data-active='true'] {
+  position: relative;
+  isolation: isolate;
+}
+
+.atlas-century__list:focus-visible .atlas-century__option[data-active='true']::before {
+  content: '';
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--atlas-ink);
+}
+
+.atlas-century__list:focus-visible
+  .atlas-century__option[aria-selected='true'][data-active='true']::before {
+  box-shadow:
+    inset 0 0 0 1px var(--atlas-ink),
     inset 0 0 0 3px var(--atlas-cream-rule);
-  color: var(--atlas-cream);
-}
-
-.atlas-century__option[data-active='true'] {
-  outline: 2px solid var(--atlas-ink);
-  outline-offset: -2px;
-}
-
-.atlas-century__option[aria-selected='true'][data-active='true'] {
-  outline-color: var(--atlas-cream);
-  outline-offset: -5px;
 }
 
 .atlas-century__option[aria-disabled='true'] {
@@ -623,6 +727,31 @@
   );
 }
 
+/* The drawer the box slides in (the dev, 2026-12-18: hidden at first, shown by the button with a transition): a grid
+   row from nought to the box's height, so the century above follows it, while the box slides up from under the
+   window's bottom edge — never cut by a clip, so the frame's shadow stays whole; the window's edge hides it. Hidden, it
+   is also out of sight (`visibility`, once the slide is over) and `inert` (`TimelineBox`). */
+.atlas-timeline__drawer {
+  --atlas-timeline-slide: 320ms;
+
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--atlas-timeline-slide) ease-out,
+    visibility 0s linear var(--atlas-timeline-slide);
+}
+
+.atlas-timeline[data-open='true'] .atlas-timeline__drawer {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--atlas-timeline-slide) ease-out;
+}
+
+/* The box: its row's content. The window's whole width, 16 px off each side as lot B lays it (`.frise`,
+   `left: 16px`), at most 1840 px — a 1920 screen less 80 (the dev, 2026-12-18); the frame holds those 16 px as its
+   margin, and as much above it for the button astride its top edge. Hidden, it stands under the window's bottom edge:
+   its own height, and the distance the bottom column stands off that edge (`--atlas-interface-bottom-off`). */
 .atlas-timeline__box {
   align-self: start; /* its own height, not its row's: hidden, it overflows the empty row and slides by its height */
   min-height: 0;
@@ -637,6 +766,16 @@
 
 .atlas-timeline[data-open='true'] .atlas-timeline__box {
   transform: none;
+}
+
+/* After the drawer's and the box's transitions, which have the same specificity: before them it was overridden, and the
+   drawer still slid for 320 ms under a reduced motion (Copilot, PR #8). */
+@media (prefers-reduced-motion: reduce) {
+  .atlas-timeline__drawer,
+  .atlas-timeline[data-open='true'] .atlas-timeline__drawer,
+  .atlas-timeline__box {
+    transition: none;
+  }
 }
 
 /* The frame, « Carrés aux angles » (`Frame`): its body a few pixels off its rule, the inner rule inside. */
@@ -695,41 +834,6 @@
   background: linear-gradient(var(--atlas-panel-dark), var(--atlas-ghost-bottom));
 }
 
-/* The drawer the box slides in (the dev, 2026-12-18: hidden at first, shown by the button with a transition): a grid
-   row from nought to the box's height, so the century above follows it, while the box slides up from under the
-   window's bottom edge — never cut by a clip, so the frame's shadow stays whole; the window's edge hides it. Hidden, it
-   is also out of sight (`visibility`, once the slide is over) and `inert` (`TimelineBox`). */
-.atlas-timeline__drawer {
-  --atlas-timeline-slide: 320ms;
-
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--atlas-timeline-slide) ease-out,
-    visibility 0s linear var(--atlas-timeline-slide);
-}
-
-.atlas-timeline[data-open='true'] .atlas-timeline__drawer {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--atlas-timeline-slide) ease-out;
-}
-
-/* After the drawer's and the box's transitions, which have the same specificity: before them it was overridden, and the
-   drawer still slid for 320 ms under a reduced motion (Copilot, PR #8). */
-@media (prefers-reduced-motion: reduce) {
-  .atlas-timeline__drawer,
-  .atlas-timeline[data-open='true'] .atlas-timeline__drawer,
-  .atlas-timeline__box {
-    transition: none;
-  }
-}
-
-/* The box: its row's content. The window's whole width, 16 px off each side as lot B lays it (`.frise`,
-   `left: 16px`), at most 1840 px — a 1920 screen less 80 (the dev, 2026-12-18); the frame holds those 16 px as its
-   margin, and as much above it for the button astride its top edge. Hidden, it stands under the window's bottom edge:
-   its own height, and the distance the bottom column stands off that edge (`--atlas-interface-bottom-off`). */
 /* Over the cursor's line, which passes behind a map's lozenge; the pointer goes through it to the track. */
 .atlas-timeline-ruler {
   position: absolute;

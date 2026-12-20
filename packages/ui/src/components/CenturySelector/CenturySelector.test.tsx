@@ -66,7 +66,9 @@ describe('CenturySelector', () => {
     it('reads « ‹ XIᵉ siècle › » over the map of 1100, its year under the name', () => {
       setup()
       const name = button('XIᵉ siècle, carte de 1100')
-      expect(name.textContent).toBe('XIᵉ siècle1100')
+      // The ordinal's « ᵉ » is written as a plain « e », raised by the stylesheet (the names' face has no « ᵉ »).
+      expect(name.textContent).toBe('XIe siècle1100')
+      expect(name.querySelector('.atlas-century__ordinal')?.textContent).toBe('e')
       expect(button('Siècle précédent')).toBeTruthy()
       expect(button('Siècle suivant')).toBeTruthy()
     })
@@ -247,7 +249,7 @@ describe('CenturySelector', () => {
       await userEvent.click(button('XIᵉ siècle, carte de 1100'))
       const second = screen.getByRole('option', { name: 'IIᵉ siècle, non disponible' })
       expect(second.getAttribute('aria-disabled')).toBe('true')
-      expect(second.textContent).toBe('IIᵉ siècleIIᵉà venir')
+      expect(second.textContent).toBe('IIe siècleIIeà venir')
       await userEvent.click(second)
       expect(store.getState().requested).toBeNull()
       expect(screen.getByRole('listbox')).toBeTruthy()
