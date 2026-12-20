@@ -168,6 +168,14 @@ describe('a year prepared by the build', () => {
   })
 
   describe('managed errors', () => {
+    // Copilot's review of PR #9: a file written before the band depth came from the painted stripes only is refused,
+    // never read with an uncoloured polity's band — the page computes the map instead.
+    it('refuses a file of version 7, written before the hatches’ band came from their painted stripes', () => {
+      const old = encodeReadyYear(YEAR).slice()
+      old[4] = 7
+      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([8, 'version 7, 8 expected'])
+    })
+
     it('refuses bytes that are not the file, another version, and a file cut short', () => {
       const bytes = encodeReadyYear(YEAR)
       const other = bytes.slice()
