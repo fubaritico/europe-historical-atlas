@@ -44,6 +44,26 @@ function options(over: Partial<HatchLayerOptions> = {}): HatchLayerOptions {
   }
 }
 
+/**
+ * The hatch's colour, one channel, as the two pinned lines compute it (normal blend: the tint itself).
+ * @param base - the bare relief
+ * @param tint - the painted stripes' tint
+ * @param strength - the fills' strength
+ * @param bandShade - the band's shade
+ * @param cover - how much the painted stripes cover
+ * @returns the channel
+ */
+const hatch = (
+  base: number,
+  tint: number,
+  strength: number,
+  bandShade: number,
+  cover: number
+): number => {
+  const full = (base + (tint - base) * strength) * (1 + (bandShade - 1) * strength)
+  return base + (full - base) * cover
+}
+
 describe('createHatchLayer', () => {
   describe('happy path', () => {
     it('is drawn after the tribes and before every line, so it covers both and hides no line', () => {
@@ -106,9 +126,30 @@ describe('createHatchLayer', () => {
         // The empty stripe weighs nothing in the tint, and the tint is laid as much as the painted stripes cover.
         HATCH_FRAGMENT_SHADER.includes('vec4 painted = weights * vPresence;'),
         HATCH_FRAGMENT_SHADER.includes('/ max(cover, 1e-4);'),
-        HATCH_FRAGMENT_SHADER.includes('float laid = strength * cover;'),
+        HATCH_FRAGMENT_SHADER.includes('vec3 tinted = mix(base, full, cover);'),
       ]).toEqual([4, true, true, true, true, true])
       layer.dispose()
+    })
+  })
+
+  // Copilot's review of PR #6: the cover is applied once, to the painted result as a whole. The two GLSL lines are
+  // pinned, and this mirror of them is checked against the numbers that showed the defect.
+  describe('the painted stripes’ cover', () => {
+    it('lays the painted result and the bare relief in proportion to the cover', () => {
+      expect([
+        HATCH_FRAGMENT_SHADER.includes(
+          'vec3 full = (base + (blend(base, tint) - base) * strength) * mix(1.0, bandShade, strength);'
+        ),
+        HATCH_FRAGMENT_SHADER.includes('vec3 tinted = mix(base, full, cover);'),
+        hatch(0.8, 0.2, 1, 0.7, 0.5),
+      ]).toEqual([true, true, expect.closeTo((0.8 + 0.2 * 0.7) / 2, 9)])
+    })
+
+    it('bares the relief where nothing is painted, and shows the full result where all is', () => {
+      expect([hatch(0.8, 0.2, 1, 0.7, 0), hatch(0.8, 0.2, 1, 0.7, 1)]).toEqual([
+        0.8,
+        expect.closeTo(0.14, 9),
+      ])
     })
   })
 
@@ -126,7 +167,7 @@ describe('createHatchLayer', () => {
         HATCH_VERTEX_SHADER.replace(/\s+/g, ' ').includes(
           'float kmAt(float level) { return bandKm; }'
         ),
-        HATCH_FRAGMENT_SHADER.includes('tinted *= mix(1.0, bandShade, laid);'),
+        HATCH_FRAGMENT_SHADER.includes('* mix(1.0, bandShade, strength);'),
       ]).toEqual([true, false, 1.5, true, true, true])
       layer.dispose()
     })

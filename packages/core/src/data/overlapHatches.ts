@@ -26,9 +26,9 @@ export interface OverlapHatch {
   /** Its rings in `(u, v)`, even-odd — outer rings and holes alike, as a fill's. */
   readonly rings: UvPoint[][]
   /**
-   * The depth of homage of the first of its polities that wears the vassals' band (ATLAS-398), `0` when none does — a
-   * piece of sovereigns, banded as sovereigns since the trial of 2026-11-09 — the
-   * dev, 2026-11-09: a contested vassal keeps its band at the zoom, as any vassal.
+   * The depth of homage of the first polity with a painted stripe that wears the vassals' band (ATLAS-398); `0` when
+   * none does, a piece of sovereigns banded as sovereigns. An uncoloured polity's empty stripe never chooses it
+   * (CORE-486). The dev, 2026-11-09: a contested vassal keeps its band at the zoom, as any vassal.
    */
   readonly bandDepth: number
 }
@@ -39,6 +39,14 @@ export interface YearHatches {
   readonly hatches: OverlapHatch[]
   /** The shapes and pairs left unhatched because the geometry refused them — the caller says them. */
   readonly refused: OverlapRefusal[]
+}
+
+/** What the stripes are painted from — one shape for the atlas and the Cartographer (CORE-486). */
+export interface PaintedPolities {
+  /** Every coloured polity's colour (hex), by id. */
+  readonly colours: ReadonlyMap<string, string>
+  /** The polities drawn with no fill (`uncolouredIds`): each lays an empty stripe. */
+  readonly uncoloured: ReadonlySet<string>
 }
 
 /**
@@ -53,7 +61,7 @@ export interface YearHatches {
  */
 export function stripeInks(
   polities: readonly string[],
-  painted: { colours: ReadonlyMap<string, string>; uncoloured: ReadonlySet<string> }
+  painted: PaintedPolities
 ): { inks: (string | null)[]; missing: string[] } {
   const inks: (string | null)[] = []
   const missing: string[] = []
@@ -91,7 +99,7 @@ export function isHatched(inks: readonly (string | null)[]): boolean {
 export function overlapHatches(
   overlaps: YearOverlaps,
   bbox: GeoBounds,
-  painted: { colours: ReadonlyMap<string, string>; uncoloured: ReadonlySet<string> },
+  painted: PaintedPolities,
   bandDepthOf: (polity: string) => number
 ): YearHatches {
   const { pieces, refused } = overlaps
@@ -105,7 +113,12 @@ export function overlapHatches(
     .map(({ polities, area, inks }) => ({
       polities,
       colours: inks.map((hex) => (hex === null ? null : hexToRgb(hex))),
-      bandDepth: polities.map(bandDepthOf).find((depth) => depth > 0) ?? 0,
+      // The band is a painted stripe's: an uncoloured polity orders the stripes but never chooses the depth.
+      bandDepth:
+        polities
+          .filter((_, index) => inks[index] !== null)
+          .map(bandDepthOf)
+          .find((depth) => depth > 0) ?? 0,
       // Every ring of every polygon in one list: the cut's even-odd rule makes the holes holes.
       rings: area.flatMap((polygon) =>
         polygon.map((ring) =>

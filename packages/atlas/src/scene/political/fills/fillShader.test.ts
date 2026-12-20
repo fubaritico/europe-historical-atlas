@@ -140,8 +140,10 @@ describe('shaderBandShade', () => {
       expect(HATCH_FRAGMENT_SHADER).toContain(
         'float bandAt(float km, float sovereign, float sovereignWidth)'
       )
-      // A hatch lays its band as much as its painted stripes cover (CORE-486): an empty stripe bares the relief.
-      expect(HATCH_FRAGMENT_SHADER).toContain('tinted *= mix(1.0, bandShade, laid);')
+      // A hatch's band goes with its painted stripes' tint, the two mixed with the bare relief by their cover once
+      // (CORE-486): an empty stripe bares the relief, a partly covered one is never darker than its share.
+      expect(HATCH_FRAGMENT_SHADER).toContain('* mix(1.0, bandShade, strength);')
+      expect(HATCH_FRAGMENT_SHADER).toContain('vec3 tinted = mix(base, full, cover);')
     })
   })
 
