@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
 import { useTranslation } from '../../hooks/useTranslation'
+import { stopModifiedKey } from '../../utils/stopModifiedKey'
 
 import { useCursorDrag } from './hooks/useCursorDrag'
 import { TIMELINE_CURSOR_MESSAGES } from './i18n'
@@ -63,9 +64,8 @@ export function TimelineCursor({
 
   // Handlers
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    // A key held with a modifier is the browser's or the system's (‹alt ←› goes back a page): left to them (review
-    // A11Y-002).
-    if (event.altKey || event.ctrlKey || event.metaKey) return
+    // A modified key is the browser's: its default kept, kept from the map's camera too (Copilot, PR #8).
+    if (stopModifiedKey(event)) return
     const action = cursorKeyTarget(event.key, year, mapYears)
     if (action.kind === 'ignore') return
     // A key of the cursor stops here — the map's camera reads the same arrows (review A11Y-003 of ATLAS-522).

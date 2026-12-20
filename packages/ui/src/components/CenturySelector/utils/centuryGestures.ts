@@ -1,3 +1,4 @@
+import { stopModifiedKey } from '../../../utils/stopModifiedKey'
 import { CENTURY_LIST_COLUMNS } from '../centuryEntry'
 
 import { chooseCentury } from './chooseCentury'
@@ -70,6 +71,8 @@ export function centuryGestures(
         )
     },
     listKeyDown: (event) => {
+      // A modified key is the browser's (‹alt ←› goes back a page): stopped here, its default kept (review of PR #8).
+      if (stopModifiedKey(event)) return
       // Every key stops here — the map's zoom keys too (review A11Y-003); only ‹tab› keeps its own action, the focus
       // going on.
       event.stopPropagation()

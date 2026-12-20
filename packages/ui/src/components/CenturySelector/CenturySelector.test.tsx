@@ -368,6 +368,16 @@ describe('CenturySelector', () => {
       expect(document.activeElement).not.toBe(button('XIᵉ siècle, carte de 1100'))
     })
 
+    // Review of PR #8: ‹alt ←› is the browser's Back — kept from the list and from the map, its default kept.
+    it('leaves a key held with a modifier to the browser while the list is open', async () => {
+      setup()
+      await userEvent.click(button('XIᵉ siècle, carte de 1100'))
+      const list = screen.getByRole('listbox')
+      const active = list.getAttribute('aria-activedescendant')
+      const kept = fireEvent.keyDown(list, { key: 'ArrowLeft', altKey: true })
+      expect([kept, list.getAttribute('aria-activedescendant')]).toEqual([true, active])
+    })
+
     it('chooses on ‹space› as on ‹enter›', async () => {
       const store = setup()
       await userEvent.click(button('XIᵉ siècle, carte de 1100'))
