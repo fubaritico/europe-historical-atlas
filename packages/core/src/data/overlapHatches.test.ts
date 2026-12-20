@@ -166,6 +166,26 @@ describe('overlapHatches', () => {
       expect(three?.colours.filter((colour) => colour === null)).toHaveLength(1)
     })
 
+    it('never takes the band depth from an uncoloured polity, its stripe empty', () => {
+      const { hatches } = overlapHatches(
+        yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
+        BBOX,
+        { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
+        (polity) => (polity === 'test1' ? 1 : 0)
+      )
+      expect(hatches[0]?.bandDepth).toBe(0)
+    })
+
+    it('takes the band depth from a painted stripe beside an uncoloured one', () => {
+      const { hatches } = overlapHatches(
+        yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
+        BBOX,
+        { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
+        (polity) => (polity === 'test1' ? 1 : polity === 'test2' ? 2 : 0)
+      )
+      expect(hatches[0]?.bandDepth).toBe(2)
+    })
+
     it('hatches no piece shared by uncoloured polities alone', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
