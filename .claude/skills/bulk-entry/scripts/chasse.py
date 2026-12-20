@@ -1022,14 +1022,15 @@ class Hunt(object):
         for i, c in enumerate(candidates):
             q = self.s["questions"][c["question"]]
             ctype, claim = self.claim_of(q, c)
-            items.append({"id": "C%d" % i, "type": ctype, "affirmation": claim, "citation": c["citation"], "oeuvre": c["oeuvre"],
+            subject = q.get("sujet") or q["lieu"]
+            items.append({"id": "C%d" % i, "type": ctype, "affirmation": claim, "sujet": subject, "citation": c["citation"], "oeuvre": c["oeuvre"],
                           "kind": c["kind"], "ou": c["where"], "fragile": False, "lieu": q["lieu"],
-                          "drapeaux": juge_sens.flags_for(c["citation"], c["oeuvre"], c["kind"], c["where"], self.year)})
+                          "drapeaux": juge_sens.flags_for(c["citation"], c["oeuvre"], c["kind"], c["where"], self.year, subject)})
             if q["type"] in ("detenteur", "territoire", "conflit") and c["statut"] in ("souverain", "independant"):
-                items.append({"id": "S%d" % i, "type": "lien", "affirmation": "En %d, %s ne relève de fait de personne (souverain ou indépendant)." % (self.year, c["sujet"]),
+                items.append({"id": "S%d" % i, "type": "lien", "sujet": c["sujet"], "affirmation": "En %d, %s ne relève de fait de personne (souverain ou indépendant)." % (self.year, c["sujet"]),
                               "citation": c["citation"], "oeuvre": c["oeuvre"], "kind": c["kind"], "ou": c["where"], "drapeaux": [], "fragile": False, "lieu": q["lieu"]})
             if c["au_dessus"] and q["type"] in ("detenteur", "territoire", "conflit"):
-                items.append({"id": "U%d" % i, "type": "lien", "affirmation": "En %d, %s relève de fait de %s." % (self.year, c["titre"] or c["sujet"], c["au_dessus"]),
+                items.append({"id": "U%d" % i, "type": "lien", "sujet": c["titre"] or c["sujet"], "affirmation": "En %d, %s relève de fait de %s." % (self.year, c["titre"] or c["sujet"], c["au_dessus"]),
                               "citation": c["citation"], "oeuvre": c["oeuvre"], "kind": c["kind"], "ou": c["where"], "drapeaux": [], "fragile": False, "lieu": q["lieu"]})
         verdicts = self.ask_judge(items)
         by_id = {v.get("id"): v for v in verdicts}
@@ -1052,7 +1053,8 @@ class Hunt(object):
             hard = [e for e in errors if e["check"] != "partial_support_not_fragile"]
             if hard or not v:
                 self._reject(q["id"], "; ".join("%s : %s" % (e["check"], e["detail"][:200]) for e in errors) or "pas de verdict du juge", c["_p"], c["citation"])
-                if any(e["check"] == "date_mismatch" for e in errors):
+                # another date, or a subject the quotation does not name: the page before and after often say it
+                if any(e["check"] in ("date_mismatch", "subject_not_named") for e in errors):
                     self._reread_around(q["id"], c["_p"])
                 continue
             rid = self.next_id("R")
@@ -1556,7 +1558,7 @@ class Hunt(object):
     def ask_judge(self, items):
         out = []
         for k in range(0, len(items), 8):
-            chunk = [{key: it[key] for key in ("id", "type", "affirmation", "citation", "oeuvre", "kind", "drapeaux")} for it in items[k:k + 8]]
+            chunk = [juge_sens.judge_row(it) for it in items[k:k + 8]]
             out += self.ask(juge_sens.PROMPT_HEAD.format(year=self.year) + json.dumps(chunk, ensure_ascii=False, indent=1), self.judge_model, expect="array")
         return out
 

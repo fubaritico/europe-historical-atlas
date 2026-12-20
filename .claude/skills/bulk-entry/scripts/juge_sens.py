@@ -11,11 +11,16 @@ Three passes, in order:
      before feudalism a people's royalty, king, capital and suzerain, or a limit between territories) becomes one
      item: the claim in a sentence, the year, the quotation, the work, its declared kind;
   2. flags by script (no model): hedging words, years read in the quotation far from the year, a « where » with no
-     page, an old work declared scholarly — warnings handed to the judge, never a verdict alone;
+     page, an old work declared scholarly, the claim's subject not found in the quotation — warnings handed to the
+     judge, never a verdict alone;
   3. the judge (a model, through `claude -p`, Sonnet by default): per claim, support (oui / partiel / non), the date
-     the quotation speaks of, hypothetical or not, the nature of the bond (contrôle / hommage / alliance / existence /
-     autre); then one pass of coherence over the whole report (two claims that cannot both be true at the year).
-The verdicts become errors and warnings by fixed rules (`decide`), never by the model. A calendar conflict is an error,
+     the quotation speaks of, hypothetical or not (an author's deduction counts as one), the nature of the bond
+     (contrôle / hommage / alliance / existence / autre), whether the quotation names the claim's subject itself or the
+     report does (sujet: nomme / identifie / absent), and a disappearance it tells (destroyed, abandoned, renamed…);
+     then one pass of coherence over the whole report (two claims that cannot both be true at the year).
+The verdicts become errors and warnings by fixed rules (`decide`), never by the model. The four blind spots of the plan
+(2026-12-17): a quotation that does not name its subject, an author's caution or deduction, an identification made by
+the researcher, a name that disappears from the sources — each has its field and its rule. A calendar conflict is an error,
 except between claims of peoples, limits and book readers' findings, where two readings that disagree are kept: a warning (divergence_gardee). The year is the report's « year »,
 else YEAR, else the year folder of its path (find-sources/<year>/).
 
@@ -49,12 +54,21 @@ HEDGES = [
     r"peut-être", r"probablement", r"sans doute", r"vraisemblablement", r"semble", r"il est possible",
     r"on suppose", r"hypoth[eè]se", r"aurait", r"auraient", r"selon la tradition", r"l[ée]gende",
     r"perhaps", r"probably", r"possibly", r"presumably", r"may have", r"might have", r"seems?", r"tradition",
+    r"must have", r"must have been", r"likely", r"doubtless", r"apparently", r"supposedly", r"reportedly",
+    r"it is said", r"we may suppose", r"a d[ûu]", r"aurait d[ûu]", r"il faut donc", r"on peut penser", r"on en conclut",
+    r"anscheinend", r"scheinbar", r"m[üu]ssen wir annehmen", r"ist anzunehmen", r"d[üu]rften",
     r"vermutlich", r"wahrscheinlich", r"d[üu]rfte", r"k[öo]nnte", r"scheint", r"angeblich", r"fragt es sich",
     r"fortasse", r"forsitan", r"ut videtur", r"fertur",
 ]
 HEDGE_RE = re.compile(r"(?<![\w])(" + "|".join(HEDGES) + r")(?![\w])", re.IGNORECASE)
 # A German sentence opening on its verb (« Befanden sich … , so … ») is a conditional; so is an « if / wenn / si … ».
 CONDITIONAL_RE = re.compile(r"^\W*(befand|befanden|war|waren|hatte|hatten|ist|sind)\b|\b(wenn|falls|if|si)\b", re.IGNORECASE)
+# Words of a subject's name that say nothing of which one it is: never searched in the quotation.
+GENERIC_WORDS = {"royaume", "comte", "comté", "duche", "duché", "marche", "eveche", "évêché", "archeveche", "archevêché",
+                 "abbaye", "seigneurie", "vicomte", "vicomté", "principaute", "principauté", "empire", "peuple", "saint",
+                 "sainte", "pays", "kingdom", "county", "duchy", "konigreich", "königreich", "grafschaft", "herzogtum",
+                 "bistum", "civitas", "pagus", "regnum", "comitatus"}
+WORD_RE = re.compile(r"[^\W\d_]{4,}", re.UNICODE)
 PATH_YEAR_RE = re.compile(r"[/\\]find-sources[/\\](\d{3,4})[/\\]")
 # The claims whose contradictions are a divergence kept, never a refusal: those of peoples, limits and findings.
 DIVERGENCE_TYPES = {"peuple", "limite", "trouvaille"}
@@ -75,14 +89,24 @@ d'une autre personne ou d'un autre lieu homonyme. Jamais à compléter ce que la
 Réponds pour chacune :
 - "soutien" : "oui" si la citation affirme ce que dit l'affirmation ; "partiel" si elle en dit une partie ou le rend
   seulement plausible ; "non" si elle ne le dit pas, dit autre chose, ou parle d'un autre.
+- "sujet" : le « sujet » donné avec l'affirmation (le lieu, le seigneur, le peuple dont elle parle). "nomme" si la
+  citation le nomme elle-même : ce nom, une graphie du même nom, sa forme ancienne usuelle sans doute possible
+  (Lugdunum pour Lyon), ou une équivalence que la citation donne (« Avignon (Avennio) ») ; "identifie" si la citation
+  nomme autre chose (un autre nom, une forme rare ou douteuse, un titre sans nom) et que c'est le rapport, pas la
+  citation, qui en fait ce sujet ; "absent" si la citation ne le nomme pas du tout (« il », « la ville », « mit seinem
+  Gebiete », une phrase qui suit celle qui le nommait). null si aucun sujet n'est donné.
 - "date_lue" : l'année ou la période dont parle la citation, en chiffres (« 506 », « 461 », « 480-507 »), ou null.
 - "date_ok" : "oui" si cette date est l'année demandée ou une période qui la contient ; "proche" si elle en est à
   moins de 15 ans ; "non" au-delà ; "absente" si la citation ne permet aucune date.
 - "hypothetique" : true si la citation présente la chose comme une hypothèse, une condition, une tradition ou une
-  probabilité (« si… », « sans doute », « vermutlich », « selon la tradition »), false si elle l'affirme comme un fait.
+  probabilité (« si… », « sans doute », « vermutlich », « selon la tradition »), ou comme une déduction de l'auteur
+  plutôt qu'un fait qu'il rapporte (« must have been », « il a dû », « il faut donc que », « muss … gewesen sein »,
+  « on en conclut ») ; false si elle l'affirme comme un fait.
 - "nature" : pour un lien de chaîne ou un détenteur, "controle" (il tient, gouverne, lève l'impôt, commande, juge,
   investit), "hommage" (hommage, tribut, reconnaissance nominale), "alliance" (alliance, mariage, politique), "autre" ;
   pour une existence, "existence".
+- "disparition" : si la citation dit que le sujet est détruit, ruiné, abandonné, déserté, rebaptisé, absorbé par un
+  autre ou qu'il cesse d'être mentionné : quand (« 451 », « Ve siècle », « sans date ») ; sinon null.
 - "raison" : une phrase en français, ce que dit vraiment la citation.
 
 Les indices « drapeaux » viennent d'un script : ce sont des pistes, pas des preuves.
@@ -119,7 +143,44 @@ def norm(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def flags_for(quote, work, kind, where, year):
+def fold(text):
+    """Lower case without accents: « Genève » -> « geneve ».
+
+    Args:
+        text (str | None): any text.
+
+    Returns:
+        str: the folded text.
+    """
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", (text or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def subject_named(quote, subject):
+    """Whether the quotation holds one word of the subject's name, by its first five letters, accents and case aside
+    (« Avignon » is found in « …undAvignon [Marius… », « Genève » in « Genevensium », « Nevers » in the OCR'd
+    « Nevcrs »; « Avennio » is not found for Avignon). A hint for the judge, who knows Avennio is Avignon, never a verdict.
+
+    Args:
+        quote (str | None): the quotation.
+        subject (str | None): the claim's subject (a place, a lord, a people).
+
+    Returns:
+        bool | None: None when the subject has no word to look for (none given, or only generic words).
+    """
+    words = [w for w in WORD_RE.findall(fold(subject)) if w not in {fold(g) for g in GENERIC_WORDS}]
+    if not words:
+        return None
+    q = fold(quote)
+    if any(w[:5] in q for w in words):
+        return True
+    # an OCR'd letter (« Nevcrs » for Nevers) is the same word
+    import difflib
+    seen = WORD_RE.findall(q)
+    return any(difflib.SequenceMatcher(None, w, x).ratio() >= 0.8 for w in words for x in seen if abs(len(w) - len(x)) <= 2)
+
+
+def flags_for(quote, work, kind, where, year, subject=None):
     """The script's flags for one witness: warnings handed to the judge.
 
     Args:
@@ -128,10 +189,11 @@ def flags_for(quote, work, kind, where, year):
         kind (str): the declared kind (primary, scholarly, historian-atlas, encyclopaedia…).
         where (str): the « where » of the witness.
         year (int): the year of the research.
+        subject (str | None): the claim's subject; « nom_absent:<subject> » when no word of it is in the quotation.
 
     Returns:
         list[str]: zero or more of « hedge:<word> », « conditionnel », « annees:<list> loin de <year> »,
-        « sans_annee », « ou_sans_page », « ouvrage_ancien:<year> ».
+        « sans_annee », « ou_sans_page », « ouvrage_ancien:<year> », « nom_absent:<subject> ».
     """
     flags = []
     q = norm(quote)
@@ -152,6 +214,8 @@ def flags_for(quote, work, kind, where, year):
     pub = PUBLISHED_RE.findall(work or "")
     if kind == "scholarly" and pub and int(pub[-1]) < 1880:
         flags.append("ouvrage_ancien:" + pub[-1])
+    if subject_named(quote, subject) is False:
+        flags.append("nom_absent:" + subject)
     return flags
 
 
@@ -219,18 +283,19 @@ def extract_claims(report, year):
         year (int): the year of the research.
 
     Returns:
-        list[dict]: items {'id', 'type' (lien | detenteur | existence | peuple | limite | trouvaille), 'affirmation', 'citation', 'oeuvre', 'kind',
-        'ou', 'drapeaux', 'fragile', 'lieu'}.
+        list[dict]: items {'id', 'type' (lien | detenteur | existence | peuple | limite | trouvaille), 'affirmation',
+        'sujet' (what the quotation must name: the place, the lord of a link, the people; None for a limit), 'citation',
+        'oeuvre', 'kind', 'ou', 'drapeaux', 'fragile', 'lieu'}.
     """
     items = []
 
-    def add(cid, ctype, claim, w, fragile, place):
+    def add(cid, ctype, claim, w, fragile, place, subject=None):
         if not isinstance(w, dict):
             return
         items.append({
-            "id": cid, "type": ctype, "affirmation": claim, "citation": norm(w.get("quote")),
+            "id": cid, "type": ctype, "affirmation": claim, "sujet": subject, "citation": norm(w.get("quote")),
             "oeuvre": w.get("work") or "", "kind": w.get("kind") or "", "ou": w.get("where") or "",
-            "drapeaux": flags_for(w.get("quote"), w.get("work"), w.get("kind"), w.get("where"), year),
+            "drapeaux": flags_for(w.get("quote"), w.get("work"), w.get("kind"), w.get("where"), year, subject),
             "fragile": bool(fragile), "lieu": place,
         })
 
@@ -245,11 +310,11 @@ def extract_claims(report, year):
                 claim = "En %d, %s tient effectivement « %s » et ne relève de personne (indépendant)." % (year, lord, name)
             else:
                 claim = "En %d, %s tient effectivement « %s » (sommet de la chaîne : %s)." % (year, lord, name, status)
-            add("D%d.c%d" % (i, j), "lien", claim, link.get("witness"), fragile, name)
+            add("D%d.c%d" % (i, j), "lien", claim, link.get("witness"), fragile, name, lord)
         for j, w in enumerate(d.get("witnesses") or []):
-            add("D%d.w%d" % (i, j), "detenteur", "En %d, « %s » est tenu par %s." % (year, name, d.get("holder")), w, fragile, name)
+            add("D%d.w%d" % (i, j), "detenteur", "En %d, « %s » est tenu par %s." % (year, name, d.get("holder")), w, fragile, name, name)
         for j, w in enumerate(d.get("independenceWitnesses") or []):
-            add("D%d.i%d" % (i, j), "lien", "En %d, %s, qui tient « %s », ne relève de fait d'aucun souverain." % (year, d.get("holder"), name), w, fragile, name)
+            add("D%d.i%d" % (i, j), "lien", "En %d, %s, qui tient « %s », ne relève de fait d'aucun souverain." % (year, d.get("holder"), name), w, fragile, name, d.get("holder"))
 
     for i, t in enumerate(report.get("towns") or []):
         name, holder = t.get("name") or "?", t.get("holder")
@@ -257,18 +322,18 @@ def extract_claims(report, year):
         if holder:
             via = " (par son district « %s »)" % t.get("districtRef") if t.get("holderBasis") == "district" else ""
             for j, w in enumerate(t.get("witnesses") or []):
-                add("T%d.w%d" % (i, j), "detenteur", "En %d, %s est tenue de fait par %s%s." % (year, name, holder, via), w, fragile, name)
+                add("T%d.w%d" % (i, j), "detenteur", "En %d, %s est tenue de fait par %s%s." % (year, name, holder, via), w, fragile, name, name)
         ex = (t.get("existence") or {}).get("witness")
         if ex:
             state = t.get("existedAtYear")
             claim = ("En %d, %s n'existe pas encore." % (year, name)) if state == "not-yet" else ("%s existe en %d (ou avant, sans disparition connue)." % (name, year))
-            add("T%d.ex" % i, "existence", claim, ex, fragile, name)
+            add("T%d.ex" % i, "existence", claim, ex, fragile, name, name)
 
     for i, p in enumerate(report.get("peoples") or []):
         name = people_place(p.get("people"))
         claim = people_claim(p, year)
         for j, w in enumerate(p.get("witnesses") or []):
-            add("P%d.w%d" % (i, j), "peuple", claim, w, p.get("fragile"), name)
+            add("P%d.w%d" % (i, j), "peuple", claim, w, p.get("fragile"), name, p.get("people"))
 
     for i, l in enumerate(report.get("limits") or []):
         place = limit_place(l.get("between"))
@@ -280,11 +345,30 @@ def extract_claims(report, year):
     for i, f in enumerate(report.get("findings") or []):
         claim, place = finding_claim(f, year), finding_place(f)
         for j, w in enumerate(finding_witnesses(f)):
-            add("F%d.w%d" % (i, j), "trouvaille", claim, w, f.get("fragile"), place)
+            add("F%d.w%d" % (i, j), "trouvaille", claim, w, f.get("fragile"), place, f.get("name") or f.get("event"))
     return items
 
 
 RANK = {"oui": 2, "partiel": 1, "non": 0}
+# What the judge is shown of a claim (chasse.py sends the same).
+JUDGE_KEYS = ("id", "type", "affirmation", "sujet", "citation", "oeuvre", "kind", "drapeaux")
+
+
+def judge_row(it):
+    """A claim as the judge sees it (JUDGE_KEYS; « sujet » None when the claim has none)."""
+    return {key: it.get(key) for key in JUDGE_KEYS}
+
+
+def years_in(text):
+    """The years written in a date the judge read: « 480-507 » -> [480, 507]; « Ve siècle » -> [].
+
+    Args:
+        text (str | int | None): the date.
+
+    Returns:
+        list[int]: the years.
+    """
+    return [int(m) for m in re.findall(r"\d{3,4}", str(text or ""))]
 
 
 def group_claims(items):
@@ -319,7 +403,16 @@ def decide(group, by_id, year):
         a warning when fragile; all undated → warning date_absent;
       - an existence attested only more than 15 years after the year → error (less: a warning); only long before,
         or undated → warning;
-      - a witness that says nothing of the claim while another supports it → warning temoin_inutile (remove it).
+      - a witness that says nothing of the claim while another supports it → warning temoin_inutile (remove it);
+      - no supporting witness names the subject (« absent ») → error subject_not_named; some name something else and the
+        report made it the subject (« identifie »), none names it → error identification_du_chercheur; both a warning
+        when fragile (a claim with no « sujet » verdict, as a limit, is not concerned);
+      - a supporting witness whose quotation has a hedging word or a conditional, judged a fact → warning
+        prudence_non_retenue (to read again by hand);
+      - an existence some witness says ended (« disparition ») at or before the year → error existence_contredite
+        (a warning when fragile);
+      - an existence last attested more than 15 years before the year, nothing after → error existence_non_suivie: the
+        continuity is assumed (a warning existence_far when fragile, or undated).
 
     Args:
         group (list[dict]): the witnesses of one claim (group_claims).
@@ -361,6 +454,23 @@ def decide(group, by_id, year):
     for it, v in pairs:
         if RANK.get(v.get("soutien"), 0) == 0:
             warn("temoin_inutile", "Ce témoin ne dit pas l'affirmation : le retirer. %s" % v.get("raison", ""), "%s [%s]" % (it["lieu"], it["id"]))
+    named = [v.get("sujet") for _, v in support if v.get("sujet") in ("nomme", "identifie", "absent")]
+    if named and len(named) == len(support) and "nomme" not in named:
+        if "identifie" in named:
+            check, text = "identification_du_chercheur", ("Les citations ne nomment pas « %s » : c'est le rapport qui fait le rapprochement. "
+                                                          "Un témoin qui le nomme ou qui donne l'équivalence, ou fragile: true." % first.get("sujet"))
+        else:
+            check, text = "subject_not_named", ("Aucune citation ne nomme « %s ». Une citation qui le nomme (la phrase d'avant, "
+                                                 "souvent), ou fragile: true." % first.get("sujet"))
+        if fragile:
+            warn(check, text, place)
+        else:
+            err(check, text)
+    for it, v in support:
+        hedged = [f for f in it.get("drapeaux") or [] if f.startswith("hedge:") or f == "conditionnel"]
+        if hedged and v.get("hypothetique") is False:
+            warn("prudence_non_retenue", "%s jugée comme un fait malgré %s : à relire." % (it["id"], ", ".join(hedged)),
+                 "%s [%s]" % (it["lieu"], it["id"]))
     if all(v.get("hypothetique") for _, v in support) and not fragile:
         err("hypothetical_witness", "Les citations présentent la chose comme hypothèse, condition ou tradition, pas comme un fait. Un témoin qui l'affirme, ou fragile: true.")
     if first["type"] == "lien" and all(v.get("nature") in {"hommage", "alliance"} for _, v in support):
@@ -378,11 +488,24 @@ def decide(group, by_id, year):
         elif dates and all(d in {"absente", "non", "proche"} for d in dates):
             warn("date_proche", "Le fait est lu à %s, pas à %d : la continuité est supposée." % (read, year), place)
     else:
-        years = [int(m) for _, v in support for m in re.findall(r"\d{3,4}", str(v.get("date_lue") or ""))]
-        if years and min(years) > year + 15 and "pas encore" not in first["affirmation"]:
+        years = [y for _, v in support for y in years_in(v.get("date_lue"))]
+        not_yet = "pas encore" in first["affirmation"]
+        ended = [(it, v) for it, v in pairs if v.get("disparition") not in (None, "", False)]
+        ended_before = [(it, v) for it, v in ended if not years_in(v.get("disparition")) or min(years_in(v.get("disparition"))) <= year]
+        if ended_before and not not_yet:
+            text = "Une citation dit que le lieu disparaît (%s) : %s. Un témoin qui l'atteste après, ou existedAtYear: unknown." % (
+                ", ".join("%s : %s" % (it["id"], v.get("disparition")) for it, v in ended_before), ended_before[0][1].get("raison", ""))
+            if fragile:
+                warn("existence_contredite", text, place)
+            else:
+                err("existence_contredite", text)
+        if years and min(years) > year + 15 and not not_yet:
             err("existence_after_year", "La première attestation lue (%s) est bien postérieure à %d : un témoin plus ancien, ou existedAtYear: unknown." % (read, year))
         elif years and min(years) > year and "pas encore" not in first["affirmation"]:
             warn("existence_attestee_apres", "Attesté seulement à %s, peu après %d." % (read, year), place)
+        elif years and max(years) < year - 15 and not not_yet and not fragile and all(years_in(v.get("date_lue")) for _, v in support):
+            err("existence_non_suivie", "Dernière attestation lue : %s. Rien ne dit que le lieu existe encore en %d : un témoin "
+                "plus proche de %d (une liste d'évêques, un concile, une chronique), ou fragile: true." % (read, year, year))
         elif dates and all(d in {"non", "absente"} for d in dates):
             warn("existence_far", "Le lieu n'est attesté qu'à %s, pas autour de %d." % (read or "aucune date", year), place)
     return errors, warnings
@@ -509,7 +632,7 @@ def judge_items(items, year, model, batch):
     """
     verdicts = []
     for k in range(0, len(items), batch):
-        chunk = [{key: it[key] for key in ("id", "type", "affirmation", "citation", "oeuvre", "kind", "drapeaux")} for it in items[k:k + batch]]
+        chunk = [judge_row(it) for it in items[k:k + batch]]
         prompt = PROMPT_HEAD.format(year=year) + json.dumps(chunk, ensure_ascii=False, indent=1)
         verdicts.extend(parse_json_array(call_model(prompt, model)))
     return verdicts

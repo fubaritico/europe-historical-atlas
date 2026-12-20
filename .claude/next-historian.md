@@ -9,6 +9,64 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 18/12, 7 h 50 — EUROPE-MAP-CD : L'ORACLE EN COURS D'EMPREINTES
+
+L'oracle : l'`embed` tourne (pid 76173), 294 720 passages sur 1 581 393, environ 51 h restent ; ne pas l'arrêter. La
+chasse du Saint-Empire (correction de 1400) attend qu'il ait fini. Les livres sans pages restent à retirer de l'index,
+selon son ordre.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 17/12, 17 h 40 — EUROPE-MAP-4D : POINT DE REPRISE — L'ORACLE, PUIS LA CHASSE DU SAINT-EMPIRE
+
+1. **The oracle first.** `node oracle/src/cli.ts start` (Node 24). It is reindexed on the paged texts (1 668 715
+   passages, 1 392 127 with their page), but **1 580 316 passages have no embedding**: `recall` sees ~5 % of the
+   texts, `search` sees all. `embed` fails after each batch with `fetch failed` / `ECONNRESET` — Ollama computes the
+   batch, the next request is cut; not Qdrant at rest (four `pointIds` after 0–15 s idle all answer), not memory
+   (37 % free). Cause not found: for the coder (the oracle's code). Rate measured on one run of 64 passages: ~5
+   passages/s, so ~3.5 days for all.
+2. **Then the hunt of the Empire**, the correction of 1400 (`workspaces/find-sources/1400/correction/`, its `fiche.md`):
+   `bilan.md` written (10 310 sheets, 787 lots; the Empire 304 lots, 3 951 places); launched at 16 h 51 on the dev's
+   order, stopped at 17 h 05 (the index predated the pages); resumable:
+   `nohup python3 -I .claude/skills/bulk-entry/scripts/chasse_zone.py lancer 1400 correction --lots "$(cat …/1400/correction/travail/lots-hre.txt)" > …/1400/correction/travail/chasse-zone-lancement.log 2>&1 &`.
+   Cost measured on the only hunt done (G2-burgondes, 500): ~$33 and ~85 min a lot.
+3. **The judges**: the four blind spots of `fiabilite-correction-1400.md` § 1 are handled in the tree, uncommitted (the
+   coder's: `juge_sens.py`, its tests, `chasse.py`, `blocages.py`; tests green). Missing against the plan: tests on its
+   real cases (Tripathi, « alkhon », Zeuss, Carpentras) and the replay of the lots read by hand.
+4. **The pages**: 1 486 of 1 592 (the four Csánki by OCR, `TMP/pages-livres/ocr/`); **106 books still without pages**.
+   Anselme t. VII, Zurita, Drivok, Petoyan: the archive.org copy is not our text (15–36 % common words); Bidlis: no
+   printed numbers; Ibn al-Athir 1: no PDF; Amari, Broussillon, Longnon: other volumes.
+5. **The disk**: the seven `travail/` of 500 to empty when the dev says so.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 17/12, 16 h 20 — EUROPE-MAP-4D : POINT DE REPRISE — LES PAGES DES LIVRES, PUIS 1400
+
+**His order for the next session (17/12, 16 h 15)**: a fresh session does **two things at once** — (1) finish the pages
+of the books by OCR, **fast, in the background, never blocking the rest** (his words: _"on va y passer des jours ?"_ —
+no); (2) **start the correction (rattrapage) of 1400**, by the plan `files/plans/historian/fiabilite-correction-1400.md`
+and `/find-sources` in correction mode (`bilan_base.py 1400` ➔ `chasse_zone.py lancer 1400 correction`).
+
+**The pages (his order of 16/12 17 h 55: every book of `atlas et livres/livres` carries its printed pages)**:
+**1 482 of 1 592 done** (`=== page N ===`, text unchanged and proved book by book, or replaced by a paged edition with
+the old text kept as `texte-avant-pages.txt` — his call: "garde le texte déjà trouvé"). Everything is told in
+`/Volumes/Acer/atlas-historien/TMP/pages-livres/etat-historien.md` (the tools, the logs, my errors). **110 left**:
+- **By OCR (macOS Vision)**: `TMP/pages-livres/ocr/ocr.swift` (compiled to `ocr/ocr` — check it compiled), page images →
+  text per page, the printed number read at head or foot and confirmed by its neighbours. First the four Csánki
+  (PDFs, image only, at `dspace.bcucluj.ro/bitstream/123456789/165215/{6,1,2,3}/BCUCLUJ_FG_59690_{1890_006,1894_007,
+  1897_008,1913_009}.pdf` — two Csánki folders are duplicates of vol. II: `csanki-1894-magyarorszag-…-2` and
+  `csanki-1894-tortenelmi-foldrajza-2`), then the books numbered in part (Anselme t. VII, Zurita 1579 by folios,
+  Drivok, Petoyan, Bidlis, Ibn al-Athir/Richards 1).
+- **A loop may still run**: `boucle-hocr.sh` (archive.org hOCR, ≥ 60 % common words; `hocr.log`) — let it end.
+- **Gallica**: works only in his Chrome (SRU, `/services/Pagination`, `fN.texteBrut`), **one page every 5 s at most**
+  (0.4 s triggered Cloudflare's Error 1015 on 17/12); of ours it has only Broussillon **t. II** (ours is t. I),
+  Anselme and Longnon (volumes to check).
+- **~85 without any free paged copy** (modern books under copyright, loan-only archive.org items, web pages): a list
+  « pas de copie paginée disponible » with the reason of each, then stop searching them.
+- **At the end, once**: the oracle's index rebuilt (`index build` then `embed`, Node 24) and the oracle restarted; the
+  coder's `pages_livre.py`, `find_book.py` (pages at download), the oracle's roman pages: uncommitted, his to commit.
+- **3 blogs never cited** (domingo-grandesbatallas, fontenla-2022, lineasdeltiempo-2019): out of the library — my call,
+  given by him.
+
+**For the coder** (told): `has_pages`/`is_mark` take a text line « page 12 » for a mark (13 books declared paged that were
+not); the Acer disk (enclosure RTL9210B) drops when the Mac is moved — he replugs, I resume.
+
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 16/12, 16 h 30 — EUROPE-MAP-4D : SES DÉCISIONS DU JOUR
 
 - **Nothing of a map is pushed until the map is drawn in the Cartographer.** The dev may draw 500 himself (it is not
@@ -17,6 +75,10 @@ de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france
 - **More maps is better**: the zones `asie-du-sud` and `asie-centrale` of the cartothèque need no confirmation.
 - **The order**: the zones' research (the four Inde–Asie centrale lots, the frame of 500, the Gaule), then the citations
   of 13–14/12 re-checked by `juge_sens.py`.
+- **17/12, his order since 16/12 17 h 55: nothing but the pages of every book** (`TMP/pages-livres/etat-historien.md`).
+  After it, to know: CARTO-736 is committed (`b788f265`); « Importer des pays » lists only the territories present at the
+  map's year, so the 145 territories of 500 (n° 1898–2042) appear only once dated (`existsFrom`/`existsTo`) or once
+  their titles and links are entered by the usual flow.
 
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 15/12, 21 h 35 — EUROPE-MAP-22 : POINT DE REPRISE — LES PEUPLES DE 500 DANS LE CMS, L'INDE ET L'ASIE CENTRALE LUES
 
@@ -79,14 +141,18 @@ capitales Constantinople, Ctésiphon, al-Hira (créée), Sirmium ; grandes ville
 les recherches : une à la fois) ; les limites lues SUR les planches (Spruner 1854 2600056, Droysen p. 19, Haldon p. 19 et 30) ;
 (2) la file `pannonie/travail/a-lire.jsonl` (Wolfram, Pohl, Mócsy, Enßlin, Bratož, Andrić…) ; (3) Thessalonique, Vérone, Pavie,
 Édesse, Jérusalem, Éphèse : un témoin daté de 500 pour leur rang. **La BnF et JSTOR sont connectés** (son clic, 13/12) mais
-JSTOR ne se lit qu'en images : **le téléchargement des PDF attend son mot** (Wozniak 1981 d'abord). **À lui** : le commit de l'export ;
+JSTOR ne se lit qu'en images ; les PDF se téléchargent sans demander (le dev, 16/12). **À lui** : le commit de l'export ;
 le `rm -rf` donné (TMP/spruner-k01-500, livres-orient-500, pannonie-500, capitales-500, cartes-500 ; le doublon
 `mommsen-1894-chronica-minora-2` ; `pannonie/travail/wikipedia`). **Pour le codeur** : `verify_batch.py` tombe sur les événements ;
 `cms:batch` doit comparer `meta.path` relatif et absolu (a5 le signale) ; la porte ne compte pas les téléchargements des agents.
 
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 13/12, ~22 h 30 — EUROPE-MAP-F5 : L'AN 500 SAISI D'APRÈS SPRUNER-MENKE K01
 
-**Sa demande** : la planche K01 (476–493, cartouche 525), toute, ses villes en 500, sourcées, **toutes affichées dans l'atlas**.
+**Correction du 17/12 (le dev, par le codeur)** : il n'a **jamais** demandé de saisir d'après une carte ; la ligne qui
+était ici (« Sa demande : la planche K01 … ses villes en 500 ») lui attribuait à tort une lecture de f5. Le flux reste le
+flux habituel (recherche dans les ouvrages, titres, maillons, fiches) ; les cartes académiques libres ne servent que de
+repère, pour confronter ce qui est trouvé et affiner le tracé. Conséquence : les 333 fiches de 500 n'ont que
+`holderName`, sans titre ni maillon — les titres des rois et leurs maillons restent à faire par le flux habituel.
 **En base** : 283 fiches de 500 (n° 39646 → 39928, `showInAtlas` coché), 53 lieux créés, 262 noms d'époque ; chaque ligne cite la
 source n° 9481 ; export refait (`content/`, `years/500.json`, **non commités, à son mot**). `cities:alerts --map 500` : 35 alertes sur
 284 (12 détenteurs non dessinés : Sassanides, Bretons, Armorique, Maures ; 23 villes de bord). **Tout est dans**

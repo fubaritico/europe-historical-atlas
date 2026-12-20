@@ -2,23 +2,39 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-15 (18 h 42 → 21 h 32) et 16/12 (14 h 59 → 15 h 34) — europe-map-bf, codeur : le terrain et la côte cuits à la construction, les bandes des vassaux rendues
+### 2026-12-18 (8 h 04) → 2026-12-20 (15 h 06) — europe-map-cd, historien : l'oracle réindexé jusqu'au bout, le dépôt outillé
 
-Le dev à distance, puis présent pour un test, puis de nouveau à distance ; deux plages, la seconde de 35 min.
+Une seule plage continue (le journal la compte à 48 h 09, surveillance comprise) ; le dev présent par moments.
 
-- **Testé sur le site construit** : l'adresse `/atlas/<année>` et la fenêtre avec OK fonctionnent ; ces trois commits ne gagnent rien en vitesse (dit franchement quand il l'a demandé).
-- **`b121a713`** (ATLAS-598) : le terrain nu cuit une fois à la construction, une image de 645 Ko ; l'étape « texture » 8–60 s → 2 ms. **`50bc0cb9`** (ATLAS-430, part de l'atlas) : la côte tracée à la construction, 255 Ko, exacte, lue en 10 ms ; l'étape « scène » 2,6–4,8 s → 0,6–1,5 s ; le worker la trace sur le serveur de dev. Revus, mesurés ; **non poussés**.
-- **`51e5dd45`** (ATLAS-735, vu par lui à 20 h 29) : les bandes des vassaux perdues depuis les tuiles (groupées par couleur ; 241 pays pour 89 couleurs en 1100) rendues par suzerain affiché, et les tuiles proches jamais plus grossières que le niveau affiché ; vu revenu en 1100 ; `.baked/` recuit de 500 à 1400.
-- **Mes fautes** : retiré deux fichiers du site construit pour un essai sans le lui dire, au moment où il lançait son test (il a dû m'arrêter) ; d'abord accusé mon commit d'hier pour les bandes, avant de mesurer ; `--open false` lu par Vite comme une adresse (un onglet ouvert chez lui) ; deux `cd`.
+- **Outillage, sur ses ordres** : REPO-760 (la skill `/create-pr`, `/commit` et commitlint au numéro du ticket d'abord,
+  PR #2), REPO-761 (la preview Netlify des PR `feat/fix/perf/refactor/style`, PR #3), REPO-762 (ses instructions de revue
+  Copilot, PR #4) — fusionnées par lui ; `main` local rebasé dessus. ATLAS-759 : la branche renommée, ses trois commits
+  réduits à un, PR #5 ouverte ; les 7 remarques de Copilot relayées ; le point passé au codeur.
+- **Le programme d'apprentissage** déplacé dans son projet, `~/Desktop/WebstormProjects/remise-en-selle` (git, `5050fa5`).
+- **L'oracle** : l'`embed` surveillé toutes les dix minutes, relancé quatre fois (un Qdrant bloqué le 18 à 14 h 52, trois
+  chutes du disque Acer le 19 et le 20) ; **fini le 20/12 à 15 h 03**, 1 581 393 empreintes, Qdrant vert, 1 669 893 points.
+- **Vérifié en base** : les territoires de 500 au Moyen-Orient existent (n° 1918-1927, 2007), sans dates, titres, liens
+  ni villes.
+- **Mes fautes** : onze motifs de branche au lieu d'un (`*/*`) ; une branche posée sur `origin/main` par un `reset
+  --soft` qui a d'abord renversé l'index (rattrapé) ; `commitlint` laissé à l'ancien format après avoir changé les skills.
 
-### 2026-12-15 (10 h 17 → 21 h 32, une plage partagée avec le codeur bf) — europe-map-22, historien : le flux de correction mis à l'essai, les peuples de 500 dans le CMS, l'Inde et l'Asie centrale lues
+### 2026-12-18 (20 h 03) → 2026-12-20 (01 h 15), en deux plages (jusqu'à ~01 h 20 le 19, puis ~21 h 15 → 01 h 15) — codeur : un essai hors chantier, Paris vers 1200 en plan-relief dans Blender
 
-Le dev présent, puis à distance (« tu sais ce que tu as à faire »). Tout est sur **REPO-733** (créé ce jour, commentaires 1 à 7).
+Le dev à distance, sur son autre ordinateur ; l'oracle indexait pendant ce temps. Rien de branché à l'atlas, rien de
+commité : tout est dans `files/spikes/paris-1200/` (son `README.md` dit la méthode, son `NEXT.md` la reprise).
 
-- **REPO-733** : l'initiative du flux de recherche tracée — le problème, l'intention, chaque retour de Claude Desktop en commentaire ; six commits renommés `[REPO-733]` et poussés en force (le dev a levé puis remis les règles « main protected » et « Copilot PR Review »).
-- **Le flux de correction** (`bilan_base.py`, `chasse_zone.py`, questions par faiblesse) demandé à Claude Desktop, vérifié, commité (`758819d7`). **La première vraie passe de `chasse.py`** (G2-burgondes, 500) : 900 passages lus, 15 réponses pleines et datées ; Carpentras lu à l'envers (Hartmann, « seitdem ») — **burgonde en 500**. Ses choix dans `rapport.html` appliqués (`arbitrages.json`), rien encore saisi pour la Gaule.
-- **Dans le CMS** : **146 territoires des peuples de 500** (n° 1898-2042, vérifiés) et 24 cartes en sources « Carte » ; export commité **`d0bcd26c`** (non poussé). **Quatre lots lus** (Inde du Nord, Inde du Sud et Ceylan, Asie centrale, Nubie-Arabie), 213 citations retrouvées mot pour mot ; 9 ouvrages et la planche III.D.1 de Schwartzberg rangés ; deux zones d'Asie ajoutées à la cartothèque.
-- **CARTO-736** (dicté par le dev, À faire) : importer au choix, dans le Cartographe, les pays contribués dans le CMS.
-- **Mes fautes** : une demande à Claude Desktop toute négative, sans ce qui marchait ; un prix en dollars avancé comme une limite (abonnement Max) ; une seule carte citée pour douter de l'Inde, sans vérifier 1100-1400 ; l'image du ciel d'abord comprise à l'envers ; un `cd`.
+- **Blender 5.3.1 piloté en ligne de commande**, sans connecteur (le connecteur officiel de Blender Lab existe, non
+  installé). Dix passes, chacune regardée par le dev ; les images lui partent par son Google Drive (l'application Mail
+  ne répond pas à l'automatisation sans un clic à l'écran).
+- **L'implantation refaite sur sa carte « Paris 1300 »** (*L'Histoire*, sous droit d'auteur, gardée hors de git), lue
+  dans ses pixels à son échelle : la Seine et ses trois îles, l'enceinte de Philippe Auguste (2,9 km et 2,7 km, jusqu'à
+  l'eau), la densité des maisons, les grandes rues.
+- **La scène, passe 10** : Notre-Dame gothique, le Louvre et sa douve, le Palais, les deux ponts de 1200 et leurs
+  Châtelets, six abbayes, 5 700 maisons en rangées, 135 bateaux et leurs pontons aux ports nommés par ses plans,
+  5 800 arbres travaillés, la crasse au pied des murs ; palette et textures d'après ses photographies de plans-reliefs.
+- **Mes fautes** : une première implantation sur une gravure tournée du mauvais sens ; des réponses d'histoire données de
+  mémoire au lieu de lire ses plans (il l'a repris deux fois) ; deux `cd` ; deux rendus lancés ensemble (la carte
+  graphique à court de mémoire) ; le script modifié pendant une série de rendus ; mon dossier temporaire de session
+  utilisé au lieu de `TMP/` sur le disque Acer.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.

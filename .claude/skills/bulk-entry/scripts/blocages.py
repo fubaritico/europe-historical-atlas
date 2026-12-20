@@ -42,6 +42,10 @@ CHECKS = {
     "limit_without_witness": "limite sans aucune citation",
     "juge_sans_verdict": "le juge n'a pas rendu de verdict",
     "finding_without_witness": "trouvaille sans aucune citation",
+    "subject_not_named": "aucune citation ne nomme le lieu",
+    "identification_du_chercheur": "c'est le rapport, pas la citation, qui identifie le lieu",
+    "existence_contredite": "une citation dit que le lieu a disparu",
+    "existence_non_suivie": "le lieu n'est plus attesté depuis longtemps",
 }
 # The places audit_lot.py and juge_sens.py give a people's, a limit's or a finding's error (audit_lot.people_place,
 # limit_place, finding_place):

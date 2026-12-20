@@ -229,7 +229,8 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
 - **The coast is the land mask's own, and a colour stops on it** (2026-11-12, CORE-421, review ARCH-002): the Cartographer traces
   the coast on the mask's full grid (5 120, `loaders/vectorLayers.ts`) and makes its sea image (`loaders/backdropSource.seaOnly`) in
   the page, at the opening — about 2 s for the trace, and one coverage read per backdrop pixel for the sea, not measured. **Remedy**:
-  both in the compute worker, beside the bake, as the atlas's coast goes to the build. **Severity: à savoir.**
+  both in the compute worker, beside the bake, as the atlas's coast goes to the build — CARTO-749 (the atlas's since 15/12,
+  ATLAS-430). **Severity: à savoir.**
 - **Left open by the review of 2026-11-13** (my decision, all low): (1) **the view is written twice when a map changes**
   — at every change by `state/keepView.ts`, and once more by `changeMap`'s `carryView`; redundant, harmless. (2) **Each
   keystroke in a list's filter rewrites the whole kept state**, the cities shown included (`state/keepListView.ts`) —
@@ -245,8 +246,9 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   name alone; in the Cartographer it keeps the tool's blue outline, as every outline does. **Left as it is**: the rail's
   swatch offers a colour or « automatic » only (`ui/utils/colourOrAutomatic` refuses a `'none'` there), and « automatic »
   pressed in it on a polity with no colour changes nothing (`recolouring`); the list shows the struck swatch.
-  **An overlap with a polity with no colour is not hatched** (`core/data/overlapHatches`) — the dev wants to try
-  stripes of the other polity over bare ground for Karelia (CORE-486). **Severity: à savoir.**
+  **An overlap with a polity with no colour lays an empty stripe since 2026-12-17** (CORE-486, one rule for both
+  applications, `core/data/overlapHatches.stripeInks`): the other polity's stripes over the bare ground; a piece of
+  uncoloured polities alone is not hatched. **Severity: à savoir.**
 - **The sign-in (CARTO-535) leaves five points open, by my decision after its review of 2026-11-25** (the dev: « tu es
   libre »): (1) **the account gate is the page's only** — the dev server's write routes (`/__years`) take any request
   from this machine, signed in or not; harmless while the Cartographer runs on the dev's machine alone — since
