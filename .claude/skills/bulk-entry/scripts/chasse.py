@@ -48,6 +48,9 @@ itself, the district a lead; existence not attested -> the existence; a homage o
 chain -> a note on that link when the climb reaches it (the link in fact); a top outside the frame or an isolated
 place -> a second, independent work. The base reaches the strategist (on each place's card), never the reader. A lot of
 correction is not hunted without the year's frame (resultats/cadre.tsv).
+A lot may carry territories beside its places (REPO-764, {"territories": [{territory, titleId, qid, holder,
+expectedMacroQid}]}): each asks its link above at once, with no town, and the report lists them under « territories »
+in the districts' schema — their chain checked by audit_lot.py and judged by juge_sens.py as a district's.
 Questions from outside (chasse_zone.py: an incoherence between lots) arrive in travail/chasse/<lot>/questions-externes.json
 and are opened at the next start, once each; a finished hunt opens again for them.
 The cost is measured on every call (calls, seconds, tokens and dollars when claude -p gives them), by round and by
@@ -250,6 +253,9 @@ class Hunt(object):
                   "souverains": {}, "n": 0, "annotations": {}, "marque_pages": [], "contradictions": []}
         self.s["cout"] = {}
         self.s["externes"] = []
+        self.s["territoires"] = {}
+        for t in self.lot_data.get("territories") or []:
+            self.add_territory(t)
         for p in self.lot_data["places"]:
             holder_q = "territoire" if mode == "territoire" else "detenteur"
             b = p.get("base") if self.correction else None
@@ -336,6 +342,12 @@ class Hunt(object):
             subject = it.get("sujet") or it.get("lieu")
             if place is None and qtype != "lien":
                 self.journal("Question extérieure sans lieu du lot, gardée en note : %s" % json.dumps(it, ensure_ascii=False)[:300])
+            elif place is None:
+                # A link of no town of the lot is a territory's (REPO-764): kept with its title for the report.
+                title = re.fullmatch(r"titre-(\d+)", str(it.get("id") or ""))
+                self.add_territory({"territory": subject, "titleId": int(title.group(1)) if title else None},
+                                   note="contrôle entre les lots : %s" % (it.get("note") or "")[:300], terms=it.get("termes") or [])
+                n += 1
             else:
                 self.add_question(qtype, subject, place=place, level=1 if qtype == "lien" else 0,
                                   note="contrôle entre les lots : %s" % (it.get("note") or "")[:300], terms=it.get("termes") or [])
@@ -351,7 +363,7 @@ class Hunt(object):
     def _upgrade_state(self):
         """A state written before the reader's gestures (notes, bookmarks, contradictions) gets their empty places."""
         for key, empty in (("annotations", {}), ("marque_pages", []), ("contradictions", []), ("souverains", {}),
-                           ("cout", {}), ("externes", [])):
+                           ("cout", {}), ("externes", []), ("territoires", {})):
             self.s.setdefault(key, empty)
 
     def save(self):
@@ -422,6 +434,29 @@ class Hunt(object):
 
     def open_questions(self):
         return [q for q in self.s["questions"].values() if q["etat"] == "ouverte"]
+
+    def add_territory(self, t, note=None, terms=None):
+        """A territory to climb from, with no town (REPO-764): its link above asked at once, its title kept for the report.
+
+        Args:
+            t (dict): the lot's entry — 'territory' (its name), 'titleId' (the base's title, to find its sheet), 'qid',
+                'holder', 'expectedMacroQid', 'expectedMacroPolity', 'note'.
+            note (str | None): the question's note; the entry's own by default.
+            terms (list[str] | None): leads to search; the holder's name by default.
+
+        Returns:
+            str | None: the question's id; None for an entry with no name.
+        """
+        name = (t.get("territory") or t.get("name") or "").strip()
+        if not name:
+            self.journal("Territoire du lot sans nom, ignoré : %s" % json.dumps(t, ensure_ascii=False)[:300])
+            return None
+        self.s["territoires"].setdefault(fold(name), {
+            "territory": name, "titleId": t.get("titleId"), "qid": t.get("qid"), "holder": t.get("holder"),
+            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")})
+        frame = {"expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")}
+        return self.add_question("lien", name, t.get("qid"), place=frame, level=1, note=note or t.get("note"),
+                                 terms=terms if terms is not None else [x for x in (t.get("holder"),) if x])
 
     # ---------------------------------------------------------------------------------------------- clues
 
@@ -1355,7 +1390,7 @@ class Hunt(object):
         """The report in the researchers' schema, from the accepted answers only.
 
         Returns:
-            dict: {lot, year, methode, districts, towns, worksFound, notFound}.
+            dict: {lot, year, methode, districts, towns, territories (REPO-764), worksFound, notFound}.
         """
         qs, districts, towns = self.s["questions"], collections.OrderedDict(), []
         for p in self.lot_data["places"]:
@@ -1411,11 +1446,35 @@ class Hunt(object):
                         works.setdefault(pp.work, "lu par la chasse pour « %s » : %s" % (q["type"], why))
             town["checkedWorks"] = [{"work": w, "why": why} for w, why in works.items()]
             towns.append(town)
+        territories = self.territories_of_report()
         not_found = [{"question": q["texte"], "lieu": q["lieu"], "etat": q["etat"], "echelons": q["echelons"], "note": q["note"]}
                      for q in qs.values() if q["etat"] != "resolue"]
         return {"lot": self.lot, "year": self.year, "methode": "chasse.py, %d tours" % self.s["tour"],
-                "districts": list(districts.values()), "towns": towns,
+                "districts": list(districts.values()), "towns": towns, "territories": territories,
                 "worksFound": sorted({a["oeuvre"] for a in self.s["reponses"].values()}), "notFound": not_found}
+
+    def territories_of_report(self):
+        """The lot's territories whose link above was read (REPO-764): each with its chain up to the frame's polity,
+        in the districts' schema, so the audit and the judge read it as they read a district.
+
+        Returns:
+            list[dict]: {territory, titleId, qid, holder, chain, topPolityQid, date, expectedMacroQid, expectedMacroPolity,
+            fragile}; a territory whose question is still open is left to notFound.
+        """
+        out = []
+        for key, t in self.s.get("territoires", {}).items():
+            q = next((q for q in self.s["questions"].values() if q["type"] == "lien" and fold(q["sujet"]) == key
+                      and q["etat"] == "resolue" and self._answers(q)), None)
+            if q is None:
+                continue
+            a = self._answers(q)[0]
+            links, top = self.chain_of(a, t["territory"])
+            out.append({"territory": t["territory"], "titleId": t.get("titleId"),
+                        "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
+                        "chain": links, "topPolityQid": top, "date": a.get("date_lue"),
+                        "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity"),
+                        "fragile": bool(q.get("fragile"))})
+        return out
 
     def _checked_qid(self, qid, name):
         """A QID a model proposed, kept only when Wikidata gives it this name (never trusted on its word)."""
@@ -1495,6 +1554,10 @@ class Hunt(object):
                         self._confirm_if_unexpected(root, a, a.get("sommet") or "?")
                 else:
                     self.journal("Enclave sans réponse à confirmer : %s : %s" % (place, e.get("detail", "")[:300]))
+            elif check in ("missing_macro_frame", "unverified_enclave") and fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip()) in self.s.get("territoires", {}):
+                # A territory with no frame, or a top outside it (REPO-764): the audit asks two independent works.
+                name = self.s["territoires"][fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip())]["territory"]
+                self.add_question("second_temoin", name, place=None, level=1, note="audit : %s" % e.get("detail", "")[:200])
             elif check == "calendar_conflict":
                 for part in place.split(" / "):
                     s = re.sub(r"\s*\[.*$", "", part).strip()

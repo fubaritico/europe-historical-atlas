@@ -32,7 +32,7 @@ CHECKS = {
     "wikipedia_only_holder": "détenteur sur une encyclopédie seule",
     "missing_top_polity": "chaîne sans souverain",
     "incomplete_chain": "chaîne incomplète",
-    "empty_chain": "district sans chaîne",
+    "empty_chain": "district ou territoire sans chaîne",
     "weak_chain_source": "maillon de chaîne sur une source faible",
     "missing_macro_frame": "pouvoir attendu du cadre manquant",
     "unknown_district_ref": "district inconnu du rapport",
@@ -71,7 +71,21 @@ def names_in(place):
     return out
 
 
-def towns_of_error(error, towns):
+def territories_of_error(error, territories):
+    """The territories of a report an error names (REPO-764), by the names its place carries (names_in, exact).
+
+    Args:
+        error (dict): {'place', 'check', 'detail'} of audit_lot.py or juge_sens.py.
+        territories (list[dict]): the report's territories ({'territory'}).
+
+    Returns:
+        list[str]: the territories it names, in the report's order.
+    """
+    names = names_in(error.get("place"))
+    return [t.get("territory") for t in territories if t.get("territory") in names]
+
+
+def towns_of_error(error, towns, territories=None):
     """The towns of a report an error concerns: the towns it names, and the towns of every district it names.
 
     Args:
@@ -82,10 +96,12 @@ def towns_of_error(error, towns):
         list[str]: town names; every town of the report when the error names none of them nor of their districts
         (an error that cannot be placed holds back the whole report, never nothing); none for an error that names
         only peoples or limits (« peuple Gupta », « limite Huns et royaumes indiens »): a people or a limit of a year
-        before feudalism is a claim of its own, and its error never holds back the report's towns.
+        before feudalism is a claim of its own, and its error never holds back the report's towns; none either for an
+        error that names only territories of the report (REPO-764): its links are held back, never its towns.
     """
     every = names_in(error.get("place"))
-    names = [n for n in every if not n.startswith(NOT_A_TOWN)]
+    known = {t.get("territory") for t in territories or []}
+    names = [n for n in every if not n.startswith(NOT_A_TOWN) and n not in known]
     if every and not names:
         return []
     hit = []
@@ -107,12 +123,13 @@ def blockers(report, audit, judgment):
         dict: {town name: [{'source': 'audit' | 'juge', 'check', 'label', 'place', 'detail'}]}; empty when both passed.
     """
     towns = report.get("towns") or []
+    territories = report.get("territories") or []
     out = {}
     for source, res in (("audit", audit), ("juge", judgment)):
         if not res or res.get("status") == "PASS":
             continue
         for e in res.get("errors") or []:
-            for name in towns_of_error(e, towns):
+            for name in towns_of_error(e, towns, territories):
                 out.setdefault(name, []).append({"source": source, "check": e.get("check"),
                                                  "label": CHECKS.get(e.get("check"), e.get("check")),
                                                  "place": e.get("place"), "detail": (e.get("detail") or "")[:600]})

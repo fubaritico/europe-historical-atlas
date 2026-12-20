@@ -250,5 +250,59 @@ class NothingChecked(unittest.TestCase):
             self.assertEqual(checks(path), ['nothing_checked'])
 
 
+
+def territory_report(tmp, top='Q173065', macro='Q173065', works=('Bisson',), kind='scholarly', status='sovereign', quote=None):
+    """Write a source file and a report of one territory with no town (REPO-764); return the report's path."""
+    src = os.path.join(tmp, 'src.txt')
+    with open(src, 'w', encoding='utf-8') as f:
+        f.write('Ermengol was count of Urgell and %s in the year 1100.' % QUOTE)
+    chain = [{'rank': 'tenure', 'lord': 'comté d\'Urgell', 'holdsOf': 'King of Aragon', 'status': 'vassal',
+              'witness': {'kind': kind, 'file': src, 'quote': quote or QUOTE, 'work': works[0]}}]
+    chain.append({'rank': 'souverain', 'lord': 'King of Aragon', 'status': status,
+                  'witness': {'kind': kind, 'file': src, 'quote': QUOTE, 'work': works[-1]}})
+    territory = {'territory': 'comté d\'Urgell', 'titleId': 12, 'chain': chain, 'topPolityQid': top, 'expectedMacroQid': macro}
+    path = os.path.join(tmp, 'r.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump({'lot': 'L', 'districts': [], 'towns': [], 'territories': [territory]}, f)
+    return path
+
+
+class Territories(unittest.TestCase):
+    """A territory with no town is checked as a district and its towns are (REPO-764)."""
+
+    def test_a_territory_whose_chain_holds_passes_and_is_counted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = audit_lot.audit_report(territory_report(tmp))
+            self.assertEqual([result['status'], result['checkedCount']], ['PASS', 1])
+
+    def test_a_quotation_not_in_its_file_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('quote_mismatch', checks(territory_report(tmp, quote='Nothing of this is in the book at all.')))
+
+    def test_an_encyclopaedia_alone_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('weak_chain_source', checks(territory_report(tmp, kind='encyclopaedia')))
+
+    def test_a_top_outside_the_frame_needs_two_works(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(checks(territory_report(tmp, top='Q999')), ['unverified_enclave'])
+            self.assertEqual(checks(territory_report(tmp, top='Q999', works=('Bisson', 'Sabaté'))), [])
+
+    def test_a_territory_with_no_frame_needs_two_works(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(checks(territory_report(tmp, macro=None)), ['missing_macro_frame'])
+            self.assertEqual(checks(territory_report(tmp, macro=None, works=('Bisson', 'Sabaté'))), [])
+
+    def test_a_closed_chain_needs_its_top_polity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIn('missing_top_polity', checks(territory_report(tmp, top=None)))
+
+    def test_an_empty_chain_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, 'r.json')
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump({'lot': 'L', 'territories': [{'territory': 'X', 'chain': []}]}, f)
+            self.assertEqual(checks(path), ['empty_chain'])
+
 if __name__ == '__main__':
     unittest.main()
