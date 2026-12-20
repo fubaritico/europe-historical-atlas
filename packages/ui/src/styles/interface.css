@@ -761,7 +761,9 @@
   width: 100vw;
   transform: translateY(calc(100% + var(--atlas-interface-bottom-off)));
   transition: transform var(--atlas-timeline-slide) ease-out;
-  pointer-events: auto;
+  /* The window's width, its margins transparent: the pointer goes through them to the map, and only the frame takes it
+     back (Copilot's review of PR #8). */
+  pointer-events: none;
 }
 
 .atlas-timeline[data-open='true'] .atlas-timeline__box {
@@ -781,6 +783,8 @@
 /* The frame, « Carrés aux angles » (`Frame`): its body a few pixels off its rule, the inner rule inside. */
 .atlas-timeline__box > .fr {
   --fr-body-padding: 0;
+
+  pointer-events: auto;
 
   /* 16 px off each side, or as much as leaves it 1840 px wide — rounded down to a whole pixel, so it never starts on a
      half one. */
