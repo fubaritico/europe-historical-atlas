@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -335,6 +335,30 @@ describe('TimelineCursor', () => {
       // The first moves to 1220: 1200 asked — the only ask.
       await move(720, 'TouchA')
       expect(onChoose.mock.calls).toEqual([[1200]])
+    })
+
+    // Copilot's review of PR #8: the window left during a drag, its release goes elsewhere — the next press still drags.
+    it('ends a drag when the window is left, so the next press drags again', async () => {
+      const { onChoose, line, press } = setup(1100)
+      await press(600, '[TouchA>]')
+      act(() => {
+        window.dispatchEvent(new Event('blur'))
+      })
+      const marked = line.hasAttribute('data-dragging')
+      await press(720, '[TouchB>]')
+      expect([marked, onChoose.mock.calls]).toEqual([false, [[1200]]])
+    })
+
+    // Copilot's review of PR #11: the window left, the capture is let go too — the map's moves never come here again.
+    it('lets the pointer’s capture go when the window is left during a drag', async () => {
+      const { slider, press } = setup(1100)
+      vi.spyOn(slider, 'hasPointerCapture').mockReturnValue(true)
+      const release = vi.spyOn(slider, 'releasePointerCapture').mockImplementation(() => undefined)
+      await press(600, '[TouchA>]')
+      act(() => {
+        window.dispatchEvent(new Event('blur'))
+      })
+      expect(release).toHaveBeenCalledTimes(1)
     })
 
     // The map asked fails while the pointer is still held: let go, the cursor is on the map still shown.

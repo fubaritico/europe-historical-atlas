@@ -55,6 +55,7 @@ export default tseslint.config(
             useCenturyList: 'state',
             useCenturyView: 'derived',
             useCursorDrag: 'state',
+            useEndOnBlur: 'effect',
             useSiteMenu: 'state',
             useLocale: 'context',
             useLocaleStore: 'context',

@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-import { mapYearAt } from '@europe-historical-atlas/core/data/mapOfDate'
 import { fractionOfYear } from '@europe-historical-atlas/core/time/timelineScale'
 
+import { endCursorDrag } from '../utils/endCursorDrag'
 import { followPointer } from '../utils/followPointer'
 import { markDragging } from '../utils/markDragging'
 import { placeCursor } from '../utils/placeCursor'
+
+import { useEndOnBlur } from './useEndOnBlur'
 
 import type { CursorDragState } from '../utils/followPointer'
 import type { TimelineSpan } from '@europe-historical-atlas/core/time/timelineScale'
@@ -104,20 +106,19 @@ export function useCursorDrag({
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current.pointer = event.pointerId
   }
+  // Released or the window left: the capture let go on both paths, or the map's moves would still come here (PR #11).
+  const end = (): void => {
+    const { pointer } = drag.current
+    if (pointer !== null && track.current?.hasPointerCapture(pointer) === true)
+      track.current.releasePointerCapture(pointer)
+    setRest(endCursorDrag({ drag: drag.current, mapYears, year, span, line: line.current }))
+  }
   const onPointerUp = (event: PointerEvent<HTMLElement>): void => {
-    if (drag.current.pointer !== event.pointerId) return
-    drag.current.pointer = null
-    markDragging(line.current, false)
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    // A date that does not show the map named — before the first map (`mapOfDate`: the dev's call), or on a map that
-    // failed during the drag — gives the cursor back to that map (Copilot's review of PR #5).
-    const shows = mapYearAt(drag.current.date, mapYears)
-    if (shows !== year) placeCursor(line.current, fractionOfYear(span, year))
-    setRest(shows === year ? { date: drag.current.date, year } : null)
+    if (drag.current.pointer === event.pointerId) end()
   }
 
   // Effects
+  useEndOnBlur(() => drag.current.pointer !== null, end)
   useLayoutEffect(() => {
     if (drag.current.pointer === null) placeCursor(line.current, fractionOfYear(span, shownDate))
   }, [line, span, shownDate])
