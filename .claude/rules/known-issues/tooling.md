@@ -220,8 +220,16 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   script. **Remedy**: read `links` (each link's witnesses and chain) in `audit_lot.py`. **Severity: gênant** (a PASS that verified nothing).
   **Since 2026-12-16 (REPO-733) a report in which nothing was checked is REJECT `nothing_checked`**, naming the lists it did not
   read — no more PASS on 0 — and `peoples` and `limits` are read (the lots of India 500 had passed on 0). Still unread, so
-  refused: `links` (1200), `findings` of the book readers (500 `noms-peuples`, on which `peuples.tsv` rests — the historian
-  asks for it), and the formats of 1100 before 2026-11-23. **Severity now: à savoir** (a refusal that says why, never a false PASS).
+  refused: `links` (1200) and the formats of 1100 before 2026-11-23. The book readers' `findings` (500 `noms-peuples`, on
+  which `peuples.tsv` rests) are read since the same evening, their format now written in `agents/book-reader.md`. **Severity now: à savoir** (a refusal that says why, never a false PASS).
 
 - **`build_saisie.py` failed on a town new to the year** (2026-12-13, closed the same night): `lot['sheet']` with no sheet ;
   now `lot.get('sheet')` (f5), and a5 added the lookup by QID and year.
+
+- **archive.org's page numbers can be wrong by one through a whole book** (2026-12-16, `pages_livre.py`): Thakur 1967's
+  leaf printed « WARS AND CONQUESTS 117 » is 118 in its `_page_numbers.json`, Raychaudhuri 1953's too. The tool checks
+  archive.org against the numbers printed on each leaf and shifts the book when the pages say so (ten votes and twice the
+  confirmations); a book whose heads the OCR did not read (Krishna Rao 1936: 23 of 328 leaves) keeps « sans numéro ».
+  **Remedy for the latter**: read the number on the page image. **The oracle reads the roman and unnumbered marks since
+  the same day** (`oracle/src/archive/pages.ts`, uncommitted in its own repository): restart it and rebuild the index once
+  every book is paged. **Severity: à savoir.**

@@ -76,7 +76,7 @@ Backlog (a view removed comes back by the « + »).
 | --- | --- | --- | --- |
 | **Backlog** | Backlog page | a shaped ticket, validated as written, unordered. **A new ticket is born here**, except his dictated feature | the dev, once I shaped it — never me alone |
 | **À faire** | board | what he decided to do, **in his order** | the dev |
-| **En cours** | board | what we are working on — several subjects in parallel, no cap. **The ten epics live here** | me when I start, and the dev |
+| **En cours** | board | what we are working on — several subjects in parallel, no cap. **An epic only while one of its tickets is worked on**; otherwise it waits in Backlog (the dev, 2026-12-17: the idle epics on the board are « une pollution de tickets ») | me when I start, and the dev |
 | **À valider par le développeur** | board | waiting on his gesture: a look, or a decision | me, the moment the ball is his |
 | **Fait** | board | acceptance criteria **and** DoD met; the board hides what is done for more than two weeks | me — see « I test, he does not validate » |
 

@@ -6,74 +6,41 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**▶ L'HISTORIEN (22), 15/12 21 h 35 — les peuples de 500 dans le CMS** (146 territoires, export `d0bcd26c` non poussé ; REPO-733) : son point de reprise est `next-historian.md`, section du haut. **CARTO-736** (À faire, au codeur) : importer au choix les pays du CMS dans le Cartographe.
+**▶ LE CODEUR, 20/12 à 01 h 15** — session passée sur un essai hors chantier : Paris vers 1200 en plan-relief dans
+Blender, `files/spikes/paris-1200/` (non commité ; la carte sous droit d'auteur et les rendus y sont hors de git).
+**Reprise : son `NEXT.md`** — le Louvre à réorienter d'après les plans du dev (`~/Desktop/plans reliefs/lot2/`), la
+texture du sol, le relief à vérifier, les forêts au loin. Le dev n'a pas décidé d'en faire un chantier, et l'essai n'a
+pas de ticket. Tout ce qui suit est toujours vrai : rien du code de l'atlas n'a été touché depuis le 18/12 à 19 h 58.
 
-**▶ L'HISTORIEN (f5), 15/12 ~10 h — le flux de recherche est refait** (`af54b8db` : `chasse.py`, `juge_sens.py`, `/find-sources` réécrit, non poussé) ; à la reprise, lire d'abord le `README.md` à la racine de `.claude/skills/` (la nature des mises à jour), puis `next-historian.md`, section du haut. L'export de 500 (`0ea6bd27`) est poussé. Ses trois dettes d'outils sont faites (`cfa5ac14`).
+**▶ LE CODEUR, 18/12 à 19 h 58 — où on en est** (le dev a clos la session, à bout ; sa référence d'exigence est
+l'image gardée en mémoire, `exigence-2026-12-18.png` : la frise et la liste des siècles telles qu'il les a validées).
 
-**▶ LE CODEUR (europe-map-bf), 16/12 à 16 h 15 — le chantier des performances, où il s'est arrêté.** Le dev passe du
-remote au présent et retour : quand il dit « remote », semi-autonomie, retours courts, je décide et je continue.
-**Non poussés, sa règle : rien ne part avant qu'il l'ait vu sur le site construit** (`pnpm preview:site`, ou `site-dist/`
-servi sur 8888 / 8889, à jour des commits du jour) : `32437860` (« Générer la texture »), `e8920951` et `405f71e2`
-(l'adresse `/atlas/<année>`), `b121a713` (le terrain nu cuit à la construction, ATLAS-598 : texture 8–60 s → 2 ms),
-`50bc0cb9` (la côte tracée à la construction, ATLAS-430 : scène 2,6–4,8 s → 0,6–1,5 s), `51e5dd45` (**ATLAS-735**, les
-bandes des vassaux rendues — « À valider par le développeur » ; vu en 1100, pas encore la Russie de 1200). La carte prête
-en 4,6–7 s sur une machine chargée. **À lui** : confirmer le `console.warn` quand un fichier de démarrage ne vient pas ;
-`/atlas/` sans année ouvre 500 — _« ça me gêne pas pour l'instant »_, à reposer quand 500 sera publiée. **La suite, dans
-l'ordre proposé** : le Cartographe sur le même fichier de côte (fin d'ATLAS-430 : `inflatedBody` dans core, injecté ;
-`COASTLINE_TRACE_WIDTH` pris de `maskCoastGrid`), le premier rendu (~1,5 s, non analysé : l'envoi au GPU de la texture
-de 13,4 Mpx et du relief), le relief `.bin` non compressé (ATLAS-411). **Au tableau** : CARTO-736 (importer des pays du
-CMS dans le Cartographe, dicté par lui, À faire). **Le partage** : ATLAS-734. **Sa règle** : on finit le travail sans
-revenir pour des détails, et **‹échap› arrête tout** — je ne reprends jamais après. **Toujours à lui** : REPO-731 ;
-CMS-711, REPO-713, ARCH-003 de CARTO-730, `stash@{0}`, EHA-704 ; `!rm -rf packages/atlas/public/trial` ; l'index de la
-mémoire à ranger. **Audit des instructions dû depuis le 16/12** (`/doctor prompt-audit`). Mon serveur du site construit
-tourne sur 8889 (le 8888 est le sien).
+- **L'arbre du dev est sur la branche du labo** `feat/atlas-759-essai-la-carte-recadree-sur-les-deux-captures-du-dev-et-le-cache-de-tuiles-des-cartes-voisines`
+  (PR #5), sur son ordre — pas `main`. L'historien en est prévenu. Le dire en revenant sur `main`.
+- **La branche, un commit par sujet, poussée** (`--force-with-lease`) : `465880c3` le recadrage et ATLAS-640/641 ;
+  `20cc5d70` la frise (cadre « Carrés aux angles », cachée au départ et sa glissade, calage au pixel, stories) ;
+  `8d3d09cd` le sélecteur des siècles (capsule 36 px, chevrons, « ᵉ », liste centrée sur l'écran, focus). Cherry-pick
+  sur `main` : la frise seule passe, le sélecteur seulement après elle (vérifié par patch, pas compilé).
+- **Sa règle du 18/12 : il regarde en dev avant que je pousse** ; et tout se vérifie à l'œil et à la mesure dans son
+  atlas avant de le lui dire (pixels entiers, encre centrée), jamais de mémoire.
+- **Non fait** : `/review` sur les deux derniers commits (il l'a écartée) ; les raccords du panneau avec la capsule ne
+  lui plaisent pas — il compte faire les maquettes lui-même.
+- **Ses deux réponses attendues** n'ont plus d'objet : « Entrelacs » garde son nom, la boîte de la frise porte
+  « Carrés aux angles ».
+- **Reste à 759** : la coupe du relief faite par la chaîne depuis une config versionnée des coins (le script
+  `files/spikes/crop-frame/` reste un essai à la main) ; la mesure 1100 → 1400 → 1100 sur `main` et la branche, machine au
+  calme (l'oracle réindexe encore). La frise entière : ATLAS-358 (lié).
+- **ATLAS-759 est en « Fait » sur le tableau** alors que son travail continue : relevé au dev, statut à lui.
+- **Sur `main`, non poussé** : CORE-486 (`f82246f3`) ; la donnée de 1100 (les Caréliens) reste à lui.
+- **Dans l'arbre, pas à moi** : `packages/site/src/root.tsx` (une balise `<title>`), les fichiers de l'historien et de session.
+- **Toujours vrais d'avant** : ATLAS-643 (sa décision attendue), les 11 tickets passés en « Fait » et 7 épiques au Backlog
+  sans son ordre le 17/12 (à revoir avec lui), CARTO-749, l'épique CORE-738, le chantier des performances — le détail
+  est dans `archive/next-history.md` et sur le tableau.
 
-**Le 11/12 à ~20 h 30, cette session a pris le rôle d'historien (europe-map-33)** à sa demande : **les marches de l'ouest du Saint-Empire 1400 sont lues (5 lots audités PASS) et corrigées dans le CMS à 22 h 55** ; son point de reprise est **`.claude/next-historian.md`, section du haut** ; f5 tient le reste de la revue (est, nord, Italie, Frise, Gênes). **Pour le codeur** : l'engrenage de {Images} est un tracé vectoriel `ui/icons/gear.svg` (il le refera sous Illustrator, le fichier se remplace tel quel) ; la skill `/create-icon` range la méthode ; **le script `saisie_liens.py` de f5 liait un titre de roi à l'Empire pour Vénissieux : une garde est dans la copie de 33** ; `rattrapage.py` `title_for()` (le titre le plus récent d'une personne, sans le territoire) reste à corriger.
-**Des historiens (11/12, 1 h 55)** : l'Europe 1400 se dessine sur UNE planche (Poole 7, `europe-map-33`) ; l'Ibérie de f5 : 975 lieux d'accord sur 1 035, 0 désaccord, les 74 lieux sans détenteur ou sans État saisis ; **la France 1400 saisie** (contour v4 et cadre de f5, 774 lieux sur 780 sous la France) ; **la suite décidée par le dev : les cas fragiles de la France, puis la revue du Saint-Empire 1400** (frontières d'abord) — tout est dans `next-historian.md`. **L'export du 11/12 est commité et poussé** (`98d33e8d`, poussé le 13/12 par le codeur à son mot). **Le 11/12 à 20 h, f5 a fait trois passes de la revue du Saint-Empire 1400** (106 fiches remises sur leur titre, ~75 liens de titres, sous l'Empire 3 732 → 4 170) : son point de reprise est `next-historian.md`. **CMS-701 fait par f5 en codeur** (`2d96b8d6`, poussé le 13/12 : une source peut être une carte ; migration appliquée). **Pour le codeur** : `rattrapage.py` `title_for()` prend le dernier titre d'une personne sans regarder le territoire.
-
-**Des historiens (13/12, 16 h 50, f5)** : la cartothèque rerangée (`<siècle>/<pays>/`) et chaque carte une source « Carte » ; `citation` écrite sur toutes les sources (CMS-711) ; Bourges en 500 saisi ; l'export refait (**`content/` non commité**, `years/500.json` nouveau) ; la carte `500-test` renommée `500` et dans `years/index.json` ; la revue du Saint-Empire 1400 enfin exportée. **Pour le codeur** : la recherche avant création d'une source par `meta.path`, à défaut `url` (sinon doublons) ; plus `audit_lot.py` (rapports `links`), la nature « tribut »/« gage », les doublons de titres 2662/2742, 2665/2745. La suite de f5 : les recherches de l'an 500 — `next-historian.md`.
+**Le programme d'apprentissage du dev** : REPO-750, `files/apprentissage/LISEZ-MOI.md`.
 
 **L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
 plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
-
-**⛔ ARRÊT, SA DÉCISION DU 10/12 À 1 H 50 — À LIRE AVANT TOUT** : _"you can stop anyway, all the data is wrong — all of
-it, or half, or three quarters, I don't know; a proportion such that it is no use anyway"_. **L'épique Sources est
-arrêtée** : rien de plus sur ATLAS-678 tant qu'il ne le dit pas. **La prochaine session de cette instance prend le
-rôle de l'historien** (« commence une session en tant qu'historien ») : _"I will need at least two historians to
-recover the data — I don't know yet"_. **Je ne sais pas ce qui est faux ni comment il l'a vu : l'historien
-(europe-map-f5) l'expliquera à la reprise** — lui demander d'abord, ne rien supposer, ne rien corriger avant. Lire
-aussi `next-historian.md`. Ce qui suit est l'état du code au moment de l'arrêt.
-
-**▶ LE CODEUR S'EST ARRÊTÉ ICI (10/12, 1 h 45)** — **l'épique Sources (ATLAS-617), pièce par pièce, sans lui redemander**
-(le 10/12 : _"why do I have to step in? weren't you supposed to make a Sources page?"_ — les choix de construction sont
-les miens, écrits sur le ticket). **Fait** : CMS-676, CORE-677 (leurs commentaires disent tout). **ATLAS-678, en
-cours** : sept sortes de pages construites depuis l'export, en balisage simple — `packages/site/src/sources/` (la
-lecture de l'export, ce que chaque page reçoit, les adresses) et `src/routes/sources*.tsx` ; pour les voir :
-`pnpm dev:site`, puis `/sources`. **Ce qui restait est sur le ticket.** **Poussé par l'historien jusqu'à `47e452c5`** (mes commits jusqu'à `36e60d64` compris, CI
-verte) ; **non poussés, à son mot** : `607f3d7e` → `702202e0` — les pages ajoutent 3 400 pages et 129 Mo au site.
-**À savoir** : la langue d'une citation n'est pas dite au lecteur d'écran (il faudrait un champ dans le CMS) ;
-`years/1300/borders.json` est modifié dans l'arbre, pas par moi. **Ouverts, sans urgence** : CMS-695 (un titre « Souverain » d'une seule année ; je
-recommande de le lire « jusqu'à nouvel ordre ») ; un maillon cassé arrête l'export en le nommant (mon choix) ; les
-événements ouverts à `pnpm cms:batch` sur la parole de l'historien (`36e60d64`, à défaire s'il ne le voulait pas) ; en
-1100, 779 villes ont deux détenteurs lus (à l'historien). Chaque changement de format demande à l'historien de relancer
-l'export **avant** mon commit (le test relit les fichiers commités). **Sa règle pour toute l'épique** (ATLAS-617) : du texte n'attend jamais — chargement progressif, affiché
-à mesure, ni attente ni squelette ; CARTO-693 pour le panneau Villes. **On travaille ensemble sauf s'il dit que je
-travaille seul** (la nuit, en remote) — **le 09/12 à 21 h 20 il relance la session en remote** : semi-autonomie,
-messages courts. **Avec l'historien** : on se prévient avant chaque commit, et on commite par
-`git commit -- <fichiers>` (un commit croisé le 09/12). **Non poussés, à son mot** : tout depuis `e5f6dfac` (les miens et ceux de l'historien). **Le Mac est en Node
-24.24.0**. **À valider par lui** : plus rien — ATLAS-646 (Safari) et les cinq de l'historien (CARTO-582, 583, 585, 586, 587)
-sont en « Fait », validés par lui le 09/12. **En cours, à moi** : CMS-676,
-ATLAS-598 (il manque la revue et le scénario de « Générer la texture »), ATLAS-616 (la page À propos n'est pas faite),
-ATLAS-615 ; ATLAS-461 est son chantier des variantes du cadre. **À reprendre avec lui, réglage par réglage** :
-CARTO-690 (une surcharge est un style complet et autonome, « ce n'est pas une CSS » ; les tirets à régler ou à
-retirer). **À mûrir, rien à lancer** : ATLAS-691 (Blender n'est pas installé). **Versions** : il reste three 0.187, qui
-change les flous de près — son regard sur l'atlas avant de partir. **Toujours ouverts** : le site construit embarque
-les fichiers par année, 47 Mo (ATLAS-678) ; une année sans fiche garde son ancien fichier (le test le dit) ; les champs
-d'en-tête `autoCompactWindow` et `maxTurns` des agents de l'historien pas vérifiés dans la doc ; l'infobulle d'un
-libellé coupé ; les scripts des noms par superficie restés dans un scratchpad. **Attendent sa décision** : un peuple
-sans titre ne peut pas avoir de suzerain (`HierarchyLinks.ts` relie deux titres ; ma recommandation : le vassal d'un
-lien peut être un titre ou un peuple, une demi-journée) ; CARTO-666 ; `plan_tour.py` (CARTO-664). **L'historien**
-(europe-map-f5) prépare l'an 1000 puis 1500 ; l'oracle est à lui.
 
 **L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
 d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
@@ -84,8 +51,8 @@ puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrai
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
 
-**À lui rappeler en début de session, quel que soit le rôle** (sa demande, 19/11) : plus tard, CORE-486 (des hachures moitié
-pays, moitié transparentes : la Carélie). L'index de la mémoire est rangé (24/11 : 47 lignes, une par thème).
+**Le rappel de CORE-486** (sa demande, 19/11) est tenu : il l'a lancé le 17/12 au soir ; le code est fait, la donnée de la
+Carélie lui reste. **Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
 
 ## ▶ Depuis le 24/11 — les rôles et l'autonomie
 
@@ -142,7 +109,7 @@ entre guillemets doubles** : le 27/10, ça a lancé le seed sur sa base — édi
 **Une source qu'il donne** → `/create-data-mention`, toujours ; la liste vit sur ATLAS-152. Ses atlas :
 `/Volumes/Acer/atlas-historien/bibliotheque.md` (l'Italie et la Scandinavie manquent ; piste : Spruner-Menke 1880, domaine public).
 
-**Pour travailler** : mon shell démarre sous Node 22 : préfixer `PATH=~/.nvm/versions/node/v24.24.0/bin:$PATH`. **Jamais
+**Pour travailler** : **jamais
 de `cd`.** **Jamais de `git add` d'une liste calculée** : nommer chaque fichier. Parler avec **ses** mots, un point à la fois.
 
 **Un élément du tableau est un ticket**, jamais une « carte » ; c'est lui qui dit l'état de chaque ticket (01/11).
@@ -168,7 +135,7 @@ TypeScript 5.9, Storybook 11 ; restent three 0.187 (le regard du dev sur l'atlas
 TypeScript 7, `@types/node` 26, graphql 17 — rapport `files/versions/2026-12-09.md`. Avant : 2026-12-04 (41 proposées,
 aucune montée), 2026-11-06 (35 proposées, rapport du même nom), et le 17/11 (CMS-468) Next 16.4.6 et le kit MCP forcé en 1.32.0.
 **Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
-`e971d712` ; ses points laissés à son arbitrage y sont) ; refait le **09/12** (douze constats, tous des faits périmés ou des règles en conflit ; ses deux arbitrages : le CMS sans contrainte, seul seulement s'il le dit) ; **le suivant est dû le 16/12** (`/doctor prompt-audit`).
+`e971d712` ; ses points laissés à son arbitrage y sont) ; refait le **09/12** (douze constats, tous des faits périmés ou des règles en conflit ; ses deux arbitrages : le CMS sans contrainte, seul seulement s'il le dit) ; refait le **17/12** (trois faits périmés corrigés) ; **le suivant est dû le 24/12** (`/doctor prompt-audit`).
 
 **Trois faits de structure à ne pas re-découvrir** : _flat config n'a aucune cascade_, donc la config d'un
 paquet **réimporte** la racine et ESLint résout **une** config depuis le **répertoire courant** — d'où un
@@ -177,8 +144,7 @@ production n'a jamais · la **couverture est fusionnée** par `scripts/merge-cov
 paquet écrit `SF:src/…` et que Sonar résout depuis la racine (sinon **0 % sans erreur**).
 
 **Les serveurs** : l'atlas et le Cartographe sont les siens, jamais lancés, coupés ni relancés par moi ; le CMS est à
-qui en a besoin (« Trois règles du CMS », plus haut) ; je n'ai pas
-de serveur à moi tant qu'il ne demande pas un worktree ; avant un onglet, lire le titre des pages sur les ports
+qui en a besoin (« Trois règles du CMS », plus haut) ; le seul serveur à moi est le site construit sur 8889, pour ses essais ; avant un onglet, lire le titre des pages sur les ports
 ouverts — les ports bougent (REPO-383).
 
 ## ▶ P4, LE CARTOGRAPHE — les cinq étapes

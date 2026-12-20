@@ -21,8 +21,13 @@ def item(cid="T0.w0", ctype="detenteur", claim="En 500, Bâle est tenue de fait 
             "ou": "p. 1", "drapeaux": [], "fragile": fragile, "lieu": place}
 
 
-def verdict(cid="T0.w0", soutien="oui", date_lue="500", date_ok="oui", hypo=False, nature="controle"):
-    return {"id": cid, "soutien": soutien, "date_lue": date_lue, "date_ok": date_ok, "hypothetique": hypo, "nature": nature, "raison": "r"}
+def verdict(cid="T0.w0", soutien="oui", date_lue="500", date_ok="oui", hypo=False, nature="controle", sujet=None, disparition=None):
+    v = {"id": cid, "soutien": soutien, "date_lue": date_lue, "date_ok": date_ok, "hypothetique": hypo, "nature": nature, "raison": "r"}
+    if sujet:
+        v["sujet"] = sujet
+    if disparition:
+        v["disparition"] = disparition
+    return v
 
 
 def checks(group, verdicts, year=500):
@@ -256,6 +261,72 @@ class Files(unittest.TestCase):
                 json.dump({"towns": []}, f)
             with self.assertRaises(ValueError):
                 J.judge_report(rep, verdicts_file=rep)
+
+
+
+class BlindSpots(unittest.TestCase):
+    """The four blind spots of the plan (2026-12-17)."""
+    AVIGNON = "mit seinem Gebiete ist kurz vor 463 mit der übrigen Viennensis an die Burgundionen gekommen"
+
+    def test_the_subject_missing_from_the_quotation_is_flagged(self):
+        self.assertIn("nom_absent:Avignon", J.flags_for(self.AVIGNON, "Jahn", "scholarly", "p. 4", 500, "Avignon"))
+        self.assertNotIn("nom_absent:Avignon", " ".join(J.flags_for("Cavaillon undAvignon bildeten", "Binding", "scholarly", "p. 4", 500, "Avignon")))
+        self.assertNotIn("nom_absent", " ".join(J.flags_for("Genevensium civitas", "X", "primary", "p. 4", 500, "Genève")))
+        self.assertNotIn("nom_absent", " ".join(J.flags_for("Binding bezeichnet Nevcrs richtig", "Jahn", "scholarly", "p. 4", 500, "Nevers")), "an OCR'd letter")
+        self.assertNotIn("nom_absent", " ".join(J.flags_for("q", "X", "primary", "p. 4", 500, "Royaume")), "generic words alone: nothing to look for")
+
+    def test_every_claim_carries_its_subject(self):
+        w = {"quote": "q", "work": "W", "kind": "scholarly", "where": "p. 1"}
+        report = {"year": 500, "districts": [{"district": "D", "holder": "H", "chain": [{"lord": "L", "holdsOf": "K", "status": "sovereign", "witness": w}]}],
+                  "towns": [{"name": "T", "holder": "H", "witnesses": [w], "existence": {"witness": w}}],
+                  "limits": [{"between": ["A", "B"], "feature": "le Rhin", "witnesses": [w]}]}
+        c = J.extract_claims(report, 500)
+        self.assertEqual([i["sujet"] for i in c], ["L", "T", "T"] + [None] * (len(c) - 3))
+        self.assertIn("sujet", J.judge_row(c[0]))
+        self.assertIn("sujet", J.PROMPT_HEAD)
+
+    def test_a_quotation_that_does_not_name_its_subject_proves_nothing_unless_fragile(self):
+        it = dict(item(), sujet="Bâle")
+        self.assertEqual(checks([it], [verdict(sujet="absent")])[0], ["subject_not_named"])
+        e, w = checks([dict(it, fragile=True)], [verdict(sujet="absent")])
+        self.assertEqual((e, w), ([], ["subject_not_named"]))
+        g = [dict(it, id="T0.w0"), dict(it, id="T0.w1")]
+        self.assertEqual(checks(g, [verdict("T0.w0", sujet="absent"), verdict("T0.w1", sujet="nomme")])[0], [], "one that names it is enough")
+
+    def test_an_identification_made_by_the_report_is_a_lead_not_a_proof(self):
+        it = dict(item(), sujet="Bâle")
+        self.assertEqual(checks([it], [verdict(sujet="identifie")])[0], ["identification_du_chercheur"])
+        self.assertEqual(checks([dict(it, fragile=True)], [verdict(sujet="identifie")])[0], [])
+
+    def test_an_older_verdict_without_subject_is_judged_as_before(self):
+        self.assertEqual(checks([item()], [verdict()]), ([], []))
+
+    def test_a_deduction_is_flagged_and_a_caution_judged_a_fact_is_said(self):
+        f = J.flags_for("The bishopric must have been founded before 500", "X", "scholarly", "p. 4", 500)
+        self.assertIn("hedge:must have", f)
+        self.assertIn("déduction", J.PROMPT_HEAD)
+        it = dict(item(), drapeaux=["hedge:must have"])
+        e, w = checks([it], [verdict(hypo=False)])
+        self.assertEqual((e, w), ([], ["prudence_non_retenue"]))
+        self.assertEqual(checks([it], [verdict(hypo=True)])[0], ["hypothetical_witness"])
+
+    def test_a_place_a_witness_says_destroyed_does_not_exist_after(self):
+        claim = "Aleth existe en 500 (ou avant, sans disparition connue)."
+        it = item(ctype="existence", claim=claim)
+        self.assertEqual(checks([it], [verdict(date_lue="400", date_ok="non", nature="existence", disparition="Ve siècle")])[0],
+                         ["existence_contredite", "existence_non_suivie"])
+        self.assertEqual(checks([it], [verdict(date_lue="490", date_ok="oui", nature="existence", disparition="451")])[0], ["existence_contredite"])
+        self.assertEqual(checks([it], [verdict(date_lue="490", date_ok="oui", nature="existence", disparition="620")])[0], [], "it ends after the year")
+
+    def test_a_name_last_seen_long_before_the_year_needs_a_later_witness_or_fragile(self):
+        claim = "Vindonissa existe en 500 (ou avant, sans disparition connue)."
+        it = item(ctype="existence", claim=claim)
+        self.assertEqual(checks([it], [verdict(date_lue="300", date_ok="non", nature="existence")])[0], ["existence_non_suivie"])
+        e, w = checks([dict(it, fragile=True)], [verdict(date_lue="300", date_ok="non", nature="existence")])
+        self.assertEqual((e, w), ([], ["existence_far"]))
+        e, w = checks([it], [verdict(date_lue=None, date_ok="absente", nature="existence")])
+        self.assertEqual((e, w), ([], ["existence_far"]), "undated: said, not refused")
+        self.assertEqual(checks([it], [verdict(date_lue="490", date_ok="oui", nature="existence")]), ([], []))
 
 
 if __name__ == "__main__":

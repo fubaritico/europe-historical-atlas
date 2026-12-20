@@ -52,6 +52,7 @@ export function Layout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang={SITE_LOCALE}>
       <head>
+        <title>Europe historical Atlas</title>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
