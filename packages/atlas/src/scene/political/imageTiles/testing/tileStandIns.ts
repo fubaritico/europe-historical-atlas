@@ -87,6 +87,7 @@ export function standInTiles(): StandInTiles {
     load: vi.fn<ImageTilesPort['load']>(() => new Promise<TileImage>(() => undefined)),
     landed: vi.fn<() => void>(),
     giveUp: vi.fn<ImageTilesPort['giveUp']>(),
+    renewed: vi.fn<ImageTilesPort['renewed']>(),
     now: () => 0,
     frameTiles: 8,
   }

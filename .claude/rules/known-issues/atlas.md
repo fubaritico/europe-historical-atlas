@@ -581,3 +581,15 @@ target.z)` would be coherent with the navigation that already exists.
   coarser tier and its suzerains' bands only (review ARCH-004, tested); (2) **the dev server's `.baked/` tiles painted
   before keep the old bands** — judged fresh by their date, not by `BAKE_VERSION` (review ARCH-001): `pnpm bake:year
   <year>` or « Générer la texture » for each year. **Severity: worth knowing.**
+- **A cut computed ahead is closed by its owner on every exit but a throw, and the register closes nothing it lets go**
+  (2026-12-20, reviews of the fixes of PR #7, QUAL-001 · ARCH-001): since PR #7 a cut has one owner — the register,
+  then the change that takes it (`computedYears.holds`) — and the owner closes its farthest tiles' pictures when the
+  year is overtaken, given up, or computed under settings that changed (`discardCut`). **Two paths still drop them
+  unclosed**: a throw after the take (`releaseGrid`, `prepareYear`, `settle`… — the year failed), and the register's own
+  `keepOnly` / a `take` under another stamp, which delete an entry without closing what it resolved to. They are
+  `ImageBitmap`s, reclaimed by the browser's collector — heap held for a while (the farthest tier, ~21 MB a map), not a
+  permanent leak. **Remedy**: a close hook on the register for what it lets go, closing only an entry it still holds and
+  only once settled; and a `try` around the taken cut until `primeWorkerCut` hands it to the layer, never after (the
+  layer then owns it). **Also open** (Copilot, PR #7): with the dev panel's _exact fills_ off, a change given up while
+  its bake is pending may still hang that bake's texture — the bake's own gate, the entry « A preparation that fails »
+  above. **Severity: à savoir.**

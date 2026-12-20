@@ -574,6 +574,42 @@ describe('createMapPipeline', () => {
       }
     )
 
+    // Copilot's review of PR #7: a change joins 1200's compute ahead, then is given up before the compute ends — the
+    // cut it took from the register is its own, so its decoded pictures are closed, never left to no one.
+    it('closes the farthest tiles of a compute ahead that a change joined, then gave up', async () => {
+      const close = vi.fn()
+      const picture = { close } as unknown as ImageBitmap
+      const read = deferred<RegionSet>()
+      let later = false
+      const { deps, dev, pipeline } = build({
+        assets: fakeAssets({
+          regions: { load: () => (later ? read.promise : Promise.resolve(AUTHORED_YEAR)) },
+          imageTiles: {
+            meta: () => Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES))),
+            tile: () => Promise.resolve(later ? picture : SEED_TILE),
+          },
+        }),
+      })
+      shelvingLayers(deps.layers, deps.sources)
+      await pipeline.start()
+      const primed = asMock(deps.layers.primeTileSeed).mock.calls.length
+      later = true
+      pipeline.computeAhead(1200)
+      await flush()
+      // The reader asks for 1200, which joins the compute in flight, then goes back before it ends.
+      dev.political.year = 1200
+      const change = pipeline.rebuildPolitical()
+      await flush()
+      pipeline.cancelPolitical()
+      read.resolve({ ...AUTHORED_YEAR, year: 1200 })
+      await change
+      await flush()
+      expect([
+        close.mock.calls.length,
+        asMock(deps.layers.primeTileSeed).mock.calls.length,
+      ]).toEqual([1, primed])
+    })
+
     // The dev, 2026-12-14: tiles painted from another state of the map are not this map's — refused, the command named.
     it('fails the year, naming the command, when its tiles were painted from another state of the map', async () => {
       const { deps, pipeline } = build({

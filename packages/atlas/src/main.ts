@@ -32,7 +32,7 @@ import { createQuietTime } from './app/quietTime'
 import { createRedraw, redrawWhenDrawn, redrawingLayers } from './app/redraw'
 import { storeProgress } from './app/storeProgress'
 import { attachTerritoryPointer } from './app/territoryPointer'
-import { tileFailuresOver } from './app/tileFailures'
+import { type TileNotices, tileFailuresOver } from './app/tileFailures'
 import { createViewport } from './app/viewport'
 import { bridgeYear } from './app/yearBridge'
 import { panelDepsFor } from './devPanel/devPanelCallbacks'
@@ -193,7 +193,7 @@ function groundViewOf(scenes: {
  * @param page - the reader's language, what is told of every change to the layers (ATLAS-304), and the interface
  * @param page.locale - the reader's language, the seas' names written in it
  * @param page.invalidate - told of every change to the layers, so the map is drawn
- * @param page.ui - told when a year's tiles are given up
+ * @param page.ui - told when a year's tiles are given up, and when a year's layer is built anew
  * @returns the layers
  */
 function createLayers(
@@ -205,7 +205,7 @@ function createLayers(
   dev: Parameters<typeof createMapLayers>[0]['dev'],
   sources: Parameters<typeof createMapLayers>[0]['sources'],
   uploadUnseen: Parameters<typeof createMapLayers>[0]['uploadUnseen'],
-  page: { locale: Locale; invalidate: () => void; ui: Pick<MapUi, 'reportTileFailure'> }
+  page: { locale: Locale; invalidate: () => void; ui: TileNotices }
 ): ReturnType<typeof createMapLayers> {
   const { locale, invalidate, ui } = page
   const cityLabels = redrawWhenDrawn(canvasLabelDrawer(NAME_FACE_URL), invalidate)
@@ -232,9 +232,8 @@ function createLayers(
       store: tileStoreOver(scenes.uploadTile),
       load: tiles.tile,
       landed: invalidate,
-      giveUp: (year) => {
-        ui.reportTileFailure(year)
-      },
+      giveUp: ui.reportTileFailure,
+      renewed: ui.forget,
       now: () => performance.now(),
       frameTiles: FRAME_TILES,
     },
@@ -495,14 +494,14 @@ function devToolsFor(
  * @param deps.locale - the interface's language
  * @param deps.translate - the map's texts
  * @param deps.isDisposed - whether the app has been torn down
- * @returns the mounted interface and the map's interface
+ * @returns the mounted interface and the map's interface, which also lets a renewed year's held tile failure go
  */
 function openScreens(deps: {
   store: AtlasStore
   locale: LocaleStore
   translate: Translate<AtlasMessageKey>
   isDisposed: () => boolean
-}): { face: MountedInterface; ui: MapUi } {
+}): { face: MountedInterface; ui: MapUi & TileNotices } {
   const { store } = deps
   // The pictures the page drew before this script arrived, the first already asked for (`bake/loadingShell.tsx`).
   const page = readPagePictures(document.getElementById(LOADING_PICTURES_ID))
@@ -523,9 +522,10 @@ function openScreens(deps: {
   })
   // A year's tiles given up are told when that year is the map shown, never over another (Copilot's review of PR #5).
   const failures = tileFailuresOver(store, shown)
-  const ui: MapUi = {
+  const ui: MapUi & TileNotices = {
     ...shown,
     reportTileFailure: failures.giveUp,
+    forget: failures.forget,
     dispose: () => {
       failures.dispose()
       shown.dispose()

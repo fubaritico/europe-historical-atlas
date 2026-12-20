@@ -71,6 +71,14 @@ export interface ComputedYears<T> {
    */
   take: (year: number, stamp: string) => TakenCompute<T> | null
   /**
+   * Whether this very compute is still the register's — not taken by the reader, nor let go (Copilot's review of PR #7):
+   * a compute taken is the taker's, and only its owner may lay or close what it gave.
+   * @param year - the year
+   * @param result - what the compute gives, as `start` returned it
+   * @returns `true` while it is registered
+   */
+  holds: (year: number, result: Promise<T>) => boolean
+  /**
    * Let go of a year's compute — its map set aside, or nothing to lay.
    * @param year - the year
    */
@@ -117,6 +125,9 @@ export function createComputedYears<T>(): ComputedYears<T> {
           progress.followers.add(report)
         },
       }
+    },
+    holds(year, result) {
+      return entries.get(year)?.result === result
     },
     forget(year) {
       entries.delete(year)
