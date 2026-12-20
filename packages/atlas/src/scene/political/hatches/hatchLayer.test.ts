@@ -18,6 +18,7 @@ import type { HatchArrays } from '@europe-historical-atlas/core/pipeline/hatchBu
 const ARRAYS = (): HatchArrays => ({
   positions: new Float32Array(9),
   colours: [0, 1, 2, 3].map(() => new Uint8Array(9)),
+  presence: new Uint8Array([255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0]),
   counts: new Uint8Array([2, 2, 2]),
   bandDepth: new Uint8Array(3),
   bandKm: new Float32Array(3),
@@ -93,6 +94,22 @@ describe('createHatchLayer', () => {
       ]).toEqual([true, true, true, 0.75])
       layer.dispose()
     })
+
+    // CORE-486: a polity with no fill leaves its stripe empty — the shader reads which stripes are painted.
+    it('carries which stripes are painted, normalised, as the shader names it', () => {
+      const layer = createHatchLayer(options())
+      const presence = layer.object.geometry.attributes.presence
+      expect([
+        presence?.itemSize,
+        presence?.normalized,
+        HATCH_VERTEX_SHADER.includes('attribute vec4 presence;'),
+        // The empty stripe weighs nothing in the tint, and the tint is laid as much as the painted stripes cover.
+        HATCH_FRAGMENT_SHADER.includes('vec4 painted = weights * vPresence;'),
+        HATCH_FRAGMENT_SHADER.includes('/ max(cover, 1e-4);'),
+        HATCH_FRAGMENT_SHADER.includes('float laid = strength * cover;'),
+      ]).toEqual([4, true, true, true, true, true])
+      layer.dispose()
+    })
   })
 
   describe('a contested polity’s band', () => {
@@ -109,7 +126,7 @@ describe('createHatchLayer', () => {
         HATCH_VERTEX_SHADER.replace(/\s+/g, ' ').includes(
           'float kmAt(float level) { return bandKm; }'
         ),
-        HATCH_FRAGMENT_SHADER.includes('tinted *= mix(1.0, bandShade, strength);'),
+        HATCH_FRAGMENT_SHADER.includes('tinted *= mix(1.0, bandShade, laid);'),
       ]).toEqual([true, false, 1.5, true, true, true])
       layer.dispose()
     })

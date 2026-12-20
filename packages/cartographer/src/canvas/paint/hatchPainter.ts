@@ -51,8 +51,8 @@ export interface HatchCanvas {
 export interface HatchOnScreen {
   /** Its rings, in device pixels. */
   readonly rings: readonly (readonly Point[])[]
-  /** One colour per polity covering it, two at least. */
-  readonly colours: readonly string[]
+  /** One colour per polity covering it, two at least — `null` for a stripe left empty, the relief bare (CORE-486). */
+  readonly colours: readonly (string | null)[]
 }
 
 /** How the hatching is laid. */
@@ -169,6 +169,8 @@ function hatchOne(ctx: HatchCanvas, hatch: HatchOnScreen, layout: HatchLayout): 
   ctx.globalCompositeOperation = layout.blend
   ctx.globalAlpha = layout.alpha
   for (const [rank, colour] of hatch.colours.entries()) {
+    // An empty stripe is left as the relief laid above.
+    if (colour === null) continue
     ctx.fillStyle = colour
     stripes(ctx, box, layout, { rank, count: hatch.colours.length })
   }

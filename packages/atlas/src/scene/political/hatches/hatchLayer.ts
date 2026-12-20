@@ -82,18 +82,21 @@ export interface HatchLayer {
 }
 
 /**
- * The hatches' geometry: positions, triangles, each piece's colours and their count, and a contested vassal's band.
+ * The hatches' geometry: positions, triangles, each piece's colours, which are painted, their count, and a contested
+ * vassal's band.
  * @param arrays - the hatches laid on the relief
  * @returns the geometry
  */
 function hatchGeometry(arrays: HatchArrays): BufferGeometry {
-  const { positions, colours, counts, bandDepth, bandKm, indices } = arrays
+  const { positions, colours, presence, counts, bandDepth, bandKm, indices } = arrays
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
   geometry.setIndex(new Uint32BufferAttribute(indices, 1))
   colours.forEach((bytes, rank) => {
     geometry.setAttribute(hatchColourAttribute(rank), new Uint8BufferAttribute(bytes, 3, true))
   })
+  // Each stripe painted or left empty (CORE-486), read as `0` or `1`.
+  geometry.setAttribute('presence', new Uint8BufferAttribute(presence, 4, true))
   geometry.setAttribute('count', new Uint8BufferAttribute(counts, 1, false))
   // A contested vassal's band (ATLAS-398): its depth of homage, read as a number, and each vertex's distance to the edge.
   geometry.setAttribute('bandDepth', new Uint8BufferAttribute(bandDepth, 1, false))
