@@ -111,9 +111,10 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
       / max(cover, 1e-4);
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     ${BAND_SHADE_GLSL}
-    float laid = strength * cover;
-    vec3 tinted = base + (blend(base, tint) - base) * laid;
-    tinted *= mix(1.0, bandShade, laid);
+    // The painted stripes' result first — tint and band together, as a fully painted piece shows them — then mixed with
+    // the bare relief by how much they cover: the cover is applied once, never to the tint and the band apart.
+    vec3 full = (base + (blend(base, tint) - base) * strength) * mix(1.0, bandShade, strength);
+    vec3 tinted = mix(base, full, cover);
     gl_FragColor = vec4(toLinear(tinted), 1.0);
     #include <colorspace_fragment>
   }

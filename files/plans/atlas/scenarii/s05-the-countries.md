@@ -127,10 +127,14 @@ Scenario: a country with no colour under a coloured suzerain
   Given a vassal with no colour, under a suzerain in its colour
   Then from afar it wears its suzerain's colour, and close up the relief shows bare
 
+# CORE-486 — the dev, 2026-11-19 (built 2026-12-17, PR #6): the Karelians half Novgorod's, half no one's. It replaces
+# CARTO-445's « the ground they share is not hatched » of 2026-11-14.
 Scenario: an overlap with a country with no colour
   Given a country with no colour overlaps one in its colour
-  Then the ground they share is not hatched
-  And where two coloured countries overlap it too, the stripes are theirs only
+  Then the ground they share is hatched: the coloured country's stripes, the bare relief between them
+  And the band of that ground is the coloured country's, never the uncoloured one's
+  When both countries of a ground have no colour
+  Then the ground is not hatched
 ```
 
 > **Built 2026-11-14 (CARTO-445), not walked yet** — `core` and the atlas; the Cartographer's colour field waits on the
