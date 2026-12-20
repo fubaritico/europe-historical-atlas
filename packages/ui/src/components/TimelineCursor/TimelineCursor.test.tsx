@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -189,21 +189,19 @@ describe('TimelineCursor', () => {
     })
 
     // ‹alt ←›, ‹cmd →›, ‹ctrl home› are the browser's (back a page…): the cursor lets them go, asks nothing.
-    it('leaves a key held with a modifier to the browser', async () => {
-      const { user, onChoose, slider } = setup(1100)
+    // Copilot, PR #8: the map's camera reads the arrows on the window and prevents their default — a modified key that
+    // reached it would lose ‹alt ←›, the browser's Back.
+    it('leaves a key held with a modifier to the browser, its default kept and the map’s camera never told', () => {
+      const { onChoose, slider } = setup(1100)
       slider.focus()
       const keys = windowKeys()
-      await user.keyboard(
-        '{Alt>}{ArrowLeft}{/Alt}{Meta>}{ArrowRight}{/Meta}{Control>}{Home}{/Control}'
-      )
+      const kept = [
+        fireEvent.keyDown(slider, { key: 'ArrowLeft', altKey: true }),
+        fireEvent.keyDown(slider, { key: 'ArrowRight', metaKey: true }),
+        fireEvent.keyDown(slider, { key: 'Home', ctrlKey: true }),
+      ]
       keys.stop()
-      expect(onChoose).not.toHaveBeenCalled()
-      // All three reached the window, where the browser and the page's other listeners are.
-      expect(keys.heard.filter((key) => key.startsWith('Arrow') || key === 'Home')).toEqual([
-        'ArrowLeft',
-        'ArrowRight',
-        'Home',
-      ])
+      expect([kept, keys.heard, onChoose.mock.calls]).toEqual([[true, true, true], [], []])
     })
 
     // From the keyboard the cursor goes map to map, and its keys never reach the map's camera (which reads arrows too).

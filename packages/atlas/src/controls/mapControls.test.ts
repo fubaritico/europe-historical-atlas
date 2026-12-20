@@ -50,6 +50,8 @@ function setup(options: MapControlsOptions = baseOptions()): {
 } {
   const camera = new PerspectiveCamera(50, 1, 0.1, 300)
   const dom = document.createElement('div')
+  // In the page, so a move over it reaches the window's listener as a move over the map does.
+  document.body.append(dom)
   const keyTarget = new EventTarget()
   const controls = createMapControls(camera, dom, options, keyTarget)
   created.push(controls)
@@ -267,12 +269,72 @@ describe('MapControls', () => {
     it('edge-scrolls when the pointer nears a screen edge', () => {
       const options = baseOptions()
       options.enableEdgeScroll = true
-      const { controls } = setup(options)
+      const { controls, dom } = setup(options)
       run(controls, 10)
       const x0 = controls.target.x
-      window.dispatchEvent(makeMouse('pointermove', 3, 400)) // near the left edge
+      dom.dispatchEvent(makeMouse('pointermove', 3, 400)) // near the left edge
       run(controls, 40)
       expect(controls.target.x).toBeLessThan(x0) // left edge → pan west
+    })
+
+    // Copilot, PR #8: the frieze's button stands in the edge's band; hovering it must not pan the map.
+    it('does not edge-scroll while the pointer is over the interface, where over the map it does', () => {
+      const moved = [true, false].map((overInterface) => {
+        const { controls, dom } = edgeScrolling()
+        const button = document.createElement('button')
+        document.body.append(button)
+        ;(overInterface ? button : dom).dispatchEvent(makeMouse('pointermove', 3, 400))
+        const before = controls.target.x
+        run(controls, 30)
+        return before - controls.target.x
+      })
+      expect(moved).toEqual([0, expect.any(Number)])
+      expect(moved[1]).toBeGreaterThan(0)
+    })
+
+    // Against a pointer that stays over the map: the glide after the scroll is what is left, so the gap is measured.
+    it('stops edge-scrolling once the pointer moves from the map onto the interface', () => {
+      const moved = [true, false].map((ontoInterface) => {
+        const { controls, dom } = edgeScrolling()
+        dom.dispatchEvent(makeMouse('pointermove', 3, 400))
+        run(controls, 5)
+        const button = document.createElement('button')
+        document.body.append(button)
+        if (ontoInterface) button.dispatchEvent(makeMouse('pointermove', 3, 400))
+        const before = controls.target.x
+        run(controls, 30)
+        return before - controls.target.x
+      })
+      const [onto = Number.NaN, stayed = Number.NaN] = moved
+      expect(onto).toBeLessThan(stayed / 2)
+    })
+
+    // Review A11Y-001 of PR #8: ‹cmd +› is the page's zoom, ‹alt ←› Back — the browser's, never the map's.
+    it('leaves a key held with ‹cmd›, ‹ctrl› or ‹alt› to the browser: the map stays, its default kept', () => {
+      const { keyTarget, controls } = setup()
+      run(controls, 10)
+      const before = [controls.target.x, controls.zoom]
+      const kept = [
+        { key: '=', metaKey: true },
+        { key: '-', ctrlKey: true },
+        { key: 'ArrowLeft', altKey: true },
+      ].map((held) =>
+        keyTarget.dispatchEvent(new KeyboardEvent('keydown', { ...held, cancelable: true }))
+      )
+      run(controls, 30)
+      keyUp(keyTarget, 'ArrowLeft')
+      expect([kept, [controls.target.x, controls.zoom]]).toEqual([[true, true, true], before])
+    })
+
+    it('still zooms on ‹+› typed with ‹shift›, which the key needs on many layouts', () => {
+      const { keyTarget, controls } = setup()
+      run(controls, 10)
+      const before = controls.zoom
+      keyTarget.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '+', shiftKey: true, cancelable: true })
+      )
+      run(controls, 30)
+      expect(controls.zoom).toBeGreaterThan(before)
     })
   })
 
@@ -347,14 +409,14 @@ describe('MapControls', () => {
 
 /**
  * Controls that edge-scroll, settled.
- * @returns the controls
+ * @returns the controls, and the map's element a move over the map is dispatched to
  */
-function edgeScrolling(): MapControls {
+function edgeScrolling(): { controls: MapControls; dom: HTMLElement } {
   const options = baseOptions()
   options.enableEdgeScroll = true
-  const { controls } = setup(options)
+  const { controls, dom } = setup(options)
   run(controls, 10)
-  return controls
+  return { controls, dom }
 }
 
 /**
@@ -379,8 +441,8 @@ describe('MapControls when the reader leaves the page', () => {
     // Against a map whose pointer stays: the world's edge stops both in the end, so the gap is what is measured.
     it('stops edge-scrolling once the pointer leaves the page by that edge, where a map left alone goes on', () => {
       const moved = [true, false].map((leaves) => {
-        const controls = edgeScrolling()
-        window.dispatchEvent(makeMouse('pointermove', 3, 400))
+        const { controls, dom } = edgeScrolling()
+        dom.dispatchEvent(makeMouse('pointermove', 3, 400))
         run(controls, 5)
         if (leaves) pointerOut(null)
         const before = controls.target.x
@@ -410,8 +472,8 @@ describe('MapControls when the reader leaves the page', () => {
 
   describe('variants', () => {
     it('keeps edge-scrolling while the pointer only moves from one element to another', () => {
-      const controls = edgeScrolling()
-      window.dispatchEvent(makeMouse('pointermove', 3, 400))
+      const { controls, dom } = edgeScrolling()
+      dom.dispatchEvent(makeMouse('pointermove', 3, 400))
       run(controls, 20)
       pointerOut(document.body)
       const before = controls.target.x

@@ -554,6 +554,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Its texts — « FRISE », the years, the button — never selected (the dev, 2026-12-18). */
+  user-select: none;
 }
 
 /* The button astride the box's top edge (lot B, `.grip`, « tout voir »): the design system's Button, long and dark,
@@ -636,7 +638,6 @@
 .atlas-timeline[data-open='true'] .atlas-timeline__box {
   transform: none;
 }
-user-select: none; /* its texts — « FRISE », the years, the button — never selected (the dev, 2026-12-18) */
 
 /* The frame, « Carrés aux angles » (`Frame`): its body a few pixels off its rule, the inner rule inside. */
 .atlas-timeline__box > .fr {
@@ -660,14 +661,6 @@ user-select: none; /* its texts — « FRISE », the years, the button — never
    the inner rule: the body clips what overflows it, and the rule would go under. */
 .atlas-timeline__box > .fr > .fr-body {
   margin: -4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .atlas-timeline__drawer,
-  .atlas-timeline[data-open='true'] .atlas-timeline__drawer,
-  .atlas-timeline__box {
-    transition: none;
-  }
 }
 
 .atlas-timeline__in {
@@ -721,6 +714,16 @@ user-select: none; /* its texts — « FRISE », the years, the button — never
   grid-template-rows: 1fr;
   visibility: visible;
   transition: grid-template-rows var(--atlas-timeline-slide) ease-out;
+}
+
+/* After the drawer's and the box's transitions, which have the same specificity: before them it was overridden, and the
+   drawer still slid for 320 ms under a reduced motion (Copilot, PR #8). */
+@media (prefers-reduced-motion: reduce) {
+  .atlas-timeline__drawer,
+  .atlas-timeline[data-open='true'] .atlas-timeline__drawer,
+  .atlas-timeline__box {
+    transition: none;
+  }
 }
 
 /* The box: its row's content. The window's whole width, 16 px off each side as lot B lays it (`.frise`,
