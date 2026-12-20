@@ -349,6 +349,18 @@ describe('TimelineCursor', () => {
       expect([marked, onChoose.mock.calls]).toEqual([false, [[1200]]])
     })
 
+    // Copilot's review of PR #11: the window left, the capture is let go too — the map's moves never come here again.
+    it('lets the pointer’s capture go when the window is left during a drag', async () => {
+      const { slider, press } = setup(1100)
+      vi.spyOn(slider, 'hasPointerCapture').mockReturnValue(true)
+      const release = vi.spyOn(slider, 'releasePointerCapture').mockImplementation(() => undefined)
+      await press(600, '[TouchA>]')
+      act(() => {
+        window.dispatchEvent(new Event('blur'))
+      })
+      expect(release).toHaveBeenCalledTimes(1)
+    })
+
     // The map asked fails while the pointer is still held: let go, the cursor is on the map still shown.
     it('goes back to the map shown when the map asked failed during the drag', async () => {
       const { line, rerender, press, move, release } = setup(1100)
