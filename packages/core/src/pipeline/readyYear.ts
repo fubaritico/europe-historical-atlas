@@ -34,9 +34,10 @@ export const READY_YEAR_FILE = 'year.ready.bin'
  * vertices are shared and their indices written as differences (2026-12-15) — a file of 4 holds three vertices a
  * triangle, six times the vertices (5, the indices as they are, lived an hour on the coder's machine, never published);
  * 7 since a polity drawn with no fill lays an empty stripe in a hatch (CORE-486, 2026-12-17) — a file of 6 left such a
- * piece unhatched.
+ * piece unhatched; 8 since a hatch's band depth is chosen from its painted stripes only (Copilot's review of PR #9,
+ * 2026-12-20) — a file of 7 may give a piece the band of its uncoloured polity.
  */
-export const READY_YEAR_VERSION = 7
+export const READY_YEAR_VERSION = 8
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const

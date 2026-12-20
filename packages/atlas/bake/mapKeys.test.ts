@@ -71,6 +71,7 @@ function bakedOutput(paths: YearBakePaths): Record<string, string> {
 // the map's fingerprint carries: the bake's own version stays. The same evening, the distances told up to the sovereigns'
 // band (`IMAGE_TILES_VERSION` 3). 2026-12-15: the tribes' vertices shared (`READY_YEAR_VERSION` 6), in the fingerprint too;
 // the same day, version 2: the triangle fills' files (`bands.bin`, `bands.tiles.bin`, `fills.tiles.bin`) no longer baked.
+// 2026-12-20: a hatch's band depth from its painted stripes only (`READY_YEAR_VERSION` 8), in the fingerprint too.
 const BAKED_AT_VERSION = {
   version: 3,
   output: {
@@ -80,7 +81,7 @@ const BAKED_AT_VERSION = {
     'years/1100/tiles/1/0-0.png': '1vbbzgz.1a4iqp1.1398104',
     'years/1100/tiles/2/0-0.png': 'c984p2.1ke1pf6.1398104',
     'years/1100/tiles/3/0-0.png': '1wtohbz.n6zfh7.1398104',
-    'years/1100/year.ready.bin': '9dw6d5.1blaygl.968',
+    'years/1100/year.ready.bin': '16n67lc.mhdw28.964',
   },
 } as const
 
