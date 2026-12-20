@@ -2,10 +2,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { httpError } from '@europe-historical-atlas/core/data/assetError'
+import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import * as settleYearModule from '@europe-historical-atlas/core/pipeline/settleYear'
 
 import { stubNameFace } from '../testing/nameFaceStubs'
-import { asMock, build, deferred, fakeAssets, shelvingLayers } from '../testing/pipelineStubs'
+import {
+  asMock,
+  build,
+  deferred,
+  fakeAssets,
+  shelvingLayers,
+  tilesMeta,
+} from '../testing/pipelineStubs'
 import { AUTHORED_FILES, AUTHORED_YEAR, META, YEAR } from '../testing/yearFixtures'
 
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
@@ -316,6 +324,31 @@ describe('prepareAside', () => {
       expect(asMock(deps.layers.shelveYear).mock.calls.some(([y]) => y === 1200)).toBe(false)
     })
 
+    // Copilot's review of PR #7: the reader asks for 1200 while it waits for quiet, then goes back to 1100 — the cut
+    // taken is the change's, closed by it; laid aside here, its pictures would be closed ones.
+    it('lays nothing aside that the reader took meanwhile, and computes it again later', async () => {
+      const { deps, dev, pipeline, loads } = await startedOn1100()
+      const first = await pipeline.prepareAside(
+        1200,
+        () => true,
+        async () => {
+          dev.political.year = 1200
+          const change = pipeline.rebuildPolitical()
+          pipeline.cancelPolitical()
+          dev.political.year = 1100
+          await change
+        }
+      )
+      const shelved = asMock(deps.layers.shelveYear).mock.calls.some(([y]) => y === 1200)
+      const second = await pipeline.prepareAside(1200, () => true, QUIET)
+      expect([first, shelved, second, loads.filter((y) => y === 1200).length]).toEqual([
+        { kind: 'later', why: 'the reader asked for it meanwhile' },
+        false,
+        { kind: 'ready' },
+        2,
+      ])
+    })
+
     // Reviews ARCH-004, QUAL-001: settings changed during the wait — never laid as the map's own, computed again.
     it('computes 1200 again when the map changed while it waited for quiet', async () => {
       const { deps, pipeline, loads } = await startedOn1100()
@@ -333,6 +366,36 @@ describe('prepareAside', () => {
         { kind: 'ready' },
         [1100, 1200, 1200],
       ])
+    })
+
+    // Reviews of PR #7's fixes: a cut the register still holds, computed under settings that changed, is let go — its
+    // decoded pictures closed by its owner, never left to no one.
+    it('closes the farthest tiles of a map computed under settings that changed while it waited', async () => {
+      stubNameFace()
+      const close = vi.fn()
+      const picture = { close } as unknown as ImageBitmap
+      const built = build({
+        assets: fakeAssets({
+          regions: { load: (year: number) => Promise.resolve(authoredIn(year)) },
+          imageTiles: {
+            // The key is the map's polities and registry, the same for every year here.
+            meta: () => Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES))),
+            tile: () => Promise.resolve(picture),
+          },
+        }),
+      })
+      shelvingLayers(built.deps.layers, built.deps.sources)
+      await built.pipeline.start()
+      close.mockClear()
+      const outcome = await built.pipeline.prepareAside(
+        1200,
+        () => true,
+        () => {
+          asMock(built.deps.layers.yearStamp).mockReturnValue('another relief')
+          return Promise.resolve()
+        }
+      )
+      expect([outcome.kind, close.mock.calls.length]).toEqual(['later', 1])
     })
 
     it('holds the prepared map aside and the shown one on screen, never the reverse', async () => {

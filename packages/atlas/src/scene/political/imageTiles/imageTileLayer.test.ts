@@ -194,6 +194,30 @@ describe('createImageTileLayer', () => {
       expect([ahead.follow(WHOLE, 0, 1, true), load.mock.calls.length]).toEqual([1, 1])
     })
 
+    // Copilot's review of PR #7: a tile in flight holds its place — with one place free and one tile coming, a map
+    // kept ready asks for no other, which would be decoded only to be closed.
+    it('counts the tiles in flight of a map kept ready against its room', () => {
+      const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))
+      const store = createTileStore({
+        tilePx: STAND_IN_TILE_PX,
+        capacity: 2,
+        upload: recordingUpload(),
+      })
+      const ahead = createImageTileLayer({
+        ...deps(load),
+        meta: paintedMeta(),
+        frameTiles: 4,
+        store,
+      })
+      // The farthest tile held, one place left; the camera over one corner, then over the opposite one — the tiles
+      // wanted reordered, the first still coming.
+      ahead.seed([0, 0, 0], STAND_IN_TILE)
+      ahead.follow({ ...WHOLE, eye: [-0.5, 0.05, -0.5], focalPx: 1e6 }, 1, 1, true)
+      const first = load.mock.calls.map(([at]) => at)
+      ahead.follow({ ...WHOLE, eye: [0.5, 0.05, 0.5], focalPx: 1e6 }, 1, 1, true)
+      expect([first.length, load.mock.calls.length]).toEqual([1, 1])
+    })
+
     // Review QUAL-002: a map kept ready waiting its turn fetches nothing, yet its rank and frame are told the store.
     it('fetches nothing for a map waiting its turn, and tells the store its frame all the same', () => {
       const load = vi.fn<(at: TileAt) => Promise<TileImage>>(() => new Promise(() => undefined))

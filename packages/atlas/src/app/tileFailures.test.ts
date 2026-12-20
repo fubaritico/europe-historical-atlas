@@ -54,6 +54,19 @@ describe('tileFailures', () => {
       show(1200)
       expect(report).toHaveBeenCalledWith(1200)
     })
+
+    // Copilot's review of PR #7: 1200's tiles given up in the background, then its layer rebuilt — the network back —
+    // and shown healthy: the old failure is not told over it.
+    it('lets a held failure go when its year’s layer is built anew, the new one telling its own', () => {
+      const { failures, report, show } = setup(1100)
+      vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      failures.giveUp(1200)
+      failures.forget(1200)
+      show(1200)
+      expect(report).not.toHaveBeenCalled()
+      failures.giveUp(1200)
+      expect(report).toHaveBeenCalledWith(1200)
+    })
   })
 
   describe('managed errors', () => {

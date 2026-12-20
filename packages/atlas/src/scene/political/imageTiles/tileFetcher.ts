@@ -90,6 +90,17 @@ export interface TileFetcher {
    * @returns `true` once given up
    */
   readonly gaveUp: (key: string) => boolean
+  /**
+   * Whether a tile is asked for and not come yet.
+   * @param key - the tile's key
+   * @returns `true` while it is in flight
+   */
+  readonly flies: (key: string) => boolean
+  /**
+   * How many tiles are asked for and not come yet — each will want a place in the store when it comes.
+   * @returns the count
+   */
+  readonly inFlight: () => number
   /** Stop: a tile that comes after is dropped, none is asked again. */
   readonly stop: () => void
 }
@@ -205,6 +216,8 @@ export function createTileFetcher(deps: TileFetcherDeps): TileFetcher {
         })
     },
     gaveUp: (key) => book.until(key) === Infinity,
+    flies: (key) => flying.has(key),
+    inFlight: () => flying.size,
     stop: () => {
       stopped = true
     },

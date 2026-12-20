@@ -176,6 +176,12 @@ export interface ImageTilesPort {
    */
   readonly giveUp: (year: number, error: TileLoadError) => void
   /**
+   * A year's layer built anew: a failure the one it replaces gave up is no longer the reader's to hear — the new layer
+   * tells its own (Copilot's review of PR #7).
+   * @param year - the year
+   */
+  readonly renewed: (year: number) => void
+  /**
    * The time, ms.
    * @returns now
    */
