@@ -11,7 +11,8 @@ dev decides on its card in rapport.html, and his decision comes back through arb
 report go on. A report the judge never judged is still refused whole.
 
   python3 -I build_saisie.py <year> <zone>
-Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), says it in the journal.
+Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), says it in the journal; a report with
+territories (REPO-764) also writes resultats/liens.json, their link operations (links_of_territory).
 """
 import datetime
 import glob
@@ -30,7 +31,8 @@ YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
 ARCH = pathlib.Path('%s/workspaces/find-sources/%d/%s' % (__import__('os').environ.get('ATLAS_ARCHIVE') or '/Volumes/Acer/atlas-historien', YEAR, ZONE))
 T = ARCH / 'travail'
 WORKS = ('primary', 'scholarly', 'historian-atlas')
-db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
+# ATLAS_CMS_DB: another base, read-only too (the tests' small one); the CMS's own by default.
+db = sqlite3.connect('file:%s?mode=ro' % (__import__('os').environ.get('ATLAS_CMS_DB') or '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'), uri=True)
 
 
 def say(message):
@@ -89,6 +91,53 @@ def cms_chain(title_id):
     return out
 
 
+def links_of_territory(terr, errors, lot):
+    """The link operations a territory of a report asks (REPO-764): one per link of its chain, vassal to suzerain.
+
+    The first link is the territory's own, compared with the base above its title: « confirmer » the same suzerain,
+    « corriger » another (the base's kept in 'previous', a contrary reading when it had a source), « créer » none in the
+    base. A link a work does not state is « à lire »; one the audit or the judge holds back is « à décider ».
+
+    Args:
+        terr (dict): the report's territory — 'territory', 'titleId', 'chain', 'date'.
+        errors (list[dict]): the audit's and the judge's errors of its report, each naming its place.
+        lot (str | None): the report's lot.
+
+    Returns:
+        list[dict]: {lot, territory, titleId, vassal, vassalQid, suzerain, suzerainQid, nature, date, action, previous,
+        lines, blocages}.
+    """
+    name = terr.get('territory') or ''
+    held = sorted({e.get('check') for e in errors if name in blocages.territories_of_error(e, [terr])} - {None})
+    base_chain = cms_chain(terr.get('titleId'))
+    out = []
+    for i, link in enumerate(terr.get('chain') or []):
+        above = link.get('holdsOf')
+        if not above and not (i == 0 and link.get('status') == 'independent'):
+            continue
+        ln = line('link', link.get('witness'))
+        rec = {'lot': lot, 'territory': name, 'titleId': terr.get('titleId') if i == 0 else None,
+               'vassal': link.get('lord'), 'vassalQid': link.get('lordQid'), 'suzerain': above,
+               'suzerainQid': link.get('holdsOfQid'), 'nature': 'de fait', 'date': terr.get('date'),
+               'previous': None, 'lines': [ln] if ln else [], 'blocages': held}
+        # The base's title above this link's vassal: the chain read from the territory's own title, step by step.
+        before = base_chain[i + 1] if len(base_chain) > i + 1 else None
+        if held:
+            rec['action'] = 'à décider'
+        elif not ln:
+            rec['action'] = 'à lire'
+        elif before:
+            # The same suzerain by its QID when both carry one, else by the very name of its person or its territory.
+            parts = [x.strip() for x in before['name'].split(' — ')]
+            same = before['qid'] == rec['suzerainQid'] if before.get('qid') and rec['suzerainQid'] else above in parts
+            rec['action'] = 'confirmer' if same else 'corriger'
+            rec['previous'] = None if same else before
+        else:
+            rec['action'] = 'créer'
+        out.append(rec)
+    return out
+
+
 sheets = {}
 for f in glob.glob(str(T / 'lots/*.json')):
     lot = json.load(open(f))
@@ -143,6 +192,7 @@ def merge(first, later):
     return t
 
 per, lot_of, district_map = {}, {}, {}
+territory_links = []
 accepted = 0
 for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Path(p).stat().st_mtime):
     rep_path = pathlib.Path(rep)
@@ -168,6 +218,8 @@ for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Pa
         t['_blocages'] = held.get(t.get('name'), []) + blocages.partial_only(t)
         t['_ouvertes'] = blocages.open_questions(t)
         t['_lu'] = blocages.what_was_read(hunt, t.get('name')) if (t['_blocages'] or t['_ouvertes']) else []
+    for terr in r.get('territories', []):
+        territory_links += links_of_territory(terr, (audit_res.get('errors') or []) + (jugement.get('errors') or []), r.get('lot'))
     for d in r.get('districts', []):
         dname = d.get('district')
         if dname:
@@ -280,5 +332,24 @@ for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'cré
 problems = [x for x in out if x.get('problem')]
 if problems:
     md += ['## À reprendre avant la saisie (%d)' % len(problems), ''] + ['- %s : %s' % (x['name'], x['problem']) for x in problems]
+# A territory read in several reports gives one operation a link, the latest report's (towns are merged the same way).
+territory_links = list({(x['territory'], x['vassal'], x['suzerain']): x for x in territory_links}.values())
+links_path = ARCH / 'resultats/liens.json'
+links_new = json.dumps(territory_links, ensure_ascii=False, indent=1)
+if links_path.exists() and links_path.read_text(encoding='utf-8') != links_new:
+    # the previous links kept, never overwritten unseen, nor left stale when no territory is read any more
+    keep = ARCH / ('resultats/liens-avant-%s.json' % datetime.datetime.now().strftime('%Y-%m-%d-%H%M'))
+    keep.write_text(links_path.read_text(encoding='utf-8'), encoding='utf-8')
+    links_path.unlink()
+    say('liens précédents gardés : %s' % keep.name)
+if territory_links:
+    # The territories' links (REPO-764), apart from the sheets: saisie.json stays what it was for a lot of towns. Not
+    # yet read by rapport_html.py nor decided through arbitrages.json: a link « à décider » is read in saisie.md.
+    links_path.write_text(links_new, encoding='utf-8')
+    md += ['## Liens entre territoires (%d) — `liens.json`' % len(territory_links), '']
+    for x in territory_links:
+        md.append('- **%s** relève de fait de %s — %s%s' % (x['vassal'], x['suzerain'] or 'personne', x['action'],
+                  ' (avant : %s)' % x['previous']['name'] if x.get('previous') else ''))
+    md.append('')
 (ARCH / 'resultats/saisie.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
 say('saisie %s %d : %d fiches — %s ; %d à reprendre' % (ZONE, YEAR, len(out), ', '.join('%s %d' % kv for kv in sorted(count.items())), len(problems)))

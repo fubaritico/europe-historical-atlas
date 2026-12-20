@@ -25,6 +25,19 @@ class Errors(unittest.TestCase):
         self.assertEqual(sorted(hit), ["Carpentras", "Valence"])
         self.assertEqual(B.towns_of_error({"place": "Carpentras [T5.w0] / Die [T4.w0]"}, TOWNS), ["Carpentras", "Die"])
 
+    def test_an_error_on_a_territory_holds_back_its_links_never_the_towns(self):
+        # REPO-764: a report mixing towns and territories — a territory's error stays on the territory.
+        towns = [{"name": "Pola", "districtRef": "Istrie"}, {"name": "Trieste"}]
+        territories = [{"territory": "comté de Pazin"}]
+        e = {"place": "comté de Pazin -> ducs d'Autriche", "check": "weak_chain_source"}
+        self.assertEqual(B.towns_of_error(e, towns, territories), [])
+        self.assertEqual(B.territories_of_error(e, territories), ["comté de Pazin"])
+        unplaced = {"place": "quelque chose", "check": "x"}
+        self.assertEqual(B.towns_of_error(unplaced, towns, territories), ["Pola", "Trieste"],
+                         "an error that names nothing known still holds back the whole report")
+        report = {"towns": towns, "territories": territories}
+        self.assertEqual(B.blockers(report, {"status": "REJECT", "errors": [e]}, None), {})
+
     def test_an_error_on_a_people_or_a_limit_holds_back_no_town(self):
         self.assertEqual(B.towns_of_error({"place": "limite Huns et royaumes indiens [L0.w0]"}, TOWNS), [])
         self.assertEqual(B.towns_of_error({"place": "peuple Gupta"}, TOWNS), [])

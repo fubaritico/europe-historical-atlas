@@ -279,7 +279,8 @@ def extract_claims(report, year):
     """Every claim of a report, one item each.
 
     Args:
-        report (dict): a researcher's or reader's report ('districts', 'towns', 'peoples', 'limits', 'findings').
+        report (dict): a researcher's or reader's report ('districts', 'towns', 'territories', 'peoples', 'limits',
+            'findings').
         year (int): the year of the research.
 
     Returns:
@@ -315,6 +316,19 @@ def extract_claims(report, year):
             add("D%d.w%d" % (i, j), "detenteur", "En %d, « %s » est tenu par %s." % (year, name, d.get("holder")), w, fragile, name, name)
         for j, w in enumerate(d.get("independenceWitnesses") or []):
             add("D%d.i%d" % (i, j), "lien", "En %d, %s, qui tient « %s », ne relève de fait d'aucun souverain." % (year, d.get("holder"), name), w, fragile, name, d.get("holder"))
+
+    # A territory with no town (REPO-764): each link of its chain is a claim, as a district's.
+    for i, r in enumerate(report.get("territories") or []):
+        name = r.get("territory") or "?"
+        for j, link in enumerate(r.get("chain") or []):
+            lord, above, status = link.get("lord"), link.get("holdsOf"), link.get("status")
+            if above:
+                claim = "En %d, %s relève de fait de %s." % (year, lord, above)
+            elif status == "independent":
+                claim = "En %d, %s ne relève de fait de personne (indépendant)." % (year, lord)
+            else:
+                claim = "En %d, %s est au sommet de la chaîne de « %s » (%s)." % (year, lord, name, status)
+            add("R%d.c%d" % (i, j), "lien", claim, link.get("witness"), r.get("fragile"), name, lord)
 
     for i, t in enumerate(report.get("towns") or []):
         name, holder = t.get("name") or "?", t.get("holder")
@@ -721,7 +735,7 @@ def judge_report(report_path, model="sonnet", batch=8, verdicts_file=None, coher
         warnings += w
     if not items:
         errors.append({"place": os.path.basename(report_path), "check": "nothing_judged",
-                       "detail": "Aucune affirmation à juger (ni district, ville, peuple, limite ou trouvaille avec une citation) : rien n'a été jugé."})
+                       "detail": "Aucune affirmation à juger (ni district, ville, territoire, peuple, limite ou trouvaille avec une citation) : rien n'a été jugé."})
     places = {it["id"]: it["lieu"] for it in items}
     types = {it["id"]: it["type"] for it in items}
     for c in conflicts:
