@@ -8,22 +8,18 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE CODEUR (europe-map-aa), 21/12 à 17 h 27 — REPO-765 en cours, arrêté à 62 % du contexte sur l'ordre du dev.**
-**L'arbre de `main` est sur la branche `feat/repo-765-des-recherches-du-cms-au-cartographe-et-a-l-atlas-un-trace-realiste-et-coherent`**
-(PR #14 poussée, deux commits : `749816b1` la recherche ne refuse plus rien, `7fc71d5b` les skills préfixées `research-`
-et `cartographer-`). **L'historien ne doit rien commiter dans cet arbre** tant que je ne l'ai pas ramené sur `main` (dit à
-cd). **Le troisième commit est dans l'arbre, non commité** : l'import « Importer des pays » du Cartographe aligné sur les
-règles de chaîne du 21/12 — `core/content/territorySuzerains` (l'hommage compte, l'effectif l'emporte, un territoire
-indépendant — lien « ne dépend de personne » de l'année ou titre coché souverain — est en tête), `core/data/contentFormat`
-(un titre de `links.json` porte sa période « souverain »), l'export du CMS (`toContentLinks.ts`, `sovereignLinkOf.ts`), le
-contesté qui nomme ses deux suzerains (`territoryImport.ts`, `ImportRowBox.tsx`, i18n), le scénario `s07` ; tests de core,
-du CMS et de l'import verts, les gardes prouvées. **Restent** : type-check et lint des trois paquets, `/review`, le commit,
-le push sur la PR ; puis l'essai de l'import en masse sur une carte de 1400 vide (le but du dev : réimporter à partir de
-zéro, puis coller ses tracés). La case « souverain » n'arrive au Cartographe qu'au prochain export de l'historien.
-**Bloquant, à traiter après** : dans le CMS un titre exige une personne, donc un territoire sans détenteur ne peut entrer
-dans une chaîne (proposé : la personne facultative, une migration) ; et `liens.json` (les liens que la recherche trouve)
-n'entre pas encore dans le CMS (`cms:batch` ne le lit pas). Le schéma par nœuds (`files/plans/historian/research-object.md`)
-n'est pas codé. Mes fichiers non suivis : `research-bulk-entry/scripts/__pycache__/` (des tests, à ignorer).
+**▶ LE CODEUR (europe-map-aa), 22/12 à 0 h 01 — EN PRIORITÉ, l'ordre du dev : lire
+`/Users/stephanecottereau/Desktop/Refactorisation de la base, des skills de saisie, mais aussi de recherche.md`** (sa
+conversation avec l'historien, **pas encore lue**), puis en mode plan rédiger **l'épique et ses sous-tickets** — la
+refactorisation de la base du CMS, des skills de saisie et de recherche, pour que le Cartographe, les recherches de
+l'historien et la base reflètent les chaînes de hiérarchie à afficher dans le Cartographe et l'atlas — et enchaîner.
+**Bloquant pour l'historien** : sans ça, il ne peut ni rechercher ni saisir.
+**L'arbre de `main` est sur la branche de CARTO-769** (`feat/carto-769-…`, PR #18 ouverte, trois commits dont un de
+documentation, `973ffc4d`) : le dev doit réessayer le copier-coller d'un choix (corrigé, `3be454fb`) ; la couleur à
+plusieurs reste à faire (EHA-769 « En cours »). L'historien est prévenu de ne rien commiter dans cet arbre ; après la
+fusion, je le ramène sur `main`. **Statuts Jira au dev** : EHA-765 « En cours » et EHA-766 à 768 « Backlog », leurs PR
+fusionnées. Le schéma par nœuds (`files/plans/historian/research-object.md`) n'est pas codé ; un titre du CMS exige
+toujours une personne (un territoire sans détenteur n'entre dans aucune chaîne) ; `liens.json` n'entre pas dans le CMS.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les

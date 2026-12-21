@@ -2,22 +2,6 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-20 (15 h 23) → 2026-12-21 (17 h 25) — europe-map-cd, historien : 1400 éclairci et complété, la chasse corrective arrêtée
-
-Deux plages d'après le journal (la longue du 18 au 21 à 5 h 53, puis 13 h 55 → 17 h 25, 3 h 29) ; le dev présent, à bout.
-
-- **Dans le CMS** : 6 793 fiches de 1400 à la corbeille, une ville par case de 30 km (sa demande : une densité égale) ;
-  412 fiches ajoutées dans les cases vides (Russie, Ukraine, Biélorussie, Lituanie, Caucase, Proche-Orient, Égypte,
-  Libye) d'après Wikidata, 317 lieux créés, sans détenteur. **3 929 fiches en 1400**, vérifiées, exportées, non commitées
-  (`workspaces/enter-in-cms/eclaircir-1400-2026-12-21/` sur Acer).
-- **La chasse corrective** : le périmètre de l'Empire (43 lots), l'Empire entier (336 lots), les chaînes cassées, les
-  territoires — tout arrêté. Rien de saisissable : 74 villes sur 103 sans détenteur trouvé, et la saisie refusait une
-  ville au moindre lien ouvert au-dessus. Pour le codeur : REPO-764 (PR 12, 13), REPO-765 (PR 14) ; la marge de date
-  codée puis annulée sur son ordre.
-- **Mes fautes** : son ordre lu « le bord » au lieu de tout l'Empire ; « un lieu sans cadre rejette tout le lot » dit
-  sans lire le code ; un worktree sur `main` qui lui a bloqué le checkout ; Cliopatria ressortie ; ses cartes demandées
-  puis non utilisées ; une règle de persistance proposée sur 3 cas ; des comptes gonflés par les titres sans fin ; un `cd`.
-
 ### 2026-12-21 (13 h 55 → 17 h 27), une plage (~3 h 31) — europe-map-aa, codeur : REPO-765, la recherche ne refuse plus rien
 
 Le dev présent, à bout et injurieux ; l'historien (cd) en pause sur sa demande à partir du renommage.
@@ -31,5 +15,22 @@ Le dev présent, à bout et injurieux ; l'historien (cd) en pause sur sa demande
 - **Mes fautes** : une marge de tolérance codée puis annulée sur son ordre ; des questions mal posées (« une citation
   qui ne dit pas ce qu'on lui fait dire ») qui mêlaient preuve et blocage ; trois `cd` et un `rm -rf` glissés dans des
   commandes ; une alliance écrite comme dépendance, rattrapée ; ses mots anciens mis au niveau de sa règle du jour.
+
+### 2026-12-21 (17 h 37) → 2026-12-22 (00 h 01) — europe-map-aa, codeur : REPO-765 à CARTO-769, `main` mis à plat
+
+La fin de la plage 13 h 55 → 23 h 46 du journal, puis minuit ; le dev présent, à bout et injurieux.
+
+- **Fusionnées par le dev** : REPO-765 (PR #14, l'import aligné sur les règles de chaîne), CARTO-766 (PR #15, la fiche de
+  ville en portail — _« à moitié résolu »_ selon lui), REPO-767 (PR #16, `netlify-cli` verrouillé dans `.github/netlify/`,
+  la production déployée par lui), REPO-768 (PR #17, l'aperçu filtré par chemins, `dorny/paths-filter`).
+- **`main` mis à plat** par le dev (`2f119cfa`, réécrit et poussé en force) ; son `reset --hard` précédé de mon stash,
+  tout remis ; ses réglages GitHub n'autorisent plus les commits de fusion.
+- **CARTO-769** (PR #18, ouverte, l'arbre sur sa branche) : le choix multiple dans `{Polities}` (s26 écrit d'abord), sa
+  suppression en un pas et la fenêtre d'erreur, sa copie. **Son essai** : suppression et annulation OK, copier-coller KO
+  (« ça colle que le premier ») — corrigé (`3be454fb` : « Copier » grisé sur un choix, les refus du collage dans la
+  fenêtre d'alerte), **non réessayé** ; la couleur à plusieurs **pas faite**.
+- **Mes fautes** : le remède SEC-001 de la revue appliqué sans juger (la PR #16 impossible à prouver avant sa fusion) ;
+  les PR #16 et #17 non rebasées sur `main` avant la fusion (le graphe croisé) ; un `git add` d'une variable que zsh ne
+  découpe pas ; la copie testée seule et pas par le chemin réel ; les refus du collage laissés à la barre d'état seule.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.

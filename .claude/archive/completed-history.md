@@ -2,6 +2,22 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-20 (15 h 23) → 2026-12-21 (17 h 25) — europe-map-cd, historien : 1400 éclairci et complété, la chasse corrective arrêtée
+
+Deux plages d'après le journal (la longue du 18 au 21 à 5 h 53, puis 13 h 55 → 17 h 25, 3 h 29) ; le dev présent, à bout.
+
+- **Dans le CMS** : 6 793 fiches de 1400 à la corbeille, une ville par case de 30 km (sa demande : une densité égale) ;
+  412 fiches ajoutées dans les cases vides (Russie, Ukraine, Biélorussie, Lituanie, Caucase, Proche-Orient, Égypte,
+  Libye) d'après Wikidata, 317 lieux créés, sans détenteur. **3 929 fiches en 1400**, vérifiées, exportées, non commitées
+  (`workspaces/enter-in-cms/eclaircir-1400-2026-12-21/` sur Acer).
+- **La chasse corrective** : le périmètre de l'Empire (43 lots), l'Empire entier (336 lots), les chaînes cassées, les
+  territoires — tout arrêté. Rien de saisissable : 74 villes sur 103 sans détenteur trouvé, et la saisie refusait une
+  ville au moindre lien ouvert au-dessus. Pour le codeur : REPO-764 (PR 12, 13), REPO-765 (PR 14) ; la marge de date
+  codée puis annulée sur son ordre.
+- **Mes fautes** : son ordre lu « le bord » au lieu de tout l'Empire ; « un lieu sans cadre rejette tout le lot » dit
+  sans lire le code ; un worktree sur `main` qui lui a bloqué le checkout ; Cliopatria ressortie ; ses cartes demandées
+  puis non utilisées ; une règle de persistance proposée sur 3 cas ; des comptes gonflés par les titres sans fin ; un `cd`.
+
 ### 2026-12-21 (01 h 56 → 05 h 03), une plage (~3 h 07) — europe-map-aa, codeur : EHA-764 fini (PR 13), Paris 1200 passe 11
 
 Le dev présent ; l'historien (cd) relançait ses lots à côté.
