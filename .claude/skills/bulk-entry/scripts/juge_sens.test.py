@@ -92,6 +92,31 @@ class Extraction(unittest.TestCase):
         self.assertEqual(c[0]["lieu"], "trouvaille Adogit")
         self.assertEqual([i["fragile"] for i in c], [False, False, True, False])
 
+    def test_each_link_of_a_territory_becomes_one_claim(self):
+        # REPO-764: a territory with no town, judged link by link as a district's chain.
+        w = {"quote": "q", "work": "W", "kind": "scholarly", "where": "p. 1"}
+        report = {"territories": [{"territory": "comté de Pazin", "fragile": True, "chain": [
+            {"lord": "comté de Pazin", "holdsOf": "ducs d'Autriche", "status": "vassal", "witness": w},
+            {"lord": "ducs d'Autriche", "holdsOf": None, "status": "sovereign", "witness": w},
+            {"lord": "Raguse", "holdsOf": None, "status": "independent", "witness": w}]}]}
+        c = J.extract_claims(report, 1400)
+        self.assertEqual([(i["id"], i["type"], i["sujet"], i["lieu"], i["fragile"]) for i in c], [
+            ("R0.c0", "lien", "comté de Pazin", "comté de Pazin", True),
+            ("R0.c1", "lien", "ducs d'Autriche", "comté de Pazin", True),
+            ("R0.c2", "lien", "Raguse", "comté de Pazin", True)])
+        self.assertEqual([i["affirmation"] for i in c], [
+            "En 1400, comté de Pazin relève de fait de ducs d'Autriche.",
+            "En 1400, ducs d'Autriche est au sommet de la chaîne de « comté de Pazin » (sovereign).",
+            "En 1400, Raguse ne relève de fait de personne (indépendant)."])
+
+    def test_a_territory_s_second_witness_is_judged_on_the_same_link(self):
+        w = {"quote": "q", "work": "W", "kind": "scholarly", "where": "p. 1"}
+        report = {"territories": [{"territory": "Pazin", "witnesses": [dict(w, work="V")], "chain": [
+            {"lord": "Pazin", "holdsOf": "Autriche", "status": "vassal", "witness": w}]}]}
+        c = J.extract_claims(report, 1400)
+        self.assertEqual([i["id"] for i in c], ["R0.c0", "R0.w0"])
+        self.assertEqual(len(J.group_claims(c)), 1, "the two works corroborate one same claim")
+
     def test_a_fragile_people_is_judged_fragile(self):
         c = J.extract_claims({"peoples": [{"people": "Vascons", "fragile": True, "witnesses": [{"quote": "q"}]}]}, 500)
         self.assertTrue(c[0]["fragile"])

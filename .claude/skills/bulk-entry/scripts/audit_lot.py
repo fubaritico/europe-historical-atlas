@@ -26,7 +26,7 @@ SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
 
 # The lists this audit reads. Any other non-empty list of a report (links, lords, territories, findings…) is named in
 # the refusal of a report where nothing was checked, so the reader knows what was left unread.
-READ_KEYS = ("districts", "towns", "peoples", "limits", "findings")
+READ_KEYS = ("districts", "towns", "territories", "peoples", "limits", "findings")
 # The status of a limit nobody has read yet: it claims nothing, so it needs no witness.
 OPEN_LIMIT = "à lire"
 # The prefixes of a people's and a limit's place in an error (people_place, limit_place): blocages.py reads them to
@@ -245,17 +245,74 @@ def chain_top_status(chain: list):
     """
     return chain[-1].get("status") if chain else None
 
+def audit_chain(name: str, chain: list, errors: list, seen=None):
+    """Check a chain link by link: its witness word for word, a work and never an encyclopaedia, and a top reached.
+
+    Args:
+        name (str): the district's or territory's name, written in the errors' 'place'.
+        chain (list[dict]): the links, each with 'lord', 'witness' and 'status'.
+        errors (list): appended to with weak_chain_source, incomplete_chain and the witnesses' own checks.
+        seen (set | None): the witnesses already checked, added to.
+    """
+    reached_top = False
+    for idx, link in enumerate(chain):
+        lord = link.get("lord", f"link-{idx}")
+        w = link.get("witness")
+        check_witness(w, f"{name} -> {lord}", errors, seen)
+        if isinstance(w, dict) and w.get("kind") not in SCHOLARLY:
+            errors.append({"place": f"{name} -> {lord}", "check": "weak_chain_source", "detail": f"Chain link relies on {w.get('kind')}"})
+        if link.get("status") in {"sovereign", "unknown", "independent"}:
+            reached_top = True
+    if chain and not reached_top:
+        errors.append({"place": name, "check": "incomplete_chain", "detail": "Chain does not reach status 'sovereign', 'independent', or 'unknown'."})
+
+
+def audit_territories(territories: list, errors: list, seen=None):
+    """Check the territories of a report with no town (REPO-764) as a district and its towns are checked.
+
+    Each chain is checked link by link (audit_chain); a closed chain needs its top polity; a top that differs from the
+    frame's polity (cadre.tsv, expectedMacroQid), or a territory with no frame, needs two independent scholarly works.
+
+    Args:
+        territories (list[dict]): {territory, chain, topPolityQid, expectedMacroQid…}, as chasse.py writes them.
+        errors (list): appended to with empty_chain, missing_top_polity, missing_macro_frame, unverified_enclave and
+            the chain's own checks.
+        seen (set | None): the witnesses already checked, added to.
+    """
+    for t in territories:
+        name = t.get("territory", "unknown-territory")
+        chain = t.get("chain") or []
+        if not chain:
+            errors.append({"place": name, "check": "empty_chain", "detail": "Territory has no hierarchical chain."})
+            continue
+        audit_chain(name, chain, errors, seen)
+        for w in t.get("witnesses") or []:
+            check_witness(w, f"{name} (second témoin)", errors, seen)
+        top, macro = t.get("topPolityQid"), t.get("expectedMacroQid")
+        if not top and chain_top_status(chain) != "unknown":
+            errors.append({"place": name, "check": "missing_top_polity", "detail": "Territory has a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
+        all_w = [l.get("witness") for l in chain] + list(t.get("witnesses") or [])
+        works = {w.get("work") for w in all_w if isinstance(w, dict) and w.get("kind") in SCHOLARLY} - {None}
+        # The top in the frame, or two independent works (the historian, 2026-12-20): a territory from another lot has
+        # no frame of its own.
+        if not macro and len(works) < 2:
+            errors.append({"place": name, "check": "missing_macro_frame", "detail": "No expectedMacroQid from cadre.tsv, and fewer than two independent scholarly works in its chain."})
+        elif macro and top and top != macro and len(works) < 2:
+            errors.append({"place": name, "check": "unverified_enclave",
+                           "detail": f"Top polity QID '{top}' contradicts macro-frame '{macro}' without two independent scholarly works in its chain."})
+
+
 def audit_report(report_path: str) -> dict:
     """Audit one researcher's or reader's report against the saved texts and the macro-frame.
 
-    Checks every witness of districts, towns, peoples, limits and findings, then every other quotation with its file
+    Checks every witness of districts, towns, territories (REPO-764), peoples, limits and findings, then every other quotation with its file
     wherever it stands (quoted_witnesses), that a chain reaches a sovereign and its top polity is set (topPolityQid), that towns carry expectedMacroQid, that a holder is not asserted on an encyclopaedia alone, and that a top polity differing from the macro-frame carries borderConflict with two scholarly witnesses. Writes nothing.
 
     Args:
-        report_path (str): path of the report JSON ('districts', 'towns', 'peoples', 'limits', 'findings').
+        report_path (str): path of the report JSON ('districts', 'towns', 'territories', 'peoples', 'limits', 'findings').
 
     Returns:
-        dict: {'report': file name, 'status': 'PASS' or 'REJECT', 'checkedCount': int (districts, towns, the
+        dict: {'report': file name, 'status': 'PASS' or 'REJECT', 'checkedCount': int (districts, towns, territories, the
         peoples, limits and findings that carry a witness, and every other quotation with its file), 'quotesChecked':
         int (the quotations checked word for word), 'errors': [{'place', 'check', 'detail'}]}; a report with nothing to check is REJECT (nothing_checked).
     """
@@ -274,19 +331,7 @@ def audit_report(report_path: str) -> dict:
         district_index[dname] = d
         if d.get("holder") and not chain:
             errors.append({"place": dname, "check": "empty_chain", "detail": "District has a holder but no hierarchical chain."})
-
-        reached_top = False
-        for idx, link in enumerate(chain):
-            lord = link.get("lord", f"link-{idx}")
-            w = link.get("witness")
-            check_witness(w, f"{dname} -> {lord}", errors, seen)
-            if isinstance(w, dict) and w.get("kind") not in SCHOLARLY:
-                errors.append({"place": f"{dname} -> {lord}", "check": "weak_chain_source", "detail": f"Chain link relies on {w.get('kind')}"})
-            if link.get("status") in {"sovereign", "unknown", "independent"}:
-                reached_top = True
-
-        if chain and not reached_top:
-            errors.append({"place": dname, "check": "incomplete_chain", "detail": "Chain does not reach status 'sovereign', 'independent', or 'unknown'."})
+        audit_chain(dname, chain, errors, seen)
 
         if d.get("holder") and chain and not d.get("topPolityQid") and chain_top_status(chain) != "unknown":
             errors.append({"place": dname, "check": "missing_top_polity", "detail": "District has a holder and a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
@@ -327,7 +372,9 @@ def audit_report(report_path: str) -> dict:
                     "detail": f"Top polity QID '{top_qid}' contradicts macro-frame '{macro_qid}' without borderConflict + 2 scholarly witnesses."
                 })
 
-    checked = len(districts) + len(towns) + audit_peoples_and_limits(data, errors, seen) + audit_findings(data, errors, seen)
+    territories = data.get("territories") or []
+    audit_territories(territories, errors, seen)
+    checked = len(districts) + len(towns) + len(territories) + audit_peoples_and_limits(data, errors, seen) + audit_findings(data, errors, seen)
     # Every other quotation with its file, wherever it stands and whatever the report's format (links, lords, a format
     # to come): checked word for word too, so that no new format passes unread (the dev, 2026-12-16).
     for path, w in quoted_witnesses(data):
@@ -337,7 +384,7 @@ def audit_report(report_path: str) -> dict:
     if not checked:
         unread = sorted(k for k, v in data.items() if k not in READ_KEYS and isinstance(v, list) and v)
         errors.append({"place": os.path.basename(report_path), "check": "nothing_checked",
-                       "detail": "No district, town, people, limit or finding with a witness, and no quotation with its file, in this report: nothing was checked%s." % (
+                       "detail": "No district, town, territory, people, limit or finding with a witness, and no quotation with its file, in this report: nothing was checked%s." % (
                            " (lists not read by this audit: %s)" % ", ".join(unread) if unread else "")})
 
     return {

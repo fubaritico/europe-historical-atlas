@@ -205,6 +205,115 @@ class Plain(unittest.TestCase):
             tmp.cleanup()
 
 
+
+def territory_archive(tmp, territories, places=None):
+    """An archive whose lot carries territories (REPO-764), its places the given ones (none by default)."""
+    zone = correction_archive(tmp, places or [])
+    path = os.path.join(zone, "travail", "lots", "L1.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    data["territories"] = territories
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    return zone
+
+
+PAZIN = {"territory": "comté de Pazin", "titleId": 2771, "qid": None, "holder": "les Habsbourg",
+         "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}
+
+
+class Territories(unittest.TestCase):
+    """A lot of territories with no town (REPO-764): each asks its link above, and the report lists its chain."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["ATLAS_JOURNAL"] = os.path.join(self.tmp.name, "journal.log")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def hunt(self):
+        return chasse.Hunt(500, "correction", "L1", archive=self.tmp.name, oracle=T.offline_oracle(self.tmp.name),
+                           model_fn=T.FakeModel(lambda q, p: {}))
+
+    def resolve(self, hunt, answer):
+        """The territory's question resolved with this answer, as the loop leaves it."""
+        q = next(q for q in hunt.s["questions"].values() if q["type"] == "lien")
+        answer = dict({"id": "R1", "question": q["id"], "oeuvre": "Ein Werk", "work": "werk", "kind": "scholarly",
+                       "where": "p. 1", "citation": "Pazin gehörte den Herzögen von Österreich.", "file": "/x.txt",
+                       "sujet": "comté de Pazin", "titre": "comté de Pazin", "date_lue": "1400"}, **answer)
+        hunt.s["reponses"]["R1"] = answer
+        q["reponses"] = ["R1"]
+        q["etat"] = "resolue"
+        return q
+
+    def test_a_territory_of_the_lot_asks_its_link_above_at_once(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        qs = list(hunt.s["questions"].values())
+        self.assertEqual([(q["type"], q["sujet"], q["attendu"]["qid"]) for q in qs],
+                         [("lien", "comté de Pazin", "Q13590051")])
+        self.assertEqual([t["titleId"] for t in hunt.s["territoires"].values()], [2771])
+
+    def test_an_open_territory_is_not_in_the_report(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        report = self.hunt().build_report()
+        self.assertEqual([report["territories"], report["towns"], report["districts"]], [[], [], []])
+        self.assertEqual(len(report["notFound"]), 1)
+
+    def test_a_read_territory_carries_its_chain_to_the_frame(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        self.resolve(hunt, {"au_dessus": "ducs d'Autriche", "sommet": "Q13590051"})
+        [t] = hunt.build_report()["territories"]
+        self.assertEqual([t["territory"], t["titleId"], t["topPolityQid"], t["date"], t["expectedMacroQid"]],
+                         ["comté de Pazin", 2771, "Q13590051", "1400", "Q13590051"])
+        self.assertEqual([(l["lord"], l["holdsOf"], l["status"]) for l in t["chain"]],
+                         [("comté de Pazin", "ducs d'Autriche", "vassal"), ("ducs d'Autriche", None, "sovereign")])
+        self.assertEqual(t["chain"][0]["witness"]["quote"], "Pazin gehörte den Herzögen von Österreich.")
+
+    def test_a_link_from_outside_with_no_town_becomes_a_territory_with_its_title(self):
+        territory_archive(self.tmp.name, [])
+        hunt = self.hunt()
+        with open(os.path.join(hunt.dir, "questions-externes.json"), "w", encoding="utf-8") as f:
+            json.dump([{"id": "titre-2521", "type": "lien", "sujet": "république de Raguse", "note": "aucun lien"}], f)
+        self.assertEqual(hunt.import_external(), 1)
+        self.assertEqual([t["titleId"] for t in hunt.s["territoires"].values()], [2521])
+        self.assertEqual([q["type"] for q in hunt.s["questions"].values()], ["lien"])
+
+    def test_a_territory_with_no_frame_asks_a_second_work(self):
+        # Review QUAL-005: the audit asks two independent works of a territory with no frame — the hunt asks for them.
+        territory_archive(self.tmp.name, [])
+        hunt = self.hunt()
+        hunt.add_territory({"territory": "république de Raguse", "titleId": 2521})
+        hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "république de Raguse", "detail": "x"}])
+        self.assertEqual(sorted(q["type"] for q in hunt.s["questions"].values()), ["lien", "second_temoin"])
+
+    def test_a_link_already_read_is_confirmed_by_a_second_work_not_asked_as_an_independence(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        self.resolve(hunt, {"au_dessus": "ducs d'Autriche"})
+        hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "comté de Pazin", "detail": "x"}])
+        conf = [q for q in hunt.s["questions"].values() if q["type"] == "confirmation"]
+        self.assertEqual([(q["cherche_avec"], q["exclure"]) for q in conf], [("ducs d'Autriche", ["werk"])])
+        self.assertFalse([q for q in hunt.s["questions"].values() if q["type"] == "second_temoin"])
+
+    def test_a_confirmation_s_witness_is_in_the_report(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        root = self.resolve(hunt, {"au_dessus": "ducs d'Autriche", "sommet": "Q13590051"})
+        hunt._open_confirmation(root, "ducs d'Autriche", {"werk"}, "x")
+        conf = next(q for q in hunt.s["questions"].values() if q["type"] == "confirmation")
+        hunt.s["reponses"]["R2"] = dict(hunt.s["reponses"]["R1"], id="R2", question=conf["id"], work="anderes", oeuvre="Ein anderes Werk")
+        conf["reponses"], conf["etat"] = ["R2"], "resolue"
+        [t] = hunt.build_report()["territories"]
+        self.assertEqual([w["work"] for w in t["witnesses"]], ["Ein anderes Werk"])
+
+    def test_a_lot_of_towns_alone_has_no_territory(self):
+        correction_archive(self.tmp.name, [dict(AVIGNON, base=base(["sans_ligne"]))])
+        report = self.hunt().build_report()
+        self.assertEqual([report["territories"], len(report["towns"])], [[], 1])
+
 if __name__ == "__main__":
     warnings.simplefilter("ignore", ResourceWarning)
     unittest.main()
