@@ -13,6 +13,7 @@ import { testStore } from '../../../canvas/testGestureContext'
 import { createPolityColourSource } from '../../../state/polityColourSource'
 import { cityDetailText } from '../../testing/cityDetailText'
 import { renderInEnglish } from '../../testing/renderInEnglish'
+import { PanelFoldContext } from '../../utils/panelFold'
 import { showListRow } from '../../utils/showListRow'
 
 import { CitiesPanel } from './CitiesPanel'
@@ -974,6 +975,22 @@ describe('CitiesPanel — the city chosen and its box (CARTO-384)', () => {
   // L3–L4: N/A — the panel reads the store and forwards.
 
   describe('edge cases', () => {
+    it("shows Metz's box when the map opens it while the panel is folded on its head", () => {
+      // The dev, 2026-12-21: a double-click on a city's point, its panel folded — the box was modal but drawn inside
+      // the folded body, hidden: nothing showed, and only ‹esc› gave the map back.
+      const store = testStore(documentWithIds())
+      store.getState().setCities([PARIS, METZ])
+      renderInEnglish(
+        <PanelFoldContext value={{ folded: true, open: () => undefined }}>
+          <CitiesPanel store={store} colours={createPolityColourSource(AUTOMATIC_PALETTE)} />
+        </PanelFoldContext>
+      )
+      act(() => {
+        store.getState().openCity('metz')
+      })
+      expect(screen.getByRole('dialog', { name: 'Metz' }).closest('[hidden]')).toBeNull()
+    })
+
     it('opens no box for a city of another year chosen on the map', () => {
       const { store } = mount()
       act(() => {
