@@ -23,6 +23,12 @@ from pages_livre import strip_marks  # noqa: E402
 INLINE_MARK_RE = re.compile(r"\s*={2,}\s*page\s+[^=\n]+?\s*={2,}\s*", re.IGNORECASE)
 
 SCHOLARLY = {"primary", "scholarly", "historian-atlas"}
+# A bishop's see and an archbishop's (or a patriarch's), by the words of their names (REPO-764): « évêché de Liège »,
+# « prince-évêque », « Hochstift »… — never « archevêché », whose « évêché » is inside a word.
+EPISCOPAL_RE = re.compile(r"\b(évêchés?|évêques?|evêchés?|eveches?|eveques?|diocèses?|dioceses?|bishoprics?|bishops?|"
+                          r"prince-évêchés?|hochstifts?|bistums?|fürstbistums?|bischofs?)\b", re.IGNORECASE)
+ARCHIEPISCOPAL_RE = re.compile(r"(archevêché|archevêque|archeveche|archeveque|archidiocèse|archdiocese|archbishop|"
+                               r"erzbistum|erzstift|erzbischof|patriarca|patriarch)", re.IGNORECASE)
 
 # The lists this audit reads. Any other non-empty list of a report (links, lords, territories, findings…) is named in
 # the refusal of a report where nothing was checked, so the reader knows what was left unread.
@@ -261,10 +267,11 @@ def audit_chain(name: str, chain: list, errors: list, seen=None):
         check_witness(w, f"{name} -> {lord}", errors, seen)
         if isinstance(w, dict) and w.get("kind") not in SCHOLARLY:
             errors.append({"place": f"{name} -> {lord}", "check": "weak_chain_source", "detail": f"Chain link relies on {w.get('kind')}"})
-        if link.get("status") in {"sovereign", "unknown", "independent"}:
+        # « ended »: a title the reading says no longer exists at the year has no one above (REPO-764)
+        if link.get("status") in {"sovereign", "unknown", "independent", "ended"}:
             reached_top = True
     if chain and not reached_top:
-        errors.append({"place": name, "check": "incomplete_chain", "detail": "Chain does not reach status 'sovereign', 'independent', or 'unknown'."})
+        errors.append({"place": name, "check": "incomplete_chain", "detail": "Chain does not reach status 'sovereign', 'independent', 'ended', or 'unknown'."})
 
 
 def audit_territories(territories: list, errors: list, seen=None):
@@ -275,8 +282,8 @@ def audit_territories(territories: list, errors: list, seen=None):
 
     Args:
         territories (list[dict]): {territory, chain, topPolityQid, expectedMacroQid…}, as chasse.py writes them.
-        errors (list): appended to with empty_chain, missing_top_polity, missing_macro_frame, unverified_enclave and
-            the chain's own checks.
+        errors (list): appended to with empty_chain, spiritual_link, missing_top_polity, missing_macro_frame,
+            unverified_enclave and the chain's own checks.
         seen (set | None): the witnesses already checked, added to.
     """
     for t in territories:
@@ -286,10 +293,17 @@ def audit_territories(territories: list, errors: list, seen=None):
             errors.append({"place": name, "check": "empty_chain", "detail": "Territory has no hierarchical chain."})
             continue
         audit_chain(name, chain, errors, seen)
+        for link in chain:
+            # The Church: the link sought is temporal; a bishopric under its archbishopric is the spiritual order, never
+            # entered as a subjection (the historian, 2026-12-21; the base holds none in 1400).
+            if EPISCOPAL_RE.search(link.get("lord") or "") and ARCHIEPISCOPAL_RE.search(link.get("holdsOf") or ""):
+                errors.append({"place": f"{name} -> {link.get('lord')}", "check": "spiritual_link",
+                               "detail": f"A bishopric under an archbishopric ({link.get('holdsOf')}) is a spiritual bond, not the temporal link sought."})
         for w in t.get("witnesses") or []:
             check_witness(w, f"{name} (second témoin)", errors, seen)
         top, macro = t.get("topPolityQid"), t.get("expectedMacroQid")
-        if not top and chain_top_status(chain) != "unknown":
+        # an ended title has no polity above it to check against the frame
+        if not top and chain_top_status(chain) not in ("unknown", "ended"):
             errors.append({"place": name, "check": "missing_top_polity", "detail": "Territory has a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
         all_w = [l.get("witness") for l in chain] + list(t.get("witnesses") or [])
         works = {w.get("work") for w in all_w if isinstance(w, dict) and w.get("kind") in SCHOLARLY} - {None}
