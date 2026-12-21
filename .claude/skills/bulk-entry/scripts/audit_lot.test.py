@@ -306,6 +306,37 @@ class Territories(unittest.TestCase):
             json.dump(data, open(path, 'w'))
             self.assertIn('quote_mismatch', checks(path))
 
+    def church(self, tmp, lord, above):
+        path = territory_report(tmp)
+        data = json.load(open(path))
+        data['territories'][0]['chain'][0].update(lord=lord, holdsOf=above)
+        json.dump(data, open(path, 'w'))
+        return checks(path)
+
+    def test_a_bishopric_under_its_archbishopric_is_refused_as_a_spiritual_bond(self):
+        # the historian, 2026-12-21: the link sought is temporal, never évêché -> archevêché
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.church(tmp, 'évêché de Liège', 'archevêché de Cologne'), ['spiritual_link'])
+            self.assertEqual(self.church(tmp, 'Bistum Bamberg', 'Erzbistum Mainz'), ['spiritual_link'])
+            # review QUAL-004: the compounds and plurals
+            self.assertEqual(self.church(tmp, 'Fürstbistum Bamberg', 'Erzstift Mainz'), ['spiritual_link'])
+            self.assertEqual(self.church(tmp, 'Hochstift Würzburg', 'Erzbistum Mainz'), ['spiritual_link'])
+            self.assertEqual(self.church(tmp, 'the bishops of Metz', 'the archbishop of Trier'), ['spiritual_link'])
+
+    def test_a_bishopric_under_a_lay_lord_and_an_archbishopric_above_a_bishop_are_not_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(self.church(tmp, 'évêché de Liège', 'Saint-Empire'), [])
+            # « archevêché » holds « évêché » inside a word: an archbishopric is no bishopric
+            self.assertEqual(self.church(tmp, 'archevêché de Cologne', 'archevêché de Mayence'), [])
+
+    def test_a_title_that_no_longer_exists_closes_its_chain_without_a_top(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = territory_report(tmp, top=None)
+            data = json.load(open(path))
+            data['territories'][0]['chain'] = [dict(data['territories'][0]['chain'][0], holdsOf=None, status='ended')]
+            json.dump(data, open(path, 'w'))
+            self.assertEqual(checks(path), [])
+
     def test_a_closed_chain_needs_its_top_polity(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIn('missing_top_polity', checks(territory_report(tmp, top=None)))

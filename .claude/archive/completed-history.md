@@ -2,6 +2,25 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-18 (20 h 03) → 2026-12-20 (01 h 15), en deux plages (jusqu'à ~01 h 20 le 19, puis ~21 h 15 → 01 h 15) — codeur : un essai hors chantier, Paris vers 1200 en plan-relief dans Blender
+
+Le dev à distance, sur son autre ordinateur ; l'oracle indexait pendant ce temps. Rien de branché à l'atlas, rien de
+commité : tout est dans `files/spikes/paris-1200/` (son `README.md` dit la méthode, son `NEXT.md` la reprise).
+
+- **Blender 5.3.1 piloté en ligne de commande**, sans connecteur (le connecteur officiel de Blender Lab existe, non
+  installé). Dix passes, chacune regardée par le dev ; les images lui partent par son Google Drive (l'application Mail
+  ne répond pas à l'automatisation sans un clic à l'écran).
+- **L'implantation refaite sur sa carte « Paris 1300 »** (*L'Histoire*, sous droit d'auteur, gardée hors de git), lue
+  dans ses pixels à son échelle : la Seine et ses trois îles, l'enceinte de Philippe Auguste (2,9 km et 2,7 km, jusqu'à
+  l'eau), la densité des maisons, les grandes rues.
+- **La scène, passe 10** : Notre-Dame gothique, le Louvre et sa douve, le Palais, les deux ponts de 1200 et leurs
+  Châtelets, six abbayes, 5 700 maisons en rangées, 135 bateaux et leurs pontons aux ports nommés par ses plans,
+  5 800 arbres travaillés, la crasse au pied des murs ; palette et textures d'après ses photographies de plans-reliefs.
+- **Mes fautes** : une première implantation sur une gravure tournée du mauvais sens ; des réponses d'histoire données de
+  mémoire au lieu de lire ses plans (il l'a repris deux fois) ; deux `cd` ; deux rendus lancés ensemble (la carte
+  graphique à court de mémoire) ; le script modifié pendant une série de rendus ; mon dossier temporaire de session
+  utilisé au lieu de `TMP/` sur le disque Acer.
+
 ### 2026-12-18 (~10 h 30 → 17 h 45), dans la plage continue jusqu'à 11 h 42 puis 14 h 55 → 17 h 44 — codeur : ATLAS-759, le labo de la frise (PR #5)
 
 Le dev présent ; l'historien (europe-map-cd) m'a passé ATLAS-759 et la PR #5.
