@@ -41,16 +41,24 @@ const link = (
 /**
  * A hierarchy over territories 1 to 5, a title each, and a title 9 with no territory.
  * @param links - its links
+ * @param sovereign - by territory, the dates its title is ticked « souverain » over
  * @returns the hierarchy
  */
-const hierarchy = (links: ContentLink[]): ContentHierarchy => ({
+const hierarchy = (
+  links: ContentLink[],
+  sovereign: ReadonlyMap<number, HistoricalDate> = new Map()
+): ContentHierarchy => ({
   titles: [
-    ...[1, 2, 3, 4, 5].map((id) => ({
-      id: `t${String(id)}`,
-      name: `titre ${String(id)}`,
-      wikidata: null,
-      territory: id,
-    })),
+    ...[1, 2, 3, 4, 5].map((id) => {
+      const dates = sovereign.get(id)
+      return {
+        id: `t${String(id)}`,
+        name: `titre ${String(id)}`,
+        wikidata: null,
+        territory: id,
+        ...(dates === undefined ? {} : { sovereign: dates }),
+      }
+    }),
     { id: 't9', name: 'un titre sans territoire', wikidata: null },
   ],
   links,
@@ -74,8 +82,49 @@ describe('territorySuzerains', () => {
       expect(territorySuzerains(hierarchy([link(3, 2), link(3, 1)]), 1100).get(3)).toEqual([1, 2])
     })
 
-    it('follows no homage alone, as the chains do not', () => {
-      expect(territorySuzerains(hierarchy([link(2, 1, { nature: 'homage' })]), 1100).size).toBe(0)
+    // REPO-765, the dev, 2026-12-21: the nature of a bond is a bonus — a homage says a dependence
+    it('follows a homage when nothing else is read of the vassal', () => {
+      expect(
+        territorySuzerains(hierarchy([link(2, 1, { nature: 'homage' })]), 1100).get(2)
+      ).toEqual([1])
+    })
+
+    it('keeps the effective suzerain and leaves the homage out when the year holds both', () => {
+      const out = territorySuzerains(
+        hierarchy([link(3, 1, { nature: 'homage' }), link(3, 2)]),
+        1100
+      )
+      expect(out.get(3)).toEqual([2])
+    })
+
+    it('keeps two homages of the same year as two readings, never one chosen', () => {
+      const homages = [link(3, 1, { nature: 'homage' }), link(3, 2, { nature: 'homage' })]
+      expect(territorySuzerains(hierarchy(homages), 1100).get(3)).toEqual([1, 2])
+    })
+
+    // « si on sait que le territoire est indépendant, il est indépendant » (the dev, 2026-12-21)
+    it('sets at the top a territory a link of the year says answers to no one, whatever its homage', () => {
+      const out = territorySuzerains(
+        hierarchy([link(2, 1, { nature: 'homage' }), link(2, null)]),
+        1100
+      )
+      expect(out.has(2)).toBe(false)
+    })
+
+    it('sets at the top a territory whose title is ticked « souverain » over the year, even under an effective link', () => {
+      const out = territorySuzerains(
+        hierarchy([link(2, 1)], new Map([[2, between(1080, 1120)]])),
+        1100
+      )
+      expect(out.has(2)).toBe(false)
+    })
+
+    it('reads a « souverain » that does not cover the year as nothing', () => {
+      const out = territorySuzerains(
+        hierarchy([link(2, 1)], new Map([[2, between(1200, 1250)]])),
+        1100
+      )
+      expect(out.get(2)).toEqual([1])
     })
 
     it('gives nothing for a link whose date does not cover the year', () => {
@@ -84,7 +133,7 @@ describe('territorySuzerains', () => {
   })
 
   describe('managed errors', () => {
-    it('gives nothing for a link that says its vassal answers to no one', () => {
+    it('gives nothing for a link that says its vassal answers to no one, its only link', () => {
       expect(territorySuzerains(hierarchy([link(2, null)]), 1100).size).toBe(0)
     })
   })

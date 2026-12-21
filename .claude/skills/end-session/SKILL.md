@@ -54,7 +54,7 @@ Update the session-state files CLAUDE.md imports — completed.md, next.md and t
    when he has. It reports stale references and
    contradictions and changes nothing; I go through its findings with him, and only what he accepts is applied
    (`.claude/rules/claude-config.md`).
-5b. **As the historian, check the external drive against its model** (the dev, 2026-12-13): `/manage-external-drive`. What
+5b. **As the historian, check the external drive against its model** (the dev, 2026-12-13): `/research-manage-external-drive`. What
    this session made on Acer is where the model says, `TMP/` holds only its `LISEZ-MOI.md`, every `travail/` of a finished
    research is emptied; say the result in one line and bring each deviation left to the dev — never closed silently.
 

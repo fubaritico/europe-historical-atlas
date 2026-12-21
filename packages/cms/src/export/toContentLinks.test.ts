@@ -65,6 +65,10 @@ const DUKE_TO_KING: DocLink = {
 
 const SOURCES = new Set(['7', '8'])
 
+/** The king's title ticked « souverain » from 1060 to 1108, the others as they are. */
+const kingSovereign = (title: DocTitle): DocTitle =>
+  title.id === 30 ? { ...title, sovereign: true, date: span(1060, 1108) } : title
+
 /**
  * The hierarchy of some links, over the titles of Nantes.
  * @param links - the links
@@ -107,6 +111,27 @@ describe('toContentHierarchy', () => {
         },
         { id: '20', name: 'Alain IV — duché de Bretagne', wikidata: 'Q2', territory: 2 },
       ])
+    })
+
+    it('lists a title ticked « souverain » with its dates, even when no link names it (REPO-765)', () => {
+      const titles = TITLES.map(kingSovereign)
+      const out = toContentHierarchy(
+        chainRegister(titles, [COUNT_TO_DUKE]),
+        [COUNT_TO_DUKE],
+        SOURCES
+      )
+      expect(out.titles.find(({ id }) => id === '30')).toMatchObject({
+        id: '30',
+        sovereign: { kind: 'interval', from: { year: 1060 }, to: { year: 1108 } },
+      })
+      expect(out.titles.find(({ id }) => id === '10')).not.toHaveProperty('sovereign')
+    })
+
+    it('never writes the sovereignty into a city’s chain, whose titles stay as they were', () => {
+      const titles = TITLES.filter(({ id }) => id !== 40).map(kingSovereign)
+      const links = [COUNT_TO_DUKE, { ...DUKE_TO_KING, nature: 'effective' }]
+      const [reading] = contentChain(chainRegister(titles, links), 10, 1100, 'sheet 1') ?? []
+      expect(reading?.titles.some((title) => 'sovereign' in title)).toBe(false)
     })
 
     // What ties a page's step to its proof: the chain's titles carry the ids the links name.

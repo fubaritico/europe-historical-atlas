@@ -54,7 +54,7 @@ The result is **always an `.svg` file**; only how it is drawn changes with the s
 4. **Use it**: `<BarIcon name="<name>" />` in a button that carries the accessible name and the `title` — the glyph is
    hidden from assistive tech.
 5. **Prove it**: the type-check, the lint and the tests of the Cartographer; then **look at it on screen at 1×** in my own
-   Cartographer (never his server: `/use-cartographer` explains the port 5199 copy; close the tab and stop the server
+   Cartographer (never his server: `/cartographer-draw` explains the port 5199 copy; close the tab and stop the server
    after), zoom on the button, and send him the capture. The icon is mine: say so, so he knows he may redraw it in
    Illustrator (his own files are moved half a unit inside the file so edges land on whole pixels — `trash.svg`).
 6. **Ticket**: the icon is a Sous-tâche under the epic of the work it serves (`/jira`), with its start date; the closing

@@ -8,7 +8,7 @@ import type { CSSProperties } from 'react'
 
 /**
  * One territory of the list (CARTO-736): its box, indented by its depth in its chain, its name, and what marks it — the
- * map has it already (ticked and greyed), or the sources put it under two suzerains.
+ * map has it already (ticked and greyed), or the sources put it under two suzerains, both named.
  * @param props - the row, its box, and the click
  * @param props.row - the territory and its place in its chain
  * @param props.state - its box: checked, unchecked, or mixed — some vassal below unticked
@@ -28,7 +28,16 @@ export function ImportRowBox({
   const t = useTranslation(IMPORT_POLITIES_MESSAGES)
 
   // Derived
-  const marks = [row.inMap === null ? null : t('inMap'), row.contested ? t('contested') : null]
+  const marks = [
+    row.inMap === null ? null : t('inMap'),
+    row.contested
+      ? t('contested', {
+          readings: row.readings
+            .map(({ id, name }) => name ?? t('unlisted', { id: String(id) }))
+            .join(' · '),
+        })
+      : null,
+  ]
   const label = [row.territory.name, ...marks.filter((mark) => mark !== null)].join(' — ')
   const style = { '--polity-depth': row.depth } as CSSProperties
 

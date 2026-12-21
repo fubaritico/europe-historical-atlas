@@ -3,6 +3,7 @@ import { isDateRefusal } from '@europe-historical-atlas/core/time/historicalDate
 
 import { describeDateRefusalFr, toHistoricalDate } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
+import { isSovereignLink } from '../fields/sovereignLinkOf'
 
 import { present } from './docRecords'
 
@@ -134,7 +135,7 @@ function toLink(link: DocLink, register: ChainRegister, sources: ReadonlySet<str
  * @param register - the titles the export read
  * @param links - every link, its source lines with it
  * @param sources - the ids of the sources the export read
- * @returns the links and the titles they name
+ * @returns the links and the titles they name, a title ticked « souverain » with its dates (REPO-765)
  * @throws {Error} when a link cannot be written whole
  */
 export function toContentHierarchy(
@@ -146,6 +147,16 @@ export function toContentHierarchy(
   const named = new Set(
     written.flatMap(({ vassal, suzerain }) => (suzerain === null ? [vassal] : [vassal, suzerain]))
   )
-  const titles = [...register.titles.values()].filter(({ id }) => named.has(id))
+  // A title ticked « souverain » carries its dates (REPO-765): the Cartographer's import sets it at the top over them,
+  // whatever a homage says. The register holds them as the links that end a chain at it (sovereignLinkOf).
+  const sovereignty = new Map(
+    register.links.filter(isSovereignLink).map(({ vassal, date }) => [vassal, date])
+  )
+  const titles = [...register.titles.values()]
+    .filter(({ id }) => named.has(id) || sovereignty.has(id))
+    .map((title) => {
+      const sovereign = sovereignty.get(title.id)
+      return sovereign === undefined ? title : { ...title, sovereign }
+    })
   return { titles, links: written }
 }

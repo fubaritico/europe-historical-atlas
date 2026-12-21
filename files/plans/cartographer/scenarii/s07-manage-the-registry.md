@@ -650,13 +650,41 @@ Scenario: import identities in bulk from OHM
 > **The dev, 2026-12-15**: the territories are contributed in the CMS as the cities are, but a map is drawn by hand —
 > choose the ones the map takes in, when deciding, rather than recreate them one by one. **The dev, 2026-12-16**: *« la
 > liste à cocher doit reproduire les chaînes de vassalité entre territoires »*. The chains are the CMS's links between
-> titles, read at the map's year, effective ones only (`core/content/territorySuzerains`). **Claude's calls, said to the
+> titles, read at the map's year, ~~effective ones only~~ (`core/content/territorySuzerains`). **Claude's calls, said to the
 > dev**: a territory the sources put under two suzerains is listed at the top, under neither, and marked; a territory the
 > map has already — tied to it, else of the same Wikidata id, else of the same name — is ticked and greyed. **The dev,
 > 2026-12-17**: nested boxes, a mixed state, everything ticked by default; the list kept to the map's year — a people
 > with no city and no title enters by its own dates of existence.
+>
+> **The research's rules of a chain, since 2026-12-21** (REPO-765, the dev: the chain is the territories', the persons
+> and the nature of a bond a bonus — « si on sait que le territoire est indépendant, il est indépendant »; it replaces
+> « effective ones only »): a homage says a dependence; an effective subjection reinforces it, so when the year holds
+> both the effective suzerain is kept; a territory a link of the year says answers to no one, or whose title is ticked
+> « souverain » over the year, is at the top; a contested territory names its two suzerains. **Built 2026-12-21, not
+> walked yet.** The « souverain » reaches the Cartographer with the next export (`links.json`'s titles carry its dates).
 
 ```gherkin
+Scenario: a homage says the dependence
+  Given the CMS holds one link of 1400, « comté de Pazin » to « duché d'Autriche », a homage
+  When I open Importer des pays… on the map of 1400
+  Then « comté de Pazin » is indented under « duché d'Autriche »
+
+Scenario: the effective subjection reinforces
+  Given the CMS holds, for 1400, « comté de Pazin » under « duché d'Autriche » by a homage and under « république de Venise » by an effective link
+  When I open Importer des pays…
+  Then « comté de Pazin » is indented under « république de Venise » alone
+
+Scenario: an independent territory is independent
+  Given the CMS holds, for 1300, a homage of « commune de Florence » to « Saint-Empire » and a link saying it answers to no one
+  When I open Importer des pays… on the map of 1300
+  Then « commune de Florence » is listed at the top, under no one
+  And so it is when its title is ticked « souverain » over 1300, whatever its links
+
+Scenario: a contested territory shows both readings
+  Given the CMS holds two effective links of 1400 for « Hephtalites », to « royaume de France » and to « Gupta »
+  When I open Importer des pays…
+  Then « Hephtalites » is listed at the top, « deux suzerains selon les sources : royaume de France · Gupta »
+
 Scenario: the territories of the CMS, as their chains
   Given the map of 1100 is open
   When I choose Fichier › Importer des pays…

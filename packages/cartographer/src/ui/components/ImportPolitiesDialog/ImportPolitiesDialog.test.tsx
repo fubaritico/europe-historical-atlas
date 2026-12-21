@@ -91,6 +91,28 @@ function mixed(label: string): boolean {
 }
 
 describe('ImportPolitiesDialog', () => {
+  describe('contested', () => {
+    it('names both suzerains of a territory the sources divide (REPO-765)', () => {
+      const { store } = mounted()
+      act(() => {
+        store.getState().setTerritorySuzerains(new Map([[3, [1, 4]]]))
+      })
+      expect(boxes().map(([label]) => label)).toContain(
+        'Hephtalites — two suzerains by the sources: royaume de France · Gupta'
+      )
+    })
+
+    it('shows a suzerain the export does not list by its number, in the reader’s language', () => {
+      const { store } = mounted()
+      act(() => {
+        store.getState().setTerritorySuzerains(new Map([[3, [1, 99]]]))
+      })
+      expect(boxes().map(([label]) => label)).toContain(
+        'Hephtalites — two suzerains by the sources: royaume de France · territory no. 99'
+      )
+    })
+  })
+
   describe('happy path', () => {
     it('lists the territories of the map’s year as their chains, a box each, all ticked', () => {
       mounted()

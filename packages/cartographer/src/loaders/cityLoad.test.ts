@@ -181,15 +181,52 @@ describe('cityLoad', () => {
           },
         ],
       }
+      const territories = [
+        { id: 1, name: 'royaume de France', wikidata: null },
+        { id: 2, name: 'comté de Toulouse', wikidata: null },
+      ]
       const into = sink()
       await loadCities(
-        { load: () => Promise.resolve({ cities: [], territories: [], hierarchy }) },
+        { load: () => Promise.resolve({ cities: [], territories, hierarchy }) },
         1100,
         into
       )
       expect(into.got.suzerains).toEqual(new Map([[2, [1]]]))
       // The territories of the link of 1100 are present at 1100; the link of 1200 names no one more (CARTO-736)
       expect(into.got.present).toEqual(new Set([1, 2]))
+    })
+
+    it('says once a suzerain the export does not list, and hands it on all the same (REPO-765)', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const hierarchy = {
+        titles: [
+          { id: 'a', name: 'comte de Toulouse, 1100', wikidata: null, territory: 2 },
+          { id: 'b', name: 'roi de France, 1100', wikidata: null, territory: 1 },
+        ],
+        links: [
+          {
+            id: '1',
+            vassal: 'a',
+            suzerain: 'b',
+            nature: 'effective' as const,
+            date: at(1100),
+            lines: [],
+          },
+        ],
+      }
+      const territories = [{ id: 2, name: 'comté de Toulouse', wikidata: null }]
+      const into = sink()
+      await loadCities(
+        { load: () => Promise.resolve({ cities: [], territories, hierarchy }) },
+        1100,
+        into
+      )
+      expect(error).toHaveBeenCalledTimes(1)
+      expect(error).toHaveBeenCalledWith(
+        '[Cartographer] the links of 1100 name territories the export does not list: 1'
+      )
+      expect(into.got.suzerains).toEqual(new Map([[2, [1]]]))
+      error.mockRestore()
     })
   })
 

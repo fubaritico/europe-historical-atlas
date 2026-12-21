@@ -423,12 +423,19 @@ const chainTitleSchema: z.ZodMiniType<ContentChainTitle> = z.strictObject({
 export type ContentLinkTitle = ContentChainTitle & {
   /** The title's id in the CMS. */
   id: string
+  /**
+   * When it is ticked « souverain » in the CMS: over these dates it answers to no one, whatever a homage says
+   * (REPO-765, the dev, 2026-12-21: « si on sait que le territoire est indépendant, il est indépendant »). Absent for a
+   * title not ticked, and from an export written before it.
+   */
+  sovereign?: HistoricalDate
 }
 
 /** {@link ContentLinkTitle}. */
 const linkTitleSchema: z.ZodMiniType<ContentLinkTitle> = z.strictObject({
   id: recordId,
   ...titleFields,
+  sovereign: z.exactOptional(historicalDateSchema),
 })
 
 /** One source line of a hierarchical link: a source that says it, where, and in which words. */

@@ -26,12 +26,13 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 2. **Wikipedia is priming only:** Never validate a `holder` or `chain` link on Wikipedia or Wikidata alone. If no `primary`, `scholarly`, or `historian-atlas` text confirms it, set `holder: null`, `fragile: true`, and queue missing books in `ROOT/a-lire.jsonl`.
 3. **Complete Hierarchical Chain (District → Supreme Sovereign):**
    - Establish the `chain` **once per district** (`districts` array) and link towns via `districtRef` (do not duplicate `chain` inside `towns`).
-   - Climb rank by rank (`lord` → `holdsOf`) until reaching the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topPolityQid` to the QID of the supreme polity (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
+   - Climb territory by territory (`lord` → `holdsOf`) towards the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topPolityQid` to the QID of the top polity (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
+   - The chain is the territories' (the dev, 2026-12-21): the place exists at `YEAR`, it depends on that territory, and so up to a sovereign; the holder and the nature of a bond are a bonus recorded when a work says them — they reinforce a link, their absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is.
 4. **Cartotheque Macro-Frame & Enclave Alarm:**
    - Copy `expectedMacroQid` and `expectedMacroPolity` from `ROOT/lots/<LOT>.json` onto every town.
-   - If `topPolityQid` differs from `expectedMacroQid` (creating an enclave or shifting a macro border), you MUST set `"borderConflict": true` and provide **at least two independent `primary` / `scholarly` / `historian-atlas` witnesses**; otherwise record it as a `divergence`.
-5. **De Facto vs De Jure & Calendar:**
-   - The `chain` reflects **de facto** control at `YEAR`. Nominal homage/tribute goes in `deJureSuzerain`. If a place changed hands during `YEAR`, assign the holder for the **longer part of `YEAR`**.
+   - If `topPolityQid` differs from `expectedMacroQid` (an enclave or a shifted macro border), set `"borderConflict": true` and keep it as read: one work is enough.
+5. **The persons as a bonus & Calendar:**
+   - A homage or a tribute says a dependence of the territory (an alliance or a marriage none); when a work says the bond's nature, record it — a homage owed elsewhere in `deJureSuzerain`. If a place changed hands during `YEAR`, assign the holder for the **longer part of `YEAR`**.
 
 ## Execution Order
 
@@ -39,7 +40,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
    - Read `REGION` (`note-de-region.md`) and `ROOT/lots/<LOT>.json`.
    - Query `mcp__oracle__search` and `mcp__oracle__recall` for every place, district, and lord name. **If one oracle tool errors while the other answers** (`recall` fails, `search` answers — an index being rebuilt, Ollama busy): go on with the one that answers and the books, retry the other every few queries, note it in `attempts.jsonl`. **Only if both are absent or dead after three tries a minute apart: stop** — no `grep` instead — send `main` via `SendMessage` the single line `ORACLE HORS SERVICE — arrêt` plus the error, and end; `main` restarts the oracle and relaunches you. (The dev, 2026-12-10: no research without the oracle; 2026-12-13: « de la souplesse », a hitch with a way round never stops a research.) Log each query in `ROOT/work/<LOT>/attempts.jsonl`.
 2. **Wikipedia (Priming & Bibliography Extraction):**
-   - Run `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/follow_links.py ROOT/sources/<LOT>/wiki <lang> "<Title>"` to extract maps and cited scholarly works. Ignore sentences flagged `citation needed`.
+   - Run `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/research-bulk-entry/scripts/follow_links.py ROOT/sources/<LOT>/wiki <lang> "<Title>"` to extract maps and cited scholarly works. Ignore sentences flagged `citation needed`.
 3. **Fetch & File Books (`archive.org`, Persée, OpenEdition):**
    - Search by polity, region, and actors. Save texts to `ROOT/sources/<LOT>/` and immediately file every useful work into `/Volumes/Acer/atlas-historien/atlas et livres/livres/` via `archive.py work ...`. Read passages via script (`passages.txt`), never dumping full books into context.
 4. **Climb the Ladder when stuck:**
@@ -112,4 +113,4 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 }
 ```
 
-- **Submit to Auditor:** Send `REPORT: ROOT/reports/<LOT>.json` and your `RESEARCHER_ID` to `AUDITOR_ID` via `SendMessage`. If `REJECT` comes back, fix the flagged errors and resubmit (max 2 audit cycles).
+- **Submit to Auditor:** Send `REPORT: ROOT/reports/<LOT>.json` and your `RESEARCHER_ID` to `AUDITOR_ID` via `SendMessage`. If `REJECT` comes back, its lines are remarks, never a refusal: fix what you can and resubmit once; the report goes to the entry either way.
