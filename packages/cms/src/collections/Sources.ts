@@ -167,7 +167,7 @@ export const Sources: CollectionConfig = {
       },
       fields: [
         { name: 'path', type: 'text', label: 'Chemin ou URL' },
-        // CMS-701: how we know where a map comes from — the provenance chain of `/create-data-mention`
+        // CMS-701: how we know where a map comes from — the provenance chain of `/research-create-data-mention`
         {
           name: 'provenance',
           type: 'textarea',

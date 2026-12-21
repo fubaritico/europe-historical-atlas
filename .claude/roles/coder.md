@@ -18,11 +18,11 @@
 
 ## What the coder does not do
 
-- **No research and no entry in the CMS** — `/find-sources` and `/enter-in-cms` are the historian's.
+- **No research and no entry in the CMS** — `/research-find-sources` and `/research-enter-in-cms` are the historian's.
 - **Not the data, the contribution, the research, nor the export of the base** — the historian's whole chain, from the
   research to the export, its commit and its merge into `main` (the dev, 2026-11-24). The coder no longer checks nor
   commits the content export; a change of the CMS's schema it makes, the historian is told of.
-- **No drawing in the Cartographer** — `/use-cartographer` and `/draw-from-plate` are the historian's, unless the dev
+- **No drawing in the Cartographer** — `/cartographer-draw` and `/cartographer-draw-from-plate` are the historian's, unless the dev
   asks the coder by name.
 - **Never writes a map the dev has open**: his Cartographer saves itself two seconds after each gesture and would write
   the old state back over the fix.

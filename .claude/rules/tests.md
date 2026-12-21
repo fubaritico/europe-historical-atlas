@@ -93,8 +93,8 @@ Quality over quantity: each test asserts one meaningful behavior.
 
 - **`<module>.test.py` next to `<module>.py`**, the mirror of `<module>.test.ts`. Never `test_<module>.py`. **Applied to every
   existing file the same day** (the dev's order, 2026-12-10: _« tu fais le rattrapage sur absolument tous les fichiers. C'est
-  une règle »_): 16 files, `bulk-entry/scripts` and `draw-from-plate/scripts`, 141 tests green. A rule that arrives is applied to
-  what already exists, at once — never « when the file is next touched ». `bulk-entry/scripts/doc_index.py` lists them by the suffix.
+  une règle »_): 16 files, `research-bulk-entry/scripts` and `cartographer-draw-from-plate/scripts`, 141 tests green. A rule that arrives is applied to
+  what already exists, at once — never « when the file is next touched ». `research-bulk-entry/scripts/doc_index.py` lists them by the suffix.
 - **Run as a script, through the disk's launcher** (`outils/py <module>.test.py`): the dotted name is not an importable module, so
   `unittest discover` does not find it — a CI step must glob `**/*.test.py` and run each file. Standard `unittest`, no pytest.
 - **Same policy as the rest**: a script or a fix ships with its tests; a guard is proved by breaking it on purpose (mutate the

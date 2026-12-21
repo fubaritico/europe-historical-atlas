@@ -31,7 +31,7 @@ describe('historian-guard', () => {
     })
     it('a plan, a note or a skill is not code', () => {
       assert.equal(isCodePath('/repo/files/plans/sources/1100.md', root), false)
-      assert.equal(isCodePath('/repo/.claude/skills/enter-in-cms/SKILL.md', root), false)
+      assert.equal(isCodePath('/repo/.claude/skills/research-enter-in-cms/SKILL.md', root), false)
     })
     it('a folder whose name only starts with packages is not code', () => {
       assert.equal(isCodePath('/repo/packages-old/a.ts', root), false)

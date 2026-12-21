@@ -70,7 +70,7 @@ reason: `// dangers reviewed: <why>`.
 ## Claude enters the base by `pnpm cms:batch`
 
 The MCP server is gone since 2026-11-28 (CMS-592, the dev: « ça vire »): a Claude session writes the base by
-`pnpm cms:batch`, above — one file, one run, every check of the CMS — and `/enter-in-cms` is the procedure for entering
+`pnpm cms:batch`, above — one file, one run, every check of the CMS — and `/research-enter-in-cms` is the procedure for entering
 anything. A session that still lists `cms` in `/mcp` was registered before: `claude mcp remove cms` once.
 
 ## When something fails
