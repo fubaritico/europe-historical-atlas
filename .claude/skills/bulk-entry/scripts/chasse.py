@@ -1458,8 +1458,8 @@ class Hunt(object):
         in the districts' schema, so the audit and the judge read it as they read a district.
 
         Returns:
-            list[dict]: {territory, titleId, qid, holder, chain, topPolityQid, date, expectedMacroQid, expectedMacroPolity,
-            fragile}; a territory whose question is still open is left to notFound.
+            list[dict]: {territory, titleId, witnesses (its link's other witnesses), qid, holder, chain, topPolityQid, date,
+            expectedMacroQid, expectedMacroPolity, fragile}; a territory whose question is still open is left to notFound.
         """
         out = []
         for key, t in self.s.get("territoires", {}).items():
@@ -1469,7 +1469,13 @@ class Hunt(object):
                 continue
             a = self._answers(q)[0]
             links, top = self.chain_of(a, t["territory"])
-            out.append({"territory": t["territory"], "titleId": t.get("titleId"),
+            # Every witness of its link above, the confirmations' and second works' too (Copilot, PR #12): the audit
+            # counts the independent works, the judge reads each.
+            more = [x for c in self.s["questions"].values() if c["etat"] == "resolue" and self._answers(c)
+                    and (c.get("parent") == q["id"] or (c["type"] == "second_temoin" and fold(c["sujet"]) == key))
+                    for x in self._answers(c)]
+            witnesses = [self._witness(x) for x in self._answers(q)[1:] + more]
+            out.append({"territory": t["territory"], "titleId": t.get("titleId"), "witnesses": witnesses,
                         "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
                         "chain": links, "topPolityQid": top, "date": a.get("date_lue"),
                         "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity"),
@@ -1557,7 +1563,16 @@ class Hunt(object):
             elif check in ("missing_macro_frame", "unverified_enclave") and fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip()) in self.s.get("territoires", {}):
                 # A territory with no frame, or a top outside it (REPO-764): the audit asks two independent works.
                 name = self.s["territoires"][fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip())]["territory"]
-                self.add_question("second_temoin", name, place=None, level=1, note="audit : %s" % e.get("detail", "")[:200])
+                root = next((q for q in self.s["questions"].values() if q["type"] == "lien" and fold(q["sujet"]) == fold(name)
+                             and q["etat"] == "resolue" and self._answers(q)), None)
+                above = root and self._answers(root)[0].get("au_dessus")
+                if above and not any(x["type"] == "confirmation" and x["parent"] == root["id"] and x["etat"] == "ouverte"
+                                     for x in self.s["questions"].values()):
+                    # The link already read is what a second work must confirm, not an independence (Copilot, PR #12).
+                    works = {self.s["reponses"][r]["work"] for r in root["reponses"] + root["partiels"]}
+                    self._open_confirmation(root, above, works, "audit : %s" % e.get("detail", "")[:200])
+                elif not above:
+                    self.add_question("second_temoin", name, place=None, level=1, note="audit : %s" % e.get("detail", "")[:200])
             elif check == "calendar_conflict":
                 for part in place.split(" / "):
                     s = re.sub(r"\s*\[.*$", "", part).strip()

@@ -35,6 +35,9 @@ class Errors(unittest.TestCase):
         unplaced = {"place": "quelque chose", "check": "x"}
         self.assertEqual(B.towns_of_error(unplaced, towns, territories), ["Pola", "Trieste"],
                          "an error that names nothing known still holds back the whole report")
+        # a name both a town's and a territory's stays the town's (Copilot, PR #12)
+        both = {"place": "Pola [T0.w0]", "check": "semantic_unsupported"}
+        self.assertEqual(B.towns_of_error(both, towns, [{"territory": "Pola"}]), ["Pola"])
         report = {"towns": towns, "territories": territories}
         self.assertEqual(B.blockers(report, {"status": "REJECT", "errors": [e]}, None), {})
 

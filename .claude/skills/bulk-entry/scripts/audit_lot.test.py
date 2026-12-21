@@ -293,6 +293,19 @@ class Territories(unittest.TestCase):
             self.assertEqual(checks(territory_report(tmp, macro=None)), ['missing_macro_frame'])
             self.assertEqual(checks(territory_report(tmp, macro=None, works=('Bisson', 'Sabaté'))), [])
 
+    def test_a_second_witness_counts_as_a_second_work(self):
+        # Copilot, PR #12: the confirmation's work, carried in « witnesses », is counted and checked.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = territory_report(tmp, macro=None)
+            data = json.load(open(path))
+            w = dict(data['territories'][0]['chain'][0]['witness'], work='Sabaté')
+            data['territories'][0]['witnesses'] = [w]
+            json.dump(data, open(path, 'w'))
+            self.assertEqual(checks(path), [])
+            data['territories'][0]['witnesses'] = [dict(w, quote='Not in the book at all, not a word.')]
+            json.dump(data, open(path, 'w'))
+            self.assertIn('quote_mismatch', checks(path))
+
     def test_a_closed_chain_needs_its_top_polity(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIn('missing_top_polity', checks(territory_report(tmp, top=None)))

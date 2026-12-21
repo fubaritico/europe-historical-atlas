@@ -73,21 +73,21 @@ def cms_chain(title_id):
         title_id (int | None): the sheet's holder title.
 
     Returns:
-        list[dict]: one entry a title, {'name': '<person> — <territory>', 'qid': <territory QID or None>}, the holder
-        first and the sovereign last; empty without a title. A loop in the links stops the climb at the repeated title.
+        list[dict]: one entry a title, {'name': '<person> — <territory>', 'qid': <territory QID or None>, 'nature': the
+        link's from the title below — 'effective' or 'homage', None for the first}, the holder first and the sovereign last; empty without a title. A loop in the links stops the climb at the repeated title.
     """
-    out, seen = [], set()
+    out, seen, nature = [], set(), None
     while title_id and title_id not in seen:
         seen.add(title_id)
         row = db.execute('select pe.name, tr.name, tr.wikidata from titles t join territories tr on tr.id=t.territory_id '
                          'join people pe on pe.id=t.person_id where t.id=?', (title_id,)).fetchone()
         if not row:
             break
-        out.append({'name': '%s — %s' % (row[0], row[1]), 'qid': row[2]})
-        up = db.execute('select suzerain_id from hierarchy_links where vassal_id=? and deleted_at is null '
+        out.append({'name': '%s — %s' % (row[0], row[1]), 'qid': row[2], 'nature': nature})
+        up = db.execute('select suzerain_id, nature from hierarchy_links where vassal_id=? and deleted_at is null '
                         'and date_start_year<=? and (date_end_year is null or date_end_year>=?) '
                         'order by date_start_year desc', (title_id, YEAR, YEAR)).fetchone()
-        title_id = up[0] if up else None
+        title_id, nature = (up[0], up[1]) if up else (None, None)
     return out
 
 
@@ -110,18 +110,21 @@ def links_of_territory(terr, errors, lot):
     name = terr.get('territory') or ''
     held = sorted({e.get('check') for e in errors if name in blocages.territories_of_error(e, [terr])} - {None})
     base_chain = cms_chain(terr.get('titleId'))
-    out = []
+    out, diverged = [], False
     for i, link in enumerate(terr.get('chain') or []):
         above = link.get('holdsOf')
-        if not above and not (i == 0 and link.get('status') == 'independent'):
+        # The territory's own « no one above » (independent, or a polity of the frame) is a reading to enter; a sovereign
+        # at the top of a longer chain is not a link of its own (Copilot, PR #12).
+        if not above and not (i == 0 and link.get('status') in ('independent', 'sovereign')):
             continue
         ln = line('link', link.get('witness'))
         rec = {'lot': lot, 'territory': name, 'titleId': terr.get('titleId') if i == 0 else None,
                'vassal': link.get('lord'), 'vassalQid': link.get('lordQid'), 'suzerain': above,
                'suzerainQid': link.get('holdsOfQid'), 'nature': 'de fait', 'date': terr.get('date'),
                'previous': None, 'lines': [ln] if ln else [], 'blocages': held}
-        # The base's title above this link's vassal: the chain read from the territory's own title, step by step.
-        before = base_chain[i + 1] if len(base_chain) > i + 1 else None
+        # The base's title above this link's vassal, while the two chains have the same vassals: past a divergence the
+        # base's next title is another vassal's, never compared (Copilot, PR #12).
+        before = base_chain[i + 1] if not diverged and len(base_chain) > i + 1 else None
         if held:
             rec['action'] = 'à décider'
         elif not ln:
@@ -130,10 +133,14 @@ def links_of_territory(terr, errors, lot):
             # The same suzerain by its QID when both carry one, else by the very name of its person or its territory.
             parts = [x.strip() for x in before['name'].split(' — ')]
             same = before['qid'] == rec['suzerainQid'] if before.get('qid') and rec['suzerainQid'] else above in parts
-            rec['action'] = 'confirmer' if same else 'corriger'
-            rec['previous'] = None if same else before
+            # A homage in the base is no effective subjection (HierarchyLinks): the same suzerain by homage is corrected.
+            effective = before.get('nature') != 'homage'
+            rec['action'] = 'confirmer' if same and effective else 'corriger'
+            rec['previous'] = None if same and effective else before
+            diverged = diverged or not same
         else:
             rec['action'] = 'créer'
+            diverged = True
         out.append(rec)
     return out
 
@@ -332,14 +339,22 @@ for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'cré
 problems = [x for x in out if x.get('problem')]
 if problems:
     md += ['## À reprendre avant la saisie (%d)' % len(problems), ''] + ['- %s : %s' % (x['name'], x['problem']) for x in problems]
-# A territory read in several reports gives one operation a link, the latest report's (towns are merged the same way).
-territory_links = list({(x['territory'], x['vassal'], x['suzerain']): x for x in territory_links}.values())
+# One operation a vassal and a date, the latest report's (reports run oldest first, as the towns are merged); a
+# suzerain an earlier report read for it is kept as a superseded reading, never an operation (Copilot, PR #12).
+latest = {}
+for x in territory_links:
+    old = latest.get((x['vassal'], x['date']))
+    if old and old['suzerain'] != x['suzerain']:
+        x['superseded'] = old.get('superseded', []) + [{'suzerain': old['suzerain'], 'lot': old['lot']}]
+    latest[(x['vassal'], x['date'])] = x
+territory_links = list(latest.values())
 links_path = ARCH / 'resultats/liens.json'
 links_new = json.dumps(territory_links, ensure_ascii=False, indent=1)
 if links_path.exists() and links_path.read_text(encoding='utf-8') != links_new:
     # the previous links kept, never overwritten unseen, nor left stale when no territory is read any more
-    keep = ARCH / ('resultats/liens-avant-%s.json' % datetime.datetime.now().strftime('%Y-%m-%d-%H%M'))
-    keep.write_text(links_path.read_text(encoding='utf-8'), encoding='utf-8')
+    keep = ARCH / ('resultats/liens-avant-%s.json' % datetime.datetime.now().strftime('%Y-%m-%d-%H%M%S-%f'))
+    with open(keep, 'x', encoding='utf-8') as f:  # never over an archive already there
+        f.write(links_path.read_text(encoding='utf-8'))
     links_path.unlink()
     say('liens précédents gardés : %s' % keep.name)
 if territory_links:

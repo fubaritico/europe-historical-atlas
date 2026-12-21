@@ -289,6 +289,26 @@ class Territories(unittest.TestCase):
         hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "république de Raguse", "detail": "x"}])
         self.assertEqual(sorted(q["type"] for q in hunt.s["questions"].values()), ["lien", "second_temoin"])
 
+    def test_a_link_already_read_is_confirmed_by_a_second_work_not_asked_as_an_independence(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        self.resolve(hunt, {"au_dessus": "ducs d'Autriche"})
+        hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "comté de Pazin", "detail": "x"}])
+        conf = [q for q in hunt.s["questions"].values() if q["type"] == "confirmation"]
+        self.assertEqual([(q["cherche_avec"], q["exclure"]) for q in conf], [("ducs d'Autriche", ["werk"])])
+        self.assertFalse([q for q in hunt.s["questions"].values() if q["type"] == "second_temoin"])
+
+    def test_a_confirmation_s_witness_is_in_the_report(self):
+        territory_archive(self.tmp.name, [PAZIN])
+        hunt = self.hunt()
+        root = self.resolve(hunt, {"au_dessus": "ducs d'Autriche", "sommet": "Q13590051"})
+        hunt._open_confirmation(root, "ducs d'Autriche", {"werk"}, "x")
+        conf = next(q for q in hunt.s["questions"].values() if q["type"] == "confirmation")
+        hunt.s["reponses"]["R2"] = dict(hunt.s["reponses"]["R1"], id="R2", question=conf["id"], work="anderes", oeuvre="Ein anderes Werk")
+        conf["reponses"], conf["etat"] = ["R2"], "resolue"
+        [t] = hunt.build_report()["territories"]
+        self.assertEqual([w["work"] for w in t["witnesses"]], ["Ein anderes Werk"])
+
     def test_a_lot_of_towns_alone_has_no_territory(self):
         correction_archive(self.tmp.name, [dict(AVIGNON, base=base(["sans_ligne"]))])
         report = self.hunt().build_report()
