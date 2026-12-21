@@ -356,3 +356,92 @@ describe('modeLabel', () => {
     expect(modeLabel('retrace', 'river', t)).toBe('Retracer · Plume — suivre un fleuve')
   })
 })
+
+describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => {
+  const ORDER = ['normandy', 'brittany', 'anjou', 'maine', 'blois']
+
+  describe('happy path', () => {
+    it('leaves no target once two polities are chosen with ‹ctrl›', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('anjou')
+      store.getState().chooseWith('normandy', 'toggle', ORDER)
+
+      expect(store.getState().choice).toEqual(['normandy', 'anjou'])
+      expect(store.getState().target).toBeNull()
+      expect(store.getState().choiceAnchor).toBe('normandy')
+    })
+
+    it('makes the one polity left chosen the target again', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('anjou')
+      store.getState().chooseWith('normandy', 'toggle', ORDER)
+      store.getState().chooseWith('anjou', 'toggle', ORDER)
+
+      expect(store.getState().choice).toEqual([])
+      expect(store.getState().target).toBe('normandy')
+    })
+  })
+
+  describe('variants', () => {
+    it('chooses the range from the target clicked before with ‹shift›', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('brittany')
+      store.getState().chooseWith('blois', 'range', ORDER)
+
+      expect(store.getState().choice).toEqual(['brittany', 'anjou', 'maine', 'blois'])
+      expect(store.getState().target).toBeNull()
+    })
+
+    it('replaces the choice by one polity at a plain choice — a click in the list or on the map', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('brittany')
+      store.getState().chooseWith('blois', 'range', ORDER)
+      store.getState().chooseTarget('maine')
+
+      expect(store.getState().choice).toEqual([])
+      expect(store.getState().target).toBe('maine')
+      expect(store.getState().choiceAnchor).toBe('maine')
+    })
+
+    it('replaces the choice when the Pen is aimed at a polity', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('brittany')
+      store.getState().chooseWith('blois', 'range', ORDER)
+      store.getState().aimAt('maine')
+
+      expect([store.getState().choice, store.getState().target]).toEqual([[], 'maine'])
+    })
+  })
+
+  // L3: N/A — the choice refuses nothing; a choice that cannot be deleted is the deletion's to say.
+
+  // L4: N/A — synchronous setters over ids.
+
+  describe('edge cases', () => {
+    it('keeps only the polities still shown when the filter narrows a choice of several', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('anjou')
+      store.getState().chooseWith('blois', 'range', ORDER)
+      store.getState().narrowChoice(['anjou', 'blois'])
+
+      expect(store.getState().choice).toEqual(['anjou', 'blois'])
+    })
+
+    it('makes the one polity a narrowing leaves the target', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('anjou')
+      store.getState().chooseWith('maine', 'range', ORDER)
+      store.getState().narrowChoice(['maine'])
+
+      expect([store.getState().choice, store.getState().target]).toEqual([[], 'maine'])
+    })
+
+    it('leaves the target alone when nothing is chosen together', () => {
+      const { store } = openStore()
+      store.getState().chooseTarget('anjou')
+      store.getState().narrowChoice([])
+
+      expect(store.getState().target).toBe('anjou')
+    })
+  })
+})

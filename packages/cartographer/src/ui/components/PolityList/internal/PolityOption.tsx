@@ -5,6 +5,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { POLITY_LIST_MESSAGES } from '../i18n'
 import { rowGestures } from '../utils/rowGestures'
 
+import type { ChoiceKeys } from '../../../../state/polityChoice'
 import type { ViewportPoint } from '../../../../viewport/viewport'
 import type { PolityRow } from '../../../utils/polityRows'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
@@ -22,8 +23,8 @@ interface PolityOptionProps {
   dimmed: boolean
   /** The option's element id. */
   id: string
-  /** Aims at its polity. */
-  onChoose: (id: string) => void
+  /** Aims at its polity, or changes the choice of several by the keys held (`s26`). */
+  onChoose: (id: string, keys: ChoiceKeys) => void
   /** Opens its menu. */
   onMenu: (id: string, at: ViewportPoint) => void
   /** Opens its polity's dialogue. */
@@ -38,12 +39,12 @@ interface PolityOptionProps {
  * One row: the swatch, the name, the *"no territory"* chip and the rank and dates — `design/01`'s row.
  * @param props - the row, and whether it is the target or the one the keys are on
  * @param props.row - the polity's row: its name, colour, depth, suzerain, rank and dates
- * @param props.selected - whether it is the target
+ * @param props.selected - whether it is the target, or one of the polities chosen together (`s26`)
  * @param props.active - whether the keyboard's cursor is on it
  * @param props.dimmed - whether it is listed only to hold the tree under a filter — a suzerain whose own name does
  *   not answer (CARTO-360): greyed
  * @param props.id - the option's element id, which `aria-activedescendant` points at
- * @param props.onChoose - aims at its polity, given the polity's id
+ * @param props.onChoose - aims at its polity, given the polity's id and the keys the click was made with
  * @param props.onMenu - opens its menu, given the polity's id and the pointer in viewport pixels
  * @param props.onEdit - opens its polity's dialogue, given the polity's id
  * @param props.dropSide - the side a dragged row would land on, marked by a line; `null` for none

@@ -1,19 +1,23 @@
 import { ListboxList } from '@fubaritico/react/Listbox'
 import { useEffect } from 'react'
 
+import { isSeveral } from '../../../state/polityChoice'
 import { useTranslation } from '../../hooks/useTranslation'
 import { showRow } from '../../utils/showRow'
 import { ListFilter } from '../ListFilter'
 
 import { useListCursor } from './hooks/useListCursor'
+import { useRowChoice } from './hooks/useRowChoice'
 import { useRowDrag } from './hooks/useRowDrag'
 import { useRowFilter } from './hooks/useRowFilter'
 import { POLITY_LIST_MESSAGES } from './i18n'
 import { PolitiesSubhead } from './internal/PolitiesSubhead'
 import { PolityOption } from './internal/PolityOption'
+import { activeDescendant } from './utils/activeDescendant'
 import { dropSideOf } from './utils/dropSideOf'
 import { optionId } from './utils/optionId'
 
+import type { ChoiceKeys } from '../../../state/polityChoice'
 import type { ViewportPoint } from '../../../viewport/viewport'
 import type { PolityRow } from '../../utils/polityRows'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
@@ -26,8 +30,17 @@ export interface PolityListProps {
   rows: readonly PolityRow[]
   /** The id of the polity the tools act on, or `null`. */
   targetId: string | null
-  /** A row was chosen — a click, or ‹enter› on the one the keys are on. */
+  /** A row was chosen alone — a plain click, or ‹enter› on the one the keys are on. */
   onChoose: (id: string) => void
+  /** The polities chosen together when they are two or more (CARTO-769, `s26`); empty otherwise. */
+  choice: readonly string[]
+  /**
+   * A row clicked with ‹ctrl›, ‹cmd› or ‹shift› — the choice of several changes (`s26`), with the rows shown, in their
+   * order, for a range.
+   */
+  onChooseWith: (id: string, keys: ChoiceKeys, order: readonly string[]) => void
+  /** The rows shown changed while several are chosen: the choice keeps only those still shown (`s26`). */
+  onNarrow: (shown: readonly string[]) => void
   /**
    * A row's menu was asked for — a right-click, or ‹shift+F10› / the menu key on the row the keys are
    * on (or the target) — with where to open it, in viewport pixels (`s16`).
@@ -60,21 +73,25 @@ export interface PolityListProps {
  * @param props.year - the year being drawn, written in the subhead
  * @param props.rows - the rows to show, already sorted
  * @param props.targetId - the id of the polity the tools act on, marked as selected, or `null`
- * @param props.onChoose - aims at a polity, given its id — a click, or ‹enter› on the active row
+ * @param props.onChoose - aims at a polity, given its id — a plain click, or ‹enter› on the active row
+ * @param props.choice - the polities chosen together, two or more, marked as selected (`s26`)
+ * @param props.onChooseWith - a row clicked with ‹ctrl›, ‹cmd› or ‹shift›, given its id, the keys and the rows shown
+ * @param props.onNarrow - the rows shown changed while several are chosen, given them
  * @param props.onMenu - opens a row's menu, given its id and where to open it in viewport pixels
  * @param props.onEdit - opens a polity's dialogue, given its id — a double-click, or ‹enter› on the polity chosen
  * @param props.onRestack - a row dropped on another, given both ids and the side (CARTO-457)
  * @param props.search - what is typed in the filter, and its setter
  * @returns the filter, the subhead and the list — or a line saying the year is empty, or that nothing answers
  */
-export function PolityList({ year, rows, targetId, search, ...on }: PolityListProps) {
+export function PolityList({ year, rows, targetId, choice, search, ...on }: PolityListProps) {
   // Context
   const t = useTranslation(POLITY_LIST_MESSAGES)
 
   // State
   const { query, setQuery, filtered, keysTarget } = useRowFilter(rows, targetId, search)
   const cursor = useListCursor(filtered.rows, keysTarget, on.onChoose, on.onMenu, on.onEdit)
-  const drag = useRowDrag(on.onRestack, on.onChoose)
+  const choose = useRowChoice(filtered.rows, isSeveral(choice), on)
+  const drag = useRowDrag(on.onRestack, choose)
 
   // Effects
   useEffect(() => {
@@ -99,11 +116,10 @@ export function PolityList({ year, rows, targetId, search, ...on }: PolityListPr
           // The design system's list is a bare <ul>: the role is the consumer's to declare, and options
           // with no listbox around them are not read as a list at all.
           role="listbox"
+          aria-multiselectable="true"
           aria-label={t('label')}
           tabIndex={0}
-          {...(cursor.activeId === null || cursor.active < 0
-            ? {}
-            : { 'aria-activedescendant': optionId(cursor.activeId) })}
+          {...activeDescendant(cursor)}
           onKeyDown={cursor.onKeyDown}
         >
           {filtered.rows.map((row) => (
@@ -111,7 +127,7 @@ export function PolityList({ year, rows, targetId, search, ...on }: PolityListPr
               key={row.id}
               row={row}
               id={optionId(row.id)}
-              selected={row.id === targetId}
+              selected={row.id === targetId || choice.includes(row.id)}
               active={row.id === cursor.activeId}
               dimmed={filtered.dimmed.has(row.id)}
               onChoose={drag.choose}

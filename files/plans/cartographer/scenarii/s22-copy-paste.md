@@ -50,6 +50,8 @@ Scenario: copy and paste several polities
   When I press ‹cmd+C›, open <target map> and press ‹cmd+V›
   Then the three are pasted, each as « paste a polity » pastes one
   And one ‹cmd+Z› removes the three
+  # Built 2026-12-21 (CARTO-769): the choice of several in {Polities} and its copy — the gestures, the deletion and the
+  # error dialogue are written in s26; the paste of several was already built. Not walked yet.
 
 Scenario: the menu says what can be pasted
   Given the clipboard holds a stretch

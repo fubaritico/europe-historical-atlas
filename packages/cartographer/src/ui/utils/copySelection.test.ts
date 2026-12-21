@@ -19,7 +19,13 @@ import type { ClipboardContent } from '@europe-historical-atlas/core/editor/clip
  * @returns the selection
  */
 function selection(over: Partial<CopySelection> = {}): CopySelection {
-  return { document: sharedBorderDocument(), target: 'fr-couronne', selectedAnchors: [], ...over }
+  return {
+    document: sharedBorderDocument(),
+    target: 'fr-couronne',
+    selectedAnchors: [],
+    choice: [],
+    ...over,
+  }
 }
 
 /**
@@ -83,6 +89,20 @@ describe('copySelection', () => {
   })
 
   describe('variants', () => {
+    // CARTO-769, s26: the polities chosen together in {Polities} are copied all, and pasted as before.
+    it('copies the polities chosen together, with no target, and counts them', () => {
+      const to = deps()
+      const copy = copySelection(selection({ target: null, choice: ['fr-couronne', 'hre'] }), to)
+
+      expect(copy?.kind === 'polities' ? copy.polities.map((each) => each.polity.id) : []).toEqual([
+        'fr-couronne',
+        'hre',
+      ])
+      expect(to.said).toEqual([
+        'Copié : 2 entités politiques, de 1100-backup-2026-11-02 — ⌘V dans une autre carte pour coller',
+      ])
+    })
+
     it('copies the polity when a single anchor is selected, one point being no stretch', () => {
       const to = deps()
       copySelection(selection({ selectedAnchors: [1] }), to)

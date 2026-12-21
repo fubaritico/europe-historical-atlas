@@ -17,6 +17,10 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `createStep`, `editStep`, `deleteStep` — The history's names for a creation, a change of properties and
  *   a deletion.
  * - `deleteGone` — The polity was gone by the time the author confirmed — an undo in between.
+ * - `deleteSeveralQuestion`, `deleteSeveralResult`, `deleteSeveralStep`, `deleteSeveralGone` — The same four for a
+ *   choice of several (CARTO-769, `s26`): `count` how many, `names` their names joined, `rings` and `vassals` counts —
+ *   the vassals left sovereign, not those deleted with their suzerain. `deleteSeveralGone` is said in the error dialogue
+ *   (the dev, 2026-12-21): why nothing was deleted, and what to do.
  * - `dropStep`, `dropped`, `dropRefused`, `dropInPlace` — A row dragged onto another (CARTO-457): the history's name,
  *   the result, the refusal between non-siblings, nothing to move; `beside` is the other polity's name, `side`
  *   `front` or `back`.

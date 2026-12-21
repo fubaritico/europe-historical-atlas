@@ -60,6 +60,9 @@ function setUp() {
       onMenu={vi.fn()}
       onRestack={onRestack}
       onEdit={vi.fn()}
+      choice={[]}
+      onChooseWith={vi.fn()}
+      onNarrow={vi.fn()}
     />
   )
   const options = screen.getAllByRole('option')
@@ -135,6 +138,9 @@ describe('PolityList — a row dragged', () => {
           onMenu={vi.fn()}
           onRestack={vi.fn()}
           onEdit={vi.fn()}
+          choice={[]}
+          onChooseWith={vi.fn()}
+          onNarrow={vi.fn()}
         />
       )
       const options = screen.getAllByRole('option')

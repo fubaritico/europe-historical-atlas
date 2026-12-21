@@ -1057,6 +1057,87 @@ describe('editionSlice.deletePolity', () => {
   })
 })
 
+const REMOVE_SEVERAL: HistoryStep = { kind: 'delete-polity', label: 'delete 2 polities' }
+
+describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
+  describe('happy path', () => {
+    it('deletes several polities and their outlines as one step, reporting each', () => {
+      const { store } = openStore()
+      store.getState().createPolity({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
+      const reports = store.getState().deletePolities(['fr-couronne', 'hre'], REMOVE_SEVERAL)
+
+      expect(reports?.map((report) => report.rings)).toEqual([1, 1])
+      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['aquitaine'])
+      expect(store.getState().document.claims).toEqual([])
+      expect(store.getState().undoLabel).toBe('delete 2 polities')
+    })
+
+    it('gives all of them back with one undo', () => {
+      const { store } = openStore()
+      store.getState().deletePolities(['fr-couronne', 'hre'], REMOVE_SEVERAL)
+      store.getState().undo()
+
+      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual([
+        'fr-couronne',
+        'hre',
+      ])
+      expect(store.getState().canUndo).toBe(false)
+    })
+  })
+
+  describe('variants', () => {
+    it('deletes a vassal with its suzerain, and frees a vassal left behind', () => {
+      const { store } = openStore()
+      store.getState().createPolity({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
+      store
+        .getState()
+        .createPolity(
+          { ...AQUITAINE_IDENTITY, id: 'poitou', name: 'Poitou', suzerain: 'fr-couronne' },
+          CREATE
+        )
+      store.getState().deletePolities(['fr-couronne', 'aquitaine'], REMOVE_SEVERAL)
+      const polities = store.getState().document.polities
+
+      expect(polities.map((polity) => polity.id)).toEqual(['hre', 'poitou'])
+      expect(polities.find((polity) => polity.id === 'poitou')?.suzerain).toBeNull()
+    })
+  })
+
+  describe('managed errors', () => {
+    it('refuses the whole deletion when one id is not in the year, the document left as it was', () => {
+      const { store } = openStore()
+      const version = store.getState().version
+
+      expect(store.getState().deletePolities(['fr-couronne', 'nobody'], REMOVE_SEVERAL)).toBeNull()
+      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual([
+        'fr-couronne',
+        'hre',
+      ])
+      expect(store.getState().version).toBe(version)
+      expect(store.getState().canUndo).toBe(false)
+    })
+
+    it('refuses an empty list, recording nothing', () => {
+      const { store } = openStore()
+
+      expect(store.getState().deletePolities([], REMOVE_SEVERAL)).toBeNull()
+      expect(store.getState().canUndo).toBe(false)
+    })
+  })
+
+  // L4: N/A — `removePolity` answers null only for an id the year lacks, which the check refuses first; the throw
+  // after it is a defect no input reaches.
+
+  describe('edge cases', () => {
+    it('deletes a polity named twice only once', () => {
+      const { store } = openStore()
+
+      expect(store.getState().deletePolities(['hre', 'hre'], REMOVE_SEVERAL)).toHaveLength(1)
+      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['fr-couronne'])
+    })
+  })
+})
+
 describe('editionSlice.retraceStretch (H-46)', () => {
   const RETRACE: HistoryStep = { kind: 'retrace', label: 'retrace' }
   const NEW_POINT = { at: [2.5, 47] as [number, number], provenance: FREE_POINT_PROVENANCE }

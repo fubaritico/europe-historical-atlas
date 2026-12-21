@@ -753,6 +753,17 @@ describe('the Pen following the coast', () => {
       arrowRelease(context, [900, 900])
       expect(context.store.getState().target).toBeNull()
     })
+
+    // CARTO-769, s26: a choice of several has no target, and a click on the map still replaces it.
+    it('clears a choice of several on a click over unclaimed ground', () => {
+      const context = openContext()
+      drawTriangle(context)
+      context.store.getState().selectTool('edit')
+      context.store.getState().chooseWith('hre', 'toggle', ['fr', 'hre'])
+      arrowPress(context, [900, 900], false)
+      arrowRelease(context, [900, 900])
+      expect(context.store.getState().choice).toEqual([])
+    })
   })
 
   describe('a shared border', () => {

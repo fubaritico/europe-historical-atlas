@@ -187,6 +187,9 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
           year={1100}
           targetId="fr-couronne"
           onChoose={() => undefined}
+          choice={[]}
+          onChooseWith={() => undefined}
+          onNarrow={() => undefined}
           onMenu={() => undefined}
           onEdit={() => undefined}
           onRestack={() => undefined}

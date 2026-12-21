@@ -376,3 +376,11 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   handed inline (`style={{…}}`) or a wrapped `colours` — the map slow again at every render, silently. **Remedy then**: the
   handlers behind a ref read at call time, the restart list reduced to what the canvas is made of (store, backdrop,
   layers). **Severity: à savoir.**
+- **The choice of several polities in `{Polities}` is made with the pointer only** (2026-12-21, CARTO-769, review A11Y-001
+  · A11Y-002, my decision): ‹ctrl›/‹cmd›-click and ‹shift›-click build it; at the keyboard ‹enter› chooses one row, and
+  ‹shift›+↑↓ or ‹ctrl›+‹space› are not built (declared in `s26`) — the list says `aria-multiselectable` all the same. And
+  the size of the choice is said nowhere but in the confirmation's question; the dialogue keeps its fixed name. **Trigger**:
+  the dev wanting the keyboard path — then the keys in `useListCursor` before its early return on modified keys, the
+  stacking shortcuts (‹cmd›+arrows) kept, and a live region already mounted for the count. **Remedy for both, later**:
+  the rule lifted into the design system's behaviours (a list-selection service, its keys with it), which the dev
+  asked about the same evening. **Severity: cosmétique** (the editor's courtesy).

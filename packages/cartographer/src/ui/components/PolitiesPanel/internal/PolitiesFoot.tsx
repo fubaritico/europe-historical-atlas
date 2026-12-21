@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { describeDrawingTarget } from '../../../../state/drawingTarget'
+import { isSeveral } from '../../../../state/polityChoice'
 import { usePolityDeletion } from '../hooks/usePolityDeletion'
 
 import { PolitiesActions } from './PolitiesActions'
@@ -34,6 +35,7 @@ export function PolitiesFoot({
 }) {
   // Store
   const target = store((state) => state.target)
+  const choice = store((state) => state.choice)
   // Read so an undo that removes or restores the target re-renders the bar. Today the panel's own
   // re-render carries the foot along too, so no test can tell this line is missing; it is what keeps the
   // foot right on its own, the day it is memoised.
@@ -48,7 +50,9 @@ export function PolitiesFoot({
   )
 
   // Derived
-  const canDelete = describeDrawingTarget(store.getState().document, target) !== null
+  // A choice of several in the list (`s26`) is deletable too: whether it still is, the question checks.
+  const canDelete =
+    isSeveral(choice) || describeDrawingTarget(store.getState().document, target) !== null
 
   // Handlers
   const handleNew = () => {

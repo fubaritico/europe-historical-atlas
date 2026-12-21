@@ -86,3 +86,91 @@ export function deletionResult(
 ): string {
   return t('deleteResult', { name: pending.name, rings: report.rings, vassals: pending.vassals })
 }
+
+/** Several polities about to be deleted at once (CARTO-769, `s26`), as the confirmation names them. */
+export interface SeveralDeletion {
+  /** Their ids — what the store deletes, in the order of the list. */
+  ids: readonly string[]
+  /** Their names, verbatim, in the same order. */
+  names: readonly string[]
+  /** How many rings they hold together. */
+  rings: number
+  /** How many polities left in the year hold one of them as their suzerain — they become sovereign. */
+  vassals: number
+}
+
+/**
+ * Read what deleting several polities at once would do. A vassal deleted with its suzerain is not counted among those
+ * made sovereign: it goes too (`s26`).
+ * @param document - the year
+ * @param polityIds - who would be deleted, two or more
+ * @returns their names and what goes with them, or `null` when one id is not in the year
+ */
+export function pendingSeveral(
+  document: YearDocument,
+  polityIds: readonly string[]
+): SeveralDeletion | null {
+  const going = new Set(polityIds)
+  const polities = polityIds.map((id) => document.polities.find((polity) => polity.id === id))
+  if (polities.some((polity) => polity === undefined)) return null
+  return {
+    ids: polityIds,
+    names: polities.flatMap((polity) => (polity === undefined ? [] : [polity.name])),
+    rings: document.claims
+      .filter((claim) => going.has(claim.polity))
+      .reduce((sum, claim) => sum + claim.rings.length, 0),
+    vassals: document.polities.filter(
+      (polity) => !going.has(polity.id) && polity.suzerain !== null && going.has(polity.suzerain)
+    ).length,
+  }
+}
+
+/**
+ * The confirmation's question for several — `s26`'s *"Delete 3 polities?"*, naming them.
+ * @param pending - the polities and what goes with them
+ * @param t - the panel's messages, in the page's language
+ * @returns the question
+ */
+export function severalQuestion(
+  pending: SeveralDeletion,
+  t: Translate<PolitiesPanelMessageKey>
+): string {
+  return t('deleteSeveralQuestion', {
+    count: pending.ids.length,
+    names: pending.names.join(', '),
+    rings: pending.rings,
+    vassals: pending.vassals,
+  })
+}
+
+/**
+ * The result zone's line once several are deleted — what went, and that undo brings them back.
+ * @param pending - the polities as they were named
+ * @param reports - what the document says went with each
+ * @param t - the panel's messages, in the page's language
+ * @returns the line
+ */
+export function severalResult(
+  pending: SeveralDeletion,
+  reports: readonly RemovalReport[],
+  t: Translate<PolitiesPanelMessageKey>
+): string {
+  return t('deleteSeveralResult', {
+    count: pending.ids.length,
+    rings: reports.reduce((sum, report) => sum + report.rings, 0),
+    vassals: pending.vassals,
+  })
+}
+
+/**
+ * The confirmation's question, for one polity (`s07`) or several (`s26`).
+ * @param pending - the polity or the polities about to be deleted
+ * @param t - the panel's messages, in the page's language
+ * @returns the question
+ */
+export function questionOf(
+  pending: PendingDeletion | SeveralDeletion,
+  t: Translate<PolitiesPanelMessageKey>
+): string {
+  return 'ids' in pending ? severalQuestion(pending, t) : deletionQuestion(pending, t)
+}

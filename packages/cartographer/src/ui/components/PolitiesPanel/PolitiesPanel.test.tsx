@@ -867,3 +867,167 @@ describe('PolitiesPanel — the action bar (s07)', () => {
 
   // L5: the question's wording for no ring, no vassal, plurals — polityDeletion.test.ts.
 })
+
+/** Brittany, Anjou and Maine, Blois a vassal of Anjou — s26's counties, nobody aimed at. */
+function mountCounties() {
+  const mounted = mount()
+  act(() => {
+    const { createPolity } = mounted.store.getState()
+    for (const [id, name] of [
+      ['brittany', 'Duchy of Brittany'],
+      ['anjou', 'County of Anjou'],
+      ['maine', 'County of Maine'],
+    ] as const)
+      createPolity(polity(id, name), { kind: 'c', label: 'c' })
+    createPolity(
+      { ...polity('blois', 'County of Blois'), suzerain: 'anjou' },
+      { kind: 'c', label: 'c' }
+    )
+  })
+  return mounted
+}
+
+/** A row of {Polities}, by the start of its name. */
+const row = (name: string) => screen.getByRole('option', { name: new RegExp(`^${name}`) })
+
+/** The names of the rows marked as selected. */
+const selectedNames = () =>
+  screen
+    .getAllByRole('option')
+    .filter((option) => option.getAttribute('aria-selected') === 'true')
+    .map((option) => option.querySelector('.polity-row__name')?.textContent)
+    .sort()
+
+/**
+ * Click rows with a key held.
+ * @param user - the user
+ * @param key - the key, as user-event names it
+ * @param names - the rows, by name
+ */
+async function clickWith(
+  user: ReturnType<typeof userEvent.setup>,
+  key: string,
+  ...names: string[]
+) {
+  await user.keyboard(`{${key}>}`)
+  for (const name of names) await user.click(row(name))
+  await user.keyboard(`{/${key}}`)
+}
+
+describe('PolitiesPanel — choosing several polities and deleting them (CARTO-769, s26)', () => {
+  describe('happy path', () => {
+    it('chooses two polities with ‹ctrl›, marks both, and leaves no target', async () => {
+      const { store, user } = mountCounties()
+      await user.click(row('Duchy of Brittany'))
+      await clickWith(user, 'Control', 'County of Maine')
+
+      expect(selectedNames()).toEqual(['County of Maine', 'Duchy of Brittany'])
+      expect(store.getState().target).toBeNull()
+      expect(
+        screen.getByRole('listbox', { name: 'Polities' }).getAttribute('aria-multiselectable')
+      ).toBe('true')
+    })
+
+    it('asks about the choice, deletes it as one step, says so, and undo gives it back', async () => {
+      const { store, results, user } = mountCounties()
+      await user.click(row('County of Anjou'))
+      await clickWith(user, 'Meta', 'Duchy of Brittany')
+      await user.click(trash())
+      expect(
+        within(confirmation()).getByRole('button', { name: 'Cancel' }).hasAttribute('autofocus')
+      ).toBe(true)
+
+      expect(confirmation().textContent).toContain(
+        'Delete 2 polities: County of Anjou, Duchy of Brittany? 1 vassal becomes sovereign.'
+      )
+      await user.click(within(confirmation()).getByRole('button', { name: 'Delete' }))
+      expect(order(store).sort()).toEqual(['blois', 'maine'])
+      expect(store.getState().rows.at(-1)?.label).toBe('delete 2 polities')
+      expect(results.at(-1)).toBe(
+        'deleted 2 polities — 0 rings, 1 vassal now sovereign · ctrl+Z brings them back'
+      )
+      expect(trash().hasAttribute('disabled')).toBe(true)
+      const blois = () => store.getState().document.polities.find((held) => held.id === 'blois')
+      expect(blois()?.suzerain).toBeNull()
+
+      act(() => {
+        store.getState().undo()
+      })
+      expect(order(store).sort()).toEqual(['anjou', 'blois', 'brittany', 'maine'])
+      expect(blois()?.suzerain).toBe('anjou')
+    })
+  })
+
+  describe('variants', () => {
+    it('chooses the range from the anchor with ‹shift›', async () => {
+      const { user } = mountCounties()
+      const names = screen
+        .getAllByRole('option')
+        .map((option) => option.querySelector('.polity-row__name')?.textContent ?? '')
+      const [first, , third] = names
+      await user.click(row(first ?? ''))
+      await clickWith(user, 'Shift', third ?? '')
+
+      expect(selectedNames()).toEqual([...names.slice(0, 3)].sort())
+    })
+
+    it('chooses one polity again, the target, at a plain click', async () => {
+      const { store, user } = mountCounties()
+      await user.click(row('Duchy of Brittany'))
+      await clickWith(user, 'Control', 'County of Maine')
+      await user.click(row('County of Anjou'))
+
+      expect(selectedNames()).toEqual(['County of Anjou'])
+      expect(store.getState().target).toBe('anjou')
+    })
+  })
+
+  describe('managed errors', () => {
+    it('drops from the choice a polity an undo takes out, the one left the target asked about', async () => {
+      const { store, user } = mountCounties()
+      await user.click(row('Duchy of Brittany'))
+      await clickWith(user, 'Control', 'County of Maine')
+      act(() => {
+        store.getState().deletePolity('maine', { kind: 'delete-polity', label: 'delete Maine' })
+      })
+      await user.click(trash())
+
+      expect(store.getState().target).toBe('brittany')
+      expect(confirmation().textContent).toContain('Delete Duchy of Brittany?')
+    })
+
+    it('refuses the deletion when a polity goes while the question is open, and says why', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      const { store, user } = mountCounties()
+      await user.click(row('Duchy of Brittany'))
+      await clickWith(user, 'Control', 'County of Maine')
+      await user.click(trash())
+      act(() => {
+        store.getState().deletePolity('maine', { kind: 'delete-polity', label: 'delete Maine' })
+      })
+      await user.click(within(confirmation()).getByRole('button', { name: 'Delete' }))
+
+      expect(store.getState().error?.text).toBe(
+        'You cannot delete these 2 polities: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list.'
+      )
+      expect(error).toHaveBeenCalledWith(
+        '[Cartographer] one of the polities chosen is no longer in the year (maine, brittany); nothing was deleted.'
+      )
+      expect(order(store)).toContain('brittany')
+      error.mockRestore()
+    })
+  })
+
+  // L4: N/A — the deletion's own refusals are the store's, tested in editionSlice.test.ts.
+
+  describe('edge cases', () => {
+    it('drops from the choice a polity the filter comes to hide', async () => {
+      const { store, user } = mountCounties()
+      await user.click(row('Duchy of Brittany'))
+      await clickWith(user, 'Control', 'County of Maine', 'County of Anjou')
+      await user.type(screen.getByLabelText('Filter the polities'), 'County')
+
+      expect([...store.getState().choice].sort()).toEqual(['anjou', 'maine'])
+    })
+  })
+})

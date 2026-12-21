@@ -7,9 +7,9 @@ import { autofocusOnOpen } from '../../../hooks/autofocusOnOpen'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
 import { POLITIES_PANEL_MESSAGES } from '../i18n'
-import { deletionQuestion } from '../utils/polityDeletion'
+import { questionOf } from '../utils/polityDeletion'
 
-import type { PendingDeletion } from '../utils/polityDeletion'
+import type { PendingDeletion, SeveralDeletion } from '../utils/polityDeletion'
 
 /**
  * The confirmation before a polity is deleted — `s07`'s D2, the dev's call of 2026-10-12: *every deletion is
@@ -22,8 +22,8 @@ import type { PendingDeletion } from '../utils/polityDeletion'
 
 /** What the confirmation needs. */
 export interface PolityDeleteDialogProps {
-  /** The polity about to be deleted and what goes with it; `null` keeps the dialogue closed. */
-  pending: PendingDeletion | null
+  /** The polity, or the polities (`s26`), about to be deleted and what goes with them; `null` keeps it closed. */
+  pending: PendingDeletion | SeveralDeletion | null
   /** Delete it. */
   onConfirm: () => void
   /** Keep it. */
@@ -59,7 +59,7 @@ export function PolityDeleteDialog({ pending, onConfirm, onCancel }: PolityDelet
           </Card.Header>
           <Card.Body>
             <p className="polity-delete__question">
-              {pending === null ? '' : deletionQuestion(pending, t)}
+              {pending === null ? '' : questionOf(pending, t)}
             </p>
           </Card.Body>
           <Card.Footer align="end">

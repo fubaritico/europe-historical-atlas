@@ -4,6 +4,7 @@ import { normaliseRect, pointsInRect } from '../../geometry/marquee'
 import { canCloseRing, isClosingOffered } from '../../geometry/ringClosure'
 import { describeDrawingTarget } from '../../state/drawingTarget'
 import { FREE_POINT_PROVENANCE } from '../../state/editionSlice'
+import { isSeveral } from '../../state/polityChoice'
 import { isPenTool } from '../../state/toolSlice'
 import { lonLatToScreen, screenToLonLatOnBackdrop } from '../../viewport/projection'
 
@@ -524,7 +525,9 @@ function arrowClick(context: GestureContext, at: Point, shift: boolean): void {
   context.session.edge = null
   const target = resolvedTarget(context)
   const under = polityAt(context.territoriesOnScreen(), at)
-  if (under !== (target?.id ?? null)) context.store.getState().chooseTarget(under)
+  // A choice of several in {Polities} has no target: a click on the map replaces it all the same (`s26`).
+  const { choice, chooseTarget } = context.store.getState()
+  if (under !== (target?.id ?? null) || isSeveral(choice)) chooseTarget(under)
 }
 
 /**
