@@ -1,5 +1,6 @@
 import { imageMoves } from '@europe-historical-atlas/core/editor/imageStacking'
 
+import { isSeveral } from '../../../../state/polityChoice'
 import { useLocale } from '../../../hooks/useLocale'
 import { useShortcut } from '../../../hooks/useShortcut'
 import { useTranslation } from '../../../hooks/useTranslation'
@@ -60,7 +61,8 @@ export function MenuBarPanel({
   // Store
   const undoLabel = store((state) => state.undoLabel)
   const redoLabel = store((state) => state.redoLabel)
-  const anchors = store((state) => state.selectedAnchors.length)
+  // Two points or more, or a choice of several polities (CARTO-769, `s26`) — copied without a polity selected.
+  const copiesMany = store((state) => state.selectedAnchors.length >= 2 || isSeveral(state.choice))
   // What the clipboard holds, as the root mirrors it — the one route every menu reads it by (`clipboardSlice`).
   const held = store((state) => state.held)
   const keepCopies = store((state) => state.keepAutosaveCopies)
@@ -92,7 +94,7 @@ export function MenuBarPanel({
       undoLabel,
       redoLabel,
       selected,
-      canCopy: selected !== null || anchors >= 2,
+      canCopy: selected !== null || copiesMany,
       paste: pasteCommand(held, selected, action),
       keepAutosaveCopies: keepCopies,
       imageMode,

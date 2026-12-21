@@ -28,6 +28,9 @@ import type { PointsPasted } from '@europe-historical-atlas/core/editor/pastePoi
  * **Points on the clipboard are pasted onto the polity selected** (`open-outlines.md`), one step: each whole outline
  * added, each piece merged into its outline by the nearest points or left open when nothing is drawn — a piece
  * ⟨retracer⟩ refuses is named in its words.
+ *
+ * **A polity refused opens the warning dialogue** (CARTO-769, the dev, 2026-12-21), each refusal on its line — a name
+ * already in the map, a vassal over a suzerain not pasted — besides the status bar's line.
  */
 
 /** What a paste needs: the clipboard, the map and its selection, the store's pastes, the status bar, the words. */
@@ -291,11 +294,16 @@ export function pasteClipboard(deps: PasteDeps): string[] {
     return { copied: polity, answer }
   })
   const { pasted, refused } = split(answered)
-  const last = pasted.at(-1)
-  if (last === undefined) {
+  // A polity refused is said in the warning dialogue too, its reason in words (the dev, 2026-12-21: the status bar's
+  // line goes unseen) — the line keeps it, the console logs it.
+  if (refused.length > 0) {
     console.warn(
       `[Cartographer] paste refused: ${refused.map(({ answer }) => answer.refused).join(', ')}.`
     )
+    deps.raiseWarning(refused.map((each) => refusalSentence(each, words)).join('\n'))
+  }
+  const last = pasted.at(-1)
+  if (last === undefined) {
     deps.say(refused.map((each) => refusalSentence(each, words)).join(' · '))
     return []
   }

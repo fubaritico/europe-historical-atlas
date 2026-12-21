@@ -122,9 +122,24 @@ Scenario: copy several polities with ‹cmd+C›, and paste them in another map
   When I press ‹cmd+C›
   Then both are copied, sheets and outlines, and the result zone reads
     "Copié : 2 entités politiques, de <the map> — ⌘V dans une autre carte pour coller"
+  And Édition › Copier is active, as it is for one polity
   When I open another map and press ‹cmd+V›
   Then both are pasted, as `s22` pastes several polities
+
+Scenario: a polity the paste refuses is said in the warning dialogue
+  Given the clipboard holds "Duchy of Brittany" and "County of Maine"
+  And the map open already holds a polity named "County of Maine"
+  When I press ‹cmd+V›
+  Then "Duchy of Brittany" is pasted
+  And the warning dialogue opens, and reads
+    « County of Maine est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé »
+  And the status bar's line says it too
 ```
+
+> **Walked by the dev, 2026-12-21**: the deletion and its undo, OK; the copy and paste, KO — « ça colle que le premier »,
+> and the refusal said only on the status bar's line, unseen (_« ça les signale où les refus ? »_). Fixed the same
+> evening: Édition › Copier was greyed on a choice of several (it read the target alone), and a refusal of the paste now
+> opens the warning dialogue, each refusal on its line. The paste of several itself was proved whole in a test.
 
 > **Decided by the dev, 2026-12-21**: the choice follows **an operating system's rules** (a click, ‹ctrl› or ‹cmd›,
 > ‹shift›); it serves first to delete, then to colour, then any action of a polity that makes sense on several.
