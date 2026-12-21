@@ -11,8 +11,8 @@ OWASP Top 10 #3 (expanded from "Vulnerable and Outdated Components"). Compromise
 - **Check**: `pnpm audit --prod` and `pnpm audit` show no critical advisory; runtime dependencies first (`three`, `lil-gui`, `react`, `react-dom`, `zustand`, `zod`, `@fubaritico/*`)
 
 #### OWASP-A03-002: Unpinned tool executed with a deploy secret
-- **Where**: `.github/workflows/ci.yml` (`deploy`: `npx --yes netlify-cli@latest`, twice, with `NETLIFY_AUTH_TOKEN` in the environment)
-- **Check**: A tool that receives a token runs at a pinned version (or from the lockfile as a devDependency), never `@latest` fetched at run time
+- **Where**: `.github/workflows/ci.yml` (`preview` and `deploy`: netlify-cli, with `NETLIFY_AUTH_TOKEN` in the environment), `.github/netlify/` (its `package-lock.json`, REPO-767)
+- **Check**: A tool that receives a token runs from a lockfile — its whole tree, installed by `npm ci` — never through `npx` or `@latest`, which resolve its dependencies afresh at each run
 
 ### High
 
