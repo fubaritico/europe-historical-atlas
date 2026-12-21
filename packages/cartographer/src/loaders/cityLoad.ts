@@ -98,6 +98,27 @@ export function toLoadedCity(city: ContentCity): LoadedCity {
 }
 
 /**
+ * Say the suzerains the year's links name that the export does not list among its territories — a defect of the
+ * export, which writes every title's territory; « Importer des pays » shows them by their number. Said once per load,
+ * never at each render of the dialogue.
+ * @param suzerains - by territory, the territories it answers to at the year
+ * @param territories - the territories the export lists
+ * @param year - the year
+ */
+function sayUnlistedSuzerains(
+  suzerains: ReadonlyMap<number, readonly number[]>,
+  territories: readonly ContentTerritory[],
+  year: number
+): void {
+  const listed = new Set(territories.map(({ id }) => id))
+  const unlisted = [...new Set([...suzerains.values()].flat())].filter((id) => !listed.has(id))
+  if (unlisted.length === 0) return
+  console.error(
+    `[Cartographer] the links of ${String(year)} name territories the export does not list: ${unlisted.join(', ')}`
+  )
+}
+
+/**
  * Read the cities of the map's year and hand them to the store (CMS-676: the year's own file, no longer every city of
  * every map). A failure is said twice and replaced by nothing: in the panel, which shows it in place of the list, and
  * in the console with its detail — the rest of the Cartographer works without them.
@@ -115,7 +136,9 @@ export async function loadCities(
     const content = await source.load(year)
     sink.setCities(content.cities.map(toLoadedCity))
     sink.setTerritories(content.territories)
-    sink.setTerritorySuzerains(territorySuzerains(content.hierarchy, year))
+    const suzerains = territorySuzerains(content.hierarchy, year)
+    sayUnlistedSuzerains(suzerains, content.territories, year)
+    sink.setTerritorySuzerains(suzerains)
     sink.setYearTerritories(territoriesOfYear(content, year))
   } catch (error: unknown) {
     console.error('[Cartographer] the cities could not be read', error)

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { sovereignLinkOf } from './sovereignLinkOf'
+import { isSovereignLink, sovereignLinkOf } from './sovereignLinkOf'
 
 const DATE = { start: { year: 1060 }, end: { year: 1108 } }
 
@@ -18,6 +18,12 @@ describe('sovereignLinkOf', () => {
       expect(sovereignLinkOf({ id: 30, date: DATE })).toBeNull()
       expect(sovereignLinkOf({ id: 30, sovereign: false, date: DATE })).toBeNull()
       expect(sovereignLinkOf({ id: 30, sovereign: null, date: DATE })).toBeNull()
+    })
+
+    it('tells the link it makes from a link of the base', () => {
+      const link = sovereignLinkOf({ id: 30, sovereign: true, date: DATE })
+      expect(link !== null && isSovereignLink(link)).toBe(true)
+      expect(isSovereignLink({ id: '30' })).toBe(false)
     })
   })
 

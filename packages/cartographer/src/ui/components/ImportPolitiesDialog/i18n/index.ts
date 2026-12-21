@@ -11,7 +11,9 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `text` — What the list is and what ticking does, every time it opens.
  * - `noLinks` — Said when the CMS holds no link for the map's year (500, 2026-12-16): the list is flat.
  * - `search`, `nothingFound` — The search field, and what it says when nothing answers.
- * - `inMap`, `contested` — The marks of a row: the map has it already; the sources put it under two suzerains.
+ * - `inMap`, `contested` — The marks of a row: the map has it already; the sources put it under two suzerains,
+ *   `{readings}` their names.
+ * - `unlisted` — A suzerain of those two the export does not list: shown by its number `{id}`.
  * - `count`, `import` — How many are ticked, and the button.
  * - `step` — How the history names the import.
  * - `done`, `nameTaken`, `homageTooDeep`, `sovereign` — What the status bar says after it.
