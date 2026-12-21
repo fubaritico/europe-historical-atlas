@@ -5,6 +5,19 @@ import { toHistoricalDate } from './dateReading'
 import type { EventDateFields } from './historicalDate'
 import type { HierarchyLink } from '@europe-historical-atlas/core/data/hierarchyChain'
 
+/** The id of the link a title ticked « souverain » ends its chain by: this prefix, then the title's id. */
+const SOVEREIGN_LINK_PREFIX = 'sovereign:'
+
+/**
+ * Whether a link of the register is one {@link sovereignLinkOf} made — the end of a chain at a title ticked
+ * « souverain » — rather than a link of the base. The one reader of the id it writes.
+ * @param link - a link of the register
+ * @returns true for a title's sovereignty
+ */
+export function isSovereignLink(link: Pick<HierarchyLink, 'id'>): boolean {
+  return link.id.startsWith(SOVEREIGN_LINK_PREFIX)
+}
+
 /** A title as the CMS stores it, as much as its sovereignty needs. */
 export interface StoredTitle {
   /** Its id. */
@@ -32,5 +45,10 @@ export function sovereignLinkOf(title: StoredTitle): HierarchyLink | null {
     )
     return null
   }
-  return { id: `sovereign:${String(title.id)}`, vassal: String(title.id), suzerain: null, date }
+  return {
+    id: `${SOVEREIGN_LINK_PREFIX}${String(title.id)}`,
+    vassal: String(title.id),
+    suzerain: null,
+    date,
+  }
 }

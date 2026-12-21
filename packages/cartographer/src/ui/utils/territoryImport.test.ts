@@ -200,6 +200,23 @@ describe('territoryImport', () => {
       expect([row?.depth, row?.suzerain, row?.contested]).toEqual([0, null, true])
     })
 
+    it('names both suzerains of a contested territory, its two readings (REPO-765)', () => {
+      const rows = importRows(ALL, new Map([[3, [1, 2]]]), [])
+      expect(rows.find(({ territory }) => territory.id === 3)?.readings).toEqual([
+        { id: 1, name: 'royaume de France' },
+        { id: 2, name: 'comté de Toulouse' },
+      ])
+      expect(rows.find(({ territory }) => territory.id === 1)?.readings).toEqual([])
+    })
+
+    it('keeps a suzerain the export does not list by its number, with no name that would pass for read', () => {
+      const rows = importRows(ALL, new Map([[3, [1, 99]]]), [])
+      expect(rows.find(({ territory }) => territory.id === 3)?.readings).toEqual([
+        { id: 1, name: 'royaume de France' },
+        { id: 99, name: null },
+      ])
+    })
+
     it('lists a loop of links at the top rather than losing it', () => {
       const rows = importRows(
         [FRANCE, TOULOUSE],

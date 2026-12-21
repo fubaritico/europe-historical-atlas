@@ -6,12 +6,22 @@ import type { CopiedPolity } from '@europe-historical-atlas/core/editor/clipboar
 
 /**
  * « Importer des pays » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS laid out as their chains of
- * vassalage at the map's year, each vassal under its suzerain, for the author to tick the ones the map takes in. The
+ * vassalage at the map's year, each vassal under its suzerain, for the author to tick the ones the map takes in — by
+ * the research's rules of a chain (REPO-765, `core/content/territorySuzerains`): a homage says a dependence, an
+ * effective subjection reinforces it, an independent territory is at the top, a contested one shows both readings. The
  * chains are reproduced: ticking a vassal ticks its suzerains up to one the map holds, unticking a suzerain unticks its
  * vassals, and each polity enters under its suzerain. Nothing is drawn: an imported polity has no outline.
  *
  * Pure — the dialogue renders it and the store pastes what it gives (`pastePolities`, one undoable step).
  */
+
+/** One of the suzerains a contested territory is divided between. */
+export interface ImportReading {
+  /** The suzerain's territory number. */
+  readonly id: number
+  /** Its name, or `null` when the export does not list it. */
+  readonly name: string | null
+}
 
 /** One line of the list. */
 export interface ImportRow {
@@ -23,6 +33,11 @@ export interface ImportRow {
   readonly suzerain: number | null
   /** Whether the sources put it under two suzerains that year: it is listed at the top, under neither. */
   readonly contested: boolean
+  /**
+   * The suzerains the sources divide it between, when contested — both readings shown; empty otherwise. A suzerain the
+   * export does not list has no name (`null`): the row shows its number (said once at the load, `loaders/cityLoad`).
+   */
+  readonly readings: readonly ImportReading[]
   /** The polity of the map that is it already — tied to it, else by its Wikidata id, else by its name — or `null`. */
   readonly inMap: string | null
 }
@@ -43,6 +58,18 @@ function polityOf(territory: ContentTerritory, polities: readonly YearPolity[]):
       : polities.find((polity) => polity.wikidata === territory.wikidata)
   // The same name: a paste would refuse it (two polities cannot share a name), so it is the map's already.
   return (sameItem ?? polities.find((polity) => polity.name === territory.name))?.id ?? null
+}
+
+/**
+ * A contested territory's reading as its suzerain: its number and its name. A suzerain the export does not list among
+ * its territories (a defect of the export, which writes every title's territory) keeps its number and no name — never
+ * a name that would pass for read.
+ * @param known - the territories, by number
+ * @param id - the suzerain's number
+ * @returns the reading
+ */
+function readingOf(known: ReadonlyMap<number, ContentTerritory>, id: number): ImportReading {
+  return { id, name: known.get(id)?.name ?? null }
 }
 
 /**
@@ -73,11 +100,13 @@ export function importRows(
   const place = (territory: ContentTerritory, depth: number): void => {
     if (placed.has(territory.id)) return
     placed.add(territory.id)
+    const all = suzerains.get(territory.id) ?? []
     rows.push({
       territory,
       depth,
       suzerain: depth === 0 ? null : above(territory.id),
-      contested: (suzerains.get(territory.id)?.length ?? 0) > 1,
+      contested: all.length > 1,
+      readings: all.length > 1 ? all.map((id) => readingOf(known, id)) : [],
       inMap: polityOf(territory, polities),
     })
     for (const vassal of vassals.get(territory.id) ?? []) place(vassal, depth + 1)
