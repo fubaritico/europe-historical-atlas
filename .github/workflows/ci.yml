@@ -97,8 +97,9 @@ jobs:
         if: steps.check.outputs.has == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The lock run with the token is the base's, never the pull request's own (review SEC-001).
-          ref: ${{ github.event.pull_request.base.sha }}
+          # The pull request's own lock, so a PR that changes it is proved before it is merged. Taking the base's instead
+          # (review SEC-001) would close nothing: no review is required and nothing guards the workflow, which a PR
+          # can edit all the same — and it made this very PR unprovable.
           sparse-checkout: .github/netlify
           persist-credentials: false
 
