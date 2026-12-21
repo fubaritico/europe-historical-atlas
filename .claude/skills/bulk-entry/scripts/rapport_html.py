@@ -18,10 +18,9 @@ drawn map), the action to take in plain words, and, where the choice is the dev'
 bottom copies or downloads his choices (kept in the browser between two openings) so he answers in one gesture.
 Then the frame, the audits, the books still to read.
 
-Since 2026-12-15 (the dev: a pass is made of rejected elements, not rejected whole): a town build_saisie.py holds back
-(action « à décider ») is a choice of the dev's card like the others, with what holds it back (the audit's or the
-judge's error in plain words, the hunt's questions still open) and what the hunt read on it, partial quotations
-included — shown, never entered. Above the cities, the gauge: what the passes consumed (chasse.py's measure in
+Since 2026-12-21 (the dev: no rule holds a research back): nothing is « retenue ». What the audit or the judge says of
+a town, the hunt's questions left without an answer and what it read there, partial quotations included, are its
+internal notes, under its card. A town where nothing was read keeps the base's reading, no choice asked. Above the cities, the gauge: what the passes consumed (chasse.py's measure in
 travail/chasse/<lot>/etat.json), by role and by lot — calls, model time, tokens. The plan's quota is not in it: claude
 -p does not give it (/usage does). A zone of correction (bilan_base.py) reads the same; the drawn map stays optional.
 """
@@ -57,6 +56,7 @@ KINDS = (
     ("auto", "Corrigées selon les livres"),
     ("juste", "Déjà justes"),
     ("corbeille", "À la corbeille (n'existaient pas)"),
+    ("garde", "Gardées comme dans la base (rien de lu)"),
 )
 
 # The dev chooses one of the columns he reads (the dev, 2026-12-10: "I read the columns, I read the map, I choose"),
@@ -80,7 +80,7 @@ CSS = """
 body{font:16px/1.5 Georgia,serif;max-width:62rem;margin:2rem auto 6rem;padding:0 1rem;color:#222;background:#faf8f3}
 h1{font-size:1.6rem;margin-bottom:.2rem}h2{margin-top:2.2rem;border-bottom:2px solid #c9b88f;padding-bottom:.2rem}
 .sub{color:#666;margin-top:0}.cards{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
-.card{background:#fff;border:1px solid #d9cfb4;border-radius:8px;padding:.5rem .9rem;min-width:8rem;cursor:pointer}
+.card{background:#fff;border:1px solid #d9cfb4;border-radius:8px;padding:.5rem .9rem;min-width:8rem;cursor:pointer;font:inherit;color:inherit;text-align:left}
 .card b{display:block;font-size:1.6rem}.card span{font-size:.85rem;color:#555}.card.choix{border:2px solid #c62828}
 .legend{font-size:.85rem;color:#555;margin:.4rem 0 1rem}
 .tag{display:inline-block;font-size:.75rem;border-radius:4px;padding:0 .4rem;background:#eee;margin-left:.4rem;font-weight:normal}
@@ -249,14 +249,10 @@ def situation(rec: dict) -> tuple:
         action is decided).
     """
     read, base, plan = states(rec)
-    if rec.get("action") == "à décider":
-        why = sorted({b.get("label") for b in rec.get("blocages") or []} |
-                     {"question restée ouverte : %s" % o.get("label") for o in rec.get("ouvertes") or []})
-        return "choix", "Retenue, rien n'est saisi sans toi : %s. Quelle colonne garder ?" % " ; ".join(why), options_for(read or rec.get("holder") or "")
     if rec.get("existed") == "not-yet":
         return "corbeille", "La ville n'existait pas encore à cette date : sa fiche de l'année ira à la corbeille.", ()
     if not read:
-        return "choix", "Aucun livre lu ne nomme son détenteur à cette date. Quelle colonne garder ?", options_for(read)
+        return "garde", "Aucun livre lu ne nomme son détenteur à cette date : la base est gardée telle quelle.", ()
     if plan and read != plan:
         if base == read:
             return "choix", "Les livres et la base disent l'un, la carte dessinée l'autre. Quelle colonne a raison ?", options_for(read)
@@ -419,18 +415,16 @@ def mini_map(rec: dict, frame) -> str:
         w, h, w, h, x, y, round(w / 45, 2), round(w / 180, 2))
 
 
-def held_back(rec: dict) -> str:
-    """What holds a town back (action « à décider »): the errors in plain words, the questions still open, and what the
-    hunt read on it, partial quotations included — to decide on, never entered as such.
+def internal_notes(rec: dict) -> str:
+    """A town's internal notes: what the audit and the judge say of it, in plain words, the questions left without an
+    answer, and what the hunt read on it, partial quotations included — for us, never a hold (the dev, 2026-12-21).
 
     Args:
         rec (dict): a saisie record (blocages, ouvertes, lu).
 
     Returns:
-        str: HTML; empty for a town nothing holds back.
+        str: HTML; empty for a town with no note.
     """
-    if rec.get("action") != "à décider":
-        return ""
     out = []
     groups = {}
     for b in rec.get("blocages") or []:
@@ -438,20 +432,20 @@ def held_back(rec: dict) -> str:
         if b.get("detail") and b["detail"] not in g:
             g.append(b["detail"])
     if groups:
-        out.append('<div class="held"><b>Ce qui la retient</b><ul>%s</ul></div>' % "".join(
+        out.append('<div class="held"><b>Notes internes</b><ul>%s</ul></div>' % "".join(
             '<li>%s <span class="src">(%s%s)</span><details><summary>le détail</summary>%s</details></li>' % (
                 esc(label), esc({"juge": "le juge", "audit": "l'audit", "chasse": "la chasse"}.get(src, src)),
                 ", %d fois" % len(details) if len(details) > 1 else "", "".join('<p class="why">%s</p>' % esc(d) for d in details))
             for (label, src), details in groups.items()))
     if rec.get("ouvertes"):
-        out.append('<p class="why"><b>Questions restées ouvertes :</b> %s</p>' % esc(", ".join(o.get("label") for o in rec["ouvertes"])))
+        out.append('<p class="why"><b>Questions sans réponse :</b> %s</p>' % esc(", ".join(o.get("label") for o in rec["ouvertes"])))
     read = rec.get("lu") or []
     if read:
         items = "".join('<blockquote>%s« %s »<div class="src">%s — %s, %s%s</div>%s</blockquote>' % (
             '<span class="tag frag">partielle</span> ' if x.get("partiel") else "", esc(x.get("citation")),
             esc(x.get("question")), esc(x.get("oeuvre")), esc(x.get("ou")), (" — date lue : %s" % esc(x.get("date"))) if x.get("date") else "",
             ('<div class="src">le juge : %s</div>' % esc(x.get("raison"))) if x.get("raison") else "") for x in read)
-        out.append("<details open><summary>Ce que la chasse a lu (%d), pas encore une preuve</summary>%s</details>" % (len(read), items))
+        out.append("<details><summary>Ce que la chasse a lu (%d)</summary>%s</details>" % (len(read), items))
     return "".join(out)
 
 
@@ -468,20 +462,19 @@ def city_card(rec: dict, frame=None) -> str:
     """
     kind, action, options = situation(rec)
     name = rec.get("name") or "?"
-    flags = ('<span class="tag frag">fragile</span>' if rec.get("fragile") else "") + \
-            ('<span class="tag border">près de la frontière</span>' if rec.get("nearBorder") else "")
+    flags = '<span class="tag border">près de la frontière</span>' if rec.get("nearBorder") else ""
     parts = ['<div class="city %s" data-city="%s"><h3>%s%s</h3>' % (kind, esc(name), esc(name), flags),
              '<div class="where">%s%s</div>' % (chain_table(rec), mini_map(rec, frame))]
     if kind == "choix":
         parts.append('<p class="action"><b>Choix du dev nécessaire</b> — %s</p>' % esc(action))
         radios = "".join('<label><input type="radio" name="c-%s" value="%s"> %s</label>' % (esc(name), esc(o), esc(o))
                          for o in options)
-        parts.append('<div class="choices">%s<input type="text" placeholder="Une remarque (facultatif)"></div>' % radios)
+        parts.append('<div class="choices">%s<input type="text" aria-label="Une remarque" placeholder="Une remarque (facultatif)"></div>' % radios)
     else:
         parts.append('<p class="action">%s</p>' % esc(action))
     if not states(rec)[0] and not rec.get("holder") and rec.get("divergence"):
         parts.append('<p class="why"><b>Pourquoi rien lu :</b> %s</p>' % esc(rec["divergence"]))
-    parts.append(held_back(rec))
+    parts.append(internal_notes(rec))
     parts.append(citations(rec))
     parts.append("</div>")
     return "".join(parts)
@@ -586,9 +579,9 @@ def section_audits(audits: list) -> str:
         errs = "".join("<li>%s — %s : %s</li>" % (esc(e.get("place")), esc(e.get("check")), esc(e.get("detail"))) for e in a["errors"][:12])
         more = "<li>… %d autres</li>" % (len(a["errors"]) - 12) if len(a["errors"]) > 12 else ""
         rows.append("<tr><td>%s</td><td>%s</td><td>%d</td><td><ul>%s%s</ul></td></tr>" % (
-            esc(a["report"]), "accepté" if a["status"] == "PASS" else "<b>refusé</b>", a["checkedCount"], errs, more))
+            esc(a["report"]), "sans remarque" if a["status"] == "PASS" else "remarques", a["checkedCount"], errs, more))
     return ("<h2>Les rapports des chercheurs</h2><p class=\"sub\">Chaque rapport est revérifié ici : citations retrouvées dans le livre, "
-            "chaînes complètes, cadre des cartes.</p><table><tr><th>Rapport</th><th>Verdict</th><th>Éléments vérifiés</th><th>Erreurs</th></tr>%s</table>" % "".join(rows))
+            "chaînes complètes, cadre des cartes.</p><table><tr><th>Rapport</th><th>Audit</th><th>Éléments vérifiés</th><th>Remarques</th></tr>%s</table>" % "".join(rows))
 
 
 def section_books(books: list) -> str:
@@ -642,10 +635,10 @@ def build_page(year: int, zone: str, records: list, cadre: list, audits: list, b
         if rec.get("topPolityQid") and rec.get("chain"):
             NAMES.setdefault(state_of(rec["topPolityQid"]), (read_steps(rec["chain"]) or [""])[-1])
     counts = {k: sum(1 for r in records if situation(r)[0] == k) for k, _ in KINDS}
-    cards = "".join('<div class="card %s" data-kind="%s"><b>%d</b><span>%s</span></div>' % (k, k, counts[k], esc(label))
+    cards = "".join('<button type="button" class="card %s" data-kind="%s"><b>%d</b><span>%s</span></button>' % (k, k, counts[k], esc(label))
                     for k, label in KINDS)
-    refused = [a for a in audits if a["status"] != "PASS"]
-    note = ('<p class="why"><b>%d rapport(s) refusé(s) à l\'audit</b> — détail en bas de page.</p>' % len(refused)) if refused else ""
+    remarked = [a for a in audits if a["status"] != "PASS"]
+    note = ('<p class="why">%d rapport(s) avec des remarques de l\'audit — détail en bas de page.</p>' % len(remarked)) if remarked else ""
     bar = ('<div id="bar"><span id="done"></span><label><input type="checkbox" id="only"> ne montrer que les choix à faire</label>'
            '<button id="copy">Copier mes choix</button><button id="dl">Télécharger</button></div>')
     return """<!DOCTYPE html>

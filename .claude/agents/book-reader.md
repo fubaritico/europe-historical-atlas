@@ -22,8 +22,8 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 ## Non-Negotiable Rules (You do not have access to external skill files)
 
 1. **Verbatim Quotes Only:** Every `quote` must be copied character-for-character from a saved local file (`ROOT/sources/` or `/Volumes/Acer/atlas-historien/atlas et livres/livres/<folder>/texte.txt`) with its exact page/section and file path.
-2. **Complete Hierarchical Chain (District → Supreme Sovereign):** When answering a `holder` or `chain` question, record the authoritative `chain` once on the `districts` entry (`lord` → `holdsOf` up to `status: "sovereign"`, `"independent"`, or `"unknown"`) and link towns via `districtRef`. Set `topPolityQid` to the supreme polity's QID (NOT the person's QID), with a separate `witness` per link. Separate `de facto` holding from `de jure` homage (`deJureSuzerain`).
-3. **Cartotheque Macro-Frame & Date Rule:** Copy `expectedMacroQid` and `expectedMacroPolity` from `QUESTIONS` onto each town; if `topPolityQid` differs, flag `borderConflict: true` only when backed by **at least two independent `primary` / `scholarly` / `historian-atlas` witnesses** (otherwise record it as a `divergence`). Match `YEAR` strictly and keep conflicting readings as separate witnesses.
+2. **Complete Hierarchical Chain (District → Supreme Sovereign):** When answering a `holder` or `chain` question, record the authoritative `chain` once on the `districts` entry (`lord` → `holdsOf` up to `status: "sovereign"`, `"independent"`, or `"unknown"`) and link towns via `districtRef`. Set `topPolityQid` to the supreme polity's QID (NOT the person's QID), with a separate `witness` per link. The chain is the territories' (the dev, 2026-12-21): the place exists at `YEAR`, it depends on that territory, and so up to a sovereign; the holder and the nature of a bond are a bonus recorded when a work says them — they reinforce a link, their absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is. A homage owed elsewhere goes in `deJureSuzerain`, when a work says it.
+3. **Cartotheque Macro-Frame & Date Rule:** Copy `expectedMacroQid` and `expectedMacroPolity` from `QUESTIONS` onto each town; if `topPolityQid` differs, flag `borderConflict: true` and keep it as read (one work is enough). Match `YEAR` strictly and keep conflicting readings as separate witnesses.
 
 ## Execution Order
 
@@ -133,5 +133,5 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 }
 ```
 
-- **Submit to Auditor:** Send `REPORT: ROOT/reports/<NAME>.json` and your `RESEARCHER_ID` to `AUDITOR_ID` via `SendMessage`. If `REJECT` comes back, fix the flagged errors and resubmit (max 2 audit cycles).
+- **Submit to Auditor:** Send `REPORT: ROOT/reports/<NAME>.json` and your `RESEARCHER_ID` to `AUDITOR_ID` via `SendMessage`. If `REJECT` comes back, its lines are remarks, never a refusal: fix what you can and resubmit once; the report goes to the entry either way.
 - **Final message to `main` (3 lines max):** questions answered / unanswered; archived folder name; count of follow-up books queued.

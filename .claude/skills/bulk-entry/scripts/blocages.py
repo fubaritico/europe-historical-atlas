@@ -1,8 +1,8 @@
-"""What holds a town back from the entry, town by town (the dev, 2026-12-15: « comment une passe peut-elle être rejetée ?
-elle doit être faite avec des éléments rejetés »). A report the audit or the judge rejects is no longer refused whole:
-each error is tied to the towns it names, and those towns wait for the dev's decision in the HTML report; the other
-towns of the report go on. A town whose hunt left a question open waits too: nothing read is not « nothing to hold »,
-and the base's holder is never emptied on it. Pure functions but read_hunt (it reads a hunt's state),
+"""The remarks on each town of a report, town by town: the audit's and the judge's errors tied to the towns they name,
+the questions the hunt left open, what it read. Since 2026-12-21 they are internal notes, never a hold (the dev: « une
+recherche peut être incomplète mais elle doit donner un résultat »): build_saisie.py keeps them on the record and enters
+the town all the same, rapport_html.py shows them under its card. (The names of the functions — blockers, « blocages »
+— are older than that decision.) Pure functions but read_hunt (it reads a hunt's state),
 used by build_saisie.py and rapport_html.py. Python 3.9.
 """
 import json
@@ -94,10 +94,10 @@ def towns_of_error(error, towns, territories=None):
 
     Returns:
         list[str]: town names; every town of the report when the error names none of them nor of their districts
-        (an error that cannot be placed holds back the whole report, never nothing); none for an error that names
-        only peoples or limits (« peuple Gupta », « limite Huns et royaumes indiens »): a people or a limit of a year
-        before feudalism is a claim of its own, and its error never holds back the report's towns; none either for an
-        error that names only territories of the report (REPO-764): its links are held back, never its towns.
+        (an error that cannot be placed is a remark on the whole report, never on nothing); none for an error that
+        names only peoples or limits (« peuple Gupta », « limite Huns et royaumes indiens »): a people or a limit of a
+        year before feudalism is a claim of its own, and its error is never a remark on the report's towns; none either
+        for an error that names only territories of the report (REPO-764): it is a remark on their links.
     """
     every = names_in(error.get("place"))
     # A name both a town and a territory stays a town's (Copilot, PR #12): its blockers are kept, never dropped.
@@ -114,7 +114,7 @@ def towns_of_error(error, towns, territories=None):
 
 
 def blockers(report, audit, judgment):
-    """What holds back each town of a report: the audit's and the judge's errors tied to it.
+    """The remarks on each town of a report: the audit's and the judge's errors tied to it (notes, never a hold).
 
     Args:
         report (dict): the report ({'towns', ...}).

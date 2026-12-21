@@ -10,8 +10,10 @@ when every question is answered and judged, or when the ladder (/find-sources, r
 The questions of a lot, per place: does it exist at the year (existence); who holds it in fact (feudal mode), or which
 kingdom or people it belongs to (territory mode, before 800: peoples and civitates, no feudal ladder); then, rung after
 rung, of whom that holder holds in fact (lien), until the chain reaches a polity of the cartotheque's frame (cadre.tsv):
-the only top accepted on one witness. A chain that ends at a county or a commune « sovereign » while the frame says a
-kingdom is an enclave: it needs two independent works (as audit_lot.py asks), or the climb goes on towards the frame.
+where it stops. A chain that ends at a polity the frame does not list is kept as read and marked « hors cadre ».
+No rule blocks a research (the dev, 2026-12-21: « une recherche sur une chaîne hiérarchique peut être incomplète mais
+elle doit donner un résultat »): the judge, the audit, the kind of a work are remarks kept on the answers and in the
+journal, never a refusal; an answer, full or partial, closes its question.
 
 One round:
   1. the strategist (a model) reads the open questions, what was searched and what came back, the rungs not yet climbed,
@@ -24,7 +26,8 @@ One round:
      quotation, the names it met (people, places, peoples, institutions, authors), the other spellings, the works the
      notes cite, the leads it would follow;
   4. Python finds every quotation in its passage (word for word, OCR line-end hyphens tolerated); the judge (juge_sens.py)
-     checks each answer alone; an answer that fails is said in the journal, and its question stays open;
+     reads each answer alone and leaves its remark on it; a quotation not found in its passage is the one answer
+     dropped (it is not in the book);
   5. the names become clues for the next round; the works cited are looked for on the disk (read the next round) or
      queued in a-lire.jsonl (archive.org, Gallica, the BnF, JSTOR: the historian's browser);
   6. an answer that names a holder opens the question above it.
@@ -45,8 +48,7 @@ weight than the others, NEVER an answer: a sheet is confirmed only by a work rea
 asked (a place left without a holder would be emptied by build_saisie.py); the weaknesses decide the rest: no line or a
 zone of influence -> who holds it, the base's holder a lead among others; by the district -> a sentence on the town
 itself, the district a lead; existence not attested -> the existence; a homage or a link without source in the base's
-chain -> a note on that link when the climb reaches it (the link in fact); a top outside the frame or an isolated
-place -> a second, independent work. The base reaches the strategist (on each place's card), never the reader. A lot of
+chain -> a note on that link when the climb reaches it (the link in fact). The base reaches the strategist (on each place's card), never the reader. A lot of
 correction is not hunted without the year's frame (resultats/cadre.tsv).
 A lot may carry territories beside its places (REPO-764, {"territories": [{territory, titleId, qid, holder,
 expectedMacroQid}]}): each asks its link above at once, with no town, and the report lists them under « territories »
@@ -56,7 +58,7 @@ and are opened at the next start, once each; a finished hunt opens again for the
 The cost is measured on every call (calls, seconds, tokens and dollars when claude -p gives them), by round and by
 role (stratège, lecteur, juge), in the state and in `etat`.
 When no question is open, the report is built (the researchers' schema), audited (audit_lot.py) and judged again as a
-whole, with the coherence of the year (juge_sens.py); every error becomes a question, and the loop goes on.
+whole, with the coherence of the year (juge_sens.py); their errors are remarks in the journal.
 
 Usage (python3 -I, the disk Acer mounted; a second run resumes where the first stopped):
   python3 -I chasse.py lancer <year> <zone> <lot> [--tours 10] [--mode feodal|territoire] [--modele opus] [--juge sonnet]
@@ -67,7 +69,8 @@ Writes <zone>/travail/chasse/<lot>/ (etat.json, journal.md, tours/), the report 
 its judgment in <zone>/travail/audits/, the works to fetch in <zone>/travail/a-lire.jsonl, its oracle queries in
 <zone>/travail/work/<lot>/attempts.jsonl (reporter_tentatives.py carries them into the register), and the journal.
 An essai writes only under <archive>/TMP/chasse-essai/ (disposable, the dev's rule of 2026-12-13).
-Exit 0: done, the report PASS. 1: stopped, questions or errors left (each said). 2: the oracle does not answer.
+Exit 0: every question answered, the report written. 1: questions left without an answer, the report written all the
+same. 2: the oracle does not answer.
 3: the model does not answer. The state is kept in every case; the next run resumes.
 """
 import collections
@@ -319,13 +322,6 @@ class Hunt(object):
                         out.setdefault(fold(name), "; ".join(why))
         return out
 
-    def _needs_second_work(self, q):
-        """A place of correction whose base's top is outside the frame, or which is isolated: two independent works."""
-        if not self.correction or q["type"] not in ("detenteur", "territoire"):
-            return False
-        weak = set(((self._place(q).get("base") or {}).get("faiblesses")) or [])
-        return bool(weak & {"sommet_hors_cadre", "isole"})
-
     def import_external(self):
         """Open the questions chasse_zone.py left in questions-externes.json (an incoherence between lots), once each."""
         path = os.path.join(self.dir, "questions-externes.json")
@@ -394,9 +390,6 @@ class Hunt(object):
             "second_temoin": "Un second ouvrage, indépendant du premier, dit-il que %s ne relevait de personne en %d ?" % (subject, y),
             "conflit": "Qui tenait %s la plus longue partie de %d ? (deux lectures du rapport s'opposent)" % (subject, y),
         }.get(qtype, "%s ?" % subject)
-
-    def confirmation_text(self, place, holder):
-        return "Un second ouvrage, indépendant du premier, dit-il que %s relevait de fait de %s en %d ? (le cadre attendait un autre pouvoir)" % (place, holder, self.year)
 
     def add_question(self, qtype, subject, subject_qid=None, place=None, parent=None, level=0, note=None, terms=None):
         """Open a question, once: a link (lien, second_temoin) is the same for every place held through it.
@@ -525,10 +518,11 @@ class Hunt(object):
     # ---------------------------------------------------------------------------------------------- the loop
 
     def run(self, max_rounds=10):
-        """Rounds until the report passes, nothing is left to try, or the rounds are spent.
+        """Rounds until every question is answered, nothing is left to try, or the rounds are spent; the report is
+        written in every case.
 
         Returns:
-            int: 0 report PASS; 1 stopped with questions or errors left (said in the journal).
+            int: 0 every question answered; 1 questions left without an answer (the report written all the same).
         """
         if self.correction and not os.path.exists(os.path.join(self.zone_dir, "resultats", "cadre.tsv")):
             say("CHASSE %s : REFUSÉ, lot de correction sans le cadre de l'année (%s) : l'historien l'écrit d'après la cartothèque" % (
@@ -541,29 +535,25 @@ class Hunt(object):
         stale = 0
         while self.s["tour"] < max_rounds:
             if not self.open_questions():
-                if self.check_report():
-                    self.s["statut"] = "fini"
-                    self.save()
-                    say("CHASSE %s : FINI, rapport audité et jugé PASS (%d tours)" % (self.lot, self.s["tour"]), self.who)
-                    return 0
-                if not self.open_questions():
-                    self.s["statut"] = "bloqué : le rapport a des erreurs qu'aucune question ne peut lever (voir journal.md)"
-                    self.save()
-                    say("CHASSE %s : BLOQUÉ, erreurs du rapport sans question à ouvrir (voir journal.md)" % self.lot, self.who)
-                    return 1
+                self.check_report()
+                self.s["statut"] = "fini"
+                self.save()
+                say("CHASSE %s : FINI, rapport écrit (%d tours)" % (self.lot, self.s["tour"]), self.who)
+                return 0
             gained = self.round()
             stale = 0 if gained else stale + 1
             if stale >= 3:
                 break
-        passed = self.check_report() if not self.dry else False
+        if not self.dry:
+            self.check_report()
         left = self.open_questions()
-        if passed and not left:
+        if not left and not self.dry:
             self.s["statut"] = "fini"
             self.save()
             return 0
-        self.s["statut"] = "arrêté : %d questions encore ouvertes après %d tours" % (len(left), self.s["tour"])
+        self.s["statut"] = "arrêté : %d questions sans réponse après %d tours, rapport écrit" % (len(left), self.s["tour"])
         self.save()
-        say("CHASSE %s : ARRÊT après %d tours, %d questions ouvertes (rien n'est rempli de mémoire ; voir journal.md)" % (self.lot, self.s["tour"], len(left)), self.who)
+        say("CHASSE %s : ARRÊT après %d tours, %d questions sans réponse ; le rapport est écrit avec ce qui est lu (voir journal.md)" % (self.lot, self.s["tour"], len(left)), self.who)
         return 1
 
     def round(self, with_model=True):
@@ -1011,14 +1001,8 @@ class Hunt(object):
         if not quote:
             self._reject(q["id"], "citation introuvable mot pour mot dans le passage", p, a.get("citation"))
             return None
-        if q.get("exclure") and p.work in q["exclure"]:
-            self._reject(q["id"], "même ouvrage que le premier témoin : il en faut un autre", p, quote)
-            return None
+        # The kind of the work is kept as information, never a refusal (the dev, 2026-12-21: no rule blocks a research).
         kind = norm_kind(self.oracle.work_info(p.work)["kind"])
-        if kind in ("encyclopaedia", "other"):
-            self._reject(q["id"], "ouvrage de type %s : une amorce, jamais une preuve" % kind, p, quote)
-            self.add_clue(a.get("sujet"), "piste", question=q["id"], source={"de": "lecteur (%s : amorce)" % kind, "tour": self.s["tour"], "pourquoi": "à vérifier dans un ouvrage"})
-            return None
         statut = a.get("statut") if a.get("statut") in ("souverain", "independant", "vassal", "inconnu") else "inconnu"
         return {"question": q["id"], "passage": p.id, "work": p.work, "file": self.oracle.text_file(p.work), "where": p.where(),
                 "kind": kind, "oeuvre": self.oracle.work_label(p.work), "citation": quote, "sujet": (a.get("sujet") or "").strip(),
@@ -1028,7 +1012,8 @@ class Hunt(object):
                 "statut": statut, "existe": a.get("existe"), "date_lue": a.get("date_lue"), "_p": p}
 
     def claim_of(self, q, c):
-        """The claim an answer makes, in one sentence, as the judge reads it.
+        """The claim an answer makes, in one sentence, as the judge reads it: territories only (the place exists, it
+        depends on a territory, or on no one); the holder and the nature of the bond are the judge's bonus, never in it.
 
         Returns:
             tuple[str, str]: (claim type for juge_sens: existence | detenteur | lien, the sentence).
@@ -1039,15 +1024,15 @@ class Hunt(object):
                 return "existence", "En %d, %s n'existe pas encore." % (y, q["lieu"])
             return "existence", "%s existe en %d (ou avant, sans disparition connue)." % (q["lieu"], y)
         if q["type"] == "detenteur":
-            via = " (par « %s »)" % c["titre"] if c["titre"] else ""
-            return "detenteur", "En %d, %s est tenue de fait par %s%s." % (y, q["lieu"], c["sujet"], via)
+            return "detenteur", "En %d, %s dépend de %s." % (y, q["lieu"], c["titre"] or c["sujet"])
+        # « confirmation »: a question only hunts started before 2026-12-21 hold (none is opened since); kept to resume them.
         if q["type"] in ("territoire", "confirmation"):
-            return "detenteur", "En %d, %s relève de fait de %s." % (y, q["lieu"], c["sujet"])
+            return "detenteur", "En %d, %s dépend de %s." % (y, q["lieu"], c["sujet"])
         if q["type"] in ("lien", "second_temoin"):
             if c["statut"] in ("souverain", "independant") or not c["au_dessus"]:
-                return "lien", "En %d, %s ne relève de fait de personne (souverain ou indépendant)." % (y, q["sujet"])
-            return "lien", "En %d, %s relève de fait de %s." % (y, q["sujet"], c["au_dessus"])
-        return "detenteur", "En %d, %s est tenue de fait par %s la plus longue partie de l'année." % (y, q["sujet"], c["sujet"])
+                return "lien", "En %d, %s ne dépend de personne (souverain ou indépendant)." % (y, q["sujet"])
+            return "lien", "En %d, %s dépend de %s." % (y, q["sujet"], c["au_dessus"])
+        return "detenteur", "En %d, %s dépend de %s la plus longue partie de l'année." % (y, q["sujet"], c["titre"] or c["sujet"])
 
     def _judge(self, candidates):
         """Judge the candidates claim by claim (juge_sens.py) and keep the ones its rules let through."""
@@ -1062,10 +1047,10 @@ class Hunt(object):
                           "kind": c["kind"], "ou": c["where"], "fragile": False, "lieu": q["lieu"],
                           "drapeaux": juge_sens.flags_for(c["citation"], c["oeuvre"], c["kind"], c["where"], self.year, subject)})
             if q["type"] in ("detenteur", "territoire", "conflit") and c["statut"] in ("souverain", "independant"):
-                items.append({"id": "S%d" % i, "type": "lien", "sujet": c["sujet"], "affirmation": "En %d, %s ne relève de fait de personne (souverain ou indépendant)." % (self.year, c["sujet"]),
+                items.append({"id": "S%d" % i, "type": "lien", "sujet": c["sujet"], "affirmation": "En %d, %s ne dépend de personne (souverain ou indépendant)." % (self.year, c["titre"] or c["sujet"]),
                               "citation": c["citation"], "oeuvre": c["oeuvre"], "kind": c["kind"], "ou": c["where"], "drapeaux": [], "fragile": False, "lieu": q["lieu"]})
             if c["au_dessus"] and q["type"] in ("detenteur", "territoire", "conflit"):
-                items.append({"id": "U%d" % i, "type": "lien", "sujet": c["titre"] or c["sujet"], "affirmation": "En %d, %s relève de fait de %s." % (self.year, c["titre"] or c["sujet"], c["au_dessus"]),
+                items.append({"id": "U%d" % i, "type": "lien", "sujet": c["titre"] or c["sujet"], "affirmation": "En %d, %s dépend de %s." % (self.year, c["titre"] or c["sujet"], c["au_dessus"]),
                               "citation": c["citation"], "oeuvre": c["oeuvre"], "kind": c["kind"], "ou": c["where"], "drapeaux": [], "fragile": False, "lieu": q["lieu"]})
         verdicts = self.ask_judge(items)
         by_id = {v.get("id"): v for v in verdicts}
@@ -1081,21 +1066,19 @@ class Hunt(object):
             errors, warnings = juge_sens.decide([item], {item["id"]: v} if v else {}, self.year)
             q = self.s["questions"][c["question"]]
             sov, up = by_id.get("S%d" % i), by_id.get("U%d" % i)
+            # The judge's word is a remark kept on the answer (the dev, 2026-12-21: no refusal): what it doubts is noted,
+            # what the reader read is kept as read, and the page around is read again when it doubts the date or the subject.
+            remarks = ["%s : %s" % (e["check"], e["detail"][:200]) for e in errors] or ([] if v else ["pas de verdict du juge"])
             if c["statut"] in ("souverain", "independant") and not self._supports(sov):
-                c["statut"] = "inconnu"  # the quotation does not say he depends on no one: the climb goes on
-            if up_asked(i) and not self._supports(up, link=True):
-                c["au_dessus"], c["au_dessus_cadre"] = "", None  # the link above is not said as a fact: asked next
-            hard = [e for e in errors if e["check"] != "partial_support_not_fragile"]
-            if hard or not v:
-                self._reject(q["id"], "; ".join("%s : %s" % (e["check"], e["detail"][:200]) for e in errors) or "pas de verdict du juge", c["_p"], c["citation"])
-                # another date, or a subject the quotation does not name: the page before and after often say it
-                if any(e["check"] in ("date_mismatch", "subject_not_named") for e in errors):
-                    self._reread_around(q["id"], c["_p"])
-                continue
+                remarks.append("le juge ne lit pas d'indépendance dans la citation")
+            if up_asked(i) and not self._supports(up):
+                remarks.append("le juge ne lit pas le lien au-dessus dans la citation")
+            if any(e["check"] in ("date_mismatch", "subject_not_named") for e in errors):
+                self._reread_around(q["id"], c["_p"])
             rid = self.next_id("R")
             c.pop("_p", None)
             c.update({"id": rid, "affirmation": item["affirmation"], "verdict": v, "avertissements": [w["check"] for w in warnings],
-                      "partiel": bool(errors), "tour": self.s["tour"]})
+                      "remarques_du_juge": remarks, "partiel": bool(errors), "tour": self.s["tour"]})
             self.s["reponses"][rid] = c
             (q["partiels"] if errors else q["reponses"]).append(rid)
             if c["statut"] in ("souverain", "independant"):
@@ -1149,8 +1132,9 @@ class Hunt(object):
                 return
 
     @staticmethod
-    def _supports(v, link=False):
-        return bool(v) and v.get("soutien") == "oui" and not v.get("hypothetique") and (not link or v.get("nature") == "controle")
+    def _supports(v):
+        # the territory's support alone: the nature of the bond is a bonus, never asked (the dev, 2026-12-21)
+        return bool(v) and v.get("soutien") == "oui" and not v.get("hypothetique")
 
     def _cited_work(self, w, by_id):
         """A work a note or a bibliography cites: looked for on the disk (read next round), else queued for the historian."""
@@ -1187,18 +1171,10 @@ class Hunt(object):
                 continue
             full = [self.s["reponses"][r] for r in q["reponses"]]
             part = [self.s["reponses"][r] for r in q["partiels"]]
-            if not full and len({p["work"] for p in part}) < 2:
+            if not full and not part:
                 continue
             q["etat"] = "resolue"
-            q["fragile"] = not full
-            works = {a["work"] for a in full + part}
-            if len(works) < 2 and self._needs_second_work(q) and not any(
-                    x["type"] == "confirmation" and x["parent"] == q["id"] for x in self.s["questions"].values()):
-                weak = (self._place(q).get("base") or {}).get("faiblesses") or []
-                self._open_confirmation(q, (full or part)[0]["sujet"], works,
-                                        "%s : un ouvrage dit %s ; un second, d'un autre auteur" % (
-                                            "sommet de la base hors du cadre" if "sommet_hors_cadre" in weak else "lieu isolé parmi ses voisins",
-                                            (full or part)[0]["sujet"]))
+            q["fragile"] = not full  # information: the question closed on partial readings only
             if q["type"] == "confirmation":
                 parent = self.s["questions"].get(q["parent"])
                 if parent:
@@ -1220,7 +1196,6 @@ class Hunt(object):
             top = a["au_dessus_cadre"] or self._cadre_qid(a["au_dessus"])
             if top:
                 a["sommet"] = top
-                self._confirm_if_unexpected(q, a, top)
                 return
             if q["niveau"] + 1 >= MAX_LEVEL:
                 q["note"] = (q["note"] + " ; chaîne de plus de %d étages : arrêtée, à lire par l'historien" % MAX_LEVEL).strip(" ;")
@@ -1231,10 +1206,10 @@ class Hunt(object):
         top = top or self._cadre_qid(lord) or (self._cadre_qid(a["sujet"]) if q["type"] != "lien" else None)
         if top:
             a["sommet"] = top
-            self._confirm_if_unexpected(q, a, top)
             return
         if a["statut"] in ("souverain", "independant"):
-            self._outside_frame(q, a, lord)
+            # a top the frame does not list: kept as read, marked (the dev, 2026-12-21: no second work asked)
+            a["sommet"], a["hors_cadre"] = "hors-cadre:" + lord, True
             return
         if q["niveau"] + 1 >= MAX_LEVEL:
             q["note"] = (q["note"] + " ; chaîne de plus de %d étages : arrêtée, à lire par l'historien" % MAX_LEVEL).strip(" ;")
@@ -1245,53 +1220,6 @@ class Hunt(object):
             q["note"] = (q["note"] + " ; une réponse ne nomme personne au-dessus : la question reste ouverte").strip(" ;")
             return
         self.add_question("lien", lord, place=place, parent=q["id"], level=q["niveau"] + 1)
-
-    def _confirm_if_unexpected(self, q, a, top):
-        """A place whose chain ends at another polity of the frame than the one its maps expect: a second work is asked
-        for (an enclave is shown on two independent works, audit_lot.py's rule), before the report."""
-        root = q
-        while root.get("parent") and root["type"] in ("lien", "second_temoin"):
-            root = self.s["questions"].get(root["parent"]) or root
-            if not root.get("parent"):
-                break
-        exp = root["attendu"].get("qid")
-        if not exp or top == exp or root["type"] not in ("detenteur", "territoire", "conflit"):
-            return
-        works = {self.s["reponses"][r]["work"] for r in root["reponses"] + root["partiels"]}
-        if len(works) >= 2:
-            return
-        holder = self.s["reponses"][(root["reponses"] + root["partiels"])[0]]["sujet"] if (root["reponses"] + root["partiels"]) else a["sujet"]
-        if any(x["type"] == "confirmation" and x["parent"] == root["id"] and x["etat"] == "ouverte" for x in self.s["questions"].values()):
-            return
-        self._open_confirmation(root, holder, works, "le cadre attend %s ; un ouvrage dit %s : un second, d'un autre auteur" % (root["attendu"].get("nom"), holder))
-
-    def _open_confirmation(self, root, holder, works, note):
-        """Ask a second work, by another author, for the holder a first work gave (the works already read are excluded)."""
-        qid = self.next_id("Q")
-        self.s["questions"][qid] = {
-            "id": qid, "type": "confirmation", "sujet": root["lieu"], "sujet_qid": root.get("lieu_qid"), "lieu": root["lieu"],
-            "lieu_qid": root.get("lieu_qid"), "parent": root["id"], "niveau": root["niveau"], "texte": self.confirmation_text(root["lieu"], holder),
-            "attendu": root["attendu"], "note": note,
-            "etat": "ouverte", "echelons": [], "termes": {}, "sans_neuf": 0, "reponses": [], "partiels": [], "relire": [],
-            "ouvert_au_tour": self.s["tour"], "exclure": sorted(works), "cherche_avec": holder}
-        # what was read for the first question is not read again for this one: other books are wanted
-        self.s["lus"][qid] = list(self.s["lus"].get(root["id"], []))
-        self.add_clue(holder, "piste", question=qid, source={"de": "boucle", "pourquoi": "le pouvoir trouvé, à confirmer"})
-
-    def _outside_frame(self, q, a, name):
-        """A holder said to depend on no one that is no polity of the frame: an enclave, accepted on two independent works."""
-        rids = self.s["souverains"].get(fold(name), [])
-        works = {self.s["reponses"][r]["work"] for r in rids if r in self.s["reponses"]}
-        if len(works) >= 2:
-            for r in rids:
-                self.s["reponses"][r]["sommet"] = "hors-cadre:" + name
-                self.s["reponses"][r]["hors_cadre"] = True
-            return
-        exp = q["attendu"].get("nom")
-        self.add_question("second_temoin", name, place=self._place(q), parent=q["id"], level=q["niveau"],
-                          note="sommet hors du cadre (%s) : un second ouvrage indépendant, ou la chaîne continue vers %s" % (
-                              ", ".join(self.cadre.values()) or "aucun cadre", exp or "le cadre"),
-                          terms=[exp] if exp else None)
 
     def _cadre_qid(self, name):
         """The QID of the frame's polity this name is (its name or one of its Wikidata labels), or None."""
@@ -1489,10 +1417,11 @@ class Hunt(object):
         return qid if any(same_name(name, lab) for lab in self.oracle.labels(qid)[:80]) else None
 
     def check_report(self):
-        """Build the report, audit it, judge it whole; every error becomes a question.
+        """Build the report, audit it, judge it whole; their errors are remarks in the journal, never a hold.
 
         Returns:
-            bool: True when the audit and the judge both pass.
+            list[dict]: the remarks, the audit's and the judge's errors ({'place', 'check', 'detail'}); the report is
+            written whatever they are (the dev, 2026-12-21: a research always gives a result).
         """
         report = self.build_report()
         self.write_cards()
@@ -1512,12 +1441,10 @@ class Hunt(object):
         self.journal("### Rapport, tour %d\n\nAudit : %s (%d erreurs). Juge : %s (%d erreurs, %d avertissements). `%s`" % (
             self.s["tour"], audit["status"], len(audit["errors"]), judged["status"], len(judged["errors"]), len(judged["warnings"]), path)
             + "".join("\n- %s : %s, %s" % (e.get("check"), e.get("place"), e.get("detail", "")[:250]) for e in errors[:40]))
-        say("CHASSE %s : rapport écrit, audit %s, juge %s (%d erreurs)" % (self.lot, audit["status"], judged["status"], len(errors)), self.who)
-        if not errors:
-            return True
-        self._questions_from_errors(errors)
-        self.save()
-        return False
+        say("CHASSE %s : rapport écrit, audit %s, juge %s (%d remarques, dans journal.md)" % (self.lot, audit["status"], judged["status"], len(errors)), self.who)
+        # The remarks never hold the report (the dev, 2026-12-21: « une recherche peut être incomplète mais elle doit
+        # donner un résultat »): they are in the journal, for us.
+        return errors
 
     def _verdicts_for(self, report):
         """The loop's verdicts, given back to the judge under the ids its extraction gives the report's claims; the others judged now."""
@@ -1537,52 +1464,21 @@ class Hunt(object):
         return out
 
     def _coherence(self, items, verdicts, year):
+        """The coherence pass juge_sens.judge_report calls (its coherence_fn): the claims that cannot be true together.
+
+        Args:
+            items (list[dict]): the report's claims (extract_claims).
+            verdicts (list[dict]): their verdicts, for the date each quotation gives.
+            year (int): the year.
+
+        Returns:
+            list[dict]: conflicts {'ids', 'raison'}; none when fewer than two claims are not existences.
+        """
         rows = [{"id": it["id"], "affirmation": it["affirmation"], "date_lue": next((v.get("date_lue") for v in verdicts if v.get("id") == it["id"]), None),
                  "citation": it["citation"][:400]} for it in items if it["type"] != "existence"]
         if len(rows) < 2:
             return []
         return self.ask(juge_sens.COHERENCE_HEAD.format(year=year) + json.dumps(rows, ensure_ascii=False, indent=1), self.judge_model, expect="array")
-
-    def _questions_from_errors(self, errors):
-        """Every error of the audit or of the judge, as a question for the next rounds (a note when none can be asked)."""
-        names = [p.get("name") for p in self.lot_data["places"] if p.get("name")]
-        for e in errors:
-            check, place = e.get("check"), e.get("place") or ""
-            subject = re.sub(r"\s*\[.*$", "", place).split(" -> ")[-1].strip()
-            town = next((p for p in self.lot_data["places"] if p.get("name") and p["name"] == re.sub(r"\s*\[.*$", "", place).strip()), None)
-            if check in ("incomplete_chain", "missing_top_polity", "empty_chain"):
-                self.add_question("lien", subject, place=town, level=1, note="audit : %s" % e.get("detail", "")[:200])
-            elif check == "unverified_enclave" and town:
-                root = next((q for q in self.s["questions"].values() if q["lieu"] == town["name"] and q["type"] in ("detenteur", "territoire", "conflit") and q["etat"] == "resolue"), None)
-                if root and (root["reponses"] + root["partiels"]):
-                    a = self.s["reponses"][(root["reponses"] + root["partiels"])[0]]
-                    if not any(x["type"] == "confirmation" and x["parent"] == root["id"] and x["etat"] == "ouverte" for x in self.s["questions"].values()):
-                        self._confirm_if_unexpected(root, a, a.get("sommet") or "?")
-                else:
-                    self.journal("Enclave sans réponse à confirmer : %s : %s" % (place, e.get("detail", "")[:300]))
-            elif check in ("missing_macro_frame", "unverified_enclave") and fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip()) in self.s.get("territoires", {}):
-                # A territory with no frame, or a top outside it (REPO-764): the audit asks two independent works.
-                name = self.s["territoires"][fold(re.sub(r"\s*\[.*$", "", place).split(" -> ")[0].strip())]["territory"]
-                root = next((q for q in self.s["questions"].values() if q["type"] == "lien" and fold(q["sujet"]) == fold(name)
-                             and q["etat"] == "resolue" and self._answers(q)), None)
-                above = root and self._answers(root)[0].get("au_dessus")
-                if above and not any(x["type"] == "confirmation" and x["parent"] == root["id"] and x["etat"] == "ouverte"
-                                     for x in self.s["questions"].values()):
-                    # The link already read is what a second work must confirm, not an independence (Copilot, PR #12).
-                    works = {self.s["reponses"][r]["work"] for r in root["reponses"] + root["partiels"]}
-                    self._open_confirmation(root, above, works, "audit : %s" % e.get("detail", "")[:200])
-                elif not above:
-                    self.add_question("second_temoin", name, place=None, level=1, note="audit : %s" % e.get("detail", "")[:200])
-            elif check == "calendar_conflict":
-                for part in place.split(" / "):
-                    s = re.sub(r"\s*\[.*$", "", part).strip()
-                    t = next((p for p in self.lot_data["places"] if p.get("name") == s), None)
-                    if s in names or t:
-                        self.add_question("conflit", s, place=t, note="juge : %s" % e.get("detail", "")[:300])
-                    else:
-                        self.journal("Conflit de calendrier sur « %s » (pas une ville du lot) : %s" % (s, e.get("detail", "")[:300]))
-            else:
-                self.journal("Erreur sans question à ouvrir : %s, %s : %s" % (check, place, e.get("detail", "")[:300]))
 
     # -- model calls
 
@@ -1634,6 +1530,14 @@ class Hunt(object):
         return lines
 
     def ask_judge(self, items):
+        """The judge's verdicts on these claims, eight a call, each judged alone.
+
+        Args:
+            items (list[dict]): the claims (juge_sens's items).
+
+        Returns:
+            list[dict]: the verdicts, one per claim answered.
+        """
         out = []
         for k in range(0, len(items), 8):
             chunk = [juge_sens.judge_row(it) for it in items[k:k + 8]]
@@ -1889,7 +1793,8 @@ ouvertes d'un lot et des passages de livres (texte d'OCR : des lettres peuvent �
    "sujet_cadre_qid" (si le sujet ou son titre est un des pouvoirs du cadre ci-dessous, son QID, sinon null),
    "au_dessus_cadre_qid" (si au_dessus est un des pouvoirs du cadre, son QID, sinon null),
    "sujet_qid" (le QID Wikidata du sujet si tu le connais avec certitude, sinon null : il sera vérifié).
-   Un hommage, un tribut, une alliance, un mariage ne sont pas un contrôle de fait. Une hypothèse (« peut-être »,
+   Un hommage ou un tribut disent aussi une dépendance : donne-la dans "au_dessus" ; une alliance ou un mariage n'en
+   disent aucune. Une hypothèse (« peut-être »,
    « si », « vermutlich », « selon la tradition ») n'est pas une affirmation : mets-la dans les pistes.
 2. "noms" : chaque nom du passage qui peut aider une question (personne, lieu, peuple, tribu, diocèse, abbaye, concile,
    auteur cité) : {{"nom", "type": "personne|lieu|peuple|institution|auteur|evenement", "passage", "question", "pourquoi"}}.

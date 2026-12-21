@@ -13,11 +13,13 @@ Three passes, in order:
   2. flags by script (no model): hedging words, years read in the quotation far from the year, a « where » with no
      page, an old work declared scholarly, the claim's subject not found in the quotation — warnings handed to the
      judge, never a verdict alone;
-  3. the judge (a model, through `claude -p`, Sonnet by default): per claim, support (oui / partiel / non), the date
-     the quotation speaks of, hypothetical or not (an author's deduction counts as one), the nature of the bond
-     (contrôle / hommage / alliance / existence / autre), whether the quotation names the claim's subject itself or the
-     report does (sujet: nomme / identifie / absent), and a disappearance it tells (destroyed, abandoned, renamed…);
-     then one pass of coherence over the whole report (two claims that cannot both be true at the year).
+  3. the judge (a model, through `claude -p`, Sonnet by default): per claim, support (oui / partiel / non) of the
+     territory alone — the place exists, it depends on that territory, or on no one — the date the quotation speaks of,
+     hypothetical or not (an author's deduction counts as one), whether the quotation names the claim's subject itself
+     or the report does (sujet: nomme / identifie / absent), a disappearance it tells (destroyed, abandoned, renamed…);
+     and beside, the bonus of the persons: the holder the quotation names (detenteur) and the nature of the bond it says
+     (contrôle / hommage / alliance / autre). The bonus reinforces, never withdraws (the dev, 2026-12-21: the chain is
+     the territories', the persons a bonus); then one pass of coherence over the whole report.
 The verdicts become errors and warnings by fixed rules (`decide`), never by the model. The four blind spots of the plan
 (2026-12-17): a quotation that does not name its subject, an author's caution or deduction, an identification made by
 the researcher, a name that disappears from the sources — each has its field and its rule. A calendar conflict is an error,
@@ -87,8 +89,11 @@ indiction, « eo anno » d'une chronique dont l'année est dans l'œuvre citée)
 d'une autre personne ou d'un autre lieu homonyme. Jamais à compléter ce que la citation ne dit pas.
 
 Réponds pour chacune :
-- "soutien" : "oui" si la citation affirme ce que dit l'affirmation ; "partiel" si elle en dit une partie ou le rend
-  seulement plausible ; "non" si elle ne le dit pas, dit autre chose, ou parle d'un autre.
+- "soutien" : l'affirmation ne parle que de territoires (un lieu existe, il dépend de tel territoire, il ne dépend de
+  personne). "oui" si la citation l'affirme ; "partiel" si elle en dit une partie ou le rend seulement plausible ;
+  "non" si elle ne le dit pas, dit autre chose, ou parle d'un autre. Le soutien juge le territoire seul : une citation
+  qui dit que le lieu dépend de ce territoire le soutient "oui" même si elle ne nomme aucun seigneur ni la nature du
+  lien. Un hommage ou un tribut disent aussi une dépendance ; une alliance ou un mariage n'en disent aucune.
 - "sujet" : le « sujet » donné avec l'affirmation (le lieu, le seigneur, le peuple dont elle parle). "nomme" si la
   citation le nomme elle-même : ce nom, une graphie du même nom, sa forme ancienne usuelle sans doute possible
   (Lugdunum pour Lyon), ou une équivalence que la citation donne (« Avignon (Avennio) ») ; "identifie" si la citation
@@ -102,9 +107,11 @@ Réponds pour chacune :
   probabilité (« si… », « sans doute », « vermutlich », « selon la tradition »), ou comme une déduction de l'auteur
   plutôt qu'un fait qu'il rapporte (« must have been », « il a dû », « il faut donc que », « muss … gewesen sein »,
   « on en conclut ») ; false si elle l'affirme comme un fait.
-- "nature" : pour un lien de chaîne ou un détenteur, "controle" (il tient, gouverne, lève l'impôt, commande, juge,
-  investit), "hommage" (hommage, tribut, reconnaissance nominale), "alliance" (alliance, mariage, politique), "autre" ;
-  pour une existence, "existence".
+- "detenteur" (bonus) : la personne ou la maison que la citation nomme comme tenant le sujet, ou null si elle n'en
+  nomme aucune. Ne compte jamais dans le soutien.
+- "nature" (bonus) : la nature du lien si la citation la dit : "controle" (il tient, gouverne, lève l'impôt, commande,
+  juge, investit), "hommage" (hommage, tribut, reconnaissance nominale), "alliance" (alliance, mariage, politique),
+  "autre" ; null si elle n'en dit rien, et pour une existence. Ne compte jamais dans le soutien.
 - "disparition" : si la citation dit que le sujet est détruit, ruiné, abandonné, déserté, rebaptisé, absorbé par un
   autre ou qu'il cesse d'être mentionné : quand (« 451 », « Ve siècle », « sans date ») ; sinon null.
 - "raison" : une phrase en français, ce que dit vraiment la citation.
@@ -305,17 +312,18 @@ def extract_claims(report, year):
         fragile = d.get("fragile")
         for j, link in enumerate(d.get("chain") or []):
             lord, above, status = link.get("lord"), link.get("holdsOf"), link.get("status")
+            here = "« %s »" % name if j == 0 else lord
             if above:
-                claim = "En %d, %s tient effectivement « %s » et relève de fait de %s." % (year, lord, name, above)
+                claim = "En %d, %s dépend de %s." % (year, here, above)
             elif status == "independent":
-                claim = "En %d, %s tient effectivement « %s » et ne relève de personne (indépendant)." % (year, lord, name)
+                claim = "En %d, %s ne dépend de personne (indépendant)." % (year, here)
             else:
-                claim = "En %d, %s tient effectivement « %s » (sommet de la chaîne : %s)." % (year, lord, name, status)
+                claim = "En %d, %s est au sommet de la chaîne de « %s » (%s)." % (year, here, name, status)
             add("D%d.c%d" % (i, j), "lien", claim, link.get("witness"), fragile, name, lord)
         for j, w in enumerate(d.get("witnesses") or []):
-            add("D%d.w%d" % (i, j), "detenteur", "En %d, « %s » est tenu par %s." % (year, name, d.get("holder")), w, fragile, name, name)
+            add("D%d.w%d" % (i, j), "detenteur", "En %d, le territoire « %s » existe." % (year, name), w, fragile, name, name)
         for j, w in enumerate(d.get("independenceWitnesses") or []):
-            add("D%d.i%d" % (i, j), "lien", "En %d, %s, qui tient « %s », ne relève de fait d'aucun souverain." % (year, d.get("holder"), name), w, fragile, name, d.get("holder"))
+            add("D%d.i%d" % (i, j), "lien", "En %d, « %s » ne dépend d'aucun souverain." % (year, name), w, fragile, name, name)
 
     # A territory with no town (REPO-764): each link of its chain is a claim, as a district's.
     for i, r in enumerate(report.get("territories") or []):
@@ -323,15 +331,15 @@ def extract_claims(report, year):
         for j, link in enumerate(r.get("chain") or []):
             lord, above, status = link.get("lord"), link.get("holdsOf"), link.get("status")
             if above:
-                claim = "En %d, %s relève de fait de %s." % (year, lord, above)
+                claim = "En %d, %s dépend de %s." % (year, lord, above)
             elif status == "independent":
-                claim = "En %d, %s ne relève de fait de personne (indépendant)." % (year, lord)
+                claim = "En %d, %s ne dépend de personne (indépendant)." % (year, lord)
             else:
                 claim = "En %d, %s est au sommet de la chaîne de « %s » (%s)." % (year, lord, name, status)
             add("R%d.c%d" % (i, j), "lien", claim, link.get("witness"), r.get("fragile"), name, lord)
         first = (r.get("chain") or [{}])[0]
-        claim = ("En %d, %s relève de fait de %s." % (year, first.get("lord"), first.get("holdsOf")) if first.get("holdsOf")
-                 else "En %d, %s ne relève de fait de personne (indépendant)." % (year, first.get("lord")))
+        claim = ("En %d, %s dépend de %s." % (year, first.get("lord"), first.get("holdsOf")) if first.get("holdsOf")
+                 else "En %d, %s ne dépend de personne (indépendant)." % (year, first.get("lord")))
         for j, w in enumerate(r.get("witnesses") or []):
             add("R%d.w%d" % (i, j), "lien", claim, w, r.get("fragile"), name, first.get("lord"))
 
@@ -339,9 +347,9 @@ def extract_claims(report, year):
         name, holder = t.get("name") or "?", t.get("holder")
         fragile = t.get("fragile")
         if holder:
-            via = " (par son district « %s »)" % t.get("districtRef") if t.get("holderBasis") == "district" else ""
+            above = t.get("districtRef") or holder
             for j, w in enumerate(t.get("witnesses") or []):
-                add("T%d.w%d" % (i, j), "detenteur", "En %d, %s est tenue de fait par %s%s." % (year, name, holder, via), w, fragile, name, name)
+                add("T%d.w%d" % (i, j), "detenteur", "En %d, %s dépend de %s." % (year, name, above), w, fragile, name, name)
         ex = (t.get("existence") or {}).get("witness")
         if ex:
             state = t.get("existedAtYear")
@@ -414,10 +422,10 @@ def decide(group, by_id, year):
 
     The claim stands on its best witness. Rules:
       - no witness supports it (all « non ») → error semantic_unsupported;
-      - the best is « partiel »: error partial_support_not_fragile, unless the claim is fragile, or two partial
-        witnesses from two different works corroborate it (then a warning);
+      - the best is « partiel »: error partial_support_not_fragile, unless the claim is fragile, two partial witnesses
+        from two different works corroborate it (then a warning), or the bonus reinforces it: a partial witness that
+        names the holder or the nature of the bond (then a warning renforce_par_les_personnes);
       - every supporting witness is hypothetical and the claim is not fragile → error hypothetical_witness;
-      - a chain link whose supporting witnesses are all a homage or an alliance → error homage_not_control;
       - a holder, a link, a people or a limit whose supporting witnesses all speak of another year (« non ») → error date_mismatch,
         a warning when fragile; all undated → warning date_absent;
       - an existence attested only more than 15 years after the year → error (less: a warning); only long before,
@@ -466,7 +474,11 @@ def decide(group, by_id, year):
         return errors, warnings
     if best == 1:
         works = {it["oeuvre"] for it, _ in support}
-        if len(support) >= 2 and len(works) >= 2:
+        bonus = [v for _, v in support if v.get("detenteur") or v.get("nature") in {"controle", "hommage"}]
+        if bonus:
+            warn("renforce_par_les_personnes", "Soutien partiel du territoire, renforcé par ce que la citation dit des personnes : %s." % (
+                ", ".join(str(v.get("detenteur") or v.get("nature")) for v in bonus)))
+        elif len(support) >= 2 and len(works) >= 2:
             warn("partial_corroborated", "Soutien partiel seulement, mais par %d œuvres : à dire dans la note." % len(works))
         elif not fragile:
             err("partial_support_not_fragile", "Les citations ne soutiennent « %s » qu'en partie. Un témoin qui l'affirme, ou fragile: true." % first["affirmation"])
@@ -492,8 +504,6 @@ def decide(group, by_id, year):
                  "%s [%s]" % (it["lieu"], it["id"]))
     if all(v.get("hypothetique") for _, v in support) and not fragile:
         err("hypothetical_witness", "Les citations présentent la chose comme hypothèse, condition ou tradition, pas comme un fait. Un témoin qui l'affirme, ou fragile: true.")
-    if first["type"] == "lien" and all(v.get("nature") in {"hommage", "alliance"} for _, v in support):
-        err("homage_not_control", "Le lien est un %s, pas un contrôle de fait : il va dans deJureSuzerain, et la chaîne s'arrête plus bas." % support[0][1].get("nature"))
     dates = [v.get("date_ok") for _, v in support]
     read = ", ".join(str(v.get("date_lue")) for _, v in support if v.get("date_lue"))
     if first["type"] in {"lien", "detenteur", "peuple", "limite", "trouvaille"}:
