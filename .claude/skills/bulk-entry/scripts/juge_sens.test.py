@@ -109,6 +109,14 @@ class Extraction(unittest.TestCase):
             "En 1400, ducs d'Autriche est au sommet de la chaîne de « comté de Pazin » (sovereign).",
             "En 1400, Raguse ne relève de fait de personne (indépendant)."])
 
+    def test_a_territory_s_second_witness_is_judged_on_the_same_link(self):
+        w = {"quote": "q", "work": "W", "kind": "scholarly", "where": "p. 1"}
+        report = {"territories": [{"territory": "Pazin", "witnesses": [dict(w, work="V")], "chain": [
+            {"lord": "Pazin", "holdsOf": "Autriche", "status": "vassal", "witness": w}]}]}
+        c = J.extract_claims(report, 1400)
+        self.assertEqual([i["id"] for i in c], ["R0.c0", "R0.w0"])
+        self.assertEqual(len(J.group_claims(c)), 1, "the two works corroborate one same claim")
+
     def test_a_fragile_people_is_judged_fragile(self):
         c = J.extract_claims({"peoples": [{"people": "Vascons", "fragile": True, "witnesses": [{"quote": "q"}]}]}, 500)
         self.assertTrue(c[0]["fragile"])

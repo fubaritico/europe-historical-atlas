@@ -39,7 +39,7 @@ def archive(tmp, territories, judge_errors=None):
     return zone
 
 
-def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964"):
+def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964", nature="effective", top=None):
     """A CMS base of the columns the script reads: title 1 (Pazin) under title 2 (the suzerain) in 1400."""
     path = os.path.join(tmp, "cms.db")
     db = sqlite3.connect(path)
@@ -49,23 +49,29 @@ def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964"):
       create table titles (id integer primary key, label text, person_id integer, territory_id integer,
                            date_start_year numeric, date_end_year numeric);
       create table hierarchy_links (vassal_id integer, suzerain_id integer, date_start_year numeric,
-                                    date_end_year numeric, deleted_at text);
+                                    date_end_year numeric, deleted_at text, nature text);
       create table places (id integer primary key, wikidata text, deleted_at text);
       create table place_periods (id integer primary key, place_id integer, holder_title_id integer, holder_name text,
                                   holder_qid text, date_start_year numeric, deleted_at text);""")
     db.executemany("insert into people values (?, ?, ?)", [(1, "les Habsbourg", None), (2, "Albert IV", None)])
     db.executemany("insert into territories values (?, ?, ?)", [(1, "comté de Pazin", None), (2, suzerain, suzerain_qid)])
     db.executemany("insert into titles values (?, ?, ?, ?, ?, ?)", [(1, "Pazin", 1, 1, 1374, None), (2, "Autriche", 2, 2, 1395, None)])
-    db.execute("insert into hierarchy_links values (1, 2, 1374, null, null)")
+    db.execute("insert into hierarchy_links values (1, 2, 1374, null, null, ?)", (nature,))
+    if top:
+        # the base's chain goes on: title 2 under title 3, the top
+        db.execute("insert into people values (3, 'roi', null)")
+        db.execute("insert into territories values (3, ?, ?)", top)
+        db.execute("insert into titles values (3, 'top', 3, 3, 1300, null)")
+        db.execute("insert into hierarchy_links values (2, 3, 1300, null, null, 'effective')")
     db.commit()
     db.close()
     return path
 
 
 def run(tmp, base=None):
-    env = dict(os.environ, ATLAS_ARCHIVE=tmp, ATLAS_JOURNAL=os.path.join(tmp, "journal.log"), ATLAS_WHO="test")
-    if base:
-        env["ATLAS_CMS_DB"] = base
+    # Always a small base of the test's own, never the CMS's real one (Copilot, PR #12).
+    env = dict(os.environ, ATLAS_ARCHIVE=tmp, ATLAS_JOURNAL=os.path.join(tmp, "journal.log"), ATLAS_WHO="test",
+               ATLAS_CMS_DB=base or small_base(tmp))
     return subprocess.run([sys.executable, "-I", os.path.join(HERE, "build_saisie.py"), "1400", "z"], env=env,
                           capture_output=True, text=True)
 
@@ -105,13 +111,14 @@ class Links(unittest.TestCase):
             links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
             self.assertEqual([(l["vassal"], l["suzerain"], l["action"]) for l in links], [("Raguse", None, "créer")])
 
-    def links_against(self, base_suzerain, base_qid, read_qid="Q131964"):
+    def links_against(self, base_suzerain, base_qid, read_qid="Q131964", nature="effective", chain=None, top=None):
         with tempfile.TemporaryDirectory() as tmp:
             terr = json.loads(json.dumps(PAZIN))
             terr["titleId"] = 1
+            terr["chain"] = chain or terr["chain"]
             terr["chain"][0]["holdsOfQid"] = read_qid
             zone = archive(tmp, [terr])
-            res = run(tmp, small_base(tmp, base_suzerain, base_qid))
+            res = run(tmp, small_base(tmp, base_suzerain, base_qid, nature, top))
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             return json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
 
@@ -127,6 +134,27 @@ class Links(unittest.TestCase):
         # Review QUAL-002: « ducs d'Autriche » is not « ducs d'Autriche-Este » — no QID read, the names compared whole.
         [link] = self.links_against("ducs d'Autriche-Este", None, read_qid=None)
         self.assertEqual(link["action"], "corriger")
+
+    def test_a_homage_in_the_base_is_corrected_to_an_effective_link(self):
+        [link] = self.links_against("ducs d'Autriche", "Q131964", nature="homage")
+        self.assertEqual([link["action"], link["previous"]["nature"]], ["corriger", "homage"])
+
+    def test_past_a_divergence_the_base_is_no_longer_compared(self):
+        # CMS Pazin → B → D, research Pazin → C → D: C → D is created, never confirmed by B's link (Copilot, PR #12).
+        chain = [{"lord": "comté de Pazin", "holdsOf": "C", "status": "vassal"},
+                 {"lord": "C", "holdsOf": "D", "holdsOfQid": "QD", "status": "vassal"},
+                 {"lord": "D", "holdsOf": None, "status": "sovereign"}]
+        links = self.links_against("B", "QB", read_qid="QC", chain=chain, top=("D", "QD"))
+        self.assertEqual([(l["vassal"], l["action"]) for l in links], [("comté de Pazin", "corriger"), ("C", "créer")])
+
+    def test_a_territory_of_the_frame_says_it_answers_to_no_one(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zone = archive(tmp, [{"territory": "royaume de Bohême", "titleId": None, "date": "1400", "topPolityQid": "Q42585",
+                                  "expectedMacroQid": "Q42585", "chain": [
+                                      {"lord": "royaume de Bohême", "holdsOf": None, "status": "sovereign"}]}])
+            self.assertEqual(run(tmp).returncode, 0)
+            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
+            self.assertEqual([(l["vassal"], l["suzerain"]) for l in links], [("royaume de Bohême", None)])
 
     def test_a_link_no_work_states_is_to_read(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -286,11 +286,13 @@ def audit_territories(territories: list, errors: list, seen=None):
             errors.append({"place": name, "check": "empty_chain", "detail": "Territory has no hierarchical chain."})
             continue
         audit_chain(name, chain, errors, seen)
+        for w in t.get("witnesses") or []:
+            check_witness(w, f"{name} (second témoin)", errors, seen)
         top, macro = t.get("topPolityQid"), t.get("expectedMacroQid")
         if not top and chain_top_status(chain) != "unknown":
             errors.append({"place": name, "check": "missing_top_polity", "detail": "Territory has a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
-        works = {(l.get("witness") or {}).get("work") for l in chain
-                 if isinstance(l.get("witness"), dict) and l["witness"].get("kind") in SCHOLARLY} - {None}
+        all_w = [l.get("witness") for l in chain] + list(t.get("witnesses") or [])
+        works = {w.get("work") for w in all_w if isinstance(w, dict) and w.get("kind") in SCHOLARLY} - {None}
         # The top in the frame, or two independent works (the historian, 2026-12-20): a territory from another lot has
         # no frame of its own.
         if not macro and len(works) < 2:

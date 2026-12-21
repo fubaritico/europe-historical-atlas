@@ -100,7 +100,9 @@ def towns_of_error(error, towns, territories=None):
         error that names only territories of the report (REPO-764): its links are held back, never its towns.
     """
     every = names_in(error.get("place"))
-    known = {t.get("territory") for t in territories or []}
+    # A name both a town and a territory stays a town's (Copilot, PR #12): its blockers are kept, never dropped.
+    towns_named = {t.get("name") for t in towns} | {t.get("districtRef") for t in towns}
+    known = {t.get("territory") for t in territories or []} - towns_named
     names = [n for n in every if not n.startswith(NOT_A_TOWN) and n not in known]
     if every and not names:
         return []

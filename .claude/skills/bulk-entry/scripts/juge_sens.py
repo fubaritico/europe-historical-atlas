@@ -329,6 +329,11 @@ def extract_claims(report, year):
             else:
                 claim = "En %d, %s est au sommet de la chaîne de « %s » (%s)." % (year, lord, name, status)
             add("R%d.c%d" % (i, j), "lien", claim, link.get("witness"), r.get("fragile"), name, lord)
+        first = (r.get("chain") or [{}])[0]
+        claim = ("En %d, %s relève de fait de %s." % (year, first.get("lord"), first.get("holdsOf")) if first.get("holdsOf")
+                 else "En %d, %s ne relève de fait de personne (indépendant)." % (year, first.get("lord")))
+        for j, w in enumerate(r.get("witnesses") or []):
+            add("R%d.w%d" % (i, j), "lien", claim, w, r.get("fragile"), name, first.get("lord"))
 
     for i, t in enumerate(report.get("towns") or []):
         name, holder = t.get("name") or "?", t.get("holder")
