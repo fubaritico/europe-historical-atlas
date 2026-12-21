@@ -275,7 +275,8 @@ for q, t in per.items():
            'baseHolderName': b.get('holderName'), 'baseHolderQid': b.get('holderQid'),
            'lines': lines, 'why': a.get('why'),
            'topPolityQid': t.get('topPolityQid') if holder else None,
-           'cmsChain': cms_chain(b.get('titleId')),
+           # the sheet's chain as it always was: the links' nature is the territories' (REPO-764), not the sheets'
+           'cmsChain': [{k: v for k, v in e.items() if k != 'nature'} for e in cms_chain(b.get('titleId'))],
            'planState': (lot or {}).get('expectedMacroPolity') or (lot or {}).get('mapState'),
            'planQid': (lot or {}).get('expectedMacroQid'), 'nearBorder': bool((lot or {}).get('nearBorder')),
            'lon': (lot or {}).get('lon'), 'lat': (lot or {}).get('lat')}
