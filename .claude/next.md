@@ -6,36 +6,31 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**▶ LE CODEUR, 20/12 à 01 h 15** — session passée sur un essai hors chantier : Paris vers 1200 en plan-relief dans
-Blender, `files/spikes/paris-1200/` (non commité ; la carte sous droit d'auteur et les rendus y sont hors de git).
-**Reprise : son `NEXT.md`** — le Louvre à réorienter d'après les plans du dev (`~/Desktop/plans reliefs/lot2/`), la
-texture du sol, le relief à vérifier, les forêts au loin. Le dev n'a pas décidé d'en faire un chantier, et l'essai n'a
-pas de ticket. Tout ce qui suit est toujours vrai : rien du code de l'atlas n'a été touché depuis le 18/12 à 19 h 58.
+**▶ LE CODEUR (europe-map-aa), 21/12 à 01 h 55 — EHA-764, les liens entre territoires** (PR 12 fusionnée ; le dev a
+clos la session). **L'historien a relu le code et dit trois règles fausses** dans `build_saisie.py`
+`links_of_territory`, à corriger d'abord, ses exemples en tests :
+1. un lien de la base que les livres contredisent n'est jamais remplacé : il passe en hommage (de droit) et le lien de
+   fait lu est créé à côté (sa règle du 11/12) ; seul un ancien lien sans aucune source est remplacé — mon « corriger »
+   fait l'inverse ;
+2. un pays du cadre n'est pas indépendant pour autant : le cadre permet d'arrêter la chaîne sur un témoin ; un livre qui
+   le dit relevant d'un autre l'emporte, avec deux témoins (Bosnie, Achaïe, Valachie) ;
+3. confirmer par QID ; par nom seulement si aucun des deux n'a de QID et que les dates se recouvrent (les deux Bourgogne,
+   deux comtés de Schwerin).
+**Ensuite, ses six cas non couverts** (le texte entier est sur EHA-764) : deux suzerains de fait la même année, un lien
+daté d'une autre année (REPO-733), l'Église (lien temporel, jamais évêché → archevêché), gage / tribut / union
+personnelle, un titre qui n'existe plus en 1400 (clore le titre), un suzerain qui change dans l'année. **Restent aussi** :
+`liens.json` dans `rapport.html`, `arbitrages.json` et `cms:batch` ; les dates d'existence demandées au lecteur.
+**Les lots réels** pour vérifier : `c-territoires-01` (son micro-test du 21/12 à 1 h 48, sur `3dd5bf98`),
+`c-commune-de-bologne-italie-02`, `c-royaume-de-navarre-espagne-03` (audit et juge PASS). **Le témoin des villes** :
+`/Volumes/Acer/atlas-historien/TMP/repo-764/` (`avant/` contre une relecture de `c-hre-bord-42`) — à garder jusqu'à la
+fin d'EHA-764, puis `vider-tmp repo-764`. **Sa demande du soir, à tenir** : discuter les cas de test avec l'historien
+avant de les écrire.
 
-**▶ LE CODEUR, 18/12 à 19 h 58 — où on en est** (le dev a clos la session, à bout ; sa référence d'exigence est
-l'image gardée en mémoire, `exigence-2026-12-18.png` : la frise et la liste des siècles telles qu'il les a validées).
-
-- **L'arbre du dev est sur la branche du labo** `feat/atlas-759-essai-la-carte-recadree-sur-les-deux-captures-du-dev-et-le-cache-de-tuiles-des-cartes-voisines`
-  (PR #5), sur son ordre — pas `main`. L'historien en est prévenu. Le dire en revenant sur `main`.
-- **La branche, un commit par sujet, poussée** (`--force-with-lease`) : `465880c3` le recadrage et ATLAS-640/641 ;
-  `20cc5d70` la frise (cadre « Carrés aux angles », cachée au départ et sa glissade, calage au pixel, stories) ;
-  `8d3d09cd` le sélecteur des siècles (capsule 36 px, chevrons, « ᵉ », liste centrée sur l'écran, focus). Cherry-pick
-  sur `main` : la frise seule passe, le sélecteur seulement après elle (vérifié par patch, pas compilé).
-- **Sa règle du 18/12 : il regarde en dev avant que je pousse** ; et tout se vérifie à l'œil et à la mesure dans son
-  atlas avant de le lui dire (pixels entiers, encre centrée), jamais de mémoire.
-- **Non fait** : `/review` sur les deux derniers commits (il l'a écartée) ; les raccords du panneau avec la capsule ne
-  lui plaisent pas — il compte faire les maquettes lui-même.
-- **Ses deux réponses attendues** n'ont plus d'objet : « Entrelacs » garde son nom, la boîte de la frise porte
-  « Carrés aux angles ».
-- **Reste à 759** : la coupe du relief faite par la chaîne depuis une config versionnée des coins (le script
-  `files/spikes/crop-frame/` reste un essai à la main) ; la mesure 1100 → 1400 → 1100 sur `main` et la branche, machine au
-  calme (l'oracle réindexe encore). La frise entière : ATLAS-358 (lié).
-- **ATLAS-759 est en « Fait » sur le tableau** alors que son travail continue : relevé au dev, statut à lui.
-- **Sur `main`, non poussé** : CORE-486 (`f82246f3`) ; la donnée de 1100 (les Caréliens) reste à lui.
-- **Dans l'arbre, pas à moi** : `packages/site/src/root.tsx` (une balise `<title>`), les fichiers de l'historien et de session.
-- **Toujours vrais d'avant** : ATLAS-643 (sa décision attendue), les 11 tickets passés en « Fait » et 7 épiques au Backlog
-  sans son ordre le 17/12 (à revoir avec lui), CARTO-749, l'épique CORE-738, le chantier des performances — le détail
-  est dans `archive/next-history.md` et sur le tableau.
+**▶ Ce qui reste, hors EHA-764** : l'illustration 3D est dans `files/resources/illustration-3d/` (ignoré par git) ; sa
+skill `.claude/skills/illustration-3d/` n'est pas commitée ; `work/` de Paris 1200 (97 Mo) attend son ordre ; ses
+documents sont dans `~/Desktop/paysages-3D-photos-et-docs/`. Le contrôle GPL de la CI est retiré (`6307a83a`, sa
+décision). ATLAS-759 : la coupe du relief par la chaîne et la mesure 1100 → 1400 → 1100 restent. Les problèmes connus
+ouverts de la PR 7 (images de tuiles non fermées sur deux chemins) sont dans `known-issues/atlas.md`.
 
 **Le programme d'apprentissage du dev** : REPO-750, `files/apprentissage/LISEZ-MOI.md`.
 
