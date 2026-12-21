@@ -34,10 +34,10 @@ Sheet by sheet, against the works the hunt read and judged:
 | --- | --- |
 | the same holder | add the work's line; keep the sheet |
 | another holder | the holder becomes the work's; the old reading stays as a contrary line when it had a source, goes when it had none |
-| nothing | remove a holder that had no line; keep a Wikipedia line but no holder on it; list the place « holder to read » |
+| nothing | keep the sheet as the base has it (the dev, 2026-12-21: the holder is a bonus, never emptied for want of a reading); list the place « holder to read » in its internal notes |
 | the place did not exist, or is a duplicate | delete it myself (sheet, then place, then source — `/enter-in-cms`) |
 
-**Removing a holder empties three fields**, « Tenue par » (`holder_title`) **and** the holder written as text
+**Removing a holder** (only on the dev's arbitration, never for want of a reading) **empties three fields**, « Tenue par » (`holder_title`) **and** the holder written as text
 (`holderName`, `holderQid`) — with the text left, the sheet is judged on it, copied from the map (the coder,
 2026-11-23, read in `cityVerdict.ts`). The sheet stays on the map, with no country, **red in the Cartographer and in
 `pnpm cities:alerts`** until a sourced holder is entered: wanted, nothing else is erased.

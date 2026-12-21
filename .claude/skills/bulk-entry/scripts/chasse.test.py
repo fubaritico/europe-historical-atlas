@@ -236,7 +236,7 @@ class Territory(unittest.TestCase):
         import juge_sens
         self.assertEqual(juge_sens.latest_judgment(os.path.join(self.zone, "travail", "reports", "L1-chasse.json"))["status"], "PASS")
 
-    def test_an_invented_quotation_and_a_hypothesis_are_refused(self):
+    def test_an_invented_quotation_is_dropped_and_a_hypothesis_kept_with_the_judge_s_remark(self):
         def reader(questions, passages):
             terr = next((q["id"] for q in questions if "de quel royaume" in q["question"]), None)
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
@@ -248,11 +248,13 @@ class Territory(unittest.TestCase):
         model = FakeModel(reader, judge=lambda it: {"hypothetique": True} if it["type"] == "detenteur" else {})
         hunt = chasse.Hunt(500, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=model)
         hunt.round()
-        reasons = " | ".join(r["raison"] for r in hunt.s["rejets"])
-        self.assertIn("citation introuvable", reasons)
-        self.assertIn("hypothetical_witness", reasons)
+        # the quotation is not in the book: the one answer dropped; the hypothesis is a remark, never a refusal
+        self.assertEqual([r["raison"] for r in hunt.s["rejets"]], ["citation introuvable mot pour mot dans le passage"])
         terr = next(q for q in hunt.s["questions"].values() if q["type"] == "territoire")
-        self.assertEqual(terr["etat"], "ouverte")
+        kept = [hunt.s["reponses"][r] for r in terr["reponses"] + terr["partiels"]]
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(any(m.startswith("hypothetical_witness") for m in kept[0]["remarques_du_juge"]))
+        self.assertEqual(terr["etat"], "resolue")
 
     def test_a_hunt_resumes_where_it_stopped_and_stops_when_the_model_is_down(self):
         def down(prompt, model):
@@ -323,7 +325,7 @@ class Feudal(unittest.TestCase):
         self.assertEqual(report["districts"][0]["topPolityQid"], "Q173065")
         self.assertGreaterEqual(hunt.s["tour"], 2)
 
-    def test_a_county_said_sovereign_outside_the_frame_needs_a_second_work(self):
+    def test_a_county_said_sovereign_outside_the_frame_is_kept_as_read_and_marked(self):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
             for q in questions:
@@ -336,13 +338,22 @@ class Feudal(unittest.TestCase):
         model = FakeModel(reader, judge=lambda it: {"date_lue": "1100"})
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=model)
         hunt.round()
-        second = [q for q in hunt.s["questions"].values() if q["type"] == "second_temoin"]
-        self.assertEqual(len(second), 1)
-        self.assertEqual(second[0]["sujet"], "comté d'Urgell")
-        self.assertIn("Royaume d'Aragon", second[0]["note"])
-        self.assertNotIn("sommet", hunt.s["reponses"][hunt.s["questions"]["Q2"]["reponses"][0]])
+        # the dev, 2026-12-21: no second work asked, the top kept as read
+        self.assertEqual([q for q in hunt.s["questions"].values() if q["type"] == "second_temoin"], [])
+        answer = hunt.s["reponses"][hunt.s["questions"]["Q2"]["reponses"][0]]
+        self.assertEqual((answer["sommet"], answer["hors_cadre"]), ("hors-cadre:comté d'Urgell", True))
 
-    def test_an_encyclopaedia_is_a_lead_never_a_proof(self):
+    def test_the_judge_reads_territories_the_holder_never_in_the_claim(self):
+        # the dev, 2026-12-21: the chain is the territories', the persons a bonus the judge notes beside
+        hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(lambda q, p: {}))
+        c = {"titre": "comté d'Urgell", "sujet": "Ermengol V", "statut": "vassal", "au_dessus": "royaume d'Aragon"}
+        self.assertEqual(hunt.claim_of({"type": "detenteur", "lieu": "Balaguer"}, c), ("detenteur", "En 1100, Balaguer dépend de comté d'Urgell."))
+        self.assertEqual(hunt.claim_of({"type": "lien", "sujet": "comté d'Urgell"}, c), ("lien", "En 1100, comté d'Urgell dépend de royaume d'Aragon."))
+        self.assertEqual(hunt.claim_of({"type": "lien", "sujet": "royaume d'Aragon"}, dict(c, statut="souverain", au_dessus="")),
+                         ("lien", "En 1100, royaume d'Aragon ne dépend de personne (souverain ou indépendant)."))
+        self.assertNotIn("Ermengol", hunt.claim_of({"type": "detenteur", "lieu": "Balaguer"}, c)[1])
+
+    def test_an_encyclopaedia_is_an_answer_its_kind_kept(self):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
             p = passage_with(passages, "Balaguer appartenait")
@@ -352,7 +363,8 @@ class Feudal(unittest.TestCase):
             return out
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(reader))
         hunt.round()
-        self.assertTrue(any("encyclopaedia" in r["raison"] for r in hunt.s["rejets"]))
+        self.assertEqual(hunt.s["rejets"], [])
+        self.assertEqual([a["kind"] for a in hunt.s["reponses"].values()], ["encyclopaedia"])
 
     def test_a_question_is_said_unknown_only_after_the_whole_ladder(self):
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(lambda q, p: {}))

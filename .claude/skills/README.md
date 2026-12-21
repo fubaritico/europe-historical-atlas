@@ -1,5 +1,11 @@
 # La recherche historique : ce que Claude a fait le 15/12/2026
 
+> **Depuis le 21/12/2026, aucune règle ne refuse plus une recherche** (le dev : « une recherche sur une chaîne
+> hiérarchique peut être incomplète mais elle doit donner un résultat »). Ce que ce compte rendu dit des refus — un
+> rapport REJECT renvoyé, `build_saisie.py` qui refuse un rapport non jugé ou rejeté, l'hommage écarté, le second
+> ouvrage exigé — ne vaut plus : les erreurs de l'audit et du juge sont des remarques, la chaîne est celle des
+> territoires, les personnes un bonus qui renforce. L'objet passé de main en main : `files/plans/historian/research-object.md`.
+
 Écrit par Claude (Opus), à la demande du dev, à la fin de la conversation du 15/12/2026 sur le pipeline de recherche
 historique. Ce fichier ne parle que de ce travail : les autres skills de ce dossier n'ont pas été touchés. La suite est
 dans le plan, `files/plans/historian/fiabiliser-la-recherche.md`.

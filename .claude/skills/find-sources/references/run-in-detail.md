@@ -14,7 +14,7 @@
 - Never ask the dev to guide the research beyond the form of the setup: what he gives there is help, never proof,
   and the context is mine to build.
 - Never a fact from memory. Never a quotation not found word for word in the text read.
-- Never accept a researcher or book-reader report without an `AUDIT PASS` from `source-auditor` (`audit_lot.py` + semantic check on quotes, complete chains to the supreme sovereign, and `de facto` vs `de jure` separation).
+- Every researcher or book-reader report is audited by `source-auditor` (`audit_lot.py` + the judge of meaning); its errors are remarks, never a refusal (the dev, 2026-12-21: a research always gives a result).
 - Never a holder from Wikipedia alone, nor from the polity drawn on our map. The map is not an input, not a check.
 - **Never weigh Wikipedia like a work** (the dev, 2026-11-24, on Lérida: _"Wikipedia is popularisation; a
   professional's work has more value and credibility"_). Against a work read, a Wikipedia sentence loses. **An
@@ -27,6 +27,11 @@
 - Never skip a channel. Never enter a holder while the gate refuses. Never delete without his word.
 - Never end a research without filing it in the archive; never fetch again what the archive already holds.
 - Never settle a divergence: two readings are two lines, each with its work and page.
+- **Since 2026-12-21 the chain is the territories', the persons a bonus** (the dev: _« Le de juré, c'est si on a les
+  gens. Si on n'a pas les gens, on ne peut pas établir la nature du lien. De toute manière, c'est la carte qui prime »_).
+  The four rules below say what to record when a work names the persons — who holds, to whom homage is owed, which
+  bond. Recorded, they reinforce a link; absent, nothing is missing; they never refuse a reading nor stop a chain, and a
+  homage or a tribute says a dependence of the territory (`files/plans/historian/research-object.md`).
 - **Never confuse who holds and to whom homage is owed** (the dev, 2026-12-02: _"who effectively holds the lands, and to
   whom homage is rendered and owed — the de jure; do not confuse"_). For every holder, two questions: **who
   effectively holds the place and takes its revenues** (de facto — the map's chain follows it) and **to whom homage is
@@ -144,13 +149,13 @@
 16. A city named in a work: identify it today (Wikidata), list it under « Cities met in the sources », enter it.
 17. The existence of each place at the date: looked for in the works too, as far as possible. None found: the
     place stays on its Wikipedia sentence, listed « Existence to read ».
-18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md`). Every `source-researcher` and `book-reader` report (`ROOT/reports/<NAME>.json`) must pass `audit_lot.py` and receive `AUDIT PASS` from `source-auditor` before consolidation.
+18. The chain above each holder, each link with its own witness (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md`). Every `source-researcher` and `book-reader` report (`ROOT/reports/<NAME>.json`) is audited by `audit_lot.py` and `source-auditor` before consolidation: their errors are remarks, never a refusal.
 19. Write the note: holders by district with work, page, quotation; contrary readings; attempts counted.
 20. A question the six channels did not answer, a work that cannot be had, readings that cannot be told apart:
     **J'AI BESOIN DE TOI** — that case stops, the others go on. The blocked cities are his choices in the
     report (`rapport_html.py`: the three sources in a table, the action, buttons he ticks; « Copier mes choix »),
     never a page of text (the dev, 2026-12-10).
-21. Build `resultats/saisie.json` via `build_saisie.py` from `AUDIT PASS` reports only, then run `region_gate.py <year> <zone>`. Refused: back to the missing channel.
+21. Build `resultats/saisie.json` via `build_saisie.py` from every report (the audit's and the judge's errors are notes on the towns they name), then run `region_gate.py <year> <zone>`. Refused: back to the missing channel.
 22. `/enter-in-cms`, then the message to the coder.
 
 **Archive and tear down — never skipped**

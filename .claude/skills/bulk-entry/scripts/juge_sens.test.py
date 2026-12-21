@@ -16,13 +16,15 @@ import juge_sens as J  # noqa: E402
 JAHN = "Befanden sich die Civitas Basiliensium und das Castrum Rauracense in der Gewalt der Alamannen, so fragt es sich,"
 
 
-def item(cid="T0.w0", ctype="detenteur", claim="En 500, Bâle est tenue de fait par Alamans.", fragile=False, work="Jahn", place="Bâle"):
+def item(cid="T0.w0", ctype="detenteur", claim="En 500, Bâle dépend des Alamans.", fragile=False, work="Jahn", place="Bâle"):
     return {"id": cid, "type": ctype, "affirmation": claim, "citation": "…", "oeuvre": work, "kind": "scholarly",
             "ou": "p. 1", "drapeaux": [], "fragile": fragile, "lieu": place}
 
 
-def verdict(cid="T0.w0", soutien="oui", date_lue="500", date_ok="oui", hypo=False, nature="controle", sujet=None, disparition=None):
-    v = {"id": cid, "soutien": soutien, "date_lue": date_lue, "date_ok": date_ok, "hypothetique": hypo, "nature": nature, "raison": "r"}
+def verdict(cid="T0.w0", soutien="oui", date_lue="500", date_ok="oui", hypo=False, nature=None, sujet=None, disparition=None,
+            detenteur=None):
+    v = {"id": cid, "soutien": soutien, "date_lue": date_lue, "date_ok": date_ok, "hypothetique": hypo, "nature": nature,
+         "detenteur": detenteur, "raison": "r"}
     if sujet:
         v["sujet"] = sujet
     if disparition:
@@ -105,9 +107,9 @@ class Extraction(unittest.TestCase):
             ("R0.c1", "lien", "ducs d'Autriche", "comté de Pazin", True),
             ("R0.c2", "lien", "Raguse", "comté de Pazin", True)])
         self.assertEqual([i["affirmation"] for i in c], [
-            "En 1400, comté de Pazin relève de fait de ducs d'Autriche.",
+            "En 1400, comté de Pazin dépend de ducs d'Autriche.",
             "En 1400, ducs d'Autriche est au sommet de la chaîne de « comté de Pazin » (sovereign).",
-            "En 1400, Raguse ne relève de fait de personne (indépendant)."])
+            "En 1400, Raguse ne dépend de personne (indépendant)."])
 
     def test_a_territory_s_second_witness_is_judged_on_the_same_link(self):
         w = {"quote": "q", "work": "W", "kind": "scholarly", "where": "p. 1"}
@@ -177,8 +179,25 @@ class Decide(unittest.TestCase):
         self.assertEqual(checks([item()], [verdict(hypo=True)])[0], ["hypothetical_witness"])
         self.assertEqual(checks([item(fragile=True)], [verdict(hypo=True)])[0], [])
 
-    def test_a_homage_is_not_a_chain_link(self):
-        self.assertEqual(checks([item(ctype="lien")], [verdict(nature="hommage")])[0], ["homage_not_control"])
+    def test_a_homage_is_a_dependence_never_an_error(self):
+        # the dev, 2026-12-21: the nature of the bond is a bonus — a homage says the dependence as well
+        self.assertEqual(checks([item(ctype="lien")], [verdict(nature="hommage")]), ([], []))
+
+    def test_the_persons_named_reinforce_a_partial_support(self):
+        e, w = checks([item()], [verdict(soutien="partiel", detenteur="Gondebaud")])
+        self.assertEqual((e, w), ([], ["renforce_par_les_personnes"]))
+        e, w = checks([item(ctype="lien")], [verdict(soutien="partiel", nature="hommage")])
+        self.assertEqual((e, w), ([], ["renforce_par_les_personnes"]))
+        # an alliance is no link at all (the dev, 2026-12-04): it reinforces nothing
+        self.assertEqual(checks([item(ctype="lien")], [verdict(soutien="partiel", nature="alliance")])[0], ["partial_support_not_fragile"])
+
+    def test_no_person_named_withdraws_nothing_from_a_full_support(self):
+        self.assertEqual(checks([item()], [verdict(soutien="oui", detenteur=None, nature=None)]), ([], []))
+
+    def test_the_judge_is_told_the_support_is_the_territory_s_alone_and_the_persons_a_bonus(self):
+        self.assertIn("Le soutien juge le territoire seul", J.PROMPT_HEAD)
+        self.assertIn('"detenteur" (bonus)', J.PROMPT_HEAD)
+        self.assertIn('"nature" (bonus)', J.PROMPT_HEAD)
 
     def test_another_year_is_a_date_mismatch_unless_fragile(self):
         self.assertEqual(checks([item()], [verdict(date_lue="419", date_ok="non")])[0], ["date_mismatch"])

@@ -121,16 +121,12 @@ class Correction(unittest.TestCase):
         hunt = self.hunt(T.FakeModel(burgundian_reader))
         self.assertEqual(sorted(q["type"] for q in hunt.s["questions"].values()), ["existence", "territoire"])
 
-    def test_a_top_outside_the_frame_asks_a_second_work(self):
+    def test_a_top_outside_the_frame_asks_no_second_work(self):
+        # The dev, 2026-12-21: one work is enough, nothing holds the research
         correction_archive(self.tmp.name, [dict(AVIGNON, base=base(["sommet_hors_cadre"]))])
         hunt = self.hunt(T.FakeModel(burgundian_reader))
         hunt.round()
-        conf = [q for q in hunt.s["questions"].values() if q["type"] == "confirmation"]
-        self.assertEqual(len(conf), 1, hunt.summary())
-        self.assertEqual(conf[0]["etat"], "ouverte")
-        self.assertIn("sommet de la base hors du cadre", conf[0]["note"])
-        self.assertEqual(conf[0]["exclure"], ["jahn-1874-burgundionen"])
-        self.assertNotEqual(hunt.run(max_rounds=2), 0, "one work is not enough")
+        self.assertEqual([q for q in hunt.s["questions"].values() if q["type"] == "confirmation"], [], hunt.summary())
 
     def test_a_homage_of_the_bases_chain_is_noted_on_the_link_the_climb_asks(self):
         chain = [{"titre": "Ermengol V — comté d'Urgell, 1092–1102", "lien": "Pierre Ier — royaume d'Aragon, 1094–1104",
@@ -281,29 +277,29 @@ class Territories(unittest.TestCase):
         self.assertEqual([t["titleId"] for t in hunt.s["territoires"].values()], [2521])
         self.assertEqual([q["type"] for q in hunt.s["questions"].values()], ["lien"])
 
-    def test_a_territory_with_no_frame_asks_a_second_work(self):
-        # Review QUAL-005: the audit asks two independent works of a territory with no frame — the hunt asks for them.
+    def test_the_audit_s_errors_are_remarks_the_report_written_and_no_question_opened(self):
+        # The dev, 2026-12-21: no rule holds a research — a territory with no frame asks no second work.
         territory_archive(self.tmp.name, [])
         hunt = self.hunt()
         hunt.add_territory({"territory": "république de Raguse", "titleId": 2521})
-        hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "république de Raguse", "detail": "x"}])
-        self.assertEqual(sorted(q["type"] for q in hunt.s["questions"].values()), ["lien", "second_temoin"])
-
-    def test_a_link_already_read_is_confirmed_by_a_second_work_not_asked_as_an_independence(self):
-        territory_archive(self.tmp.name, [PAZIN])
-        hunt = self.hunt()
-        self.resolve(hunt, {"au_dessus": "ducs d'Autriche"})
-        hunt._questions_from_errors([{"check": "missing_macro_frame", "place": "comté de Pazin", "detail": "x"}])
-        conf = [q for q in hunt.s["questions"].values() if q["type"] == "confirmation"]
-        self.assertEqual([(q["cherche_avec"], q["exclure"]) for q in conf], [("ducs d'Autriche", ["werk"])])
-        self.assertFalse([q for q in hunt.s["questions"].values() if q["type"] == "second_temoin"])
+        q = next(q for q in hunt.s["questions"].values() if q["type"] == "lien")
+        hunt.s["reponses"]["R1"] = {"id": "R1", "question": q["id"], "oeuvre": "Ein Werk", "work": "werk", "kind": "scholarly",
+                                    "where": "p. 1", "citation": "Ragusa war unabhängig.", "file": "/x.txt", "sujet": "république de Raguse",
+                                    "titre": "république de Raguse", "statut": "independant", "au_dessus": "", "date_lue": "500"}
+        q["reponses"], q["etat"] = ["R1"], "resolue"
+        before = sorted(hunt.s["questions"])
+        remarks = hunt.check_report()
+        self.assertIn("missing_macro_frame", [e["check"] for e in remarks])
+        self.assertEqual(sorted(hunt.s["questions"]), before)
+        self.assertTrue(os.path.exists(os.path.join(hunt.work_dir, "reports", "L1-chasse.json")))
 
     def test_a_confirmation_s_witness_is_in_the_report(self):
+        # a confirmation asked by an older hunt (its state kept) still brings its witness
         territory_archive(self.tmp.name, [PAZIN])
         hunt = self.hunt()
         root = self.resolve(hunt, {"au_dessus": "ducs d'Autriche", "sommet": "Q13590051"})
-        hunt._open_confirmation(root, "ducs d'Autriche", {"werk"}, "x")
-        conf = next(q for q in hunt.s["questions"].values() if q["type"] == "confirmation")
+        hunt.s["questions"]["Q99"] = dict(root, id="Q99", type="confirmation", parent=root["id"], reponses=[], partiels=[])
+        conf = hunt.s["questions"]["Q99"]
         hunt.s["reponses"]["R2"] = dict(hunt.s["reponses"]["R1"], id="R2", question=conf["id"], work="anderes", oeuvre="Ein anderes Werk")
         conf["reponses"], conf["etat"] = ["R2"], "resolue"
         [t] = hunt.build_report()["territories"]

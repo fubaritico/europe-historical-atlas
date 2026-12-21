@@ -4,11 +4,12 @@ action (confirmer, corriger, vider, supprimer, créer), the holder and its title
 encyclopaedia never does. The historian's arbitrations (a reading the reports could not settle, decided from works he
 read) are applied from <zone>/resultats/arbitrages.json when it exists. Reads the base read-only.
 
-A report the audit or the judge rejects is no longer refused whole (the dev, 2026-12-15): its errors are tied to the
-towns they name (blocages.py), and those towns, with every town whose hunt left a question open, get the action
-« à décider » — nothing of them is entered, and the base's holder is never emptied on a question still open; the
-dev decides on its card in rapport.html, and his decision comes back through arbitrages.json. The other towns of the
-report go on. A report the judge never judged is still refused whole.
+No rule holds an entry back (the dev, 2026-12-21: « une recherche peut être incomplète mais elle doit donner un
+résultat »): what was read and judged enters at the level where it was read. The audit's and the judge's errors, the
+questions the hunt left open, partial readings: remarks kept on the record ('blocages', 'ouvertes', 'lu'), shown in
+rapport.html as internal notes, never an « à décider ». A holder is a bonus: when none was read, the base's is kept,
+never emptied. A report the judge never judged enters too, said so. The dev's arbitrations still come back through
+arbitrages.json.
 
   python3 -I build_saisie.py <year> <zone>
 Writes <year>/<zone>/resultats/saisie.json and saisie.md (French, for the dev), says it in the journal; a report with
@@ -168,12 +169,13 @@ def links_of_territory(terr, errors, lot):
     its title — « confirmer » the same suzerain by the same nature; the same suzerain held by homage in the base and read
     de fait: « créer » the effective link beside, the homage never touched (C); another suzerain: « créer » the reading
     and keep the base's link, as a contrary reading, when it has a line of a source; « corriger » (replace) it only when
-    it has none (D); the same or not undecided by QID and name: « à décider » (E). A link no work states is « à lire »;
-    one the audit or the judge holds back, a pledge, a tribute or a personal union (natures the base lacks, F), or a
-    date of another year the reading does not say covers the year (G) is « à décider ». The territory's own « no one
+    it has none (D); the same or not undecided by QID and name: « créer » beside the base's link, kept, with the remark (E). A link no work states is « à lire »;
+    what the audit or the judge says of it, a nature the base lacks (a pledge, a tribute, a personal union, F), a date
+    of another year the reading does not say covers the year (G): remarks in 'blocages', never a hold (the dev,
+    2026-12-21). The territory's own « no one
     above » is entered when it is read independent, never when the frame stopped the chain on it (« sovereign »): the
     frame is no proof of independence (H). A territory the base holds as a sovereign (Valachie, Bosnie, Achaïe) given a
-    suzerain by a reading needs two works (H). A title the reading says no longer exists at the year is « clore le
+    suzerain by one work only: a remark (H). A title the reading says no longer exists at the year is « clore le
     titre », no link (I).
 
     Args:
@@ -217,15 +219,14 @@ def links_of_territory(terr, errors, lot):
         # The two chains stay aligned only while the base's title above is the suzerain read, whatever the link's action:
         # a link held back or unread that reads another suzerain stops the comparison too (review ARCH-001).
         same = same_suzerain(before, above, rec['suzerainQid']) if before else None
-        if rec['blocages']:
-            rec['action'] = 'à décider'
-        elif not ln:
+        if not ln:
             rec['action'] = 'à lire'
         elif own and link.get('status') == 'ended':
             rec['action'], rec['suzerain'], rec['nature'] = 'clore le titre', None, None
         elif before:
             if same is None:
-                rec['action'], rec['previous'] = 'à décider', before
+                # not told apart by QID nor name: the reading is made beside the base's link, which is kept
+                rec['action'], rec['previous'], rec['previousKept'] = 'créer', before, True
                 rec['blocages'].append('suzerain_non_identifie')
             elif same and before.get('nature') == nature:
                 rec['action'] = 'confirmer'
@@ -253,7 +254,7 @@ def group_territory_links(links):
     a suzerain an earlier report read for it is kept in 'superseded', never an operation (Copilot, PR #12). Two
     suzerains de fait of one report the same year, or one that changed in the year (the historian, 2026-12-21, cases 1
     and 6): both are kept, 'shown' the one that held longest in the year (monthsHeld); unknown how long, or a tie, both
-    are « à décider » (duree_inconnue). The base's unsourced link is replaced once, by the one shown (review QUAL-001).
+    are kept with the remark duree_inconnue, neither shown. The base's unsourced link is replaced once, by the one shown (review QUAL-001).
 
     Args:
         links (list[dict]): links_of_territory's operations, oldest report first; changed in place.
@@ -277,7 +278,6 @@ def group_territory_links(links):
         for g in group:
             if longest is None or months.count(longest) > 1:
                 g['blocages'] = g.get('blocages', []) + ['duree_inconnue']
-                g['action'] = 'à décider'
             g['shown'] = longest is not None and months.count(longest) == 1 and g.get('monthsHeld') == longest
             if g['action'] == 'corriger' and not g['shown']:
                 g['action'], g['previous'] = 'créer', None
@@ -349,29 +349,28 @@ accepted = 0
 for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Path(p).stat().st_mtime):
     rep_path = pathlib.Path(rep)
     audit_res = audit_report(rep)
-    # The judge of meaning (juge_sens.py, 2026-12-15): a report it did not judge, or judged in an older version, is
-    # refused whole — nothing in it was checked for meaning. A report it rejected goes on, town by town (blocages.py).
+    # The judge of meaning (juge_sens.py): its errors, and the audit's, are remarks on the towns they name (blocages.py),
+    # never a hold (the dev, 2026-12-21). A report it did not judge enters too, and it is said.
     jugement = latest_judgment(rep)
     if not jugement:
-        say('REFUSÉ (pas jugé par juge_sens.py, ou jugé avant sa dernière modification) : %s' % rep_path.name)
-        continue
+        say('PAS JUGÉ (par juge_sens.py, ou jugé avant sa dernière modification), saisi quand même : %s' % rep_path.name)
     accepted += 1
     r = json.load(open(rep))
     held = blocages.blockers(r, audit_res, jugement)
     hunt = blocages.read_hunt(str(T), r.get('lot'))
     if held:
-        say('ACCEPTÉ EN PARTIE : %s (audit %s, juge %s) — %d ville(s) à décider par le dev : %s' % (
-            rep_path.name, audit_res["status"], jugement["status"], len(held), ', '.join(sorted(held))))
+        say('REMARQUES : %s (audit %s, juge %s) — %d ville(s) : %s' % (
+            rep_path.name, audit_res["status"], (jugement or {}).get("status", "absent"), len(held), ', '.join(sorted(held))))
     else:
         note = blocages.refusal_without_town(audit_res, jugement)
         if note:
-            say('ACCEPTÉ, REFUS SANS VILLE : %s — %s' % (rep_path.name, note))
+            say('REMARQUES SANS VILLE : %s — %s' % (rep_path.name, note))
     for t in r.get('towns', []):
         t['_blocages'] = held.get(t.get('name'), []) + blocages.partial_only(t)
         t['_ouvertes'] = blocages.open_questions(t)
         t['_lu'] = blocages.what_was_read(hunt, t.get('name')) if (t['_blocages'] or t['_ouvertes']) else []
     for terr in r.get('territories', []):
-        territory_links += links_of_territory(terr, (audit_res.get('errors') or []) + (jugement.get('errors') or []), r.get('lot'))
+        territory_links += links_of_territory(terr, (audit_res.get('errors') or []) + ((jugement or {}).get('errors') or []), r.get('lot'))
     for d in r.get('districts', []):
         dname = d.get('district')
         if dname:
@@ -427,14 +426,13 @@ for q, t in per.items():
            'lon': (lot or {}).get('lon'), 'lat': (lot or {}).get('lat')}
     if a.get('action'):
         rec['action'] = a['action']
-    elif t.get('_blocages') or t.get('_ouvertes'):
-        rec['action'] = 'à décider'
     elif sheet is None:
         rec['action'] = 'créer' if existed == 'existed' else 'ignorer'
     elif existed == 'not-yet':
         rec['action'] = 'supprimer'
     elif not holder:
-        rec['action'] = 'vider' if (b.get('titleId') or b.get('holderName') or b.get('holderQid')) else 'rien'
+        # a holder is a bonus (the dev, 2026-12-21): none read, the base's is kept, never emptied
+        rec['action'] = 'rien'
     elif not hq:
         rec['action'] = 'rattacher'  # a holder named by the works, without a QID: its title found or made by name
     elif hq in b.get('qids', set()):
@@ -446,8 +444,8 @@ for q, t in per.items():
         rec['titles'] = found or 'à créer'
     if holder and not [l for l in lines if l['subject'] == 'holder']:
         rec['problem'] = 'détenteur sans ligne de livre'
-    if rec['action'] == 'à décider':
-        # nothing of it is entered: what the books said, what holds it back, what is still open, what was read
+    if t.get('_blocages') or t.get('_ouvertes'):
+        # internal notes, never a hold: what the audit and the judge say, what is still open, what was read
         rec['blocages'], rec['ouvertes'], rec['lu'] = t.get('_blocages') or [], t.get('_ouvertes') or [], t.get('_lu') or []
     out.append(rec)
 
@@ -465,22 +463,19 @@ for rec in out:
 md = ['# Saisie de %s, %d — ce que les livres disent, fiche par fiche' % (ZONE, YEAR), '',
       'Fait le %s à partir des rapports vérifiés. Actions : %s.' % (datetime.date.today().isoformat(),
                                                                     ', '.join('%s %d' % kv for kv in sorted(count.items()))), '']
-for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'créer', 'confirmer', 'à décider'):
+for action in ('corriger', 'rattacher', 'vider', 'fusionner', 'supprimer', 'créer', 'confirmer', 'rien'):
     rows = [x for x in out if x['action'] == action]
     if not rows:
         continue
     md += ['## %s (%d)' % (action.capitalize(), len(rows)), '']
-    if action == 'à décider':
-        md += ['Rien de ces fiches n\'est saisi : une erreur de l\'audit ou du juge, ou une question restée ouverte, les '
-               'retient. Le dev décide sur leur carte dans `rapport.html` ; sa décision revient par `arbitrages.json`.', '']
     for x in rows:
         works = sorted({l['work'].split(',')[0] for l in x['lines'] if l['subject'] == 'holder' and l.get('work')})
         md.append('- **%s** — %s%s%s%s' % (
-            x['name'], x['holder'] or 'aucun détenteur prouvé',
+            x['name'], x['holder'] or 'détenteur non trouvé, celui de la base gardé',
             ' (avant : %s)' % x['baseHolder'] if x['baseHolder'] and action in ('corriger', 'vider') else '',
-            ' — %s' % ', '.join(works) if works else '', ' — fragile' if x.get('fragile') else '')
-            + (' — retenue : %s' % '; '.join(sorted({b['label'] for b in x.get('blocages') or []} | {'question ouverte (%s)' % o['label'] for o in x.get('ouvertes') or []}))
-               if action == 'à décider' else ''))
+            ' — %s' % ', '.join(works) if works else '', '')
+            + (' — notes : %s' % '; '.join(sorted({b['label'] for b in x.get('blocages') or []} | {'question sans réponse (%s)' % o['label'] for o in x.get('ouvertes') or []}))
+               if x.get('blocages') or x.get('ouvertes') else ''))
     md.append('')
 problems = [x for x in out if x.get('problem')]
 if problems:
@@ -497,7 +492,7 @@ if links_path.exists() and links_path.read_text(encoding='utf-8') != links_new:
     say('liens précédents gardés : %s' % keep.name)
 if territory_links:
     # The territories' links (REPO-764), apart from the sheets: saisie.json stays what it was for a lot of towns. Not
-    # yet read by rapport_html.py nor decided through arbitrages.json: a link « à décider » is read in saisie.md.
+    # yet read by rapport_html.py nor decided through arbitrages.json: its remarks are read in saisie.md.
     links_path.write_text(links_new, encoding='utf-8')
     md += ['## Liens entre territoires (%d) — `liens.json`' % len(territory_links), '']
     for x in territory_links:

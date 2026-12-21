@@ -53,11 +53,11 @@ class Situation(unittest.TestCase):
     def test_books_against_base_and_map_both(self):
         self.assertIn('la base et la carte autre chose', R.situation(dict(REC, planQid='Q217196'))[1])
 
-    def test_nothing_read_asks_what_to_do_with_the_sheet(self):
-        kind, _, options = R.situation(dict(REC, holder=None, topPolityQid=None, chain=None))
-        self.assertEqual(kind, 'choix')
-        self.assertNotIn('1. Les livres', options)
-        self.assertIn('2. La base', options)
+    def test_nothing_read_keeps_the_base_and_asks_nothing(self):
+        # the dev, 2026-12-21: a holder is a bonus — none read, the base is kept, no choice asked
+        kind, action, options = R.situation(dict(REC, holder=None, topPolityQid=None, chain=None))
+        self.assertEqual((kind, options), ('garde', ()))
+        self.assertIn('la base est gardée', action)
 
     def test_a_city_not_yet_founded_goes_to_the_bin(self):
         self.assertEqual(R.situation(dict(REC, existed='not-yet'))[0], 'corbeille')
@@ -142,15 +142,22 @@ class Page(unittest.TestCase):
         page = R.section_cities(recs)
         self.assertLess(page.index('data-city="Porto"'), page.index('data-city="Zamora"'))
 
+    def test_the_count_cards_are_buttons_and_the_remark_has_a_name(self):
+        # review A11Y-001/002: reached by the keyboard, named for a screen reader
+        page = R.build_page(1400, 'iberie', [dict(REC, holder=None, topPolityQid=None, chain=None, planQid='Q217196')], [], [], [])
+        self.assertIn('<button type="button" class="card choix" data-kind="choix">', page)
+        self.assertNotIn('<div class="card ', page)
+        self.assertIn('aria-label="Une remarque"', R.city_card(dict(REC, planQid='Q217196')))
+
     def test_the_bar_copies_and_downloads_the_choices(self):
         page = R.build_page(1400, 'iberie', [REC], [], [], [])
         self.assertIn('id="copy"', page)
         self.assertIn('id="dl"', page)
 
-    def test_a_refused_report_is_announced_at_the_top(self):
+    def test_a_report_with_remarks_is_announced_at_the_top(self):
         audits = [{'report': 'an-a.json', 'status': 'REJECT', 'checkedCount': 3, 'errors': [{'place': 'X', 'check': 'quote_mismatch', 'detail': 'd'}]}]
         page = R.build_page(1400, 'iberie', [REC], [], audits, [])
-        self.assertIn("1 rapport(s) refusé(s)", page)
+        self.assertIn("1 rapport(s) avec des remarques de l'audit", page)
         self.assertIn('quote_mismatch', page)
 
     def test_a_book_named_as_work_keeps_its_title(self):
@@ -160,7 +167,7 @@ class Page(unittest.TestCase):
 
 
 
-HELD = dict(REC, action='à décider', topPolityQid=None, chain=None, holder='Théodoric (Ostrogoths)',
+NOTED = dict(REC, action='corriger', topPolityQid=None, chain=None, holder='Théodoric (Ostrogoths)',
             blocages=[{'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
                        'detail': 'Valence burgonde selon T2.w0, gothe selon D1.c0'},
                       {'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
@@ -170,27 +177,27 @@ HELD = dict(REC, action='à décider', topPolityQid=None, chain=None, holder='Th
                  'oeuvre': 'Hartmann', 'ou': 'l. 9747', 'date': '523', 'raison': 'aucune date pour 500'}])
 
 
-class HeldBack(unittest.TestCase):
-    """A town build_saisie.py holds back (2026-12-15): the dev's card, what holds it, what was read, never entered."""
+class InternalNotes(unittest.TestCase):
+    """What the audit and the judge say of a town, its questions without an answer, what was read: internal notes
+    under its card, never a hold (the dev, 2026-12-21)."""
 
-    def test_a_town_held_back_is_the_devs_choice_with_the_books_offered_even_without_a_qid(self):
-        kind, action, options = R.situation(HELD)
-        self.assertEqual(kind, 'choix')
-        self.assertIn('rien n\'est saisi sans toi', action)
-        self.assertIn('question restée ouverte : lien au-dessus', action)
-        self.assertEqual(options[0], R.BOOKS)
+    def test_a_town_with_notes_is_never_held_nor_a_choice_for_them(self):
+        kind, action, _ = R.situation(NOTED)
+        self.assertNotEqual(kind, 'choix')
+        self.assertNotIn('Retenue', action)
 
-    def test_the_card_says_what_holds_it_back_once_and_what_was_read_escaped(self):
-        html = R.city_card(HELD)
-        self.assertEqual(html.count('deux affirmations ne tiennent pas ensemble'), 2, 'once in the list, once in the action')
+    def test_the_card_gives_the_notes_once_and_what_was_read_escaped(self):
+        html = R.city_card(NOTED)
+        self.assertIn('Notes internes', html)
+        self.assertEqual(html.count('deux affirmations ne tiennent pas ensemble'), 1)
         self.assertIn('le juge, 2 fois', html)
-        self.assertIn('pas encore une preuve', html)
+        self.assertIn('Questions sans réponse :</b> lien au-dessus', html)
         self.assertIn('date lue : 523', html)
         self.assertIn('&lt;b&gt;', html)
         self.assertNotIn('Pourquoi rien lu', html, 'the books named a holder')
 
-    def test_a_town_nothing_holds_back_shows_no_such_block(self):
-        self.assertNotIn('Ce qui la retient', R.city_card(REC))
+    def test_a_town_with_no_note_shows_no_such_block(self):
+        self.assertNotIn('Notes internes', R.city_card(REC))
 
 
 class BaseAsText(unittest.TestCase):
