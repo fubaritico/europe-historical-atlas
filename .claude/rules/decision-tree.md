@@ -21,14 +21,14 @@
 | Fetch the SonarCloud report                                                                                  | `/sonar`                   |
 | Check or bump the dependencies' versions                                                                     | `/repo-version-manager`    |
 | Track a task — a ticket, its status, its epic, who holds it                                                  | `/jira`                    |
-| Log a source used to draw a year, and its mention                                                            | `/create-data-mention`     |
-| **Check the external drive (Acer) against its model** — at every start and end of a session as the historian, and whenever he says « le disque », « l'arbo », « c'est rangé ? » | **`/manage-external-drive`** |
-| **File a map or an atlas in the cartothèque** — download, a file or a Commons link he gives, « range la carte » — and enter it in the CMS as a source « Carte » | **`/archive-map-sources`** |
-| **Research, read or check anything historical** — a holder, a city, a region, a border — **before any page is opened, Wikipedia included** | **`/find-sources`** |
-| **Research a year before feudalism (500–700)** — the peoples, their royalties, kings and capitals, the limits between territories, the drawing plan; « la chasse aux noms », « les peuples », « les limites », « plan de dessin » | **`/peoples-and-territories`** (with `/find-sources`) |
-| **Correct a year already in base** — « corrige 1100 », « rattrapage », « reprends la base »: the correction mode, `bilan_base.py` ➔ `chasse_zone.py` ➔ `build_saisie.py` ➔ `cms:batch` (`references/region-already-researched.md`). Not `rattrapage.py`: that one enters the places a research found and the base lacks (`/bulk-entry`) | **`/find-sources`** |
-| Enter the research in the CMS (after `/find-sources`)                                                        | `/enter-in-cms`            |
-| **Enter a whole region or a pool of a year at scale** (more than ~50 places, agents; after `/find-sources`)  | **`/bulk-entry`**          |
+| Log a source used to draw a year, and its mention                                                            | `/research-create-data-mention`     |
+| **Check the external drive (Acer) against its model** — at every start and end of a session as the historian, and whenever he says « le disque », « l'arbo », « c'est rangé ? » | **`/research-manage-external-drive`** |
+| **File a map or an atlas in the cartothèque** — download, a file or a Commons link he gives, « range la carte » — and enter it in the CMS as a source « Carte » | **`/research-archive-map-sources`** |
+| **Research, read or check anything historical** — a holder, a city, a region, a border — **before any page is opened, Wikipedia included** | **`/research-find-sources`** |
+| **Research a year before feudalism (500–700)** — the peoples, their royalties, kings and capitals, the limits between territories, the drawing plan; « la chasse aux noms », « les peuples », « les limites », « plan de dessin » | **`/research-peoples-and-territories`** (with `/research-find-sources`) |
+| **Correct a year already in base** — « corrige 1100 », « rattrapage », « reprends la base »: the correction mode, `bilan_base.py` ➔ `chasse_zone.py` ➔ `build_saisie.py` ➔ `cms:batch` (`references/region-already-researched.md`). Not `rattrapage.py`: that one enters the places a research found and the base lacks (`/research-bulk-entry`) | **`/research-find-sources`** |
+| Enter the research in the CMS (after `/research-find-sources`)                                                        | `/research-enter-in-cms`            |
+| **Enter a whole region or a pool of a year at scale** (more than ~50 places, agents; after `/research-find-sources`)  | **`/research-bulk-entry`**          |
 | Reason about a subject whose rules are not loaded                                                            | `/rules`                   |
 | **Make an event icon, or change how one looks** — its 3D model or its flat drawing                           | **`/make-event-icon`**     |
 | **Make a glyph for a button of the Cartographer** — an 18 × 18 `.svg` (a gear, a bin…), drawn on a grid, made by script | **`/create-icon`** |
@@ -37,9 +37,9 @@
 | **A variant of the atlas's window frame** — a new box, a corner, a top motif, Claude Design's pieces, the joins | **`/ui-atlas-frame-variant`** |
 | **The atlas's typography** — a text style, a role, Claude Design's fonts and sizes                           | **`/ui-atlas-extract-typography`** |
 | **A button of the atlas's interface** — round or long, its ring, its side pieces, `Button` or `IconButton`   | **`/ui-atlas-buttons`**    |
-| **Draw or retouch a map in the Cartographer** — « dessine », « retouche », move a border, a polity, a vassal | **`/use-cartographer`**    |
-| Copy a plate of a historical atlas into the Cartographer (then `/use-cartographer`)                          | `/draw-from-plate`         |
-| **Clean a year's map** — gaps, overlaps, borders not sharing their points, unclaimed land (after a drawing, before the chain) | **`/clean-map`** |
+| **Draw or retouch a map in the Cartographer** — « dessine », « retouche », move a border, a polity, a vassal | **`/cartographer-draw`**    |
+| Copy a plate of a historical atlas into the Cartographer (then `/cartographer-draw`)                          | `/cartographer-draw-from-plate`         |
+| **Clean a year's map** — gaps, overlaps, borders not sharing their points, unclaimed land (after a drawing, before the chain) | **`/cartographer-clean-map`** |
 | Write or review a Zustand store, slice, selector or subscription                                             | `/zustand-react-pattern`   |
 | Audit the whole codebase's security (OWASP Top 10)                                                           | `/audit-owasp`             |
 | **Measure what a step costs, optimise it with the other sessions, report the gain** (end of a zone or ticket) | **`/auto-improve`**        |

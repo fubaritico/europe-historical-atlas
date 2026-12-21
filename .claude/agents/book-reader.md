@@ -30,7 +30,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 1. **Oracle (no fallback):** If the book is already filed in `atlas et livres/livres/`, query `mcp__oracle__search` (filtering by `work`) and `mcp__oracle__recall`. **If one oracle tool errors while the other answers** (`recall` fails, `search` answers — an index being rebuilt, Ollama busy): go on with the one that answers and the book, retry the other every few queries, note it in `attempts.jsonl`. **Only if both are absent or dead after three tries a minute apart: stop** — no `grep` instead — send `main` via `SendMessage` the single line `ORACLE HORS SERVICE — arrêt` plus the error, and end; `main` restarts the oracle and relaunches you. (The dev, 2026-12-10: no research without the oracle; 2026-12-13: « de la souplesse », a hitch with a way round never stops a research.) Log each query in `ROOT/work/<NAME>/attempts.jsonl`.
 2. **Retrieve & File Text:**
    - If not yet in `atlas et livres/livres/` or `atlas et livres/atlases/PDFs/`, download it (for archive.org, check `archive.org/metadata/<id>` for `d1` + `dir` if direct download times out) and immediately file it via:
-     `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/bulk-entry/scripts/archive.py work <author-year-short-title> <text_file> "<author>" "<title>" "<publisher>" "<year>" "<kind>" "<where_found>" "<what_it_covers>"`
+     `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/research-bulk-entry/scripts/archive.py work <author-year-short-title> <text_file> "<author>" "<title>" "<publisher>" "<year>" "<kind>" "<where_found>" "<what_it_covers>"`
    - If the book cannot be obtained (loan-only, behind login, missing), append it to `ROOT/a-lire.jsonl`, notify `main` via `SendMessage`, and stop.
 3. **Index & Targeted Passages:** Check the book's index for all spellings/languages of the places and lords in `QUESTIONS`, and extract passages via Python into `ROOT/work/<NAME>/passages.txt`. Never dump a full book into context.
 4. **Queue Follow-Up Books:** Append any relevant books cited in footnotes or bibliography for still-open questions to `ROOT/a-lire.jsonl`:
@@ -102,7 +102,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 }
 ```
 
-- **A reading for names, not for holders** (a year before feudalism: the hunt for the peoples' names, `/peoples-and-territories`):
+- **A reading for names, not for holders** (a year before feudalism: the hunt for the peoples' names, `/research-peoples-and-territories`):
   the report keeps what the book names under `findings` instead of `districts` and `towns`, one entry per name, each with its
   own `witnesses` (the same witness as above). `audit_lot.py` checks every quotation of it word for word and refuses a finding
   without a witness unless it is `fragile`; `juge_sens.py` judges each quotation against the finding (does it name the people,

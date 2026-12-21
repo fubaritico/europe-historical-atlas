@@ -35,8 +35,8 @@
     "------------ HISTORIAN ----------------": "",
     "oracle:start": "npm --prefix /Volumes/Acer/atlas-historien/oracle run session:start",
     "oracle:stop": "npm --prefix /Volumes/Acer/atlas-historien/oracle run session:stop",
-    "research-log": "python3 -I .claude/skills/bulk-entry/scripts/research_log.py follow",
-    "research-log:all": "python3 -I .claude/skills/bulk-entry/scripts/research_log.py follow all",
+    "research-log": "python3 -I .claude/skills/research-bulk-entry/scripts/research_log.py follow",
+    "research-log:all": "python3 -I .claude/skills/research-bulk-entry/scripts/research_log.py follow all",
     "------------ MAINTENANCE --------------": "",
     "prepare": "husky"
   },
