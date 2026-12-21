@@ -1,0 +1,8 @@
+{
+  "name": "europe-historical-atlas-netlify",
+  "private": true,
+  "description": "netlify-cli for the CI's deploys, its whole tree locked (REPO-767): `npm ci` here, never `npx`, which resolves every dependency afresh at each run.",
+  "dependencies": {
+    "netlify-cli": "27.14.2"
+  }
+}
