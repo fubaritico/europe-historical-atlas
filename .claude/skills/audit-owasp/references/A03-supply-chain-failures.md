@@ -17,7 +17,7 @@ OWASP Top 10 #3 (expanded from "Vulnerable and Outdated Components"). Compromise
 ### High
 
 #### OWASP-A03-003: GitHub Actions pinned and from trusted publishers
-- **Where**: `.github/workflows/*.yml`, `.github/actions/setup/action.yml` (`actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `SonarSource/sonarqube-scan-action@v8`)
+- **Where**: `.github/workflows/*.yml`, `.github/actions/setup/action.yml` (`actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`, `SonarSource/sonarqube-scan-action@v8`, `dorny/paths-filter@v4`)
 - **Check**: Third-party actions that receive a secret (the Sonar action gets `SONAR_TOKEN` and `GITHUB_TOKEN`) are pinned to a commit SHA, not a movable tag
 - **Check**: No `pull_request_target` trigger and no untrusted input interpolated into `run:`
 

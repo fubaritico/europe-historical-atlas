@@ -67,17 +67,40 @@ jobs:
           fi
           echo "✅ Quality gate passed (sonarqube=${{ needs.sonarqube.result }})"
 
+  # Which parts of the site a pull request changes (REPO-768, the dev, 2026-12-21): read from the PR's list of files
+  # through GitHub's API, no checkout — the way of his other repositories (`vite-mf-monorepo`, `nextjs-multizone-tmdb`).
+  # `site` is what the preview shows: the atlas, core, the atlas's interface (`ui`) and the site built with them.
+  changes:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      pull-requests: read
+    outputs:
+      site: ${{ steps.filter.outputs.site }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            site:
+              - 'packages/atlas/**'
+              - 'packages/core/**'
+              - 'packages/ui/**'
+              - 'packages/site/**'
+
   # A preview of each pull request (REPO-761): the artefact the build produced, deployed without `--prod` under the
   # alias `pr-<number>`, so a PR keeps one address — `https://pr-<number>--<site>.netlify.app` — refreshed at each
   # push. It waits on the build only, never on Sonar. Its URL is written in one comment on the PR, edited at each push.
   # A PR from a fork gets no secrets: the preview is skipped with a notice and the run stays green.
   # Only a branch whose kind changes what the reader sees gets one (the dev, 2026-12-18): `feat/`, `fix/`, `perf/`,
   # `refactor/`, `style/` — the kind that starts the branch's name (`/create-pr`); `ci/`, `chore/`, `docs/`… get none.
+  # And only when it changes what the site shows (REPO-768): the `changes` job above.
   preview:
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, changes]
     if: >-
-      ${{ github.event_name == 'pull_request' && (startsWith(github.head_ref, 'feat/') ||
+      ${{ github.event_name == 'pull_request' && needs.changes.outputs.site == 'true' &&
+      (startsWith(github.head_ref, 'feat/') ||
       startsWith(github.head_ref, 'fix/') || startsWith(github.head_ref, 'perf/') ||
       startsWith(github.head_ref, 'refactor/') || startsWith(github.head_ref, 'style/')) }}
     permissions:
