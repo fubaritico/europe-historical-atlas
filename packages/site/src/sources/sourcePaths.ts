@@ -116,7 +116,7 @@ export interface CitiesPlace {
   readonly segments: readonly string[]
   /** The territories from the head down to it — empty for the cities without a holder. */
   readonly trail: readonly IndexNode[]
-  /** Whether its head is a title no link places under another. */
+  /** Whether its head is a territory no element places under another. */
   readonly unplaced: boolean
   /** Its list, in pages. */
   readonly pages: CityPages
@@ -165,7 +165,7 @@ function walk(
  * @param segments - where it is filed
  * @param page - the page asked, from 1
  * @param trail - the territories down to it
- * @param unplaced - whether its head is a title no link places
+ * @param unplaced - whether its head is a territory no element places
  * @returns the place, or `null` when the list has no such page — a territory with no city of its own still has its
  *   first, where its vassals are listed
  */
