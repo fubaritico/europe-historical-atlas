@@ -2045,9 +2045,8 @@
   font-weight: 600;
 }
 
-/* A work's title in a city's sources, a person's name in its chain: in italics (the dev, 2026-11-16). */
-.city-detail__work,
-.city-detail__person {
+/* A work's title in a city's sources: in italics (the dev, 2026-11-16). */
+.city-detail__work {
   font-style: italic;
 }
 

@@ -56,7 +56,7 @@ export function CityChain({ readings }: { readings: readonly ContentChainReading
   // Render
   return readings.map((reading, number) => (
     <div
-      key={`${reading.territories.map((title) => title.name).join('>')}|${reading.end}`}
+      key={`${reading.territories.map((step) => String(step.territory)).join('>')}|${reading.end}`}
       className={several ? 'city-detail__reading' : undefined}
     >
       {several && (
@@ -64,9 +64,9 @@ export function CityChain({ readings }: { readings: readonly ContentChainReading
       )}
       <ul className="city-detail__chain">
         {reading.territories.map((title, index) => (
-          <li key={`${String(index)}|${title.name}`}>
+          <li key={`${String(index)}|${String(title.territory)}`}>
             <ChainTitle
-              title={title}
+              step={title}
               arrow={index > 0}
               end={index === reading.territories.length - 1 ? t(CHAIN_END_TEXT[reading.end]) : null}
             />
@@ -74,7 +74,7 @@ export function CityChain({ readings }: { readings: readonly ContentChainReading
         ))}
       </ul>
       {outrankedSteps(reading.territories).map(({ vassal, suzerain }) => (
-        <p key={`${vassal.name}>${suzerain.name}`}>
+        <p key={`${String(vassal.territory)}>${String(suzerain.territory)}`}>
           {t('chainRankInversion', { vassal: vassal.name, suzerain: suzerain.name })}
         </p>
       ))}

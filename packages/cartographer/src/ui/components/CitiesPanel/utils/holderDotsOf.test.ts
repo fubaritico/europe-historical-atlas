@@ -28,6 +28,7 @@ function city(id: string, holder: CityMark['holder']): CityMark {
     },
     holder,
     chain: null,
+    person: null,
     holderSources: [],
   }
 }

@@ -32,9 +32,11 @@ export interface CityMark {
   readonly holder: CityHolder | null
   /** The sources that say who held it, each with where in it. */
   readonly holderSources: readonly HolderSource[]
+  /** The person holding it, by name — « Tenue par », a bonus that never builds the chain (CARTO-780) —, or `null`. */
+  readonly person: string | null
   /**
-   * Its hierarchical chain at its sheet's year (CARTO-435), every reading kept — computed at the export from the title
-   * its sheet names — or `null` while its sheet names no title.
+   * Its hierarchical chain at its sheet's year (CARTO-435), every reading kept — computed at the export from the
+   * territory its sheet is under, up its elements « sous l'autorité de » (CMS-779) — or `null` while it is under none.
    */
   readonly chain: readonly ContentChainReading[] | null
 }

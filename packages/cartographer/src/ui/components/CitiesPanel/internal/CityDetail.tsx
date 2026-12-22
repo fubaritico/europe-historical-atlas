@@ -3,7 +3,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { CITIES_PANEL_MESSAGES } from '../i18n'
 import { verdictText } from '../utils/verdictText'
 
-import { CityChain } from './CityChain'
+import { CityChainSection } from './CityChainSection'
 import { CityDetailSection } from './CityDetailSection'
 import { CitySources } from './CitySources'
 import { CityVerdictLine } from './CityVerdictLine'
@@ -15,8 +15,8 @@ import type { LonLat } from '../../../../viewport/coordinateLabel'
 /**
  * Where a city is, and who holds it — the body of its information box ({@link CityDialog}), as the dev's screen of
  * 2026-11-16 draws it: a heading per section — its coordinates, the holder by the sources, the sources numbered (each
- * work's title in italics), the
- * polity on the map, the hierarchical chain one title per line — then the verdict. **Its coordinates are written as
+ * work's title in italics), the person holding it as a bonus (CARTO-780), the polity on the map, the chain one
+ * territory per line — then the verdict. **Its coordinates are written as
  * the status bar writes the pointer's** (CARTO-368): degrees and minutes, a hemisphere letter, never a minus sign. A
  * verdict to correct or to research is said in an alert (the dev, 2026-11-16).
  * @param props - the city's name, its position, its verdict and its sources
@@ -24,6 +24,7 @@ import type { LonLat } from '../../../../viewport/coordinateLabel'
  * @param props.at - its position, longitude first
  * @param props.verdict - both answers and their comparison
  * @param props.sources - the sources that say who held it
+ * @param props.person - the person holding it, a bonus (CARTO-780), or `null`
  * @returns the detail
  */
 export function CityDetail({
@@ -31,11 +32,13 @@ export function CityDetail({
   at,
   verdict,
   sources,
+  person,
 }: {
   name: string
   at: LonLat
   verdict: CityVerdict
   sources: readonly HolderSource[]
+  person: string | null
 }) {
   // Context
   const t = useTranslation(CITIES_PANEL_MESSAGES)
@@ -58,18 +61,15 @@ export function CityDetail({
           <CitySources sources={sources} />
         </CityDetailSection>
       )}
+      {person !== null && (
+        <CityDetailSection title={t('personTitle')}>
+          <p>{person}</p>
+        </CityDetailSection>
+      )}
       <CityDetailSection title={t('onMapTitle')}>
         <p>{onMap === null ? t('noPolity') : onMap.name}</p>
       </CityDetailSection>
-      {chain !== null && chain.length > 0 && (
-        <CityDetailSection
-          title={
-            chain.length > 1 ? t('chainTitleReadings', { count: chain.length }) : t('chainTitle')
-          }
-        >
-          <CityChain readings={chain} />
-        </CityDetailSection>
-      )}
+      {chain !== null && chain.length > 0 && <CityChainSection readings={chain} />}
       {said !== null && (
         <CityVerdictLine
           kind={kind}

@@ -15,8 +15,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `failed` — The export could not be read; `reason` is what went wrong.
  * - `none` — No city of the export covers the year open; `year` is that year.
  * - `hint` — Under the list: what a double-click does.
- * - `coordinatesTitle`, `bySourcesTitle`, `sourcesTitle`, `onMapTitle`, `chainTitle` — The headings of a city's detail
- *   (the dev's screen of 2026-11-16).
+ * - `coordinatesTitle`, `bySourcesTitle`, `sourcesTitle`, `personTitle`, `onMapTitle`, `chainTitle` — The headings of a
+ *   city's detail (the dev's screen of 2026-11-16; `personTitle`, the person holding it as a bonus, CARTO-780).
  * - `unclaimed` — The verdict when the map has no polity under the city: not at the right place.
  * - `noPolity` — Under « On the map », no polity under the city.
  * - `notEntered` — Under « By the sources », nobody has entered the holder yet.

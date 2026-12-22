@@ -22,6 +22,7 @@ const METZ: CityMark = {
   },
   holder: EMPIRE,
   chain: null,
+  person: null,
   holderSources: [],
 }
 const PARIS: CityMark = { ...METZ, id: 'paris', name: 'Paris', lon: 1, holder: FRANCE }

@@ -15,6 +15,7 @@ const LYON: CityRowProps['city'] = {
   },
   holder: null,
   chain: null,
+  person: null,
   holderSources: [],
 }
 
