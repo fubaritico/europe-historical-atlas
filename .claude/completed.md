@@ -19,19 +19,22 @@ La fin de la plage 13 h 55 → 23 h 46 du journal, puis minuit ; le dev présent
   les PR #16 et #17 non rebasées sur `main` avant la fusion (le graphe croisé) ; un `git add` d'une variable que zsh ne
   découpe pas ; la copie testée seule et pas par le chemin réel ; les refus du collage laissés à la barre d'état seule.
 
-### 2026-12-22 (00 h 10 → 02 h 17) — europe-map-aa, codeur : l'épique des chaînes par territoires
+### 2026-12-22 (00 h 10 → 10 h 55) — europe-map-aa, codeur : l'épique des chaînes par territoires, CMS-772
 
-Fin de la plage 13 h 55 → 02 h 16 du journal ; le dev présent puis sur son téléphone, à bout et injurieux.
+Une plage d'environ onze heures ; le dev présent, puis sur son téléphone, à bout et injurieux.
 
-- **Son document lu** (`~/Desktop/Refactorisation de la base…md`), mes retours vérifiés dans la base ; ses réponses point
-  par point : une période par suzerain, jamais par personne ; la fin saisie, sinon jusqu'au début de la suivante ;
-  l'interrègne ; indépendant ≠ inconnu ; les sources ne comptent plus ; titres et maillons à supprimer (DROP autorisé) ;
-  la jonction.
-- **L'épique CMS-772** et ses douze tickets (REPO-773 à CMS-784), le plan `files/plans/cms/chains-by-territory.md` ;
-  **CARTO-785** (la couleur de plusieurs pays) ; la PR #18 (CARTO-769) fusionnée par lui.
-- **REPO-773 en cours** : le glossaire (huit termes, trois notes de remplacement) écrit, non commité.
-- **Mes fautes** : une phrase sur la jonction mal formulée (« la deuxième montée s'arrête ») ; des questions déjà
-  tranchées reposées (les sources, la date de fin) ; l'autre session laissée bloquée sur une question au dev absent.
+- **Son document lu** (`~/Desktop/Refactorisation de la base…md`) ; ses décisions point par point : un élément « sous
+  l'autorité de » par suzerain, jamais par personne ; la fin saisie, sinon le début du suivant ; l'interrègne ;
+  indépendant ≠ inconnu ; les sources facultatives ; titres et maillons à supprimer (DROP autorisé) ; la jonction.
+- **L'épique CMS-772** et ses douze tickets (REPO-773 à CMS-784), plus CARTO-785 (la couleur de plusieurs pays).
+- **Fusionnées par le dev** : PR #18 (CARTO-769), #19 (REPO-773), #20 (CORE-774).
+- **Fusionnées le 22/12 à midi** : #21 (CMS-775, le schéma), #22 (REPO-782), #24 (REPO-783), #25 (CMS-776, le rechaînage ;
+  la #23 avait été fusionnée dans la branche de CMS-775).
+- **Le rechaînage, prouvé sur une copie de la base** : 2 291 éléments, 0 refusé, 29 299 fiches ; une deuxième exécution
+  n'ajoute rien ; 715 chaînes changent, aucune chaîne connue perdue.
+- **Mes fautes** : des mots à moi au lieu des siens (« période de dépendance », « relevé de l'année »), écrits dans le
+  code, l'admin, le glossaire, Jira et chez le second codeur, retirés à sa demande ; des objections avant d'avoir
+  reformulé sa pensée ; des compléments laissés implicites ; des questions déjà tranchées reposées.
 
 ### 2026-12-22 (01 h 25 → 11 h 06) — europe-map-cd, second codeur : REPO-782 et REPO-783
 
