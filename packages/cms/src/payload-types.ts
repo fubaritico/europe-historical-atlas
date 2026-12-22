@@ -77,6 +77,7 @@ export interface Config {
     confessions: Confession;
     people: Person;
     territories: Territory;
+    'territory-periods': TerritoryPeriod;
     titles: Title;
     'hierarchy-links': HierarchyLink;
     sources: Source;
@@ -98,6 +99,7 @@ export interface Config {
     confessions: ConfessionsSelect<false> | ConfessionsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     territories: TerritoriesSelect<false> | TerritoriesSelect<true>;
+    'territory-periods': TerritoryPeriodsSelect<false> | TerritoryPeriodsSelect<true>;
     titles: TitlesSelect<false> | TitlesSelect<true>;
     'hierarchy-links': HierarchyLinksSelect<false> | HierarchyLinksSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
@@ -582,6 +584,14 @@ export interface PlacePeriod {
    */
   holderTitle?: (number | null) | Title;
   /**
+   * Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qui ont une période cette année-là ; sa chaîne se lit en remontant leurs périodes.
+   */
+  underAuthorityOf?: (number | null) | Territory;
+  /**
+   * En bonus : la personne qui tient la ville à cette date, quand un ouvrage la nomme — par exemple : Jean IV de Bretagne. Elle ne construit pas la chaîne.
+   */
+  holderPerson?: (number | null) | Person;
+  /**
    * Le pays qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au pays dessiné sous la ville.
    */
   holderName?: string | null;
@@ -942,6 +952,72 @@ export interface Confession {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "territory-periods".
+ */
+export interface TerritoryPeriod {
+  id: number;
+  /**
+   * Écrit seul à l’enregistrement : le territoire → son suzerain, la nature et les années.
+   */
+  label?: string | null;
+  /**
+   * Le territoire dont c’est une période, choisi dans « Territoires ».
+   */
+  territory: number | Territory;
+  /**
+   * « Aucun » demande une lecture qui le dise souverain ; sans lecture, c’est « Inconnu », jamais « Aucun ».
+   */
+  answersTo: 'suzerain' | 'sovereign' | 'unknown';
+  /**
+   * Le territoire dont il relève ; la liste ne propose que ceux qui ont une période à la date de début.
+   */
+  suzerain?: (number | null) | Territory;
+  /**
+   * Effective quand le suzerain lève l’impôt, convoque l’ost, juge ou investit le successeur. Un hommage ou un tribut seul est dû de jure.
+   */
+  nature: 'effective' | 'homage';
+  /**
+   * Le début, obligatoire. La fin quand une source la donne ; sans elle, la période dure jusqu’au début de la suivante.
+   */
+  date: {
+    start: {
+      year: number;
+      month?: number | null;
+      day?: number | null;
+      circa?: boolean | null;
+      /**
+       * Avec « vers » seulement. Vide : ±10 ans.
+       */
+      margin?: number | null;
+      calendar?: ('julian' | 'gregorian') | null;
+    };
+    end?: {
+      year?: number | null;
+      month?: number | null;
+      day?: number | null;
+      circa?: boolean | null;
+      /**
+       * Avec « vers » seulement. Vide : ±10 ans.
+       */
+      margin?: number | null;
+      calendar?: ('julian' | 'gregorian') | null;
+    };
+  };
+  /**
+   * En bonus : qui tient le territoire pendant la période, quand un ouvrage le nomme. Elles ne coupent pas la période.
+   */
+  persons?:
+    | {
+        person: number | Person;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hierarchy-links".
  */
 export interface HierarchyLink {
@@ -1107,6 +1183,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'territories';
         value: number | Territory;
+      } | null)
+    | ({
+        relationTo: 'territory-periods';
+        value: number | TerritoryPeriod;
       } | null)
     | ({
         relationTo: 'titles';
@@ -1353,6 +1433,8 @@ export interface PlacePeriodsSelect<T extends boolean = true> {
   showInAtlas?: T;
   reasons?: T;
   holderTitle?: T;
+  underAuthorityOf?: T;
+  holderPerson?: T;
   holderName?: T;
   holderQid?: T;
   communities?:
@@ -1542,6 +1624,50 @@ export interface TerritoriesSelect<T extends boolean = true> {
         circa?: T;
         margin?: T;
         calendar?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "territory-periods_select".
+ */
+export interface TerritoryPeriodsSelect<T extends boolean = true> {
+  label?: T;
+  territory?: T;
+  answersTo?: T;
+  suzerain?: T;
+  nature?: T;
+  date?:
+    | T
+    | {
+        start?:
+          | T
+          | {
+              year?: T;
+              month?: T;
+              day?: T;
+              circa?: T;
+              margin?: T;
+              calendar?: T;
+            };
+        end?:
+          | T
+          | {
+              year?: T;
+              month?: T;
+              day?: T;
+              circa?: T;
+              margin?: T;
+              calendar?: T;
+            };
+      };
+  persons?:
+    | T
+    | {
+        person?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

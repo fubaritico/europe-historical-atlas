@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+
+import { dependencyPeriodOf } from './dependencyPeriodOf'
+
+import type { StoredPeriod } from './dependencyPeriodOf'
+
+/** The duché de Bretagne under the royaume de France from 1213, as the base stores it. */
+const BRETON: StoredPeriod = {
+  id: 7,
+  territory: 2,
+  answersTo: 'suzerain',
+  suzerain: 3,
+  nature: 'effective',
+  date: { start: { year: 1213 } },
+  persons: [{ person: 40 }, { person: 41 }],
+}
+
+describe('dependencyPeriodOf', () => {
+  describe('happy path', () => {
+    it('reads a period under a suzerain, its persons as a bonus and no end', () => {
+      expect(dependencyPeriodOf(BRETON)).toEqual({
+        id: 7,
+        territory: 2,
+        answersTo: 'suzerain',
+        suzerain: 3,
+        nature: 'effective',
+        start: { year: 1213, month: null, day: null, calendar: null, circa: false, margin: null },
+        end: null,
+        persons: [
+          { person: 40, from: null },
+          { person: 41, from: null },
+        ],
+      })
+    })
+  })
+
+  describe('variants', () => {
+    it('reads a sovereign period without a suzerain', () => {
+      const read = dependencyPeriodOf({ ...BRETON, answersTo: 'sovereign', suzerain: null })
+      expect(read?.answersTo).toBe('sovereign')
+      expect(read).not.toHaveProperty('suzerain')
+    })
+
+    it('reads an unknown period', () => {
+      expect(dependencyPeriodOf({ ...BRETON, answersTo: 'unknown' })?.answersTo).toBe('unknown')
+    })
+
+    it('reads the end a source gives', () => {
+      const read = dependencyPeriodOf({
+        ...BRETON,
+        date: { start: { year: 1213 }, end: { year: 1488 } },
+      })
+      expect(read?.end?.year).toBe(1488)
+    })
+
+    it('reads populated relations as their ids', () => {
+      const read = dependencyPeriodOf({ ...BRETON, territory: { id: 2 }, suzerain: { id: 3 } })
+      expect(read).toMatchObject({ territory: 2, suzerain: 3 })
+    })
+  })
+
+  describe('managed errors', () => {
+    it('leaves out a period under a suzerain whose record is gone', () => {
+      expect(dependencyPeriodOf({ ...BRETON, suzerain: null })).toBeNull()
+    })
+
+    it('leaves out a period whose territory is gone', () => {
+      expect(dependencyPeriodOf({ ...BRETON, territory: null })).toBeNull()
+    })
+
+    it('leaves out a period with no start year', () => {
+      expect(dependencyPeriodOf({ ...BRETON, date: { start: { year: null } } })).toBeNull()
+    })
+
+    it('leaves out a period whose end is unreadable', () => {
+      expect(
+        dependencyPeriodOf({ ...BRETON, date: { start: { year: 1213 }, end: { year: 0 } } })
+      ).toBeNull()
+    })
+  })
+
+  describe('unmanaged errors', () => {
+    it('leaves out a period whose nature or answer is neither of the lists', () => {
+      expect(dependencyPeriodOf({ ...BRETON, nature: 'alliance' })).toBeNull()
+      expect(dependencyPeriodOf({ ...BRETON, answersTo: 'no-one' })).toBeNull()
+    })
+  })
+
+  describe('edge cases', () => {
+    it('keeps the period when a person is gone, leaving out that person', () => {
+      expect(
+        dependencyPeriodOf({ ...BRETON, persons: [{ person: null }, { person: 41 }] })?.persons
+      ).toEqual([{ person: 41, from: null }])
+    })
+
+    it('reads a period with no list of persons', () => {
+      expect(dependencyPeriodOf({ ...BRETON, persons: null })?.persons).toEqual([])
+    })
+  })
+})

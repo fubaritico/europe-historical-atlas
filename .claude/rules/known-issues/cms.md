@@ -33,7 +33,9 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
   écrite à la main — ou des saisies en série. **Contrôle** : la requête de doublons en lecture seule après chaque passe
   de l'historien. **Sévérité : à savoir.**
 - **Les noms automatiques des titres et des maillons lisent les fiches liées sans vérifier les droits de l'appelant**
-  (revue SEC-001, 15/11) — le crochet de la fiche de ville fait de même, et le refus d'un titre ou d'un maillon en
+  (revue SEC-001, 15/11) — le crochet de la fiche de ville fait de même, comme ceux des périodes de dépendance (CMS-775 :
+  leur nom, le refus d'une boucle qui nomme ses territoires, et les listes et validations « couvert à la date » de
+  `periods/coverage.ts`, revue SEC-001 du 22/12 — ces lectures gardent tous les droits, seul le message se taira), et le refus d'un titre ou d'un maillon en
   double (`collections/refuseDuplicateClaim.ts`, 15/11), qui nomme celui qui existe. Pour ce dernier, la recherche doit
   **garder** tous les droits (sinon un doublon passerait) : seul le message se tait, sans nom ni numéro, devant un
   appelant qui ne peut pas lire le titre trouvé. Sans effet tant que le CMS est local, à un seul

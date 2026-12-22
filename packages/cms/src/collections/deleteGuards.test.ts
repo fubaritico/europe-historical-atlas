@@ -8,6 +8,7 @@ import { PLACE_CITERS, Places } from './Places'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 import { schemaCiters } from './schemaCiters'
 import { SOURCE_CITERS, Sources } from './Sources'
+import { TerritoryPeriods } from './TerritoryPeriods'
 import { Titles } from './Titles'
 
 /** Every collection of the CMS: what may point at a place or a source. */
@@ -61,7 +62,15 @@ describe('what a deletion is refused for', () => {
     it('hangs one refusal of the bin per citer on the place and on the source, after the restore’s', () => {
       expect(Places.hooks?.beforeChange).toHaveLength(PLACE_CITERS.length + 2)
       expect(Sources.hooks?.beforeChange).toHaveLength(SOURCE_CITERS.length + 1)
-      for (const collection of [Places, Sources, Titles, PeriodNames, PlacePeriods, HierarchyLinks])
+      for (const collection of [
+        Places,
+        Sources,
+        Titles,
+        PeriodNames,
+        PlacePeriods,
+        HierarchyLinks,
+        TerritoryPeriods,
+      ])
         expect(collection.hooks?.beforeChange?.[0]).toBe(refuseRestoringOverBin)
     })
   })

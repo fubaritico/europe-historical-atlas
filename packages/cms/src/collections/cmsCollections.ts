@@ -10,6 +10,7 @@ import { Places } from './Places'
 import { SiegeEngines } from './SiegeEngines'
 import { Sources } from './Sources'
 import { Territories } from './Territories'
+import { TerritoryPeriods } from './TerritoryPeriods'
 import { Titles } from './Titles'
 import { Users } from './Users'
 
@@ -30,6 +31,7 @@ export const CMS_COLLECTIONS: readonly CollectionConfig[] = [
   Confessions,
   People,
   Territories,
+  TerritoryPeriods,
   Titles,
   HierarchyLinks,
   Sources,

@@ -21,6 +21,7 @@ export const BATCH_COLLECTIONS = [
   'people',
   'titles',
   'hierarchy-links',
+  'territory-periods',
   'confessions',
   'importance-reasons',
   'events',
@@ -41,6 +42,7 @@ export const TRASHABLE: ReadonlySet<BatchCollection> = new Set([
   'period-names',
   'titles',
   'hierarchy-links',
+  'territory-periods',
 ])
 
 /** The id an earlier operation got, cited by its `ref`. */

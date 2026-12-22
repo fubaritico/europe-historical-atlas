@@ -1,0 +1,71 @@
+import { periodIndex, periodsInForce } from '@europe-historical-atlas/core/data/territoryChain'
+
+import { groupAt } from '../fields/historicalDate'
+import { relationId } from '../fields/relationId'
+
+import { periodsOfBase, territoriesCoveredAt } from './periodsOfBase'
+
+import type { FilterOptions, PayloadRequest, Validate } from 'payload'
+
+/**
+ * The rule of the lists at a date (the dev, 2026-12-22): a list that chooses a territory for a city or a territory at a
+ * date — « Sous l'autorité de » on a city's sheet, the suzerain of a period — offers only the territories a period
+ * covers at that date. The same rule is held at the save, for a file of `cms:batch` has no list.
+ */
+
+/**
+ * The start year of the record a field belongs to — a city's sheet or a period, both dated by `date`.
+ * @param data - the whole record
+ * @returns the year, or `null` before it is typed
+ */
+export function startYear(data: unknown): number | null {
+  if (typeof data !== 'object' || data === null) return null
+  const year = groupAt(data as Record<string, unknown>, 'date.start')?.year
+  return typeof year === 'number' ? year : null
+}
+
+/**
+ * Whether a territory has a period in force in a year.
+ * @param req - the request, so the read runs in its transaction
+ * @param territory - the territory
+ * @param year - the year
+ * @returns `true` when one is
+ */
+export async function coveredAt(
+  req: PayloadRequest,
+  territory: number,
+  year: number
+): Promise<boolean> {
+  return periodsInForce(periodIndex(await periodsOfBase(req)), territory, year).length > 0
+}
+
+/**
+ * The territories a list offers at the record's start year: those a period covers that year. Before the year is typed,
+ * every territory — the save then checks the one chosen.
+ * @param options - Payload's filter options
+ * @param options.data - the record being edited
+ * @param options.req - the request
+ * @returns the filter
+ */
+export const territoriesAtStart: FilterOptions = async ({ data, req }) => {
+  const year = startYear(data)
+  if (year === null) return true
+  return { id: { in: territoriesCoveredAt(periodIndex(await periodsOfBase(req)), year) } }
+}
+
+/**
+ * The territory a city is under at its year, when one is chosen: covered by a period that year — the rule its list
+ * follows (CMS-775), held at the save for a file of `cms:batch`. Left empty, the sheet is saved: the rechaining fills it.
+ * @param value - the territory chosen
+ * @param options - Payload's validation options
+ * @param options.data - the whole sheet
+ * @param options.req - the request
+ * @returns `true`, or the sentence the form shows under the field
+ */
+export const validateUnderAuthority: Validate = async (value, { data, req }) => {
+  const territory = relationId(value)
+  const year = startYear(data)
+  if (typeof territory !== 'number' || year === null) return true
+  if (await coveredAt(req, territory, year)) return true
+  return `Ce territoire n’a aucune période en ${String(year)} : saisissez-la d’abord, sur sa page.`
+}
