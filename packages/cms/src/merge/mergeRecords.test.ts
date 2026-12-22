@@ -142,6 +142,71 @@ describe('mergeRecords', () => {
   })
 
   describe('variants', () => {
+    // CMS-779: the « sous l'autorité de » elements and the city sheets are moved by the schema, as the titles were.
+    it('makes the elements and the city sheets that cite the territory merged away cite the one kept', async () => {
+      const kingdom = await territory('royaume de France')
+      await payload.create({
+        collection: 'authority-elements',
+        data: {
+          territory: kingdom,
+          answersTo: 'sovereign',
+          nature: 'effective',
+          date: { start: { year: 987 } },
+        },
+      })
+      const kept = await territory('duché de Normandie')
+      const twin = await territory('Normandie')
+      const element = await payload.create({
+        collection: 'authority-elements',
+        data: {
+          territory: twin,
+          answersTo: 'suzerain',
+          suzerain: kingdom,
+          nature: 'homage',
+          date: { start: { year: 1000 } },
+        },
+      })
+      const place = await payload.create({
+        collection: 'places',
+        data: { name: 'Rouen', location: [1.1, 49.44], otherNames: ENGLISH },
+      })
+      const sheet = await payload.create({
+        collection: 'place-periods',
+        data: {
+          place: place.id,
+          date: { start: { year: 1100 } },
+          importance: 'city',
+          underAuthorityOf: twin,
+        },
+      })
+
+      const report = await mergeRecords(payload, {
+        collection: 'territories',
+        keep: kept,
+        remove: twin,
+      })
+
+      const movedElement = await payload.findByID({
+        collection: 'authority-elements',
+        id: element.id,
+        depth: 0,
+      })
+      const movedSheet = await payload.findByID({
+        collection: 'place-periods',
+        id: sheet.id,
+        depth: 0,
+      })
+      expect([movedElement.territory, movedSheet.underAuthorityOf, await inBin(twin)]).toEqual([
+        kept,
+        kept,
+        true,
+      ])
+      expect(report.moved.map(({ collection }) => collection).sort()).toEqual([
+        'authority-elements',
+        'place-periods',
+      ])
+    }, 60_000)
+
     it('moves a source cited inside the lines of a title', async () => {
       const twin = (
         await payload.create({

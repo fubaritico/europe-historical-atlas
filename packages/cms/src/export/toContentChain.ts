@@ -1,183 +1,194 @@
 import {
-  chainPaths,
-  distinctPaths,
-  hierarchyChain,
-} from '@europe-historical-atlas/core/data/hierarchyChain'
+  authorityElementIndex,
+  territoryChain,
+  territoryPaths,
+} from '@europe-historical-atlas/core/data/territoryChain'
 
-import { hierarchyLinkOf } from '../fields/hierarchyLinkOf'
+import { authorityElementOf } from '../fields/authorityElementOf'
 import { relationId } from '../fields/relationId'
-import { sovereignLinkOf } from '../fields/sovereignLinkOf'
 
-import { resolved } from './docRecords'
+import { present } from './docRecords'
 import { territoryNumberOf } from './toContentTerritory'
 
 import type { DocId } from './docRecords'
-import type { StoredLink } from '../fields/hierarchyLinkOf'
-import type { EventDateFields } from '../fields/historicalDate'
+import type { StoredElement } from '../fields/authorityElementOf'
 import type {
   ContentChainReading,
+  ContentChainStep,
   ContentHolder,
-  ContentLinkTitle,
+  ContentPerson,
 } from '@europe-historical-atlas/core/data/contentFormat'
-import type { HierarchyLink } from '@europe-historical-atlas/core/data/hierarchyChain'
+import type {
+  AuthorityElement,
+  AuthorityElementIndex,
+} from '@europe-historical-atlas/core/data/territoryChain'
 
-/** A territory as the export reads it, through its title: its number and its Wikidata id, what the map matches it by. */
+/** A territory as the export reads it: its number, its name, its Wikidata id and its kind. */
 export interface DocTerritory {
   /** Its id. */
   id: DocId
-  /** Its name, French: what a city it holds is said to be held by. */
+  /** Its name, French: what a city under it is said to be under. */
   name?: string | null
   /** Its Wikidata id, or nothing for one that has none. */
   wikidata?: string | null
-  /** Its kind, as the register stores it — the rank of the title that holds it (CARTO-491). */
+  /** Its kind, as the register stores it — the rank a chain's coherence is checked by (CARTO-491). */
   kind?: string | null
 }
 
-/** A title as the export reads it, its territory resolved. */
-export interface DocTitle {
+/** A person as the export reads it — the bonus of a sheet or an element. */
+export interface DocPerson {
   /** Its id. */
   id: DocId
-  /** Its name, written by the server at each save. */
-  label?: string | null
-  /** The territory it holds. */
-  territory?: DocTerritory | DocId | null
-  /** Whether it is ticked « souverain »: the chain stops at it over its dates. */
-  sovereign?: boolean | null
-  /** Its date group. */
-  date?: EventDateFields | null
+  /** Its French name. */
+  name?: string | null
+  /** Its Wikidata id, or nothing. */
+  wikidata?: string | null
 }
 
-/** What every city's chain is computed from: the titles, named, and the links — read once for the whole export. */
+/** A step of a chain before the element it is reached by is known. */
+type NamedTerritory = Omit<ContentChainStep, 'via'>
+
+/** What every city's chain is computed from: the territories, named, the elements and the persons — read once. */
 export interface ChainRegister {
-  /** Each title as the map compares it, by its id as text. */
-  readonly titles: ReadonlyMap<string, ContentLinkTitle>
-  /** The territory each title holds, as a city held by that title is said to be held: by its title's id as text. */
-  readonly holders: ReadonlyMap<string, ContentHolder>
-  /** Every link the base holds, as `core`'s chain reads them. */
-  readonly links: readonly HierarchyLink[]
+  /** Each territory as a chain's step shows it, by its number. */
+  readonly territories: ReadonlyMap<number, NamedTerritory>
+  /** Every element the base holds, as `core`'s chain reads them, by territory. */
+  readonly index: AuthorityElementIndex
+  /** Each person, by its id as text. */
+  readonly persons: ReadonlyMap<string, ContentPerson>
 }
 
 /**
- * The territory a title holds, resolved and named.
- * @param title - the title
- * @param where - which title, for the error
- * @returns the territory, its name sure
- * @throws {Error} when the title has no territory, or its territory is not resolved or has no name
- */
-function namedTerritory(title: DocTitle, where: string): DocTerritory & { name: string } {
-  if (title.territory === null || title.territory === undefined) {
-    throw new Error(`[CMS] ${where}: no territory`)
-  }
-  const territory = resolved<DocTerritory>(title.territory, `${where}, territory`)
-  if (typeof territory.name !== 'string' || territory.name === '') {
-    throw new Error(`[CMS] ${where}: its territory has no name`)
-  }
-  return { ...territory, name: territory.name }
-}
-
-/**
- * The register the chains are computed from (CARTO-435). A title without its name, or whose territory is not
- * resolved, stops the export and names it — a chain written with a hole would read as a chain.
- * @param titles - every title, its territory resolved
- * @param links - every hierarchical link
+ * The register the chains are computed from (CMS-779). A territory or a person without a name stops the export and
+ * names it — a chain written with a hole would read as a chain. **An element `core` cannot read** (its territory gone,
+ * its start unreadable, `authorityElementOf`) **is left out of the chains**, which then end « unknown » above its
+ * territory: `elements.json` (`toContentElements`) refuses it loudly, so the export still stops on it.
+ * @param territories - every territory
+ * @param elements - every « sous l'autorité de » element
+ * @param persons - every person
  * @returns the register
- * @throws {Error} when a title has no name, or its territory is not resolved or has no name
+ * @throws {Error} when a territory or a person has no name
  */
 export function chainRegister(
-  titles: readonly DocTitle[],
-  links: readonly StoredLink[]
+  territories: readonly DocTerritory[],
+  elements: readonly StoredElement[],
+  persons: readonly DocPerson[]
 ): ChainRegister {
-  const named = new Map<string, ContentLinkTitle>()
-  const holders = new Map<string, ContentHolder>()
-  for (const title of titles) {
-    const where = `title ${String(title.id)}`
-    if (typeof title.label !== 'string' || title.label === '') {
-      throw new Error(`[CMS] ${where}: no name — save it once so the server writes it`)
-    }
-    const territory = namedTerritory(title, where)
-    const number = territoryNumberOf(territory.id, `${where}, territory`)
-    // The holder carries its territory's number too: a polity without Wikidata is found by it (CARTO-591)
-    holders.set(String(title.id), {
+  const named = new Map<number, NamedTerritory>()
+  for (const territory of territories) {
+    const where = `territory ${String(territory.id)}`
+    if (typeof territory.name !== 'string' || territory.name === '')
+      throw new Error(`[CMS] ${where}: no name`)
+    const number = territoryNumberOf(territory.id, where)
+    named.set(number, {
+      territory: number,
       name: territory.name,
       wikidata: territory.wikidata ?? null,
-      territory: number,
-    })
-    named.set(String(title.id), {
-      // Its id: what a link of the export names it by, so a chain's step finds its sources (CMS-676)
-      id: String(title.id),
-      name: title.label,
-      wikidata: territory.wikidata ?? null,
-      territory: number,
       // The register requires a kind; a territory read without one is written without, and its step is not checked.
       ...(typeof territory.kind === 'string' && territory.kind !== ''
         ? { kind: territory.kind }
         : {}),
     })
   }
+  const people = new Map<string, ContentPerson>()
+  for (const person of persons) {
+    if (typeof person.name !== 'string' || person.name === '')
+      throw new Error(`[CMS] person ${String(person.id)}: no name`)
+    people.set(String(person.id), { name: person.name, wikidata: present(person.wikidata) })
+  }
   return {
-    titles: named,
-    holders,
-    links: [...links.map(hierarchyLinkOf), ...titles.map(sovereignLinkOf)].filter(
-      (link): link is HierarchyLink => link !== null
+    territories: named,
+    index: authorityElementIndex(
+      elements
+        .map(authorityElementOf)
+        .filter((element): element is AuthorityElement => element !== null)
     ),
+    persons: people,
   }
 }
 
 /**
- * The holder of a city whose sheet names a title: the territory that title holds (2026-11-23, the dev's « plein de
- * villes sans détenteur »). Since CMS-422 a sheet's holder is a title; the holder typed as text (CMS-335) is older, often
- * a person rather than a country, and the mass entries of 17–19/11 left it empty — so the title's territory is the
- * city's holder, the one a map's polity is compared by.
- * @param register - the titles and the territories they hold
- * @param title - the title the sheet names as its holder, bare or resolved
- * @param where - which sheet, for the error
- * @returns the holder, or `null` when the sheet names no title
- * @throws {Error} when the sheet names a title the register lacks
+ * A territory of the register.
+ * @param register - the territories
+ * @param territory - its number
+ * @param where - who names it, for the error
+ * @returns it, named
+ * @throws {Error} when the register lacks it
  */
-export function titleHolder(
+function territoryOf(register: ChainRegister, territory: number, where: string): NamedTerritory {
+  const named = register.territories.get(territory)
+  if (named === undefined)
+    throw new Error(
+      `[CMS] ${where}: it names territory ${String(territory)}, which the export did not read`
+    )
+  return named
+}
+
+/**
+ * The holder of a city whose sheet names the territory it is under the authority of: that territory — what a map's
+ * polity is compared by.
+ * @param register - the territories
+ * @param territory - the sheet's « Sous l'autorité de », bare or resolved
+ * @param where - which sheet, for the error
+ * @returns the holder, or `null` when the sheet names no territory
+ * @throws {Error} when the sheet names a territory the register lacks
+ */
+export function territoryHolder(
   register: ChainRegister,
-  title: unknown,
+  territory: unknown,
   where: string
 ): ContentHolder | null {
-  const id = relationId(title)
+  const id = relationId(territory)
   if (id === null) return null
-  const holder = register.holders.get(String(id))
-  if (holder === undefined) {
-    throw new Error(
-      `[CMS] ${where}: its holder is title ${String(id)}, which the export did not read`
-    )
-  }
-  return holder
+  const number = territoryNumberOf(id, where)
+  const { name, wikidata } = territoryOf(register, number, where)
+  return { name, wikidata, territory: number }
 }
 
 /**
- * A city's hierarchical chain at its sheet's year — every reading kept, each once (`distinctPaths`) — or `null` when
- * its sheet names no title.
- * @param register - the titles and the links
- * @param title - the title the sheet names as its holder, bare or resolved
+ * The person a sheet names as holding the city, as a bonus.
+ * @param register - the persons
+ * @param person - the sheet's « Tenue par (personne) », bare or resolved
+ * @param where - which sheet, for the error
+ * @returns the person, or `null` when the sheet names none
+ * @throws {Error} when the sheet names a person the export did not read
+ */
+export function sheetPerson(
+  register: ChainRegister,
+  person: unknown,
+  where: string
+): ContentPerson | null {
+  const id = relationId(person)
+  if (id === null) return null
+  const read = register.persons.get(String(id))
+  if (read === undefined)
+    throw new Error(`[CMS] ${where}: it names person ${String(id)}, which the export did not read`)
+  return read
+}
+
+/**
+ * A city's chain at its sheet's year — every reading kept, each once (`territoryPaths`) — or `null` when its sheet
+ * names no territory.
+ * @param register - the territories and the elements
+ * @param territory - the sheet's « Sous l'autorité de », bare or resolved
  * @param year - the sheet's first year
  * @param where - the sheet, for the error
  * @returns the readings, or `null`
- * @throws {Error} when the chain names a title the register lacks
+ * @throws {Error} when the chain names a territory the register lacks
  */
 export function contentChain(
   register: ChainRegister,
-  title: unknown,
+  territory: unknown,
   year: number,
   where: string
 ): ContentChainReading[] | null {
-  const id = relationId(title)
+  const id = relationId(territory)
   if (id === null) return null
-  return distinctPaths(chainPaths(hierarchyChain(String(id), year, register.links))).map(
+  return territoryPaths(territoryChain(register.index, territoryNumberOf(id, where), year)).map(
     (path) => ({
-      titles: path.titles.map((titleId) => {
-        const named = register.titles.get(titleId)
-        if (named === undefined) {
-          throw new Error(
-            `[CMS] ${where}: its chain names title ${titleId}, which the export did not read`
-          )
-        }
-        return named
+      territories: path.territories.map((step, at) => {
+        const via = path.via[at] ?? null
+        return { ...territoryOf(register, step, where), via: via === null ? null : String(via) }
       }),
       end: path.end,
     })

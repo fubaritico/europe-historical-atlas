@@ -5,7 +5,7 @@ import { citySheetCandidate } from '../fields/citySheetCandidate'
 import { nameForms } from '../fields/nameForms'
 
 import { namesOf, present, resolved, toPlace, toSource } from './docRecords'
-import { contentChain, titleHolder } from './toContentChain'
+import { contentChain, sheetPerson, territoryHolder } from './toContentChain'
 
 import type { DocId, DocNamed, DocPlace, DocSource } from './docRecords'
 import type { ChainRegister } from './toContentChain'
@@ -96,8 +96,10 @@ export interface DocCitySheet {
   holderName?: string | null
   /** That polity's Wikidata id. */
   holderQid?: string | null
-  /** The title it answers to, bare or resolved (CMS-422) — where its hierarchical chain starts. */
-  holderTitle?: { id: DocId } | DocId | null
+  /** The territory it is under the authority of, bare or resolved (CMS-775) — where its chain starts. */
+  underAuthorityOf?: { id: DocId } | DocId | null
+  /** The person holding it, bare or resolved — a bonus (CMS-775). */
+  holderPerson?: { id: DocId } | DocId | null
   /** Whether the atlas shows it (CMS-391). */
   showInAtlas?: boolean | null
 }
@@ -235,17 +237,17 @@ function periodNameOf(value: DocCitySheet['periodName'], where: string): Content
 }
 
 /**
- * One city at a date, everything it points to written in, after the schema's check — and its hierarchical chain at
- * its first year, computed from the register (CARTO-435).
+ * One city at a date, everything it points to written in, after the schema's check — and its chain of territories at
+ * its first year, computed from the register's « sous l'autorité de » elements (CMS-779).
  * @param sheet - the record, relations resolved
- * @param register - the titles and the links every chain is computed from
+ * @param register - the territories, the elements and the persons every chain is computed from
  * @returns it, as the atlas reads it
  * @throws {Error} when the schema refuses it, or a relation is not resolved — the export stops, naming it
  */
 export function toContentCity(sheet: DocCitySheet, register: ChainRegister): ContentCity {
   const where = `city sheet ${String(sheet.id)}`
   const read = checked(sheet, where)
-  // The three guards below are unreachable while the schema refuses such a sheet first (`checked`): each is the
+  // The guard below on the place is unreachable while the schema refuses such a sheet first (`checked`): it is the
   // schema and this reading disagreeing — a defect, said loudly rather than written as a hole in the file.
   if (sheet.place === null || sheet.place === undefined) throw new Error(`[CMS] ${where}: no place`)
   // The box has a default, so every sheet carries it once the column exists; none here is a base the server has not
@@ -269,13 +271,14 @@ export function toContentCity(sheet: DocCitySheet, register: ChainRegister): Con
       if (row === undefined) throw new Error(`[CMS] ${where}: line ${String(index + 1)} vanished`)
       return toTestimony(row, line, `${where}, line ${String(index + 1)}`)
     }),
-    // The title's territory first (`titleHolder`); the holder typed as text only for a sheet that names no title
+    // The territory it is under first (`territoryHolder`); the holder typed as text only for a sheet that names none
     holder:
-      titleHolder(register, sheet.holderTitle, where) ??
+      territoryHolder(register, sheet.underAuthorityOf, where) ??
       (read.holderName === null || read.holderName === undefined
         ? null
         : toHolder(read.holderName, read.holderQid)),
-    chain: contentChain(register, sheet.holderTitle, yearSpanOf(read.date).from, where),
+    person: sheetPerson(register, sheet.holderPerson, where),
+    chain: contentChain(register, sheet.underAuthorityOf, yearSpanOf(read.date).from, where),
     communities: read.communities.map((community, index) => {
       const row = communityRows[index]
       const at = `${where}, community ${String(index + 1)}`

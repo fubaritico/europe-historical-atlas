@@ -52,7 +52,7 @@ function Link({ link }: Readonly<{ link: LinkLine }>) {
 
   // Derived
   const marks = [
-    link.vassalTitle,
+    ...link.persons,
     ...(link.homage ? [t('sourcesHomage')] : []),
     ...(link.contested ? [t('sourcesContested')] : []),
     link.proofs.length === 0

@@ -3,8 +3,9 @@
  * and the atlas's list of years online — so a suite reads them as the build does, through `readSourcesData`.
  *
  * 1100, online: Paris (the king's own, a capital), Toulouse and Albi (the count's), Carcassonne (the viscount's, under
- * the count), Foix (a count no link places), Ys (no holder). 1500, not online: one city. Two links hold from 1090 to
- * 1110: the viscount answers to the count, read in Devic; the count to the king, entered before its source.
+ * the count), Foix (a count no element places), Ys (no holder). 1500, not online: one city. Two « sous l'autorité de »
+ * elements hold from 1090 to 1110: the viscounty under the county, read in Devic, its viscount named; the county's homage
+ * to the kingdom, entered before its source.
  */
 
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -15,9 +16,9 @@ import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/conte
 import { splitContent } from '@europe-historical-atlas/core/data/yearContent'
 
 import type {
+  ContentAuthorityElement,
   ContentChainReading,
   ContentCity,
-  ContentHierarchy,
   ContentSource,
   ContentTestimony,
 } from '@europe-historical-atlas/core/data/contentFormat'
@@ -47,19 +48,25 @@ function moment(year: number): HistoricalMoment {
 /** What the register of sources says of a source nothing more is known of. */
 const UNSAID = { publisher: null, editionYear: null, licence: null, copyOf: [] }
 
+/** The element each territory of the sample is reached by from the one below: the county by 1, the kingdom by 2. */
+const REACHED_BY: ReadonlyMap<number, string> = new Map([
+  [2, '1'],
+  [1, '2'],
+])
+
 /**
- * A reading of a chain, by its territories from the holder's up.
+ * A reading of a chain, by its territories from the city's own up.
  * @param territories - the territories' numbers
  * @param end - why it stops
  * @returns the reading
  */
 function reading(territories: readonly number[], end: ChainEnd = 'sovereign'): ContentChainReading {
   return {
-    titles: territories.map((territory) => ({
-      id: `t${String(territory)}`,
-      name: `titre ${String(territory)}`,
-      wikidata: null,
+    territories: territories.map((territory, at) => ({
       territory,
+      name: `territoire ${String(territory)}`,
+      wikidata: null,
+      via: at === 0 ? null : (REACHED_BY.get(territory) ?? null),
     })),
     end,
   }
@@ -123,6 +130,7 @@ function city(id: string, name: string, sheet: Sheet = {}): ContentCity {
     reasons: [],
     testimonies: sheet.testimonies ?? [],
     holder: null,
+    person: null,
     chain: sheet.chain ?? null,
     communities: [],
     showInAtlas: false,
@@ -147,33 +155,32 @@ export const SAMPLE_CITIES: readonly ContentCity[] = [
   city('7', 'Roskilde', { year: 1500 }),
 ]
 
-/** The sample's links: the viscount to the count, read in Devic; the count's homage to the king, without a source. */
-const SAMPLE_HIERARCHY: ContentHierarchy = {
-  titles: [1, 2, 3].map((territory) => ({
-    id: `t${String(territory)}`,
-    name: `titre ${String(territory)}`,
-    wikidata: null,
-    territory,
-  })),
-  links: [
-    {
-      id: '1',
-      vassal: 't3',
-      suzerain: 't2',
-      nature: 'effective',
-      date: { kind: 'interval', from: moment(1090), to: moment(1110) },
-      lines: [{ source: '30', where: 'p. 40', quotation: 'hominium fecit', asWritten: null }],
-    },
-    {
-      id: '2',
-      vassal: 't2',
-      suzerain: 't1',
-      nature: 'homage',
-      date: { kind: 'interval', from: moment(1090), to: moment(1110) },
-      lines: [],
-    },
-  ],
-}
+/**
+ * The sample's elements: the viscounty under the county, read in Devic, its viscount named; the county's homage to the
+ * kingdom, without a source.
+ */
+const SAMPLE_ELEMENTS: ContentAuthorityElement[] = [
+  {
+    id: '1',
+    territory: 3,
+    answersTo: 'suzerain',
+    suzerain: 2,
+    nature: 'effective',
+    date: { kind: 'interval', from: moment(1090), to: moment(1110) },
+    persons: [{ name: 'Bernard Aton IV', wikidata: null }],
+    lines: [{ source: '30', where: 'p. 40', quotation: 'hominium fecit', asWritten: null }],
+  },
+  {
+    id: '2',
+    territory: 2,
+    answersTo: 'suzerain',
+    suzerain: 1,
+    nature: 'homage',
+    date: { kind: 'interval', from: moment(1090), to: moment(1110) },
+    persons: [],
+    lines: [],
+  },
+]
 
 /**
  * Write the sample to a new folder shaped as the atlas's `public/`.
@@ -192,7 +199,7 @@ export function writeSampleExport(
     version: CONTENT_FORMAT_VERSION,
     events: [],
     cities: [...SAMPLE_CITIES],
-    hierarchy: SAMPLE_HIERARCHY,
+    elements: SAMPLE_ELEMENTS,
     ...(options.filed
       ? {
           sources: [
@@ -216,7 +223,7 @@ export function writeSampleExport(
   write('content/register.json', split.register)
   write('content/sources.json', split.sources)
   write('content/spans.json', split.spans)
-  write('content/links.json', split.links)
+  write('content/elements.json', split.elements)
   for (const year of split.years) write(`content/years/${String(year.year)}.json`, year)
   write('years/index.json', { version: 1, years: published })
   return dir

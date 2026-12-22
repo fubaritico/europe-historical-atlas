@@ -42,9 +42,14 @@ const inYear = (year: number) =>
 /** A count's chain up to the King of France, drawn. */
 const UNDER_FRANCE: ContentChainReading[] = [
   {
-    titles: [
-      { name: 'Comte — comté, 1100', wikidata: 'Q100' },
-      { name: 'Philippe Ier — royaume de France, 1100', wikidata: 'Q70972' },
+    territories: [
+      { name: 'Comte — comté, 1100', wikidata: 'Q100', territory: 9009, via: null },
+      {
+        name: 'Philippe Ier — royaume de France, 1100',
+        wikidata: 'Q70972',
+        territory: 9010,
+        via: null,
+      },
     ],
     end: 'sovereign',
   },
@@ -53,10 +58,15 @@ const UNDER_FRANCE: ContentChainReading[] = [
 /** A count's chain through a duchy the map has not drawn. */
 const THROUGH_A_DUCHY: ContentChainReading[] = [
   {
-    titles: [
-      { name: 'Comte — comté, 1100', wikidata: 'Q100' },
-      { name: 'Duc — duché, 1100', wikidata: 'Q200' },
-      { name: 'Philippe Ier — royaume de France, 1100', wikidata: 'Q70972' },
+    territories: [
+      { name: 'Comte — comté, 1100', wikidata: 'Q100', territory: 9011, via: null },
+      { name: 'Duc — duché, 1100', wikidata: 'Q200', territory: 9012, via: null },
+      {
+        name: 'Philippe Ier — royaume de France, 1100',
+        wikidata: 'Q70972',
+        territory: 9013,
+        via: null,
+      },
     ],
     end: 'sovereign',
   },
@@ -95,7 +105,10 @@ const UNENTERED = city('4', 'Auxerre', [1.5, 47.5], null)
 
 /** A chain that stops for want of a link, without the country under the city — never reaching a sovereign. */
 const STOPPED: ContentChainReading[] = [
-  { titles: [{ name: 'Comte — comté, 1100', wikidata: 'Q100' }], end: 'unknown' },
+  {
+    territories: [{ name: 'Comte — comté, 1100', wikidata: 'Q100', territory: 9014, via: null }],
+    end: 'unknown',
+  },
 ]
 
 /**
@@ -417,7 +430,12 @@ describe('formatCityAlerts', () => {
       '10',
       'Liège',
       [1, 47],
-      [{ titles: [{ name: 'Évêque', wikidata: 'Q300' }], end: 'loop' }]
+      [
+        {
+          territories: [{ name: 'Évêque', wikidata: 'Q300', territory: 9015, via: null }],
+          end: 'loop',
+        },
+      ]
     )
     const alone = formatCityAlerts(cityAlertReport(map(), [looping], null), '1100')
 
@@ -428,19 +446,23 @@ describe('formatCityAlerts', () => {
   // L4: N/A — pure and synchronous.
 
   describe('edge cases', () => {
-    it('says ground nobody claims, and a title with no Wikidata id', () => {
+    // CMS-779: a step of a chain always carries its CMS territory, so one with no Wikidata id is named by it
+    it('says ground nobody claims, and a step with no Wikidata id by its CMS territory', () => {
       const outside = city(
         '7',
         'Nantes',
         [-1.5, 47.2],
-        [{ titles: [{ name: 'Comte de Nantes', wikidata: null }], end: 'unknown' }]
+        [
+          {
+            territories: [{ name: 'Comte de Nantes', wikidata: null, territory: 16, via: null }],
+            end: 'unknown',
+          },
+        ]
       )
       const alone = formatCityAlerts(cityAlertReport(map(), [outside], null), '1100')
 
       expect(alone).toContain('  sous elle : aucun pays (terre que personne ne revendique)')
-      expect(alone).toContain(
-        '  chaîne 1, arrêtée faute de maillon : Comte de Nantes (sans identifiant)'
-      )
+      expect(alone).toContain('  chaîne 1, arrêtée faute de maillon : Comte de Nantes (CMS ID 16)')
     })
 
     it('says only the head when no city is on alert', () => {

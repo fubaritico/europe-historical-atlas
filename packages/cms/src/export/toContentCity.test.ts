@@ -10,8 +10,8 @@ import { toContentCity } from './toContentCity'
 
 import type { DocCitySheet } from './toContentCity'
 
-/** No title, no link: every city's chain reads `null` unless a test gives its own register. */
-const NO_CHAIN = chainRegister([], [])
+/** No territory, no element: every city's chain reads `null` unless a test gives its own register. */
+const NO_CHAIN = chainRegister([], [], [])
 
 /** Rome, as Payload answers it with every locale. */
 const ROME_PLACE = {
@@ -92,6 +92,7 @@ describe('toContentCity', () => {
           },
         ],
         holder: null,
+        person: null,
         chain: null,
         communities: [],
         periodName: null,
@@ -196,46 +197,54 @@ describe('toContentCity', () => {
       expect(toContentCity(rome({ holderName: '', holderQid: '' }), NO_CHAIN).holder).toBeNull()
     })
 
-    // 2026-11-23, the dev's « plein de villes sans détenteur »: 11 932 sheets of 1100 had a title and no typed holder.
-    it('writes the territory of the sheet’s title as its holder when no holder is typed', () => {
+    // CMS-779: the territory the sheet is under the authority of is its holder, and its chain's first step.
+    it('writes the territory the sheet is under the authority of as its holder, and its chain from it', () => {
       const register = chainRegister(
+        [{ id: 9, name: 'États pontificaux', wikidata: 'Q170174' }],
         [
           {
-            id: 1,
-            label: 'Pascal II — États pontificaux',
-            territory: { id: 9, name: 'États pontificaux', wikidata: 'Q170174' },
+            id: 3,
+            territory: 9,
+            answersTo: 'sovereign',
+            nature: 'effective',
+            date: { start: { year: 1000 } },
           },
         ],
         []
       )
-      expect(toContentCity(rome({ holderTitle: 1 }), register).holder).toEqual({
-        name: 'États pontificaux',
-        wikidata: 'Q170174',
-        territory: 9,
-      })
+      const city = toContentCity(rome({ underAuthorityOf: 9 }), register)
+
+      expect(city.holder).toEqual({ name: 'États pontificaux', wikidata: 'Q170174', territory: 9 })
+      expect(city.chain).toEqual([
+        {
+          territories: [
+            { territory: 9, name: 'États pontificaux', wikidata: 'Q170174', via: null },
+          ],
+          end: 'sovereign',
+        },
+      ])
     })
 
-    it('writes the title’s territory over a typed holder that names a person', () => {
+    it('writes the territory over a typed holder that names a person, and the person as a bonus', () => {
       const register = chainRegister(
-        [
-          {
-            id: 2,
-            label: 'Roger Borsa — duché d’Apulie',
-            territory: { id: 8, name: 'duché d’Apulie et de Calabre', wikidata: 'Q3715874' },
-          },
-        ],
-        []
+        [{ id: 8, name: 'duché d’Apulie et de Calabre', wikidata: 'Q3715874' }],
+        [],
+        [{ id: 4, name: 'Roger Borsa', wikidata: 'Q468687' }]
       )
       const sheet = rome({
-        holderTitle: 2,
+        underAuthorityOf: 8,
+        holderPerson: 4,
         holderName: 'Roger Borsa, duc de Pouille',
         holderQid: 'Q468687',
       })
-      expect(toContentCity(sheet, register).holder).toEqual({
+      const city = toContentCity(sheet, register)
+
+      expect(city.holder).toEqual({
         name: 'duché d’Apulie et de Calabre',
         wikidata: 'Q3715874',
         territory: 8,
       })
+      expect(city.person).toEqual({ name: 'Roger Borsa', wikidata: 'Q468687' })
     })
 
     // CMS-391, the dev, 2026-11-08: unticked by default, the atlas shows only the cities ticked.

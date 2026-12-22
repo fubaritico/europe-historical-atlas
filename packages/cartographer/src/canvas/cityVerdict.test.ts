@@ -70,7 +70,10 @@ function thuringia() {
  * @returns the chain
  */
 const chain = (territory: number): ContentChainReading[] => [
-  { titles: [{ name: 'Louis — Thuringe', wikidata: null, territory }], end: 'unknown' },
+  {
+    territories: [{ name: 'Louis — Thuringe', wikidata: null, territory, via: null }],
+    end: 'unknown',
+  },
 ]
 
 const CITY: CityMark = {
@@ -127,10 +130,20 @@ describe('cityVerdicts', () => {
 
     // CARTO-435: a city with its chain is judged by it — before its holder, entered or not.
     it('judges a city by its chain when it has one, and hands the chain on with the verdict', () => {
-      const chain = [{ titles: [{ name: 'Duc', wikidata: 'Q1' }], end: 'unknown' as const }]
+      const chain = [
+        {
+          territories: [{ name: 'Duc', wikidata: 'Q1', territory: 9001, via: null }],
+          end: 'unknown' as const,
+        },
+      ]
       const agrees = cityVerdicts(withDuchy(), [{ ...CITY, chain }]).get('c')
       expect([agrees?.kind, agrees?.chain]).toEqual(['agrees', chain])
-      const elsewhere = [{ titles: [{ name: 'Comte', wikidata: 'Q9' }], end: 'sovereign' as const }]
+      const elsewhere = [
+        {
+          territories: [{ name: 'Comte', wikidata: 'Q9', territory: 9002, via: null }],
+          end: 'sovereign' as const,
+        },
+      ]
       const wrong = cityVerdicts(withDuchy(), [
         { ...CITY, holder: { name: 'Duchy', wikidata: 'Q1' }, chain: elsewhere },
       ]).get('c')
@@ -167,7 +180,10 @@ function overFrance(suzerain: string | null) {
 
 /** A chain naming France alone, stopping short. */
 const FRANCE_CHAIN: ContentChainReading[] = [
-  { titles: [{ name: 'Philippe — France', wikidata: 'Q142' }], end: 'unknown' },
+  {
+    territories: [{ name: 'Philippe — France', wikidata: 'Q142', territory: 9003, via: null }],
+    end: 'unknown',
+  },
 ]
 
 // CARTO-511, the historian's request of 2026-11-24 and the dev's mark: Velilla, Miliana, Città di Castello.
@@ -200,9 +216,9 @@ describe('cityVerdicts — a disputed zone', () => {
     it('puts in a disputed zone a city whose chain reaches the sovereign drawn under, and names the title checked', () => {
       const crowned: ContentChainReading[] = [
         {
-          titles: [
-            { name: 'Comte — Vendôme', wikidata: 'Q100' },
-            { name: 'Philippe — France', wikidata: 'Q142' },
+          territories: [
+            { name: 'Comte — Vendôme', wikidata: 'Q100', territory: 9004, via: null },
+            { name: 'Philippe — France', wikidata: 'Q142', territory: 9005, via: null },
           ],
           end: 'sovereign',
         },
@@ -247,7 +263,12 @@ describe('cityVerdicts — a disputed zone', () => {
     })
 
     it('judges against the polity on top first: a city right there is never disputed', () => {
-      const chain = [{ titles: [{ name: 'Duc', wikidata: 'Q1' }], end: 'unknown' as const }]
+      const chain = [
+        {
+          territories: [{ name: 'Duc', wikidata: 'Q1', territory: 9006, via: null }],
+          end: 'unknown' as const,
+        },
+      ]
       const verdict = cityVerdicts(overFrance(null), [{ ...CITY, chain }]).get('c')
       expect([verdict?.kind, verdict?.disputedWith]).toEqual(['agrees', null])
     })
@@ -267,7 +288,12 @@ describe('cityVerdicts — a disputed zone', () => {
     })
 
     it('keeps wrong a city whose chain names none of the polities under it', () => {
-      const elsewhere = [{ titles: [{ name: 'Comte', wikidata: 'Q9' }], end: 'unknown' as const }]
+      const elsewhere = [
+        {
+          territories: [{ name: 'Comte', wikidata: 'Q9', territory: 9007, via: null }],
+          end: 'unknown' as const,
+        },
+      ]
       expect(cityVerdicts(overFrance(null), [{ ...CITY, chain: elsewhere }]).get('c')?.kind).toBe(
         'incomplete'
       )
@@ -324,9 +350,14 @@ describe('cityAlert', () => {
 
 // CARTO-435, the dev's rule of 2026-11-15: if the polity drawn under the city is not in its chain, it is wrong.
 describe('byChain', () => {
-  const MAINZ = { name: 'Ruthard — archevêché de Mayence', wikidata: 'Q1' }
-  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548' }
-  const ERFURT: ContentChainReading[] = [{ titles: [MAINZ, EMPIRE], end: 'sovereign' }]
+  const MAINZ = {
+    name: 'Ruthard — archevêché de Mayence',
+    wikidata: 'Q1',
+    territory: 9101,
+    via: null,
+  }
+  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9102, via: null }
+  const ERFURT: ContentChainReading[] = [{ territories: [MAINZ, EMPIRE], end: 'sovereign' }]
 
   describe('happy path', () => {
     it('agrees with Erfurt in Mainz, which its chain goes through', () => {
@@ -338,13 +369,16 @@ describe('byChain', () => {
     it('agrees where any reading goes through the polity — the sources diverging', () => {
       const two: ContentChainReading[] = [
         ...ERFURT,
-        { titles: [{ name: 'Thuringia', wikidata: 'Q2' }], end: 'sovereign' },
+        {
+          territories: [{ name: 'Thuringia', wikidata: 'Q2', territory: 9008, via: null }],
+          end: 'sovereign',
+        },
       ]
       expect(byChain(two, { id: 'p', name: 'Thuringia', wikidata: 'Q2' })).toBe('agrees')
     })
 
     it('says incomplete, not wrong, where the chain stops for want of a link', () => {
-      const short: ContentChainReading[] = [{ titles: [MAINZ], end: 'unknown' }]
+      const short: ContentChainReading[] = [{ territories: [MAINZ], end: 'unknown' }]
       expect(byChain(short, { id: 'p', name: 'Thuringia', wikidata: 'Q2' })).toBe('incomplete')
     })
   })
@@ -367,7 +401,7 @@ describe('byChain', () => {
 
   describe('edge cases', () => {
     it('finds wrong a chain whose links contradict one another, the polity not in it', () => {
-      const loop: ContentChainReading[] = [{ titles: [MAINZ, EMPIRE, MAINZ], end: 'loop' }]
+      const loop: ContentChainReading[] = [{ territories: [MAINZ, EMPIRE, MAINZ], end: 'loop' }]
       expect(byChain(loop, { id: 'p', name: 'Thuringia', wikidata: 'Q2' })).toBe('misplaced')
     })
   })
@@ -375,9 +409,9 @@ describe('byChain', () => {
 
 // CARTO-450, the dev's rule of 2026-11-16: no Wikidata id, the CMS's territory number
 describe('byChain — by the CMS territory, where Wikidata has no id', () => {
-  const THURINGIA = { name: 'Louis — Thuringe', wikidata: null, territory: 42 }
-  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548' }
-  const UNDER: ContentChainReading[] = [{ titles: [THURINGIA, EMPIRE], end: 'sovereign' }]
+  const THURINGIA = { name: 'Louis — Thuringe', wikidata: null, territory: 42, via: null }
+  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9103, via: null }
+  const UNDER: ContentChainReading[] = [{ territories: [THURINGIA, EMPIRE], end: 'sovereign' }]
 
   it('agrees with a city in the Thuringia drawn with territory 42, its chain through territory 42', () => {
     expect(
@@ -412,21 +446,36 @@ function verdict(kind: CityVerdictKind, chain: ContentChainReading[] | null) {
 
 // The dev, 2026-11-16: *"well placed, it has the colour of the country it is in"* — in France, the points blue.
 describe('paintedHolder', () => {
-  const FRANCE = { name: 'Philippe Ier — royaume de France', wikidata: 'Q70972' }
-  const BOURGES = { name: 'Eudes Arpin — vicomté de Bourges', wikidata: 'Q999' }
-  const PONTHIEU = { name: 'Guy Ier — comté de Ponthieu', wikidata: 'Q60930' }
+  const FRANCE = {
+    name: 'Philippe Ier — royaume de France',
+    wikidata: 'Q70972',
+    territory: 9104,
+    via: null,
+  }
+  const BOURGES = {
+    name: 'Eudes Arpin — vicomté de Bourges',
+    wikidata: 'Q999',
+    territory: 9105,
+    via: null,
+  }
+  const PONTHIEU = {
+    name: 'Guy Ier — comté de Ponthieu',
+    wikidata: 'Q60930',
+    territory: 9106,
+    via: null,
+  }
   const drawn = map(['Q70972', 'Q12548'])
 
   describe('happy path', () => {
     it('paints a city at the right place in the colour of the polity under it — its chain naming no colour', () => {
-      const chain: ContentChainReading[] = [{ titles: [BOURGES, FRANCE], end: 'unknown' }]
+      const chain: ContentChainReading[] = [{ territories: [BOURGES, FRANCE], end: 'unknown' }]
       expect(paintedHolder(verdict('agrees', chain), drawn)).toBe('fr')
     })
   })
 
   describe('variants', () => {
     it('paints a misplaced city in the first title of its chain the map has drawn', () => {
-      const chain: ContentChainReading[] = [{ titles: [BOURGES, FRANCE], end: 'unknown' }]
+      const chain: ContentChainReading[] = [{ territories: [BOURGES, FRANCE], end: 'unknown' }]
       const under = {
         ...verdict('misplaced', chain),
         onMap: { id: 'vermandois', name: 'Vermandois', wikidata: 'Q2' },
@@ -445,7 +494,7 @@ describe('paintedHolder', () => {
 
   describe('edge cases', () => {
     it('leaves the dot hollow when the map has drawn no title of the chain', () => {
-      const chain: ContentChainReading[] = [{ titles: [PONTHIEU], end: 'unknown' }]
+      const chain: ContentChainReading[] = [{ territories: [PONTHIEU], end: 'unknown' }]
       expect(paintedHolder(verdict('incomplete', chain), drawn)).toBeNull()
     })
   })
@@ -480,16 +529,36 @@ function on(wikidata: string | null) {
 
 // The dev, 2026-11-16: with the sovereign ticked, the check goes to n-1 under a kingdom, n-2 under an empire.
 describe('bySovereignLevel', () => {
-  const FRANCE = { name: 'Philippe Ier — royaume de France', wikidata: 'Q70972' }
-  const BOURGES = { name: 'Eudes Arpin — vicomté de Bourges', wikidata: 'Q999' }
-  const BLOIS = { name: 'Étienne — comté de Blois', wikidata: 'Q5' }
-  const NORMANDY = { name: 'Robert — duché de Normandie', wikidata: 'Q6' }
-  const SWABIA = { name: 'Frédéric Ier — duché de Souabe', wikidata: 'Q693980' }
-  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548' }
+  const FRANCE = {
+    name: 'Philippe Ier — royaume de France',
+    wikidata: 'Q70972',
+    territory: 9107,
+    via: null,
+  }
+  const BOURGES = {
+    name: 'Eudes Arpin — vicomté de Bourges',
+    wikidata: 'Q999',
+    territory: 9108,
+    via: null,
+  }
+  const BLOIS = { name: 'Étienne — comté de Blois', wikidata: 'Q5', territory: 9109, via: null }
+  const NORMANDY = {
+    name: 'Robert — duché de Normandie',
+    wikidata: 'Q6',
+    territory: 9110,
+    via: null,
+  }
+  const SWABIA = {
+    name: 'Frédéric Ier — duché de Souabe',
+    wikidata: 'Q693980',
+    territory: 9111,
+    via: null,
+  }
+  const EMPIRE = { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9112, via: null }
 
   describe('happy path', () => {
     it('agrees with a city in the duchy below the king, its chain count → duchy → king', () => {
-      const reading = { titles: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q6'), map(['Q6', 'Q70972']))).toMatchObject({
         kind: 'agrees',
         expected: NORMANDY.name,
@@ -500,7 +569,7 @@ describe('bySovereignLevel', () => {
   // The dev, 2026-11-16: the message names the title checked with the name the map gives its polity
   describe('the map’s name of the title checked', () => {
     it('gives the name of the polity carrying the title checked, wherever the city lies', () => {
-      const reading = { titles: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
       const named: MapPolities = {
         find: ({ wikidata }) =>
           wikidata === 'Q6' || wikidata === 'Q70972'
@@ -520,29 +589,29 @@ describe('bySovereignLevel', () => {
     })
 
     it('gives none for a title with no Wikidata id', () => {
-      const nameless = { name: 'Sans identifiant', wikidata: null }
-      const reading = { titles: [BLOIS, nameless, FRANCE], end: 'sovereign' as const }
+      const nameless = { name: 'Sans identifiant', wikidata: null, territory: 9113, via: null }
+      const reading = { territories: [BLOIS, nameless, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q70972'])).expectedOnMap).toBeNull()
     })
   })
 
   describe('variants', () => {
     it('agrees with a city in a county drawn below that duchy', () => {
-      const reading = { titles: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q5'), map(['Q5', 'Q6', 'Q70972'])).kind).toBe('agrees')
     })
 
     it('marks yellow a city in the kingdom but not in its duchy, drawn elsewhere', () => {
-      const reading = { titles: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q6', 'Q70972'])).kind).toBe('misplaced')
     })
 
     it('checks two levels below an empire, and one where it has no second level', () => {
-      const deep = { titles: [BLOIS, SWABIA, NORMANDY, EMPIRE], end: 'sovereign' as const }
+      const deep = { territories: [BLOIS, SWABIA, NORMANDY, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(deep, on('Q693980'), map(['Q693980', 'Q6', 'Q12548'])).expected).toBe(
         SWABIA.name
       )
-      const shallow = { titles: [SWABIA, EMPIRE], end: 'sovereign' as const }
+      const shallow = { territories: [SWABIA, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(shallow, on('Q693980'), map(['Q693980'])).kind).toBe('agrees')
     })
   })
@@ -550,7 +619,7 @@ describe('bySovereignLevel', () => {
   describe('managed errors', () => {
     // *"Red, when the duchy does not exist"*: the level below the king not drawn
     it('asks to declare the level below the sovereign when the map has not drawn it', () => {
-      const reading = { titles: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q70972']))).toMatchObject({
         kind: 'toDeclare',
         expected: NORMANDY.name,
@@ -561,7 +630,7 @@ describe('bySovereignLevel', () => {
   describe('edge cases', () => {
     // The dev, 2026-11-16: the first link, the city and its holder, is never what is drawn
     it('checks the kingdom, not the holder, when the holder is the level below it', () => {
-      const reading = { titles: [BOURGES, FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [BOURGES, FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q70972']))).toMatchObject({
         kind: 'agrees',
         expected: FRANCE.name,
@@ -569,7 +638,7 @@ describe('bySovereignLevel', () => {
     })
 
     it('checks the empire, not the holder, when the holder answers to it directly', () => {
-      const reading = { titles: [SWABIA, EMPIRE], end: 'sovereign' as const }
+      const reading = { territories: [SWABIA, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q12548'), map(['Q12548']))).toMatchObject({
         kind: 'agrees',
         expected: EMPIRE.name,
@@ -577,7 +646,7 @@ describe('bySovereignLevel', () => {
     })
 
     it('checks n-1, not the holder, under an empire when the holder is n-2', () => {
-      const reading = { titles: [BLOIS, SWABIA, EMPIRE], end: 'sovereign' as const }
+      const reading = { territories: [BLOIS, SWABIA, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q693980'), map(['Q693980', 'Q12548']))).toMatchObject({
         kind: 'agrees',
         expected: SWABIA.name,
@@ -588,21 +657,21 @@ describe('bySovereignLevel', () => {
       const unknown: MapPolities = {
         find: ({ wikidata }) => (wikidata === 'Q6' ? { id: 'q6', name: 'Q6', rank: null } : null),
       }
-      const deep = { titles: [BLOIS, SWABIA, NORMANDY, EMPIRE], end: 'sovereign' as const }
+      const deep = { territories: [BLOIS, SWABIA, NORMANDY, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(deep, on('Q6'), unknown).expected).toBe(NORMANDY.name)
-      const nameless = { name: 'Sans identifiant', wikidata: null }
-      const noId = { titles: [BLOIS, SWABIA, NORMANDY, nameless], end: 'sovereign' as const }
+      const nameless = { name: 'Sans identifiant', wikidata: null, territory: 9114, via: null }
+      const noId = { territories: [BLOIS, SWABIA, NORMANDY, nameless], end: 'sovereign' as const }
       expect(bySovereignLevel(noId, on('Q6'), map(['Q6'])).expected).toBe(NORMANDY.name)
     })
 
     // The one case where the holder is checked: a city-state, Florence and its elected head
     it('checks the holder when it is itself the sovereign', () => {
-      const reading = { titles: [FRANCE], end: 'sovereign' as const }
+      const reading = { territories: [FRANCE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q70972'])).kind).toBe('agrees')
     })
 
     it('never agrees on a polity with no Wikidata id', () => {
-      const reading = { titles: [SWABIA, EMPIRE], end: 'sovereign' as const }
+      const reading = { territories: [SWABIA, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on(null), map(['Q12548'])).kind).toBe('misplaced')
     })
   })

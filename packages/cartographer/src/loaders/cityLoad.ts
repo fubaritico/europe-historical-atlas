@@ -136,7 +136,7 @@ export async function loadCities(
     const content = await source.load(year)
     sink.setCities(content.cities.map(toLoadedCity))
     sink.setTerritories(content.territories)
-    const suzerains = territorySuzerains(content.hierarchy, year)
+    const suzerains = territorySuzerains(content.elements, year)
     sayUnlistedSuzerains(suzerains, content.territories, year)
     sink.setTerritorySuzerains(suzerains)
     sink.setYearTerritories(territoriesOfYear(content, year))

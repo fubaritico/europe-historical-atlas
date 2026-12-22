@@ -9,8 +9,8 @@
  *   its kind, its licence, the sources it repeats;
  * - `years/<year>.json` — the city sheets dated to that year alone, a testimony naming its source by its id;
  * - `spans.json` — the sheets whose date covers several years, which belong to no one year's file;
- * - `links.json` — every hierarchical link with the sources that say it, and the titles the links name: what a page of
- *   sources shows under a step of a city's chain. A link holds over years, so it belongs to no one year's file.
+ * - `elements.json` — every « sous l'autorité de » element with the sources that say it: what a page of sources shows
+ *   under a step of a city's chain. An element holds over years, so it belongs to no one year's file.
  *
  * **The cut loses nothing**: a year read back ({@link joinYear}, with {@link joinSpans} for the sheets over several
  * years) gives the sheets the single file held for it, checked by the same schema ({@link sheetsOfYear}). So a reader
@@ -27,18 +27,17 @@ import { dateCoversYear, yearSpanOf } from '../time/dateOverlap'
 
 import { assetError } from './assetError'
 import {
+  authorityElementListSchema,
   cityListSchema,
-  linkListSchema,
-  linkTitleListSchema,
   registeredSourceSchema,
   territoryListSchema,
 } from './contentFormat'
 import { checkPayload } from './yearSource'
 
 import type {
+  ContentAuthorityElement,
   ContentCity,
   ContentFile,
-  ContentHierarchy,
   ContentSource,
   ContentTerritory,
   ContentTestimony,
@@ -48,9 +47,10 @@ import type {
 /**
  * The version of the files a year is read from. Bumped whenever one of their shapes changes — 12 since the sources
  * carry their kind and their licence, 13 since the links are written with their sources (`links.json`) and a chain's
- * title carries its id.
+ * title carries its id, 14 since a city's chain is of territories and the links are « sous l'autorité de » elements
+ * (`elements.json`, CMS-779).
  */
-export const YEAR_CONTENT_VERSION = 13
+export const YEAR_CONTENT_VERSION = 14
 
 /** `register.json`: what every year shares, but the sources. */
 export interface ContentRegister {
@@ -104,10 +104,12 @@ export interface SpanContent {
   cities: YearCity[]
 }
 
-/** `links.json`: the hierarchical links with their sources, and the titles they name. */
-export type ContentLinks = ContentHierarchy & {
+/** `elements.json`: the « sous l'autorité de » elements with their sources. */
+export interface ContentElements {
   /** The format's version. */
   version: number
+  /** The elements, by ascending id. */
+  elements: ContentAuthorityElement[]
 }
 
 /** An export cut into its files. */
@@ -120,8 +122,8 @@ export interface SplitContent {
   years: YearContent[]
   /** `spans.json`. */
   spans: SpanContent
-  /** `links.json`. */
-  links: ContentLinks
+  /** `elements.json`. */
+  elements: ContentElements
 }
 
 /** {@link ContentRegister}. */
@@ -137,11 +139,10 @@ const sourcesSchema: z.ZodMiniType<ContentSources> = z.strictObject({
   sources: z.array(registeredSourceSchema),
 })
 
-/** {@link ContentLinks}. */
-const linksSchema: z.ZodMiniType<ContentLinks> = z.strictObject({
+/** {@link ContentElements}. */
+const elementsSchema: z.ZodMiniType<ContentElements> = z.strictObject({
   version: z.literal(YEAR_CONTENT_VERSION),
-  titles: linkTitleListSchema,
-  links: linkListSchema,
+  elements: authorityElementListSchema,
 })
 
 /**
@@ -235,7 +236,7 @@ function registered(content: ContentFile): RegisteredSource[] {
  * `spans.json`**, read with any year: written in each year it covers, it would be copied a file a year, and a year
  * between two files would lose it.
  * @param content - the export, whole: every city sheet, every territory
- * @returns the register, the sources, one file a year, the sheets over several years and the links
+ * @returns the register, the sources, one file a year, the sheets over several years and the elements
  */
 export function splitContent(content: ContentFile): SplitContent {
   const dated = content.cities.filter(isOfOneYear)
@@ -259,10 +260,9 @@ export function splitContent(content: ContentFile): SplitContent {
       version: YEAR_CONTENT_VERSION,
       cities: content.cities.filter((city) => !isOfOneYear(city)).map(toYearCity),
     },
-    links: {
+    elements: {
       version: YEAR_CONTENT_VERSION,
-      titles: [...(content.hierarchy?.titles ?? [])].sort((a, b) => byId(a.id, b.id)),
-      links: [...(content.hierarchy?.links ?? [])].sort((a, b) => byId(a.id, b.id)),
+      elements: [...(content.elements ?? [])].sort((a, b) => byId(a.id, b.id)),
     },
   }
 }
@@ -288,40 +288,44 @@ export function parseContentSources(value: unknown, where: string): ContentSourc
 }
 
 /**
- * Read a fetched value as `links.json`.
+ * Read a fetched value as `elements.json`.
  *
- * **A link naming a title the file lacks, or a line naming a source the register of sources lacks, stops the read**,
- * naming the link: a step shown without the title or the source it stands on would pass for a step read.
+ * **An element naming a territory the register lacks, or a line naming a source the register of sources lacks, stops the
+ * read**, naming the element: a step shown without the territory or the source it stands on would pass for a step read.
  * @param value - the parsed JSON, of no known shape
+ * @param register - `register.json`, read
  * @param sources - `sources.json`, read
  * @param where - where it came from, for the message
- * @returns the links and their titles
+ * @returns the elements
  */
-export function parseContentLinks(
+export function parseContentElements(
   value: unknown,
+  register: ContentRegister,
   sources: ContentSources,
   where: string
-): ContentLinks {
-  const file = checkPayload('content', where, linksSchema, value)
-  const titles = new Set(file.titles.map(({ id }) => id))
+): ContentElements {
+  const file = checkPayload('content', where, elementsSchema, value)
+  const territories = new Set(register.territories.map(({ id }) => id))
   const known = new Set(sources.sources.map(({ id }) => id))
-  for (const link of file.links) {
+  for (const element of file.elements) {
     const lost =
-      [link.vassal, link.suzerain].find((title) => title !== null && !titles.has(title)) ?? null
+      [element.territory, element.suzerain].find(
+        (territory) => territory !== null && !territories.has(territory)
+      ) ?? null
     if (lost !== null)
       throw assetError(
         'content',
         'schema',
         where,
-        `link "${link.id}": it names the title "${lost}", which the file lacks`
+        `element "${element.id}": it names the territory ${String(lost)}, which register.json lacks`
       )
-    const line = link.lines.find(({ source }) => !known.has(source))
+    const line = element.lines.find(({ source }) => !known.has(source))
     if (line !== undefined)
       throw assetError(
         'content',
         'schema',
         where,
-        `link "${link.id}": its line names the source "${line.source}", which sources.json lacks`
+        `element "${element.id}": its line names the source "${line.source}", which sources.json lacks`
       )
   }
   return file

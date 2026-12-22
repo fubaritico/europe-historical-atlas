@@ -361,7 +361,7 @@ function formatCity({ city, verdict, kind }: AlertedCity): string {
     }
   } else {
     verdict.chain.forEach((reading, index) => {
-      const titles = reading.titles
+      const titles = reading.territories
         // Its CMS territory's number where it has no Wikidata id, as the polity under the city (CARTO-591)
         .map((title) => `${title.name} (${idText(title)})`)
         .join(' → ')

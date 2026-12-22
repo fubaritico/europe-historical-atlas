@@ -535,7 +535,7 @@ const VASSALS: VassalsPageData = {
         {
           id: '1',
           vassal: 'vicomté de Carcassonne',
-          vassalTitle: 'Bernard Aton IV, 1082–1129',
+          persons: ['Bernard Aton IV'],
           homage: false,
           contested: true,
           proofs: [
@@ -556,7 +556,7 @@ const VASSALS: VassalsPageData = {
         {
           id: '2',
           vassal: 'royaume de France',
-          vassalTitle: 'Philippe Ier',
+          persons: ['Philippe Ier'],
           homage: true,
           contested: false,
           proofs: [],
@@ -575,7 +575,7 @@ describe('a year’s vassals', () => {
       )
       const line = screen.getByText('vicomté de Carcassonne').closest('li') as HTMLElement
       expect(line.querySelector('summary')?.textContent).toBe(
-        'vicomté de Carcassonne Bernard Aton IV, 1082–1129 · lien contesté · 1 source'
+        'vicomté de Carcassonne Bernard Aton IV · lien contesté · 1 source'
       )
       expect(line.querySelector('ol')?.textContent).toBe(
         'Claude Devic, Histoire de Languedoc, p. 40 — dans la source : Bernardus vicecomeshominium fecit'

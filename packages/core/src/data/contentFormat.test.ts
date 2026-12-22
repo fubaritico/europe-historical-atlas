@@ -82,6 +82,7 @@ function rome(overrides: Record<string, unknown> = {}): unknown {
       },
     ],
     holder: { name: 'Papal States', wikidata: 'Q170174' },
+    person: null,
     chain: null,
     communities: [],
     periodName: null,
@@ -115,6 +116,15 @@ function champagneFile(names: unknown): unknown {
     cities: [],
     territories: [{ id: 130, name: 'comté de Champagne', wikidata: null, names }],
   }
+}
+
+/**
+ * Rome with a chain of one step, the step as a file would carry it.
+ * @param step - the step
+ * @returns the city
+ */
+function oneStep(step: unknown): unknown {
+  return rome({ chain: [{ territories: [step], end: 'sovereign' }] })
 }
 
 describe('contentFileSchema — the cities at a date', () => {
@@ -353,27 +363,41 @@ describe('contentFileSchema', () => {
       expect(acceptsCity(rome({ showInAtlas: false }))).toBe(true)
     })
 
-    // CARTO-435: the chain computed at the export, every reading kept.
-    it('accepts a city with its chain, two readings, one stopping for want of a link', () => {
+    // CMS-779: the chain of territories computed at the export, every reading kept.
+    it('accepts a city with its chain, two readings, one stopping for want of an element', () => {
       const chain = [
         {
-          titles: [
-            { name: 'Mathias II — comté de Nantes', wikidata: 'Q1' },
-            { name: 'Alain IV — duché de Bretagne', wikidata: 'Q2' },
+          territories: [
+            { territory: 1, name: 'comté de Nantes', wikidata: 'Q1', via: null },
+            { territory: 2, name: 'duché de Bretagne', wikidata: 'Q2', via: '12' },
           ],
           end: 'sovereign',
         },
-        { titles: [{ name: 'Mathias II — comté de Nantes', wikidata: null }], end: 'unknown' },
+        {
+          territories: [{ territory: 1, name: 'comté de Nantes', wikidata: null, via: null }],
+          end: 'unknown',
+        },
       ]
       expect(acceptsCity(rome({ chain }))).toBe(true)
     })
 
-    it('refuses a chain with no reading, or a reading with no title, or an end it does not know', () => {
+    it('refuses a chain with no reading, or a reading with no territory, or an end it does not know', () => {
+      const step = { territory: 1, name: 'X', wikidata: null, via: null }
       expect(acceptsCity(rome({ chain: [] }))).toBe(false)
-      expect(acceptsCity(rome({ chain: [{ titles: [], end: 'unknown' }] }))).toBe(false)
-      expect(
-        acceptsCity(rome({ chain: [{ titles: [{ name: 'X', wikidata: null }], end: 'maybe' }] }))
-      ).toBe(false)
+      expect(acceptsCity(rome({ chain: [{ territories: [], end: 'unknown' }] }))).toBe(false)
+      expect(acceptsCity(rome({ chain: [{ territories: [step], end: 'maybe' }] }))).toBe(false)
+    })
+
+    it('refuses a step with no territory number, or without the element it came by', () => {
+      expect(acceptsCity(oneStep({ name: 'X', wikidata: null, via: null }))).toBe(false)
+      expect(acceptsCity(oneStep({ territory: 1, name: 'X', wikidata: null }))).toBe(false)
+    })
+
+    // CMS-779: the person holding the city, a bonus beside the territory it is under.
+    it('accepts a city with its person, and refuses a city of version 10, written without one', () => {
+      expect(acceptsCity(rome({ person: { name: 'Pascal II', wikidata: 'Q1' } }))).toBe(true)
+      const { person: _dropped, ...older } = rome() as Record<string, unknown>
+      expect(acceptsCity(older)).toBe(false)
     })
 
     // CMS-433: a city carries its religious communities; a file of version 7, without them, is refused.
@@ -408,7 +432,7 @@ describe('contentFileSchema', () => {
     })
 
     it('refuses an unknown version, the earlier ones included', () => {
-      for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11])
+      for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12])
         expect(contentFileSchema.safeParse({ version, events: [], cities: [] }).success).toBe(false)
     })
 
@@ -553,23 +577,24 @@ describe('contentFileSchema — a territory’s kind and years', () => {
 })
 
 /**
- * Parse a file holding Rome with a chain of one title.
- * @param title - the title, as an export writes it
+ * Parse a file holding Rome with a chain of one step.
+ * @param fields - what the step says beyond its territory, name and Wikidata id
  * @returns whether the schema accepts it
  */
-function acceptsChainTitle(title: unknown): boolean {
-  return acceptsCity(rome({ chain: [{ titles: [title], end: 'sovereign' }] }))
+function acceptsChainStep(fields: Record<string, unknown>): boolean {
+  const step = { territory: 3, name: 'comté de Nantes', wikidata: null, via: null, ...fields }
+  return acceptsCity(rome({ chain: [{ territories: [step], end: 'sovereign' }] }))
 }
 
-// CARTO-491: a title of a city's chain carries the kind of the territory it holds — its rank.
-describe('contentFileSchema — the kind of a chain title’s territory', () => {
-  it('reads a chain title with its kind, and still one without', () => {
-    expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null, kind: 'county' })).toBe(true)
-    expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null })).toBe(true)
+// CARTO-491: a step of a city's chain carries the kind of its territory — its rank.
+describe('contentFileSchema — the kind of a chain step’s territory', () => {
+  it('reads a chain step with its kind, and still one without', () => {
+    expect(acceptsChainStep({ kind: 'county' })).toBe(true)
+    expect(acceptsChainStep({})).toBe(true)
   })
 
   it('refuses an empty kind, and a kind that is no text', () => {
-    expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null, kind: '' })).toBe(false)
-    expect(acceptsChainTitle({ name: 'Mathias II', wikidata: null, kind: 3 })).toBe(false)
+    expect(acceptsChainStep({ kind: '' })).toBe(false)
+    expect(acceptsChainStep({ kind: 3 })).toBe(false)
   })
 })

@@ -34,8 +34,8 @@ const GODFREY = {
 }
 const GESTA = { id: 4, title: 'Gesta Francorum', author: null, url: '' }
 
-/** No title, no link: every city's chain reads `null`. */
-const NO_CHAIN = chainRegister([], [])
+/** No territory, no element: every city's chain reads `null`. */
+const NO_CHAIN = chainRegister([], [], [])
 
 /** The traction trebuchet from 808, still in use: the one engin of a siege of 1099. */
 const TRACTION: DocSiegeEngine = {

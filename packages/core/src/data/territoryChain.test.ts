@@ -98,6 +98,33 @@ describe('territoryChain', () => {
       expect(chain.via).toBeNull()
       expect(chain.above[0]?.via).toBe(BRETON[1]?.id)
     })
+
+    // CMS-779: a step of a city's chain is proved by the element it came by, so each path carries them
+    it('gives each path the element each of its territories was reached by, the first by none', () => {
+      const paths = territoryPaths(territoryChain(authorityElementIndex(BRETON), BRITTANY, 1400))
+      expect(paths.map(({ territories, via }) => [territories, via])).toEqual([
+        [
+          [BRITTANY, FRANCE],
+          [null, BRETON[1]?.id],
+        ],
+      ])
+    })
+
+    it('gives each branch of a divided chain its own elements', () => {
+      const toFrance = element(BRITTANY, 1300, { under: FRANCE })
+      const toEngland = element(BRITTANY, 1300, { under: ENGLAND })
+      const index = authorityElementIndex([
+        toFrance,
+        toEngland,
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
+      ])
+      const paths = territoryPaths(territoryChain(index, BRITTANY, 1400))
+      expect(paths.map(({ via }) => via)).toEqual([
+        [null, toFrance.id],
+        [null, toEngland.id],
+      ])
+    })
   })
 
   describe('variants', () => {

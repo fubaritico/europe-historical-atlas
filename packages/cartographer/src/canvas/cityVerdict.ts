@@ -152,7 +152,7 @@ export function bySovereignLevel(
   map: MapPolities
 ): { kind: CityVerdictKind; expected: string; expectedOnMap: string | null } {
   const level = checkedLevel(reading, map)
-  const target = reading.titles[level]
+  const target = reading.territories[level]
   const expected = target?.name ?? ''
   const drawn = target === undefined ? null : map.find(target)
   const expectedOnMap = drawn?.name ?? null
@@ -176,7 +176,7 @@ function liesWithin(
 ): boolean {
   return (
     onMap !== null &&
-    reading.titles.slice(0, level + 1).some((title) => sameTerritory(title, onMap))
+    reading.territories.slice(0, level + 1).some((title) => sameTerritory(title, onMap))
   )
 }
 
@@ -191,9 +191,9 @@ function liesWithin(
  * @returns the title's rank in the reading
  */
 function checkedLevel(reading: ContentChainReading, map: MapPolities): number {
-  const top = reading.titles.length - 1
+  const top = reading.territories.length - 1
   if (top <= 0) return 0
-  const sovereign = reading.titles[top]
+  const sovereign = reading.territories[top]
   const rank = sovereign === undefined ? null : (map.find(sovereign)?.rank ?? null)
   const wanted = (rank === null ? undefined : LEVELS_BELOW[rank]) ?? 1
   return Math.max(1, top - wanted)
@@ -230,7 +230,7 @@ export function byChain(
   if (onMap === null) return 'misplaced'
   if (!isIdentified(onMap)) return 'cannotCompare'
   const inChain = chain.some((reading) =>
-    reading.titles.some((title) => sameTerritory(title, onMap))
+    reading.territories.some((title) => sameTerritory(title, onMap))
   )
   if (inChain) return 'agrees'
   return chain.some((reading) => reading.end === 'unknown') ? 'incomplete' : 'misplaced'
@@ -375,7 +375,7 @@ export function paintedHolder(verdict: CityVerdict, map: MapPolities): string | 
  */
 function firstDrawn(chain: readonly ContentChainReading[], map: MapPolities): string | null {
   for (const reading of chain) {
-    for (const title of reading.titles) {
+    for (const title of reading.territories) {
       const drawn = map.find(title)
       if (drawn !== null) return drawn.id
     }

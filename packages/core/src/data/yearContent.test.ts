@@ -6,7 +6,7 @@ import {
   YEAR_CONTENT_VERSION,
   joinSpans,
   joinYear,
-  parseContentLinks,
+  parseContentElements,
   parseContentRegister,
   parseContentSources,
   sheetsOfYear,
@@ -14,9 +14,9 @@ import {
 } from './yearContent'
 
 import type {
+  ContentAuthorityElement,
   ContentCity,
   ContentFile,
-  ContentHierarchy,
   ContentSource,
   ContentTestimony,
   RegisteredSource,
@@ -87,6 +87,7 @@ const city = (id: string, date: HistoricalDate, testimonies: ContentTestimony[])
   reasons: [],
   testimonies,
   holder: null,
+  person: null,
   chain: null,
   communities: [],
   showInAtlas: false,
@@ -100,35 +101,49 @@ const EXPORT: ContentFile = {
   version: CONTENT_FORMAT_VERSION,
   events: [],
   cities: [KNIN_1100, KNIN_1200, SPLIT_1100],
-  territories: [{ id: 7, name: 'Croatie', wikidata: 'Q224' }],
+  territories: [
+    { id: 7, name: 'Croatie', wikidata: 'Q224' },
+    { id: 8, name: 'duché', wikidata: 'Q2' },
+    { id: 9, name: 'royaume', wikidata: null },
+  ],
 }
 
-/** The count answering to the duke, read in Šišić; the duke's homage to the king, entered before its source. */
-const HIERARCHY: ContentHierarchy = {
-  titles: [
-    { id: '30', name: 'roi', wikidata: null },
-    { id: '10', name: 'comte', wikidata: null, territory: 7, kind: 'county' },
-    { id: '20', name: 'duc', wikidata: 'Q2' },
-  ],
-  links: [
-    {
-      id: '12',
-      vassal: '20',
-      suzerain: '30',
-      nature: 'homage',
-      date: between(1084, 1112),
-      lines: [],
-    },
-    {
-      id: '3',
-      vassal: '10',
-      suzerain: '20',
-      nature: 'effective',
-      date: instant(1100),
-      lines: [{ source: '12', where: 'p. 4', quotation: 'comes', asWritten: null }],
-    },
-  ],
-}
+/**
+ * The county under the duchy, read in Šišić; the duchy's homage to the kingdom, entered before its source; the kingdom
+ * sovereign, its king named.
+ */
+const ELEMENTS: ContentAuthorityElement[] = [
+  {
+    id: '12',
+    territory: 8,
+    answersTo: 'suzerain',
+    suzerain: 9,
+    nature: 'homage',
+    date: between(1084, 1112),
+    persons: [],
+    lines: [],
+  },
+  {
+    id: '3',
+    territory: 7,
+    answersTo: 'suzerain',
+    suzerain: 8,
+    nature: 'effective',
+    date: instant(1100),
+    persons: [],
+    lines: [{ source: '12', where: 'p. 4', quotation: 'comes', asWritten: null }],
+  },
+  {
+    id: '5',
+    territory: 9,
+    answersTo: 'sovereign',
+    suzerain: null,
+    nature: 'effective',
+    date: instant(1000),
+    persons: [{ name: 'roi', wikidata: null }],
+    lines: [],
+  },
+]
 
 /**
  * What a read throws, said as the kind of failure it is.
@@ -176,14 +191,13 @@ describe('yearContent', () => {
       expect(read).toEqual([[KNIN_1100, SPLIT_1100], [KNIN_1200]])
     })
 
-    // CMS-676: the links with the sources that say them, in a file of their own.
-    it('writes the links and their titles by id, and reads them back', () => {
-      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
-      expect(split.links.links.map(({ id }) => id)).toEqual(['3', '12'])
-      expect(split.links.titles.map(({ id }) => id)).toEqual(['10', '20', '30'])
-      expect(parseContentLinks(throughJson(split.links), split.sources, 'links.json')).toEqual(
-        split.links
-      )
+    // CMS-779: the « sous l'autorité de » elements with the sources that say them, in a file of their own.
+    it('writes the elements by id, and reads them back', () => {
+      const split = splitContent({ ...EXPORT, elements: ELEMENTS })
+      expect(split.elements.elements.map(({ id }) => id)).toEqual(['3', '5', '12'])
+      expect(
+        parseContentElements(throughJson(split.elements), split.register, split.sources, 'e')
+      ).toEqual(split.elements)
     })
 
     it('reads the register back', () => {
@@ -242,11 +256,15 @@ describe('yearContent', () => {
       expect(joinYear(throughJson(split.years[0]), sources, 'y')).toEqual([KNIN_1100, SPLIT_1100])
     })
 
-    it('reads a link a source says answers to no one', () => {
-      const sovereign = { ...HIERARCHY.links[0], suzerain: null }
-      const file = { version: YEAR_CONTENT_VERSION, titles: HIERARCHY.titles, links: [sovereign] }
-      const { sources } = splitContent(EXPORT)
-      expect(parseContentLinks(file, sources, 'links.json').links[0]?.suzerain).toBeNull()
+    it('reads an element that answers to no one, and one of unknown dependence', () => {
+      const unknown = { ...ELEMENTS[2], id: '6', answersTo: 'unknown' }
+      const file = { version: YEAR_CONTENT_VERSION, elements: [ELEMENTS[2], unknown] }
+      const { register, sources } = splitContent(EXPORT)
+      const read = parseContentElements(file, register, sources, 'e').elements
+      expect(read.map(({ answersTo, suzerain }) => [answersTo, suzerain])).toEqual([
+        ['sovereign', null],
+        ['unknown', null],
+      ])
     })
 
     it('reads an export without territories as a register with none', () => {
@@ -265,33 +283,55 @@ describe('yearContent', () => {
       expect(refusal(() => joinYear(throughJson(year), sources, 'years/1100.json'))).toBe('asset')
     })
 
-    it('refuses a link naming a title the file lacks, naming the link and the title', () => {
-      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
-      const file = { ...split.links, titles: split.links.titles.slice(0, 2) }
-      const read = () => parseContentLinks(throughJson(file), split.sources, 'links.json')
-      expect(read).toThrow(/links\.json.*link "12".*title "30".*the file lacks/)
+    it('refuses an element naming a territory the register lacks, naming the element and the territory', () => {
+      const split = splitContent({ ...EXPORT, elements: ELEMENTS })
+      const register = { ...split.register, territories: split.register.territories.slice(0, 2) }
+      const read = () =>
+        parseContentElements(throughJson(split.elements), register, split.sources, 'elements.json')
+      expect(read).toThrow(/elements\.json.*element "5".*territory 9.*register\.json lacks/)
       expect(refusal(read)).toBe('asset')
     })
 
-    it('refuses a link naming a vassal the file lacks', () => {
-      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
-      const file = { ...split.links, titles: split.links.titles.slice(1) }
-      const read = () => parseContentLinks(throughJson(file), split.sources, 'links.json')
-      expect(read).toThrow(/link "3".*title "10".*the file lacks/)
+    it('refuses an element whose suzerain the register lacks', () => {
+      const split = splitContent({ ...EXPORT, elements: ELEMENTS })
+      const register = {
+        ...split.register,
+        territories: split.register.territories.filter(({ id }) => id !== 8),
+      }
+      const read = () =>
+        parseContentElements(throughJson(split.elements), register, split.sources, 'e')
+      expect(read).toThrow(/element "3".*territory 8/)
     })
 
-    it('refuses a link whose line names a source the sources lack, naming the link and the id', () => {
-      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
+    it('refuses an element whose line names a source the sources lack, naming the element and the id', () => {
+      const split = splitContent({ ...EXPORT, elements: ELEMENTS })
       const sources = { version: YEAR_CONTENT_VERSION, sources: [bare(BURINGH)] }
-      const read = () => parseContentLinks(throughJson(split.links), sources, 'links.json')
-      expect(read).toThrow(/link "3".*source "12".*sources\.json lacks/)
+      const read = () =>
+        parseContentElements(throughJson(split.elements), split.register, sources, 'e')
+      expect(read).toThrow(/element "3".*source "12".*sources\.json lacks/)
       expect(refusal(read)).toBe('asset')
     })
 
-    it('refuses a link of a nature the format does not know', () => {
-      const split = splitContent({ ...EXPORT, hierarchy: HIERARCHY })
-      const file = { ...split.links, links: [{ ...split.links.links[0], nature: 'alliance' }] }
-      expect(refusal(() => parseContentLinks(file, split.sources, 'links.json'))).toBe('asset')
+    it('refuses an element of a nature the format does not know', () => {
+      const split = splitContent({ ...EXPORT, elements: ELEMENTS })
+      const file = { ...split.elements, elements: [{ ...ELEMENTS[0], nature: 'alliance' }] }
+      expect(refusal(() => parseContentElements(file, split.register, split.sources, 'e'))).toBe(
+        'asset'
+      )
+    })
+
+    // A suzerain is named exactly when the element answers to one: neither side may stand without the other.
+    it('refuses an element under a suzerain it does not name, and a sovereign one that names one', () => {
+      const split = splitContent(EXPORT)
+      const read = (element: unknown) => () =>
+        parseContentElements(
+          { version: YEAR_CONTENT_VERSION, elements: [element] },
+          split.register,
+          split.sources,
+          'e'
+        )
+      expect(refusal(read({ ...ELEMENTS[0], suzerain: null }))).toBe('asset')
+      expect(refusal(read({ ...ELEMENTS[2], suzerain: 8 }))).toBe('asset')
     })
 
     it('refuses a file of another version', () => {
@@ -306,7 +346,14 @@ describe('yearContent', () => {
         'asset'
       )
       expect(
-        refusal(() => parseContentLinks({ ...split.links, version: 12 }, split.sources, 'l'))
+        refusal(() =>
+          parseContentElements(
+            { ...split.elements, version: 13 },
+            split.register,
+            split.sources,
+            'e'
+          )
+        )
       ).toBe('asset')
     })
 
@@ -322,11 +369,11 @@ describe('yearContent', () => {
 
   describe('unmanaged errors', () => {
     it('refuses what is not a file at all', () => {
-      const { sources } = splitContent(EXPORT)
+      const { register, sources } = splitContent(EXPORT)
       expect(refusal(() => joinYear(null, sources, 'y'))).toBe('asset')
       expect(refusal(() => parseContentRegister('register', 'r'))).toBe('asset')
       expect(refusal(() => parseContentSources([], 's'))).toBe('asset')
-      expect(refusal(() => parseContentLinks(null, sources, 'l'))).toBe('asset')
+      expect(refusal(() => parseContentElements(null, register, sources, 'e'))).toBe('asset')
     })
   })
 
@@ -337,10 +384,10 @@ describe('yearContent', () => {
       expect(joinSpans(throughJson(split.spans), split.sources, 'spans.json')).toEqual([])
     })
 
-    it('writes no link and no title for an export that carries none', () => {
-      const { links, sources } = splitContent(EXPORT)
-      expect([links.titles, links.links]).toEqual([[], []])
-      expect(parseContentLinks(throughJson(links), sources, 'links.json')).toEqual(links)
+    it('writes no element for an export that carries none', () => {
+      const { elements, register, sources } = splitContent(EXPORT)
+      expect(elements.elements).toEqual([])
+      expect(parseContentElements(throughJson(elements), register, sources, 'e')).toEqual(elements)
     })
 
     it('reads a year with no sheet', () => {
