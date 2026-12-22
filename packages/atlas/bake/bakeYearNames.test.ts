@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { createAuthoredYearSource } from '@europe-historical-atlas/core/data/yearManifest'
 
 import { namesKey } from '../src/loading/nameCache'
@@ -154,7 +155,9 @@ describe('bakeYearNames', () => {
 
   describe('edge cases', () => {
     it('reads no territory from a content file written before they were exported', () => {
-      expect(territoriesOfContent({ version: 10, events: [], cities: [] })).toEqual([])
+      expect(
+        territoriesOfContent({ version: CONTENT_FORMAT_VERSION, events: [], cities: [] })
+      ).toEqual([])
     })
 
     it('places every level of the year, on the names’ grid', () => {

@@ -1,20 +1,23 @@
+import { ANSWERS_TO } from '@europe-historical-atlas/core/data/contentFormat'
+
 import { isMomentRefusal, toHistoricalMoment } from './dateReading'
 import { LINK_NATURES } from './linkNature'
 import { relationId } from './relationId'
 
 import type { EventDateFields } from './historicalDate'
 import type { LinkNature } from './linkNature'
+import type { AnswersTo } from '@europe-historical-atlas/core/data/contentFormat'
 import type {
   AuthorityElement,
   AuthorityElementPerson,
 } from '@europe-historical-atlas/core/data/territoryChain'
 import type { HistoricalMoment } from '@europe-historical-atlas/core/time/historicalDate'
 
-/** Whom an “under the authority of” element says the territory answers to (CMS-775). */
-export const ELEMENT_ANSWERS = ['suzerain', 'sovereign', 'unknown'] as const
+/** Whom an “under the authority of” element says the territory answers to (CMS-775) — the export format's one list. */
+export const ELEMENT_ANSWERS = ANSWERS_TO
 
 /** One of {@link ELEMENT_ANSWERS}. */
-export type ElementAnswer = (typeof ELEMENT_ANSWERS)[number]
+export type ElementAnswer = AnswersTo
 
 /** An “under the authority of” element as the CMS stores it — its relations bare or populated. */
 export interface StoredElement {

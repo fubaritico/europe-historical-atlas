@@ -94,15 +94,15 @@ describe('readSourcesData', () => {
       expect(() => data.sourceOf('99')).toThrow('the register has no source 99')
     })
 
-    it('refuses links whose line names a source the register lacks', () => {
+    it('refuses an element whose line names a source the register lacks', () => {
       const dir = sample()
-      const links = {
-        version: 13,
-        titles: [{ id: 't1', name: 'roi', wikidata: null, territory: 1 }],
-        links: [
+      const elements = {
+        version: 14,
+        elements: [
           {
             id: '9',
-            vassal: 't1',
+            territory: 1,
+            answersTo: 'sovereign',
             suzerain: null,
             nature: 'effective',
             date: {
@@ -116,12 +116,13 @@ describe('readSourcesData', () => {
                 margin: null,
               },
             },
+            persons: [],
             lines: [{ source: '404', where: null, quotation: null, asWritten: null }],
           },
         ],
       }
-      writeFileSync(path.join(dir, 'content/links.json'), JSON.stringify(links))
-      expect(() => readSourcesData(dir)).toThrow(/link "9".*source "404"/)
+      writeFileSync(path.join(dir, 'content/elements.json'), JSON.stringify(elements))
+      expect(() => readSourcesData(dir)).toThrow(/element "9".*source "404"/)
     })
 
     it('refuses a list of years that is not one, naming the file', () => {

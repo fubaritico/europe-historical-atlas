@@ -88,7 +88,7 @@ export interface ExportContext {
    * @returns nothing
    */
   warn: (message: string) => void
-  /** The titles and the links every city's hierarchical chain is computed from (CARTO-435). */
+  /** The territories, the elements and the persons every city's chain is computed from (CMS-779). */
   register: ChainRegister
 }
 

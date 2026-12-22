@@ -7,16 +7,16 @@
  * **A city is filed by the hierarchical chain of its time** (the dev, 2026-12-09: _"it is the hierarchical chain that
  * helps to situate"_), never by a country of today:
  *
- * - under the last title of its chain — a **sovereign** when the chain ends at one, else a title **no link places
- *   under another**, listed apart and never presented as a sovereign;
+ * - under the last territory of its chain — a **sovereign** when the chain ends at one, else a territory **no
+ *   element places under another**, listed apart and never presented as a sovereign;
  * - then down its chain, vassal after vassal, **as far as the volume asks**: a territory whose cities fit one page lists
  *   them all, those of its vassals with them, each line saying its chain; one that holds more is split into the cities
  *   it holds itself and its direct vassals, each filed the same way — the Empire of 1400 opens on the kingdom of
  *   Germany, which opens on its duchies;
  * - a city whose chain has several readings is filed under the first, the one the map follows, and marked;
- * - a city whose sheet names no title is in a list of its own.
+ * - a city whose sheet names no territory is in a list of its own.
  *
- * A territory is the node, not a title: two kings of France of one year are one « royaume de France ».
+ * A territory is the node, never a person: two kings of France of one year are one « royaume de France ».
  */
 
 import { PAGE_LIMIT, alphabetPages, compareNames } from './alphabetPages'
@@ -24,7 +24,7 @@ import { PAGE_LIMIT, alphabetPages, compareNames } from './alphabetPages'
 import type { AlphabetPage } from './alphabetPages'
 import type { CityImportance } from '../data/cityImportance'
 import type {
-  ContentChainTitle,
+  ContentChainStep,
   ContentCity,
   ContentHolder,
   ContentTerritory,
@@ -50,7 +50,7 @@ export interface IndexCity {
   readonly anchor: string
   /** Its importance on the map. */
   readonly importance: CityImportance
-  /** The territories of its chain, from its holder's up — empty for a city whose sheet names no title. */
+  /** The territories of its chain, from the one it is under up — empty for a city whose sheet names no territory. */
   readonly chain: readonly string[]
   /** How many sources speak of it. */
   readonly sources: number
@@ -60,7 +60,7 @@ export interface IndexCity {
   readonly deductions: number
   /** Whether its holder was only ever deduced: no source read gives it one. */
   readonly deduced: boolean
-  /** Whether its chain has several readings — two lords for one title. */
+  /** Whether its chain has several readings — two suzerains for one territory. */
   readonly divergent: boolean
   /** The holders the sources give it, when they give it two or more — else empty. */
   readonly readings: readonly HolderReading[]
@@ -108,9 +108,9 @@ export interface CitiesIndex {
   readonly major: readonly IndexCity[]
   /** The sovereigns, the one with most cities first. */
   readonly sovereigns: readonly IndexNode[]
-  /** The titles no link places under another, with their cities: we do not know whom they answer to. */
+  /** The territories no element places under another, with their cities: we do not know whom they answer to. */
   readonly unplaced: readonly IndexNode[]
-  /** The cities whose sheet names no title, in pages. */
+  /** The cities whose sheet names no territory, in pages. */
   readonly noHolder: CityPages
   /** The cities the sources give to two holders or more, by name. */
   readonly contradictions: readonly IndexCity[]
@@ -175,24 +175,24 @@ function isDeduction(testimony: ContentTestimony): boolean {
 }
 
 /**
- * A territory's name, by the number a chain's title carries.
- * @param title - the chain's title
+ * A territory's name, by the number a step of a chain carries.
+ * @param step - the chain's step
  * @param lookup - the territories of the register
  * @param city - the sheet, for the error
  * @returns the number and the name
- * @throws {Error} when the title carries no territory, or one the register lacks — the tree has no place for it
+ * @throws {Error} when the step names a territory the register lacks — the tree has no place for it
  */
 function territoryOf(
-  title: ContentChainTitle,
+  step: ContentChainStep,
   lookup: TerritoryLookup,
   city: ContentCity
 ): { territory: number; name: string } {
-  const name = title.territory === undefined ? undefined : lookup.names.get(title.territory)
-  if (title.territory === undefined || name === undefined)
+  const name = lookup.names.get(step.territory)
+  if (name === undefined)
     throw new Error(
-      `[core] city sheet ${city.id}: its chain's title « ${title.name} » holds territory ${String(title.territory)}, which the register lacks`
+      `[core] city sheet ${city.id}: its chain's step « ${step.name} » is territory ${String(step.territory)}, which the register lacks`
     )
-  return { territory: title.territory, name }
+  return { territory: step.territory, name }
 }
 
 /**
@@ -340,7 +340,7 @@ function file(
     under.set(place.territory, node)
     under = node.vassals
   }
-  if (node === undefined) throw new Error(`[core] city sheet ${line.id}: a chain with no title`)
+  if (node === undefined) throw new Error(`[core] city sheet ${line.id}: a chain with no territory`)
   node.own.push(line)
 }
 
@@ -350,7 +350,7 @@ export interface CitiesIndexInput {
   readonly year: number
   /** The year's city sheets, their sources written in (`yearContent.sheetsOfYear`). */
   readonly cities: readonly ContentCity[]
-  /** The territories of the register — a chain's title names its own by number. */
+  /** The territories of the register — a chain's step names its own by number. */
   readonly territories: readonly ContentTerritory[]
   /** How a name is made a part of an address (`addressOf.slugOf`). */
   readonly slug: (name: string) => string
@@ -371,7 +371,7 @@ function majorRank(city: IndexCity): number {
  * The index of a year's cities.
  * @param input - the year, its sheets, the territories, and how an address is made
  * @returns the counters, the tree, the cities without a holder and the contradictions
- * @throws {Error} when a chain's title holds a territory the register lacks
+ * @throws {Error} when a chain's step names a territory the register lacks
  */
 export function citiesIndex(input: CitiesIndexInput): CitiesIndex {
   const { year, cities, territories, slug, limit = PAGE_LIMIT } = input
@@ -390,7 +390,7 @@ export function citiesIndex(input: CitiesIndexInput): CitiesIndex {
   const lines: IndexCity[] = []
   for (const city of cities) {
     const reading = city.chain?.[0]
-    const places = (reading?.titles ?? []).map((title) => territoryOf(title, lookup, city))
+    const places = (reading?.territories ?? []).map((step) => territoryOf(step, lookup, city))
     const line = toLine(
       city,
       places.map(({ name }) => name),

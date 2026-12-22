@@ -4,12 +4,13 @@
  *
  * A territory carries no date of its own in most of the base: what says it exists in a year is what the contribution
  * entered for that year. **A territory is present when one of three things says so**: a city sheet of the year names it
- * in its chain (its holder or one of the holder's suzerains); a link whose date covers the year names one of its titles,
- * as vassal or suzerain, whatever the link's nature; or its own dates of existence cover the year — a people entered
+ * in its chain (its own territory or one above it); a « sous l'autorité de » element in force that year names it, as its
+ * territory or its suzerain, whatever the element's nature; or its own dates of existence cover the year — a people entered
  * with its dates and no city, no title.
  */
 
-import { dateCoversYear } from '../time/dateOverlap'
+import { indexOfContentElements } from '../data/contentElements'
+import { elementsInForce } from '../data/territoryChain'
 
 import type { YearSheets } from '../data/yearContentSource'
 
@@ -32,33 +33,35 @@ function datesCover(
 }
 
 /**
- * The territories the year's city sheets name in their chains: each holder and the suzerains above it.
+ * The territories the year's city sheets name in their chains: each one's own territory and those above it.
  * @param cities - the year's sheets
  * @returns the territory numbers
  */
 function ofCities(cities: YearSheets['cities']): number[] {
   return cities.flatMap(({ chain }) =>
-    (chain ?? []).flatMap(({ titles }) => titles.flatMap(({ territory }) => territory ?? []))
+    (chain ?? []).flatMap(({ territories }) => territories.map(({ territory }) => territory))
   )
 }
 
 /**
- * The territories of the titles a link of the year names, as vassal or suzerain, whatever its nature.
- * @param hierarchy - the links and the titles they name
+ * The territories a « sous l'autorité de » element in force in the year names, as its territory or its suzerain,
+ * whatever its nature.
+ * @param elements - every element of the base
  * @param year - the year
  * @returns the territory numbers
  */
-function ofLinks(hierarchy: YearSheets['hierarchy'], year: number): number[] {
-  const territoryOf = new Map(hierarchy.titles.map(({ id, territory }) => [id, territory]))
-  return hierarchy.links
-    .filter(({ date }) => dateCoversYear(date, year))
-    .flatMap(({ vassal, suzerain }) => [vassal, suzerain])
-    .flatMap((title) => (title === null ? [] : (territoryOf.get(title) ?? [])))
+function ofElements(elements: YearSheets['elements'], year: number): number[] {
+  const index = indexOfContentElements(elements)
+  return [...index.keys()].flatMap((territory) =>
+    elementsInForce(index, territory, year).flatMap((element) =>
+      element.answersTo === 'suzerain' ? [territory, element.suzerain] : [territory]
+    )
+  )
 }
 
 /**
  * The numbers of the territories present in a year.
- * @param sheets - the year's sheets, the territories and the links, as the year's reader gives them
+ * @param sheets - the year's sheets, the territories and the elements, as the year's reader gives them
  * @param year - the year
  * @returns the territory numbers
  */
@@ -66,5 +69,5 @@ export function territoriesOfYear(sheets: YearSheets, year: number): Set<number>
   const dated = sheets.territories
     .filter(({ existsFrom, existsTo }) => datesCover(existsFrom, existsTo, year))
     .map(({ id }) => id)
-  return new Set([...ofCities(sheets.cities), ...ofLinks(sheets.hierarchy, year), ...dated])
+  return new Set([...ofCities(sheets.cities), ...ofElements(sheets.elements, year), ...dated])
 }

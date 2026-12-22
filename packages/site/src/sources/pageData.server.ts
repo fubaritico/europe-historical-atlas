@@ -472,8 +472,8 @@ export interface LinkLine {
   readonly id: string
   /** The territory that answers. */
   readonly vassal: string
-  /** The title that answers: who holds the territory, and when. */
-  readonly vassalTitle: string
+  /** The persons who hold the territory over the element, as the contribution names them — a bonus, often none. */
+  readonly persons: readonly string[]
   /** Whether it is a homage or a tribute alone, which the map does not follow. */
   readonly homage: boolean
   /** Whether its vassal answers to another suzerain too that year. */
@@ -514,11 +514,11 @@ export interface VassalsPageData {
  * @returns the line
  */
 function linkLine(link: YearLink, data: SourcesData): LinkLine {
-  const { id, vassal, vassalTitle, nature, contested, lines } = link
+  const { id, vassal, persons, nature, contested, lines } = link
   return {
     id,
     vassal,
-    vassalTitle,
+    persons,
     homage: nature === 'homage',
     contested,
     proofs: lines.map(({ source, where, quotation, asWritten }) => {

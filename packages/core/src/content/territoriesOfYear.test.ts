@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { territoriesOfYear } from './territoriesOfYear'
 
-import type { ContentCity, ContentLink, ContentTerritory } from '../data/contentFormat'
+import type { ContentAuthorityElement, ContentCity, ContentTerritory } from '../data/contentFormat'
 import type { YearSheets } from '../data/yearContentSource'
 import type { HistoricalDate } from '../time/historicalDate'
 
@@ -32,60 +32,65 @@ const territory = (id: number, dates: Partial<ContentTerritory> = {}): ContentTe
 })
 
 /**
- * A city whose chain names the territories given, holder first — only the chain is read.
- * @param territories - the territories of its chain's titles
+ * A city whose chain names the territories given, its own first — only the chain is read.
+ * @param territories - the territories of its chain
  * @returns the city
  */
 const city = (territories: number[]): ContentCity =>
   ({
     chain: [
       {
-        titles: territories.map((t) => ({ name: `t${String(t)}`, wikidata: null, territory: t })),
+        territories: territories.map((t) => ({
+          territory: t,
+          name: `t${String(t)}`,
+          wikidata: null,
+          via: null,
+        })),
         end: 'sovereign',
       },
     ],
   }) as unknown as ContentCity
 
 /**
- * A link between the titles of two territories, each named `t<territory>`.
- * @param vassal - the vassal's territory
- * @param suzerain - the suzerain's territory
+ * A homage of one territory to another — whatever its nature, an element in force names both.
+ * @param territory - the vassal's territory
+ * @param suzerain - the suzerain's territory, or `sovereign`
  * @param date - when it holds
- * @returns the link
+ * @param id - its id
+ * @returns the element
  */
-const link = (vassal: number, suzerain: number, date: HistoricalDate): ContentLink => ({
-  id: `${String(vassal)}-${String(suzerain)}`,
-  vassal: `t${String(vassal)}`,
-  suzerain: `t${String(suzerain)}`,
+const element = (
+  territory: number,
+  suzerain: number | 'sovereign',
+  date: HistoricalDate,
+  id: string
+): ContentAuthorityElement => ({
+  id,
+  territory,
+  answersTo: suzerain === 'sovereign' ? 'sovereign' : 'suzerain',
+  suzerain: suzerain === 'sovereign' ? null : suzerain,
   nature: 'homage',
   date,
+  persons: [],
   lines: [],
 })
 
 /**
- * A year's sheets over territories 1 to 9, each with a title `t<n>`.
- * @param parts - the cities, the links and the territories' own dates
+ * A year's sheets over territories 1 to 9.
+ * @param parts - the cities, the elements and the territories' own dates
  * @returns the sheets
  */
 const sheets = (
-  parts: Partial<Pick<YearSheets, 'cities' | 'territories'>> & { links?: ContentLink[] }
+  parts: Partial<Pick<YearSheets, 'cities' | 'territories' | 'elements'>>
 ): YearSheets => ({
   cities: parts.cities ?? [],
   territories: parts.territories ?? [1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => territory(id)),
-  hierarchy: {
-    titles: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((id) => ({
-      id: `t${String(id)}`,
-      name: `titre ${String(id)}`,
-      wikidata: null,
-      territory: id,
-    })),
-    links: parts.links ?? [],
-  },
+  elements: parts.elements ?? [],
 })
 
 describe('territoriesOfYear', () => {
   describe('happy path', () => {
-    it('takes every territory a city of the year names in its chain, its holder and the suzerains above it', () => {
+    it('takes every territory a city of the year names in its chain, its own and those above it', () => {
       expect(territoriesOfYear(sheets({ cities: [city([3, 2, 1])] }), 1400)).toEqual(
         new Set([1, 2, 3])
       )
@@ -93,9 +98,17 @@ describe('territoriesOfYear', () => {
   })
 
   describe('variants', () => {
-    it('takes both territories of a link the year covers, a homage too, and none of a link of another year', () => {
-      const links = [link(4, 5, between(1390, 1410)), link(6, 7, between(1100, 1120))]
-      expect(territoriesOfYear(sheets({ links }), 1400)).toEqual(new Set([4, 5]))
+    it('takes both territories of an element in force, a homage too, and none of an element of another year', () => {
+      const elements = [
+        element(4, 5, between(1390, 1410), '1'),
+        element(6, 7, between(1100, 1120), '2'),
+      ]
+      expect(territoriesOfYear(sheets({ elements }), 1400)).toEqual(new Set([4, 5]))
+    })
+
+    it('takes a territory an element in force says is sovereign', () => {
+      const elements = [element(3, 'sovereign', between(1390, 1410), '1')]
+      expect(territoriesOfYear(sheets({ elements }), 1400)).toEqual(new Set([3]))
     })
 
     it('takes a people with no city and no title by its own dates — the tribes of 500', () => {
@@ -109,16 +122,13 @@ describe('territoriesOfYear', () => {
   })
 
   describe('edge cases', () => {
-    it('leaves out a territory nothing dates — no date of its own, no city, no link of the year', () => {
+    it('leaves out a territory nothing dates — no date of its own, no city, no element of the year', () => {
       expect(territoriesOfYear(sheets({}), 1400).size).toBe(0)
     })
 
-    it('reads a city with no chain, and a chain title with no territory, as naming nothing', () => {
+    it('reads a city with no chain as naming nothing', () => {
       const bare = { chain: null } as unknown as ContentCity
-      const noTerritory = {
-        chain: [{ titles: [{ name: 'x', wikidata: null }], end: 'unknown' }],
-      } as unknown as ContentCity
-      expect(territoriesOfYear(sheets({ cities: [bare, noTerritory] }), 1400).size).toBe(0)
+      expect(territoriesOfYear(sheets({ cities: [bare] }), 1400).size).toBe(0)
     })
   })
 })

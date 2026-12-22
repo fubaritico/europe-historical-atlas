@@ -4,8 +4,13 @@ import { verdictText } from './verdictText'
 
 import type { CityVerdict } from '../../../../canvas/cityVerdict'
 
-const MAINZ = { name: 'Mainz', wikidata: 'Q1' }
-const CHAIN = [{ titles: [{ name: 'Ruthard — Mayence', wikidata: 'Q1' }], end: 'unknown' as const }]
+const MAINZ = { name: 'Mainz', wikidata: 'Q1', territory: 9118, via: null }
+const CHAIN = [
+  {
+    territories: [{ name: 'Ruthard — Mayence', wikidata: 'Q1', territory: 9030, via: null }],
+    end: 'unknown' as const,
+  },
+]
 
 /**
  * A verdict.

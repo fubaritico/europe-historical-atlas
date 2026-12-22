@@ -385,7 +385,7 @@ describe('vassalsPageData', () => {
               {
                 id: '1',
                 vassal: 'vicomté de Carcassonne',
-                vassalTitle: 'titre 3',
+                persons: ['Bernard Aton IV'],
                 homage: false,
                 contested: false,
                 proofs: [
@@ -406,7 +406,7 @@ describe('vassalsPageData', () => {
               {
                 id: '2',
                 vassal: 'comté de Toulouse',
-                vassalTitle: 'titre 2',
+                persons: [],
                 homage: true,
                 contested: false,
                 proofs: [],

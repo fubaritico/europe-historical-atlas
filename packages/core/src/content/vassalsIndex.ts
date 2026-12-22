@@ -1,122 +1,155 @@
 /**
- * Who answers to whom in a year (CORE-677, ATLAS-617): the hierarchical links of the base that hold in the year, each
- * with the sources that say it, grouped by the territory answered to — what the page of a year's vassals shows, and
- * what a step of a city's chain is proved by.
+ * Who answers to whom in a year (CORE-677, ATLAS-617): the « sous l'autorité de » elements of the base in force in the
+ * year (CMS-779, by the rule of an element's end, `data/territoryChain.lastYearInForce`) — the effective ones and the
+ * homages alike, as the links were: the page says what the sources say, the chain chooses what it follows — each with
+ * the sources that say it, grouped by the territory answered to — what the page of a year's vassals shows, and what a step of a city's chain is proved by.
  *
- * **A link is contested when its vassal answers, the same year, to two suzerains by an effective subjection** — two
- * readings of the sources, both kept, neither said right. A homage alone beside an effective link is no contest: the
- * two say two different things (`data/linkNature`).
+ * **An element is contested when its territory answers, the same year, to two suzerains by an effective subjection** —
+ * two readings of the sources, both kept, neither said right; « no one » (sovereign) is a reading too. A homage alone
+ * beside an effective element is no contest: the two say two different things (`data/linkNature`). An element of
+ * unknown dependence says nothing of who is above, and is not listed.
  */
 
-import { dateCoversYear } from '../time/dateOverlap'
+import { lastYearInForce } from '../data/territoryChain'
+import { yearSpanOf } from '../time/dateOverlap'
 
 import { PAGE_LIMIT, compareNames } from './alphabetPages'
 
 import type {
-  ContentHierarchy,
-  ContentLink,
+  ContentAuthorityElement,
   ContentLinkLine,
-  ContentLinkTitle,
   ContentTerritory,
 } from '../data/contentFormat'
 import type { LinkNature } from '../data/linkNature'
+import type { ElementYears } from '../data/territoryChain'
 
-/** A link of a year, as its line reads: « X relève de Y ». */
+/** An element of a year, as its line reads: « X relève de Y ». */
 export interface YearLink {
-  /** The link's id in the CMS. */
+  /** The element's id in the CMS. */
   readonly id: string
   /** The territory that answers. */
   readonly vassal: string
-  /** The title that answers, as the contribution writes it: who holds the territory, and when. */
-  readonly vassalTitle: string
-  /** An effective subjection, which the map follows, or a homage or tribute alone. */
+  /** The persons holding it over the element, as the contribution names them — a bonus, often none. */
+  readonly persons: readonly string[]
+  /** An effective subjection, which the map follows, or a homage alone. */
   readonly nature: LinkNature
-  /** Whether its vassal answers to another suzerain too that year, by an effective subjection. */
+  /** Whether its territory answers to another suzerain too that year, by an effective subjection. */
   readonly contested: boolean
-  /** What the sources say, one line a source — empty for a link entered before its source. */
+  /** What the sources say, one line a source — empty for an element entered without one. */
   readonly lines: readonly ContentLinkLine[]
 }
 
-/** The links answered to one territory in a year. */
+/** The elements answered to one territory in a year. */
 export interface SuzerainLinks {
-  /** The territory answered to — `null` for the links a source states answer to no one. */
+  /** The territory answered to — `null` for the elements that say a territory answers to no one. */
   readonly suzerain: string | null
-  /** Its links, by the vassal's name. */
+  /** Its elements, by the vassal's name. */
   readonly links: readonly YearLink[]
 }
 
 /**
- * The territory a title holds, by name.
- * @param title - the title
+ * A territory's name.
+ * @param territory - its number
  * @param names - each territory's name, by its number
- * @returns the territory's name
- * @throws {Error} when the title carries no territory, or one the register lacks
+ * @param element - the element naming it, for the error
+ * @returns the name
+ * @throws {Error} when the register lacks the territory
  */
-function territoryName(title: ContentLinkTitle, names: ReadonlyMap<number, string>): string {
-  const name = title.territory === undefined ? undefined : names.get(title.territory)
+function territoryName(
+  territory: number,
+  names: ReadonlyMap<number, string>,
+  element: ContentAuthorityElement
+): string {
+  const name = names.get(territory)
   if (name === undefined)
     throw new Error(
-      `[core] the title ${title.id} « ${title.name} » holds territory ${String(title.territory)}, which the register lacks`
+      `[core] the element ${element.id} names territory ${String(territory)}, which the register lacks`
     )
   return name
 }
 
 /**
- * The vassals that answer to two suzerains or more in the links handed, by an effective subjection. **« No one » is
- * a reading too**: a title one source states sovereign and another places under a suzerain is contested — the two
- * sources disagree on whether it answers at all.
- * @param links - the links of a year
- * @returns the ids of those vassals' titles
+ * The territories that answer to two suzerains or more in the elements handed, by an effective subjection — « no one »
+ * counting as one.
+ * @param elements - the elements in force in a year, not of unknown dependence
+ * @returns their territories' numbers
  */
-function contestedVassals(links: readonly ContentLink[]): Set<string> {
-  const suzerains = new Map<string, Set<string | null>>()
-  for (const { vassal, suzerain, nature } of links) {
+function contestedTerritories(elements: readonly ContentAuthorityElement[]): Set<number> {
+  const above = new Map<number, Set<number | null>>()
+  for (const { territory, suzerain, nature } of elements) {
     if (nature !== 'effective') continue
-    const answered = suzerains.get(vassal) ?? new Set()
+    const answered = above.get(territory) ?? new Set()
     answered.add(suzerain)
-    suzerains.set(vassal, answered)
+    above.set(territory, answered)
   }
   return new Set(
-    [...suzerains].filter(([, answered]) => answered.size > 1).map(([vassal]) => vassal)
+    [...above].filter(([, answered]) => answered.size > 1).map(([territory]) => territory)
   )
 }
 
 /**
- * The links that hold in a year, grouped by the territory answered to.
- * @param hierarchy - every link of the base and the titles they name (`links.json`)
+ * An element by its years, as the rule of its end reads it: an instant is a start alone, an interval a start and an end.
+ * @param element - the element
+ * @returns its nature, start year and end year
+ */
+function yearsOf(element: ContentAuthorityElement): ElementYears {
+  const { from, to } = yearSpanOf(element.date)
+  return { nature: element.nature, start: from, end: element.date.kind === 'instant' ? null : to }
+}
+
+/**
+ * The elements in force in a year, of either nature: started, and not past their last year — their end entered, never
+ * past the next start of their territory and nature.
+ * @param elements - every element
+ * @param year - the year
+ * @returns those in force, in the order given
+ */
+function inForce(
+  elements: readonly ContentAuthorityElement[],
+  year: number
+): ContentAuthorityElement[] {
+  const byTerritory = new Map<number, ElementYears[]>()
+  for (const element of elements)
+    byTerritory.set(element.territory, [
+      ...(byTerritory.get(element.territory) ?? []),
+      yearsOf(element),
+    ])
+  return elements.filter((element) => {
+    const years = yearsOf(element)
+    if (years.start > year) return false
+    const last = lastYearInForce(years, byTerritory.get(element.territory) ?? [])
+    return last === null || year <= last
+  })
+}
+
+/**
+ * The elements in force in a year, grouped by the territory answered to.
+ * @param elements - every « sous l'autorité de » element of the base (`elements.json`)
  * @param territories - the territories of the register
  * @param year - the year
- * @returns the groups, by the suzerain's name — the links that answer to no one last
- * @throws {Error} when a link names a title the hierarchy lacks, or a title holds a territory the register lacks
+ * @returns the groups, by the suzerain's name — the elements that answer to no one last
+ * @throws {Error} when an element names a territory the register lacks
  */
 export function vassalsIndex(
-  hierarchy: ContentHierarchy,
+  elements: readonly ContentAuthorityElement[],
   territories: readonly ContentTerritory[],
   year: number
 ): SuzerainLinks[] {
   const names = new Map(territories.map(({ id, name }) => [id, name]))
-  const titles = new Map(hierarchy.titles.map((title) => [title.id, title]))
-  const titleOf = (id: string, link: ContentLink): ContentLinkTitle => {
-    const title = titles.get(id)
-    if (title === undefined)
-      throw new Error(`[core] the link ${link.id} names the title ${id}, which the hierarchy lacks`)
-    return title
-  }
-  const valid = hierarchy.links.filter(({ date }) => dateCoversYear(date, year))
-  const contested = contestedVassals(valid)
+  const valid = inForce(elements, year).filter(({ answersTo }) => answersTo !== 'unknown')
+  const contested = contestedTerritories(valid)
   const groups = new Map<string | null, YearLink[]>()
-  for (const link of valid) {
-    const vassal = titleOf(link.vassal, link)
+  for (const element of valid) {
     const suzerain =
-      link.suzerain === null ? null : territoryName(titleOf(link.suzerain, link), names)
+      element.suzerain === null ? null : territoryName(element.suzerain, names, element)
     const group = groups.get(suzerain) ?? []
     group.push({
-      id: link.id,
-      vassal: territoryName(vassal, names),
-      vassalTitle: vassal.name,
-      nature: link.nature,
-      contested: link.nature === 'effective' && contested.has(link.vassal),
-      lines: link.lines,
+      id: element.id,
+      vassal: territoryName(element.territory, names, element),
+      persons: element.persons.map(({ name }) => name),
+      nature: element.nature,
+      contested: element.nature === 'effective' && contested.has(element.territory),
+      lines: element.lines,
     })
     groups.set(suzerain, group)
   }

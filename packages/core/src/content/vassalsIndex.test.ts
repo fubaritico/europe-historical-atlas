@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { linksPages, vassalsIndex } from './vassalsIndex'
 
 import type { SuzerainLinks } from './vassalsIndex'
-import type { ContentHierarchy, ContentLink, ContentTerritory } from '../data/contentFormat'
+import type { ContentAuthorityElement, ContentTerritory } from '../data/contentFormat'
 import type { HistoricalDate } from '../time/historicalDate'
 
 const TERRITORIES: ContentTerritory[] = [
@@ -26,60 +26,50 @@ const between = (from: number, to: number): HistoricalDate => ({
 })
 
 /**
- * A link between two titles, each named `t<territory>`.
- * @param id - its id
- * @param vassal - the vassal's territory
- * @param suzerain - the suzerain's territory, `null` for a link that answers to no one
- * @param fields - what differs from an effective link of 1090–1110 without a source
- * @returns the link
+ * A « sous l'autorité de » element.
+ * @param id - its id, a number as the CMS's
+ * @param territory - its territory
+ * @param suzerain - the suzerain's territory, `null` for an element that says it answers to no one
+ * @param fields - what differs from an effective element of 1090–1110 without a source
+ * @returns the element
  */
-const link = (
+const element = (
   id: string,
-  vassal: number,
+  territory: number,
   suzerain: number | null,
-  fields: Partial<ContentLink> = {}
-): ContentLink => ({
+  fields: Partial<ContentAuthorityElement> = {}
+): ContentAuthorityElement => ({
   id,
-  vassal: `t${String(vassal)}`,
-  suzerain: suzerain === null ? null : `t${String(suzerain)}`,
+  territory,
+  answersTo: suzerain === null ? 'sovereign' : 'suzerain',
+  suzerain,
   nature: 'effective',
   date: between(1090, 1110),
+  persons: [],
   lines: [],
   ...fields,
 })
 
 /**
- * A hierarchy over the four territories, a title each.
- * @param links - its links
- * @returns the hierarchy
- */
-const hierarchy = (links: ContentLink[]): ContentHierarchy => ({
-  titles: TERRITORIES.map(({ id }) => ({
-    id: `t${String(id)}`,
-    name: `titre ${String(id)}, 1100`,
-    wikidata: null,
-    territory: id,
-  })),
-  links,
-})
-
-/**
- * The index of some links in 1100, as suzerain and vassals.
- * @param links - the links
+ * The index of some elements in 1100, as suzerain and vassals.
+ * @param elements - the elements
  * @returns one entry a suzerain: its name, its vassals' names
  */
-const outline = (links: ContentLink[]): [string | null, string[]][] =>
-  vassalsIndex(hierarchy(links), TERRITORIES, 1100).map(({ suzerain, links: under }) => [
+const outline = (elements: ContentAuthorityElement[]): [string | null, string[]][] =>
+  vassalsIndex(elements, TERRITORIES, 1100).map(({ suzerain, links: under }) => [
     suzerain,
     under.map(({ vassal }) => vassal),
   ])
 
 describe('vassalsIndex', () => {
   describe('happy path', () => {
-    it('groups the links of the year by the territory answered to, each with its sources', () => {
+    it('groups the elements in force in the year by the territory answered to, each with its sources', () => {
       const line = { source: '30', where: 'p. 12', quotation: 'hominium fecit', asWritten: null }
       const index = vassalsIndex(
-        hierarchy([link('1', 3, 2, { lines: [line] }), link('2', 2, 1)]),
+        [
+          element('1', 3, 2, { lines: [line], persons: [{ name: 'Raimond', wikidata: null }] }),
+          element('2', 2, 1),
+        ],
         TERRITORIES,
         1100
       )
@@ -90,7 +80,7 @@ describe('vassalsIndex', () => {
             {
               id: '1',
               vassal: 'vicomté de Carcassonne',
-              vassalTitle: 'titre 3, 1100',
+              persons: ['Raimond'],
               nature: 'effective',
               contested: false,
               lines: [line],
@@ -103,7 +93,7 @@ describe('vassalsIndex', () => {
             {
               id: '2',
               vassal: 'comté de Toulouse',
-              vassalTitle: 'titre 2, 1100',
+              persons: [],
               nature: 'effective',
               contested: false,
               lines: [],
@@ -115,23 +105,23 @@ describe('vassalsIndex', () => {
   })
 
   describe('variants', () => {
-    it('leaves out a link that does not hold in the year', () => {
-      expect(outline([link('1', 2, 1, { date: between(1150, 1200) }), link('2', 3, 2)])).toEqual([
-        ['comté de Toulouse', ['vicomté de Carcassonne']],
-      ])
+    it('leaves out an element that does not hold in the year', () => {
+      expect(
+        outline([element('1', 2, 1, { date: between(1150, 1200) }), element('2', 3, 2)])
+      ).toEqual([['comté de Toulouse', ['vicomté de Carcassonne']]])
     })
 
     it('orders the suzerains by name, and a suzerain’s vassals by name', () => {
-      expect(outline([link('1', 2, 1), link('2', 4, 1), link('3', 3, 2)])).toEqual([
+      expect(outline([element('1', 2, 1), element('2', 4, 1), element('3', 3, 2)])).toEqual([
         ['comté de Toulouse', ['vicomté de Carcassonne']],
         ['royaume de France', ['comté de Toulouse', 'couronne d’Aragon']],
       ])
     })
 
     // Two readings of the sources, both kept: Toulouse under France, and under Aragon.
-    it('marks contested the links of a vassal that answers to two suzerains', () => {
+    it('marks contested the elements of a territory that answers to two suzerains', () => {
       const index = vassalsIndex(
-        hierarchy([link('1', 2, 1), link('2', 2, 4), link('3', 3, 2)]),
+        [element('1', 2, 1), element('2', 2, 4), element('3', 3, 2)],
         TERRITORIES,
         1100
       )
@@ -144,9 +134,9 @@ describe('vassalsIndex', () => {
     })
 
     // Review QUAL-001: the contest is of the year — a second suzerain of another year contests nothing in this one.
-    it('reads no contest with a link that does not hold in the year', () => {
+    it('reads no contest with an element that does not hold in the year', () => {
       const index = vassalsIndex(
-        hierarchy([link('1', 2, 1), link('2', 2, 4, { date: between(1150, 1200) })]),
+        [element('1', 2, 1), element('2', 2, 4, { date: between(1150, 1200) })],
         TERRITORIES,
         1100
       )
@@ -155,39 +145,69 @@ describe('vassalsIndex', () => {
       ).toEqual([['1', false]])
     })
 
-    it('marks contested a title one source states sovereign and another places under a suzerain', () => {
-      const index = vassalsIndex(
-        hierarchy([link('1', 2, 1), link('2', 2, null)]),
-        TERRITORIES,
-        1100
-      )
+    it('marks contested a territory one source states sovereign and another places under a suzerain', () => {
+      const index = vassalsIndex([element('1', 2, 1), element('2', 2, null)], TERRITORIES, 1100)
       expect(index.flatMap(({ links }) => links.map(({ contested }) => contested))).toEqual([
         true,
         true,
       ])
     })
 
-    it('reads no contest between an effective subjection and a homage alone', () => {
+    // The page lists what the sources say, both natures; the chain alone chooses the effective one.
+    it('lists the effective subjection uncontested, and the homage beside it', () => {
       const index = vassalsIndex(
-        hierarchy([link('1', 2, 1), link('2', 2, 4, { nature: 'homage' })]),
+        [element('1', 2, 1), element('2', 2, 4, { nature: 'homage' })],
         TERRITORIES,
         1100
       )
-      expect(index.flatMap(({ links }) => links.map(({ contested }) => contested))).toEqual([
-        false,
-        false,
+      expect(
+        index.flatMap(({ links }) => links.map(({ id, contested }) => [id, contested]))
+      ).toEqual([
+        ['2', false],
+        ['1', false],
       ])
     })
 
-    it('lists last the links a source states answer to no one', () => {
-      expect(outline([link('1', 1, null), link('2', 2, 1)])).toEqual([
+    it('lists a homage alone, never contested', () => {
+      const index = vassalsIndex(
+        [element('1', 2, 1, { nature: 'homage' }), element('2', 2, 4, { nature: 'homage' })],
+        TERRITORIES,
+        1100
+      )
+      expect(
+        index.flatMap(({ links }) =>
+          links.map(({ id, nature, contested }) => [id, nature, contested])
+        )
+      ).toEqual([
+        ['2', 'homage', false],
+        ['1', 'homage', false],
+      ])
+    })
+
+    it('leaves out an element of unknown dependence, which says nothing of who is above', () => {
+      expect(
+        outline([element('1', 2, null, { answersTo: 'unknown' }), element('2', 3, 2)])
+      ).toEqual([['comté de Toulouse', ['vicomté de Carcassonne']]])
+    })
+
+    it('names the persons an element holds, as a bonus', () => {
+      const persons = [
+        { name: 'Raimond IV', wikidata: 'Q1' },
+        { name: 'Bertrand', wikidata: null },
+      ]
+      const [first] = vassalsIndex([element('1', 2, 1, { persons })], TERRITORIES, 1100)
+      expect(first?.links[0]?.persons).toEqual(['Raimond IV', 'Bertrand'])
+    })
+
+    it('lists last the elements that say a territory answers to no one', () => {
+      expect(outline([element('1', 1, null), element('2', 2, 1)])).toEqual([
         ['royaume de France', ['comté de Toulouse']],
         [null, ['royaume de France']],
       ])
     })
 
-    it('reads two links alike, of two sources, as no contest', () => {
-      const index = vassalsIndex(hierarchy([link('1', 2, 1), link('2', 2, 1)]), TERRITORIES, 1100)
+    it('reads two elements alike, of two sources, as no contest', () => {
+      const index = vassalsIndex([element('1', 2, 1), element('2', 2, 1)], TERRITORIES, 1100)
       expect(index[0]?.links.map(({ id, contested }) => [id, contested])).toEqual([
         ['1', false],
         ['2', false],
@@ -196,43 +216,29 @@ describe('vassalsIndex', () => {
   })
 
   describe('managed errors', () => {
-    it('refuses a link naming a title the hierarchy lacks, naming both', () => {
-      const lost = { ...hierarchy([link('7', 2, 1)]), titles: [] }
-      expect(() => vassalsIndex(lost, TERRITORIES, 1100)).toThrow(
-        'the link 7 names the title t2, which the hierarchy lacks'
+    it('refuses an element whose territory the register lacks, naming both', () => {
+      expect(() => vassalsIndex([element('1', 2, 1)], TERRITORIES.slice(0, 1), 1100)).toThrow(
+        'the element 1 names territory 2, which the register lacks'
       )
     })
 
-    it('refuses a title that holds a territory the register lacks', () => {
-      expect(() =>
-        vassalsIndex(hierarchy([link('1', 2, 1)]), TERRITORIES.slice(0, 1), 1100)
-      ).toThrow(/title t2 .* territory 2, which the register lacks/)
-    })
-  })
-
-  describe('unmanaged errors', () => {
-    it('refuses a title that carries no territory', () => {
-      const bare: ContentHierarchy = {
-        titles: [
-          { id: 't1', name: 'roi', wikidata: null },
-          { id: 't2', name: 'comte', wikidata: null },
-        ],
-        links: [link('1', 2, 1)],
-      }
-      expect(() => vassalsIndex(bare, TERRITORIES, 1100)).toThrow(
-        /holds territory undefined, which the register lacks/
+    it('refuses an element whose suzerain the register lacks', () => {
+      expect(() => vassalsIndex([element('1', 1, 2)], TERRITORIES.slice(0, 1), 1100)).toThrow(
+        /element 1 names territory 2/
       )
     })
   })
+
+  // L4: N/A — the elements reach it read by `elements.json`'s schema; their id is a text it never parses.
 
   describe('edge cases', () => {
-    it('lists nothing for a year no link covers', () => {
-      expect(vassalsIndex(hierarchy([link('1', 2, 1)]), TERRITORIES, 1300)).toEqual([])
+    it('lists nothing for a year no element covers', () => {
+      expect(vassalsIndex([element('1', 2, 1)], TERRITORIES, 1300)).toEqual([])
     })
 
-    it('reads the first and the last year of a link as years it holds', () => {
+    it('reads the first and the last year of an element as years it holds', () => {
       const held = [1089, 1090, 1110, 1111].map(
-        (year) => vassalsIndex(hierarchy([link('1', 2, 1)]), TERRITORIES, year).length
+        (year) => vassalsIndex([element('1', 2, 1)], TERRITORIES, year).length
       )
       expect(held).toEqual([0, 1, 1, 0])
     })
@@ -250,7 +256,7 @@ const group = (suzerain: string | null, count: number): SuzerainLinks => ({
   links: Array.from({ length: count }, (_, at) => ({
     id: `${String(suzerain)}-${String(at)}`,
     vassal: 'x',
-    vassalTitle: 'x',
+    persons: [],
     nature: 'effective',
     contested: false,
     lines: [],

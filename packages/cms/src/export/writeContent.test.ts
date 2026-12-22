@@ -75,7 +75,7 @@ describe('writeContent', () => {
         'register.json',
         'sources.json',
         'spans.json',
-        'links.json',
+        'elements.json',
         'years/1100.json',
         'years/1200.json',
       ])
@@ -93,38 +93,40 @@ describe('writeContent', () => {
   })
 
   describe('variants', () => {
-    // CMS-676: the links with their sources, in a file of their own — a link holds over years, so no year's file.
-    it('writes the hierarchical links and the titles they name in links.json', async () => {
+    // CMS-779: the « sous l'autorité de » elements with their sources, in a file of their own — an element holds over
+    // years, so no year's file.
+    it('writes the elements in elements.json, by ascending id', async () => {
       const { write, files } = keeping()
-      const hierarchy = {
-        titles: [
-          { id: '20', name: 'duc', wikidata: null },
-          { id: '10', name: 'comte', wikidata: null },
-        ],
-        links: [
-          {
-            id: '1',
-            vassal: '10',
-            suzerain: '20',
-            nature: 'effective' as const,
-            date: { kind: 'instant', at: { year: 1100 } } as never,
-            lines: [{ source: '7', where: null, quotation: 'comes', asWritten: null }],
-          },
-        ],
+      const element = {
+        territory: 2,
+        answersTo: 'suzerain' as const,
+        suzerain: 1,
+        nature: 'effective' as const,
+        date: { kind: 'instant', at: { year: 1100 } } as never,
+        persons: [],
+        lines: [{ source: '7', where: null, quotation: 'comes', asWritten: null }],
       }
-      await writeContent({ ...CONTENT, hierarchy }, write)
-      const links = files.find(([name]) => name === 'links.json')?.[1] ?? ''
-      expect(JSON.parse(links)).toMatchObject({
-        titles: [{ id: '10' }, { id: '20' }],
-        links: [{ id: '1', lines: [{ source: '7' }] }],
+      await writeContent(
+        {
+          ...CONTENT,
+          elements: [
+            { ...element, id: '12' },
+            { ...element, id: '3' },
+          ],
+        },
+        write
+      )
+      const written = files.find(([name]) => name === 'elements.json')?.[1] ?? ''
+      expect(JSON.parse(written)).toMatchObject({
+        elements: [{ id: '3' }, { id: '12', lines: [{ source: '7' }] }],
       })
     })
 
-    it('writes links.json empty for content that carries no link', async () => {
+    it('writes elements.json empty for content that carries no element', async () => {
       const { write, files } = keeping()
       await writeContent(CONTENT, write)
-      const links = files.find(([name]) => name === 'links.json')?.[1] ?? ''
-      expect(JSON.parse(links)).toMatchObject({ titles: [], links: [] })
+      const written = files.find(([name]) => name === 'elements.json')?.[1] ?? ''
+      expect(JSON.parse(written)).toMatchObject({ elements: [] })
     })
 
     it('counts no territory when the base has none', async () => {

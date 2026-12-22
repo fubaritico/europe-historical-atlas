@@ -2,7 +2,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { CITIES_PANEL_MESSAGES } from '../i18n'
 import { chainDates, parseTitle } from '../utils/titleFormat'
 
-import type { ContentChainTitle } from '@europe-historical-atlas/core/data/contentFormat'
+import type { ContentChainStep } from '@europe-historical-atlas/core/data/contentFormat'
 
 /**
  * One title of a city's chain on its line (the dev, 2026-11-17): an arrow when it climbs from the line above, the
@@ -19,7 +19,7 @@ export function ChainTitle({
   arrow,
   end,
 }: {
-  title: ContentChainTitle
+  title: ContentChainStep
   arrow: boolean
   end: string | null
 }) {

@@ -17,7 +17,7 @@ import { worksIndex, worksOf } from '@europe-historical-atlas/core/content/works
 import {
   joinSpans,
   joinYear,
-  parseContentLinks,
+  parseContentElements,
   parseContentRegister,
   parseContentSources,
   sheetsOfYear,
@@ -159,7 +159,8 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
   const register = parseContentRegister(readJson(content('register.json')), 'register.json')
   const sources = parseContentSources(readJson(content('sources.json')), 'sources.json')
   const spans = joinSpans(readJson(content('spans.json')), sources, 'spans.json')
-  const hierarchy = parseContentLinks(readJson(content('links.json')), sources, 'links.json')
+  const elementsJson = readJson(content('elements.json'))
+  const { elements } = parseContentElements(elementsJson, register, sources, 'elements.json')
   const registered = new Map(sources.sources.map((source) => [source.id, source]))
   const published = publishedYears(path.join(publicDir, 'years', 'index.json'))
   const { works, bySource } = worksOf(sources.sources)
@@ -197,7 +198,7 @@ export function readSourcesData(publicDir: string, limit?: number): SourcesData 
         index,
         contradictions: alphabetPages(index.contradictions, ({ name }) => name.fr, limit),
         works: worksIndex(cities, bySource),
-        vassals: linksPages(vassalsIndex(hierarchy, register.territories, year), limit),
+        vassals: linksPages(vassalsIndex(elements, register.territories, year), limit),
       }
       indexed.set(year, made)
       return made

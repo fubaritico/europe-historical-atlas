@@ -10,7 +10,7 @@ import { CityDialog } from './CityDialog'
 import type { CityVerdict } from '../../../../canvas/cityVerdict'
 import type { CityMark } from '../../../../state/citiesSlice'
 
-const EMPIRE = { name: 'Sacrum Imperium', wikidata: 'Q12548' }
+const EMPIRE = { name: 'Sacrum Imperium', wikidata: 'Q12548', territory: 9115, via: null }
 const METZ: CityMark = {
   id: 'metz',
   name: 'Metz',
@@ -83,9 +83,21 @@ describe('CityDialog', () => {
     it('says, under the chain, a king put under a count — the two titles named', () => {
       const chain = [
         {
-          titles: [
-            { name: 'Sulayman — taïfa de Lérida', wikidata: null, kind: 'kingdom' },
-            { name: 'Raimond-Bérenger III — comté de Barcelone', wikidata: 'Q1', kind: 'county' },
+          territories: [
+            {
+              name: 'Sulayman — taïfa de Lérida',
+              wikidata: null,
+              kind: 'kingdom',
+              territory: 9017,
+              via: null,
+            },
+            {
+              name: 'Raimond-Bérenger III — comté de Barcelone',
+              wikidata: 'Q1',
+              kind: 'county',
+              territory: 9018,
+              via: null,
+            },
           ],
           end: 'unknown' as const,
         },
@@ -105,10 +117,22 @@ describe('CityDialog', () => {
     it('says nothing of a chain that climbs, nor of titles whose rank the export does not carry', () => {
       const climbing = [
         {
-          titles: [
-            { name: 'Baudouin III — comté de Hainaut', wikidata: 'Q1', kind: 'county' },
-            { name: 'Henri IV — royaume de Germanie', wikidata: 'Q2', kind: 'kingdom' },
-            { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548' },
+          territories: [
+            {
+              name: 'Baudouin III — comté de Hainaut',
+              wikidata: 'Q1',
+              kind: 'county',
+              territory: 9019,
+              via: null,
+            },
+            {
+              name: 'Henri IV — royaume de Germanie',
+              wikidata: 'Q2',
+              kind: 'kingdom',
+              territory: 9020,
+              via: null,
+            },
+            { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9021, via: null },
           ],
           end: 'sovereign' as const,
         },
@@ -126,10 +150,10 @@ describe('CityDialog', () => {
     it('writes the hierarchical chain one title per line, the last « sovereign »', () => {
       const chain = [
         {
-          titles: [
-            { name: 'Baudouin III — comté de Hainaut', wikidata: 'Q1' },
-            { name: 'Henri IV — royaume de Germanie', wikidata: 'Q2' },
-            { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548' },
+          territories: [
+            { name: 'Baudouin III — comté de Hainaut', wikidata: 'Q1', territory: 9022, via: null },
+            { name: 'Henri IV — royaume de Germanie', wikidata: 'Q2', territory: 9023, via: null },
+            { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9024, via: null },
           ],
           end: 'sovereign' as const,
         },
@@ -153,11 +177,24 @@ describe('CityDialog', () => {
 
     // The dev, 2026-11-17: Carcassonne's four readings read as one list — each reading whole, numbered
     it("writes each of Carcassonne's readings whole from its holder, numbered", () => {
-      const viscount = { name: 'Bernard Aton IV — Viscounty of Carcassonne, 1100', wikidata: 'Q1' }
+      const viscount = {
+        name: 'Bernard Aton IV — Viscounty of Carcassonne, 1100',
+        wikidata: 'Q1',
+        territory: 9116,
+        via: null,
+      }
       const chain = [
-        { titles: [viscount], end: 'sovereign' as const },
+        { territories: [viscount], end: 'sovereign' as const },
         {
-          titles: [viscount, { name: 'Raymond IV — comté de Toulouse, 1100', wikidata: 'Q2' }],
+          territories: [
+            viscount,
+            {
+              name: 'Raymond IV — comté de Toulouse, 1100',
+              wikidata: 'Q2',
+              territory: 9025,
+              via: null,
+            },
+          ],
           end: 'sovereign' as const,
         },
       ]
@@ -178,9 +215,14 @@ describe('CityDialog', () => {
     it("leaves out a title's lone year, the map's own, and keeps a span of years", () => {
       const chain = [
         {
-          titles: [
-            { name: 'Godefroy — Basse-Lotharingie, 1087–1100', wikidata: 'Q1' },
-            { name: 'Henri IV — Saint-Empire, 1100', wikidata: 'Q2' },
+          territories: [
+            {
+              name: 'Godefroy — Basse-Lotharingie, 1087–1100',
+              wikidata: 'Q1',
+              territory: 9026,
+              via: null,
+            },
+            { name: 'Henri IV — Saint-Empire, 1100', wikidata: 'Q2', territory: 9027, via: null },
           ],
           end: 'sovereign' as const,
         },
@@ -235,13 +277,22 @@ describe('CityDialog', () => {
 
   describe('edge cases', () => {
     it('ends each reading of a divergent chain with how it ends: unknown, or links that contradict', () => {
-      const count = { name: 'Comté de Hainaut', wikidata: 'Q1' }
+      const count = { name: 'Comté de Hainaut', wikidata: 'Q1', territory: 9117, via: null }
       const chain = [
         {
-          titles: [count, { name: 'Royaume de Germanie', wikidata: 'Q2' }],
+          territories: [
+            count,
+            { name: 'Royaume de Germanie', wikidata: 'Q2', territory: 9028, via: null },
+          ],
           end: 'unknown' as const,
         },
-        { titles: [count, { name: 'Royaume de France', wikidata: 'Q3' }], end: 'loop' as const },
+        {
+          territories: [
+            count,
+            { name: 'Royaume de France', wikidata: 'Q3', territory: 9029, via: null },
+          ],
+          end: 'loop' as const,
+        },
       ]
       renderInEnglish(
         <CityDialog

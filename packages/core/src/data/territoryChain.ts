@@ -220,6 +220,11 @@ function climb(
 export interface TerritoryPath {
   /** The territories, the one the chain starts from first. */
   readonly territories: readonly number[]
+  /**
+   * The element each territory was reached by, from the one below — one per territory, `null` for the first: what a
+   * step of a city's chain is proved by (CMS-779). Of two readings entered twice, the path keeps the first met.
+   */
+  readonly via: readonly (number | null)[]
   /** How it ends. */
   readonly end: ChainEnd
 }
@@ -252,16 +257,17 @@ function allPaths(chain: TerritoryChainNode): TerritoryPath[] {
       throw new Error(
         `[core] a chain's branch ends at territory ${String(chain.territory)} with no reason`
       )
-    return [{ territories: [chain.territory], end: chain.end }]
+    return [{ territories: [chain.territory], via: [chain.via], end: chain.end }]
   }
   const paths = chain.above.flatMap((node) =>
     allPaths(node).map((path) => ({
       territories: [chain.territory, ...path.territories],
+      via: [chain.via, ...path.via],
       end: path.end,
     }))
   )
   // A territory read as sovereign by one reading and under a suzerain by another: its sovereign reading is a path too
   return chain.end === 'sovereign'
-    ? [{ territories: [chain.territory], end: 'sovereign' }, ...paths]
+    ? [{ territories: [chain.territory], via: [chain.via], end: 'sovereign' }, ...paths]
     : paths
 }

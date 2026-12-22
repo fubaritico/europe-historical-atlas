@@ -23,6 +23,7 @@ const SARKEL: ContentCity = {
   reasons: [],
   testimonies: [],
   holder: null,
+  person: null,
   communities: [],
   chain: null,
   periodName: null,
@@ -72,9 +73,7 @@ function sink() {
  */
 function page(year: number) {
   const state = { ...sink(), document: { year } }
-  const load = vi.fn(() =>
-    Promise.resolve({ cities: [], territories: [], hierarchy: { titles: [], links: [] } })
-  )
+  const load = vi.fn(() => Promise.resolve({ cities: [], territories: [], elements: [] }))
   return { store: { getState: () => state }, load, state }
 }
 
@@ -91,7 +90,7 @@ describe('cityLoad', () => {
       const sheets = {
         cities: [SARKEL],
         territories: [thuringia],
-        hierarchy: { titles: [], links: [] },
+        elements: [],
       }
       const load = vi.fn(() => Promise.resolve(sheets))
       await loadCities({ load }, 1100, into)
@@ -157,67 +156,61 @@ describe('cityLoad', () => {
 
   describe('the vassalage of the map open (CARTO-736)', () => {
     it('hands the store each territory’s suzerain at the year asked, never another year’s', async () => {
-      const hierarchy = {
-        titles: [
-          { id: 'a', name: 'comte de Toulouse, 1100', wikidata: null, territory: 2 },
-          { id: 'b', name: 'roi de France, 1100', wikidata: null, territory: 1 },
-        ],
-        links: [
-          {
-            id: '1',
-            vassal: 'a',
-            suzerain: 'b',
-            nature: 'effective' as const,
-            date: at(1100),
-            lines: [],
-          },
-          {
-            id: '2',
-            vassal: 'b',
-            suzerain: 'a',
-            nature: 'effective' as const,
-            date: at(1200),
-            lines: [],
-          },
-        ],
-      }
+      const elements = [
+        {
+          id: '1',
+          territory: 2,
+          answersTo: 'suzerain' as const,
+          suzerain: 1,
+          nature: 'effective' as const,
+          date: at(1100),
+          persons: [],
+          lines: [],
+        },
+        {
+          id: '2',
+          territory: 1,
+          answersTo: 'suzerain' as const,
+          suzerain: 2,
+          nature: 'effective' as const,
+          date: at(1200),
+          persons: [],
+          lines: [],
+        },
+      ]
       const territories = [
         { id: 1, name: 'royaume de France', wikidata: null },
         { id: 2, name: 'comté de Toulouse', wikidata: null },
       ]
       const into = sink()
       await loadCities(
-        { load: () => Promise.resolve({ cities: [], territories, hierarchy }) },
+        { load: () => Promise.resolve({ cities: [], territories, elements }) },
         1100,
         into
       )
       expect(into.got.suzerains).toEqual(new Map([[2, [1]]]))
-      // The territories of the link of 1100 are present at 1100; the link of 1200 names no one more (CARTO-736)
+      // The territories of the element in force in 1100 are present at 1100; the element of 1200 names no one more (CARTO-736)
       expect(into.got.present).toEqual(new Set([1, 2]))
     })
 
     it('says once a suzerain the export does not list, and hands it on all the same (REPO-765)', async () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-      const hierarchy = {
-        titles: [
-          { id: 'a', name: 'comte de Toulouse, 1100', wikidata: null, territory: 2 },
-          { id: 'b', name: 'roi de France, 1100', wikidata: null, territory: 1 },
-        ],
-        links: [
-          {
-            id: '1',
-            vassal: 'a',
-            suzerain: 'b',
-            nature: 'effective' as const,
-            date: at(1100),
-            lines: [],
-          },
-        ],
-      }
+      const elements = [
+        {
+          id: '1',
+          territory: 2,
+          answersTo: 'suzerain' as const,
+          suzerain: 1,
+          nature: 'effective' as const,
+          date: at(1100),
+          persons: [],
+          lines: [],
+        },
+      ]
       const territories = [{ id: 2, name: 'comté de Toulouse', wikidata: null }]
       const into = sink()
       await loadCities(
-        { load: () => Promise.resolve({ cities: [], territories, hierarchy }) },
+        { load: () => Promise.resolve({ cities: [], territories, elements }) },
         1100,
         into
       )

@@ -8,15 +8,15 @@ import { ChainTitle } from './ChainTitle'
 
 import type {
   ContentChainReading,
-  ContentChainTitle,
+  ContentChainStep,
 } from '@europe-historical-atlas/core/data/contentFormat'
 
 /** A step of a reading where the vassal's rank scores higher than its suzerain's. */
 interface OutrankedStep {
   /** The title below. */
-  vassal: ContentChainTitle
+  vassal: ContentChainStep
   /** The title it answers to. */
-  suzerain: ContentChainTitle
+  suzerain: ContentChainStep
 }
 
 /**
@@ -25,7 +25,7 @@ interface OutrankedStep {
  * @param titles - the reading's titles, the holder's first
  * @returns the steps at fault, from the holder's up
  */
-function outrankedSteps(titles: readonly ContentChainTitle[]): OutrankedStep[] {
+function outrankedSteps(titles: readonly ContentChainStep[]): OutrankedStep[] {
   return titles.flatMap((vassal, index) => {
     // The last title answers to no one of the reading.
     const suzerain = titles[index + 1]
@@ -56,24 +56,24 @@ export function CityChain({ readings }: { readings: readonly ContentChainReading
   // Render
   return readings.map((reading, number) => (
     <div
-      key={`${reading.titles.map((title) => title.name).join('>')}|${reading.end}`}
+      key={`${reading.territories.map((title) => title.name).join('>')}|${reading.end}`}
       className={several ? 'city-detail__reading' : undefined}
     >
       {several && (
         <p className="city-detail__reading-label">{t('chainReading', { number: number + 1 })}</p>
       )}
       <ul className="city-detail__chain">
-        {reading.titles.map((title, index) => (
+        {reading.territories.map((title, index) => (
           <li key={`${String(index)}|${title.name}`}>
             <ChainTitle
               title={title}
               arrow={index > 0}
-              end={index === reading.titles.length - 1 ? t(CHAIN_END_TEXT[reading.end]) : null}
+              end={index === reading.territories.length - 1 ? t(CHAIN_END_TEXT[reading.end]) : null}
             />
           </li>
         ))}
       </ul>
-      {outrankedSteps(reading.titles).map(({ vassal, suzerain }) => (
+      {outrankedSteps(reading.territories).map(({ vassal, suzerain }) => (
         <p key={`${vassal.name}>${suzerain.name}`}>
           {t('chainRankInversion', { vassal: vassal.name, suzerain: suzerain.name })}
         </p>

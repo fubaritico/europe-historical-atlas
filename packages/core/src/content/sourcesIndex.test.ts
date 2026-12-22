@@ -48,7 +48,7 @@ const held = (source: ContentSource, holder: string, byDistrict = false): Conten
 })
 
 /**
- * A reading of a chain, by its territories from the holder's up.
+ * A reading of a chain, by its territories from the city's own up.
  * @param territories - the territories' numbers
  * @param end - why it stops
  * @returns the reading
@@ -57,18 +57,18 @@ const reading = (
   territories: readonly number[],
   end: ChainEnd = 'sovereign'
 ): ContentChainReading => ({
-  titles: territories.map((territory) => ({
-    id: `t${String(territory)}`,
-    name: `titre ${String(territory)}`,
-    wikidata: null,
+  territories: territories.map((territory, at) => ({
     territory,
+    name: `territoire ${String(territory)}`,
+    wikidata: null,
+    via: at === 0 ? null : `e${String(territory)}`,
   })),
   end,
 })
 
 /** What a test says of a city. */
 interface Sheet {
-  /** Its chain's readings, or none for a sheet that names no title. */
+  /** Its chain's readings, or none for a sheet that names no territory. */
   chain?: ContentChainReading[]
   /** Its testimonies. */
   testimonies?: ContentTestimony[]
@@ -103,6 +103,7 @@ const city = (id: string, name: string, sheet: Sheet = {}): ContentCity => ({
   reasons: [],
   testimonies: sheet.testimonies ?? [],
   holder: null,
+  person: null,
   chain: sheet.chain ?? null,
   communities: [],
   showInAtlas: false,
@@ -328,23 +329,28 @@ describe('citiesIndex', () => {
       expect(index.sovereigns[0]?.cities).toBe(1)
     })
 
-    it('refuses a chain whose title holds a territory the register lacks, naming the sheet', () => {
+    it('refuses a chain whose step is a territory the register lacks, naming the sheet', () => {
       const lost = city('77', 'Ys', { chain: [reading([99])] })
       expect(() => indexOf([lost])).toThrow(/city sheet 77.*territory 99.*the register lacks/)
     })
 
-    it('refuses a chain whose title carries no territory', () => {
+    it('names the step the register lacks by the name the export gave it', () => {
       const bare = city('78', 'Ys', {
-        chain: [{ titles: [{ name: 'sans terre', wikidata: null }], end: 'sovereign' }],
+        chain: [
+          {
+            territories: [{ territory: 98, name: 'sans terre', wikidata: null, via: null }],
+            end: 'sovereign',
+          },
+        ],
       })
-      expect(() => indexOf([bare])).toThrow(/city sheet 78.*« sans terre »/)
+      expect(() => indexOf([bare])).toThrow(/city sheet 78.*« sans terre ».*territory 98/)
     })
   })
 
   describe('unmanaged errors', () => {
-    it('refuses a chain with no title, which the format never writes', () => {
-      const empty = city('79', 'Ys', { chain: [{ titles: [], end: 'sovereign' }] })
-      expect(() => indexOf([empty])).toThrow('city sheet 79: a chain with no title')
+    it('refuses a chain with no territory, which the format never writes', () => {
+      const empty = city('79', 'Ys', { chain: [{ territories: [], end: 'sovereign' }] })
+      expect(() => indexOf([empty])).toThrow('city sheet 79: a chain with no territory')
     })
 
     it('refuses a page of no line, as the paging does', () => {

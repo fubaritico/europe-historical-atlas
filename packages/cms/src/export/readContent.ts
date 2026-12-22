@@ -7,19 +7,40 @@ import { assertMigrated } from '../migrate/migrateBase'
 import { toRegisteredSource } from './docRecords'
 import { toContent, toSiegeEnginePeriods } from './toContent'
 import { chainRegister } from './toContentChain'
-import { toContentHierarchy } from './toContentLinks'
+import { toContentElements } from './toContentElements'
 import { toContentTerritories } from './toContentTerritory'
 
 import type { DocSource } from './docRecords'
 import type { DocEvent } from './toContent'
 import type { ContentFile } from '@europe-historical-atlas/core/data/contentFormat'
-import type { SanitizedConfig } from 'payload'
+import type { Payload, SanitizedConfig } from 'payload'
+
+/**
+ * What the chains are computed from beside the territories, read once (CMS-779): every « sous l'autorité de » element
+ * and every person, the persons by their French name.
+ * @param payload - the CMS
+ * @returns the records
+ */
+async function readChainRecords(payload: Payload) {
+  const elements = await payload.find({
+    collection: 'authority-elements',
+    depth: 0,
+    pagination: false,
+  })
+  const persons = await payload.find({
+    collection: 'people',
+    locale: 'fr',
+    depth: 0,
+    pagination: false,
+  })
+  return { elements: elements.docs, persons: persons.docs }
+}
 
 /**
  * Read every event and every city at a date out of the base, as the atlas and the Cartographer read them (CMS-223,
  * ATLAS-295): through Payload's Local API with every locale and every relation resolved, and every siege engin's
  * period; turned into the content format — each city sheet first checked by the schema the form and the server check
- * it by, and given its hierarchical chain computed from the titles and the links — and the result checked against
+ * it by, and given its chain of territories computed from the « sous l'autorité de » elements — and the result checked against
  * `core`'s content schema. Shared by the export, which writes it for the atlas, and by the city alerts (CARTO-456),
  * which print it for the Cartographer's verdict without writing anything.
  * Anything wrong throws and names the event — nothing half-read goes on.
@@ -55,10 +76,6 @@ export async function readContent(
     pagination: false,
     sort: 'date.start.year',
   })
-  // The chains' register, read once: every title with its territory, every link (CARTO-435)
-  const titles = await payload.find({ collection: 'titles', depth: 1, pagination: false })
-  const links = await payload.find({ collection: 'hierarchy-links', depth: 0, pagination: false })
-  const register = chainRegister(titles.docs, links.docs)
   // Every territory, for a polity of the map to be tied to one where it has no Wikidata id (CARTO-450)
   const territories = await payload.find({
     collection: 'territories',
@@ -67,6 +84,8 @@ export async function readContent(
     pagination: false,
     sort: 'name',
   })
+  const { elements, persons } = await readChainRecords(payload)
+  const register = chainRegister(territories.docs, elements, persons)
   // Every source, with what its own page says of it — the register of sources of the export (CMS-676).
   const sources = await payload.find({ collection: 'sources', depth: 0, pagination: false })
   const registered = (sources.docs as unknown as DocSource[]).map(toRegisteredSource)
@@ -77,7 +96,7 @@ export async function readContent(
     ),
     territories: toContentTerritories(territories.docs),
     sources: registered,
-    // Every link with the sources that say it — the same links the chains were computed from (CMS-676).
-    hierarchy: toContentHierarchy(register, links.docs, new Set(registered.map(({ id }) => id))),
+    // Every element with the sources that say it — the same elements the chains were computed from (CMS-779).
+    elements: toContentElements(elements, register, new Set(registered.map(({ id }) => id))),
   })
 }

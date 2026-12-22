@@ -47,6 +47,7 @@ const city = (id: string, date: HistoricalDate): ContentCity => ({
     },
   ],
   holder: null,
+  person: null,
   chain: null,
   communities: [],
   showInAtlas: false,
@@ -61,6 +62,18 @@ const EXPORT: ContentFile = {
   events: [],
   cities: [KNIN, SPLIT, LONG],
   territories: [{ id: 7, name: 'Croatie', wikidata: 'Q224' }],
+  elements: [
+    {
+      id: '4',
+      territory: 7,
+      answersTo: 'sovereign',
+      suzerain: null,
+      nature: 'effective',
+      date: at(1100),
+      persons: [],
+      lines: [],
+    },
+  ],
 }
 
 /**
@@ -75,7 +88,7 @@ function serve(content: ContentFile, without: readonly string[] = []) {
     ['/content/register.json', split.register],
     ['/content/sources.json', split.sources],
     ['/content/spans.json', split.spans],
-    ['/content/links.json', split.links],
+    ['/content/elements.json', split.elements],
     ...split.years.map((year): [string, unknown] => [
       `/content/years/${String(year.year)}.json`,
       year,
@@ -119,7 +132,7 @@ describe('yearContentSource', () => {
       await expect(createFetchYearContentSource('/content/').load(1100)).resolves.toEqual({
         cities: [KNIN],
         territories: EXPORT.territories,
-        hierarchy: { titles: [], links: [] },
+        elements: EXPORT.elements,
       })
     })
   })
@@ -147,8 +160,8 @@ describe('yearContentSource', () => {
   })
 
   describe('managed errors', () => {
-    it('refuses a missing links.json as a transport failure of the content', async () => {
-      serve(EXPORT, ['/content/links.json'])
+    it('refuses a missing elements.json as a transport failure of the content', async () => {
+      serve(EXPORT, ['/content/elements.json'])
       expect(await failure(1100)).toEqual(['content', 'transport'])
     })
 
@@ -161,6 +174,11 @@ describe('yearContentSource', () => {
     it('refuses a year the register lists whose file is missing', async () => {
       serve(EXPORT, ['/content/years/1100.json'])
       expect(await failure(1100)).toEqual(['content', 'transport'])
+    })
+
+    it('refuses elements naming a territory the register lacks', async () => {
+      serve({ ...EXPORT, territories: [] })
+      expect(await failure(1100)).toEqual(['content', 'schema'])
     })
 
     it('refuses a year whose sheet names a source the sources lack', async () => {
