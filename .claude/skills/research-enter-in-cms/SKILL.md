@@ -35,8 +35,9 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - Options in words, never `--flags` (`payload run` swallows them): `rythme=<n>` (operations a second, 20 by default),
   `resultat=<path>` (by default `<file>.resultat.json`). A command whose first word is not `essai` or `ecrire` is refused.
 - **The entry of a research is one file the scripts write** (REPO-783): `build_saisie.py <year> <zone>` writes
-  `resultats/saisie-cms.json` — the « sous l'autorité de » elements of the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice the zone's chains pass through, **from the
-  sovereign down** (the CMS refuses a period whose suzerain has no period covering its start), each with its lines of
+  `resultats/saisie-cms.json` — the « sous l'autorité de » elements the zone's chains pass through, taken from the list of
+  the territories already researched for the year, which the research lots share so as never to research the same
+  territory twice, **from the sovereign down** (the CMS refuses a period whose suzerain has no period covering its start), each with its lines of
   source; then every sheet « sous l'autorité de » its territory, the person in bonus — and `saisie-cms.md`'s part says
   what is confirmed, created, or another reading beside the base's. `essai`, then `ecrire`, then `verify_batch.py`.
 - **After every `ecrire` that writes periods, `python3 -I .claude/skills/research-enter-in-cms/scripts/chain_check.py --since
@@ -209,8 +210,8 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   the nearest country, and the map hatches it.
 - **A place found is never dropped for want of proof** (the dev, 2026-12-06: _« s'il y a un détenteur et qu'il y a un
   lieu, ça ne sort pas de nulle part »_): **a holder read at the date is also the witness that the place existed then**
-  (`existed`, the same line); **a holder with no title in the base makes the title be created** (its territory, its
-  person, its line), never the place set aside. A builder that cannot enter a place **stops and names it with its
+  (`existed`, the same line); **a territory the base lacks, or that has no « sous l'autorité de » element at the year,
+  makes it be created** (the territory, its element, its line; the person in bonus), never the place set aside. A builder that cannot enter a place **stops and names it with its
   reason** — never a silent drop.
 - **No sheet without a line** (the coder's remark, 2026-11-14, taken by the historian): a sheet with no line asserts the
   place at the date with no source — so the climb above always brings its line. A place is left out only when a source

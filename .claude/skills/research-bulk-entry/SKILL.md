@@ -1,6 +1,6 @@
 ---
 name: research-bulk-entry
-description: The historian's large entry — hundreds or thousands of places of one year and one region put in the CMS by agents, in ten fixed steps (candidates, place data, reading and register, dated extracts, sorting by index, entry files, entry by agents, script check, clean-up), on a disk that is lent and must stay tidy. Use whenever a whole region, a pool or a list of more than ~50 places is to be entered for a year (« plus de villes », « tous les villages », « saisis la région », « vivier », « lots », « agents de saisie »), and before any wave of agents.
+description: The historian's large entry — hundreds or thousands of places of one year and one region put in the CMS in ten fixed steps (candidates, place data, reading and register, dated extracts, sorting by index — agents —, entry files, one `cms:batch` run, script check, clean-up), on a disk that is lent and must stay tidy. Use whenever a whole region, a pool or a list of more than ~50 places is to be entered for a year (« plus de villes », « tous les villages », « saisis la région », « vivier », « lots », « agents de saisie »), and before any wave of agents.
 when_to_use: For one place or one deep question, use /research-find-sources then /research-enter-in-cms instead. This skill wraps them at scale.
 metadata:
   author: europe-map
@@ -25,7 +25,7 @@ The rules of entry are `/research-enter-in-cms`'s and the rules of reading `/res
 
 ## The holder is read in books first — before step 1 (the dev, 2026-11-23)
 
-**What I know is the first layer of verification** (`<year>/evidents.md`, `/research-find-sources` step 4 bis — the dev,
+**What I know is the first layer of verification** (`<year>/evidents.md`, `/research-find-sources` step 4 — the dev,
 2026-12-09); **Wikipedia only the second, the priming of a research — never a point of validation** (the dev, 2026-11-23).
 
 The ten steps below prove one thing only: **that a place existed at the year**, by its page's sentence. **They never
@@ -84,7 +84,7 @@ Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Py
 | 6   | **Entry files**: the quotation is the exact rendered sentence, found by script (exact, else difflib ≥ 0.85 and carrying the year); the weak ones I judge myself                                                                | `wave*/enter-*.json`, `weak.json` | `mkv.py`                  |
 | 7   | **Entry**: the entry files merged by script into one `cms:batch` file; `pnpm cms:batch essai`, read, then `ecrire` — one run, no agent (the MCP is removed, 2026-11-28)                                                                                                                                 | the base, `<file>.resultat.json`  | `/research-enter-in-cms`, « The channel » |
 | 8   | **Check**: the base against the files (quotation, title, line, name, region); fix by `update`; `pnpm cities:alerts --map <year>`; one message to the coder (ids, form, counts)                                                 | `bad.json` empty                  | `verifyv.py`, `fixcut.py` |
-| 9   | **Archive and tear down** (`/research-find-sources`, steps 23–25 and « The archive »): the works read, **indexed in the oracle** (step 24, checked by `region_gate.py`), and the run's lists, verdicts and results are filed on the external disk (`/Volumes/Acer/atlas-historien/`, the works at its root, the run under `workspaces/find-sources/<year>/<zone>/`); **then the run's `travail/` is emptied** — `rend/`, every downloaded copy, the lot folder — the list and its size shown, the deletion asked of the dev each time. Wikipedia pages are not archived | `travail/` empty, nothing on the Mac, every book in the index | `inventory.py`, `region_gate.py`            |
+| 9   | **Archive and tear down** (`/research-find-sources`, steps 16–18 and « The archive »): the works read, **indexed in the oracle** (step 17, checked by `region_gate.py`), and the run's lists, verdicts and results are filed on the external disk (`/Volumes/Acer/atlas-historien/`, the works at its root, the run under `workspaces/find-sources/<year>/<zone>/`); **then the run's `travail/` is emptied** — `rend/`, every downloaded copy, the lot folder — the list and its size shown, the deletion asked of the dev each time. Wikipedia pages are not archived | `travail/` empty, nothing on the Mac, every book in the index | `inventory.py`, `region_gate.py`            |
 
 **The candidates of a new century include its foundations** (the dev, 2026-12-03: _« à partir du XIVe siècle, il y a plus de
 villes dans le nord de l'Europe, en Russie »_). A zone that takes its candidates from the sheets of the century before
@@ -158,6 +158,3 @@ quotation is fixed by an `update` in a second file, after step 8.
 | 8    | `rattrapage.py <year> <zone>` | the zone's losses → `travail/rattrapage/rattrapage-<zone>-<year>.json`, one `cms:batch` file: each place's sheet « sous l'autorité de » its district's territory (found or created; the person in bonus when the base knows it), else the territory of its zone of influence, « source requise »; run it after `saisie-cms.json` (the CMS refuses a sheet whose territory has no period at its year); **exit 1 on a place it cannot build**, named |
 | any  | `influence.py measure <year>` (module: `influence.deduce`) | the base (read-only) → the year's agreement table and its two distances, country and n-1, on the territories' chains (`files/plans/evidence-system.md` § 2, principle 12); tests: `influence.test.py`, `rattrapage.test.py` |
 | 9    | `inventory.py`                                                        | every `travail/` of the archive and anything of mine left on the Mac → `atlas-historien/a-nettoyer.md` and the journal, measured; shown to the dev before he grants the deletion |
-
-Tried on 18/11 against the run they came from (the German lot of 1100, deleted with the rest of the old research
-material on 2026-11-23).

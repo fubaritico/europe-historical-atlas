@@ -126,7 +126,7 @@ de l'oracle assouplie, `vider-tmp` ; dans `build_saisie.py`, la fiche de l'anné
 ## S'en servir
 
 ```sh
-S=.claude/skills/bulk-entry/scripts
+S=.claude/skills/research-bulk-entry/scripts
 python3 -I $S/chasse.py essai 500 gaule G2-burgondes     # un tour sans modèle : ce qui serait cherché et lu
 python3 -I $S/chasse.py lancer 500 gaule G2-burgondes    # la passe (--tours 10, --mode feodal|territoire)
 python3 -I $S/chasse.py etat 500 gaule G2-burgondes      # où elle en est

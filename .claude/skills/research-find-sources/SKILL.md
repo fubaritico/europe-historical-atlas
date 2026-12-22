@@ -38,7 +38,7 @@ a research. The oracle is kept up by whoever runs the research (`node oracle/src
 
 **Architecture:** `Historian (Main)` ➔ `chasse.py`, one process per lot (a Python loop: strategist ⇄ oracle ⇄ reader ⇄ judge, round after round) ➔ `Historian (CMS Entry)`. Agents only for what a script cannot do: `book-reader` fetches and files a queued book; the historian reads BnF / JSTOR / Gallica in the dev's Chrome.
 
-_(2026-12-15: the research loop is Python, `chasse.py`, no longer a team of agents messaging each other: the agents stopped when their turns ran out, and their chains stopped with them. 2–3 lots at once at most, one process each. Never a lead of leads: no agent spawns agents. Never draw borders during research.)_
+2–3 lots at once at most, one process each — agents stop when their turns run out, and a chain with them. No agent spawns agents. No border is drawn during a research.
 
 ## Never (Non-Negotiable Rules)
 

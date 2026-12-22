@@ -15,15 +15,10 @@ Done in `/jira`, step 6). Push only when he asks.
 
 1. Run `git status` to see changed files
 2. Run `git diff --staged` and `git diff` to analyze all changes
-3. Identify the scope based on changed files:
-   - `packages/atlas/src/{scene,camera,controls,picking,ui}` → that folder's name; `atlas` across several
-   - `packages/core/src/data` → `data`; `packages/core/src/editor` → `editor`; the rest of core → `core`
-   - `packages/cartographer/**` → `cartographer`
-   - `packages/cms/**` → `cms`
-   - `packages/atlas/public/years/**` → `data`
-   - `packages/eslint-plugin-eha/**` → `lint`
-   - `files/plans/**` → `plans`
-   - root config, CI, `.claude/` → `repo`
+3. Identify the scope (one of `carto|atlas|cms|core|repo`, below) from the changed files:
+   - `packages/atlas/**`, `packages/ui/**`, `packages/site/**`, `packages/storybook/**` → `atlas`
+   - `packages/core/**` → `core`; `packages/cartographer/**` → `carto`; `packages/cms/**` → `cms`
+   - root config, CI, `.claude/`, `files/plans/**`, `packages/eslint-plugin-eha/**` → `repo`
    - Multiple areas → use the most impacted scope
 4. Generate a conventional commit message
 5. Show the message and the files, then commit (staged by name); the hash goes in the ticket's comment
