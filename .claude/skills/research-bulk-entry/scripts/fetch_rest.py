@@ -1,6 +1,13 @@
 """Lot V: the rendered page through the Wikimedia REST API (page/html), turned into text (paragraphs and list items,
 headings as '== x ==', footnote marks dropped) -> rend/<q>.json, same format as fetch.py. Resumes.
 Usage: python3 -I fetch_rest.py <lot folder> <list.json> [--test outdir]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 G = os.path.abspath(sys.argv[1])  # the lot folder
@@ -12,7 +19,7 @@ def say(message):
     import datetime
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 only = set(json.load(open(sys.argv[2])))
 cand = [c for c in json.load(open(G + '/cand.json')) if c['q'] in only]

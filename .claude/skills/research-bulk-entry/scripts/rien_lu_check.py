@@ -11,6 +11,13 @@ does not answer>}. Prints every town with the works still unopened. Exit 0 when 
 oracle does not answer (the research stops: the dev's rule of 2026-12-10, no degraded mode).
 Run after the reports, before build_saisie.py; a town refused goes back to its researcher with the list.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, NODE_BIN  # noqa: E402
+
 import glob
 import json
 import os
@@ -19,8 +26,8 @@ import re
 import subprocess
 import sys
 
-ORACLE = "/Volumes/Acer/atlas-historien/oracle/src/cli.ts"
-NODE = os.path.expanduser("~/.nvm/versions/node/v24.24.0/bin/node")
+ORACLE = f"{ARCHIVE}/oracle/src/cli.ts"
+NODE = os.path.join(NODE_BIN, "node")
 WORK_LINE = re.compile(r"^\d+\.\s+(\S+)\s*$")
 
 
@@ -93,7 +100,7 @@ def main() -> int:
         int: 0 nothing left unopened, 1 towns refused, 2 the oracle does not answer.
     """
     year, zone = int(sys.argv[1]), sys.argv[2]
-    reports = sorted(glob.glob("/Volumes/Acer/atlas-historien/workspaces/find-sources/%d/%s/travail/reports/*.json" % (year, zone)),
+    reports = sorted(glob.glob(f"{ARCHIVE}/workspaces/find-sources/%d/%s/travail/reports/*.json" % (year, zone)),
                      key=lambda p: pathlib.Path(p).stat().st_mtime)
     refused = 0
     for path, town in latest_towns(reports):

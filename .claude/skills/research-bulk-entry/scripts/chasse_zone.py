@@ -31,6 +31,13 @@ Writes <zone>/travail/chasse-zone/: etat.json, logs/<lot>.log, controle.md, cout
 Exit 0: every lot finished and coherent. 1: lots stopped, or incoherences left (each said). 2: the oracle does not
 answer. 3: the model does not answer (the lots running are let finish, no new one is launched). 4: another run holds the lock.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import collections
 import datetime
 import glob
@@ -45,7 +52,6 @@ import sys
 import time
 import unicodedata
 
-ARCHIVE = "/Volumes/Acer/atlas-historien"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import releve  # noqa: E402

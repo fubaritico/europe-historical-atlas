@@ -10,6 +10,13 @@ finished: exit 1, each case listed.
 
 usage: python3 -I year_check.py <year> [--db <a copy of the base>]
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import os
 import sqlite3
 import sys
@@ -17,7 +24,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'research-bulk-entry', 'scripts'))
 import base_periodes  # noqa: E402
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+DB = CMS_DB
 NEVER_SOVEREIGN = ('royaume de Germanie', "Royaume d'Italie")
 
 

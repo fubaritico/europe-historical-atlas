@@ -15,13 +15,20 @@ given in `--equivalents` (a TSV, two QIDs a line); nothing is equivalent by defa
 A sheet with no QID, or whose territory has none, cannot be checked: it is counted as `unchecked`, never passed silently as sound.
 Reads the base read-only; writes nothing. Pure functions on an operations list (the `cms:batch` file) and a sqlite connection.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import argparse
 import json
 import sqlite3
 import sys
 from typing import Dict, FrozenSet, List, Optional, Set, Tuple
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+DB = CMS_DB
 
 
 def load_equivalents(path: Optional[str]) -> Set[FrozenSet[str]]:

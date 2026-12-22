@@ -18,6 +18,13 @@ The base is read only; Wikidata is read for the labels a new record needs (cache
 Writes <year>/<zone>/travail/rattrapage/rattrapage-<zone>-<year>.json (the operations) and its bilan; exits 1 when a
 place could not be built.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import ast
 import glob
 import hashlib
@@ -36,7 +43,7 @@ import check_dropped  # noqa: E402
 import influence  # noqa: E402
 import saisie_periodes  # noqa: E402
 
-ROOT = '/Volumes/Acer/atlas-historien'
+ROOT = ARCHIVE
 O = ROOT + '/atlas et livres/livres/'
 OLD_O = ROOT + '/ouvrages/'   # where the books were until 2026-12-13: the reports written before still cite it
 WORKS = ('primary', 'scholarly', 'historian-atlas')

@@ -36,6 +36,13 @@ Usage:
   JUGE_CMD (environment): the command that reads the prompt on stdin, default « claude -p --output-format json
       --max-turns 1 --tools "" --strict-mcp-config --model <modele> » (no tool: a tool call would end the turn unanswered).
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import os
 import re
@@ -595,7 +602,7 @@ def model_cwd():
     """
     d = os.environ.get("MODELE_CWD")
     if not d:
-        d = "/Volumes/Acer/atlas-historien/workspaces/bulk-entry/modele" if os.path.isdir("/Volumes/Acer/atlas-historien") else os.path.join(tempfile.gettempdir(), "atlas-modele")
+        d = f"{ARCHIVE}/workspaces/bulk-entry/modele" if os.path.isdir(ARCHIVE) else os.path.join(tempfile.gettempdir(), "atlas-modele")
     os.makedirs(d, exist_ok=True)
     return d
 

@@ -1,0 +1,36 @@
+# Ruff for the skills' Python scripts (REPO-787, files/plans/skills-quality/system.md § 2.3). Run through `uvx`
+# at the version the `skills:ruff` script of package.json pins — no Python package of the repository's own.
+# Everything found is treated (the dev, 2026-12-22): no baseline, no list of files let through; a rule turned off is
+# turned off for the whole code, its reason beside it.
+
+# The Mac's Python (rules/known-issues/tooling.md): `X | None` in an executed annotation fails there.
+target-version = "py39"
+line-length = 120
+include = [".claude/skills/**/*.py"]
+extend-exclude = [".claude/worktrees"]
+
+[lint]
+select = [
+  "E", "W",  # pycodestyle
+  "F",       # pyflakes: undefined names, unused imports, a variable read before it is assigned
+  "I",       # import order
+  "B",       # bugbear: a loop variable captured by a closure, zip without strict…
+  "BLE",     # a bare « except Exception » that hides the error
+  "S",       # bandit's security rules
+  "PL",      # pylint
+  "RET", "SIM",
+  "UP",      # the syntax of the target version
+  "FA",      # `from __future__ import annotations` where a 3.10 annotation is written (FA102)
+]
+ignore = [
+  "T20",     # print: the scripts speak to the historian on their standard output, by design
+]
+# "PTH" (pathlib rather than os.path) is not selected (the dev, 2026-12-22): os.path does the same thing, and its
+# 1 800 rewrites would turn strings into Path objects in scripts that join paths as text — a risk for no gain.
+
+[lint.per-file-ignores]
+# Tests assert with `assert`, and build throwaway paths and values by hand.
+"**/*.test.py" = ["S101", "S108", "PLR2004"]
+
+[format]
+quote-style = "single"

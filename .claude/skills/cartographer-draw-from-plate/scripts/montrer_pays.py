@@ -10,6 +10,13 @@ each step (n countries drawn so far) and montrer-final.png. The frame is read fr
 v linear in Mercator y (packages/core/src/geo/mercator.ts). --crop keeps the same projection and shows only that box.
 numpy and pillow.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import REPO  # noqa: E402
+
 import argparse
 import json
 import math
@@ -18,7 +25,7 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
-HEIGHTMAPS = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/atlas/public/heightmaps'
+HEIGHTMAPS = f'{REPO}/packages/atlas/public/heightmaps'
 DEM = 'europe-dem-z6-1920'
 COLOURS = [(220, 40, 40), (40, 90, 220), (240, 170, 20), (30, 160, 80), (150, 60, 190), (20, 170, 190), (230, 90, 150), (110, 110, 110)]
 

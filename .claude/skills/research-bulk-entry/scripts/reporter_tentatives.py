@@ -12,6 +12,13 @@ rewrite of 2026-12-10 15:37: those agents wrote the register themselves, in anot
   python3 -I reporter_tentatives.py <year> <zone>            -> prints what it would record
   python3 -I reporter_tentatives.py <year> <zone> --write    -> records it (research_log.py attempt, journal included)
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import collections
 import glob
 import json
@@ -19,7 +26,6 @@ import os
 import subprocess
 import sys
 
-ARCHIVE = '/Volumes/Acer/atlas-historien'
 REGISTER = ARCHIVE + '/workspaces/bulk-entry/registre/attempts.jsonl'
 WORKSPACE = ARCHIVE + '/workspaces/find-sources'   # the researches, <year>/<zone>/, since 2026-12-13
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'research_log.py')  # runs on import: called, never imported

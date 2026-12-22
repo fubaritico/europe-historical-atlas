@@ -81,8 +81,8 @@ def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964", nature="
 
 def run(tmp, base=None):
     # Always a small base of the test's own, never the CMS's real one (Copilot, PR #12).
-    env = dict(os.environ, ATLAS_ARCHIVE=tmp, ATLAS_JOURNAL=os.path.join(tmp, "journal.log"), ATLAS_WHO="test",
-               ATLAS_CMS_DB=base or small_base(tmp))
+    env = dict(os.environ, ATLAS_HISTORIEN=tmp, ATLAS_JOURNAL=os.path.join(tmp, "journal.log"), ATLAS_WHO="test",
+               CMS_DB=base or small_base(tmp))
     return subprocess.run([sys.executable, "-I", os.path.join(HERE, "build_saisie.py"), "1400", "z"], env=env,
                           capture_output=True, text=True)
 

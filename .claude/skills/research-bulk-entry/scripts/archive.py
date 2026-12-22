@@ -23,6 +23,13 @@ close — writes recherches/essais.md from the archive's attempts (their region 
         from the research's start in the archive's journal;
         says the files of the zone, those left empty, and what travail/ still holds (to tidy, then delete: /research-find-sources, step 18).
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, NODE_BIN  # noqa: E402
+
 import datetime
 import json
 import os
@@ -32,8 +39,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-# the disk the dev lends; ARCHIVE_HISTORIEN points elsewhere only to try the script on a copy
-ARCHIVE = pathlib.Path(os.environ.get('ARCHIVE_HISTORIEN', '/Volumes/Acer/atlas-historien'))
+# the disk the dev lends; ATLAS_HISTORIEN (read in places.py) points elsewhere only to try the script on a copy
+ARCHIVE = pathlib.Path(ARCHIVE)
 JOURNAL = ARCHIVE / 'workspaces/bulk-entry/research-log' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))
 TODAY = datetime.date.today().strftime('%d/%m/%Y')
 
@@ -47,8 +54,8 @@ def say(message):
 
 
 
-ORACLE = pathlib.Path('/Volumes/Acer/atlas-historien/oracle')
-NODE = pathlib.Path.home() / '.nvm/versions/node/v24.24.0/bin/node'
+ORACLE = pathlib.Path(f'{ARCHIVE}/oracle')
+NODE = pathlib.Path(NODE_BIN) / 'node'
 
 
 def already_filed(query):

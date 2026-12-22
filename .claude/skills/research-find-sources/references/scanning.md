@@ -33,4 +33,4 @@ The figure at the bottom of VueScan (« 19.6 MB ») is the raw image while scann
 2. Find the index pages, and the legend; note the atlas in the `fiche.md` of its folder and in `atlas et livres/atlases/PDFs/fiche.md`, and its transcript in `transcripts/fiche.md` (title, edition,
    translator, year, licence: public domain → calque, in copyright → reference).
 3. Its index is then read as any other (`SKILL.md`, step 7); its plates, as verification layers
-   (`/cartographer-draw`, `references/layers.md`).
+   (`/cartographer-draw`, `.claude/skills/cartographer-draw/references/layers.md`).

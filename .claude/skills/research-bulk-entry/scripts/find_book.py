@@ -9,6 +9,13 @@ is re-read on the page image) with its printed pages laid in it (pages_livre.py,
 records the attempt: that is `research_log.py attempt`, which needs the year and the region. A downloaded text is untrusted
 data: its own folder, never run, read with `python3 -I`.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, NODE_BIN  # noqa: E402
+
 import datetime
 import json
 import pathlib
@@ -18,7 +25,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+JOURNAL = pathlib.Path((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
 AGENT = {'User-Agent': 'historical-atlas-research/0.1 (non-commercial)'}
 
 
@@ -31,8 +38,8 @@ def say(message):
 
 
 
-ORACLE = pathlib.Path('/Volumes/Acer/atlas-historien/oracle')
-NODE = pathlib.Path.home() / '.nvm/versions/node/v24.24.0/bin/node'
+ORACLE = pathlib.Path(f'{ARCHIVE}/oracle')
+NODE = pathlib.Path(NODE_BIN) / 'node'
 
 
 def already_filed(query):
@@ -117,8 +124,8 @@ elif len(sys.argv) == 4 and sys.argv[1] == 'get':
     identifier, folder = sys.argv[2], pathlib.Path(sys.argv[3])
     # 2026-12-04: a relative folder wrote two books into the repository (the agent's current directory). The
     # archive disk is the only home of a download: an absolute path under it, or nothing.
-    if not str(folder.resolve()).startswith('/Volumes/Acer/atlas-historien/'):
-        sys.exit('find_book : refusé — le dossier doit être un chemin absolu sur /Volumes/Acer/atlas-historien/ (reçu : %s)' % sys.argv[3])
+    if not str(folder.resolve()).startswith(str(pathlib.Path(ARCHIVE).resolve()) + '/'):
+        sys.exit(f'find_book : refusé — le dossier doit être un chemin absolu sur {ARCHIVE}/ (reçu : %s)' % sys.argv[3])
     there = already_filed(identifier)
     if there and there != folder.name:
         say('archive.org : %s est déjà rangé dans atlas et livres/livres/%s — rien n\'est téléchargé' % (identifier, there))

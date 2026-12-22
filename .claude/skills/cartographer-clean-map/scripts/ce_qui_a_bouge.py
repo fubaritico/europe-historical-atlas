@@ -1,7 +1,14 @@
 """What of HIS map changed (the dev, 2026-12-09: « il faut ajouter, pas modifier »): per polity of <before>, the land it
 lost in <after> and its points no longer there (by coordinates). usage: py ce_qui_a_bouge.py <before> <after>"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import REPO  # noqa: E402
+
 import sys, json, math
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose
 b, a = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/')
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0

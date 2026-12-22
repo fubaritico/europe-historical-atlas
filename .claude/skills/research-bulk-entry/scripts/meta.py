@@ -7,9 +7,16 @@ It comes only from <lot>/holders.json, written from the region's note once its b
 "holderTitle" stops the run.)
 When that file exists the region is named (third argument) and region_gate.py must open it; a place absent from the
 file is entered without a holder. Usage: python3 -I meta.py <lot folder> <year> [<zone>]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, NODE_BIN, REPO  # noqa: E402
+
 import json, os, sys, subprocess, time, urllib.parse, urllib.request, collections, sqlite3
-ROOT = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map'
-NODE = '/Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin'
+ROOT = REPO
+NODE = NODE_BIN
 G = os.path.abspath(sys.argv[1])  # the lot folder
 YEAR = sys.argv[2]  # the map's year
 def say(message):
@@ -17,7 +24,7 @@ def say(message):
     import datetime
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 HERE = os.path.dirname(os.path.abspath(__file__))
 cand = json.load(open(G + '/cand.json'))

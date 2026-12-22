@@ -18,14 +18,21 @@ its own colour — blue, orange, green… — the historian's own lines plain; t
 says it in the journal, so nothing is tried without being shown. A script of this skill that reads or fetches copies
 `say` (python3 -I cannot import a neighbour) and calls it before and after each source.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import datetime
 import json
 import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
+JOURNAL = pathlib.Path((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+ATTEMPTS = pathlib.Path(f'{ARCHIVE}/workspaces/bulk-entry/registre/attempts.jsonl')
 WORDS = {'found': 'TROUVÉ', 'nothing': 'RIEN', 'refused': 'REFUSÉ', 'not available': 'INACCESSIBLE',
          'not relevant': 'HORS SUJET'}
 NEEDED = ('year', 'region', 'kind', 'where', 'words', 'result')

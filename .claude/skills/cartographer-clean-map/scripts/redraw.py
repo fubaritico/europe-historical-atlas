@@ -12,8 +12,15 @@ The plan is a list of groups, applied in order (a later group never takes back w
       rest going to the uncapped seeds of the piece. A piece with no seed is left as it is.
   {"band": {"polity", "km"}, "box", "note"}   the land within km of the sea, inside the box (a coast read, « la côte »).
 usage: py redraw.py <map> <before map> <rivers.json> <plan.json> [--write]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import REPO  # noqa: E402
+
 import sys, json, math
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose
 import shapely
 from shapely.geometry import shape, Point, box, LineString, MultiPoint, Polygon

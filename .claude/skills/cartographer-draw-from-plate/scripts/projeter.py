@@ -14,6 +14,13 @@ itself deletes them, and `manifest.json` says what stays and what went; when it 
 spec.json: see projeter.iberie-1400.json next to this file. Reads packages/cms/cms.db read-only; writes under spec['out'], and,
 with « confrontation », the sovereign expected for each place in spec['souverain_attendu'] (the research's resultats/).
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import os
 import shutil
@@ -40,7 +47,7 @@ import temoins as TM  # noqa: E402
 import verifier_calage as V  # noqa: E402
 
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
-PY = '/Volumes/Acer/atlas-historien/outils/py'     # the disk's launcher: it puts outils/python (numpy, pillow, shapely…) on the path
+PY = f'{ARCHIVE}/outils/py'     # the disk's launcher: it puts outils/python (numpy, pillow, shapely…) on the path
 
 
 def run(script: str, *args: str) -> None:

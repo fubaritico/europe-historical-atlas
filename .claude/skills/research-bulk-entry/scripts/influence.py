@@ -8,6 +8,13 @@ which the nearest read place agrees at least 9 times in 10.
 
 Used as a module by rattrapage.py and the zone preparers: `read_places`, `thresholds`, `deduce`.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import json
 import math
 import os
@@ -17,7 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base_periodes  # noqa: E402
 
-DB = 'file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro'
+DB = f'file:{CMS_DB}?mode=ro'
 BANDS = (5, 10, 15, 20, 30, 50)
 AGREEMENT = 0.9
 # Two read places of different countries whose distances differ by less than this share are a border case: hatched

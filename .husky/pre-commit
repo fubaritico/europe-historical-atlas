@@ -7,4 +7,10 @@ pnpm run type-check
 pnpm exec turbo test --concurrency=1
 # Claude's own hooks and status line (2026-11-11, review ARCH-002): a guard that lets writes through stays green
 # otherwise. Named folders, never a recursive glob: .claude/worktrees/ holds whole copies of the repository.
-node --test '.claude/*.test.mjs' '.claude/hooks/*.test.mjs'
+node --test '.claude/*.test.mjs' '.claude/hooks/*.test.mjs' 'scripts/skills/*.test.mjs'
+# The skills' check (REPO-787), when a staged file is a skill's or the check's own: the structure and the scripts'
+# tests. `skills:ruff` joins it once the skills' code passes it (files/plans/skills-quality/system.md, step 4).
+if git diff --cached --name-only | grep -qE '^(\.claude/skills/|scripts/skills/|ruff\.toml$)'; then
+  pnpm -s skills:structure
+  pnpm -s skills:test
+fi

@@ -4,6 +4,13 @@ the polity drawn under it, smoothed by --km (3), goes to the holder's polity —
 (else it would be an enclave: listed, left), or when the holder has no shape yet (its first ground). On a copy;
 /cartographer-clean-map's partition welds after. usage: py city_cells.py <map folder> <w,s,e,n> <cities.json> [--km 3] [--cap-km 45] [--year 1200]
 cities.json: [{"name", "x", "y", "to": <registry polity id>}]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import json, sys, math, sqlite3
 from shapely.geometry import Polygon, Point, MultiPoint, box
 from shapely.ops import unary_union
@@ -27,7 +34,7 @@ KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 3
 YEAR = int(sys.argv[sys.argv.index('--year') + 1]) if '--year' in sys.argv else 1200
 CAP = float(sys.argv[sys.argv.index('--cap-km') + 1]) if '--cap-km' in sys.argv else 45   # where the sheets are few, a cell runs far
 lat = (bx[1] + bx[3]) / 2; d = KM / (111.32 * math.cos(math.radians(lat)))
-db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
+db = sqlite3.connect(f'file:{CMS_DB}?mode=ro', uri=True)
 pts = [Point(x, y) for x, y in db.execute("""select json_extract(p.location,'$.coordinates[0]'), json_extract(p.location,'$.coordinates[1]')
   from place_periods pp join places p on p.id = pp.place_id where pp.deleted_at is null and p.deleted_at is null
   and pp.date_start_year <= ? and coalesce(pp.date_end_year, pp.date_start_year) >= ?""", (YEAR, YEAR))

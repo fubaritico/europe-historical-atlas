@@ -8,6 +8,13 @@ the Chrome extension, and his logins to the BnF, JSTOR and Gallica (one page eac
 
   python3 -I preflight.py
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB, NODE_BIN, REPO  # noqa: E402
+
 import datetime
 import json
 import os
@@ -19,10 +26,10 @@ import subprocess
 import sys
 import urllib.request
 
-REPO = pathlib.Path('/Users/stephanecottereau/Desktop/WebstormProjects/europe-map')
-ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
+REPO = pathlib.Path(REPO)
+ARCHIVE = pathlib.Path(ARCHIVE)
 JOURNAL = ARCHIVE / 'workspaces/bulk-entry/research-log' / ('%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat()))
-NODE = pathlib.Path('/Users/stephanecottereau/.nvm/versions/node/v24.24.0/bin')
+NODE = pathlib.Path(NODE_BIN)
 UA = {'User-Agent': 'europe-historical-atlas research (historian preflight)'}
 failures = []
 
@@ -106,7 +113,7 @@ for name, url in (('archive.org (recherche)', 'https://archive.org/advancedsearc
           'HTTP %s %s' % (status, reason))
 
 # The base and what writes and exports it.
-db = REPO / 'packages/cms/cms.db'
+db = pathlib.Path(CMS_DB)
 try:
     sheets = sqlite3.connect('file:%s?mode=ro' % db, uri=True).execute('select count(*) from place_periods').fetchone()[0]
     check('la base du CMS se lit', True, '', '%d fiches' % sheets)
@@ -127,7 +134,7 @@ check('le Mac ne s\'endormira pas', awake, 'pour la nuit : lancer « caffeinate 
 
 # The base, through the channel the entry uses (the MCP is removed, 2026-11-28): one `find` run as an `essai`, on a
 # private copy, its file and its result on the archive disk.
-probe = '/Volumes/Acer/atlas-historien/outils/cms-batch-probe.json'
+probe = f'{ARCHIVE}/outils/cms-batch-probe.json'
 try:
     with open(probe, 'w') as fh:
         fh.write('{"operations": [{"op": "find", "collection": "sources", "limit": 1}]}')

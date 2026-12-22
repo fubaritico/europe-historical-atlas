@@ -28,6 +28,13 @@ A period without lines is no fault (the dev, 2026-12-22: a period enters without
 Prints one block per flagged period, in French, then the count by flag. Exit code 0 when nothing is flagged, 1
 otherwise. Reads the base read-only.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import argparse
 import collections
 import csv
@@ -41,8 +48,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import base_periodes  # noqa: E402
 import releve  # noqa: E402
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
-RELUES = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/periodes-relues.tsv'
+DB = CMS_DB
+RELUES = f'{ARCHIVE}/workspaces/enter-in-cms/periodes-relues.tsv'
 
 # Words of a territory's name that say its rank, not its place — dropped before a name is looked for in a quotation.
 GENERIC = set('''

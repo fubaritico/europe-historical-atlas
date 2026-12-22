@@ -5,11 +5,18 @@ still to read said plainly.
 
   python3 -I peuples_md.py <year>
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import csv
 import os
 import sys
 
-ROOT = '/Volumes/Acer/atlas-historien/workspaces/find-sources'
+ROOT = f'{ARCHIVE}/workspaces/find-sources'
 COLS = ('people', 'people_qid', 'kingdom', 'kingdom_qid', 'rive_region', 'royaute', 'roi_500', 'roi_qid', 'capitale',
         'capitale_qid', 'suzerain_effectif', 'de_jure', 'temoins', 'cartes_et_leur_date', 'session')
 

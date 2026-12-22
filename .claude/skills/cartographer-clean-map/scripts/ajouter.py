@@ -10,8 +10,15 @@ his anchors (same coordinates) reuses his index, so the new rings meet his lines
 is a new anchor at the end. Slivers of free land under 5 km2 left between his line and a new ring go to the new ring
 they touch. Pieces under 1 km2 are dropped. Checked after: his anchors and rings equal to <before>, every shape valid.
 usage: py ajouter.py <before> <proposal> <out folder>"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import REPO  # noqa: E402
+
 import sys, json, math, os
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
 from shapely.geometry import Polygon, MultiPolygon
 from shapely.ops import unary_union

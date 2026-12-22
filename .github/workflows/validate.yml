@@ -47,6 +47,20 @@ jobs:
       # 0.6 s locally. The coverage job paid the same on 2026-10-21 and has been green since `--concurrency=1`.
       - run: pnpm exec turbo test --concurrency=1
 
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      # The skills' check (REPO-787, files/plans/skills-quality/system.md): every file a skill names, the frontmatter
+      # Claude Code documents, the Agent Skills spec (`skills-ref` through `uvx`), and every `*.test.py` under Python
+      # 3.9 with `.claude/skills/requirements.txt` (`uv`). `claude plugin validate` runs at the commit only: the CLI
+      # is not installed here. `skills:ruff` joins once the skills' code passes it.
+      - run: node --test 'scripts/skills/*.test.mjs'
+      - run: node scripts/skills/check.mjs
+      - run: node scripts/skills/test.mjs
+
   format:
     runs-on: ubuntu-latest
     steps:

@@ -1,4 +1,11 @@
 """The candidates of a pool not in the base and farther than 1.5 km from any 1100 sheet. -> cand.json"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import json, math, os, re, sqlite3
 import sys
 G = os.path.abspath(sys.argv[1])  # the lot folder
@@ -9,10 +16,10 @@ def say(message):
     import datetime
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 say('candidats : je lis le vivier %s pour %d et j\'écarte ce que la base a déjà' % (os.path.basename(POOL), YEAR))
-db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
+db = sqlite3.connect(f'file:{CMS_DB}?mode=ro', uri=True)
 have = {q for (q,) in db.execute('select wikidata from places where wikidata is not null')}
 pts = []
 for loc, in db.execute('select p.location from places p join place_periods pp on pp.place_id=p.id where pp.date_start_year=' + str(YEAR) + ''):

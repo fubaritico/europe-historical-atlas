@@ -7,6 +7,13 @@ usage: outils/py verifier_disque.py [--root <path>] [--arbo [depth]] [--modele]
   --arbo N   the drive's tree to depth N (3 by default), repeated folders of one pattern folded into one line
   --modele   the model, as a tree
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import os
 import re
@@ -14,7 +21,7 @@ import sys
 import unicodedata
 
 MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modele.json")
-ROOT = "/Volumes/Acer/atlas-historien"
+ROOT = ARCHIVE
 
 
 def is_noise(name):

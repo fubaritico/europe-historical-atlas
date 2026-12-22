@@ -8,6 +8,13 @@ with a rank; the ones deduced are listed. Writes the registry of years/<year> an
 
 usage: py ranks.py <year> [--write]      (without --write: the list only)
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import json
 import os
 import re
@@ -15,7 +22,7 @@ import sqlite3
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-DB = f'file:{ROOT}/packages/cms/cms.db?mode=ro'
+DB = f'file:{CMS_DB}?mode=ro'
 # A name's word → a rank, French and English, the first that matches wins (order: the most specific first)
 BY_NAME = [
     (r'electorate|électorat', 'duchy'), (r'despots', 'despotate'), (r'principalities', 'principality'),
@@ -38,7 +45,7 @@ def main(argv):
     """List, and with --write fill, the ranks of a year's map."""
     year, write = argv[1], '--write' in argv
     paths = [f'{ROOT}/packages/atlas/public/years/{year}/registry.json']
-    detail = f'/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'
+    detail = f'{ARCHIVE}/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'
     if os.path.exists(detail):
         paths.append(detail)
     src = open(paths[0], encoding='utf-8').read()

@@ -12,6 +12,13 @@ of territories is climbed from the territory its sheet is under the authority of
 --polity, CONTRADICTION otherwise. Prints the counts and the
 contradictions in both directions. Reads packages/cms/cms.db read-only; writes nothing. numpy not needed; shapely is.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import argparse
 import json
 import math
@@ -25,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base_periodes  # noqa: E402
 import plan_geo as PG  # noqa: E402
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+DB = CMS_DB
 
 
 def to_km(lon: float, lat: float):

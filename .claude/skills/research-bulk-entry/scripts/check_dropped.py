@@ -10,6 +10,13 @@ loss: the command lists it and exits 1.
 
 Used as a module by rattrapage.py: `missing(year, zones)`.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import ast
 import glob
 import json
@@ -17,8 +24,8 @@ import os
 import sqlite3
 import sys
 
-DB = 'file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro'
-ROOT = '/Volumes/Acer/atlas-historien'
+DB = f'file:{CMS_DB}?mode=ro'
+ROOT = ARCHIVE
 LEGITIMATE = ('not-yet', 'gone')
 
 

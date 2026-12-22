@@ -3,6 +3,13 @@ shore): each listed polity takes the sea next to its coast, up to SEA_KM, each s
 polity of the map (a Voronoi diagram of coast points) — build_communes.py step 5b, for a whole map folder. The bites are
 written as new rings (their points sourced as Natural Earth admin-1, id 7); /cartographer-clean-map's partition welds them after.
 usage: py sea_bite.py <map folder> <w,s,e,n> <polity id,…> [--sea-km 40]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json, sys, math
 from shapely.geometry import Polygon, MultiPoint, box
 from shapely.ops import unary_union
@@ -38,7 +45,7 @@ def computed_source(doc):
     return i
 
 
-NE = '/Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne_10m_admin_1.geojson'
+NE = f'{ARCHIVE}/outils/geodata/naturalearth/ne_10m_admin_1.geojson'
 earth = unary_union([shape(f['geometry']).buffer(0) for f in json.load(open(NE))['features']
                      if f['geometry'] and shape(f['geometry']).intersects(frame)]).buffer(0)
 sea = frame.difference(land).difference(earth)   # the real sea: no polity, and no land (a desert left empty is not sea)

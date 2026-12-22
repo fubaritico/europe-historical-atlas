@@ -9,13 +9,20 @@ one must be in the bin; two creations in one collection must never share an id; 
 its result. Prints one line per defect, then « OK n/n » or « DÉFAUTS k/n ». Exit code 0 when clean, 1 otherwise.
 Reads the base read-only.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import json
 import re
 import sqlite3
 import sys
 from collections import defaultdict
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+DB = CMS_DB
 
 
 def table_of(collection):

@@ -37,6 +37,11 @@
     "oracle:stop": "npm --prefix /Volumes/Acer/atlas-historien/oracle run session:stop",
     "research-log": "python3 -I .claude/skills/research-bulk-entry/scripts/research_log.py follow",
     "research-log:all": "python3 -I .claude/skills/research-bulk-entry/scripts/research_log.py follow all",
+    "------------ SKILLS -------------------": "",
+    "skills:check": "pnpm -s skills:structure && pnpm -s skills:test && pnpm -s skills:ruff",
+    "skills:structure": "claude plugin validate .claude --strict && node scripts/skills/check.mjs",
+    "skills:test": "node scripts/skills/test.mjs",
+    "skills:ruff": "uvx ruff@0.14.10 check && uvx ruff@0.14.10 format --check",
     "------------ MAINTENANCE --------------": "",
     "prepare": "husky"
   },

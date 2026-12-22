@@ -76,7 +76,7 @@ export interface YearPageData {
   readonly after: number | null
   /** The sovereigns, the one with most cities first. */
   readonly sovereigns: readonly PlaceLink[]
-  /** The titles no link places under another. */
+  /** The territories no element places under another. */
   readonly unplaced: readonly PlaceLink[]
   /** The cities without a holder: their page and their number, the page naming them — `null` when there is none. */
   readonly noHolder: Omit<PlaceLink, 'name'> | null
@@ -84,7 +84,7 @@ export interface YearPageData {
   readonly works: readonly WorkLine[]
   /** How many cities have two holders read. */
   readonly contradictions: number
-  /** How many links hold in the year: a title answering to another. */
+  /** How many « sous l'autorité de » elements are in force in the year: a territory answering to another, or to no one. */
   readonly links: number
 }
 
@@ -126,7 +126,7 @@ export interface CitiesPageData {
   readonly year: number
   /** The territory's name — `null` for the cities without a holder. */
   readonly name: string | null
-  /** Whether its head is a title no link places under another. */
+  /** Whether its head is a territory no element places under another. */
   readonly unplaced: boolean
   /** The territories above it, the head first, each with its page. */
   readonly trail: readonly PlaceLink[]
@@ -452,7 +452,7 @@ export function contradictionsPageData(
   }
 }
 
-/** One source line of a link, its source named. */
+/** One source line of a « sous l'autorité de » element, its source named. */
 export interface LinkProof {
   /** Its source's author, or `null`. */
   readonly author: string | null
@@ -466,9 +466,9 @@ export interface LinkProof {
   readonly asWritten: string | null
 }
 
-/** A link of the year, as its line shows it. */
+/** A « sous l'autorité de » element in force in the year, as its line shows it. */
 export interface LinkLine {
-  /** The link's id. */
+  /** The element's id. */
   readonly id: string
   /** The territory that answers. */
   readonly vassal: string
@@ -508,8 +508,8 @@ export interface VassalsPageData {
 }
 
 /**
- * A link of the year as its line, its sources named.
- * @param link - the link
+ * An element in force in the year as its line, its sources named.
+ * @param link - the element
  * @param data - the site's sources
  * @returns the line
  */

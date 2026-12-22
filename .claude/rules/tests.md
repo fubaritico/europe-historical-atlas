@@ -95,8 +95,9 @@ Quality over quantity: each test asserts one meaningful behavior.
   existing file the same day** (the dev's order, 2026-12-10: _« tu fais le rattrapage sur absolument tous les fichiers. C'est
   une règle »_): 16 files, `research-bulk-entry/scripts` and `cartographer-draw-from-plate/scripts`, 141 tests green. A rule that arrives is applied to
   what already exists, at once — never « when the file is next touched ». `research-bulk-entry/scripts/doc_index.py` lists them by the suffix.
-- **Run as a script, through the disk's launcher** (`outils/py <module>.test.py`): the dotted name is not an importable module, so
-  `unittest discover` does not find it — a CI step must glob `**/*.test.py` and run each file. Standard `unittest`, no pytest.
+- **Run as a script, by `pnpm skills:test`** (REPO-787, `scripts/skills/test.mjs`): each tracked `*.test.py`, under Python 3.9
+  with `.claude/skills/requirements.txt` through `uv`, the disk and the base pointed at an empty folder — the same at the commit and in
+  the CI. The dotted name is not an importable module, so `unittest discover` does not find it. Standard `unittest`, no pytest.
 - **Same policy as the rest**: a script or a fix ships with its tests; a guard is proved by breaking it on purpose (mutate the
   code, watch the named tests fall); test names state a fact; a test of a refusal asserts the raised error.
 - **Exempt from the JSDoc rule's Python twin** (Google docstrings on every function): test files, as for the TypeScript ones.

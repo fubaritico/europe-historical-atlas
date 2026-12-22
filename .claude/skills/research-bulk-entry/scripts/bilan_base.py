@@ -47,6 +47,13 @@ the sheets with a weakness. --refaire: write the lots again, except those whose 
 state, travail/chasse/<lot>/etat.json, is kept and so is their lot). --essai: everything under <archive>/TMP/bilan-essai/.
 Exit 0: written. 1: lots already there (without --refaire), or the base unreadable. 2: bad arguments.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import collections
 import csv
 import datetime
@@ -62,8 +69,7 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base_periodes  # noqa: E402
 
-ARCHIVE = "/Volumes/Acer/atlas-historien"
-DB = "/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db"
+DB = CMS_DB
 WORKS = ("primary", "scholarly", "historian-atlas")
 ZONE = "correction"
 # the most fragile first (the plan, § 3): what carries nothing, then what carries the wrong thing, then what needs a second work

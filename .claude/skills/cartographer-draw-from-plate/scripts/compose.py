@@ -34,18 +34,26 @@ The spec:
 A sheet held by a neutral holder (no prince) that falls inside stops --emit until it is researched or accepted.
 A sheet whose holder has `holder` in its label must fall inside; a sheet of any other holder (not neutral) outside.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import json
 import time
 import math
 import os
+import subprocess
 import sys
 
 import shapefile
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, shape
 from shapely.ops import transform, unary_union
 
-GEO = '/Volumes/Acer/atlas-historien/outils/geodata/'
-CMS = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+GEO = f'{ARCHIVE}/outils/geodata/'
+CMS = CMS_DB
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -437,9 +445,12 @@ def main(argv):
     json.dump({'rings': [list(map(list, r)) for r in rings]}, open(os.path.join(folder, 'plan-ring.json'), 'w'))
     json.dump(cities, open(os.path.join(folder, 'cities.json'), 'w'), ensure_ascii=False)
     step('5/6 witnesses checked')
-    os.system(f"/Volumes/Acer/atlas-historien/outils/py {HERE}/preview.py {','.join(map(str, spec['box']))} "
-              f"{folder}/plan.png --map {mp} --min-up 1e12 --lines {folder}/plan-ring.json "
-              f"--cities {folder}/cities.json --px 1800 > /dev/null")
+    # No shell (a path with a space or a sign of the shell broke the line); its exit status is still not read, as before.
+    subprocess.run(  # noqa: PLW1510
+        [f'{ARCHIVE}/outils/py', f'{HERE}/preview.py', ','.join(map(str, spec['box'])), f'{folder}/plan.png',
+         '--map', mp, '--min-up', '1e12', '--lines', f'{folder}/plan-ring.json', '--cities', f'{folder}/cities.json',
+         '--px', '1800'],
+        stdout=subprocess.DEVNULL)
     step('6/6 picture drawn')
     print(f'  picture: {folder}/plan.png')
     if '--emit' in argv:

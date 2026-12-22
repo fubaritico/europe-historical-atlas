@@ -10,6 +10,12 @@ usage: outils/py ajouter_commons.py <Commons link or file name> <start> <end> <z
 Before --cms: tell the other sessions (`/research-enter-in-cms`). A file already in the cartothèque is not downloaded twice.
 """
 
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, REPO  # noqa: E402
+
 import json
 import os
 import re
@@ -21,12 +27,11 @@ import urllib.parse
 import urllib.request
 from typing import Optional
 
-sys.path.insert(0, "/Volumes/Acer/atlas-historien/cartes/cartotheque/_outils")
+sys.path.insert(0, f"{ARCHIVE}/cartes/cartotheque/_outils")
 
-RACINE = "/Volumes/Acer/atlas-historien"
+RACINE = ARCHIVE
 CARTES = os.path.join(RACINE, "cartes")   # holds the cartothèque; the register's paths are relative to it
 OUTILS_PY = os.path.join(RACINE, "outils", "py")
-REPO = "/Users/stephanecottereau/Desktop/WebstormProjects/europe-map"
 API = "https://commons.wikimedia.org/w/api.php"
 UA = {"User-Agent": "europe-historical-atlas research"}
 SESSION = os.environ.get("CARTO_SESSION", "europe-map-f5")

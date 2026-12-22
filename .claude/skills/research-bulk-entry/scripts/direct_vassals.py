@@ -10,6 +10,12 @@ the works of its lines and their pages, and the number of the year's sheets unde
 the territories a sheet of the year is under the authority of that have no period in force. The sheets inside an
 --exclude box are not counted (another team's zone). In French, for a person.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
 import collections
 import os
 import pathlib
@@ -20,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base_periodes  # noqa: E402
 from count_chains import in_boxes  # noqa: E402
 
-DB = pathlib.Path(__file__).resolve().parents[4] / 'packages/cms/cms.db'
+DB = pathlib.Path(CMS_DB)
 
 
 def page(db, year, boxes=()):
