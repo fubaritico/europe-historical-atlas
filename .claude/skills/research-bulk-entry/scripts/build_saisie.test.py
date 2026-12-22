@@ -58,10 +58,10 @@ def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964", nature="
       create table places (id integer primary key, wikidata text, deleted_at text);
       create table place_periods (id integer primary key, place_id integer, holder_title_id integer, holder_name text,
                                   holder_qid text, date_start_year numeric, deleted_at text, under_authority_of_id integer);
-      create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+      create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
         date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-      create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-      create table territory_periods_persons (_parent_id int, person_id int);""")
+      create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+      create table authority_elements_persons (_parent_id int, person_id int);""")
     db.executemany("insert into people values (?, ?, ?)", [(1, "les Habsbourg", None), (2, "Albert IV", None)])
     db.executemany("insert into territories values (?, ?, ?, null)", [(1, "comté de Pazin", None), (2, suzerain, suzerain_qid)])
     db.executemany("insert into titles values (?, ?, ?, ?, ?, ?, 0)", [(1, "Pazin", 1, 1, 1374, None), (2, "Autriche", 2, 2, 1395, None)])
@@ -118,7 +118,7 @@ class Periods(unittest.TestCase):
             self.assertEqual([o["collection"] for o in ops[:1]], ["sources"], "the work of its line, created")
             ops = ops[1:]
             self.assertEqual([(o["collection"], o["data"]["territory"], o["data"]["answersTo"]) for o in ops],
-                             [("territory-periods", 2, "sovereign"), ("territory-periods", 1, "suzerain")])
+                             [("authority-elements", 2, "sovereign"), ("authority-elements", 1, "suzerain")])
             self.assertEqual((ops[1]["data"]["suzerain"], ops[1]["data"]["date"], ops[1]["data"]["persons"]),
                              (2, {"start": {"year": 1374}}, [{"person": 1}]))
             lines = json.load(open(os.path.join(zone, "resultats/saisie-cms-lignes.json"), encoding="utf-8"))
@@ -148,7 +148,7 @@ class Periods(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             ops = json.load(open(os.path.join(zone, "resultats/saisie-cms.json"), encoding="utf-8"))["operations"]
             self.assertEqual(ops[-1], {"op": "update", "collection": "place-periods", "id": 7, "data": {"underAuthorityOf": 1, "holderPerson": 1}})
-            self.assertEqual(len([o for o in ops if o["collection"] == "territory-periods"]), 2)
+            self.assertEqual(len([o for o in ops if o["collection"] == "authority-elements"]), 2)
             saisie = json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))
             self.assertEqual(saisie[0]["underAuthorityOf"], "comté de Pazin")
 
@@ -166,7 +166,7 @@ class Periods(unittest.TestCase):
             with open(os.path.join(zone, "travail/reports/L-chasse.json"), "w", encoding="utf-8") as f:
                 json.dump(report, f)
             base = small_base(tmp, more="""
-              insert into territory_periods values (1, 1, 'suzerain', 2, 'effective', 1374, null, '', '', null),
+              insert into authority_elements values (1, 1, 'suzerain', 2, 'effective', 1374, null, '', '', null),
                 (2, 2, 'sovereign', null, 'effective', 1379, null, '', '', null);
               insert into places values (1, 'Q900', null);
               insert into place_periods values (7, 1, 1, null, null, 1400, null, 1);""")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """La saisie par éléments « sous l'autorité de »: from the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice and a zone's reports, the `pnpm cms:batch` file that enters the chain
-in the CMS — the territories' « sous l'autorité de » elements (`territory-periods`, CMS-775), then every town's sheet under the
+in the CMS — the territories' « sous l'autorité de » elements (`authority-elements`, CMS-775), then every town's sheet under the
 authority of its territory (`place-periods.underAuthorityOf`), the person as a bonus (`holderPerson`) (REPO-783, epic
 CMS-772; the dev, 2026-12-22).
 
@@ -107,7 +107,7 @@ class Base(object):
     def periods(self, territory_id):
         """The base's periods of a territory: [{answersTo, suzerain, nature, start, end}]; [] before the schema's migration."""
         try:
-            rows = self.db.execute("select answers_to, suzerain_id, nature, date_start_year, date_end_year from territory_periods "
+            rows = self.db.execute("select answers_to, suzerain_id, nature, date_start_year, date_end_year from authority_elements "
                                    "where territory_id=? and deleted_at is null", (territory_id,)).fetchall()
         except sqlite3.OperationalError as e:
             # a base not yet migrated (CMS-775) has no periods: said by the empty list; any other fault is raised
@@ -226,7 +226,7 @@ class Entry(object):
         if p.get("otherEnds"):
             remarks.append("autres fins lues : %s" % ", ".join(str(e) for e in p["otherEnds"]))
         ref = self._ref("p-%s-%s-%s-%s" % (_slug(name), _slug(p.get("suzerain") or p["answersTo"]), p["nature"], date["start"]["year"]))
-        self.ops.append({"op": "create", "collection": "territory-periods", "ref": ref, "data": data})
+        self.ops.append({"op": "create", "collection": "authority-elements", "ref": ref, "data": data})
         self.records.append({"kind": "élément", "territory": name, "ref": ref, "action": self._against_base(tid, data),
                              "answersTo": p["answersTo"], "suzerain": p.get("suzerain"), "nature": p["nature"],
                              "start": date["start"]["year"], "end": p.get("end"), "lines": p.get("witnesses") or [],
@@ -315,7 +315,7 @@ class Entry(object):
         Returns:
             dict: {"operations": [...]}, the sources and the territories first, then the periods top down, then the sheets.
         """
-        rank = {"sources": 0, "territories": 1, "territory-periods": 2, "place-periods": 3}
+        rank = {"sources": 0, "territories": 1, "authority-elements": 2, "place-periods": 3}
         return {"operations": sorted(self.ops, key=lambda o: rank[o["collection"]])}
 
 

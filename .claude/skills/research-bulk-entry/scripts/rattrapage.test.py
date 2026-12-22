@@ -23,16 +23,16 @@ create table places (id integer primary key, name text, wikidata text, location 
 create table sources (id integer primary key, title text, url text, deleted_at text);
 create table place_periods (id integer primary key, place_id int, date_start_year int, under_authority_of_id int, deleted_at text);
 create table place_periods_testimonies (_parent_id int, _order int, source_id int, "where" text, quotation text, holder_qid text, by_district int);
-create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
   date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-create table territory_periods_persons (_parent_id int, person_id int);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, person_id int);
 insert into territories values (1, 'royaume de Portugal', 'Q45670', NULL), (2, 'évêché de Porto', 'Q672839', NULL);
 insert into people values (1, 'Jean Ier', 'Q312', NULL);
 insert into places values (1, 'Porto', 'Q36433', '{"type":"Point","coordinates":[-8.61,41.15]}', NULL);
 insert into place_periods values (10, 1, 1400, 2, NULL);
 insert into place_periods_testimonies values (10, 0, 7, 'p. 3', 'Porto relevait de son évêque.', 'Q672839', 0);
-insert into territory_periods values (1, 1, 'sovereign', NULL, 'effective', 1139, NULL, '', '', NULL),
+insert into authority_elements values (1, 1, 'sovereign', NULL, 'effective', 1139, NULL, '', '', NULL),
   (2, 2, 'suzerain', 1, 'effective', 1120, NULL, '', '', NULL);
 """
 

@@ -24,10 +24,10 @@ create table people (id integer primary key, name text, created_at text, deleted
 create table places (id integer primary key, name text, wikidata text, location text, deleted_at text);
 create table place_periods (id integer primary key, place_id int, date_start_year int, holder_name text,
   under_authority_of_id int, holder_person_id int, deleted_at text);
-create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
   date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-create table territory_periods_persons (_parent_id int, _order int, person_id int);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, _order int, person_id int);
 """
 
 
@@ -36,7 +36,7 @@ def base(tmp, extra=""):
     db = sqlite3.connect(path)
     db.executescript(SCHEMA)
     db.executemany("insert into territories values (?,?,NULL,?,NULL)", [(1, "royaume de France", "2026-01-01"), (2, "duché de Bretagne", "2026-01-01")])
-    db.executemany("insert into territory_periods values (?,?,?,?,?,?,NULL,'','',NULL)", [(1, 1, "sovereign", None, "effective", 987),
+    db.executemany("insert into authority_elements values (?,?,?,?,?,?,NULL,'','',NULL)", [(1, 1, "sovereign", None, "effective", 987),
                                                                                          (2, 2, "suzerain", 1, "effective", 1364)])
     db.execute("insert into places values (1, 'Nantes', NULL, NULL, NULL)")
     db.execute("insert into place_periods values (10, 1, 1400, NULL, 2, NULL, NULL)")
@@ -69,7 +69,7 @@ class YearCheck(unittest.TestCase):
         path = base(self.tmp.name, """
           insert into territories values (3, 'royaume de Germanie', NULL, '', NULL), (4, 'comté de Léon', NULL, '', NULL),
             (5, 'Pays de Retz', NULL, '', NULL);
-          insert into territory_periods values (3, 3, 'sovereign', NULL, 'effective', 1300, NULL, '', '', NULL),
+          insert into authority_elements values (3, 3, 'sovereign', NULL, 'effective', 1300, NULL, '', '', NULL),
             (4, 5, 'unknown', NULL, 'effective', 1300, NULL, '', '', NULL);
           insert into place_periods values (11, 1, 1400, NULL, 4, NULL, NULL), (12, 1, 1400, NULL, 5, NULL, NULL);""")
         code, text = run_check(path)
@@ -94,18 +94,18 @@ class Duplicates(unittest.TestCase):
             path = base(tmp, """
               insert into territories values (6, 'duché de Bretagne', NULL, '2026-12-20', NULL), (7, 'duché de Bretagne', NULL, '2026-12-21', NULL);
               insert into people values (1, 'Jean V', '2026-12-20', NULL), (2, 'Jean V', '2026-12-21', NULL);
-              insert into territory_periods values (5, 6, 'suzerain', 1, 'effective', 1364, NULL, '', '', NULL),
+              insert into authority_elements values (5, 6, 'suzerain', 1, 'effective', 1364, NULL, '', '', NULL),
                 (6, 7, 'suzerain', 1, 'effective', 1364, NULL, '', '', NULL);
               insert into place_periods values (13, 1, 1400, NULL, 7, 2, NULL);
-              insert into territory_periods_persons values (2, 1, 2), (2, 2, 1);""")
+              insert into authority_elements_persons values (2, 1, 2), (2, 2, 1);""")
             db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
             ops, terr, ppl = undo_duplicates.plan(db, "2026-12-19")
             self.assertEqual((terr, ppl), ({7: 6}, {2: 1}))
             self.assertIn({"op": "update", "collection": "place-periods", "id": 13, "data": {"underAuthorityOf": 6, "holderPerson": 1}}, ops)
-            self.assertIn({"op": "trash", "collection": "territory-periods", "id": 6}, ops)
-            self.assertIn({"op": "update", "collection": "territory-periods", "id": 2, "data": {"persons": [{"person": 1}]}}, ops,
+            self.assertIn({"op": "trash", "collection": "authority-elements", "id": 6}, ops)
+            self.assertIn({"op": "update", "collection": "authority-elements", "id": 2, "data": {"persons": [{"person": 1}]}}, ops,
                           "a period's persons moved to the person kept, once")
-            self.assertNotIn({"op": "update", "collection": "territory-periods", "id": 6, "data": {"territory": 6}}, ops,
+            self.assertNotIn({"op": "update", "collection": "authority-elements", "id": 6, "data": {"territory": 6}}, ops,
                              "a period binned is not moved")
             out = os.path.join(tmp, "out.json")
             with contextlib.redirect_stdout(io.StringIO()):

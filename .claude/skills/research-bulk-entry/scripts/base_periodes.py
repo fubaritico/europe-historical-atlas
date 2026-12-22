@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Les chaînes de la base: the CMS's « sous l'autorité de » elements (`territory-periods`, CMS-775) read as the list of the territories already researched for the year reads
+"""Les chaînes de la base: the CMS's « sous l'autorité de » elements (`authority-elements`, CMS-775) read as the list of the territories already researched for the year reads
 its own, and a sheet's chain climbed from the territory it is under the authority of (`under_authority_of_id`) — the one
 reading of the base's chains every script of the research shares (REPO-783, epic CMS-772). No title and no link of
 titles: the chain is the territories'.
 
-The rule of a period in force is releve.py's, which is core's (`periodsInForce`): the effective periods of the latest
+The rule of a period in force is releve.py's, which is core's (`elementsInForce`): the effective periods of the latest
 start not after the year, unless their end is before it, else the homages. An « unknown » period takes part in that
 race like any other — a later « unknown » ends an earlier reading — and yields only to a reading of the same start
 (core's climb): a territory whose period in force says « unknown » has no reading, and its chain ends « unknown ».
@@ -47,7 +47,7 @@ class Chains(object):
         self.periods, self.index, self.migrated = {}, {"year": 0, "version": releve.VERSION, "territoires": {}}, True
         try:
             rows = db.execute("select id, territory_id, answers_to, suzerain_id, nature, date_start_year, date_end_year, "
-                              "created_at, updated_at from territory_periods where deleted_at is null").fetchall()
+                              "created_at, updated_at from authority_elements where deleted_at is null").fetchall()
         except sqlite3.OperationalError as e:
             if "no such table" not in str(e):
                 raise
@@ -55,7 +55,7 @@ class Chains(object):
         if self.migrated:
             have = {r[0] for r in db.execute("select name from sqlite_master where type='table'")}
             cols = {r[1] for r in db.execute("pragma table_info(place_periods)")}
-            self.migrated = {"territory_periods_lines", "territory_periods_persons"} <= have and "under_authority_of_id" in cols
+            self.migrated = {"authority_elements_lines", "authority_elements_persons"} <= have and "under_authority_of_id" in cols
         for pid, tid, ans, sid, nature, s, e, created, updated in rows:
             p = {"id": pid, "territory": tid, "answersTo": ans, "suzerain": sid, "nature": nature, "start": int(s),
                  "end": int(e) if e is not None else None, "created": created or "", "updated": updated or ""}
@@ -94,19 +94,19 @@ class Chains(object):
     def lines(self, period_id):
         """A period's lines of source: [(source id, quotation)]."""
         return [(r[0], r[1] or "") for r in self.db.execute(
-            "select source_id, quotation from territory_periods_lines where _parent_id=?", (period_id,))]
+            "select source_id, quotation from authority_elements_lines where _parent_id=?", (period_id,))]
 
     def all_lines(self):
         """Every period's lines: {period id: [(source id, quotation)]}."""
         out = collections.defaultdict(list)
-        for parent, sid, quotation in self.db.execute("select _parent_id, source_id, quotation from territory_periods_lines"):
+        for parent, sid, quotation in self.db.execute("select _parent_id, source_id, quotation from authority_elements_lines"):
             out[parent].append((sid, quotation or ""))
         return out
 
     def persons(self):
         """Every period's persons: {period id: [person id]}."""
         out = collections.defaultdict(list)
-        for parent, person in self.db.execute("select _parent_id, person_id from territory_periods_persons"):
+        for parent, person in self.db.execute("select _parent_id, person_id from authority_elements_persons"):
             out[parent].append(person)
         return out
 

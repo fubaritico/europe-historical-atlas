@@ -37,10 +37,10 @@ def make_db():
     db = sqlite3.connect(':memory:')
     db.executescript("""
       create table territories(id integer primary key, name text, wikidata text, deleted_at text);
-      create table territory_periods(id integer primary key, territory_id integer, answers_to text, suzerain_id integer,
+      create table authority_elements(id integer primary key, territory_id integer, answers_to text, suzerain_id integer,
         nature text, date_start_year integer, date_end_year integer, created_at text, updated_at text, deleted_at text);
       insert into territories values (1,'comté de Barcelone',null,null),(2,'Royaume d''Aragon',null,null),(3,'royaume de Portugal',null,null);
-      insert into territory_periods values (1,1,'suzerain',2,'effective',1100,null,'','',null),
+      insert into authority_elements values (1,1,'suzerain',2,'effective',1100,null,'','',null),
         (2,1,'suzerain',3,'homage',1100,null,'','',null),(3,2,'sovereign',null,'effective',1035,null,'','',null),
         (4,3,'sovereign',null,'effective',1139,null,'','',null);
     """)
@@ -59,7 +59,7 @@ class Climb(unittest.TestCase):
 
     def test_a_cycle_ends_the_climb(self):
         chains = make_db()
-        chains.db.execute("update territory_periods set answers_to='suzerain', suzerain_id=1 where id = 3")
+        chains.db.execute("update authority_elements set answers_to='suzerain', suzerain_id=1 where id = 3")
         self.assertEqual(K.climb(K.base_periodes.Chains(chains.db), 1, 1400), ['comté de Barcelone', "Royaume d'Aragon", 'comté de Barcelone'],
                          "the territory met again closes the loop")
 

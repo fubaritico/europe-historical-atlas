@@ -1,6 +1,6 @@
 """Turn the decisions taken on the « sous l'autorité de » elements `chain_check.py` flagged into a `pnpm cms:batch` file — the
 correction of an entry already in the base (the dev, 2026-12-04: _"these scripts must be able to correct a pre-existing
-entry"_). On the periods (`territory-periods`, REPO-783) since the epic CMS-772: no title and no link of titles.
+entry"_). On the periods (`authority-elements`, REPO-783) since the epic CMS-772: no title and no link of titles.
 
 usage: python3 chain_fix.py <decisions.tsv> [--relues <register.tsv>] [--db <a copy of the base>]
 
@@ -42,7 +42,7 @@ def main(argv=None):
     ap.add_argument('--db', default=DB)
     a = ap.parse_args(argv)
     db = sqlite3.connect(f'file:{a.db}?mode=ro', uri=True)
-    periods = {r[0]: r[1] for r in db.execute('select id, label from territory_periods where deleted_at is null')}
+    periods = {r[0]: r[1] for r in db.execute('select id, label from authority_elements where deleted_at is null')}
     territories = {r[0] for r in db.execute('select id from territories where deleted_at is null')}
 
     reader = csv.DictReader(open(a.decisions, encoding='utf-8'), delimiter='\t')
@@ -63,15 +63,15 @@ def main(argv=None):
             continue
         lid = int(link)
         if decision == 'retirer':
-            ops.append({'op': 'trash', 'collection': 'territory-periods', 'id': lid})
+            ops.append({'op': 'trash', 'collection': 'authority-elements', 'id': lid})
         elif decision.startswith('suzerain='):
             target = decision.split('=', 1)[1]
             if not target.isdigit() or int(target) not in territories:
                 refused.append(f'ligne {n} : le territoire suzerain « {target} » n’est pas dans la base')
                 continue
-            ops.append({'op': 'update', 'collection': 'territory-periods', 'id': lid, 'data': {'answersTo': 'suzerain', 'suzerain': int(target)}})
+            ops.append({'op': 'update', 'collection': 'authority-elements', 'id': lid, 'data': {'answersTo': 'suzerain', 'suzerain': int(target)}})
         elif decision == 'hommage':
-            ops.append({'op': 'update', 'collection': 'territory-periods', 'id': lid, 'data': {'nature': 'homage'}})
+            ops.append({'op': 'update', 'collection': 'authority-elements', 'id': lid, 'data': {'nature': 'homage'}})
         elif decision == 'garder':
             kept.append((lid, reason))
         else:

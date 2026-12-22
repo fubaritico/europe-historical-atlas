@@ -1,7 +1,7 @@
 """The compulsory check of a year, once its entry is done (the dev, 2026-12-07: « tout territoire déclaré dans le CMS doit
 avoir un suzerain … une fois que le CMS est rempli, tu vérifies tout ; quand tu as fait une année, tu vérifies »).
 
-On the « sous l'autorité de » elements (`territory-periods`, REPO-783): every territory with a period in force at the year, and every
+On the « sous l'autorité de » elements (`authority-elements`, REPO-783): every territory with a period in force at the year, and every
 territory a sheet of the year is under the authority of, must answer to a suzerain territory at the year, unless its
 period in force says it is sovereign. The kingdoms of Germany and of Italy are never sovereign: they are under the
 Empire. A territory a sheet cites with no period in force is listed apart: its chain ends « unknown » until a period is

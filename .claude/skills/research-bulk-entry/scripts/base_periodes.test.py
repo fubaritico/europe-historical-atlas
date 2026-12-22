@@ -18,10 +18,10 @@ create table places (id integer primary key, name text, wikidata text, location 
 create table place_periods (id integer primary key, place_id int, date_start_year int, holder_name text, under_authority_of_id int, deleted_at text);
 """
 PERIODS = """
-create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
   date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-create table territory_periods_persons (_parent_id int, person_id int);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, person_id int);
 """
 
 
@@ -34,13 +34,13 @@ def base(periods=True):
     db.execute("insert into places values (1, 'Nantes', 'Q12191', NULL, NULL)")
     db.execute("insert into place_periods values (10, 1, 1400, 'Jean V', 2, NULL)")
     if periods:
-        db.executemany("insert into territory_periods values (?,?,?,?,?,?,?,'','',NULL)", [
+        db.executemany("insert into authority_elements values (?,?,?,?,?,?,?,'','',NULL)", [
             (1, 1, "sovereign", None, "effective", 987, None), (2, 2, "suzerain", 1, "homage", 1364, None),
             (3, 2, "sovereign", None, "effective", 1365, None), (4, 4, "suzerain", 1, "effective", 1363, None),
             (5, 3, "suzerain", 4, "effective", 1384, None), (6, 5, "suzerain", 6, "effective", 1300, None),
             (7, 6, "suzerain", 5, "effective", 1300, None), (8, 7, "sovereign", None, "effective", 1066, 1649),
             (9, 7, "unknown", None, "effective", 1650, None)])
-        db.execute("insert into territory_periods_lines values (5, 1, 'q')")
+        db.execute("insert into authority_elements_lines values (5, 1, 'q')")
     return db
 
 
@@ -65,7 +65,7 @@ class Chains(unittest.TestCase):
 
     def test_a_later_unknown_ends_an_earlier_reading_and_yields_to_one_of_its_start(self):
         db = base()
-        db.executemany("insert into territory_periods values (?,?,?,?,?,?,?,'','',NULL)", [
+        db.executemany("insert into authority_elements values (?,?,?,?,?,?,?,'','',NULL)", [
             (10, 4, "unknown", None, "effective", 1390, None), (11, 2, "unknown", None, "effective", 1365, None)])
         c = B.Chains(db)
         self.assertEqual(c.paths(3, 1400)[0]["names"], ["comté de Nevers", "duché de Bourgogne"], "Burgundy unknown since 1390")
@@ -83,7 +83,7 @@ class Chains(unittest.TestCase):
         self.assertFalse(c.migrated)
         self.assertEqual(c.paths(2, 1400)[0]["end"], "unknown")
         db = base()
-        db.execute("drop table territory_periods_persons")
+        db.execute("drop table authority_elements_persons")
         self.assertFalse(B.Chains(db).migrated, "every table of the migration, or none")
 
 

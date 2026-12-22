@@ -21,18 +21,18 @@ def base(link_source=True, sovereign_above=True):
         create table places (id integer primary key, name text);
         create table place_periods (id integer primary key, place_id integer, date_start_year integer, holder_name text, holder_qid text,
                                     under_authority_of_id integer, deleted_at text);
-        create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+        create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
           date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-        create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-        create table territory_periods_persons (_parent_id int, person_id int);
+        create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+        create table authority_elements_persons (_parent_id int, person_id int);
         insert into territories values (1, 'évêché d''Urgell', 'Q877736', null), (2, 'évêché de Porto', 'Q672839', null), (4, 'royaume de Portugal', 'Q45670', null);
-        insert into territory_periods values (4, 4, 'sovereign', null, 'effective', 1139, null, '', '', null);
+        insert into authority_elements values (4, 4, 'sovereign', null, 'effective', 1139, null, '', '', null);
         insert into places values (100, 'Porto'), (101, 'Coimbra');
     ''')
     if sovereign_above:
-        db.execute("insert into territory_periods values (2, 2, 'suzerain', 4, 'effective', 1100, null, '', '', null)")
+        db.execute("insert into authority_elements values (2, 2, 'suzerain', 4, 'effective', 1100, null, '', '', null)")
         if link_source:
-            db.execute("insert into territory_periods_lines values (2, 7468, 'q')")
+            db.execute("insert into authority_elements_lines values (2, 7468, 'q')")
     return db
 
 
@@ -82,27 +82,27 @@ class Chain(unittest.TestCase):
 
     def test_a_period_that_says_unknown_ends_the_chain(self):
         db = base()
-        db.execute("insert into territory_periods values (9, 2, 'unknown', null, 'effective', 1300, null, '', '', null)")
+        db.execute("insert into authority_elements values (9, 2, 'unknown', null, 'effective', 1300, null, '', '', null)")
         ok, why = G.chain_verified(db, 2, 1400)
         self.assertFalse(ok)
         self.assertIn('sans suzerain', why)
 
     def test_a_base_not_migrated_is_not_verified(self):
         db = base()
-        db.execute('drop table territory_periods_lines')
+        db.execute('drop table authority_elements_lines')
         ok, why = G.chain_verified(db, 2, 1400)
         self.assertFalse(ok)
         self.assertIn('CMS-775', why)
 
     def test_a_sovereign_needs_no_line_of_its_own(self):
         db = base()
-        self.assertEqual(db.execute('select count(*) from territory_periods_lines where _parent_id = 4').fetchone()[0], 0)
+        self.assertEqual(db.execute('select count(*) from authority_elements_lines where _parent_id = 4').fetchone()[0], 0)
         self.assertEqual(G.chain_verified(db, 4, 1400), (True, ''))
 
     def test_a_cycle_is_refused(self):
         db = base()
-        db.execute("update territory_periods set answers_to = 'suzerain', suzerain_id = 2 where id = 4")
-        db.execute("insert into territory_periods_lines values (4, 7468, 'q')")
+        db.execute("update authority_elements set answers_to = 'suzerain', suzerain_id = 2 where id = 4")
+        db.execute("insert into authority_elements_lines values (4, 7468, 'q')")
         ok, why = G.chain_verified(db, 2, 1400)
         self.assertFalse(ok)
         self.assertIn('en rond', why)

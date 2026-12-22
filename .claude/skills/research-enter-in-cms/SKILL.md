@@ -41,7 +41,7 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
   what is confirmed, created, or another reading beside the base's. `essai`, then `ecrire`, then `verify_batch.py`.
 - **After every `ecrire` that writes periods, `python3 -I .claude/skills/research-enter-in-cms/scripts/chain_check.py --since
   <the day>`** (2026-12-04; on the periods since REPO-783) — every period to re-read is listed (WIKIPEDIA SEUL, AUTRE
-  TERRITOIRE, RECOPIÉ, ALLIANCE; with `--year`, BOUCLE and SUZERAIN SANS PÉRIODE): each is re-read in a work, then kept,
+  TERRITOIRE, RECOPIÉ, ALLIANCE; with `--year`, BOUCLE and SUZERAIN SANS ÉLÉMENT): each is re-read in a work, then kept,
   corrected or put in the bin before the export. It flags, it never decides; a period without a line is no fault.
   **The decisions are a file, never typed operations**: `chain_fix.py <decisions.tsv>` (one period a line: `retirer`,
   `suzerain=<territory id>`, `hommage` or `garder`, each with its reason — the work and page, or the rule) writes the
@@ -92,7 +92,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   in the bin**, never deleted (CMS-508, the dev's go of 2026-11-24 — 39 sheets deleted that morning had to be put back
   by hand): a `trash` operation by its `id` (never `deletedAt` written by hand — refused). It leaves every
   search and the export; the dev restores it, or empties the bin, in the admin — my key deletes nothing. On
-  `place-periods`, `places`, `period-names`, `sources`, `territory-periods` (and `titles`, `hierarchy-links` until CMS-784) only; never a record of the dev's, nor
+  `place-periods`, `places`, `period-names`, `sources`, `authority-elements` (and `titles`, `hierarchy-links` until CMS-784) only; never a record of the dev's, nor
   one I did not create; never `people`, `territories`, `confessions`, `importance-reasons`. Two refusals to expect: one
   record at a time, by `id` (a `where` writing `deletedAt` is refused); a place a sheet or an event cites, a source a
   line cites, a title a link or a sheet cites, is refused and the message names what cites it — so undo **in order:
@@ -144,7 +144,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   this vassal really held of that suzerain at the date — is proven by its own witness, so a wrong holder shows up as a
   link no source carries. **Each link is established once for a given date**, then reused by every place under that
   lord: more work once, more reliability everywhere (the dev, same day). They are entered in the base as the territories'
-  « sous l'autorité de » elements (`territory-periods`, CMS-775; step 5 below), the sheet « sous l'autorité de » its territory; the year's register `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
+  « sous l'autorité de » elements (`authority-elements`, CMS-775; step 5 below), the sheet « sous l'autorité de » its territory; the year's register `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
   its suzerain, the witness, the doubt if any — stays the working list every research lot reads first and extends.
 - **The map is the dev's.** A fact that changes a border or a suzerain is entered as a source line *and* sent to the
   code instance; nobody touches `years/` — he decides in the Cartographer.
@@ -297,7 +297,7 @@ that exists is reused (its id), never created again.
    - **`wikidata` is unique** in places, people and territories (b76c62c, 15/11): a create or a correction that
      repeats a QID another record carries is refused (a validation error on « wikidata »). Never retry with an altered
      QID: find the record that carries it and reuse it. An empty `wikidata` is stored as absent.
-5. **The « sous l'autorité de » elements** (`territory-periods`, CMS-775; the dev, 2026-12-22 — titles and links of titles are no
+5. **The « sous l'autorité de » elements** (`authority-elements`, CMS-775; the dev, 2026-12-22 — titles and links of titles are no
    longer written: they are deduced, and go with CMS-784). A period is a territory, what is above it — a suzerain
    territory (`answersTo: suzerain`, `suzerain`), no one (`sovereign`, a reading says so) or `unknown` — its `nature`
    (`effective`, `homage`), its `date` (`start.year` required; `end` when a source gives it — without it, the period

@@ -28,10 +28,10 @@ create table place_periods_testimonies (_parent_id int, subject text, source_id 
 create table sources (id integer primary key, kind text, title text, author text);
 create table people (id integer primary key, name text);
 create table territories (id integer primary key, name text, wikidata text, deleted_at text);
-create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
   date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-create table territory_periods_persons (_parent_id int, person_id int);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, person_id int);
 """
 
 
@@ -43,11 +43,11 @@ def build(tmp, frames=True):
     con.executemany("insert into people values (?,?)", [(1, "Comte"), (2, "Duc"), (3, "Roi"), (4, "Roi B")])
     con.executemany("insert into territories values (?,?,?,NULL)", [(1, "comté", "Q10"), (2, "duché", "Q20"), (3, "royaume A", "Q30"), (4, "royaume B", "Q40")])
     # comté -> duché (homage, no line) -> royaume A (effective, sourced), sovereign; a period of a later year is ignored
-    con.executemany("insert into territory_periods values (?,?,?,?,?,?,?,'','',NULL)", [
+    con.executemany("insert into authority_elements values (?,?,?,?,?,?,?,'','',NULL)", [
         (1, 1, "suzerain", 2, "homage", 1100, None), (2, 2, "suzerain", 3, "effective", 1100, 1110),
         (3, 1, "suzerain", 4, "effective", 1200, None), (4, 3, "sovereign", None, "effective", 1000, None),
         (5, 4, "sovereign", None, "effective", 1000, None)])
-    con.execute("insert into territory_periods_lines values (2, 1, 'q')")
+    con.execute("insert into authority_elements_lines values (2, 1, 'q')")
     pts = {  # name: (lon, lat)
         "Ville": (2.0, 48.0), "District": (2.1, 48.0), "Influence": (2.2, 48.0), "Wiki": (2.0, 48.1), "Rien": (2.1, 48.1),
         "Doublon": (2.2, 48.1), "Isolée": (2.15, 48.05), "Loin": (20.0, 40.0)}

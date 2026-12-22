@@ -18,19 +18,19 @@ SCHEMA = """
 create table territories (id integer primary key, name text, wikidata text, deleted_at text);
 create table people (id integer primary key, name text, wikidata text);
 create table sources (id integer primary key, meta_path text, deleted_at text);
-create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
   date_start_year numeric, date_end_year numeric, deleted_at text);
 """
 
 
 def base(periods=True):
     db = sqlite3.connect(":memory:")
-    db.executescript(SCHEMA if periods else SCHEMA.split("create table territory_periods")[0])
+    db.executescript(SCHEMA if periods else SCHEMA.split("create table authority_elements")[0])
     db.executemany("insert into territories values (?,?,?,NULL)", [(1, "royaume de France", "Q70802"), (2, "duché de Bretagne", None),
                                                                     (3, "Calvi", None), (4, "Calvi", None)])
     db.execute("insert into people values (1, 'Jean V', 'Q312')")
     if periods:
-        db.execute("insert into territory_periods values (1, 1, 'sovereign', NULL, 'effective', 987, NULL, NULL)")
+        db.execute("insert into authority_elements values (1, 1, 'sovereign', NULL, 'effective', 987, NULL, NULL)")
     return S.Base(db)
 
 
@@ -51,7 +51,7 @@ class Entry(unittest.TestCase):
         self.assertEqual([o["collection"] for o in all_ops[:1]], ["sources"], "the source of its line first")
         ops = all_ops[1:]
         self.assertEqual([(o["collection"], o["data"].get("territory"), o["data"].get("answersTo")) for o in ops[:2]],
-                         [("territory-periods", 1, "sovereign"), ("territory-periods", 2, "suzerain")])
+                         [("authority-elements", 1, "sovereign"), ("authority-elements", 2, "suzerain")])
         duchy = ops[1]["data"]
         self.assertEqual((duchy["suzerain"], duchy["nature"], duchy["date"], duchy["persons"]),
                          (1, "homage", {"start": {"year": 1364}}, [{"person": 1}]))
@@ -87,7 +87,7 @@ class Entry(unittest.TestCase):
         ops = e.batch()["operations"]
         self.assertEqual(ops[0], {"op": "create", "collection": "territories", "ref": "t-comte-de-penthievre",
                                   "data": {"name": "comté de Penthièvre", "kind": "county"}})
-        period = next(o for o in ops if o["collection"] == "territory-periods")
+        period = next(o for o in ops if o["collection"] == "authority-elements")
         self.assertEqual(period["data"]["territory"], {"$ref": "t-comte-de-penthievre"})
         self.assertEqual(e.unknown_territories, ["Pays de Retz"])
         self.assertIn("territoire à créer", [r["action"] for r in e.records if r.get("town") == "Machecoul"])
@@ -107,7 +107,7 @@ class Entry(unittest.TestCase):
 
     def test_another_reading_in_the_base_is_said(self):
         b = base()
-        b.db.execute("insert into territory_periods values (2, 2, 'sovereign', NULL, 'homage', 1365, NULL, NULL)")
+        b.db.execute("insert into authority_elements values (2, 2, 'sovereign', NULL, 'homage', 1365, NULL, NULL)")
         e = S.operations(b, brittany(), 1400, [{"sheet": 10, "name": "Nantes", "territory": "duché de Bretagne"}])
         self.assertEqual(next(r for r in e.records if r.get("territory") == "duché de Bretagne")["action"], "créer (autre lecture en base)")
 

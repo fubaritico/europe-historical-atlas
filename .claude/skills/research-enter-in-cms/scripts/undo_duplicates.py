@@ -45,12 +45,12 @@ def plan(db, day):
     terr, ppl = pairs('territories'), pairs('people')
     t = lambda x: terr.get(x, x) if x else x
     key = collections.defaultdict(list)
-    periods = q("select id, territory_id, answers_to, suzerain_id, nature, date_start_year from territory_periods where deleted_at is null")
+    periods = q("select id, territory_id, answers_to, suzerain_id, nature, date_start_year from authority_elements where deleted_at is null")
     for i, tid, ans, sid, nature, start in periods:
         key[(t(tid), ans, t(sid), nature, int(start))].append(i)
     binned = {i for ids in key.values() if len(ids) > 1 for i in ids if i != min(ids)}
     persons = collections.defaultdict(list)
-    for parent, person in q("select _parent_id, person_id from territory_periods_persons order by _parent_id, _order"):
+    for parent, person in q("select _parent_id, person_id from authority_elements_persons order by _parent_id, _order"):
         persons[parent].append(person)
     ops = []
     for i, tid, _, sid, _, _ in periods:
@@ -65,7 +65,7 @@ def plan(db, day):
                     kept.append(ppl.get(p, p))
             data['persons'] = [{'person': p} for p in kept]
         if data:
-            ops.append({'op': 'update', 'collection': 'territory-periods', 'id': i, 'data': data})
+            ops.append({'op': 'update', 'collection': 'authority-elements', 'id': i, 'data': data})
     for sid, under, person in q("select id, under_authority_of_id, holder_person_id from place_periods where deleted_at is null"):
         data = {}
         if under in terr:
@@ -74,7 +74,7 @@ def plan(db, day):
             data['holderPerson'] = ppl[person]
         if data:
             ops.append({'op': 'update', 'collection': 'place-periods', 'id': sid, 'data': data})
-    ops += [{'op': 'trash', 'collection': 'territory-periods', 'id': i} for i in sorted(binned)]
+    ops += [{'op': 'trash', 'collection': 'authority-elements', 'id': i} for i in sorted(binned)]
     return ops, terr, ppl
 
 

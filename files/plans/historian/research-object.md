@@ -2,8 +2,8 @@
 
 > Proposé le 21/12/2026 par le codeur, d'après la réponse du dev du même jour (`~/Documents/workflow-dev-211226.md`).
 > À valider par le dev avant tout code. **Mis aux chaînes par territoires le 22/12** (REPO-782, épique CMS-772) : le lien
-> d'un territoire est une suite d'**éléments « sous l'autorité de »**, chacun avec sa durée datée (une date de début, une date de fin), comme dans le CMS (`territory-periods`) et dans `core`
-> (`DependencyPeriod`, son nom dans le code) ; une ville est **sous l'autorité d'un** territoire à son année. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
+> d'un territoire est une suite d'**éléments « sous l'autorité de »**, chacun avec sa durée datée (une date de début, une date de fin), comme dans le CMS (`authority-elements`) et dans `core`
+> (`AuthorityElement`, son nom dans le code) ; une ville est **sous l'autorité d'un** territoire à son année. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
 > de `lord` → `holdsOf`) que `chasse.py` écrit, que `audit_lot.py` et `juge_sens.py` jugent, et que `build_saisie.py`
 > change en saisie.
 
@@ -86,7 +86,7 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
 | `notes` | interne : `{by: chasse \| juge \| audit, text}` — ce qui n'est pas trouvé, une divergence, une remarque du juge |
 
 **La chaîne n'est pas stockée** : on la lit en suivant `underAuthorityOf` d'une ville, puis, de territoire en
-territoire, l'élément « sous l'autorité de » de `dependsOn` **en vigueur à l'année** (la règle de `core`, `periodsInForce` : de fait d'abord,
+territoire, l'élément « sous l'autorité de » de `dependsOn` **en vigueur à l'année** (la règle de `core`, `elementsInForce` : de fait d'abord,
 l'hommage à défaut ; deux éléments de même nature et de même début sont deux lectures), jusqu'à un élément `sovereign`,
 ou jusqu'au dernier territoire sans élément « sous l'autorité de » en vigueur (une chaîne incomplète, qui entre telle quelle). **Les vassaux ne
 sont pas stockés** : ce sont les nœuds dont un élément « sous l'autorité de » vise celui-ci. Les deux sens de recherche écrivent donc le même
@@ -121,7 +121,7 @@ n'arrête jamais la recherche. `nature` est le bonus du lien, `null` quand on ne
 | `chasse.py` | demande, pour une ville : existe-t-elle ? · sous l'autorité de quel territoire est-elle à l'année ? ; pour un territoire : sous l'autorité de quel territoire, depuis quand, jusqu'à quand, de fait ou par hommage — ou d'aucun (souverain) ? · en bonus, qui le tient ? S'arrête à la jonction. De haut en bas : quels sont les vassaux directs de ce nœud ? (de nouveaux nœuds, pas encore codé). Écrit le rapport et la liste des territoires déjà recherchés pour l'année. |
 | `audit_lot.py` | la citation est dans son livre, mot pour mot ; une note sinon |
 | `juge_sens.py` | remplit `judge` sur chaque citation ; rien de plus |
-| `build_saisie.py` | chaque nœud devient une saisie (REPO-783, après le schéma CMS-775) : une ville → sa fiche à l'année, « sous l'autorité de » = le territoire ; un territoire → ses éléments « sous l'autorité de » (`territory-periods`), la personne en bonus |
+| `build_saisie.py` | chaque nœud devient une saisie (REPO-783, après le schéma CMS-775) : une ville → sa fiche à l'année, « sous l'autorité de » = le territoire ; un territoire → ses éléments « sous l'autorité de » (`authority-elements`), la personne en bonus |
 | `cms:batch` | accepte les éléments « sous l'autorité de » (CMS-775) |
 | les agents (`source-researcher`, `book-reader`, `source-auditor`) | leurs `.md` donnent ce schéma à la place de `districts` / `towns` |
 

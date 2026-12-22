@@ -23,10 +23,10 @@ SCHEMA = """
 create table territories (id integer primary key, name text, deleted_at text);
 create table territories_other_names (_parent_id int, form text);
 create table sources (id integer primary key, title text, url text, deleted_at text);
-create table territory_periods (id integer primary key, label text, territory_id int, answers_to text, suzerain_id int,
+create table authority_elements (id integer primary key, label text, territory_id int, answers_to text, suzerain_id int,
   nature text, date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
-create table territory_periods_lines (_parent_id int, source_id int, quotation text);
-create table territory_periods_persons (_parent_id int, person_id int);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, person_id int);
 create table place_periods (id integer primary key, under_authority_of_id int);
 """
 
@@ -45,15 +45,15 @@ def base(tmp):
         (5, 5, "suzerain", 3, "homage", 1300, None), (6, 6, "suzerain", 99, "effective", 1300, None),
         (7, 7, "suzerain", 8, "effective", 1300, None), (8, 8, "suzerain", 7, "effective", 1300, None),
         (9, 4, "suzerain", 3, "effective", 1200, 1250)]
-    db.executemany("insert into territory_periods values (?,NULL,?,?,?,?,?,?,'2026-12-22','2026-12-22',NULL)", rows)
-    db.executemany("insert into territory_periods_lines values (?,?,?)", [
+    db.executemany("insert into authority_elements values (?,NULL,?,?,?,?,?,?,'2026-12-22','2026-12-22',NULL)", rows)
+    db.executemany("insert into authority_elements_lines values (?,?,?)", [
         (1, 2, "Wenceslas tenait la Bohême en fief de l'Empire, et la Pologne aussi."),
         (2, 2, "Wenceslas tenait la Bohême en fief de l'Empire, et la Pologne aussi."),
         (2, 2, "Wenceslas tenait la Bohême de l'Empire, ainsi parle la chronique."),
         (4, 1, "Le comté A relevait de l'Empire."),
         (5, 2, "Une alliance avec l'Empire."),
         (7, 2, "Une alliance par mariage avec Y.")])
-    db.executemany("insert into territory_periods_persons values (?,?)", [(1, 1), (2, 1)])
+    db.executemany("insert into authority_elements_persons values (?,?)", [(1, 1), (2, 1)])
     db.commit()
     db.close()
     return path
@@ -95,7 +95,7 @@ class Check(unittest.TestCase):
     def test_the_structure_at_a_year(self):
         code, text = check("--db", self.db, "--relues", self.relues, "--year", "1400")
         f = self.flags(text)
-        self.assertIn("SUZERAIN SANS PÉRIODE", f[6])
+        self.assertIn("SUZERAIN SANS ÉLÉMENT", f[6])
         self.assertIn("BOUCLE", f[7])
         self.assertIn("BOUCLE", f[8])
         self.assertNotIn(9, f, "a period ended before the year is not read at it")
@@ -113,9 +113,9 @@ class Check(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(chain_fix.main([dec, "--db", self.db, "--relues", self.relues]), 0)
         ops = json.load(open(os.path.join(self.tmp.name, "decisions.batch.json"), encoding="utf-8"))["operations"]
-        self.assertEqual(ops, [{"op": "trash", "collection": "territory-periods", "id": 4},
-                               {"op": "update", "collection": "territory-periods", "id": 2, "data": {"answersTo": "suzerain", "suzerain": 1}},
-                               {"op": "update", "collection": "territory-periods", "id": 7, "data": {"nature": "homage"}}])
+        self.assertEqual(ops, [{"op": "trash", "collection": "authority-elements", "id": 4},
+                               {"op": "update", "collection": "authority-elements", "id": 2, "data": {"answersTo": "suzerain", "suzerain": 1}},
+                               {"op": "update", "collection": "authority-elements", "id": 7, "data": {"nature": "homage"}}])
         self.assertIn("1\tUn livre p. 9", open(self.relues, encoding="utf-8").read())
 
     def test_chain_fix_refuses_an_old_file_of_links(self):

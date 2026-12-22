@@ -11,7 +11,7 @@ first territory of its climb this list already has in force at the year — at t
 or several rungs up (a lordship under a county under the duchy of Burgundy meets the kingdom of France at the fourth).
 Above the junction everything is taken up, nothing is researched twice.
 
-A « sous l'autorité de » element is the one of the CMS (`territory-periods`, CMS-775) and of core (`DependencyPeriod`,
+A « sous l'autorité de » element is the one of the CMS (`authority-elements`, CMS-775) and of core (`AuthorityElement`,
 `packages/core/src/data/territoryChain.ts`), read by name since a research knows names before records:
   answersTo   « suzerain » (a territory above), « sovereign » (a reading says no one is above), « unknown » (never
               written by a reading: the state of a territory without one — it is not written here);
@@ -19,7 +19,7 @@ A « sous l'autorité de » element is the one of the CMS (`territory-periods`, 
   nature      « effective » (de fait) or « homage »;
   start, end  years; end None when the source does not give it — the period lasts until the next of its nature starts;
   persons     who holds the territory over the period, a bonus: it never builds a chain.
-**When a period is in force** is core's rule (`periodsInForce`), with one addition for a start not given (below), at
+**When a period is in force** is core's rule (`elementsInForce`), with one addition for a start not given (below), at
 its year a start like any other — the latest wins: by nature, the periods of the latest start
 not after the year, unless their end entered is before it; the effective ones, else the homages; two of one nature and
 one start are two readings, kept both.

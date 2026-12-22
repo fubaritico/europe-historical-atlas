@@ -1,4 +1,4 @@
-"""Check the chains of territories of the base — the « sous l'autorité de » elements (`territory-periods`, CMS-775; REPO-783) —
+"""Check the chains of territories of the base — the « sous l'autorité de » elements (`authority-elements`, CMS-775; REPO-783) —
 against the dev's rule of 2026-12-04: only an effective subjection is a link — never an alliance, a marriage or a
 policy, and never a bond proven for another territory of the same person (Wenceslas II: his homage for Bohemia copied
 onto Poland; Władysław Herman: « appeasing the Empire » read as « overlordship »). No title and no link of titles is read
@@ -22,7 +22,7 @@ under a suzerain, effective (a homage is de jure by decision, never checked):
                      taxes, host, justice or investiture taken by the suzerain
 And on the structure, with --year:
   BOUCLE             the territory's chain at the year comes back on itself
-  SUZERAIN SANS PÉRIODE  the suzerain has no period in force at the year — the chain stops there, « unknown »
+  SUZERAIN SANS ÉLÉMENT  the suzerain has no element in force at the year — the chain stops there, « unknown »
 
 A period without lines is no fault (the dev, 2026-12-22: a period enters without a source): it is counted, not flagged.
 Prints one block per flagged period, in French, then the count by flag. Exit code 0 when nothing is flagged, 1
@@ -164,7 +164,7 @@ def main(argv=None):
         if a.year is not None:
             # « unknown » is no reading: a suzerain whose only period in force says it has no period to answer for
             if not [x for x in releve.en_vigueur(index, base_periodes.key(p['suzerain']), a.year) if x['answersTo'] != 'unknown']:
-                flags.append('SUZERAIN SANS PÉRIODE')
+                flags.append('SUZERAIN SANS ÉLÉMENT')
             if any(path['end'] == 'loop' for path in releve.chemins(index, base_periodes.key(p['territory']), a.year)):
                 flags.append('BOUCLE')
         if not flags:
