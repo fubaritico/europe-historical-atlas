@@ -12,7 +12,7 @@ import {
 
 import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
 
-import type { Payload, PayloadRequest } from 'payload'
+import type { Payload } from 'payload'
 
 /**
  * The “under the authority of” elements in a real base (CMS-775) — Payload on a temporary SQLite file, never the dev's: the royaume de
@@ -119,9 +119,7 @@ describe('AuthorityElements', () => {
     })
 
     it('gives the duchy its chain from what the base holds: under France in 1400, sovereign in 1100', async () => {
-      const index = authorityElementIndex(
-        await authorityElementsOfBase({ payload } as PayloadRequest)
-      )
+      const index = authorityElementIndex(await authorityElementsOfBase({ payload }))
       const read = (year: number) =>
         territoryPaths(territoryChain(index, brittany, year)).map(
           (p) => `${p.territories.join('>')} ${p.end}`
