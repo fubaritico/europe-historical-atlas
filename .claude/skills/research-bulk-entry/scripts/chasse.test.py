@@ -336,6 +336,39 @@ class Feudal(unittest.TestCase):
         periods = releve.lire(self.tmp.name, 1100)["territoires"][releve.fold("comté d'Urgell")]["periods"]
         self.assertEqual([(p["suzerain"], p["start"]) for p in periods], [("Royaume d'Aragon", 1100)])
 
+    def test_wikidata_dates_an_element_before_any_question_of_dates(self):
+        def reader(questions, passages):
+            out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
+            for q in questions:
+                p = passage_with(passages, "Lo comtat d'Urgell")
+                if p and "territoire comté d'Urgell était" in q["question"]:
+                    out["reponses"].append({"question": q["id"], "passage": p, "citation": "Lo comtat d'Urgell en 1100 era tengut per Ermengol V en feu del rei d'Aragó",
+                                            "territoire": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "au_dessus_cadre_qid": "Q173065", "statut": "vassal", "date_lue": "1100"})
+                elif q["question"].startswith("Sous l'autorité de quel territoire Balaguer"):
+                    b = passage_with(passages, "Balaguer estava")
+                    if b:
+                        out["reponses"].append({"question": q["id"], "passage": b, "citation": "En 1100 Balaguer estava en poder d'Ermengol V, comte d'Urgell",
+                                                "sujet": "Ermengol V", "territoire": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
+            return out
+
+        def plan(rows):
+            return [{"question": r["id"], "termes": ["comtat d'Urgell"], "echelon": "autres_noms", "pourquoi": "le nom catalan"} for r in rows if "Urgell" in r["question"]]
+        asked = []
+
+        def dates_fn(territory, suzerain, **kw):
+            asked.append((territory, suzerain, kw.get("suzerain_qid")))
+            return {"qid": "Q1131", "exists": (870, 1413), "element": {"start": 1066, "end": None, "property": "P17"},
+                    "witness": {"work": "Wikidata, Q1131", "kind": "crowd-database", "wikidata": "Q1131", "where": "P17 Q173065, P580 1066",
+                                "quote": "comté d'Urgell (Q1131) P17 Royaume d'Aragon (Q173065) : début 1066", "file": "https://www.wikidata.org/wiki/Q1131"}}
+        model = FakeModel(reader, judge=lambda it: {"date_lue": "1100"}, plan=plan)
+        hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=model, dates_fn=dates_fn)
+        hunt.run(max_rounds=5)
+        self.assertEqual(asked, [("comté d'Urgell", "Royaume d'Aragon", "Q173065")])
+        self.assertEqual([q for q in hunt.s["questions"].values() if q["type"] == "dates"], [], "no question: Wikidata dated it")
+        entry = releve.lire(self.tmp.name, 1100)["territoires"][releve.fold("comté d'Urgell")]
+        self.assertEqual([(p["suzerain"], p["start"], p["witnesses"][-1]["wikidata"]) for p in entry["periods"]], [("Royaume d'Aragon", 1066, "Q1131")])
+        self.assertEqual((entry["exists"]["from"], entry["exists"]["to"]), (870, 1413))
+
     def test_an_element_read_without_its_dates_keeps_its_question_of_dates_open(self):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}

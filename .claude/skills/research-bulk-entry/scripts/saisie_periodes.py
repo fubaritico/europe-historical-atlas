@@ -18,7 +18,8 @@ file run again creates nothing twice. The base's periods are read only to say, f
 what is new, and what another reading already holds.
 
 **The lines of source**: each witness of a period from a work (primary, scholarly, historian-atlas — never an
-encyclopaedia, the rule of every line) becomes a line of the period (`lines`: source, where, quotation; the field added
+encyclopaedia, the rule of every line), or the Wikidata item that dated it in the first pass (premiere_passe.py, the dev's
+call of 2026-12-22), becomes a line of the period (`lines`: source, where, quotation; the field added
 by CMS-775 on 2026-12-22, optional: a period enters without one). Its source is the base's of that file (`meta.path`),
 else created with the work's label as its title and its citation (`cms:batch` finds it again by its path and title).
 
@@ -154,6 +155,11 @@ class Entry(object):
                 data = {"name": name.strip(), "kind": kind}
                 if entry.get("qid"):
                     data["wikidata"] = entry["qid"]
+                exists = entry.get("exists") or {}
+                if exists.get("from") is not None:
+                    data["existsFrom"] = {"year": exists["from"]}
+                if exists.get("to") is not None:
+                    data["existsTo"] = {"year": exists["to"]}
                 self.ops.append({"op": "create", "collection": "territories", "ref": ref, "data": data})
                 found = {"$ref": ref}
             else:
@@ -234,8 +240,10 @@ class Entry(object):
 
     def _line(self, w):
         """A period's line from a witness of a work, its source found or created; None for an encyclopaedia or a witness
-        without quotation or file (the rule of every line: only works make one)."""
-        if not isinstance(w, dict) or w.get("kind") not in WORKS or not w.get("quote") or not w.get("file"):
+        without quotation or file (the rule of every line: only works make one — and the Wikidata item that dated an
+        element in the first pass)."""
+        from_wikidata = isinstance(w, dict) and bool(w.get("wikidata"))  # a date of the first pass (the dev, 2026-12-22)
+        if not isinstance(w, dict) or (w.get("kind") not in WORKS and not from_wikidata) or not w.get("quote") or not w.get("file"):
             return None
         key = w["file"]
         if key not in self._sources:
@@ -243,8 +251,10 @@ class Entry(object):
             if found is None:
                 ref = self._ref("s-" + _slug(w.get("work") or key))
                 label = (w.get("work") or os.path.basename(os.path.dirname(key))).strip()
-                self.ops.append({"op": "create", "collection": "sources", "ref": ref,
-                                 "data": {"title": label, "kind": w["kind"], "citation": label, "meta": {"path": key}}})
+                data = {"title": label, "kind": w["kind"], "citation": label, "meta": {"path": key}}
+                if from_wikidata:
+                    data["url"] = key  # the item's page: the reader's link
+                self.ops.append({"op": "create", "collection": "sources", "ref": ref, "data": data})
                 found = {"$ref": ref}
             self._sources[key] = found
         line = {"source": self._sources[key], "quotation": w["quote"]}

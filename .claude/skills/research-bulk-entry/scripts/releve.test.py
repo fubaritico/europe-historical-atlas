@@ -102,6 +102,13 @@ class ReleveTest(unittest.TestCase):
         # another bond, or the same one read for another year, stays a reading of its own
         self.assertTrue(R.ajoute(rel, "comté", R.periode("suzerain", "homage", 1350, suzerain="duché", read_at=1400)))
 
+    def test_a_territory_s_existence_is_noted_once(self):
+        rel = R.vide(1400)
+        self.assertTrue(R.existe(rel, "comté de Flandre", 866, 1797, qid="Q157070"))
+        self.assertFalse(R.existe(rel, "Comté de Flandre", 900, None))
+        t = rel["territoires"][R.fold("comté de Flandre")]
+        self.assertEqual((t["exists"]["from"], t["exists"]["to"], t["qid"]), (866, 1797, "Q157070"))
+
     def test_an_undated_reading_never_hides_a_dated_period(self):
         rel = R.vide(1400)
         R.ajoute(rel, "comté", R.periode("suzerain", "effective", 1300, suzerain="duché"))

@@ -219,6 +219,29 @@ def ajoute(rel, name, p, qid=None):
     return True
 
 
+def existe(rel, name, start, end, qid=None):
+    """Note the years a territory exists, as the first pass read them (premiere_passe.py), once: a later reading does
+    not overwrite them.
+
+    Args:
+        rel (dict): the list of the territories already researched for the year, inside `verrou()`.
+        name (str): the territory.
+        start (int | None): its inception.
+        end (int | None): its dissolution.
+        qid (str | None): its QID.
+
+    Returns:
+        bool: True when they were noted, False when the territory already had them.
+    """
+    t = rel["territoires"].setdefault(fold(name), {"name": name.strip(), "qid": qid, "periods": []})
+    if qid and not t.get("qid"):
+        t["qid"] = qid
+    if t.get("exists"):
+        return False
+    t["exists"] = {"from": start, "to": end, "source": "wikidata", "qid": qid}
+    return True
+
+
 def _first(p):
     return p["start"] if p.get("start") is not None else p["readAt"]
 

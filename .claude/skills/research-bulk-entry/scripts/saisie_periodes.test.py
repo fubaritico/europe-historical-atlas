@@ -92,6 +92,22 @@ class Entry(unittest.TestCase):
         self.assertEqual(e.unknown_territories, ["Pays de Retz"])
         self.assertIn("territoire à créer", [r["action"] for r in e.records if r.get("town") == "Machecoul"])
 
+    def test_a_date_of_wikidata_and_a_territory_s_existence_enter_with_the_item_as_source(self):
+        rel = R.vide(1400)
+        w = {"work": "Wikidata, Q157070", "kind": "crowd-database", "wikidata": "Q157070", "where": "P17 Q70802, P580 864, P582 1529",
+             "quote": "comté de Flandre (Q157070) P17 royaume de France (Q70802) : début 864, fin 1529", "file": "https://www.wikidata.org/wiki/Q157070"}
+        R.ajoute(rel, "comté de Flandre", R.periode("suzerain", "effective", 864, end=1529, suzerain="royaume de France", witnesses=[w]))
+        R.existe(rel, "comté de Flandre", 866, 1797, qid="Q157070")
+        ops = S.operations(base(), rel, 1400, [{"sheet": 20, "name": "Gand", "territory": "comté de Flandre"}]).batch()["operations"]
+        territory = next(o for o in ops if o["collection"] == "territories")
+        self.assertEqual((territory["data"]["existsFrom"], territory["data"]["existsTo"], territory["data"]["wikidata"]),
+                         ({"year": 866}, {"year": 1797}, "Q157070"))
+        source = next(o for o in ops if o["collection"] == "sources")
+        self.assertEqual((source["data"]["kind"], source["data"]["url"]), ("crowd-database", "https://www.wikidata.org/wiki/Q157070"))
+        element = next(o for o in ops if o["collection"] == "authority-elements")
+        self.assertEqual(element["data"]["date"], {"start": {"year": 864}, "end": {"year": 1529}})
+        self.assertEqual(element["data"]["lines"][0]["where"], "P17 Q70802, P580 864, P582 1529")
+
     def test_a_start_not_read_is_entered_circa_at_the_year_read(self):
         rel = R.vide(1400)
         R.ajoute(rel, "duché de Bretagne", R.periode("sovereign", "effective", None, read_at=1400, nature_said=False))

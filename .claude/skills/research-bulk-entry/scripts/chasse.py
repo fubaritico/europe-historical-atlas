@@ -90,6 +90,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chasse_noms import ambiguous, find_quote, fold, key_stems, near_query, same_name, search_forms  # noqa: E402
+import premiere_passe  # noqa: E402
 from chasse_oracle import ARCHIVE, Oracle, OracleDown  # noqa: E402
 import audit_lot  # noqa: E402
 import juge_sens  # noqa: E402
@@ -215,7 +216,7 @@ class Hunt(object):
     """
 
     def __init__(self, year, zone, lot, archive=ARCHIVE, oracle=None, model_fn=None, mode=None, model="opus",
-                 judge_model="sonnet", state_dir=None, dry=False):
+                 judge_model="sonnet", state_dir=None, dry=False, dates_fn=None):
         self.year, self.zone, self.lot, self.archive, self.dry = int(year), zone, lot, archive, dry
         self.zone_dir = os.path.join(archive, "workspaces/find-sources/%d/%s" % (self.year, zone))
         self.work_dir = os.path.join(self.zone_dir, "travail")
@@ -230,6 +231,9 @@ class Hunt(object):
             book_dirs=[os.path.join(archive, "atlas et livres/livres"), os.path.join(archive, "atlas et livres/atlases/transcripts")],
             wikidata_cache=os.path.join(archive, "oracle/data/wikidata-cache"),
             own_cache=os.path.join(self.dir, "wikidata"))
+        # the first pass on a territory's dates (premiere_passe.py): Wikidata, through the oracle's own reader
+        self.dates_fn = dates_fn or (lambda territory, suzerain, **kw: premiere_passe.first_pass(
+            territory, suzerain, same_name, fetch=getattr(self.oracle, "_fetch", None) or premiere_passe.fetch_json, **kw))
         self.state_path = os.path.join(self.dir, "etat.json")
         self.lot_data = self._read_lot()
         self.correction = self.lot_data.get("mode") == "correction"
@@ -1255,12 +1259,41 @@ class Hunt(object):
         above = a["au_dessus"] or ("personne" if a["statut"] in ("souverain", "independant") else "")
         if not above:
             return
+        if self._dates_from_wikidata(q, a, above):
+            return
         qid = self.add_question("dates", q["sujet"], parent=q["id"], level=q["niveau"])
         if qid:
             d = self.s["questions"][qid]
             d["dessus"], d["lien"] = above, q["id"]
             d["texte"] = ("Depuis quelle année %s est-il %s, et jusqu'à quand ? Une année de début ; une de fin si elle est dite." % (
                 q["sujet"], "souverain" if above == "personne" else "sous l'autorité de %s" % above))
+
+    def _dates_from_wikidata(self, q, a, above):
+        """The first pass (the dev, 2026-12-22): what Wikidata dates of the territory — its existence, and its element
+        under the suzerain — entered as the element's dates; True when it gave the element's start.
+
+        Returns:
+            bool: True when no question of dates is needed any more.
+        """
+        if self.dry or self.mode == "territoire":
+            return False
+        found = self.dates_fn(q["sujet"], None if above == "personne" else above,
+                              territory_qid=self._checked_qid(q.get("sujet_qid"), q["sujet"]),
+                              suzerain_qid=a.get("au_dessus_cadre"))
+        if found.get("qid") and any(y is not None for y in found["exists"]):
+            with releve.verrou(self.archive, self.year) as rel:
+                releve.existe(rel, q["sujet"], found["exists"][0], found["exists"][1], qid=found["qid"])
+            self.journal("Wikidata : %s (%s) existe de %s à %s." % (q["sujet"], found["qid"], found["exists"][0], found["exists"][1]))
+        element, w = found.get("element"), found.get("witness")
+        if not element or not w:
+            self.journal("Wikidata ne date pas %s sous %s : la question de ses dates est posée aux ouvrages." % (q["sujet"], above))
+            return False
+        dated = dict(a, debut=element["start"], fin=element["end"], citation=w["quote"], oeuvre=w["work"], kind=w["kind"],
+                     where=w["where"], file=w["file"], wikidata=w["wikidata"])
+        self._record(q, dated)
+        self.journal("Wikidata date %s sous %s : depuis %d%s (%s)." % (
+            q["sujet"], above, element["start"], ", jusqu'en %d" % element["end"] if element["end"] is not None else "", w["where"]))
+        return True
 
     def _settle_dates(self, q, answers):
         """Close a question of dates on the first answer that gives a start, written as the element's start (and its
@@ -1462,7 +1495,10 @@ class Hunt(object):
 
     @staticmethod
     def _witness(a):
-        return {"work": a["oeuvre"], "kind": a["kind"], "where": a["where"], "quote": a["citation"], "file": a["file"]}
+        w = {"work": a["oeuvre"], "kind": a["kind"], "where": a["where"], "quote": a["citation"], "file": a["file"]}
+        if a.get("wikidata"):
+            w["wikidata"] = a["wikidata"]  # a date of Wikidata's first pass: its line is the item's (saisie_periodes)
+        return w
 
     def _link_question(self, subject):
         for q in self.s["questions"].values():
