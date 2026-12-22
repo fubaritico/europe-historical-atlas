@@ -36,7 +36,10 @@ export async function coveredAt(
   territory: number,
   year: number
 ): Promise<boolean> {
-  return periodsInForce(periodIndex(await periodsOfBase(req)), territory, year).length > 0
+  // Its own periods are all `periodsInForce` reads: a city's save reads a few rows, not the table
+  return (
+    periodsInForce(periodIndex(await periodsOfBase(req, territory)), territory, year).length > 0
+  )
 }
 
 /**

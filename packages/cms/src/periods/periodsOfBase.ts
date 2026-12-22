@@ -22,11 +22,16 @@ import type { PayloadRequest } from 'payload'
 /**
  * Every dependency period of the base out of the bin, read for the chain.
  * @param req - the request, so the read runs in its transaction
+ * @param territory - one territory's periods only, when given — what a check of one territory needs (review ARCH-002)
  * @returns the periods, those that cannot be read left out (`dependencyPeriodOf`)
  */
-export async function periodsOfBase(req: PayloadRequest): Promise<DependencyPeriod[]> {
+export async function periodsOfBase(
+  req: PayloadRequest,
+  territory?: number
+): Promise<DependencyPeriod[]> {
   const { docs } = await req.payload.find({
     collection: 'territory-periods',
+    ...(territory === undefined ? {} : { where: { territory: { equals: territory } } }),
     depth: 0,
     pagination: false,
     req,
