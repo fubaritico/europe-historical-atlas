@@ -8,26 +8,22 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12** — REPO-782 (PR #22) et REPO-783 (PR #24)
-fusionnés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie de la base migrée. Les mots du dev partout :
-« l'élément "sous l'autorité de" » et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque
-Acer s'est démonté pendant la séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la
-dernière fois. Supprimer l'arbre `coder-2` (sa règle).
+**▶ LE SECOND CODEUR (europe-map-cd)** — REPO-782, REPO-783 et CMS-779 (PR #29) fusionnés. Il a **ATLAS-781** (le site et
+l'atlas sur le nouvel export), puis repasse historien : la recherche territoire par territoire et sa saisie (le dev, 22/12).
 
-**▶ LE CODEUR, 22/12 à 12 h 25 — l'épique CMS-772 « Les chaînes par territoires »** (le plan :
-`files/plans/cms/chains-by-territory.md`). **Dans `main`** : REPO-773, CORE-774, CMS-775 (PR #21), CMS-776 (PR #25, qui
-remplace la #23, fusionnée dans une branche), REPO-782, REPO-783. **La vraie base** : le premier `pnpm dev:cms` la migre
-(sauvegarde automatique avant) ; puis `pnpm rechain ecrire`, sur l'accord du dev, l'historien en pause ; lire le rapport
-dans `packages/cms/.rechain/` avec l'historien. **En cours** : CMS-777, la page d'un territoire (PR #26) — le calcul de
-la frise et les lectures commités ; reste le
-bloc React (un champ `ui` sur `Territories` : la frise, la liste des éléments, « Ajouter un élément » par le tiroir de
-Payload avec le territoire prérempli, comme `CitySheet/internal/PrefilledAddNew.tsx`, les villes) et le rattachement de
-villes (l'outil `TitleCities` à adapter au territoire). **Ses mots, toujours** : « sous l'autorité de », l'élément de sa
-séquence datée, sa durée datée ; jamais un terme inventé ; le complément écrit en entier. Les descriptions des tickets
-Jira de l'épique disent encore « période » : à reprendre avec ses mots. **Bloquant pour l'historien** : il ne saisit plus de
-chaîne avant CMS-778 et CMS-779. **CARTO-785** (la couleur de plusieurs pays) en Backlog. **Statuts Jira** : CMS-775,
-CMS-776, REPO-782 et CARTO-766 à 769 fusionnés, à fermer ; CMS-777 à passer « En cours » ; EHA-765 « En cours », sa PR
-fusionnée.
+**▶ LE CODEUR, 22/12 à 14 h 30 — l'épique CMS-772 « Les chaînes par territoires »** (le plan :
+`files/plans/cms/chains-by-territory.md`). **Dans `main`** : REPO-773, CORE-774, CMS-775 à CMS-779, REPO-782, REPO-783.
+**À fusionner par le dev** : PR #30 (CARTO-780, le Cartographe sur les éléments ; un commit, sans conflit), puis fermer
+CARTO-780 sur le tableau. **Reste** : ATLAS-781 (l'autre instance), puis **CMS-784**, par moi et sur son accord : retirer
+les titres, les maillons, le code du rechaînage (`src/rechain/`, `pnpm rechain`) et `TitleCities`.
+**La base, depuis le nettoyage du 22/12** (sa décision : on ne reconstitue pas l'historique des territoires à partir des
+titres, on le recherche) : aucun élément « sous l'autorité de », aucune fiche sous un territoire, « Tenue par (personne) »
+gardé seulement là où le titre avait une source. La liste « Sous l'autorité de » ne propose donc rien tant que la recherche
+n'a rien saisi : c'est normal. Copies gardées dans `packages/cms/.backups` : avant la migration (12 h 43) et avant le
+nettoyage (13 h 43). **Le site n'est pas public** (Netlify seulement, les noms de domaine montrent une page en
+construction) : ne pas alerter sur ce qu'il montre. **Ses mots, toujours** : « sous l'autorité de », l'élément de sa
+séquence datée, sa durée datée ; jamais un terme inventé. **CARTO-785** (la couleur de plusieurs pays) en Backlog.
+**Statuts Jira à régler** : EHA-765 et CARTO-769 « En cours », leurs PR fusionnées ; EHA-766 à 768 « Backlog », fusionnés.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les

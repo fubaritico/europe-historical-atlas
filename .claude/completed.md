@@ -2,39 +2,20 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-21 (17 h 37) → 2026-12-22 (00 h 01) — europe-map-aa, codeur : REPO-765 à CARTO-769, `main` mis à plat
+### 2026-12-22 (9 h 28 → 14 h 30) — europe-map-a9, codeur : CMS-776 à CARTO-780, la base nettoyée
 
-La fin de la plage 13 h 55 → 23 h 46 du journal, puis minuit ; le dev présent, à bout et injurieux.
+Une plage de 5 h au journal ; le dev présent, pressé et injurieux.
 
-- **Fusionnées par le dev** : REPO-765 (PR #14, l'import aligné sur les règles de chaîne), CARTO-766 (PR #15, la fiche de
-  ville en portail — _« à moitié résolu »_ selon lui), REPO-767 (PR #16, `netlify-cli` verrouillé dans `.github/netlify/`,
-  la production déployée par lui), REPO-768 (PR #17, l'aperçu filtré par chemins, `dorny/paths-filter`).
-- **`main` mis à plat** par le dev (`2f119cfa`, réécrit et poussé en force) ; son `reset --hard` précédé de mon stash,
-  tout remis ; ses réglages GitHub n'autorisent plus les commits de fusion.
-- **CARTO-769** (PR #18, ouverte, l'arbre sur sa branche) : le choix multiple dans `{Polities}` (s26 écrit d'abord), sa
-  suppression en un pas et la fenêtre d'erreur, sa copie. **Son essai** : suppression et annulation OK, copier-coller KO
-  (« ça colle que le premier ») — corrigé (`3be454fb` : « Copier » grisé sur un choix, les refus du collage dans la
-  fenêtre d'alerte), **non réessayé** ; la couleur à plusieurs **pas faite**.
-- **Mes fautes** : le remède SEC-001 de la revue appliqué sans juger (la PR #16 impossible à prouver avant sa fusion) ;
-  les PR #16 et #17 non rebasées sur `main` avant la fusion (le graphe croisé) ; un `git add` d'une variable que zsh ne
-  découpe pas ; la copie testée seule et pas par le chemin réel ; les refus du collage laissés à la barre d'état seule.
-
-### 2026-12-22 (00 h 10 → 10 h 55) — europe-map-aa, codeur : l'épique des chaînes par territoires, CMS-772
-
-Une plage d'environ onze heures ; le dev présent, puis sur son téléphone, à bout et injurieux.
-
-- **Son document lu** (`~/Desktop/Refactorisation de la base…md`) ; ses décisions point par point : un élément « sous
-  l'autorité de » par suzerain, jamais par personne ; la fin saisie, sinon le début du suivant ; l'interrègne ;
-  indépendant ≠ inconnu ; les sources facultatives ; titres et maillons à supprimer (DROP autorisé) ; la jonction.
-- **L'épique CMS-772** et ses douze tickets (REPO-773 à CMS-784), plus CARTO-785 (la couleur de plusieurs pays).
-- **Fusionnées par le dev** : PR #18 (CARTO-769), #19 (REPO-773), #20 (CORE-774).
-- **Fusionnées le 22/12 à midi** : #21 (CMS-775, le schéma), #22 (REPO-782), #24 (REPO-783), #25 (CMS-776, le rechaînage ;
-  la #23 avait été fusionnée dans la branche de CMS-775).
-- **Le rechaînage, prouvé sur une copie de la base** : 2 291 éléments, 0 refusé, 29 299 fiches ; une deuxième exécution
-  n'ajoute rien ; 715 chaînes changent, aucune chaîne connue perdue.
-- **Mes fautes** : des mots à moi au lieu des siens (« période de dépendance », « relevé de l'année »), écrits dans le
-  code, l'admin, le glossaire, Jira et chez le second codeur, retirés à sa demande ; des objections avant d'avoir
-  reformulé sa pensée ; des compléments laissés implicites ; des questions déjà tranchées reposées.
+- **Fusionnées par le dev** : CMS-776 (PR #25, qui remplace la #23 fusionnée dans la branche de CMS-775), CMS-777 (PR #26
+  et #27, la page d'un territoire), CMS-778 (PR #28, la fiche d'une ville), et la PR #29 de l'autre instance (CMS-779).
+  **CARTO-780** (PR #30) attend sa fusion. CMS-777 et CMS-778 sont fermés sur le tableau.
+- **La base** : migrée à 12 h 43, rechaînée à 12 h 51, puis **nettoyée à 13 h 43 sur sa décision** (CMS-776, son
+  commentaire) : le rechaînage avait donné aux éléments la durée des règnes. Il reste 0 élément, aucun « Sous l'autorité
+  de », 28 226 « Tenue par (personne) » sourcés. `.backups` réduit à deux copies (21 anciennes supprimées sur son accord).
+- **Mes fautes** : la #23 visait encore une branche et a été fusionnée hors de `main` ; CMS-777 commencé sans son « go » ;
+  les durées des éléments tirées des règnes sans qu'aucune source ne les dise, puis un remède proposé par script ; deux
+  scripts lancés depuis le disque externe sans leurs dépendances ; un rebase lancé sur `main` sans vérifier la branche
+  courante (sans effet) ; des alertes sur le site alors qu'il n'est pas public.
 
 ### 2026-12-22 (01 h 25 → 11 h 06) — europe-map-cd, second codeur : REPO-782 et REPO-783
 
