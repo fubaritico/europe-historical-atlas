@@ -7,8 +7,9 @@ and who the CMS says holds them; and the places the CMS says belong to it, and w
 country.json is what suivre_ligne.py writes (`ringLonLat`). A place is `dedans` when it lies inside the ring by more than
 `--band-km` from the border, `dehors` when outside by more than that, `indéterminé` inside the band (the map cannot say:
 calibration error plus the width of the printed line — never called right or wrong). For each place of the year the chain
-of effective hierarchy links is climbed from its holder's title to a sovereign title (`titles.sovereign`); the place is
-CONFORME when a territory name of the chain contains --polity, CONTRADICTION otherwise. Prints the counts and the
+of territories is climbed from the territory its sheet is under the authority of, by the « sous l'autorité de » elements in force
+(base_periodes.py, REPO-783), to the sovereign; the place is CONFORME when a territory name of the chain contains
+--polity, CONTRADICTION otherwise. Prints the counts and the
 contradictions in both directions. Reads packages/cms/cms.db read-only; writes nothing. numpy not needed; shapely is.
 """
 import argparse
@@ -21,6 +22,7 @@ import sys
 from shapely.geometry import Point, Polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import base_periodes  # noqa: E402
 import plan_geo as PG  # noqa: E402
 
 DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
@@ -69,33 +71,20 @@ def classify(lon: float, lat: float, poly_km: Polygon, band_km: float) -> str:
     return 'dedans' if poly_km.contains(p) else 'dehors'
 
 
-def climb(db, title_id: int, year: int, limit: int = 12) -> list:
-    """List the territory names from a holder's title up the effective links to a sovereign title.
+def climb(chains, territory_id: int, year: int) -> list:
+    """List the territory names from a sheet's territory up its periods in force to the sovereign, along the first
+    reading (base_periodes.py: the effective periods, else the homages; a loop or an unknown ends the climb).
 
     Args:
-        db (sqlite3.Connection): the CMS database, read-only.
-        title_id (int): the holder's title.
-        year (int): the links must cover this year.
-        limit (int): safety cap on the length (default 12); a cycle or a missing link also ends the climb.
+        chains (base_periodes.Chains): the base's periods, read once.
+        territory_id (int): the territory the sheet is under the authority of.
+        year (int): the year.
 
     Returns:
-        list[str]: territory names, holder first, sovereign last.
+        list[str]: territory names, the sheet's first, the last reached last.
     """
-    names, seen, tid = [], set(), title_id
-    while tid and tid not in seen and len(names) < limit:
-        seen.add(tid)
-        row = db.execute('select tr.name, t.sovereign from titles t left join territories tr on tr.id = t.territory_id '
-                         'where t.id = ?', (tid,)).fetchone()
-        if not row:
-            break
-        names.append(row[0] or '?')
-        if row[1]:
-            break
-        link = db.execute("select suzerain_id from hierarchy_links where vassal_id = ? and nature = 'effective' and deleted_at is null "
-                          'and date_start_year <= ? and (date_end_year is null or date_end_year >= ?) order by date_start_year desc',
-                          (tid, year, year)).fetchone()
-        tid = link[0] if link else None
-    return names
+    paths = chains.paths(territory_id, year)
+    return paths[0]["names"] if paths else []
 
 
 def main() -> None:
@@ -113,15 +102,17 @@ def main() -> None:
     ring = json.load(open(a.country))['ringLonLat']
     poly = km_polygon(ring)
     db = sqlite3.connect('file:%s?mode=ro' % a.db, uri=True)
-    rows = db.execute("select p.id, p.name, p.location, pp.holder_name, pp.holder_title_id from place_periods pp "
-                      "join places p on p.id = pp.place_id where pp.date_start_year = ? and pp.deleted_at is null "
-                      "and p.deleted_at is null", (a.year,)).fetchall()
+    chains = base_periodes.Chains(db)
+    if not chains.migrated:
+        print(base_periodes.NOT_MIGRATED)
+        sys.exit(1)
+    rows = [(x['place'], x['name'], x['location'], x['holderName'], x['territory']) for x in base_periodes.sheets_under(db, a.year)]
     counts = {}
     inside_wrong, outside_claimed = [], []
-    for pid, name, loc, holder, title_id in rows:
+    for pid, name, loc, holder, territory_id in rows:
         lon, lat = json.loads(loc)['coordinates'][:2]
         where = classify(lon, lat, poly, a.band_km)
-        chain = climb(db, title_id, a.year) if title_id else []
+        chain = climb(chains, territory_id, a.year) if territory_id else []
         conform = any(a.polity.lower() in (n or '').lower() for n in chain)
         if where == 'dedans' or (where == 'dehors' and conform):
             key = (where, 'CONFORME' if conform else ('SANS CHAÎNE' if not chain else 'CONTRADICTION'))

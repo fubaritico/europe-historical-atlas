@@ -10,7 +10,7 @@ import influence  # noqa: E402
 
 
 def place(i, lon, lat, country, n1, name=None):
-    return {'place': i, 'qid': 'Q%d' % i, 'name': name or 'p%d' % i, 'lonlat': (lon, lat), 'title': n1,
+    return {'place': i, 'qid': 'Q%d' % i, 'name': name or 'p%d' % i, 'lonlat': (lon, lat), 'territory': n1,
             'country': country, 'n1': n1, 'line': {'source': i, 'where': 'p. %d' % i, 'quotation': 'q%d' % i}}
 
 
@@ -26,36 +26,24 @@ class Km(unittest.TestCase):
         self.assertEqual(influence.km((3.0, 50.0), (3.0, 50.0)), 0)
 
 
-class Chain(unittest.TestCase):
-    def test_climbs_to_the_top_preferring_the_effective_bond(self):
-        links = {1: [(1, 9), (0, 2)], 2: [(0, 3)]}
-        self.assertEqual(influence.chain_of(1, links), [1, 2, 3])
-
-    def test_a_cycle_stops(self):
-        self.assertEqual(influence.chain_of(1, {1: [(0, 2)], 2: [(0, 1)]}), [1, 2])
-
-    def test_a_title_with_no_link_is_its_own_top(self):
-        self.assertEqual(influence.chain_of(7, {}), [7])
-
-
 class Deduce(unittest.TestCase):
     limits = {'country': 15, 'n1': 5}
 
     def test_close_neighbour_gives_its_n1(self):
         pts = [place(1, 3.0, 50.0, 'FR', 'Flandre')]
         r = influence.deduce((3.0, 50.0 + 3 * KM), pts, self.limits)
-        self.assertEqual((r['rank'], r['title']), ('n-1', 'Flandre'))
+        self.assertEqual((r['rank'], r['territory']), ('n-1', 'Flandre'))
         self.assertEqual(r['line']['source'], 1)
 
     def test_between_the_two_distances_gives_the_country_only(self):
         pts = [place(1, 3.0, 50.0, 'FR', 'Flandre')]
         r = influence.deduce((3.0, 50.0 + 10 * KM), pts, self.limits)
-        self.assertEqual((r['rank'], r['title']), ('country', 'FR'))
+        self.assertEqual((r['rank'], r['territory']), ('country', 'FR'))
 
     def test_beyond_the_country_distance_is_uncertain(self):
         pts = [place(1, 3.0, 50.0, 'FR', 'Flandre')]
         r = influence.deduce((3.0, 50.0 + 30 * KM), pts, self.limits)
-        self.assertEqual((r['rank'], r['title']), ('uncertain', 'FR'))
+        self.assertEqual((r['rank'], r['territory']), ('uncertain', 'FR'))
 
     def test_a_rival_country_nearly_as_close_is_a_border_case(self):
         pts = [place(1, 3.0, 50.0, 'FR', 'Flandre', 'Menin'), place(2, 3.0, 50.0 + 6.5 * KM, 'HRE', 'Hainaut', 'Mouscron')]

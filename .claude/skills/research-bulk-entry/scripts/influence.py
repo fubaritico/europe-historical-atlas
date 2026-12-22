@@ -10,8 +10,12 @@ Used as a module by rattrapage.py and the zone preparers: `read_places`, `thresh
 """
 import json
 import math
+import os
 import sqlite3
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import base_periodes  # noqa: E402
 
 DB = 'file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro'
 BANDS = (5, 10, 15, 20, 30, 50)
@@ -34,58 +38,42 @@ def km(a, b):
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
-def chain_of(title, links):
-    """The chain of homage of a title, up to the top.
-
-    :param title: a title id
-    :param links: vassal title → list of (rank, suzerain title), rank 0 for an effective bond
-    :returns: the titles from `title` to the top, a cycle cut where it closes
-    """
-    chain, seen = [title], {title}
-    while links.get(chain[-1]):
-        up = sorted(links[chain[-1]])[0][1]
-        if up in seen:
-            break
-        seen.add(up)
-        chain.append(up)
-    return chain
-
-
 def read_places(db, year):
-    """Every place of the year whose holder is read at the place itself, with its country and its n-1.
+    """Every place of the year whose holder is read at the place itself, with its country and its n-1 — on the
+    territories (REPO-783): the territory its sheet is under the authority of, its chain by the « sous l'autorité de » elements in
+    force (base_periodes.py).
 
     A line is read at the place when it names a holder, is not given « by district », and is not a deduction
-    (« source requise »). Places whose chain does not reach a title marked sovereign are left out: their country is
-    not known.
+    (« source requise »). Places whose chain does not end at a territory a period says sovereign are left out: their
+    country is not known.
 
     :param db: the base, open read-only
     :param year: the year of the sheets
-    :returns: dicts {place, qid, name, lonlat, title, n1, country, line: {source, where, quotation}}
+    :returns: dicts {place, qid, name, lonlat, territory, n1, country, line: {source, where, quotation}} — the three
+        last territory ids
     """
-    links = {}
-    for vassal, suzerain, nature in db.execute(
-            '''select vassal_id, suzerain_id, nature from hierarchy_links where deleted_at is null and suzerain_id is not null
-               and date_start_year <= ? and (date_end_year is null or date_end_year >= ?)''', (year, year)):
-        links.setdefault(vassal, []).append((0 if nature == 'effective' else 1, suzerain))
-    sovereign = {i for (i,) in db.execute('select id from titles where sovereign = 1 and deleted_at is null')}
+    chains = base_periodes.Chains(db)
+    if not chains.migrated:
+        raise SystemExit(base_periodes.NOT_MIGRATED)
     rows = db.execute(
-        '''select pp.place_id, p.wikidata, p.name, p.location, pp.holder_title_id, t.source_id, t."where", t.quotation
+        '''select pp.place_id, p.wikidata, p.name, p.location, pp.under_authority_of_id, t.source_id, t."where", t.quotation
            from place_periods pp join places p on p.id = pp.place_id
            join place_periods_testimonies t on t._parent_id = pp.id
-           where pp.date_start_year = ? and pp.deleted_at is null and p.deleted_at is null and pp.holder_title_id is not null
+           where pp.date_start_year = ? and pp.deleted_at is null and p.deleted_at is null and pp.under_authority_of_id is not null
              and t.holder_qid is not null and coalesce(t.by_district, 0) = 0
              and (t."where" is null or t."where" not like 'source requise%')
            order by pp.place_id, t._order''', (year,)).fetchall()
     out, seen = [], set()
-    for place, qid, name, location, title, source, where, quotation in rows:
+    for place, qid, name, location, territory, source, where, quotation in rows:
         if place in seen:
             continue
         seen.add(place)
-        chain = chain_of(title, links)
-        if chain[-1] not in sovereign:
+        path = chains.paths(territory, year)[0]
+        if path['end'] != 'sovereign':
             continue
+        ids = path['ids']
         out.append({'place': place, 'qid': qid, 'name': name, 'lonlat': tuple(json.loads(location)['coordinates']),
-                    'title': title, 'country': chain[-1], 'n1': chain[-2] if len(chain) >= 2 else chain[-1],
+                    'territory': territory, 'country': ids[-1], 'n1': ids[-2] if len(ids) >= 2 else ids[-1],
                     'line': {'source': source, 'where': where, 'quotation': quotation}})
     return out
 
@@ -145,7 +133,7 @@ def deduce(lonlat, points, limits, exclude=None):
     :param points: read places as `read_places` gives them
     :param limits: the year's distances, as `thresholds` gives them
     :param exclude: the place's own id, if it is in the base
-    :returns: {title, rank: 'n-1'|'country'|'uncertain', neighbour, km, line, rival}, or None with no read place at all.
+    :returns: {territory, rank: 'n-1'|'country'|'uncertain', neighbour, km, line, rival}, or None with no read place at all.
         `uncertain` when the nearest read place is beyond the country's distance, or when a read place of another
         country lies nearly as close (a border town): the country of the nearest is still given, the belonging hatched.
     """
@@ -156,12 +144,12 @@ def deduce(lonlat, points, limits, exclude=None):
     rival = next(((e, q) for e, q in around[1:] if q['country'] != near['country']), None)
     border = rival is not None and rival[0] <= max(d, 1.0) * BORDER_RATIO
     if d <= limits['n1'] and not border:
-        rank, title = 'n-1', near['n1']
+        rank, territory = 'n-1', near['n1']
     elif d <= limits['country'] and not border:
-        rank, title = 'country', near['country']
+        rank, territory = 'country', near['country']
     else:
-        rank, title = 'uncertain', near['country']
-    return {'title': title, 'rank': rank, 'neighbour': near, 'km': round(d, 1), 'line': near['line'],
+        rank, territory = 'uncertain', near['country']
+    return {'territory': territory, 'rank': rank, 'neighbour': near, 'km': round(d, 1), 'line': near['line'],
             'rival': rival and {'name': rival[1]['name'], 'km': round(rival[0], 1)}}
 
 

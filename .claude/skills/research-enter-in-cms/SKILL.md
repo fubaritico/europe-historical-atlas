@@ -34,13 +34,21 @@ and Spain). Everything goes through the coder's command (CMS-592, `23cc85b4`), r
 - `pnpm cms:batch ecrire <file.json>` — for real, the base copied into `packages/cms/.backups/` before writing.
 - Options in words, never `--flags` (`payload run` swallows them): `rythme=<n>` (operations a second, 20 by default),
   `resultat=<path>` (by default `<file>.resultat.json`). A command whose first word is not `essai` or `ecrire` is refused.
-- **After every `ecrire` that writes links, `python3 -I .claude/skills/research-enter-in-cms/scripts/chain_check.py --since
-  <the day>`** (2026-12-04) — every link to re-read is listed (WIKIPEDIA SEUL, AUTRE TITRE, RECOPIÉ, ALLIANCE): each is
-  re-read in a work, then kept, corrected or put in the bin before the export. It flags, it never decides.
-  **The decisions are a file, never typed operations**: `chain_fix.py <decisions.tsv>` (one link a line: `retirer`,
-  `suzerain=<title id>` or `garder`, each with its reason — the work and page, or the rule) writes the `cms:batch` file,
-  then `essai`, `ecrire`, `verify_batch.py`, `chain_check.py` again. A link kept goes to the register of links read,
-  `/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv`, and is not flagged again. Tried on 2026-12-04: Poland 1100 (link 124).
+- **The entry of a research is one file the scripts write** (REPO-783): `build_saisie.py <year> <zone>` writes
+  `resultats/saisie-cms.json` — the « sous l'autorité de » elements of the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice the zone's chains pass through, **from the
+  sovereign down** (the CMS refuses a period whose suzerain has no period covering its start), each with its lines of
+  source; then every sheet « sous l'autorité de » its territory, the person in bonus — and `saisie-cms.md`'s part says
+  what is confirmed, created, or another reading beside the base's. `essai`, then `ecrire`, then `verify_batch.py`.
+- **After every `ecrire` that writes periods, `python3 -I .claude/skills/research-enter-in-cms/scripts/chain_check.py --since
+  <the day>`** (2026-12-04; on the periods since REPO-783) — every period to re-read is listed (WIKIPEDIA SEUL, AUTRE
+  TERRITOIRE, RECOPIÉ, ALLIANCE; with `--year`, BOUCLE and SUZERAIN SANS PÉRIODE): each is re-read in a work, then kept,
+  corrected or put in the bin before the export. It flags, it never decides; a period without a line is no fault.
+  **The decisions are a file, never typed operations**: `chain_fix.py <decisions.tsv>` (one period a line: `retirer`,
+  `suzerain=<territory id>`, `hommage` or `garder`, each with its reason — the work and page, or the rule) writes the
+  `cms:batch` file, then `essai`, `ecrire`, `verify_batch.py`, `chain_check.py` again. A period kept goes to the register
+  of periods read, `/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/periodes-relues.tsv`, and is not flagged again
+  (the links' register, `liens-relus.tsv`, was for the titles' links, gone with them). **A year done**: `year_check.py
+  <year>` — every territory in force or cited by a sheet answers to a suzerain, or is sovereign.
 - **After every `ecrire`, the one check: `python3 .claude/skills/research-enter-in-cms/scripts/verify_batch.py <file.json>`** —
   every id the result announces re-read in the base, no id announced twice (2026-11-28: `ecrire` once announced id 1054
   for 49 creations and wrote none; each lead's own check had misread a clean result). « OK n/n » or the export waits.
@@ -84,7 +92,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   in the bin**, never deleted (CMS-508, the dev's go of 2026-11-24 — 39 sheets deleted that morning had to be put back
   by hand): a `trash` operation by its `id` (never `deletedAt` written by hand — refused). It leaves every
   search and the export; the dev restores it, or empties the bin, in the admin — my key deletes nothing. On
-  `place-periods`, `places`, `period-names`, `sources`, `titles`, `hierarchy-links` only; never a record of the dev's, nor
+  `place-periods`, `places`, `period-names`, `sources`, `territory-periods` (and `titles`, `hierarchy-links` until CMS-784) only; never a record of the dev's, nor
   one I did not create; never `people`, `territories`, `confessions`, `importance-reasons`. Two refusals to expect: one
   record at a time, by `id` (a `where` writing `deletedAt` is refused); a place a sheet or an event cites, a source a
   line cites, a title a link or a sheet cites, is refused and the message names what cites it — so undo **in order:
@@ -135,8 +143,8 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   without a gap to the sovereign.** Climbing it is also the check: each link —
   this vassal really held of that suzerain at the date — is proven by its own witness, so a wrong holder shows up as a
   link no source carries. **Each link is established once for a given date**, then reused by every place under that
-  lord: more work once, more reliability everywhere (the dev, same day). They are entered in the base as titles and hierarchical links
-  (CMS-422, step 5 below); the year's register `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
+  lord: more work once, more reliability everywhere (the dev, same day). They are entered in the base as the territories'
+  « sous l'autorité de » elements (`territory-periods`, CMS-775; step 5 below), the sheet « sous l'autorité de » its territory; the year's register `/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/toutes-zones/resultats/vassalage.md` — one line per link: the vassal,
   its suzerain, the witness, the doubt if any — stays the working list every research lot reads first and extends.
 - **The map is the dev's.** A fact that changes a border or a suzerain is entered as a source line *and* sent to the
   code instance; nobody touches `years/` — he decides in the Cartographer.
@@ -289,17 +297,20 @@ that exists is reused (its id), never created again.
    - **`wikidata` is unique** in places, people and territories (b76c62c, 15/11): a create or a correction that
      repeats a QID another record carries is refused (a validation error on « wikidata »). Never retry with an altered
      QID: find the record that carries it and reuse it. An empty `wikidata` is stored as absent.
-5. **Titles and hierarchical links** (`titles`, `hierarchy-links`, CMS-422). A title is a person holding a territory over a
-   date; a link, a title answering to another (« no-one » only when a source says so). **One of each per person,
-   territory and years — per vassal, suzerain and years** (e3f15e4, 15/11): a second one is refused and the refusal
-   names the existing record; a second source saying the same thing is **one more line on it**, never a second record.
-   Enter titles and links **in series, never in parallel** (two creates sent together can both pass). A person holding
-   several titles is given the one under which the place lies; a family named as holder is the person at its head in
-   1100, the family being his `house`. Our own register (`vassalage.md`) is never a source.
-   **A link is an effective subjection, title by title** (the dev, 2026-12-04; `/research-find-sources`, « Never »): never an
-   alliance, a marriage or a policy; a homage or a tribute alone stays the de jure line of the note; a bond read for
-   one title of a person is never entered on another of his titles. The base has only « suzerain » for now — the
-   kind of the bond (effective / homage alone) is asked of the coder (CMS-620).
+5. **The « sous l'autorité de » elements** (`territory-periods`, CMS-775; the dev, 2026-12-22 — titles and links of titles are no
+   longer written: they are deduced, and go with CMS-784). A period is a territory, what is above it — a suzerain
+   territory (`answersTo: suzerain`, `suzerain`), no one (`sovereign`, a reading says so) or `unknown` — its `nature`
+   (`effective`, `homage`), its `date` (`start.year` required; `end` when a source gives it — without it, the period
+   lasts until the next of its nature starts), `persons` in bonus, `lines` of source optional. **One period per
+   suzerain, never one per person**: the ten dukes of Brittany under France are one period, ten persons. The CMS finds a
+   period again by territory, answersTo, suzerain, nature and start year: a file run again creates nothing twice, and
+   two readings of one start with two suzerains are two periods (a divided history). **Enter from the top down**: the
+   CMS refuses a suzerain with no period covering the start, a loop, a territory under itself. A sheet is
+   `underAuthorityOf` a territory a period covers at the sheet's year (refused otherwise), `holderPerson` in bonus —
+   `holderTitle` is no longer written. `build_saisie.py` writes all of it (above); by hand only what it lists « à créer ».
+   **A period is an effective subjection** (the dev, 2026-12-04; `/research-find-sources`, « Never »): never an
+   alliance, a marriage or a policy; a homage or a tribute alone is `nature: homage`; a bond read for one territory of a
+   person is never entered on another of his territories.
    - **A territory** (`territories`, « Territoires »): `name` — its French name, French alone —
      `kind`, `wikidata`, and **`otherNames` with an English line, required since 2026-11-23** (CMS-495):
      `[{ "language": "en", "form": "County of Champagne" }]`, other languages (`es`, `it`, `de`) optional, French
@@ -326,8 +337,8 @@ that exists is reused (its id), never created again.
   45 titles and 26 links twice — and again for Italy the same morning (36 territories, 46 people), the lost operations
   having been only sources, places and sheets: **every** QID-less person or territory of the file is created again, not
   only the lost ones. So: `verify_batch.py` (it names the ids announced and absent), re-run, `verify_batch.py <file>
-  <second result>`, then **`scripts/undo_duplicates.py <day> <out.json>`** — it moves the sheets and links citing a
-  duplicate title to the one kept and bins the duplicate titles and links (one `cms:batch` file: `essai`, `ecrire`,
+  <second result>`, then **`scripts/undo_duplicates.py <day> <out.json>`** — it moves the sheets and periods citing a
+  duplicate territory or person to the one kept and bins the duplicate periods (one `cms:batch` file: `essai`, `ecrire`,
   `verify_batch.py`, the script again until 0). The duplicate people and territories go only by `pnpm cms:merge`, which
   copies the base each time — said to the dev before a series (CMS-663: a merge by lots). **The cause** (the coder,
   CMS-593): any reader of `cms.db` during an `ecrire` — an `essai`, a `verify_batch.py`, `sqlite3`, the drawing chain

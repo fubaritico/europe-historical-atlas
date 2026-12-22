@@ -42,15 +42,16 @@ except sqlite3.Error as error:  # the names are a comfort of --list; the counts 
     print('noms des lieux illisibles (%s) : la liste donnera les identifiants' % error)
 
 sheets = []
-for sheet, place, location, title in db.execute(
-        'select pp.id, p.id, p.location, pp.holder_title_id from place_periods pp join places p on p.id = pp.place_id '
+for sheet, place, location, territory in db.execute(
+        # « sous l'autorité de » (REPO-783), the territory a sheet is under, where the holder title was
+        'select pp.id, p.id, p.location, pp.under_authority_of_id from place_periods pp join places p on p.id = pp.place_id '
         'where pp.date_start_year = ?', (YEAR,)):
     try:
         lon, lat = json.loads(location)['coordinates'][:2]
     except (TypeError, ValueError, KeyError):
         continue
     if WEST <= lon <= EAST and SOUTH <= lat <= NORTH:
-        sheets.append((sheet, place, title))
+        sheets.append((sheet, place, territory))
 
 lines = collections.defaultdict(list)
 for parent, subject, kind in db.execute(
@@ -58,7 +59,7 @@ for parent, subject, kind in db.execute(
     lines[parent].append((subject, kind))
 
 holder, existence = collections.defaultdict(list), collections.defaultdict(list)
-for sheet, place, title in sheets:
+for sheet, place, territory in sheets:
     held = [kind for subject, kind in lines[sheet] if subject == 'holder']
     other = [kind for subject, kind in lines[sheet] if subject != 'holder']
     label = names.get(place, 'lieu %d' % place)
@@ -66,8 +67,8 @@ for sheet, place, title in sheets:
         holder['un ouvrage cité (à relire dans son texte)'].append(label)
     elif held:
         holder['Wikipédia seule'].append(label)
-    elif title is not None:
-        holder['détenteur sans ligne (le pays dessiné sous la ville)'].append(label)
+    elif territory is not None:
+        holder['sous un territoire, sans ligne'].append(label)
     else:
         holder['sans détenteur'].append(label)
     if any(k in WORKS for k in other):

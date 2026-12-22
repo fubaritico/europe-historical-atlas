@@ -1,8 +1,10 @@
-"""Tests of build_saisie.py's link operations (REPO-764) — the script run on a small archive in a temporary folder,
-the CMS's base read-only as it always is: python3 -I <this file>.
+"""Tests of build_saisie.py — the script run on a small archive in a temporary folder, the CMS's base read-only as it
+always is: python3 -I <this file>.
 
-The cases: a territory's links become operations (créer when the base holds no title for it), one the judge holds back
-is « à décider », and a lot of towns alone writes no liens.json — its saisie.json unchanged by the territories.
+The cases: the entry by periods (REPO-783) — a territory's chain from the list of the territories already researched for the year becomes its periods, top down,
+their lines beside; a town under the authority of its chain's first territory, the person a bonus; an old liens.json
+kept aside; no list of the territories already researched for the year, nothing invented; an unjudged report entered. The towns: an open question and the judge's error
+are notes, a holder not read keeps the base's.
 """
 import json
 import os
@@ -46,6 +48,7 @@ def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964", nature="
     db = sqlite3.connect(path)
     db.executescript("""
       create table people (id integer primary key, name text, wikidata text);
+      create table sources (id integer primary key, meta_path text, deleted_at text);
       create table territories (id integer primary key, name text, wikidata text, deleted_at text);
       create table titles (id integer primary key, label text, person_id integer, territory_id integer,
                            date_start_year numeric, date_end_year numeric, sovereign integer default 0);
@@ -54,7 +57,11 @@ def small_base(tmp, suzerain="ducs d'Autriche", suzerain_qid="Q131964", nature="
       create table hierarchy_links_lines (_parent_id integer, source_id integer);
       create table places (id integer primary key, wikidata text, deleted_at text);
       create table place_periods (id integer primary key, place_id integer, holder_title_id integer, holder_name text,
-                                  holder_qid text, date_start_year numeric, deleted_at text);""")
+                                  holder_qid text, date_start_year numeric, deleted_at text, under_authority_of_id integer);
+      create table territory_periods (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+        date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
+      create table territory_periods_lines (_parent_id int, source_id int, quotation text);
+      create table territory_periods_persons (_parent_id int, person_id int);""")
     db.executemany("insert into people values (?, ?, ?)", [(1, "les Habsbourg", None), (2, "Albert IV", None)])
     db.executemany("insert into territories values (?, ?, ?, null)", [(1, "comté de Pazin", None), (2, suzerain, suzerain_qid)])
     db.executemany("insert into titles values (?, ?, ?, ?, ?, ?, 0)", [(1, "Pazin", 1, 1, 1374, None), (2, "Autriche", 2, 2, 1395, None)])
@@ -86,248 +93,138 @@ PAZIN = {"territory": "comté de Pazin", "titleId": None, "date": "1400", "topPo
     {"lord": "ducs d'Autriche", "holdsOf": None, "status": "sovereign"}]}
 
 
-class Links(unittest.TestCase):
-    def test_a_territory_s_link_becomes_an_operation_with_its_line(self):
+def with_releve(tmp, periods=True):
+    """The list of the territories already researched for the year of the archive: the county of Pazin under the dukes of Austria, they sovereign."""
+    sys.path.insert(0, HERE)
+    import releve
+    with releve.verrou(tmp, 1400) as rel:
+        if periods:
+            releve.ajoute(rel, "comté de Pazin", releve.periode("suzerain", "effective", 1374, suzerain="ducs d'Autriche", lot="L",
+                                                               witnesses=[{"work": "Ein Werk", "kind": "scholarly", "where": "p. 1", "quote": QUOTE, "file": "/x"}],
+                                                               persons=[{"name": "les Habsbourg", "qid": None, "from": None}]))
+            releve.ajoute(rel, "ducs d'Autriche", releve.periode("sovereign", "effective", 1379, lot="L"))
+
+
+class Periods(unittest.TestCase):
+    """The entry by periods (REPO-783): one cms:batch file, the periods top down, then the sheets."""
+
+    def test_a_territory_s_chain_becomes_its_periods_top_down_with_their_lines(self):
         with tempfile.TemporaryDirectory() as tmp:
             zone = archive(tmp, [json.loads(json.dumps(PAZIN))])
+            with_releve(tmp)
             res = run(tmp)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            self.assertEqual([(l["vassal"], l["suzerain"], l["nature"], l["action"], l["date"]) for l in links],
-                             [("comté de Pazin", "ducs d'Autriche", "de fait", "créer", "1400")])
-            self.assertEqual(links[0]["lines"][0]["quote"], QUOTE)
-            self.assertIn("Liens entre territoires (1)", open(os.path.join(zone, "resultats/saisie.md"), encoding="utf-8").read())
-
-    def test_a_link_the_judge_doubts_is_entered_with_its_remark(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            zone = archive(tmp, [json.loads(json.dumps(PAZIN))],
-                           judge_errors=[{"place": "comté de Pazin [R0.c0]", "check": "semantic_unsupported"}])
-            self.assertEqual(run(tmp).returncode, 0)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            self.assertEqual([(l["action"], l["blocages"]) for l in links], [("créer", ["semantic_unsupported"])])
-
-    def test_an_independent_territory_says_it_answers_to_no_one(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            zone = archive(tmp, [{"territory": "Raguse", "titleId": None, "date": "1400", "topPolityQid": "Q154849",
-                                  "expectedMacroQid": "Q154849", "chain": [
-                {"lord": "Raguse", "holdsOf": None, "status": "independent"}]}])
-            self.assertEqual(run(tmp).returncode, 0)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            self.assertEqual([(l["vassal"], l["suzerain"], l["action"]) for l in links], [("Raguse", None, "créer")])
-
-    def links_against(self, base_suzerain, base_qid, read_qid="Q131964", nature="effective", chain=None, top=None,
-                      lines=0, more="", read=None, terr_more=None):
-        with tempfile.TemporaryDirectory() as tmp:
-            terr = json.loads(json.dumps(PAZIN))
-            terr["titleId"] = 1
-            terr["chain"] = chain or terr["chain"]
-            terr["chain"][0]["holdsOfQid"] = read_qid
-            terr["chain"][0].update(read or {})
-            terr.update(terr_more or {})
-            zone = archive(tmp, [terr])
-            res = run(tmp, small_base(tmp, base_suzerain, base_qid, nature, top, lines, more))
-            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-            return json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-
-    def test_the_base_s_same_suzerain_is_confirmed_by_its_qid(self):
-        [link] = self.links_against("ducs d'Autriche", "Q131964")
-        self.assertEqual([link["action"], link["previous"]], ["confirmer", None])
-
-    def test_another_suzerain_of_a_link_without_source_is_replaced(self):
-        # point D: a link of the base with no line of a source is replaced
-        [link] = self.links_against("royaume de Hongrie", "Q171150")
-        self.assertEqual([link["action"], link["previous"]["qid"], link["previousKept"]], ["corriger", "Q171150", False])
-
-    def test_another_suzerain_of_a_sourced_link_is_created_beside_and_the_base_s_kept(self):
-        # point D: a link of the base with a line of a source is never replaced, kept as a contrary reading
-        [link] = self.links_against("royaume de Hongrie", "Q171150", lines=2)
-        self.assertEqual([link["action"], link["previous"]["lineCount"], link["previousKept"]], ["créer", 2, True])
-
-    def test_a_name_inside_another_s_is_not_the_same_suzerain(self):
-        # Review QUAL-002: « ducs d'Autriche » is not « ducs d'Autriche-Este »; no territory of the base bears the name
-        # read, so nothing settles it (point E).
-        [link] = self.links_against("ducs d'Autriche-Este", None, read_qid=None)
-        self.assertEqual([link["action"], link["blocages"]], ["créer", ["suzerain_non_identifie"]])
-
-    def test_the_base_s_one_territory_of_the_name_read_is_confirmed_by_its_id(self):
-        [link] = self.links_against("ducs d'Autriche", None, read_qid=None)
-        self.assertEqual(link["action"], "confirmer")
-
-    def test_a_name_two_territories_bear_settles_nothing_the_base_kept_beside(self):
-        # point E: comté de Catanzaro ×2 in the base — the name read is no proof of either
-        [link] = self.links_against("comté de Catanzaro", None, read_qid=None, read={"holdsOf": "comté de Catanzaro"},
-                                    more="insert into territories values (9, 'comté de Catanzaro', null, null);")
-        self.assertEqual((link["action"], link["previousKept"]), ("créer", True))
-
-    def test_a_qid_read_is_compared_with_the_territory_of_that_qid_in_the_base(self):
-        # the base's suzerain has no QID on its territory row read, another territory carries the QID read
-        [link] = self.links_against("ducs d'Autriche", None, read_qid="Q999",
-                                    more="insert into territories values (9, 'ailleurs', 'Q999', null);")
-        self.assertEqual(link["action"], "corriger")
-
-    def test_a_homage_in_the_base_stays_and_the_effective_link_is_created_beside(self):
-        # point C: Aquitaine's homage to France is never replaced by the effective link read
-        [link] = self.links_against("ducs d'Autriche", "Q131964", nature="homage")
-        self.assertEqual([link["action"], link["previous"], link["nature"]], ["créer", None, "de fait"])
-
-    def test_a_homage_read_against_the_same_homage_is_confirmed(self):
-        [link] = self.links_against("ducs d'Autriche", "Q131964", nature="homage", read={"nature": "homage"})
-        self.assertEqual([link["action"], link["nature"]], ["confirmer", "hommage"])
-
-    def test_the_base_s_chain_climbs_by_the_effective_link_before_a_homage(self):
-        # point A: Bar in 1400, homage to France and effective to Germany — the effective one is compared
-        more = ("insert into people values (5, 'Charles VI', null);"
-                "insert into territories values (5, 'royaume de France', 'Q70972', null);"
-                "insert into titles values (5, 'France', 5, 5, 1380, null, 1);"
-                "insert into hierarchy_links values (0, 1, 5, 1400, null, null, 'homage');")
-        [link] = self.links_against("royaume de Germanie", "Q1", read_qid="Q1", more=more)
-        self.assertEqual(link["action"], "confirmer")
-
-    def test_a_pledge_or_a_tribute_is_entered_with_its_nature_and_the_remark(self):
-        # point F: the base has no nature for them
-        for bond in ("pledge", "tribute", "personal_union"):
-            [link] = self.links_against("ducs d'Autriche", "Q131964", read={"nature": bond})
-            self.assertEqual([link["action"], link["nature"], link["blocages"]], ["créer", bond, ["nature_absente_de_la_base"]])
-
-    def test_a_link_read_at_another_year_is_entered_with_the_remark(self):
-        # point G
-        [link] = self.links_against("ducs d'Autriche", "Q131964", terr_more={"date": "1395"})
-        self.assertEqual([link["action"], link["blocages"]], ["confirmer", ["date_hors_annee"]])
-        [link] = self.links_against("ducs d'Autriche", "Q131964", terr_more={"date": "1395", "coversYear": True})
-        self.assertEqual(link["action"], "confirmer")
-        [link] = self.links_against("ducs d'Autriche", "Q131964", terr_more={"date": "1390-1410"})
-        self.assertEqual(link["action"], "confirmer")
-
-    def sovereign_given_a_suzerain(self, witnesses):
-        with tempfile.TemporaryDirectory() as tmp:
-            terr = {"territory": "Valachie", "titleId": 1, "date": "1400", "topPolityQid": "Q12560",
-                    "expectedMacroQid": "Q12560", "witnesses": witnesses,
-                    "chain": [{"lord": "Valachie", "holdsOf": "Empire ottoman", "holdsOfQid": "Q12560", "status": "vassal"},
-                              {"lord": "Empire ottoman", "holdsOf": None, "status": "sovereign"}]}
-            zone = archive(tmp, [terr])
-            base = small_base(tmp, more="delete from hierarchy_links; update titles set sovereign=1 where id=1;")
-            self.assertEqual(run(tmp, base).returncode, 0)
-            return json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-
-    def test_a_sovereign_of_the_base_given_a_suzerain_by_one_work_is_entered_with_the_remark(self):
-        # point H: Valachie, Bosnie, Achaïe are sovereigns in the base; a reading that contradicts it needs two works
-        [link] = self.sovereign_given_a_suzerain([])
-        self.assertEqual([link["action"], link["blocages"]], ["créer", ["souverain_sans_deux_temoins"]])
-
-    def test_a_sovereign_of_the_base_given_a_suzerain_by_two_works_is_created(self):
-        other = {"work": "Ein anderes Werk", "kind": "scholarly", "where": "p. 2", "quote": QUOTE}
-        [link] = self.sovereign_given_a_suzerain([other])
-        self.assertEqual(link["action"], "créer")
-
-    def test_a_held_link_reading_another_suzerain_stops_the_comparison(self):
-        # review ARCH-001: Pazin -> C held back (another year), C -> D never compared with the base's B -> D
-        chain = [{"lord": "comté de Pazin", "holdsOf": "C", "status": "vassal", "date": "1395"},
-                 {"lord": "C", "holdsOf": "D", "holdsOfQid": "QD", "status": "vassal"},
-                 {"lord": "D", "holdsOf": None, "status": "sovereign"}]
-        links = self.links_against("B", "QB", read_qid="QC", chain=chain, top=("D", "QD"))
-        self.assertEqual([(l["vassal"], l["action"]) for l in links], [("comté de Pazin", "corriger"), ("C", "créer")])
-
-    def test_independence_read_against_a_base_title_with_no_one_above_is_confirmed(self):
-        # review ARCH-002
-        [link] = self.links_against("ducs d'Autriche", "Q131964", more="delete from hierarchy_links;", chain=[
-            {"lord": "comté de Pazin", "holdsOf": None, "status": "independent"}])
-        self.assertEqual([link["action"], link["suzerain"]], ["confirmer", None])
-
-    def test_a_title_that_no_longer_exists_is_closed_never_linked(self):
-        # point I
-        [link] = self.links_against("ducs d'Autriche", "Q131964", chain=[
-            {"lord": "comté de Pazin", "holdsOf": None, "status": "ended"}])
-        self.assertEqual([link["action"], link["suzerain"], link["titleId"]], ["clore le titre", None, 1])
-
-    def two_suzerains(self, months):
-        with tempfile.TemporaryDirectory() as tmp:
-            terrs = []
-            for (sz, m) in zip(("A", "B"), months):
-                terrs.append({"territory": "comté de Pazin", "titleId": None, "date": "1400", "topPolityQid": "Q" + sz,
-                              "expectedMacroQid": "Q" + sz, "chain": [
-                                  {"lord": "comté de Pazin", "holdsOf": sz, "status": "vassal", "monthsHeld": m},
-                                  {"lord": sz, "holdsOf": None, "status": "sovereign"}]})
-            zone = archive(tmp, terrs)
-            self.assertEqual(run(tmp).returncode, 0)
-            return json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-
-    def test_two_suzerains_the_same_year_are_both_kept_the_longest_shown(self):
-        # cases 1 and 6: two suzerains de fait in the year, or one that changed in it
-        links = self.two_suzerains([8, 4])
-        self.assertEqual([(l["suzerain"], l["action"], l["shown"]) for l in links], [("A", "créer", True), ("B", "créer", False)])
-
-    def test_two_suzerains_replace_an_unsourced_base_link_once_by_the_one_shown(self):
-        # review QUAL-001: the base's Pazin -> ducs d'Autriche, no line; read A for 8 months, B for 4
-        with tempfile.TemporaryDirectory() as tmp:
-            terrs = [{"territory": "comté de Pazin", "titleId": 1, "date": "1400", "topPolityQid": "Q" + sz,
-                      "expectedMacroQid": "Q" + sz, "chain": [
-                          {"lord": "comté de Pazin", "holdsOf": sz, "holdsOfQid": "Q" + sz, "status": "vassal", "monthsHeld": m},
-                          {"lord": sz, "holdsOf": None, "status": "sovereign"}]} for sz, m in (("A", 8), ("B", 4))]
-            zone = archive(tmp, terrs)
-            self.assertEqual(run(tmp).returncode, 0)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            self.assertEqual([(l["suzerain"], l["action"], l["shown"], bool(l["previous"])) for l in links],
-                             [("A", "corriger", True, True), ("B", "créer", False, False)])
-
-    def test_two_suzerains_without_how_long_each_held_are_both_entered_neither_shown(self):
-        links = self.two_suzerains([None, 4])
-        self.assertEqual([(l["action"], l["shown"]) for l in links], [("créer", False), ("créer", False)])
-
-    def test_past_a_divergence_the_base_is_no_longer_compared(self):
-        # CMS Pazin → B → D, research Pazin → C → D: C → D is created, never confirmed by B's link (Copilot, PR #12).
-        chain = [{"lord": "comté de Pazin", "holdsOf": "C", "status": "vassal"},
-                 {"lord": "C", "holdsOf": "D", "holdsOfQid": "QD", "status": "vassal"},
-                 {"lord": "D", "holdsOf": None, "status": "sovereign"}]
-        links = self.links_against("B", "QB", read_qid="QC", chain=chain, top=("D", "QD"))
-        self.assertEqual([(l["vassal"], l["action"]) for l in links], [("comté de Pazin", "corriger"), ("C", "créer")])
-
-    def test_a_territory_the_frame_stopped_on_is_not_entered_independent(self):
-        # point H: the frame stops the chain on a witness; it is no proof that the territory answers to no one
-        with tempfile.TemporaryDirectory() as tmp:
-            zone = archive(tmp, [{"territory": "royaume de Bohême", "titleId": None, "date": "1400", "topPolityQid": "Q42585",
-                                  "expectedMacroQid": "Q42585", "chain": [
-                                      {"lord": "royaume de Bohême", "holdsOf": None, "status": "sovereign"}]}])
-            self.assertEqual(run(tmp).returncode, 0)
+            ops = json.load(open(os.path.join(zone, "resultats/saisie-cms.json"), encoding="utf-8"))["operations"]
+            self.assertEqual([o["collection"] for o in ops[:1]], ["sources"], "the work of its line, created")
+            ops = ops[1:]
+            self.assertEqual([(o["collection"], o["data"]["territory"], o["data"]["answersTo"]) for o in ops],
+                             [("territory-periods", 2, "sovereign"), ("territory-periods", 1, "suzerain")])
+            self.assertEqual((ops[1]["data"]["suzerain"], ops[1]["data"]["date"], ops[1]["data"]["persons"]),
+                             (2, {"start": {"year": 1374}}, [{"person": 1}]))
+            lines = json.load(open(os.path.join(zone, "resultats/saisie-cms-lignes.json"), encoding="utf-8"))
+            self.assertEqual(next(x for x in lines if x["territory"] == "comté de Pazin")["lines"][0]["quote"], QUOTE)
+            md = open(os.path.join(zone, "resultats/saisie.md"), encoding="utf-8").read()
+            self.assertIn("Les éléments « sous l'autorité de » (2)", md)
             self.assertFalse(os.path.exists(os.path.join(zone, "resultats/liens.json")))
 
-    def test_a_link_an_encyclopaedia_alone_states_is_entered_with_the_audit_s_remark(self):
+    def test_a_town_is_put_under_the_authority_of_its_chain_s_first_territory(self):
         with tempfile.TemporaryDirectory() as tmp:
-            terr = json.loads(json.dumps(PAZIN))
-            for link in terr["chain"]:
-                link["witness"] = {"work": "Wikipédia", "kind": "encyclopaedia", "where": "", "quote": QUOTE,
-                                   "file": os.path.join(tmp, "book.txt")}
-            zone = archive(tmp, [terr])
-            self.assertEqual(run(tmp).returncode, 0)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            # the audit's remark on an encyclopaedia alone is kept; the link is entered (the dev, 2026-12-21)
-            self.assertEqual([l["action"] for l in links], ["à lire"])
+            zone = archive(tmp, [])
+            with_releve(tmp)
+            with open(os.path.join(zone, "travail/lots/L.json"), "w", encoding="utf-8") as f:
+                json.dump({"lot": "L", "places": [{"qid": "Q900", "name": "Pazin", "sheet": 7}]}, f)
+            w = {"work": "Ein Werk", "kind": "scholarly", "where": "p. 1", "quote": QUOTE, "file": os.path.join(tmp, "book.txt")}
+            report = {"lot": "L", "year": 1400, "territories": [], "districts": [{"district": "comté de Pazin", "holder": "les Habsbourg",
+                      "chain": [{"lord": "comté de Pazin", "holdsOf": "ducs d'Autriche", "status": "vassal", "witness": w},
+                                {"lord": "ducs d'Autriche", "status": "sovereign", "witness": w}]}],
+                      "towns": [{"qid": "Q900", "name": "Pazin", "existedAtYear": "existed", "holder": "les Habsbourg",
+                                 "districtRef": "comté de Pazin", "witnesses": [w]}]}
+            with open(os.path.join(zone, "travail/reports/L-chasse.json"), "w", encoding="utf-8") as f:
+                json.dump(report, f)
+            base = small_base(tmp, more="""
+              insert into places values (1, 'Q900', null);
+              insert into place_periods values (7, 1, 1, null, null, 1400, null, null);""")
+            res = run(tmp, base)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            ops = json.load(open(os.path.join(zone, "resultats/saisie-cms.json"), encoding="utf-8"))["operations"]
+            self.assertEqual(ops[-1], {"op": "update", "collection": "place-periods", "id": 7, "data": {"underAuthorityOf": 1, "holderPerson": 1}})
+            self.assertEqual(len([o for o in ops if o["collection"] == "territory-periods"]), 2)
+            saisie = json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))
+            self.assertEqual(saisie[0]["underAuthorityOf"], "comté de Pazin")
 
-    def test_links_of_an_earlier_run_are_kept_aside_never_left_stale(self):
+    def test_on_a_migrated_base_the_town_s_territory_is_confirmed_and_the_base_chain_read_by_its_periods(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zone = archive(tmp, [])
+            with_releve(tmp)
+            with open(os.path.join(zone, "travail/lots/L.json"), "w", encoding="utf-8") as f:
+                json.dump({"lot": "L", "places": [{"qid": "Q900", "name": "Pazin", "sheet": 7}]}, f)
+            w = {"work": "Ein Werk", "kind": "scholarly", "where": "p. 1", "quote": QUOTE, "file": os.path.join(tmp, "book.txt")}
+            report = {"lot": "L", "year": 1400, "territories": [], "districts": [{"district": "comté de Pazin",
+                      "chain": [{"lord": "comté de Pazin", "holdsOf": "ducs d'Autriche", "status": "vassal", "witness": w}]}],
+                      "towns": [{"qid": "Q900", "name": "Pazin", "existedAtYear": "existed", "holder": "les Habsbourg",
+                                 "districtRef": "comté de Pazin", "witnesses": [w]}]}
+            with open(os.path.join(zone, "travail/reports/L-chasse.json"), "w", encoding="utf-8") as f:
+                json.dump(report, f)
+            base = small_base(tmp, more="""
+              insert into territory_periods values (1, 1, 'suzerain', 2, 'effective', 1374, null, '', '', null),
+                (2, 2, 'sovereign', null, 'effective', 1379, null, '', '', null);
+              insert into places values (1, 'Q900', null);
+              insert into place_periods values (7, 1, 1, null, null, 1400, null, 1);""")
+            res = run(tmp, base)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            (rec,) = json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))
+            self.assertEqual(rec["action"], "confirmer")
+
+            self.assertEqual([c["name"] for c in rec["cmsChain"]], ["comté de Pazin", "ducs d'Autriche"])
+            self.assertEqual(rec["cmsChain"][-1]["qid"], "Q131964")
+            # the sheet under another territory: corrected; under none: attached
+            db = sqlite3.connect(base)
+            db.execute("update place_periods set under_authority_of_id = 2 where id = 7")
+            db.commit()
+            self.assertEqual(run(tmp, base).returncode, 0)
+            (rec,) = json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))
+            self.assertEqual(rec["action"], "corriger")
+            db.execute("update place_periods set under_authority_of_id = null where id = 7")
+            db.commit()
+            db.close()
+            self.assertEqual(run(tmp, base).returncode, 0)
+            (rec,) = json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))
+            self.assertEqual(rec["action"], "rattacher")
+
+    def test_a_base_not_migrated_stops_the_entry_and_says_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive(tmp, [])
+            path = os.path.join(tmp, "old.db")
+            db = sqlite3.connect(path)
+            db.executescript("""create table territories (id integer primary key, name text, wikidata text, deleted_at text);
+              create table place_periods (id integer primary key, date_start_year numeric);""")
+            db.close()
+            res = run(tmp, path)
+            self.assertEqual(res.returncode, 1)
+            self.assertIn("SAISIE IMPOSSIBLE", res.stdout)
+
+    def test_links_of_an_earlier_run_are_kept_aside(self):
         with tempfile.TemporaryDirectory() as tmp:
             zone = archive(tmp, [])
             with open(os.path.join(zone, "resultats/liens.json"), "w", encoding="utf-8") as f:
                 f.write("[]\n")
-            self.assertEqual(run(tmp).returncode, 0)
+            res = run(tmp)
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             kept = [f for f in os.listdir(os.path.join(zone, "resultats")) if f.startswith("liens-avant-")]
             self.assertEqual([os.path.exists(os.path.join(zone, "resultats/liens.json")), len(kept)], [False, 1])
 
-    def test_a_report_with_territories_and_no_judgment_enters_its_links(self):
-        # review QUAL-001: an unjudged report enters (the dev, 2026-12-21) — its territories too, never a crash
+    def test_without_a_releve_nothing_is_invented_and_an_unjudged_report_enters(self):
         with tempfile.TemporaryDirectory() as tmp:
             zone = archive(tmp, [json.loads(json.dumps(PAZIN))])
             os.remove(os.path.join(zone, "travail/audits/L-chasse-juge-c1.json"))
-            res = run(tmp)
+            base = small_base(tmp)
+            res = run(tmp, base)
             self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
             self.assertIn("PAS JUGÉ", res.stdout)
-            links = json.load(open(os.path.join(zone, "resultats/liens.json"), encoding="utf-8"))
-            self.assertEqual([l["vassal"] for l in links], ["comté de Pazin"])
-
-    def test_a_report_with_no_territory_writes_no_links(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            zone = archive(tmp, [])
-            self.assertEqual(run(tmp).returncode, 0)
-            self.assertFalse(os.path.exists(os.path.join(zone, "resultats/liens.json")))
-            self.assertNotIn("Liens entre territoires", open(os.path.join(zone, "resultats/saisie.md"), encoding="utf-8").read())
+            self.assertEqual(json.load(open(os.path.join(zone, "resultats/saisie-cms.json"), encoding="utf-8")), {"operations": []})
+            # a second run writes the same file: nothing kept aside
+            self.assertEqual(run(tmp, base).returncode, 0)
+            self.assertEqual([f for f in os.listdir(os.path.join(zone, "resultats")) if f.startswith("saisie-cms-avant")], [])
 
 
 class Towns(unittest.TestCase):
@@ -345,7 +242,7 @@ class Towns(unittest.TestCase):
         os.utime(judged, (later, later))
         base = small_base(tmp, more="""
           insert into places values (1, 'Q900', null), (2, 'Q901', null);
-          insert into place_periods values (7, 1, 1, null, null, 1400, null), (8, 2, 1, null, null, 1400, null);""")
+          insert into place_periods values (7, 1, 1, null, null, 1400, null, null), (8, 2, 1, null, null, 1400, null, null);""")
         res = run(tmp, base)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         return {r["name"]: r for r in json.load(open(os.path.join(zone, "resultats/saisie.json"), encoding="utf-8"))}

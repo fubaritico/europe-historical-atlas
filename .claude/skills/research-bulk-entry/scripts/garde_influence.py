@@ -7,8 +7,11 @@ Why (2026-12-10): ten villages around Porto were entered with « comté de Barce
 incertaine, zone d'influence de Porto, 38,7 km » — the holder of the nearest known city, copied. But that city's own sheet was wrong
 (guard (a)), so the error was copied ten times, each copy dressed with a quotation that says nothing of Barcelona. The rule the dev set on
 28/11, « no source, deduce the holder, fragile, never empty », stands; what this guard adds is that a deduction only copies a MODEL that
-is sound: (1) the model sheet is found, (2) it passes guard (a), (3) its chain climbs to a sovereign by effective links that each carry a
-source. Else the deduction is refused with the reason — never a quiet copy.
+is sound: (1) the model sheet is found, (2) it passes guard (a), (3) the chain of the territory it is under the authority of climbs, by
+the « sous l'autorité de » elements in force (base_periodes.py, REPO-783), to a territory read sovereign, every period under a suzerain carrying a
+line of source. Else the deduction is refused with the reason — never a quiet copy. The dev, 2026-12-22, kept this refusal for the
+deductions alone, though a period otherwise enters without a source: a deduction copies its model's chain onto every place around it,
+so an unproven chain is multiplied (the Porto case).
 
 A deduction is recognised by its testimony text, « zone d'influence de <place>, … ». Reads the base read-only; writes nothing.
 """
@@ -20,6 +23,7 @@ import sys
 from typing import FrozenSet, List, Optional, Set, Tuple
 
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import base_periodes  # noqa: E402
 import garde_titre as GT  # noqa: E402
 
 INFLUENCE = re.compile(r"zone d[’']influence de ([^,]+?)\s*,")
@@ -38,39 +42,33 @@ def model_of(where: Optional[str]) -> Optional[str]:
     return m.group(1).strip() if m else None
 
 
-def chain_verified(db: sqlite3.Connection, title_id: int, year: int, limit: int = 12) -> Tuple[bool, str]:
-    """Say whether a title climbs to a sovereign by effective links that each carry a source.
+def chain_verified(db: sqlite3.Connection, territory_id: int, year: int, chains: Optional[base_periodes.Chains] = None) -> Tuple[bool, str]:
+    """Say whether a territory climbs to a sovereign by periods in force that each, under a suzerain, carry a source.
 
     Args:
-        db (sqlite3.Connection): the base, read-only.
-        title_id (int): the model's title.
-        year (int): the year the links must cover.
-        limit (int): the longest chain read (default 12); a cycle ends the climb as a refusal.
+        db (sqlite3.Connection): the base, read-only (migrated: base_periodes.Chains).
+        territory_id (int): the model's territory.
+        year (int): the year the periods must be in force at.
+        chains (base_periodes.Chains | None): the base's periods, read once by the caller for a whole file (review
+            ARCH-001); read here when absent.
 
     Returns:
         tuple: (True, '') when verified; (False, the reason) otherwise.
     """
-    seen, tid = set(), title_id
-    while len(seen) < limit:
-        if tid in seen:
-            return False, 'la chaîne tourne en rond au titre %d' % tid
-        seen.add(tid)
-        row = db.execute('select t.sovereign, te.name from titles t join territories te on te.id = t.territory_id where t.id = ? and t.deleted_at is null',
-                         (tid,)).fetchone()
-        if not row:
-            return False, 'le titre %d n\'est pas dans la base' % tid
-        if row[0]:
-            return True, ''
-        link = db.execute("select id, suzerain_id from hierarchy_links where vassal_id = ? and nature = 'effective' and deleted_at is null "
-                          'and date_start_year <= ? and (date_end_year is null or date_end_year >= ?) order by date_start_year desc',
-                          (tid, year, year)).fetchone()
-        if not link or link[1] is None:
-            return False, 'la chaîne s\'arrête à « %s » sans suzerain' % row[1]
-        has_source = db.execute('select count(*) from hierarchy_links_lines where _parent_id = ? and source_id is not null', (link[0],)).fetchone()[0]
-        if not has_source:
-            return False, 'le lien de « %s » vers son suzerain n\'a aucune source' % row[1]
-        tid = link[1]
-    return False, 'la chaîne dépasse %d maillons' % limit
+    chains = chains or base_periodes.Chains(db)
+    if not chains.migrated:
+        return False, base_periodes.NOT_MIGRATED
+    if territory_id not in chains.names:
+        return False, 'le territoire %d n\'est pas dans la base' % territory_id
+    path = chains.paths(territory_id, year)[0]
+    if path['end'] == 'loop':
+        return False, 'la chaîne tourne en rond à « %s »' % path['names'][-1]
+    if path['end'] == 'unknown':
+        return False, 'la chaîne s\'arrête à « %s » sans suzerain' % path['names'][-1]
+    for name, pid in zip(path['names'], path['periods']):
+        if chains.periods[pid]['answersTo'] == 'suzerain' and not chains.lines(pid):
+            return False, 'l\'élément « sous l’autorité de » de « %s » sous son suzerain n\'a aucune source' % name
+    return True, ''
 
 
 def find_model(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlite3.Connection) -> Optional[Tuple[object, Optional[str], str]]:
@@ -84,15 +82,16 @@ def find_model(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlit
         db (sqlite3.Connection): the base.
 
     Returns:
-        tuple | None: (holderTitle, holderQid, 'fichier' or 'base') of the model's sheet, or None when there is none.
+        tuple | None: (underAuthorityOf, holderQid, 'fichier' or 'base') of the model's sheet, or None when there is none.
     """
     for op in ops:
         d = op.get('data') or {}
-        if op.get('op') == 'create' and op.get('collection') == 'place-periods' and d.get('holderTitle') is not None:
+        if op.get('op') == 'create' and op.get('collection') == 'place-periods' and d.get('underAuthorityOf') is not None:
             if GT.place_label(d.get('place'), index, db) == name and ((d.get('date') or {}).get('start') or {}).get('year') == year:
-                return d['holderTitle'], d.get('holderQid'), 'fichier'
-    row = db.execute('select pp.holder_title_id, pp.holder_qid from place_periods pp join places pl on pl.id = pp.place_id '
-                     'where pl.name = ? and pp.date_start_year = ? and pp.deleted_at is null and pp.holder_title_id is not null limit 1', (name, year)).fetchone()
+                return d['underAuthorityOf'], d.get('holderQid'), 'fichier'
+    row = db.execute('select pp.under_authority_of_id, pp.holder_qid from place_periods pp join places pl on pl.id = pp.place_id '
+                     'where pl.name = ? and pp.date_start_year = ? and pp.deleted_at is null and pp.under_authority_of_id is not null limit 1',
+                     (name, year)).fetchone()
     return (row[0], row[1], 'base') if row else None
 
 
@@ -109,6 +108,7 @@ def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set
     """
     equivalents = equivalents or set()
     index = GT.Index(ops)
+    chains = base_periodes.Chains(db)
     out: dict = {'violations': [], 'deductions': 0, 'accepted': 0}
     for i, op in enumerate(ops):
         if op.get('op') != 'create' or op.get('collection') != 'place-periods':
@@ -121,7 +121,7 @@ def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set
         for name in sorted(models):
             out['deductions'] += 1
             label = GT.place_label(d.get('place'), index, db)
-            reason = refusal(name, year, ops, index, db, equivalents)
+            reason = refusal(name, year, ops, index, db, equivalents, chains)
             if reason:
                 out['violations'].append({'op': i, 'place': label, 'model': name, 'reason': reason})
             else:
@@ -129,7 +129,8 @@ def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set
     return out
 
 
-def refusal(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlite3.Connection, equivalents: Set[FrozenSet[str]]) -> Optional[str]:
+def refusal(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlite3.Connection, equivalents: Set[FrozenSet[str]],
+            chains: Optional[base_periodes.Chains] = None) -> Optional[str]:
     """Say why a model cannot be copied, or None when it can.
 
     Args:
@@ -139,6 +140,7 @@ def refusal(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlite3.
         index (GT.Index): the file's references.
         db (sqlite3.Connection): the base.
         equivalents (set): QID pairs accepted as one land.
+        chains (base_periodes.Chains | None): the base's periods, read once for the file.
 
     Returns:
         str | None: the reason in French, or None when the model is sound.
@@ -146,15 +148,15 @@ def refusal(name: str, year: int, ops: List[dict], index: GT.Index, db: sqlite3.
     found = find_model(name, year, ops, index, db)
     if not found:
         return 'la fiche modèle « %s » est introuvable' % name
-    title, qid, where = found
-    tq, tname, problem = GT.title_territory(title, index, db)
+    territory, qid, where = found
+    tq, tname, problem = GT.authority_territory(territory, index, db)
     if problem:
         return 'la fiche modèle « %s » (%s) est fausse : %s' % (name, where, problem)
     if qid and tq and not GT.same_land(qid, tq, equivalents):
-        return 'la fiche modèle « %s » (%s) porte une erreur de titre : détenteur %s, titre sur « %s » (%s)' % (name, where, qid, tname, tq)
-    if not isinstance(title, int):
-        return 'la chaîne du modèle « %s » n\'est pas vérifiable : son titre est créé dans ce même fichier' % name
-    ok, why = chain_verified(db, title, year)
+        return 'la fiche modèle « %s » (%s) porte une erreur de territoire : détenteur %s, sous « %s » (%s)' % (name, where, qid, tname, tq)
+    if not isinstance(territory, int):
+        return 'la chaîne du modèle « %s » n\'est pas vérifiable : son territoire est créé dans ce même fichier' % name
+    ok, why = chain_verified(db, territory, year, chains)
     return None if ok else 'la chaîne du modèle « %s » n\'est pas vérifiée : %s' % (name, why)
 
 

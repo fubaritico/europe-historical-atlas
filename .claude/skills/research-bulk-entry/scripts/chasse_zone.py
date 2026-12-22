@@ -10,9 +10,9 @@ in files, and checks the lots against each other when they are done:
   - one district under two sovereigns (two tops);
   - a town attached to a power that no neighbouring lot knows (at least three towns of other lots within 50 km, none
     under that top);
-  - a territory of the year's relevé (releve.py, REPO-782) with two readings in force at the year — two suzerains, or
+  - a territory of the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice (releve.py, REPO-782) with two readings in force at the year — two suzerains, or
     one and « sovereign » — asked in every lot whose towns it holds (who held it the longer part of the year?).
-The lots share the relevé: a lot that meets a territory another lot established joins its chain there (the junction),
+The lots share the list of the territories already researched for the year: a lot that meets a territory another lot established joins its chain there (the junction),
 and `etat` says how many rungs were taken up without research.
 Each incoherence becomes a question in the lot concerned (travail/chasse/<lot>/questions-externes.json, read by
 chasse.py at its next start, once), and the lot is hunted again, a few rounds more.
@@ -332,7 +332,7 @@ def coherence(zones):
 
 
 def releve_issues(zones, towns):
-    """The territories of the year's relevé read two ways at the year (two suzerains, or one and « sovereign »), as a
+    """The territories of the list of the territories already researched for the year read two ways at the year (two suzerains, or one and « sovereign »), as a
     question for every town of a lot whose district is that territory.
 
     Args:
@@ -354,7 +354,7 @@ def releve_issues(zones, towns):
         if len(readings) < 2:
             continue
         issues.append({"check": "territoire_deux_lectures", "zone": t["zone"], "lot": t["lot"], "lieu": t["name"],
-                       "note": "« %s » est lu de deux façons au relevé de %d : %s (lots %s)" % (
+                       "note": "« %s » est lu de deux façons dans la liste des territoires déjà recherchés pour %d : %s (lots %s)" % (
                            t["district"], year, ", ".join(readings), ", ".join(sorted({p.get("lot") or "?" for p in inforce}))),
                        "termes": [r for r in readings if r != "souverain"][:3]})
     return issues
@@ -395,7 +395,7 @@ def write_control(zones, issues, out_zone):
     for check, label in (("titre_deux_detenteurs", "Un même titre avec deux détenteurs"),
                          ("district_deux_souverains", "Un même district sous deux souverains"),
                          ("pouvoir_inconnu_des_voisins", "Une ville rattachée à un pouvoir qu'aucun lot voisin ne connaît"),
-                         ("territoire_deux_lectures", "Un territoire du relevé de l'année lu de deux façons")):
+                         ("territoire_deux_lectures", "Un territoire de la liste des territoires déjà recherchés pour l'année lu de deux façons")):
         its = [i for i in issues if i["check"] == check]
         if its:
             L += ["## %s (%d)" % (label, len(its)), ""]
@@ -417,7 +417,7 @@ def cost(zones):
             c = collections.Counter()
             for role in ((st.get("cout") or {}).get("total") or {}).values():
                 c.update(role)
-            # what the relevé saved: each rung taken up at a junction is a question neither asked nor paid (REPO-782)
+            # what the list of the territories already researched for the year saved: each rung taken up at a junction is a question neither asked nor paid (REPO-782)
             c["jonctions"] = len(st.get("jonctions") or [])
             c["crans_repris"] = sum(j.get("crans", 0) for j in st.get("jonctions") or [])
             if c["appels"]:
@@ -442,7 +442,7 @@ def write_cost(zones, out_zone):
             L.append("| %s | %s | %d | %d | %d | %.0f | %.2f | %d | %d | %d | %d |" % (
                 zone, n, tours, places, c["appels"], c["secondes"], c["dollars"], c["jetons_entree"], c["jetons_sortie"], c["jonctions"], c["crans_repris"]))
         lots = float(total["lots"])
-        L += ["", "En tout : %d lots, %d lieux, %d tours ; %d appels, %.0f s de modèle, %.2f $ ; %d jonctions avec le relevé de l'année, %d crans repris sans recherche." % (
+        L += ["", "En tout : %d lots, %d lieux, %d tours ; %d appels, %.0f s de modèle, %.2f $ ; %d jonctions avec la liste des territoires déjà recherchés pour l'année, %d crans repris sans recherche." % (
             total["lots"], total["lieux"], total["tours"], total["appels"], total["secondes"], total["dollars"], total["jonctions"], total["crans_repris"]),
               "Par lot : %.1f tours, %.0f appels, %.0f s de modèle, %.2f $ ; par appel : %.0f s." % (
             total["tours"] / lots, total["appels"] / lots, total["secondes"] / lots, total["dollars"] / lots,

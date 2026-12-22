@@ -1,26 +1,32 @@
-"""Check the hierarchical links of the base against the dev's rule of 2026-12-04: a title is its own chain, and only
-an effective subjection is a link — never an alliance, a marriage or a policy, and never a bond proven for another title
-of the same person (Wenceslas II: his homage for Bohemia copied onto Poland; Władysław Herman: « appeasing the Empire »
-read as « overlordship »). The distinction is the de jure / de facto of Crusader Kings, his reference.
+"""Check the chains of territories of the base — the « sous l'autorité de » elements (`territory-periods`, CMS-775; REPO-783) —
+against the dev's rule of 2026-12-04: only an effective subjection is a link — never an alliance, a marriage or a
+policy, and never a bond proven for another territory of the same person (Wenceslas II: his homage for Bohemia copied
+onto Poland; Władysław Herman: « appeasing the Empire » read as « overlordship »). No title and no link of titles is read
+here: since the epic CMS-772 the chain is the territories'.
 
-usage: python3 chain_check.py [--year Y] [--since YYYY-MM-DD] [--db <path to a copy of the base>] [--relus <tsv>]
+usage: python3 chain_check.py [--year Y] [--since YYYY-MM-DD] [--db <path to a copy of the base>] [--relues <tsv>]
 
-  --year   the links in force at that year only (default: every link)
-  --since  the links created or updated since that day only — the check after an `ecrire`, before the export
-  --db     another base than his (a copy, an `essai`)
-  --relus  the register of links re-read and kept (`chain_fix.py`, « garder »): not flagged again
+  --year    the periods in force at that year only (core's rule, `releve.en_vigueur`), and the chains of that year
+  --since   the periods created or updated since that day only — the check after an `ecrire`, before the export
+  --db      another base than his (a copy, an `essai`)
+  --relues  the register of periods re-read and kept (`chain_fix.py`, « garder »): not flagged again
 
-It flags, never decides: each flag is a link to re-read in a work, then kept (its line said in the note), corrected or
-put in the bin — decided in a file that `chain_fix.py` turns into a `pnpm cms:batch` run. Four flags:
+It flags, never decides: each flag is a period to re-read in a work, then kept (its line said in the note), corrected
+or put in the bin — decided in a file that `chain_fix.py` turns into a `pnpm cms:batch` run. On the lines of a period
+under a suzerain, effective (a homage is de jure by decision, never checked):
 
-  WIKIPEDIA SEUL  every line of the link rests on Wikipedia — never a point of validation (/research-find-sources, « Never »)
-  AUTRE TITRE     a line names another territory the same person holds at the date, and not the vassal's own
-  RECOPIÉ         the same quotation carries two links of one person to one suzerain (a bond copied title to title)
-  ALLIANCE        a line speaks of alliance, marriage, treaty or policy — a reading that is not a subjection until a
-                  work shows taxes, host, justice or investiture taken by the suzerain
+  WIKIPEDIA SEUL     every line rests on Wikipedia — never a point of validation (/research-find-sources, « Never »)
+  AUTRE TERRITOIRE   a line names another territory one of the period's persons holds at its start, not its own
+  RECOPIÉ            the same quotation carries the periods of two territories under one suzerain (a bond copied)
+  ALLIANCE           a line speaks of alliance, marriage, treaty or policy — not a subjection until a work shows
+                     taxes, host, justice or investiture taken by the suzerain
+And on the structure, with --year:
+  BOUCLE             the territory's chain at the year comes back on itself
+  SUZERAIN SANS PÉRIODE  the suzerain has no period in force at the year — the chain stops there, « unknown »
 
-Prints one block per flagged link, in French, then the count by flag. Exit code 0 when nothing is flagged, 1 otherwise.
-Reads the base read-only.
+A period without lines is no fault (the dev, 2026-12-22: a period enters without a source): it is counted, not flagged.
+Prints one block per flagged period, in French, then the count by flag. Exit code 0 when nothing is flagged, 1
+otherwise. Reads the base read-only.
 """
 import argparse
 import collections
@@ -31,8 +37,12 @@ import sqlite3
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "research-bulk-entry", "scripts"))
+import base_periodes  # noqa: E402
+import releve  # noqa: E402
+
 DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
-RELUS = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv'
+RELUES = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/periodes-relues.tsv'
 
 # Words of a territory's name that say its rank, not its place — dropped before a name is looked for in a quotation.
 GENERIC = set('''
@@ -71,99 +81,104 @@ def names_in(quotation, keys):
     return any(w.startswith(k) for w in words for k in keys)
 
 
-def in_force(start, end, year):
-    """Whether a record dated start–end covers the year, as the core reads it (`dateCoversYear`, the dev, 2026-10-30):
-    a date alone covers its year only, an interval its years."""
-    if end is None:
-        return start == year
-    return start <= year <= end
+def read_base(db):
+    """The base's periods as a list of the territories already researched keyed by territory id (« t<id> », base_periodes.py), with what the checks read.
+
+    Returns:
+        tuple[dict, dict, dict, dict, dict]: the list of the territories already researched for the year-like index, the periods by id ({id, territory, answersTo,
+        suzerain, nature, start, end, created, updated}), the lines by period ([(source id, quotation)]), the persons
+        by period, the territories' names by id.
+    """
+    chains = base_periodes.Chains(db)
+    if not chains.migrated:
+        raise SystemExit('[chain_check] ' + base_periodes.NOT_MIGRATED)
+    return chains.index, chains.periods, chains.all_lines(), chains.persons(), chains.names
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--year', type=int)
     ap.add_argument('--since')
     ap.add_argument('--db', default=DB)
-    ap.add_argument('--relus', default=RELUS)
-    a = ap.parse_args()
+    ap.add_argument('--relues', default=RELUES)
+    a = ap.parse_args(argv)
     read = set()
-    if os.path.exists(a.relus):
-        read = {int(r['lien']) for r in csv.DictReader(open(a.relus, encoding='utf-8'), delimiter='\t')}
+    if os.path.exists(a.relues):
+        read = {int(r['periode']) for r in csv.DictReader(open(a.relues, encoding='utf-8'), delimiter='\t')}
     db = sqlite3.connect(f'file:{a.db}?mode=ro', uri=True)
+    index, periods, lines, persons, tnames = read_base(db)
 
     names = collections.defaultdict(list)
-    for tid, name in db.execute('select id, name from territories where deleted_at is null'):
+    for tid, name in tnames.items():
         names[tid].append(name)
     for tid, form in db.execute('select _parent_id, form from territories_other_names'):
         names[tid].append(form)
     keys = {t: keys_of(n) for t, n in names.items()}
-
-    titles = {}
-    by_person = collections.defaultdict(list)
-    for tid, label, person, terr, s, e in db.execute(
-            'select id, label, person_id, territory_id, date_start_year, date_end_year from titles where deleted_at is null'):
-        titles[tid] = (label, person, terr, s, e)
-        if person is not None:
-            by_person[person].append(tid)
-
     sources = {sid: (title or '', url or '') for sid, title, url in db.execute(
         'select id, title, url from sources where deleted_at is null')}
+    # the territories each person holds, by period: (territory, start, end)
+    held = collections.defaultdict(list)
+    for pid, ps in persons.items():
+        p = periods.get(pid)
+        if p:
+            for person in ps:
+                held[person].append((p['territory'], p['start'], p['end']))
 
-    lines = collections.defaultdict(list)
-    for parent, sid, quotation in db.execute('select _parent_id, source_id, quotation from hierarchy_links_lines'):
-        lines[parent].append((sid, quotation or ''))
+    def label(tid):
+        return tnames.get(tid, '#%s' % tid)
 
-    # a link entered as homage alone (CMS-620, `nature`) is de jure by decision: kept in the base, never checked here
-    where, args = "deleted_at is null and answers_to = ? and nature = 'effective'", ['suzerain']
-    if a.since:
-        where += ' and (created_at >= ? or updated_at >= ?)'
-        args += [a.since, a.since]
-    links = [r for r in db.execute(
-        f'select id, vassal_id, suzerain_id, date_start_year, date_end_year from hierarchy_links where {where}', args)
-        if r[0] not in read and r[1] in titles and r[2] in titles and (a.year is None or in_force(r[3], r[4], a.year))]
+    if a.year is not None:
+        inforce = {x['id'] for e in index['territoires'].values() for x in releve.en_vigueur(index, e['name'], a.year)}
+    chosen = [p for p in periods.values() if p['id'] not in read and p['answersTo'] == 'suzerain'
+              and (a.year is None or p['id'] in inforce)
+              and (not a.since or p['created'] >= a.since or p['updated'] >= a.since)]
 
-    # RECOPIÉ: one quotation, one suzerain, two titles of one person
+    # RECOPIÉ: one quotation, one suzerain, two territories
     seen = collections.defaultdict(set)
-    for lid, v, s, _, _ in links:
-        if titles[s][1] == titles[v][1]:
-            continue  # one person's own titles, one under the other (Fermo under Spoleto): a structure, not a copy
-        for _, q in lines[lid]:
+    for p in chosen:
+        for _, q in lines[p['id']]:
             if len(q) > 20:
-                seen[(titles[v][1], s, q.strip())].add(lid)
-    copied = {lid for ids in seen.values() if len(ids) > 1 for lid in ids}
+                seen[(p['suzerain'], q.strip())].add(p['territory'])
+    copied = {key for key, ts in seen.items() if len(ts) > 1}
 
-    flagged, n_links = collections.Counter(), 0
-    for lid, v, s, start, end in links:
-        label, person, terr, ts, te = titles[v]
-        ls = lines[lid]
+    flagged, n_flagged, without_lines = collections.Counter(), 0, 0
+    for p in sorted(chosen, key=lambda x: x['id']):
         flags = []
-        if ls and all('wikipedia' in (sources.get(sid, ('', ''))[0] + sources.get(sid, ('', ''))[1]).lower()
-                      for sid, _ in ls):
-            flags.append('WIKIPEDIA SEUL')
-        year = start if start is not None else ts
-        others = [titles[t][2] for t in by_person.get(person, [])
-                  if t != v and titles[t][2] not in (None, terr)
-                  and (year is None or in_force(titles[t][3], titles[t][4], year))]
-        own = keys.get(terr, set())
-        for _, q in ls:
-            if not names_in(q, own) and any(names_in(q, keys.get(o, set()) - own) for o in others):
-                flags.append('AUTRE TITRE')
-                break
-        if lid in copied:
-            flags.append('RECOPIÉ')
-        if any(ALLIANCE.search(fold(q)) for _, q in ls):
-            flags.append('ALLIANCE')
+        ls = lines[p['id']]
+        if not ls:
+            without_lines += 1
+        if p['nature'] == 'effective':
+            if ls and all('wikipedia' in (sources.get(sid, ('', ''))[0] + sources.get(sid, ('', ''))[1]).lower() for sid, _ in ls):
+                flags.append('WIKIPEDIA SEUL')
+            own = keys.get(p['territory'], set())
+            others = {t for person in persons.get(p['id'], []) for t, s, e in held[person]
+                      if t != p['territory'] and s <= p['start'] and (e is None or p['start'] <= e)}
+            for _, q in ls:
+                if not names_in(q, own) and any(names_in(q, keys.get(o, set()) - own) for o in others):
+                    flags.append('AUTRE TERRITOIRE')
+                    break
+            if any((p['suzerain'], q.strip()) in copied for _, q in ls):
+                flags.append('RECOPIÉ')
+            if any(ALLIANCE.search(fold(q)) for _, q in ls):
+                flags.append('ALLIANCE')
+        if a.year is not None:
+            # « unknown » is no reading: a suzerain whose only period in force says it has no period to answer for
+            if not [x for x in releve.en_vigueur(index, base_periodes.key(p['suzerain']), a.year) if x['answersTo'] != 'unknown']:
+                flags.append('SUZERAIN SANS PÉRIODE')
+            if any(path['end'] == 'loop' for path in releve.chemins(index, base_periodes.key(p['territory']), a.year)):
+                flags.append('BOUCLE')
         if not flags:
             continue
         flagged.update(flags)
-        n_links += 1
-        print(f'lien {lid} — {label} → {titles[s][0]} ({start}–{end or ""}) : {", ".join(flags)}')
+        n_flagged += 1
+        print(f'élément {p["id"]} — {label(p["territory"])} sous {label(p["suzerain"])} '
+              f'({p["nature"]}, {p["start"]}–{p["end"] or ""}) : {", ".join(flags)}')
         for sid, q in ls:
             print(f'    {sources.get(sid, ("?", ""))[0][:70]} : « {q[:220]} »')
     detail = ', '.join(f'{k} {n}' for k, n in flagged.most_common())
-    print(f'\n{len(links)} liens lus ; {n_links} à relire' + (f' ({detail})' if detail else ''))
-    sys.exit(1 if flagged else 0)
+    print(f'\n{len(chosen)} éléments « sous l\'autorité de » lus ({without_lines} sans ligne de source) ; {n_flagged} à relire' + (f' ({detail})' if detail else ''))
+    return 1 if flagged else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

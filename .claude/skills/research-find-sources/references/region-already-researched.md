@@ -13,8 +13,8 @@
    measure, to say to the dev), `bilan.tsv`, `lots-ordre.tsv`, and the lots — **one power a lot** (the frame's expected
    polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first.
    `--territoires` (REPO-782): the lots of territories first, `t-<power>-<country>-NN` — the fiefs that hold the year's
-   towns, the deepest first, measured on the base's titles until the base holds the dependency periods (CMS-775, 776);
-   their climbs fill the year's relevé, and the lots of towns that follow meet their territory at the first rung (the
+   towns, the deepest first, measured on the base's titles until the base holds the « sous l'autorité de » elements (CMS-775, 776);
+   their climbs fill the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice, and the lots of towns that follow meet their territory at the first rung (the
    junction). `--toutes`:
    every sheet, a weakness or not (500: all of them). `--refaire`: the lots again, a started hunt's lot kept.
 2. **The frame**: `<year>/correction/resultats/cadre.tsv` — the union of the year's zones' frames when there are some;

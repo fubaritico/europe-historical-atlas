@@ -59,6 +59,9 @@ import sqlite3
 import sys
 import unicodedata
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import base_periodes  # noqa: E402
+
 ARCHIVE = "/Volumes/Acer/atlas-historien"
 DB = "/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db"
 WORKS = ("primary", "scholarly", "historian-atlas")
@@ -78,7 +81,6 @@ LABELS = {
     "existence_non_attestee": "existence non attestée à l'année",
     "aucune": "aucune faiblesse mesurée",
 }
-MAX_LEVEL = 12
 
 
 def say(message):
@@ -92,11 +94,6 @@ def say(message):
             out.write(line + "\n")
     except OSError:
         pass
-
-
-def covers(start, end, year):
-    """count_chains.py's rule: start <= year <= end, an empty end being the start; False without a start."""
-    return start is not None and start <= year <= (end if end is not None else start)
 
 
 def slug(text):
@@ -173,21 +170,12 @@ def measure(con, year, frame_qids):
         list[dict]: one per sheet: id, place, name, qid, lon, lat, country, region, holder, title, chain, top, lines,
         weaknesses (in ORDER), support (the plan's column).
     """
+    chains = base_periodes.Chains(con)
+    if not chains.migrated:
+        raise SystemExit(base_periodes.NOT_MIGRATED)
     con.row_factory = sqlite3.Row
-    people = {r["id"]: r["name"] for r in con.execute("select id, name from people")}
-    terr = {r["id"]: (r["name"], r["wikidata"]) for r in con.execute("select id, name, wikidata from territories")}
-    titles = {}
-    for r in con.execute("select * from titles where deleted_at is null"):
-        name, qid = terr.get(r["territory_id"], (None, None))
-        titles[r["id"]] = {"id": r["id"], "label": r["label"], "person": people.get(r["person_id"]), "territory": name,
-                           "qid": qid, "sovereign": bool(r["sovereign"])}
     sources = {r["id"]: (r["kind"], r["title"], r["author"]) for r in con.execute("select id, kind, title, author from sources")}
-    llines = collections.Counter(r[0] for r in con.execute("select _parent_id from hierarchy_links_lines"))
-    links = collections.defaultdict(list)
-    for r in con.execute("select * from hierarchy_links where deleted_at is null"):
-        if covers(r["date_start_year"], r["date_end_year"], year):
-            links[r["vassal_id"]].append({"id": r["id"], "suzerain": r["suzerain_id"], "nature": r["nature"] or "effective",
-                                          "lines": llines[r["id"]]})
+    plines = chains.all_lines()
     lines = collections.defaultdict(list)
     for r in con.execute('select t._parent_id, t.subject, t.source_id, t."where", t.quotation, t.by_district, '
                          't.holder_name from place_periods_testimonies t'):
@@ -197,7 +185,7 @@ def measure(con, year, frame_qids):
                                        "par_district": bool(r["by_district"]), "detenteur": r["holder_name"] or ""})
     sheets = []
     for r in con.execute(
-            "select pp.id, pp.place_id, pp.holder_name, pp.holder_qid, pp.holder_title_id, p.name, p.wikidata, p.location, "
+            "select pp.id, pp.place_id, pp.holder_name, pp.holder_qid, pp.under_authority_of_id, p.name, p.wikidata, p.location, "
             "p.country_name, p.region_name from place_periods pp join places p on p.id = pp.place_id "
             "where pp.deleted_at is null and p.deleted_at is null and pp.date_start_year = ? order by pp.id", (year,)):
         try:
@@ -223,42 +211,42 @@ def measure(con, year, frame_qids):
             weak.append("sans_ligne")
         if not [x for x in other if x["kind"] in WORKS]:
             weak.append("existence_non_attestee")
-        chain, top, seen, tid = [], None, set(), r["holder_title_id"]
-        t = titles.get(tid)
-        for _ in range(MAX_LEVEL):
-            if t is None or t["id"] in seen:
-                if t is not None:
-                    chain.append({"boucle": t["label"]})
-                break
-            seen.add(t["id"])
-            if t["sovereign"]:
-                top = {"qid": t["qid"], "nom": t["territory"], "titre": t["label"]}
-                break
-            ls = links.get(t["id"], [])
-            if not ls:
-                chain.append({"titre": t["label"], "lien": None, "etat": "sans suzerain à l'année"})
-                break
-            ln = ls[0]
-            up = titles.get(ln["suzerain"])
-            chain.append({"titre": t["label"], "lien": up["label"] if up else None, "nature": ln["nature"],
-                          "lignes": ln["lines"], "lectures": len(ls)})
-            if ln["nature"] == "homage" and "hommage" not in weak:
-                weak.append("hommage")
-            if not ln["lines"] and "lien_sans_source" not in weak:
-                weak.append("lien_sans_source")
-            t = up
-        if top is None and t is None and not chain and r["holder_qid"]:
-            # no title (the territory mode, before 800): the holder named on the sheet is the polity itself
+        # the chain above the sheet's territory, by the « sous l'autorité de » elements in force (base_periodes.py, REPO-783): a
+        # homage period, a period without a line of source, the territory read sovereign at its top
+        chain, top, tid = [], None, r["under_authority_of_id"]
+        if tid:
+            paths = chains.paths(tid, year)
+            path = paths[0]
+            for name, pid in zip(path["names"], path["periods"]):
+                per = chains.periods[pid]
+                if per["answersTo"] != "suzerain":
+                    continue
+                chain.append({"titre": name, "lien": chains.name(per["suzerain"]), "nature": per["nature"],
+                              "lignes": len(plines.get(pid, [])), "lectures": len(paths)})
+                if per["nature"] == "homage" and "hommage" not in weak:
+                    weak.append("hommage")
+                if not plines.get(pid) and "lien_sans_source" not in weak:
+                    weak.append("lien_sans_source")
+            last = path["ids"][-1]
+            if path["end"] == "sovereign":
+                top = {"qid": chains.wikidata(last), "nom": chains.name(last), "titre": None}
+            elif path["end"] == "loop":
+                chain.append({"boucle": chains.name(last)})
+            else:
+                chain.append({"titre": chains.name(last), "lien": None, "etat": "sans suzerain à l'année"})
+        elif r["holder_qid"]:
+            # no territory (the territory mode, before 800): the holder named on the sheet is the polity itself
             top = {"qid": r["holder_qid"], "nom": r["holder_name"], "titre": None}
         if top and frame_qids is not None and top["qid"] not in frame_qids:
             weak.append("sommet_hors_cadre")
-        holder = r["holder_name"] or (titles[r["holder_title_id"]]["person"] if r["holder_title_id"] in titles else None)
+        # the holder named on the sheet: the person of the old title is no more (its title gone with REPO-783)
+        holder = r["holder_name"]
         sheets.append({"id": r["id"], "place": r["place_id"], "name": r["name"], "qid": r["wikidata"], "lon": lon, "lat": lat,
                        "country": r["country_name"] or "", "region": r["region_name"] or "", "holder": holder,
-                       "holderQid": r["holder_qid"], "titleId": r["holder_title_id"],
-                       "title": titles[r["holder_title_id"]]["label"] if r["holder_title_id"] in titles else None,
-                       "territory": titles[r["holder_title_id"]]["territory"] if r["holder_title_id"] in titles else None,
-                       "territoryQid": titles[r["holder_title_id"]]["qid"] if r["holder_title_id"] in titles else None,
+                       "holderQid": r["holder_qid"], "titleId": None, "territoryId": tid,
+                       "title": chains.name(tid) if tid else None,
+                       "territory": chains.name(tid) if tid else None,
+                       "territoryQid": chains.wikidata(tid) if tid else None,
                        "chain": chain, "top": top, "lines": mine, "support": support, "weak": weak})
     mark_isolated(sheets)
     by_place = collections.Counter(s["place"] for s in sheets)
@@ -437,13 +425,12 @@ def make_lots(places, size, rare=4):
 
 def territory_lots(sheets, size, old=None):
     """The lots of territories (REPO-782): the territories that hold the year's towns — the fiefs — grouped by power,
-    the deepest first, so that their climbs fill the year's relevé before the lots of towns run, and each town lot meets
+    the deepest first, so that their climbs fill the list of the territories already researched for the year before the lots of towns run, and each town lot meets
     its territory at the first rung (the junction). The territories above the fiefs are not listed: a fief's climb
     reaches them, and the next fief joins it there.
 
-    Measured on the base's titles until the base holds the dependency periods (CMS-775, 776): a fief is the territory of
-    a sheet's title, its depth the number of rungs of the base's chain above it — a hypothesis, never a proof, as
-    everything the base says.
+    Measured on the base's « sous l'autorité de » elements (REPO-783): a fief is the territory a sheet is under the authority of, its
+    depth the number of rungs of the base's chain above it — a hypothesis, never a proof, as everything the base says.
 
     Args:
         sheets (list[dict]): measure()'s sheets.
@@ -452,13 +439,13 @@ def territory_lots(sheets, size, old=None):
 
     Returns:
         list[dict]: {lot, mode « correction », faiblesse « territoires », pouvoir, pays, places [], territories: [{territory,
-        titleId, qid, holder, expectedMacroQid, expectedMacroPolity, note}]}, the deepest power first.
+        territoryId, qid, holder, expectedMacroQid, expectedMacroPolity, note}]}, the deepest power first.
     """
     fiefs = collections.OrderedDict()
     for s in sheets:
         if not s.get("territory"):
             continue
-        f = fiefs.setdefault(s["territory"], {"territory": s["territory"], "titleId": s["titleId"], "qid": s.get("territoryQid"),
+        f = fiefs.setdefault(s["territory"], {"territory": s["territory"], "territoryId": s.get("territoryId"), "qid": s.get("territoryQid"),
                                               "holder": s["holder"], "towns": [], "depth": len(s["chain"]), "top": s["top"]})
         f["towns"].append(s)
     lots, counter = [], collections.Counter()
@@ -480,7 +467,7 @@ def territory_lots(sheets, size, old=None):
             for f in part:
                 tag = (old or {}).get(f["qid"]) if f["qid"] else None
                 tag = tag or next(((old or {}).get(t["qid"]) for t in f["towns"] if t["qid"] and (old or {}).get(t["qid"])), None) or {}
-                entries.append({"territory": f["territory"], "titleId": f["titleId"], "qid": f["qid"], "holder": f["holder"],
+                entries.append({"territory": f["territory"], "territoryId": f["territoryId"], "qid": f["qid"], "holder": f["holder"],
                                 "expectedMacroQid": tag.get("expectedMacroQid"), "expectedMacroPolity": tag.get("expectedMacroPolity"),
                                 "note": "la base : %d ville(s) sous lui (%s), %d cran(s) au-dessus dans sa chaîne — une hypothèse, jamais une preuve" % (
                                     len({t.get("place", t["name"]) for t in f["towns"]}),
@@ -551,7 +538,7 @@ def main(argv):
     places = build_places(sheets if "--toutes" in opts else [s for s in sheets if s["weak"] != ["aucune"]], read_old_lots(archive, year))
     lots = make_lots(places, size)
     if "--territoires" in opts:
-        # the lots of territories first: their climbs fill the year's relevé, the towns join them at the first rung
+        # the lots of territories first: their climbs fill the list of the territories already researched for the year, the towns join them at the first rung
         lots = territory_lots(sheets, size, read_old_lots(archive, year)) + lots
     os.makedirs(lots_dir, exist_ok=True)
     os.makedirs(os.path.join(zone_dir, "resultats"), exist_ok=True)
