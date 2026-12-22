@@ -2,6 +2,20 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-21 (13 h 55 → 17 h 27), une plage (~3 h 31) — europe-map-aa, codeur : REPO-765, la recherche ne refuse plus rien
+
+Le dev présent, à bout et injurieux ; l'historien (cd) en pause sur sa demande à partir du renommage.
+
+- **REPO-765** (en cours, PR #14 poussée, non fusionnée) — le but, ses mots : un tracé réaliste et cohérent dans le
+  Cartographe à partir des recherches du CMS, le même dans l'atlas. `749816b1` : plus aucun refus (chasse, juge, audit,
+  saisie : des remarques), le juge en deux verdicts (le territoire seul, les personnes en bonus), « Notes internes » du
+  rapport HTML, skills, agents et glossaire ; la revue a trouvé un plantage (corrigé). `7fc71d5b` : les skills préfixées
+  `research-` ×7 et `cartographer-` ×3 (15 imports relatifs du dessin rattrapés avant le commit).
+- **Le schéma de l'objet de la recherche**, une liste de nœuds : `files/plans/historian/research-object.md` (non codé).
+- **Mes fautes** : une marge de tolérance codée puis annulée sur son ordre ; des questions mal posées (« une citation
+  qui ne dit pas ce qu'on lui fait dire ») qui mêlaient preuve et blocage ; trois `cd` et un `rm -rf` glissés dans des
+  commandes ; une alliance écrite comme dépendance, rattrapée ; ses mots anciens mis au niveau de sa règle du jour.
+
 ### 2026-12-20 (15 h 23) → 2026-12-21 (17 h 25) — europe-map-cd, historien : 1400 éclairci et complété, la chasse corrective arrêtée
 
 Deux plages d'après le journal (la longue du 18 au 21 à 5 h 53, puis 13 h 55 → 17 h 25, 3 h 29) ; le dev présent, à bout.
