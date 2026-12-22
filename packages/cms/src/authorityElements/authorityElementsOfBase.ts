@@ -1,6 +1,7 @@
 import {
   authorityElementIndex,
   elementsInForce,
+  lastYearInForce,
   territoryChain,
   territoryPaths,
 } from '@europe-historical-atlas/core/data/territoryChain'
@@ -11,6 +12,7 @@ import type { StoredElement } from '../fields/authorityElementOf'
 import type {
   AuthorityElement,
   AuthorityElementIndex,
+  ElementYears,
 } from '@europe-historical-atlas/core/data/territoryChain'
 import type { PayloadRequest } from 'payload'
 
@@ -61,6 +63,15 @@ export interface ElementLoop {
 }
 
 /**
+ * An element by its years, for the rule of its end.
+ * @param element - the element
+ * @returns its nature, start year and end year
+ */
+function yearsOf(element: AuthorityElement): ElementYears {
+  return { nature: element.nature, start: element.start.year, end: element.end?.year ?? null }
+}
+
+/**
  * The years an element's chain may change over its life: its start, and every year another element starts or ends after
  * an end, until the element's own end — its end entered, else the next start of its territory and nature.
  * @param elements - the elements of the base, without the one being saved
@@ -69,15 +80,11 @@ export interface ElementLoop {
  */
 function changeYears(elements: readonly AuthorityElement[], element: AuthorityElement): number[] {
   const start = element.start.year
-  const next = elements
-    .filter(
-      (other) =>
-        other.territory === element.territory &&
-        other.nature === element.nature &&
-        other.start.year > start
-    )
-    .map((other) => other.start.year - 1)
-  const last = Math.min(element.end?.year ?? Infinity, ...next)
+  const last =
+    lastYearInForce(
+      yearsOf(element),
+      elements.filter((other) => other.territory === element.territory).map(yearsOf)
+    ) ?? Infinity
   const years = new Set([start])
   for (const other of elements) {
     if (other.start.year > start && other.start.year <= last) years.add(other.start.year)

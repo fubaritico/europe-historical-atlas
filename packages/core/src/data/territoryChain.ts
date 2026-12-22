@@ -89,6 +89,37 @@ export function authorityElementIndex(
   return index
 }
 
+/** An element by its years, as the rule of its end reads it — the chain's elements and the CMS's frieze alike. */
+export interface ElementYears {
+  /** The bond, effective or homage. */
+  readonly nature: LinkNature
+  /** Its start year. */
+  readonly start: number
+  /** Its end year entered, or `null`. */
+  readonly end: number | null
+}
+
+/**
+ * The last year an element is in force — the rule of `inForceOfNature`, said by its years: its end entered, but never
+ * past the year before the next element of its nature starts.
+ * @param element - the element
+ * @param sameTerritory - the other elements of its territory, it among them or not
+ * @returns the last year, or `null` when it is open: no end entered and no element of its nature after it
+ */
+export function lastYearInForce(
+  element: ElementYears,
+  sameTerritory: readonly ElementYears[]
+): number | null {
+  const bound = Math.min(
+    ...sameTerritory
+      .filter((other) => other.nature === element.nature && other.start > element.start)
+      .map((other) => other.start - 1)
+  )
+  if (element.end !== null)
+    return Number.isFinite(bound) ? Math.min(element.end, bound) : element.end
+  return Number.isFinite(bound) ? bound : null
+}
+
 /**
  * The elements of one nature in force in a year: those of the latest start not after the year, unless their end entered
  * is before it.

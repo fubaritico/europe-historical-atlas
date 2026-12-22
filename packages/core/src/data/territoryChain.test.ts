@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   authorityElementIndex,
   elementsInForce,
+  lastYearInForce,
   territoryChain,
   territoryPaths,
 } from './territoryChain'
@@ -266,5 +267,37 @@ describe('territoryChain', () => {
         elementsInForce(authorityElementIndex(BRETON), FRANCE, 1400).map((p) => p.territory)
       ).toEqual([FRANCE])
     })
+  })
+})
+
+/**
+ * An element by its years.
+ * @param start - its start
+ * @param end - its end entered
+ * @param nature - its nature
+ * @returns the element
+ */
+function years(start: number, end: number | null = null, nature: LinkNature = 'effective') {
+  return { nature, start, end }
+}
+
+describe('lastYearInForce', () => {
+  it('ends the year before the next element of its nature, its end entered never past it', () => {
+    const all = [years(939), years(1213), years(1300, null, 'homage')]
+    expect(lastYearInForce(years(939), all)).toBe(1212)
+    expect(lastYearInForce(years(939, 1500), all)).toBe(1212)
+    expect(lastYearInForce(years(939, 1100), all)).toBe(1100)
+  })
+
+  it('is open with no end and nothing of its nature after it, whatever comes of the other nature', () => {
+    const all = [years(939), years(1213), years(1300, null, 'homage')]
+    expect(lastYearInForce(years(1213), all)).toBeNull()
+    expect(lastYearInForce(years(1213, 1488), all)).toBe(1488)
+    expect(lastYearInForce(years(1300, null, 'homage'), all)).toBeNull()
+  })
+
+  it('reads two elements of one start as two readings, neither bounding the other', () => {
+    const all = [years(939), years(939), years(1213)]
+    expect(lastYearInForce(years(939), all)).toBe(1212)
   })
 })

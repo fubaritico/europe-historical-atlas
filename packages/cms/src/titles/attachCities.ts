@@ -8,16 +8,14 @@
 
 import { APIError } from 'payload'
 
+import { AttachRefusal } from '../attach/attachHandler'
 import { relationId } from '../fields/relationId'
 
 import { attachDecision, titleYears } from './attachDecision'
 
 import type { AttachDecision, CitySheetRead, ConflictReason, TitleRead } from './attachDecision'
+import type { AttachPort } from '../attach/attachHandler'
 import type { EventDateFields } from '../fields/dateReading'
-import type { Payload } from 'payload'
-
-/** What the operation asks of Payload. */
-export type AttachPort = Pick<Payload, 'find' | 'findByID' | 'create' | 'update'>
 
 /** What became of one city, for the screen and the script. */
 export interface AttachResult {
@@ -36,9 +34,6 @@ export interface AttachResult {
   /** What failed, for a city the base refused. */
   readonly error?: string
 }
-
-/** A refusal of the whole operation — the year outside the title's years, a title without a source — said as is. */
-export class AttachRefusal extends Error {}
 
 /** One source line of a title, as stored. */
 interface TitleLine {

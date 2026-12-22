@@ -1,0 +1,98 @@
+/* The dated sequence « sous l'autorité de » on a territory's page (CMS-777), in Payload's own colours. */
+.territory-sequence {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 1.6);
+}
+
+.territory-sequence__frieze {
+  margin: calc(var(--base) * 0.6) 0;
+}
+
+.territory-sequence__lane {
+  position: relative;
+  height: 32px;
+  margin-bottom: 4px;
+}
+
+.territory-sequence__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  overflow: hidden;
+  padding: 0 calc(var(--base) * 0.3);
+  border: 1px solid var(--theme-elevation-400);
+  background: var(--theme-elevation-100);
+  color: var(--theme-text);
+  font-size: 12px;
+  line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.territory-sequence__band--sovereign {
+  background: var(--theme-success-100);
+}
+
+/* Hatching: whom it belongs to is not known */
+.territory-sequence__band--unknown {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--theme-elevation-50) 0 6px,
+    var(--theme-elevation-150) 6px 8px
+  );
+}
+
+.territory-sequence__band--homage {
+  border-style: dashed;
+}
+
+/* No end known: the band is left open at its right */
+.territory-sequence__band--open {
+  border-right: 0;
+}
+
+.territory-sequence__axis {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--theme-elevation-400);
+  color: var(--theme-elevation-600);
+  font-size: 12px;
+}
+
+.territory-sequence__elements {
+  margin: 0 0 calc(var(--base) * 0.6);
+  padding-left: calc(var(--base) * 1.2);
+}
+
+.territory-sequence__element {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.territory-sequence__years {
+  margin-left: calc(var(--base) * 0.5);
+  color: var(--theme-elevation-600);
+}
+
+.territory-sequence__year ul {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.territory-sequence__year summary {
+  /* 20 px of line and 4 of padding: a 24 px target (WCAG 2.5.8), the disclosure triangle kept */
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.territory-sequence__error {
+  color: var(--theme-error-600);
+}

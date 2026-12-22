@@ -1,5 +1,6 @@
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
+import { territoryEndpoints } from '../authorityElements/territoryEndpoints'
 import { groupAt, momentGroup } from '../fields/historicalDate'
 import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
@@ -81,6 +82,8 @@ export const Territories: CollectionConfig = {
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'wikidata'] },
   // CMS-509: a territory removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
+  // CMS-777: the cities under its authority, attached at a year from its page
+  endpoints: territoryEndpoints,
   hooks: {
     afterChange: [refreshTitlesOf('territory'), refreshElementsOfTerritory],
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
@@ -130,6 +133,14 @@ export const Territories: CollectionConfig = {
           earlier: (data) => groupAt(data, 'existsFrom'),
         }),
       ],
+    },
+    // CMS-777: a block of the page, no column — its dated sequence « sous l’autorité de » and the cities under it
+    {
+      name: 'authoritySequence',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/TerritorySequence/TerritorySequence#TerritorySequence' },
+      },
     },
   ],
 }

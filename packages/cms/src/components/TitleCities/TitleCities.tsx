@@ -1,13 +1,14 @@
 'use client'
 
 import { Button, RelationshipInput, useDocumentInfo, useFormFields } from '@payloadcms/ui'
-import { useState } from 'react'
+import { useId, useState } from 'react'
+
+import { numberOf, yearOf } from '../YearField/utils/readYear'
+import { YearField } from '../YearField/YearField'
 
 import { useAttachCities } from './hooks/useAttachCities'
 import { CityResults } from './internal/CityResults'
-import { YearField } from './internal/YearField'
 import { mapYear } from './utils/mapYear'
-import { numberOf, yearOf } from './utils/readYear'
 
 /** What the block says of itself. */
 const ABOUT =
@@ -26,6 +27,7 @@ function SavedTitleCities({ title }: { title: number | string }) {
   const to = numberOf(useFormFields(([fields]) => fields['date.end.year']?.value))
 
   // State
+  const yearId = useId()
   const [typedYear, setTypedYear] = useState<string | null>(null)
   const { places, setPlaces, results, running, attach } = useAttachCities(title)
 
@@ -39,7 +41,7 @@ function SavedTitleCities({ title }: { title: number | string }) {
     <div className="field-type">
       <h3>Les villes sous son autorité à cette date</h3>
       <p className="field-description">{ABOUT}</p>
-      <YearField text={yearText} valid={year !== null} onType={setTypedYear} />
+      <YearField id={yearId} text={yearText} valid={year !== null} onType={setTypedYear} />
       <RelationshipInput
         path="title-cities-places"
         relationTo={['places']}
