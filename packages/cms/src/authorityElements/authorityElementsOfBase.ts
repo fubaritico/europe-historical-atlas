@@ -21,12 +21,12 @@ import type { PayloadRequest } from 'payload'
 
 /**
  * Every “under the authority of” element of the base out of the bin, read for the chain.
- * @param req - the request, so the read runs in its transaction
+ * @param req - the request, so the read runs in its transaction — a command outside a request hands `{ payload }`
  * @param territory - one territory's elements only, when given — what a check of one territory needs (review ARCH-002)
  * @returns the elements, those that cannot be read left out (`authorityElementOf`)
  */
 export async function authorityElementsOfBase(
-  req: PayloadRequest,
+  req: Pick<PayloadRequest, 'payload'> & Partial<PayloadRequest>,
   territory?: number
 ): Promise<AuthorityElement[]> {
   const { docs } = await req.payload.find({
