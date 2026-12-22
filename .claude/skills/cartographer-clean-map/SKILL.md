@@ -47,7 +47,7 @@ map is made from it afterwards by the chain, never cleaned by hand.
 zsh .claude/skills/cartographer-clean-map/scripts/clean_map.sh <year>            # on a copy, on Acer: measures, cleans, checks
 zsh .claude/skills/cartographer-clean-map/scripts/clean_map.sh <year> --write    # the same, then replaces the detail
 zsh /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/atlas_from_detail.sh <year>   # then the atlas's map
-/Volumes/Acer/atlas-historien/outils/py .claude/skills/cartographer-clean-map/scripts/sync_with_cms.py <year> [--write]   # --write refused while a move rests on a link not re-read
+/Volumes/Acer/atlas-historien/outils/py .claude/skills/cartographer-clean-map/scripts/sync_with_cms.py <year> [--write]   # without --write: the plan only
 ```
 
 ~4 minutes for the whole map of 1200 (330 polities, 270 000 points). It refuses to write when a shape fails, when a
@@ -118,18 +118,14 @@ Jebel, not the desert). A new polity is declared in **both** registries first. T
 - `compare.py <before> <after> <box>` — who lost or gained ground; any polity outside the set that changed.
 - `ici.py <map> lon,lat …` — who holds a point, and the sheets around it (to answer a screenshot of the dev's).
 - `voir.py <map> <out.png> <box> [scale]` — the outlines of a box as an image, to look at before writing.
-- **The guard of `--write`** (2026-12-04, evening): written on 1200 and 1300 that afternoon from links nobody had
-  re-read, it put Normandy and Aquitaine under France (the homage of Le Goulet, de jure), Greater Poland under the
-  Empire (a link of 1100 read « from then on ») — the dev: « des vassalités qui n'existent pas … j'ai pas confiance ».
-  Since then: only the links whose `nature` is `effective` (CMS-620) are followed; dates are read as the core reads them
-  (`dateCoversYear`: a date alone covers its year — the dev, 2026-10-30); and **a move is written only when every link
-  of its country at the year is in the register of links read** (`/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/liens-relus.tsv`,
-  written by `research-enter-in-cms/scripts/chain_fix.py`, « garder »). The plan lists the unread ones (UNREAD LINKS BEHIND A
-  MOVE); one is enough to refuse the write. 1200 repaired that evening: 60 links read, 23 to the bin, 14 to homage.
+- **What `--write` rests on**: the « sous l'autorité de » element in force at the year, by the one rule of the base's
+  chains (`research-bulk-entry/scripts/base_periodes.py`, core's own: the effective elements of the latest start, else the
+  homages; « inconnu » is no reading). The plan names the elements behind each move; a doubtful one is corrected in the
+  base (`chain_check.py`, `chain_fix.py`), never filtered here (the dev, 2026-12-06). Until CMS-784 it read the links of titles.
 - **`sync_with_cms.py <year> [--write]`** — **the map synchronized with the CMS, the one source of truth** (the dev,
   2026-12-04: « une seule source de vérité … dès le départ … plus jamais ce genre de questions »; replaces
   `align_suzerains.py`). Ties every country to its CMS territory (Wikidata, else name), sets every tied country's
-  suzerain from the base's links at the year — the nearest lord, climbing over a level the map does not draw — and
+  suzerain from the base's elements at the year — the nearest lord, climbing over a level the map does not draw — and
   removes it where the base says sovereign. What the base does not settle (two suzerains, a suzerain not drawn, nothing
   at the year, a cycle) is listed and left: **corrected in the base, never in the registry**. Run by the chain
   (`atlas_from_detail.sh`) before every write of a map; run it alone after any entry that touches a chain.

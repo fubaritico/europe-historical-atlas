@@ -55,7 +55,7 @@ const FRENCH_NAMES: readonly Rename[] = [
 
 /**
  * Give the people their French name (`payload run src/seed/frenchPeopleNames.ts`, from `packages/cms`,
- * `DATABASE_URL` absolute) — once; the titles that cite a person are renamed by its hook.
+ * `DATABASE_URL` absolute) — once; no record copies a person's name.
  */
 const payload = await getPayload({ config })
 await assertMigrated(payload, await readMigrationFiles({ payload }))

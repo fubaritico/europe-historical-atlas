@@ -33,6 +33,7 @@ from shapely.geometry import Point
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '../../research-bulk-entry/scripts'))
+import base_periodes as BP  # noqa: E402
 import controle_cadre as K  # noqa: E402
 import espace_travail as E  # noqa: E402
 import exporter_plan as X  # noqa: E402
@@ -63,33 +64,20 @@ def run(script: str, *args: str) -> None:
     subprocess.run([PY, os.path.join(HERE, script)] + list(args), check=True, env=ENV)
 
 
-def chain_rows(db, title_id: int, year: int, limit: int = 12) -> list:
-    """Climb the chain of effective hierarchy links from a title to a sovereign.
+def chain_rows(chains, territory_id: int, year: int) -> list:
+    """Climb the chain of a territory's « sous l'autorité de » elements up to its last territory, along the first reading.
 
     Args:
-        db (sqlite3.Connection): the CMS database, read-only.
-        title_id (int): the holder's title.
-        year (int): the links must cover this year.
-        limit (int): safety cap on the chain's length (default 12); a cycle also ends the climb.
+        chains (base_periodes.Chains): the base's elements, read once.
+        territory_id (int): the territory the sheet is under the authority of.
+        year (int): the year.
 
     Returns:
-        list[tuple]: (territory id, name, kind, wikidata) from the holder up to the sovereign.
+        list[tuple]: (territory id, name, kind, wikidata) from the sheet's territory up to the last one reached.
     """
-    rows, seen, tid = [], set(), title_id
-    while tid and tid not in seen and len(rows) < limit:
-        seen.add(tid)
-        row = db.execute('select tr.id, tr.name, tr.kind, tr.wikidata, t.sovereign from titles t left join territories tr on tr.id = t.territory_id '
-                         'where t.id = ?', (tid,)).fetchone()
-        if not row:
-            break
-        rows.append(row[:4])
-        if row[4]:
-            break
-        link = db.execute("select suzerain_id from hierarchy_links where vassal_id = ? and nature = 'effective' and deleted_at is null "
-                          'and date_start_year <= ? and (date_end_year is null or date_end_year >= ?) order by date_start_year desc',
-                          (tid, year, year)).fetchone()
-        tid = link[0] if link else None
-    return rows
+    paths = chains.paths(territory_id, year)
+    return [(tid, chains.name(tid), *(chains.db.execute('select kind, wikidata from territories where id = ?', (tid,)).fetchone() or (None, None)))
+            for tid in (paths[0]['ids'] if paths else [])]
 
 
 def vassal_polities(db, year: int, sovereign: dict, outline, plane) -> tuple:
@@ -108,12 +96,13 @@ def vassal_polities(db, year: int, sovereign: dict, outline, plane) -> tuple:
         tuple: (polity records with 'geometry' in the working plane, report lines).
     """
     words = [w.lower() for w in sovereign['words']]
-    rows = db.execute("select p.name, p.location, pp.holder_title_id from place_periods pp join places p on p.id = pp.place_id "
-                      "where pp.date_start_year = ? and pp.deleted_at is null and p.deleted_at is null and pp.holder_title_id is not null",
-                      (year,)).fetchall()
+    chains = BP.Chains(db)
+    if not chains.migrated:
+        sys.exit(BP.NOT_MIGRATED)
+    rows = [(x['name'], x['location'], x['territory']) for x in BP.sheets_under(db, year) if x['territory']]
     sites, labels, info, outside = [], [], {}, {}
     for name, loc, tid in rows:
-        chain = chain_rows(db, tid, year)
+        chain = chain_rows(chains, tid, year)
         if not chain or not any(w in (chain[-1][1] or '').lower() for w in words):
             continue
         lon, lat = json.loads(loc)['coordinates'][:2]

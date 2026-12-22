@@ -6,8 +6,8 @@ import type { SheetValues } from '../utils/sheetValues'
 
 /**
  * « Déduite de son district » (CMS-507, `files/plans/historian/autonomy-and-1200.md` § 2.1): ticked, the line's source
- * proves the lord of the city's district, not the city by name — the holder is inferred. Ticked by the operation that
- * attaches cities to a title; unticked by hand once a source names the city itself.
+ * proves the lord of the city's district, not the city by name — the holder is inferred. Ticked by
+ * hand or by the historian's entry scripts; unticked by hand once a source names the city itself.
  * @param props - where it is and the translator
  * @param props.name - its path in the form's values
  * @param props.say - the translator

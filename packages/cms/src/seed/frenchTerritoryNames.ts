@@ -175,7 +175,7 @@ const FRENCH_NAMES: readonly Rename[] = [
 
 /**
  * Give the territories their French name (`payload run src/seed/frenchTerritoryNames.ts`, from `packages/cms`,
- * `DATABASE_URL` absolute) — once; the titles and the links that cite a territory are renamed by its hook. Run on
+ * `DATABASE_URL` absolute) — once; the “under the authority of” elements that cite a territory are renamed by its hook. Run on
  * 2026-11-23; a second run renames nothing and says so for each.
  */
 const payload = await getPayload({ config })

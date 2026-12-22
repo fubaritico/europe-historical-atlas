@@ -18,7 +18,7 @@ import type { Field } from 'payload'
 /**
  * The run of a batch file (`pnpm cms:batch`, the dev's order of 2026-11-28): every operation in the file's order, one
  * at a time — in series, so two creations of one file never pass the same duplicate check together (`known-issues/
- * cms.md`, « Un titre ou un maillon en double ») — each said as it ends, a refusal said and the run going on.
+ * cms.md`: the check and the write are not one step) — each said as it ends, a refusal said and the run going on.
  *
  * Through a port shaped as Payload's Local API, so every collection's hooks and checks hold as they did over MCP — a
  * sheet's check before saving, a cited record refused in the bin, a duplicate claim refused.

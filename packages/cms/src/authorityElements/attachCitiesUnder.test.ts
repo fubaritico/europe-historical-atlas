@@ -165,32 +165,6 @@ describe('attachCitiesUnder', () => {
         { place: vannes, name: 'Vannes', result: 'unchanged', sheet: id },
       ])
     }, 60_000)
-
-    it('reads the territory of the holder’s title on a sheet the rechaining has not reached', async () => {
-      const lamballe = await place('Lamballe')
-      const person = await payload.create({
-        collection: 'people',
-        data: { name: 'Jean de Penthièvre', kind: 'person', otherNames: ENGLISH },
-      })
-      const title = await payload.create({
-        collection: 'titles',
-        data: {
-          person: person.id,
-          territory: penthievre,
-          date: { start: { year: 1390 }, end: { year: 1410 } },
-        },
-      })
-      const id = await sheet1400(lamballe, { holderTitle: title.id })
-      expect(await attachCitiesUnder(payload, bretagne, 1400, [lamballe])).toEqual([
-        {
-          place: lamballe,
-          name: 'Lamballe',
-          result: 'elsewhere',
-          territory: 'comté de Penthièvre',
-        },
-      ])
-      expect(await underOf(id)).toBeNull()
-    }, 60_000)
   })
 
   describe('the sheet’s own years (review ARCH-001)', () => {
@@ -209,27 +183,6 @@ describe('attachCitiesUnder', () => {
       const id = await sheet1400(morlaix, { date: { start: { year: 1350 }, end: { year: 1450 } } })
       expect(await attachCitiesUnder(payload, bretagne, 1400, [morlaix])).toEqual([
         { place: morlaix, name: 'Morlaix', result: 'attached', sheet: id },
-      ])
-      expect(await underOf(id)).toBe(bretagne)
-    }, 60_000)
-
-    it('puts a sheet under the territory its holder’s title already names (review QUAL-003)', async () => {
-      const dinan = await place('Dinan')
-      const person = await payload.create({
-        collection: 'people',
-        data: { name: 'Jean IV de Bretagne', kind: 'person', otherNames: ENGLISH },
-      })
-      const title = await payload.create({
-        collection: 'titles',
-        data: {
-          person: person.id,
-          territory: bretagne,
-          date: { start: { year: 1365 }, end: { year: 1399 } },
-        },
-      })
-      const id = await sheet1400(dinan, { holderTitle: title.id })
-      expect(await attachCitiesUnder(payload, bretagne, 1400, [dinan])).toEqual([
-        { place: dinan, name: 'Dinan', result: 'attached', sheet: id },
       ])
       expect(await underOf(id)).toBe(bretagne)
     }, 60_000)

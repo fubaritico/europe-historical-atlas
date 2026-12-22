@@ -15,6 +15,7 @@ import path from 'node:path'
 import { CONTENT_FORMAT_VERSION } from '@europe-historical-atlas/core/data/contentFormat'
 import { splitContent } from '@europe-historical-atlas/core/data/yearContent'
 
+import type { ChainEnd } from '@europe-historical-atlas/core/data/chainEnd'
 import type {
   ContentAuthorityElement,
   ContentChainReading,
@@ -22,7 +23,6 @@ import type {
   ContentSource,
   ContentTestimony,
 } from '@europe-historical-atlas/core/data/contentFormat'
-import type { ChainEnd } from '@europe-historical-atlas/core/data/hierarchyChain'
 import type { HistoricalMoment } from '@europe-historical-atlas/core/time/historicalDate'
 
 /** Devic and Vaissète's history of Languedoc, a scholars' work. */

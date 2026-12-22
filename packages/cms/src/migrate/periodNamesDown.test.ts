@@ -45,9 +45,11 @@ beforeAll(async () => {
     new Date(),
     // The base of its time, before the MCP's removal (CMS-592): that removal rebuilds the locks' relation table with its
     // keys declared on the table, and SQLite then refuses this down's DROP COLUMN — a base past it no longer goes down
-    // this far (known-issues/cms.md)
+    // this far (known-issues/cms.md). The titles' removal (CMS-784) is left out for the same reason, and because the
+    // downs below undo tables it drops
     (await readMigrationFiles({ payload })).filter(
-      ({ name }) => name !== '20261128_150311_mcp_removed'
+      ({ name }) =>
+        !['20261128_150311_mcp_removed', '20261222_154228_titles_removed'].includes(name)
     ),
     () => []
   )

@@ -1,7 +1,7 @@
 /**
  * The file `pnpm cms:batch` reads (the dev, 2026-11-28: « des scripts de remplacement qui font tout en une seule fois
  * … le parfait équivalent de ce que tu peux faire avec le MCP »): one JSON object, `{ "operations": [...] }`, each
- * operation one gesture the MCP offered — find, create, update, put in the bin — on one of the ten collections it
+ * operation one gesture the MCP offered — find, create, update, put in the bin — on one of the collections it
  * reached, and on the events (opened on 2026-12-10, for the historian to enter an event with its actors and its
  * sources). Read here, checked one by one: an operation that cannot be read is refused alone, the others run.
  *
@@ -19,8 +19,6 @@ export const BATCH_COLLECTIONS = [
   'period-names',
   'territories',
   'people',
-  'titles',
-  'hierarchy-links',
   'authority-elements',
   'confessions',
   'importance-reasons',
@@ -40,8 +38,6 @@ export const TRASHABLE: ReadonlySet<BatchCollection> = new Set([
   'places',
   'place-periods',
   'period-names',
-  'titles',
-  'hierarchy-links',
   'authority-elements',
 ])
 

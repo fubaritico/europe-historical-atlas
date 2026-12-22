@@ -66,6 +66,7 @@ Each runs alone: `python3 -I <name>.test.py`.
 - `mordre_mer.test.py` — Tests of mordre_mer.bite_sea on a strip of land with two states, in km: O=/Volumes/Acer/atlas-historien/outils; $O/py mordre_mer.test.py (needs shapely >= 2)
 - `planches_candidates.test.py` — Tests of planches_candidates.py: what is a candidate plate.
 - `projection_planche.test.py` — Tests of projection_planche.py.
+- `projeter.test.py` — Tests of what the drawing plans read of the CMS (projeter.chain_rows, vassal_polities, compose.sheets) on a small base.
 - `raccord_frontieres.test.py` — Tests of raccord_frontieres.raccord on boxes in km (the answers are known by hand): O=/Volumes/Acer/atlas-historien/outils; $O/py raccord_frontieres.test.py (needs shapely >= 2)
 - `rendre_plan.test.py` — Tests of rendre_plan.py: the pure parts (outline width, depth of a vassal).
 - `reprojeter_planche.test.py` — Tests of reprojeter_planche.py on synthetic plates.

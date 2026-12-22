@@ -16,7 +16,7 @@ describe('addNewProps', () => {
     it('leaves Payload’s own « + » to a field with nothing to prefill', () => {
       expect(
         addNewProps({
-          collection: 'titles',
+          collection: 'territories',
           prefilled: undefined,
           readOnly: false,
           onCreate: vi.fn(),

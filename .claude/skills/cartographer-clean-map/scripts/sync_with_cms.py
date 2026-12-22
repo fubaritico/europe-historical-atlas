@@ -5,13 +5,11 @@ when it exists — the two must be equal before).
 
 1. TIE every country of the map to its CMS territory: its Wikidata, else its name (the territory's French name or one of
    its other names), and only when exactly one territory answers and no other country holds it already.
-2. SUZERAIN of every tied country, from the base's hierarchy links at the year (sourced links first, the unsourced
-   when none is sourced): the suzerain's territory, or — when that territory is not drawn — the first drawn territory
-   above it, following the links up (the kingdom of Germany between Bremen and the Empire). A country the base calls
-   sovereign at the year (its title's « souverain » box, or a link « ne répond à personne ») gets no suzerain.
-   When several titles (holders) of one territory share the year, only the links of the one holding it the longer part
-   of the year are read — counted in months, an unknown month read as the whole year (the dev, 2026-12-05: Normandy in
-   1100, William Rufus January to August, Robert Curthose from September — « anglais la majeure partie de l'année »).
+2. SUZERAIN of every tied country, from the base's « sous l'autorité de » elements at the year (sourced ones first, the
+   unsourced when none is sourced): the suzerain's territory, or — when that territory is not drawn — the first drawn territory
+   above it, following the elements up (the kingdom of Germany between Bremen and the Empire). A country the base calls
+   sovereign at the year (an element « souverain ») gets no suzerain. No title since CMS-784: who held the territory
+   within the year no longer weighs on its chain, the element in force does.
 3. LISTED, never written: several suzerains the base does not settle, a suzerain the map does not draw, a country the
    base says nothing about at the year, a tie that is ambiguous, a cycle. These are corrected in the base, never here.
 
@@ -34,6 +32,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 Y = ROOT + '/packages/atlas/public/years/'
 DB = CMS_DB
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../research-bulk-entry/scripts'))
+import base_periodes  # noqa: E402
+
 year = int(sys.argv[1])
 write = '--write' in sys.argv
 # the atlas's map in years/ and its detail on Acer (2026-12-06, the dev: only the maps in years/)
@@ -52,6 +53,9 @@ reg = doc['polities']
 byid = {p['id']: p for p in reg}
 
 db = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
+chains = base_periodes.Chains(db)
+if not chains.migrated:
+    sys.exit(f'NOT RUN — {base_periodes.NOT_MIGRATED}')
 terr = {r[0]: (r[1], r[2]) for r in db.execute('select id, name, wikidata from territories where deleted_at is null')}
 other = collections.defaultdict(set)
 for tid, form in db.execute('select _parent_id, form from territories_other_names'):
@@ -87,51 +91,24 @@ for p in reg:
 by_t = {p['territory']: p['id'] for p in reg if p.get('territory') is not None}
 
 # 2. SUZERAIN
-# A date is read as the core reads it (`core/time/dateOverlap.ts`, `dateCoversYear`), by the dev's decision of 2026-10-30:
-# « a date alone covers its year » — an empty end is an instant, an interval covers its start to its end. (Read « from
-# then on » until 2026-12-04, this script carried the 1100's links into 1200: Greater Poland under the Empire.)
-at = ('((date_end_year is null and date_start_year = ?) or '
-      '(date_end_year is not null and date_start_year <= ? and date_end_year >= ?))')
-sovereign = {r[0] for r in db.execute(
-    f'select territory_id from titles where deleted_at is null and sovereign = 1 and {at}', (year, year, year))}
-links = collections.defaultdict(list)  # vassal territory → [(suzerain territory or None, sourced)]
-link_ids = collections.defaultdict(set)  # vassal territory → the ids of its links at the year
-
-
-def months_held(sy, sm, ey, em):
-    """How many months of the map's year a title covers: from its start month (January when it starts before the year,
-    or when the month is unknown) to its end month (December when it ends after the year, has no end, or no month)."""
-    first = 1 if sy < year or not sm else sm
-    last = 12 if ey is None or ey > year or not em else em
-    return max(0, last - first + 1)
-
-
-rows = list(db.execute(f'''
-    select h.id, tv.territory_id, ts.territory_id, h.answers_to,
-      (select count(*) from hierarchy_links_lines l where l._parent_id = h.id
-         and lower(coalesce(l.quotation, '')) not like '%source requise%'),
-      tv.id, tv.date_start_year, tv.date_start_month, tv.date_end_year, tv.date_end_month
-    from hierarchy_links h join titles tv on tv.id = h.vassal_id and tv.deleted_at is null
-    left join titles ts on ts.id = h.suzerain_id and ts.deleted_at is null
-    where h.deleted_at is null and h.nature = 'effective' and {at.replace('date_', 'h.date_')}''', (year, year, year)))
-# The longest holder of the year, per territory: the titles that hold it fewer months are not read.
-held = collections.defaultdict(dict)  # vassal territory → {title id: months of the year}
-for r in rows:
-    held[r[1]][r[5]] = months_held(*r[6:10])
-longest = {vt: max(ts.values()) for vt, ts in held.items()}
-shorter = [(vt, tid) for vt, ts in held.items() for tid, m in ts.items() if m < longest[vt]]
-for lid, vt, st, answers, n, tid, *_ in rows:
-    if held[vt][tid] < longest[vt]:
-        continue
-    link_ids[vt].add(lid)
-    if answers == 'no-one':
-        sovereign.add(vt)
-    elif st is not None:
-        links[vt].append((st, n > 0))
+# The elements « sous l'autorité de » in force at the year, by the one rule of the base's chains (base_periodes.py, which is
+# core's `elementsInForce`): the effective ones of the latest start, else the homages; an « unknown » is no reading.
+sovereign = set()
+links = collections.defaultdict(list)  # territory → [(suzerain territory, sourced)]
+element_ids = collections.defaultdict(set)  # territory → the ids of its elements in force at the year
+lines = chains.all_lines()
+for vt in terr:
+    for eid in chains.in_force(vt, year):
+        element = chains.periods[eid]
+        element_ids[vt].add(eid)
+        if element['answersTo'] == 'sovereign':
+            sovereign.add(vt)
+        else:
+            links[vt].append((element['suzerain'], any('source requise' not in q.lower() for _, q in lines[eid])))
 
 
 def ancestors(t, depth=0, seen=None):
-    """Every territory above t in the base at the year (all links, sourced or not)."""
+    """Every territory above t in the base at the year (all elements, sourced or not)."""
     seen = set() if seen is None else seen
     for s, _ in links.get(t, []):
         if s not in seen and depth < 8:
@@ -172,7 +149,7 @@ def under(a, b):
     return False
 
 
-moved_all, made_all, moved_links = [], [], {}
+moved_all, made_all, moved_elements = [], [], {}
 for _pass in range(5):  # a move can free another (a cycle that is no longer one): until nothing moves
     moved, same, made_sovereign, several, not_drawn, silent, cycles = [], 0, [], [], [], [], []
     for p in reg:
@@ -209,7 +186,7 @@ for _pass in range(5):  # a move can free another (a cycle that is no longer one
             continue
         moved.append((p['name'], byid[p['suzerain']]['name'] if p.get('suzerain') in byid else p.get('suzerain'),
                       byid[pid]['name']))
-        moved_links[p['name']] = link_ids[t]
+        moved_elements[p['name']] = element_ids[t]
         p['suzerain'] = pid
 
 
@@ -230,27 +207,13 @@ sections = [('TIED NOW', tied), ('SUZERAIN MOVED (country | was | now)', moved),
             ('THE BASE SAYS NOTHING AT THE YEAR — research to do', [(n,) for n in silent]),
             ('AMBIGUOUS TIE', ambiguous), ('STILL UNTIED (no territory in the CMS)', [(n,) for n in untied]),
             ('CYCLES', cycles),
-            ('NOT READ — a shorter holder of the year (title | months held)',
-             [(db.execute('select label from titles where id = ?', (tid,)).fetchone()[0], held[vt][tid])
-              for vt, tid in shorter])]
+            ('ELEMENTS BEHIND A MOVE (country | ids) — a doubtful one is corrected in the base (chain_check.py, chain_fix.py)',
+             [(name, ', '.join(map(str, sorted(ids)))) for name, ids in moved_elements.items()])]
 for title, rows in sections:
     if rows:
         print(f'\n{title} ({len(rows)})')
         for r in rows:
             print('  ' + ' | '.join(str(x) for x in r))
-# The links not in the register of links read are LISTED, never a refusal (the dev, 2026-12-06: « il n'y a qu'une seule
-# source de vérité, c'est le CMS » — the guard of 04/12 refused every move resting on a link chain_check had not flagged,
-# since only flagged links enter the register: 162 countries of 1400 left sovereign, the same defect at every map).
-# A doubtful link is corrected in the base (chain_check.py, chain_fix.py), never filtered here.
-RELUS = f'{ARCHIVE}/workspaces/enter-in-cms/liens-relus.tsv'
-read = set()
-if os.path.exists(RELUS):
-    read = {int(line.split('\t', 1)[0]) for line in open(RELUS, encoding='utf-8').readlines()[1:] if line.strip()}
-unread = {name: sorted(ids - read) for name, ids in moved_links.items() if ids - read}
-if unread:
-    print(f'\nUNREAD LINKS BEHIND A MOVE ({len(unread)}) — to re-read with chain_fix.py before any write')
-    for name, ids in unread.items():
-        print(f'  {name} | links {", ".join(map(str, ids))}')
 if write:
     out = dump(doc)
     for f in folders:

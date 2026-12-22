@@ -15,7 +15,7 @@ import type { Field, Payload, PayloadRequest } from 'payload'
 /**
  * Merge two duplicates (CMS-509, the Ponthieu merged by hand on 2026-11-23): every record that cites the one merged
  * away is made to cite the one kept, then the one merged away goes to the bin — one transaction, so a refusal on the
- * way (two titles become one) leaves the base as it was. The base is copied first, by the caller. What the record
+ * way (a territory put under itself) leaves the base as it was. The base is copied first, by the caller. What the record
  * merged away held of its own — its source lines, its names in other languages — is not merged: it is listed, and the
  * record stays readable in the bin.
  */
@@ -158,7 +158,7 @@ async function moveCitations(
     const paths = citers.filter((citer) => citer.collection === collection).map(({ path }) => path)
     const fields = payload.config.collections.find((each) => each.slug === collection)?.fields ?? []
     const { docs } = await payload.find({
-      collection: collection as 'titles',
+      collection: collection as 'places',
       where: { or: paths.map((path) => ({ [path]: { in: [asked.remove] } })) },
       depth: 0,
       pagination: false,
@@ -179,7 +179,7 @@ async function moveCitations(
           409
         )
       await payload.update({
-        collection: collection as 'titles',
+        collection: collection as 'places',
         id,
         data,
         depth: 0,

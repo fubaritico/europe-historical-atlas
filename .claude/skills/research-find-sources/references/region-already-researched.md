@@ -13,7 +13,7 @@
    measure, to say to the dev), `bilan.tsv`, `lots-ordre.tsv`, and the lots — **one power a lot** (the frame's expected
    polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first.
    `--territoires` (REPO-782): the lots of territories first, `t-<power>-<country>-NN` — the fiefs that hold the year's
-   towns, the deepest first, measured on the base's titles until the base holds the « sous l'autorité de » elements (CMS-775, 776);
+   towns, the deepest first, measured on the base's « sous l'autorité de » elements;
    their climbs fill the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice, and the lots of towns that follow meet their territory at the first rung (the
    junction). `--toutes`:
    every sheet, a weakness or not (500: all of them). `--refaire`: the lots again, a started hunt's lot kept.
@@ -41,7 +41,7 @@ Sheet by sheet, against the works the hunt read and judged:
 | nothing | keep the sheet as the base has it (the dev, 2026-12-21: the holder is a bonus, never emptied for want of a reading); list the place « holder to read » in its internal notes |
 | the place did not exist, or is a duplicate | delete it myself (sheet, then place, then source — `/research-enter-in-cms`) |
 
-**Removing a holder** (only on the dev's arbitration, never for want of a reading) **empties three fields**, « Tenue par » (`holder_title`) **and** the holder written as text
+**Removing a holder** (only on the dev's arbitration, never for want of a reading) **empties three fields**, « Tenue par » (`holderPerson`) **and** the holder written as text
 (`holderName`, `holderQid`) — with the text left, the sheet is judged on it, copied from the map (the coder,
 2026-11-23, read in `cityVerdict.ts`). The sheet stays on the map, with no country, **red in the Cartographer and in
 `pnpm cities:alerts`** until a sourced holder is entered: wanted, nothing else is erased.

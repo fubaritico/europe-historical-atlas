@@ -30,16 +30,20 @@ const polymorphic = (fields: readonly Field[]): string[] =>
 // CMS-509: what can cite a record, read from the schema — the merge moves all of it, the registers' refusals read it.
 describe('schemaCiters', () => {
   describe('happy path', () => {
-    it('finds the titles that name a territory', () => {
-      expect(citers('territories')).toContain('titles:territory')
+    it('finds the elements and the sheets that name a territory', () => {
+      expect(citers('territories')).toEqual(
+        expect.arrayContaining([
+          'authority-elements:territory',
+          'authority-elements:suzerain',
+          'place-periods:underAuthorityOf',
+        ])
+      )
     })
   })
 
   describe('variants', () => {
     it('finds a register citing itself: a person’s house, a house’s founder', () => {
-      expect(citers('people')).toEqual(
-        expect.arrayContaining(['titles:person', 'people:house', 'people:founder'])
-      )
+      expect(citers('people')).toEqual(expect.arrayContaining(['people:house', 'people:founder']))
     })
 
     it('finds a citation inside a list: a confession in a sheet’s communities', () => {

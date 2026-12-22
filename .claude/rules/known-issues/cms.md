@@ -22,25 +22,24 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
   (`src/migrate/migrationDangers.ts` — un garde-fou, pas une preuve : un mot-clé assemblé à l'exécution n'est pas lu) ; (3)
   drizzle-kit écrit une clé ajoutée sans son `ON DELETE` : `migrate:create` la complète (`finishMigrations`), dit celles
   qu'il n'a pas pu compléter et échoue alors. **Sévérité : à savoir.**
-- **Supprimer une personne, un territoire ou un titre qu'une affirmation cite est refusé par un crochet**
-  (`collections/claimDependants.ts`, 15/11, CMS-422) : les clés de la base sont `ON DELETE set null`, et un maillon
+- **Supprimer une personne ou un territoire qu'un élément ou une fiche cite est refusé par un crochet**
+  (`collections/claimDependants.ts`, 15/11, CMS-422) : les clés de la base sont `ON DELETE set null`, et un élément
   vidé changerait de sens. Le refus tient par Payload seul — un SQL écrit à la main sur la base le contourne.
   **Sévérité : à savoir.**
-- **Un titre ou un maillon en double est refusé par un crochet, pas par la base** (`collections/refuseDuplicateClaim.ts`,
-  15/11) : un index unique de SQLite tient deux fins vides pour différentes, et c'est le cas de presque tous les titres
-  de 1100. Le refus n'est **pas atomique** : deux créations envoyées en même temps (des appels MCP en parallèle)
-  passent toutes deux la recherche. **Remède si ça mord** : un index sur des expressions (`coalesce` des fins), migration
-  écrite à la main — ou des saisies en série. **Contrôle** : la requête de doublons en lecture seule après chaque passe
-  de l'historien. **Sévérité : à savoir.**
-- **Les noms automatiques des titres et des maillons lisent les fiches liées sans vérifier les droits de l'appelant**
-  (revue SEC-001, 15/11) — le crochet de la fiche de ville fait de même, comme ceux des éléments « sous l'autorité de » (CMS-775 :
-  leur nom, le refus d'une boucle qui nomme ses territoires, et les listes et validations « couvert à la date » de
-  `authorityElements/coverage.ts`, revue SEC-001 du 22/12 — ces lectures gardent tous les droits, seul le message se taira ; et les deux routes que lit la fiche d'une ville, `GET /api/authority-elements/covered` et `/chain`, CMS-778, revue SEC-001 du 22/12 — elles, à la mise en ligne, passent `user` et `overrideAccess: false` depuis la route seule, jamais dans `authorityElementsOfBase`, que les gardes de l'enregistrement lisent aussi), et le refus d'un titre ou d'un maillon en
-  double (`collections/refuseDuplicateClaim.ts`, 15/11), qui nomme celui qui existe. Pour ce dernier, la recherche doit
-  **garder** tous les droits (sinon un doublon passerait) : seul le message se tait, sans nom ni numéro, devant un
-  appelant qui ne peut pas lire le titre trouvé. Sans effet tant que le CMS est local, à un seul
-  contributeur, sans lecture restreinte. **Déclencheur** : la mise en ligne et ses comptes (CMS-228) — `overrideAccess:
-false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
+- **Un élément « sous l'autorité de » en double n'est refusé par rien** (22/12, vu en retirant les titres, CMS-784) : le refus
+  des doublons (le dev, 15/11 : _« there must never again be duplicates »_) ne tenait que les titres et les maillons
+  (`refuseDuplicateClaim`, parti avec eux) ; la collection `authority-elements` ne l'a jamais eu. Deux éléments de même
+  territoire, même suzerain, même nature et mêmes années passent ; la chaîne n'en montre qu'un chemin, mais la frise en
+  montre deux et les sources se partagent. **Remède, à décider par le dev** : le même crochet sur ces cinq valeurs — une
+  lecture divergente (un autre suzerain) passe toujours. La base n'a aucun élément ce jour-là. **Sévérité : gênant.**
+- **Les lectures internes du CMS gardent tous les droits, sans vérifier ceux de l'appelant** (revue SEC-001, 15/11 et 22/12) : les noms
+  automatiques de la fiche de ville et des éléments « sous l'autorité de » (CMS-775), le refus d'une boucle qui nomme ses
+  territoires, les listes et validations « couvert à la date » (`authorityElements/coverage.ts`) — ces lectures gardent tous
+  les droits, seul le message se taira ; et les deux routes que lit la fiche d'une ville,
+  `GET /api/authority-elements/covered` et `/chain` (CMS-778) — elles, à la mise en ligne, passent `user` et
+  `overrideAccess: false` depuis la route seule, jamais dans `authorityElementsOfBase`, que les gardes de l'enregistrement
+  lisent aussi. Sans effet tant que le CMS est local, à un seul contributeur, sans lecture restreinte. **Déclencheur** : la
+  mise en ligne et ses comptes (CMS-228). **Sévérité : à savoir.**
 - **Le serveur du CMS est au codeur et à l'historien depuis le 23/11 au soir** (le dev : _« c'est pas à moi, c'est à
   vous »_ ; il était le sien depuis le 25/10, quand mes relances coupaient ses saisies). Avant de le couper : demander à
   l'historien qu'aucun de ses agents n'écrive — une relance coupe leurs écritures. Le relancer détaché
@@ -101,21 +100,17 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
           page (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/recherches/avant-2026-11-23/chaines/chains-1100-verify/render_quotes.py`), appliquée d'un coup par le codeur sur une copie de la base ;
           et les agents citent désormais la page lue, jamais son code. **Sévérité : bloquant.**
 - **Une mise à jour groupée (`where`) est faite en parallèle par Payload** (3.92, `operations/update.js:324`) : si la
-  liste tient les deux bouts d'un même maillon, le crochet qui rafraîchit les maillons dépendants le réécrit deux fois à la
-  fois, et l'une échoue sur un identifiant de ligne en double (16/11, titres 29 et 11). Rien de perdu (contrôlé). Remède :
-  ces titres un par un ; la correction côté code reste à décider. **Sévérité : à savoir.**
+  liste tient les deux territoires d'un même élément « sous l'autorité de », le crochet qui rafraîchit les éléments
+  dépendants (`refreshElementsOfTerritory`) le réécrit deux fois à la fois, et l'une peut échouer sur un identifiant de ligne
+  en double (vécu le 16/11 sur les titres 29 et 11, retirés depuis). Rien de perdu. Remède : ces territoires un par un ; la
+  correction côté code reste à décider. **Sévérité : à savoir.**
 - **Une mise à jour qui porte `lines` les remplace toutes** — par `pnpm cms:batch` comme hier par le MCP (16/11, historien) : `updateTitles` du MCP (aujourd'hui un `update` qui porte `lines`) avec une seule ligne
   nouvelle a effacé les deux lignes de source du titre 251 ; Payload n'a pas de versions, rien à restaurer dans la base
   (remises d'après un export du 15/11). **Remède** : lire les lignes existantes et les renvoyer avec la nouvelle.
   **Sévérité : bloquant pour les sources quand ça arrive.**
-- **Laissé ouvert par la revue du 16/11 au soir** (ma décision, tout faible) : (1) changer le titre « Tenue par » pendant
-  les millisecondes d'un enregistrement de la chaîne afficherait l'erreur sous la case du nouveau titre — rien d'écrit de
-  travers dans la base ; (2) la région annoncée aux lecteurs d'écran de la chaîne est plus large que ses messages, et l'aide
-  de la case « Souverain » n'est pas reliée à elle (outil local, courtoisie) ; (3) `refusalOf` est rangé dans
-  `saveHierarchyLink.ts` alors qu'il lit tout refus de Payload. **Sévérité : cosmétique.**
 - **L'historien met à la corbeille par `pnpm cms:batch`, et rien ne dit quelles fiches il a créées** (CMS-454 le 18/11,
   la corbeille CMS-508 le 24/11, le MCP remplacé par la commande CMS-592 le 28/11) : la commande ne supprime rien ; sur
-  les fiches de ville, les lieux, les noms d'époque, les sources, les titres et les maillons, son geste `trash` écrit
+  les fiches de ville, les lieux, les noms d'époque, les sources et les éléments « sous l'autorité de », son geste `trash` écrit
   `deletedAt` comme l'admin, une fiche à la fois par son numéro. Ce qu'une autre fiche cite est refusé
   (`claimDependants.refuseTrashingCited`, `refuseDeletingCited`) ; la sortie se fait dans l'ordre inverse
   (`refuseRestoringOverBin`) ; un lieu dont le double au même Wikidata est à la corbeille est renvoyé à « Restaurer »
@@ -132,7 +127,7 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
 - **Le serveur du CMS n'écrit dans aucune transaction** (24/11, CMS-509, trouvé par le test de la fusion) : l'adaptateur
   SQLite de Payload n'en ouvre une que si `transactionOptions` est donné (3.92, `db-sqlite/index.ts` →
   `defaultBeginTransaction`, qui ne fait rien). Un geste qui écrit plusieurs fiches — un crochet qui réenregistre les
-  titres d'un territoire renommé (`refreshTitlesOf`) — peut donc s'arrêter à mi-chemin. **Remède appliqué là où ça
+  éléments d'un territoire renommé (`refreshElementsOfTerritory`) — peut donc s'arrêter à mi-chemin. **Remède appliqué là où ça
   compte** : la fusion des doublons se construit avec `cmsConfig({ transactions: true })` (mode `immediate`) et refuse de
   partir sans transaction. **Pour le serveur** : décision à prendre si un geste à moitié fait apparaît — des transactions
   pour tout le CMS veulent un verrou d'écriture par requête, à mesurer avec les agents qui écrivent en parallèle.
@@ -174,12 +169,11 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   the route; the `csrf` and `cors` origins set; and online the export cannot write the atlas's folder anyway (`names.md`).
   Also left by the review: while the export runs (about 12 s), the greyed button is not announced to a screen reader;
   the toast that ends it is (A11Y-001, the same as the Wikidata button). **Severity: worth knowing.**
-- **« Rattacher » on a title's page writes with every right** (2026-11-24, CMS-507, reviews SEC-001 and ARCH-002) — **and on a
-  territory's page since 2026-12-22** (CMS-777, `POST /api/territories/:id/cities`, `authorityElements/attachCitiesUnder`,
-  through the same handler, `attach/attachHandler.ts`): the
-  route `POST /api/titles/:id/cities` checks a signed-in user only, then `attachCities` reads and writes through the
-  Local API without `user` nor `overrideAccess: false` — the same family as « Exporter la base » above. No effect while
-  the CMS is local, with one contributor. **Trigger**: going online (CMS-228) — pass the request's user to every call,
+- **« Rattacher » on a territory's page writes with every right** (2026-11-24, CMS-507, reviews SEC-001 and ARCH-002; the
+  territory's page since 2026-12-22, CMS-777; the title's went with CMS-784): the route `POST /api/territories/:id/cities`
+  (`attach/attachHandler.ts`) checks a signed-in user only, then `authorityElements/attachCitiesUnder` reads and writes
+  through the Local API without `user` nor `overrideAccess: false` — the same family as « Exporter la base » above. No
+  effect while the CMS is local, with one contributor. **Trigger**: going online (CMS-228) — pass the request's user to every call,
   keeping the hooks that read with full rights on purpose, and no other `locale` carried into the write (the trap of
   2026-11-23). Also left: its two writes pass their data `as never`, Payload's generated row type requiring the fields a
   condition hides (population on a holder line); a field renamed in `PlacePeriods` shows only as a city « failed ».
@@ -189,7 +183,10 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   que Payload génère), qui déclarent alors leurs clés sur la table ; la descente écrite à la main de `period_names`
   (`ALTER TABLE … DROP COLUMN period_names_id`) est refusée par SQLite sur une telle table. Sans effet au quotidien : on
   ne redescend jamais si loin, et les copies de `.backups/` d'avant le 28/11 le peuvent encore. Le test de cette
-  descente construit sa base sans le retrait. **Sévérité : à savoir.**
+  descente construit sa base sans le retrait. **De même, depuis le 22/12 (CMS-784)**, la base ne redescend plus avant
+  `20261222_020458_authority_elements` une fois passé `20261222_154228_titles_removed`, qui reconstruit la table des verrous
+  (« unknown column "authority_elements_id" in foreign key definition », essayé sur une copie) : le retour arrière est la
+  copie de `.backups/`, essayée le même jour. **Sévérité : à savoir.**
 - **`payload run` garde pour lui tout `--drapeau`** (28/11, CMS-592) : un script lancé par `payload run` ne reçoit que
   les mots sans tiret (3.92, `bin/index.js`). Le 28/11, un `--essai` avalé a fait écrire l'essai de `cms:batch` dans la
   vraie base (une source de test, n° 6249, mise à la corbeille aussitôt). **Remède appliqué** : les options d'une commande

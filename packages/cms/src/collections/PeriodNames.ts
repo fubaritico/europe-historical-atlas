@@ -97,7 +97,7 @@ const PERIOD_NAME_CITERS: Citers = {
  * A name of the time (« Nom d'époque », CMS-495; the dev, 2026-11-21) — **the name a place bore, as the sources of
  * the time or its historians write it**: Ankara is « Ancyre » in 1100. A record of its own, never a field of the
  * sheet: it holds its table of correspondence by language and its sources, the dated sheets point at it — the sheets
- * of 1100 and of 1200 at the same one — and it is created on the fly from a sheet's form, as a title is
+ * of 1100 and of 1200 at the same one — and it is created on the fly from a sheet's form
  * (`files/plans/contribution/names.md`). The place itself bears its present name.
  */
 export const PeriodNames: CollectionConfig = {

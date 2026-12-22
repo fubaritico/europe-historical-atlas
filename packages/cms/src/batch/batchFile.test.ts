@@ -19,7 +19,7 @@ describe('readBatchFile', () => {
         file(
           { op: 'find', collection: 'places', where: { wikidata: { equals: 'Q90' } } },
           { op: 'create', collection: 'sources', data: { title: 'Brunel' }, ref: 'brunel' },
-          { op: 'update', collection: 'titles', id: 12, data: { sovereign: true } },
+          { op: 'update', collection: 'period-names', id: 12, data: { place: 3 } },
           { op: 'trash', collection: 'place-periods', id: { $ref: 'brunel' } }
         )
       )
@@ -37,8 +37,8 @@ describe('readBatchFile', () => {
     it('reads a creation with its own key, or with none', () => {
       const ops = readBatchFile(
         file(
-          { op: 'create', collection: 'titles', data: {}, match: { label: { equals: 'x' } } },
-          { op: 'create', collection: 'titles', data: {}, match: false }
+          { op: 'create', collection: 'period-names', data: {}, match: { label: { equals: 'x' } } },
+          { op: 'create', collection: 'period-names', data: {}, match: false }
         )
       )
 
@@ -142,8 +142,8 @@ describe('readBatchFile', () => {
     it('refuses an update without an id, or without data', () => {
       const ops = readBatchFile(
         file(
-          { op: 'update', collection: 'titles', data: {} },
-          { op: 'update', collection: 'titles', id: 2 }
+          { op: 'update', collection: 'period-names', data: {} },
+          { op: 'update', collection: 'period-names', id: 2 }
         )
       )
 
@@ -152,7 +152,7 @@ describe('readBatchFile', () => {
 
     it('refuses a creation whose match is neither a filter nor false', () => {
       const [read] = readBatchFile(
-        file({ op: 'create', collection: 'titles', data: {}, match: true })
+        file({ op: 'create', collection: 'period-names', data: {}, match: true })
       )
 
       expect(read).toMatchObject({ refusal: expect.stringContaining('match') as unknown })
@@ -196,7 +196,7 @@ describe('readBatchFile', () => {
     })
 
     it('refuses a find whose limit is not a whole number', () => {
-      const [read] = readBatchFile(file({ op: 'find', collection: 'titles', limit: 0.5 }))
+      const [read] = readBatchFile(file({ op: 'find', collection: 'period-names', limit: 0.5 }))
 
       expect(read).toMatchObject({ refusal: expect.stringContaining('limit') as unknown })
     })

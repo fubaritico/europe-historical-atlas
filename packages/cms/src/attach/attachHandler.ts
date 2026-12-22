@@ -1,7 +1,7 @@
 /**
- * The route both pages attach cities through (CMS-507 for a title, CMS-777 for a territory): `POST
+ * The route a territory's page attaches cities through (CMS-777): `POST
  * /api/<collection>/:id/cities` with `{ year, places }` — its inputs read, its refusals said, and one attachment at a
- * time in this server, whichever page or script sends it.
+ * time in this server, whoever sends it.
  */
 
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
@@ -10,8 +10,7 @@ import type { Endpoint, Payload, PayloadRequest } from 'payload'
 export type AttachPort = Pick<Payload, 'find' | 'findByID' | 'create' | 'update'>
 
 /**
- * A refusal of the whole operation, said as is: for a title, the year outside its years or no source line to infer
- * from; for a territory, no element « sous l'autorité de » covering the year.
+ * A refusal of the whole operation, said as is: no element « sous l'autorité de » covering the year.
  */
 export class AttachRefusal extends Error {}
 
@@ -57,7 +56,7 @@ function bodyOf(value: unknown): AttachBody | null {
   return { year, places: ids as number[] }
 }
 
-/** An operation of the route: attach places to a record — a title, or a territory (CMS-777) — at a year. */
+/** An operation of the route: attach places to a territory (CMS-777) at a year. */
 export type AttachOperation<Result> = (
   payload: AttachPort,
   id: number | string,
@@ -66,7 +65,7 @@ export type AttachOperation<Result> = (
 ) => Promise<Result[]>
 
 /**
- * Attach cities to a title (CMS-507) or to a territory (CMS-777) at a year: `POST /api/<collection>/:id/cities` with
+ * Attach cities to a territory (CMS-777) at a year: `POST /api/<collection>/:id/cities` with
  * `{ year, places }`. Signed-in contributors only, one attachment at a time. Answers what became of each city; the
  * operation's own refusal (`AttachRefusal`) refuses the whole of it with its sentence.
  * @param request - the request
@@ -112,7 +111,7 @@ let queue: Promise<unknown> = Promise.resolve()
 
 /**
  * The route of a collection's cities, run by its operation.
- * @param attach - the operation: a title's, or a territory's
+ * @param attach - the operation
  * @returns the route `POST /:id/cities`
  */
 export function attachEndpoints<Result>(attach: AttachOperation<Result>): Endpoint[] {

@@ -1,5 +1,22 @@
 # Known issues — closed
 
+- **Laissé ouvert par la revue du 16/11 au soir** (ma décision, tout faible) : (1) changer le titre « Tenue par » pendant
+  les millisecondes d'un enregistrement de la chaîne afficherait l'erreur sous la case du nouveau titre — rien d'écrit de
+  travers dans la base ; (2) la région annoncée aux lecteurs d'écran de la chaîne est plus large que ses messages, et l'aide
+  de la case « Souverain » n'est pas reliée à elle (outil local, courtoisie) ; (3) `refusalOf` est rangé dans
+  `saveHierarchyLink.ts` alors qu'il lit tout refus de Payload. **Sévérité : cosmétique.**
+  **Clos le 22/12** : le champ « Tenue par » (titre), la chaîne saisie sur la fiche et `saveHierarchyLink.ts` sont partis
+  avec CMS-778 et CMS-784.
+
+- **Un titre ou un maillon en double est refusé par un crochet, pas par la base** (`collections/refuseDuplicateClaim.ts`,
+  15/11) : un index unique de SQLite tient deux fins vides pour différentes, et c'est le cas de presque tous les titres
+  de 1100. Le refus n'est **pas atomique** : deux créations envoyées en même temps (des appels MCP en parallèle)
+  passent toutes deux la recherche. **Remède si ça mord** : un index sur des expressions (`coalesce` des fins), migration
+  écrite à la main — ou des saisies en série. **Contrôle** : la requête de doublons en lecture seule après chaque passe
+  de l'historien. **Sévérité : à savoir.**
+  **Clos le 22/12** (CMS-784) : les titres et les maillons n'existent plus ; ce qui en reste pour les éléments « sous
+  l'autorité de » est une entrée neuve de `rules/known-issues/cms.md`.
+
 - **`verify_batch.py` fails on an `events` operation** (2026-12-13, f5, the Sirmium event n° 13): it re-reads every id with
   `deleted_at is null`, and the table `events` has no such column — « no such column: deleted_at ». The writes were right
   (checked by hand). **Remedy**: skip the bin clause for collections without a bin. **Severity: gênant** (a check that cannot

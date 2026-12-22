@@ -9,6 +9,8 @@ import os as _os
 ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..', '..', '..'))   # the repository
 sys.path.insert(0, ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from holder_polity import polity_of  # noqa: E402
 from shapely.geometry import Point, LineString, Polygon, MultiPoint, box
 from shapely.ops import nearest_points, unary_union
 m = sys.argv[1].rstrip('/'); KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 40
@@ -17,14 +19,8 @@ d = json.load(open(m + '/polities.json')); reg = {p['id']: p for p in json.load(
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
-def polity_of(x):
-    h = x.get('holder') or {}
-    if h.get('territory') in byt: return byt[h['territory']]
-    for ch in x.get('chain') or []:
-        for t in ch['titles']:
-            if t.get('territory') in byt: return byt[t['territory']]
-    return None
-S = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x)) for x in c['cities']
+byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
+S = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x, byt, byw)) for x in c['cities']
      if x['date'].get('at', {}).get('year') == d['year'] and x['place'].get('lon') is not None]
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y))

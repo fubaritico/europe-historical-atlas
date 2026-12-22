@@ -236,21 +236,8 @@ export const PlacePeriods: CollectionConfig = {
           'Pourquoi elle a cette importance : pouvoir, religion, commerce… Facultatif. La liste se complète dans « Raisons d’importance ».',
       },
     },
-    // CMS-422 step 2c: the holder as a title — a person for a territory — the first link of the hierarchical chain.
-    // Optional, an added column: the sheets already saved keep their free-text holder until 1100 is taken over (step 3).
-    {
-      name: 'holderTitle',
-      type: 'relationship',
-      relationTo: 'titles',
-      label: 'Détenteur',
-      admin: {
-        description:
-          'Le titre de celui à qui la ville obéit à cette date — par exemple : Mathias II, comte de Nantes. Choisi dans « Titres » ; sa chaîne hiérarchique se lit dessous.',
-      },
-    },
     // CMS-775 (epic CMS-772, the dev, 2026-12-22): the territory the city is under at its year builds its chain, the
-    // person is a bonus. Added columns, neither required yet: the sheets saved keep `holderTitle` until the rechaining
-    // (CMS-776) fills them.
+    // person is a bonus. Neither is required: a sheet not researched yet is saved without them.
     {
       name: 'underAuthorityOf',
       type: 'relationship',
@@ -413,7 +400,7 @@ export const PlacePeriods: CollectionConfig = {
             description: 'Facultatif — par exemple : Q4948.',
           },
         },
-        // CMS-507: a holder line inferred from the title of the city's district — the source is the lord's, not one
+        // CMS-507: a holder line inferred from the lord of the city's district — the source is the lord's, not one
         // that names this city (`files/plans/historian/autonomy-and-1200.md` § 2.1). An added column with its default,
         // so every line already saved reads as attested.
         {

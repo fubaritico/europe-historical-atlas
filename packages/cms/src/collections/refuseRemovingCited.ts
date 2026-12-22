@@ -44,7 +44,7 @@ export async function citingRecords(
   const names: string[] = []
   for (const { collection, path } of schemaCiters(req.payload.config.collections, target)) {
     const { docs } = await req.payload.find({
-      collection: collection as 'titles',
+      collection: collection as 'places',
       // `in` holds a field of one value and a field of many alike
       where: { [path]: { in: [id] } },
       depth: 0,

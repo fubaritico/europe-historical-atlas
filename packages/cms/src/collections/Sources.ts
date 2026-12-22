@@ -13,8 +13,6 @@ import type { CollectionConfig } from 'payload'
  */
 export const SOURCE_CITERS = [
   { collection: 'place-periods', field: 'testimonies.source', what: 'fiche(s) de ville' },
-  { collection: 'titles', field: 'lines.source', what: 'titre(s)' },
-  { collection: 'hierarchy-links', field: 'lines.source', what: 'maillon(s)' },
   {
     collection: 'authority-elements',
     field: 'lines.source',

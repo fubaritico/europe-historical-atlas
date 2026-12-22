@@ -5,8 +5,8 @@ import path from 'node:path'
 import { sql } from '@payloadcms/db-sqlite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { AuthorityElements } from '../collections/AuthorityElements'
 import { Sources } from '../collections/Sources'
-import { Titles } from '../collections/Titles'
 
 import { leftBehindOf, mergeRecords } from './mergeRecords'
 
@@ -40,35 +40,43 @@ async function territory(name: string, otherNames = ENGLISH): Promise<number> {
 }
 
 /**
- * A title held of a territory, over 1100.
- * @param person - the holder's name
- * @param land - the territory's id
+ * An element « sous l'autorité de », effective, sourced.
+ * @param land - the territory it is of
+ * @param suzerain - the territory above, or `null` for a sovereign
+ * @param year - the year it starts
+ * @param cited - the source its line cites
  * @returns its id
  */
-async function title(person: string, land: number): Promise<number> {
-  const holder = await payload.create({
-    collection: 'people',
-    data: { name: person, kind: 'person', otherNames: ENGLISH },
-  })
+async function element(
+  land: number,
+  suzerain: number | null,
+  year: number,
+  cited = source
+): Promise<number> {
+  const above =
+    suzerain === null
+      ? { answersTo: 'sovereign' as const }
+      : { answersTo: 'suzerain' as const, suzerain }
   const created = await payload.create({
-    collection: 'titles',
+    collection: 'authority-elements',
     data: {
-      person: holder.id,
       territory: land,
-      date: { start: { year: 1100 } },
-      lines: [{ source }],
+      ...above,
+      nature: 'effective',
+      date: { start: { year } },
+      lines: [{ source: cited }],
     },
   })
   return created.id
 }
 
 /**
- * The territory a title holds, as stored.
- * @param id - the title
- * @returns the territory's id
+ * An element as stored, its relations as ids.
+ * @param id - the element
+ * @returns the element
  */
-async function territoryOf(id: number): Promise<unknown> {
-  return (await payload.findByID({ collection: 'titles', id, depth: 0 })).territory
+function stored(id: number) {
+  return payload.findByID({ collection: 'authority-elements', id, depth: 0 })
 }
 
 /**
@@ -117,11 +125,11 @@ afterAll(async () => {
 
 describe('mergeRecords', () => {
   describe('happy path', () => {
-    it('makes every title of the Ponthieu entered twice cite the one kept, and puts the other in the bin', async () => {
+    it('makes every element of the Ponthieu entered twice cite the one kept, and puts the other in the bin', async () => {
       const kept = await territory('comté de Ponthieu')
       const twin = await territory('Ponthieu')
-      const first = await title('Gui Ier', twin)
-      const second = await title('Enguerrand II', twin)
+      const first = await element(twin, null, 1000)
+      const second = await element(twin, null, 1100)
 
       const report = await mergeRecords(payload, {
         collection: 'territories',
@@ -129,20 +137,20 @@ describe('mergeRecords', () => {
         remove: twin,
       })
 
-      expect([await territoryOf(first), await territoryOf(second), await inBin(twin)]).toEqual([
-        kept,
-        kept,
-        true,
-      ])
+      expect([
+        (await stored(first)).territory,
+        (await stored(second)).territory,
+        await inBin(twin),
+      ]).toEqual([kept, kept, true])
       expect(report.moved.map(({ collection, fields }) => [collection, fields])).toEqual([
-        ['titles', ['territory']],
-        ['titles', ['territory']],
+        ['authority-elements', ['territory']],
+        ['authority-elements', ['territory']],
       ])
     }, 60_000)
   })
 
   describe('variants', () => {
-    // CMS-779: the « sous l'autorité de » elements and the city sheets are moved by the schema, as the titles were.
+    // CMS-779: the « sous l'autorité de » elements and the city sheets are moved by the schema.
     it('makes the elements and the city sheets that cite the territory merged away cite the one kept', async () => {
       const kingdom = await territory('royaume de France')
       await payload.create({
@@ -207,32 +215,18 @@ describe('mergeRecords', () => {
       ])
     }, 60_000)
 
-    it('moves a source cited inside the lines of a title', async () => {
+    it('moves a source cited inside the lines of an element', async () => {
       const twin = (
         await payload.create({
           collection: 'sources',
           data: { title: 'Brunel 1930', kind: 'scholarly' },
         })
       ).id
-      const land = await territory('comté de Vimeu')
-      const holder = await payload.create({
-        collection: 'people',
-        data: { name: 'Hugues', kind: 'person', otherNames: ENGLISH },
-      })
-      const cited = await payload.create({
-        collection: 'titles',
-        data: {
-          person: holder.id,
-          territory: land,
-          date: { start: { year: 1100 } },
-          lines: [{ source: twin }],
-        },
-      })
+      const cited = await element(await territory('comté de Vimeu'), null, 1100, twin)
 
       await mergeRecords(payload, { collection: 'sources', keep: source, remove: twin })
 
-      const after = await payload.findByID({ collection: 'titles', id: cited.id, depth: 0 })
-      expect(after.lines?.map(({ source: one }) => one)).toEqual([source])
+      expect((await stored(cited)).lines?.map(({ source: one }) => one)).toEqual([source])
     }, 60_000)
 
     it('says what the record merged away held of its own, not merged', async () => {
@@ -270,34 +264,26 @@ describe('mergeRecords', () => {
       ).rejects.toThrow('est dans la corbeille')
     }, 60_000)
 
-    // One transaction: a merge two titles would collide in leaves the base as it was
-    it('writes nothing when a move would make two titles one, and names the clash', async () => {
+    // One transaction: a merge the base refuses halfway leaves it as it was
+    it('writes nothing when a move would put a territory under itself, and names the loop', async () => {
       const kept = await territory('comté de Montreuil')
       const twin = await territory('Montreuil')
-      const holder = await payload.create({
-        collection: 'people',
-        data: { name: 'Hilduin', kind: 'person', otherNames: ENGLISH },
-      })
-      const date = { start: { year: 1100 } }
-      await payload.create({
-        collection: 'titles',
-        data: { person: holder.id, territory: kept, date, lines: [{ source }] },
-      })
-      const clashing = await payload.create({
-        collection: 'titles',
-        data: { person: holder.id, territory: twin, date, lines: [{ source }] },
-      })
-      const untouched = await title('Hugues de Montreuil', twin)
+      await element(twin, null, 1000)
+      // One vassal entered before the clash and one after: whichever is moved first, both are given back
+      const before = await element(await territory('seigneurie de Maintenay'), twin, 1100)
+      const clashing = await element(kept, twin, 1100)
+      const after = await element(await territory('seigneurie de Beaurain'), twin, 1100)
 
       await expect(
         mergeRecords(payload, { collection: 'territories', keep: kept, remove: twin })
-      ).rejects.toThrow('existe déjà')
+      ).rejects.toThrow('boucle')
 
       expect([
-        await territoryOf(clashing.id),
-        await territoryOf(untouched),
+        (await stored(before)).suzerain,
+        (await stored(clashing)).suzerain,
+        (await stored(after)).suzerain,
         await inBin(twin),
-      ]).toEqual([twin, twin, false])
+      ]).toEqual([twin, twin, twin, false])
     }, 60_000)
   })
 
@@ -360,11 +346,11 @@ describe('leftBehindOf', () => {
   it('lists the fields the record merged away holds otherwise, never its id, dates or server-written names', () => {
     expect(
       leftBehindOf(
-        Titles.fields,
-        { id: 1, label: 'A', sovereign: false, createdAt: 'x' },
-        { id: 2, label: 'B', sovereign: true, createdAt: 'y', lines: [] }
+        AuthorityElements.fields,
+        { id: 1, label: 'A', nature: 'effective', createdAt: 'x' },
+        { id: 2, label: 'B', nature: 'homage', createdAt: 'y', lines: [] }
       )
-    ).toEqual(['sovereign'])
+    ).toEqual(['nature'])
   })
 
   // Review QUAL-001: a source's title is typed by hand, never written by the server

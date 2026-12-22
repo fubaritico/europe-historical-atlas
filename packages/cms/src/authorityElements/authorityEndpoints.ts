@@ -12,7 +12,7 @@ import {
 
 import { authorityElementsOfBase, territoriesCoveredAt } from './authorityElementsOfBase'
 
-import type { ChainEnd } from '@europe-historical-atlas/core/data/hierarchyChain'
+import type { ChainEnd } from '@europe-historical-atlas/core/data/chainEnd'
 import type { Endpoint, PayloadRequest } from 'payload'
 
 /** What the handlers read of Payload's request — structural, so a test hands it a literal. */

@@ -88,7 +88,7 @@ describe('matchOf', () => {
   describe('variants', () => {
     it('takes the operation’s own key, or none with `false`', () => {
       const own = { label: { equals: 'x' } }
-      expect(matchOf(create({ collection: 'titles', match: own }))).toBe(own)
+      expect(matchOf(create({ collection: 'confessions', match: own }))).toBe(own)
       expect(
         matchOf(create({ collection: 'places', data: { wikidata: 'Q90' }, match: false }))
       ).toBeNull()
@@ -174,7 +174,7 @@ describe('matchOf', () => {
 
   describe('edge cases', () => {
     it('looks for nothing in a collection with no key of its own', () => {
-      expect(matchOf(create({ collection: 'titles' }))).toBeNull()
+      expect(matchOf(create({ collection: 'confessions' }))).toBeNull()
     })
 
     // Two plates on one page of an atlas share their address (Freeman's n100): the title tells them apart.

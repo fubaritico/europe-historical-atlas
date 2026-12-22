@@ -6,7 +6,7 @@
 States overlap where two printed outlines meet or one outline contains another (Castile's yellow outline encloses Granada):
 they are made disjoint in the order Granada, Navarre, Portugal, Aragon, then Castile (Castile minus the others). Each place of the
 CMS for the year is placed by its coordinates in a state of the map ('indéterminé' within --band-km of any border), and the state
-the CMS gives it is the territory at the top of its chain of effective links. Each dot is coloured by the state THE CMS gives; the
+the CMS gives it is the territory at the top of its chain of « sous l'autorité de » elements. Each dot is coloured by the state THE CMS gives; the
 background is coloured by the state THE MAP gives; a dot ringed in black and named is a disagreement. Writes the picture and
 <out>.txt, the list. Reads packages/cms/cms.db read-only. numpy, pillow, shapely.
 """
@@ -23,6 +23,7 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '../../research-bulk-entry/scripts'))
+import base_periodes as BP  # noqa: E402
 import controle_cadre as K  # noqa: E402
 import plan_geo as PG  # noqa: E402
 import montrer_pays as M  # noqa: E402
@@ -143,8 +144,10 @@ def render(polys: dict, out_png: str, year: int, crop: str = '-11,35.5,5,45', px
     d = ImageDraw.Draw(img)
     font = ImageFont.truetype(FONT, 14)
     db = sqlite3.connect('file:%s?mode=ro' % K.DB, uri=True)
-    rows = db.execute("select p.name, p.location, pp.holder_name, pp.holder_title_id, p.id from place_periods pp join places p on p.id = pp.place_id "
-                      "where pp.date_start_year = ? and pp.deleted_at is null and p.deleted_at is null", (year,)).fetchall()
+    chains = BP.Chains(db)
+    if not chains.migrated:
+        sys.exit(BP.NOT_MIGRATED)
+    rows = [(x['name'], x['location'], x['holderName'], x['territory'], x['place']) for x in BP.sheets_under(db, year)]
     matrix, lines, table, frame_rows, n_total = {}, [], [], [], 0
     for name, loc, holder, tid, place_id in rows:
         lon, lat = json.loads(loc)['coordinates'][:2]
@@ -153,7 +156,7 @@ def render(polys: dict, out_png: str, year: int, crop: str = '-11,35.5,5,45', px
         on_map = place_on_map(lon, lat, polys, band_km)
         if on_map == 'HORS':
             continue
-        chain = K.climb(db, tid, year) if tid else []
+        chain = K.climb(chains, tid, year) if tid else []
         cms = state_of(chain)
         n_total += 1
         inside = next((c for c, g in polys.items() if g.contains(Point(*K.to_km(lon, lat)))), None)

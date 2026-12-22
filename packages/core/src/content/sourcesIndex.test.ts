@@ -4,6 +4,7 @@ import { slugOf } from './addressOf'
 import { citiesIndex } from './sourcesIndex'
 
 import type { IndexNode } from './sourcesIndex'
+import type { ChainEnd } from '../data/chainEnd'
 import type { CityImportance } from '../data/cityImportance'
 import type {
   ContentChainReading,
@@ -12,7 +13,6 @@ import type {
   ContentTerritory,
   ContentTestimony,
 } from '../data/contentFormat'
-import type { ChainEnd } from '../data/hierarchyChain'
 
 /** France, Toulouse under it, Carcassonne under Toulouse; Venice alone; a county no link places. */
 const TERRITORIES: ContentTerritory[] = [

@@ -1,5 +1,5 @@
 /**
- * How a map's polity and a title of the contribution are found to be one territory (CARTO-450, the dev's rule of
+ * How a map's polity and a territory of the contribution are found to be one territory (CARTO-450, the dev's rule of
  * 2026-11-16: *« Wikidata, c'est notre première base. S'il n'y a pas Wikidata, c'est l'ID pour aller chercher la
  * province »*): by their Wikidata ids when both carry one; otherwise by the number of the CMS's territory — the
  * Thuringia of 1100 has no fair Wikidata item, its territory in the CMS has a number.

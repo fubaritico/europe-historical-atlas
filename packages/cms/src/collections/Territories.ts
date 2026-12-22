@@ -6,13 +6,13 @@ import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
 
-import { refreshElementsOfTerritory, refreshTitlesOf } from './claimDependants'
+import { refreshElementsOfTerritory } from './claimDependants'
 import { registerRefusals } from './refuseRemovingCited'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 
 import type { CollectionConfig } from 'payload'
 
-/** A territory a title still names is neither put in the bin nor erased from under it (CMS-509). */
+/** A territory an element or a city's sheet still names is neither put in the bin nor erased from under it (CMS-509). */
 const REFUSALS = registerRefusals({ subject: 'Ce territoire', cited: 'cité' })
 
 /**
@@ -73,8 +73,8 @@ const KIND_LABELS: Record<TerritoryKind, string> = {
 /**
  * The register of territories (CMS-422 step 2, the dev, 2026-11-15) — **what is held**: a land (the county of Nantes,
  * the march of Austria) or an office (marshal of France), never a point on the map — a place has a position, a
- * territory an extent, an office none. Who holds it, and when, is a **title**; whom it answers to, a **link** between
- * titles, dated — so a territory says nothing of its suzerain.
+ * territory an extent, an office none. What it is under, and when, is its dated sequence of
+ * “under the authority of” elements (`AuthorityElements`, CMS-775), a person holding it a bonus of an element.
  */
 export const Territories: CollectionConfig = {
   slug: 'territories',
@@ -85,7 +85,7 @@ export const Territories: CollectionConfig = {
   // CMS-777: the cities under its authority, attached at a year from its page
   endpoints: territoryEndpoints,
   hooks: {
-    afterChange: [refreshTitlesOf('territory'), refreshElementsOfTerritory],
+    afterChange: [refreshElementsOfTerritory],
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
     beforeDelete: [REFUSALS.beforeDelete],
   },
@@ -114,7 +114,7 @@ export const Territories: CollectionConfig = {
         description: 'Une terre tenue — d’un empire à une seigneurie — ou une charge exercée.',
       },
     },
-    // CMS-495: one name a language (the dev, 2026-11-22) — the French one is the field above, which the titles and
+    // CMS-495: one name a language (the dev, 2026-11-22) — the French one is the field above, which the elements and
     // the chains read; the others stand in this table, shared with the places.
     otherNamesField('pour le comté de Champagne : anglais « County of Champagne »'),
     wikidataField,

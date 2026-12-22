@@ -26,7 +26,7 @@ The spec:
   "within": "holy-roman-empire",                         the suzerain whose own domain cuts the surface
   "after": ["<folder>", …],                              plans of the same band, composed before, taken out too
   "sea_km": 40,                                          the suzerain's sea taken next to the coast (0: none)
-  "holder": "principauté de Brême",                      the CMS title words that put a 1200 sheet INSIDE
+  "holder": "principauté de Brême",                      words of the CMS territory that put a 1200 sheet INSIDE
   "neutral": ["royaume de Germanie"],                    holders that say nothing either way (shown grey)
   "tol_km": 0.1, "min_km2": 1,
   "accept": {"<sheet name>": "<why it may stay inside with no prince read>"}
@@ -244,8 +244,8 @@ def sheets(box):
     db = sqlite3.connect(f'file:{CMS}?mode=ro', uri=True)
     rows = db.execute(
         "select p.name, json_extract(p.location,'$.coordinates[0]'), json_extract(p.location,'$.coordinates[1]'), "
-        "coalesce(t.label, pp.holder_name, '') from place_periods pp join places p on p.id = pp.place_id "
-        "left join titles t on t.id = pp.holder_title_id where pp.deleted_at is null and pp.date_start_year <= ? "
+        "coalesce(tr.name, pp.holder_name, '') from place_periods pp join places p on p.id = pp.place_id "
+        "left join territories tr on tr.id = pp.under_authority_of_id where pp.deleted_at is null and pp.date_start_year <= ? "
         "and coalesce(pp.date_end_year, pp.date_start_year) >= ?", (YEAR, YEAR)).fetchall()
     w, s, e, n = box
     return [r for r in rows if r[1] is not None and w <= r[1] <= e and s <= r[2] <= n]
@@ -415,7 +415,7 @@ def main(argv):
         else:
             ok, col = not inside, '#d0202a'
         if not ok:
-            wrong.append(f'{name} ({holder.split(" — ")[-1][:40]})')
+            wrong.append(f'{name} ({holder[:40]})')
             col = '#ff00ff'
         cities.append({'name': name, 'lon': lo, 'lat': la, 'colour': col})
     print(f'  witnesses wrong: {wrong or "none"}')

@@ -3,7 +3,7 @@
   O=/Volumes/Acer/atlas-historien/outils
   $O/py montrer_vassaux.py <state.json> <out.png> --year 1400 --words aragon [--crop=-2,38,5,43] [--px 2000]
 
-Every place of the CMS for the year whose chain of effective links ends at a territory containing one of --words is a place of the
+Every place of the CMS for the year whose chain of « sous l'autorité de » elements ends at a territory containing one of --words is a place of the
 state; its DIRECT VASSAL is the territory just under the sovereign in the chain (a place held by the sovereign himself has none:
 'domaine direct'). Provisional territory = the Voronoi cell of every place of that state inside the traced outline, the cells of one
 vassal joined and clipped to the outline. It is a PREVIEW of what the CMS says, not a border: the real inner borders come later,
@@ -24,6 +24,7 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '../../research-bulk-entry/scripts'))
+import base_periodes as BP  # noqa: E402
 import controle_cadre as K  # noqa: E402
 import plan_geo as PG  # noqa: E402
 import montrer_pays as M  # noqa: E402
@@ -85,12 +86,13 @@ def main() -> None:
     words = [w.strip().lower() for w in a.words.split(',')]
     outline = K.km_polygon(json.load(open(a.state))['ringLonLat'])
     db = sqlite3.connect('file:%s?mode=ro' % K.DB, uri=True)
-    rows = db.execute("select p.name, p.location, pp.holder_title_id from place_periods pp join places p on p.id = pp.place_id "
-                      "where pp.date_start_year = ? and pp.deleted_at is null and p.deleted_at is null and pp.holder_title_id is not null",
-                      (a.year,)).fetchall()
+    chains = BP.Chains(db)
+    if not chains.migrated:
+        sys.exit(BP.NOT_MIGRATED)
+    rows = [(x['name'], x['location'], x['territory']) for x in BP.sheets_under(db, a.year) if x['territory']]
     places = []
     for name, loc, tid in rows:
-        chain = K.climb(db, tid, a.year)
+        chain = K.climb(chains, tid, a.year)
         if chain and any(w in (chain[-1] or '').lower() for w in words):
             lon, lat = json.loads(loc)['coordinates'][:2]
             places.append((name, lon, lat, chain, label_of(chain)))

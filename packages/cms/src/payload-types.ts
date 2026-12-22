@@ -78,8 +78,6 @@ export interface Config {
     people: Person;
     territories: Territory;
     'authority-elements': AuthorityElement;
-    titles: Title;
-    'hierarchy-links': HierarchyLink;
     sources: Source;
     users: User;
     'payload-kv': PayloadKv;
@@ -100,8 +98,6 @@ export interface Config {
     people: PeopleSelect<false> | PeopleSelect<true>;
     territories: TerritoriesSelect<false> | TerritoriesSelect<true>;
     'authority-elements': AuthorityElementsSelect<false> | AuthorityElementsSelect<true>;
-    titles: TitlesSelect<false> | TitlesSelect<true>;
-    'hierarchy-links': HierarchyLinksSelect<false> | HierarchyLinksSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -580,10 +576,6 @@ export interface PlacePeriod {
    */
   reasons?: (number | ImportanceReason)[] | null;
   /**
-   * Le titre de celui à qui la ville obéit à cette date — par exemple : Mathias II, comte de Nantes. Choisi dans « Titres » ; sa chaîne hiérarchique se lit dessous.
-   */
-  holderTitle?: (number | null) | Title;
-  /**
    * Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qu’un élément « sous l’autorité de » couvre cette année-là ; sa chaîne se lit en remontant ces éléments.
    */
   underAuthorityOf?: (number | null) | Territory;
@@ -747,83 +739,6 @@ export interface ImportanceReason {
          * Le nom tel que cette langue l’écrit.
          */
         form: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "titles".
- */
-export interface Title {
-  id: number;
-  /**
-   * Écrit seul à l’enregistrement : la personne, le territoire, la date.
-   */
-  label?: string | null;
-  /**
-   * Celle qui tient le territoire, choisie dans « Personnes ».
-   */
-  person: number | Person;
-  /**
-   * Ce qu’elle tient ou exerce, choisi dans « Territoires ».
-   */
-  territory: number | Territory;
-  /**
-   * Une année suffit ; remplir la fin en fait une durée : de son avènement à sa mort ou à sa perte.
-   */
-  date: {
-    start: {
-      year: number;
-      month?: number | null;
-      day?: number | null;
-      circa?: boolean | null;
-      /**
-       * Avec « vers » seulement. Vide : ±10 ans.
-       */
-      margin?: number | null;
-      calendar?: ('julian' | 'gregorian') | null;
-    };
-    end?: {
-      year?: number | null;
-      month?: number | null;
-      day?: number | null;
-      circa?: boolean | null;
-      /**
-       * Avec « vers » seulement. Vide : ±10 ans.
-       */
-      margin?: number | null;
-      calendar?: ('julian' | 'gregorian') | null;
-    };
-  };
-  /**
-   * Coché : ce titre ne relève de personne à ces dates — la chaîne hiérarchique s’arrête à lui.
-   */
-  sovereign?: boolean | null;
-  /**
-   * Facultatif : la source qui dit que cette personne tenait ce territoire à cette date.
-   */
-  lines?:
-    | {
-        /**
-         * Choisie parmi celles déjà saisies dans « Sources ».
-         */
-        source: number | Source;
-        /**
-         * Une page, une ligne, une colonne. Facultatif.
-         */
-        where?: string | null;
-        /**
-         * Les mots de la source, recopiés tels quels.
-         */
-        quotation?: string | null;
-        /**
-         * Facultatif — le nom tel que la source l’écrit, recopié tel quel : « Mathieu, comte nantais ».
-         */
-        asWritten?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1042,84 +957,6 @@ export interface AuthorityElement {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hierarchy-links".
- */
-export interface HierarchyLink {
-  id: number;
-  /**
-   * Écrit seul à l’enregistrement : le vassal → son suzerain.
-   */
-  label?: string | null;
-  /**
-   * Le titre qui relève d’un autre, choisi dans « Titres ».
-   */
-  vassal: number | Title;
-  answersTo: 'suzerain' | 'no-one';
-  /**
-   * Le titre dont il relève, choisi dans « Titres ».
-   */
-  suzerain?: (number | null) | Title;
-  /**
-   * Effective quand le suzerain lève l’impôt, convoque l’ost, juge ou investit le successeur. Un hommage ou un tribut seul est dû de jure : la carte ne le suit pas.
-   */
-  nature: 'effective' | 'homage';
-  /**
-   * Quand ce lien vaut. Une année suffit ; remplir la fin en fait une durée.
-   */
-  date: {
-    start: {
-      year: number;
-      month?: number | null;
-      day?: number | null;
-      circa?: boolean | null;
-      /**
-       * Avec « vers » seulement. Vide : ±10 ans.
-       */
-      margin?: number | null;
-      calendar?: ('julian' | 'gregorian') | null;
-    };
-    end?: {
-      year?: number | null;
-      month?: number | null;
-      day?: number | null;
-      circa?: boolean | null;
-      /**
-       * Avec « vers » seulement. Vide : ±10 ans.
-       */
-      margin?: number | null;
-      calendar?: ('julian' | 'gregorian') | null;
-    };
-  };
-  /**
-   * Facultatif : la source qui dit ce lien à cette date.
-   */
-  lines?:
-    | {
-        /**
-         * Choisie parmi celles déjà saisies dans « Sources ».
-         */
-        source: number | Source;
-        /**
-         * Une page, une ligne, une colonne. Facultatif.
-         */
-        where?: string | null;
-        /**
-         * Les mots de la source, recopiés tels quels.
-         */
-        quotation?: string | null;
-        /**
-         * Facultatif — le nom tel que la source l’écrit, recopié tel quel : « Mathieu, comte nantais ».
-         */
-        asWritten?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1211,14 +1048,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'authority-elements';
         value: number | AuthorityElement;
-      } | null)
-    | ({
-        relationTo: 'titles';
-        value: number | Title;
-      } | null)
-    | ({
-        relationTo: 'hierarchy-links';
-        value: number | HierarchyLink;
       } | null)
     | ({
         relationTo: 'sources';
@@ -1456,7 +1285,6 @@ export interface PlacePeriodsSelect<T extends boolean = true> {
   importance?: T;
   showInAtlas?: T;
   reasons?: T;
-  holderTitle?: T;
   underAuthorityOf?: T;
   holderPerson?: T;
   holderName?: T;
@@ -1700,99 +1528,6 @@ export interface AuthorityElementsSelect<T extends boolean = true> {
     | T
     | {
         person?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "titles_select".
- */
-export interface TitlesSelect<T extends boolean = true> {
-  label?: T;
-  person?: T;
-  territory?: T;
-  date?:
-    | T
-    | {
-        start?:
-          | T
-          | {
-              year?: T;
-              month?: T;
-              day?: T;
-              circa?: T;
-              margin?: T;
-              calendar?: T;
-            };
-        end?:
-          | T
-          | {
-              year?: T;
-              month?: T;
-              day?: T;
-              circa?: T;
-              margin?: T;
-              calendar?: T;
-            };
-      };
-  sovereign?: T;
-  lines?:
-    | T
-    | {
-        source?: T;
-        where?: T;
-        quotation?: T;
-        asWritten?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "hierarchy-links_select".
- */
-export interface HierarchyLinksSelect<T extends boolean = true> {
-  label?: T;
-  vassal?: T;
-  answersTo?: T;
-  suzerain?: T;
-  nature?: T;
-  date?:
-    | T
-    | {
-        start?:
-          | T
-          | {
-              year?: T;
-              month?: T;
-              day?: T;
-              circa?: T;
-              margin?: T;
-              calendar?: T;
-            };
-        end?:
-          | T
-          | {
-              year?: T;
-              month?: T;
-              day?: T;
-              circa?: T;
-              margin?: T;
-              calendar?: T;
-            };
-      };
-  lines?:
-    | T
-    | {
-        source?: T;
-        where?: T;
-        quotation?: T;
-        asWritten?: T;
         id?: T;
       };
   updatedAt?: T;

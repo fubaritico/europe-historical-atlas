@@ -41,7 +41,10 @@ beforeAll(async () => {
     payload,
     databaseUrl,
     new Date(),
-    await readMigrationFiles({ payload }),
+    // The base of its time, before the titles' removal (CMS-784), which drops the very column this down drops
+    (await readMigrationFiles({ payload })).filter(
+      ({ name }) => name !== '20261222_154228_titles_removed'
+    ),
     () => []
   )
   const source = await payload.create({

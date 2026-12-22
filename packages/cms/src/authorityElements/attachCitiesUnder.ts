@@ -94,27 +94,6 @@ async function sheetsAt(payload: AttachPort, place: number | string, year: numbe
   })
 }
 
-/**
- * The territory a sheet is under: its own field, else — a sheet the rechaining (CMS-776) has not reached yet — the
- * territory of its holder's title.
- * @param payload - Payload
- * @param sheet - the sheet, its relations as ids
- * @param sheet.underAuthorityOf - the territory it is under
- * @param sheet.holderTitle - its holder's title
- * @returns the territory, by id, or `null`
- */
-async function territoryOf(
-  payload: AttachPort,
-  sheet: { underAuthorityOf?: unknown; holderTitle?: unknown }
-): Promise<number | string | null> {
-  const under = relationId(sheet.underAuthorityOf)
-  if (under !== null) return under
-  const title = relationId(sheet.holderTitle)
-  if (title === null) return null
-  const { territory } = await payload.findByID({ collection: 'titles', id: title, depth: 0 })
-  return relationId(territory)
-}
-
 /** The territory, and which years one of its elements covers. */
 interface Target {
   /** The territory, by id. */
@@ -154,13 +133,12 @@ async function attachOne(
     return { result: 'created', sheet: made.id }
   }
   if (covering.length > 1) return { result: 'severalSheets', count: covering.length }
-  const held = await territoryOf(payload, sheet)
+  const held = relationId(sheet.underAuthorityOf)
   if (held !== null && held !== territory) {
     const other = await payload.findByID({ collection: 'territories', id: held, depth: 0 })
     return { result: 'elsewhere', territory: other.name }
   }
-  if (relationId(sheet.underAuthorityOf) === territory)
-    return { result: 'unchanged', sheet: sheet.id }
+  if (held === territory) return { result: 'unchanged', sheet: sheet.id }
   // The sheet's own rule checks its start year (review ARCH-001): said here, never as Payload's bare « invalid field »
   const startYear = sheet.date.start.year
   if (typeof startYear === 'number' && !target.covers(startYear))

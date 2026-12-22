@@ -1,5 +1,5 @@
 /**
- * The year cities are attached at, on a title's page (CMS-507) and on a territory's (CMS-777): proposed by the block, typed over as the contributor wishes; a text
+ * The year cities are attached at, on a territory's page (CMS-777): proposed by the block, typed over as the contributor wishes; a text
  * that is not a whole year is said under it, the field marked invalid (review A11Y-002).
  * @param props - the text and where it goes
  * @param props.id - the input's id, its sentence's derived from it

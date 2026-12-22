@@ -53,8 +53,10 @@ beforeAll(async () => {
     payload,
     databaseUrl,
     new Date(),
+    // The titles' removal (CMS-784) left out too: it takes away columns of the locks' table this step copies
     (await readMigrationFiles({ payload })).filter(
-      ({ name }) => name !== '20261128_150311_mcp_removed'
+      ({ name }) =>
+        !['20261128_150311_mcp_removed', '20261222_154228_titles_removed'].includes(name)
     ),
     () => []
   )

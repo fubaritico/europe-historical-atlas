@@ -68,7 +68,7 @@ export const territoriesAtStart: FilterOptions = async ({ data, req }) => {
 
 /**
  * The territory a city is under at its year, when one is chosen: covered by an element that year — the rule its list
- * follows (CMS-775), held at the save for a file of `cms:batch`. Left empty, the sheet is saved: the rechaining fills it.
+ * follows (CMS-775), held at the save for a file of `cms:batch`. Left empty, the sheet is saved: its territory is not known yet.
  * @param value - the territory chosen
  * @param options - Payload's validation options
  * @param options.data - the whole sheet

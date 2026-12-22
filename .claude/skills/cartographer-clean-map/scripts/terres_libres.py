@@ -8,6 +8,8 @@ ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..', '.
 import json, sys, math, time, collections
 sys.path.insert(0, ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from holder_polity import polity_of  # noqa: E402
 from shapely.geometry import shape, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -22,15 +24,7 @@ ft = STRtree(list(F.values())); fid = list(F)
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
-def polity_of(city):
-    h = city.get('holder') or {}
-    if h.get('territory') in byt: return byt[h['territory']]
-    if h.get('wikidata') in byw: return byw[h['wikidata']]
-    for ch in city.get('chain') or []:
-        for t in ch['titles']:
-            if t.get('territory') in byt: return byt[t['territory']]
-    return None
-sheets = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x)) for x in c['cities']
+sheets = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x, byt, byw)) for x in c['cities']
           if x['date'].get('at', {}).get('year') == d['year'] and x['place'].get('lon') is not None]
 sheets = [(p, i) for p, i in sheets if i]; st = STRtree([p for p, _ in sheets])
 # the land of the area the map covers (its polities' envelope)

@@ -84,7 +84,7 @@ files/spikes/*/out/
 **/.next/
 **/next-env.d.ts
 **/*.db
-# The rechaining's reports (CMS-776): territory names and record numbers, the historian's to read, never committed
+# The rechaining's reports (CMS-776, its script gone with CMS-784): still on the dev's machine, never committed
 packages/cms/.rechain/
 **/*.db-journal
 **/*.db-wal

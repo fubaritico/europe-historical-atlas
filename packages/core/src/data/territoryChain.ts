@@ -25,7 +25,7 @@
 
 import { FOLLOWED_NATURE } from './linkNature'
 
-import type { ChainEnd } from './hierarchyChain'
+import type { ChainEnd } from './chainEnd'
 import type { LinkNature } from './linkNature'
 import type { HistoricalMoment } from '../time/historicalDate'
 

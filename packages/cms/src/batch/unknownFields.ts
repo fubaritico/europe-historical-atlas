@@ -2,8 +2,8 @@ import type { Block, Field, Tab } from 'payload'
 
 /**
  * The fields a record's data names that its collection does not have (the dev, 2026-11-28: « validation des
- * schémas »). **Payload drops an unknown field without a word**: `holdertitle` for `holderTitle` would be created
- * without its holder, and nothing would say it. So a batch refuses such data before it is written, naming each path —
+ * schémas »). **Payload drops an unknown field without a word**: `underauthorityof` for `underAuthorityOf` would be created
+ * without its territory, and nothing would say it. So a batch refuses such data before it is written, naming each path —
  * inside a list, a group, a named tab or a block as well. A row, a collapsible or an unnamed tab holds its fields at
  * its parent's level, as Payload stores them.
  *

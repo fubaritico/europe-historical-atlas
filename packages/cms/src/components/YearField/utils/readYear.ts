@@ -1,5 +1,5 @@
 /**
- * A number a form field holds, when it holds one — a title's year read from Payload's form state.
+ * A number a form field holds, when it holds one — a year read from Payload's form state.
  * @param value - the field's value
  * @returns the number, or `null`
  */

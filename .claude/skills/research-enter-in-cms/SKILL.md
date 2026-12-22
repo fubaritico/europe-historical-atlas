@@ -93,15 +93,15 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   in the bin**, never deleted (CMS-508, the dev's go of 2026-11-24 — 39 sheets deleted that morning had to be put back
   by hand): a `trash` operation by its `id` (never `deletedAt` written by hand — refused). It leaves every
   search and the export; the dev restores it, or empties the bin, in the admin — my key deletes nothing. On
-  `place-periods`, `places`, `period-names`, `sources`, `authority-elements` (and `titles`, `hierarchy-links` until CMS-784) only; never a record of the dev's, nor
+  `place-periods`, `places`, `period-names`, `sources`, `authority-elements` only; never a record of the dev's, nor
   one I did not create; never `people`, `territories`, `confessions`, `importance-reasons`. Two refusals to expect: one
   record at a time, by `id` (a `where` writing `deletedAt` is refused); a place a sheet or an event cites, a source a
-  line cites, a title a link or a sheet cites, is refused and the message names what cites it — so undo **in order:
+  line cites, is refused and the message names what cites it — so undo **in order:
   the sheet, then its place, then its source**. Read the record (find by id) before, check after that a plain find no
   longer returns it. Each record put in the bin is said to the code instance with the others of the batch.
 - **Two duplicates are merged by a command, never by hand** (CMS-509 — the Ponthieu merged by hand on 2026-11-23):
   `pnpm cms:merge <collection> <id kept> <id merged away>`, from the repository's root, while no agent writes. It
-  copies the base, moves every record that cites the one merged away — titles, lines, sheets, houses — to the one kept,
+  copies the base, moves every record that cites the one merged away — elements, lines, sheets, houses — to the one kept,
   then puts it in the bin, all or nothing; it names what the merged-away record held of its own (its lines, its names in
   other languages), to carry by hand if they matter. It works in every collection with a bin, the registers included —
   the one way to retire a territory or a person, whose records my key never puts in the bin itself.
@@ -293,7 +293,7 @@ that exists is reused (its id), never created again.
    - A person: `born`, `died` — each `{ year, month, day, circa, margin, calendar }`, **the calendar as Wikidata gives
      it** (Q1985786 = `julian`), never converted; `house` = the id of the house's record, entered first.
    - A house: `founded`, `ended`, `founder` (a person's id).
-   - **No rank, no role, no confession** on the record: they are claims (titles, events, communities).
+   - **No rank, no role, no confession** on the record: they are claims (elements, events, communities).
    - Pre-filled from the Wikidata id (P569, P570, P53); a date Wikidata lacks stays empty — never guessed.
    - **`wikidata` is unique** in places, people and territories (b76c62c, 15/11): a create or a correction that
      repeats a QID another record carries is refused (a validation error on « wikidata »). Never retry with an altered
@@ -347,8 +347,8 @@ that exists is reused (its id), never created again.
   chain runs or another run reads the base**; the operations lost are only those of the failed commit.
 
 - **A grouped update (`where`) is run in parallel by Payload** (3.92, `operations/update.js`): when the list holds both
-  ends of one link (a vassal title and its suzerain title), that link is rewritten twice at once and the refusal names a
-  duplicate line id in `hierarchy_links_lines` (16/11, titles 29 and 11). Nothing is lost, but update such titles one by one.
+  territories of one « sous l'autorité de » element, that element is rewritten twice at once and the refusal can name a
+  duplicate line id (met on 16/11 with the titles, gone since CMS-784). Nothing is lost: update such territories one by one.
 - **A refusal names every issue** (the sheet is checked by `core/data/citySheet.ts` before it is saved): read them all,
   fix them all, then retry once. Never retry blind.
 - **An interrupted or refused call may have acted**: search for the record before creating it again.

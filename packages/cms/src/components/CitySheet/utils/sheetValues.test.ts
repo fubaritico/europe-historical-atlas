@@ -74,9 +74,9 @@ describe('sheetValues', () => {
 
   describe('variants', () => {
     // CMS-778: the territory and the person, by their ids alone — Payload's own fields read their names.
-    it('reads a populated territory and person as their ids, and sends back their ids, never a title', () => {
+    it('reads a populated territory and person as their ids, and sends back their ids', () => {
       const values = sheetValues(
-        { ...saved, underAuthorityOf: { id: 9 }, holderPerson: { id: 4 }, holderTitle: 3 },
+        { ...saved, underAuthorityOf: { id: 9 }, holderPerson: { id: 4 } },
         'Rome'
       )
       const body = sheetBody(values)
@@ -86,7 +86,6 @@ describe('sheetValues', () => {
         body.underAuthorityOf,
         body.holderPerson,
       ]).toEqual([9, 4, 9, 4])
-      expect(body).not.toHaveProperty('holderTitle')
     })
 
     it('reads a populated place by its id', () => {

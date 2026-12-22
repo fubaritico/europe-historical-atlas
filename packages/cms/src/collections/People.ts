@@ -3,13 +3,12 @@ import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
 
-import { refreshTitlesOf } from './claimDependants'
 import { registerRefusals } from './refuseRemovingCited'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 
 import type { CollectionConfig, Condition, GroupField } from 'payload'
 
-/** A person a title, a house or an event still names is neither put in the bin nor erased from under it (CMS-509). */
+/** A person an element, a city's sheet, a house or an event still names is neither put in the bin nor erased from under it (CMS-509). */
 const REFUSALS = registerRefusals({ subject: 'Cette personne', cited: 'citée' })
 
 /** What a record of the register is: a person, or a house — a dynasty, a lineage (the Almoravids, the Stuarts). */
@@ -46,8 +45,8 @@ function onlyFor(group: GroupField, kind: PersonKind): GroupField {
  * brothers and sisters are read from them, never entered). Any person, lords or not (Pascal, Joan of Arc,
  * Luther), so it grows into genealogies; a house is a record of the same register, with its founder.
  *
- * What changes over a life is never a field here (`files/plans/contribution/vassal-chain.md`, rule 3): a rank goes to
- * the title held, a part in an event to the event (`events.actors`), a confession to a dated claim.
+ * What changes over a life is never a field here (`files/plans/contribution/vassal-chain.md`, rule 3): a rank is read
+ * from the territory held, a part in an event to the event (`events.actors`), a confession to a dated claim.
  */
 export const People: CollectionConfig = {
   slug: 'people',
@@ -56,7 +55,6 @@ export const People: CollectionConfig = {
   // CMS-509: a person removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
   hooks: {
-    afterChange: [refreshTitlesOf('person')],
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
     beforeDelete: [REFUSALS.beforeDelete],
   },

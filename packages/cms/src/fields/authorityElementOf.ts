@@ -50,7 +50,7 @@ function isNature(value: unknown): value is LinkNature {
  * A stored “under the authority of” element as `core`'s chain reads it (`territoryChain`).
  *
  * An element that cannot say what it is — its territory gone, its start unreadable, its nature or its answer neither, a
- * suzerain named and gone — is left out, as a link was (`hierarchyLinkOf`): the chain then says « we do not know »
+ * suzerain named and gone — is left out: the chain then says « we do not know »
  * there, never a sovereign, so nothing broken reads as certain. The form and `cms:batch` refuse such an element before it
  * is saved; only a relation broken afterwards reaches here.
  * @param element - the element as stored

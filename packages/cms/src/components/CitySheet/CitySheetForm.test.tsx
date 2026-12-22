@@ -277,7 +277,6 @@ describe('CitySheetForm', () => {
       expect([savedBody(fetcher).underAuthorityOf, savedBody(fetcher).holderPerson]).toEqual([
         12, 40,
       ])
-      expect(savedBody(fetcher)).not.toHaveProperty('holderTitle')
     })
 
     // CMS-495: the name the place bore at the sheet's date, chosen in Payload's own field, saved by its id.
