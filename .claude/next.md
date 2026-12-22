@@ -8,21 +8,26 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12 à 11 h** — REPO-782 (PR #22) et REPO-783
-(PR #24, empilée sur #22 : fusionner #22 d'abord) poussés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie
-de la base migrée, après la fusion de la PR #21 d'aa (CMS-775). Les mots du dev partout : « l'élément "sous l'autorité de" »
-et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque Acer s'est démonté pendant la
-séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la dernière fois. Après la fusion,
-supprimer l'arbre `coder-2` (sa règle).
+**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12** — REPO-782 (PR #22) et REPO-783 (PR #24)
+fusionnés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie de la base migrée. Les mots du dev partout :
+« l'élément "sous l'autorité de" » et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque
+Acer s'est démonté pendant la séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la
+dernière fois. Supprimer l'arbre `coder-2` (sa règle).
 
-**▶ LE CODEUR (europe-map-aa), 22/12 à 2 h 17 — l'épique CMS-772 « Les chaînes par territoires »** (12 tickets,
-plan `files/plans/cms/chains-by-territory.md`, l'ordre dans le plan). **En cours** : CMS-772 et **REPO-773** — l'arbre
-sur `docs/repo-773-le-vocabulaire-des-chaines-par-territoires`, le glossaire et le plan écrits, **non commités** : relire,
-`/commit`, PR. Puis CORE-774, CMS-775… **Le second codeur (europe-map-cd)** a REPO-782 puis REPO-783 (assignés « Claude
-Historian ») ; il n'a pas commencé, bloqué sur la question de son arbre `coder-2` au dev ; s'il reste bloqué, je prends
-REPO-782 après REPO-773. **Bloquant pour l'historien** : il ne saisit plus de chaîne avant CMS-775, 776, 778, 779 et
-REPO-782. **CARTO-785** (la couleur de plusieurs pays) en Backlog. **Statuts Jira au dev** : CARTO-769 fusionné (PR #18),
-à fermer ; EHA-765 « En cours » et EHA-766 à 768 « Backlog », leurs PR fusionnées.
+**▶ LE CODEUR, 22/12 à 12 h 25 — l'épique CMS-772 « Les chaînes par territoires »** (le plan :
+`files/plans/cms/chains-by-territory.md`). **Dans `main`** : REPO-773, CORE-774, CMS-775 (PR #21), CMS-776 (PR #25, qui
+remplace la #23, fusionnée dans une branche), REPO-782, REPO-783. **La vraie base** : le premier `pnpm dev:cms` la migre
+(sauvegarde automatique avant) ; puis `pnpm rechain ecrire`, sur l'accord du dev, l'historien en pause ; lire le rapport
+dans `packages/cms/.rechain/` avec l'historien. **En cours** : CMS-777, la page d'un territoire (PR #26) — le calcul de
+la frise et les lectures commités ; reste le
+bloc React (un champ `ui` sur `Territories` : la frise, la liste des éléments, « Ajouter un élément » par le tiroir de
+Payload avec le territoire prérempli, comme `CitySheet/internal/PrefilledAddNew.tsx`, les villes) et le rattachement de
+villes (l'outil `TitleCities` à adapter au territoire). **Ses mots, toujours** : « sous l'autorité de », l'élément de sa
+séquence datée, sa durée datée ; jamais un terme inventé ; le complément écrit en entier. Les descriptions des tickets
+Jira de l'épique disent encore « période » : à reprendre avec ses mots. **Bloquant pour l'historien** : il ne saisit plus de
+chaîne avant CMS-778 et CMS-779. **CARTO-785** (la couleur de plusieurs pays) en Backlog. **Statuts Jira** : CMS-775,
+CMS-776, REPO-782 et CARTO-766 à 769 fusionnés, à fermer ; CMS-777 à passer « En cours » ; EHA-765 « En cours », sa PR
+fusionnée.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
