@@ -229,7 +229,7 @@ describe('rechainReport', () => {
   it('says the counts and the cases to arbitrate, and writes the gaps one per line', () => {
     const plan = rechainPlan(TITLES, LINKS, SHEETS)
     const gap = { sheet: 1, year: 1300, before: ['2 unknown'], after: ['2>3 sovereign'] }
-    expect(rechainReport(plan, [gap], 'essai')).toContain('**2 périodes**')
+    expect(rechainReport(plan, [gap], 'essai')).toContain('**2 éléments « sous l’autorité de »**')
     expect(rechainReport(plan, [gap], 'essai')).toContain('1 placées')
     expect(gapsTsv([gap]).split('\n')[1]).toBe('1\t1300\tplaced\t2 unknown\t2>3 sovereign')
   })
@@ -277,7 +277,7 @@ describe('writtenReport', () => {
       },
       4
     )
-    expect(text).toContain('**2 périodes créées**, 1 déjà là, 1 refusées')
+    expect(text).toContain('**2 éléments créés**, 1 déjà là, 1 refusés')
     expect(text).toContain(
       '**4 fiches** sous l’autorité de leur territoire, relues dans la base, sur 5 envoyées'
     )
