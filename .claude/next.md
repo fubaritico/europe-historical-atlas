@@ -8,18 +8,14 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE CODEUR (europe-map-aa), 22/12 à 0 h 01 — EN PRIORITÉ, l'ordre du dev : lire
-`/Users/stephanecottereau/Desktop/Refactorisation de la base, des skills de saisie, mais aussi de recherche.md`** (sa
-conversation avec l'historien, **pas encore lue**), puis en mode plan rédiger **l'épique et ses sous-tickets** — la
-refactorisation de la base du CMS, des skills de saisie et de recherche, pour que le Cartographe, les recherches de
-l'historien et la base reflètent les chaînes de hiérarchie à afficher dans le Cartographe et l'atlas — et enchaîner.
-**Bloquant pour l'historien** : sans ça, il ne peut ni rechercher ni saisir.
-**L'arbre de `main` est sur la branche de CARTO-769** (`feat/carto-769-…`, PR #18 ouverte, trois commits dont un de
-documentation, `973ffc4d`) : le dev doit réessayer le copier-coller d'un choix (corrigé, `3be454fb`) ; la couleur à
-plusieurs reste à faire (EHA-769 « En cours »). L'historien est prévenu de ne rien commiter dans cet arbre ; après la
-fusion, je le ramène sur `main`. **Statuts Jira au dev** : EHA-765 « En cours » et EHA-766 à 768 « Backlog », leurs PR
-fusionnées. Le schéma par nœuds (`files/plans/historian/research-object.md`) n'est pas codé ; un titre du CMS exige
-toujours une personne (un territoire sans détenteur n'entre dans aucune chaîne) ; `liens.json` n'entre pas dans le CMS.
+**▶ LE CODEUR (europe-map-aa), 22/12 à 2 h 17 — l'épique CMS-772 « Les chaînes par territoires »** (12 tickets,
+plan `files/plans/cms/chains-by-territory.md`, l'ordre dans le plan). **En cours** : CMS-772 et **REPO-773** — l'arbre
+sur `docs/repo-773-le-vocabulaire-des-chaines-par-territoires`, le glossaire et le plan écrits, **non commités** : relire,
+`/commit`, PR. Puis CORE-774, CMS-775… **Le second codeur (europe-map-cd)** a REPO-782 puis REPO-783 (assignés « Claude
+Historian ») ; il n'a pas commencé, bloqué sur la question de son arbre `coder-2` au dev ; s'il reste bloqué, je prends
+REPO-782 après REPO-773. **Bloquant pour l'historien** : il ne saisit plus de chaîne avant CMS-775, 776, 778, 779 et
+REPO-782. **CARTO-785** (la couleur de plusieurs pays) en Backlog. **Statuts Jira au dev** : CARTO-769 fusionné (PR #18),
+à fermer ; EHA-765 « En cours » et EHA-766 à 768 « Backlog », leurs PR fusionnées.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
