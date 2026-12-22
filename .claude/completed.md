@@ -33,4 +33,15 @@ Fin de la plage 13 h 55 → 02 h 16 du journal ; le dev présent puis sur son t�
 - **Mes fautes** : une phrase sur la jonction mal formulée (« la deuxième montée s'arrête ») ; des questions déjà
   tranchées reposées (les sources, la date de fin) ; l'autre session laissée bloquée sur une question au dev absent.
 
+### 2026-12-22 (01 h 25 → 11 h 06) — europe-map-cd, second codeur : REPO-782 et REPO-783
+
+Le dev présent, à bout ; aa codeur principal à côté (CMS-775, CMS-777).
+
+- **REPO-782** (PR #22) : la liste des territoires déjà recherchés pour l'année (`releve.py`), la jonction dans `chasse.py`,
+  les questions par territoire, `chasse_zone.py`, `bilan_base.py --territoires` ; nature non dite → « de fait » marquée.
+- **REPO-783** (PR #24) : `saisie-cms.json` en vrai `cms:batch`, `base_periodes.py`, contrôles et mesures sur les éléments
+  « sous l'autorité de », reprise et zone d'influence sur les territoires ; `garde_influence` garde son refus (sa décision a).
+- **Mes fautes** : l'arbre demandé trois fois au lieu de travailler ; une demande d'autorisation pour entrer dans l'arbre ;
+  un remplacement de mots qui a cassé des apostrophes (rattrapé avant le commit) ; des réponses trop longues.
+
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.
