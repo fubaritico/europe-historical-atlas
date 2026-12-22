@@ -7,6 +7,7 @@ import { groupAt } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
 
 import { authorityElementsOfBase, territoriesCoveredAt } from './authorityElementsOfBase'
+import { idsWhere } from './idsWhere'
 
 import type { FilterOptions, PayloadRequest, Validate } from 'payload'
 
@@ -60,11 +61,9 @@ export async function coveredAt(
 export const territoriesAtStart: FilterOptions = async ({ data, req }) => {
   const year = startYear(data)
   if (year === null) return true
-  return {
-    id: {
-      in: territoriesCoveredAt(authorityElementIndex(await authorityElementsOfBase(req)), year),
-    },
-  }
+  return idsWhere(
+    territoriesCoveredAt(authorityElementIndex(await authorityElementsOfBase(req)), year)
+  )
 }
 
 /**

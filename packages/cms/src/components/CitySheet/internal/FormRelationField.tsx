@@ -11,7 +11,7 @@ import type { CollectionSlug, Where } from 'payload'
  * created by its « + » in a drawer (the dev, 2026-11-16: *every reference is chosen or created on the spot*). Its value
  * in the form is the record's id; the field reads the name itself. The form's error for it shows under it once touched.
  * @param props - where it is, what it chooses in, its texts
- * @param props.name - its path in the form's values: `holderTitle`, `testimonies.0.source`
+ * @param props.name - its path in the form's values: `underAuthorityOf`, `testimonies.0.source`
  * @param props.collection - the collection it chooses in
  * @param props.label - its label
  * @param props.description - the sentence under it

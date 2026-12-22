@@ -11,8 +11,7 @@ import type { DocumentViewServerProps, PayloadRequest } from 'payload'
 /**
  * The server half of the « Ville à une date » screen, in place of Payload's form
  * (`admin.components.views.edit.default`): Payload keeps the document's header and its tabs around it. It reads the
- * sheet's place name, in the content language, the reasons' and the confessions' lists, the titles of the sources
- * its lines cite and the name of its holder's title, and hands the client form its values, its id, the two lists and its routes. Every read runs as the contributor
+ * sheet's place name, in the content language, and the reasons' and the confessions' lists, and hands the client form its values, its id, the two lists and its routes. Every read runs as the contributor
  * (`overrideAccess: false`): the form shows nothing he could not read through the API.
  * @param props - Payload's document view props
  * @param props.doc - the sheet, `null` for a new one

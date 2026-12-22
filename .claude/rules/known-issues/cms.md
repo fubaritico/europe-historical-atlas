@@ -35,7 +35,7 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
 - **Les noms automatiques des titres et des maillons lisent les fiches liées sans vérifier les droits de l'appelant**
   (revue SEC-001, 15/11) — le crochet de la fiche de ville fait de même, comme ceux des éléments « sous l'autorité de » (CMS-775 :
   leur nom, le refus d'une boucle qui nomme ses territoires, et les listes et validations « couvert à la date » de
-  `authorityElements/coverage.ts`, revue SEC-001 du 22/12 — ces lectures gardent tous les droits, seul le message se taira), et le refus d'un titre ou d'un maillon en
+  `authorityElements/coverage.ts`, revue SEC-001 du 22/12 — ces lectures gardent tous les droits, seul le message se taira ; et les deux routes que lit la fiche d'une ville, `GET /api/authority-elements/covered` et `/chain`, CMS-778, revue SEC-001 du 22/12 — elles, à la mise en ligne, passent `user` et `overrideAccess: false` depuis la route seule, jamais dans `authorityElementsOfBase`, que les gardes de l'enregistrement lisent aussi), et le refus d'un titre ou d'un maillon en
   double (`collections/refuseDuplicateClaim.ts`, 15/11), qui nomme celui qui existe. Pour ce dernier, la recherche doit
   **garder** tous les droits (sinon un doublon passerait) : seul le message se tait, sans nom ni numéro, devant un
   appelant qui ne peut pas lire le titre trouvé. Sans effet tant que le CMS est local, à un seul

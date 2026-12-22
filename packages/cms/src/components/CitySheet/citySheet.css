@@ -47,11 +47,6 @@
   color: var(--theme-elevation-600);
 }
 
-.city-sheet__chain-rank {
-  display: block;
-  color: var(--theme-warning-600);
-}
-
 .city-sheet__help--error,
 .city-sheet__status {
   color: var(--theme-error-600);
@@ -138,13 +133,7 @@
   justify-content: flex-end;
 }
 
-.city-sheet__boxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--base) * 0.4) calc(var(--base) * 1.2);
-}
-
-/* CMS-422: the hierarchical chain under the holder, read at the sheet's year. */
+/* CMS-778: the chain under « Sous l'autorité de », read from the elements at the sheet's year, one line a reading. */
 .city-sheet__chain {
   display: flex;
   flex-direction: column;
@@ -158,24 +147,12 @@
   font-weight: 600;
 }
 
-.city-sheet__chain-readings {
-  margin: 0;
-  padding-left: calc(var(--base) * 1.2);
-}
-
 .city-sheet__chain-end {
   color: var(--theme-elevation-600);
 }
 
 .city-sheet__chain-end--loop {
   color: var(--theme-error-600);
-}
-
-/* CMS-422, the dev's mock-up: one line « Vassal de » per link entered, then « Vassal de ⊕ » where the chain stops. */
-.city-sheet__chain-reading-block {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--base) * 0.4);
 }
 
 .city-sheet__chain-links {
@@ -185,37 +162,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.city-sheet__chain-link,
-.city-sheet__chain-add {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--base) * 0.6);
-}
-
-.city-sheet__chain-suzerain {
-  font-weight: 600;
-}
-
-.city-sheet__chain-new {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--base) * 0.3);
-}
-
-/* The suzerain, the ✕ closing the line at its right, and its source under it — side by side, a chosen title's name
-   was cut */
-.city-sheet__chain-new-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: calc(var(--base) * 0.6);
-  align-items: start;
-}
-
-.city-sheet__chain-new-fields > :nth-child(2) {
-  grid-row: 2;
-  grid-column: 1;
 }
 
 /* A relationship field whose « + » is ours (`PrefilledAddNew`, CMS-495): Payload lays its own « + » inside the list's

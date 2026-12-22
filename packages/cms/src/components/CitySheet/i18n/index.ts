@@ -9,9 +9,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * Its messages that take values:
  * - `placeRemove`, `reasonRemove`, `reasonAdded`, `reasonRemoved` — `name`, the place or
  *   reason.
- * - `addSuzerainOf`, `linkLineOf`, `linkSuzerainHelp` — `name`, the title the hierarchical chain stops at.
- * - `chain` — `year`, as text. `chainReadings` — `count`, how many readings.
- * - `holderSovereignDrops` — `count`, how many links of the holder « Enregistrer » will remove.
+ * - `chainReadings` — `count`, how many readings. `authorityNoneCovered` — `year`, as text.
  * - `reasonResults` — `count`, how many reasons match.
  * - `removeLine`, `line` — `rank`, the line's rank from 1.
  * - `removeCommunity`, `community` — `rank`, the community's rank from 1.
@@ -19,8 +17,6 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   the invitation to choose.
  * - `importanceNamed` — `value`, the importance chosen, or the invitation to choose one.
  * - `unexpected` — `detail`, the schema's own wording of an issue the form has no sentence for.
- * - `removalRefused`, `removalFailed` — `vassal` and `suzerain`, the titles of a link the server kept; `removalRefused`
- *   and `removalRefusedUnnamed` — `message`, the server's sentence.
  */
 export type CitySheetMessageKey = keyof typeof en
 

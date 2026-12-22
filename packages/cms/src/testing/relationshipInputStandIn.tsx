@@ -9,6 +9,8 @@ interface StandInProps {
   readonly allowCreate?: boolean
   /** Its label. */
   readonly label?: string
+  /** The sentence under it. */
+  readonly description?: string
   /** The collections it chooses in; the first is the one. */
   readonly relationTo: string[]
   /** The record chosen. */
@@ -25,12 +27,13 @@ interface StandInProps {
  * id chooses that record; emptying the box empties the field — what Payload's own field hands its `onChange`. The
  * filter it is handed is kept on the box as `data-filter` (JSON, `null` for none), so a test reads which records the
  * field was asked to offer. Payload's own « + » is a button « Créer (Payload) » when the field allows it; what it is
- * handed as `AfterInput` follows the box.
+ * handed as `AfterInput` follows the box, and the sentence under the field after it.
  * Mocked in by `vi.mock('@payloadcms/ui', …)` in the city sheet's tests.
  * @param props - the field's label, collection, value and `onChange`
  * @param props.AfterInput - what follows the box
  * @param props.allowCreate - whether Payload's own « + » is there
  * @param props.label - its label, the box's name
+ * @param props.description - the sentence under it
  * @param props.relationTo - the collections it chooses in
  * @param props.value - the record chosen
  * @param props.onChange - called with the record chosen, or `null` once emptied
@@ -41,6 +44,7 @@ export function RelationshipInputStandIn({
   AfterInput,
   allowCreate = true,
   label,
+  description,
   relationTo,
   value,
   onChange,
@@ -60,6 +64,7 @@ export function RelationshipInputStandIn({
       />
       {allowCreate && <button type="button">Créer (Payload)</button>}
       {AfterInput}
+      {description !== undefined && <p>{description}</p>}
     </>
   )
 }
