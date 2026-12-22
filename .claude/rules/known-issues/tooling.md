@@ -233,3 +233,8 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   **Remedy for the latter**: read the number on the page image. **The oracle reads the roman and unnumbered marks since
   the same day** (`oracle/src/archive/pages.ts`, uncommitted in its own repository): restart it and rebuild the index once
   every book is paged. **Severity: à savoir.**
+
+- **`timeout` n'existe pas sur le shell du Mac** (21/12) : une commande préfixée de `timeout 300 …` répond « command not
+  found » et ne tourne pas ; derrière un `| grep`, l'échec ne se voit pas — deux contrôles de la passe 11 de Paris 1200 ne
+  s'étaient jamais lancés. **Remède** : ne pas l'utiliser (le `timeout` de l'outil Bash suffit), ou `gtimeout` des
+  coreutils une fois installés. **Sévérité : gênant** (un contrôle muet qu'on croit passé).

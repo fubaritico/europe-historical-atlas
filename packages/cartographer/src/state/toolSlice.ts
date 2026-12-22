@@ -17,6 +17,9 @@
  * is what `describeDrawingTarget` is for, and it is why this slice carries no `releaseTarget`.
  */
 
+import { isSeveral, nextChoice } from './polityChoice'
+
+import type { ChoiceKeys, PolityChoice } from './polityChoice'
 import type { ToolMessageKey } from '../i18n/tools'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { StateCreator } from 'zustand'
@@ -121,6 +124,14 @@ export interface ToolState {
    * `describeDrawingTarget` rather than trusting it.
    */
   target: string | null
+  /**
+   * The polities chosen in `{Polities}` when they are **two or more** (CARTO-769, `s26`) — then there is no target, so no
+   * outline is selected and no tool edits (the dev, 2026-11-03: one edits one polity at a time). Empty otherwise: one
+   * polity chosen is the target. In the order of the rows shown; it may name a polity the document no longer holds.
+   */
+  choice: readonly string[]
+  /** The row a later ‹shift›-click in `{Polities}` ranges from (`s26`); `null` with none. */
+  choiceAnchor: string | null
   /** How the Pen places its points. ⟨free point⟩ is the default (`s02`). */
   penMode: PenMode
   /**
@@ -206,6 +217,20 @@ export interface ToolActions {
    */
   chooseTarget: (polityId: string | null) => void
   /**
+   * A click on a row of `{Polities}` with ‹ctrl›, ‹cmd› or ‹shift› (CARTO-769, `s26`): the choice by an operating
+   * system's rules (`polityChoice.nextChoice`). Two or more chosen leave no target; one is the target; none, nobody.
+   * @param polityId - the row clicked
+   * @param keys - the keys it was made with
+   * @param order - the rows shown, in their order — a range never reaches a row the filter hides
+   */
+  chooseWith: (polityId: string, keys: ChoiceKeys, order: readonly string[]) => void
+  /**
+   * Keep in the choice only the rows still shown (`s26`): a polity the filter comes to hide leaves it, so an action
+   * never touches a row the author cannot see. A choice of two or more only — the target alone is left as it is.
+   * @param shown - the rows shown
+   */
+  narrowChoice: (shown: readonly string[]) => void
+  /**
    * Open a polity's form — a double-click on its row in `{Polities}`, or in its fill on the map with the
    * white arrow (CARTO-246).
    * @param polityId - whose form
@@ -272,6 +297,46 @@ export interface ToolActions {
 
 /** The slice: the tool, the target, and the two ways they change. */
 export type ToolSlice = ToolState & ToolActions
+
+/**
+ * The store's fields for a choice (`s26`): two or more polities are the choice and no target; one is the target; none
+ * leaves nobody.
+ * @param choice - the polities chosen and the anchor
+ * @returns the target, the choice and the anchor to set
+ */
+function asChoice(choice: PolityChoice): Pick<ToolState, 'target' | 'choice' | 'choiceAnchor'> {
+  if (isSeveral(choice.chosen))
+    return { target: null, choice: choice.chosen, choiceAnchor: choice.anchor }
+  return { target: choice.chosen[0] ?? null, choice: [], choiceAnchor: choice.anchor }
+}
+
+/**
+ * The choice of several polities in `{Polities}` (`s26`): a click with ‹ctrl›, ‹cmd› or ‹shift›, and the filter narrowing
+ * it — out of the undo line, like the target.
+ * @param set - the store's setter
+ * @param get - the store's getter
+ * @returns `chooseWith` and `narrowChoice`
+ */
+function choiceActions(
+  set: (partial: Partial<ToolState>) => void,
+  get: () => ToolSlice
+): Pick<ToolActions, 'chooseWith' | 'narrowChoice'> {
+  return {
+    chooseWith: (polityId, keys, order): void => {
+      const { target, choice, choiceAnchor } = get()
+      const current = {
+        chosen: choice.length > 0 ? choice : target === null ? [] : [target],
+        anchor: choiceAnchor,
+      }
+      set(asChoice(nextChoice(current, polityId, keys, order)))
+    },
+    narrowChoice: (shown): void => {
+      const { choice, choiceAnchor } = get()
+      const kept = choice.filter((id) => shown.includes(id))
+      if (kept.length !== choice.length) set(asChoice({ chosen: kept, anchor: choiceAnchor }))
+    },
+  }
+}
 
 /**
  * The polity form's, the white arrow's selection's, the warning's and the error's actions — out of the undo line, like
@@ -342,6 +407,8 @@ export const createToolSlice: StateCreator<
 > = (set, get) => ({
   tool: 'navigate',
   target: null,
+  choice: [],
+  choiceAnchor: null,
   selectedAnchors: [],
   selectedEdge: null,
   copiedLineStyle: null,
@@ -356,11 +423,13 @@ export const createToolSlice: StateCreator<
     set({ tool })
   },
   chooseTarget: (polityId: string | null): void => {
-    set({ target: polityId })
+    set(asChoice({ chosen: polityId === null ? [] : [polityId], anchor: polityId }))
   },
   aimAt: (polityId: string): void => {
-    set({ tool: 'draw', target: polityId })
+    set({ tool: 'draw', ...asChoice({ chosen: [polityId], anchor: polityId }) })
   },
+  ...choiceActions(set, get),
+
   choosePenMode: (mode: PenMode): void => {
     // Chosen by hand, a coast or river mode goes back to the plain Pen when the water is left.
     set({ tool: 'draw', penMode: mode, layerReturn: 'free' })

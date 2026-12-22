@@ -2,42 +2,35 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-20 (15 h 36) → 2026-12-21 (01 h 55), une plage continue (~10 h 20) — europe-map-aa, codeur : les PR 6 à 12, les fichiers effacés remis, les liens entre territoires (EHA-764)
+### 2026-12-21 (13 h 55 → 17 h 27), une plage (~3 h 31) — europe-map-aa, codeur : REPO-765, la recherche ne refuse plus rien
 
-Le dev présent, à bout et injurieux toute la soirée ; l'historien (cd) chassait 1400 à côté.
+Le dev présent, à bout et injurieux ; l'historien (cd) en pause sur sa demande à partir du renommage.
 
-- **Le reset de 15 h 49** (le dev, en réalignant `main`) avait effacé 15 fichiers non commités, dont les quatre scripts de la
-  chasse : dix retrouvés tels quels dans les blobs de git écrits à 15 h 36 (`git fsck --unreachable`), `completed.md` et
-  `next.md` réécrits du contexte chargé au démarrage, `completed-history.md` reconstitué ; `next-historian.md` et
-  `tooling.md` remis au 19/12, l'historien a refait ses ajouts. Commité `86dfcc99`, poussé.
-- **Les PR** : 6 (486), 7 (759), 8 (358) ouvertes, leurs remarques de Copilot corrigées (cover appliqué deux fois, profondeur
-  de bande, propriété des images de tuiles, `user-select` hors règle qui cassait le build, touches à modificateur, défilement
-  par le bord) ; 9 (486 après fusion, puis `READY_YEAR_VERSION` 8), 10 (763 rebasé, sa feuille de style perdue au découpage
-  remise), 11 (358 : glissement fini au blur, capture relâchée, marges de la boîte), toutes fusionnées par le dev.
-- **EHA-764, PR 12 fusionnée** : la chasse lit les liens entre territoires (`territories` dans le lot et le rapport, l'audit
-  et le juge maillon par maillon, `resultats/liens.json`) ; le témoin `c-hre-bord-42` identique avant/après. 9 remarques de
-  Copilot corrigées.
-- **L'illustration 3D** sortie du spike : `files/resources/illustration-3d/` (ignoré), skill `/illustration-3d` non commitée ;
-  rendus de Paris copiés sur son bureau (`~/Desktop/paris-1200-rendus/`).
-- **Mes fautes** : des modifications perdues cherchées dans l'IDE avant les blobs de git ; un `git add` d'une liste calculée ;
-  des corrections poussées oubliées avant la fusion de la PR 6 ; des tests écrits sur mes seuls cas (Copilot a trouvé neuf
-  trous dans la PR 12), sans demander les cas à l'historien ; la nature des liens ajoutée au `cmsChain` des villes
-  (`saisie.json` changé, vu et rattrapé après un push) ; des remplacements lancés sur `main` au lieu de la branche (défaits).
+- **REPO-765** (en cours, PR #14 poussée, non fusionnée) — le but, ses mots : un tracé réaliste et cohérent dans le
+  Cartographe à partir des recherches du CMS, le même dans l'atlas. `749816b1` : plus aucun refus (chasse, juge, audit,
+  saisie : des remarques), le juge en deux verdicts (le territoire seul, les personnes en bonus), « Notes internes » du
+  rapport HTML, skills, agents et glossaire ; la revue a trouvé un plantage (corrigé). `7fc71d5b` : les skills préfixées
+  `research-` ×7 et `cartographer-` ×3 (15 imports relatifs du dessin rattrapés avant le commit).
+- **Le schéma de l'objet de la recherche**, une liste de nœuds : `files/plans/historian/research-object.md` (non codé).
+- **Mes fautes** : une marge de tolérance codée puis annulée sur son ordre ; des questions mal posées (« une citation
+  qui ne dit pas ce qu'on lui fait dire ») qui mêlaient preuve et blocage ; trois `cd` et un `rm -rf` glissés dans des
+  commandes ; une alliance écrite comme dépendance, rattrapée ; ses mots anciens mis au niveau de sa règle du jour.
 
-### 2026-12-18 (8 h 04) → 2026-12-20 (15 h 06) — europe-map-cd, historien : l'oracle réindexé jusqu'au bout, le dépôt outillé
+### 2026-12-21 (17 h 37) → 2026-12-22 (00 h 01) — europe-map-aa, codeur : REPO-765 à CARTO-769, `main` mis à plat
 
-Une seule plage continue (le journal la compte à 48 h 09, surveillance comprise) ; le dev présent par moments.
+La fin de la plage 13 h 55 → 23 h 46 du journal, puis minuit ; le dev présent, à bout et injurieux.
 
-- **Outillage, sur ses ordres** : REPO-760 (la skill `/create-pr`, `/commit` et commitlint au numéro du ticket d'abord,
-  PR #2), REPO-761 (la preview Netlify des PR `feat/fix/perf/refactor/style`, PR #3), REPO-762 (ses instructions de revue
-  Copilot, PR #4) — fusionnées par lui ; `main` local rebasé dessus. ATLAS-759 : la branche renommée, ses trois commits
-  réduits à un, PR #5 ouverte ; les 7 remarques de Copilot relayées ; le point passé au codeur.
-- **Le programme d'apprentissage** déplacé dans son projet, `~/Desktop/WebstormProjects/remise-en-selle` (git, `5050fa5`).
-- **L'oracle** : l'`embed` surveillé toutes les dix minutes, relancé quatre fois (un Qdrant bloqué le 18 à 14 h 52, trois
-  chutes du disque Acer le 19 et le 20) ; **fini le 20/12 à 15 h 03**, 1 581 393 empreintes, Qdrant vert, 1 669 893 points.
-- **Vérifié en base** : les territoires de 500 au Moyen-Orient existent (n° 1918-1927, 2007), sans dates, titres, liens
-  ni villes.
-- **Mes fautes** : onze motifs de branche au lieu d'un (`*/*`) ; une branche posée sur `origin/main` par un `reset
-  --soft` qui a d'abord renversé l'index (rattrapé) ; `commitlint` laissé à l'ancien format après avoir changé les skills.
+- **Fusionnées par le dev** : REPO-765 (PR #14, l'import aligné sur les règles de chaîne), CARTO-766 (PR #15, la fiche de
+  ville en portail — _« à moitié résolu »_ selon lui), REPO-767 (PR #16, `netlify-cli` verrouillé dans `.github/netlify/`,
+  la production déployée par lui), REPO-768 (PR #17, l'aperçu filtré par chemins, `dorny/paths-filter`).
+- **`main` mis à plat** par le dev (`2f119cfa`, réécrit et poussé en force) ; son `reset --hard` précédé de mon stash,
+  tout remis ; ses réglages GitHub n'autorisent plus les commits de fusion.
+- **CARTO-769** (PR #18, ouverte, l'arbre sur sa branche) : le choix multiple dans `{Polities}` (s26 écrit d'abord), sa
+  suppression en un pas et la fenêtre d'erreur, sa copie. **Son essai** : suppression et annulation OK, copier-coller KO
+  (« ça colle que le premier ») — corrigé (`3be454fb` : « Copier » grisé sur un choix, les refus du collage dans la
+  fenêtre d'alerte), **non réessayé** ; la couleur à plusieurs **pas faite**.
+- **Mes fautes** : le remède SEC-001 de la revue appliqué sans juger (la PR #16 impossible à prouver avant sa fusion) ;
+  les PR #16 et #17 non rebasées sur `main` avant la fusion (le graphe croisé) ; un `git add` d'une variable que zsh ne
+  découpe pas ; la copie testée seule et pas par le chemin réel ; les refus du collage laissés à la barre d'état seule.
 
 > Older sessions (2026-09-12 → 2026-11-11, code instance) are archived in `archive/completed-history.md` — not auto-loaded, read on demand.

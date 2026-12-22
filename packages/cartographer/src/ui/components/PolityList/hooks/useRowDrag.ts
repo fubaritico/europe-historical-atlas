@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { dropUnder } from '../utils/dropUnder'
 
+import type { ChoiceKeys } from '../../../../state/polityChoice'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 
@@ -31,8 +32,9 @@ export interface RowDrag {
   /**
    * A click on a row: it chooses the row, unless it ends a drag.
    * @param id - the row's polity
+   * @param keys - the keys the click was made with (`s26`)
    */
-  readonly choose: (id: string) => void
+  readonly choose: (id: string, keys: ChoiceKeys) => void
 }
 
 /** A drag's state, outside React: where the press was, whether it became a drag, the drop as last shown. */
@@ -108,12 +110,12 @@ function listenToDrag(on: {
  * QUAL-001). The listeners follow the drop's handler; the drag lives in a ref, so nothing is lost when they are put
  * back.
  * @param onDrop - the drop: the row dragged, the row it lands on, the side
- * @param onChoose - a row chosen by a plain click
+ * @param onChoose - a row chosen by a click, with the keys it was made with
  * @returns the drag
  */
 export function useRowDrag(
   onDrop: (id: string, besideId: string, side: StackingSide) => void,
-  onChoose: (id: string) => void
+  onChoose: (id: string, keys: ChoiceKeys) => void
 ): RowDrag {
   // Refs
   const session = useRef<DragSession>({ start: null, dragged: false, shown: null })
@@ -157,10 +159,10 @@ export function useRowDrag(
       session.current.dragged = false
       session.current.start = { id, x: event.clientX, y: event.clientY }
     },
-    choose: (id) => {
+    choose: (id, keys) => {
       const ended = session.current.dragged
       session.current.dragged = false
-      if (!ended) onChoose(id)
+      if (!ended) onChoose(id, keys)
     },
   }
 }

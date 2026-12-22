@@ -6,31 +6,32 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**▶ LE CODEUR (europe-map-aa), 21/12 à 01 h 55 — EHA-764, les liens entre territoires** (PR 12 fusionnée ; le dev a
-clos la session). **L'historien a relu le code et dit trois règles fausses** dans `build_saisie.py`
-`links_of_territory`, à corriger d'abord, ses exemples en tests :
-1. un lien de la base que les livres contredisent n'est jamais remplacé : il passe en hommage (de droit) et le lien de
-   fait lu est créé à côté (sa règle du 11/12) ; seul un ancien lien sans aucune source est remplacé — mon « corriger »
-   fait l'inverse ;
-2. un pays du cadre n'est pas indépendant pour autant : le cadre permet d'arrêter la chaîne sur un témoin ; un livre qui
-   le dit relevant d'un autre l'emporte, avec deux témoins (Bosnie, Achaïe, Valachie) ;
-3. confirmer par QID ; par nom seulement si aucun des deux n'a de QID et que les dates se recouvrent (les deux Bourgogne,
-   deux comtés de Schwerin).
-**Ensuite, ses six cas non couverts** (le texte entier est sur EHA-764) : deux suzerains de fait la même année, un lien
-daté d'une autre année (REPO-733), l'Église (lien temporel, jamais évêché → archevêché), gage / tribut / union
-personnelle, un titre qui n'existe plus en 1400 (clore le titre), un suzerain qui change dans l'année. **Restent aussi** :
-`liens.json` dans `rapport.html`, `arbitrages.json` et `cms:batch` ; les dates d'existence demandées au lecteur.
-**Les lots réels** pour vérifier : `c-territoires-01` (son micro-test du 21/12 à 1 h 48, sur `3dd5bf98`),
-`c-commune-de-bologne-italie-02`, `c-royaume-de-navarre-espagne-03` (audit et juge PASS). **Le témoin des villes** :
-`/Volumes/Acer/atlas-historien/TMP/repo-764/` (`avant/` contre une relecture de `c-hre-bord-42`) — à garder jusqu'à la
-fin d'EHA-764, puis `vider-tmp repo-764`. **Sa demande du soir, à tenir** : discuter les cas de test avec l'historien
-avant de les écrire.
+**▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ Ce qui reste, hors EHA-764** : l'illustration 3D est dans `files/resources/illustration-3d/` (ignoré par git) ; sa
-skill `.claude/skills/illustration-3d/` n'est pas commitée ; `work/` de Paris 1200 (97 Mo) attend son ordre ; ses
-documents sont dans `~/Desktop/paysages-3D-photos-et-docs/`. Le contrôle GPL de la CI est retiré (`6307a83a`, sa
-décision). ATLAS-759 : la coupe du relief par la chaîne et la mesure 1100 → 1400 → 1100 restent. Les problèmes connus
-ouverts de la PR 7 (images de tuiles non fermées sur deux chemins) sont dans `known-issues/atlas.md`.
+**▶ LE CODEUR (europe-map-aa), 22/12 à 0 h 01 — EN PRIORITÉ, l'ordre du dev : lire
+`/Users/stephanecottereau/Desktop/Refactorisation de la base, des skills de saisie, mais aussi de recherche.md`** (sa
+conversation avec l'historien, **pas encore lue**), puis en mode plan rédiger **l'épique et ses sous-tickets** — la
+refactorisation de la base du CMS, des skills de saisie et de recherche, pour que le Cartographe, les recherches de
+l'historien et la base reflètent les chaînes de hiérarchie à afficher dans le Cartographe et l'atlas — et enchaîner.
+**Bloquant pour l'historien** : sans ça, il ne peut ni rechercher ni saisir.
+**L'arbre de `main` est sur la branche de CARTO-769** (`feat/carto-769-…`, PR #18 ouverte, trois commits dont un de
+documentation, `973ffc4d`) : le dev doit réessayer le copier-coller d'un choix (corrigé, `3be454fb`) ; la couleur à
+plusieurs reste à faire (EHA-769 « En cours »). L'historien est prévenu de ne rien commiter dans cet arbre ; après la
+fusion, je le ramène sur `main`. **Statuts Jira au dev** : EHA-765 « En cours » et EHA-766 à 768 « Backlog », leurs PR
+fusionnées. Le schéma par nœuds (`files/plans/historian/research-object.md`) n'est pas codé ; un titre du CMS exige
+toujours une personne (un territoire sans détenteur n'entre dans aucune chaîne) ; `liens.json` n'entre pas dans le CMS.
+
+**▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
+`/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
+sources nouvelles sont dans `sources-private/` (les deux PDF de Michel Huard et ce qui en est tiré, la mosaïque de
+Cassini dans `sources/`). Les vues gardées : `renders/v11/`. **Reste** : les routes hors les murs du plan de Huard, pas
+encore dessinées au sol (celles qu'on voit sont les anciennes, inventées) ; le relief à × 2,5 dans les rendus
+(`--relief=2.5`), le défaut de la scène restant 1. Les scripts de lecture des plans sont dans
+`common/tools/plans-huard/` et `common/tools/cassini/` (copiés du scratchpad le 21/12).
+
+**▶ Hors de ces deux chantiers** : le contrôle GPL de la CI est retiré (`6307a83a`, sa décision). ATLAS-759 : la coupe du
+relief par la chaîne et la mesure 1100 → 1400 → 1100 restent. Les problèmes connus ouverts de la PR 7 (images de tuiles
+non fermées sur deux chemins) sont dans `known-issues/atlas.md`.
 
 **Le programme d'apprentissage du dev** : REPO-750, `files/apprentissage/LISEZ-MOI.md`.
 

@@ -178,6 +178,17 @@ export interface EditionActions
    */
   deletePolity: (polityId: string, step: HistoryStep) => RemovalReport | null
   /**
+   * Delete several polities, as **one** undoable step — the trash of `{Polities}` on a choice of several (CARTO-769,
+   * `s26`). **All or nothing**: every id is checked before any is removed, so one polity no longer in the year
+   * refuses the whole deletion and the document stays as it was. Each goes as `deletePolity` takes one — its outline,
+   * never a shared point; its vassals left become sovereign; one deleted with its suzerain simply goes.
+   * @param polityIds - who to delete
+   * @param step - how the gesture is named — *"delete 3 polities"*
+   * @returns what went with each, in the order given, or `null` when one id is unknown or the list is empty — and
+   *   nothing happened
+   */
+  deletePolities: (polityIds: readonly string[], step: HistoryStep) => RemovalReport[] | null
+  /**
    * Dress some segments of the borders with a hand — or give them back to the rule with `null` — as one
    * undoable step (`s13`: *give a line a pattern*). The unit is the segment, so half a border may be
    * dotted and the other half not (`core/editor/borderOverrides`).
@@ -493,11 +504,14 @@ function overrideActions(
  * `addPolity` and `updatePolity` copy what they keep, so the caller's object cannot be mutated from here
  * later.
  * @param record - the runner every recorded action goes through
- * @returns `createPolity`, `editPolity`, `editPolities` and `deletePolity`
+ * @returns `createPolity`, `editPolity`, `editPolities`, `deletePolity` and `deletePolities`
  */
 function polityActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
-): Pick<EditionActions, 'createPolity' | 'editPolity' | 'editPolities' | 'deletePolity'> {
+): Pick<
+  EditionActions,
+  'createPolity' | 'editPolity' | 'editPolities' | 'deletePolity' | 'deletePolities'
+> {
   return {
     createPolity: (polity, step, inFrontOf = null): boolean =>
       record((document) => addPolity(document, polity, inFrontOf), step),
@@ -521,6 +535,25 @@ function polityActions(
         return report !== null
       }, step)
       return report
+    },
+    deletePolities: (polityIds, step): RemovalReport[] | null => {
+      let reports: RemovalReport[] | null = null
+      record((document) => {
+        // Checked whole first: `removePolity` changes the document as it goes, and a refusal halfway would leave it
+        // half emptied outside any step.
+        const known = new Set(document.polities.map((polity) => polity.id))
+        const ids = [...new Set(polityIds)]
+        if (ids.length === 0 || !ids.every((id) => known.has(id))) return false
+        const went = ids.map((id) => removePolity(document, id))
+        if (went.some((report) => report === null)) {
+          throw new Error(
+            `[Cartographer] a polity checked present could not be removed: ${ids.join(', ')}`
+          )
+        }
+        reports = went.filter((report) => report !== null)
+        return true
+      }, step)
+      return reports
     },
   }
 }

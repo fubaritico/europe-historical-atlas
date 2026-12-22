@@ -119,6 +119,19 @@ describe('MenuBarPanel', () => {
       expect(onCopy).toHaveBeenCalledOnce()
     })
 
+    // CARTO-769, s26: a choice of several has no target, and Copier copies it all the same.
+    it('copies a choice of several polities, with no polity selected', async () => {
+      const shared = store()
+      act(() => {
+        shared.getState().chooseTarget('fr-couronne')
+        shared.getState().chooseWith('hre', 'toggle', ['fr-couronne', 'hre'])
+      })
+      const { user, onCopy } = mount(shared)
+      await user.click(await editCommand(user, /^Copy(?! sheet)/))
+
+      expect(onCopy).toHaveBeenCalledOnce()
+    })
+
     it('pastes through the gesture handed when the clipboard holds polities', async () => {
       const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100-backup')
       if (copied === null) throw new Error('fixture: nothing copied')

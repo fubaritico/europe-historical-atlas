@@ -1,4 +1,3 @@
-import { describeDrawingTarget } from '../../../state/drawingTarget'
 import { useListQuery } from '../../hooks/useListQuery'
 import { useTranslation } from '../../hooks/useTranslation'
 import { polityRows } from '../../utils/polityRows'
@@ -6,6 +5,7 @@ import { Panel } from '../Panel'
 import { PolityList } from '../PolityList'
 
 import { useArrangeMenu } from './hooks/useArrangeMenu'
+import { usePolityChoice } from './hooks/usePolityChoice'
 import { usePolityForm } from './hooks/usePolityForm'
 import { useRowRestack } from './hooks/useRowRestack'
 import { POLITIES_PANEL_MESSAGES } from './i18n'
@@ -45,13 +45,10 @@ export interface PolitiesPanelProps {
  */
 export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPanelProps) {
   // Store
-  const target = store((state) => state.target)
   // The document is mutated in place: the version is what changes when a polity is added or drawn.
   const version = store((state) => state.version)
   const search = useListQuery(store, 'polities')
-
-  // Store actions
-  const chooseTarget = store((state) => state.chooseTarget)
+  const choice = usePolityChoice(store)
 
   // Context
   const t = useTranslation(POLITIES_PANEL_MESSAGES)
@@ -90,8 +87,7 @@ export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPa
       <PolityList
         year={document.year}
         rows={polityRows(document, colours.coloursOf(document, version))}
-        targetId={describeDrawingTarget(document, target)?.id ?? null}
-        onChoose={chooseTarget}
+        {...choice}
         onMenu={openMenu}
         onEdit={form.open}
         onRestack={restack}

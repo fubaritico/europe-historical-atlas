@@ -2,6 +2,7 @@ import { copyPoints, copyPolities, copySheet } from '@europe-historical-atlas/co
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 
 import { CANVAS_MESSAGES } from '../../canvas/i18n'
+import { isSeveral } from '../../state/polityChoice'
 import { CLIPBOARD_MESSAGES } from '../i18n/clipboard'
 
 import type { CanvasMessageKey } from '../../canvas/i18n'
@@ -26,6 +27,8 @@ export interface CopySelection {
   target: string | null
   /** The anchors the white arrow has selected. */
   selectedAnchors: readonly number[]
+  /** The polities chosen together in `{Polities}`, two or more (CARTO-769, `s26`) — copied all; empty otherwise. */
+  choice: readonly string[]
 }
 
 /** The words copying speaks, in the page's language. */
@@ -135,18 +138,20 @@ interface CopyOf {
 }
 
 /**
- * What the selection copies: the points when two or more are selected, otherwise the polity selected.
+ * What the selection copies: the points when two or more are selected, otherwise the polities chosen together in the
+ * list (`s26`), otherwise the polity selected.
  * @param selection - the map and what is selected
  * @param map - the map's name
  * @returns the copy, or the message saying why there is none, and the points left out
  */
 function copyOf(selection: CopySelection, map: string): CopyOf {
-  const { document, target, selectedAnchors } = selection
+  const { document, target, selectedAnchors, choice } = selection
   if (selectedAnchors.length >= 2) {
     const points = copyPoints(document, selectedAnchors, map, target)
     return { copy: points.copy ?? 'pointsAlone', alone: points.alone }
   }
-  const polities = target === null ? null : copyPolities(document, [target], map)
+  const ids = isSeveral(choice) ? choice : target === null ? [] : [target]
+  const polities = ids.length === 0 ? null : copyPolities(document, ids, map)
   return { copy: polities ?? 'nothingSelected', alone: 0 }
 }
 

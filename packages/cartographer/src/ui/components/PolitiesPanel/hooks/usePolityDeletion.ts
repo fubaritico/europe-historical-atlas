@@ -1,22 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { describeDrawingTarget } from '../../../../state/drawingTarget'
+import { isSeveral } from '../../../../state/polityChoice'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { POLITIES_PANEL_MESSAGES } from '../i18n'
 import { deletionResult, pendingDeletion } from '../utils/polityDeletion'
 
+import { useSeveralDeletion } from './useSeveralDeletion'
+
 import type { CartographerStoreHook } from '../../../../state/store'
-import type { PendingDeletion } from '../utils/polityDeletion'
+import type { PendingDeletion, SeveralDeletion } from '../utils/polityDeletion'
 
 /**
- * Deleting the selected polity: ask first (D2), then delete as one undoable step and say what went.
+ * Deleting the selected polity — or the polities chosen together in the list (CARTO-769, `s26`): ask first (D2), then
+ * delete as one undoable step and say what went.
  *
- * **A refusal is said, never silent**: a polity gone between the question and the answer (an undo in
- * between) is reported in the result zone and logged as an error — the panel and the document disagreed.
+ * **A refusal is said, never silent**, and logged as an error — the panel and the document disagreed: one polity gone
+ * between the question and the answer (an undo in between) is reported in the result zone; for a choice of several,
+ * the error dialogue says why and what to do (`useSeveralDeletion`, the dev, 2026-12-21).
  * @param store - the store holding the document
  * @param onResult - the status bar's result zone
  * @param onDone - give the focus back to the list, once the dialogue has closed
- * @returns the polity awaiting confirmation, and the three gestures
+ * @returns the polity or polities awaiting confirmation, and the three gestures
  */
 export function usePolityDeletion(
   store: CartographerStoreHook,
@@ -33,11 +38,16 @@ export function usePolityDeletion(
   const answered = useRef(false)
 
   // State
-  const [pending, setPending] = useState<PendingDeletion | null>(null)
+  const several = useSeveralDeletion(store, onResult)
+  const [pending, setPending] = useState<PendingDeletion | SeveralDeletion | null>(null)
 
   // Handlers
   const askToDelete = () => {
-    const { document, target } = store.getState()
+    const { document, target, choice } = store.getState()
+    if (isSeveral(choice)) {
+      setPending(several.ask(choice))
+      return
+    }
     const resolved = describeDrawingTarget(document, target)
     setPending(resolved === null ? null : pendingDeletion(document, resolved.id))
   }
@@ -46,7 +56,8 @@ export function usePolityDeletion(
     setPending(null)
   }
   const confirmDeletion = () => {
-    if (pending !== null) {
+    if (pending !== null && 'ids' in pending) several.confirm(pending)
+    else if (pending !== null) {
       const report = deletePolity(pending.id, {
         kind: 'delete-polity',
         label: t('deleteStep', { name: pending.name }),

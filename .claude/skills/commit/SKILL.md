@@ -38,6 +38,9 @@ The commit name: **the ticket in lower case, then a short slug based on commitli
 Ex: feat(carto): 736-importer-dans-la-carte-au-choix-les-pays-contribues-dans-le-cms, fix(atlas): 735-en-1100-de-pres-les-duches-n-ont-plus-la-bande-de-bord-des-vassaux
 **IMPORTANT**: If a commit name doesn't meet these conditions, rename it before pushing it, if already pushed amend and push force.
 When added on a PR, several commit are allowed but not recommended, please try to amend before pushing, or ask for a squash on the remote.
+**A flat tree, always** (the dev, 2026-12-21): `pull.rebase` is `true` in his global config, so **`git pull origin main` on the
+branch before every push**, and again before saying a PR is ready to merge — `main` may have moved since the branch was cut
+(PRs #16 and #17, cut before #14 and #15 were merged, crossed the graph). A PR is never handed over behind `main`.
 
 - Subject: lowercase, no trailing period, max 100 chars total
 - Body: bullet points for non-obvious changes

@@ -77,6 +77,9 @@ function list(targetId: string | null) {
       onMenu={vi.fn()}
       onRestack={vi.fn()}
       onEdit={vi.fn()}
+      choice={[]}
+      onChooseWith={vi.fn()}
+      onNarrow={vi.fn()}
     />
   )
 }
@@ -155,6 +158,9 @@ function tree(targetId: string | null = null) {
       onMenu={vi.fn()}
       onRestack={vi.fn()}
       onEdit={onEdit}
+      choice={[]}
+      onChooseWith={vi.fn()}
+      onNarrow={vi.fn()}
     />
   )
   return {
@@ -245,6 +251,9 @@ describe('PolityList — the filter (CARTO-360)', () => {
           onMenu={vi.fn()}
           onRestack={vi.fn()}
           onEdit={vi.fn()}
+          choice={[]}
+          onChooseWith={vi.fn()}
+          onNarrow={vi.fn()}
         />
       )
       expect(screen.queryByRole('searchbox')).toBeNull()

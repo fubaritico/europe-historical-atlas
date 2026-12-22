@@ -8,7 +8,15 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 
 import { POLITIES_PANEL_MESSAGES } from '../i18n'
 
-import { deletionQuestion, deletionResult, pendingDeletion } from './polityDeletion'
+import {
+  deletionQuestion,
+  deletionResult,
+  pendingDeletion,
+  pendingSeveral,
+  questionOf,
+  severalQuestion,
+  severalResult,
+} from './polityDeletion'
 
 const EN = createTranslator(POLITIES_PANEL_MESSAGES, 'en')
 const FR = createTranslator(POLITIES_PANEL_MESSAGES, 'fr')
@@ -109,6 +117,72 @@ describe('polityDeletion', () => {
       document.polities.push({ ...AQUITAINE_IDENTITY, id: 'poitou', suzerain: 'aquitaine' })
 
       expect(pendingDeletion(document, 'fr-couronne')?.vassals).toBe(1)
+    })
+  })
+})
+
+describe('polityDeletion — several at once (CARTO-769, s26)', () => {
+  const REPORT = { rings: 1, anchorsKept: 0, anchorsOrphaned: 0, bordersDropped: 0 }
+
+  describe('happy path', () => {
+    it('reads what deleting several takes: their names, their rings, the vassals left sovereign', () => {
+      expect(pendingSeveral(withVassal(), ['fr-couronne', 'hre'])).toEqual({
+        ids: ['fr-couronne', 'hre'],
+        names: ['Reaume de France', 'Sacrum Imperium'],
+        rings: 2,
+        vassals: 1,
+      })
+    })
+
+    it('asks how many, and names them', () => {
+      const pending = {
+        ids: ['a', 'b', 'c'],
+        names: ['Brittany', 'Anjou', 'Maine'],
+        rings: 3,
+        vassals: 1,
+      }
+      expect(severalQuestion(pending, EN)).toBe(
+        'Delete 3 polities: Brittany, Anjou, Maine? Their 3 rings go. 1 vassal becomes sovereign.'
+      )
+    })
+  })
+
+  describe('variants', () => {
+    it('says the result of several, summing their rings', () => {
+      const pending = { ids: ['a', 'b'], names: ['Brittany', 'Anjou'], rings: 2, vassals: 0 }
+      expect(severalResult(pending, [REPORT, REPORT], EN)).toBe(
+        'deleted 2 polities — 2 rings · ctrl+Z brings them back'
+      )
+    })
+
+    it('asks in French on a French page', () => {
+      const pending = { ids: ['a', 'b'], names: ['Bretagne', 'Anjou'], rings: 0, vassals: 2 }
+      expect(severalQuestion(pending, FR)).toBe(
+        'Supprimer 2 entités politiques\u202f: Bretagne, Anjou\u202f? 2 vassaux deviennent souverains.'
+      )
+    })
+
+    it('asks about one polity as s07 writes it, and about several as s26 does', () => {
+      const one = { id: 'aq', name: 'Aquitaine', rings: 0, vassals: 0 }
+      const several = { ids: ['a', 'b'], names: ['Brittany', 'Anjou'], rings: 0, vassals: 0 }
+      expect([questionOf(one, EN), questionOf(several, EN)]).toEqual([
+        'Delete Aquitaine?',
+        'Delete 2 polities: Brittany, Anjou?',
+      ])
+    })
+  })
+
+  describe('managed errors', () => {
+    it('reads nothing when one of them is not in the year', () => {
+      expect(pendingSeveral(sharedBorderDocument(), ['hre', 'nobody'])).toBeNull()
+    })
+  })
+
+  // L4: N/A — pure reading and sentence building.
+
+  describe('edge cases', () => {
+    it('does not count a vassal deleted with its suzerain among those made sovereign', () => {
+      expect(pendingSeveral(withVassal(), ['fr-couronne', 'aquitaine'])?.vassals).toBe(0)
     })
   })
 })

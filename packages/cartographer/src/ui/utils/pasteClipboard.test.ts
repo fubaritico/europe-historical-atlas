@@ -224,6 +224,10 @@ describe('pasteClipboard', () => {
       expect(said).toEqual([
         'Collé : Sacrum Imperium, de 1100-backup — 4 points, dont 2 soudés aux voisins · Reaume de France est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé',
       ])
+      // CARTO-769, the dev, 2026-12-21: the status bar's line goes unseen — the refusal opens the warning dialogue too.
+      expect(store.getState().warning?.text).toBe(
+        'Reaume de France est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé'
+      )
     })
   })
 
@@ -237,6 +241,7 @@ describe('pasteClipboard', () => {
       expect(said).toEqual([
         'Sacrum Imperium est déjà dans cette carte : deux entités politiques ne peuvent pas porter le même nom — rien n’est collé',
       ])
+      expect(store.getState().warning?.text).toBe(said[0])
     })
 
     it('refuses a vassal its suzerain would seat too deep, and says so with the suzerain’s name', () => {
