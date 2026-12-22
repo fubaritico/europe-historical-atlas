@@ -9,6 +9,112 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
+## ▶ LA REPRISE — 22/12, 17 h — EUROPE-MAP-AD : LES CHAÎNES RECRÉÉES PAR LA RECHERCHE, ZONE PAR ZONE
+
+> This section replaces every older one below for what comes next. Read it first; the older ones only on demand.
+
+**The dev's briefing (22/12, afternoon)**:
+
+- The chains are **recreated by my research**, never by `pnpm rechain` nor by the correction mode (`bilan_base.py`, the old
+  lots of `1400/correction/`): those start from the chains based on persons, and he refused both.
+- **What I have**: the persons, the sources, the territories. **The links (« maillons ») and the titles go** (CMS-784, the
+  coder's next ticket: he asks me for a pause before writing in the base).
+- **My entry is in the territories**: each one's timeline of « sous l'autorité de » elements — the territory above, start, end,
+  sources; the person is a bonus. Then each city is put under the authority of its territory.
+- The base was emptied of its elements on his decision (0 element, no city under a territory): that is not a defect.
+- **His go (22/12, ~16 h 30), he may be away; the coder is there for feedback**: zone 1, the kingdom of France in 1400, launched
+  at 16 h 34: `chasse_zone.py lancer 1400 royaume-de-france` (pid 71228, log `TMP/chaines-1400-france/chasse-zone.log`).
+  Zone `1400/royaume-de-france/` (`fiche.md`): the 331 sheets of 1400 inside Poole 1902 map 56's contour (`france-contour` v4),
+  33 lots of ten (`fr-NN`), name, QID and position only; `cadre.tsv` France, England, the Empire, Navarre. Measured cost of a
+  lot on 21/12: ~1 $ and ~3.5 min of model a town, so ~330 $ and ~6 h for the zone with three lots at once. Where it stands:
+  `chasse_zone.py etat 1400 royaume-de-france`. Then: `build_saisie.py`, the report, the two guards, the gate, `cms:batch`
+  (pause asked by the coder before CMS-784's writes).
+
+**The 14 zones, in the order proposed** (territories · cities of 1400): 1 Royaume de France 149 · 337; 2 Îles Britanniques
+143 · 309; 3 Péninsule Ibérique 128 · 427; 4 Saint-Empire ouest 300 · 390; 5 Saint-Empire est 188 · 295; 6 Italie
+185 · 291; 7 Hongrie et Croatie 76 · 357; 8 Pologne et Lituanie 54 · 324; 9 Scandinavie et Baltique 32 · 166; 10 Balkans et
+Byzance 57 · 326; 11 Rus et Horde d'or 41 · 523; 12 Anatolie et Caucase 68 · 375; 13 Levant et Moyen-Orient 54 · 242;
+14 Égypte et Maghreb 21 · 129. A territory is counted where most of its cities are (149 straddle two zones or more); 540
+territories have no city and no zone yet, to place by their name; France / Empire was cut by longitude, the books correct it;
+Empire west / east at 10.5° E.
+
+**The hunt now looks for the dates** (coder, `d6c1f979`, `11c55598`): Wikidata first (`premiere_passe.py`), then a question to the
+books; an element left without a start is entered « vers » the year read, with its remark. A hunt may end in exit 1 with date
+questions open: its report is written all the same. A new script takes its paths from `.claude/skills/_lib/places.py`.
+
+**The oracle** answers (1 671 599 passages, none without an embedding, no book out of the index). When `start` says « no
+mountable file systems »: `hdiutil info`, `hdiutil detach` the orphan attachments of `qdrant-store.sparsebundle`, `hdiutil attach
+-nomount` + `diskutil verifyVolume`, then `cli.ts start` (done on 22/12, volume sound).
+
+**The drive**: 13 deviations, none touched — 2 PDFs out of the model in `atlas et livres/livres/`, 11 folders to empty (`TMP/pages-essai`,
+`TMP/pages-livres`, `TMP/repo-764`, `1400/correction/travail`, seven `500/*/travail`).
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 22/12, 1 h 20 — EUROPE-MAP-CD : EN ATTENTE DU NOUVEAU MODÈLE DES CHAÎNES
+
+1. **Stand-by, his order**: no entry of a chain in the base until the coder has refactored it. **The new model (the
+   dev, 21-22/12)**: a city at a date is « sous l'autorité de » a territory; a territory carries a **dated sequence** of
+   « sous l'autorité de » elements (suzerain territory, start, end, nature, sources, a person **as a bonus**), entered as
+   readings come, its history on the territory's page. The **timespan** of an element decides which territories a city
+   or territory at a date may choose, at every level, **starting from the fief**. Titles (person + territory) and
+   hierarchy links (« Maillons ») become obsolete: a title is rebuilt from an element, a link deduced by climbing the
+   elements. « Tenue par » keeps the person alone, as a bonus. Example: sheet 22025 (Jean II de Bretagne). Base, city
+   page, territory page, the research and entry skills, and the Cartographer's chains are the coder's (tickets to come
+   from this conversation). The base today: 2 843 titles, 2 370 links (2 294 effective, 76 homage), 29 299 sheets
+   through a title, 8 104 lines on titles; the `territory_links` table is empty and used by no code.
+2. **What the research flow lacks for that model** (read in the code, 22/12): no registry of the year's established
+   territories shared between lots (each lot re-climbs; `chasse_zone.py` only flags incoherences after); the climb stops
+   only at the frame, a sovereign or level 6, never at a territory already established; `bilan_base.py` makes lots of
+   towns, no lot of territories; a town's question is the holder (a person), not « under which territory »; the climb
+   follows a lord or a title; no start and end of an element; `build_saisie.py` compares with the titles (`cms_chain`)
+   and its `liens.json` enters nowhere. **Within one lot** a link is already asked once for all its towns. **Then**: the
+   research starts from the city sheets of the 5 existing maps, territory by territory, a territory never researched
+   twice (Nantes and Rennes share « duché de Bretagne → royaume de France »). A guide of what the base keeps and drops is
+   to come from him.
+3. **CMS-770, done in the base (21-22/12)**: 385 cities from Wikidata (inception ≤ 1400, one per empty 30 km cell), then
+   178 in Iran, the Gulf, Mesopotamia, the Golden Horde, Egypt, the Maghreb and Libya, each **attested by a passage of a
+   book on disk**; 41 false matches dropped. **4 492 sheets in 1400**, exported (`years/1400.json`, `links.json`), **not
+   committed**: the tree is on the coder's branch (CARTO-769) — commit when it is back on `main`, on his word (it changes
+   the published 1400). Still near-empty: northern Scandinavia and Finland (no book on disk). Files and scripts:
+   `workspaces/enter-in-cms/densite-1400-2026-12-21/` (`fiche.md`). 41 cells hold two added cities (cosmetic, left).
+4. **The trash of the 2 370 hierarchy links** (his « supprime tout ») was stopped by him before it ran: nothing binned.
+   It waits for the new model and its guide.
+
+## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 21/12, ~6 h — EUROPE-MAP-CD : 1400 ÉCLAIRCI ; LES VILLES À AJOUTER ; LES TERRITOIRES
+
+**His decisions (20-21/12)**: the territory counts, not the holder (people are incidental); an **even density of
+cities** across Europe — thin the swarms, **add cities where they are missing**. Never « tu as raison ». Don't send the
+coder rules or doubts: search books, make the flow work.
+
+1. **Done, in the CMS (21/12 ~5 h 30)**: 6 793 sheets of 1400 put in the bin (one city kept per 30 km cell — capital,
+   then large city, then the city named after its territory, then the most sourced); **3 517 left**; essai and ecrire 0
+   refusal, `verify_batch` OK. Lists: `workspaces/enter-in-cms/eclaircir-1400-2026-12-21/` (`gardees.tsv`,
+   `a-la-corbeille.tsv`, the batch file). **Not exported, not committed** (it changes the published 1400: his word).
+2. **Added (21/12 ~16 h 30), his order « Russia, the Near East, the Caucasus »**: 412 sheets of 1400 in the empty 30 km
+   cells — Russia, Ukraine, Belarus, Lithuania, Georgia, Armenia, Azerbaijan, Syria, Lebanon, Israel-Palestine, Jordan,
+   Iraq, Egypt, Libya — from Wikidata (inception P571 or earliest record P1249 ≤ 1400), one a cell, the earliest; 317
+   places created, 95 reused; no holder (red, « à lire »), a line « importance » on source n° 17 (Wikidata) with the
+   year read. `ajouts-1400.json`, essai and ecrire 0 refusal, `verify_batch` 729/729; **3 929 sheets in 1400**; exported
+   (not committed: the tree is on the coder's branch of PR #14 until merged). **Still missing**: Iran, Turkey, Algeria,
+   Morocco, Finland (Wikidata timed out: split by boxes, `TMP/eclaircir-1400/wd_est.py`, `wd_russie.py`), and France
+   (150 cities for the kingdom).
+   **Skills renamed (PR #14, REPO-765)**: `research-bulk-entry`, `research-find-sources`, `research-enter-in-cms`,
+   `research-peoples-and-territories`, `research-archive-map-sources`, `research-create-data-mention`,
+   `research-manage-external-drive`, `cartographer-draw-from-plate`, `cartographer-draw`, `cartographer-clean-map` — the
+   paths in the older sections below are the old names. **The dev's orders of 21/12**: never talk to the coder unasked;
+   the date margin is a value he gives per research, never written in the code.
+3. **The territories' hunt** (REPO-764, merged as PR 12 and 13): `c-territoires-02` (the 15 broken chains with their names in
+   the books' languages) gives partial answers only, all refused by the judge — the works state a link at a date
+   (Benussi p. 449: Pazin to the Habsburgs in 1374), not « in 1400 ». A persistence rule was proposed, then **refused by
+   the dev**. The books are on disk (Czoernig, Theiner III, Tresham 1828, Miller, Setton…); added: Farrell 1891, Engel
+   1807, Tiraboschi III. **Gallica blocked by Cloudflare** at the third call (5 s apart, 21/12 ~4 h).
+4. **The city hunts of 20/12** (7 lots of broken chains + Pazin, Putzger p. 44 frames in `correction/resultats/cadre.tsv`):
+   103 places, 29 holders read, all « à décider » (questions still open up the chain) — nothing enterable.
+5. **The base**: 1 430 links and 144 titles before 1350 have no end date and count as active in 1400 (`cms_chain`,
+   `titles_for`): the dev's decision (point B), not taken.
+6. **The disk Acer dropped again** (21/12 ~2 h 35): orphan Qdrant killed, image detached, `cli.ts start` — green.
+7. **To delete** (`outils/vider-tmp`): `TMP/perimetre-hre/`, `TMP/cadres-1400/`, `TMP/cartes-du-dev-1400/`,
+   `TMP/territoires-1400/`, `TMP/eclaircir-1400/`.
+
 ## ▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶▶ 18/12, 7 h 50 — EUROPE-MAP-CD : L'ORACLE EN COURS D'EMPREINTES
 
 L'oracle : l'`embed` tourne (pid 76173), 294 720 passages sur 1 581 393, environ 51 h restent ; ne pas l'arrêter. La
