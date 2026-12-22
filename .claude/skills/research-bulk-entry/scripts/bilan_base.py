@@ -6,7 +6,7 @@ The plan (files/plans/historian/fiabiliser-la-recherche.md, § 2 and 3, 2026-12-
 is a hypothesis, never a proof; the questions of a place depend on what its sheet rests on. This script reads the
 base, measures what each sheet of a year rests on, and writes the lots of correction, the most fragile first.
 
-  python3 -I bilan_base.py <year> [--toutes] [--taille 13] [--refaire] [--essai] [--db <cms.db>] [--archive <dir>]
+  python3 -I bilan_base.py <year> [--toutes] [--territoires] [--taille 13] [--refaire] [--essai] [--db <cms.db>] [--archive <dir>]
 
 The sheets of a year are those that START at the year (date_start_year = <year>), the rule of build_saisie.py and
 count_sheets.py: the volumes of 2026-12-15 (500: 337, 1100: 13 705, 1200: 6 455, 1300: 6 219, 1400: 10 310). A sheet
@@ -39,6 +39,9 @@ Writes, under <archive>/workspaces/find-sources/<year>/correction/:
   resultats/lots-ordre.tsv  the lots in the order to hunt them, the most fragile first;
   resultats/cadre.tsv       the union of the year's frames, only when none is there yet (never overwritten);
   resultats/CADRE-A-ECRIRE.md when the year has no frame at all.
+--territoires (REPO-782): the lots of territories first (territory_lots: the fiefs that hold the year's towns, grouped
+by power, the deepest first, « t-<power>-<country>-NN »), then the lots of towns: the research goes territory by
+territory from the fief up, and a town lot only asks which territory each town is under — the rest is the junction.
 --toutes: every sheet of the year, with or without a weakness (500: all of them, none is held sure). Without it, only
 the sheets with a weakness. --refaire: write the lots again, except those whose hunt has already started (their
 state, travail/chasse/<lot>/etat.json, is kept and so is their lot). --essai: everything under <archive>/TMP/bilan-essai/.
@@ -254,6 +257,8 @@ def measure(con, year, frame_qids):
                        "country": r["country_name"] or "", "region": r["region_name"] or "", "holder": holder,
                        "holderQid": r["holder_qid"], "titleId": r["holder_title_id"],
                        "title": titles[r["holder_title_id"]]["label"] if r["holder_title_id"] in titles else None,
+                       "territory": titles[r["holder_title_id"]]["territory"] if r["holder_title_id"] in titles else None,
+                       "territoryQid": titles[r["holder_title_id"]]["qid"] if r["holder_title_id"] in titles else None,
                        "chain": chain, "top": top, "lines": mine, "support": support, "weak": weak})
     mark_isolated(sheets)
     by_place = collections.Counter(s["place"] for s in sheets)
@@ -430,6 +435,61 @@ def make_lots(places, size, rare=4):
     return out
 
 
+def territory_lots(sheets, size, old=None):
+    """The lots of territories (REPO-782): the territories that hold the year's towns — the fiefs — grouped by power,
+    the deepest first, so that their climbs fill the year's relevé before the lots of towns run, and each town lot meets
+    its territory at the first rung (the junction). The territories above the fiefs are not listed: a fief's climb
+    reaches them, and the next fief joins it there.
+
+    Measured on the base's titles until the base holds the dependency periods (CMS-775, 776): a fief is the territory of
+    a sheet's title, its depth the number of rungs of the base's chain above it — a hypothesis, never a proof, as
+    everything the base says.
+
+    Args:
+        sheets (list[dict]): measure()'s sheets.
+        size (int): the most territories in a lot.
+        old (dict | None): read_old_lots(), the maps' expected polities by QID.
+
+    Returns:
+        list[dict]: {lot, mode « correction », faiblesse « territoires », pouvoir, pays, places [], territories: [{territory,
+        titleId, qid, holder, expectedMacroQid, expectedMacroPolity, note}]}, the deepest power first.
+    """
+    fiefs = collections.OrderedDict()
+    for s in sheets:
+        if not s.get("territory"):
+            continue
+        f = fiefs.setdefault(s["territory"], {"territory": s["territory"], "titleId": s["titleId"], "qid": s.get("territoryQid"),
+                                              "holder": s["holder"], "towns": [], "depth": len(s["chain"]), "top": s["top"]})
+        f["towns"].append(s)
+    lots, counter = [], collections.Counter()
+    groups = collections.OrderedDict()
+    for f in fiefs.values():
+        top = f["top"] or {}
+        key = top.get("qid") or slug(top.get("nom") or "sans-pouvoir")
+        groups.setdefault(key, {"name": top.get("nom") or "sans pouvoir", "fiefs": []})["fiefs"].append(f)
+    ranked = sorted(groups.values(), key=lambda g: (-max(f["depth"] for f in g["fiefs"]), slug(g["name"])))
+    for g in ranked:
+        fs = sorted(g["fiefs"], key=lambda f: (-f["depth"], -len(f["towns"]), slug(f["territory"])))
+        for i in range(0, len(fs), size):
+            part = fs[i:i + size]
+            countries = collections.Counter(slug(t["country"]) for f in part for t in f["towns"] if t["country"])
+            country = countries.most_common(1)[0][0] if countries else "sans-pays"
+            stem = "t-%s-%s" % (slug(g["name"])[:40].strip("-"), country)
+            counter[stem] += 1
+            entries = []
+            for f in part:
+                tag = (old or {}).get(f["qid"]) if f["qid"] else None
+                tag = tag or next(((old or {}).get(t["qid"]) for t in f["towns"] if t["qid"] and (old or {}).get(t["qid"])), None) or {}
+                entries.append({"territory": f["territory"], "titleId": f["titleId"], "qid": f["qid"], "holder": f["holder"],
+                                "expectedMacroQid": tag.get("expectedMacroQid"), "expectedMacroPolity": tag.get("expectedMacroPolity"),
+                                "note": "la base : %d ville(s) sous lui (%s), %d cran(s) au-dessus dans sa chaîne — une hypothèse, jamais une preuve" % (
+                                    len({t.get("place", t["name"]) for t in f["towns"]}),
+                                    ", ".join(sorted({t["name"] for t in f["towns"]})[:5]), f["depth"])})
+            lots.append({"lot": "%s-%02d" % (stem, counter[stem]), "mode": "correction", "faiblesse": "territoires",
+                         "pouvoir": g["name"], "pays": country, "places": [], "territories": entries})
+    return lots
+
+
 def table(sheets, year, frame_files):
     """The bilan in French, as the plan's table."""
     n = len(sheets) or 1
@@ -490,6 +550,9 @@ def main(argv):
     sheets = measure(con, year, set(frames) if frames else None)
     places = build_places(sheets if "--toutes" in opts else [s for s in sheets if s["weak"] != ["aucune"]], read_old_lots(archive, year))
     lots = make_lots(places, size)
+    if "--territoires" in opts:
+        # the lots of territories first: their climbs fill the year's relevé, the towns join them at the first rung
+        lots = territory_lots(sheets, size, read_old_lots(archive, year)) + lots
     os.makedirs(lots_dir, exist_ok=True)
     os.makedirs(os.path.join(zone_dir, "resultats"), exist_ok=True)
     started = {os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(zone_dir, "travail", "chasse", "*", "etat.json"))}
@@ -515,7 +578,7 @@ def main(argv):
         w = csv.writer(f, delimiter="\t")
         w.writerow(["rang", "lot", "faiblesse", "pouvoir", "pays", "lieux"])
         for i, lot in enumerate(lots, 1):
-            w.writerow([i, lot["lot"], lot["faiblesse"], lot["pouvoir"], lot["pays"], len(lot["places"])])
+            w.writerow([i, lot["lot"], lot["faiblesse"], lot["pouvoir"], lot["pays"], len(lot["places"]) + len(lot.get("territories") or [])])
     cadre_path = os.path.join(res, "cadre.tsv")
     if frames and not os.path.exists(cadre_path):
         with open(cadre_path, "w", encoding="utf-8", newline="") as f:

@@ -26,8 +26,9 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 2. **Wikipedia is priming only:** Never validate a `holder` or `chain` link on Wikipedia or Wikidata alone. If no `primary`, `scholarly`, or `historian-atlas` text confirms it, set `holder: null`, `fragile: true`, and queue missing books in `ROOT/a-lire.jsonl`.
 3. **Complete Hierarchical Chain (District → Supreme Sovereign):**
    - Establish the `chain` **once per district** (`districts` array) and link towns via `districtRef` (do not duplicate `chain` inside `towns`).
-   - Climb territory by territory (`lord` → `holdsOf`) towards the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topPolityQid` to the QID of the top polity (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
-   - The chain is the territories' (the dev, 2026-12-21): the place exists at `YEAR`, it depends on that territory, and so up to a sovereign; the holder and the nature of a bond are a bonus recorded when a work says them — they reinforce a link, their absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is.
+   - Climb territory by territory (`lord` → `holdsOf`, **both territories**: « County of Urgell » → « Kingdom of Aragon », never a person) towards the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topPolityQid` to the QID of the top polity (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
+   - The chain is the territories' (the dev, 2026-12-21 and 22): a town at `YEAR` is **under the authority of** a territory; a territory has **dependency periods**, one per suzerain territory, never one per person. For each link ask: under the authority of which territory, **since when (`start`), until when (`end`, `null` when the work does not say), in fact (`nature: "effective"`) or by homage alone (`"homage"`)** — or of none (`status: "sovereign"`; « unknown » is not « sovereign »: it is a territory no work has read). The holder is a bonus (`persons`), recorded when a work says it — it reinforces a link, its absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is.
+   - **The year's relevé and the junction** (REPO-782): before researching a territory, read `/Volumes/Acer/atlas-historien/workspaces/find-sources/<YEAR>/releve.json` (`releve.py`): a territory with a period in force at `YEAR` is the junction — copy its chain from there (its links carry the witnesses of the lot that read them, mark them `"fromReleve": true`) and research nothing above it. `chasse.py` writes the relevé; you only read it.
 4. **Cartotheque Macro-Frame & Enclave Alarm:**
    - Copy `expectedMacroQid` and `expectedMacroPolity` from `ROOT/lots/<LOT>.json` onto every town.
    - If `topPolityQid` differs from `expectedMacroQid` (an enclave or a shifted macro border), set `"borderConflict": true` and keep it as read: one work is enough.
@@ -63,11 +64,15 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
       "chain": [
         {
           "rank": "county",
-          "lord": "Ermengol V",
+          "lord": "County of Urgell",
           "lordQid": "Q...",
           "holdsOf": "Kingdom of Aragon",
           "holdsOfQid": "Q173065",
-          "status": "sovereign",
+          "status": "vassal",
+          "nature": "effective",
+          "start": 1068,
+          "end": null,
+          "persons": [{ "name": "Ermengol V", "qid": "Q...", "from": null }],
           "witness": {
             "work": "...",
             "kind": "scholarly",

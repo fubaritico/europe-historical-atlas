@@ -87,6 +87,7 @@ from chasse_noms import ambiguous, find_quote, fold, key_stems, near_query, same
 from chasse_oracle import ARCHIVE, Oracle, OracleDown  # noqa: E402
 import audit_lot  # noqa: E402
 import juge_sens  # noqa: E402
+import releve  # noqa: E402
 
 RUNGS = ["autres_noms", "district", "dates_autour", "autre_temoin", "livre_suivant", "porte_fermee"]
 LADDER_DONE = set(RUNGS[:5])
@@ -165,6 +166,21 @@ def split_title(label):
         territory, person = person, ""
     territory = re.sub(r",\s*[\d?–\-→ ]+$", "", territory).strip()
     return person.strip(), territory
+
+
+def as_str(x):
+    """A text field of a model's answer, stripped; None when the model wrote something else (a list, a number), which the
+    caller says (review SEC-001: a malformed answer never crashes a lot).
+
+    Args:
+        x: the value as the model wrote it.
+
+    Returns:
+        str | None: the text, or None for a value that is not text.
+    """
+    if x is None:
+        return ""
+    return x.strip() if isinstance(x, str) else None
 
 
 def as_int(x):
@@ -384,9 +400,9 @@ class Hunt(object):
         y = self.year
         return {
             "existence": "%s existait-il en %d (ou avant, sans disparition connue) ?" % (subject, y),
-            "detenteur": "Qui tenait de fait %s en %d (qui y lève l'impôt, commande, juge, investit) ?" % (subject, y),
+            "detenteur": "Sous l'autorité de quel territoire %s était-il en %d (le comté, le duché, le royaume où l'on y lève l'impôt, commande, juge) ? Qui le tenait, en bonus." % (subject, y),
             "territoire": "En %d, de quel royaume, peuple ou pouvoir %s relevait-il de fait ?" % (y, subject),
-            "lien": "En %d, de qui %s relevait-il de fait (pas un hommage, pas une alliance), ou ne relevait-il de personne ?" % (y, subject),
+            "lien": "En %d, sous l'autorité de quel territoire %s était-il, depuis quand, jusqu'à quand, de fait ou par hommage seul (pas une alliance) ; ou ne relevait-il d'aucun (souverain) ? Qui le tenait, en bonus." % (y, subject),
             "second_temoin": "Un second ouvrage, indépendant du premier, dit-il que %s ne relevait de personne en %d ?" % (subject, y),
             "conflit": "Qui tenait %s la plus longue partie de %d ? (deux lectures du rapport s'opposent)" % (subject, y),
         }.get(qtype, "%s ?" % subject)
@@ -444,10 +460,18 @@ class Hunt(object):
         if not name:
             self.journal("Territoire du lot sans nom, ignoré : %s" % json.dumps(t, ensure_ascii=False)[:300])
             return None
-        self.s["territoires"].setdefault(fold(name), {
+        entry = self.s["territoires"].setdefault(fold(name), {
             "territory": name, "titleId": t.get("titleId"), "qid": t.get("qid"), "holder": t.get("holder"),
             "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")})
         frame = {"expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")}
+        if self.s["mode"] != "territoire" and not self.dry:
+            # a territory the year's relevé already has: its chain is taken up, nothing asked (REPO-782)
+            seed = {"id": None, "lieu": name, "niveau": 0, "note": ""}
+            taken = {"oeuvre": "", "kind": "", "where": "", "citation": "", "file": "", "titre": name, "sujet": "",
+                     "sujet_qid": None, "au_dessus": ""}
+            if self._junction(name, seed, taken, frame, 1):
+                entry["jonction"] = taken
+                return None
         return self.add_question("lien", name, t.get("qid"), place=frame, level=1, note=note or t.get("note"),
                                  terms=terms if terms is not None else [x for x in (t.get("holder"),) if x])
 
@@ -1004,9 +1028,25 @@ class Hunt(object):
         # The kind of the work is kept as information, never a refusal (the dev, 2026-12-21: no rule blocks a research).
         kind = norm_kind(self.oracle.work_info(p.work)["kind"])
         statut = a.get("statut") if a.get("statut") in ("souverain", "independant", "vassal", "inconnu") else "inconnu"
+        # The territory the place or the territory asked is under (REPO-782): kept as « titre », the key the state has
+        # always had; the person is a bonus (« sujet »). A territory question names its own territory when the reader
+        # leaves it empty: the subject asked is that territory.
+        fields = {k: as_str(a.get(k)) for k in ("territoire", "sujet", "au_dessus")}
+        bad = sorted(k for k, v in fields.items() if v is None)
+        if bad:
+            self.journal("Réponse mal formée du lecteur (%s n'est pas un texte) pour %s : lue sans ces champs." % (", ".join(bad), q["id"]))
+            fields = {k: v or "" for k, v in fields.items()}
+        territory = fields["territoire"]
+        if not territory and q["type"] in ("lien", "second_temoin"):
+            territory = q["sujet"]
         return {"question": q["id"], "passage": p.id, "work": p.work, "file": self.oracle.text_file(p.work), "where": p.where(),
-                "kind": kind, "oeuvre": self.oracle.work_label(p.work), "citation": quote, "sujet": (a.get("sujet") or "").strip(),
-                "sujet_qid": a.get("sujet_qid"), "titre": (a.get("titre") or "").strip(), "au_dessus": (a.get("au_dessus") or "").strip(),
+                "kind": kind, "oeuvre": self.oracle.work_label(p.work), "citation": quote, "sujet": fields["sujet"],
+                "sujet_qid": a.get("sujet_qid"), "titre": territory, "au_dessus": fields["au_dessus"],
+                # a nature the reader does not give is read « de fait », the bond the hunt always asked, and marked so
+                # (the dev, 2026-12-22, review ARCH-002): the junction works, the doubt stays visible
+                "nature": "homage" if a.get("nature") == "hommage" else "effective",
+                "nature_dite": a.get("nature") in ("de_fait", "hommage"),
+                "debut": as_int(a.get("debut")), "fin": as_int(a.get("fin")),
                 "sujet_cadre": a.get("sujet_cadre_qid") if a.get("sujet_cadre_qid") in self.cadre else None,
                 "au_dessus_cadre": a.get("au_dessus_cadre_qid") if a.get("au_dessus_cadre_qid") in self.cadre else None,
                 "statut": statut, "existe": a.get("existe"), "date_lue": a.get("date_lue"), "_p": p}
@@ -1183,19 +1223,34 @@ class Hunt(object):
                             (parent["reponses"] if r in q["reponses"] else parent["partiels"]).append(r)
                 continue
             if q["type"] != "existence":
-                self._next_rung(q, (full or part)[0])
+                a = (full or part)[0]
+                self._next_rung(q, a)
+                if q["etat"] == "resolue":
+                    self._record(q, a)
 
     def _next_rung(self, q, a):
-        """From an accepted holder or link: the chain's top (a polity of the frame), or the question above it."""
+        """From an accepted answer: the chain's top (a polity of the frame), the junction with a territory the year's
+        relevé already has (REPO-782), or the question above it. The climb goes from territory to territory: its key is
+        the territory the answer names, never the person (a bonus)."""
         place = self._place(q)
         if q["type"] in ("lien", "second_temoin"):
             lord = q["sujet"]
+        elif self.mode == "territoire":
+            lord = a["titre"] or a["sujet"]  # before 800 the holder is a kingdom or a people: a territory already
         else:
-            lord = a["titre"] or a["sujet"]
+            lord = a["titre"]
+            if not lord:
+                # a person without a territory builds no chain (the dev, 2026-12-22): the question stays open, the answer kept
+                q["etat"] = "ouverte"
+                q["note"] = (q["note"] + " ; une réponse nomme %s sans territoire : sous l'autorité de quel territoire ?" % (
+                    a["sujet"] or "quelqu'un")).strip(" ;")
+                return
         if a["au_dessus"]:
             top = a["au_dessus_cadre"] or self._cadre_qid(a["au_dessus"])
             if top:
                 a["sommet"] = top
+                return
+            if self._junction(a["au_dessus"], q, a, place, q["niveau"] + 1):
                 return
             if q["niveau"] + 1 >= MAX_LEVEL:
                 q["note"] = (q["note"] + " ; chaîne de plus de %d étages : arrêtée, à lire par l'historien" % MAX_LEVEL).strip(" ;")
@@ -1217,9 +1272,111 @@ class Hunt(object):
         if q["type"] in ("lien", "second_temoin") and fold(lord) == fold(q["sujet"]):
             # the answer says nothing above the subject it was asked about: the question stays open, its answer kept
             q["etat"] = "ouverte"
-            q["note"] = (q["note"] + " ; une réponse ne nomme personne au-dessus : la question reste ouverte").strip(" ;")
+            q["note"] = (q["note"] + " ; une réponse ne nomme aucun territoire au-dessus : la question reste ouverte").strip(" ;")
+            return
+        if self._junction(lord, q, a, place, q["niveau"] + 1):
             return
         self.add_question("lien", lord, place=place, parent=q["id"], level=q["niveau"] + 1)
+
+    # -- the year's relevé (REPO-782): the junction, and what a hunt writes in it
+
+    def releve(self):
+        """The year's relevé as it stands now (a snapshot; what another lot writes after is read at the next rung).
+
+        Returns:
+            dict: the relevé (releve.py).
+        """
+        return releve.lire(self.archive, self.year)
+
+    def _junction(self, name, q, a, place, level):
+        """Stop the climb at a territory the year's relevé already has in force — the junction: its chain is taken up,
+        never researched again; when the relevé's chain stops short of a top, the climb goes on from where it stops.
+
+        Args:
+            name (str): the territory the climb would ask about next.
+            q (dict): the question whose answer names it.
+            a (dict): that answer; it gets « jonction » (the territory, its path in the relevé) and, when the path
+                reaches a top, « sommet ».
+            place (dict): the place the climb is for.
+            level (int): the level the next question would have.
+
+        Returns:
+            bool: True when the junction is taken (the caller opens no question), False when the relevé does not have it.
+        """
+        rel = self.releve()
+        if not releve.etabli(rel, name, self.year):
+            return False
+        paths = releve.chemins(rel, name, self.year)
+        path = paths[0]
+        last = path["territories"][-1]
+        a["jonction"] = {"territoire": name, "chemin": path, "lectures": len(paths)}
+        if len(paths) > 1:
+            # a divided history: the first reading is followed, the others said — on the question, in the journal, and on
+            # the links the report carries (« lectures »); chasse_zone.py asks which held the longer part of the year
+            others = ["%s — %s" % (" → ".join(x["territories"]), x["end"]) for x in paths[1:]]
+            a["jonction"]["autres"] = others
+            q["note"] = (q["note"] + " ; le relevé de l'année a %d lectures au-dessus de %s : la première suivie, les autres : %s" % (
+                len(paths), name, " ; ".join(others))).strip(" ;")
+            self.journal("Jonction divisée : %d lectures au-dessus de « %s » dans le relevé de %d ; suivie : %s ; les autres : %s." % (
+                len(paths), name, self.year, " → ".join(path["territories"]), " ; ".join(others)))
+        self.s.setdefault("jonctions", []).append({"tour": self.s["tour"], "question": q["id"], "lieu": q["lieu"], "territoire": name,
+                                                   "crans": len(path["territories"]), "fin": path["end"]})
+        self.journal("Jonction : %s rejoint au relevé de %d « %s » (%s) : %d cran(s) repris, rien recherché deux fois." % (
+            q["lieu"], self.year, name, " → ".join(path["territories"]) + " — " + path["end"], len(path["territories"])))
+        top = self._cadre_qid(last)
+        if path["end"] == "sovereign":
+            a["sommet"] = top or "hors-cadre:" + last
+            a["hors_cadre"] = not top
+        elif top:
+            a["sommet"] = top
+        elif path["end"] == "loop":
+            q["note"] = (q["note"] + " ; le relevé de l'année tourne en rond au-dessus de %s : à lire par l'historien" % name).strip(" ;")
+        elif level + len(path["territories"]) - 1 < MAX_LEVEL:
+            self.add_question("lien", last, place=place, parent=q["id"], level=level + len(path["territories"]) - 1)
+        else:
+            q["note"] = (q["note"] + " ; chaîne de plus de %d étages : arrêtée, à lire par l'historien" % MAX_LEVEL).strip(" ;")
+        return True
+
+    def _record(self, q, a):
+        """Write in the year's relevé the dependency period an answer reads (REPO-782), for the next lots' junctions:
+        the territory under its suzerain territory, or sovereign; nothing for an answer that reads neither.
+
+        Args:
+            q (dict): the question, resolved.
+            a (dict): its first answer — the one the chain follows.
+
+        Returns:
+            bool: True when a period was written.
+        """
+        if self.dry or self.mode == "territoire":
+            return False
+        territory = q["sujet"] if q["type"] in ("lien", "second_temoin") else a["titre"]
+        if not territory:
+            return False
+        if a["statut"] in ("souverain", "independant") and not a["au_dessus"]:
+            answers, suzerain = "sovereign", None
+        elif a["au_dessus"]:
+            answers, suzerain = "suzerain", a["au_dessus"]
+            if a["statut"] in ("souverain", "independant"):
+                self.journal("Relevé de %d : %s dit %s et sous %s à la fois ; écrit sous %s (le territoire nommé)." % (
+                    self.year, territory, a["statut"], suzerain, suzerain))
+        else:
+            self.journal("Relevé de %d : rien écrit pour %s (%s) : la lecture ne nomme ni suzerain ni souveraineté." % (
+                self.year, territory, q["id"]))
+            return False
+        persons = [{"name": a["sujet"], "qid": None, "from": None}] if a["sujet"] and fold(a["sujet"]) != fold(territory) else []
+        said = a.get("nature_dite", True)
+        period = releve.periode(answers, a.get("nature") or "effective", a.get("debut"), end=a.get("fin"), suzerain=suzerain,
+                                persons=persons, witnesses=[self._witness(a)], read_at=self.year, lot=self.lot, zone=self.zone,
+                                nature_said=said)
+        if not said:
+            self.journal("Relevé de %d : %s, nature du lien non dite par la lecture : écrite « de fait », marquée « nature non dite »." % (
+                self.year, territory))
+        with releve.verrou(self.archive, self.year) as rel:
+            new = releve.ajoute(rel, territory, period)
+        self.journal("Relevé de %d : %s %s %s%s." % (
+            self.year, territory, "sous" if suzerain else "souverain", suzerain or "", "" if new else " (lecture déjà au relevé, témoin ajouté)"))
+        return True
 
     def _cadre_qid(self, name):
         """The QID of the frame's polity this name is (its name or one of its Wikidata labels), or None."""
@@ -1273,12 +1430,30 @@ class Hunt(object):
             tuple[list[dict], str | None]: the links (the researchers' schema) and the top polity's QID.
         """
         links, visited = [], set()
-        lord, cur = holder, a
+        # the chain goes from territory to territory (REPO-782): its first lord is the territory the answer names, the
+        # holder only when it names none (a people or a kingdom before 800, an answer of an older hunt)
+        lord, cur = (a.get("titre") or holder), a
         subject = a["titre"] or a["sujet"]
         for _ in range(MAX_LEVEL + 1):
             top = cur.get("sommet")
             above = cur.get("au_dessus") or None
             w = self._witness(cur)
+            if cur.get("jonction"):
+                junction = cur["jonction"]["territoire"]
+                if above and fold(above) == fold(junction):
+                    links.append({"rank": "tenure" if not links else "suzerain", "lord": lord, "lordQid": self._checked_qid(cur.get("sujet_qid"), lord),
+                                  "holdsOf": above, "holdsOfQid": None, "status": "vassal", "witness": w})
+                more, top = self._junction_links(cur, bool(links))
+                links += more
+                if top is None and links and links[-1]["status"] == "unknown":
+                    q = self._link_question(links[-1]["lord"])
+                    if q and q["id"] not in visited:
+                        # the climb went on above the relevé's chain: its answers follow
+                        visited.add(q["id"])
+                        links.pop()
+                        lord, cur, subject = q["sujet"], self._answers(q)[0], q["sujet"]
+                        continue
+                return links, top
             if top and above:
                 links.append({"rank": "tenure" if not links else "suzerain", "lord": lord, "lordQid": self._checked_qid(cur.get("sujet_qid"), lord),
                               "holdsOf": above, "holdsOfQid": None if str(top).startswith("hors") else top, "status": "vassal", "witness": w})
@@ -1312,6 +1487,44 @@ class Hunt(object):
             subject = q["sujet"]
         if links:
             links[-1]["status"] = "unknown"
+        return links, None
+
+    def _junction_links(self, a, below):
+        """The links of a chain taken up from the year's relevé at a junction (REPO-782), each with the witness the lot
+        that read it kept, up to its top.
+
+        Args:
+            a (dict): the answer that met the junction (« jonction »: the territory, its path in the relevé).
+            below (bool): whether links are already under the junction (its first link is then a « suzerain »).
+
+        Returns:
+            tuple[list[dict], str | None]: the links (the researchers' schema, each marked « fromReleve ») and the top's QID.
+        """
+        path = a["jonction"]["chemin"]
+        names, periods, links = path["territories"], path["periods"], []
+        for i, name in enumerate(names[:-1]):
+            p = periods[i]
+            links.append({"rank": "suzerain" if links or below else "tenure", "lord": name, "lordQid": None, "holdsOf": names[i + 1],
+                          "holdsOfQid": self._cadre_qid(names[i + 1]), "status": "vassal", "nature": p["nature"],
+                          "start": p.get("start"), "end": p.get("end"), "persons": p.get("persons") or [],
+                          "witness": (p.get("witnesses") or [None])[0], "fromReleve": True,
+                          "lectures": a["jonction"].get("lectures", 1)})
+        last = names[-1]
+        top = a.get("sommet")
+        # the top's own reading (a sovereign period) when the relevé has it; the last rung's witness otherwise, as
+        # chain_of does for a chain that ends without a reading above
+        wit = (periods[-1].get("witnesses") or [None])[0] if len(periods) == len(names) else None
+        wit = wit or (links[-1]["witness"] if links else (self._witness(a) if a.get("file") else None))
+        if top and not str(top).startswith("hors"):
+            links.append({"rank": "souverain", "lord": last, "lordQid": top, "holdsOf": None, "holdsOfQid": None,
+                          "status": "sovereign", "witness": wit, "fromReleve": True})
+            return links, top
+        if top:
+            links.append({"rank": "indépendant", "lord": last, "lordQid": None, "holdsOf": None, "holdsOfQid": None,
+                          "status": "independent", "witness": wit, "fromReleve": True})
+            return links, None
+        links.append({"rank": "suzerain", "lord": last, "lordQid": None, "holdsOf": None, "holdsOfQid": None,
+                      "status": "loop" if path["end"] == "loop" else "unknown", "witness": wit, "fromReleve": True})
         return links, None
 
     def build_report(self):
@@ -1391,6 +1604,15 @@ class Hunt(object):
         """
         out = []
         for key, t in self.s.get("territoires", {}).items():
+            if t.get("jonction"):
+                # the chain_of of a town: the relevé's links, then the climb the junction opened where the relevé stops
+                links, top = self.chain_of(t["jonction"], t["territory"])
+                out.append({"territory": t["territory"], "titleId": t.get("titleId"), "witnesses": [],
+                            "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
+                            "chain": links, "topPolityQid": top, "date": None, "fromReleve": True,
+                            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity"),
+                            "fragile": False})
+                continue
             q = next((q for q in self.s["questions"].values() if q["type"] == "lien" and fold(q["sujet"]) == key
                       and q["etat"] == "resolue" and self._answers(q)), None)
             if q is None:
@@ -1734,6 +1956,12 @@ class Hunt(object):
                  "Réponses acceptées : %d ; refusées : %d ; indices : %d ; ouvrages cités : %d (%d à chercher hors du disque)." % (
                      len(self.s["reponses"]), len(self.s["rejets"]), len(self.s["indices"]), len(self.s["oeuvres"]),
                      sum(1 for o in self.s["oeuvres"].values() if o["etat"] == "à chercher"))]
+        junctions = self.s.get("jonctions") or []
+        if junctions:
+            # what the relevé saved (REPO-782): each rung taken up is a question neither asked nor paid
+            lines.append("Jonctions avec le relevé de l'année : %d, %d crans repris sans recherche (%s)." % (
+                len(junctions), sum(j["crans"] for j in junctions),
+                ", ".join(sorted({j["territoire"] for j in junctions}))[:300]))
         lines += self.cost_lines()
         for q in sorted(qs, key=lambda q: (q["lieu"], q["niveau"], q["id"])):
             ans = self._answers(q)
@@ -1784,15 +2012,24 @@ ouvertes d'un lot et des passages de livres (texte d'OCR : des lettres peuvent �
 1. "reponses" : seulement ce qu'un passage AFFIRME et qui répond à une question. Pour chacune :
    "question" (son id), "passage" (son numéro), "citation" (une ou deux phrases du passage, recopiées EXACTEMENT, lettre
    pour lettre, avec les fautes d'OCR et les mots coupés en fin de ligne, au plus 400 caractères),
-   "sujet" (qui tient le lieu de fait : une personne, un peuple, un royaume ; pour une existence, le lieu),
-   "titre" (le territoire par lequel il le tient : « comté d'Urgell », « royaume des Burgondes », ou ""),
-   "au_dessus" (de qui ce sujet relève DE FAIT pour ce titre, si le passage le dit, sinon ""),
-   "statut" ("souverain" ou "independant" si le passage dit qu'il ne relève de personne, "vassal" s'il dit qu'il tient
-   d'un autre, sinon "inconnu"), "existe" (question d'existence : true, ou false si le lieu n'existe pas encore),
+   "territoire" (LE TERRITOIRE sous l'autorité duquel est le lieu : « comté d'Urgell », « duché de Bretagne »,
+   « royaume des Burgondes » ; pour une question sur un territoire, ce territoire lui-même ; jamais une personne ; ""
+   si le passage ne nomme aucun territoire),
+   "sujet" (en bonus : la personne ou le peuple qui tient ce territoire, si le passage le dit, sinon "" ; pour une
+   existence, le lieu),
+   "au_dessus" (le TERRITOIRE sous l'autorité duquel est ce territoire, si le passage le dit : « royaume de France »,
+   pas « Charles VI » ; sinon ""),
+   "nature" ("de_fait" si le passage dit une dépendance réelle : on y lève l'impôt, on y commande, on y juge ;
+   "hommage" s'il ne dit qu'un hommage, un tribut ou une suzeraineté nominale),
+   "debut", "fin" (l'année où commence et celle où finit cette dépendance, en chiffres, si le passage les donne, sinon
+   null : une fin inconnue est permise),
+   "statut" ("souverain" ou "independant" si le passage dit que le territoire ne relève d'aucun autre, "vassal" s'il
+   dit qu'il relève d'un autre, sinon "inconnu" : « inconnu » n'est pas « souverain »),
+   "existe" (question d'existence : true, ou false si le lieu n'existe pas encore),
    "date_lue" (l'année ou la période dont parle le passage, en chiffres, ou null),
-   "sujet_cadre_qid" (si le sujet ou son titre est un des pouvoirs du cadre ci-dessous, son QID, sinon null),
+   "sujet_cadre_qid" (si le territoire est un des pouvoirs du cadre ci-dessous, son QID, sinon null),
    "au_dessus_cadre_qid" (si au_dessus est un des pouvoirs du cadre, son QID, sinon null),
-   "sujet_qid" (le QID Wikidata du sujet si tu le connais avec certitude, sinon null : il sera vérifié).
+   "sujet_qid" (le QID Wikidata du territoire si tu le connais avec certitude, sinon null : il sera vérifié).
    Un hommage ou un tribut disent aussi une dépendance : donne-la dans "au_dessus" ; une alliance ou un mariage n'en
    disent aucune. Une hypothèse (« peut-être »,
    « si », « vermutlich », « selon la tradition ») n'est pas une affirmation : mets-la dans les pistes.

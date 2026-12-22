@@ -1,7 +1,9 @@
 # L'objet de la recherche — le schéma passé de main en main
 
 > Proposé le 21/12/2026 par le codeur, d'après la réponse du dev du même jour (`~/Documents/workflow-dev-211226.md`).
-> À valider par le dev avant tout code. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
+> À valider par le dev avant tout code. **Mis aux chaînes par territoires le 22/12** (REPO-782, épique CMS-772) : le lien
+> d'un territoire est une suite de **périodes de dépendance**, comme dans le CMS (`territory-periods`) et dans `core`
+> (`DependencyPeriod`) ; une ville est **sous l'autorité d'un** territoire à son année. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
 > de `lord` → `holdsOf`) que `chasse.py` écrit, que `audit_lot.py` et `juge_sens.py` jugent, et que `build_saisie.py`
 > change en saisie.
 
@@ -34,7 +36,7 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
       "qid": "Q...",
       "sheet": 2523,
       "exists": { "state": "attested", "witnesses": [ { "...": "une citation" } ] },
-      "dependsOn": { "node": "n2", "witnesses": [ { "...": "une citation" } ] },
+      "underAuthorityOf": { "node": "n2", "witnesses": [ { "...": "une citation" } ] },
       "holder": null,
       "notes": []
     },
@@ -45,7 +47,10 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
       "qid": "Q...",
       "titleId": 123,
       "exists": { "state": "attested", "witnesses": [] },
-      "dependsOn": { "node": "n3", "witnesses": [] },
+      "dependsOn": [
+        { "answersTo": "suzerain", "node": "n3", "nature": "effective", "start": 1374, "end": null,
+          "persons": [ { "name": "Habsbourg (ducs d'Autriche)", "qid": "Q...", "from": null } ], "witnesses": [] }
+      ],
       "holder": { "name": "Habsbourg (ducs d'Autriche)", "qid": "Q...", "witnesses": [] },
       "notes": [ { "by": "chasse", "text": "mise en gage de 1374, Benussi p. 449" } ]
     },
@@ -56,7 +61,7 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
       "qid": "Q...",
       "titleId": 45,
       "exists": { "state": "attested", "witnesses": [] },
-      "dependsOn": { "node": null, "sovereign": true, "witnesses": [] },
+      "dependsOn": [ { "answersTo": "sovereign", "nature": "effective", "start": 1379, "end": null, "persons": [], "witnesses": [] } ],
       "holder": null,
       "notes": []
     }
@@ -75,14 +80,28 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
 | `sheet` | pour une ville : la fiche du CMS à l'année qu'elle corrige, ou absent (nouvelle) |
 | `titleId` | pour un territoire : le titre du CMS, ou absent (à créer) |
 | `exists` | `state` : `attested` (attesté) · `not-yet` (pas encore) · `not-found` (pas trouvé) ; ses citations |
-| `dependsOn` | `node` : le territoire au-dessus (l'`id` d'un autre nœud), `null` s'il n'est pas trouvé ; `sovereign: true` si les sources disent qu'il ne dépend de personne ; ses citations |
+| `underAuthorityOf` | pour une ville : le territoire sous l'autorité duquel elle est à l'année (`node`), `null` s'il n'est pas trouvé ; ses citations. Une fiche de ville vaut une année : pas de dates |
+| `dependsOn` | pour un territoire : ses **périodes de dépendance**, une par suzerain (jamais une par personne) — `answersTo` : `suzerain` (le territoire au-dessus, `node`) ou `sovereign` (une lecture dit qu'il ne relève d'aucun) ; « inconnu » n'est pas une période, c'est l'état d'un territoire sans lecture ; `nature` : `effective` (de fait) ou `homage` — une lecture qui ne la dit pas est écrite `effective` et marquée `natureNotSaid` (le dev, 22/12) ; `start`, `end` (années ; `end` `null` quand le livre ne la donne pas : la période dure jusqu'au début de la suivante de même nature ; `start` `null` quand le livre ne le donne pas : la période vaut pour l'année lue seulement) ; `persons`, le bonus ; ses citations |
 | `holder` | le bonus : `{name, qid, witnesses}` ou `null` ; aucune étape ne le lit pour continuer ou s'arrêter |
 | `notes` | interne : `{by: chasse \| juge \| audit, text}` — ce qui n'est pas trouvé, une divergence, une remarque du juge |
 
-**La chaîne n'est pas stockée** : on la lit en suivant `dependsOn` d'une ville jusqu'à un nœud `sovereign: true`, ou
-jusqu'au dernier nœud dont `dependsOn.node` est `null` (une chaîne incomplète, qui entre telle quelle). **Les vassaux ne
-sont pas stockés** : ce sont les nœuds dont `dependsOn.node` est celui-ci. Les deux sens de recherche écrivent donc le
-même champ.
+**La chaîne n'est pas stockée** : on la lit en suivant `underAuthorityOf` d'une ville, puis, de territoire en
+territoire, la période de `dependsOn` **en vigueur à l'année** (la règle de `core`, `periodsInForce` : de fait d'abord,
+l'hommage à défaut ; deux périodes de même nature et de même début sont deux lectures), jusqu'à une période `sovereign`,
+ou jusqu'au dernier territoire sans période en vigueur (une chaîne incomplète, qui entre telle quelle). **Les vassaux ne
+sont pas stockés** : ce sont les nœuds dont une période vise celui-ci. Les deux sens de recherche écrivent donc le même
+champ.
+
+### Le relevé de l'année et la jonction (REPO-782, codé)
+
+Les territoires établis pour une année et leurs périodes vivent dans **le relevé de l'année**
+(`workspaces/find-sources/<année>/releve.json` sur Acer, `research-bulk-entry/scripts/releve.py`), partagé par tous les
+lots et écrit sous verrou (trois lots en même temps). Chaque lien lu par `chasse.py` y est écrit. Avant d'ouvrir la
+question d'un territoire, la montée regarde le relevé : un territoire qui y a une période en vigueur est **la jonction**
+— sa chaîne est reprise avec les citations du lot qui l'a lue, rien n'est recherché deux fois. Nantes et Rennes se
+rejoignent au premier cran (le duché de Bretagne) ; une seigneurie sous un comté sous le duché de Bourgogne rejoint le
+royaume de France au troisième. Quand la chaîne du relevé s'arrête avant un sommet, la montée repart de là où elle
+s'arrête. `chasse_zone.py` contrôle les territoires lus de deux façons au relevé et compte les crans repris.
 
 ### Une citation
 
@@ -99,11 +118,11 @@ n'arrête jamais la recherche. `nature` est le bonus du lien, `null` quand on ne
 
 | étape | fait |
 | --- | --- |
-| `chasse.py` | demande, pour chaque nœud : existe-t-il ? · de quel territoire dépend-il ? (un nouveau nœud, à qui on demande la même chose) · en bonus, qui le détient ? De haut en bas : quels sont les vassaux directs de ce nœud ? (de nouveaux nœuds). Écrit l'objet. |
+| `chasse.py` | demande, pour une ville : existe-t-elle ? · sous l'autorité de quel territoire est-elle à l'année ? ; pour un territoire : sous l'autorité de quel territoire, depuis quand, jusqu'à quand, de fait ou par hommage — ou d'aucun (souverain) ? · en bonus, qui le tient ? S'arrête à la jonction. De haut en bas : quels sont les vassaux directs de ce nœud ? (de nouveaux nœuds, pas encore codé). Écrit le rapport et le relevé de l'année. |
 | `audit_lot.py` | la citation est dans son livre, mot pour mot ; une note sinon |
 | `juge_sens.py` | remplit `judge` sur chaque citation ; rien de plus |
-| `build_saisie.py` | chaque nœud devient une saisie : une ville → sa fiche à l'année, son titre = le nœud au-dessus ; un territoire → son titre, son lien au titre du dessus (REPO-764), son détenteur s'il est trouvé |
-| `cms:batch` | inchangé |
+| `build_saisie.py` | chaque nœud devient une saisie (REPO-783, après le schéma CMS-775) : une ville → sa fiche à l'année, « sous l'autorité de » = le territoire ; un territoire → ses périodes de dépendance (`territory-periods`), la personne en bonus |
+| `cms:batch` | accepte les périodes de dépendance (CMS-775) |
 | les agents (`source-researcher`, `book-reader`, `source-auditor`) | leurs `.md` donnent ce schéma à la place de `districts` / `towns` |
 
 ## Ce qui reste, ce qui ne bloque plus

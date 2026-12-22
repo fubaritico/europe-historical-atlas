@@ -53,7 +53,7 @@ def burgundian_reader(questions, passages):
     p = T.passage_with(passages, "Das Land zwischen Rhone und Durance")
     if p and terr:
         out["reponses"].append({"question": terr, "passage": p, "citation": "Das Land zwischen Rhone und Durance blieb im Jahre 500 in der Gewalt des burgundischen Königs Gundobad",
-                                "sujet": "royaume des Burgondes", "titre": "royaume des Burgondes", "statut": "souverain",
+                                "sujet": "royaume des Burgondes", "territoire": "royaume des Burgondes", "statut": "souverain",
                                 "sujet_cadre_qid": "Q13590051", "date_lue": "500"})
     return out
 

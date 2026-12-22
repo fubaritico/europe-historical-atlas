@@ -9,7 +9,11 @@ in files, and checks the lots against each other when they are done:
   - one title (a district) with two holders in two lots;
   - one district under two sovereigns (two tops);
   - a town attached to a power that no neighbouring lot knows (at least three towns of other lots within 50 km, none
-    under that top).
+    under that top);
+  - a territory of the year's relevé (releve.py, REPO-782) with two readings in force at the year — two suzerains, or
+    one and « sovereign » — asked in every lot whose towns it holds (who held it the longer part of the year?).
+The lots share the relevé: a lot that meets a territory another lot established joins its chain there (the junction),
+and `etat` says how many rungs were taken up without research.
 Each incoherence becomes a question in the lot concerned (travail/chasse/<lot>/questions-externes.json, read by
 chasse.py at its next start, once), and the lot is hunted again, a few rounds more.
 
@@ -43,6 +47,8 @@ import unicodedata
 
 ARCHIVE = "/Volumes/Acer/atlas-historien"
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import releve  # noqa: E402
 MAX_PARALLEL = 3
 NEAR_KM = 50.0
 NEAR_LEAST = 3
@@ -312,6 +318,7 @@ def coherence(zones):
                     issues.append({"check": "district_deux_souverains", "zone": t["zone"], "lot": t["lot"], "lieu": t["name"],
                                    "note": "« %s » est sous deux souverains en %d selon les lots : %s ; ici %s" % (t["district"], t["zone"].year, ", ".join(others), t["top"]),
                                    "termes": [t["district"]]})
+    issues += releve_issues(zones, towns)
     placed = [t for t in towns if t["lonlat"] and t["top"]]
     for t in placed:
         near = [o for o in placed if o["lot"] != t["lot"] and km(t["lonlat"], o["lonlat"]) <= NEAR_KM]
@@ -321,6 +328,35 @@ def coherence(zones):
                            "note": "rattachée à %s, qu'aucun lot voisin ne connaît (à moins de %d km : %s)" % (
                                t["top"], NEAR_KM, ", ".join("%s ×%d" % kv for kv in tops.most_common(3))),
                            "termes": [o["name"] for o in near[:3]]})
+    return issues
+
+
+def releve_issues(zones, towns):
+    """The territories of the year's relevé read two ways at the year (two suzerains, or one and « sovereign »), as a
+    question for every town of a lot whose district is that territory.
+
+    Args:
+        zones (list[Zone]): the zones checked.
+        towns (list[dict]): their towns (towns_of).
+
+    Returns:
+        list[dict]: {check « territoire_deux_lectures », zone, lot, lieu, note, termes}, one per town concerned.
+    """
+    issues, rels = [], {}
+    for t in towns:
+        year = t["zone"].year
+        if year not in rels:
+            rels[year] = releve.lire(t["zone"].archive, year)
+        if not t["district"]:
+            continue
+        inforce = releve.en_vigueur(rels[year], t["district"], year)
+        readings = sorted({p["suzerain"] or "souverain" for p in inforce})
+        if len(readings) < 2:
+            continue
+        issues.append({"check": "territoire_deux_lectures", "zone": t["zone"], "lot": t["lot"], "lieu": t["name"],
+                       "note": "« %s » est lu de deux façons au relevé de %d : %s (lots %s)" % (
+                           t["district"], year, ", ".join(readings), ", ".join(sorted({p.get("lot") or "?" for p in inforce}))),
+                       "termes": [r for r in readings if r != "souverain"][:3]})
     return issues
 
 
@@ -358,7 +394,8 @@ def write_control(zones, issues, out_zone):
         L.append("Aucune incohérence entre les lots.")
     for check, label in (("titre_deux_detenteurs", "Un même titre avec deux détenteurs"),
                          ("district_deux_souverains", "Un même district sous deux souverains"),
-                         ("pouvoir_inconnu_des_voisins", "Une ville rattachée à un pouvoir qu'aucun lot voisin ne connaît")):
+                         ("pouvoir_inconnu_des_voisins", "Une ville rattachée à un pouvoir qu'aucun lot voisin ne connaît"),
+                         ("territoire_deux_lectures", "Un territoire du relevé de l'année lu de deux façons")):
         its = [i for i in issues if i["check"] == check]
         if its:
             L += ["## %s (%d)" % (label, len(its)), ""]
@@ -380,6 +417,9 @@ def cost(zones):
             c = collections.Counter()
             for role in ((st.get("cout") or {}).get("total") or {}).values():
                 c.update(role)
+            # what the relevé saved: each rung taken up at a junction is a question neither asked nor paid (REPO-782)
+            c["jonctions"] = len(st.get("jonctions") or [])
+            c["crans_repris"] = sum(j.get("crans", 0) for j in st.get("jonctions") or [])
             if c["appels"]:
                 places = len(z.lot(n).get("places") or [])
                 rows.append((z.zone, n, st.get("tour", 0), places, c))
@@ -396,12 +436,14 @@ def write_cost(zones, out_zone):
     if not rows:
         L.append("Aucun appel au modèle mesuré encore.")
     else:
-        L += ["| zone | lot | tours | lieux | appels | secondes | dollars | jetons entrée | jetons sortie |", "|---|---|---|---|---|---|---|---|---|"]
+        L += ["| zone | lot | tours | lieux | appels | secondes | dollars | jetons entrée | jetons sortie | jonctions | crans repris |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
         for zone, n, tours, places, c in rows:
-            L.append("| %s | %s | %d | %d | %d | %.0f | %.2f | %d | %d |" % (zone, n, tours, places, c["appels"], c["secondes"], c["dollars"], c["jetons_entree"], c["jetons_sortie"]))
+            L.append("| %s | %s | %d | %d | %d | %.0f | %.2f | %d | %d | %d | %d |" % (
+                zone, n, tours, places, c["appels"], c["secondes"], c["dollars"], c["jetons_entree"], c["jetons_sortie"], c["jonctions"], c["crans_repris"]))
         lots = float(total["lots"])
-        L += ["", "En tout : %d lots, %d lieux, %d tours ; %d appels, %.0f s de modèle, %.2f $." % (
-            total["lots"], total["lieux"], total["tours"], total["appels"], total["secondes"], total["dollars"]),
+        L += ["", "En tout : %d lots, %d lieux, %d tours ; %d appels, %.0f s de modèle, %.2f $ ; %d jonctions avec le relevé de l'année, %d crans repris sans recherche." % (
+            total["lots"], total["lieux"], total["tours"], total["appels"], total["secondes"], total["dollars"], total["jonctions"], total["crans_repris"]),
               "Par lot : %.1f tours, %.0f appels, %.0f s de modèle, %.2f $ ; par appel : %.0f s." % (
             total["tours"] / lots, total["appels"] / lots, total["secondes"] / lots, total["dollars"] / lots,
             total["secondes"] / max(1, total["appels"])),
@@ -419,6 +461,8 @@ def write_cost(zones, out_zone):
 
 def status(zones):
     L = []
+    for year, archive in sorted({(z.year, z.archive) for z in zones}):
+        L.append(releve.resume(releve.lire(archive, year), year))
     for z in zones:
         counts = collections.Counter()
         for n in z.lots():

@@ -22,7 +22,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 ## Non-Negotiable Rules (You do not have access to external skill files)
 
 1. **Verbatim Quotes Only:** Every `quote` must be copied character-for-character from a saved local file (`ROOT/sources/` or `/Volumes/Acer/atlas-historien/atlas et livres/livres/<folder>/texte.txt`) with its exact page/section and file path.
-2. **Complete Hierarchical Chain (District → Supreme Sovereign):** When answering a `holder` or `chain` question, record the authoritative `chain` once on the `districts` entry (`lord` → `holdsOf` up to `status: "sovereign"`, `"independent"`, or `"unknown"`) and link towns via `districtRef`. Set `topPolityQid` to the supreme polity's QID (NOT the person's QID), with a separate `witness` per link. The chain is the territories' (the dev, 2026-12-21): the place exists at `YEAR`, it depends on that territory, and so up to a sovereign; the holder and the nature of a bond are a bonus recorded when a work says them — they reinforce a link, their absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is. A homage owed elsewhere goes in `deJureSuzerain`, when a work says it.
+2. **Complete Hierarchical Chain (District → Supreme Sovereign):** When answering a `holder` or `chain` question, record the authoritative `chain` once on the `districts` entry (`lord` → `holdsOf` up to `status: "sovereign"`, `"independent"`, or `"unknown"`) and link towns via `districtRef`. Set `topPolityQid` to the supreme polity's QID (NOT the person's QID), with a separate `witness` per link. The chain is the territories' (the dev, 2026-12-21 and 22): a town at `YEAR` is **under the authority of** a territory, and `lord` → `holdsOf` are **both territories**, never a person; for each link record what the book says of the dependency period — `nature` (`"effective"`, in fact, or `"homage"` alone), `start`, `end` (`null` when the book does not say: allowed) — or that the territory answers to none (`"sovereign"`; « unknown » is not « sovereign »). The holder is a bonus (`persons`), recorded when a work says it — it reinforces a link, its absence is never a fault. A territory the year's relevé already has (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<YEAR>/releve.json`, REPO-782) is not asked again: its chain is taken up from there. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is. A homage owed elsewhere goes in `deJureSuzerain`, when a work says it.
 3. **Cartotheque Macro-Frame & Date Rule:** Copy `expectedMacroQid` and `expectedMacroPolity` from `QUESTIONS` onto each town; if `topPolityQid` differs, flag `borderConflict: true` and keep it as read (one work is enough). Match `YEAR` strictly and keep conflicting readings as separate witnesses.
 
 ## Execution Order
@@ -53,11 +53,15 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
       "chain": [
         {
           "rank": "county",
-          "lord": "Ermengol V",
+          "lord": "County of Urgell",
           "lordQid": "Q...",
           "holdsOf": "Kingdom of Aragon",
           "holdsOfQid": "Q173065",
-          "status": "sovereign",
+          "status": "vassal",
+          "nature": "effective",
+          "start": 1068,
+          "end": null,
+          "persons": [{ "name": "Ermengol V", "qid": "Q...", "from": null }],
           "witness": {
             "work": "...",
             "kind": "scholarly",

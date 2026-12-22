@@ -210,7 +210,7 @@ class Territory(unittest.TestCase):
         p3 = passage_with(passages, "Das Land zwischen Rhone und Durance")
         if p3 and terr:
             out["reponses"].append({"question": terr, "passage": p3, "citation": "Das Land zwischen Rhone und Durance blieb im Jahre 500 in der Gewalt des burgundischen Königs Gundobad",
-                                    "sujet": "royaume des Burgondes", "titre": "royaume des Burgondes", "statut": "souverain", "sujet_cadre_qid": "Q13590051", "date_lue": "500"})
+                                    "sujet": "royaume des Burgondes", "territoire": "royaume des Burgondes", "statut": "souverain", "sujet_cadre_qid": "Q13590051", "date_lue": "500"})
             out["oeuvres"].append({"auteur": "Favrod", "titre": "Histoire politique du royaume burgonde", "annee": "1997", "passage": p3, "question": terr, "pourquoi": "le partage de 500"})
         return out
 
@@ -298,17 +298,17 @@ class Feudal(unittest.TestCase):
                     p = passage_with(passages, "Balaguer estava")
                     if p:
                         out["reponses"].append({"question": q["id"], "passage": p, "citation": "En 1100 Balaguer estava en poder d'Ermengol V", "existe": True, "date_lue": "1100"})
-                elif q["question"].startswith("Qui tenait de fait Balaguer"):
+                elif q["question"].startswith("Sous l'autorité de quel territoire Balaguer"):
                     p = passage_with(passages, "Balaguer estava")
                     if p:
                         out["reponses"].append({"question": q["id"], "passage": p, "citation": "En 1100 Balaguer estava en poder d'Ermengol V, comte d'Urgell",
-                                                "sujet": "Ermengol V", "titre": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
+                                                "sujet": "Ermengol V", "territoire": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
                         out["noms"].append({"nom": "comtat d'Urgell", "type": "lieu", "passage": p, "question": q["id"], "pourquoi": "le comté"})
-                elif "comté d'Urgell relevait" in q["question"]:
+                elif "territoire comté d'Urgell était" in q["question"]:
                     p = passage_with(passages, "Lo comtat d'Urgell")
                     if p:
                         out["reponses"].append({"question": q["id"], "passage": p, "citation": "Lo comtat d'Urgell en 1100 era tengut per Ermengol V en feu del rei d'Aragó",
-                                                "sujet": "Ermengol V", "titre": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "au_dessus_cadre_qid": "Q173065", "statut": "vassal", "date_lue": "1100"})
+                                                "sujet": "Ermengol V", "territoire": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "au_dessus_cadre_qid": "Q173065", "statut": "vassal", "date_lue": "1100"})
             return out
 
         def plan(rows):
@@ -321,7 +321,7 @@ class Feudal(unittest.TestCase):
         report = json.load(open(os.path.join(self.zone, "travail", "reports", "L1-chasse.json"), encoding="utf-8"))
         chain = report["districts"][0]["chain"]
         self.assertEqual([(l["lord"], l["holdsOf"], l["status"]) for l in chain],
-                         [("Ermengol V", "Royaume d'Aragon", "vassal"), ("Royaume d'Aragon", None, "sovereign")])
+                         [("comté d'Urgell", "Royaume d'Aragon", "vassal"), ("Royaume d'Aragon", None, "sovereign")])
         self.assertEqual(report["districts"][0]["topPolityQid"], "Q173065")
         self.assertGreaterEqual(hunt.s["tour"], 2)
 
@@ -329,11 +329,11 @@ class Feudal(unittest.TestCase):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
             for q in questions:
-                if q["question"].startswith("Qui tenait de fait Balaguer"):
+                if q["question"].startswith("Sous l'autorité de quel territoire Balaguer"):
                     p = passage_with(passages, "Balaguer estava")
                     if p:
                         out["reponses"].append({"question": q["id"], "passage": p, "citation": "En 1100 Balaguer estava en poder d'Ermengol V, comte d'Urgell, que el tenia directament",
-                                                "sujet": "Ermengol V", "titre": "comté d'Urgell", "statut": "independant", "date_lue": "1100"})
+                                                "sujet": "Ermengol V", "territoire": "comté d'Urgell", "statut": "independant", "date_lue": "1100"})
             return out
         model = FakeModel(reader, judge=lambda it: {"date_lue": "1100"})
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=model)
@@ -357,9 +357,9 @@ class Feudal(unittest.TestCase):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
             p = passage_with(passages, "Balaguer appartenait")
-            q = next((q["id"] for q in questions if q["question"].startswith("Qui tenait")), None)
+            q = next((q["id"] for q in questions if q["question"].startswith("Sous l'autorité")), None)
             if p and q:
-                out["reponses"].append({"question": q, "passage": p, "citation": "Balaguer appartenait au comté d'Urgell en 1100", "sujet": "comté d'Urgell"})
+                out["reponses"].append({"question": q, "passage": p, "citation": "Balaguer appartenait au comté d'Urgell en 1100", "territoire": "comté d'Urgell"})
             return out
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(reader))
         hunt.round()
@@ -404,7 +404,7 @@ class Enclave(unittest.TestCase):
                         p = passage_with(passages, words)
                         if p:
                             out["reponses"].append({"question": q["id"], "passage": p, "citation": cit, "sujet": "royaume des Burgondes",
-                                                    "titre": "royaume des Burgondes", "statut": "souverain", "sujet_cadre_qid": "Q13590051", "date_lue": "500"})
+                                                    "territoire": "royaume des Burgondes", "statut": "souverain", "sujet_cadre_qid": "Q13590051", "date_lue": "500"})
             return out
         hunt = chasse.Hunt(500, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(reader))
         hunt.round()
@@ -505,11 +505,11 @@ class Gestures(unittest.TestCase):
 
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": [], "notes": [], "marque_pages": []}
-            q = next((x["id"] for x in questions if x["question"].startswith("Qui tenait de fait Balaguer")), None)
+            q = next((x["id"] for x in questions if x["question"].startswith("Sous l'autorité de quel territoire Balaguer")), None)
             p = passage_with(passages, "Balaguer estava")
             if q and p:
                 out["reponses"].append({"question": q, "passage": p, "citation": "En 1100 Balaguer estava en poder d'Ermengol V, comte d'Urgell",
-                                        "sujet": "Ermengol V", "titre": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
+                                        "sujet": "Ermengol V", "territoire": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
                 out["marque_pages"].append({"passage": p, "nom": "comté d'Urgell", "pourquoi": "la suite parle du comte"})
             return out
         hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(reader, judge=lambda it: {"date_lue": "1100"}))

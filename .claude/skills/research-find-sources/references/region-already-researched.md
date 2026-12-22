@@ -11,7 +11,11 @@
    influence « source requise », existence not attested, a homage or a link without source in the chain, a top outside the
    frame, an isolated place, two sheets for one place). It writes, under `<year>/correction/`: `resultats/bilan.md` (the
    measure, to say to the dev), `bilan.tsv`, `lots-ordre.tsv`, and the lots — **one power a lot** (the frame's expected
-   polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first. `--toutes`:
+   polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first.
+   `--territoires` (REPO-782): the lots of territories first, `t-<power>-<country>-NN` — the fiefs that hold the year's
+   towns, the deepest first, measured on the base's titles until the base holds the dependency periods (CMS-775, 776);
+   their climbs fill the year's relevé, and the lots of towns that follow meet their territory at the first rung (the
+   junction). `--toutes`:
    every sheet, a weakness or not (500: all of them). `--refaire`: the lots again, a started hunt's lot kept.
 2. **The frame**: `<year>/correction/resultats/cadre.tsv` — the union of the year's zones' frames when there are some;
    else, or when `bilan.md` lists tops outside the frame that the maps do show, written from the cartothèque

@@ -3,7 +3,7 @@ state and a report the lot asks for; no model, no oracle: python3 -I <this file>
 
 The cases: never more than three lots at once, every lot hunted once; a second run launches nothing finished, and gives
 a stopped lot more rounds; the incoherences between lots (a title with two holders, a district under two sovereigns, a
-power no neighbour knows) become questions in their lots, once, and only those lots are hunted again; a lot of
+power no neighbour knows, a territory of the year's relevé read two ways) become questions in their lots, once, and only those lots are hunted again; a lot of
 correction without a frame is not launched; the model down stops new launches; a lock held stops a second run; the
 cost measured, with its projection on 1100-1400.
 """
@@ -138,6 +138,21 @@ class ZoneRuns(unittest.TestCase):
         self.assertEqual(len(json.load(open(os.path.join(self.arch, "workspaces/find-sources/500/z/travail/chasse/A/questions-externes.json")))), 2, "not twice")
         md = open(os.path.join(self.arch, "workspaces/find-sources/500/z/travail/chasse-zone/controle.md")).read()
         self.assertIn("Un même titre avec deux détenteurs", md)
+
+    def test_a_territory_read_two_ways_in_the_releve_is_asked_where_its_towns_are(self):
+        with Z.releve.verrou(self.arch, 1400) as rel:
+            Z.releve.ajoute(rel, "royaume d'Arles", Z.releve.periode("suzerain", "effective", 1378, suzerain="Saint-Empire", lot="A"))
+            Z.releve.ajoute(rel, "royaume d'Arles", Z.releve.periode("suzerain", "effective", 1378, suzerain="royaume de France", lot="B"))
+            Z.releve.ajoute(rel, "duché de Bretagne", Z.releve.periode("sovereign", "effective", 1365, lot="A"))
+        self.make([lot("A", [{"name": "Arles"}, {"name": "Nantes"}],
+                       [town("Arles", "royaume d'Arles", "", "Q1"), town("Nantes", "duché de Bretagne", "", "Q2")])], year=1400)
+        self.zmain("lancer", "1400", "z")
+        qa = json.load(open(os.path.join(self.arch, "workspaces/find-sources/1400/z/travail/chasse/A/questions-externes.json")))
+        self.assertEqual([(q["controle"], q["lieu"]) for q in qa], [("territoire_deux_lectures", "Arles")])
+        self.assertIn("Saint-Empire, royaume de France (lots A, B)", qa[0]["note"])
+        md = open(os.path.join(self.arch, "workspaces/find-sources/1400/z/travail/chasse-zone/controle.md")).read()
+        self.assertIn("Un territoire du relevé de l'année lu de deux façons (1)", md)
+        self.assertIn("Relevé de 1400 : 2 territoires, 2 établis à l'année, 1 à deux lectures.", Z.status([Z.Zone(self.arch, 1400, "z")]))
 
     def test_a_lot_of_correction_without_a_frame_is_not_launched(self):
         self.make([lot("L1", [], mode="correction")], zone="correction", frame=False)

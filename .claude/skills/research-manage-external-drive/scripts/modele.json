@@ -297,7 +297,9 @@
          "plan-de-dessin.md": "the drawing plan, written by boucle.py plan",
          "boucle.json": "the progress of the loop, a line a round",
          "bibliographie.tsv": "the common bibliography of the year",
-         "carte-a-retoucher.md": "where the dev's map contradicts the books"
+         "carte-a-retoucher.md": "where the dev's map contradicts the books",
+         "releve.json": "the year's relevé: the territories established and their dependency periods, shared by every lot (releve.py, REPO-782)",
+         "releve.lock": "the relevé's lock, held while a lot writes it"
         },
         "dirs": {
          "toutes-zones": {
