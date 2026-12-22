@@ -166,6 +166,10 @@ def _same(a, b):
            (b["answersTo"], fold(b.get("suzerain") or ""), b["nature"], b.get("start"), b.get("readAt") if b.get("start") is None else None)
 
 
+def _same_bond(a, b):
+    return (a["answersTo"], fold(a.get("suzerain") or ""), a["nature"]) == (b["answersTo"], fold(b.get("suzerain") or ""), b["nature"])
+
+
 def ajoute(rel, name, p, qid=None):
     """Write a period of a territory in the list of the territories already researched for the year, once: the same reading again (same suzerain, nature, start) adds its
     witnesses and persons to the one there; another reading is kept beside it.
@@ -183,6 +187,19 @@ def ajoute(rel, name, p, qid=None):
     t = rel["territoires"].setdefault(fold(name), {"name": name.strip(), "qid": qid, "periods": []})
     if qid and not t.get("qid"):
         t["qid"] = qid
+    if p.get("start") is not None:
+        # the same bond read earlier without its start (a reading « in 1400, X under Y »): a work now dates it, and the
+        # element takes that start rather than standing beside it as another reading (the dev, 2026-12-22)
+        for old in t["periods"]:
+            if old.get("start") is None and _same_bond(old, p) and old.get("readAt") == p.get("readAt"):
+                old["start"] = p["start"]
+                if p.get("end") is not None and old.get("end") is None:
+                    old["end"] = p["end"]
+                for key in ("witnesses", "persons"):
+                    for x in p.get(key) or []:
+                        if x not in old[key]:
+                            old[key].append(x)
+                return False
     for old in t["periods"]:
         if _same(old, p):
             if old.get("natureNotSaid") and not p.get("natureNotSaid"):

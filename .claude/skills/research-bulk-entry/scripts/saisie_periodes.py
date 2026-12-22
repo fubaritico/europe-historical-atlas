@@ -23,7 +23,7 @@ by CMS-775 on 2026-12-22, optional: a period enters without one). Its source is 
 else created with the work's label as its title and its citation (`cms:batch` finds it again by its path and title).
 
 **A start the book does not give** (a reading « in 1400, X under Y »): the base requires a start year. It is entered at
-the year it was read for, marked « vers » (`circa`), and said (« début non lu »): a reading of that year, never a
+the year it was read for, marked « vers » (`circa`), and said (« début non trouvé par la recherche » — the hunt asked its dates first): a reading of that year, never a
 beginning.
 
 Pure but for the base it is handed (a read-only sqlite connection): `operations()` is what build_saisie.py calls,
@@ -209,7 +209,7 @@ class Entry(object):
         date = {"start": {"year": start if start is not None else p["readAt"]}}
         if start is None:
             date["start"]["circa"] = True
-            remarks.append("début non lu : entré à l'année de la lecture, « vers »")
+            remarks.append("début non trouvé par la recherche : entré à l'année de la lecture, « vers »")
         if p.get("end") is not None:
             date["end"] = {"year": p["end"]}
         data["date"] = date

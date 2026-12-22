@@ -16,7 +16,8 @@ import unittest
 import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import chasse  # noqa: E402
+import chasse
+import releve  # noqa: E402
 import chasse_noms as N  # noqa: E402
 import chasse_oracle  # noqa: E402
 from chasse_oracle import Oracle  # noqa: E402
@@ -309,6 +310,11 @@ class Feudal(unittest.TestCase):
                     if p:
                         out["reponses"].append({"question": q["id"], "passage": p, "citation": "Lo comtat d'Urgell en 1100 era tengut per Ermengol V en feu del rei d'Aragó",
                                                 "sujet": "Ermengol V", "territoire": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "au_dessus_cadre_qid": "Q173065", "statut": "vassal", "date_lue": "1100"})
+                elif q["question"].startswith("Depuis quelle année comté d'Urgell"):
+                    p = passage_with(passages, "Lo comtat d'Urgell")
+                    if p:
+                        out["reponses"].append({"question": q["id"], "passage": p, "citation": "Lo comtat d'Urgell en 1100 era tengut per Ermengol V en feu del rei d'Aragó",
+                                                "territoire": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "statut": "vassal", "debut": 1100, "date_lue": "1100"})
             return out
 
         def plan(rows):
@@ -324,6 +330,36 @@ class Feudal(unittest.TestCase):
                          [("comté d'Urgell", "Royaume d'Aragon", "vassal"), ("Royaume d'Aragon", None, "sovereign")])
         self.assertEqual(report["districts"][0]["topPolityQid"], "Q173065")
         self.assertGreaterEqual(hunt.s["tour"], 2)
+        # the element was read without its dates: they were asked, and the start the work gives is the element's
+        dates = [q for q in hunt.s["questions"].values() if q["type"] == "dates"]
+        self.assertEqual([(q["sujet"], q["dessus"], q["etat"]) for q in dates], [("comté d'Urgell", "Royaume d'Aragon", "resolue")])
+        periods = releve.lire(self.tmp.name, 1100)["territoires"][releve.fold("comté d'Urgell")]["periods"]
+        self.assertEqual([(p["suzerain"], p["start"]) for p in periods], [("Royaume d'Aragon", 1100)])
+
+    def test_an_element_read_without_its_dates_keeps_its_question_of_dates_open(self):
+        def reader(questions, passages):
+            out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
+            for q in questions:
+                p = passage_with(passages, "Lo comtat d'Urgell")
+                if p and ("territoire comté d'Urgell était" in q["question"] or q["question"].startswith("Depuis quelle année")):
+                    out["reponses"].append({"question": q["id"], "passage": p, "citation": "Lo comtat d'Urgell en 1100 era tengut per Ermengol V en feu del rei d'Aragó",
+                                            "territoire": "comté d'Urgell", "au_dessus": "Royaume d'Aragon", "au_dessus_cadre_qid": "Q173065", "statut": "vassal", "date_lue": "1100"})
+                elif q["question"].startswith("Sous l'autorité de quel territoire Balaguer"):
+                    b = passage_with(passages, "Balaguer estava")
+                    if b:
+                        out["reponses"].append({"question": q["id"], "passage": b, "citation": "En 1100 Balaguer estava en poder d'Ermengol V, comte d'Urgell",
+                                                "sujet": "Ermengol V", "territoire": "comté d'Urgell", "statut": "inconnu", "date_lue": "1100"})
+            return out
+        def plan(rows):
+            return [{"question": r["id"], "termes": ["comtat d'Urgell"], "echelon": "autres_noms", "pourquoi": "le nom catalan"} for r in rows if "Urgell" in r["question"]]
+        model = FakeModel(reader, judge=lambda it: {"date_lue": "1100"}, plan=plan)
+        hunt = chasse.Hunt(1100, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=model)
+        hunt.run(max_rounds=5)
+        dates = [q for q in hunt.s["questions"].values() if q["type"] == "dates"]
+        self.assertEqual([q["etat"] for q in dates], ["ouverte"], "an answer that dates nothing never closes it")
+        self.assertIn("ne date pas le lien", dates[0]["note"])
+        periods = releve.lire(self.tmp.name, 1100)["territoires"][releve.fold("comté d'Urgell")]["periods"]
+        self.assertEqual([(p["suzerain"], p["start"], p["readAt"]) for p in periods], [("Royaume d'Aragon", None, 1100)])
 
     def test_a_county_said_sovereign_outside_the_frame_is_kept_as_read_and_marked(self):
         def reader(questions, passages):

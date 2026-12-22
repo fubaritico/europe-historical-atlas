@@ -92,6 +92,16 @@ class ReleveTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             R.periode("sovereign", "effective", None)
 
+    def test_a_reading_dated_later_gives_its_start_to_the_same_bond_read_undated(self):
+        rel = R.vide(1400)
+        w1, w2 = {"work": "A"}, {"work": "B"}
+        R.ajoute(rel, "comté", R.periode("suzerain", "effective", None, suzerain="duché", read_at=1400, witnesses=[w1]))
+        self.assertFalse(R.ajoute(rel, "comté", R.periode("suzerain", "effective", 1363, end=1404, suzerain="Duché", read_at=1400, witnesses=[w2])))
+        periods = rel["territoires"]["comte"]["periods"]
+        self.assertEqual([(p["start"], p["end"], p["witnesses"]) for p in periods], [(1363, 1404, [w1, w2])])
+        # another bond, or the same one read for another year, stays a reading of its own
+        self.assertTrue(R.ajoute(rel, "comté", R.periode("suzerain", "homage", 1350, suzerain="duché", read_at=1400)))
+
     def test_an_undated_reading_never_hides_a_dated_period(self):
         rel = R.vide(1400)
         R.ajoute(rel, "comté", R.periode("suzerain", "effective", 1300, suzerain="duché"))

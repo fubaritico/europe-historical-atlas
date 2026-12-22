@@ -99,7 +99,7 @@ class Entry(unittest.TestCase):
         period = e.batch()["operations"][0]["data"]
         self.assertEqual(period["date"], {"start": {"year": 1400, "circa": True}})
         rec = next(r for r in e.records if r.get("territory") == "duché de Bretagne" and r["kind"] == "élément")
-        self.assertIn("début non lu : entré à l'année de la lecture, « vers »", rec["remarks"])
+        self.assertIn("début non trouvé par la recherche : entré à l'année de la lecture, « vers »", rec["remarks"])
         self.assertIn("nature non dite par la lecture : « de fait »", rec["remarks"])
         town = next(r for r in e.records if r.get("town") == "Nantes")
         self.assertIn("personne absente de la base, laissée (le bonus)", town["remarks"])

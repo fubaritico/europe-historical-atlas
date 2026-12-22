@@ -410,6 +410,9 @@ class Hunt(object):
             "territoire": "En %d, de quel royaume, peuple ou pouvoir %s relevait-il de fait ?" % (y, subject),
             "lien": "En %d, sous l'autorité de quel territoire %s était-il, depuis quand, jusqu'à quand, de fait ou par hommage seul (pas une alliance) ; ou ne relevait-il d'aucun (souverain) ? Qui le tenait, en bonus." % (y, subject),
             "second_temoin": "Un second ouvrage, indépendant du premier, dit-il que %s ne relevait de personne en %d ?" % (subject, y),
+            # the dates of an element read without them (the dev, 2026-12-22: « il faut une date de début, une date de
+            # fin … autant que possible trouvé »): asked until a work dates it; its text names the suzerain (_ask_dates)
+            "dates": "Depuis quelle année %s est-il sous l'autorité qu'il a en %d, et jusqu'à quand ?" % (subject, y),
             "conflit": "Qui tenait %s la plus longue partie de %d ? (deux lectures du rapport s'opposent)" % (subject, y),
         }.get(qtype, "%s ?" % subject)
 
@@ -425,7 +428,7 @@ class Hunt(object):
         if qtype == "lien" and self.base_links.get(fold(subject)):
             extra = self.base_links[fold(subject)]
             note = (note + " ; " + extra) if note and extra not in note else (note or extra)
-        shared = qtype in ("lien", "second_temoin")
+        shared = qtype in ("lien", "second_temoin", "dates")
         for q in self.s["questions"].values():
             if q["type"] == qtype and fold(q["sujet"]) == fold(subject) and (shared or q["lieu"] == (place.get("name") or subject)):
                 if q["etat"] != "ouverte" and qtype in ("conflit", "second_temoin"):
@@ -1043,7 +1046,7 @@ class Hunt(object):
             self.journal("Réponse mal formée du lecteur (%s n'est pas un texte) pour %s : lue sans ces champs." % (", ".join(bad), q["id"]))
             fields = {k: v or "" for k, v in fields.items()}
         territory = fields["territoire"]
-        if not territory and q["type"] in ("lien", "second_temoin"):
+        if not territory and q["type"] in ("lien", "second_temoin", "dates"):
             territory = q["sujet"]
         return {"question": q["id"], "passage": p.id, "work": p.work, "file": self.oracle.text_file(p.work), "where": p.where(),
                 "kind": kind, "oeuvre": self.oracle.work_label(p.work), "citation": quote, "sujet": fields["sujet"],
@@ -1074,6 +1077,12 @@ class Hunt(object):
         # « confirmation »: a question only hunts started before 2026-12-21 hold (none is opened since); kept to resume them.
         if q["type"] in ("territoire", "confirmation"):
             return "detenteur", "En %d, %s dépend de %s." % (y, q["lieu"], c["sujet"])
+        if q["type"] == "dates":
+            above = q.get("dessus") or "personne"
+            if c.get("debut") is None:
+                return "lien", "En %d, %s dépend de %s." % (y, q["sujet"], above)
+            return "lien", "Depuis %d, %s dépend de %s%s." % (c["debut"], q["sujet"], above,
+                                                              ", jusqu'en %d" % c["fin"] if c.get("fin") is not None else "")
         if q["type"] in ("lien", "second_temoin"):
             if c["statut"] in ("souverain", "independant") or not c["au_dessus"]:
                 return "lien", "En %d, %s ne dépend de personne (souverain ou indépendant)." % (y, q["sujet"])
@@ -1219,6 +1228,9 @@ class Hunt(object):
             part = [self.s["reponses"][r] for r in q["partiels"]]
             if not full and not part:
                 continue
+            if q["type"] == "dates":
+                self._settle_dates(q, full + part)
+                continue
             q["etat"] = "resolue"
             q["fragile"] = not full  # information: the question closed on partial readings only
             if q["type"] == "confirmation":
@@ -1233,6 +1245,39 @@ class Hunt(object):
                 self._next_rung(q, a)
                 if q["etat"] == "resolue":
                     self._record(q, a)
+                    if q["type"] in ("lien", "second_temoin") and all(x.get("debut") is None for x in full + part):
+                        self._ask_dates(q, a)
+
+    def _ask_dates(self, q, a):
+        """Open the question of the dates of an element its answers did not date: a work must give its start, its end
+        when it is said (the dev, 2026-12-22). One question a territory; the element itself is already in the list of
+        the territories already researched for the year, its start filled when a work gives it (releve.ajoute)."""
+        above = a["au_dessus"] or ("personne" if a["statut"] in ("souverain", "independant") else "")
+        if not above:
+            return
+        qid = self.add_question("dates", q["sujet"], parent=q["id"], level=q["niveau"])
+        if qid:
+            d = self.s["questions"][qid]
+            d["dessus"], d["lien"] = above, q["id"]
+            d["texte"] = ("Depuis quelle année %s est-il %s, et jusqu'à quand ? Une année de début ; une de fin si elle est dite." % (
+                q["sujet"], "souverain" if above == "personne" else "sous l'autorité de %s" % above))
+
+    def _settle_dates(self, q, answers):
+        """Close a question of dates on the first answer that gives a start, written as the element's start (and its
+        end) in the list of the territories already researched for the year; an answer without one leaves it open."""
+        dated = [x for x in answers if x.get("debut") is not None]
+        if not dated:
+            q["note"] = (q["note"] + " ; une réponse ne date pas le lien : la question reste ouverte").strip(" ;") \
+                if "ne date pas le lien" not in q["note"] else q["note"]
+            return
+        q["etat"] = "resolue"
+        link = self.s["questions"].get(q.get("lien") or "")
+        base = self.s["reponses"].get(((link or {}).get("reponses") or (link or {}).get("partiels") or [None])[0]) if link else None
+        a = dict(base or dated[0])
+        for key in ("debut", "fin", "citation", "work", "file", "where", "kind", "oeuvre", "passage"):
+            if key in dated[0]:
+                a[key] = dated[0][key]
+        self._record(link or q, a)
 
     def _next_rung(self, q, a):
         """From an accepted answer: the chain's top (a polity of the frame), the junction with a territory the year's
@@ -1356,7 +1401,7 @@ class Hunt(object):
         """
         if self.dry or self.mode == "territoire":
             return False
-        territory = q["sujet"] if q["type"] in ("lien", "second_temoin") else a["titre"]
+        territory = q["sujet"] if q["type"] in ("lien", "second_temoin", "dates") else a["titre"]
         if not territory:
             return False
         if a["statut"] in ("souverain", "independant") and not a["au_dessus"]:
