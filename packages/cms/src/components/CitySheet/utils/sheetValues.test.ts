@@ -32,7 +32,8 @@ describe('sheetValues', () => {
         reasons: [],
         testimonies: [],
         communities: [],
-        holderTitle: null,
+        underAuthorityOf: null,
+        holderPerson: null,
         periodName: null,
         holderName: '',
         holderQid: '',
@@ -61,7 +62,8 @@ describe('sheetValues', () => {
         reasons: [],
         testimonies: [],
         communities: [],
-        holderTitle: null,
+        underAuthorityOf: null,
+        holderPerson: null,
         periodName: null,
         holderName: null,
         holderQid: null,
@@ -71,10 +73,20 @@ describe('sheetValues', () => {
   })
 
   describe('variants', () => {
-    // CMS-422: the holder as a title, by its id alone — Payload's own field reads its name.
-    it('reads a populated holder title as its id, and sends back its id', () => {
-      const values = sheetValues({ ...saved, holderTitle: { id: 9 } }, 'Rome')
-      expect([values.holderTitle, sheetBody(values).holderTitle]).toEqual([9, 9])
+    // CMS-778: the territory and the person, by their ids alone — Payload's own fields read their names.
+    it('reads a populated territory and person as their ids, and sends back their ids, never a title', () => {
+      const values = sheetValues(
+        { ...saved, underAuthorityOf: { id: 9 }, holderPerson: { id: 4 }, holderTitle: 3 },
+        'Rome'
+      )
+      const body = sheetBody(values)
+      expect([
+        values.underAuthorityOf,
+        values.holderPerson,
+        body.underAuthorityOf,
+        body.holderPerson,
+      ]).toEqual([9, 4, 9, 4])
+      expect(body).not.toHaveProperty('holderTitle')
     })
 
     it('reads a populated place by its id', () => {
@@ -264,7 +276,8 @@ describe('sheetValues', () => {
         reasons: [],
         testimonies: [],
         communities: [],
-        holderTitle: null,
+        underAuthorityOf: null,
+        holderPerson: null,
         periodName: null,
         holderName: '',
         holderQid: '',

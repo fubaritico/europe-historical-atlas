@@ -106,12 +106,20 @@ describe('CitySheetView', () => {
       expect(findByID).toHaveBeenCalledWith(expect.objectContaining({ id: 5 }))
     })
 
-    // CMS-422: Payload's own field reads the title's name, so the view reads none
-    it('hands the form the holder’s title by its id alone', async () => {
-      const { props, findByID } = viewProps({ id: 1, place: 5, holderTitle: 7 }, { code: 'fr' })
+    // CMS-778: Payload's own fields read the territory's and the person's names, so the view reads neither
+    it('hands the form the territory and the person by their ids alone', async () => {
+      const { props, findByID } = viewProps(
+        { id: 1, place: 5, underAuthorityOf: 7, holderPerson: 8 },
+        { code: 'fr' }
+      )
       const form = await formOf(props)
-      expect(form.props.initialValues.holderTitle).toBe(7)
-      expect(findByID).not.toHaveBeenCalledWith(expect.objectContaining({ collection: 'titles' }))
+      expect([
+        form.props.initialValues.underAuthorityOf,
+        form.props.initialValues.holderPerson,
+      ]).toEqual([7, 8])
+      expect(findByID).not.toHaveBeenCalledWith(
+        expect.objectContaining({ collection: 'territories' })
+      )
     })
   })
 

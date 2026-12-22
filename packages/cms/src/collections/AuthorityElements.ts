@@ -1,3 +1,4 @@
+import { authorityEndpoints } from '../authorityElements/authorityEndpoints'
 import { coveredAt, startYear, territoriesAtStart } from '../authorityElements/coverage'
 import { ELEMENT_ANSWERS } from '../fields/authorityElementOf'
 import { claimLines } from '../fields/claimLines'
@@ -64,6 +65,8 @@ export const AuthorityElements: CollectionConfig = {
   labels: { singular: 'Élément « sous l’autorité de »', plural: 'Sous l’autorité de' },
   trash: true,
   admin: { useAsTitle: 'label', defaultColumns: ['label', 'nature'] },
+  // CMS-778: what a city's sheet reads at its year — the territories covered, the chain of the one chosen
+  endpoints: authorityEndpoints,
   hooks: {
     // The label's hook first: it empties the suzerain of an element that names none, so the loop is looked for as stored
     beforeChange: [refuseRestoringOverBin, writeElementLabel, refuseElementLoop],

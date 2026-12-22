@@ -101,10 +101,12 @@ export interface SheetValues {
   /** The religious communities attested there (CMS-433). */
   communities: CommunityValues[]
   /**
-   * The holder's title's id — a person for a territory — or `null` before one is chosen (CMS-422). Its name is shown
-   * by Payload's own field, which reads it.
+   * The territory the city is under at the sheet's year, by id, or `null` before one is chosen (CMS-778). Its name is
+   * shown by Payload's own field, which reads it.
    */
-  holderTitle: number | string | null
+  underAuthorityOf: number | string | null
+  /** The person holding it, by id — a bonus, never the chain — or `null` (CMS-778). */
+  holderPerson: number | string | null
   /**
    * The name of the time's id — the name the place bore at the sheet's date — or `null` before one is chosen
    * (CMS-495). Its text is shown by Payload's own field, which reads it.
@@ -174,8 +176,10 @@ export interface SheetBody {
   testimonies: TestimonyBody[]
   /** The religious communities. */
   communities: CommunityBody[]
-  /** The holder's title's id, `null` when none is chosen. */
-  holderTitle: number | string | null
+  /** The territory it is under, `null` when none is chosen (CMS-778). */
+  underAuthorityOf: number | string | null
+  /** The person holding it, `null` when none is chosen (CMS-778). */
+  holderPerson: number | string | null
   /** The name of the time's id, `null` when none is chosen (CMS-495). */
   periodName: number | string | null
   /** The holder's name, `null` when none is typed. */
@@ -326,7 +330,8 @@ export function sheetValues(doc: SheetDocument, placeName: string | null): Sheet
     reasons: relationIds(doc.reasons),
     testimonies: rows.map(testimonyValues),
     communities: communities.map(communityValues),
-    holderTitle: relationId(doc.holderTitle),
+    underAuthorityOf: relationId(doc.underAuthorityOf),
+    holderPerson: relationId(doc.holderPerson),
     periodName: relationId(doc.periodName),
     holderName: textOf(doc.holderName),
     holderQid: textOf(doc.holderQid),
@@ -374,7 +379,8 @@ export function sheetBody(values: SheetValues): SheetBody {
     reasons: values.reasons,
     testimonies: values.testimonies.map(testimonyBody),
     communities: values.communities.map(communityBody),
-    holderTitle: values.holderTitle,
+    underAuthorityOf: values.underAuthorityOf,
+    holderPerson: values.holderPerson,
     periodName: values.periodName,
     holderName: trimmed(values.holderName),
     holderQid: trimmed(values.holderQid),

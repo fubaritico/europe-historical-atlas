@@ -15,7 +15,7 @@ import type { CollectionSlug, ValueWithRelation, Where } from 'payload'
  * Controlled from outside — the sheet's Formik, or a line's state — since the sheet is not Payload's form: what
  * Payload's `RelationshipField` does around this input (an id in, an id out) is done here.
  * @param props - the field
- * @param props.path - its name in the page, unique: `holderTitle`, `link-10-suzerain`
+ * @param props.path - its name in the page, unique: `underAuthorityOf`, `testimonies.0.source`
  * @param props.collection - the collection it chooses in
  * @param props.label - its label
  * @param props.description - the sentence under it

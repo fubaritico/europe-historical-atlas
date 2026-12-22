@@ -16,11 +16,15 @@ import type { SheetValues } from './utils/sheetValues'
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }))
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
+const documentEvents = vi.hoisted(() => ({
+  mostRecentUpdate: null as { entitySlug: string; updatedAt: string } | null,
+}))
 vi.mock('next/navigation', () => ({ useRouter: () => router }))
 vi.mock('@payloadcms/ui', () => ({
   toast,
   RelationshipInput: RelationshipInputStandIn,
   useDocumentDrawer: useDocumentDrawerStandIn,
+  useDocumentEvents: () => documentEvents,
   PlusIcon: () => null,
   Tooltip: () => null,
 }))
@@ -44,7 +48,8 @@ const rome: SheetValues = {
   importance: 'capital',
   reasons: [],
   testimonies: [],
-  holderTitle: null,
+  underAuthorityOf: null,
+  holderPerson: null,
   periodName: null,
   holderName: '',
   holderQid: '',
@@ -59,7 +64,8 @@ const empty: SheetValues = {
   importance: '',
   reasons: [],
   testimonies: [],
-  holderTitle: null,
+  underAuthorityOf: null,
+  holderPerson: null,
   periodName: null,
   holderName: '',
   holderQid: '',
@@ -175,6 +181,35 @@ function serverWithSources() {
 }
 
 /**
+ * The server answering the elements « sous l'autorité de »: two territories covered, the chain of the one chosen.
+ * @param readings - the chain's readings, one up to a sovereign by default
+ * @returns the stand-in
+ */
+function serverWithAuthority(
+  readings: unknown[] = [
+    {
+      territories: [
+        { id: 12, name: 'duché de Bretagne' },
+        { id: 30, name: 'royaume de France' },
+      ],
+      end: 'sovereign',
+    },
+  ]
+) {
+  const fetcher = vi.fn<typeof fetch>((input) => {
+    const url = input as string
+    const json = url.startsWith('/api/authority-elements/covered')
+      ? { territories: [12, 30] }
+      : url.startsWith('/api/authority-elements/chain')
+        ? { readings }
+        : { docs: [] }
+    return Promise.resolve(new Response(JSON.stringify(json), { status: 200 }))
+  })
+  vi.stubGlobal('fetch', fetcher)
+  return fetcher
+}
+
+/**
  * The body of the save the form sent.
  * @param fetcher - the server's stand-in
  * @returns the body, parsed
@@ -189,6 +224,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  documentEvents.mostRecentUpdate = null
   cleanup()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
@@ -226,18 +262,22 @@ describe('CitySheetForm', () => {
   })
 
   describe('variants', () => {
-    // CMS-422: the holder chosen in Payload's own field, saved by its id.
-    it('saves the title chosen in « Personnage et titre » by its id', async () => {
+    // CMS-778: the territory chosen in « Sous l'autorité de », and the person in « Tenue par », saved by their ids.
+    it('saves the territory chosen in « Sous l’autorité de » and the person in « Tenue par » by their ids', async () => {
       const fetcher = serverWithSources()
       renderForm(rome, 1)
       const user = userEvent.setup()
-      const holder = screen.getByRole('group', { name: 'Tenue par' })
-      await user.type(within(holder).getByLabelText('Personnage et titre'), '12')
+      const authority = screen.getByRole('group', { name: 'Sous l’autorité de' })
+      await user.type(within(authority).getByLabelText('Territoire'), '12')
+      await user.type(within(authority).getByLabelText('Tenue par'), '40')
       await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
       await waitFor(() => {
         expect(toast.success).toHaveBeenCalled()
       })
-      expect(savedBody(fetcher).holderTitle).toBe(12)
+      expect([savedBody(fetcher).underAuthorityOf, savedBody(fetcher).holderPerson]).toEqual([
+        12, 40,
+      ])
+      expect(savedBody(fetcher)).not.toHaveProperty('holderTitle')
     })
 
     // CMS-495: the name the place bore at the sheet's date, chosen in Payload's own field, saved by its id.
@@ -253,12 +293,11 @@ describe('CitySheetForm', () => {
       expect(savedBody(fetcher).periodName).toBe(7)
     })
 
-    it('offers the names of the sheet’s place only, and every title to the holder', () => {
+    it('offers the names of the sheet’s place only', () => {
       renderForm(rome, 1)
       expect(screen.getByLabelText('Nom d’époque').dataset.filter).toBe(
         JSON.stringify({ 'period-names': { place: { equals: 5 } } })
       )
-      expect(screen.getByLabelText('Personnage et titre').dataset.filter).toBe('null')
     })
 
     // CMS-495, 2026-11-23: the « + » of « Nom d’époque » is ours, its drawer opening on the sheet's place.
@@ -269,8 +308,8 @@ describe('CitySheetForm', () => {
       expect(screen.getByRole('dialog', { name: 'Tiroir' }).dataset.initial).toBe(
         JSON.stringify({ place: 5 })
       )
-      // One « + » on the sheet left to Payload: the holder's
-      expect(screen.getAllByRole('button', { name: 'Créer (Payload)' })).toHaveLength(1)
+      // Two « + » on the sheet left to Payload: the territory's and the person's
+      expect(screen.getAllByRole('button', { name: 'Créer (Payload)' })).toHaveLength(2)
     })
 
     it('chooses the name created in the drawer, and saves it by its id', async () => {
@@ -338,51 +377,111 @@ describe('CitySheetForm', () => {
       expect((await screen.findByLabelText<HTMLInputElement>('Nom d’époque')).value).toBe('')
     })
 
-    // CMS-422 step 2c: the holder as a title, its chain computed from the links and read under it.
-    it('shows the chain of the holder’s title at the sheet’s year, up to a sovereign', async () => {
-      const span = { start: { year: 1084 }, end: { year: 1103 } }
-      const fetcher = vi.fn<typeof fetch>((input) => {
-        const url = input as string
-        const json = url.startsWith('/api/hierarchy-links?')
-          ? {
-              docs: [
-                {
-                  id: 1,
-                  vassal: 10,
-                  nature: 'effective',
-                  answersTo: 'suzerain',
-                  suzerain: 20,
-                  date: span,
-                },
-                {
-                  id: 2,
-                  vassal: 20,
-                  nature: 'effective',
-                  answersTo: 'no-one',
-                  suzerain: null,
-                  date: span,
-                },
-              ],
-            }
-          : url.startsWith('/api/titles?')
-            ? {
-                docs: [
-                  { id: 10, label: 'Mathias II — comté de Nantes' },
-                  { id: 20, label: 'Alain IV — duché de Bretagne' },
-                ],
-              }
-            : { docs: [] }
-        return Promise.resolve(new Response(JSON.stringify(json), { status: 200 }))
+    // CMS-778: the list offers the territories an element covers at the year; the chain is read from the elements.
+    it('offers only the territories covered at the sheet’s year, and reads the chain of the one chosen', async () => {
+      const fetcher = serverWithAuthority()
+      renderForm({ ...rome, underAuthorityOf: 12 }, 1)
+      await waitFor(() => {
+        expect(screen.getByLabelText('Territoire').dataset.filter).toBe(
+          JSON.stringify({ territories: { id: { in: '12,30' } } })
+        )
       })
-      vi.stubGlobal('fetch', fetcher)
-      renderForm({ ...rome, holderTitle: 10 }, 1)
-      expect(await screen.findByText('Chaîne hiérarchique en 1100')).toBeTruthy()
       expect(
-        screen.getByText('Mathias II — comté de Nantes → Alain IV — duché de Bretagne', {
-          exact: false,
-        })
+        await screen.findByText('duché de Bretagne → royaume de France', { exact: false })
       ).toBeTruthy()
       expect(screen.getByText('— souverain', { exact: false })).toBeTruthy()
+      expect(fetcher).toHaveBeenCalledWith('/api/authority-elements/covered?year=1100', {
+        credentials: 'include',
+      })
+      expect(fetcher).toHaveBeenCalledWith(
+        '/api/authority-elements/chain?territory=12&year=1100&locale=fr',
+        {
+          credentials: 'include',
+        }
+      )
+    })
+
+    it('reads the list and the chain again once an element is saved in a drawer, not for another record', async () => {
+      const fetcher = serverWithAuthority()
+      const { rerender } = renderForm({ ...rome, underAuthorityOf: 12 }, 1)
+      const chainReads = () =>
+        fetcher.mock.calls.filter(([url]) => (url as string).includes('/chain?')).length
+      await waitFor(() => {
+        expect(chainReads()).toBe(1)
+      })
+      const again = () => {
+        rerender(
+          <CitySheetForm
+            initialValues={{ ...rome, underAuthorityOf: 12 }}
+            id={1}
+            locale="fr"
+            contentLocale="fr"
+            api="/api"
+            admin="/admin"
+            lists={{ reasons: REASONS, confessions: CONFESSIONS }}
+          />
+        )
+      }
+      documentEvents.mostRecentUpdate = { entitySlug: 'places', updatedAt: '2026-12-22T14:00:00Z' }
+      again()
+      documentEvents.mostRecentUpdate = {
+        entitySlug: 'authority-elements',
+        updatedAt: '2026-12-22T14:01:00Z',
+      }
+      again()
+      await waitFor(() => {
+        expect(chainReads()).toBe(2)
+      })
+    })
+
+    it('reads the territories covered again when the year changes', async () => {
+      const fetcher = serverWithAuthority()
+      renderForm(rome, 1)
+      const user = userEvent.setup()
+      await user.clear(startYear())
+      await user.type(startYear(), '1400')
+      await waitFor(() => {
+        expect(fetcher).toHaveBeenCalledWith('/api/authority-elements/covered?year=1400', {
+          credentials: 'include',
+        })
+      })
+    })
+
+    it('says a chain whose elements come back on themselves as a contradiction', async () => {
+      serverWithAuthority([
+        {
+          territories: [
+            { id: 12, name: 'duché de Bretagne' },
+            { id: 30, name: 'royaume de France' },
+            { id: 12, name: 'duché de Bretagne' },
+          ],
+          end: 'loop',
+        },
+      ])
+      renderForm({ ...rome, underAuthorityOf: 12 }, 1)
+      const loop = await screen.findByText(
+        '— les éléments se contredisent : ce territoire revient dans sa propre chaîne',
+        { exact: false }
+      )
+      expect(loop.className).toContain('city-sheet__chain-end--loop')
+    })
+
+    it('says every reading where the sources divide, and a chain that stops on what is not known', async () => {
+      serverWithAuthority([
+        { territories: [{ id: 12, name: 'comté de Nantes' }], end: 'unknown' },
+        {
+          territories: [
+            { id: 12, name: 'comté de Nantes' },
+            { id: 30, name: 'duché de Bretagne' },
+          ],
+          end: 'sovereign',
+        },
+      ])
+      renderForm({ ...rome, underAuthorityOf: 12 }, 1)
+      expect(
+        await screen.findByText('Les sources divergent : 2 lectures', { exact: false })
+      ).toBeTruthy()
+      expect(screen.getByText('— au-delà, on ne sait pas', { exact: false })).toBeTruthy()
     })
 
     it('opens a new sheet with no error before anything is touched, and says them all at « Ajouter »', async () => {
@@ -587,7 +686,7 @@ describe('CitySheetForm', () => {
         await user.click(field)
         await user.paste(text)
       }
-      const holder = screen.getByRole('group', { name: 'Tenue par' })
+      const holder = screen.getByRole('group', { name: 'Sous l’autorité de' })
       expect(within(holder).queryByLabelText('Pays')).toBeNull()
       await user.click(screen.getByRole('button', { name: 'Ajouter une source' }))
       const line = screen.getByRole('group', { name: 'Source 1' })
@@ -695,6 +794,23 @@ describe('CitySheetForm', () => {
   })
 
   describe('managed errors', () => {
+    it('says under « Territoire » when the territories covered could not be read, and offers none', async () => {
+      serverAnswers(500, { errors: [{ message: 'disk' }] })
+      renderForm(rome, 1)
+      expect(
+        await screen.findByText(
+          'Les territoires couverts à cette année n’ont pas pu être lus : rechargez la page.'
+        )
+      ).toBeTruthy()
+      expect(screen.getByLabelText('Territoire').dataset.filter).toBe(
+        JSON.stringify({ territories: { id: { in: [] } } })
+      )
+      expect(console.error).toHaveBeenCalledWith(
+        '[CMS] the territories covered at the sheet’s year could not be read',
+        expect.any(Error)
+      )
+    })
+
     it('says the server’s refusal at the top, under its field, in a toast — and keeps what was typed', async () => {
       const message = 'Rome a déjà une fiche pour 1101.'
       serverAnswers(400, {
@@ -772,6 +888,49 @@ describe('CitySheetForm', () => {
   })
 
   describe('edge cases', () => {
+    it('says a chain that could not be read under the field, and in the console', async () => {
+      const fetcher = vi.fn<typeof fetch>((input) => {
+        const url = input as string
+        return Promise.resolve(
+          url.startsWith('/api/authority-elements/chain')
+            ? new Response('{}', { status: 500 })
+            : new Response(JSON.stringify({ territories: [12], docs: [] }), { status: 200 })
+        )
+      })
+      vi.stubGlobal('fetch', fetcher)
+      renderForm({ ...rome, underAuthorityOf: 12 }, 1)
+      expect(
+        await screen.findByText('La chaîne n’a pas pu être lue', { exact: false })
+      ).toBeTruthy()
+      expect(console.error).toHaveBeenCalledWith(
+        '[CMS] the chain of the territory chosen could not be read',
+        expect.any(Error)
+      )
+    })
+
+    it('asks for the year before offering a territory, and says a year no territory covers', async () => {
+      serverWithAuthority()
+      renderForm(empty)
+      expect(
+        screen.getByText(
+          'Saisissez l’année de la fiche : la liste propose les territoires couverts à cette année.'
+        )
+      ).toBeTruthy()
+      cleanup()
+      const fetcher = vi.fn<typeof fetch>(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ territories: [], docs: [] }), { status: 200 })
+        )
+      )
+      vi.stubGlobal('fetch', fetcher)
+      renderForm(rome, 1)
+      expect(
+        await screen.findByText(
+          'Aucun territoire n’a d’élément « sous l’autorité de » qui couvre 1100 : saisissez-le d’abord sur la page du territoire.'
+        )
+      ).toBeTruthy()
+    })
+
     it('opens the new sheet at its own address once it is created', async () => {
       serverAnswers(201, { doc: { id: 7 } })
       renderForm({ ...rome, date: { start: { ...EMPTY_MOMENT, year: '' }, end: EMPTY_MOMENT } })

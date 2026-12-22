@@ -11,8 +11,8 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 
 import { useOverlapCheck } from './hooks/useOverlapCheck'
 import { useRecordSearches } from './hooks/useRecordSearches'
-import { useSheetSave } from './hooks/useSheetSave'
 import { useSheetSubmit } from './hooks/useSheetSubmit'
+import { useSubmitIfChanged } from './hooks/useSubmitIfChanged'
 import { CITY_SHEET_MESSAGES } from './i18n'
 import { SheetAlerts } from './internal/SheetAlerts'
 import { SheetFields } from './internal/SheetFields'
@@ -43,7 +43,7 @@ export interface CitySheetFormProps {
  * The « Ville à une date » form (ATLAS-295, `files/plans/atlas/city-sheet-screen.md`): Formik for its state, the rules
  * of `core`, the design system's fields. **Valid as it is typed**: an error shows only on a field already touched.
  * **« Enregistrer » is always there to click** (the dev, 2026-11-16): a click with a field to fix says that nothing is
- * saved and shows each field's error; the chain under the holder is saved first (`useSaveAll`). Saved through Payload's API, so the server's own
+ * saved and shows each field's error. Saved through Payload's API, so the server's own
  * rules — the overlap among them — still hold behind it. A refusal or a silence of the server is said at the top of
  * the form, under the field it names, in a toast and in the console; what was typed is kept (the dev, 2026-10-30).
  * @param props - the values, the id, the languages and the routes
@@ -68,8 +68,8 @@ export function CitySheetForm({
   const say = createTranslator(CITY_SHEET_MESSAGES, locale)
   const handleSubmit = useSheetSubmit(id === undefined ? { api, admin } : { id, api, admin }, say)
 
+  const submit = useSubmitIfChanged(initialValues, handleSubmit, say)
   const searches = useRecordSearches(api, contentLocale)
-  const { readChain, writers, submit } = useSheetSave(api, initialValues, handleSubmit, say)
   const overlap = useOverlapCheck(api, locale, id)
   const validate = (values: SheetValues) =>
     validateSheet(values, say, overlap.current(values.place?.id ?? null))
@@ -87,8 +87,8 @@ export function CitySheetForm({
           />
           <SheetFields
             searches={searches}
-            readChain={readChain}
-            writers={writers}
+            api={api}
+            contentLocale={contentLocale}
             overlap={overlap}
             lists={lists}
             say={say}
