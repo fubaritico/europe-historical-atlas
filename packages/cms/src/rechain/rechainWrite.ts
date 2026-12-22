@@ -131,7 +131,7 @@ async function writeElement(
     })
     if (totalDocs === 1) return 'created'
     return {
-      reason: `la base n’a pas gardé la période : n° ${String(id)} introuvable à la relecture (CMS-593)`,
+      reason: `la base n’a pas gardé l’élément : n° ${String(id)} introuvable à la relecture (CMS-593)`,
     }
   } catch (error: unknown) {
     // Listed and the next one written: a refusal of the CMS's rules, said in the report (see the module's doc)

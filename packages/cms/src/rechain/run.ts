@@ -61,7 +61,7 @@ try {
   writeFileSync(path.join(folder, 'ecarts.tsv'), gapsTsv(gaps))
   writeFileSync(path.join(folder, 'plan.json'), JSON.stringify(plan, null, 1))
   console.warn(
-    `[CMS] rechain ${String(mode)} : ${String(plan.elements.length)} périodes, ${String(plan.sheets.length)} fiches, ${String(gaps.length)} chaînes changées — ${folder}`
+    `[CMS] rechain ${String(mode)} : ${String(plan.elements.length)} éléments « sous l’autorité de », ${String(plan.sheets.length)} fiches, ${String(gaps.length)} chaînes changées — ${folder}`
   )
   process.exit(0)
 } catch (error: unknown) {

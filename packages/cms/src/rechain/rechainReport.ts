@@ -56,7 +56,7 @@ export function rechainReport(plan: RechainPlan, gaps: readonly ChainGap[], mode
   return [
     `# Rechaînage — ${mode === 'ecrire' ? 'écrit dans la base' : 'essai, rien d’écrit'}`,
     '',
-    `- **${String(elements.length)} périodes** : ${String(count('suzerain'))} sous un suzerain, ${String(count('sovereign'))} souveraines, ${String(count('unknown'))} « inconnu ».`,
+    `- **${String(elements.length)} éléments « sous l’autorité de »** : ${String(count('suzerain'))} sous un suzerain, ${String(count('sovereign'))} souverains, ${String(count('unknown'))} « inconnu ».`,
     `- **${String(sheets.length)} fiches** mises sous l’autorité d’un territoire.`,
     `- **${String(gaps.length)} fiches** dont la chaîne change (détail dans \`ecarts.tsv\`) : ${String(kinds('placed'))} placées là où elle finissait « inconnu », ${String(kinds('lost'))} perdues là où elle était connue, ${String(kinds('divided'))} en plusieurs lectures, ${String(kinds('other'))} sur une autre chaîne.`,
     '',
@@ -67,7 +67,7 @@ export function rechainReport(plan: RechainPlan, gaps: readonly ChainGap[], mode
     `- **Titres souverains dont le territoire a aussi un suzerain** (${String(report.sovereignWithSuzerain.length)}) : ${listed(report.sovereignWithSuzerain)}.`,
     `- **Maillons ou titres illisibles, non repris** (${String(report.unreadable.length)}) : ${listed(report.unreadable.map((u) => u.id))}.`,
     `- **Fiches sans territoire** — leur titre n’en a pas (${String(report.sheetsWithoutTerritory.length)}) : ${listed(report.sheetsWithoutTerritory)}.`,
-    `- **Périodes « inconnu » ajoutées** (${String(report.addedUnknown.length)}, dont ${String(unknownForSheets)} pour une fiche) : un territoire qu’un maillon ou une fiche demandait à une année où rien ne le couvrait.`,
+    `- **Éléments « inconnu » ajoutés** (${String(report.addedUnknown.length)}, dont ${String(unknownForSheets)} pour une fiche) : un territoire qu’un maillon ou une fiche demandait à une année où rien ne le couvrait.`,
     '',
   ].join('\n')
 }
@@ -101,9 +101,9 @@ export function writtenReport(written: RechainWritten, landed: number): string {
     '',
     '## Écrit dans la base',
     '',
-    `- **${String(written.created)} périodes créées**, ${String(written.found)} déjà là, ${String(written.refused.length)} refusées par le CMS.`,
+    `- **${String(written.created)} éléments créés**, ${String(written.found)} déjà là, ${String(written.refused.length)} refusés par le CMS.`,
     `- **${String(landed)} fiches** sous l’autorité de leur territoire, relues dans la base, sur ${String(written.sheets)} envoyées.`,
-    ...(refusals.length === 0 ? [] : ['', '### Refusées par le CMS', '', ...refusals]),
+    ...(refusals.length === 0 ? [] : ['', '### Refusés par le CMS', '', ...refusals]),
     '',
   ].join('\n')
 }
