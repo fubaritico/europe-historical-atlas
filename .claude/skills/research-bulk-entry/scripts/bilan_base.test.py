@@ -5,7 +5,8 @@ The cases: each weakness from what the sheet rests on (a line on the town, by th
 Wikipedia only, no line, the existence, a homage, a link without a line, a top outside the frame, an isolated place, two
 sheets for one place); only the sheets that START at the year; the lots never hold two places of the same name, the most
 fragile first; the older lots' map tags kept, never the base's top as a frame; the frame's union written once, never over
-the historian's; no frame: said, and written down; lots already there: refused without --refaire, a started hunt's lot kept.
+the historian's; no frame: said, and written down; lots already there: refused without --refaire, a started hunt's lot kept; the lots of
+territories (--territoires) first, the deepest first, cut by size.
 """
 import csv
 import json
@@ -145,6 +146,33 @@ class Bilan(unittest.TestCase):
         cadre = open(os.path.join(zone, "resultats", "cadre.tsv"), encoding="utf-8").read()
         self.assertIn("Q30\troyaume A", cadre)
         self.assertIn("cadres de : vieille-zone", cadre)
+
+    def test_the_lots_of_territories_come_first_the_deepest_first(self):
+        code, zone = self.run_bilan("--toutes", "--territoires")
+        self.assertEqual(code, 0)
+        with open(os.path.join(zone, "resultats", "lots-ordre.tsv"), encoding="utf-8") as f:
+            order = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual([r["lot"] for r in order[:2]], ["t-royaume-a-france-01", "t-royaume-b-france-01"])
+        self.assertTrue(all(not r["lot"].startswith("t-") for r in order[2:]), "then the lots of towns")
+        first = json.load(open(os.path.join(zone, "travail", "lots", "t-royaume-a-france-01.json"), encoding="utf-8"))
+        self.assertEqual(first["places"], [])
+        (comte,) = first["territories"]
+        self.assertEqual((comte["territory"], comte["titleId"], comte["qid"], comte["holder"]), ("comté", 1, "Q10", "Comte"))
+        self.assertEqual(comte["expectedMacroQid"], "Q30", "the maps' tag of one of its towns")
+        self.assertIn("6 ville(s) sous lui", comte["note"])
+        self.assertIn("2 cran(s) au-dessus", comte["note"])
+        second = json.load(open(os.path.join(zone, "travail", "lots", "t-royaume-b-france-01.json"), encoding="utf-8"))
+        self.assertEqual([t["territory"] for t in second["territories"]], ["royaume B"])
+        self.assertIsNone(second["territories"][0]["expectedMacroQid"])
+
+    def test_the_lots_of_territories_are_cut_by_size(self):
+        sheets = [{"territory": "t%d" % i, "titleId": i, "territoryQid": None, "holder": None, "chain": [{}] * (i % 3),
+                   "top": {"qid": "Q1", "nom": "royaume"}, "country": "France", "qid": None, "name": "v%d" % i} for i in range(7)]
+        lots = B.territory_lots(sheets, 3)
+        self.assertEqual([len(l["territories"]) for l in lots], [3, 3, 1])
+        depths = [int(t["note"].split(" cran")[0].rsplit(" ", 1)[1]) for l in lots for t in l["territories"]]
+        self.assertEqual(depths, sorted(depths, reverse=True), "the deepest first")
+        self.assertEqual(B.territory_lots([dict(sheets[0], territory=None)], 3), [], "a sheet without a title holds no territory")
 
     def test_the_historians_frame_is_never_overwritten_and_lots_are_not_rewritten_by_accident(self):
         code, zone = self.run_bilan("--toutes")
