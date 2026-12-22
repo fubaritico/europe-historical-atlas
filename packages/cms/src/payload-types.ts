@@ -77,6 +77,7 @@ export interface Config {
     confessions: Confession;
     people: Person;
     territories: Territory;
+    'authority-elements': AuthorityElement;
     titles: Title;
     'hierarchy-links': HierarchyLink;
     sources: Source;
@@ -98,6 +99,7 @@ export interface Config {
     confessions: ConfessionsSelect<false> | ConfessionsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     territories: TerritoriesSelect<false> | TerritoriesSelect<true>;
+    'authority-elements': AuthorityElementsSelect<false> | AuthorityElementsSelect<true>;
     titles: TitlesSelect<false> | TitlesSelect<true>;
     'hierarchy-links': HierarchyLinksSelect<false> | HierarchyLinksSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
@@ -582,6 +584,14 @@ export interface PlacePeriod {
    */
   holderTitle?: (number | null) | Title;
   /**
+   * Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qu’un élément « sous l’autorité de » couvre cette année-là ; sa chaîne se lit en remontant ces éléments.
+   */
+  underAuthorityOf?: (number | null) | Territory;
+  /**
+   * En bonus : la personne qui tient la ville à cette date, quand un ouvrage la nomme — par exemple : Jean IV de Bretagne. Elle ne construit pas la chaîne.
+   */
+  holderPerson?: (number | null) | Person;
+  /**
    * Le pays qui tient la ville à cette date, par son nom — par exemple : République de Venise. Facultatif. C’est ce que le Cartographe compare au pays dessiné sous la ville.
    */
   holderName?: string | null;
@@ -942,6 +952,96 @@ export interface Confession {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authority-elements".
+ */
+export interface AuthorityElement {
+  id: number;
+  /**
+   * Écrit seul à l’enregistrement : le territoire → son suzerain, la nature et les années.
+   */
+  label?: string | null;
+  /**
+   * Le territoire dont c’est un élément de la séquence « sous l’autorité de », choisi dans « Territoires ».
+   */
+  territory: number | Territory;
+  /**
+   * « Aucun » demande une lecture qui le dise souverain ; sans lecture, c’est « Inconnu », jamais « Aucun ».
+   */
+  answersTo: 'suzerain' | 'sovereign' | 'unknown';
+  /**
+   * Le territoire dont il relève ; la liste ne propose que ceux qu’un élément couvre à la date de début.
+   */
+  suzerain?: (number | null) | Territory;
+  /**
+   * Effective quand le suzerain lève l’impôt, convoque l’ost, juge ou investit le successeur. Un hommage ou un tribut seul est dû de jure.
+   */
+  nature: 'effective' | 'homage';
+  /**
+   * La durée datée : le début, obligatoire ; la fin quand une source la donne — sans elle, l’élément dure jusqu’au début du suivant.
+   */
+  date: {
+    start: {
+      year: number;
+      month?: number | null;
+      day?: number | null;
+      circa?: boolean | null;
+      /**
+       * Avec « vers » seulement. Vide : ±10 ans.
+       */
+      margin?: number | null;
+      calendar?: ('julian' | 'gregorian') | null;
+    };
+    end?: {
+      year?: number | null;
+      month?: number | null;
+      day?: number | null;
+      circa?: boolean | null;
+      /**
+       * Avec « vers » seulement. Vide : ±10 ans.
+       */
+      margin?: number | null;
+      calendar?: ('julian' | 'gregorian') | null;
+    };
+  };
+  /**
+   * Facultatif : la source qui dit cet élément — l’ouvrage, la page, la citation.
+   */
+  lines?:
+    | {
+        /**
+         * Choisie parmi celles déjà saisies dans « Sources ».
+         */
+        source: number | Source;
+        /**
+         * Une page, une ligne, une colonne. Facultatif.
+         */
+        where?: string | null;
+        /**
+         * Les mots de la source, recopiés tels quels.
+         */
+        quotation?: string | null;
+        /**
+         * Facultatif — le nom tel que la source l’écrit, recopié tel quel : « Mathieu, comte nantais ».
+         */
+        asWritten?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * En bonus : qui tient le territoire pendant cette durée, quand un ouvrage le nomme. Elles ne coupent pas l’élément.
+   */
+  persons?:
+    | {
+        person: number | Person;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hierarchy-links".
  */
 export interface HierarchyLink {
@@ -1107,6 +1207,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'territories';
         value: number | Territory;
+      } | null)
+    | ({
+        relationTo: 'authority-elements';
+        value: number | AuthorityElement;
       } | null)
     | ({
         relationTo: 'titles';
@@ -1353,6 +1457,8 @@ export interface PlacePeriodsSelect<T extends boolean = true> {
   showInAtlas?: T;
   reasons?: T;
   holderTitle?: T;
+  underAuthorityOf?: T;
+  holderPerson?: T;
   holderName?: T;
   holderQid?: T;
   communities?:
@@ -1542,6 +1648,59 @@ export interface TerritoriesSelect<T extends boolean = true> {
         circa?: T;
         margin?: T;
         calendar?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authority-elements_select".
+ */
+export interface AuthorityElementsSelect<T extends boolean = true> {
+  label?: T;
+  territory?: T;
+  answersTo?: T;
+  suzerain?: T;
+  nature?: T;
+  date?:
+    | T
+    | {
+        start?:
+          | T
+          | {
+              year?: T;
+              month?: T;
+              day?: T;
+              circa?: T;
+              margin?: T;
+              calendar?: T;
+            };
+        end?:
+          | T
+          | {
+              year?: T;
+              month?: T;
+              day?: T;
+              circa?: T;
+              margin?: T;
+              calendar?: T;
+            };
+      };
+  lines?:
+    | T
+    | {
+        source?: T;
+        where?: T;
+        quotation?: T;
+        asWritten?: T;
+        id?: T;
+      };
+  persons?:
+    | T
+    | {
+        person?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

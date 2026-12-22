@@ -1,3 +1,4 @@
+import { AuthorityElements } from './AuthorityElements'
 import { Confessions } from './Confessions'
 import { Events } from './Events'
 import { EventTypes } from './EventTypes'
@@ -30,6 +31,7 @@ export const CMS_COLLECTIONS: readonly CollectionConfig[] = [
   Confessions,
   People,
   Territories,
+  AuthorityElements,
   Titles,
   HierarchyLinks,
   Sources,

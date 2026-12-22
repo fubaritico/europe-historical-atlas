@@ -5,7 +5,7 @@ import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
 
-import { refreshTitlesOf } from './claimDependants'
+import { refreshElementsOfTerritory, refreshTitlesOf } from './claimDependants'
 import { registerRefusals } from './refuseRemovingCited'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 
@@ -82,7 +82,7 @@ export const Territories: CollectionConfig = {
   // CMS-509: a territory removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
   hooks: {
-    afterChange: [refreshTitlesOf('territory')],
+    afterChange: [refreshTitlesOf('territory'), refreshElementsOfTerritory],
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
     beforeDelete: [REFUSALS.beforeDelete],
   },

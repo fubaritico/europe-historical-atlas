@@ -94,6 +94,48 @@ describe('matchOf', () => {
       ).toBeNull()
     })
 
+    // CMS-775: an element run again is found by its territory, what is above it, its nature and its start year
+    it('looks for an “under the authority of” element by its territory, its suzerain, its nature and its start year', () => {
+      const data = {
+        territory: 2,
+        answersTo: 'suzerain',
+        suzerain: 3,
+        nature: 'effective',
+        date: { start: { year: 1213 } },
+      }
+      expect(matchOf(create({ collection: 'authority-elements', data }))).toEqual({
+        and: [
+          { territory: { equals: 2 } },
+          { answersTo: { equals: 'suzerain' } },
+          { suzerain: { equals: 3 } },
+          { nature: { equals: 'effective' } },
+          { 'date.start.year': { equals: 1213 } },
+        ],
+      })
+    })
+
+    it('looks for a sovereign element without a suzerain, and for none when a suzerain is named but missing', () => {
+      const data = {
+        territory: 3,
+        answersTo: 'sovereign',
+        nature: 'effective',
+        date: { start: { year: 987 } },
+      }
+      expect(matchOf(create({ collection: 'authority-elements', data }))).toEqual({
+        and: [
+          { territory: { equals: 3 } },
+          { answersTo: { equals: 'sovereign' } },
+          { nature: { equals: 'effective' } },
+          { 'date.start.year': { equals: 987 } },
+        ],
+      })
+      expect(
+        matchOf(
+          create({ collection: 'authority-elements', data: { ...data, answersTo: 'suzerain' } })
+        )
+      ).toBeNull()
+    })
+
     // 2026-12-13: the historian's scripts give a source its `url` only — found again by it, never entered twice.
     it('looks for a source with no meta.path by its url and its title', () => {
       const data = { title: 'Brunel', url: 'https://archive.org/details/x' }

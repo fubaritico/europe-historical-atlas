@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { AuthorityElements } from './AuthorityElements'
 import { CMS_COLLECTIONS } from './cmsCollections'
 import { HierarchyLinks } from './HierarchyLinks'
 import { PeriodNames } from './PeriodNames'
@@ -61,7 +62,15 @@ describe('what a deletion is refused for', () => {
     it('hangs one refusal of the bin per citer on the place and on the source, after the restore’s', () => {
       expect(Places.hooks?.beforeChange).toHaveLength(PLACE_CITERS.length + 2)
       expect(Sources.hooks?.beforeChange).toHaveLength(SOURCE_CITERS.length + 1)
-      for (const collection of [Places, Sources, Titles, PeriodNames, PlacePeriods, HierarchyLinks])
+      for (const collection of [
+        Places,
+        Sources,
+        Titles,
+        PeriodNames,
+        PlacePeriods,
+        HierarchyLinks,
+        AuthorityElements,
+      ])
         expect(collection.hooks?.beforeChange?.[0]).toBe(refuseRestoringOverBin)
     })
   })

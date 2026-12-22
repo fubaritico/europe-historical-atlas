@@ -21,6 +21,8 @@ import * as migration_20261204_164932_link_nature from './20261204_164932_link_n
 import * as migration_20261211_163553_source_maps from './20261211_163553_source_maps';
 import * as migration_20261213_150000_source_meta from './20261213_150000_source_meta';
 import * as migration_20261213_160000_source_path from './20261213_160000_source_path';
+import * as migration_20261222_020458_authority_elements from './20261222_020458_authority_elements';
+import * as migration_20261222_022440_authority_elements_lines from './20261222_022440_authority_elements_lines';
 
 export const migrations = [
   {
@@ -137,5 +139,15 @@ export const migrations = [
     up: migration_20261213_160000_source_path.up,
     down: migration_20261213_160000_source_path.down,
     name: '20261213_160000_source_path',
+  },
+  {
+    up: migration_20261222_020458_authority_elements.up,
+    down: migration_20261222_020458_authority_elements.down,
+    name: '20261222_020458_authority_elements',
+  },
+  {
+    up: migration_20261222_022440_authority_elements_lines.up,
+    down: migration_20261222_022440_authority_elements_lines.down,
+    name: '20261222_022440_authority_elements_lines'
   },
 ];

@@ -9,6 +9,7 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
 import { formatHistoricalDate } from '@europe-historical-atlas/core/time/formatHistoricalDate'
 
+import { territoriesAtStart, validateUnderAuthority } from '../authorityElements/coverage'
 import { historicalDateField } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
 import { OVERLAP_PATH, overlappingSheet } from '../fields/sheetOverlap'
@@ -245,6 +246,31 @@ export const PlacePeriods: CollectionConfig = {
       admin: {
         description:
           'Le titre de celui à qui la ville obéit à cette date — par exemple : Mathias II, comte de Nantes. Choisi dans « Titres » ; sa chaîne hiérarchique se lit dessous.',
+      },
+    },
+    // CMS-775 (epic CMS-772, the dev, 2026-12-22): the territory the city is under at its year builds its chain, the
+    // person is a bonus. Added columns, neither required yet: the sheets saved keep `holderTitle` until the rechaining
+    // (CMS-776) fills them.
+    {
+      name: 'underAuthorityOf',
+      type: 'relationship',
+      relationTo: 'territories',
+      label: 'Sous l’autorité de',
+      validate: validateUnderAuthority,
+      filterOptions: territoriesAtStart,
+      admin: {
+        description:
+          'Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qu’un élément « sous l’autorité de » couvre cette année-là ; sa chaîne se lit en remontant ces éléments.',
+      },
+    },
+    {
+      name: 'holderPerson',
+      type: 'relationship',
+      relationTo: 'people',
+      label: 'Tenue par (personne)',
+      admin: {
+        description:
+          'En bonus : la personne qui tient la ville à cette date, quand un ouvrage la nomme — par exemple : Jean IV de Bretagne. Elle ne construit pas la chaîne.',
       },
     },
     // « Tenue par » (CMS-335): two added columns, neither required, so the sheets already saved stay valid and the
