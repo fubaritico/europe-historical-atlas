@@ -2,7 +2,9 @@
 
 The holder is never the polity drawn under the point (the dev, 2026-11-23: the map is not a base to verify against).
 It comes only from <lot>/holders.json, written from the region's note once its books are read:
-  {q: {"holderTitle": <id in titles>, "sourceUrl" or "sourceTitle": ..., "where": ..., "quote": ...}}
+  {q: {"underAuthorityOf": <id in territories>, "sourceUrl" or "sourceTitle": ..., "where": ..., "quote": ...}}
+(REPO-783: the territory the place is under the authority of, no title any more — a holders.json still giving
+"holderTitle" stops the run.)
 When that file exists the region is named (third argument) and region_gate.py must open it; a place absent from the
 file is entered without a holder. Usage: python3 -I meta.py <lot folder> <year> [<zone>]"""
 import json, os, sys, subprocess, time, urllib.parse, urllib.request, collections, sqlite3
@@ -56,11 +58,17 @@ for k in range(0, len(qs), 300):
       FILTER NOT EXISTS { ?x wdt:P576 ?d } OPTIONAL { ?x rdfs:label ?l FILTER(LANG(?l) = "fr") } }""" % vals):
         reg[b['item']['value'].rsplit('/', 1)[1]].append([b['x']['value'].rsplit('/', 1)[1], b.get('l', {}).get('value')])
     print('qlever', k, flush=True); time.sleep(1)
+old = sorted(q for q, h in holders.items() if h and 'underAuthorityOf' not in h)
+if old:
+    # a file written for the titles (their ids are titles', never a territory's), or an entry without its territory —
+    # refused, every place named, never read as one (review QUAL-002)
+    sys.exit('holders.json : %d lieu(x) sans underAuthorityOf (un territoire), dont des titres (holderTitle) : %s'
+             % (len(old), ', '.join(old[:10])))
 meta = {}
 for c in cand:
     q = c['q']; h = holders.get(q)
     meta[q] = {'name': lab[q].get('fr') or lab[q].get('de'), 'country': (ctry[q] or [[None, None]])[0], 'region': (reg[q] or [[None, None]])[0],
-               'holderTitle': h['holderTitle'] if h else None, 'holder': h or None}
+               'underAuthorityOf': h['underAuthorityOf'] if h else None, 'holder': h or None}
 json.dump(meta, open(G + '/meta.json', 'w'), ensure_ascii=False)
 without = sum(1 for m in meta.values() if not m['holder'])
 say('%d lieux préparés ; %d sans détenteur (« détenteur à lire ») ; %d sans nom ; %d sans région.' % (

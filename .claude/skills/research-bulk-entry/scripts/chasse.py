@@ -465,7 +465,7 @@ class Hunt(object):
             "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")})
         frame = {"expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")}
         if self.s["mode"] != "territoire" and not self.dry:
-            # a territory the year's relevé already has: its chain is taken up, nothing asked (REPO-782)
+            # a territory the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice already has: its chain is taken up, nothing asked (REPO-782)
             seed = {"id": None, "lieu": name, "niveau": 0, "note": ""}
             taken = {"oeuvre": "", "kind": "", "where": "", "citation": "", "file": "", "titre": name, "sujet": "",
                      "sujet_qid": None, "au_dessus": ""}
@@ -1230,7 +1230,7 @@ class Hunt(object):
 
     def _next_rung(self, q, a):
         """From an accepted answer: the chain's top (a polity of the frame), the junction with a territory the year's
-        relevé already has (REPO-782), or the question above it. The climb goes from territory to territory: its key is
+        list of the territories already researched for the year already has (REPO-782), or the question above it. The climb goes from territory to territory: its key is
         the territory the answer names, never the person (a bonus)."""
         place = self._place(q)
         if q["type"] in ("lien", "second_temoin"):
@@ -1278,30 +1278,30 @@ class Hunt(object):
             return
         self.add_question("lien", lord, place=place, parent=q["id"], level=q["niveau"] + 1)
 
-    # -- the year's relevé (REPO-782): the junction, and what a hunt writes in it
+    # -- the list of the territories already researched for the year (REPO-782): the junction, and what a hunt writes in it
 
     def releve(self):
-        """The year's relevé as it stands now (a snapshot; what another lot writes after is read at the next rung).
+        """The list of the territories already researched for the year as it stands now (a snapshot; what another lot writes after is read at the next rung).
 
         Returns:
-            dict: the relevé (releve.py).
+            dict: the list of the territories already researched for the year (releve.py).
         """
         return releve.lire(self.archive, self.year)
 
     def _junction(self, name, q, a, place, level):
-        """Stop the climb at a territory the year's relevé already has in force — the junction: its chain is taken up,
-        never researched again; when the relevé's chain stops short of a top, the climb goes on from where it stops.
+        """Stop the climb at a territory the list of the territories already researched for the year already has in force — the junction: its chain is taken up,
+        never researched again; when the list's chain stops short of a top, the climb goes on from where it stops.
 
         Args:
             name (str): the territory the climb would ask about next.
             q (dict): the question whose answer names it.
-            a (dict): that answer; it gets « jonction » (the territory, its path in the relevé) and, when the path
+            a (dict): that answer; it gets « jonction » (the territory, its path in the list of the territories already researched for the year) and, when the path
                 reaches a top, « sommet ».
             place (dict): the place the climb is for.
             level (int): the level the next question would have.
 
         Returns:
-            bool: True when the junction is taken (the caller opens no question), False when the relevé does not have it.
+            bool: True when the junction is taken (the caller opens no question), False when the list of the territories already researched for the year does not have it.
         """
         rel = self.releve()
         if not releve.etabli(rel, name, self.year):
@@ -1315,13 +1315,13 @@ class Hunt(object):
             # the links the report carries (« lectures »); chasse_zone.py asks which held the longer part of the year
             others = ["%s — %s" % (" → ".join(x["territories"]), x["end"]) for x in paths[1:]]
             a["jonction"]["autres"] = others
-            q["note"] = (q["note"] + " ; le relevé de l'année a %d lectures au-dessus de %s : la première suivie, les autres : %s" % (
+            q["note"] = (q["note"] + " ; la liste des territoires déjà recherchés pour l'année a %d lectures au-dessus de %s : la première suivie, les autres : %s" % (
                 len(paths), name, " ; ".join(others))).strip(" ;")
-            self.journal("Jonction divisée : %d lectures au-dessus de « %s » dans le relevé de %d ; suivie : %s ; les autres : %s." % (
+            self.journal("Jonction divisée : %d lectures au-dessus de « %s » dans la liste des territoires déjà recherchés pour %d ; suivie : %s ; les autres : %s." % (
                 len(paths), name, self.year, " → ".join(path["territories"]), " ; ".join(others)))
         self.s.setdefault("jonctions", []).append({"tour": self.s["tour"], "question": q["id"], "lieu": q["lieu"], "territoire": name,
                                                    "crans": len(path["territories"]), "fin": path["end"]})
-        self.journal("Jonction : %s rejoint au relevé de %d « %s » (%s) : %d cran(s) repris, rien recherché deux fois." % (
+        self.journal("Jonction : %s rejoint dans la liste des territoires déjà recherchés pour %d « %s » (%s) : %d cran(s) repris, rien recherché deux fois." % (
             q["lieu"], self.year, name, " → ".join(path["territories"]) + " — " + path["end"], len(path["territories"])))
         top = self._cadre_qid(last)
         if path["end"] == "sovereign":
@@ -1330,7 +1330,7 @@ class Hunt(object):
         elif top:
             a["sommet"] = top
         elif path["end"] == "loop":
-            q["note"] = (q["note"] + " ; le relevé de l'année tourne en rond au-dessus de %s : à lire par l'historien" % name).strip(" ;")
+            q["note"] = (q["note"] + " ; la liste des territoires déjà recherchés pour l'année tourne en rond au-dessus de %s : à lire par l'historien" % name).strip(" ;")
         elif level + len(path["territories"]) - 1 < MAX_LEVEL:
             self.add_question("lien", last, place=place, parent=q["id"], level=level + len(path["territories"]) - 1)
         else:
@@ -1338,7 +1338,7 @@ class Hunt(object):
         return True
 
     def _record(self, q, a):
-        """Write in the year's relevé the dependency period an answer reads (REPO-782), for the next lots' junctions:
+        """Write in the list of the territories already researched for the year the « sous l'autorité de » element an answer reads (REPO-782), for the next lots' junctions:
         the territory under its suzerain territory, or sovereign; nothing for an answer that reads neither.
 
         Args:
@@ -1358,10 +1358,10 @@ class Hunt(object):
         elif a["au_dessus"]:
             answers, suzerain = "suzerain", a["au_dessus"]
             if a["statut"] in ("souverain", "independant"):
-                self.journal("Relevé de %d : %s dit %s et sous %s à la fois ; écrit sous %s (le territoire nommé)." % (
+                self.journal("Liste des territoires déjà recherchés pour %d : %s dit %s et sous %s à la fois ; écrit sous %s (le territoire nommé)." % (
                     self.year, territory, a["statut"], suzerain, suzerain))
         else:
-            self.journal("Relevé de %d : rien écrit pour %s (%s) : la lecture ne nomme ni suzerain ni souveraineté." % (
+            self.journal("Liste des territoires déjà recherchés pour %d : rien écrit pour %s (%s) : la lecture ne nomme ni suzerain ni souveraineté." % (
                 self.year, territory, q["id"]))
             return False
         persons = [{"name": a["sujet"], "qid": None, "from": None}] if a["sujet"] and fold(a["sujet"]) != fold(territory) else []
@@ -1370,12 +1370,12 @@ class Hunt(object):
                                 persons=persons, witnesses=[self._witness(a)], read_at=self.year, lot=self.lot, zone=self.zone,
                                 nature_said=said)
         if not said:
-            self.journal("Relevé de %d : %s, nature du lien non dite par la lecture : écrite « de fait », marquée « nature non dite »." % (
+            self.journal("Liste des territoires déjà recherchés pour %d : %s, nature du lien non dite par la lecture : écrite « de fait », marquée « nature non dite »." % (
                 self.year, territory))
         with releve.verrou(self.archive, self.year) as rel:
             new = releve.ajoute(rel, territory, period)
-        self.journal("Relevé de %d : %s %s %s%s." % (
-            self.year, territory, "sous" if suzerain else "souverain", suzerain or "", "" if new else " (lecture déjà au relevé, témoin ajouté)"))
+        self.journal("Liste des territoires déjà recherchés pour %d : %s %s %s%s." % (
+            self.year, territory, "sous" if suzerain else "souverain", suzerain or "", "" if new else " (lecture déjà dans la liste des territoires déjà recherchés pour l'année, témoin ajouté)"))
         return True
 
     def _cadre_qid(self, name):
@@ -1448,7 +1448,7 @@ class Hunt(object):
                 if top is None and links and links[-1]["status"] == "unknown":
                     q = self._link_question(links[-1]["lord"])
                     if q and q["id"] not in visited:
-                        # the climb went on above the relevé's chain: its answers follow
+                        # the climb went on above the list's chain: its answers follow
                         visited.add(q["id"])
                         links.pop()
                         lord, cur, subject = q["sujet"], self._answers(q)[0], q["sujet"]
@@ -1490,11 +1490,11 @@ class Hunt(object):
         return links, None
 
     def _junction_links(self, a, below):
-        """The links of a chain taken up from the year's relevé at a junction (REPO-782), each with the witness the lot
+        """The links of a chain taken up from the list of the territories already researched for the year at a junction (REPO-782), each with the witness the lot
         that read it kept, up to its top.
 
         Args:
-            a (dict): the answer that met the junction (« jonction »: the territory, its path in the relevé).
+            a (dict): the answer that met the junction (« jonction »: the territory, its path in the list of the territories already researched for the year).
             below (bool): whether links are already under the junction (its first link is then a « suzerain »).
 
         Returns:
@@ -1511,7 +1511,7 @@ class Hunt(object):
                           "lectures": a["jonction"].get("lectures", 1)})
         last = names[-1]
         top = a.get("sommet")
-        # the top's own reading (a sovereign period) when the relevé has it; the last rung's witness otherwise, as
+        # the top's own reading (a sovereign period) when the list of the territories already researched for the year has it; the last rung's witness otherwise, as
         # chain_of does for a chain that ends without a reading above
         wit = (periods[-1].get("witnesses") or [None])[0] if len(periods) == len(names) else None
         wit = wit or (links[-1]["witness"] if links else (self._witness(a) if a.get("file") else None))
@@ -1605,7 +1605,7 @@ class Hunt(object):
         out = []
         for key, t in self.s.get("territoires", {}).items():
             if t.get("jonction"):
-                # the chain_of of a town: the relevé's links, then the climb the junction opened where the relevé stops
+                # the chain_of of a town: the list's links, then the climb the junction opened where the list of the territories already researched for the year stops
                 links, top = self.chain_of(t["jonction"], t["territory"])
                 out.append({"territory": t["territory"], "titleId": t.get("titleId"), "witnesses": [],
                             "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
@@ -1958,8 +1958,8 @@ class Hunt(object):
                      sum(1 for o in self.s["oeuvres"].values() if o["etat"] == "à chercher"))]
         junctions = self.s.get("jonctions") or []
         if junctions:
-            # what the relevé saved (REPO-782): each rung taken up is a question neither asked nor paid
-            lines.append("Jonctions avec le relevé de l'année : %d, %d crans repris sans recherche (%s)." % (
+            # what the list of the territories already researched for the year saved (REPO-782): each rung taken up is a question neither asked nor paid
+            lines.append("Jonctions avec la liste des territoires déjà recherchés pour l'année : %d, %d crans repris sans recherche (%s)." % (
                 len(junctions), sum(j["crans"] for j in junctions),
                 ", ".join(sorted({j["territoire"] for j in junctions}))[:300]))
         lines += self.cost_lines()

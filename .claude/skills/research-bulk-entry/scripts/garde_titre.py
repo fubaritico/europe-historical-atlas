@@ -1,4 +1,6 @@
-"""Guard (a) of the entry: a sheet whose holder is not the territory of its title is REFUSED.
+"""Guard (a) of the entry: a sheet whose holder is not the territory it is under the authority of is REFUSED (on the
+territories since REPO-783: `underAuthorityOf` — a sheet that still writes a title, `holderTitle`, is refused too: the
+titles go with CMS-784, and nothing new is written on them).
 
   O=/Volumes/Acer/atlas-historien/outils
   $O/py garde_titre.py <saisie.json> [--equivalents pairs.tsv]     # exit 1 and every refusal named, before anything is entered
@@ -7,10 +9,10 @@
 Why (2026-12-10): a sheet of Porto said « évêché de Porto, Q672839 » (right) but pointed at the title of Urgell, because the entry script,
 finding no title for Q672839, took the district whose first 18 characters matched (« seigneurie tempore… »). The place then climbed
 Urgell > Barcelona > Aragon, and ten villages around it were deduced from that chain. The holder and its title name the same land, or the
-sheet is wrong: this guard checks it, by QID, and raises — no fallback, no « nearest ». Two QIDs the dev knows to name the same land are
+sheet is wrong: this guard checks it, by QID — the sheet's `holderQid` against its territory's — and raises — no fallback, no « nearest ». Two QIDs the dev knows to name the same land are
 given in `--equivalents` (a TSV, two QIDs a line); nothing is equivalent by default.
 
-A sheet with no QID, or whose title's territory has none, cannot be checked: it is counted as `unchecked`, never passed silently as sound.
+A sheet with no QID, or whose territory has none, cannot be checked: it is counted as `unchecked`, never passed silently as sound.
 Reads the base read-only; writes nothing. Pure functions on an operations list (the `cms:batch` file) and a sqlite connection.
 """
 import argparse
@@ -57,11 +59,10 @@ def same_land(a: str, b: str, equivalents: Set[FrozenSet[str]]) -> bool:
 
 
 class Index:
-    """What a saisie file creates, by reference: territories, titles and places, to resolve a `$ref` without the base.
+    """What a saisie file creates, by reference: territories and places, to resolve a `$ref` without the base.
 
     Attributes:
         territories (dict): ref to (name, wikidata).
-        titles (dict): ref to the territory of the title, an id or a `{'$ref': …}`.
         places (dict): ref to the place's name.
     """
 
@@ -72,7 +73,6 @@ class Index:
             ops (list[dict]): the file's operations.
         """
         self.territories: Dict[str, Tuple[Optional[str], Optional[str]]] = {}
-        self.titles: Dict[str, object] = {}
         self.places: Dict[str, str] = {}
         for op in ops:
             if op.get('op') != 'create' or not op.get('ref'):
@@ -80,39 +80,30 @@ class Index:
             d = op.get('data') or {}
             if op.get('collection') == 'territories':
                 self.territories[op['ref']] = (d.get('name'), d.get('wikidata'))
-            elif op.get('collection') == 'titles':
-                self.titles[op['ref']] = d.get('territory')
             elif op.get('collection') == 'places':
                 self.places[op['ref']] = d.get('name')
 
 
-def title_territory(title: object, index: Index, db: sqlite3.Connection) -> Tuple[Optional[str], Optional[str], Optional[str]]:
-    """Find the territory a title stands on: its QID, its name, or the reason it cannot be found.
+def authority_territory(territory: object, index: Index, db: sqlite3.Connection) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """Find the territory a sheet is under the authority of: its QID, its name, or the reason it cannot be found.
 
     Args:
-        title (int | dict | None): a title id of the base, or `{'$ref': …}` to a title the file creates.
+        territory (int | dict | None): a territory id of the base, or `{'$ref': …}` to one the file creates.
         index (Index): the file's references.
         db (sqlite3.Connection): the base, read-only.
 
     Returns:
         tuple: (territory QID or None, territory name or None, problem or None).
     """
-    if isinstance(title, int):
-        row = db.execute('select te.wikidata, te.name from titles t join territories te on te.id = t.territory_id '
-                         'where t.id = ? and t.deleted_at is null', (title,)).fetchone()
-        return (row[0], row[1], None) if row else (None, None, 'le titre %d n\'est pas dans la base' % title)
-    if isinstance(title, dict) and '$ref' in title:
-        if title['$ref'] not in index.titles:
-            return None, None, 'la référence de titre « %s » n\'est créée par aucune opération du fichier' % title['$ref']
-        terr = index.titles[title['$ref']]
-        if isinstance(terr, int):
-            row = db.execute('select wikidata, name from territories where id = ? and deleted_at is null', (terr,)).fetchone()
-            return (row[0], row[1], None) if row else (None, None, 'le territoire %d n\'est pas dans la base' % terr)
-        if isinstance(terr, dict) and terr.get('$ref') in index.territories:
-            name, qid = index.territories[terr['$ref']]
-            return qid, name, None
-        return None, None, 'le territoire du titre « %s » ne se résout pas' % title['$ref']
-    return None, None, 'la fiche n\'a pas de titre lisible'
+    if isinstance(territory, int):
+        row = db.execute('select wikidata, name from territories where id = ? and deleted_at is null', (territory,)).fetchone()
+        return (row[0], row[1], None) if row else (None, None, 'le territoire %d n\'est pas dans la base' % territory)
+    if isinstance(territory, dict) and '$ref' in territory:
+        if territory['$ref'] not in index.territories:
+            return None, None, 'la référence de territoire « %s » n\'est créée par aucune opération du fichier' % territory['$ref']
+        name, qid = index.territories[territory['$ref']]
+        return qid, name, None
+    return None, None, 'la fiche n\'est sous l\'autorité d\'aucun territoire lisible'
 
 
 def place_label(place: object, index: Index, db: sqlite3.Connection) -> str:
@@ -135,7 +126,7 @@ def place_label(place: object, index: Index, db: sqlite3.Connection) -> str:
 
 
 def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set[FrozenSet[str]]] = None) -> dict:
-    """Check every holder sheet a file creates.
+    """Check every sheet a file creates or updates under a territory.
 
     Args:
         ops (list[dict]): the operations of a `cms:batch` file.
@@ -143,21 +134,27 @@ def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set
         equivalents (set | None): QID pairs accepted as one land (default none).
 
     Returns:
-        dict: {'violations': [one dict per refused sheet: 'op', 'place', 'holderName', 'holderQid', 'titleTerritory', 'titleQid', 'reason'], 'checked': n, 'unchecked': n}.
+        dict: {'violations': [one dict per refused sheet: 'op', 'place', 'holderName', 'holderQid', 'territory',
+        'territoryQid', 'reason'], 'checked': n, 'unchecked': n}.
     """
     equivalents = equivalents or set()
     index = Index(ops)
     out: dict = {'violations': [], 'checked': 0, 'unchecked': 0}
     for i, op in enumerate(ops):
-        if op.get('op') != 'create' or op.get('collection') != 'place-periods':
+        if op.get('op') not in ('create', 'update') or op.get('collection') != 'place-periods':
             continue
         d = op.get('data') or {}
-        if d.get('holderTitle') is None:
+        label = place_label(d.get('place'), index, db) if op['op'] == 'create' else 'fiche %s' % op.get('id')
+        if d.get('holderTitle') is not None:
+            out['violations'].append({'op': i, 'place': label, 'holderName': d.get('holderName'), 'holderQid': d.get('holderQid'),
+                                      'territory': None, 'territoryQid': None,
+                                      'reason': 'la fiche écrit un titre (holderTitle) : on ne les écrit plus, la fiche est « sous l\'autorité de » un territoire'})
+            continue
+        if d.get('underAuthorityOf') is None:
             continue
         qid = d.get('holderQid')
-        tq, tname, problem = title_territory(d['holderTitle'], index, db)
-        row = {'op': i, 'place': place_label(d.get('place'), index, db), 'holderName': d.get('holderName'), 'holderQid': qid,
-               'titleTerritory': tname, 'titleQid': tq}
+        tq, tname, problem = authority_territory(d['underAuthorityOf'], index, db)
+        row = {'op': i, 'place': label, 'holderName': d.get('holderName'), 'holderQid': qid, 'territory': tname, 'territoryQid': tq}
         if problem:
             out['violations'].append(dict(row, reason=problem))
         elif not qid or not tq:
@@ -165,7 +162,7 @@ def check_ops(ops: List[dict], db: sqlite3.Connection, equivalents: Optional[Set
         elif same_land(qid, tq, equivalents):
             out['checked'] += 1
         else:
-            out['violations'].append(dict(row, reason='le détenteur lu (%s) n\'est pas le territoire de son titre (%s, %s)' % (qid, tname, tq)))
+            out['violations'].append(dict(row, reason='le détenteur lu (%s) n\'est pas le territoire de la fiche (%s, %s)' % (qid, tname, tq)))
     return out
 
 
@@ -178,11 +175,11 @@ def check_base(db: sqlite3.Connection, year: Optional[int] = None, equivalents: 
         equivalents (set | None): QID pairs accepted as one land.
 
     Returns:
-        dict: {'violations': [one dict per sheet: 'year', 'place', 'holderName', 'holderQid', 'titleTerritory', 'titleQid'], 'checked': n}.
+        dict: {'violations': [one dict per sheet: 'year', 'place', 'holderName', 'holderQid', 'territory', 'territoryQid'], 'checked': n}.
     """
     equivalents = equivalents or set()
     sql = ('select pp.date_start_year, pl.name, pp.holder_name, pp.holder_qid, te.name, te.wikidata from place_periods pp '
-           'join places pl on pl.id = pp.place_id join titles t on t.id = pp.holder_title_id join territories te on te.id = t.territory_id '
+           'join places pl on pl.id = pp.place_id join territories te on te.id = pp.under_authority_of_id '
            "where pp.deleted_at is null and pp.holder_qid is not null and pp.holder_qid <> '' and te.wikidata is not null")
     args: tuple = ()
     if year is not None:
@@ -193,7 +190,7 @@ def check_base(db: sqlite3.Connection, year: Optional[int] = None, equivalents: 
         if same_land(hqid, tqid, equivalents):
             out['checked'] += 1
         else:
-            out['violations'].append({'year': yr, 'place': place, 'holderName': hname, 'holderQid': hqid, 'titleTerritory': tname, 'titleQid': tqid})
+            out['violations'].append({'year': yr, 'place': place, 'holderName': hname, 'holderQid': hqid, 'territory': tname, 'territoryQid': tqid})
     return out
 
 
@@ -220,7 +217,7 @@ def run(argv: List[str]) -> int:
     if a.base:
         res = check_base(db, a.year, eq)
         for v in res['violations']:
-            print('REFUSÉE  %s  %s : lu « %s » (%s), titre sur « %s » (%s)' % (v['year'], v['place'], v['holderName'], v['holderQid'], v['titleTerritory'], v['titleQid']))
+            print('REFUSÉE  %s  %s : lu « %s » (%s), sous « %s » (%s)' % (v['year'], v['place'], v['holderName'], v['holderQid'], v['territory'], v['territoryQid']))
     else:
         with open(a.saisie, encoding='utf-8') as f:
             data = json.load(f)

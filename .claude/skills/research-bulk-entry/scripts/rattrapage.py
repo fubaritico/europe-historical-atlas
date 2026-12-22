@@ -3,9 +3,13 @@
 11 and 12) — never a place dropped for want of proof:
 
 - a holder read in a report gives its line (a work's; an encyclopaedia's or a page's quoted text marked « source
-  requise »), its title found in the base or created from the report's district (person, territory, title, links up);
+  requise »); the sheet is « sous l'autorité de » the district's territory, found in the base or created, the person
+  in bonus when the base knows it (REPO-783: no title, no link of titles — the chain above the territory is its
+  « sous l'autorité de » elements, entered by build_saisie.py's saisie-cms.json, to run BEFORE this file: the CMS refuses a sheet
+  whose territory has no period covering its year);
 - a holder read at the date is also the witness that the place existed then;
-- a place with no holder line takes the country of its zone of influence (`influence.deduce`), marked « source requise »;
+- a place with no holder line is put under the territory of its zone of influence (`influence.deduce`: the country, or
+  the n-1), marked « source requise »;
 - a place that cannot be built is not skipped: the run stops and names it, with its reason.
 
 The base is read only; Wikidata is read for the labels a new record needs (cached in the zone's wikidata-cache.json).
@@ -30,6 +34,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_dropped  # noqa: E402
 import influence  # noqa: E402
+import saisie_periodes  # noqa: E402
 
 ROOT = '/Volumes/Acer/atlas-historien'
 O = ROOT + '/atlas et livres/livres/'
@@ -87,7 +92,7 @@ class Zone:
         self.year, self.zone, self.db = year, zone, db
         self.T = os.path.join(ROOT, 'workspaces/find-sources', str(year), zone, 'travail') + '/'
         self.ops, self.errors, self.notes, self.kept = [], [], [], []
-        self.texts, self.src, self.wpsrc, self.people, self.terr, self.titles = {}, {}, {}, {}, {}, {}
+        self.texts, self.src, self.wpsrc, self.terr = {}, {}, {}, {}
         self.src.update(literal(self.T + 'scripts/saisie.py', 'SRC') or {})
         self.fmap = json.load(open(self.T + 'files-map.json')) if os.path.exists(self.T + 'files-map.json') else {}
         self.exist = json.load(open(self.T + 'work/lead/existence-choix.json')) \
@@ -252,42 +257,19 @@ class Zone:
         return {'source': self.src[work], 'where': where, 'quotation': quote, 'weak': weak}
 
     # --- the register ---
-    def title_for(self, qid):
-        """The base's title of a person or a territory at the year, or one this run creates."""
+    def territory_for(self, qid):
+        """The base's territory of a QID, or one this run creates; None without a QID or for one the base lacks."""
         if not qid:
             return None
-        if qid in self.titles:
-            return self.titles[qid]
-        row = self.db.execute(
-            '''select t.id from titles t join people p on p.id = t.person_id join territories te on te.id = t.territory_id
-               where t.deleted_at is null and (p.wikidata = ? or te.wikidata = ?) and t.date_start_year <= ?
-                 and (t.date_end_year is null or t.date_end_year >= ?)
-               order by t.date_start_year desc limit 1''', (qid, qid, self.year, self.year)).fetchone()
+        if qid in self.terr:
+            return self.terr[qid]
+        row = self.db.execute('select id from territories where wikidata = ? and deleted_at is null', (qid,)).fetchone()
         return row and row[0]
 
-    def person(self, qid, name, kind):
-        """A person or house, found by QID or name, else created."""
-        name = ' '.join(re.sub(r'\s*\([^)]*\)', '', name or '').split()).strip(' ,;:')
-        key = qid or name
-        if key in self.people:
-            return self.people[key]
-        # by QID, else by name among the records without a QID (06/12: « la ville de Berne » made twice — 1956 without
-        # a QID, 2527 with Q70 — because a QID given was never looked for by name)
-        row = (qid and self.db.execute('select id from people where wikidata = ? and deleted_at is null', (qid,)).fetchone()) or \
-            self.db.execute('select id from people where name = ? and (wikidata is null or wikidata = ?) and deleted_at is null',
-                            (name, qid or '')).fetchone()
-        if row:
-            self.people[key] = row[0]
-            return row[0]
-        w = self.wikidata(qid)
-        data = {'name': name, 'kind': 'house' if kind == 'house' else 'person',
-                'otherNames': [{'language': 'en', 'form': w.get('en') or name}]}
-        if qid:
-            data['wikidata'] = qid
-        ref = 'p-' + re.sub(r'\W+', '-', key.lower())
-        self.ops.append({'op': 'create', 'collection': 'people', 'ref': ref, 'data': data})
-        self.people[key] = {'$ref': ref}
-        return self.people[key]
+    def person_found(self, qid, name):
+        """The base's person of a QID, else of one name — the bonus, never created for it; None otherwise. The entry by
+        periods' own reading (saisie_periodes.Base), so that the two files name the same person (review ARCH-002)."""
+        return saisie_periodes.Base(self.db).person(name, qid)
 
     def territory(self, qid, name, kind):
         """A territory, found by QID or name, else created."""
@@ -311,50 +293,24 @@ class Zone:
         self.terr[key] = {'$ref': ref}
         return self.terr[key]
 
-    def title_of_district(self, d, holder_qid, lines):
-        """The title a district's holder holds: found, else created with its lines and its links up its chain."""
-        found = self.title_for(d.get('holderPersonQid')) if d.get('holderPersonQid') else None
-        found = found or self.title_for(d.get('territoryQid')) or self.title_for(holder_qid)
-        if found:
-            return found
-        if not d.get('holderPerson') and not d.get('holderPersonQid'):
+    def territory_of_district(self, d, holder_qid):
+        """The territory a district's town is under the authority of: the district's own when the base has its QID; else
+        the territory of the holder's QID (a kingdom, a people), said in the notes when the district named its own; else
+        the district's own, found by name or created from the report (`territory()`) — a territory created has no
+        period yet, and its sheet waits for one (the CMS refuses it until then)."""
+        own = self.territory_for(d.get('territoryQid'))
+        if own:
+            return own
+        above = self.territory_for(holder_qid)
+        if above:
+            if d.get('territoryQid'):
+                self.notes.append(('territoire du district absent de la base, la fiche sous celui du détenteur',
+                                   d.get('territory') or d.get('district'), holder_qid))
+            return above
+        name = d.get('territory') or d.get('district')
+        if not name:
             return None
-        dl = [self.line(w) for w in d.get('witnesses') or []]
-        tl = [x for x in dl if x and not x['weak']] or [x for x in lines if not x['weak']]
-        if not tl:
-            return None
-        p = self.person(d.get('holderPersonQid'), d.get('holderPerson'), d.get('holderPersonKind'))
-        t = self.territory(d.get('territoryQid') or holder_qid, d.get('territory') or d.get('holder') or d.get('district'),
-                           d.get('territoryKind'))
-        if isinstance(p, int) and isinstance(t, int):
-            row = self.db.execute('select id from titles where person_id = ? and territory_id = ? and deleted_at is null '
-                                  'order by date_start_year desc', (p, t)).fetchone()
-            if row:   # the holder's title is in the base under no QID the report gave: reused, with its links
-                return row[0]
-        ref = 'title-' + hashlib.md5(json.dumps([p, t], sort_keys=True).encode()).hexdigest()[:10]
-        if ref in self.titles:   # two districts of the reports name the same holder of the same land
-            return self.titles[ref]
-        self.titles[ref] = {'$ref': ref}
-        self.ops.append({'op': 'create', 'collection': 'titles', 'ref': ref, 'match': {'and': [{'person': {'equals': p}}, {'territory': {'equals': t}}]},
-                         'data': {'person': p, 'territory': t, 'sovereign': bool(d.get('sovereign')),
-                                  'date': {'start': {'year': self.year, 'circa': True}},
-                                  'lines': [{k: x[k] for k in ('source', 'where', 'quotation')} for x in tl[:3]]}})
-        title = {'$ref': ref}
-        for k in (d.get('holderPersonQid'), d.get('territoryQid'), holder_qid):
-            if k:
-                self.titles.setdefault(k, title)
-        for c in d.get('chain') or []:
-            up = self.title_for(c.get('holdsOfQid'))
-            ll = self.line(c.get('witness'))
-            if not up or not ll or ll['weak'] or (c.get('bond') or '').replace(' ', '-').startswith('de-jure'):
-                self.notes.append(('titre créé sans maillon vérifié vers', d.get('district'), c.get('holdsOf')))
-                continue
-            self.ops.append({'op': 'create', 'collection': 'hierarchy-links', 'ref': 'link-' + ref + '-' + str(up),
-                             'data': {'vassal': title, 'answersTo': 'suzerain', 'suzerain': up,
-                                      'date': {'start': {'year': self.year}},
-                                      'lines': [{k: ll[k] for k in ('source', 'where', 'quotation')}]}})
-            break
-        return title
+        return self.territory(d.get('territoryQid'), name, d.get('territoryKind'))
 
     # --- a place ---
     def holder_lines(self, t):
@@ -384,15 +340,17 @@ class Zone:
             got, by_district = self.holder_lines(t)
             if got:
                 d = self.districts.get(t.get('district')) or (t.get('holderQid') and self.districts.get('Q:' + t['holderQid'])) or {}
-                title = self.title_of_district(d, t.get('holderQid'), got) if d else self.title_for(t.get('holderQid'))
-                title = title or self.title_for(t.get('holderQid'))
+                territory = self.territory_of_district(d, t.get('holderQid')) if d else self.territory_for(t.get('holderQid'))
                 sheet = {'holderName': t['holder']}
                 if t.get('holderQid'):
                     sheet['holderQid'] = t['holderQid']
-                if title:
-                    sheet['holderTitle'] = title
+                if territory:
+                    sheet['underAuthorityOf'] = territory
                 else:
-                    self.notes.append(('fiche sans titre du détenteur', t.get('name'), t['holder']))
+                    self.notes.append(('fiche sous aucun territoire', t.get('name'), t['holder']))
+                person = self.person_found(d.get('holderPersonQid'), d.get('holderPerson')) if d else None
+                if person:
+                    sheet['holderPerson'] = person
                 for x in got:
                     where = ('par son district (%s) — %s' % (t.get('district'), x['where'])) if by_district else x['where']
                     line = {'source': x['source'], 'subject': 'holder', 'where': where, 'quotation': x['quotation'],
@@ -404,15 +362,14 @@ class Zone:
             deduced = influence.deduce(lonlat, read, limits)
             if not deduced:
                 return self.errors.append((q, t.get('name'), 'aucun lieu lu autour pour la zone d’influence'))
-            name, tq = self.db.execute('''select te.name, te.wikidata from titles ti join territories te on te.id = ti.territory_id
-                                          where ti.id = ?''', (deduced['title'],)).fetchone()
+            name, tq = self.db.execute('select name, wikidata from territories where id = ?', (deduced['territory'],)).fetchone()
             n = deduced['neighbour']
             if deduced['rank'] == 'uncertain':
                 why = 'appartenance incertaine, zone d’influence de %s, %g km%s : ' % (
                     n['name'], deduced['km'], ' (%s à %g km)' % (deduced['rival']['name'], deduced['rival']['km']) if deduced['rival'] else '')
             else:
                 why = 'déduit de la zone d’influence de %s, %g km : ' % (n['name'], deduced['km'])
-            sheet = {'holderName': name, 'holderTitle': deduced['title']}
+            sheet = {'holderName': name, 'underAuthorityOf': deduced['territory']}
             if tq:
                 sheet['holderQid'] = tq
             line = {'source': n['line']['source'], 'subject': 'holder', 'where': REQUIRED + why + (n['line']['where'] or '—'),

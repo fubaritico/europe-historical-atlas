@@ -3,7 +3,7 @@ state and a report the lot asks for; no model, no oracle: python3 -I <this file>
 
 The cases: never more than three lots at once, every lot hunted once; a second run launches nothing finished, and gives
 a stopped lot more rounds; the incoherences between lots (a title with two holders, a district under two sovereigns, a
-power no neighbour knows, a territory of the year's relevé read two ways) become questions in their lots, once, and only those lots are hunted again; a lot of
+power no neighbour knows, a territory of the list of the territories already researched for the year read two ways) become questions in their lots, once, and only those lots are hunted again; a lot of
 correction without a frame is not launched; the model down stops new launches; a lock held stops a second run; the
 cost measured, with its projection on 1100-1400.
 """
@@ -151,8 +151,8 @@ class ZoneRuns(unittest.TestCase):
         self.assertEqual([(q["controle"], q["lieu"]) for q in qa], [("territoire_deux_lectures", "Arles")])
         self.assertIn("Saint-Empire, royaume de France (lots A, B)", qa[0]["note"])
         md = open(os.path.join(self.arch, "workspaces/find-sources/1400/z/travail/chasse-zone/controle.md")).read()
-        self.assertIn("Un territoire du relevé de l'année lu de deux façons (1)", md)
-        self.assertIn("Relevé de 1400 : 2 territoires, 2 établis à l'année, 1 à deux lectures.", Z.status([Z.Zone(self.arch, 1400, "z")]))
+        self.assertIn("Un territoire de la liste des territoires déjà recherchés pour l'année lu de deux façons (1)", md)
+        self.assertIn("Liste des territoires déjà recherchés pour 1400 : 2 territoires, 2 avec un élément « sous l'autorité de » en vigueur cette année-là, 1 à deux lectures.", Z.status([Z.Zone(self.arch, 1400, "z")]))
 
     def test_a_lot_of_correction_without_a_frame_is_not_launched(self):
         self.make([lot("L1", [], mode="correction")], zone="correction", frame=False)

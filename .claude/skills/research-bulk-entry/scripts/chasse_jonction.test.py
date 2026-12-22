@@ -1,12 +1,12 @@
-"""Tests of chasse.py's climb by territories and of the junction with the year's relevé (REPO-782) — the small archive
+"""Tests of chasse.py's climb by territories and of the junction with the list of the territories already researched for the year (REPO-782) — the small archive
 of chasse.test.py, the answers laid as the loop leaves them; nothing is called on the network: python3 -I <this file>.
 
 The cases (the ticket's criteria): two lots that pass by the duchy of Brittany in 1400 — its chain researched once,
 the second lot joining at the first rung, the junction in its state and journal; two towns of counties of the same
-duchy — the junction at the second rung; a territory of a lot already in the relevé asks nothing; a reading whose top
-is not in the relevé goes on climbing from where the relevé stops; an answer that names a person without a territory
+duchy — the junction at the second rung; a territory of a lot already in the list of the territories already researched for the year asks nothing; a reading whose top
+is not in the list of the territories already researched for the year goes on climbing from where the list of the territories already researched for the year stops; an answer that names a person without a territory
 climbs nothing; a territory's answer carries its suzerain, start, end, nature and the person as a bonus; a trial writes
-nothing in the relevé.
+nothing in the list of the territories already researched for the year.
 """
 import importlib.util
 import json

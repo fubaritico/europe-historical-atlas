@@ -2,8 +2,8 @@
 
 > Proposé le 21/12/2026 par le codeur, d'après la réponse du dev du même jour (`~/Documents/workflow-dev-211226.md`).
 > À valider par le dev avant tout code. **Mis aux chaînes par territoires le 22/12** (REPO-782, épique CMS-772) : le lien
-> d'un territoire est une suite de **périodes de dépendance**, comme dans le CMS (`territory-periods`) et dans `core`
-> (`DependencyPeriod`) ; une ville est **sous l'autorité d'un** territoire à son année. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
+> d'un territoire est une suite d'**éléments « sous l'autorité de »**, chacun avec sa durée datée (une date de début, une date de fin), comme dans le CMS (`authority-elements`) et dans `core`
+> (`AuthorityElement`, son nom dans le code) ; une ville est **sous l'autorité d'un** territoire à son année. Il remplace le rapport de `source-researcher.md` (`districts`, `towns`, `chain`
 > de `lord` → `holdsOf`) que `chasse.py` écrit, que `audit_lot.py` et `juge_sens.py` jugent, et que `build_saisie.py`
 > change en saisie.
 
@@ -81,27 +81,27 @@ ainsi de suite jusqu'à un souverain. Elle se reporte sur une carte, ou elle con
 | `titleId` | pour un territoire : le titre du CMS, ou absent (à créer) |
 | `exists` | `state` : `attested` (attesté) · `not-yet` (pas encore) · `not-found` (pas trouvé) ; ses citations |
 | `underAuthorityOf` | pour une ville : le territoire sous l'autorité duquel elle est à l'année (`node`), `null` s'il n'est pas trouvé ; ses citations. Une fiche de ville vaut une année : pas de dates |
-| `dependsOn` | pour un territoire : ses **périodes de dépendance**, une par suzerain (jamais une par personne) — `answersTo` : `suzerain` (le territoire au-dessus, `node`) ou `sovereign` (une lecture dit qu'il ne relève d'aucun) ; « inconnu » n'est pas une période, c'est l'état d'un territoire sans lecture ; `nature` : `effective` (de fait) ou `homage` — une lecture qui ne la dit pas est écrite `effective` et marquée `natureNotSaid` (le dev, 22/12) ; `start`, `end` (années ; `end` `null` quand le livre ne la donne pas : la période dure jusqu'au début de la suivante de même nature ; `start` `null` quand le livre ne le donne pas : la période vaut pour l'année lue seulement) ; `persons`, le bonus ; ses citations |
+| `dependsOn` | pour un territoire : ses **éléments « sous l'autorité de »**, un par suzerain (jamais une par personne) — `answersTo` : `suzerain` (le territoire au-dessus, `node`) ou `sovereign` (une lecture dit qu'il ne relève d'aucun) ; « inconnu » n'est pas un élément, c'est l'état d'un territoire sans lecture ; `nature` : `effective` (de fait) ou `homage` — une lecture qui ne la dit pas est écrite `effective` et marquée `natureNotSaid` (le dev, 22/12) ; `start`, `end` (années ; `end` `null` quand le livre ne la donne pas : l'élément dure jusqu'au début du suivant de même nature ; `start` `null` quand le livre ne le donne pas : l'élément vaut pour l'année lue seulement) ; `persons`, le bonus ; ses citations |
 | `holder` | le bonus : `{name, qid, witnesses}` ou `null` ; aucune étape ne le lit pour continuer ou s'arrêter |
 | `notes` | interne : `{by: chasse \| juge \| audit, text}` — ce qui n'est pas trouvé, une divergence, une remarque du juge |
 
 **La chaîne n'est pas stockée** : on la lit en suivant `underAuthorityOf` d'une ville, puis, de territoire en
-territoire, la période de `dependsOn` **en vigueur à l'année** (la règle de `core`, `periodsInForce` : de fait d'abord,
-l'hommage à défaut ; deux périodes de même nature et de même début sont deux lectures), jusqu'à une période `sovereign`,
-ou jusqu'au dernier territoire sans période en vigueur (une chaîne incomplète, qui entre telle quelle). **Les vassaux ne
-sont pas stockés** : ce sont les nœuds dont une période vise celui-ci. Les deux sens de recherche écrivent donc le même
+territoire, l'élément « sous l'autorité de » de `dependsOn` **en vigueur à l'année** (la règle de `core`, `elementsInForce` : de fait d'abord,
+l'hommage à défaut ; deux éléments de même nature et de même début sont deux lectures), jusqu'à un élément `sovereign`,
+ou jusqu'au dernier territoire sans élément « sous l'autorité de » en vigueur (une chaîne incomplète, qui entre telle quelle). **Les vassaux ne
+sont pas stockés** : ce sont les nœuds dont un élément « sous l'autorité de » vise celui-ci. Les deux sens de recherche écrivent donc le même
 champ.
 
-### Le relevé de l'année et la jonction (REPO-782, codé)
+### La liste des territoires déjà recherchés pour l'année et la jonction (REPO-782, codé)
 
-Les territoires établis pour une année et leurs périodes vivent dans **le relevé de l'année**
+Les territoires déjà recherchés pour une année et leurs éléments « sous l'autorité de » vivent dans **la liste des territoires déjà recherchés pour l'année, que les lots de recherche se partagent pour ne pas rechercher deux fois le même territoire**
 (`workspaces/find-sources/<année>/releve.json` sur Acer, `research-bulk-entry/scripts/releve.py`), partagé par tous les
 lots et écrit sous verrou (trois lots en même temps). Chaque lien lu par `chasse.py` y est écrit. Avant d'ouvrir la
-question d'un territoire, la montée regarde le relevé : un territoire qui y a une période en vigueur est **la jonction**
+question d'un territoire, la montée regarde la liste des territoires déjà recherchés pour l'année : un territoire qui y a un élément « sous l'autorité de » en vigueur est **la jonction**
 — sa chaîne est reprise avec les citations du lot qui l'a lue, rien n'est recherché deux fois. Nantes et Rennes se
 rejoignent au premier cran (le duché de Bretagne) ; une seigneurie sous un comté sous le duché de Bourgogne rejoint le
-royaume de France au troisième. Quand la chaîne du relevé s'arrête avant un sommet, la montée repart de là où elle
-s'arrête. `chasse_zone.py` contrôle les territoires lus de deux façons au relevé et compte les crans repris.
+royaume de France au troisième. Quand la chaîne de la liste des territoires déjà recherchés pour l'année s'arrête avant un sommet, la montée repart de là où elle
+s'arrête. `chasse_zone.py` contrôle les territoires lus de deux façons dans la liste des territoires déjà recherchés pour l'année et compte les crans repris.
 
 ### Une citation
 
@@ -118,11 +118,11 @@ n'arrête jamais la recherche. `nature` est le bonus du lien, `null` quand on ne
 
 | étape | fait |
 | --- | --- |
-| `chasse.py` | demande, pour une ville : existe-t-elle ? · sous l'autorité de quel territoire est-elle à l'année ? ; pour un territoire : sous l'autorité de quel territoire, depuis quand, jusqu'à quand, de fait ou par hommage — ou d'aucun (souverain) ? · en bonus, qui le tient ? S'arrête à la jonction. De haut en bas : quels sont les vassaux directs de ce nœud ? (de nouveaux nœuds, pas encore codé). Écrit le rapport et le relevé de l'année. |
+| `chasse.py` | demande, pour une ville : existe-t-elle ? · sous l'autorité de quel territoire est-elle à l'année ? ; pour un territoire : sous l'autorité de quel territoire, depuis quand, jusqu'à quand, de fait ou par hommage — ou d'aucun (souverain) ? · en bonus, qui le tient ? S'arrête à la jonction. De haut en bas : quels sont les vassaux directs de ce nœud ? (de nouveaux nœuds, pas encore codé). Écrit le rapport et la liste des territoires déjà recherchés pour l'année. |
 | `audit_lot.py` | la citation est dans son livre, mot pour mot ; une note sinon |
 | `juge_sens.py` | remplit `judge` sur chaque citation ; rien de plus |
-| `build_saisie.py` | chaque nœud devient une saisie (REPO-783, après le schéma CMS-775) : une ville → sa fiche à l'année, « sous l'autorité de » = le territoire ; un territoire → ses périodes de dépendance (`territory-periods`), la personne en bonus |
-| `cms:batch` | accepte les périodes de dépendance (CMS-775) |
+| `build_saisie.py` | chaque nœud devient une saisie (REPO-783, après le schéma CMS-775) : une ville → sa fiche à l'année, « sous l'autorité de » = le territoire ; un territoire → ses éléments « sous l'autorité de » (`authority-elements`), la personne en bonus |
+| `cms:batch` | accepte les éléments « sous l'autorité de » (CMS-775) |
 | les agents (`source-researcher`, `book-reader`, `source-auditor`) | leurs `.md` donnent ce schéma à la place de `districts` / `towns` |
 
 ## Ce qui reste, ce qui ne bloque plus

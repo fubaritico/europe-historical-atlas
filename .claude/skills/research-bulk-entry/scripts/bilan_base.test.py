@@ -22,16 +22,16 @@ import bilan_base as B  # noqa: E402
 SCHEMA = """
 create table places (id integer primary key, name text, wikidata text, location text, country_name text, region_name text, deleted_at text);
 create table place_periods (id integer primary key, place_id int, date_start_year int, date_end_year int, holder_name text,
-  holder_qid text, holder_title_id int, deleted_at text);
+  holder_qid text, under_authority_of_id int, deleted_at text);
 create table place_periods_testimonies (_parent_id int, subject text, source_id int, "where" text, quotation text,
   by_district int, holder_name text);
 create table sources (id integer primary key, kind text, title text, author text);
 create table people (id integer primary key, name text);
-create table territories (id integer primary key, name text, wikidata text);
-create table titles (id integer primary key, label text, person_id int, territory_id int, sovereign int, deleted_at text);
-create table hierarchy_links (id integer primary key, vassal_id int, suzerain_id int, nature text, date_start_year int,
-  date_end_year int, deleted_at text);
-create table hierarchy_links_lines (_parent_id int);
+create table territories (id integer primary key, name text, wikidata text, deleted_at text);
+create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
+  date_start_year numeric, date_end_year numeric, created_at text, updated_at text, deleted_at text);
+create table authority_elements_lines (_parent_id int, source_id int, quotation text);
+create table authority_elements_persons (_parent_id int, person_id int);
 """
 
 
@@ -41,14 +41,13 @@ def build(tmp, frames=True):
     con.executescript(SCHEMA)
     con.executemany("insert into sources values (?,?,?,?)", [(1, "scholarly", "Un livre", "Auteur"), (2, "encyclopaedia", "Wikipédia", ""), (3, "map", "Une carte", "")])
     con.executemany("insert into people values (?,?)", [(1, "Comte"), (2, "Duc"), (3, "Roi"), (4, "Roi B")])
-    con.executemany("insert into territories values (?,?,?)", [(1, "comté", "Q10"), (2, "duché", "Q20"), (3, "royaume A", "Q30"), (4, "royaume B", "Q40")])
-    con.executemany("insert into titles values (?,?,?,?,?,?)", [
-        (1, "Comte — comté, 1100", 1, 1, 0, None), (2, "Duc — duché, 1100", 2, 2, 0, None),
-        (3, "Roi — royaume A, 1100", 3, 3, 1, None), (4, "Roi B — royaume B, 1100", 4, 4, 1, None)])
-    # comté -> duché (homage, no line) -> royaume A (effective, sourced); a link of another year is ignored
-    con.executemany("insert into hierarchy_links values (?,?,?,?,?,?,?)", [
-        (1, 1, 2, "homage", 1100, None, None), (2, 2, 3, "effective", 1100, 1110, None), (3, 1, 4, "effective", 1200, None, None)])
-    con.execute("insert into hierarchy_links_lines values (2)")
+    con.executemany("insert into territories values (?,?,?,NULL)", [(1, "comté", "Q10"), (2, "duché", "Q20"), (3, "royaume A", "Q30"), (4, "royaume B", "Q40")])
+    # comté -> duché (homage, no line) -> royaume A (effective, sourced), sovereign; a period of a later year is ignored
+    con.executemany("insert into authority_elements values (?,?,?,?,?,?,?,'','',NULL)", [
+        (1, 1, "suzerain", 2, "homage", 1100, None), (2, 2, "suzerain", 3, "effective", 1100, 1110),
+        (3, 1, "suzerain", 4, "effective", 1200, None), (4, 3, "sovereign", None, "effective", 1000, None),
+        (5, 4, "sovereign", None, "effective", 1000, None)])
+    con.execute("insert into authority_elements_lines values (2, 1, 'q')")
     pts = {  # name: (lon, lat)
         "Ville": (2.0, 48.0), "District": (2.1, 48.0), "Influence": (2.2, 48.0), "Wiki": (2.0, 48.1), "Rien": (2.1, 48.1),
         "Doublon": (2.2, 48.1), "Isolée": (2.15, 48.05), "Loin": (20.0, 40.0)}
@@ -56,7 +55,7 @@ def build(tmp, frames=True):
     for name, (lon, lat) in pts.items():
         pid += 1
         con.execute("insert into places values (?,?,?,?,?,?,?)", (pid, name, "Q%d" % (100 + pid), json.dumps({"type": "Point", "coordinates": [lon, lat]}), "France", "Île", None))
-    sheets = [  # id, place, start, end, holder, title
+    sheets = [  # id, place, start, end, holder, territory
         (1, 1, 1100, None, "Comte", 1), (2, 2, 1100, None, "Comte", 1), (3, 3, 1100, None, "Comte", 1), (4, 4, 1100, None, "Comte", 1),
         (5, 5, 1100, None, "Comte", 1), (6, 6, 1100, None, "Comte", 1), (7, 6, 1100, None, "Comte", 1), (8, 7, 1100, None, "Roi B", 4),
         (9, 8, 1100, None, "Roi B", 4), (10, 1, 1050, 1150, "Autre", None)]
@@ -157,7 +156,7 @@ class Bilan(unittest.TestCase):
         first = json.load(open(os.path.join(zone, "travail", "lots", "t-royaume-a-france-01.json"), encoding="utf-8"))
         self.assertEqual(first["places"], [])
         (comte,) = first["territories"]
-        self.assertEqual((comte["territory"], comte["titleId"], comte["qid"], comte["holder"]), ("comté", 1, "Q10", "Comte"))
+        self.assertEqual((comte["territory"], comte["territoryId"], comte["qid"], comte["holder"]), ("comté", 1, "Q10", "Comte"))
         self.assertEqual(comte["expectedMacroQid"], "Q30", "the maps' tag of one of its towns")
         self.assertIn("6 ville(s) sous lui", comte["note"])
         self.assertIn("2 cran(s) au-dessus", comte["note"])
@@ -166,7 +165,7 @@ class Bilan(unittest.TestCase):
         self.assertIsNone(second["territories"][0]["expectedMacroQid"])
 
     def test_the_lots_of_territories_are_cut_by_size(self):
-        sheets = [{"territory": "t%d" % i, "titleId": i, "territoryQid": None, "holder": None, "chain": [{}] * (i % 3),
+        sheets = [{"territory": "t%d" % i, "territoryId": i, "territoryQid": None, "holder": None, "chain": [{}] * (i % 3),
                    "top": {"qid": "Q1", "nom": "royaume"}, "country": "France", "qid": None, "name": "v%d" % i} for i in range(7)]
         lots = B.territory_lots(sheets, 3)
         self.assertEqual([len(l["territories"]) for l in lots], [3, 3, 1])

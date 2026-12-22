@@ -8,6 +8,13 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
+**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12 à 11 h** — REPO-782 (PR #22) et REPO-783
+(PR #24, empilée sur #22 : fusionner #22 d'abord) poussés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie
+de la base migrée, après la fusion de la PR #21 d'aa (CMS-775). Les mots du dev partout : « l'élément "sous l'autorité de" »
+et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque Acer s'est démonté pendant la
+séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la dernière fois. Après la fusion,
+supprimer l'arbre `coder-2` (sa règle).
+
 **▶ LE CODEUR (europe-map-aa), 22/12 à 2 h 17 — l'épique CMS-772 « Les chaînes par territoires »** (12 tickets,
 plan `files/plans/cms/chains-by-territory.md`, l'ordre dans le plan). **En cours** : CMS-772 et **REPO-773** — l'arbre
 sur `docs/repo-773-le-vocabulaire-des-chaines-par-territoires`, le glossaire et le plan écrits, **non commités** : relire,

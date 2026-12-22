@@ -1,4 +1,4 @@
-"""Tests of releve.py — the year's relevé in a temporary folder: python3 -I <this file>.
+"""Tests of releve.py — the list of the territories already researched for the year in a temporary folder: python3 -I <this file>.
 
 The cases: a period written once and joined by the same reading again; core's rule of a period in force (the next of its
 nature ends it, an end entered leaves a gap, the effective before the homage, two readings of one start); a start the
@@ -107,7 +107,7 @@ class ReleveTest(unittest.TestCase):
         self.assertEqual(nevers[0]["territories"], ["comté de Nevers", "duché de Bourgogne", "royaume de France"])
         self.assertEqual(nevers[0]["end"], "sovereign")
         self.assertEqual(len(nevers[0]["periods"]), 3)
-        # a territory the relevé knows nothing above: the path ends « unknown », the climb goes on from it
+        # a territory the list of the territories already researched for the year knows nothing above: the path ends « unknown », the climb goes on from it
         R.ajoute(rel, "seigneurie de Donzy", R.periode("suzerain", "effective", 1390, suzerain="comté d'Auxerre"))
         self.assertEqual(R.chemins(rel, "seigneurie de Donzy", 1400)[0]["end"], "unknown")
         self.assertEqual(R.chemins(rel, "seigneurie de Donzy", 1400)[0]["territories"][-1], "comté d'Auxerre")

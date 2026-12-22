@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Le relevé de l'année: the territories a year's research has established, each with its dependency periods, shared by
-every lot of the year (REPO-782, epic CMS-772; the dev, 2026-12-22).
+"""La liste des territoires déjà recherchés pour l'année, que les lots de recherche se partagent pour ne pas rechercher deux
+fois le même territoire: the territories already researched for a year, each with its « sous l'autorité de » elements
+(an element of the dated sequence « sous l'autorité de » of a territory, with its dated span: a start, an end), shared by
+every lot of the year (REPO-782, epic CMS-772; the dev, 2026-12-22, who gives this list no name: it is written in full).
 
 The chain belongs to the territory, not to the town: Nantes and Rennes are both under the authority of the duchy of
 Brittany, and the chain above it — the duchy under the kingdom of France, sovereign — is researched once and taken up by
 both. The research climbs from the fief, territory after territory, and stops at **the junction** (« la jonction »): the
-first territory of its climb this relevé already has in force at the year — at the first rung (two towns of one county)
+first territory of its climb this list already has in force at the year — at the first rung (two towns of one county)
 or several rungs up (a lordship under a county under the duchy of Burgundy meets the kingdom of France at the fourth).
 Above the junction everything is taken up, nothing is researched twice.
 
-A dependency period is the one of the CMS (`territory-periods`, CMS-775) and of core (`DependencyPeriod`,
+A « sous l'autorité de » element is the one of the CMS (`authority-elements`, CMS-775) and of core (`AuthorityElement`,
 `packages/core/src/data/territoryChain.ts`), read by name since a research knows names before records:
   answersTo   « suzerain » (a territory above), « sovereign » (a reading says no one is above), « unknown » (never
               written by a reading: the state of a territory without one — it is not written here);
@@ -17,7 +19,7 @@ A dependency period is the one of the CMS (`territory-periods`, CMS-775) and of 
   nature      « effective » (de fait) or « homage »;
   start, end  years; end None when the source does not give it — the period lasts until the next of its nature starts;
   persons     who holds the territory over the period, a bonus: it never builds a chain.
-**When a period is in force** is core's rule (`periodsInForce`), with one addition for a start not given (below), at
+**When a period is in force** is core's rule (`elementsInForce`), with one addition for a start not given (below), at
 its year a start like any other — the latest wins: by nature, the periods of the latest start
 not after the year, unless their end entered is before it; the effective ones, else the homages; two of one nature and
 one start are two readings, kept both.
@@ -46,7 +48,7 @@ MAX_DEPTH = 12
 
 
 def chemin(archive, year):
-    """The year's relevé.
+    """The list of the territories already researched for the year.
 
     Args:
         archive (str): the archive's root.
@@ -59,7 +61,7 @@ def chemin(archive, year):
 
 
 def vide(year):
-    """An empty relevé.
+    """An empty list of the territories already researched for the year.
 
     Args:
         year (int): the year.
@@ -71,14 +73,14 @@ def vide(year):
 
 
 def lire(archive, year):
-    """The relevé as it stands on the disk, without the lock (a snapshot: what another lot writes after is not in it).
+    """The list of the territories already researched for the year as it stands on the disk, without the lock (a snapshot: what another lot writes after is not in it).
 
     Args:
         archive (str): the archive's root.
         year (int): the year.
 
     Returns:
-        dict: the relevé; an empty one when no lot has written it yet.
+        dict: the list of the territories already researched for the year; an empty one when no lot has written it yet.
 
     Raises:
         ValueError: a file of another version, or of another year — never read as if it were this one.
@@ -89,21 +91,21 @@ def lire(archive, year):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if data.get("version") != VERSION or data.get("year") != int(year):
-        raise ValueError("relevé illisible : %s (version %r, année %r ; attendu %d, %d)" % (
+        raise ValueError("liste des territoires déjà recherchés illisible : %s (version %r, année %r ; attendu %d, %d)" % (
             path, data.get("version"), data.get("year"), VERSION, int(year)))
     return data
 
 
 @contextlib.contextmanager
 def verrou(archive, year):
-    """The relevé, locked against the other lots for the time of the block, written back atomically at its end.
+    """The list of the territories already researched for the year, locked against the other lots for the time of the block, written back atomically at its end.
 
     Args:
         archive (str): the archive's root.
         year (int): the year.
 
     Yields:
-        dict: the relevé, to change in place; written when the block ends without an exception, left as it was otherwise.
+        dict: the list of the territories already researched for the year, to change in place; written when the block ends without an exception, left as it was otherwise.
     """
     path = chemin(archive, year)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -116,7 +118,7 @@ def verrou(archive, year):
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=1)
                 f.flush()
-                os.fsync(f.fileno())  # the disk can unmount (Acer, 2026-12-11): never a half-written relevé
+                os.fsync(f.fileno())  # the disk can unmount (Acer, 2026-12-11): never a half-written list
             os.replace(tmp, path)
         finally:
             fcntl.flock(lock, fcntl.LOCK_UN)
@@ -124,7 +126,7 @@ def verrou(archive, year):
 
 def periode(answers_to, nature, start, end=None, suzerain=None, persons=None, witnesses=None, read_at=None, lot=None, zone=None,
             nature_said=True):
-    """A dependency period, as a reading gives it.
+    """A « sous l'autorité de » element, as a reading gives it.
 
     Args:
         answers_to (str): « suzerain » or « sovereign ».
@@ -147,13 +149,13 @@ def periode(answers_to, nature, start, end=None, suzerain=None, persons=None, wi
         ValueError: a period the model has no place for (unknown answersTo or nature, a suzerain missing, no year at all).
     """
     if answers_to not in ANSWERS:
-        raise ValueError("période : answersTo %r (attendu suzerain ou sovereign ; inconnu ne s'écrit pas)" % (answers_to,))
+        raise ValueError("élément « sous l'autorité de » : answersTo %r (attendu suzerain ou sovereign ; inconnu ne s'écrit pas)" % (answers_to,))
     if nature not in NATURES:
-        raise ValueError("période : nature %r (attendu effective ou homage)" % (nature,))
+        raise ValueError("élément « sous l'autorité de » : nature %r (attendu effective ou homage)" % (nature,))
     if answers_to == "suzerain" and not (suzerain or "").strip():
-        raise ValueError("période : sous un suzerain sans suzerain nommé")
+        raise ValueError("élément « sous l'autorité de » : sous un suzerain sans suzerain nommé")
     if start is None and read_at is None:
-        raise ValueError("période : ni début ni année de lecture")
+        raise ValueError("élément « sous l'autorité de » : ni début ni année de lecture")
     return {"answersTo": answers_to, "suzerain": suzerain.strip() if answers_to == "suzerain" else None,
             "nature": nature, "start": start, "end": end, "readAt": read_at, "persons": list(persons or []),
             "witnesses": list(witnesses or []), "lot": lot, "zone": zone, "natureNotSaid": not nature_said}
@@ -165,11 +167,11 @@ def _same(a, b):
 
 
 def ajoute(rel, name, p, qid=None):
-    """Write a period of a territory in the relevé, once: the same reading again (same suzerain, nature, start) adds its
+    """Write a period of a territory in the list of the territories already researched for the year, once: the same reading again (same suzerain, nature, start) adds its
     witnesses and persons to the one there; another reading is kept beside it.
 
     Args:
-        rel (dict): the relevé, inside `verrou()`.
+        rel (dict): the list of the territories already researched for the year, inside `verrou()`.
         name (str): the territory.
         p (dict): the period (`periode()`).
         qid (str | None): the territory's QID, when known.
@@ -219,7 +221,7 @@ def en_vigueur(rel, name, year):
     """The periods of a territory its chain follows in a year: the effective ones in force, else the homages in force.
 
     Args:
-        rel (dict): the relevé.
+        rel (dict): the list of the territories already researched for the year.
         name (str): the territory.
         year (int): the year.
 
@@ -237,27 +239,27 @@ def etabli(rel, name, year):
     """Whether a territory is established for the year: a reading of what lies above it is in force — a junction.
 
     Args:
-        rel (dict): the relevé.
+        rel (dict): the list of the territories already researched for the year.
         name (str): the territory.
         year (int): the year.
 
     Returns:
-        bool: True when a period of the relevé is in force for it at the year.
+        bool: True when a period of the list of the territories already researched for the year is in force for it at the year.
     """
     return bool(en_vigueur(rel, name, year))
 
 
 def chemins(rel, name, year):
-    """Every path of a territory's chain in the relevé at a year, from it up — one per reading when they divide.
+    """Every path of a territory's chain in the list of the territories already researched for the year at a year, from it up — one per reading when they divide.
 
     Args:
-        rel (dict): the relevé.
+        rel (dict): the list of the territories already researched for the year.
         name (str): the territory the chain starts from.
         year (int): the year.
 
     Returns:
         list[dict]: {territories: [names, the start first], periods: [the period of each rung], end: « sovereign » (a
-        reading says no one is above the last), « unknown » (the relevé has nothing in force for the last: the climb goes
+        reading says no one is above the last), « unknown » (the list of the territories already researched for the year has nothing in force for the last: the climb goes
         on from it) or « loop » (a territory met twice)}.
     """
     out = []
@@ -266,7 +268,9 @@ def chemins(rel, name, year):
         if len(names) > MAX_DEPTH or fold(cur) in {fold(n) for n in names}:
             out.append({"territories": names + [cur], "periods": periods, "end": "loop"})
             return
-        inforce = en_vigueur(rel, cur, year)
+        # « unknown » yields to any reading in force beside it (core's climb, territoryChain.ts): it is followed only
+        # alone, and then ends the branch as no period does — the base holds such periods, a list of the territories already researched never writes one
+        inforce = [p for p in en_vigueur(rel, cur, year) if p["answersTo"] != "unknown"]
         if not inforce:
             out.append({"territories": names + [cur], "periods": periods, "end": "unknown"})
             return
@@ -287,10 +291,10 @@ def chemins(rel, name, year):
 
 
 def resume(rel, year):
-    """The relevé in a few French lines, for the journal and `chasse_zone.py etat`.
+    """The list of the territories already researched for the year in a few French lines, for the journal and `chasse_zone.py etat`.
 
     Args:
-        rel (dict): the relevé.
+        rel (dict): the list of the territories already researched for the year.
         year (int): the year.
 
     Returns:
@@ -299,4 +303,4 @@ def resume(rel, year):
     ts = list(rel["territoires"].values())
     inforce = [t for t in ts if en_vigueur(rel, t["name"], year)]
     divided = [t for t in inforce if len(en_vigueur(rel, t["name"], year)) > 1]
-    return "Relevé de %d : %d territoires, %d établis à l'année, %d à deux lectures." % (year, len(ts), len(inforce), len(divided))
+    return "Liste des territoires déjà recherchés pour %d : %d territoires, %d avec un élément « sous l'autorité de » en vigueur cette année-là, %d à deux lectures." % (year, len(ts), len(inforce), len(divided))
