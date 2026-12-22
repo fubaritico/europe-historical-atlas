@@ -238,3 +238,14 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   found » et ne tourne pas ; derrière un `| grep`, l'échec ne se voit pas — deux contrôles de la passe 11 de Paris 1200 ne
   s'étaient jamais lancés. **Remède** : ne pas l'utiliser (le `timeout` de l'outil Bash suffit), ou `gtimeout` des
   coreutils une fois installés. **Sévérité : gênant** (un contrôle muet qu'on croit passé).
+
+- **Le contrôle des skills au commit appelle `claude` et `uv`** (22/12, REPO-787) : `.husky/pre-commit` lance
+  `pnpm skills:structure` (`claude plugin validate`, puis `uvx` pour `skills-ref`) et `pnpm skills:test` (`uv run`, Python 3.9)
+  dès qu'un fichier de `.claude/skills/` est indexé. Un commit fait depuis un outil dont le `PATH` n'a ni `claude` ni `uv`
+  (WebStorm lancé avant) est refusé. **Remède** : `~/.local/bin` (uv) et le `claude` du shell dans le `PATH` de l'outil, ou commiter
+  du terminal. Les 63 tests Python prennent environ 60 s, un `uv run` par fichier. **Sévérité : à savoir.**
+- **Dependabot lit `.claude/skills/requirements.txt` depuis le 22/12** : 90 alertes sur `main` (29 avant), et sa PR #35 (pillow
+  13). Ces versions sont celles du Python du disque d'Acer (`outils/python`) : monter l'un sans l'autre fait tourner les tests
+  sur d'autres bibliothèques que la recherche. **Remède** : `/repo-version-manager`, le disque monté du même geste.
+  **Sévérité : à savoir.**
+

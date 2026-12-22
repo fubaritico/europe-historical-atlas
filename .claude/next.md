@@ -8,26 +8,29 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12** — REPO-782 (PR #22) et REPO-783 (PR #24)
-fusionnés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie de la base migrée. Les mots du dev partout :
-« l'élément "sous l'autorité de" » et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque
-Acer s'est démonté pendant la séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la
-dernière fois. Supprimer l'arbre `coder-2` (sa règle).
+**▶ LE CODEUR, 22/12 à 16 h 30 — la reprise, sur une session neuve (Opus 5.6)** :
 
-**▶ LE CODEUR, 22/12 à 12 h 25 — l'épique CMS-772 « Les chaînes par territoires »** (le plan :
-`files/plans/cms/chains-by-territory.md`). **Dans `main`** : REPO-773, CORE-774, CMS-775 (PR #21), CMS-776 (PR #25, qui
-remplace la #23, fusionnée dans une branche), REPO-782, REPO-783. **La vraie base** : le premier `pnpm dev:cms` la migre
-(sauvegarde automatique avant) ; puis `pnpm rechain ecrire`, sur l'accord du dev, l'historien en pause ; lire le rapport
-dans `packages/cms/.rechain/` avec l'historien. **En cours** : CMS-777, la page d'un territoire (PR #26) — le calcul de
-la frise et les lectures commités ; reste le
-bloc React (un champ `ui` sur `Territories` : la frise, la liste des éléments, « Ajouter un élément » par le tiroir de
-Payload avec le territoire prérempli, comme `CitySheet/internal/PrefilledAddNew.tsx`, les villes) et le rattachement de
-villes (l'outil `TitleCities` à adapter au territoire). **Ses mots, toujours** : « sous l'autorité de », l'élément de sa
-séquence datée, sa durée datée ; jamais un terme inventé ; le complément écrit en entier. Les descriptions des tickets
-Jira de l'épique disent encore « période » : à reprendre avec ses mots. **Bloquant pour l'historien** : il ne saisit plus de
-chaîne avant CMS-778 et CMS-779. **CARTO-785** (la couleur de plusieurs pays) en Backlog. **Statuts Jira** : CMS-775,
-CMS-776, REPO-782 et CARTO-766 à 769 fusionnés, à fermer ; CMS-777 à passer « En cours » ; EHA-765 « En cours », sa PR
-fusionnée.
+- **Le ticket suivant, demandé par le dev : CMS-784** (« À faire »), le dernier de l'épique CMS-772 (`files/plans/cms/chains-by-territory.md`) :
+  retirer de la base et du code les titres, les maillons, le rechaînage (`src/rechain/`, `pnpm rechain`) et `TitleCities`.
+  C'est une migration : relire chaque `down` et prouver sur une copie (`packages/cms/README.md`, `known-issues/cms.md`).
+  Demander une pause à l'historien avant d'écrire dans la base. Le script `rechain` du `package.json` du CMS part avec ;
+  `pnpm skills:structure` dira si une skill cite encore `pnpm rechain`.
+- **Dans `main`** : CMS-775 à CMS-779, CARTO-780 (#30), ATLAS-781 (#31, revenue sur `main` avec la #34), REPO-787 (#34, `a8f9ee2f`), les dates des
+  éléments (`d6c1f979`, `11c55598`).
+- **L'épique REPO-786, le contrôle des skills** (`files/plans/skills-quality/system.md`) : REPO-787 fait (la commande `pnpm skills:check`, le
+  crochet, le job `skills` de la CI, `_lib/places.py`). **Reste** : les étapes 4 et 5 — les 4 933 constats de `ruff` (règle `PTH`
+  coupée, sa décision) et les tests de chaque script, un ticket par skill qui a des scripts, `research-bulk-entry` d'abord ; puis le
+  test de l'objet (`tests/objet.json`), le cinquième relecteur de `/review` (cohérence d'une skill, et Copilot), les évaluations de comportement (sur son accord : payantes).
+  `ruff` n'entre au crochet et à la CI qu'une fois vert. Le crash connu de `cartographer-draw-from-plate/scripts/compose.py` (`step` lu avant
+  d'être affecté, l. 265) est pour l'étape 4 de sa skill — le dev : pas en premier.
+- **Les dates des éléments « sous l'autorité de »** (sa règle du 22/12 : un début et une fin, trouvés autant que possible) : une première passe
+  Wikidata (`research-bulk-entry/scripts/premiere_passe.py` ; P17, P361, P131, P749 avec P580 et P582, l'existence P571 et P576),
+  entrée dans la base comme date de l'élément (sa décision), puis une question de dates aux ouvrages tant qu'aucun ne date le lien.
+  Wikipédia n'est pas lue par la passe. L'historien en a été prévenu (session `europe-map-ad`).
+- **Dependabot** : 90 alertes sur `main` depuis que `.claude/skills/requirements.txt` existe (les versions du disque) ; sa PR #35 monte
+  pillow en 13. À regarder avec `/repo-version-manager` (les versions du disque d'Acer suivent ou non).
+- **Statuts Jira à régler** : EHA-765 et CARTO-769 encore « En cours », leurs PR fusionnées ; l'arbre `coder-2` existe encore (branche
+  `docs/fin-de-session-second-codeur-22-12`) — sa règle : le retirer une fois son travail fusionné.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
@@ -139,7 +142,7 @@ TypeScript 5.9, Storybook 11 ; restent three 0.187 (le regard du dev sur l'atlas
 TypeScript 7, `@types/node` 26, graphql 17 — rapport `files/versions/2026-12-09.md`. Avant : 2026-12-04 (41 proposées,
 aucune montée), 2026-11-06 (35 proposées, rapport du même nom), et le 17/11 (CMS-468) Next 16.4.6 et le kit MCP forcé en 1.32.0.
 **Dernier audit des instructions** (`/doctor prompt-audit`, une fois par semaine) : **02/12**, ses 45 corrections appliquées sur son « fais ce qu'il y a à faire, range » (rapport `files/prompt-audit-2026-12-02.md`,
-`e971d712` ; ses points laissés à son arbitrage y sont) ; refait le **09/12** (douze constats, tous des faits périmés ou des règles en conflit ; ses deux arbitrages : le CMS sans contrainte, seul seulement s'il le dit) ; refait le **17/12** (trois faits périmés corrigés) ; **le suivant est dû le 24/12** (`/doctor prompt-audit`).
+`e971d712` ; ses points laissés à son arbitrage y sont) ; refait le **09/12** (douze constats, tous des faits périmés ou des règles en conflit ; ses deux arbitrages : le CMS sans contrainte, seul seulement s'il le dit) ; refait le **17/12** (trois faits périmés corrigés) ; refait le **22/12** sur les skills des 21 et 22/12 (17 constats, ses corrections appliquées, `6f7ab606` ; restent sept points « à trancher » par lui, dont le serveur du CMS dans `research-enter-in-cms` et la cartothèque de `research-find-sources`) ; **le suivant est dû le 29/12** (`/doctor prompt-audit`).
 
 **Trois faits de structure à ne pas re-découvrir** : _flat config n'a aucune cascade_, donc la config d'un
 paquet **réimporte** la racine et ESLint résout **une** config depuis le **répertoire courant** — d'où un
