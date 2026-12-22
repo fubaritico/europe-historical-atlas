@@ -49,6 +49,7 @@ const passes = () => ({ status: 0, output: 'Valid skill: x\n' })
 const seams = {
   stdlib: (mods) => mods.filter((m) => ['json', 'sys', 'os'].includes(m)),
   validate: passes,
+  ignored: () => false,
 }
 /** Every file of the throwaway repository counts as tracked. */
 const run = (root, extra = {}) =>
@@ -380,6 +381,23 @@ describe('skills check', () => {
       } finally {
         Object.assign(process.env, saved)
       }
+    })
+
+    it('refuses a file a skill names that is on the disk but not tracked, unless .gitignore declares it local', () => {
+      const root = repo({
+        '.claude/skills/a/SKILL.md': skill(
+          'a',
+          '`references/journal.md` and `references/draft.md`'
+        ),
+        '.claude/skills/a/references/draft.md': '# forgotten\n',
+      })
+      const tracked = new Set([join(root, '.claude/skills/a/SKILL.md')])
+      const found = checkAll(root, {
+        ...seams,
+        tracked: () => tracked,
+        ignored: (_r, f) => f.endsWith('journal.md'),
+      })
+      assert.deepEqual(quoted(found), ['« references/draft.md »'])
     })
 
     it('does not read an untracked file', () => {

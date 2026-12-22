@@ -102,3 +102,6 @@ packages/cms/.rechain/
 
 # The store of the maps already baked (REPO-731, packages/atlas/bake/bakeStore.ts): rebuilt from the maps, never published
 **/.bake-store/
+# The Cartographer's drawing journal, kept on the Mac on purpose (cartographer-draw/SKILL.md: « local, never
+# committed »); scripts/skills/check.mjs accepts a skill naming it because git ignores it (REPO-787).
+**/.claude/skills/cartographer-draw/references/journal.md

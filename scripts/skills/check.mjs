@@ -330,20 +330,27 @@ export function checkShape(skill, root) {
 }
 
 /**
+ * Whether a file counts as there for the CI as well as here: under `.claude/skills/`, tracked by git or declared local
+ * by `.gitignore` (a journal kept on the Mac on purpose, absent from the CI); elsewhere, present.
+ * @typedef {(path: string) => boolean} Present
+ */
+
+/**
  * Where a path a skill names can live: the skill's own folder, the repository's root, `.claude/skills/`.
  * @param {string} path - The path as written.
  * @param {Skill} skill - The skill that names it.
  * @param {string} root - The repository's root.
- * @returns {string | undefined} The existing file it names, or undefined.
+ * @param {Present} present - Whether a candidate counts as there.
+ * @returns {string | undefined} The file it names, or undefined.
  */
-function resolveNamed(path, skill, root) {
+function resolveNamed(path, skill, root, present) {
   const candidates = [
     join(skill.dir, path),
     join(root, path),
     join(root, '.claude', 'skills', path),
     join(skill.dir, 'scripts', path),
   ]
-  return candidates.find((c) => existsSync(c))
+  return candidates.find((c) => present(c))
 }
 
 /**
@@ -352,9 +359,10 @@ function resolveNamed(path, skill, root) {
  * @param {Skill} skill - The skill.
  * @param {Skill[]} skills - Every skill, to find a file named without its folder.
  * @param {string} root - The repository's root.
+ * @param {Present} [present] - Whether a file counts as there; present on the disk by default.
  * @returns {Finding[]} The findings.
  */
-export function checkNamedFiles(skill, skills, root) {
+export function checkNamedFiles(skill, skills, root, present = existsSync) {
   /** @type {Finding[]} */
   const out = []
   for (const { file, text } of textsOf(skill, root)) {
@@ -365,10 +373,10 @@ export function checkNamedFiles(skill, skills, root) {
       named.add(m[1] ?? '')
     }
     for (const path of [...named].sort()) {
-      if (resolveNamed(path, skill, root)) continue
+      if (resolveNamed(path, skill, root, present)) continue
       const bare = basename(path)
       const kind = path.includes('references/') ? 'references' : 'scripts'
-      const owner = skills.find((s) => s !== skill && existsSync(join(s.dir, kind, bare)))
+      const owner = skills.find((s) => s !== skill && present(join(s.dir, kind, bare)))
       out.push({
         check: 'broken-reference',
         file,
@@ -829,11 +837,27 @@ function trackedFiles(root) {
 }
 
 /**
+ * Whether `.gitignore` declares a file local: such a file is named by a skill on purpose and never reaches the CI.
+ * @param {string} root - The repository's root.
+ * @param {string} path - The file, absolute.
+ * @returns {boolean} True when git ignores it. Throws when git cannot say (exit 128): never guessed.
+ */
+function ignoredByGit(root, path) {
+  const run = spawnSync('git', ['-C', root, 'check-ignore', '-q', '--', path], { encoding: 'utf8' })
+  if (run.status === 0) return true
+  if (run.status === 1) return false
+  throw new Error(
+    `git check-ignore could not say whether ${path} is ignored: ${run.stderr || run.error}`
+  )
+}
+
+/**
  * The external tools of the check, injectable by the tests.
  * @typedef {object} Seams
  * @property {(modules: string[]) => string[]} [stdlib] - Classifies Python modules as standard.
  * @property {(dir: string) => ValidatorRun} [validate] - Runs the spec validator on a skill.
  * @property {(root: string) => Set<string>} [tracked] - The files git tracks.
+ * @property {(root: string, path: string) => boolean} [ignored] - Whether `.gitignore` declares a file local.
  */
 
 /**
@@ -844,7 +868,12 @@ function trackedFiles(root) {
  */
 export function checkAll(root, seams = {}) {
   const tracked = (seams.tracked ?? trackedFiles)(root)
+  const ignored = seams.ignored ?? ignoredByGit
   const skills = readSkills(root, (f) => tracked.has(f))
+  const skillsDir = join(root, '.claude', 'skills') + sep
+  /** @type {Present} */
+  const present = (f) =>
+    f.startsWith(skillsDir) ? tracked.has(f) || ignored(root, f) : existsSync(f)
   const byName = new Map(skills.map((s) => [s.name, s]))
   const names = new Set(byName.keys())
   const pnpm = readPnpmScripts(root)
@@ -852,7 +881,7 @@ export function checkAll(root, seams = {}) {
     ...skills.flatMap((s) => checkFrontmatter(s, relative(root, join(s.dir, 'SKILL.md')))),
     ...checkSpec(skills, root, seams.validate),
     ...skills.flatMap((s) => checkShape(s, root)),
-    ...skills.flatMap((s) => checkNamedFiles(s, skills, root)),
+    ...skills.flatMap((s) => checkNamedFiles(s, skills, root, present)),
     ...skills.flatMap((s) => checkSkillCalls(s, names, root)),
     ...skills.flatMap((s) => checkPnpmScripts(s, pnpm, root)),
     ...skills.flatMap((s) => checkCitedSteps(s, byName, root)),
