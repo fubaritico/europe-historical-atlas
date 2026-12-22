@@ -15,6 +15,7 @@ export const SOURCE_CITERS = [
   { collection: 'place-periods', field: 'testimonies.source', what: 'fiche(s) de ville' },
   { collection: 'titles', field: 'lines.source', what: 'titre(s)' },
   { collection: 'hierarchy-links', field: 'lines.source', what: 'maillon(s)' },
+  { collection: 'territory-periods', field: 'lines.source', what: 'période(s) de dépendance' },
   { collection: 'period-names', field: 'lines.source', what: 'nom(s) d’époque' },
   { collection: 'events', field: 'sources', what: 'événement(s)' },
   { collection: 'siege-engines', field: 'sources', what: 'engin(s) de siège' },

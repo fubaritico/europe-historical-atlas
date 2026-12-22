@@ -22,6 +22,7 @@ import * as migration_20261211_163553_source_maps from './20261211_163553_source
 import * as migration_20261213_150000_source_meta from './20261213_150000_source_meta';
 import * as migration_20261213_160000_source_path from './20261213_160000_source_path';
 import * as migration_20261222_020458_territory_periods from './20261222_020458_territory_periods';
+import * as migration_20261222_022440_territory_periods_lines from './20261222_022440_territory_periods_lines';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261222_020458_territory_periods.up,
     down: migration_20261222_020458_territory_periods.down,
-    name: '20261222_020458_territory_periods'
+    name: '20261222_020458_territory_periods',
+  },
+  {
+    up: migration_20261222_022440_territory_periods_lines.up,
+    down: migration_20261222_022440_territory_periods_lines.down,
+    name: '20261222_022440_territory_periods_lines'
   },
 ];

@@ -84,11 +84,13 @@ export const refreshLinksOfTitle: CollectionAfterChangeHook = async ({ doc, oper
 export interface Citers {
   /**
    * The collection whose records cite it — a claim, a city's sheet naming its holder (CMS-422 step 2c), and since
-   * CMS-454 whatever names a place or a source: an event, a siege engine, another source.
+   * CMS-454 whatever names a place or a source: an event, a siege engine, another source; since CMS-775 a dependency
+   * period's source lines.
    */
   readonly collection:
     | 'titles'
     | 'hierarchy-links'
+    | 'territory-periods'
     | 'place-periods'
     | 'period-names'
     | 'events'

@@ -185,6 +185,27 @@ describe('TerritoryPeriods', () => {
       })
       expect(saved.suzerain ?? null).toBeNull()
     })
+
+    it('keeps the source lines a reading gives, and the source cited is then not deleted', async () => {
+      const chronicle = (
+        await payload.create({
+          collection: 'sources',
+          data: { title: 'Gillingham 1984', kind: 'scholarly' },
+        })
+      ).id
+      const saved = await period({
+        territory: england,
+        answersTo: 'sovereign',
+        date: { start: { year: 1154 } },
+        lines: [{ source: chronicle, where: 'p. 12', quotation: 'Henri II, roi d’Angleterre' }],
+      })
+      expect(saved.lines).toHaveLength(1)
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      await expect(payload.delete({ collection: 'sources', id: chronicle })).rejects.toThrow(
+        /période/
+      )
+      warn.mockRestore()
+    })
   })
 
   describe('managed errors', () => {

@@ -1004,6 +1004,30 @@ export interface TerritoryPeriod {
     };
   };
   /**
+   * Facultatif : la source qui dit cette période — l’ouvrage, la page, la citation.
+   */
+  lines?:
+    | {
+        /**
+         * Choisie parmi celles déjà saisies dans « Sources ».
+         */
+        source: number | Source;
+        /**
+         * Une page, une ligne, une colonne. Facultatif.
+         */
+        where?: string | null;
+        /**
+         * Les mots de la source, recopiés tels quels.
+         */
+        quotation?: string | null;
+        /**
+         * Facultatif — le nom tel que la source l’écrit, recopié tel quel : « Mathieu, comte nantais ».
+         */
+        asWritten?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * En bonus : qui tient le territoire pendant la période, quand un ouvrage le nomme. Elles ne coupent pas la période.
    */
   persons?:
@@ -1662,6 +1686,15 @@ export interface TerritoryPeriodsSelect<T extends boolean = true> {
               margin?: T;
               calendar?: T;
             };
+      };
+  lines?:
+    | T
+    | {
+        source?: T;
+        where?: T;
+        quotation?: T;
+        asWritten?: T;
+        id?: T;
       };
   persons?:
     | T

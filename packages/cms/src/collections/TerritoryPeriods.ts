@@ -1,3 +1,4 @@
+import { claimLines } from '../fields/claimLines'
 import { PERIOD_ANSWERS } from '../fields/dependencyPeriodOf'
 import { historicalDateField } from '../fields/historicalDate'
 import { FOLLOWED_NATURE, LINK_NATURES } from '../fields/linkNature'
@@ -130,6 +131,9 @@ export const TerritoryPeriods: CollectionConfig = {
       description:
         'Le début, obligatoire. La fin quand une source la donne ; sans elle, la période dure jusqu’au début de la suivante.',
     }),
+    // Optional (the dev, 2026-12-22: the sources condition nothing) — kept when a reading gives them, so a period says
+    // where it comes from (review of the second coder, REPO-783)
+    claimLines('Facultatif : la source qui dit cette période — l’ouvrage, la page, la citation.'),
     {
       name: 'persons',
       type: 'array',
