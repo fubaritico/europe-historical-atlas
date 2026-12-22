@@ -10,14 +10,16 @@
 # usage: clean_map.sh <year> [--write]
 set -e
 year=$1
-D=/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/$year/$year-dessin   # the detail lives on Acer since 2026-12-06 (the dev: only the maps in years/)
 K=${0:A:h}
+# The disk's root from .claude/skills/_lib/places.py (ATLAS_HISTORIEN points elsewhere, for a trial on a copy).
+A=$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from places import ARCHIVE; print(ARCHIVE)' $K/../../_lib)
+D=$A/workspaces/draw-from-plate/$year/$year-dessin   # the detail lives on Acer since 2026-12-06 (the dev: only the maps in years/)
 R=${K:h:h:h:h}
 Y=$R/packages/atlas/public/years
-P=/Volumes/Acer/atlas-historien/outils/py
-[ -x $P ] || { echo "DISQUE ABSENT — /Volumes/Acer"; exit 1 }
+P=$A/outils/py
+[ -x $P ] || { echo "DISQUE ABSENT — $A"; exit 1 }
 BOX=-30,15,75,75
-work=/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/$year/nettoyage-$(date +%Y-%m-%d-%H%M)
+work=$A/workspaces/draw-from-plate/$year/nettoyage-$(date +%Y-%m-%d-%H%M)
 mkdir -p $work/copie
 cp $D/polities.json $D/registry.json $D/borders.json $work/copie/
 echo "== 1. before"; $P $K/mesure.py $work/copie $BOX | head -4

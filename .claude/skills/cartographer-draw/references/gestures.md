@@ -3,6 +3,17 @@
 Read before the first click of a session, and again when a gesture does not behave as written. The dated record of
 every session is [`journal.md`](journal.md) (local, never committed).
 
+## Contents
+
+- Opening, aiming, seeing
+- The Pen's roles — read the bar before every click
+- Retracing a border ‹R›
+- Where a land border meets the coast — the junction point
+- A messy path — simplify, or erase and draw again
+- A lake a border crosses
+- Moving, deleting, giving
+- Gotchas
+
 ## Opening, aiming, seeing
 
 - **Open a map**: `http://localhost:<port>/`, then click the map in « Cartes récentes » on the start screen, or

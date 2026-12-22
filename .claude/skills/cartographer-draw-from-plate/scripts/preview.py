@@ -10,6 +10,13 @@ usage (run with /Volumes/Acer/atlas-historien/outils/py):
   --cities  [{"name", "lon", "lat", "colour"?}] — a city with "colour" is drawn in it (e.g. green inside, red outside)
 The picture is equirectangular, scaled by the cosine of the box's middle latitude, a graticule every 0.1° labelled.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import math
 import sys
@@ -18,7 +25,7 @@ import shapefile
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import box, shape
 
-GEO = '/Volumes/Acer/atlas-historien/outils/geodata/'
+GEO = f'{ARCHIVE}/outils/geodata/'
 
 
 def main(argv):

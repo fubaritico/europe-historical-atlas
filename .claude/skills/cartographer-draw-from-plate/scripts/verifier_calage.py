@@ -9,6 +9,13 @@ admin-1 (public domain) from the disk's geodata. The Portugal–Spain border has
 the coast has moved by kilometres in places (silting, polders): a gap of a few km there is the sea's, not the
 calibration's. Draws nothing on the original image file.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import os
 import sys
@@ -18,7 +25,7 @@ from PIL import Image, ImageDraw
 from shapely.geometry import shape
 from shapely.ops import unary_union
 
-NE = '/Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne_10m_admin_1.geojson'
+NE = f'{ARCHIVE}/outils/geodata/naturalearth/ne_10m_admin_1.geojson'
 DEFAULT_PLACES = ['-8.9969,37.0225,cap-saint-vincent', '3.3157,42.3195,cap-de-creus', '-5.35,36.14,gibraltar',
                   '-9.2667,42.8833,finisterre', '-0.3763,39.4699,valence', '-7.0,38.1,frontiere-guadiana']
 

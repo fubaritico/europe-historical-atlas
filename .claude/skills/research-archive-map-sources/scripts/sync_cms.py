@@ -10,6 +10,12 @@ licence, and `citation` — **the work and the page**, nothing of our disk. What
 means). A licence the script cannot read stops the run with its line (never a guess).
 """
 
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import csv
 import json
 import re
@@ -17,8 +23,8 @@ import sqlite3
 import sys
 from typing import Optional
 
-REGISTER = "/Volumes/Acer/atlas-historien/cartes/cartotheque/registre-des-cartes.tsv"
-DB = "/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db"
+REGISTER = f"{ARCHIVE}/cartes/cartotheque/registre-des-cartes.tsv"
+DB = CMS_DB
 
 
 def licence_of(text: str) -> tuple:

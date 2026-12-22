@@ -18,6 +18,13 @@ the list of the territories already researched for the year the zone's chains pa
 person a bonus — and saisie-cms-lignes.json, each operation's lines of source and remarks. The title links of REPO-764
 (liens.json) are no longer written: an old one is kept aside.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import datetime
 import glob
 import json
@@ -35,20 +42,20 @@ import releve
 import saisie_periodes
 
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
-# ATLAS_ARCHIVE: another root than the disk's (the installer's trial in TMP, 2026-12-15); the disk's by default.
-ARCHIVE_ROOT = __import__('os').environ.get('ATLAS_ARCHIVE') or '/Volumes/Acer/atlas-historien'
+# ATLAS_HISTORIEN (read in places.py): another root than the disk's (the installer's trial in TMP, 2026-12-15); the disk's by default.
+ARCHIVE_ROOT = ARCHIVE
 ARCH = pathlib.Path('%s/workspaces/find-sources/%d/%s' % (ARCHIVE_ROOT, YEAR, ZONE))
 T = ARCH / 'travail'
 WORKS = ('primary', 'scholarly', 'historian-atlas')
-# ATLAS_CMS_DB: another base, read-only too (the tests' small one); the CMS's own by default.
-db = sqlite3.connect('file:%s?mode=ro' % (__import__('os').environ.get('ATLAS_CMS_DB') or '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'), uri=True)
+# CMS_DB (read in places.py): another base, read-only too (the tests' small one); the CMS's own by default.
+db = sqlite3.connect('file:%s?mode=ro' % CMS_DB, uri=True)
 
 
 def say(message):
     """Print one dated line and append it to the research journal (copied from research_log.py)."""
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(__import__('os').environ.get('ATLAS_JOURNAL') or ('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open(__import__('os').environ.get('ATLAS_JOURNAL') or (f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 
 

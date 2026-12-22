@@ -1,6 +1,13 @@
 """Lot V: for each candidate page, the sentences carrying a year 600-1105 (indexed), read from the rendered text when it
 is downloaded, else from the local wikitext turned into plain text (for the tri only: the quotation is taken later from
 the rendered page). Cut into 8 tri lots tri-a..h.json. Usage: python3 -I sentences.py"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import hashlib
 import json
 import sys
@@ -17,7 +24,7 @@ def say(message):
     import datetime
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 
 

@@ -1,6 +1,6 @@
 ---
 name: research-find-sources
-description: Compulsory before ANY historical research, reading or check of a holder, a city, a region or a border — load it first, before opening a single page. Defines the historian's workflow: the other historian session met and the zones split, the oracle kept alive, the maps compared city by city against the base, cartotheque macro-framing (cadre.tsv), parallel research with 2–3 researchers/readers verified by source-auditor, and CMS entry.
+description: "Compulsory before ANY historical research, reading or check of a holder, a city, a region or a border — load it first, before opening a single page. Defines the historian's workflow: the other historian session met and the zones split, the oracle kept alive, the maps compared city by city against the base, cartotheque macro-framing (cadre.tsv), parallel research with 2–3 researchers/readers verified by source-auditor, and CMS entry."
 metadata:
   author: europe-map
   version: '5.0'

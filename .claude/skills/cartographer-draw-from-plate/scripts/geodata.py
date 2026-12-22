@@ -23,6 +23,13 @@ usage (run with /Volumes/Acer/atlas-historien/outils/py):
                                                            a 500 m relief, so in steps: outside Germany only
 Every command prints JSON: {"points": [[lon, lat], …], "km": length, …}.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import heapq
 import json
 import math
@@ -32,7 +39,7 @@ import shapefile
 from shapely.geometry import LineString, MultiLineString, Point, shape
 from shapely.ops import linemerge, unary_union
 
-GEO = '/Volumes/Acer/atlas-historien/outils/geodata/'
+GEO = f'{ARCHIVE}/outils/geodata/'
 NUTS = GEO + 'gisco/NUTS_RG_01M_2021_4326_LEVL_3.geojson'
 RIVERS = GEO + 'hydrorivers/HydroRIVERS_v10_eu_shp/HydroRIVERS_v10_eu.shp'
 DLM = GEO + 'bkg/dlm250_ebenen/'

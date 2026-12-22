@@ -24,6 +24,13 @@ to the decisions (`<decisions>.batch.json`), to run with `pnpm cms:batch essai`,
 `verify_batch.py`, then `chain_check.py` again. The register is written only by `garder` lines, here and now; the base
 only by `cms:batch`. Reads the base read-only, to refuse a period or a territory that is not there.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import argparse
 import csv
 import json
@@ -31,8 +38,8 @@ import os
 import sqlite3
 import sys
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
-RELUES = '/Volumes/Acer/atlas-historien/workspaces/enter-in-cms/periodes-relues.tsv'
+DB = CMS_DB
+RELUES = f'{ARCHIVE}/workspaces/enter-in-cms/periodes-relues.tsv'
 
 
 def main(argv=None):

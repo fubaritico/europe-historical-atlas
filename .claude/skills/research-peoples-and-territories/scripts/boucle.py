@@ -18,6 +18,13 @@ progress, a line a round).
   python3 -I boucle.py plan <year>
   python3 -I boucle.py progres <year>
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import csv
 import glob
 import json
@@ -26,8 +33,8 @@ import sqlite3
 import sys
 import time
 
-ROOT = '/Volumes/Acer/atlas-historien/workspaces/find-sources'
-DB = 'file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro'
+ROOT = f'{ARCHIVE}/workspaces/find-sources'
+DB = f'file:{CMS_DB}?mode=ro'
 STATUSES = ('lu', 'à lire', 'contesté')
 
 

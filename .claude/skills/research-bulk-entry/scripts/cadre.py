@@ -7,6 +7,13 @@ Reads <year>/<zone>/resultats/cadre.tsv (columns polity_qid, polity_name, region
 <year>/<zone>/travail/lots/*.json, each a dict {"lot": ..., "places": [...]}. Writes expectedMacroQid and
 expectedMacroPolity on each place — and writes NOTHING unless every place is tagged exactly once. Exit 0 = all tagged.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import csv
 import glob
 import json
@@ -100,7 +107,7 @@ def main():
         print("Usage: python3 -I cadre.py <year> <zone>", file=sys.stderr)
         sys.exit(2)
     year, zone = int(sys.argv[1]), sys.argv[2]
-    base = pathlib.Path(f"/Volumes/Acer/atlas-historien/workspaces/find-sources/{year}/{zone}")
+    base = pathlib.Path(f"{ARCHIVE}/workspaces/find-sources/{year}/{zone}")
     tsv_path = base / "resultats" / "cadre.tsv"
     if not tsv_path.exists():
         print(f"ERREUR : {tsv_path} introuvable.", file=sys.stderr)

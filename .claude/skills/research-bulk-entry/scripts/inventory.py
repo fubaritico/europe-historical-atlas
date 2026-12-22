@@ -3,12 +3,19 @@
 of the historian's still on the internal disk (files/resources/historien/, which no longer holds research since
 2026-11-23: the archive disk is the research's workspace). It deletes nothing: the list is shown to the dev, who
 grants each deletion. Usage: python3 -I inventory.py"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, REPO  # noqa: E402
+
 import datetime
 import pathlib
 import sys
 
-ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
-INTERNAL = pathlib.Path('/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/files/resources/historien')
+ARCHIVE = pathlib.Path(ARCHIVE)
+INTERNAL = pathlib.Path(f'{REPO}/files/resources/historien')
 STAYS = {'outils', 'LISEZ-MOI.md'}  # the local launchers stay on the internal disk
 
 

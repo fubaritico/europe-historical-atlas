@@ -73,6 +73,12 @@ Exit 0: every question answered, the report written. 1: questions left without a
 same. 2: the oracle does not answer.
 3: the model does not answer. The state is kept in every case; the next run resumes.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+
 import collections
 import csv
 import datetime
@@ -110,7 +116,7 @@ def say(message, who=None):
         who (str | None): the writer; ATLAS_WHO, else « historien ».
     """
     day = os.environ.get("ATLAS_DAY") or datetime.date.today().isoformat()
-    path = os.environ.get("ATLAS_JOURNAL") or "/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log" % day
+    path = os.environ.get("ATLAS_JOURNAL") or f"{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log" % day
     line = "%s  [%s]  %s" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), who or os.environ.get("ATLAS_WHO", "historien"), message)
     print(line, flush=True)
     try:

@@ -7,6 +7,13 @@ juste une accumulation de dossiers … des copies faites lors d'une action … n
 
   python3 -I inventaire_acer.py [--depth N] [--root <dir>] [--cite <dir>…]
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, REPO  # noqa: E402
+
 import argparse
 import datetime
 import os
@@ -14,8 +21,8 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path('/Volumes/Acer/atlas-historien')
-REPO = pathlib.Path('/Users/stephanecottereau/Desktop/WebstormProjects/europe-map')
+ROOT = pathlib.Path(ARCHIVE)
+REPO = pathlib.Path(REPO)
 CITE_EXT = {'.py', '.sh', '.json', '.jsonl', '.md', '.mjs', '.ts', '.tsv', '.txt', '.yaml', '.yml'}
 CITE_MAX = 2_000_000  # a file bigger than this is data (a book's text, a map), not a script or a note
 SKIP_CITE = re.compile(r'/(livres|transcripts)/[^/]+/texte|/oracle/data/|/node_modules/|/\.git/')

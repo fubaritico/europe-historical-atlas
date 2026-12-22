@@ -8,6 +8,13 @@ A plate is a candidate when its dates lie inside [year - span, year + span] (a m
 its page, its dates, its size and whether a graticule is likely (a plate from Poole, Spruner, Droysen, Shepherd, Freeman
 prints one) — and the same list as text on stdout. Nothing is chosen here: the dev chooses. Needs pillow.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import argparse
 import csv
 import html
@@ -15,8 +22,8 @@ import os
 import re
 import sys
 
-REGISTER = '/Volumes/Acer/atlas-historien/cartes/cartotheque/registre-des-cartes.tsv'
-CARTOTHEQUE = '/Volumes/Acer/atlas-historien/cartes'   # holds cartotheque/ since 2026-12-13; the register's paths are relative to it
+REGISTER = f'{ARCHIVE}/cartes/cartotheque/registre-des-cartes.tsv'
+CARTOTHEQUE = f'{ARCHIVE}/cartes'   # holds cartotheque/ since 2026-12-13; the register's paths are relative to it
 LEVELS = ('1-souverains', '2-vassaux-directs')
 WORKED = ('poole', 'spruner', 'droysen', 'shepherd', 'freeman', 'muir', 'putzger', 'dow')
 
@@ -111,7 +118,7 @@ def main() -> None:
     ap.add_argument('--public', action='store_true', help='only plates in the public domain (the ones that may be traced)')
     ap.add_argument('--title', default='', help='regular expression the title must match')
     ap.add_argument('--zone', default='', help='one zone of the register (france, iberie, …); default: all')
-    ap.add_argument('--out', default='/Volumes/Acer/atlas-historien/workspaces/draw-from-plate')
+    ap.add_argument('--out', default=f'{ARCHIVE}/workspaces/draw-from-plate')
     a = ap.parse_args()
     rows = read_candidates(a.year, a.span, a.zone, a.overlap, a.public, a.title)
     out = os.path.join(a.out, f'planches-{a.year}' + (f'-{a.zone}' if a.zone else '') + ('-' + re.sub('[^a-z]+', '', a.title.lower())[:12] if a.title else ''))

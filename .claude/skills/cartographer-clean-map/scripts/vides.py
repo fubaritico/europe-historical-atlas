@@ -1,8 +1,15 @@
 """The voids of a year's map (the dev, 2026-12-09: fill the 1100, 1200 and 1300 like the 1400): Natural Earth's land
 within the map's extent minus every polity's fill; each piece over --min km2 with its area, centre, the regions of today
 it covers and the polities on its edge. Reads only. usage: py vides.py <map folder> [--min 1000]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, REPO  # noqa: E402
+
 import sys, json, math, collections
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
 from shapely.geometry import shape, box
 from shapely.ops import unary_union
@@ -13,7 +20,7 @@ F = {k: g.buffer(0) for k, g in compose.fills(d, reg).items()}
 taken = unary_union(list(F.values())).buffer(0)
 ext = box(*taken.bounds).intersection(box(-45, 11.18, 78.75, 76.84))   # the map's bounds (the relief)
 U = [(f['properties'].get('shapeName') or f['properties'].get('name'), f['properties'].get('shapeGroup') or f['properties'].get('admin'), shape(f['geometry']).buffer(0))
-     for f in json.load(open('/Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne-admin1-units.geojson'))['features'] if f['geometry']]
+     for f in json.load(open(f'{ARCHIVE}/outils/geodata/naturalearth/ne-admin1-units.geojson'))['features'] if f['geometry']]
 land = unary_union([g for _, _, g in U if g.intersects(ext)]).intersection(ext).buffer(0)
 free = land.difference(taken).buffer(0)
 parts = [p for p in getattr(free, 'geoms', [free]) if km2(p) >= MIN]

@@ -24,6 +24,13 @@ internal notes, under its card. A town where nothing was read keeps the base's r
 travail/chasse/<lot>/etat.json), by role and by lot — calls, model time, tokens. The plan's quota is not in it: claude
 -p does not give it (/usage does). A zone of correction (bilan_base.py) reads the same; the drawn map stays optional.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import csv
 import datetime
 import glob
@@ -680,7 +687,7 @@ def main():
         print("Usage: python3 -I rapport_html.py <year> <zone>", file=sys.stderr)
         sys.exit(2)
     year, zone = int(sys.argv[1]), sys.argv[2]
-    base = pathlib.Path("%s/workspaces/find-sources/%d/%s" % (os.environ.get("ATLAS_ARCHIVE") or "/Volumes/Acer/atlas-historien", year, zone))
+    base = pathlib.Path("%s/workspaces/find-sources/%d/%s" % (ARCHIVE, year, zone))
     saisie = base / "resultats" / "saisie.json"
     if not saisie.exists():
         print("ERREUR : %s introuvable — lancer build_saisie.py d'abord." % saisie, file=sys.stderr)

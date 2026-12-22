@@ -11,6 +11,13 @@ Writes <out>/<lang>-<title>/ : page.txt, maps.md (+ the images), links.md. Says 
 The agent then reads maps.md and looks at each image, and chooses in links.md the actors, places, battles and
 « See also » to follow — one to two degrees, each page given to this script in turn.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import datetime
 import json
 import pathlib
@@ -21,7 +28,7 @@ import urllib.parse
 import urllib.request
 
 UA = {'User-Agent': 'europe-historical-atlas research (historian; contact via github.com/fubaritico)'}
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+JOURNAL = pathlib.Path((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
 
 
 def say(message):

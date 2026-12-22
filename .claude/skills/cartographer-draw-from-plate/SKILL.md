@@ -226,7 +226,7 @@ of a box). What the night taught:
 ## Licence — before anything
 
 A plate is one of the **verification layers** of a year — the whole method, base layer first: `/cartographer-draw`,
-`references/layers.md`.
+`.claude/skills/cartographer-draw/references/layers.md`.
 
 
 **Every plate is a source of the year, and goes through `/research-create-data-mention` before the first stroke**: its licence
@@ -315,6 +315,28 @@ lord is drawn after the lord.
 rebuilt from Cliopatria** (06/11, `b02ce87`), edited by him: `git status` before touching it. The night's defects, each
 with the tool it asks for: `files/plans/cartographer/general-test-night.md`, and
 `files/plans/cartographer/scenarii/s99-holes.md` from H-36 on.
+
+## Checking tools, and the France and Europe of 1400
+
+- `scripts/preview.py <w,s,e,n> <out.png>` — one picture of a zone before any click: the year's polities, the rivers,
+  the district limits, a plan's lines and the witness cities, so the plan is judged on screen first (its docstring
+  gives every option).
+- `scripts/coastaudit.py` — the coastal land no polity claims, right beside a drawn polity and the sea: a coast not
+  followed (« Coasts are never followed », above).
+- `scripts/planches_candidates.py <year>` — the plates of the register of maps that could draw a year, zone by zone, on
+  one page the dev looks at.
+- `scripts/classer_teintes.py <plate> <cone.json> <out.json> --seed=<lon,lat> --country <ISO>` — the area of one tint on a
+  calibrated plate, for a state the plate shows by a flat colour alone.
+- `scripts/cote_france.py <calage.json> <out dir>` — the coasts of France as Poole 1902, plate 56, prints them, line by
+  line, and where the ink is missing.
+- `scripts/france_propre.py <spec.json>` — a state drawn from a real map of its country, its enclaves carved out, the sea
+  shared by the nearest shore.
+- `scripts/zones_km.py <spec.json> <out dir>` — small zones in kilometres (a band along a line, a disc round a place) as
+  rings, for what a plate cannot show at its scale (the English Guyenne of 1400, the Pale of Calais).
+- `scripts/jonction_europe.py <spec.json>` — states added to the Europe plan and every border joined in one pass: the
+  preferred state keeps its line, the other adapts.
+
+Each takes `outils/py` and gives its options in its docstring.
 
 ## Tools added on the night of 2026-10-14
 

@@ -17,6 +17,13 @@ Marks: « === page 56 === » (an arabic number), « === page xiv === » (a roman
 the number printed in the leaf's head or foot is taken where the book's numbering is clear (infer_labels). A leaf whose words cannot be found in the text is said,
 and the book is refused whole: a page laid at the wrong place would be worse than none.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import gzip
 import http.client
 import json
@@ -29,8 +36,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-LIVRES = "/Volumes/Acer/atlas-historien/atlas et livres/livres"
-ESSAI = "/Volumes/Acer/atlas-historien/TMP/pages-essai"
+LIVRES = f"{ARCHIVE}/atlas et livres/livres"
+ESSAI = f"{ARCHIVE}/TMP/pages-essai"
 AGENT = {"User-Agent": "historical-atlas-research/0.1 (non-commercial)"}
 # The oracle's five forms (oracle/src/archive/pages.ts), and the two this script adds (roman, without a number).
 PAGE_MARK_RE = re.compile(

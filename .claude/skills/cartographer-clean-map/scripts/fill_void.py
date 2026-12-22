@@ -4,13 +4,20 @@ when new) and the ground read for it: today's regions (`units`, `ISO3:name` of n
 file:name), and/or the land within `km` of its places. Only FREE land is given — Natural Earth's land minus every fill of
 the map, minus what an earlier entry of the plan took — so no outline of the map moves. Run partition.py after.
 usage: py fill_void.py <map folder> <plan.json> [--write]"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, REPO  # noqa: E402
+
 import sys, json, math
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose
 from shapely.geometry import shape, Point, box
 from shapely.ops import unary_union
 mp, plan = sys.argv[1].rstrip('/'), json.load(open(sys.argv[2]))
-U = '/Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne-admin1-units.geojson'
+U = f'{ARCHIVE}/outils/geodata/naturalearth/ne-admin1-units.geojson'
 d = json.load(open(mp + '/polities.json')); R = json.load(open(mp + '/registry.json')); reg = {p['id']: p for p in R['polities']}
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
 taken = unary_union([g.buffer(0) for g in compose.fills(d, reg).values()]).buffer(0)

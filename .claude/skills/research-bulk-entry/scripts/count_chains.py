@@ -15,6 +15,12 @@ a period enters without one, the dev, 2026-12-22 — counted). The sheets inside
 are left out (another team's zone). Writes <out-dir>/chaines-<year>.json and chaines-<year>.md; prints the counts.
 Never writes the base.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
 import collections
 import json
 import os
@@ -25,7 +31,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import base_periodes  # noqa: E402
 
-DB = pathlib.Path(__file__).resolve().parents[4] / 'packages/cms/cms.db'
+DB = pathlib.Path(CMS_DB)
 
 
 def in_boxes(location, boxes):

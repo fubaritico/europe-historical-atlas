@@ -1,5 +1,12 @@
 """Lot V: quotations cut at an abbreviation (« 947 n. », « a. d. », a leading « Chr. »): recompute the full sentence from
 the rendered page with the corrected cutting (usage: python3 -I fixcut.py <lot folder> <year>), rewrite the entry files, and list the sheets to update. -> fixcut.json"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import glob, json, os, re, sqlite3, sys
 G = os.path.abspath(sys.argv[1])  # the lot folder
 YEAR = int(sys.argv[2])  # the map's year
@@ -8,12 +15,12 @@ def say(message):
     import datetime
     line = '%s  [%s]  %s' % (datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), __import__('os').environ.get('ATLAS_WHO', 'historien'), message)
     print(line, flush=True)
-    with open(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
+    with open((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())), 'a', encoding='utf-8') as out:
         out.write(line + '\n')
 say('citations coupées : je relis les fichiers de saisie de %s pour %d' % (os.path.basename(G), YEAR))
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mkv.py')).read()
 exec(src[src.index('ABBR = '):src.index('\n\n\nimport sqlite3') if '\n\n\nimport sqlite3' in src else src.index('import sqlite3')])
-db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
+db = sqlite3.connect(f'file:{CMS_DB}?mode=ro', uri=True)
 BAD = re.compile(r'(\b[a-zäöü]\.$)|(^Chr\. )')
 fixes = []
 for f in sorted(glob.glob(G + '/wave*/enter-v*.json')):

@@ -1,0 +1,11 @@
+# The third-party libraries the skills' Python scripts import (scripts/skills/check.mjs refuses one not listed here).
+# The versions are those of the research's Python on the external disk (/Volumes/Acer/atlas-historien/outils/python),
+# read on 2026-12-22; scikit-image is not there yet (cartographer-draw-from-plate/scripts/plan.py imports it).
+numpy==2.0.2
+pillow==11.3.0
+pypdf==6.21.4
+pyproj==3.6.1
+pyshp==3.1.9
+scipy==1.13.1
+shapely==2.0.7
+scikit-image==0.24.0

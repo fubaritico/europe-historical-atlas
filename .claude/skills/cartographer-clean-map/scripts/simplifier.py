@@ -11,9 +11,16 @@ usage: py simplifier.py <map> <before map> [--sea-only] [--sea-km 2] [--close-m 
 
 2026-12-09 (the dev: « plein de chiffonnage de points »): an anchor of tonight within --close-m of a neighbour on its line,
 in every ring through it, goes too — the clusters of the coasts; the line moves by less than --close-m."""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import REPO  # noqa: E402
+
 import sys, json, math, collections, re
 from shapely.validation import explain_validity
-sys.path.insert(0, '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/cartographer-draw-from-plate/scripts')
+sys.path.insert(0, f'{REPO}/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose
 import shapely
 from shapely.geometry import shape, Point

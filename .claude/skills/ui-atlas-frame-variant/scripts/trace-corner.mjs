@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const PLAYWRIGHT =
-  '/Users/stephanecottereau/Desktop/WebstormProjects/fubaritico-ds/node_modules/.pnpm/playwright-core@1.63.0/node_modules/playwright-core/index.mjs'
+  new URL('../../../../../fubaritico-ds/node_modules/.pnpm/playwright-core@1.63.0/node_modules/playwright-core/index.mjs', import.meta.url).href
 const { chromium } = await import(PLAYWRIGHT)
 
 const [, , input, sizeArg, output, comment = 'traced pixel for pixel from its rendering'] = process.argv

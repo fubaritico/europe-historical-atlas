@@ -21,6 +21,13 @@ An attempt is one JSON line:
 
 Usage: python3 -I region_gate.py <year> <zone>   — the zone as the archive names it (anatolie)
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import collections
 import json
 import pathlib
@@ -28,9 +35,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 YEAR, REGION = int(sys.argv[1]), sys.argv[2]
-NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
-ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs')
+NOTE = pathlib.Path(ARCHIVE) / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
+ATTEMPTS = pathlib.Path(f'{ARCHIVE}/workspaces/bulk-entry/registre/attempts.jsonl')
+ATLASES = pathlib.Path(f'{ARCHIVE}/atlas et livres/atlases/PDFs')
 # The channels the dev made compulsory on 2026-11-23: none is skipped, a search there may only come back empty.
 # The oracle (the index of the books already filed) joined them on 2026-11-25: « it becomes one more source ».
 CHANNELS = ('oracle', 'wikipedia-bibliography', 'jstor', 'gallica', 'bnf', 'archive-org')
@@ -83,7 +90,7 @@ if not any(r['kind'] in ('book-passage', 'atlas-on-disk') and r['result'] == 'fo
 # `index build` of 27/11, never indexed — written in /research-find-sources, never a step, so never done). Read as `index build`
 # reads it: the table `works` (folder, size, mtime) against each texte.txt of atlas et livres/livres/ and atlas et livres/atlases/transcripts/ —
 # a book absent, or changed in size or date (2 s of exFAT), is not indexed. Opened immutable: the disk is exFAT.
-ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
+ARCHIVE = pathlib.Path(ARCHIVE)
 ORACLE = ARCHIVE / 'oracle/data' / 'oracle.sqlite'
 if not ORACLE.exists():
     missing.append('ORACLE ABSENT — %s not found' % ORACLE)

@@ -23,7 +23,7 @@ for another year, ask the dev which ticket is its provenance ticket before writi
 ## What decides everything: CALQUE or RÉFÉRENCE
 
 Where each kind of map sits in the making of a year (base layer, verification layers, the cities): `/cartographer-draw`,
-`references/layers.md`.
+`.claude/skills/cartographer-draw/references/layers.md`.
 
 
 | | the dev… | the source's licence | the mention |

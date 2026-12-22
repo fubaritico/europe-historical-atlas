@@ -13,12 +13,19 @@ A duplicate is two records of the same name created since <day> (people, territo
 usage: python3 undo_duplicates.py <day YYYY-MM-DD> <out.json> [--db <a copy of the base>]
 then:  pnpm cms:batch essai <out.json>, ecrire, verify_batch.py <out.json>, and this script again (periods 0).
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import collections
 import json
 import sqlite3
 import sys
 
-DB = '/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db'
+DB = CMS_DB
 
 
 def plan(db, day):

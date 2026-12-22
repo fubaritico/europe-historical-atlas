@@ -16,6 +16,13 @@ years hold the year sought), the pages then looked through for the name; `chasse
 text itself. Some books print their table of contents where the index would be: told apart by their order (`index_kind`).
 Never writes the oracle. Raises OracleDown when the index cannot be read: the research stops (the dev, 2026-12-10).
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import bisect
 import json
 import os
@@ -25,7 +32,6 @@ import urllib.request
 
 from chasse_noms import fold, match_query
 
-ARCHIVE = "/Volumes/Acer/atlas-historien"
 ORACLE_DB = ARCHIVE + "/oracle/data/oracle.sqlite"
 CATALOGUE = ARCHIVE + "/oracle/data/catalogue.json"
 WIKIDATA_CACHE = ARCHIVE + "/oracle/data/wikidata-cache"

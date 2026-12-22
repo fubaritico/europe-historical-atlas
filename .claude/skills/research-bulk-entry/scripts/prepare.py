@@ -8,6 +8,13 @@ writes nothing but the journal. It ends on what is still to do before the first 
 
 Usage: python3 -I prepare.py <year> <zone>   — the zone as the archive names it (anatolie)
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import collections
 import datetime
 import json
@@ -17,11 +24,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 YEAR, REGION = int(sys.argv[1]), sys.argv[2]
 ZONE = REGION  # one key since 2026-11-23: the zone as the archive names it (anatolie)
-ARCHIVE = pathlib.Path('/Volumes/Acer/atlas-historien')
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
-NOTE = pathlib.Path('/Volumes/Acer/atlas-historien') / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
-ATTEMPTS = pathlib.Path('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/registre/attempts.jsonl')
-ATLASES = pathlib.Path('/Volumes/Acer/atlas-historien/atlas et livres/atlases/PDFs')
+ARCHIVE = pathlib.Path(ARCHIVE)
+JOURNAL = pathlib.Path((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+NOTE = pathlib.Path(ARCHIVE) / 'workspaces/find-sources' / str(YEAR) / REGION / 'resultats/note-de-region.md'  # the zone's note, on the archive
+ATTEMPTS = pathlib.Path(f'{ARCHIVE}/workspaces/bulk-entry/registre/attempts.jsonl')
+ATLASES = pathlib.Path(f'{ARCHIVE}/atlas et livres/atlases/PDFs')
 ORDER = ("ses axes de recherche", "le contexte des dix années d'avant", "les noms et les hypothèses", "Wikipédia — amorce seulement, et les ouvrages que ses pages citent",
          "les PDF du disque", "archive.org", "Gallica", "la BnF (son Chrome, connexion vérifiée)",
          "JSTOR (son Chrome, connexion vérifiée)", "dans chaque livre : l'index, le passage, les notes et la bibliographie — un à deux degrés",

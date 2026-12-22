@@ -2,6 +2,13 @@
 matches the sentence the agent chose (exact when the tri read the rendered text, else the closest by difflib, kept only
 at ratio >= 0.85 and when it carries the attested year). Writes enter-va..vh.json (8 entry lots), pending.json (yes
 without a rendered page yet) and weak.json (no close match). Usage: python3 -I mkv.py"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import difflib
 import json
 import os
@@ -34,7 +41,7 @@ def split(p):
 
 
 import sqlite3
-have = {q for (q,) in sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True).execute('select wikidata from places where wikidata is not null')}
+have = {q for (q,) in sqlite3.connect(f'file:{CMS_DB}?mode=ro', uri=True).execute('select wikidata from places where wikidata is not null')}
 meta = json.load(open(G + '/meta.json'))
 cand = {c['q']: c for c in json.load(open(G + '/cand.json'))}
 tri, verd = {}, {}

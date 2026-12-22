@@ -8,6 +8,13 @@ The holder of a sheet is carried by: nothing (`sans détenteur`); a holder with 
 copied from the polity drawn under the city); lines of an encyclopaedia only (`Wikipédia seule`); a line of a work
 (`un ouvrage cité` — to re-read in its text: the old ones came through agents' reports). `--list` names the places.
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE, CMS_DB  # noqa: E402
+
 import collections
 import datetime
 import json
@@ -16,7 +23,7 @@ import sqlite3
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
-JOURNAL = pathlib.Path(('/Volumes/Acer/atlas-historien/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
+JOURNAL = pathlib.Path((f'{ARCHIVE}/workspaces/bulk-entry/research-log/%s.log' % (__import__('os').environ.get('ATLAS_DAY') or __import__('datetime').date.today().isoformat())))
 WORKS = ('primary', 'scholarly', 'historian-atlas')
 
 
@@ -33,7 +40,7 @@ if len(args) != 5:
     sys.exit(__doc__)
 YEAR = int(args[0])
 WEST, SOUTH, EAST, NORTH = (float(a) for a in args[1:])
-db = sqlite3.connect('file:%s?mode=ro' % (ROOT / 'packages/cms/cms.db'), uri=True)
+db = sqlite3.connect('file:%s?mode=ro' % CMS_DB, uri=True)
 names = {}
 try:
     for parent, name in db.execute("select id, name from places"):

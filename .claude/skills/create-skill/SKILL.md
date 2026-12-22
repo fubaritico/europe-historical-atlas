@@ -85,7 +85,7 @@ Check against the specification:
 
 | Field | Purpose |
 |-------|---------|
-| `disable-model-invocation` | `true` = only user can invoke via `/name` |
+| `disable-model-invocation` | `true` = only user can invoke via `/<name>` |
 | `user-invocable` | `false` = only Claude auto-invokes, hidden from `/` menu |
 | `paths` | Glob patterns limiting when skill auto-activates |
 | `argument-hint` | Hint for CLI autocomplete (e.g. `[component-name]`) |
@@ -113,7 +113,7 @@ there before relying on one (`rules/claude-config.md`).
 3. **Include a Gotchas section** — environment-specific corrections the agent would get wrong
 4. **Use validation loops** — do work, validate, fix, repeat
 5. **Keep it under 500 lines** — move detailed reference to `references/` directory
-6. **Link reference files conditionally** — "Read `references/api.md` if the API returns an error"
+6. **Link reference files conditionally** — "Read `references/<topic>.md` if the API returns an error"
 
 ### Progressive Disclosure
 

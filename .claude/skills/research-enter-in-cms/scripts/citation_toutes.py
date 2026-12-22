@@ -5,11 +5,17 @@ Wikipedia or Wikidata, its title and its publisher. Updates by id only, the fiel
 usage: outils/py citation_toutes.py <batch.json>     then cms:batch essai / ecrire, verify_batch.py
 """
 
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import json
 import sqlite3
 import sys
 
-DB = "/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db"
+DB = CMS_DB
 
 
 def citation(title, author, publisher, year):

@@ -5,6 +5,13 @@ the year (it differs from the one this script wrote last) is never touched: `--k
 
 usage: py colours.py <year> <year before> [--keep <id,…>] [--write]
 """
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import ARCHIVE  # noqa: E402
+
 import json
 import os
 import sys
@@ -45,7 +52,7 @@ def main(argv):
     print(f'[colours] {year} from {before}: {changed} colours carried, {len(keep)} kept as the dev set them')
     if write:
         out = json.dumps(doc, indent=2, ensure_ascii=False) + ('\n' if src.endswith('\n') else '')
-        paths = [path] + [d for d in [f'/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'] if os.path.exists(d)]
+        paths = [path] + [d for d in [f'{ARCHIVE}/workspaces/draw-from-plate/{year}/{year}-dessin/registry.json'] if os.path.exists(d)]
         for target in paths:
             open(target, 'w', encoding='utf-8').write(out)
         print('written', ', '.join(paths), '— then bake:year', year)

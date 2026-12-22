@@ -4,6 +4,13 @@ entry file carries from the region's note, with a 'holder' line whose source is 
 historian-atlas) and whose quotation is the file's. A holder the file does not carry, or one that stands on an
 encyclopaedia, is refused (the dev, 2026-11-23). What is checked is that the base holds what was read — never an
 agreement with the map. Usage: python3 -I verifyv.py <wave folder> <year>"""
+
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
+from places import CMS_DB  # noqa: E402
+
 import glob
 import json
 import sqlite3
@@ -11,7 +18,7 @@ import sys
 
 D = sys.argv[1]
 YEAR = int(sys.argv[2])
-db = sqlite3.connect('file:/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/packages/cms/cms.db?mode=ro', uri=True)
+db = sqlite3.connect(f'file:{CMS_DB}?mode=ro', uri=True)
 BOOKS = ('primary', 'scholarly', 'historian-atlas')
 ok, bad, missing, bad_list = 0, 0, 0, []
 for f in sorted(glob.glob(D + '/enter-v*.json')):

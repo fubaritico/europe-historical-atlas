@@ -2,7 +2,7 @@
 name: create-icon
 description: Make a flat glyph of the Cartographer's interface — a gear, a bin, an arrow on a button — as an 18 × 18 `.svg` file in `ui/icons/`, drawn on a pixel grid and turned into the file by a script, then registered and proved. Use whenever the dev asks for an icon, a glyph, a pictogram or « une icône » for a button of the Cartographer (« un engrenage », « une icône 18×18 », « fais-moi l'icône de… »). Not for the atlas's 3D event icons (`/make-event-icon`) nor the map's cursors.
 when_to_use: « fais une icône », « une icône qui tienne sur 18×18 », « à côté de la poubelle », « un SVG », a new button with no glyph yet, a glyph to retouch.
-argument-hint: [icon-name]
+argument-hint: "[icon-name]"
 allowed-tools: Read Write Edit Bash(python3:*) Bash(pnpm:*)
 metadata:
   author: europe-map
