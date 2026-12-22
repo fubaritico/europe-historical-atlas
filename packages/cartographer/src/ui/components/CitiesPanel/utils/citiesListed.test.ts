@@ -25,6 +25,7 @@ function city(name: string): CityMark {
     },
     holder: EMPIRE,
     chain: null,
+    person: null,
     holderSources: [],
   }
 }

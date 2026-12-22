@@ -39,6 +39,7 @@ function cityAt(store: CartographerStoreHook, id: string, at: Point): CityMark {
     date: in1100,
     holder: null,
     chain: null,
+    person: null,
     holderSources: [],
   }
 }

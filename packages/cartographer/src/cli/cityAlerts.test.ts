@@ -94,6 +94,7 @@ function city(
     date: inYear(1100),
     holder: null,
     chain,
+    person: null,
     holderSources: [],
   }
 }
@@ -369,7 +370,7 @@ describe('formatCityAlerts', () => {
       expect(text.split('\n').slice(0, 4)).toEqual([
         'Carte 1100 : 3 ville(s) en alerte sur 4.',
         '  1 misplaced — jaune — le pays dessiné sous elle n’est pas dans sa chaîne',
-        '  1 toDeclare — rouge — le titre vérifié n’est pas dessiné sur la carte',
+        '  1 toDeclare — rouge — le territoire vérifié n’est pas dessiné sur la carte',
         '  1 notEntered — rouge — aucun détenteur saisi dans le CMS',
       ])
     })
@@ -394,7 +395,9 @@ describe('formatCityAlerts', () => {
 
     it('says a city whose sheet names no title', () => {
       expect(text).toContain('Auxerre — fiche 4 — notEntered')
-      expect(text).toContain('  chaîne : aucune (la fiche ne nomme pas de titre)')
+      expect(text).toContain(
+        '  chaîne : aucune (la fiche n’est sous l’autorité d’aucun territoire)'
+      )
     })
   })
 
@@ -439,7 +442,9 @@ describe('formatCityAlerts', () => {
     )
     const alone = formatCityAlerts(cityAlertReport(map(), [looping], null), '1100')
 
-    expect(alone).toContain('  chaîne 1, arrêtée sur une boucle de maillons : Évêque (Q300)')
+    expect(alone).toContain(
+      '  chaîne 1, arrêtée sur une boucle d’éléments « sous l’autorité de » : Évêque (Q300)'
+    )
   })
 
   // L3: N/A — nothing to refuse: the text is made of a report already computed.
@@ -462,7 +467,9 @@ describe('formatCityAlerts', () => {
       const alone = formatCityAlerts(cityAlertReport(map(), [outside], null), '1100')
 
       expect(alone).toContain('  sous elle : aucun pays (terre que personne ne revendique)')
-      expect(alone).toContain('  chaîne 1, arrêtée faute de maillon : Comte de Nantes (CMS ID 16)')
+      expect(alone).toContain(
+        '  chaîne 1, arrêtée faute d’élément « sous l’autorité de » : Comte de Nantes (CMS ID 16)'
+      )
     })
 
     it('says only the head when no city is on alert', () => {

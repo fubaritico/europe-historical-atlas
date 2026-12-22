@@ -51,6 +51,7 @@ const PARIS: CityMark = {
   date: in1100,
   holder: null,
   chain: null,
+  person: null,
   holderSources: [],
 }
 const METZ: CityMark = {
@@ -61,6 +62,7 @@ const METZ: CityMark = {
   date: in1100,
   holder: EMPIRE,
   chain: null,
+  person: null,
   holderSources: [{ title: 'Duby, Atlas historique', where: 'p. 46', holder: EMPIRE }],
 }
 const LATER: CityMark = {

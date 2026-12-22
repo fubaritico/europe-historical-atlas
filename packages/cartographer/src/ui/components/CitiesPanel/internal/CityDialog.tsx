@@ -48,6 +48,7 @@ export function CityDialog({
                 at={[openedCity.lon, openedCity.lat]}
                 verdict={openedVerdict}
                 sources={openedCity.holderSources}
+                person={openedCity.person}
               />
             </Card.Body>
             <Card.Footer align="end">

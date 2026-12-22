@@ -25,6 +25,7 @@ function year(kinds: readonly CityVerdictKind[]): {
     },
     holder: null,
     chain: null,
+    person: null,
     holderSources: [],
   }))
   const verdicts = new Map(

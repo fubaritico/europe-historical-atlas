@@ -111,6 +111,7 @@ describe('cityLoad', () => {
         date: SARKEL.date,
         holder: null,
         chain: null,
+        person: null,
         holderSources: [],
       })
     })
@@ -124,6 +125,13 @@ describe('cityLoad', () => {
         { language: 'en', form: 'White Tower' },
       ]
       expect(toLoadedCity({ ...SARKEL, periodName }).name).toBe('Bela Vezha')
+    })
+
+    // CARTO-780: « Tenue par », a bonus, by its name
+    it('keeps the person holding it by name, a bonus beside the chain', () => {
+      expect(toLoadedCity({ ...SARKEL, person: { name: 'Joseph', wikidata: null } }).person).toBe(
+        'Joseph'
+      )
     })
 
     it('keeps the holder and only the lines saying who held it, two sources disagreeing kept both', () => {

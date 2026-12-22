@@ -44,19 +44,19 @@ describe('verdictText', () => {
 
   describe('variants', () => {
     // The dev, 2026-11-16: « … doit dépendre de Henri IV — Saint-Empire (Holy Roman Empire), 1100. Pas … »
-    it('names the title checked with the map’s name for it, for a chain not followed on the map', () => {
+    it('names the territory checked with the map’s name for it, for a chain not followed on the map', () => {
       expect(
         verdictText(
           verdict({
             kind: 'misplaced',
             chain: CHAIN,
-            expected: 'Henri IV — Saint-Empire, 1100',
+            expected: 'Saint-Empire romain germanique',
             expectedOnMap: 'Holy Roman Empire',
           })
         )
       ).toEqual({
         key: 'misplacedLevel',
-        polity: 'Henri IV — Saint-Empire (Holy Roman Empire), 1100',
+        polity: 'Saint-Empire romain germanique (Holy Roman Empire)',
       })
     })
 

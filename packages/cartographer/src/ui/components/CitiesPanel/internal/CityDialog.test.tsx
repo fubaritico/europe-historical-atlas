@@ -22,6 +22,7 @@ const METZ: CityMark = {
   },
   holder: EMPIRE,
   chain: null,
+  person: null,
   holderSources: [{ title: 'Duby, Atlas historique', where: 'p. 46', holder: EMPIRE }],
 }
 const AGREES: CityVerdict = {
@@ -147,13 +148,13 @@ describe('CityDialog', () => {
       expect(screen.getByRole('region', { name: 'Metz' }).textContent).not.toContain('To check')
     })
 
-    it('writes the hierarchical chain one title per line, the last « sovereign »', () => {
+    it('writes the chain one territory per line, the last « sovereign »', () => {
       const chain = [
         {
           territories: [
-            { name: 'Baudouin III — comté de Hainaut', wikidata: 'Q1', territory: 9022, via: null },
-            { name: 'Henri IV — royaume de Germanie', wikidata: 'Q2', territory: 9023, via: null },
-            { name: 'Henri IV — Saint-Empire', wikidata: 'Q12548', territory: 9024, via: null },
+            { name: 'comté de Hainaut', wikidata: 'Q1', territory: 9022, via: null },
+            { name: 'royaume de Germanie', wikidata: 'Q2', territory: 9023, via: '7' },
+            { name: 'Saint-Empire', wikidata: 'Q12548', territory: 9024, via: '8' },
           ],
           end: 'sovereign' as const,
         },
@@ -166,19 +167,14 @@ describe('CityDialog', () => {
         />
       )
       expect(cityDetailText(screen.getByRole('region', { name: 'Metz' }))).toContain(
-        'Hierarchical chain: Baudouin III — comté de Hainaut; → Henri IV — royaume de Germanie; ' +
-          '→ Henri IV — Saint-Empire · sovereign'
+        'Chain of territories: comté de Hainaut; → royaume de Germanie; → Saint-Empire · sovereign'
       )
-      // The dev, 2026-11-16: each person's name in italics
-      expect(
-        [...document.querySelectorAll('.city-detail__person')].map((name) => name.textContent)
-      ).toEqual(['Baudouin III', 'Henri IV', 'Henri IV'])
     })
 
     // The dev, 2026-11-17: Carcassonne's four readings read as one list — each reading whole, numbered
     it("writes each of Carcassonne's readings whole from its holder, numbered", () => {
       const viscount = {
-        name: 'Bernard Aton IV — Viscounty of Carcassonne, 1100',
+        name: 'Viscounty of Carcassonne',
         wikidata: 'Q1',
         territory: 9116,
         via: null,
@@ -189,7 +185,7 @@ describe('CityDialog', () => {
           territories: [
             viscount,
             {
-              name: 'Raymond IV — comté de Toulouse, 1100',
+              name: 'comté de Toulouse',
               wikidata: 'Q2',
               territory: 9025,
               via: null,
@@ -206,36 +202,23 @@ describe('CityDialog', () => {
         />
       )
       expect(cityDetailText(screen.getByRole('region', { name: 'Metz' }))).toContain(
-        'Hierarchical chain — 2 readings according to the sources: ' +
-          'Reading 1; Bernard Aton IV — Viscounty of Carcassonne · sovereign; ' +
-          'Reading 2; Bernard Aton IV — Viscounty of Carcassonne; → Raymond IV — comté de Toulouse · sovereign'
+        'Chain of territories — 2 readings according to the sources: ' +
+          'Reading 1; Viscounty of Carcassonne · sovereign; ' +
+          'Reading 2; Viscounty of Carcassonne; → comté de Toulouse · sovereign'
       )
     })
 
-    it("leaves out a title's lone year, the map's own, and keeps a span of years", () => {
-      const chain = [
-        {
-          territories: [
-            {
-              name: 'Godefroy — Basse-Lotharingie, 1087–1100',
-              wikidata: 'Q1',
-              territory: 9026,
-              via: null,
-            },
-            { name: 'Henri IV — Saint-Empire, 1100', wikidata: 'Q2', territory: 9027, via: null },
-          ],
-          end: 'sovereign' as const,
-        },
-      ]
+    // CARTO-780: the person is a bonus of the sheet, said apart from the chain
+    it('says the person holding the city as a bonus, and nothing when the sheet names none', () => {
       renderInEnglish(
         <CityDialog
-          openedCity={{ ...METZ, chain }}
-          openedVerdict={{ ...AGREES, chain }}
+          openedCity={{ ...METZ, person: 'Poppo de Metz' }}
+          openedVerdict={AGREES}
           onClose={vi.fn()}
         />
       )
       expect(cityDetailText(screen.getByRole('region', { name: 'Metz' }))).toContain(
-        'Hierarchical chain: Godefroy — Basse-Lotharingie, 1087–1100; → Henri IV — Saint-Empire · sovereign'
+        'Held by (a bonus): Poppo de Metz'
       )
     })
 
@@ -304,9 +287,9 @@ describe('CityDialog', () => {
       const region = screen.getByRole('region', { name: 'Metz' })
       expect(region.querySelectorAll('.city-detail__reading')).toHaveLength(2)
       expect(cityDetailText(region)).toContain(
-        'Hierarchical chain — 2 readings according to the sources: ' +
+        'Chain of territories — 2 readings according to the sources: ' +
           'Reading 1; Comté de Hainaut; → Royaume de Germanie · beyond, we do not know; ' +
-          'Reading 2; Comté de Hainaut; → Royaume de France · the links contradict one another'
+          'Reading 2; Comté de Hainaut; → Royaume de France · the elements “under the authority of” contradict one another'
       )
     })
 

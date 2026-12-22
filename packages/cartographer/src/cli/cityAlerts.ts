@@ -80,8 +80,9 @@ export interface AlertedCity {
 /** Why each verdict puts its city on alert, in French. */
 const SAID: Readonly<Record<AlertKind, string>> = {
   misplaced: 'le pays dessiné sous elle n’est pas dans sa chaîne',
-  incomplete: 'sa chaîne s’arrête faute de maillon, le pays dessiné sous elle n’y est pas',
-  toDeclare: 'le titre vérifié n’est pas dessiné sur la carte',
+  incomplete:
+    'sa chaîne s’arrête faute d’élément « sous l’autorité de », le pays dessiné sous elle n’y est pas',
+  toDeclare: 'le territoire vérifié n’est pas dessiné sur la carte',
   cannotCompare: 'rien à comparer : ni identifiant Wikidata ni CMS ID',
   notEntered: 'aucun détenteur saisi dans le CMS',
 }
@@ -155,8 +156,8 @@ function idText(ids: { wikidata: string | null; territory?: number }): string {
 /** How a reading ends, in French. */
 const ENDS: Readonly<Record<ChainEnd, string>> = {
   sovereign: 'jusqu’au souverain',
-  unknown: 'arrêtée faute de maillon',
-  loop: 'arrêtée sur une boucle de maillons',
+  unknown: 'arrêtée faute d’élément « sous l’autorité de »',
+  loop: 'arrêtée sur une boucle d’éléments « sous l’autorité de »',
 }
 
 /** The command's own usage, said with each refusal. */
@@ -353,7 +354,7 @@ function formatCity({ city, verdict, kind }: AlertedCity): string {
     lines.push(`  niveau vérifié : ${verdict.expected} — sur la carte : ${drawn}`)
   }
   if (verdict.chain === null) {
-    lines.push('  chaîne : aucune (la fiche ne nomme pas de titre)')
+    lines.push('  chaîne : aucune (la fiche n’est sous l’autorité d’aucun territoire)')
     if (verdict.bySources !== null) {
       lines.push(
         `  détenteur saisi en texte : ${verdict.bySources.name} (${idText(verdict.bySources)})`

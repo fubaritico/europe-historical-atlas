@@ -3323,6 +3323,7 @@ describe('the cities shown', () => {
     },
     holder: null,
     chain: null,
+    person: null,
     holderSources: [],
   } as const
 

@@ -30,8 +30,10 @@ export interface LoadedCity {
   readonly date: ContentCity['date']
   /** The polity holding it by the sources, or `null` while nobody has entered it. */
   readonly holder: ContentCity['holder']
-  /** Its hierarchical chain at its sheet's year, or `null` while its sheet names no title (CARTO-435). */
+  /** Its hierarchical chain at its sheet's year, or `null` while its sheet is under no territory (CARTO-435). */
   readonly chain: ContentCity['chain']
+  /** The person holding it, by name — a bonus (CARTO-780) —, or `null`. */
+  readonly person: string | null
   /** The sources that say who held it. */
   readonly holderSources: readonly {
     readonly title: string
@@ -89,6 +91,7 @@ export function toLoadedCity(city: ContentCity): LoadedCity {
     date: city.date,
     holder: city.holder,
     chain: city.chain,
+    person: city.person?.name ?? null,
     holderSources: city.testimonies.flatMap((testimony) =>
       testimony.subject === 'holder'
         ? [{ title: testimony.source.title, where: testimony.where, holder: testimony.holder }]

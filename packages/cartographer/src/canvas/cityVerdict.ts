@@ -71,17 +71,17 @@ export interface CityVerdict {
   readonly bySources: CityHolder | null
   /** Whether they agree, and if not, why. */
   readonly kind: CityVerdictKind
-  /** The city's hierarchical chain it was judged by, or `null` when its sheet names no title (CARTO-435). */
+  /** The city's chain of territories it was judged by, or `null` when its sheet is under no territory (CARTO-435, CARTO-780). */
   readonly chain: readonly ContentChainReading[] | null
   /**
-   * The title of its chain the polity under it must be, or lie under — the level below the sovereign, or the
-   * sovereign itself when that level is the holder (the dev, 2026-11-16) — by its name; `null` when the chain
-   * reaches no sovereign.
+   * The territory of its chain the polity under it must be, or lie under — the level below the sovereign, or the
+   * sovereign itself when that level is the city's own territory (the dev, 2026-11-16) — by its name; `null` when the
+   * chain reaches no sovereign.
    */
   readonly expected: string | null
   /**
-   * The name the map gives the polity carrying that title — « Kingdom of Germany » for « Henri IV — royaume de
-   * Germanie, 1100 » (the dev, 2026-11-16) —; `null` when the map draws none, or no title is checked.
+   * The name the map gives the polity of that territory — « Kingdom of Germany » for « royaume de Germanie » (the dev,
+   * 2026-11-16) —; `null` when the map draws none, or no territory is checked.
    */
   readonly expectedOnMap: string | null
 }

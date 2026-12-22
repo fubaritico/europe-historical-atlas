@@ -27,6 +27,7 @@ const LYON: CityMark = {
   date: { kind: 'instant', at: moment(1100) },
   holder: null,
   chain: null,
+  person: null,
   holderSources: [],
 }
 const ZADAR: CityMark = {
@@ -37,6 +38,7 @@ const ZADAR: CityMark = {
   date: { kind: 'interval', from: moment(1099), to: moment(1105) },
   holder: null,
   chain: null,
+  person: null,
   holderSources: [],
 }
 /**
@@ -58,6 +60,7 @@ const PARIS_1200: CityMark = {
   date: { kind: 'instant', at: moment(1200) },
   holder: null,
   chain: null,
+  person: null,
   holderSources: [],
 }
 
