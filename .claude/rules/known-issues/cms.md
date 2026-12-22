@@ -230,3 +230,9 @@ false` et `user: req.user` sur ces lectures. **Sévérité : à savoir.**
   the work Longnon, _Atlas historique_ (texte), twice (sources 48 and 8170) — the historian's. **Since 2026-12-15** a
   relative `meta.path` (in the data, a `match` or a `where`, by equality) is refused at the file's reading
   (`batch/sourceAddress.ts`): the base keeps absolute paths and links only. **Severity: à savoir.**
+
+- **A chain's step whose territory has no kind is written without one, and its rank is not checked — silently**
+  (2026-12-22, CMS-779, review QUAL-002; `export/toContentChain.chainRegister`): inherited from the titles' export, kept as
+  it was. The Cartographer's rank check skips such a step and no line says so. **Remedy**, the dev's call: a warning
+  through the export's `warn` naming the territory, or a refusal once the base has no territory without a kind (count them
+  first). **Severity: à savoir.**

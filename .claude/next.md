@@ -8,11 +8,12 @@
 
 **▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
 
-**▶ LE SECOND CODEUR (europe-map-cd, arbre `.claude/worktrees/coder-2`), 22/12** — REPO-782 (PR #22) et REPO-783 (PR #24)
-fusionnés. **Reste à REPO-783** : prouver `saisie-cms.json` sur une copie de la base migrée. Les mots du dev partout :
-« l'élément "sous l'autorité de" » et « la liste des territoires déjà recherchés pour l'année » (sans autre nom). Le disque
-Acer s'est démonté pendant la séance : `controle_cadre.test.py` et `plan_geo.test.py` (shapely) n'ont pas tourné la
-dernière fois. Supprimer l'arbre `coder-2` (sa règle).
+**▶ LE SECOND CODEUR (europe-map-cd), 22/12 à 15 h** — REPO-782, REPO-783, CMS-779 (PR #29) et ATLAS-781 (PR #31)
+dans `main`, tickets « Fait » ; REPO-783 prouvé sur une copie de la base migrée. L'arbre `coder-2` est supprimé (sa
+règle). **La base n'a plus aucun élément « sous l'autorité de » ni aucune fiche sous un territoire** (le nettoyage de a9,
+l'ordre du dev) : chaque élément est recherché territoire par territoire (REPO-782, REPO-783), les titres ne sont que des
+pistes ; l'export commité n'a donc encore aucune chaîne. Le dev veut que la session suivante commence la vraie
+recherche, en historien. `controle_cadre.test.py` et `plan_geo.test.py` (shapely) ne tournent pas sous le `python3` du Mac.
 
 **▶ LE CODEUR, 22/12 à 12 h 25 — l'épique CMS-772 « Les chaînes par territoires »** (le plan :
 `files/plans/cms/chains-by-territory.md`). **Dans `main`** : REPO-773, CORE-774, CMS-775 (PR #21), CMS-776 (PR #25, qui
@@ -82,7 +83,8 @@ donnée du CMS ; je lui demande une pause avant une migration ou une relance du 
 
 **Le CMS** : les migrations (`packages/cms/README.md`) ; **relire chaque `down` généré** (il a reconstruit une table pour
 une simple colonne le 15/11) ; jamais de DROP TABLE, sauf une table enfant de traductions que rien ne référence (`known-issues/cms.md`) ; prouver sur une copie (`sqlite3 ".backup"`, `DATABASE_URL=file:…`).
-Le format de l'export : **version 10** pour `atlas.json`, **version 13** pour les fichiers par année (CMS-676).
+Le format de l'export : **version 11** pour `atlas.json`, **version 14** pour les fichiers par année, `elements.json` à la
+place de `links.json` (CMS-779).
 
 **Sa règle, la nuit du 12/11 : la liberté de manipulation** (mémoire `freedom-of-handling`) — un geste n'est jamais bloqué
 par une règle qu'il n'a pas demandée ; **l'outil choisi reste choisi**. Quand un geste échoue : le refaire dans mon
