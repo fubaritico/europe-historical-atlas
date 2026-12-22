@@ -11,7 +11,7 @@ import type { BatchCollection, BatchWhere, CreateOp } from './batchFile'
  * | places, people, territories | `wikidata` |
  * | place-periods | `place` and the year the date starts |
  * | events | `title`, in the operation's language, and the year the date starts |
- * | territory-periods | `territory`, `answersTo`, `suzerain` when it names one, `nature` and the year the date starts |
+ * | authority-elements | `territory`, `answersTo`, `suzerain` when it names one, `nature` and the year the date starts |
  * | the others | nothing — created as they are, unless the operation gives `match` |
  *
  * A key the data does not carry (a source with no address) looks for nothing: the record is created.
@@ -60,12 +60,12 @@ function sourceKey(data: Readonly<Record<string, unknown>>): BatchWhere | null {
 }
 
 /**
- * A dependency period's key (CMS-775): its territory, what is above it, its nature and its start year — two readings of
+ * An “under the authority of” element's key (CMS-775): its territory, what is above it, its nature and its start year — two readings of
  * one start differ by their suzerain, so both are kept.
- * @param data - the period's data
+ * @param data - the element's data
  * @returns the filter, or `null`
  */
-function periodKey(data: Readonly<Record<string, unknown>>): BatchWhere | null {
+function elementKey(data: Readonly<Record<string, unknown>>): BatchWhere | null {
   const year = startYear(data.date)
   const { territory, answersTo, suzerain, nature } = data
   if (typeof territory !== 'number' || year === null) return null
@@ -101,7 +101,7 @@ const KEYS: Partial<
     if (typeof data.place !== 'number' || year === null) return null
     return { and: [{ place: { equals: data.place } }, { 'date.start.year': { equals: year } }] }
   },
-  'territory-periods': periodKey,
+  'authority-elements': elementKey,
   events: (data) => {
     // Trimmed, as the collection stores it (`trimmedText`): searched as written, a title with a space after it
     // would never be found again and be entered at each run

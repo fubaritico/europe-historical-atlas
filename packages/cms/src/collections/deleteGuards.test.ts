@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { AuthorityElements } from './AuthorityElements'
 import { CMS_COLLECTIONS } from './cmsCollections'
 import { HierarchyLinks } from './HierarchyLinks'
 import { PeriodNames } from './PeriodNames'
@@ -8,7 +9,6 @@ import { PLACE_CITERS, Places } from './Places'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 import { schemaCiters } from './schemaCiters'
 import { SOURCE_CITERS, Sources } from './Sources'
-import { TerritoryPeriods } from './TerritoryPeriods'
 import { Titles } from './Titles'
 
 /** Every collection of the CMS: what may point at a place or a source. */
@@ -69,7 +69,7 @@ describe('what a deletion is refused for', () => {
         PeriodNames,
         PlacePeriods,
         HierarchyLinks,
-        TerritoryPeriods,
+        AuthorityElements,
       ])
         expect(collection.hooks?.beforeChange?.[0]).toBe(refuseRestoringOverBin)
     })

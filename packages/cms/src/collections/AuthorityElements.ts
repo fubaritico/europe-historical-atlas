@@ -1,19 +1,19 @@
+import { coveredAt, startYear, territoriesAtStart } from '../authorityElements/coverage'
+import { ELEMENT_ANSWERS } from '../fields/authorityElementOf'
 import { claimLines } from '../fields/claimLines'
-import { PERIOD_ANSWERS } from '../fields/dependencyPeriodOf'
 import { historicalDateField } from '../fields/historicalDate'
 import { FOLLOWED_NATURE, LINK_NATURES } from '../fields/linkNature'
 import { relationId } from '../fields/relationId'
-import { coveredAt, startYear, territoriesAtStart } from '../periods/coverage'
 
-import { refusePeriodLoop, writePeriodLabel } from './periodHooks'
+import { refuseElementLoop, writeElementLabel } from './authorityElementHooks'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
 
-import type { PeriodAnswer } from '../fields/dependencyPeriodOf'
+import type { ElementAnswer } from '../fields/authorityElementOf'
 import type { LinkNature } from '../fields/linkNature'
 import type { CollectionConfig, Validate } from 'payload'
 
 /** The form's label of each answer. */
-const ANSWER_LABELS: Record<PeriodAnswer, string> = {
+const ANSWER_LABELS: Record<ElementAnswer, string> = {
   suzerain: 'Un territoire — son suzerain',
   sovereign: 'Aucun — il est souverain',
   unknown: 'Inconnu — aucune lecture ne le dit',
@@ -26,16 +26,16 @@ const NATURE_LABELS: Record<LinkNature, string> = {
 }
 
 /**
- * The suzerain of a period that names one: required, never the territory itself, and covered by a period in the start
+ * The suzerain of an element that names one: required, never the territory itself, and covered by an element in the start
  * year — the rule the list follows, held at the save too (a file of `cms:batch` has no list).
  * @param value - the suzerain chosen
  * @param options - Payload's validation options
- * @param options.data - the whole period
- * @param options.siblingData - the period's other fields
+ * @param options.data - the whole element
+ * @param options.siblingData - the element's other fields
  * @param options.req - the request
  * @returns `true`, or the sentence the form shows under the field
  */
-export const validatePeriodSuzerain: Validate = async (value, { data, siblingData, req }) => {
+export const validateElementSuzerain: Validate = async (value, { data, siblingData, req }) => {
   const sibling = siblingData as { territory?: unknown; answersTo?: unknown }
   if (sibling.answersTo !== 'suzerain') return true
   const suzerain = relationId(value)
@@ -48,31 +48,31 @@ export const validatePeriodSuzerain: Validate = async (value, { data, siblingDat
   const year = startYear(data)
   if (year === null || typeof suzerain !== 'number') return true
   if (await coveredAt(req, suzerain, year)) return true
-  return `Ce suzerain n’a aucune période en ${String(year)} : saisissez d’abord la sienne, sur sa page.`
+  return `Aucun élément « sous l’autorité de » de ce suzerain ne couvre ${String(year)} : saisissez-le d’abord, sur sa page.`
 }
 
 /**
- * A dependency period (CMS-775, epic CMS-772; the dev, 2026-12-22) — **a stretch of a territory's life under one
+ * An “under the authority of” element (CMS-775, epic CMS-772; the dev, 2026-12-22) — **a stretch of a territory's life under one
  * suzerain**: what is above it (a suzerain territory · no one, it is sovereign · unknown), a start, an end when a source
- * gives one, a nature, and the persons holding it as a bonus. **One period per suzerain, never one per person**: the
- * duché de Bretagne, sovereign, then under the royaume de France, is two periods whatever the number of its dukes.
- * **Without an end, a period lasts until the next one of its nature starts**; an end before it leaves a gap — an
+ * gives one, a nature, and the persons holding it as a bonus. **One element per suzerain, never one per person**: the
+ * duché de Bretagne, sovereign, then under the royaume de France, is two elements whatever the number of its dukes.
+ * **Without an end, an element lasts until the next one of its nature starts**; an end before it leaves a gap — an
  * interregnum. The chain of a city is read from these, from the territory it is under up (`core/data/territoryChain`).
  */
-export const TerritoryPeriods: CollectionConfig = {
-  slug: 'territory-periods',
-  labels: { singular: 'Période de dépendance', plural: 'Périodes de dépendance' },
+export const AuthorityElements: CollectionConfig = {
+  slug: 'authority-elements',
+  labels: { singular: 'Élément « sous l’autorité de »', plural: 'Sous l’autorité de' },
   trash: true,
   admin: { useAsTitle: 'label', defaultColumns: ['label', 'nature'] },
   hooks: {
-    // The label's hook first: it empties the suzerain of a period that names none, so the loop is looked for as stored
-    beforeChange: [refuseRestoringOverBin, writePeriodLabel, refusePeriodLoop],
+    // The label's hook first: it empties the suzerain of an element that names none, so the loop is looked for as stored
+    beforeChange: [refuseRestoringOverBin, writeElementLabel, refuseElementLoop],
   },
   fields: [
     {
       name: 'label',
       type: 'text',
-      label: 'Période',
+      label: 'Élément',
       admin: {
         readOnly: true,
         description:
@@ -85,7 +85,10 @@ export const TerritoryPeriods: CollectionConfig = {
       relationTo: 'territories',
       label: 'Territoire',
       required: true,
-      admin: { description: 'Le territoire dont c’est une période, choisi dans « Territoires ».' },
+      admin: {
+        description:
+          'Le territoire dont c’est un élément de la séquence « sous l’autorité de », choisi dans « Territoires ».',
+      },
     },
     {
       name: 'answersTo',
@@ -93,7 +96,7 @@ export const TerritoryPeriods: CollectionConfig = {
       label: 'Sous l’autorité de',
       required: true,
       defaultValue: 'suzerain',
-      options: PERIOD_ANSWERS.map((value) => ({ value, label: ANSWER_LABELS[value] })),
+      options: ELEMENT_ANSWERS.map((value) => ({ value, label: ANSWER_LABELS[value] })),
       admin: {
         description:
           '« Aucun » demande une lecture qui le dise souverain ; sans lecture, c’est « Inconnu », jamais « Aucun ».',
@@ -104,13 +107,13 @@ export const TerritoryPeriods: CollectionConfig = {
       type: 'relationship',
       relationTo: 'territories',
       label: 'Suzerain',
-      validate: validatePeriodSuzerain,
+      validate: validateElementSuzerain,
       filterOptions: territoriesAtStart,
       admin: {
         condition: (_data, sibling) =>
           (sibling as { answersTo?: unknown }).answersTo === 'suzerain',
         description:
-          'Le territoire dont il relève ; la liste ne propose que ceux qui ont une période à la date de début.',
+          'Le territoire dont il relève ; la liste ne propose que ceux qu’un élément couvre à la date de début.',
       },
     },
     {
@@ -127,20 +130,20 @@ export const TerritoryPeriods: CollectionConfig = {
     },
     historicalDateField({
       name: 'date',
-      label: 'Dates',
+      label: 'Durée datée',
       description:
-        'Le début, obligatoire. La fin quand une source la donne ; sans elle, la période dure jusqu’au début de la suivante.',
+        'La durée datée : le début, obligatoire ; la fin quand une source la donne — sans elle, l’élément dure jusqu’au début du suivant.',
     }),
-    // Optional (the dev, 2026-12-22: the sources condition nothing) — kept when a reading gives them, so a period says
+    // Optional (the dev, 2026-12-22: the sources condition nothing) — kept when a reading gives them, so an element says
     // where it comes from (review of the second coder, REPO-783)
-    claimLines('Facultatif : la source qui dit cette période — l’ouvrage, la page, la citation.'),
+    claimLines('Facultatif : la source qui dit cet élément — l’ouvrage, la page, la citation.'),
     {
       name: 'persons',
       type: 'array',
       label: 'Personnes',
       admin: {
         description:
-          'En bonus : qui tient le territoire pendant la période, quand un ouvrage le nomme. Elles ne coupent pas la période.',
+          'En bonus : qui tient le territoire pendant cette durée, quand un ouvrage le nomme. Elles ne coupent pas l’élément.',
       },
       fields: [
         {

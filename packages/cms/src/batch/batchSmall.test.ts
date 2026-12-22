@@ -94,8 +94,8 @@ describe('matchOf', () => {
       ).toBeNull()
     })
 
-    // CMS-775: a period run again is found by its territory, what is above it, its nature and its start year
-    it('looks for a dependency period by its territory, its suzerain, its nature and its start year', () => {
+    // CMS-775: an element run again is found by its territory, what is above it, its nature and its start year
+    it('looks for an “under the authority of” element by its territory, its suzerain, its nature and its start year', () => {
       const data = {
         territory: 2,
         answersTo: 'suzerain',
@@ -103,7 +103,7 @@ describe('matchOf', () => {
         nature: 'effective',
         date: { start: { year: 1213 } },
       }
-      expect(matchOf(create({ collection: 'territory-periods', data }))).toEqual({
+      expect(matchOf(create({ collection: 'authority-elements', data }))).toEqual({
         and: [
           { territory: { equals: 2 } },
           { answersTo: { equals: 'suzerain' } },
@@ -114,14 +114,14 @@ describe('matchOf', () => {
       })
     })
 
-    it('looks for a sovereign period without a suzerain, and for none when a suzerain is named but missing', () => {
+    it('looks for a sovereign element without a suzerain, and for none when a suzerain is named but missing', () => {
       const data = {
         territory: 3,
         answersTo: 'sovereign',
         nature: 'effective',
         date: { start: { year: 987 } },
       }
-      expect(matchOf(create({ collection: 'territory-periods', data }))).toEqual({
+      expect(matchOf(create({ collection: 'authority-elements', data }))).toEqual({
         and: [
           { territory: { equals: 3 } },
           { answersTo: { equals: 'sovereign' } },
@@ -131,7 +131,7 @@ describe('matchOf', () => {
       })
       expect(
         matchOf(
-          create({ collection: 'territory-periods', data: { ...data, answersTo: 'suzerain' } })
+          create({ collection: 'authority-elements', data: { ...data, answersTo: 'suzerain' } })
         )
       ).toBeNull()
     })

@@ -3164,8 +3164,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "territory_periods_persons": {
-      "name": "territory_periods_persons",
+    "authority_elements_persons": {
+      "name": "authority_elements_persons",
       "columns": {
         "_order": {
           "name": "_order",
@@ -3197,22 +3197,22 @@
         }
       },
       "indexes": {
-        "territory_periods_persons_order_idx": {
-          "name": "territory_periods_persons_order_idx",
+        "authority_elements_persons_order_idx": {
+          "name": "authority_elements_persons_order_idx",
           "columns": [
             "_order"
           ],
           "isUnique": false
         },
-        "territory_periods_persons_parent_id_idx": {
-          "name": "territory_periods_persons_parent_id_idx",
+        "authority_elements_persons_parent_id_idx": {
+          "name": "authority_elements_persons_parent_id_idx",
           "columns": [
             "_parent_id"
           ],
           "isUnique": false
         },
-        "territory_periods_persons_person_idx": {
-          "name": "territory_periods_persons_person_idx",
+        "authority_elements_persons_person_idx": {
+          "name": "authority_elements_persons_person_idx",
           "columns": [
             "person_id"
           ],
@@ -3220,9 +3220,9 @@
         }
       },
       "foreignKeys": {
-        "territory_periods_persons_person_id_people_id_fk": {
-          "name": "territory_periods_persons_person_id_people_id_fk",
-          "tableFrom": "territory_periods_persons",
+        "authority_elements_persons_person_id_people_id_fk": {
+          "name": "authority_elements_persons_person_id_people_id_fk",
+          "tableFrom": "authority_elements_persons",
           "tableTo": "people",
           "columnsFrom": [
             "person_id"
@@ -3233,10 +3233,10 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "territory_periods_persons_parent_id_fk": {
-          "name": "territory_periods_persons_parent_id_fk",
-          "tableFrom": "territory_periods_persons",
-          "tableTo": "territory_periods",
+        "authority_elements_persons_parent_id_fk": {
+          "name": "authority_elements_persons_parent_id_fk",
+          "tableFrom": "authority_elements_persons",
+          "tableTo": "authority_elements",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -3251,8 +3251,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "territory_periods": {
-      "name": "territory_periods",
+    "authority_elements": {
+      "name": "authority_elements",
       "columns": {
         "id": {
           "name": "id",
@@ -3409,36 +3409,36 @@
         }
       },
       "indexes": {
-        "territory_periods_territory_idx": {
-          "name": "territory_periods_territory_idx",
+        "authority_elements_territory_idx": {
+          "name": "authority_elements_territory_idx",
           "columns": [
             "territory_id"
           ],
           "isUnique": false
         },
-        "territory_periods_suzerain_idx": {
-          "name": "territory_periods_suzerain_idx",
+        "authority_elements_suzerain_idx": {
+          "name": "authority_elements_suzerain_idx",
           "columns": [
             "suzerain_id"
           ],
           "isUnique": false
         },
-        "territory_periods_updated_at_idx": {
-          "name": "territory_periods_updated_at_idx",
+        "authority_elements_updated_at_idx": {
+          "name": "authority_elements_updated_at_idx",
           "columns": [
             "updated_at"
           ],
           "isUnique": false
         },
-        "territory_periods_created_at_idx": {
-          "name": "territory_periods_created_at_idx",
+        "authority_elements_created_at_idx": {
+          "name": "authority_elements_created_at_idx",
           "columns": [
             "created_at"
           ],
           "isUnique": false
         },
-        "territory_periods_deleted_at_idx": {
-          "name": "territory_periods_deleted_at_idx",
+        "authority_elements_deleted_at_idx": {
+          "name": "authority_elements_deleted_at_idx",
           "columns": [
             "deleted_at"
           ],
@@ -3446,9 +3446,9 @@
         }
       },
       "foreignKeys": {
-        "territory_periods_territory_id_territories_id_fk": {
-          "name": "territory_periods_territory_id_territories_id_fk",
-          "tableFrom": "territory_periods",
+        "authority_elements_territory_id_territories_id_fk": {
+          "name": "authority_elements_territory_id_territories_id_fk",
+          "tableFrom": "authority_elements",
           "tableTo": "territories",
           "columnsFrom": [
             "territory_id"
@@ -3459,9 +3459,9 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "territory_periods_suzerain_id_territories_id_fk": {
-          "name": "territory_periods_suzerain_id_territories_id_fk",
-          "tableFrom": "territory_periods",
+        "authority_elements_suzerain_id_territories_id_fk": {
+          "name": "authority_elements_suzerain_id_territories_id_fk",
+          "tableFrom": "authority_elements",
           "tableTo": "territories",
           "columnsFrom": [
             "suzerain_id"
@@ -4779,8 +4779,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "territory_periods_id": {
-          "name": "territory_periods_id",
+        "authority_elements_id": {
+          "name": "authority_elements_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -4907,10 +4907,10 @@
           ],
           "isUnique": false
         },
-        "payload_locked_documents_rels_territory_periods_id_idx": {
-          "name": "payload_locked_documents_rels_territory_periods_id_idx",
+        "payload_locked_documents_rels_authority_elements_id_idx": {
+          "name": "payload_locked_documents_rels_authority_elements_id_idx",
           "columns": [
-            "territory_periods_id"
+            "authority_elements_id"
           ],
           "isUnique": false
         },
@@ -5087,12 +5087,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_territory_periods_fk": {
-          "name": "payload_locked_documents_rels_territory_periods_fk",
+        "payload_locked_documents_rels_authority_elements_fk": {
+          "name": "payload_locked_documents_rels_authority_elements_fk",
           "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "territory_periods",
+          "tableTo": "authority_elements",
           "columnsFrom": [
-            "territory_periods_id"
+            "authority_elements_id"
           ],
           "columnsTo": [
             "id"

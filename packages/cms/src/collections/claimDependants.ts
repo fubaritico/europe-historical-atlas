@@ -16,7 +16,7 @@ import type {
  */
 async function resave(
   req: PayloadRequest,
-  collection: 'titles' | 'hierarchy-links' | 'territory-periods',
+  collection: 'titles' | 'hierarchy-links' | 'authority-elements',
   where: Where
 ): Promise<void> {
   const { docs } = await req.payload.find({ collection, where, depth: 0, pagination: false, req })
@@ -40,22 +40,22 @@ export function refreshTitlesOf(field: 'person' | 'territory'): CollectionAfterC
 }
 
 /**
- * After a territory is changed, the dependency periods that name it — as their territory or their suzerain — are saved
+ * After a territory is changed, the “under the authority of” elements that name it — as their territory or their suzerain — are saved
  * again, so their names follow it (CMS-775, review ARCH-001: a renamed duchy).
  * @param args - Payload's hook arguments
  * @param args.doc - the territory saved
- * @param args.operation - create or update — a new territory has no period yet
+ * @param args.operation - create or update — a new territory has no element yet
  * @param args.req - the request
  * @returns the territory
  */
-export const refreshPeriodsOfTerritory: CollectionAfterChangeHook = async ({
+export const refreshElementsOfTerritory: CollectionAfterChangeHook = async ({
   doc,
   operation,
   req,
 }) => {
   const saved = doc as { id: number | string }
   if (operation === 'update') {
-    await resave(req, 'territory-periods', {
+    await resave(req, 'authority-elements', {
       or: [{ territory: { equals: saved.id } }, { suzerain: { equals: saved.id } }],
     })
   }
@@ -84,13 +84,13 @@ export const refreshLinksOfTitle: CollectionAfterChangeHook = async ({ doc, oper
 export interface Citers {
   /**
    * The collection whose records cite it — a claim, a city's sheet naming its holder (CMS-422 step 2c), and since
-   * CMS-454 whatever names a place or a source: an event, a siege engine, another source; since CMS-775 a dependency
-   * period's source lines.
+   * CMS-454 whatever names a place or a source: an event, a siege engine, another source; since CMS-775 an “under the authority of”
+   * element's source lines.
    */
   readonly collection:
     | 'titles'
     | 'hierarchy-links'
-    | 'territory-periods'
+    | 'authority-elements'
     | 'place-periods'
     | 'period-names'
     | 'events'

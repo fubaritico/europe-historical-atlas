@@ -9,10 +9,10 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { pickLocale } from '@europe-historical-atlas/core/i18n/locale'
 import { formatHistoricalDate } from '@europe-historical-atlas/core/time/formatHistoricalDate'
 
+import { territoriesAtStart, validateUnderAuthority } from '../authorityElements/coverage'
 import { historicalDateField } from '../fields/historicalDate'
 import { relationId } from '../fields/relationId'
 import { OVERLAP_PATH, overlappingSheet } from '../fields/sheetOverlap'
-import { territoriesAtStart, validateUnderAuthority } from '../periods/coverage'
 
 import { COLLECTION_MESSAGES } from './i18n'
 import { refuseForeignPeriodName } from './refuseForeignPeriodName'
@@ -260,7 +260,7 @@ export const PlacePeriods: CollectionConfig = {
       filterOptions: territoriesAtStart,
       admin: {
         description:
-          'Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qui ont une période cette année-là ; sa chaîne se lit en remontant leurs périodes.',
+          'Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qu’un élément « sous l’autorité de » couvre cette année-là ; sa chaîne se lit en remontant ces éléments.',
       },
     },
     {

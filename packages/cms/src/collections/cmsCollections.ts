@@ -1,3 +1,4 @@
+import { AuthorityElements } from './AuthorityElements'
 import { Confessions } from './Confessions'
 import { Events } from './Events'
 import { EventTypes } from './EventTypes'
@@ -10,7 +11,6 @@ import { Places } from './Places'
 import { SiegeEngines } from './SiegeEngines'
 import { Sources } from './Sources'
 import { Territories } from './Territories'
-import { TerritoryPeriods } from './TerritoryPeriods'
 import { Titles } from './Titles'
 import { Users } from './Users'
 
@@ -31,7 +31,7 @@ export const CMS_COLLECTIONS: readonly CollectionConfig[] = [
   Confessions,
   People,
   Territories,
-  TerritoryPeriods,
+  AuthorityElements,
   Titles,
   HierarchyLinks,
   Sources,

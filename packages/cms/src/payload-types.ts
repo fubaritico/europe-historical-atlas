@@ -77,7 +77,7 @@ export interface Config {
     confessions: Confession;
     people: Person;
     territories: Territory;
-    'territory-periods': TerritoryPeriod;
+    'authority-elements': AuthorityElement;
     titles: Title;
     'hierarchy-links': HierarchyLink;
     sources: Source;
@@ -99,7 +99,7 @@ export interface Config {
     confessions: ConfessionsSelect<false> | ConfessionsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     territories: TerritoriesSelect<false> | TerritoriesSelect<true>;
-    'territory-periods': TerritoryPeriodsSelect<false> | TerritoryPeriodsSelect<true>;
+    'authority-elements': AuthorityElementsSelect<false> | AuthorityElementsSelect<true>;
     titles: TitlesSelect<false> | TitlesSelect<true>;
     'hierarchy-links': HierarchyLinksSelect<false> | HierarchyLinksSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
@@ -584,7 +584,7 @@ export interface PlacePeriod {
    */
   holderTitle?: (number | null) | Title;
   /**
-   * Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qui ont une période cette année-là ; sa chaîne se lit en remontant leurs périodes.
+   * Le territoire dont la ville relève à cette date — par exemple : duché de Bretagne. La liste ne propose que ceux qu’un élément « sous l’autorité de » couvre cette année-là ; sa chaîne se lit en remontant ces éléments.
    */
   underAuthorityOf?: (number | null) | Territory;
   /**
@@ -952,16 +952,16 @@ export interface Confession {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "territory-periods".
+ * via the `definition` "authority-elements".
  */
-export interface TerritoryPeriod {
+export interface AuthorityElement {
   id: number;
   /**
    * Écrit seul à l’enregistrement : le territoire → son suzerain, la nature et les années.
    */
   label?: string | null;
   /**
-   * Le territoire dont c’est une période, choisi dans « Territoires ».
+   * Le territoire dont c’est un élément de la séquence « sous l’autorité de », choisi dans « Territoires ».
    */
   territory: number | Territory;
   /**
@@ -969,7 +969,7 @@ export interface TerritoryPeriod {
    */
   answersTo: 'suzerain' | 'sovereign' | 'unknown';
   /**
-   * Le territoire dont il relève ; la liste ne propose que ceux qui ont une période à la date de début.
+   * Le territoire dont il relève ; la liste ne propose que ceux qu’un élément couvre à la date de début.
    */
   suzerain?: (number | null) | Territory;
   /**
@@ -977,7 +977,7 @@ export interface TerritoryPeriod {
    */
   nature: 'effective' | 'homage';
   /**
-   * Le début, obligatoire. La fin quand une source la donne ; sans elle, la période dure jusqu’au début de la suivante.
+   * La durée datée : le début, obligatoire ; la fin quand une source la donne — sans elle, l’élément dure jusqu’au début du suivant.
    */
   date: {
     start: {
@@ -1004,7 +1004,7 @@ export interface TerritoryPeriod {
     };
   };
   /**
-   * Facultatif : la source qui dit cette période — l’ouvrage, la page, la citation.
+   * Facultatif : la source qui dit cet élément — l’ouvrage, la page, la citation.
    */
   lines?:
     | {
@@ -1028,7 +1028,7 @@ export interface TerritoryPeriod {
       }[]
     | null;
   /**
-   * En bonus : qui tient le territoire pendant la période, quand un ouvrage le nomme. Elles ne coupent pas la période.
+   * En bonus : qui tient le territoire pendant cette durée, quand un ouvrage le nomme. Elles ne coupent pas l’élément.
    */
   persons?:
     | {
@@ -1209,8 +1209,8 @@ export interface PayloadLockedDocument {
         value: number | Territory;
       } | null)
     | ({
-        relationTo: 'territory-periods';
-        value: number | TerritoryPeriod;
+        relationTo: 'authority-elements';
+        value: number | AuthorityElement;
       } | null)
     | ({
         relationTo: 'titles';
@@ -1655,9 +1655,9 @@ export interface TerritoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "territory-periods_select".
+ * via the `definition` "authority-elements_select".
  */
-export interface TerritoryPeriodsSelect<T extends boolean = true> {
+export interface AuthorityElementsSelect<T extends boolean = true> {
   label?: T;
   territory?: T;
   answersTo?: T;

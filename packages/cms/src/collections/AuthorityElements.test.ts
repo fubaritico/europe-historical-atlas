@@ -5,17 +5,17 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
-  periodIndex,
+  authorityElementIndex,
   territoryChain,
   territoryPaths,
 } from '@europe-historical-atlas/core/data/territoryChain'
 
-import { periodsOfBase } from '../periods/periodsOfBase'
+import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
 
 import type { Payload, PayloadRequest } from 'payload'
 
 /**
- * The dependency periods in a real base (CMS-775) — Payload on a temporary SQLite file, never the dev's: the royaume de
+ * The “under the authority of” elements in a real base (CMS-775) — Payload on a temporary SQLite file, never the dev's: the royaume de
  * France sovereign, the duché de Bretagne sovereign then under France, Nantes under the duchy in 1400; each name written
  * by the server, a loop and an uncovered suzerain refused, the chain read by `core` from what the base holds.
  */
@@ -47,12 +47,12 @@ async function territory(name: string, kind: 'duchy' | 'kingdom'): Promise<numbe
 }
 
 /**
- * Enter a period — through a loose shape, so a refused one can be tried as `cms:batch` would send it.
+ * Enter an element — through a loose shape, so a refused one can be tried as `cms:batch` would send it.
  * @param data - its fields
- * @returns the period saved
+ * @returns the element saved
  */
-function period(data: Record<string, unknown>) {
-  return payload.create({ collection: 'territory-periods', data: data as never })
+function element(data: Record<string, unknown>) {
+  return payload.create({ collection: 'authority-elements', data: data as never })
 }
 
 beforeAll(async () => {
@@ -72,9 +72,9 @@ beforeAll(async () => {
   france = await territory('royaume de France', 'kingdom')
   brittany = await territory('duché de Bretagne', 'duchy')
   england = await territory('royaume d’Angleterre', 'kingdom')
-  await period({ territory: france, answersTo: 'sovereign', date: { start: { year: 987 } } })
-  await period({ territory: brittany, answersTo: 'sovereign', date: { start: { year: 900 } } })
-  await period({
+  await element({ territory: france, answersTo: 'sovereign', date: { start: { year: 987 } } })
+  await element({ territory: brittany, answersTo: 'sovereign', date: { start: { year: 900 } } })
+  await element({
     territory: brittany,
     answersTo: 'suzerain',
     suzerain: france,
@@ -102,11 +102,11 @@ afterAll(async () => {
   rmSync(folder, { recursive: true, force: true })
 })
 
-describe('TerritoryPeriods', () => {
+describe('AuthorityElements', () => {
   describe('happy path', () => {
-    it('writes each period’s name, never typed', async () => {
+    it('writes each element’s name, never typed', async () => {
       const { docs } = await payload.find({
-        collection: 'territory-periods',
+        collection: 'authority-elements',
         sort: 'id',
         depth: 0,
         pagination: false,
@@ -119,7 +119,9 @@ describe('TerritoryPeriods', () => {
     })
 
     it('gives the duchy its chain from what the base holds: under France in 1400, sovereign in 1100', async () => {
-      const index = periodIndex(await periodsOfBase({ payload } as PayloadRequest))
+      const index = authorityElementIndex(
+        await authorityElementsOfBase({ payload } as PayloadRequest)
+      )
       const read = (year: number) =>
         territoryPaths(territoryChain(index, brittany, year)).map(
           (p) => `${p.territories.join('>')} ${p.end}`
@@ -144,9 +146,9 @@ describe('TerritoryPeriods', () => {
   })
 
   describe('variants', () => {
-    it('renames its periods when the territory is renamed', async () => {
+    it('renames its elements when the territory is renamed', async () => {
       const gascony = await territory('duché de Gascogne', 'duchy')
-      await period({
+      await element({
         territory: gascony,
         answersTo: 'suzerain',
         suzerain: france,
@@ -158,15 +160,15 @@ describe('TerritoryPeriods', () => {
         data: { name: 'duché de Guyenne' },
       })
       const { docs } = await payload.find({
-        collection: 'territory-periods',
+        collection: 'authority-elements',
         where: { territory: { equals: gascony } },
         depth: 0,
       })
       expect(docs[0]?.label).toBe('duché de Guyenne → royaume de France (de fait, 1300)')
     })
 
-    it('saves a period without any source, its end given, its nature a homage', async () => {
-      const saved = await period({
+    it('saves an element without any source, its end given, its nature a homage', async () => {
+      const saved = await element({
         territory: england,
         answersTo: 'suzerain',
         suzerain: france,
@@ -176,8 +178,8 @@ describe('TerritoryPeriods', () => {
       expect(saved.label).toBe('royaume d’Angleterre → royaume de France (hommage, 1259–1294)')
     })
 
-    it('empties the suzerain of a period that says sovereign', async () => {
-      const saved = await period({
+    it('empties the suzerain of an element that says sovereign', async () => {
+      const saved = await element({
         territory: england,
         answersTo: 'sovereign',
         suzerain: france,
@@ -193,7 +195,7 @@ describe('TerritoryPeriods', () => {
           data: { title: 'Gillingham 1984', kind: 'scholarly' },
         })
       ).id
-      const saved = await period({
+      const saved = await element({
         territory: england,
         answersTo: 'sovereign',
         date: { start: { year: 1154 } },
@@ -202,17 +204,17 @@ describe('TerritoryPeriods', () => {
       expect(saved.lines).toHaveLength(1)
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       await expect(payload.delete({ collection: 'sources', id: chronicle })).rejects.toThrow(
-        /période/
+        /élément/
       )
       warn.mockRestore()
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a period that closes a loop, naming it, and says so in the console', async () => {
+    it('refuses an element that closes a loop, naming it, and says so in the console', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       await expect(
-        period({
+        element({
           territory: france,
           answersTo: 'suzerain',
           suzerain: brittany,
@@ -225,9 +227,9 @@ describe('TerritoryPeriods', () => {
       warn.mockRestore()
     })
 
-    it('refuses a suzerain no period covers at the start', async () => {
+    it('refuses a suzerain no element covers at the start', async () => {
       await expect(
-        period({
+        element({
           territory: brittany,
           answersTo: 'suzerain',
           suzerain: france,
@@ -236,7 +238,7 @@ describe('TerritoryPeriods', () => {
       ).rejects.toThrow(/Suzerain/)
     })
 
-    it('refuses a city under a territory no period covers at its year', async () => {
+    it('refuses a city under a territory no element covers at its year', async () => {
       await expect(
         payload.create({
           collection: 'place-periods',
@@ -253,7 +255,7 @@ describe('TerritoryPeriods', () => {
     it('refuses a territory under itself, as a loop: the collection hook runs before the fields', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       await expect(
-        period({
+        element({
           territory: brittany,
           answersTo: 'suzerain',
           suzerain: brittany,
@@ -263,7 +265,7 @@ describe('TerritoryPeriods', () => {
       warn.mockRestore()
     })
 
-    it('refuses to delete a territory a period cites', async () => {
+    it('refuses to delete a territory an element cites', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       await expect(payload.delete({ collection: 'territories', id: france })).rejects.toThrow(
         /cité/
@@ -273,17 +275,17 @@ describe('TerritoryPeriods', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('refuses a period under a suzerain with no suzerain chosen', async () => {
+    it('refuses an element under a suzerain with no suzerain chosen', async () => {
       await expect(
-        period({ territory: england, answersTo: 'suzerain', date: { start: { year: 1300 } } })
+        element({ territory: england, answersTo: 'suzerain', date: { start: { year: 1300 } } })
       ).rejects.toThrow(/Suzerain/)
     })
   })
 
   describe('edge cases', () => {
-    it('names an unknown period « inconnu »', async () => {
+    it('names an unknown element « inconnu »', async () => {
       const lordship = await territory('seigneurie sans lecture', 'duchy')
-      const saved = await period({
+      const saved = await element({
         territory: lordship,
         answersTo: 'unknown',
         date: { start: { year: 1200 } },
@@ -291,23 +293,23 @@ describe('TerritoryPeriods', () => {
       expect(saved.label).toBe('seigneurie sans lecture — inconnu (1200)')
     })
 
-    it('refuses an update that turns a period into a loop, the fields it leaves out read from the saved one', async () => {
+    it('refuses an update that turns an element into a loop, the fields it leaves out read from the saved one', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const burgundy = await territory('duché de Bourgogne', 'duchy')
-      await period({
+      await element({
         territory: burgundy,
         answersTo: 'suzerain',
         suzerain: france,
         date: { start: { year: 1032 } },
       })
-      const king = await period({
+      const king = await element({
         territory: france,
         answersTo: 'sovereign',
         date: { start: { year: 1500 } },
       })
       await expect(
         payload.update({
-          collection: 'territory-periods',
+          collection: 'authority-elements',
           id: king.id,
           data: { answersTo: 'suzerain', suzerain: burgundy } as never,
         })
@@ -315,10 +317,10 @@ describe('TerritoryPeriods', () => {
       warn.mockRestore()
     })
 
-    it('accepts a period whose suzerain is covered by an « unknown » period', async () => {
+    it('accepts an element whose suzerain is covered by an « unknown » element', async () => {
       const lordship = await territory('seigneurie inconnue', 'duchy')
-      await period({ territory: lordship, answersTo: 'unknown', date: { start: { year: 1300 } } })
-      const saved = await period({
+      await element({ territory: lordship, answersTo: 'unknown', date: { start: { year: 1300 } } })
+      const saved = await element({
         territory: england,
         answersTo: 'suzerain',
         suzerain: lordship,

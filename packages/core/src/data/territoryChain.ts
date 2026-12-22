@@ -1,22 +1,22 @@
 /**
- * The chain of territories at a year — never entered, computed from the **dependency periods** (CORE-774, epic CMS-772;
- * the dev, 2026-12-22). A city at a year is *under the authority of* a territory; each territory carries its periods,
+ * The chain of territories at a year — never entered, computed from the **“under the authority of” elements** (CORE-774, epic CMS-772;
+ * the dev, 2026-12-22). A city at a year is *under the authority of* a territory; each territory carries its elements,
  * one per suzerain (never one per person): the duchy of Brittany, sovereign, then under the kingdom of France, is two
- * periods whatever the number of its dukes. From the city's territory, the periods in force in the year are followed,
+ * elements whatever the number of its dukes. From the city's territory, the elements in force in the year are followed,
  * territory after territory, up to one that answers to no one — Nantes → duchy of Brittany → kingdom of France.
  *
- * **When a period is in force**, by nature (an effective subjection, a homage alone, `linkNature`), **by years** — a
+ * **When an element is in force**, by nature (an effective subjection, a homage alone, `linkNature`), **by years** — a
  * city's sheet is a year and a map is a year, so months and days of a start or an end do not narrow it, as in
  * `time/dateOverlap`:
  * - it starts in its start's year;
- * - **without an end entered, it lasts until the start of the next period of the same nature** — it never runs on into
+ * - **without an end entered, it lasts until the start of the next element of the same nature** — it never runs on into
  *   the next one, even when an end was entered past that start;
  * - **an end entered before the next start leaves a gap** — an interregnum (England, 1649–1660): in the gap nothing is
- *   in force, and the chain ends « unknown » until a period is entered there;
- * - **two periods of the same nature and the same start are two readings**, kept both — a divided history, hatched.
+ *   in force, and the chain ends « unknown » until an element is entered there;
+ * - **two elements of the same nature and the same start are two readings**, kept both — a divided history, hatched.
  *
- * **Which nature the chain follows** (the rules of 2026-12-21, REPO-765): the effective periods in force; a homage only
- * when no effective period is — in a gap of the effective periods too. **« Unknown » yields to any reading**: beside a
+ * **Which nature the chain follows** (the rules of 2026-12-21, REPO-765): the effective elements in force; a homage only
+ * when no effective element is — in a gap of the effective elements too. **« Unknown » yields to any reading**: beside a
  * suzerain or a sovereign read the same start, it is dropped (the dev, 2026-12-22: a reading replaces the unknown).
  * Persons are a bonus: carried, never read here.
  *
@@ -29,96 +29,98 @@ import type { ChainEnd } from './hierarchyChain'
 import type { LinkNature } from './linkNature'
 import type { HistoricalMoment } from '../time/historicalDate'
 
-/** A person a period names as holding the territory — a bonus: it reinforces a reading, never builds a chain. */
-export interface PeriodPerson {
+/** A person an element names as holding the territory — a bonus: it reinforces a reading, never builds a chain. */
+export interface AuthorityElementPerson {
   /** The person's record. */
   readonly person: number
   /** Since when the source has the person holding it, when it says; `null` otherwise. */
   readonly from: HistoricalMoment | null
 }
 
-/** What every dependency period carries, whatever lies above it. */
-interface PeriodBase {
-  /** The period's record. */
+/** What every “under the authority of” element carries, whatever lies above it. */
+interface AuthorityElementBase {
+  /** The element's record. */
   readonly id: number
-  /** The territory the period is of — the vassal, when there is a suzerain. */
+  /** The territory the element is of — the vassal, when there is a suzerain. */
   readonly territory: number
   /** The bond: an effective subjection, or a homage alone. */
   readonly nature: LinkNature
   /** When it starts. */
   readonly start: HistoricalMoment
-  /** When it ends, when a source says; `null` — it lasts until the next period of its nature starts. */
+  /** When it ends, when a source says; `null` — it lasts until the next element of its nature starts. */
   readonly end: HistoricalMoment | null
-  /** The persons holding the territory over the period, as a bonus. */
-  readonly persons: readonly PeriodPerson[]
+  /** The persons holding the territory over the element, as a bonus. */
+  readonly persons: readonly AuthorityElementPerson[]
 }
 
 /**
- * A dependency period of a territory: what lies above it over a stretch of its life — a suzerain territory, no one (it
+ * An “under the authority of” element of a territory: what lies above it over a stretch of its life — a suzerain territory, no one (it
  * is sovereign) or we do not know.
  */
-export type DependencyPeriod =
-  | (PeriodBase & {
+export type AuthorityElement =
+  | (AuthorityElementBase & {
       /** Under a suzerain. */
       readonly answersTo: 'suzerain'
       /** The suzerain territory. */
       readonly suzerain: number
     })
-  | (PeriodBase & {
+  | (AuthorityElementBase & {
       /** Sovereign — a reading says no one is above it — or unknown — no reading says. */
       readonly answersTo: 'sovereign' | 'unknown'
     })
 
-/** The periods of a base, by territory — built once, read by every chain. */
-export type PeriodIndex = ReadonlyMap<number, readonly DependencyPeriod[]>
+/** The elements of a base, by territory — built once, read by every chain. */
+export type AuthorityElementIndex = ReadonlyMap<number, readonly AuthorityElement[]>
 
 /**
- * Index the periods by the territory they are of.
- * @param periods - every period of the base, whatever its dates
+ * Index the elements by the territory they are of.
+ * @param elements - every element of the base, whatever its dates
  * @returns them by territory, in the order given
  */
-export function periodIndex(periods: readonly DependencyPeriod[]): PeriodIndex {
-  const index = new Map<number, DependencyPeriod[]>()
-  for (const period of periods) {
-    const own = index.get(period.territory)
-    if (own === undefined) index.set(period.territory, [period])
-    else own.push(period)
+export function authorityElementIndex(
+  elements: readonly AuthorityElement[]
+): AuthorityElementIndex {
+  const index = new Map<number, AuthorityElement[]>()
+  for (const element of elements) {
+    const own = index.get(element.territory)
+    if (own === undefined) index.set(element.territory, [element])
+    else own.push(element)
   }
   return index
 }
 
 /**
- * The periods of one nature in force in a year: those of the latest start not after the year, unless their end entered
+ * The elements of one nature in force in a year: those of the latest start not after the year, unless their end entered
  * is before it.
- * @param periods - the territory's periods
+ * @param elements - the territory's elements
  * @param nature - the nature
  * @param year - the year
- * @returns the periods in force — two or more when the readings divide, none in a gap or before the first
+ * @returns the elements in force — two or more when the readings divide, none in a gap or before the first
  */
 function inForceOfNature(
-  periods: readonly DependencyPeriod[],
+  elements: readonly AuthorityElement[],
   nature: LinkNature,
   year: number
-): DependencyPeriod[] {
-  const started = periods.filter((p) => p.nature === nature && p.start.year <= year)
+): AuthorityElement[] {
+  const started = elements.filter((e) => e.nature === nature && e.start.year <= year)
   if (started.length === 0) return []
-  const latest = Math.max(...started.map((p) => p.start.year))
-  return started.filter((p) => p.start.year === latest && (p.end === null || year <= p.end.year))
+  const latest = Math.max(...started.map((e) => e.start.year))
+  return started.filter((e) => e.start.year === latest && (e.end === null || year <= e.end.year))
 }
 
 /**
- * The periods a territory's chain follows in a year: its effective periods in force, else its homages in force.
- * @param index - the periods, by territory
+ * The elements a territory's chain follows in a year: its effective elements in force, else its homages in force.
+ * @param index - the elements, by territory
  * @param territory - the territory
  * @param year - the year, a historical year
- * @returns the periods in force followed — empty when nothing is in force that year
+ * @returns the elements in force followed — empty when nothing is in force that year
  */
-export function periodsInForce(
-  index: PeriodIndex,
+export function elementsInForce(
+  index: AuthorityElementIndex,
   territory: number,
   year: number
-): DependencyPeriod[] {
-  // A territory with no period at all has nothing in force: its chain ends « unknown », as in a gap
+): AuthorityElement[] {
+  // A territory with no element at all has nothing in force: its chain ends « unknown », as in a gap
   const own = index.get(territory) ?? []
   const followed = inForceOfNature(own, FOLLOWED_NATURE, year)
   return followed.length > 0 ? followed : inForceOfNature(own, 'homage', year)
@@ -128,26 +130,26 @@ export function periodsInForce(
 export interface TerritoryChainNode {
   /** The territory. */
   readonly territory: number
-  /** The period it was reached by, from the territory below; `null` for the one the chain starts from. */
+  /** The element it was reached by, from the territory below; `null` for the one the chain starts from. */
   readonly via: number | null
-  /** The territories above it in the year, one per period in force — two or more when the readings divide. */
+  /** The territories above it in the year, one per element in force — two or more when the readings divide. */
   readonly above: readonly TerritoryChainNode[]
   /** Why the branch ends here, when `above` is empty — or `sovereign` when one reading says so beside the others. */
   readonly end: ChainEnd | null
 }
 
 /**
- * The chain of a territory at a year: every period in force followed, branch by branch, from the fief up.
+ * The chain of a territory at a year: every element in force followed, branch by branch, from the fief up.
  *
- * A period saying sovereign ends its branch as sovereign; a period saying unknown, or no period in force, ends it as
+ * An element saying sovereign ends its branch as sovereign; an element saying unknown, or no element in force, ends it as
  * unknown — *beyond, we do not know*, never a silent gap; a territory met twice in a branch ends it as a loop.
- * @param index - the periods, by territory (`periodIndex`)
+ * @param index - the elements, by territory (`authorityElementIndex`)
  * @param territory - the territory the chain starts from — a city's « sous l'autorité de »
  * @param year - the year
  * @returns the chain, its root that territory
  */
 export function territoryChain(
-  index: PeriodIndex,
+  index: AuthorityElementIndex,
   territory: number,
   year: number
 ): TerritoryChainNode {
@@ -156,29 +158,29 @@ export function territoryChain(
 
 /**
  * One territory and its branches above, the territories met on the way up kept for the loop.
- * @param index - the periods, by territory
+ * @param index - the elements, by territory
  * @param territory - the territory
- * @param via - the period it was reached by
+ * @param via - the element it was reached by
  * @param year - the year
  * @param below - the territories of this branch under it
  * @returns its node
  */
 function climb(
-  index: PeriodIndex,
+  index: AuthorityElementIndex,
   territory: number,
   via: number | null,
   year: number,
   below: ReadonlySet<number>
 ): TerritoryChainNode {
   if (below.has(territory)) return { territory, via, above: [], end: 'loop' }
-  const inForce = periodsInForce(index, territory, year)
+  const inForce = elementsInForce(index, territory, year)
   const met = new Set([...below, territory])
   const above: TerritoryChainNode[] = []
-  for (const period of inForce) {
-    if (period.answersTo === 'suzerain')
-      above.push(climb(index, period.suzerain, period.id, year, met))
+  for (const element of inForce) {
+    if (element.answersTo === 'suzerain')
+      above.push(climb(index, element.suzerain, element.id, year, met))
   }
-  const sovereign = inForce.some((p) => p.answersTo === 'sovereign')
+  const sovereign = inForce.some((e) => e.answersTo === 'sovereign')
   if (above.length > 0) return { territory, via, above, end: sovereign ? 'sovereign' : null }
   return { territory, via, above, end: sovereign ? 'sovereign' : 'unknown' }
 }

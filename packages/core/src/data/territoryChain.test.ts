@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { periodIndex, periodsInForce, territoryChain, territoryPaths } from './territoryChain'
+import {
+  authorityElementIndex,
+  elementsInForce,
+  territoryChain,
+  territoryPaths,
+} from './territoryChain'
 
 import type { LinkNature } from './linkNature'
-import type { DependencyPeriod, TerritoryChainNode } from './territoryChain'
+import type { AuthorityElement, TerritoryChainNode } from './territoryChain'
 import type { HistoricalMoment } from '../time/historicalDate'
 
 /**
@@ -17,8 +22,8 @@ function moment(year: number): HistoricalMoment {
 
 let nextId = 1
 
-/** What a test period may say beyond its territory and its start. */
-interface PeriodOptions {
+/** What a test element may say beyond its territory and its start. */
+interface ElementOptions {
   /** The suzerain territory; absent → sovereign, unless `unknown`. */
   readonly under?: number
   /** No reading says what is above. */
@@ -30,13 +35,13 @@ interface PeriodOptions {
 }
 
 /**
- * A dependency period.
+ * An “under the authority of” element.
  * @param territory - the territory it is of
  * @param start - its start year
  * @param options - its suzerain, its end, its nature
- * @returns the period
+ * @returns the element
  */
-function period(territory: number, start: number, options: PeriodOptions = {}): DependencyPeriod {
+function element(territory: number, start: number, options: ElementOptions = {}): AuthorityElement {
   const base = {
     id: nextId++,
     territory,
@@ -57,11 +62,11 @@ const ENGLAND = 4
 const BURGUNDY = 5
 const LORDSHIP = 6
 
-// The duchy of Brittany sovereign, then under the kingdom of France — two periods, whatever the number of its dukes
-const BRETON: DependencyPeriod[] = [
-  period(BRITTANY, 900),
-  period(BRITTANY, 1213, { under: FRANCE }),
-  period(FRANCE, 987),
+// The duchy of Brittany sovereign, then under the kingdom of France — two elements, whatever the number of its dukes
+const BRETON: AuthorityElement[] = [
+  element(BRITTANY, 900),
+  element(BRITTANY, 1213, { under: FRANCE }),
+  element(FRANCE, 987),
 ]
 
 /**
@@ -76,18 +81,18 @@ function readPaths(chain: TerritoryChainNode): string[] {
 describe('territoryChain', () => {
   describe('happy path', () => {
     it('climbs from the duchy of Brittany to the kingdom of France, sovereign, in 1400', () => {
-      const chain = territoryChain(periodIndex(BRETON), BRITTANY, 1400)
+      const chain = territoryChain(authorityElementIndex(BRETON), BRITTANY, 1400)
       expect(readPaths(chain)).toEqual(['2>3 sovereign'])
     })
 
-    it('reads the first period before the second starts: Brittany sovereign in 1100', () => {
-      expect(readPaths(territoryChain(periodIndex(BRETON), BRITTANY, 1100))).toEqual([
+    it('reads the first element before the second starts: Brittany sovereign in 1100', () => {
+      expect(readPaths(territoryChain(authorityElementIndex(BRETON), BRITTANY, 1100))).toEqual([
         '2 sovereign',
       ])
     })
 
-    it('names the period each step came by', () => {
-      const index = periodIndex(BRETON)
+    it('names the element each step came by', () => {
+      const index = authorityElementIndex(BRETON)
       const chain = territoryChain(index, BRITTANY, 1400)
       expect(chain.via).toBeNull()
       expect(chain.above[0]?.via).toBe(BRETON[1]?.id)
@@ -95,40 +100,43 @@ describe('territoryChain', () => {
   })
 
   describe('variants', () => {
-    it('ends a period without an end where the next one of its nature starts, never running on', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1100, { under: ENGLAND }),
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 987),
-        period(ENGLAND, 1066),
+    it('ends an element without an end where the next one of its nature starts, never running on', () => {
+      const index = authorityElementIndex([
+        element(BRITTANY, 1100, { under: ENGLAND }),
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1212))).toEqual(['2>4 sovereign'])
       expect(readPaths(territoryChain(index, BRITTANY, 1213))).toEqual(['2>3 sovereign'])
     })
 
-    it('ignores an end entered past the next start: the period does not run on into the next', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1100, { under: ENGLAND, end: 1300 }),
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 987),
-        period(ENGLAND, 1066),
+    it('ignores an end entered past the next start: the element does not run on into the next', () => {
+      const index = authorityElementIndex([
+        element(BRITTANY, 1100, { under: ENGLAND, end: 1300 }),
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1250))).toEqual(['2>3 sovereign'])
     })
 
     it('leaves an interregnum unknown: an end entered before the next start, nothing in force between', () => {
-      const index = periodIndex([period(ENGLAND, 1066, { end: 1648 }), period(ENGLAND, 1660)])
+      const index = authorityElementIndex([
+        element(ENGLAND, 1066, { end: 1648 }),
+        element(ENGLAND, 1660),
+      ])
       expect(readPaths(territoryChain(index, ENGLAND, 1648))).toEqual(['4 sovereign'])
       expect(readPaths(territoryChain(index, ENGLAND, 1655))).toEqual(['4 unknown'])
       expect(readPaths(territoryChain(index, ENGLAND, 1660))).toEqual(['4 sovereign'])
     })
 
     it('keeps two effective readings of the same start as two paths', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(BRITTANY, 1213, { under: ENGLAND }),
-        period(FRANCE, 987),
-        period(ENGLAND, 1066),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(BRITTANY, 1213, { under: ENGLAND }),
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual([
         '2>3 sovereign',
@@ -137,53 +145,53 @@ describe('territoryChain', () => {
     })
 
     it('follows the effective subjection over a homage in force the same year', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(BRITTANY, 1213, { under: ENGLAND, nature: 'homage' }),
-        period(FRANCE, 987),
-        period(ENGLAND, 1066),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(BRITTANY, 1213, { under: ENGLAND, nature: 'homage' }),
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>3 sovereign'])
     })
 
-    it('follows a homage alone when no effective period is in force', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { under: FRANCE, nature: 'homage' }),
-        period(FRANCE, 987),
+    it('follows a homage alone when no effective element is in force', () => {
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { under: FRANCE, nature: 'homage' }),
+        element(FRANCE, 987),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>3 sovereign'])
     })
 
     it('lets a reading replace « unknown »: a suzerain or a sovereign read beside it is followed', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { unknown: true }),
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 1213, { unknown: true }),
-        period(FRANCE, 1213),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { unknown: true }),
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 1213, { unknown: true }),
+        element(FRANCE, 1213),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>3 sovereign'])
     })
 
-    it('follows a homage in force across a gap of the effective periods', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1100, { under: ENGLAND, end: 1200 }),
-        period(BRITTANY, 1150, { under: FRANCE, nature: 'homage' }),
-        period(FRANCE, 987),
-        period(ENGLAND, 1066),
+    it('follows a homage in force across a gap of the effective elements', () => {
+      const index = authorityElementIndex([
+        element(BRITTANY, 1100, { under: ENGLAND, end: 1200 }),
+        element(BRITTANY, 1150, { under: FRANCE, nature: 'homage' }),
+        element(FRANCE, 987),
+        element(ENGLAND, 1066),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1250))).toEqual(['2>3 sovereign'])
     })
 
-    it('ends « unknown » on a period that says no reading places the territory', () => {
-      const index = periodIndex([period(BRITTANY, 1213, { unknown: true })])
+    it('ends « unknown » on an element that says no reading places the territory', () => {
+      const index = authorityElementIndex([element(BRITTANY, 1213, { unknown: true })])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2 unknown'])
     })
 
     it('keeps a sovereign reading beside a suzerain read the same start', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213),
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 987),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213),
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 987),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual([
         '2 sovereign',
@@ -192,11 +200,11 @@ describe('territoryChain', () => {
     })
 
     it('joins two chains at the same territory at different depths — the junction', () => {
-      const index = periodIndex([
+      const index = authorityElementIndex([
         ...BRETON,
-        period(LORDSHIP, 1300, { under: NANTES_COUNTY }),
-        period(NANTES_COUNTY, 1200, { under: BRITTANY }),
-        period(BURGUNDY, 1032, { under: FRANCE }),
+        element(LORDSHIP, 1300, { under: NANTES_COUNTY }),
+        element(NANTES_COUNTY, 1200, { under: BRITTANY }),
+        element(BURGUNDY, 1032, { under: FRANCE }),
       ])
       expect(readPaths(territoryChain(index, LORDSHIP, 1400))).toEqual(['6>1>2>3 sovereign'])
       expect(readPaths(territoryChain(index, BURGUNDY, 1400))).toEqual(['5>3 sovereign'])
@@ -205,15 +213,15 @@ describe('territoryChain', () => {
 
   describe('managed errors', () => {
     it('ends a loop as « loop » rather than climbing forever', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 1213, { under: BRITTANY }),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 1213, { under: BRITTANY }),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>3>2 loop'])
     })
 
     it('ends a territory under itself as « loop »', () => {
-      const index = periodIndex([period(BRITTANY, 1213, { under: BRITTANY })])
+      const index = authorityElementIndex([element(BRITTANY, 1213, { under: BRITTANY })])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>2 loop'])
     })
   })
@@ -226,33 +234,37 @@ describe('territoryChain', () => {
   })
 
   describe('edge cases', () => {
-    it('ends « unknown » for a territory with no period at all', () => {
-      expect(readPaths(territoryChain(periodIndex([]), BRITTANY, 1300))).toEqual(['2 unknown'])
+    it('ends « unknown » for a territory with no element at all', () => {
+      expect(readPaths(territoryChain(authorityElementIndex([]), BRITTANY, 1300))).toEqual([
+        '2 unknown',
+      ])
     })
 
-    it('ends « unknown » before the first period starts', () => {
-      expect(readPaths(territoryChain(periodIndex(BRETON), BRITTANY, 800))).toEqual(['2 unknown'])
+    it('ends « unknown » before the first element starts', () => {
+      expect(readPaths(territoryChain(authorityElementIndex(BRETON), BRITTANY, 800))).toEqual([
+        '2 unknown',
+      ])
     })
 
     it('covers its end year, and not the year after', () => {
-      const index = periodIndex([period(ENGLAND, 1066, { end: 1648 })])
-      expect(periodsInForce(index, ENGLAND, 1648)).toHaveLength(1)
-      expect(periodsInForce(index, ENGLAND, 1649)).toHaveLength(0)
+      const index = authorityElementIndex([element(ENGLAND, 1066, { end: 1648 })])
+      expect(elementsInForce(index, ENGLAND, 1648)).toHaveLength(1)
+      expect(elementsInForce(index, ENGLAND, 1649)).toHaveLength(0)
     })
 
     it('lists a reading entered twice once', () => {
-      const index = periodIndex([
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(BRITTANY, 1213, { under: FRANCE }),
-        period(FRANCE, 987),
+      const index = authorityElementIndex([
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(BRITTANY, 1213, { under: FRANCE }),
+        element(FRANCE, 987),
       ])
       expect(readPaths(territoryChain(index, BRITTANY, 1300))).toEqual(['2>3 sovereign'])
     })
 
-    it('keeps the other territories out of a territory’s periods in force', () => {
-      expect(periodsInForce(periodIndex(BRETON), FRANCE, 1400).map((p) => p.territory)).toEqual([
-        FRANCE,
-      ])
+    it('keeps the other territories out of a territory’s elements in force', () => {
+      expect(
+        elementsInForce(authorityElementIndex(BRETON), FRANCE, 1400).map((p) => p.territory)
+      ).toEqual([FRANCE])
     })
   })
 })

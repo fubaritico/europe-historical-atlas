@@ -5,19 +5,19 @@ import { relationId } from './relationId'
 import type { EventDateFields } from './historicalDate'
 import type { LinkNature } from './linkNature'
 import type {
-  DependencyPeriod,
-  PeriodPerson,
+  AuthorityElement,
+  AuthorityElementPerson,
 } from '@europe-historical-atlas/core/data/territoryChain'
 import type { HistoricalMoment } from '@europe-historical-atlas/core/time/historicalDate'
 
-/** Whom a dependency period says the territory answers to (CMS-775). */
-export const PERIOD_ANSWERS = ['suzerain', 'sovereign', 'unknown'] as const
+/** Whom an “under the authority of” element says the territory answers to (CMS-775). */
+export const ELEMENT_ANSWERS = ['suzerain', 'sovereign', 'unknown'] as const
 
-/** One of {@link PERIOD_ANSWERS}. */
-export type PeriodAnswer = (typeof PERIOD_ANSWERS)[number]
+/** One of {@link ELEMENT_ANSWERS}. */
+export type ElementAnswer = (typeof ELEMENT_ANSWERS)[number]
 
-/** A dependency period as the CMS stores it — its relations bare or populated. */
-export interface StoredPeriod {
+/** An “under the authority of” element as the CMS stores it — its relations bare or populated. */
+export interface StoredElement {
   /** Its id. */
   readonly id: number | string
   /** The territory it is of. */
@@ -44,36 +44,36 @@ function isNature(value: unknown): value is LinkNature {
 }
 
 /**
- * A stored dependency period as `core`'s chain reads it (`territoryChain`).
+ * A stored “under the authority of” element as `core`'s chain reads it (`territoryChain`).
  *
- * A period that cannot say what it is — its territory gone, its start unreadable, its nature or its answer neither, a
+ * An element that cannot say what it is — its territory gone, its start unreadable, its nature or its answer neither, a
  * suzerain named and gone — is left out, as a link was (`hierarchyLinkOf`): the chain then says « we do not know »
- * there, never a sovereign, so nothing broken reads as certain. The form and `cms:batch` refuse such a period before it
+ * there, never a sovereign, so nothing broken reads as certain. The form and `cms:batch` refuse such an element before it
  * is saved; only a relation broken afterwards reaches here.
- * @param period - the period as stored
- * @returns the period for the chain, or `null` when it is left out
+ * @param element - the element as stored
+ * @returns the element for the chain, or `null` when it is left out
  */
-export function dependencyPeriodOf(period: StoredPeriod): DependencyPeriod | null {
-  const territory = relationId(period.territory)
-  const dates = datesOf(period.date)
-  if (typeof territory !== 'number' || !isNature(period.nature) || dates === null) return null
-  const id = typeof period.id === 'number' ? period.id : Number(period.id)
+export function authorityElementOf(element: StoredElement): AuthorityElement | null {
+  const territory = relationId(element.territory)
+  const dates = datesOf(element.date)
+  if (typeof territory !== 'number' || !isNature(element.nature) || dates === null) return null
+  const id = typeof element.id === 'number' ? element.id : Number(element.id)
   const base = {
     id,
     territory,
-    nature: period.nature,
+    nature: element.nature,
     ...dates,
-    persons: personsOf(period.persons),
+    persons: personsOf(element.persons),
   }
-  if (period.answersTo === 'sovereign' || period.answersTo === 'unknown')
-    return { ...base, answersTo: period.answersTo }
-  if (period.answersTo !== 'suzerain') return null
-  const suzerain = relationId(period.suzerain)
+  if (element.answersTo === 'sovereign' || element.answersTo === 'unknown')
+    return { ...base, answersTo: element.answersTo }
+  if (element.answersTo !== 'suzerain') return null
+  const suzerain = relationId(element.suzerain)
   return typeof suzerain === 'number' ? { ...base, answersTo: 'suzerain', suzerain } : null
 }
 
 /**
- * A period's start and end, read.
+ * An element's start and end, read.
  * @param date - its date group
  * @returns them, or `null` when the start is missing or either is unreadable
  */
@@ -88,11 +88,11 @@ function datesOf(
 }
 
 /**
- * The persons of a period, those whose record is gone left out.
+ * The persons of an element, those whose record is gone left out.
  * @param persons - its list
  * @returns the persons for the chain
  */
-function personsOf(persons: StoredPeriod['persons']): PeriodPerson[] {
+function personsOf(persons: StoredElement['persons']): AuthorityElementPerson[] {
   return (persons ?? [])
     .map(({ person }) => relationId(person))
     .filter((id): id is number => typeof id === 'number')
