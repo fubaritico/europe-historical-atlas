@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { AttachRefusal } from './attachCities'
-import { attachHandler, titleEndpoints } from './attachEndpoint'
+import { attachCitiesUnder } from '../authorityElements/attachCitiesUnder'
+import { territoryEndpoints } from '../authorityElements/territoryEndpoints'
+import { Territories } from '../collections/Territories'
+import { Titles } from '../collections/Titles'
+import { titleEndpoints } from '../titles/attachEndpoint'
 
-import type { AttachPort, AttachResult, attachCities } from './attachCities'
-import type { AttachRequest } from './attachEndpoint'
+import { AttachRefusal, attachHandler } from './attachHandler'
+
+import type { AttachPort, AttachRequest } from './attachHandler'
+import type { AttachResult, attachCities } from '../titles/attachCities'
 
 /** Payload is never reached: the operation is a stand-in. */
 const PAYLOAD = {} as AttachPort
@@ -38,10 +43,33 @@ describe('attachHandler', () => {
   })
 
   describe('variants', () => {
-    it('is the route POST /:id/cities of the titles', () => {
-      expect(titleEndpoints.map(({ method, path }) => [method, path])).toEqual([
-        ['post', '/:id/cities'],
-      ])
+    it('is the route POST /:id/cities of the titles and of the territories, each on its collection', () => {
+      for (const endpoints of [titleEndpoints, territoryEndpoints]) {
+        expect(endpoints.map(({ method, path }) => [method, path])).toEqual([
+          ['post', '/:id/cities'],
+        ])
+      }
+      expect(Titles.endpoints).toBe(titleEndpoints)
+      expect(Territories.endpoints).toBe(territoryEndpoints)
+    })
+
+    it('runs the territory’s operation on the territories’ route (review QUAL-002)', async () => {
+      const [route] = territoryEndpoints
+      const find = vi.fn().mockResolvedValue({ docs: [] })
+      const request = {
+        ...signedIn({ year: 1400, places: [1] }, '9'),
+        payload: { find },
+      } as unknown as Parameters<NonNullable<typeof route>['handler']>[0]
+      const response = await route?.handler(request)
+      // No element of the territory: the territory's own refusal, never the title's
+      expect(await response?.json()).toEqual({
+        error:
+          'Aucun élément « sous l’autorité de » de ce territoire ne couvre 1400 : ajoutez-le d’abord.',
+      })
+      expect(find).toHaveBeenCalledWith(
+        expect.objectContaining({ collection: 'authority-elements' })
+      )
+      expect(attachCitiesUnder).toBeTypeOf('function')
     })
   })
 
@@ -132,7 +160,11 @@ describe('attachHandler', () => {
 
   describe('edge cases', () => {
     it('refuses a route with no title in it', async () => {
-      const response = await attachHandler(signedIn({ year: 1100, places: [1] }, null), PAYLOAD)
+      const response = await attachHandler(
+        signedIn({ year: 1100, places: [1] }, null),
+        PAYLOAD,
+        vi.fn<typeof attachCities>()
+      )
       expect(response.status).toBe(400)
     })
   })

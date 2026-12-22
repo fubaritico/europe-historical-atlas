@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { numberOf, yearOf } from '../../YearField/utils/readYear'
+
 import { attachClient } from './attachClient'
 import { mapYear } from './mapYear'
-import { numberOf, yearOf } from './readYear'
 import { resultSentence, resultsSummary } from './resultSentence'
 
 import type { AttachResult } from '../../../titles/attachCities'
@@ -129,7 +130,8 @@ describe('attachClient', () => {
     )
     expect(answer).toEqual({
       ok: false,
-      message: 'L’outil de contribution ne répond pas : aucune ville n’a été rattachée, réessayez.',
+      message:
+        'La réponse de l’outil de contribution n’est pas arrivée : réessayez — une ville déjà rattachée ne le sera pas deux fois.',
     })
   })
 })

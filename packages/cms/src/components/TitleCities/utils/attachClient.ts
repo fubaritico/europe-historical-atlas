@@ -10,7 +10,7 @@ export type AttachAnswer = { ok: true; results: AttachResult[] } | { ok: false; 
 
 /** Said when the route cannot be reached — the CMS's server, not the operation. */
 const SERVER_DOWN =
-  'L’outil de contribution ne répond pas : aucune ville n’a été rattachée, réessayez.'
+  'La réponse de l’outil de contribution n’est pas arrivée : réessayez — une ville déjà rattachée ne le sera pas deux fois.'
 
 /**
  * Whether a body is the route's answer.

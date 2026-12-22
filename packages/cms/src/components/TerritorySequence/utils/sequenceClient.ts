@@ -27,6 +27,14 @@ export interface CityUnder {
 /** What a read answers: its rows, or the sentence to show. */
 export type ReadAnswer<T> = { ok: true; rows: T[] } | { ok: false; message: string }
 
+/** What the read of a territory's elements answers: those it can show, and the ids of those it cannot. */
+export type ElementsAnswer =
+  { ok: true; rows: ListedElement[]; unreadable: number[] } | { ok: false; message: string }
+
+/** The answers an element may give, and its natures — the collection's own options. */
+const ANSWERS: readonly unknown[] = ['suzerain', 'sovereign', 'unknown']
+const NATURES: readonly unknown[] = ['effective', 'homage']
+
 /** Said when the CMS's server cannot be reached. */
 const SERVER_DOWN = 'L’outil de contribution ne répond pas : rechargez la page.'
 
@@ -74,22 +82,22 @@ function yearAt(date: unknown, end: 'start' | 'end'): number | null {
 }
 
 /**
- * An element as the list reads it, or `null` for one the CMS answered without its start.
+ * An element as the list reads it, or `null` for one the CMS answered without its start, or with an answer or a nature
+ * the collection does not offer — never read as another: the form refuses such an element, so one here is a defect.
  * @param doc - the document
  * @returns the element
  */
 function elementOf(doc: Doc): ListedElement | null {
   const start = yearAt(doc.date, 'start')
   if (typeof doc.id !== 'number' || start === null) return null
+  if (!ANSWERS.includes(doc.answersTo) || !NATURES.includes(doc.nature)) return null
   const suzerain = doc.suzerain as { name?: unknown } | null | undefined
-  const answer =
-    doc.answersTo === 'sovereign' || doc.answersTo === 'unknown' ? doc.answersTo : 'suzerain'
   return {
     id: doc.id,
     label: typeof doc.label === 'string' ? doc.label : `n° ${String(doc.id)}`,
-    answersTo: answer,
+    answersTo: doc.answersTo as ListedElement['answersTo'],
     suzerainName: typeof suzerain?.name === 'string' ? suzerain.name : null,
-    nature: doc.nature === 'homage' ? 'homage' : 'effective',
+    nature: doc.nature as ListedElement['nature'],
     start,
     end: yearAt(doc.date, 'end'),
     persons: Array.isArray(doc.persons) ? doc.persons.length : 0,
@@ -100,12 +108,12 @@ function elementOf(doc: Doc): ListedElement | null {
  * The elements « sous l'autorité de » of a territory.
  * @param territory - the territory, by id
  * @param fetchFile - how to fetch; the browser's in the page
- * @returns its elements by start, or the sentence to show
+ * @returns its elements by start and the ids of those it cannot read, or the sentence to show
  */
 export async function readElements(
   territory: number | string,
   fetchFile: typeof fetch = fetch
-): Promise<ReadAnswer<ListedElement>> {
+): Promise<ElementsAnswer> {
   const query = `where[territory][equals]=${encodeURIComponent(String(territory))}&depth=1&pagination=false&sort=date.start.year`
   const answer = await readDocs(
     `/api/authority-elements?${query}`,
@@ -113,12 +121,18 @@ export async function readElements(
     fetchFile
   )
   if (!answer.ok) return answer
-  const rows = answer.rows.map(elementOf).filter((row): row is ListedElement => row !== null)
-  if (rows.length < answer.rows.length)
-    console.warn(
-      `[CMS] ${String(answer.rows.length - rows.length)} element(s) answered without their start, not shown`
+  const rows: ListedElement[] = []
+  const unreadable: number[] = []
+  for (const doc of answer.rows) {
+    const element = elementOf(doc)
+    if (element !== null) rows.push(element)
+    else unreadable.push(Number(doc.id))
+  }
+  if (unreadable.length > 0)
+    console.error(
+      `[CMS] element(s) ${unreadable.join(', ')} of territory ${String(territory)} cannot be read: not shown`
     )
-  return { ok: true, rows }
+  return { ok: true, rows, unreadable }
 }
 
 /**

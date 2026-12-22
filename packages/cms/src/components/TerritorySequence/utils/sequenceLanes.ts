@@ -1,9 +1,11 @@
 /**
  * The frieze of a territory's dated sequence « sous l'autorité de » (CMS-777; the dev, 2026-12-22): each element a band
- * on the time axis, from its start to its end — the end entered, else the year before the next element of its nature
- * starts, else open to the axis's end. Two elements whose bands overlap go on two lanes; a gap between two bands is an
+ * on the time axis, from its start to its end — the end entered, never past the year before the next element of its
+ * nature starts (`core/data/territoryChain`'s `lastYearInForce`), else open to the axis's end. Two elements whose bands overlap go on two lanes; a gap between two bands is an
  * interregnum, left empty. Pure: the block draws what this returns.
  */
+
+import { lastYearInForce } from '@europe-historical-atlas/core/data/territoryChain'
 
 /** An element of the sequence, as the block reads it. */
 export interface SequenceElement {
@@ -47,22 +49,6 @@ export interface SequenceFrieze {
 const OPEN_TAIL = 25
 
 /**
- * The last year an element covers, as the chain reads it (`core/data/territoryChain`).
- * @param element - the element
- * @param all - every element of the territory
- * @returns its last year, or `null` when it is open
- */
-function lastYear(element: SequenceElement, all: readonly SequenceElement[]): number | null {
-  const next = all
-    .filter((other) => other.nature === element.nature && other.start > element.start)
-    .map((other) => other.start - 1)
-  const bound = Math.min(...next)
-  if (element.end !== null)
-    return Number.isFinite(bound) ? Math.min(element.end, bound) : element.end
-  return Number.isFinite(bound) ? bound : null
-}
-
-/**
  * The frieze of a territory's elements.
  * @param elements - the territory's elements, in any order
  * @returns the axis and the lanes; no lane for no element
@@ -77,7 +63,7 @@ export function sequenceLanes(elements: readonly SequenceElement[]): SequenceFri
   const bands = [...elements]
     .sort((a, b) => a.start - b.start || a.id - b.id)
     .map((element): SequenceBand => {
-      const last = lastYear(element, elements)
+      const last = lastYearInForce(element, elements)
       return { element, from: element.start, to: last ?? to, open: last === null }
     })
   const lanes: SequenceBand[][] = []

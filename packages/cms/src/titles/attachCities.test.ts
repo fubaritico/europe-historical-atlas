@@ -4,7 +4,9 @@ import path from 'node:path'
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { AttachRefusal, attachCities } from './attachCities'
+import { AttachRefusal } from '../attach/attachHandler'
+
+import { attachCities } from './attachCities'
 
 import type { Payload } from 'payload'
 
