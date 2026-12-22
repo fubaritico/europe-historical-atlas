@@ -247,10 +247,14 @@ describe('a year’s page', () => {
       expect(
         screen.getByRole('link', { name: 'Toutes les contradictions' }).getAttribute('href')
       ).toBe('/sources/1100/contradictions')
-      expect(screen.getByText('2 liens lus dans les sources.')).toBeTruthy()
-      expect(screen.getByRole('link', { name: 'Tous les liens' }).getAttribute('href')).toBe(
-        '/sources/1100/vassaux'
-      )
+      expect(
+        screen.getByText("2 éléments « sous l'autorité de » lus dans les sources.")
+      ).toBeTruthy()
+      expect(
+        screen
+          .getByRole('link', { name: "Tous les éléments « sous l'autorité de »" })
+          .getAttribute('href')
+      ).toBe('/sources/1100/vassaux')
     })
 
     it('lists a work by its author, its title and the cities it proves', async () => {
@@ -575,7 +579,7 @@ describe('a year’s vassals', () => {
       )
       const line = screen.getByText('vicomté de Carcassonne').closest('li') as HTMLElement
       expect(line.querySelector('summary')?.textContent).toBe(
-        'vicomté de Carcassonne Bernard Aton IV · lien contesté · 1 source'
+        'vicomté de Carcassonne Bernard Aton IV · élément contesté · 1 source'
       )
       expect(line.querySelector('ol')?.textContent).toBe(
         'Claude Devic, Histoire de Languedoc, p. 40 — dans la source : Bernardus vicecomeshominium fecit'
@@ -619,7 +623,11 @@ describe('a year’s vassals', () => {
   describe('edge cases', () => {
     it('says a year has no link', async () => {
       renderPage(SourcesVassals, { year: 1100, pages: [], groups: [] })
-      expect(await screen.findByText("Aucun lien n'est saisi pour cette année.")).toBeTruthy()
+      expect(
+        await screen.findByText(
+          "Aucun élément « sous l'autorité de » n'est saisi pour cette année."
+        )
+      ).toBeTruthy()
     })
   })
 
