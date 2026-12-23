@@ -65,10 +65,15 @@ export interface ElementLoop {
 /**
  * An element by its years, for the rule of its end.
  * @param element - the element
- * @returns its nature, start year and end year
+ * @returns its nature, start year and end year, and whether a map proposed it
  */
 function yearsOf(element: AuthorityElement): ElementYears {
-  return { nature: element.nature, start: element.start.year, end: element.end?.year ?? null }
+  return {
+    nature: element.nature,
+    start: element.start.year,
+    end: element.end?.year ?? null,
+    proposed: element.proposed === true,
+  }
 }
 
 /**

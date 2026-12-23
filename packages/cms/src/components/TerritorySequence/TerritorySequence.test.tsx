@@ -127,10 +127,15 @@ describe('TerritorySequence', () => {
       bretagne()
       render(<TerritorySequence />)
       const list = await screen.findByRole('list', { name: 'Ses éléments, dans l’ordre' })
-      expect(list.textContent).toContain(
-        'duché de Bretagne — souverain (939)de 939 à 1212 · 3 personnes'
-      )
-      expect(list.textContent).toContain('royaume de France (de fait, 1213)depuis 1213')
+      // Years, what is above, the nature — the territory's own name not repeated on its page
+      expect(
+        [...list.children].map((line) => [...line.children].map((c) => c.textContent))
+      ).toEqual([
+        ['de 939 à 1212', 'souverain', '3 personnes'],
+        ['depuis 1213', 'royaume de France', 'de fait'],
+      ])
+      expect(screen.getByText('sans fin connue')).toBeTruthy()
+      expect(screen.getByText(/^Les suzerains de ce territoire au fil du temps/)).toBeTruthy()
       expect(screen.getByText('1400 — 2 villes')).toBeTruthy()
       expect(screen.getByRole('link', { name: 'Nantes — 1400' }).getAttribute('href')).toBe(
         '/admin/collections/place-periods/4'
@@ -175,9 +180,7 @@ describe('TerritorySequence', () => {
     it('opens an element of the list in its drawer', async () => {
       bretagne()
       render(<TerritorySequence />)
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'duché de Bretagne — souverain (939)' })
-      )
+      await userEvent.click(await screen.findByRole('button', { name: 'souverain' }))
       expect(drawers.opened).toEqual([{ collectionSlug: 'authority-elements', id: 1 }])
     })
   })

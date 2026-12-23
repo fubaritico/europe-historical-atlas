@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { sequenceLanes } from './sequenceLanes'
+import { axisYears, sequenceLanes } from './sequenceLanes'
 
 import type { SequenceElement } from './sequenceLanes'
 
@@ -39,12 +39,58 @@ describe('sequenceLanes', () => {
       expect(frieze.lanes).toHaveLength(1)
       expect(frieze.lanes[0]?.map((band) => [band.from, band.to, band.open])).toEqual([
         [900, 1212, false],
-        [1213, 1213 + 25, true],
+        // A quarter of the 313 years named, past the last
+        [1213, 1213 + 79, true],
       ])
     })
   })
 
+  describe('the years written on the axis', () => {
+    it('writes a lone year and none after it: the open end is no year', () => {
+      expect(
+        axisYears(sequenceLanes([element(1, 1400, { under: 'seigneurie des O’Neill' })]))
+      ).toEqual([1400])
+    })
+
+    it('writes each start and each end entered', () => {
+      const frieze = sequenceLanes([element(1, 1066, { end: 1400 }), element(2, 1660)])
+      expect(axisYears(frieze)).toEqual([1066, 1400, 1660])
+    })
+
+    it('leaves out a year too close to the one before to be read', () => {
+      const frieze = sequenceLanes([
+        element(1, 900),
+        element(2, 1213, { under: 'royaume de France' }),
+        element(3, 1215, { under: 'royaume d’Angleterre' }),
+      ])
+      expect(axisYears(frieze)).toEqual([900, 1213])
+    })
+
+    it('writes one year at most against the right edge, the last', () => {
+      const frieze = sequenceLanes([
+        element(1, 1000, { end: 1050 }),
+        element(2, 1187, { end: 1200 }),
+      ])
+      expect(axisYears(frieze)).toEqual([1000, 1050, 1200])
+    })
+
+    it('ends at the last end entered when no band is open', () => {
+      const frieze = sequenceLanes([element(1, 1100, { end: 1300 })])
+      expect(frieze.to).toBe(1300)
+      expect(axisYears(frieze)).toEqual([1100, 1300])
+    })
+  })
+
   describe('variants', () => {
+    it('never cuts short a reading by a proposal of a map', () => {
+      const frieze = sequenceLanes([
+        element(1, 1130),
+        { ...element(2, 1500, { under: 'couronne d’Aragon' }), proposed: true },
+      ])
+      expect(frieze.lanes[0]?.[0]).toMatchObject({ from: 1130, open: true })
+      expect(frieze.lanes).toHaveLength(2)
+    })
+
     it('puts two readings of one start on two lanes', () => {
       const frieze = sequenceLanes([
         element(1, 1213, { under: 'royaume de France' }),
@@ -57,7 +103,8 @@ describe('sequenceLanes', () => {
       const frieze = sequenceLanes([element(1, 1066, { end: 1648 }), element(2, 1660)])
       expect(frieze.lanes[0]?.map((band) => [band.from, band.to])).toEqual([
         [1066, 1648],
-        [1660, 1660 + 25],
+        // A quarter of the 594 years named, past the last
+        [1660, 1660 + 149],
       ])
     })
 

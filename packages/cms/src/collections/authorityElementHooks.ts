@@ -55,14 +55,16 @@ export const writeElementLabel: CollectionBeforeChangeHook = async ({ data, req 
   if (territory === null || years === null) return data
   const below = await territoryName(req, territory)
   const nature = NATURE_WORDS[String(data.nature)] ?? String(data.nature)
+  // CARTO-794: drawn on a map, read in no source yet
+  const proposed = data.proposed === true ? ', proposé' : ''
   if (data.answersTo === 'sovereign' || data.answersTo === 'unknown') {
     const answer = data.answersTo === 'sovereign' ? 'souverain' : 'inconnu'
-    return { ...data, suzerain: null, label: `${below} — ${answer} (${years})` }
+    return { ...data, suzerain: null, label: `${below} — ${answer} (${years}${proposed})` }
   }
   const suzerain = relationId(data.suzerain)
   if (suzerain === null) return data
   const above = await territoryName(req, suzerain)
-  return { ...data, label: `${below} → ${above} (${nature}, ${years})` }
+  return { ...data, label: `${below} → ${above} (${nature}, ${years}${proposed})` }
 }
 
 /**

@@ -5,6 +5,7 @@ import { claimLines } from '../fields/claimLines'
 import { historicalDateField } from '../fields/historicalDate'
 import { FOLLOWED_NATURE, LINK_NATURES } from '../fields/linkNature'
 import { relationId } from '../fields/relationId'
+import { trimmedText } from '../fields/trimmedText'
 
 import { refuseElementLoop, writeElementLabel } from './authorityElementHooks'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
@@ -137,6 +138,28 @@ export const AuthorityElements: CollectionConfig = {
       description:
         'La durée datée : le début, obligatoire ; la fin quand une source la donne — sans elle, l’élément dure jusqu’au début du suivant.',
     }),
+    // CARTO-794 (the dev, 2026-12-23): a suzerain drawn on a map enters as a proposal — followed by the chain only where no
+    // element read is in force (`core/data/territoryChain`)
+    {
+      name: 'proposed',
+      type: 'checkbox',
+      label: 'Proposé, à vérifier',
+      defaultValue: false,
+      admin: {
+        description:
+          'Coché : le suzerain vient d’une carte, aucune lecture ne le dit encore. À décocher quand une source le confirme.',
+      },
+    },
+    {
+      name: 'proposedBy',
+      type: 'text',
+      label: 'La carte qui le propose',
+      hooks: { beforeValidate: [trimmedText] },
+      admin: {
+        condition: (_data, sibling) => (sibling as { proposed?: unknown }).proposed === true,
+        description: 'Le nom de la carte du Cartographe : « 1300 ».',
+      },
+    },
     // Optional (the dev, 2026-12-22: the sources condition nothing) — kept when a reading gives them, so an element says
     // where it comes from (review of the second coder, REPO-783)
     claimLines('Facultatif : la source qui dit cet élément — l’ouvrage, la page, la citation.'),

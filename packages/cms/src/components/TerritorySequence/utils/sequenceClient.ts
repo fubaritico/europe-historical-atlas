@@ -100,6 +100,7 @@ function elementOf(doc: Doc): ListedElement | null {
     nature: doc.nature as ListedElement['nature'],
     start,
     end: yearAt(doc.date, 'end'),
+    ...(doc.proposed === true ? { proposed: true } : {}),
     persons: Array.isArray(doc.persons) ? doc.persons.length : 0,
   }
 }

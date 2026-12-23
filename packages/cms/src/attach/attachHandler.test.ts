@@ -45,7 +45,7 @@ describe('attachHandler', () => {
       expect(territoryEndpoints.map(({ method, path }) => [method, path])).toEqual([
         ['post', '/:id/cities'],
       ])
-      expect(Territories.endpoints).toBe(territoryEndpoints)
+      expect(Territories.endpoints).toEqual(expect.arrayContaining(territoryEndpoints))
     })
 
     it('runs the territory’s operation on the territories’ route (review QUAL-002)', async () => {

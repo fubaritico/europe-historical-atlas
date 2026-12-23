@@ -1,0 +1,317 @@
+import {
+  authorityElementIndex,
+  elementsInForce,
+} from '@europe-historical-atlas/core/data/territoryChain'
+
+import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
+import { FOLLOWED_NATURE } from '../fields/linkNature'
+import { relationId } from '../fields/relationId'
+
+import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/politySync'
+import type { MapAbove, SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { AuthorityElement } from '@europe-historical-atlas/core/data/territoryChain'
+import type { PayloadRequest } from 'payload'
+
+/**
+ * A territory synchronised with a map of the Cartographer (CARTO-794): read as it stands in the map's year, and written
+ * with the values the author picked. **Nothing the author picks is refused here** (the dev, 2026-12-23): the CMS's own
+ * rules answer in their words.
+ *
+ * **A suzerain drawn on a map is entered « proposé, à vérifier »**, with the map's name, for the map's year.
+ */
+
+/** What the reads and the writes need of Payload's request. */
+export type SyncBase = Pick<PayloadRequest, 'payload'> & Partial<PayloadRequest>
+
+/**
+ * The elements a territory's chain follows in a year — two or more where the readings divide.
+ * @param req - the request
+ * @param territory - the territory
+ * @param year - the year
+ * @returns the elements
+ */
+async function elementsAt(
+  req: SyncBase,
+  territory: number,
+  year: number
+): Promise<AuthorityElement[]> {
+  const index = authorityElementIndex(await authorityElementsOfBase(req, territory))
+  return elementsInForce(index, territory, year)
+}
+
+/**
+ * A territory's record, its name in French.
+ * @param req - the request
+ * @param id - its number
+ * @returns the record
+ */
+function recordAt(req: SyncBase, id: number) {
+  return req.payload.findByID({ collection: 'territories', id, depth: 0, locale: 'fr', req })
+}
+
+/**
+ * Whom a territory is under in a year.
+ * @param req - the request
+ * @param id - its number
+ * @param year - the year
+ * @returns its suzerain's number and name — « sovereign » when an element says so, `null` when the CMS does not know
+ */
+async function suzerainAt(
+  req: SyncBase,
+  id: number,
+  year: number
+): Promise<Pick<SyncTerritory, 'suzerain' | 'suzerainName'>> {
+  const [element] = await elementsAt(req, id, year)
+  if (element?.answersTo === 'sovereign') return { suzerain: 'sovereign', suzerainName: null }
+  if (element?.answersTo !== 'suzerain') return { suzerain: null, suzerainName: null }
+  return {
+    suzerain: element.suzerain,
+    suzerainName: (await recordAt(req, element.suzerain)).name,
+  }
+}
+
+/**
+ * A territory as the dialogue compares it with the map.
+ * @param req - the request
+ * @param id - its number
+ * @param year - the map's year
+ * @returns the territory
+ */
+export async function readSyncTerritory(
+  req: SyncBase,
+  id: number,
+  year: number
+): Promise<SyncTerritory> {
+  const doc = await recordAt(req, id)
+  return {
+    id,
+    name: doc.name,
+    wikidata: doc.wikidata ?? null,
+    kind: doc.kind,
+    existsFrom: doc.existsFrom?.year ?? null,
+    existsTo: doc.existsTo?.year ?? null,
+    shortName: doc.shortName ?? null,
+    // A colour emptied by a batch may be stored as an empty text, which a map refuses
+    colour: doc.colour === '' ? null : (doc.colour ?? null),
+    ...(await suzerainAt(req, id, year)),
+  }
+}
+
+/**
+ * A year as the form stores a moment: the month and the day of the date it replaces are not its own.
+ * @param year - the year, or `null` to empty the moment
+ * @returns the moment
+ */
+function momentOf(year: unknown): Record<string, unknown> {
+  return { year, month: null, day: null, circa: false, margin: null }
+}
+
+/**
+ * The fields of the territory's record the values write — its suzerain is an element of its own, its number the base's.
+ * @param values - the values picked
+ * @returns the fields, by the names the collection gives them
+ */
+export function recordOf(values: SyncValues): Record<string, unknown> {
+  const { suzerain: _element, territory: _number, rank, existsFrom, existsTo, ...plain } = values
+  return {
+    ...plain,
+    ...(rank === undefined ? {} : { kind: rank }),
+    ...(existsFrom === undefined ? {} : { existsFrom: momentOf(existsFrom) }),
+    ...(existsTo === undefined ? {} : { existsTo: momentOf(existsTo) }),
+  }
+}
+
+/** Where a suzerain comes from: the map's year and its name. */
+type FromMap = Pick<SyncRequest, 'year' | 'map'>
+
+/**
+ * What an element says lies above, as the collection stores it, proposed by a map.
+ * @param above - what lies above on the map
+ * @param map - the map's name
+ * @returns the fields
+ */
+function proposal(above: MapAbove, map: string): Record<string, unknown> {
+  return {
+    ...(typeof above === 'number'
+      ? { answersTo: 'suzerain', suzerain: above }
+      : { answersTo: above, suzerain: null }),
+    proposed: true,
+    proposedBy: map,
+  }
+}
+
+/** The way back from each write done, in their order: the CMS's server writes in no transaction. */
+type WayBack = (() => Promise<unknown>)[]
+
+/**
+ * Take back what was written, the last first.
+ *
+ * **One that cannot be taken back is a `console.error`, and the others are still tried**: the refusal the author is told
+ * stays the first one, which says what to correct.
+ * @param back - the way back
+ */
+async function takeBack(back: WayBack): Promise<void> {
+  for (const undo of [...back].reverse())
+    try {
+      await undo()
+    } catch (error: unknown) {
+      console.error('[CMS] sync refused, and one of its writes could not be taken back', error)
+    }
+}
+
+/**
+ * Enter what a map says lies above a territory.
+ * @param req - the request
+ * @param territory - the territory
+ * @param above - what lies above it
+ * @param from - the map
+ * @param back - the way back, this write added
+ * @param end - the last year, the map's own unless another reading ran past it
+ */
+async function enter(
+  req: SyncBase,
+  territory: number,
+  above: MapAbove,
+  from: FromMap,
+  back: WayBack,
+  end: number | null = from.year
+): Promise<void> {
+  const { id } = await req.payload.create({
+    collection: 'authority-elements',
+    data: {
+      territory,
+      nature: FOLLOWED_NATURE,
+      date: { start: { year: from.year }, ...(end === null ? {} : { end: { year: end } }) },
+      ...proposal(above, from.map),
+    } as never,
+    req,
+  })
+  back.push(() => req.payload.delete({ collection: 'authority-elements', id, req }))
+}
+
+/**
+ * Set an element aside for the map's (CMS-797; the dev, 2026-12-23): one that started before the map's year ends the
+ * year before, its citations with it; one that starts that very year has no year left, and goes to the bin whole, where
+ * it can be restored. **Neither is rewritten**: a book's citation never comes to stand for what a map says.
+ * @param req - the request
+ * @param held - the element
+ * @param year - the map's year
+ * @param back - the way back, this write added
+ */
+async function setAside(
+  req: SyncBase,
+  held: AuthorityElement,
+  year: number,
+  back: WayBack
+): Promise<void> {
+  const collection = 'authority-elements'
+  const { id } = held
+  if (held.start.year === year) {
+    await req.payload.update({
+      collection,
+      id,
+      data: { deletedAt: new Date().toISOString() },
+      depth: 0,
+      req,
+    })
+    back.push(() =>
+      req.payload.update({ collection, id, data: { deletedAt: null }, depth: 0, trash: true, req })
+    )
+    return
+  }
+  const { date } = await req.payload.findByID({ collection, id, depth: 0, req })
+  await req.payload.update({
+    collection,
+    id,
+    data: { date: { ...date, end: momentOf(year - 1) } },
+    depth: 0,
+    req,
+  })
+  back.push(() => req.payload.update({ collection, id, data: { date }, depth: 0, req }))
+}
+
+/**
+ * Put a territory under what the map says, from the map's year on.
+ *
+ * With nothing known that year, the map's word is entered for that year alone. **Over what is in force already, it takes
+ * its place**, to where that one ended: every element in force is set aside, the ones hidden behind it too — an older
+ * reading, a homage —, for a reading always passes before a proposal (`elementsInForce`).
+ * @param req - the request
+ * @param territory - the territory
+ * @param above - what lies above it
+ * @param from - the map
+ * @param back - the way back, its writes added
+ */
+async function putUnder(
+  req: SyncBase,
+  territory: number,
+  above: MapAbove,
+  from: FromMap,
+  back: WayBack
+): Promise<void> {
+  const replaced = await elementsAt(req, territory, from.year)
+  const ends = replaced.map(({ end }) => end?.year ?? Infinity)
+  const end = Math.max(from.year, ...ends)
+  // Each pass takes at least one element out of the year, so it ends
+  for (let held = replaced; held.length > 0; held = await elementsAt(req, territory, from.year))
+    for (const element of held) await setAside(req, element, from.year, back)
+  await enter(req, territory, above, from, back, Number.isFinite(end) ? end : null)
+}
+
+/**
+ * Write what the author picked, each write adding its way back.
+ * @param req - the request
+ * @param id - the territory's number
+ * @param asked - the year, the map, the values and the map's chain above
+ * @param back - the way back
+ */
+async function writePicked(
+  req: SyncBase,
+  id: number,
+  asked: SyncRequest,
+  back: WayBack
+): Promise<void> {
+  const { suzerain } = asked.values
+  if (suzerain !== undefined) {
+    // The suzerain's own place in the year, from the highest down: an element is refused under a territory that has none
+    for (const link of asked.above)
+      if ((await elementsAt(req, link.territory, asked.year)).length === 0)
+        await enter(req, link.territory, link.above, asked, back)
+    await putUnder(req, id, typeof suzerain === 'number' ? suzerain : 'sovereign', asked, back)
+  }
+  const data = recordOf(asked.values)
+  if (Object.keys(data).length === 0) return
+  await req.payload.update({ collection: 'territories', id, data, locale: 'fr', depth: 0, req })
+}
+
+/**
+ * Write on a territory what the author picked on the map's side — **all of it, or nothing**: a refusal of the CMS (a
+ * loop, a Wikidata item already taken) takes back what was written before it.
+ * @param req - the request
+ * @param id - the territory's number
+ * @param asked - the year, the map, the values and the map's chain above
+ * @throws {unknown} what refused, once the rest is taken back
+ */
+export async function writeSyncTerritory(
+  req: SyncBase,
+  id: number,
+  asked: SyncRequest
+): Promise<void> {
+  const back: WayBack = []
+  try {
+    await writePicked(req, id, asked, back)
+  } catch (error: unknown) {
+    await takeBack(back)
+    throw error
+  }
+}
+
+/**
+ * The territory's number a route names.
+ * @param params - the route's parameters
+ * @returns the number, or `null`
+ */
+export function territoryOf(params: Record<string, unknown> | undefined): number | null {
+  const id = Number(relationId(params?.id))
+  return Number.isInteger(id) && id > 0 ? id : null
+}

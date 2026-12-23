@@ -1,0 +1,27 @@
+/*
+ * The colour of a territory: the design system's field in Payload's admin, its colour roles set to Payload's own
+ * variables, as `citySheet.css` does — on the field, never on `:root`.
+ */
+.colour-field {
+  --color-surface: var(--theme-input-bg);
+  --color-surface-raised: var(--theme-elevation-50);
+  --color-surface-sunken: var(--theme-elevation-0);
+  --color-fill: var(--theme-elevation-100);
+  --color-fill-hover: var(--theme-elevation-150);
+  --color-hover: var(--theme-elevation-100);
+  --color-pressed: var(--theme-elevation-150);
+  --color-selected: var(--theme-elevation-100);
+  --color-track: var(--theme-elevation-150);
+  --color-text: var(--theme-text);
+  --color-text-secondary: var(--theme-elevation-600);
+  --color-text-placeholder: var(--theme-elevation-400);
+  --color-text-disabled: var(--theme-elevation-300);
+  --color-text-destructive: var(--theme-error-600);
+  --color-border: var(--theme-elevation-150);
+  --color-border-strong: var(--theme-elevation-400);
+  --color-border-strong-hover: var(--theme-elevation-550);
+  --color-focus: var(--theme-elevation-600);
+
+  position: relative;
+  max-width: 360px;
+}

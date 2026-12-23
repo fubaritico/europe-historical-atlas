@@ -757,6 +757,10 @@ export interface Territory {
    */
   name: string;
   /**
+   * Écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ».
+   */
+  shortName?: string | null;
+  /**
    * Une terre tenue — d’un empire à une seigneurie — ou une charge exercée.
    */
   kind:
@@ -804,6 +808,10 @@ export interface Territory {
    * L’identifiant de l’élément, par exemple Q1218 pour Jérusalem. Unique : une seconde fiche avec le même identifiant est refusée.
    */
   wikidata?: string | null;
+  /**
+   * La couleur de ce territoire sur les cartes, la même d’une carte à l’autre. Elle se synchronise dans le Cartographe.
+   */
+  colour?: string | null;
   /**
    * Sa création, ou sa première mention.
    */
@@ -918,6 +926,14 @@ export interface AuthorityElement {
       calendar?: ('julian' | 'gregorian') | null;
     };
   };
+  /**
+   * Coché : le suzerain vient d’une carte, aucune lecture ne le dit encore. À décocher quand une source le confirme.
+   */
+  proposed?: boolean | null;
+  /**
+   * Le nom de la carte du Cartographe : « 1300 ».
+   */
+  proposedBy?: string | null;
   /**
    * Facultatif : la source qui dit cet élément — l’ouvrage, la page, la citation.
    */
@@ -1448,6 +1464,7 @@ export interface PeopleSelect<T extends boolean = true> {
  */
 export interface TerritoriesSelect<T extends boolean = true> {
   name?: T;
+  shortName?: T;
   kind?: T;
   otherNames?:
     | T
@@ -1457,6 +1474,7 @@ export interface TerritoriesSelect<T extends boolean = true> {
         id?: T;
       };
   wikidata?: T;
+  colour?: T;
   existsFrom?:
     | T
     | {
@@ -1515,6 +1533,8 @@ export interface AuthorityElementsSelect<T extends boolean = true> {
               calendar?: T;
             };
       };
+  proposed?: T;
+  proposedBy?: T;
   lines?:
     | T
     | {

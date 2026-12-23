@@ -7,6 +7,11 @@ paths:
 
 Open issues of `packages/cms`, the contribution system (Payload). Loaded by path; indexed in `.claude/known-issues.md`.
 
+- **Presque aucune fiche de ville n'a de territoire depuis le retrait des titres** (22/12, CMS-784 ; mesuré le 23/12) : 38 772 fiches
+  tenaient leur territoire d'un titre ; 150 sur 40 906 en ont un par les éléments « sous l'autorité de » (la France de 1400). **Ne pas
+  exporter la base** : les villes sortiraient sans leur territoire. L'ancien rattachement est dans la seule sauvegarde
+  `packages/cms/.backups/cms-20261222-195546-20261222_022440_authority_elements_lines.db` — **ne jamais l'effacer** avant que les
+  siècles soient ressaisis. **Sévérité : bloquant pour l'export.**
 - **Les migrations du CMS, trois pièges qui restent** (15/11, CMS-276, CMS-422) : (1) **un renommage** de table ou de
   colonne fait poser sa question à `migrate:create` (drizzle-kit) — une telle migration s'écrit à la main, prouvée par
   `src/migrate/migrateBase.test.ts` et sur une copie de sa base ; (2) **jamais de DROP TABLE** dans une migration : les
@@ -26,7 +31,7 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
   (`collections/claimDependants.ts`, 15/11, CMS-422) : les clés de la base sont `ON DELETE set null`, et un élément
   vidé changerait de sens. Le refus tient par Payload seul — un SQL écrit à la main sur la base le contourne.
   **Sévérité : à savoir.**
-- **Un élément « sous l'autorité de » en double n'est refusé par rien** (22/12, vu en retirant les titres, CMS-784) : le refus
+- **Un élément « sous l'autorité de » en double n'est refusé par rien dans l'admin** (`cms:batch`, lui, retrouve l'élément existant ; 22/12, vu en retirant les titres, CMS-784) : le refus
   des doublons (le dev, 15/11 : _« there must never again be duplicates »_) ne tenait que les titres et les maillons
   (`refuseDuplicateClaim`, parti avec eux) ; la collection `authority-elements` ne l'a jamais eu. Deux éléments de même
   territoire, même suzerain, même nature et mêmes années passent ; la chaîne n'en montre qu'un chemin, mais la frise en
@@ -227,3 +232,10 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
   the work Longnon, _Atlas historique_ (texte), twice (sources 48 and 8170) — the historian's. **Since 2026-12-15** a
   relative `meta.path` (in the data, a `match` or a `where`, by equality) is refused at the file's reading
   (`batch/sourceAddress.ts`): the base keeps absolute paths and links only. **Severity: à savoir.**
+
+- **A territory's colour field sets the design system's colour roles a second time** (2026-12-23, CMS-796): `components/ColourField/colourField.css`
+  repeats part of `citySheet.css`, whose names a test checks against Payload's; the copy has none. **Remedy**: one shared sheet, and the test on
+  it, at the third component of the design system in the admin. **Severity: cosmétique.**
+- **The export does not carry the short name, the colour nor « proposé »** (2026-12-23, CARTO-794): `export/toContentTerritory.ts` and
+  `toContentElements.ts` are unchanged, so a proposed suzerain would leave the base as one read. **Trigger**: the next export, already blocked by the
+  cities without a territory (first entry). **Severity: gênant at the export.**

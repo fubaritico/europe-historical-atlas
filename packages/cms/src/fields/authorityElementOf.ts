@@ -35,6 +35,8 @@ export interface StoredElement {
   readonly date?: EventDateFields | null
   /** The persons holding the territory over it, as a bonus. */
   readonly persons?: readonly { readonly person?: unknown }[] | null
+  /** Whether a map proposed it, no source giving it yet (CARTO-794). */
+  readonly proposed?: boolean | null
 }
 
 /**
@@ -67,6 +69,7 @@ export function authorityElementOf(element: StoredElement): AuthorityElement | n
     nature: element.nature,
     ...dates,
     persons: personsOf(element.persons),
+    ...(element.proposed === true ? { proposed: true } : {}),
   }
   if (element.answersTo === 'sovereign' || element.answersTo === 'unknown')
     return { ...base, answersTo: element.answersTo }

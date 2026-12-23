@@ -14,6 +14,10 @@ import type { ReactNode } from 'react'
 
 import './territorySequence.css'
 
+/** What the sequence is and how it works, said under its title (the dev, 2026-12-23). */
+const ABOUT =
+  'Les suzerains de ce territoire au fil du temps : un élément par suzerain, avec son année de début et, si on la connaît, son année de fin. Sans fin connue, un élément dure jusqu’au début du suivant. Un espace vide sur la frise est une période où l’on ne sait pas. Cliquez sur un nom pour ouvrir l’élément et le corriger.'
+
 /**
  * What a read shows: that it runs, its failure, or its rows.
  * @param answer - the answer, `null` while it is read
@@ -53,6 +57,7 @@ function SavedTerritory({ territory }: { territory: number | string }) {
     <div className="field-type territory-sequence">
       <section aria-labelledby={`${ids}-sequence`}>
         <h3 id={`${ids}-sequence`}>Sous l’autorité de</h3>
+        <p className="field-description territory-sequence__about">{ABOUT}</p>
         {shown(elements, (rows) => (
           <ElementSequence elements={rows} onChange={reload} />
         ))}

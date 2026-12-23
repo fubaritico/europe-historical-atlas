@@ -53,6 +53,12 @@ describe('authorityElementOf', () => {
       expect(read?.end?.year).toBe(1488)
     })
 
+    // CARTO-794: the chain follows a proposal only where nothing read is in force, so it must be told
+    it('says an element a map proposed, and leaves one read unmarked', () => {
+      expect(authorityElementOf({ ...BRETON, proposed: true })?.proposed).toBe(true)
+      expect(authorityElementOf({ ...BRETON, proposed: false })).not.toHaveProperty('proposed')
+    })
+
     it('reads populated relations as their ids', () => {
       const read = authorityElementOf({ ...BRETON, territory: { id: 2 }, suzerain: { id: 3 } })
       expect(read).toMatchObject({ territory: 2, suzerain: 3 })

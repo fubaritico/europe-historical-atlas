@@ -1,4 +1,7 @@
 import { bandAbove, bandYears } from '../utils/bandWords'
+import { placeOnAxis } from '../utils/sequenceLanes'
+
+import { SequenceAxis } from './SequenceAxis'
 
 import type { SequenceFrieze as Frieze, SequenceBand } from '../utils/sequenceLanes'
 
@@ -9,10 +12,10 @@ import type { SequenceFrieze as Frieze, SequenceBand } from '../utils/sequenceLa
  * @returns its left edge and its width
  */
 function placeOf(band: SequenceBand, frieze: Frieze): { left: string; width: string } {
-  const years = frieze.to - frieze.from + 1
+  const left = placeOnAxis(frieze, band.from)
   return {
-    left: `${String(((band.from - frieze.from) / years) * 100)}%`,
-    width: `${String(((band.to - band.from + 1) / years) * 100)}%`,
+    left: `${String(left * 100)}%`,
+    width: `${String((placeOnAxis(frieze, band.to + 1) - left) * 100)}%`,
   }
 }
 
@@ -45,10 +48,7 @@ export function SequenceFrieze({ frieze }: { frieze: Frieze }) {
           ))}
         </div>
       ))}
-      <div className="territory-sequence__axis">
-        <span>{frieze.from}</span>
-        <span>{frieze.to}</span>
-      </div>
+      <SequenceAxis frieze={frieze} />
     </div>
   )
 }

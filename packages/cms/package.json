@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@europe-historical-atlas/core": "workspace:^",
+    "@fubaritico/behaviors": "catalog:",
     "@fubaritico/react": "catalog:",
     "@fubaritico/styles": "catalog:",
     "@fubaritico/tokens": "catalog:",

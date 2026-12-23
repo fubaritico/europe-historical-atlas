@@ -237,12 +237,14 @@ erDiagram
   }
   territories["Territoire"] {
     text name "Nom · requis"
+    text shortName "Nom court"
     select kind "Sorte · requis"
     array otherNames "Le nom dans les autres langues"
     select otherNames_language "Langue · requis"
     text otherNames_form "Nom · requis"
     text otherNames_id "ID"
     text wikidata "Wikidata"
+    text colour "Couleur"
     group existsFrom "Existe depuis"
     number existsFrom_year "Année"
     number existsFrom_month "Mois"
@@ -282,6 +284,8 @@ erDiagram
     checkbox date_end_circa "Vers (année estimée)"
     number date_end_margin "Marge (± ans)"
     select date_end_calendar "Calendrier du jour"
+    checkbox proposed "Proposé, à vérifier"
+    text proposedBy "La carte qui le propose"
     array lines "Ce que disent les sources"
     relationship lines_source "Source · requis"
     text lines_where "Où"

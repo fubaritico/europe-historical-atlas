@@ -2,31 +2,80 @@
 .territory-sequence {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--base) * 1.6);
+  gap: calc(var(--base) * 2.4);
+  padding-top: calc(var(--base) * 1.2);
 }
 
+/* One rhythm for each block: its title, then what it holds, evenly spaced */
+.territory-sequence > section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--base);
+}
+
+.territory-sequence > section > * {
+  margin: 0;
+}
+
+/* A paragraph to read, not a line across the whole page */
+.territory-sequence__about {
+  max-width: 760px;
+}
+
+.territory-sequence h4 {
+  padding-top: calc(var(--base) * 0.6);
+}
+
+.territory-sequence__add,
+.territory-sequence > section > .btn {
+  align-self: flex-start;
+}
+
+/* The year the cities are attached at: the height of Payload's own fields, the width of a year, close to its label */
+.territory-sequence > section > .field-label {
+  margin-bottom: calc(var(--base) * -0.6);
+  padding: 0;
+}
+
+.territory-sequence > section > input {
+  align-self: flex-start;
+  width: 120px;
+  height: calc(var(--base) * 2);
+  padding: 0 calc(var(--base) * 0.75);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+/* The frieze */
 .territory-sequence__frieze {
-  margin: calc(var(--base) * 0.6) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .territory-sequence__lane {
   position: relative;
-  height: 32px;
-  margin-bottom: 4px;
+  height: 36px;
 }
 
 .territory-sequence__band {
+  box-sizing: border-box;
   position: absolute;
   top: 0;
   bottom: 0;
   min-width: 4px;
   overflow: hidden;
-  padding: 0 calc(var(--base) * 0.3);
+  padding: 0 calc(var(--base) * 0.6);
   border: 1px solid var(--theme-elevation-400);
-  background: var(--theme-elevation-100);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-150);
   color: var(--theme-text);
-  font-size: 12px;
-  line-height: 30px;
+  font-size: 13px;
+  line-height: 34px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -48,22 +97,81 @@
   border-style: dashed;
 }
 
-/* No end known: the band is left open at its right */
+/* No end known: the band fades out at its right */
 .territory-sequence__band--open {
   border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  mask-image: linear-gradient(to right, #000 max(50%, calc(100% - 140px)), transparent);
 }
 
 .territory-sequence__axis {
-  display: flex;
-  justify-content: space-between;
-  border-top: 1px solid var(--theme-elevation-400);
-  color: var(--theme-elevation-600);
-  font-size: 12px;
+  position: relative;
+  height: 30px;
+  border-top: 1px solid var(--theme-elevation-250);
+  color: var(--theme-elevation-650);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
 }
 
+/* A year, under a tick at its place */
+.territory-sequence__tick {
+  position: absolute;
+  top: 0;
+  padding: 8px 0 0 6px;
+}
+
+.territory-sequence__tick::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-left: 1px solid var(--theme-elevation-400);
+}
+
+.territory-sequence__tick--late {
+  padding: 8px 6px 0 0;
+}
+
+.territory-sequence__tick--late::before {
+  right: 0;
+  left: auto;
+}
+
+.territory-sequence__no-end {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  font-style: italic;
+}
+
+/* The elements, in columns: the years, what is above, the nature */
 .territory-sequence__elements {
-  margin: 0 0 calc(var(--base) * 0.6);
-  padding-left: calc(var(--base) * 1.2);
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  padding: 0;
+  list-style: none;
+}
+
+.territory-sequence__line {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: calc(var(--base) * 1.2);
+  align-items: baseline;
+  padding: calc(var(--base) * 0.5) 0;
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+.territory-sequence__line:first-child {
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.territory-sequence__years {
+  color: var(--theme-elevation-650);
+  font-variant-numeric: tabular-nums;
 }
 
 .territory-sequence__element {
@@ -74,14 +182,15 @@
   font: inherit;
   text-align: left;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.territory-sequence__years {
-  margin-left: calc(var(--base) * 0.5);
-  color: var(--theme-elevation-600);
+.territory-sequence__details {
+  color: var(--theme-elevation-650);
 }
 
+/* The cities, year by year */
 .territory-sequence__year ul {
   max-height: 320px;
   overflow-y: auto;

@@ -359,7 +359,7 @@ importers:
         version: 0.12.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.12.0(next@16.5.1(@babel/core@7.29.7)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 0.12.0(next@16.5.1(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@fubaritico/styles':
         specifier: 'catalog:'
         version: 0.12.0(@fubaritico/tokens@0.12.0)
@@ -445,9 +445,12 @@ importers:
       '@europe-historical-atlas/core':
         specifier: workspace:^
         version: link:../core
+      '@fubaritico/behaviors':
+        specifier: 'catalog:'
+        version: 0.12.0
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.12.0(next@16.5.1(@babel/core@7.29.7)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 0.12.0(next@16.5.1(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@fubaritico/styles':
         specifier: 'catalog:'
         version: 0.12.0(@fubaritico/tokens@0.12.0)
@@ -731,7 +734,7 @@ importers:
         version: 5.3.1
       '@fubaritico/react':
         specifier: 'catalog:'
-        version: 0.12.0(next@16.5.1(@babel/core@7.29.7)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 0.12.0(next@16.5.1(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@fubaritico/styles':
         specifier: 'catalog:'
         version: 0.12.0(@fubaritico/tokens@0.12.0)
@@ -6115,7 +6118,7 @@ snapshots:
 
   '@fubaritico/behaviors@0.12.0': {}
 
-  '@fubaritico/react@0.12.0(next@16.5.1(@babel/core@7.29.7)(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@fubaritico/react@0.12.0(next@16.5.1(@types/node@24.19.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@fubaritico/behaviors': 0.12.0
       '@fubaritico/variants': 0.12.0

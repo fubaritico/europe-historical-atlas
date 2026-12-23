@@ -176,6 +176,22 @@ describe('AuthorityElements', () => {
       expect(saved.label).toBe('royaume d’Angleterre → royaume de France (hommage, 1259–1294)')
     })
 
+    // CARTO-794: a suzerain drawn on a map enters marked, for the map's year
+    it('names an element a map proposed « proposé », and keeps the map’s name', async () => {
+      const saved = await element({
+        territory: england,
+        answersTo: 'suzerain',
+        suzerain: france,
+        date: { start: { year: 1030 }, end: { year: 1030 } },
+        proposed: true,
+        proposedBy: ' 1030 ',
+      })
+      expect(saved.label).toBe(
+        'royaume d’Angleterre → royaume de France (de fait, 1030–1030, proposé)'
+      )
+      expect(saved.proposedBy).toBe('1030')
+    })
+
     it('empties the suzerain of an element that says sovereign', async () => {
       const saved = await element({
         territory: england,

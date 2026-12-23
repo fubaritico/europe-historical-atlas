@@ -1,10 +1,12 @@
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
 import { territoryEndpoints } from '../authorityElements/territoryEndpoints'
+import { colourField } from '../fields/colour'
 import { groupAt, momentGroup } from '../fields/historicalDate'
 import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
+import { syncEndpoints } from '../sync/syncEndpoints'
 
 import { refreshElementsOfTerritory } from './claimDependants'
 import { registerRefusals } from './refuseRemovingCited'
@@ -83,7 +85,8 @@ export const Territories: CollectionConfig = {
   // CMS-509: a territory removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
   // CMS-777: the cities under its authority, attached at a year from its page
-  endpoints: territoryEndpoints,
+  // CARTO-794: read and written by the Cartographer's « Synchronize polity »
+  endpoints: [...territoryEndpoints, ...syncEndpoints],
   hooks: {
     afterChange: [refreshElementsOfTerritory],
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
@@ -104,6 +107,16 @@ export const Territories: CollectionConfig = {
           'Le nom français du territoire. Son nom dans les autres langues, l’anglais compris, se saisit dans le tableau ci-dessous.',
       },
     },
+    // CARTO-794: what a map writes where the name does not fit; synchronised with the Cartographer's « Nom court »
+    {
+      name: 'shortName',
+      type: 'text',
+      label: 'Nom court',
+      hooks: { beforeValidate: [trimmedText] },
+      admin: {
+        description: 'Écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ».',
+      },
+    },
     {
       name: 'kind',
       type: 'select',
@@ -118,6 +131,7 @@ export const Territories: CollectionConfig = {
     // the chains read; the others stand in this table, shared with the places.
     otherNamesField('pour le comté de Champagne : anglais « County of Champagne »'),
     wikidataField,
+    colourField,
     {
       type: 'row',
       fields: [

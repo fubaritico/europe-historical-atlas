@@ -1,14 +1,15 @@
 import { useDocumentDrawer } from '@payloadcms/ui'
 
-import { bandYears } from '../utils/bandWords'
+import { bandAbove, bandDetails, bandYears } from '../utils/bandWords'
 
 import type { SequenceBand } from '../utils/sequenceLanes'
 
 /**
- * An element of the list: its name, which opens it in Payload's drawer, the years it covers, and its persons counted.
+ * An element of the list, in columns: the years it covers, what is above the territory — which opens it in Payload's
+ * drawer — and the nature of the tie. The territory's own name is not repeated: this is its page.
  * @param props - the element
  * @param props.band - its band, for the years it covers
- * @param props.label - its name, written by the CMS
+ * @param props.label - its whole name, written by the CMS, shown at the pointer
  * @param props.persons - how many persons it names
  * @param props.onChange - called once it is saved or removed
  * @returns the line
@@ -37,12 +38,10 @@ export function ElementLine({
 
   // Render
   return (
-    <li>
-      <ElementToggler className="territory-sequence__element">{label}</ElementToggler>
-      <span className="territory-sequence__years">
-        {bandYears(band)}
-        {persons > 0 && ` · ${String(persons)} personne${persons > 1 ? 's' : ''}`}
-      </span>
+    <li className="territory-sequence__line" title={label}>
+      <span className="territory-sequence__years">{bandYears(band)}</span>
+      <ElementToggler className="territory-sequence__element">{bandAbove(band)}</ElementToggler>
+      <span className="territory-sequence__details">{bandDetails(band, persons)}</span>
       <ElementDrawer onSave={onChange} onDelete={handleDelete} />
     </li>
   )
