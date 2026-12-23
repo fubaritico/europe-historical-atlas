@@ -1,4 +1,142 @@
 <!-- moved from next.md on 2026-12-18 (end-session, coder) — the resume point of 17/12 at 23 h 10, verbatim -->
+
+## Déplacé de next.md le 23/12/2026 à 18 h (le bloc du codeur), verbatim
+
+**▶ LE CODEUR, 23/12 à 14 h 55 — ON S'ORGANISE D'ABORD.** Le dev donne le cadre à la reprise ; je ne lance rien avant. Le ticket principal
+est **CARTO-790** : l'état, la méthode et les règles y sont. Le détail d'avant est dans `archive/next-history.md`.
+
+### 1. L'ordre du travail sur les cartes
+
+| ordre | quoi | ticket | état |
+| --- | --- | --- | --- |
+| 1 | Organiser avec le dev | CARTO-790 | à la reprise |
+| 2 | Rendre 1300, 1400 et 1500 fonctionnelles : Wikidata et fiche du CMS pour chaque territoire | CARTO-794 | à faire ; 264/465, 258/445, 162/444 |
+| 3 | Dessiner les divisions de chaque pays | CARTO-793 | en cours ; faites pour la Hongrie et l'Italie de 1500 |
+| 4 | Remplacer les anciennes cartes : `1300` → `1300-old`, puis `1300-sans-gisco` → `1300` | CARTO-790 | pas fait |
+| 5 | Dessiner 1200, puis 1100, puis 1000 | CARTO-790 | à venir |
+
+### 2. Ce qu'il doit trancher
+
+- Le moment de l'échange des cartes ; ma proposition : quand la nouvelle est fonctionnelle.
+- Le commit : rien n'est commité (la skill des cartes, `couleurs.tsv`, les scripts de REPO-788, l'ajout de `core`).
+- Florence, Sienne et Lucques ont la même couleur en 1500, parce que 1200 la leur donne.
+- `packages/cartographer/src/ui/icons/checked.svg` est un fichier du dev, ajouté le 23/12 : ne pas le toucher, lui demander à quoi il sert.
+
+### 3. Avant de coder la synchronisation (CARTO-794)
+
+- Trier les 76 noms de territoires en double, avec l'historien ; montrer la liste au dev avant toute fusion.
+- Ajouter au CMS la case « proposé, à vérifier » (décidé) : une migration, l'historien prévenu avant. Il a donné son accord le matin, puis
+  elle a été remise à plus tard : lui redemander une pause.
+- La règle est écrite et testée dans `core/data/territoryChain.ts` (**non commité**) : une proposition ne compte que là où aucun lien lu n'est en
+  vigueur. Le champ du CMS, son écran et l'export ne la connaissent pas encore.
+- Ne pas exporter la base (`known-issues/cms.md`).
+
+**Le rappel de CORE-486** (sa demande, 19/11) est tenu : il l'a lancé le 17/12 au soir ; le code est fait, la donnée de la
+Carélie lui reste. **Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
+
+## Déplacé de next.md le 23/12/2026 à 14 h 55 (le bloc du codeur, remplacé par un point de reprise ordonné), verbatim
+
+**▶ LE CODEUR, 23/12 à 11 h 40 — D'ABORD : CARTO-793, sa demande** (« les comitats de Hongrie, etc., les divisions propres à chaque pays »).
+Glaner par pays des cartes précises de ses divisions à l'année dessinée, les dessiner sous leur souverain, envoyer territoires et liens au
+CMS **avant** que l'historien cherche ; il confirme ou corrige dans les livres ; la carte reprend le résultat. Il a dit : la cohérence et le
+rangement viennent après. **À trancher avec lui avant de coder** : dans le CMS, un lien venu d'une carte est « proposé, à vérifier », jamais
+prouvé (ma condition, dite, pas encore validée). Aucune carte de divisions n'est cherchée. CMS-791 et CARTO-792 vont avec.
+
+- **L'épique est CARTO-790, « En cours »** (23/12) : 1300, 1400, 1500 en cours ; 1200 et 1100 à venir ; 1000 ensuite. Une carte est fonctionnelle
+  quand tous ses territoires ont leur Wikidata et leur fiche du CMS (264/465, 258/445, 162/444). **CARTO-794, à faire** : la synchronisation carte → CMS.
+- **Le remplacement des cartes** (décidé le 23/12, pas encore fait) : l'ancienne `1300` devient `1300-old`, gardée un temps ; `1300-sans-gisco` devient `1300` ;
+  pareil pour chaque année.
+- **1500 est refaite** (Hongrie de Csánki 1490, Italie de 1499, fin de 1500, Milan et Gênes hachurées, couleurs désaturées sur les trois cartes). La liste cochée :
+  `workspaces/draw-from-plate/1500/suivi.md`. Ce qui suit sur 1500 date du matin.
+- **Son avis sur 1300 et 1500 (23/12)** : _« on n'y est toujours pas … il doit y avoir des coquilles partout »_, et il a peur que ça
+  continue n'importe comment. Il avait raison : la Savoie était en France en 1500, Chambéry dans le Dauphiné en 1300. Corrigé et installé à
+  11 h 35 (273 et 465 territoires). **Mes villes témoins ne voyaient rien : un contrôle de la FORME manque** — comparer, pays par pays,
+  la carte finie à la carte source générale, et lui montrer les écarts. À faire avant toute nouvelle carte.
+- **Comment elles sont faites** (il l'a demandé) : des cartes d'atlas et de Commons, calées, découpées, empilées ; quand deux cartes se
+  contredisent, l'ordre d'empilage décide, d'où l'erreur de Savoie. Aucun tracé de nos anciennes cartes ; les noms, identifiants, couleurs, et
+  une part des rattachements de 1300 en viennent. Tout est dans le `sources.txt` de chaque carte (`years/1300-sans-gisco`, `1500-sans-gisco`, hors de git).
+- **Les vassaux ottomans : il dit qu'on ne les voit pas** (« c'est comme si on avait parlé de rien »). Ils sont vassaux dans le fichier et en
+  cinq verts différents ; le Cartographe ne montre un vassal que par un trait fin. Remède à lui proposer : une seule teinte, proche du vert de
+  l'Empire (`TINT` dans `couleurs.py`).
+- **La Norvège de 1500** est encore sous le Danemark ; la Suède est un royaume à part (corrigé d'après l'historien). Question posée, pas de réponse.
+- **Reste sur 1500** : l'Orient ; Silésie, Bavière, Autriche d'une planche de tout le XVe siècle ; Gênes sous la France, non lu. L'historien
+  relira les rattachements de 1300 et saisit les cartes de la cartothèque.
+- **Pour reprendre une carte** : 1300 — `workspaces/draw-from-plate/1300/carte-de-1300-2026-12-23/scripts/` (`assembler.py <dossier>`,
+  `finir.py`, `temoins.py`, `tient.py`) ; 1500 — `TMP/cartes-1500/europe/` (la carte installée = `asm/sortie16`). Avant d'écrire : `cmp` avec la
+  dernière version installée, il a peut-être touché la carte. `TMP/cartes-1300` et `cartes-1500` sont gardés exprès.
+- **Les couleurs** (« griser un peu ») : `couleurs.py` — 1200 décide, les nouveaux venus en tons sourds, `--garde=` pour les cartes finies ;
+  les anciennes dans `workspaces/cartographer-draw/couleurs/avant-2026-12-23-0250/`.
+- **Le disque Acer s'est débranché seul à 3 h 03** (trois minutes) : le câble ou le boîtier est à regarder. L'oracle de l'historien prend 5 à 6
+  cœurs : le Mac rame, le dev s'en est plaint ; mes calculs tournent alors trois fois plus lentement.
+
+- **Chercher une carte** : sa méthode, dans la skill **`/cartographer-draw-year-from-maps`** — Google Images, pays par pays, siècle par
+  siècle, cliquer pour les cartes voisines ; et d'abord ce qui est sur le disque, légendes comprises. Commons refuse les rafales :
+  demander les versions réduites, lentement.
+- **Les droits** (23/12) : il ne veut plus de tri sur les droits. Une carte protégée est lue et citée « consultée », ses limites
+  redessinées ; je lui ai dit que je ne tais pas une source. Rien n'est décalqué d'Euratlas.
+- **L'Espagne de 1500** (sa décision) : une seule, sous les Rois catholiques, les deux couronnes dedans ; pas de Grenade.
+- **La carte 1400** (`years/1400-sans-gisco/`, 445 territoires) est installée ; ses faiblesses sont dans son `sources.txt`.
+- **Les couleurs** : `files/plans/cartographer/couleurs.tsv` (fichier de travail, 1100 et 1200 font foi), CARTO-789. Les scripts :
+  `workspaces/cartographer-draw/couleurs/` et `planches/` sur Acer.
+- **Ensuite** : CMS-791 (les Wikidata et l'envoi au CMS ; 1400 d'abord), CARTO-792 (les vassalités).
+- **Sa façon de travailler** : le vouvoyer ; des réponses courtes, en phrases complètes ; exécuter et livrer ; dire ce qui est faible.
+- **La France de 1400** (REPO-788) est saisie par l'historien, le 23/12 : 104 éléments, 54 territoires, 150 villes ; relue, conforme.
+  **À faire, du code** : reporter dans `saisie_periodes.py`, avec leurs tests, ce qu'il a fait dans sa copie
+  (`1400/royaume-de-france/resultats/correction/scripts/saisie_corrigee.py`) — la nature des bailliages, sénéchaussées, baronnies et
+  châtellenies, le début « vers » avancé à la plus ancienne lecture. **Avec, depuis le 23/12 au matin, ce que
+  l'historien a fait pour les Îles Britanniques** (`1400/t-iles-britanniques/resultats/correction/saisie_zone.py`, `amalgame.py`) : les
+  natures anglaises et gaéliques, les noms anglais composés, un début jamais avant celui du suzerain, une existence Wikidata incohérente
+  écartée, une ville rattachée seulement si son territoire a un élément en vigueur, les doublons réunis (`build_saisie.py` brut : 68 refus
+  sur 237). **Ne pas toucher ces scripts pendant qu'une chasse tourne** (la Péninsule Ibérique, 42 lots, lancée le 23/12). Une phrase sans date passe encore dans `chasse.py`.
+- **Ne pas exporter la base** : 150 fiches sur 40 906 ont un territoire (`known-issues/cms.md`). **76 noms de territoires sont en
+  double**, à trier avec l'historien, la liste montrée au dev avant toute fusion.
+- **Les cartes qu'il a déposées** dans la cartothèque (`1400/italie`, `hongrie`, `HRE`, `pologne`, `danemeark`) ne sont pas cataloguées :
+  à ranger avec lui, sans rien supprimer ; « Pologne sous Jean Albert en 1500 » y est.
+- **À vider, sur son accord** : `TMP/europe-1400-b` et `TMP/europe-1500` (leurs copies sont dans `workspaces/draw-from-plate/`).
+- **REPO-788 : ne pas commiter sans son mot.** Ni la skill des cartes, ni `couleurs.tsv` ne sont commités non plus. `main` est poussé.
+- **La lecture de Wikidata n'a pas de frein** (`chasse_oracle._fetch_json`, `premiere_passe.fetch_json`, vu par l'historien) : ni pause ni
+  nouvel essai sur un refus ; gênant, le remède proposé attend sa réponse.
+- **L'épique REPO-786, le contrôle des skills** (`files/plans/skills-quality/system.md`) : REPO-787 fait (la commande `pnpm skills:check`, le
+  crochet, le job `skills` de la CI, `_lib/places.py`). **Reste** : les étapes 4 et 5 — les 4 933 constats de `ruff` (règle `PTH`
+  coupée, sa décision) et les tests de chaque script, un ticket par skill qui a des scripts, `research-bulk-entry` d'abord ; puis le
+  test de l'objet (`tests/objet.json`), le cinquième relecteur de `/review` (cohérence d'une skill, et Copilot), les évaluations de comportement (sur son accord : payantes).
+  `ruff` n'entre au crochet et à la CI qu'une fois vert. Le crash connu de `cartographer-draw-from-plate/scripts/compose.py` (`step` lu avant
+  d'être affecté, l. 265) est pour l'étape 4 de sa skill — le dev : pas en premier.
+- **Les dates des éléments « sous l'autorité de »** (sa règle du 22/12 : un début et une fin, trouvés autant que possible) : une première passe
+  Wikidata (`research-bulk-entry/scripts/premiere_passe.py` ; P17, P361, P131, P749 avec P580 et P582, l'existence P571 et P576),
+  entrée dans la base comme date de l'élément (sa décision), puis une question de dates aux ouvrages tant qu'aucun ne date le lien.
+  Wikipédia n'est pas lue par la passe. L'historien en a été prévenu (session `europe-map-ad`).
+- **Dependabot** : 91 alertes sur `main` (23/12) depuis que `.claude/skills/requirements.txt` existe (les versions du disque) ; sa PR #35 monte
+  pillow en 13. À regarder avec `/repo-version-manager` (les versions du disque d'Acer suivent ou non).
+- **Statuts Jira à régler** : EHA-765 et CARTO-769 encore « En cours », leurs PR fusionnées ; l'arbre `coder-2` existe encore (branche
+  `docs/fin-de-session-second-codeur-22-12`) — sa règle : le retirer une fois son travail fusionné.
+
+## Déplacé de next.md le 23/12/2026 (les reprises des cartes de 1300 et 1500), verbatim
+
+**▶ LE CODEUR, 23/12 à 4 h — LA CARTE DE 1300 EST REFAITE** dans `years/1300-sans-gisco` (hors de git ; `years/1300`, en ligne, n'est
+pas touchée) : 465 territoires, tirés de 21 cartes, 225 villes témoins sur 225 (liste de mémoire), ouverte sans faute par le code du
+Cartographe. **D'abord son avis.** Ses faiblesses et ses rattachements mis de mémoire sont dans son `sources.txt`. Les scripts et une copie :
+`workspaces/draw-from-plate/1300/carte-de-1300-2026-12-23/` (sur Acer). 30 cartes rangées dans la cartothèque, à saisir dans le CMS par l'historien.
+
+- **Les couleurs** (23/12, sa demande : « griser un peu ») : `couleurs.py` refait — 1200 décide, un vassal qui avait la couleur de son
+  suzerain la garde, les nouveaux venus en tons sourds ; `--garde=` laisse les cartes finies. 1400 et 1500 sans GISCO recolorées, les
+  anciennes couleurs dans `workspaces/cartographer-draw/couleurs/avant-2026-12-23-0250/`. Les vassaux ottomans de 1500 sont en verts.
+- **Le disque Acer s'est débranché seul à 3 h 03**, revenu à 3 h 06 ; rien de perdu de vu : le câble ou le boîtier est à regarder.
+
+**▶ LE CODEUR, 23/12 à 2 h 40 — LA CARTE DE 1500 EST REFAITE ET INSTALLÉE** (CARTO-790 ; hors de git) :
+
+- **D'abord son avis** sur `years/1500-sans-gisco` : il ne l'a pas encore donné. Elle est faite de cartes de 1500, ses sources et ses
+  faiblesses sont dans son `sources.txt`. La refusée est gardée dans `workspaces/draw-from-plate/1500/carte-refusee-2026-12-23/`.
+- **Reste sur 1500** : l'Orient (Égypte, Syrie, Arabie, Yémen) ; comparer la Hongrie, l'Italie et la Russie aux cartes trouvées dans
+  Google Images ; la Silésie, la Bavière et l'Autriche viennent d'une planche de tout le XVe siècle ; Hainaut et Namur ont des couleurs
+  trop proches ; les rattachements mis de mémoire sont à vérifier par l'historien.
+- **Pour reprendre** : `TMP/cartes-1500/europe/tout.sh <n>` assemble et contrôle, `installer.sh <n> <n-1>` installe (il refuse si le dev a
+  touché la carte ; la carte installée = `sortie10`). `TMP/cartes-1500` est gardé exprès jusque-là ; tout est aussi dans
+  `workspaces/draw-from-plate/1500/carte-de-1500-2026-12-23/`. **Une carte s'installe seulement si toutes les villes témoins sont justes.**
+## ▶ P4, LE CARTOGRAPHE — les cinq étapes
+
+Fait (les cinq étapes), sa table est dans `archive/next-history.md` (déplacée le 11/12, verbatim).
+
 **▶ LE CODEUR (europe-map-18), 17/12 à 23 h 10 — où on en est** (le dev parti, joignable pour l'essentiel seulement ;
 sa mémoire de fichiers effacée par lui, à ne plus toucher : le tableau Jira et ses commentaires font la mémoire).
 

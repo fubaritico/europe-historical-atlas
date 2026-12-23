@@ -6,31 +6,66 @@
 > file holds only where we stopped, what is mid-flight, and the context that is not a task. Its former
 > content, task lists included, is in `archive/next-history.md`, verbatim.
 
-**▶ L'HISTORIEN (europe-map-cd), 21/12 à 17 h 30** — 1400 éclairci (3 929 fiches, exportées, non commitées) ; son point de reprise est `next-historian.md`, section du 21/12.
+**▶ L'HISTORIEN (europe-map-ad), 23/12 à 2 h 20** — la France 1400 recherchée par territoires et corrigée, rien de saisi ; le dev veut des cartes, pas de listes à lire ; son point de reprise est `next-historian.md`, section du 23/12.
 
-**▶ LE CODEUR, 22/12 à 16 h 30 — la reprise, sur une session neuve (Opus 5.6)** :
+**▶ LE CODEUR, 23/12 au soir — TOUT EST COMMITÉ SUR `main`, PAS POUSSÉ ; LE DEV N'A RIEN ESSAYÉ.** Il est en remote et veut avancer sur
+d'autres sujets ; on itérera sur la boîte après son essai.
 
-- **Le ticket suivant, demandé par le dev : CMS-784** (« À faire »), le dernier de l'épique CMS-772 (`files/plans/cms/chains-by-territory.md`) :
-  retirer de la base et du code les titres, les maillons, le rechaînage (`src/rechain/`, `pnpm rechain`) et `TitleCities`.
-  C'est une migration : relire chaque `down` et prouver sur une copie (`packages/cms/README.md`, `known-issues/cms.md`).
-  Demander une pause à l'historien avant d'écrire dans la base. Le script `rechain` du `package.json` du CMS part avec ;
-  `pnpm skills:structure` dira si une skill cite encore `pnpm rechain`.
-- **Dans `main`** : CMS-775 à CMS-779, CARTO-780 (#30), ATLAS-781 (#31, revenue sur `main` avec la #34), REPO-787 (#34, `a8f9ee2f`), les dates des
-  éléments (`d6c1f979`, `11c55598`).
-- **L'épique REPO-786, le contrôle des skills** (`files/plans/skills-quality/system.md`) : REPO-787 fait (la commande `pnpm skills:check`, le
-  crochet, le job `skills` de la CI, `_lib/places.py`). **Reste** : les étapes 4 et 5 — les 4 933 constats de `ruff` (règle `PTH`
-  coupée, sa décision) et les tests de chaque script, un ticket par skill qui a des scripts, `research-bulk-entry` d'abord ; puis le
-  test de l'objet (`tests/objet.json`), le cinquième relecteur de `/review` (cohérence d'une skill, et Copilot), les évaluations de comportement (sur son accord : payantes).
-  `ruff` n'entre au crochet et à la CI qu'une fois vert. Le crash connu de `cartographer-draw-from-plate/scripts/compose.py` (`step` lu avant
-  d'être affecté, l. 265) est pour l'étape 4 de sa skill — le dev : pas en premier.
-- **Les dates des éléments « sous l'autorité de »** (sa règle du 22/12 : un début et une fin, trouvés autant que possible) : une première passe
-  Wikidata (`research-bulk-entry/scripts/premiere_passe.py` ; P17, P361, P131, P749 avec P580 et P582, l'existence P571 et P576),
-  entrée dans la base comme date de l'élément (sa décision), puis une question de dates aux ouvrages tant qu'aucun ne date le lien.
-  Wikipédia n'est pas lue par la passe. L'historien en a été prévenu (session `europe-map-ad`).
-- **Dependabot** : 90 alertes sur `main` depuis que `.claude/skills/requirements.txt` existe (les versions du disque) ; sa PR #35 monte
-  pillow en 13. À regarder avec `/repo-version-manager` (les versions du disque d'Acer suivent ou non).
-- **Statuts Jira à régler** : EHA-765 et CARTO-769 encore « En cours », leurs PR fusionnées ; l'arbre `coder-2` existe encore (branche
-  `docs/fin-de-session-second-codeur-22-12`) — sa règle : le retirer une fois son travail fusionné.
+### 1. La synchronisation (CARTO-794, CMS-796, CMS-797)
+
+- **Fait et relu en deux tours** : la boîte « Synchronize polity », la couleur d'un territoire, les fiches au nom proche contre les doublons
+  (`core/data/similarTerritories.ts`), la règle du suzerain (CMS-797). Le scénario : `s27-synchronize-polity.md`.
+- **Reste, à lui** : l'essai. Relancer `pnpm dev:cartographer` avant, le CMS allumé. Clic droit sur une entité, « Synchroniser avec le CMS… » :
+  (1) une entité non reliée montre les fiches au nom proche ; (2) « Suzerain » coché côté carte est le même des deux côtés à la réouverture.
+  Les tickets restent « En cours » jusque-là.
+- **Mon choix, à lui confirmer** : « Edit polity » relit le CMS à l'ouverture ; s'il ne répond pas, une ligne le dit, sans alerte. Et les choix
+  d'avant : les titres « Carte » et « CMS » ; la valeur identique affichée tout de suite.
+- **À voir dans le navigateur** : après « Relier », où va le clavier.
+- **Reste dans le ticket** : la liste pour toute une carte (« Check this year ») ; les 76 noms en double, triés avec l'historien et montrés au dev.
+- **Ses règles** : on relie par identifiant (Wikidata, sinon le numéro du CMS), jamais par le nom ; le nom propose, l'auteur relie. **Une seule
+  interdiction** : une case cochée désactive celle d'en face. Le suzerain de la carte remplace celui d'un livre : la lecture s'arrête l'année
+  d'avant, ou va entière à la corbeille si elle commence la même année.
+- **Où c'est** : `core/data/politySync*.ts` ; `cms/src/sync/` ; dans le Cartographe, `cmsTerritorySync.ts`, `cmsSync.ts`, `SyncPolityDialog/`.
+
+### 2. L'ordre du travail sur les cartes (CARTO-790)
+
+| ordre | quoi | ticket | état |
+| --- | --- | --- | --- |
+| 1 | La synchronisation carte et CMS | CARTO-794 | commitée, à essayer |
+| 2 | Le troisième menu, pour les entités politiques | CARTO-795 | à faire, après la boîte |
+| 3 | 1300, 1400 et 1500 fonctionnelles : 264/465, 258/445, 162/444 reliées | CARTO-790 | à faire avec la boîte |
+| 4 | Dessiner les divisions de chaque pays | CARTO-793 | en cours ; Hongrie et Italie de 1500 faites |
+| 5 | Remplacer les anciennes cartes, puis dessiner 1200, 1100, 1000 | CARTO-790 | pas fait |
+
+### 3. Ce qu'il doit trancher
+
+- Le moment de l'échange des cartes ; ma proposition : quand la nouvelle est fonctionnelle.
+- Florence, Sienne et Lucques ont la même couleur en 1500, parce que 1200 la leur donne.
+- `packages/cartographer/src/ui/icons/checked.svg` est à lui, ajouté le 23/12 : lui demander si c'est la coche de la boîte ; elle n'est pas utilisée.
+- Ne pas exporter la base (`known-issues/cms.md`).
+
+### 4. Où sont les choses (sur Acer)
+
+- La skill : `/cartographer-draw-year-from-maps`, une liste à cocher par carte. Celle de 1500 : `workspaces/draw-from-plate/1500/suivi.md`.
+- Les cartes : `years/<année>-sans-gisco/`, hors de git ; leurs faiblesses sont dans leur `sources.txt`.
+- Les scripts : 1300 — `workspaces/draw-from-plate/1300/carte-de-1300-2026-12-23/scripts/` ; 1500 — ils tournent depuis `TMP/cartes-1500/europe/`
+  (installée : `asm/sortie23`), copie dans `workspaces/draw-from-plate/1500/carte-de-1500-2026-12-23/`.
+- Le contrôle des formes : `workspaces/cartographer-draw/planches/formes.py`. Les couleurs : `workspaces/cartographer-draw/couleurs/couleurs.py`
+  (désature toute nouvelle carte) ; les couleurs d'avant : `avant-gris-2026-12-23/`.
+- À vider, sur son accord : `TMP/europe-1400-b`, `TMP/europe-1500`. `TMP/cartes-1300`, `cartes-1500` et `controle-formes` servent encore.
+- Le disque s'est débranché seul le 23/12 à 3 h 03 : le câble ou le boîtier est à regarder.
+
+### 5. Les autres chantiers du codeur, en attente
+
+- **REPO-788** : reporter dans `saisie_periodes.py`, avec leurs tests, les corrections de l'historien (la version la plus complète :
+  `workspaces/find-sources/1400/t-iles-britanniques/resultats/correction/saisie_zone.py`). Pas pendant une chasse : l'Ibérie tourne. Chercher aussi
+  pourquoi `chasse_zone.py` est mort sans message le 23/12 à 10 h 28 et 11 h 02.
+  Commités le 23/12 sur son ordre, pas relus par `/review`.
+- **REPO-786**, le contrôle des skills : le tableau le dit « Fait » ; les étapes 4 et 5 du plan (`files/plans/skills-quality/system.md`) ne le sont pas.
+- **Wikidata** : les lectures n'ont ni pause ni nouvel essai ; le remède attend sa réponse.
+- **Dependabot** : 91 alertes, PR #35 (pillow 13), avec `/repo-version-manager`.
+- **À régler** : EHA-765 et CARTO-769 « En cours » alors que leurs PR sont fusionnées ; l'arbre `coder-2` à retirer ; les cartes qu'il a déposées dans
+  `cartotheque/1400/` (italie, hongrie, HRE, pologne, danemeark) à ranger avec lui.
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
 `/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
@@ -57,9 +92,7 @@ ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design sy
 puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrainte (sa décision, 09/12). **Sur `main` partagé**, mon
 travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
 
-
-**Le rappel de CORE-486** (sa demande, 19/11) est tenu : il l'a lancé le 17/12 au soir ; le code est fait, la donnée de la
-Carélie lui reste. **Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
+**Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
 
 ## ▶ Depuis le 24/11 — les rôles et l'autonomie
 
@@ -154,12 +187,9 @@ paquet écrit `SF:src/…` et que Sonar résout depuis la racine (sinon **0 % sa
 qui en a besoin (« Trois règles du CMS », plus haut) ; le seul serveur à moi est le site construit sur 8889, pour ses essais ; avant un onglet, lire le titre des pages sur les ports
 ouverts — les ports bougent (REPO-383).
 
-## ▶ P4, LE CARTOGRAPHE — les cinq étapes
-
-Fait (les cinq étapes), sa table est dans `archive/next-history.md` (déplacée le 11/12, verbatim).
-
 ## Comment répondre, dans ce projet
 
+- **Synthétiser ce qu'il dit, jamais le citer** (23/12) : une phrase par règle — sujet, verbe, complément —, avec ce qu'il faut en déduire.
 - **Une convention qu'il nomme se vérifie dans tous ses dépôts voisins** (`~/Desktop/WebstormProjects/`), pas un seul.
 - **Lire les `scripts` du `package.json` avant de mesurer le comportement d'un outil** : c'est eux qui disent comment il
   est lancé.
