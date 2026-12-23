@@ -1,5 +1,3 @@
-import { imageMoves } from '@europe-historical-atlas/core/editor/imageStacking'
-
 import { isSeveral } from '../../../../state/polityChoice'
 import { useLocale } from '../../../hooks/useLocale'
 import { useShortcut } from '../../../hooks/useShortcut'
@@ -7,10 +5,13 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
 import { pasteCommand } from '../../../utils/pasteCommand'
 import { MenuBar } from '../../MenuBar'
+import { usePolitiesMenuState } from '../hooks/usePolitiesMenuState'
 import { EDITOR_MESSAGES } from '../i18n'
 import { editorMenus } from '../utils/editorMenus'
 import { greyed } from '../utils/greyed'
+import { imageMenuState } from '../utils/imageMenuState'
 import { menuGestures } from '../utils/menuGestures'
+import { polityGestures } from '../utils/polityGestures'
 
 import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { CartographerStoreHook } from '../../../../state/store'
@@ -25,6 +26,7 @@ export interface MenuBarPanelProps extends Omit<
   | 'onToggleImageMode'
   | 'onToggleImageLock'
   | 'onArrangeImage'
+  | 'polities'
 > {
   /** The store the history's state, the selection and the choice of the autosave copies are read from. */
   store: CartographerStoreHook
@@ -34,7 +36,7 @@ export interface MenuBarPanelProps extends Omit<
   disabled?: boolean
   /** Whether a map is open — `false` on the start screen, where a new map and *Open…* alone act (CARTO-536). */
   mapOpen: boolean
-  /** Says what an image command did, in the status bar's result zone (CARTO-708). */
+  /** Says what a stacking command did — on an image (CARTO-708), on a polity (CARTO-795) — in the status bar's result zone. */
   onResult: (message: string) => void
 }
 
@@ -46,8 +48,8 @@ export interface MenuBarPanelProps extends Omit<
  * @param props.store - the store
  * @param props.history - the canvas's undo and redo
  * @param props.disabled - nobody signed in: the menus greyed whole
- * @param props.mapOpen - whether a map is open — Édition greyed whole on the start screen
- * @param props.onResult - says what an image command did
+ * @param props.mapOpen - whether a map is open — Édition and Entités politiques greyed whole on the start screen
+ * @param props.onResult - says what a stacking command did, on an image or a polity
  * @returns the menu bar
  */
 export function MenuBarPanel({
@@ -75,6 +77,7 @@ export function MenuBarPanel({
   const selected = store(
     (state) => state.document.polities.find((each) => each.id === state.target)?.name ?? null
   )
+  const polities = usePolitiesMenuState(store)
 
   // Context
   const t = useTranslation(EDITOR_MESSAGES)
@@ -84,10 +87,6 @@ export function MenuBarPanel({
 
   // Derived
   const own = menuGestures(store, history, { onResult, locale })
-  const image = imageMode
-    ? images.find((held) => held.id === selectedImageId && held.hidden !== true)
-    : undefined
-
   const menus = editorMenus(
     {
       mapOpen,
@@ -98,12 +97,10 @@ export function MenuBarPanel({
       paste: pasteCommand(held, selected, action),
       keepAutosaveCopies: keepCopies,
       imageMode,
-      image:
-        image === undefined
-          ? null
-          : { locked: image.locked === true, moves: imageMoves(images, image.id) },
+      image: imageMenuState(imageMode, images, selectedImageId),
+      polities,
     },
-    { ...gestures, ...own },
+    { ...gestures, ...own, polities: polityGestures(store, gestures, { onResult, locale }) },
     { action, shortcut }
   )
 

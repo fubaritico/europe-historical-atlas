@@ -22,6 +22,16 @@ const WORDS = {
  */
 function gestures(): EditorMenuGestures {
   return {
+    polities: {
+      onNew: vi.fn(),
+      onEdit: vi.fn(),
+      onSync: vi.fn(),
+      onCopy: vi.fn(),
+      onCopySheet: vi.fn(),
+      onPaste: vi.fn(),
+      onArrange: vi.fn(),
+      onDelete: vi.fn(),
+    },
     onNewMap: vi.fn(),
     onCloseMap: vi.fn(),
     onOpen: vi.fn(),
@@ -62,6 +72,7 @@ function menus(over: Partial<EditorMenuState> = {}, to = gestures()): MenuDefini
       keepAutosaveCopies: false,
       imageMode: false,
       image: null,
+      polities: { moves: null, chosen: 0, canSync: true },
       ...over,
     },
     to,
@@ -83,8 +94,12 @@ function find(all: MenuDefinition[], id: string): MenuCommand {
 
 describe('editorMenus', () => {
   describe('happy path', () => {
-    it('gives Fichier and Édition, left to right', () => {
-      expect(menus().map((menu) => menu.label)).toEqual(['Fichier', 'Édition'])
+    it('gives Fichier, Édition and Entités politiques, left to right', () => {
+      expect(menus().map((menu) => menu.label)).toEqual([
+        'Fichier',
+        'Édition',
+        'Entités politiques',
+      ])
     })
 
     it('shows each command of Fichier with its keys, in Illustrator’s order', () => {
@@ -103,7 +118,6 @@ describe('editorMenus', () => {
         ['Générer la texture', null],
         'separator',
         ['Ouvrir une image…', null],
-        ['Importer des pays…', null],
         'separator',
         ['Garder une copie à chaque ouverture', null],
       ])
@@ -251,7 +265,6 @@ describe('editorMenus', () => {
         ['saveCopy', false],
         ['bakeTexture', false],
         ['openImage', false],
-        ['importPolities', false],
         ['keepAutosaveCopies', true],
       ])
     })

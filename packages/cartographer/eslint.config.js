@@ -185,6 +185,8 @@ export default tseslint.config(
             useAddToCms: 'derived',
             useCmsAddition: 'handler',
             useLiveTerritories: 'state',
+            usePolitiesMenuState: 'store',
+            useDeletionAsked: 'effect',
             useSyncFailure: 'handler',
             useSyncReading: 'state',
             useSyncSending: 'state',

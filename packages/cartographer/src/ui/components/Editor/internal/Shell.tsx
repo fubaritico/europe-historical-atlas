@@ -1,8 +1,10 @@
 import { ErrorBoundary } from '../../ErrorBoundary'
 
 import { Placeholder } from './Placeholder'
+import { ShellBody } from './ShellBody'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { ShellBodyProps } from './ShellBody'
+import type { ReactNode } from 'react'
 
 /**
  * The editor's five zones, and no knowledge of what goes in them.
@@ -32,16 +34,7 @@ import type { CSSProperties, ReactNode } from 'react'
  * What goes in each zone. Only the canvas is required — everything else is still to be built, and the
  * shell says so on screen rather than collapsing.
  */
-export interface ShellProps {
-  /**
-   * The page's `<h1>`, placed inside the canvas landmark.
-   *
-   * **It belongs to the shell because the shell owns the landmarks.** A heading loose in the body is
-   * reached by no landmark, which is what a screen reader navigates by — and the map *is* this page's
-   * main content, so `<main>` is where its name belongs. Guarded by `main.test.tsx`, which asserts
-   * `main > h1` and caught this the moment the grid moved the heading out.
-   */
-  heading?: ReactNode
+export interface ShellProps extends ShellBodyProps {
   /** Top bar: the file, its modified mark, the global actions. Step 5. */
   appbar?: ReactNode
   /** Document bar: the open year's tab. Step 5. */
@@ -51,19 +44,10 @@ export interface ShellProps {
    * the whole window, as Illustrator's start screen — no document bar, no tool rail, no panels, no status bar.
    */
   bare?: boolean
-  /** The tool rail — ⟨navigate⟩, ⟨draw⟩, ⟨edit⟩. Step 4d-2 (c2). */
-  rail?: ReactNode
-  /** The map. The only zone that exists today. */
-  canvas: ReactNode
-  /** The panels' column: `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}` — docked or floating (CARTO-342). */
-  dock?: ReactNode
   /** The status bar: where the pointer is, what is being done and to whom. */
   status?: ReactNode
-  /**
-   * The panels' column width, in CSS pixels — or `null` when no panel is docked: the column disappears and the canvas
-   * takes its width (CARTO-342). The design's `--dock-w` when not given.
-   */
-  dockWidth?: number | null
+  /** The dialogues of the map open that no panel holds — over everything once asked for, taking no place until then. */
+  dialogues?: ReactNode
 }
 
 /**
@@ -82,6 +66,7 @@ export interface ShellProps {
  * @param props.canvas - the map, the one zone always given
  * @param props.dock - the panels' content
  * @param props.status - the status bar; an empty status row when omitted
+ * @param props.dialogues - the dialogues no panel holds
  * @param props.dockWidth - the panels' column width, `null` when no panel is docked
  * @returns the five zones, laid out
  */
@@ -94,14 +79,9 @@ export function Shell({
   canvas,
   dock,
   status,
+  dialogues,
   dockWidth,
 }: ShellProps) {
-  // Derived
-  const body =
-    dockWidth === undefined
-      ? undefined
-      : ({ '--dock-w': `${String(dockWidth ?? 0)}px` } as CSSProperties)
-
   // Render
   // Each zone behind its own boundary, so one failing never takes the others down (the dev's call,
   // 2026-10-21). The bars take the one-line fallback. The canvas may be retried: a remount reloads the
@@ -118,22 +98,16 @@ export function Shell({
           {docbar ?? <Placeholder zone="docBar" />}
         </ErrorBoundary>
       </div>
-      <div className="shell__body" style={body} data-dock={dockWidth === null ? 'none' : 'shown'}>
-        <div className="shell__rail">
-          <ErrorBoundary zone="tool-rail">{rail ?? <Placeholder zone="tools" />}</ErrorBoundary>
-        </div>
-        <main className="shell__canvas">
-          {heading}
-          <ErrorBoundary zone="map" retry>
-            {canvas}
-          </ErrorBoundary>
-        </main>
-        <div className="shell__dock">
-          <ErrorBoundary zone="dock">{dock ?? <Placeholder zone="panels" />}</ErrorBoundary>
-        </div>
-      </div>
+      <ShellBody
+        {...{ heading, rail, canvas, dock }}
+        {...(dockWidth === undefined ? {} : { dockWidth })}
+      />
       <ErrorBoundary zone="status-bar" compact>
         {status ?? <div className="shell__status" />}
+      </ErrorBoundary>
+      {/* A failing dialogue shows its line under the status bar, and leaves the menus and the map standing. */}
+      <ErrorBoundary zone="polity-dialogs" compact>
+        {dialogues}
       </ErrorBoundary>
     </div>
   )

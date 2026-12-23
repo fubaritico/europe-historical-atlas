@@ -3,20 +3,16 @@ import { useTranslation } from '../../hooks/useTranslation'
 import { polityRows } from '../../utils/polityRows'
 import { Panel } from '../Panel'
 import { PolityList } from '../PolityList'
-import { SyncPolityDialog } from '../SyncPolityDialog'
 
 import { useArrangeMenu } from './hooks/useArrangeMenu'
 import { usePolityChoice } from './hooks/usePolityChoice'
-import { usePolityForm } from './hooks/usePolityForm'
 import { useRowRestack } from './hooks/useRowRestack'
 import { POLITIES_PANEL_MESSAGES } from './i18n'
-import { EditDialog } from './internal/EditDialog'
 import { PolitiesFoot } from './internal/PolitiesFoot'
 import { PolityArrangeMenu } from './internal/PolityArrangeMenu'
 
 import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../state/store'
-import type { WikidataSource } from '../../../wikidata/wikidataSource'
 
 /** What the panel needs: the store, the colours its rows show, and where to say what a command did. */
 export interface PolitiesPanelProps {
@@ -26,8 +22,6 @@ export interface PolitiesPanelProps {
   colours: PolityColourSource
   /** Say what a command did, in the status bar's result zone — the one live region (A11Y-003). */
   onResult: (message: string | null) => void
-  /** Where the polity form reads Wikidata from (CARTO-243). */
-  wikidata: WikidataSource
 }
 
 /**
@@ -41,36 +35,29 @@ export interface PolitiesPanelProps {
  * @param props.store - the store the polities are read from and created in
  * @param props.colours - where the rows' colours come from, the source the canvas reads too
  * @param props.onResult - says what a command did, in the status bar's result zone
- * @param props.wikidata - where the polity form reads Wikidata from
- * @returns the panel's head, the tree, the stacking menu when open, and the dialogue it opens
+ * @returns the panel's head, the tree, and the stacking menu when open; the dialogues are `PolityDialogs`'
  */
-export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPanelProps) {
+export function PolitiesPanel({ store, colours, onResult }: PolitiesPanelProps) {
   // Store
   // The document is mutated in place: the version is what changes when a polity is added or drawn.
   const version = store((state) => state.version)
   const search = useListQuery(store, 'polities')
   const choice = usePolityChoice(store)
 
+  // Store actions
+  const openForm = store((state) => state.openPolityForm)
+
   // Context
   const t = useTranslation(POLITIES_PANEL_MESSAGES)
 
   // State
   const { arranging, openMenu, closeMenu, panel } = useArrangeMenu()
-  const form = usePolityForm(store)
 
   // Derived
   const { document } = store.getState()
 
   // Handlers
   const restack = useRowRestack(store, onResult)
-  // A dialogue unmounted rather than closed gives the focus back to nothing: it is handed to the list.
-  const focusList = () => {
-    panel.current?.querySelector<HTMLElement>('.polities__list')?.focus()
-  }
-  const handleEdited = () => {
-    form.close()
-    focusList()
-  }
 
   // Render
   return (
@@ -81,16 +68,14 @@ export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPa
       title={t('title')}
       zone="polities-panel"
       fill
-      foot={
-        <PolitiesFoot store={store} onResult={onResult} onDone={focusList} wikidata={wikidata} />
-      }
+      foot={<PolitiesFoot store={store} />}
     >
       <PolityList
         year={document.year}
         rows={polityRows(document, colours.coloursOf(document, version))}
         {...choice}
         onMenu={openMenu}
-        onEdit={form.open}
+        onEdit={openForm}
         onRestack={restack}
         search={search}
       />
@@ -100,11 +85,9 @@ export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPa
           request={arranging}
           onClose={closeMenu}
           onResult={onResult}
-          onEdit={form.open}
+          onEdit={openForm}
         />
       )}
-      <EditDialog store={store} edited={form.edited} onEdited={handleEdited} wikidata={wikidata} />
-      <SyncPolityDialog store={store} wikidata={wikidata} />
     </Panel>
   )
 }

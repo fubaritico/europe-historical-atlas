@@ -24,7 +24,7 @@ import type { DialogueOpener } from '../../utils/dialogueOpener'
 
 /** What the dialogue needs. */
 export interface ImportPolitiesDialogProps {
-  /** Whether it is open — Fichier › Importer des pays… opens it. */
+  /** Whether it is open — Entités politiques › Importer des pays… opens it. */
   picker: DialogueOpener
   /** The store: the CMS's territories and their suzerains, the map, the paste of polities. */
   store: CartographerStoreHook

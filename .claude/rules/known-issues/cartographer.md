@@ -392,5 +392,10 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   place keeps the citations of the reading it replaces~~ and (3) ~~several suzerains in force are corrected one only~~ — done on 2026-12-23
   (CMS-797): what is in force is ended or put in the bin whole, never rewritten; the dialogue still *shows* the first only. (4) The map named with a proposed suzerain is its **year** (« 1300 »), never its folder (`1300-sans-gisco`).
   **Trigger**: the dev's walk. **Severity: à savoir** ((1) gênant if it happens).
+- **The polities' menu leaves two points open, by my decision after its review** (2026-12-23, CARTO-795): (1) `PolityDialogs` and what only it
+  uses still live in `ui/components/PolitiesPanel/internal/`, though the editor mounts them and no longer the panel; their own folder
+  asks to split the panel's catalogue and `utils/polityDeletion`. (2) The focus goes back to the list by the class `.polities__list`, read
+  in `utils/focusPolityList.ts` and `hooks/useArrangeMenu.ts`: renamed in `PolityList`, it would stop without a word. **Trigger**: the next change
+  of either file. **Severity: cosmétique**.
 - **The locks of an aligned polity are gone** (2026-12-23, CARTO-794): what the entry on [Check this year] says of them (its point 1) no longer
   holds.

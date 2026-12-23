@@ -136,7 +136,7 @@ describe('the application entry', { timeout: ENTRY_TIMEOUT_MS }, () => {
       // The entry no longer mounts a canvas straight away, and that is the point of 4d-3: the frame
       // everything projects against comes from the DEM's own metadata, so there is nothing to draw on
       // until the relief has landed. What a reader gets meanwhile is a `status` — announced, not blank.
-      const waiting = root.querySelector('[role="status"]')
+      const waiting = root.querySelector('main [role="status"]')
 
       expect(waiting?.textContent).toContain('Preparing the backdrop')
       expect(root.querySelector('canvas')).toBeNull()

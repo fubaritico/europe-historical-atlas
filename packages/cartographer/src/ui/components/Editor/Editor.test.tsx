@@ -414,15 +414,15 @@ describe('Editor', () => {
       expect([onNewMap.mock.calls.length, onOpen.mock.calls.length]).toEqual([1, 1])
     })
 
-    it('leaves Fichier open and greys Édition whole, and names who is signed in with « Sign out »', () => {
+    it('leaves Fichier open and greys Édition and Entités politiques whole, and names who is signed in with « Sign out »', () => {
       mount(undefined, sessionAt(), null)
 
       const bar = document.querySelector<HTMLElement>('.shell__appbar') ?? document.body
       expect(
-        ['File', 'Edit'].map((name) =>
+        ['File', 'Edit', 'Polities'].map((name) =>
           within(bar).getByRole('menuitem', { name }).getAttribute('aria-disabled')
         )
-      ).toEqual([null, 'true'])
+      ).toEqual([null, 'true', 'true'])
       expect(
         within(bar).getByRole('button', { name: 'Sign out' }).querySelector('svg')
       ).not.toBeNull()

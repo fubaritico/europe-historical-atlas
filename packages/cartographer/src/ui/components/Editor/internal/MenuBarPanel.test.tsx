@@ -77,24 +77,24 @@ async function editCommand(user: ReturnType<typeof userEvent.setup>, name: RegEx
 }
 
 const titles = () =>
-  ['File', 'Edit'].map((name) =>
+  ['File', 'Edit', 'Polities'].map((name) =>
     screen.getByRole('menuitem', { name }).getAttribute('aria-disabled')
   )
 
 describe('MenuBarPanel', () => {
   describe('happy path', () => {
     // CARTO-600, the dev: « tant que c'est en train de s'ouvrir, tu peux pas utiliser les menus de la barre du haut »
-    it('greys File and Edit whole while the map opens, and gives them back once it is settled', () => {
+    it('greys the menus whole while the map opens, and gives them back once it is settled', () => {
       const shared = store()
       act(() => {
         shared.getState().setMapOpening(true)
       })
       mount(shared)
-      expect(titles()).toEqual(['true', 'true'])
+      expect(titles()).toEqual(['true', 'true', 'true'])
       act(() => {
         shared.getState().setMapOpening(false)
       })
-      expect(titles()).toEqual([null, null])
+      expect(titles()).toEqual([null, null, null])
     })
 
     // The dev, 2026-11-05: one paste, named after what the clipboard holds and the polity selected.
@@ -255,6 +255,74 @@ describe('MenuBarPanel', () => {
       })
 
       expect((await editCommand(user, /^Select all/)).textContent).toContain('Regnum Teutonicum')
+    })
+  })
+})
+
+/**
+ * Choose a command of the polities' menu, France selected.
+ * @param name - the command
+ * @param shared - the store
+ * @returns the store
+ */
+async function choose(name: RegExp, shared = store()) {
+  act(() => {
+    shared.getState().chooseTarget('fr-couronne')
+  })
+  const { user, onCopy } = mount(shared)
+  await user.click(screen.getByRole('menuitem', { name: 'Polities' }))
+  await user.click(screen.getByRole('menuitem', { name }))
+  return { shared, onCopy }
+}
+
+// CARTO-795: everything done to a polity, from the bar
+describe('MenuBarPanel — the polities’ menu', () => {
+  describe('happy path', () => {
+    it('asks the store for each dialogue on the polity selected', async () => {
+      const { shared } = await choose(/^(Edit )?[Pp]roperties/)
+      expect(shared.getState().polityForm).toBe('fr-couronne')
+    })
+  })
+
+  describe('variants', () => {
+    it('opens a new polity’s dialogue', async () => {
+      const { shared } = await choose(/^New polity/)
+      expect(shared.getState().newPolity).toEqual({ open: true, opening: 1 })
+    })
+
+    it('asks to delete, never deletes at once', async () => {
+      const { shared } = await choose(/^Delete polity/)
+      expect(shared.getState().deletionAsked).toBe(1)
+      expect(shared.getState().document.polities.some(({ id }) => id === 'fr-couronne')).toBe(true)
+    })
+
+    it('copies the polity whole, not the points selected', async () => {
+      const shared = store()
+      act(() => {
+        shared.getState().setSelectedAnchors([0, 1])
+      })
+      const { onCopy } = await choose(/^Copy polity/, shared)
+      expect(shared.getState().copyAsked).toEqual({ polity: 'fr-couronne', what: 'all' })
+      expect(onCopy).not.toHaveBeenCalled()
+    })
+
+    it('moves it in the stack', async () => {
+      const before = store()
+      const order = before.getState().document.polities.map(({ id }) => id)
+      const moves = order.indexOf('fr-couronne') === 0 ? /^Bring to Front/ : /^Send to Back/
+      const { shared } = await choose(moves, before)
+      expect(shared.getState().document.polities.map(({ id }) => id)).toEqual([...order].reverse())
+    })
+  })
+
+  describe('edge cases', () => {
+    it('is greyed whole while the images are edited: the polities are out of sight', () => {
+      const shared = store()
+      act(() => {
+        shared.getState().setImageMode(true)
+      })
+      mount(shared)
+      expect(titles()).toEqual([null, null, 'true'])
     })
   })
 })

@@ -34,7 +34,7 @@ export interface SeveralDeletionGestures {
  */
 export function useSeveralDeletion(
   store: CartographerStoreHook,
-  onResult: (message: string | null) => void
+  onResult: (message: string) => void
 ): SeveralDeletionGestures {
   // Store actions
   const deletePolities = store((state) => state.deletePolities)

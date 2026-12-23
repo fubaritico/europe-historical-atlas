@@ -658,6 +658,44 @@ Scenario: import identities in bulk from OHM
   And none of them brings geometry
 ```
 
+## The polities' menu — built 2026-12-23 (CARTO-795)
+
+> **The dev, 2026-12-23**: *« c'est un point très important, car les entités sont un thème en eux-mêmes. Je te laisse définir tout
+> ce qui touche aux entités politiques pour en faire un menu »*. A third menu at the top, after Fichier and Édition. **Claude's
+> calls, said to the dev**: « Importer des pays… » left Fichier for it; the copies and the paste stay in Édition too; « Tout
+> sélectionner », which takes points, stays in Édition alone. **Not walked yet.**
+
+```gherkin
+Scenario: everything done to a polity, in one menu
+  Given a map is open and « Kingdom of France » is selected
+  When I open Entités politiques in the top bar
+  Then it reads « Nouvelle entité politique », « Importer des pays… », a hairline, « Propriétés… », « Synchroniser avec le CMS… »,
+    a hairline, « Copier l’entité ⌘C », « Copier la fiche ⇧⌘C », the paste ⌘V, a hairline, the four moves with their keys, a hairline,
+    « Supprimer l’entité politique »
+  And a move that would change nothing is greyed
+
+Scenario: a command acts on the polity selected
+  When I choose « Synchroniser avec le CMS… »
+  Then « Synchronize polity » opens on Kingdom of France
+  When I choose « Supprimer l’entité politique »
+  Then the confirmation opens first, as from the trash
+
+Scenario: nothing selected
+  Then only « Nouvelle entité politique », « Importer des pays… » and the paste of polities can act
+
+Scenario: several polities chosen in the list
+  Given three polities are chosen together
+  Then « Copier » and « Supprimer les 3 entités politiques » can act, and what asks for one polity is greyed
+
+Scenario: no map open, or the images being edited
+  Then the whole menu is greyed
+
+Scenario: the panel is folded
+  Given {Polities} is folded on its head
+  When I choose a command of the menu, or double-click a polity on the map
+  Then its dialogue opens and shows (before 2026-12-23 it opened unseen inside the folded panel, and held the page)
+```
+
 ## Import from the CMS — built 2026-12-16 (CARTO-736)
 
 > **The dev, 2026-12-15**: the territories are contributed in the CMS as the cities are, but a map is drawn by hand —
@@ -700,7 +738,7 @@ Scenario: a contested territory shows both readings
 
 Scenario: the territories of the CMS, as their chains
   Given the map of 1100 is open
-  When I choose Fichier › Importer des pays…
+  When I choose Entités politiques › Importer des pays…
   Then the CMS's territories present in 1100 are listed, each vassal indented under its suzerain at 1100, a box each
   And present means named by a city sheet of 1100 in its chain, or by a link of 1100, or dated around 1100 by its own dates
   And every box is ticked

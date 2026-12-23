@@ -33,7 +33,7 @@ export interface AppBarPanelProps {
   onBakeTexture: () => void
   /** Fichier › Ouvrir une image… (CARTO-697). */
   onOpenImage: () => void
-  /** Fichier › Importer des pays… (CARTO-736). */
+  /** Entités politiques › Importer des pays… (CARTO-736, CARTO-795). */
   onImportPolities: () => void
   /** Fichier › Nouvelle carte… (CARTO-536). */
   onNewMap: () => void
@@ -69,7 +69,7 @@ export interface AppBarPanelProps {
  * @param props.onSaveCopy - Fichier › Enregistrer une copie
  * @param props.onBakeTexture - Fichier › Générer la texture
  * @param props.onOpenImage - Fichier › Ouvrir une image…
- * @param props.onImportPolities - Fichier › Importer des pays…
+ * @param props.onImportPolities - Entités politiques › Importer des pays…
  * @param props.store - what the menus read
  * @param props.history - the canvas's undo and redo
  * @param props.onCopy - Édition › Copier

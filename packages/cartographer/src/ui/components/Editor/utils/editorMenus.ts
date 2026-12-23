@@ -1,6 +1,7 @@
 import { STACKING_MOVES } from '@europe-historical-atlas/core/editor/stacking'
 
 import { greyed } from './greyed'
+import { politiesMenu } from './politiesMenu'
 
 import type { MenuCommand, MenuDefinition, MenuEntry } from '../../MenuBar'
 import type { EditorMenuGestures, EditorMenuState, EditorMenuWords } from '../editorMenusProps'
@@ -36,11 +37,12 @@ function mapOpenEntries(
 }
 
 /**
- * What *Fichier* brings into the map open: an image to lay over it (CARTO-697), and territories of the CMS (CARTO-736).
+ * What *Fichier* brings into the map open: an image to lay over it (CARTO-697). The CMS's territories come in by the
+ * polities' menu (CARTO-795).
  * @param mapOpen - whether a map is open
  * @param gestures - what they do
  * @param words - the words
- * @returns the two entries
+ * @returns the entry
  */
 function intoMapEntries(
   mapOpen: boolean,
@@ -57,21 +59,12 @@ function intoMapEntries(
       enabled: mapOpen,
       onChoose: gestures.onOpenImage,
     },
-    {
-      kind: 'command',
-      id: 'importPolities',
-      label: action('importPolities'),
-      keys: null,
-      enabled: mapOpen,
-      onChoose: gestures.onImportPolities,
-    },
   ]
 }
 
 /**
  * The *Fichier* menu: a new map and *Open…* (CARTO-536), which act on the start screen too, then the gestures of the
- * map open — Illustrator's order — then the opening of an image to lay over the map (CARTO-697) and the import of the
- * CMS's territories (CARTO-736), and last the choice of
+ * map open — Illustrator's order — then the opening of an image to lay over the map (CARTO-697), and last the choice of
  * the autosave copies (the dev, 2026-11-28), a preference of the tool that acts with no map open too. « Nouvelle carte » takes no key: ‹cmd+N› is the browser's.
  * @param state - whether a map is open, and whether the autosave copies are kept
  * @param gestures - what they do
@@ -317,7 +310,7 @@ function editMenu(
 
 /**
  * The Cartographer's menus, left to right — *Fichier*, *Édition* (CARTO-345, `files/plans/cartographer/
- * copy-paste-between-maps.md`, « The menu bar »).
+ * copy-paste-between-maps.md`, « The menu bar »), *Entités politiques* (CARTO-795).
  * @param state - what the menus read of the editor
  * @param gestures - what their commands do
  * @param words - the words and the keys
@@ -329,6 +322,12 @@ export function editorMenus(
   words: EditorMenuWords
 ): MenuDefinition[] {
   const edit = editMenu(state, gestures, words)
-  // No map, nothing to edit: Édition greyed whole, never hidden (the dev's table, CARTO-535).
-  return [fileMenu(state, gestures, words), ...(state.mapOpen ? [edit] : greyed([edit]))]
+  const polities = politiesMenu(state, gestures, words)
+  // No map, nothing to edit: both greyed whole, never hidden (the dev's table, CARTO-535). The polities are out of sight
+  // while the images are edited: their menu waits too.
+  return [
+    fileMenu(state, gestures, words),
+    ...(state.mapOpen ? [edit] : greyed([edit])),
+    ...(state.mapOpen && !state.imageMode ? [polities] : greyed([polities])),
+  ]
 }

@@ -11,7 +11,6 @@ import { TransformPanel } from '../../TransformPanel'
 import type { PanelId } from '../../../../state/panelsSlice'
 import type { PolityColourSource } from '../../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../../state/store'
-import type { WikidataSource } from '../../../../wikidata/wikidataSource'
 import type { PanelFold } from '../../../utils/panelFold'
 
 /** What the panels need, between them. */
@@ -22,8 +21,6 @@ export interface PanelDeps {
   colours: PolityColourSource
   /** The status bar's result zone, for what `{Polities}` did. */
   onResult: (message: string | null) => void
-  /** Where the polity form reads Wikidata from. */
-  wikidata: WikidataSource
 }
 
 /**

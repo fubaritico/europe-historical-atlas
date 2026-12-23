@@ -124,7 +124,7 @@ describe('top bars, bound', () => {
 })
 
 describe('the bar of the map open, with its import (CARTO-736)', () => {
-  it('opens « Import polities… » from File, and says the import in the status bar', async () => {
+  it('opens « Import polities… » from Polities, and says the import in the status bar', async () => {
     const shared = store()
     shared
       .getState()
@@ -153,7 +153,7 @@ describe('the bar of the map open, with its import (CARTO-736)', () => {
       />
     )
     expect(document.querySelector('dialog[open]')).toBeNull()
-    await user.click(screen.getByRole('menuitem', { name: 'File' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Polities' }))
     await user.click(screen.getByRole('menuitem', { name: /^Import polities/ }))
     expect(document.querySelector('dialog[open]')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Import' }))

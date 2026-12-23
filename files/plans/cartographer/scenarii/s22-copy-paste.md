@@ -292,7 +292,9 @@ Scenario: the clipboard cannot be written
   And the console says why
 ```
 
-## The menu bar — Fichier and Édition
+## The menu bar — Fichier, Édition and Entités politiques
+
+> The third menu, **Entités politiques** (CARTO-795, 2026-12-23), is written in `s07`, « The polities' menu ».
 
 > **Built 2026-11-03 on the branch `carto-345` (CARTO-239, entered in CARTO-345); walked by me the same evening** in my
 > own Cartographer (port 5180, the worktree), in English: both menus and their keys, the hover from File to Edit, Copy

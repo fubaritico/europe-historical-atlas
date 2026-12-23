@@ -27,6 +27,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `undoStep` — Undo a named step; `step` is the history's name for it.
  * - `redoStep` — Redo a named step; `step` is the history's name for it.
  * - `newPolity` — Create a polity.
+ * - `menuPolities` — The title of the polities' menu, on the bar at the top (CARTO-795).
+ * - `deletePolities` — Delete the polities chosen; `count` is how many (`s26`).
  * - `editProperties` — Open the chosen polity's dialogue — the contextual menu's first item (`s07`).
  * - `deletePolity` — Delete the chosen polity.
  * - `close` — Close a dialogue or a menu.

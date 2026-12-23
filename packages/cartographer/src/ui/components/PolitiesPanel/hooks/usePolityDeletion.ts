@@ -6,6 +6,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { POLITIES_PANEL_MESSAGES } from '../i18n'
 import { deletionResult, pendingDeletion } from '../utils/polityDeletion'
 
+import { useDeletionAsked } from './useDeletionAsked'
 import { useSeveralDeletion } from './useSeveralDeletion'
 
 import type { CartographerStoreHook } from '../../../../state/store'
@@ -21,11 +22,11 @@ import type { PendingDeletion, SeveralDeletion } from '../utils/polityDeletion'
  * @param store - the store holding the document
  * @param onResult - the status bar's result zone
  * @param onDone - give the focus back to the list, once the dialogue has closed
- * @returns the polity or polities awaiting confirmation, and the three gestures
+ * @returns the polity or polities awaiting confirmation, and its two answers
  */
 export function usePolityDeletion(
   store: CartographerStoreHook,
-  onResult: (message: string | null) => void,
+  onResult: (message: string) => void,
   onDone: () => void
 ) {
   // Store actions
@@ -49,6 +50,7 @@ export function usePolityDeletion(
       return
     }
     const resolved = describeDrawingTarget(document, target)
+    if (resolved === null) console.warn('[Cartographer] delete declined: no polity is selected.')
     setPending(resolved === null ? null : pendingDeletion(document, resolved.id))
   }
   const cancelDeletion = () => {
@@ -74,6 +76,7 @@ export function usePolityDeletion(
   }
 
   // Effects
+  useDeletionAsked(store, askToDelete)
   // The focus goes back to the list only once the dialogue has closed. Closing hands it to the trash that
   // opened it — disabled by then, after a deletion, so the focus would fall to the body. The design
   // system's Modal closes in its own effect, and a child's effects run before its parent's: this one comes
@@ -86,5 +89,5 @@ export function usePolityDeletion(
   }, [pending, onDone])
 
   // Return
-  return { pending, askToDelete, cancelDeletion, confirmDeletion }
+  return { pending, cancelDeletion, confirmDeletion }
 }

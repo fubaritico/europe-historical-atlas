@@ -16,7 +16,6 @@ import { Dock } from './Dock'
  * tall, in its order.
  */
 
-const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [] }) }
 const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
 
 /**
@@ -66,9 +65,7 @@ afterEach(() => {
  */
 function mount() {
   const store = testStore()
-  renderInEnglish(
-    <Dock store={store} colours={COLOURS} onResult={() => undefined} wikidata={NO_WIKIDATA} />
-  )
+  renderInEnglish(<Dock store={store} colours={COLOURS} onResult={() => undefined} />)
   return store
 }
 

@@ -2,6 +2,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { APP_MESSAGES } from '../../../i18n/app'
 import { writeResult } from '../../../utils/statusBar'
 import { MapArea } from '../../MapArea'
+import { PolityDialogs } from '../../PolitiesPanel'
 import { useRelayedResults } from '../hooks/useRelayedResults'
 import { useStatusZones } from '../hooks/useStatusZones'
 
@@ -95,22 +96,19 @@ export function SignedInEditor({
       docbar={<DocBarPanel {...bar} store={store} history={history} />}
       canvas={
         <MapArea
-          store={store}
-          load={load}
-          style={style}
+          {...{ store, load, style }}
           label={app('mapLabel', { year: String(year) })}
           statusRef={status}
           actionRef={action}
           resultRef={result}
           featureRef={feature}
-          colours={colours}
-          history={history}
-          imageDesk={imageDesk}
+          {...{ colours, history, imageDesk }}
         />
       }
       rail={<InertToolRail store={store} colours={colours} />}
-      dock={<Dock store={store} colours={colours} onResult={handleResult} wikidata={wikidata} />}
+      dock={<Dock store={store} colours={colours} onResult={handleResult} />}
       status={<StatusRow action={action} result={result} position={status} feature={feature} />}
+      dialogues={<PolityDialogs store={store} onResult={handleResult} wikidata={wikidata} />}
       dockWidth={docked === 0 ? null : dockWidth}
     />
   )

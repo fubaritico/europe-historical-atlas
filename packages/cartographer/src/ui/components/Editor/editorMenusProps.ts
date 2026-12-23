@@ -27,10 +27,44 @@ export interface EditorMenuState {
    * when none is, or the mode is off (CARTO-708).
    */
   image: { locked: boolean; moves: Record<StackingMove, boolean> } | null
+  /** What the polities' menu reads besides (CARTO-795). */
+  polities: PolitiesMenuState
+}
+
+/** What the polities' menu reads (CARTO-795) — what is selected and the paste are {@link EditorMenuState}'s. */
+export interface PolitiesMenuState {
+  /** Which stacking moves would change anything for the polity selected, or `null` when none is. */
+  moves: Record<StackingMove, boolean> | null
+  /** How many polities are chosen together in the list (`s26`); below two, the one selected is what counts. */
+  chosen: number
+  /** Whether the CMS can be reached — not online. */
+  canSync: boolean
+}
+
+/** What the commands of the polities' menu do, on the polity selected — or those chosen, for the copy and the deletion. */
+export interface PolitiesMenuGestures {
+  /** « Nouvelle entité politique »: its dialogue. */
+  onNew: () => void
+  /** « Propriétés… »: its dialogue, filled. */
+  onEdit: () => void
+  /** « Synchroniser avec le CMS… » (CARTO-794). */
+  onSync: () => void
+  /** « Copier l'entité »: the polity whole, even with points selected. */
+  onCopy: () => void
+  /** « Copier la fiche »: its sheet alone. */
+  onCopySheet: () => void
+  /** The paste, onto the polity selected. */
+  onPaste: () => void
+  /** A stacking command. */
+  onArrange: (move: StackingMove) => void
+  /** « Supprimer… »: the confirmation first. */
+  onDelete: () => void
 }
 
 /** What the menus' commands do. */
 export interface EditorMenuGestures {
+  /** The polities' menu (CARTO-795). */
+  polities: PolitiesMenuGestures
   /** « Nouvelle carte… »: a year and a name, then an empty map (CARTO-536). */
   onNewMap: () => void
   /** « Fermer la carte »: back to the start screen (CARTO-536). */

@@ -12,8 +12,10 @@ import { UNFRAMED } from '../../../viewport/viewport'
 import { renderInEnglish } from '../../testing/renderInEnglish'
 import { CmsChannelContext } from '../../utils/cmsChannel'
 
+import { PolityDialogs } from './internal/PolityDialogs'
 import { PolitiesPanel } from './PolitiesPanel'
 
+import type { PolitiesPanelProps } from './PolitiesPanel'
 import type { CmsTerritoryPort } from '../../../persistence/cmsTerritory'
 import type { CmsChannel } from '../../utils/cmsChannel'
 import type { ReactNode } from 'react'
@@ -24,6 +26,21 @@ const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [
 /** One colour source for the mounts below, over the shipped palette. */
 const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
 
+/**
+ * The panel with the dialogues it asks for beside it, as the editor mounts them (CARTO-795).
+ * @param props - the store and the result sink
+ * @returns both
+ */
+function PanelAndDialogs(props: Pick<PolitiesPanelProps, 'store' | 'onResult'>) {
+  // Render
+  return (
+    <>
+      <PolitiesPanel {...props} colours={COLOURS} />
+      <PolityDialogs {...props} wikidata={NO_WIKIDATA} />
+    </>
+  )
+}
+
 function mount() {
   const store = createCartographerStore({
     edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
@@ -31,10 +48,8 @@ function mount() {
   })
   const results: (string | null)[] = []
   renderInEnglish(
-    <PolitiesPanel
+    <PanelAndDialogs
       store={store}
-      colours={COLOURS}
-      wikidata={NO_WIKIDATA}
       onResult={(message) => {
         results.push(message)
       }}
@@ -91,14 +106,11 @@ function mountOffline() {
     sessionLost: vi.fn(),
     report: vi.fn(),
   }
-  renderInEnglish(
-    <PolitiesPanel store={store} colours={COLOURS} wikidata={NO_WIKIDATA} onResult={vi.fn()} />,
-    {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <CmsChannelContext value={channel}>{children}</CmsChannelContext>
-      ),
-    }
-  )
+  renderInEnglish(<PanelAndDialogs store={store} onResult={vi.fn()} />, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <CmsChannelContext value={channel}>{children}</CmsChannelContext>
+    ),
+  })
   return { list, user: userEvent.setup() }
 }
 

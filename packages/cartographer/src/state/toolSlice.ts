@@ -175,20 +175,6 @@ export interface ToolState {
    * refused to compute is said *in an error dialogue*. A new object each time, as {@link warning}.
    */
   error: { text: string } | null
-  /**
-   * The polity whose form is open, or `null` (CARTO-246). Here rather than in `{Polities}` so the list's
-   * double-click and the map's ask for the same thing, and the panel — which owns the form — opens it; the
-   * canvas never knows the form. Outside the undo line, like the tool and the target. It may name a polity
-   * the document no longer holds (an undo): the panel then opens nothing.
-   */
-  polityForm: string | null
-  /** The polity whose « Synchronize polity » is open (CARTO-794), or `null`. */
-  politySync: string | null
-  /**
-   * Whether a write to the CMS is on its way (CARTO-794). Held here, not by the dialogue that sent it: closed and opened
-   * again before the answer, it would offer to create the same territory twice.
-   */
-  cmsSending: boolean
 }
 
 /** What the chrome may do to the tools. */
@@ -237,26 +223,6 @@ export interface ToolActions {
    * @param shown - the rows shown
    */
   narrowChoice: (shown: readonly string[]) => void
-  /**
-   * Open a polity's form — a double-click on its row in `{Polities}`, or in its fill on the map with the
-   * white arrow (CARTO-246).
-   * @param polityId - whose form
-   */
-  openPolityForm: (polityId: string) => void
-  /** Close the form — validated or cancelled. */
-  closePolityForm: () => void
-  /**
-   * Open « Synchronize polity » on a polity, or on its suzerain from it (CARTO-794).
-   * @param polityId - whose
-   */
-  openPolitySync: (polityId: string) => void
-  /** Close « Synchronize polity ». */
-  closePolitySync: () => void
-  /**
-   * Say whether a write to the CMS is on its way.
-   * @param sending - `true` from the click to the answer, a failure included
-   */
-  setCmsSending: (sending: boolean) => void
   /**
    * Choose a variant of the Pen, which also puts the Pen in hand — what choosing a row of its group
    * does in Illustrator.
@@ -358,43 +324,17 @@ function choiceActions(
 }
 
 /**
- * « Synchronize polity »: which polity it is open on, and the write to the CMS on its way (CARTO-794).
- * @param set - the store's setter
- * @returns the state and its actions
- */
-function politySyncState(
-  set: (partial: Partial<ToolState>) => void
-): Pick<ToolState, 'politySync' | 'cmsSending'> &
-  Pick<ToolActions, 'openPolitySync' | 'closePolitySync' | 'setCmsSending'> {
-  return {
-    politySync: null,
-    cmsSending: false,
-    openPolitySync: (polityId: string): void => {
-      set({ politySync: polityId })
-    },
-    closePolitySync: (): void => {
-      set({ politySync: null })
-    },
-    setCmsSending: (sending): void => {
-      set({ cmsSending: sending })
-    },
-  }
-}
-
-/**
- * The polity form's, the white arrow's selection's, the warning's and the error's actions — out of the undo line, like
+ * The white arrow's selection's, the warning's and the error's actions — out of the undo line, like
  * the tool.
  * @param set - the store's setter
  * @param get - the store's getter
- * @returns the eight actions
+ * @returns the six actions
  */
 function formAndSelection(
   set: (partial: Partial<ToolState>) => void,
   get: () => ToolSlice
 ): Pick<
   ToolActions,
-  | 'openPolityForm'
-  | 'closePolityForm'
   | 'setSelectedAnchors'
   | 'setSelectedEdge'
   | 'copyLineStyle'
@@ -403,12 +343,6 @@ function formAndSelection(
   | 'raiseError'
 > {
   return {
-    openPolityForm: (polityId: string): void => {
-      set({ polityForm: polityId })
-    },
-    closePolityForm: (): void => {
-      set({ polityForm: null })
-    },
     setSelectedAnchors: (anchors): void => {
       set({ selectedAnchors: [...anchors] })
     },
@@ -458,9 +392,7 @@ export const createToolSlice: StateCreator<
   selectAllAsked: 0,
   warning: null,
   error: null,
-  polityForm: null,
   ...formAndSelection(set, get),
-  ...politySyncState(set),
   penMode: 'free',
   layerReturn: 'free',
   selectTool: (tool: EditorTool): void => {

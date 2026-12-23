@@ -20,6 +20,7 @@ export const ZONES = [
   'overrides-panel',
   'line-panel',
   'stacking-menu',
+  'polity-dialogs',
   'tool-menu',
 ] as const
 
