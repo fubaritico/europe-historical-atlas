@@ -32,7 +32,7 @@ d'autres sujets ; on itérera sur la boîte après son essai.
 | ordre | quoi | ticket | état |
 | --- | --- | --- | --- |
 | 1 | La synchronisation carte et CMS | CARTO-794 | commitée, à essayer |
-| 2 | Le troisième menu, pour les entités politiques | CARTO-795 | à faire, après la boîte |
+| 2 | Le troisième menu, pour les entités politiques | CARTO-795 | commité (`e07506e4`), à essayer ; ses choix à confirmer sont sur le ticket |
 | 3 | 1300, 1400 et 1500 fonctionnelles : 264/465, 258/445, 162/444 reliées | CARTO-790 | à faire avec la boîte |
 | 4 | Dessiner les divisions de chaque pays | CARTO-793 | en cours ; Hongrie et Italie de 1500 faites |
 | 5 | Remplacer les anciennes cartes, puis dessiner 1200, 1100, 1000 | CARTO-790 | pas fait |
