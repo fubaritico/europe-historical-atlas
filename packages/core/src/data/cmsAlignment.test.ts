@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { alignMap, alignedPolity, cmsLocks, isCmsLockable } from './cmsAlignment'
+import { alignMap, alignedPolity } from './cmsAlignment'
 
 import type { ContentTerritory } from './contentFormat'
 import type { YearPolity } from './yearFormat'
@@ -38,9 +38,6 @@ const ABBASIDS: ContentTerritory = {
   existsTo: 1258,
 }
 const TERRITORIES = [LEON, CASTILE, ABBASIDS]
-
-const tied = (fields: Partial<YearPolity> & Pick<YearPolity, 'name'>) =>
-  polity({ id: 'x', ...fields })
 
 describe('cmsAlignment', () => {
   describe('alignMap', () => {
@@ -241,77 +238,6 @@ describe('cmsAlignment', () => {
       alignedPolity(leon, LEON)
 
       expect(leon.name).toBe('Kingdom of León')
-    })
-  })
-
-  describe('cmsLocks', () => {
-    it('locks the name and the dates that are the CMS own', () => {
-      const leon = tied({ name: 'royaume de León', existsFrom: 910, existsTo: 1230, territory: 15 })
-
-      expect(cmsLocks(leon, TERRITORIES)).toEqual({ name: true, existsFrom: true, existsTo: true })
-    })
-
-    it('locks nothing on a polity whose Wikidata item is another territory’s', () => {
-      const leon = tied({
-        name: 'royaume de León',
-        existsFrom: 910,
-        existsTo: 1230,
-        territory: 15,
-        wikidata: 'Q12536',
-      })
-
-      expect(cmsLocks(leon, TERRITORIES).name).toBe(false)
-    })
-
-    it('locks nothing on a polity tied by its Wikidata item only', () => {
-      const leon = tied({
-        name: 'royaume de León',
-        existsFrom: 910,
-        existsTo: 1230,
-        wikidata: 'Q199442',
-      })
-
-      expect(cmsLocks(leon, TERRITORIES)).toEqual({
-        name: false,
-        existsFrom: false,
-        existsTo: false,
-      })
-    })
-
-    it('leaves a field not yet aligned editable', () => {
-      const leon = tied({ name: 'Kingdom of León', existsFrom: 910, existsTo: 1200, territory: 15 })
-
-      expect(cmsLocks(leon, TERRITORIES)).toEqual({
-        name: false,
-        existsFrom: true,
-        existsTo: false,
-      })
-    })
-
-    it('leaves a date the CMS lacks editable', () => {
-      const castile = tied({ name: 'royaume de Castille', existsFrom: 1065, territory: 16 })
-
-      expect(cmsLocks(castile, TERRITORIES)).toEqual({
-        name: true,
-        existsFrom: false,
-        existsTo: false,
-      })
-    })
-
-    it('locks nothing when the number is no territory of the CMS', () => {
-      const gone = tied({ name: 'Gone', territory: 999 })
-
-      expect(cmsLocks(gone, TERRITORIES).name).toBe(false)
-    })
-  })
-
-  describe('isCmsLockable', () => {
-    it('knows the name and the two dates, and nothing else', () => {
-      expect(['name', 'existsFrom', 'existsTo', 'id', 'toString'].filter(isCmsLockable)).toEqual([
-        'name',
-        'existsFrom',
-        'existsTo',
-      ])
     })
   })
 })

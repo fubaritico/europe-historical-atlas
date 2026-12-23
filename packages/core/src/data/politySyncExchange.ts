@@ -1,0 +1,133 @@
+/**
+ * What the Cartographer and the CMS say to each other to synchronise a polity (CARTO-794): the territory as the CMS holds
+ * it in the map's year, and what is to be written on it. One contract, read by the CMS's route, the Cartographer's dev
+ * server and its page.
+ */
+
+import { z } from 'zod/mini'
+
+import type { SyncField, SyncTerritory, SyncValues } from './politySync'
+import type { YearPolity } from './yearFormat'
+
+/** What lies above a territory on a map: its suzerain's number, no one, or a suzerain the map ties to no territory. */
+export type MapAbove = number | 'sovereign' | 'unknown'
+
+/** A territory of the map's chain and what lies above it. */
+export interface MapLink {
+  /** The territory's number. */
+  readonly territory: number
+  /** What lies above it. */
+  readonly above: MapAbove
+}
+
+/** What the CMS is asked to write on a territory. */
+export interface SyncRequest {
+  /** The map's year: the suzerain is written for it. */
+  readonly year: number
+  /** The map's name, kept with a suzerain it proposes. */
+  readonly map: string
+  /** The values, by field; `null` empties one. A suzerain is a territory's number, or « sovereign ». */
+  readonly values: SyncValues
+  /**
+   * The map's chain above the suzerain, the highest first. The CMS holds a territory under a suzerain only when that one
+   * has a place in the year itself; those that have none get the map's, proposed.
+   */
+  readonly above: readonly MapLink[]
+}
+
+const number = z.int().check(z.gte(1))
+const year = z.int().check(z.refine((given) => given !== 0))
+const text = z.nullable(z.string())
+
+/** What each field may be given: a suzerain sent as a text would otherwise be read as « sovereign ». */
+const values: z.ZodMiniType<SyncValues> = z.strictObject({
+  name: z.exactOptional(text),
+  shortName: z.exactOptional(text),
+  rank: z.exactOptional(text),
+  existsFrom: z.exactOptional(z.nullable(year)),
+  existsTo: z.exactOptional(z.nullable(year)),
+  suzerain: z.exactOptional(z.union([number, z.literal('sovereign')])),
+  colour: z.exactOptional(text),
+  wikidata: z.exactOptional(text),
+  territory: z.exactOptional(number),
+} satisfies Record<SyncField, unknown>)
+
+/** {@link SyncRequest}. */
+export const syncRequestSchema: z.ZodMiniType<SyncRequest> = z.strictObject({
+  year,
+  map: z.string().check(z.minLength(1)),
+  values,
+  above: z.array(
+    z.strictObject({
+      territory: number,
+      above: z.union([number, z.literal('sovereign'), z.literal('unknown')]),
+    })
+  ),
+})
+
+/** {@link SyncTerritory}, as the CMS's route answers it. */
+export const syncTerritorySchema: z.ZodMiniType<SyncTerritory> = z.strictObject({
+  id: number,
+  name: z.string().check(z.minLength(1)),
+  wikidata: z.nullable(z.string()),
+  kind: z.exactOptional(z.string().check(z.minLength(1))),
+  existsFrom: z.exactOptional(z.nullable(z.int())),
+  existsTo: z.exactOptional(z.nullable(z.int())),
+  shortName: z.nullable(z.string()),
+  colour: z.nullable(z.string()),
+  suzerain: z.nullable(z.union([number, z.literal('sovereign')])),
+  suzerainName: z.nullable(z.string()),
+})
+
+/**
+ * The map's chain above a polity, the highest territory first — as far as its polities are tied to the CMS.
+ * @param polity - the polity
+ * @param polities - the map's polities
+ * @returns one link a tied suzerain
+ */
+export function mapLinksAbove(polity: YearPolity, polities: readonly YearPolity[]): MapLink[] {
+  const byId = new Map(polities.map((one) => [one.id, one]))
+  const links: MapLink[] = []
+  const seen = new Set([polity.id])
+  let suzerain = polity.suzerain === null ? undefined : byId.get(polity.suzerain)
+  while (suzerain?.territory !== undefined && !seen.has(suzerain.id)) {
+    seen.add(suzerain.id)
+    const higher = suzerain.suzerain === null ? null : byId.get(suzerain.suzerain)
+    links.unshift({
+      territory: suzerain.territory,
+      above: higher === null ? 'sovereign' : (higher?.territory ?? 'unknown'),
+    })
+    suzerain = higher ?? undefined
+  }
+  return links
+}
+
+/**
+ * The polity with the values picked in the CMS written on it, and tied to its territory: a polity that carries no number
+ * yet takes the territory's, for that number is how the two find each other again.
+ * @param polity - the polity
+ * @param polities - the map's polities, for the suzerain to be named by its id
+ * @param values - what to write on the map, `syncWrites`'
+ * @param territory - the territory's number
+ * @returns the polity, a new object
+ */
+export function syncedPolity(
+  polity: YearPolity,
+  polities: readonly YearPolity[],
+  values: SyncValues,
+  territory: number
+): YearPolity {
+  const { suzerain, shortName, name, territory: picked, ...plain } = values
+  const { shortName: held, ...rest } = polity
+  const short = shortName === undefined ? held : shortName
+  return {
+    ...rest,
+    ...(plain as Partial<YearPolity>),
+    ...(typeof name === 'string' ? { name } : {}),
+    ...(typeof short === 'string' ? { shortName: short } : {}),
+    ...(suzerain === undefined
+      ? {}
+      : { suzerain: polities.find((one) => one.territory === suzerain)?.id ?? null }),
+    territory: typeof picked === 'number' ? picked : (polity.territory ?? territory),
+  }
+}

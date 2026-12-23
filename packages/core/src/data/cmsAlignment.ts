@@ -1,7 +1,7 @@
 /**
  * A map confronted with the CMS (CARTO-568, `s10`'s « the map against the CMS »). The dev's calls: the CMS is the only
- * source of truth (2026-11-25); the map keeps each polity's name and dates, aligned on the CMS's, then locked
- * (2026-11-27):
+ * source of truth (2026-11-25); the map keeps each polity's name and dates, aligned on the CMS's (2026-11-27). **They are
+ * locked no more** (the dev, 2026-12-23): either side is corrected, then the two synchronised (`politySync`).
  *
  * - a polity tied by **its territory's number** is aligned with the others at once;
  * - a polity tied by **its Wikidata item only** is aligned one at a time, on the author's click — Cliopatria's items are
@@ -226,53 +226,5 @@ export function alignedPolity(polity: YearPolity, cms: ContentTerritory): YearPo
     wikidata: cms.wikidata ?? polity.wikidata,
     existsFrom: cmsDate(cms, 'existsFrom') ?? polity.existsFrom,
     existsTo: cmsDate(cms, 'existsTo') ?? polity.existsTo,
-  }
-}
-
-/** Which of a polity's fields the CMS holds, and the Cartographer shows read-only. */
-export interface CmsLocks {
-  /** Its name. */
-  readonly name: boolean
-  /** Its beginning. */
-  readonly existsFrom: boolean
-  /** Its end. */
-  readonly existsTo: boolean
-}
-
-/** Nothing locked — a polity new, or tied by no number. */
-export const NO_CMS_LOCKS: CmsLocks = { name: false, existsFrom: false, existsTo: false }
-
-/**
- * Whether a field of the polity's form is one the CMS may hold — the keys of {@link CmsLocks}, written once.
- * @param field - the field
- * @returns whether it is the name or a date
- */
-export function isCmsLockable(field: string): field is keyof CmsLocks {
-  return Object.hasOwn(NO_CMS_LOCKS, field)
-}
-
-/**
- * What an aligned polity's form locks: only for a polity tied by its number to a territory whose Wikidata item does
- * not contradict its own, and only the fields that are the CMS's — a name or a date not yet aligned stays editable, and
- * so does a date the CMS lacks.
- * @param polity - the polity, as the map holds it
- * @param territories - every territory of the CMS
- * @returns the fields locked
- */
-export function cmsLocks(
-  polity: Pick<YearPolity, 'name' | 'existsFrom' | 'existsTo' | 'territory' | 'wikidata'>,
-  territories: readonly ContentTerritory[]
-): CmsLocks {
-  if (polity.territory === undefined) return NO_CMS_LOCKS
-  const cms = territories.find((territory) => territory.id === polity.territory)
-  if (cms === undefined || wikidataConflict(polity, cms)) return NO_CMS_LOCKS
-  const held = (field: DateField): boolean => {
-    const given = cmsDate(cms, field)
-    return given !== null && given === polity[field]
-  }
-  return {
-    name: polity.name === cms.name,
-    existsFrom: held('existsFrom'),
-    existsTo: held('existsTo'),
   }
 }

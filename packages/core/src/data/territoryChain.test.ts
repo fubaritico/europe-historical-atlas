@@ -33,6 +33,8 @@ interface ElementOptions {
   readonly end?: number
   /** The bond; effective by default. */
   readonly nature?: LinkNature
+  /** Proposed by a map, to be checked. */
+  readonly proposed?: true
 }
 
 /**
@@ -50,6 +52,7 @@ function element(territory: number, start: number, options: ElementOptions = {})
     start: moment(start),
     end: options.end === undefined ? null : moment(options.end),
     persons: [],
+    ...(options.proposed === undefined ? {} : { proposed: options.proposed }),
   }
   if (options.under !== undefined)
     return { ...base, answersTo: 'suzerain', suzerain: options.under }
@@ -326,5 +329,35 @@ describe('lastYearInForce', () => {
   it('reads two elements of one start as two readings, neither bounding the other', () => {
     const all = [years(939), years(939), years(1213)]
     expect(lastYearInForce(years(939), all)).toBe(1212)
+  })
+})
+
+const at = (elements: AuthorityElement[], year: number) =>
+  readPaths(territoryChain(authorityElementIndex(elements), BRITTANY, year))
+
+describe('an element proposed by a map (CARTO-793)', () => {
+  it('is followed where no element read is in force', () => {
+    const proposal = element(BRITTANY, 1300, { under: FRANCE, proposed: true })
+    expect(at([proposal, element(FRANCE, 987)], 1400)).toEqual(['2>3 sovereign'])
+    expect(at([element(BRITTANY, 900, { end: 1200 }), proposal], 1400)).toEqual(['2>3 unknown'])
+  })
+
+  it('never replaces an element read, even one that starts before it', () => {
+    const proposal = element(BRITTANY, 1300, { under: ENGLAND, proposed: true })
+    expect(at([...BRETON, proposal], 1400)).toEqual(['2>3 sovereign'])
+  })
+
+  it('yields to a homage read, though the proposal is effective', () => {
+    const homage = element(BRITTANY, 1200, { under: FRANCE, nature: 'homage' })
+    const proposal = element(BRITTANY, 1300, { under: ENGLAND, proposed: true })
+    expect(at([homage, proposal], 1400)).toEqual(['2>3 unknown'])
+  })
+
+  it('does not cut an element read short, and is itself cut by one', () => {
+    const read = { nature: 'effective', start: 1213, end: null } as const
+    const proposal = { nature: 'effective', start: 1300, end: null, proposed: true } as const
+    const later = { nature: 'effective', start: 1350, end: null } as const
+    expect(lastYearInForce(read, [read, proposal])).toBeNull()
+    expect(lastYearInForce(proposal, [read, proposal, later])).toBe(1349)
   })
 })
