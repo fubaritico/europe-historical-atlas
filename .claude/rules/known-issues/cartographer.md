@@ -384,3 +384,13 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   stacking shortcuts (‹cmd›+arrows) kept, and a live region already mounted for the count. **Remedy for both, later**:
   the rule lifted into the design system's behaviours (a list-selection service, its keys with it), which the dev
   asked about the same evening. **Severity: cosmétique** (the editor's courtesy).
+- **« Synchronize polity » and « Ajouter au CMS » without a Wikidata id leave two points open** (2026-12-23, CARTO-794, before its review):
+  (1) **a creation cut after the CMS accepted it is made twice** when the territory has no Wikidata id: the page says « Rien n'a été
+  écrit » and the form open does not read the CMS again — close and reopen it: the first one then shows among the records of a like name
+  (`core/data/similarTerritories.ts`). A record whose name shares no word with the polity's (« Principality of Hum », « Zachlumie ») is not
+  proposed: 13 of the 1 493 tied polities of 1100 to 1500, measured by hiding their identifiers — the search by typing stays. (2) ~~a suzerain corrected in
+  place keeps the citations of the reading it replaces~~ and (3) ~~several suzerains in force are corrected one only~~ — done on 2026-12-23
+  (CMS-797): what is in force is ended or put in the bin whole, never rewritten; the dialogue still *shows* the first only. (4) The map named with a proposed suzerain is its **year** (« 1300 »), never its folder (`1300-sans-gisco`).
+  **Trigger**: the dev's walk. **Severity: à savoir** ((1) gênant if it happens).
+- **The locks of an aligned polity are gone** (2026-12-23, CARTO-794): what the entry on [Check this year] says of them (its point 1) no longer
+  holds.

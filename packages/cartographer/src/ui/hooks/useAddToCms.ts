@@ -1,16 +1,38 @@
 import { useState } from 'react'
 
-import { useTranslation } from '../../../hooks/useTranslation'
-import { POLITY_FORM_MESSAGES } from '../../PolityForm'
+import { POLITY_FORM_MESSAGES } from '../components/PolityForm'
 import { failAddition, settleAddition } from '../utils/settleAddition'
 
 import { useAdditionRefs } from './useAdditionRefs'
+import { useTranslation } from './useTranslation'
 
-import type { TerritoryAdded } from '../../../../persistence/cmsTerritory'
-import type { AddToCmsOffer } from '../../../utils/addToCmsOffer'
-import type { CmsChannel } from '../../../utils/cmsChannel'
-import type { AddToCmsProps, PolityFormField } from '../../PolityForm'
+import type { TerritoryAdded, TerritoryToAdd } from '../../persistence/cmsTerritory'
+import type { AddToCmsProps, PolityFormField } from '../components/PolityForm'
+import type { AddToCmsOffer } from '../utils/addToCmsOffer'
+import type { CmsChannel } from '../utils/cmsChannel'
 import type { AdditionSink } from '../utils/settleAddition'
+
+/** The form « Ajouter au CMS » reads and writes. */
+export interface AdditionForm {
+  /** Its Wikidata field, as typed. */
+  item: string
+  /** Whether a write to the CMS is on its way, and how to say it: the store's, so a dialogue opened again knows. */
+  pending: { sending: boolean; setSending: (sending: boolean) => void }
+  /** What it shows over the button: the records of a like name, and the English name to type. */
+  over: Pick<AddToCmsProps, 'similar' | 'nameEn'>
+  /**
+   * Writes a field of the form.
+   * @param field - the field
+   * @param value - its value
+   */
+  onField: (field: PolityFormField, value: string | null) => void
+  /**
+   * A territory was created in the CMS — even when the dialogue closed before the answer.
+   * @param id - the number the CMS gave it
+   * @param territory - what was sent
+   */
+  onCreated: (id: number, territory: TerritoryToAdd) => void
+}
 
 /**
  * « Ajouter au CMS » from the polity's dialogue (CARTO-498, the flow offline) — the binding: it sends the territory
@@ -24,25 +46,25 @@ import type { AdditionSink } from '../utils/settleAddition'
  * (`rules/error-handling.md`).
  * @param channel - how the chrome reaches the CMS
  * @param offer - what the form offers, `addToCmsOffer`'s
- * @param onField - writes a field of the form
+ * @param form - the form it writes to
  * @returns what the form shows, or `null` online, where the chrome writes no CMS
  */
 export function useAddToCms(
   channel: CmsChannel,
   offer: AddToCmsOffer,
-  onField: (field: PolityFormField, value: string | null) => void
+  form: AdditionForm
 ): AddToCmsProps | null {
   // Context
   const t = useTranslation(POLITY_FORM_MESSAGES)
 
   // Refs
-  const { open, offeredNow } = useAdditionRefs(
-    offer.kind === 'ready' ? offer.territory.wikidata : null
-  )
+  const { open, offeredNow } = useAdditionRefs(offer.kind === 'linked' ? null : form.item.trim())
 
   // State
-  const [sending, setSending] = useState(false)
   const [outcome, setOutcome] = useState<TerritoryAdded | null>(null)
+
+  // Derived
+  const { sending, setSending } = form.pending
 
   // Return
   if (channel.mode === 'online') return null
@@ -57,7 +79,8 @@ export function useAddToCms(
     }
     setSending(true)
     setOutcome(null)
-    const sent = offer.territory.wikidata
+    const { territory } = offer
+    const sent = territory.wikidata ?? ''
     const sink: AdditionSink = {
       open: () => open.current,
       offeredNow: () => offeredNow.current,
@@ -65,11 +88,14 @@ export function useAddToCms(
       cmsOffline: () => {
         channel.report({ tone: 'alarm', topic: 'cms', text: t('cmsOffline') })
       },
-      onField,
+      created: (id) => {
+        form.onCreated(id, territory)
+      },
+      onField: form.onField,
       setSending,
       setOutcome,
     }
-    channel.territories.add(offer.territory).then(
+    channel.territories.add(territory).then(
       (result) => {
         settleAddition(result, sent, sink)
       },
@@ -80,5 +106,5 @@ export function useAddToCms(
   }
 
   // Return
-  return { offer, sending, outcome, pageOf: channel.pageOf, onAdd }
+  return { ...form.over, offer, sending, outcome, pageOf: channel.pageOf, onAdd }
 }

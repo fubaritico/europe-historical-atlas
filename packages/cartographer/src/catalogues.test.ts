@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/politySync'
 import { catalogueMismatches, createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { parseMessage } from '@europe-historical-atlas/core/i18n/messageFormat'
@@ -20,6 +21,7 @@ import type {
 import type { HandPattern } from '@europe-historical-atlas/core/data/borderHands'
 import type { BorderRelation } from '@europe-historical-atlas/core/data/borderRelation'
 import type { DateField } from '@europe-historical-atlas/core/data/cmsAlignment'
+import type { SyncSide } from '@europe-historical-atlas/core/data/politySync'
 import type { WeldRefusal } from '@europe-historical-atlas/core/editor/anchorWeld'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
 import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
@@ -69,6 +71,8 @@ const YES_NO = all<'yes' | 'no'>({ yes: true, no: true })
  * a defect reaches, and visibly. Keyed by catalogue, message and argument.
  */
 const CLOSED: Readonly<Record<string, readonly string[]>> = {
+  'SYNC_POLITY_MESSAGES.field.field': SYNC_FIELDS,
+  'SYNC_POLITY_MESSAGES.side.side': all<SyncSide>({ map: true, cms: true }),
   // Where the atlas lays a dressing: close up only, or at every level (2026-12-08).
   'BORDER_MESSAGES.reachName.reach': all<'close' | 'all'>({ close: true, all: true }),
   'MAP_CHECK_MESSAGES.dateFields.fields': all<'both' | DateField>({
@@ -216,7 +220,9 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     same: true,
   }),
   'POLITY_FORM_MESSAGES.cmsBlock.reason': all<AddToCmsBlock>({
-    noWikidata: true,
+    readingWikidata: true,
+    wikidataFailed: true,
+    badWikidata: true,
     notAPolity: true,
     noRank: true,
     noFrenchName: true,
@@ -303,8 +309,9 @@ describe('the Cartographer catalogues', () => {
       // 32 with the panels' filter (CARTO-360); 33 with the sheet's paste (CARTO-345); 34 with the sign-in (CARTO-535);
       // 36 with the start screen and « Nouvelle carte » (CARTO-536); 38 with the map's tab and their list (CARTO-556);
       // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648); 41 with the line's
-      // style shared by {Line} and {Overrides}' dialog (CARTO-665); 42 with {Images} (CARTO-697); 44 with {Envelope} and {Transform} (EHA-703); 45 with « Importer des pays » (CARTO-736).
-      expect(CATALOGUES.length).toBe(45)
+      // style shared by {Line} and {Overrides}' dialog (CARTO-665); 42 with {Images} (CARTO-697); 44 with {Envelope} and {Transform} (EHA-703); 45 with « Importer des pays » (CARTO-736);
+      // 46 with « Synchronize polity » (CARTO-794).
+      expect(CATALOGUES.length).toBe(46)
     })
   })
 

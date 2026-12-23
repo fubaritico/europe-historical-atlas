@@ -6,14 +6,14 @@ import type { RefObject } from 'react'
 export interface AdditionRefs {
   /** Whether the polity's dialogue is still open. */
   open: RefObject<boolean>
-  /** The Wikidata item the form offers now, or `null` when it offers none. */
+  /** The Wikidata item the form names now, `''` for none, or `null` when the polity is tied to a territory. */
   offeredNow: RefObject<string | null>
 }
 
 /**
  * The two values « Ajouter au CMS » reads at its answer (CARTO-498): whether the dialogue is still open, and which
  * Wikidata item the form names now — an answer for another item is not written on the polity (review QUAL-001).
- * @param offered - the Wikidata item the form offers at this render, or `null`
+ * @param offered - the Wikidata item the form names at this render, `''` for none, or `null` for a polity already tied
  * @returns the two refs
  */
 export function useAdditionRefs(offered: string | null): AdditionRefs {

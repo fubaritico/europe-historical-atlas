@@ -3,6 +3,7 @@ import { useTranslation } from '../../hooks/useTranslation'
 import { polityRows } from '../../utils/polityRows'
 import { Panel } from '../Panel'
 import { PolityList } from '../PolityList'
+import { SyncPolityDialog } from '../SyncPolityDialog'
 
 import { useArrangeMenu } from './hooks/useArrangeMenu'
 import { usePolityChoice } from './hooks/usePolityChoice'
@@ -103,6 +104,7 @@ export function PolitiesPanel({ store, colours, onResult, wikidata }: PolitiesPa
         />
       )}
       <EditDialog store={store} edited={form.edited} onEdited={handleEdited} wikidata={wikidata} />
+      <SyncPolityDialog store={store} wikidata={wikidata} />
     </Panel>
   )
 }

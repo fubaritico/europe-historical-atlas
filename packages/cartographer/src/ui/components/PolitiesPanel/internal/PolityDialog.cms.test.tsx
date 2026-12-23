@@ -12,7 +12,11 @@ import { CmsChannelContext } from '../../../utils/cmsChannel'
 
 import { PolityDialog } from './PolityDialog'
 
-import type { CmsTerritoryPort, TerritoryAdded } from '../../../../persistence/cmsTerritory'
+import type {
+  CmsTerritoryPort,
+  TerritoriesRead,
+  TerritoryAdded,
+} from '../../../../persistence/cmsTerritory'
 import type { Report } from '../../../../persistence/notice'
 import type { WikidataFacts } from '../../../../wikidata/wikidataFacts'
 import type { WikidataSource } from '../../../../wikidata/wikidataSource'
@@ -59,9 +63,14 @@ const STEP = { kind: 'create-polity', label: 'create polity' }
  * The dialogue on Tripoli, on the author's machine, the CMS answering as asked.
  * @param answer - what the CMS answers, made at the click
  * @param polity - the polity edited
+ * @param listed - what the CMS answers when its territories are read
  * @returns the store, the user, the port, the session's spy and how to unmount the dialogue
  */
-function openOffline(answer: () => Promise<TerritoryAdded>, polity: YearPolity = TRIPOLI_ON_MAP) {
+function openOffline(
+  answer: () => Promise<TerritoryAdded>,
+  polity: YearPolity = TRIPOLI_ON_MAP,
+  listed: TerritoriesRead = { kind: 'read', territories: [] }
+) {
   const store = createCartographerStore({
     edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
     viewport: { viewport: UNFRAMED },
@@ -69,12 +78,13 @@ function openOffline(answer: () => Promise<TerritoryAdded>, polity: YearPolity =
   store.getState().createPolity(polity, STEP)
   const territories = {
     add: vi.fn<CmsTerritoryPort['add']>(answer),
-    list: vi.fn<CmsTerritoryPort['list']>(() => Promise.resolve({ kind: 'read', territories: [] })),
+    list: vi.fn<CmsTerritoryPort['list']>(() => Promise.resolve(listed)),
   }
   const sessionLost = vi.fn()
   const report = vi.fn<Report>()
   const channel: CmsChannel = {
     mode: 'offline',
+    sync: { read: vi.fn(), write: vi.fn() },
     territories,
     pageOf: (id) => `http://localhost:3100/admin/collections/territories/${String(id)}`,
     sessionLost,
@@ -90,6 +100,12 @@ function openOffline(answer: () => Promise<TerritoryAdded>, polity: YearPolity =
   )
   return { store, territories, sessionLost, report, unmount, user: userEvent.setup() }
 }
+
+/**
+ * A creation nobody asks for.
+ * @returns the CMS not started
+ */
+const never = () => Promise.resolve<TerritoryAdded>({ kind: 'offline' })
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -139,10 +155,123 @@ describe('PolityDialog — « Ajouter au CMS »', () => {
       expect(store.getState().document.polities[0]?.territory).toBe(42)
     })
 
+    // CARTO-794: with no Wikidata item, the number the CMS gives is the identifier
+    it('creates a polity with no Wikidata item, and ties it by the number the CMS gave', async () => {
+      const { store, territories, user } = openOffline(
+        () => Promise.resolve({ kind: 'linked', id: 513, created: true }),
+        { ...TRIPOLI_ON_MAP, name: 'Thuringe', wikidata: null }
+      )
+      expect(screen.queryByRole('button', { name: 'Add to the CMS' })).toBeNull()
+      await user.type(screen.getByLabelText('English name, for the CMS'), 'Thuringia')
+      await user.click(screen.getByRole('button', { name: 'Add to the CMS' }))
+      expect(territories.add).toHaveBeenCalledWith({
+        name: 'Thuringe',
+        nameEn: 'Thuringia',
+        kind: 'county',
+        wikidata: null,
+        existsFrom: null,
+        existsTo: null,
+      })
+      // Named in the form at once, with no export of the base
+      expect(await screen.findByText('Thuringe — CMS ID 513')).toBeTruthy()
+      await user.click(screen.getByRole('button', { name: 'OK' }))
+      expect(store.getState().document.polities[0]).toMatchObject({
+        territory: 513,
+        wikidata: null,
+      })
+    })
+
+    it('keeps the territory created in the list when the dialogue is cancelled', async () => {
+      const { store, user } = openOffline(
+        () => Promise.resolve({ kind: 'linked', id: 513, created: true }),
+        { ...TRIPOLI_ON_MAP, name: 'Thuringe', wikidata: null }
+      )
+      await user.type(screen.getByLabelText('English name, for the CMS'), 'Thuringia')
+      await user.click(screen.getByRole('button', { name: 'Add to the CMS' }))
+      await screen.findByText(/^Created in the CMS, no\. 513\./)
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(store.getState().document.polities[0]?.territory).toBeUndefined()
+      expect(store.getState().territories).toEqual([
+        expect.objectContaining({ id: 513, name: 'Thuringe', wikidata: null }),
+      ])
+    })
+
     it('offers the page, not the button, to a polity already tied', () => {
       openOffline(() => Promise.resolve({ kind: 'offline' }), { ...TRIPOLI_ON_MAP, territory: 42 })
       expect(screen.getByRole('link', { name: 'Complete its record in the CMS' })).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Add to the CMS' })).toBeNull()
+    })
+  })
+
+  // CARTO-794: a record that exists is shown before it is created twice
+  describe('the records of a like name', () => {
+    const RECORD = {
+      id: 42,
+      name: 'comté de Tripoli',
+      wikidata: null,
+      kind: 'county',
+      existsFrom: 1102,
+      existsTo: null,
+    }
+
+    it('reads the CMS live, shows the record with its kind and years, and ties it', async () => {
+      const { store, user } = openOffline(never, TRIPOLI_ON_MAP, {
+        kind: 'read',
+        territories: [RECORD],
+      })
+      const tie = await screen.findByRole('button', { name: 'Tie to comté de Tripoli — CMS ID 42' })
+      expect(tie.closest('li')?.textContent).toContain('county, 1102 – …')
+      await user.click(tie)
+      expect(screen.queryByRole('button', { name: /^Tie to/ })).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'OK' }))
+      expect(store.getState().document.polities[0]?.territory).toBe(42)
+    })
+
+    it('shows none when the Wikidata item already answers', async () => {
+      const { store } = openOffline(never, TRIPOLI_ON_MAP, {
+        kind: 'read',
+        territories: [{ ...RECORD, wikidata: 'Q272033' }],
+      })
+      await vi.waitFor(() => {
+        expect(store.getState().territories).toHaveLength(1)
+      })
+      await screen.findByRole('button', { name: 'Add to the CMS' })
+      expect(screen.queryByRole('button', { name: /^Tie to/ })).toBeNull()
+    })
+
+    it('says that the list may be old when the CMS cannot be read, with no alarm', async () => {
+      const { report, sessionLost } = openOffline(never, TRIPOLI_ON_MAP, { kind: 'signedOut' })
+      expect(await screen.findByText(/^The CMS could not be read/)).toBeTruthy()
+      expect(report).not.toHaveBeenCalled()
+      expect(sessionLost).not.toHaveBeenCalled()
+    })
+
+    // The review of 2026-12-23: closed before the answer and opened again, it created the same territory twice
+    it('does not offer a second creation while the first is on its way, the dialogue opened again', async () => {
+      const { store, territories, unmount, user } = openOffline(
+        () => new Promise<TerritoryAdded>(() => undefined)
+      )
+      await user.click(await screen.findByRole('button', { name: 'Add to the CMS' }))
+      unmount()
+      expect(store.getState().cmsSending).toBe(true)
+      expect(territories.add).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps a territory created while the CMS was being read', async () => {
+      const { store, territories } = openOffline(never, TRIPOLI_ON_MAP, {
+        kind: 'read',
+        territories: [RECORD],
+      })
+      store.getState().setTerritories([{ id: 513, name: 'Thuringe', wikidata: null }])
+      await vi.waitFor(() => {
+        expect(store.getState().territories.map(({ id }) => id)).toEqual([42, 513])
+      })
+      expect(territories.list).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not read the CMS for a polity already tied', () => {
+      const { territories } = openOffline(never, { ...TRIPOLI_ON_MAP, territory: 42 })
+      expect(territories.list).not.toHaveBeenCalled()
     })
   })
 

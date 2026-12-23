@@ -212,6 +212,7 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
           moves={{ front: false, forward: false, backward: true, back: true }}
           onChoose={() => undefined}
           onEdit={() => undefined}
+          onSync={() => undefined}
           onCopy={() => undefined}
           onCopySheet={() => undefined}
           paste={{

@@ -18,8 +18,8 @@ export interface TerritoryToAdd {
   nameEn: string
   /** The polity's rank, which is the territory's kind. */
   kind: string
-  /** Its Wikidata item. */
-  wikidata: string
+  /** Its Wikidata item, or `null` for a territory that has none: its number in the CMS is then all that names it. */
+  wikidata: string | null
   /** The year it began, or `null`. */
   existsFrom: number | null
   /** The year it ended, or `null`. */

@@ -1,0 +1,140 @@
+import {
+  syncRequestSchema,
+  syncTerritorySchema,
+} from '@europe-historical-atlas/core/data/politySyncExchange'
+
+import { CmsRefusalError, ask, headers } from './cmsTerritories'
+import { answer } from './httpEndpoint'
+
+import type { EndpointRequest, EndpointResponse } from './httpEndpoint'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
+
+/**
+ * « Synchronize polity » on the dev server (CARTO-794): one territory of the CMS, read as it stands in the map's year and
+ * written with the values the author picked, through the CMS's own route (`packages/cms/src/sync/`) and with the session
+ * of whoever is signed in. Served under « Ajouter au CMS »'s route, which holds the guards and says the failures.
+ */
+
+/** One territory of the CMS, for the dialogue. */
+export interface CmsTerritorySync {
+  /**
+   * Read a territory.
+   * @param token - the session's token
+   * @param id - its number
+   * @param year - the map's year
+   * @returns the territory
+   */
+  read(token: string, id: number, year: number): Promise<SyncTerritory>
+  /**
+   * Write on a territory.
+   * @param token - the session's token
+   * @param id - its number
+   * @param asked - what to write
+   * @returns the territory, as the CMS now holds it
+   */
+  write(token: string, id: number, asked: SyncRequest): Promise<SyncTerritory>
+}
+
+/** What a synchronisation's path names. */
+export interface SyncRoute {
+  /** The territory's number. */
+  readonly id: number
+  /** The year read, or `null` when the path gives none. */
+  readonly year: number | null
+}
+
+/** `/42/sync`, with `?year=1500` for a reading. */
+const SYNC_PATH = /^\/(\d+)\/sync(?:\?year=(-?\d+))?$/
+
+/**
+ * What a path under the territories' route names, when it is a synchronisation's.
+ * @param path - the path after the route
+ * @returns the territory and the year, or `null` for another path
+ */
+export function syncRouteOf(path: string | undefined): SyncRoute | null {
+  const read = SYNC_PATH.exec(path ?? '')
+  if (read === null) return null
+  return { id: Number(read[1]), year: read[2] === undefined ? null : Number(read[2]) }
+}
+
+/**
+ * The CMS's answer, checked.
+ * @param body - its JSON
+ * @returns the territory
+ * @throws {CmsRefusalError} when it is no territory
+ */
+function territoryIn(body: unknown): SyncTerritory {
+  const read = syncTerritorySchema.safeParse(body)
+  if (!read.success) throw new CmsRefusalError('the CMS answered a malformed territory')
+  return read.data
+}
+
+/**
+ * The territories over the CMS's route.
+ * @param url - the CMS's address
+ * @param fetchFile - how to fetch
+ * @returns the port
+ */
+export function createCmsTerritorySync(url: string, fetchFile: FetchLike): CmsTerritorySync {
+  const routeOf = (id: number) => `${url.replace(/\/+$/, '')}/api/territories/${String(id)}/sync`
+  return {
+    async read(token, id, year) {
+      const address = `${routeOf(id)}?year=${String(year)}`
+      return territoryIn(await ask(fetchFile, address, { headers: headers(token) }))
+    },
+    async write(token, id, asked) {
+      return territoryIn(
+        await ask(fetchFile, routeOf(id), {
+          method: 'POST',
+          headers: headers(token),
+          body: JSON.stringify(asked),
+        })
+      )
+    },
+  }
+}
+
+/**
+ * The request's body, read as a synchronisation.
+ * @param body - the body, as text
+ * @returns the request, or `null` when it is none
+ */
+function askedIn(body: string): SyncRequest | null {
+  try {
+    const read = syncRequestSchema.safeParse(JSON.parse(body))
+    return read.success ? read.data : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Answer a synchronisation: `GET` reads, `POST` writes. The CMS's failures are thrown, for the endpoint to say.
+ * @param request - the request, already known to come from this page
+ * @param route - what its path names
+ * @param sync - the territories
+ * @param token - the session's token
+ * @returns the answer, the territory in it
+ */
+export async function answerSync(
+  request: EndpointRequest,
+  route: SyncRoute,
+  sync: CmsTerritorySync,
+  token: string
+): Promise<EndpointResponse> {
+  if (request.method === 'GET') {
+    if (route.year === null) {
+      console.warn('[Cartographer dev server] refused a synchronisation: the year is missing')
+      return answer(400, { reason: 'the year is missing' })
+    }
+    return answer(200, { territory: await sync.read(token, route.id, route.year) })
+  }
+  const asked = askedIn(request.body)
+  if (asked === null) {
+    console.warn('[Cartographer dev server] refused a synchronisation: the request cannot be read')
+    return answer(400, { reason: 'the request cannot be read' })
+  }
+  return answer(200, { territory: await sync.write(token, route.id, asked) })
+}

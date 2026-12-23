@@ -4,6 +4,8 @@
  * component, a barrel as its boundary).
  */
 export { PolityForm } from './PolityForm'
+export { AddToCms } from './internal/AddToCms'
+export { TerritoryField } from './internal/TerritoryField'
 export { POLITY_FORM_MESSAGES } from './i18n'
 export type { PolityFormProps } from './PolityForm'
-export type { AddToCmsProps, CmsHeld, PolityFormField } from './polityFieldsProps'
+export type { AddToCmsProps, PolityFormField } from './polityFieldsProps'

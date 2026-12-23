@@ -1,16 +1,21 @@
-import type { TerritoryAdded } from '../../../../persistence/cmsTerritory'
-import type { PolityFormField } from '../../PolityForm'
+import type { TerritoryAdded } from '../../persistence/cmsTerritory'
+import type { PolityFormField } from '../components/PolityForm'
 
 /** What an answer of « Ajouter au CMS » acts on — the hook's refs, state and callbacks, handed as a literal in a test. */
 export interface AdditionSink {
   /** @returns whether the dialogue is still open */
   open: () => boolean
-  /** @returns the Wikidata item the form offers now, or `null` when it offers none */
+  /** @returns the Wikidata item the form names now, `''` for none, or `null` when the polity is tied to a territory */
   offeredNow: () => string | null
   /** Says that the CMS refused the session: the session's dialogue opens. */
   sessionLost: () => void
   /** Says that the CMS does not answer: the alarm dialogue opens (CARTO-498: « une fenêtre »). */
   cmsOffline: () => void
+  /**
+   * Adds the territory created to the list the form searches, so it is found there even if this polity is not saved.
+   * @param id - the number the CMS gave it
+   */
+  created: (id: number) => void
   /**
    * Writes a field of the form.
    * @param field - the field
@@ -36,14 +41,15 @@ export interface AdditionSink {
  * written on the polity only while the form still names the item sent (review QUAL-001): an answer for another item
  * ties nothing, said on the console, and the line under the button still says what the CMS did.
  * @param result - how the creation ended
- * @param sent - the Wikidata item sent
+ * @param sent - the Wikidata item sent, `''` for a territory with none
  * @param sink - what the answer acts on
  */
 export function settleAddition(result: TerritoryAdded, sent: string, sink: AdditionSink): void {
+  sink.setSending(false)
   if (result.kind === 'signedOut') sink.sessionLost()
   if (result.kind === 'offline') sink.cmsOffline()
+  if (result.kind === 'linked' && result.created) sink.created(result.id)
   if (!sink.open()) return
-  sink.setSending(false)
   sink.setOutcome(result)
   if (result.kind !== 'linked') {
     console.warn(`[Cartographer] « Ajouter au CMS » wrote nothing: ${result.kind}`)
@@ -54,7 +60,7 @@ export function settleAddition(result: TerritoryAdded, sent: string, sink: Addit
     return
   }
   console.warn(
-    `[Cartographer] « Ajouter au CMS »: the territory ${String(result.id)} is ${sent}'s, and the form names another item now — not tied`
+    `[Cartographer] « Ajouter au CMS »: the territory ${String(result.id)} was made for ${sent === '' ? 'a polity with no item' : sent}, and the form names another item or territory now — not tied`
   )
 }
 
@@ -66,8 +72,8 @@ export function settleAddition(result: TerritoryAdded, sent: string, sink: Addit
  */
 export function failAddition(error: unknown, sink: AdditionSink): void {
   console.error('[Cartographer] « Ajouter au CMS » failed', error)
-  if (!sink.open()) return
   sink.setSending(false)
+  if (!sink.open()) return
   sink.setOutcome({
     kind: 'refused',
     reason: error instanceof Error ? error.message : String(error),

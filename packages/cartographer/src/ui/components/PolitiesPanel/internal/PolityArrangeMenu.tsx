@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 import { availableMoves } from '@europe-historical-atlas/core/editor/stacking'
 
+import { useCmsChannel } from '../../../hooks/useCmsChannel'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
 import { pasteCommand } from '../../../utils/pasteCommand'
@@ -65,14 +66,21 @@ export function PolityArrangeMenu({
   const restackPolity = store((state) => state.restackPolity)
   const askCopy = store((state) => state.askCopy)
   const askPaste = store((state) => state.askPaste)
+  const openPolitySync = store((state) => state.openPolitySync)
 
   // Context
   const action = useTranslation(ACTION_MESSAGES)
+  const cms = useCmsChannel()
 
   // Derived
   const { document } = store.getState()
   const polity = document.polities.find((held) => held.id === request.id)
   const gone = polity === undefined
+
+  // Handlers
+  const handleSync = () => {
+    openPolitySync(request.id)
+  }
 
   // Effects
   // An undo took the polity away: the menu closes — said once, and the focus handed back — rather
@@ -93,6 +101,7 @@ export function PolityArrangeMenu({
       restack={restackPolity}
       onResult={onResult}
       onEdit={onEdit}
+      onSync={cms.mode === 'offline' ? handleSync : null}
       onCopy={askCopy}
       paste={pasteCommand(held, polity.name, action)}
       onPaste={askPaste}

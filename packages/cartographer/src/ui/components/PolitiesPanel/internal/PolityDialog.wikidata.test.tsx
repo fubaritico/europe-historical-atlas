@@ -7,10 +7,10 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import { openEmptyYear } from '../../../../state/openEmptyYear'
 import { createCartographerStore } from '../../../../state/store'
 import { UNFRAMED } from '../../../../viewport/viewport'
+import { WIKIDATA_DELAY_MS, useWikidataItem } from '../../../hooks/useWikidataItem'
 import { renderHookInEnglish, renderInEnglish } from '../../../testing/renderInEnglish'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { WikidataPanel } from '../../WikidataPanel'
-import { WIKIDATA_DELAY_MS, useWikidataItem } from '../hooks/useWikidataItem'
 
 import { PolityDialog } from './PolityDialog'
 

@@ -5,7 +5,6 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { WikidataPanel } from '../../WikidataPanel'
 import { POLITY_FORM_MESSAGES } from '../i18n'
 import { errorOf } from '../utils/errorOf'
-import { heldField } from '../utils/heldField'
 import { textField } from '../utils/textField'
 
 import { AddToCms } from './AddToCms'
@@ -45,7 +44,7 @@ export function PolityFields(props: PolityFieldsProps) {
         label={t('name')}
         ref={autofocusOnOpen}
         {...textField('name', props)}
-        {...heldField(t, 'name', props.cmsHeld, errors)}
+        {...errorOf(t, errors.name)}
       />
       <ShortNameFields {...props} />
       <Input

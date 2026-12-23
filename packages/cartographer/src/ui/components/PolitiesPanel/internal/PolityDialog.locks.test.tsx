@@ -47,28 +47,25 @@ const ALIGNED: YearPolity = {
 }
 
 /**
- * The dialogue on a polity, on the author's machine or online.
+ * The dialogue on a polity, on the author's machine.
  * @param polity - the polity edited
- * @param mode - where the page is served
  * @returns the store and the user
  */
-function open(polity: YearPolity, mode: CmsChannel['mode'] = 'offline') {
+function open(polity: YearPolity) {
   const store = createCartographerStore({
     edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
     viewport: { viewport: UNFRAMED },
   })
   store.getState().createPolity(polity, { kind: 'create-polity', label: 'create polity' })
   store.getState().setTerritories([CASTILE])
-  const channel: CmsChannel =
-    mode === 'online'
-      ? { mode: 'online' }
-      : {
-          mode: 'offline',
-          territories: { add: vi.fn(), list: vi.fn() },
-          pageOf: (id) => `http://localhost:3100/admin/collections/territories/${String(id)}`,
-          sessionLost: vi.fn(),
-          report: vi.fn(),
-        }
+  const channel: CmsChannel = {
+    mode: 'offline',
+    sync: { read: vi.fn(), write: vi.fn() },
+    territories: { add: vi.fn(), list: vi.fn() },
+    pageOf: (id) => `http://localhost:3100/admin/collections/territories/${String(id)}`,
+    sessionLost: vi.fn(),
+    report: vi.fn(),
+  }
   renderInEnglish(
     <PolityDialog store={store} editing={polity} isOpen onClose={vi.fn()} wikidata={WIKIDATA} />,
     {
@@ -88,121 +85,28 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// CARTO-568, `s10`: « an aligned polity is locked »
-describe('PolityDialog — what the CMS holds', () => {
-  describe('happy path', () => {
-    it('shows the name and the dates the CMS gives read-only, and links to its page', () => {
-      open(ALIGNED)
+// The dev, 2026-12-23 (CARTO-794): nothing is locked any more, the map and the CMS are corrected then synchronised
+describe('PolityDialog — a polity aligned on the CMS', () => {
+  it('leaves its name and its dates to be corrected, and saves them', async () => {
+    const { store, user } = open(ALIGNED)
 
-      expect(screen.getByLabelText('Name').hasAttribute('readonly')).toBe(true)
-      expect(screen.getByLabelText('Exists from').hasAttribute('readonly')).toBe(true)
-      const link = screen.getByRole('link', { name: 'Edit in the CMS' })
-      expect(link.getAttribute('href')).toBe(
-        'http://localhost:3100/admin/collections/territories/16'
-      )
-      expect(screen.getAllByText('Held by the CMS: it is changed in the CMS.')).toHaveLength(2)
-    })
+    await user.clear(screen.getByLabelText('Name'))
+    await user.type(screen.getByLabelText('Name'), 'couronne de Castille')
+    await user.clear(screen.getByLabelText('Exists from'))
+    await user.type(screen.getByLabelText('Exists from'), '1037')
+    await user.click(screen.getByRole('button', { name: 'OK' }))
 
-    it('saves the polity as it was, a key typed in a locked field writing nothing', async () => {
-      const { store, user } = open(ALIGNED)
-
-      await user.type(screen.getByLabelText('Name'), 'X')
-      await user.click(screen.getByRole('button', { name: 'OK' }))
-
-      expect(store.getState().document.polities[0]?.name).toBe('royaume de Castille')
+    expect(store.getState().document.polities[0]).toMatchObject({
+      name: 'couronne de Castille',
+      existsFrom: 1037,
+      territory: 16,
     })
   })
 
-  describe('variants', () => {
-    it('leaves a date the CMS lacks editable', async () => {
-      const { store, user } = open(ALIGNED)
-      const end = screen.getByLabelText('Exists to')
+  it('still links to its page in the CMS', () => {
+    open(ALIGNED)
 
-      expect(end.hasAttribute('readonly')).toBe(false)
-      await user.clear(end)
-      await user.type(end, '1217')
-      await user.click(screen.getByRole('button', { name: 'OK' }))
-
-      expect(store.getState().document.polities[0]?.existsTo).toBe(1217)
-    })
-
-    it('leaves a name not yet aligned editable', () => {
-      open({ ...ALIGNED, name: 'Kingdom of Castile' })
-
-      expect(screen.getByLabelText('Name').hasAttribute('readonly')).toBe(false)
-      expect(screen.getByLabelText('Exists from').hasAttribute('readonly')).toBe(true)
-    })
-
-    it('locks nothing on a polity tied by its Wikidata item only', () => {
-      const { territory: _dropped, ...byWikidata } = ALIGNED
-      open(byWikidata)
-
-      expect(screen.getByLabelText('Name').hasAttribute('readonly')).toBe(false)
-      expect(screen.queryByRole('link', { name: 'Edit in the CMS' })).toBeNull()
-    })
+    const link = screen.getByRole('link', { name: 'Complete its record in the CMS' })
+    expect(link.getAttribute('href')).toBe('http://localhost:3100/admin/collections/territories/16')
   })
-
-  describe('edge cases', () => {
-    it('offers no proposal of Wikidata for a field the CMS holds (review ARCH-001)', async () => {
-      // The trap: the field is read-only to the keyboard, but Wikidata's « Replace » writes through `onField`, whose
-      // guard (`useCmsHeld.test.ts`) would decline it with nothing on screen
-      const wikidata: WikidataSource = {
-        read: () =>
-          Promise.resolve({
-            found: new Map([
-              [
-                'Q217196',
-                {
-                  id: 'Q217196',
-                  labels: { en: 'Crown of Castile', fr: 'couronne de Castille' },
-                  inception: 1065,
-                  dissolved: 1230,
-                  belongsTo: [],
-                  imperialState: false,
-                  vassalState: false,
-                  predecessors: [],
-                  successors: [],
-                  wikipedia: { en: null, fr: null },
-                  notASubject: null,
-                },
-              ],
-            ]),
-            unknown: [],
-          }),
-      }
-      const store = createCartographerStore({
-        edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
-        viewport: { viewport: UNFRAMED },
-      })
-      store.getState().createPolity(ALIGNED, { kind: 'create-polity', label: 'create polity' })
-      store.getState().setTerritories([CASTILE])
-      renderInEnglish(
-        <PolityDialog
-          store={store}
-          editing={ALIGNED}
-          isOpen
-          onClose={vi.fn()}
-          wikidata={wikidata}
-        />,
-        {
-          wrapper: ({ children }: { children: ReactNode }) => (
-            <CmsChannelContext value={{ mode: 'online' }}>{children}</CmsChannelContext>
-          ),
-        }
-      )
-
-      // The panel is read once its agreeing line is there — an agreement says something true, and stays
-      expect(await screen.findByRole('button', { name: /1230 for Exists to/ })).toBeTruthy()
-      expect(screen.queryByRole('button', { name: /Crown of Castile for Name/ })).toBeNull()
-    })
-
-    it('keeps the lock online, without the link', () => {
-      open(ALIGNED, 'online')
-
-      expect(screen.getByLabelText('Name').hasAttribute('readonly')).toBe(true)
-      expect(screen.queryByRole('link', { name: 'Edit in the CMS' })).toBeNull()
-    })
-  })
-
-  // L3, L4: N/A — nothing is read nor written here but the store; the CMS is read by [Check this year].
 })

@@ -35,6 +35,7 @@ import type * as CmsSessionEndpoint from './src/devServer/cmsSessionEndpoint.ts'
 import type * as ReferenceImagesEndpoint from './src/devServer/referenceImagesEndpoint.ts'
 import type * as CmsTerritoryEndpoint from './src/devServer/cmsTerritoryEndpoint.ts'
 import type * as CmsTerritoriesModule from './src/devServer/cmsTerritories.ts'
+import type * as CmsTerritorySyncModule from './src/devServer/cmsTerritorySync.ts'
 import type * as YearWriteEndpoint from './src/devServer/yearWriteEndpoint.ts'
 import type * as FetchWithin from '@europe-historical-atlas/core/utils/fetchWithin'
 import type { Plugin, ViteDevServer } from 'vite'
@@ -361,12 +362,17 @@ async function loadCmsTerritoryMiddleware(server: ViteDevServer): Promise<Middle
   const territories = (await server.ssrLoadModule(
     '/src/devServer/cmsTerritories.ts'
   )) as typeof CmsTerritoriesModule
+  const sync = (await server.ssrLoadModule(
+    '/src/devServer/cmsTerritorySync.ts'
+  )) as typeof CmsTerritorySyncModule
   const within = (await server.ssrLoadModule(
     '@europe-historical-atlas/core/utils/fetchWithin'
   )) as typeof FetchWithin
   const env = loadEnv(server.config.mode, server.config.root, 'CMS_')
+  const url = env.CMS_URL ?? 'http://127.0.0.1:3100'
   return endpoint.createCmsTerritoryMiddleware(
-    territories.createCmsTerritories(env.CMS_URL ?? 'http://127.0.0.1:3100', within.fetchWithin)
+    territories.createCmsTerritories(url, within.fetchWithin),
+    sync.createCmsTerritorySync(url, within.fetchWithin)
   )
 }
 

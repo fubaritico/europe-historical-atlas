@@ -61,6 +61,9 @@ export function commandItem(
 /** The value of the menu's first item, *Edit properties…* — `s07`'s gesture, above the clipboard and the moves. */
 export const EDIT = 'edit'
 
+/** The value of « Synchronize with the CMS… » (CARTO-794). */
+export const SYNC = 'sync'
+
 /** The value of « Copier » — the polity, sheet and outline, as ‹cmd+C› (CARTO-345, the dev, 2026-11-05). */
 export const COPY = 'copy'
 
@@ -71,15 +74,17 @@ export const COPY_SHEET = 'copy-sheet'
 export const PASTE = 'paste'
 
 /**
- * The head of a polity's menu: *Edit properties…*, then the clipboard's three commands — « Copier », « Copier la
+ * The head of a polity's menu: *Edit properties…*, « Synchronize with the CMS… » (CARTO-794), then the clipboard's three commands — « Copier », « Copier la
  * fiche », and the paste named after what the clipboard holds.
  * @param paste - the paste onto this polity
+ * @param canSync - whether the CMS can be reached — not online
  * @param action - the shared actions' labels
  * @param shortcut - a command's shortcut, as this system writes it
- * @returns the four items, at places 0 to 3
+ * @returns the five items, at places 0 to 4
  */
 export function headItems(
   paste: PasteCommand,
+  canSync: boolean,
   action: Translate<ActionMessageKey>,
   shortcut: (command: Command) => ShortcutText
 ) {
@@ -87,8 +92,11 @@ export function headItems(
     <Menu.Item key={EDIT} index={0} value={EDIT}>
       {action('editProperties')}
     </Menu.Item>,
-    commandItem(COPY, action('copyPolity'), 1, true, shortcut('copy')),
-    commandItem(COPY_SHEET, action('copySheet'), 2, true, shortcut('copySheet')),
-    commandItem(PASTE, paste.label, 3, paste.enabled, shortcut('paste')),
+    <Menu.Item key={SYNC} index={1} value={SYNC} disabled={!canSync}>
+      <span className="polity-stack-menu__label">{action('syncPolity')}</span>
+    </Menu.Item>,
+    commandItem(COPY, action('copyPolity'), 2, true, shortcut('copy')),
+    commandItem(COPY_SHEET, action('copySheet'), 3, true, shortcut('copySheet')),
+    commandItem(PASTE, paste.label, 4, paste.enabled, shortcut('paste')),
   ]
 }

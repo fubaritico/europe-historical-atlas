@@ -19,15 +19,19 @@ export type AddToCmsOffer =
 
 /** Why a polity cannot be added to the CMS yet. */
 export type AddToCmsBlock =
-  /** No Wikidata item read: the CMS's names and the search for a twin come from it. */
-  | 'noWikidata'
+  /** The Wikidata item is still being read. */
+  | 'readingWikidata'
+  /** Wikidata does not answer for the item typed. */
+  | 'wikidataFailed'
+  /** What is typed is no Wikidata item: malformed, or unknown to Wikidata. */
+  | 'badWikidata'
   /** The item is a person or a page about Wikipedia, not a polity. */
   | 'notAPolity'
   /** No rank chosen: it is the territory's kind, required by the CMS. */
   | 'noRank'
-  /** Wikidata has no French name: the CMS's « Nom » is required. */
+  /** Neither Wikidata nor the form gives a French name: the CMS's « Nom » is required. */
   | 'noFrenchName'
-  /** Wikidata has no English name: required in the CMS too (CMS-495). */
+  /** Neither Wikidata nor the author gives an English name: required in the CMS too (CMS-495). */
   | 'noEnglishName'
   /** A year of the form is not a whole year. */
   | 'badYear'
@@ -47,50 +51,104 @@ function yearOf(typed: string, wikidata: number | null): number | null | undefin
   return Number.isInteger(year) && year !== 0 ? year : undefined
 }
 
+/** What the offer reads of the form. */
+type OfferDraft = Pick<
+  PolityDraft,
+  'name' | 'territory' | 'rank' | 'existsFrom' | 'existsTo' | 'wikidata'
+>
+
 /**
- * The names and the kind of the territory, from Wikidata's item and the form's rank — or why they are missing.
- * @param rank - the form's rank
- * @param facts - what Wikidata says
+ * What Wikidata says of the polity, or why it cannot be read yet. **No item typed is no obstacle** (CARTO-794, the dev,
+ * 2026-12-23): the territory is created without one, and its number in the CMS is its identifier.
+ * @param typed - the form's Wikidata field
+ * @param view - what Wikidata says about it
+ * @returns the facts, `null` for a polity with no item, or the reason to wait
+ */
+function factsOf(typed: string, view: WikidataView): WikidataFacts | null | AddToCmsBlock {
+  switch (view.kind) {
+    case 'found':
+      return view.facts.notASubject === null ? view.facts : 'notAPolity'
+    case 'none':
+      return typed.trim() === '' ? null : 'badWikidata'
+    case 'unknown':
+      return 'badWikidata'
+    case 'reading':
+      return 'readingWikidata'
+    case 'failed':
+      return 'wikidataFailed'
+  }
+}
+
+/**
+ * The names and the kind of the territory — Wikidata's names, else the author's — or why they are missing.
+ * @param draft - the form's name, taken as the French one, and its rank
+ * @param facts - what Wikidata says, or `null` for a polity with no item
+ * @param nameEn - the English name as typed
  * @returns the names and the kind, or the reason the polity cannot go to the CMS yet
  */
 function namesOf(
-  rank: string | null,
-  facts: WikidataFacts
+  draft: Pick<PolityDraft, 'name' | 'rank'>,
+  facts: WikidataFacts | null,
+  nameEn: string
 ): Pick<TerritoryToAdd, 'name' | 'nameEn' | 'kind'> | AddToCmsBlock {
-  if (facts.notASubject !== null) return 'notAPolity'
-  if (rank === null || !RANKS.has(rank)) return 'noRank'
-  if (facts.labels.fr === null) return 'noFrenchName'
-  if (facts.labels.en === null) return 'noEnglishName'
-  return { name: facts.labels.fr, nameEn: facts.labels.en, kind: rank }
+  if (draft.rank === null || !RANKS.has(draft.rank)) return 'noRank'
+  const french = facts?.labels.fr ?? draft.name.trim()
+  if (french === '') return 'noFrenchName'
+  const english = facts?.labels.en ?? nameEn.trim()
+  if (english === '') return 'noEnglishName'
+  return { name: french, nameEn: english, kind: draft.rank }
+}
+
+/**
+ * Whether the author has to type the English name the CMS requires: the polity is tied to no territory, and it has no
+ * Wikidata item, or one with no English name.
+ * @param draft - the form's values
+ * @param view - what Wikidata says about the item typed
+ * @returns whether the form asks for it
+ */
+export function asksEnglishName(
+  draft: Pick<PolityDraft, 'territory' | 'wikidata'>,
+  view: WikidataView
+): boolean {
+  if (draft.territory !== null) return false
+  const facts = factsOf(draft.wikidata, view)
+  return typeof facts !== 'string' && (facts?.labels.en ?? null) === null
+}
+
+/**
+ * The years of the territory — the form's, else Wikidata's.
+ * @param draft - the form's years, as typed
+ * @param facts - what Wikidata says, or `null` for a polity with no item
+ * @returns the two years, or the reason when one is not a whole year
+ */
+function yearsOf(
+  draft: Pick<PolityDraft, 'existsFrom' | 'existsTo'>,
+  facts: WikidataFacts | null
+): Pick<TerritoryToAdd, 'existsFrom' | 'existsTo'> | AddToCmsBlock {
+  const existsFrom = yearOf(draft.existsFrom, facts?.inception ?? null)
+  const existsTo = yearOf(draft.existsTo, facts?.dissolved ?? null)
+  return existsFrom === undefined || existsTo === undefined ? 'badYear' : { existsFrom, existsTo }
 }
 
 /**
  * What the form offers about the CMS.
  * @param draft - the form's values
  * @param view - what Wikidata says about the item typed
+ * @param nameEn - the English name as typed, read only where Wikidata gives none
  * @returns the offer
  */
 export function addToCmsOffer(
-  draft: Pick<PolityDraft, 'territory' | 'rank' | 'existsFrom' | 'existsTo'>,
-  view: WikidataView
+  draft: OfferDraft,
+  view: WikidataView,
+  nameEn: string
 ): AddToCmsOffer {
   const linked = draft.territory === null ? NaN : Number(draft.territory)
   if (Number.isInteger(linked)) return { kind: 'linked', id: linked }
-  if (view.kind !== 'found') return { kind: 'blocked', reason: 'noWikidata' }
-  const { facts } = view
-  const names = namesOf(draft.rank, facts)
+  const facts = factsOf(draft.wikidata, view)
+  if (typeof facts === 'string') return { kind: 'blocked', reason: facts }
+  const names = namesOf(draft, facts, nameEn)
   if (typeof names === 'string') return { kind: 'blocked', reason: names }
-  const existsFrom = yearOf(draft.existsFrom, facts.inception)
-  const existsTo = yearOf(draft.existsTo, facts.dissolved)
-  if (existsFrom === undefined || existsTo === undefined)
-    return { kind: 'blocked', reason: 'badYear' }
-  return {
-    kind: 'ready',
-    territory: {
-      ...names,
-      wikidata: facts.id,
-      existsFrom,
-      existsTo,
-    },
-  }
+  const years = yearsOf(draft, facts)
+  if (typeof years === 'string') return { kind: 'blocked', reason: years }
+  return { kind: 'ready', territory: { ...names, wikidata: facts?.id ?? null, ...years } }
 }

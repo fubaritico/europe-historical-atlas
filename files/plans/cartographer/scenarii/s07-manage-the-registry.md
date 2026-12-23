@@ -82,11 +82,24 @@ Scenario: add a polity to the CMS from its form
   Given I am signed in, the CMS runs, and « County of Tripoli » is tied to Wikidata Q272033 and to no CMS territory
   When I open its form and press « Ajouter au CMS »
   Then the button reads « Ajout au CMS… », greyed, while the CMS answers
-  And the line under it reads « Créé dans le CMS, n° 512. Exportez la base, puis rafraîchissez le Cartographe pour le
-    retrouver dans la liste. »
+  And the line under it reads « Créé dans le CMS, n° 512. Validez avec OK pour garder le lien. » (until 2026-12-23 it
+    asked to export the base: the territory is in the list at once now, CARTO-794)
   And « Compléter la fiche dans le CMS » opens the territory's page in the CMS
   When I validate
   Then the polity carries the territory 512
+
+# Built 2026-12-23 (CARTO-794), not walked yet — the dev: linked by an id, never by a name; the CMS's number is the id
+# of a polity that has no Wikidata item
+Scenario: add a polity with no Wikidata id
+  Given « Thuringe » has a rank, no Wikidata id and no CMS territory
+  When I open its form
+  Then « Nom anglais, pour le CMS » is asked for, and the line under it reads « Pour l’ajouter au CMS, tapez son nom anglais. »
+  When I type « Thuringia » and press « Ajouter au CMS »
+  Then the CMS creates the territory « Thuringe » and gives it its number, 513
+  And the form shows « Thuringe — CMS ID 513 » under « Territoire du CMS »
+  When I validate
+  Then the polity carries the territory 513
+  But if I cancel, the polity is not tied, and « Thuringe — CMS ID 513 » can be chosen in the list
 
 Scenario: the CMS already has the territory
   Given the CMS already has a territory for Wikidata Q272033, number 42

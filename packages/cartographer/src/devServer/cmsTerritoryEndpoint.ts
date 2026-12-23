@@ -1,9 +1,11 @@
 import { CmsUnreachableError, SESSION_COOKIE, cookieOf } from './cmsSession'
 import { CmsRefusalError, CmsSessionRefusedError } from './cmsTerritories'
+import { answerSync, syncRouteOf } from './cmsTerritorySync'
 import { LOG_TAG, answer, createBodyMiddleware, isFromThisPage } from './httpEndpoint'
 import { readTerritoryRequest, territoryBody } from './territoryRequest'
 
 import type { CmsTerritories } from './cmsTerritories'
+import type { CmsTerritorySync } from './cmsTerritorySync'
 import type { BodyStream, EndpointRequest, EndpointResponse, ResponseSink } from './httpEndpoint'
 
 /**
@@ -38,11 +40,13 @@ export interface TerritoryAnswer {
  * Answer one request.
  * @param request - the request, its body read
  * @param cms - the CMS's territories
+ * @param sync - one territory, read and written for « Synchronize polity » (CARTO-794)
  * @returns the answer
  */
 export async function handleTerritoryRequest(
   request: EndpointRequest,
-  cms: CmsTerritories
+  cms: CmsTerritories,
+  sync: CmsTerritorySync
 ): Promise<EndpointResponse> {
   // A GET carries no `Origin` from the page's own origin: the listing is the page's when its host is the loopback
   if (!isFromThisPage(request)) {
@@ -53,15 +57,18 @@ export async function handleTerritoryRequest(
       reason: 'only a page of this server, on this machine, may reach the CMS through it',
     })
   }
-  const gesture = request.method === undefined ? undefined : GESTURES[request.method]
-  if (gesture === undefined)
+  const route = syncRouteOf(request.path)
+  const known = request.method === undefined ? undefined : GESTURES[request.method]
+  if (known === undefined)
     return answer(405, { reason: 'only GET lists the territories and POST creates one' })
+  const gesture = route === null ? known : '« Synchronize polity »'
   const token = cookieOf(request.cookie, SESSION_COOKIE)
   if (token === null) {
     console.warn(`${LOG_TAG} ${gesture} refused: nobody is signed in`)
     return answer(401, { reason: 'nobody is signed in to the CMS' })
   }
   try {
+    if (route !== null) return await answerSync(request, route, sync, token)
     return request.method === 'GET'
       ? answer(200, { territories: await cms.list(token) })
       : await creation(request.body, cms, token)
@@ -77,7 +84,8 @@ const GESTURES: Readonly<Partial<Record<string, string>>> = {
 }
 
 /**
- * « Ajouter au CMS »: the territory the Wikidata item already has, or a new one.
+ * « Ajouter au CMS »: the territory the Wikidata item already has, or a new one. Without an item nothing is looked for —
+ * a name never ties (the dev, 2026-12-23) — and the number of the territory created is its identifier.
  * @param body - the request's body
  * @param cms - the CMS's territories
  * @param token - the session's token
@@ -93,7 +101,7 @@ async function creation(
     console.warn(`${LOG_TAG} refused a territory: ${asked.refused}`)
     return answer(400, { reason: asked.refused })
   }
-  const existing = await cms.findByWikidata(token, asked.wikidata)
+  const existing = asked.wikidata === null ? null : await cms.findByWikidata(token, asked.wikidata)
   if (existing !== null)
     return answer(200, { id: existing, created: false } satisfies TerritoryAnswer)
   const id = await cms.create(token, territoryBody(asked))
@@ -128,13 +136,15 @@ function failureAnswer(error: unknown, gesture: string): EndpointResponse {
 /**
  * The endpoint as a Connect middleware.
  * @param cms - the CMS's territories
+ * @param sync - one territory, read and written
  * @returns the middleware
  */
 export function createCmsTerritoryMiddleware(
-  cms: CmsTerritories
+  cms: CmsTerritories,
+  sync: CmsTerritorySync
 ): (req: BodyStream, res: ResponseSink) => void {
   return createBodyMiddleware({
-    handle: (request) => handleTerritoryRequest(request, cms),
+    handle: (request) => handleTerritoryRequest(request, cms, sync),
     failure: 'a territory request to the CMS failed in the dev server',
   })
 }

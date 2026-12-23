@@ -193,7 +193,8 @@ Scenario: a date the CMS does not have
   And the check lists it: « to enter in the CMS »
   And nothing the CMS does not know is erased, nothing is invented
 
-Scenario: an aligned polity is locked
+# ~~Scenario: an aligned polity is locked~~ — struck 2026-12-23 (CARTO-794, the dev: no prohibition anywhere, the
+# synchronisation corrects both sides): nothing is read-only any more, see s27
   Given the Kingdom of León carries the number of its territory, and its name and dates are the CMS's
   When I open its form
   Then its name and every date the CMS gives are read-only

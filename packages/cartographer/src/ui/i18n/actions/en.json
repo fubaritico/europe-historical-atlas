@@ -17,6 +17,7 @@
   "redoStep": "Redo {step}",
   "newPolity": "New polity",
   "editProperties": "Edit properties…",
+  "syncPolity": "Synchronize with the CMS…",
   "deletePolity": "Delete polity",
   "close": "Close",
   "ok": "OK",

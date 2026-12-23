@@ -39,15 +39,19 @@
   "proposalField": "{field, select, name {Name} rank {Rank} existsFrom {Exists from} existsTo {Exists to} other {{field}}}",
   "proposalVerb": "{state, select, empty {Use} differs {Replace} same {Agrees} other {{state}}}",
   "proposalLabel": "{verb} “{value}” for {field}",
+  "nameEn": "English name, for the CMS",
+  "nameEnHelp": "Wikidata gives none. The CMS takes the name at the top as the French one, and this one as the English one.",
+  "similar": "These CMS records have a similar name. If one of them is the right one, tie it rather than create a second one:",
+  "similarStale": "The CMS could not be read: a record created since the last export may be missing here.",
+  "tie": "Tie",
+  "tieLabel": "Tie to {name}",
   "addToCms": "Add to the CMS",
   "addingToCms": "Adding to the CMS…",
   "cmsPage": "Complete its record in the CMS",
-  "cmsCreated": "Created in the CMS, no. {id}. Export the base, then reload the Cartographer to find it in the list.",
+  "cmsCreated": "Created in the CMS, no. {id}. Press OK to keep the tie.",
   "cmsFound": "The CMS already had it: tied to territory no. {id}.",
   "cmsOffline": "The CMS does not answer: start it, then try again. Nothing was written.",
   "cmsSignedOut": "Your CMS session has expired: sign in again, then try again. Nothing was written.",
   "cmsRefused": "The CMS refused: {reason}. Nothing was written.",
-  "heldByCms": "Held by the CMS: it is changed in the CMS.",
-  "editInCms": "Edit in the CMS",
-  "cmsBlock": "{reason, select, noWikidata {To add it to the CMS, type its Wikidata id.} notAPolity {This Wikidata id is not a polity: it cannot go to the CMS.} noRank {To add it to the CMS, choose its rank.} noFrenchName {Wikidata has no French name: create the territory in the CMS.} noEnglishName {Wikidata has no English name: create the territory in the CMS.} badYear {A year is not a whole number: correct it to add it to the CMS.} other {{reason}}}"
+  "cmsBlock": "{reason, select, readingWikidata {Reading Wikidata…} wikidataFailed {Wikidata does not answer: try again, or empty its id to add the polity without it.} badWikidata {This Wikidata id does not exist: correct it, or empty it to add the polity without it.} notAPolity {This Wikidata id is not a polity: it cannot go to the CMS.} noRank {To add it to the CMS, choose its rank.} noFrenchName {To add it to the CMS, type its name.} noEnglishName {To add it to the CMS, type its English name.} badYear {A year is not a whole number: correct it to add it to the CMS.} other {{reason}}}"
 }

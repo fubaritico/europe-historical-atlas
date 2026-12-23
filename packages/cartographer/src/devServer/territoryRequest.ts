@@ -14,8 +14,11 @@ export interface TerritoryRequest {
   nameEn: string
   /** The polity's rank, which is a kind of territory: the ranks are the head of the CMS's list of kinds. */
   kind: PolityRank
-  /** Its Wikidata item, `Q1234`: how a territory already in the CMS is found instead of created twice. */
-  wikidata: string
+  /**
+   * Its Wikidata item, `Q1234`: how a territory already in the CMS is found instead of created twice. `null` for a
+   * territory that has none (CARTO-794): it is created, and the number the CMS gives it is its identifier.
+   */
+  wikidata: string | null
   /** The year it began, or `null` when nothing says. */
   existsFrom: number | null
   /** The year it ended, or `null` when nothing says or it still exists. */
@@ -32,6 +35,17 @@ const RANKS: ReadonlySet<string> = new Set(POLITY_RANKS)
  */
 function textOf(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+}
+
+/**
+ * The Wikidata item of the request.
+ * @param value - the field
+ * @returns the item, `null` for none, or `undefined` when it is something else than an item or nothing
+ */
+function wikidataOf(value: unknown): string | null | undefined {
+  if (value === null || value === undefined) return null
+  const text = textOf(value)
+  return text !== null && WIKIDATA_ID.test(text) ? text : undefined
 }
 
 /**
@@ -64,7 +78,7 @@ export function readTerritoryRequest(body: string): TerritoryRequest | { refused
     name: textOf(fields.name),
     nameEn: textOf(fields.nameEn),
     kind: textOf(fields.kind),
-    wikidata: textOf(fields.wikidata),
+    wikidata: wikidataOf(fields.wikidata),
     existsFrom: yearOf(fields.existsFrom),
     existsTo: yearOf(fields.existsTo),
   }
@@ -80,8 +94,8 @@ interface ReadFields {
   nameEn: string | null
   /** The rank, or `null`. */
   kind: string | null
-  /** The Wikidata item, or `null`. */
-  wikidata: string | null
+  /** The Wikidata item, `null` for none, `undefined` when it is no item. */
+  wikidata: string | null | undefined
   /** The first year, `null` for none, `undefined` when it is no year. */
   existsFrom: number | null | undefined
   /** The last year, likewise. */
@@ -97,8 +111,7 @@ function namesRefusal(read: ReadFields): string | null {
   if (read.name === null) return 'the French name is missing'
   if (read.nameEn === null) return 'the English name is missing'
   if (read.kind === null || !RANKS.has(read.kind)) return 'the rank is not one of the ranks'
-  if (read.wikidata === null || !WIKIDATA_ID.test(read.wikidata))
-    return 'the Wikidata item is missing or malformed'
+  if (read.wikidata === undefined) return 'the Wikidata item is malformed'
   return null
 }
 
@@ -117,7 +130,7 @@ function yearsRefusal(read: ReadFields): string | null {
 
 /**
  * The territory as the CMS's REST API takes it: its French name, its kind, its English name in « Autres noms », its
- * Wikidata item and its years — a year alone, the CMS's estimate left as its default.
+ * Wikidata item when it has one, and its years — a year alone, the CMS's estimate left as its default.
  * @param request - what the page asked
  * @returns the body of the creation
  */
@@ -126,7 +139,7 @@ export function territoryBody(request: TerritoryRequest): Record<string, unknown
     name: request.name,
     kind: request.kind,
     otherNames: [{ language: 'en', form: request.nameEn }],
-    wikidata: request.wikidata,
+    ...(request.wikidata === null ? {} : { wikidata: request.wikidata }),
     ...(request.existsFrom === null ? {} : { existsFrom: { year: request.existsFrom } }),
     ...(request.existsTo === null ? {} : { existsTo: { year: request.existsTo } }),
   }

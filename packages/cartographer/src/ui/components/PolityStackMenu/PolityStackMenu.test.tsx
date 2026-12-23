@@ -24,6 +24,7 @@ function mountAt(at: { x: number; y: number }): HTMLElement {
       moves={ALL}
       onChoose={vi.fn()}
       onEdit={vi.fn()}
+      onSync={vi.fn()}
       onCopy={vi.fn()}
       onCopySheet={vi.fn()}
       paste={{ label: 'Paste', enabled: false }}
@@ -71,7 +72,8 @@ describe('PolityStackMenu', () => {
         option.getAttribute('aria-disabled') === 'true',
       ])
 
-      expect(rows.slice(1, 4)).toEqual([
+      expect(rows.slice(1, 5)).toEqual([
+        ['Synchronize with the CMS…', null, false],
         ['Copy polity', '⌘C', false],
         ['Copy sheet', '⇧⌘C', false],
         ['Paste', '⌘V', true],

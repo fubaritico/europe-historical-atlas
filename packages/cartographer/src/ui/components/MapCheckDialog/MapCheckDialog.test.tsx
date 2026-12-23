@@ -115,6 +115,7 @@ function open(
   const sessionLost = vi.fn()
   const channel: CmsChannel = {
     mode: 'offline',
+    sync: { read: vi.fn(), write: vi.fn() },
     territories,
     pageOf: (id) => `http://cms/territories/${String(id)}`,
     sessionLost,

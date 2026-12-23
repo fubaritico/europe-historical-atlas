@@ -1,0 +1,78 @@
+import { syncTerritorySchema } from '@europe-historical-atlas/core/data/politySyncExchange'
+
+import { territoryAddedOf } from './cmsTerritory'
+
+import type { TerritoryAdded } from './cmsTerritory'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
+
+/**
+ * « Synchronize polity » from the page (CARTO-794): one territory of the CMS, read and written through the dev server's
+ * endpoint (`devServer/cmsTerritorySync.ts`).
+ */
+
+/** How a reading or a writing ended — the same failures as « Ajouter au CMS ». */
+export type SyncAnswer =
+  /** The territory, as the CMS holds it. */
+  { kind: 'read'; territory: SyncTerritory } | Exclude<TerritoryAdded, { kind: 'linked' }>
+
+/** The port the dialogue synchronises through; it never throws for an answer of the server, only when that is gone. */
+export interface CmsSyncPort {
+  /**
+   * Read a territory as it stands in a year.
+   * @param id - its number
+   * @param year - the map's year
+   * @returns how it ended
+   */
+  read(id: number, year: number): Promise<SyncAnswer>
+  /**
+   * Write on a territory.
+   * @param id - its number
+   * @param asked - what to write
+   * @returns how it ended, the territory as the CMS now holds it
+   */
+  write(id: number, asked: SyncRequest): Promise<SyncAnswer>
+}
+
+/**
+ * Read the dev server's answer.
+ * @param status - its HTTP status
+ * @param body - its JSON, or `null`
+ * @returns how it ended — a 200 with no territory in it is refused
+ */
+export function syncAnswerOf(status: number, body: unknown): SyncAnswer {
+  if (status === 200) {
+    const read = syncTerritorySchema.safeParse((body as { territory?: unknown } | null)?.territory)
+    return read.success
+      ? { kind: 'read', territory: read.data }
+      : { kind: 'refused', reason: 'the dev server answered a malformed territory' }
+  }
+  const failed = territoryAddedOf(status, body)
+  return failed.kind === 'linked'
+    ? { kind: 'refused', reason: `the dev server answered HTTP ${String(status)}` }
+    : failed
+}
+
+/**
+ * The port over the dev server's endpoint.
+ * @param route - « Ajouter au CMS »'s route, the synchronisation's under it
+ * @param fetchFile - how to fetch
+ * @returns the port
+ */
+export function createCmsSyncClient(route: string, fetchFile: FetchLike): CmsSyncPort {
+  const send = async (path: string, init?: RequestInit): Promise<SyncAnswer> => {
+    const response = await fetchFile(`${route}${path}`, init)
+    const body: unknown = await response.json().catch(() => null)
+    return syncAnswerOf(response.status, body)
+  }
+  return {
+    read: (id, year) => send(`/${String(id)}/sync?year=${String(year)}`),
+    write: (id, asked) =>
+      send(`/${String(id)}/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(asked),
+      }),
+  }
+}

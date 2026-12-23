@@ -88,7 +88,7 @@ function refusalOf(status: number, body: unknown): string {
  * @throws {CmsSessionRefusedError} when it refuses the session
  * @throws {CmsRefusalError} when it refuses otherwise
  */
-async function ask(fetchFile: FetchLike, url: string, init: RequestInit): Promise<unknown> {
+export async function ask(fetchFile: FetchLike, url: string, init: RequestInit): Promise<unknown> {
   let response: Response
   try {
     response = await fetchFile(url, { ...init, signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS) })
@@ -114,7 +114,12 @@ function idOf(value: unknown): number {
   return value
 }
 
-const headers = (token: string) => ({
+/**
+ * The headers of a request made with a session.
+ * @param token - the session's token
+ * @returns the headers
+ */
+export const headers = (token: string) => ({
   Authorization: `JWT ${token}`,
   'Content-Type': 'application/json',
 })

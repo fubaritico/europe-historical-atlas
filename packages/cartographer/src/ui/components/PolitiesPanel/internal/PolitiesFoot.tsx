@@ -43,6 +43,8 @@ export function PolitiesFoot({
 
   // State
   const [creating, setCreating] = useState(false)
+  // One dialogue an opening: what was typed for a polity, and the CMS read for it, are not the next one's
+  const [opening, setOpening] = useState(0)
   const { pending, askToDelete, cancelDeletion, confirmDeletion } = usePolityDeletion(
     store,
     onResult,
@@ -56,6 +58,7 @@ export function PolitiesFoot({
 
   // Handlers
   const handleNew = () => {
+    setOpening((count) => count + 1)
     setCreating(true)
   }
   const handleCreated = () => {
@@ -67,6 +70,7 @@ export function PolitiesFoot({
     <>
       <PolitiesActions onNew={handleNew} onDelete={askToDelete} canDelete={canDelete} />
       <PolityDialog
+        key={opening}
         store={store}
         editing={null}
         isOpen={creating}

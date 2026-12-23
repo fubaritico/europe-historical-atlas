@@ -1,17 +1,15 @@
 import { Modal } from '@fubaritico/react/Modal'
 
-import { useCmsChannel } from '../../../hooks/useCmsChannel'
+import { useCmsAddition } from '../../../hooks/useCmsAddition'
+import { useLiveTerritories } from '../../../hooks/useLiveTerritories'
 import { useTranslation } from '../../../hooks/useTranslation'
+import { useWikidataItem } from '../../../hooks/useWikidataItem'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
-import { addToCmsOffer } from '../../../utils/addToCmsOffer'
 import { rankWarnings } from '../../../utils/rankWarnings'
 import { territoryProposals } from '../../../utils/territoryProposals'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { POLITY_FORM_MESSAGES, PolityForm } from '../../PolityForm'
-import { useAddToCms } from '../hooks/useAddToCms'
-import { useCmsHeld } from '../hooks/useCmsHeld'
 import { usePolityDraft } from '../hooks/usePolityDraft'
-import { useWikidataItem } from '../hooks/useWikidataItem'
 import { ignoreOverlayClick } from '../utils/ignoreOverlayClick'
 
 import type { CartographerStoreHook } from '../../../../state/store'
@@ -58,30 +56,30 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
   // Context
   const form = useTranslation(POLITY_FORM_MESSAGES)
   const action = useTranslation(ACTION_MESSAGES)
-  const cms = useCmsChannel()
 
   // State
   const { draft, close, ...rest } = usePolityDraft(store, editing, onClose)
   const reading = useWikidataItem(wikidata, draft.wikidata)
+  const stale = useLiveTerritories(store, isOpen && draft.territory === null)
 
   // Derived
-  const { cmsHeld, onField, ...hold } = useCmsHeld(editing, territories, cms, rest.onField)
   const title = editing === null ? action('newPolity') : form('editTitle')
   const { document } = store.getState()
   const others = document.polities.filter((polity) => polity.id !== editing?.id)
   const warnings = rankWarnings(draft, editing?.id ?? null, document.polities)
-  const proposals = hold.proposals(
-    territoryProposals(
-      draft,
-      territories.find(({ id }) => String(id) === draft.territory)
-    )
+  const proposals = territoryProposals(
+    draft,
+    territories.find(({ id }) => String(id) === draft.territory)
   )
-  const wikidataView = hold.view(wikidataViewOf(reading, draft, document.year, others))
-  const addToCms = useAddToCms(cms, addToCmsOffer(draft, wikidataView), onField)
+  const wikidataView = wikidataViewOf(reading, draft, document.year, others)
+
   const territoryOptions = territories.map((territory) => ({
     value: String(territory.id),
     label: form('territoryLabel', { name: territory.name, id: String(territory.id) }),
   }))
+
+  // Handlers
+  const addToCms = useCmsAddition(store, draft, wikidataView, rest.onField, stale)
 
   // Render
   return (
@@ -95,14 +93,11 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
         rankWarnings={warnings}
         territoryProposals={proposals}
         addToCms={addToCms}
-        cmsHeld={cmsHeld}
         idLocked={editing !== null}
-        // Over the hook's own: a field the CMS holds is not written
-        onField={onField}
         onCancel={close}
         wikidata={wikidataView}
-        // Wikidata only ever writes on the author's click, through the same path as typing — the CMS's locks included
-        onUseWikidata={onField}
+        // Wikidata only ever writes on the author's click, through the same path as typing
+        onUseWikidata={rest.onField}
       />
     </Modal>
   )

@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CmsUnreachableError } from './cmsSession'
 import { CmsRefusalError, CmsSessionRefusedError } from './cmsTerritories'
-import { handleTerritoryRequest } from './cmsTerritoryEndpoint'
+import { handleTerritoryRequest as handle } from './cmsTerritoryEndpoint'
 
 import type { CmsTerritories } from './cmsTerritories'
-import type { EndpointRequest } from './httpEndpoint'
+import type { CmsTerritorySync } from './cmsTerritorySync'
+import type { EndpointRequest, EndpointResponse } from './httpEndpoint'
 
 /** The County of Flanders, as the page sends it. */
 const FLANDERS = JSON.stringify({
@@ -47,6 +48,25 @@ function cms(found: number | null = null) {
   }
 }
 
+/** One territory's reading and writing, unused by the listing and the creation. */
+const NO_SYNC: CmsTerritorySync = {
+  read: () => Promise.reject(new Error('no synchronisation is asked here')),
+  write: () => Promise.reject(new Error('no synchronisation is asked here')),
+}
+
+/**
+ * Answer a request that is no synchronisation's.
+ * @param asked - the request
+ * @param territories - the CMS's territories
+ * @returns the answer
+ */
+function handleTerritoryRequest(
+  asked: EndpointRequest,
+  territories: CmsTerritories
+): Promise<EndpointResponse> {
+  return handle(asked, territories, NO_SYNC)
+}
+
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 })
@@ -75,6 +95,14 @@ describe('handleTerritoryRequest', () => {
       const response = await handleTerritoryRequest(request(), territories)
       expect(response).toEqual({ status: 200, body: '{"id":42,"created":false}' })
       expect(territories.create).not.toHaveBeenCalled()
+    })
+
+    it('creates a territory with no Wikidata item, and answers the number the CMS gave it', async () => {
+      const territories = cms(42)
+      const body = JSON.stringify({ name: 'Thuringe', nameEn: 'Thuringia', kind: 'county' })
+      const response = await handleTerritoryRequest(request({ body }), territories)
+      expect(response).toEqual({ status: 200, body: '{"id":7,"created":true}' })
+      expect(territories.findByWikidata).not.toHaveBeenCalled()
     })
   })
 

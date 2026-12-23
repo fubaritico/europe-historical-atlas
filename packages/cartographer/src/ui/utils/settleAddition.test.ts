@@ -15,6 +15,7 @@ function sinkWith(fields: { open?: boolean; offered?: string | null } = {}) {
     offeredNow: () => (fields.offered === undefined ? 'Q272033' : fields.offered),
     sessionLost: vi.fn(),
     cmsOffline: vi.fn(),
+    created: vi.fn(),
     onField: vi.fn<AdditionSink['onField']>(),
     setSending: vi.fn(),
     setOutcome: vi.fn(),
@@ -118,11 +119,22 @@ describe('settleAddition', () => {
       expect(sink.setOutcome).not.toHaveBeenCalled()
     })
 
-    it('ties nothing when the form offers no item any more', () => {
+    it('ties nothing when the polity was tied to another territory meanwhile', () => {
       const sink = sinkWith({ offered: null })
 
       settleAddition({ kind: 'linked', id: 42, created: false }, 'Q272033', sink)
 
+      expect(sink.onField).not.toHaveBeenCalled()
+      // The CMS already had it: nothing new for the list
+      expect(sink.created).not.toHaveBeenCalled()
+    })
+
+    it('lists the territory created even when the dialogue closed before the answer', () => {
+      const sink = sinkWith({ open: false })
+
+      settleAddition({ kind: 'linked', id: 512, created: true }, '', sink)
+
+      expect(sink.created).toHaveBeenCalledWith(512)
       expect(sink.onField).not.toHaveBeenCalled()
     })
 

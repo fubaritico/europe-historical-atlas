@@ -37,6 +37,10 @@ describe('readTerritoryRequest', () => {
       ).toEqual(FLANDERS)
     })
 
+    it.each([null, undefined])('takes a territory with no Wikidata item: %s', (wikidata) => {
+      expect(readTerritoryRequest(body({ wikidata }))).toEqual({ ...FLANDERS, wikidata: null })
+    })
+
     it('takes no years as nothing known', () => {
       expect(readTerritoryRequest(body({ existsFrom: null, existsTo: undefined }))).toEqual({
         ...FLANDERS,
@@ -51,7 +55,9 @@ describe('readTerritoryRequest', () => {
       [{ name: ' ' }, 'the French name is missing'],
       [{ nameEn: null }, 'the English name is missing'],
       [{ kind: 'abbey' }, 'the rank is not one of the ranks'],
-      [{ wikidata: 'P31' }, 'the Wikidata item is missing or malformed'],
+      [{ wikidata: 'P31' }, 'the Wikidata item is malformed'],
+      [{ wikidata: '' }, 'the Wikidata item is malformed'],
+      [{ wikidata: 7 }, 'the Wikidata item is malformed'],
       [{ existsFrom: 862.5 }, 'a year is not a whole year'],
       [{ existsTo: 0 }, 'a year is not a whole year'],
       [{ existsTo: 800 }, 'the end comes before the beginning'],
@@ -94,6 +100,10 @@ describe('territoryBody', () => {
   })
 
   describe('edge cases', () => {
+    it('leaves out the Wikidata item of a territory that has none', () => {
+      expect(territoryBody({ ...FLANDERS, wikidata: null })).not.toHaveProperty('wikidata')
+    })
+
     it('leaves out a year nothing says', () => {
       const territory = territoryBody({ ...FLANDERS, existsFrom: null, existsTo: null })
       expect(territory).not.toHaveProperty('existsFrom')

@@ -27,10 +27,13 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   `differs`, else agreed; and the button's full name, `verb`, `value` and `field`.
  * - `addToCms`, `addingToCms`, `cmsPage` — « Ajouter au CMS » under « Territoire du CMS » (CARTO-498), its button while it
  *   sends, and the link to the territory's page in the CMS.
+ * - `similar`, `similarStale`, `tie`, `tieLabel` — The CMS's records whose name resembles the polity's, over « Ajouter au
+ *   CMS » (CARTO-794): what the list is, that it may miss a recent record, and each line's button — its full name with
+ *   `name`, the record's label.
  * - `cmsCreated`, `cmsFound` — How it ended: created now, or found by its Wikidata item; `id` the territory's number.
  * - `cmsOffline`, `cmsSignedOut`, `cmsRefused` — Why nothing was written: the CMS not started, the session expired, or its refusal
  *   in its words (`reason`).
- * - `heldByCms`, `editInCms` — A field the CMS holds, read-only, and the link to its territory's page (CARTO-568).
+ * - `nameEn`, `nameEnHelp` — The English name to type for the CMS where Wikidata gives none (CARTO-794).
  * - `cmsBlock` — Why it cannot be added yet, by `reason` — `addToCmsOffer`'s `AddToCmsBlock`.
  * - `rankWarning` — A vassal ranking higher than its suzerain (CORE-489), under the suzerain: `vassal` and `suzerain`
  *   their names, `vassalRank` and `suzerainRank` their ranks, named.

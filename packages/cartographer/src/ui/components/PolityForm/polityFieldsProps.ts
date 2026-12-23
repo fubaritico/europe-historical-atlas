@@ -6,13 +6,38 @@ import type { DraftError, DraftField, DraftOption, PolityDraft } from '../../uti
 import type { RankWarning } from '../../utils/rankWarnings'
 import type { TerritoryProposal } from '../../utils/territoryProposals'
 import type { WikidataView } from '../../utils/wikidataView'
-import type { CmsLocks } from '@europe-historical-atlas/core/data/cmsAlignment'
+import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
 import type { ColorValue } from '@fubaritico/behaviors'
+
+/** The CMS's records whose name resembles the polity's (CARTO-794). */
+export interface SimilarRecordsProps {
+  /** The records, the closest first; none when a name resembles nothing, or when an identifier answers. */
+  records: readonly ContentTerritory[]
+  /** Whether the CMS could not be read, so a record created since the last export may be missing. */
+  stale: boolean
+  /**
+   * Tie the polity to a record.
+   * @param territory - its number
+   */
+  onTie: (territory: number) => void
+}
 
 /** « Ajouter au CMS », as the form shows it (CARTO-498, the flow offline). */
 export interface AddToCmsProps {
   /** What is offered: the territory's page, the territory ready to add, or why not yet. */
   offer: AddToCmsOffer
+  /** The records that may already be the polity's, shown before a second one is created. */
+  similar: SimilarRecordsProps
+  /** The English name the author types where Wikidata gives none (CARTO-794); `null` when it is not asked for. */
+  nameEn: {
+    /** As typed. */
+    value: string
+    /**
+     * It changed.
+     * @param value - its new value
+     */
+    onChange: (value: string) => void
+  } | null
   /** Whether a creation is on its way — the button waits. */
   sending: boolean
   /** How the last creation ended, or `null` before any. */
@@ -25,14 +50,6 @@ export interface AddToCmsProps {
   pageOf: (id: number) => string
   /** The author clicked « Ajouter au CMS ». */
   onAdd: () => void
-}
-
-/** What the CMS holds of a polity aligned on it (CARTO-568): its fields read-only, and where to change them. */
-export interface CmsHeld {
-  /** The fields the CMS holds — read-only in the form. */
-  locks: CmsLocks
-  /** Its territory's page in the CMS's admin, for « Modifier dans le CMS »; `null` online. */
-  page: string | null
 }
 
 /** The fields a form event can name: every text field and every list of the draft — the colour and the boxes their own. */
@@ -62,8 +79,6 @@ export interface PolityFieldsProps {
   territoryProposals: readonly TerritoryProposal[]
   /** « Ajouter au CMS » under « Territoire du CMS » (CARTO-498) — `null` online, where the chrome writes no CMS. */
   addToCms: AddToCmsProps | null
-  /** What the CMS holds of the polity — absent for a polity new or tied to no territory's number: nothing held. */
-  cmsHeld?: CmsHeld
   /** Whether the id is shown but not editable — an existing polity's id never changes (`s07`). */
   idLocked?: boolean
   /**

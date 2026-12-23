@@ -10,8 +10,13 @@ import { createPolityColourSource } from '../../../state/polityColourSource'
 import { createCartographerStore } from '../../../state/store'
 import { UNFRAMED } from '../../../viewport/viewport'
 import { renderInEnglish } from '../../testing/renderInEnglish'
+import { CmsChannelContext } from '../../utils/cmsChannel'
 
 import { PolitiesPanel } from './PolitiesPanel'
+
+import type { CmsTerritoryPort } from '../../../persistence/cmsTerritory'
+import type { CmsChannel } from '../../utils/cmsChannel'
+import type { ReactNode } from 'react'
 
 /** A Wikidata source that knows nothing — the form's panel stays quiet (CARTO-243). */
 const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [] }) }
@@ -66,7 +71,60 @@ function create(store: ReturnType<typeof mount>['store'], id: string, name: stri
   })
 }
 
+/**
+ * The panel on the author's machine, the CMS empty.
+ * @returns the CMS's listing and the user
+ */
+function mountOffline() {
+  const store = createCartographerStore({
+    edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
+    viewport: { viewport: UNFRAMED },
+  })
+  const list = vi.fn<CmsTerritoryPort['list']>(() =>
+    Promise.resolve({ kind: 'read', territories: [] })
+  )
+  const channel: CmsChannel = {
+    mode: 'offline',
+    sync: { read: vi.fn(), write: vi.fn() },
+    territories: { add: vi.fn(), list },
+    pageOf: String,
+    sessionLost: vi.fn(),
+    report: vi.fn(),
+  }
+  renderInEnglish(
+    <PolitiesPanel store={store} colours={COLOURS} wikidata={NO_WIKIDATA} onResult={vi.fn()} />,
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <CmsChannelContext value={channel}>{children}</CmsChannelContext>
+      ),
+    }
+  )
+  return { list, user: userEvent.setup() }
+}
+
+/**
+ * The English name to type for the CMS.
+ * @returns its field
+ */
+const english = () =>
+  screen.getByLabelText<HTMLInputElement>('English name, for the CMS', { exact: false })
+
 describe('PolitiesPanel', () => {
+  // The review of 2026-12-23: one dialogue served every new polity
+  describe('a new polity and the CMS', () => {
+    it('reads the CMS at each opening, never before, and forgets the English name typed', async () => {
+      const { list, user } = mountOffline()
+      expect(list).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      expect(list).toHaveBeenCalledTimes(1)
+      await user.type(english(), 'Thuringia')
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await user.click(screen.getByRole('button', { name: 'New polity' }))
+      expect(list).toHaveBeenCalledTimes(2)
+      expect(english().value).toBe('')
+    })
+  })
+
   describe('happy path', () => {
     it('opens the form on [+ New polity]', async () => {
       const { user } = mount()
@@ -361,7 +419,13 @@ describe('PolitiesPanel — the stacking menu (s16)', () => {
         .filter((option) => option.getAttribute('aria-disabled') === 'true')
         .map((option) => option.querySelector('.polity-stack-menu__label')?.textContent)
       // The paste is greyed too: the clipboard holds nothing (CARTO-345).
-      expect(disabled).toEqual(['Paste', 'Bring to Front', 'Bring Forward'])
+      // Online here: the CMS is not reached from the chrome
+      expect(disabled).toEqual([
+        'Synchronize with the CMS…',
+        'Paste',
+        'Bring to Front',
+        'Bring Forward',
+      ])
     })
 
     // The tree's depth on each row, for the separators (s16).

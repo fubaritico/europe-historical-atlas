@@ -50,6 +50,7 @@ Every control name below is **provisional**. It names an _intention_, not a deci
 | 24  | [the start screen](s24-start-screen.md) | no map opened by itself: « Nouvelle carte… », « Ouvrir… », the last maps; « Fermer la carte »; no address (CARTO-536) |
 | 25  | [bending and merging a reference image](s25-reference-image-envelope.md) | {Enveloppe} and {Transformer}, the gear of a row, « Fusionner la transformation », « Réinitialiser », the original set aside (CARTO-703, CARTO-705) |
 | 26  | [choosing several polities](s26-choose-several-polities.md) | the choice in {Polities} by an operating system's rules (a click, ‹ctrl›, ‹shift›), the target kept apart, deleting the choice in one step (CARTO-769) |
+| 27  | [synchronizing a polity with the CMS](s27-synchronize-polity.md) | « Synchronize polity »: found by an identifier, looked for or created, the value kept picked field by field, written on both sides (CARTO-794) |
 
 ## The two tools — decided 2026-09-22
 

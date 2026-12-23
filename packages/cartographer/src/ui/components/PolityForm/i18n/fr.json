@@ -39,15 +39,19 @@
   "proposalField": "{field, select, name {Nom} rank {Rang} existsFrom {Existe depuis} existsTo {Existe jusqu’à} other {{field}}}",
   "proposalVerb": "{state, select, empty {Prendre} differs {Remplacer} same {D’accord} other {{state}}}",
   "proposalLabel": "{verb} « {value} » pour {field}",
+  "nameEn": "Nom anglais, pour le CMS",
+  "nameEnHelp": "Wikidata n’en donne pas. Le CMS prend le nom du haut comme nom français, et celui-ci comme nom anglais.",
+  "similar": "Ces fiches du CMS ont un nom proche. Si l’une d’elles est la bonne, reliez-la plutôt que d’en créer une deuxième :",
+  "similarStale": "Le CMS n’a pas pu être lu : une fiche créée depuis le dernier export peut manquer ici.",
+  "tie": "Relier",
+  "tieLabel": "Relier à {name}",
   "addToCms": "Ajouter au CMS",
   "addingToCms": "Ajout au CMS…",
   "cmsPage": "Compléter la fiche dans le CMS",
-  "cmsCreated": "Créé dans le CMS, n° {id}. Exportez la base, puis rafraîchissez le Cartographe pour le retrouver dans la liste.",
+  "cmsCreated": "Créé dans le CMS, n° {id}. Validez avec OK pour garder le lien.",
   "cmsFound": "Le CMS l’avait déjà : relié au territoire n° {id}.",
   "cmsOffline": "Le CMS ne répond pas : lancez-le, puis réessayez. Rien n’a été écrit.",
   "cmsSignedOut": "Votre session du CMS a expiré : reconnectez-vous, puis réessayez. Rien n’a été écrit.",
   "cmsRefused": "Le CMS a refusé : {reason}. Rien n’a été écrit.",
-  "heldByCms": "Tenu par le CMS : il se modifie dans le CMS.",
-  "editInCms": "Modifier dans le CMS",
-  "cmsBlock": "{reason, select, noWikidata {Pour l’ajouter au CMS, tapez son identifiant Wikidata.} notAPolity {Cet identifiant Wikidata n’est pas une entité politique : il ne peut pas aller au CMS.} noRank {Pour l’ajouter au CMS, choisissez son rang.} noFrenchName {Wikidata n’a pas de nom français : créez le territoire dans le CMS.} noEnglishName {Wikidata n’a pas de nom anglais : créez le territoire dans le CMS.} badYear {Une année n’est pas un nombre entier : corrigez-la pour l’ajouter au CMS.} other {{reason}}}"
+  "cmsBlock": "{reason, select, readingWikidata {Lecture de Wikidata…} wikidataFailed {Wikidata ne répond pas : réessayez, ou videz son identifiant pour l’ajouter sans lui.} badWikidata {Cet identifiant Wikidata n’existe pas : corrigez-le, ou videz-le pour l’ajouter sans lui.} notAPolity {Cet identifiant Wikidata n’est pas une entité politique : il ne peut pas aller au CMS.} noRank {Pour l’ajouter au CMS, choisissez son rang.} noFrenchName {Pour l’ajouter au CMS, tapez son nom.} noEnglishName {Pour l’ajouter au CMS, tapez son nom anglais.} badYear {Une année n’est pas un nombre entier : corrigez-la pour l’ajouter au CMS.} other {{reason}}}"
 }

@@ -2,9 +2,11 @@ import { createContext } from 'react'
 
 import { fetchWithin } from '@europe-historical-atlas/core/utils/fetchWithin'
 
+import { createCmsSyncClient } from '../../persistence/cmsSync'
 import { createCmsTerritoryClient } from '../../persistence/cmsTerritory'
 import { deploymentModeOf } from '../../persistence/deploymentMode'
 
+import type { CmsSyncPort } from '../../persistence/cmsSync'
 import type { CmsTerritoryPort } from '../../persistence/cmsTerritory'
 import type { Report } from '../../persistence/notice'
 
@@ -19,6 +21,8 @@ export type CmsChannel =
       mode: 'offline'
       /** Where « Ajouter au CMS » creates. */
       territories: CmsTerritoryPort
+      /** One territory, read and written for « Synchronize polity » (CARTO-794). */
+      sync: CmsSyncPort
       /**
        * The address of a territory's page in the CMS's admin, for « Compléter la fiche dans le CMS ».
        * @param id - the territory's number
@@ -35,6 +39,9 @@ export type CmsChannel =
     }
   /** Online: the chrome offers no direct write to the CMS. */
   | { mode: 'online' }
+
+/** The channel on the author's machine — the one that reaches the CMS. */
+export type OfflineChannel = Extract<CmsChannel, { mode: 'offline' }>
 
 /**
  * The channel, provided at the composition root. **`null` without a provider**, so `useCmsChannel` throws: a button
@@ -68,6 +75,7 @@ export function cmsChannelOf(hostname: string, wiring: CmsWiring): CmsChannel {
   return {
     mode: 'offline',
     territories: createCmsTerritoryClient(wiring.route, (input, init) => fetchWithin(input, init)),
+    sync: createCmsSyncClient(wiring.route, (input, init) => fetchWithin(input, init)),
     pageOf: (id) => `${CMS_TERRITORY_PAGE}${String(id)}`,
     sessionLost: wiring.sessionLost,
     report: wiring.report,
