@@ -16,6 +16,9 @@ import saisie_periodes as S  # noqa: E402
 
 SCHEMA = """
 create table territories (id integer primary key, name text, wikidata text, deleted_at text);
+create table territories_other_names (_parent_id int, language text, form text);
+create table places_other_names (_parent_id int, language text, form text);
+create table places (id integer primary key, name text, deleted_at text);
 create table people (id integer primary key, name text, wikidata text);
 create table sources (id integer primary key, meta_path text, deleted_at text);
 create table authority_elements (id integer primary key, territory_id int, answers_to text, suzerain_id int, nature text,
@@ -86,7 +89,8 @@ class Entry(unittest.TestCase):
                                             {"sheet": 13, "name": "Machecoul", "territory": "Pays de Retz"}])
         ops = e.batch()["operations"]
         self.assertEqual(ops[0], {"op": "create", "collection": "territories", "ref": "t-comte-de-penthievre",
-                                  "data": {"name": "comté de Penthièvre", "kind": "county"}})
+                                  "data": {"name": "comté de Penthièvre", "kind": "county",
+                                           "otherNames": [{"language": "en", "form": "County of Penthièvre"}]}})
         period = next(o for o in ops if o["collection"] == "authority-elements")
         self.assertEqual(period["data"]["territory"], {"$ref": "t-comte-de-penthievre"})
         self.assertEqual(e.unknown_territories, ["Pays de Retz"])

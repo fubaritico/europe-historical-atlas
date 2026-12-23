@@ -129,6 +129,16 @@ class ReleveTest(unittest.TestCase):
         self.assertEqual(R.chemins(rel, "seigneurie de Donzy", 1400)[0]["end"], "unknown")
         self.assertEqual(R.chemins(rel, "seigneurie de Donzy", 1400)[0]["territories"][-1], "comté d'Auxerre")
 
+    def test_a_joined_name_finds_the_territory_it_was_joined_into(self):
+        rel = R.vide(1400)
+        above = dict(answers_to="suzerain", nature="effective", start=None, suzerain="royaume de France", read_at=1400)
+        R.ajoute(rel, "duché de Bretagne", R.periode(**above))
+        rel["territoires"]["duche de bretagne"]["reunis"] = ["Bretagne", "comté de Bretagne"]
+        self.assertTrue(R.etabli(rel, "Bretagne", 1400))
+        self.assertFalse(R.ajoute(rel, "comté de Bretagne", R.periode(**above)))
+        self.assertEqual(list(rel["territoires"]), ["duche de bretagne"])
+        self.assertEqual(R.chemins(rel, "Bretagne", 1400)[0]["territories"][0], "duché de Bretagne")
+
     def test_loop(self):
         rel = R.vide(1400)
         R.ajoute(rel, "A", R.periode("suzerain", "effective", 1300, suzerain="B"))

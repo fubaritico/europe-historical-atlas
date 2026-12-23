@@ -79,12 +79,16 @@ import sys as _sys
 
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '_lib'))
 
+from places import CMS_DB  # noqa: E402
+
 import collections
 import csv
 import datetime
 import json
+import math
 import os
 import re
+import sqlite3
 import sys
 import time
 
@@ -99,6 +103,7 @@ import releve  # noqa: E402
 RUNGS = ["autres_noms", "district", "dates_autour", "autre_temoin", "livre_suivant", "porte_fermee"]
 LADDER_DONE = set(RUNGS[:5])
 MAX_LEVEL = 6
+PROOF_YEARS = 50  # a reading dated farther from the year is a clue, never a proof (2026-12-22)
 PER_QUESTION_TERMS = 4
 PER_QUESTION_PASSAGES = 10
 BATCH_PASSAGES = 10
@@ -285,11 +290,14 @@ class Hunt(object):
         self.s["territoires"] = {}
         for t in self.lot_data.get("territories") or []:
             self.add_territory(t)
+        sourced = self.sourced_sheets()
+        self.s["existence_en_base"] = sorted(sourced)
         for p in self.lot_data["places"]:
             holder_q = "territoire" if mode == "territoire" else "detenteur"
             b = p.get("base") if self.correction else None
             if not b:
-                self.add_question("existence", p.get("name"), p.get("qid"), place=p)
+                if p.get("sheet") not in sourced:
+                    self.add_question("existence", p.get("name"), p.get("qid"), place=p)
                 self.add_question(holder_q, p.get("name"), p.get("qid"), place=p)
                 continue
             weak = set(b.get("faiblesses") or [])
@@ -298,6 +306,26 @@ class Hunt(object):
                                   note="la base n'atteste pas l'existence à l'année par un ouvrage")
             note, terms = self.base_note(p, b, weak)
             self.add_question(holder_q, p.get("name"), p.get("qid"), place=p, note=note, terms=terms)
+
+    def sourced_sheets(self):
+        """The lot's sheets whose place the base already attests at the year by a work — a source line of the sheet, its
+        importance or its holder, that is not a « source requise »: their existence is not asked again (the dev, 2026-12-22).
+
+        Returns:
+            set[int]: the sheets' ids; none for a lot that names no sheet, nor before 800, where a town's survival is the question.
+        """
+        ids = [p["sheet"] for p in self.lot_data["places"] if isinstance(p.get("sheet"), int)]
+        if not ids or self.s["mode"] == "territoire":
+            return set()
+        db = sqlite3.connect("file:%s?mode=ro" % CMS_DB, uri=True)
+        try:
+            return {r[0] for r in db.execute(
+                "select distinct pp.id from place_periods pp join place_periods_testimonies t on t._parent_id = pp.id "
+                "where pp.deleted_at is null and pp.date_start_year = ? and t.source_id is not null "
+                "and lower(coalesce(t.quotation, '')) not like '%%source requise%%' and pp.id in (%s)" % ",".join("?" * len(ids)),
+                [self.year] + ids)}
+        finally:
+            db.close()
 
     def base_note(self, p, b, weak):
         """The note and the leads a place of correction starts with, from what the base says and its weaknesses.
@@ -417,7 +445,7 @@ class Hunt(object):
             # the dates of an element read without them (the dev, 2026-12-22: « il faut une date de début, une date de
             # fin … autant que possible trouvé »): asked until a work dates it; its text names the suzerain (_ask_dates)
             "dates": "Depuis quelle année %s est-il sous l'autorité qu'il a en %d, et jusqu'à quand ?" % (subject, y),
-            "conflit": "Qui tenait %s la plus longue partie de %d ? (deux lectures du rapport s'opposent)" % (subject, y),
+            "conflit": "Sous l'autorité de quel territoire %s était-il la plus longue partie de %d ? (deux lectures nomment deux territoires)" % (subject, y),
         }.get(qtype, "%s ?" % subject)
 
     def add_question(self, qtype, subject, subject_qid=None, place=None, parent=None, level=0, note=None, terms=None):
@@ -569,6 +597,9 @@ class Hunt(object):
             self.lot, self.mode, self.s["tour"], len(self.open_questions()), self.oracle.open_mode), self.who)
         if self.oracle.warning:
             say("CHASSE %s : ATTENTION, %s" % (self.lot, self.oracle.warning), self.who)
+        again = self.reopen_clues()
+        if again:
+            say("CHASSE %s : %d questions rouvertes, lues seulement à plus de %d ans de %d" % (self.lot, again, PROOF_YEARS, self.year), self.who)
         stale = 0
         while self.s["tour"] < max_rounds:
             if not self.open_questions():
@@ -909,7 +940,8 @@ class Hunt(object):
                 wanted_for[p.id].add(qid)
         if not by_id:
             return []
-        questions = [{"id": q["id"], "question": q["texte"], "lieu": q["lieu"], "note": q["note"][:200]} for q in self.open_questions()]
+        questions = [{"id": q["id"], "question": q["texte"], "lieu": q["lieu"], "situation": self._where(q["lieu"]), "note": q["note"][:200]}
+                     for q in self.open_questions()]
         batches, cur, size = [], [], 0
         for p in by_id.values():
             if cur and (len(cur) >= BATCH_PASSAGES or size + len(p.text) > BATCH_CHARS):
@@ -1146,48 +1178,74 @@ class Hunt(object):
             self._contradiction(q, c)
         return accepted
 
-    def _same_holder(self, a, b, key):
-        """Whether two readings name the same holder (a king and his kingdom, a lord and his title, one polity of the frame)."""
-        x, y = (a.get(key) or "").strip(), (b.get(key) or "").strip()
+    def _agree(self, a, b, key):
+        """Whether two readings say the same thing of a place or a territory. They are held against each other by their
+        TERRITORIES alone (the dev, 2026-12-22: « c'est basé sur les territoires » ; « une personne compte, mais elle
+        renforce, c'est tout »): two persons never make a contradiction, and the same person strengthens.
+
+        Args:
+            a (dict): a reading.
+            b (dict): the other.
+            key (str): « titre », the territory the place is under; « au_dessus », the one above a territory.
+
+        Returns:
+            bool: True when the territories are the same, when one of them is not named, when one stands above the other
+            in the chain (Toulouse under its seneschalcy, under the kingdom of France), or when one person holds both.
+        """
+        frame = "sujet_cadre" if key == "titre" else "au_dessus_cadre"
+        # before 800 a reader may give the kingdom or the people as the holder alone: there it is the territory
+        x, y = ((r.get(key) or (r.get("sujet") if self.mode == "territoire" and key == "titre" else "") or "").strip() for r in (a, b))
         if not x or not y or same_name(x, y):
             return True
-        if key == "sujet":
-            ta, tb = a.get("titre") or "", b.get("titre") or ""
-            if (ta and tb and same_name(ta, tb)) or (ta and same_name(ta, y)) or (tb and same_name(tb, x)):
-                return True
-            qa = a.get("sujet_cadre") or self._cadre_qid(ta or x)
-            qb = b.get("sujet_cadre") or self._cadre_qid(tb or y)
-        else:
-            qa = a.get("au_dessus_cadre") or self._cadre_qid(x)
-            qb = b.get("au_dessus_cadre") or self._cadre_qid(y)
-        return bool(qa) and qa == qb
+        if key == "titre" and self.mode != "territoire" and same_name(a.get("sujet"), b.get("sujet")):
+            return True
+        qa, qb = a.get(frame) or self._cadre_qid(x), b.get(frame) or self._cadre_qid(y)
+        if qa and qa == qb:
+            return True
+        return self._stands_above(x, y, a) or self._stands_above(y, x, b)
+
+    def _stands_above(self, low, high, reading):
+        """Whether the territory `high` is above `low`: said by the reading of `low`, or by a chain already established
+        in the list of the territories already researched for the year."""
+        if same_name(reading.get("au_dessus"), high):
+            return True
+        if self.dry or self.mode == "territoire":
+            return False
+        return any(same_name(t, high) for path in releve.chemins(self.releve(), low, self.year) for t in path["territories"][1:])
+
+    @staticmethod
+    def _of_another_time(a):
+        """Whether the judge read in the quotation a date that is not the year's: such a reading contradicts nothing."""
+        return any(r.startswith("date_mismatch") for r in a.get("remarques_du_juge") or [])
 
     def _contradiction(self, q, a):
-        """A new reading that contradicts one already kept, for the same place or the same title: written on the place's
-        card at once, and asked (who held it the longer part of the year?), as a person goes back to an earlier highlight."""
+        """A new reading that contradicts one already kept, for the same place or the same territory: written on the
+        place's card at once, and asked, as a person goes back to an earlier highlight. Only two territories read for the
+        year contradict each other (`_agree`); a reading of another time, or another person, does not."""
         holder_types = ("detenteur", "territoire", "confirmation", "conflit")
-        if q["type"] not in holder_types + ("lien", "second_temoin"):
+        if q["type"] not in holder_types + ("lien", "second_temoin") or self._of_another_time(a):
             return
-        key = "sujet" if q["type"] in holder_types else "au_dessus"
+        key = "titre" if q["type"] in holder_types else "au_dessus"
         related = [q]
         if q["type"] in holder_types:
             related += [x for x in self.s["questions"].values() if x["id"] != q["id"] and x["lieu"] == q["lieu"] and x["type"] in holder_types]
         for x in related:
             for rid in x["reponses"] + x["partiels"]:
                 b = self.s["reponses"].get(rid)
-                if not b or b.get("id") == a.get("id") or self._same_holder(a, b, key):
+                if not b or b.get("id") == a.get("id") or self._of_another_time(b) or self._agree(a, b, key):
                     continue
                 pair = sorted([b["id"], a["id"]])
                 if any(sorted(c["reponses"]) == pair for c in self.s["contradictions"]):
                     return
+                said = [r.get(key) or r.get("sujet") for r in (b, a)]
                 self.s["contradictions"].append({
                     "tour": self.s["tour"], "lieu": q["lieu"], "sujet": q["sujet"], "question": q["id"], "reponses": pair,
-                    "lectures": ["%s (%s, %s, lu %s)" % (r.get(key), r.get("oeuvre", "")[:60], r.get("where"), r.get("date_lue")) for r in (b, a)]})
+                    "lectures": ["%s (%s, %s, lu %s)" % (t, r.get("oeuvre", "")[:60], r.get("where"), r.get("date_lue")) for t, r in zip(said, (b, a))]})
                 if q["type"] != "conflit" and x["type"] != "conflit":
                     subject = q["lieu"] if q["type"] in holder_types else q["sujet"]
                     self.add_question("conflit", subject, place=self._place(q), note="deux lectures s'opposent : « %s » (%s, %s) et « %s » (%s, %s)" % (
-                        b.get(key), b.get("oeuvre", "")[:50], b.get("date_lue"), a.get(key), a.get("oeuvre", "")[:50], a.get("date_lue")),
-                        terms=[b.get(key), a.get(key)])
+                        said[0], b.get("oeuvre", "")[:50], b.get("date_lue"), said[1], a.get("oeuvre", "")[:50], a.get("date_lue")),
+                        terms=said)
                 return
 
     @staticmethod
@@ -1235,6 +1293,9 @@ class Hunt(object):
             if q["type"] == "dates":
                 self._settle_dates(q, full + part)
                 continue
+            if self._only_clues(q):
+                self._keep_open(q)
+                continue
             q["etat"] = "resolue"
             q["fragile"] = not full  # information: the question closed on partial readings only
             if q["type"] == "confirmation":
@@ -1245,7 +1306,7 @@ class Hunt(object):
                             (parent["reponses"] if r in q["reponses"] else parent["partiels"]).append(r)
                 continue
             if q["type"] != "existence":
-                a = (full or part)[0]
+                a = self._answers(q)[0]
                 self._next_rung(q, a)
                 if q["etat"] == "resolue":
                     self._record(q, a)
@@ -1491,7 +1552,85 @@ class Hunt(object):
     # -- 6. the report, its audit, its judgment
 
     def _answers(self, q):
-        return [self.s["reponses"][r] for r in q["reponses"]] + [self.s["reponses"][r] for r in q["partiels"]]
+        """A question's answers, the best first: the one that names a territory (or, for a territory, what is above it),
+        read for the year by the judge, supported whole, the nearest territory before the kingdom at the top (Toulouse:
+        its seneschalcy, not « royaume de France »), then the closest to the year. The first one is the one the chain
+        follows: Nîmes had 29 answers naming its seneschalcy behind one that named the king alone, and stayed open ten
+        rounds (2026-12-22)."""
+        partial = set(q["partiels"])
+        return sorted((self.s["reponses"][r] for r in q["reponses"] + q["partiels"]),
+                      key=lambda a: (not self._says_above(q, a), self._is_clue(a), self._of_another_time(a), a.get("id") in partial,
+                                     self._names_the_top(q, a), self._years_away(a)))
+
+    def _says_above(self, q, a):
+        """Whether an answer gives what its question asks: the territory of a place, or what is above a territory."""
+        if q["type"] in ("detenteur", "territoire", "conflit", "confirmation"):
+            return bool(a.get("titre") or (self.mode == "territoire" and a.get("sujet")))
+        if q["type"] in ("lien", "second_temoin"):
+            return bool(a.get("au_dessus")) or a.get("statut") in ("souverain", "independant")
+        return True
+
+    def _names_the_top(self, q, a):
+        """Whether an answer on a place names a polity of the frame at once, jumping over the territories between."""
+        return q["type"] in ("detenteur", "conflit") and self.mode != "territoire" and bool(self._cadre_qid(a.get("titre")))
+
+    def _where(self, name):
+        """Where a place of the lot stands, for the reader to tell it from its homonyms (Tournay in Bigorre, never
+        Tournai in Flanders): its position and its two nearest neighbours of the lot; "" when the lot gives none."""
+        placed = {p["name"]: p for p in self.lot_data["places"] if p.get("name") and p.get("lon") is not None and p.get("lat") is not None}
+        here = placed.get(name)
+        if not here:
+            return ""
+        near = sorted((n for n in placed if n != name), key=lambda n: math.hypot(
+            (placed[n]["lon"] - here["lon"]) * math.cos(math.radians(here["lat"])), placed[n]["lat"] - here["lat"]))[:2]
+        return "latitude %.2f, longitude %.2f%s" % (here["lat"], here["lon"], (" ; près de %s" % " et de ".join(near)) if near else "")
+
+    def _is_clue(self, a):
+        """Whether a reading is a clue and no proof: dated more than PROOF_YEARS from the year (the dev, 2026-12-22:
+        Lyon stood under the Empire on a sentence of before 1312). An undated reading is not refused here, and before
+        feudalism (mode « territoire »), where the texts are too few, nothing is."""
+        if self.mode == "territoire":
+            return False
+        start, end = a.get("debut"), a.get("fin")
+        if start is not None and end is not None and start <= self.year <= end:
+            return False
+        return self._years_away(a) > PROOF_YEARS
+
+    def _only_clues(self, q):
+        """Whether a question on a territory has answers, and none of them proves anything for the year."""
+        if q["type"] not in ("detenteur", "territoire", "conflit", "lien", "second_temoin"):
+            return False
+        answers = [self.s["reponses"][r] for r in q["reponses"] + q["partiels"]]
+        told = [a for a in answers if self._says_above(q, a)]
+        return bool(told) and all(self._is_clue(a) for a in told)
+
+    def _keep_open(self, q):
+        """Leave a question open on its clues: nothing climbs from them, nothing enters the year's list."""
+        said = "lu seulement à plus de %d ans de %d : un indice, pas une preuve" % (PROOF_YEARS, self.year)
+        q["etat"] = "ouverte"
+        if said not in q["note"]:
+            q["note"] = (q["note"] + " ; " + said).strip(" ;")
+            self.journal("%s (%s) reste ouverte : %s." % (q["id"], q["sujet"], said))
+
+    def reopen_clues(self):
+        """Open again, when a hunt is taken up, the questions an earlier one closed on clues alone.
+
+        Returns:
+            int: how many were opened again.
+        """
+        again = [q for q in self.s["questions"].values() if q["etat"] == "resolue" and self._only_clues(q)]
+        for q in again:
+            self._keep_open(q)
+            q["sans_neuf"] = 0
+        return len(again)
+
+    def _years_away(self, a):
+        """How far from the year an answer speaks, by the years of its « date_lue » (« 1370-1371 », « vers 1360 »); an
+        undated one counts as half a century, after a dated one that is close and before one that is far."""
+        years = [int(y) for y in re.findall(r"\d{3,4}", str(a.get("date_lue") or ""))]
+        if not years:
+            return 50
+        return 0 if min(years) <= self.year <= max(years) else min(abs(y - self.year) for y in years)
 
     @staticmethod
     def _witness(a):
@@ -1636,6 +1775,8 @@ class Hunt(object):
                 town["existedAtYear"] = "not-yet" if a.get("existe") is False else "existed"
                 town["existence"] = {"firstAttested": a.get("date_lue"), "witness": self._witness(a)}
                 town["fragile"] = bool(ex.get("fragile"))
+            elif p.get("sheet") in self.s.get("existence_en_base", []):
+                town["existedAtYear"] = "existed"  # attested by a work in the base already, its line stays there
             held = [q for q in mine if q["type"] == "conflit" and q["etat"] == "resolue"] or \
                    [q for q in mine if q["type"] in ("detenteur", "territoire") and q["etat"] == "resolue"]
             if held:
@@ -1649,8 +1790,8 @@ class Hunt(object):
                     districts[district] = {"district": district, "holder": holder, "holderQid": self._checked_qid(a.get("sujet_qid"), holder) or (top if self.mode == "territoire" else None),
                                            "topPolityQid": top, "deJureSuzerain": None, "chain": links, "fragile": bool(q.get("fragile"))}
                 town.update({"holder": holder, "holderQid": districts[district]["holderQid"], "districtRef": district,
-                             "fragile": town["fragile"] or bool(q.get("fragile")), "witnesses": [self._witness(x) for x in answers]})
-                others = sorted({x["sujet"] for x in answers if not same_name(x["sujet"], holder)})
+                             "fragile": town["fragile"] or bool(q.get("fragile")), "witnesses": [self._witness(x) for x in answers if not self._is_clue(x)]})
+                others = sorted({x["titre"] or x["sujet"] for x in answers if not self._of_another_time(x) and not self._agree(a, x, "titre")})
                 if others:
                     town["divergence"] = "autres lectures : %s" % ", ".join(others)
                 top = districts[district]["topPolityQid"]
@@ -1661,6 +1802,11 @@ class Hunt(object):
                             town["witnesses"].append(w)
                 if top and p.get("expectedMacroQid") and top != p["expectedMacroQid"]:
                     town["borderConflict"] = len({w["work"] for w in town["witnesses"]}) >= 2
+            else:
+                # read, but of another time: said in the report, never as the place's territory
+                clues = [a for q in mine if self._only_clues(q) for a in self._answers(q)]
+                if clues:
+                    town["clues"] = [{"territory": a["titre"] or a["sujet"], "date": a.get("date_lue"), "witness": self._witness(a)} for a in clues]
             works = collections.OrderedDict()
             notes = {}
             for pid, n in self._place_notes(name):
@@ -2095,6 +2241,8 @@ Les questions :
 
 READER = """Tu es le lecteur d'une recherche historique pour un atlas ({year}, mode {mode}). On te donne les questions
 ouvertes d'un lot et des passages de livres (texte d'OCR : des lettres peuvent être abîmées). Lis chaque passage en entier.
+"situation" dit où est le lieu : un passage qui parle d'un homonyme situé ailleurs (Tournai en Flandre pour Tournay en
+Bigorre) ne répond pas à sa question.
 
 1. "reponses" : seulement ce qu'un passage AFFIRME et qui répond à une question. Pour chacune :
    "question" (son id), "passage" (son numéro), "citation" (une ou deux phrases du passage, recopiées EXACTEMENT, lettre
@@ -2120,16 +2268,17 @@ ouvertes d'un lot et des passages de livres (texte d'OCR : des lettres peuvent �
    Un hommage ou un tribut disent aussi une dépendance : donne-la dans "au_dessus" ; une alliance ou un mariage n'en
    disent aucune. Une hypothèse (« peut-être »,
    « si », « vermutlich », « selon la tradition ») n'est pas une affirmation : mets-la dans les pistes.
-2. "noms" : chaque nom du passage qui peut aider une question (personne, lieu, peuple, tribu, diocèse, abbaye, concile,
-   auteur cité) : {{"nom", "type": "personne|lieu|peuple|institution|auteur|evenement", "passage", "question", "pourquoi"}}.
+2. "noms" : seulement un nom qu'il faut CHERCHER pour répondre à une question encore sans réponse — d'abord un territoire,
+   un district, un autre nom du lieu ; une personne seulement si elle mène à un territoire ; au plus trois par question :
+   {{"nom", "type": "personne|lieu|peuple|institution|auteur|evenement", "passage", "question", "pourquoi" (cinq mots)}}.
 3. "variantes" : les autres graphies d'un nom déjà connu que le passage donne : {{"de", "variante", "passage"}}.
 4. "oeuvres" : les ouvrages que les notes ou la bibliographie citent et qui pourraient répondre :
    {{"auteur", "titre", "annee", "passage", "question", "pourquoi"}}.
-5. "pistes" : ce que tu chercherais ensuite : {{"question", "termes": ["…"], "pourquoi"}}.
+5. "pistes" : au plus une par question encore sans réponse : {{"question", "termes": ["…"], "pourquoi" (cinq mots)}}.
 6. "notes" : pour CHAQUE passage, sans exception, ta note de marge, comme au crayon :
-   {{"passage", "utile": true ou false, "note": "ce que dit le passage en une phrase, et pourquoi il sert ou ne sert
-   pas : homonyme (Valence d'Espagne), autre lieu, autre date (1213, trop tard), ne dit pas qui tient, seulement un nom…"}}.
-7. "marque_pages" : un passage à relire plus tard, quand on cherchera un nom précis (une note qui liste les graphies
+   {{"passage", "utile": true ou false, "note": "dix mots au plus : homonyme, autre lieu, autre date (1213), seulement un
+   nom, ne dit pas le territoire…"}}.
+7. "marque_pages" : au plus un, un passage à relire plus tard, quand on cherchera un nom précis (une note qui liste les graphies
    d'un roi, une liste de vassaux, une généalogie) : {{"passage", "nom", "pourquoi"}}.
 
 Le cadre (les pouvoirs que les cartes de l'année montrent) : {cadre}

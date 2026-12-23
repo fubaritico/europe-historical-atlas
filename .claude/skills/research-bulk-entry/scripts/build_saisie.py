@@ -39,6 +39,7 @@ from juge_sens import latest_judgment
 import blocages
 import base_periodes
 import releve
+import premiere_passe
 import saisie_periodes
 
 YEAR, ZONE = int(sys.argv[1]), sys.argv[2]
@@ -92,7 +93,7 @@ for f in glob.glob(str(T / 'lots/*.json')):
     for p in lot['places']:
         sheets[p['qid']] = p
 CHAINS = base_periodes.Chains(db)
-PERIOD_BASE = saisie_periodes.Base(db)
+PERIOD_BASE = saisie_periodes.Base(db, premiere_passe.fetch_json)
 if not CHAINS.migrated:
     say('SAISIE IMPOSSIBLE : %s' % base_periodes.NOT_MIGRATED)
     sys.exit(1)
@@ -237,7 +238,8 @@ for q, t in per.items():
         rec['action'] = 'rattacher'  # the sheet under no territory yet: its first « sous l'autorité de »
     elif under_authority:
         # the territory read against the base's, resolved as the entry resolves it (QID, else one name — review ARCH-002)
-        read_id = PERIOD_BASE.territory(under_authority, (rel_now['territoires'].get(saisie_periodes.fold(under_authority)) or {}).get('qid'))
+        kept = rel_now['territoires'].get(releve.cle(rel_now, under_authority)) or {}
+        read_id = PERIOD_BASE.territory(kept.get('name') or under_authority, kept.get('qid'))
         rec['action'] = 'confirmer' if read_id == b['territoryId'] else 'corriger'
     elif not holder:
         # a holder is a bonus (the dev, 2026-12-21): none read, the base's is kept, never emptied

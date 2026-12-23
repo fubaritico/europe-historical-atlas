@@ -6,7 +6,6 @@ The plan (files/plans/historian/fiabiliser-la-recherche.md, § 4, 2026-12-15): t
 that led their own teams of agents, left no report and catastrophic maps. Here no agent launches an agent: Python
 launches chasse.py processes (which call the model one prompt at a time, `claude -p --max-turns 1`), keeps their state
 in files, and checks the lots against each other when they are done:
-  - one title (a district) with two holders in two lots;
   - one district under two sovereigns (two tops);
   - a town attached to a power that no neighbouring lot knows (at least three towns of other lots within 50 km, none
     under that top);
@@ -30,6 +29,7 @@ with questions open gets --tours more rounds. One run at a time per zone (a lock
 Writes <zone>/travail/chasse-zone/: etat.json, logs/<lot>.log, controle.md, cout.md. Never writes the base.
 Exit 0: every lot finished and coherent. 1: lots stopped, or incoherences left (each said). 2: the oracle does not
 answer. 3: the model does not answer (the lots running are let finish, no new one is launched). 4: another run holds the lock.
+5: stopped on request (SIGTERM), nothing launched after it.
 """
 
 import os as _os
@@ -56,6 +56,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import releve  # noqa: E402
 MAX_PARALLEL = 3
+STOPPED = 5  # a SIGTERM was asked and obeyed
 NEAR_KM = 50.0
 NEAR_LEAST = 3
 
@@ -199,7 +200,8 @@ def run_lots(zones, tours=10, parallel=MAX_PARALLEL, model="opus", judge="sonnet
     external_only: only the lots that questions from outside wait for (the passes after a control).
 
     Returns:
-        int: 0 all launched lots finished; 1 some stopped; 2 the oracle down; 3 the model down.
+        int: 0 all launched lots finished; 1 some stopped; 2 the oracle down; 3 the model down; STOPPED on a SIGTERM —
+        no control, no second pass after it (on 2026-12-22 the second pass started three lots again).
     """
     parallel = max(1, min(int(parallel), MAX_PARALLEL))
     queue = []
@@ -261,7 +263,7 @@ def run_lots(zones, tours=10, parallel=MAX_PARALLEL, model="opus", judge="sonnet
         signal.signal(signal.SIGTERM, old)
     if stopping["now"]:
         say("CHASSE-ZONE : arrêté sur demande (SIGTERM) ; la prochaine commande reprend")
-        return 1
+        return STOPPED
     return stop or worst
 
 
@@ -287,7 +289,8 @@ def towns_of(zones):
 
 
 def coherence(zones):
-    """The incoherences between the lots of the zones (a year, or a zone).
+    """The incoherences between the lots of the zones (a year, or a zone): of territories only. Two lots that name two
+    persons for one territory contradict nothing (the dev, 2026-12-22: « une personne compte, mais elle renforce »).
 
     Returns:
         list[dict]: {check, lot, zone, lieu, note, termes, other}, one per town concerned.
@@ -300,23 +303,13 @@ def coherence(zones):
         if t["district"] and t["holder"] and not fold(t["district"]).startswith(fold(t["name"]) + " "):
             by_district[fold(t["district"])].append(t)
     for key, ts in by_district.items():
-        holders = collections.OrderedDict()
         tops = collections.OrderedDict()
         for t in ts:
-            holders.setdefault(t["holderQid"] or fold(t["holder"]), []).append(t)
             if t["top"]:
                 tops.setdefault(t["top"], []).append(t)
         lots = {(t["zone"].zone, t["lot"]) for t in ts}
         if len(lots) < 2:
             continue
-        if len(holders) > 1:
-            names = sorted({t["holder"] for t in ts})
-            for t in ts:
-                others = sorted({"%s (lot %s)" % (o["holder"], o["lot"]) for o in ts if o["lot"] != t["lot"] and (o["holderQid"] or fold(o["holder"])) != (t["holderQid"] or fold(t["holder"]))})
-                if others:
-                    issues.append({"check": "titre_deux_detenteurs", "zone": t["zone"], "lot": t["lot"], "lieu": t["name"],
-                                   "note": "« %s » a deux détenteurs en %d selon les lots : %s ; ici %s" % (t["district"], t["zone"].year, ", ".join(others), t["holder"]),
-                                   "termes": [n for n in names if n != t["holder"]][:3]})
         if len(tops) > 1:
             for t in ts:
                 others = sorted({"%s (lot %s)" % (o["top"], o["lot"]) for o in ts if o["lot"] != t["lot"] and o["top"] and o["top"] != t["top"]})
@@ -356,7 +349,7 @@ def releve_issues(zones, towns):
         if not t["district"]:
             continue
         inforce = releve.en_vigueur(rels[year], t["district"], year)
-        readings = sorted({p["suzerain"] or "souverain" for p in inforce})
+        readings = sorted({p.get("suzerain") or "souverain" for p in inforce})
         if len(readings) < 2:
             continue
         issues.append({"check": "territoire_deux_lectures", "zone": t["zone"], "lot": t["lot"], "lieu": t["name"],
@@ -398,8 +391,7 @@ def write_control(zones, issues, out_zone):
          "Zones : %s. Lots avec un rapport : %d." % (", ".join(z.zone for z in zones), sum(1 for z in zones for n in z.lots() if z.report(n))), ""]
     if not issues:
         L.append("Aucune incohérence entre les lots.")
-    for check, label in (("titre_deux_detenteurs", "Un même titre avec deux détenteurs"),
-                         ("district_deux_souverains", "Un même district sous deux souverains"),
+    for check, label in (("district_deux_souverains", "Un même district sous deux souverains"),
                          ("pouvoir_inconnu_des_voisins", "Une ville rattachée à un pouvoir qu'aucun lot voisin ne connaît"),
                          ("territoire_deux_lectures", "Un territoire de la liste des territoires déjà recherchés pour l'année lu de deux façons")):
         its = [i for i in issues if i["check"] == check]
@@ -525,7 +517,7 @@ def main(argv):
         for p in range(int(opts["--passes"])):
             code = run_lots(zones, tours=int(opts["--tours"]), parallel=int(opts["--paralleles"]), model=opts["--modele"],
                             judge=opts["--juge"], archive=archive, only=only, limit=opts["--max"], external_only=p > 0)
-            if code in (2, 3):
+            if code in (2, 3, STOPPED):
                 break
             issues = coherence(zones)
             added = write_questions(issues)
@@ -537,7 +529,7 @@ def main(argv):
         write_cost(zones, out_zone)
         say("CHASSE-ZONE %s %s : %s ; le coût mesuré est dans %s" % (year, zone or "toutes zones", status(zones).replace("\n", " | "),
                                                                     os.path.join(out_zone.own, "cout.md")))
-        if code in (2, 3):
+        if code in (2, 3, STOPPED):
             return code
         return 0 if (code == 0 and not issues) else 1
     finally:

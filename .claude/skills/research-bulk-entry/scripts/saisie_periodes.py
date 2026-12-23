@@ -11,7 +11,8 @@ What enters, and in which order:
   2. each town of the reports whose sheet exists at the year: `underAuthorityOf` its chain's first territory, and
      `holderPerson` when the base knows the person — a bonus, never needed.
 A territory is the base's when its QID or its one name finds it; a territory the base lacks is created when its kind
-reads from its name (« comté de … » → county), else listed for the historian, never guessed. A person the base lacks is
+reads from its name (« comté de … » → county), with its English name (nom_anglais.py: required, never left empty),
+else listed for the historian, never guessed. A person the base lacks is
 left out (the bonus), said. **Nothing is matched by the scripts against the base's periods for entry**: `cms:batch`
 looks for a period by its territory, answersTo, suzerain, nature and start before creating it (`batchMatch.ts`), so a
 file run again creates nothing twice. The base's periods are read only to say, for the historian, what is confirmed,
@@ -38,6 +39,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import releve  # noqa: E402
 from chasse_noms import fold  # noqa: E402
+from nom_anglais import EnglishNames  # noqa: E402
 
 # The kinds of a work that make a line of source (an encyclopaedia never does).
 WORKS = ("primary", "scholarly", "historian-atlas")
@@ -73,10 +75,12 @@ class Base(object):
 
     Args:
         db (sqlite3.Connection): the base, opened read-only by the caller.
+        fetch (callable | None): a URL → its JSON, to read Wikidata's English names; None reads the base alone.
     """
 
-    def __init__(self, db):
+    def __init__(self, db, fetch=None):
         self.db = db
+        self.english = EnglishNames(db, fetch)
 
     def territory(self, name, qid=None):
         """The base's territory of this QID, else of this one name.
@@ -135,6 +139,7 @@ class Entry(object):
     def __init__(self, base, rel, year):
         self.base, self.rel, self.year = base, rel, int(year)
         self.ops, self.records, self.unknown_territories = [], [], []
+        self.no_english, self.english_to_check = [], []
         self._ids, self._sources, self._refs = {}, {}, set()
 
     def territory_id(self, name):
@@ -143,16 +148,23 @@ class Entry(object):
         Returns:
             int | dict | None: an id, {"$ref": …}, or None (listed in unknown_territories).
         """
-        key = fold(name)
+        key = releve.cle(self.rel, name)
         if key in self._ids:
             return self._ids[key]
         entry = self.rel["territoires"].get(key) or {}
+        if key != fold(name):
+            name = entry["name"]  # joined into another by the historian: that one is entered, never the duplicate
         found = self.base.territory(name, entry.get("qid"))
         if found is None:
             kind = kind_of(name)
-            if kind:
+            english, check = self.base.english.of(name.strip(), entry.get("qid")) if kind else (None, None)
+            if kind and not english:
+                self.no_english.append(name)  # never created without its English name (the dev's rule, 2026-11-22)
+            elif kind:
+                if check:
+                    self.english_to_check.append("%s → %s (%s)" % (name.strip(), english, check))
                 ref = self._ref("t-" + _slug(name))
-                data = {"name": name.strip(), "kind": kind}
+                data = {"name": name.strip(), "kind": kind, "otherNames": [{"language": "en", "form": english}]}
                 if entry.get("qid"):
                     data["wikidata"] = entry["qid"]
                 exists = entry.get("exists") or {}
@@ -384,5 +396,9 @@ def markdown(entry, year):
             md.append("- %s : %s%s" % (x["town"], x["action"], " — %s" % "; ".join(x["remarks"]) if x["remarks"] else ""))
     if entry.unknown_territories:
         md += ["", "Territoires à créer à la main (leur nature ne se lit pas dans leur nom) : %s." % ", ".join(sorted(set(entry.unknown_territories)))]
+    if entry.no_english:
+        md += ["", "Territoires non créés, faute de nom anglais (obligatoire) : %s." % ", ".join(sorted(set(entry.no_english)))]
+    if entry.english_to_check:
+        md += ["", "Noms anglais à vérifier :"] + ["- %s" % x for x in sorted(set(entry.english_to_check))]
     md.append("")
     return md

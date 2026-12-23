@@ -161,6 +161,23 @@ def periode(answers_to, nature, start, end=None, suzerain=None, persons=None, wi
             "witnesses": list(witnesses or []), "lot": lot, "zone": zone, "natureNotSaid": not nature_said}
 
 
+def cle(rel, name):
+    """The key a territory is kept under: its own name's, or that of the territory it was joined into. The historian
+    joins the names of one territory (« reunis », 2026-12-22): a joined name must find it, or the duplicate comes back.
+
+    Args:
+        rel (dict): the list of the territories already researched for the year.
+        name (str | None): the territory's name as read.
+
+    Returns:
+        str: the key in rel["territoires"]; the folded name when no territory has it yet.
+    """
+    k = fold(name or "")
+    if k in rel["territoires"]:
+        return k
+    return next((key for key, t in rel["territoires"].items() if k and k in {fold(n) for n in t.get("reunis") or []}), k)
+
+
 def _same(a, b):
     return (a["answersTo"], fold(a.get("suzerain") or ""), a["nature"], a.get("start"), a.get("readAt") if a.get("start") is None else None) == \
            (b["answersTo"], fold(b.get("suzerain") or ""), b["nature"], b.get("start"), b.get("readAt") if b.get("start") is None else None)
@@ -184,7 +201,7 @@ def ajoute(rel, name, p, qid=None):
         bool: True when the period is new, False when it joined one already there (an end entered differently is kept
         in its « otherEnds »).
     """
-    t = rel["territoires"].setdefault(fold(name), {"name": name.strip(), "qid": qid, "periods": []})
+    t = rel["territoires"].setdefault(cle(rel, name), {"name": name.strip(), "qid": qid, "periods": []})
     if qid and not t.get("qid"):
         t["qid"] = qid
     if p.get("start") is not None:
@@ -233,7 +250,7 @@ def existe(rel, name, start, end, qid=None):
     Returns:
         bool: True when they were noted, False when the territory already had them.
     """
-    t = rel["territoires"].setdefault(fold(name), {"name": name.strip(), "qid": qid, "periods": []})
+    t = rel["territoires"].setdefault(cle(rel, name), {"name": name.strip(), "qid": qid, "periods": []})
     if qid and not t.get("qid"):
         t["qid"] = qid
     if t.get("exists"):
@@ -268,7 +285,7 @@ def en_vigueur(rel, name, year):
     Returns:
         list[dict]: the periods — two or more when the readings divide, none in a gap or for a territory not established.
     """
-    t = rel["territoires"].get(fold(name or ""))
+    t = rel["territoires"].get(cle(rel, name))
     if not t:
         return []
     followed = _of_nature(t["periods"], FOLLOWED, year)
@@ -305,6 +322,9 @@ def chemins(rel, name, year):
     out = []
 
     def climb(cur, names, periods):
+        key = cle(rel, cur)
+        if key != fold(cur):
+            cur = rel["territoires"][key]["name"]  # a joined name: the chain says the one the list keeps
         if len(names) > MAX_DEPTH or fold(cur) in {fold(n) for n in names}:
             out.append({"territories": names + [cur], "periods": periods, "end": "loop"})
             return

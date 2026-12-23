@@ -41,6 +41,8 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_dropped  # noqa: E402
 import influence  # noqa: E402
+import nom_anglais  # noqa: E402
+import premiere_passe  # noqa: E402
 import saisie_periodes  # noqa: E402
 
 ROOT = ARCHIVE
@@ -125,7 +127,9 @@ class Zone:
 
     # --- reading ---
     def wikidata(self, q):
-        """English, French and German labels of an item, and its last country (cached in the zone's cache)."""
+        """An item's names — its English and French labels, the titles of its English and French Wikipedia pages without
+        their qualifier (« Vienne, Isère »), its label for every language (« mul ») —, its last country and its
+        coordinates (cached in the zone's cache)."""
         if not q or not re.match(r'^Q\d+$', q):
             return {}
         if q in self.wd:
@@ -133,7 +137,7 @@ class Zone:
         e = None
         for attempt in range(4):
             try:
-                u = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|claims&ids=' + q
+                u = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels|claims|sitelinks&sitefilter=enwiki|frwiki&ids=' + q
                 e = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60))['entities'][q]
                 break
             except Exception:  # a network failure is retried, then the record is made from the report's words alone
@@ -143,10 +147,10 @@ class Zone:
             return {}
         p17 = [c['mainsnak'].get('datavalue', {}).get('value', {}).get('id') for c in e.get('claims', {}).get('P17', [])]
         labels = e.get('labels', {})
-        r = {k: labels.get(k, {}).get('value') for k in ('en', 'fr', 'de')}
-        # a place labelled only in its own language (Charleroi, 06/12: nl and wa): the first of the others
-        r['any'] = next((labels[k]['value'] for k in ('nl', 'it', 'es', 'pt', 'pl', 'cs', 'hu', 'ca', 'mul') if k in labels), None) \
-            or next((v['value'] for v in labels.values()), None)
+        r = {k: labels.get(k, {}).get('value') for k in ('en', 'fr', 'mul')}
+        for wiki in ('enwiki', 'frwiki'):
+            title = e.get('sitelinks', {}).get(wiki, {}).get('title')
+            r[wiki] = re.split(r', | \(', title)[0] if title else None
         r['country'] = p17[-1] if p17 else None
         p625 = [c['mainsnak'].get('datavalue', {}).get('value') for c in e.get('claims', {}).get('P625', [])]
         if p625 and p625[0]:
@@ -279,7 +283,8 @@ class Zone:
         return saisie_periodes.Base(self.db).person(name, qid)
 
     def territory(self, qid, name, kind):
-        """A territory, found by QID or name, else created."""
+        """A territory, found by QID or name, else created with its English name; None, said in the notes, when nothing
+        gives that name (required, never the French name in its place: nom_anglais.py)."""
         key = qid or name
         if key in self.terr:
             return self.terr[key]
@@ -288,11 +293,16 @@ class Zone:
         if row:
             self.terr[key] = row[0]
             return row[0]
-        w = self.wikidata(qid)
+        english, check = nom_anglais.EnglishNames(self.db, premiere_passe.fetch_json).of(name, qid)
+        if not english:
+            self.notes.append(('territoire non créé, faute de nom anglais (obligatoire)', name))
+            return None
+        if check:
+            self.notes.append((check, name, english))
         k = (kind or '').lower()
         kinds = ('empire', 'kingdom', 'sultanate', 'duchy', 'republic', 'principality', 'county', 'emirate', 'lordship',
                  'march', 'viscounty', 'city', 'abbey', 'office', 'episcopal_lordship', 'archiepiscopal_lordship')
-        data = {'name': name, 'kind': k if k in kinds else 'lordship', 'otherNames': [{'language': 'en', 'form': w.get('en') or name}]}
+        data = {'name': name, 'kind': k if k in kinds else 'lordship', 'otherNames': [{'language': 'en', 'form': english}]}
         if qid:
             data['wikidata'] = qid
         ref = 't-' + re.sub(r'\W+', '-', key.lower())
@@ -389,13 +399,15 @@ class Zone:
             place = row[0]
         else:
             w = self.wikidata(q)
-            if not (t.get('nameToday') or t.get('name') or w.get('fr') or w.get('de') or w.get('en')) and 'any' not in w:
-                self.wd.pop(q, None)   # cached before every language was read: read again
+            if 'enwiki' not in w:
+                self.wd.pop(q, None)   # cached before the English and French pages were read: read again
                 w = self.wikidata(q)
-            name = t.get('nameToday') or w.get('fr') or w.get('de') or t.get('name') or w.get('en') or w.get('any')
-            if not name:
-                return self.errors.append((q, None, 'aucun nom (ni rapport ni Wikidata)'))
-            data = {'name': name, 'otherNames': [{'language': 'en', 'form': w.get('en') or name}],
+            # Both names are obtained, never one put in the other's place (the dev, 2026-12-22)
+            name = t.get('nameToday') or w.get('fr') or w.get('frwiki') or t.get('name') or w.get('mul')
+            english = w.get('en') or w.get('enwiki') or w.get('mul')
+            if not name or not english:
+                return self.errors.append((q, name, 'ville non créée : aucun nom %s trouvé' % ('français' if not name else 'anglais')))
+            data = {'name': name, 'otherNames': [{'language': 'en', 'form': english}],
                     'location': [lonlat[0], lonlat[1]], 'wikidata': q}
             self.ops.append({'op': 'create', 'collection': 'places', 'ref': 'place-' + q, 'match': {'wikidata': {'equals': q}}, 'data': data})
             place = {'$ref': 'place-' + q}

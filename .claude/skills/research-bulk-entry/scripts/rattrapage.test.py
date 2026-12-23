@@ -18,6 +18,8 @@ import rattrapage as R  # noqa: E402
 
 SCHEMA = """
 create table territories (id integer primary key, name text, wikidata text, deleted_at text);
+create table territories_other_names (_parent_id int, language text, form text);
+create table places_other_names (_parent_id int, language text, form text);
 create table people (id integer primary key, name text, wikidata text, deleted_at text);
 create table places (id integer primary key, name text, wikidata text, location text, deleted_at text);
 create table sources (id integer primary key, title text, url text, deleted_at text);

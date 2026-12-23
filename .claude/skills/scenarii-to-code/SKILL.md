@@ -163,6 +163,7 @@ here is added in the commit that writes it. `s00` and `s99` hold no Gherkin (the
 | `s21-panels-moved-and-docked` | panels moved, resized, magnetised to the right column | 5 (CARTO-342) |
 | `s22-copy-paste` | copy and paste between maps | 5 (CARTO-345) |
 | `s23-sign-in` | the Cartographer behind the CMS's account: the sign-in, the greyed chrome, the session expired | 5 (CARTO-535) |
+| `s27-synchronize-polity` | a polity and its CMS territory, side by side, the value kept picked field by field | CARTO-794 |
 | `s24-start-screen` | the start screen: no map by default, « Nouvelle carte… », the last maps, « Fermer la carte », no address | 5 (CARTO-536) |
 
 **The atlas** — `files/plans/atlas/scenarii/`, written 2026-11-01 (ATLAS-324) **from the code**, then checked
