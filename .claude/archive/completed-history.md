@@ -2,6 +2,18 @@
 
 Sessions moved out of `completed.md` so the auto-loaded context stays under its size limit. Newest first.
 
+### 2026-12-23 (11 h 36 → 14 h 55) — europe-map-d2, codeur : 1500 refaite, la Hongrie et l'Italie, l'épique des cartes ordonnée
+
+Dans la plage 9 h 19 → 14 h 44 du journal ; le dev présent. Rien de commité.
+
+- **CARTO-790** : 1500 refaite pour la fin de l'année 1500 (444 territoires). Hongrie d'après Csánki, 1490 ; Italie d'après la carte de 1499 que le dev a
+  donnée ; Milan et Gênes hachurées. Un contrôle de la forme des pays existe (`formes.py`) ; il a trouvé une vingtaine de fautes.
+- **CARTO-789** : les couleurs de 1300, 1400 et 1500 désaturées et accordées.
+- **La skill des cartes** réécrite en liste à cocher ; **CARTO-794** créé (la synchronisation vers le CMS) ; l'épique passée « En cours ».
+- **`core`** : la règle d'un lien proposé, écrite et testée, non commitée.
+- **Mes fautes** : être parti sur le CMS alors que le travail était les cartes ; avoir lu Wikipédia par mots clés au lieu de suivre son plan ; avoir
+  refait la carte sept fois par petits morceaux ; avoir recopié ses paroles au lieu d'en tirer des règles ; avoir laissé l'épique dans le Backlog.
+
 ### 2026-12-23 (2 h 38 → 11 h 40) — europe-map-d2, codeur : la carte de 1300, les couleurs grisées, la Savoie rendue
 
 Deux plages du journal : la fin de 9 h 28 → 3 h 59, puis 9 h 19 → 11 h 40 ; le dev présent au début et le matin. Rien de commité.

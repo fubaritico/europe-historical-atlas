@@ -1,5 +1,41 @@
 <!-- moved from next.md on 2026-12-18 (end-session, coder) — the resume point of 17/12 at 23 h 10, verbatim -->
 
+## Mis de côté le 24/12 — verbatim de next.md
+
+**▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
+`/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
+sources nouvelles sont dans `sources-private/` (les deux PDF de Michel Huard et ce qui en est tiré, la mosaïque de
+Cassini dans `sources/`). Les vues gardées : `renders/v11/`. **Reste** : les routes hors les murs du plan de Huard, pas
+encore dessinées au sol (celles qu'on voit sont les anciennes, inventées) ; le relief à × 2,5 dans les rendus
+(`--relief=2.5`), le défaut de la scène restant 1. Les scripts de lecture des plans sont dans
+`common/tools/plans-huard/` et `common/tools/cassini/` (copiés du scratchpad le 21/12).
+
+**▶ Hors de ces deux chantiers** : le contrôle GPL de la CI est retiré (`6307a83a`, sa décision). ATLAS-759 : la coupe du
+relief par la chaîne et la mesure 1100 → 1400 → 1100 restent. Les problèmes connus ouverts de la PR 7 (images de tuiles
+non fermées sur deux chemins) sont dans `known-issues/atlas.md`.
+
+**Le programme d'apprentissage du dev** : REPO-750, `files/apprentissage/LISEZ-MOI.md`.
+
+**L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
+plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
+
+**L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
+d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
+preview:site` sert le site assemblé comme en ligne (port 8888). **En ligne, l'erreur React #418** vient des balises
+`og:image` que Netlify injecte — au dev de trouver le réglage. **Netlify** : « Pretty URLs » doit rester activé. Après
+ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design system, une capture de 1100 sans curseur),
+puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrainte (sa décision, 09/12). **Sur `main` partagé**, mon
+travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
+
+**Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
+
+**Décidé par lui, à garder en tête** : l'importance qui ordonne la carte est **politique**, et au Moyen Âge le religieux en est
+(_« le religieux et la politique, c'est la même chose »_) ; le Saint-Empire **n'a pas de capitale** ; le zoom est **un défilement à
+crans** (_« des scroll top »_), plus rien de progressif sauf le rayon des noms ; **le nom du pays prime** sur un point sans nom.
+
+**Pour faire ou régler une icône** : la skill `/make-event-icon` (une image plate se dessine dans un cadre 44 × 44). **Jamais de backtick, de `$(` ni de `$` dans un `perl -e` ou un `sed`
+entre guillemets doubles** : le 27/10, ça a lancé le seed sur sa base — éditer par l'éditeur.
+
 ## Déplacé de next.md le 23/12/2026 à 18 h (le bloc du codeur), verbatim
 
 **▶ LE CODEUR, 23/12 à 14 h 55 — ON S'ORGANISE D'ABORD.** Le dev donne le cadre à la reprise ; je ne lance rien avant. Le ticket principal

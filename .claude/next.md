@@ -8,24 +8,49 @@
 
 **▶ L'HISTORIEN (europe-map-ad), 23/12 à 2 h 20** — la France 1400 recherchée par territoires et corrigée, rien de saisi ; le dev veut des cartes, pas de listes à lire ; son point de reprise est `next-historian.md`, section du 23/12.
 
-**▶ LE CODEUR, 23/12 au soir — TOUT EST COMMITÉ SUR `main`, PAS POUSSÉ ; LE DEV N'A RIEN ESSAYÉ.** Il est en remote et veut avancer sur
-d'autres sujets ; on itérera sur la boîte après son essai.
+**▶ LE CODEUR, LA PROCHAINE SESSION : LA CHASSE AUX CARTES, DE 1200 À L'EMPIRE ROMAIN (CARTO-800). Seul, sans rien lui demander.**
 
-### 1. La synchronisation (CARTO-794, CMS-796, CMS-797)
+### 0. La chasse aux cartes — son ordre du 24/12
 
-- **Fait et relu en deux tours** : la boîte « Synchronize polity », la couleur d'un territoire, les fiches au nom proche contre les doublons
-  (`core/data/similarTerritories.ts`), la règle du suzerain (CMS-797). Le scénario : `s27-synchronize-polity.md`.
-- **Reste, à lui** : l'essai. Relancer `pnpm dev:cartographer` avant, le CMS allumé. Clic droit sur une entité, « Synchroniser avec le CMS… » :
-  (1) une entité non reliée montre les fiches au nom proche ; (2) « Suzerain » coché côté carte est le même des deux côtés à la réouverture.
-  Les tickets restent « En cours » jusque-là.
-- **Mon choix, à lui confirmer** : « Edit polity » relit le CMS à l'ouverture ; s'il ne répond pas, une ligne le dit, sans alerte. Et les choix
-  d'avant : les titres « Carte » et « CMS » ; la valeur identique affichée tout de suite.
-- **À voir dans le navigateur** : après « Relier », où va le clavier.
-- **Reste dans le ticket** : la liste pour toute une carte (« Check this year ») ; les 76 noms en double, triés avec l'historien et montrés au dev.
-- **Ses règles** : on relie par identifiant (Wikidata, sinon le numéro du CMS), jamais par le nom ; le nom propose, l'auteur relie. **Une seule
-  interdiction** : une case cochée désactive celle d'en face. Le suzerain de la carte remplace celui d'un livre : la lecture s'arrête l'année
-  d'avant, ou va entière à la corbeille si elle commence la même année.
-- **Où c'est** : `core/data/politySync*.ts` ; `cms/src/sync/` ; dans le Cartographe, `cmsTerritorySync.ts`, `cmsSync.ts`, `SyncPolityDialog/`.
+- **Une seule chose à faire** : rassembler le plus de cartes possible, de l'Europe entière et de chaque pays, pour 1200, 1100, 1000, puis en
+  remontant siècle par siècle jusqu'à l'Empire romain (100). Pas de dessin, pas de question.
+- **Pourquoi beaucoup** : pour confirmer ou opposer les cartes entre elles, comme en 1400 et 1500. Le but par siècle et par région : au moins
+  deux cartes d'auteurs différents, une générale et une qui montre les divisions du pays.
+- **Commencer par** `cartes/cartotheque/couverture.md` et le registre (1 967 lignes le 24/12) : ne pas retélécharger ce qui y est (md5).
+- **Les cartes qui montrent chaque année, le 24/12** (en gras, les vrais trous) :
+
+| année | en tout | à calquer | Europe | où il manque des cartes |
+| --- | --- | --- | --- | --- |
+| 1200 | 288 | 111 | 68 | **Rus' 5**, Maghreb 3, Moyen-Orient 4 |
+| 1100 | 245 | 96 | 50 | **Rus' 6**, Scandinavie 8, Empire de l'est 8, Maghreb 5 |
+| 1000 | 250 | 118 | 58 | **Levant 0**, Scandinavie 6, Empire de l'est 8, Maghreb 3 |
+| 900 | 192 | 69 | 44 | **Levant 0**, Hongrie-Pologne 5, France 6, Empire de l'est 6, Scandinavie 7 |
+| 800 | 173 | 72 | 52 | **Levant 0**, **Hongrie-Pologne 2**, **France 3**, Scandinavie 4, Rus' 4 |
+| 700, 600, 500 | 142, 141, 116 | 53, 67, 65 | 36, 44, 40 | **Germanie, Scandinavie, Hongrie-Pologne, Levant : 0** ; Rus' 3-4 |
+| 400 à 100 | 84, 70, 78, 79 | 56, 58, 58, 63 | 20 à 33 | **Germanie, Scandinavie, Hongrie-Pologne : 0 ou 1** ; Gaule 2, Ibérie 1-2, Rus' 0-3, Balkans 1-4 |
+
+- **Avant 800, chercher sous les noms de l'époque** : Germania Magna, Gallia, Hispania, Dacia, Pannonia, Sarmatia, Scythia, les provinces et les
+  diocèses romains, les peuples germaniques, slaves, baltes et finnois, les Avars, les Khazars.
+- **Où chercher** : Google Images pays par pays et siècle par siècle, dans la langue du pays aussi ; Commons par catégories ; les pages Wikipédia
+  de la période ; Emerson Kent, David Rumsey, les atlas anciens numérisés (archive.org, Polona, Gallica). La liste complète :
+  `/cartographer-draw-year-from-maps`, `references/details.md`, « Where to find maps ».
+- **Comment ranger** : `/research-archive-map-sources`, une carte à la fois ou un atlas entier, la fiche et la licence à chaque fois ; prévenir
+  l'historien (europe-map-ad) avant d'écrire dans le CMS, ses chasses tournent sur le même disque.
+- **À la fin** : un compte rendu court, siècle par siècle, ce qui est ajouté et ce qui n'existe pas ; `couverture.md` refaite.
+
+### 1. Ce qui l'attend, lui, sans urgence
+
+- **La clé Netlify** : refusée le 24/12 (créée le 24/09, sans doute expirée). Le site tient, plus aucune mise en ligne ne passe. Il en crée une
+  autre, `! gh secret set NETLIFY_AUTH_TOKEN`, puis je relance la mise en ligne (`gh run rerun 51482232941 --failed`).
+- **Les six fusions de fiches en double** : il doit répondre à l'historien dans la session europe-map-ad ; son accord par moi ne suffit pas. La
+  liste : `workspaces/enter-in-cms/doublons-territoires-2026-12-24.md`.
+- **L'essai** de la boîte et du menu, après avoir relancé `pnpm dev:cartographer`, le CMS allumé : (1) clic droit sur une entité non reliée,
+  « Synchroniser avec le CMS… » : les fiches au nom proche ; (2) « Suzerain » coché côté carte, le même des deux côtés à la réouverture ;
+  (3) le panneau replié, « Propriétés… » du menu s'affiche. CARTO-794, 795, CMS-796 et 797 restent « En cours » jusque-là.
+- **À confirmer** : « Edit polity » relit le CMS à l'ouverture ; « Importer des pays… » quitte Fichier pour le menu.
+- **REPO-799** reste « En cours » jusqu'à ce qu'iberie-02 et iberie-07 aillent au bout (l'historien le dira).
+- **Ses règles de la synchronisation** : on relie par identifiant, jamais par le nom ; une seule interdiction, la case d'en face ; le suzerain de
+  la carte remplace celui d'un livre, dont la lecture s'arrête l'année d'avant ou va entière à la corbeille. Le scénario : `s27`.
 
 ### 2. L'ordre du travail sur les cartes (CARTO-790)
 
@@ -33,13 +58,14 @@ d'autres sujets ; on itérera sur la boîte après son essai.
 | --- | --- | --- | --- |
 | 1 | La synchronisation carte et CMS | CARTO-794 | commitée, à essayer |
 | 2 | Le troisième menu, pour les entités politiques | CARTO-795 | commité (`e07506e4`), à essayer ; ses choix à confirmer sont sur le ticket |
-| 3 | 1300, 1400 et 1500 reliées au CMS : 379/467 (24/12), 293/451, 185/454 | CARTO-790 | 1300 : 22 à trancher par lui, 66 sans fiche ; puis 1400 et 1500 de la même façon |
+| 3 | 1300, 1400 et 1500 reliées au CMS : 382/467 (24/12), 293/451, 185/454 | CARTO-790 | 1300 : 19 à trancher par lui, 66 sans fiche ; puis 1400 et 1500 de la même façon |
 | 4 | Dessiner les divisions de chaque pays | CARTO-793 | en cours ; Hongrie et Italie de 1500 faites |
-| 5 | Remplacer les anciennes cartes, puis dessiner 1200, 1100, 1000 | CARTO-790 | pas fait |
+| 5 | Rassembler les cartes, de 1200 à l'Empire romain | CARTO-800 | **la prochaine session** (§ 0) |
+| 6 | Remplacer les anciennes cartes, puis dessiner 1200, 1100, 1000 | CARTO-790 | pas fait |
 
 ### 3. Ce qu'il doit trancher
 
-- **1300, les 22 entités à trancher** : la page `1300-a-relier.html`, avec le tri et les cartes d'avant, dans
+- **1300, les 19 entités à trancher** : la page `1300-a-relier.html`, avec le tri et les cartes d'avant, dans
   `workspaces/draw-from-plate/1300/relier-au-cms-2026-12-24/`. La méthode : le script propose (`similarTerritories`), je relis une par une, jamais
   un lien écrit sur le nom seul. Les fiches en double du CMS sont chez l'historien.
 - Le moment de l'échange des cartes ; ma proposition : quand la nouvelle est fonctionnelle.
@@ -62,40 +88,15 @@ d'autres sujets ; on itérera sur la boîte après son essai.
 
 - **REPO-788** : reporter dans `saisie_periodes.py`, avec leurs tests, les corrections de l'historien (la version la plus complète :
   `workspaces/find-sources/1400/t-iles-britanniques/resultats/correction/saisie_zone.py`). Pas pendant une chasse : l'Ibérie tourne. Chercher aussi
-  pourquoi `chasse_zone.py` est mort sans message le 23/12 à 10 h 28 et 11 h 02.
-  Commités le 23/12 sur son ordre, pas relus par `/review`.
+  pourquoi `chasse_zone.py` est mort sans message le 23/12 à 10 h 28 et 11 h 02. Commités, pas relus.
 - **REPO-786**, le contrôle des skills : le tableau le dit « Fait » ; les étapes 4 et 5 du plan (`files/plans/skills-quality/system.md`) ne le sont pas.
 - **Wikidata** : les lectures n'ont ni pause ni nouvel essai ; le remède attend sa réponse.
 - **Dependabot** : 91 alertes, PR #35 (pillow 13), avec `/repo-version-manager`.
 - **À régler** : EHA-765 et CARTO-769 « En cours » alors que leurs PR sont fusionnées ; l'arbre `coder-2` à retirer ; les cartes qu'il a déposées dans
   `cartotheque/1400/` (italie, hongrie, HRE, pologne, danemeark) à ranger avec lui.
 
-**▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
-`/illustration-3d` (une carte d'abord, la topographie, les rues, murailles et monuments, les maisons à la fin). Les
-sources nouvelles sont dans `sources-private/` (les deux PDF de Michel Huard et ce qui en est tiré, la mosaïque de
-Cassini dans `sources/`). Les vues gardées : `renders/v11/`. **Reste** : les routes hors les murs du plan de Huard, pas
-encore dessinées au sol (celles qu'on voit sont les anciennes, inventées) ; le relief à × 2,5 dans les rendus
-(`--relief=2.5`), le défaut de la scène restant 1. Les scripts de lecture des plans sont dans
-`common/tools/plans-huard/` et `common/tools/cassini/` (copiés du scratchpad le 21/12).
-
-**▶ Hors de ces deux chantiers** : le contrôle GPL de la CI est retiré (`6307a83a`, sa décision). ATLAS-759 : la coupe du
-relief par la chaîne et la mesure 1100 → 1400 → 1100 restent. Les problèmes connus ouverts de la PR 7 (images de tuiles
-non fermées sur deux chemins) sont dans `known-issues/atlas.md`.
-
-**Le programme d'apprentissage du dev** : REPO-750, `files/apprentissage/LISEZ-MOI.md`.
-
-**L'historien** a son propre point de reprise, `.claude/next-historian.md` (les cartes, les sources, les scans) : lu en
-plus de celui-ci quand une session prend le rôle de l'historien (sa décision, 10/11).
-
-**L'interstitiel est en ligne** (ATLAS-523, `cbe55a58`) ; ATLAS-523 reste « En cours » pour son second critère, l'écran
-d'erreur, qui est ATLAS-394 (avec A11Y-002 : le Λ et les images tournent encore après un échec bloquant). `pnpm
-preview:site` sert le site assemblé comme en ligne (port 8888). **En ligne, l'erreur React #418** vient des balises
-`og:image` que Netlify injecte — au dev de trouver le réglage. **Netlify** : « Pretty URLs » doit rester activé. Après
-ATLAS-626 : les deux points d'ATLAS-616 restants (`buttonClassName` du design system, une capture de 1100 sans curseur),
-puis ATLAS-617. **Le CMS** : n'importe qui l'arrête et le relance, sans contrainte (sa décision, 09/12). **Sur `main` partagé**, mon
-travail non commité passe dans le crochet de l'historien : l'arbre reste vert à chaque étape.
-
-**Sa mémoire de fichiers** : effacée par lui le 17/12, ses mots seuls, à ne plus toucher.
+**▶ En sommeil, dans `archive/next-history.md`, « Mis de côté le 24/12 »** : Paris 1200 en 3D (passe 11) · ATLAS-759 · le programme REPO-750 ·
+l'interstitiel et l'écran d'erreur (ATLAS-523, ATLAS-394) · l'erreur React #418 en ligne · ses décisions sur l'importance, le zoom et les icônes.
 
 ## ▶ Depuis le 24/11 — les rôles et l'autonomie
 
@@ -132,13 +133,6 @@ Cartographe (port 5199, une copie de la carte), **à l'endroit exact où il me m
 
 **À lui, en attente** : son icône `error.svg` à la place de la mienne ; plus tard : CARTO-365 ; **à arbitrer** : le suzerain du royaume d'Arles
 et les lectures divergentes de l'historien (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/questions.md`).
-
-**Décidé par lui, à garder en tête** : l'importance qui ordonne la carte est **politique**, et au Moyen Âge le religieux en est
-(_« le religieux et la politique, c'est la même chose »_) ; le Saint-Empire **n'a pas de capitale** ; le zoom est **un défilement à
-crans** (_« des scroll top »_), plus rien de progressif sauf le rayon des noms ; **le nom du pays prime** sur un point sans nom.
-
-**Pour faire ou régler une icône** : la skill `/make-event-icon` (une image plate se dessine dans un cadre 44 × 44). **Jamais de backtick, de `$(` ni de `$` dans un `perl -e` ou un `sed`
-entre guillemets doubles** : le 27/10, ça a lancé le seed sur sa base — éditer par l'éditeur.
 
 **Trois règles du CMS, toujours** :
 
