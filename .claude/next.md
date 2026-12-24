@@ -33,12 +33,15 @@ d'autres sujets ; on itérera sur la boîte après son essai.
 | --- | --- | --- | --- |
 | 1 | La synchronisation carte et CMS | CARTO-794 | commitée, à essayer |
 | 2 | Le troisième menu, pour les entités politiques | CARTO-795 | commité (`e07506e4`), à essayer ; ses choix à confirmer sont sur le ticket |
-| 3 | 1300, 1400 et 1500 fonctionnelles : 264/465, 258/445, 162/444 reliées | CARTO-790 | à faire avec la boîte |
+| 3 | 1300, 1400 et 1500 reliées au CMS : 379/467 (24/12), 293/451, 185/454 | CARTO-790 | 1300 : 22 à trancher par lui, 66 sans fiche ; puis 1400 et 1500 de la même façon |
 | 4 | Dessiner les divisions de chaque pays | CARTO-793 | en cours ; Hongrie et Italie de 1500 faites |
 | 5 | Remplacer les anciennes cartes, puis dessiner 1200, 1100, 1000 | CARTO-790 | pas fait |
 
 ### 3. Ce qu'il doit trancher
 
+- **1300, les 22 entités à trancher** : la page `1300-a-relier.html`, avec le tri et les cartes d'avant, dans
+  `workspaces/draw-from-plate/1300/relier-au-cms-2026-12-24/`. La méthode : le script propose (`similarTerritories`), je relis une par une, jamais
+  un lien écrit sur le nom seul. Les fiches en double du CMS sont chez l'historien.
 - Le moment de l'échange des cartes ; ma proposition : quand la nouvelle est fonctionnelle.
 - Florence, Sienne et Lucques ont la même couleur en 1500, parce que 1200 la leur donne.
 - `packages/cartographer/src/ui/icons/checked.svg` est à lui, ajouté le 23/12 : lui demander si c'est la coche de la boîte ; elle n'est pas utilisée.
