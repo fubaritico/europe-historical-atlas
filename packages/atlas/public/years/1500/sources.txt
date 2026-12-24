@@ -1,0 +1,97 @@
+SOURCES ET LICENCES DE LA CARTE 1500
+Écrit le 23/12/2026. Remplace la carte du 23/12 à 0 h 17, refusée : elle reprenait des tracés de 1400.
+
+AUCUN TRACÉ DE 1400. AUCUNE FRONTIÈRE DE GISCO NI DE CLIOPATRIA.
+LICENCE DE L'ENSEMBLE : CC BY-SA 4.0, imposée par les cartes 1, 8, 9 et 10.
+Dossier des cartes : /Volumes/Acer/atlas-historien/cartes/cartotheque/
+
+=== A. LES CARTES CALQUÉES ===
+
+1. Europe Bul Map 1500 — Lotroo, Wikimedia Commons, CC BY-SA 4.0 — date : 1500
+   https://commons.wikimedia.org/wiki/File:Europe_Bul_Map_1500.png
+   Fichier : 1500/europe/europe-1500-lotroo.png — Base : À SAISIR
+   A servi à : le cadre — France, Angleterre, Écosse, Danemark, sud de la Norvège et de la Suède, Pologne, Lituanie, Prusse, Varmie, Livonie, Pskov, Moscou, Riazan, Hongrie, Croatie, Moldavie, Valachie, Balkans ottomans, bord du Saint-Empire
+   Calage : écart médian à la côte 4 km
+2. Iberian Peninsula at the end of the 15th century (Spanienende15.svg) — Wikimedia Commons, CC0
+   https://commons.wikimedia.org/wiki/File:Spanienende15.svg
+   Fichier : 1500/iberie/peninsule-iberique-fin-15e-siecle.png — Base : À SAISIR
+   A servi à : Castille, Aragon, Navarre, Portugal — calage : 1 km
+3. Iberische Halbinsel seit dem Anfang des XVI. Jahrhunderts — Spruner-Menke, 1880, pl. 19, domaine public
+   Fichier : 1600/iberie/spruner-menke-1880-k19.jpg
+   A servi à : corriger la carte 2 — Requena, Utiel et Villena en Castille, Orihuela en Aragon
+4a. Deutschland im Zeitraum der Reformation, 1492 bis 1618 — Spruner-Menke, 1880, pl. 43, domaine public
+   https://commons.wikimedia.org/wiki/File:Spruner-Menke_Handatlas_1880_Karte_43.jpg
+   Fichier : 1500/empire-ouest/spruner-menke-1880-k43.jpg — sa légende : les couleurs montrent l'état politique de l'Allemagne en 1492
+   A servi à : l'Allemagne, une centaine de territoires relevés un par un — calage : 1 km
+4b. Deutschland im XV. Jahrhundert — G. Droysen, 1886, domaine public
+   Fichier : 1500/empire-ouest/droysen-1886-p31.jpg — Base : n° 9096
+   A servi à : les Pays-Bas, la Bohême, la Silésie, la Bavière, l'Autriche et la Suisse. La planche mêle tout le XVe siècle
+5a. La France en 1477 (Map France 1477-fr.svg) — Wikimedia Commons, CC BY-SA 3.0
+   https://commons.wikimedia.org/wiki/File:Map_France_1477-fr.svg
+   Fichier : 1500/france/france-1477-fiefs.png — Base : À SAISIR
+   A servi à : les fiefs de France, la Provence, la Lorraine, Bar et Metz — calage : 4 km. Carte de 1477 : l'Anjou et la Bourgogne, rentrés au domaine depuis, sont mis au domaine
+5b. Livonia in 1534 — Wikimedia Commons, CC BY-SA 3.0
+   https://commons.wikimedia.org/wiki/File:Livonia_in_1534_(English).png
+   Fichier : 1600/empire-est/livonie-1534-eveches.png — Base : À SAISIR
+   A servi à : l'archevêché de Riga et les évêchés de Dorpat, d'Ösel-Wiek et de Courlande
+5c. England and France, 1455-1494 — W. R. Shepherd, 1926, domaine public
+   Fichier : 1500/france/shepherd-1926-england-france-1455-1494.jpg
+   A servi à : la limite entre Bourbon et Auvergne, le Marsan, le Comminges — calage : 6 km
+6. Map of Italy (1494) — Flanker, Ultimate Destiny, domaine public
+   https://commons.wikimedia.org/wiki/File:Map_of_Italy_(1494)-en.svg
+   Fichier : 1500/italie/commons-italie-1494.png — Base : n° 10128
+7. Europe 1500 Infobox — HetmanTheResearcher, CC BY 4.0
+   https://commons.wikimedia.org/wiki/File:Europe_1500_Infobox.svg
+   Fichier : 1500/europe/commons-europe-1500-infobox.png — Base : n° 10127
+   A servi à : le nord de la Scandinavie, les khanats, la Crimée, la Géorgie, l'Anatolie de l'est, Raguse, le Maroc
+8. Kingdoms of the Maghreb in the 15th century — CC BY-SA 4.0 — Fichier : 1500/maghreb/commons-maghreb-15e-siecle.png
+9. Pologne-Lituanie 1386-1434 — CC BY-SA — a servi à la seule Mazovie
+10. Balkans du sud vers 1410 — CC BY-SA — a servi aux îles de l'Égée et de l'Ionienne
+11. L'Asie occidentale, fin du XVe siècle — トムル, CC0 — Fichier : 1500/moyen-orient/commons-asie-occidentale-fin-15e-siecle.png — Base : n° 10129
+    A servi à : Ak Koyunlu, Timourides, Ouzbeks, Mamelouks — calage peu précis, 15 km en moyenne
+12. Irlande vers 1450
+13. England and Wales after the accession of the House of Tudor — R. L. Poole, 1902, pl. 22, domaine public
+    Fichier : 1500/iles-britanniques/poole-1902-map22.jpg — a servi à : la limite du pays de Galles, relevée à la main
+14. Natural Earth, domaine public : les côtes, Chypre, l'Islande, le Yémen
+
+15. Magyarország Mátyás király halálakor, 1490 — D. Csánki, dessinée par M. Kogutowicz, Budapest, 1897, domaine public
+    https://commons.wikimedia.org/wiki/File:Csánki_Dezső_Magyarország_történelmi_földrajza_a_Hunyadiak_korában.jpg
+    Fichier : 1500/hongrie-pologne/hongrie-comitats-1490-csanki.jpg — Base : À SAISIR
+    A servi à : la Hongrie entière, frontière et 99 divisions (comitats, sièges sicules et saxons, banats), la Croatie, le sud de la Croatie d'après son carton — calage : 1,5 km. État de 1490
+16. Europe in 1500 — BoH, Wikimedia Commons, CC BY-SA 3.0 — Fichier : 1500/europe/europe-1500-boh.png — Base : À SAISIR
+    A servi à : la limite de Moscou vers Viazma et Velikié Louki, celle des Mamelouks vers Malatya ; et à contrôler la forme de tous les pays
+
+17. Italy in 1499 — TheWiseBeluga, Wikimedia Commons, CC BY-SA 4.0 (donnée par le dev le 23/12)
+    https://commons.wikimedia.org/wiki/File:Italy_in_1499.png
+    Fichier : 1500/italie/italie-1499-thewisebeluga.png — Base : À SAISIR
+    A servi à : toute l'Italie, la Savoie comprise : les États, et les provinces de Savoie, Milan, Venise, Naples et Sicile — calage : 2 km
+
+=== B. LES CARTES CONSULTÉES, NON CALQUÉES ===
+
+F. García de Cortázar, Atlas de historia de España, p. 255 et 259 : Navarre avant 1512, union des couronnes (sous droits)
+A. Andersen, Georgian States ca. 1450-1515 : les quatre États géorgiens ; limites tracées sur la crête du Caucase, les monts Likhi et l'Aragvi (sous droits)
+Channon et Hudson, Atlas historique de la Russie : la Moscovie de 1462 à 1533 (sous droits)
+« Pologne sous Jean Albert en 1500 » : confirme Smolensk et Kiev en Lituanie
+Shepherd, Italy about 1494 (domaine public) : Ravenne à Venise, Piombino
+Droysen, Europa am Ende des 15. Jahrhunderts : comparée à la carte 1
+
+=== C. CE QUI EST FAIBLE ===
+
+Les noms, les identifiants et des couleurs viennent de nos anciennes cartes ; aucun tracé.
+Corrigé le 23/12 à midi : la Savoie (Chambéry, Annecy, Bourg, Nice) était tombée dans la France.
+
+Corrigé le 23/12 après le contrôle de la forme : la Hongrie du nord-ouest était en Moravie et en Pologne, Jajce et Šabac chez les Ottomans, Knin et Klis à Venise.
+La Hongrie est celle de 1490. Sur la planche, la limite des banats de Bosnie est donnée comme incertaine. Le banat de Szörény, sans limite tracée, est dans le comitat de Temes. Le banat de Bosnie centrale (Vranduk) n'est pas repris.
+Que les comitats 58 à 64 relèvent du voïvode de Transylvanie est mis de mémoire. À relire aussi par l'historien : les Pouilles vénitiennes (Trani, Brindisi, Otrante, Monopoli, Gallipoli), Durazzo, Olivenza, Melilla, Tournai, l'île de Man.
+L'Italie est montrée à la fin de 1500, après le traité de Grenade du 11 novembre 1500 (la date choisie par le dev, le 23/12). Lu dans Wikipédia en anglais : « Italian Wars », « Italian Wars of 1499–1504 », « Republic of Genoa », « Bellinzona ».
+  Milan (prise le 6 octobre 1499, reprise en février 1500, perdue par Sforza en avril) et Gênes : occupées par la France, donc hachurées des deux couleurs. Crémone et la rive gauche de l'Adda : à Venise. Bellinzone : suisse depuis le 14 avril 1500. Pise : indépendante de 1494 à 1509, son territoire est tracé à grands traits. Naples : pas encore conquise.
+  La Savoie et le Piémont ne sont pas hachurés : aucune page lue ne les dit occupés en 1500 ; l'occupation française y commence en 1536.
+  Toute l'Italie vient de la carte 17 ; l'état de la fin de 1500 y est ajouté : Crémone à Venise, Bellinzone suisse. César Borgia tient alors Imola et Forlì.
+
+L'Albanie vénitienne, de Kotor à Ulcinj, est tracée à grands traits d'après ses villes.
+Relevé sans carte, d'après des villes : Chilia, Cetatea Alba et Caffa (ottomanes), Ceuta et Tanger (Portugal), Nauplie et Monemvasia (Venise), Pale de Calais, Comtat Venaissin.
+Rattachements lus dans les livres par l'historien (23/12, workspaces/find-sources/1500/rattachements-carte-1500/fiche.md) : Silésie et Lusaces sous la Bohême, Milan et Asti sous la France, Raguse tributaire des Ottomans, la Géorgie divisée. La Suède, corrigée : royaume à part, de même roi que le Danemark depuis 1497 (union personnelle).
+Rattachement encore mis de mémoire : Gênes sous la France (aucun passage lu pour 1499-1500).
+Le Yémen suit la frontière moderne ; l'Arabie bédouine et les Canaries sont remplies sans source.
+La Géorgie est tracée à grands traits sur le relief.
+Laissé vide : le Sahara et l'Afrique subsaharienne.
