@@ -655,6 +655,19 @@ class BookWithoutIndex(unittest.TestCase):
         self.assertTrue(ps and all("Vasio" in p.text for p in ps))
         self.assertTrue(any("im Jahre 500" in p.text for p in ps))
 
+    def test_a_book_in_a_subfolder_has_its_index_and_its_table_kept(self):
+        # REPO-799: « bibliotheque-texte/scan-… » stopped two lots of the Iberia of 1400, its cache's folder missing
+        books = os.path.join(self.tmp.name, "atlas et livres", "livres")
+        os.makedirs(os.path.join(books, "bibliotheque-texte"))
+        os.rename(os.path.join(books, "jahn-1874-band-zwei"), os.path.join(books, "bibliotheque-texte", "jahn"))
+        for read, kept in (("book_index", "jahn.json"), ("book_toc", "jahn.table.json")):
+            cache = os.path.join(self.tmp.name, "lot-" + read, "index")
+            first = getattr(self.o, read)("bibliotheque-texte/jahn", cache)
+            self.assertTrue(os.path.exists(os.path.join(cache, "bibliotheque-texte", kept)))
+            again = getattr(offline_oracle(self.tmp.name), read)("bibliotheque-texte/jahn", cache)
+            self.assertEqual(json.loads(json.dumps(first)), again)
+        self.assertIn(["Lugdunum", 22, 22], first["entries"])
+
     def test_a_table_at_the_end_gives_the_chapter_of_the_year_when_the_place_is_not_in_its_titles(self):
         toc = self.o.book_toc("lagrange-1891-comtat")
         self.assertIn("CHAPITRE II. Le pays sous les rois de Lyon et de Vienne (473-534)", [e[0] for e in toc["entries"]])

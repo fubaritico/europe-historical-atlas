@@ -373,7 +373,8 @@ class Oracle(object):
         idx["kind"] = index_kind(idx["entries"])
         self._indexes[folder] = idx
         if path:
-            os.makedirs(cache_dir, exist_ok=True)
+            # A book may stand in a subfolder (« bibliotheque-texte/… »): its own folder, not cache_dir's (REPO-799)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(idx, f, ensure_ascii=False)
         return idx
@@ -437,7 +438,8 @@ class Oracle(object):
                            "start": idx["start"], "how": "à la place de l'index"}
         self._tocs[folder] = toc
         if path:
-            os.makedirs(cache_dir, exist_ok=True)
+            # A book may stand in a subfolder (« bibliotheque-texte/… »): its own folder, not cache_dir's (REPO-799)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(toc, f, ensure_ascii=False)
         return toc
