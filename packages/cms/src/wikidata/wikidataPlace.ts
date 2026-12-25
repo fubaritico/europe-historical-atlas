@@ -113,17 +113,20 @@ const timeValue = z.object({
   calendarmodel: z.string(),
 })
 
-/** What an item's JSON holds — only the fields read. */
-const entityAnswer = z.object({
-  entities: z.record(
-    z.string(),
-    z.object({
-      id: z.string(),
-      labels: z.optional(z.record(z.string(), z.object({ value: z.string() }))),
-      claims: z.optional(z.record(z.string(), z.array(z.unknown()))),
-    })
-  ),
+/** A text by language, as an item writes its names and its descriptions. */
+const textsShape = z.optional(z.record(z.string(), z.object({ value: z.string() })))
+
+/** An item — only the fields read. */
+const itemShape = z.object({
+  id: z.string(),
+  labels: textsShape,
+  descriptions: textsShape,
+  claims: z.optional(z.record(z.string(), z.array(z.unknown()))),
+  sitelinks: z.optional(z.record(z.string(), z.object({ title: z.string() }))),
 })
+
+/** What an item's JSON holds. */
+const entityAnswer = z.object({ entities: z.record(z.string(), itemShape) })
 
 /** The Julian calendar's item, as a time value names it; Gregorian is Q1985727. */
 const JULIAN = 'http://www.wikidata.org/entity/Q1985786'
@@ -135,7 +138,10 @@ const JULIAN = 'http://www.wikidata.org/entity/Q1985786'
  * @param property - `P625`, `P571`…
  * @returns the main value, or `undefined` when there is none
  */
-function bestValue(claims: Record<string, unknown[]> | undefined, property: string): unknown {
+export function bestValue(
+  claims: Record<string, unknown[]> | undefined,
+  property: string
+): unknown {
   const values = (claims?.[property] ?? []).flatMap((claim) => {
     const read = claimShape.safeParse(claim)
     return read.success &&
@@ -145,6 +151,24 @@ function bestValue(claims: Record<string, unknown[]> | undefined, property: stri
       : []
   })
   return (values.find((value) => value.rank === 'preferred') ?? values[0])?.value
+}
+
+/** An item a statement points to. */
+const itemValue = z.object({ id: z.string() })
+
+/**
+ * Every item a property points to, the deprecated statements left out.
+ * @param claims - the item's statements
+ * @param property - `P31`…
+ * @returns the items, `Q…`
+ */
+export function itemsOf(claims: WikidataItem['claims'], property: string): string[] {
+  return (claims?.[property] ?? []).flatMap((claim) => {
+    const read = claimShape.safeParse(claim)
+    if (!read.success || read.data.rank === 'deprecated') return []
+    const item = itemValue.safeParse(read.data.mainsnak.datavalue?.value)
+    return item.success ? [item.data.id] : []
+  })
 }
 
 /** How many years a unit of a vague precision spans: 6 is a millennium, 7 a century, 8 a decade. */
@@ -234,17 +258,29 @@ export function momentFromWikidataTime(value: unknown): HistoricalMoment | null 
   return precision >= 9 && precision <= 11 ? exactMoment(stamp, precision, calendarmodel) : null
 }
 
+/** An item, reduced to the fields read. */
+export type WikidataItem = z.infer<typeof itemShape>
+
+/**
+ * The one item an answer holds. It comes back under its own key, which differs from the id asked for when that id was
+ * merged into another — so the first entity is read, whatever its key.
+ * @param value - the item's JSON
+ * @returns the item
+ * @throws {Error} when the answer holds none
+ */
+export function readItem(value: unknown): WikidataItem {
+  const [entity] = Object.values(entityAnswer.parse(value).entities)
+  if (entity === undefined) throw new Error('[CMS] Wikidata answered no item')
+  return entity
+}
+
 /**
  * The place an item describes: its French name, its position, its inception and dissolution.
- *
- * The item comes back under its own key, which differs from the id asked for when that id was merged into another —
- * so the first entity is read, whatever its key.
  * @param value - the item's JSON
  * @returns the place
  */
 export function readPlaceEntity(value: unknown): WikidataPlace {
-  const [entity] = Object.values(entityAnswer.parse(value).entities)
-  if (entity === undefined) throw new Error('[CMS] Wikidata answered no item')
+  const entity = readItem(value)
   const position = coordinateValue.safeParse(bestValue(entity.claims, 'P625'))
   return {
     wikidata: entity.id,

@@ -2,6 +2,7 @@ import { useCmsAddition } from '../../../hooks/useCmsAddition'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { useWikidataItem } from '../../../hooks/useWikidataItem'
 import { draftOf } from '../../../utils/polityDraft'
+import { territoryOptions } from '../../../utils/territoryOptions'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { AddToCms, POLITY_FORM_MESSAGES, TerritoryField } from '../../PolityForm'
 import { SYNC_POLITY_MESSAGES } from '../i18n'
@@ -54,10 +55,7 @@ export function FindTerritory({
   // Its number, if it carries one, is no territory's any more: it is not tied
   const draft = { ...draftOf(polity), territory: null }
 
-  const options = territories.map(({ id, name }) => ({
-    value: String(id),
-    label: form('territoryLabel', { name, id: String(id) }),
-  }))
+  const options = territoryOptions(territories, (values) => form('territoryLabel', values))
 
   // Handlers
   const choose = (value: string | null) => {

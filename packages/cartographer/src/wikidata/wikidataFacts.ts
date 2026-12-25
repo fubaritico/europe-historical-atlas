@@ -18,6 +18,10 @@
  * (Burgundy). Five of the eight come out right; the rest stay empty, never wrong in the form unless taken.
  */
 
+import { VASSAL_STATE, notASubjectOf } from '@europe-historical-atlas/core/data/wikidataSubject'
+
+import type { NotASubject } from '@europe-historical-atlas/core/data/wikidataSubject'
+
 /** The properties read, by their Wikidata number. */
 const PROPERTY = {
   instanceOf: 'P31',
@@ -37,29 +41,10 @@ const PROPERTY = {
 const KIND = {
   /** *State of the Holy Roman Empire* — its lord is the Empire. */
   imperialState: 'Q26830017',
-  /** *Vassal state* — it has a lord, the item does not say which. */
-  vassalState: 'Q1371288',
 } as const
 
 /** The Holy Roman Empire, lord of every *State of the Holy Roman Empire*. */
 const HOLY_ROMAN_EMPIRE = 'Q12548'
-
-/**
- * What an item is when it cannot be a polity — a page about Wikipedia itself, or a person — the panel words it in the
- * page's language.
- */
-export type NotASubject = 'category' | 'disambiguation' | 'list' | 'person'
-
-/**
- * Items never a polity — an id entered by mistake. A person (*human*, Q5) since 2026-11-23 (CARTO-498): the vicomté of
- * Carcassonne was given Bernard Aton IV's id, Q822270, and nothing said so — its cities' chains then matched nothing.
- */
-const NOT_A_SUBJECT: Readonly<Record<string, NotASubject>> = {
-  Q4167836: 'category',
-  Q4167410: 'disambiguation',
-  Q13406463: 'list',
-  Q5: 'person',
-}
 
 /** One item a polity belonged to, with the years the item gives for it. */
 export interface Belonging {
@@ -261,7 +246,6 @@ export function readEntity(entity: unknown): WikidataFacts | null {
   if (item === null || typeof item.id !== 'string' || 'missing' in item) return null
   const claims = recordOf(item.claims) ?? {}
   const kinds = itemsOf(claims, [PROPERTY.instanceOf])
-  const notASubject = kinds.map((kind) => NOT_A_SUBJECT[kind]).find((name) => name !== undefined)
   return {
     id: item.id,
     labels: { en: labelOf(item, 'en'), fr: labelOf(item, 'fr') },
@@ -269,11 +253,11 @@ export function readEntity(entity: unknown): WikidataFacts | null {
     dissolved: firstYear(claims, PROPERTY.dissolved),
     belongsTo: belongingsOf(claims, [PROPERTY.country, PROPERTY.partOf]),
     imperialState: kinds.includes(KIND.imperialState),
-    vassalState: kinds.includes(KIND.vassalState),
+    vassalState: kinds.includes(VASSAL_STATE),
     predecessors: itemsOf(claims, [PROPERTY.replaces, PROPERTY.follows]),
     successors: itemsOf(claims, [PROPERTY.replacedBy, PROPERTY.followedBy]),
     wikipedia: { en: articleOf(item, 'en'), fr: articleOf(item, 'fr') },
-    notASubject: notASubject ?? null,
+    notASubject: notASubjectOf(kinds),
   }
 }
 

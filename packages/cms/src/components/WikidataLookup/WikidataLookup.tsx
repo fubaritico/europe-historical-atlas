@@ -2,11 +2,13 @@
 
 import { Button } from '@payloadcms/ui'
 
+import { CandidateList } from '../CandidateList/CandidateList'
+
 import { useWikidataLookup } from './hooks/useWikidataLookup'
-import { CandidateButton } from './internal/CandidateButton'
 import { LotChoice } from './internal/LotChoice'
 
 import type { LotField } from './hooks/useWikidataLookup'
+import type { WikidataCandidate } from '../../wikidata/wikidataPlace'
 
 /** The lot's fields, in the order their lists show. */
 const LOT_FIELDS: readonly LotField[] = ['country', 'region']
@@ -26,6 +28,10 @@ export function WikidataLookup() {
     void search()
   }
 
+  const handleChoose = (candidate: WikidataCandidate): void => {
+    void choose(candidate)
+  }
+
   return (
     <div className="wikidata-lookup">
       <Button
@@ -37,13 +43,7 @@ export function WikidataLookup() {
         {state.kind === 'busy' ? 'Recherche…' : 'Chercher dans Wikidata'}
       </Button>
       {state.kind === 'choose' && (
-        <ul className="wikidata-lookup__choices">
-          {state.candidates.map((candidate) => (
-            <li key={candidate.id}>
-              <CandidateButton candidate={candidate} onChoose={choose} />
-            </li>
-          ))}
-        </ul>
+        <CandidateList candidates={state.candidates} onChoose={handleChoose} />
       )}
       {state.kind === 'said' && (
         <p

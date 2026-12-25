@@ -757,6 +757,10 @@ export interface Territory {
    */
   name: string;
   /**
+   * Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.
+   */
+  cmsName?: string | null;
+  /**
    * Écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ».
    */
   shortName?: string | null;
@@ -1464,6 +1468,7 @@ export interface PeopleSelect<T extends boolean = true> {
  */
 export interface TerritoriesSelect<T extends boolean = true> {
   name?: T;
+  cmsName?: T;
   shortName?: T;
   kind?: T;
   otherNames?:

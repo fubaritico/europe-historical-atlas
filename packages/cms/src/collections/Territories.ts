@@ -7,10 +7,12 @@ import { otherNamesField } from '../fields/otherNames'
 import { trimmedText } from '../fields/trimmedText'
 import { wikidataField } from '../fields/wikidata'
 import { syncEndpoints } from '../sync/syncEndpoints'
+import { territoryWikidataEndpoints } from '../wikidata/territoryWikidataEndpoints'
 
 import { refreshElementsOfTerritory } from './claimDependants'
 import { registerRefusals } from './refuseRemovingCited'
 import { refuseRestoringOverBin } from './refuseRestoringOverBin'
+import { writeCmsName } from './writeCmsName'
 
 import type { CollectionConfig } from 'payload'
 
@@ -81,30 +83,60 @@ const KIND_LABELS: Record<TerritoryKind, string> = {
 export const Territories: CollectionConfig = {
   slug: 'territories',
   labels: { singular: 'Territoire', plural: 'Territoires' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'wikidata'] },
+  admin: {
+    // CMS-804: « royaume de Pologne 1138-1320 », in every list and wherever a territory is chosen
+    useAsTitle: 'cmsName',
+    defaultColumns: ['cmsName', 'name', 'kind', 'wikidata'],
+    listSearchableFields: ['cmsName', 'name'],
+  },
   // CMS-509: a territory removed goes to the bin — a duplicate merged away too — and comes back from it with « Restaurer »
   trash: true,
   // CMS-777: the cities under its authority, attached at a year from its page
   // CARTO-794: read and written by the Cartographer's « Synchronize polity »
-  endpoints: [...territoryEndpoints, ...syncEndpoints],
+  // CMS-803: what Wikidata says of a territory's id
+  endpoints: [...territoryEndpoints, ...syncEndpoints, ...territoryWikidataEndpoints],
   hooks: {
     afterChange: [refreshElementsOfTerritory],
-    beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange],
+    beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange, writeCmsName],
     beforeDelete: [REFUSALS.beforeDelete],
   },
   fields: [
     {
-      name: 'name',
+      type: 'row',
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          label: 'Nom',
+          required: true,
+          // The column's default, which SQLite needs to add a required column to a filled table (migration
+          // `plain_french_names`); never saved — the field is required, and an empty name is refused.
+          defaultValue: '',
+          hooks: { beforeValidate: [trimmedText] },
+          admin: {
+            width: '50%',
+            description:
+              'Le nom français du territoire. Son nom dans les autres langues, l’anglais compris, se saisit dans le tableau ci-dessous.',
+          },
+        },
+        // CMS-803: the search of a place's form, beside the name as there
+        {
+          name: 'wikidataSearch',
+          type: 'ui',
+          admin: {
+            components: { Field: '/components/TerritoryWikidata/TerritorySearch#TerritorySearch' },
+          },
+        },
+      ],
+    },
+    {
+      name: 'cmsName',
       type: 'text',
-      label: 'Nom',
-      required: true,
-      // The column's default, which SQLite needs to add a required column to a filled table (migration
-      // `plain_french_names`); never saved — the field is required, and an empty name is refused.
-      defaultValue: '',
-      hooks: { beforeValidate: [trimmedText] },
+      label: 'CMS name',
       admin: {
+        readOnly: true,
         description:
-          'Le nom français du territoire. Son nom dans les autres langues, l’anglais compris, se saisit dans le tableau ci-dessous.',
+          'Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.',
       },
     },
     // CARTO-794: what a map writes where the name does not fit; synchronised with the Cartographer's « Nom court »
@@ -131,6 +163,14 @@ export const Territories: CollectionConfig = {
     // the chains read; the others stand in this table, shared with the places.
     otherNamesField('pour le comté de Champagne : anglais « County of Champagne »'),
     wikidataField,
+    // CMS-803: a block of the page, no column — what Wikidata says of that id, as in the Cartographer
+    {
+      name: 'wikidataItem',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/TerritoryWikidata/TerritoryWikidata#TerritoryWikidata' },
+      },
+    },
     colourField,
     {
       type: 'row',

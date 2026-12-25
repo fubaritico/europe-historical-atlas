@@ -12,7 +12,7 @@ import type { CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 const NATURE_WORDS: Record<string, string> = { effective: 'de fait', homage: 'hommage' }
 
 /**
- * A territory's French name, read for an element's name or a refusal.
+ * A territory's CMS name — its dates tell it from its namesakes (CMS-804) —, read for an element's name or a refusal.
  * @param req - the request, so the read runs in its transaction
  * @param id - the territory
  * @returns its name, or its number when it has none
@@ -25,7 +25,9 @@ async function territoryName(req: PayloadRequest, id: number | string): Promise<
     locale: 'fr',
     req,
   })
-  return typeof land.name === 'string' && land.name !== '' ? land.name : `n° ${String(id)}`
+  // `||`: an empty text names nothing, no more than a missing one
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+  return land.cmsName || land.name || `n° ${String(id)}`
 }
 
 /**

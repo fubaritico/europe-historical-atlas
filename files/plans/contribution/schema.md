@@ -237,6 +237,7 @@ erDiagram
   }
   territories["Territoire"] {
     text name "Nom · requis"
+    text cmsName "CMS name"
     text shortName "Nom court"
     select kind "Sorte · requis"
     array otherNames "Le nom dans les autres langues"

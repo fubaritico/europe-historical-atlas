@@ -6,6 +6,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { useWikidataItem } from '../../../hooks/useWikidataItem'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
 import { rankWarnings } from '../../../utils/rankWarnings'
+import { territoryOptions } from '../../../utils/territoryOptions'
 import { territoryProposals } from '../../../utils/territoryProposals'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { POLITY_FORM_MESSAGES, PolityForm } from '../../PolityForm'
@@ -73,10 +74,7 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
   )
   const wikidataView = wikidataViewOf(reading, draft, document.year, others)
 
-  const territoryOptions = territories.map((territory) => ({
-    value: String(territory.id),
-    label: form('territoryLabel', { name: territory.name, id: String(territory.id) }),
-  }))
+  const options = territoryOptions(territories, (values) => form('territoryLabel', values))
 
   // Handlers
   const addToCms = useCmsAddition(store, draft, wikidataView, rest.onField, stale)
@@ -89,7 +87,7 @@ export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: Poli
         {...rest}
         title={title}
         draft={draft}
-        territories={territoryOptions}
+        territories={options}
         rankWarnings={warnings}
         territoryProposals={proposals}
         addToCms={addToCms}

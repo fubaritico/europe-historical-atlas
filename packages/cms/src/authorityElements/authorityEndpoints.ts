@@ -80,9 +80,9 @@ export async function chainHandler(request: AuthorityRequest): Promise<Response>
     pagination: false,
     locale: LOCALES.find((code) => code === request.query.locale) ?? 'fr',
     fallbackLocale: 'fr',
-    select: { name: true },
+    select: { name: true, cmsName: true },
   })
-  const names = new Map(docs.map((doc) => [doc.id, doc.name]))
+  const names = new Map(docs.map((doc) => [doc.id, doc.cmsName ?? doc.name]))
   const readings: NamedReading[] = paths.map((path) => ({
     territories: path.territories.map((id) => ({ id, name: names.get(id) ?? `n° ${String(id)}` })),
     end: path.end,

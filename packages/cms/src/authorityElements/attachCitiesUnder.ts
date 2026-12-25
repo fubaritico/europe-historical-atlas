@@ -136,7 +136,7 @@ async function attachOne(
   const held = relationId(sheet.underAuthorityOf)
   if (held !== null && held !== territory) {
     const other = await payload.findByID({ collection: 'territories', id: held, depth: 0 })
-    return { result: 'elsewhere', territory: other.name }
+    return { result: 'elsewhere', territory: other.cmsName ?? other.name }
   }
   if (held === territory) return { result: 'unchanged', sheet: sheet.id }
   // The sheet's own rule checks its start year (review ARCH-001): said here, never as Payload's bare « invalid field »

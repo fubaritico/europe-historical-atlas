@@ -98,6 +98,18 @@ describe('placeEndpoints', () => {
     })
   })
 
+  describe('an id Wikidata does not know (CMS-803)', () => {
+    it.each([400, 404])('says so rather than « try again » on HTTP %i', async (status) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const fetchFile = vi.fn().mockResolvedValue({ ok: false, status })
+      const response = await readPlace(request({ routeParams: { id: 'Q149999999' } }), fetchFile)
+      expect([response.status, await response.json()]).toEqual([
+        404,
+        { error: 'Wikidata ne connaît pas cet identifiant.' },
+      ])
+    })
+  })
+
   describe('unmanaged errors', () => {
     it('says Wikidata does not answer when the network throws', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)

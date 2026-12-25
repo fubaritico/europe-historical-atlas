@@ -12,16 +12,12 @@ import type { LayerId } from './state/layersSlice'
 import type { EditorTool, PenMode } from './state/toolSlice'
 import type { AddToCmsBlock } from './ui/utils/addToCmsOffer'
 import type { TerritoryProposal, TerritoryProposalField } from './ui/utils/territoryProposals'
-import type {
-  Anachronism,
-  NotASubject,
-  WikidataField,
-  WikidataSuggestion,
-} from './wikidata/wikidataFacts'
+import type { Anachronism, WikidataField, WikidataSuggestion } from './wikidata/wikidataFacts'
 import type { HandPattern } from '@europe-historical-atlas/core/data/borderHands'
 import type { BorderRelation } from '@europe-historical-atlas/core/data/borderRelation'
 import type { DateField } from '@europe-historical-atlas/core/data/cmsAlignment'
 import type { SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type { NotASubject } from '@europe-historical-atlas/core/data/wikidataSubject'
 import type { WeldRefusal } from '@europe-historical-atlas/core/editor/anchorWeld'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
 import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'

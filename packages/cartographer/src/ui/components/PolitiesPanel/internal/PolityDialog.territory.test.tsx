@@ -101,13 +101,13 @@ describe('PolityDialog — the CMS territory', () => {
 })
 
 /**
- * Choose Jablé in « Territoire du CMS ».
+ * Choose Jablé in « Territoire du CMS », where its years follow its name (CMS-804).
  * @param user - the user
  * @returns nothing
  */
 async function chooseJable(user: ReturnType<typeof userEvent.setup>) {
   await user.type(territoryField(), 'jab')
-  await user.click(await screen.findByRole('option', { name: 'Jablé — CMS ID 372' }))
+  await user.click(await screen.findByRole('option', { name: /^Jablé 1081-.* — CMS ID 372$/ }))
 }
 
 // CARTO-488, the dev, 2026-11-20: choosing « Jablé — CMS ID 372 » filled nothing — the territory now proposes.
