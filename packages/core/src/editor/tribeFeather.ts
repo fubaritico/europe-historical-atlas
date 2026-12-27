@@ -1,3 +1,5 @@
+import { TRIBE_4_ROUND_KM } from '../data/tribes'
+
 /**
  * A tribe's **limit** — how its colour meets the edge of its ground, with no stroke (ATLAS-258, the dev's option A of
  * 2026-10-18: the dashed outline *« ça fonctionne pas. C'est pas beau »*; a people's limit is vague).
@@ -60,7 +62,17 @@ export interface TribeFeather {
    * (CARTO-447); `widthKm` is then where the half colour stops. Undulates as the band does. **Absent: no rim**, what every other mode means.
    */
   innerKm?: number
+  /**
+   * The length the inner limit's corners are rounded over, km (`geo/roundedDistance`) — tribe 4's. **Absent:
+   * the outline's own corners**, what every other look means.
+   */
+  roundKm?: number
 }
+
+/** The look of a style every width of which is written down, its rounding aside. */
+export type FixedFeather = Readonly<
+  Required<Pick<TribeFeather, 'mode' | 'widthKm' | 'irregularity' | 'waveKm' | 'innerKm'>>
+>
 
 /** The undulation's wavelength when a feather names none, km — and the default's. */
 export const BAND_WAVE_KM = 150
@@ -81,7 +93,7 @@ export const BAND_WAVE_KM = 150
  * At 30 km the fade spans about five DEM cells at the Baltic's latitude (6 km a cell) and four at 45°N — the
  * atlas has several vertices across it, and the Cartographer several backdrop pixels.
  */
-export const TRIBE_FEATHER: Readonly<Required<TribeFeather>> = {
+export const TRIBE_FEATHER: FixedFeather = {
   mode: 'band',
   widthKm: 30,
   irregularity: 0.5,
@@ -95,7 +107,7 @@ export const TRIBE_FEATHER: Readonly<Required<TribeFeather>> = {
  * to 20 km, nothing deeper — the band turned inside out, its two limits undulating as the band's does. 15 and 30 km the
  * first evening; *« 10 km, 10 km »* on seeing it in the atlas.
  */
-export const TRIBE_OUTLINED_FEATHER: Readonly<Required<TribeFeather>> = {
+export const TRIBE_OUTLINED_FEATHER: FixedFeather = {
   mode: 'outlined',
   widthKm: 20,
   innerKm: 10,
@@ -109,7 +121,7 @@ export const TRIBE_OUTLINED_FEATHER: Readonly<Required<TribeFeather>> = {
  * couleurs de bord… pas irrégulières »*. Its wavelength stays the outlined tribe's: the atlas's shader lays the two by one
  * rim, their widths and irregularities mixed by the style.
  */
-export const TRIBE_DISTANT_FEATHER: Readonly<Required<TribeFeather>> = {
+export const TRIBE_DISTANT_FEATHER: FixedFeather = {
   mode: 'outlined',
   widthKm: 30,
   innerKm: 15,
@@ -122,13 +134,30 @@ export const TRIBE_DISTANT_FEATHER: Readonly<Required<TribeFeather>> = {
  * colour full — both limits undulating as the band's do. 7 km bare and 7 at half the first evening; on seeing them, the
  * half band *« plus épaisse »*, 14, and the bare one *« disons à 3, ou 2,5 km »*: 3.
  */
-export const TRIBE_MARGIN_FEATHER: Readonly<Required<TribeFeather>> = {
+export const TRIBE_MARGIN_FEATHER: FixedFeather = {
   mode: 'margin',
   widthKm: 17,
   innerKm: 3,
   irregularity: 0.5,
   waveKm: BAND_WAVE_KM,
 }
+
+/**
+ * **Tribe 4** (the dev, 2026-12-27, CARTO-808): tribe 2's margin, wider and from thin to thick along one very long wave —
+ * 6 km bare on average, half its colour to 40 km, full deeper —, its heart of colour rounded over
+ * {@link TRIBE_4_ROUND_KM}. A first trial, two waves to 160 km, was *« trop de variations … on comprend pas »*. A people
+ * too narrow for a heart is at half colour throughout: what is known of its ground. **The bare margin stays under
+ * `geo/roundedDistance.KEPT_EDGE_KM`**, or the rounding would eat into it.
+ */
+export const TRIBE_WIDE_FEATHER: FixedFeather & Readonly<Required<Pick<TribeFeather, 'roundKm'>>> =
+  {
+    mode: 'margin',
+    widthKm: 40,
+    irregularity: 0.6,
+    waveKm: 500,
+    innerKm: 6,
+    roundKm: TRIBE_4_ROUND_KM,
+  }
 
 /**
  * The farthest a fade may reach, in kilometres — the most the dev panel's width slider allows, and so how

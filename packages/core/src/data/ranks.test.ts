@@ -36,7 +36,14 @@ describe('POLITY_RANKS', () => {
 
   describe('variants', () => {
     it('holds the ranks the map draws with no fill under the very words core draws them by', () => {
-      for (const rank of ['confederation', 'tribe', 'tribe_outlined', 'distant', 'people']) {
+      for (const rank of [
+        'confederation',
+        'tribe',
+        'tribe_outlined',
+        'tribe_4',
+        'distant',
+        'people',
+      ]) {
         expect(POLITY_RANKS).toContain(rank)
         expect(isUnfilled({ rank })).toBe(true)
       }
@@ -48,7 +55,14 @@ describe('POLITY_RANKS', () => {
     })
 
     it('draws every other rank as a state, filled', () => {
-      const unfilled = new Set(['confederation', 'tribe', 'tribe_outlined', 'distant', 'people'])
+      const unfilled = new Set([
+        'confederation',
+        'tribe',
+        'tribe_outlined',
+        'tribe_4',
+        'distant',
+        'people',
+      ])
       for (const rank of POLITY_RANKS.filter((each) => !unfilled.has(each)))
         expect(isUnfilled({ rank })).toBe(false)
     })
@@ -76,6 +90,7 @@ describe('rankScore', () => {
         people: 0,
         tribe: 1,
         tribe_outlined: 1,
+        tribe_4: 1,
         confederation: 2,
         viscounty: 2,
         march: 3,

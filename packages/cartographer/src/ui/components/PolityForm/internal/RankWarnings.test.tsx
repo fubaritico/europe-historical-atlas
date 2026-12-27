@@ -38,7 +38,7 @@ describe('RankWarnings', () => {
       }
       renderInEnglish(<RankWarnings warnings={[tribe]} />)
       expect(screen.getByRole('status').textContent).toContain(
-        'Navarre (sovereign archbishopric) ranks higher than its suzerain, Anjou (outlined tribe)'
+        'Navarre (sovereign archbishopric) ranks higher than its suzerain, Anjou (tribe 3)'
       )
     })
   })

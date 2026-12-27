@@ -6,6 +6,7 @@ import {
   TRIBE_DISTANT_FEATHER,
   TRIBE_MARGIN_FEATHER,
   TRIBE_OUTLINED_FEATHER,
+  TRIBE_WIDE_FEATHER,
   featherOpacity,
   tribeOpacity,
   tribeOpacityAt,
@@ -92,6 +93,29 @@ describe('shaderOpacity', () => {
             `u=${String(u)} v=${String(v)} d=${String(signedKm)}`
           ).toBe(
             tribeOpacityAt(signedKm, TRIBE_OUTLINED_FEATHER, () => ({ claimedKm: 5, land: true }), {
+              u,
+              v,
+            })
+          )
+    })
+
+    // CARTO-808: tribe 4's fragment answers as core's rule, whatever the panel's feather.
+    it('answers as core over tribe 4, point by point across the frame', () => {
+      for (const [u, v] of [
+        [0.1, 0.2],
+        [0.37, 0.61],
+        [0.72, 0.05],
+        [0.9, 0.88],
+      ] as const)
+        for (const signedKm of [-70, -60, -45, -30, -15, -8, -5, -3, -1, 0, 5])
+          expect(
+            shaderOpacity(
+              { distance: signedKm, claimed: 5, land: 1, u, v, style: TRIBE_STYLE_CODES.wide },
+              { mode: 'band', widthKm: 30, irregularity: 0.5, waveKm: 150 }
+            ),
+            `u=${String(u)} v=${String(v)} d=${String(signedKm)}`
+          ).toBe(
+            tribeOpacityAt(signedKm, TRIBE_WIDE_FEATHER, () => ({ claimedKm: 5, land: true }), {
               u,
               v,
             })

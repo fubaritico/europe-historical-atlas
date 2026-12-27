@@ -130,7 +130,8 @@ describe('createTribeLayer', () => {
     // An outlined tribe (CARTO-439) and a distant country (CARTO-447), core's TRIBE_OUTLINED_FEATHER and
     // TRIBE_DISTANT_FEATHER written in, mixed by the style: full within the rim, half to the width, nothing deeper — both
     // limits undulating by their one wave, as the Cartographer draws them.
-    float distant = step(2.5, vStyle);
+    float wide = step(3.5, vStyle);
+    float distant = step(2.5, vStyle) * (1.0 - wide);
     float rimWave = 1.0 + mix(0.500, 0.000, distant) * bandWave(framed, 150.0);
     float rimInner = clamp(mix(10.0, 15.0, distant) * rimWave, 0.0, 60.0);
     float rimOuter = clamp(mix(20.0, 30.0, distant) * rimWave, 0.0, 60.0);
@@ -141,9 +142,17 @@ describe('createTribeLayer', () => {
     float marginInner = clamp(3.0 * marginWave, 0.0, 60.0);
     float marginOuter = clamp(17.0 * marginWave, 0.0, 60.0);
     float margin = inside * step(marginInner, -vDistance) * mix(0.500, 1.0, step(marginOuter, -vDistance));
-    // The style's number (TRIBE_STYLE_CODES): 0 the band, 1 the outlined rim, 2 the margin, 3 the distant country's rim.
+    // Tribe 4's wide band (CARTO-808), core's TRIBE_WIDE_FEATHER written in: the margin's rule at
+    // its own widths and wave, over a distance rounded inside.
+    float wideWave = 1.0 + 0.600 * bandWave(framed, 500.0);
+    float wideInner = clamp(6.0 * wideWave, 0.0, 60.0);
+    float wideOuter = clamp(40.0 * wideWave, 0.0, 60.0);
+    float wideBand = inside * step(wideInner, -vDistance) * mix(0.500, 1.0, step(wideOuter, -vDistance));
+    // The style's number (TRIBE_STYLE_CODES): 0 the band, 1 the outlined rim, 2 the margin, 3 the distant country's rim,
+    // 4 the wide band.
     opacity = mix(opacity, rim, step(0.5, vStyle) * (1.0 - step(1.5, vStyle)) + distant);
-    opacity = mix(opacity, margin, step(1.5, vStyle) * (1.0 - distant));
+    opacity = mix(opacity, margin, step(1.5, vStyle) * (1.0 - step(2.5, vStyle)));
+    opacity = mix(opacity, wideBand, wide);
     float beyond = step(0.000001, vDistance);
     float free = step(0.0, vClaimed) * step(0.5, vLand);
     opacity *= 1.0 - beyond * (1.0 - free);

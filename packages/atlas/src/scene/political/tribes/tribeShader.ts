@@ -12,13 +12,14 @@ import {
   TRIBE_FEATHER_REACH_KM,
   TRIBE_MARGIN_FEATHER,
   TRIBE_OUTLINED_FEATHER,
+  TRIBE_WIDE_FEATHER,
   bandWave,
   featherShiftKm,
 } from '@europe-historical-atlas/core/editor/tribeFeather'
 
 import { BLEND_GLSL, LAND_GLSL } from '../tintOnRelief'
 
-import type { TribeFeather } from '@europe-historical-atlas/core/editor/tribeFeather'
+import type { FixedFeather, TribeFeather } from '@europe-historical-atlas/core/editor/tribeFeather'
 
 /**
  * The narrowest width the shader divides by, in km — a guard against a division by zero, far below a DEM
@@ -112,7 +113,8 @@ export const TRIBE_OPACITY_GLSL = /* glsl */ `
     // An outlined tribe (CARTO-439) and a distant country (CARTO-447), core's TRIBE_OUTLINED_FEATHER and
     // TRIBE_DISTANT_FEATHER written in, mixed by the style: full within the rim, half to the width, nothing deeper — both
     // limits undulating by their one wave, as the Cartographer draws them.
-    float distant = step(2.5, vStyle);
+    float wide = step(3.5, vStyle);
+    float distant = step(2.5, vStyle) * (1.0 - wide);
     float rimWave = 1.0 + mix(${TRIBE_OUTLINED_FEATHER.irregularity.toFixed(3)}, ${TRIBE_DISTANT_FEATHER.irregularity.toFixed(3)}, distant) * bandWave(framed, ${TRIBE_OUTLINED_FEATHER.waveKm.toFixed(1)});
     float rimInner = clamp(mix(${TRIBE_OUTLINED_FEATHER.innerKm.toFixed(1)}, ${TRIBE_DISTANT_FEATHER.innerKm.toFixed(1)}, distant) * rimWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
     float rimOuter = clamp(mix(${TRIBE_OUTLINED_FEATHER.widthKm.toFixed(1)}, ${TRIBE_DISTANT_FEATHER.widthKm.toFixed(1)}, distant) * rimWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
@@ -123,9 +125,17 @@ export const TRIBE_OPACITY_GLSL = /* glsl */ `
     float marginInner = clamp(${TRIBE_MARGIN_FEATHER.innerKm.toFixed(1)} * marginWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
     float marginOuter = clamp(${TRIBE_MARGIN_FEATHER.widthKm.toFixed(1)} * marginWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
     float margin = inside * step(marginInner, -vDistance) * mix(${BAND_SHARE.toFixed(3)}, 1.0, step(marginOuter, -vDistance));
-    // The style's number (TRIBE_STYLE_CODES): 0 the band, 1 the outlined rim, 2 the margin, 3 the distant country's rim.
+    // Tribe 4's wide band (CARTO-808), core's TRIBE_WIDE_FEATHER written in: the margin's rule at
+    // its own widths and wave, over a distance rounded inside.
+    float wideWave = 1.0 + ${TRIBE_WIDE_FEATHER.irregularity.toFixed(3)} * bandWave(framed, ${TRIBE_WIDE_FEATHER.waveKm.toFixed(1)});
+    float wideInner = clamp(${TRIBE_WIDE_FEATHER.innerKm.toFixed(1)} * wideWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
+    float wideOuter = clamp(${TRIBE_WIDE_FEATHER.widthKm.toFixed(1)} * wideWave, 0.0, ${TRIBE_FEATHER_REACH_KM.toFixed(1)});
+    float wideBand = inside * step(wideInner, -vDistance) * mix(${BAND_SHARE.toFixed(3)}, 1.0, step(wideOuter, -vDistance));
+    // The style's number (TRIBE_STYLE_CODES): 0 the band, 1 the outlined rim, 2 the margin, 3 the distant country's rim,
+    // 4 the wide band.
     opacity = mix(opacity, rim, step(0.5, vStyle) * (1.0 - step(1.5, vStyle)) + distant);
-    opacity = mix(opacity, margin, step(1.5, vStyle) * (1.0 - distant));
+    opacity = mix(opacity, margin, step(1.5, vStyle) * (1.0 - step(2.5, vStyle)));
+    opacity = mix(opacity, wideBand, wide);
     float beyond = step(${String(BEYOND_OUTLINE_KM)}, vDistance);
     float free = step(0.0, vClaimed) * step(0.5, vLand);
     opacity *= 1.0 - beyond * (1.0 - free);
@@ -151,7 +161,7 @@ function glslStep(edge: number, x: number): number {
  * @returns the inner limit (the rim) and the outer (the width), km
  */
 function flatLimits(
-  feather: Readonly<Required<TribeFeather>>,
+  feather: FixedFeather,
   at: { u?: number; v?: number }
 ): { inner: number; outer: number } {
   const wave = 1 + feather.irregularity * bandWave(at.u ?? 0, at.v ?? 0, feather.waveKm)
@@ -171,7 +181,7 @@ function flatLimits(
  * @param at.u - the fragment's frame `u`, for the band's undulation
  * @param at.v - the fragment's frame `v`, north to south
  * @param at.style - the vertex's style number: `1` an outlined tribe (CARTO-439), `2` a tribe, `3` a distant country
- *   (CARTO-447), `0` or absent a confederation
+ *   (CARTO-447), `4` tribe 4 (CARTO-808), `0` or absent a confederation
  * @param feather - inset or outset, and the width, turned into uniforms as the material does
  * @returns the opacity
  */
@@ -199,7 +209,8 @@ export function shaderOpacity(
   // The outlined tribe and the tribe's margin: two flat tones between undulating limits — their own widths and wave.
   const depth = -at.distance
   const style = at.style ?? 0
-  const distant = glslStep(2.5, style)
+  const wide = glslStep(3.5, style)
+  const distant = glslStep(2.5, style) * (1 - wide)
   const rim = flatLimits(distant === 1 ? TRIBE_DISTANT_FEATHER : TRIBE_OUTLINED_FEATHER, at)
   const outlined =
     inside * (1 + (BAND_SHARE * (1 - glslStep(rim.outer, depth)) - 1) * glslStep(rim.inner, depth))
@@ -210,7 +221,15 @@ export function shaderOpacity(
     (BAND_SHARE + (1 - BAND_SHARE) * glslStep(edge.outer, depth))
   const outlinedShare = glslStep(0.5, style) * (1 - glslStep(1.5, style)) + distant
   const withRim = tribal + (outlined - tribal) * outlinedShare
-  const ramp = withRim + (margin - withRim) * glslStep(1.5, style) * (1 - distant)
+  const withMargin =
+    withRim + (margin - withRim) * glslStep(1.5, style) * (1 - glslStep(2.5, style))
+  // Tribe 4: the margin's rule at its own limits.
+  const far = flatLimits(TRIBE_WIDE_FEATHER, at)
+  const wideBand =
+    inside *
+    glslStep(far.inner, depth) *
+    (BAND_SHARE + (1 - BAND_SHARE) * glslStep(far.outer, depth))
+  const ramp = withMargin + (wideBand - withMargin) * wide
   // The cut: nothing beyond the outline, unless the ground there is both unclaimed and dry.
   const beyond = glslStep(BEYOND_OUTLINE_KM, at.distance)
   const free = glslStep(0, at.claimed) * glslStep(0.5, at.land)

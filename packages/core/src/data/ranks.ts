@@ -12,6 +12,7 @@ import {
   CONFEDERATION_RANK,
   DISTANT_RANK,
   PEOPLE_RANK,
+  TRIBE_4_RANK,
   TRIBE_OUTLINED_RANK,
   TRIBE_RANK,
 } from './tribes'
@@ -35,10 +36,13 @@ export const POLITY_RANKS = [
   'lordship',
   'march',
   'viscounty',
-  // The peoples, drawn with no fill (`tribes`): a confederation of tribes, a tribe, a tribe drawn by its rim.
+  // The peoples, drawn with no fill (`tribes`): four looks, shown as « tribu 1 » to « tribu 4 » in this order — numbered,
+  // never named by a use, and chosen by eye (the dev, 2026-12-27). The words stored are older than the numbers.
   CONFEDERATION_RANK,
   TRIBE_RANK,
   TRIBE_OUTLINED_RANK,
+  // A people of the first centuries, its band wide and uneven.
+  TRIBE_4_RANK,
   // A people known by its name alone, and a country whose history is not told.
   PEOPLE_RANK,
   DISTANT_RANK,
@@ -74,6 +78,7 @@ export const RANK_SCORES: Readonly<Record<PolityRank, number | null>> = {
   [CONFEDERATION_RANK]: 2,
   [TRIBE_RANK]: 1,
   [TRIBE_OUTLINED_RANK]: 1,
+  [TRIBE_4_RANK]: 1,
   [PEOPLE_RANK]: 0,
   [DISTANT_RANK]: 0,
 }

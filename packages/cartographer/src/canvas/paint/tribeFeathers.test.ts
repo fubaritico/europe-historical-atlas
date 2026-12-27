@@ -187,6 +187,14 @@ describe('tribeFeatherRasters', () => {
       expect(margin?.signature.mode).toBe('margin')
     })
 
+    // CARTO-808: tribe 4 shares tribe 2's feather mode — signed by its style, or a change between the two keeps the old image.
+    it('signs tribe 4 apart from tribe 2, and draws it full at its heart', () => {
+      const projection = createGridProjection(TEST_BACKDROP_FRAME)
+      const [wide] = tribeFeatherPlans(ranked('tribe_4'), COLOURS, ground(), projection)
+      const [raster] = tribeFeatherRasters(ranked('tribe_4'), COLOURS, ground())
+      expect([wide?.signature.mode, alphaAt(raster, 3, 47)]).toEqual(['wide', 255])
+    })
+
     // CARTO-447: a distant country wears an outlined tribe's feather mode, wider — so its raster is signed by its style,
     // or a change of rank between the two would keep the other's image. Mutation: signing with the feather's mode.
     it('signs a distant country apart from an outlined tribe, and draws it nothing at its heart', () => {

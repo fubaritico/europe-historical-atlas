@@ -144,13 +144,7 @@ describe('Territories', () => {
         ['people', 'republic', 'confederation', 'tribe_outlined', 'distant'].map((kind) =>
           labels.get(kind)
         )
-      ).toEqual([
-        'Peuple',
-        'République',
-        'Confédération de tribus',
-        'Tribu à contour',
-        'Pays lointain',
-      ])
+      ).toEqual(['Peuple', 'République', 'Tribu 1', 'Tribu 3', 'Pays lointain'])
     })
 
     it('keeps the kinds only the register holds, after the ranks', () => {

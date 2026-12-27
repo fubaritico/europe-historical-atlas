@@ -49,7 +49,7 @@ const HEADER_BYTES = 16
 const TRIBE_BYTES = 12
 
 /** A tribe's styles, in the order of the byte that files them. */
-const STYLES: readonly TribeStyle[] = ['band', 'outlined', 'margin', 'distant']
+const STYLES: readonly TribeStyle[] = ['band', 'outlined', 'margin', 'distant', 'wide']
 
 /** What a year is settled and its tribes measured under. */
 export interface ReadyYearInputs {

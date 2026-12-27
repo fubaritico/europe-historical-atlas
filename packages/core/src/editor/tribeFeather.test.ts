@@ -5,6 +5,7 @@ import {
   SOVEREIGN_BAND_WAVE_KM,
   VASSAL_BAND_WIDTH_KM,
 } from '../data/vassalBand'
+import { KEPT_EDGE_KM } from '../geo/roundedDistance'
 
 import {
   BAND_SHARE,
@@ -17,6 +18,7 @@ import {
   TRIBE_FEATHER_REACH_KM,
   TRIBE_MARGIN_FEATHER,
   TRIBE_OUTLINED_FEATHER,
+  TRIBE_WIDE_FEATHER,
   bandWave,
   bandWidthKm,
   featherOpacity,
@@ -467,5 +469,21 @@ describe('featherOpacity, the outlined tribe', () => {
     it('is computed within the reach the distances are measured to', () => {
       expect(featherReachKm(TRIBE_OUTLINED_FEATHER)).toBeLessThanOrEqual(TRIBE_FEATHER_REACH_KM)
     })
+  })
+})
+
+// CARTO-808, the dev, 2026-12-27: tribe 4.
+describe('TRIBE_WIDE_FEATHER', () => {
+  it('is bare along the limit, half its colour further in, full at the heart', () => {
+    const { widthKm, innerKm, mode } = TRIBE_WIDE_FEATHER
+    expect(
+      [-1, -5.9, -6, -39.9, -40].map((d) => featherOpacity(d, widthKm, mode, innerKm))
+    ).toEqual([0, 0, BAND_SHARE, BAND_SHARE, 1])
+  })
+
+  // Past the edge the rounded distance keeps plain, the rounding would eat into the bare margin.
+  it('keeps its bare margin, at its widest, within the edge the rounding leaves alone', () => {
+    const { innerKm, irregularity } = TRIBE_WIDE_FEATHER
+    expect(innerKm * (1 + irregularity)).toBeLessThan(KEPT_EDGE_KM)
   })
 })

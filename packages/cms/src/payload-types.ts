@@ -787,6 +787,7 @@ export interface Territory {
     | 'confederation'
     | 'tribe'
     | 'tribe_outlined'
+    | 'tribe_4'
     | 'people'
     | 'distant'
     | 'patriarchate'

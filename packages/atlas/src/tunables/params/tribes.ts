@@ -19,10 +19,13 @@ import type { TribeFeather } from '@europe-historical-atlas/core/editor/tribeFea
 import type { ControlTable } from '@europe-historical-atlas/core/utils/controlSpec'
 
 /**
- * How a tribe's colour vanishes at its limit — core's own shape, the outlined tribe's rim left out: an outlined tribe
- * is drawn by core's `TRIBE_OUTLINED_FEATHER`, as the Cartographer draws it, never by the panel (CARTO-439).
+ * How a tribe's colour vanishes at its limit — core's own shape, the outlined tribe's rim and tribe 4's
+ * refinements left out: those are drawn by core's `TRIBE_OUTLINED_FEATHER` and `TRIBE_WIDE_FEATHER`, as the Cartographer
+ * draws them, never by the panel (CARTO-439, CARTO-808).
  */
-export type TribeDevParams = Required<Omit<TribeFeather, 'innerKm'>>
+export type TribeDevParams = Required<
+  Pick<TribeFeather, 'mode' | 'widthKm' | 'irregularity' | 'waveKm'>
+>
 
 /** The band's rim, which the panel does not tune — taken out of core's default below. */
 const { innerKm: _rim, ...TUNED_FEATHER } = TRIBE_FEATHER

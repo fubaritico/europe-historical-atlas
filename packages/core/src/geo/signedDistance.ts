@@ -60,6 +60,21 @@ function kmPerProjectedUnit(v: number, bounds: GeoBounds): number {
 }
 
 /**
+ * What a length on the ground spans of the grid, on each axis, at a row.
+ * @param km - the length
+ * @param v - the row, north→south, `0..1`
+ * @param bounds - the grid's geographic bounds
+ * @returns the length in the grid's units, across and down
+ */
+export function gridSpanOf(km: number, v: number, bounds: GeoBounds): GridPoint {
+  const projected = km / kmPerProjectedUnit(v, bounds)
+  return {
+    u: projected / ((bounds.east - bounds.west) * DEG2RAD),
+    v: projected / (latitudeToMercatorY(bounds.north) - latitudeToMercatorY(bounds.south)),
+  }
+}
+
+/**
  * Whether an edge crosses the ray going east from a point — the step of the even-odd test.
  * @param x - the point's x
  * @param y - the point's y

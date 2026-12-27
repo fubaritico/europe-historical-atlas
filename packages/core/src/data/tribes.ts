@@ -57,10 +57,23 @@ export const DISTANT_RANK = 'distant'
 export const PEOPLE_RANK = 'people'
 
 /**
- * How a people's limit is drawn, by its rank: `band` for a confederation, `outlined` for an outlined tribe, `margin` for
- * a tribe, `distant` for a distant country (CARTO-447).
+ * The rank of **tribe 4** — for now a people of the first centuries, whose ground is known by a few authors and no
+ * limit (the dev, 2026-12-27, CARTO-808): tribe 2's margin, wider and rounder
+ * (`TRIBE_WIDE_FEATHER`). A tribe in every other respect: no fill, no border against another people.
  */
-export type TribeStyle = 'band' | 'outlined' | 'margin' | 'distant'
+export const TRIBE_4_RANK = 'tribe_4'
+
+/**
+ * The length tribe 4's heart of colour is rounded over, km (`geo/roundedDistance`) — the dev, 2026-12-27:
+ * *« beaucoup plus ronde »*.
+ */
+export const TRIBE_4_ROUND_KM = 40
+
+/**
+ * How a people's limit is drawn, by its rank: `band` for a confederation, `outlined` for an outlined tribe, `margin` for
+ * a tribe, `distant` for a distant country (CARTO-447), `wide` for tribe 4.
+ */
+export type TribeStyle = 'band' | 'outlined' | 'margin' | 'distant' | 'wide'
 
 /** A style a people is marked with across the worker — every one but the confederation's band, which is the default. */
 export type MarkedTribeStyle = Exclude<TribeStyle, 'band'>
@@ -71,23 +84,24 @@ const STYLE_OF_RANK: Readonly<Record<string, TribeStyle>> = {
   [TRIBE_OUTLINED_RANK]: 'outlined',
   [TRIBE_RANK]: 'margin',
   [DISTANT_RANK]: 'distant',
+  [TRIBE_4_RANK]: 'wide',
   // A tribe's margin, were it given a colour; it has none.
   [PEOPLE_RANK]: 'margin',
 }
 
 /**
- * Whether a polity is a **people** — a confederation, a tribe, an outlined tribe or a people known by its name alone:
- * no fill, **no border against another
+ * Whether a polity is a **people** — a confederation, a tribe, an outlined tribe, tribe 4 or a people known by its
+ * name alone: no fill, **no border against another
  * people**, its name inverted. A distant country is not one: it keeps its borders (the dev, 2026-11-15, CARTO-447).
  * @param polity - the polity, its rank at least
- * @returns `true` when its rank is one of the four
+ * @returns `true` when its rank is one of the five
  */
 export function isTribe(polity: Pick<YearPolity, 'rank'>): boolean {
   const style = tribeStyleOf(polity)
-  // The peoples' three styles by name — a people known by its name alone wears the tribe's — never « every style but
+  // The peoples' four styles by name — a people known by its name alone wears the tribe's — never « every style but
   // the distant country's »: a style added later is no people
   // until it is said to be one (review ARCH-002).
-  return style === 'band' || style === 'outlined' || style === 'margin'
+  return style === 'band' || style === 'outlined' || style === 'margin' || style === 'wide'
 }
 
 /**

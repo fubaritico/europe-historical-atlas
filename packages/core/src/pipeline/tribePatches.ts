@@ -23,6 +23,8 @@
  * 2026-11-08 (ATLAS-333) so the compute's worker measures it: 559 ms of the main thread for 1100's four tribes.
  */
 
+import { TRIBE_4_ROUND_KM } from '../data/tribes'
+import { roundedDistanceField } from '../geo/roundedDistance'
 import { paddedBox, signedDistanceField, unionDistanceField } from '../geo/signedDistance'
 import { hexToRgb } from '../utils/color'
 
@@ -34,6 +36,7 @@ import type { UvPoint } from '../data/coastlineSource'
 import type { LandMask } from '../data/landMask'
 import type { MarkedTribeStyle, TribeStyle } from '../data/tribes'
 import type { GeoBounds } from '../geo/mercator'
+import type { SignedDistance } from '../geo/signedDistance'
 import type { RgbColor } from '../utils/color'
 
 /** A tribe as the patches are measured from: its id, its colour and its rings. */
@@ -99,6 +102,22 @@ export interface TribeGround {
 }
 
 /**
+ * The distance a people's limit is drawn from: rounded inside for tribe 4, plain for any other.
+ * @param tribe - its rings and its style
+ * @param ground - the frame and the reach
+ * @returns the signed distance to its outline
+ */
+function distanceOf(
+  tribe: Pick<TribeOutline, 'rings' | 'style'>,
+  ground: Pick<TribeGround, 'bounds' | 'reachKm'>
+): SignedDistance {
+  const { bounds, reachKm } = ground
+  return tribe.style === 'wide'
+    ? roundedDistanceField(tribe.rings, bounds, reachKm, TRIBE_4_ROUND_KM)
+    : signedDistanceField(tribe.rings, bounds, reachKm)
+}
+
+/**
  * Every tribe's patch.
  * @param tribes - each tribe's rings and colour, in grid coordinates
  * @param ground - everyone's ground, the land, the frame, the grid and the reach
@@ -106,7 +125,8 @@ export interface TribeGround {
  */
 export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGround): TribePatch[] {
   const { claims, land, bounds, grid, reachKm, claimReachKm, spill } = ground
-  return tribes.flatMap(({ polity, colour, rings, style }) => {
+  return tribes.flatMap((tribe) => {
+    const { polity, colour, rings, style } = tribe
     // The tribe's box, grown by the reach; a tribe with no ring point has none.
     const box = paddedBox(rings, bounds, spill ? reachKm : 0)
     if (box === null) return []
@@ -121,7 +141,7 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
     // `fillTriangles` hands back one list per region given: a missing one is a defect, said, not drawn empty.
     if (cut === undefined) throw new Error('tribe patches: the tribe box was cut into nothing')
     // The distance fields: to the tribe's own outline, and to every other polity's ground.
-    const distance = signedDistanceField(rings, bounds, reachKm)
+    const distance = distanceOf(tribe, ground)
     // Nobody's ground is in the way of a colour that stays inside: every point reads as free, never measured.
     const claimedAt = spill
       ? unionDistanceField(

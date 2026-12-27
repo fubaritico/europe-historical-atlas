@@ -4,6 +4,7 @@ import {
   TRIBE_DISTANT_FEATHER,
   TRIBE_MARGIN_FEATHER,
   TRIBE_OUTLINED_FEATHER,
+  TRIBE_WIDE_FEATHER,
   featherReachKm,
   featherShiftKm,
   tribeOpacityAt,
@@ -12,6 +13,7 @@ import {
   latitudeToMercatorY,
   longitudeToHorizontal,
 } from '@europe-historical-atlas/core/geo/mercator'
+import { roundedDistanceField } from '@europe-historical-atlas/core/geo/roundedDistance'
 import {
   boxesOverlap,
   paddedBox,
@@ -227,11 +229,11 @@ function featherRaster(
     return null
   }
   // As deep as the limit is drawn: the band's widest where it undulates, the fade's width otherwise (core's rule).
-  const distance = signedDistanceField(
-    rings,
-    frame.bounds,
-    Math.max(MIN_REACH_KM, featherReachKm(feather))
-  )
+  const reachKm = Math.max(MIN_REACH_KM, featherReachKm(feather))
+  const distance =
+    feather.roundKm === undefined
+      ? signedDistanceField(rings, frame.bounds, reachKm)
+      : roundedDistanceField(rings, frame.bounds, reachKm, feather.roundKm)
   let claimedAt: SignedDistance | null = null
   const { r, g, b } = hexToRgb(colour)
   const pixels = new Uint8ClampedArray(box.width * box.height * 4)
@@ -352,7 +354,7 @@ function signedLook(tribe: Pick<YearPolity, 'rank'>, own: FeatherGround): string
 
 /**
  * The ground a people is drawn on, its look its rank's: an outlined tribe by its rim (CARTO-439), a tribe by its margin
- * and a distant country by its wider rim (CARTO-447), a confederation by the ground's own feather, the band.
+ * and a distant country by its wider rim (CARTO-447), tribe 4 by its wide band, a confederation by the ground's own feather, the band.
  * @param tribe - the people, its rank at least
  * @param ground - the backdrop's frame, the fade and the land mask
  * @returns the ground, its feather the people's
@@ -361,6 +363,7 @@ function groundOf(tribe: Pick<YearPolity, 'rank'>, ground: FeatherGround): Feath
   const style = tribeStyleOf(tribe)
   if (style === 'outlined') return { ...ground, feather: TRIBE_OUTLINED_FEATHER }
   if (style === 'margin') return { ...ground, feather: TRIBE_MARGIN_FEATHER }
+  if (style === 'wide') return { ...ground, feather: TRIBE_WIDE_FEATHER }
   if (style === 'distant') return { ...ground, feather: TRIBE_DISTANT_FEATHER }
   return ground
 }
