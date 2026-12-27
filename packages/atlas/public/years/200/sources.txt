@@ -1,0 +1,17 @@
+Carte de l'an 200 — première version, 27/12/2026. Rien d'une carte d'un autre siècle, ni GISCO, ni Cliopatria.
+
+DESSINÉE D'APRÈS
+- Les provinces romaines : « Provinciae Imperii Romanorum AD 210 », Wikimedia Commons, domaine public. cartotheque/300/europe/empire-romain-provinces-210-commons.png — calquée, calée sur les côtes (écart médian 2,2 pixels).
+- Les peuples de Germanie, du Danube et de Scandinavie : « The Germanic Tribal World of the Provincial Roman Period », Arch.-Stud. A.P., Wikimedia Commons, CC0. cartotheque/100/empire-ouest/germanie-peuples-epoque-imperiale-commons.png — la place de chaque nom.
+- La Parthie, ses royaumes, l'Arménie, l'Ibérie, l'Albanie, la Colchide : Spruner-Menke, Atlas antiquus, 1865, planches 27 et 28, domaine public. cartotheque/100/moyen-orient/ — lues, limites posées à la main.
+- L'Arabie, Méroé, les Blemmyes : Spruner-Menke, 1865, planche 30, domaine public. cartotheque/100/levant/
+- Le Maghreb et les Gétules : W. Sieglin, 1893, planche 20, domaine public. cartotheque/100/maghreb/
+- Les côtes : Natural Earth, domaine public.
+CONSULTÉE : C. McEvedy, « A.D. 230 » (sous droit, jamais calquée). cartotheque/300/europe/mcevedy-ancient-p0085.jpg
+
+FAIBLE
+- La carte des provinces est de 210 : la Bretagne en deux provinces et la Numidie séparée sont à confirmer pour 200.
+- La carte des Germains couvre de 50 av. J.-C. à 300 : tous ces peuples n'étaient pas là en même temps. Les Alamans ne sont nommés qu'en 213 ; les Danes et les Gépides, plus tard encore.
+- L'étendue de chaque peuple est une distance autour de son nom, jamais une limite connue.
+- Posés de mémoire et non sur une carte, à vérifier : les peuples d'Irlande et du sud de l'Écosse (noms de Ptolémée), les Suiones, les Sitones, les Fennes, les Sames, les Garamantes, les Pharusiens, les Nobates, les Baquates.
+- L'est de l'Europe, au-delà des Vénèdes, est vide : aucune carte n'y donne de nom sûr.
