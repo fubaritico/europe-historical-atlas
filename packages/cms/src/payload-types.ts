@@ -779,6 +779,7 @@ export interface Territory {
     | 'khanate'
     | 'despotate'
     | 'principality'
+    | 'province'
     | 'county'
     | 'emirate'
     | 'lordship'

@@ -16,7 +16,7 @@ export type BannerDegree = 6 | 5 | 4 | 3 | 2 | 1
 /**
  * A rank's degree (the dev, 2026-12-01: five models by the score of the hierarchy, a sixth for the peoples the same day).
  * @param rank - the rank, as a year's file writes it — the vocabulary is open
- * @returns its degree; `null` for a rank that has no score — the despotate, or one outside the list
+ * @returns its degree; `null` for a rank that has no score — one the dev has not scored yet, or one outside the list
  */
 export function bannerDegreeOf(rank: string): BannerDegree | null {
   const score = rankScore(rank)

@@ -5,8 +5,8 @@
  * country never redraws it, and zooming into a realm until its vassals are revealed hands the banner to the vassal
  * under the pointer.
  *
- * **What is said when a territory cannot be shown** (`rules/error-handling.md`): a rank with no degree — the
- * despotate, a rank outside the list, or no rank at all — or a territory with no colour, on the map nor in the registry,
+ * **What is said when a territory cannot be shown** (`rules/error-handling.md`): a rank with no degree — one
+ * not scored yet, one outside the list, or no rank at all — or a territory with no colour, on the map nor in the registry,
  * shows no banner, and says why once per territory in the console. The peoples drawn with no fill have one since
  * 2026-12-01, in their registry's colour (`mapBannerLayer`); the ranks missing are the dev's to enter
  * (`files/plans/atlas/banner-ranks-to-enter.md`).

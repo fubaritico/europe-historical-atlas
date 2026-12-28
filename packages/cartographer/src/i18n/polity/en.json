@@ -1,4 +1,4 @@
 {
-  "rankName": "{rank, select, empire {empire} caliphate {caliphate} kingdom {kingdom} sultanate {sultanate} duchy {duchy} republic {republic} imamate {imamate} archiepiscopal_lordship {sovereign archbishopric} khanate {khanate} despotate {despotate} principality {principality} county {county} emirate {emirate} lordship {lordship} march {march} viscounty {viscounty} confederation {tribe 1} tribe {tribe 2} tribe_outlined {tribe 3} tribe_4 {tribe 4} people {people} distant {distant country} other {{rank}}}",
+  "rankName": "{rank, select, empire {empire} caliphate {caliphate} kingdom {kingdom} sultanate {sultanate} duchy {duchy} republic {republic} imamate {imamate} archiepiscopal_lordship {sovereign archbishopric} khanate {khanate} despotate {despotate} principality {principality} province {province} county {county} emirate {emirate} lordship {lordship} march {march} viscounty {viscounty} confederation {tribe 1} tribe {tribe 2} tribe_outlined {tribe 3} tribe_4 {tribe 4} people {people} distant {distant country} other {{rank}}}",
   "statusName": "{status, select, country {country} personal_union {personal union} condominium {condominium} other {{status}}}"
 }

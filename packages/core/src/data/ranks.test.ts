@@ -108,6 +108,7 @@ describe('rankScore', () => {
         caliphate: 6,
         empire: 6,
         despotate: null,
+        province: null,
       })
     })
 

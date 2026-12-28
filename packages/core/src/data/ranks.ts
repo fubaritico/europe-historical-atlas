@@ -2,7 +2,7 @@
  * The ranks a polity can have — **one list, read by the Cartographer's form and by the CMS's register of territories**
  * (the dev, 2026-11-20, CARTO-487: *"in the CMS, in the Cartographer"* — the form lacked the caliphate and the
  * lordship, the register the peoples and the republic). In the order of their importance, the greatest first, as the
- * dev scored them the same day (CORE-489); the despotate, not scored yet, stands with the ranks it is nearest.
+ * dev scored them the same day (CORE-489); those not scored yet, the despotate and the province, stand with the ranks they are nearest.
  *
  * A year's file still takes any text for a rank — the vocabulary is open (`yearFormat`), and a value read from a file
  * stays valid; this is what the forms **offer**.
@@ -31,6 +31,8 @@ export const POLITY_RANKS = [
   'khanate',
   'despotate',
   'principality',
+  // A division of an empire, governed from its capital: Rome's, Parthia's (the map of 200).
+  'province',
   'county',
   'emirate',
   'lordship',
@@ -54,7 +56,7 @@ export type PolityRank = (typeof POLITY_RANKS)[number]
 /**
  * Each rank's **score of importance**, given by the dev (2026-11-20, CORE-489): what the hierarchical ladder is checked
  * against — a vassal never outranks its suzerain. `null` for a rank he has not scored yet: the despotate, which does
- * not appear before 1204 (Epirus) — to decide before the map of 1300.
+ * not appear before 1204 (Epirus) — to decide before the map of 1300 — and the province, which has no banner until then.
  */
 export const RANK_SCORES: Readonly<Record<PolityRank, number | null>> = {
   empire: 6,
@@ -68,6 +70,8 @@ export const RANK_SCORES: Readonly<Record<PolityRank, number | null>> = {
   khanate: 4,
   despotate: null,
   principality: 3,
+  // Not scored by the dev yet (2026-12-28).
+  province: null,
   county: 3,
   emirate: 3,
   lordship: 3,

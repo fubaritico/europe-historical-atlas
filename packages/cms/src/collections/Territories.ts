@@ -56,6 +56,7 @@ const KIND_LABELS: Record<TerritoryKind, string> = {
   khanate: 'Khanat',
   despotate: 'Despotat',
   principality: 'Principauté',
+  province: 'Province',
   county: 'Comté',
   emirate: 'Émirat',
   lordship: 'Seigneurie',
