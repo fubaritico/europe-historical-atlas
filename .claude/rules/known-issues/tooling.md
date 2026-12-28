@@ -249,3 +249,15 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   sur d'autres bibliothèques que la recherche. **Remède** : `/repo-version-manager`, le disque monté du même geste.
   **Sévérité : à savoir.**
 
+- **Le disque Acer se démonte seul, et l'oracle tombe avec lui** (28/12, trois fois en une nuit) : le disque reste visible
+  (`diskutil list` : disk4s3) mais n'est plus monté, l'image de Qdrant aussi, et Qdrant reste en vie, bloqué, sans rien
+  écrire. Cause probable : `pmset disksleep 10`, la veille des disques après dix minutes sans accès ; les trois chutes ont
+  suivi une pause du disque. **Remède immédiat** : `diskutil mount disk4s3`, tuer le Qdrant bloqué (il ne part pas par
+  `cli.ts stop`), puis `cli.ts start`. **Remède de la nuit** : `caffeinate -m -t 43200` (sans mot de passe). **Le vrai
+  remède**, au dev (mot de passe) : `sudo pmset -a disksleep 0`. Si ça revient malgré lui : le câble ou le port.
+  **Sévérité : bloquant** (plus de disque, plus d'oracle).
+- **Gallica bannit l'adresse du dev si on ouvre ses adresses de recherche depuis Chrome** (28/12) : deux adresses
+  `services/engine/search/sru?…` ouvertes par l'automate de Chrome ont déclenché Cloudflare (« Sorry, you have been
+  blocked »), et son adresse IP a été bannie pour des heures, iPhone compris sur la même box. Seule une recherche tapée dans
+  la boîte est passée. **La règle** : aucune page de recherche de Gallica ouverte par moi, ni script ni navigateur ; le dev
+  y cherche lui-même. **Sévérité : gênant** (il perd Gallica pour la soirée).

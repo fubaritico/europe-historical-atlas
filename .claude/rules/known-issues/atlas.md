@@ -598,6 +598,7 @@ target.z)` would be coherent with the navigation that already exists.
   above. **Severity: à savoir.**
 - **Une carte réenregistrée après sa texture est recalculée à chaque ouverture, sur le serveur de développement** (26/12) : `bake/bakedYearsServe` ne sert un fichier de `.baked` que s'il est plus récent que la carte ;
   le Cartographe a réécrit 1400 deux minutes après la fin du calcul, contenu identique, et l'atlas a repris 4,5 s de calcul par visite. Le signe : une mesure `atlas year <année> settle`, ou « not prepared by the build » en
-  console. **Remède** : « Générer la texture » après le dernier enregistrement ; dans le code, comparer le contenu et non l'heure. **Sévérité : gênant.**
+  console. **Un commit fait la même chose** (28/12) : lint-staged remet en place les fichiers modifiés hors du commit, donc les cartes changent d'heure sans changer de contenu, et 1400 ne s'ouvrait plus ; comparer les empreintes, puis redater `.baked/years/<année>` (`touch`).
+  **Remède** : « Générer la texture » après le dernier enregistrement ; dans le code, comparer le contenu et non l'heure. **Sévérité : gênant.**
 - **Le relief nu est recalculé à chaque chargement sur le serveur de développement** (26/12) : 8 à 29 s mesurées, avant toute année ; en ligne il est préparé au build (`bake/startupFiles.ts`). **Remède** : le garder dans
   `.baked` comme les années. **Sévérité : gênant.**

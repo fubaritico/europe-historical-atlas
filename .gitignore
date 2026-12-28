@@ -20,8 +20,14 @@ coverage
 # Tooling caches
 .nx
 
+# Claude
 # The role each Claude session holds, one note per session, written by .claude/hooks/role-state.mjs — local to the tree.
 **/.claude/state/
+# Work files that Claude uses between session
+.claude/completed.md
+.claude/archive/*
+.claude/next.md
+.claude/next-historian.md
 
 # Vendored dependency sources (opensrc skill) — for study only. Anchored: unanchored, it also matched
 # .claude/skills/opensrc/ and lint-staged refused to re-stage the skill (2026-10-21).
