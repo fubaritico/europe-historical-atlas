@@ -582,8 +582,8 @@ Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
     #93bebe | royaume de Chirvan | Q17526620 | 2948 | chirvan
 
 == SULTANAT MAMELOUK
-#406039 | sultanat mamelouk | Q282428 | 2937 | mamluk-sultanate
-    #587851 | beylik de Dulkadir | Q1264808 | 2949 | beylik-of-dulkadir
+#a37e60 | sultanat mamelouk | Q282428 | 2937 | mamluk-sultanate
+    #ac8b70 | beylik de Dulkadir | Q1264808 | 2949 | beylik-of-dulkadir
 
 == DUCHÉ DE MILAN
 #78a263 | duché de Milan | Q153529 | 3248 | duche-de-milan

@@ -256,6 +256,10 @@ Open issues of the repository's tooling: install, lint, Turbo, CI, commits, igno
   `cli.ts stop`), puis `cli.ts start`. **Remède de la nuit** : `caffeinate -m -t 43200` (sans mot de passe). **Le vrai
   remède**, au dev (mot de passe) : `sudo pmset -a disksleep 0`. Si ça revient malgré lui : le câble ou le port.
   **Sévérité : bloquant** (plus de disque, plus d'oracle).
+  **Autre forme, le 28/12 après-midi, deux fois en deux heures** : Acer reste monté, mais l'image `/Volumes/oracle-qdrant` se
+  détache seule ; Qdrant garde son port, ne répond plus (`readyz` 000) et monte à environ 500 % du processeur. `cli.ts stop` ne
+  l'arrête pas en 20 s : `kill -9`, puis `cli.ts start`. Cause pas trouvée. **Sévérité : gênant** (le processeur
+  pris pendant des heures, sans un message).
 - **Gallica bannit l'adresse du dev si on ouvre ses adresses de recherche depuis Chrome** (28/12) : deux adresses
   `services/engine/search/sru?…` ouvertes par l'automate de Chrome ont déclenché Cloudflare (« Sorry, you have been
   blocked »), et son adresse IP a été bannie pour des heures, iPhone compris sur la même box. Seule une recherche tapée dans
