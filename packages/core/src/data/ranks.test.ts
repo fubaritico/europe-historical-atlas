@@ -84,7 +84,7 @@ describe('POLITY_RANKS', () => {
 
 describe('rankScore', () => {
   describe('happy path', () => {
-    it('gives each rank the score the dev gave it on 2026-11-20', () => {
+    it('gives each rank the score the dev gave it on 2026-11-20, and the province on 2026-12-28', () => {
       expect(RANK_SCORES).toEqual({
         distant: 0,
         people: 0,
@@ -103,12 +103,12 @@ describe('rankScore', () => {
         imamate: 4,
         archiepiscopal_lordship: 4,
         khanate: 4,
+        province: 4,
         sultanate: 5,
         kingdom: 5,
         caliphate: 6,
         empire: 6,
         despotate: null,
-        province: null,
       })
     })
 
@@ -151,6 +151,11 @@ describe('outranks', () => {
 
   it('says a kingdom under a county', () => {
     expect(outranks('kingdom', 'county')).toBe(true)
+  })
+
+  it('says nothing of a province under its empire, and says a kingdom under a province', () => {
+    expect(outranks('province', 'empire')).toBe(false)
+    expect(outranks('kingdom', 'province')).toBe(true)
   })
 
   it('says nothing of a county under a kingdom', () => {

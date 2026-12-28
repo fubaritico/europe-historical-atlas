@@ -12,6 +12,7 @@ describe('bannerDegreeOf', () => {
       ['duchy', 4],
       ['republic', 4],
       ['archiepiscopal_lordship', 4],
+      ['province', 4],
       ['county', 3],
       ['march', 3],
       ['lordship', 3],

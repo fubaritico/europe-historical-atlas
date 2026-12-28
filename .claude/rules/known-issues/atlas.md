@@ -601,5 +601,3 @@ target.z)` would be coherent with the navigation that already exists.
   console. **Remède** : « Générer la texture » après le dernier enregistrement ; dans le code, comparer le contenu et non l'heure. **Sévérité : gênant.**
 - **Le relief nu est recalculé à chaque chargement sur le serveur de développement** (26/12) : 8 à 29 s mesurées, avant toute année ; en ligne il est préparé au build (`bake/startupFiles.ts`). **Remède** : le garder dans
   `.baked` comme les années. **Sévérité : gênant.**
-- **Aucune bannière sur une province** (28/12, CORE-812) : le rang « province » n'a pas de score (`core/data/ranks.ts`), donc `bannerHover` refuse, un avertissement par territoire en console ; 65 provinces en 200.
-  **Remède** : le score, à donner par le dev. **Sévérité : gênant.**
