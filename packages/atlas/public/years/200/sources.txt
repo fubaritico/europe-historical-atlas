@@ -15,3 +15,14 @@ FAIBLE
 - L'étendue de chaque peuple est une distance autour de son nom, jamais une limite connue.
 - Posés de mémoire et non sur une carte, à vérifier : les peuples d'Irlande et du sud de l'Écosse (noms de Ptolémée), les Suiones, les Sitones, les Fennes, les Sames, les Garamantes, les Pharusiens, les Nobates, les Baquates.
 - L'est de l'Europe, au-delà des Vénèdes, est vide : aucune carte n'y donne de nom sûr.
+
+LES LIMITES REDESSINÉES, 28/12/2026 — sur les fleuves, les crêtes et le limes
+- Les fleuves : Natural Earth, domaine public (ceux que l'atlas affiche). Suivis : Rhin, Main, Danube, Inn, Save (à son embouchure), Pô, Tibre, Loire, Saône, Rhône, Douro, Guadiana, Euphrate, Tigre, Koura, Jourdain, Moulouya.
+- Les crêtes et les lignes de partage des eaux : le relief de l'atlas.
+- Le limes de Germanie supérieure et de Rhétie : « Der obergermanisch-raetische Limes », ziegelbrenner, Wikimedia Commons, CC BY-SA 3.0. cartotheque/100/empire-ouest/limes-germanie-superieure-rhetie-commons.png
+- Rhétie, Norique, Pannonie, Gaules : S. Butler, Atlas of Ancient and Classical Geography, 1909, cartes IV et VI, domaine public.
+- Dacie, Mésie, Thrace : G. B. Grundy, Murray's Small Classical Atlas, 1917, carte VII, domaine public.
+- Hispanie : « Administrative division of Hispania (212) », Wikimedia Commons ; Droysen, 1886, planche 16, domaine public.
+- Arménie, Ibérie, Albanie, Colchide, Atropatène, royaumes parthes, Égypte (depuis Catabathmus) : Spruner-Menke, Atlas antiquus, 1865, planches 27, 28 et 30, domaine public ; lues, puis posées sur la Koura, l'Araxe, le petit Zab, l'Euphrate, l'Atrek, le Caucase, le Zagros et l'Elbourz.
+CONSULTÉES, jamais calquées : World History Encyclopedia, « Gaul, c. 200 CE » et « Levant, c. 200 CE » (sous droit).
+FAIBLE : la limite entre les deux Bretagnes ; les limites terrestres entre deux points connus, qui suivent le relief et non une source ; la Galatie et l'Asie, dont le tracé d'avant suit seulement le relief ; Méroé et le Bosphore, presque inchangés ; les limites dans le désert ; Nice, laissée dans les Alpes maritimes bien qu'elle dépendît de Marseille.

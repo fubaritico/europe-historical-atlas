@@ -11,7 +11,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "none",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3031
     },
     {
       "id": "fennes",
@@ -22,7 +23,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "none",
-      "wikidata": null
+      "wikidata": "Q448121",
+      "territory": 3295
     },
     {
       "id": "empire-parthe",
@@ -30,10 +32,11 @@
       "rank": "empire",
       "status": null,
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -247,
+      "existsTo": 224,
       "colour": "#7f8f5c",
-      "wikidata": null
+      "wikidata": "Q1986139",
+      "territory": 3296
     },
     {
       "id": "getules",
@@ -44,7 +47,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b892bd",
-      "wikidata": null
+      "wikidata": "Q26404",
+      "territory": 3297
     },
     {
       "id": "venedes",
@@ -55,7 +59,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#80ae77",
-      "wikidata": "Q1416201"
+      "wikidata": "Q1416201",
+      "territory": 3298
     },
     {
       "id": "aorses",
@@ -66,7 +71,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92acbd",
-      "wikidata": null
+      "wikidata": "Q444749",
+      "territory": 3299
     },
     {
       "id": "tarraconaise",
@@ -77,7 +83,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9a5c64",
-      "wikidata": null
+      "wikidata": "Q216791",
+      "territory": 3372
     },
     {
       "id": "empire-romain",
@@ -85,10 +92,11 @@
       "rank": "empire",
       "status": null,
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -27,
+      "existsTo": 476,
       "colour": "#9b5d63",
-      "wikidata": null
+      "wikidata": "Q2277",
+      "territory": 3300
     },
     {
       "id": "alains",
@@ -99,7 +107,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b892bd",
-      "wikidata": "Q178054"
+      "wikidata": "Q178054",
+      "territory": 3301
     },
     {
       "id": "sitones",
@@ -110,7 +119,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "none",
-      "wikidata": null
+      "wikidata": "Q489519",
+      "territory": 3302
     },
     {
       "id": "egypte",
@@ -118,10 +128,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -30,
+      "existsTo": 642,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q202311",
+      "territory": 3373
     },
     {
       "id": "garamantes",
@@ -132,7 +143,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8b77ae",
-      "wikidata": null
+      "wikidata": "Q839034",
+      "territory": 3303
     },
     {
       "id": "roxolans",
@@ -143,7 +155,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bda8",
-      "wikidata": "Q383325"
+      "wikidata": "Q383325",
+      "territory": 3304
     },
     {
       "id": "aestii",
@@ -154,7 +167,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a677ae",
-      "wikidata": "Q256937"
+      "wikidata": "Q256937",
+      "territory": 3305
     },
     {
       "id": "arabes-scenites",
@@ -165,7 +179,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#aea477",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3306
     },
     {
       "id": "royaume-de-meroe",
@@ -176,7 +191,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bda8",
-      "wikidata": null
+      "wikidata": "Q241790",
+      "territory": 3307
     },
     {
       "id": "lyonnaise",
@@ -184,10 +200,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -25,
+      "existsTo": 486,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q10971",
+      "territory": 3374
     },
     {
       "id": "aquitaine",
@@ -195,10 +212,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -27,
+      "existsTo": 500,
       "colour": "#9f6068",
-      "wikidata": null
+      "wikidata": "Q715376",
+      "territory": 3375
     },
     {
       "id": "crete-et-cyrenaique",
@@ -206,10 +224,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -67,
+      "existsTo": 297,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q692775",
+      "territory": 3376
     },
     {
       "id": "royaume-d-armenie",
@@ -218,9 +237,10 @@
       "status": null,
       "suzerain": null,
       "existsFrom": null,
-      "existsTo": null,
+      "existsTo": 428,
       "colour": "#ae7f77",
-      "wikidata": null
+      "wikidata": "Q208404",
+      "territory": 3308
     },
     {
       "id": "cappadoce",
@@ -228,10 +248,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 18,
+      "existsTo": 700,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": "Q33490",
+      "territory": 3377
     },
     {
       "id": "bretagne-superieure",
@@ -242,7 +263,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": "Q918059",
+      "territory": 3378
     },
     {
       "id": "suiones",
@@ -253,7 +275,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#77ae93",
-      "wikidata": null
+      "wikidata": "Q956420",
+      "territory": 3309
     },
     {
       "id": "carmanie",
@@ -264,7 +287,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8c9e61",
-      "wikidata": null
+      "wikidata": "Q1734044",
+      "territory": 3379
     },
     {
       "id": "afrique-proconsulaire",
@@ -272,10 +296,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -146,
+      "existsTo": 439,
       "colour": "#9d5e66",
-      "wikidata": null
+      "wikidata": "Q181238",
+      "territory": 3380
     },
     {
       "id": "caledoniens",
@@ -286,7 +311,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bd9892",
-      "wikidata": null
+      "wikidata": "Q379394",
+      "territory": 3310
     },
     {
       "id": "asie",
@@ -294,10 +320,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -133,
+      "existsTo": 630,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": "Q210718",
+      "territory": 3381
     },
     {
       "id": "gotar",
@@ -308,7 +335,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a292bd",
-      "wikidata": "Q1496339"
+      "wikidata": "Q1496339",
+      "territory": 3311
     },
     {
       "id": "belgique",
@@ -316,10 +344,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -22,
+      "existsTo": 500,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": "Q206443",
+      "territory": 3382
     },
     {
       "id": "perside",
@@ -330,7 +359,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#829459",
-      "wikidata": null
+      "wikidata": "Q60792532",
+      "territory": 3383
     },
     {
       "id": "dalmatie",
@@ -341,7 +371,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9a5c64",
-      "wikidata": null
+      "wikidata": "Q1330965",
+      "territory": 3384
     },
     {
       "id": "dacie-superieure",
@@ -352,7 +383,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3385
     },
     {
       "id": "lusitanie",
@@ -360,10 +392,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -27,
+      "existsTo": 409,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q188650",
+      "territory": 3386
     },
     {
       "id": "mauretanie-cesarienne",
@@ -374,7 +407,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#975a62",
-      "wikidata": null
+      "wikidata": "Q734505",
+      "territory": 3387
     },
     {
       "id": "bretagne-inferieure",
@@ -385,7 +419,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#975a62",
-      "wikidata": null
+      "wikidata": "Q685537",
+      "territory": 3388
     },
     {
       "id": "bithynie-et-pont",
@@ -393,10 +428,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -63,
+      "existsTo": 400,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q913382",
+      "territory": 3389
     },
     {
       "id": "bastarnes",
@@ -407,7 +443,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8b77ae",
-      "wikidata": "Q755749"
+      "wikidata": "Q755749",
+      "territory": 3312
     },
     {
       "id": "thamudeens",
@@ -418,7 +455,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#99bd92",
-      "wikidata": null
+      "wikidata": "Q1132376",
+      "territory": 3313
     },
     {
       "id": "arabie",
@@ -426,10 +464,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
+      "existsFrom": 106,
       "existsTo": null,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": "Q221353",
+      "territory": 3390
     },
     {
       "id": "rhetie",
@@ -440,7 +479,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q156789",
+      "territory": 3391
     },
     {
       "id": "macedoine",
@@ -448,10 +488,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
+      "existsFrom": -146,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q207497",
+      "territory": 3392
     },
     {
       "id": "mesie-inferieure",
@@ -462,7 +503,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3393
     },
     {
       "id": "germanie-superieure",
@@ -470,10 +512,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 83,
+      "existsTo": 297,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q153553",
+      "territory": 3394
     },
     {
       "id": "mesie-superieure",
@@ -484,7 +527,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3395
     },
     {
       "id": "betique",
@@ -492,10 +536,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -14,
+      "existsTo": 409,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q219415",
+      "territory": 3396
     },
     {
       "id": "numidie",
@@ -506,7 +551,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": "Q12901244",
+      "territory": 3397
     },
     {
       "id": "danes",
@@ -517,7 +563,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bdbc",
-      "wikidata": null
+      "wikidata": "Q877429",
+      "territory": 3314
     },
     {
       "id": "mauretanie-tingitane",
@@ -525,10 +572,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
+      "existsFrom": 40,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q1244742",
+      "territory": 3398
     },
     {
       "id": "medie-atropatene",
@@ -536,10 +584,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": "empire-parthe",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -323,
+      "existsTo": 226,
       "colour": "#8c9e61",
-      "wikidata": null
+      "wikidata": "Q260437",
+      "territory": 3399
     },
     {
       "id": "royaume-d-albanie-du-caucase",
@@ -548,9 +597,10 @@
       "status": null,
       "suzerain": null,
       "existsFrom": null,
-      "existsTo": null,
+      "existsTo": 461,
       "colour": "#929abd",
-      "wikidata": null
+      "wikidata": "Q177076",
+      "territory": 3315
     },
     {
       "id": "marcomans",
@@ -561,7 +611,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8b77ae",
-      "wikidata": "Q209851"
+      "wikidata": "Q209851",
+      "territory": 3316
     },
     {
       "id": "norique",
@@ -569,10 +620,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -16,
+      "existsTo": 476,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": "Q131434",
+      "territory": 3400
     },
     {
       "id": "agreens",
@@ -583,7 +635,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b892bd",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3317
     },
     {
       "id": "lugiens",
@@ -594,7 +647,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a292bd",
-      "wikidata": null
+      "wikidata": "Q1094816",
+      "territory": 3318
     },
     {
       "id": "hillevions",
@@ -605,7 +659,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b1bd92",
-      "wikidata": null
+      "wikidata": "Q3796457",
+      "territory": 3319
     },
     {
       "id": "germanie-inferieure",
@@ -616,7 +671,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": "Q152136",
+      "territory": 3401
     },
     {
       "id": "babylonie",
@@ -627,7 +683,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#809159",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3402
     },
     {
       "id": "thrace",
@@ -638,7 +695,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q635058",
+      "territory": 3403
     },
     {
       "id": "narbonnaise",
@@ -646,10 +704,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -123,
+      "existsTo": 314,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q26897",
+      "territory": 3404
     },
     {
       "id": "blemmyes",
@@ -660,7 +719,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b892bd",
-      "wikidata": null
+      "wikidata": "Q934374",
+      "territory": 3320
     },
     {
       "id": "saracenes",
@@ -671,7 +731,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bdb692",
-      "wikidata": null
+      "wikidata": "Q105763",
+      "territory": 3321
     },
     {
       "id": "ruges",
@@ -682,7 +743,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b1bd92",
-      "wikidata": "Q1253884"
+      "wikidata": "Q1253884",
+      "territory": 3322
     },
     {
       "id": "achaie",
@@ -690,10 +752,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -27,
+      "existsTo": 690,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q204772",
+      "territory": 3405
     },
     {
       "id": "galatie",
@@ -701,10 +764,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -25,
+      "existsTo": 700,
       "colour": "#a66c73",
-      "wikidata": null
+      "wikidata": "Q1249412",
+      "territory": 3406
     },
     {
       "id": "burgondes",
@@ -715,7 +779,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#77ae93",
-      "wikidata": "Q150412"
+      "wikidata": "Q150412",
+      "territory": 3323
     },
     {
       "id": "pannonie-inferieure",
@@ -723,10 +788,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 103,
+      "existsTo": 300,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": "Q1247297",
+      "territory": 3407
     },
     {
       "id": "pharusiens",
@@ -737,7 +803,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bdbc",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3324
     },
     {
       "id": "pannonie-superieure",
@@ -745,10 +812,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 103,
+      "existsTo": 296,
       "colour": "#a1636b",
-      "wikidata": null
+      "wikidata": "Q642188",
+      "territory": 3408
     },
     {
       "id": "regio-x-venetia-et-histria",
@@ -759,7 +827,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#af7981",
-      "wikidata": null
+      "wikidata": "Q649505",
+      "territory": 3435
     },
     {
       "id": "italie",
@@ -770,7 +839,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5858b",
-      "wikidata": null
+      "wikidata": "Q913582",
+      "territory": 3409
     },
     {
       "id": "syrie-coele",
@@ -781,7 +851,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": "Q27150039",
+      "territory": 3410
     },
     {
       "id": "syrie-phenicie",
@@ -792,7 +863,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#975a62",
-      "wikidata": null
+      "wikidata": "Q11950672",
+      "territory": 3411
     },
     {
       "id": "goths",
@@ -803,7 +875,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#80ae77",
-      "wikidata": "Q42193"
+      "wikidata": "Q42193",
+      "territory": 3325
     },
     {
       "id": "gerrheens",
@@ -814,7 +887,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7797ae",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3326
     },
     {
       "id": "nobates",
@@ -825,7 +899,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9dae77",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3327
     },
     {
       "id": "nasamons",
@@ -836,7 +911,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae9477",
-      "wikidata": null
+      "wikidata": "Q1215696",
+      "territory": 3328
     },
     {
       "id": "cilicie",
@@ -847,7 +923,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9a5c64",
-      "wikidata": null
+      "wikidata": "Q4819648",
+      "territory": 3412
     },
     {
       "id": "hermundures",
@@ -858,7 +935,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#929bbd",
-      "wikidata": null
+      "wikidata": "Q685693",
+      "territory": 3329
     },
     {
       "id": "royaume-d-iberie",
@@ -866,10 +944,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": null,
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -299,
+      "existsTo": 580,
       "colour": "#bdb792",
-      "wikidata": null
+      "wikidata": "Q19083",
+      "territory": 3330
     },
     {
       "id": "regio-xi-transpadana",
@@ -880,7 +959,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b28086",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3436
     },
     {
       "id": "frisons",
@@ -891,7 +971,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a677ae",
-      "wikidata": "Q2769838"
+      "wikidata": "Q2769838",
+      "territory": 3331
     },
     {
       "id": "autololes",
@@ -902,7 +983,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a292bd",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3332
     },
     {
       "id": "semnons",
@@ -913,7 +995,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7782ae",
-      "wikidata": null
+      "wikidata": "Q855704",
+      "territory": 3333
     },
     {
       "id": "iazyges",
@@ -924,7 +1007,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#80ae77",
-      "wikidata": "Q837791"
+      "wikidata": "Q837791",
+      "territory": 3334
     },
     {
       "id": "vandales-hasdings",
@@ -935,7 +1019,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bdbc",
-      "wikidata": "Q499830"
+      "wikidata": "Q499830",
+      "territory": 3335
     },
     {
       "id": "adiabene",
@@ -946,7 +1031,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#84975b",
-      "wikidata": null
+      "wikidata": "Q149747",
+      "territory": 3413
     },
     {
       "id": "carpes",
@@ -957,7 +1043,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#80ae77",
-      "wikidata": "Q908469"
+      "wikidata": "Q908469",
+      "territory": 3336
     },
     {
       "id": "cimbres",
@@ -968,7 +1055,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bd9892",
-      "wikidata": null
+      "wikidata": "Q106599",
+      "territory": 3337
     },
     {
       "id": "royaume-du-bosphore",
@@ -976,10 +1064,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -437,
+      "existsTo": 370,
       "colour": "#a6826a",
-      "wikidata": null
+      "wikidata": "Q321371",
+      "territory": 3414
     },
     {
       "id": "sicile",
@@ -987,10 +1076,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -241,
+      "existsTo": 476,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": "Q691321",
+      "territory": 3415
     },
     {
       "id": "angles",
@@ -1001,7 +1091,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#77ae93",
-      "wikidata": "Q104238"
+      "wikidata": "Q104238",
+      "territory": 3338
     },
     {
       "id": "sardaigne",
@@ -1012,7 +1103,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3416
     },
     {
       "id": "regio-ii-apulia-et-calabria",
@@ -1023,7 +1115,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ad767e",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3437
     },
     {
       "id": "regio-iii-lucania-et-bruttii",
@@ -1034,7 +1127,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5858b",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3438
     },
     {
       "id": "quades",
@@ -1045,7 +1139,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#77aeac",
-      "wikidata": "Q308885"
+      "wikidata": "Q308885",
+      "territory": 3339
     },
     {
       "id": "hyrcanie",
@@ -1056,7 +1151,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#94a56c",
-      "wikidata": null
+      "wikidata": "Q48726",
+      "territory": 3417
     },
     {
       "id": "mesopotamie",
@@ -1064,10 +1160,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 116,
+      "existsTo": 637,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": "Q765845",
+      "territory": 3418
     },
     {
       "id": "elymaide",
@@ -1075,10 +1172,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": "empire-parthe",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -147,
+      "existsTo": 224,
       "colour": "#829459",
-      "wikidata": null
+      "wikidata": "Q1275158",
+      "territory": 3419
     },
     {
       "id": "dacie-malvensis",
@@ -1089,7 +1187,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3420
     },
     {
       "id": "regio-vii-etruria",
@@ -1100,7 +1199,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae787f",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3439
     },
     {
       "id": "osroene",
@@ -1111,7 +1211,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#975a62",
-      "wikidata": null
+      "wikidata": "Q11939617",
+      "territory": 3421
     },
     {
       "id": "nagnates",
@@ -1122,7 +1223,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bd9892",
-      "wikidata": null
+      "wikidata": "Q3822987",
+      "territory": 3340
     },
     {
       "id": "bures",
@@ -1133,7 +1235,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bda992",
-      "wikidata": null
+      "wikidata": "Q2530400",
+      "territory": 3341
     },
     {
       "id": "varnes",
@@ -1144,7 +1247,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a292bd",
-      "wikidata": null
+      "wikidata": "Q161561",
+      "territory": 3342
     },
     {
       "id": "vandales-silings",
@@ -1155,7 +1259,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b1bd92",
-      "wikidata": "Q509437"
+      "wikidata": "Q509437",
+      "territory": 3343
     },
     {
       "id": "iverniens",
@@ -1166,7 +1271,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae7792",
-      "wikidata": null
+      "wikidata": "Q2274934",
+      "territory": 3344
     },
     {
       "id": "epire",
@@ -1177,7 +1283,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9a5c64",
-      "wikidata": null
+      "wikidata": "Q1820754",
+      "territory": 3422
     },
     {
       "id": "lycie-et-pamphylie",
@@ -1185,10 +1292,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 74,
+      "existsTo": 325,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": "Q1246140",
+      "territory": 3423
     },
     {
       "id": "alamans",
@@ -1199,7 +1307,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9dae77",
-      "wikidata": "Q132990"
+      "wikidata": "Q132990",
+      "territory": 3345
     },
     {
       "id": "saxons",
@@ -1210,7 +1319,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#aea477",
-      "wikidata": "Q101985"
+      "wikidata": "Q101985",
+      "territory": 3346
     },
     {
       "id": "auteens",
@@ -1221,7 +1331,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#80ae77",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3347
     },
     {
       "id": "regio-viii-aemilia",
@@ -1232,7 +1343,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ad767e",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3440
     },
     {
       "id": "gepides",
@@ -1243,7 +1355,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bda992",
-      "wikidata": "Q201706"
+      "wikidata": "Q201706",
+      "territory": 3348
     },
     {
       "id": "characene",
@@ -1251,10 +1364,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": "empire-parthe",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -141,
+      "existsTo": 222,
       "colour": "#92a469",
-      "wikidata": null
+      "wikidata": "Q1062946",
+      "territory": 3424
     },
     {
       "id": "lombards",
@@ -1265,7 +1379,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bda992",
-      "wikidata": "Q130900"
+      "wikidata": "Q130900",
+      "territory": 3349
     },
     {
       "id": "royaume-de-hatra",
@@ -1274,9 +1389,10 @@
       "status": null,
       "suzerain": "empire-parthe",
       "existsFrom": null,
-      "existsTo": null,
+      "existsTo": 241,
       "colour": "#8ea064",
-      "wikidata": null
+      "wikidata": "Q6412538",
+      "territory": 3425
     },
     {
       "id": "syrie-palestine",
@@ -1284,10 +1400,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 135,
+      "existsTo": 390,
       "colour": "#9d5e66",
-      "wikidata": null
+      "wikidata": "Q1669578",
+      "territory": 3426
     },
     {
       "id": "novantes",
@@ -1298,7 +1415,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae9477",
-      "wikidata": null
+      "wikidata": "Q2306308",
+      "territory": 3350
     },
     {
       "id": "brigantes-d-hibernie",
@@ -1309,7 +1427,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b892bd",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3351
     },
     {
       "id": "robogdiens",
@@ -1320,7 +1439,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8b77ae",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3352
     },
     {
       "id": "costoboques",
@@ -1331,7 +1451,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bda992",
-      "wikidata": null
+      "wikidata": "Q869369",
+      "territory": 3353
     },
     {
       "id": "regio-i-latium-et-campania",
@@ -1342,7 +1463,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b7878d",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3441
     },
     {
       "id": "lazique-colchide",
@@ -1350,10 +1472,11 @@
       "rank": "kingdom",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -100,
+      "existsTo": 700,
       "colour": "#ab8972",
-      "wikidata": null
+      "wikidata": "Q136884",
+      "territory": 3427
     },
     {
       "id": "cherusques",
@@ -1364,7 +1487,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#aea477",
-      "wikidata": null
+      "wikidata": "Q268307",
+      "territory": 3354
     },
     {
       "id": "meates",
@@ -1375,7 +1499,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92acbd",
-      "wikidata": null
+      "wikidata": "Q2519584",
+      "territory": 3355
     },
     {
       "id": "eblaniens",
@@ -1386,7 +1511,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#8b77ae",
-      "wikidata": null
+      "wikidata": "Q3046844",
+      "territory": 3356
     },
     {
       "id": "corse",
@@ -1397,7 +1523,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#9f6068",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3428
     },
     {
       "id": "maures-baquates",
@@ -1408,7 +1535,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#77aeac",
-      "wikidata": null
+      "wikidata": "Q2883706",
+      "territory": 3357
     },
     {
       "id": "votadins",
@@ -1419,7 +1547,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a677ae",
-      "wikidata": null
+      "wikidata": "Q534149",
+      "territory": 3358
     },
     {
       "id": "scires",
@@ -1430,7 +1559,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bdb792",
-      "wikidata": "Q622776"
+      "wikidata": "Q622776",
+      "territory": 3359
     },
     {
       "id": "chypre",
@@ -1438,10 +1568,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": -58,
+      "existsTo": 688,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": "Q2967757",
+      "territory": 3429
     },
     {
       "id": "regio-ix-liguria",
@@ -1452,7 +1583,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b48288",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3442
     },
     {
       "id": "chauques",
@@ -1463,7 +1595,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#7797ae",
-      "wikidata": "Q168549"
+      "wikidata": "Q168549",
+      "territory": 3360
     },
     {
       "id": "regio-iv-samnium",
@@ -1474,7 +1607,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b28086",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3443
     },
     {
       "id": "cotins",
@@ -1485,7 +1619,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92acbd",
-      "wikidata": null
+      "wikidata": "Q430457",
+      "territory": 3361
     },
     {
       "id": "zyges",
@@ -1496,7 +1631,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bda8",
-      "wikidata": "Q1980137"
+      "wikidata": "Q1980137",
+      "territory": 3362
     },
     {
       "id": "voluntiens",
@@ -1507,7 +1643,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92bdbc",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3363
     },
     {
       "id": "regio-vi-umbria",
@@ -1518,7 +1655,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b5858b",
-      "wikidata": null
+      "wikidata": "Q1247527",
+      "territory": 3444
     },
     {
       "id": "abasges",
@@ -1529,7 +1667,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bdb692",
-      "wikidata": "Q3652371"
+      "wikidata": "Q3652371",
+      "territory": 3364
     },
     {
       "id": "chattes",
@@ -1540,7 +1679,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a677ae",
-      "wikidata": null
+      "wikidata": "Q164076",
+      "territory": 3365
     },
     {
       "id": "regio-v-picenum",
@@ -1551,7 +1691,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae787f",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3445
     },
     {
       "id": "alpes-pennines",
@@ -1562,7 +1703,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3430
     },
     {
       "id": "naristes",
@@ -1573,7 +1715,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#b1bd92",
-      "wikidata": null
+      "wikidata": "Q1215642",
+      "territory": 3366
     },
     {
       "id": "chersonese-taurique",
@@ -1584,7 +1727,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#945960",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3431
     },
     {
       "id": "alpes-grees",
@@ -1595,7 +1739,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#a56970",
-      "wikidata": null
+      "wikidata": null,
+      "territory": 3432
     },
     {
       "id": "angrivariens",
@@ -1606,7 +1751,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#99bd92",
-      "wikidata": null
+      "wikidata": "Q83150",
+      "territory": 3367
     },
     {
       "id": "alpes-cottiennes",
@@ -1614,10 +1760,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 63,
+      "existsTo": 476,
       "colour": "#9a5c64",
-      "wikidata": null
+      "wikidata": "Q623322",
+      "territory": 3433
     },
     {
       "id": "alpes-maritimes",
@@ -1625,10 +1772,11 @@
       "rank": "province",
       "status": null,
       "suzerain": "empire-romain",
-      "existsFrom": null,
-      "existsTo": null,
+      "existsFrom": 63,
+      "existsTo": 476,
       "colour": "#91575f",
-      "wikidata": null
+      "wikidata": "Q309270",
+      "territory": 3434
     },
     {
       "id": "selgoves",
@@ -1639,7 +1787,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bdb792",
-      "wikidata": null
+      "wikidata": "Q2712187",
+      "territory": 3368
     },
     {
       "id": "bructeres",
@@ -1650,7 +1799,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#bd9892",
-      "wikidata": null
+      "wikidata": "Q850223",
+      "territory": 3369
     },
     {
       "id": "tencteres",
@@ -1661,7 +1811,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#ae9477",
-      "wikidata": null
+      "wikidata": "Q1143734",
+      "territory": 3370
     },
     {
       "id": "chamaves",
@@ -1672,7 +1823,8 @@
       "existsFrom": null,
       "existsTo": null,
       "colour": "#92acbd",
-      "wikidata": null
+      "wikidata": "Q859987",
+      "territory": 3371
     }
   ]
 }
