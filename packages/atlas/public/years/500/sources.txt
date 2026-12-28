@@ -1,0 +1,32 @@
+Carte de l'an 500 — commencée à la main par le dev (13-21/12/2026), complétée le 28/12/2026. Ni GISCO, ni Cliopatria.
+
+SON DESSIN, GARDÉ
+Francs, Wisigoths, Burgondes, Ostrogoths, Vandales, Suèves, Vasconie, Empire byzantin, Gépides, Thuringiens, Saxons, Frisons, Angles, Jutes, Danois, Anglo-Saxons, Bretons insulaires. Ses fonds : Shepherd 1911 (486-526), « The Roman Empire in 500 AD » et « Ostrogoths » (Commons).
+
+SES LIMITES CORRIGÉES
+- Alamanie : agrandie jusqu'au Main et au Palatinat (Worms, Spire, Aschaffenbourg, Wurtzbourg). Spruner-Menke K01 ; les fiches de l'historien.
+- Provence, à l'est du Rhône : aux Burgondes. « Royaume Burgonde en 499 » (Commons, CC0) ; décision du dev du 14/12 (les livres).
+- Tours : aux Wisigoths. « Le concile d'Agde en 506 » (Commons) ; Grégoire de Tours.
+- Bretagne armoricaine : détachée des Francs. Mapa da Europa c. 500, Freeman 1903, K01. Rennes, Nantes et Vannes restent franques (les livres).
+- Sirmium et la Syrmie : aux Gépides (les livres). Rugiens (royaume détruit en 487-488) : remplacés par les Bavarois.
+- Danois : ramenés à la Scanie, au Blekinge et aux îles ; les Gautes au nord. Lombards : au nord du Danube.
+- Vandales : les Baléares et Malte ajoutées ; Ouarsenis, Hodna et Aurès sortis du royaume.
+
+AJOUTÉ, D'APRÈS (cartotheque/500 et 600)
+- Spruner-Menke 1880, carte 1 (476-493), domaine public. Freeman 1903, carte 13 (c. 500), domaine public.
+- « Europe en 500 », Alain.gourmaud, CC BY-SA 4.0. « Mapa da Europa c. 500 », Brendo102x, CC0. « Europe 476 CE », R. Ishida, CC BY-SA 4.0. « Zentraleuropa Ende des 5. Jahrhunderts », XPosition, CC BY-SA 3.0. « Chlodwigs Eroberungen », Altaileopard, CC0.
+- Îles Britanniques : « Britain 500 CE », Briangotts, CC BY-SA 3.0.
+- Scandinavie : « Scandza », Schreiber, CC BY-SA 3.0 ; « Beowulf Tribes », Ian Alexander, CC BY-SA 4.0.
+- Maghreb : « Vandals and North Africa 533 », Whatever748, CC0 ; « Romano-Berber Kingdoms », LeGabrie, CC BY-SA 4.0.
+- Orient : « Near East 500 AD », T. Lessman, CC BY-SA 3.0 ; « Alter Orient 500 », Enyavar, CC BY-SA 4.0 ; « Kindite Kingdom ca. 500 », Al Ameer son, CC BY-SA 4.0 ; « Kaukasus 565 », Don-kun, CC BY-SA 3.0.
+- Slaves et steppe : « Antes », Bkoalw789, CC BY 4.0.
+- Les fleuves et les côtes : Natural Earth, domaine public. Les crêtes : le relief de l'atlas.
+CONSULTÉES, jamais calquées (sous droit ou licence inconnue) : Magyarország Nemzeti Atlasza (Ve siècle) ; Istorija Tau (tribus baltes) ; Norgeshistorie (Norden ca. 500) ; McEvedy, 476.
+
+PEUPLES BALTES : un seul nom (décision du dev, 28/12/2026) pour les Courons, Semgalles, Séloniens, Samogitiens, Lituaniens, Sudoviens et Galindes, que les textes ne nomment presque tous que plus tard (Gimbutas, The Balts, 1963). « Baltes » est un mot de 1845. Les Aestii restent à part (Tacite, Cassiodore, Jordanès) ; les Estes parlent une langue finnoise. Leur contour : « Восточная Европа в V-VI вв. », Y. Koryakov, CC BY-SA 3.0 (File:East_europe_5-6cc.png), calé à 16 km près ; à l’est (haut Dniepr, culture de Touchemlia), la carte les suppose baltes et y mêle déjà des Slaves.
+
+FAIBLE
+- L'étendue de chaque peuple est approximative : les cartes n'écrivent qu'un nom. Les steppes, l'Arabie, la Nubie et la Scandinavie sont posées à la main autour de ces noms.
+- Le Caucase vient d'une carte de 565, le Maghreb d'une carte de 533.
+- Contestés : Metz et l'Alsace entre Francs et Alamans ; la Provence ; Singidunum ; Londres et York, que les livres donnent aux Bretons ; le suzerain de la Lazique, laissée souveraine.
+- Mordves, Vidivarii, Grannii et Goths de Crimée : posés d'après les textes lus par l'historien ou de mémoire (Mordves), pas d'après une carte.

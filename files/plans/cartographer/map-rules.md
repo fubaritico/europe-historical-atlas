@@ -39,6 +39,8 @@
 
 - **A small people, the Germanic ones above all, is no area of colour in 200** (the dev, 2026-12-27): too little is known of it.
 - **Colour areas begin in the 3rd and 4th centuries**, with the peoples whose border is Rome's; then the status rises: a people, a tribe, a country.
+- **In 500 the two ways live on one map** (the dev, 2026-12-28): kingdoms with their borders, and peoples. A great tribe has its colour; a small one is its name
+  alone, on a transparent ground. To be judged on the map of 500, then carried back to 200.
 - **The looks of the peoples are numbered, tribe 1 to tribe 4, never named by a use** (the dev, 2026-12-27): the one that suits is chosen by eye.
 
 ## The territories
