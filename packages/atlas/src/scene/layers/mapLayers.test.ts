@@ -261,7 +261,18 @@ function withTribe(): ReturnType<typeof build> {
   const built = build()
   built.sources.regionSet = {
     ...AUTHORED,
-    authored: { bbox: META.bbox, year: { registry: { polities: [] } } },
+    // The two polities whose common ground the hatches' fixture stripes.
+    authored: {
+      bbox: META.bbox,
+      year: {
+        registry: {
+          polities: [
+            { id: 'a', suzerain: null },
+            { id: 'b', suzerain: null },
+          ],
+        },
+      },
+    },
   } as unknown as RegionSet
   built.sources.tintLevels = [[{ r: 200, g: 40, b: 10 }]]
   built.sources.tribes = [{ polity: 'prussians', colour: '#41580b', rings: [TRIBE_RING] }]

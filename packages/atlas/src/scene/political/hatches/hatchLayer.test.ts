@@ -7,21 +7,24 @@ import { FILL_POLYGON_OFFSET } from '../tintOnRelief'
 import { TRIBE_RENDER_ORDER } from '../tribes/tribeLayer'
 
 import { HATCH_POLYGON_OFFSET, createHatchLayer } from './hatchLayer'
-import { HATCH_FRAGMENT_SHADER, HATCH_VERTEX_SHADER, hatchColourAttribute } from './hatchShader'
+import { HATCH_FRAGMENT_SHADER, hatchColourAttribute, hatchVertexShader } from './hatchShader'
 
 import type { HatchLayerOptions } from './hatchLayer'
 import type { HatchArrays } from '@europe-historical-atlas/core/pipeline/hatchBuffers'
 
 // ATLAS-399: the hatches drawn over the fills and the tribes, under every line, blended as a fill is.
 
-/** One triangle, red and blue in turn. */
+/** The vertex stage of a year of three display levels, as the fixture's. */
+const HATCH_VERTEX_SHADER = hatchVertexShader(3)
+
+/** One triangle, red and blue in turn, its band measured at three display levels. */
 const ARRAYS = (): HatchArrays => ({
   positions: new Float32Array(9),
   colours: [0, 1, 2, 3].map(() => new Uint8Array(9)),
   presence: new Uint8Array([255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0]),
   counts: new Uint8Array([2, 2, 2]),
   bandDepth: new Uint8Array(3),
-  bandKm: new Float32Array(3),
+  bandKm: [new Float32Array(3), new Float32Array(3), new Float32Array(3)],
   indices: Uint32Array.of(0, 1, 2),
 })
 
@@ -159,17 +162,22 @@ describe('createHatchLayer', () => {
       layer.setDetail(1.5)
       const { geometry, material } = layer.object
       expect([
-        ['bandDepth', 'bandKm'].every((name) => name in geometry.attributes),
-        'realmKm' in geometry.attributes,
+        ['bandDepth', 'bandKm0', 'bandKm1', 'bandKm2'].every((name) => name in geometry.attributes),
         material.uniforms.detail?.value,
-        HATCH_VERTEX_SHADER.includes('attribute float bandKm;'),
-        // ATLAS-603: a piece is its own outline at every level, so its one distance stands for each.
+        material.vertexShader === HATCH_VERTEX_SHADER,
+        // Each level reads its own distance, the deepest every level past it.
         HATCH_VERTEX_SHADER.replace(/\s+/g, ' ').includes(
-          'float kmAt(float level) { return bandKm; }'
+          'float kmAt(float level) { if (level < 0.5) return bandKm0; if (level < 1.5) return bandKm1; return bandKm2; }'
         ),
         HATCH_FRAGMENT_SHADER.includes('* mix(1.0, bandShade, strength);'),
-      ]).toEqual([true, false, 1.5, true, true, true])
+      ]).toEqual([true, 1.5, true, true, true])
       layer.dispose()
+    })
+
+    it('reads one distance at every level for a year with no homage', () => {
+      expect(hatchVertexShader(1).replace(/\s+/g, ' ')).toContain(
+        'attribute float bandKm0; float kmAt(float level) { return bandKm0; }'
+      )
     })
   })
 

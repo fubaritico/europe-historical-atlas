@@ -26,8 +26,42 @@ export function hatchColourAttribute(rank: number): string {
   return `colour${String(rank)}`
 }
 
-/** The vertex stage: the relief's uv, the stripe coordinate along the diagonal, the piece's colours and their count. */
-export const HATCH_VERTEX_SHADER = /* glsl */ `
+/**
+ * The name of the attribute holding a display level's distances.
+ * @param level - the level, `0` first
+ * @returns `bandKm0`, `bandKm1`…
+ */
+export function hatchBandAttribute(level: number): string {
+  return `bandKm${String(level)}`
+}
+
+/**
+ * The GLSL that reads a vertex's distance at a level: one attribute a level, the deepest standing for every level past it.
+ * @param levels - the year's display levels, at least one
+ * @returns the attributes and `kmAt`
+ */
+function bandLevelsGlsl(levels: number): string {
+  const names = Array.from({ length: levels }, (_, level) => hatchBandAttribute(level))
+  const attributes = names.map((name) => `attribute float ${name};`).join('\n  ')
+  const above = names
+    .slice(0, -1)
+    .map((name, level) => `if (level < ${(level + 0.5).toFixed(1)}) return ${name};`)
+    .join('\n    ')
+  return `${attributes}
+  float kmAt(float level) {
+    ${above}
+    return ${hatchBandAttribute(levels - 1)};
+  }`
+}
+
+/**
+ * The vertex stage: the relief's uv, the stripe coordinate along the diagonal, the piece's colours and their count, and
+ * its band's distances at the two levels the zoom stands between.
+ * @param levels - the year's display levels, at least one
+ * @returns the GLSL source
+ */
+export function hatchVertexShader(levels: number): string {
+  return /* glsl */ `
   attribute vec3 colour0;
   attribute vec3 colour1;
   attribute vec3 colour2;
@@ -35,7 +69,6 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   attribute vec4 presence;
   attribute float count;
   attribute float bandDepth;
-  attribute float bandKm;
   uniform vec2 plane;
   uniform float stripeWorld;
   uniform float detail;
@@ -48,9 +81,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
   varying vec3 vColour3;
   varying vec4 vPresence;
   varying float vCount;
-  float kmAt(float level) {
-    return bandKm;
-  }
+  ${bandLevelsGlsl(levels)}
   void main() {
     // The relief's uv, as the fills read it: u west→east, v = 1 at the north edge.
     vUv = vec2(position.x / plane.x + 0.5, 0.5 - position.z / plane.y);
@@ -62,8 +93,8 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
     vColour3 = colour3;
     vPresence = presence;
     vCount = count;
-    // A contested polity's band, as a fill's: one distance at every level — a piece is its own outline — in a
-    // sovereign's look from afar, a vassal's as its colour comes.
+    // A contested polity's band, as a fill's: at each level, along the outline of the pieces the same realms contest
+    // there — in a sovereign's look from afar, a vassal's as its colour comes.
     float bandBelow = floor(max(detail, 0.0));
     float bandAbove = bandBelow + 1.0;
     float bandMix = max(detail, 0.0) - bandBelow;
@@ -71,6 +102,7 @@ export const HATCH_VERTEX_SHADER = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
+}
 
 /**
  * The fragment stage: the stripe's colour, as the weights its image gives each of the piece's colours, then the bake's

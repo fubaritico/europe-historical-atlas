@@ -14,15 +14,25 @@ import { cutYearFills } from './vassalBands'
 
 import type { FillSurface } from './fillBuffers'
 import type { FillBand } from './vassalBands'
+import type { HomageLevels } from '../data/homageLevels'
 import type { OverlapHatch } from '../data/overlapHatches'
 import type { RgbColor } from '../utils/color'
+
+/** What the hatches' bands are measured with: the fills' frame and reach, and the homage their pieces are joined by. */
+export interface HatchBand extends FillBand {
+  /** The year's homage: the polity whose colour each one wears at a display level, and the deepest level. */
+  readonly homage: Pick<HomageLevels, 'ancestorAt' | 'deepest'>
+}
 
 /** The hatches' geometry, ready to be wrapped in buffers. */
 export interface HatchArrays {
   /** Each vertex's band depth — its piece's vassal's depth of homage, `0` for none (ATLAS-398) — one byte a vertex. */
   bandDepth: Uint8Array
-  /** Each vertex's signed distance to its piece's outline, km — one level: a piece is its own outline at every zoom. */
-  bandKm: Float32Array
+  /**
+   * One array per display level, level 0 first: each vertex's signed distance, km, to the outline of the pieces the same
+   * realms contest there ({@link hatchGroups}). One level when no band is measured.
+   */
+  bandKm: Float32Array[]
   /** Three floats per vertex, in world space. */
   positions: Float32Array
   /** Three bytes per vertex for each of the {@link HATCH_MAX_COLOURS} colours, the first polity's first. */
@@ -79,44 +89,59 @@ function paintStripes(
 }
 
 /**
+ * Who contests a piece at each display level: the polities covering it, each read as the one whose colour it wears there.
+ * Two pieces with one answer are measured against their outline together, so the limits between a suzerain's vassals
+ * vanish from afar under the hatches as they do in the fills (ATLAS-603's rule).
+ * @param polities - the polities covering the piece
+ * @param homage - the year's homage read as levels
+ * @returns one key per level, level 0 first; the polities' order does not change it
+ */
+export function hatchGroups(
+  polities: readonly string[],
+  homage: Pick<HomageLevels, 'ancestorAt' | 'deepest'>
+): string[] {
+  return Array.from({ length: homage.deepest + 1 }, (_, level) =>
+    JSON.stringify([...new Set(polities.map((id) => homage.ancestorAt(id, level)))].sort())
+  )
+}
+
+/**
  * Lay a year's hatches on the relief.
  * @param hatches - the pieces of common ground, in their polities' colours
  * @param surface - the relief they are laid on
  * @param warn - where a piece of more than {@link HATCH_MAX_COLOURS} polities is said: its first ones take turns
- * @param band - the frame and the reach a vassal's piece is measured with — against the piece's own outline, which is
- *   the vassal's when the whole of it is contested (the dev's case, 2026-11-09); `null` measures none
+ * @param band - the frame, the reach and the homage the pieces are measured with — at each level against the outline of
+ *   the pieces the same realms contest there, so a contested vassal's own outline once its colour is shown; `null`
+ *   measures none
  * @returns the hatches' arrays
  */
 export function hatchBuffers(
   hatches: readonly OverlapHatch[],
   surface: FillSurface,
   warn: (message: string) => void,
-  band: FillBand | null
+  band: HatchBand | null
 ): HatchArrays {
   const fills = cutYearFills(
     // Every piece measured: a sovereigns' piece wears the sovereigns' band, a vassal's the vassals' (the dev's trial).
-    hatches.map(({ rings }) => (band === null ? { rings } : { rings, banded: true })),
+    hatches.map(({ rings, polities }) =>
+      band === null
+        ? { rings }
+        : { rings, banded: true, groups: hatchGroups(polities, band.homage) }
+    ),
     surface.grid,
     band
   )
   // The fills' own laying, every piece in one placeholder tint, so the positions and indices are the fills' exactly.
-  const {
-    positions,
-    indices,
-    bandDepth,
-    bandKm: levels,
-  } = fillBuffers({
+  const placeholder = hatches.map(() => ({ r: 0, g: 0, b: 0 }))
+  // As many levels of tints as of distances (`fillBuffers` refuses another count); with no hatch, each is empty.
+  const levels = band === null ? 1 : band.homage.deepest + 1
+  const { positions, indices, bandDepth, bandKm } = fillBuffers({
     ...surface,
     fills,
-    tintLevels: [hatches.map(() => ({ r: 0, g: 0, b: 0 }))],
+    tintLevels: Array.from({ length: levels }, () => placeholder),
     bandDepths: band === null ? hatches.map(() => 0) : hatches.map(({ bandDepth }) => bandDepth),
   })
   const vertices = positions.length / 3
-  // One level of tints, so one level of distances: none is a defect of the laying, said — never a distance of nought,
-  // which would put every piece wholly in its band.
-  const bandKm = levels[0]
-  if (bandKm === undefined)
-    throw new Error('[atlas] the hatches were laid with no level of distances')
   const colours = Array.from({ length: HATCH_MAX_COLOURS }, () => new Uint8Array(vertices * 3))
   const counts = new Uint8Array(vertices)
   const presence = new Uint8Array(vertices * HATCH_MAX_COLOURS)

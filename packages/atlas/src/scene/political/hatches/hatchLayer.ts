@@ -19,7 +19,12 @@ import {
 import { FILL_POLYGON_OFFSET, MODE_INDEX, landUniforms, setUniform } from '../tintOnRelief'
 import { TRIBE_RENDER_ORDER } from '../tribes/tribeLayer'
 
-import { HATCH_FRAGMENT_SHADER, HATCH_VERTEX_SHADER, hatchColourAttribute } from './hatchShader'
+import {
+  HATCH_FRAGMENT_SHADER,
+  hatchBandAttribute,
+  hatchColourAttribute,
+  hatchVertexShader,
+} from './hatchShader'
 import { createHatchTextures } from './hatchTextures'
 
 import type { TintLook } from '../tintOnRelief'
@@ -98,9 +103,12 @@ function hatchGeometry(arrays: HatchArrays): BufferGeometry {
   // Each stripe painted or left empty (CORE-486), read as `0` or `1`.
   geometry.setAttribute('presence', new Uint8BufferAttribute(presence, 4, true))
   geometry.setAttribute('count', new Uint8BufferAttribute(counts, 1, false))
-  // A contested vassal's band (ATLAS-398): its depth of homage, read as a number, and each vertex's distance to the edge.
+  // A contested vassal's band (ATLAS-398): its depth of homage, read as a number, and each vertex's distance to
+  // the edge shown at each level.
   geometry.setAttribute('bandDepth', new Uint8BufferAttribute(bandDepth, 1, false))
-  geometry.setAttribute('bandKm', new Float32BufferAttribute(bandKm, 1))
+  bandKm.forEach((km, level) => {
+    geometry.setAttribute(hatchBandAttribute(level), new Float32BufferAttribute(km, 1))
+  })
   return geometry
 }
 
@@ -126,7 +134,7 @@ export function createHatchLayer(options: HatchLayerOptions): HatchLayer {
       stripes3: { value: stripes.three },
       stripes4: { value: stripes.four },
     },
-    vertexShader: HATCH_VERTEX_SHADER,
+    vertexShader: hatchVertexShader(options.arrays.bandKm.length),
     fragmentShader: HATCH_FRAGMENT_SHADER,
     // In the transparent pass, after the tribes; it writes an opaque colour all the same.
     transparent: true,

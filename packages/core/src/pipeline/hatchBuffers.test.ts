@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { HATCH_MAX_COLOURS } from '../data/hatchStripes'
+import { homageLevels } from '../data/homageLevels'
 
-import { hatchBuffers } from './hatchBuffers'
+import { hatchBuffers, hatchGroups } from './hatchBuffers'
 
 import type { OverlapHatch } from '../data/overlapHatches'
 
@@ -48,6 +49,27 @@ const SURFACE = {
   worldWidth: 10,
   worldDepth: 10,
 }
+
+/**
+ * Half of a square, west or east of the limit `u = 0.5`.
+ * @param polities - who contests it
+ * @param west - its west side
+ * @param east - its east side
+ * @returns the piece
+ */
+const half = (polities: string[], west: number, east: number): OverlapHatch => ({
+  polities,
+  bandDepth: 1,
+  colours: [RED, BLUE],
+  rings: [
+    [
+      { u: west, v: 0.25 },
+      { u: east, v: 0.25 },
+      { u: east, v: 0.75 },
+      { u: west, v: 0.75 },
+    ],
+  ],
+})
 
 describe('hatchBuffers', () => {
   describe('happy path', () => {
@@ -110,7 +132,14 @@ describe('hatchBuffers', () => {
   })
 
   describe('a contested vassal', () => {
-    const BAND = { bounds: { west: 0, south: 40, east: 10, north: 50 }, reachKm: 30 }
+    const BAND = {
+      bounds: { west: 0, south: 40, east: 10, north: 50 },
+      reachKm: 30,
+      homage: homageLevels([
+        { id: 'p0', suzerain: null },
+        { id: 'p1', suzerain: null },
+      ]),
+    }
 
     it('measures a vassal’s piece for its band, its vertices at its depth, some inside its edge', () => {
       const { bandDepth, bandKm } = hatchBuffers(
@@ -119,7 +148,7 @@ describe('hatchBuffers', () => {
         vi.fn(),
         BAND
       )
-      expect([new Set(bandDepth), bandKm.some((km) => km < 0)]).toEqual([new Set([1]), true])
+      expect([new Set(bandDepth), bandKm[0]?.some((km) => km < 0)]).toEqual([new Set([1]), true])
     })
 
     it('measures a piece of sovereigns too, at depth nought — the sovereigns’ band', () => {
@@ -129,7 +158,69 @@ describe('hatchBuffers', () => {
         vi.fn(),
         BAND
       )
-      expect([new Set(bandDepth), bandKm.some((km) => km < 0)]).toEqual([new Set([0]), true])
+      expect([new Set(bandDepth), bandKm[0]?.some((km) => km < 0)]).toEqual([new Set([0]), true])
+    })
+  })
+
+  // The dev, 2026-12-28, on Severia in 1500: Lithuania's lands held by Moscow kept their limits from afar, each piece
+  // banded along its own outline whatever the zoom.
+  describe('the lands of one suzerain contested by one polity', () => {
+    const HOMAGE = homageLevels([
+      { id: 'moscow', suzerain: null },
+      { id: 'lithuania', suzerain: null },
+      { id: 'bryansk', suzerain: 'lithuania' },
+      { id: 'chernigov', suzerain: 'lithuania' },
+    ])
+    const BAND = {
+      bounds: { west: 0, south: 40, east: 10, north: 50 },
+      reachKm: 30,
+      homage: HOMAGE,
+    }
+
+    /**
+     * The distances, at each level, of the vertices at the middle of the limit the two halves share.
+     * @param hatches - the two halves
+     * @returns one set of distances per level, km, rounded
+     */
+    const onTheLimit = (hatches: OverlapHatch[]): Set<number>[] => {
+      const { positions, bandKm } = hatchBuffers(hatches, SURFACE, vi.fn(), BAND)
+      return bandKm.map(
+        (level) =>
+          new Set(
+            Array.from(level).flatMap((km, vertex) =>
+              Math.abs(positions[3 * vertex] ?? 1) < 1e-6 &&
+              Math.abs(positions[3 * vertex + 2] ?? 1) < 1e-6
+                ? [Math.abs(Math.round(km))]
+                : []
+            )
+          )
+      )
+    }
+
+    it('has no edge between them from afar, and one once the vassals are shown', () => {
+      const levels = onTheLimit([
+        half(['moscow', 'bryansk'], 0.25, 0.5),
+        half(['chernigov', 'moscow'], 0.5, 0.75),
+      ])
+      // Deep inside the two together at level 0 — the reach; on the edge of each at level 1.
+      expect(levels).toEqual([new Set([30]), new Set([0])])
+    })
+
+    it('keeps the edge from afar between grounds two different pairs contest', () => {
+      const levels = onTheLimit([
+        half(['moscow', 'bryansk'], 0.25, 0.5),
+        half(['lithuania', 'chernigov'], 0.5, 0.75),
+      ])
+      expect(levels[0]).toEqual(new Set([0]))
+    })
+
+    it('names who contests a piece at each level, whatever the order of its polities', () => {
+      expect([
+        hatchGroups(['moscow', 'bryansk'], HOMAGE)[0] ===
+          hatchGroups(['chernigov', 'moscow'], HOMAGE)[0],
+        hatchGroups(['moscow', 'bryansk'], HOMAGE)[1] ===
+          hatchGroups(['chernigov', 'moscow'], HOMAGE)[1],
+      ]).toEqual([true, false])
     })
   })
 

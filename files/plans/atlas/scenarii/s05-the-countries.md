@@ -135,6 +135,13 @@ Scenario: an overlap with a country with no colour
   And the band of that ground is the coloured country's, never the uncoloured one's
   When both countries of a ground have no colour
   Then the ground is not hatched
+
+# The dev, 2026-12-28, on Severia in 1500 — tried on the dev server the same evening.
+Scenario: the lands of one suzerain, held by another country
+  Given Lithuania's lands of Severia, overlapped by Moscow
+  Then from afar they are one hatched ground, no limit showing between them
+  When I zoom in to the level that shows the direct vassals
+  Then the limits between those lands show under the hatches, as between any vassals
 ```
 
 > **Built 2026-11-14 (CARTO-445), not walked yet** — `core` and the atlas; the Cartographer's colour field waits on the

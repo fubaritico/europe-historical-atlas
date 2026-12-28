@@ -4,6 +4,7 @@
  */
 
 import { hatchStripeWorld } from '@europe-historical-atlas/core/data/hatchStripes'
+import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import { BAND_REACH_KM } from '@europe-historical-atlas/core/data/vassalBand'
 import { hatchBuffers } from '@europe-historical-atlas/core/pipeline/hatchBuffers'
 
@@ -26,11 +27,12 @@ import type { LayerContext } from '../../layers/layerContext'
  */
 export function rebuildHatches(context: LayerContext, grid: { segX: number; segY: number }): void {
   const { scene, dev, sources, handles } = context
-  const bounds = sources.regionSet?.authored?.bbox
+  const authored = sources.regionSet?.authored
   const relief = handles.relief
   const texture = handles.texture
   // A year with no overlap draws none — the common case, not a refusal.
-  if (sources.hatches.length === 0 || !bounds || !relief || !texture || !sources.heightmap) return
+  if (sources.hatches.length === 0 || !authored || !relief || !texture || !sources.heightmap) return
+  const bounds = authored.bbox
   const worldDepth = meshWorldDepth(sources.heightmap.meta, WORLD_WIDTH)
   const arrays = hatchBuffers(
     sources.hatches,
@@ -38,7 +40,7 @@ export function rebuildHatches(context: LayerContext, grid: { segX: number; segY
     (message) => {
       console.warn(message)
     },
-    { bounds, reachKm: BAND_REACH_KM }
+    { bounds, reachKm: BAND_REACH_KM, homage: homageLevels(authored.year.registry.polities) }
   )
   handles.hatches = createHatchLayer({
     arrays,

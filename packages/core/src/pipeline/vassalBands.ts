@@ -18,7 +18,7 @@
  * within the straightness of a relief cell — the accuracy a tribe's band already has.
  *
  * **Since 2026-12-14 the countries are image tiles** (ATLAS-635, `imageTiles`), their bands painted at the bake: what
- * this cut lays now is the overlaps' hatches (`hatchBuffers`), each piece its own group, one level.
+ * this cut lays now is the overlaps' hatches (`hatchBuffers`), the pieces the same realms contest at a level one group.
  */
 
 import polygonClipping from 'polygon-clipping'
