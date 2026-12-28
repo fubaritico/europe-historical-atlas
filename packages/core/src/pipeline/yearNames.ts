@@ -34,6 +34,16 @@ import type { Region } from '../data/regionSource'
  */
 export const NAME_GRID_WIDTH = 1200
 
+/**
+ * The names set taller than the rule sets them, by polity: an exception by hand, so the rule stays as it is for every
+ * other name (the dev, 2026-12-28). The Roman Empire lies around its sea: its line crosses little land, so the rule
+ * reads it as thin and writes it small.
+ *
+ * **No key of the baked names holds this table**: after a change here, bake the maps that name the polity again
+ * (`bake:year 200`) and raise `BAKE_VERSION` (`atlas/bake/mapKeys.ts`), or the names placed before stay served.
+ */
+const OWN_HEIGHT_SHARE: ReadonlyMap<string, number> = new Map([['empire-romain', 1.8]])
+
 /** One character measured at a font size of one. */
 export interface GlyphMetric {
   /** Its advance: its width, plus the spacing after it. */
@@ -171,10 +181,13 @@ function levelNames(
   const shortOf = new Map(asked.map(({ owner, text }) => [owner, text]))
   const placement = place(
     asked.map(({ owner, text }) => {
-      const full = request.fullNames[polityOf(ids, owner)]
+      const id = polityOf(ids, owner)
+      const full = request.fullNames[id]
+      const heightShare = OWN_HEIGHT_SHARE.get(id)
+      const own = heightShare === undefined ? {} : { heightShare }
       return full === undefined || full === text
-        ? { owner, text }
-        : { owner, text: full, shorter: text }
+        ? { owner, text, ...own }
+        : { owner, text: full, shorter: text, ...own }
     })
   )
   return {

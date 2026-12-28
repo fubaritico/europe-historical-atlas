@@ -56,6 +56,8 @@ export interface NameRequest {
    * where « Kingdom of France » does not fit (the dev, 2026-10-29: *« Kingdom of France → France »*).
    */
   readonly shorter?: string
+  /** This name's own height share, in place of {@link ConstructionOptions.heightShare}; absent for every ordinary name. */
+  readonly heightShare?: number
 }
 
 /** What every name keeps to: how it is set, and where. */
@@ -261,6 +263,8 @@ interface Task {
   readonly owner: number
   /** The texts, in order. */
   readonly tries: readonly Try[]
+  /** The name's own height share, when it has one ({@link NameRequest.heightShare}). */
+  readonly heightShare: number | undefined
   /** The realm. */
   readonly space: NameSpace
   /** Which of the owner's realms it is, `0` the largest. */
@@ -287,6 +291,7 @@ function tasksOf(
       return (realms.get(request.owner) ?? []).map((space, piece) => ({
         owner: request.owner,
         tries,
+        heightShare: request.heightShare,
         space,
         piece,
       }))
@@ -311,7 +316,11 @@ function placeInRealm(
   const open = occupancy === undefined ? space : withOccupied(space, occupancy, tag)
   const fitting = fittingOf(open, options.neighbourBite)
   for (const { text, name, minSize } of tries) {
-    const set = constructName(fitting, name, { ...options, minSize })
+    const set = constructName(fitting, name, {
+      ...options,
+      minSize,
+      heightShare: task.heightShare ?? options.heightShare,
+    })
     if (set === null) continue
     const glyphs = layOut(set, name, space)
     if (occupancy !== undefined)

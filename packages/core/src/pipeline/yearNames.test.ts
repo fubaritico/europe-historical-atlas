@@ -102,6 +102,22 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const rename = (id: string): YearNamesRequest => ({
+  ...REQUEST,
+  regions: [rectangle(id, 0.02, 0.5), rectangle('duke', 0.5, 0.98)],
+  bearersByLevel: [[id, 'duke']],
+  names: { [id]: 'Ab', duke: 'Cd' },
+  options: { ...REQUEST.options, heightShare: 0.2 },
+})
+
+const sizes = (id: string): Map<string, number> =>
+  new Map(placeYearNames(rename(id)).levels[0]?.placed.map(({ polity, size }) => [polity, size]))
+
+const first = (id: string): { form: string; size: number } | undefined =>
+  placeYearNames({ ...rename(id), fullNames: { [id]: 'Abc' } }).levels[0]?.placed.find(
+    ({ polity }) => polity === id
+  )
+
 describe('placeYearNames', () => {
   describe('happy path', () => {
     it('places the names of every level, by polity', () => {
@@ -114,6 +130,18 @@ describe('placeYearNames', () => {
   })
 
   describe('variants', () => {
+    it('writes the Roman Empire taller than the rule, and every other name as the rule has it', () => {
+      const [ruled, own] = [sizes('king'), sizes('empire-romain')]
+      expect(own.get('empire-romain')).toBeGreaterThan(ruled.get('king') ?? Number.NaN)
+      expect(own.get('duke')).toBe(ruled.get('duke'))
+    })
+
+    it('writes its full name taller too', () => {
+      const [ruled, own] = [first('king'), first('empire-romain')]
+      expect([ruled?.form, own?.form]).toEqual(['full', 'full'])
+      expect(own?.size).toBeGreaterThan(ruled?.size ?? Number.NaN)
+    })
+
     // The dev, 2026-11-09: on contested ground the polity that was there keeps its name — the earlier keeps a shared cell.
     it('asks the grid for the earlier of two polities covering a cell', () => {
       const raster = vi.spyOn(rasterModule, 'rasteriseRegions')
