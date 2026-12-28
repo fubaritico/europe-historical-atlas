@@ -1,0 +1,415 @@
+SOURCES ET LICENCES DE LA CARTE 1400
+Écrit le 22/12/2026. Pour l'historien : ce qui est à saisir dans le CMS (collection « Sources »).
+
+CALQUE : le tracé a été repris de cette source. Sa licence s'applique à la carte.
+
+AUCUNE FRONTIÈRE DE GISCO.
+
+LICENCE DE L'ENSEMBLE : CC BY-SA 4.0. Plusieurs cartes employées l'imposent : si la carte est publiée,
+elle doit l'être sous cette licence, avec les mentions ci-dessous.
+
+À SAISIR DANS LE CMS : rien, tout y est depuis le 23/12/2026.
+
+=== A. LES SOURCES EMPLOYÉES ===
+
+1. Holy Roman Empire 1400 (HRR 1400)
+   Auteur           : Ziegelbrenner
+   Ouvrage          : Wikimedia Commons, File:HRR 1400.png
+   Date représentée : 1400
+   Adresse          : https://commons.wikimedia.org/wiki/File:HRR_1400.png
+   Licence          : CC BY 2.5
+   Emploi           : CALQUE
+   A servi à        : le Saint-Empire
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/empire-ouest/commons-hrr_1400.png
+   Dans la base     : n° 10218
+   Mention          : Adapté de « HRR 1400 », Ziegelbrenner (2010), Wikimedia Commons, CC BY 2.5.
+
+2. Frankreich im XIV. und XV. Jahrhundert
+   Auteur           : Gustav Droysen, Richard Andree
+   Ouvrage          : Allgemeiner historischer Handatlas (1886)
+   Date représentée : XIVe et XVe siècles
+   Adresse          : https://commons.wikimedia.org/wiki/File:Professor_G._Droysens_Allgemeiner_historischer_Handatlas_1886_(134037951).jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : la France
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1200/france/droysen-1886-p50.jpg
+   Dans la base     : déjà en base, n° 8724
+   Mention          : Gustav Droysen (1886), domaine public.
+   À savoir         : la planche mêle deux siècles : chaque comté est à vérifier pour 1400.
+
+3. Skandinavien seit der Calmarischen Union 1397
+   Auteur           : Karl von Spruner, Theodor Menke
+   Ouvrage          : Hand-Atlas (Gotha, Perthes, 1880), Karte 66
+   Date représentée : 1397 et après
+   Adresse          : https://commons.wikimedia.org/wiki/File:Spruner-Menke_Handatlas_1880_Karte_66.jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : la Scandinavie
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/scandinavie/ (spruner-menke-1880-k66)
+   Dans la base     : déjà en base, n° 9081
+   Mention          : Spruner et Menke (1880), domaine public.
+
+4. The Teutonic Order and the Hanseatic League at their Height
+   Auteur           : Earle W. Dow
+   Ouvrage          : Atlas of European History (New York, Henry Holt, 1909), pl. 14²
+   Date représentée : vers 1400
+   Adresse          : https://archive.org/details/atlasofeuropeanh00dowe/page/n67
+   Licence          : domaine public
+   Emploi           : CALQUE, par votre dessin « 1400-from-plates »
+   A servi à        : l’ordre Teutonique ; la Livonie, la Samogitie et Gotland viennent aussi de votre dessin
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/europe/dow-1909-pl14-2.jpg
+   Dans la base     : déjà en base, n° 8988
+   Mention          : Earle W. Dow (1909), domaine public.
+   À savoir         : pour la Livonie, la carte que vous suiviez n’est pas confirmée.
+
+5. Map of the Holy Roman Empire in 1356, Original creation
+   Auteur           : Cameron Pauley
+   Ouvrage          : Wikimedia Commons, File:Holy Roman Empire at the Golden Bull of 1356.png
+   Date représentée : 1356
+   Adresse          : https://commons.wikimedia.org/wiki/File:Holy_Roman_Empire_at_the_Golden_Bull_of_1356.png
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : les parties du Saint-Empire que la carte n° 1 laisse vides
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/empire-ouest/commons-saint-empire-bulle-d-or-1356.png
+   Dans la base     : en base, n° 10114
+   Mention          : Adapté de « Map of the Holy Roman Empire in 1356, Original creation », Cameron Pauley, Wikimedia Commons, CC BY-SA 4.0.
+   À savoir         : carte de 1356
+
+6. Rectified map of Italy (1402) since Pramzan and Augusta89 but with the dalmatian coast (see discussion file)
+   Auteur           : Mélomène
+   Ouvrage          : Wikimedia Commons, File:Map of Italy (1402)-fr.png
+   Date représentée : 1402
+   Adresse          : https://commons.wikimedia.org/wiki/File:Map_of_Italy_(1402)-fr.png
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : l'Italie, la Corse, la Sardaigne, la Sicile et la côte dalmate
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/italie/commons-italie-1402.png
+   Dans la base     : en base, n° 10115
+   Mention          : Adapté de « Rectified map of Italy (1402) since Pramzan and Augusta89 but with the dalmatian coast (se », Mélomène, Wikimedia Commons, CC BY-SA 4.0.
+   À savoir         : carte de 1402
+
+7. atlas of world history Europe 1400
+   Auteur           : Alain.gourmaud
+   Ouvrage          : Wikimedia Commons, File:Europe en 1400.pdf
+   Date représentée : 1400
+   Adresse          : https://commons.wikimedia.org/wiki/File:Europe_en_1400.pdf
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : la Bosnie, la Serbie et les raccords entre les autres cartes
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/europe/commons-europe-en-1400-gourmaud.png
+   Dans la base     : en base, n° 10116
+   Mention          : Adapté de « atlas of world history Europe 1400 », Alain.gourmaud, Wikimedia Commons, CC BY-SA 4.0.
+
+8. Kingdoms of the Crown of Castile (1400).
+   Auteur           : Té y kriptonita, Gabago, d'après HansenBCN
+   Ouvrage          : Wikimedia Commons, File:Corona de Castilla 1400 en.svg
+   Date représentée : 1400
+   Adresse          : https://commons.wikimedia.org/wiki/File:Corona_de_Castilla_1400_en.svg
+   Licence          : CC BY-SA 3.0
+   Emploi           : CALQUE
+   A servi à        : la Castille et ses royaumes, le Portugal, la Navarre, Grenade
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iberie/commons-couronne-de-castille-1400.png
+   Dans la base     : en base, n° 10117
+   Mention          : Adapté de « Kingdoms of the Crown of Castile (1400). », Té y kriptonita, Gabago, d'après HansenBCN, Wikimedia Commons, CC BY-SA 3.0.
+
+9. Historical map of Ireland from http://www.wesleyjohnston.com/users/ireland/maps/historical/map1300.gif
+   Auteur           : non donné par la page (carte tirée du site de Wesley Johnston)
+   Ouvrage          : Wikimedia Commons, File:Ireland 1450.png
+   Date représentée : 1450
+   Adresse          : https://commons.wikimedia.org/wiki/File:Ireland_1450.png
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : l'Irlande
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/iles-britanniques/commons-irlande-1450.png
+   Dans la base     : en base, n° 10118
+   Mention          : Adapté de « Historical map of Ireland from http://www.wesleyjohnston.com/users/ireland/maps/historical », non donné par la page (carte tirée du site de Wesley Johnston), Wikimedia Commons, domaine public.
+   À savoir         : carte de 1450
+
+10. Kingdoms of the Maghreb in the 15th century
+   Auteur           : Rowanwindwhistler
+   Ouvrage          : Wikimedia Commons, File:Maghreb 15th Century.svg
+   Date représentée : 1401 à 1500
+   Adresse          : https://commons.wikimedia.org/wiki/File:Maghreb_15th_Century.svg
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : les Mérinides, les Zianides, les Hafsides
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/maghreb/commons-maghreb-15e-siecle.png
+   Dans la base     : en base, n° 10119
+   Mention          : Adapté de « Kingdoms of the Maghreb in the 15th century », Rowanwindwhistler, Wikimedia Commons, CC BY-SA 4.0.
+   À savoir         : carte du XVe siècle, sans année précise
+
+11. Magyarország a honfoglalás korában (la Hongrie au temps de la conquête, vers 900 ; titre non imprimé sur l’image)
+   Auteur           : Sándor Márki, dessin de József Homolka
+   Ouvrage          : Pallas Nagy Lexikona (encyclopédie), gravée et imprimée par Posner Károly Lajos és Fia — année à trouver
+   Date représentée : 896 à 900
+   Adresse          : origine du fichier non relevée ; déposée par le dev
+   Licence          : domaine public (à confirmer : date d’impression non lue)
+   Emploi           : CALQUE
+   A servi à        : la Slavonie et la Transylvanie, à l’intérieur de la Hongrie
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/900/hongrie-pologne/pallas-magyarorszag-honfoglalas-marki.jpg
+   Dans la base     : en base, n° 10120
+   Mention          : Adapté de « Magyarország a honfoglalás korában (la Hongrie au temps de la conquête, vers 900 ; titre n », Sándor Márki, dessin de József Homolka, domaine public (à confirmer : date d’impression non lue).
+   À savoir         : ATTENTION : cette carte montre la Hongrie vers 900. Ces deux tracés sont à reprendre. Date d'impression non lue.
+
+12. Map of the southern Balkans, 1410
+   Auteur           : Constantine Plakidas
+   Ouvrage          : Wikimedia Commons, File:Map of the southern Balkans, 1410.svg
+   Date représentée : 1410
+   Adresse          : https://commons.wikimedia.org/wiki/File:Map_of_the_southern_Balkans,_1410.svg
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : les Balkans du sud, la Grèce et les îles de l'Égée
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/balkans-byzance/commons-sud-des-balkans-1410.png
+   Dans la base     : en base, n° 10121
+   Mention          : Adapté de « Map of the southern Balkans, 1410 », Constantine Plakidas, Wikimedia Commons, CC BY-SA 4.0.
+   À savoir         : carte de 1410. Les beyliks d'Anatolie, la Thessalie et Thessalonique ont été laissés aux Ottomans, comme avant la bataille d'Ankara (1402). L'auteur dit lui-même que plusieurs limites sont incertaines.
+
+13. Map of the Grand Duchy of Lithuania and the Crown of the Kingdom of Poland, 1386-1434
+   Auteur           : Poznaniak, Julieta39
+   Ouvrage          : Wikimedia Commons, File:Map of the Grand Duchy of Lithuania (pink) and the Crown of the Kingdom of Poland (red) in 1386 - 1434-fixed.png
+   Date représentée : 1386 à 1434
+   Adresse          : https://commons.wikimedia.org/wiki/File:Map_of_the_Grand_Duchy_of_Lithuania_(pink)_and_the_Crown_of_the_Kingdom_of_Poland_(red)_in_1386_-_1434-fixed.png
+   Licence          : CC BY-SA 3.0
+   Emploi           : CALQUE
+   A servi à        : la Pologne, la Mazovie, Belz, la Podolie, la Lituanie, la Moldavie, la Valachie, Théodoro
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/hongrie-pologne/commons-pologne-lituanie-1386-1434.png
+   Dans la base     : en base, n° 10122
+   Mention          : Adapté de « Map of the Grand Duchy of Lithuania and the Crown of the Kingdom of Poland, 1386-1434 », Poznaniak, Julieta39, Wikimedia Commons, CC BY-SA 3.0.
+   À savoir         : carte de 1386 à 1434
+
+14. Rus' in 1389
+   Auteur           : Koryakov Yuri
+   Ouvrage          : Wikimedia Commons, File:Rus-1389.png
+   Date représentée : 1389
+   Adresse          : https://commons.wikimedia.org/wiki/File:Rus-1389.png
+   Licence          : CC BY-SA 2.5
+   Emploi           : CALQUE
+   A servi à        : Novgorod, Pskov, Viatka, Moscou, Rostov, Iaroslavl, Tver, Rjev, Nijni Novgorod, Riazan, la Haute-Oka
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/rus/commons-rus-1389.png
+   Dans la base     : en base, n° 10123
+   Mention          : Adapté de « Rus' in 1389 », Koryakov Yuri, Wikimedia Commons, CC BY-SA 2.5.
+   À savoir         : carte de 1389. Nijni Novgorod est passée à Moscou en 1392 : à vérifier pour 1400.
+
+15. Tamerlane empire in 1399-1401
+   Auteur           : Jaume Ollé Casals
+   Ouvrage          : Wikimedia Commons, File:Tamerla 1399-1401.png
+   Date représentée : 1399 à 1401
+   Adresse          : https://commons.wikimedia.org/wiki/File:Tamerla_1399-1401.png
+   Licence          : CC BY-SA 4.0
+   Emploi           : CALQUE
+   A servi à        : l'empire de Tamerlan, la Géorgie, Trébizonde, le Chirvan, Erzincan, les Kara Koyunlu, les Ak Koyunlu, les Jalayirides, Ormuz, le Makran
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/moyen-orient/commons-tamerlan-1399-1401.png
+   Dans la base     : en base, n° 10124
+   Mention          : Adapté de « Tamerlane empire in 1399-1401 », Jaume Ollé Casals, Wikimedia Commons, CC BY-SA 4.0.
+   À savoir         : calage peu précis : environ 17 km en moyenne, jusqu’à 50 km
+
+16. 15世紀前半の西アジアの地図
+   Auteur           : トムル
+   Ouvrage          : Wikimedia Commons, File:15世紀前半の西アジア.png
+   Date représentée : 1400 à 1450
+   Adresse          : https://commons.wikimedia.org/wiki/File:15世紀前半の西アジア.png
+   Licence          : CC0
+   Emploi           : CALQUE
+   A servi à        : les Mamelouks et les raccords d'Asie occidentale
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/moyen-orient/commons-asie-occidentale-debut-15e-siecle.png
+   Dans la base     : en base, n° 10125
+   Mention          : Adapté de « 15世紀前半の西アジアの地図 », トムル, Wikimedia Commons, CC0.
+   À savoir         : première moitié du XVe siècle
+
+17. 1400年頃のジョチ・ウルス周辺地図
+   Auteur           : トムル
+   Ouvrage          : Wikimedia Commons, File:1400年頃のジョチ・ウルス.png
+   Date représentée : 1400
+   Adresse          : https://commons.wikimedia.org/wiki/File:1400年頃のジョチ・ウルス.png
+   Licence          : CC0
+   Emploi           : CALQUE
+   A servi à        : la Horde d'or et les Ouzbeks
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/rus/commons-horde-d-or-vers-1400.png
+   Dans la base     : en base, n° 10126
+   Mention          : Adapté de « 1400年頃のジョチ・ウルス周辺地図 », トムル, Wikimedia Commons, CC0.
+
+18. Natural Earth 1:10m
+   Auteur           : Natural Earth
+   Ouvrage          : données vectorielles
+   Date représentée : aujourd’hui
+   Adresse          : https://www.naturalearthdata.com/
+   Licence          : domaine public
+   Emploi           : CALQUE (données)
+   A servi à        : les côtes ; et des limites administratives ACTUELLES, faute de carte ancienne : Galles, marches galloises, Cornouailles, Durham, Chester, Lancastre, Écosse, seigneurie des Îles, Orcades, Barcelone, Valence, Majorque, Roussillon, Croatie
+   Fichier          : /Volumes/Acer/atlas-historien/outils/geodata/naturalearth/
+   Dans la base     : déjà en base, n° 10113
+   Mention          : « Made with Natural Earth » (facultative)
+
+19. Europe 1500 Infobox
+   Auteur           : HetmanTheResearcher
+   Ouvrage          : Wikimedia Commons, File:Europe 1500 Infobox.svg
+   Date représentée : 1500
+   Adresse          : https://commons.wikimedia.org/wiki/File:Europe_1500_Infobox.svg
+   Licence          : CC BY 4.0
+   Emploi           : CALQUE
+   A servi à        : le contour de la Hongrie, pour qu’il soit le même en 1400 et en 1500
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/europe/commons-europe-1500-infobox.png
+   Dans la base     : en base, n° 10127
+   Mention          : Adapté de « Europe 1500 Infobox », HetmanTheResearcher, Wikimedia Commons, CC BY 4.0.
+
+20. Deutschland im XV. Jahrhundert
+   Auteur           : Gustav Droysen, Richard Andree
+   Ouvrage          : Allgemeiner historischer Handatlas (1886)
+   Date représentée : XVe siècle
+   Adresse          : https://commons.wikimedia.org/wiki/File:Professor_G._Droysens_Allgemeiner_historischer_Handatlas_1886_(134037792).jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : l’Artois
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/empire-ouest/droysen-1886-p31.jpg
+   Dans la base     : déjà en base, n° 9096
+   Mention          : Gustav Droysen (1886), domaine public.
+
+Le Saint-Empire, repris le 26/12/2026 :
+   Holy Roman Empire 1400 (HRR 1400), Ziegelbrenner, CC BY 2.5 : zones rendues à leur détenteur (Wurtzbourg, Bamberg, Confédération suisse, Valais, Coire, Brixen, Prüm, Padoue, Autriche antérieure au sud du Rhin, Frise).
+   Deutschland im XIV. Jahrhundert, G. Droysen, R. Andree, 1886, domaine public : la principauté épiscopale de Verden.
+      https://commons.wikimedia.org/wiki/File:Professor_G._Droysens_Allgemeiner_historischer_Handatlas_1886_(134037786).jpg
+   Une ville par territoire : le siège, choisi par le codeur ; sa position et son identifiant viennent de Wikidata. La carte prouve le territoire, pas toujours la ville.
+
+=== B. CE QUI N'A PAS DE CARTE ANCIENNE ===
+
+Repris des cartes 1300 et 1400 du projet, où le tracé a été calculé d'après les fiches de villes :
+   Nénètses, Iougra, Perm de la Vytchegda, Grande Perm, Maris, Petchora, Oudmourtes, Rassoulides, Bahrani, Mahdids.
+   18 points sur environ 5 260 y viennent de Cliopatria (CC BY 4.0, n° 10111) : Iougra (8), Maris (7), Rassoulides (3).
+Remplis sans source de tracé : tribus bédouines d'Arabie, Guanches (Canaries), Inuits du Groenland, Mordves.
+Laissé vide, à votre demande : le Sahara et l'Afrique subsaharienne.
+
+--- Ajouté le 25/12/2026 : les terres de Pologne (CALQUE, à saisir dans le CMS) ---
+   - Wikimedia Commons, File:Kujawy księstwa dzielnicowe XIV w.jpg — CC0 — Bydgoszcz et Gniewkowo
+     /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1400/vassaux-pologne-2026-12-25/cartes/Kujawy_księstwa_dzielnicowe_XIV_w.jpg
+   - Wikimedia Commons, File:Ziemia Sanocka.png — CC BY-SA 4.0 — la terre de Sanok (carte sans date ; auteur à relever)
+     /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1400/vassaux-pologne-2026-12-25/cartes/Ziemia_Sanocka.png
+   - Wikimedia Commons, File:Ziemia Przemyska.png — CC BY-SA 4.0 — Stryj (carte sans date ; auteur à relever)
+     /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1400/vassaux-pologne-2026-12-25/cartes/Ziemia_Przemyska.png
+   Les autres terres viennent de la carte Pologne-Lituanie 1386-1434, déjà citée plus haut.
+
+--- Ajouté le 25/12/2026 : la Bohême, la Moravie et les Lusaces ---
+   - Josef Kalousek, Země koruny české od časů Karla IV. do války třicetileté, 1898, Wikimedia Commons, domaine public (CALQUE)
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/empire-est/kalousek-1898-zeme-koruny-ceske.jpg
+     La Moravie y a six cercles, d'après des cartes du 18e siècle ; Kalousek écrit qu'après 1348 il n'y en avait que deux : deux sont dessinés.
+   - Cameron Pauley, The Bohemian Realm during the Hussite Wars (1419-1434), Wikimedia Commons, CC BY-SA 4.0 (contrôle ; Cottbus et Peitz dans la Lusace)
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/empire-est/boheme-1419-1434-thewisebeluga.png
+   - La Nouvelle-Bohême et la principauté de Passau : la carte n° 1 (HRR 1400).
+
+--- Ajouté le 26/12/2026 : les comtés et les duchés d'Angleterre ---
+   - Historic Counties Trust, The Historic County Borders Project — libre de tout usage, mention souhaitée (CALQUE)
+     https://county-borders.co.uk — « This map made use of data provided by the Historic County Borders Project. »
+   - R. L. Poole, England and Wales under the House of Lancaster (1399-1461), 1902, domaine public (CALQUE pour la marche de Galles ; contrôle)
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iles-britanniques/poole-1902-map20.jpg
+   - Ian Barnes, Historical Atlas of the British Isles, carte « British Isles 1399-1488 » : sous droit, lue pour contrôle.
+
+E1. Die Länder am Aegäischen und Schwarzen Meer 1311–1390
+   Auteur           : Karl von Spruner, Theodor Menke
+   Ouvrage          : Hand-Atlas, 3e éd. (Gotha, Perthes, 1880), Karte 88
+   Date représentée : 1311-1390
+   Adresse          : https://commons.wikimedia.org/wiki/File:Spruner-Menke_Handatlas_1880_Karte_88.jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : les limites des provinces d'Anatolie de l'ouest (anciens beyliks)
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/balkans-byzance/spruner-menke-1880-k88.jpg
+   Dans la base     : oui, depuis le 26/12/2026
+
+E2. Osmânisches Reich und Nachbarländer 1391–1452
+   Auteur           : Karl von Spruner, Theodor Menke
+   Ouvrage          : Hand-Atlas, 3e éd. (Gotha, Perthes, 1880), Karte 89
+   Date représentée : 1391-1452
+   Adresse          : https://commons.wikimedia.org/wiki/File:Spruner-Menke_Handatlas_1880_Karte_89.jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : les limites d'Ankara, Karaman, Kastamonu, Çankırı, Amasya, Sivas, Kayseri
+   Fichier          : /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/balkans-byzance/spruner-menke-1880-k89.jpg
+   Dans la base     : oui, depuis le 26/12/2026
+
+Posé à la main, sans carte (26/12/2026) : les limites des onze provinces ottomanes des Balkans, celles de Kocaeli et de Bolu en partie, et celles de Sinope.
+
+F1. Carte du royaume de France pendant la mission de Jeanne d'Arc (1429-1430)
+   Auteur           : Auguste Longnon
+   Ouvrage          : carte de 1875
+   Date représentée : 1429-1430
+   Adresse          : https://commons.wikimedia.org/wiki/File:Carte_du_royaume_de_France_pendant_la_mission_de_Jeanne_d%27Arc_1429-1430.jpg
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : Calais, Boulogne, Saint-Pol, Eu, Mortain, Alençon, Perche, Guise, Coucy, Soissons, Clermont, Valois, Beauvais, Reims, Rethel, Vertus, Châlons, Étampes, Joigny, Vendôme, Langres, Castres, Narbonne, Rodez, Viviers
+   Dans la base     : oui, depuis le 26/12/2026
+
+Posé à la main (26/12/2026) : les limites entre les douze morceaux du domaine royal. La carte montre 1429, pas 1400.
+
+I1. Provinces of the Crown of Castile in 1590
+   Auteur           : Tyk
+   Ouvrage          : Wikimedia Commons, d'après J. Burgueño, Geografía política de la España constitucional (1996)
+   Date représentée : 1590
+   Adresse          : https://commons.wikimedia.org/wiki/File:Provinces_Crown_of_Castile_1590.svg
+   Licence          : CC BY-SA 3.0
+   Emploi           : CALQUE
+   A servi à        : les provinces de Castille et du Portugal
+
+I2. Crown of Aragon - 1209-1446 A. D.
+   Auteur           : Cyowari
+   Ouvrage          : DeviantArt, 2019
+   Date représentée : 1209-1446
+   Adresse          : https://www.deviantart.com/cyowari
+   Licence          : TOUS DROITS RÉSERVÉS
+   Emploi           : cinq comtés repris (Urgell, Pallars, Empúries, Roussillon, Cerdagne)
+
+I3. Iberische Halbinsel von 1257 bis 1479 (Spruner-Menke, Hand-Atlas, 1880, Karte 17)
+   Licence          : domaine public
+   Emploi           : CALQUE
+   A servi à        : la Ribagorce
+
+Posé à la main (26/12/2026) : Cardona, Gandia, la limite de l'Estrémadure castillane au nord, celle entre l'Estrémadure portugaise et l'Alentejo.
+
+=== C. CARTES RANGÉES SUR ACER MAIS NON CALQUÉES ===
+
+   - Wikimedia Commons, File:Iberian Kingdoms in 1400.svg — Té y kriptonita. Based on Image:Conquista Hispania.svg by HansenBCN. — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Iberian_Kingdoms_in_1400.svg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iberie/commons-royaumes-iberiques-1400.png
+   - Wikimedia Commons, File:Jabrids (Banu Jabr).png — AbdurRahman AbdulMoneim — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Jabrids_(Banu_Jabr).png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/moyen-orient/commons-jabrides-1487.png
+   - Wikimedia Commons, File:Map of the Timurid Empire (1400).png — Demis Map Server — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Map_of_the_Timurid_Empire_(1400).png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/moyen-orient/commons-empire-timouride-1400.png
+   - IEG-MAPS, Karte 701 (Leibniz-Institut für Europäische Geschichte, Mainz, 2009) — Andreas Kunz, Joachim Robert Moeschl — CC BY-NC 4.0 — https://www.ieg-maps.uni-mainz.de/mapsp/mapp378d.htm
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/empire-ouest/ieg-maps-701-deutschland-um-1378.png
+   - Wikimedia Commons, File:Jalayirids, Timurids and Qara Qoyunlu in 1400.png — Demis Map Server — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Jalayirids,_Timurids_and_Qara_Qoyunlu_in_1400.png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/moyen-orient/commons-jalayirides-timourides-kara-koyunlu-1400.png
+   - Wikimedia Commons, File:Kingdom of Aragon-1400.svg — Té y kriptonita. Based on Image:Conquista Hispania.svg de HansenBCN — CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Kingdom_of_Aragon-1400.svg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iberie/commons-couronne-d-aragon-1400.png
+   - Wikimedia Commons, File:Rasulid 1264.jpg — Tiwahi — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Rasulid_1264.jpg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1300/moyen-orient/commons-rassoulides-1264.jpg
+   - Wikimedia Commons, File:The Kingdom of naples with administrative divisions as they were in 1454.png — Cattette — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Kingdom_of_naples_with_administrative_divisions_as_they_were_in_1454.png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/italie/commons-royaume-de-naples-1454.png
+   - Wikimedia Commons, File:Europe 1500 Infobox.svg — HetmanTheResearcher — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Europe_1500_Infobox.svg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/europe/commons-europe-1500-infobox.png
+   - Wikimedia Commons, File:Map of Italy (1494)-en.svg — Map_of_Italy_(1494)-it.svg: F l a n k e r derivative work: Ultimate Destiny (tal — Public domain — https://commons.wikimedia.org/wiki/File:Map_of_Italy_(1494)-en.svg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/italie/commons-italie-1494.png
+   - Wikimedia Commons, File:15世紀後半の西アジア地図.png — トムル — CC0 — https://commons.wikimedia.org/wiki/File:15世紀後半の西アジア地図.png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/moyen-orient/commons-asie-occidentale-fin-15e-siecle.png
+   - Wikimedia Commons, File:Navarra - merindades 12XX - 1407.svg — Miguillen — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Navarra_-_merindades_12XX_-_1407.svg
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1300/iberie/commons-navarra-merindades-12xx-1407.png
+     A servi à        : les cinq terres de la Navarre et tout son contour
+   - Wikimedia Commons, File:Dux Wasconum 1150.png — Zorion — CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Dux_Wasconum_1150.png
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1200/france/duche-de-vasconie-1150-commons.png
+     A servi à        : la seigneurie de Gramont (forme de 1150) et la Soule
+   - Carte anonyme « Navarre_Morte_Map », vers 1500, licence inconnue
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1500/iberie/navarre-maisons-vassales.webp
+     A servi à        : la limite entre la Soule et le Béarn, le nord du Béarn près d'Orthez
+   - A. Grant, « Late Medieval Scotland: Crown and Magnates, c. 1400 », Atlas of Medieval Europe (Routledge, 1997), tous droits réservés
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iles-britanniques/mackay-p0191.jpg
+     A servi à        : les comtés et les seigneuries d'Écosse
+   - R. Frame, « Ireland: English and Gaelic Lordship, c. 1350 », même atlas, tous droits réservés
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1400/iles-britanniques/mackay-p0180.jpg
+     A servi à        : l'Irlande
+   - R. Frame, « Wales: The Principality and the Marches », même atlas, tous droits réservés
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1300/iles-britanniques/mackay-p0178.jpg
+     A servi à        : le pays de Galles et ses marches
+   - Spruner-Menke, Hand-Atlas, 1880, planche 59, domaine public
+     /Volumes/Acer/atlas-historien/cartes/cartotheque/1100/iles-britanniques/spruner-menke-1880-k59.jpg
+     A servi à        : les terres d'Écosse hors des comtés, l'Irlande gaélique
+   - Wikimedia Commons, File:Divisions of Lithuania 1385.svg — HetmanTheResearcher, d'après le Grand Atlas historique du Biélorus (2009) — CC BY 4.0
+     A servi à        : les terres et principautés de Lituanie, de Vilnius à Kiev
+   - Wikimedia Commons, File:Severskie zemli.svg — Fargoh, d'après S. Kuczyński (1936) — CC0
+     A servi à        : Tchernigov, Briansk, Starodoub, Rylsk, Poutivl, Karatchev
+   - Wikimedia Commons, File:Litwa1430.png — GrzegorzusLudi — CC0
+     A servi à        : Smolensk, la steppe, la limite entre Kiev et la Podolie

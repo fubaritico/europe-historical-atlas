@@ -1,0 +1,64 @@
+SOURCES ET LICENCES DE LA CARTE 1300
+Écrit le 23/12/2026. 465 territoires. Carte à part : « 1300 » n'a pas été touchée.
+
+AUCUN TRACÉ D'UN AUTRE SIÈCLE REPRIS DE NOS CARTES. AUCUNE FRONTIÈRE DE GISCO NI DE CLIOPATRIA.
+LICENCE DE L'ENSEMBLE : CC BY-SA 4.0, imposée par plusieurs cartes ci-dessous.
+Dossier des cartes : /Volumes/Acer/atlas-historien/cartes/cartotheque/
+
+=== A. LES CARTES CALQUÉES (écart médian du calage sur les villes) ===
+
+1. Deutschland von Rudolf von Habsburg bis Maximilian I., 1273-1492 — Spruner-Menke, 1880, pl. 41, domaine public
+   1300/empire-ouest/spruner-menke-1880-k41.jpg — 1 km — l'Allemagne, les Pays-Bas, la Suisse, l'Autriche, la Bohême, la Silésie : environ 200 territoires, un par un
+2. Italia nell'età di Dante (1300) — Touring Club Italiano, CC BY-SA 4.0
+   1300/italie/commons-map_italy_around_1300-_touring_club_italiano_cart-trc-47.jpg — 1,5 km — l'Italie, la Savoie
+3. France in the 13th century, after the treaties of 1259 and 1279 — R. L. Poole, 1902, pl. 55, domaine public
+   1300/france/poole-1902-map55.jpg — 3 km — les fiefs de France
+4. The Spanish Kingdoms, 1263-1492 — R. L. Poole, 1902, pl. 60, domaine public — 1300/iberie/poole-1902-map60.jpg — 3 km
+5. England and Wales in the reign of Edward I — R. L. Poole, 1902, pl. 18, domaine public — 1300/iles-britanniques/poole-1902-map18.jpg — 2 km — Galles, marches, Chester, Durham
+6. The British Isles about 1300 — W. R. Shepherd, 1926, domaine public — 1300/iles-britanniques/shepherd-1926-british-isles-1300.jpg — 4 km — l'Irlande, l'Écosse
+7. Scandinavia, 13th century — R. L. Poole, 1902, pl. 50, domaine public — 1300/scandinavie/poole-1902-map50.jpg — 5 km
+8. Gebiete des Deutschen Ordens — G. Droysen, 1886, p. 63, domaine public — 1300/hongrie-pologne/droysen-1886-p63.jpg — 6 km — la Prusse, la Livonie et ses évêchés
+9. Polsko roku 1301 — Wikimedia Commons, CC BY-SA 3.0 — 1400/hongrie-pologne/pologne-1301.png — 4,5 km — la Pologne, la Mazovie, la Cujavie, la Haute-Silésie
+   https://commons.wikimedia.org/wiki/File:Poland1301-cs.png
+10. Oligarchs in the Kingdom of Hungary — Goran tek-en, CC BY-SA 4.0 — 1400/hongrie-pologne/hongrie-grands-seigneurs-debut-14e.png — 5 km
+    https://commons.wikimedia.org/wiki/File:Oligarchs_in_the_Kingdom_of_Hungary_14th_century.svg
+11. Second Bulgarian Empire under Theodore Svetoslav, 1300 — Wikimedia Commons, domaine public — 1300/balkans-byzance/bulgarie-1300-1322-svetoslav.png — 2 km — la Bulgarie, la Valachie
+    https://commons.wikimedia.org/wiki/File:Bulgaria_Theodore_Svetoslav.png
+12. Anatolian Beyliks in 1300 — Wikimedia Commons, CC BY-SA 4.0 — 1300/anatolie/anatolie-beyliks-1300.png — 5 km — l'Anatolie, Byzance, la Grèce
+    https://commons.wikimedia.org/wiki/File:Anatolian_Beyliks_in_1300-es.svg
+13. Italy in ~1300 — Wikimedia Commons, CC0 — 1300/italie/italie-vers-1300.png — 4 km — la Serbie, la Sardaigne
+    https://commons.wikimedia.org/wiki/File:Map_of_Italy_in_the_early_14th_century.png
+14. Königreich Arelat, 12./13. Jh. — Marco Zanoli, CC BY-SA 4.0 — 1200/empire-ouest/royaume-d-arles-12e-13e-siecle.png — 3 km — le Dauphiné, le Valentinois, le Comtat, la Provence, Lyon
+    https://commons.wikimedia.org/wiki/File:Karte_Königreich_Arelat_DE.png
+15. Croissance de la principauté de Moscou, 1300-1462 — Youri Koriakov, CC BY-SA 3.0 — 1300/rus/moscovie-1300-1462.png — 1 km — Moscou « vers 1300 », Tver, Rostov, Iaroslavl, Riazan…
+    https://commons.wikimedia.org/wiki/File:Muscovy_1300-1462.png
+16. The Baltic Lands, c. 1270 — E. A. Freeman, 1903, pl. 52, domaine public — 1300/europe/freeman-1903-map52.jpg — 12 km — Novgorod, Pskov, Polotsk, Tchernigov, la Galicie-Volhynie, la Lituanie, la Viatka, la Finlande
+17. Europe en 1300 — Alain Gourmaud, CC BY-SA 4.0 — 1300/europe/europe-1300-gourmaud.png — 14 km — Smolensk, Novgorod-Seversky, la Moldavie, l'Albanie
+    https://commons.wikimedia.org/wiki/File:Europe_en_1300.pdf
+18. La Horde d'or au XIIIe siècle — Wikimedia Commons, CC BY-SA 4.0 — 1300/rus/horde-d-or-13e-siecle.png — 27 km — la Géorgie, le nord de l'Iran
+19. L'Ilkhanat — Wikimedia Commons, CC0 — 1300/moyen-orient/ilkhanat.png — 30 km
+20. L'Asie occidentale au XIIIe siècle — Wikimedia Commons, CC0 — 1300/moyen-orient/asie-occidentale-13e-siecle.png — 22 km — l'Égypte, le Hedjaz (état ayyoubide, donné aux Mamelouks)
+21. Carte des Zianides au Maghreb — Wikimedia Commons, CC BY-SA 4.0 — 1300/maghreb/maghreb-zianides-merinides-hafsides.png — 22 km
+22. Natural Earth, domaine public : les côtes, Chypre, l'Islande, l'Arabie, le Yémen
+
+=== B. LES CARTES CONSULTÉES, NON CALQUÉES ===
+
+IEG-Maps, Deutschland um 1378 ; Channon et Hudson, Atlas historique de la Russie ; Hupchick et Cox, Les Balkans ; Haldon, Byzance ;
+Vidal de La Blache, Europe en 1270 ; France 1270, 1314, 1330 ; Pays de Galles 1284 ; Irlande 1300 ; Bohême vers 1300 ; Europe 1328.
+
+=== C. CE QUI EST FAIBLE ===
+
+Les noms, les identifiants, des couleurs, et les rattachements que je n'ai pas fixés viennent de nos anciennes cartes (1300 surtout) : une erreur de l'ancienne carte sur un vassal peut y être restée. Aucun tracé n'en vient.
+Corrigé le 23/12 à midi : Chambéry était tombée dans le Dauphiné.
+
+La planche 41 de Spruner couvre 1273 à 1492 : elle montre surtout l'état du début, mais pas une année précise.
+La France est celle de 1259-1279 : l'Aquitaine, saisie par le roi de France en 1294 et rendue en 1303, est montrée comme fief de France.
+Murcie est donnée à la Castille ; l'Aragon l'occupait de 1296 à 1304.
+Les principautés russes autour de Moscou suivent des limites datées d'après leur rattachement, aux XIVe et XVe siècles.
+Tracés à la main, à grands traits, sans carte précise : Kiev et Pereïaslavl, la limite de la Galicie au sud, l'Épire, les îles grecques et dalmates, Raguse, la Syrie du Nord, la limite entre les Sames et Novgorod.
+Novgorod est étendue jusqu'à l'Oural : les peuples du nord (Permiens, Ougriens, Nénètses) ne sont pas montrés.
+L'Orient et le Maghreb sont calés à 20 ou 30 km près.
+Le Yémen suit la frontière moderne ; l'Arabie bédouine et les Canaries sont remplies sans source.
+Laissé vide : le Sahara et l'Afrique subsaharienne.
+Rattachements mis de mémoire, à vérifier par l'historien : la Silésie (Bohême ou Pologne), la Valachie sous la Hongrie, l'Achaïe, Athènes et l'Albanie sous Naples, les principautés russes sous Vladimir et sous la Horde, les évêchés livoniens sous l'Empire, Cagliari et Gallura sous Pise, Man sous l'Angleterre.
+Les 225 villes témoins viennent d'une liste faite de mémoire.
