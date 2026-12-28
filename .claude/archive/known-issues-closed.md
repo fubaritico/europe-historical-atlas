@@ -1,5 +1,11 @@
 # Known issues — closed
 
+### Fermée le 2026-12-25 : la base vidée
+
+- **Presque aucune fiche de ville n'a de territoire** (22/12, CMS-784 ; mesuré le 25/12 au soir) : 1 166 sur 13 762, toutes de 1400. L'ancien rattachement de 1100 à 1300
+  est perdu : le dev a vidé `packages/cms/.backups` le 25/12. Les fichiers publiés de 1100 à 1300 n'avaient déjà plus de chaîne, donc l'export n'y perd rien.
+  **Sévérité : à savoir** — les villes ne servent plus à tracer (sa conclusion du 25/12).
+
 - **Laissé ouvert par la revue du 16/11 au soir** (ma décision, tout faible) : (1) changer le titre « Tenue par » pendant
   les millisecondes d'un enregistrement de la chaîne afficherait l'erreur sous la case du nouveau titre — rien d'écrit de
   travers dans la base ; (2) la région annoncée aux lecteurs d'écran de la chaîne est plus large que ses messages, et l'aide

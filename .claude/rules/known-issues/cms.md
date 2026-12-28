@@ -7,11 +7,10 @@ paths:
 
 Open issues of `packages/cms`, the contribution system (Payload). Loaded by path; indexed in `.claude/known-issues.md`.
 
-- **Presque aucune fiche de ville n'a de territoire depuis le retrait des titres** (22/12, CMS-784 ; mesuré le 23/12) : 38 772 fiches
-  tenaient leur territoire d'un titre ; 150 sur 40 906 en ont un par les éléments « sous l'autorité de » (la France de 1400). **Ne pas
-  exporter la base** : les villes sortiraient sans leur territoire. L'ancien rattachement est dans la seule sauvegarde
-  `packages/cms/.backups/cms-20261222-195546-20261222_022440_authority_elements_lines.db` — **ne jamais l'effacer** avant que les
-  siècles soient ressaisis. **Sévérité : bloquant pour l'export.**
+- **La base est repartie de zéro le 25/12 au soir** (ses ordres) : villes, liens, personnes, livres et territoires effacés, sauf ce qui vient des cartes de la Pologne et de la Hongrie
+  de 1400. Plusieurs entrées plus bas parlent de fiches qui n'existent plus. **Sévérité : à savoir.**
+- **`cms:batch` peut perdre des écritures sur « database is locked »** (25/12) : 1 940 opérations refusées d'un coup sur 4 492, pendant que d'autres lisaient la base. Les refus sont
+  dans le résultat. **Remède** : relancer les seules refusées. **Sévérité : gênant.**
 - **Les migrations du CMS, trois pièges qui restent** (15/11, CMS-276, CMS-422) : (1) **un renommage** de table ou de
   colonne fait poser sa question à `migrate:create` (drizzle-kit) — une telle migration s'écrit à la main, prouvée par
   `src/migrate/migrateBase.test.ts` et sur une copie de sa base ; (2) **jamais de DROP TABLE** dans une migration : les
@@ -239,3 +238,8 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
 - **The export does not carry the short name, the colour nor « proposé »** (2026-12-23, CARTO-794): `export/toContentTerritory.ts` and
   `toContentElements.ts` are unchanged, so a proposed suzerain would leave the base as one read. **Trigger**: the next export, already blocked by the
   cities without a territory (first entry). **Severity: gênant at the export.**
+- **A territory's kind has no date** (2026-12-25, met on Poland): one « Sorte » a record, while a land changes rank — the record 942, 1138 to 1320, says
+  « Royaume » and was held by dukes in 1200. A map keeps its own rank, so 1200 can write a duchy; a synchronisation of « Rang » would then show the two as different.
+  **Remedy**: the dev's call — a dated kind, or a record a period; until then, leave « Rang » unticked there. **Severity: à savoir.**
+- **Left open by the review of CMS-803** (2026-12-25): the keyboard's focus is lost after « Réessayer » and after a search in Wikidata, on a place's form too; `lookupClient` still
+  lives in `components/WikidataLookup/` though two forms read it. **Severity: cosmétique.**

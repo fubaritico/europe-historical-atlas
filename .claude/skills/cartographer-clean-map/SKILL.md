@@ -152,6 +152,7 @@ added to his file:
 | clean the copy | `simplifier.py <map> <before> [--close-m 150] [--write]` | the night's points: aligned within 300 m, or closer than 150 m to a neighbour; **his points kept by their coordinates**, not by his area (his sea bands cover the night's coasts) |
 | add | `ajouter.py <before> <copy> <out>` | his file kept whole (anchors at their index, rings, `borders.json`); only land no polity of `<before>` holds goes in, as new rings reusing his points; a ring that would break a valid shape is not added |
 | prove | `ce_qui_a_bouge.py <before> <after>` | his points gone and km² lost per polity — **must be 0 and 0** |
+| lighten a finished map | `alleger.py <map> <out> [--border-km 0.5] [--sea-only]` | the sea in long chords, then Douglas-Peucker once per shared border; a copy, proved (land, cities, shapes) — a step of `/cartographer-draw-year-from-maps`; touches every point, so never on his own drawing without his word |
 | measure the lines | `qualite.py <map>` | points closer than 150 m, clusters, spikes, useless points; compare with `<before>` |
 | write | `format_cartographe.py <file.json>…` | the Cartographer's layout, numbers as JavaScript writes them: the diff shows only additions |
 

@@ -4,7 +4,7 @@ description: Draw the whole map of a year (1700 to −100) in the Cartographer f
 allowed-tools: Read Write Bash
 metadata:
   author: europe-map
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Draw a year's map from existing maps
@@ -15,6 +15,7 @@ metadata:
 4. The historian deepens the map with the books, afterwards.
 5. An occupation is drawn hatched.
 6. Every colour is desaturated, mixed with grey; a colour may be dense (a dark green), never vivid.
+7. A drawn map is then lightened: few points at sea, borders at 500 m.
 
 **Priority, in this order**: the whole map quickly → his disputes → nothing else.
 
@@ -35,8 +36,9 @@ metadata:
 | 4. one map a region | with the country's own divisions when it shows them; nothing found → the general map stays | « Where to find maps » |
 | 5. assemble | one run, in the background | « The tools » |
 | 6. check the shapes | `formes.py` against the second general map; fix the real faults in **one** more run | « The tools » |
-| 7. install | `cmp` first: he may have touched the map | « Before installing » |
-| 8. show | a few plain sentences, the weak points first; **then stop** | — |
-| a dispute | his page or map is used first; say what the sources say, even against his guess; **replace the whole region** | « The rules » |
+| 7. lighten | `alleger.py` on a copy: the sea first, then the borders at 500 m; only a copy it calls « clean » goes on | « Lightening » |
+| 8. install | `cmp` first: he may have touched the map; then the export and the texture | « Before installing » |
+| 9. show | a few plain sentences, the weak points first; **then stop** | — |
+| a dispute | his page or map is used first; say what the sources say, even against his guess; **replace the whole region**, then steps 7 to 9 again | « The rules » |
 
 The details are in [references/details.md](references/details.md): read only the part named.

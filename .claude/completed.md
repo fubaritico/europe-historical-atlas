@@ -2,27 +2,22 @@
 
 The two latest sessions' account; older ones in `archive/completed-history.md`.
 
-### 2026-12-23 (18 h) → 2026-12-24 (3 h 34) — europe-map-d2, codeur : les doublons, le suzerain, le menu, 1300 reliée
+### 2026-12-28 (1 h 17 → 4 h) — europe-map-d2, codeur : les limites et les villes de la carte de 200
 
-Deux plages du journal : la fin de 9 h 19 → 20 h 57, puis 22 h 48 → 3 h 34 ; le dev en remote. Neuf commits, `81295e74` à `ce94d7cc`, poussés.
+Environ 2 h 40, ensemble, à la suite de la soirée. Poussé : CORE-812, ATLAS-810, CARTO-811.
 
-- **CARTO-794, CMS-796, CMS-797** commités après deux tours de revue : la synchronisation, les fiches au nom proche contre les doublons, la règle
-  du suzerain. **CARTO-795** : le menu « Entités politiques ». Rien de tout ça n'est essayé par le dev.
-- **CARTO-790** : 71 entités de 1300 reliées au CMS (382 sur 467), chacune relue ; Tver sous son bon identifiant ; en 1400, cinq pays dessinés
-  deux fois réunis en un.
-- **REPO-798, REPO-799** : deux plantages de la chasse corrigés, sans déchet laissé.
-- **Mes fautes** : un bug mis par ma propre correction (le nom anglais réduit à une lettre), vu par la revue ; des nombres mélangés (1 354 pour
-  1 377) ; le suzerain proposé à la synchronisation avant d'avoir relu la règle qui fait passer un livre avant une carte.
+- **CARTO-811, à valider** : les provinces et les États souverains de 200 redessinés sur les fleuves, les crêtes et le limes ; aucune ville hors de son territoire.
+- **CMS-809, à valider** : 184 villes affichées sur 339 ; les noms modernes (« Gaza City ») et six villes mal placées corrigés. L'export n'est pas commité.
+- **ATLAS-810, fait** : « Roman Empire » traverse l'Empire, dézoomé ; une exception pour lui seul, aucun autre nom changé sur six cartes.
+- **CORE-812, à valider** : la sorte « province » ; son score manque, donc pas de bannière.
+- **La place** : 60 vieilles copies de la base effacées, presque 900 Mo.
+- **Mes fautes** : suivre ma liste de villes au lieu de sa consigne, des régions entières vides ; toucher au calcul de tous les noms, retiré sur son mot ; laisser traîner les copies de la base ; vouloir faire une règle de ce qu'il disait.
 
-### 2026-12-23 (16 h 11 → 18 h) — europe-map-d2, codeur : la synchronisation entre la carte et le CMS
+### 2026-12-27 → 28 (22 h 37 → 1 h 16) — europe-map-d2, codeur : la tribu 4, la carte de 200 dans l'atlas, ses villes
 
-Dans la plage 9 h 19 → 17 h 57 du journal ; le dev présent. Rien de commité.
+Environ 2 h 40, ensemble. Poussé : `f186e33f` (la tribu 4), `9f38d723` (la carte de 200) et `962c72eb` (CMS-804, qui attendait).
 
-- **CARTO-794**, dicté et mis en ticket avec sa maquette, puis codé : « Ajouter au CMS » sans Wikidata, la boîte « Synchronize polity »
-  (clic droit sur une entité), le verrou d'Edit polity retiré. Testé, pas encore essayé dans l'application.
-- **CMS-796** : la couleur d'un territoire dans sa fiche, validée par lui. Avec elle : le nom court et la case « Proposé, à vérifier »
-  (migration `territory_sync_fields` appliquée à sa base, copie faite avant).
-- **La frise « Sous l'autorité de »** refaite : elle affichait une année de fin inventée (1425). Validée par lui ; sa description ajoutée.
-- **CARTO-795** créé : un troisième menu en haut, pour les entités politiques, après la boîte.
-- **Mes fautes** : une commande illisible de cent lignes, refusée avec raison ; des interdictions mises dans la synchronisation alors qu'il
-  n'en veut aucune ; une question mal posée sur les années du suzerain ; un `cd`.
+- **CARTO-808, fait** : un quatrième style de tribu, rond, au bord transparent ; les styles s'appellent tribu 1 à 4.
+- **La carte de 200 est dans l'atlas et sur GitHub**, pas en ligne : la clé Netlify est toujours l'ancienne, le déploiement du 28/12 a échoué.
+- **CMS-809, à valider** : 336 villes de 200 avec leur nom d'époque, et les territoires de la carte créés dans le CMS et reliés. Pas commité.
+- **Mes fautes** : un premier style aux bandes illisibles ; un style nommé par sa fonction ; ma commande a changé sa carte alors qu'il voulait choisir lui-même, remise aussitôt ; 336 villes, quand il voulait les principales.

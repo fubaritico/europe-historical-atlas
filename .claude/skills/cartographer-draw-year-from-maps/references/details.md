@@ -14,12 +14,17 @@
 
 ## Where to find maps
 
-- **Google Images, country by country**: `https://www.google.com/search?udm=2&q=<country>+historical+map+<Nth>+century`,
+- **Google Images, country by country** — one way among the others, never forgotten: « danmark historical maps 14th century », change the country, change the
+  century (the dev said it again on 2026-12-26: I had not opened this file): `https://www.google.com/search?udm=2&q=<country>+historical+map+<Nth>+century`,
   then « historical map <year> »; click a map for the related ones. The page it comes from gives author, date, licence.
 - **Commons** by category (« Maps showing <year> ») and the maps inside the Wikipedia pages of the period.
 - **The dev's sites, never asked for again**: Emerson Kent (`https://www.emersonkent.com/maps_by_year.htm`) · David Rumsey
   (`https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~37162~1210139`, in Chrome) · IEG-Maps, Mainz
-  (`https://www.ieg-maps.uni-mainz.de/map1.htm`, Germany from 1378).
+  (`https://www.ieg-maps.uni-mainz.de/enter.htm`, 713 maps in 11 series, 1378 to 2008: Germany, its circles and small states, Europe from 1500,
+  Italy, Austria, Switzerland, the Low Countries, Denmark; vector PDFs, CC BY-NC) ·
+  Edmaps (`https://historicalmaps.edmaps.com/holy_roman_empire/`), a directory of links to maps, one page a country (menu « Historical Maps ») ·
+  World History Encyclopedia (`https://www.worldhistory.org`). **City plans**: `https://paris-atlas-historique.fr/6.html` ·
+  `https://sanderusmaps.com` · `https://www.byzantium1200.com` · `https://oldmap.co.uk`. A link he gives is taken at once.
 - Every map used is filed by `/research-archive-map-sources`, in `cartes/cartotheque/<century>/<region>/`.
 
 ## The tools
@@ -37,12 +42,31 @@ On the disk, `workspaces/cartographer-draw/planches/`, run with `outils/py <file
 
 Seeds are read on crops of the map with its pixel grid, 1 000 to 1 700 source pixels a crop.
 
+## Lightening
+
+The dev, 2026-12-26, on 1400: the sea « very simplified », then Douglas-Peucker at 500 m on the borders. 59 686 points became 27 506.
+
+`outils/py .claude/skills/cartographer-clean-map/scripts/alleger.py packages/atlas/public/years/<year> /Volumes/Acer/atlas-historien/TMP/<task>/leger` — one
+minute; it writes a copy, never the map.
+
+1. **The sea**: long chords round the coasts, as on the map of 1200. No land changes hands, no line within 3 km of a coast, none crosses another.
+2. **The borders**: once per shared border, so two neighbours keep one line. The border beside a city that would change hands is kept finer, by itself.
+3. It ends on `clean`, or on `NOT CLEAN`: then nothing is installed, the fault is found first. The year's cities must be exported before, they are its proof.
+4. The map before is kept on Acer, `workspaces/draw-from-plate/<year>/`.
+5. **Look at the coastal names in the atlas afterwards**: the outlines go further out to sea, and « Venise » and « Genoa » of 1400 slid into the water. Say it to him.
+
+Never on a map he drew by hand without his word: every point is fair game here. For points of ours laid on his drawing, `simplifier.py` (`/cartographer-clean-map`).
+
 ## Before installing
 
 1. `cmp` with the last version installed: the dev may have touched the map (his Cartographer saves by itself).
 2. `cartographer-clean-map/scripts/check_shapes.py` = 0; the witness towns, **with every town that revealed a fault added**.
 3. `sources.txt`: each map's author, date, address, licence, use, file, number in the CMS or « À SAISIR »; then what is weak.
-4. Tell him in a few plain sentences: what changed, what is weak, and to reload the page.
+4. `pnpm export:content` when the CMS changed; then the texture, **last**: `pnpm --filter @europe-historical-atlas/atlas bake:year <year>` (six minutes), the button
+   « Générer la texture » of the Cartographer. A save after it makes it stale: the atlas then recomputes the map at every opening.
+5. Look at the map in **his** atlas (port 5173, a tab of mine), zoomed in — never in a site built apart. No spot of another colour inside a kingdom (a suzerain
+   skipped), and the vassals of the third rank ticked « Montrer dans l'atlas » (Bohemia's were hidden).
+6. Tell him in a few plain sentences: what changed, what is weak, and to reload the page.
 
 ## Gotchas
 

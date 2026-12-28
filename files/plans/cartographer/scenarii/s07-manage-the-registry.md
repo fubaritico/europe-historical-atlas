@@ -67,6 +67,7 @@ Scenario: tie a polity with no Wikidata id to its CMS territory
   Then Thuringia carries the territory 42 in the registry
   And every city whose chain goes through the CMS territory 42 is judged by it, as by a Wikidata id
   And a cross beside « Thuringe — CMS ID 42 » removes the tie
+  And a territory that has years shows them after its name, « royaume de Pologne 1386-1569 — CMS ID 1599 » (its CMS name, CMS-804)
   But an export older than CARTO-450 lists no territory: the field says to run the CMS export again
 ```
 

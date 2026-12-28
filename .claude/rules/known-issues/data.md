@@ -38,3 +38,13 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   map, from Cliopatria, is kept as `years/1300-cliopatria-avant-2026-12-04` (ignored, never to publish). **GISCO settled by the dev, 2026-12-04, 11 h** (relayed by the coder): the maps
   with GISCO's communes go in the free access, the paid maps will be drawn without GISCO; nothing changes in LICENSE.
   Pushed (`871f6400`). **Severity: à savoir** — a paid map is never drawn on GISCO.
+- **Les cartes portent des numéros CMS qui n'existent plus** (25/12) : le champ `territory` des registres de 1100 à 1500 nomme des territoires effacés de la base ; seule 1400 est juste, en entier (26/12) ; restent 1100, 1200, 1300 et 1500. La base numérote à la suite, donc aucun ancien numéro ne resservira tant que le plus grand (2593 et plus) reste en base. **Remède** : relier chaque pays quand il
+  est refait (`files/plans/cartographer/map-rules.md`). **Sévérité : gênant.**
+- **L'Écosse porte l'identifiant Wikidata d'Alba** (Q1991742) dans les registres de 1100, 1200, 1300 et 1500 ; corrigé en Q230791 dans 1400 le 26/12. Une couleur suivie d'un siècle à
+  l'autre par Wikidata la manque. **Remède** : corriger quand ces cartes sont refaites. **Sévérité : à savoir.**
+- **`sync_cms.py` s'arrête sur une licence qu'il ne sait pas lire** (27/12, CARTO-800) : 21 cartes trouvées dans la nuit du 26 au 27/12 portent « inconnue » dans le registre de la cartothèque, et le script lève une erreur plutôt que de deviner.
+  **Remède** : trancher ces licences avant l'envoi au CMS ; ne rien envoyer avant la décision du dev sur l'étendue de l'envoi. **Sévérité : à savoir** — l'atlas n'est pas touché.
+- **Des villes romaines portent en base une date trop tardive pour 200** (28/12, CMS-809) : Cluj (1213), Pécs (871), Soissons (457), Silistra (376), Malatya (259) — la première mention de la ville actuelle, pas la ville antique ;
+  elles manquent donc en 200. De même le territoire des Sames, daté de 1000, porte un lien en 200. **Remède** : corriger ces dates avec lui, puis ajouter les fiches. **Sévérité : à savoir.**
+- **L'export du contenu ne tient plus que 200 et 1400** (28/12) : la base est repartie de zéro le 25/12, donc `content/atlas.json` passe de 413 villes à 184, les sources de 10 090 à 48, et cinq fichiers par année ont disparu. Le site publié sert encore l'ancien export.
+  **Remède** : ne pas commiter `content/` sans la décision du dev : garder l'ancien export pour les siècles pas refaits, ou accepter des cartes sans villes. **Sévérité : gênant** — les villes de 200 ne peuvent pas aller en ligne avant.

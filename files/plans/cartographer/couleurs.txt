@@ -1,0 +1,1692 @@
+CORRESPONDANCE DES COULEURS, DE SIÈCLE EN SIÈCLE
+
+LA RÈGLE
+- Un souverain a une couleur principale. Elle est la même sur toutes les cartes.
+- Ses vassaux portent des nuances de cette couleur.
+- Un vassal qui change de souverain prend une nuance du nouveau.
+- Le Saint-Empire romain germanique fait exception : chacun y garde sa propre couleur.
+- Un territoire se reconnaît d’une carte à l’autre par son Wikidata, sinon par son numéro CMS, sinon par son nom.
+
+Colonnes : couleur | nom | Wikidata | numéro CMS | identifiant sur la carte
+
+1. LES SOUVERAINS ET LEURS VASSAUX (carte de 1400)
+
+== ROYAUME DE HONGRIE
+#7c4424 | royaume de Hongrie | Q171150 | 15 | kingdom-of-hungary
+    #8a5232 | banat de Mačva | Q716451 | 2494 | banat-de-macva
+    #6c3b1f | banat de Severin | Q845524 | 2588 | banat-de-severin
+    #986040 | comitat de Baranya | Q15891578 | 2502 | comitat-de-baranya
+    #986040 | comitat de Bars | Q790774 | 2579 | comitat-de-bars
+    #8e5636 | comitat de Belső-Szolnok | Q12724443 | 2558 | comitat-de-belso-szolnok
+    #935b3b | comitat de Bereg | Q623056 | 2518 | comitat-de-bereg
+    #8a5232 | comitat de Bihar | Q794782 | 2524 | comitat-de-bihar
+    #8e5636 | comitat de Bodrog | Q12628070 | 2570 | comitat-de-bodrog
+    #986040 | comitat de Borsod | Q32367 | 2563 | comitat-de-borsod
+    #7b4324 | comitat de Bács | Q852567 | 2501 | comitat-de-bacs
+    #986040 | comitat de Békés | Q639617 | 2560 | comitat-de-bekes
+    #7b4324 | comitat de Csanád | Q870571 | 2543 | comitat-de-csanad
+    #8a5232 | comitat de Csongrád | Q874195 | 2569 | comitat-de-csongrad
+    #64371d | comitat de Doboka | Q907115 | 2532 | comitat-de-doboka
+    #986040 | comitat de Dubica | - | 2497 | comitat-de-dubica
+    #986040 | comitat de Fehér (Transylvanie) | Q740587 | 2535 | comitat-de-feher-transylvanie
+    #733f21 | comitat de Fejér | Q997940 | 2566 | comitat-de-fejer
+    #7b4324 | comitat de Győr | Q727910 | 2583 | comitat-de-gyor
+    #6c3b1f | comitat de Gömör | Q1031515 | 2575 | comitat-de-gomor
+    #804828 | comitat de Heves | Q608879 | 2565 | comitat-de-heves
+    #8e5636 | comitat de Hont | Q1054981 | 2584 | comitat-de-hont
+    #7b4324 | comitat de Hunyad | Q1044148 | 2527 | comitat-de-hunyad
+    #733f21 | comitat de Keve | Q264782 | 2541 | comitat-de-keve
+    #986040 | comitat de Kis-Hont | - | 2574 | comitat-de-kis-hont
+    #986040 | comitat de Kolozs | Q1043267 | 2523 | comitat-de-kolozs
+    #854d2d | comitat de Komárom | Q177466 | 2580 | comitat-de-komarom
+    #854d2d | comitat de Krassó | Q106525873 | 2540 | comitat-de-krasso
+    #804828 | comitat de Kraszna | Q715973 | 2522 | comitat-de-kraszna
+    #8a5232 | comitat de Körös | Q89427269 | 2503 | comitat-de-koros
+    #7b4324 | comitat de Közép-Szolnok | Q19758243 | 2521 | comitat-de-kozep-szolnok
+    #8a5232 | comitat de Küküllő | Q12724444 | 2552 | comitat-de-kukullo
+    #733f21 | comitat de Külső-Szolnok | Q105580836 | 2568 | comitat-de-kulso-szolnok
+    #8a5232 | comitat de Liptó | Q1042753 | 2513 | comitat-de-lipto
+    #64371d | comitat de Moson | Q1179339 | 2508 | comitat-de-moson
+    #6c3b1f | comitat de Máramaros | Q1039230 | 2519 | comitat-de-maramaros
+    #733f21 | comitat de Nyitra | Q277748 | 2510 | comitat-de-nyitra
+    #6c3b1f | comitat de Nógrád | Q1069874 | 2577 | comitat-de-nograd
+    #986040 | comitat de Pest | Q3376275 | 2567 | comitat-de-pest
+    #8e5636 | comitat de Pilis | Q113237279 | 2581 | comitat-de-pilis
+    #7b4324 | comitat de Pozsega | Q247355 | 2498 | comitat-de-pozsega
+    #986040 | comitat de Pozsony | Q187383 | 2509 | comitat-de-pozsony
+    #7b4324 | comitat de Somogy | Q1070960 | 2573 | comitat-de-somogy
+    #986040 | comitat de Sopron | Q521206 | 2507 | comitat-de-sopron
+    #7b4324 | comitat de Szabolcs | Q226024 | 2561 | comitat-de-szabolcs
+    #986040 | comitat de Szatmár | Q266623 | 2520 | comitat-de-szatmar
+    #986040 | comitat de Szepes | Q767378 | 2514 | comitat-de-szepes
+    #986040 | comitat de Szerém | Q1297837 | 2500 | comitat-de-szerem
+    #7b4324 | comitat de Sáros | Q363996 | 2515 | comitat-de-saros
+    #8e5636 | comitat de Temes | Q376956 | 2528 | comitat-de-temes
+    #854d2d | comitat de Tolna | Q786813 | 2571 | comitat-de-tolna
+    #7b4324 | comitat de Torda | Q1322858 | 2550 | comitat-de-torda
+    #7b4324 | comitat de Torna | Q383496 | 2586 | comitat-de-torna
+    #64371d | comitat de Torontál | Q1071923 | 2542 | comitat-de-torontal
+    #854d2d | comitat de Trencsén | Q1184596 | 2511 | comitat-de-trencsen
+    #64371d | comitat de Turóc | Q922904 | 2578 | comitat-de-turoc
+    #854d2d | comitat de Ugocsa | Q957354 | 2559 | comitat-de-ugocsa
+    #7b4324 | comitat de Ung | Q932469 | 2517 | comitat-de-ung
+    #64371d | comitat de Valkó | Q1401261 | 2499 | comitat-de-valko
+    #804828 | comitat de Varasd | Q1059359 | 2539 | comitat-de-varasd
+    #804828 | comitat de Vas | Q305116 | 2506 | comitat-de-vas
+    #64371d | comitat de Verőce | Q928745 | 2504 | comitat-de-veroce
+    #64371d | comitat de Veszprém | Q950010 | 2572 | comitat-de-veszprem
+    #6c3b1f | comitat de Zagreb | Q222232 | 2496 | comitat-de-zagreb
+    #986040 | comitat de Zala | Q673186 | 2505 | comitat-de-zala
+    #64371d | comitat de Zaránd | Q1466795 | 2525 | comitat-de-zarand
+    #64371d | comitat de Zemplén | Q1070534 | 2516 | comitat-de-zemplen
+    #804828 | comitat de Zólyom | Q767136 | 2585 | comitat-de-zolyom
+    #8a5232 | comitat d’Abaúj | Q1049854 | 2564 | comitat-d-abauj
+    #986040 | comitat d’Arad | Q253609 | 2526 | comitat-d-arad
+    #7b4324 | comitat d’Esztergom | Q772030 | 2582 | comitat-d-esztergom
+    #986040 | comitat d’Árva | Q1071784 | 2512 | comitat-d-arva
+    #733f21 | Dalmatie | Q61950933 | 2589 | dalmatie
+    #854d2d | pays de Beszterce | - | 2533 | pays-de-beszterce
+    #6c3b1f | pays de Brassó | Q592762 | 2537 | pays-de-brasso
+    #804828 | pays de Fogaras | Q15631620 | 2536 | pays-de-fogaras
+    #64371d | pays des Coumans (Kunság) | Q2390906 | 2562 | pays-des-coumans-kunsag
+    #8a5232 | pays des Iasses (Jászság) | Q722420 | 2576 | pays-des-iasses-jaszsag
+    #854d2d | royaume de Croatie | Q1789596 | 2495 | royaume-de-croatie
+    #7b4324 | royaume de Slavonie | Q681964 | 2587 | royaume-de-slavonie
+    #8e5636 | siège saxon de Kőhalom | Q15630574 | 2544 | siege-saxon-de-kohalom
+    #6c3b1f | siège saxon de Medgyes | Q12740479 | 2554 | siege-saxon-de-medgyes
+    #6c3b1f | siège saxon de Nagysink | Q12740481 | 2545 | siege-saxon-de-nagysink
+    #854d2d | siège saxon de Segesvár | Q12740488 | 2557 | siege-saxon-de-segesvar
+    #7b4324 | siège saxon de Selyk | - | 2553 | siege-saxon-de-selyk
+    #64371d | siège saxon de Szeben | Q19888184 | 2534 | siege-saxon-de-szeben
+    #8a5232 | siège saxon de Szerdahely | Q12740484 | 2547 | siege-saxon-de-szerdahely
+    #64371d | siège saxon de Szászsebes | Q373218 | 2548 | siege-saxon-de-szaszsebes
+    #8a5232 | siège saxon de Szászváros | Q1301687 | 2549 | siege-saxon-de-szaszvaros
+    #8a5232 | siège saxon de Újegyház | Q12740485 | 2546 | siege-saxon-de-ujegyhaz
+    #8a5232 | siège sicule de Aranyos | Q636436 | 2551 | siege-sicule-de-aranyos
+    #8a5232 | siège sicule de Csík | Q725853 | 2531 | siege-sicule-de-csik
+    #733f21 | siège sicule de Kézdi | Q946971 | 2530 | siege-sicule-de-kezdi
+    #64371d | siège sicule de Maros | Q725381 | 2555 | siege-sicule-de-maros
+    #8a5232 | siège sicule de Orbai | Q3355173 | 2529 | siege-sicule-de-orbai
+    #733f21 | siège sicule de Sepsi | Q3478878 | 2538 | siege-sicule-de-sepsi
+    #8e5636 | siège sicule de Udvarhely | Q1330033 | 2556 | siege-sicule-de-udvarhely
+    #854d2d | voïvodat de Transylvanie | Q39473 | 953 | voivodat-de-transylvanie
+
+== ROYAUME D'ANGLETERRE
+#a33131 | royaume d'Angleterre | Q179876 | 2617 | kingdom-of-england
+    #9f3030 | Anglesey | Q168159 | 2886 | anglesey
+    #af3d3d | Bedfordshire | Q23143 | 2618 | bedfordshire
+    #9c2f2f | Berkshire | Q23220 | 2619 | berkshire
+    #c45252 | Buckinghamshire | Q23229 | 2620 | buckinghamshire
+    #b44242 | Calais et sa marche | Q509677 | 2768 | calais
+    #c45252 | Cambridgeshire | Q23112 | 2621 | cambridgeshire
+    #ab3939 | Clanricarde | Q663069 | 2882 | clanricarde
+    #bf4d4d | comté d'Ormond | - | 2876 | comte-d-ormond
+    #ab3939 | comté d'Ulster | Q19872858 | 2862 | comte-d-ulster
+    #bf4d4d | comté de Caernarfon | Q731669 | 2887 | comte-de-caernarfon
+    #b03e3e | comté de Cardigan | Q645155 | 2889 | comte-de-cardigan
+    #bf4d4d | comté de Carmarthen | Q67287054 | 2890 | comte-de-carmarthen
+    #b44242 | comté de Chester | Q1277249 | 2655 | comte-de-chester
+    #bf4d4d | comté de Cork | Q162475 | 2879 | comte-de-cork
+    #882929 | comté de Desmond | Q2991012 | 2878 | earldom-of-desmond
+    #bf4d4d | comté de Dublin | Q173500 | 2871 | comte-de-dublin
+    #9f3030 | comté de Flint | Q684016 | 2891 | comte-de-flint
+    #882929 | comté de Kildare | Q1277326 | 2872 | comte-de-kildare
+    #882929 | comté de Louth | Q183539 | 2868 | comte-de-louth
+    #9f3030 | comté de Merioneth | Q577711 | 2888 | comte-de-merioneth
+    #882929 | comté de Pembroke | Q85631787 | 2908 | comte-de-pembroke
+    #ab3939 | comté de Waterford | Q184594 | 2877 | comte-de-waterford
+    #882929 | comté de Wexford | Q184599 | 2875 | comte-de-wexford
+    #af3d3d | Cumberland | Q23360 | 2622 | cumberland
+    #af3d3d | Derbyshire | Q23098 | 2623 | derbyshire
+    #b44242 | Devon | Q23156 | 2624 | devon
+    #a43232 | Dorset | Q23159 | 2625 | dorset
+    #c45252 | duché d'Aquitaine | Q7703611 | 2769 | duchy-of-aquitaine
+    #9c2f2f | duché de Cornouailles | Q876107 | 2654 | duche-de-cornouailles
+    #8b2a2a | duché de Lancastre | Q2914544 | 2653 | duche-de-lancastre
+    #9c2f2f | Essex | Q23240 | 2626 | essex
+    #af3d3d | Gloucestershire | Q23165 | 2627 | gloucestershire
+    #c45252 | Hampshire | Q23204 | 2628 | hampshire
+    #b94747 | Herefordshire | Q23129 | 2629 | herefordshire
+    #8b2a2a | Hertfordshire | Q3410 | 2630 | hertfordshire
+    #8b2a2a | Huntingdonshire | Q67266168 | 2631 | huntingdonshire
+    #c45252 | Kent | Q23298 | 2632 | kent
+    #c45252 | Leicestershire | Q23106 | 2633 | leicestershire
+    #b44242 | Lincolnshire | Q23090 | 2634 | lincolnshire
+    #882929 | Mac William Íochtar | Q6722378 | 2884 | mac-william-iochtar
+    #9c2f2f | marches galloises | - | 2658 | marches-galloises
+    #a93737 | Middlesex | Q19186 | 2635 | middlesex
+    #8b2a2a | Norfolk | Q23109 | 2636 | norfolk
+    #9c2f2f | Northamptonshire | Q23115 | 2637 | northamptonshire
+    #9c2f2f | Northumberland | Q23079 | 2638 | northumberland
+    #8b2a2a | Nottinghamshire | Q23092 | 2639 | nottinghamshire
+    #8b2a2a | Oxfordshire | Q23169 | 2640 | oxfordshire
+    #c45252 | principauté de Galles | Q1483510 | 2657 | principaute-de-galles
+    #c45252 | principauté épiscopale de Durham | Q2992329 | 2656 | principaute-episcopale-de-durham
+    #a93737 | Rutland | Q23107 | 2641 | rutland
+    #882929 | seigneurie d'Abergavenny | - | 2906 | seigneurie-d-abergavenny
+    #af3d3d | seigneurie d'Irlande | Q844250 | 2830 | seigneurie-d-irlande
+    #9f3030 | seigneurie d'Usk | - | 2905 | seigneurie-d-usk
+    #9f3030 | seigneurie de Brecon | Q16949002 | 2900 | seigneurie-de-brecon
+    #882929 | seigneurie de Bromfield et Yale | - | 2894 | seigneurie-de-bromfield-et-yale
+    #882929 | seigneurie de Builth | Q3446156 | 2899 | seigneurie-de-builth
+    #9f3030 | seigneurie de Cemais | Q2810988 | 2907 | seigneurie-de-cemais
+    #b03e3e | seigneurie de Chirk | Q5101946 | 2895 | seigneurie-de-chirk
+    #b03e3e | seigneurie de Denbigh | Q6680234 | 2892 | seigneurie-de-denbigh
+    #882929 | seigneurie de Glamorgan | Q6680071 | 2903 | seigneurie-de-glamorgan
+    #b03e3e | seigneurie de Gower | Q6680239 | 2902 | seigneurie-de-gower
+    #882929 | seigneurie de Kidwelly | - | 2901 | seigneurie-de-kidwelly
+    #bf4d4d | seigneurie de Maelienydd | Q2343933 | 2898 | seigneurie-de-maelienydd
+    #a63434 | seigneurie de Meath | Q16257815 | 2869 | seigneurie-de-meath
+    #9f3030 | seigneurie de Montgomery | - | 2897 | seigneurie-de-montgomery
+    #b54343 | seigneurie de Newport | - | 2904 | seigneurie-de-newport
+    #882929 | seigneurie de Powys | - | 2896 | seigneurie-de-powys
+    #bf4d4d | seigneurie de Ruthin | - | 2893 | seigneurie-de-ruthin
+    #c45252 | Shropshire | Q23103 | 2642 | shropshire
+    #c45252 | Somerset | Q23157 | 2643 | somerset
+    #8b2a2a | Staffordshire | Q23105 | 2644 | staffordshire
+    #b44242 | Suffolk | Q23111 | 2645 | suffolk
+    #b44242 | Surrey | Q23276 | 2646 | surrey
+    #a43232 | Sussex | Q23346 | 2647 | sussex
+    #8b2a2a | vicomté de Soule | Q673040 | 2826 | vicomte-de-soule
+    #b94747 | Warwickshire | Q23140 | 2648 | warwickshire
+    #b94747 | Westmorland | Q23326 | 2649 | westmorland
+    #8b2a2a | Wiltshire | Q23183 | 2650 | wiltshire
+    #9c2f2f | Worcestershire | Q23135 | 2651 | worcestershire
+    #a43232 | Yorkshire | Q163 | 2652 | yorkshire
+    #c45252 | île de Man | Q9676 | 2659 | ile-de-man
+
+== ROYAUME DE FRANCE
+#1a5ebd | royaume de France | Q70972 | 2695 | royaume-de-france
+    #3175d4 | archevêché-duché de Reims | - | 2714 | archeveche-de-reims
+    #4c8de6 | Barrois mouvant | Q2885683 | 2820 | barrois-mouvant
+    #296dcc | comté d'Alençon | - | 2735 | comte-d-alencon
+    #4c8de6 | comté d'Angoulême | - | 2739 | comte-d-angouleme
+    #4084e3 | comté d'Armagnac | Q1411349 | 2733 | comte-d-armagnac
+    #397ddc | comté d'Artois | Q778266 | 2734 | comte-d-artois
+    #4c8de6 | comté d'Astarac | - | 2758 | comte-d-astarac
+    #4c8de6 | comté d'Auxerre | - | 2750 | comte-d-auxerre
+    #4084e3 | comté d'Eu | Q1978341 | 2760 | comte-d-eu
+    #397ddc | comté d'Étampes | Q452322 | 2711 | comte-d-etampes
+    #3175d4 | comté de Bigorre | - | 2743 | comte-de-bigorre
+    #4c8de6 | comté de Blois | Q19336869 | 2738 | county-of-blois
+    #4c8de6 | comté de Boulogne | Q1431527 | 2755 | comte-de-boulogne
+    #397ddc | comté de Castres | - | 2716 | comte-de-castres
+    #1650a2 | comté de Champagne | Q546266 | 2699 | comte-de-champagne
+    #4084e3 | comté de Charolais | - | 2746 | comte-de-charolais
+    #296dcc | comté de Clermont-en-Beauvaisis | - | 2712 | comte-de-clermont-en-beauvaisis
+    #296dcc | comté de Comminges | Q13406636 | 2737 | comte-de-comminges
+    #3175d4 | comté de Dunois | - | 2744 | comte-de-dunois
+    #4c8de6 | comté de Flandre | Q157070 | 2725 | comte-de-flandre
+    #4084e3 | comté de Foix | Q1481436 | 2741 | county-of-foix
+    #397ddc | comté de Forez | Q16543131 | 2740 | comte-de-forez
+    #3175d4 | comté de Guise | Q109018930 | 2708 | comte-de-guise
+    #3175d4 | comté de Joigny | - | 2764 | comte-de-joigny
+    #3175d4 | comté de la Marche | Q921473 | 2736 | comte-de-la-marche
+    #4084e3 | comté de Mortain | Q2991344 | 2710 | comte-de-mortain
+    #4c8de6 | comté de Mâcon | Q115801604 | 2751 | comte-de-macon
+    #397ddc | comté de Nevers | Q2070440 | 2728 | comte-de-nevers
+    #4084e3 | comté de Poitou | Q2991374 | 2720 | comte-de-poitou
+    #296dcc | comté de Périgord | Q1947408 | 2732 | county-of-perigord
+    #4084e3 | comté de Rethel | Q52084137 | 2754 | comte-de-rethel
+    #4084e3 | comté de Rodez | Q513498 | 2726 | comte-de-rodez
+    #4c8de6 | comté de Saint-Pol | Q2078690 | 2766 | comte-de-saint-pol
+    #1650a2 | comté de Saintonge | Q1509703 | 2701 | comte-de-saintonge
+    #4084e3 | comté de Sancerre | Q2991416 | 2753 | comte-de-sancerre
+    #3175d4 | comté de Soissons | - | 2745 | comte-de-soissons
+    #397ddc | comté de Tonnerre | Q2991449 | 2747 | comte-de-tonnerre
+    #4084e3 | comté de Valois | Q1425544 | 2761 | comte-de-valois
+    #397ddc | comté de Vendôme | Q1615484 | 2767 | comte-de-vendome
+    #397ddc | comté de Vertus | - | 2765 | comte-de-vertus
+    #4c8de6 | comté du Maine | Q732738 | 2729 | comte-du-maine
+    #397ddc | comté du Perche | Q958603 | 2709 | comte-du-perche
+    #154b98 | dauphiné de Viennois | Q19955992 | 2819 | dauphine-de-viennois
+    #4c8de6 | diocèse de Langres | Q871038 | 2748 | diocese-de-langres
+    #3175d4 | duché d'Anjou | Q3040803 | 2730 | duche-d-anjou
+    #296dcc | duché d'Auvergne | Q3622479 | 2723 | duche-d-auvergne
+    #4084e3 | duché d'Orléans | - | 2742 | duche-d-orleans
+    #296dcc | duché de Berry | Q3040815 | 2724 | duche-de-berry
+    #4c8de6 | duché de Bourbon | Q591233 | 2722 | duche-de-bourbon
+    #3175d4 | duché de Bourgogne | Q4712 | 2721 | duchy-of-burgundy
+    #296dcc | duché de Bretagne | Q71747 | 2719 | duchy-of-brittany
+    #296dcc | duché de Nemours | - | 2756 | duche-de-nemours
+    #14478e | duché de Normandie | Q842091 | 2696 | duche-de-normandie
+    #154b98 | duché de Touraine | Q65158555 | 2700 | duche-de-touraine
+    #14478e | Lyonnais | Q1142571 | 2707 | lyonnais
+    #195ab5 | Picardie | Q1249603 | 2697 | picardie
+    #154b98 | Quercy et Agenais | - | 2702 | quercy-et-agenais
+    #1855ac | Rouergue | - | 2703 | comte-de-rouergue
+    #296dcc | seigneurie de Beaujeu | Q16034048 | 2752 | seigneurie-de-beaujeu
+    #4c8de6 | seigneurie de Carlat | - | 2759 | seigneurie-de-carlat
+    #4c8de6 | seigneurie de Coucy | - | 2763 | seigneurie-de-coucy
+    #296dcc | seigneurie de Parthenay | - | 2757 | seigneurie-de-parthenay
+    #296dcc | sirerie d'Albret | Q2608761 | 2731 | sirerie-d-albret
+    #14478e | sénéchaussée de Beaucaire | Q3510972 | 2706 | senechaussee-de-beaucaire
+    #1650a2 | sénéchaussée de Carcassonne | - | 2705 | senechaussee-de-carcassonne
+    #14478e | sénéchaussée de Toulouse | - | 2704 | senechaussee-de-toulouse
+    #397ddc | vicomté de Limoges | Q1659522 | 2727 | vicomte-de-limoges
+    #296dcc | vicomté de Lomagne | Q11954526 | 2762 | vicomte-de-lomagne
+    #397ddc | vicomté de Narbonne | Q58701851 | 2717 | vicomte-de-narbonne
+    #4c8de6 | vicomté de Turenne | Q632634 | 2749 | vicomte-de-turenne
+    #397ddc | évêché de Viviers | - | 2718 | eveche-de-viviers
+    #4c8de6 | évêché-comté de Beauvais | - | 2713 | eveche-de-beauvais
+    #4c8de6 | évêché-comté de Châlons | - | 2715 | eveche-de-chalons
+    #154b98 | Île-de-France | - | 2698 | ile-de-france
+
+== UNION DE KALMAR
+#7079a8 | union de Kalmar | Q62623 | 2980 | union-de-kalmar
+    #586190 | Blekinge | Q675653 | 3026 | blekinge
+    #858cb5 | Borgarting | Q4858366 | 2989 | borgarting
+    #57608e | Bornholm | Q769680 | 3027 | bornholm
+    #7a82ae | Carélie suédoise | Q1069921 | 3017 | carelie-suedoise
+    #8c93b9 | circonscription d'Oslo | - | 2988 | circonscription-d-oslo
+    #858cb5 | circonscription de Bergen | - | 2993 | circonscription-de-bergen
+    #939abd | circonscription de Skien | - | 2991 | circonscription-de-skien
+    #8c93b9 | circonscription de Stavanger | - | 2992 | circonscription-de-stavanger
+    #878fb6 | comté des Orcades | - | 3029 | comte-des-orcades
+    #747dab | Dalsland | Q214806 | 2997 | dalsland
+    #6f78a7 | Dalécarlie | Q205218 | 2995 | dalecarlie
+    #5c6594 | duché de Schleswig | Q26167 | 3020 | duche-de-schleswig
+    #7a82ae | Finlande propre | Q5712 | 3014 | finlande-propre
+    #8c93b9 | Finnmark | Q50632 | 2982 | finnmark
+    #57608e | Fionie | Q26503 | 3021 | fionie
+    #6b74a3 | Gästrikland | Q183459 | 3006 | gastrikland
+    #57608e | Halland | Q626045 | 3024 | halland
+    #7a82ae | Hälsingland | Q206564 | 3007 | halsingland
+    #858cb5 | Härjedalen | Q207444 | 2986 | harjedalen
+    #858cb5 | Hålogaland | Q2262887 | 2983 | halogaland
+    #8c93b9 | Islande | - | 3028 | islande-norvege
+    #626b9a | Jutland du Nord | Q1475142 | 3019 | jutland-du-nord
+    #939abd | Jämtland | Q211661 | 2985 | jamtland
+    #626b9a | Lolland-Falster | Q2185317 | 3023 | lolland-falster
+    #6f78a7 | Medelpad | Q210687 | 3008 | medelpad
+    #6f78a7 | Nyland (Uusimaa) | Q1341125 | 3015 | nyland
+    #6b74a3 | Närke | Q216687 | 3002 | narke
+    #939abd | Opplandene | - | 2987 | opplandene
+    #7a82ae | Ostrobotnie | Q643535 | 3011 | ostrobotnie
+    #5c6594 | royaume de Danemark | Q756617 | 107 | kingdom-of-denmark
+    #8c93b9 | royaume de Norvège | Q2196956 | 2981 | royaume-de-norvege
+    #727aa9 | Satakunta | Q1325487 | 3012 | satakunta
+    #747dab | Savonie | Q853706 | 3016 | savonie
+    #626b9a | Scanie | Q180756 | 3025 | scanie
+    #5c6594 | Seeland | Q25535 | 3022 | seeland
+    #6b74a3 | Småland | Q199957 | 3000 | smaland
+    #727aa9 | Suède | Q34 | 129 | kingdom-of-sweden
+    #6f78a7 | Södermanland | Q626062 | 3004 | sodermanland
+    #6b74a3 | Tavastie (Häme) | Q475244 | 3013 | tavastie
+    #8c93b9 | Trøndelag | Q127676 | 2984 | trondelag
+    #7a82ae | Uppland | Q203509 | 3005 | uppland
+    #939abd | Viken | Q209523 | 2990 | viken
+    #7a82ae | Värmland | Q211638 | 2996 | varmland
+    #6b74a3 | Västerbotten | Q211652 | 3010 | vasterbotten
+    #6f78a7 | Västergötland | Q213551 | 2998 | vastergotland
+    #747dab | Västmanland | Q321430 | 3003 | vastmanland
+    #6d76a5 | Åland | Q5689 | 3018 | aland
+    #777fac | Ångermanland | Q209853 | 3009 | angermanland
+    #9197bc | îles Féroé | Q4628 | 2994 | iles-feroe
+    #727aa9 | Öland | Q239276 | 3001 | oland
+    #777fac | Östergötland | Q214829 | 2999 | ostergotland
+
+== ROYAUME DE POLOGNE
+#c05963 | royaume de Pologne | Q1649871 | 1599 | royaume-de-pologne
+    #ca747c | archevêché de Gniezno | Q1364553 | - | archeveche-de-gniezno
+    #bf5862 | Cujavie | Q836693 | 2482 | cujavie
+    #bf5862 | duché de Belz | Q2183293 | 774 | duche-de-belz
+    #c5666f | duché de Gniewkowo | Q11750540 | 2273 | duche-de-gniewkowo
+    #b14a54 | duché de Mazovie | Q2361927 | 765 | duche-de-mazovie
+    #b14a54 | duché de Poméranie-Stolp | Q7227264 | 1512 | duche-de-pomeranie-stolp
+    #c76d76 | Podolie | Q4368094 | 2476 | podolie
+    #cf8289 | principauté de Moldavie | Q10957559 | 1614 | principality-of-moldavia
+    #ba535d | principauté de Tourov-Pinsk | - | - | principaute-de-tourov-pinsk
+    #cf8289 | terre d'Inowrocław | Q2517248 | 2483 | terre-d-inowroclaw
+    #ba535d | terre de Brześć en Cujavie | Q973078 | 2484 | terre-de-brzesc-cujavie
+    #ba535d | terre de Bydgoszcz | - | 2292 | terre-de-bydgoszcz
+    #cf8289 | terre de Chełm | Q2656845 | 2485 | terre-de-chelm
+    #ca747c | terre de Ciechanów | Q16826840 | 2488 | terre-de-ciechanow
+    #bf5862 | terre de Cracovie | Q94449 | 2293 | terre-de-cracovie
+    #cf8289 | terre de Drohiczyn | Q9391106 | 2486 | terre-de-drohiczyn
+    #b64f59 | terre de Halicz | - | - | terre-de-halicz
+    #c5666f | terre de Kalisz | Q13403542 | 2478 | terre-de-kalisz
+    #b14a54 | terre de Konin | Q76877626 | 2480 | terre-de-konin
+    #c25f68 | terre de Lwów (ziemia lwowska) | - | - | terre-de-lwow-ziemia-lwowska
+    #ba535d | terre de Pologne (Grande-Pologne) | Q211371 | 2295 | terre-de-pologne-grande-pologne
+    #cf8289 | terre de Poznań | Q9377200 | 2477 | terre-de-poznan
+    #bf5862 | terre de Płock | Q1708400 | 2487 | terre-de-plock
+    #b14a54 | terre de Russie | Q616206 | 2297 | terre-de-russie
+    #c76d76 | terre de Sandomierz | Q2253235 | 2298 | terre-de-sandomierz
+    #c76d76 | terre de Sanok | Q1237155 | 2299 | terre-de-sanok
+    #b14a54 | terre de Sieradz | Q1023589 | 2300 | terre-de-sieradz
+    #c76d76 | terre de Sochaczew | Q9391134 | 2491 | terre-de-sochaczew
+    #c76d76 | terre de Stryj et Żydaczów | - | 1628 | terre-de-stryj-et-zydaczow
+    #b64f59 | terre de Varsovie | Q18567856 | 2309 | terre-de-varsovie
+    #ba535d | terre de Wałcz | - | 2479 | terre-de-walcz
+    #cd7b83 | terre de Wieluń | Q9391136 | 2303 | terre-de-wielun
+    #c76d76 | terre de Wschowa | Q9391137 | 2481 | terre-de-wschowa
+    #b14a54 | terre de Wyszogród | Q18567112 | 2489 | terre-de-wyszogrod
+    #bf5862 | terre de Zakroczym | Q16911808 | 2490 | terre-de-zakroczym
+    #b14a54 | terre de Zawkrze | Q9387568 | 2310 | terre-de-zawkrze
+    #cf8289 | terre de Łęczyca | Q970940 | 2304 | terre-de-leczyca
+    #c5666f | évêché de Cracovie | Q1364786 | - | eveche-de-cracovie
+
+== BEYLIK OTTOMAN
+#2f7952 | beylik ottoman | Q12560 | 2591 | ottoman-empire
+    #4d9770 | beylik d'Isfendiyar (Sinope) | Q2096678 | 2690 | beylik-disfendiyar-sinope
+    #539d76 | Maona de Chios (Giustiniani) | - | 2693 | maona-de-chios-giustiniani
+    #539d76 | marquisat de Bodonitsa | Q124298 | 2694 | marquisat-de-bodonitsa
+    #4d9770 | principauté de Valona | Q7245121 | 2691 | principality-of-valona-and-kanina
+    #2d754f | sandjak d'Amasya | Q31193656 | 2676 | sandjak-amasya
+    #245e40 | sandjak d'Ankara | Q15142345 | 2664 | sandjak-ankara
+    #245e40 | sandjak d'Aydın | Q15142330 | 2668 | sandjak-aydin
+    #245e40 | sandjak d'Ohrid | Q4356340 | 2687 | sandjak-ohrid
+    #276645 | sandjak d'Üsküp (Skopje) | Q2912772 | 2686 | sandjak-uskup
+    #2d754f | sandjak de Bolu | Q15727195 | 2663 | sandjak-bolu
+    #276645 | sandjak de Canik | Q50825660 | 2675 | sandjak-canik
+    #2d754f | sandjak de Gallipoli | Q16838566 | 2680 | sandjak-gelibolu
+    #21563a | sandjak de Hamid | Q18324630 | 2670 | sandjak-hamid
+    #21563a | sandjak de Hüdavendigâr (Bursa) | Q50740792 | 2660 | sandjak-hudavendigar
+    #276645 | sandjak de Karesi | Q7418373 | 2661 | sandjak-karesi
+    #21563a | sandjak de Kastamonu | Q15209711 | 2673 | sandjak-kastamonu
+    #276645 | sandjak de Kayseri | Q15142357 | 2678 | sandjak-kayseri
+    #2a6d4a | sandjak de Kocaeli | Q20988510 | 2662 | sandjak-kocaeli
+    #2d754f | sandjak de Konya (Karaman) | Q15142455 | 2672 | sandjak-karaman
+    #21563a | sandjak de Kyustendil | Q25478025 | 2685 | sandjak-kostendil
+    #2d754f | sandjak de Kütahya (Germiyan) | Q20470659 | 2666 | sandjak-germiyan
+    #276645 | sandjak de Menteşe | Q15142332 | 2669 | sandjak-mentese
+    #21563a | sandjak de Nikopol | Q16933228 | 2683 | sandjak-nikopol
+    #2d754f | sandjak de Salonique | Q13403910 | 2688 | sandjak-salonique
+    #21563a | sandjak de Saruhan | Q6071248 | 2667 | sandjak-saruhan
+    #2d754f | sandjak de Silistra | Q50824958 | 2684 | sandjak-silistra
+    #2a6d4a | sandjak de Sivas | Q31194303 | 2677 | sandjak-sivas
+    #2d754f | sandjak de Sofia | Q7418384 | 2681 | sandjak-sofia
+    #276645 | sandjak de Sultanönü (Eskişehir) | Q50741310 | 2665 | sandjak-sultanonu
+    #2a6d4a | sandjak de Teke | Q50741166 | 2671 | sandjak-teke
+    #21563a | sandjak de Tırhala (Trikala) | Q16933247 | 2689 | sandjak-tirhala
+    #276645 | sandjak de Vidin | Q16258258 | 2682 | sandjak-vidin
+    #276645 | sandjak de Çankırı | Q50741205 | 2674 | sandjak-cankiri
+    #276645 | sandjak du Pacha (Edirne) | Q50804779 | 2679 | sandjak-edirne
+    #428c65 | seigneurie de Lesbos | - | 2692 | seigneurie-de-lesbos
+    #539d76 | Serbie morave | Q2273304 | 2592 | serbian-despots
+
+== GRAND-DUCHÉ DE LITUANIE
+#604839 | Grand-duché de Lituanie | Q49683 | 1153 | grand-duchy-of-lithuania
+    #705442 | duché de Trakai | Q4463693 | 2910 | duche-de-trakai
+    #604839 | duché de Vilnius | Q19548388 | 2909 | duche-de-vilnius
+    #6b503f | Podolie orientale | Q4096159 | 2935 | podolie-orientale
+    #634a3b | principauté de Droutsk | Q2596884 | 2919 | principaute-de-droutsk
+    #584234 | principauté de Karatchev | - | 2924 | principaute-de-karachev
+    #584234 | principauté de Mstislavl | Q15846567 | 2921 | principaute-de-mstislavl
+    #584234 | principauté de Novgorod-Severski | - | 2929 | principaute-de-novgorod-severski
+    #634a3b | principauté de Pinsk | Q281961 | 2916 | principaute-de-pinsk
+    #5b4436 | principauté de Sloutsk | Q13032661 | 2915 | principaute-de-sloutsk
+    #705442 | principauté de Starodoub | Q16701789 | 2926 | principaute-de-starodoub
+    #634a3b | principauté de Troubtchevsk | Q4464271 | 2925 | principaute-de-troubtchevsk
+    #654c3c | Pskov | Q317078 | 1152 | pskov-republic
+    #634a3b | steppe du sud | Q672600 | 2936 | steppe-du-sud
+    #705442 | terre de Brest | - | 2912 | terre-de-brest
+    #6b503f | terre de Briansk | Q4097563 | 2923 | terre-de-bryansk
+    #634a3b | terre de Gomel | - | 2927 | terre-de-gomel
+    #634a3b | terre de Grodno | - | 2911 | terre-de-grodno
+    #584234 | terre de Kiev | Q1483430 | 2932 | terre-de-kiev
+    #6b503f | terre de Minsk | Q2662372 | 2914 | terre-de-minsk
+    #584234 | terre de Novogroudok | Q13031709 | 2913 | terre-de-novogroudok
+    #584234 | terre de Polotsk | Q517333 | 2918 | terre-de-polotsk
+    #705442 | terre de Poutivl | Q7215681 | 2931 | terre-de-poutivl
+    #5d4637 | terre de Rylsk | Q4401965 | 2930 | terre-de-rylsk
+    #604839 | terre de Smolensk | Q1483495 | 2922 | terre-de-smolensk
+    #6b503f | terre de Tchernigov | Q1322662 | 2928 | terre-de-tchernigov
+    #705442 | terre de Tourov | - | 2917 | terre-de-tourov
+    #705442 | terre de Vitebsk | Q2621010 | 2920 | terre-de-vitebsk
+    #584234 | terre de Vladimir en Volhynie | - | 2934 | terre-de-vladimir
+    #664c3d | Tver | Q163268 | 1158 | tver
+    #705442 | Volhynie | Q680472 | 2933 | volhynie
+
+== ROYAUME D'ÉCOSSE
+#8a7c5b | royaume d'Écosse | Q230791 | 2829 | royaume-d-ecosse
+    #827556 | Breadalbane | Q1963606 | 2844 | breadalbane
+    #6b6047 | Clydesdale | - | 2854 | clydesdale
+    #73674c | comté d'Angus | Q67387310 | 2841 | comte-d-angus
+    #968867 | comté d'Atholl | Q331254 | 2843 | comte-d-atholl
+    #968867 | comté de Buchan | - | 2838 | comte-de-buchan
+    #6b6047 | comté de Caithness | - | 2831 | comte-de-caithness
+    #6b6047 | comté de Carrick | Q4216038 | 2850 | comte-de-carrick
+    #a29473 | comté de Fife | Q67479974 | 2856 | comte-de-fife
+    #a29473 | comté de Lennox | Q4591828 | 2847 | comte-de-lennox
+    #a89a7b | comté de Mar | - | 2839 | comte-de-mar
+    #6b6047 | comté de March | - | 2857 | comte-de-march
+    #7a6e51 | comté de Menteith | Q6817526 | 2846 | comte-de-menteith
+    #827556 | comté de Moray | - | 2836 | comte-de-moray
+    #6b6047 | comté de Ross | - | 2834 | comte-de-ross
+    #6b6047 | comté de Strathearn | Q4993016 | 2845 | comte-de-strathearn
+    #a89a7b | comté de Sutherland | - | 2832 | comte-de-sutherland
+    #827556 | Gowrie | Q4147087 | 2842 | gowrie
+    #897b5b | Lothian | - | 2855 | lothian
+    #908261 | Mearns | - | 2840 | mearns
+    #908261 | seigneurie d'Annandale | Q45846 | 2853 | seigneurie-d-annandale
+    #6b6047 | seigneurie d'Argyll | Q652539 | 2848 | seigneurie-d-argyll
+    #6b6047 | seigneurie de Badenoch | Q45850 | 2837 | seigneurie-de-badenoch
+    #a89a7b | seigneurie de Galloway | Q2342092 | 2851 | seigneurie-de-galloway
+    #827556 | seigneurie de Nithsdale | - | 2852 | seigneurie-de-nithsdale
+    #908261 | seigneurie de Strathnaver | Q1845392 | 2833 | seigneurie-de-strathnaver
+    #9c8e6d | seigneurie des Îles | Q39908702 | 2835 | seigneurie-des-iles
+    #827556 | terres des Stuarts | - | 2849 | terres-des-stuarts
+    #7a6e51 | Teviotdale | Q24637901 | 2859 | teviotdale
+    #a89a7b | Tweeddale | - | 2858 | tweeddale
+
+== COURONNE DE CASTILLE
+#a38b60 | Couronne de Castille | Q217196 | 2770 | crown-of-castile
+    #a48c62 | Estrémadure | - | 2799 | estremadure
+    #b09b76 | Guipuscoa | - | 2801 | guipuscoa
+    #84704c | principauté des Asturies | Q111678391 | 2783 | principaute-des-asturies
+    #b09b76 | province de Burgos | - | 2789 | province-de-burgos
+    #84704c | province de Cuenca | - | 2798 | province-de-cuenca
+    #b4a07d | province de Guadalajara | - | 2797 | province-de-guadalajara
+    #917b54 | province de León | - | 2785 | province-de-leon
+    #a48c62 | province de Madrid | - | 2796 | province-de-madrid
+    #84704c | province de Palencia | - | 2791 | terre-de-palencia
+    #988158 | province de Salamanque | - | 2788 | province-de-salamanque
+    #9f875c | province de Soria | - | 2792 | province-de-soria
+    #84704c | province de Ségovie | - | 2793 | province-de-segovie
+    #917b54 | province de Tolède | - | 2795 | province-de-tolede
+    #84704c | province de Toro | - | 2787 | province-de-toro
+    #a48c62 | province de Valladolid | - | 2790 | province-de-valladolid
+    #b4a07d | province de Zamora | - | 2786 | province-de-zamora
+    #b4a07d | province d’Ávila | - | 2794 | province-d-avila
+    #a48c62 | royaume de Castille | Q179293 | 2776 | royaume-de-castille
+    #b4a07d | royaume de Cordoue | Q1796198 | 2781 | royaume-de-cordoue
+    #a48c62 | royaume de Galice | Q303421 | 2778 | royaume-de-galice
+    #84704c | royaume de Jaén | Q1617495 | 2782 | royaume-de-jaen
+    #a48c62 | royaume de León | - | 2775 | royaume-de-leon
+    #ac966f | royaume de Murcie | Q1164500 | 2779 | royaume-de-murcie
+    #8b7650 | royaume de Séville | Q1796239 | 2780 | royaume-de-seville
+    #a48c62 | royaume de Tolède | Q2301372 | 2777 | royaume-de-tolede
+    #988158 | seigneurie de Biscaye | Q3045810 | 2784 | seigneurie-de-biscaye
+    #84704c | Álava | - | 2800 | alava
+
+== HORDE D'OR
+#a97c70 | Horde d'or | Q79965 | 1052 | golden-horde
+    #8e5f51 | Mechtchera | Q65169054 | 2962 | mechtchera
+    #885b4e | principauté d'Ouglitch | Q4468937 | 2967 | principaute-d-ouglitch
+    #996a5c | principauté de Beloozero | Q1967380 | 2954 | principaute-de-beloozero
+    #97685a | principauté de Dmitrov | Q4163043 | 2964 | principaute-de-dmitrov
+    #996a5c | principauté de Galitch | Q4132558 | 2957 | principaute-de-galitch
+    #b68f85 | principauté de Iaroslavl | Q1483421 | 2969 | principaute-de-iaroslavl
+    #82574b | principauté de Kostroma | Q4235573 | 2956 | principaute-de-kostroma
+    #97685a | principauté de Mojaïsk | Q4299521 | 2965 | principaute-de-mojaisk
+    #8e5f51 | principauté de Moscou | Q170770 | 1159 | grand-principality-of-moscow
+    #82574b | principauté de Mourom | Q549817 | 2961 | principaute-de-mourom
+    #8e5f51 | principauté de Nijni Novgorod-Souzdal | Q4318679 | 2958 | principaute-de-nijni-novgorod
+    #82574b | principauté de Pereslavl | Q4351264 | 2963 | principaute-de-pereslavl
+    #ba978d | principauté de Riazan | Q269109 | 776 | principaute-de-riazan
+    #b38a80 | principauté de Rjev | Q4394249 | 2970 | principaute-de-rjev
+    #ad8378 | principauté de Rostov | Q4398533 | 2968 | principaute-de-rostov
+    #82574b | principauté de Serpoukhov | Q4417810 | 2966 | principaute-de-serpoukhov
+    #82574b | principauté de Starodoub-sur-la-Kliazma | Q4440238 | 2960 | principaute-de-starodoub-kliazma
+    #996a5c | principauté de Vladimir | Q83546 | 2959 | principaute-de-vladimir
+    #b0867b | principautés de la Haute-Oka | Q1939894 | 2493 | principautes-de-la-haute-oka
+    #906153 | terre de Vologda | - | 2955 | terre-de-vologda
+
+== ROYAUME D'ARAGON
+#8a4e2a | royaume d'Aragon | Q199442 | 2771 | royaume-d-aragon
+    #894d2a | comté d'Empúries | Q1541699 | 2816 | comte-d-empuries
+    #ab6f4b | comté d'Urgell | Q1514510 | 2814 | comte-d-urgell
+    #6f3f22 | comté de Barcelone | Q1233672 | 2808 | comte-de-barcelone
+    #945834 | comté de Cardona | Q724375 | 2817 | comte-de-cardona
+    #894d2a | comté de Cerdagne | Q652275 | 2813 | comte-de-cerdagne
+    #945834 | comté de Pallars Sobirà | Q2069303 | 2815 | comte-de-pallars
+    #804827 | comté de Ribagorce | Q1297894 | 2811 | comte-de-ribagorce
+    #9a5e3a | comté de Roussillon | Q1541813 | 2812 | comte-de-roussillon
+    #945834 | duché de Gandia | Q617259 | 2818 | duche-de-gandia
+    #ab6f4b | ordre de Saint-Jean de Jérusalem | Q187549 | - | ordre-de-saint-jean-de-jerusalem
+    #a56945 | royaume de Majorque | Q836676 | 2810 | royaume-de-majorque
+    #894d2a | royaume de Trinacrie | Q3932086 | - | royaume-de-trinacrie
+    #ab6f4b | royaume de Valence | Q142417 | 2809 | royaume-de-valence
+
+== ÉTAT MONASTIQUE DES CHEVALIERS TEUTONIQUES
+#b3b2b3 | État monastique des chevaliers Teutoniques | Q156020 | 1174 | etat-monastique-des-chevaliers-teutoniques
+    #a7a6a7 | Gotland | Q1027830 | 3030 | gotland
+    #a7a6a7 | ordre livonien | Q29140 | 1172 | ordre-livonien
+    #aaaaaa | prince-évêché de Varmie | Q506218 | 1175 | kjbh
+    #acabac | Samogitie | - | 1436 | samogitie
+    #aaaaaa | terre de Dobrzyń | Q564882 | 956 | terre-de-dobrzyn
+    #a5a4a5 | terre de Wizna | Q9391138 | 2492 | terre-de-wizna
+    #b0afb0 | évêché d'Ösel-Wiek | Q669032 | 1807 | eveche-d-osel-wiek
+    #b3b2b3 | évêché de Courlande | Q870877 | 1806 | eveche-de-courlande
+    #b0afb0 | évêché de Dorpat | Q389360 | 1173 | eveche-de-dorpat
+    #b1b0b1 | évêché de Livonie | Q15471939 | - | eveche-de-livonie
+
+== ROYAUME DE PORTUGAL
+#70a97a | royaume de Portugal | Q45670 | 2772 | kingdom-of-portugal
+    #5c9566 | Alentejo | Q4716162 | 2806 | alentejo
+    #78ae82 | Beira | Q4881368 | 2804 | beira
+    #619a6b | Entre-Douro-et-Minho | - | 2802 | entre-douro-e-minho
+    #8dba95 | Estrémadure portugaise | Q5401832 | 2805 | estremadure-portugaise
+    #8dba95 | royaume d'Algarve | Q1796196 | 2807 | algarve
+    #8dba95 | Trás-os-Montes | - | 2803 | tras-os-montes
+
+== ROYAUME DE NAVARRE
+#7b5a80 | royaume de Navarre | Q200262 | 2773 | kingdom-of-navarre
+    #705275 | Basse-Navarre | Q638503 | 2825 | basse-navarre
+    #8d6c92 | mérindade d'Estella | Q1248111 | 2822 | merindade-d-estella
+    #5e4562 | mérindade de Pampelune | Q1226807 | 2821 | merindade-de-pampelune
+    #87668c | mérindade de Sangüesa | Q3571217 | 2823 | merindade-de-sanguesa
+    #77577b | mérindade de Tudela | Q3571309 | 2824 | merindade-de-tudele
+    #9a7a9f | seigneurie de Gramont | - | 2827 | seigneurie-de-gramont
+
+== ÉTATS PONTIFICAUX
+#b3b2b3 | États pontificaux | Q170174 | - | papal-states
+    #a7a6a7 | Comtat Venaissin | Q1122980 | - | comtat-venaissin
+    #a9a8a9 | royaume de Naples | Q173065 | - | kingdom-of-naples
+    #aeadae | seigneurie de Ravenne | - | - | seigneurie-de-ravenne
+
+== EMPIRE TIMOURIDE
+#70a9a9 | empire timouride | Q484195 | 2938 | timurid-empire
+    #93bebe | royaume de Chirvan | Q17526620 | 2948 | chirvan
+
+== SULTANAT MAMELOUK
+#406039 | sultanat mamelouk | Q282428 | 2937 | mamluk-sultanate
+    #587851 | beylik de Dulkadir | Q1264808 | 2949 | beylik-of-dulkadir
+
+== DUCHÉ DE MILAN
+#78a263 | duché de Milan | Q153529 | 3248 | duche-de-milan
+    #699056 | seigneurie de Mantoue | - | 3255 | seigneurie-de-mantoue
+
+== PRINCIPAUTÉ D'ACHAÏE
+#a570a9 | principauté d'Achaïe | Q332005 | - | principality-of-achaea
+    #b78dba | comté palatin de Céphalonie et Zante | Q149846 | - | house-of-tocco
+
+2. LES SOUVERAINS SANS VASSAL (carte de 1400)
+
+#88a260 | Airgíalla (MacMahon) | Q2030487 | 2866 | airgialla
+#5e5e88 | Ak Koyunlu (Diyarbakır) | Q555994 | 2943 | ak-koyunlu-diyarbakr
+#647a45 | Annaly (O’Farrell) | Q4767879 | 2870 | annaly
+#a070a9 | Bahrani Dynasty | Q311341 | - | bahrani-dynasty
+#aca195 | beylik des Ramazanides (Adana) | Q2261321 | 2950 | beylik-des-ramazanides-adana
+#a2b882 | Breifne (O’Rourke et O’Reilly) | Q905131 | 2867 | breifne
+#bc94a1 | Carpathos (Cornaro) | - | - | carpathos-cornaro
+#5e6888 | comté d'Urbino (Montefeltro) | - | - | comte-d-urbino-montefeltro
+#a695ac | comté de Nice | Q706553 | 3254 | comte-de-nice
+#a9708c | despotat d'Épire | Q187684 | - | despotate-of-epirus
+#a29863 | despotat de Morée | Q604593 | - | despotat-de-moree
+#a7a970 | despotat d’Arta | Q2331954 | - | despotate-of-arta
+#ac95a6 | duché d'Athènes | - | - | duche-d-athenes
+#a970a3 | duché de Naxos | Q777981 | - | duche-de-naxos
+#5b3c69 | Empire byzantin | Q12544 | - | empire-byzantin
+#a98370 | empire de Trébizonde | Q178913 | 2946 | empire-of-trebizond
+#647a45 | Fermanagh (Maguire) | Q33127325 | 2865 | fermanagh
+#7370a9 | fiefs des Malaspina et des Fieschi | - | 3257 | fiefs-des-malaspina-et-des-fieschi
+#829479 | Grande Perm | Q385084 | 2974 | grande-perm
+#bc94a1 | Guanches (îles Canaries) | - | - | guanches-iles-canaries
+#a970a5 | Gurgan et Astarabad | - | 2953 | gurgan-et-astarabad
+#bc94a1 | Inuits du Groenland | - | - | inuits-du-groenland
+#9ca18f | Iougra | Q1580934 | 2979 | iougra
+#70a973 | Kara Koyunlu | Q324470 | 2942 | qara-qoyunlu
+#6b824a | MacCarthy Mór (Desmond) | Q904346 | 2880 | maccarthy-mor
+#7a9454 | MacDonnell des Glens | - | 2863 | macdonnell-des-glens
+#647a45 | Magennis (Iveagh) | Q15229777 | 2864 | magennis-iveagh
+#858e78 | Mahdids | Q1884830 | - | mahdids
+#7089a9 | Makran | - | - | makran
+#3d614e | Marche d’Ancône et duché de Spolète | - | - | marche-d-ancone-et-duche-de-spolete
+#92a388 | Maris | Q214361 | 2975 | maris
+#95ac95 | marquisat de Ferrare (maison d’Este) | - | 3256 | marquisat-de-ferrare-maison-d-este
+#65817a | marquisat de Montferrat | Q10985042 | 3251 | marquisat-de-montferrat
+#a49a7b | marquisat de Saluces | Q681348 | 3252 | marquisat-de-saluces
+#a4896f | Mordves | Q33543 | 2978 | mordves
+#a5b0b2 | Nénètses (Samoyèdes) | Q166176 | 2972 | nenets
+#949b7e | Oudmourtes (Votiaks) | Q184922 | 2977 | oudmourtes
+#885e73 | Ouzbeks (Horde bleue) | - | - | ouzbeks-horde-bleue
+#738b4f | O’Flaherty (Iar Connacht) | Q5983416 | 2883 | o-flaherty-iar-connacht
+#8c9e86 | Perm de la Vytchegda | Q4351573 | 2973 | perm-de-la-vytchegda
+#9aaa9e | Petchora (Petchera) | Q4362098 | 2971 | petchora
+#a5b0b2 | principauté de Kroja (Thopia) | - | - | principaute-de-kroja-thopia
+#656c81 | principauté de Théodoro et Gazarie génoise | Q874954 | 2165 | principaute-de-theodoro-et-gazarie-genoise
+#7093a9 | principauté de Valachie | Q171393 | 1644 | principality-of-wallachia
+#7170a9 | principauté de Zeta | - | 2593 | principaute-de-zeta
+#885e73 | principauté d’Achaïe (Piémont) | - | 3253 | principaute-d-achaie-piemont
+#7072a9 | principautés du Gilan et du Mazandéran | - | - | principautes-du-gilan-et-du-mazanderan
+#a370a9 | Rassoulides | Q2132267 | - | rasulid-dynasty
+#7495a0 | Romagne pontificale | - | - | romagne-pontificale
+#708ba9 | royaume de Bosnie | Q2980623 | 2590 | kingdom-of-bosnia
+#a99f70 | royaume de Chypre | Q213638 | 2951 | kingdom-of-cyprus
+#8ea968 | royaume de Connacht | - | 2885 | royaume-de-connacht
+#a99f70 | royaume de Géorgie | Q154667 | 2945 | kingdom-of-georgia
+#647a45 | royaume de Leinster (MacMurrough) | Q4671762 | 2874 | royaume-de-leinster-macmurrough
+#a2636c | royaume de Sardaigne | Q55599391 | - | royaume-de-sardaigne
+#95ae71 | royaume de Thomond | Q1688151 | 2881 | royaume-de-thomond
+#7a9454 | royaume de Tír Chonaill | Q4274522 | 2860 | royaume-de-tir-chonaill
+#a2b882 | royaume de Tír Eoghain | Q953965 | 2861 | royaume-de-tir-eoghain
+#aca195 | royaume d’Ormuz | Q2478280 | 2952 | ormuz
+#bc94a1 | royaume zianide de Tlemcen | Q17030701 | 2941 | royaume-zianide-de-tlemcen
+#a970a0 | république de Gênes | Q174306 | 3249 | republic-of-genoa
+#9ca970 | république de Novgorod | Q151536 | 773 | novgorod-republic
+#70a970 | république de Raguse (État postérieur de la ville) | Q208169 | - | republic-of-ragusa
+#8aa2bb | république de Venise | Q4948 | - | republic-of-venice
+#a48b6f | république florentine | Q148540 | 3250 | republic-of-florence
+#aea594 | Sames | Q48199 | 3031 | sames
+#736581 | seigneurie de Berat (Muzaka) | - | - | seigneurie-de-berat-muzaka
+#8aa074 | seigneurie de Gjirokastër (Zenevisi) | - | - | seigneurie-de-gjirokaster-zenevisi
+#7d5e88 | seigneurie de Kastrioti | - | - | seigneurie-de-kastrioti
+#5d5da1 | seigneurie de Padoue | - | 3258 | padoue
+#b38faa | seigneurie de Rimini (Malatesta) | - | - | seigneurie-de-rimini-malatesta
+#70a9a6 | sultanat hafside de Tunis | Q752662 | 2939 | hafsid-dynasty
+#70a992 | sultanat jalayiride | Q866716 | 2944 | jalayirid-sultanate
+#a2a063 | sultanat mérinide | Q582861 | 2940 | marinid-sultanate
+#816573 | terre de Viatka | Q4130481 | 2976 | terre-de-viatka
+#ac95ac | tribus bédouines d’Arabie | - | - | tribus-bedouines-d-arabie
+#647a45 | Uí Failghe (O’Connor Faly) | Q6412672 | 2873 | ui-failghe
+#7e5f49 | vicomté de Béarn | Q3137677 | 2828 | vicomte-de-bearn
+#406039 | émirat de Grenade | Q238445 | 2774 | emirate-of-granada
+#63a284 | émirat d’Erzincan | Q1254667 | 2947 | emirat-derzincan
+
+3. LE SAINT-EMPIRE, HORS DE LA RÈGLE (carte de 1400)
+
+#8a63a2 | abbaye d'Ellwangen | Q876826 | 3132 | abbaye-d-ellwangen
+#885e73 | abbaye d'Essen | Q564155 | 3217 | abbaye-d-essen
+#906d79 | abbaye d'Hersfeld | Q314666 | 3190 | abbaye-d-hersfeld
+#a27e5e | abbaye de Corvey | Q56004 | 3223 | abbaye-de-corvey
+#657381 | abbaye de Disentis | Q630414 | 3183 | abbaye-de-disentis
+#8cb6a6 | abbaye de Kempten | Q543840 | 3125 | abbaye-de-kempten
+#9cb28a | abbaye de Murbach | Q519572 | 3180 | abbaye-de-murbach
+#90bfbf | abbaye de Prüm | Q334114 | 3247 | prum
+#657a81 | abbaye de Walkenried | Q428395 | 3235 | abbaye-de-walkenried
+#72a09a | archevêché de Mayence | Q284667 | 3065 | archeveche-de-mayence
+#aea373 | archevêché de Trèves | Q1794352 | 3069 | electorate-of-trier
+#70a994 | Autriche antérieure | Q660702 | 3238 | autriche-anterieure
+#9fa263 | baronnie de Breda | Q2196143 | 3136 | baronnie-de-breda
+#92a263 | Brême (ville) | Q24879 | 3206 | breme-ville
+#75a970 | burgraviat de Dohna | - | 3182 | burgraviat-de-dohna
+#b3b38f | burgraviat de Misnie | - | 3177 | burgraviat-de-misnie
+#9b8e7d | burgraviat de Nuremberg | Q568473 | 3057 | burgraviat-de-nuremberg
+#b69a81 | cercle de Bechyně | Q23891645 | 2605 | cercle-de-bechyne
+#ae8e72 | cercle de Boleslav | Q23776326 | 2601 | cercle-de-boleslav
+#9a7859 | cercle de Brno | - | 2612 | cercle-de-brno
+#aa896b | cercle de Chrudim | Q15726844 | 2603 | cercle-de-chrudim
+#baa088 | cercle de Hradec Králové | Q15730917 | 2602 | cercle-de-hradec-kralove
+#9a7859 | cercle de Kouřim | Q21716059 | 2594 | cercle-de-kourim
+#8c6c51 | cercle de la Vltava | Q24237185 | 2595 | cercle-de-la-vltava
+#a68364 | cercle de Litoměřice | Q23929375 | 2600 | cercle-de-litomerice
+#b69a81 | cercle de Plzeň | Q24091518 | 2607 | cercle-de-plzen
+#aa896b | cercle de Podbrdsko | Q24237170 | 2596 | cercle-de-podbrdsko
+#9a7859 | cercle de Prácheň | Q7253799 | 2606 | cercle-de-prachen
+#a17d5d | cercle de Rakovník | Q24237167 | 2597 | cercle-de-rakovnik
+#baa088 | cercle de Slaný | Q24237169 | 2598 | cercle-de-slany
+#8c6c51 | cercle de Čáslav | Q14541811 | 2604 | cercle-de-caslav
+#937255 | cercle de Žatec | Q24192706 | 2599 | cercle-de-zatec
+#8c6c51 | cercle d’Olomouc | - | 2611 | cercle-d-olomouc
+#aca695 | comté d'Everstein | - | 3144 | comte-d-everstein
+#a97b70 | comté d'Hohnstein | Q16831619 | 3146 | comte-d-hohnstein
+#a97b70 | comté d'Isenburg | Q698048 | 3156 | comte-d-isenburg
+#9b8e7d | comté d'Oettingen | Q9294375 | 3127 | comte-d-oettingen
+#a263a1 | comté d'Oldenbourg | Q170390 | 3077 | comte-d-oldenbourg
+#70a98c | comté d'Orlamünde | Q883382 | 3147 | comte-d-orlamunde
+#93a263 | comté de Bentheim | Q707771 | 3154 | comte-de-bentheim
+#89805f | comté de Bourgogne | Q642314 | 3040 | comte-de-bourgogne
+#3d614e | comté de Bruchhausen | - | 3120 | comte-de-bruchhausen
+#3d614e | comté de Castell | Q2148522 | 3143 | comte-de-castell
+#b3b38f | comté de Cilli | - | 3079 | comte-de-cilli
+#a09272 | comté de Clèves | Q2353902 | 3106 | comte-de-cleves
+#636da2 | comté de Deux-Ponts | Q776565 | 3122 | comte-de-deux-ponts
+#657381 | comté de Deux-Ponts-Bitche | Q232332 | 3158 | comte-de-deux-ponts-bitche
+#7072a9 | comté de Diepholz | Q2598686 | 3173 | comte-de-diepholz
+#6763a2 | comté de Fürstenberg | - | 3107 | comte-de-furstenberg
+#a97b70 | comté de Gleichen | Q2045969 | 3191 | comte-de-gleichen
+#a07874 | comté de Gorizia | Q2991244 | 3095 | comte-de-gorizia
+#8fb3aa | comté de Haag | Q1541693 | 3232 | comte-de-haag
+#957ea1 | comté de Hainaut | Q309460 | 3070 | comte-de-hainaut
+#a97b70 | comté de Helfenstein | Q896562 | 3114 | comte-de-helfenstein
+#90886d | comté de Henneberg | Q315027 | 3074 | comte-de-henneberg
+#7ba263 | comté de Hohenberg | Q130752852 | 3241 | comte-de-hohenberg
+#70a977 | comté de Hohenlohe | - | 3097 | comte-de-hohenlohe
+#a58762 | comté de Hollande | Q762943 | 3036 | comte-de-hollande
+#a26371 | comté de Holstein-Kiel | - | 3072 | comte-de-holstein-kiel
+#63a271 | comté de Holstein-Pinneberg | Q883469 | 3159 | comte-de-holstein-pinneberg
+#a97b70 | comté de Holstein-Rendsbourg | Q163726 | 3061 | comte-de-holstein-rendsbourg
+#a5b0b2 | comté de Horn | - | 3195 | comte-de-horn
+#a27963 | comté de Hoya | Q468378 | 3123 | comte-de-hoya
+#9b8e7d | comté de Katzenelnbogen | Q452332 | 3115 | comte-de-katzenelnbogen
+#7c9198 | comté de Kirchberg | Q15812712 | 3174 | comte-de-kirchberg
+#7284a0 | comté de La Marck | Q700198 | 3076 | comte-de-la-marck
+#638da2 | comté de Leiningen | Q97097018 | 3204 | comte-de-leiningen
+#b38fb3 | comté de Lupfen | - | 3225 | comte-de-lupfen
+#a97b70 | comté de Löwenstein | Q1541731 | 3219 | comte-de-lowenstein
+#7b8772 | comté de Lützelstein (La Petite-Pierre) | - | 3221 | comte-de-lutzelstein-la-petite-pierre
+#7084a3 | comté de Mansfeld | - | 3149 | comte-de-mansfeld
+#a97b70 | comté de Moers | Q328928 | 3208 | comte-de-moers
+#a5b0b2 | comté de Montbéliard | - | 3176 | comte-de-montbeliard
+#638fa2 | comté de Montfort | - | 3080 | comte-de-montfort
+#8a7796 | comté de Namur | Q599613 | 3103 | comte-de-namur
+#7ba38f | comté de Nassau | - | 3073 | comte-de-nassau
+#a28863 | comté de Neuchâtel | Q3137802 | 3102 | comte-de-neuchatel
+#a97b70 | comté de Neuenahr | Q878002 | 3178 | comte-de-neuenahr
+#a9956a | comté de Provence | Q2991382 | 3034 | comte-de-provence
+#a4a970 | comté de Pyrmont | Q825489 | 3224 | comte-de-pyrmont
+#8f7ba3 | comté de Ravensberg | Q573290 | 3134 | comte-de-ravensberg
+#63a263 | comté de Regenstein | Q896956 | 3181 | comte-de-regenstein
+#6374a2 | comté de Rieneck | Q1541789 | 3169 | comte-de-rieneck
+#a5b0b2 | comté de Salm (Ardennes) | - | 3210 | comte-de-salm-ardennes
+#a99c70 | comté de Salm (Vosges) | - | 3179 | comte-de-salm-vosges
+#9b8e7d | comté de Sarrebruck | Q458264 | 3150 | comte-de-sarrebruck
+#a97b70 | comté de Savoie | Q1232887 | 3033 | county-of-savoy
+#a97b70 | comté de Sayn | Q553182 | 3128 | comte-de-sayn
+#906d79 | comté de Schaumbourg | Q445892 | 3157 | comte-de-schaumbourg
+#a97091 | comté de Schaunberg | - | 3096 | comte-de-schaunberg
+#a97091 | comté de Schwarzbourg | Q708821 | 3104 | comte-de-schwarzbourg
+#637ea2 | comté de Solms-Braunfels | Q463886 | 3220 | comte-de-solms-braunfels
+#7170a9 | comté de Spiegelberg | - | 3142 | comte-de-spiegelberg
+#a97b70 | comté de Sponheim | Q517940 | 3121 | comte-de-sponheim
+#b38faa | comté de Steinfurt | Q1614442 | 3218 | comte-de-steinfurt
+#8770a9 | comté de Stolberg | Q320335 | 3214 | comte-de-stolberg
+#657a81 | comté de Tecklenburg | Q881030 | 3078 | comte-de-tecklenburg
+#a29563 | comté de Toggenburg | Q688630 | 3100 | comte-de-toggenburg
+#3d614e | comté de Torgau | - | 3155 | comte-de-torgau
+#a97b70 | comté de Truhendingen | - | 3112 | comte-de-truhendingen
+#a97b70 | comté de Tyrol | Q16543832 | 3035 | comte-de-tyrol
+#b3b38f | comté de Vaudémont | Q318052 | 3145 | comte-de-vaudemont
+#63a29e | comté de Veldenz | Q315840 | 3131 | comte-de-veldenz
+#708ba9 | comté de Vestenberg | - | 3137 | comte-de-vestenberg
+#ac95a6 | comté de Waldbourg | - | 3161 | comte-de-waldbourg
+#a26392 | comté de Waldeck | Q165763 | 3118 | comte-de-waldeck
+#ac95ac | comté de Waldenburg | - | 3153 | comte-de-waldenburg
+#a26393 | comté de Werdenberg | Q1541835 | 3092 | comte-de-werdenberg
+#aea373 | comté de Wernigerode | Q876141 | 3215 | comte-de-wernigerode
+#b3b38f | comté de Wertheim | - | 3130 | comte-de-wertheim
+#ac95a6 | comté de Wied | Q699731 | 3189 | comte-de-wied
+#a97b70 | comté de Wurtemberg | Q2991474 | 3062 | comte-de-wurtemberg
+#a97b70 | comté de Ziegenhain | Q1541839 | 3109 | comte-de-ziegenhain
+#8faab3 | comté palatin de Simmern | - | 3216 | comte-palatin-de-simmern
+#9b8e7d | comté palatin du Rhin | Q22880 | 3045 | comte-palatin-du-rhin
+#bf90bf | Confédération suisse | Q435583 | 3243 | confederation-suisse
+#7463a2 | diocèse de Cammin | Q247175 | 619 | diocese-de-cammin
+#7263a2 | Dithmarse | Q149861 | 3113 | dithmarse
+#a1b38f | duché d'Auschwitz | Q702327 | 2269 | duche-d-auschwitz
+#7084a3 | duché d'Autriche | Q3624335 | 626 | duche-d-autriche
+#94a263 | duché d'Oels | Q534894 | 1502 | duche-d-oels
+#a9708f | duché d'Opava | Q566639 | 1000 | duche-d-opava
+#8cb6a6 | duché d'Opole | Q661980 | 767 | duche-d-opole
+#aea373 | duché de Bar | Q706679 | 3094 | duche-de-bar
+#9ca970 | duché de Bavière-Ingolstadt | Q571775 | 3167 | duche-de-baviere-ingolstadt
+#6a63a2 | duché de Bavière-Landshut | Q677490 | 3051 | duche-de-baviere-landshut
+#6388a2 | duché de Bavière-Straubing | Q567719 | 3063 | duche-de-baviere-straubing
+#a28863 | duché de Berg | Q151095 | 3091 | duche-de-berg
+#a27e5e | duché de Brabant | Q159856 | 3046 | duche-de-brabant
+#ac95ac | duché de Breslau | Q325725 | 1517 | duche-de-breslau
+#a97b70 | duché de Brunswick-Lunebourg | Q556263 | 3041 | duche-de-brunswick-lunebourg
+#63a274 | duché de Brzeg | Q606974 | 1515 | duche-de-brzeg
+#657a81 | duché de Bytom | Q682001 | 961 | duche-de-bytom
+#867ba3 | duché de Carinthie | Q702224 | 3050 | duche-de-carinthie
+#7370a9 | duché de Glogau | Q684501 | 962 | duche-de-glogau
+#7084a3 | duché de Gueldre | Q152420 | 3058 | duche-de-gueldre
+#a97b70 | duché de Haute-Bavière | Q2042647 | 3042 | duche-de-haute-baviere
+#a97089 | duché de Haute-Lotharingie (Lorraine) | Q155019 | 3056 | duche-de-haute-lotharingie-lorraine
+#a97b70 | duché de Juliers | Q836937 | 3081 | duche-de-juliers
+#70a991 | duché de Liegnitz | Q570740 | 958 | duche-de-liegnitz
+#906d79 | duché de Limbourg | Q697787 | 3124 | duche-de-limbourg
+#a26374 | duché de Luxembourg | Q2719360 | 3044 | duche-de-luxembourg
+#63a298 | duché de Mecklembourg | Q109252949 | 3053 | duche-de-mecklembourg
+#83a263 | duché de Mecklembourg-Stargard | Q835005 | 3098 | duche-de-mecklembourg-stargard
+#99a263 | duché de Münsterberg | Q467236 | 1437 | duche-de-munsterberg
+#7663a2 | duché de Poméranie-Stettin | Q15694417 | 984 | duche-de-pomeranie-stettin
+#a26463 | duché de Poméranie-Wolgast | Q109235030 | 3043 | duche-de-pomeranie-wolgast
+#a08a9a | duché de Ratibor | Q700117 | 768 | duche-de-ratibor
+#639da2 | duché de Saxe-Lauenbourg | Q313175 | 3084 | duche-de-saxe-lauenbourg
+#a28063 | duché de Saxe-Wittemberg | Q693562 | 3068 | duche-de-saxe-wittemberg
+#9570a9 | duché de Schweidnitz-Jauer | Q561204 | 955 | duche-de-schweidnitz-jauer
+#6d9088 | duché de Styrie | Q580447 | 3038 | duchy-of-styria
+#a2638a | duché de Teck | Q122578123 | 3171 | duche-de-teck
+#6379a2 | duché de Teschen | Q671899 | 959 | duche-de-teschen
+#9d6a62 | duché de Westphalie | Q657241 | 3083 | duche-de-westphalie
+#6383a2 | Falkenstein-Münzenberg | Q1614414 | 3117 | falkenstein-munzenberg
+#a970a0 | Hambourg | - | 3234 | hambourg
+#937255 | Haute-Lusace | Q7943 | 2613 | haute-lusace
+#a97b70 | landgraviat de Hesse | Q695322 | 3060 | landgraviat-de-hesse
+#9b8e7d | landgraviat de Leuchtenberg | Q15825160 | 3138 | landgraviat-de-leuchtenberg
+#885e7d | landgraviat de Nellenbourg | Q1802942 | 3185 | landgraviat-de-nellenbourg
+#808954 | landgraviat de Thuringe | Q92032280 | 3067 | landgraviat-de-thuringe
+#636da2 | landvogtei impériale d'Alsace | - | 3192 | landvogtei-imperiale-d-alsace
+#7084a3 | marche de Brandebourg | Q148499 | 609 | margraviate-of-brandenburg
+#a97b70 | marche de Carniole | Q3000380 | 3054 | marche-de-carniole
+#baa088 | marche de Lusace | Q677501 | 2614 | marche-de-lusace
+#a08172 | Marche de Misnie | Q170180 | 3059 | marche-de-misnie
+#906d79 | margraviat de Bade | Q650489 | 3110 | margraviat-de-bade
+#5e7388 | margraviat de Bade-Hachberg | Q885304 | 3207 | margraviat-de-bade-hachberg
+#636da2 | margraviat de Burgau | Q1900722 | 3240 | margraviat-de-burgau
+#aa896b | margraviat de Moravie | Q2670751 | 620 | margraviate-of-moravia
+#a68364 | Nouvelle-Bohême | Q1569745 | 2615 | nouvelle-boheme
+#8770a9 | ordre Teutonique (Mergentheim) | Q1206420 | 3226 | ordre-teutonique-mergentheim
+#a97b70 | Osterland | Q469762 | 3071 | osterland
+#937255 | pays de Cheb | Q782304 | 2610 | pays-de-cheb
+#a68364 | pays de Kladsko | Q661110 | 2609 | pays-de-kladsko
+#a68364 | pays de Loket | Q24237144 | 2608 | pays-de-loket
+#5e5e88 | pays frisons libres | Q504516 | 3037 | pays-frisons-libres
+#3d614e | petits territoires d’Empire | - | 3039 | petits-territoires-d-empire
+#a27763 | Principat patriarcal d'Aquilée | Q23731257 | 3049 | principat-patriarcal-d-aquilee
+#906d79 | principauté abbatiale de Fulda | Q14164803 | 3089 | principaute-abbatiale-de-fulda
+#86a263 | principauté abbatiale de Saint-Gall | Q15910297 | 3163 | principaute-abbatiale-de-saint-gall
+#708c61 | principauté archiépiscopale de Magdebourg | Q636389 | 3066 | principaute-archiepiscopale-de-magdebourg
+#9d716d | principauté archiépiscopale de Salzbourg | Q701614 | 3055 | principaute-archiepiscopale-de-salzbourg
+#a27d63 | principauté d'Anhalt-Zerbst | Q706152 | 3152 | principaute-d-anhalt-zerbst
+#c08a4a | principauté d'Orange | Q2281221 | 3201 | principaute-d-orange
+#977c6f | principauté d'Utrecht | Q707767 | 3052 | principaute-d-utrecht
+#a4a970 | principauté de Berchtesgaden | Q683488 | 3200 | principaute-de-berchtesgaden
+#ab8891 | principauté de Brême | Q837128 | 3048 | principaute-de-breme
+#a97b70 | principauté de Göttingen | Q571653 | 3082 | principaute-de-gottingen
+#708c61 | principauté de Liège | Q158835 | 3064 | principaute-de-liege
+#9463a2 | principauté de Neisse | Q570702 | 957 | principaute-de-neisse
+#a09272 | principauté de Stavelot-Malmedy | Q697781 | 3186 | principaute-de-stavelot-malmedy
+#a6967c | principauté épiscopale d'Augsbourg | Q173863 | 3093 | principaute-episcopale-d-augsbourg
+#7084a3 | principauté épiscopale d'Halberstadt | Q15880986 | 3116 | principaute-episcopale-d-halberstadt
+#aca695 | principauté épiscopale d'Osnabrück | Q477035 | 3086 | principaute-episcopale-d-osnabruck
+#867ba3 | Principauté épiscopale de Bamberg | Q561334 | 3160 | principaute-episcopale-de-bamberg
+#90bfbf | principauté épiscopale de Brixen | Q13496558 | 3246 | brixen
+#9a7878 | principauté épiscopale de Bâle | Q319586 | 3108 | principaute-episcopale-de-bale
+#9ea263 | principauté épiscopale de Cambrai | Q558311 | 3165 | principaute-episcopale-de-cambrai
+#9b8e7d | principauté épiscopale de Constance | Q896856 | 3222 | principaute-episcopale-de-constance
+#906d79 | principauté épiscopale de Hildesheim | Q1622364 | 3099 | principaute-episcopale-de-hildesheim
+#947063 | principauté épiscopale de Mersebourg | Q117754979 | 3133 | principaute-episcopale-de-mersebourg
+#6d9088 | principauté épiscopale de Metz | Q4918043 | 3111 | principaute-episcopale-de-metz
+#8fa1b3 | principauté épiscopale de Minden | Q650645 | 3129 | principaute-episcopale-de-minden
+#708c61 | principauté épiscopale de Münster | Q697254 | 3047 | principaute-episcopale-de-munster
+#7170a9 | principauté épiscopale de Naumbourg | Q107352630 | 3212 | principaute-episcopale-de-naumbourg
+#a97b70 | principauté épiscopale de Paderborn | Q649192 | 3085 | principaute-episcopale-de-paderborn
+#8d86a8 | principauté épiscopale de Passau | Q884763 | 2616 | principaute-episcopale-de-passau
+#6d9088 | principauté épiscopale de Spire | Q574644 | 3119 | principaute-episcopale-de-spire
+#a0837a | principauté épiscopale de Strasbourg | Q771332 | 3090 | principaute-episcopale-de-strasbourg
+#9d7e6d | principauté épiscopale de Trente | Q1231403 | 3075 | principaute-episcopale-de-trente
+#a97b70 | principauté épiscopale de Verden | Q15852601 | 3237 | principaute-episcopale-de-verden
+#867ba3 | Principauté épiscopale de Verdun | Q17015016 | 3101 | principaute-episcopale-de-verdun
+#bf90bf | principauté épiscopale de Wurtzbourg | Q13427044 | 3242 | wurzbourg
+#a97096 | rhingraviat | - | 3166 | rhingraviat
+#a27e5e | royaume de Bohême | Q42585 | 627 | kingdom-of-bohemia
+#a97b70 | royaume de Germanie | Q175211 | 3032 | royaume-de-germanie
+#a26398 | république messine (cité de Metz) | Q3456472 | 3162 | republique-messine-cite-de-metz
+#a97b70 | Saint-Empire romain germanique | Q12548 | 42 | holy-roman-empire-minor-states
+#a97096 | seigneurie d'Ahaus | Q55519479 | 3211 | seigneurie-d-ahaus
+#70a99c | seigneurie d'Enghien | - | 3209 | seigneurie-d-enghien
+#5e885e | seigneurie de Blâmont | - | 3164 | seigneurie-de-blamont
+#8fb3b3 | seigneurie de Colditz | - | 3148 | seigneurie-de-colditz
+#b6ab95 | seigneurie de Fleckenstein | - | 3188 | seigneurie-de-fleckenstein
+#a97089 | seigneurie de Fénétrange | - | 3233 | seigneurie-de-fenetrange
+#a2639e | seigneurie de Hanau | Q1614394 | 3126 | seigneurie-de-hanau
+#959bac | seigneurie de Heideck | - | 3230 | seigneurie-de-heideck
+#9b63a2 | seigneurie de Heinsberg | Q1597796 | 3168 | seigneurie-de-heinsberg
+#a97b70 | seigneurie de Lahr (maison de Geroldseck) | Q132530184 | 3151 | seigneurie-de-lahr-maison-de-geroldseck
+#89a263 | seigneurie de Lichtenberg | Q320530 | 3141 | seigneurie-de-lichtenberg
+#9e63a2 | seigneurie de Lippe | Q21034736 | 3135 | seigneurie-de-lippe
+#a97089 | seigneurie de Püttlingen | - | 3203 | seigneurie-de-puttlingen
+#84abb4 | seigneurie de Ribeaupierre | - | 3196 | seigneurie-de-ribeaupierre
+#a97099 | seigneurie de Ruppin | Q30904844 | 3105 | seigneurie-de-ruppin
+#9e70a9 | seigneurie de Schönburg | Q2258892 | 3172 | seigneurie-de-schonburg
+#6393a2 | seigneurie de Werle | Q320536 | 3239 | seigneurie-de-werle
+#7170a9 | seigneurie de Wildenburg | - | 3213 | seigneurie-de-wildenburg
+#a26365 | seigneurie d’Erbach | Q115714754 | 3170 | seigneurie-derbach
+#636da2 | seigneuries de Rötteln et Sausenberg | - | 3175 | seigneuries-de-rotteln-et-sausenberg
+#6e5da1 | Valais (principauté épiscopale de Sion) | - | 3244 | valais
+#a97091 | ville d'Empire de Schwäbisch Hall | - | 3187 | ville-d-empire-de-schwabisch-hall
+#a970a5 | ville impériale de Dortmund | - | 3236 | ville-imperiale-de-dortmund
+#656581 | ville impériale de Heilbronn | - | 3231 | ville-imperiale-de-heilbronn
+#a97b70 | ville impériale de Lübeck | Q2733795 | 3194 | ville-imperiale-de-lubeck
+#a97b70 | ville impériale de Nuremberg | Q117020 | 3199 | ville-imperiale-de-nuremberg
+#ac95ac | ville impériale de Rothenbourg | - | 3205 | ville-imperiale-de-rothenbourg
+#63a298 | ville libre de Strasbourg | Q1876237 | 3228 | ville-libre-de-strasbourg
+#657a81 | Vogtland | Q708317 | 3088 | vogtland
+#63a29c | électorat de Cologne | Q7904317 | 3087 | electorat-de-cologne
+#97876f | évêché d'Eichstätt | Q318987 | 3140 | eveche-d-eichstatt
+#a5b0b2 | évêché de Brandebourg | Q182492 | 3202 | eveche-de-brandebourg
+#90bfbf | évêché de Coire | - | 3245 | eveche-de-coire
+#a5b0b2 | évêché de Freising | Q259511 | 3198 | eveche-de-freising
+#3d614e | évêché de Havelberg | - | 3229 | eveche-de-havelberg
+#b38fb3 | évêché de Lübeck | Q527527 | 3227 | eveche-de-lubeck
+#70a97a | évêché de Ratisbonne | Q329522 | 3197 | eveche-de-ratisbonne
+#94a970 | évêché de Ratzebourg | - | 3193 | eveche-de-ratzebourg
+#aea594 | évêché de Schwerin | - | 3184 | eveche-de-schwerin
+#70a97f | évêché de Toul | - | 3139 | eveche-de-toul
+
+4. LES AUTRES SIÈCLES : ce que la carte de 1400 n’a pas (couleurs actuelles, avant la règle)
+Colonnes : couleur | nom | Wikidata | cartes
+« suzerain » : il porte la couleur de son suzerain.
+
+suzerain | abbaye cistercienne de Dünamünde | Q1706248 | 1300
+#7949bc | abbaye d'Anchin | - | 1300
+#7449bc | abbaye de Gandersheim | Q315067 | 1300
+suzerain | abbaye de Marchtal | Q479423 | 1300
+#7d49bc | abbaye de Saint-Blaise | - | 1300
+#a89070 | abbaye de Saint-Gall | Q155699 | 1200 1300 1300-sans-gisco
+#b3995f | abbaye de Siegburg | Q317097 | 1200
+suzerain | abbaye impériale de Werden | Q688373 | 1300
+ | Abodrites | - | 1100
+suzerain | Abruzze citérieure | - | 1500-sans-gisco
+suzerain | Abruzze ultérieure | - | 1500-sans-gisco
+#a89070 | Advocacy of Béthune | - | 1200
+suzerain | Agenais | Q392459 | 1200
+#66b900 | Alania | Q1771706 | 1200 1100
+#1e9802 | Almohad Caliphate | Q199688 | 1200 1300
+#1e9802 | Almoravid dynasty | Q75613 | 1100
+suzerain | Amorgós | Q208587 | 1300
+#bd34d1 | apanage de Malatya | - | 1200
+#bca449 | apanage de Qutlugh-Khwaja | - | 1300
+suzerain | apanage de Salkhad | - | 1200
+suzerain | apanage de Samosate | - | 1200
+suzerain | archevêché d'Arles | Q937969 | 1200
+#668c5a | archevêché de Riga | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | archevêché de Tolède | Q1423027 | 1300
+suzerain | archevêché et comté de Vienne | Q366189 | 1200 1300
+#a89070 | archidiocèse de Besançon | Q1364148 | 1200 1300
+suzerain | archidiocèse de Bologne | Q1364193 | 1200
+#a85f5f | archidiocèse de Cologne | Q11805 | 1200 1100 1300
+ | Armenian Principality of Cilicia | Q4224856 | 1100
+suzerain | Arménie zakaride | Q2863018 | 1300
+#68ae66 | atabegs d'Azerbaïdjan (Ildeguzides) | Q428400 | 1200
+#5dcd7d | atabegs de Maragha (Ahmadilides) | Q3499734 | 1200
+#c9a96e | atabegs de Yazd | Q753051 | 1200
+#d9a441 | Ayyoubides du Yémen | - | 1200
+#706eb4 | Ayyubid Sultanate | Q180114 | 1200
+suzerain | banat de Belgrade | - | 1500-sans-gisco
+#59c085 | banat de Croatie et Dalmatie | - | 1300 1400-sans-gisco
+suzerain | banat de Jajce | - | 1500-sans-gisco
+#b959c0 | banat de Slavonie | - | 1300 1400-sans-gisco
+suzerain | banat de Srebrenik | - | 1500-sans-gisco
+#5989c0 | Banate of Bosnia | Q3627069 | 1200 1300
+ | Banu Ghaniya of Majorca | Q136501400 | 1200
+#c9a66b | Banu Sulaym | Q2456206 | 1200 1300
+suzerain | baronnie d'Akova | Q6523635 | 1300
+suzerain | baronnie d'Ardee | - | 1300
+suzerain | baronnie de Dundalk | - | 1300
+#ac49bc | baronnie de Graçay | - | 1300
+#bcb449 | baronnie de Kalamata | Q12874475 | 1300
+suzerain | Basilicate | - | 1500-sans-gisco
+#4f8fa8 | Bavandides | - | 1200
+suzerain | Bawandides | Q2472640 | 1300
+#9fb4b8 | beylik d’Ankara | - | 1300-sans-gisco
+#8a49bc | beylik de Hamid | Q2410637 | 1300
+#c05a59 | beylik de Karasi | - | 1300-sans-gisco
+#c181b1 | beylik des Çobanoğulları (Kastamonu) | - | 1300-sans-gisco
+#bc6e49 | beylik des Eşref | Q1386189 | 1300
+#c1c181 | beylik des Eşrefoğulları | - | 1300-sans-gisco
+#aa49bc | beylik des Pervane | Q2713047 | 1300 1300-sans-gisco
+#59c09a | beylik des Sahib Ata | Q2501069 | 1300 1300-sans-gisco
+#a89070 | Bishopric of Olomouc | Q1365187 | 1200
+#5989c0 | Bosnia (early medieval) | Q25340956 | 1100
+suzerain | Bresse | - | 1500-sans-gisco
+ | Brizanes | - | 1100
+#84c059 | Brythons | Q849967 | 1100
+suzerain | Cadore | - | 1500-sans-gisco
+suzerain | Calabre citérieure | - | 1500-sans-gisco
+suzerain | Calabre ultérieure | - | 1500-sans-gisco
+#2f6f4e | califat abbasside | Q12536 | 1200
+suzerain | Campagne et Maritime | Q2935419 | 1300
+#93b19b | canton d’Unterwald | - | 1300-sans-gisco
+suzerain | Capitanate | - | 1500-sans-gisco
+ | Ceredigion | - | 1200
+suzerain | Charolais | Q707090 | 1300
+#6149bc | château de Poggibonsi | - | 1300
+#59c089 | Chauhan | Q1068371 | 1200 1100
+#8ec059 | Chaulukya Dynasty | Q18211496 | 1200 1100
+#a8475f | chérifat de La Mecque | Q4121369 | 1200 1300-sans-gisco
+#6a9a3b | chérifat de Médine | Q122206321 | 1200 1100 1300
+#59c07d | Chola Empire | Q6806806 | 1200 1100
+#49b3bc | cité de Metz | - | 1300
+#5b7fae | Città di Castello | - | 1500-sans-gisco
+suzerain | comitat d’Orbász | - | 1500-sans-gisco
+suzerain | comitat de Dubrava | - | 1300
+#4bbc49 | comitat de Syrmie | Q22936127 | 1300
+suzerain | comitat de Szana | - | 1500-sans-gisco
+#4959bc | commanderie des Hospitaliers de Fribourg | Q28051764 | 1300
+#9fb4b8 | commune d’Acqui | - | 1300-sans-gisco
+suzerain | commune d'Alba | - | 1200 1300-sans-gisco
+suzerain | commune d'Alessandria | - | 1200 1300
+#4c5f9a | commune d’Alexandrie | - | 1300-sans-gisco
+#b98c5a | commune d'Arezzo | - | 1200 1300 1300-sans-gisco
+suzerain | commune d'Asti | Q3685388 | 1200 1300 1300-sans-gisco
+suzerain | commune d'Imola | - | 1300 1300-sans-gisco
+suzerain | commune d'Ivrée | - | 1200
+suzerain | commune d'Urbino | - | 1200
+suzerain | commune de Bergame | - | 1200 1300 1300-sans-gisco
+suzerain | commune de Brescia | - | 1200 1300 1300-sans-gisco
+#a8825a | commune de Cesena | - | 1200 1300
+#5a59c0 | commune de Césène | - | 1300-sans-gisco
+suzerain | commune de Chieri | - | 1200 1300-sans-gisco
+#b98c5a | commune de Colle | - | 1200 1300
+suzerain | commune de Côme | - | 1200 1300
+#b89a6a | commune de Crema | - | 1200 1300
+#b89a6a | commune de Crémone | - | 1200 1300 1300-sans-gisco
+#a8825a | commune de Faenza | - | 1200 1300
+suzerain | commune de Ferrare | - | 1200 1300
+#a8825a | commune de Forlì | - | 1200 1300
+#b98c5a | commune de Fucecchio | - | 1200
+suzerain | commune de Lodi | - | 1200 1300
+#b0925e | commune de Mantoue | - | 1200 1300
+#668c5a | commune de Massa Marittima | - | 1300-sans-gisco
+#a0885e | commune de Milan | - | 1200
+suzerain | commune de Modène | - | 1200 1300
+#599dc0 | commune de Mondovi | - | 1300-sans-gisco
+suzerain | commune de Novare | - | 1200 1300
+#a8905e | commune de Padoue | - | 1200 1300
+suzerain | commune de Parme | - | 1200 1300 1300-sans-gisco
+suzerain | commune de Pavie (Beccaria) | - | 1200 1300 1300-sans-gisco
+#a87a5a | commune de Pérouse | - | 1200 1300 1300-sans-gisco
+#b98c5a | commune de Pistoia | - | 1200 1300-sans-gisco
+suzerain | commune de Plaisance | - | 1200 1300 1300-sans-gisco
+#b98c5a | commune de Poggibonsi | - | 1200
+#b98c5a | commune de Prato | - | 1200 1300
+suzerain | commune de Ravenne | - | 1300
+#a88a5a | commune de Reggio | - | 1200 1300 1300-sans-gisco
+#a8825a | commune de Rimini | - | 1200 1300
+suzerain | commune de Rome | Q5154037 | 1300
+#b98c5a | commune de San Miniato | - | 1200 1300
+suzerain | commune de Sassari | Q86667177 | 1300
+#4974bc | commune de Split | - | 1300
+suzerain | commune de Tortone | - | 1200 1300 1300-sans-gisco
+#bca149 | commune de Trieste | - | 1300
+suzerain | commune de Turin | - | 1200
+suzerain | commune de Verceil | - | 1200 1300
+#a8905e | commune de Vérone | - | 1200
+#a8905e | commune de Vicence | - | 1200 1300
+#6ebc49 | commune de Volterra | - | 1300 1300-sans-gisco
+#734c9a | comté d’Ahr | - | 1300-sans-gisco
+#b35f9e | comté d'Arnsberg | Q315288 | 1200 1300 1300-sans-gisco
+ | comté d'Auxonne | Q1541611 | 1200
+#ab8cb5 | comté d’Erbach | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | comté d'Évreux | Q1541867 | 1300
+#6a9e4f | comté d'Ortenburg | - | 1200
+#81c1b1 | comté de Bar | - | 1300-sans-gisco
+suzerain | comté de Bar-sur-Seine | Q1541612 | 1200
+suzerain | comté de Barcelos | Q16551128 | 1300
+#b3995f | comté de Berg | Q21011805 | 1200 1300 1300-sans-gisco
+#49bc80 | comté de Berg-Schelklingen | - | 1300
+#b58cb5 | comté de Biandrate | - | 1300-sans-gisco
+#5f9e8f | comté de Blankenburg | Q1541623 | 1200 1300 1300-sans-gisco
+suzerain | comté de Brienne | Q1541666 | 1200
+#2f6f4e | comté de Carpegna | - | 1500-sans-gisco
+suzerain | comté de Caserte | - | 1300
+#bc8e49 | comté de Celano | Q3688048 | 1300
+ | comté de Chalon | Q1541653 | 1200
+suzerain | comté de Chartres | - | 1300 1300-sans-gisco
+suzerain | comté de Chiny | Q2485101 | 1200 1300 1300-sans-gisco
+#cd839c | comté de Cornouailles | Q23148 | 1300 1400-sans-gisco
+#bc4989 | comté de Dannenberg | Q834497 | 1300
+suzerain | comté de Dassel | - | 1200 1300
+#a89070 | comté de Deggendorf | - | 1200
+#b7c059 | comté de Fermo | - | 1500-sans-gisco
+#c9a04a | comté de Forcalquier | Q448712 | 1200
+suzerain | comté de Fribourg-en-Brisgau | Q663278 | 1300 1300-sans-gisco
+#ab8cb5 | comté de Frise orientale | - | 1500-sans-gisco
+#7a9a7a | comté de Genève | Q675363 | 1200 1300 1300-sans-gisco
+#2f6f4e | comté de Goritz | - | 1300-sans-gisco
+#4f8fa8 | comté de Groitzsch | Q1541685 | 1200
+#a359c0 | comté de Gruyère | - | 1300-sans-gisco
+#a89070 | comté de Guînes | Q1426372 | 1200 1300-sans-gisco
+suzerain | comté de Halland du Nord | - | 1300
+#6a9e4f | comté de Hanau-Lichtenberg | - | 1500-sans-gisco
+#5982c0 | comté de Hanau-Münzenberg | - | 1500-sans-gisco
+#bc4960 | comté de Hirschberg | - | 1300
+#b3995f | comté de Hochstaden | Q1541703 | 1200
+suzerain | comté de Hohenburg | - | 1200
+#499dbc | comté de Holstein-Plön | Q1625119 | 1300
+#c06c59 | comté de Kevernburg | - | 1300
+#7f6bb3 | comté de Klettenberg | Q1541711 | 1200
+#bc498f | comté de Knin | - | 1300
+#bc49a6 | comté de Krbava | - | 1300
+suzerain | comté de Krk | - | 1300
+#738c5a | comté de Kybourg | - | 1300-sans-gisco
+suzerain | comté de Lebenau | Q1541718 | 1200
+suzerain | comté de Lecce | Q2991299 | 1300
+suzerain | comté de Lechsgemünd-Graisbach | - | 1200
+#4c4c9a | comté de Limpurg | - | 1500-sans-gisco 1300-sans-gisco
+#599dc0 | comté de Linange | - | 1300-sans-gisco
+#a89070 | comté de Looz | Q707584 | 1200 1300 1300-sans-gisco
+#7f8fb5 | comté de Luxembourg | Q5177890 | 1200 1300 1300-sans-gisco
+#8cb5ab | comté de Masserano | - | 1500-sans-gisco
+suzerain | comté de Molise | - | 1500-sans-gisco
+suzerain | comté de Moosburg | - | 1200
+#81c181 | comté de Nassau-Sarrebruck | - | 1500-sans-gisco
+suzerain | comté de Neuburg-Falkenstein | - | 1200
+suzerain | comté de Peilstein | - | 1200
+ | comté de Penthièvre | Q115868932 | 1200
+#96b58c | comté de Périgord et vicomté de Limoges | - | 1500-sans-gisco
+suzerain | comté de Ponthieu | Q60930 | 1200 1300 1300-sans-gisco
+#6b8fa8 | comté de Schlüsselberg | - | 1300-sans-gisco
+#9949bc | comté de Schwarzbourg-Blankenburg | - | 1300
+#6a9e4f | comté de Schwarzbourg-Käfernbourg | - | 1200
+#a89070 | comté de Schwerin | Q320360 | 1200 1300 1300-sans-gisco
+#9e5f74 | comté de Solms | - | 1200 1300 1300-sans-gisco 1500-sans-gisco
+#5a668c | comté de Sovana | - | 1500-sans-gisco
+suzerain | comté de Sulzbach | - | 1200 1300
+#2f6f4e | comté de Tende | - | 1300-sans-gisco
+#5c49bc | comté de Vaihingen | - | 1300
+suzerain | comté de Valley | - | 1200
+suzerain | comté de Velburg | - | 1200
+#a89070 | comté de Vianden | Q110133597 | 1200 1300-sans-gisco
+#9bc27a | comté de Vintimille | - | 1500-sans-gisco
+suzerain | comté de Wasserburg | - | 1200
+#c27d3e | comté de Wettin | - | 1200
+suzerain | comté de Windisch-Matrei | - | 1200
+#5a59c0 | comté de Wittgenstein | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | comté de Wölpe | Q1541844 | 1200 1300
+#bc4989 | comté de Zeil | - | 1300
+#b98c5a | comté des Aldobrandeschi | - | 1200 1300-sans-gisco
+#49bc99 | comté palatin de Tübingen | Q2082254 | 1300 1300-sans-gisco
+suzerain | comtés de Modruš, Vinodol et Gacka, Senj | - | 1300
+#5b7fb8 | Confédération des cantons suisses | - | 1500-sans-gisco
+suzerain | Corfou | Q121378 | 1300
+ | Cornwall | - | 1200 1100
+#8fa05a | County of Albon | Q2991081 | 1200
+#7a8f6a | County of Aosta | Q3687938 | 1200
+#a89070 | County of Are | - | 1200
+#8bc059 | County of Besalú | Q1541642 | 1100
+#945b33 | County of Bigorre | Q2067314 | 1200
+#a89070 | County of Bitche | Q22329080 | 1200
+#a89070 | County of Bogen | - | 1200
+#5f9e8f | County of Brehna | Q1541632 | 1200
+#a89070 | County of Dagsburg | Q322763 | 1200
+#a89070 | County of Dollnstein | - | 1200
+#c0b659 | County of Edessa | Q232806 | 1100
+#a89070 | County of Hückeswagen | - | 1200
+#a89070 | County of Jülich | - | 1200
+#c06c59 | County of Pallars Jussà | Q2068891 | 1100
+#a89070 | County of Plain | - | 1200
+#59c06a | County of Portugal | Q1139807 | 1100
+#a89070 | County of Ratzeburg | Q1390920 | 1200
+ | County of Shrewsbury | - | 1100
+ | County of Sicily | Q1917014 | 1100
+suzerain | County of Toulouse | Q1334322 | 1200 1100
+#c059a4 | County of Tripoli | Q272033 | 1200
+#a89070 | County of Upper Pinzgau | - | 1200
+#9a906a | County of Ventimiglia | Q60836735 | 1200
+suzerain | County of Vermandois | Q26385 | 1100
+ | County Palatine of Saxony | Q102585753 | 1100
+#a89070 | County Palatine of Tübingen | - | 1200
+#c07259 | Cumania | Q1122052 | 1200 1100
+#4a8c24 | Curonians | Q756922 | 1200 1100
+#b98c5a | Daghestan et Chirvan | - | 1500-sans-gisco
+#c05987 | Danishmendids | Q846670 | 1100
+#7bc059 | Dauphiné | Q151999 | 1300
+#afbc49 | diocèse de Concordia-Pordenone | Q868135 | 1300
+suzerain | diocèse de Die | Q868362 | 1200
+#7a9a7a | diocèse de Genève | Q3592945 | 1200
+#8fa05a | diocèse de Grenoble | Q107575538 | 1200
+suzerain | diocèse de Lausanne | Q111309198 | 1200 1300
+suzerain | diocèse de Toul | Q328001 | 1200
+#cbaaa7 | domaine d’Amédée Aba | - | 1300-sans-gisco
+#629eb2 | domaine d’Étienne Ákos | - | 1300-sans-gisco
+#b58c96 | domaine d’Ugrin Csák | - | 1300-sans-gisco
+suzerain | domaine de Guillelma de Montcada | - | 1300
+#59c0af | domaine de Jacques Borsa | - | 1300-sans-gisco
+#c0b659 | domaine de Matthieu Csák | - | 1300-sans-gisco
+#59c06a | domaine de Nicolas Pók | - | 1300-sans-gisco
+#a1c181 | domaine des Frankopan | - | 1300-sans-gisco
+#c0599d | domaine des Kőszegi | - | 1300-sans-gisco
+#7659c0 | domaine des Rátót | - | 1300-sans-gisco
+#4c4c9a | domaine des Šubić | - | 1300-sans-gisco
+#59c085 | duché d’Alençon | - | 1500-sans-gisco
+suzerain | duché d’Aoste | - | 1500-sans-gisco
+#734c9a | duché d’Estonie | - | 1300-sans-gisco
+#c06c59 | duché d'Inowrocław | Q5311360 | 1300
+#c181c1 | duché d’Urbino | - | 1500-sans-gisco
+suzerain | duché de Basse-Bavière | Q875109 | 1300
+#a6c059 | duché de Bavière-Munich | - | 1500-sans-gisco
+#b8a98a | duché de Brunswick-Wolfenbüttel | - | 1500-sans-gisco
+#b5651d | duché de Cracovie | Q75036 | 1200 1300
+#62c059 | duché de Holstein | - | 1500-sans-gisco
+#5a738c | duché de Jägerndorf | - | 1500-sans-gisco
+#c1c181 | duché de Jauer | - | 1500-sans-gisco
+#c05987 | duché de Lorraine | - | 1300-sans-gisco
+#c0b659 | duché de Mantoue | - | 1500-sans-gisco
+#59c09a | duché de Modène et Ferrare | - | 1500-sans-gisco
+#71b7c7 | duché de Palatinat-Deux-Ponts | - | 1500-sans-gisco
+#a7a27a | duché de Poméranie | - | 1500-sans-gisco
+suzerain | duché de Pomérélie | Q107657892 | 1300
+#62c059 | duché de Sagan | - | 1500-sans-gisco
+#b58ca1 | duché de Savoie | - | 1500-sans-gisco
+#a6c059 | duché de Saxe | - | 1500-sans-gisco
+#81b1c1 | duché de Schweidnitz | - | 1500-sans-gisco 1300-sans-gisco
+#a87a5a | duché de Spolète | Q2829270 | 1200 1100 1300
+#59a1c0 | duché de Steinau | - | 1400-sans-gisco
+#8c5a66 | duché de Valois | - | 1500-sans-gisco
+#c059b9 | duché de Wurtemberg | - | 1500-sans-gisco
+#c05963 | Duchies of Poland | Q2984183 | 1300
+#a59249 | Duchy of Apulia and Calabria | Q3715874 | 1100
+#c059b7 | Duchy of Athens | Q334714 | 1300
+suzerain | Duchy of Franconia | Q703265 | 1100
+#5b991c | Duchy of Gaeta | Q2457072 | 1100
+#c05963 | Duchy of Greater Poland | Q1515009 | 1200 1300
+suzerain | Duchy of Kuyavia | Q11750543 | 1200
+#b98a4e | Duchy of Merania | Q567609 | 1200
+#c059b7 | Duchy of Naples | Q1051600 | 1100
+#a89070 | Duchy of Pomerania | Q696640 | 1200
+#c05963 | Duchy of Sandomierz | Q16933165 | 1200 1300
+#c27d3e | Duchy of Saxony | Q164092 | 1200 1100
+#59c09a | Duchy of Silesia | Q568638 | 1200 1300
+#9e5f74 | Duchy of Swabia | Q693980 | 1200 1100
+#c9b458 | Duchy of Zähringen | - | 1200
+#bc4949 | Dynastie Nabhani | Q11938308 | 1300
+#6749bc | Dynastie usfuride | Q3818611 | 1300
+#59c0af | Eastern Kara-Khanids | Q494354 | 1100
+#2f6f4e | électorat de Saxe | - | 1500-sans-gisco
+#ca89d8 | émirat artukide de Hisn Kayfa et Amid | - | 1200
+#b59c5a | émirat artukide de Kharpout | - | 1200
+#7f7ec3 | émirat artukide de Mardin | Q1133431 | 1200 1300
+#d13446 | émirat d'Irbil | - | 1200
+#a2d134 | émirat des Banu Ghaniya d'Ifriqiya | - | 1200
+#49bc73 | émirat du Sous (Beni Yedder) | - | 1300
+#51bc49 | émirat hafside de Bougie | - | 1300
+#34d18e | émirat zengide de Djézireh ibn Omar | - | 1200
+#34d194 | émirat zengide de Sinjar | - | 1200
+#9bc27a | Emirate of Apamea | - | 1100
+ | Emirate of Gabès | Q134514492 | 1100
+ | Emirate of Gafsa | Q132690209 | 1100
+#7fae5a | Emirate of Homs | - | 1100
+suzerain | Emirate of Kars | - | 1100
+ | Emirate of Mosul | - | 1100
+suzerain | émirs hasanides de Yanbu' (Banu Hasan, branche de Qatada) | - | 1300
+#95a664 | État ismaélite nizârite | Q6563843 | 1200
+#7459c0 | évêché de Bobbio | - | 1300-sans-gisco
+#6a9a3b | évêché de Cahors | - | 1300-sans-gisco
+#b7c059 | évêché de Lausanne | - | 1300-sans-gisco
+#c059a4 | évêché de Lebus | - | 1300-sans-gisco
+#5a5a8c | évêché de Maguelone | - | 1300-sans-gisco
+#8259c0 | évêché de Mersebourg | - | 1500-sans-gisco 1300-sans-gisco
+#c059b9 | évêché de Misnie | - | 1300-sans-gisco
+#9fb4b8 | évêché de Naumbourg-Zeitz | - | 1500-sans-gisco 1300-sans-gisco
+#62b28a | évêché de Ravenne | - | 1300-sans-gisco
+suzerain | évêché de Roskilde | Q875060 | 1300
+suzerain | évêché de Saint-Paul-Trois-Châteaux | - | 1300
+#59c066 | évêché de Sarsina | - | 1300-sans-gisco
+#59c09a | évêché de Sion | - | 1300-sans-gisco
+#2f6f4e | évêché de Soissons | - | 1300-sans-gisco
+suzerain | évêché de Stavanger | Q735596 | 1300
+suzerain | évêché de Transylvanie | Q115193569 | 1300
+suzerain | évêché de Trieste | - | 1200
+#b98c5a | évêché de Volterra | - | 1200
+#8c5a8c | évêché de Worms | - | 1500-sans-gisco 1300-sans-gisco
+#59c074 | évêché de Wurtzbourg | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | évêché de Zagreb | - | 1300
+suzerain | évêchés de Feltre et Belluno | - | 1200
+suzerain | évêque de Vendsyssel (Børglum) et son chapitre prémontré | - | 1300
+#1a7904 | Fatimid Caliphate | Q160307 | 1100
+#4983bc | Feltre et Belluno | - | 1300
+#c4634a | Finns proper | Q4446080 | 1200 1100
+#8aa84f | Frisia | - | 1200 1100
+#7459c0 | Gahadavala Dynasty | Q1147823 | 1100
+#7f8c5a | Galicie-Volhynie | - | 1300-sans-gisco
+#c05a59 | Ghana Empire | Q206789 | 1200 1100
+#599dc0 | Ghaznavids | Q12844800 | 1100
+#c05a59 | Ghurid Dynasty | Q199443 | 1200
+#c09759 | Giudicato of Cagliari | Q2297073 | 1100
+#5a7f8c | Grande Horde | - | 1500-sans-gisco
+#cbaaa7 | Great Seljuk Empire | Q3708094 | 1200 1100
+#cd839c | Guanches | - | 1300-sans-gisco
+ | Hadhbanis of Irbil | Q3676643 | 1100
+#5bc891 | Hamdanid Emirates | Q837187 | 1100
+#c07259 | Hammadid Dynasty | Q588672 | 1100
+#8e6fae | Hazaraspides | Q1592066 | 1200 1300
+#5dbc7b | Hévelles | - | 1100
+#cd839c | Hexhamshire | - | 1300-sans-gisco
+suzerain | honneur de Monmouth | - | 1300
+#cd839c | horde Nogaï | - | 1500-sans-gisco
+#596dc0 | House of Anjou-Sicily | Q939200 | 1300
+#95c059 | House of Wittelsbach | Q131621 | 1300
+#c09d59 | Hoysala Empire | Q466581 | 1200 1300
+#59c082 | Icelandic Commonwealth | Q62389 | 1200 1100
+suzerain | île de Qays (Kish) | - | 1300
+#4372b4 | îles Anglo-Normandes | Q42314 | 1200 1300
+#cd839c | îles Canaries | - | 1500-sans-gisco
+#59c074 | Ilkhanate | Q178084 | 1300 1300-sans-gisco
+#5d7a99 | imamat zaydite | - | 1200
+ | Inalids | Q2060041 | 1100
+#6b8fa8 | Ishaqwand de Fuman | - | 1200 1300
+#6aff00 | Jablé | - | 1100
+#cbaaa7 | judicat de Cagliari | - | 1300-sans-gisco
+#c0599d | judicat de Gallura | Q2723760 | 1200 1100 1300-sans-gisco
+#b4c059 | judicat de Logudoro | Q1761381 | 1200 1100 1300-sans-gisco
+#ad59c0 | Kakatiya dynasty | Q2086556 | 1200 1300
+#5966c0 | Kampili Kingdom | Q1446192 | 1300
+#2f8f8a | Karelians | Q213470 | 1200 1100
+#a359c0 | Kashmir | Q43100 | 1200 1100 1300
+suzerain | Kerman (royaume des Qutlugh-khanides) | Q6404540 | 1300
+#8e59c0 | Khalji Dynasty | Q919071 | 1300
+#5a8c5a | khanat d’Astrakhan | - | 1500-sans-gisco
+#b7c059 | khanat de Crimée | - | 1500-sans-gisco
+#b959c0 | khanat de Kazan | - | 1500-sans-gisco
+#4c4c9a | khanat de Sibir | - | 1500-sans-gisco
+#c9a96e | khanat ouzbek | - | 1500-sans-gisco
+#59c0ab | Khwarezmid Dynasty | Q63134381 | 1200 1100
+#67a308 | Kievan Rus' | Q1108445 | 1200 1100
+#a8644e | Kimek Khanate | Q2477776 | 1200 1100
+ | Kingdom of Ailech | Q15104874 | 1200 1100
+#7d9a6a | Kingdom of Arles | Q3271735 | 1200 1100 1300
+ | Kingdom of Bréifne | - | 1100
+ | Kingdom of Deheubarth | Q837136 | 1200
+#7bc059 | Kingdom of Gwynedd | Q816814 | 1200 1100
+#b5a26a | Kingdom of Italy | Q838931 | 1200 1100
+#bfbebf | Kingdom of Jerusalem | Q55502 | 1200 1100
+#c07459 | Kingdom of Mann | Q459188 | 1200 1100
+ | Kingdom of Mide | - | 1100
+ | Kingdom of Munster | Q20973653 | 1100
+ | Kingdom of Osraige | - | 1100
+ | Kingdom of Pamplona | Q3446210 | 1100
+#d47676 | Kingdom of Powys | Q769782 | 1100
+#c07259 | Kingdom of Powys Fadog | Q2564694 | 1200
+#59c0a8 | Kingdom of Powys Wenwynwyn | Q2670639 | 1200 1300
+#c05987 | Kingdom of Syrmia | Q1309492 | 1300
+#c9925a | Kłodzko Land | Q3523754 | 1200
+ | Kvens | Q610315 | 1200 1100 1300
+ | Lancashire | Q67311452 | 1200
+#a659c0 | landgraviat de Basse-Alsace | - | 1300-sans-gisco
+#0d8e63 | Latvians | Q49540 | 1200 1100
+#9ac059 | le Pale (seigneurie d’Irlande) | - | 1400-sans-gisco 1500-sans-gisco 1300-sans-gisco
+#9a4c86 | Ligues grises | - | 1500-sans-gisco
+#65391e | Lithuanians | Q4263549 | 1200 1100
+#5d1939 | Livonians | Q690126 | 1200 1100
+#598bc0 | Lohara Dynasty | Q1315339 | 1100
+ | Lordship of Albarracín | Q3572054 | 1200
+ | Lordship of Kaysun and Raban | - | 1100
+#c27d3e | Lordship of Lippe | - | 1200
+ | Lordship of Melitene | - | 1100
+ | Lordship of Strumica and Prosek | - | 1200
+ | Lordship of Valencia | Q15714699 | 1100
+#a89070 | Lorsch Abbey | Q157550 | 1200
+suzerain | Lower Lotharingia | Q660393 | 1100
+suzerain | Lur-i Kuchik (Petit Lur) | Q3674966 | 1300
+#c52727 | Lutices | - | 1100
+suzerain | malikat kart de Hérat | - | 1300
+#7a9e6b | Maliks de Derbent | - | 1200
+#b88a62 | March of Fermo | Q3845404 | 1200
+#b98a4e | March of Istria | Q3234139 | 1200
+#9a8a6a | March of Savona | Q3845405 | 1200
+suzerain | March of Tuscany | Q1867844 | 1100
+#c06c59 | March of Verona | Q701920 | 1100
+#b0825e | marche d'Ancône | Q1054409 | 1200 1300 1300-sans-gisco
+suzerain | marche de Cham | Q117707571 | 1200
+#2f6f4e | marche de Moravie | - | 1300-sans-gisco
+suzerain | marche de Trévise | - | 1500-sans-gisco
+#5a738c | margraviat de Brandebourg-Ansbach | - | 1500-sans-gisco
+#4f8fa8 | margraviat de Brandebourg-Kulmbach | - | 1500-sans-gisco
+#8c5a73 | margraviat de Haute-Lusace | - | 1500-sans-gisco 1300-sans-gisco
+#bc4982 | margraviat de Landsberg | Q282375 | 1300
+#a8905e | marquisat d'Este | - | 1200
+#9a4c73 | marquisat d’Este (Ferrare et Modène) | - | 1300-sans-gisco
+#c1c181 | marquisat de Lunigiana | - | 1500-sans-gisco
+#5a5a8c | marquisat de Massa | - | 1500-sans-gisco
+suzerain | marquisat de Provence | Q3294805 | 1200
+#9ac059 | marquisat Del Carretto | - | 1300-sans-gisco
+#81c1a1 | marquisat Malaspina | - | 1300-sans-gisco
+suzerain | Meath occidental | - | 1300
+suzerain | Mengujekids | - | 1100
+#8db86a | Mirdasids of Masyaf | Q3175929 | 1100
+#9b5a3c | Nabhanides | - | 1200
+#5a59c0 | Najahid Dynasty | Q1411866 | 1100
+#59c063 | Nizhny Novgorod | Q891 | 1300
+ | Norse Greenland | Q16488964 | 1100
+suzerain | Northern March | Q701627 | 1100
+suzerain | Novarais | - | 1500-sans-gisco
+#41580b | Old Prussians | Q109073 | 1200 1100
+suzerain | ordre de Calatrava | Q756910 | 1300
+suzerain | ordre de Santiago | Q757097 | 1300
+#8b2323 | ordre du Temple | Q41300 | 1200 1300
+#8c735a | Pale de Calais | - | 1500-sans-gisco
+#c06159 | Pandya Empire | Q844910 | 1300
+#a6c059 | Paramara dynasty | Q7135130 | 1200 1100
+suzerain | patrie du Frioul | - | 1500-sans-gisco
+suzerain | patrimoine de Saint Pierre | Q766473 | 1300
+suzerain | pays d’Alexandrie | - | 1500-sans-gisco
+suzerain | pays de Bassano | - | 1500-sans-gisco
+suzerain | pays de Belluno | - | 1500-sans-gisco
+suzerain | pays de Bergame | - | 1500-sans-gisco
+suzerain | pays de Brescia | - | 1500-sans-gisco
+suzerain | pays de Cologna | - | 1500-sans-gisco
+suzerain | pays de Crema | - | 1500-sans-gisco
+suzerain | pays de Crémone | - | 1500-sans-gisco
+suzerain | pays de Feltre | - | 1500-sans-gisco
+suzerain | pays de Lodi | - | 1500-sans-gisco
+suzerain | pays de Padoue | - | 1500-sans-gisco
+suzerain | pays de Parme | - | 1500-sans-gisco
+suzerain | pays de Pavie | - | 1500-sans-gisco
+suzerain | pays de Plaisance | - | 1500-sans-gisco
+suzerain | pays de Ravenne | - | 1500-sans-gisco
+suzerain | pays de Tortone | - | 1500-sans-gisco
+suzerain | pays de Vaud | - | 1500-sans-gisco
+suzerain | pays de Vérone | - | 1500-sans-gisco
+suzerain | pays de Vicence | - | 1500-sans-gisco
+#a7a27a | Pleissenland | Q879951 | 1200 1300 1300-sans-gisco
+suzerain | Polésine de Rovigo | - | 1500-sans-gisco
+#8bc059 | Pomeranians | Q1937043 | 1100
+#59c082 | Pomérélie | - | 1300-sans-gisco
+#5976c0 | possessions des Habsbourg | - | 1300-sans-gisco
+#a89070 | Prince-Bishopric of Havelberg | Q535236 | 1200
+#a89070 | Prince-Bishopric of Ratzeburg | Q664659 | 1200
+#b7c059 | Principality of Antioch | Q235030 | 1200 1100
+#9a7a40 | Principality of Duklja | Q1252942 | 1200 1100
+#d8c9a8 | Principality of Galilee | Q2109946 | 1100
+ | Principality of Hum | Q1311704 | 1200
+#59b6c0 | Principality of Jersika | Q1687929 | 1200
+#5976c0 | Principality of Koknese | Q2502248 | 1200
+suzerain | Principality of Peremyshl | Q4350658 | 1100
+suzerain | Principality of Pereyaslavl | Q1261908 | 1200 1100
+ | Principality of Sasun | - | 1100
+#5982c0 | Principality of Terebovlia | Q680530 | 1100
+suzerain | Principality of Turov and Pinsk | Q671362 | 1200 1300
+#9a5ec7 | principauté ayyoubide d'Alep | - | 1200
+suzerain | principauté ayyoubide de Baalbek | - | 1200
+suzerain | principauté ayyoubide de Damas | - | 1200
+suzerain | principauté ayyoubide de Hama | - | 1200
+suzerain | principauté ayyoubide de Homs | - | 1200
+suzerain | principauté ayyoubide de Mayyafariqin | - | 1200
+suzerain | Principauté citérieure | - | 1500-sans-gisco
+#49bc63 | principauté d'Anhalt-Aschersleben | Q545029 | 1300
+#9b5a3c | principauté d’Iouriev | - | 1300-sans-gisco
+#6262b2 | principauté de Dmitrov et Galitch | - | 1300-sans-gisco
+#67a308 | principauté de Galicie-Volhynie | Q239502 | 1200 1300
+#9fb4b8 | principauté de Gorodets et Nijni Novgorod | - | 1300-sans-gisco
+suzerain | Principauté de Hloukhiv | Q4140333 | 1300
+#babc49 | principauté de Khatchen | Q2268869 | 1300
+#c059b9 | principauté de Kiev | - | 1300-sans-gisco
+suzerain | principauté de Montbéliard | Q589251 | 1200 1300
+suzerain | principauté de Novgorod-Seversky | Q892631 | 1300 1300-sans-gisco
+#6262b2 | principauté de Pereïaslavl | - | 1300-sans-gisco
+#b5ab8c | principauté de Pereslavl-Zalesski | - | 1300-sans-gisco
+suzerain | principauté de Piémont | - | 1500-sans-gisco
+suzerain | principauté de Pronsk | Q4380829 | 1300
+suzerain | principauté de Rügen | Q571428 | 1200 1300 1300-sans-gisco
+#c05980 | principauté de Samtskhé | - | 1500-sans-gisco
+suzerain | principauté de Siounie | - | 1300
+#7dc059 | principauté de Souzdal | Q4445623 | 1300 1300-sans-gisco
+suzerain | Principauté de Tarente | Q1078062 | 1300
+suzerain | principauté de Viazma | Q4130229 | 1300
+suzerain | principauté épiscopale de Genève | Q2159313 | 1300 1300-sans-gisco
+#2f6f4e | principauté épiscopale de Varmie | - | 1500-sans-gisco
+suzerain | Principauté ultérieure | - | 1500-sans-gisco
+#c059a1 | Qara Khitai | Q862304 | 1200
+#75bc49 | Quhistan | Q266641 | 1300
+#0573a6 | Ranes | - | 1100
+#59c074 | république d’Ancône | - | 1500-sans-gisco
+#c05963 | république de Raguse | - | 1300-sans-gisco
+suzerain | Romagna | Q244482 | 1100
+#c09359 | royaume arménien de Cilicie | Q335088 | 1200 1100 1300 1300-sans-gisco
+#5a7f8c | royaume d’Albanie (Anjou) | - | 1300-sans-gisco
+#b649bc | royaume d’Iméréthie | Q1069959 | 1300 1500-sans-gisco
+#9fb4b8 | royaume d’Oriel | - | 1300-sans-gisco
+#c059b9 | royaume de Bréifne | - | 1300-sans-gisco
+#aac059 | royaume de Bulgarie | Q420759 | 1200 1300 1300-sans-gisco
+#ab8cb5 | royaume de Kakhétie | - | 1500-sans-gisco
+#59c089 | royaume de Kartlie | - | 1500-sans-gisco
+#c09c59 | royaume de Serbie | Q2415003 | 1300 1300-sans-gisco
+#b8863b | Salghurides (atabegs du Fars) | Q1889679 | 1200
+#347fd1 | Saltukides | Q2031186 | 1200
+suzerain | Saltukids | - | 1100
+#305156 | Samogitians | Q393779 | 1200 1100
+suzerain | Santorin | Q129296 | 1300
+#a58c6a | Sarir (Avars) | - | 1100
+#7a5fb3 | Saxon Eastern March | Q703390 | 1200 1100
+suzerain | seigneurie azafide de Ceuta | - | 1300
+suzerain | seigneurie d'Aïntab | - | 1200
+#72d35a | seigneurie d'al-Bira | - | 1200
+#71b7c7 | seigneurie d’Albret | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | seigneurie d'Alger (Ibn Allan) | - | 1300
+#9cbc49 | seigneurie d'Almazán (Alfonso de la Cerda) | - | 1300
+suzerain | seigneurie d'Anduze | - | 1200
+suzerain | seigneurie d'Arenfels | - | 1300
+suzerain | seigneurie d'Argos et Nauplie | Q649750 | 1300
+#9449bc | seigneurie d'Avesnes | - | 1300
+#599dc0 | seigneurie d’Isenbourg | - | 1300-sans-gisco
+suzerain | seigneurie d'Ormond | - | 1300
+suzerain | seigneurie d'Oswestry | - | 1300
+#bc49b4 | seigneurie d’Otterswang | - | 1300
+suzerain | seigneurie d'Uzès | - | 1200
+suzerain | seigneurie de Bâgé | - | 1200
+suzerain | seigneurie de Béthune | - | 1300
+#95c059 | seigneurie de Bilstein | - | 1300-sans-gisco
+#c06c59 | seigneurie de Blankenheim | - | 1300 1300-sans-gisco
+#8c5a66 | seigneurie de Bologne | - | 1500-sans-gisco
+#b959c0 | seigneurie de Bouillon | - | 1300-sans-gisco
+suzerain | seigneurie de Brechin | - | 1300
+suzerain | seigneurie de Büren | Q1020946 | 1200
+suzerain | seigneurie de Châteauroux | - | 1300 1300-sans-gisco
+suzerain | seigneurie de Coligny | Q3477832 | 1200 1300
+suzerain | seigneurie de Djerba et des Kerkena | - | 1300
+#599dc0 | seigneurie de Dolceacqua | - | 1500-sans-gisco
+suzerain | seigneurie de Dyffryn Clwyd | Q13128015 | 1300
+#5ebc49 | seigneurie de Falkenstein (Donnersberg) | - | 1300
+suzerain | seigneurie de Faucigny | Q1398360 | 1300
+#c05995 | seigneurie de Frise | - | 1500-sans-gisco
+#c06c59 | seigneurie de Gex | - | 1300
+#c059b9 | seigneurie de Gourdon | - | 1300-sans-gisco
+#49b6bc | seigneurie de Grafschaft | - | 1300
+#5f59c0 | seigneurie de Groningue | - | 1500-sans-gisco
+suzerain | seigneurie de Hals | - | 1200 1300
+suzerain | seigneurie de Hawarden | - | 1300
+#9e5f74 | seigneurie de Hohenlohe | - | 1200 1300
+suzerain | seigneurie de Hohenlohe-Brauneck | - | 1300
+#8e49bc | seigneurie de Hungen | - | 1300
+#59c0af | seigneurie de Jever | - | 1500-sans-gisco
+#c06c59 | seigneurie de Kerpen | - | 1300
+#a0a888 | seigneurie de Kopsis (Vojsil) | - | 1300-sans-gisco
+#7ebc49 | seigneurie de Kožljak | - | 1300
+#9a4c73 | seigneurie de Krăn (Eltimir) | - | 1300-sans-gisco
+#c4b087 | seigneurie de Leinster | - | 1200 1300-sans-gisco
+#c06c59 | seigneurie de Ligny | - | 1300
+#49bc5b | seigneurie de Limburg | - | 1300
+#668c5a | seigneurie de Loano | - | 1500-sans-gisco
+suzerain | seigneurie de Löwenberg | - | 1300
+#496fbc | seigneurie de Lupfen | Q1541452 | 1300
+#9e5f74 | seigneurie de Magenheim | - | 1200
+#71b7c7 | seigneurie de Mahdia | - | 1200
+ | seigneurie de Mayenne | - | 1200
+#4984bc | seigneurie de Mecklembourg | - | 1200 1300 1300-sans-gisco
+#6cbc49 | seigneurie de Milan (Visconti) | Q15890801 | 1300 1300-sans-gisco
+#c059b9 | seigneurie de Mirandola | - | 1500-sans-gisco
+#968cb5 | seigneurie de Mirepoix | - | 1400-sans-gisco
+suzerain | seigneurie de Molina | Q3571951 | 1300
+#8649bc | seigneurie de Montélimar | - | 1300
+suzerain | seigneurie de Montpellier | Q1614427 | 1200 1300
+#cd839c | seigneurie de Munster (Desmond) | - | 1300-sans-gisco
+#8149bc | seigneurie de Münzenberg (part de Falkenstein) | - | 1300
+#9fb4b8 | seigneurie de Novellara | - | 1500-sans-gisco
+#c0599f | seigneurie de Piémont | - | 1300
+#49bcb1 | seigneurie de Reifferscheid | - | 1300
+#84c059 | seigneurie de Reuss | - | 1500-sans-gisco 1300-sans-gisco
+#49acbc | seigneurie de Rostock | Q1614435 | 1300 1300-sans-gisco
+#bc49aa | seigneurie de Salza | - | 1300
+suzerain | seigneurie de Sanlúcar de Barrameda | - | 1300
+#8c5a66 | seigneurie de Senigallia | - | 1500-sans-gisco
+suzerain | seigneurie de Shaizar | - | 1200 1100
+suzerain | seigneurie de Striguil | Q134488457 | 1300
+#80bc49 | seigneurie de Sulz (maison de Geroldseck) | - | 1300
+ | Seigneurie de Talmont | Q85854684 | 1200
+suzerain | seigneurie de Tannenfels (maison de Sponheim-Bolanden) | Q111669478 | 1300
+#c06c59 | seigneurie de Termonde | - | 1300
+suzerain | seigneurie de Torres Novas | - | 1300
+#bc4999 | seigneurie de Trauchburg avec la ville d'Isny et l'avouerie de l'abbaye | - | 1300
+#a8905e | seigneurie de Trévise (Caminesi) | - | 1200 1300 1300-sans-gisco
+#4964bc | seigneurie de Vérone | Q106394714 | 1300 1300-sans-gisco
+#b0bc49 | seigneurie de Vierzon | - | 1300
+suzerain | seigneurie de Villena | Q3321410 | 1300
+#54d134 | seigneurie de Waddan | - | 1200
+#9a49bc | seigneurie de Walsee | Q1347081 | 1300
+suzerain | seigneurie des Babonić (domaines propres) | - | 1300 1300-sans-gisco
+suzerain | seigneurie des Banu al-Muqaddam | - | 1200
+suzerain | seigneurie des Banu Makki (Gabès) | Q116763663 | 1300
+#a8905e | seigneurie des da Romano | - | 1200
+#cd839c | seigneurie du Gibelet | Q9713085 | 1200
+suzerain | seigneurie du Zab (Beni Muzni) | - | 1300
+suzerain | seigneurie épiscopale de Pampelune | Q50212440 | 1300
+#b58cab | seigneurie Pallavicino | - | 1300-sans-gisco
+suzerain | seigneuries castillanes de Juan Manuel | - | 1300
+suzerain | seigneuries de l'infant Afonso de Portugal | - | 1300
+suzerain | seigneuries de l'infant Enrique | - | 1300
+#bc9949 | Seigneuries des Malaspina en Sardaigne | - | 1300
+suzerain | Seigneurs terciers d'Eubée | Q428634 | 1300
+ | Seljuk Sultanate of Kerman | Q491790 | 1100
+#36134b | Semigallians | Q287800 | 1200 1100
+suzerain | Sept Communes | - | 1500-sans-gisco
+#8259c0 | Seuna Dynasty | Q5790 | 1200 1300
+suzerain | Shaddadids of Ani | - | 1100
+#d2646c | Shah-Armen d'Ahlat | Q400360 | 1200
+suzerain | Shah-Armens | - | 1100
+#8c9a8c | Sind-Habbari Dynasty | Q5636647 | 1200 1100
+suzerain | sirerie de Bourbon | - | 1300
+suzerain | Sistan | Q757169 | 1300
+#d08a1e | Sultanat ayyoubide | Q63135869 | 1200
+#595cc0 | sultanat de Roum | Q975405 | 1200 1100 1300 1300-sans-gisco
+#c9a96e | sultanat rassoulide | - | 1300-sans-gisco
+#c9a96e | sultanat tahiride du Yémen | - | 1500-sans-gisco
+#c4b087 | sultanat wattasside | - | 1500-sans-gisco
+#5a741d | Suvalkians | Q97223161 | 1200 1100
+ | Taifa de Molina | Q2232777 | 1100
+#95c059 | Taifa of Albarracín | Q2060937 | 1100
+#63c059 | Taifa of Alpuente | Q2670895 | 1100
+ | Taifa of Lérida | Q2166417 | 1100
+#c07659 | Taifa of Majorca | Q3315525 | 1100
+#b959c0 | Taifa of Tortosa | Q605930 | 1100
+#5987c0 | Taifa of Zaragoza | Q33061 | 1100
+#c09159 | Takrur | Q2272880 | 1200 1100
+#5b7fae | Tavastians | Q11864082 | 1200 1100
+#8fa88a | Tchoudes du Zavolotchié | - | 1100
+suzerain | Terre d’Otrante | - | 1500-sans-gisco
+suzerain | Terre de Bari | - | 1500-sans-gisco
+suzerain | terre de Grammont et Bornhem | - | 1300
+suzerain | Terre de Labour | - | 1500-sans-gisco
+#7459c0 | terre de Stargard | Q1504700 | 1300
+#59c0a6 | Thessaly | Q166919 | 1300 1300-sans-gisco
+suzerain | Thuringia | - | 1100
+#59c085 | Tibetans | Q187985 | 1200 1100
+ | Tripoli des Banu Ammar | - | 1100
+#2f6f4e | Tynedale et Redesdale | - | 1300-sans-gisco
+#118536 | Ukranes | - | 1100
+ | Ulaid | - | 1100
+#7659c0 | Uyunid Emirate | Q12229205 | 1200 1100
+suzerain | Val Demone | - | 1500-sans-gisco
+suzerain | Val di Mazara | - | 1500-sans-gisco
+suzerain | Val di Noto | - | 1500-sans-gisco
+ | vicomté d'Orthe | Q11954499 | 1200
+#945b33 | vicomté de Carcassonne | - | 1200 1100
+suzerain | vicomté de Cardona | - | 1300
+ | vicomté de Châtellerault | Q2529159 | 1200
+ | vicomté de Dax | Q141694219 | 1200
+ | vicomté de Léon | Q3556993 | 1200
+#b8a98a | vicomté de Marsan | - | 1500-sans-gisco 1300-sans-gisco
+suzerain | vicomté de Marseille | Q11954528 | 1200
+#c059b0 | vicomté de Thouars | - | 1300-sans-gisco
+#a4c059 | Viking settlements | Q12567 | 1100 1300
+suzerain | ville d'Empire d'Offenbourg | Q4044 | 1300
+#4c9a4c | ville de Berne | - | 1300-sans-gisco
+#7f5a8c | ville de Riga | - | 1500-sans-gisco
+suzerain | ville de Visby | - | 1300
+suzerain | ville impériale de Mühlhausen | Q17353855 | 1300
+suzerain | ville impériale de Nördlingen | Q2604395 | 1300
+suzerain | ville impériale de Reutlingen | Q2259307 | 1300
+#6a9a3b | ville libre d’Ulm | - | 1500-sans-gisco
+#5a59c0 | ville libre de Lubeck | - | 1300-sans-gisco
+#4c4c9a | ville libre de Mühlhausen | - | 1500-sans-gisco
+#ad59c0 | ville libre de Rothenbourg | - | 1500-sans-gisco
+#c0b659 | ville libre de Rottweil | - | 1500-sans-gisco
+suzerain | villes de Szepes en gage à la Pologne | - | 1500-sans-gisco
+#bc4955 | villes du littoral dalmate | - | 1300
+ | Viscounty of Fenouillèdes | Q3556991 | 1100
+#88bc49 | Vogtei de Hofen (Buchhorn) | - | 1300
+#dc8265 | Volga Bulgaria | Q185488 | 1200 1100
+#d6a23c | Welf allodial lands | - | 1200
+#abc059 | Western Chalukya Empire | Q14624218 | 1100
+#bc499a | Wildgraviat de Schmidtburg | - | 1300
+#59c09f | Yuan Dynasty | Q7313 | 1300
+#a1c059 | Zagwe dynasty | Q140446 | 1200 1100
+#5ac48d | Zengides de Mossoul | Q189545 | 1200
+#59a1c0 | Zirid dynasty | Q205718 | 1100
+#9ac059 | Zurayid dynasty | Q230385 | 1100

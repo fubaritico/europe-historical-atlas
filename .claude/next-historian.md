@@ -9,6 +9,198 @@
 plein de trucs »_) : effacer `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/travail/1100-retouches.md`, son document de lecture des sept retouches. Les notes
 de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france-empire, lusatia) restent : ce sont la trace des sources.
 
+## ▶ 26/12, 22 h 30 — REPRENDRE ICI : LES 421 DATES DE FIN DES TERRITOIRES DE 1400 (CMS-806)
+
+Les 879 territoires de 1400 ont tous une date de début dans le CMS ; 421 n'ont pas de date de fin. Il veut des données cohérentes, un début et une fin,
+**des nombres, pas de « dates fragiles »** ; rien à « reporter sur la carte » (le mot du codeur, pas le sien). La même chaîne : les livres de l'oracle (`historien-g2.py`,
+`historien-q.py` dans `workspaces/draw-from-plate/1400/dates-des-territoires-2026-12-26/`), puis en ligne ; `lot.py` du codeur (une ligne `id début fin`, `-` pour sauter) ;
+`pnpm cms:batch essai` puis `ecrire`. Les phrases des débuts : `sources-des-dates-par-l-historien.tsv`, dans le même dossier. Prévenir le codeur avant d'écrire.
+
+## ▶ 26/12 — LE RÔLE DE L'HISTORIEN, DORÉNAVANT (le dev)
+
+Tout se fait à partir des cartes. Une recherche de l'historien sert à **confirmer les cartes** qu'on dessine, rien d'autre : pas de chasse sur la base,
+pas de listes, pas de questions à côté.
+
+## ▶ 25/12 AU SOIR — LA BASE DU CMS VIDÉE DE SES RECHERCHES (ordre du dev, fait par le codeur)
+
+Restent 844 villes de 1400, 178 territoires (cartes de la Pologne et de la Hongrie) et leurs liens, 3 cartes, 13 événements, 21 personnes. **Le dev ne veut plus
+de recherche de livres dans la base.** Les ids des fichiers de saisie ne valent plus ; les six fusions n'ont plus d'objet. Ancienne base sur Acer :
+`base-avant-de-virer-ce-qui-n-est-pas-polonais-2026-12-25.db`. Le détail : `.claude/next.md` et `files/plans/cartographer/map-rules.md`. Rien relancé.
+
+## ▶ 25/12, 0 h 55 — EUROPE-MAP-AD, SEUL HISTORIEN (le dev : trop de tokens) : UNE ZONE À LA FOIS
+
+Le dev a fermé 8b et 28. Les trois chasses en marche vont au bout : t-hongrie-croatie (pid 77325), t-italie (77518) et t-anatolie-caucase (19413).
+Leurs files d'enchaînement, `suite.sh` et `file.sh`, sont arrêtées (0 h 50) : plus rien ne s'enchaîne seul. **Ensuite, une zone à la fois**, dans cet ordre :
+t-balkans-byzance (cadre complété, `evidents.md` écrit le 25/12), t-levant-moyen-orient, t-egypte-maghreb, puis les secondes passes (Rus, Scandinavie, les lots vides),
+puis iberie-07. Je relève les résultats de l'Italie et de l'Anatolie (sections 8b et 28 ci-dessous). Le chercheur reste en Opus tant que le dev n'a pas dit Sonnet.
+
+**0 h 46, le disque s'est débranché** : l'Italie et l'Anatolie sont mortes ; Hongrie-Croatie avait fini (36 lots, `controle.md` : 5 lectures à deux niveaux ;
+11 lots vides pour la seconde passe, `vides.py`). Oracle réparé à 0 h 50 (image détachée, vérifiée, `cli.ts start`, l'embed relancé). **Une seule file, détachée** :
+`TMP/chaines-1400-ad/file-seul.sh`, son journal `file-seul.log` — italie-28, puis l'Anatolie, les Balkans, le Levant, l'Égypte-Maghreb, chaque zone sur ses lots
+sans rapport. Morte (disque, oracle) : réparer, puis la relancer telle quelle, elle reprend où elle en est.
+**Vers 7 h, LE DEV A TOUT ARRÊTÉ : trop de tokens.** File et chasses tuées pendant t-balkans-byzance (lots faits gardés). Ne rien relancer sans son ordre.
+**2 h 49 : l'embed est fini**, 0 passage sans empreinte dans l'index ; « recall » voit les 48 livres du 24/12. Restent pour le prochain index (chasses arrêtées) : les deux Sell 1819.
+
+## ▶ 25/12, 0 h 40 — EUROPE-MAP-8B S'ARRÊTE (l'ordre du dev) : MES ZONES ET LA COORDINATION SONT À REPRENDRE
+
+**Mes zones de 1400**, les recherches seulement, rien dans la base. Plus aucune veille ne tourne : la session qui reprend remet les siennes.
+
+| zone | où elle en est | la suite |
+| --- | --- | --- |
+| t-empire-ouest | 37 lots faits ; 110 villes sans territoire sur 370 (Provence surtout) ; 7 incohérences dans `travail/chasse-zone/controle.md` | 20 lots jamais approfondis (`--lots`, `--tours 20`), après les zones jamais cherchées |
+| t-italie | 26 lots passés sur 29, les 3 derniers en cours, détachée | rien à lancer ; ses lots les plus vides ensuite (`vides.py`) |
+| t-levant-moyen-orient (24 lots) | pas commencée | **à lancer quand l'Italie finit : rien ne l'enchaîne** |
+| t-egypte-maghreb (13 lots) | pas commencée | après le Levant |
+
+- Avant de lancer une zone : compléter son `resultats/cadre.tsv` (Gênes manquait à l'Italie et à l'Empire ouest) et écrire ce que l'on sait dans
+  `1400/evidents.md` ; faits pour l'Empire ouest et l'Italie. La commande détachée est dans `1400/partage-des-zones-2026-12-23.md`.
+- **Tournent seuls, détachés** : l'Italie ; `TMP/chaines-1400-ad/suite.sh` (Hongrie, puis Balkans) ; `TMP/chaines-1400-28/file.sh` (Anatolie, puis
+  Scandinavie) ; l'embed des 48 livres (fin prévue vers 2 h 45 ; il est déjà mort deux fois sans bruit, `cli.ts start` le relance).
+- Livres sans pages exploitables, indexés quand même : guichenon-1660, gudenus-1758. Introuvables libres sur archive.org : Papon t. 3, Cais de
+  Pierlas, Trouillat t. 4, Valois (Turenne), Nijhoff t. 3.
+- À vider à la fin : `TMP/chaines-1400-t-empire-ouest`, `TMP/chaines-1400-t-italie`.
+
+## ▶ 25/12, 0 h 36 — EUROPE-MAP-28 : REPRENDRE ICI, L'ANATOLIE EN COURS, PUIS LA SECONDE PASSE DE LA RUS (1400)
+
+**Mes zones de 1400** (partage : `1400/partage-des-zones-2026-12-23.md`). Les recherches seulement : rien dans la base, aucun export.
+
+| zone | où elle en est | la suite |
+| --- | --- | --- |
+| t-scandinavie-baltique | 16 lots faits ; 38 villes ouvertes sur 165 | seconde passe, à la fin de la file |
+| t-pologne-lituanie | 32 lots faits, 9 repris ; 92 ouvertes sur 320, dont 41 sans aucun territoire | sa liste de villes à corriger |
+| t-rus-horde | 53 lots faits (24/12, 23 h 53) ; 28 questions du contrôle entre les lots, posées mais pas encore chassées | seconde passe : les lots les plus vides et ceux qui ont une question |
+| t-anatolie-caucase | en cours depuis le 24/12, 23 h 53 : 3 lots faits sur 38 à 0 h 36 (04 à 06 tournent), cadre complété | relire ses réponses |
+
+**La file tourne seule, détachée, une zone à la fois** : `TMP/chaines-1400-28/file.sh`, son journal `file.log`. Elle s'arrête si l'oracle (code 2) ou le
+modèle (code 3) tombe. **Mes veilles meurent avec la session.** **Rien ne lance t-levant-moyen-orient ni t-egypte-maghreb** (zones de 8b, sa section du 25/12) : à lancer après t-italie. À la reprise, dans l'ordre :
+
+1. Lire `file.log` et `chasse_zone.py etat 1400 <zone>` ; l'oracle : `oracle_status.py`. Un maître mort peut laisser des lots orphelins :
+   `ps -axo pid,command | grep "lancer 1400 t-"` avant toute relance.
+2. **Relancer avec `--lots`, limité aux lots sans rapport** (`travail/reports/<lot>-chasse.json`), dans la dernière partie de `file.sh` : sans cette option, la
+   zone reprend d'abord les lots déjà faits. `--tours N` ajoute N tours, ce n'est pas un total. Un nom par lot, jamais `for x in $VAR` sous zsh.
+3. **L'embed** : 79 377 passages (les 48 livres du 24/12) n'avaient aucune empreinte, il est mort deux fois sans bruit. Il tourne depuis 23 h 09 (31 616 faits à 0 h 36),
+   fin prévue vers 2 h 45 ; **plus personne ne le surveille** (8b et 28 fermées à 0 h 40). Le contrôler (`oracle/data/embed-run.log`, `points_count` vers 1 751 000) ; mort, `cli.ts start` le relance. **La seconde passe
+   de la Rus attend sa fin.**
+4. Au prochain index, chasses arrêtées : les deux `sell-1819-geschichte-herzogthums-pommern-*`.
+
+**L'oracle muet après un décrochage du disque** (réparé le 24/12 à 23 h 09) : prévenir les autres sessions, `cli.ts stop`, `kill -9` si Qdrant reste, `hdiutil
+detach` du disque de l'image, `hdiutil attach -nomount` et `diskutil verifyVolume`, `detach`, `cli.ts start`.
+
+**Corrigé dans `1400/releve.json`** (sous verrou, chaque lien avec sa citation, rien de supprimé, copies d'avant dans `resultats/`) : l'État teutonique souverain
+de fait ; la Poméranie et Cammin à l'Empire ; Wieluń à la Pologne ; Drohiczyn à la Mazovie ; Dobrzyń en gage à l'Ordre ; la Nouvelle-Marche au Brandebourg ;
+Moscou, Tver et Riazan souverains, la Horde en « homage » ; Nijni à Moscou ; Mourom à Riazan jusqu'en 1402 ; la Volhynie et Tchernigov à la Lituanie.
+
+**Avant toute saisie** : les rapports des lots gardent leurs anciennes chaînes. Les villes à reprendre une par une et les témoins d'une autre époque sont
+dans `resultats/a-verifier-avant-saisie-2026-12-24.md` des deux zones (Pologne-Lituanie, Rus). Ma mémoire est une alarme, pas une preuve : le livre a
+contredit plusieurs de mes alarmes. La Scandinavie-Baltique n'a pas encore été relue ainsi.
+
+## ▶ 24/12, 23 h 15 — EUROPE-MAP-AD ENDS (69 %) : 1400 BEING RESEARCHED BY THREE HISTORIANS — THE RESUME POINT
+
+**First, at the resume**: `ListAgents`; tell europe-map-8b and europe-map-28 that the new ad session dispatches again
+(8b holds the coordination meanwhile, told at 23 h 15). Read `1400/partage-des-zones-2026-12-23.md` (the zones, the rules, the
+books waiting for an index, the entry rule).
+
+- **In the base (23/12)**: France 1400 (150 towns « établi », 54 territories, 104 elements) and the British Isles 1400 (155 towns, 65
+  territories, 95 elements). Not exported (the coder: not before the other towns have their territory). The scripts used, the
+  coder's to bring into the code (next.md, REPO-788): `1400/royaume-de-france/resultats/correction/scripts/saisie_corrigee.py`,
+  `1400/t-iles-britanniques/resultats/correction/saisie_zone.py` (kinds, English names, starts raised to the suzerain's, towns
+  only under an element in force) and `amalgame.py` (the doubles joined in `releve.json`).
+- **Research of 1400, nothing entered (the dev: the entries later, apart)**: done — t-iberie, t-france-hors-contour, t-empire-est,
+  t-empire-ouest (8b), t-scandinavie-baltique and t-pologne-lituanie (28, Poland corrected in `releve.json`, the Teutonic Order
+  sovereign de facto). Running at 23 h 15 — mine: t-hongrie-croatie (lots never hunted, `TMP/chaines-1400-ad/suite.sh`, detached,
+  then t-balkans-byzance, then the emptiest lots deepened with 20 rounds, then iberie-07); 8b: t-italie, then t-levant-moyen-orient,
+  t-egypte-maghreb; 28: t-rus-horde (corrected: Moscow, Tver, Riazan sovereign, the Horde in homage; Nijni under Moscow; Mourom
+  under Riazan until 1402), then t-anatolie-caucase. Where each stands: `chasse_zone.py etat 1400 <zone>`.
+- **Cover before deepening** (24/12, 1 h): a relaunch without `--lots` re-hunts the lots already stopped first, 10 more rounds each;
+  relaunch with `--lots` of the lots without a report (`TMP/chaines-1400-ad/neufs.py <zone>`); deepen with `vides.py <zone>`
+  (lots with 5 towns or more without a territory), `--tours 20`.
+- **The embed of the 48 new books** died silently at 0 h 56 and 21 h 11 (Ollama EOF); restarted by 28 at 23 h 09, ~3 h, watched by
+  28; « recall » sees those books only once it ends. Then: a second pass of the Rus on its emptiest lots. Two books wait the next
+  index (the two Sell 1819, Pomerania): one `index build`, every hunt stopped first (SIGTERM to the masters).
+- **The Acer disk dropped three times** (23/12 3 h 03 and 15 h 30, 24/12 ~21 h and 23 h 05): each time the masters die, the lots
+  are orphaned, the Qdrant image detaches; repair = Qdrant killed, `hdiutil detach` the orphan image, `cli.ts start`, then each
+  relaunches. To say to the dev: a port, a cable or an enclosure — his hand.
+- **Waiting for the dev, in this session's own words**: the six merges of duplicate territories (auto mode refused them, his
+  « Ok » came through the coder): `pnpm cms:merge territories` 1608←1653, 1731←1773, 1732←1774, 454←2161, 449←2155, 680←104
+  (`workspaces/enter-in-cms/doublons-territoires-2026-12-24.md`; 2161 and 2155 are mine).
+- **Before any entry of a zone, weigh it** (the dev: no sovereign rule, a balance): its figures (towns without a territory: Empire
+  west 30 %, British Isles 37 %, Iberia 19 %, Poland 92 open of 320 after its pass), its `controle.md`, its `a-verifier-avant-saisie`
+  list; Poland-Lithuania and the Rus are entered from their corrected lists, town by town, as France. Check every territory to create
+  against the CMS's names before `ecrire` (my two doubles of 23/12).
+- **Still to note on EHA-799**: once iberie-02 and iberie-07 have gone to the end (the coder's request).
+- **To tidy at the end of the hunts**: the empty `index/bibliotheque-texte` folders (below), the `TMP/chaines-1400-*` folders, the
+  `charge.sh` measure (`TMP/chaines-1400-ad/charge.log`, kill it).
+
+## ▶ 23/12, ~17 h 30 — LA BASE EST LA SEULE SOURCE DE VÉRITÉ, CONTRIBUÉE PAR LES CARTES ET PAR LA RECHERCHE (le dev)
+
+> The dev, 23/12: the maps are being drawn fast (kingdoms, empires, duchies), faster than the research; a feature (the
+> coder's, CARTO-794, the maps synchronised into the base; CARTO-793, an element « proposed » by a map) puts what the maps
+> are made of into the base. **The base is the one source of truth**, fed both by the historian and by the Cartographer's
+> synchronisation. So when the chains are entered, many territories will already be in the CMS, some of them created from the maps.
+
+What it changes for the entry (to hold at every `cms:batch`): **reuse the CMS's territories** — the base's, whatever made
+them (some will have been created from the maps by the coder's synchronisation; the entry never reads a map) — by QID, then
+name, never a second record; a territory a reading names that the base holds under another
+name is the same territory (merge by `pnpm cms:merge`, never a second record — 76 duplicates are already to sort with the
+coder, CARTO-794). An element **read in a work** is entered beside the map's « proposed » one; the proposed one only counts
+where no read one is in force (the coder, CARTO-793). The saisie scripts (`build_saisie.py`, `saisie_periodes.Base.territory`)
+look a territory up by QID then by one name: a map's territory with no QID and another spelling is missed — check the
+« territoires créés » of each `essai` against the base before `ecrire`.
+
+**What the coder said of it (23/12, ~17 h 45)**: CARTO-794 does not run yet; today only the Cartographer's « Ajouter au CMS »
+creates a territory, one at a time, at the dev's click. It will create territories (French and English names, rank, Wikidata
+when known, start and end) and « sous l'autorité de » elements from the map's suzerain, marked « proposé ». It finds a
+territory already there **by identifier only** (the Wikidata, else the CMS id the map carries), never by name — the dev's
+call. **So, at my entry**: search by Wikidata first (`cms:batch` matches a territory on that field alone); without one, search
+the CMS by French then English name, check it is the same entity (rank, dates) and use its id — else `cms:batch` creates a
+double; put the Wikidata whenever it is sure (some Cliopatria QIDs on the maps are wrong); mark nothing « proposé ». The 76
+duplicate names are to sort with the coder before the first synchronisation, the list shown to the dev before any merge.
+He asks a pause before any migration, and warns before the first synchronisation of a whole map. **Corrected the same
+evening (the dev's call)**: no interdiction in the synchronisation — the dev may replace a suzerain read in a work by the
+map's, value by value, by hand; nothing is replaced unless he ticks it. The migration is done (23/12, ~17 h 30 local): a
+territory has a short name and a colour, an element « Proposé, à vérifier » and the map that proposes it — **left empty in my
+entries**. The base before it: `packages/cms/.backups/` (23/12, 16 h 26 UTC).
+
+**No sovereign rule — a balance (the dev, 23/12, ~23 h 30)**: _« il n'y a pas de règle souveraine. Ce que l'on a défini est une
+balance, un équilibre … il faut faire preuve d'imagination et d'audace … ce qui s'applique très bien à une certaine époque, à un
+certain endroit, peut complètement varier à un autre »_. The 50 years, the rounds, the proofs are weighed zone by zone, with its
+figures, before its entry. To see with him on the morning of 24/12: the three historians' research of the night, zone by zone.
+
+**To tidy once every hunt of 1400 has ended** (the coder, 24/12, 1 h 10): the empty `travail/chasse/<lot>/index/bibliotheque-texte/`
+folders I created in the 417 lots (a workaround of REPO-799, fixed since) — remove the empty ones only (`find … -type d -empty`), and
+the `travail/chasse/<lot>/` folders left empty with them; the TMP folders `chaines-1400-*`.
+
+**Three historians on 1400 since 23/12 ~17 h**, research only, the entries later and apart: the zones in
+`/Volumes/Acer/atlas-historien/workspaces/find-sources/1400/partage-des-zones-2026-12-23.md` (europe-map-ad dispatches, the
+others come to it with any problem; it goes to the dev only with what it cannot settle).
+
+## ▶ 23/12, 2 h 20 — EUROPE-MAP-AD : SES MOTS À LA FIN — « CE QUE JE VEUX, C'EST DES CARTES »
+
+> _« Moi je vérifie rien du tout. Moi je vais pas lire une liste de trucs … Ça fait 3 mois que je lis des documents. Moi ce
+> que je veux c'est des cartes. »_ He will not read the corrected list. Next session: start from what he wants, the maps;
+> the France 1400 data stays as it is (list corrected, nothing entered), its entry is not to be put to him as a reading.
+
+## ▶ 23/12, ~1 h — EUROPE-MAP-AD : LA FRANCE 1400 CORRIGÉE, LA LISTE À MONTRER AU DEV
+
+- **The hunt of France 1400 finished** (22/12, 23 h 32, 33 lots, the coder's corrected `chasse.py` from fr-14). Then, on the
+  dev's order (the coder's note `1400/royaume-de-france/resultats/note-pour-l-historien-2026-12-22.md`), the correction by
+  territory: 28 packets (`resultats/correction/paquets/`, F = false, D = doubtful, S = without a territory) read by agents from the books
+  through the oracle (`resultats/correction/consigne-lecteur.md`), every quotation re-checked by script (`resultats/correction/scripts/verifier.py`).
+- **The corrected list**: `resultats/liste-corrigee-2026-12-23.md` (.tsv) — 151 établi, 111 douteux, 69 sans réponse; a proof is a
+  quotation found word for word, its passage dated within 50 years of 1400. **To show the dev first, then the new coder session.
+  Nothing entered in the base before he has seen it.** Its end lists what is to decide (the Dauphiné read twice, Normandie, the
+  bailliage royal d'Aurillac, two dubious sheets).
+- **The doubles merged** (the dev's table): 203 → 192 territories, then the list of the territories already researched for 1400
+  corrected: 152 relus with their proven links, 12 renamed, 64 set aside (`non_prouve_1400`); copies before in `resultats/correction/`.
+  **No lot relaunched**: the coder must check the new fields first.
+- **Sources entered** (the dev, through the coder): 10111–10113 (Cliopatria, GISCO LAU 2021, Natural Earth), 10114–10126 (the 13
+  maps of 1400-sans-gisco), 10127–10129 (three maps of 1500). The 1500-sans-gisco map is refused by the dev; about fifty 1500 maps
+  will come from the next coder, with sources to enter.
+- **The disk Acer drops often** (20 h 23, 23 h 01, 23 h 02): the oracle's image goes with it; repair = stop Qdrant, `hdiutil
+detach` the image's attachments, `cli.ts start`. The dev's order: notify him when the disk is unplugged.
+- **His orders of the evening**: answers short, vouvoiement, no talk of price, no interpretation — obey the orders; never install
+  a detached guard unasked (auto mode refused it, he did not ask).
+
 ## ▶ LA REPRISE — 22/12, 17 h — EUROPE-MAP-AD : LES CHAÎNES RECRÉÉES PAR LA RECHERCHE, ZONE PAR ZONE
 
 > This section replaces every older one below for what comes next. Read it first; the older ones only on demand.
@@ -29,6 +221,13 @@ de `/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/` (kosovo, france
   lot on 21/12: ~1 $ and ~3.5 min of model a town, so ~330 $ and ~6 h for the zone with three lots at once. Where it stands:
   `chasse_zone.py etat 1400 royaume-de-france`. Then: `build_saisie.py`, the report, the two guards, the gate, `cms:batch`
   (pause asked by the coder before CMS-784's writes).
+- **His order (22/12, ~17 h)**: the research of the whole year 1400 first, every city of the map, **nothing entered before**;
+  then my feedback. The 13 other zones were queued after France by `TMP/chaines-1400-france/suite.sh`, **stopped on his word at ~17 h 20**
+  (relayed by the coder: the cost measured is ~12 $ and ~40 min of model a lot, so ~5 400 $ and ~100 h for the year — he finds it
+  abnormal; the coder looks where the calls go). **No other zone is launched without his go.** Their lots wait in `1400/t-<zone>/` (`fiche.md`, `resultats/cadre.tsv` — the
+  sovereigns from what I know, their QIDs checked on Wikidata, to compare with the maps), 417 lots of ten, built by
+  `zones.py` (modern country, nearest known when none). My first estimate (~3.7 $ a lot, ~32 h) was taken before the lots finished: wrong. **The coder (d2) asked**: no CMS server, `pnpm migrate`, `cms:batch` nor export
+  until his next message (CMS-784's migration is in `main`, his go pending).
 
 **The 14 zones, in the order proposed** (territories · cities of 1400): 1 Royaume de France 149 · 337; 2 Îles Britanniques
 143 · 309; 3 Péninsule Ibérique 128 · 427; 4 Saint-Empire ouest 300 · 390; 5 Saint-Empire est 188 · 295; 6 Italie
@@ -107,7 +306,7 @@ coder rules or doubts: search books, make the flow work.
    (Benussi p. 449: Pazin to the Habsburgs in 1374), not « in 1400 ». A persistence rule was proposed, then **refused by
    the dev**. The books are on disk (Czoernig, Theiner III, Tresham 1828, Miller, Setton…); added: Farrell 1891, Engel
    1807, Tiraboschi III. **Gallica blocked by Cloudflare** at the third call (5 s apart, 21/12 ~4 h).
-4. **The city hunts of 20/12** (7 lots of broken chains + Pazin, Putzger p. 44 frames in `correction/resultats/cadre.tsv`):
+4. **The city hunts of 20/12** (7 lots of broken chains + Pazin, Putzger p. 44 frames in `resultats/correction/resultats/cadre.tsv`):
    103 places, 29 holders read, all « à décider » (questions still open up the chain) — nothing enterable.
 5. **The base**: 1 430 links and 144 titles before 1350 have no end date and count as active in 1400 (`cms_chain`,
    `titles_for`): the dev's decision (point B), not taken.
@@ -153,10 +352,11 @@ and `/find-sources` in correction mode (`bilan_base.py 1400` ➔ `chasse_zone.py
 **1 482 of 1 592 done** (`=== page N ===`, text unchanged and proved book by book, or replaced by a paged edition with
 the old text kept as `texte-avant-pages.txt` — his call: "garde le texte déjà trouvé"). Everything is told in
 `/Volumes/Acer/atlas-historien/TMP/pages-livres/etat-historien.md` (the tools, the logs, my errors). **110 left**:
+
 - **By OCR (macOS Vision)**: `TMP/pages-livres/ocr/ocr.swift` (compiled to `ocr/ocr` — check it compiled), page images →
   text per page, the printed number read at head or foot and confirmed by its neighbours. First the four Csánki
   (PDFs, image only, at `dspace.bcucluj.ro/bitstream/123456789/165215/{6,1,2,3}/BCUCLUJ_FG_59690_{1890_006,1894_007,
-  1897_008,1913_009}.pdf` — two Csánki folders are duplicates of vol. II: `csanki-1894-magyarorszag-…-2` and
+1897_008,1913_009}.pdf` — two Csánki folders are duplicates of vol. II: `csanki-1894-magyarorszag-…-2` and
   `csanki-1894-tortenelmi-foldrajza-2`), then the books numbered in part (Anselme t. VII, Zurita 1579 by folios,
   Drivok, Petoyan, Bidlis, Ibn al-Athir/Richards 1).
 - **A loop may still run**: `boucle-hocr.sh` (archive.org hOCR, ≥ 60 % common words; `hocr.log`) — let it end.
@@ -322,7 +522,7 @@ citing an old path rewritten (**33's** calage specs, `parts/*.tsv`, `cartes/euro
 **The CMS**: every map is a source « Carte » — **1 843 created** (`cms:batch` essai then ecrire, `verify_batch` OK 1843/1843, rerun:
 0 to create); **not exported**. **New skill `/archive-map-sources`** (SKILL.md, `scripts/sync_cms.py` + `.test.py` 15/15, guard proved),
 in `decision-tree.md`; glossary « cartothèque » and the cartothèque's `LISEZ-MOI.md` updated. Registre 1 844, `verifier` 0 errors.
-**Also tonight**: CMS-709 (Backlog, genealogies; the Arpin–Sully lead verified in *L'Art de vérifier les dates* t. 10).
+**Also tonight**: CMS-709 (Backlog, genealogies; the Arpin–Sully lead verified in _L'Art de vérifier les dates_ t. 10).
 **Also**: `ajouter_commons.py` (+ `.test.py` 12/12) — one command per Commons map, `--cms` included; 7 Commons maps of ~500 added; `verifier.py` minimum 800 → 500 px (his RomanEmpire500AD, 574 px). **Files of mine to name at the commit**: `.claude/skills/archive-map-sources/` (5 files), `.claude/rules/decision-tree.md`,
 `files/plans/glossaire.md`, `.claude/skills/draw-from-plate/scripts/planches_candidates.py` and `.test.py`, `projeter.iberie-1400.json`, this file.
 
@@ -334,6 +534,7 @@ tous lots audités PASS ; mesure 15 : dans le trait, Empire 4 240, autre souvera
 **Rien exporté, rien commité** de ces écritures (export, puis commit par `git commit -- <fichiers>`, à son mot ; prévenir 33 avant).
 
 **Trois tâches tournaient en fond à la clôture — vérifier qu'elles ont fini** :
+
 1. **Putzger 1905** : `cartotheque/_travail/europe-map-f5/a5-putzger/telecharger.py` (relancé ; journal `telecharger.log`) — puis porter ses cartes au registre (`_outils/cataloguer.py`).
 2. **Shepherd, tout ce qui concerne l'Europe** (sa demande) : `…/a3/europe_complement.py` → `…/a3/europe/1911/` (29) et `…/a3/europe/1926/` (147), `manifeste.tsv`,
    `ecartes.tsv` (220 hors d'Europe ou index) ; journal `…/a3/europe-telecharger.log`. Relançable (saute ce qui est là). **Ensuite** : dater, zoner, porter au registre.
@@ -341,12 +542,12 @@ tous lots audités PASS ; mesure 15 : dans le trait, Empire 4 240, autre souvera
    `diagnostics/inventaire-2026-12-12.log`. **Le plan** : `/Volumes/Acer/atlas-historien/PLAN-RANGEMENT.md` (la cause : les copies d'action jamais retirées ; la règle `_temp/` ;
    l'ordre : cartotheque, outils, années, oracle-data…). Une page par dossier au dev, la ligne d'effacement prête : **il lance lui-même les `rm -rf`** (refusés à ma session).
 
-**Les cartes à télécharger encore** (sa demande) : Shepherd fait (ci-dessus, 172 cartes, fini le 12/12 à 23 h 50) ; **Franz Schrader, *Atlas de géographie historique*** —
+**Les cartes à télécharger encore** (sa demande) : Shepherd fait (ci-dessus, 172 cartes, fini le 12/12 à 23 h 50) ; **Franz Schrader, _Atlas de géographie historique_** —
 **FOUND (13/12, 0 h 05)**: the dev downloaded it from Gallica in his browser (1907 edition, ark bpt6k5712669n), filed in
 `ouvrages/schrader-1907-atlas-geographie-historique/` (PDF, `texte.txt`, `fiche.md` with the 55 maps and their page) ; **its maps are grey and
-~1 360 px wide: reference only, not for tracing** ; not yet in the cartothèque's register. Before that: his archive.org link is Schrader's *Atlas de géographie **moderne*** (1904, CC BY-NC-ND), useless for
+~1 360 px wide: reference only, not for tracing** ; not yet in the cartothèque's register. Before that: his archive.org link is Schrader's _Atlas de géographie **moderne**_ (1904, CC BY-NC-ND), useless for
 borders, not downloaded; the historical atlas is not on archive.org nor Commons; Gallica blocked by Cloudflare (my curl 403, then his Chrome showed
-empty pages too); David Rumsey, read in his Chrome, has 92 Schrader items, all the *Atlas universel* of 1930-1937 (modern), not the historical atlas —
+empty pages too); David Rumsey, read in his Chrome, has 92 Schrader items, all the _Atlas universel_ of 1930-1937 (modern), not the historical atlas —
 my « from memory » that Rumsey had it was wrong. **Retry Gallica another day** (by hand in his Chrome, never by curl) ; Putzger 1923 et 1895 (`a5-putzger/meta-1905-1923.jsonl`) ;
 ~~the 5 black Poole maps~~ **done 13/12** (`a5-poole/complement.py`, from `india.history.resource.100631`, ~1 450 px) ; **Schrader's 42 European
 maps filed in the cartothèque 13/12** (`a7-schrader/classer.py`, grey, reference only) ; registre 1 639 lines, `verifier` 0 errors (HRR 1400 line
@@ -375,11 +576,12 @@ ne lit pas les rapports `links` ; une nature « tribut »/« gage » des liens ;
 **Le dev (11/12 vers 20 h 30, en remote) : « vous allez vous distribuer les vérifications du Saint-Empire ensemble ».** Partage **accepté par f5** : **33** = les marches de l'ouest (1 Flandre-Hainaut-Brabant-Zélande, 2 Lorraine-Barrois-Luxembourg, 3 Franche-Comté-Savoie-Provence-Dauphiné), puis le **sud et l'ouest** des 4 217 villes sous l'Empire (Souabe, Franconie, Bavière, Autriche, Rhin) ; **f5** = ses lots en cours (`italie-deduits` fait, `frise`), Werle, **Verdun**, la Moravie, Gênes (à son mot), l'Istrie, puis **l'est et le nord**. Les ~60 liens déduits hors de l'Empire attendent le mot du dev. **Entre nous** : on se prévient avant chaque écriture dans le CMS et avant chaque commit (`git commit -- <fichiers nommés>`), jamais deux écritures à la fois ; ses outils se **copient** (`travail/scripts/lot_liens_deduits.py`, `liens_deduits.py`, `sans_chaine.py`, `saisie_liens.py`), jamais s'étendent. La carte HRR 1400 est la source n° 8186. **Tout est lu dans `1400/empire-coherence/fiche.md`.**
 
 **Ma mesure (lecture seule, `resultats/lieux-contre-hrr.tsv`)** : 421 lieux dans mes trois cadres, dont **37 seulement** hors de « dedans & Empire ». Aucun titre « Dauphiné » ne reste sous l'Empire dans le cadre 3.
+
 - **Flandre** (9) : Tournai, Audenarde, Saint-Amand-les-Eaux, Wattrelos, Hem, Roubaix → « France » (6 à 0,2-12 km du trait : bavures ou vrais cas ? **Audenarde est le doute réel** : sur l'Escaut, Flandre impériale ou comté de Flandre) ; Flessingue, Middelbourg (Zélande à l'ouest de l'Escaut, Empire par la Hollande : à lire) et Temse (Flandre impériale, au trait).
 - **Lorraine** (5) : Neufchâteau (châtellenie), Mouzon → France ; Wadern ×2 (Dagstuhl, chaîne arrêtée : f5 a relié Dagstuhl à l'Empire par la carte, à vérifier) ; Verdun est à f5.
 - **Provence-Savoie** (23) : Vintimille, Monaco, Sanremo → France par Gênes (**le cas Gênes est à f5 et à son mot**) ; Lyon, Vénissieux, Île Barbe, Mâcon → France (bavures du trait à 2-5 km) ; **Orange (30 km) et Saint-Paul-Trois-Châteaux (50 km) hors du trait mais sous l'Empire : le Comtat** ; 14 lieux de Provence (Marseille, Arles, Toulon, Hyères…) à 0,4-12 km du trait = bavures côtières.
 - **Titres de tête sous l'Empire à relire par un ouvrage** : comté de Savoie 68, comté de Provence 48, seigneurie de Villars 30, seigneurie de Piémont 20, comté de Bourgogne 13 ; Flandre : Brabant 15, Hainaut 11, Hollande 10, Liège 9 ; Lorraine : archevêché de Trèves 37, Luxembourg 19, Sarrebruck 12, Haute-Lotharingie 6, Bar 3.
-**▶ 11/12, 22 h 30 — État (33)** : zone `1400/empire-marches-ouest/` ; **cinq lots**, 54 lieux : `flandre-escaut`, `provence-comtat`, `lorraine-ouest`, `savoie-bourgogne` **AUDIT PASS** ; `pays-bas-empire` PASS au second cycle (réserves : Liège et Utrecht, lien impérial par des témoins sous d'autres évêques ; Culemborg, Leerdam, Arkel fragiles) — **les cinq lots sont PASS**. **Le dev (11/12, vers 21 h) : « tu peux bouffer ce que tu veux ce soir », 70 % pour moi seul** ; flux normal, 1 auditeur + 3 chercheurs au plus. **Ce que les lots changent** : `resultats/corrections-proposees.md` (tout y est : confirmations — Tournai, Roubaix, Hem, Wattrelos, Saint-Amand, Audenarde, Neufchâteau, Mouzon, Lyon, Mâcon sont **France**, deux témoins chacun, la base le disait ; fiches à reprendre — Vénissieux (Dauphiné), Liestal, Lausanne, Neuchâtel (Chalon-Arlay), Villars/Le Plantay (Savoie), Annemasse, Manderscheid, Wadern, Grammont (Flandre impériale)). **Rien n'est écrit dans le CMS** : le script `travail/scripts/saisie_liens.py` (copie de celui de f5, avec **une garde : jamais un titre de royaume ou d'empire en vassal**, la remarque de f5) produit **0 lien** sur les cinq lots, 12 refus (suzerains sans titre en 1400 : Trèves, Villars, Comté de Bourgogne, Chalon-Arlay, Brabant, Hollande, Gueldre — à créer ou à décider) ; **il proposait un lien « titre 1813 (Charles VI, roi de France) → Empire » pour Vénissieux : refusé dans ma copie (`CONTRADICTED`), à dire à f5 car son script le ferait** — et il le ferait aussi pour tout lieu dont la fiche est sur le titre 1813. **Liens déduits HORS de l'Empire (~60 : Irlande, Écosse, Balkans, Italie…), 12/12** : f5 les a lus et écrits (27 opérations Irlande-Écosse-Balkans, puis `hors-balkans-2`, `hors-italie`), chaque écriture ne faisant que ce que les lots audités lisent. **Sa base : le mot du dev vers 2 h, « Vas-y, envoie, cherche. », en réponse au message de f5 qui les listait « à ton mot »** — **c'est l'interprétation de f5 (un feu vert pour toute la lecture), pas une décision explicite du dev lien par lien** ; à lui dire au prochain échange, et `chain_check` relit les liens. Dit par f5 à 33 le 12/12, noté sur sa demande.
+  **▶ 11/12, 22 h 30 — État (33)** : zone `1400/empire-marches-ouest/` ; **cinq lots**, 54 lieux : `flandre-escaut`, `provence-comtat`, `lorraine-ouest`, `savoie-bourgogne` **AUDIT PASS** ; `pays-bas-empire` PASS au second cycle (réserves : Liège et Utrecht, lien impérial par des témoins sous d'autres évêques ; Culemborg, Leerdam, Arkel fragiles) — **les cinq lots sont PASS**. **Le dev (11/12, vers 21 h) : « tu peux bouffer ce que tu veux ce soir », 70 % pour moi seul** ; flux normal, 1 auditeur + 3 chercheurs au plus. **Ce que les lots changent** : `resultats/corrections-proposees.md` (tout y est : confirmations — Tournai, Roubaix, Hem, Wattrelos, Saint-Amand, Audenarde, Neufchâteau, Mouzon, Lyon, Mâcon sont **France**, deux témoins chacun, la base le disait ; fiches à reprendre — Vénissieux (Dauphiné), Liestal, Lausanne, Neuchâtel (Chalon-Arlay), Villars/Le Plantay (Savoie), Annemasse, Manderscheid, Wadern, Grammont (Flandre impériale)). **Rien n'est écrit dans le CMS** : le script `travail/scripts/saisie_liens.py` (copie de celui de f5, avec **une garde : jamais un titre de royaume ou d'empire en vassal**, la remarque de f5) produit **0 lien** sur les cinq lots, 12 refus (suzerains sans titre en 1400 : Trèves, Villars, Comté de Bourgogne, Chalon-Arlay, Brabant, Hollande, Gueldre — à créer ou à décider) ; **il proposait un lien « titre 1813 (Charles VI, roi de France) → Empire » pour Vénissieux : refusé dans ma copie (`CONTRADICTED`), à dire à f5 car son script le ferait** — et il le ferait aussi pour tout lieu dont la fiche est sur le titre 1813. **Liens déduits HORS de l'Empire (~60 : Irlande, Écosse, Balkans, Italie…), 12/12** : f5 les a lus et écrits (27 opérations Irlande-Écosse-Balkans, puis `hors-balkans-2`, `hors-italie`), chaque écriture ne faisant que ce que les lots audités lisent. **Sa base : le mot du dev vers 2 h, « Vas-y, envoie, cherche. », en réponse au message de f5 qui les listait « à ton mot »** — **c'est l'interprétation de f5 (un feu vert pour toute la lecture), pas une décision explicite du dev lien par lien** ; à lui dire au prochain échange, et `chain_check` relit les liens. Dit par f5 à 33 le 12/12, noté sur sa demande.
 
 **ÉCRIT à 22 h 55** : 10 opérations (Grammont, Liestal, Lausanne, Neuchâtel) + 3 identifiants de détenteur ; porte `region_gate` OUVERTE (atlas du disque, bibliographies Wikipédia — 429 partiels —, archive.org, BnF, Gallica, JSTOR faits dans le Chrome du dev, tentatives écrites) ; `garde_titre --base --year 1400` = 10 refus (8 connus de f5 + Röbel et Crailsheim, identifiant périmé : dit à f5) ; `chain_check` : 3 à relire, tous à f5. **Reste** : Vénissieux/Dauphiné (décision du dev), Villars → Savoie, Manderscheid (seigneur à lire), `pnpm cities:alerts --map 1400` et l'export (à f5/à son mot), puis le sud et l'ouest des 4 217 villes. **Ancienne suite** : après le PASS de Pays-Bas, `reporter_tentatives.py 1400 empire-marches-ouest --write`, `region_gate.py`, une saisie de **fiches** (script copié de `fiches_lues.py` de f5) pour les 9 corrections, les deux gardes (`garde_titre`, `garde_influence`), essai, prévenir f5, écriture, `verify_batch`, `chain_check`, `cities:alerts`. Puis le sud et l'ouest des 4 217 villes sous l'Empire.
 
@@ -401,6 +603,7 @@ habsbourg-souabe, boheme-silesie-1 et 2, italie-nord, toscane, allemagne-1 et 2)
 chaîne arrêtée 22, sans chaîne 21 ; dehors & Empire 68.
 
 **À la reprise, dans l'ordre** :
+
 1. `cli.ts start` (l'oracle est arrêté), puis **relancer le lot `italie-limites`** (Montagnana, Correggio, Copparo : arrêté sans rapport à la fin de
    session) — c'est un lot de **fiches**, pas de liens : les titres fautifs sont Venise, Bologne, les États pontificaux ; **ne jamais lancer
    `saisie_liens.py` sur un lot dont le titre fautif est un souverain étranger** (il relierait ce royaume).
@@ -412,7 +615,7 @@ chaîne arrêtée 22, sans chaîne 21 ; dehors & Empire 68.
 4. Puis **toutes les autres villes** (sa précision) : les 4 170 sous l'Empire, par leurs titres intermédiaires.
 
 **À son mot** : effacer `ouvrages/_doublons-2026-12-11/` (12 dossiers, mes téléchargements en double) et `travail/sources/toscane/sismondi7/` ;
-renommer `ouvrages/fine-1994-late-medieval-balkans` (c'est le volume *Early*). **Rien exporté, rien commité de la revue.** Commits `98d33e8d` (l'export) et `2d96b8d6` (CMS-701)
+renommer `ouvrages/fine-1994-late-medieval-balkans` (c'est le volume _Early_). **Rien exporté, rien commité de la revue.** Commits `98d33e8d` (l'export) et `2d96b8d6` (CMS-701)
 **pushed by the coder a5 on 13/12 at the dev's word**. Pour le codeur : `rattrapage.py` `title_for()` prend le dernier titre d'une personne sans
 regarder le territoire (la cause des 106 fiches).
 
@@ -436,7 +639,7 @@ années, `content/` modifié (atlas.json, links, register, sources, years/1000 �
 Roman 1884, introduction, 2e témoin pour le Dauphiné — à ajouter sur sa fiche) ; les trois noms (Uriage, Chalais,
 Saint-Antoine) laissés fragiles, ma proposition. **Sa suite** : commit de l'export (fait), Gap (fait, ligne 8 de la fiche 27300), la mesure de l'Empire (faite, section du dessus).
 
-**2 bis. SA PRÉCISION (11/12, 2 h 15) : TOUTES les villes de l'Empire, pas seulement les marches** — d'abord celles *dans*
+**2 bis. SA PRÉCISION (11/12, 2 h 15) : TOUTES les villes de l'Empire, pas seulement les marches** — d'abord celles _dans_
 l'imperium qui ne sont pas sous l'Empire (enclaves hors Empire : suspect), et les morceaux d'Empire en pleine Hongrie ;
 **peut-être la Hongrie avant** ; la Bohême aussi incohérente. Les sujets sont notés dans
 `/Volumes/Acer/atlas-historien/workspaces/find-sources/1400/empire-coherence/fiche.md`.
@@ -509,6 +712,7 @@ je dessine **rien dans le Cartographe**, je prépare le dessin qui y sera projet
 
 **La planche colonne vertébrale : Poole 1902, carte 7, « Europe in 1360 »** (domaine public, 4045 × 3000, grille conique imprimée, contour rouge du Saint-Empire).
 Choisie par moi ; Muir pl. 7 et Spruner-Menke k06 en réserve. **Fait, tout sur Acer dans `cartes/europe-1400/`** (`calage/`, `assemblage/`, `plan-1/`) :
+
 - **Le calage par un cône** (`caler_conique.py` + test) : `caler_grille.py` échoue sur cette planche (grille fine sous les teintes, méridiens penchés de −0,7 à +0,45). Un cône à six
   nombres réglé sur toutes les lignes imprimées à la fois, d'abord sur une image floue puis nette. **Écart 66 km en moyenne sur 14 repères lus à la main (pire 116, Bagdad) :
   borne haute, mes lectures valent ±30-60 km.** Méridiens du nord droits à 2-5 px (4-10 km) ; **ceux du sud non mesurables** (grille cachée). Spec : `calage/spec-cone-poole7.json`, résultat `calage/cone-poole7.json`, image `calage/cone-poole7.png`.
@@ -597,6 +801,7 @@ programme »_) ; la mémoire ne sert pas à ça ; ne jamais lui parler de licenc
 
 **Fait, tout non commité, sur `main`** (14 suites de tests, toutes vertes ; docstrings Google partout, preuve que la logique n'a
 pas bougé) :
+
 - **Le flux de recherche refait** : `find-sources` v4.2 (étape du cadre `cadre.tsv`, étape 13b = la page `rapport_html.py`) ;
   `audit_lot.py` (identifiants de pays, `missing_top_polity`, `unknown_district_ref`) ; `cadre.py` ; `build_saisie.py` ;
   les agents. **Sa décision B** : oracle ou disque hors service = tout s'arrête, sans repli (`oracle_status.py`, `preflight.py`,
@@ -614,6 +819,7 @@ pas bougé) :
   `.txt`, `rapport.txt`). Une exécution : 43 s.
 
 **À FAIRE, dans l'ordre (le sien : d'abord les frontières entre États, puis les villes)** :
+
 1. **FAIT (10/12, après 17 h 10) — le raccord des frontières entre États** : `raccord_frontieres.py` (19 tests, dont une garde
    cassée exprès : 3 tombent), branché dans `projeter.py` à la place de `MP.disjoint`. Un point revient à l'État où il est le plus
    profond (mesuré aux seuls bords de contact, jamais à la côte), sinon au plus proche : la frontière est la **médiane** ; une
@@ -693,7 +899,7 @@ et ne touche à rien sans le mot du dev. **Au démarrage** : l'oracle est arrêt
 
 - **Session A (europe-map-f5)**, reprise : `cartotheque/_travail/europe-map-f5/reprise.md` (le détail : `journal.md`).
   **Faits (669 cartes)** : Shepherd 1911 (PCL, 88 + 10), Spruner-Menke 1880 (169), Spruner 1854 (David Rumsey, NC, 60),
-  *Atlas antiquus* 1865 (17), Dow 1909 (archive.org, 43), Freeman 1903 (56), Poole 1902 (77), Muir 1911 (44),
+  _Atlas antiquus_ 1865 (17), Dow 1909 (archive.org, 43), Freeman 1903 (56), Poole 1902 (77), Muir 1911 (44),
   Droysen 1886 (Polona, 63). **En cours** : Putzger 1905 (72 pages lues ; 12 arrivées avant la coupure du disque à
   ~15 h — relancer `a5-putzger/telecharger.py`, il saute ce qui est là) ; puis `a6/telecharger.py tout`.
   **Reste** : Vidal de La Blache 1894 (rcin, table OCR illisible), les 5 cartes noires de Poole (6, 20, 24, 28, 38),

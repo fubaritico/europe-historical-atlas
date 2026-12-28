@@ -10,12 +10,13 @@ Dessinée pour ce moment précis : <…>
 - [ ] 4. Une carte par grande région <la liste, ou « rien trouvé »>
 - [ ] 5. Assemblée en une fois
 - [ ] 6. Formes contrôlées sur la seconde carte générale : <n> écarts, <n> vraies fautes corrigées
-- [ ] 7. Installée, `sources.txt` à jour
-- [ ] 8. Montrée au dev, avec ce qui est faible — **arrêt**
+- [ ] 7. Allégée (`alleger.py`) : <n> points -> <n>, « clean », carte d'avant gardée
+- [ ] 8. Installée, `sources.txt` à jour, export et texture faits, vue dans son atlas
+- [ ] 9. Montrée au dev, avec ce qui est faible — **arrêt**
 
 ## Passe 2 — ses litiges, un bloc par litige
 
 - [ ] <le litige, résumé> — ce que disent les sources : <…>
   - [ ] une carte détaillée de la région : <…>
   - [ ] la région entière remplacée
-  - [ ] formes contrôlées, installée, montrée
+  - [ ] formes contrôlées, allégée, installée, texture faite, montrée

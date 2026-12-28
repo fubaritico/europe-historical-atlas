@@ -1,5 +1,148 @@
 <!-- moved from next.md on 2026-12-18 (end-session, coder) — the resume point of 17/12 at 23 h 10, verbatim -->
 
+
+
+## Le point de reprise du 27/12, remplacé le 28/12
+
+**▶ LE POINT DE REPRISE, 27/12 à 22 h 40 : LA CARTE DE L'AN 200**, première version dans `years/200`, au Cartographe seulement (ni dans `years/index.json`, ni dans l'atlas, ignorée par git ; copie : `workspaces/draw-from-plate/200/carte-de-200-2026-12-27/installee-2026-12-27`).
+
+- **D'abord, sa remarque : les peuples ne doivent pas être des patates.** Des formes harmonieuses, même dans le flou. Aujourd'hui, chacun est un rond ondulé autour de son nom (`scripts/pose.py`, liste `PE`, fonction `onde`). Ma piste, à lui dire avant : suivre les fleuves, les côtes et les montagnes, et faire se toucher les voisins.
+- **Son idée, « on va voir ça après »** : un style de peuple en plus, aux bandes transparentes plus larges (les styles : `packages/core/src/data/tribes.ts`). En parler avant de coder.
+- **Il n'a pas encore ouvert la carte dans le Cartographe** ; moi non plus, il demande sa connexion.
+- **À quoi elle sert** : le modèle de la première façon de dessiner (`map-rules.md`, « Two ways of working ») : des provinces dans l'Empire, des peuples au-dehors. Ensuite, la comparer avec ses cartes de 476 et de 500, où des peuples deviennent des royaumes.
+- **Attendu de l'historien** : quels peuples sont attestés en 200, et où (demandé le 27/12 au soir). Il a aussi les titres de deux livres, Laederich et Rovan ; le dev lui en parle, les fichiers ne sont pas trouvés.
+- **Reste** : contrôler contre McEvedy 230 (`formes.py`), les villes, les fiches du CMS. Les faiblesses : `years/200/sources.txt`.
+- **La refaire** : `outils/py scripts/assembler.py <sortie>` (27 s), puis `temoins.py`, `rendu.py`, `check_shapes.py`, `alleger.py` ; `cmp` avec `years/200` avant de copier. `recaler.py` cale une carte sur les vraies côtes : à réutiliser pour toute carte générale.
+
+## Mis de côté le 27/12 — la collecte des cartes (CARTO-800)
+
+- **Le prochain geste (son mot, 26/12 au soir) : continuer à collecter les cartes** (§ 0, CARTO-800). Les trous, par le registre : le Levant de 400 à 900 (1 à 4 cartes par siècle), l'est de l'Empire de 300 à 700 (0 à 3), la Hongrie et la Pologne de 400 à 700, la Scandinavie et la Russie avant 700, la France de 700 à 900.
+  Compter : `TMP/chasse-cartes-800/couv.py`. Les catégories de Commons jamais lues (Scandinavie, Hongrie, Pologne, Levant, croisades, Wisigoths…) sont nommées à la fin de `TMP/chasse-cartes-800/b.log`. Le dessin de 1200 (§ 0 bis) vient après.
+
+### Ancien § 0. Finir la collecte (CARTO-800), puis la liste des peuples
+
+- **La collecte a repris le 26/12 à 23 h 17** (son mot en cours de route : ne pas oublier ses liens ni Google Images). Rangées par Google Images : l'Atlas national de Hongrie et l'institut de Budapest (38 cartes), le dictionnaire
+  historique de Bavière (788 à 1789), Koledarov (Bulgarie, 681 à 1400), l'Atlas national d'Espagne (CC BY 4.0), l'atlas de Wallonie (Francs et principautés, jusqu'en 1456), Dvornik, le Compas russe, les Baltes.
+  Commons : lots 7 et 8, une image puis de longues pauses ; journaux `TMP/chasse-cartes-800/ranger7.log` et `ranger8.log` ; les relancer reprend où ils en étaient (`ranger.py choix7b.tsv`, puis `choix8.tsv`).
+- **La méthode** : chercher dans Google Images par Chrome, dans la langue du pays ; `web/images.py` lit les images d'une page et son robots.txt ; `web/prendre.py` télécharge ; `web/planche.py` fait la planche à regarder ; `ranger_web.py` range.
+- **Le 27/12 : la collecte est rangée et relue**, lots 7 et 8 de Commons compris (3 398 cartes au registre). La date se lit sur la carte, jamais dans le nom du fichier. **Attend son mot** : entrer les cartes dans le CMS, qui n'en a que 38 depuis qu'il a vidé la base ; les 21 licences « inconnue » de mes lignes arrêtent `sync_cms.py`.
+- **Écartés** : cartesfrance.fr (refuse les robots), noviomagus.info (théorie rejetée), Euratlas, tacitus.nu sauf l'Autriche (175 pixels). **Reste** : les Edmaps, peu utiles avant 1200 ; le CMS (`sync_cms.py`).
+
+- **Rangées** : 326 cartes relues et contrôlées (291 de Commons, 35 planches de Sieglin, Smith, Kiepert, Butler, Murray). De 800 à 1200, plus de trou sauf le
+  Levant en 800 ; les trous d'avant 800 sont visés par le lot 5.
+- **Le lot 5 est relu et rangé** (26/12) : 48 cartes gardées, trois retirées, trois redatées.
+- **Ensuite** : `_outils/cataloguer.py` puis `verifier.py` ; une ligne par région sans carte ; le compte rendu siècle par siècle ; les sources dans le CMS
+  (`sync_cms.py`, prévenir l'historien avant) ; vider `TMP/chasse-cartes-800` seulement après. 163 erreurs du contrôle ne sont pas à moi : `cartotheque/1400/`.
+- **Commons freine** : une quinzaine de cartes, puis dix minutes de pause. Une carte à la fois. Le disque se débranche quand le dev bouge l'ordinateur : attendre et reprendre, sans lui en parler.
+
+## Mis de côté le 26/12 au soir
+
+### 3. Ce qu'il doit trancher
+
+- **1300, les 19 entités à trancher** (d'avant le vidage de la base, à reprendre) : la page `1300-a-relier.html`, avec le tri et les cartes d'avant, dans
+  `workspaces/draw-from-plate/1300/relier-au-cms-2026-12-24/`. La méthode : le script propose (`similarTerritories`), je relis une par une, jamais
+  un lien écrit sur le nom seul. Les fiches en double du CMS sont chez l'historien.
+
+**Trois faits de structure à ne pas re-découvrir** : _flat config n'a aucune cascade_, donc la config d'un
+paquet **réimporte** la racine et ESLint résout **une** config depuis le **répertoire courant** — d'où un
+`lint` par paquet · `core` tourne sous **`node`** parce que jsdom lui prêterait un `document` que la
+production n'a jamais · la **couverture est fusionnée** par `scripts/merge-coverage.mjs`, parce que chaque
+paquet écrit `SF:src/…` et que Sonar résout depuis la racine (sinon **0 % sans erreur**).
+
+## Mis de côté le 26/12 à 2 h — l'ancien point de reprise du codeur (0 h 40)
+
+**▶ LE CODEUR, 26/12 À 0 H 40 — 1400 SE REFAIT PAYS PAR PAYS, D'APRÈS LES CARTES.** Pologne, Hongrie, Bohême-Moravie, Angleterre : faites. **Les règles :
+`files/plans/cartographer/map-rules.md`**, à lire avant tout geste et à compléter le jour où il en donne une ; il en veut une skill ensuite.
+
+- **Le premier geste : l'Empire ottoman de 1400, ses provinces et ses vassaux**, en `#2f7952`, **les provinces plus foncées que les vassaux**. Rien n'est dessiné. Les
+  cartes lues, la liste proposée et ce qui n'a pas de source : `workspaces/draw-from-plate/1400/ottomans/suivi.md` (Acer). Ses cartes : `cartotheque/1400/ottoman-turkey`.
+- **Avant chaque pays, ouvrir la skill `/cartographer-draw-year-from-maps`**, « Where to find maps » (Google Images, ses sites). À faire pour les Ottomans.
+- **Ensuite** : le pays qu'il dira. Ses liens se prennent tout de suite.
+- **Peu de villes** : le chef-lieu de chaque division, une deuxième si elle comptait ; **regarder l'image avec ses villes avant d'écrire**.
+- **La chaîne qui marche** (scripts, à reprendre) : `workspaces/draw-from-plate/1400/boheme-moravie-2026-12-25` (carte ancienne : `regions.py`, `geo.py`, `fusion.py`,
+  `carte.py`, `souder.py`) et `angleterre-2026-12-26` (tracés vectoriels). Les chemins des scripts pointent vers `TMP/`. Avant d'installer : `cmp` avec la copie d'avant,
+  il a souvent la carte ouverte ; puis l'export (`pnpm export:content`) et `pnpm cities:alerts --map 1400`.
+- **`couleurs.txt`** se refait par `txt.py` (`workspaces/cartographer-draw/couleurs/camaieu-2026-12-25/`), **après** l'installation. `teintes.py` ne se relance plus tel
+  quel : il part de la carte du 25/12 et ignore les couleurs données depuis.
+- **La base** : les cartes, et rien d'autre. **Plus aucune trace de livres, sur son ordre.** Les 392 villes de Hongrie sont à la corbeille, récupérables. Copie d'avant :
+  `base-avant-boheme-et-tri-hongrie-2026-12-25.db`, à la racine d'`atlas-historien`, à côté des trois autres.
+- **À savoir sur ces dessins** : les cercles de Bohême viennent d'une carte du 18e siècle, jugée valable par Kalousek ; Hradiště sous Olomouc, de mémoire ; la marche de
+  Galles relevée sur la petite carte de Poole ; Berwick tombée dans Durham ; la limite nord de Severin posée à la main ; les suzerains de Silésie, les dates de la Bosnie et
+  Eu sous la France, de mémoire ; deux images de `cartotheque/1400/hongrie` (862516204…, 911390914…) faites par une IA, ne pas s'en servir.
+- **Les autres pays de 1400, et les cartes de 1300 et 1500, portent des numéros CMS qui n'existent plus** : les relier à neuf, pays par pays.
+- **Ses liens de plans de villes** (26/12) : téléchargés dans `TMP/liens-villes` (Tolède, Florence, Prague en aperçu, Constantinople, un Paris de 1575) : à ranger, sans
+  scène 3D. Pour lui : sa page Google (compte privé), le lien Reddit (bloqué), Alamy (l'accueil seulement), l'intérieur florentin en grand (en vente),
+  et huit plans de Paris dont les liens sont morts.
+- **Rien n'est commité** : 1300, 1400, tout `content/`, `couleurs.txt`, `map-rules.md`. `962c72eb` est commité, pas poussé.
+- **Avec lui** : très court, une chose à la fois, pas de proposition ; ma bêtise, je la répare sans lui demander de décider ; faire tout l'ordre ; un message pendant une
+  commande ne l'annule pas.
+
+## Remplacé le 25/12 au soir — le point de reprise de 21 h 36
+
+**▶ LE CODEUR, 25/12 À 21 H 36 — LES CARTES D'ABORD, LES VILLES NE SERVENT PAS À TRACER** (sa conclusion du soir). Il a vu les vassaux de la Pologne dans son Cartographe.
+
+- **La Pologne de 1400 est dessinée**, pas commitée : Grande-Pologne, Łęczyca, Sieradz, Wieluń, Cracovie, Sandomierz, Russie, Chełm, Cujavie, Bydgoszcz, Gniewkowo, Sanok, Stryj ;
+  Drohiczyn sous la Mazovie, Dobrzyń sous l'Ordre. Le royaume n'a plus de contour à lui, comme la Hongrie de 1500. Les scripts, les cartes et la 1400 d'avant :
+  `workspaces/draw-from-plate/1400/vassaux-pologne-2026-12-25/` sur Acer.
+- **Créés vides, sans carte trouvée** : Lwów, Halicz, Tourov-Pinsk (la carte le met en Lituanie), l'archevêché de Gniezno, l'évêché de Cracovie ; Żydaczów manque à Stryj.
+- **Sa méthode** : prendre ce qui est saisi avec les livres, créer les territoires vides dans le Cartographe, chercher les cartes, dessiner tout ce que la carte montre, créer ce qui
+  manque. Un pays à la fois. **Un système, pour lui, c'est un programme sans intervention humaine**, jamais une fenêtre avec des cases.
+- **Un tracé ne corrige jamais la base** : ne plus jamais écrire dans la base ce que dit un tracé.
+- **L'état de la base** : 16 491 lieux, dont 10 239 sans aucune date ; 1400 a 5 561 villes ; 2 354 sources (1 990 cartes) ; la corbeille est vide. Sur 1400, en Pologne, les villes
+  sont en jaune : elles disent « royaume de Pologne », pas la terre. **Ne pas s'en occuper sans son ordre.**
+- **La seule copie d'avant** : `/Volumes/Acer/atlas-historien/base-de-donnees-des-gros-fils-de-pute-qui-ont-fait-n-importe-quoi-pendant-des-mois.db`. Il a vidé lui-même
+  `packages/cms/.backups` : l'ancien rattachement des villes de 1100 à 1300 est perdu. Ne plus lui en parler.
+- **Exporté le 25/12 au soir, pas commité** : toutes les années de `content/`, sans `atlas.json`. `committedContent.test.ts` est rouge tant que c'est là. À publier seulement sur son mot.
+- **Une idée à lui, laissée de côté** : reprendre les villes que montrent les cartes reconnues. Le tri du soir a effacé Halicz, Belz, Wiślica et Drohiczyn, qui y sont.
+- **« L'Art de vérifier les dates »** : son verdict est « nul à chier » ; jamais une preuve.
+- **`962c72eb` (CMS-803, CMS-804) est commité, pas poussé.** `packages/cartographer/src/ui/icons/checked.svg`, à lui, n'est plus sur le disque : je ne l'ai pas effacé.
+- **Avec lui** : très court, pas de tableau, pas de proposition, une chose à la fois ; quand il demande où est un fichier, donner les dossiers à cliquer dans le Finder.
+
+## Mis de côté le 25/12
+
+**▶ LE CODEUR, 25/12 À 16 H — ON REPREND PAR LA POLOGNE DE 1400, ET ELLE SEULE.** Un pays à la fois, pour 1400.
+**Lui et moi, sans l'historien** (son ordre du 25/12, 16 h) : pour ce chantier, **c'est moi qui saisis et qui rectifie**, dans le CMS et sur la carte. Il suit au téléphone :
+messages courts, une question à la fois. Le but : voir ce qu'on obtient pour un pays comme la Pologne.
+
+- **Fait** : dans le CMS, la fiche d'un territoire lit Wikidata et a un « CMS name » (CMS-803, CMS-804, `962c72eb`, **commité, pas poussé**).
+- **Les deux Polognes, enregistrées par lui** : la **942**, « Royaume de Pologne 1138-1320 » (Q616915) ; la **1599**, « Royaume de Pologne 1386-1569 » (Q1649871),
+  celle de la carte de 1400. La 235, « Grande-Pologne avec la Cujavie… », est à la corbeille, par lui : la carte de 1200 et 39 villes de 1200 la nomment encore.
+- **Le défaut mesuré** : la saisie de 1400 a rangé sous la 942 (finie en 1320) 34 villes et 22 territoires, plus son élément « souveraine ». **Le premier geste** :
+  les passer sous la 1599, moi-même, par `cms:batch` (essai, puis écrire). La carte de 1300 est reliée à la 1599 au lieu de la 942 : ce n'est pas 1400, elle attend.
+- **Ensuite, les divisions de la Pologne à dessiner** (la carte n'en a aucune). Les 22 territoires de la base, à trier avant : Mazovie (duché 765, terre 2294, Varsovie),
+  Gniewkowo, Cracovie (duché 2272, terre 2293, évêché), Sandomierz (terre 2298, palatinat 2285), Sieradz, Łęczyca, Wieluń, Grande-Pologne (terre 2295, duché 100),
+  Gniezno, Bydgoszcz, Sanok, Lwów, Halicz, Russie, Moldavie, Tourov-Pinsk. Belz et la Podolie sont sur la carte, sans suzerain ni fiche. Les cartes : `cartotheque/1400/hongrie-pologne/` et `pologne/`.
+- **La source de dégrossissage** : le Wikipédia **anglais** (son choix), https://en.wikipedia.org/wiki/List_of_Polish_monarchs. En 1200 : Mieszko III, duc de toute
+  la Pologne ; en 1300 : Venceslas II, roi. Un livre tranche. La « Sorte » d'une fiche n'a pas de date : `known-issues/cms.md`.
+- **Avant de cocher « Suzerain » côté carte** dans la synchronisation : le lien lu dans un livre part à la corbeille.
+- **Mesuré sur 1400, pour plus tard** : 79 entités sans suzerain à revoir (14 où la base en donne un, 49 sans fiche, 16 sans réponse) ; Castille et Aragon ont des
+  fiches qui ne sont pas celles de la carte (808 et 6 ; 28 et 2163), **à vérifier par les dates de Wikidata avant tout conseil** ; 78 noms portés par plusieurs fiches.
+- **La saisie de 1400 reste visible, non commitée** : `content/years/1400.json`, `register`, `sources`, `elements`. `committedContent.test.ts` est rouge tant qu'ils sont là : pour
+  commiter, les remettre à HEAD le temps du commit, puis les rendre (fait le 25/12). **Jamais l'export entier** (1100 à 1300 perdraient leurs chaînes).
+- **Avec lui** (25/12) : pas de tableaux ni de longs textes ; jamais « tu as raison » ; répondre à ce qu'il constate, sans proposer autre chose ; pas de tests avant
+  qu'il dise que c'est fini ; un conseil sur un territoire se fonde sur le numéro et les dates, jamais sur le nom.
+
+- **Les tokens** (25/12, 0 h 40) : 93 % de la dépense des trois dernières heures vient des chasses, 5 500 appels `claude -p`, presque tous en Opus
+  (`chasse_zone.py`) ; 7 % des quatre sessions. **Sa décision** : le seul historien restant, europe-map-ad, fait les zones une par une, plus lentement (Balkans interrompus).
+- Florence, Sienne et Lucques ont la même couleur en 1500, parce que 1200 la leur donne.
+
+**▶ LE CODEUR, 25/12 APRÈS-MIDI — D'ABORD : 1400 DANS LE CARTOGRAPHE.** L'historien a fini la saisie de 1400 (`workspaces/find-sources/1400/saisie-2026-12-25.md`). Le dev
+veut la voir dans 1400, sans changer le code du Cartographe, et corriger les écarts par « Synchroniser avec le CMS… ». **Fait** : `content/years/1400.json`, `register`, `sources`,
+`elements` réécrits depuis la base (`export:print`, puis `splitContent`, ces quatre fichiers seulement), **non commités** ; la base sauvegardée (`packages/cms/.backups/cms-20261225-avant-regard-1400.db`).
+Mesuré : 4 492 villes, 2 138 d'accord, 867 en jaune, 1 487 en rouge (`cities:alerts --map 1400`). **Avant un commit** : `committedContent.test.ts` est rouge, les
+territoires d'`atlas.json` sont ceux d'avant. **Jamais l'export entier** (1100 à 1300 perdraient leurs chaînes). Il n'a pas encore dit ce qu'il voit. **Lui répondre en quelques phrases.** Ensuite, trois chantiers :
+
+### 5. Les autres chantiers du codeur, en attente
+
+- **REPO-788** : reporter dans `saisie_periodes.py`, avec leurs tests, les corrections de l'historien (la version la plus complète :
+  `workspaces/find-sources/1400/t-iles-britanniques/resultats/correction/saisie_zone.py`). Pas pendant une chasse. Chercher aussi
+  pourquoi `chasse_zone.py` est mort sans message le 23/12 à 10 h 28 et 11 h 02. Commités, pas relus.
+- **REPO-786**, le contrôle des skills : le tableau le dit « Fait » ; les étapes 4 et 5 du plan (`files/plans/skills-quality/system.md`) ne le sont pas.
+- **Wikidata** : les lectures n'ont ni pause ni nouvel essai ; le remède attend sa réponse.
+- **Dependabot** : 91 alertes, PR #35 (pillow 13), avec `/repo-version-manager`.
+- **À régler** : EHA-765 et CARTO-769 « En cours » alors que leurs PR sont fusionnées ; l'arbre `coder-2` à retirer ; les cartes qu'il a déposées dans
+  `cartotheque/1400/` (italie, hongrie, HRE, pologne, danemeark) à ranger avec lui.
+
 ## Mis de côté le 24/12 — verbatim de next.md
 
 **▶ Paris 1200, passe 11** (`files/resources/illustration-3d/`, hors git) : sa méthode d'une ville est dans la skill
@@ -1828,3 +1971,40 @@ rôle de l'historien** (« commence une session en tant qu'historien ») : _"I w
 recover the data — I don't know yet"_. **Je ne sais pas ce qui est faux ni comment il l'a vu : l'historien
 (europe-map-f5) l'expliquera à la reprise** — lui demander d'abord, ne rien supposer, ne rien corriger avant. Lire
 aussi `next-historian.md`. Ce qui suit est l'état du code au moment de l'arrêt.
+
+## Remplacé le 26/12 à 3 h 41 — le point de reprise de 2 h 15
+
+**▶ LE CODEUR, 26/12 À 2 H 15 — 1400 SE REFAIT PAYS PAR PAYS, D'APRÈS LES CARTES.** Faits : Pologne, Hongrie, Bohême-Moravie, Angleterre, Empire ottoman, France, Ibérie.
+**Les règles : `files/plans/cartographer/map-rules.md`**, à lire avant tout geste et à compléter le jour où il en donne une ; il en veut une skill ensuite.
+
+- **Le premier geste : l'Ibérie, avec les cartes qu'il vient de déposer** (26/12, 1 h 57 à 2 h 06), dans `cartotheque/{1100,1200,1300,1400,1500}/iberie`. La plus utile :
+  `1200/iberie/Orders_of_knighthood_Iberia.svg`, les terres des ordres militaires (Santiago, Calatrava, Alcántara, Avis, Montesa…), qui manquent. Aussi : la péninsule en 1065,
+  1144, 1148, 1195, 1230, 1240 et 1450 ; deux cartes du Portugal (repeuplement, expansion). **À ne pas utiliser, faites par une IA** : « Portugal in 1450 »
+  (`1400/iberie/906404223…`) et « Crown of Castile and neighbors » (`1400/iberie/756342352…`). Le reste de sa liste n'est pas lu.
+- **Il doit donner** : les couleurs de la Castille, de l'Aragon, du Portugal, de la Navarre et de Grenade (Aragon et Navarre : deux bruns trop proches) ; puis le pays suivant.
+- **Points faibles à reprendre** : les provinces de Castille viennent d'une carte de 1590 ; le comté d'Albret va jusqu'à la mer (faux, Longnon) ; les limites des sandjaks des
+  Balkans et des 12 morceaux du domaine royal sont posées à la main ; Navarre et Grenade sans divisions ; la principauté d'Orange n'a pas de fiche.
+- **Les frontières que tout le monde a** (26/12, 2 h 15, sa colère sur le Dauphiné resté dans l'Empire) : passer `planches/frontieres.py` après chaque pays, et y ajouter ses
+  villes de bord. 161 sur 161 justes ce soir.
+- **Avant chaque pays** : la skill `/cartographer-draw-year-from-maps`, « Where to find maps » ; ses liens se prennent tout de suite ; regarder si une image vient d'une IA
+  (étoile de Gemini, noms absurdes). **Lisible, pas de pattes de mouche** ; peu de villes ; regarder l'image avant d'écrire.
+- **La chaîne qui marche** : un dossier par pays dans `workspaces/draw-from-plate/1400/` (`ottomans`, `france-2026-12-26`, `iberie-2026-12-26`), chacun avec son `suivi.md`, ses
+  scripts et la carte d'avant : `geo.py` (découpe), `lot1` (fiches), `carte.py` (carte, couleurs, `lot2` des villes), `souder.py`, `etat.py` (image). Leurs chemins pointent vers
+  `TMP/`. Avant d'installer : `cmp` avec la carte d'avant ; puis `pnpm export:content`, `pnpm cities:alerts --map 1400`, et `txt.py` pour `couleurs.txt`.
+- **La base** : les cartes, et rien d'autre. Copies d'avant à la racine d'`atlas-historien`, la dernière : `base-avant-ottomans-france-iberie-2026-12-26.db`.
+- **Gallica** : jamais un script, elle bannit son adresse. Son atlas ottoman de 1907 (`bpt6k3213912k`) reste à télécharger dans Chrome, il doit accepter les conditions.
+- **Les cartes à prendre encore** : Edmaps, 342 images en ligne (liste `cartotheque/_travail/europe-map-d2/edmaps/liens.tsv`, un site à la fois, lentement) ; Emerson Kent,
+  « 1451-1566 Ottoman Conquest ». Ses cartes déposées à la main n'ont pas de fiche ; les 702 de Mayence ne sont pas dans le CMS.
+- **Les autres pays de 1400, et les cartes de 1300 et 1500, portent des numéros CMS qui n'existent plus** : les relier à neuf, pays par pays.
+- **Ses liens de plans de villes** : dans `TMP/liens-villes`, à ranger, sans scène 3D (`archive/next-history.md`).
+- **Rien n'est commité** : 1300, 1400, tout `content/`, `couleurs.txt`, `map-rules.md`. `962c72eb` est commité, pas poussé.
+- **Avec lui** : très court, vite, une chose à la fois ; ma bêtise, je la répare sans lui demander de décider ; un message pendant une commande ne l'annule pas.
+
+## Mis de côté le 27/12 (1400, fini)
+
+- **CMS-805 est finie (son mot, 26/12)** : 1 265 villes en 1400, toutes datées (**sa règle : au moins une ville par territoire**). Tout est dans `workspaces/draw-from-plate/1400/villes-de-1400-a-regarder.md` (Acer), ses parties « À regarder » comprises.
+- **Les 36 territoires de 1400 effacés le 25/12 (Naples, Venise, Byzance…) ont de nouveau leur fiche**, reliée à la carte ; la carte d'avant : `1400/etats-effaces-2026-12-26/carte-d-avant`. La texture est refaite. Le Cartographe ouvert avant 19 h 40 doit être rechargé.
+- **La collecte des cartes, son ordre du 26/12 au soir, est faite** : § 0.
+- L'Italie de l'Empire (Milan, Gênes, Florence, Mantoue…) a ses fiches et sa ville.
+- **Les tracés allégés** : scripts et cartes d'avant dans `mer-simplifiee-2026-12-26` ; les suzerains et le reste de l'Empire, `suivi.md` d'`empire-2026-12-26`.
+- **La page du Met** (chronologie scandinave) refuse les scripts : ne pas contourner.
