@@ -41,6 +41,8 @@
 - **Colour areas begin in the 3rd and 4th centuries**, with the peoples whose border is Rome's; then the status rises: a people, a tribe, a country.
 - **In 500 the two ways live on one map** (the dev, 2026-12-28): kingdoms with their borders, and peoples. A great tribe has its colour; a small one is its name
   alone, on a transparent ground. To be judged on the map of 500, then carried back to 200.
+- **From 800 the territorial subdivisions are drawn** (the dev, 2026-12-28): the Frankish empire's at least, since Charlemagne sets feudalism up; Muslim Spain,
+  Italy, the Byzantine Empire and the Abbasid caliphate are to be looked at, then the other countries. 800 is a hybrid: divided States in the middle, vassal peoples at the edge, free tribes beyond.
 - **In 200 the tribes beyond the Danube and the Rhine have no colour** (the dev, 2026-12-28, the map validated so): their name alone.
 - **A people is written under a name it had by then** (the dev, 2026-12-28, on the Baltic tribes of 500): one name for the whole, « Peuples baltes », and the
   peoples come out of it century after century, as the texts name them.
@@ -76,6 +78,7 @@
 - The map is pinned on its own towns, so that each town falls on the right side of its border.
 - **A border that was a river follows the river itself** (the dev, 2026-12-28, on the Danube and the Rhine of 200): the atlas's own river line, never a line drawn
   beside it. Coder's extension: a border on a mountain follows its crest, read on the relief; the Roman limes follows its forts.
+  **Said again for the counties of 800** (the dev, 2026-12-28): a border that runs along a river runs on it, never beside it, at every level, counties included.
   The tool: `workspaces/draw-from-plate/200/limites-de-200-2026-12-28/` (`tracer.py`, one line a border in `trace.txt`).
 
 ## The colours

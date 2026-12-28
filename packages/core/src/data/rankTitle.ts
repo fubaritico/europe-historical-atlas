@@ -23,10 +23,10 @@ import type { Locale } from '../i18n/locale'
 
 /**
  * The maps whose banners write these titles — **those whose every title was read, one by one, in both languages** (the
- * dev, 2026-12-28: 200 and 500 only). On another map a rank may be a stand-in — the Papal States are a « kingdom » in 1400,
+ * dev, 2026-12-28: 200 and 500, then 800). On another map a rank may be a stand-in — the Papal States are a « kingdom » in 1400,
  * and are the pope's — so a year enters this list once its titles are read, never before.
  */
-const TITLED_YEARS: ReadonlySet<number> = new Set([200, 500])
+const TITLED_YEARS: ReadonlySet<number> = new Set([200, 500, 800])
 
 /**
  * Whether a year's banners write the titles.

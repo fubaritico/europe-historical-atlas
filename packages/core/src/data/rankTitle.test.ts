@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { rankTitle, writesRankTitles } from './rankTitle'
 
 describe('writesRankTitles', () => {
-  it('writes titles on the maps read name by name, 200 and 500, and on no other', () => {
-    expect([200, 500].every(writesRankTitles)).toBe(true)
+  it('writes titles on the maps read name by name, 200, 500 and 800, and on no other', () => {
+    expect([200, 500, 800].every(writesRankTitles)).toBe(true)
     expect([1000, 1100, 1200, 1300, 1400, 1500].some(writesRankTitles)).toBe(false)
   })
 })
@@ -56,6 +56,23 @@ describe('rankTitle', () => {
       expect(rankTitle('Vasconia', 'tribe', 'en')).toBe('Tribe of')
     })
 
+    it.each([
+      ['Pictes', 'kingdom', 'Royaume des'],
+      ['Asturies', 'province', 'Province des'],
+      ['Khorassan', 'province', 'Province du'],
+      ['Pentapole', 'province', 'Province de la'],
+      ['Yémen', 'province', 'Province du'],
+      ['Yamama', 'province', 'Province de'],
+    ])('reads the names of 800: « %s », a %s, takes « %s »', (name, rank, title) => {
+      expect(rankTitle(name, rank, 'fr')).toBe(title)
+    })
+
+    it('tells in English a people named by its land from a land', () => {
+      expect(rankTitle('Slavs of Bosnia', 'people', 'en')).toBe('People of the')
+      expect(rankTitle('Picts', 'kingdom', 'en')).toBe('Kingdom of the')
+      expect(rankTitle('Vestfold', 'tribe', 'en')).toBeNull()
+    })
+
     it('elides before the mute h of a Greek name, not before the Arabic one', () => {
       expect(rankTitle('Hyrcanie', 'kingdom', 'fr')).toBe('Royaume d’')
       expect(rankTitle('Himyar', 'kingdom', 'fr')).toBe('Royaume de')
@@ -79,6 +96,11 @@ describe('rankTitle', () => {
       // A kingdom by its rank on the maps of 1400 and 1500.
       ['États pontificaux', 'kingdom', 'fr'],
       ['Papal States', 'kingdom', 'en'],
+      ['thème de Sicile', 'province', 'fr'],
+      ['Theme of Sicily', 'province', 'en'],
+      ['exarchat de Ravenne', 'province', 'fr'],
+      ['Aegean Islands', 'province', 'en'],
+      ['Sclavinies de Macédoine', 'tribe', 'fr'],
     ] as const)('adds nothing to « %s », which says what it is', (name, rank, language) => {
       expect(rankTitle(name, rank, language)).toBeNull()
     })

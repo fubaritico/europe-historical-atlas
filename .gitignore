@@ -61,6 +61,7 @@ files/spikes/*/out/
 # its year to the index.
 !**/public/years/200/
 !**/public/years/500/
+!**/public/years/800/
 !**/public/years/1100/
 !**/public/years/1200/
 !**/public/years/1300/

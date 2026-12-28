@@ -243,3 +243,5 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
   **Remedy**: the dev's call — a dated kind, or a record a period; until then, leave « Rang » unticked there. **Severity: à savoir.**
 - **Left open by the review of CMS-803** (2026-12-25): the keyboard's focus is lost after « Réessayer » and after a search in Wikidata, on a place's form too; `lookupClient` still
   lives in `components/WikidataLookup/` though two forms read it. **Severity: cosmétique.**
+- **Une fiche partagée par deux cartes leur impose le même nom** (28/12) : l'atlas écrit le nom de la base, pas celui de la carte ; Venise s'affichait « république de Venise » en 800 parce que sa fiche était celle de 1400. **Remède** : une fiche par état
+  (« duché de Venise », n° 3984, pour 800), et relire les noms venus de la base avant de montrer une carte. **Sévérité : à savoir.**
