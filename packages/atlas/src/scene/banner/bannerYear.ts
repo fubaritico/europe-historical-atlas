@@ -7,7 +7,11 @@
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import { polityNaming } from '@europe-historical-atlas/core/data/polityName'
+import { rankTitle, writesRankTitles } from '@europe-historical-atlas/core/data/rankTitle'
 import { createTerritoryLocator } from '@europe-historical-atlas/core/data/territoryAt'
+import { isUncoloured } from '@europe-historical-atlas/core/data/yearFormat'
+
+import { UNCOLOURED_CLOTH } from './settings'
 
 import type { DescribedTerritory } from './bannerHover'
 import type { MapSources } from '../../sources/mapSources'
@@ -124,11 +128,18 @@ export function describerOf(
     )
     // A people drawn with no fill — a tribe — wears its own colour from the registry, the one its band is drawn in (the
     // dev, 2026-12-01: a banner for the peoples too, so for those the map does not fill).
-    const colour = tint === null ? (polity.colour ?? null) : cssOf(tint)
+    // One known by its name alone has the colour « none », which is no cloth: it wears the plain one.
+    const own = isUncoloured(polity.colour) ? UNCOLOURED_CLOTH : polity.colour
+    const naming = polityNaming(polity, sources.territories, locale)
     return {
-      name: polityNaming(polity, sources.territories, locale).name,
+      name: naming.name,
+      // Only on a map whose titles were read, and over a name in the page's language, the title's own.
+      title:
+        writesRankTitles(regions.year) && naming.origin === 'territory'
+          ? rankTitle(naming.name, polity.rank, locale)
+          : null,
       rank: polity.rank,
-      colour,
+      colour: tint === null ? own : cssOf(tint),
     }
   }
 }

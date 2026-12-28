@@ -15,8 +15,8 @@ const LOCATOR: TerritoryLocator = {
 }
 
 const TERRITORIES: Record<string, DescribedTerritory> = {
-  kingdom: { name: 'Kingdom of France', rank: 'kingdom', colour: 'rgb(5, 93, 217)' },
-  duchy: { name: 'Duchy of Aquitaine', rank: 'duchy', colour: 'rgb(7, 104, 240)' },
+  kingdom: { name: 'Kingdom of France', title: null, rank: 'kingdom', colour: 'rgb(5, 93, 217)' },
+  duchy: { name: 'Duchy of Aquitaine', title: null, rank: 'duchy', colour: 'rgb(7, 104, 240)' },
 }
 
 /**
@@ -67,6 +67,25 @@ describe('createBannerHover', () => {
   })
 
   describe('variants', () => {
+    // ATLAS-815
+    it('writes the title over a name that has none', () => {
+      const { hover, show } = setup({
+        describe: () => ({
+          name: 'Lyonnaise',
+          title: 'Province de',
+          rank: 'province',
+          colour: '#a45a4a',
+        }),
+      })
+      hover.point({ u: 0.1, v: 0.5 })
+      expect(show).toHaveBeenCalledWith(
+        expect.objectContaining({
+          degree: 4,
+          name: { lines: ['Province de', 'Lyonnaise'], titled: true },
+        })
+      )
+    })
+
     it('shows a vassal as its suzerain from afar', () => {
       const { hover, show } = setup()
       hover.point({ u: 0.4, v: 0.5 })
@@ -101,7 +120,12 @@ describe('createBannerHover', () => {
     // The dev, 2026-12-01: the size by the degree, the finial by the rank — an emirate's orb bears a crescent.
     it('gives the banner its rank’s own finial at its degree’s size', () => {
       const { hover, show } = setup({
-        describe: () => ({ name: 'Emirate of Saragossa', rank: 'emirate', colour: 'rgb(1, 2, 3)' }),
+        describe: () => ({
+          name: 'Emirate of Saragossa',
+          title: null,
+          rank: 'emirate',
+          colour: 'rgb(1, 2, 3)',
+        }),
       })
       hover.point({ u: 0.1, v: 0.5 })
       expect(show).toHaveBeenCalledWith(
@@ -142,6 +166,7 @@ describe('createBannerHover', () => {
       const { hover, show, warn } = setup({
         describe: () => ({
           name: 'Despotate of Epirus',
+          title: null,
           rank: 'despotate',
           colour: 'rgb(1, 2, 3)',
         }),
@@ -156,7 +181,7 @@ describe('createBannerHover', () => {
 
     it('shows no banner for a territory drawn with no fill, and says so', () => {
       const { hover, show, warn } = setup({
-        describe: () => ({ name: 'Cumans', rank: 'tribe', colour: null }),
+        describe: () => ({ name: 'Cumans', title: null, rank: 'tribe', colour: null }),
       })
       hover.point({ u: 0.1, v: 0.5 })
       expect(show).not.toHaveBeenCalled()
@@ -174,7 +199,7 @@ describe('createBannerHover', () => {
   describe('unmanaged errors', () => {
     it('lets a rank missing from the registry say « none »', () => {
       const { hover, warn } = setup({
-        describe: () => ({ name: 'Somewhere', rank: null, colour: 'rgb(1, 2, 3)' }),
+        describe: () => ({ name: 'Somewhere', title: null, rank: null, colour: 'rgb(1, 2, 3)' }),
       })
       hover.point({ u: 0.1, v: 0.5 })
       expect(warn.mock.calls[0]?.[0]).toContain('none')

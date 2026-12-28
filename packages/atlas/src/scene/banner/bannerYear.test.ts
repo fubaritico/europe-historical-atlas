@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { describerOf, yearReader } from './bannerYear'
+import { UNCOLOURED_CLOTH } from './settings'
 import { franceYear } from './testing/franceYear'
 
 import type { BannerYearSources } from './bannerYear'
@@ -88,6 +89,7 @@ describe('describerOf', () => {
       const describe = describerOf(map, yearReader(map, vi.fn()), 'fr')
       expect(describe('fr-couronne', 0)).toEqual({
         name: 'Reaume de France',
+        title: null,
         rank: 'kingdom',
         colour: 'rgb(5, 93, 217)',
       })
@@ -125,6 +127,33 @@ describe('describerOf', () => {
       const describe = (locale: 'fr' | 'en') =>
         describerOf(map, yearReader(map, vi.fn()), locale)('fr-couronne', 0)?.name
       expect([describe('fr'), describe('en')]).toEqual(['Royaume de France', 'Kingdom of France'])
+    })
+
+    // ATLAS-815: « none » handed on as a colour left the cloth in the last banner's
+    it('gives a people known by its name alone the plain cloth, and its title in the page’s language only', () => {
+      const year = franceYear()
+      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      if (france === undefined) throw new Error('no France in the fixture')
+      Object.assign(france, { colour: 'none', rank: 'tribe', wikidata: null, territory: 3316 })
+      const territory = { id: 3316, name: 'Marcomans', wikidata: null, names: [] }
+      const map = {
+        ...sources(year),
+        tintLevels: [[null, null]],
+        territories: [territory],
+      } as unknown as BannerYearSources
+      const describe = (locale: 'fr' | 'en', shown = 200) => {
+        const on = { ...map, regionSet: { ...year, year: shown } }
+        return describerOf(on, yearReader(on, vi.fn()), locale)('fr-couronne', 0)
+      }
+      expect(describe('fr')).toEqual({
+        name: 'Marcomans',
+        title: 'Tribu des',
+        rank: 'tribe',
+        colour: UNCOLOURED_CLOTH,
+      })
+      expect(describe('en')?.title).toBeNull()
+      // A map whose titles were not read one by one writes none.
+      expect(describe('fr', 1400)?.title).toBeNull()
     })
 
     it('describes nothing the registry does not hold', () => {

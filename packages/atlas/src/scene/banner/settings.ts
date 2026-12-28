@@ -43,6 +43,12 @@ export const NAME_LETTER_PX = 14
 export const TITLE_LETTER_PX = 8
 
 /**
+ * The cloth of a people known by its name alone, whose colour is « none » (`yearFormat.NO_COLOUR`): undyed linen, near
+ * the bare land it is written on (ATLAS-815). Before it the cloth kept the colour of the banner shown last.
+ */
+export const UNCOLOURED_CLOTH = '#b3a684'
+
+/**
  * The banner's own lights (the dev, 2026-12-01: *"the banners should have their own lighting, it is dark"*): the
  * icons' rig made brighter — a key and a sky that light its faces, a counter-light from the camera itself, as the
  * buildings have — in the overlay's scene, so they light the banner alone. First values, to tune on sight.

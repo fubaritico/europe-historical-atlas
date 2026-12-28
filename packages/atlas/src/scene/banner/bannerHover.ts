@@ -23,11 +23,13 @@ import type { TerritoryLocator } from '@europe-historical-atlas/core/data/territ
 
 /** A territory, as the banner needs it. */
 export interface DescribedTerritory {
-  /** Its name, as the registry writes it. */
+  /** Its formal name, in the page's language where the contribution has it, else as the registry writes it. */
   readonly name: string
+  /** The title to write over it, « Province de »; `null` where none is written (`core/data/rankTitle`, `bannerYear`). */
+  readonly title: string | null
   /** Its rank, as the registry writes it — `null` where the registry gives none. */
   readonly rank: string | null
-  /** Its colour on the map at the level shown, as a CSS colour — `null` for a polity drawn with no fill. */
+  /** Its cloth's colour, as a CSS colour — `null` when neither the map nor the registry gives one. */
   readonly colour: string | null
 }
 
@@ -132,7 +134,10 @@ function bannerOf(
     degree,
     finial: finialOf(rank, degree),
     colour: territory.colour,
-    name: bannerLines(territory.name),
+    name:
+      territory.title === null
+        ? bannerLines(territory.name)
+        : { lines: [territory.title, territory.name], titled: true },
     ground: deps.ground(centre),
   }
 }
