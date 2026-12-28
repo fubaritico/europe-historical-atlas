@@ -41,10 +41,15 @@
 - **Colour areas begin in the 3rd and 4th centuries**, with the peoples whose border is Rome's; then the status rises: a people, a tribe, a country.
 - **In 500 the two ways live on one map** (the dev, 2026-12-28): kingdoms with their borders, and peoples. A great tribe has its colour; a small one is its name
   alone, on a transparent ground. To be judged on the map of 500, then carried back to 200.
+- **In 200 the tribes beyond the Danube and the Rhine have no colour** (the dev, 2026-12-28, the map validated so): their name alone.
+- **A people is written under a name it had by then** (the dev, 2026-12-28, on the Baltic tribes of 500): one name for the whole, « Peuples baltes », and the
+  peoples come out of it century after century, as the texts name them.
 - **The looks of the peoples are numbered, tribe 1 to tribe 4, never named by a use** (the dev, 2026-12-27): the one that suits is chosen by eye.
 
 ## The territories
 
+- **Before feudalism a kingdom is named by its people** (the dev, 2026-12-28): « royaume des Francs », never « Francia », as the Visigoths and the Ostrogoths.
+- **The banner says the long name** (the dev, 2026-12-28): what the territory is, then its name. Every title of a map is read before it is shown.
 - **A Wikidata id with its start and end dates; failing that, the CMS id, compulsory.**
 - **A territory that does not exist yet is drawn and added to the base together.**
 - **The map and the base are synchronised**: same CMS id, same Wikidata id, same dates, same suzerain, same colour.
@@ -108,3 +113,7 @@
 ## The other centuries
 
 The other maps already follow some of these rules. They are caught up one by one; 1400 is the first.
+
+## Committing
+
+- **A map is committed and pushed even when it regresses** (the dev, 2026-12-28): they are all being redone. The CMS's content goes with them.
