@@ -98,6 +98,8 @@
   Coder's choice, waiting for his word: one hue for the union, `#7079a8`, Denmark dark, Sweden middle, Norway light. Moscow and its principalities, shades of `#8f6052`.
 - **Ottoman Empire: the provinces are darker than the vassals** (the dev, 2026-12-26), in the same shades.
 - Two neighbours are never mistaken for one another.
+- **One entity, one colour, on every map** (the dev, 2026-12-29, on Venice painted as Byzantium's vassal in 800): the colour of 1400 first, else the most recent map
+  redrawn. Venice keeps its own even under Byzantium. **A land that no later map knows keeps its hue, desaturated**. The tool: `workspaces/cartographer-draw/couleurs/alignement-2026-12-29/aligner.py`.
 - **The colours go from century to century** by `couleurs.txt`, in this folder: read it before colouring a map, write it
   after.
 

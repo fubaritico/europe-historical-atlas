@@ -1,0 +1,65 @@
+SOURCES ET LICENCES DE LA CARTE de 1000
+Écrit le 22/12/2026. Pour l'historien : ce qui est à saisir dans le CMS (collection « Sources »).
+
+CALQUE    : le tracé a été repris de cette source. Sa licence s'applique à la carte.
+RÉFÉRENCE : la source a été lue, son tracé n'a pas été repris.
+
+À SAISIR DANS LE CMS : rien, tout y est depuis le 22/12/2026.
+
+Licence de l'ensemble : aucune obligation, toutes les sources sont du domaine public.
+
+=== A. LES SOURCES EMPLOYÉES ===
+
+1. Europe about A.D. 1000
+   Auteur         : dessiné et imprimé pour Alfred A. Knopf (New York) par la Kartographische Anstalt von F. A. Brockhaus (Leipzig)
+   Ouvrage        : Wikimedia Commons, File:Europe About A.D. 1000.jpg
+   Date           : date d’impression non donnée par la page
+   Adresse        : https://commons.wikimedia.org/wiki/File:Europe_About_A.D._1000.jpg
+   Licence        : domaine public, selon la page Commons
+   Emploi         : CALQUE
+   A servi à      : tous les pays, sauf l’est et le nord
+   Fichier        : /Volumes/Acer/atlas-historien/cartes/cartotheque/1000/europe/commons-europe_about_a.d._1000.jpg
+   Dans la base   : déjà en base, n° 8382
+   Mention        : « Europe about A.D. 1000 », Alfred A. Knopf / F. A. Brockhaus, Wikimedia Commons, domaine public. Tracé adapté.
+   À savoir       : l’année d’impression est à trouver : la page Commons ne donne que la date de mise en ligne (22/01/2023).
+
+2. Europe and the Byzantine Empire about 1000
+   Auteur         : William R. Shepherd
+   Ouvrage        : William R. Shepherd, Historical Atlas, 1923/1926 edition (New York, Henry Holt) — scans de la Perry-Castañeda Library
+   Date           : 1923/1926
+   Adresse        : https://maps.lib.utexas.edu/maps/historical/shepherd/europe_byzantine_empires.jpg
+   Licence        : domaine public
+   Emploi         : CALQUE
+   A servi à      : l’est et le nord : Rus’ de Kiev, Petchénègues, Anatolie byzantine, Bulgares de la Volga, Mordves, émirat hamdanide, Norvège, Levant
+   Fichier        : /Volumes/Acer/atlas-historien/cartes/cartotheque/1000/europe/shepherd-1926-europe-byzantine-empires.jpg
+   Dans la base   : déjà en base, n° 8409
+   Mention        : William R. Shepherd, Historical Atlas (1923/1926), Perry-Castañeda Library, domaine public. Tracé adapté.
+
+3. Natural Earth 1:10m — terres
+   Auteur         : Natural Earth
+   Ouvrage        : Natural Earth, données vectorielles
+   Date           : sans date
+   Adresse        : https://www.naturalearthdata.com/
+   Licence        : domaine public (https://www.naturalearthdata.com/about/terms-of-use/)
+   Emploi         : CALQUE (données)
+   A servi à      : les côtes et les îles
+   Fichier        : files/spikes/fetch-land/out/ne_10m_land.geojson
+   Dans la base   : en base, n° 10113
+   Mention        : « Made with Natural Earth » (facultative)
+
+4. Natural Earth 1:10m — divisions administratives (admin 1)
+   Auteur         : Natural Earth
+   Ouvrage        : Natural Earth, données vectorielles
+   Date           : sans date
+   Adresse        : https://www.naturalearthdata.com/
+   Licence        : domaine public (https://www.naturalearthdata.com/about/terms-of-use/)
+   Emploi         : CALQUE (données)
+   A servi à      : des limites administratives ACTUELLES, employées faute de mieux
+   Fichier        : /Volumes/Acer/atlas-historien/outils/geodata/naturalearth/ne_10m_admin_1.geojson
+   Dans la base   : en base, n° 10113
+   Mention        : « Made with Natural Earth » (facultative)
+
+=== B. SANS SOURCE, À NE PAS CITER COMME PROUVÉ ===
+
+- Le nord de la Norvège, la Libye, l'Égypte et le bas des côtes d'Afrique : hors des deux cartes, complétés avec les limites d'aujourd'hui.
+- Les noms français et les rangs des pays : donnés par l’IA d’après les deux cartes. Les couleurs : celles des autres cartes (29/12/2026).

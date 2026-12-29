@@ -10,7 +10,7 @@
       "suzerain": null,
       "existsFrom": 1065,
       "existsTo": 1833,
-      "colour": "#d4982f",
+      "colour": "#a38b60",
       "wikidata": "Q179293",
       "territory": 6
     },
@@ -22,7 +22,7 @@
       "suzerain": null,
       "existsFrom": 910,
       "existsTo": 1833,
-      "colour": "#c97676",
+      "colour": "#b68989",
       "wikidata": "Q175276",
       "territory": 176
     },
@@ -34,7 +34,7 @@
       "suzerain": "kingdom-of-jerusalem",
       "existsFrom": 1098,
       "existsTo": 1150,
-      "colour": "#c0b659",
+      "colour": "#aeadae",
       "wikidata": "Q232806",
       "territory": 183
     },
@@ -46,7 +46,7 @@
       "suzerain": null,
       "existsFrom": 401,
       "existsTo": 1216,
-      "colour": "#7bc059",
+      "colour": "#bf9a3b",
       "wikidata": "Q816814",
       "territory": 433
     },
@@ -58,7 +58,7 @@
       "suzerain": "kingdom-of-castile",
       "existsFrom": 1018,
       "existsTo": 1110,
-      "colour": "#5987c0",
+      "colour": "#998258",
       "wikidata": "Q33061",
       "territory": 11
     },
@@ -83,7 +83,7 @@
       "suzerain": "county-of-urgell",
       "existsFrom": 1039,
       "existsTo": 1110,
-      "colour": null,
+      "colour": "#afa37a",
       "wikidata": "Q2166417",
       "territory": 29
     },
@@ -95,7 +95,7 @@
       "suzerain": null,
       "existsFrom": 900,
       "existsTo": 1286,
-      "colour": "#9e8447",
+      "colour": "#8a7c5b",
       "wikidata": "Q1991742",
       "territory": 140
     },
@@ -107,7 +107,7 @@
       "suzerain": null,
       "existsFrom": 1071,
       "existsTo": 1178,
-      "colour": "#c05987",
+      "colour": "#a97089",
       "wikidata": "Q846670",
       "territory": 248
     },
@@ -119,7 +119,7 @@
       "suzerain": null,
       "existsFrom": 1010,
       "existsTo": 1099,
-      "colour": "#b959c0",
+      "colour": "#a570a9",
       "wikidata": "Q605930",
       "territory": 30
     },
@@ -131,7 +131,7 @@
       "suzerain": null,
       "existsFrom": 1040,
       "existsTo": 1147,
-      "colour": "#1e9802",
+      "colour": "#406238",
       "wikidata": "Q75613",
       "territory": 230
     },
@@ -156,7 +156,7 @@
       "suzerain": "almoravid-dynasty",
       "existsFrom": 1012,
       "existsTo": 1104,
-      "colour": "#95c059",
+      "colour": "#3a5933",
       "wikidata": "Q2060937",
       "territory": 182
     },
@@ -169,7 +169,7 @@
       "suzerain": null,
       "existsFrom": 1037,
       "existsTo": 1194,
-      "colour": "#009900",
+      "colour": "#bda9a8",
       "wikidata": "Q3708094",
       "territory": 103
     },
@@ -193,7 +193,7 @@
       "suzerain": null,
       "existsFrom": 909,
       "existsTo": 1171,
-      "colour": "#1a7904",
+      "colour": "#406138",
       "wikidata": "Q160307",
       "territory": 114
     },
@@ -205,7 +205,7 @@
       "suzerain": null,
       "existsFrom": 1077,
       "existsTo": 1307,
-      "colour": "#595cc0",
+      "colour": "#7072a9",
       "wikidata": "Q975405",
       "territory": 218
     },
@@ -230,7 +230,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6aff00",
+      "colour": "#7aa25d",
       "wikidata": null,
       "territory": 372
     },
@@ -242,7 +242,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": 1098,
       "existsTo": 1183,
-      "colour": null,
+      "colour": "#b59f9e",
       "wikidata": "Q2060041",
       "territory": 181
     },
@@ -254,7 +254,7 @@
       "suzerain": "holy-roman-empire",
       "existsFrom": 1005,
       "existsTo": 1797,
-      "colour": "#c059b0",
+      "colour": "#a970a0",
       "wikidata": "Q174306",
       "territory": 175
     },
@@ -266,7 +266,7 @@
       "suzerain": null,
       "existsFrom": 1080,
       "existsTo": 1375,
-      "colour": "#c09359",
+      "colour": "#a99070",
       "wikidata": "Q335088",
       "territory": 520
     },
@@ -290,7 +290,7 @@
       "suzerain": null,
       "existsFrom": 927,
       "existsTo": 1707,
-      "colour": "#c44242",
+      "colour": "#a33131",
       "wikidata": "Q179876",
       "territory": 118
     },
@@ -303,7 +303,7 @@
       "suzerain": null,
       "existsFrom": 988,
       "existsTo": 1111,
-      "colour": "#8bc059",
+      "colour": "#8ca970",
       "wikidata": "Q1541642",
       "territory": 23
     },
@@ -316,7 +316,7 @@
       "suzerain": null,
       "existsFrom": 798,
       "existsTo": 1118,
-      "colour": "#8c59c0",
+      "colour": "#6b5086",
       "wikidata": "Q652275",
       "territory": 25
     },
@@ -328,7 +328,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8c4513",
+      "colour": "#8a4e2a",
       "wikidata": "Q199442",
       "territory": 28
     },
@@ -340,7 +340,7 @@
       "suzerain": null,
       "existsFrom": 824,
       "existsTo": 1162,
-      "colour": null,
+      "colour": "#7b5a80",
       "wikidata": "Q3446210",
       "territory": 34
     },
@@ -352,7 +352,7 @@
       "suzerain": null,
       "existsFrom": 973,
       "existsTo": 1189,
-      "colour": "#abc059",
+      "colour": "#9da970",
       "wikidata": "Q14624218"
     },
     {
@@ -363,7 +363,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bfbebf",
+      "colour": "#b3b2b3",
       "wikidata": "Q55502",
       "territory": 205
     },
@@ -375,7 +375,7 @@
       "suzerain": null,
       "existsFrom": 962,
       "existsTo": 1806,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": "Q12548",
       "territory": 42
     },
@@ -387,7 +387,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#d47676",
+      "colour": "#af3535",
       "wikidata": "Q769782"
     },
     {
@@ -398,7 +398,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c0a859",
+      "colour": "#a99c70",
       "wikidata": "Q1514510",
       "territory": 26
     },
@@ -410,7 +410,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c0af59",
+      "colour": "#a99f70",
       "wikidata": "Q154667",
       "territory": 515
     },
@@ -422,7 +422,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#84c059",
+      "colour": "#bf8b1b",
       "wikidata": "Q849967"
     },
     {
@@ -434,7 +434,7 @@
       "suzerain": null,
       "existsFrom": 848,
       "existsTo": 1279,
-      "colour": "#59c07d",
+      "colour": "#70a984",
       "wikidata": "Q6806806"
     },
     {
@@ -445,7 +445,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#63c059",
+      "colour": "#76a970",
       "wikidata": "Q2670895",
       "territory": 352
     },
@@ -457,7 +457,7 @@
       "suzerain": null,
       "existsFrom": 395,
       "existsTo": 1453,
-      "colour": "#7105a0",
+      "colour": "#5b3c69",
       "wikidata": "Q12544",
       "territory": 2
     },
@@ -481,7 +481,7 @@
       "suzerain": null,
       "existsFrom": 839,
       "existsTo": 1140,
-      "colour": "#5b991c",
+      "colour": "#5b7342",
       "wikidata": "Q2457072",
       "territory": 74
     },
@@ -493,7 +493,7 @@
       "suzerain": null,
       "existsFrom": 1022,
       "existsTo": 1158,
-      "colour": "#5a59c0",
+      "colour": "#7170a9",
       "wikidata": "Q1411866"
     },
     {
@@ -504,7 +504,7 @@
       "suzerain": null,
       "existsFrom": 1097,
       "existsTo": 1521,
-      "colour": "#04a233",
+      "colour": "#3d694a",
       "wikidata": "Q549817",
       "territory": 284
     },
@@ -516,7 +516,7 @@
       "suzerain": null,
       "existsFrom": 1098,
       "existsTo": 1268,
-      "colour": "#b7c059",
+      "colour": "#a4a970",
       "wikidata": "Q235030",
       "territory": 184
     },
@@ -528,7 +528,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 988,
       "existsTo": 1402,
-      "colour": "#67a308",
+      "colour": "#546439",
       "wikidata": "Q1322662",
       "territory": 134
     },
@@ -540,7 +540,7 @@
       "suzerain": null,
       "existsFrom": 743,
       "existsTo": 1220,
-      "colour": "#a8644e",
+      "colour": "#946e62",
       "wikidata": "Q2477776"
     },
     {
@@ -551,7 +551,7 @@
       "suzerain": null,
       "existsFrom": 1048,
       "existsTo": 1141,
-      "colour": "#5982c0",
+      "colour": "#7087a9",
       "wikidata": "Q680530",
       "territory": 208
     },
@@ -563,7 +563,7 @@
       "suzerain": null,
       "existsFrom": 1000,
       "existsTo": 1241,
-      "colour": "#c07259",
+      "colour": "#a97e70",
       "wikidata": "Q1035516",
       "territory": 360
     },
@@ -575,7 +575,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 1125,
       "existsTo": 1389,
-      "colour": "#67a308",
+      "colour": "#617542",
       "wikidata": "Q83546",
       "territory": 147
     },
@@ -587,7 +587,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 500,
       "existsTo": 1471,
-      "colour": "#67a308",
+      "colour": "#617542",
       "wikidata": "Q1483430",
       "territory": 164
     },
@@ -599,7 +599,7 @@
       "suzerain": "byzantine-empire",
       "existsFrom": 854,
       "existsTo": 1252,
-      "colour": "#9a7a40",
+      "colour": "#644273",
       "wikidata": "Q1252942",
       "territory": 37
     },
@@ -612,7 +612,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a59249",
+      "colour": "#90865e",
       "wikidata": "Q3715874",
       "territory": 50
     },
@@ -624,7 +624,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#59c0ab",
+      "colour": "#70a99d",
       "wikidata": "Q486918"
     },
     {
@@ -635,7 +635,7 @@
       "suzerain": "old-kingdom-of-norway",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c05995",
+      "colour": "#a4687f",
       "wikidata": "Q459188",
       "territory": 430
     },
@@ -647,7 +647,7 @@
       "suzerain": null,
       "existsFrom": 840,
       "existsTo": 1212,
-      "colour": "#59c0af",
+      "colour": "#70a99f",
       "wikidata": "Q494354"
     },
     {
@@ -658,7 +658,7 @@
       "suzerain": null,
       "existsFrom": 1084,
       "existsTo": 1217,
-      "colour": "#c09c59",
+      "colour": "#a99570",
       "wikidata": "Q1311990",
       "territory": 36
     },
@@ -670,7 +670,7 @@
       "suzerain": null,
       "existsFrom": 962,
       "existsTo": 1186,
-      "colour": "#599dc0",
+      "colour": "#7096a9",
       "wikidata": "Q12844800"
     },
     {
@@ -681,7 +681,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 967,
       "existsTo": 1314,
-      "colour": "#0768f0",
+      "colour": "#1650a2",
       "wikidata": "Q546266",
       "territory": 130
     },
@@ -693,7 +693,7 @@
       "suzerain": "principality-of-pereyaslavl",
       "existsFrom": 882,
       "existsTo": 1136,
-      "colour": "#67a308",
+      "colour": "#56673b",
       "wikidata": "Q130499974",
       "territory": 261
     },
@@ -705,7 +705,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bfbebf",
+      "colour": "#b3b2b3",
       "wikidata": "Q170174",
       "territory": 1
     },
@@ -717,7 +717,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7459c0",
+      "colour": "#7f70a9",
       "wikidata": "Q1147823"
     },
     {
@@ -728,7 +728,7 @@
       "suzerain": null,
       "existsFrom": 987,
       "existsTo": 1791,
-      "colour": "#055dd9",
+      "colour": "#1a5ebd",
       "wikidata": "Q70972",
       "territory": 106
     },
@@ -740,7 +740,7 @@
       "suzerain": "principality-of-pereyaslavl",
       "existsFrom": 1010,
       "existsTo": 1508,
-      "colour": "#64a005",
+      "colour": "#58693c",
       "wikidata": "Q1483495",
       "territory": 165
     },
@@ -752,7 +752,7 @@
       "suzerain": null,
       "existsFrom": 100,
       "existsTo": 1200,
-      "colour": "#c05a59",
+      "colour": "#a97170",
       "wikidata": "Q206789"
     },
     {
@@ -763,7 +763,7 @@
       "suzerain": null,
       "existsFrom": 900,
       "existsTo": 1397,
-      "colour": "#bdca05",
+      "colour": "#a7b884",
       "wikidata": "Q517333",
       "territory": 204
     },
@@ -775,7 +775,7 @@
       "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5f59c0",
+      "colour": "#7370a9",
       "wikidata": "Q1365493",
       "territory": 116
     },
@@ -787,7 +787,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 1031,
       "existsTo": 1124,
-      "colour": "#67a308",
+      "colour": "#5b6c3e",
       "wikidata": "Q4350658",
       "territory": 301
     },
@@ -799,7 +799,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9ac059",
+      "colour": "#94a970",
       "wikidata": "Q230385"
     },
     {
@@ -810,7 +810,7 @@
       "suzerain": "byzantine-empire",
       "existsFrom": null,
       "existsTo": 1137,
-      "colour": "#c059b7",
+      "colour": "#5b3c68",
       "wikidata": "Q1051600",
       "territory": 99
     },
@@ -822,7 +822,7 @@
       "suzerain": null,
       "existsFrom": 801,
       "existsTo": 1164,
-      "colour": "#59c066",
+      "colour": "#aa856b",
       "wikidata": "Q1233672",
       "territory": 24
     },
@@ -835,7 +835,7 @@
       "suzerain": "county-of-barcelona",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#59c066",
+      "colour": "#a57e62",
       "wikidata": null,
       "territory": 238
     },
@@ -847,7 +847,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 500,
       "existsTo": 1660,
-      "colour": "#0768f0",
+      "colour": "#4c8de6",
       "wikidata": "Q19336869",
       "territory": 246
     },
@@ -859,7 +859,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 841,
       "existsTo": 1449,
-      "colour": "#0768f0",
+      "colour": "#1b63c7",
       "wikidata": "Q7703611",
       "territory": 9
     },
@@ -871,7 +871,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#0768f0",
+      "colour": "#1b63c7",
       "wikidata": "Q26385",
       "territory": 186
     },
@@ -883,7 +883,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7659c0",
+      "colour": "#8070a9",
       "wikidata": "Q1448688"
     },
     {
@@ -894,7 +894,7 @@
       "suzerain": null,
       "existsFrom": 800,
       "existsTo": 1420,
-      "colour": "#59c0b6",
+      "colour": "#70a9a3",
       "wikidata": "Q1241847",
       "territory": 160
     },
@@ -906,7 +906,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 900,
       "existsTo": 1239,
-      "colour": "#67a308",
+      "colour": "#667a45",
       "wikidata": "Q1261908",
       "territory": 162
     },
@@ -918,7 +918,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c07259",
+      "colour": "#a97e70",
       "wikidata": "Q588672",
       "territory": 289
     },
@@ -930,7 +930,7 @@
       "suzerain": null,
       "existsFrom": 601,
       "existsTo": 1240,
-      "colour": "#dc8265",
+      "colour": "#ba9387",
       "wikidata": "Q185488",
       "territory": 358
     },
@@ -942,7 +942,7 @@
       "suzerain": null,
       "existsFrom": 1100,
       "existsTo": 1900,
-      "colour": "#c0597d",
+      "colour": "#a97084",
       "wikidata": "Q1139762"
     },
     {
@@ -953,7 +953,7 @@
       "suzerain": null,
       "existsFrom": 800,
       "existsTo": 1259,
-      "colour": "#b4c059",
+      "colour": "#a2a970",
       "wikidata": "Q1761381",
       "territory": 138
     },
@@ -965,7 +965,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 778,
       "existsTo": 1271,
-      "colour": "#0768f0",
+      "colour": "#195ab5",
       "wikidata": "Q1334322",
       "territory": 12
     },
@@ -977,7 +977,7 @@
       "suzerain": null,
       "existsFrom": 1076,
       "existsTo": 1203,
-      "colour": "#c07659",
+      "colour": "#a98070",
       "wikidata": "Q3315525",
       "territory": 7
     },
@@ -989,7 +989,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c05980",
+      "colour": "#a97086",
       "wikidata": "Q2196956",
       "territory": 324
     },
@@ -1001,7 +1001,7 @@
       "suzerain": "county-of-anjou",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#27bd8d",
+      "colour": "#4c8de6",
       "wikidata": "Q732738",
       "territory": 258
     },
@@ -1013,7 +1013,7 @@
       "suzerain": null,
       "existsFrom": 812,
       "existsTo": 1172,
-      "colour": "#8b59c0",
+      "colour": "#8c70a9",
       "wikidata": "Q1541813",
       "territory": 21
     },
@@ -1025,7 +1025,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#59a1c0",
+      "colour": "#7098a9",
       "wikidata": "Q205718",
       "territory": 310
     },
@@ -1037,7 +1037,7 @@
       "suzerain": null,
       "existsFrom": 1003,
       "existsTo": 1320,
-      "colour": "#598bc0",
+      "colour": "#708ca9",
       "wikidata": "Q1315339"
     },
     {
@@ -1048,7 +1048,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 930,
       "existsTo": 1360,
-      "colour": "#0768f0",
+      "colour": "#1858b1",
       "wikidata": "Q2991084",
       "territory": 98
     },
@@ -1060,7 +1060,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#cea140",
+      "colour": "#a79367",
       "wikidata": "Q756617",
       "territory": 107
     },
@@ -1072,7 +1072,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a359c0",
+      "colour": "#9970a9",
       "wikidata": "Q43100"
     },
     {
@@ -1083,7 +1083,7 @@
       "suzerain": "kievan-rus",
       "existsFrom": 987,
       "existsTo": 1452,
-      "colour": "#67a308",
+      "colour": "#546439",
       "wikidata": "Q680472",
       "territory": 207
     },
@@ -1095,7 +1095,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": 1285,
-      "colour": "#c09159",
+      "colour": "#a98f70",
       "wikidata": "Q2272880"
     },
     {
@@ -1106,7 +1106,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#59c085",
+      "colour": "#70a988",
       "wikidata": "Q187985"
     },
     {
@@ -1117,7 +1117,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#59c089",
+      "colour": "#70a98b",
       "wikidata": "Q1068371"
     },
     {
@@ -1128,7 +1128,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 801,
       "existsTo": 1789,
-      "colour": "#0768f0",
+      "colour": "#397ddc",
       "wikidata": "Q2070440",
       "territory": 272
     },
@@ -1152,7 +1152,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8bc059",
+      "colour": "#a7947b",
       "wikidata": "Q1937043",
       "territory": 115
     },
@@ -1164,7 +1164,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": 1305,
-      "colour": "#a6c059",
+      "colour": "#b3be93",
       "wikidata": "Q7135130"
     },
     {
@@ -1175,7 +1175,7 @@
       "suzerain": null,
       "existsFrom": 900,
       "existsTo": null,
-      "colour": "#5368de",
+      "colour": "#7d85b4",
       "wikidata": "Q34",
       "territory": 129
     },
@@ -1187,7 +1187,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c0b659",
+      "colour": "#8f978f",
       "wikidata": "Q5636647"
     },
     {
@@ -1198,7 +1198,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 880,
       "existsTo": 1477,
-      "colour": "#0768f0",
+      "colour": "#3175d4",
       "wikidata": "Q4712",
       "territory": 18
     },
@@ -1210,7 +1210,7 @@
       "suzerain": null,
       "existsFrom": 1011,
       "existsTo": 1192,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": "Q2068891",
       "territory": 95
     },
@@ -1222,7 +1222,7 @@
       "suzerain": null,
       "existsFrom": 1011,
       "existsTo": 1491,
-      "colour": "#598bc0",
+      "colour": "#708ca9",
       "wikidata": "Q2069303",
       "territory": 27
     },
@@ -1234,7 +1234,7 @@
       "suzerain": null,
       "existsFrom": 882,
       "existsTo": 1240,
-      "colour": "#67a308",
+      "colour": "#5b6d3e",
       "wikidata": "Q1108445",
       "territory": 113
     },
@@ -1246,7 +1246,7 @@
       "suzerain": null,
       "existsFrom": 812,
       "existsTo": 1402,
-      "colour": "#59c08c",
+      "colour": "#70a98c",
       "wikidata": "Q1541699",
       "territory": 22
     },
@@ -1258,7 +1258,7 @@
       "suzerain": null,
       "existsFrom": 697,
       "existsTo": 1797,
-      "colour": "#54a0f1",
+      "colour": "#8aa2bb",
       "wikidata": "Q4948",
       "territory": 4
     },
@@ -1270,7 +1270,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a4c059",
+      "colour": "#99a970",
       "wikidata": "Q12567"
     },
     {
@@ -1281,7 +1281,7 @@
       "suzerain": null,
       "existsFrom": 1000,
       "existsTo": 1258,
-      "colour": "#c09759",
+      "colour": "#a99270",
       "wikidata": "Q2297073",
       "territory": 128
     },
@@ -1293,7 +1293,7 @@
       "suzerain": null,
       "existsFrom": 800,
       "existsTo": 1296,
-      "colour": "#c0599d",
+      "colour": "#865074",
       "wikidata": "Q2723760",
       "territory": 188
     },
@@ -1305,7 +1305,7 @@
       "suzerain": "kingdom-of-sweden",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#599dc0",
+      "colour": "#878fba",
       "wikidata": "Q211661"
     },
     {
@@ -1316,7 +1316,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 866,
       "existsTo": 1797,
-      "colour": "#0768f0",
+      "colour": "#4c8de6",
       "wikidata": "Q157070",
       "territory": 110
     },
@@ -1328,7 +1328,7 @@
       "suzerain": "kingdom-of-france",
       "existsFrom": 939,
       "existsTo": 1547,
-      "colour": "#86aee5",
+      "colour": "#296dcc",
       "wikidata": "Q71747",
       "territory": 234
     },
@@ -1340,7 +1340,7 @@
       "suzerain": null,
       "existsFrom": 940,
       "existsTo": 1244,
-      "colour": "#8ec059",
+      "colour": "#5c7345",
       "wikidata": "Q18211496"
     },
     {
@@ -1351,7 +1351,7 @@
       "suzerain": null,
       "existsFrom": 900,
       "existsTo": 1270,
-      "colour": "#a1c059",
+      "colour": "#98a970",
       "wikidata": "Q140446"
     },
     {
@@ -1362,7 +1362,7 @@
       "suzerain": null,
       "existsFrom": 930,
       "existsTo": 1262,
-      "colour": "#59c082",
+      "colour": "#70a987",
       "wikidata": "Q62389",
       "territory": 758
     },
@@ -1374,7 +1374,7 @@
       "suzerain": null,
       "existsFrom": 500,
       "existsTo": 1518,
-      "colour": "#b2c059",
+      "colour": "#92bda8",
       "wikidata": "Q829356"
     },
     {
@@ -1385,7 +1385,7 @@
       "suzerain": null,
       "existsFrom": 801,
       "existsTo": 1201,
-      "colour": "#66b900",
+      "colour": "#5f7544",
       "wikidata": "Q1771706",
       "territory": 359
     },
@@ -1397,7 +1397,7 @@
       "suzerain": null,
       "existsFrom": 600,
       "existsTo": 1504,
-      "colour": "#59c074",
+      "colour": "#7fa394",
       "wikidata": "Q449639"
     },
     {
@@ -1409,7 +1409,7 @@
       "suzerain": "norman-italy",
       "existsFrom": 1071,
       "existsTo": 1130,
-      "colour": null,
+      "colour": "#9c9167",
       "wikidata": "Q1917014",
       "territory": 3
     },
@@ -1421,7 +1421,7 @@
       "suzerain": null,
       "existsFrom": -5000,
       "existsTo": null,
-      "colour": "#5d1939",
+      "colour": "#61384b",
       "wikidata": "Q690126",
       "territory": 759
     },
@@ -1434,7 +1434,7 @@
       "suzerain": "county-of-osona",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#94af7a",
       "wikidata": "Q3556991",
       "territory": 33
     },
@@ -1446,7 +1446,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#0d8e63",
+      "colour": "#396254",
       "wikidata": "Q49540"
     },
     {
@@ -1457,7 +1457,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#65391e",
+      "colour": "#614838",
       "wikidata": "Q4263549",
       "territory": 756
     },
@@ -1469,7 +1469,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#41580b",
+      "colour": "#a89a6a",
       "wikidata": "Q109073",
       "territory": 741
     },
@@ -1481,7 +1481,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a741d",
+      "colour": "#99ab6e",
       "wikidata": "Q97223161"
     },
     {
@@ -1492,7 +1492,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#36134b",
+      "colour": "#523861",
       "wikidata": "Q287800",
       "territory": 754
     },
@@ -1504,7 +1504,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#305156",
+      "colour": "#415558",
       "wikidata": "Q393779"
     },
     {
@@ -1515,7 +1515,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#4a8c24",
+      "colour": "#527040",
       "wikidata": "Q756922",
       "territory": 761
     },
@@ -1527,7 +1527,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": 925,
       "existsTo": 1102,
-      "colour": "#ab3030",
+      "colour": "#8c4d29",
       "wikidata": "Q858841",
       "territory": 229
     },
@@ -1539,7 +1539,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 870,
       "existsTo": 1198,
-      "colour": "#db9380",
+      "colour": "#a27e5e",
       "wikidata": "Q2162698",
       "territory": 14
     },
@@ -1552,7 +1552,7 @@
       "suzerain": "kingdom-of-duklja",
       "existsFrom": 838,
       "existsTo": 1154,
-      "colour": "#5989c0",
+      "colour": "#533760",
       "wikidata": "Q25340956",
       "territory": 185
     },
@@ -1564,7 +1564,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 804,
       "existsTo": 1296,
-      "colour": "#c06c59",
+      "colour": "#a27e5e",
       "wikidata": "Q164092",
       "territory": 252
     },
@@ -1576,7 +1576,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 965,
       "existsTo": 1157,
-      "colour": "#c06c59",
+      "colour": "#7084a3",
       "wikidata": "Q701627",
       "territory": 267
     },
@@ -1588,7 +1588,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 908,
       "existsTo": 1131,
-      "colour": "#c06c59",
+      "colour": "#808954",
       "wikidata": null,
       "territory": 367
     },
@@ -1600,7 +1600,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 965,
       "existsTo": 1128,
-      "colour": "#c06c59",
+      "colour": "#8172a0",
       "wikidata": "Q703390",
       "territory": 365
     },
@@ -1612,7 +1612,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": null,
       "territory": 368
     },
@@ -1624,7 +1624,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 959,
       "existsTo": 1766,
-      "colour": "#c06c59",
+      "colour": "#a97089",
       "wikidata": "Q155019",
       "territory": 256
     },
@@ -1636,7 +1636,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 959,
       "existsTo": 1190,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": "Q660393",
       "territory": 362
     },
@@ -1648,7 +1648,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 965,
       "existsTo": 1423,
-      "colour": "#c06c59",
+      "colour": "#a08172",
       "wikidata": "Q170180",
       "territory": 127
     },
@@ -1660,7 +1660,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 906,
       "existsTo": 1168,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": "Q703265",
       "territory": 364
     },
@@ -1672,7 +1672,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 907,
       "existsTo": 1805,
-      "colour": "#c06c59",
+      "colour": "#708c61",
       "wikidata": "Q47261",
       "territory": 231
     },
@@ -1684,7 +1684,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 976,
       "existsTo": 1335,
-      "colour": "#c06c59",
+      "colour": "#867ba3",
       "wikidata": "Q702224",
       "territory": 363
     },
@@ -1696,7 +1696,7 @@
       "suzerain": "kingdom-of-italy",
       "existsFrom": 952,
       "existsTo": 1167,
-      "colour": "#c06c59",
+      "colour": "#a97b70",
       "wikidata": "Q701920",
       "territory": 105
     },
@@ -1708,7 +1708,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": 917,
       "existsTo": 1313,
-      "colour": "#c06c59",
+      "colour": "#906d79",
       "wikidata": "Q693980",
       "territory": 255
     },
@@ -1720,7 +1720,7 @@
       "suzerain": "holy-roman-empire",
       "existsFrom": 933,
       "existsTo": 1378,
-      "colour": "#a659c0",
+      "colour": "#7f8f75",
       "wikidata": "Q3271735",
       "territory": 91
     },
@@ -1732,7 +1732,7 @@
       "suzerain": "holy-roman-empire",
       "existsFrom": 961,
       "existsTo": 1806,
-      "colour": "#009d6e",
+      "colour": "#a49a7b",
       "wikidata": "Q838931",
       "territory": 97
     },
@@ -1744,7 +1744,7 @@
       "suzerain": "norman-england",
       "existsFrom": 911,
       "existsTo": 1259,
-      "colour": null,
+      "colour": "#a63232",
       "wikidata": "Q842091",
       "territory": 212
     },
@@ -1756,7 +1756,7 @@
       "suzerain": "kingdom-of-italy",
       "existsFrom": 570,
       "existsTo": 1203,
-      "colour": "#009d6e",
+      "colour": "#396457",
       "wikidata": "Q2829270",
       "territory": 89
     },
@@ -1768,7 +1768,7 @@
       "suzerain": "kingdom-of-italy",
       "existsFrom": 846,
       "existsTo": 1197,
-      "colour": "#009d6e",
+      "colour": "#396457",
       "wikidata": "Q1867844",
       "territory": 344
     },
@@ -1780,7 +1780,7 @@
       "suzerain": "kingdom-of-italy",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009d6e",
+      "colour": "#396457",
       "wikidata": "Q244482",
       "territory": 366
     },
@@ -1792,7 +1792,7 @@
       "suzerain": "holy-roman-empire",
       "existsFrom": 843,
       "existsTo": 1806,
-      "colour": null,
+      "colour": "#a97b70",
       "wikidata": "Q175211",
       "territory": 346
     },
@@ -1804,7 +1804,7 @@
       "suzerain": "kingdom-of-arles-2",
       "existsFrom": 879,
       "existsTo": 1481,
-      "colour": null,
+      "colour": "#a9956a",
       "wikidata": "Q2991382",
       "territory": 102
     },
@@ -1816,7 +1816,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#63a29c",
       "wikidata": "Q11805",
       "territory": 5
     },
@@ -1828,7 +1828,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#aea373",
       "wikidata": "Q1794352",
       "territory": 179
     },
@@ -1840,7 +1840,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#72a09a",
       "wikidata": "Q284667",
       "territory": 191
     },
@@ -1852,7 +1852,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a97b70",
       "wikidata": "Q102585753",
       "territory": 304
     },
@@ -1864,7 +1864,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#2f8f8a",
+      "colour": "#457976",
       "wikidata": "Q213470"
     },
     {
@@ -1875,7 +1875,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5b7fae",
+      "colour": "#6e819b",
       "wikidata": "Q11864082"
     },
     {
@@ -1908,7 +1908,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c4634a",
+      "colour": "#a77467",
       "wikidata": "Q4446080"
     },
     {
@@ -1919,7 +1919,7 @@
       "suzerain": "duchy-of-saxony",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a97b70",
       "wikidata": null,
       "territory": 373
     },
@@ -1931,7 +1931,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c52727",
+      "colour": "#965656",
       "wikidata": null,
       "territory": 374
     },
@@ -1943,7 +1943,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#0573a6",
+      "colour": "#3e5e6d",
       "wikidata": null,
       "territory": 375
     },
@@ -1967,7 +1967,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5dbc7b",
+      "colour": "#72a783",
       "wikidata": null,
       "territory": 376
     },
@@ -1979,7 +1979,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#118536",
+      "colour": "#386145",
       "wikidata": null,
       "territory": 378
     },
@@ -1991,7 +1991,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009900",
+      "colour": "#c6b4b4",
       "wikidata": null,
       "territory": 387
     },
@@ -2003,7 +2003,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009900",
+      "colour": "#b59f9e",
       "wikidata": null,
       "territory": 392
     },
@@ -2015,7 +2015,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009900",
+      "colour": "#c2b0af",
       "wikidata": null,
       "territory": 391
     },
@@ -2027,7 +2027,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009900",
+      "colour": "#b59f9e",
       "wikidata": null,
       "territory": 388
     },
@@ -2039,7 +2039,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#009900",
+      "colour": "#b7a1a0",
       "wikidata": null,
       "territory": 393
     },
@@ -2051,7 +2051,7 @@
       "suzerain": "kingdom-of-leon",
       "existsFrom": 910,
       "existsTo": 1833,
-      "colour": "#c97676",
+      "colour": "#be9696",
       "wikidata": "Q303421",
       "territory": 327
     },
@@ -2063,7 +2063,7 @@
       "suzerain": "kingdom-of-leon",
       "existsFrom": 868,
       "existsTo": 1139,
-      "colour": "#59c06a",
+      "colour": "#b18181",
       "wikidata": "Q1139807",
       "territory": 323
     },
@@ -2075,7 +2075,7 @@
       "suzerain": null,
       "existsFrom": -100,
       "existsTo": 1138,
-      "colour": null,
+      "colour": "#90a96a",
       "wikidata": "Q20973653",
       "territory": 124
     },
@@ -2087,7 +2087,7 @@
       "suzerain": null,
       "existsFrom": 600,
       "existsTo": null,
-      "colour": null,
+      "colour": "#88a260",
       "wikidata": "Q15104874",
       "territory": 166
     },
@@ -2147,7 +2147,7 @@
       "suzerain": "fatimid-caliphate",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#3a5833",
       "wikidata": "Q122206321",
       "territory": 159
     },
@@ -2159,7 +2159,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c4b2b1",
       "wikidata": null,
       "territory": 383
     },
@@ -2171,7 +2171,7 @@
       "suzerain": "great-seljuk-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c6b4b4",
       "wikidata": "Q3676643"
     },
     {
@@ -2206,7 +2206,7 @@
       "suzerain": "kingdom-of-germany",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9d716d",
       "wikidata": null,
       "territory": 92
     },
@@ -2218,7 +2218,7 @@
       "suzerain": "kingdom-of-munster",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#96ad72",
       "wikidata": null,
       "territory": 404
     },
@@ -2230,7 +2230,7 @@
       "suzerain": "kingdom-of-munster",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#88a25f",
       "wikidata": null,
       "territory": 406
     },
@@ -2242,7 +2242,7 @@
       "suzerain": "kingdom-of-munster",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8ca664",
       "wikidata": null,
       "territory": 407
     },
@@ -2254,7 +2254,7 @@
       "suzerain": "kingdom-of-munster",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#96ad72",
       "wikidata": null,
       "territory": 408
     },
@@ -2266,7 +2266,7 @@
       "suzerain": "kingdom-of-ailech",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8ea668",
       "wikidata": null,
       "territory": 405
     },
@@ -2278,7 +2278,7 @@
       "suzerain": "kingdom-of-ailech",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#819a5a",
       "wikidata": null,
       "territory": 180
     },
@@ -2290,7 +2290,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a43232",
       "wikidata": "Q163",
       "territory": 1142,
       "showInAtlas": true
@@ -2303,7 +2303,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a93737",
       "wikidata": "Q19186",
       "territory": 1125,
       "showInAtlas": true
@@ -2316,7 +2316,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": null,
       "territory": 1110,
       "showInAtlas": true
@@ -2329,7 +2329,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": "Q67442940",
       "territory": 1115,
       "showInAtlas": true
@@ -2342,7 +2342,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b44242",
       "wikidata": "Q67443130",
       "territory": 1136,
       "showInAtlas": true
@@ -2355,7 +2355,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q67461071",
       "territory": 1133,
       "showInAtlas": true
@@ -2368,7 +2368,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q67479626",
       "territory": 1121,
       "showInAtlas": true
@@ -2381,7 +2381,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": "Q67311402",
       "territory": 1127,
       "showInAtlas": true
@@ -2394,7 +2394,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67311417",
       "territory": 1130,
       "showInAtlas": true
@@ -2407,7 +2407,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a43232",
       "wikidata": "Q67479793",
       "territory": 1114,
       "showInAtlas": true
@@ -2420,7 +2420,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#af3d3d",
       "wikidata": "Q67508687",
       "territory": 1116,
       "showInAtlas": true
@@ -2433,7 +2433,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q67531563",
       "territory": 1117,
       "showInAtlas": true
@@ -2446,7 +2446,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b94747",
       "wikidata": "Q67531905",
       "territory": 1118,
       "showInAtlas": true
@@ -2459,7 +2459,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67532100",
       "territory": 1119,
       "showInAtlas": true
@@ -2472,7 +2472,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q67533246",
       "territory": 1123,
       "showInAtlas": true
@@ -2485,7 +2485,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b44242",
       "wikidata": "Q67533486",
       "territory": 1124,
       "showInAtlas": true
@@ -2498,7 +2498,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67535211",
       "territory": 1126,
       "showInAtlas": true
@@ -2511,7 +2511,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": "Q67535553",
       "territory": 1128,
       "showInAtlas": true
@@ -2524,7 +2524,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67535681",
       "territory": 1129,
       "showInAtlas": true
@@ -2537,7 +2537,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#952d2d",
       "wikidata": null,
       "territory": 371,
       "showInAtlas": true
@@ -2550,7 +2550,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": "Q67284726",
       "territory": 1107,
       "showInAtlas": true
@@ -2563,7 +2563,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q67285329",
       "territory": 1108,
       "showInAtlas": true
@@ -2576,7 +2576,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b44242",
       "wikidata": "Q1277249",
       "territory": 370,
       "showInAtlas": true
@@ -2589,7 +2589,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67574558",
       "territory": 1134,
       "showInAtlas": true
@@ -2602,7 +2602,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b44242",
       "wikidata": "Q67574715",
       "territory": 1135,
       "showInAtlas": true
@@ -2615,7 +2615,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b94747",
       "wikidata": "Q67575123",
       "territory": 1138,
       "showInAtlas": true
@@ -2628,7 +2628,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67575300",
       "territory": 1140,
       "showInAtlas": true
@@ -2641,7 +2641,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#9c2f2f",
       "wikidata": "Q67575442",
       "territory": 1141,
       "showInAtlas": true
@@ -2654,7 +2654,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#a43232",
       "wikidata": "Q23346",
       "territory": 1137,
       "showInAtlas": true
@@ -2667,7 +2667,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#c45252",
       "wikidata": "Q30612390",
       "territory": 1109,
       "showInAtlas": true
@@ -2680,7 +2680,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#8b2a2a",
       "wikidata": "Q67266168",
       "territory": 1120,
       "showInAtlas": true
@@ -2693,7 +2693,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#af3d3d",
       "wikidata": "Q67387552",
       "territory": 1106,
       "showInAtlas": true
@@ -2706,7 +2706,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#af3d3d",
       "wikidata": "Q67393503",
       "territory": 1112,
       "showInAtlas": true
@@ -2719,7 +2719,7 @@
       "suzerain": "norman-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": null,
+      "colour": "#b44242",
       "wikidata": "Q67393660",
       "territory": 1113,
       "showInAtlas": true
@@ -2733,7 +2733,7 @@
       "suzerain": "kingdom-of-jerusalem",
       "existsFrom": 1099,
       "existsTo": 1187,
-      "colour": "#d8c9a8",
+      "colour": "#aaa9aa",
       "wikidata": "Q2109946",
       "territory": 1150
     },
@@ -2746,7 +2746,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7fae5a",
+      "colour": "#819b6d",
       "wikidata": null,
       "territory": 1148
     },
@@ -2759,7 +2759,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9bc27a",
+      "colour": "#9cb28a",
       "wikidata": null,
       "territory": 1149
     },
@@ -2772,7 +2772,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6f9a4c",
+      "colour": "#71885e",
       "wikidata": null,
       "territory": 667
     },
@@ -2785,7 +2785,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8db86a",
+      "colour": "#5f734e",
       "wikidata": "Q3175929"
     },
     {
@@ -2796,7 +2796,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9fb4b8",
+      "colour": "#a5b0b2",
       "wikidata": "Q166176",
       "territory": 1822
     },
@@ -2808,7 +2808,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a0a888",
+      "colour": "#9ca18f",
       "wikidata": "Q1580934",
       "territory": 1825
     },
@@ -2820,7 +2820,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#88a87c",
+      "colour": "#8c9e86",
       "wikidata": "Q4351573",
       "territory": 1823
     },
@@ -2832,7 +2832,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7f9f6e",
+      "colour": "#829479",
       "wikidata": "Q385084",
       "territory": 1824
     },
@@ -2845,7 +2845,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8fae7d",
+      "colour": "#92a388",
       "wikidata": "Q214361",
       "territory": 1820
     },
@@ -2857,7 +2857,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8fa88a",
+      "colour": "#93a191",
       "wikidata": null
     },
     {
@@ -2868,7 +2868,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#93b19b",
+      "colour": "#9aaa9e",
       "wikidata": null
     },
     {
@@ -2879,7 +2879,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9aa673",
+      "colour": "#949b7e",
       "wikidata": null
     },
     {
@@ -2890,7 +2890,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b9895a",
+      "colour": "#a4896f",
       "wikidata": "Q33543"
     },
     {
@@ -2901,7 +2901,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5bc891",
+      "colour": "#74af91",
       "wikidata": "Q837187",
       "showName": false
     },
@@ -2913,7 +2913,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9db0a4",
+      "colour": "#a1aca5",
       "wikidata": null
     },
     {
@@ -2924,7 +2924,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#c4b087",
+      "colour": "#b6ab95",
       "wikidata": null
     },
     {
@@ -2935,7 +2935,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7f9c6a",
+      "colour": "#819175",
       "wikidata": "Q27015"
     },
     {
@@ -2946,7 +2946,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a58c6a",
+      "colour": "#988a77",
       "wikidata": null
     },
     {
@@ -2958,7 +2958,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b5a582",
+      "colour": "#aaa18d",
       "wikidata": null
     }
   ]
