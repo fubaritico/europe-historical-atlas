@@ -1,5 +1,5 @@
 import { effectiveSuzerains } from '@europe-historical-atlas/core/data/paintOrder'
-import { hasExtent } from '@europe-historical-atlas/core/editor/extent'
+import { politiesWithExtent } from '@europe-historical-atlas/core/editor/extent'
 
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
@@ -63,6 +63,7 @@ export function polityRows(
     if (siblings === undefined) children.set(group, [polity])
     else siblings.push(polity)
   }
+  const withExtent = politiesWithExtent(document)
   const rows: PolityRow[] = []
   const listed = new Set<string>()
   const walk = (polity: YearPolity, depth: number, suzerainName: string | null): void => {
@@ -74,7 +75,7 @@ export function polityRows(
       rank: polity.rank ?? '',
       dates: datesOf(polity.existsFrom, polity.existsTo),
       colour: colours.get(polity.id) ?? null,
-      hasTerritory: hasExtent(document, polity.id),
+      hasTerritory: withExtent.has(polity.id),
       depth,
       suzerainName,
       wikidata: polity.wikidata,

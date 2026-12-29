@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import chrome from '../../../styles/editor-chrome.css?raw'
+import chrome from '../styles/editor-chrome.css?raw'
 
-import { CITY_ROW_HEIGHT, rowWindow } from './rowWindow'
+import { LIST_ROW_HEIGHT, rowWindow } from './rowWindow'
 
 /** A list of rows 24 px tall, in a view of 240 px — ten rows — with five drawn beyond it on each side. */
 const LIST = { rowHeight: 24, viewHeight: 240, beyond: 5 }
@@ -95,9 +95,14 @@ describe('rowWindow', () => {
   })
 })
 
-describe('CITY_ROW_HEIGHT', () => {
-  it('is the height the stylesheet gives a row', () => {
-    const height = /\n\.layer-row \{[^}]*?\n {2}height: (\d+)px;/.exec(chrome)?.[1]
-    expect(height).toBe(String(CITY_ROW_HEIGHT))
+describe('LIST_ROW_HEIGHT', () => {
+  it.each(['layer-row', 'polity-row'])('is the height the stylesheet gives a .%s', (row) => {
+    const height = new RegExp(`\\n\\.${row} \\{[^}]*?\\n {2}height: (\\d+)px;`).exec(chrome)?.[1]
+    expect(height).toBe(String(LIST_ROW_HEIGHT))
+  })
+
+  // {Polities}' list is a flex column: rows free to shrink came out 23 px tall, and the gaps would shrink with them.
+  it('is held by the rows of {Polities}, which may not shrink', () => {
+    expect(chrome).toMatch(/\n\.polities__list > li \{\n {2}flex: 0 0 auto;/)
   })
 })

@@ -1,13 +1,17 @@
 /**
  * Which rows of a long list are drawn (CARTO-485): `{Cities}` lists thirteen thousand cities and shows some twenty —
  * drawing them all made every box ticked, every filter lifted and the panel's opening wait on thirteen thousand rows.
+ * `{Polities}` the same since 2026-12-29: 787 rows built again each time its panel was docked or floated.
  * Only the rows in view are in the page, with a few either side so a scroll never shows a blank, and two gaps stand
  * for the rest, so the list keeps its whole height and its scrollbar. Pure arithmetic over the list's measures —
  * jsdom lays nothing out.
  */
 
-/** The height of a city's row, in CSS pixels — the stylesheet's `.layer-row`, pinned to it by a test. */
-export const CITY_ROW_HEIGHT = 24
+/**
+ * The height of a row of `{Cities}` and of `{Polities}`, in CSS pixels — the stylesheet's `.layer-row` and `.polity-row`,
+ * pinned to it by a test.
+ */
+export const LIST_ROW_HEIGHT = 24
 
 /** How many rows are drawn beyond the view, above and below: a scroll of a few rows shows rows already there. */
 export const ROWS_BEYOND_VIEW = 20

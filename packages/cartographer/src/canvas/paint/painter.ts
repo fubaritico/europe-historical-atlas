@@ -558,7 +558,8 @@ function paintFills(ctx: Painter2D, scene: CanvasScene, style: PaintStyle): void
 }
 
 /**
- * Add one closed ring to the current path.
+ * Add one closed ring to the current path, to be filled and clipped by: both close every outline themselves, so
+ * `closePath` is left out — it costs a reading of the whole path in Chrome ({@link addRunToPath}).
  * @param ctx - the context
  * @param ring - the ring, in screen pixels
  */
@@ -567,7 +568,6 @@ function addRingToPath(ctx: Painter2D, ring: readonly Point[]): void {
   if (first === undefined || ring.length < 3) return
   ctx.moveTo(first[0], first[1])
   for (const point of ring.slice(1)) ctx.lineTo(point[0], point[1])
-  ctx.closePath()
 }
 
 /**
@@ -581,7 +581,12 @@ function addRingToPath(ctx: Painter2D, ring: readonly Point[]): void {
  *
  * **The last point is always kept**, whatever its distance from the one before. Dropping it would
  * shorten an open coast by up to a pixel at every repaint and, worse, leave a closed ring's final
- * segment to be invented by `closePath` across a gap that is not there.
+ * segment to be invented by its closing across a gap that is not there.
+ *
+ * **A closed run is closed by a line to its first point, never by `closePath`**: Chrome reads the whole path again at
+ * each `closePath`, and the coastline is one path of thousands of islands — 230 ms of the 270 ms a repaint took on the
+ * map of 1500, at every pan, zoom and resize (measured 2026-12-29, Chrome 153 and 159). At a hairline's width the
+ * missing join does not show.
  * @param ctx - the context, transformed to backdrop pixels
  * @param run - the run to add
  * @param minGapSquared - the squared distance below which a point cannot move a screen pixel
@@ -610,7 +615,8 @@ function addRunToPath(ctx: Painter2D, run: VectorRun, minGapSquared: number): vo
     keptX = x
     keptY = y
   }
-  if (run.closed === true) ctx.closePath()
+  const start = points[0]
+  if (run.closed === true && start) ctx.lineTo(start[0], start[1])
 }
 
 /**

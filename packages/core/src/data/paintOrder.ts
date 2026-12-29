@@ -130,6 +130,15 @@ export function vassalsOf(polities: readonly YearPolity[], id: string): Set<stri
 export const MAX_HOMAGE_DEPTH = 8
 
 /**
+ * Each polity's declared suzerain, by id — read once for a walk up the chains of homage, or for many.
+ * @param polities - the year's polities
+ * @returns the suzerain of each, `null` for a polity owing nobody
+ */
+function declaredSuzerains(polities: readonly YearPolity[]): ReadonlyMap<string, string | null> {
+  return new Map(polities.map((polity) => [polity.id, polity.suzerain]))
+}
+
+/**
  * A polity's depth in its chain of homage: 0 when it owes nobody, 1 for a vassal of such a polity, and so on.
  *
  * Walks the declared suzerains. A suzerain the list does not hold ends the chain, as in
@@ -140,7 +149,16 @@ export const MAX_HOMAGE_DEPTH = 8
  * @returns the number of suzerains above it
  */
 export function homageDepth(polities: readonly YearPolity[], id: string): number {
-  const suzerainOf = new Map(polities.map((polity) => [polity.id, polity.suzerain]))
+  return depthUnder(declaredSuzerains(polities), id)
+}
+
+/**
+ * {@link homageDepth}, over the suzerains already read.
+ * @param suzerainOf - each polity's declared suzerain
+ * @param id - whose depth
+ * @returns the number of suzerains above it
+ */
+function depthUnder(suzerainOf: ReadonlyMap<string, string | null>, id: string): number {
   const walked = new Set<string>([id])
   let depth = 0
   for (let at = suzerainOf.get(id) ?? null; at !== null; at = suzerainOf.get(at) ?? null) {
@@ -191,7 +209,22 @@ export function wouldExceedHomageDepth(
   polityId: string | null,
   suzerain: string | null
 ): boolean {
-  if (suzerain === null) return false
+  return homageLimit(polities, polityId)(suzerain)
+}
+
+/**
+ * {@link wouldExceedHomageDepth} for one polity against many suzerains, **the year read once**: the form asks it of
+ * every polity of the year, and reading them all again for each took 60 ms at every letter typed (787 polities).
+ * @param polities - the year's polities
+ * @param polityId - the polity whose suzerain is set, or `null` for one not created yet (no vassals)
+ * @returns whether a suzerain proposed would push a chain past the limit
+ */
+export function homageLimit(
+  polities: readonly YearPolity[],
+  polityId: string | null
+): (suzerain: string | null) => boolean {
+  const suzerainOf = declaredSuzerains(polities)
   const below = polityId === null ? 0 : deepestVassalBelow(polities, polityId)
-  return homageDepth(polities, suzerain) + 1 + below > MAX_HOMAGE_DEPTH
+  return (suzerain) =>
+    suzerain !== null && depthUnder(suzerainOf, suzerain) + 1 + below > MAX_HOMAGE_DEPTH
 }

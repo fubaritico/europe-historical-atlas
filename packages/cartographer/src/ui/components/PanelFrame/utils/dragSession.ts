@@ -158,10 +158,15 @@ export function followMove(
   const dx = pointer.clientX - session.x
   const dy = pointer.clientY - session.y
   if (!session.started && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return
-  session.started = true
+  if (!session.started) {
+    session.started = true
+    frame.dataset.dragging = 'true'
+    place(frame, session.rect)
+    frame.style.willChange = 'transform'
+  }
   const rect = movedRect(session.rect, dx, dy, window)
-  frame.dataset.dragging = 'true'
-  place(frame, rect)
+  // Laid over the window once, then slid: a panel moved by its left and top is painted again at every step.
+  frame.style.transform = `translate(${String(rect.x - session.rect.x)}px, ${String(rect.y - session.rect.y)}px)`
   const { dock, slots } = session.geometry
   session.target = dropTarget({
     pointer: { x: pointer.clientX, y: pointer.clientY },

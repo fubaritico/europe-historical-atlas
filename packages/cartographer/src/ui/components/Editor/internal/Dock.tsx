@@ -50,14 +50,14 @@ export function Dock({ store, ...deps }: PanelDeps) {
     else floatPanel(id, target.rect)
   }
   const frameOf = (id: PanelId, place: Parameters<typeof PanelFrame>[0]['place']) => {
-    const fold = folds.foldOf(id, place.kind)
+    const folded = folds.foldedOf(id, place.kind)
     return (
       <PanelFrame
         key={id}
         id={id}
         place={place}
         inert={imageMode && !IMAGE_MODE_PANELS.includes(id)}
-        folded={fold?.folded === true}
+        folded={folded === true}
         geometry={(panel): DockGeometry => dockGeometry(stack.current, panel)}
         insertLine={line}
         onDrop={handleDrop}
@@ -67,7 +67,7 @@ export function Dock({ store, ...deps }: PanelDeps) {
           ? { rank: panelFront.indexOf(id) + 2, onActivate: bringPanelToFront }
           : { onHeadClick: folds.open })}
       >
-        <DockedPanel id={id} fold={fold} store={store} {...deps} />
+        <DockedPanel id={id} folded={folded} onOpen={folds.open} store={store} {...deps} />
       </PanelFrame>
     )
   }

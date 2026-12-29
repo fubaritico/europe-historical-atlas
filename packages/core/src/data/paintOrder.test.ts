@@ -5,6 +5,7 @@ import {
   deepestVassalBelow,
   effectiveSuzerains,
   homageDepth,
+  homageLimit,
   paintOrder,
   paintRanks,
   vassalsOf,
@@ -242,6 +243,17 @@ describe('wouldExceedHomageDepth', () => {
     it('reads a polity not created yet as having no vassal', () => {
       expect(wouldExceedHomageDepth(chain(MAX_HOMAGE_DEPTH - 1), null, 'c7')).toBe(false)
       expect(wouldExceedHomageDepth(chain(MAX_HOMAGE_DEPTH), null, 'c8')).toBe(true)
+    })
+
+    // The form asks it of every polity of the year: read once, it answers for each.
+    it('answers for many suzerains over one reading of the year', () => {
+      const tooDeep = homageLimit([...chain(MAX_HOMAGE_DEPTH), polity('new')], 'new')
+      expect([tooDeep('c7'), tooDeep('c8'), tooDeep('c0'), tooDeep(null)]).toEqual([
+        false,
+        true,
+        false,
+        false,
+      ])
     })
 
     it('never refuses owing nobody', () => {

@@ -1,4 +1,4 @@
-import { vassalsOf, wouldExceedHomageDepth } from '@europe-historical-atlas/core/data/paintOrder'
+import { homageLimit, vassalsOf } from '@europe-historical-atlas/core/data/paintOrder'
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
 import { PEOPLE_RANK } from '@europe-historical-atlas/core/data/tribes'
@@ -286,7 +286,7 @@ export function rankChoices(polities: readonly Pick<YearPolity, 'rank'>[]): stri
  * vassals at any depth**: choosing one of those would close a loop of homage, which the document refuses
  * (`updatePolity`). Offering it and then refusing it would be a choice the form pretends to give. **Nor
  * one that would seat the polity, or a vassal below it, deeper than `MAX_HOMAGE_DEPTH`**
- * (`wouldExceedHomageDepth`), which the document refuses as well (`addPolity`, `updatePolity`).
+ * (`homageLimit`), which the document refuses as well (`addPolity`, `updatePolity`).
  * @param polities - the year's polities
  * @param editing - the polity being edited, or `null` when creating one
  * @returns the choices, in list order
@@ -297,8 +297,8 @@ export function suzerainChoices(
 ): DraftOption[] {
   const below = editing === null ? new Set<string>() : vassalsOf(polities, editing)
   if (editing !== null) below.add(editing)
+  const tooDeep = homageLimit(polities, editing)
   return polities
-    .filter((polity) => !below.has(polity.id))
-    .filter((polity) => !wouldExceedHomageDepth(polities, editing, polity.id))
+    .filter((polity) => !below.has(polity.id) && !tooDeep(polity.id))
     .map((polity) => ({ value: polity.id, label: polity.name }))
 }

@@ -53,27 +53,30 @@ export function CityFiltersDialog({
   // Render
   return (
     <Modal isOpen={open} onClose={handleClose} aria-label={t('filters')}>
-      <div className="short-dialogue short-dialogue--wide">
-        <Card>
-          <Card.Header>{t('filters')}</Card.Header>
-          <Card.Body>
-            <CityStates {...boxes} />
-            <ListFilter value={query} onChange={setQuery} label={t('filterHolders')} />
-            <MapHolders {...boxes} query={query} />
-            <OffMapHolders {...boxes} query={query} />
-          </Card.Body>
-          <Card.Footer align="end">
-            {/* Never disabled: greyed under the press, it would drop the keyboard's focus (review A11Y-001); with nothing
-                ticked it does nothing. */}
-            <Button type="button" variant="secondary" onClick={onUntickAll}>
-              {t('untickAll')}
-            </Button>
-            <Button type="button" onClick={handleClose}>
-              {t('closeFilters')}
-            </Button>
-          </Card.Footer>
-        </Card>
-      </div>
+      {/* Closed, it holds nothing: a box a polity, some eight thousand elements built again at each render. */}
+      {open ? (
+        <div className="short-dialogue short-dialogue--wide">
+          <Card>
+            <Card.Header>{t('filters')}</Card.Header>
+            <Card.Body>
+              <CityStates {...boxes} />
+              <ListFilter value={query} onChange={setQuery} label={t('filterHolders')} />
+              <MapHolders {...boxes} query={query} />
+              <OffMapHolders {...boxes} query={query} />
+            </Card.Body>
+            <Card.Footer align="end">
+              {/* Never disabled: greyed under the press, it would drop the keyboard's focus (review A11Y-001); with nothing
+                  ticked it does nothing. */}
+              <Button type="button" variant="secondary" onClick={onUntickAll}>
+                {t('untickAll')}
+              </Button>
+              <Button type="button" onClick={handleClose}>
+                {t('closeFilters')}
+              </Button>
+            </Card.Footer>
+          </Card>
+        </div>
+      ) : null}
     </Modal>
   )
 }

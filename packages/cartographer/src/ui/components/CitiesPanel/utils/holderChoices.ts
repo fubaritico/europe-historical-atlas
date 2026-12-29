@@ -1,4 +1,4 @@
-import { sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
+import { isIdentified, sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
 
 import { NO_HOLDER, holderKey } from '../../../../state/citiesSlice'
 import { territoryKey } from '../../../../state/holderMatch'
@@ -66,11 +66,12 @@ function rowFinder(
   rows: readonly PolityRow[]
 ): (holder: CityHolder | null) => PolityRow | undefined {
   const found = new Map<string, PolityRow | undefined>()
+  const identified = rows.filter(isIdentified)
   return (holder) => {
     if (holder === null || territoryKey(holder) === null) return undefined
     const key = `${holder.wikidata ?? ''}|${String(holder.territory ?? '')}`
     if (found.has(key)) return found.get(key)
-    const row = rows.find((each) => territoryKey(each) !== null && sameTerritory(each, holder))
+    const row = identified.find((each) => sameTerritory(each, holder))
     found.set(key, row)
     return row
   }

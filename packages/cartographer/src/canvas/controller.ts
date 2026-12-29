@@ -212,7 +212,12 @@ function frameView(it: LiveCanvas): void {
  * @param viewport - the view the gesture produced
  */
 function settle(it: LiveCanvas, viewport: Viewport): void {
-  it.deps.store.getState().setViewport(clampToCover(viewport, it.size, it.deps.frame.size))
+  const state = it.deps.store.getState()
+  const held = clampToCover(viewport, it.size, it.deps.frame.size)
+  const { scale, originX, originY } = state.viewport
+  // The view already on screen, written again, would paint the map a second time at every step of a resize.
+  if (held.scale === scale && held.originX === originX && held.originY === originY) return
+  state.setViewport(held)
 }
 
 /**

@@ -198,6 +198,24 @@ describe('PolityDialog', () => {
   })
 
   describe('edge cases', () => {
+    // Its form lists every polity of the year: closed, it was worked out again at each panel docked (2026-12-29).
+    it('holds no form while closed', () => {
+      const store = createCartographerStore({
+        edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
+        viewport: { viewport: UNFRAMED },
+      })
+      renderInEnglish(
+        <PolityDialog
+          store={store}
+          editing={null}
+          isOpen={false}
+          onClose={vi.fn()}
+          wikidata={NO_WIKIDATA}
+        />
+      )
+      expect(document.querySelector('dialog')?.childElementCount).toBe(0)
+    })
+
     it('cancels without creating, and opens blank the next time', async () => {
       const { store, onClose, user } = openDialog()
       await user.type(field('Name'), 'France')

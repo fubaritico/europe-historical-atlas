@@ -1,5 +1,5 @@
+import { useRowWindow } from '../../../hooks/useRowWindow'
 import { useTranslation } from '../../../hooks/useTranslation'
-import { useRowWindow } from '../hooks/useRowWindow'
 import { useShowChosenCity } from '../hooks/useShowChosenCity'
 import { CITIES_PANEL_MESSAGES } from '../i18n'
 

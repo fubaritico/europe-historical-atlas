@@ -18,6 +18,9 @@ import { Dock } from './Dock'
 
 const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
 
+/** What a command did goes nowhere here — one function for good, as the editor hands it to the memoised panels. */
+const SAID = (): undefined => undefined
+
 /**
  * A box as `getBoundingClientRect` returns it.
  * @param left - its left
@@ -187,6 +190,22 @@ describe('Dock', () => {
       expect(screen.getByRole('button', { name: 'Hide borders' })).toBeTruthy()
       expect(store.getState().openPanel).toBe('layers')
       expect(store.getState().panelLayout.docked).toContain('layers')
+    })
+
+    // The dev, 2026-12-29: « le fait de déplacer un panneau, tout se rafraîchit super lentement ».
+    it('renders no panel again when one is moved over the window', () => {
+      const store = testStore()
+      const coloursOf = vi.fn(COLOURS.coloursOf)
+      renderInEnglish(<Dock store={store} colours={{ coloursOf }} onResult={SAID} />)
+      act(() => {
+        store.getState().floatPanel('layers', { x: 400, y: 200, width: 280, height: 200 })
+      })
+      // {Polities} and {Cities} read the colours at each of their renders.
+      expect(coloursOf).toHaveBeenCalled()
+      coloursOf.mockClear()
+      drag('Layers', [500, 210], [300, 300])
+      expect(store.getState().panelLayout.floating.layers?.x).toBe(200)
+      expect(coloursOf).not.toHaveBeenCalled()
     })
 
     it('opens a docked panel from the keyboard, ‹enter› on its title', () => {

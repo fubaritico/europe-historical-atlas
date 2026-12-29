@@ -626,13 +626,22 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
   // L3–L4: N/A — nothing is refused, nothing is read.
 
   describe('edge cases', () => {
+    // A box a polity: closed, the dialogue held eight thousand elements on the map of 1500 (2026-12-29).
+    it('holds nothing while closed, and its boxes once open', async () => {
+      const { user } = mount([PARIS, METZ])
+      const closed = document.querySelector('dialog[aria-label="Advanced filters"]')
+      expect(closed?.childElementCount).toBe(0)
+      expect(within(await openFilters(user)).getAllByRole('checkbox').length).toBeGreaterThan(0)
+    })
+
     it('greys a polity of the map with no Wikidata id: it cannot be ticked', async () => {
       const { store, user } = mount([PARIS, METZ])
       act(() => {
         const france = store.getState().document.polities.find(({ id }) => id !== 'hre')
         if (france === undefined) throw new Error('the fixture has France')
         france.wikidata = null
-        store.getState().setCities([PARIS, METZ])
+        // The document is edited in place: the version says it changed, as every edition does.
+        store.setState({ version: store.getState().version + 1 })
       })
       const dialogue = await openFilters(user)
       const box = within(dialogue).getByRole('checkbox', {

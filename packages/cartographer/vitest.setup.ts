@@ -129,3 +129,11 @@ HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
  * exist — the same reason as the 2D context above.
  */
 Element.prototype.scrollIntoView = noop
+
+/**
+ * `scrollTo` and `matchMedia`, for the same reason: `{Polities}` and `{Cities}` scroll to the row chosen by its place
+ * (`showListRow`), smoothly unless the system asks for less motion. A test of the scroll records its own.
+ */
+Element.prototype.scrollTo = noop
+window.matchMedia = (query) =>
+  ({ matches: false, media: query }) as ReturnType<typeof window.matchMedia>

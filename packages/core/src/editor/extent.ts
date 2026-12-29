@@ -26,14 +26,25 @@ export function extentMembers(doc: YearDocument, id: string): string[] {
 }
 
 /**
- * Whether a polity's extent holds any ground — a ring of its own, or one of a vassal at any depth.
+ * Every polity whose extent holds ground — a ring of its own, or one of a vassal at any depth. **The document read
+ * once**: from each polity with a ring up its suzerains, rather than down the vassals of every one.
  * @param doc - the document
- * @param id - whose extent
- * @returns `true` when something of the extent is drawn
+ * @returns their ids
  */
-export function hasExtent(doc: YearDocument, id: string): boolean {
-  const members = new Set(extentMembers(doc, id))
-  return doc.claims.some((claim) => members.has(claim.polity) && claim.rings.length > 0)
+export function politiesWithExtent(doc: YearDocument): ReadonlySet<string> {
+  const suzerainOf = new Map(doc.polities.map((polity) => [polity.id, polity.suzerain]))
+  const held = new Set<string>()
+  for (const claim of doc.claims) {
+    if (claim.rings.length === 0) continue
+    // Stops at one already marked: its suzerains are too, and a loop of homage ends there.
+    for (
+      let at: string | null = claim.polity;
+      at !== null && !held.has(at);
+      at = suzerainOf.get(at) ?? null
+    )
+      held.add(at)
+  }
+  return held
 }
 
 /**

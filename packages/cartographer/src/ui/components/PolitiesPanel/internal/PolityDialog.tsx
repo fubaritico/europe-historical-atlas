@@ -1,17 +1,11 @@
 import { Modal } from '@fubaritico/react/Modal'
 
-import { useCmsAddition } from '../../../hooks/useCmsAddition'
-import { useLiveTerritories } from '../../../hooks/useLiveTerritories'
 import { useTranslation } from '../../../hooks/useTranslation'
-import { useWikidataItem } from '../../../hooks/useWikidataItem'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
-import { rankWarnings } from '../../../utils/rankWarnings'
-import { territoryOptions } from '../../../utils/territoryOptions'
-import { territoryProposals } from '../../../utils/territoryProposals'
-import { wikidataViewOf } from '../../../utils/wikidataView'
-import { POLITY_FORM_MESSAGES, PolityForm } from '../../PolityForm'
-import { usePolityDraft } from '../hooks/usePolityDraft'
+import { POLITY_FORM_MESSAGES } from '../../PolityForm'
 import { ignoreOverlayClick } from '../utils/ignoreOverlayClick'
+
+import { BoundPolityForm } from './BoundPolityForm'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { WikidataSource } from '../../../../wikidata/wikidataSource'
@@ -37,11 +31,14 @@ export interface PolityDialogProps {
 /**
  * The polity's dialogue — `[+ New polity]` (`s02`'s *"create a polity from nothing"*, *"validating the
  * form hands me the Pen"*) and *[Edit properties…]* (`s07`'s *"the same form as creation opens, filled
- * with its current values"*, the id kept). The binding of the shell/view/binding split: the only place
- * that knows there is a store.
+ * with its current values"*, the id kept). Only the dialogue: the form's binding, which reads the store,
+ * is `BoundPolityForm`.
  *
  * **A click on the backdrop does not close it**: the design system's own warning — a dialogue holding
  * typed work must not lose it to a stray click. Escape, Cancel and the cross do.
+ *
+ * **Closed, it holds nothing**: the form lists every polity of the year, and closed it was worked out again at each
+ * render of the editor — a panel docked or floated (2026-12-29). The draft goes with it.
  * @param props - the store, the polity edited if any, the open state the caller owns, and Wikidata
  * @param props.store - the store the polity is created or changed in, and the Pen aimed through
  * @param props.editing - the polity to change, or `null` to create one; read when the dialogue mounts
@@ -51,52 +48,25 @@ export interface PolityDialogProps {
  * @returns the dialogue
  */
 export function PolityDialog({ store, editing, isOpen, onClose, wikidata }: PolityDialogProps) {
-  // Store
-  const territories = store((state) => state.territories)
-
   // Context
   const form = useTranslation(POLITY_FORM_MESSAGES)
   const action = useTranslation(ACTION_MESSAGES)
 
-  // State
-  const { draft, close, ...rest } = usePolityDraft(store, editing, onClose)
-  const reading = useWikidataItem(wikidata, draft.wikidata)
-  const stale = useLiveTerritories(store, isOpen && draft.territory === null)
-
   // Derived
   const title = editing === null ? action('newPolity') : form('editTitle')
-  const { document } = store.getState()
-  const others = document.polities.filter((polity) => polity.id !== editing?.id)
-  const warnings = rankWarnings(draft, editing?.id ?? null, document.polities)
-  const proposals = territoryProposals(
-    draft,
-    territories.find(({ id }) => String(id) === draft.territory)
-  )
-  const wikidataView = wikidataViewOf(reading, draft, document.year, others)
-
-  const options = territoryOptions(territories, (values) => form('territoryLabel', values))
-
-  // Handlers
-  const addToCms = useCmsAddition(store, draft, wikidataView, rest.onField, stale)
 
   // Render
   return (
-    <Modal isOpen={isOpen} onClose={close} onOverlayClick={ignoreOverlayClick} aria-label={title}>
-      <PolityForm
-        // The draft's errors, its choices, its box « Montrer dans l'atlas » and its gestures, as the hook gives them
-        {...rest}
-        title={title}
-        draft={draft}
-        territories={options}
-        rankWarnings={warnings}
-        territoryProposals={proposals}
-        addToCms={addToCms}
-        idLocked={editing !== null}
-        onCancel={close}
-        wikidata={wikidataView}
-        // Wikidata only ever writes on the author's click, through the same path as typing
-        onUseWikidata={rest.onField}
-      />
+    <Modal isOpen={isOpen} onClose={onClose} onOverlayClick={ignoreOverlayClick} aria-label={title}>
+      {isOpen ? (
+        <BoundPolityForm
+          store={store}
+          editing={editing}
+          title={title}
+          onClose={onClose}
+          wikidata={wikidata}
+        />
+      ) : null}
     </Modal>
   )
 }

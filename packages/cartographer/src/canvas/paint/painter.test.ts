@@ -906,8 +906,35 @@ describe('painter', () => {
       const drawn = calls.filter((call) => call.op === 'lineTo').map((call) => call.args[0])
 
       // Dropping it shortens an open coast by up to a pixel on every repaint and, worse, leaves a
-      // closed ring's final segment to be invented by `closePath` across a gap that is not there.
+      // closed ring's final segment to be invented by its closing across a gap that is not there.
       expect(drawn).toContain(100.01)
+    })
+
+    // Chrome reads the whole path again at each `closePath`: over the coastline's thousands of islands, 230 ms a repaint.
+    it('closes an island by a line to its first point, never by closePath', () => {
+      const { ctx, calls } = recordingContext()
+      const island: Point[] = [
+        [10, 10],
+        [60, 10],
+        [60, 60],
+      ]
+      const run = scene({
+        vectors: {
+          coast: [
+            { points: island, bounds: { left: 10, top: 10, right: 60, bottom: 60 }, closed: true },
+          ],
+          rivers: [],
+          scale: 1,
+          originX: 0,
+          originY: 0,
+        },
+      })
+
+      paintCanvas(ctx, SIZE, run, STYLE)
+
+      const lines = calls.filter((call) => call.op === 'lineTo').map((call) => call.args)
+      expect(lines.at(-1)).toEqual([10, 10])
+      expect(ops(calls)).not.toContain('closePath')
     })
 
     it('draws nothing and sets no transform when the layers have not loaded', () => {
@@ -1079,7 +1106,7 @@ describe('painter — fills and handles', () => {
         calls.filter((call) => call.op === 'fill' && call.fillStyle === '#54719b')
       ).toHaveLength(1)
       expect(
-        calls.filter((call) => call.op === 'closePath' && call.fillStyle === '#54719b')
+        calls.filter((call) => call.op === 'moveTo' && call.fillStyle === '#54719b')
       ).toHaveLength(2)
     })
   })

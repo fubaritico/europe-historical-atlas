@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 
-import { showListRow } from '../../../utils/showListRow'
-import { CITY_ROW_HEIGHT, ROWS_BEYOND_VIEW, rowWindow } from '../utils/rowWindow'
+import { LIST_ROW_HEIGHT, ROWS_BEYOND_VIEW, rowWindow } from '../utils/rowWindow'
+import { showListRow } from '../utils/showListRow'
 
 import type { RowWindow } from '../utils/rowWindow'
 
@@ -11,12 +11,14 @@ export interface RowWindowHandle {
   listRef: (list: HTMLUListElement | null) => (() => void) | undefined
   /** The rows to draw, and the gaps standing for the others. */
   rows: RowWindow
-  /** Scroll the list to a row given by its index, drawn or not. */
+  /** Scroll the list to a row given by its index, drawn or not — centred, unless it is already in view. */
   show: (index: number) => void
+  /** Scroll the list, at once and no further than needed, so a row given by its index is in view — the keys' cursor. */
+  reveal: (index: number) => void
 }
 
 /**
- * The rows of `{Cities}`' list that are in view (CARTO-485, `rowWindow`), bound to the list element: its scroll and its
+ * The rows of a long list — `{Cities}`', `{Polities}`' — that are in view (CARTO-485, `rowWindow`), bound to the list element: its scroll and its
  * height are listened to, and the window moves **only when the first row in view changes** — a scroll within a row
  * renders nothing.
  * @param count - how many rows the list holds
@@ -35,7 +37,7 @@ export function useRowWindow(count: number): RowWindowHandle {
     list.current = node
     if (node === null) return undefined
     const readScroll = (): void => {
-      setFirstInView(Math.floor(node.scrollTop / CITY_ROW_HEIGHT))
+      setFirstInView(Math.floor(node.scrollTop / LIST_ROW_HEIGHT))
     }
     const readHeight = (): void => {
       setViewHeight(node.clientHeight)
@@ -54,7 +56,16 @@ export function useRowWindow(count: number): RowWindowHandle {
   }, [])
   const show = useCallback((index: number) => {
     if (list.current === null) return
-    showListRow(list.current, { top: index * CITY_ROW_HEIGHT, height: CITY_ROW_HEIGHT })
+    showListRow(list.current, { top: index * LIST_ROW_HEIGHT, height: LIST_ROW_HEIGHT })
+  }, [])
+  const reveal = useCallback((index: number) => {
+    const node = list.current
+    if (node === null) return
+    const top = index * LIST_ROW_HEIGHT
+    const bottom = top + LIST_ROW_HEIGHT
+    if (top < node.scrollTop) node.scrollTop = top
+    else if (bottom > node.scrollTop + node.clientHeight)
+      node.scrollTop = bottom - node.clientHeight
   }, [])
 
   // Return
@@ -62,11 +73,12 @@ export function useRowWindow(count: number): RowWindowHandle {
     listRef,
     rows: rowWindow({
       count,
-      rowHeight: CITY_ROW_HEIGHT,
+      rowHeight: LIST_ROW_HEIGHT,
       firstInView,
       viewHeight,
       beyond: ROWS_BEYOND_VIEW,
     }),
     show,
+    reveal,
   }
 }

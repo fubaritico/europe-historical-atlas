@@ -643,8 +643,15 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
     it('gives the focus back to the list when the dialogue closes', async () => {
       const { user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
+      // A browser gives the focus to nothing behind an open dialogue, which jsdom does not know (seen 2026-12-29).
+      const list = screen.getByRole('listbox', { name: 'Polities', hidden: true })
+      let openThen: Element | null | undefined
+      list.addEventListener('focus', () => {
+        openThen = document.querySelector('dialog[open]')
+      })
       await user.click(open().getByRole('button', { name: 'Cancel' }))
-      expect(document.activeElement).toBe(screen.getByRole('listbox', { name: 'Polities' }))
+      expect(document.activeElement).toBe(list)
+      expect(openThen).toBeNull()
     })
 
     // The dev, 2026-10-29: « quand je sélectionne un item dans la liste […] si j'appuie sur la touche entrée, il faut que

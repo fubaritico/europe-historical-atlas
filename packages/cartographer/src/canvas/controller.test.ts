@@ -1458,9 +1458,8 @@ describe('the tools on the canvas', () => {
 
 describe('the tools — what the review found', () => {
   describe('happy path', () => {
-    // ARCH-101: assigning the overlay's size clears it, so a resize must leave it repainted. This holds
-    // through two paths — `resize` repaints it itself, and the view `settle` publishes repaints it too —
-    // and the test asserts the behaviour, not which path. Removing either alone does not fail it.
+    // ARCH-101: assigning the overlay's size clears it, so a resize must leave it repainted — by `resize` itself: a view
+    // the resize leaves as it was is not published again, which painted the whole map a second time (2026-12-29).
     it('keeps the outline in progress on screen across a resize', () => {
       let fire: () => void = () => undefined
       const original = globalThis.ResizeObserver
@@ -1522,7 +1521,9 @@ describe('the tools — what the review found', () => {
       aimAtFrance(store)
       for (const at of CANVAS_TRIANGLE.slice(0, 2)) click(node, at)
       ops.length = 0
+      const seen = store.getState().viewport
       fire()
+      expect(store.getState().viewport).toBe(seen)
       const lastPaint = ops.slice(ops.lastIndexOf('clearRect'))
       expect(ops).toContain('clearRect')
       expect(lastPaint.filter((op) => op === 'arc')).toHaveLength(2)

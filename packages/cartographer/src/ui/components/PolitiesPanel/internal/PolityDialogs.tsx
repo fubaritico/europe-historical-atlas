@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+
 import { SyncPolityDialog } from '../../SyncPolityDialog'
 import { usePolityDeletion } from '../hooks/usePolityDeletion'
 import { usePolityForm } from '../hooks/usePolityForm'
@@ -49,7 +51,8 @@ export function PolityDialogs({ store, onResult, wikidata }: PolityDialogsProps)
 
   // Handlers
   const handleEdited = () => {
-    form.close()
+    // Out of the page first: while it is open, the browser lets nothing behind it take the focus.
+    flushSync(form.close)
     // A dialogue unmounted rather than closed gives the focus back to nothing
     focusPolityList()
   }

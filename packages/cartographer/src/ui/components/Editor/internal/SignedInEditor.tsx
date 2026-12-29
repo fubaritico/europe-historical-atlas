@@ -1,3 +1,5 @@
+import { useCallback } from 'react'
+
 import { useTranslation } from '../../../hooks/useTranslation'
 import { APP_MESSAGES } from '../../../i18n/app'
 import { writeResult } from '../../../utils/statusBar'
@@ -78,15 +80,19 @@ export function SignedInEditor({
   const app = useTranslation(APP_MESSAGES)
 
   // Refs
-  const { status, action, result, feature } = useStatusZones()
+  const { status, action, result: resultRef, feature } = useStatusZones()
 
   // Handlers
-  const handleResult = (message: string | null) => {
-    writeResult(result.current, message)
-  }
+  // The same across renders: the panels are memoised on it (`DockedPanel`).
+  const handleResult = useCallback(
+    (message: string | null) => {
+      writeResult(resultRef.current, message)
+    },
+    [resultRef]
+  )
 
   // Effects
-  useRelayedResults(results, result)
+  useRelayedResults(results, resultRef)
 
   // Render
   return (
@@ -100,14 +106,14 @@ export function SignedInEditor({
           label={app('mapLabel', { year: String(year) })}
           statusRef={status}
           actionRef={action}
-          resultRef={result}
+          resultRef={resultRef}
           featureRef={feature}
           {...{ colours, history, imageDesk }}
         />
       }
       rail={<InertToolRail store={store} colours={colours} />}
       dock={<Dock store={store} colours={colours} onResult={handleResult} />}
-      status={<StatusRow action={action} result={result} position={status} feature={feature} />}
+      status={<StatusRow action={action} result={resultRef} position={status} feature={feature} />}
       dialogues={<PolityDialogs store={store} onResult={handleResult} wikidata={wikidata} />}
       dockWidth={docked === 0 ? null : dockWidth}
     />

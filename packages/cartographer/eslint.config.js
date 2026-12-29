@@ -225,6 +225,8 @@ export default tseslint.config(
             useListedCities: 'effect',
             useRowWindow: 'state',
             useShowChosenCity: 'effect',
+            useShowTarget: 'effect',
+            usePolityRows: 'store',
             useMenuBar: 'state',
             useMapCheck: 'state',
             useCmsReading: 'state',

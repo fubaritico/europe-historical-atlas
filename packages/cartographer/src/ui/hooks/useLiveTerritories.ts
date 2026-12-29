@@ -28,7 +28,7 @@ function withCreated(
  * **A reading that fails is said in the form, not in an alarm**: the author asked for nothing yet, and may not be
  * editing for the CMS at all; the list of the export stays, declared as such. The failure is logged.
  * @param store - the store the territories are written to
- * @param wanted - whether the polity is tied to no territory, when the form opens; `false` while it is closed
+ * @param wanted - whether the polity is tied to no territory, when the form opens
  * @returns whether the list is only the export's, the reading having failed
  */
 export function useLiveTerritories(store: CartographerStoreHook, wanted: boolean): boolean {

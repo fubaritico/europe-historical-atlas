@@ -26,15 +26,20 @@ const CHAMPAGNE: MapHolderChoice = {
 }
 
 /**
- * The section over the two polities, France ticked or not, under a filter or none.
+ * The section over the polities, France ticked or not, under a filter or none.
  * @param ticked - the holders ticked
  * @param query - what is typed in the dialogue's filter
+ * @param onMap - the polities of the map; the two by default
  * @returns the callback a box reports to
  */
-function mount(ticked: readonly string[] = [], query = '') {
+function mount(
+  ticked: readonly string[] = [],
+  query = '',
+  onMap: readonly MapHolderChoice[] = [FRANCE, CHAMPAGNE]
+) {
   const onTickHolders = vi.fn()
   const choices: HolderChoices = {
-    onMap: [FRANCE, CHAMPAGNE],
+    onMap,
     offMap: [],
     noHolder: 0,
     keys: new Set(['wd:Q70972', 'none']),
@@ -101,6 +106,18 @@ describe('MapHolders', () => {
   // L3–L4: N/A — a view over values.
 
   describe('edge cases', () => {
+    // The dialogue opens on the first forty boxes, the rest drawn right after.
+    it('ends with every polity of a long map in the page', async () => {
+      const many = Array.from({ length: 90 }, (_, index) => ({
+        ...FRANCE,
+        id: `p${String(index)}`,
+        name: `Polity ${String(index)}`,
+      }))
+      mount([], '', many)
+      expect(await screen.findByRole('checkbox', { name: /^Polity 89\b/ })).toBeTruthy()
+      expect(screen.getAllByRole('checkbox')).toHaveLength(90)
+    })
+
     // The dev, 2026-11-07: the dialogue's filter, as {Polities}' — a vassal found under its suzerain, greyed.
     it('keeps France, greyed, above the Champagne found by « champ »', () => {
       mount([], 'champ')

@@ -120,15 +120,25 @@ function idsOf(polity: { wikidata: string | null; territory?: number }): Territo
 }
 
 /**
- * The map's polities, as the verdict looks for them (CARTO-450).
+ * The map's polities, as the verdict looks for them (CARTO-450) — **each territory looked for once**: the cities of a
+ * year share a few hundred holders and suzerains. For one state of the map: a lookup kept longer would answer from the
+ * registry as it was.
  * @param document - the year open
  * @returns the lookup
  */
 export function mapPolities(document: YearDocument): MapPolities {
+  const drawn = document.polities.map((polity) => ({ polity, ids: idsOf(polity) }))
+  const found = new Map<string, DrawnPolity | null>()
   return {
     find: (ids) => {
-      const polity = document.polities.find((each) => sameTerritory(idsOf(each), ids))
-      return polity === undefined ? null : { id: polity.id, name: polity.name, rank: polity.rank }
+      const key = `${ids.wikidata ?? ''}|${String(ids.territory ?? '')}`
+      const known = found.get(key)
+      if (known !== undefined) return known
+      const polity = drawn.find((each) => sameTerritory(each.ids, ids))?.polity
+      const answer =
+        polity === undefined ? null : { id: polity.id, name: polity.name, rank: polity.rank }
+      found.set(key, answer)
+      return answer
     },
   }
 }

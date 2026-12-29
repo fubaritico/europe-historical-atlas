@@ -46,6 +46,16 @@ vi.mock('../MapArea', () => ({
   },
 }))
 
+/** Called at each render of the stand-in `{Cities}`. */
+const citiesRendered = vi.fn()
+
+vi.mock('../CitiesPanel', () => ({
+  CitiesPanel: () => {
+    citiesRendered()
+    return null
+  },
+}))
+
 /** A keeper that records its gestures and answers at once. */
 function stubKeeper() {
   return {
@@ -87,19 +97,21 @@ const onOpen = vi.fn()
  * @param results - the relay the year session says into; a fresh one by default
  * @param session - the session; someone signed in by default
  * @param map - the map open; `null` for the start screen (CARTO-536)
+ * @returns the store
  */
 function mount(
   results = createResultRelay(),
   session: SessionHandle = sessionAt(),
   map: string | null = '1100'
-): void {
+) {
   handed = null
+  const store = createCartographerStore({
+    edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
+    viewport: { viewport: UNFRAMED },
+  })
   renderInEnglish(
     <Editor
-      store={createCartographerStore({
-        edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
-        viewport: { viewport: UNFRAMED },
-      })}
+      store={store}
       load={() => new Promise(() => undefined)}
       style={CHROME_PAINT_STYLE}
       heading={<h1>Cartographer — year 1100</h1>}
@@ -126,6 +138,7 @@ function mount(
       onSignOut={onSignOut}
     />
   )
+  return store
 }
 
 /** « Se déconnecter », as the entry hands it. */
@@ -178,6 +191,18 @@ describe('Editor', () => {
   })
 
   describe('variants', () => {
+    // The editor renders when the column gains or loses a panel: what it hands the memoised panels must not change.
+    it('renders no other panel again when one is taken out of the column', () => {
+      const store = mount()
+      expect(citiesRendered).toHaveBeenCalled()
+      citiesRendered.mockClear()
+      act(() => {
+        store.getState().floatPanel('layers', { x: 400, y: 200, width: 280, height: 200 })
+      })
+      expect(document.querySelector('.dock-floating [data-panel="layers"]')).not.toBeNull()
+      expect(citiesRendered).not.toHaveBeenCalled()
+    })
+
     /*
      * THE guard of this component, and the only defect it can really have.
      *

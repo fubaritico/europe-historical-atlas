@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
+import { LIST_ROW_HEIGHT } from '../../../utils/rowWindow'
 import { formToOpen, listKeyAction } from '../utils/listKeys'
 import { optionId } from '../utils/optionId'
 
@@ -16,20 +17,67 @@ function asksForMenu(event: KeyboardEvent<HTMLUListElement>): boolean {
   return event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')
 }
 
+/** What the keys do on a row, reported to the list's owner. */
+export interface ListCursorActions {
+  /** A row chosen. */
+  readonly onChoose: (id: string) => void
+  /** A row's menu asked for, with where to open it, in viewport pixels. */
+  readonly onMenu: (id: string, at: ViewportPoint) => void
+  /** A row's form asked for. */
+  readonly onEdit: (id: string) => void
+  /** The cursor went to a row, given its index: focus stays on the list, so nothing scrolls by itself. */
+  readonly onMove: (index: number) => void
+}
+
+/** The keys' cursor: where it is, and what a key does. */
+export interface ListCursor {
+  /** The polity it is on, or `null` before any move. */
+  readonly activeId: string | null
+  /** Its index among the rows shown, `-1` when not shown. */
+  readonly active: number
+  /** What a key pressed on the list does. */
+  readonly onKeyDown: (event: KeyboardEvent<HTMLUListElement>) => void
+}
+
 /**
- * Open a row's menu from the keyboard, under the row the keys are on — or the target's, when the keys
+ * Where a row's menu opens from the keyboard: under the row — or, scrolled so far that it is not in the page
+ * (`rowWindow`), at the edge of the list it lies beyond.
+ * @param list - the list
+ * @param id - the row's polity
+ * @param index - its place among the rows shown
+ * @returns the point, in viewport pixels
+ */
+function menuPoint(list: HTMLElement, id: string, index: number): ViewportPoint {
+  const option = document.getElementById(optionId(id))
+  if (option !== null) {
+    const box = option.getBoundingClientRect()
+    return { x: box.left, y: box.bottom }
+  }
+  const box = list.getBoundingClientRect()
+  const bottom = box.top + (index + 1) * LIST_ROW_HEIGHT - list.scrollTop
+  return { x: box.left, y: Math.min(box.bottom, Math.max(box.top, bottom)) }
+}
+
+/**
+ * Open a row's menu from the keyboard, on the row the keys are on — or the target's, when the keys
  * have not moved yet. With neither, there is no row to arrange, and it says so.
+ * @param list - the list
+ * @param rows - the rows shown
  * @param id - the row's polity, or `null`
  * @param onMenu - where to ask for the menu
  */
-function menuFromKeys(id: string | null, onMenu: (id: string, at: ViewportPoint) => void): void {
-  const option = id === null ? null : document.getElementById(optionId(id))
-  if (id === null || option === null) {
+function menuFromKeys(
+  list: HTMLElement,
+  rows: readonly PolityRow[],
+  id: string | null,
+  onMenu: ListCursorActions['onMenu']
+): void {
+  const index = rows.findIndex((row) => row.id === id)
+  if (id === null || index < 0) {
     console.warn('[Cartographer] no polity to arrange: move to a row first.')
     return
   }
-  const box = option.getBoundingClientRect()
-  onMenu(id, { x: box.left, y: box.bottom })
+  onMenu(id, menuPoint(list, id, index))
 }
 
 /**
@@ -44,18 +92,14 @@ function menuFromKeys(id: string | null, onMenu: (id: string, at: ViewportPoint)
  * cursor onto another polity (QUAL-003).
  * @param rows - the rows, in the list's order
  * @param targetId - the target, where the menu opens before the keys have moved
- * @param onChoose - a row chosen
- * @param onMenu - a row's menu asked for
- * @param onEdit - a row's form asked for
+ * @param on - what the keys do on a row: choose it, open its menu or its form, bring it into view
  * @returns the active id, its position, and the key handler
  */
 export function useListCursor(
   rows: readonly PolityRow[],
   targetId: string | null,
-  onChoose: (id: string) => void,
-  onMenu: (id: string, at: ViewportPoint) => void,
-  onEdit: (id: string) => void
-) {
+  on: ListCursorActions
+): ListCursor {
   // State
   const [activeId, setActiveId] = useState<string | null>(null)
 
@@ -66,7 +110,7 @@ export function useListCursor(
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     if (asksForMenu(event)) {
       event.preventDefault()
-      menuFromKeys(activeId ?? targetId, onMenu)
+      menuFromKeys(event.currentTarget, rows, activeId ?? targetId, on.onMenu)
       return
     }
     // ‹cmd+↑› and its kin restack the selected polity (`stackingShortcut`); the cursor stays where it is.
@@ -74,7 +118,7 @@ export function useListCursor(
     const opened = formToOpen(event.key, activeId, targetId)
     if (opened !== null) {
       event.preventDefault()
-      onEdit(opened)
+      on.onEdit(opened)
       return
     }
     const action = listKeyAction(active, event.key, rows.length)
@@ -82,16 +126,11 @@ export function useListCursor(
     event.preventDefault()
     const row = rows['move' in action ? action.move : action.choose]
     if (row === undefined) return
-    if ('move' in action) setActiveId(row.id)
-    else onChoose(row.id)
+    if ('move' in action) {
+      setActiveId(row.id)
+      on.onMove(action.move)
+    } else on.onChoose(row.id)
   }
-
-  // Effects
-  useEffect(() => {
-    // Keep the row the keys are on in view: focus stays on the list, so nothing scrolls by itself.
-    if (activeId !== null)
-      document.getElementById(optionId(activeId))?.scrollIntoView({ block: 'nearest' })
-  }, [activeId])
 
   // Return
   return { activeId, active, onKeyDown }

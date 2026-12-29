@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createYearDocument } from '../data/yearDocument'
 
 import { addAnchor, addPolity, closeRing } from './documentEdits'
-import { extentMembers, extentOutline, hasExtent } from './extent'
+import { extentMembers, extentOutline, politiesWithExtent } from './extent'
 
 import type { YearDocument } from '../data/yearDocument'
 import type { YearPolity } from '../data/yearFormat'
@@ -82,7 +82,10 @@ describe('extentMembers', () => {
   })
 })
 
-describe('hasExtent', () => {
+/** Whether one polity is among those whose extent holds ground. */
+const hasExtent = (doc: YearDocument, id: string): boolean => politiesWithExtent(doc).has(id)
+
+describe('politiesWithExtent', () => {
   describe('happy path', () => {
     it('is true for a polity holding a ring of its own', () => {
       expect(hasExtent(franceAquitaineCastile(), 'castile')).toBe(true)

@@ -12,7 +12,7 @@ import type { SubmitEvent } from 'react'
 
 /**
  * What the polity form shows and what it reports: what its fields render and report, plus the title and the
- * two ways out. Never the store: the binding, `PolityDialog`, reads the store and hands this view literals.
+ * two ways out. Never the store: the binding, `BoundPolityForm`, reads the store and hands this view literals.
  */
 export interface PolityFormProps extends PolityFieldsProps {
   /** The dialogue's title. */

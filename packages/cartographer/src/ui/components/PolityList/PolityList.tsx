@@ -1,21 +1,16 @@
-import { ListboxList } from '@fubaritico/react/Listbox'
-import { useEffect } from 'react'
-
 import { isSeveral } from '../../../state/polityChoice'
+import { useRowWindow } from '../../hooks/useRowWindow'
 import { useTranslation } from '../../hooks/useTranslation'
-import { showRow } from '../../utils/showRow'
 import { ListFilter } from '../ListFilter'
 
 import { useListCursor } from './hooks/useListCursor'
 import { useRowChoice } from './hooks/useRowChoice'
 import { useRowDrag } from './hooks/useRowDrag'
 import { useRowFilter } from './hooks/useRowFilter'
+import { useShowTarget } from './hooks/useShowTarget'
 import { POLITY_LIST_MESSAGES } from './i18n'
 import { PolitiesSubhead } from './internal/PolitiesSubhead'
-import { PolityOption } from './internal/PolityOption'
-import { activeDescendant } from './utils/activeDescendant'
-import { dropSideOf } from './utils/dropSideOf'
-import { optionId } from './utils/optionId'
+import { PolityRows } from './internal/PolityRows'
 
 import type { ChoiceKeys } from '../../../state/polityChoice'
 import type { ViewportPoint } from '../../../viewport/viewport'
@@ -69,6 +64,9 @@ export interface PolityListProps {
  * **A filter at its head** (CARTO-360): the rows whose name holds what is typed, each under its suzerains, greyed
  * when they do not answer themselves (`filterRows`). The keys' cursor walks the rows shown. What is typed is the
  * store's (CARTO-427): it outlives the panel docked or floated, and a reload.
+ *
+ * **Only the rows in view are in the page** (`useRowWindow`), as in `{Cities}`: a year of 787 polities built every row
+ * again each time the panel was docked or floated.
  * @param props - the rows, the target and the choice
  * @param props.year - the year being drawn, written in the subhead
  * @param props.rows - the rows to show, already sorted
@@ -89,14 +87,13 @@ export function PolityList({ year, rows, targetId, choice, search, ...on }: Poli
 
   // State
   const { query, setQuery, filtered, keysTarget } = useRowFilter(rows, targetId, search)
-  const cursor = useListCursor(filtered.rows, keysTarget, on.onChoose, on.onMenu, on.onEdit)
+  const { listRef, rows: inView, show, reveal } = useRowWindow(filtered.rows.length)
+  const cursor = useListCursor(filtered.rows, keysTarget, { ...on, onMove: reveal })
   const choose = useRowChoice(filtered.rows, isSeveral(choice), on)
   const drag = useRowDrag(on.onRestack, choose)
 
   // Effects
-  useEffect(() => {
-    if (targetId !== null) showRow(optionId(targetId))
-  }, [targetId])
+  useShowTarget(filtered.rows, targetId, show)
 
   // Render
   return (
@@ -110,34 +107,17 @@ export function PolityList({ year, rows, targetId, choice, search, ...on }: Poli
       ) : filtered.rows.length === 0 ? (
         <p className="polities__empty">{t('noMatch', { query: query.trim() })}</p>
       ) : (
-        <ListboxList
-          variant="dark"
-          className="polities__list"
-          // The design system's list is a bare <ul>: the role is the consumer's to declare, and options
-          // with no listbox around them are not read as a list at all.
-          role="listbox"
-          aria-multiselectable="true"
-          aria-label={t('label')}
-          tabIndex={0}
-          {...activeDescendant(cursor)}
-          onKeyDown={cursor.onKeyDown}
-        >
-          {filtered.rows.map((row) => (
-            <PolityOption
-              key={row.id}
-              row={row}
-              id={optionId(row.id)}
-              selected={row.id === targetId || choice.includes(row.id)}
-              active={row.id === cursor.activeId}
-              dimmed={filtered.dimmed.has(row.id)}
-              onChoose={drag.choose}
-              onMenu={on.onMenu}
-              onEdit={on.onEdit}
-              dropSide={dropSideOf(drag.drop, row, filtered.rows)}
-              onPointerDown={drag.onPointerDown}
-            />
-          ))}
-        </ListboxList>
+        <PolityRows
+          listRef={listRef}
+          inView={inView}
+          filtered={filtered}
+          targetId={targetId}
+          choice={choice}
+          cursor={cursor}
+          drag={drag}
+          onMenu={on.onMenu}
+          onEdit={on.onEdit}
+        />
       )}
     </>
   )

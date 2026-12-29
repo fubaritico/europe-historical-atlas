@@ -1,9 +1,10 @@
 import { ListboxItem } from '@fubaritico/react/Listbox'
 
-import { POLITY_MESSAGES } from '../../../../i18n/polity'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { POLITY_LIST_MESSAGES } from '../i18n'
 import { rowGestures } from '../utils/rowGestures'
+
+import { PolityTags } from './PolityTags'
 
 import type { ChoiceKeys } from '../../../../state/polityChoice'
 import type { ViewportPoint } from '../../../../viewport/viewport'
@@ -21,6 +22,10 @@ interface PolityOptionProps {
   active: boolean
   /** Whether it is listed only to hold the tree under a filter — greyed (CARTO-360). */
   dimmed: boolean
+  /** Its place among the rows listed, from 1 — only those in view are in the page. */
+  place: number
+  /** How many rows are listed. */
+  count: number
   /** The option's element id. */
   id: string
   /** Aims at its polity, or changes the choice of several by the keys held (`s26`). */
@@ -43,6 +48,8 @@ interface PolityOptionProps {
  * @param props.active - whether the keyboard's cursor is on it
  * @param props.dimmed - whether it is listed only to hold the tree under a filter — a suzerain whose own name does
  *   not answer (CARTO-360): greyed
+ * @param props.place - its place among the rows listed, from 1, said to assistive tech
+ * @param props.count - how many rows are listed, said with it
  * @param props.id - the option's element id, which `aria-activedescendant` points at
  * @param props.onChoose - aims at its polity, given the polity's id and the keys the click was made with
  * @param props.onMenu - opens its menu, given the polity's id and the pointer in viewport pixels
@@ -56,6 +63,8 @@ export function PolityOption({
   selected,
   active,
   dimmed,
+  place,
+  count,
   id,
   onChoose,
   onMenu,
@@ -65,7 +74,6 @@ export function PolityOption({
 }: PolityOptionProps) {
   // Context
   const t = useTranslation(POLITY_LIST_MESSAGES)
-  const polity = useTranslation(POLITY_MESSAGES)
 
   // Handlers
   const handlePointerDown = (event: PointerEvent) => {
@@ -80,6 +88,8 @@ export function PolityOption({
       className="polity-row"
       isSelected={selected}
       isActive={active}
+      aria-posinset={place}
+      aria-setsize={count}
       // The tree's depth, for the indent and the separators (s16). Not `aria-level`, which ARIA 1.2 does
       // not support on an option: the hierarchy is announced by the hidden suzerain below instead.
       data-depth={row.depth}
@@ -102,11 +112,7 @@ export function PolityOption({
         // The tree's hierarchy for assistive tech, which the indent does not reach (A11Y-002).
         <span className="visually-hidden">{t('vassalOf', { name: row.suzerainName })}</span>
       )}
-      <span className="polity-row__tags">
-        {row.hasTerritory ? null : <span className="polity-row__chip">{t('noTerritory')}</span>}
-        <span>{row.rank === '' ? '' : polity('rankName', { rank: row.rank })}</span>
-        <span className="polity-row__dates">{row.dates}</span>
-      </span>
+      <PolityTags row={row} />
     </ListboxItem>
   )
 }

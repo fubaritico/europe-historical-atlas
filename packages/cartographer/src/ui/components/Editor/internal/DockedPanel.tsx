@@ -1,3 +1,5 @@
+import { memo, useMemo } from 'react'
+
 import { PanelFoldContext } from '../../../utils/panelFold'
 import { CitiesPanel } from '../../CitiesPanel'
 import { EnvelopePanel } from '../../EnvelopePanel'
@@ -23,21 +25,59 @@ export interface PanelDeps {
   onResult: (message: string | null) => void
 }
 
+/** A panel, its fold, and what the panels need. */
+interface DockedPanelProps extends PanelDeps {
+  /** The panel. */
+  id: PanelId
+  /** Whether it is folded on its head; `null` for a floating panel, which never folds. */
+  folded: boolean | null
+  /** Open a docked panel, the others folding on their head. */
+  onOpen: (id: PanelId) => void
+}
+
 /**
  * The panel a frame holds, by its id, handed its fold (CARTO-336).
+ *
+ * **Memoised, so moving a panel renders none of their contents**: the dock renders at each change of the layout, and
+ * every panel with it — each list, each filter — blocked the page for a third of a second on the map of 1500, at each
+ * panel moved, docked, floated or clicked (2026-12-29). What it is handed must therefore keep its identity across
+ * renders: the store, the colours, and the two callbacks.
  * @param props - the panel's id, its fold, and what the panels need
  * @param props.id - the panel
- * @param props.fold - whether it is folded on its head and how it opens; `null` for a floating panel, which never folds
+ * @param props.folded - whether it is folded on its head; `null` for a floating panel
+ * @param props.onOpen - opens it, the others folding
+ * @param props.store - the store
+ * @param props.colours - the polities' colours
+ * @param props.onResult - says what a command did
  * @returns the panel
  */
-export function DockedPanel({
+export const DockedPanel = memo(function DockedPanel({
   id,
-  fold,
-  ...deps
-}: PanelDeps & { id: PanelId; fold: PanelFold | null }) {
+  folded,
+  onOpen,
+  store,
+  colours,
+  onResult,
+}: DockedPanelProps) {
+  // Derived
+  const fold = useMemo(
+    (): PanelFold | null =>
+      folded === null
+        ? null
+        : {
+            folded,
+            open: () => {
+              onOpen(id)
+            },
+          },
+    [folded, id, onOpen]
+  )
+
   // Render
-  return <PanelFoldContext value={fold}>{panelOf(id, deps)}</PanelFoldContext>
-}
+  return (
+    <PanelFoldContext value={fold}>{panelOf(id, { store, colours, onResult })}</PanelFoldContext>
+  )
+})
 
 /**
  * The panel of an id.

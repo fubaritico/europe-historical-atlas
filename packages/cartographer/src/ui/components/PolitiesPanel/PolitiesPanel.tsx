@@ -1,6 +1,6 @@
 import { useListQuery } from '../../hooks/useListQuery'
+import { usePolityRows } from '../../hooks/usePolityRows'
 import { useTranslation } from '../../hooks/useTranslation'
-import { polityRows } from '../../utils/polityRows'
 import { Panel } from '../Panel'
 import { PolityList } from '../PolityList'
 
@@ -39,8 +39,8 @@ export interface PolitiesPanelProps {
  */
 export function PolitiesPanel({ store, colours, onResult }: PolitiesPanelProps) {
   // Store
-  // The document is mutated in place: the version is what changes when a polity is added or drawn.
-  const version = store((state) => state.version)
+  const year = store((state) => state.document.year)
+  const rows = usePolityRows(store, colours)
   const search = useListQuery(store, 'polities')
   const choice = usePolityChoice(store)
 
@@ -52,9 +52,6 @@ export function PolitiesPanel({ store, colours, onResult }: PolitiesPanelProps) 
 
   // State
   const { arranging, openMenu, closeMenu, panel } = useArrangeMenu()
-
-  // Derived
-  const { document } = store.getState()
 
   // Handlers
   const restack = useRowRestack(store, onResult)
@@ -71,8 +68,8 @@ export function PolitiesPanel({ store, colours, onResult }: PolitiesPanelProps) 
       foot={<PolitiesFoot store={store} />}
     >
       <PolityList
-        year={document.year}
-        rows={polityRows(document, colours.coloursOf(document, version))}
+        year={year}
+        rows={rows}
         {...choice}
         onMenu={openMenu}
         onEdit={openForm}
