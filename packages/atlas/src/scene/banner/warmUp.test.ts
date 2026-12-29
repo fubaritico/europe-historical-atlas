@@ -27,7 +27,7 @@ function readFrance(): { read: ReadYear; regions: RegionSet; centres: string[] }
       return locator.centreOf(id, level)
     },
   }
-  return { read: { locator: counted, homage }, regions, centres }
+  return { read: { locator: counted, peoples: [], homage }, regions, centres }
 }
 
 describe('warmUp', () => {

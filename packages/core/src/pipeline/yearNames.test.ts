@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import * as rasterModule from '../data/regionRaster'
 
+import { DEFAULT_NAME_PLACEMENT } from './namePlacement'
 import { placeYearNames, tableMeasure } from './yearNames'
 
 import type { GlyphMetric, YearNamesRequest } from './yearNames'
@@ -102,16 +103,21 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const rename = (id: string): YearNamesRequest => ({
+const rename = (id: string, heightShare = 0.2): YearNamesRequest => ({
   ...REQUEST,
   regions: [rectangle(id, 0.02, 0.5), rectangle('duke', 0.5, 0.98)],
   bearersByLevel: [[id, 'duke']],
   names: { [id]: 'Ab', duke: 'Cd' },
-  options: { ...REQUEST.options, heightShare: 0.2 },
+  options: { ...REQUEST.options, heightShare },
 })
 
-const sizes = (id: string): Map<string, number> =>
-  new Map(placeYearNames(rename(id)).levels[0]?.placed.map(({ polity, size }) => [polity, size]))
+const sizes = (id: string, heightShare?: number): Map<string, number> =>
+  new Map(
+    placeYearNames(rename(id, heightShare)).levels[0]?.placed.map(({ polity, size }) => [
+      polity,
+      size,
+    ])
+  )
 
 const first = (id: string): { form: string; size: number } | undefined =>
   placeYearNames({ ...rename(id), fullNames: { [id]: 'Abc' } }).levels[0]?.placed.find(
@@ -134,6 +140,13 @@ describe('placeYearNames', () => {
       const [ruled, own] = [sizes('king'), sizes('empire-romain')]
       expect(own.get('empire-romain')).toBeGreaterThan(ruled.get('king') ?? Number.NaN)
       expect(own.get('duke')).toBe(ruled.get('duke'))
+    })
+
+    it('writes the Wilzes smaller than the rule, for the Lusatians under them', () => {
+      // Against the rule's own share: the fixture's is lower than the Wilzes'.
+      const rule = DEFAULT_NAME_PLACEMENT.heightShare
+      const [ruled, own] = [sizes('king', rule), sizes('wilzes', rule)]
+      expect(own.get('wilzes')).toBeLessThan(ruled.get('king') ?? Number.NaN)
     })
 
     it('writes its full name taller too', () => {

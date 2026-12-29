@@ -13,9 +13,11 @@
  * fill. **A country under a people is no part of the ground**: it keeps its fill, in the people's colour.
  */
 
-import { peopleShownFrom } from '../data/tribes'
+import { uncolouredIds } from '../data/polityColours'
+import { peopleShownFrom, unfilledIds } from '../data/tribes'
 
 import type { HomageLevels } from '../data/homageLevels'
+import type { YearPolity } from '../data/yearFormat'
 
 /** One ground drawn over a run of display levels. */
 export interface PeopleStage {
@@ -58,6 +60,28 @@ function groundsAt(
       ? ground
       : (members.find((id) => homage.ancestorAt(id, level) === id) ?? members[0] ?? ground)
   return new Map([...blocks].map(([ground, members]) => [headOf(ground, members), members]))
+}
+
+/**
+ * The peoples a year draws: those with ground and a colour, in the order the ground is laid — the one list the map and
+ * its banner read, since the first of a block gives it its colour.
+ * @param regions - the year's regions, in the order they are drawn
+ * @param polities - the year's polities
+ * @returns their ids, in that order
+ */
+export function drawnPeoples(
+  regions: readonly { readonly polityId?: string | undefined }[],
+  polities: readonly YearPolity[]
+): Set<string> {
+  const unfilled = unfilledIds(polities)
+  const uncoloured = uncolouredIds(polities)
+  return new Set(
+    regions.flatMap(({ polityId }) =>
+      polityId !== undefined && unfilled.has(polityId) && !uncoloured.has(polityId)
+        ? [polityId]
+        : []
+    )
+  )
 }
 
 /**

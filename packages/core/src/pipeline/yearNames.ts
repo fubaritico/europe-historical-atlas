@@ -35,14 +35,19 @@ import type { Region } from '../data/regionSource'
 export const NAME_GRID_WIDTH = 1200
 
 /**
- * The names set taller than the rule sets them, by polity: an exception by hand, so the rule stays as it is for every
+ * The names set taller or smaller than the rule sets them, by polity: an exception by hand, so the rule stays as it is for every
  * other name (the dev, 2026-12-28). The Roman Empire lies around its sea: its line crosses little land, so the rule
- * reads it as thin and writes it small.
+ * reads it as thin and writes it small. The Wilzes of 800 stand upright over the Lusatians, whose own name shrank to a
+ * speck to keep off theirs (2026-12-29).
  *
  * **No key of the baked names holds this table**: after a change here, bake the maps that name the polity again
- * (`bake:year 200`) and raise `BAKE_VERSION` (`atlas/bake/mapKeys.ts`), or the names placed before stay served.
+ * (`bake:year 200`) and raise `BAKE_VERSION` (`atlas/bake/mapKeys.ts`), or the names placed before stay served — unless that
+ * map's own files change with it, as 800's did for the Wilzes: they are in the key.
  */
-const OWN_HEIGHT_SHARE: ReadonlyMap<string, number> = new Map([['empire-romain', 1.8]])
+const OWN_HEIGHT_SHARE: ReadonlyMap<string, number> = new Map([
+  ['empire-romain', 1.8],
+  ['wilzes', 0.42],
+])
 
 /** One character measured at a font size of one. */
 export interface GlyphMetric {

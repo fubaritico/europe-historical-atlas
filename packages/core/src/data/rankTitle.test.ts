@@ -50,7 +50,9 @@ describe('rankTitle', () => {
 
     it('reads a people named by a Latin plural, by its own language, by its land', () => {
       expect(rankTitle('Vidivarii', 'people', 'fr')).toBe('Peuple des')
-      expect(rankTitle('Götar', 'tribe', 'fr')).toBe('Tribu des')
+      expect(rankTitle('Gautes', 'tribe', 'fr')).toBe('Tribu des')
+      expect(rankTitle('Zikhes', 'tribe', 'fr')).toBe('Tribu des')
+      expect(rankTitle('Danois', 'kingdom', 'fr')).toBe('Royaume des')
       expect(rankTitle('Vasconie', 'tribe', 'fr')).toBe('Tribu de')
       expect(rankTitle('Hedjaz', 'people', 'fr')).toBe('Peuple du')
       expect(rankTitle('Vasconia', 'tribe', 'en')).toBe('Tribe of')

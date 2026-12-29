@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { homageLevels } from '../data/homageLevels'
 
-import { peopleStages } from './peopleStages'
+import { drawnPeoples, peopleStages } from './peopleStages'
 
 import type { PeopleStage } from './peopleStages'
+import type { YearPolity } from '../data/yearFormat'
 
 /** Moscow, a country, and a tribe under it; the Khazars, a people, a tribe under them and one under that tribe. */
 const YEAR = [
@@ -114,5 +115,40 @@ describe('peopleStages', () => {
     it('has no stage for a year with no people', () => {
       expect(peopleStages(new Set(), new Set(), homageLevels(YEAR))).toEqual([])
     })
+  })
+})
+
+/**
+ * A polity of the year, nothing filled in beyond its rank and colour.
+ * @param id - its id
+ * @param rank - its rank
+ * @param colour - its colour, `null` for the palette's
+ * @returns the polity
+ */
+const polity = (id: string, rank: string, colour: string | null): YearPolity => ({
+  id,
+  name: id,
+  rank,
+  status: null,
+  suzerain: null,
+  existsFrom: null,
+  existsTo: null,
+  colour,
+  wikidata: null,
+})
+
+describe('drawnPeoples', () => {
+  it('lists the coloured peoples that have ground, in the order it is laid', () => {
+    const polities = [
+      polity('landless', 'tribe', '#111111'),
+      polity('avars', 'tribe', null),
+      polity('sorbs', 'tribe', '#222222'),
+      polity('sami', 'people', 'none'),
+      polity('franks', 'empire', '#333333'),
+    ]
+    const regions = ['franks', 'sorbs', 'sami', undefined, 'avars'].map((polityId) => ({
+      polityId,
+    }))
+    expect([...drawnPeoples(regions, polities)]).toEqual(['sorbs', 'avars'])
   })
 })

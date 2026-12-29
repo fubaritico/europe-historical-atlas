@@ -30,7 +30,7 @@ import { openYearDocument } from '../data/yearDocument'
 import { yearOverlaps } from '../data/yearOverlaps'
 
 import { overlapsKey } from './bakedOverlaps'
-import { peopleStages } from './peopleStages'
+import { drawnPeoples, peopleStages } from './peopleStages'
 import { unionRings } from './vassalBands'
 
 import type { BakedOverlaps } from './bakedOverlaps'
@@ -185,17 +185,18 @@ function colouredTribes(
   painted: { colours: ReadonlyMap<string, string>; uncoloured: ReadonlySet<string> },
   homage: HomageLevels
 ): SettledTribe[] {
-  const { colours, uncoloured } = painted
-  const tribes = unfilledIds(year.registry.polities)
+  const { colours } = painted
+  const { polities } = year.registry
+  const drawn = drawnPeoples(regions, polities)
   const styles = new Map(year.registry.polities.map((polity) => [polity.id, tribeStyleOf(polity)]))
   // Each coloured people's regions, in the order the fills are laid.
   const grounds = new Map<string, SettleRegion[]>()
   for (const region of regions) {
     const { polityId } = region
-    if (polityId === undefined || !tribes.has(polityId) || uncoloured.has(polityId)) continue
+    if (polityId === undefined || !drawn.has(polityId)) continue
     grounds.set(polityId, [...(grounds.get(polityId) ?? []), region])
   }
-  return peopleStages(new Set(grounds.keys()), tribes, homage).flatMap((stage) => {
+  return peopleStages(drawn, unfilledIds(polities), homage).flatMap((stage) => {
     const { polity, members, from, until } = stage
     const colour = colours.get(polity)
     if (colour === undefined) {

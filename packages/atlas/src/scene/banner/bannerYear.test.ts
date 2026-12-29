@@ -7,6 +7,7 @@ import { franceYear } from './testing/franceYear'
 import type { BannerYearSources } from './bannerYear'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
+import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
 
 const BLUE = { r: 5, g: 93, b: 217 }
 const GREEN = { r: 89, g: 192, b: 102 }
@@ -107,6 +108,33 @@ describe('describerOf', () => {
       expect(describerOf(map, yearReader(map, vi.fn()), 'fr')('fr-couronne', 0)?.colour).toBe(
         '#c9a46a'
       )
+    })
+
+    // The cloth is the colour under the pointer: from afar, the ground the tributary peoples share.
+    it('dresses a tributary people in the colour of the ground it shares from afar, in its own close up', () => {
+      const year = franceYear()
+      const polities: YearPolity[] = year.authored?.year.registry.polities ?? []
+      const aquitaine = polities.find(({ id }) => id === 'aquitaine')
+      if (aquitaine === undefined) throw new Error('no Aquitaine in the fixture')
+      const people = { ...aquitaine, rank: 'tribe', status: 'tributary', suzerain: 'fr-couronne' }
+      Object.assign(aquitaine, people, { colour: '#222222' })
+      polities.push({ ...people, id: 'first', colour: '#111111' })
+      // Laid first, so it stands for both, whatever the registry's order.
+      const [ground] = year.regions
+      if (ground === undefined) throw new Error('no region in the fixture')
+      year.regions.unshift({ ...ground, polityId: 'first' })
+      const map = {
+        ...sources(year),
+        tintLevels: [
+          [BLUE, null],
+          [BLUE, null],
+        ],
+      } as BannerYearSources
+      const describe = describerOf(map, yearReader(map, vi.fn()), 'fr')
+      expect([describe('aquitaine', 0)?.colour, describe('aquitaine', 1)?.colour]).toEqual([
+        '#111111',
+        '#222222',
+      ])
     })
   })
 
