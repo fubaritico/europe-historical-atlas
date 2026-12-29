@@ -31,7 +31,8 @@ export const TRIBE_RANK = 'tribe'
 
 /**
  * The rank of a **confederation of tribes** — several tribes, the great groups of Central Asia (the dev, 2026-11-15,
- * CARTO-447): half its colour along its limit, an undulating band, full deeper (`TRIBE_FEATHER`) — the look every tribe
+ * CARTO-447): a bare rim along its limit (since 2026-12-29), then half its colour, an undulating band, full
+ * deeper (`TRIBE_FEATHER`) — the look every tribe
  * had before.
  */
 export const CONFEDERATION_RANK = 'confederation'
@@ -157,23 +158,22 @@ export function tribeIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[]): 
 /**
  * The display level a people is drawn as a people from (ATLAS-828, the dev, 2026-12-29: from afar the tribes of Moscow
  * stood apart from it, as if they were independent). Before it, a people that owes homage is a vassal like any other —
- * full of the colour of the suzerain it is folded into, no margin, no line of its own.
+ * full of the colour of the suzerain it is folded into, no margin, no line of its own. Under a people it is one ground
+ * with it from afar (`pipeline/peopleStages`).
  * @param id - the polity
  * @param unfilled - the ids of the year's polities drawn with no fill ({@link unfilledIds})
  * @param homage - the year's homage read as levels
- * @returns the depth of the first of its chain, root first, that is drawn with no fill: `0` for a people that owes
- *   nobody, or whose sovereign is one, and for a polity with no people in its chain
+ * @returns the first level whose colour-bearer is drawn with no fill: `0` for a people that owes nobody, whose sovereign
+ *   is one, or that is a tributary, never folded (`data/tributary`), and for a polity drawn with a fill
  */
 export function peopleShownFrom(
   id: string,
   unfilled: ReadonlySet<string>,
-  homage: Pick<HomageLevels, 'chainOf'>
+  homage: Pick<HomageLevels, 'chainOf' | 'ancestorAt'>
 ): number {
   if (!unfilled.has(id)) return 0
-  return Math.max(
-    0,
-    homage.chainOf(id).findIndex((link) => unfilled.has(link))
-  )
+  // At its own depth the bearer is itself, a people: one level of the chain always answers.
+  return homage.chainOf(id).findIndex((_, level) => unfilled.has(homage.ancestorAt(id, level)))
 }
 
 /**

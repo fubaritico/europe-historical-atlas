@@ -291,7 +291,7 @@ describe('groupLevelsOf', () => {
     tribe: ['tribe'],
   }
   const homage = {
-    ancestorAt: (id: string, level: number): string => {
+    blockAt: (id: string, level: number): string => {
       const chain = CHAINS[id] ?? [id]
       return chain[Math.min(level, chain.length - 1)] ?? id
     },

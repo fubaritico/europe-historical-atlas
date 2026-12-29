@@ -66,6 +66,22 @@ Scenario: a vassal that is a tribe
   When I zoom in to the level where the direct vassals show
   Then it is drawn as a tribe, in its own shade, with no vassal's band
   And a tribe that owes nobody — the Sami — is drawn as a tribe at every zoom (ATLAS-828)
+
+Scenario: a people whose vassals are peoples
+  Given 800, where nine tribes — the Magyars, the Severians, the Alans… — owe homage to the Khazars, a confederation
+  When I look from afar
+  Then the ten are one ground, in the Khazars' colour and style, one limit round them all, under the one name
+  When I zoom in to the level where the direct vassals show
+  Then each comes apart in the same fade as the countries, in its own style, its own shade and under its own name
+
+Scenario: the peoples that pay tribute to an empire
+  Given 800, where the tribes east of Charlemagne's empire, from the Obotrites to the Serbs, are marked « tributary »
+  When I look from afar
+  Then they are one band of a lighter blue along the empire, drawn as tribes, each under its own name
+  And the empire keeps its own blue and its own frontier against them
+  When I zoom in to the level where the direct vassals show
+  Then each tribe comes apart in its own shade
+  And a tributary that is no tribe — Brittany — is filled to its limit, in its lighter blue at every zoom
 ```
 
 > **Built 2026-11-09 (ATLAS-398), not walked yet.** The dev: *"for vassals I want a regular band, and thinner than the

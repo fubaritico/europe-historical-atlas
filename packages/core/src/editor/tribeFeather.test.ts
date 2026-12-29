@@ -143,6 +143,17 @@ describe('featherOpacity, the band', () => {
   })
 
   describe('variants', () => {
+    // The dev, 2026-12-29: two peoples side by side never touch.
+    it('leaves the band bare within its rim, half the colour from there to the width', () => {
+      const { widthKm, innerKm } = TRIBE_FEATHER
+      expect(innerKm).toBeGreaterThan(0)
+      expect(
+        [0.1 - innerKm, -innerKm, 0.1 - widthKm, -widthKm].map((d) =>
+          featherOpacity(d, widthKm, 'band', innerKm)
+        )
+      ).toEqual([0, 0.5, 0.5, 1])
+    })
+
     it('steps at the width itself: half just short of it, full from it', () => {
       expect([featherOpacity(-29.999, 30, 'band'), featherOpacity(-30, 30, 'band')]).toEqual([
         BAND_SHARE,

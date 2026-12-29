@@ -51,6 +51,8 @@ export interface TribeOutline {
   readonly style?: MarkedTribeStyle
   /** The display level it is drawn as a tribe from (ATLAS-828); absent for one drawn so at every level. */
   readonly shownFrom?: number
+  /** The display level it gives way at, its vassal peoples then drawn apart; absent for one that lasts. */
+  readonly shownUntil?: number
 }
 
 /** One tribe, ready to upload. */
@@ -71,6 +73,8 @@ export interface TribePatch {
   style: TribeStyle
   /** The display level it is drawn from — `0` for every one; before it, a vassal tribe is in its suzerain's fill. */
   shownFrom: number
+  /** The display level it gives way at — `null` when it lasts. */
+  shownUntil: number | null
 }
 
 /** Everyone's ground, for the cut: each region's polity and rings. */
@@ -145,6 +149,18 @@ function cutBox(
 }
 
 /**
+ * How and when a tribe is drawn, what it leaves unsaid filled in.
+ * @param tribe - its style and its levels
+ * @returns absent, a confederation's band — the look every tribe had before CARTO-447 — drawn at every level
+ */
+function lookOf(
+  tribe: Pick<TribeOutline, 'style' | 'shownFrom' | 'shownUntil'>
+): Pick<TribePatch, 'style' | 'shownFrom' | 'shownUntil'> {
+  const { style = 'band', shownFrom = 0, shownUntil = null } = tribe
+  return { style, shownFrom, shownUntil }
+}
+
+/**
  * Every tribe's patch.
  * @param tribes - each tribe's rings and colour, in grid coordinates
  * @param ground - everyone's ground, the land, the frame, the grid and the reach
@@ -153,8 +169,7 @@ function cutBox(
 export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGround): TribePatch[] {
   const { claims, land, bounds, grid, reachKm, claimReachKm, spill } = ground
   return tribes.flatMap((tribe) => {
-    // Absent, a confederation's band — the look every tribe had before CARTO-447 — and a tribe drawn at every level.
-    const { polity, colour, rings, style = 'band', shownFrom = 0 } = tribe
+    const { polity, colour, rings } = tribe
     // The tribe's box, grown by the reach; a tribe with no ring point has none.
     const box = paddedBox(rings, bounds, spill ? reachKm : 0)
     if (box === null) return []
@@ -190,8 +205,7 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
         distances,
         claimed,
         land: dry,
-        style,
-        shownFrom,
+        ...lookOf(tribe),
       },
     ]
   })

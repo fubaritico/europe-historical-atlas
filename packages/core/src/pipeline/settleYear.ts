@@ -7,7 +7,7 @@
  * **A tribe is drawn as in the Cartographer** (`editor/tribes`): no fill, no borders, its colour fading at its limit.
  * Its tint is dropped, and its ground returned apart, in its colour, for the tribe layer. **A tribe that owes homage is a
  * vassal like any other from afar** (ATLAS-828): it keeps its suzerain's tint until the level it is drawn as a tribe from
- * (`peopleShownFrom`).
+ * (`peopleShownFrom`). **A people that owes homage to another people is one ground with it from afar** (`peopleStages`).
  *
  * **Homage as a level of detail** (ATLAS-253): the tints come by level — a vassal in its suzerain's colour from afar —
  * and the border groups carry their split level. The homage is read once and handed to both. The deepest level is
@@ -30,6 +30,8 @@ import { openYearDocument } from '../data/yearDocument'
 import { yearOverlaps } from '../data/yearOverlaps'
 
 import { overlapsKey } from './bakedOverlaps'
+import { peopleStages } from './peopleStages'
+import { unionRings } from './vassalBands'
 
 import type { BakedOverlaps } from './bakedOverlaps'
 import type { AtlasInk } from '../data/atlasBorders'
@@ -82,6 +84,8 @@ export interface SettledTribe {
   style?: MarkedTribeStyle
   /** The display level it is drawn as a tribe from (ATLAS-828); absent for one drawn so at every level. */
   shownFrom?: number
+  /** The display level it gives way at, when the peoples folded into it come apart; absent for one that lasts. */
+  shownUntil?: number
 }
 
 /** An authored year settled: what the atlas's layers read for it. */
@@ -172,7 +176,8 @@ export function settleAuthoredYear(
  * @param painted.colours - `polityColours` of the year
  * @param painted.uncoloured - `uncolouredIds` of the year
  * @param homage - the year's homage read as levels
- * @returns one area per region of a coloured tribe; empty for a year with no tribe
+ * @returns one area per region of a coloured tribe, and one for a tribe with those folded into it from afar; empty for a
+ *   year with no tribe
  */
 function colouredTribes(
   year: AuthoredYear,
@@ -183,26 +188,34 @@ function colouredTribes(
   const { colours, uncoloured } = painted
   const tribes = unfilledIds(year.registry.polities)
   const styles = new Map(year.registry.polities.map((polity) => [polity.id, tribeStyleOf(polity)]))
-  // One area per region of a tribe, in the tribe's colour; any other region gives none.
-  return regions.flatMap(({ polityId, rings }) => {
-    if (polityId === undefined || !tribes.has(polityId) || uncoloured.has(polityId)) return []
-    const colour = colours.get(polityId)
-    if (colour !== undefined) {
-      const style = styles.get(polityId)
-      const shownFrom = peopleShownFrom(polityId, tribes, homage)
-      return [
-        {
-          polity: polityId,
-          colour,
-          rings,
-          ...(style === undefined || style === null || style === 'band' ? {} : { style }),
-          ...(shownFrom === 0 ? {} : { shownFrom }),
-        },
-      ]
+  // Each coloured people's regions, in the order the fills are laid.
+  const grounds = new Map<string, SettleRegion[]>()
+  for (const region of regions) {
+    const { polityId } = region
+    if (polityId === undefined || !tribes.has(polityId) || uncoloured.has(polityId)) continue
+    grounds.set(polityId, [...(grounds.get(polityId) ?? []), region])
+  }
+  return peopleStages(new Set(grounds.keys()), tribes, homage).flatMap((stage) => {
+    const { polity, members, from, until } = stage
+    const colour = colours.get(polity)
+    if (colour === undefined) {
+      // polityColours colours every polity of the year, and the reader refused a claim naming none.
+      console.error(`[atlas] tribe "${polity}" has no colour; it is not drawn.`)
+      return []
     }
-    // polityColours colours every polity of the year, and the reader refused a claim naming none.
-    console.error(`[atlas] tribe "${polityId}" has no colour; it is not drawn.`)
-    return []
+    const style = styles.get(polity)
+    const area = {
+      polity,
+      colour,
+      ...(style === undefined || style === null || style === 'band' ? {} : { style }),
+      ...(from === 0 ? {} : { shownFrom: from }),
+      ...(until === null ? {} : { shownUntil: until }),
+    }
+    const own = members.flatMap((id) => grounds.get(id) ?? [])
+    // A people alone is drawn region by region; with those folded into it, as one ground, the limits between them gone.
+    return members.length === 1
+      ? own.map(({ rings }) => ({ ...area, rings }))
+      : [{ ...area, rings: unionRings(own) }]
   })
 }
 

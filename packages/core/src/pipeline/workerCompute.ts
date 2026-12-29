@@ -137,12 +137,13 @@ function cutsOver(send: SendCommand): Pick<MapCompute, 'cutTribes' | 'settleYear
       const claims = request.claims.map(({ polityId, rings }) => ({ polityId, rings }))
       // The tribe's style crosses too (CARTO-439, CARTO-447): left behind, every tribe was cut as a confederation. So does
       // the level it is drawn from (ATLAS-828): left behind, a vassal tribe would be drawn over its suzerain from afar.
-      const outlines = tribes.map(({ polity, colour, rings, style, shownFrom }) => ({
+      const outlines = tribes.map(({ polity, colour, rings, style, shownFrom, shownUntil }) => ({
         polity,
         colour,
         rings,
         ...(style === undefined ? {} : { style }),
         ...(shownFrom === undefined ? {} : { shownFrom }),
+        ...(shownUntil === undefined ? {} : { shownUntil }),
       }))
       const event = await send((id) => ({
         kind: 'cutTribes',

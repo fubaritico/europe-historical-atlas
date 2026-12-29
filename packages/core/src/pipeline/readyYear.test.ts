@@ -84,6 +84,7 @@ const TRIBES: TribePatch[] = [
     land: new Float32Array([1, 0, 1]),
     style: 'outlined',
     shownFrom: 1,
+    shownUntil: 2,
   },
   {
     tint: { r: 0, g: 0, b: 0 },
@@ -94,6 +95,7 @@ const TRIBES: TribePatch[] = [
     land: new Float32Array(0),
     style: 'band',
     shownFrom: 0,
+    shownUntil: null,
   },
 ]
 
@@ -175,7 +177,7 @@ describe('a year prepared by the build', () => {
     it('refuses a file of version 8, written before a tribe said the level it is drawn from', () => {
       const old = encodeReadyYear(YEAR).slice()
       old[4] = 8
-      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([9, 'version 8, 9 expected'])
+      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([10, 'version 8, 10 expected'])
     })
 
     it('refuses bytes that are not the file, another version, and a file cut short', () => {

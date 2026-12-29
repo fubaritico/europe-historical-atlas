@@ -285,6 +285,7 @@ describe('authoredTintLevels', () => {
       const levels = levelsOf(homageYear(), [{ polityId: 'nevers' }], {
         chainOf: () => [],
         ancestorAt,
+        blockAt: (id) => id,
         splitLevel: () => 0,
         deepest: 1,
       })

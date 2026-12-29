@@ -62,7 +62,7 @@ export interface FillBand {
  * @param members - the realm's regions
  * @returns the rings of their union, outer and holes alike
  */
-function unionRings(members: readonly FillRegion[]): UvPoint[][] {
+export function unionRings(members: readonly Pick<FillRegion, 'rings'>[]): UvPoint[][] {
   const shapes = members.flatMap(({ rings }) => {
     const polygons: Polygon[] = rings
       .filter((ring) => ring.length >= 3)

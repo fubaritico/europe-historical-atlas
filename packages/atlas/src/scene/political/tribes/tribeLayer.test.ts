@@ -6,7 +6,7 @@ import { bandWave } from '@europe-historical-atlas/core/editor/tribeFeather'
 
 import { MODE_INDEX } from '../tintOnRelief'
 
-import { options, uniform } from './testing/tribeFixtures'
+import { PATCH, options, uniform } from './testing/tribeFixtures'
 import { TRIBE_RENDER_ORDER, createTribeLayer } from './tribeLayer'
 import {
   BAND_WAVE_GLSL,
@@ -79,19 +79,34 @@ describe('createTribeLayer', () => {
     // The dev, 2026-11-02: the band's three uniforms, written at the making and again on each change.
     it('writes the band, its irregularity and its wavelength, then a change of them', () => {
       const layer = createTribeLayer(
-        options({ feather: { mode: 'band', widthKm: 30, irregularity: 0.5, waveKm: 200 } })
+        options({
+          feather: { mode: 'band', widthKm: 30, innerKm: 3, irregularity: 0.5, waveKm: 200 },
+        })
       )
+      expect(uniform(layer, 'featherInner')).toBe(3)
       expect([
         uniform(layer, 'featherBand'),
         uniform(layer, 'featherIrregularity'),
         uniform(layer, 'featherWave'),
       ]).toEqual([1, 0.5, 200])
-      layer.setFeather({ mode: 'inset', widthKm: 30, irregularity: 0.25, waveKm: 90 })
+      layer.setFeather({ mode: 'inset', widthKm: 30, innerKm: 7, irregularity: 0.25, waveKm: 90 })
+      expect(uniform(layer, 'featherInner')).toBe(7)
       expect([
         uniform(layer, 'featherBand'),
         uniform(layer, 'featherIrregularity'),
         uniform(layer, 'featherWave'),
       ]).toEqual([0, 0.25, 90])
+    })
+
+    // Missing, a WebGL attribute reads nought: the ground of a people and its vassals would never leave close up.
+    it('hands the shader the levels a ground is drawn from and until', () => {
+      const layer = createTribeLayer(
+        options({ patches: [{ ...PATCH, shownFrom: 1, shownUntil: 2 }] })
+      )
+      const levels = (name: string): number[] => [
+        ...new Set(layer.object.geometry.getAttribute(name).array),
+      ]
+      expect([levels('shownFrom'), levels('shownUntil')]).toEqual([[1], [2]])
     })
 
     it('pins the band’s wave GLSL, term for term with core’s', () => {
@@ -126,7 +141,12 @@ describe('createTribeLayer', () => {
       0.0,
       60.0
     );
-    float band = inside * mix(0.500, 1.0, step(bandWidth, -vDistance));
+    float bandInner = clamp(
+      featherInner * (1.0 + featherIrregularity * bandWave(framed, featherWave)),
+      0.0,
+      60.0
+    );
+    float band = inside * step(bandInner, -vDistance) * mix(0.500, 1.0, step(bandWidth, -vDistance));
     float opacity = mix(fade, band, featherBand);
     // An outlined tribe (CARTO-439) and a distant country (CARTO-447), core's TRIBE_OUTLINED_FEATHER and
     // TRIBE_DISTANT_FEATHER written in, mixed by the style: full within the rim, half to the width, nothing deeper — both
@@ -168,7 +188,8 @@ describe('createTribeLayer', () => {
       layer.setDetail(1.5)
       expect(uniform(layer, 'detail')).toBe(1.5)
       expect(TRIBE_SHOWN_GLSL).toBe(
-        'vShown = shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0);'
+        'vShown = (shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0))' +
+          ' * (shownUntil < 0.5 ? 1.0 : 1.0 - clamp(detail - (shownUntil - 1.0), 0.0, 1.0));'
       )
       expect(TRIBE_VERTEX_SHADER).toContain(TRIBE_SHOWN_GLSL)
       expect(TRIBE_FRAGMENT_SHADER).toContain('opacity * vShown')

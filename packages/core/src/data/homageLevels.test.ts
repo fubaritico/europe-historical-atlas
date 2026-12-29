@@ -81,6 +81,53 @@ describe('homageLevels', () => {
     })
   })
 
+  // The dev, 2026-12-29: the peoples of Charlemagne's border, a band beside the empire, never in its colour.
+  describe('tributaries', () => {
+    const levels = homageLevels([
+      p('franks'),
+      p('saxony', 'franks'),
+      { ...p('sorbs', 'franks'), status: 'tributary' },
+      { ...p('avars', 'franks'), status: 'tributary' },
+      p('pannonia', 'avars'),
+    ])
+
+    it('keeps its own colour from afar, and dresses in it what hangs under it', () => {
+      expect([0, 1, 2].map((level) => levels.ancestorAt('sorbs', level))).toEqual(
+        Array(3).fill('sorbs')
+      )
+      expect([0, 1, 2].map((level) => levels.ancestorAt('pannonia', level))).toEqual([
+        'avars',
+        'avars',
+        'pannonia',
+      ])
+    })
+
+    it('still names its suzerain in its chain', () => {
+      expect(levels.chainOf('sorbs')).toEqual(['franks', 'sorbs'])
+    })
+
+    it('is parted from the realm it pays, and from what hangs in it, at every level', () => {
+      expect(levels.splitLevel('sorbs', 'franks')).toBe(0)
+      expect(levels.splitLevel('saxony', 'sorbs')).toBe(0)
+      expect(levels.splitLevel('franks', 'pannonia')).toBe(0)
+    })
+
+    it('is parted from another tributary, and from its own vassal, close up only', () => {
+      expect(levels.splitLevel('sorbs', 'avars')).toBe(1)
+      expect(levels.splitLevel('avars', 'pannonia')).toBe(2)
+    })
+
+    it('is one block from afar with the other tributaries, never with the realm', () => {
+      expect(levels.blockAt('sorbs', 0)).toBe(levels.blockAt('pannonia', 0))
+      expect(levels.blockAt('sorbs', 0)).not.toBe(levels.blockAt('saxony', 0))
+      expect(levels.blockAt('sorbs', 1)).toBe('sorbs')
+    })
+
+    it('reads the block of any other polity as the one whose colour it wears', () => {
+      expect([0, 1].map((level) => levels.blockAt('saxony', level))).toEqual(['franks', 'saxony'])
+    })
+  })
+
   describe('managed errors', () => {
     it('breaks a loop of homage, each polity on it read as its own root, and says it once', () => {
       const report = vi.fn()

@@ -2,6 +2,7 @@ import { vassalsOf, wouldExceedHomageDepth } from '@europe-historical-atlas/core
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 import { isNameShown } from '@europe-historical-atlas/core/data/shortName'
 import { PEOPLE_RANK } from '@europe-historical-atlas/core/data/tribes'
+import { TRIBUTARY_STATUS } from '@europe-historical-atlas/core/data/tributary'
 import { NO_COLOUR } from '@europe-historical-atlas/core/data/yearFormat'
 import { proposePolityId } from '@europe-historical-atlas/core/editor/polityId'
 
@@ -107,7 +108,12 @@ export function withRank(draft: PolityDraft, rank: string | null): PolityDraft {
 }
 
 /** The standings the form offers — `design/03`'s list, stored as OHM writes its `place` values. */
-export const STATUSES: readonly string[] = ['country', 'personal_union', 'condominium']
+export const STATUSES: readonly string[] = [
+  'country',
+  'personal_union',
+  'condominium',
+  TRIBUTARY_STATUS,
+]
 
 /**
  * Take a new name, and propose an id from it while the author has not written one.

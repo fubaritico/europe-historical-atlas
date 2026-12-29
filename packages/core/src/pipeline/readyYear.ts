@@ -11,7 +11,7 @@
  * Layout, little-endian: `EHAY`, the version (a byte), three bytes of nought; the stamp's length and the settled
  * year's (two `uint32`); the stamp, in ASCII; the settled year, JSON in UTF-8; then the tribes: their count
  * (`uint32`), for each its count of vertices and of indices (two `uint32`), its tint (three bytes), its style (a
- * byte) and the display level it is drawn from (`uint32`); then each tribe's vertices (two `float32` a vertex), distances, claimed distances and land (one `float32` a
+ * byte) and the display levels it is drawn from and gives way at (two `uint32`, the second nought when it lasts); then each tribe's vertices (two `float32` a vertex), distances, claimed distances and land (one `float32` a
  * vertex each), and its triangles' indices, three a triangle, each written as its difference to the one before (`int32`,
  * the first to nought): neighbouring triangles name neighbouring vertices, so the differences are small and the file
  * gzips to 1.2 MB of tribes for 1400 where the indices as they are made 2.8 (measured 2026-12-15).
@@ -36,9 +36,10 @@ export const READY_YEAR_FILE = 'year.ready.bin'
  * 7 since a polity drawn with no fill lays an empty stripe in a hatch (CORE-486, 2026-12-17) — a file of 6 left such a
  * piece unhatched; 8 since a hatch's band depth is chosen from its painted stripes only (Copilot's review of PR #9,
  * 2026-12-20) — a file of 7 may give a piece the band of its uncoloured polity; 9 since a vassal tribe is folded into
- * its suzerain from afar (ATLAS-828, 2026-12-29) — a file of 8 holds no level a tribe is drawn from.
+ * its suzerain from afar (ATLAS-828, 2026-12-29) — a file of 8 holds no level a tribe is drawn from; 10 since a
+ * people and its vassal peoples are one ground from afar (2026-12-29) — a file of 9 holds no level a tribe gives way at.
  */
-export const READY_YEAR_VERSION = 9
+export const READY_YEAR_VERSION = 10
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const
@@ -46,8 +47,9 @@ const MAGIC = [0x45, 0x48, 0x41, 0x59] as const
 /** The header's size, in bytes. */
 const HEADER_BYTES = 16
 
-/** Each tribe's entry: its count of vertices and of indices, its tint and its style, the level it is drawn from. */
-const TRIBE_BYTES = 16
+/** Each tribe's entry: its count of vertices and of indices, its tint and its style, the levels it is drawn from
+ * and gives way at. */
+const TRIBE_BYTES = 20
 
 /** A tribe's styles, in the order of the byte that files them. */
 const STYLES: readonly TribeStyle[] = ['band', 'outlined', 'margin', 'distant', 'wide']
@@ -184,6 +186,7 @@ function encodeTribes(tribes: readonly TribePatch[]): Uint8Array {
     view.setUint32(entry + 4, patch.indices.length, true)
     bytes.set([patch.tint.r, patch.tint.g, patch.tint.b, STYLES.indexOf(patch.style)], entry + 8)
     view.setUint32(entry + 12, patch.shownFrom, true)
+    view.setUint32(entry + 16, patch.shownUntil ?? 0, true)
     for (const run of [
       patch.vertices,
       patch.distances,
@@ -270,6 +273,8 @@ function readTribes(
       indices: sums(new Int32Array(words(corners)), vertices),
       style,
       shownFrom: view.getUint32(entry + 12, true),
+      // Nothing gives way at the farthest level: nought says it lasts.
+      shownUntil: view.getUint32(entry + 16, true) || null,
     }
     if (patch.indices === null)
       throw refuse(`tribe ${String(index)} has indices that are not triangles of its vertices`)

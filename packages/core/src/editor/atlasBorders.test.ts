@@ -377,7 +377,7 @@ describe('exactBordersOf', () => {
         bbox,
         seaAround(sideBySide()),
         () => undefined,
-        { chainOf: () => [], ancestorAt: (id) => id, splitLevel, deepest: 3 }
+        { chainOf: () => [], ancestorAt: (id) => id, blockAt: (id) => id, splitLevel, deepest: 3 }
       )
 
       expect(levels.get('0:0')).toBe(3)

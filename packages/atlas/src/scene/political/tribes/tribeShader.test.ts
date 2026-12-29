@@ -76,6 +76,29 @@ describe('shaderOpacity', () => {
           ).toBe(tribeOpacityAt(signedKm, uneven, () => ({ claimedKm: 5, land: true }), { u, v }))
     })
 
+    // The dev, 2026-12-29: two peoples side by side never touch — the band's bare rim, even then undulating.
+    it('answers as core over a band with a bare rim, either side of it, point by point', () => {
+      for (const irregularity of [0, 0.5])
+        for (const [u, v] of [
+          [0.1, 0.2],
+          [0.37, 0.61],
+          [0.9, 0.88],
+        ] as const)
+          for (const signedKm of [-50, -30, -12, -6, -5, -4, -3, -2, -1, 0, 5]) {
+            const rimmed = {
+              mode: 'band',
+              widthKm: 30,
+              innerKm: 5,
+              irregularity,
+              waveKm: 150,
+            } as const
+            expect(
+              shaderOpacity({ distance: signedKm, claimed: 5, land: 1, u, v }, rimmed),
+              `i=${String(irregularity)} u=${String(u)} v=${String(v)} d=${String(signedKm)}`
+            ).toBe(tribeOpacityAt(signedKm, rimmed, () => ({ claimedKm: 5, land: true }), { u, v }))
+          }
+    })
+
     // CARTO-439: an outlined tribe's fragment answers as core's outlined rule, whatever the panel's feather.
     it('answers as core over an outlined tribe, point by point across the frame', () => {
       for (const [u, v] of [

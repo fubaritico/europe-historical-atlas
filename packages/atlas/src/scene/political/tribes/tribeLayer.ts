@@ -106,9 +106,10 @@ export interface TribeLayer {
  * @returns each uniform's slot
  */
 function featherUniformSlots(feather: TribeFeather): Record<string, { value: number }> {
-  const { width, shift, band, irregularity, wave } = featherUniforms(feather)
+  const { width, inner, shift, band, irregularity, wave } = featherUniforms(feather)
   return {
     featherWidth: { value: width },
+    featherInner: { value: inner },
     featherShift: { value: shift },
     featherBand: { value: band },
     featherIrregularity: { value: irregularity },
@@ -123,7 +124,7 @@ function featherUniformSlots(feather: TribeFeather): Record<string, { value: num
  */
 function tribeGeometry(options: TribeGeometry): BufferGeometry {
   // The geometry: positions, the tribe's colour, and what the shader fades and cuts by, per vertex.
-  const { positions, tints, distances, claimed, land, style, shownFrom, indices } =
+  const { positions, tints, distances, claimed, land, style, shownFrom, shownUntil, indices } =
     tribeBuffers(options)
   const geometry = new BufferGeometry()
   // The vertices are shared between the triangles that meet on them (`tribePatches`, 2026-12-15): six to a grid node.
@@ -136,6 +137,7 @@ function tribeGeometry(options: TribeGeometry): BufferGeometry {
   geometry.setAttribute('land', new Float32BufferAttribute(land, 1))
   geometry.setAttribute('tribeStyle', new Float32BufferAttribute(style, 1))
   geometry.setAttribute('shownFrom', new Float32BufferAttribute(shownFrom, 1))
+  geometry.setAttribute('shownUntil', new Float32BufferAttribute(shownUntil, 1))
   return geometry
 }
 

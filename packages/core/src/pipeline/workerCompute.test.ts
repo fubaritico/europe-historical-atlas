@@ -314,11 +314,12 @@ describe('createWorkerMapCompute', () => {
             rings: [square],
             style: 'margin',
             shownFrom: 1,
+            shownUntil: 2,
           },
         ],
         request
       )
-      expect([rim?.style, rim?.shownFrom]).toEqual(['margin', 1])
+      expect([rim?.style, rim?.shownFrom, rim?.shownUntil]).toEqual(['margin', 1, 2])
     })
 
     it('hands the baked pixels over instead of copying them', async () => {

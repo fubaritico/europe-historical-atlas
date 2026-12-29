@@ -19,19 +19,16 @@ import type { TribeFeather } from '@europe-historical-atlas/core/editor/tribeFea
 import type { ControlTable } from '@europe-historical-atlas/core/utils/controlSpec'
 
 /**
- * How a tribe's colour vanishes at its limit — core's own shape, the outlined tribe's rim and tribe 4's
- * refinements left out: those are drawn by core's `TRIBE_OUTLINED_FEATHER` and `TRIBE_WIDE_FEATHER`, as the Cartographer
+ * How a tribe's colour vanishes at its limit — core's own shape, tribe 4's rounding left out. The other
+ * looks are drawn by core's `TRIBE_OUTLINED_FEATHER` and `TRIBE_WIDE_FEATHER`, as the Cartographer
  * draws them, never by the panel (CARTO-439, CARTO-808).
  */
 export type TribeDevParams = Required<
-  Pick<TribeFeather, 'mode' | 'widthKm' | 'irregularity' | 'waveKm'>
+  Pick<TribeFeather, 'mode' | 'widthKm' | 'innerKm' | 'irregularity' | 'waveKm'>
 >
 
-/** The band's rim, which the panel does not tune — taken out of core's default below. */
-const { innerKm: _rim, ...TUNED_FEATHER } = TRIBE_FEATHER
-
-/** Core's default, copied so the live object can be tuned without touching it — the rim left out. */
-export const DEFAULT_TRIBE_PARAMS: TribeDevParams = { ...TUNED_FEATHER }
+/** Core's default, copied so the live object can be tuned without touching it. */
+export const DEFAULT_TRIBE_PARAMS: TribeDevParams = { ...TRIBE_FEATHER }
 
 /** What a tribe's patch is measured with: the same for the page and for the build, which writes the page's defaults. */
 export interface TribeCut {
@@ -71,6 +68,8 @@ export const TRIBE_CONTROLS: ControlTable<TribeDevParams> = {
     step: 1,
     label: 'band or fade width (km)',
   },
+  // The bare ground along the limit, so two peoples side by side never touch (the dev, 2026-12-29).
+  innerKm: { kind: 'number', min: 0, max: 15, step: 0.5, label: 'bare margin of the band (km)' },
   // The band's undulation (the dev, 2026-11-02): how much its width varies along the outline, and over what length.
   irregularity: { kind: 'number', min: 0, max: 1, step: 0.05, label: 'band irregularity' },
   waveKm: { kind: 'number', min: 40, max: 600, step: 10, label: 'band wavelength (km)' },
@@ -80,6 +79,7 @@ export const TRIBE_CONTROLS: ControlTable<TribeDevParams> = {
 export const TRIBE_CONTROL_ORDER: (keyof TribeDevParams)[] = [
   'mode',
   'widthKm',
+  'innerKm',
   'irregularity',
   'waveKm',
 ]

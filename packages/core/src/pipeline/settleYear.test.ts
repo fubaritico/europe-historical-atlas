@@ -97,6 +97,27 @@ describe('settleAuthoredYear', () => {
       expect(settled.bandDepths[at('aquitaine')]).toBe(1)
     })
 
+    // The dev, 2026-12-29, on the Khazars: from afar « tout est ensemble », close up « séparé … avec chacun son style ».
+    it('draws a people and its vassal people as one ground from afar, then each apart in its own style', () => {
+      const year = franceAndAquitaine()
+      const [france, aquitaine] = year.registry.polities
+      if (france) Object.assign(france, { rank: 'confederation', colour: '#b08f4c' })
+      if (aquitaine) Object.assign(aquitaine, { rank: 'tribe', colour: '#a07040' })
+      // Two triangles of the square, side by side: together, the square.
+      year.polities.claims = [
+        { polity: 'aquitaine', rings: [[0, 1, 2]] },
+        { polity: 'fr-couronne', rings: [[0, 2, 3]] },
+      ]
+      const { tribes } = settleAuthoredYear(requestFor(year), null)
+      expect(tribes.map(({ rings: _, ...drawn }) => drawn)).toEqual([
+        { polity: 'fr-couronne', colour: '#b08f4c', shownUntil: 1 },
+        { polity: 'fr-couronne', colour: '#b08f4c', shownFrom: 1 },
+        { polity: 'aquitaine', colour: '#a07040', style: 'margin', shownFrom: 1 },
+      ])
+      // The limit between them is gone: four corners, the ring closed on its first.
+      expect(tribes[0]?.rings.map((ring) => ring.length)).toEqual([5])
+    })
+
     it('draws the borders from the anchors, each group with its pattern and level', () => {
       const settled = settleAuthoredYear(requestFor(franceAndAquitaine()), null)
       expect(settled.borders.between.length).toBeGreaterThan(0)

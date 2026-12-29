@@ -107,7 +107,7 @@ export interface YearPolity {
    * real data. Measured 2026-09-27 — only 28 of the 52 polities alive at 1100 carry one at all.
    */
   rank: string | null
-  /** Its standing: `country`, `personal_union`, `condominium`… OHM's `place`. Open, for the same reason. */
+  /** Its standing: `country`, `personal_union`, `condominium`… OHM's `place`, and ours, `tributary` (`data/tributary`). Open, for the same reason. */
   status: string | null
   /**
    * The id, **in this same file**, of the polity it owes homage to. `null` when it owes nobody.

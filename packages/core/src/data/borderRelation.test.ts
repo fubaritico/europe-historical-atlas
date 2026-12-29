@@ -38,6 +38,37 @@ function realm(): Map<string, YearPolity> {
 }
 
 describe('relationBetween', () => {
+  // The dev, 2026-12-29: the empire of 800 against the peoples that pay it.
+  describe('tributaries', () => {
+    const SOVEREIGN = { relation: 'sovereign', degree: 0 }
+    const byId = new Map(
+      [
+        polity('franks'),
+        polity('saxony', 'franks'),
+        { ...polity('sorbs', 'franks'), status: 'tributary' },
+        { ...polity('avars', 'franks'), status: 'tributary' },
+        polity('pannonia', 'avars'),
+      ].map((one) => [one.id, one])
+    )
+
+    it('draws a border of States between a tributary and the realm it pays, either way round', () => {
+      expect(relationBetween('sorbs', 'franks', byId)).toEqual(SOVEREIGN)
+      expect(relationBetween('franks', 'sorbs', byId)).toEqual(SOVEREIGN)
+      expect(relationBetween('saxony', 'sorbs', byId)).toEqual(SOVEREIGN)
+      expect(relationBetween('pannonia', 'saxony', byId)).toEqual(SOVEREIGN)
+    })
+
+    it('keeps two tributaries of one crown co-vassals', () => {
+      expect(relationBetween('sorbs', 'avars', byId)).toEqual({ relation: 'co-vassal', degree: 1 })
+    })
+
+    // Guard: the tributary itself is the lord there, not a limit crossed.
+    it('keeps a vassal of a tributary its vassal', () => {
+      expect(relationBetween('pannonia', 'avars', byId)).toEqual({ relation: 'vassal', degree: 1 })
+      expect(relationBetween('avars', 'pannonia', byId)).toEqual({ relation: 'vassal', degree: 1 })
+    })
+  })
+
   describe('happy path', () => {
     it('calls two crowns owing nobody sovereign, at full weight', () => {
       expect(relationBetween('france', 'hre', realm())).toEqual({

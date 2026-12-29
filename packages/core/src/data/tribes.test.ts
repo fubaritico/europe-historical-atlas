@@ -149,6 +149,15 @@ describe('peopleShownFrom', () => {
       expect([from('sami'), from('horde')]).toEqual([0, 0])
     })
 
+    // The dev, 2026-12-29: the peoples of Charlemagne's border are tribes at every zoom, never in the empire's blue.
+    it('shows a tributary people of a country at every level', () => {
+      const year = [
+        { id: 'franks', suzerain: null },
+        { id: 'sorbs', suzerain: 'franks', status: 'tributary' },
+      ]
+      expect(peopleShownFrom('sorbs', new Set(['sorbs']), homageLevels(year))).toBe(0)
+    })
+
     // Its sovereign has no fill to be folded into: folded, it would vanish from afar.
     it('shows a people of a people at every level', () => {
       expect(from('nogai')).toBe(0)

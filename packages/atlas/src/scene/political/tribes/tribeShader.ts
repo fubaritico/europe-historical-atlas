@@ -29,10 +29,12 @@ const MIN_SHADER_WIDTH_KM = 1e-3
 
 /**
  * How far a tribe is drawn as one at the detail shown (ATLAS-828) — `homageReveal.levelOpacity` in GLSL, so a vassal tribe
- * comes in exactly as its suzerain's colour leaves it in the image tiles; a tribe drawn from level 0 is always whole.
+ * comes in exactly as its suzerain's colour leaves it in the image tiles; a tribe drawn from level 0 is whole at
+ * once. A people drawn as one ground with its vassal peoples leaves as they come in (`shownUntil`, `0` for one that lasts).
  */
 export const TRIBE_SHOWN_GLSL =
-  'vShown = shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0);'
+  'vShown = (shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0))' +
+  ' * (shownUntil < 0.5 ? 1.0 : 1.0 - clamp(detail - (shownUntil - 1.0), 0.0, 1.0));'
 
 /** The vertex stage: the relief's uv from the world position, the colour and the distance passed on. */
 export const TRIBE_VERTEX_SHADER = /* glsl */ `
@@ -42,6 +44,7 @@ export const TRIBE_VERTEX_SHADER = /* glsl */ `
   attribute float land;
   attribute float tribeStyle;
   attribute float shownFrom;
+  attribute float shownUntil;
   uniform vec2 plane;
   uniform float detail;
   varying vec2 vUv;
@@ -67,11 +70,12 @@ export const TRIBE_VERTEX_SHADER = /* glsl */ `
 /**
  * The uniforms a feather sets.
  * @param feather - the band, inset or outset, and the width
- * @returns the width the shader divides by, the shift, `1` for the band or `0` for a fade, the band's irregularity and
+ * @returns the width the shader divides by, the bare rim, the shift, `1` for the band or `0` for a fade, the band's irregularity and
  *   its wavelength
  */
 export function featherUniforms(feather: TribeFeather): {
   width: number
+  inner: number
   shift: number
   band: number
   irregularity: number
@@ -79,6 +83,7 @@ export function featherUniforms(feather: TribeFeather): {
 } {
   return {
     width: Math.max(MIN_SHADER_WIDTH_KM, feather.widthKm),
+    inner: feather.innerKm ?? 0,
     shift: featherShiftKm(feather.mode, Math.max(0, feather.widthKm)),
     band: feather.mode === 'band' ? 1 : 0,
     irregularity: feather.irregularity ?? 0,
@@ -103,7 +108,7 @@ export const BAND_WAVE_GLSL = /* glsl */ `
 
 /**
  * The fragment's opacity — `tribeOpacity` in GLSL: `smoothstep(0, 1, clamp((shift − d) / width, 0, 1))` for a fade, or
- * for the band `BAND_SHARE` inside the outline and `1` deeper than the width (`featherBand` choosing), then
+ * for the band nothing within its rim, `BAND_SHARE` past it and `1` deeper than the width (`featherBand` choosing), then
  * nothing where `d ≥ BEYOND_OUTLINE_KM` (core's threshold, written in from the constant) and the ground is
  * claimed (`c < 0`) or wet. The band is a confederation's; an outlined tribe's vertex (`vStyle` 1, CARTO-439) takes
  * core's outlined rule instead, a tribe's (`vStyle` 2, CARTO-447) the margin's — their widths and wave written in from
@@ -119,7 +124,12 @@ export const TRIBE_OPACITY_GLSL = /* glsl */ `
       0.0,
       ${TRIBE_FEATHER_REACH_KM.toFixed(1)}
     );
-    float band = inside * mix(${BAND_SHARE.toFixed(3)}, 1.0, step(bandWidth, -vDistance));
+    float bandInner = clamp(
+      featherInner * (1.0 + featherIrregularity * bandWave(framed, featherWave)),
+      0.0,
+      ${TRIBE_FEATHER_REACH_KM.toFixed(1)}
+    );
+    float band = inside * step(bandInner, -vDistance) * mix(${BAND_SHARE.toFixed(3)}, 1.0, step(bandWidth, -vDistance));
     float opacity = mix(fade, band, featherBand);
     // An outlined tribe (CARTO-439) and a distant country (CARTO-447), core's TRIBE_OUTLINED_FEATHER and
     // TRIBE_DISTANT_FEATHER written in, mixed by the style: full within the rim, half to the width, nothing deeper — both
@@ -208,14 +218,18 @@ export function shaderOpacity(
   feather: TribeFeather
 ): number {
   // The fade: how far inside the shifted outline the point lies, as a share of the width, eased.
-  const { width, shift, band, irregularity, wave } = featherUniforms(feather)
+  const { width, inner, shift, band, irregularity, wave } = featherUniforms(feather)
   const t = Math.min(1, Math.max(0, (shift - at.distance) / width))
   const fade = t * t * (3 - 2 * t)
-  // The band: half the colour within the width inside the outline, the full colour deeper, nothing past it.
+  // The band: bare within its rim, half the colour to the width, the full colour deeper, nothing past the outline.
   const inside = 1 - glslStep(0, at.distance)
   const undulation = irregularity === 0 ? 0 : irregularity * bandWave(at.u ?? 0, at.v ?? 0, wave)
   const bandWidth = Math.min(TRIBE_FEATHER_REACH_KM, Math.max(0, width * (1 + undulation)))
-  const banded = inside * (BAND_SHARE + (1 - BAND_SHARE) * glslStep(bandWidth, -at.distance))
+  const bandInner = Math.min(TRIBE_FEATHER_REACH_KM, Math.max(0, inner * (1 + undulation)))
+  const banded =
+    inside *
+    glslStep(bandInner, -at.distance) *
+    (BAND_SHARE + (1 - BAND_SHARE) * glslStep(bandWidth, -at.distance))
   const tribal = fade + (banded - fade) * band
   // The outlined tribe and the tribe's margin: two flat tones between undulating limits — their own widths and wave.
   const depth = -at.distance
@@ -252,6 +266,7 @@ export const TRIBE_FRAGMENT_SHADER = /* glsl */ `
   uniform sampler2D map;
   uniform float strength;
   uniform float featherWidth;
+  uniform float featherInner;
   uniform float featherShift;
   uniform float featherBand;
   uniform float featherIrregularity;

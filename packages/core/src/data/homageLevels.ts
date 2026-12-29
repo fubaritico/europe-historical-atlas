@@ -10,6 +10,11 @@
  * `k + 1` between two polities whose deepest shared ancestor sits at depth `k` — a vassal and its own
  * suzerain included, the suzerain being that shared ancestor.
  *
+ * **A tributary is no part of its suzerain's realm** (`data/tributary`): it wears its own colour from level 0, and what
+ * hangs under it wears its. Its chain still names the suzerain. Two tributaries of one suzerain are close shades of one
+ * colour: from afar no limit is told between them, though each wears its own — their split level is the one they come
+ * apart at (`blockAt`).
+ *
  * **Every suzerain is in the registry**: `assembleAuthoredYear` (`data/yearConsistency`, `checkRegistry`)
  * refuses a year whose polity owes an id no entry holds, so nothing here substitutes for one. Asked
  * anyway, the chain walk asks for that id's own chain and throws — a defect said, never a root guessed.
@@ -20,6 +25,8 @@
  * once per derivation — a hang has no message, and a guessed suzerain would paint one realm in another's
  * colour.
  */
+
+import { isTributary, partedByTribute } from './tributary'
 
 import type { YearPolity } from './yearFormat'
 
@@ -37,14 +44,25 @@ export interface HomageLevels {
    * The polity whose colour a polity wears at a display level.
    * @param id - the polity
    * @param level - the display level, `0` and up
-   * @returns its ancestor at depth `min(level, depth)` — itself at or past its own depth
+   * @returns its ancestor at depth `min(level, depth)` — itself at or past its own depth, and never one above the
+   *   deepest tributary of its chain
    */
   ancestorAt: (id: string, level: number) => string
   /**
-   * The first display level at which two polities wear different colours.
+   * The block a polity is part of at a display level: the ground whose edges are shaded together.
+   * @param id - the polity
+   * @param level - the display level
+   * @returns {@link HomageLevels.ancestorAt}'s polity, or, before a tributary's own depth, one key for every tributary
+   *   of its suzerain — a key, never a polity's id
+   */
+  blockAt: (id: string, level: number) => string
+  /**
+   * The first display level at which two polities are told apart: in two colours, or — two tributaries of one
+   * suzerain, each in its own from the start — in two blocks ({@link HomageLevels.blockAt}).
    * @param a - one side of the border
    * @param b - the other side
-   * @returns `0` for two roots apart, `k + 1` when their deepest shared ancestor sits at depth `k`
+   * @returns `0` for two roots apart, `k + 1` when their deepest shared ancestor sits at depth `k`; `0` too between a
+   *   tributary's ground and the realm it pays, or another's under it
    */
   splitLevel: (a: string, b: string) => number
   /** The deepest depth of the year — the last display level that changes anything. */
@@ -143,7 +161,7 @@ function chainReader(
  * @returns the chains, the colour-bearer at a level, the split level of a pair and the deepest level
  */
 export function homageLevels(
-  polities: readonly Pick<YearPolity, 'id' | 'suzerain'>[],
+  polities: readonly (Pick<YearPolity, 'id' | 'suzerain'> & Partial<Pick<YearPolity, 'status'>>)[],
   report: (message: string) => void = (message) => {
     console.error(message)
   }
@@ -157,17 +175,38 @@ export function homageLevels(
 
   const chainOf = chainReader(suzerainOf, onLoop)
 
+  const tributaries = new Set(polities.filter(isTributary).map((polity) => polity.id))
+  /**
+   * The depth of the deepest tributary of a chain: no level shows the polity as one above it.
+   * @param chain - the polity's chain, root first
+   * @returns the depth, `0` for none
+   */
+  const apartFrom = (chain: readonly string[]): number =>
+    Math.max(
+      0,
+      chain.findLastIndex((id) => tributaries.has(id))
+    )
+
   let deepest = 0
   for (const polity of polities) deepest = Math.max(deepest, chainOf(polity.id).length - 1)
+
+  const ancestorAt = (id: string, level: number): string => {
+    const chain = chainOf(id)
+    const at = Math.max(apartFrom(chain), Math.min(Math.floor(level), chain.length - 1))
+    // `at` is inside the chain, which holds the polity itself at least.
+    return chain[at] ?? id
+  }
 
   return {
     chainOf,
     deepest,
-    ancestorAt(id: string, level: number): string {
+    ancestorAt,
+    blockAt(id: string, level: number): string {
       const chain = chainOf(id)
-      const at = Math.max(0, Math.min(Math.floor(level), chain.length - 1))
-      // `at` is inside the chain, which holds the polity itself at least.
-      return chain[at] ?? id
+      const apart = apartFrom(chain)
+      // JSON of a list: no registry id reads so.
+      if (level < apart) return JSON.stringify(['tributaries', chain[apart - 1]])
+      return ancestorAt(id, level)
     },
     splitLevel(a: string, b: string): number {
       const one = chainOf(a)
@@ -175,7 +214,8 @@ export function homageLevels(
       const shorter = Math.min(one.length, other.length)
       let prefix = 0
       while (prefix < shorter && one[prefix] === other[prefix]) prefix += 1
-      return prefix
+      // One side pays tribute below the shared ancestor and the other does not: two colours from the first level.
+      return partedByTribute(one, other, (id) => tributaries.has(id)) ? 0 : prefix
     },
   }
 }

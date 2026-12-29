@@ -533,7 +533,8 @@ target.z)` would be coherent with the navigation that already exists.
   out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
   zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
   knowing.**
-- **A map's prepared file is at version 9 since 2026-12-29** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 9 since a
+- **A map's prepared file is at version 10 since 2026-12-29** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 10 since a
+  people and its vassal peoples are one ground from afar, `peopleStages`, the Khazars of 800; 9 since a
   vassal tribe says the level it is drawn from, ATLAS-828 — the image tiles painted before keep a band round it from afar
   and are not refused: `bake:year`; 8 since a
   hatch's band depth is chosen from its painted stripes only, PR #9 — a file of 7 may give a piece its uncoloured
@@ -604,3 +605,7 @@ target.z)` would be coherent with the navigation that already exists.
   **Remède** : « Générer la texture » après le dernier enregistrement ; dans le code, comparer le contenu et non l'heure. **Sévérité : gênant.**
 - **Le relief nu est recalculé à chaque chargement sur le serveur de développement** (26/12) : 8 à 29 s mesurées, avant toute année ; en ligne il est préparé au build (`bake/startupFiles.ts`). **Remède** : le garder dans
   `.baked` comme les années. **Sévérité : gênant.**
+- **Les noms de villes se chevauchent à moyenne distance quand une carte en a beaucoup** (29/12, 800 et ses 462 villes) : rien n'écarte deux noms qui se touchent (`scene/cities/cityMarkers`) ; la transparence avec la distance n'agit qu'en haut de
+  l'écran. Le dev a réglé 800 en cachant 205 villes. **Remède si une autre carte le montre** : n'écrire un nom que s'il a la place. **Sévérité : à savoir.**
+- **Une ville lointaine reste à l'écran sous le contraste lisible** (29/12, ATLAS-830, revue A11Y-001) : à demi effacée, son nom tombe entre 2:1 et 3:1. C'est la transparence progressive voulue par le dev ; s'approcher la rend entière.
+  **Remède s'il y revient** : arrêter la pente à un plancher lisible. **Sévérité : cosmétique.**

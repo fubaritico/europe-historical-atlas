@@ -20,8 +20,8 @@ import type { RgbColor } from '../utils/color'
 
 /** What the hatches' bands are measured with: the fills' frame and reach, and the homage their pieces are joined by. */
 export interface HatchBand extends FillBand {
-  /** The year's homage: the polity whose colour each one wears at a display level, and the deepest level. */
-  readonly homage: Pick<HomageLevels, 'ancestorAt' | 'deepest'>
+  /** The year's homage: the block each polity is part of at a display level, and the deepest level. */
+  readonly homage: Pick<HomageLevels, 'blockAt' | 'deepest'>
 }
 
 /** The hatches' geometry, ready to be wrapped in buffers. */
@@ -89,7 +89,8 @@ function paintStripes(
 }
 
 /**
- * Who contests a piece at each display level: the polities covering it, each read as the one whose colour it wears there.
+ * Who contests a piece at each display level: the polities covering it, each read as the block it is part of there,
+ * the fills' own (`imageTiles.groupLevelsOf`).
  * Two pieces with one answer are measured against their outline together, so the limits between a suzerain's vassals
  * vanish from afar under the hatches as they do in the fills (ATLAS-603's rule).
  * @param polities - the polities covering the piece
@@ -98,10 +99,10 @@ function paintStripes(
  */
 export function hatchGroups(
   polities: readonly string[],
-  homage: Pick<HomageLevels, 'ancestorAt' | 'deepest'>
+  homage: Pick<HomageLevels, 'blockAt' | 'deepest'>
 ): string[] {
   return Array.from({ length: homage.deepest + 1 }, (_, level) =>
-    JSON.stringify([...new Set(polities.map((id) => homage.ancestorAt(id, level)))].sort())
+    JSON.stringify([...new Set(polities.map((id) => homage.blockAt(id, level)))].sort())
   )
 }
 

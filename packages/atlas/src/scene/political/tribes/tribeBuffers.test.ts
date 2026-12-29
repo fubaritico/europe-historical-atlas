@@ -54,6 +54,14 @@ describe('tribeBuffers', () => {
       const { shownFrom } = tribeBuffers(options({ patches: [PATCH, { ...PATCH, shownFrom: 2 }] }))
       expect([...shownFrom]).toEqual([0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2])
     })
+
+    // The ground of a people and its vassal peoples leaves as they come in; nought says a patch lasts.
+    it('writes the level each patch gives way at, nought for one that lasts', () => {
+      const { shownUntil } = tribeBuffers(
+        options({ patches: [PATCH, { ...PATCH, shownUntil: 1 }] })
+      )
+      expect([...shownUntil]).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1])
+    })
   })
 
   describe('the three styles', () => {

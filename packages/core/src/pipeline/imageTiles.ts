@@ -129,11 +129,12 @@ export function tierLevels(tier: number, levels: number): { level: number; next:
 }
 
 /**
- * **Each display level's group of each polity: the polity whose colour it wears there** (`HomageLevels.ancestorAt`) —
+ * **Each display level's group of each polity: the polity whose colour it wears there** (`HomageLevels.blockAt`) —
  * the rule of the bands before the tiles (`vassalBands`, ATLAS-603: *"il faut afficher les bandes partout"*). A suzerain
  * and its vassals folded into it are one block, their limits cancelled; **two polities of one colour that are not one
  * suzerain's stay two blocks**, each banded along its own outline (ATLAS-735: told apart by their tints, the duchies of
- * the Empire in 1100, of one colour, had lost their bands). A polity with no tint at a level — a tribe — or with no id
+ * the Empire in 1100, of one colour, had lost their bands). **The tributaries of one sovereign are one block from afar**,
+ * each in its own colour (`data/tributary`). A polity with no tint at a level — a tribe — or with no id
  * is a block of its own.
  * @param regions - the polities, in the year's order
  * @param tintLevels - each level's tint of each polity, the settled year's
@@ -143,7 +144,7 @@ export function tierLevels(tier: number, levels: number): { level: number; next:
 export function groupLevelsOf(
   regions: readonly Pick<Region, 'polityId'>[],
   tintLevels: readonly (readonly (RgbColor | null)[])[],
-  homage: Pick<HomageLevels, 'ancestorAt'>
+  homage: Pick<HomageLevels, 'blockAt'>
 ): number[][] {
   const ids = new Map<string, number>()
   const groupOf = (id: string): number => {
@@ -156,7 +157,7 @@ export function groupLevelsOf(
     regions.map(({ polityId }, index) =>
       tints[index] === null || tints[index] === undefined || polityId === undefined
         ? -(index + 2)
-        : groupOf(homage.ancestorAt(polityId, level))
+        : groupOf(homage.blockAt(polityId, level))
     )
   )
 }

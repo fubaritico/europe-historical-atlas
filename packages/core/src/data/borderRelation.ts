@@ -10,10 +10,15 @@
  * by degree?"* — with the same arithmetic that answers two co-vassals, instead of a second convention. It is
  * also what a printed atlas does: a subdivision line gets lighter the deeper it goes.
  *
+ * **A tributary is outside the realm it pays** (`data/tributary`): between the two, a border of States. Between two
+ * tributaries of one crown the line stays that of two co-vassals.
+ *
  * **Personal union is deliberately absent.** It is a link between peers, and the format records
  * `status: 'personal_union'` on each crown separately — two independent fields cannot say *which* union, so
  * nothing here could derive it without inventing. It stays an explicit pair override.
  */
+
+import { isTributary, partedByTribute } from './tributary'
 
 import type { YearPolity } from './yearFormat'
 
@@ -53,6 +58,16 @@ function chainAbove(id: string, byId: ReadonlyMap<string, YearPolity>): string[]
 }
 
 /**
+ * A polity's whole chain of homage, turned round.
+ * @param id - the polity
+ * @param above - its suzerains, nearest first ({@link chainAbove})
+ * @returns the chain, its root first and itself last
+ */
+function rootFirst(id: string, above: readonly string[]): string[] {
+  return [...above].reverse().concat(id)
+}
+
+/**
  * What one polity is to another.
  *
  * Terminates on a loop of homage rather than spinning, but a loop is refused when the files are read
@@ -72,6 +87,14 @@ export function relationBetween(
 
   const aboveA = chainAbove(a, byId)
   const aboveB = chainAbove(b, byId)
+
+  // A tributary's ground against the realm it pays, or against another's under it: no line inside a lordship.
+  if (
+    partedByTribute(rootFirst(a, aboveA), rootFirst(b, aboveB), (id) =>
+      isTributary(byId.get(id) ?? {})
+    )
+  )
+    return { relation: 'sovereign', degree: 0 }
 
   // One owes the other, directly or through a chain: across the hierarchy, so the vassal hand.
   const aUnderB = aboveA.indexOf(b)

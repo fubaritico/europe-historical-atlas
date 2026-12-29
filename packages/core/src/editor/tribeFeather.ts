@@ -5,7 +5,8 @@ import { TRIBE_4_ROUND_KM } from '../data/tribes'
  * 2026-10-18: the dashed outline *« ça fonctionne pas. C'est pas beau »*; a people's limit is vague).
  *
  * **The default since 2026-11-02 is the band** (ATLAS-344): Illustrator's offset path inwards — half the colour from the
- * outline to an inner offset whose width undulates ({@link bandWidthKm}), the full colour deeper, no fade. The dev: *"we
+ * outline — from its bare rim, when it has one (`innerKm`, since 2026-12-29) — to an inner offset whose width undulates
+ * ({@link bandWidthKm}), the full colour deeper, no fade. The dev: *"we
  * have created a cartographic language — the notion of uncertainty is well represented"*. It stays inside the outline,
  * so no neighbour's ground is measured for it.
  *
@@ -40,7 +41,7 @@ export type FeatherMode = 'band' | 'inset' | 'outset' | 'outlined' | 'margin'
 /** The placements, in the order a dev-panel dropdown lists them — the band, the default, first. */
 export const FEATHER_MODES: readonly FeatherMode[] = ['band', 'inset', 'outset']
 
-/** The band's share of the full colour, between the outline and the inner offset (the dev, 2026-11-02: "half"). */
+/** The band's share of the full colour, between the outline — its bare rim, when it has one — and the inner offset (the dev, 2026-11-02: "half"). */
 export const BAND_SHARE = 0.5
 
 /** How a tribe's edge dissolves. */
@@ -59,7 +60,7 @@ export interface TribeFeather {
   waveKm?: number
   /**
    * The rim, in kilometres inside the outline — full colour for an outlined tribe (CARTO-439), bare for a tribe's margin
-   * (CARTO-447); `widthKm` is then where the half colour stops. Undulates as the band does. **Absent: no rim**, what every other mode means.
+   * (CARTO-447) and for the band (2026-12-29); `widthKm` is then where the half colour stops. Undulates as the band does. **Absent: no rim**, what every other mode means.
    */
   innerKm?: number
   /**
@@ -98,8 +99,8 @@ export const TRIBE_FEATHER: FixedFeather = {
   widthKm: 30,
   irregularity: 0.5,
   waveKm: BAND_WAVE_KM,
-  // The band has no rim of full colour: that is the outlined tribe's (CARTO-439).
-  innerKm: 0,
+  // Bare along the limit, as wide as a tribe's: two peoples side by side never touch (the dev, 2026-12-29).
+  innerKm: 3,
 }
 
 /**
@@ -258,20 +259,20 @@ export function featherShiftKm(mode: FeatherMode, widthKm: number): number {
 }
 
 /**
- * A banded mode's flat tone at a distance — nothing on or past the outline. **The band**: half the colour within the
- * width, the full colour deeper. **The outlined tribe**, the band inside out (CARTO-439): full within the rim, half to
+ * A banded mode's flat tone at a distance — nothing on or past the outline. **The band**: nothing within
+ * the rim, half the colour to the width, the full colour deeper. **The outlined tribe**, the band inside out (CARTO-439): full within the rim, half to
  * the width, nothing deeper. **The tribe's margin** (CARTO-447): nothing within the rim, half to the width, full deeper.
  * @param signedKm - the distance to the outline in km, negative inside
  * @param widthKm - the width, km
  * @param mode - the band, the outlined tribe or the margin
- * @param innerKm - the rim of the outlined tribe and of the margin, km
+ * @param innerKm - the rim: the outlined tribe's full, the band's and the margin's bare, km
  * @returns the opacity: `0`, {@link BAND_SHARE} or `1`
  */
 function flatTone(signedKm: number, widthKm: number, mode: FeatherMode, innerKm: number): number {
   if (signedKm >= 0) return 0
   const depth = -signedKm
-  if (mode === 'band') return depth < widthKm ? BAND_SHARE : 1
-  if (mode === 'margin') return depth < innerKm ? 0 : depth < widthKm ? BAND_SHARE : 1
+  if (mode === 'band' || mode === 'margin')
+    return depth < innerKm ? 0 : depth < widthKm ? BAND_SHARE : 1
   return depth < innerKm ? 1 : depth < widthKm ? BAND_SHARE : 0
 }
 
@@ -290,11 +291,12 @@ export function isBanded(mode: FeatherMode): boolean {
  *
  * **A width of zero or less is a hard edge**: full inside (and on the outline in outset), nothing outside.
  * A NaN distance or width stays NaN, so a broken value shows rather than reading as a plausible opacity. **The band**
- * is no fade: {@link BAND_SHARE} from the outline to the width inside it, `1` deeper, `0` on the outline and past it.
+ * is no fade: {@link BAND_SHARE} from the outline, or from its bare rim, to the width inside it, `1` deeper, `0` within the rim, on
+ * the outline and past it.
  * @param signedKm - the distance to the outline in km, negative inside (`geo/signedDistance`)
  * @param widthKm - the fade's width in km
  * @param mode - inside or outside the outline
- * @param innerKm - the rim of the outlined tribe (full) and of the margin (bare), km; the other modes ignore it
+ * @param innerKm - the rim of the outlined tribe (full), of the band and of the margin (bare), km; a fade ignores it
  * @returns the opacity, `0..1`
  */
 export function featherOpacity(
