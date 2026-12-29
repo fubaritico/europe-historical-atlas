@@ -16,7 +16,7 @@ const WORDS: Readonly<Record<TitledKind, string>> = {
  * « thème de Sicile », « exarchat de Ravenne », « Île de Man ».
  */
 const SAID =
-  /(?:^|[\s-])(?:royaumes?|empire|couronne|union|dynastie|sultanat|provinces?|regio|tribus?|peuples?|confédération|états?|thème|exarchat|sclavinies|îles?)(?=$|\s)/iu
+  /(?:^|[\s-])(?:royaumes?|empire|couronne|union|khaganat|khanat|principauté|dynastie|sultanat|provinces?|regio|tribus?|peuples?|confédération|états?|thème|exarchat|sclavinies|îles?)(?=$|\s)/iu
 
 /** The lands named with a masculine article: « le Norique ». */
 const MASCULINE = new Set([

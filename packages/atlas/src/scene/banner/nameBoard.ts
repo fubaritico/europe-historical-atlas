@@ -15,8 +15,6 @@ import type { BannerLines } from '@europe-historical-atlas/core/data/bannerName'
 
 /** The ink the name is written in, the interface's dark brown. */
 const INK = '#3b2a1e'
-/** The share of the panel's width the text may take. */
-const ROOM = 0.88
 /**
  * The capitals' face at a size.
  * @param size - in pixels
@@ -40,7 +38,7 @@ export type MakeCanvas = () => HTMLCanvasElement
 export interface DrawnName {
   /** The texture, the panel's size as it has grown. */
   readonly texture: CanvasTexture
-  /** How the panel grows: taller for its lines, then wider with its proportions for a word too long. */
+  /** How the panel grows: wider for its lines, then taller once they are wrapped. */
   readonly growth: PanelGrowth
 }
 
@@ -55,8 +53,11 @@ interface Line {
 /** The space between two lines' inks, as a share of the name's letters. */
 const GAP = 0.3
 
-/** The margin above the first line and below the last, as a share of the name's letters. */
-const PADDING = 0.5
+/** The margin between the text and each edge of the panel, the same on the four sides, as a share of the name's letters. */
+const PADDING = 0.7
+
+/** How wide the panel grows before its lines are wrapped, as a share of the name's letters: about 24 of them. */
+const WIDEST = 12
 
 /** The letters' sizes on screen, in device pixels: the name's and its title's. */
 export interface LetterSizes {
@@ -84,7 +85,7 @@ function nameLines(name: BannerLines, letters: LetterSizes): Line[] {
 
 /**
  * Break a line into as many as the panel's width holds — word by word, as a page wraps its text; a word wider than the
- * width alone stays whole on its own line (the second pass makes room for it).
+ * width alone stays whole on its own line (the panel makes room for it).
  * @param line - the line
  * @param fits - whether a text fits the width in the line's face
  * @returns the lines it makes
@@ -104,10 +105,11 @@ function wrap(line: Line, fits: (text: string) => boolean): Line[] {
 }
 
 /**
- * Draw a name on the panel's face, its letters always at their one size on screen, in two passes (the dev,
- * 2026-12-01): **taller first** — each line wrapped to the panel's width, the panel as tall as its lines with their
- * margins, its width kept; **then wider, with its proportions**, only if a word alone is still wider than the panel's
- * room (« Lotharingia » touched the edges).
+ * Draw a name on the panel's face, its letters always at their one size on screen, as a page lays a box out (the dev,
+ * 2026-12-29): **wider first** — from its degree's width to the width its lines need, up to {@link WIDEST}; **then
+ * taller** — only past it are the lines wrapped. Its height is always its lines' and their margins', never more: the
+ * other order (2026-12-01) wrapped the lines to the narrow panel, then scaled it for a long word, and left an empty band
+ * above and below. A word alone wider than {@link WIDEST} still has its room.
  * @param name - the name, laid in its lines (`core/data/bannerName.bannerLines`)
  * @param makeCanvas - where the canvas comes from
  * @param pixels - how tall the panel shows on screen at its own size, in device pixels
@@ -144,20 +146,20 @@ export function drawNameBoard(
       descent: metrics.actualBoundingBoxDescent,
     }
   }
-  // 1. Taller: each line wrapped to the width; the panel as tall as the inks, their gaps and its margins.
+  const padding = PADDING * letters.name
+  const room = Math.max(width, WIDEST * letters.name) - 2 * padding
   const lines = nameLines(name, letters)
-    .flatMap((line) => wrap(line, (text) => inkOf({ ...line, text }).width <= width * ROOM))
+    .flatMap((line) => wrap(line, (text) => inkOf({ ...line, text }).width <= room))
     .map((line) => ({ line, ink: inkOf(line) }))
   const gap = GAP * letters.name
   const block =
     lines.reduce((sum, { ink }) => sum + ink.ascent + ink.descent, 0) + gap * (lines.length - 1)
-  // As tall as its lines and their margins, as CSS's « height: auto »: no empty band when the text is short (the
-  // dev, 2026-12-01: « trop d'espace en haut »).
-  const tall = (block + 2 * PADDING * letters.name) / height
-  // 2. Wider, with its proportions: only for a word alone wider than the room.
-  const wide = Math.max(1, ...lines.map(({ ink }) => ink.width / (width * ROOM)))
-  board.width = Math.round(width * wide)
-  board.height = Math.round(height * tall * wide)
+  const across = Math.max(width, ...lines.map(({ ink }) => ink.width + 2 * padding))
+  // The model grows by a scale of the whole panel, then its height within it.
+  const wide = across / width
+  const tall = (block + 2 * padding) / (height * wide)
+  board.width = Math.round(across)
+  board.height = Math.round(block + 2 * padding)
   pen.fillStyle = INK
   pen.textAlign = 'center'
   pen.textBaseline = 'alphabetic'

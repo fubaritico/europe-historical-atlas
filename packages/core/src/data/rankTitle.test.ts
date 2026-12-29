@@ -101,6 +101,10 @@ describe('rankTitle', () => {
       ['exarchat de Ravenne', 'province', 'fr'],
       ['Aegean Islands', 'province', 'en'],
       ['Sclavinies de Macédoine', 'tribe', 'fr'],
+      ['khaganat avar', 'tribe', 'fr'],
+      ['Avar Khaganate', 'tribe', 'en'],
+      ['principauté de Croatie', 'tribe', 'fr'],
+      ['Principality of Croatia', 'tribe', 'en'],
     ] as const)('adds nothing to « %s », which says what it is', (name, rank, language) => {
       expect(rankTitle(name, rank, language)).toBeNull()
     })

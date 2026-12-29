@@ -275,17 +275,14 @@ function crossbar(): Part[] {
 }
 
 /**
- * How the panel has grown to hold its name, shared by the motions of one banner and set at each show — in two passes
- * (the dev, 2026-12-01): **taller first, its width kept**, as many lines as the name needs at its letters' size (« le
- * panneau ne prend pas de largeur supplémentaire … sinon on a l'impression qu'une entité politique est plus importante
- * qu'une autre »); **then, if a word alone is still wider than the panel** (« Lotharingia » touched the edges), the
- * whole panel grown with its proportions, so the word has its margin. As tall as its text and its margins, under its own
- * size for a short name (`nameBoard`).
+ * How the panel has grown to hold its name, shared by the motions of one banner and set at each show (the dev,
+ * 2026-12-29): **wider first**, the whole panel scaled until its lines fit, up to a widest; **then taller**, its lines
+ * wrapped. Its height is always its text's and its margins' (`nameBoard`).
  */
 export interface PanelGrowth {
-  /** The face's height over its own, from the lines: 1 at its own size. */
+  /** The face's height over its own once scaled, from the lines: 1 at its own proportions. */
   tall: number
-  /** The whole panel's scale, for a word too wide: 1 most of the time. */
+  /** The whole panel's scale, for lines wider than its degree's width: 1 when they fit it. */
   wide: number
 }
 

@@ -13,7 +13,7 @@ const WORDS: Readonly<Record<TitledKind, string>> = {
 
 /** A name that says what it is already: « Byzantine Empire », « Kings of Persis », « Baltic Peoples », « Theme of Sicily ». */
 const SAID =
-  /\b(?:kingdoms?|kings|empire|crown|union|dynasty|sultanate|provinces?|regio|tribes?|peoples?|confederation|states?|theme|exarchate|islands?|isle|sclaveniae)\b/iu
+  /\b(?:kingdoms?|kings|empire|crown|union|khaganate|khanate|principality|dynasty|sultanate|provinces?|regio|tribes?|peoples?|confederation|states?|theme|exarchate|islands?|isle|sclaveniae)\b/iu
 
 /** The peoples that hold a kingdom: named by their people, not by a land. */
 const PEOPLES = new Set(['Danes', 'Garamantes', 'Gepids', 'Picts', 'Swedes'])
