@@ -7,6 +7,7 @@ import { createSharedImagesBlur } from '../../blur/sharedImages'
 import {
   BORDER_BLUR_LAYER,
   createLevelledBorderLayer,
+  passingBorders,
   splitBordersByLevel,
 } from './levelledBorderLayer'
 
@@ -107,6 +108,47 @@ describe('splitBordersByLevel', () => {
   })
 })
 
+// ATLAS-828: a vassal tribe's limits are a vassal's from afar, a tribe's once it is shown.
+describe('passingBorders', () => {
+  const STAGED: RegionBorders = {
+    between: [
+      { pair: [0, 0], lines: [run(0.1)], until: 1 },
+      { pair: [1, 1], lines: [run(0.2)] },
+    ],
+    frontier: [run(0.9)],
+    stagedFrontier: [
+      { from: 0, until: 1, lines: [run(0.4)] },
+      { from: 1, until: null, lines: [run(0.5)] },
+    ],
+  }
+
+  it('gathers the lines that leave by the levels they are drawn between', () => {
+    expect(passingBorders(STAGED, () => 0)).toEqual([
+      { from: 0, until: 1, drawn: { between: [STAGED.between[0]], frontier: [run(0.4)] } },
+    ])
+  })
+
+  it('starts a group that leaves at its own split level', () => {
+    const group = { pair: [0, 0] as const, lines: [run(0.1)], until: 2 }
+    expect(passingBorders({ between: [group], frontier: [] }, () => 1)).toEqual([
+      { from: 1, until: 2, drawn: { between: [group], frontier: [] } },
+    ])
+  })
+
+  it('leaves the others to their level, a frontier that stays filed under the level it comes in at', () => {
+    expect(splitBordersByLevel(STAGED, () => 0)).toEqual(
+      new Map([
+        [0, { between: [STAGED.between[1]], frontier: [run(0.9)] }],
+        [1, { between: [], frontier: [run(0.5)] }],
+      ])
+    )
+  })
+
+  it('has none for a year with no vassal tribe', () => {
+    expect(passingBorders(BORDERS, () => 0)).toEqual([])
+  })
+})
+
 /** How the blurs are drawn: the standard. */
 const TARGETS = createSeparateImagesBlur()
 
@@ -169,6 +211,25 @@ describe('createLevelledBorderLayer', () => {
       layer.setDetail(1)
       expect(opacities(layer.levels.get(1))).toEqual([0.6])
       layer.dispose()
+    })
+
+    // ATLAS-828. Mutation: the fade reading `from` alone would leave the line of afar under the tribe's own.
+    it('fades a passing line out as the level it ends at comes in, and frees it with the layer', () => {
+      const layer = createLevelledBorderLayer(byLevel, { project }, TARGETS, [
+        { from: 0, until: 1, drawn: [stroke(0.5)] },
+      ])
+      const passing = layer.object.children.find(
+        (child) => ![...layer.levels.values()].some(({ object }) => object === child)
+      )
+      const seen = [0, 0.5, 1].map((detail) => {
+        layer.setDetail(detail)
+        return passing?.visible === true
+          ? opacities({ object: passing } as unknown as ComposedLineLayer)
+          : []
+      })
+      expect(seen).toEqual([[0.5], [0.25], []])
+      layer.dispose()
+      expect(layer.object.children).toEqual([])
     })
 
     it('hands the zoom-out ease to every level, composed with the fade', () => {

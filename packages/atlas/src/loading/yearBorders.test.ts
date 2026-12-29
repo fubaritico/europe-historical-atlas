@@ -200,7 +200,8 @@ describe('settleYearBorders', () => {
       expect(sources.borderLevels?.get('0:0')).toBe(0)
     })
 
-    it('keeps a tribe unfilled at every level', () => {
+    // ATLAS-828: from afar a vassal tribe is in its suzerain's colour; close up the tribe layer draws it.
+    it('fills a vassal tribe in its suzerain’s colour from afar only', () => {
       const sources = createMapSources()
       const year = withVassal()
       const hre = year.authored?.year.registry.polities.find((polity) => polity.id === 'hre')
@@ -208,7 +209,9 @@ describe('settleYearBorders', () => {
 
       settleYearBorders(sources, year, { borders: TRACED, tints: [RED, BLUE] }, PALETTE)
 
-      expect(sources.tintLevels?.map((level) => level[1])).toEqual([null, null])
+      const far = sources.tintLevels?.[0]
+      expect(far?.[0]).toBeTruthy()
+      expect(sources.tintLevels?.map((level) => level[1])).toEqual([far?.[0], null])
     })
 
     it('gives a payload year one level and no border level, forgetting the authored year’s', () => {

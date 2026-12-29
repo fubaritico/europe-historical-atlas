@@ -322,9 +322,9 @@ describe('exactBordersOf', () => {
       expect(levels.get('0:0')).toBe(0)
     })
 
-    // ARCH-001: the tribe layer wears the tribe's own colour at every zoom, so nothing hides its borders —
-    // they are frontiers, which every zoom shows, and the vassal hand does not apply across a tribe.
-    it('draws a tribe vassal of a kingdom against its lord and its fellow vassal as their frontiers', () => {
+    // ATLAS-828, the dev, 2026-12-29: from afar the tribes of Moscow stood apart from it. Mutation: the frontier left in
+    // `borders.frontier`, drawn at every zoom.
+    it('draws a tribe vassal of a kingdom against its lord and its fellow vassal from the level it is shown at', () => {
       const doc = sideBySide('france')
       const hre = doc.polities.find((each) => each.id === 'hre')
       if (hre) hre.rank = 'tribe'
@@ -337,9 +337,37 @@ describe('exactBordersOf', () => {
 
       const { borders, levels } = exactBordersOf(authored(doc), bbox, seaAround(doc))
 
-      expect(borders.between).toEqual([])
-      expect(levels.size).toBe(0)
-      expect(borders.frontier).toHaveLength(2)
+      expect([borders.between, borders.frontier, levels.size]).toEqual([[], [], 0])
+      expect(borders.stagedFrontier?.map(({ from, until }) => [from, until])).toEqual([
+        [1, null],
+        [1, null],
+      ])
+    })
+
+    it('draws a vassal tribe against a foreign kingdom as a border of states from afar, a frontier once it is shown', () => {
+      const doc = sideBySide('aquitaine')
+      addPolity(doc, polity('aquitaine'))
+      const hre = doc.polities.find((each) => each.id === 'hre')
+      if (hre) hre.rank = 'tribe'
+
+      const { borders, levels, patterns } = exactBordersOf(authored(doc), bbox, seaAround(doc))
+
+      expect(borders.between.map(({ until }) => until)).toEqual([1])
+      expect([levels.get('0:0'), patterns.get('0:0')]).toEqual([0, 'solid'])
+      expect(borders.stagedFrontier).toEqual([
+        { from: 1, until: null, lines: [[uv([10, 0]), uv([10, 10])]] },
+      ])
+    })
+
+    it('draws a vassal tribe against a free one as its suzerain’s frontier from afar, and no line once it is shown', () => {
+      const doc = sideBySide('aquitaine')
+      addPolity(doc, polity('aquitaine'))
+      for (const each of doc.polities) if (each.id !== 'aquitaine') each.rank = 'tribe'
+
+      const { borders } = exactBordersOf(authored(doc), bbox, seaAround(doc))
+
+      expect([borders.between, borders.frontier]).toEqual([[], []])
+      expect(borders.stagedFrontier?.map(({ from, until }) => [from, until])).toEqual([[0, 1]])
     })
 
     it('reads the split level from the homage it is handed', () => {

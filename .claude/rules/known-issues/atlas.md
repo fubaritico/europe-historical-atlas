@@ -533,7 +533,9 @@ target.z)` would be coherent with the navigation that already exists.
   out has no single-pointer way** (WCAG 2.5.1) — the double tap only flies in; before ATLAS-649 the map could not be
   zoomed by touch at all. **Remedy**: zoom buttons in the interface, an idea on the board (ATLAS-650). **Severity: worth
   knowing.**
-- **A map's prepared file is at version 8 since 2026-12-20** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 8 since a
+- **A map's prepared file is at version 9 since 2026-12-29** (`core/pipeline/readyYear.READY_YEAR_VERSION`; 9 since a
+  vassal tribe says the level it is drawn from, ATLAS-828 — the image tiles painted before keep a band round it from afar
+  and are not refused: `bake:year`; 8 since a
   hatch's band depth is chosen from its painted stripes only, PR #9 — a file of 7 may give a piece its uncoloured
   polity's band; 7 since an
   uncoloured polity lays an empty stripe in a hatch, CORE-486 — a file of 6 left such a piece unhatched; 2 since

@@ -70,6 +70,21 @@ export interface RegionBorderGroup {
   pair: readonly [number, number]
   /** The runs themselves. */
   lines: RegionBorderLine[]
+  /**
+   * The display level the group is no longer drawn from (ATLAS-828) — a vassal people's limit with a foreign state, a
+   * border between two states until the people is drawn as one; absent for a group drawn at every level past its own.
+   */
+  until?: number
+}
+
+/** Runs of frontier drawn at some display levels only (ATLAS-828): a vassal people's limits, which change as it is shown. */
+export interface StagedFrontier {
+  /** The display level they are drawn from. */
+  from: number
+  /** The display level they are no longer drawn from; `null` when they stay. */
+  until: number | null
+  /** The runs, oriented as {@link RegionBorders.frontier}'s. */
+  lines: RegionBorderLine[]
 }
 
 /**
@@ -88,6 +103,8 @@ export interface RegionBorders {
    * the unclaimed side; a raster-derived year's are not oriented.
    */
   frontier: RegionBorderLine[]
+  /** The frontier's runs drawn at some display levels only; absent when the year has none. */
+  stagedFrontier?: StagedFrontier[]
 }
 
 /**

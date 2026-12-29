@@ -148,9 +148,10 @@ export function bandedVassalIds(
  * Each region's band depth: its polity's depth in the homage chain when it wears the band, `0` otherwise — the atlas
  * reveals a vassal's band as it reveals its colour, between the display levels `depth − 1` and `depth`.
  * @param regions - the year's regions, each with the id of its polity, in the order the fills are laid
- * @param banded - the ids of the polities wearing the band ({@link bandedVassalIds})
+ * @param banded - the ids of the polities wearing the band ({@link bandedVassalIds}), and of the peoples that wear their
+ *   suzerain's from afar (ATLAS-828), which the settling adds
  * @param homage - the year's homage read as levels
- * @returns one depth per region; `0` for a region of no polity, of a sovereign or of a tribe
+ * @returns one depth per region; `0` for a region of no polity, of a sovereign or of a people that owes nobody
  * @throws when a banded id names no polity of the year — `homage.chainOf`'s refusal, every id coming from the registry
  */
 export function regionBandDepths(

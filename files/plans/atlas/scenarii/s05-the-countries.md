@@ -60,8 +60,12 @@ Scenario: the vassal's band in the Cartographer
   Then Normandy shows the same band, at every zoom, its fill's edge still the outline's own
 
 Scenario: a vassal that is a tribe
-  Given a tribe that owes homage
-  Then it keeps the tribes' undulating band, and no vassal's band
+  Given 1500, where the Pechora, a tribe, owes homage to Moscow
+  When I look from afar
+  Then it is full of Moscow's colour, as Rostov or Vladimir are, no margin and no line between them
+  When I zoom in to the level where the direct vassals show
+  Then it is drawn as a tribe, in its own shade, with no vassal's band
+  And a tribe that owes nobody — the Sami — is drawn as a tribe at every zoom (ATLAS-828)
 ```
 
 > **Built 2026-11-09 (ATLAS-398), not walked yet.** The dev: *"for vassals I want a regular band, and thinner than the

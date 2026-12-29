@@ -42,6 +42,8 @@ export interface TribeBuffers {
   land: Float32Array
   /** Each vertex's tribe style, as {@link TRIBE_STYLE_CODES} numbers it. */
   style: Float32Array
+  /** The display level each vertex's tribe is drawn from, `0` for every level (ATLAS-828). */
+  shownFrom: Float32Array
   /** Three indices a triangle, into every tribe's vertices — each patch's own, moved past the patches before it. */
   indices: Uint32Array
 }
@@ -109,6 +111,7 @@ function writePatch(
   out.claimed.set(patch.claimed, at)
   out.land.set(patch.land, at)
   out.style.fill(TRIBE_STYLE_CODES[patch.style], at, at + count)
+  out.shownFrom.fill(patch.shownFrom, at, at + count)
   return at + count
 }
 
@@ -128,6 +131,7 @@ export function tribeBuffers(options: TribeGeometry): TribeBuffers {
     claimed: new Float32Array(vertices),
     land: new Float32Array(vertices),
     style: new Float32Array(vertices),
+    shownFrom: new Float32Array(vertices),
     indices: new Uint32Array(options.patches.reduce((sum, patch) => sum + patch.indices.length, 0)),
   }
   // Then write the patches one after the other, each one's indices moved past the vertices before it.

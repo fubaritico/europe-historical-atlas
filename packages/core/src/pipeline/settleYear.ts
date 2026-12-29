@@ -5,7 +5,9 @@
  * what it returns into its sources.
  *
  * **A tribe is drawn as in the Cartographer** (`editor/tribes`): no fill, no borders, its colour fading at its limit.
- * Its tint is dropped at every level, and its ground returned apart, in its colour, for the tribe layer.
+ * Its tint is dropped, and its ground returned apart, in its colour, for the tribe layer. **A tribe that owes homage is a
+ * vassal like any other from afar** (ATLAS-828): it keeps its suzerain's tint until the level it is drawn as a tribe from
+ * (`peopleShownFrom`).
  *
  * **Homage as a level of detail** (ATLAS-253): the tints come by level — a vassal in its suzerain's colour from afar —
  * and the border groups carry their split level. The homage is read once and handed to both. The deepest level is
@@ -22,7 +24,7 @@ import { exactBordersOf } from '../data/atlasBorders'
 import { homageLevels } from '../data/homageLevels'
 import { overlapHatches } from '../data/overlapHatches'
 import { authoredTintLevels, polityColours, uncolouredIds } from '../data/polityColours'
-import { tribeStyleOf, unfilledIds } from '../data/tribes'
+import { peopleShownFrom, tribeStyleOf, unfilledIds } from '../data/tribes'
 import { bandDepthOf, bandedVassalIds, regionBandDepths } from '../data/vassalBand'
 import { openYearDocument } from '../data/yearDocument'
 import { yearOverlaps } from '../data/yearOverlaps'
@@ -78,6 +80,8 @@ export interface SettledTribe {
    * (CARTO-447); absent for a confederation.
    */
   style?: MarkedTribeStyle
+  /** The display level it is drawn as a tribe from (ATLAS-828); absent for one drawn so at every level. */
+  shownFrom?: number
 }
 
 /** An authored year settled: what the atlas's layers read for it. */
@@ -100,7 +104,8 @@ export interface SettledYear {
   readonly tribes: SettledTribe[]
   /**
    * Each region's band depth (ATLAS-398, `data/vassalBand`): its polity's depth of homage when it wears the vassals'
-   * band, `0` for a sovereign or a tribe — one per region, in the fills' order.
+   * band, `0` for a sovereign — one per region, in the fills' order. A tribe that owes homage has its depth too: from
+   * afar it wears the band of the vassal it is folded into (ATLAS-828).
    */
   readonly bandDepths: number[]
   /** The pieces of ground two polities or more cover, to hatch in their colours (ATLAS-399); empty when none. */
@@ -149,8 +154,8 @@ export function settleAuthoredYear(
     patterns: exact.patterns,
     levels: exact.levels,
     inks: exact.inks,
-    tribes: colouredTribes(year, regions, colours, uncoloured),
-    bandDepths: regionBandDepths(regions, banded, homage),
+    tribes: colouredTribes(year, regions, { colours, uncoloured }, homage),
+    bandDepths: regionBandDepths(regions, withVassalPeoples(year, banded, homage), homage),
     hatches: overlaps.hatches,
     hatchRefusals: overlaps.refused,
     overlapsFrom: fromBuild === null ? 'computed' : 'build',
@@ -162,16 +167,20 @@ export function settleAuthoredYear(
  * outline the borders and the fills are drawn on.
  * @param year - the year's three files, whose registry says who is a tribe
  * @param regions - its regions, each carrying the id of its polity
- * @param colours - every coloured polity's colour, by id
- * @param uncoloured - the polities drawn with no fill, whose band is not drawn either (CARTO-445)
+ * @param painted - every coloured polity's colour, by id, and the polities drawn with no fill, whose band is not drawn
+ *   either (CARTO-445)
+ * @param painted.colours - `polityColours` of the year
+ * @param painted.uncoloured - `uncolouredIds` of the year
+ * @param homage - the year's homage read as levels
  * @returns one area per region of a coloured tribe; empty for a year with no tribe
  */
 function colouredTribes(
   year: AuthoredYear,
   regions: readonly SettleRegion[],
-  colours: ReadonlyMap<string, string>,
-  uncoloured: ReadonlySet<string>
+  painted: { colours: ReadonlyMap<string, string>; uncoloured: ReadonlySet<string> },
+  homage: HomageLevels
 ): SettledTribe[] {
+  const { colours, uncoloured } = painted
   const tribes = unfilledIds(year.registry.polities)
   const styles = new Map(year.registry.polities.map((polity) => [polity.id, tribeStyleOf(polity)]))
   // One area per region of a tribe, in the tribe's colour; any other region gives none.
@@ -180,12 +189,14 @@ function colouredTribes(
     const colour = colours.get(polityId)
     if (colour !== undefined) {
       const style = styles.get(polityId)
+      const shownFrom = peopleShownFrom(polityId, tribes, homage)
       return [
         {
           polity: polityId,
           colour,
           rings,
           ...(style === undefined || style === null || style === 'band' ? {} : { style }),
+          ...(shownFrom === 0 ? {} : { shownFrom }),
         },
       ]
     }
@@ -196,7 +207,26 @@ function colouredTribes(
 }
 
 /**
- * An authored year's tints at every level of homage, a tribe unfilled at each. The levels below the deepest come
+ * The polities whose region carries a band depth: the banded vassals, and the peoples folded into a suzerain from afar.
+ * @param year - the year's three files
+ * @param banded - the vassals wearing the band
+ * @param homage - the year's homage read as levels
+ * @returns their ids
+ */
+function withVassalPeoples(
+  year: AuthoredYear,
+  banded: ReadonlySet<string>,
+  homage: HomageLevels
+): Set<string> {
+  const unfilled = unfilledIds(year.registry.polities)
+  return new Set([
+    ...banded,
+    ...[...unfilled].filter((id) => peopleShownFrom(id, unfilled, homage) > 0),
+  ])
+}
+
+/**
+ * An authored year's tints at every level of homage, a tribe unfilled from the level it is drawn as one. The levels below the deepest come
  * from the homage (`authoredTintLevels`); the deepest is each region's own colour.
  * @param year - the year's three files
  * @param regions - its regions, each carrying the id of its polity
@@ -214,14 +244,15 @@ function tintsByLevel(
   homage: HomageLevels
 ): { deepest: (RgbColor | null)[]; levels: (RgbColor | null)[][] } {
   const tribes = unfilledIds(year.registry.polities)
-  // A tribe's region gets no tint, at any level.
-  const unlessTribe = (tint: RgbColor | null, index: number): RgbColor | null => {
+  // A tribe's region gets no tint once it is drawn as one; before, it wears its suzerain's (ATLAS-828).
+  const unlessTribe = (tint: RgbColor | null, index: number, level: number): RgbColor | null => {
     const polity = regions[index]?.polityId
-    return polity !== undefined && tribes.has(polity) ? null : tint
+    if (polity === undefined || !tribes.has(polity)) return tint
+    return level >= peopleShownFrom(polity, tribes, homage) ? null : tint
   }
   // The last level is each region's own colour (`authoredTintLevels` says so): the deepest.
   const levels = authoredTintLevels(painted.colours, painted.uncoloured, regions, homage).map(
-    (level) => level.map(unlessTribe)
+    (tints, level) => tints.map((tint, index) => unlessTribe(tint, index, level))
   )
   const deepest = levels.at(-1)
   // The homage always gives a level 0: none at all is a defect, said — never a year settled with no tint (review

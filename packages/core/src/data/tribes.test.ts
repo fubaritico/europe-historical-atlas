@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import { homageLevels } from './homageLevels'
 import {
   asSeenAcrossTribes,
   distantIds,
   isTribe,
   isTribeEdge,
   isUnfilled,
+  peopleShownFrom,
   tribeIds,
   tribeStyleOf,
 } from './tribes'
@@ -121,6 +123,47 @@ const border = (between: string[], relation: 'sovereign' | 'vassal' = 'sovereign
 
 // The dev, 2026-10-18: across a tribe a state shows its frontier — « on ne peut pas considérer une tribu
 // comme un état ».
+// ATLAS-828: from afar a people that owes homage is a vassal like any other.
+describe('peopleShownFrom', () => {
+  const YEAR = [
+    { id: 'moscow', rank: 'grand-principality', suzerain: null },
+    { id: 'pechora', rank: 'tribe', suzerain: 'moscow' },
+    { id: 'novgorod', rank: 'principality', suzerain: 'moscow' },
+    { id: 'karelians', rank: 'people', suzerain: 'novgorod' },
+    { id: 'sami', rank: 'people', suzerain: null },
+    { id: 'horde', rank: 'confederation', suzerain: null },
+    { id: 'nogai', rank: 'tribe', suzerain: 'horde' },
+  ]
+  const unfilled = new Set(YEAR.filter(isUnfilled).map(({ id }) => id))
+  const homage = homageLevels(YEAR)
+  const from = (id: string): number => peopleShownFrom(id, unfilled, homage)
+
+  describe('happy path', () => {
+    it('shows a people as one from its own depth of homage', () => {
+      expect([from('pechora'), from('karelians')]).toEqual([1, 2])
+    })
+  })
+
+  describe('variants', () => {
+    it('shows a people that owes nobody at every level', () => {
+      expect([from('sami'), from('horde')]).toEqual([0, 0])
+    })
+
+    // Its sovereign has no fill to be folded into: folded, it would vanish from afar.
+    it('shows a people of a people at every level', () => {
+      expect(from('nogai')).toBe(0)
+    })
+  })
+
+  // L3, L4: N/A — the homage refuses an id it does not hold, tested there.
+
+  describe('edge cases', () => {
+    it('answers nought for a polity that is no people', () => {
+      expect([from('moscow'), from('novgorod')]).toEqual([0, 0])
+    })
+  })
+})
+
 describe('asSeenAcrossTribes', () => {
   describe('happy path', () => {
     it('reads a border between a tribe and a kingdom as a frontier against unclaimed ground', () => {

@@ -77,14 +77,24 @@ describe('settleAuthoredYear', () => {
       )
     })
 
-    // ATLAS-398: a vassal that is a tribe keeps the tribe's look — no vassals' band. Mutation: `isBandedVassal`
-    // reading the suzerain alone gives Aquitaine a depth here.
-    it('gives a vassal that is a tribe no band', () => {
+    // ATLAS-828: from afar a vassal that is a tribe is in its suzerain's colour, as any vassal; then it is left to the
+    // tribe layer. Mutation: the tint dropped at every level, the hole the dev saw round Moscow's tribes.
+    it('fills a vassal that is a tribe in its suzerain’s colour from afar, then leaves it to its own drawing', () => {
       const year = franceAndAquitaine()
       const aquitaine = year.registry.polities.find((polity) => polity.id === 'aquitaine')
       if (aquitaine) aquitaine.rank = 'tribe'
-      const settled = settleAuthoredYear(requestFor(year), null)
-      expect(settled.bandDepths.every((depth) => depth === 0)).toBe(true)
+      const request = requestFor(year)
+      const settled = settleAuthoredYear(request, null)
+      const at = (id: string): number =>
+        request.regions.findIndex(({ polityId }) => polityId === id)
+      expect(settled.tintLevels.map((level) => level[at('aquitaine')])).toEqual([
+        settled.tints[at('fr-couronne')],
+        null,
+      ])
+      expect(settled.tribes.map(({ polity, shownFrom }) => [polity, shownFrom])).toEqual([
+        ['aquitaine', 1],
+      ])
+      expect(settled.bandDepths[at('aquitaine')]).toBe(1)
     })
 
     it('draws the borders from the anchors, each group with its pattern and level', () => {
@@ -106,6 +116,7 @@ describe('settleAuthoredYear', () => {
         settled.tintLevels.map(() => null)
       )
       expect(settled.tribes.map(({ polity }) => polity)).toEqual(['aquitaine'])
+      expect(settled.tribes[0]).not.toHaveProperty('shownFrom')
       expect(settled.tribes[0]?.colour).toMatch(/^#[0-9a-f]{6}$/i)
     })
 

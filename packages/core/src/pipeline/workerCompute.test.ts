@@ -307,10 +307,18 @@ describe('createWorkerMapCompute', () => {
         seaLevel: 0,
       }
       const [rim] = await client.cutTribes(
-        [{ polity: 'pomerania', colour: '#8bc059', rings: [square], style: 'margin' }],
+        [
+          {
+            polity: 'pomerania',
+            colour: '#8bc059',
+            rings: [square],
+            style: 'margin',
+            shownFrom: 1,
+          },
+        ],
         request
       )
-      expect(rim?.style).toBe('margin')
+      expect([rim?.style, rim?.shownFrom]).toEqual(['margin', 1])
     })
 
     it('hands the baked pixels over instead of copying them', async () => {

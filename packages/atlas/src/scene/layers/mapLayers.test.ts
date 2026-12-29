@@ -997,6 +997,29 @@ describe('createMapLayers', () => {
       expect(levels.map((level) => level.visible)).toEqual([true, true])
     })
 
+    // ATLAS-828: a vassal tribe's limits — a border of states from afar, a tribe's frontier once it is shown. Mutation: the
+    // passing lines not handed to the layer, or never faded.
+    it('trades a vassal tribe’s line of afar for its own as the zoom shows it', () => {
+      const { scene, sources, layers } = build()
+      sources.regionSet = AUTHORED
+      sources.homageDepth = 1
+      const lines = BORDERS.between[0]?.lines ?? []
+      sources.derivedBorders = {
+        between: [{ pair: [0, 0], lines, until: 1 }],
+        frontier: [],
+        stagedFrontier: [{ from: 1, until: null, lines }],
+      }
+      sources.borderPatterns = new Map([['0:0', 'solid']])
+      sources.borderLevels = new Map([['0:0', 0]])
+      layers.rebuildBorders()
+      const looks = (scene.children[0]?.children ?? []).filter((child) => child.type === 'Group')
+      layers.frame(0, 100, tick())
+      expect(looks.map((look) => look.visible)).toEqual([true, false])
+      // A fade counts at most a short gap between two frames: enough frames to see it through.
+      for (let i = 0; i < 20; i++) layers.frame(0.5, 100, tick())
+      expect(looks.map((look) => look.visible)).toEqual([false, true])
+    })
+
     it('shows every border level when the texture carries the colour, as the bake shows every polity', () => {
       const { scene, sources, layers } = build()
       sources.homageDepth = 1 // REGIONS: a payload year, never filled as geometry

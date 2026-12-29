@@ -49,6 +49,8 @@ export interface TribeOutline {
   readonly rings: readonly (readonly UvPoint[])[]
   /** An outlined tribe's rim (CARTO-439) or a tribe's margin (CARTO-447); absent for a confederation's band. */
   readonly style?: MarkedTribeStyle
+  /** The display level it is drawn as a tribe from (ATLAS-828); absent for one drawn so at every level. */
+  readonly shownFrom?: number
 }
 
 /** One tribe, ready to upload. */
@@ -67,6 +69,8 @@ export interface TribePatch {
   land: Float32Array
   /** How its limit is drawn: a confederation's band, an outlined tribe's rim or a tribe's margin (CARTO-447). */
   style: TribeStyle
+  /** The display level it is drawn from — `0` for every one; before it, a vassal tribe is in its suzerain's fill. */
+  shownFrom: number
 }
 
 /** Everyone's ground, for the cut: each region's polity and rings. */
@@ -118,6 +122,29 @@ function distanceOf(
 }
 
 /**
+ * A tribe's box cut into triangles lying on the relief, as the fills are.
+ * @param box - the box, in grid coordinates
+ * @param grid - the relief's subdivision
+ * @returns the triangles, flat `u, v`
+ * @throws when the box was cut into nothing — `fillTriangles` hands back one list per region given: a missing one is a
+ *   defect, said, not drawn empty
+ */
+function cutBox(
+  box: NonNullable<ReturnType<typeof paddedBox>>,
+  grid: FillGrid
+): ReturnType<typeof fillTriangles>[number] {
+  const ring = [
+    { u: box.u0, v: box.v0 },
+    { u: box.u1, v: box.v0 },
+    { u: box.u1, v: box.v1 },
+    { u: box.u0, v: box.v1 },
+  ]
+  const cut = fillTriangles([{ rings: [ring] }], grid)[0]
+  if (cut === undefined) throw new Error('tribe patches: the tribe box was cut into nothing')
+  return cut
+}
+
+/**
  * Every tribe's patch.
  * @param tribes - each tribe's rings and colour, in grid coordinates
  * @param ground - everyone's ground, the land, the frame, the grid and the reach
@@ -126,20 +153,11 @@ function distanceOf(
 export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGround): TribePatch[] {
   const { claims, land, bounds, grid, reachKm, claimReachKm, spill } = ground
   return tribes.flatMap((tribe) => {
-    const { polity, colour, rings, style } = tribe
+    // Absent, a confederation's band — the look every tribe had before CARTO-447 — and a tribe drawn at every level.
+    const { polity, colour, rings, style = 'band', shownFrom = 0 } = tribe
     // The tribe's box, grown by the reach; a tribe with no ring point has none.
     const box = paddedBox(rings, bounds, spill ? reachKm : 0)
     if (box === null) return []
-    // Cut the box into triangles lying on the relief, as the fills are.
-    const ring = [
-      { u: box.u0, v: box.v0 },
-      { u: box.u1, v: box.v0 },
-      { u: box.u1, v: box.v1 },
-      { u: box.u0, v: box.v1 },
-    ]
-    const cut = fillTriangles([{ rings: [ring] }], grid)[0]
-    // `fillTriangles` hands back one list per region given: a missing one is a defect, said, not drawn empty.
-    if (cut === undefined) throw new Error('tribe patches: the tribe box was cut into nothing')
     // The distance fields: to the tribe's own outline, and to every other polity's ground.
     const distance = distanceOf(tribe, ground)
     // Nobody's ground is in the way of a colour that stays inside: every point reads as free, never measured.
@@ -152,7 +170,7 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
         )
       : (): number => claimReachKm
     // Sample both fields, and the land, at every distinct vertex.
-    const { vertices, indices } = indexFill(cut)
+    const { vertices, indices } = indexFill(cutBox(box, grid))
     const count = Math.floor(vertices.length / 2)
     const distances = new Float32Array(count)
     const claimed = new Float32Array(count)
@@ -172,8 +190,8 @@ export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGroun
         distances,
         claimed,
         land: dry,
-        // Absent, the confederation's band — the look every tribe had before CARTO-447.
-        style: style ?? 'band',
+        style,
+        shownFrom,
       },
     ]
   })

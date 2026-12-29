@@ -27,6 +27,13 @@ import type { FixedFeather, TribeFeather } from '@europe-historical-atlas/core/e
  */
 const MIN_SHADER_WIDTH_KM = 1e-3
 
+/**
+ * How far a tribe is drawn as one at the detail shown (ATLAS-828) — `homageReveal.levelOpacity` in GLSL, so a vassal tribe
+ * comes in exactly as its suzerain's colour leaves it in the image tiles; a tribe drawn from level 0 is always whole.
+ */
+export const TRIBE_SHOWN_GLSL =
+  'vShown = shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0);'
+
 /** The vertex stage: the relief's uv from the world position, the colour and the distance passed on. */
 export const TRIBE_VERTEX_SHADER = /* glsl */ `
   attribute vec3 tint;
@@ -34,13 +41,16 @@ export const TRIBE_VERTEX_SHADER = /* glsl */ `
   attribute float claimedDistance;
   attribute float land;
   attribute float tribeStyle;
+  attribute float shownFrom;
   uniform vec2 plane;
+  uniform float detail;
   varying vec2 vUv;
   varying vec3 vTint;
   varying float vDistance;
   varying float vClaimed;
   varying float vLand;
   varying float vStyle;
+  varying float vShown;
   void main() {
     // The relief's uv: u west→east, v = 1 at the north edge (z = -depth/2), the texture flipped to match.
     vUv = vec2(position.x / plane.x + 0.5, 0.5 - position.z / plane.y);
@@ -49,6 +59,7 @@ export const TRIBE_VERTEX_SHADER = /* glsl */ `
     vClaimed = claimedDistance;
     vLand = land;
     vStyle = tribeStyle;
+    ${TRIBE_SHOWN_GLSL}
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
@@ -251,16 +262,19 @@ export const TRIBE_FRAGMENT_SHADER = /* glsl */ `
   varying float vClaimed;
   varying float vLand;
   varying float vStyle;
+  varying float vShown;
   ${BLEND_GLSL}
   ${LAND_GLSL}
   ${BAND_WAVE_GLSL}
   void main() {
     // Over water nothing is drawn: the colour stops on the land mask's coast (CORE-421).
     if (overWater(vUv)) discard;
+    // A vassal tribe folded into its suzerain from afar draws nothing (ATLAS-828).
+    if (vShown <= 0.0) discard;
     vec3 base = toSrgb(texture2D(map, vUv).rgb);
     vec3 tinted = base + (blend(base, vTint) - base) * strength;
     ${TRIBE_OPACITY_GLSL}
-    gl_FragColor = vec4(toLinear(tinted), opacity);
+    gl_FragColor = vec4(toLinear(tinted), opacity * vShown);
     #include <colorspace_fragment>
   }
 `

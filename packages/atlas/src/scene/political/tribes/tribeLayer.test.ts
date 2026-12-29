@@ -12,6 +12,7 @@ import {
   BAND_WAVE_GLSL,
   TRIBE_FRAGMENT_SHADER,
   TRIBE_OPACITY_GLSL,
+  TRIBE_SHOWN_GLSL,
   TRIBE_VERTEX_SHADER,
 } from './tribeShader'
 
@@ -158,6 +159,19 @@ describe('createTribeLayer', () => {
     opacity *= 1.0 - beyond * (1.0 - free);
 `)
       expect(TRIBE_FRAGMENT_SHADER).toContain(TRIBE_OPACITY_GLSL)
+    })
+
+    // ATLAS-828: a vassal tribe comes in as its suzerain's colour leaves it — `levelOpacity`, written in GLSL.
+    it('shows the year’s homage at the detail it is told, a tribe hidden until its level', () => {
+      const layer = createTribeLayer(options())
+      expect(uniform(layer, 'detail')).toBe(0)
+      layer.setDetail(1.5)
+      expect(uniform(layer, 'detail')).toBe(1.5)
+      expect(TRIBE_SHOWN_GLSL).toBe(
+        'vShown = shownFrom < 0.5 ? 1.0 : clamp(detail - (shownFrom - 1.0), 0.0, 1.0);'
+      )
+      expect(TRIBE_VERTEX_SHADER).toContain(TRIBE_SHOWN_GLSL)
+      expect(TRIBE_FRAGMENT_SHADER).toContain('opacity * vShown')
     })
 
     // CARTO-447: the style's varying was renamed in the vertex stage and left under its old name in the fragment stage —

@@ -9,7 +9,7 @@ import { handFor } from './borderHands'
 import { claimEnclosure, deriveBorders, maskDerivationDeps } from './derivedBorders'
 import { homageLevels } from './homageLevels'
 import { landPieces } from './landClip'
-import { asSeenAcrossTribes, isTribeEdge, tribeIds } from './tribes'
+import { asSeenAcrossTribes, isTribeEdge, peopleShownFrom, tribeIds, unfilledIds } from './tribes'
 import { openYearDocument } from './yearDocument'
 
 import type { HandPattern } from './borderHands'
@@ -18,7 +18,7 @@ import type { UvPoint } from './coastlineSource'
 import type { BorderInk, DerivedBorder } from './derivedBorders'
 import type { HomageLevels } from './homageLevels'
 import type { LandMask } from './landMask'
-import type { RegionBorders } from './regionBorders'
+import type { RegionBorders, StagedFrontier } from './regionBorders'
 import type { YearDocument } from './yearDocument'
 import type { AuthoredYear } from './yearFormat'
 import type { GeoBounds } from '../geo/mercator'
@@ -49,8 +49,11 @@ import type { GeoBounds } from '../geo/mercator'
  * **Each group carries its split level** (`homageLevels`, ATLAS-253): the first display level at which its
  * two sides wear different colours, so the atlas can hide a border between a vassal and its suzerain
  * until the zoom shows the vassal apart. The frontier against unclaimed ground has one side only and is
- * level 0, shown at every zoom; so is a border with a tribe on one side, whose colour never changes with
- * the zoom.
+ * level 0, shown at every zoom; so is a border with a tribe on one side, when the tribe owes nobody.
+ *
+ * **A tribe that owes homage changes with the zoom** (ATLAS-828): from afar it is a vassal like any other, folded into its
+ * suzerain, and its limits are a vassal's; from the level it is drawn as a tribe (`peopleShownFrom`) they are a tribe's,
+ * as above. Each look is a group of its own, drawn from one level until another ({@link stagesOf}).
  */
 
 /**
@@ -177,6 +180,86 @@ function landOnly(points: UvPoint[], bbox: GeoBounds, mask: LandMask | null): Uv
 }
 
 /**
+ * A run of anchors on the map's grid.
+ * @param run - the anchors, in order; every one resolves, `assembleAuthoredYear` having refused the year otherwise
+ * @param doc - the document, for the anchors
+ * @param bbox - the map's frame
+ * @returns its points, in the map's uv
+ */
+function runOnGrid(run: readonly number[], doc: YearDocument, bbox: GeoBounds): UvPoint[] {
+  return run
+    .map((index) => doc.anchors[index])
+    .filter((anchor): anchor is [number, number] => anchor !== undefined)
+    .map(([lon, lat]) => ({
+      u: longitudeToHorizontal(lon, bbox),
+      v: latitudeToVertical(lat, bbox),
+    }))
+}
+
+/**
+ * The year's tribes, each with the display level it is drawn as one from (`peopleShownFrom`).
+ * @param doc - the document
+ * @param homage - the year's homage read as levels
+ * @returns the levels, by id
+ */
+function tribesShownFrom(doc: YearDocument, homage: HomageLevels): Map<string, number> {
+  const unfilled = unfilledIds(doc.polities)
+  return new Map(
+    [...tribeIds(doc.polities)].map((id) => [id, peopleShownFrom(id, unfilled, homage)])
+  )
+}
+
+/** A run of display levels over which a border keeps one look. */
+interface BorderStage {
+  /** The level it starts at. */
+  readonly from: number
+  /** The level it ends at; `null` when it lasts. */
+  readonly until: number | null
+  /** The border's sides drawn as tribes there. */
+  readonly tribes: ReadonlySet<string>
+}
+
+/**
+ * The looks a border takes as the zoom shows the year's homage: one for a border whose sides never change, another from
+ * each level a vassal tribe beside it is drawn as a tribe (ATLAS-828).
+ * @param between - the polities the border separates
+ * @param tribes - each tribe's level it is drawn as one from, by id
+ * @returns the looks, the farthest first
+ */
+function stagesOf(
+  between: readonly string[],
+  tribes: ReadonlyMap<string, number>
+): readonly BorderStage[] {
+  const shown = between.map((id) => tribes.get(id)).filter((level) => level !== undefined)
+  const starts = [...new Set([0, ...shown])].sort((a, b) => a - b)
+  return starts.map((from, index) => ({
+    from,
+    until: starts[index + 1] ?? null,
+    tribes: new Set(between.filter((id) => (tribes.get(id) ?? Infinity) <= from)),
+  }))
+}
+
+/**
+ * File a frontier's runs under the levels they are drawn at.
+ * @param borders - the year's lines, written in place
+ * @param stage - the levels
+ * @param lines - the runs
+ */
+function fileFrontier(
+  borders: RegionBorders,
+  stage: Pick<StagedFrontier, 'from' | 'until'>,
+  lines: UvPoint[][]
+): void {
+  if (stage.from === 0 && stage.until === null) {
+    borders.frontier.push(...lines)
+    return
+  }
+  if (lines.length === 0) return
+  borders.stagedFrontier ??= []
+  borders.stagedFrontier.push({ from: stage.from, until: stage.until, lines })
+}
+
+/**
  * Derive an authored year's borders for the atlas.
  *
  * **Without a land mask, no frontier against unclaimed ground** — every far side nobody claims is read as
@@ -201,49 +284,48 @@ export function exactBordersOf(
 ): ExactBorders {
   const doc = openYearDocument(authored)
   const derived = deriveBorders(doc, mask === null ? {} : maskDerivationDeps(doc, mask))
-  const tribes = tribeIds(doc.polities)
+  const tribes = tribesShownFrom(doc, homage)
   const borders: RegionBorders = { between: [], frontier: [] }
   const patterns = new Map<string, BorderPattern>()
   const levels = new Map<string, number>()
   const inks = new Map<string, AtlasInk>()
-  // Every index resolves: `assembleAuthoredYear` refused the year if one pointed past the table.
-  const toGrid = (indices: readonly number[]): UvPoint[] =>
-    indices
-      .map((index) => doc.anchors[index])
-      .filter((anchor): anchor is [number, number] => anchor !== undefined)
-      .map(([lon, lat]) => ({
-        u: longitudeToHorizontal(lon, bbox),
-        v: latitudeToVertical(lat, bbox),
-      }))
+  const toGrid = (run: readonly number[]): UvPoint[] => runOnGrid(run, doc, bbox)
   const holds = claimEnclosure(doc)
   // A border stops on the coast as the fill does (CORE-421). Without a mask, kept whole — the degraded mode above.
   const overLand = (points: UvPoint[]): UvPoint[][] => landOnly(points, bbox, mask)
-  let undrawnHands = 0
-  for (const border of derived) {
-    if (isTribeEdge(border, tribes)) continue
+  const undrawn = new Set<DerivedBorder>()
+  // One look of a border, over the levels it lasts.
+  const draw = (border: DerivedBorder, stage: BorderStage): void => {
+    if (isTribeEdge(border, stage.tribes)) return
     // Across a tribe a state shows its frontier, never a border between two states.
-    const seen = asSeenAcrossTribes(border, tribes)
+    const seen = asSeenAcrossTribes(border, stage.tribes)
     const hand = handFor(seen, warn)
-    if (hand.pattern === 'none') continue
+    if (hand.pattern === 'none') return
     if (!hand.cased) {
       // An authored pattern, ink or weight on a frontier is drawn in the one frontier stroke — said, never silent.
-      if (isDressed(seen)) undrawnHands += 1
+      if (isDressed(seen)) undrawn.add(border)
       // The polity a frontier bounds: its one side, or across a tribe the side that is not one.
-      const owner = seen.between.find((id) => !tribes.has(id))
-      borders.frontier.push(...overLand(toGrid(leftHanded(border.run, owner, doc, holds))))
-      continue
+      const owner = seen.between.find((id) => !stage.tribes.has(id))
+      fileFrontier(borders, stage, overLand(toGrid(leftHanded(border.run, owner, doc, holds))))
+      return
     }
+    // A vassal's limit inside its realm is not told from afar: nothing to draw when the look ends before it is.
+    const level = splitLevelOf(border, homage)
+    if (stage.until !== null && level >= stage.until) return
     // A line of fewer than two points, or wholly at sea, draws nothing.
     const lines = overLand(toGrid(border.run))
-    if (lines.length === 0) continue
+    if (lines.length === 0) return
     const key = borders.between.length
-    borders.between.push({ pair: [key, key], lines })
+    const { until } = stage
+    borders.between.push({ pair: [key, key], lines, ...(until === null ? {} : { until }) })
     const { pattern, ink } = patternAndInk(seen, hand.pattern, warn)
     patterns.set(pairKey([key, key]), pattern)
-    levels.set(pairKey([key, key]), splitLevelOf(border, homage))
+    levels.set(pairKey([key, key]), level)
     fileInk(inks, pairKey([key, key]), ink)
   }
-  warnUndrawnHands(undrawnHands, warn)
+  for (const border of derived)
+    for (const stage of stagesOf(border.between, tribes)) draw(border, stage)
+  warnUndrawnHands(undrawn.size, warn)
   return { borders, patterns, levels, inks }
 }
 
@@ -322,9 +404,8 @@ function warnUndrawnHands(count: number, warn: (message: string) => void): void 
  * The split level of a derived border: the first display level at which its two sides wear different
  * colours.
  *
- * A border touching a tribe never reaches here: across a tribe a state shows its frontier
- * (`asSeenAcrossTribes`), which every zoom draws — the tribe layer wears the tribe's own colour at every
- * zoom, so nothing may hide that line (ARCH-001, 2026-10-18).
+ * A border touching a tribe drawn as one never reaches here: across it a state shows its frontier
+ * (`asSeenAcrossTribes`), filed by its own levels ({@link stagesOf}).
  * @param border - the border, naming who it separates
  * @param homage - the year's homage
  * @returns `0` for a border with one side — the sea or ground nobody claims beyond it — else the pair's

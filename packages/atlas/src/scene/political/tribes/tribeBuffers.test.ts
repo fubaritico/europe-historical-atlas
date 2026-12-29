@@ -48,6 +48,14 @@ describe('tribeBuffers', () => {
     })
   })
 
+  // ATLAS-828: the shader hides a vassal tribe until its level.
+  describe('the level a tribe is drawn from', () => {
+    it('writes each patch’s own over its vertices', () => {
+      const { shownFrom } = tribeBuffers(options({ patches: [PATCH, { ...PATCH, shownFrom: 2 }] }))
+      expect([...shownFrom]).toEqual([0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2])
+    })
+  })
+
   describe('the three styles', () => {
     // CARTO-439, CARTO-447: the shader reads the style per vertex — each patch's vertices carry their own.
     it('numbers every vertex of a patch by its style: the band 0, the rim 1, the margin 2, the distant 3', () => {

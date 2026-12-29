@@ -36,6 +36,7 @@ export const PATCH = {
   claimed: Float32Array.from([40, 40, 40, 40, -3, 40]),
   land: Float32Array.from([1, 1, 1, 1, 1, 0]),
   style: 'band' as const,
+  shownFrom: 0,
 }
 
 /**

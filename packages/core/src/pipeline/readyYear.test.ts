@@ -83,6 +83,7 @@ const TRIBES: TribePatch[] = [
     claimed: new Float32Array([40, 40, -1]),
     land: new Float32Array([1, 0, 1]),
     style: 'outlined',
+    shownFrom: 1,
   },
   {
     tint: { r: 0, g: 0, b: 0 },
@@ -92,6 +93,7 @@ const TRIBES: TribePatch[] = [
     claimed: new Float32Array(0),
     land: new Float32Array(0),
     style: 'band',
+    shownFrom: 0,
   },
 ]
 
@@ -168,12 +170,12 @@ describe('a year prepared by the build', () => {
   })
 
   describe('managed errors', () => {
-    // Copilot's review of PR #9: a file written before the band depth came from the painted stripes only is refused,
-    // never read with an uncoloured polity's band — the page computes the map instead.
-    it('refuses a file of version 7, written before the hatches’ band came from their painted stripes', () => {
+    // A file written before a vassal tribe was folded into its suzerain from afar (ATLAS-828) is refused, never read with
+    // its tribes drawn at every level — the page computes the map instead.
+    it('refuses a file of version 8, written before a tribe said the level it is drawn from', () => {
       const old = encodeReadyYear(YEAR).slice()
-      old[4] = 7
-      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([8, 'version 7, 8 expected'])
+      old[4] = 8
+      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([9, 'version 8, 9 expected'])
     })
 
     it('refuses bytes that are not the file, another version, and a file cut short', () => {

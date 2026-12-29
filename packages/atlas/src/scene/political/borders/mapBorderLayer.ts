@@ -12,12 +12,17 @@ import { releaseAfterUpload } from '../../layers/releaseAfterUpload'
 import { DRAPED_DEPTH_BIAS } from '../../lines/lineLayer'
 
 import { buildBorderStrokes } from './borderStrokes'
-import { createLevelledBorderLayer, splitBordersByLevel } from './levelledBorderLayer'
+import {
+  createLevelledBorderLayer,
+  passingBorders,
+  splitBordersByLevel,
+} from './levelledBorderLayer'
 
 import type { DevState } from '../../../tunables/devState'
 import type { LayerContext } from '../../layers/layerContext'
 import type { AtlasInk } from '@europe-historical-atlas/core/data/atlasBorders'
 import type { BorderPattern } from '@europe-historical-atlas/core/data/borderStyles'
+import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBorders'
 
 /**
  * Draw order of the political line work. It only matters once `borderOnTop` switches depth testing off:
@@ -108,22 +113,28 @@ export function rebuildBorders(context: LayerContext): void {
   if (!sources.derivedBorders || !dev.political.showBorders) return
   // Sort the borders by split level, then dress each level's lines in its passes.
   const style = borderStrokeStyle(dev)
-  const byLevel = splitBordersByLevel(sources.derivedBorders, (pair) => levelForPair(context, pair))
+  const levelOf = (pair: readonly [number, number]): number => levelForPair(context, pair)
+  // Past the sovereigns' level, the borders lie between vassals: one faint line.
+  const dress = (borders: RegionBorders, level: number): ReturnType<typeof buildBorderStrokes> =>
+    buildBorderStrokes(
+      borders,
+      style,
+      (pair) => patternForPair(context, pair),
+      level > 0,
+      (pair) => inkForPair(context, pair)
+    )
+  const byLevel = splitBordersByLevel(sources.derivedBorders, levelOf)
   const strokesByLevel = new Map(
-    [...byLevel].map(([level, borders]) => [
-      level,
-      // Past the sovereigns' level, the borders lie between vassals: one faint line.
-      buildBorderStrokes(
-        borders,
-        style,
-        (pair) => patternForPair(context, pair),
-        level > 0,
-        (pair) => inkForPair(context, pair)
-      ),
-    ])
+    [...byLevel].map(([level, borders]) => [level, dress(borders, level)])
   )
+  const passing = passingBorders(sources.derivedBorders, levelOf).map(({ from, until, drawn }) => ({
+    from,
+    until,
+    drawn: dress(drawn, from),
+  }))
   // Every level came out empty: no layer to build.
-  if ([...strokesByLevel.values()].every((strokes) => strokes.length === 0)) return
+  const dressed = [...strokesByLevel.values(), ...passing.map(({ drawn }) => drawn)]
+  if (dressed.every((strokes) => strokes.length === 0)) return
   // One composed layer per level, draped on the relief, its depth test and dashes from the panel.
   handles.borders = createLevelledBorderLayer(
     strokesByLevel,
@@ -136,7 +147,8 @@ export function rebuildBorders(context: LayerContext): void {
       dashSize: dev.political.borderDashSize,
       gapSize: dev.political.borderDashGap,
     },
-    blurMethod
+    blurMethod,
+    passing
   )
   // Fat lines are sized in screen pixels, so give them the viewport before showing the layer.
   handles.borders.setResolution(window.innerWidth, window.innerHeight)

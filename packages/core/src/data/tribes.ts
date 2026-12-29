@@ -1,4 +1,5 @@
 import type { DerivedBorder } from './derivedBorders'
+import type { HomageLevels } from './homageLevels'
 import type { YearPolity } from './yearFormat'
 
 /**
@@ -151,6 +152,28 @@ export function tribeStyleOf(polity: Pick<YearPolity, 'rank'>): TribeStyle | nul
  */
 export function tribeIds(polities: readonly Pick<YearPolity, 'id' | 'rank'>[]): Set<string> {
   return new Set(polities.filter(isTribe).map((polity) => polity.id))
+}
+
+/**
+ * The display level a people is drawn as a people from (ATLAS-828, the dev, 2026-12-29: from afar the tribes of Moscow
+ * stood apart from it, as if they were independent). Before it, a people that owes homage is a vassal like any other —
+ * full of the colour of the suzerain it is folded into, no margin, no line of its own.
+ * @param id - the polity
+ * @param unfilled - the ids of the year's polities drawn with no fill ({@link unfilledIds})
+ * @param homage - the year's homage read as levels
+ * @returns the depth of the first of its chain, root first, that is drawn with no fill: `0` for a people that owes
+ *   nobody, or whose sovereign is one, and for a polity with no people in its chain
+ */
+export function peopleShownFrom(
+  id: string,
+  unfilled: ReadonlySet<string>,
+  homage: Pick<HomageLevels, 'chainOf'>
+): number {
+  if (!unfilled.has(id)) return 0
+  return Math.max(
+    0,
+    homage.chainOf(id).findIndex((link) => unfilled.has(link))
+  )
 }
 
 /**

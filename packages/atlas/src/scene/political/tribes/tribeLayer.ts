@@ -88,6 +88,12 @@ export interface TribeLayer {
    */
   setFeather: (feather: TribeFeather) => void
   /**
+   * Show the year's homage at a detail (ATLAS-828): a vassal tribe is in its suzerain's fill until its level.
+   * @param detail - the display level, continuous
+   * @returns nothing
+   */
+  setDetail: (detail: number) => void
+  /**
    * Free the geometry and the material; the texture is the caller's. Remove the object from the scene first.
    * @returns nothing
    */
@@ -111,13 +117,14 @@ function featherUniformSlots(feather: TribeFeather): Record<string, { value: num
 }
 
 /**
- * Build the tribe layer.
- * @param options - the patches, the surface, the look and the fade
- * @returns the layer
+ * The tribes' geometry: what the shader fades, cuts and reveals by, on every vertex.
+ * @param options - the patches and the surface they are laid on
+ * @returns the geometry
  */
-export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
+function tribeGeometry(options: TribeGeometry): BufferGeometry {
   // The geometry: positions, the tribe's colour, and what the shader fades and cuts by, per vertex.
-  const { positions, tints, distances, claimed, land, style, indices } = tribeBuffers(options)
+  const { positions, tints, distances, claimed, land, style, shownFrom, indices } =
+    tribeBuffers(options)
   const geometry = new BufferGeometry()
   // The vertices are shared between the triangles that meet on them (`tribePatches`, 2026-12-15): six to a grid node.
   geometry.setIndex(new BufferAttribute(indices, 1))
@@ -128,6 +135,17 @@ export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
   geometry.setAttribute('claimedDistance', new Float32BufferAttribute(claimed, 1))
   geometry.setAttribute('land', new Float32BufferAttribute(land, 1))
   geometry.setAttribute('tribeStyle', new Float32BufferAttribute(style, 1))
+  geometry.setAttribute('shownFrom', new Float32BufferAttribute(shownFrom, 1))
+  return geometry
+}
+
+/**
+ * Build the tribe layer.
+ * @param options - the patches, the surface, the look and the fade
+ * @returns the layer
+ */
+export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
+  const geometry = tribeGeometry(options)
   // The material blends as the fills do, with the limit's width, shift, band and undulation as uniforms.
   const material = new ShaderMaterial({
     uniforms: {
@@ -137,6 +155,8 @@ export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
       ...landUniforms(options.land),
       plane: { value: [options.worldWidth, options.worldDepth] },
       ...featherUniformSlots(options.feather),
+      // The farthest view until the frame says otherwise, as the image tiles'.
+      detail: { value: 0 },
     },
     vertexShader: TRIBE_VERTEX_SHADER,
     fragmentShader: TRIBE_FRAGMENT_SHADER,
@@ -163,6 +183,9 @@ export function createTribeLayer(options: TribeLayerOptions): TribeLayer {
     setFeather(next: TribeFeather): void {
       for (const [name, slot] of Object.entries(featherUniformSlots(next)))
         setUniform(material, name, slot.value, 'tribe layer')
+    },
+    setDetail(detail: number): void {
+      setUniform(material, 'detail', detail, 'tribe layer')
     },
     dispose(): void {
       geometry.dispose()

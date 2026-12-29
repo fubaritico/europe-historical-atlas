@@ -282,7 +282,7 @@ describe('frameLineWork', () => {
     const handles = {
       rivers: null,
       fills: { setDetail: vi.fn(), setLook: vi.fn() },
-      tribes: { setLook: vi.fn(), setFeather: vi.fn() },
+      tribes: { setLook: vi.fn(), setFeather: vi.fn(), setDetail: vi.fn() },
       hatches: { setLook: vi.fn(), setDetail: vi.fn() },
       borders: null,
       coastline: null,
@@ -306,6 +306,8 @@ describe('frameLineWork', () => {
     frameLineWork(context, 0.5, 120, 0)
     // A contested vassal's band shows at the fills' own level of homage.
     expect(handles.hatches.setDetail.mock.lastCall).toEqual(handles.fills.setDetail.mock.lastCall)
+    // So does a vassal tribe, which its suzerain's fill holds until then (ATLAS-828).
+    expect(handles.tribes.setDetail.mock.lastCall).toEqual(handles.fills.setDetail.mock.lastCall)
     expect([
       handles.fills.setLook.mock.lastCall,
       handles.tribes.setLook.mock.lastCall,

@@ -82,7 +82,7 @@ function frameNames(
 }
 
 /**
- * The level of homage the fills and the hatches show for this frame: a vassal's colour and band revealed (ATLAS-253,
+ * The level of homage the fills, the hatches and the tribes show for this frame: a vassal's colour and band revealed (ATLAS-253,
  * ATLAS-398), a contested vassal's band with them (ATLAS-399).
  * @param handles - the layers on screen
  * @param detail - the display level, continuous
@@ -90,6 +90,8 @@ function frameNames(
 function frameTintDetail(handles: LayerContext['handles'], detail: number): void {
   handles.fills?.setDetail(detail)
   handles.hatches?.setDetail(detail)
+  // A vassal tribe leaves its suzerain's colour as it is drawn as a tribe (ATLAS-828).
+  handles.tribes?.setDetail(detail)
   // The banner follows the level the colours show: a vassal's once its colour is revealed (ATLAS-611).
   handles.banner?.setDetail(detail)
 }
