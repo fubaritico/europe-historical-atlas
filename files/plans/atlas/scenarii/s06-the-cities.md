@@ -95,10 +95,12 @@ Scenario: the names of an English reader are French
 Scenario: in a tilted view, the names thin out toward the top of the screen
   Given the third level, the camera tilted over Bohemia
   Then every city near the bottom of the screen shows its name
-  And the cities toward the top show their point, and no name
-  And the line between the two runs nearly level across the screen
+  And the cities toward the top fade with their distance, name and point together, until none is left
 ```
 
+> **Since 2026-12-29 a city fades with its distance** (the dev: *« une transparence progressive »*): whole within the
+> reach below, gone at 1.4 times it (`REACH_GONE`), its point as its name. It replaced a cut at the reach, faded in time.
+>
 > **The rule** (the dev, 31/10, 21:40: *"when it's close, it must be shown […] the further up it goes […] the fewer we see"*): a name shows while its city is **no further from the camera than 1.5 times the camera's distance to the
 > point it looks at** — the centre of the screen, where its axis meets the ground. On screen, nearly a level line. A
 > circle around the centre came first and cut the cities at the bottom of the screen, the nearest; Constantinople at the
@@ -113,11 +115,11 @@ Scenario: closing in, the reach tightens
 ```
 
 ```gherkin
-Scenario: a name enters and leaves in a fade, and never flickers on the line
+Scenario: a city goes little by little, and never flickers
   Given a city just inside the reach, its name shown
-  When I pan so that it crosses the line
-  Then its name fades out in 0.6 s, its point stays
-  And it fades back in only once the city is back within the reach — leaving is 10 % further out than entering
+  When I pan so that it goes further away
+  Then its name and its point grow fainter with the distance, whatever the time
+  And they are gone at 1.4 times the reach, and come back the same way
 ```
 
 ```gherkin

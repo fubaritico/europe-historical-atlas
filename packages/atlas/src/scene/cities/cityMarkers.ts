@@ -18,13 +18,12 @@ import { CanvasTexture, Group, LinearFilter, SRGBColorSpace, Sprite, SpriteMater
 import { CITY_IMPORTANCES } from '@europe-historical-atlas/core/data/cityImportance'
 import { CITY_MARKS, cityMarkSvg } from '@europe-historical-atlas/core/data/cityMarks'
 
-import { DETAIL_FADE_SECONDS, fadeGap, toward } from '../detail/detailView'
 import { EVENT_RENDER_ORDER } from '../events/markers'
 import { NAME_RENDER_ORDER } from '../political/names/nameLayer'
 
 import { LABEL_RATIO } from './cityLabel'
 import { coveredByNames } from './nameCover'
-import { inNameReach, lookedAt } from './nameReach'
+import { lookedAt, reachOpacity } from './nameReach'
 
 import type { CityLabelImage, DrawCityLabel } from './cityLabel'
 import type { IconFootprint } from './iconFootprint'
@@ -80,9 +79,7 @@ interface CitySprites {
   nameWidth: number
   /** The name's height on screen, in CSS pixels, once drawn; zero before. */
   nameHeight: number
-  /** Whether the name is within reach of the point the camera looks at (`nameReach`). */
-  inReach: boolean
-  /** How far the name has faded toward its reach, `0` out to `1` in. */
+  /** How much of the city shows at its distance from the camera, `0` to `1` (`nameReach`). */
   reach: number
   /** Whether its point falls on a country's name seen from afar (`nameCover`): the point yields while it has no name. */
   covered: boolean
@@ -154,7 +151,10 @@ function applyFrame(city: CitySprites, frame: CityFrame): void {
   // A point on a country's name yields to it while the city has no name of its own; it comes back with its name.
   const yields = city.covered ? view.cityNames[city.importance] : 1
   // One sign per place: under an event's icon the point is not drawn.
-  fade(city.point, city.icon === null ? view.cityPoints[city.importance] * yields * reveal : 0)
+  fade(
+    city.point,
+    city.icon === null ? view.cityPoints[city.importance] * yields * city.reach * reveal : 0
+  )
   fade(city.name, city.nameWidth === 0 ? 0 : view.cityNames[city.importance] * city.reach * reveal)
 }
 
@@ -245,7 +245,6 @@ function buildSprites(
       anchorX: 0,
       nameWidth: 0,
       nameHeight: 0,
-      inReach: true,
       reach: 1,
       covered: false,
     }
@@ -270,43 +269,25 @@ function standOnRelief(
 }
 
 /**
- * Bring every name toward its reach for this frame: near enough to the camera or not (`nameReach`), faded in time. A
- * camera meeting no ground — looking level, which the controls never allow — leaves every name within reach.
+ * Fade every city by its distance to the camera for this frame (`nameReach`). A camera meeting no ground — looking
+ * level, which the controls never allow — leaves every city whole.
  * @param sprites - the cities' sprites
  * @param camera - where the camera stands and how it is turned
- * @param share - the reach, as a share of the camera's distance (the level of detail's)
- * @param step - how far a name may fade this frame, as a share of a whole fade; `1` or more snaps it
+ * @param view - the level of detail shown: the reach, and how much the fading counts across a change of level
  */
 function followReach(
   sprites: readonly CitySprites[],
   camera: CameraPose,
-  share: number,
-  step: number
+  view: Pick<DetailView, 'nameReach' | 'reachShare'>
 ): void {
   const looked = lookedAt(camera)
   sprites.forEach((city) => {
-    city.inReach =
-      looked === null ||
-      inNameReach(city.point.position, camera.position, looked, share, city.inReach)
-    city.reach = toward(city.reach, city.inReach ? 1 : 0, step)
+    const shown =
+      looked === null
+        ? 1
+        : reachOpacity(city.point.position, camera.position, looked, view.nameReach)
+    city.reach = 1 - view.reachShare * (1 - shown)
   })
-}
-
-/**
- * The names' reach across frames: each frame's fade step from the time since the last, the first frame at once.
- * @param sprites - the cities' sprites
- * @returns what brings the names toward their reach, given the camera, the time since the map started and the reach
- */
-function reachFollower(
-  sprites: readonly CitySprites[]
-): (camera: CameraPose, seconds: number, share: number) => void {
-  let last: number | null = null
-  return (camera, seconds, share) => {
-    // The time since the last frame drawn, bounded: after a rest the map was not drawn (ATLAS-304).
-    const step = last === null ? 1 : fadeGap(seconds - last) / DETAIL_FADE_SECONDS
-    last = seconds
-    followReach(sprites, camera, share, step)
-  }
 }
 
 /**
@@ -367,7 +348,6 @@ export function createCityMarkers(
     for (const city of sprites) applyFrame(city, frame)
   }
   const state = { disposed: false }
-  const reach = reachFollower(sprites)
   drawNames(cities, sprites, drawLabel, () => !state.disposed, frame)
 
   return {
@@ -379,10 +359,10 @@ export function createCityMarkers(
       frame.pixelsPerUnit = pixelsPerUnit
       applyAll()
     },
-    faceCamera(camera: CameraPose, seconds: number): void {
-      // A sprite faces the camera by itself; the names follow the point it looks at.
-      // Before the level of detail has spoken no name shows anyway: every one counts as within reach.
-      reach(camera, seconds, frame.view?.nameReach ?? Number.POSITIVE_INFINITY)
+    faceCamera(camera: CameraPose): void {
+      // A sprite faces the camera by itself; the cities fade by their distance to it.
+      // Before the level of detail has spoken no city shows anyway.
+      if (frame.view !== null) followReach(sprites, camera, frame.view)
       applyAll()
     },
     setReveal(share: number): void {

@@ -1,7 +1,7 @@
 import { Euler, Quaternion, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 
-import { NAME_REACH_HYSTERESIS, inNameReach, lookedAt } from './nameReach'
+import { REACH_GONE, lookedAt, reachOpacity } from './nameReach'
 
 import type { CameraPose } from '../events/markers'
 
@@ -50,41 +50,46 @@ describe('lookedAt', () => {
   })
 })
 
-describe('inNameReach', () => {
+describe('reachOpacity', () => {
   /** A camera one unit up, looking at the origin: one unit away. */
   const eye = new Vector3(0, 1, 0)
   const looked = { x: 0, z: 0, distance: 1 }
   /** A reach of 1.3 times the camera's distance to the point it looks at. */
   const SHARE = 1.3
+  /**
+   * How much shows of a city standing on the ground so many reaches from the camera.
+   * @param reaches - its distance, in reaches
+   * @returns its opacity
+   */
+  const at = (reaches: number): number =>
+    reachOpacity(new Vector3(Math.sqrt((reaches * SHARE) ** 2 - 1), 0, 0), eye, looked, SHARE)
 
-  it('keeps a name while its city is no further from the camera than the share of the distance', () => {
-    // 1.2 from the camera, then 1.4.
-    expect(inNameReach(new Vector3(Math.sqrt(1.44 - 1), 0, 0), eye, looked, SHARE, false)).toBe(
-      true
-    )
-    expect(inNameReach(new Vector3(Math.sqrt(1.96 - 1), 0, 0), eye, looked, SHARE, false)).toBe(
-      false
-    )
+  describe('happy path', () => {
+    // The dev, 2026-12-29: « une transparence progressive », from where the names stopped showing.
+    it('shows a city whole up to the reach, then less and less, and none where it is gone', () => {
+      expect(at(0.9)).toBe(1)
+      expect(at(1)).toBeCloseTo(1)
+      expect(at((1 + REACH_GONE) / 2)).toBeCloseTo(0.5)
+      expect(at(REACH_GONE)).toBeCloseTo(0)
+      expect(at(3)).toBe(0)
+    })
   })
 
-  it('keeps a city under the camera however far it is from the centre of the screen on the ground', () => {
-    // The circle around the centre cut these: nearer the camera than the centre itself.
-    const camera = new Vector3(0, 1, 3)
-    expect(
-      inNameReach(
-        new Vector3(0, 0, 2.5),
-        camera,
-        { x: 0, z: 0, distance: Math.hypot(1, 3) },
-        SHARE,
-        false
-      )
-    ).toBe(true)
+  describe('variants', () => {
+    it('keeps a city under the camera however far it is from the centre of the screen on the ground', () => {
+      // A circle around the centre cut these: nearer the camera than the centre itself.
+      const camera = new Vector3(0, 1, 3)
+      const centre = { x: 0, z: 0, distance: Math.hypot(1, 3) }
+      expect(reachOpacity(new Vector3(0, 0, 2.5), camera, centre, SHARE)).toBe(1)
+    })
   })
 
-  it('lets a name already in leave only a little further out', () => {
-    const edge = SHARE * (1 + NAME_REACH_HYSTERESIS / 2)
-    const city = new Vector3(Math.sqrt(edge * edge - 1), 0, 0)
-    expect(inNameReach(city, eye, looked, SHARE, true)).toBe(true)
-    expect(inNameReach(city, eye, looked, SHARE, false)).toBe(false)
+  // L3, L4: N/A — pure arithmetic.
+
+  describe('edge cases', () => {
+    it('shows every city whole at a level that sets no reach', () => {
+      const far = new Vector3(1000, 0, 0)
+      expect(reachOpacity(far, eye, looked, Number.POSITIVE_INFINITY)).toBe(1)
+    })
   })
 })

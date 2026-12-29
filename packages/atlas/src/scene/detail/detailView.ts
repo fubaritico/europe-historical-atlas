@@ -25,7 +25,7 @@ export const FADE_GAP_SECONDS = 0.05
  * @param seconds - the time since the last frame drawn
  * @returns the time the fade advances by
  */
-export function fadeGap(seconds: number): number {
+function fadeGap(seconds: number): number {
   return Math.min(Math.max(0, seconds), FADE_GAP_SECONDS)
 }
 
@@ -39,8 +39,10 @@ export interface DetailView {
   cityPoints: Record<CityImportance, number>
   /** Each order's names, `0` to `1`. */
   cityNames: Record<CityImportance, number>
-  /** How far from the point looked at a city's name shows, as a share of the camera's distance — not faded. */
+  /** How far a city shows whole, as a share of the camera's distance (`cities/nameReach`) — the zoom's, not faded. */
   nameReach: number
+  /** How much the cities' fading with the distance counts, `0` at a level with no reach — faded in time. */
+  reachShare: number
   /** Whether the cities are drawn over the countries' names — an order, not faded: it turns at the level's change. */
   citiesOverNames: boolean
   /** How close up the line work looks, `0` afar to `1` close — faded in time at a level's change, as the rest. */
@@ -72,6 +74,7 @@ export function viewOf(level: DetailLevel, deepest: number, vassalsByLevel: bool
     cityPoints: share(level.cityPoints),
     cityNames: share(level.cityNames),
     nameReach: level.nameReach[0],
+    reachShare: Number.isFinite(level.nameReach[0]) ? 1 : 0,
     citiesOverNames: level.citiesOverNames,
     closeness: level.closeness,
     banner: level.banner,
@@ -79,14 +82,13 @@ export function viewOf(level: DetailLevel, deepest: number, vassalsByLevel: bool
 }
 
 /**
- * One value moved toward its target by at most a step — a linear fade, so each change takes the same time. Shared by
- * the levels' fade and the cities' names' reach (`cities/cityMarkers`), which must keep one pace.
+ * One value moved toward its target by at most a step — a linear fade, so each change takes the same time.
  * @param value - where it is
  * @param target - where it goes
  * @param step - how far it may move this frame
  * @returns where it is now
  */
-export function toward(value: number, target: number, step: number): number {
+function toward(value: number, target: number, step: number): number {
   return value < target ? Math.min(target, value + step) : Math.max(target, value - step)
 }
 
@@ -112,13 +114,17 @@ export function fadeView(
     Object.fromEntries(
       CITY_IMPORTANCES.map((order) => [order, toward(from[order], to[order], step)])
     ) as Record<CityImportance, number>
+  const reachShare = toward(current.reachShare, target.reachShare, step)
   return {
     watermark: toward(current.watermark, target.watermark, step),
     vassals: toward(current.vassals, target.vassals, step * Math.max(1, deepest)),
     cityPoints: each(current.cityPoints, target.cityPoints),
     cityNames: each(current.cityNames, target.cityNames),
-    // The reach is the zoom's, progressive within a level: it takes the target's at once.
-    nameReach: target.nameReach,
+    // The reach is the zoom's, progressive within a level: it takes the target's at once. A level with none is entered in
+    // the time of the fade: the last reach holds until it counts for nothing, or the far cities would spring back.
+    nameReach:
+      Number.isFinite(target.nameReach) || reachShare === 0 ? target.nameReach : current.nameReach,
+    reachShare,
     citiesOverNames: target.citiesOverNames,
     closeness: toward(current.closeness, target.closeness, step),
     banner: target.banner,

@@ -89,6 +89,7 @@ describe('viewOf', () => {
       cityPoints: { capital: 1, 'large-city': 0, city: 0 },
       cityNames: { capital: 0, 'large-city': 0, city: 0 },
       nameReach: Number.POSITIVE_INFINITY,
+      reachShare: 0,
       citiesOverNames: false,
       closeness: 0,
       banner: false,
@@ -173,6 +174,19 @@ describe('fadeView', () => {
       citiesOverNames: to.citiesOverNames,
       banner: to.banner,
     })
+  })
+
+  // The far cities sprang out and back at the stop where the reach begins (review ARCH-001 of 2026-12-29).
+  it('brings the cities’ fading in and out over the time of the fade, its last reach held on the way out', () => {
+    const [none, reached] = [viewOf(entry(1), 2, true), viewOf(entry(2), 2, true)]
+    const half = DETAIL_FADE_SECONDS / 2
+
+    const coming = fadeView(none, reached, half, 2)
+    expect([coming.nameReach, coming.reachShare]).toEqual([1.5, 0.5])
+    const leaving = fadeView(reached, none, half, 2)
+    expect([leaving.nameReach, leaving.reachShare]).toEqual([1.5, 0.5])
+    const left = fadeView(leaving, none, half, 2)
+    expect([left.nameReach, left.reachShare]).toEqual([Number.POSITIVE_INFINITY, 0])
   })
 })
 

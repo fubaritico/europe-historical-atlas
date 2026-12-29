@@ -2,13 +2,14 @@ import { Euler, LinearFilter, Quaternion, Sprite, Texture, Vector3 } from 'three
 import { describe, expect, it, vi } from 'vitest'
 
 import { DETAIL_LEVELS } from '../detail/detailLevels'
-import { DETAIL_FADE_SECONDS, viewOf } from '../detail/detailView'
+import { viewOf } from '../detail/detailView'
 import { EVENT_RENDER_ORDER, HALO_RENDER_ORDER } from '../events/markers'
 import { BORDER_RENDER_ORDER } from '../political/borders/mapBorderLayer'
 import { NAME_RENDER_ORDER } from '../political/names/nameLayer'
 
 import { layoutLabel } from './cityLabel'
 import { CITY_UNDER_NAMES_ORDER, createCityMarkers } from './cityMarkers'
+import { REACH_GONE } from './nameReach'
 
 import type { CityLabelImage, DrawCityLabel } from './cityLabel'
 import type { PlacedCity } from './cityMarkers'
@@ -300,18 +301,17 @@ describe('createCityMarkers', () => {
   })
 
   describe('the names’ reach', () => {
-    it('hides the name of a city far from the camera, its point kept', async () => {
+    // The dev, 2026-12-29: a city fades whole with its distance, its point as its name.
+    it('hides a city far from the camera, its name and its point', async () => {
       const markers = createCityMarkers([NEAR, FAR], loadTexture, drawn)
       await settle()
       markers.setDetailView(level(2))
 
       markers.faceCamera(LOOKING_AT_ORIGIN, 0)
 
-      expect([city(markers.object, 0).name.visible, city(markers.object, 1).name.visible]).toEqual([
-        true,
-        false,
-      ])
-      expect(city(markers.object, 1).point.visible).toBe(true)
+      const shown = [0, 1].map((index) => city(markers.object, index))
+      expect(shown.map(({ name }) => name.visible)).toEqual([true, false])
+      expect(shown.map(({ point }) => point.visible)).toEqual([true, false])
     })
 
     it('keeps the name of a city at the bottom of the screen, nearer the camera than the centre', async () => {
@@ -333,28 +333,29 @@ describe('createCityMarkers', () => {
       expect(city(markers.object, 0).name.visible).toBe(true)
     })
 
-    it('fades a name out in time when its city leaves the reach, never with the distance', async () => {
+    it('fades a far city by half when the level that brings the reach is half in', async () => {
       const markers = createCityMarkers([FAR], loadTexture, drawn)
       await settle()
-      markers.setDetailView(level(2))
-      const overFar = {
-        position: new Vector3(9, Math.SQRT1_2, Math.SQRT1_2),
-        quaternion: LOOKING_AT_ORIGIN.quaternion,
-      }
-      markers.faceCamera(overFar, 0)
-      // Frames at 60 a second: a fade counts at most a short gap between two frames (ATLAS-304).
-      let at = 0
-      const runTo = (seconds: number): void => {
-        while (at < seconds) {
-          at = Math.min(seconds, at + 1 / 60)
-          markers.faceCamera(LOOKING_AT_ORIGIN, at)
-        }
-      }
+      markers.setDetailView({ ...level(2), reachShare: 0.5 })
 
-      runTo(DETAIL_FADE_SECONDS / 2)
-      expect(city(markers.object, 0).name.material.opacity).toBeCloseTo(0.5, 1)
-      runTo(DETAIL_FADE_SECONDS * 2)
-      expect(city(markers.object, 0).name.visible).toBe(false)
+      markers.faceCamera(LOOKING_AT_ORIGIN, 0)
+
+      expect(city(markers.object, 0).name.material.opacity).toBeCloseTo(0.5)
+    })
+
+    it('shows a city half as strongly half way between its reach and where it is gone', async () => {
+      // The camera is one unit from where it looks, the level's reach 1.5 of it, the city gone at 1.4 times that.
+      const away = 1.5 * ((1 + REACH_GONE) / 2)
+      const between: PlacedCity = { ...FAR, ground: [Math.sqrt(away ** 2 - 1), 0, 0] }
+      const markers = createCityMarkers([between], loadTexture, drawn)
+      await settle()
+      markers.setDetailView(level(2))
+
+      markers.faceCamera(LOOKING_AT_ORIGIN, 0)
+
+      const { name, point } = city(markers.object, 0)
+      expect(name.material.opacity).toBeCloseTo(0.5)
+      expect(point.material.opacity).toBeCloseTo(0.5)
     })
   })
 

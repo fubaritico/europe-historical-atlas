@@ -23,10 +23,10 @@ export interface DetailLevel {
   /** The orders of cities whose name shows. */
   readonly cityNames: readonly CityImportance[]
   /**
-   * How far from the camera a city's name still shows (`cities/nameReach`), as shares of the camera's distance to the
+   * How far from the camera a city still shows whole, its point and its name, before it fades (`cities/nameReach`), as shares of the camera's distance to the
    * point it looks at: at this level's stop, and at the next one (or the closest zoom) — **progressive between the two**,
    * the one thing here that follows the zoom (the dev, 2026-10-31: *« ils se réduisent encore au fur et à mesure qu'on
-   * s'approche du plus haut niveau de zoom »*). `Infinity`: every name shows.
+   * s'approche du plus haut niveau de zoom »*). `Infinity`: every city shows whole.
    */
   readonly nameReach: readonly [number, number]
   /**
