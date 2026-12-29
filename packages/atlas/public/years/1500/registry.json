@@ -22,7 +22,7 @@
       "suzerain": "kingdom-of-denmark",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97086",
+      "colour": "#a08b5c",
       "wikidata": "Q2196956",
       "territory": 2981
     },
@@ -80,7 +80,7 @@
       "suzerain": "kingdom-of-denmark",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7d85b4",
+      "colour": "#ab986f",
       "wikidata": "Q34",
       "territory": 129
     },
@@ -104,7 +104,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#3d614e",
+      "colour": "#2f7952",
       "wikidata": "Q12560",
       "territory": 2591
     },
@@ -172,7 +172,7 @@
       "suzerain": "royaume-de-norvege",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bda9a8",
+      "colour": "#aa966c",
       "wikidata": null
     },
     {
@@ -183,7 +183,7 @@
       "suzerain": "espagne",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a38b60",
+      "colour": "#a48c62",
       "wikidata": "Q217196",
       "territory": 2770
     },
@@ -206,7 +206,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#688976",
+      "colour": "#2a6c49",
       "wikidata": null
     },
     {
@@ -241,7 +241,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#1a5ebd",
       "wikidata": "Q70972",
       "territory": 2695
     },
@@ -277,7 +277,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a46262",
+      "colour": "#a33131",
       "wikidata": "Q179876",
       "territory": 2617
     },
@@ -345,7 +345,7 @@
       "suzerain": "royaume-de-pologne",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b3b2b3",
+      "colour": "#c05862",
       "wikidata": "Q156020",
       "territory": 1174
     },
@@ -357,8 +357,9 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#3d694a",
-      "wikidata": null
+      "colour": "#ba978d",
+      "wikidata": null,
+      "territory": 776
     },
     {
       "id": "couronne-d-aragon",
@@ -368,7 +369,7 @@
       "suzerain": "espagne",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a38b60",
+      "colour": "#a48d62",
       "wikidata": null
     },
     {
@@ -402,7 +403,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#97b1a0",
+      "colour": "#328258",
       "wikidata": "Q10957559",
       "territory": 1614
     },
@@ -426,7 +427,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#7c9b88",
+      "colour": "#2b6f4b",
       "wikidata": "Q171393",
       "territory": 1644
     },
@@ -486,7 +487,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9eafc7",
+      "colour": "#296dcc",
       "wikidata": "Q71747",
       "territory": 2719
     },
@@ -591,7 +592,7 @@
       "suzerain": "couronne-d-aragon",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a2636c",
+      "colour": "#a1895d",
       "wikidata": "Q55599391",
       "territory": 3267,
       "showName": false
@@ -664,7 +665,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a970a8",
+      "colour": "#882929",
       "wikidata": "Q2991012",
       "territory": 2878,
       "showName": false
@@ -677,7 +678,7 @@
       "suzerain": "kingdom-of-bohemia",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9e8166",
+      "colour": "#aa896b",
       "wikidata": "Q2670751",
       "territory": 620
     },
@@ -739,7 +740,7 @@
       "suzerain": "crown-of-castile",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bc94a1",
+      "colour": "#9e865c",
       "wikidata": null
     },
     {
@@ -773,7 +774,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a46262",
+      "colour": "#b33636",
       "wikidata": null,
       "territory": 406,
       "showName": false
@@ -786,7 +787,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a9956a",
+      "colour": "#1856ad",
       "wikidata": "Q2991382",
       "territory": 3034
     },
@@ -809,7 +810,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bc94a1",
+      "colour": "#c45252",
       "wikidata": "Q1483510",
       "territory": 2657
     },
@@ -821,7 +822,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a970a5",
+      "colour": "#9c2f2f",
       "wikidata": null
     },
     {
@@ -868,7 +869,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bc94a1",
+      "colour": "#7a9454",
       "wikidata": null
     },
     {
@@ -940,7 +941,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a99f70",
+      "colour": "#8ca4bc",
       "wikidata": "Q213638",
       "territory": 2951,
       "showName": false
@@ -977,7 +978,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6370a2",
+      "colour": "#296dcc",
       "wikidata": "Q3622479",
       "territory": 2723
     },
@@ -1013,7 +1014,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#ac95a6",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -1024,7 +1025,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7c4424",
       "wikidata": "Q171150",
       "territory": 15
     },
@@ -1059,7 +1060,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9bac95",
+      "colour": "#1858b1",
       "wikidata": null
     },
     {
@@ -1107,7 +1108,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a970a5",
+      "colour": "#4c8de6",
       "wikidata": "Q157070",
       "territory": 2725,
       "showName": false
@@ -1132,7 +1133,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#af7b7a",
       "wikidata": null
     },
     {
@@ -1155,7 +1156,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bc94a1",
+      "colour": "#6b824a",
       "wikidata": null
     },
     {
@@ -1202,7 +1203,7 @@
       "suzerain": "seigneurie-d-ulster",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a46262",
+      "colour": "#9c2f2f",
       "wikidata": "Q953965",
       "territory": 2861,
       "showName": false
@@ -1215,7 +1216,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a46262",
+      "colour": "#ab3939",
       "wikidata": "Q19872858",
       "territory": 2862,
       "showName": false
@@ -1252,7 +1253,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#63a294",
+      "colour": "#882929",
       "wikidata": "Q6722378",
       "territory": 2884,
       "showName": false
@@ -1265,7 +1266,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -1290,7 +1291,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#906952",
+      "colour": "#7b5a80",
       "wikidata": "Q200262",
       "territory": 2773
     },
@@ -1313,7 +1314,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#a56b6a",
       "wikidata": null
     },
     {
@@ -1336,7 +1337,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#3d614e",
+      "colour": "#4c8de6",
       "wikidata": null
     },
     {
@@ -1384,7 +1385,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -1395,7 +1396,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": "Q39473",
       "territory": 953
     },
@@ -1407,7 +1408,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -1418,7 +1419,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -1429,7 +1430,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#a26665",
       "wikidata": null
     },
     {
@@ -1453,7 +1454,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -1490,7 +1491,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#70a988",
+      "colour": "#1858b1",
       "wikidata": null
     },
     {
@@ -1527,7 +1528,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8ba796",
+      "colour": "#539d76",
       "wikidata": null,
       "territory": 1818,
       "showName": false
@@ -1553,7 +1554,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#a76e6d",
       "wikidata": null
     },
     {
@@ -1590,7 +1591,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#af7b7a",
       "wikidata": null
     },
     {
@@ -1614,7 +1615,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#a56b6a",
       "wikidata": null
     },
     {
@@ -1625,7 +1626,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q513498",
       "territory": 2726,
       "showName": false
@@ -1687,7 +1688,7 @@
       "suzerain": "seigneurie-d-irlande",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b5a382",
+      "colour": "#bf4d4d",
       "wikidata": null
     },
     {
@@ -1698,7 +1699,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a46262",
+      "colour": "#af3d3d",
       "wikidata": "Q844250",
       "territory": 2830
     },
@@ -1734,7 +1735,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -1756,7 +1757,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q1411349",
       "territory": 2733,
       "showName": false
@@ -1782,7 +1783,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#3175d4",
       "wikidata": "Q921473",
       "territory": 2736,
       "showName": false
@@ -1819,7 +1820,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#a76e6d",
       "wikidata": null
     },
     {
@@ -1830,7 +1831,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -1841,7 +1842,7 @@
       "suzerain": "seigneurie-d-irlande",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#94a970",
+      "colour": "#a63232",
       "wikidata": null
     },
     {
@@ -1852,7 +1853,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#824726",
       "wikidata": null
     },
     {
@@ -1874,7 +1875,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -1898,7 +1899,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#94a970",
+      "colour": "#95ae71",
       "wikidata": null
     },
     {
@@ -1909,7 +1910,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -1920,7 +1921,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -1931,7 +1932,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -1942,7 +1943,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -1953,7 +1954,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a5b0b2",
+      "colour": "#647a45",
       "wikidata": null
     },
     {
@@ -1964,7 +1965,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#397ddc",
       "wikidata": "Q2070440",
       "territory": 2728,
       "showName": false
@@ -1977,7 +1978,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#84abb4",
+      "colour": "#1856ad",
       "wikidata": null
     },
     {
@@ -1988,7 +1989,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -2010,7 +2011,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bc94a1",
+      "colour": "#738b4f",
       "wikidata": null
     },
     {
@@ -2021,7 +2022,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#63a26c",
+      "colour": "#4c8de6",
       "wikidata": null,
       "territory": 279,
       "showName": false
@@ -2034,7 +2035,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#97acc2",
       "wikidata": null
     },
     {
@@ -2045,7 +2046,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -2069,7 +2070,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a570a9",
+      "colour": "#7a9454",
       "wikidata": null
     },
     {
@@ -2091,7 +2092,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4c8de6",
       "wikidata": "Q19336869",
       "territory": 2738,
       "showName": false
@@ -2105,7 +2106,7 @@
       "suzerain": "kingdom-of-bohemia",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a27e5e",
+      "colour": "#baa088",
       "wikidata": "Q677501",
       "territory": 2614
     },
@@ -2117,7 +2118,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97077",
+      "colour": "#397ddc",
       "wikidata": "Q778266",
       "territory": 2734,
       "showName": false
@@ -2130,7 +2131,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -2141,7 +2142,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8c4d29",
       "wikidata": null
     },
     {
@@ -2152,7 +2153,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#af7b7a",
       "wikidata": null
     },
     {
@@ -2174,7 +2175,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2185,7 +2186,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#aa7372",
       "wikidata": null
     },
     {
@@ -2196,7 +2197,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#bda9a8",
+      "colour": "#c45252",
       "wikidata": null
     },
     {
@@ -2207,7 +2208,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -2218,7 +2219,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -2229,7 +2230,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -2251,7 +2252,7 @@
       "suzerain": "seigneurie-d-irlande",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#98a970",
+      "colour": "#ab3939",
       "wikidata": null
     },
     {
@@ -2262,7 +2263,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#aa7372",
       "wikidata": null
     },
     {
@@ -2273,7 +2274,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -2297,7 +2298,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6370a2",
+      "colour": "#4084e3",
       "wikidata": null,
       "territory": 1275,
       "showName": false
@@ -2310,7 +2311,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2345,7 +2346,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2356,7 +2357,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#92a8bf",
       "wikidata": null
     },
     {
@@ -2380,7 +2381,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2391,7 +2392,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2402,7 +2403,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -2439,7 +2440,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#70a99f",
+      "colour": "#296dcc",
       "wikidata": null
     },
     {
@@ -2450,7 +2451,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2472,7 +2473,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2483,7 +2484,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -2494,7 +2495,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#b17e7d",
       "wikidata": null
     },
     {
@@ -2505,7 +2506,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2529,7 +2530,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#636aa2",
+      "colour": "#ab3939",
       "wikidata": "Q663069",
       "territory": 2882,
       "showName": false
@@ -2555,7 +2556,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#296dcc",
       "wikidata": "Q16034048",
       "territory": 2752,
       "showName": false
@@ -2568,7 +2569,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a1ac95",
+      "colour": "#6e5da1",
       "wikidata": null
     },
     {
@@ -2590,7 +2591,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#935b3b",
       "wikidata": null
     },
     {
@@ -2601,7 +2602,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -2612,7 +2613,7 @@
       "suzerain": "ottoman-empire",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a7beae",
+      "colour": "#328258",
       "wikidata": "Q208169",
       "territory": 3280,
       "showName": false
@@ -2625,7 +2626,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2636,7 +2637,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#81656c",
+      "colour": "#1c65cb",
       "wikidata": null
     },
     {
@@ -2647,7 +2648,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -2658,7 +2659,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -2669,7 +2670,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2680,7 +2681,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -2691,7 +2692,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2702,7 +2703,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2713,7 +2714,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -2724,7 +2725,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2774,7 +2775,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -2809,7 +2810,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2864,7 +2865,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2875,7 +2876,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2886,7 +2887,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -2908,7 +2909,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -2956,7 +2957,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -2967,7 +2968,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -2978,7 +2979,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null,
       "territory": 1631,
       "showName": false
@@ -2991,7 +2992,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3028,7 +3029,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -3039,7 +3040,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q1481436",
       "territory": 2741,
       "showName": false
@@ -3052,7 +3053,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#816573",
+      "colour": "#3175d4",
       "wikidata": null
     },
     {
@@ -3135,7 +3136,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#81656c",
+      "colour": "#b3b2b3",
       "wikidata": null
     },
     {
@@ -3146,7 +3147,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#397ddc",
       "wikidata": "Q1615484",
       "territory": 2767,
       "showName": false
@@ -3159,7 +3160,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#63a28d",
+      "colour": "#882929",
       "wikidata": "Q1277326",
       "territory": 2872,
       "showName": false
@@ -3172,7 +3173,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -3183,7 +3184,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -3220,7 +3221,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -3231,7 +3232,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q2991416",
       "territory": 2753,
       "showName": false
@@ -3244,7 +3245,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#397ddc",
       "wikidata": "Q16543131",
       "territory": 2740,
       "showName": false
@@ -3281,7 +3282,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b3b2b3",
+      "colour": "#a7a6a7",
       "wikidata": null
     },
     {
@@ -3292,7 +3293,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q52084137",
       "territory": 2754,
       "showName": false
@@ -3305,7 +3306,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -3316,7 +3317,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7f4525",
       "wikidata": null
     },
     {
@@ -3327,7 +3328,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#b38fb3",
+      "colour": "#b9b8b9",
       "wikidata": null
     },
     {
@@ -3338,7 +3339,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -3349,7 +3350,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#89a2bb",
       "wikidata": null
     },
     {
@@ -3421,7 +3422,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -3432,7 +3433,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#713e21",
       "wikidata": null
     },
     {
@@ -3443,7 +3444,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#92a8bf",
       "wikidata": null
     },
     {
@@ -3454,7 +3455,7 @@
       "suzerain": "kingdom-of-bohemia",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#76a970",
+      "colour": "#a08a9a",
       "wikidata": "Q700117",
       "territory": 768
     },
@@ -3466,7 +3467,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3490,7 +3491,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#819bb6",
       "wikidata": null
     },
     {
@@ -3501,7 +3502,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#819bb6",
       "wikidata": null
     },
     {
@@ -3523,7 +3524,7 @@
       "suzerain": "kingdom-of-naples",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a97170",
+      "colour": "#ac7675",
       "wikidata": null
     },
     {
@@ -3559,7 +3560,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#7f99b4",
       "wikidata": null
     },
     {
@@ -3570,7 +3571,7 @@
       "suzerain": null,
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a5b0b2",
+      "colour": "#647a45",
       "wikidata": null
     },
     {
@@ -3581,7 +3582,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -3592,7 +3593,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#784223",
       "wikidata": null
     },
     {
@@ -3614,7 +3615,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -3625,7 +3626,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -3636,7 +3637,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -3647,7 +3648,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a4a970",
+      "colour": "#bbbabb",
       "wikidata": null
     },
     {
@@ -3658,7 +3659,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -3669,7 +3670,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -3680,7 +3681,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -3714,7 +3715,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#849db8",
       "wikidata": null
     },
     {
@@ -3725,7 +3726,7 @@
       "suzerain": "kingdom-of-england",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#817365",
+      "colour": "#af3535",
       "wikidata": null
     },
     {
@@ -3736,7 +3737,7 @@
       "suzerain": "kingdom-of-bohemia",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a27e5e",
+      "colour": "#a68364",
       "wikidata": "Q661110",
       "territory": 2609
     },
@@ -3748,7 +3749,7 @@
       "suzerain": "royaume-de-slavonie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3759,7 +3760,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3783,7 +3784,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#657381",
+      "colour": "#3175d4",
       "wikidata": null
     },
     {
@@ -3806,7 +3807,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#4084e3",
       "wikidata": "Q1978341",
       "territory": 2760,
       "showName": false
@@ -3843,7 +3844,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#986040",
       "wikidata": null
     },
     {
@@ -3878,7 +3879,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#8ca4bc",
       "wikidata": null
     },
     {
@@ -3889,7 +3890,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -3900,7 +3901,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -3933,7 +3934,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3957,7 +3958,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3981,7 +3982,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -3992,7 +3993,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -4014,7 +4015,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6372a2",
+      "colour": "#acabac",
       "wikidata": null,
       "territory": 1719,
       "showName": false
@@ -4040,7 +4041,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#8ca4bc",
       "wikidata": null
     },
     {
@@ -4051,7 +4052,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#7f99b4",
       "wikidata": null
     },
     {
@@ -4075,7 +4076,7 @@
       "suzerain": "voivodat-de-transylvanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4086,7 +4087,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#804828",
       "wikidata": null
     },
     {
@@ -4097,7 +4098,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -4145,7 +4146,7 @@
       "suzerain": "royaume-de-germanie",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#9e7a70",
+      "colour": "#8d86a8",
       "wikidata": "Q884763",
       "territory": 2616,
       "showName": false
@@ -4182,7 +4183,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#ac9595",
+      "colour": "#4084e3",
       "wikidata": null
     },
     {
@@ -4219,7 +4220,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -4230,7 +4231,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6364a2",
+      "colour": "#aaa9aa",
       "wikidata": "Q24933196",
       "territory": 1730,
       "showName": false
@@ -4266,7 +4267,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4362,7 +4363,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#94aac1",
       "wikidata": null
     },
     {
@@ -4384,7 +4385,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#70a97f",
+      "colour": "#aaa9aa",
       "wikidata": null
     },
     {
@@ -4408,7 +4409,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#63a298",
+      "colour": "#aaa9aa",
       "wikidata": "Q25934646",
       "territory": 1718,
       "showName": false
@@ -4421,7 +4422,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -4456,7 +4457,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4480,7 +4481,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4517,7 +4518,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a2636e",
+      "colour": "#1858b1",
       "wikidata": "Q3687948",
       "territory": 1724,
       "showName": false
@@ -4530,7 +4531,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#5a769d",
+      "colour": "#296dcc",
       "wikidata": "Q13406636",
       "territory": 2737,
       "showName": false
@@ -4543,7 +4544,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#97acc2",
       "wikidata": null
     },
     {
@@ -4615,7 +4616,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -4637,7 +4638,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4648,7 +4649,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#733f21",
       "wikidata": null
     },
     {
@@ -4706,7 +4707,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -4717,7 +4718,7 @@
       "suzerain": "royaume-de-france",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#aea594",
+      "colour": "#195ab5",
       "wikidata": null
     },
     {
@@ -4728,7 +4729,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8263a2",
+      "colour": "#bdbcbd",
       "wikidata": null,
       "territory": 1685,
       "showName": false
@@ -4791,7 +4792,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -4815,7 +4816,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#6e819b",
+      "colour": "#b3b2b3",
       "wikidata": null
     },
     {
@@ -4826,7 +4827,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#91a263",
+      "colour": "#bdbcbd",
       "wikidata": null,
       "territory": 1728,
       "showName": false
@@ -4839,7 +4840,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a26663",
+      "colour": "#aeadae",
       "wikidata": "Q106396892",
       "territory": 1729,
       "showName": false
@@ -4852,7 +4853,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#3d614e",
+      "colour": "#aeadae",
       "wikidata": null
     },
     {
@@ -4874,7 +4875,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#8fa6be",
       "wikidata": null
     },
     {
@@ -4885,7 +4886,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#a27d63",
+      "colour": "#aaa9aa",
       "wikidata": null,
       "territory": 1686,
       "showName": false
@@ -4911,7 +4912,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#89a2bb",
       "wikidata": null
     },
     {
@@ -4933,7 +4934,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#64371d",
       "wikidata": null
     },
     {
@@ -4955,7 +4956,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#819bb6",
       "wikidata": null
     },
     {
@@ -4988,7 +4989,7 @@
       "suzerain": "papal-states",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#81656c",
+      "colour": "#b9b8b9",
       "wikidata": null
     },
     {
@@ -5056,7 +5057,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8a5232",
       "wikidata": null
     },
     {
@@ -5078,7 +5079,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#7b4324",
       "wikidata": null
     },
     {
@@ -5089,7 +5090,7 @@
       "suzerain": "republic-of-venice",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#8aa2bb",
+      "colour": "#8ca4bc",
       "wikidata": null
     },
     {
@@ -5100,7 +5101,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#6c3b1f",
       "wikidata": null
     },
     {
@@ -5168,7 +5169,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#8e5636",
       "wikidata": null
     },
     {
@@ -5267,7 +5268,7 @@
       "suzerain": "kingdom-of-hungary",
       "existsFrom": null,
       "existsTo": null,
-      "colour": "#664a3a",
+      "colour": "#854d2d",
       "wikidata": null
     },
     {
@@ -5326,7 +5327,7 @@
       "existsTo": 1793,
       "wikidata": "Q9377200",
       "territory": 2477,
-      "colour": "#c66871"
+      "colour": "#cf8289"
     },
     {
       "id": "voivodie-de-kalisz",
@@ -5338,7 +5339,7 @@
       "existsTo": 1793,
       "wikidata": "Q13403542",
       "territory": 2478,
-      "colour": "#b64f59"
+      "colour": "#c5666f"
     },
     {
       "id": "voivodie-de-sieradz",
@@ -5350,7 +5351,7 @@
       "existsTo": 1793,
       "wikidata": "Q1023589",
       "territory": 2300,
-      "colour": "#bd5660"
+      "colour": "#b14a54"
     },
     {
       "id": "voivodie-de-leczyca",
@@ -5362,7 +5363,7 @@
       "existsTo": 1793,
       "wikidata": "Q970940",
       "territory": 2304,
-      "colour": "#c66871"
+      "colour": "#cf8289"
     },
     {
       "id": "voivodie-de-brzesc-en-cujavie",
@@ -5374,7 +5375,7 @@
       "existsTo": null,
       "wikidata": "Q973078",
       "territory": 2484,
-      "colour": "#c25e68"
+      "colour": "#ba535d"
     },
     {
       "id": "voivodie-de-inowroclaw",
@@ -5386,7 +5387,7 @@
       "existsTo": 1772,
       "wikidata": "Q2517248",
       "territory": 2483,
-      "colour": "#c66871"
+      "colour": "#cf8289"
     },
     {
       "id": "voivodie-de-plock",
@@ -5422,7 +5423,7 @@
       "existsTo": 1795,
       "wikidata": "Q94449",
       "territory": 2293,
-      "colour": "#c66871"
+      "colour": "#bf5862"
     },
     {
       "id": "voivodie-de-sandomierz",
@@ -5434,7 +5435,7 @@
       "existsTo": 1795,
       "wikidata": "Q2253235",
       "territory": 2298,
-      "colour": "#c25e68"
+      "colour": "#c76d76"
     },
     {
       "id": "voivodie-de-lublin",
@@ -5578,7 +5579,7 @@
       "existsTo": null,
       "wikidata": "Q13031709",
       "territory": 2913,
-      "colour": "#634b3c"
+      "colour": "#584234"
     },
     {
       "id": "terre-de-polotsk",
@@ -5590,7 +5591,7 @@
       "existsTo": null,
       "wikidata": "Q517333",
       "territory": 2918,
-      "colour": "#533e31"
+      "colour": "#584234"
     },
     {
       "id": "terre-de-vitebsk",
@@ -5602,7 +5603,7 @@
       "existsTo": 1508,
       "wikidata": "Q2621010",
       "territory": 2920,
-      "colour": "#634b3c"
+      "colour": "#705442"
     },
     {
       "id": "volhynie",
@@ -5614,7 +5615,7 @@
       "existsTo": 1452,
       "wikidata": "Q680472",
       "territory": 2933,
-      "colour": "#61493a"
+      "colour": "#705442"
     },
     {
       "id": "terre-de-smolensk",
@@ -5626,7 +5627,7 @@
       "existsTo": 1508,
       "wikidata": "Q1483495",
       "territory": 2922,
-      "colour": "#6a5243"
+      "colour": "#604839"
     },
     {
       "id": "terre-de-bryansk",
@@ -5638,7 +5639,7 @@
       "existsTo": null,
       "wikidata": "Q4097563",
       "territory": 2923,
-      "colour": "#533e31"
+      "colour": "#6b503f"
     },
     {
       "id": "principaute-de-karachev",
@@ -5650,7 +5651,7 @@
       "existsTo": null,
       "wikidata": null,
       "territory": 2924,
-      "colour": "#685041"
+      "colour": "#584234"
     },
     {
       "id": "principaute-de-troubtchevsk",
@@ -5662,7 +5663,7 @@
       "existsTo": 1566,
       "wikidata": "Q4464271",
       "territory": 2925,
-      "colour": "#5c4536"
+      "colour": "#634a3b"
     },
     {
       "id": "principaute-de-starodoub",
@@ -5674,7 +5675,7 @@
       "existsTo": 1517,
       "wikidata": "Q16701789",
       "territory": 2926,
-      "colour": "#634b3c"
+      "colour": "#705442"
     },
     {
       "id": "terre-de-gomel",
@@ -5686,7 +5687,7 @@
       "existsTo": null,
       "wikidata": null,
       "territory": 2927,
-      "colour": "#533e31"
+      "colour": "#634a3b"
     },
     {
       "id": "terre-de-tchernigov",
@@ -5698,7 +5699,7 @@
       "existsTo": 1402,
       "wikidata": "Q1322662",
       "territory": 2928,
-      "colour": "#61493a"
+      "colour": "#6b503f"
     },
     {
       "id": "principaute-de-novgorod-severski",
@@ -5710,7 +5711,7 @@
       "existsTo": null,
       "wikidata": null,
       "territory": 2929,
-      "colour": "#6a5243"
+      "colour": "#584234"
     },
     {
       "id": "terre-de-rylsk",
@@ -5722,7 +5723,7 @@
       "existsTo": null,
       "wikidata": "Q4401965",
       "territory": 2930,
-      "colour": "#5f4738"
+      "colour": "#5d4637"
     },
     {
       "id": "terre-de-poutivl",
@@ -5734,7 +5735,379 @@
       "existsTo": null,
       "wikidata": "Q7215681",
       "territory": 2931,
-      "colour": "#533e31"
+      "colour": "#705442"
+    },
+    {
+      "id": "nubie",
+      "name": "Nubie",
+      "rank": "kingdom",
+      "status": null,
+      "suzerain": "mamluk-sultanate",
+      "existsFrom": null,
+      "existsTo": null,
+      "colour": "#b59577",
+      "wikidata": "Q135028",
+      "territory": 3988
+    },
+    {
+      "id": "petchora",
+      "name": "Petchora (Petchera)",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1096,
+      "existsTo": null,
+      "wikidata": "Q4362098",
+      "territory": 2971,
+      "colour": "#689c63"
+    },
+    {
+      "id": "novgorod-republic",
+      "name": "terre de Novgorod",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1136,
+      "existsTo": 1478,
+      "wikidata": "Q151536",
+      "territory": 773,
+      "colour": "#81b07c"
+    },
+    {
+      "id": "nenets",
+      "name": "Nénètses (Samoyèdes)",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1096,
+      "existsTo": null,
+      "wikidata": "Q166176",
+      "territory": 2972,
+      "colour": "#74a86f"
+    },
+    {
+      "id": "perm-de-la-vytchegda",
+      "name": "Perm de la Vytchegda",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1187,
+      "existsTo": 1481,
+      "wikidata": "Q4351573",
+      "territory": 2973,
+      "colour": "#74a86f"
+    },
+    {
+      "id": "grande-perm",
+      "name": "Grande Perm",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1323,
+      "existsTo": 1708,
+      "wikidata": "Q385084",
+      "territory": 2974,
+      "colour": "#6ea269"
+    },
+    {
+      "id": "maris",
+      "name": "Maris",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 950,
+      "existsTo": null,
+      "wikidata": "Q214361",
+      "territory": 2975,
+      "colour": "#84b380"
+    },
+    {
+      "id": "principaute-de-rostov",
+      "name": "principauté de Rostov",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 862,
+      "existsTo": 1474,
+      "wikidata": "Q4398533",
+      "territory": 2968,
+      "colour": "#689c63"
+    },
+    {
+      "id": "terre-de-viatka",
+      "name": "terre de Viatka",
+      "rank": "republic",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1190,
+      "existsTo": null,
+      "wikidata": "Q4130481",
+      "territory": 2976,
+      "colour": "#6ea269"
+    },
+    {
+      "id": "principaute-de-nijni-novgorod",
+      "name": "principauté de Nijni Novgorod-Souzdal",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1341,
+      "existsTo": 1447,
+      "wikidata": "Q4318679",
+      "territory": 2958,
+      "colour": "#7eae79"
+    },
+    {
+      "id": "oudmourtes",
+      "name": "Oudmourtes (Votiaks)",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 921,
+      "existsTo": null,
+      "wikidata": "Q184922",
+      "territory": 2977,
+      "colour": "#7eae79"
+    },
+    {
+      "id": "principaute-de-iaroslavl",
+      "name": "principauté de Iaroslavl",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1218,
+      "existsTo": 1463,
+      "wikidata": "Q1483421",
+      "territory": 2969,
+      "colour": "#74a86f"
+    },
+    {
+      "id": "tver",
+      "name": "Tver",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1247,
+      "existsTo": 1485,
+      "wikidata": "Q163268",
+      "territory": 1158,
+      "colour": "#74a86f"
+    },
+    {
+      "id": "mordves",
+      "name": "Mordves",
+      "rank": "tribe",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 950,
+      "existsTo": null,
+      "wikidata": "Q33543",
+      "territory": 2978,
+      "colour": "#71a56c"
+    },
+    {
+      "id": "principautes-de-la-haute-oka",
+      "name": "principautés de la Haute-Oka",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1350,
+      "existsTo": 1550,
+      "wikidata": "Q1939894",
+      "territory": 2493,
+      "colour": "#81b07c"
+    },
+    {
+      "id": "terre-de-viazma",
+      "name": "principauté de Viazma",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": null,
+      "existsTo": null,
+      "wikidata": "Q4130229",
+      "colour": "#74a86f",
+      "territory": 3989
+    },
+    {
+      "id": "mechtchera",
+      "name": "Mechtchera",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1381,
+      "existsTo": null,
+      "wikidata": "Q65169054",
+      "territory": 2962,
+      "colour": "#81b07c"
+    },
+    {
+      "id": "principaute-de-mourom",
+      "name": "principauté de Mourom",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1127,
+      "existsTo": null,
+      "wikidata": "Q549817",
+      "territory": 2961,
+      "colour": "#689c63"
+    },
+    {
+      "id": "principaute-de-vladimir",
+      "name": "principauté de Vladimir",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1125,
+      "existsTo": null,
+      "wikidata": "Q83546",
+      "territory": 2959,
+      "colour": "#71a56c"
+    },
+    {
+      "id": "principaute-de-serpoukhov",
+      "name": "principauté de Serpoukhov",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1378,
+      "existsTo": null,
+      "wikidata": "Q4417810",
+      "territory": 2966,
+      "colour": "#689c63"
+    },
+    {
+      "id": "principaute-de-mojaisk",
+      "name": "principauté de Mojaïsk",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1277,
+      "existsTo": 1493,
+      "wikidata": "Q4299521",
+      "territory": 2965,
+      "colour": "#81b07c"
+    },
+    {
+      "id": "principaute-de-rjev",
+      "name": "principauté de Rjev",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1315,
+      "existsTo": null,
+      "wikidata": "Q4394249",
+      "territory": 2970,
+      "colour": "#689c63"
+    },
+    {
+      "id": "principaute-de-pereslavl",
+      "name": "principauté de Pereslavl",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1175,
+      "existsTo": null,
+      "wikidata": "Q4351264",
+      "territory": 2963,
+      "colour": "#84b380"
+    },
+    {
+      "id": "principaute-de-beloozero",
+      "name": "principauté de Beloozero",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1238,
+      "existsTo": 1485,
+      "wikidata": "Q1967380",
+      "territory": 2954,
+      "colour": "#7aac75"
+    },
+    {
+      "id": "principaute-d-ouglitch",
+      "name": "principauté d'Ouglitch",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1218,
+      "existsTo": null,
+      "wikidata": "Q4468937",
+      "territory": 2967,
+      "colour": "#6ea269"
+    },
+    {
+      "id": "principaute-de-kostroma",
+      "name": "principauté de Kostroma",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1246,
+      "existsTo": null,
+      "wikidata": "Q4235573",
+      "territory": 2956,
+      "colour": "#84b380"
+    },
+    {
+      "id": "terre-de-vologda",
+      "name": "terre de Vologda",
+      "rank": "lordship",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1147,
+      "existsTo": null,
+      "wikidata": null,
+      "territory": 2955,
+      "colour": "#6ea269"
+    },
+    {
+      "id": "principaute-de-dmitrov",
+      "name": "principauté de Dmitrov",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1280,
+      "existsTo": null,
+      "wikidata": "Q4163043",
+      "territory": 2964,
+      "colour": "#689c63"
+    },
+    {
+      "id": "principaute-de-galitch",
+      "name": "principauté de Galitch",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1247,
+      "existsTo": 1450,
+      "wikidata": "Q4132558",
+      "territory": 2957,
+      "colour": "#74a86f"
+    },
+    {
+      "id": "principaute-de-starodoub-kliazma",
+      "name": "principauté de Starodoub-sur-la-Kliazma",
+      "rank": "principality",
+      "status": null,
+      "suzerain": "grand-principality-of-moscow",
+      "existsFrom": 1217,
+      "existsTo": 1400,
+      "wikidata": "Q4440238",
+      "territory": 2960,
+      "colour": "#689c63"
+    },
+    {
+      "id": "circassiens",
+      "name": "Circassiens",
+      "rank": "tribe",
+      "status": "country",
+      "suzerain": null,
+      "existsFrom": null,
+      "existsTo": null,
+      "wikidata": "Q15763",
+      "territory": 3990,
+      "colour": "#a08a8e"
     }
   ]
 }

@@ -111,5 +111,32 @@ Laissé vide : le Sahara et l'Afrique subsaharienne.
   Ordre livonien souverain en 1500 (branche autonome de l'Ordre, confédération de 1435) ; Naples souverain (« Kingdom of Sicily (Naples) », carte 17), l'hommage au pape fermé en 1499.
 21. The Crimean Khanate and its Neighbours, 1502 — HetmanTheResearcher, Wikimedia Commons, CC BY 4.0 (limites d'après I. I. Loza (dir.), Istorychnyĭ atlas Ukraïny, Mapa, 2015, p. 115)
     https://commons.wikimedia.org/wiki/File:Crimean_Khanate_Map_1502.svg
+    Fichier : 1600/rus/commons-crimean-khanate-map-1502.png — Base : n° 10332
     A servi à : la limite du khanat de Crimée avec la Lituanie, la Moldavie et Riazan ; Otchakiv et Perekop criméens ; Akkerman, Kilia, la côte sud de la Crimée (Caffa, Soudak), Taman et Azov ottomans. Calée sur 6 villes et le trait de côte (5 km). Seules les zones qu'elle contredit ont été redessinées
     La limite de la Crimée et de la Grande Horde suit le Don (la ligne du fleuve de l'atlas) de sa source à son coude ; la Horde, détruite en 1502, existe encore fin 1500. Au sud du coude et au sud de Riazan, les limites d'avant restent : faibles
+    Le 29/12 : la Circassie (les Circassiens, un peuple, n° 3990) prend tout le khanat au sud du Kouban (la ligne du fleuve de l'atlas), comme sur cette carte et sur celle de Koehne ; la presqu'île de Taman, à l'ouest de 37,45° E, passe aux Ottomans. Point faible : la limite est de la Circassie reste celle du khanat d'avant
+22. Eastern Adriatic 1500 — Tezwoo, Wikimedia Commons, CC BY-SA 4.0 (relief d'après Yugoslavia topographic base map)
+    https://commons.wikimedia.org/wiki/File:Eastern_Adriatic_1500.svg
+    Fichier : 1500/balkans-byzance/commons-eastern-adriatic-1500.png — Base : n° 10328
+    A servi à : la côte dalmate de Venise (Zadar, Nin, Šibenik, Trogir, Split, Omiš, Kotor, les îles de Pag à Korčula), de la Croatie (Senj, Obrovac, Knin, Skradin), de Raguse (Ston, Dubrovnik, Mljet, Lastovo) et des Ottomans (Makarska, Herceg Novi). Lue dans les formes du SVG lui-même, calée sur 16 villes (1 km médian). Seule la côte, de l'Istrie exclue à Kotor, a été redessinée
+    Point faible : Skradin croate comme sur la carte, alors que Venise le tient sans doute depuis 1412 ; rien de lu pour 1500
+23. L'Égypte du XIIe au XVIe siècle — G. Duby (dir.), Atlas historique mondial (Larousse), p. 228, carte A, sous droit (lue, jamais calquée) — Base : n° 10327
+    Fichier : 1200/levant/duby-atlas-historique-mondial-p073.png
+    A servi à : la limite sud du sultanat mamelouk, juste au sud d'Assouan (vers 23,8° N), du désert libyque à la mer Rouge, Bérénice égyptienne ; au sud, la Nubie vassale (« régions vassales » de la carte, n° 3988), d'Ibrim à Dongola, Aïdhab et Souakin compris, jusqu'à la mer Rouge
+    Point faible : la carte couvre 1250-1517 ; en 1500, Dongola n'est plus qu'un petit royaume et la Nubie est aux tribus arabes (les Funj fondent Sennar en 1504). Limite tracée à la main d'après la carte
+24. Завершение объединения русских земель во второй половине XV — начале XVI в. — Фоксфорд, Российское историческое общество, tous droits réservés (lue, jamais calquée) — Base : n° 10329
+    Fichier : 1500/rus/compas-russie-principautes-1462-1523.png
+    A servi à : qui tient quoi en 1500 dans l'État russe, d'après les dates de rattachement de la carte : Iaroslavl 1463, Perm 1472, Rostov 1474, Novgorod 1478, Tver 1485, Viatka 1489, Viazma et la Haute-Oka 1494 ; Pskov (1510) et Riazan (1521) encore à part
+25. Рост Московского княжества (1300-1462 гг.) — Iouri Koryakov, Wikimedia Commons, 2008, CC BY-SA 3.0 — Base : n° 10241
+    https://commons.wikimedia.org/wiki/File:Muscovy_1300-1462.png
+    Fichier : 1300/rus/moscovie-1300-1462.png
+    A servi à : contrôler les limites du cœur moscovite de 1462 et de Tver, Iaroslavl, Rostov, Novgorod
+    Les divisions de Moscou sont les terres de la carte de 1400, découpées dans la Moscovie de 1500 (29 divisions : principautés, terres, peuples) ; Moscou garde en propre son centre et la zone occupée chez les Lituaniens. Viazma est l'ancienne part orientale de la terre de Smolensk de 1400, la Haute-Oka reprend Karatchev. Points faibles : les limites sont celles de 1400 ; la frontière de Finlande non délimitée est rendue à Novgorod ; deux îlots de Novgorod restent près de Rostov et de Viatka ; un filet du centre de Moscou descend jusqu'à la Haute-Oka
+26. Ottoman Empire (1481-1683) — André Koehne, d'après W. R. Shepherd, Historical Atlas, Wikimedia Commons, 2008, CC BY-SA 3.0 — Base : n° 10330
+    https://commons.wikimedia.org/wiki/File:Ottoman_empire.svg
+    Fichier : 1500/balkans-byzance/commons-ottoman-empire.png
+    A servi à : contrôler la mer Noire : la Circassie hors du khanat de Crimée, Akkerman et Kilia ottomanes (1484), le Yedisan non ottoman avant 1526. À cette échelle, il ne sépare pas le littoral ottoman de la Crimée du khanat
+27. Karte zur Geschichte der europäischen Türkei — Meyers Konversations-Lexikon, 4. Aufl., Bd. 15 (Leipzig, Bibliographisches Institut, 1885-1892), p. 924a, domaine public — Base : n° 10331
+    https://commons.wikimedia.org/wiki/File:Meyers_b15_s0924a.jpg
+    Fichier : 1400/balkans-byzance/commons-meyers-b15-s0924a.jpg
+    Rangée pour les Balkans ottomans (ses cartes « XIVe siècle à 1453 » et « plus grande extension jusqu'à 1699 ») ; pas encore lue pour 1500
