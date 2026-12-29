@@ -1,9 +1,10 @@
-Carte de l'an 800 — premier jet, 28/12/2026 (CARTO-822). Dessinée pour ce moment : le couronnement de Charlemagne, 25 décembre 800. Tracée à la main d'après des cartes ; les limites suivent les fleuves et les crêtes de l'atlas. Ni GISCO, ni Cliopatria. Licence de l'ensemble : CC BY-SA 4.0.
+Carte de l'an 800 — premier jet, 28/12/2026 (CARTO-822). Dessinée pour ce moment : le couronnement de Charlemagne, 25 décembre 800. Tracée à la main d'après des cartes ; les limites suivent les fleuves et les crêtes de l'atlas. Ni GISCO, ni Cliopatria, sauf les Bulgares de la Volga. Licence de l'ensemble : CC BY-SA 4.0.
 
 TRACÉ D'APRÈS (cartotheque/700, 800 et 900)
 - L'ensemble : « Europe 814 », Hel-hama, domaine public. Contrôle : Shepherd 1911, p. 54-55 (814), domaine public.
 - Empire carolingien et ses divisions, Italie, tributaires de l'est : « Central Europe in Carolingian times », J. G. Droysen, domaine public. Carantanie : « Carantania 800 AD », Bostjan46, CC BY-SA. Les tributaires en couleur pâle : Schrader 1907, carte 19 et p. 69, domaine public.
 - Les 254 comtés de l'empire (28/12 au soir) : « The Carolingian Empire in the year 814 », DaniCBP, publiée sur Reddit, sans licence écrite. Leurs noms : la carte elle-même ; Longnon 1885, texte de l'Atlas historique de la France (chapitre de la Gaule carolingienne) ; Spruner-Menke 1880, cartes 31, 32, 34, 35 et 36, domaine public ; « Les pagi de la Bourgogne Viennoise », Niconaike, Wikimedia Commons. Une limite qui longe un fleuve est posée sur le fleuve de l'atlas (3 300 km).
+- La bande des tributaires (29/12, le dev) : « Frankish Empire 481 to 814 », Sémhur, CC BY-SA 3.0 (« Dependent territories », « Peoples tributary to Charlemagne »), choisie par le dev. Les Lusaciens, les Slaves de Nitra et de Bosnie et les Serbes y entrent ; la Pannonie passe aux Avars.
 - Ibérie : « Péninsule ibérique en 814 », Elryck, CC BY-SA 4.0 ; divisions de l'émirat : « EmiratoCórdobaAdmin » (vers 850), DaniCBP, CC BY 4.0.
 - Îles Britanniques : Shepherd 1926, « The British Isles about 802 », domaine public.
 - Byzance : « Asia Minor ca 780 AD », Cplakidas, CC BY-SA 3.0 ; Shepherd 1911 et 1926 (814).
@@ -12,6 +13,7 @@ TRACÉ D'APRÈS (cartotheque/700, 800 et 900)
 - Maghreb : « Aghlabids 800-909 », Nanoxyde, CC BY-SA 2.5 ; « Idrisids » et « Rustamid territory » (IXe siècle), R. Prazeres, CC BY-SA 4.0.
 - Scandinavie : « Norwegian petty kingdoms ca. 820 », domaine public ; « Northern Europe in 814 », J. M. Sonberg, CC BY-SA 4.0.
 - Slaves, Baltes, Finnois : « East Slavic tribes 8th-9th century », SeikoEn, CC BY-SA 3.0 ; « Slavic peoples 9c », domaine public ; « Plemiona polskie », Poznaniak, CC BY-SA 3.0.
+- Bulgares de la Volga : le contour des cartes de 1100 et 1200 de l'atlas (29/12), Cliopatria, Seshat Global History Databank, CC BY 4.0.
 - Fleuves et côtes : Natural Earth, domaine public.
 CONSULTÉES, jamais calquées : Konstam 2001 (780) ; The History Files (Scandinavie 800) ; M. Cappelli (Italie du Sud) ; Kersting (Slaves entre Elbe et Oder) ; Haldon (Byzance) ; carte russe du khaganat khazar.
 
@@ -22,10 +24,12 @@ FAIBLE, OU EN DÉSACCORD ENTRE LES CARTES
 - La limite Neustrie-Austrasie suit maintenant la carte de DaniCBP (814) ; c'est la seule qui la trace.
 - Les comtés : une seule carte les trace, datée de 814, et son auteur dit que tous n'y sont pas. Ceux dont le nom n'a pas été trouvé ne sont pas dessinés (13 endroits : Lens, Sézanne, Mézières, Mirecourt, Badonviller, Bray-sur-Seine, la Bresse, Neuchâtel, le Faucigny, le Chablais, l'étang de Berre, l'Alb souabe, le nord du Brabant) : leur sol reste à la division.
 - Spruner-Menke met la Toxandrie là où la carte de DaniCBP écrit « Maasgau » : le nom suit Spruner-Menke. Plusieurs Gaue réunis en une seule case portent le nom du principal (Taubergau, Kraichgau, Wormsgau, Moselgau).
+- Neuf chefs-lieux posés sur la limite de leur comté (Bingen, Embrun, Antibes, Saint-Paul-Trois-Châteaux, Sisteron, Vieux-Brisach, Füssen, Obermarchtal, Llívia) : la limite a été reculée de 0 à 4 km autour d'eux (29/12).
 - La vallée du Rhône est décalée de 10 à 15 km sur la carte de DaniCBP : les comtés d'Uzès, Nîmes et Maguelone ont été ramenés sur leur chef-lieu.
 - Barcelone (801) n'a pas de comté ; Ribagorce et Sobrarbe restent à la Marche supérieure ; la Saxe et la Thuringe gardent leurs grandes divisions.
 - Galloway et Cumbrie : Shepherd les donne à Strathclyde, Konstam donne la Cumbrie à la Northumbrie. Ici : Galloway à Strathclyde, Cumbrie à la Northumbrie.
 - Baléares : franques sur « Europe 814 » et Shepherd, byzantines sur « Péninsule ibérique en 814 ». Ici : tributaires des Francs.
+- La bande des tributaires est celle de 814 : la carte date elle-même la soumission des Sorabes et des Bohèmes de 805, donc en avance sur 800. À l'est du Danube, les Avars gardent leur plaine, que cette carte laisse hors de la bande (le dev : ils étaient très étendus). Nitra et la Bosnie n'y sont pas nommées, leur sol y est.
 - Bénévent : tributaire des Francs (Droysen, Schrader), mais en guerre contre eux vers 800.
 - La vallée du Douro : à l'émirat (814) ; la carte de 850 la laisse vide.
 - Chypre, partagée entre Byzance et le califat, est dessinée byzantine.

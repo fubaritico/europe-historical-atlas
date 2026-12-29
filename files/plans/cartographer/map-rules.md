@@ -100,6 +100,13 @@
 - Two neighbours are never mistaken for one another.
 - **One entity, one colour, on every map** (the dev, 2026-12-29, on Venice painted as Byzantium's vassal in 800): the colour of 1400 first, else the most recent map
   redrawn. Venice keeps its own even under Byzantium. **A land that no later map knows keeps its hue, desaturated**. The tool: `workspaces/cartographer-draw/couleurs/alignement-2026-12-29/aligner.py`.
+- **The colours follow the conventions of the historical video games** (the dev, 2026-12-29): the Umayyads of Cordoba are a true green, in resonance with the Almoravids
+  and the Almohads — their hue, a little lighter: `#4b7d40`, the caliphate of 1000 too.
+- **The Burgundian lands are carmine, towards a bordeaux** (the dev, 2026-12-29, the same convention of the video games: « vers un Bordeaux », never a cherry red
+  that England's reds would swallow): hue 338°, lightness 0.34, saturation 0.45, around `#7f304d`; each land keeps its suzerain de jure. First applied to 1500.
+- **A kingdom takes the colour of the one it becomes** (the dev, 2026-12-29): the Asturias of 800 in León's old rose, `#b68989`.
+- **The peoples that pay tribute to an empire are a band of its colour, lighter, and stay tribes** (the dev, 2026-12-29, on Charlemagne's border): rank tribe 2, status
+  « tributary », one ground from afar.
 - **The colours go from century to century** by `couleurs.txt`, in this folder: read it before colouring a map, write it
   after.
 
