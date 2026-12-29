@@ -58,7 +58,8 @@ export function unplacedNote(
  * @param placed - the year's names, every level
  * @param polities - the year's countries as written — named in the page's language (ATLAS-448)
  * @param entered - the year's registry as its author entered it: whether a short name was entered is read there, a
- *   country named from the contribution having its entered short name set aside (`polityName.politiesInLanguage`)
+ *   country named from the contribution having its entered short name set aside when it is in another language than the
+ *   one written (`polityName.politiesInLanguage`)
  * @returns the warnings, in that order; none when nothing is missing
  */
 export function missingNotes(

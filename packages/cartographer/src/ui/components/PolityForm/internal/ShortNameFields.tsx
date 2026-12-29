@@ -43,7 +43,10 @@ export function ShortNameFields(props: PolityFieldsProps) {
       {/* Left empty, it shows greyed what the atlas writes instead — the rule's fallback, never the typed text. */}
       <Input
         label={t('shortName')}
-        placeholder={shortNameOf({ name: props.draft.name })}
+        placeholder={shortNameOf({
+          name: props.draft.name,
+          ...(props.draft.forceShortName ? { forceShortName: true } : {}),
+        })}
         message={t('shortNameHint')}
         {...textField('shortName', props)}
       />

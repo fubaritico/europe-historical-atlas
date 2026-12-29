@@ -276,6 +276,14 @@ Scenario: the short name forced everywhere
   Then the registry of the year holds "forceShortName": true for it
   And the atlas writes "Obotrites" everywhere, even where "Obotrites Tribes Confederation" would fit
 
+Scenario: the short name forced on a country tied to the CMS (CARTO-836, 2026-12-29)
+  Given the 1500 map, read in French, holds « électorat de Cologne », tied to its territory of the CMS
+  And its box « Toujours le nom court sur la carte » is ticked
+  When its short name is left empty
+  Then the atlas writes « Cologne » — with the box, titles such as « électorat », « marche » or « sandjak » come off too
+  When I type « Köln » as its short name
+  Then the atlas writes « Köln »: a short name entered is kept, unless the reader reads the map in another language
+
 Scenario: the box unticked
   Given the box is ticked
   When I untick it and press [OK]

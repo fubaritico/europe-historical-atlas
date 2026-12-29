@@ -689,6 +689,19 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect(store.getState().document.polities[0]?.shortName).toBe('France')
     })
 
+    // CARTO-836: ticked, the box takes more titles off — the form shows what the atlas will write.
+    it('suggests a shorter name once the short name is forced', async () => {
+      const { user } = mountGroup()
+      await user.dblClick(screen.getByText('Reaume de France'))
+      const name = open().getByLabelText('Name')
+      await user.clear(name)
+      await user.type(name, "Sandjak d'Ohrid")
+      const short = open().getByLabelText('Short name')
+      expect(short.getAttribute('placeholder')).toBe("Sandjak d'Ohrid")
+      await user.click(open().getByRole('checkbox', { name: 'Always the short name on the map' }))
+      expect(short.getAttribute('placeholder')).toBe('Ohrid')
+    })
+
     // CARTO-307: cleared, the short name leaves the registry — absent, so the atlas writes the name without its title.
     it('takes a short name off the polity when the field is cleared', async () => {
       const { store, user } = mountGroup()

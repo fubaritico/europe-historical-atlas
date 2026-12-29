@@ -24,6 +24,91 @@ const FRENCH_TITLE =
   /^(?:[Gg]rand-|[Gg]rande-)?(?:[Rr]oyaume|[Pp]rincipauté|[Dd]uché|[Cc]omté|[Vv]icomté|[Mm]arquisat|[Mm]argraviat|[Ll]andgraviat|[Bb]aronnie|[Ss]eigneurie|[Rr]épublique|[Éé]mirat|[Cc]alifat|[Ii]mamat|[Kk]hanat|[Ss]ultanat|[Bb]eylicat|[Dd]espotat|[Aa]rchevêché|[Éé]vêché|[Pp]atriarcat|[Ee]mpire|[Cc]ité|[Tt]erres?)(?: \p{Ll}[\p{L}-]*)*? (?:de la |de l['’]|des |du |d['’]|de )/u
 
 /**
+ * The titles taken off **only where the author asked for the short name** (CARTO-836) — « électorat de Cologne »,
+ * « marche de Lusace », « sandjak d'Ohrid ». Elsewhere they stay: {@link FRENCH_TITLE} leaves them out, « Marche de l'Est
+ * saxonne » being a name, and hundreds of districts written in full would change size on every map. Read on the names of
+ * the maps of 200 to 1500 that no title came off (2026-12-29).
+ */
+const FORCED_TITLES = [
+  ...[
+    'électorat',
+    'marche',
+    'burgraviat',
+    'prince-évêché',
+    'évêché-comté',
+    'archidiocèse',
+    'diocèse',
+    'abbaye',
+  ],
+  ...[
+    'couronne',
+    'domaine',
+    'apanage',
+    'judicat',
+    'chérifat',
+    'beylik',
+    'sandjak',
+    'voïvodie',
+    'voïvodat',
+    'banat',
+  ],
+  ...[
+    'comitat',
+    'province',
+    'pays',
+    'commune',
+    'canton',
+    'cercle',
+    'siège',
+    'thème',
+    'mérindade',
+    'sénéchaussée',
+  ],
+  ...['circonscription', 'ville'],
+  ...[
+    'electorate',
+    'prince-bishopric',
+    'prince-archbishopric',
+    'landgraviate',
+    'burgraviate',
+    'viscounty',
+    'crown',
+  ],
+  ...[
+    'diocese',
+    'archdiocese',
+    'abbey',
+    'province',
+    'voivodeship',
+    'commune',
+    'canton',
+    'theme',
+    'lordship',
+    'march',
+  ],
+]
+
+/** Names that open with a word of {@link FORCED_TITLES} and are no title over a name: never cut. */
+const WHOLE_NAMES = /^(?:pays de Galles|marche de l['’]Est\b)/iu
+
+/**
+ * A title whose words may each open with a capital: « Prince-Bishopric », « prince-évêché ».
+ * @param title - the title, in small letters
+ * @returns its pattern
+ */
+function eitherCase(title: string): string {
+  return title.replace(/(^|-)(\p{Ll})/gu, (_, before: string, letter: string) => {
+    return `${before}[${letter.toUpperCase()}${letter}]`
+  })
+}
+
+/** A name that opens with one of {@link FORCED_TITLES}, its adjectives and its « de » or « of ». */
+const FORCED_TITLE = new RegExp(
+  `^(?:${FORCED_TITLES.map(eitherCase).join('|')})(?: \\p{Ll}[\\p{L}-]*)*? (?:de la |de l['’]|des |du |d['’]|de |of the |of )`,
+  'u'
+)
+
+/**
  * A formal name without its title — and without the dynasty or adjective before the title, which belongs to it. A name
  * with no title before an « of » — a people, « Byzantine Empire » — is short already, and stays whole. What the map
  * writes for a polity whose author entered no short name ({@link shortNameOf}).
@@ -48,11 +133,18 @@ export function fullNameOf(polity: Pick<YearPolity, 'name' | 'forceShortName'>):
 
 /**
  * The short name the map writes for a polity.
- * @param polity - its formal name, and the short name its author entered, if any
- * @returns the short name entered, as is; the formal name without its title where none was
+ * @param polity - its formal name, the short name its author entered, if any, and whether it is forced everywhere
+ * @returns the short name entered, as is; the formal name without its title where none was — more titles coming off when
+ *   the author forced the short name ({@link FORCED_TITLES})
  */
-export function shortNameOf(polity: Pick<YearPolity, 'name' | 'shortName'>): string {
-  return polity.shortName ?? untitledName(polity.name)
+export function shortNameOf(
+  polity: Pick<YearPolity, 'name' | 'shortName' | 'forceShortName'>
+): string {
+  if (polity.shortName !== undefined) return polity.shortName
+  const untitled = untitledName(polity.name)
+  return polity.forceShortName === true && untitled === polity.name && !WHOLE_NAMES.test(untitled)
+    ? untitled.replace(FORCED_TITLE, '')
+    : untitled
 }
 
 /**

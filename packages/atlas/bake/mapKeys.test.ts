@@ -74,8 +74,9 @@ function bakedOutput(paths: YearBakePaths): Record<string, string> {
 // 2026-12-20: a hatch's band depth from its painted stripes only (`READY_YEAR_VERSION` 8), in the fingerprint too.
 // 2026-12-29: the level a tribe is drawn from (`READY_YEAR_VERSION` 9, ATLAS-828), in the fingerprint too;
 // the same day, the level a people gives way at (`READY_YEAR_VERSION` 10).
+// The same day, version 4: the names' texts by the short name's new rule (CARTO-836) — this fixture's are the same.
 const BAKED_AT_VERSION = {
-  version: 3,
+  version: 4,
   output: {
     'years/1100/overlaps.json': 'xedpc4.15bqkjo.104',
     'years/1100/tiles.json': 'qbi0zj.1ohrvp.460',

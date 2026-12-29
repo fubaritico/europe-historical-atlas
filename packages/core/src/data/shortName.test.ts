@@ -85,6 +85,37 @@ describe('shortNameOf', () => {
         'Obotrites'
       )
     })
+
+    // CARTO-836: « électorat de Cologne » was written whole, the box ticked.
+    it.each([
+      ['Électorat de Cologne', 'Cologne'],
+      ['Marche de Lusace', 'Lusace'],
+      ["Sandjak d'Ohrid", 'Ohrid'],
+      ['Ville impériale de Nuremberg', 'Nuremberg'],
+      ['Electorate of Cologne', 'Cologne'],
+      ['Prince-Bishopric of Münster', 'Münster'],
+      ['Prince-évêché de Varmie', 'Varmie'],
+      ['Duché de Bar', 'Bar'],
+    ])('writes %s as %s where the short name is forced', (name, short) => {
+      expect(shortNameOf({ name, forceShortName: true })).toBe(short)
+    })
+
+    it.each(['Pays de Galles', "Marche de l'Est saxonne (Basse-Lusace)", 'Ilkhanat'])(
+      'leaves %s, a name and no title over one, whole though forced',
+      (name) => {
+        expect(shortNameOf({ name, forceShortName: true })).toBe(name)
+      }
+    )
+
+    it('leaves those titles where the short name is not forced', () => {
+      expect(shortNameOf({ name: "Sandjak d'Ohrid" })).toBe("Sandjak d'Ohrid")
+    })
+
+    it('writes the short name entered before any title rule, forced or not', () => {
+      expect(
+        shortNameOf({ name: 'Duché de Bar', shortName: 'Barrois', forceShortName: true })
+      ).toBe('Barrois')
+    })
   })
 
   // L3, L4: N/A — the format refuses an empty short name, so one entered is never blank.
