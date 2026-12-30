@@ -3,11 +3,11 @@
   O=/Volumes/Acer/atlas-historien/outils; $O/py assembler_plan.py <spec.json>
 
 spec.json:
-  {"base": "<plan dir with polities.json + registry.json>", "year": 1400, "out": "<new plan dir>",
+  {"base": "<plan dir with territories.json + registry.json>", "year": 1400, "out": "<new plan dir>",
    "add": [{"contour": "<json from extraire_contour.py>" (or "contours": [..]), "minus": ["<ring json>", ..], "id": "...", "name": "...", "rank": "empire", "colour": "#e0b8ae", "wikidata": "Q12548"}],
    "max_overlap_km2": 50}
 
-The base plan's polities are read back as polygons (anchors are lon/lat), each added state is a polygon from its contour, and the whole is
+The base plan's territories are read back as polygons (anchors are lon/lat), each added state is a polygon from its contour, and the whole is
 written again by exporter_plan.build: anchors shared where neighbours touch, no ring repeating its first anchor. A state that overlaps
 another by more than `max_overlap_km2` stops the run with an error naming the two: no state is cut or moved in silence — that is the border
 join's job (raccord_frontieres.py), decided by the dev.  shapely.
@@ -29,22 +29,22 @@ class StatesOverlap(Exception):
     """Two states of the assembly overlap by more than the allowed area."""
 
 
-def polities_of_plan(plan: dict, registry: dict) -> list:
-    """Read a plan back as polities with polygon geometry in the working plane.
+def territories_of_plan(plan: dict, registry: dict) -> list:
+    """Read a plan back as territories with polygon geometry in the working plane.
 
     Args:
-        plan (dict): content of polities.json (anchors in lon/lat, claims as rings of anchor indices).
+        plan (dict): content of territories.json (anchors in lon/lat, claims as rings of anchor indices).
         registry (dict): content of registry.json.
 
     Returns:
         list: dicts with id, name, rank, colour, suzerain, wikidata (if any) and 'geometry' (a polygon or multipolygon, in km).
     """
-    reg = {p['id']: p for p in registry['polities']}
+    reg = {p['id']: p for p in registry['territories']}
     out = []
     for claim in plan['claims']:
         polys = [PG.polygon([tuple(plan['anchors'][i]) for i in ring]) for ring in claim['rings']]
         geoms = [g for p in polys for g in (p.geoms if p.geom_type == 'MultiPolygon' else [p])]
-        entry = reg[claim['polity']]
+        entry = reg[claim['territory']]
         out.append({'id': entry['id'], 'name': entry['name'], 'rank': entry['rank'], 'colour': entry['colour'], 'suzerain': entry.get('suzerain'),
                     'wikidata': entry.get('wikidata'), 'geometry': geoms[0] if len(geoms) == 1 else MultiPolygon(geoms)})
     return out
@@ -74,20 +74,20 @@ def added_geometry(add: dict):
     return geom
 
 
-def check_no_overlap(polities: list, max_km2: float, new_ids: set = None) -> None:
+def check_no_overlap(territories: list, max_km2: float, new_ids: set = None) -> None:
     """Refuse an assembly where an added state overlaps another by more than an area. The overlaps already inside the base plan
     (an enclave is laid over the state that surrounds it) are the base's business and are not checked.
 
     Args:
-        polities (list): as returned by `polities_of_plan`, plus the added states.
+        territories (list): as returned by `territories_of_plan`, plus the added states.
         max_km2 (float): the largest overlap tolerated, in true km2.
         new_ids (set): the ids of the added states; only pairs with at least one of them are checked. None checks every pair.
 
     Raises:
         StatesOverlap: naming the first pair that overlaps more than that.
     """
-    for i, a in enumerate(polities):
-        for b in polities[i + 1:]:
+    for i, a in enumerate(territories):
+        for b in territories[i + 1:]:
             if new_ids is not None and a['id'] not in new_ids and b['id'] not in new_ids:
                 continue
             if a['suzerain'] == b['id'] or b['suzerain'] == a['id']:
@@ -107,17 +107,17 @@ def main() -> None:
     """
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
     base = spec['base']
-    plan = json.load(open(os.path.join(base, 'polities.json'), encoding='utf-8'))
+    plan = json.load(open(os.path.join(base, 'territories.json'), encoding='utf-8'))
     registry = json.load(open(os.path.join(base, 'registry.json'), encoding='utf-8'))
-    polities = polities_of_plan(plan, registry)
+    territories = territories_of_plan(plan, registry)
     for add in spec['add']:
-        polities.append({'id': add['id'], 'name': add['name'], 'rank': add['rank'], 'colour': add['colour'], 'suzerain': None,
+        territories.append({'id': add['id'], 'name': add['name'], 'rank': add['rank'], 'colour': add['colour'], 'suzerain': None,
                          'wikidata': add.get('wikidata'), 'geometry': added_geometry(add)})
-    check_no_overlap(polities, spec.get('max_overlap_km2', 50.0), {a['id'] for a in spec['add']})
-    new_plan, new_registry = X.build(polities, spec['year'])
+    check_no_overlap(territories, spec.get('max_overlap_km2', 50.0), {a['id'] for a in spec['add']})
+    new_plan, new_registry = X.build(territories, spec['year'])
     os.makedirs(spec['out'], exist_ok=True)
-    X.write(os.path.join(spec['out'], 'polities.json'), os.path.join(spec['out'], 'registry.json'), new_plan, new_registry)
-    print('plan : %d États, %d ancres -> %s' % (len(polities), len(new_plan['anchors']), spec['out']))
+    X.write(os.path.join(spec['out'], 'territories.json'), os.path.join(spec['out'], 'registry.json'), new_plan, new_registry)
+    print('plan : %d États, %d ancres -> %s' % (len(territories), len(new_plan['anchors']), spec['out']))
 
 
 if __name__ == '__main__':

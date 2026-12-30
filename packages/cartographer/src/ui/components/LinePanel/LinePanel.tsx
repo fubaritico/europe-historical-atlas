@@ -17,7 +17,7 @@ import type { CartographerStoreHook } from '../../../state/store'
  * `{Line}` — the style of the selected stretch (`s13`, *give a line a pattern*; the dev, 2026-09-27: *"tu
  * sélectionnes un trait, tu lui donnes un style, comme dans Illustrator"*).
  *
- * The white arrow's marquee selects anchors of the outline it shows — the aimed polity's, or a suzerain's extent —
+ * The white arrow's marquee selects anchors of the outline it shows — the aimed territory's, or a suzerain's extent —
  * and its click an edge of it; the segments between consecutive selected anchors, on whatever ring, or the edge,
  * are the stretch (the dev, 2026-12-07: *"quel qu'il soit"*). A pattern, an ink or a weight (CARTO-665) dresses **this stretch** (a run override) or,
  * when the stretch runs against one neighbour only, **the whole border** with it (a pair override). *Auto* gives it
@@ -55,7 +55,7 @@ export function LinePanel({ store }: { store: CartographerStoreHook }) {
   const selection = readLineSelection(document, aimed?.id ?? null, selected)
   const between = [aimed?.id, selection.neighbour]
     .filter((id): id is string => id !== undefined && id !== null)
-    .map((id) => document.polities.find((polity) => polity.id === id)?.name ?? id)
+    .map((id) => document.territories.find((territory) => territory.id === id)?.name ?? id)
     .join(' – ')
   const effectiveScope = selection.neighbour === null ? 'stretch' : scope
   const pair: [string, string] | null =

@@ -1,4 +1,4 @@
-"""Coastal land no polity claims, right beside a drawn polity and the sea: a coast not followed."""
+"""Coastal land no territory claims, right beside a drawn territory and the sea: a coast not followed."""
 import json, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage

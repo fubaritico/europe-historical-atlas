@@ -1,4 +1,4 @@
-"""Write a drawing plan the Cartographer loads: `polities.json` (anchors shared between neighbours, claims as rings of anchor
+"""Write a drawing plan the Cartographer loads: `territories.json` (anchors shared between neighbours, claims as rings of anchor
 indices) and `registry.json` (who is whose vassal) — the same format as packages/atlas/public/years/<year>/.
 
 A border between two polygons is ONE line: before the anchors are numbered every ring receives the vertices of the other rings that
@@ -61,7 +61,7 @@ def node(rings_by_id: dict) -> dict:
     This is what makes a border ONE line: cutting one polygon with another creates T-junction vertices that the cutter's ring lacks.
 
     Args:
-        rings_by_id (dict): polity id to its list of closed rings, in km.
+        rings_by_id (dict): territory id to its list of closed rings, in km.
 
     Returns:
         dict: the same keys, rings with the shared vertices inserted (tolerance 1e-6 km).
@@ -128,20 +128,20 @@ def to_deg(pt):
     return PG.to_deg(pt[0], pt[1])
 
 
-def build(polities: list, year: int) -> tuple:
-    """Build the Cartographer's two files from a list of polities.
+def build(territories: list, year: int) -> tuple:
+    """Build the Cartographer's two files from a list of territories.
 
     Args:
-        polities (list[dict]): sovereigns first; each has 'id', 'name', 'rank', 'colour', 'suzerain' (an id or None), 'geometry' (km) and optionally 'wikidata', 'territory'.
+        territories (list[dict]): sovereigns first; each has 'id', 'name', 'rank', 'colour', 'suzerain' (an id or None), 'geometry' (km) and optionally 'wikidata', 'cmsId'.
         year (int): the plan's year.
 
     Returns:
-        tuple: (polities.json content, registry.json content), both dicts, anchors shared between neighbours and no ring repeating its first anchor.
+        tuple: (territories.json content, registry.json content), both dicts, anchors shared between neighbours and no ring repeating its first anchor.
     """
-    noded = node({p['id']: rings_of(p['geometry']) for p in polities})
+    noded = node({p['id']: rings_of(p['geometry']) for p in territories})
     anchors, index = [], {}
     claims = []
-    for p in polities:
+    for p in territories:
         rings = []
         for ring in noded[p['id']]:
             ids = []
@@ -155,19 +155,19 @@ def build(polities: list, year: int) -> tuple:
                     ids.append(index[key])
             if len(ids) >= 3:
                 rings.append(ids)
-        claims.append({'polity': p['id'], 'rings': rings})
+        claims.append({'territory': p['id'], 'rings': rings})
     plan = {'version': 1, 'year': year,
             'sources': [{'id': 0, 'name': 'traced on a calibrated plate (draw-from-plate/projeter.py)', 'licence': 'reference'}],
             'anchors': anchors, 'anchorSource': [0] * len(anchors), 'claims': claims, 'deliberateGaps': []}
-    registry = {'version': 1, 'year': year, 'polities': []}
-    for p in polities:
+    registry = {'version': 1, 'year': year, 'territories': []}
+    for p in territories:
         entry = {'id': p['id'], 'name': p['name'], 'rank': p['rank'], 'status': 'country', 'suzerain': p.get('suzerain'),
                  'existsFrom': None, 'existsTo': None, 'colour': p['colour']}
-        for k in ('wikidata', 'territory'):
+        for k in ('wikidata', 'cmsId'):
             if p.get(k) is not None:
                 entry[k] = p[k]
         entry['showName'] = False
-        registry['polities'].append(entry)
+        registry['territories'].append(entry)
     return plan, registry
 
 
@@ -175,9 +175,9 @@ def write(out_dir_plan: str, out_dir_registry: str, plan: dict, registry: dict) 
     """Write the two files.
 
     Args:
-        out_dir_plan (str): path of the FILE polities.json (the name says dir, it is a file path).
+        out_dir_plan (str): path of the FILE territories.json (the name says dir, it is a file path).
         out_dir_registry (str): path of the FILE registry.json.
-        plan (dict): content of polities.json.
+        plan (dict): content of territories.json.
         registry (dict): content of registry.json.
     """
     json.dump(plan, open(out_dir_plan, 'w', encoding='utf-8'), ensure_ascii=False)

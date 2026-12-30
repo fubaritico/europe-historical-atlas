@@ -71,9 +71,9 @@ export interface InlineComputeOptions {
    */
   yieldControl?: () => Promise<void>
   /**
-   * The editorial colour pinned to a polity, if any. Injected so a test can assert the colouring
+   * The editorial colour pinned to a territory, if any. Injected so a test can assert the colouring
    * without depending on which powers the project happens to pin this month.
-   * @param name - the polity's name, or `null`
+   * @param name - the territory's name, or `null`
    * @returns the pinned colour, or `null` to let the automatic palette decide
    */
   pinnedFor?: (name: string | null) => RgbColor | null
@@ -84,7 +84,7 @@ export interface InlineComputeOptions {
  * @param colours - one colour per region, `null` for one left unpainted
  * @param count - how many regions there are
  * @returns the colours, as tints
- * @throws when the two counts differ — a colour would land on the wrong polity, which no caller does
+ * @throws when the two counts differ — a colour would land on the wrong territory, which no caller does
  */
 function givenColours(colours: readonly (RgbColor | null)[], count: number): (RgbColor | null)[] {
   if (colours.length !== count)
@@ -138,9 +138,9 @@ export function borderTraceOptions(
 
 /** A year rasterised, grown, coloured and traced. */
 export interface PoliticalRaster {
-  /** One polity index per cell. */
+  /** One territory index per cell. */
   raster: RegionRaster
-  /** The colour each polity was given, by index — `null` for one left unpainted (CARTO-445). */
+  /** The colour each territory was given, by index — `null` for one left unpainted (CARTO-445). */
   tints: (RgbColor | null)[]
   /** The border lines derived from that very grid. */
   borders: RegionBorders
@@ -155,7 +155,7 @@ export interface PoliticalRaster {
  * @param dem - the elevation grid, which sizes the political raster
  * @param mask - which cells are land, when it is known
  * @param request - the year and how to draw it
- * @param pinnedFor - the editorial colour for a polity, if it has one
+ * @param pinnedFor - the editorial colour for a territory, if it has one
  * @param announce - where each phase reports
  * @returns the grid, its colours and its borders
  */
@@ -182,7 +182,7 @@ export async function rasterisePolitical(
     : claimed
 
   // Colouring reads adjacency off the raster, so it has to run after the claims have grown: two
-  // polities may only become neighbours once they both reach the coast.
+  // territories may only become neighbours once they both reach the coast.
   await announce(0.7, 'colours')
   const named = request.regions.map((region) => ({
     name: request.colorBySuzerain ? (region.subjectTo ?? region.name) : region.name,

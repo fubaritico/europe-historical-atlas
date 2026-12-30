@@ -98,7 +98,7 @@ export interface MapAssetSources {
   landMask: LandMaskSource
   /** The river centrelines. */
   rivers: RiverSource
-  /** The polities of a year. */
+  /** The territories of a year. */
   regions: RegionSource
   /** The contribution's events. */
   content: ContentSource

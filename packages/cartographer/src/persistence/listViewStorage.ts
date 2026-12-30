@@ -1,6 +1,6 @@
 /**
  * What the lists show, kept from one session to the next (CARTO-427, the dev, 2026-11-13: *"when I reload the
- * Cartographer, it remembers the zoom, the position, the filters"*): what is typed in `{Polities}`' and `{Cities}`'
+ * Cartographer, it remembers the zoom, the position, the filters"*): what is typed in `{Territories}`' and `{Cities}`'
  * filters, the cities shown on the map and whether as points. Written to the page's storage at each change, read once at
  * opening, beside the cities' advanced filters (`cityFiltersStorage.ts`).
  *
@@ -16,8 +16,8 @@ export const LIST_VIEW_KEY = 'cartographer:list-view'
 
 /** The lists' state as it is kept — the store's, by shape. */
 export interface StoredListView {
-  /** What is typed in `{Polities}`' filter. */
-  readonly polityQuery: string
+  /** What is typed in `{Territories}`' filter. */
+  readonly territoryQuery: string
   /** What is typed in `{Cities}`' filter. */
   readonly cityQuery: string
   /** The ids of the cities shown on the map. */
@@ -44,11 +44,11 @@ export function readListView(storage: PageStorage): StoredListView | null {
     )
     return null
   }
-  const { polityQuery, cityQuery, shownCities, citiesAsPoints } = (
+  const { territoryQuery, cityQuery, shownCities, citiesAsPoints } = (
     typeof raw === 'object' && raw !== null ? raw : {}
   ) as Record<string, unknown>
   if (
-    typeof polityQuery !== 'string' ||
+    typeof territoryQuery !== 'string' ||
     typeof cityQuery !== 'string' ||
     !Array.isArray(shownCities) ||
     !shownCities.every((id) => typeof id === 'string') ||
@@ -57,7 +57,7 @@ export function readListView(storage: PageStorage): StoredListView | null {
     console.warn('[Cartographer] the lists’ state kept from last time is not one; none is put back')
     return null
   }
-  return { polityQuery, cityQuery, shownCities: shownCities, citiesAsPoints }
+  return { territoryQuery, cityQuery, shownCities: shownCities, citiesAsPoints }
 }
 
 /**

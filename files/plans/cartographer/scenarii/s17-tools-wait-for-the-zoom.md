@@ -17,7 +17,7 @@
 ```gherkin
 Scenario: the overview at opening — the tools wait
   Given I load the Cartographer on the whole continent
-  And I choose the Royaume de France in {Polities} and take the Pen
+  And I choose the Royaume de France in {Territories} and take the Pen
   When the pointer is over the map
   Then the bar reads "Zoom in to draw in Royaume de France"
   And the cursor refuses (not-allowed)
@@ -50,10 +50,10 @@ Scenario: zooming in until the tools wake up
 > height, England and the Alps in view — somewhat closer than the scale France was drawn at that evening.
 
 ```gherkin
-Scenario: from afar, the arrow still chooses a polity by its fill
+Scenario: from afar, the arrow still chooses a territory by its fill
   Given the overview and the white arrow in hand
-  When I click inside a polity's fill
-  Then that polity becomes the target
+  When I click inside a territory's fill
+  Then that territory becomes the target
   But a press on an anchor catches nothing, and a drag moves nothing
   And the result zone reads "too far to edit — zoom in (…)"
 ```

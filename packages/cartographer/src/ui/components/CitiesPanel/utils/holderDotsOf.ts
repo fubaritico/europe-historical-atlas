@@ -12,7 +12,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
  * and to every later ask. **For one state of the map**: the document is edited in place, so a new one is made at each
  * version (`useHolderDots`); kept longer, it would answer from the registry as it was.
  * @param document - the map
- * @param colours - each polity's colour, by id
+ * @param colours - each territory's colour, by id
  * @returns a city's dot
  */
 export function holderDotsOf(

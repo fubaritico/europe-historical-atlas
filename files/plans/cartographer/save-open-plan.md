@@ -27,7 +27,7 @@
 - **No `[Save as…]`** and no year picker: the editor saves and opens **its own year** (1100).
 - **No download fallback** for a browser without the dev server — the built site cannot save (`s15`'s
   online tier is the Netlify Function, later, behind the same port).
-- **No status-bar count of polities and vertices on the title bar** — the count is in the result zone.
+- **No status-bar count of territories and vertices on the title bar** — the count is in the result zone.
 
 ## Rungs
 

@@ -1,5 +1,5 @@
 /**
- * The country names' bench (ATLAS-301, step 2 of `files/plans/atlas/country-names.md`): 1100's polities
+ * The country names' bench (ATLAS-301, step 2 of `files/plans/atlas/country-names.md`): 1100's territories
  * named in their own space by `core/pipeline/namePlacement`, in each candidate face, the ink and its blend
  * tunable — `/names.html` on the atlas's dev server, never built. The dev picks the face and the ink here.
  *
@@ -9,11 +9,11 @@
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
-import { polityColours } from '@europe-historical-atlas/core/data/polityColours'
-import { politiesInLanguage } from '@europe-historical-atlas/core/data/polityName'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 import { rasteriseRegions } from '@europe-historical-atlas/core/data/regionRaster'
 import { fullNameOf, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
+import { territoryColours } from '@europe-historical-atlas/core/data/territoryColours'
+import { territoriesInLanguage } from '@europe-historical-atlas/core/data/territoryName'
 import { openYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import { createAuthoredYearSource } from '@europe-historical-atlas/core/data/yearManifest'
 import { regionBearers } from '@europe-historical-atlas/core/editor/regionBearers'
@@ -31,7 +31,7 @@ import type { Settings } from './nameBenchControls'
 import type { HomageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import type { RegionRaster } from '@europe-historical-atlas/core/data/regionRaster'
 import type { Region } from '@europe-historical-atlas/core/data/regionSource'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type {
   MeasureName,
   NamePlacement,
@@ -102,16 +102,16 @@ const FILL_OPACITY = 0.6
 interface Prepared {
   /** The regions, in the grid's normalized coordinates. */
   readonly regions: readonly Region[]
-  /** Each region's polity id, in the regions' order. */
-  readonly regionPolities: readonly string[]
+  /** Each region's territory id, in the regions' order. */
+  readonly regionTerritories: readonly string[]
   /** Each cell's region. */
   readonly raster: RegionRaster
   /** The year's homage. */
   readonly homage: HomageLevels
-  /** Each polity's colour, by id. */
+  /** Each territory's colour, by id. */
   readonly colours: ReadonlyMap<string, string>
-  /** Each polity's formal name and the short name its author entered, if any, by id. */
-  readonly names: ReadonlyMap<string, Pick<YearPolity, 'name' | 'shortName' | 'forceShortName'>>
+  /** Each territory's formal name and the short name its author entered, if any, by id. */
+  readonly names: ReadonlyMap<string, Pick<YearTerritory, 'name' | 'shortName' | 'forceShortName'>>
   /** The grid's height in cells, for the map's own proportions. */
   readonly height: number
 }
@@ -134,7 +134,7 @@ function gridHeight(bbox: { west: number; east: number; south: number; north: nu
 /**
  * Read the year and prepare what every redraw reads.
  * @returns the prepared year
- * @throws when the year is not authored, or a region carries no polity id
+ * @throws when the year is not authored, or a region carries no territory id
  */
 async function prepare(): Promise<Prepared> {
   const source = createAuthoredYearSource({
@@ -145,18 +145,22 @@ async function prepare(): Promise<Prepared> {
   if (set.authored === undefined) throw new Error(`[atlas] ${String(YEAR)} came back unauthored`)
   const { year, bbox } = set.authored
   const height = gridHeight(bbox)
-  const regionPolities = set.regions.map(({ polityId }) => {
-    if (polityId === undefined) throw new Error('[atlas] an authored region carries no polity id')
-    return polityId
+  const regionTerritories = set.regions.map(({ territoryId }) => {
+    if (territoryId === undefined)
+      throw new Error('[atlas] an authored region carries no territory id')
+    return territoryId
   })
   return {
     regions: set.regions,
-    regionPolities,
+    regionTerritories,
     raster: rasteriseRegions(set.regions, GRID_WIDTH, height),
-    homage: homageLevels(year.registry.polities),
-    colours: polityColours(openYearDocument(year), AUTOMATIC_PALETTE),
+    homage: homageLevels(year.registry.territories),
+    colours: territoryColours(openYearDocument(year), AUTOMATIC_PALETTE),
     names: new Map(
-      politiesInLanguage(year.registry.polities, [], 'en').map((polity) => [polity.id, polity])
+      territoriesInLanguage(year.registry.territories, [], 'en').map((territory) => [
+        territory.id,
+        territory,
+      ])
     ),
     height,
   }
@@ -206,7 +210,7 @@ function paintFills(context: CanvasRenderingContext2D, prepared: Prepared, level
   context.globalCompositeOperation = 'source-over'
   context.globalAlpha = FILL_OPACITY
   prepared.regions.forEach((region, index) => {
-    const id = required(prepared.regionPolities[index], `polity for region ${String(index)}`)
+    const id = required(prepared.regionTerritories[index], `territory for region ${String(index)}`)
     const bearer = prepared.homage.ancestorAt(id, level)
     context.fillStyle = required(prepared.colours.get(bearer), `colour for ${bearer}`)
     context.beginPath()
@@ -278,14 +282,14 @@ function place(context: CanvasRenderingContext2D, prepared: Prepared, settings: 
   const family = required(FACES[settings.face], `face ${String(settings.face)}`).family
   const { owners, ids } = ownerGrid(
     prepared.raster.cells,
-    regionBearers(prepared.regionPolities, prepared.homage, settings.level)
+    regionBearers(prepared.regionTerritories, prepared.homage, settings.level)
   )
   const requests = ids.map((id, owner) => {
-    const polity = required(prepared.names.get(id), `name for ${id}`)
-    const full = fullNameOf(polity)
+    const territory = required(prepared.names.get(id), `name for ${id}`)
+    const full = fullNameOf(territory)
     const cased = (text: string): string =>
       settings.capitals ? text.toLocaleUpperCase('fr') : text
-    const short = shortNameOf(polity)
+    const short = shortNameOf(territory)
     return full === null || short === full
       ? { owner, text: cased(short) }
       : { owner, text: cased(full), shorter: cased(short) }

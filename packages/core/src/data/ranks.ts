@@ -1,5 +1,5 @@
 /**
- * The ranks a polity can have — **one list, read by the Cartographer's form and by the CMS's register of territories**
+ * The ranks a territory can have — **one list, read by the Cartographer's form and by the CMS's register of territories**
  * (the dev, 2026-11-20, CARTO-487: *"in the CMS, in the Cartographer"* — the form lacked the caliphate and the
  * lordship, the register the peoples and the republic). In the order of their importance, the greatest first, as the
  * dev scored them the same day (CORE-489); the one not scored yet, the despotate, stands with the ranks it is nearest.
@@ -18,7 +18,7 @@ import {
 } from './tribes'
 
 /** The ranks offered, as stored in a year's file and in the CMS, the greatest first. */
-export const POLITY_RANKS = [
+export const TERRITORY_RANKS = [
   'empire',
   'caliphate',
   'kingdom',
@@ -50,15 +50,15 @@ export const POLITY_RANKS = [
   DISTANT_RANK,
 ] as const
 
-/** One of {@link POLITY_RANKS}. */
-export type PolityRank = (typeof POLITY_RANKS)[number]
+/** One of {@link TERRITORY_RANKS}. */
+export type TerritoryRank = (typeof TERRITORY_RANKS)[number]
 
 /**
  * Each rank's **score of importance**, given by the dev (2026-11-20, CORE-489): what the hierarchical ladder is checked
  * against — a vassal never outranks its suzerain. `null` for a rank he has not scored yet: the despotate, which does
  * not appear before 1204 (Epirus) — to decide before the map of 1300.
  */
-export const RANK_SCORES: Readonly<Record<PolityRank, number | null>> = {
+export const RANK_SCORES: Readonly<Record<TerritoryRank, number | null>> = {
   empire: 6,
   caliphate: 6,
   kingdom: 5,
@@ -95,7 +95,7 @@ export const RANK_SCORES: Readonly<Record<PolityRank, number | null>> = {
  */
 export function rankScore(rank: string | null): number | null {
   if (rank === null || !Object.hasOwn(RANK_SCORES, rank)) return null
-  return RANK_SCORES[rank as PolityRank]
+  return RANK_SCORES[rank as TerritoryRank]
 }
 
 /**

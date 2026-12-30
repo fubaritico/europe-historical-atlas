@@ -12,8 +12,8 @@ import { resolve } from 'node:path'
 import { authoredYearRegions } from '@europe-historical-atlas/core/data/yearManifest'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
 } from '@europe-historical-atlas/core/data/yearSource'
 
 import type { GeoBounds } from '@europe-historical-atlas/core/geo/mercator'
@@ -51,9 +51,9 @@ export function readYearOnDisk(
         readJson(resolve(disk, 'registry.json')),
         `${folder}/registry.json`
       ),
-      polities: parseYearPolities(
-        readJson(resolve(disk, 'polities.json')),
-        `${folder}/polities.json`
+      territories: parseYearTerritories(
+        readJson(resolve(disk, 'territories.json')),
+        `${folder}/territories.json`
       ),
       borders: parseYearBorders(readJson(resolve(disk, 'borders.json')), `${folder}/borders.json`),
     },

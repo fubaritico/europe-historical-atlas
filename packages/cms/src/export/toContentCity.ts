@@ -64,9 +64,9 @@ export interface DocTestimony {
   confession?: DocConfession | DocId | null
   /** Where in the source. */
   where?: string | null
-  /** The polity's name, for a line about the holder. */
+  /** The territory's name, for a line about the holder. */
   holderName?: string | null
-  /** The polity's Wikidata id, for a line about the holder. */
+  /** The territory's Wikidata id, for a line about the holder. */
   holderQid?: string | null
   /** Whether the holder is inferred from the city's district, for a line about the holder (CMS-507). */
   byDistrict?: boolean | null
@@ -92,9 +92,9 @@ export interface DocCitySheet {
   testimonies?: DocTestimony[] | null
   /** Its religious communities (CMS-433). */
   communities?: DocCommunity[] | null
-  /** The polity that held it, by its name. */
+  /** The territory that held it, by its name. */
   holderName?: string | null
-  /** That polity's Wikidata id. */
+  /** That territory's Wikidata id. */
   holderQid?: string | null
   /** The territory it is under the authority of, bare or resolved (CMS-775) — where its chain starts. */
   underAuthorityOf?: { id: DocId } | DocId | null
@@ -211,7 +211,7 @@ function toTestimony(
 
 /**
  * A holder as the atlas reads it, from what the schema read.
- * @param name - the polity's name
+ * @param name - the territory's name
  * @param qid - its Wikidata id, when it has one
  * @returns the holder
  */

@@ -13,7 +13,7 @@ import { renderInEnglish } from '../../testing/renderInEnglish'
 
 import { SheetPasteDialog } from './SheetPasteDialog'
 
-// s22-copy-paste.md, « # 3 — a sheet onto an existing polity » — the dev, 2026-11-05.
+// s22-copy-paste.md, « # 3 — a sheet onto an existing territory » — the dev, 2026-11-05.
 
 /**
  * The open dialogue's contents.
@@ -38,7 +38,7 @@ function mounted(changes: Record<string, unknown> = { rank: 'kingdom', existsFro
   const sheet = copySheet(sharedBorderDocument(), 'hre', '1100-backup')
   if (sheet === null) throw new Error('fixture: no sheet')
   const clipboard = createHeldClipboard(
-    { ...sheet, polity: { ...sheet.polity, ...changes } },
+    { ...sheet, territory: { ...sheet.territory, ...changes } },
     () => true
   )
   const said: string[] = []
@@ -82,7 +82,7 @@ describe('SheetPasteDialog', () => {
       await user.click(open().getByRole('checkbox', { name: 'Exists from' }))
       await user.click(open().getByRole('button', { name: 'Paste' }))
 
-      const hre = store.getState().document.polities.find((polity) => polity.id === 'hre')
+      const hre = store.getState().document.territories.find((territory) => territory.id === 'hre')
       expect([hre?.rank, hre?.existsFrom]).toEqual(['kingdom', 962])
       expect(said).toEqual(['Sheet pasted onto Sacrum Imperium: one field taken'])
       expect(store.getState().undoLabel).toBe('Paste the sheet onto Sacrum Imperium')

@@ -118,7 +118,7 @@ describe('createHatchLayer', () => {
       layer.dispose()
     })
 
-    // CORE-486: a polity with no fill leaves its stripe empty — the shader reads which stripes are painted.
+    // CORE-486: a territory with no fill leaves its stripe empty — the shader reads which stripes are painted.
     it('carries which stripes are painted, normalised, as the shader names it', () => {
       const layer = createHatchLayer(options())
       const presence = layer.object.geometry.attributes.presence
@@ -156,7 +156,7 @@ describe('createHatchLayer', () => {
     })
   })
 
-  describe('a contested polity’s band', () => {
+  describe('a contested territory’s band', () => {
     it('carries the band’s depth and distances as the shader names them, and reveals it with the zoom', () => {
       const layer = createHatchLayer(options())
       layer.setDetail(1.5)

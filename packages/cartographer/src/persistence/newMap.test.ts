@@ -19,7 +19,7 @@ function world(
       save: (document, map) => {
         calls.push(`write ${map} of ${String(document.year)}`)
         return over.save === undefined
-          ? Promise.resolve({ map, polities: 0, vertices: 0 })
+          ? Promise.resolve({ map, territories: 0, vertices: 0 })
           : over.save()
       },
     },

@@ -64,7 +64,7 @@
    * @param {string} config.zoom        the zoom as written in the document tab, e.g. `48 %`
    * @param {boolean} [config.modified] unsaved changes exist
    * @param {string} [config.tool]      key of the pressed tool; defaults to `navigate`
-   * @param {string|null} [config.swatch] the active polity's colour, or `null` for none
+   * @param {string|null} [config.swatch] the active territory's colour, or `null` for none
    * @param {string|null} [config.undo] what undo would revert, or `null`
    * @param {string|null} [config.redo] what redo would replay, or `null`
    * @param {string} config.coords      the pointer's position, already formatted
@@ -129,8 +129,8 @@
           <hr>
           <span class="swatch-active" role="img" data-empty="${empty}"
                 style="${empty ? '' : `background:${escape(config.swatch)}`}"
-                aria-label="${empty ? 'Active polity — none selected' : `Active polity — ${escape(config.swatch)}`}"
-                title="${empty ? 'Active polity — none selected' : 'Active polity'}"></span>
+                aria-label="${empty ? 'Active territory — none selected' : `Active territory — ${escape(config.swatch)}`}"
+                title="${empty ? 'Active territory — none selected' : 'Active territory'}"></span>
         </div>`
     }
 

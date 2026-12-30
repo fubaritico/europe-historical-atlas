@@ -13,7 +13,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 export interface EditedLine {
   /** The stretch's segments; empty for a pair. */
   segments: readonly Segment[]
-  /** The pair's two polities; `null` for a stretch. */
+  /** The pair's two territories; `null` for a stretch. */
   pair: readonly [string, string] | null
   /** Whom it separates, named — the history's name for each gesture. */
   between: string
@@ -47,7 +47,7 @@ const alike = <T>(values: readonly T[]): T | null => {
 /**
  * The dressing a pair's override holds, each field `null` where it sets none.
  * @param doc - the document
- * @param pair - the two polities
+ * @param pair - the two territories
  * @returns the pattern, the ink, the weight and the opacity
  */
 function pairDressing(doc: YearDocument, pair: readonly [string, string]): LineDressing {

@@ -1,4 +1,8 @@
-import type { SyncField, SyncPicks, SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type {
+  SyncField,
+  SyncPicks,
+  SyncSide,
+} from '@europe-historical-atlas/core/data/territorySync'
 
 /**
  * Tick or untick a side of a field. **The dialogue's one rule** (the dev, 2026-12-23): a side ticked greys the other,

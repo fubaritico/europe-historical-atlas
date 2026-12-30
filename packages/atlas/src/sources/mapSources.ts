@@ -56,10 +56,10 @@ export interface MapSources {
    * nothing — the shore ramp takes ~180 ms on the full DEM, and startup asks twice.
    */
   reliefInputs: ReliefInputs | null
-  /** The polities of the year on screen, or `null` before one has been chosen. */
+  /** The territories of the year on screen, or `null` before one has been chosen. */
   regionSet: RegionSet | null
   /**
-   * Each polity's tint, in `regionSet` order, as the compute settled them — `null` for a tribe, which has
+   * Each territory's tint, in `regionSet` order, as the compute settled them — `null` for a tribe, which has
    * no fill (`core/editor/tribes`); `null` as a whole before a year.
    */
   regionTints: (RgbColor | null)[] | null
@@ -72,7 +72,7 @@ export interface MapSources {
   /** The deepest level of homage of the year on screen — `0` for a payload year, or before one. */
   homageDepth: number
   /**
-   * Each polity's band depth, in `regionSet` order (ATLAS-398, `core/data/vassalBand`): its depth of homage when it
+   * Each territory's band depth, in `regionSet` order (ATLAS-398, `core/data/vassalBand`): its depth of homage when it
    * wears the vassals' band, `0` otherwise; `null` for a payload year, which the fills never draw, or before a year.
    */
   bandDepths: number[] | null
@@ -127,7 +127,7 @@ export interface MapSources {
    */
   tribes: TribeArea[]
   /**
-   * The pieces of ground two polities or more cover, in their colours, to hatch (ATLAS-399) — empty for a year with no
+   * The pieces of ground two territories or more cover, in their colours, to hatch (ATLAS-399) — empty for a year with no
    * overlap, and for a year read from the per-century payloads.
    */
   hatches: OverlapHatch[]
@@ -178,8 +178,8 @@ export interface NameSheet {
 
 /** One tribe's ground as the tribe layer draws it. */
 export interface TribeArea {
-  /** The tribe's id — so its spill is cut over every polity's ground but its own. */
-  polity: string
+  /** The tribe's id — so its spill is cut over every territory's ground but its own. */
+  territory: string
   /** The `#rrggbb` the tribe would have been filled in. */
   colour: string
   /** Its rings, outer and holes alike, in grid coordinates — projected against the year's own frame. */

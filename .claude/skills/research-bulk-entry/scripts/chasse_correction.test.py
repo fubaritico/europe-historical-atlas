@@ -23,7 +23,7 @@ _spec.loader.exec_module(T)
 import chasse  # noqa: E402
 import juge_sens  # noqa: E402
 
-AVIGNON = {"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}
+AVIGNON = {"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}
 FRAME = {"Q13590051": "royaume des Burgondes", "Q126936": "royaume wisigoth"}
 
 
@@ -215,7 +215,7 @@ def territory_archive(tmp, territories, places=None):
 
 
 PAZIN = {"territory": "comté de Pazin", "titleId": 2771, "qid": None, "holder": "les Habsbourg",
-         "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}
+         "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}
 
 
 class Territories(unittest.TestCase):
@@ -262,7 +262,7 @@ class Territories(unittest.TestCase):
         hunt = self.hunt()
         self.resolve(hunt, {"au_dessus": "ducs d'Autriche", "sommet": "Q13590051"})
         [t] = hunt.build_report()["territories"]
-        self.assertEqual([t["territory"], t["titleId"], t["topPolityQid"], t["date"], t["expectedMacroQid"]],
+        self.assertEqual([t["territory"], t["titleId"], t["topTerritoryQid"], t["date"], t["expectedMacroQid"]],
                          ["comté de Pazin", 2771, "Q13590051", "1400", "Q13590051"])
         self.assertEqual([(l["lord"], l["holdsOf"], l["status"]) for l in t["chain"]],
                          [("comté de Pazin", "ducs d'Autriche", "vassal"), ("ducs d'Autriche", None, "sovereign")])

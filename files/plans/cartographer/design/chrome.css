@@ -22,7 +22,7 @@
   --ink: #e8e3d8; /* primary text                                       */
   --ink-dim: #a49a8c; /* secondary text — 5.25:1 on --panel                 */
   --ink-off: #7d7468; /* disabled only; 3.16:1, which 1.4.3 exempts         */
-  --accent: #5b93d6; /* selection blue — RESERVED, never served to a polity */
+  --accent: #5b93d6; /* selection blue — RESERVED, never served to a territory */
   --warn: #c86a52; /* refusal, and the "none" slash on the swatch        */
   --block: #6b2a1c; /* a blocking condition, e.g. a GPL-3.0 provenance    */
   --block-ink: #fbf4ee; /* 9.75:1 on --block                                  */
@@ -416,7 +416,7 @@ body.resizing {
 .row:hover {
   background: var(--hover);
 }
-.row.polity {
+.row.territory {
   grid-template-columns: 12px minmax(0, 1fr) auto;
   gap: 8px;
 }

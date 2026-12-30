@@ -1,6 +1,6 @@
 ---
 name: cartographer-clean-map
-description: Clean a year's map file in one command — one partition of every polity (no gap, no overlap, every border one line of shared points), land no polity holds given to the holders of the sheets inside it, every polity compared with before, written only when the shapes pass. Use after drawing or merging a region, before the chain makes the atlas's map, and whenever the dev shows white dots between neighbours, borders that do not share their points, a grey strip, an unclaimed zone or « une passe sur toute la carte » — « nettoie la carte », « frontières sales », « points blancs », « pas soudées », « zone non revendiquée ».
+description: Clean a year's map file in one command — one partition of every territory (no gap, no overlap, every border one line of shared points), land no territory holds given to the holders of the sheets inside it, every territory compared with before, written only when the shapes pass. Use after drawing or merging a region, before the chain makes the atlas's map, and whenever the dev shows white dots between neighbours, borders that do not share their points, a grey strip, an unclaimed zone or « une passe sur toute la carte » — « nettoie la carte », « frontières sales », « points blancs », « pas soudées », « zone non revendiquée ».
 metadata:
   author: europe-map
   version: "1.0"
@@ -23,18 +23,18 @@ map is made from it afterwards by the chain, never cleaned by hand.
 
 ## The rules of a year's map — the dev's, always (2026-12-06 and 07)
 
-- **A new year's map starts from zero**: a blank map and a blank registry, its polities drawn from the base's sheets —
+- **A new year's map starts from zero**: a blank map and a blank registry, its territories drawn from the base's sheets —
   **never Cliopatria**: not its outlines, not its registry, not its suzerains, **not even its metadata** (names, Wikidata
-  ids, polity lists; the dev, 2026-12-07: « là où il y a du Cliopatria, tout est faux »). **Every European nation: nothing
+  ids, territoire lists; the dev, 2026-12-07: « là où il y a du Cliopatria, tout est faux »). **Every European nation: nothing
   of Cliopatria, ever.** The nations of Asia and Africa may be taken from it as they are (« je m'en branle »), at the very
   end, to fill the land no research covers. The Rus' and the Horde: to settle with him.
 - **The CMS is the one truth of the facts** — holders, names, the hierarchy — written into the map whole, at every pass
   (`sync_with_cms.py --write`); no filter of mine between the base and the map.
 - **The Cartographer's map is the one truth of the lines** (`years/<year>`, his retouches in it): once it exists, nothing
   writes its outlines again (`atlas_from_detail.sh` refuses); the base reaches it through the registry only.
-- **Every polity of the map has a rank** — all of them, no exception: from its territory's kind in the base; with no
+- **Every territory of the map has a rank** — all of them, no exception: from its territory's kind in the base; with no
   territory, deduced from its name or its nature (« royaume » a kingdom, « Horde » a khanate…), even with no source. A map
-  with a polity without a rank is not finished (`ranks.py <year>` lists and fills them).
+  with a territory without a rank is not finished (`ranks.py <year>` lists and fills them).
 - **Every vassal sits under its suzerain**: a crown of several realms (the crown of Aragon: Aragon, Valencia, Majorca,
   Barcelona) is one hierarchy, its realms and their vassals under its head, never sovereigns side by side.
 - **The colours are carried from one century to the next** for every country that exists in both (`colours.py <year>
@@ -50,8 +50,8 @@ zsh /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/at
 /Volumes/Acer/atlas-historien/outils/py .claude/skills/cartographer-clean-map/scripts/sync_with_cms.py <year> [--write]   # without --write: the plan only
 ```
 
-~4 minutes for the whole map of 1200 (330 polities, 270 000 points). It refuses to write when a shape fails, when a
-polity outside the set changed, or when the registry changed during the run. The detail before is kept in the run's
+~4 minutes for the whole map of 1200 (330 territories, 270 000 points). It refuses to write when a shape fails, when a
+territory outside the set changed, or when the registry changed during the run. The detail before is kept in the run's
 folder (`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/<year>/nettoyage-<date>/avant/`). **Tell the coder before the chain**
 (it rewrites `years/<year>`), and tell the dev to reload his Cartographer **without saving** — his open page holds the
 old outlines and would write them back.
@@ -60,29 +60,29 @@ old outlines and would write them back.
 
 | step | the rule | why |
 | --- | --- | --- |
-| land held by no polity (`terres_libres.py`) | a piece with sheets of the year inside goes to their holder (one holder: the whole piece; several: each part to its nearest sheet), with 10 km of its sea; **only pieces under 50 000 km², only the land within 150 km of a sheet** | Scania was open to the sea, so no face of the partition held it. Without the limits, one run gave Siberia to Rostov-Suzdal and the north Caucasus to Georgia on one sheet: the zones of blur stay empty and are listed |
-| a gap between polities (`partition.py`) | to the holder its sheets name; a polity of the registry with **no outline anywhere** named by a sheet inside takes it (Masovia); a tie goes to the longest edge; **a gap over 1 000 km² is shared** between its neighbours, each part to the nearest of their edges or sheets; a gap with no sheet under 1 000 km² goes to the neighbour with the longest edge; **a gap over 25 km² that is mostly sea stays empty** | given whole by two sheets, eastern Bosnia went to Doclea; shared, it went to six neighbours. The sea guard: the bands of sea close the Mediterranean and the Baltic |
+| land held by no territory (`terres_libres.py`) | a piece with sheets of the year inside goes to their holder (one holder: the whole piece; several: each part to its nearest sheet), with 10 km of its sea; **only pieces under 50 000 km², only the land within 150 km of a sheet** | Scania was open to the sea, so no face of the partition held it. Without the limits, one run gave Siberia to Rostov-Suzdal and the north Caucasus to Georgia on one sheet: the zones of blur stay empty and are listed |
+| a gap between territories (`partition.py`) | to the holder its sheets name; a territory of the registry with **no outline anywhere** named by a sheet inside takes it (Masovia); a tie goes to the longest edge; **a gap over 1 000 km² is shared** between its neighbours, each part to the nearest of their edges or sheets; a gap with no sheet under 1 000 km² goes to the neighbour with the longest edge; **a gap over 25 km² that is mostly sea stays empty** | given whole by two sheets, eastern Bosnia went to Doclea; shared, it went to six neighbours. The sea guard: the bands of sea close the Mediterranean and the Baltic |
 | an overlap | to the holder its sheets name, else **shared** when over 100 km², else the longest edge | given whole by edge length, Spoleto lost 695 km² to Tuscany on no reading |
-| the border's points | all outlines noded together, each polity written back from its faces: two neighbours have the very same points | the white dots of the atlas are the slivers between two lines a few metres apart |
+| the border's points | all outlines noded together, each territory written back from its faces: two neighbours have the very same points | the white dots of the atlas are the slivers between two lines a few metres apart |
 
 **Every gap or overlap given without a sheet is a deduction, not a reading** (memory `no-source-deduce-the-holder`):
 the run lists those over 25 km² — say them to the dev with the deductions likely wrong (Lebus to Brandenburg, 1200),
 and put them in the research list of `next-historian.md`.
 
-## Before cleaning: declare the polities the base has and the map lacks
+## Before cleaning: declare the territories the base has and the map lacks
 
-A region the base fills with sheets but the registry has no polity for (Masovia, 20 sheets, 2026-11-29) is a gap the
+A region the base fills with sheets but the registry has no territory for (Masovia, 20 sheets, 2026-11-29) is a gap the
 partition would give to a neighbour. Declare it first, from the base:
-`$P /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A polity of the
-registry not linked to its CMS territory (`territory` missing, Bosnia) does not receive its sheets' votes: link it.
+`$P /Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/declare_untied.py <map> <w,s,e,n> --write`. A territory of the
+registry not linked to its CMS record (`cmsId` missing, Bosnia) does not receive its sheets' votes: link it.
 
 ## Before cleaning: a coast laid by script bites the sea
 
-**The coasts are never followed** (the dev, 2026-11-28, and again 2026-12-02, after a day of polities laid by script —
+**The coasts are never followed** (the dev, 2026-11-28, and again 2026-12-02, after a day of territories laid by script —
 Natural Earth's provinces, Cliopatria's outlines — that stopped at the shore: _« on mord sur la mer … je ne comprends pas
-comment ça a été oublié »_). The rule lived only in the hand-drawing skills, so every script that lays a polity skipped
-it. **Any polity laid by a script from a reference, from provinces or from a box takes its sea before the partition**:
-`$P .claude/skills/cartographer-clean-map/scripts/sea_bite.py <map> <w,s,e,n> <polity id,…> [--sea-km 40]` — each stretch of sea up
+comment ça a été oublié »_). The rule lived only in the hand-drawing skills, so every script that lays a territory skipped
+it. **Any territory laid by a script from a reference, from provinces or from a box takes its sea before the partition**:
+`$P .claude/skills/cartographer-clean-map/scripts/sea_bite.py <map> <w,s,e,n> <territory id,…> [--sea-km 40]` — each stretch of sea up
 to 40 km to the nearest coast (Voronoi), the sea measured against Natural Earth's land, so a desert left empty is never
 taken for sea. Then `clean_map.sh`.
 
@@ -92,7 +92,7 @@ taken for sea. Then `clean_map.sh`.
 des tracés parasites … ta fonction de nettoyage, elle repérait pas ces trucs-là ? »_). After any move made by script —
 provinces, a reference, a box, cities — count them, on the detail and on the atlas's map:
 `$P .claude/skills/cartographer-clean-map/scripts/debris.py <map>` lists slivers (thin detached parts), coastal shards, enclaves and
-islands. **Slivers and shards are never left**: `--fix <out> [--fix-km2 50]` gives each to the polity around it (or the
+islands. **Slivers and shards are never left**: `--fix <out> [--fix-km2 50]` gives each to the territory around it (or the
 sea), on a copy, then `clean_map.sh`. Enclaves are fixed only inside a box where none is wanted
 (`--fix-enclaves-in w,s,e,n`), never the lords' enclaves of the Empire, and `--keep` the real ones (castles of the
 Nizaris, of the military orders). Measured 2026-12-03: 42 slivers and 62 shards on the atlas's map before, 6 and 9 after.
@@ -105,17 +105,17 @@ by `debris.py`, since a cut leaves its own slivers. **A city whose holder's grou
 sheet cell, snapped to today's districts (`outils/geodata/geoboundaries/`) so no straight band is left; `--enclave`
 makes the city's own district an enclave when the way is barred. A sheet with no holder on the map blocks nothing:
 check the neighbours' cities after it (`cities:alerts` — Ani went to Kars's lord and came back by `city_cells.py`).
-**Ground from a reading** (2026-12-03, the Middle East of 1200): `give_ground.py <map> <polity> --units
-<geojson>:<name>|… [--replace]` gives today's districts read for a polity (the Shirvan between the Gök Çay and the
+**Ground from a reading** (2026-12-03, the Middle East of 1200): `give_ground.py <map> <territory> --units
+<geojson>:<name>|… [--replace]` gives today's districts read for a territory (the Shirvan between the Gök Çay and the
 Caspian; Antioch kept to its districts, the rest left to `partition.py` and the sheets), and `--free <lon,lat>;… --km R`
 gives the land nobody holds within R km of the cities read (Cyrenaica to the Banu Sulaym, 80 km: the coast and the
-Jebel, not the desert). A new polity is declared in **both** registries first. Then `sea_bite.py`, `partition.py`.
+Jebel, not the desert). A new territory is declared in **both** registries first. Then `sea_bite.py`, `partition.py`.
 **`debris.py --fix-in w,s,e,n`** bounds the fixes to a box: without it, a fix over Veneto touched Norway.
 
 ## The other scripts, by need
 
 - `mesure.py <map> <box>` — the defects alone (gaps, overlaps, border points not shared).
-- `compare.py <before> <after> <box>` — who lost or gained ground; any polity outside the set that changed.
+- `compare.py <before> <after> <box>` — who lost or gained ground; any territory outside the set that changed.
 - `ici.py <map> lon,lat …` — who holds a point, and the sheets around it (to answer a screenshot of the dev's).
 - `voir.py <map> <out.png> <box> [scale]` — the outlines of a box as an image, to look at before writing.
 - **What `--write` rests on**: the « sous l'autorité de » element in force at the year, by the one rule of the base's
@@ -131,7 +131,7 @@ Jebel, not the desert). A new polity is declared in **both** registries first. T
   (`atlas_from_detail.sh`) before every write of a map; run it alone after any entry that touches a chain.
 - `resea.py <map> [--sea-km 40] [--write]` — the sea of the British Isles redone as smooth bands (the comb teeth of
   2026-11-29); its frame is the British Isles' — copy and change it for another coast.
-- `check_shapes.py <map>` — each polity's shape built the way the atlas builds it.
+- `check_shapes.py <map>` — each territory's shape built the way the atlas builds it.
 
 All run with `$P=/Volumes/Acer/atlas-historien/outils/py` (shapely 2.0, pillow, on the archive disk); the geodata
 (Natural Earth admin 1) comes from `compose.GEO`.
@@ -146,19 +146,19 @@ added to his file:
 
 | step | script | what it does |
 | --- | --- | --- |
-| measure | `vides.py <map> [--min km2]` | free land inside the relief's bounds (45° W – 78.75° E), each piece with its regions of today and the polities on its edge |
-| fill | `fill_void.py <map> <plan.json> [--write]` | a plan of polities and regions/places → FREE land only, new polities declared (`wikidata` kept, null when unknown — the registry's schema requires the key) |
+| measure | `vides.py <map> [--min km2]` | free land inside the relief's bounds (45° W – 78.75° E), each piece with its regions of today and the territories on its edge |
+| fill | `fill_void.py <map> <plan.json> [--write]` | a plan of territories and regions/places → FREE land only, new territories declared (`wikidata` kept, null when unknown — the registry's schema requires the key) |
 | redraw | `redraw.py <map> <before> <rivers.json> <plan.json> [--write]` | the night's ground redrawn on river basins (HydroRIVERS), places, sea bands — never today's regions; only ground `<before>` did not hold moves |
 | clean the copy | `simplifier.py <map> <before> [--close-m 150] [--write]` | the night's points: aligned within 300 m, or closer than 150 m to a neighbour; **his points kept by their coordinates**, not by his area (his sea bands cover the night's coasts) |
-| add | `ajouter.py <before> <copy> <out>` | his file kept whole (anchors at their index, rings, `borders.json`); only land no polity of `<before>` holds goes in, as new rings reusing his points; a ring that would break a valid shape is not added |
-| prove | `ce_qui_a_bouge.py <before> <after>` | his points gone and km² lost per polity — **must be 0 and 0** |
+| add | `ajouter.py <before> <copy> <out>` | his file kept whole (anchors at their index, rings, `borders.json`); only land no territory of `<before>` holds goes in, as new rings reusing his points; a ring that would break a valid shape is not added |
+| prove | `ce_qui_a_bouge.py <before> <after>` | his points gone and km² lost per territory — **must be 0 and 0** |
 | lighten a finished map | `alleger.py <map> <out> [--border-km 0.5] [--sea-only]` | the sea in long chords, then Douglas-Peucker once per shared border; a copy, proved (land, cities, shapes) — a step of `/cartographer-draw-year-from-maps`; touches every point, so never on his own drawing without his word |
 | measure the lines | `qualite.py <map>` | points closer than 150 m, clusters, spikes, useless points; compare with `<before>` |
 | write | `format_cartographe.py <file.json>…` | the Cartographer's layout, numbers as JavaScript writes them: the diff shows only additions |
 
 `remap_borders.py <before> <after> [--write]` carries `borders.json` over a renumbered map (by coordinates) — **compulsory
-after any script that rewrites `polities.json`** (2026-12-09: three correction scripts renumbered 1200, 1300, 1400 and broke
-105 of his 112 border overrides, silently; he redid them by hand). An add never renumbers. The sea band (`sea_bite.py`) goes to the NEW polities only:
+after any script that rewrites `territories.json`** (2026-12-09: three correction scripts renumbered 1200, 1300, 1400 and broke
+105 of his 112 border overrides, silently; he redid them by hand). An add never renumbers. The sea band (`sea_bite.py`) goes to the NEW territories only:
 given to his, it rewrites his coasts (Norway of 1300 gained 191 000 km² of sea).
 
 ## Gotchas
@@ -172,13 +172,13 @@ given to his, it rewrites his coasts (Norway of 1300 gained 191 000 km² of sea)
   do"_). `clean_map.sh` takes the whole map and would touch regions nobody changed. Keep the box off the neighbours'
   own gaps: a first box reaching the Irish Sea filled 2 600 km² inside Ireland (`compare.py` said `OUTSIDE THE SET`).
   Measure with `mesure.py` after every cut, before saying it is done.
-- **A polity removed leaves its land empty** (2026-12-03: the March of Verona, removed with the vanished frames the
-  night before, left 15 000 km² of Veneto to nobody — open to the sea, so no check saw a gap). After removing a polity,
+- **A territory removed leaves its land empty** (2026-12-03: the March of Verona, removed with the vanished frames the
+  night before, left 15 000 km² of Veneto to nobody — open to the sea, so no check saw a gap). After removing a territory,
   give its ground to the holders of the sheets inside it, by today's communes or districts, then `partition.py`.
-- **A box run of `partition.py` must leave the polities outside the box whole** (fixed 2026-12-03): a sheet of a far
+- **A box run of `partition.py` must leave the territories outside the box whole** (fixed 2026-12-03): a sheet of a far
   holder inside a big gap rebuilt Eichstätt from that one piece; the hole a vassal outside the box makes in its
   suzerain (Milan in the kingdom of Italy) was taken for a gap. Always read `compare.py`'s `OUTSIDE THE SET` lines.
-- **A polity cut into new ones breaks the chains of the cities inside it** (2026-11-30: England cut into shires,
+- **A territory cut into new ones breaks the chains of the cities inside it** (2026-11-30: England cut into shires,
   8 343 sheets of 1100 held « by the king, on the kingdom » turned yellow in the Cartographer — the shire under them
   was not in their chain). After any cut: `pnpm cities:alerts --map <year>`, re-point the sheets to the new level's
   titles by script (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1200/shires-angleterre/travail/fiches_shires.py`), then the export —

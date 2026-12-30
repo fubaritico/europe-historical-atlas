@@ -184,7 +184,7 @@ for rep in sorted(glob.glob(str(T / 'reports/*.json')), key=lambda p: pathlib.Pa
         dref = district_map.get(t.get('districtRef'))
         if dref and dref.get('chain'):
             t['chain'] = dref['chain']
-            t.setdefault('topPolityQid', dref.get('topPolityQid'))
+            t.setdefault('topTerritoryQid', dref.get('topTerritoryQid'))
             if not t.get('under') and len(dref['chain']) > 0:
                 t['under'] = dref['chain'][0].get('holdsOf')
                 t['underQid'] = dref['chain'][0].get('holdsOfQid')
@@ -222,10 +222,10 @@ for q, t in per.items():
            'divergence': a.get('divergence', t.get('divergence')), 'baseHolder': b.get('label'),
            'baseHolderName': b.get('holderName'), 'baseHolderQid': b.get('holderQid'),
            'lines': lines, 'why': a.get('why'),
-           'topPolityQid': t.get('topPolityQid') if holder else None,
+           'topTerritoryQid': t.get('topTerritoryQid') if holder else None,
            # the base's chain above the sheet's territory, by its periods (REPO-783): what rapport.html shows beside the books
            'cmsChain': base_chain(b.get('territoryId')),
-           'planState': (lot or {}).get('expectedMacroPolity') or (lot or {}).get('mapState'),
+           'planState': (lot or {}).get('expectedMacroTerritory') or (lot or {}).get('mapState'),
            'planQid': (lot or {}).get('expectedMacroQid'), 'nearBorder': bool((lot or {}).get('nearBorder')),
            'lon': (lot or {}).get('lon'), 'lat': (lot or {}).get('lat')}
     if a.get('action'):

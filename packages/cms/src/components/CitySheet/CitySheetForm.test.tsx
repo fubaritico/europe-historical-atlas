@@ -676,8 +676,8 @@ describe('CitySheetForm', () => {
     // The free text is pasted, not typed key by key: this test is about what is saved, and seventy keystrokes, each one
     // re-rendering the form, took it past its 5 s on the CI's loaded runner (REPO-260, 2026-11-06 run 114510149255) —
     // whose cleanup then left its line in the next tests' page. The source's search is still typed: that is its gesture.
-    // CMS-422: the polity typed by name is off the screen, and kept in the base for the export.
-    it('adds a quoted line naming the holder, and saves it with the polity typed before kept', async () => {
+    // CMS-422: the territory typed by name is off the screen, and kept in the base for the export.
+    it('adds a quoted line naming the holder, and saves it with the territory typed before kept', async () => {
       const fetcher = serverWithSources()
       renderForm({ ...rome, holderName: 'Papal States', holderQid: 'Q170174' }, 1)
       const user = userEvent.setup()

@@ -114,7 +114,7 @@ describe('listenForStackingKeys', () => {
     const onMove = vi.fn()
     listenForStackingKeys(target, onMove)
     const menu = document.body.appendChild(document.createElement('div'))
-    menu.className = 'polity-stack-menu'
+    menu.className = 'territory-stack-menu'
     const item = menu.appendChild(document.createElement('div'))
     press(item, { key: 'ArrowDown', metaKey: true })
     expect(onMove).not.toHaveBeenCalled()

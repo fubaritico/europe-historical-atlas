@@ -5,13 +5,13 @@
 
 ## What the Cartographer does with `ColorField`
 
-`@fubaritico/react` **0.9.0**, `ColorField` with `nullable`, in the polity form: a polity's colour is either a colour
+`@fubaritico/react` **0.9.0**, `ColorField` with `nullable`, in the territory form: a territory's colour is either a colour
 the author picked, or `null` — **"automatic"**, the map's palette chooses one no neighbour uses. The automatic state is
 the picker's own toggle (`ColorPickerAutoToggle`, `toggleAuto()`; leaving it restores the last colour).
 
 ## What is new
 
-The dev, 2026-11-14: a polity can be drawn **with no fill at all** — its borders and its name only, the relief bare
+The dev, 2026-11-14: a territory can be drawn **with no fill at all** — its borders and its name only, the relief bare
 under it. It says that its history is not told (too far, no direct dealings with Europe: India, sub-Saharan Africa).
 So the field needs a **third state** beside a colour and "automatic": **"no colour"**.
 
@@ -39,5 +39,5 @@ things, and that wording is the one point to untangle.
 - From a colour, choosing "no colour" calls `onChange('none')`; leaving it gives back the last colour; "automatic"
   still gives `null`.
 - Without `allowNone`, nothing changes.
-- Released as a minor (`0.10.0` or later); we bump our `@fubaritico/*` lines together, then the polity form writes
+- Released as a minor (`0.10.0` or later); we bump our `@fubaritico/*` lines together, then the territory form writes
   `colour: "none"` into the year file — the format already accepts it.

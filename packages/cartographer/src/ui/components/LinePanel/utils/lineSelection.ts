@@ -17,7 +17,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 /** A selection, read for `{Line}`. */
 export interface LineSelection {
-  /** The segments between consecutive selected anchors, on any polity's ring — the target's first. */
+  /** The segments between consecutive selected anchors, on any territory's ring — the target's first. */
   segments: Segment[]
   /**
    * The one neighbour every selected segment is shared with — what *"the whole border"* means — or `null`
@@ -39,7 +39,7 @@ export interface LineSelection {
 }
 
 /**
- * The segments whose two ends are both selected, on any polity's ring — the ring's closing segment included.
+ * The segments whose two ends are both selected, on any territory's ring — the ring's closing segment included.
  *
  * **Any ring, not the target's alone** (the dev, 2026-12-07: *"ça doit surcharger le tracé ou le morceau de tracé
  * sélectionné, quel qu'il soit"*): a suzerain aimed at shows its extent, and the outline the arrow selects there is
@@ -48,7 +48,7 @@ export interface LineSelection {
  * the handles it shows, so what is read here is what the author sees selected. The target's rings are walked first,
  * so a segment it holds reads in its ring order.
  * @param doc - the document
- * @param target - the polity the arrow acts on
+ * @param target - the territory the arrow acts on
  * @param selected - the selected anchors
  * @returns the segments, the target's in ring order first
  */
@@ -61,8 +61,8 @@ export function selectedSegments(
   const out: Segment[] = []
   const seen = new Set<string>()
   const claims = [
-    ...doc.claims.filter((claim) => claim.polity === target),
-    ...doc.claims.filter((claim) => claim.polity !== target),
+    ...doc.claims.filter((claim) => claim.territory === target),
+    ...doc.claims.filter((claim) => claim.territory !== target),
   ]
   for (const claim of claims) {
     for (const [position, ring] of claim.rings.entries())
@@ -81,23 +81,23 @@ export function selectedSegments(
 }
 
 /**
- * Every polity but one, by the segments its rings hold — read once per selection, so asking a segment costs a
+ * Every territory but one, by the segments its rings hold — read once per selection, so asking a segment costs a
  * lookup rather than a walk of the whole map (the dev, 2026-11-05: Venice's 461 points selected took 1 133 ms to
  * read, every segment walking every ring of the map).
  * @param doc - the document
- * @param except - the polity left out — the target
+ * @param except - the territory left out — the target
  * @returns each segment's holders but `except`, by segment key
  */
 function holdersBySegment(doc: YearDocument, except: string): Map<string, Set<string>> {
   const holders = new Map<string, Set<string>>()
   for (const claim of doc.claims) {
-    if (claim.polity === except) continue
+    if (claim.territory === except) continue
     for (const [position, ring] of claim.rings.entries()) {
       for (const [a, b] of ringSegments(ring, isRingOpen(claim, position))) {
         const key = segmentKey(a, b)
         const found = holders.get(key)
-        if (found === undefined) holders.set(key, new Set([claim.polity]))
-        else found.add(claim.polity)
+        if (found === undefined) holders.set(key, new Set([claim.territory]))
+        else found.add(claim.territory)
       }
     }
   }
@@ -105,15 +105,15 @@ function holdersBySegment(doc: YearDocument, except: string): Map<string, Set<st
 }
 
 /**
- * The segments a polity's own rings hold, by key.
+ * The segments a territory's own rings hold, by key.
  * @param doc - the document
- * @param polity - whose rings
+ * @param territory - whose rings
  * @returns the keys of its segments
  */
-function segmentsHeldBy(doc: YearDocument, polity: string): Set<string> {
+function segmentsHeldBy(doc: YearDocument, territory: string): Set<string> {
   const keys = new Set<string>()
   for (const claim of doc.claims) {
-    if (claim.polity !== polity) continue
+    if (claim.territory !== territory) continue
     for (const [position, ring] of claim.rings.entries())
       for (const [a, b] of ringSegments(ring, isRingOpen(claim, position)))
         keys.add(segmentKey(a, b))
@@ -122,10 +122,10 @@ function segmentsHeldBy(doc: YearDocument, polity: string): Set<string> {
 }
 
 /**
- * The one neighbour every segment is shared with: each segment held by exactly one other polity, and the
+ * The one neighbour every segment is shared with: each segment held by exactly one other territory, and the
  * same one throughout.
- * @param holders - for each segment, the other polities holding it
- * @returns that polity, or `null`
+ * @param holders - for each segment, the other territories holding it
+ * @returns that territory, or `null`
  */
 function commonNeighbour(holders: readonly (readonly string[])[]): string | null {
   const first = holders[0]?.[0]
@@ -143,7 +143,7 @@ const alike = <T>(values: readonly T[]): T | null => {
 /**
  * Read a selection for `{Line}`.
  * @param doc - the document
- * @param target - the polity the arrow acts on, or `null`
+ * @param target - the territory the arrow acts on, or `null`
  * @param selected - the selected anchors
  * @returns what the panel shows — no segment when nothing is aimed at or fewer than two anchors touch
  */

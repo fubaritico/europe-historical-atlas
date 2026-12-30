@@ -19,7 +19,7 @@ const FOLDERS = { bakedDir: '/baked', publicDir: '/public' }
 interface Times {
   /** The baked file's time, or `null` for none. */
   readonly baked: number | null
-  /** The registry's, the polities' and the borders' time, each `null` for a file not there. */
+  /** The registry's, the territories' and the borders' time, each `null` for a file not there. */
   readonly sources?: readonly [number | null, number | null, number | null]
   /** The content's file's time — the names are computed from its territories too. */
   readonly content?: number | null
@@ -31,12 +31,12 @@ interface Times {
  * @returns the reader `bakedAnswer` takes
  */
 function clock(times: Times): (path: string) => number | null {
-  const [registry, polities, borders] = times.sources ?? [10, 10, 10]
+  const [registry, territories, borders] = times.sources ?? [10, 10, 10]
   return (path) => {
     if (path.startsWith('/baked/')) return times.baked
     if (path.endsWith('content/atlas.json')) return times.content === undefined ? 10 : times.content
     if (path.endsWith('registry.json')) return registry
-    if (path.endsWith('polities.json')) return polities
+    if (path.endsWith('territories.json')) return territories
     return borders
   }
 }
@@ -92,7 +92,7 @@ describe('bakedAnswer', () => {
 
     it('leaves every other request alone — the year’s own files, another folder, a deeper path', () => {
       for (const url of [
-        '/years/1200/polities.json',
+        '/years/1200/territories.json',
         '/years/index.json',
         '/heightmaps/1200/year.ready.bin',
         '/years/1200/sub/year.ready.bin',
@@ -112,7 +112,7 @@ describe('bakedAnswer', () => {
       })
     })
 
-    // Mutation: a check of the polities alone lets a registry retouched since the bake through.
+    // Mutation: a check of the territories alone lets a registry retouched since the bake through.
     it('answers none for a baked file older than any one of the year’s three files', () => {
       for (const sources of [
         [30, 10, 10],

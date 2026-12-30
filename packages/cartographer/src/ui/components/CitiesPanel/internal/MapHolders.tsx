@@ -13,16 +13,16 @@ import type { CityFiltersProps } from '../cityFiltersProps'
 const FIRST_BOXES = 40
 
 /**
- * « Par pays, selon les sources » (CARTO-370): the polities of the map as {Polities} lists them — a dot of its colour,
- * the tree, and how many cities the sources give each. Under the dialogue's filter, as in {Polities} (CARTO-360): the
- * polities whose name answers, each under its suzerains, greyed (the dev, 2026-11-07: a long list wants its filter).
+ * « Par pays, selon les sources » (CARTO-370): the territories of the map as {Territories} lists them — a dot of its colour,
+ * the tree, and how many cities the sources give each. Under the dialogue's filter, as in {Territories} (CARTO-360): the
+ * territories whose name answers, each under its suzerains, greyed (the dev, 2026-11-07: a long list wants its filter).
  * **The dialogue opens on the first boxes, the rest drawn right after**: 787 at once held its opening for 0.3 s.
- * A polity's box stands for it and its whole descent (CARTO-388), ticked or unticked in one change.
+ * A territory's box stands for it and its whole descent (CARTO-388), ticked or unticked in one change.
  * @param props - the choices, what is typed, the holders ticked and the callback
  * @param props.choices - what the dialogue offers
  * @param props.query - what is typed in the dialogue's filter
  * @param props.ticked - the holders ticked
- * @param props.onTickHolders - a polity's box was ticked or unticked: its keys and its descent's
+ * @param props.onTickHolders - a territory's box was ticked or unticked: its keys and its descent's
  * @returns the section
  */
 export function MapHolders({

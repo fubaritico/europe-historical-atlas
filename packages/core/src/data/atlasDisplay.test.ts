@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { atlasDisplay } from './atlasDisplay'
 
-import type { DisplayedPolity } from './atlasDisplay'
+import type { DisplayedTerritory } from './atlasDisplay'
 
 const p = (
   id: string,
   suzerain: string | null = null,
   rank: string | null = null,
   showInAtlas?: boolean
-): DisplayedPolity => ({
+): DisplayedTerritory => ({
   id,
   suzerain,
   rank,
@@ -65,12 +65,14 @@ describe('atlasDisplay', () => {
 
     // Guard against the sovereign's rank being asked: the Empire of 1200 carries none.
     it('reads the direct suzerain’s rank, whatever the sovereign’s', () => {
-      const ranked = YEAR.map((polity) => (polity.id === 'hre' ? p('hre', null, 'empire') : polity))
+      const ranked = YEAR.map((territory) =>
+        territory.id === 'hre' ? p('hre', null, 'empire') : territory
+      )
       expect(atlasDisplay(ranked).isShown('moravia')).toBe(true)
       expect(atlasDisplay(YEAR).isShown('moravia')).toBe(true)
     })
 
-    it('gives the box to every polity that owes homage, and none to a sovereign', () => {
+    it('gives the box to every territory that owes homage, and none to a sovereign', () => {
       const display = atlasDisplay(YEAR)
       expect(display.hasBox('france')).toBe(false)
       expect(display.hasBox('normandy')).toBe(true)
@@ -78,33 +80,33 @@ describe('atlasDisplay', () => {
       expect(display.hasBox('leon')).toBe(true)
     })
 
-    it('shows a polity whose box is ticked where the rule would fold it', () => {
-      const year = YEAR.map((polity) =>
-        polity.id === 'brittany' ? p('brittany', 'normandy', 'duchy', true) : polity
+    it('shows a territory whose box is ticked where the rule would fold it', () => {
+      const year = YEAR.map((territory) =>
+        territory.id === 'brittany' ? p('brittany', 'normandy', 'duchy', true) : territory
       )
       expect(atlasDisplay(year).isShown('brittany')).toBe(true)
     })
 
-    it('folds a polity whose box is unticked where the rule would show it', () => {
-      const year = YEAR.map((polity) =>
-        polity.id === 'moravia' ? p('moravia', 'bohemia', 'march', false) : polity
+    it('folds a territory whose box is unticked where the rule would show it', () => {
+      const year = YEAR.map((territory) =>
+        territory.id === 'moravia' ? p('moravia', 'bohemia', 'march', false) : territory
       )
       expect(atlasDisplay(year).isShown('moravia')).toBe(false)
     })
 
     // Guard against a receiver read one rank up only: Léon's suzerain, Brittany, is folded too.
-    it('folds a polity under a folded one into the first suzerain shown', () => {
+    it('folds a territory under a folded one into the first suzerain shown', () => {
       expect(atlasDisplay(YEAR).receiverOf('leon')).toBe('normandy')
     })
 
-    it('folds a deep polity into a ticked suzerain between it and the duke', () => {
-      const year = YEAR.map((polity) =>
-        polity.id === 'brittany' ? p('brittany', 'normandy', 'duchy', true) : polity
+    it('folds a deep territory into a ticked suzerain between it and the duke', () => {
+      const year = YEAR.map((territory) =>
+        territory.id === 'brittany' ? p('brittany', 'normandy', 'duchy', true) : territory
       )
       expect(atlasDisplay(year).receiverOf('leon')).toBe('brittany')
     })
 
-    it('answers a shown polity as its own receiver', () => {
+    it('answers a shown territory as its own receiver', () => {
       expect(atlasDisplay(YEAR).receiverOf('normandy')).toBe('normandy')
     })
   })
@@ -112,8 +114,8 @@ describe('atlasDisplay', () => {
   describe('managed errors', () => {
     // The dev, 2026-11-29: a direct vassal can be taken off the general map — the Empire's counties and lordships.
     it('folds a direct vassal whose box is unticked into its sovereign, its own vassals with it', () => {
-      const year = YEAR.map((polity) =>
-        polity.id === 'normandy' ? p('normandy', 'france', 'duchy', false) : polity
+      const year = YEAR.map((territory) =>
+        territory.id === 'normandy' ? p('normandy', 'france', 'duchy', false) : territory
       )
       const display = atlasDisplay(year)
       expect(display.isShown('normandy')).toBe(false)
@@ -123,8 +125,8 @@ describe('atlasDisplay', () => {
 
     // A sovereign has no box: nothing stands above it to be folded into.
     it('shows a sovereign even when its file says not to', () => {
-      const year = YEAR.map((polity) =>
-        polity.id === 'france' ? p('france', null, 'kingdom', false) : polity
+      const year = YEAR.map((territory) =>
+        territory.id === 'france' ? p('france', null, 'kingdom', false) : territory
       )
       expect(atlasDisplay(year).isShown('france')).toBe(true)
     })
@@ -137,13 +139,13 @@ describe('atlasDisplay', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('throws on an id that names no polity of the year', () => {
-      expect(() => atlasDisplay(YEAR).isShown('nobody')).toThrow(/names no polity/)
+    it('throws on an id that names no territory of the year', () => {
+      expect(() => atlasDisplay(YEAR).isShown('nobody')).toThrow(/names no territory/)
     })
   })
 
   describe('edge cases', () => {
-    it('reads a year with no polity', () => {
+    it('reads a year with no territory', () => {
       expect(() => atlasDisplay([])).not.toThrow()
     })
 

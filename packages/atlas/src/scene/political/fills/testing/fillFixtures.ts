@@ -1,6 +1,6 @@
 /**
  * The laying's test fixtures (`core/pipeline/fillBuffers`, which lays the hatches): a rough relief built as the atlas
- * builds it, one polity's geometry laid over it, and a suzerain and its vassal with their tints.
+ * builds it, one territory's geometry laid over it, and a suzerain and its vassal with their tints.
  */
 
 import { Raycaster, Vector3 } from 'three'
@@ -106,7 +106,7 @@ export const options = (over: Partial<FillGeometry> = {}): FillGeometry => {
   return {
     fills,
     tintLevels: [[{ r: 200, g: 40, b: 10 }]],
-    // No polity wears the vassals' band unless a test says so.
+    // No territory wears the vassals' band unless a test says so.
     bandDepths: fills.map(() => 0),
     grid: GRID,
     nodes: meshNodeHeights(relief),
@@ -117,10 +117,10 @@ export const options = (over: Partial<FillGeometry> = {}): FillGeometry => {
 }
 
 /**
- * Two polities, one per triangle: a suzerain and its vassal.
+ * Two territories, one per triangle: a suzerain and its vassal.
  * @returns their triangles
  */
-export const twoPolities = (): FillGeometry['fills'] =>
+export const twoTerritories = (): FillGeometry['fills'] =>
   fillTriangles(
     [
       {
@@ -152,13 +152,13 @@ export const LORD = { r: 10, g: 20, b: 30 }
 export const VASSAL = { r: 200, g: 100, b: 50 }
 
 /**
- * The suzerain and its vassal of {@link twoPolities}, the vassal measured for its band as the worker measures it
+ * The suzerain and its vassal of {@link twoTerritories}, the vassal measured for its band as the worker measures it
  * (ATLAS-398) — over the elevation frame, the vassal's vertices carrying their distance to its outline.
  * @returns their triangles, the vassal's with its distances
  */
-export const bandedPolities = (): FillGeometry['fills'] => {
-  const [lord, vassal] = twoPolities()
-  if (lord === undefined || vassal === undefined) throw new Error('fixture: two polities')
+export const bandedTerritories = (): FillGeometry['fills'] => {
+  const [lord, vassal] = twoTerritories()
+  if (lord === undefined || vassal === undefined) throw new Error('fixture: two territories')
   const [measured] = measureVassalBands(
     [vassal],
     [

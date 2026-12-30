@@ -28,7 +28,7 @@ export interface LoadedCity {
   readonly lat: number
   /** When the sheet holds. */
   readonly date: ContentCity['date']
-  /** The polity holding it by the sources, or `null` while nobody has entered it. */
+  /** The territory holding it by the sources, or `null` while nobody has entered it. */
   readonly holder: ContentCity['holder']
   /** Its hierarchical chain at its sheet's year, or `null` while its sheet is under no territory (CARTO-435). */
   readonly chain: ContentCity['chain']
@@ -59,7 +59,7 @@ export interface CitySink {
    * The CMS's territories, read (CARTO-450).
    * @param territories - every territory of the export
    */
-  setTerritories: (territories: readonly ContentTerritory[]) => void
+  setCmsTerritories: (territories: readonly ContentTerritory[]) => void
   /**
    * The territories each territory answers to at the map's year, by the CMS's links (CARTO-736).
    * @param suzerains - by territory number, its suzerains' numbers
@@ -69,7 +69,7 @@ export interface CitySink {
    * The territories present at the map's year (CARTO-736).
    * @param present - their numbers
    */
-  setYearTerritories: (present: ReadonlySet<number>) => void
+  setCmsTerritoriesOfYear: (present: ReadonlySet<number>) => void
   /**
    * The export could not be read.
    * @param reason - what went wrong
@@ -138,11 +138,11 @@ export async function loadCities(
   try {
     const content = await source.load(year)
     sink.setCities(content.cities.map(toLoadedCity))
-    sink.setTerritories(content.territories)
+    sink.setCmsTerritories(content.territories)
     const suzerains = territorySuzerains(content.elements, year)
     sayUnlistedSuzerains(suzerains, content.territories, year)
     sink.setTerritorySuzerains(suzerains)
-    sink.setYearTerritories(territoriesOfYear(content, year))
+    sink.setCmsTerritoriesOfYear(territoriesOfYear(content, year))
   } catch (error: unknown) {
     console.error('[Cartographer] the cities could not be read', error)
     sink.setCitiesFailed(error instanceof Error ? error.message : String(error))

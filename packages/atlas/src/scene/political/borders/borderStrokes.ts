@@ -74,7 +74,7 @@ export interface BorderStrokeStyle {
  *
  * A century can hold hundreds of pairs, and one draw call per pair would trade a rendering problem for a
  * worse one. Three patterns means at most six passes per ink — the rule's, then one set per ink the author chose (CARTO-665).
- * @param groups - the stretches, grouped by the pair of polities they separate
+ * @param groups - the stretches, grouped by the pair of territories they separate
  * @param patternFor - the pattern a pair is drawn with
  * @param doubleGap - how far either half of a doubled border sits from the true line
  * @returns the segments, by pattern
@@ -199,7 +199,7 @@ export function patternStrokes(
  * border is obtained without any parallel-offset geometry at all.
  * @param borders - the derived stretches, by kind
  * @param style - how to dress them
- * @param patternFor - the pattern a pair of polities is drawn with
+ * @param patternFor - the pattern a pair of territories is drawn with
  * @param vassal - whether the borders lie between vassals — a split level past the sovereigns'
  * @param inkFor - the author's ink and weight of a pair (CARTO-665), `null` for the rule's
  * @returns the passes, in draw order
@@ -215,7 +215,7 @@ export function buildBorderStrokes(
   // The frontier goes down first so a negotiated border always wins where the two meet.
   if (style.showFrontier && borders.frontier.length > 0)
     strokes.push(...frontierStrokes(borders.frontier, style))
-  // Then the borders between polities, pattern by pattern, each with its own passes — the author's inked ones apart,
+  // Then the borders between territories, pattern by pattern, each with its own passes — the author's inked ones apart,
   // one set of passes per ink: few, a style chosen by hand (CARTO-665).
   for (const { ink, groups } of groupsByInk(borders.between, inkFor))
     strokes.push(...bucketStrokes(groups, ink, style, patternFor, vassal))
@@ -341,7 +341,7 @@ export function withInk(style: BorderStrokeStyle, ink: AtlasInk): BorderStrokeSt
  * The passes of the frontier against land nobody claims (the dev, 2026-10-29): a thin parchment line from afar; close
  * up, the dark stroke on the limit, a parchment one beside it on the unclaimed side, and beyond it the same line half
  * gone, so the frontier fades into the ground nobody claims. An authored year's frontier
- * runs with its polity on its left, north up (`core/editor/atlasBorders`), and a positive offset falls on its right.
+ * runs with its territory on its left, north up (`core/editor/atlasBorders`), and a positive offset falls on its right.
  * @param frontier - the frontier's runs
  * @param style - how to dress them
  * @returns the passes, in draw order

@@ -1,4 +1,4 @@
-"""Compose a polity as a SURFACE, then turn it into a drawing plan: the districts and communes that carry its old limits
+"""Compose a territory as a SURFACE, then turn it into a drawing plan: the districts and communes that carry its old limits
 added and removed, a band along a river to meet a neighbour, the whole cut by its suzerain's own domain (the suzerain
 minus the vassals already drawn) — so every limit with a neighbour already drawn is that neighbour's own line, anchor
 for anchor. Written 2026-11-27 for the Empire of 1200 (the dev: "precision, and speed").
@@ -8,19 +8,19 @@ usage (run with /Volumes/Acer/atlas-historien/outils/py):  compose.py <spec.json
 
 The spec:
 {
-  "polity": {"id", "name", "rank", "status", "suzerain", "existsFrom", "existsTo", "colour", "wikidata", "territory"},
+  "territory": {"id", "name", "rank", "status", "suzerain", "existsFrom", "existsTo", "colour", "wikidata", "cmsId"},
   "map": "<years/1200 folder>",
   "box": [w, s, e, n],                                   the picture's and the witnesses' box
   "add":    [ {"nuts": "DE939"}, {"vg": "VWG"|"GEM"|"KRS", "ars": ["0335…", …]}, {"band": "<line.json>", "km": 3},
               {"rings": "<file.json>"},
-              {"vote": ["DE929", …]} ],                 the communes of these districts the polity wins by its sheets
+              {"vote": ["DE929", …]} ],                 the communes of these districts the territory wins by its sheets
                                                          (a majority of a commune's sheets; a commune with none
                                                          follows its neighbours) — VG250 in Germany, LAU elsewhere
-  "take": ["kingdom-of-denmark"],                        sovereigns the polity may take ground from (the order of
+  "take": ["kingdom-of-denmark"],                        sovereigns the territory may take ground from (the order of
                                                          work, point 3): their land enters the domain, and the plan
                                                          lays each of their rings again without what was taken
-  "extend": true,                                        a polity already drawn: only its new ground, as more rings
-  "over": ["duchy-of-franconia"],                        co-vassals laid as frames whose ground the polity may
+  "extend": true,                                        a territory already drawn: only its new ground, as more rings
+  "over": ["duchy-of-franconia"],                        co-vassals laid as frames whose ground the territory may
                                                          take (placeRing carves them itself)
   "remove": [ … the same kinds … ],
   "within": "holy-roman-empire",                         the suzerain whose own domain cuts the surface
@@ -86,8 +86,8 @@ _memo = {}
 
 def cached(name, build):
     """A dataset read once: from memory in this process, else from its pickle on the archive disk, else built and
-    pickled (2026-11-27: the NUTS file was parsed once per district and the communes reprojected for every polity —
-    75 s a polity, now a few seconds). Delete the pickle to rebuild it from the source files."""
+    pickled (2026-11-27: the NUTS file was parsed once per district and the communes reprojected for every territory —
+    75 s a territory, now a few seconds). Delete the pickle to rebuild it from the source files."""
     import pickle
     if name in _memo:
         return _memo[name]
@@ -152,7 +152,7 @@ def vg(layer, ars):
 
 
 def vote(districts, want, neutral, box):
-    """The communes (VG250 in Germany, LAU elsewhere) of some NUTS districts that the polity WINS, by the CMS's 1200 sheets: a commune
+    """The communes (VG250 in Germany, LAU elsewhere) of some NUTS districts that the territory WINS, by the CMS's 1200 sheets: a commune
     goes to the holder most of its sheets name (its own sheets only — a sheet with no prince does not vote); a commune
     with no sheet follows the majority of its neighbours already decided, round after round, until nothing moves; a
     commune still undecided stays out. Prints the count of each kind. Returns the union, WGS 84."""
@@ -223,7 +223,7 @@ def piece(item, folder, spec=None):
 
 
 def fills(doc, reg):
-    """polity id → its surface (even-odd of its rings)."""
+    """territory id → its surface (even-odd of its rings)."""
     A = doc['anchors']
     out = {}
     for c in doc['claims']:
@@ -234,7 +234,7 @@ def fills(doc, reg):
             p = Polygon([A[j] for j in r]).buffer(0)
             g = p if g is None else g.symmetric_difference(p)
         if g is not None:
-            out[c['polity']] = g
+            out[c['territory']] = g
     return out
 
 
@@ -266,11 +266,11 @@ def main(argv):
     spec = json.load(open(spec_path))
     mp = spec['map'].rstrip('/') + '/'
     global YEAR
-    YEAR = json.load(open(mp + 'polities.json'))['year']   # the map's own year (was 1200, fixed 2026-12-03)
-    doc = json.load(open(mp + 'polities.json'))
-    reg = {p['id']: p for p in json.load(open(mp + 'registry.json'))['polities']}
+    YEAR = json.load(open(mp + 'territories.json'))['year']   # the map's own year (was 1200, fixed 2026-12-03)
+    doc = json.load(open(mp + 'territories.json'))
+    reg = {p['id']: p for p in json.load(open(mp + 'registry.json'))['territories']}
     F = fills(doc, reg)
-    step(f'1/6 map read: {len(F)} polities')
+    step(f'1/6 map read: {len(F)} territories')
 
     surface = unary_union([piece(i, folder, spec) for i in spec['add']])
     step(f'2/6 surface of {len(spec["add"])} pieces built')
@@ -278,8 +278,8 @@ def main(argv):
         surface = surface.difference(piece(i, folder, spec))
     lord = spec['within']
     domain = F[lord]
-    own = spec['polity']['id']
-    if own in F:  # a polity composed again: its present surface was carved out of the lord, it is its own to redraw
+    own = spec['territory']['id']
+    if own in F:  # a territory composed again: its present surface was carved out of the lord, it is its own to redraw
         domain = unary_union([domain, F[own]]).buffer(0)
     # the order of work, point 3 (the dev, 2026-11-27): a vassal may carry its sovereign's edge into a neighbouring
     # sovereign's ground that Cliopatria drew too far — the neighbour's land is open to it, and laid again without it
@@ -292,10 +292,10 @@ def main(argv):
     for t in over:
         domain = unary_union([domain, F[t]]).buffer(0)
     for pid, p in reg.items():
-        if p.get('suzerain') == lord and pid in F and pid != spec['polity']['id'] and pid not in over:
+        if p.get('suzerain') == lord and pid in F and pid != spec['territory']['id'] and pid not in over:
             domain = domain.difference(F[pid])
     # and the neighbours that are not the lord's: an overlap the map already has (the Danish × Empire one at the
-    # Eider's mouth) is never handed to the new polity
+    # Eider's mouth) is never handed to the new territory
     for pid, g in F.items():
         if pid not in (lord, own, *take) and reg.get(pid, {}).get('suzerain') != lord and g.intersects(domain):
             domain = domain.difference(g)
@@ -303,7 +303,7 @@ def main(argv):
     for prev in spec.get('after', []):
         plan = os.path.join(os.path.dirname(folder), prev, 'plan-ring.json')
         domain = domain.difference(unary_union([Polygon(r).buffer(0) for r in json.load(open(plan))['rings']]))
-    # the sea: a coastal polity takes the suzerain's sea next to its coast, as the suzerain's own outline runs offshore
+    # the sea: a coastal territory takes the suzerain's sea next to its coast, as the suzerain's own outline runs offshore
     # (the dev, 2026-11-27: "make the fill bite on the sea like the outlines already there") — the land mask cuts the
     # coast at the render; an outline stopped at the shore would leave a strip of the suzerain at sea
     sea_km = spec.get('sea_km', 40)
@@ -315,7 +315,7 @@ def main(argv):
         land = unary_union([g for g in all_nuts().values() if g.intersects(frame)]).buffer(0)
         sea = domain.intersection(frame).difference(land)
         # each stretch of sea to the nearest coast: cells of a Voronoi diagram of points along the coasts, this
-        # polity's land against all other land in the frame
+        # territory's land against all other land in the frame
         from shapely import voronoi_polygons
         from shapely.geometry import MultiPoint
         step = km_to_deg(2, (s_ + n_) / 2)
@@ -328,7 +328,7 @@ def main(argv):
                     n = max(int(line.length / step), 4)
                     pts += [line.interpolate(k / n, normalized=True) for k in range(n)]
             return pts
-        # the polity's land opened first: the thin strips two datasets leave along a coast (GISCO's coast against
+        # the territory's land opened first: the thin strips two datasets leave along a coast (GISCO's coast against
         # VG250's communes) would each draw a lobe of sea
         d0 = km_to_deg(0.75, (s_ + n_) / 2)
         mine = samples(surface.intersection(land).buffer(-d0).buffer(d0))
@@ -348,7 +348,7 @@ def main(argv):
             print(f'  sea taken offshore: {round(bite.area * 111.32 * 111.32 * math.cos(math.radians((s_ + n_) / 2)))} km²')
     surface = surface.intersection(domain)
     step('3/6 domain cut (suzerain, frames, sea)')
-    # a polity already drawn, EXTENDED (Thuringia into the Franconian frame, 28/11): only the ground it does not hold
+    # a territory already drawn, EXTENDED (Thuringia into the Franconian frame, 28/11): only the ground it does not hold
     # yet is planned, laid as more rings of it (no create) — placeRing carves it out of the frame
     if spec.get('extend') and own in F:
         surface = surface.difference(F[own]).buffer(0)
@@ -367,7 +367,7 @@ def main(argv):
         if big:
             print(f'  HOLES over {spec.get("min_km2", 1)} km² inside, filled by the outline: {len(big)} at '
                   f'{[tuple(round(v, 2) for v in Polygon(h).representative_point().coords[0]) for h in big]}')
-    print(f"{spec['polity']['id']}: {len(rings)} ring(s) of {[len(r) for r in rings]} points; pieces dropped under "
+    print(f"{spec['territory']['id']}: {len(rings)} ring(s) of {[len(r) for r in rings]} points; pieces dropped under "
           f"{spec.get('min_km2', 1)} km²: {dropped}")
     step(f'4/6 {len(rings)} ring(s) simplified')
 
@@ -454,12 +454,12 @@ def main(argv):
     step('6/6 picture drawn')
     print(f'  picture: {folder}/plan.png')
     if '--emit' in argv:
-        ops = ([] if spec.get('extend') else [['create', spec['polity']]]) + \
-            [['ring', spec['polity']['id'], list(map(list, r))] for r in rings]
-        # each neighbouring sovereign the polity took ground from: its rings under the new outline taken away and laid
-        # again without that ground — their new edge runs on the polity's own points, so the border is shared
+        ops = ([] if spec.get('extend') else [['create', spec['territory']]]) + \
+            [['ring', spec['territory']['id'], list(map(list, r))] for r in rings]
+        # each neighbouring sovereign the territory took ground from: its rings under the new outline taken away and laid
+        # again without that ground — their new edge runs on the territory's own points, so the border is shared
         A_ = doc['anchors']
-        claims = {c['polity']: c['rings'] for c in doc['claims']}
+        claims = {c['territory']: c['rings'] for c in doc['claims']}
         for t in take:
             for r in claims.get(t, []):
                 if len(r) < 3:

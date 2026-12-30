@@ -79,9 +79,9 @@ The dev asks, by voice, about a country at a date (*« Mourom-Riazan en 1100, de
    arbitrates. A question about a city adds its **coordinates** (below).
 
    **Cities as markers of a territory — the *villes-témoins*** (the dev, same day): *"cities are markers for us on this subject"* — to settle
-   how far a polity extends at a date, the historian brings **cities with their coordinates** (lat, lon, from Wikidata
-   P625 or the cited page) and **the source that puts each city in that polity at that date**. Their section in the
-   year's file: one line per city — name, coordinates, the polity that holds it, its source. They are what the
+   how far a territory extends at a date, the historian brings **cities with their coordinates** (lat, lon, from Wikidata
+   P625 or the cited page) and **the source that puts each city in that territory at that date**. Their section in the
+   year's file: one line per city — name, coordinates, the territory that holds it, its source. They are what the
    Cartographer's cities layer (CARTO-193) checks a border against (`memory: cities-are-border-pivots`).
 
 4. **When a fact touches the map** (a suzerain, a border city), it sends the code instance a message — *« Mourom-Riazan est

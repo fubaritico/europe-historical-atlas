@@ -1,5 +1,5 @@
 /**
- * Which tool is in the author's hand, and which polity the Pen draws for.
+ * Which tool is in the author's hand, and which territory the Pen draws for.
  *
  * **Its own slice, because `{Tools}` owns it alone** — the split here is by who *writes* a piece of state,
  * and the strip is the only writer of the active tool. The drawing target sits beside it rather than in the
@@ -11,15 +11,15 @@
  * a tool must never become a step to undo."* Keeping both out of the edition slice is what makes that cost
  * nothing instead of requiring care at every action.
  *
- * **The target is an id, never the polity.** The document is mutated in place, so a held object would go
- * stale in silence — and an id has a second, better property: it stops resolving the moment the polity
+ * **The target is an id, never the territory.** The document is mutated in place, so a held object would go
+ * stale in silence — and an id has a second, better property: it stops resolving the moment the territory
  * leaves the document. Undo the creation and the target evaporates on its own, with nothing to clear. That
  * is what `describeDrawingTarget` is for, and it is why this slice carries no `releaseTarget`.
  */
 
-import { isSeveral, nextChoice } from './polityChoice'
+import { isSeveral, nextChoice } from './territoryChoice'
 
-import type { ChoiceKeys, PolityChoice } from './polityChoice'
+import type { ChoiceKeys, TerritoryChoice } from './territoryChoice'
 import type { ToolMessageKey } from '../i18n/tools'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { StateCreator } from 'zustand'
@@ -118,19 +118,19 @@ export interface ToolState {
   /** The tool a click obeys. `s00`'s Background opens on ⟨navigate⟩. */
   tool: EditorTool
   /**
-   * The id of the polity the Pen is drawing for; `null` when the author has aimed at nobody.
+   * The id of the territory the Pen is drawing for; `null` when the author has aimed at nobody.
    *
-   * It may name a polity the document no longer holds — see the header. Read it through
+   * It may name a territory the document no longer holds — see the header. Read it through
    * `describeDrawingTarget` rather than trusting it.
    */
   target: string | null
   /**
-   * The polities chosen in `{Polities}` when they are **two or more** (CARTO-769, `s26`) — then there is no target, so no
-   * outline is selected and no tool edits (the dev, 2026-11-03: one edits one polity at a time). Empty otherwise: one
-   * polity chosen is the target. In the order of the rows shown; it may name a polity the document no longer holds.
+   * The territories chosen in `{Territories}` when they are **two or more** (CARTO-769, `s26`) — then there is no target, so no
+   * outline is selected and no tool edits (the dev, 2026-11-03: one edits one territory at a time). Empty otherwise: one
+   * territory chosen is the target. In the order of the rows shown; it may name a territory the document no longer holds.
    */
   choice: readonly string[]
-  /** The row a later ‹shift›-click in `{Polities}` ranges from (`s26`); `null` with none. */
+  /** The row a later ‹shift›-click in `{Territories}` ranges from (`s26`); `null` with none. */
   choiceAnchor: string | null
   /** How the Pen places its points. ⟨free point⟩ is the default (`s02`). */
   penMode: PenMode
@@ -161,7 +161,7 @@ export interface ToolState {
   /**
    * How many times ‹cmd+A› was asked — Édition › Tout sélectionner (`open-outlines.md`). A counter, so asking twice
    * is two changes the canvas hears; the canvas owns the selection, and answers by selecting every point of the
-   * polity selected. Out of the undo line, like the selection itself.
+   * territory selected. Out of the undo line, like the selection itself.
    */
   selectAllAsked: number
   /**
@@ -182,14 +182,14 @@ export interface ToolActions {
   /**
    * Put a tool in the author's hand — the strip, and ‹P› / ‹A› / ‹space›.
    *
-   * **It does not touch the target.** Pressing ‹P› with a polity already aimed at goes on drawing for it,
+   * **It does not touch the target.** Pressing ‹P› with a territory already aimed at goes on drawing for it,
    * which is what `s02`'s *"[Draw territory] hands me the Pen again, with it as the target"* describes from
    * the other side. Whether ‹P› *alone* ought instead to forget a target chosen long ago is not specified
    * by `s02`; it is recorded in `next.md` rather than decided here.
    */
   selectTool: (tool: EditorTool) => void
   /**
-   * Aim the Pen at a polity: it becomes the target **and** ⟨draw⟩ becomes the active tool.
+   * Aim the Pen at a territory: it becomes the target **and** ⟨draw⟩ becomes the active tool.
    *
    * One action and not two, because `s02` states them as one consequence of one gesture — *"it becomes the
    * drawing target / And ⟨draw⟩ becomes the active tool, without my asking for it"*. Two actions would let
@@ -200,25 +200,25 @@ export interface ToolActions {
    * `describeDrawingTarget` is where the question is asked. Validating here would put the same
    * lookup in two places.
    */
-  aimAt: (polityId: string) => void
+  aimAt: (territoryId: string) => void
   /**
-   * Aim at a polity **without touching the tool** — what clicking its fill with the white arrow does,
-   * and what clicking it in `{Polities}` will. `aimAt` is this plus the Pen, for the form's OK.
+   * Aim at a territory **without touching the tool** — what clicking its fill with the white arrow does,
+   * and what clicking it in `{Territories}` will. `aimAt` is this plus the Pen, for the form's OK.
    *
    * `null` aims at nobody — the arrow's click on unclaimed ground, as in Illustrator (the dev,
    * 2026-10-11).
    */
-  chooseTarget: (polityId: string | null) => void
+  chooseTarget: (territoryId: string | null) => void
   /**
-   * A click on a row of `{Polities}` with ‹ctrl›, ‹cmd› or ‹shift› (CARTO-769, `s26`): the choice by an operating
-   * system's rules (`polityChoice.nextChoice`). Two or more chosen leave no target; one is the target; none, nobody.
-   * @param polityId - the row clicked
+   * A click on a row of `{Territories}` with ‹ctrl›, ‹cmd› or ‹shift› (CARTO-769, `s26`): the choice by an operating
+   * system's rules (`territoryChoice.nextChoice`). Two or more chosen leave no target; one is the target; none, nobody.
+   * @param territoryId - the row clicked
    * @param keys - the keys it was made with
    * @param order - the rows shown, in their order — a range never reaches a row the filter hides
    */
-  chooseWith: (polityId: string, keys: ChoiceKeys, order: readonly string[]) => void
+  chooseWith: (territoryId: string, keys: ChoiceKeys, order: readonly string[]) => void
   /**
-   * Keep in the choice only the rows still shown (`s26`): a polity the filter comes to hide leaves it, so an action
+   * Keep in the choice only the rows still shown (`s26`): a territory the filter comes to hide leaves it, so an action
    * never touches a row the author cannot see. A choice of two or more only — the target alone is left as it is.
    * @param shown - the rows shown
    */
@@ -264,7 +264,7 @@ export interface ToolActions {
    */
   copyLineStyle: (style: CopiedLineStyle) => void
   /**
-   * ‹cmd+A›: take the white arrow and ask the canvas to select every point of the polity selected — the tool first,
+   * ‹cmd+A›: take the white arrow and ask the canvas to select every point of the territory selected — the tool first,
    * so the canvas's restart for a new tool runs before the selection is made.
    */
   askSelectAll: () => void
@@ -284,19 +284,19 @@ export interface ToolActions {
 export type ToolSlice = ToolState & ToolActions
 
 /**
- * The store's fields for a choice (`s26`): two or more polities are the choice and no target; one is the target; none
+ * The store's fields for a choice (`s26`): two or more territories are the choice and no target; one is the target; none
  * leaves nobody.
- * @param choice - the polities chosen and the anchor
+ * @param choice - the territories chosen and the anchor
  * @returns the target, the choice and the anchor to set
  */
-function asChoice(choice: PolityChoice): Pick<ToolState, 'target' | 'choice' | 'choiceAnchor'> {
+function asChoice(choice: TerritoryChoice): Pick<ToolState, 'target' | 'choice' | 'choiceAnchor'> {
   if (isSeveral(choice.chosen))
     return { target: null, choice: choice.chosen, choiceAnchor: choice.anchor }
   return { target: choice.chosen[0] ?? null, choice: [], choiceAnchor: choice.anchor }
 }
 
 /**
- * The choice of several polities in `{Polities}` (`s26`): a click with ‹ctrl›, ‹cmd› or ‹shift›, and the filter narrowing
+ * The choice of several territories in `{Territories}` (`s26`): a click with ‹ctrl›, ‹cmd› or ‹shift›, and the filter narrowing
  * it — out of the undo line, like the target.
  * @param set - the store's setter
  * @param get - the store's getter
@@ -307,13 +307,13 @@ function choiceActions(
   get: () => ToolSlice
 ): Pick<ToolActions, 'chooseWith' | 'narrowChoice'> {
   return {
-    chooseWith: (polityId, keys, order): void => {
+    chooseWith: (territoryId, keys, order): void => {
       const { target, choice, choiceAnchor } = get()
       const current = {
         chosen: choice.length > 0 ? choice : target === null ? [] : [target],
         anchor: choiceAnchor,
       }
-      set(asChoice(nextChoice(current, polityId, keys, order)))
+      set(asChoice(nextChoice(current, territoryId, keys, order)))
     },
     narrowChoice: (shown): void => {
       const { choice, choiceAnchor } = get()
@@ -398,11 +398,11 @@ export const createToolSlice: StateCreator<
   selectTool: (tool: EditorTool): void => {
     set({ tool })
   },
-  chooseTarget: (polityId: string | null): void => {
-    set(asChoice({ chosen: polityId === null ? [] : [polityId], anchor: polityId }))
+  chooseTarget: (territoryId: string | null): void => {
+    set(asChoice({ chosen: territoryId === null ? [] : [territoryId], anchor: territoryId }))
   },
-  aimAt: (polityId: string): void => {
-    set({ tool: 'draw', ...asChoice({ chosen: [polityId], anchor: polityId }) })
+  aimAt: (territoryId: string): void => {
+    set({ tool: 'draw', ...asChoice({ chosen: [territoryId], anchor: territoryId }) })
   },
   ...choiceActions(set, get),
 

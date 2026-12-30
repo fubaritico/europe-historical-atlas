@@ -17,7 +17,7 @@ const GREEN = { r: 0, g: 255, b: 0 }
  * A square piece in `(u, v)`.
  * @param from - its north-west corner, on both axes
  * @param to - its south-east corner
- * @param colours - its polities' colours
+ * @param colours - its territories' colours
  * @param bandDepth - its vassal's depth of homage, `0` for none
  * @returns the piece
  */
@@ -28,7 +28,7 @@ function piece(
   bandDepth = 0
 ): OverlapHatch {
   return {
-    polities: colours.map((_, k) => `p${String(k)}`),
+    territories: colours.map((_, k) => `p${String(k)}`),
     bandDepth,
     colours,
     rings: [
@@ -52,13 +52,13 @@ const SURFACE = {
 
 /**
  * Half of a square, west or east of the limit `u = 0.5`.
- * @param polities - who contests it
+ * @param territories - who contests it
  * @param west - its west side
  * @param east - its east side
  * @returns the piece
  */
-const half = (polities: string[], west: number, east: number): OverlapHatch => ({
-  polities,
+const half = (territories: string[], west: number, east: number): OverlapHatch => ({
+  territories,
   bandDepth: 1,
   colours: [RED, BLUE],
   rings: [
@@ -103,7 +103,7 @@ describe('hatchBuffers', () => {
     })
   })
 
-  // CORE-486: a polity with no fill lays an empty stripe — its colour and presence at nought, the other's painted.
+  // CORE-486: a territory with no fill lays an empty stripe — its colour and presence at nought, the other's painted.
   describe('an empty stripe', () => {
     it('marks a painted stripe present and an empty one absent, on every vertex of its piece', () => {
       const { presence, colours } = hatchBuffers(
@@ -164,7 +164,7 @@ describe('hatchBuffers', () => {
 
   // The dev, 2026-12-28, on Severia in 1500: Lithuania's lands held by Moscow kept their limits from afar, each piece
   // banded along its own outline whatever the zoom.
-  describe('the lands of one suzerain contested by one polity', () => {
+  describe('the lands of one suzerain contested by one territory', () => {
     const HOMAGE = homageLevels([
       { id: 'moscow', suzerain: null },
       { id: 'lithuania', suzerain: null },
@@ -214,7 +214,7 @@ describe('hatchBuffers', () => {
       expect(levels[0]).toEqual(new Set([0]))
     })
 
-    it('names who contests a piece at each level, whatever the order of its polities', () => {
+    it('names who contests a piece at each level, whatever the order of its territories', () => {
       expect([
         hatchGroups(['moscow', 'bryansk'], HOMAGE)[0] ===
           hatchGroups(['chernigov', 'moscow'], HOMAGE)[0],

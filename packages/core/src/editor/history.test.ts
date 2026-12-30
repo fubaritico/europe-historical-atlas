@@ -80,7 +80,7 @@ describe('createHistory', () => {
     })
 
     it('CARRIES THE KIND BESIDE THE LABEL, so an icon is never keyed on display text', () => {
-      // A polity *being* its display string is what gave the old payload nine colour regexes and an
+      // A territory *being* its display string is what gave the old payload nine colour regexes and an
       // ordering that had to test the United Kingdom before Ireland. The panel's icon reads `kind`.
       const history = createHistory(probe(0), { clone: cloneProbe })
       history.commit({ kind: 'move-anchor', label: 'déplacer une ancre' }, probe(1))
@@ -411,11 +411,11 @@ describe('createHistory', () => {
 
     it('carries an empty document, which is how a year authored from scratch starts', () => {
       const doc = sharedBorderDocument()
-      doc.polities = []
+      doc.territories = []
       doc.claims = []
       const history = createHistory(doc, { clone: cloneYearDocument })
       history.commit(step('remove-everyone'), doc)
-      expect(history.undo()?.polities).toEqual([])
+      expect(history.undo()?.territories).toEqual([])
     })
   })
 })

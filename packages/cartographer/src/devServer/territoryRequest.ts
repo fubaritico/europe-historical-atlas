@@ -1,19 +1,19 @@
-import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
+import { TERRITORY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 import { WIKIDATA_ID } from '@europe-historical-atlas/core/data/wikidataId'
 
-import type { PolityRank } from '@europe-historical-atlas/core/data/ranks'
+import type { TerritoryRank } from '@europe-historical-atlas/core/data/ranks'
 
 /**
- * What the page sends to create a polity's territory in the CMS (CARTO-498, « Ajouter au CMS »): the names Wikidata
- * gave and the author kept, the polity's rank as the territory's kind, its Wikidata item and its years.
+ * What the page sends to create a territory's record in the CMS (CARTO-498, « Ajouter au CMS »): the names Wikidata
+ * gave and the author kept, the territory's rank as the territory's kind, its Wikidata item and its years.
  */
 export interface TerritoryRequest {
   /** Its French name — the CMS's « Nom », required there. */
   name: string
   /** Its English name — required in the CMS too (CMS-495: a translation field is never left empty). */
   nameEn: string
-  /** The polity's rank, which is a kind of territory: the ranks are the head of the CMS's list of kinds. */
-  kind: PolityRank
+  /** The territory's rank, which is a kind of territory: the ranks are the head of the CMS's list of kinds. */
+  kind: TerritoryRank
   /**
    * Its Wikidata item, `Q1234`: how a territory already in the CMS is found instead of created twice. `null` for a
    * territory that has none (CARTO-794): it is created, and the number the CMS gives it is its identifier.
@@ -26,7 +26,7 @@ export interface TerritoryRequest {
 }
 
 /** The ranks, for a kind to be checked among them. */
-const RANKS: ReadonlySet<string> = new Set(POLITY_RANKS)
+const RANKS: ReadonlySet<string> = new Set(TERRITORY_RANKS)
 
 /**
  * A text field of the request, trimmed.

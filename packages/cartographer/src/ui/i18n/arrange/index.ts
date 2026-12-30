@@ -5,12 +5,12 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /**
  * A message of {@link ARRANGE_MESSAGES}: what a stacking command says it did. `move` is the command's own
- * label, from the shared actions catalogue — one label per action — and `name` the polity's, verbatim.
+ * label, from the shared actions catalogue — one label per action — and `name` the territory's, verbatim.
  *
  * Its messages, and the values they take:
  * - `moved` — A move done — the result zone's line, and the history step's name.
- * - `needsPolity` — A stacking key with no polity selected.
- * - `alreadyInPlace` — A polity already at the end it is pushed toward — or an image (`name` its file's name).
+ * - `needsTerritory` — A stacking key with no territory selected.
+ * - `alreadyInPlace` — A territory already at the end it is pushed toward — or an image (`name` its file's name).
  * - `needsImage` — A stacking key in the images' mode with no image selected (CARTO-708).
  * - `imageLocked`, `imageUnlocked` — A reference image locked or unlocked — the history step's name (`name`).
  */

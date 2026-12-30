@@ -3,9 +3,9 @@ import type { PaintStyle } from '../../../canvas/paint/painter'
 import type { ReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import type { ResultRelay } from '../../../persistence/resultRelay'
 import type { SessionKeeper } from '../../../persistence/sessionKeeper'
-import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { SessionStore } from '../../../state/sessionStore'
 import type { CartographerStoreHook } from '../../../state/store'
+import type { TerritoryColourSource } from '../../../state/territoryColourSource'
 import type { WikidataSource } from '../../../wikidata/wikidataSource'
 import type { MapNameSource } from '../../utils/mapNameSource'
 import type { BackdropLoad } from '../MapArea'
@@ -42,21 +42,21 @@ export interface EditorProps {
   onCloseMap: () => void
   /** The start screen's reading of the maps, its clock, and a map opened from its list (CARTO-536). */
   start: Pick<StartScreenProps, 'maps' | 'now' | 'onOpenMap'>
-  /** Édition › Copier: the polity or the stretch selected, as ‹cmd+C› (CARTO-345). */
+  /** Édition › Copier: the territory or the stretch selected, as ‹cmd+C› (CARTO-345). */
   onCopy: () => void
   /** Édition › Coller les entités: what the clipboard holds, as ‹cmd+V› (CARTO-345). */
   onPaste: () => void
-  /** Édition › Tout sélectionner: every point of the polity selected, as ‹cmd+A› (`open-outlines.md`). */
+  /** Édition › Tout sélectionner: every point of the territory selected, as ‹cmd+A› (`open-outlines.md`). */
   onSelectAll: () => void
-  /** Édition › Copier la fiche: the polity selected's sheet alone, as ‹shift+cmd+C› (CARTO-345). */
+  /** Édition › Copier la fiche: the territory selected's sheet alone, as ‹shift+cmd+C› (CARTO-345). */
   onCopySheet: () => void
   /** The map open's name, which *Save as…* changes — written in the top bar; `null` shows the start screen (CARTO-536). */
   mapName: MapNameSource
   /** The canvas's undo and redo, for the document bar's buttons. */
   history: HistoryRelay
-  /** Where the polities' colours come from — one source for the canvas and every panel. */
-  colours: PolityColourSource
-  /** Where the polity form reads Wikidata from (CARTO-243) — the public API, a stub in tests. */
+  /** Where the territories' colours come from — one source for the canvas and every panel. */
+  colours: TerritoryColourSource
+  /** Where the territory form reads Wikidata from (CARTO-243) — the public API, a stub in tests. */
   wikidata: WikidataSource
   /**
    * Messages from outside React for the result zone — the stacking keys' answers

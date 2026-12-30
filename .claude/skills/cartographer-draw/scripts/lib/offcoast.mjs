@@ -3,12 +3,12 @@ import { KM_PER_DEGREE, kmBetween, kmToSegment, sampleSegment } from './geo.mjs'
 import { OFF_COAST_KM, ON_SHORE_KM, SHORE_REACH_KM, SHORT_OF_SHORE_KM } from './thresholds.mjs'
 
 /**
- * The stretches of a polity's edge that run out over the sea, off the shore — whatever the gap (the dev,
+ * The stretches of a territory's edge that run out over the sea, off the shore — whatever the gap (the dev,
  * 2026-11-09: the north of the Black Sea, the Aegean coast of Turkey, Holland, left by the coast pass without a word).
  *
  * The coast pass planned only a run whose ends lay within 15 km of the shore and which ran within 25 km of it; a sea
  * crossing only when over 10 km and 90 % water. Whatever fell between was dropped silently. This measure follows the
- * edges themselves, sampled every kilometre, against the shore's segments: an edge no other polity draws, with a sample
+ * edges themselves, sampled every kilometre, against the shore's segments: an edge no other territory draws, with a sample
  * **on the water** farther than {@link OFF_COAST_KM} from the shore, is off. Consecutive ones make a stretch, to erase
  * and redraw on the mask. A sample on land is never counted: an edge short of the shore and a border with nobody's
  * ground look the same from the edge — that one is measured from the shore (`unclaimedShores`). Pure.
@@ -100,7 +100,7 @@ export function shoreDistance(shores) {
  * @param {(p: LonLat) => number} distance - from {@link shoreDistance}
  * @param {(p: LonLat) => boolean} isLand - the mask the Pen follows
  * @param {Set<number[]>} [skip] - rings to leave out (from {@link ringsOnContours})
- * @returns {{ polity: string, claim: number, ring: number, from: number, to: number, edges: number, km: number,
+ * @returns {{ territory: string, claim: number, ring: number, from: number, to: number, edges: number, km: number,
  *   worstKm: number, at: LonLat, whole: boolean }[]} each stretch, by its claim's and ring's positions in the map, from its
  *   first anchor to its last, its length, its worst gap and where it is; `whole` when every edge of the ring is off — an
  *   island never drawn on its coast, for the ledger, not a retrace
@@ -139,7 +139,7 @@ export function offCoastStretches(map, distance, isLand, skip = new Set()) {
           km += o.km
           if (o.worst > worst.worst) worst = o
         }
-        found.push({ polity: claim.polity, claim: claimAt, ring: index, from: ring[0], to: ring[0], edges: n, km,
+        found.push({ territory: claim.territory, claim: claimAt, ring: index, from: ring[0], to: ring[0], edges: n, km,
           worstKm: worst.worst, at: worst.at, whole: true })
         return
       }
@@ -157,7 +157,7 @@ export function offCoastStretches(map, distance, isLand, skip = new Set()) {
           if (o.worst > worst.worst) worst = o
           k++
         }
-        found.push({ polity: claim.polity, claim: claimAt, ring: index, from: ring[first % n], to: ring[k % n],
+        found.push({ territory: claim.territory, claim: claimAt, ring: index, from: ring[first % n], to: ring[k % n],
           edges: k - first, km, worstKm: worst.worst, at: worst.at, whole: false })
       }
     })
@@ -166,9 +166,9 @@ export function offCoastStretches(map, distance, isLand, skip = new Set()) {
 }
 
 /**
- * The nearest polity's edge to a point, within {@link SHORT_OF_SHORE_KM}.
+ * The nearest territory's edge to a point, within {@link SHORT_OF_SHORE_KM}.
  * @param {YearMap} map - the map
- * @returns {(p: LonLat) => { km: number, polity: string | null }} the nearest edge's distance and polity; `Infinity`
+ * @returns {(p: LonLat) => { km: number, territory: string | null }} the nearest edge's distance and territory; `Infinity`
  *   and `null` beyond the reach
  */
 export function edgeDistance(map) {
@@ -177,14 +177,14 @@ export function edgeDistance(map) {
   for (const claim of map.claims) {
     for (const ring of claim.rings) {
       ring.forEach((anchor, k) => {
-        segments.push({ a: map.anchors[anchor], b: map.anchors[ring[(k + 1) % ring.length]], item: claim.polity })
+        segments.push({ a: map.anchors[anchor], b: map.anchors[ring[(k + 1) % ring.length]], item: claim.territory })
       })
     }
   }
   const nearest = segmentGrid(segments)
   return (p) => {
     const found = nearest(p, SHORT_OF_SHORE_KM)
-    return { km: found.km, polity: found.item }
+    return { km: found.km, territory: found.item }
   }
 }
 
@@ -217,16 +217,16 @@ export function inlandOf(pts, k, closed, isLand) {
 }
 
 /**
- * The shores nobody holds while a polity stands just behind them — a coast drawn short of the sea (the Aegean coast of
+ * The shores nobody holds while a territory stands just behind them — a coast drawn short of the sea (the Aegean coast of
  * Turkey in 1300: 35 of 56 shore samples nobody's). Each shore point is tested a kilometre inland; a run of points held by
- * nobody, the nearest polity's edge within {@link SHORT_OF_SHORE_KM}, is a stretch whose coast is to be pushed out to the
+ * nobody, the nearest territory's edge within {@link SHORT_OF_SHORE_KM}, is a stretch whose coast is to be pushed out to the
  * shore. Farther, the shore is truly empty (the Arctic, a desert's coast) and is left alone.
  * @param {YearMap} map - the map
  * @param {readonly { points: readonly LonLat[], closed: boolean }[]} shores - the sea's shores
  * @param {(p: LonLat) => boolean} isLand - the mask
  * @param {(p: LonLat) => string[]} holders - who holds a point (`holdersAt` bound to the map)
- * @returns {{ polity: string, from: LonLat, to: LonLat, points: number, km: number, worstKm: number,
- *   shore: LonLat[] }[]} each stretch, by the polity behind it, its two ends on the shore, its length, its widest gap and
+ * @returns {{ territory: string, from: LonLat, to: LonLat, points: number, km: number, worstKm: number,
+ *   shore: LonLat[] }[]} each stretch, by the territory behind it, its two ends on the shore, its length, its widest gap and
  *   its shore points
  */
 export function unclaimedShores(map, shores, isLand, holders) {
@@ -234,25 +234,25 @@ export function unclaimedShores(map, shores, isLand, holders) {
   const found = []
   for (const shore of shores) {
     const pts = shore.points
-    /** @type {({ polity: string, gap: number } | null)[]} */
+    /** @type {({ territory: string, gap: number } | null)[]} */
     const state = pts.map((p, k) => {
       const inland = inlandOf(pts, k, shore.closed, isLand)
       if (inland === undefined || holders(inland).length > 0) return null
       const near = nearest(inland)
-      return near.polity !== null && near.km <= SHORT_OF_SHORE_KM ? { polity: near.polity, gap: near.km } : null
+      return near.territory !== null && near.km <= SHORT_OF_SHORE_KM ? { territory: near.territory, gap: near.km } : null
     })
     // A closed shore (the Black Sea, the Caspian) is walked round from a point held or empty, so a stretch across its
     // first point is one stretch, and its closing segment counts (review of 2026-11-09).
     const n = pts.length
-    // Start where a stretch cannot be running: a point no polity is short of, or where the polity behind changes.
-    const breakAt = state.findIndex((st, i) => st === null || st.polity !== state[(i - 1 + n) % n]?.polity)
+    // Start where a stretch cannot be running: a point no territory is short of, or where the territory behind changes.
+    const breakAt = state.findIndex((st, i) => st === null || st.territory !== state[(i - 1 + n) % n]?.territory)
     if (shore.closed && breakAt < 0 && state[0] !== null) {
-      // The whole closed shore short of one polity: one stretch round, its closing segment counted.
-      const s0 = /** @type {{ polity: string, gap: number }} */ (state[0])
+      // The whole closed shore short of one territory: one stretch round, its closing segment counted.
+      const s0 = /** @type {{ territory: string, gap: number }} */ (state[0])
       let km = 0
       for (let i = 0; i < n; i++) km += kmBetween(pts[i], pts[(i + 1) % n])
       const worst = Math.max(...state.map((st) => st?.gap ?? 0))
-      found.push({ polity: s0.polity, from: pts[0], to: pts[0], points: n, km, worstKm: worst, shore: [...pts, pts[0]] })
+      found.push({ territory: s0.territory, from: pts[0], to: pts[0], points: n, km, worstKm: worst, shore: [...pts, pts[0]] })
       continue
     }
     const begin = shore.closed ? Math.max(0, breakAt) : 0
@@ -268,7 +268,7 @@ export function unclaimedShores(map, shores, isLand, holders) {
       const first = k
       let km = 0
       let worst = s.gap
-      while (k + 1 < end && state[at(k + 1)]?.polity === s.polity) {
+      while (k + 1 < end && state[at(k + 1)]?.territory === s.territory) {
         km += kmBetween(pts[at(k)], pts[at(k + 1)])
         worst = Math.max(worst, /** @type {{ gap: number }} */ (state[at(k + 1)]).gap)
         k++
@@ -276,7 +276,7 @@ export function unclaimedShores(map, shores, isLand, holders) {
       if (k > first) {
         const shorePts = []
         for (let i = first; i <= k; i++) shorePts.push(pts[at(i)])
-        found.push({ polity: s.polity, from: pts[at(first)], to: pts[at(k)], points: k - first + 1, km, worstKm: worst,
+        found.push({ territory: s.territory, from: pts[at(first)], to: pts[at(k)], points: k - first + 1, km, worstKm: worst,
           shore: shorePts })
       }
       k++
@@ -287,7 +287,7 @@ export function unclaimedShores(map, shores, isLand, holders) {
 
 /**
  * A planned retrace, in the shape the pilot's `junction` takes.
- * @typedef {{ polity: string, startAt: LonLat, startEdge: LonLat[] | null, endAt: LonLat, endEdge: LonLat[] | null,
+ * @typedef {{ territory: string, startAt: LonLat, startEdge: LonLat[] | null, endAt: LonLat, endEdge: LonLat[] | null,
  *   interior: number, interiorAt: LonLat[], path: LonLat[], km: number, expectedKm2: number }} ShoreRetrace
  */
 
@@ -296,8 +296,8 @@ export function unclaimedShores(map, shores, isLand, holders) {
  * 2026-11-09: *"simplify, so the retouch is as simple as possible"*). Round 2 retraced whole free runs, hundreds of
  * anchors already on the coast, and the retrace tool lost its way on them.
  *
- * A stretch is the run of the polity's ring from one anchor to another: for one over the sea, its own anchors; for a
- * shore nobody holds, the polity's anchors nearest its two ends, the way between them that is the shorter. Each end on
+ * A stretch is the run of the territory's ring from one anchor to another: for one over the sea, its own anchors; for a
+ * shore nobody holds, the territory's anchors nearest its two ends, the way between them that is the shorter. Each end on
  * the shore stays as it is; an end off it takes a junction point inland on the ring (the dev's method, `gestures.md`),
  * so neither a neighbour nor a shore anchor is needed — a ring alone (the Aegean coast of Turkey) is planned like any
  * other. A retrace that would change nothing (no anchor replaced, the coast within {@link OFF_COAST_KM} of the edge all
@@ -306,30 +306,30 @@ export function unclaimedShores(map, shores, isLand, holders) {
  * @param {readonly { points: LonLat[], closed: boolean }[]} shores - the sea's shores
  * @param {(p: LonLat) => number} distance - from {@link shoreDistance}
  * @param {(p: LonLat) => boolean} isLand - the mask
- * @param {readonly { polity: string, claim: number, ring: number, from: number, to: number, whole: boolean }[]} out -
+ * @param {readonly { territory: string, claim: number, ring: number, from: number, to: number, whole: boolean }[]} out -
  *   from {@link offCoastStretches}
- * @param {readonly { polity: string, from: LonLat, to: LonLat }[]} short - from {@link unclaimedShores}
- * @returns {{ runs: ShoreRetrace[], refused: { polity: string, at: LonLat, why: string }[], unchanged: number }} one
+ * @param {readonly { territory: string, from: LonLat, to: LonLat }[]} short - from {@link unclaimedShores}
+ * @returns {{ runs: ShoreRetrace[], refused: { territory: string, at: LonLat, why: string }[], unchanged: number }} one
  *   retrace per stretch, each once; the stretches left, with why; how many would have changed nothing
  */
 export function shoreRetraces(map, shores, distance, isLand, out, short) {
   const onShore = (/** @type {number} */ a) => distance(map.anchors[a]) <= ON_SHORE_KM
   /** @type {Map<string, ShoreRetrace>} */
   const runs = new Map()
-  /** @type {{ polity: string, at: LonLat, why: string }[]} */
+  /** @type {{ territory: string, at: LonLat, why: string }[]} */
   const refused = []
   let unchanged = 0
   /**
    * The retrace of a ring's stretch, forward from position i to position j.
-   * @param {string} polity - the polity
+   * @param {string} territory - the territory
    * @param {number[]} ring - its ring
    * @param {number} i - the first anchor's position
    * @param {number} j - the last anchor's position
    * @returns {void}
    */
-  const plan = (polity, ring, i, j) => {
+  const plan = (territory, ring, i, j) => {
     const n = ring.length
-    const key = `${polity}:${ring[i]}-${ring[j]}`
+    const key = `${territory}:${ring[i]}-${ring[j]}`
     if (runs.has(key)) return
     /** @type {number[]} */
     const anchors = []
@@ -351,7 +351,7 @@ export function shoreRetraces(map, shores, distance, isLand, out, short) {
     )
     const [start, end] = ends
     if (start === null || end === null) {
-      refused.push({ polity, at: map.anchors[ring[i]], why: 'no junction point inland within reach' })
+      refused.push({ territory, at: map.anchors[ring[i]], why: 'no junction point inland within reach' })
       return
     }
     // An end of its own on the shore is kept: the retrace starts from it. An end off the shore leaves with the run.
@@ -363,7 +363,7 @@ export function shoreRetraces(map, shores, distance, isLand, out, short) {
     const old = [start.point, ...leaving.map((a) => map.anchors[a]), end.point]
     const match = matchRun(old, shores, { endKm: SHORE_REACH_KM, alongKm: SHORE_REACH_KM })
     if ('refused' in match) {
-      refused.push({ polity, at: old[0], why: match.refused })
+      refused.push({ territory, at: old[0], why: match.refused })
       return
     }
     // Nothing replaced and the coast within reach of the edge all along: the edge already lies on the shore, by the
@@ -375,7 +375,7 @@ export function shoreRetraces(map, shores, distance, isLand, out, short) {
       return
     }
     runs.set(key, {
-      polity,
+      territory,
       startAt: start.point,
       startEdge: start.edge === null ? null : start.edge.map((a) => map.anchors[a]),
       endAt: end.point,
@@ -389,25 +389,25 @@ export function shoreRetraces(map, shores, distance, isLand, out, short) {
   }
   for (const s of out) {
     if (s.whole) {
-      refused.push({ polity: s.polity, at: map.anchors[s.from], why: 'the whole ring is off the shore: an island to redraw' })
+      refused.push({ territory: s.territory, at: map.anchors[s.from], why: 'the whole ring is off the shore: an island to redraw' })
       continue
     }
     const ring = map.claims[s.claim]?.rings[s.ring]
-    if (ring === undefined || map.claims[s.claim].polity !== s.polity) {
-      refused.push({ polity: s.polity, at: map.anchors[s.from], why: 'its ring is not in the map any more' })
+    if (ring === undefined || map.claims[s.claim].territory !== s.territory) {
+      refused.push({ territory: s.territory, at: map.anchors[s.from], why: 'its ring is not in the map any more' })
       continue
     }
     const [i, j] = [ring.indexOf(s.from), ring.indexOf(s.to)]
     // Both ends must be in the ring, or `plan` would walk it round for an end it never meets.
     if (i < 0 || j < 0) {
-      refused.push({ polity: s.polity, at: map.anchors[s.from], why: 'its ring is not in the map any more' })
+      refused.push({ territory: s.territory, at: map.anchors[s.from], why: 'its ring is not in the map any more' })
       continue
     }
-    plan(s.polity, ring, i, j)
+    plan(s.territory, ring, i, j)
   }
   for (const s of short) {
-    const rings = map.claims.filter((c) => c.polity === s.polity).flatMap((c) => c.rings)
-    // The polity's anchors nearest the stretch's two ends, on one ring, within reach of it.
+    const rings = map.claims.filter((c) => c.territory === s.territory).flatMap((c) => c.rings)
+    // The territory's anchors nearest the stretch's two ends, on one ring, within reach of it.
     /** @type {{ ring: number[], a: number, b: number, gap: number } | null} */
     let best = null
     for (const ring of rings) {
@@ -419,19 +419,19 @@ export function shoreRetraces(map, shores, distance, isLand, out, short) {
       if (a !== b && gap <= SHORT_OF_SHORE_KM && (best === null || gap < best.gap)) best = { ring, a, b, gap }
     }
     if (best === null) {
-      refused.push({ polity: s.polity, at: s.from, why: 'no two anchors of the polity near its ends' })
+      refused.push({ territory: s.territory, at: s.from, why: 'no two anchors of the territory near its ends' })
       continue
     }
     const { ring, a, b } = best
     const n = ring.length
-    // The way between them that is the shorter: the polity's edge behind this stretch, not the rest of its outline.
+    // The way between them that is the shorter: the territory's edge behind this stretch, not the rest of its outline.
     const along = (/** @type {number} */ x, /** @type {number} */ y) => {
       let km = 0
       for (let k = x; k !== y; k = (k + 1) % n) km += kmBetween(map.anchors[ring[k]], map.anchors[ring[(k + 1) % n]])
       return km
     }
-    if (along(a, b) <= along(b, a)) plan(s.polity, ring, a, b)
-    else plan(s.polity, ring, b, a)
+    if (along(a, b) <= along(b, a)) plan(s.territory, ring, a, b)
+    else plan(s.territory, ring, b, a)
   }
   return { runs: [...runs.values()], refused, unchanged }
 }

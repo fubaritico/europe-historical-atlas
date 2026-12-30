@@ -57,17 +57,17 @@ afterEach(() => {
 
 describe('copySelection', () => {
   describe('happy path', () => {
-    it('copies the polity selected and says it, with the map and the paste key', () => {
+    it('copies the territory selected and says it, with the map and the paste key', () => {
       const to = deps()
       copySelection(selection(), to)
 
-      expect(to.kept.map((each) => each.kind)).toEqual(['polities'])
+      expect(to.kept.map((each) => each.kind)).toEqual(['territories'])
       expect(to.said).toEqual([
         'Copié : Reaume de France, de 1100-backup-2026-11-02 — ⌘V dans une autre carte pour coller',
       ])
     })
 
-    it('copies two anchors that follow one another as points, rather than the polity', () => {
+    it('copies two anchors that follow one another as points, rather than the territory', () => {
       const to = deps()
       copySelection(selection({ selectedAnchors: [1, 2] }), to)
 
@@ -89,25 +89,24 @@ describe('copySelection', () => {
   })
 
   describe('variants', () => {
-    // CARTO-769, s26: the polities chosen together in {Polities} are copied all, and pasted as before.
-    it('copies the polities chosen together, with no target, and counts them', () => {
+    // CARTO-769, s26: the territories chosen together in {Territories} are copied all, and pasted as before.
+    it('copies the territories chosen together, with no target, and counts them', () => {
       const to = deps()
       const copy = copySelection(selection({ target: null, choice: ['fr-couronne', 'hre'] }), to)
 
-      expect(copy?.kind === 'polities' ? copy.polities.map((each) => each.polity.id) : []).toEqual([
-        'fr-couronne',
-        'hre',
-      ])
+      expect(
+        copy?.kind === 'territories' ? copy.territories.map((each) => each.territory.id) : []
+      ).toEqual(['fr-couronne', 'hre'])
       expect(to.said).toEqual([
         'Copié : 2 territoires, de 1100-backup-2026-11-02 — ⌘V dans une autre carte pour coller',
       ])
     })
 
-    it('copies the polity when a single anchor is selected, one point being no stretch', () => {
+    it('copies the territory when a single anchor is selected, one point being no stretch', () => {
       const to = deps()
       copySelection(selection({ selectedAnchors: [1] }), to)
 
-      expect(to.kept.map((each) => each.kind)).toEqual(['polities'])
+      expect(to.kept.map((each) => each.kind)).toEqual(['territories'])
     })
 
     it('says in English what was copied, with the other system’s key', () => {
@@ -140,7 +139,7 @@ describe('copySelection', () => {
       expect(to.said).toEqual(['Sélectionnez un territoire ou des points à copier'])
     })
 
-    it('copies nothing when the polity aimed at is no longer in the map', () => {
+    it('copies nothing when the territory aimed at is no longer in the map', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const to = deps()
 
@@ -203,9 +202,9 @@ describe('copySelection', () => {
     })
   })
 
-  // The dev, 2026-11-05: ‹shift+cmd+C› copies the polity selected's sheet alone.
+  // The dev, 2026-11-05: ‹shift+cmd+C› copies the territory selected's sheet alone.
   describe('the sheet alone', () => {
-    it('copies the sheet of the polity selected, says it, and an opened map says it held', () => {
+    it('copies the sheet of the territory selected, says it, and an opened map says it held', () => {
       const to = deps()
       const copy = copySheetOfSelection(selection({ selectedAnchors: [1, 2] }), to)
       if (copy === null) throw new Error('France’s sheet is copied')
@@ -219,7 +218,7 @@ describe('copySelection', () => {
       )
     })
 
-    it('copies nothing with no polity selected, and says so', () => {
+    it('copies nothing with no territory selected, and says so', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const to = deps()
 
@@ -228,13 +227,13 @@ describe('copySelection', () => {
     })
   })
 
-  // Review ARCH-002, 2026-11-05: a polity's menu copies the polity whole, even with points selected.
-  describe('a polity’s menu', () => {
-    it('copies the polity whole with points selected, which ‹cmd+C› would copy instead', () => {
+  // Review ARCH-002, 2026-11-05: a territory's menu copies the territory whole, even with points selected.
+  describe('a territory’s menu', () => {
+    it('copies the territory whole with points selected, which ‹cmd+C› would copy instead', () => {
       const to = deps()
 
       expect(answerCopyRequest(selection({ selectedAnchors: [1, 2] }), 'all', to)?.kind).toBe(
-        'polities'
+        'territories'
       )
     })
 

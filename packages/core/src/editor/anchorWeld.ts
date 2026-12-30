@@ -21,10 +21,10 @@ import type { YearDocument } from '../data/yearDocument'
  * cannot it is kept as it was, orphaned in {Overrides}, as `removeAnchors` keeps one (never dropped silently).
  */
 
-/** What a weld or a thread did: the polities whose rings now hold the anchor. */
+/** What a weld or a thread did: the territories whose rings now hold the anchor. */
 export interface WeldDone {
-  /** The polities whose rings hold the surviving anchor, in claim order. */
-  polities: string[]
+  /** The territories whose rings hold the surviving anchor, in claim order. */
+  territories: string[]
 }
 
 /** Why a weld was refused — nothing was written. */
@@ -54,7 +54,7 @@ function weldedRun(run: readonly number[], from: number, into: number): number[]
 }
 
 /**
- * The polities whose claim holds one of the rings given.
+ * The territories whose claim holds one of the rings given.
  * @param doc - the document to read
  * @param rings - the rings, by identity
  * @returns their ids, in claim order
@@ -62,7 +62,7 @@ function weldedRun(run: readonly number[], from: number, into: number): number[]
 function holdersOf(doc: YearDocument, rings: readonly number[][]): string[] {
   return doc.claims
     .filter((claim) => claim.rings.some((ring) => rings.includes(ring)))
-    .map((claim) => claim.polity)
+    .map((claim) => claim.territory)
 }
 
 /**
@@ -141,7 +141,7 @@ function foldSpikes(ring: readonly number[], open: boolean): number[] {
 }
 
 /**
- * The polities whose rings hold an anchor.
+ * The territories whose rings hold an anchor.
  * @param doc - the document to read
  * @param index - the anchor
  * @returns their ids, in claim order
@@ -149,7 +149,7 @@ function foldSpikes(ring: readonly number[], open: boolean): number[] {
 function holders(doc: YearDocument, index: number): string[] {
   return doc.claims
     .filter((claim) => claim.rings.some((ring) => ring.includes(index)))
-    .map((claim) => claim.polity)
+    .map((claim) => claim.territory)
 }
 
 /** A ring a weld touches: the ring itself, whether it is open, and what the weld makes of it. */
@@ -203,7 +203,7 @@ function closeJoined(doc: YearDocument, plans: readonly WeldPlan[]): void {
  * @param doc - the document to edit
  * @param from - the anchor dragged
  * @param into - the anchor it is dropped on
- * @returns the polities now holding `into`, a refusal, or `null` when `from` is held by no ring, either is
+ * @returns the territories now holding `into`, a refusal, or `null` when `from` is held by no ring, either is
  *   not an anchor, or they are the same — and then nothing was written
  */
 export function weldAnchor(
@@ -225,7 +225,7 @@ export function weldAnchor(
   closeJoined(doc, plans)
   for (const { live, ring } of plans) live.splice(0, live.length, ...ring)
   for (const dressed of doc.runs) dressed.run = weldedRun(dressed.run, from, into)
-  return { polities: holders(doc, into) }
+  return { territories: holders(doc, into) }
 }
 
 /**
@@ -236,7 +236,7 @@ export function weldAnchor(
  * @param a - one end of the stretch
  * @param b - the other end
  * @param point - where on the stretch, `[longitude, latitude]`
- * @returns the polities whose rings gained the anchor; `'pinch'` when a ring running from `a` to `b`
+ * @returns the territories whose rings gained the anchor; `'pinch'` when a ring running from `a` to `b`
  *   already holds it elsewhere — threading would make it visit the point twice, and skipping it would leave
  *   the very sliver a weld removes; or `null` when no ring runs from `a` to `b`, or the anchor is one of the
  *   two ends — and then nothing was written
@@ -261,5 +261,5 @@ export function threadAnchor(
     const at = runStepAt(dressed.run, a, b)
     if (at >= 0 && !dressed.run.includes(index)) dressed.run.splice(at + 1, 0, index)
   }
-  return { polities: holdersOf(doc, rings) }
+  return { territories: holdersOf(doc, rings) }
 }

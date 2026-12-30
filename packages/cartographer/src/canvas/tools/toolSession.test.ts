@@ -73,7 +73,7 @@ function overlay(overrides: Partial<OverlayInputs> = {}): OverlayInputs {
 
 describe('toolSession', () => {
   describe('the action sentence from too far out (H-34)', () => {
-    it('asks to zoom in to draw, still naming the polity the Pen would draw in', () => {
+    it('asks to zoom in to draw, still naming the territory the Pen would draw in', () => {
       expect(actionSentence(action({ tooFar: true }))).toBe('Zoom in to draw in Reaume de France')
     })
 
@@ -89,7 +89,7 @@ describe('toolSession', () => {
       )
     })
 
-    it('still asks for a polity first when nobody is aimed at', () => {
+    it('still asks for a territory first when nobody is aimed at', () => {
       expect(actionSentence(action({ tooFar: true, targetName: null }))).toBe(
         'Select a territory to draw in'
       )
@@ -216,7 +216,7 @@ describe('toolSession', () => {
 
   describe('managed errors', () => {
     // s02 — "no subject, so the bar says what to do about it".
-    it('tells the author to select a polity when there is nobody to act on', () => {
+    it('tells the author to select a territory when there is nobody to act on', () => {
       expect(actionSentence(action({ targetName: null }))).toBe('Select a territory to draw in')
       expect(actionSentence(action({ tool: 'edit', targetName: null }))).toBe(
         'Select a territory to draw in'
@@ -403,9 +403,9 @@ describe('neighbourAnchors and penSnapAnchors', () => {
   describe('edge cases', () => {
     it('lists an anchor held by two neighbours once', () => {
       const document = sharedBorderDocument()
-      const [france] = document.polities
+      const [france] = document.territories
       if (france === undefined) throw new Error('the fixture has no territory')
-      document.polities.push({ ...france, id: 'third', name: 'Third' })
+      document.territories.push({ ...france, id: 'third', name: 'Third' })
       expect(neighbourAnchors(document, 'third')).toEqual([0, 1, 2, 3, 4, 5])
     })
   })
@@ -529,7 +529,7 @@ describe('extentHandles', () => {
 /** France `0 1 2 3` as a vassal of the Empire `1 4 5 2`: they share anchors 1 and 2. */
 function franceUnderTheEmpire(): ReturnType<typeof sharedBorderDocument> {
   const doc = sharedBorderDocument()
-  const france = doc.polities.find((polity) => polity.id === 'fr-couronne')
+  const france = doc.territories.find((territory) => territory.id === 'fr-couronne')
   if (france) france.suzerain = 'hre'
   return doc
 }
@@ -540,11 +540,11 @@ describe('extentHandles — the limits with the vassals', () => {
     expect(extentHandles(franceUnderTheEmpire(), 'hre', [])).toEqual([4, 5])
   })
 
-  it('keeps a shared anchor that lies on the extent outline — a tripoint against a foreign polity', () => {
+  it('keeps a shared anchor that lies on the extent outline — a tripoint against a foreign territory', () => {
     expect(extentHandles(franceUnderTheEmpire(), 'hre', [[1, 0]])).toEqual([0, 1, 4, 5])
   })
 
-  it('keeps every own anchor of a polity with no vassal', () => {
+  it('keeps every own anchor of a territory with no vassal', () => {
     expect(extentHandles(sharedBorderDocument(), 'hre', [])).toEqual([1, 2, 4, 5])
   })
 })

@@ -224,7 +224,7 @@ for (const [name, box] of Object.entries(BOXES)) {
   console.warn(`  ${name}: mask ${String(truth)} · ${row.join(' · ')}`)
 }
 
-const doc = JSON.parse(readFileSync(`packages/atlas/public/years/${year}/polities.json`, 'utf8')) as {
+const doc = JSON.parse(readFileSync(`packages/atlas/public/years/${year}/territories.json`, 'utf8')) as {
   anchors: [number, number][]
 }
 const cartographer = indexSegments(traces.cartographer)

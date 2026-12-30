@@ -45,9 +45,9 @@ describe('politicalRequest', () => {
     ).toEqual(new Set(['1,2,3', '4,5,6']))
   })
 
-  it('paints a polity whose author pinned a colour in that colour', () => {
+  it('paints a territory whose author pinned a colour in that colour', () => {
     const files = { year: 1100, ...saveYearDocument(sharedBorderDocument()) }
-    const france = files.registry.polities.find((polity) => polity.id === 'fr-couronne')
+    const france = files.registry.territories.find((territory) => territory.id === 'fr-couronne')
     if (france) france.colour = '#123456'
     const year: RegionSet = {
       ...projectRegions(toRegionPayload(files, META.bbox)),
@@ -55,7 +55,7 @@ describe('politicalRequest', () => {
     }
 
     const request = politicalRequest(createDevState(), year)
-    const index = year.regions.findIndex((region) => region.polityId === 'fr-couronne')
+    const index = year.regions.findIndex((region) => region.territoryId === 'fr-couronne')
 
     expect(request.colours?.[index]).toEqual({ r: 0x12, g: 0x34, b: 0x56 })
   })
@@ -64,7 +64,7 @@ describe('politicalRequest', () => {
     expect(politicalRequest(createDevState(), YEAR).colours).toBeUndefined()
   })
 
-  it('passes the year’s polities through untouched', () => {
+  it('passes the year’s territories through untouched', () => {
     expect(politicalRequest(createDevState(), AUTHORED_YEAR).regions).toBe(AUTHORED_YEAR.regions)
   })
 })

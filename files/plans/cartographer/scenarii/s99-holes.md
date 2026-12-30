@@ -27,7 +27,7 @@ recognised Illustrator's Pen and white arrow in them, and answered the fork in t
   refusing would make simplifying a shared border impossible, which is the tool's main job.
 
 **What this closes with it**: ⟨reuse border⟩ disappears as a Pen mode — reusing a neighbour's line is
-"duplicate this path into the selected polity", a command on an existing outline. Written up in
+"duplicate this path into the selected territory", a command on an existing outline. Written up in
 [s00](s00-index.md), tested in [02](s02-create-france-1100.md) and [03](s03-edit-existing-border.md).
 
 **What it hands to H-12**: the working format must store anchors once, with stable ids, and paths as lists
@@ -45,7 +45,7 @@ appartient à la France. Cette zone chevauche la France. Mais c'est un duché de
   is the definition of the relation.
 - **The suzerain is not re-cut.** France keeps its whole outline, which is legally correct — the duchy is
   _in_ the kingdom. No hole, no clipping, nothing to redraw.
-- **The more specific polity paints the cell.** This replaces `rasteriseRegions`'s current rule, which is
+- **The more specific territory paints the cell.** This replaces `rasteriseRegions`'s current rule, which is
   **"later index wins", silently** — meaning reordering the entries in a file would change the map.
   Hierarchy depth is deterministic and means something.
 - **The border between them comes out with the vassal hand on its own**, because the registry already
@@ -68,12 +68,12 @@ take · leave · adjust. Nothing implements it.
 
 The hole was never _whether_ but _what exactly_. The fields are now written down, field by field, with the
 adapter back to `RegionPayload`. **Rewritten 2026-09-27**: one folder per year, three files inside it —
-`registry.json` (who exists that year), `polities.json` (anchors and rings), `borders.json` (types and
+`registry.json` (who exists that year), `territories.json` (anchors and rings), `borders.json` (types and
 strokes). **Nothing is shared between years**, H-11 without exception. The earlier version shared one
 registry across all twenty-one centuries, which was my factoring and not the dev's decision, and it is what
 made the format hard: dated names and dated relations existed only to serve it. **`existsFrom` / `existsTo`
-are kept** — a date on a polity is a fact in its own file, not a reference to another one, and it is what
-warns that a polity was carried into a year it did not live in.
+are kept** — a date on a territory is a fact in its own file, not a reference to another one, and it is what
+warns that a territory was carried into a year it did not live in.
 
 **The one idea in it**: a ring is a **list of anchor indices**, not a list of coordinates. Two rings
 containing the same run of indices _are_ the same points — moving one moves both fills, and a sliver
@@ -84,7 +84,7 @@ objects, no node table**: the ring _is_ the path.
 topology model, and the shared registry removed names and ranks from all 21 year files.
 
 **Still open, and none of it blocks code**: coordinate precision (6 decimals is 10 cm against a 1.9 km
-cell), what a year referencing an unknown polity id should do, and `deliberateGaps` being keyed on
+cell), what a year referencing an unknown territory id should do, and `deliberateGaps` being keyed on
 anchor indices that a later deletion could invalidate.
 
 ### H-08 · The raster is too slow for live feedback
@@ -142,7 +142,7 @@ rivers and a graticule, and **no cities at all**.
 
 **Two remedies, in order of cost:**
 
-1. **Show each city with the polity that holds it.** Nearly free: the raster already answers "who owns this
+1. **Show each city with the territory that holds it.** Nearly free: the raster already answers "who owns this
    cell", and that query is already the planned worker API (`regionAt(u, v)`, recorded in known-issues for
    picking). Turn the layer on, read "Lyon · Holy Roman Empire", and the error is obvious with no extra
    data at all. **This is the real fix.**
@@ -168,7 +168,7 @@ approach. The third risks lying about where the vertices are.
 format nor the rasteriser changes. The hole existed only because there was no drawing target: once the tool
 knows _who_ is being drawn for, "is this a hole or another country?" stops being a question.
 
-**A hole is then given an owner at the moment it closes** — an existing polity · a new one · nobody,
+**A hole is then given an owner at the moment it closes** — an existing territory · a new one · nobody,
 deliberately. See H-26 below and [s02](s02-create-france-1100.md).
 
 **And most enclaves need no hole at all**: one held by a _vassal_ paints over its suzerain (H-05a). A hole
@@ -183,13 +183,13 @@ writing down.
 
 ## Open questions the scenarios surfaced
 
-### H-31 · Where does a polity's id come from? — **settled 2026-10-08, by the dev**
+### H-31 · Where does a territory's id come from? — **settled 2026-10-08, by the dev**
 
 **A hole nobody had recorded**, found by trying to write `s02`'s creation form. Three documents pointed in
 three directions and none of them answered it: [`format.md`](../format.md) shows `"fr-couronne"` and says
 *"ours, readable, unique within this year. Never a display name"*; `s02`'s form asks for eight fields and
-an id is **not** one of them; and [s07](s07-manage-the-registry.md) requires that renaming a polity keep
-its id — *"it is the same polity, with the same id"*. So the id is neither typed in nor derivable on
+an id is **not** one of them; and [s07](s07-manage-the-registry.md) requires that renaming a territory keep
+its id — *"it is the same territory, with the same id"*. So the id is neither typed in nor derivable on
 demand, and nothing said who mints one.
 
 **The dev's call: the form proposes one, and the author may rewrite it.** A slug of the name is offered
@@ -197,22 +197,22 @@ demand, and nothing said who mints one.
 
 **Why the other two were refused, and the argument is `format.md`'s own example.** A *frozen* slug can
 never produce `fr-couronne` from *"Reaume de France"* — the id in our own format document would be
-unreachable by our own tool. An *opaque counter* (`polity-1`) contradicts the type's "readable" and would
-put `{"between": ["polity-1", "polity-7"]}` in `borders.json`, which is the illegible key the ids were
+unreachable by our own tool. An *opaque counter* (`territory-1`) contradicts the type's "readable" and would
+put `{"between": ["territory-1", "territory-7"]}` in `borders.json`, which is the illegible key the ids were
 introduced to retire.
 
 **The consequence that makes it safe**: the name is read **once**, at creation. After that the id is a
 key — `borders.json` names a pair of them, a vassal tie names one, a colour override names one — and
 nothing re-derives it, which is exactly what `s07` demands.
 
-**Built at 4d-2 (c)**: `core/editor/polityId.ts` — `slugifyPolityName` folds latin accents and collapses
-everything else into hyphens, `proposePolityId` steps past the ids already in the year, counting from 2 so
+**Built at 4d-2 (c)**: `core/editor/territoryId.ts` — `slugifyTerritoryName` folds latin accents and collapses
+everything else into hyphens, `proposeTerritoryId` steps past the ids already in the year, counting from 2 so
 a first entry never looks numbered.
 
 **Two sub-decisions worth not re-opening.** A name in a non-latin script (Byzantium, Rus') yields **no
 proposal at all** rather than a transliteration: romanising it would be inventing a spelling, and an empty
 required field asks the author instead of answering for them. And there is **no character whitelist** —
-`yearPolitySchema` asks only for a non-empty string, nothing downstream treats an id as a path or a URL,
+`yearTerritorySchema` asks only for a non-empty string, nothing downstream treats an id as a path or a URL,
 and refusing a space would be the tool manufacturing a law where `s00` says every rule here is a default.
 What is refused is what genuinely breaks a file: an empty id, and one already taken.
 
@@ -231,7 +231,7 @@ segment as the keyboard equivalent. ~~**Double-click is not used** — it is the
 the two would collide.~~
 
 > **Amended 2026-10-17 — the dev asked for a double-click** (CARTO-246): with the white arrow, a
-> double-click inside a fill opens that polity's form (`s07`, *Opening the form from the map*); the dev
+> double-click inside a fill opens that territory's form (`s07`, *Opening the form from the map*); the dev
 > tested it the same day, *« le double-clic avec l'outil A fonctionne, c'est parfait »* (`7f0b2be`).
 > **Closing an outline still takes no double-click**: the Pen ignores it, and the rest of this entry
 > stands. The collision feared above was with the atlas's fly-to, a different application.
@@ -249,7 +249,7 @@ anchors with a marquee and dragging them. The rigid-or-bent question disappears 
 ### H-11 · Settled 2026-09-22
 
 **Every drawn year is independent.** The dev: _"pour être tranquille, chaque année dessinée est
-indépendante."_ Nothing is shared between years. A ring belongs to its polity, in its year, exactly as the
+indépendante."_ Nothing is shared between years. A ring belongs to its territory, in its year, exactly as the
 current format already has it.
 
 **Scope, so this is not misread**: sharing _inside_ a year stays — France and the Empire run over the same
@@ -282,13 +282,13 @@ the editor writes.
 
 Even-odd fill gives a figure-of-eight a hole where it crosses itself. Refuse it, repair it, or allow it?
 
-### H-17 · Deleting a polity — **settled 2026-10-12, by the dev**
+### H-17 · Deleting a territory — **settled 2026-10-12, by the dev**
 
 What becomes of its territory — unclaimed, or given to a neighbour? And what becomes of the stretches it
 shared with others?
 
-**Answered**: the polity and its outline go, the ground is left **unclaimed**, and the anchors it shared
-**stay** — the neighbour's border does not move (`s00`'s constraint; `removePolity` already keeps them).
+**Answered**: the territory and its outline go, the ground is left **unclaimed**, and the anchors it shared
+**stay** — the neighbour's border does not move (`s00`'s constraint; `removeTerritory` already keeps them).
 Every deletion is confirmed. Giving the ground to a neighbour is set aside, a gesture of its own if it
 is ever needed. [`s07`](s07-manage-the-registry.md), *Removing*.
 
@@ -345,23 +345,23 @@ tracing surface.
 Raised by the dev 2026-09-22, closing the session: _"les trous sont un peu comme des îles — mets dans une
 nation voisine."_
 
-An unclaimed pocket entirely surrounded by one polity is nearly always a defect, not a fact: nobody drew
-a donut on purpose. So it could be offered to the surrounding polity in one gesture, exactly as
+An unclaimed pocket entirely surrounded by one territory is nearly always a defect, not a fact: nobody drew
+a donut on purpose. So it could be offered to the surrounding territory in one gesture, exactly as
 [s11](s11-islands.md) offers a whole island.
 
-**Where it stops**: a pocket surrounded by _two or more_ polities is not obvious — and a genuinely
+**Where it stops**: a pocket surrounded by _two or more_ territories is not obvious — and a genuinely
 unclaimed inland region (the Ardennes, marshland, a no-man's-land between marches) is a fact that must
 survive. The rule can only be _offered_, never applied automatically. See s10's sliver-versus-fact
 distinction, which is the same question at a different scale.
 
 **Half settled 2026-09-22 — the offer moves to the moment the hole is born.** The dev: _"il faut qu'on me
 dise, tu ne peux pas faire de trou qui n'appartienne à personne."_ When a ring is closed inside the drawing
-target, the question is asked once, there and then: an existing polity · a new one · **nobody, deliberately**
+target, the question is asked once, there and then: an existing territory · a new one · **nobody, deliberately**
 — and "nobody" is recorded so the check stops reporting it. Closing the ring is the only moment where
-exactly one polity surrounds the ground and the author still knows why they drew it.
+exactly one territory surrounds the ground and the author still knows why they drew it.
 [s02](s02-create-france-1100.md).
 
-**Still open**: a pocket _discovered_ later, surrounded by two or more polities. That one has no obvious
+**Still open**: a pocket _discovered_ later, surrounded by two or more territories. That one has no obvious
 neighbour to offer it to, and nobody remembers drawing it.
 
 ### H-27 · What tells the editor that a published year is live?
@@ -424,7 +424,7 @@ reachable from the atlas. Not decided.
 - **The Pen never deletes an anchor it hovers** — that gesture branches a new outline from it. Deletion
   belongs to the white arrow plus ‹delete›.
 - **An anchor is white with a blue outline; selected, it is solid blue** — Illustrator's own code, kept.
-  The **selection blue is a reserved ink**, never served to a polity: the palette holds a slate blue
+  The **selection blue is a reserved ink**, never served to a territory: the palette holds a slate blue
   `#54719b`, and A11Y-101 measured that no single ink reads over fills running from that to gold
   `#d4b24a`. Pairing white with blue means one of the two always separates from the fill underneath.
 - **A marquee leaves nothing behind** — no bounding box, no frame, only the anchors now drawn blue.
@@ -442,24 +442,24 @@ reachable from the atlas. Not decided.
   That is the entire mechanism; copy-on-write, shared stretches across years and the derivation tree
   (H-22) all disappear with it. [s04](s04-save-and-reopen.md), [s05](s05-derive-a-year.md).
 - **The Pen refuses to place an anchor with no drawing target.** Found by the dev 2026-09-22 while asking
-  what becomes of a freshly created polity: nothing on screen said which polity an anchor lands in, so four
+  what becomes of a freshly created territory: nothing on screen said which territory an anchor lands in, so four
   hundred points could go into the wrong country unnoticed.
   **Narrowed 2026-10-08, by the dev**: this line used to open with *"the Pen always shows its drawing
   target"*, and the showing is no longer permanent — the notice is raised on selection and withdraws after
   about five seconds, possibly shrinking into a corner instead. **The refusal is what remains
   non-negotiable**, and it is the half the code enforces. Which display wins is open and not a priority
   ([s02](s02-create-france-1100.md)).
-  **And the target is chosen in `{Polities}`, not by picking a tool** — you select *who*, then you act,
+  **And the target is chosen in `{Territories}`, not by picking a tool** — you select *who*, then you act,
   which is the deliberate inversion of Illustrator and the reason the target governs ⟨edit⟩ too.
-- **A polity with no territory is kept, never discarded.** Changing tool does not delete it. Measured
+- **A territory with no ground is kept, never discarded.** Changing tool does not delete it. Measured
   reason: at 1100 OHM gives the Kingdom of France its identity and **no geometry**, and bulk identity
   import creates dozens at once — territory-less is the normal starting state, not a transient one.
   [s02](s02-create-france-1100.md).
 - **There is one registry per year, and the territory file carries ids, never names.** Decided
   **2026-09-27**, replacing the shared registry with dated names decided on 09-22 — which was my factoring,
-  not the dev's: _"une année c'est une année."_ A polity has a readable id, a name, a rank, a suzerain and a
+  not the dev's: _"une année c'est une année."_ A territory has a readable id, a name, a rank, a suzerain and a
   colour, all valid for that year and written once in it. The Wikidata id is kept for **checking** that two
-  entries mean the same polity, never as the identity — measured by the `build-registry` spike, OHM gives
+  entries mean the same territory, never as the identity — measured by the `build-registry` spike, OHM gives
   each period its own Q-id and grouping by it split the Kingdom of France into four. Ids still retire the two
   `Spain` entries at 1700, the nine colour regexes and the British-before-Irish ordering.
   [s07](s07-manage-the-registry.md), [`format.md`](../format.md).
@@ -476,13 +476,13 @@ reachable from the atlas. Not decided.
   is the sharing model now refused. Cosmetic-but-misleading — a document promising a mechanism we decided
   against will be read as the plan.
 
-### H-32 · Hiding a polity — **raised 2026-10-11 by the dev, not decided, not needed yet**
+### H-32 · Hiding a territory — **raised 2026-10-11 by the dev, not decided, not needed yet**
 
-The dev's idea: an eye before each row's swatch in {Polities}, to show or hide a polity — *"mais je
+The dev's idea: an eye before each row's swatch in {Territories}, to show or hide a territory — *"mais je
 sais pas si vraiment on en a besoin."* No case has shown the need yet. What is recorded, so it is not
 re-derived:
 
-- **A hidden polity must keep its outline drawn and snappable.** Hiding its anchors from the Pen would
+- **A hidden territory must keep its outline drawn and snappable.** Hiding its anchors from the Pen would
   let a neighbour be drawn beside it with a second, independent border — the gap or overlap that shared
   anchors exist to prevent. So "hidden" means **fill hidden, outline kept**, not Illustrator's hidden
   object. *(my deduction)*
@@ -492,14 +492,14 @@ re-derived:
 
 **Trigger**: the first time a fill gets in the way while drawing. Try the outline view first.
 
-### H-33 · Does {Polities} list by name, or in stacking order? — **open, 2026-10-11**
+### H-33 · Does {Territories} list by name, or in stacking order? — **open, 2026-10-11**
 
 `s01` sorts the list by name; Illustrator's Layers panel lists front-to-back, so the panel *is* the
 stack. With [Bring to Front] in the row's menu (`s16`), a name-sorted list shows no change when the
 command runs — the change is on the canvas only. **Kept by name for now**; the dev's call when the
 stacking commands are in use. *(the question is mine)*
 
-**Proposed the same evening, with the group model of `s16`**: {Polities} becomes the tree of groups,
+**Proposed the same evening, with the group model of `s16`**: {Territories} becomes the tree of groups,
 front first within a level, which makes the stack visible in the list. Settled if the dev agrees.
 
 
@@ -578,12 +578,12 @@ tests unchanged and green).
 ### H-37 · No gesture welds two anchors into one — **observed 2026-10-12, first half built 2026-10-14**
 
 > **Built 2026-10-14, the dev's call** (*« ça donne la frontière, ça fusionne les points »*): the white arrow
-> drags an anchor of the target alone; near another polity's anchor it snaps onto it and the release welds
-> them (`weldAnchor`), near another polity's stretch it snaps onto it and the release threads it into the
+> drags an anchor of the target alone; near another territory's anchor it snaps onto it and the release welds
+> them (`weldAnchor`), near another territory's stretch it snaps onto it and the release threads it into the
 > neighbour's ring (`threadAnchor`). One step, said in the result. ~~**Second half, to come**: snapping a
 > whole selection onto a neighbour's border at once.~~
 >
-> **Second half dropped, the dev's call, 2026-10-18** (`s03`, *a border welded point by point*): one polity at a
+> **Second half dropped, the dev's call, 2026-10-18** (`s03`, *a border welded point by point*): one territory at a
 > time, one thing at a time; welding point by point and ⟨retrace⟩ along the neighbour cover it. Snapping a
 > selection's anchors onto a border only shares the anchors welded — between two of them the neighbour keeps
 > points the target lacks, and the sliver `H-06` forbids comes back; sharing a whole stretch means taking the
@@ -591,7 +591,7 @@ tests unchanged and green).
 > welded onto a *target* one, the origin taking the target's points. What the computation asks, measured on
 > paper: find where the two outlines run close (a threshold — too wide swallows a peninsula, a fjord, the other
 > bank), pair the two runs in order without stepping back (Fréchet's family — the core), replace without breaking
-> a junction with a third polity, a carved vassal or an override, then preview, validate (`H-46`) and undo as one
+> a junction with a third territory, a carved vassal or an override, then preview, validate (`H-46`) and undo as one
 > step. **Open**: the threshold; selecting two outlines without bringing back a common selection; junctions.
 
 One click at the Petit Rhône mouth took a river vertex 2.3 km from France's, so the two outlines do not
@@ -629,11 +629,11 @@ the zoom (*"Following the Mur"* over France, at 56°E), and the rubber band stay
 event carries the pointer's position; the controller does not take it. **Cosmetic** — any pointer move
 corrects it. Remedy: take the position from the wheel event as from a `pointermove`.
 
-### H-41 · A new polity takes its neighbour's automatic colour — **observed 2026-10-13**
+### H-41 · A new territory takes its neighbour's automatic colour — **observed 2026-10-13**
 
 *HRE*, created with no territory, was given the same red as France by the automatic palette — which colours
-by adjacency, and a polity with no territory has no neighbour yet. It reads as one country until it is
-drawn. **Worth knowing**; remedy to weigh: spread the palette over the registry order for polities with no
+by adjacency, and a territory with no ground has no neighbour yet. It reads as one country until it is
+drawn. **Worth knowing**; remedy to weigh: spread the palette over the registry order for territories with no
 ring.
 
 ### H-42 · At a river's mouth, the Pen does not pass from the river to the coast — **observed by the dev 2026-10-13, deferred**
@@ -669,7 +669,7 @@ limit with **Poland** in the vassal hand (dotted), where it is a limit between B
 sovereign. **Cause, read in the code** (`core/editor/derivedBorders.ts`, `borderOfShared`): that stretch is
 held by three rings — Bohemia, the Empire whose limit coincides, and Poland — and the three-owner rule keeps
 "the two deepest": Bohemia, then whichever of the Empire and Poland comes first (both depth 0). When it is
-the Empire, the pair reads vassal–suzerain. **Remedy proposed**: drop from the owners any polity that is a
+the Empire, the pair reads vassal–suzerain. **Remedy proposed**: drop from the owners any territory that is a
 suzerain of another owner (its limit merely coincides with its vassal's), then pair what is left — Bohemia
 and Poland, sovereign. `relationBetween` itself is right for a pair. One fix in `core` fixes the
 Cartographer and the atlas alike. **Test to write first**: the three-ring case, which the naive "two
@@ -705,7 +705,7 @@ that would have fixed it in one gesture — the list that orders the correction 
 **Built 2026-10-14 — ⟨retrace⟩** (`s03`, *Retracing a stretch*): the first of the four correction tools, in
 the order the dev took (retrace, then delete or give a ring, then weld and snap to an edge, then carve).
 **Still open, the dev's to answer**: may a border shared along the whole stretch be **detached** on purpose —
-the aimed polity retraced, the neighbour left where it was? Recommended: no by default (the neighbour
+the aimed territory retraced, the neighbour left where it was? Recommended: no by default (the neighbour
 follows, as now), and if the need is shown, an explicit modifier held during the retrace. **Noted for later**:
 the maximum zoom raised from 32 to 128 (aiming at coast anchors 4–6 px apart at 3200 %), a separate commit;
 lighter coastlines (fewer points), the dev's remark — already in `next.md` (Douglas–Peucker).
@@ -716,12 +716,12 @@ Checked at a ring's closing, after a retrace and after a deletion. **Refused**: 
 (the night's Lolland and Euboea), an anchor visited twice (a figure of eight), a degenerate ring (too small,
 or a sliver). **Warned, not refused**: an overlap with a neighbour past a threshold — sometimes meant while
 work is in progress (Pisa drawn over the Empire until the carve tool exists). The same check over a whole
-year lists the faulty rings of its polities: `[Check this year]` (`s10`), placed and unavailable today.
+year lists the faulty rings of its territories: `[Check this year]` (`s10`), placed and unavailable today.
 **Not built yet** — next after deleting a ring.
 
-### H-47 · The owner of a polity: how it is named, reached and dated — **open, the dev, 2026-10-29** (CMS-311)
+### H-47 · The owner of a territory: how it is named, reached and dated — **open, the dev, 2026-10-29** (CMS-311)
 
-[s07](s07-manage-the-registry.md), « The house that holds a polity ». Three questions, the dev's to settle before it is
+[s07](s07-manage-the-registry.md), « The house that holds a territory ». Three questions, the dev's to settle before it is
 built:
 
 1. **Which identifier names the house in the registry** — the dev listed three: the Wikidata id, the name, or an id of
@@ -731,7 +731,7 @@ built:
 2. **How the Cartographer reaches the houses contributed** — it reads Wikidata live and never the CMS; the link between
    the two applications is to be designed (the CMS stays local for now, `rules/architecture.md`).
 3. **Whether the owner is dated** — a house holds a land at a date (Naples is Angevin only from 1266, quoted from
-   memory). A registry is one year, so a field of the polity is dated by its file, as the suzerain is; the evidence
+   memory). A registry is one year, so a field of the territory is dated by its file, as the suzerain is; the evidence
    system wants the bond dated and sourced as a claim (`evidence-system.md` §4, step 6). Which comes first is the dev's
    call.
 
@@ -745,7 +745,7 @@ built:
 [s05](s05-derive-a-year.md)); that no longer holds. **To settle with the dev** the day a second year is derived from
 another: a field for the year in *Save as…*, a gesture of its own, or the year written by hand in the files.
 
-### H-49 · Dropping a row *between* two rows of {Polities} — **open, 2026-11-06** (CARTO-188)
+### H-49 · Dropping a row *between* two rows of {Territories} — **open, 2026-11-06** (CARTO-188)
 
 Dragging a row *onto* another changes homage, after a confirmation ([s08](s08-vassalage.md), « Changing homage by
 dragging a row »). Dropping it *between* two vassals of the same lord is what reorders layers in Illustrator. Two

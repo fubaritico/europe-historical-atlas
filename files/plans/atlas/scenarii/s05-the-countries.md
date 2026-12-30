@@ -14,9 +14,9 @@
 ## The fills
 
 ```gherkin
-Scenario: each polity in its colour, over the relief
+Scenario: each territory in its colour, over the relief
   Given the closest level
-  Then each polity is filled in its own colour — pinned by the dev in the Cartographer, or an automatic one of eight
+  Then each territory is filled in its own colour — pinned by the dev in the Cartographer, or an automatic one of eight
   And the relief's light and shade read through the colour
   And a fill's edge is the outline's, exact, the same as in the Cartographer
 ```
@@ -43,7 +43,7 @@ Scenario: afar a vassal wears its suzerain's colour
 
 > **A vassal is a neighbour**, carved out of its suzerain, never over it (15/10). A sub-vassal goes through its direct
 > suzerain's colour first, at the third level. Its colour and its border arrive together because one number drives both
-> (`frameLayers.frameDetail`). **1100 has two levels**: 84 polities with no suzerain, 56 direct vassals, no sub-vassal
+> (`frameLayers.frameDetail`). **1100 has two levels**: 84 territories with no suzerain, 56 direct vassals, no sub-vassal
 > (measured 18/10).
 
 ```gherkin
@@ -95,7 +95,7 @@ Scenario: the peoples that pay tribute to an empire
 > 1.5 / 1.5 / 2.5 — taken off the settings panel. **A sub-vassal's suzerain** is banded along the sub-vassal's edge
 > from the second level, before the sub-vassal shows apart: no year has a sub-vassal today (1100, 1200 measured 09/11).
 
-## A polity not shown — folded into its suzerain (CARTO-588)
+## A territory not shown — folded into its suzerain (CARTO-588)
 
 ```gherkin
 Scenario: a deep vassal is folded into its first suzerain shown
@@ -105,27 +105,27 @@ Scenario: a deep vassal is folded into its first suzerain shown
   And Brittany's name is not written; Normandy's is placed over the two grounds together
   And the border Brittany had with Anjou is Normandy's border with Anjou
 
-Scenario: a vassal of a folded polity moves one rank up
+Scenario: a vassal of a folded territory moves one rank up
   Given the Viscounty of Léon owes Brittany, Brittany is folded, and Léon's box is ticked
   Then Léon shows as a direct vassal of Normandy: its colour and its border come in at Normandy's vassals' level
 
-Scenario: a folded polity under a folded one
+Scenario: a folded territory under a folded one
   Given Léon and Brittany are both folded
   Then both grounds are Normandy's, one surface
 
 Scenario: nothing is lost
-  Given a year with folded polities
-  Then its three files still hold every polity and every outline
+  Given a year with folded territories
+  Then its three files still hold every territory and every outline
   And the Cartographer shows them all
 ```
 
-> **Built 2026-11-28, tried on the files, not walked yet.** The rule is the dev's (`../vassal-lod.md`, « A polity shown
+> **Built 2026-11-28, tried on the files, not walked yet.** The rule is the dev's (`../vassal-lod.md`, « A territory shown
 > or not in the atlas »): a sovereign always; its direct vassals by their box, ticked by default (the dev, 2026-11-29,
 > on the close-up of Germany: 108 direct vassals of the Empire drawn in 1200); at the second rank of homage, the box,
 > ticked by default under a king; deeper, the box, unticked by default. **One place folds a year** — `core/data/yearManifest`'s
 > `authoredYearRegions`, through `core/data/atlasFold` — read by the page and by the build's bakes, so fills, borders,
 > bands, names and the levels of the zoom all read a year already folded. The shared limit is removed by its two anchor
-> indices, no polygon clipped: 23 ms on the 328 polities drawn of the detailed 1200 (measured under Node). **Two outlines
+> indices, no polygon clipped: 23 ms on the 328 territories drawn of the detailed 1200 (measured under Node). **Two outlines
 > that do not share their anchors keep the line between them** — the author's drawing, to weld in the Cartographer.
 > **Not built**: a map showing more of one realm (the focus mode), which will read the year whole.
 
@@ -188,7 +188,7 @@ Scenario: from afar a parchment line, close up the drawn border
 
 ```gherkin
 Scenario: a border's hand
-  Given two polities whose shared limit the Cartographer draws dashed
+  Given two territories whose shared limit the Cartographer draws dashed
   Then the atlas draws it dashed, its dashes sized in screen pixels
 ```
 
@@ -244,9 +244,9 @@ Scenario: a distant country
   And its name is written as a country's, in the ink, at 50 % and with no white edge, from the furthest zoom on
 
 Scenario: three peoples in the rank list
-  Given a polity's window in the Cartographer
+  Given a territory's window in the Cartographer
   Then its rank list offers « confédération de tribus », « tribu », « tribu à contour » and « pays lointain »
-  When I give a polity one of them
+  When I give a territory one of them
   Then it is drawn in that people's look, in the Cartographer and in the atlas
 ```
 
@@ -254,7 +254,7 @@ Scenario: three peoples in the rank list
 > Central Asia — and keeps the band every tribe had; a **tribe**, a small people — the Baltic ones — takes the margin,
 > *« 5 km complètement transparent… ou peut-être même 7 »*, then 7 km at half, then full, *« de manière irrégulière »*;
 > on seeing it, the half band *« plus épaisse »*, 14 km, and the bare one *« disons à 3, ou 2,5 km »*, 3 (same evening).
-> One constant in core (`TRIBE_MARGIN_FEATHER`). No file renamed: he re-ranks his polities himself. **The distant
+> One constant in core (`TRIBE_MARGIN_FEATHER`). No file renamed: he re-ranks his territories himself. **The distant
 > country**, the same evening: *« la même chose que la tribu outline, mais avec des bandes un petit peu plus larges »*,
 > its borders kept — *« c'est des pays et pas des tribus »* — and its name a country's, *« noir, opacity 50 %, pas de trait
 > blanc autour »* (`TRIBE_DISTANT_FEATHER`, `DISTANT_NAME_OPACITY`).
@@ -277,7 +277,7 @@ Scenario: a name written inside its country, as large as it allows
 
 ```gherkin
 Scenario: a country whose name its author hid
-  Given a polity whose box « Afficher le nom » is unticked in the Cartographer
+  Given a territory whose box « Afficher le nom » is unticked in the Cartographer
   Then no name is written for it at any level, short or full, inside its land or beside it
   And its fill and its borders are drawn as any country's
   And no other country's name is laid over its ground
@@ -285,13 +285,13 @@ Scenario: a country whose name its author hid
 ```
 
 > **Built 2026-11-29 (CARTO-599)** — the dev, before 1200's Empire at the third level: the names shown are chosen by
-> hand. One reading, `isNameShown` (`core/data/shortName`); the polity is left out of the names asked for
+> hand. One reading, `isNameShown` (`core/data/shortName`); the territory is left out of the names asked for
 > (`loading/namesRequest`'s `writtenNames`), so the page and the build place the same; the console's counts leave it out
 > (`stages/names`'s `missingNotes`). Tried in the suite; not seen in the atlas yet.
 
 ```gherkin
 Scenario: a country too small for its name is named beside it
-  Given a coastal polity with no room for its name inside
+  Given a coastal territory with no room for its name inside
   Then its short name is written straight on the nearest free ground — the sea, or unclaimed land — near its coast
   And a landlocked one is named on a neighbour's land, never over another name, tied to its own ground by a line of dots
 ```

@@ -9,8 +9,8 @@ when every question is answered and judged, or when the ladder (/research-find-s
 
 The questions of a lot, per place: does it exist at the year (existence); who holds it in fact (feudal mode), or which
 kingdom or people it belongs to (territory mode, before 800: peoples and civitates, no feudal ladder); then, rung after
-rung, of whom that holder holds in fact (lien), until the chain reaches a polity of the cartotheque's frame (cadre.tsv):
-where it stops. A chain that ends at a polity the frame does not list is kept as read and marked « hors cadre ».
+rung, of whom that holder holds in fact (lien), until the chain reaches a territory of the cartotheque's frame (cadre.tsv):
+where it stops. A chain that ends at a territory the frame does not list is kept as read and marked « hors cadre ».
 No rule blocks a research (the dev, 2026-12-21: « une recherche sur une chaîne hiérarchique peut être incomplète mais
 elle doit donner un résultat »): the judge, the audit, the kind of a work are remarks kept on the answers and in the
 journal, never a refusal; an answer, full or partial, closes its question.
@@ -266,20 +266,20 @@ class Hunt(object):
         return data
 
     def _read_cadre(self):
-        """The polities of the frame (resultats/cadre.tsv) and the lot's expected ones: the only tops a chain may reach on one witness."""
-        polities = collections.OrderedDict()
+        """The territories of the frame (resultats/cadre.tsv) and the lot's expected ones: the only tops a chain may reach on one witness."""
+        territories = collections.OrderedDict()
         path = os.path.join(self.zone_dir, "resultats", "cadre.tsv")
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 for row in csv.DictReader(f, delimiter="\t"):
-                    q = (row.get("polity_qid") or "").strip()
+                    q = (row.get("territory_qid") or "").strip()
                     if re.fullmatch(r"Q\d+", q):
-                        polities[q] = (row.get("polity_name") or q).strip()
+                        territories[q] = (row.get("territory_name") or q).strip()
         for p in self.lot_data["places"]:
             q = p.get("expectedMacroQid")
-            if q and q not in polities:
-                polities[q] = p.get("expectedMacroPolity") or q
-        return polities
+            if q and q not in territories:
+                territories[q] = p.get("expectedMacroTerritory") or q
+        return territories
 
     def _new_state(self, mode):
         self.s = {"lot": self.lot, "year": self.year, "zone": self.zone, "mode": mode, "tour": 0, "statut": "en cours",
@@ -475,7 +475,7 @@ class Hunt(object):
         self.s["questions"][qid] = {
             "id": qid, "type": qtype, "sujet": subject, "sujet_qid": subject_qid, "lieu": place.get("name") or subject,
             "lieu_qid": place.get("qid"), "parent": parent, "niveau": level, "texte": self.question_text(qtype, subject),
-            "attendu": {"qid": place.get("expectedMacroQid"), "nom": place.get("expectedMacroPolity")},
+            "attendu": {"qid": place.get("expectedMacroQid"), "nom": place.get("expectedMacroTerritory")},
             "note": note or place.get("note") or "", "etat": "ouverte", "echelons": [], "termes": {}, "sans_neuf": 0,
             "reponses": [], "partiels": [], "relire": [], "ouvert_au_tour": self.s.get("tour", 0)}
         for t in terms or []:
@@ -490,7 +490,7 @@ class Hunt(object):
 
         Args:
             t (dict): the lot's entry — 'territory' (its name), 'titleId' (the base's title, to find its sheet), 'qid',
-                'holder', 'expectedMacroQid', 'expectedMacroPolity', 'note'.
+                'holder', 'expectedMacroQid', 'expectedMacroTerritory', 'note'.
             note (str | None): the question's note; the entry's own by default.
             terms (list[str] | None): leads to search; the holder's name by default.
 
@@ -503,8 +503,8 @@ class Hunt(object):
             return None
         entry = self.s["territoires"].setdefault(fold(name), {
             "territory": name, "titleId": t.get("titleId"), "qid": t.get("qid"), "holder": t.get("holder"),
-            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")})
-        frame = {"expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity")}
+            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroTerritory": t.get("expectedMacroTerritory")})
+        frame = {"expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroTerritory": t.get("expectedMacroTerritory")}
         if self.s["mode"] != "territoire" and not self.dry:
             # a territory the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice already has: its chain is taken up, nothing asked (REPO-782)
             seed = {"id": None, "lieu": name, "niveau": 0, "note": ""}
@@ -706,7 +706,7 @@ class Hunt(object):
     # -- 2. choosing and running the searches
 
     def choose_searches(self, questions, plan):
-        """This round's searches, per question: the subject's own names, the frame's polity close to it, the strategist's,
+        """This round's searches, per question: the subject's own names, the frame's territory close to it, the strategist's,
         the clues met while reading, the books cited and on the disk, the pages to read again.
 
         Returns:
@@ -724,7 +724,7 @@ class Hunt(object):
                     todo.append({"kind": "forms", "label": q["sujet"], "forms": forms, "rung": "autres_noms"})
                 if ambiguous(q["sujet"]) or not forms:
                     # a name too short to search alone (« Die », « Apt »): in the books of the century only, and close to
-                    # its region and to the frame's polity
+                    # its region and to the frame's territory
                     todo.append({"kind": "forms", "label": q["sujet"] + " ~siècle", "forms": [q["sujet"]], "century": True, "rung": "autres_noms"})
                     place = self._place(q)
                     context = [w for w in re.findall(r"[A-Za-zÀ-ÿ]{5,}", " ".join(filter(None, [place.get("region"), q["attendu"].get("nom")])))]
@@ -1374,7 +1374,7 @@ class Hunt(object):
         self._record(link or q, a)
 
     def _next_rung(self, q, a):
-        """From an accepted answer: the chain's top (a polity of the frame), the junction with a territory the year's
+        """From an accepted answer: the chain's top (a territory of the frame), the junction with a territory the year's
         list of the territories already researched for the year already has (REPO-782), or the question above it. The climb goes from territory to territory: its key is
         the territory the answer names, never the person (a bonus)."""
         place = self._place(q)
@@ -1524,7 +1524,7 @@ class Hunt(object):
         return True
 
     def _cadre_qid(self, name):
-        """The QID of the frame's polity this name is (its name or one of its Wikidata labels), or None."""
+        """The QID of the frame's territory this name is (its name or one of its Wikidata labels), or None."""
         if not name:
             return None
         for qid, pname in self.cadre.items():
@@ -1536,7 +1536,7 @@ class Hunt(object):
         for p in self.lot_data["places"]:
             if p.get("name") == q["lieu"]:
                 return p
-        return {"name": q["lieu"], "qid": q.get("lieu_qid"), "expectedMacroQid": q["attendu"].get("qid"), "expectedMacroPolity": q["attendu"].get("nom")}
+        return {"name": q["lieu"], "qid": q.get("lieu_qid"), "expectedMacroQid": q["attendu"].get("qid"), "expectedMacroTerritory": q["attendu"].get("nom")}
 
     def exhaust(self):
         """A question that found nothing new two rounds running, with the five rungs climbed, is « inconnu » — an answer, said with its rungs."""
@@ -1571,7 +1571,7 @@ class Hunt(object):
         return True
 
     def _names_the_top(self, q, a):
-        """Whether an answer on a place names a polity of the frame at once, jumping over the territories between."""
+        """Whether an answer on a place names a territory of the frame at once, jumping over the territories between."""
         return q["type"] in ("detenteur", "conflit") and self.mode != "territoire" and bool(self._cadre_qid(a.get("titre")))
 
     def _where(self, name):
@@ -1646,14 +1646,14 @@ class Hunt(object):
         return None
 
     def chain_of(self, a, holder):
-        """The chain above a holder, link by link, each with its witness, up to the frame's polity or to « unknown ».
+        """The chain above a holder, link by link, each with its witness, up to the frame's territory or to « unknown ».
 
         Args:
             a (dict): the accepted answer that names the holder (detenteur, territoire or conflit).
             holder (str): the holder's name.
 
         Returns:
-            tuple[list[dict], str | None]: the links (the researchers' schema) and the top polity's QID.
+            tuple[list[dict], str | None]: the links (the researchers' schema) and the top territory's QID.
         """
         links, visited = [], set()
         # the chain goes from territory to territory (REPO-782): its first lord is the territory the answer names, the
@@ -1764,7 +1764,7 @@ class Hunt(object):
             name = p.get("name")
             town = {"qid": p.get("qid"), "name": name, "existedAtYear": "unknown", "existence": None, "holder": None,
                     "holderQid": None, "districtRef": None, "expectedMacroQid": p.get("expectedMacroQid"),
-                    "expectedMacroPolity": p.get("expectedMacroPolity"), "borderConflict": False, "holderBasis": "town",
+                    "expectedMacroTerritory": p.get("expectedMacroTerritory"), "borderConflict": False, "holderBasis": "town",
                     "fragile": False, "witnesses": [], "divergence": None, "checkedWorks": [], "chasse": {}}
             mine = [q for q in qs.values() if q["lieu"] == name]
             for q in mine:
@@ -1788,13 +1788,13 @@ class Hunt(object):
                 if district not in districts:
                     links, top = self.chain_of(a, holder)
                     districts[district] = {"district": district, "holder": holder, "holderQid": self._checked_qid(a.get("sujet_qid"), holder) or (top if self.mode == "territoire" else None),
-                                           "topPolityQid": top, "deJureSuzerain": None, "chain": links, "fragile": bool(q.get("fragile"))}
+                                           "topTerritoryQid": top, "deJureSuzerain": None, "chain": links, "fragile": bool(q.get("fragile"))}
                 town.update({"holder": holder, "holderQid": districts[district]["holderQid"], "districtRef": district,
                              "fragile": town["fragile"] or bool(q.get("fragile")), "witnesses": [self._witness(x) for x in answers if not self._is_clue(x)]})
                 others = sorted({x["titre"] or x["sujet"] for x in answers if not self._of_another_time(x) and not self._agree(a, x, "titre")})
                 if others:
                     town["divergence"] = "autres lectures : %s" % ", ".join(others)
-                top = districts[district]["topPolityQid"]
+                top = districts[district]["topTerritoryQid"]
                 if districts[district]["chain"] and districts[district]["chain"][-1]["status"] == "independent":
                     for r in self.s["souverains"].get(fold(district), []) + self.s["souverains"].get(fold(holder), []):
                         w = self._witness(self.s["reponses"][r])
@@ -1828,12 +1828,12 @@ class Hunt(object):
                 "worksFound": sorted({a["oeuvre"] for a in self.s["reponses"].values()}), "notFound": not_found}
 
     def territories_of_report(self):
-        """The lot's territories whose link above was read (REPO-764): each with its chain up to the frame's polity,
+        """The lot's territories whose link above was read (REPO-764): each with its chain up to the frame's territory,
         in the districts' schema, so the audit and the judge read it as they read a district.
 
         Returns:
-            list[dict]: {territory, titleId, witnesses (its link's other witnesses), qid, holder, chain, topPolityQid, date,
-            expectedMacroQid, expectedMacroPolity, fragile}; a territory whose question is still open is left to notFound.
+            list[dict]: {territory, titleId, witnesses (its link's other witnesses), qid, holder, chain, topTerritoryQid, date,
+            expectedMacroQid, expectedMacroTerritory, fragile}; a territory whose question is still open is left to notFound.
         """
         out = []
         for key, t in self.s.get("territoires", {}).items():
@@ -1842,8 +1842,8 @@ class Hunt(object):
                 links, top = self.chain_of(t["jonction"], t["territory"])
                 out.append({"territory": t["territory"], "titleId": t.get("titleId"), "witnesses": [],
                             "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
-                            "chain": links, "topPolityQid": top, "date": None, "fromReleve": True,
-                            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity"),
+                            "chain": links, "topTerritoryQid": top, "date": None, "fromReleve": True,
+                            "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroTerritory": t.get("expectedMacroTerritory"),
                             "fragile": False})
                 continue
             q = next((q for q in self.s["questions"].values() if q["type"] == "lien" and fold(q["sujet"]) == key
@@ -1860,8 +1860,8 @@ class Hunt(object):
             witnesses = [self._witness(x) for x in self._answers(q)[1:] + more]
             out.append({"territory": t["territory"], "titleId": t.get("titleId"), "witnesses": witnesses,
                         "qid": self._checked_qid(t.get("qid"), t["territory"]) or t.get("qid"), "holder": t.get("holder"),
-                        "chain": links, "topPolityQid": top, "date": a.get("date_lue"),
-                        "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroPolity": t.get("expectedMacroPolity"),
+                        "chain": links, "topTerritoryQid": top, "date": a.get("date_lue"),
+                        "expectedMacroQid": t.get("expectedMacroQid"), "expectedMacroTerritory": t.get("expectedMacroTerritory"),
                         "fragile": bool(q.get("fragile"))})
         return out
 
@@ -2091,7 +2091,7 @@ class Hunt(object):
             qs = self._place_questions(name)
             mine = {q["id"] for q in qs}
             L = ["# %s (%d)" % (name, self.year), ""]
-            L.append("Le cadre attend : %s. %s" % (p.get("expectedMacroPolity") or "rien", ("Note du lot : %s" % p["note"]) if p.get("note") else ""))
+            L.append("Le cadre attend : %s. %s" % (p.get("expectedMacroTerritory") or "rien", ("Note du lot : %s" % p["note"]) if p.get("note") else ""))
             if p.get("base"):
                 L.append("")
                 L.append("Ce que dit la base (une hypothèse, jamais une preuve) : %s" % json.dumps(p["base"], ensure_ascii=False)[:600])

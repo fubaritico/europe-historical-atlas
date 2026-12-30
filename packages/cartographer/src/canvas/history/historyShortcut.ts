@@ -1,11 +1,11 @@
 import { historyKey } from '../navigation'
 
 /**
- * ‹ctrl+Z› and ‹ctrl+shift+Z› — ‹cmd› on a Mac — heard outside the canvas: in `{Polities}`, on its action
+ * ‹ctrl+Z› and ‹ctrl+shift+Z› — ‹cmd› on a Mac — heard outside the canvas: in `{Territories}`, on its action
  * bar, anywhere the focus sits that is not a text field.
  *
  * **Why outside as well as on the canvas.** Until the action bar's walk of 2026-10-12 the history keys were
- * the canvas's alone: a polity deleted from the panel said *"ctrl+Z brings it back"*, the focus was in the
+ * the canvas's alone: a territory deleted from the panel said *"ctrl+Z brings it back"*, the focus was in the
  * panel, and ‹ctrl+Z› did nothing. The controller therefore listens on the page's document too — and runs **the
  * same** gesture-aware undo as on the canvas, which first takes back an outline in progress or a drag
  * before touching the history (ARCH-101: a second path straight to `store.undo()` rewound the document

@@ -1,7 +1,7 @@
 import { outranks } from '@europe-historical-atlas/core/data/ranks'
 
-import type { PolityDraft } from './polityDraft'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { TerritoryDraft } from './territoryDraft'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 /**
  * A step of the hierarchical ladder that the ranks contradict: a vassal whose rank scores higher than its suzerain's
@@ -18,20 +18,20 @@ export interface RankWarning {
   suzerainRank: string
 }
 
-/** A polity as the check reads it. */
-type Ranked = Pick<YearPolity, 'id' | 'name' | 'rank' | 'suzerain'>
+/** A territory as the check reads it. */
+type Ranked = Pick<YearTerritory, 'id' | 'name' | 'rank' | 'suzerain'>
 
 /**
- * The polity's own suzerain, when the polity outranks it.
+ * The territory's own suzerain, when the territory outranks it.
  * @param draft - the form's values
- * @param polities - the year's polities
+ * @param territories - the year's territories
  * @returns the step at fault, or none
  */
 function aboveWarnings(
-  draft: Pick<PolityDraft, 'name' | 'rank' | 'suzerain'>,
-  polities: readonly Ranked[]
+  draft: Pick<TerritoryDraft, 'name' | 'rank' | 'suzerain'>,
+  territories: readonly Ranked[]
 ): RankWarning[] {
-  const above = polities.find((polity) => polity.id === draft.suzerain)
+  const above = territories.find((territory) => territory.id === draft.suzerain)
   if (above === undefined || draft.rank === null || above.rank === null) return []
   if (!outranks(draft.rank, above.rank)) return []
   return [
@@ -40,22 +40,22 @@ function aboveWarnings(
 }
 
 /**
- * What the ranks contradict about the polity in the form: its own suzerain, when it outranks it, then each of its
+ * What the ranks contradict about the territory in the form: its own suzerain, when it outranks it, then each of its
  * vassals that outranks it — so lowering a suzerain's rank says it as raising a vassal's does.
  * @param draft - the form's values: the name, the rank and the suzerain chosen
- * @param editing - the id of the polity being edited, `null` for a new one, which has no vassal yet
- * @param polities - the year's polities
- * @returns the steps at fault, the polity's own suzerain first; none when the ranks agree or have no score
+ * @param editing - the id of the territory being edited, `null` for a new one, which has no vassal yet
+ * @param territories - the year's territories
+ * @returns the steps at fault, the territory's own suzerain first; none when the ranks agree or have no score
  */
 export function rankWarnings(
-  draft: Pick<PolityDraft, 'name' | 'rank' | 'suzerain'>,
+  draft: Pick<TerritoryDraft, 'name' | 'rank' | 'suzerain'>,
   editing: string | null,
-  polities: readonly Ranked[]
+  territories: readonly Ranked[]
 ): RankWarning[] {
-  const found = aboveWarnings(draft, polities)
+  const found = aboveWarnings(draft, territories)
   const rank = draft.rank
   if (editing === null || rank === null) return found
-  for (const below of polities) {
+  for (const below of territories) {
     if (below.suzerain !== editing || below.rank === null || !outranks(below.rank, rank)) continue
     found.push({
       vassal: below.name,

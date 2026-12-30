@@ -29,7 +29,7 @@ export function weightKey(weight: number | null): string {
  * A stored ink as the picker holds it.
  *
  * **An ink that does not read as hex is said, and shows as automatic.** The schema takes `#rrggbb` only, so it cannot
- * come from a file; reaching it is a defect — the same answer as a polity's colour (`polityColourValue.pickedColour`).
+ * come from a file; reaching it is a defect — the same answer as a territory's colour (`territoryColourValue.pickedColour`).
  * @param ink - the stored `#rrggbb`, or `null`
  * @returns the HSVA, or `null` for automatic
  */

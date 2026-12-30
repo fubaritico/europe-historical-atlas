@@ -14,7 +14,7 @@ function registry(): AuthoredYear['registry'] {
   return {
     version: 1,
     year: 1100,
-    polities: [
+    territories: [
       {
         id: 'fr-couronne',
         name: 'Reaume de France',
@@ -49,7 +49,7 @@ export function franceAndAquitaine(): AuthoredYear {
   return {
     year: 1100,
     registry: registry(),
-    polities: {
+    territories: {
       version: 1,
       year: 1100,
       sources: [{ id: 0, name: 'Natural Earth 10m coastline', licence: 'public domain' }],
@@ -62,8 +62,8 @@ export function franceAndAquitaine(): AuthoredYear {
       anchorSource: [0, 0, 0, 0],
       claims: [
         // The vassal first on purpose: a reader must reorder, not trust file order.
-        { polity: 'aquitaine', rings: [[0, 1, 2]] },
-        { polity: 'fr-couronne', rings: [[0, 1, 2, 3]] },
+        { territory: 'aquitaine', rings: [[0, 1, 2]] },
+        { territory: 'fr-couronne', rings: [[0, 1, 2, 3]] },
       ],
       deliberateGaps: [],
     },

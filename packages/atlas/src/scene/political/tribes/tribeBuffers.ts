@@ -36,7 +36,7 @@ export interface TribeBuffers {
   tints: Uint8Array
   /** The signed distance to the tribe's outline, km. */
   distances: Float32Array
-  /** The signed distance to every other polity's ground, km. */
+  /** The signed distance to every other territory's ground, km. */
   claimed: Float32Array
   /** `1` dry, `0` wet. */
   land: Float32Array

@@ -1,8 +1,8 @@
 /**
- * A year's overlaps computed at the site's build rather than at each visit (ATLAS-399): the common ground of polities
+ * A year's overlaps computed at the site's build rather than at each visit (ATLAS-399): the common ground of territories
  * whose outlines overlap costs ~1.3 s a year, and what comes out is a few dozen small pieces — a small file. The build
  * writes it beside the year's files, and the atlas's settling takes it **only when its key is the year's own**
- * (`overlapsKey`: what the year's polities hold and who they are): a year retouched since the build is computed live, as
+ * (`overlapsKey`: what the year's territories hold and who they are): a year retouched since the build is computed live, as
  * the dev server always does — the names' rule (`bakedNames`, the dev, 2026-11-08).
  *
  * Read from the network, so checked here before it is trusted. **No geometry here** (review ARCH-001): the page reads this
@@ -20,7 +20,7 @@ import type { YearOverlaps } from '../data/yearOverlaps'
 export const BAKED_OVERLAPS_FILE = 'overlaps.json'
 
 /** The format's version: a file of another one is not read. */
-export const BAKED_OVERLAPS_VERSION = 1
+export const BAKED_OVERLAPS_VERSION = 2
 
 /**
  * Where a year's baked overlaps live under a folder of years — the one path the build writes and the page reads.
@@ -33,13 +33,13 @@ export function bakedOverlapsPath(yearsBase: string, year: number): string {
 }
 
 /**
- * The key a year's overlaps are computed under: what they read — the polities' outlines and their registry (who is
+ * The key a year's overlaps are computed under: what they read — the territories' outlines and their registry (who is
  * whose suzerain). Not the borders' file, which dresses lines and moves no ground.
  * @param year - the authored year, as read from its files
  * @returns the key
  */
-export function overlapsKey(year: Pick<AuthoredYear, 'registry' | 'polities'>): string {
-  return fingerprint(JSON.stringify({ registry: year.registry, polities: year.polities }))
+export function overlapsKey(year: Pick<AuthoredYear, 'registry' | 'territories'>): string {
+  return fingerprint(JSON.stringify({ registry: year.registry, territories: year.territories }))
 }
 
 /** A year's overlaps as the build writes them. */
@@ -60,7 +60,7 @@ const bakedOverlaps = z.object({
   overlaps: z.object({
     pieces: z.array(
       z.object({
-        polities: z.array(z.string()).check(z.minLength(2)),
+        territories: z.array(z.string()).check(z.minLength(2)),
         area: z.array(z.array(z.array(point))),
       })
     ),

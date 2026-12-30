@@ -16,7 +16,7 @@ import type { GestureContext } from './tools/toolGestures'
 import type { SnapLine } from '../geometry/lineSnap'
 import type { CartographerStoreHook } from '../state/store'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 /**
  * **A test fixture** — the gesture context the tool tests drive, written once so the copies cannot
@@ -40,12 +40,12 @@ export const TEST_SHORE: SnapLine = {
 export const TEST_RIVER_PROVENANCE = { name: 'test rivers', licence: 'PD' }
 
 /**
- * A polity with only an id and a name.
+ * A territory with only an id and a name.
  * @param id - its id
  * @param name - its name, the id when not given
- * @returns the polity
+ * @returns the territory
  */
-export function testPolity(id: string, name: string = id): YearPolity {
+export function testTerritory(id: string, name: string = id): YearTerritory {
   return {
     id,
     name,
@@ -113,15 +113,15 @@ export function testGestureContext(
 }
 
 /**
- * Draw an outline for a polity, from screen points under the store's view, reusing the anchors given by index.
+ * Draw an outline for a territory, from screen points under the store's view, reusing the anchors given by index.
  * @param store - the store
- * @param polityId - whose outline
+ * @param territoryId - whose outline
  * @param points - the screen points
  * @param reuse - for each point, the anchor it reuses, or `null`
  */
 export function drawOutlineAt(
   store: CartographerStoreHook,
-  polityId: string,
+  territoryId: string,
   points: readonly [number, number][],
   reuse: readonly (number | null)[] = []
 ): void {
@@ -130,7 +130,9 @@ export function drawOutlineAt(
     if (lonLat === null) throw new Error('off the backdrop')
     return { at: lonLat, provenance: FREE_POINT_PROVENANCE, anchor: reuse[index] ?? null }
   })
-  if (!store.getState().drawOutline(polityId, placed, { kind: 'draw-outline', label: polityId })) {
-    throw new Error(`the outline of ${polityId} was refused`)
+  if (
+    !store.getState().drawOutline(territoryId, placed, { kind: 'draw-outline', label: territoryId })
+  ) {
+    throw new Error(`the outline of ${territoryId} was refused`)
   }
 }

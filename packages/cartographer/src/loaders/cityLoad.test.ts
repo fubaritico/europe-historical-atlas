@@ -51,13 +51,13 @@ function sink() {
     setCities: (cities: readonly unknown[]) => {
       got.cities = [...cities]
     },
-    setTerritories: (territories: readonly unknown[]) => {
+    setCmsTerritories: (territories: readonly unknown[]) => {
       got.territories = [...territories]
     },
     setTerritorySuzerains: (suzerains: ReadonlyMap<number, readonly number[]>) => {
       got.suzerains = suzerains
     },
-    setYearTerritories: (present: ReadonlySet<number>) => {
+    setCmsTerritoriesOfYear: (present: ReadonlySet<number>) => {
       got.present = present
     },
     setCitiesFailed: (reason: string) => {

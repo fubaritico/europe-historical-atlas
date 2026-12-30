@@ -16,7 +16,7 @@ PLANE = PG.Plane(47.0)
 
 
 def state(code: str, geom) -> dict:
-    """A state record as `assembler_plan.polities_of_plan` returns it, reduced to what the join reads."""
+    """A state record as `assembler_plan.territories_of_plan` returns it, reduced to what the join reads."""
     return {'id': code, 'geometry': geom}
 
 

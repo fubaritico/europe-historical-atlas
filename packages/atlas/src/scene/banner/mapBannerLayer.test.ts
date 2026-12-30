@@ -115,9 +115,9 @@ describe('createBannerLayer', () => {
     })
 
     // The dev, 2026-12-01: a banner for the peoples too — a tribe, drawn with no fill, wears its registry's colour.
-    it('dresses a polity the map does not fill in its own colour from the registry', () => {
+    it('dresses a territory the map does not fill in its own colour from the registry', () => {
       const regionSet = franceYear()
-      const france = regionSet.authored?.year.registry.polities.find(
+      const france = regionSet.authored?.year.registry.territories.find(
         ({ id }) => id === 'fr-couronne'
       )
       if (france === undefined) throw new Error('no France in the fixture')
@@ -138,7 +138,7 @@ describe('createBannerLayer', () => {
       expect(layer.object.visible).toBe(false)
     })
 
-    it('shows no banner, and says why, for a polity with no colour on the map nor in the registry', () => {
+    it('shows no banner, and says why, for a territory with no colour on the map nor in the registry', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { layer, sources } = setup()
       ;(sources as { tintLevels: unknown }).tintLevels = [[null, null]]
@@ -148,7 +148,7 @@ describe('createBannerLayer', () => {
     })
   })
 
-  // L4: N/A — the year is read from the sources handed in; a polity a region names and the registry lacks is refused
+  // L4: N/A — the year is read from the sources handed in; a territory a region names and the registry lacks is refused
   // when the year is read (`yearConsistency`), never here.
 
   describe('edge cases', () => {
@@ -219,7 +219,7 @@ describe('createBannerLayer', () => {
       const { layer, sources, written } = setup()
       layer.point({ u: 0.2, v: 0.5 })
       const next = franceYear()
-      const france = next.authored?.year.registry.polities[0]
+      const france = next.authored?.year.registry.territories[0]
       if (france !== undefined) france.name = 'Kingdom of France'
       ;(sources as { regionSet: RegionSet }).regionSet = next
       layer.setDetail(0)

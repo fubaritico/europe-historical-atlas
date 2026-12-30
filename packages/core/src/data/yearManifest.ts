@@ -135,9 +135,9 @@ export function createAuthoredYearSource(deps: AuthoredYearSourceDeps): RegionSo
  * An authored year's three files, read, as the map's regions — the one chain the page loads a year by and the site's
  * build bakes its names from (ATLAS-333), so the two read the same regions.
  *
- * **The regions are the general map's**: every polity not shown in the atlas is folded into its first suzerain shown
+ * **The regions are the general map's**: every territory not shown in the atlas is folded into its first suzerain shown
  * (`data/atlasFold`, CARTO-588). The files are not changed: the fold is a copy.
- * @param files - the year's registry, polities and borders, each read
+ * @param files - the year's registry, territories and borders, each read
  * @param folder - the year's folder, for the messages
  * @param bbox - the frame the years are projected in, the manifest's
  * @returns the regions, with the authored year they came from
@@ -149,7 +149,7 @@ export function authoredYearRegions(
   bbox: GeoBounds
 ): RegionSet & Required<Pick<RegionSet, 'authored'>> {
   // The one place a year is folded (CARTO-588): the page and the build both read it here, so neither draws, measures
-  // or names a polity the general map does not show. The files stay whole — a map showing more of a realm reads them.
+  // or names a territory the general map does not show. The files stay whole — a map showing more of a realm reads them.
   const authored = foldForAtlas(assembleAuthoredYear(files, folder))
   return { ...projectRegions(toRegionPayload(authored, bbox)), authored: { year: authored, bbox } }
 }

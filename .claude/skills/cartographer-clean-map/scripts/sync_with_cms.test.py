@@ -52,14 +52,14 @@ class Sync(unittest.TestCase):
         db.commit()
         db.close()
         names = {'france': ('royaume de France', 'Q1'), 'bretagne': ('duché de Bretagne', 'Q2'), 'bourgogne': ('duché de Bourgogne', 'Q4')}
-        doc = {'polities': [{'id': i, 'name': n, 'wikidata': q, 'suzerain': suzerains.get(i)} for i, (n, q) in names.items()]}
+        doc = {'territories': [{'id': i, 'name': n, 'wikidata': q, 'suzerain': suzerains.get(i)} for i, (n, q) in names.items()]}
         path = os.path.join(self.map, 'registry.json')
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(doc, f, indent=2, ensure_ascii=False)
         done = self.write()
         self.assertEqual(done.returncode, 0, done.stderr)
         with open(path, encoding='utf-8') as f:
-            return {p['id']: p['suzerain'] for p in json.load(f)['polities']}, done.stdout
+            return {p['id']: p['suzerain'] for p in json.load(f)['territories']}, done.stdout
 
     def test_the_element_in_force_gives_the_suzerain_and_a_sovereign_loses_his(self):
         now, _ = self.run_on([(1, 1, 'sovereign', None, 'effective', 987, None), (2, 2, 'sovereign', None, 'effective', 939, 1341),
@@ -86,7 +86,7 @@ class Sync(unittest.TestCase):
         db.execute('drop table authority_elements')
         db.close()
         path = os.path.join(self.map, 'registry.json')
-        before = json.dumps({'polities': [{'id': 'france', 'name': 'royaume de France', 'wikidata': 'Q1', 'suzerain': 'x'}]}, indent=2, ensure_ascii=False)
+        before = json.dumps({'territories': [{'id': 'france', 'name': 'royaume de France', 'wikidata': 'Q1', 'suzerain': 'x'}]}, indent=2, ensure_ascii=False)
         with open(path, 'w', encoding='utf-8') as f:
             f.write(before)
         done = self.write()

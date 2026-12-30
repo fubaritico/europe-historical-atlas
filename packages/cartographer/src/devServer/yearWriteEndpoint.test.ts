@@ -66,7 +66,7 @@ function saveRequest(overrides: Partial<EndpointRequest> = {}): EndpointRequest 
 function stampOnDisk(files: Map<string, string>): string {
   return yearStamp({
     registry: files.get('1100/registry.json') ?? null,
-    polities: files.get('1100/polities.json') ?? null,
+    territories: files.get('1100/territories.json') ?? null,
     borders: files.get('1100/borders.json') ?? null,
   })
 }
@@ -78,12 +78,12 @@ function savedYear() {
     {
       'index.json': listed,
       '1100/registry.json': 'registry on disk',
-      '1100/polities.json': 'territories on disk',
+      '1100/territories.json': 'territories on disk',
       '1100/borders.json': 'borders on disk',
     },
     {
       '1100/registry.json': 1_000,
-      '1100/polities.json': 3_000,
+      '1100/territories.json': 3_000,
       '1100/borders.json': 2_000,
     }
   )
@@ -92,7 +92,7 @@ function savedYear() {
 /** The fingerprint of {@link savedYear}'s files, as the page that opened them holds it. */
 const OPENED_STAMP = yearStamp({
   registry: 'registry on disk',
-  polities: 'territories on disk',
+  territories: 'territories on disk',
   borders: 'borders on disk',
 })
 
@@ -120,11 +120,11 @@ describe('handleYearWrite', () => {
       expect(bodyOf(response)).toEqual({
         map: '1100',
         year: 1100,
-        written: ['1100/registry.json', '1100/polities.json', '1100/borders.json', 'index.json'],
+        written: ['1100/registry.json', '1100/territories.json', '1100/borders.json', 'index.json'],
         stamp: stampOnDisk(files),
       })
       expect([...files.keys()].sort()).toEqual(
-        ['1100/borders.json', '1100/polities.json', '1100/registry.json', 'index.json'].sort()
+        ['1100/borders.json', '1100/territories.json', '1100/registry.json', 'index.json'].sort()
       )
     })
 
@@ -160,7 +160,7 @@ describe('handleYearWrite', () => {
       expect(response.status).toBe(200)
       expect(bodyOf(response).written).toEqual([
         '1100-backup-2026-11-02/registry.json',
-        '1100-backup-2026-11-02/polities.json',
+        '1100-backup-2026-11-02/territories.json',
         '1100-backup-2026-11-02/borders.json',
       ])
       expect(files.get('index.json')).toBe(MANIFEST)
@@ -281,7 +281,7 @@ describe('handleYearWrite, conditional on the year the page opened (CARTO-238, r
       const response = handleYearWrite(saveRequest(), folder)
 
       expect(response.status).toBe(200)
-      expect(files.get('1100/polities.json')).not.toBe('territories on disk')
+      expect(files.get('1100/territories.json')).not.toBe('territories on disk')
     })
 
     it('accepts the stamp a first save answered as the If-Match of a second save', () => {
@@ -304,7 +304,7 @@ describe('handleYearWrite, conditional on the year the page opened (CARTO-238, r
       expect(log).toEqual([])
       expect([...files.keys()].some((path) => path.endsWith('.tmp'))).toBe(false)
       expect(files.get('1100/registry.json')).toBe('registry on disk')
-      expect(files.get('1100/polities.json')).toBe('territories on disk')
+      expect(files.get('1100/territories.json')).toBe('territories on disk')
       expect(files.get('1100/borders.json')).toBe('borders on disk')
     })
 
@@ -514,8 +514,8 @@ describe('handleYearWrite, the list of the maps (s19)', () => {
     // CARTO-536: the start screen orders the last maps by it.
     it('says when each map was last written — its most recent file', () => {
       const { folder } = memoryFolder(
-        { '1100/registry.json': 'r', '1100/polities.json': 'p', '1200/registry.json': 'r' },
-        { '1100/registry.json': 10, '1100/polities.json': 30, '1200/registry.json': 20 }
+        { '1100/registry.json': 'r', '1100/territories.json': 'p', '1200/registry.json': 'r' },
+        { '1100/registry.json': 10, '1100/territories.json': 30, '1200/registry.json': 20 }
       )
       expect(bodyOf(handleYearWrite(listRequest(), folder)).changedAt).toEqual({
         '1100': 30,

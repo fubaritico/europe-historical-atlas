@@ -310,15 +310,15 @@ export function dressSegments(
 }
 
 /**
- * Dress the whole limit between two polities — a pattern, an ink, a weight, an opacity, a reach, or `null` to give one
+ * Dress the whole limit between two territories — a pattern, an ink, a weight, an opacity, a reach, or `null` to give one
  * back.
  *
  * A pair entry also states what the limit **is** (`type`); clearing its dressing keeps that fact, and an entry
  * left with nothing at all is removed.
  * @param doc - the document, edited in place
- * @param between - the two polities, either order
+ * @param between - the two territories, either order
  * @param patch - what to set; a `null` field gives that field back to the rule
- * @returns `false` when the two are the same polity — and nothing happened
+ * @returns `false` when the two are the same territory — and nothing happened
  */
 export function dressPair(
   doc: YearDocument,

@@ -1,10 +1,10 @@
 import type { MapDifference } from '@europe-historical-atlas/core/data/mapSync'
-import type { SyncField, SyncRow } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncField, SyncRow } from '@europe-historical-atlas/core/data/territorySync'
 
-/** A polity that differs on a field. */
+/** A territory that differs on a field. */
 export interface DifferenceLineData {
-  /** The polity's id. */
-  polity: string
+  /** The territory's id. */
+  territory: string
   /** Its name on the map. */
   name: string
   /** The field, as the two sides hold it. */
@@ -12,17 +12,17 @@ export interface DifferenceLineData {
 }
 
 /**
- * The polities that differ on a field.
+ * The territories that differ on a field.
  * @param differences - what differs
  * @param field - the field
- * @returns one line a polity, in the map's order
+ * @returns one line a territory, in the map's order
  */
 export function linesOf(
   differences: readonly MapDifference[],
   field: SyncField
 ): DifferenceLineData[] {
-  return differences.flatMap(({ polity, name, rows }) => {
+  return differences.flatMap(({ territory, name, rows }) => {
     const row = rows.find((each) => each.field === field)
-    return row === undefined ? [] : [{ polity, name, row }]
+    return row === undefined ? [] : [{ territory, name, row }]
   })
 }

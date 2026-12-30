@@ -14,9 +14,12 @@ import { nameForms, shortNameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
 
 import type { Territory } from '../payload-types'
-import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/politySync'
-import type { MapAbove, SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
 import type { AuthorityElement } from '@europe-historical-atlas/core/data/territoryChain'
+import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/territorySync'
+import type {
+  MapAbove,
+  SyncRequest,
+} from '@europe-historical-atlas/core/data/territorySyncExchange'
 import type { PayloadRequest } from 'payload'
 
 /**
@@ -157,7 +160,7 @@ function momentOf(year: unknown): Record<string, unknown> {
 export function recordOf(values: SyncValues): Record<string, unknown> {
   const {
     suzerain: _element,
-    territory: _number,
+    cmsId: _number,
     nameEn: _line,
     shortNameEn: _short,
     colour: _worn,

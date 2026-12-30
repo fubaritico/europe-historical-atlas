@@ -15,7 +15,6 @@ import {
   backdropRect,
   buildScene,
   holderColour,
-  polityCarrying,
   projectedBorders,
   projectedFills,
   projectedHatches,
@@ -23,6 +22,7 @@ import {
   projectedRings,
   projectedTerritories,
   projectedTribeFeathers,
+  territoryCarrying,
 } from './scene'
 
 import type { SceneInputs } from './scene'
@@ -117,7 +117,7 @@ describe('scene', () => {
 
       const scene = buildScene(document, inputs(document))
 
-      // The fixture holds two polities, one ring each.
+      // The fixture holds two territories, one ring each.
       expect(scene.rings).toHaveLength(2)
       expect(scene.rings[0]).toHaveLength(4)
     })
@@ -331,7 +331,7 @@ describe('projectedFills', () => {
   const anchors = projectAnchors(sharedBorderDocument().anchors, FRAME, NATIVE)
 
   describe('happy path', () => {
-    it('gives each claim its polity’s colour', () => {
+    it('gives each claim its territory’s colour', () => {
       const colours = new Map([
         ['fr-couronne', '#aa0000'],
         ['hre', '#00aa00'],
@@ -359,7 +359,7 @@ describe('projectedFills', () => {
     // ATLAS-398: a vassal's band is laid on the fill of its very claim, its box through the view; the others stay flat.
     it('lays a band on the fill of the claim it was made for, through the view, and none on the others', () => {
       const document = sharedBorderDocument()
-      const claim = document.claims.find((each) => each.polity === 'hre')
+      const claim = document.claims.find((each) => each.territory === 'hre')
       if (claim === undefined) throw new Error('test: the HRE’s claim')
       const image = {} as CanvasImageSource
       const view: Viewport = { scale: 2, originX: 10, originY: 20 }
@@ -384,7 +384,7 @@ describe('projectedFills', () => {
   })
 
   describe('managed errors', () => {
-    // A claim whose polity has no colour names a polity the registry lacks; it is not painted in an
+    // A claim whose territory has no colour names a territory the registry lacks; it is not painted in an
     // invented one.
     it('skips a claim with no colour', () => {
       expect(
@@ -420,11 +420,10 @@ describe('projectedTerritories', () => {
   const anchors = projectAnchors(sharedBorderDocument().anchors, FRAME, NATIVE)
 
   describe('happy path', () => {
-    it('gives each claim its polity and its rings, in painting order', () => {
-      expect(projectedTerritories(sharedBorderDocument(), anchors).map((t) => t.polity)).toEqual([
-        'fr-couronne',
-        'hre',
-      ])
+    it('gives each claim its territory and its rings, in painting order', () => {
+      expect(projectedTerritories(sharedBorderDocument(), anchors).map((t) => t.territory)).toEqual(
+        ['fr-couronne', 'hre']
+      )
     })
   })
 
@@ -435,11 +434,11 @@ describe('projectedTerritories', () => {
       )
     })
 
-    // s16 — the paint order is the polities list's, not the claims': the click lands on the fill seen.
-    it('orders the territories by the polities list, whatever the claims order', () => {
+    // s16 — the paint order is the territories list's, not the claims': the click lands on the fill seen.
+    it('orders the territories by the territories list, whatever the claims order', () => {
       const document = sharedBorderDocument()
-      document.polities.reverse()
-      expect(projectedTerritories(document, anchors).map((t) => t.polity)).toEqual([
+      document.territories.reverse()
+      expect(projectedTerritories(document, anchors).map((t) => t.territory)).toEqual([
         'hre',
         'fr-couronne',
       ])
@@ -448,10 +447,10 @@ describe('projectedTerritories', () => {
     // s16 — a vassal over its suzerain, even listed and claimed before it.
     it('puts a vassal after its suzerain', () => {
       const document = sharedBorderDocument()
-      const [france, empire] = document.polities
+      const [france, empire] = document.territories
       if (france === undefined || empire === undefined) throw new Error('fixture changed')
-      document.polities = [{ ...france, suzerain: 'hre' }, empire]
-      expect(projectedTerritories(document, anchors).map((t) => t.polity)).toEqual([
+      document.territories = [{ ...france, suzerain: 'hre' }, empire]
+      expect(projectedTerritories(document, anchors).map((t) => t.territory)).toEqual([
         'hre',
         'fr-couronne',
       ])
@@ -460,10 +459,12 @@ describe('projectedTerritories', () => {
 
   describe('managed errors', () => {
     // QUAL-002: what is not painted cannot be selected.
-    it('leaves out a claim whose polity the registry does not hold', () => {
+    it('leaves out a claim whose territory the registry does not hold', () => {
       const document = sharedBorderDocument()
-      document.polities.pop()
-      expect(projectedTerritories(document, anchors).map((t) => t.polity)).toEqual(['fr-couronne'])
+      document.territories.pop()
+      expect(projectedTerritories(document, anchors).map((t) => t.territory)).toEqual([
+        'fr-couronne',
+      ])
     })
   })
 
@@ -475,7 +476,7 @@ describe('projectedTerritories', () => {
   })
 
   describe('edge cases', () => {
-    it('keeps a polity’s several rings together', () => {
+    it('keeps a territory’s several rings together', () => {
       const document = sharedBorderDocument()
       document.claims[0]?.rings.push([1, 4, 5])
       expect(projectedTerritories(document, anchors)[0]?.rings).toHaveLength(2)
@@ -486,7 +487,7 @@ describe('projectedTerritories', () => {
 /** The fixture with the Empire ranked a tribe. */
 const withTribe = (): YearDocument => {
   const document = sharedBorderDocument()
-  const hre = document.polities.find((polity) => polity.id === 'hre')
+  const hre = document.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = 'tribe'
   return document
 }
@@ -511,11 +512,15 @@ describe('tribes in the scene', () => {
   const anchors = projectAnchors(sharedBorderDocument().anchors, FRAME, NATIVE)
 
   describe('happy path', () => {
-    it('fills every polity but the tribe', () => {
+    it('fills every territory but the tribe', () => {
       expect(
-        projectedFills(withTribe(), anchors, COLOURS, tribeIds(withTribe().polities), NO_BANDS).map(
-          (fill) => fill.colour
-        )
+        projectedFills(
+          withTribe(),
+          anchors,
+          COLOURS,
+          tribeIds(withTribe().territories),
+          NO_BANDS
+        ).map((fill) => fill.colour)
       ).toEqual(['#aa0000'])
     })
 
@@ -577,14 +582,14 @@ describe('tribes in the scene', () => {
   describe('managed errors', () => {
     it('fills no tribe, even one with no colour', () => {
       expect(
-        projectedFills(withTribe(), anchors, new Map(), tribeIds(withTribe().polities), NO_BANDS)
+        projectedFills(withTribe(), anchors, new Map(), tribeIds(withTribe().territories), NO_BANDS)
       ).toEqual([])
     })
   })
 
   describe('unmanaged errors', () => {
     // L4: N/A — pure arithmetic over arrays.
-    it('keeps every border when no polity is a tribe', () => {
+    it('keeps every border when no territory is a tribe', () => {
       expect(projectedBorders([border(['fr-couronne', 'hre'])], anchors, new Set())).toHaveLength(1)
     })
   })
@@ -592,7 +597,7 @@ describe('tribes in the scene', () => {
   describe('edge cases', () => {
     // It has no fill, but a click inside its outline still selects it (review QUAL-004).
     it('keeps the tribe selectable by a click inside its outline', () => {
-      expect(projectedTerritories(withTribe(), anchors).map((t) => t.polity)).toContain('hre')
+      expect(projectedTerritories(withTribe(), anchors).map((t) => t.territory)).toContain('hre')
     })
   })
 })
@@ -638,53 +643,53 @@ describe('projectedBorders — the kind of each border', () => {
  * @param ids - the Empire's Wikidata id and CMS number
  * @returns the map
  */
-function withEmpire(ids: { wikidata: string | null; territory?: number }) {
+function withEmpire(ids: { wikidata: string | null; cmsId?: number }) {
   const document = sharedBorderDocument()
-  const hre = document.polities.find((polity) => polity.id === 'hre')
+  const hre = document.territories.find((territory) => territory.id === 'hre')
   if (hre !== undefined) Object.assign(hre, ids)
   return document
 }
 
 // CARTO-367: the one rule by which a holder of the sources is found on the map — the point's and the dot's alike; by the
 // CMS territory's number where one lacks a Wikidata id since CARTO-591.
-describe('polityCarrying', () => {
+describe('territoryCarrying', () => {
   it('finds the Empire by its Wikidata id', () => {
-    expect(polityCarrying(withEmpire({ wikidata: 'Q12548' }), { wikidata: 'Q12548' })?.id).toBe(
+    expect(territoryCarrying(withEmpire({ wikidata: 'Q12548' }), { wikidata: 'Q12548' })?.id).toBe(
       'hre'
     )
   })
 
-  it('finds a polity without Wikidata by its CMS territory’s number (CARTO-591)', () => {
-    const document = withEmpire({ wikidata: null, territory: 412 })
+  it('finds a territory without Wikidata by its CMS territory’s number (CARTO-591)', () => {
+    const document = withEmpire({ wikidata: null, cmsId: 412 })
 
-    expect(polityCarrying(document, { wikidata: 'Q2110', territory: 412 })?.id).toBe('hre')
+    expect(territoryCarrying(document, { wikidata: 'Q2110', territory: 412 })?.id).toBe('hre')
   })
 
-  it('finds nobody for an id no polity of the map carries', () => {
-    expect(polityCarrying(sharedBorderDocument(), { wikidata: 'Q999' })).toBeUndefined()
+  it('finds nobody for an id no territory of the map carries', () => {
+    expect(territoryCarrying(sharedBorderDocument(), { wikidata: 'Q999' })).toBeUndefined()
   })
 
   it('never takes two different Wikidata ids for one, whatever their numbers', () => {
-    const document = withEmpire({ wikidata: 'Q12548', territory: 412 })
+    const document = withEmpire({ wikidata: 'Q12548', cmsId: 412 })
 
-    expect(polityCarrying(document, { wikidata: 'Q2110', territory: 412 })).toBeUndefined()
+    expect(territoryCarrying(document, { wikidata: 'Q2110', territory: 412 })).toBeUndefined()
   })
 })
 
-// The dev, 2026-11-05: a city's point takes the colour of the polity holding it — the verdict names it (CARTO-450).
+// The dev, 2026-11-05: a city's point takes the colour of the territory holding it — the verdict names it (CARTO-450).
 describe('holderColour', () => {
-  it('gives the colour of the polity the verdict names', () => {
+  it('gives the colour of the territory the verdict names', () => {
     expect(holderColour(new Map([['hre', '#3355aa']]), 'hre')).toBe('#3355aa')
   })
 
-  it('gives no colour for no polity, or one with no colour', () => {
+  it('gives no colour for no territory, or one with no colour', () => {
     expect(holderColour(new Map([['hre', '#3355aa']]), null)).toBeNull()
     expect(holderColour(new Map([['hre', '#3355aa']]), 'fr')).toBeNull()
   })
 
-  it('colours a city held by a polity of the map only when the cities are drawn as points', () => {
+  it('colours a city held by a territory of the map only when the cities are drawn as points', () => {
     const document = sharedBorderDocument()
-    const hre = document.polities.find((polity) => polity.id === 'hre')
+    const hre = document.territories.find((territory) => territory.id === 'hre')
     if (hre !== undefined) hre.wikidata = 'Q12548'
     const held = inputs(document, {
       colours: new Map([['hre', '#3355aa']]),
@@ -712,8 +717,8 @@ describe('holderColour', () => {
     expect(buildScene(document, missing).cities[0]?.alert).toBeNull()
   })
 
-  // CARTO-511, review QUAL-001: the ring's second colour, the polity it shares the ground with.
-  it('hands the colour of the polity a disputed city shares the ground with, only as points', () => {
+  // CARTO-511, review QUAL-001: the ring's second colour, the territory it shares the ground with.
+  it('hands the colour of the territory a disputed city shares the ground with, only as points', () => {
     const document = sharedBorderDocument()
     const disputed = inputs(document, {
       colours: new Map([
@@ -738,10 +743,10 @@ describe('holderColour', () => {
   })
 })
 
-// CARTO-364 — an overlap on screen, in the colours of the polities covering it.
+// CARTO-364 — an overlap on screen, in the colours of the territories covering it.
 describe('projectedHatches', () => {
   const PIECE = {
-    polities: ['france', 'empire'],
+    territories: ['france', 'empire'],
     rings: [
       [
         [0, 0],
@@ -755,7 +760,7 @@ describe('projectedHatches', () => {
     ['empire', '#ffff00'],
   ])
 
-  it('gives each piece its polities’ colours in turn, through the view', () => {
+  it('gives each piece its territories’ colours in turn, through the view', () => {
     const [hatch] = projectedHatches([PIECE], COLOURS, new Set(), {
       scale: 2,
       originX: 5,
@@ -766,14 +771,14 @@ describe('projectedHatches', () => {
     expect(hatch?.rings[0]?.[1]).toEqual([25, 0])
   })
 
-  it('leaves out a polity the registry lacks, and a piece left with one colour', () => {
+  it('leaves out a territory the registry lacks, and a piece left with one colour', () => {
     expect(projectedHatches([PIECE], new Map([['france', '#0000ff']]), new Set(), NATIVE)).toEqual(
       []
     )
   })
 
   // CORE-486 (the dev, 2026-11-19): the Karelians half Novgorod's, half no one's — an empty stripe, the relief bare.
-  it('gives a polity drawn with no fill an empty stripe beside the other’s colour', () => {
+  it('gives a territory drawn with no fill an empty stripe beside the other’s colour', () => {
     const [hatch] = projectedHatches(
       [PIECE],
       new Map([['france', '#0000ff']]),
@@ -783,7 +788,7 @@ describe('projectedHatches', () => {
     expect(hatch?.colours).toEqual(['#0000ff', null])
   })
 
-  it('hatches no piece of polities drawn with no fill alone', () => {
+  it('hatches no piece of territories drawn with no fill alone', () => {
     expect(projectedHatches([PIECE], new Map(), new Set(['france', 'empire']), NATIVE)).toEqual([])
   })
 

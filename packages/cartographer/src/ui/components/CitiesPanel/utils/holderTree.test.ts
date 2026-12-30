@@ -5,7 +5,7 @@ import { keysOf, treeBoxState, treeKeys } from './holderTree'
 import type { MapHolderChoice } from './holderChoices'
 
 /**
- * A polity of the map as the dialogue lists it.
+ * A territory of the map as the dialogue lists it.
  * @param id - its id, and its key `wd:<id>` unless `null` is asked
  * @param depth - its depth in the tree
  * @param withKey - whether it has a Wikidata id
@@ -42,13 +42,13 @@ describe('treeKeys', () => {
       expect(treeKeys(TREE).get('champagne')).toEqual(['wd:champagne', 'wd:troyes'])
     })
 
-    it('gives a polity with no vassal its own key alone', () => {
+    it('gives a territory with no vassal its own key alone', () => {
       expect(treeKeys(TREE).get('empire')).toEqual(['wd:empire'])
     })
   })
 
   describe('edge cases', () => {
-    it('leaves out the keys a polity without a Wikidata id cannot have, keeping its vassals’', () => {
+    it('leaves out the keys a territory without a Wikidata id cannot have, keeping its vassals’', () => {
       const tree = [row('france', 0, false), row('champagne', 1)]
       expect(treeKeys(tree).get('france')).toEqual(['wd:champagne'])
     })
@@ -65,7 +65,7 @@ describe('keysOf', () => {
   })
 
   describe('managed errors', () => {
-    it('refuses a polity the tree was not built from, rather than a box standing for nothing', () => {
+    it('refuses a territory the tree was not built from, rather than a box standing for nothing', () => {
       expect(() => keysOf(treeKeys(TREE), 'aquitaine')).toThrow(
         "aquitaine is not in the advanced filters' tree"
       )

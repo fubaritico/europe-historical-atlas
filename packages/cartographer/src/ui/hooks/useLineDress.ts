@@ -7,11 +7,11 @@ import type { CartographerStoreHook } from '../../state/store'
 import type { CopiedLineStyle } from '../../state/toolSlice'
 import type { BorderPatch, Segment } from '@europe-historical-atlas/core/data/borderOverrides'
 
-/** What `{Line}` dresses: the stretch's segments, or the whole border between two polities. */
+/** What `{Line}` dresses: the stretch's segments, or the whole border between two territories. */
 export interface LineTarget {
   /** The stretch's segments. */
   segments: readonly Segment[]
-  /** The two polities when the scope is the whole border, else `null`. */
+  /** The two territories when the scope is the whole border, else `null`. */
   pair: readonly [string, string] | null
   /** Whom it separates, already named — for the history's label. */
   between: string

@@ -13,7 +13,7 @@
 ## What it is for — three jobs
 
 1. **Keep every resource once, related to the others** — an atlas, a plate, a map from Wikipedia, a text — with an
-   identifier, and the links that matter: *derived from*, *copy of*, *concerns* (an entity: a polity, a city), *served
+   identifier, and the links that matter: *derived from*, *copy of*, *concerns* (an entity: a territory, a city), *served
    for* (a year). The dev thinks of the data relationally; the manager is that relation, entered once.
 2. **Check it by itself** — from an address or a file, fill what can be read (author, licence, date, declared source,
    its family of copies, its history, the dates in its title and legend) and give a verdict: **calquable**, **à lire

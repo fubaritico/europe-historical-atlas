@@ -12,7 +12,7 @@
 > | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 > | the georeferenced **watermark** under the canvas — _"c'est ça, le Cartographe"_ | **Dead, 2026-09-22.** Replaced by **reporting by eye**: the contributor reads a reference and reports the fact. It is what makes Duby and Euratlas usable again — reporting a fact is not copying a plate. And it was measured: a 1:10M plate, georeferenced, lands at 3–5 km when our own cells are 1.9 km. **The watermark is coarser than the grid.** The default backdrop is the atlas's own baked texture — georeferenced by construction, zero registration error. |
 > | the **`fetch-atlas` POC**, flagged ultra-important 2026-09-17                   | **Off the critical path**, by the same reversal.                                                                                                                                                                                                                                                                                                                                                                                                                         |
-> | the century chosen is **1500**                                                  | **1100**, measured 2026-09-22: OHM assembles 51 of 52 polities at 98.1 %, median **108 vertices**, and the **Kingdom of France has no geometry at all** — identity only. For the century and the country at the heart of the project, OHM gives the name and nothing of the ground.                                                                                                                                                                                      |
+> | the century chosen is **1500**                                                  | **1100**, measured 2026-09-22: OHM assembles 51 of 52 territories at 98.1 %, median **108 vertices**, and the **Kingdom of France has no geometry at all** — identity only. For the century and the country at the heart of the project, OHM gives the name and nothing of the ground.                                                                                                                                                                                      |
 > | **Tool A is called "Studio"**                                                   | **That name was this document's invention, never the dev's.** What the dev named is **Payload**. The tool is referred to by what it holds — places and events — until it is named on purpose.                                                                                                                                                                                                                                                                            |
 >
 > **And one thing narrowed rather than reversed**: Tool A was planned for identity _and_ events. Since
@@ -24,7 +24,7 @@
 
 Today the atlas is a **read-only consumer** of someone else's history: it downloads a century of borders,
 projects it, paints it. Every limit of that dataset becomes a limit of the atlas — its granularity, its
-naming, its polities, its licence. Chapter 04 was right for that stage.
+naming, its territories, its licence. Chapter 04 was right for that stage.
 
 What changes is the ambition: **be able to own our own content**, while still _starting_ from what we can
 download. Not "draw Europe from a blank page" — **download, read, edit, and from then on the result is
@@ -32,7 +32,7 @@ ours**. Three consequences:
 
 1. Anything we can load, we must be able to **re-open and edit**, and the tool must round-trip its own
    output losslessly. An editor that only exports is a sketchpad.
-2. The editorial decisions — which polities exist, at what granularity, under what names — stop being
+2. The editorial decisions — which territories exist, at what granularity, under what names — stop being
    inherited and become ours.
 3. **Licensing becomes a property of the dataset, not of the tool.** The tooling is source-agnostic; what
    we may redistribute depends on what we chose to import. See the open question at the end.
@@ -66,14 +66,14 @@ authored objects does not hold: fills come from the raster, borders come from th
 
 There is therefore **no border editor**. There is a registry and a brush.
 
-**Payoff**: the "empires" view is free — colour by `partOf`/`subjectTo` instead of by polity on the same
+**Payoff**: the "empires" view is free — colour by `partOf`/`subjectTo` instead of by territory on the same
 grid, and the derived borders keep only those separating two empires; internal ones vanish on their own.
 **Caveat measured later in this chapter**: free _given the hierarchy_, and OpenHistoricalMap does not
 supply one (0.7 % fill rate). The hierarchy is ours to hold in the registry (`registry.json` since 2026-09-22) — derivable from the
 Wikidata ids OHM does carry.
 
 **Known limits, accepted**: (a) annotating a border ("the Rhine frontier", disputed, fortified) is an
-_attribute attached to a derived segment_, keyed by the pair of polities it separates — not an editable
+_attribute attached to a derived segment_, keyed by the pair of territories it separates — not an editable
 geometry; (b) a grid cannot express overlapping claims (condominium, contested zone). Vassalage is
 expressed through the identity hierarchy instead, as historical atlases and strategy games do. True
 contested zones would need a second claims layer — deliberately deferred.
@@ -87,20 +87,20 @@ contested zones would need a second claims layer — deliberately deferred.
 **Raison d'être**: everything textual and relational. A CMS is the right tool for it, and it is the part
 the dev wants to sit down and _type_ into.
 
-**It holds the polity registry too** — a polity's identity (name, aliases, hierarchy, colour, existence
+**It holds the territory registry too** — a territory's identity (name, aliases, hierarchy, colour, existence
 interval, Wikidata id) is relational text content. Putting it in Payload means no custom CRUD app to
 build; the Cartographer reads the registry from it.
 
 **Ingredients**
 
 - Payload + a relational DB. Collections:
-  - `Polity` — name, aliases[], `subjectTo` (rel), `partOf` (rel), colour, `existsFrom`/`existsTo`,
+  - `Territory` — name, aliases[], `subjectTo` (rel), `partOf` (rel), colour, `existsFrom`/`existsTo`,
     `wikidataId`.
   - `EventType` — the taxonomy (battle, treaty, invention, foundation, siege…), so two events at the same
     place can be told apart.
   - `Event` — title, `type` (rel), **date interval** (not an instant: a battle lasts days, a war decades),
     `location` (point, lon/lat WGS84), rich-text description, `actors[]`, `consequences`,
-    `relatedPolities[]`, `wikidataId`, `sources[]`.
+    `relatedTerritories[]`, `wikidataId`, `sources[]`.
   - `Actor`, `Source`.
 - **Wikidata Q-ids as first-class fields, not links buried in rich text.** A Q-id is queryable, gives the
   Wikipedia link in any language, plus coordinates and dates, and is CC0. It also opens **seeding by
@@ -122,7 +122,7 @@ the same basemap the atlas renders.
 
 **The decisive property**: painting is clipped by `data/landMask`, so **every maritime border is exactly
 the coastline, for free, always** — on a map of Europe that is most of the border linework. Vector
-editing would mean re-tracing the coast for every coastal polity, and it would never quite match.
+editing would mean re-tracing the coast for every coastal territory, and it would never quite match.
 
 **Ingredients**
 
@@ -143,13 +143,13 @@ editing would mean re-tracing the coast for every coastal polity, and it would n
 - **Resolution**: 2× the DEM (2560×2328 ≈ 6 M cells, ~12 MB as `Uint16`) gives ~3.8 km cells at 45°N;
   4× (~1.9 km) if micro-states demand it. Rendered through `ImageData` + a palette, repainting dirty
   rectangles only.
-- **Registry binding**: choose a polity from the registry (`registry.json`), then paint. The palette index → polity id
+- **Registry binding**: choose a territory from the registry (`registry.json`), then paint. The palette index → territory id
   mapping is a sidecar, so recolouring never touches the grid.
 
 ## Formats & the round trip
 
 ```
-download (GeoJSON lon/lat)  →  rasterise  →  [ TerritoryGrid: indexed cells + header{bbox,w,h} + sidecar{index → polityId} ]
+download (GeoJSON lon/lat)  →  rasterise  →  [ TerritoryGrid: indexed cells + header{bbox,w,h} + sidecar{index → territoryId} ]
                                                   ↑ edit, re-open, edit again (lossless)
                                                   ↓ derive
                                    borders (contour + Chaikin) · label anchors · picking ID-map
@@ -254,17 +254,17 @@ sub-relation members (18 skipped at 1700), and a `license=*` tag usually _restat
 (`license=CC0-1.0`) rather than restricting — a first version of the spike dropped every tagged feature
 and silently lost Spain.
 
-**Coverage — measured twice, because the first metric was subjective.** Counting "polities alive at year
+**Coverage — measured twice, because the first metric was subjective.** Counting "territories alive at year
 Y" is not coverage (it counts label-only placeholders and, over our very wide frame, Indian sultanates).
 A second attempt counted whether a hand-written list of _"major powers"_ was present — but that list was
-**an editorial judgement of ours, not a property of the data**, and a polity having neighbours says
+**an editorial judgement of ours, not a property of the data**, and a territory having neighbours says
 nothing about whether it matters. Both are withdrawn.
 
 **The objective metric: how much of the frame's land the polygons actually cover.** Measured by
 rasterising each payload against `public/masks/europe-land` (Natural Earth, public domain) on the DEM
 grid:
 
-| Year | Source                | Polities | DEM frame | Europe proper |
+| Year | Source                | Territories | DEM frame | Europe proper |
 | ---- | --------------------- | -------- | --------- | ------------- |
 | 1500 | historical-basemaps   | 85       | 97.0 %    | 96.8 %        |
 | 1500 | **OpenHistoricalMap** | 57       | 41.5 %    | **61.8 %**    |
@@ -282,7 +282,7 @@ out-of-frame decor rather than subject matter.)
 1900** (100 %). At 1500 it leaves **38 % of Europe blank** — unusable. The wide-frame periphery stays
 thinner throughout, which is acceptable for decor.
 
-**Root cause of the earlier gaps**: OHM models a polity as a `type=chronology` relation grouping _many_
+**Root cause of the earlier gaps**: OHM models a territory as a `type=chronology` relation grouping _many_
 dated `type=boundary` relations, one per border change. "Kingdom of France" exists as ~10 of them —
 987→1050, 1050→1212, then nothing until 1648→1659, 1769→1781… **Coverage is episodic**: contributors
 mapped the intervals they cared about, and 1500 sits in a hole.
@@ -294,11 +294,11 @@ view" promised above does not come with the data** — the identity hierarchy ha
 registry. Mitigation: **`wikidata` is present on 1930 of 2059 relations (94 %)**, so the hierarchy can be
 _derived_ by querying Wikidata (e.g. "part of" relations) rather than typed by hand. Also present:
 `start_event` / `end_event` on ~1500 relations — OHM already names the event that creates and ends each
-polity, which feeds the event model directly.
+territory, which feeds the event model directly.
 
 Incidental but important: this is **direct evidence for the deferred interval-based temporal model** — the
 largest open historical GIS in existence uses exactly the model recorded in memory
-`polity-temporal-model`.
+`territory-temporal-model`.
 
 **Conclusion: OHM is adoptable from ~1700, not from 1500.** The earlier "parity from 1500" claim was built
 on the bad metric and is withdrawn.
@@ -325,14 +325,14 @@ centuries it is replaced by an authoring workload.
 1. **How far back do we actually ship?** OHM covers ~1700→2000; everything earlier is authoring work.
    Decide the centuries the atlas commits to before sizing the Cartographer — and whether our results go
    back to OHM (effort compounds, and the licence stays CC0) or stay private.
-2. **OHM sub-relations** — `out geom` skips relation-members (18 at 1700). Does any polity lose parts?
+2. **OHM sub-relations** — `out geom` skips relation-members (18 at 1700). Does any territory lose parts?
    Needs a recursive fetch to rule out.
 3. Grid resolution: 2× or 4× the DEM?
 4. Does the Cartographer write to Payload's API directly, or only read the registry and write files?
 5. Payload DB: Postgres, or SQLite for a purely local authoring setup?
 6. Sea ownership — territorial waters and naval empires: paint them, or keep territory strictly terrestrial?
-7. Temporal model: dated snapshots for now; interval-based polities recorded and deferred — the dev has an
-   idea from 2026-09-14 to revisit (memory `polity-temporal-model`). **The OHM measurement is evidence in
+7. Temporal model: dated snapshots for now; interval-based territories recorded and deferred — the dev has an
+   idea from 2026-09-14 to revisit (memory `territory-temporal-model`). **The OHM measurement is evidence in
    its favour**: the largest open historical GIS uses exactly that model.
 
 ---
@@ -401,7 +401,7 @@ terms attached to the specific scan — these are two different things._
 For **1700 and later**, OHM is not a scan to trace: it is **vector geometry, already precise, in CC0**,
 drawn on real OSM features so it snaps to actual coastlines and rivers. It can be loaded and edited
 directly. Measured coverage: **93.8 % of Europe by surface at 1700**, 61.8 % at 1500 — by area, never by
-counting polities. It is also a wiki, so contributing the missing polities upstream and pulling them back
+counting territories. It is also a wiki, so contributing the missing territories upstream and pulling them back
 is the cleanest form of "owning our source": co-authorship of a public-domain dataset.
 
 ### What the tool therefore needs
@@ -411,7 +411,7 @@ is the cleanest form of "owning our source": co-authorship of a public-domain da
 2. **Snapping to geography we already own** — river centrelines, the coastline, ridgelines from the DEM.
    This is what makes hand-drawing _fast and precise at once_: "from this confluence to that mouth, along
    the Meuse" is one gesture, not two thousand points.
-3. **Shared topology between neighbours** — a border drawn once serves both polities. **Store topology,
+3. **Shared topology between neighbours** — a border drawn once serves both territories. **Store topology,
    not independent polygons**, or the tool will reproduce at authoring time the exact gap problem that
    `extractRegionBorders` was built to abolish at render time: a border is a relation, not an object, and
    that is as true of drawing one as of rendering one.
@@ -457,7 +457,7 @@ extracted by marching squares (`createMaskCoastlineSource`).
 **Ridgelines are the hard case** and should not be in a first version: a ridge is a drainage divide, which
 means flow accumulation over the DEM — a real algorithm, not a lookup.
 
-**Topology, again**: when polity A's border uses a Rhine sub-path, polity B must reference _the same_
+**Topology, again**: when territory A's border uses a Rhine sub-path, territory B must reference _the same_
 sub-path, not a copy of it. Otherwise the two disagree by a rounding and the gap comes back at authoring
 time.
 
@@ -497,8 +497,8 @@ one the tool recomputes and shows the **residual error** per point, in kilometre
 visible and can be moved or dropped. When it is good the scan is warped and sits under the map, aligned.
 Saved with the plate; never done twice.
 
-**Step 2 — draw a polity.** Set the watermark's opacity so the old borders read through our relief.
-Create the polity (name, dates). Then trace, alternating three gestures along one outline:
+**Step 2 — draw a territory.** Set the watermark's opacity so the old borders read through our relief.
+Create the territory (name, dates). Then trace, alternating three gestures along one outline:
 
 - **free click** — place a point where the border is _seen_ on the scan. The gesture for the interpretive
   stretches: the interior of the Empire, the eastern marches, anything following no physical feature.
@@ -514,13 +514,13 @@ border: you click the existing line and it becomes the neighbour's edge too. One
 follows from it:
 
 - a gap is not _absent_, it is **impossible** — it is the same object;
-- fixing a border fixes both polities at once;
+- fixing a border fixes both territories at once;
 - **you can subdivide later without redrawing anything.** The Empire as one block today, its
   principalities in six months: interior lines are added and its outer boundary does not move.
 
 That last consequence is what makes the work on a century reusable instead of disposable.
 
-**Step 4 — what comes out.** A file in our format: shared border stretches, polities referencing them,
+**Step 4 — what comes out.** A file in our format: shared border stretches, territories referencing them,
 and **provenance on each stretch** — which source, which licence, which plate. It loads exactly as a year
 loads today; the renderer does not change by a line, since it already rasterises rings and derives borders
 from the raster.
@@ -548,7 +548,7 @@ Topological editing is the expensive part — it is what makes real GIS tools co
 v1: **independent polygons that snap to existing vertices**, so drawing near a placed point lands exactly
 on it. Gapless results without the full machinery.
 
-Its cost, which must be known before choosing it: **fixing a border means fixing both polities**, and
+Its cost, which must be known before choosing it: **fixing a border means fixing both territories**, and
 subdividing the Empire later becomes a redraw. Decide this at the start of the POC, not during it.
 
 ### Century chosen: 1500 — **superseded: 1100**
@@ -589,12 +589,12 @@ Three consequences, recorded as they stand:
 
 1. **Holes and exclaves already work.** `Region.rings` is a flat list of every ring, outer and hole alike,
    filled even-odd, so neither the source format nor the rasteriser needs to know which is which.
-2. **Shared sovereignty does not, and cannot.** `RegionRaster.cells` is an `Int16Array` — **one polity per
+2. **Shared sovereignty does not, and cannot.** `RegionRaster.cells` is an `Int16Array` — **one territory per
    cell**. A bishopric that is simultaneously imperial and under French protection is not representable.
    This is a hard limit of the model, already set, and better written down than rediscovered.
 3. **At 1.9 km cells a two-kilometre enclave is one step from vanishing**, and `expandRegionsOverLand`
    grows neighbours over unclaimed land, so it could close over one. Worth a guard when the case is built.
 
 **And it strengthens the topology requirement once more**: an enclave's boundary is _entirely_ shared with
-the polity surrounding it. Independent polygons mean two copies of the same ring, and two copies of one
+the territory surrounding it. Independent polygons mean two copies of the same ring, and two copies of one
 line disagree by a rounding — which is the failure this whole chapter keeps arriving back at.

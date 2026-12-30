@@ -9,7 +9,7 @@ describe('openEmptyYear', () => {
 
       expect(document.year).toBe(1100)
       expect(document.anchors).toEqual([])
-      expect(document.polities).toEqual([])
+      expect(document.territories).toEqual([])
       expect(document.claims).toEqual([])
     })
 

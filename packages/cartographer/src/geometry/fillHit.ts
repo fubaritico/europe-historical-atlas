@@ -1,20 +1,20 @@
 import type { Point } from '../viewport/viewport'
 
 /**
- * Which polity's territory is under the pointer — the white arrow's click in a fill (the dev's request,
+ * Which territory's ground is under the pointer — the white arrow's click in a fill (the dev's request,
  * 2026-10-11: *"en cliquant dans le plein d'une forme … on puisse la sélectionner"*).
  *
- * **Even-odd, ring by ring, over a polity's whole claim**: a ring inside another is a hole (`H-07`), so a
- * click in a hole is not in the polity. **The one painted last wins**, which is the one on top — a duchy
+ * **Even-odd, ring by ring, over a territory's whole claim**: a ring inside another is a hole (`H-07`), so a
+ * click in a hole is not in the territory. **The one painted last wins**, which is the one on top — a duchy
  * drawn inside its kingdom is what the pointer is over, not the kingdom under it.
  *
  * Screen pixels, on rings already projected: the painter projects them for every frame anyway.
  */
 
-/** A polity's territory, as the painter holds it. */
-export interface PolityRings {
-  /** The polity's id. */
-  polity: string
+/** A territory's ground, as the painter holds it. */
+export interface TerritoryRings {
+  /** The territory's id. */
+  territory: string
   /** Its rings, in screen pixels. */
   rings: readonly (readonly Point[])[]
 }
@@ -51,15 +51,15 @@ export function insideRings(rings: readonly (readonly Point[])[], at: Point): bo
 }
 
 /**
- * The polity whose territory is under the pointer, the one painted last winning.
- * @param territories - every polity's rings, in painting order
+ * The territory whose ground is under the pointer, the one painted last winning.
+ * @param territories - every territory's rings, in painting order
  * @param at - the pointer, in screen pixels
- * @returns the polity's id, or `null` over unclaimed ground
+ * @returns the territory's id, or `null` over unclaimed ground
  */
-export function polityAt(territories: readonly PolityRings[], at: Point): string | null {
+export function territoryAt(territories: readonly TerritoryRings[], at: Point): string | null {
   for (let index = territories.length - 1; index >= 0; index -= 1) {
     const territory = territories[index]
-    if (territory !== undefined && insideRings(territory.rings, at)) return territory.polity
+    if (territory !== undefined && insideRings(territory.rings, at)) return territory.territory
   }
   return null
 }
@@ -148,31 +148,33 @@ function flips(ring: BandedRing, at: Point): boolean {
 }
 
 /**
- * {@link polityAt} for many points over the same territories (CARTO-485): each ring is prepared once — its box, its
- * edges in bands — so a point reads a handful of edges instead of every edge of every polity. The cities' verdicts ask
- * it for each city of a year: thirteen thousand points over a hundred and fifty polities was 250 million edge tests.
- * **The same answer as {@link polityAt}, point for point**: the same even-odd step, on the edges that can cross.
- * @param territories - every polity's rings, in painting order
- * @returns the question: the id of the polity under a point, the one painted last winning, or `null` over unclaimed
+ * {@link territoryAt} for many points over the same territories (CARTO-485): each ring is prepared once — its box, its
+ * edges in bands — so a point reads a handful of edges instead of every edge of every territory. The cities' verdicts ask
+ * it for each city of a year: thirteen thousand points over a hundred and fifty territories was 250 million edge tests.
+ * **The same answer as {@link territoryAt}, point for point**: the same even-odd step, on the edges that can cross.
+ * @param territories - every territory's rings, in painting order
+ * @returns the question: the id of the territory under a point, the one painted last winning, or `null` over unclaimed
  *   ground
  */
-export function polityLocator(territories: readonly PolityRings[]): (at: Point) => string | null {
-  const under = politiesLocator(territories)
+export function territoryLocator(
+  territories: readonly TerritoryRings[]
+): (at: Point) => string | null {
+  const under = territoriesLocator(territories)
   return (at) => under(at, 1)[0] ?? null
 }
 
 /**
- * Every polity whose territory is under a point, the one painted last first (CARTO-511): a city on ground two polities
- * cover is judged against each of them. Prepared once, as {@link polityLocator}, which is its first answer.
- * @param territories - every polity's rings, in painting order
- * @returns the question: the ids of the polities under a point, top first — at most `limit` of them, all by default —
+ * Every territory whose ground is under a point, the one painted last first (CARTO-511): a city on ground two territories
+ * cover is judged against each of them. Prepared once, as {@link territoryLocator}, which is its first answer.
+ * @param territories - every territory's rings, in painting order
+ * @returns the question: the ids of the territories under a point, top first — at most `limit` of them, all by default —
  *   empty over unclaimed ground
  */
-export function politiesLocator(
-  territories: readonly PolityRings[]
+export function territoriesLocator(
+  territories: readonly TerritoryRings[]
 ): (at: Point, limit?: number) => string[] {
-  const prepared = territories.map(({ polity, rings }) => ({
-    polity,
+  const prepared = territories.map(({ territory, rings }) => ({
+    territory,
     rings: rings.map((ring) => bandedRing(ring)),
   }))
   return (at, limit = Infinity) => {
@@ -182,7 +184,7 @@ export function politiesLocator(
       if (territory === undefined) continue
       let inside = false
       for (const ring of territory.rings) if (flips(ring, at)) inside = !inside
-      if (inside) found.push(territory.polity)
+      if (inside) found.push(territory.territory)
     }
     return found
   }

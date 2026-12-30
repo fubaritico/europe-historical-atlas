@@ -140,26 +140,26 @@ export interface YearSession {
 }
 
 /**
- * The status-bar line for a year's contents — *"52 polities · 17,104 vertices"* (`s04`), the numbers written
+ * The status-bar line for a year's contents — *"52 territories · 17,104 vertices"* (`s04`), the numbers written
  * the page's way.
  * @param summary - the counts
  * @param words - the sentences
  * @returns the line, without the verb
  */
 export function describeYearContents(
-  summary: Pick<SavedYearSummary, 'polities' | 'vertices'>,
+  summary: Pick<SavedYearSummary, 'territories' | 'vertices'>,
   words: PersistenceWords
 ): string {
-  return words.t('contents', { polities: summary.polities, vertices: summary.vertices })
+  return words.t('contents', { territories: summary.territories, vertices: summary.vertices })
 }
 
 /**
  * Count what a document holds, the way a save will write it.
  * @param document - the opened document
- * @returns its polity and anchor counts
+ * @returns its territory and anchor counts
  */
-function contentsOf(document: YearDocument): Pick<SavedYearSummary, 'polities' | 'vertices'> {
-  return { polities: document.polities.length, vertices: document.anchors.length }
+function contentsOf(document: YearDocument): Pick<SavedYearSummary, 'territories' | 'vertices'> {
+  return { territories: document.territories.length, vertices: document.anchors.length }
 }
 
 /** What the session remembers between two gestures. One object, so the gestures can live outside it. */
@@ -369,7 +369,7 @@ async function writeYear(deps: YearSessionDeps, map: string, overwrite: boolean)
   } catch (error: unknown) {
     if (error instanceof YearChangedOnDisk && !overwrite) return askBeforeOverwriting(deps, error)
     console.error(`${LOG_TAG} ${map} was not saved`, error)
-    // The server's refusal said in the author's words — the polity, the field, what to do (the dev, 2026-11-13).
+    // The server's refusal said in the author's words — the territory, the field, what to do (the dev, 2026-11-13).
     deps.report({
       tone: 'alarm',
       topic: 'year',

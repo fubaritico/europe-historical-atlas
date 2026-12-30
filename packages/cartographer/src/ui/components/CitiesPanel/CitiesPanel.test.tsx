@@ -10,7 +10,7 @@ import {
 
 import { cityVerdicts } from '../../../canvas/cityVerdict'
 import { testStore } from '../../../canvas/testGestureContext'
-import { createPolityColourSource } from '../../../state/polityColourSource'
+import { createTerritoryColourSource } from '../../../state/territoryColourSource'
 import { cityDetailText } from '../../testing/cityDetailText'
 import { renderInEnglish } from '../../testing/renderInEnglish'
 import { PanelFoldContext } from '../../utils/panelFold'
@@ -73,25 +73,27 @@ const LATER: CityMark = {
 }
 
 /**
- * The two-polity fixture of 1100, its polities given their Wikidata ids.
+ * The two-territory fixture of 1100, its territories given their Wikidata ids.
  * @returns the document
  */
 function documentWithIds(): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities)
-    polity.wikidata = polity.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
+  for (const territory of document.territories)
+    territory.wikidata = territory.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
   return document
 }
 
 /**
- * Mount the panel over a real store on the two-polity fixture of 1100, its cities read.
+ * Mount the panel over a real store on the two-territory fixture of 1100, its cities read.
  * @param cities - the cities of the export, none read when `null`
  * @returns the store and a user
  */
 function mount(cities: readonly CityMark[] | null = [PARIS, METZ, LATER]) {
   const store = testStore(documentWithIds())
   if (cities !== null) store.getState().setCities(cities)
-  const panel = <CitiesPanel store={store} colours={createPolityColourSource(AUTOMATIC_PALETTE)} />
+  const panel = (
+    <CitiesPanel store={store} colours={createTerritoryColourSource(AUTOMATIC_PALETTE)} />
+  )
   const { unmount } = renderInEnglish(panel)
   return {
     store,
@@ -117,7 +119,7 @@ async function detailOf(user: ReturnType<typeof userEvent.setup>, name: string):
 }
 
 // CARTO-193, the dev, 2026-11-02: an eye per city, none at opening; a double-click says who holds it, by the sources
-// and on the map; not at the right place, or a polity not declared yet, is said.
+// and on the map; not at the right place, or a territory not declared yet, is said.
 describe('CitiesPanel', () => {
   describe('happy path', () => {
     it('lists the cities of 1100, none shown, and shows Paris in the store on its eye', async () => {
@@ -162,7 +164,7 @@ describe('CitiesPanel', () => {
       expect(await detailOf(user, 'Metz')).toContain('At the right place.')
     })
 
-    it('says a holder no polity of the map carries is to declare', async () => {
+    it('says a holder no territory of the map carries is to declare', async () => {
       const venice = { name: 'Repubblica di Venezia', wikidata: 'Q4948' }
       const { user } = mount([{ ...METZ, holder: venice, holderSources: [] }])
       expect(await detailOf(user, 'Metz')).toContain(
@@ -317,9 +319,9 @@ describe('CitiesPanel — the holder’s dot (CARTO-367)', () => {
   describe('happy path', () => {
     it('colours Metz’s dot in the Empire’s colour, the one its point has on the canvas', () => {
       const { store } = mount()
-      const empire = store.getState().document.polities.find(({ id }) => id === 'hre')
+      const empire = store.getState().document.territories.find(({ id }) => id === 'hre')
       if (empire === undefined) throw new Error('the fixture lost the Empire')
-      const colour = createPolityColourSource(AUTOMATIC_PALETTE)
+      const colour = createTerritoryColourSource(AUTOMATIC_PALETTE)
         .coloursOf(store.getState().document, store.getState().version)
         .get(empire.id)
       if (colour === undefined) throw new Error('the palette gave the Empire no colour')
@@ -353,14 +355,14 @@ describe('CitiesPanel — the holder’s dot (CARTO-367)', () => {
     // Review of CARTO-367: the document is edited in place, so only the version says the suzerain changed.
     it('names France as the Empire’s overlord once the Empire is made its vassal in the map', async () => {
       const { store, user } = mount()
-      const empire = store.getState().document.polities.find(({ id }) => id === 'hre')
+      const empire = store.getState().document.territories.find(({ id }) => id === 'hre')
       if (empire === undefined) throw new Error('the fixture lost the Empire')
       act(() => {
         store
           .getState()
-          .editPolity(
+          .editTerritory(
             { ...empire, suzerain: 'fr-couronne' },
-            { kind: 'edit-polity', label: 'edit territory' }
+            { kind: 'edit-territory', label: 'edit territory' }
           )
       })
       await user.hover(dotOfRow('Metz'))
@@ -437,7 +439,7 @@ describe('CitiesPanel — the filter (CARTO-360)', () => {
   })
 })
 
-/** A city the sources give to a holder no polity of the map carries. */
+/** A city the sources give to a holder no territory of the map carries. */
 const VENICE_HOLDER = { name: 'Repubblica di Venezia', wikidata: 'Q4948' }
 const TREVISO: CityMark = {
   ...METZ,
@@ -485,7 +487,7 @@ function countryBoxes(dialogue: HTMLElement): HTMLElement[] {
     .filter((box) => box.closest('section')?.getAttribute('aria-label') !== 'By verification')
 }
 
-// CARTO-370, the dev, 2026-11-06/07 (`s20`, « The advanced filters »): a funnel opens a dialogue; the polities of the
+// CARTO-370, the dev, 2026-11-06/07 (`s20`, « The advanced filters »): a funnel opens a dialogue; the territories of the
 // map ticked keep the cities the sources give them; the holders not on the map and « No holder » too.
 describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
   describe('happy path', () => {
@@ -501,8 +503,8 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
   })
 
   describe('variants', () => {
-    // The map's polities as {Polities} lists them, the front first: the Empire is painted over France in the fixture.
-    it('lists the map polities, then Venice as not on the map, then the cities with no holder', async () => {
+    // The map's territories as {Territories} lists them, the front first: the Empire is painted over France in the fixture.
+    it('lists the map territories, then Venice as not on the map, then the cities with no holder', async () => {
       const { user } = mount([PARIS, METZ, TREVISO])
       const dialogue = await openFilters(user)
       const boxes = countryBoxes(dialogue).map(
@@ -626,7 +628,7 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
   // L3–L4: N/A — nothing is refused, nothing is read.
 
   describe('edge cases', () => {
-    // A box a polity: closed, the dialogue held eight thousand elements on the map of 1500 (2026-12-29).
+    // A box a territory: closed, the dialogue held eight thousand elements on the map of 1500 (2026-12-29).
     it('holds nothing while closed, and its boxes once open', async () => {
       const { user } = mount([PARIS, METZ])
       const closed = document.querySelector('dialog[aria-label="Advanced filters"]')
@@ -634,10 +636,10 @@ describe('CitiesPanel — the advanced filters (CARTO-370)', () => {
       expect(within(await openFilters(user)).getAllByRole('checkbox').length).toBeGreaterThan(0)
     })
 
-    it('greys a polity of the map with no Wikidata id: it cannot be ticked', async () => {
+    it('greys a territory of the map with no Wikidata id: it cannot be ticked', async () => {
       const { store, user } = mount([PARIS, METZ])
       act(() => {
-        const france = store.getState().document.polities.find(({ id }) => id !== 'hre')
+        const france = store.getState().document.territories.find(({ id }) => id !== 'hre')
         if (france === undefined) throw new Error('the fixture has France')
         france.wikidata = null
         // The document is edited in place: the version says it changed, as every edition does.
@@ -843,11 +845,11 @@ describe('CitiesPanel — a suzerain ticks its descent (CARTO-388)', () => {
    */
   function mountWithAVassal() {
     const document = documentWithIds()
-    document.polities.push({ ...AQUITAINE_IDENTITY, wikidata: AQUITAINE.wikidata })
+    document.territories.push({ ...AQUITAINE_IDENTITY, wikidata: AQUITAINE.wikidata })
     const store = testStore(document)
     store.getState().setCities([ROUEN, BORDEAUX, METZ])
     renderInEnglish(
-      <CitiesPanel store={store} colours={createPolityColourSource(AUTOMATIC_PALETTE)} />
+      <CitiesPanel store={store} colours={createTerritoryColourSource(AUTOMATIC_PALETTE)} />
     )
     return { store, user: userEvent.setup() }
   }
@@ -926,7 +928,7 @@ describe('CitiesPanel — a suzerain ticks its descent (CARTO-388)', () => {
     })
   })
 
-  // L3, L4: a polity missing from the tree is keysOf's error, tested in holderTree.
+  // L3, L4: a territory missing from the tree is keysOf's error, tested in holderTree.
 })
 
 describe('CitiesPanel — the city chosen and its box (CARTO-384)', () => {
@@ -993,7 +995,7 @@ describe('CitiesPanel — the city chosen and its box (CARTO-384)', () => {
       store.getState().setCities([PARIS, METZ])
       renderInEnglish(
         <PanelFoldContext value={{ folded: true, open: () => undefined }}>
-          <CitiesPanel store={store} colours={createPolityColourSource(AUTOMATIC_PALETTE)} />
+          <CitiesPanel store={store} colours={createTerritoryColourSource(AUTOMATIC_PALETTE)} />
         </PanelFoldContext>
       )
       act(() => {

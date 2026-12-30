@@ -2,21 +2,21 @@ import { Checkbox } from '@fubaritico/react/Checkbox'
 
 import { sheetValueText } from './sheetValueText'
 
-import type { PolityMessageKey } from '../../../../i18n/polity'
+import type { TerritoryMessageKey } from '../../../../i18n/territory'
 import type { SheetPasteMessageKey } from '../i18n'
 import type { SheetField, SheetLine } from '@europe-historical-atlas/core/editor/pasteSheet'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { ChangeEvent } from 'react'
 
 /**
- * One line of the sheet's paste: the field's box — its name the polity form's — the map's value, the copied one. The
+ * One line of the sheet's paste: the field's box — its name the territory form's — the map's value, the copied one. The
  * box carries the field as its value, so one handler serves every line.
  * @param line - the field that differs
  * @param ticked - whether its box is ticked
  * @param label - the field's name, in the page's language
  * @param onToggle - the boxes' one handler, reading the field from the box's value
  * @param t - the dialogue's words
- * @param polity - the polities' vocabulary
+ * @param territory - the territories' vocabulary
  * @returns the row
  */
 export function sheetRow(
@@ -25,9 +25,9 @@ export function sheetRow(
   label: string,
   onToggle: (event: ChangeEvent<HTMLInputElement>) => void,
   t: Translate<SheetPasteMessageKey>,
-  polity: Translate<PolityMessageKey>
+  territory: Translate<TerritoryMessageKey>
 ) {
-  const copied = sheetValueText(line.field, line.copied, t, polity)
+  const copied = sheetValueText(line.field, line.copied, t, territory)
   return (
     <tr key={line.field}>
       <th scope="row">
@@ -40,7 +40,7 @@ export function sheetRow(
           onChange={onToggle}
         />
       </th>
-      <td>{sheetValueText(line.field, line.current, t, polity)}</td>
+      <td>{sheetValueText(line.field, line.current, t, territory)}</td>
       <td>{line.offered ? copied : `${copied} (${t('notOffered')})`}</td>
     </tr>
   )
@@ -53,7 +53,7 @@ export function sheetRow(
  * @param label - a field's name, in the page's language
  * @param onToggle - the boxes' one handler
  * @param t - the dialogue's words
- * @param polity - the polities' vocabulary
+ * @param territory - the territories' vocabulary
  * @returns the table
  */
 export function sheetTable(
@@ -62,7 +62,7 @@ export function sheetTable(
   label: (field: SheetField) => string,
   onToggle: (event: ChangeEvent<HTMLInputElement>) => void,
   t: Translate<SheetPasteMessageKey>,
-  polity: Translate<PolityMessageKey>
+  territory: Translate<TerritoryMessageKey>
 ) {
   return (
     <table className="sheet-paste">
@@ -75,7 +75,7 @@ export function sheetTable(
       </thead>
       <tbody>
         {lines.map((line) =>
-          sheetRow(line, ticked.has(line.field), label(line.field), onToggle, t, polity)
+          sheetRow(line, ticked.has(line.field), label(line.field), onToggle, t, territory)
         )}
       </tbody>
     </table>

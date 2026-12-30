@@ -4,7 +4,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { APP_MESSAGES } from '../../../i18n/app'
 import { writeResult } from '../../../utils/statusBar'
 import { MapArea } from '../../MapArea'
-import { PolityDialogs } from '../../PolitiesPanel'
+import { TerritoryDialogs } from '../../TerritoriesPanel'
 import { useRelayedResults } from '../hooks/useRelayedResults'
 import { useStatusZones } from '../hooks/useStatusZones'
 
@@ -45,13 +45,13 @@ import type { ReactNode } from 'react'
  * @param props.onCloseMap - closes the map, back to the start screen, called by the menu bar
  * @param props.onCopy - copies what is selected, called by the menu bar
  * @param props.onPaste - pastes what the clipboard holds, called by the menu bar
- * @param props.onSelectAll - selects every point of the polity selected, called by the menu bar
- * @param props.onCopySheet - copies the polity selected's sheet alone, called by the menu bar
+ * @param props.onSelectAll - selects every point of the territory selected, called by the menu bar
+ * @param props.onCopySheet - copies the territory selected's sheet alone, called by the menu bar
  * @param props.mapName - the map open's name, for the top bar
  * @param props.history - the canvas's undo and redo, for the document bar's buttons
  * @param props.imageDesk - the reference images' pixels, and where the canvas tells the middle of the screen
- * @param props.colours - where the polities' colours come from, for the canvas and the panels
- * @param props.wikidata - where the polity form reads Wikidata from
+ * @param props.colours - where the territories' colours come from, for the canvas and the panels
+ * @param props.wikidata - where the territory form reads Wikidata from
  * @param props.results - messages from outside React, written into the result zone
  * @param props.account - who is signed in, for the top bar's right end
  * @returns the shell, filled where there is something to put in it
@@ -114,7 +114,7 @@ export function SignedInEditor({
       rail={<InertToolRail store={store} colours={colours} />}
       dock={<Dock store={store} colours={colours} onResult={handleResult} />}
       status={<StatusRow action={action} result={resultRef} position={status} feature={feature} />}
-      dialogues={<PolityDialogs store={store} onResult={handleResult} wikidata={wikidata} />}
+      dialogues={<TerritoryDialogs store={store} onResult={handleResult} wikidata={wikidata} />}
       dockWidth={docked === 0 ? null : dockWidth}
     />
   )

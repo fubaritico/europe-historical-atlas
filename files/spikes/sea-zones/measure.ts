@@ -4,15 +4,15 @@
  *
  * The rule, the one maritime borders use: **the sea belongs to the country of the nearest coast, up to a width from the
  * shore**; between two neighbours the limit falls halfway between their coasts. Measured on the land mask's own grid:
- * 1. every land cell takes the polity whose outline covers it (the year as drawn);
- * 2. the sea and the land no outline covers take, out to the width, the polity of the nearest covered land — a
+ * 1. every land cell takes the territory whose outline covers it (the year as drawn);
+ * 2. the sea and the land no outline covers take, out to the width, the territory of the nearest covered land — a
  *    two-pass chamfer distance carrying the label, in kilometres;
- * 3. every island (land joined by edges and corners) takes the polity covering most of it, or, uncovered, the polity
+ * 3. every island (land joined by edges and corners) takes the territory covering most of it, or, uncovered, the territory
  *    of the zone it lies in, or none.
  * Reported per region and per width: the islands, how many change hands against the year as drawn, how many stay
- * without a polity, and the points a zone's outline costs once simplified. And an image per region, to judge by eye:
- * the land in its polity's colour, the sea zones in a paler one, an island that changes hands in red, one left
- * without a polity in black.
+ * without a territory, and the points a zone's outline costs once simplified. And an image per region, to judge by eye:
+ * the land in its territory's colour, the sea zones in a paler one, an island that changes hands in red, one left
+ * without a territory in black.
  *
  * Run from the repository root: pnpm exec tsx files/spikes/sea-zones/measure.ts <year folder> <out folder>
  */
@@ -59,15 +59,15 @@ const { bbox } = meta
 const W = meta.width
 const H = meta.height
 
-const doc = JSON.parse(readFileSync(join(yearFolder, 'polities.json'), 'utf8')) as {
+const doc = JSON.parse(readFileSync(join(yearFolder, 'territories.json'), 'utf8')) as {
   anchors: [number, number][]
-  claims: { polity: string; rings: number[][]; open?: number[] }[]
+  claims: { territory: string; rings: number[][]; open?: number[] }[]
 }
 const registry = JSON.parse(readFileSync(join(yearFolder, 'registry.json'), 'utf8')) as {
-  polities: { id: string; colour: string | null }[]
+  territories: { id: string; colour: string | null }[]
 }
-const polityIds = [...new Set(doc.claims.map((c) => c.polity))]
-const colourOf = new Map(registry.polities.map((p) => [p.id, p.colour ?? '#888888']))
+const territoryIds = [...new Set(doc.claims.map((c) => c.territory))]
+const colourOf = new Map(registry.territories.map((p) => [p.id, p.colour ?? '#888888']))
 
 /** A column of the mask, fractional, for a longitude. */
 const colOf = (lon: number): number => longitudeToHorizontal(lon, bbox) * (W - 1)
@@ -101,17 +101,17 @@ function regionOf(box: Box, padKm: number): Region {
 }
 
 /**
- * Which polity covers each cell of the region, by the even-odd rule over all its rings — a scanline fill through cell
+ * Which territory covers each cell of the region, by the even-odd rule over all its rings — a scanline fill through cell
  * centres. A later claim overwrites an earlier one where two overlap.
  * @param g - the region
- * @returns the polity index per cell, or {@link NONE}
+ * @returns the territory index per cell, or {@link NONE}
  */
 function rasterOwners(g: Region): Int16Array {
   const owner = new Int16Array(g.w * g.h).fill(NONE)
   // Every ring, an open one too: `open` names the rings the author left unclosed, and their fill is closed by the
   // line between their two ends, as the Cartographer fills them.
   doc.claims.forEach((claim) => {
-    const p = polityIds.indexOf(claim.polity)
+    const p = territoryIds.indexOf(claim.territory)
     const edges: [number, number, number, number][] = []
     for (const ring of claim.rings) {
       for (let i = 0; i < ring.length; i++) {
@@ -155,11 +155,11 @@ function landOf(g: Region): Uint8Array {
 }
 
 /**
- * Carry each covered land cell's polity over the rest, nearest first, out to a width — a two-pass chamfer distance in km.
+ * Carry each covered land cell's territory over the rest, nearest first, out to a width — a two-pass chamfer distance in km.
  * @param g - the region
- * @param seed - the polity of each covered land cell, NONE elsewhere
+ * @param seed - the territory of each covered land cell, NONE elsewhere
  * @param maxKm - the width
- * @returns the polity each cell takes, NONE beyond the width
+ * @returns the territory each cell takes, NONE beyond the width
  */
 function nearest(g: Region, seed: Int16Array, maxKm: number): Int16Array {
   const dist = new Float32Array(g.w * g.h).fill(Infinity)
@@ -239,10 +239,10 @@ function islandsOf(g: Region, land: Uint8Array): number[][] {
 }
 
 /**
- * The most frequent polity among some cells, ignoring {@link NONE}.
+ * The most frequent territory among some cells, ignoring {@link NONE}.
  * @param cells - the cells
- * @param labels - a polity per cell
- * @returns the polity, or NONE when no cell has one
+ * @param labels - a territory per cell
+ * @returns the territory, or NONE when no cell has one
  */
 function majority(cells: number[], labels: Int16Array): number {
   const counts = new Map<number, number>()
@@ -299,10 +299,10 @@ function simplify(points: UvPoint[], tolerance: number): UvPoint[] {
 }
 
 /**
- * The points a polity's zone costs: its outline traced on the region's grid, simplified.
+ * The points a territory's zone costs: its outline traced on the region's grid, simplified.
  * @param g - the region
- * @param zone - the polity per cell
- * @param p - the polity
+ * @param zone - the territory per cell
+ * @param p - the territory
  * @returns the outline's points, simplified
  */
 function outlinePoints(g: Region, zone: Int16Array, p: number): number {
@@ -338,17 +338,17 @@ for (const [name, box] of Object.entries(REGIONS)) {
   const islands = islandsOf(g, land)
   const today = islands.map((cells) => majority(cells, seed))
   const split = islands.filter((cells) => new Set(cells.map((i) => seed[i]).filter((p) => p !== NONE)).size > 1).length
-  console.warn(`\n${name}: ${String(g.w)}×${String(g.h)} cells, ${String(islands.length)} islands; as drawn: ${String(today.filter((p) => p === NONE).length)} without a polity, ${String(split)} split between two`)
+  console.warn(`\n${name}: ${String(g.w)}×${String(g.h)} cells, ${String(islands.length)} islands; as drawn: ${String(today.filter((p) => p === NONE).length)} without a territory, ${String(split)} split between two`)
   for (const width of WIDTHS) {
     const zone = nearest(g, seed, width)
     const after = islands.map((cells, k) => (today[k] !== NONE ? (today[k] as number) : majority(cells, zone)))
     const changed = after.filter((p, k) => p !== today[k]).length
     const orphans = after.filter((p) => p === NONE).length
-    // An island's every cell takes its polity, so the zone carries it whole.
+    // An island's every cell takes its territory, so the zone carries it whole.
     for (let k = 0; k < islands.length; k++) for (const i of islands[k] as number[]) zone[i] = after[k] as number
     const present = [...new Set(Array.from(zone).filter((p) => p !== NONE))]
     const points = present.reduce((sum, p) => sum + outlinePoints(g, zone, p), 0)
-    console.warn(`  ${String(width)} km: ${String(changed)} islands given a polity (none had one), ${String(orphans)} left without · ${String(present.length)} polities · outlines ${String(points)} points`)
+    console.warn(`  ${String(width)} km: ${String(changed)} islands given a territory (none had one), ${String(orphans)} left without · ${String(present.length)} territories · outlines ${String(points)} points`)
     if (width !== 10) continue
     const image = new Uint8Array(g.w * g.h * 3)
     const changedCells = new Uint8Array(g.w * g.h)
@@ -361,7 +361,7 @@ for (const [name, box] of Object.entries(REGIONS)) {
       const p = zone[i] as number
       let px: [number, number, number] = SEA
       if (p !== NONE) {
-        const c = rgb(colourOf.get(polityIds[p] as string) ?? '#888888')
+        const c = rgb(colourOf.get(territoryIds[p] as string) ?? '#888888')
         px = land[i] ? c : [Math.round((c[0] + SEA[0] * 2) / 3), Math.round((c[1] + SEA[1] * 2) / 3), Math.round((c[2] + SEA[2] * 2) / 3)]
       } else if (land[i]) px = [120, 110, 95]
       if (changedCells[i]) px = [220, 30, 30]

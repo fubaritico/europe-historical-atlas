@@ -77,7 +77,7 @@ describe('arrangeImage', () => {
   })
 
   describe('variants', () => {
-    it('moves the image selected in the images’ mode, the polity selected otherwise', () => {
+    it('moves the image selected in the images’ mode, the territory selected otherwise', () => {
       const store = twoImages()
       store.getState().selectImage('b')
 

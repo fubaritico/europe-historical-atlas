@@ -72,7 +72,7 @@ it: the translator and the sea names.** The code that writes the countries, the 
 
 1. The year's format carries a name per language (`name` kept as the English one; a French one beside it), read by
    both applications; the short-name rule knows French titles.
-2. The Cartographer's polity form has a field per language.
+2. The Cartographer's territory form has a field per language.
 3. The French names proposed from Wikidata, written by a script, listed for the dev to read as a French text.
 4. The atlas writes each country's name in the page's language; the names placed at the build, one file per language.
 5. The cities in the page's language.
@@ -83,7 +83,7 @@ it: the translator and the sea names.** The code that writes the countries, the 
 | what | where |
 | --- | --- |
 | the languages, and the fallback (page → English → French) | `core/data/periodName` (`NAME_LANGUAGES`, `NAME_FALLBACK`, `nameIn`, `capitalised`) — a language is added there |
-| a country's name from its territory, in the page's language | `core/data/polityName` (`polityNaming`, `politiesInLanguage`); the short name learns the French titles (`shortName.untitledName`) |
+| a country's name from its territory, in the page's language | `core/data/territoryName` (`territoryNaming`, `territoriesInLanguage`); the short name learns the French titles (`shortName.untitledName`) |
 | the territories in the atlas's file, by their names alone | `cms/export/contentFiles` — `content/atlas.json` |
 | the countries' names placed on the map | `atlas/loading/namesRequest.namedYear`, `stages/names.ts` — after the content's file |
 | the names placed at the build, one file per language | `years/<year>/names.<locale>.json` (`core/pipeline/bakedNames`, `bake/namesBake`, `bake/yearBake`) |

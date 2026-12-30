@@ -3,7 +3,7 @@ import { imageMoves } from '@europe-historical-atlas/core/editor/imageStacking'
 import { useLocale } from '../../../hooks/useLocale'
 import { arrangeWords } from '../../../utils/arrange'
 import { arrangeImage, toggleImageLock } from '../../../utils/arrangeImage'
-import { ImageStackMenu } from '../../PolityStackMenu'
+import { ImageStackMenu } from '../../TerritoryStackMenu'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { ViewportPoint } from '../../../../viewport/viewport'

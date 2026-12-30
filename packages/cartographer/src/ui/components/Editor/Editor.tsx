@@ -33,7 +33,7 @@ export function Editor({ session: handle, start, ...editor }: EditorProps) {
         appbar={
           <AppBarPanel
             {...barGestures(editor)}
-            onImportPolities={importWithoutMap}
+            onImportTerritories={importWithoutMap}
             store={editor.store}
             history={editor.history}
             onResult={editor.results.say}

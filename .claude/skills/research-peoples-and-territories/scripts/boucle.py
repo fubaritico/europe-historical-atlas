@@ -144,7 +144,7 @@ def hunt(year, db=None):
         for t in rep.get('towns') or []:
             meet('ville', t.get('name'), t.get('qid'), '%s/%s' % (zone, fname), bool(t.get('holder')))
         for d in rep.get('districts') or []:
-            meet('territoire', d.get('district'), d.get('topPolityQid'), '%s/%s' % (zone, fname), bool(d.get('chain')))
+            meet('territoire', d.get('district'), d.get('topTerritoryQid'), '%s/%s' % (zone, fname), bool(d.get('chain')))
         for p in rep.get('peoples') or []:
             meet('peuple', p.get('people'), p.get('people_qid'), '%s/%s' % (zone, fname), bool(p.get('witnesses')))
     for lim in limits(year):

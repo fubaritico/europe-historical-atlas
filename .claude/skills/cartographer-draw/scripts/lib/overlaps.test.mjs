@@ -13,19 +13,19 @@ const square = (/** @type {number} */ x, /** @type {number} */ y, /** @type {num
 ]
 
 const map = yearMapFrom(
-  { year: 1300, anchors: [], claims: [{ polity: 'a', rings: [] }, { polity: 'b', rings: [] }, { polity: 'c', rings: [] }] },
-  { polities: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] }
+  { year: 1300, anchors: [], claims: [{ territory: 'a', rings: [] }, { territory: 'b', rings: [] }, { territory: 'c', rings: [] }] },
+  { territories: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }] }
 )
 
 /** Stand-ins for `core`: a and b share a 0.1° square, b and c refuse. */
 const api = {
-  polityShape: (/** @type {object} */ _d, /** @type {string} */ id) => ({ polity: id, shape: [], box: [0, 0, 1, 1] }),
-  overlapCandidates: (/** @type {object} */ _d, /** @type {{ polity: string }[]} */ s) => [
+  territoryShape: (/** @type {object} */ _d, /** @type {string} */ id) => ({ territory: id, shape: [], box: [0, 0, 1, 1] }),
+  overlapCandidates: (/** @type {object} */ _d, /** @type {{ territory: string }[]} */ s) => [
     [s[0], s[1]],
     [s[1], s[2]],
   ],
-  pairOverlap: (/** @type {{ polity: string }} */ a, /** @type {{ polity: string }} */ b) => {
-    if (b.polity === 'c') throw new Error('degenerate')
+  pairOverlap: (/** @type {{ territory: string }} */ a, /** @type {{ territory: string }} */ b) => {
+    if (b.territory === 'c') throw new Error('degenerate')
     return [[square(0, 45, 0.1)]]
   },
   addOverlap: (/** @type {object} */ _d, /** @type {object[]} */ pieces, /** @type {object} */ next) => [...pieces, next],
@@ -34,9 +34,9 @@ const api = {
 describe('overlapZones', () => {
   const { zones, refused } = overlapZones(map, /** @type {never} */ (api))
 
-  it('gives the zone two polities share, with its area', () => {
+  it('gives the zone two territories share, with its area', () => {
     assert.equal(zones.length, 1)
-    assert.deepEqual(zones[0].polities, ['a', 'b'])
+    assert.deepEqual(zones[0].territories, ['a', 'b'])
     assert.ok(zones[0].km2 > 80 && zones[0].km2 < 95, String(zones[0].km2))
   })
 

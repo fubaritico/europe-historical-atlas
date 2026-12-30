@@ -191,7 +191,7 @@ describe('tribeOpacity', () => {
       )
     })
 
-    it('cuts an outset fade to nothing over another polity’s ground', () => {
+    it('cuts an outset fade to nothing over another territory’s ground', () => {
       expect(tribeOpacity({ signedKm: 10, claimedKm: -2, land: true }, OUTSET)).toBe(0)
     })
   })

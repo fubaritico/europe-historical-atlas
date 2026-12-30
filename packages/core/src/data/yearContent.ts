@@ -61,7 +61,7 @@ export interface ContentRegister {
    * failure; the sheets over several years are in `spans.json`, whatever the year.
    */
   years: number[]
-  /** The territories of the register — what a city's holder and a map's polity are tied to. */
+  /** The territories of the register — what a city's holder and a map's territory are tied to. */
   territories: ContentTerritory[]
 }
 

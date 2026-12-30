@@ -64,7 +64,7 @@ what a design backdrop wants. For a frame that matches a zoomed-out screen, pass
   (`src/scene/terrainTexture.ts:29`), so three decodes and re-encodes and the round trip is neutral.
   Verified rather than assumed — the recorded `vertexColors` colour-space bug affects `graticuleFrame` and
   `mapEdge`, which have no such conversion, and not this path.
-- **No political tint**, on purpose: the Cartographer's default backdrop is the terrain with no polity
+- **No political tint**, on purpose: the Cartographer's default backdrop is the terrain with no territory
   colours. `composeTerrainRgba` is called without an `areaTint`.
 - **Two `×4` exist in this project and are unrelated**: `rasterScale` 4 is the *political* grid (1.9 km
   cells); `supersample` 2 is the *texture*. Changing one does not touch the other.

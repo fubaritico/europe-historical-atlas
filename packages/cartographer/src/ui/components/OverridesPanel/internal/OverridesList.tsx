@@ -13,7 +13,7 @@ export interface OverridesListProps extends OverrideItemCallbacks {
 }
 
 /**
- * The list of `{Overrides}`, scrolled in the height the panel has, as `{Cities}`' and `{Polities}`' are (the dev,
+ * The list of `{Overrides}`, scrolled in the height the panel has, as `{Cities}`' and `{Territories}`' are (the dev,
  * 2026-12-07), or the sentence that says nothing is overridden.
  * @param props - the rows and the callbacks
  * @param props.rows

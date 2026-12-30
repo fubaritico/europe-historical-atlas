@@ -20,7 +20,7 @@ import type { GeoBounds } from '../geo/mercator'
  *
  * The three `year*` kinds are the Cartographer's format, one per file of a year's folder. Separate kinds
  * rather than one because a reader has to be told *which* file broke: losing the registry loses every name,
- * losing the polities loses the territory, losing the borders loses only the hand-set strokes. `content` is the
+ * losing the territories loses the territory, losing the borders loses only the hand-set strokes. `content` is the
  * contribution's export: the events pinned on the map (CMS-224).
  */
 export const ASSET_KINDS = [
@@ -29,7 +29,7 @@ export const ASSET_KINDS = [
   'rivers',
   'regions',
   'yearRegistry',
-  'yearPolities',
+  'yearTerritories',
   'yearBorders',
   'content',
 ] as const

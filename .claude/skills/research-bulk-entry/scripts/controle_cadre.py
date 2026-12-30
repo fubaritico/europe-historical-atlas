@@ -2,14 +2,14 @@
 and who the CMS says holds them; and the places the CMS says belong to it, and where the map puts them.
 
   O=/Volumes/Acer/atlas-historien/outils
-  $O/py controle_cadre.py <country.json> --year 1400 --polity Portugal [--band-km 5] [--db <cms.db>]
+  $O/py controle_cadre.py <country.json> --year 1400 --territory Portugal [--band-km 5] [--db <cms.db>]
 
 country.json is what suivre_ligne.py writes (`ringLonLat`). A place is `dedans` when it lies inside the ring by more than
 `--band-km` from the border, `dehors` when outside by more than that, `indéterminé` inside the band (the map cannot say:
 calibration error plus the width of the printed line — never called right or wrong). For each place of the year the chain
 of territories is climbed from the territory its sheet is under the authority of, by the « sous l'autorité de » elements in force
 (base_periodes.py, REPO-783), to the sovereign; the place is CONFORME when a territory name of the chain contains
---polity, CONTRADICTION otherwise. Prints the counts and the
+--territory, CONTRADICTION otherwise. Prints the counts and the
 contradictions in both directions. Reads packages/cms/cms.db read-only; writes nothing. numpy not needed; shapely is.
 """
 
@@ -102,7 +102,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('country')
     ap.add_argument('--year', type=int, required=True)
-    ap.add_argument('--polity', required=True, help='a word of the polity as the CMS names its territory (Portugal)')
+    ap.add_argument('--territory', required=True, help='a word of the territory as the CMS names its territory (Portugal)')
     ap.add_argument('--band-km', type=float, default=5.0)
     ap.add_argument('--db', default=DB)
     a = ap.parse_args()
@@ -120,7 +120,7 @@ def main() -> None:
         lon, lat = json.loads(loc)['coordinates'][:2]
         where = classify(lon, lat, poly, a.band_km)
         chain = climb(chains, territory_id, a.year) if territory_id else []
-        conform = any(a.polity.lower() in (n or '').lower() for n in chain)
+        conform = any(a.territory.lower() in (n or '').lower() for n in chain)
         if where == 'dedans' or (where == 'dehors' and conform):
             key = (where, 'CONFORME' if conform else ('SANS CHAÎNE' if not chain else 'CONTRADICTION'))
             counts[key] = counts.get(key, 0) + 1
@@ -128,7 +128,7 @@ def main() -> None:
             inside_wrong.append((name, round(lon, 2), round(lat, 2), holder, chain))
         if where == 'dehors' and conform:
             outside_claimed.append((name, round(lon, 2), round(lat, 2), holder, chain))
-    print('Contrôle %s %d — la carte : %d lieux examinés' % (a.polity, a.year, len(rows)))
+    print('Contrôle %s %d — la carte : %d lieux examinés' % (a.territory, a.year, len(rows)))
     for key in sorted(counts):
         print('  %-9s %-14s %d' % (key[0], key[1], counts[key]))
     print('\nDANS le pays sur la carte, tenus ailleurs selon le CMS (%d) :' % len(inside_wrong))

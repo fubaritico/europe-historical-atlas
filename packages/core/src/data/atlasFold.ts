@@ -1,29 +1,29 @@
 /**
- * An authored year as the atlas's general map shows it: every polity that is not shown **folded** into its first
+ * An authored year as the atlas's general map shows it: every territory that is not shown **folded** into its first
  * suzerain shown (CARTO-588, `files/plans/atlas/vassal-lod.md`, the dev's rule of 2026-11-28).
  *
- * **A copy, never the year**: the files keep every polity and every outline, the fold is what one map draws of them —
+ * **A copy, never the year**: the files keep every territory and every outline, the fold is what one map draws of them —
  * *« hiding is a choice of display, never a loss of data »* — so the focus mode on a realm will read the whole year.
  *
  * **What folding does**, so that everything downstream — fills, borders, bands, names, the levels of the zoom — reads a
  * year already folded and changes by no line:
  *
- * - **its ground goes to the receiver**: the folded polity's closed outlines join the receiver's, and **the edges two of
+ * - **its ground goes to the receiver**: the folded territory's closed outlines join the receiver's, and **the edges two of
  *   them share are removed** — no hole and no border between them. A vassal is drawn as a neighbour of its suzerain,
  *   on the same anchors (measured on 1100 and 1200, 2026-11-28: 317 vassals, 1 overlapping), so the shared edge is
  *   found by its two anchor indices: exact, and no polygon is clipped. Where two outlines do not share their anchors,
  *   nothing is removed — both are kept as drawn, and the even-odd fill shows what the author drew;
- * - **it leaves the registry**, and **its vassals move one rank up**: a polity shown under a folded one owes the
+ * - **it leaves the registry**, and **its vassals move one rank up**: a territory shown under a folded one owes the
  *   receiver, so the levels of detail are counted on what is shown;
  * - **a border dressed by naming it** (`borders.pairs`) is the receiver's from then on; one that would part the
  *   receiver from itself, or repeat a pair the author dressed already, is dropped;
- * - **its open outlines are not drawn**: an outline left open is a line, and a line of a polity not shown is not shown.
+ * - **its open outlines are not drawn**: an outline left open is a line, and a line of a territory not shown is not shown.
  */
 
 import { atlasDisplay } from './atlasDisplay'
 import { isRingOpen } from './outlines'
 
-import type { AuthoredYear, PairBorder, YearClaim, YearPolity } from './yearFormat'
+import type { AuthoredYear, PairBorder, YearClaim, YearTerritory } from './yearFormat'
 
 /**
  * The key of an edge, the same whichever way a ring walks it.
@@ -179,14 +179,14 @@ function ringsApart(claim: YearClaim | undefined): { closed: number[][]; open: n
 }
 
 /**
- * The claim of a receiver once the folded polities' ground has joined its own.
- * @param polity - the receiver
+ * The claim of a receiver once the folded territories' ground has joined its own.
+ * @param territory - the receiver
  * @param own - its own claim, when it holds one
  * @param folded - the claims folded into it
  * @returns its claim on the general map: the merged ground first, then its own open outlines
  */
 function receiverClaim(
-  polity: string,
+  territory: string,
   own: YearClaim | undefined,
   folded: readonly YearClaim[]
 ): YearClaim {
@@ -197,18 +197,18 @@ function receiverClaim(
   ])
   const rings = [...ground, ...mine.open]
   return mine.open.length === 0
-    ? { polity, rings }
-    : { polity, rings, open: mine.open.map((_, at) => ground.length + at) }
+    ? { territory, rings }
+    : { territory, rings, open: mine.open.map((_, at) => ground.length + at) }
 }
 
 /**
- * The dressed pairs once each side is read as the polity shown in its place.
+ * The dressed pairs once each side is read as the territory shown in its place.
  * @param pairs - the year's dressed pairs
- * @param receiverOf - the polity shown in the place of each
- * @returns the pairs between polities shown: none parting a polity from itself, none twice
+ * @param receiverOf - the territory shown in the place of each
+ * @returns the pairs between territories shown: none parting a territory from itself, none twice
  */
 function foldPairs(pairs: readonly PairBorder[], receiverOf: (id: string) => string): PairBorder[] {
-  // The pairs the author dressed between two polities shown come first, so one of them wins over a folded one's.
+  // The pairs the author dressed between two territories shown come first, so one of them wins over a folded one's.
   const unmoved = (pair: PairBorder): boolean =>
     receiverOf(pair.between[0]) === pair.between[0] &&
     receiverOf(pair.between[1]) === pair.between[1]
@@ -233,35 +233,37 @@ function foldPairs(pairs: readonly PairBorder[], receiverOf: (id: string) => str
  *   anchors otherwise; the year given is never changed
  */
 export function foldForAtlas(year: AuthoredYear): AuthoredYear {
-  const display = atlasDisplay(year.registry.polities)
+  const display = atlasDisplay(year.registry.territories)
   const folded = new Set(
-    year.registry.polities.filter((polity) => !display.isShown(polity.id)).map(({ id }) => id)
+    year.registry.territories
+      .filter((territory) => !display.isShown(territory.id))
+      .map(({ id }) => id)
   )
   if (folded.size === 0) return year
 
-  const polities: YearPolity[] = year.registry.polities
-    .filter((polity) => !folded.has(polity.id))
-    .map((polity) =>
-      polity.suzerain !== null && folded.has(polity.suzerain)
-        ? { ...polity, suzerain: display.receiverOf(polity.suzerain) }
-        : polity
+  const territories: YearTerritory[] = year.registry.territories
+    .filter((territory) => !folded.has(territory.id))
+    .map((territory) =>
+      territory.suzerain !== null && folded.has(territory.suzerain)
+        ? { ...territory, suzerain: display.receiverOf(territory.suzerain) }
+        : territory
     )
 
-  const claimOf = new Map(year.polities.claims.map((claim) => [claim.polity, claim]))
+  const claimOf = new Map(year.territories.claims.map((claim) => [claim.territory, claim]))
   const into = new Map<string, YearClaim[]>()
-  for (const claim of year.polities.claims) {
-    if (!folded.has(claim.polity)) continue
-    const receiver = display.receiverOf(claim.polity)
+  for (const claim of year.territories.claims) {
+    if (!folded.has(claim.territory)) continue
+    const receiver = display.receiverOf(claim.territory)
     const list = into.get(receiver)
     if (list) list.push(claim)
     else into.set(receiver, [claim])
   }
 
   const claims: YearClaim[] = []
-  for (const claim of year.polities.claims) {
-    if (folded.has(claim.polity)) continue
-    const received = into.get(claim.polity)
-    claims.push(received === undefined ? claim : receiverClaim(claim.polity, claim, received))
+  for (const claim of year.territories.claims) {
+    if (folded.has(claim.territory)) continue
+    const received = into.get(claim.territory)
+    claims.push(received === undefined ? claim : receiverClaim(claim.territory, claim, received))
   }
   // A receiver the author drew nothing for holds what was folded into it.
   for (const [receiver, received] of into)
@@ -269,8 +271,8 @@ export function foldForAtlas(year: AuthoredYear): AuthoredYear {
 
   return {
     year: year.year,
-    registry: { ...year.registry, polities },
-    polities: { ...year.polities, claims },
+    registry: { ...year.registry, territories },
+    territories: { ...year.territories, claims },
     borders: { ...year.borders, pairs: foldPairs(year.borders.pairs, display.receiverOf) },
   }
 }

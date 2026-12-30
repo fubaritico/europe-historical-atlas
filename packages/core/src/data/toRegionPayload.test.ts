@@ -47,7 +47,7 @@ describe('toRegionPayload', () => {
       expect(aquitaine?.subjectTo).toBe('Reaume de France')
     })
 
-    it('leaves subjectTo null for a polity owing nobody', () => {
+    it('leaves subjectTo null for a territory owing nobody', () => {
       const payload = toRegionPayload(authoredYear(), renderBbox)
       const france = payload.regions.find((region) => region.name === 'Reaume de France')
       expect(france?.subjectTo).toBeNull()
@@ -66,7 +66,7 @@ describe('toRegionPayload', () => {
     // s16 — a group brought forward covers the group behind it, vassals included.
     it('paints a later group over an earlier group’s vassal', () => {
       const year = authoredYear()
-      year.registry.polities.push({
+      year.registry.territories.push({
         id: 'hre',
         name: 'Sacrum Imperium',
         rank: 'empire',
@@ -77,7 +77,7 @@ describe('toRegionPayload', () => {
         colour: null,
         wikidata: null,
       })
-      year.polities.claims.push({ polity: 'hre', rings: [[1, 2, 3]] })
+      year.territories.claims.push({ territory: 'hre', rings: [[1, 2, 3]] })
       const payload = toRegionPayload(year, renderBbox)
       expect(payload.regions.map((region) => region.name)).toEqual([
         'Reaume de France',
@@ -88,7 +88,7 @@ describe('toRegionPayload', () => {
 
     it('orders a rear-vassal last of the three', () => {
       const year = authoredYear()
-      year.registry.polities.push({
+      year.registry.territories.push({
         id: 'poitou',
         name: 'Comté de Poitou',
         rank: 'county',
@@ -99,7 +99,7 @@ describe('toRegionPayload', () => {
         colour: null,
         wikidata: null,
       })
-      year.polities.claims.unshift({ polity: 'poitou', rings: [[1, 2, 3]] })
+      year.territories.claims.unshift({ territory: 'poitou', rings: [[1, 2, 3]] })
       const payload = toRegionPayload(year, renderBbox)
       expect(payload.regions.map((region) => region.name)).toEqual([
         'Reaume de France',
@@ -108,11 +108,11 @@ describe('toRegionPayload', () => {
       ])
     })
 
-    it('keeps several rings on one polity — a hole or an exclave, unchanged', () => {
+    it('keeps several rings on one territory — a hole or an exclave, unchanged', () => {
       const year = authoredYear()
-      year.polities.claims = [
+      year.territories.claims = [
         {
-          polity: 'fr-couronne',
+          territory: 'fr-couronne',
           rings: [
             [0, 1, 2, 3],
             [1, 2, 3],
@@ -122,12 +122,15 @@ describe('toRegionPayload', () => {
       expect(toRegionPayload(year, renderBbox).regions[0]?.rings).toHaveLength(2)
     })
 
-    it('carries each polity’s id through projection, so the atlas can paint it in the editor’s colour', () => {
+    it('carries each territory’s id through projection, so the atlas can paint it in the editor’s colour', () => {
       const regions = projectRegions(toRegionPayload(authoredYear(), renderBbox)).regions
-      expect(regions.map((region) => region.polityId).sort()).toEqual(['aquitaine', 'fr-couronne'])
+      expect(regions.map((region) => region.territoryId).sort()).toEqual([
+        'aquitaine',
+        'fr-couronne',
+      ])
     })
 
-    it('gives a region from a per-century payload no polity id at all', () => {
+    it('gives a region from a per-century payload no territory id at all', () => {
       const [region] = projectRegions({
         source: 'test',
         year: 1500,
@@ -149,7 +152,7 @@ describe('toRegionPayload', () => {
           },
         ],
       }).regions
-      expect(region !== undefined && 'polityId' in region).toBe(false)
+      expect(region !== undefined && 'territoryId' in region).toBe(false)
     })
 
     it('says nothing about partOf, because the format declares no such thing', () => {
@@ -163,10 +166,10 @@ describe('toRegionPayload', () => {
   })
 
   describe('managed errors', () => {
-    it('drops a claim whose polity is in no registry entry rather than naming an unknown power', () => {
+    it('drops a claim whose territory is in no registry entry rather than naming an unknown power', () => {
       // Refused upstream by `assembleAuthoredYear`; this is the belt, and it must not invent a name.
       const year = authoredYear()
-      year.polities.claims.push({ polity: 'burgundy', rings: [[0, 1, 2]] })
+      year.territories.claims.push({ territory: 'burgundy', rings: [[0, 1, 2]] })
       const payload = toRegionPayload(year, renderBbox)
       expect(payload.regions).toHaveLength(2)
       expect(payload.regions.map((region) => region.name)).not.toContain('burgundy')
@@ -174,7 +177,7 @@ describe('toRegionPayload', () => {
 
     it('drops a ring whose indices point nowhere rather than emitting NaN coordinates', () => {
       const year = authoredYear()
-      year.polities.claims = [{ polity: 'fr-couronne', rings: [[9, 10, 11]] }]
+      year.territories.claims = [{ territory: 'fr-couronne', rings: [[9, 10, 11]] }]
       expect(toRegionPayload(year, renderBbox).regions).toHaveLength(0)
     })
   })
@@ -185,7 +188,7 @@ describe('toRegionPayload', () => {
 
     it('survives a suzerain the registry lacks, leaving subjectTo null', () => {
       const year = authoredYear()
-      const vassal = year.registry.polities[1]
+      const vassal = year.registry.territories[1]
       if (vassal === undefined) throw new Error('fixture')
       vassal.suzerain = 'hre'
       const payload = toRegionPayload(year, renderBbox)
@@ -197,10 +200,10 @@ describe('toRegionPayload', () => {
   describe('edge cases', () => {
     it('closes each ring, so a triangle survives projectRegions rather than vanishing', () => {
       // Our rings imply closure; `projectRegions` drops anything under four points. A three-index
-      // ring is legal in the format, so without the closing vertex a small polity would disappear
+      // ring is legal in the format, so without the closing vertex a small territory would disappear
       // with nothing said — verified through the real consumer rather than against the adapter alone.
       const year = authoredYear()
-      year.polities.claims = [{ polity: 'fr-couronne', rings: [[0, 1, 2]] }]
+      year.territories.claims = [{ territory: 'fr-couronne', rings: [[0, 1, 2]] }]
       const payload = toRegionPayload(year, renderBbox)
       expect(payload.regions[0]?.rings[0]).toHaveLength(4)
       expect(projectRegions(payload).regions).toHaveLength(1)
@@ -213,7 +216,7 @@ describe('toRegionPayload', () => {
 
     it('gives an empty payload for a year with nothing drawn, and not a broken one', () => {
       const year = authoredYear()
-      year.polities.claims = []
+      year.territories.claims = []
       const payload = toRegionPayload(year, renderBbox)
       expect(payload.regions).toEqual([])
       expect(payload.year).toBe(1100)

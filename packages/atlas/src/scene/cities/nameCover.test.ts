@@ -17,7 +17,7 @@ function names(size = 10, angle = 0, columns = [40, 50, 60]): YearNames {
       {
         placed: [
           {
-            polity: 'k',
+            territory: 'k',
             text: 'Kingdom',
             form: 'short',
             piece: 0,

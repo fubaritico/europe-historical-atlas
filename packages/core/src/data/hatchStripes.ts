@@ -17,7 +17,7 @@ const DEG2RAD = Math.PI / 180
 export const HATCH_STRIPE_KM = 25
 
 /**
- * How many polities' colours a hatch takes in turn — the dev, 2026-11-06: four polities over one ground, four colours
+ * How many territories' colours a hatch takes in turn — the dev, 2026-11-06: four territories over one ground, four colours
  * (_"it will never happen, but it must be computed that way"_). A fifth and beyond is not striped.
  *
  * **Structural, not a setting** (review ARCH-004): a stripe image holds one colour per RGBA channel, and the atlas's

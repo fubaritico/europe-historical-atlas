@@ -246,7 +246,7 @@ describe('validateSheet', () => {
       })
     })
 
-    it('asks a holder line for the polity it names, and checks its id', () => {
+    it('asks a holder line for the territory it names, and checks its id', () => {
       const source = 4
       const line = { ...emptyTestimony(), source, subject: 'holder' as const, holderQid: 'Venise' }
       expect(validateSheet({ ...rome, testimonies: [line] }, say)).toEqual({

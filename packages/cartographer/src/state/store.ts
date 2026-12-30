@@ -7,8 +7,8 @@ import { createEditionSlice } from './editionSlice'
 import { createImageModeSlice } from './imageModeSlice'
 import { createLayersSlice } from './layersSlice'
 import { createPanelsSlice } from './panelsSlice'
-import { createPolityDialogsSlice } from './polityDialogsSlice'
 import { createSavingSlice } from './savingSlice'
+import { createTerritoryDialogsSlice } from './territoryDialogsSlice'
 import { createToolSlice } from './toolSlice'
 import { createViewportSlice } from './viewportSlice'
 
@@ -18,8 +18,8 @@ import type { EditionDeps, EditionSlice } from './editionSlice'
 import type { ImageModeSlice } from './imageModeSlice'
 import type { LayersSlice } from './layersSlice'
 import type { PanelsSlice } from './panelsSlice'
-import type { PolityDialogsSlice } from './polityDialogsSlice'
 import type { SavingSlice } from './savingSlice'
+import type { TerritoryDialogsSlice } from './territoryDialogsSlice'
 import type { ToolSlice } from './toolSlice'
 import type { ViewportDeps, ViewportSlice } from './viewportSlice'
 
@@ -30,7 +30,7 @@ import type { ViewportDeps, ViewportSlice } from './viewportSlice'
  * `(set, get) => ({...})` function, all of them spread into a single store, and a slice reads another
  * through `get()`. Three today: the **edition** — the document and its undo line — the **viewport**,
  * separate because an undo must never move the view, and the **tools** — which tool is in hand and which
- * polity the Pen draws for, separate for the same reason stated the other way round by `s99`: choosing a
+ * territory the Pen draws for, separate for the same reason stated the other way round by `s99`: choosing a
  * tool must never become a step to undo.
  * The rest join as they are built: the visible layers and each panel's own expanded rows at step 5.
  *
@@ -56,7 +56,7 @@ export type CartographerStore = EditionSlice &
   CitiesSlice &
   PanelsSlice &
   ClipboardSlice &
-  PolityDialogsSlice &
+  TerritoryDialogsSlice &
   SavingSlice
 
 /**
@@ -91,7 +91,7 @@ export function createCartographerStore(deps: CartographerStoreDeps) {
       ...createCitiesSlice(...a),
       ...createPanelsSlice(...a),
       ...createClipboardSlice(...a),
-      ...createPolityDialogsSlice(...a),
+      ...createTerritoryDialogsSlice(...a),
       ...createSavingSlice(...a),
     }))
   )

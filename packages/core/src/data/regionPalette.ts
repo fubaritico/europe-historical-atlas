@@ -1,19 +1,19 @@
 import type { RgbColor } from '../utils/color'
 
-/** A named colour pinned to whichever polities match a pattern. */
+/** A named colour pinned to whichever territories match a pattern. */
 export interface RegionColorRule {
   /** What the rule is for, in plain words. */
   label: string
-  /** Matched case-insensitively against the polity's name. */
+  /** Matched case-insensitively against the territory's name. */
   pattern: RegExp
-  /** The colour those polities take. */
+  /** The colour those territories take. */
   color: RgbColor
 }
 
 /**
  * Editorial colour choices for the powers a reader looks for first.
  *
- * Matched by pattern rather than by exact name because the dataset renames a polity from one century to
+ * Matched by pattern rather than by exact name because the dataset renames a territory from one century to
  * the next — France is `Kingdom of France` in 1000 and `France` in 1500, England becomes
  * `United Kingdom of Great Britain and Ireland` by 1900. Order matters and is load-bearing: that last
  * name contains "Ireland", so the British rule has to be tested before the Irish one.
@@ -49,10 +49,10 @@ export const REGION_COLOR_RULES: RegionColorRule[] = [
 
 /**
  * The automatic palette: eight muted tints chosen to sit on parchment rather than fight it, in
- * preference order. A polity no editorial choice pins takes the first slot none of its neighbours uses.
+ * preference order. A territory no editorial choice pins takes the first slot none of its neighbours uses.
  *
  * **Declared here, once, because two applications read it.** It lived in the atlas's dev panel until
- * 2026-10-11, as that panel's defaults; the Cartographer paints a polity left on "automatic" with the same
+ * 2026-10-11, as that panel's defaults; the Cartographer paints a territory left on "automatic" with the same
  * rule (`s02`: *"it takes a palette colour no neighbour is using"*), and an editor that previewed one
  * palette while the atlas published another would show the author colours nobody will see. The atlas's
  * panel still overrides it live — these are its defaults, not a constraint on it.
@@ -72,8 +72,8 @@ export const AUTOMATIC_PALETTE = [
 ] as const
 
 /**
- * The pinned colour for a polity, if any rule claims it.
- * @param name - the polity's name, or `null`
+ * The pinned colour for a territory, if any rule claims it.
+ * @param name - the territory's name, or `null`
  * @returns the colour, or `null` when nothing matches and the automatic palette should decide
  */
 export function pinnedRegionColor(name: string | null): RgbColor | null {

@@ -63,7 +63,7 @@ export interface Painter2D {
   /** Stroke the current path. */
   stroke: () => void
   /**
-   * Fill the current path. It takes the fill rule because a polity's fill with a hole is `evenodd`;
+   * Fill the current path. It takes the fill rule because a territory's fill with a hole is `evenodd`;
    * optional, so every other call reads as before.
    */
   fill: (fillRule?: 'nonzero' | 'evenodd') => void
@@ -152,7 +152,7 @@ export interface PaintStyle extends CityStyle {
    */
   borders: BorderDisplay
   /**
-   * How a polity's fill combines with the relief under it: `overlay`, at full strength — the atlas's own
+   * How a territory's fill combines with the relief under it: `overlay`, at full strength — the atlas's own
    * `politicalMode` (`core/pipeline/terrainOptions.ts`), whose formula in `terrainCompose.ts` is the
    * standard overlay the 2D context implements natively. The dev's call, 2026-10-11, over `02 Drawing`'s
    * 70 % layer: the editor shows the tint the atlas will publish.
@@ -238,7 +238,7 @@ export interface CanvasScene {
    */
   openRings: readonly (readonly Point[])[]
   /**
-   * Each polity's territory, filled in its colour: all its rings in one path, so a ring inside another
+   * Each territory's ground, filled in its colour: all its rings in one path, so a ring inside another
    * is a hole by the even-odd rule — `H-07`'s *"inclusion decides"*.
    */
   fills: readonly {
@@ -247,7 +247,7 @@ export interface CanvasScene {
     /**
      * A vassal's band (ATLAS-398, `core/data/vassalBand`): its colour as an image, darkened to a gradient within the
      * band (ATLAS-597) and plain deeper, and where it lies on screen — drawn in place of the flat colour, clipped by the fill's own outline.
-     * Absent for a polity that wears none.
+     * Absent for a territory that wears none.
      */
     band?: { image: CanvasImageSource; rect: Rect }
   }[]
@@ -279,7 +279,7 @@ export interface CanvasScene {
    */
   snapAnchors: readonly number[]
   /**
-   * The aimed polity's **extent** outline (`core/editor/extent`), as runs of projected anchors: its own
+   * The aimed territory's **extent** outline (`core/editor/extent`), as runs of projected anchors: its own
    * domain and its vassals' as one contour, the limits between them left out (the dev, 2026-10-15). Drawn
    * over the thin outlines, twice their width, so the selection reads at a glance. Empty when nobody is aimed.
    */
@@ -292,7 +292,7 @@ export interface CanvasScene {
   cities: readonly CityOnScreen[]
   /** Whether the cities are drawn as points in their holder's colour, rather than as a dot and its name. */
   citiesAsPoints: boolean
-  /** Where the polities' outlines overlap, each piece in the colours of every polity covering it (CARTO-364). */
+  /** Where the territories' outlines overlap, each piece in the colours of every territory covering it (CARTO-364). */
   hatches: readonly HatchOnScreen[]
   /** Where the backdrop's origin lies on screen: the stripes are counted from it, so a pan carries them. */
   hatchOrigin: Point
@@ -350,7 +350,7 @@ function strokeRing(ctx: Painter2D, ring: readonly Point[], open = false): void 
 }
 
 /**
- * Stroke the aimed polity's extent outline: open runs, each one path, in the outline's blue at twice its
+ * Stroke the aimed territory's extent outline: open runs, each one path, in the outline's blue at twice its
  * width. A closed contour comes back from the chaining with its first anchor repeated at the end, so no
  * `closePath` is needed — and one would wrongly join the two ends of a run cut at a pinch.
  * @param ctx - the context to draw into
@@ -474,7 +474,7 @@ function paintSelectedEdge(ctx: Painter2D, scene: CanvasScene, style: PaintStyle
  * Draw the handles.
  *
  * **White with a blue outline, solid blue when selected** — the dev's own words, 2026-09-22, and `s02`
- * repeats them for the outline in progress. The selection blue is a reserved ink that no polity is ever
+ * repeats them for the outline in progress. The selection blue is a reserved ink that no territory is ever
  * served, so a handle can never be mistaken for a territory.
  * @param ctx - the context to draw into
  * @param scene - what to draw
@@ -526,7 +526,7 @@ function paintOverlaps(
 }
 
 /**
- * Fill every polity's territory in its colour, blended into the relief — the atlas's tint, previewed.
+ * Fill every territory's ground in its colour, blended into the relief — the atlas's tint, previewed.
  *
  * **The blend is set and reset here**, the same discipline as the vectors' transform: an `overlay` left
  * behind would blend the coastline, the outlines and the handles drawn after it.

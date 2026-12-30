@@ -8,11 +8,11 @@ import {
   bySovereignLevel,
   cityAlert,
   cityVerdicts,
-  mapPolities,
+  mapTerritories,
   paintedHolder,
 } from './cityVerdict'
 
-import type { CityVerdictKind, MapPolities } from './cityVerdict'
+import type { CityVerdictKind, MapTerritories } from './cityVerdict'
 import type { CityMark } from '../state/citiesSlice'
 import type { ContentChainReading } from '@europe-historical-atlas/core/data/contentFormat'
 
@@ -22,7 +22,7 @@ const in1100 = {
 } as const
 
 /**
- * The two-polity fixture with a duchy drawn inside France, over 0.5–1.5° E, 46.5–47.5° N, painted after it.
+ * The two-territory fixture with a duchy drawn inside France, over 0.5–1.5° E, 46.5–47.5° N, painted after it.
  * @returns the document
  */
 function withDuchy() {
@@ -35,7 +35,7 @@ function withDuchy() {
     [0.5, 46.5],
   ] as [number, number][])
     addAnchor(document, point, 0)
-  document.polities.push({
+  document.territories.push({
     id: 'duchy',
     name: 'Duché',
     rank: 'duchy',
@@ -56,10 +56,10 @@ function withDuchy() {
  */
 function thuringia() {
   const document = withDuchy()
-  const duchy = document.polities.find((polity) => polity.id === 'duchy')
+  const duchy = document.territories.find((territory) => territory.id === 'duchy')
   if (duchy !== undefined) {
     duchy.wikidata = null
-    duchy.territory = 42
+    duchy.cmsId = 42
   }
   return document
 }
@@ -88,7 +88,7 @@ const CITY: CityMark = {
   holderSources: [],
 }
 
-// CARTO-193: the polity under a city is the one painted last, as on the canvas.
+// CARTO-193: the territory under a city is the one painted last, as on the canvas.
 describe('cityVerdicts', () => {
   describe('happy path', () => {
     it('gives a city inside a duchy drawn over France to the duchy, painted last', () => {
@@ -101,15 +101,15 @@ describe('cityVerdicts', () => {
   })
 
   // CARTO-450, the dev's rule of 2026-11-16: no Wikidata id on the map, the CMS's territory number
-  describe('a polity tied to its CMS territory', () => {
-    it('agrees with a city whose chain goes through the territory the polity under it is tied to', () => {
+  describe('a territory tied to its CMS record', () => {
+    it('agrees with a city whose chain goes through the territory the territory under it is tied to', () => {
       const verdict = cityVerdicts(thuringia(), [{ ...CITY, chain: chain(42) }]).get('c')
       expect(verdict?.kind).toBe('agrees')
       expect(verdict?.onMap).toEqual({ id: 'duchy', name: 'Duché', wikidata: null, territory: 42 })
     })
 
     // Review QUAL-001: the holder entered as text has no territory, so a sheet with no title is compared by Wikidata alone
-    it('cannot compare a sheet with no title whose holder has no Wikidata id, even over a tied polity', () => {
+    it('cannot compare a sheet with no title whose holder has no Wikidata id, even over a tied territory', () => {
       const city = { ...CITY, holder: { name: 'Thuringe', wikidata: null } }
       expect(cityVerdicts(thuringia(), [city]).get('c')?.kind).toBe('cannotCompare')
     })
@@ -165,16 +165,16 @@ describe('cityVerdicts', () => {
 })
 
 /**
- * The duchy over France with France given a Wikidata id, the duchy owing homage or not — a polity drawn over another
+ * The duchy over France with France given a Wikidata id, the duchy owing homage or not — a territory drawn over another
  * that is not its suzerain makes hatched ground (CARTO-511).
  * @param suzerain - the duchy's suzerain: `fr-couronne` for a vassal inside its kingdom, `null` for two powers
  * @returns the document
  */
 function overFrance(suzerain: string | null) {
   const document = withDuchy()
-  for (const polity of document.polities) {
-    if (polity.id === 'fr-couronne') polity.wikidata = 'Q142'
-    if (polity.id === 'duchy') polity.suzerain = suzerain
+  for (const territory of document.territories) {
+    if (territory.id === 'fr-couronne') territory.wikidata = 'Q142'
+    if (territory.id === 'duchy') territory.suzerain = suzerain
   }
   return document
 }
@@ -190,7 +190,7 @@ const FRANCE_CHAIN: ContentChainReading[] = [
 // CARTO-511, the historian's request of 2026-11-24 and the dev's mark: Velilla, Miliana, Città di Castello.
 describe('cityVerdicts — a disputed zone', () => {
   describe('happy path', () => {
-    it('puts in a disputed zone a city whose chain names the polity under the one painted on top', () => {
+    it('puts in a disputed zone a city whose chain names the territory under the one painted on top', () => {
       const verdict = cityVerdicts(overFrance(null), [{ ...CITY, chain: FRANCE_CHAIN }]).get('c')
       expect([verdict?.kind, verdict?.onMap?.id, verdict?.disputedWith?.id]).toEqual([
         'disputed',
@@ -201,16 +201,16 @@ describe('cityVerdicts — a disputed zone', () => {
   })
 
   describe('variants', () => {
-    it('puts in a disputed zone a sheet with no title whose holder is the polity under', () => {
+    it('puts in a disputed zone a sheet with no title whose holder is the territory under', () => {
       const city = { ...CITY, holder: { name: 'France', wikidata: 'Q142' } }
       expect(cityVerdicts(overFrance(null), [city]).get('c')?.kind).toBe('disputed')
     })
 
-    it('paints a disputed city in the colour of the polity of its chain, not of the one on top', () => {
+    it('paints a disputed city in the colour of the territory of its chain, not of the one on top', () => {
       const document = overFrance(null)
       const verdict = cityVerdicts(document, [{ ...CITY, chain: FRANCE_CHAIN }]).get('c')
       if (verdict === undefined) throw new Error('no verdict')
-      expect(paintedHolder(verdict, mapPolities(document))).toBe('fr-couronne')
+      expect(paintedHolder(verdict, mapTerritories(document))).toBe('fr-couronne')
     })
 
     // Review QUAL-003: the sovereign's level — the first judgement misplaced, not incomplete.
@@ -232,8 +232,8 @@ describe('cityVerdicts — a disputed zone', () => {
       ])
     })
 
-    // Review QUAL-003: past a polity under that shares no hatch with the top one, to the next.
-    it('looks past a suzerain of the polity on top to the next polity under it', () => {
+    // Review QUAL-003: past a territory under that shares no hatch with the top one, to the next.
+    it('looks past a suzerain of the territory on top to the next territory under it', () => {
       const document = overFrance(null)
       const first = document.anchors.length
       for (const point of [
@@ -243,7 +243,7 @@ describe('cityVerdicts — a disputed zone', () => {
         [0.8, 46.8],
       ] as [number, number][])
         addAnchor(document, point, 0)
-      document.polities.push({
+      document.territories.push({
         id: 'county',
         name: 'Comté',
         rank: 'county',
@@ -263,7 +263,7 @@ describe('cityVerdicts — a disputed zone', () => {
       ])
     })
 
-    it('judges against the polity on top first: a city right there is never disputed', () => {
+    it('judges against the territory on top first: a city right there is never disputed', () => {
       const chain = [
         {
           territories: [{ name: 'Duc', wikidata: 'Q1', territory: 9006, via: null }],
@@ -288,7 +288,7 @@ describe('cityVerdicts — a disputed zone', () => {
       ])
     })
 
-    it('keeps wrong a city whose chain names none of the polities under it', () => {
+    it('keeps wrong a city whose chain names none of the territories under it', () => {
       const elsewhere = [
         {
           territories: [{ name: 'Comte', wikidata: 'Q9', territory: 9007, via: null }],
@@ -339,7 +339,7 @@ describe('cityAlert', () => {
 
   describe('edge cases', () => {
     // The dev's rule of 2026-11-16: yellow not at the right place, red a problem in the data, plain at the right place.
-    it('rings yellow a chain that stops short, red a polity with no Wikidata id — never plain', () => {
+    it('rings yellow a chain that stops short, red a territory with no Wikidata id — never plain', () => {
       expect([cityAlert('incomplete'), cityAlert('cannotCompare'), cityAlert('agrees')]).toEqual([
         'toCorrect',
         'missing',
@@ -349,7 +349,7 @@ describe('cityAlert', () => {
   })
 })
 
-// CARTO-435, the dev's rule of 2026-11-15: if the polity drawn under the city is not in its chain, it is wrong.
+// CARTO-435, the dev's rule of 2026-11-15: if the territory drawn under the city is not in its chain, it is wrong.
 describe('byChain', () => {
   const MAINZ = {
     name: 'Ruthard — archevêché de Mayence',
@@ -367,7 +367,7 @@ describe('byChain', () => {
   })
 
   describe('variants', () => {
-    it('agrees where any reading goes through the polity — the sources diverging', () => {
+    it('agrees where any reading goes through the territory — the sources diverging', () => {
       const two: ContentChainReading[] = [
         ...ERFURT,
         {
@@ -395,13 +395,13 @@ describe('byChain', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('cannot look for a polity with no Wikidata id — never agrees by default', () => {
+    it('cannot look for a territory with no Wikidata id — never agrees by default', () => {
       expect(byChain(ERFURT, { id: 'p', name: 'Thuringia', wikidata: null })).toBe('cannotCompare')
     })
   })
 
   describe('edge cases', () => {
-    it('finds wrong a chain whose links contradict one another, the polity not in it', () => {
+    it('finds wrong a chain whose links contradict one another, the territory not in it', () => {
       const loop: ContentChainReading[] = [{ territories: [MAINZ, EMPIRE, MAINZ], end: 'loop' }]
       expect(byChain(loop, { id: 'p', name: 'Thuringia', wikidata: 'Q2' })).toBe('misplaced')
     })
@@ -420,7 +420,7 @@ describe('byChain — by the CMS territory, where Wikidata has no id', () => {
     ).toBe('agrees')
   })
 
-  it('finds wrong a polity tied to another territory', () => {
+  it('finds wrong a territory tied to another territory', () => {
     expect(byChain(UNDER, { id: 'meissen', name: 'Meissen', wikidata: null, territory: 43 })).toBe(
       'misplaced'
     )
@@ -468,7 +468,7 @@ describe('paintedHolder', () => {
   const drawn = map(['Q70972', 'Q12548'])
 
   describe('happy path', () => {
-    it('paints a city at the right place in the colour of the polity under it — its chain naming no colour', () => {
+    it('paints a city at the right place in the colour of the territory under it — its chain naming no colour', () => {
       const chain: ContentChainReading[] = [{ territories: [BOURGES, FRANCE], end: 'unknown' }]
       expect(paintedHolder(verdict('agrees', chain), drawn)).toBe('fr')
     })
@@ -481,7 +481,7 @@ describe('paintedHolder', () => {
         ...verdict('misplaced', chain),
         onMap: { id: 'vermandois', name: 'Vermandois', wikidata: 'Q2' },
       }
-      expect(paintedHolder(under, drawn)).toBe('polity-Q70972')
+      expect(paintedHolder(under, drawn)).toBe('territory-Q70972')
     })
 
     it("paints a city without a chain in the sources' holder, as before", () => {
@@ -489,7 +489,7 @@ describe('paintedHolder', () => {
         ...verdict('misplaced', null),
         bySources: { name: 'Empire', wikidata: 'Q12548' },
       }
-      expect(paintedHolder(city, drawn)).toBe('polity-Q12548')
+      expect(paintedHolder(city, drawn)).toBe('territory-Q12548')
     })
   })
 
@@ -502,16 +502,16 @@ describe('paintedHolder', () => {
 })
 
 /**
- * A map drawing these ids, the Empire its one empire — each polity's registry id `polity-<id>`, its name `map:<id>`.
- * @param drawn - the Wikidata ids its polities carry
- * @returns the map's polities
+ * A map drawing these ids, the Empire its one empire — each territory's registry id `territory-<id>`, its name `map:<id>`.
+ * @param drawn - the Wikidata ids its territories carry
+ * @returns the map's territories
  */
-function map(drawn: string[]): MapPolities {
+function map(drawn: string[]): MapTerritories {
   return {
     find: ({ wikidata }) =>
       wikidata !== null && drawn.includes(wikidata)
         ? {
-            id: `polity-${wikidata}`,
+            id: `territory-${wikidata}`,
             name: `map:${wikidata}`,
             rank: wikidata === 'Q12548' ? 'empire' : 'kingdom',
           }
@@ -520,7 +520,7 @@ function map(drawn: string[]): MapPolities {
 }
 
 /**
- * The polity under a city.
+ * The territory under a city.
  * @param wikidata - its id, `null` for none
  * @returns it
  */
@@ -567,11 +567,11 @@ describe('bySovereignLevel', () => {
     })
   })
 
-  // The dev, 2026-11-16: the message names the title checked with the name the map gives its polity
+  // The dev, 2026-11-16: the message names the title checked with the name the map gives its territory
   describe('the map’s name of the title checked', () => {
-    it('gives the name of the polity carrying the title checked, wherever the city lies', () => {
+    it('gives the name of the territory carrying the title checked, wherever the city lies', () => {
       const reading = { territories: [BLOIS, NORMANDY, FRANCE], end: 'sovereign' as const }
-      const named: MapPolities = {
+      const named: MapTerritories = {
         find: ({ wikidata }) =>
           wikidata === 'Q6' || wikidata === 'Q70972'
             ? {
@@ -655,7 +655,7 @@ describe('bySovereignLevel', () => {
     })
 
     it('checks n-1 under a sovereign whose rank the map does not know, or with no Wikidata id', () => {
-      const unknown: MapPolities = {
+      const unknown: MapTerritories = {
         find: ({ wikidata }) => (wikidata === 'Q6' ? { id: 'q6', name: 'Q6', rank: null } : null),
       }
       const deep = { territories: [BLOIS, SWABIA, NORMANDY, EMPIRE], end: 'sovereign' as const }
@@ -671,7 +671,7 @@ describe('bySovereignLevel', () => {
       expect(bySovereignLevel(reading, on('Q70972'), map(['Q70972'])).kind).toBe('agrees')
     })
 
-    it('never agrees on a polity with no Wikidata id', () => {
+    it('never agrees on a territory with no Wikidata id', () => {
       const reading = { territories: [SWABIA, EMPIRE], end: 'sovereign' as const }
       expect(bySovereignLevel(reading, on(null), map(['Q12548'])).kind).toBe('misplaced')
     })

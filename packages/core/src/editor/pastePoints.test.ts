@@ -10,7 +10,7 @@ import { PASTE_WELD_KM } from './pasteWeld'
 import type { CopiedPiece, CopiedPoints } from './clipboard'
 import type { PointsPasted } from './pastePoints'
 
-// open-outlines.md and s22-copy-paste.md, « # 2 — points onto a polity ». France holds the western square of the
+// open-outlines.md and s22-copy-paste.md, « # 2 — points onto a territory ». France holds the western square of the
 // fixture, the Empire the eastern one, sharing the stretch from anchor 1 [2, 48] to anchor 2 [2, 46].
 
 const EYE = { name: 'reported by eye — Duby (reference)', licence: 'fact' }
@@ -32,7 +32,7 @@ function piece(coordinates: [number, number][], closed = false): CopiedPiece {
  * @returns the copy
  */
 function points(...pieces: CopiedPiece[]): CopiedPoints {
-  return { kind: 'points', map: '1100-backup', polity: 'Republic of Venice', pieces }
+  return { kind: 'points', map: '1100-backup', territory: 'Republic of Venice', pieces }
 }
 
 /**
@@ -77,7 +77,7 @@ const SOUTH_TRIANGLE = piece(
  */
 function withAquitaine(): ReturnType<typeof sharedBorderDocument> {
   const doc = sharedBorderDocument()
-  doc.polities.push({ ...AQUITAINE_IDENTITY, suzerain: null })
+  doc.territories.push({ ...AQUITAINE_IDENTITY, suzerain: null })
   return doc
 }
 
@@ -87,14 +87,14 @@ function withAquitaine(): ReturnType<typeof sharedBorderDocument> {
  */
 function franceOpen(): ReturnType<typeof sharedBorderDocument> {
   const doc = sharedBorderDocument()
-  const france = doc.claims.find((claim) => claim.polity === 'fr-couronne')
+  const france = doc.claims.find((claim) => claim.territory === 'fr-couronne')
   if (france !== undefined) france.open = [0]
   return doc
 }
 
 describe('pastePoints', () => {
   describe('happy path', () => {
-    it('merges a piece into the polity’s outline, between the anchors its ends hook onto', () => {
+    it('merges a piece into the territory’s outline, between the anchors its ends hook onto', () => {
       const doc = sharedBorderDocument()
 
       expect(pastePoints(doc, points(WEST_BULGE), 'fr-couronne', KM)).toEqual(
@@ -109,7 +109,7 @@ describe('pastePoints', () => {
       ])
     })
 
-    it('adds a whole outline to a polity with nothing drawn, as its outline', () => {
+    it('adds a whole outline to a territory with nothing drawn, as its outline', () => {
       const doc = withAquitaine()
 
       expect(pastePoints(doc, points(SOUTH_TRIANGLE), 'aquitaine', KM)).toEqual(
@@ -128,7 +128,7 @@ describe('pastePoints', () => {
       const done = pastePoints(doc, points(SOUTH_TRIANGLE, WEST_BULGE), 'fr-couronne', KM)
 
       expect(done).toEqual(pasted({ outlines: 1, merged: 1, points: 6 }))
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toHaveLength(2)
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toHaveLength(2)
       expect(ringOf(doc, 'fr-couronne')).toContainEqual([-0.5, 47])
     })
   })
@@ -143,7 +143,7 @@ describe('pastePoints', () => {
         [1, 46],
         [0.5, 46],
       ].map(([lon, lat]) => addAnchor(doc, [lon ?? 0, lat ?? 0], 0))
-      const france = doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings[0]
+      const france = doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings[0]
       france?.splice(3, 0, ...south)
       pastePoints(
         doc,
@@ -187,7 +187,7 @@ describe('pastePoints', () => {
       expect(ringOf(doc, 'hre')).toContainEqual([2.3, 47])
     })
 
-    it('adds a whole outline to a polity already drawn as one more outline, welded where it meets the map', () => {
+    it('adds a whole outline to a territory already drawn as one more outline, welded where it meets the map', () => {
       const doc = sharedBorderDocument()
       const done = pastePoints(
         doc,
@@ -206,7 +206,7 @@ describe('pastePoints', () => {
       )
 
       expect(done).toEqual(pasted({ outlines: 1, points: 3, welded: 1 }))
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toHaveLength(2)
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toHaveLength(2)
     })
 
     // The dev, 2026-11-05: "you take the nearest point to merge it with" — however far.
@@ -254,7 +254,7 @@ describe('pastePoints', () => {
       ])
     })
 
-    it('leaves a piece open on a polity with nothing drawn: an open outline of it', () => {
+    it('leaves a piece open on a territory with nothing drawn: an open outline of it', () => {
       const doc = withAquitaine()
       const done = pastePoints(
         doc,
@@ -269,7 +269,9 @@ describe('pastePoints', () => {
       )
 
       expect(done).toEqual(pasted({ open: 1, points: 2 }))
-      expect(doc.claims.find((claim) => claim.polity === 'aquitaine')).toMatchObject({ open: [0] })
+      expect(doc.claims.find((claim) => claim.territory === 'aquitaine')).toMatchObject({
+        open: [0],
+      })
       expect(ringOf(doc, 'aquitaine')).toEqual([
         [10, 40],
         [11, 40],
@@ -281,7 +283,7 @@ describe('pastePoints', () => {
       const done = pastePoints(doc, points(WEST_BULGE), 'fr-couronne', KM)
 
       expect(done).toEqual(pasted({ merged: 1, points: 3 }))
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.open).toBeUndefined()
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.open).toBeUndefined()
       expect(ringOf(doc, 'fr-couronne')).toEqual([
         [0, 48],
         [2, 48],
@@ -316,7 +318,7 @@ describe('pastePoints', () => {
         [-0.5, 46.5],
         [-0.5, 47.5],
       ])
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.open).toBeUndefined()
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.open).toBeUndefined()
     })
 
     it('closes an open outline from its first end to its last, the points laid reversed', () => {
@@ -370,7 +372,7 @@ describe('pastePoints', () => {
         KM
       )
 
-      expect(doc.claims.find((claim) => claim.polity === 'aquitaine')?.open).toEqual([0])
+      expect(doc.claims.find((claim) => claim.territory === 'aquitaine')?.open).toEqual([0])
     })
 
     it('merges into an open outline along its one way, never across its two ends', () => {
@@ -396,7 +398,7 @@ describe('pastePoints', () => {
         [2, 46],
         [0, 46],
       ])
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.open).toEqual([0])
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.open).toEqual([0])
     })
   })
 
@@ -426,7 +428,7 @@ describe('pastePoints', () => {
     // The dev, 2026-11-05: a vassal is never closed over a suzerain still open — the piece is left out, nothing written.
     it('leaves out a piece that would close a vassal whose suzerain is still open, writing nothing', () => {
       const doc = sharedBorderDocument()
-      const empire = doc.polities.find((polity) => polity.id === 'hre')
+      const empire = doc.territories.find((territory) => territory.id === 'hre')
       if (empire !== undefined) empire.suzerain = 'fr-couronne'
       for (const claim of doc.claims) claim.open = [0]
       const before = cloneYearDocument(doc)
@@ -462,16 +464,16 @@ describe('pastePoints', () => {
       expect(done).toEqual(pasted({ outlines: 1, points: 3, leftOut: [{ kind: 'dressed-run' }] }))
     })
 
-    it('refuses a polity the map does not hold', () => {
+    it('refuses a territory the map does not hold', () => {
       expect(pastePoints(sharedBorderDocument(), points(WEST_BULGE), 'nowhere', KM)).toEqual({
-        refused: 'no-polity',
+        refused: 'no-territory',
       })
     })
   })
 
   describe('edge cases', () => {
     it('tells a refusal from a paste', () => {
-      expect(isPointsPasteRefusal({ refused: 'no-polity' })).toBe(true)
+      expect(isPointsPasteRefusal({ refused: 'no-territory' })).toBe(true)
       expect(isPointsPasteRefusal(pasted({ outlines: 1 }))).toBe(false)
     })
 

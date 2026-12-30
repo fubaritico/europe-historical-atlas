@@ -36,7 +36,7 @@ export function bakedNamesPath(yearsBase: string, year: number, locale: Locale):
 }
 
 /** The format's version: a file of another one is not read. */
-export const BAKED_NAMES_VERSION = 1
+export const BAKED_NAMES_VERSION = 2
 
 /** A year's names as the build writes them. */
 export interface BakedNames {
@@ -51,7 +51,7 @@ export interface BakedNames {
 const glyph = z.object({ x: z.number(), y: z.number(), angle: z.number() })
 
 const placed = z.object({
-  polity: z.string(),
+  territory: z.string(),
   text: z.string(),
   form: z.enum(['short', 'full']),
   piece: z.int().check(z.gte(0)),

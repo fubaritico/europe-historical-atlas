@@ -17,7 +17,7 @@ import type { Report } from '../../../persistence/notice'
 import type { CartographerStoreHook } from '../../../state/store'
 import type { CmsChannel } from '../../utils/cmsChannel'
 import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 const LEON: ContentTerritory = {
   id: 15,
@@ -41,7 +41,9 @@ const ABBASIDS: ContentTerritory = {
   existsTo: 1258,
 }
 
-const polity = (fields: Partial<YearPolity> & Pick<YearPolity, 'id' | 'name'>): YearPolity => ({
+const territory = (
+  fields: Partial<YearTerritory> & Pick<YearTerritory, 'id' | 'name'>
+): YearTerritory => ({
   rank: 'kingdom',
   status: 'country',
   suzerain: null,
@@ -53,24 +55,24 @@ const polity = (fields: Partial<YearPolity> & Pick<YearPolity, 'id' | 'name'>): 
 })
 
 /** León tied by number, its English name the map's. */
-const LEON_ON_MAP = polity({
+const LEON_ON_MAP = territory({
   id: 'leon',
   name: 'Kingdom of León',
-  territory: 15,
+  cmsId: 15,
   existsFrom: 910,
   existsTo: 1230,
 })
 /** Castile tied by number, its beginning the map's alone. */
-const CASTILE_ON_MAP = polity({
+const CASTILE_ON_MAP = territory({
   id: 'castile',
   name: 'royaume de Castille',
-  territory: 16,
+  cmsId: 16,
   existsFrom: 1065,
 })
 /** The Buyids, carrying the Abbasids' item, as Cliopatria wrote it. */
-const BUYIDS = polity({ id: 'buyids', name: 'Buyid Dynasty', wikidata: 'Q12536' })
+const BUYIDS = territory({ id: 'buyids', name: 'Buyid Dynasty', wikidata: 'Q12536' })
 /** Friesland, tied to nothing. */
-const FRIESLAND = polity({ id: 'friesland', name: 'Friesland' })
+const FRIESLAND = territory({ id: 'friesland', name: 'Friesland' })
 
 /**
  * The check and its dialogue, as the document bar mounts them.
@@ -95,34 +97,35 @@ function Harness({ store, channel }: { store: CartographerStoreHook; channel: Cm
 }
 
 /**
- * A map of four polities and a CMS answering as asked.
+ * A map of four territories and a CMS answering as asked.
  * @param read - what the CMS answers
- * @param polities - the map's polities
+ * @param territories - the map's territories
  * @returns the store, the spies and the user
  */
 function open(
   read: () => Promise<TerritoriesRead> = () =>
     Promise.resolve({ kind: 'read', territories: [LEON, CASTILE, ABBASIDS] }),
-  polities: readonly YearPolity[] = [LEON_ON_MAP, CASTILE_ON_MAP, BUYIDS, FRIESLAND]
+  territories: readonly YearTerritory[] = [LEON_ON_MAP, CASTILE_ON_MAP, BUYIDS, FRIESLAND]
 ) {
   const store = createCartographerStore({
     edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
     viewport: { viewport: UNFRAMED },
   })
-  for (const each of polities) store.getState().createPolity(each, { kind: 'create', label: 'c' })
-  const territories = { add: vi.fn<CmsTerritoryPort['add']>(), list: vi.fn(read) }
+  for (const each of territories)
+    store.getState().createTerritory(each, { kind: 'create', label: 'c' })
+  const records = { add: vi.fn<CmsTerritoryPort['add']>(), list: vi.fn(read) }
   const report = vi.fn<Report>()
   const sessionLost = vi.fn()
   const channel: CmsChannel = {
     mode: 'offline',
     sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() },
-    territories,
+    territories: records,
     pageOf: (id) => `http://cms/territories/${String(id)}`,
     sessionLost,
     report,
   }
   renderInEnglish(<Harness store={store} channel={channel} />)
-  return { store, territories, report, sessionLost, user: userEvent.setup() }
+  return { store, territories: records, report, sessionLost, user: userEvent.setup() }
 }
 
 /**
@@ -149,7 +152,7 @@ afterEach(() => {
 describe('MapCheckDialog', () => {
   describe('happy path', () => {
     it('reads the CMS at the press and lists the four groups, one tab each, the first open', async () => {
-      const { store, territories, user } = open()
+      const { store, territories: records, user } = open()
 
       await user.click(screen.getByRole('button', { name: 'press' }))
 
@@ -175,19 +178,19 @@ describe('MapCheckDialog', () => {
       ).toBeTruthy()
       expect(within(await group(user, 'To enter')).getByText('beginning')).toBeTruthy()
       expect(within(await group(user, 'Tied to nothing')).getByText('Friesland')).toBeTruthy()
-      expect(territories.list).toHaveBeenCalledOnce()
-      expect(store.getState().territories).toEqual([LEON, CASTILE, ABBASIDS])
+      expect(records.list).toHaveBeenCalledOnce()
+      expect(store.getState().cmsTerritories).toEqual([LEON, CASTILE, ABBASIDS])
     })
 
-    it('aligns every polity tied by number as one step, the Buyids left to confirm, their tab open', async () => {
+    it('aligns every territory tied by number as one step, the Buyids left to confirm, their tab open', async () => {
       const { store, user } = open()
       await user.click(screen.getByRole('button', { name: 'press' }))
 
       await user.click(await screen.findByRole('button', { name: 'Align all' }))
 
-      const leon = store.getState().document.polities.find(({ id }) => id === 'leon')
+      const leon = store.getState().document.territories.find(({ id }) => id === 'leon')
       expect(leon?.name).toBe('royaume de León')
-      expect(store.getState().document.polities.find(({ id }) => id === 'buyids')?.name).toBe(
+      expect(store.getState().document.territories.find(({ id }) => id === 'buyids')?.name).toBe(
         'Buyid Dynasty'
       )
       expect(store.getState().undoLabel).toBe('align royaume de León on the CMS')
@@ -195,7 +198,7 @@ describe('MapCheckDialog', () => {
       expect(screen.getByRole('tabpanel', { name: /^To confirm/ })).toBeTruthy()
     })
 
-    it('aligns one polity to confirm on its click, writing its number', async () => {
+    it('aligns one territory to confirm on its click, writing its number', async () => {
       const { store, user } = open()
       await user.click(screen.getByRole('button', { name: 'press' }))
 
@@ -205,8 +208,8 @@ describe('MapCheckDialog', () => {
         })
       )
 
-      const buyids = store.getState().document.polities.find(({ id }) => id === 'buyids')
-      expect(buyids).toMatchObject({ name: 'califat abbasside', territory: 40, existsFrom: 750 })
+      const buyids = store.getState().document.territories.find(({ id }) => id === 'buyids')
+      expect(buyids).toMatchObject({ name: 'califat abbasside', cmsId: 40, existsFrom: 750 })
     })
   })
 
@@ -232,7 +235,7 @@ describe('MapCheckDialog', () => {
       expect(link.getAttribute('href')).toBe('http://cms/territories/16')
     })
 
-    it('opens a polity’s form from its row, the dialogue closed', async () => {
+    it('opens a territory’s form from its row, the dialogue closed', async () => {
       const { store, user } = open()
       await user.click(screen.getByRole('button', { name: 'press' }))
 
@@ -242,7 +245,7 @@ describe('MapCheckDialog', () => {
         })
       )
 
-      expect(store.getState().polityForm).toBe('friesland')
+      expect(store.getState().territoryForm).toBe('friesland')
       expect(screen.queryByRole('tab')).toBeNull()
     })
 
@@ -258,7 +261,7 @@ describe('MapCheckDialog', () => {
       expect(screen.queryByRole('tablist')).toBeNull()
     })
 
-    it('makes no tab for an empty group, the first group with a polity open', async () => {
+    it('makes no tab for an empty group, the first group with a territory open', async () => {
       const { user } = open(undefined, [BUYIDS, FRIESLAND])
 
       await user.click(screen.getByRole('button', { name: 'press' }))
@@ -286,7 +289,7 @@ describe('MapCheckDialog', () => {
         })
       })
       expect(screen.queryByRole('dialog')).toBeNull()
-      expect(store.getState().territories).toEqual([])
+      expect(store.getState().cmsTerritories).toEqual([])
     })
 
     it('opens the session’s dialogue when the CMS refuses the session', async () => {
@@ -333,7 +336,7 @@ describe('MapCheckDialog', () => {
       const { store, report, user } = open()
       await user.click(screen.getByRole('button', { name: 'press' }))
       await screen.findByRole('tabpanel', { name: /^Different/ })
-      vi.spyOn(store.getState(), 'editPolities').mockReturnValue(false)
+      vi.spyOn(store.getState(), 'editTerritories').mockReturnValue(false)
 
       await user.click(screen.getByRole('button', { name: 'Align all' }))
 
@@ -343,7 +346,7 @@ describe('MapCheckDialog', () => {
         text: 'The map refused the alignment: nothing changed.',
       })
       expect(console.error).toHaveBeenCalled()
-      expect(store.getState().document.polities.find(({ id }) => id === 'leon')?.name).toBe(
+      expect(store.getState().document.territories.find(({ id }) => id === 'leon')?.name).toBe(
         'Kingdom of León'
       )
     })
@@ -351,15 +354,15 @@ describe('MapCheckDialog', () => {
 
   describe('edge cases', () => {
     it('words every row: an end or both dates to enter, a number gone, a date the CMS lacks (review QUAL-003)', async () => {
-      const both = polity({
+      const both = territory({
         id: 'both',
         name: 'royaume de Castille',
-        territory: 16,
+        cmsId: 16,
         existsFrom: 1065,
         existsTo: 1230,
       })
-      const gone = polity({ id: 'gone', name: 'Gone', territory: 99 })
-      const castileByItem = polity({ id: 'castile', name: 'Castile', wikidata: 'Q217196' })
+      const gone = territory({ id: 'gone', name: 'Gone', cmsId: 99 })
+      const castileByItem = territory({ id: 'castile', name: 'Castile', wikidata: 'Q217196' })
       const { user } = open(undefined, [both, gone, castileByItem])
 
       await user.click(screen.getByRole('button', { name: 'press' }))
@@ -375,7 +378,7 @@ describe('MapCheckDialog', () => {
       ).toBeTruthy()
     })
 
-    it('names the CMS’s Wikidata item of a polity tied by number to another', async () => {
+    it('names the CMS’s Wikidata item of a territory tied by number to another', async () => {
       const leon = { ...LEON_ON_MAP, name: 'royaume de León', wikidata: 'Q12536' }
       const { user } = open(undefined, [leon])
 
@@ -405,7 +408,7 @@ describe('MapCheckDialog', () => {
       await vi.waitFor(() => {
         expect(console.warn).toHaveBeenCalled()
       })
-      expect(store.getState().territories).toEqual([])
+      expect(store.getState().cmsTerritories).toEqual([])
       expect(screen.queryByRole('dialog')).toBeNull()
     })
 

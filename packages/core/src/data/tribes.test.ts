@@ -13,7 +13,7 @@ import {
   tribeStyleOf,
 } from './tribes'
 
-const POLITIES = [
+const TERRITORIES = [
   { id: 'prussians', rank: 'tribe' },
   { id: 'franks', rank: 'kingdom' },
   { id: 'cumans', rank: 'tribe' },
@@ -22,7 +22,7 @@ const POLITIES = [
 
 describe('tribes', () => {
   describe('happy path', () => {
-    it('reads a polity ranked tribe as a tribe', () => {
+    it('reads a territory ranked tribe as a tribe', () => {
       expect(isTribe({ rank: 'tribe' })).toBe(true)
     })
 
@@ -59,14 +59,14 @@ describe('tribes', () => {
       expect(tribeStyleOf({ rank: 'duchy', style: 'name' })).toBe('margin')
     })
 
-    it('gives a polity that is no people no style, its rank a name objects inherit included', () => {
+    it('gives a territory that is no people no style, its rank a name objects inherit included', () => {
       expect(
         ['kingdom', null, 'constructor', 'toString'].map((rank) => tribeStyleOf({ rank }))
       ).toEqual([null, null, null, null])
     })
 
     it('collects the ids of every tribe of the registry', () => {
-      expect([...tribeIds(POLITIES)]).toEqual(['prussians', 'cumans'])
+      expect([...tribeIds(TERRITORIES)]).toEqual(['prussians', 'cumans'])
     })
   })
 
@@ -76,25 +76,25 @@ describe('tribes', () => {
     })
 
     it('reads a border between a tribe and a kingdom as the kingdom’s, not a tribe’s edge', () => {
-      expect(isTribeEdge({ between: ['franks', 'prussians'] }, tribeIds(POLITIES))).toBe(false)
+      expect(isTribeEdge({ between: ['franks', 'prussians'] }, tribeIds(TERRITORIES))).toBe(false)
     })
 
     it('reads a border between two tribes as a tribe’s edge', () => {
-      expect(isTribeEdge({ between: ['prussians', 'cumans'] }, tribeIds(POLITIES))).toBe(true)
+      expect(isTribeEdge({ between: ['prussians', 'cumans'] }, tribeIds(TERRITORIES))).toBe(true)
     })
 
     it('reads a tribe alone against the sea as a tribe’s edge', () => {
-      expect(isTribeEdge({ between: ['cumans'] }, tribeIds(POLITIES))).toBe(true)
+      expect(isTribeEdge({ between: ['cumans'] }, tribeIds(TERRITORIES))).toBe(true)
     })
 
     it('reads a border between two kingdoms as no tribe’s edge', () => {
-      expect(isTribeEdge({ between: ['franks', 'nobody'] }, tribeIds(POLITIES))).toBe(false)
+      expect(isTribeEdge({ between: ['franks', 'nobody'] }, tribeIds(TERRITORIES))).toBe(false)
     })
   })
 
   describe('managed errors', () => {
     // L3: N/A — nothing is refused; a rank is a free text and any value is an answer.
-    it('reads a polity with no rank as no tribe', () => {
+    it('reads a territory with no rank as no tribe', () => {
       expect(isTribe({ rank: null })).toBe(false)
     })
   })
@@ -102,7 +102,7 @@ describe('tribes', () => {
   describe('unmanaged errors', () => {
     // L4: N/A — pure reads over arrays.
     it('reads a border naming nobody as no tribe’s edge', () => {
-      expect(isTribeEdge({ between: [] }, tribeIds(POLITIES))).toBe(false)
+      expect(isTribeEdge({ between: [] }, tribeIds(TERRITORIES))).toBe(false)
     })
   })
 
@@ -184,7 +184,7 @@ describe('peopleShownFrom', () => {
   // L3, L4: N/A — the homage refuses an id it does not hold, tested there.
 
   describe('edge cases', () => {
-    it('answers nought for a polity that is no people', () => {
+    it('answers nought for a territory that is no people', () => {
       expect([from('moscow'), from('novgorod')]).toEqual([0, 0])
     })
   })

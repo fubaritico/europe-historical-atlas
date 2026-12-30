@@ -7,9 +7,9 @@ import { sharedBorderDocument } from './documentFixtures'
 
 const BY_EYE = { name: 'reported by eye', licence: 'fact' }
 
-/** The ring a polity's claim holds first. */
-function ringOf(doc: ReturnType<typeof sharedBorderDocument>, polity: string): number[] {
-  return doc.claims.find((claim) => claim.polity === polity)?.rings[0] ?? []
+/** The ring a territory's claim holds first. */
+function ringOf(doc: ReturnType<typeof sharedBorderDocument>, territory: string): number[] {
+  return doc.claims.find((claim) => claim.territory === territory)?.rings[0] ?? []
 }
 
 describe('anchorEdits', () => {
@@ -25,7 +25,7 @@ describe('anchorEdits', () => {
     // s03 — "the anchor is removed and its two stretches merge into one".
     it('removes an anchor from its ring', () => {
       const doc = sharedBorderDocument()
-      expect(removeAnchor(doc, 0)).toEqual({ polities: ['fr-couronne'], rings: 0, spared: [] })
+      expect(removeAnchor(doc, 0)).toEqual({ territories: ['fr-couronne'], rings: 0, spared: [] })
       expect(ringOf(doc, 'fr-couronne')).toEqual([1, 2, 3])
     })
   })
@@ -40,11 +40,11 @@ describe('anchorEdits', () => {
     })
 
     // s03 — a shared anchor "is removed from both", the two outlines on the same remaining anchors.
-    it('removes a shared anchor from every ring, and names the polities', () => {
+    it('removes a shared anchor from every ring, and names the territories', () => {
       const doc = sharedBorderDocument()
       insertAnchorOnStretch(doc, 1, 2, [2, 47], BY_EYE)
       const removal = removeAnchor(doc, 6)
-      expect(removal?.polities).toEqual(['fr-couronne', 'hre'])
+      expect(removal?.territories).toEqual(['fr-couronne', 'hre'])
       expect(ringOf(doc, 'fr-couronne')).toEqual([0, 1, 2, 3])
       expect(ringOf(doc, 'hre')).toEqual([1, 4, 5, 2])
     })
@@ -187,15 +187,15 @@ describe('removeAnchors', () => {
     // s03 — "delete several at once … all twelve are removed in one undo step".
     it('removes several anchors from the rings holding them, at once', () => {
       const { doc, top, bottom } = sixAnchorFrance()
-      expect(removeAnchors(doc, [top, bottom])?.polities).toEqual(['fr-couronne'])
+      expect(removeAnchors(doc, [top, bottom])?.territories).toEqual(['fr-couronne'])
       expect(ringOf(doc, 'fr-couronne')).toEqual([0, 1, 2, 3])
     })
   })
 
   describe('variants', () => {
-    it('names every polity that held one of them — a shared anchor and its neighbour’s', () => {
+    it('names every territory that held one of them — a shared anchor and its neighbour’s', () => {
       const { doc, top } = sixAnchorFrance()
-      expect(removeAnchors(doc, [top, 1])?.polities.sort()).toEqual(['fr-couronne', 'hre'])
+      expect(removeAnchors(doc, [top, 1])?.territories.sort()).toEqual(['fr-couronne', 'hre'])
     })
   })
 
@@ -204,11 +204,11 @@ describe('removeAnchors', () => {
     it('deletes the owner’s ring whole when the removal would leave it under three anchors', () => {
       const doc = sharedBorderDocument()
       expect(removeAnchors(doc, [0, 3], 'fr-couronne')).toEqual({
-        polities: ['fr-couronne'],
+        territories: ['fr-couronne'],
         rings: 1,
         spared: [],
       })
-      expect(doc.claims.map((claim) => claim.polity)).toEqual(['hre'])
+      expect(doc.claims.map((claim) => claim.territory)).toEqual(['hre'])
       expect(doc.claims[0]?.rings).toEqual([[1, 4, 5, 2]])
     })
   })
@@ -238,20 +238,20 @@ describe('removeAnchors', () => {
         doc.anchors.push(point)
         doc.anchorSource.push(0)
       }
-      doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings.push(island)
+      doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings.push(island)
       expect(removeAnchors(doc, island, 'fr-couronne')).toEqual({
-        polities: ['fr-couronne'],
+        territories: ['fr-couronne'],
         rings: 1,
         spared: [],
       })
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toEqual([
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toEqual([
         [0, 1, 2, 3],
       ])
     })
 
-    it('leaves a polity with no territory, so no claim, when its last ring goes', () => {
+    it('leaves a territory with no ground, so no claim, when its last ring goes', () => {
       const doc = sharedBorderDocument()
-      doc.claims = doc.claims.filter((claim) => claim.polity === 'fr-couronne')
+      doc.claims = doc.claims.filter((claim) => claim.territory === 'fr-couronne')
       expect(removeAnchors(doc, [0, 1, 2, 3], 'fr-couronne')).toMatchObject({ rings: 1 })
       expect(doc.claims).toEqual([])
     })
@@ -261,28 +261,28 @@ describe('removeAnchors', () => {
     it('deletes a ring that shares a border, the neighbour keeping every one of its anchors', () => {
       const doc = sharedBorderDocument()
       expect(removeAnchors(doc, [0, 1, 2, 3], 'fr-couronne')).toEqual({
-        polities: ['fr-couronne'],
+        territories: ['fr-couronne'],
         rings: 1,
         spared: [],
       })
-      expect(doc.claims.map((claim) => claim.polity)).toEqual(['hre'])
+      expect(doc.claims.map((claim) => claim.territory)).toEqual(['hre'])
       expect(doc.claims[0]?.rings).toEqual([[1, 4, 5, 2]])
     })
 
     it('deletes no ring whole with no owner named: the ring keeps its points', () => {
       const doc = sharedBorderDocument()
-      doc.claims = doc.claims.filter((claim) => claim.polity === 'fr-couronne')
+      doc.claims = doc.claims.filter((claim) => claim.territory === 'fr-couronne')
       expect(removeAnchors(doc, [0, 1, 2, 3])).toBeNull()
       expect(ringOf(doc, 'fr-couronne')).toEqual([0, 1, 2, 3])
     })
 
     // Deleting a neighbour's outline unsaid would be the inverse defect.
-    it('never deletes another polity’s ring: it keeps the points it would lose, and is named', () => {
+    it('never deletes another territory’s ring: it keeps the points it would lose, and is named', () => {
       const doc = sharedBorderDocument()
       // The Empire's whole ring selected, France the owner: France, left with two, goes whole; the Empire
       // is not France's to delete, so it keeps every point and is named.
       expect(removeAnchors(doc, [1, 4, 5, 2], 'fr-couronne')).toEqual({
-        polities: ['fr-couronne', 'hre'],
+        territories: ['fr-couronne', 'hre'],
         rings: 1,
         spared: ['hre'],
       })
@@ -293,13 +293,15 @@ describe('removeAnchors', () => {
       const doc = sharedBorderDocument()
       doc.anchors.push([10, 50], [11, 50], [10, 51])
       doc.anchorSource.push(0, 0, 0)
-      doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings.push([6, 7, 8])
+      doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings.push([6, 7, 8])
       expect(removeAnchors(doc, [6, 7, 8, 0], 'fr-couronne')).toEqual({
-        polities: ['fr-couronne'],
+        territories: ['fr-couronne'],
         rings: 1,
         spared: [],
       })
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toEqual([[1, 2, 3]])
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toEqual([
+        [1, 2, 3],
+      ])
     })
   })
 })

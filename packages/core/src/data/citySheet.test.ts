@@ -93,7 +93,7 @@ describe('checkCitySheet', () => {
       expect(refusedPaths(sheet)).toBe('accepted')
     })
 
-    it('reads a holder by its name alone, for a polity with no Wikidata id', () => {
+    it('reads a holder by its name alone, for a territory with no Wikidata id', () => {
       const line = { source: 4, subject: 'holder', holderName: 'Norse Greenland', holderQid: null }
       const sheet = { ...rome, testimonies: [line], holderName: 'Norse Greenland', holderQid: null }
       expect(refusedPaths(sheet)).toBe('accepted')
@@ -208,7 +208,7 @@ describe('checkCitySheet', () => {
       ])
     })
 
-    it('refuses a line about the holder without the polity it names, under the name', () => {
+    it('refuses a line about the holder without the territory it names, under the name', () => {
       const line = { source: 4, subject: 'holder', holderName: '', holderQid: 'Q4948' }
       expect(refusedPaths({ ...rome, testimonies: [line] })).toEqual(['testimonies.0.holderName'])
     })

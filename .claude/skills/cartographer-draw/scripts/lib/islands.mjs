@@ -6,8 +6,8 @@ import { holdersAt, ringPoints } from './yearMap.mjs'
  * colore toutes les îles, même celles qui n'ont que 4 points"*). Pure: the coast loops come from `coast.mjs`, the map
  * from `yearMap.mjs`.
  *
- * For each island: the polity it goes to, and whether the map already draws it on the coast, draws it otherwise (a
- * Cliopatria ring to erase first), or not at all. The gesture is the same whatever the size: aim the polity, click the
+ * For each island: the territory it goes to, and whether the map already draws it on the coast, draws it otherwise (a
+ * Cliopatria ring to erase first), or not at all. The gesture is the same whatever the size: aim the territory, click the
  * coast, click the coast, close.
  */
 
@@ -17,7 +17,7 @@ import { holdersAt, ringPoints } from './yearMap.mjs'
  * @typedef {import('./coast.mjs').CoastLoop} CoastLoop
  */
 
-/** An island no polity covers goes to the nearest polity within this distance (`resolve.py`'s own rule, 2026-11-02). */
+/** An island no territory covers goes to the nearest territory within this distance (`resolve.py`'s own rule, 2026-11-02). */
 export const NEAREST_KM = 30
 
 /** Below this share of an island's ground, its one holder does not take the whole of it by itself. */
@@ -83,38 +83,38 @@ export function kmToRing(p, ring) {
 }
 
 /**
- * The polity an island goes to: the one holding most of its ground, else the nearest within {@link NEAREST_KM}.
+ * The territory an island goes to: the one holding most of its ground, else the nearest within {@link NEAREST_KM}.
  * @param {YearMap} map - the map
  * @param {readonly LonLat[]} ring - the island's coast
- * @returns {{ polity: string | null, how: 'covers' | 'nearest' | 'none', km: number, holders: string[], share: number }}
- *   the owner, how it was found, the distance when it was the nearest (0 when it covers), every polity holding part of
- *   it (several: a shared island — Great Britain — whose coasts are retraced polity by polity, not drawn as one island),
+ * @returns {{ territory: string | null, how: 'covers' | 'nearest' | 'none', km: number, holders: string[], share: number }}
+ *   the owner, how it was found, the distance when it was the nearest (0 when it covers), every territory holding part of
+ *   it (several: a shared island — Great Britain — whose coasts are retraced territory by territory, not drawn as one island),
  *   and the share of its ground the owner holds (0 when the nearest)
  */
 export function islandOwner(map, ring) {
   /** @type {Map<string, number>} */
   const votes = new Map()
   for (const p of samplesInside(ring)) {
-    for (const polity of holdersAt(map, p)) votes.set(polity, (votes.get(polity) ?? 0) + 1)
+    for (const territory of holdersAt(map, p)) votes.set(territory, (votes.get(territory) ?? 0) + 1)
   }
   const samples = samplesInside(ring).length
   const ranked = [...votes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  const holders = ranked.map(([polity]) => polity)
+  const holders = ranked.map(([territory]) => territory)
   const best = ranked[0]
-  if (best !== undefined) return { polity: best[0], how: 'covers', km: 0, holders, share: best[1] / samples }
+  if (best !== undefined) return { territory: best[0], how: 'covers', km: 0, holders, share: best[1] / samples }
   const centre = samplesInside(ring)[0]
-  let nearest = { polity: /** @type {string | null} */ (null), km: Infinity }
+  let nearest = { territory: /** @type {string | null} */ (null), km: Infinity }
   for (const claim of map.claims) {
     for (const r of claim.rings) {
       for (const anchor of ringPoints(map, r)) {
         const km = kmBetween(centre, anchor)
-        if (km < nearest.km) nearest = { polity: claim.polity, km }
+        if (km < nearest.km) nearest = { territory: claim.territory, km }
       }
     }
   }
-  if (nearest.polity !== null && nearest.km <= NEAREST_KM)
+  if (nearest.territory !== null && nearest.km <= NEAREST_KM)
     return { ...nearest, how: 'nearest', holders: [], share: 0 }
-  return { polity: null, how: 'none', km: nearest.km, holders: [], share: 0 }
+  return { territory: null, how: 'none', km: nearest.km, holders: [], share: 0 }
 }
 
 /**
@@ -130,53 +130,53 @@ export function islandMargin(ring) {
 }
 
 /**
- * The polity a lake is carved out of: the one holding all its water and every point of its shore. A lake a border
+ * The territory a lake is carved out of: the one holding all its water and every point of its shore. A lake a border
  * crosses has two, and waits for erasing a segment (CARTO-397); a closed sea nobody holds (the Black Sea) has none;
  * a lake already carved is nobody's water.
  * @param {YearMap} map - the map
  * @param {readonly LonLat[]} shore - the lake's shore loop
- * @returns {string | null} the polity, or `null`
+ * @returns {string | null} the territory, or `null`
  */
 export function lakeHolder(map, shore) {
   /** @type {Set<string>} */
   const holders = new Set()
   for (const p of samplesInside(shore)) for (const h of holdersAt(map, p)) holders.add(h)
   if (holders.size !== 1) return null
-  const [polity] = holders
+  const [territory] = holders
   const step = Math.max(1, Math.floor(shore.length / 40))
   for (let i = 0; i < shore.length; i += step) {
     const held = holdersAt(map, shore[i])
-    if (held.length !== 1 || held[0] !== polity) return null
+    if (held.length !== 1 || held[0] !== territory) return null
   }
-  return polity
+  return territory
 }
 
 /**
  * How the map draws an island today.
  * - `done`: a ring of the owner lies wholly on the coast loop — drawn as the Pen would;
- * - `shared`: several polities hold it — its coasts are retraced polity by polity, not drawn as one island;
- * - `partial`: one polity holds part of it, the rest is nobody's (Ireland) — whether it takes the whole is the dev's
+ * - `shared`: several territories hold it — its coasts are retraced territory by territory, not drawn as one island;
+ * - `partial`: one territory holds part of it, the rest is nobody's (Ireland) — whether it takes the whole is the dev's
  *   call, so it is listed, never drawn;
  * - `redo`: rings sit on the island, not on its coast — erase them, then draw;
  * - `within`: the owner holds it through a ring reaching beyond it, over the sea (Sicily with Calabria) — the
- *   island is drawn, then the polity's coast retraced off the sea;
- * - `missing`: nothing drawn on it, the owner is the nearest polity.
+ *   island is drawn, then the territory's coast retraced off the sea;
+ * - `missing`: nothing drawn on it, the owner is the nearest territory.
  * @param {YearMap} map - the map
  * @param {readonly LonLat[]} ring - the island's coast
- * @param {{ polity: string | null, how: string, holders: readonly string[], share: number }} owner - from
+ * @param {{ territory: string | null, how: string, holders: readonly string[], share: number }} owner - from
  *   {@link islandOwner}
  * @returns {{ state: 'done' | 'shared' | 'partial' | 'redo' | 'within' | 'missing',
- *   rings: { polity: string, ring: number }[] }} the state, and the rings lying wholly on the island (the ones to erase
+ *   rings: { territory: string, ring: number }[] }} the state, and the rings lying wholly on the island (the ones to erase
  *   when `redo`)
  */
-export function islandState(map, ring, { polity: owner, how, holders, share }) {
+export function islandState(map, ring, { territory: owner, how, holders, share }) {
   const xs = ring.map((p) => p[0])
   const ys = ring.map((p) => p[1])
   const margin = islandMargin(ring)
   const box = [Math.min(...xs) - margin, Math.max(...xs) + margin, Math.min(...ys) - margin, Math.max(...ys) + margin]
   const inBox = (/** @type {LonLat} */ p) => p[0] >= box[0] && p[0] <= box[1] && p[1] >= box[2] && p[1] <= box[3]
   const islandArea = Math.abs(signedAreaKm(ring))
-  /** @type {{ polity: string, ring: number }[]} */
+  /** @type {{ territory: string, ring: number }[]} */
   const onIsland = []
   let done = false
   for (const claim of map.claims) {
@@ -189,8 +189,8 @@ export function islandState(map, ring, { polity: owner, how, holders, share }) {
       // islands read as `redo` after the first series, 2026-11-08).
       if (!samplesInside(points).some((p) => insideRing(p, ring) || kmToRing(p, ring) <= ON_COAST_KM)) return
       const onCoast = points.every((p) => kmToRing(p, ring) <= ON_COAST_KM)
-      if (onCoast && claim.polity === owner) done = true
-      else onIsland.push({ polity: claim.polity, ring: index })
+      if (onCoast && claim.territory === owner) done = true
+      else onIsland.push({ territory: claim.territory, ring: index })
     })
   }
   if (done) return { state: 'done', rings: onIsland }

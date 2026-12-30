@@ -8,14 +8,14 @@
  *
  * | bits of red, green, blue | hold |
  * | --- | --- |
- * | the 12 high | the polity's index in the year plus one, `0` for no one — the deepest polity, whose tint at each level the page looks up |
+ * | the 12 high | the territory's index in the year plus one, `0` for no one — the deepest territory, whose tint at each level the page looks up |
  * | the next 6 | the distance to the edge of the block it belongs to at the tier's level, `0` on the edge, {@link IMAGE_DISTANCE_STEPS} at {@link IMAGE_BAND_KM} |
  * | the 6 low | the same at the next level, one deeper, so the band changes as the tints are mixed between the two |
  *
  * **The alpha carries nothing, always `255`** (the dev, 2026-12-14; format version 2): a browser that decodes the
  * picture itself multiplies the colour by the alpha — Safari, measured — so a value there would be lost.
  *
- * **A block** is the polities wearing one displayed suzerain's colour at the level ({@link groupLevelsOf}): a suzerain and
+ * **A block** is the territories wearing one displayed suzerain's colour at the level ({@link groupLevelsOf}): a suzerain and
  * the vassals folded into it are one block, as the fills' bands read them (`vassalBands`, ATLAS-603); two neighbours of
  * one colour that are not one suzerain's are two (ATLAS-735). No one beyond the edge — the sea, unclaimed land — is an
  * edge too: the fills band the coast.
@@ -63,10 +63,10 @@ export const IMAGE_BAND_KM = Math.max(SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH
 export const IMAGE_DISTANCE_STEPS = 63
 
 /**
- * How many polities a year's tiles can tell apart: twelve bits, `0` for no one (the dev, 2026-12-14 — 1400 has fewer
+ * How many territories a year's tiles can tell apart: twelve bits, `0` for no one (the dev, 2026-12-14 — 1400 has fewer
  * than a thousand).
  */
-export const IMAGE_MAX_POLITIES = 4095
+export const IMAGE_MAX_TERRITORIES = 4095
 
 /** A tile's place in its tier. */
 export interface ImageTileAt {
@@ -80,12 +80,12 @@ export interface ImageTileAt {
 
 /** A year, as the tiles are painted from it. */
 export interface ImageTileYear {
-  /** The polities, in the year's order, in normalized map coordinates. */
+  /** The territories, in the year's order, in normalized map coordinates. */
   readonly regions: readonly Region[]
-  /** Each display level's tint of each polity, level 0 first — the settled year's. */
+  /** Each display level's tint of each territory, level 0 first — the settled year's. */
   readonly tintLevels: readonly (readonly (RgbColor | null)[])[]
   /**
-   * Each display level's group of each polity, level 0 first ({@link groupLevelsOf}): the polities of one group are
+   * Each display level's group of each territory, level 0 first ({@link groupLevelsOf}): the territories of one group are
    * measured against their outline together, the limits between them cancelled — the bands' blocks.
    */
   readonly groupLevels: readonly (readonly number[])[]
@@ -129,20 +129,20 @@ export function tierLevels(tier: number, levels: number): { level: number; next:
 }
 
 /**
- * **Each display level's group of each polity: the polity whose colour it wears there** (`HomageLevels.blockAt`) —
+ * **Each display level's group of each territory: the territory whose colour it wears there** (`HomageLevels.blockAt`) —
  * the rule of the bands before the tiles (`vassalBands`, ATLAS-603: *"il faut afficher les bandes partout"*). A suzerain
- * and its vassals folded into it are one block, their limits cancelled; **two polities of one colour that are not one
+ * and its vassals folded into it are one block, their limits cancelled; **two territories of one colour that are not one
  * suzerain's stay two blocks**, each banded along its own outline (ATLAS-735: told apart by their tints, the duchies of
  * the Empire in 1100, of one colour, had lost their bands). **The tributaries of one sovereign are one block from afar**,
- * each in its own colour (`data/tributary`). A polity with no tint at a level — a tribe — or with no id
+ * each in its own colour (`data/tributary`). A territory with no tint at a level — a tribe — or with no id
  * is a block of its own.
- * @param regions - the polities, in the year's order
- * @param tintLevels - each level's tint of each polity, the settled year's
+ * @param regions - the territories, in the year's order
+ * @param tintLevels - each level's tint of each territory, the settled year's
  * @param homage - the year's homage read as levels
- * @returns each level's group of each polity, level 0 first
+ * @returns each level's group of each territory, level 0 first
  */
 export function groupLevelsOf(
-  regions: readonly Pick<Region, 'polityId'>[],
+  regions: readonly Pick<Region, 'territoryId'>[],
   tintLevels: readonly (readonly (RgbColor | null)[])[],
   homage: Pick<HomageLevels, 'blockAt'>
 ): number[][] {
@@ -154,18 +154,18 @@ export function groupLevelsOf(
     return ids.size - 1
   }
   return tintLevels.map((tints, level) =>
-    regions.map(({ polityId }, index) =>
-      tints[index] === null || tints[index] === undefined || polityId === undefined
+    regions.map(({ territoryId }, index) =>
+      tints[index] === null || tints[index] === undefined || territoryId === undefined
         ? -(index + 2)
-        : groupOf(homage.blockAt(polityId, level))
+        : groupOf(homage.blockAt(territoryId, level))
     )
   )
 }
 
 /**
- * Each polity's block at a level, as the distances read it.
- * @param groups - the level's group of each polity
- * @returns the blocks, by polity
+ * Each territory's block at a level, as the distances read it.
+ * @param groups - the level's group of each territory
+ * @returns the blocks, by territory
  */
 function blocksOf(groups: readonly number[]): Int32Array {
   return Int32Array.from(groups)
@@ -174,8 +174,8 @@ function blocksOf(groups: readonly number[]): Int32Array {
 /**
  * The distance of each pixel to the nearest edge of its block, in pixels — an edge pixel is one whose neighbour
  * belongs to another block or to no one.
- * @param cells - the polity of each pixel, `-1` for no one
- * @param blocks - each polity's block
+ * @param cells - the territory of each pixel, `-1` for no one
+ * @param blocks - each territory's block
  * @param width - the window's width in pixels
  * @param height - its height
  * @returns the distances; `Infinity` everywhere when the window holds no edge
@@ -210,16 +210,16 @@ function edgeDistances(
     : new Float32Array(width * height).fill(Infinity)
 }
 
-/** A polity's box, normalized: west, north, east, south. */
+/** A territory's box, normalized: west, north, east, south. */
 type Box = readonly [number, number, number, number]
 
-/** Each polity's box, made once a polity: every tile asks it. */
+/** Each territory's box, made once a territory: every tile asks it. */
 const BOXES = new WeakMap<Region, Box>()
 
 /**
- * A polity's box.
- * @param region - the polity
- * @returns its box; an empty one for a polity with no point
+ * A territory's box.
+ * @param region - the territory
+ * @returns its box; an empty one for a territory with no point
  */
 function boxOf(region: Region): Box {
   const known = BOXES.get(region)
@@ -242,15 +242,15 @@ function boxOf(region: Region): Box {
 }
 
 /**
- * The polities whose box meets a window, moved into the window's own coordinates; the others keep their index with no
- * ring, so a pixel's polity is its index in the year.
- * @param regions - the year's polities
+ * The territories whose box meets a window, moved into the window's own coordinates; the others keep their index with no
+ * ring, so a pixel's territory is its index in the year.
+ * @param regions - the year's territories
  * @param window - the window, normalized: west, north, east, south
  * @param window.u0 - west
  * @param window.v0 - north
  * @param window.u1 - east
  * @param window.v1 - south
- * @returns the polities, each at its index
+ * @returns the territories, each at its index
  */
 function regionsIn(
   regions: readonly Region[],
@@ -323,13 +323,13 @@ function tileWindow(year: ImageTileYear, at: ImageTileAt, tier: ImageTier): Tile
 }
 
 /**
- * The tile's pixels out of its window: the polity, the two distances as bytes.
+ * The tile's pixels out of its window: the territory, the two distances as bytes.
  * @param window - the window
- * @param cells - each window pixel's polity, `-1` for no one
+ * @param cells - each window pixel's territory, `-1` for no one
  * @param here - each window pixel's distance at the tier's level, in pixels
  * @param below - the same at the next level, one deeper
  * @returns the pixels, each packed in its three colours as the module's table says, its alpha full; `null` when no pixel
- *   of the tile has a polity
+ *   of the tile has a territory
  */
 function tilePixels(
   window: TileWindow,
@@ -363,15 +363,15 @@ function tilePixels(
  * Paint one tile of a tier.
  * @param year - the year
  * @param at - the tile
- * @returns its pixels, RGBA row by row from the north, packed as `tilePixels` says; `null` when no polity is in it
- * @throws when the tier is not one of {@link IMAGE_TIERS}, or the year has more polities than the tiles tell apart
+ * @returns its pixels, RGBA row by row from the north, packed as `tilePixels` says; `null` when no territory is in it
+ * @throws when the tier is not one of {@link IMAGE_TIERS}, or the year has more territories than the tiles tell apart
  */
 export function paintImageTile(year: ImageTileYear, at: ImageTileAt): Uint8Array | null {
   const tier = IMAGE_TIERS[at.tier]
   if (tier === undefined) throw new Error(`[atlas] no image tier ${String(at.tier)}`)
-  if (year.regions.length > IMAGE_MAX_POLITIES)
+  if (year.regions.length > IMAGE_MAX_TERRITORIES)
     throw new Error(
-      `[atlas] ${String(year.regions.length)} polities, the image tiles tell ${String(IMAGE_MAX_POLITIES)} apart`
+      `[atlas] ${String(year.regions.length)} territories, the image tiles tell ${String(IMAGE_MAX_TERRITORIES)} apart`
     )
   const window = tileWindow(year, at, tier)
   const local = regionsIn(year.regions, window.bounds)
@@ -398,7 +398,7 @@ export function distanceStep(km: number): number {
 }
 
 /**
- * A pixel of a tile read back: its polity's index plus one, and its two distances' steps — the shader's reading, for
+ * A pixel of a tile read back: its territory's index plus one, and its two distances' steps — the shader's reading, for
  * the tests and the tools.
  * @param pixels - the tile's pixels
  * @param at - the pixel's index
@@ -425,7 +425,7 @@ export interface ImageTilesTier extends ImageTier {
   readonly tilesX: number
   /** Tiles down. */
   readonly tilesY: number
-  /** The tiles that hold a polity, by their index row by row (`ty × tilesX + tx`); the others have no file. */
+  /** The tiles that hold a territory, by their index row by row (`ty × tilesX + tx`); the others have no file. */
   readonly held: readonly number[]
 }
 

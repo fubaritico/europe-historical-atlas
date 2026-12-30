@@ -2,7 +2,7 @@
 """Audit one researcher's report (JSON): python3 -I audit_lot.py <report.json> prints the verdict as JSON; exit
 0 = PASS, 1 = REJECT. Checks: every quotation is found verbatim in its file; chain links rest on a work
 (primary, scholarly, historian-atlas), never on an encyclopaedia; every chain reaches a sovereign; every
-holder's top polity (topPolityQid) agrees with the cartotheque macro-frame (expectedMacroQid, from
+holder's top territory (topTerritoryQid) agrees with the cartotheque macro-frame (expectedMacroQid, from
 cadre.tsv) or the town carries borderConflict with two scholarly witnesses. The reports of a year before feudalism
 (/research-peoples-and-territories) keep their witnesses under 'peoples' and 'limits': every quotation of those is checked the
 same way, and each people or limit must have one; so are the 'findings' of a book reader (agents/book-reader.md). A report in which nothing was checked is refused, never passed
@@ -277,12 +277,12 @@ def audit_chain(name: str, chain: list, errors: list, seen=None):
 def audit_territories(territories: list, errors: list, seen=None):
     """Check the territories of a report with no town (REPO-764) as a district and its towns are checked.
 
-    Each chain is checked link by link (audit_chain); a closed chain needs its top polity; a top that differs from the
-    frame's polity (cadre.tsv, expectedMacroQid), or a territory with no frame, needs two independent scholarly works.
+    Each chain is checked link by link (audit_chain); a closed chain needs its top territory; a top that differs from the
+    frame's territory (cadre.tsv, expectedMacroQid), or a territory with no frame, needs two independent scholarly works.
 
     Args:
-        territories (list[dict]): {territory, chain, topPolityQid, expectedMacroQid…}, as chasse.py writes them.
-        errors (list): appended to with empty_chain, spiritual_link, missing_top_polity, missing_macro_frame,
+        territories (list[dict]): {territory, chain, topTerritoryQid, expectedMacroQid…}, as chasse.py writes them.
+        errors (list): appended to with empty_chain, spiritual_link, missing_top_territory, missing_macro_frame,
             unverified_enclave and the chain's own checks.
         seen (set | None): the witnesses already checked, added to.
     """
@@ -301,10 +301,10 @@ def audit_territories(territories: list, errors: list, seen=None):
                                "detail": f"A bishopric under an archbishopric ({link.get('holdsOf')}) is a spiritual bond, not the temporal link sought."})
         for w in t.get("witnesses") or []:
             check_witness(w, f"{name} (second témoin)", errors, seen)
-        top, macro = t.get("topPolityQid"), t.get("expectedMacroQid")
-        # an ended title has no polity above it to check against the frame
+        top, macro = t.get("topTerritoryQid"), t.get("expectedMacroQid")
+        # an ended title has no territory above it to check against the frame
         if not top and chain_top_status(chain) not in ("unknown", "ended"):
-            errors.append({"place": name, "check": "missing_top_polity", "detail": "Territory has a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
+            errors.append({"place": name, "check": "missing_top_territory", "detail": "Territory has a closed chain but no topTerritoryQid, so the macro-frame cannot be checked."})
         all_w = [l.get("witness") for l in chain] + list(t.get("witnesses") or [])
         works = {w.get("work") for w in all_w if isinstance(w, dict) and w.get("kind") in SCHOLARLY} - {None}
         # The top in the frame, or two independent works (the historian, 2026-12-20): a territory from another lot has
@@ -313,14 +313,14 @@ def audit_territories(territories: list, errors: list, seen=None):
             errors.append({"place": name, "check": "missing_macro_frame", "detail": "No expectedMacroQid from cadre.tsv, and fewer than two independent scholarly works in its chain."})
         elif macro and top and top != macro and len(works) < 2:
             errors.append({"place": name, "check": "unverified_enclave",
-                           "detail": f"Top polity QID '{top}' contradicts macro-frame '{macro}' without two independent scholarly works in its chain."})
+                           "detail": f"Top territory QID '{top}' contradicts macro-frame '{macro}' without two independent scholarly works in its chain."})
 
 
 def audit_report(report_path: str) -> dict:
     """Audit one researcher's or reader's report against the saved texts and the macro-frame.
 
     Checks every witness of districts, towns, territories (REPO-764), peoples, limits and findings, then every other quotation with its file
-    wherever it stands (quoted_witnesses), that a chain reaches a sovereign and its top polity is set (topPolityQid), that towns carry expectedMacroQid, that a holder is not asserted on an encyclopaedia alone, and that a top polity differing from the macro-frame carries borderConflict with two scholarly witnesses. Writes nothing.
+    wherever it stands (quoted_witnesses), that a chain reaches a sovereign and its top territory is set (topTerritoryQid), that towns carry expectedMacroQid, that a holder is not asserted on an encyclopaedia alone, and that a top territory differing from the macro-frame carries borderConflict with two scholarly witnesses. Writes nothing.
 
     Args:
         report_path (str): path of the report JSON ('districts', 'towns', 'territories', 'peoples', 'limits', 'findings').
@@ -347,8 +347,8 @@ def audit_report(report_path: str) -> dict:
             errors.append({"place": dname, "check": "empty_chain", "detail": "District has a holder but no hierarchical chain."})
         audit_chain(dname, chain, errors, seen)
 
-        if d.get("holder") and chain and not d.get("topPolityQid") and chain_top_status(chain) != "unknown":
-            errors.append({"place": dname, "check": "missing_top_polity", "detail": "District has a holder and a closed chain but no topPolityQid, so the macro-frame cannot be checked."})
+        if d.get("holder") and chain and not d.get("topTerritoryQid") and chain_top_status(chain) != "unknown":
+            errors.append({"place": dname, "check": "missing_top_territory", "detail": "District has a holder and a closed chain but no topTerritoryQid, so the macro-frame cannot be checked."})
 
     for t in towns:
         tname = t.get("name", "unknown-town")
@@ -375,15 +375,15 @@ def audit_report(report_path: str) -> dict:
         dref = district_index.get(ref) or {}
         if ref and not dref:
             errors.append({"place": tname, "check": "unknown_district_ref", "detail": f"districtRef '{ref}' names no district of this report."})
-        top_qid = dref.get("topPolityQid") or t.get("topPolityQid")
+        top_qid = dref.get("topTerritoryQid") or t.get("topTerritoryQid")
         if holder and not top_qid and not dref:
-            errors.append({"place": tname, "check": "missing_top_polity", "detail": "Holder asserted without any topPolityQid (on the town or its district)."})
+            errors.append({"place": tname, "check": "missing_top_territory", "detail": "Holder asserted without any topTerritoryQid (on the town or its district)."})
         if holder and top_qid and top_qid != macro_qid:
             if not t.get("borderConflict") or len(scholarly_w) < 2:
                 errors.append({
                     "place": tname,
                     "check": "unverified_enclave",
-                    "detail": f"Top polity QID '{top_qid}' contradicts macro-frame '{macro_qid}' without borderConflict + 2 scholarly witnesses."
+                    "detail": f"Top territory QID '{top_qid}' contradicts macro-frame '{macro_qid}' without borderConflict + 2 scholarly witnesses."
                 })
 
     territories = data.get("territories") or []

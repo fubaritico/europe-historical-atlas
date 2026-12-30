@@ -21,7 +21,7 @@ What a sheet rests on, the criteria of count_sheets.py and count_chains.py (2026
   - the chain, from the sheet's holder title up its links that cover the year (start <= year <= end, an empty end
     being the start): a link of nature « homage » (« hommage » : the de jure taken for the de facto), a link without a
     line (« lien_sans_source »); the top title, the one ticked sovereign, its territory's QID;
-  - the top outside the frame (« sommet_hors_cadre »): the top's QID is no polity of the year's frame (the union of
+  - the top outside the frame (« sommet_hors_cadre »): the top's QID is no territory of the year's frame (the union of
     the year's cadre.tsv, written by the historian from the cartotheque's maps). No frame at the year: not measured,
     said in the bilan (« cadre absent »), and the lots cannot be hunted until the historian writes it;
   - the isolated place (« isole »): at least three neighbours within 50 km with a known top, and more than 80 % of
@@ -30,7 +30,7 @@ What a sheet rests on, the criteria of count_sheets.py and count_chains.py (2026
 
 Writes, under <archive>/workspaces/find-sources/<year>/correction/:
   travail/lots/<lot>.json   the lots, {"lot", "mode": "correction", "pouvoir", "places": [...]}: one power a lot (the
-                            frame's expected polity, else the top of the base's chain), near places together, even sizes;
+                            frame's expected territory, else the top of the base's chain), near places together, even sizes;
                             the modern country only names it; each place with its « base »
                             (holder, title, chain, lines, weaknesses), « expectedMacroQid » only when an older lot of
                             the year had it from the maps (never taken from the base: the base would be its own frame);
@@ -129,10 +129,10 @@ def read_frames(archive, year):
         files.append(path)
         with open(path, encoding="utf-8") as f:
             for row in csv.DictReader(f, delimiter="\t"):
-                q = (row.get("polity_qid") or "").strip()
+                q = (row.get("territory_qid") or "").strip()
                 if not re.fullmatch(r"Q\d+", q):
                     continue
-                e = out.setdefault(q, {"name": (row.get("polity_name") or q).strip(), "keys": [], "maps": [], "zones": []})
+                e = out.setdefault(q, {"name": (row.get("territory_name") or q).strip(), "keys": [], "maps": [], "zones": []})
                 for k in (row.get("regions_or_districts") or "").split(","):
                     k = k.strip()
                     if k and not k.startswith("(") and k not in e["keys"]:
@@ -158,7 +158,7 @@ def read_old_lots(archive, year):
             continue
         for p in (data.get("places") if isinstance(data, dict) else data) or []:
             if isinstance(p, dict) and p.get("qid"):
-                keep = {k: p[k] for k in ("region", "expectedMacroQid", "expectedMacroPolity", "note") if p.get(k)}
+                keep = {k: p[k] for k in ("region", "expectedMacroQid", "expectedMacroTerritory", "note") if p.get(k)}
                 keep["_lot"] = "%s/%s" % (path.split(os.sep)[-4], os.path.basename(path)[:-5])
                 out.setdefault(p["qid"], keep)
     return out
@@ -170,7 +170,7 @@ def measure(con, year, frame_qids):
     Args:
         con (sqlite3.Connection): the base, read-only.
         year (int): the year.
-        frame_qids (set[str] | None): the frame's polities; None when the year has no frame.
+        frame_qids (set[str] | None): the frame's territories; None when the year has no frame.
 
     Returns:
         list[dict]: one per sheet: id, place, name, qid, lon, lat, country, region, holder, title, chain, top, lines,
@@ -241,7 +241,7 @@ def measure(con, year, frame_qids):
             else:
                 chain.append({"titre": chains.name(last), "lien": None, "etat": "sans suzerain à l'année"})
         elif r["holder_qid"]:
-            # no territory (the territory mode, before 800): the holder named on the sheet is the polity itself
+            # no territory (the territory mode, before 800): the holder named on the sheet is the territory itself
             top = {"qid": r["holder_qid"], "nom": r["holder_name"], "titre": None}
         if top and frame_qids is not None and top["qid"] not in frame_qids:
             weak.append("sommet_hors_cadre")
@@ -307,7 +307,7 @@ def build_places(sheets, old):
              "region_moderne": s["region"], "base": base_of(group)}
         tag = old.get(s["qid"]) if s["qid"] else None
         if tag:
-            for k in ("region", "expectedMacroQid", "expectedMacroPolity"):
+            for k in ("region", "expectedMacroQid", "expectedMacroTerritory"):
                 if tag.get(k):
                     p[k] = tag[k]
             p["note"] = ("lot d'origine %s ; %s" % (tag["_lot"], tag.get("note") or "")).strip(" ;")
@@ -316,12 +316,12 @@ def build_places(sheets, old):
 
 
 def power_of(p):
-    """The power a place is grouped under: the frame's expected polity when the maps gave it, else the top of the base's
+    """The power a place is grouped under: the frame's expected territory when the maps gave it, else the top of the base's
     chain, else the base's holder; « sans pouvoir » when the base holds none. Returns (key, name)."""
     b = p.get("base") or {}
     top = b.get("sommet") or {}
     if p.get("expectedMacroQid"):
-        return p["expectedMacroQid"], p.get("expectedMacroPolity") or p["expectedMacroQid"]
+        return p["expectedMacroQid"], p.get("expectedMacroTerritory") or p["expectedMacroQid"]
     if top.get("qid") or top.get("nom"):
         return top.get("qid") or slug(top.get("nom")), top.get("nom") or top.get("qid")
     if b.get("detenteurQid") or b.get("detenteur"):
@@ -441,11 +441,11 @@ def territory_lots(sheets, size, old=None):
     Args:
         sheets (list[dict]): measure()'s sheets.
         size (int): the most territories in a lot.
-        old (dict | None): read_old_lots(), the maps' expected polities by QID.
+        old (dict | None): read_old_lots(), the maps' expected territories by QID.
 
     Returns:
         list[dict]: {lot, mode « correction », faiblesse « territoires », pouvoir, pays, places [], territories: [{territory,
-        territoryId, qid, holder, expectedMacroQid, expectedMacroPolity, note}]}, the deepest power first.
+        territoryId, qid, holder, expectedMacroQid, expectedMacroTerritory, note}]}, the deepest power first.
     """
     fiefs = collections.OrderedDict()
     for s in sheets:
@@ -474,7 +474,7 @@ def territory_lots(sheets, size, old=None):
                 tag = (old or {}).get(f["qid"]) if f["qid"] else None
                 tag = tag or next(((old or {}).get(t["qid"]) for t in f["towns"] if t["qid"] and (old or {}).get(t["qid"])), None) or {}
                 entries.append({"territory": f["territory"], "territoryId": f["territoryId"], "qid": f["qid"], "holder": f["holder"],
-                                "expectedMacroQid": tag.get("expectedMacroQid"), "expectedMacroPolity": tag.get("expectedMacroPolity"),
+                                "expectedMacroQid": tag.get("expectedMacroQid"), "expectedMacroTerritory": tag.get("expectedMacroTerritory"),
                                 "note": "la base : %d ville(s) sous lui (%s), %d cran(s) au-dessus dans sa chaîne — une hypothèse, jamais une preuve" % (
                                     len({t.get("place", t["name"]) for t in f["towns"]}),
                                     ", ".join(sorted({t["name"] for t in f["towns"]})[:5]), f["depth"])})
@@ -576,13 +576,13 @@ def main(argv):
     if frames and not os.path.exists(cadre_path):
         with open(cadre_path, "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, delimiter="\t")
-            w.writerow(["polity_qid", "polity_name", "regions_or_districts", "source_maps"])
+            w.writerow(["territory_qid", "territory_name", "regions_or_districts", "source_maps"])
             for q, e in frames.items():
                 w.writerow([q, e["name"], ", ".join(e["keys"]), " ; ".join(e["maps"]) + " (cadres de : %s)" % ", ".join(e["zones"])])
     if not frames:
         with open(os.path.join(res, "CADRE-A-ECRIRE.md"), "w", encoding="utf-8") as f:
             f.write("# %d : le cadre est à écrire\n\nAucune zone de %d n'a de `cadre.tsv`. La chasse ne lance pas ces lots avant "
-                    "que l'historien écrive `resultats/cadre.tsv` ici (colonnes polity_qid, polity_name, regions_or_districts, "
+                    "que l'historien écrive `resultats/cadre.tsv` ici (colonnes territory_qid, territory_name, regions_or_districts, "
                     "source_maps), d'après les cartes de la cartothèque (`cartes/cartotheque/%d/`), jamais d'après la base.\n" % (year, year, year))
     weak = collections.Counter(w for s in sheets for w in s["weak"])
     say("BILAN %d : %d fiches lues (lecture seule), %d lieux en %d lots de correction (%s)%s ; %s" % (

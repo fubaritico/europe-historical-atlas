@@ -269,7 +269,7 @@ describe('PlacePeriods', () => {
       }
     )
 
-    it('leaves a holder line’s Wikidata id optional, for a polity that has none', () => {
+    it('leaves a holder line’s Wikidata id optional, for a territory that has none', () => {
       expect(field(lineFields(), 'holderQid')).not.toHaveProperty('required', true)
     })
 

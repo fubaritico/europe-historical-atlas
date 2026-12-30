@@ -1,4 +1,4 @@
-# 02 — Create a polity that does not exist: the Kingdom of France, 1100
+# 02 — Create a territory that does not exist: the Kingdom of France, 1100
 
 > [Index](s00-index.md) · **the central case.** OHM carries the Kingdom of France at 1100 as a _label-only_
 > relation: it has the name, `border_type=kingdom`, `place=country` and a Wikidata id, and **no geometry
@@ -11,15 +11,15 @@
 ## Creating the identity
 
 ```gherkin
-Scenario: create a polity from nothing
+Scenario: create a territory from nothing
   Given "europe-1100.json" is loaded
   When I press [+ New territory]
   Then {Details} opens an empty form
   And the form asks for: French name and short name, English name and short name, rank, exists from, exists to, Wikidata id, suzerain, colour
   And then, apart, for its display on the map, then its id, its status and its territory of the CMS (CARTO-843, s07)
-  And the polity is created with no territory
-  And it appears in {Polities} marked "no outline"
-  And it becomes the selected polity
+  And the territory is created with no territory
+  And it appears in {Territories} marked "no outline"
+  And it becomes the selected territory
 ```
 
 > **The short name joined the list on 2026-10-29** (CARTO-307): under the name, optional — see
@@ -27,7 +27,7 @@ Scenario: create a polity from nothing
 
 ```gherkin
 Scenario: fill the identity by hand
-  Given an empty polity form
+  Given an empty territory form
   When I type "Kingdom of France" in the name field
   And I choose "kingdom" from the rank list
   And I choose "country" from the status list
@@ -35,18 +35,18 @@ Scenario: fill the identity by hand
   And I leave "exists to" empty
   And I leave the suzerain empty
   And I leave the colour on "automatic"
-  Then the polity reads "Kingdom of France · kingdom · 987–" in {Polities}
+  Then the territory reads "Kingdom of France · kingdom · 987–" in {Territories}
   And it takes a palette colour no neighbour is using
 ```
 
 > **Colour**: explicit when given, palette-by-adjacency otherwise. Already how `pinnedRegionColor` +
-> `assignRegionColors` work. Groundwork §6 quater warns: if _every_ polity is pinned, the anti-collision
+> `assignRegionColors` work. Groundwork §6 quater warns: if _every_ territory is pinned, the anti-collision
 > stops working and two neighbours can come out identical.
 
 ```gherkin
 # CARTO-445 — the dev, 2026-11-14: a country whose history the atlas does not tell (India, sub-Saharan Africa).
-Scenario: a polity with no colour
-  Given the Chola empire is in {Polities}
+Scenario: a territory with no colour
+  Given the Chola empire is in {Territories}
   When I choose « No colour » in its colour field
   Then its fill disappears and the backdrop shows under it
   And its borders and its name stay
@@ -57,25 +57,25 @@ Scenario: a polity with no colour
   Then the palette gives it a colour no neighbour uses
 
 # CORE-486 — the dev, 2026-11-19: the Karelians half Novgorod's, half no one's.
-Scenario: a contested ground half a polity's, half no one's
+Scenario: a contested ground half a territory's, half no one's
   Given Novgorod's outline extends over the Karelians, who have no colour
   Then the common ground shows Novgorod's green stripes, the backdrop between them
   And the atlas shows the same stripes, the bare relief between them, the Karelians' name over it
-  When both polities of a ground have no colour
+  When both territories of a ground have no colour
   Then the ground is not hatched
 ```
 
-> **CORE-486, built 2026-12-17, not walked yet**: an uncoloured polity lays an empty stripe in both applications
+> **CORE-486, built 2026-12-17, not walked yet**: an uncoloured territory lays an empty stripe in both applications
 > (`core/data/overlapHatches`, the Cartographer's `projectedHatches` and `hatchPainter`, the atlas's hatch shader through
 > a presence per stripe, `core/pipeline/hatchBuffers`); the map of 1100 is not changed yet — the Karelians and Novgorod's
 > outline are the data's, the historian's or the dev's.
 
 > **Built 2026-11-14 (CARTO-445) and 2026-11-19 (CARTO-484), not walked yet**: the file, the palette and the painters
 > know « no colour » (`none`); **the form's colour field offers the three states** — « Color », « Automatic », « None »
-> (the design system's `allowNone`, 0.10.0) — so every `When` above has its gesture. A polity with no colour keeps the
+> (the design system's `allowNone`, 0.10.0) — so every `When` above has its gesture. A territory with no colour keeps the
 > tool's blue outline in the Cartographer, as every outline does; the atlas draws nothing of it but its name and, for a
 > country, its borders. **A tribe with no colour is the « name-only people »** (glossary): no fill, no fade, no edge.
-> **Not built**: the rail's swatch still offers a colour or « Automatic » only — on a polity with no colour,
+> **Not built**: the rail's swatch still offers a colour or « Automatic » only — on a territory with no colour,
 > « Automatic » there changes nothing (`recolouring`).
 
 ```gherkin
@@ -87,7 +87,7 @@ Scenario: pull the identity from OHM instead of typing it
   And I choose "Kingdom of France (Q…) — kingdom · country · no geometry"
   Then the form is filled: name, rank, status, dates, Wikidata id
   And the French name is taken from `name:fr` when OHM has one
-  And the polity is created with no territory
+  And the territory is created with no territory
   And its provenance records "identity: OpenHistoricalMap (CC0)"
 ```
 
@@ -97,10 +97,10 @@ Scenario: pull the identity from OHM instead of typing it
 > holds?
 >
 > **The chrome is English, the content is not, and nothing about the 2026-10-08 decision touches this.**
-> A polity's name is **data**: *"Reaume de France"* is period spelling, `name:fr` is why it reads in
+> A territory's name is **data**: *"Reaume de France"* is period spelling, `name:fr` is why it reads in
 > French at all, and the atlas publishes it as written. What is English is the interface around it —
 > buttons, labels, the status bar, the notices. So the status bar reads `Drawing in Reaume de France`:
-> an English verb, and the name verbatim. Translating a polity's name would be editing a historical
+> an English verb, and the name verbatim. Translating a territory's name would be editing a historical
 > record, which is the one thing this tool must never do.
 
 ## Drawing the territory
@@ -109,22 +109,22 @@ Scenario: pull the identity from OHM instead of typing it
 Scenario: validating the form hands me the Pen
   Given I have filled the form for "Kingdom of France"
   When I press [OK]
-  Then the polity is created with no territory
+  Then the territory is created with no territory
   And it becomes the drawing target
   And ⟨draw⟩ becomes the active tool, without my asking for it
 ```
 
 ```gherkin
 Scenario: I always know who I am drawing for
-  Given I have selected a polity in {Polities}
+  Given I have selected a territory in {Territories}
   Then a notice announces it — "Drawing: Kingdom of France", with its colour swatch
   And the notice withdraws on its own after about five seconds
   When there is no drawing target
-  Then the Pen refuses to place an anchor, and says which polity to select first
+  Then the Pen refuses to place an anchor, and says which territory to select first
 ```
 
 > **The gap the dev found**, 2026-09-22 — and it is the sharper half of his question. You switch to the Pen
-> and place four hundred anchors, and **nothing on screen says which polity they land in**. Drawing an
+> and place four hundred anchors, and **nothing on screen says which territory they land in**. Drawing an
 > entire frontier into the wrong country is a mistake noticed only afterwards, and undoing it is four
 > hundred steps or one, depending on nothing useful.
 >
@@ -142,14 +142,14 @@ Scenario: I always know who I am drawing for
 > that is the guarantee the state actually enforces.
 >
 ```gherkin
-Scenario: choose the polity by clicking its fill
+Scenario: choose the territory by clicking its fill
   Given ⟨edit⟩ is active
   When I click inside the fill of "Holy Roman Empire", away from any handle
   Then "Holy Roman Empire" becomes the drawing target, and ⟨edit⟩ stays the tool
   When a duchy is drawn inside the kingdom and I click inside the duchy
-  Then the duchy becomes the target — the polity painted on top wins
+  Then the duchy becomes the target — the territory painted on top wins
   When I click on unclaimed ground
-  Then no polity is the target any more — as in Illustrator, a click on nothing deselects
+  Then no territory is the target any more — as in Illustrator, a click on nothing deselects
 ```
 
 > **A second way to the same choice — the dev's request, 2026-10-11**: *"en cliquant dans le plein
@@ -157,7 +157,7 @@ Scenario: choose the polity by clicking its fill
 > it does not change the rule below: you still pick **who** before you act. Only the white arrow does
 > it — under the Pen, a click in a fill places an anchor, since one draws over a neighbour all the time.
 
-> **Selecting the target is a gesture of `{Polities}`, not of the toolbar** (the dev, 2026-10-08): you pick
+> **Selecting the target is a gesture of `{Territories}`, not of the toolbar** (the dev, 2026-10-08): you pick
 > **who** first, then you act. That is the deliberate difference from Illustrator, where selecting a point
 > selects the object that holds it. Here the question *"whose points am I moving?"* is answered before the
 > gesture rather than deduced from it — which is why the target governs ⟨edit⟩ as much as ⟨draw⟩.
@@ -166,38 +166,38 @@ Scenario: choose the polity by clicking its fill
 
 ```gherkin
 Scenario: the Pen is in hand and nobody is selected
-  Given a year is open and no polity is selected
+  Given a year is open and no territory is selected
   When I choose ⟨draw⟩
   Then ⟨draw⟩ becomes the active tool
   And over the canvas the cursor is `not-allowed`
-  And a click places nothing, and says which polity to select first
+  And a click places nothing, and says which territory to select first
 ```
 
 ```gherkin
-Scenario: reach for a polity with the Pen in hand
-  Given ⟨draw⟩ is active and no polity is selected
-  When the pointer leaves the canvas and enters {Polities}
+Scenario: reach for a territory with the Pen in hand
+  Given ⟨draw⟩ is active and no territory is selected
+  When the pointer leaves the canvas and enters {Territories}
   Then the cursor becomes the browser's own default arrow
-  When I click a polity in the list
+  When I click a territory in the list
   Then it becomes the drawing target
   And a notice announces it, and withdraws on its own after about five seconds
   When the pointer returns to the canvas
   Then the cursor is the Pen's cross
-  And a click places an anchor in that polity
+  And a click places an anchor in that territory
 ```
 
 ```gherkin
 Scenario: the arrow waits for the same thing
-  Given ⟨edit⟩ is active and no polity is selected
+  Given ⟨edit⟩ is active and no territory is selected
   Then over the canvas the cursor is `not-allowed`
-  And a click selects nothing — there is no polity whose points it could select
+  And a click selects nothing — there is no territory whose points it could select
 ```
 
 ```gherkin
 Scenario: the target disappears under an undo
   Given "Kingdom of France" is the drawing target and ⟨draw⟩ is active
   When I press ‹ctrl+z› and the creation is taken back
-  Then no polity is selected
+  Then no territory is selected
   And the cursor becomes `not-allowed` without my touching the tool strip
 ```
 
@@ -208,7 +208,7 @@ Scenario: the target disappears under an undo
 > said *"la plume et la flèche doivent être désactivées"*, then recognised the earlier decision and kept
 > it. The cursor is the better of the two for a reason the canvas makes plain: it answers **where** the
 > gesture is refused rather than **whether** the tool exists. The Pen is perfectly usable the moment a
-> polity is selected, and nothing about the tool itself is unavailable; what is missing is a subject. A
+> territory is selected, and nothing about the tool itself is unavailable; what is missing is a subject. A
 > greyed button says "this tool is broken"; `not-allowed` under the pointer says "not on this ground,
 > not yet", which is true.
 >
@@ -219,10 +219,10 @@ Scenario: the target disappears under an undo
 > **The general rule this scenario establishes, and it belongs to the whole application**: the tool
 > cursors are the **canvas's** and nowhere else. The chrome is DOM — a list, a form, a button — and over
 > DOM the pointer is whatever the platform says: an arrow over a row, a caret over a field. That is not a
-> nicety here, it is load-bearing: **the gesture that chooses the target is a click in `{Polities}`**, so
+> nicety here, it is load-bearing: **the gesture that chooses the target is a click in `{Territories}`**, so
 > the pointer has to be clickable-looking exactly where the canvas refuses it.
 >
-> **The last scenario is the one no interface produces** — the target is session state and the polity is
+> **The last scenario is the one no interface produces** — the target is session state and the territory is
 > document state, so `ctrl+z` takes the subject away under a tool that was legitimate a second earlier.
 > Nothing needs to watch for it: the cursor is derived from whether the target resolves, and after the
 > undo it does not.
@@ -234,15 +234,15 @@ table — the sequence is what makes it obvious.
 
 ```gherkin
 Scenario: a walk from the toolbar to the canvas and back
-  Given ⟨draw⟩ is active and no polity is selected
+  Given ⟨draw⟩ is active and no territory is selected
   And the pointer is over the {Tools} strip
   Then the cursor is the browser's own default
   When the pointer enters the canvas
-  Then the cursor says the Pen cannot be used: there is no polity to draw in
-  When the pointer leaves the canvas for {Polities}
+  Then the cursor says the Pen cannot be used: there is no territory to draw in
+  When the pointer leaves the canvas for {Territories}
   Then the cursor is the browser's own default again
   And I can see which row I am about to click
-  When I click a polity
+  When I click a territory
   Then it becomes the drawing target
   When the pointer returns to the canvas
   Then the cursor is the Pen's cross
@@ -254,10 +254,10 @@ Scenario: a walk from the toolbar to the canvas and back
 
 ```gherkin
 Scenario: the tools that need no subject
-  Given no polity is selected
+  Given no territory is selected
   When I choose ⟨navigate⟩
   Then the pointer over the canvas is the open hand
-  And panning and zooming work, because they belong to no polity
+  And panning and zooming work, because they belong to no territory
 ```
 
 > **The rule in one line**: a **tool** cursor exists only over the **canvas**. Everywhere else the pointer
@@ -270,7 +270,7 @@ Scenario: the tools that need no subject
 >
 > **Why the walk had to be written down**: the gesture that gives the Pen a subject is a **click in the
 > chrome**. If a tool cursor leaked outside the canvas, the one pointer the author needs to aim with — on
-> the row of the polity they are about to select — would be the one saying "you cannot draw here".
+> the row of the territory they are about to select — would be the one saying "you cannot draw here".
 
 ## The status bar names the action and whose it is
 
@@ -310,14 +310,14 @@ Scenario: the same sentence for every gesture that has a subject
 
 ```gherkin
 Scenario: no subject, so the bar says what to do about it
-  Given no polity is selected
+  Given no territory is selected
   When ⟨draw⟩ or ⟨edit⟩ is active and the pointer is over the canvas
   Then the status bar reads "Select a territory to draw in"
   And the cursor is `not-allowed`
 ```
 
 > **The dev's call, 2026-10-08**: *"dans la status bar on a une description de l'action — Drawing in
-> Polity · Selecting Path from Polity · Moving Path from Polity"*, with the principle stated and the
+> Territory · Selecting Path from Territory · Moving Path from Territory"*, with the principle stated and the
 > declensions left to be written out.
 >
 > **And it closes the hole the transient notice left open.** The notice withdraws after about five
@@ -326,8 +326,8 @@ Scenario: no subject, so the bar says what to do about it
 > notice only announces the change of subject. That reverses which of the two is load-bearing, and it is
 > why the notice being transient costs nothing.
 >
-> **The pattern, so a new gesture needs no new decision**: a verb for what is happening, and the polity it
-> is happening to. Present participle, the polity's name verbatim, never its id. A gesture with no subject
+> **The pattern, so a new gesture needs no new decision**: a verb for what is happening, and the territory it
+> is happening to. Present participle, the territory's name verbatim, never its id. A gesture with no subject
 > gets no sentence of this kind.
 >
 > **Both are shown at once — settled by the dev, 2026-10-08**: *"toutes ces informations doivent être
@@ -353,17 +353,17 @@ Scenario: no subject, so the bar says what to do about it
 ```gherkin
 Scenario: leave the Pen without having drawn anything
   Given "Kingdom of France" was just created and holds no territory
-  When I press ‹A› and select another polity
+  When I press ‹A› and select another territory
   Then the Kingdom of France is kept, not discarded
-  And it stays in {Polities}, marked "no outline"
+  And it stays in {Territories}, marked "no outline"
   And [Draw territory] on its card hands me the Pen again, with it as the target
 ```
 
 > **The dev asked whether it should be deleted instead** — _"le fait de sélectionner un autre outil, sans
 > avoir fait de tracé, ferait que ce nouveau pays serait effacé"_. **No, and the reason is measured**: at
 > 1100 OHM gives the Kingdom of France its name, rank and Wikidata id with **no geometry at all**, and bulk
-> identity import ([s07](s07-manage-the-registry.md)) creates dozens of such polities at once. A
-> territory-less polity is not an odd transient state, it is the normal starting state of this whole map.
+> identity import ([s07](s07-manage-the-registry.md)) creates dozens of such territories at once. A
+> territory-less territory is not an odd transient state, it is the normal starting state of this whole map.
 > Discarding one on a tool change would also throw away a filled-in form with no warning — the same loss of
 > work refused for file replacement in [s05](s05-derive-a-year.md).
 >
@@ -400,7 +400,7 @@ Scenario: how the outline in progress reads on screen
 ```
 
 > The dev: _"Les points d'une même ligne en cours de dessin sont blancs à part le dernier qui est bleu."_
-> The selection blue is a reserved ink, never a polity colour — see [s00](s00-index.md).
+> The selection blue is a reserved ink, never a territory colour — see [s00](s00-index.md).
 
 ```gherkin
 Scenario: follow the coast without placing points by hand
@@ -452,7 +452,7 @@ Scenario: the coast is out of reach
 > the cost of being wrong without it: between the Channel and the Atlantic, the difference is thousands
 > of anchors, learnt only after the second click. The short way round is mine, taken on the approach he
 > approved: the long way from the Somme to Brittany is the coast of the whole continent. The out-of-reach
-> line keeps the polity in the sentence, because the bar's rule is that it always names whom the action
+> line keeps the territory in the sentence, because the bar's rule is that it always names whom the action
 > is for. Snapped anchors carry the provenance the land mask declares (`"Natural Earth 10m land minus
 > lakes"`, public domain), read from the mask itself.
 
@@ -669,7 +669,7 @@ Scenario: take back the last point
   Then the eleventh vertex is removed and the rubber band follows the tenth
   When I press ‹escape›
   Then the whole outline in progress is abandoned
-  And the polity is left with no territory
+  And the territory is left with no territory
 ```
 
 ```gherkin
@@ -679,8 +679,8 @@ Scenario: close the outline
   Then that anchor is emphasised and the cursor shows the closing mark
   When I click it
   Then the ring closes
-  And the fill is painted in the polity's colour
-  And {Polities} stops marking it "no outline"
+  And the fill is painted in the territory's colour
+  And {Territories} stops marking it "no outline"
 
 Scenario: close without going back to the first anchor
   Given the outline is open
@@ -724,7 +724,7 @@ Scenario: the way back would run over what was laid
 ## The neighbour — and the hard part
 
 ```gherkin
-Scenario: the outline crosses a polity that already exists
+Scenario: the outline crosses a territory that already exists
   Given the Holy Roman Empire already claims Lorraine
   When I close an outline that overlaps it
   Then the overlap is reported, not silently resolved
@@ -735,15 +735,15 @@ Scenario: the outline crosses a polity that already exists
 ```gherkin
 # CARTO-364 — the dev, 2026-11-06: "if one entity's outline spills over another's, it makes a zone hatched in the
 # colour of the one and of the other". A mechanism, not a statement: a slip and a disputed ground look alike.
-Scenario: the ground two polities cover is hatched
+Scenario: the ground two territories cover is hatched
   Given the Kingdom of France and the Holy Roman Empire are drawn side by side
   When I drag a point of France's border a few kilometres into the Empire
   Then the ground both cover is hatched at 45°, a blue stripe and a yellow one in turn, over the relief
   And the stripes keep their width on screen at any zoom, and travel with the ground when I pan
   And ‹cmd+Z› takes the hatching away with the overlap
 
-Scenario: four polities over one ground
-  Given four polities cover the same ground
+Scenario: four territories over one ground
+  Given four territories cover the same ground
   Then it is hatched in four colours in turn, one piece, not six pairs one over another
 
 Scenario: a vassal is not an overlap
@@ -753,7 +753,7 @@ Scenario: a vassal is not an overlap
 Scenario: an overlap the computation refuses
   Given an outline the geometry cannot read — a point placed twice, a line crossing itself
   Then its overlap is not hatched, and the rest of the map is
-  And an error dialogue names the two polities and says to touch up the outline
+  And an error dialogue names the two territories and says to touch up the outline
   And it is said once: a gesture elsewhere does not open it again
 ```
 
@@ -762,8 +762,8 @@ Scenario: an overlap the computation refuses
 > 1100 the same day: 17 overlaps, 11 under 1 km², the largest 24 km² (Paramara and Chaulukya).
 
 > **H-05b — and only between peers.** `rasteriseRegions` today resolves overlap by "later index wins",
-> silently, which in an editor would let the newest polity eat its neighbour with no trace. It stays open
-> for two polities with no dependency between them, because contested ground is a _fact_ nobody can guess.
+> silently, which in an editor would let the newest territory eat its neighbour with no trace. It stays open
+> for two territories with no dependency between them, because contested ground is a _fact_ nobody can guess.
 > A vassal inside its suzerain is a different thing entirely — see below.
 
 ```gherkin
@@ -773,7 +773,7 @@ Scenario: draw a duchy inside the kingdom that holds it
   And I draw its outline inside France's territory
   Then no overlap is reported
   And France keeps its whole outline, uncut
-  And the duchy paints the cells it covers, because it is the more specific polity
+  And the duchy paints the cells it covers, because it is the more specific territory
   And the border between them is drawn with the vassal hand, with nothing else declared
 ```
 
@@ -809,7 +809,7 @@ Scenario: follow a neighbour's border between two of its anchors
   When I click it
   Then the outline follows that run over the Empire's own anchors — none is copied
   And the status bar reads "followed 96 anchors of a shared border"
-  And moving any of those anchors afterwards moves both polities' borders
+  And moving any of those anchors afterwards moves both territories' borders
 ```
 
 > **Built 2026-10-11, on the dev's request** — *"le snapping pour les frontières communes"*. An existing
@@ -875,8 +875,8 @@ Scenario: a hole must be given to someone, or declared empty on purpose
   Given "Kingdom of Poland" is the drawing target
   When I close a ring drawn inside its territory
   Then I am asked, once, who holds that ground
-  And I am offered: an existing polity · a new polity · nobody
-  When I pick an existing polity
+  And I am offered: an existing territory · a new territory · nobody
+  When I pick an existing territory
   Then the hole and the enclave are created together, as one undo step
   When I pick "a new territory"
   Then the form opens, and the same thing happens on validation
@@ -891,9 +891,9 @@ Scenario: a hole must be given to someone, or declared empty on purpose
 > does not forbid a fact either.
 >
 > **Why this moment and no other.** Closing the ring is the only point where everything is known: exactly
-> one polity surrounds the ground, so there is no ambiguity about the neighbour, and the author still knows
+> one territory surrounds the ground, so there is no ambiguity about the neighbour, and the author still knows
 > why they drew it. Three days later in a check report, that reason is gone. This is
-> [H-26](s99-holes.md) — the enclosed hole offered to its surrounding polity — moved to the moment it is
+> [H-26](s99-holes.md) — the enclosed hole offered to its surrounding territory — moved to the moment it is
 > born.
 >
 > **And the common case needs no hole at all**: an enclave held by a _vassal_ simply paints over its
@@ -1002,7 +1002,7 @@ Scenario: a neighbour shares the river border by repeating its clicks
 Scenario: a neighbour shares a river border by clicking the rivers only
   # walked 2026-10-12, after the rivers were mended — no file read, no anchor aimed at
   Given France's eastern limit runs along the Saône and the Rhône
-  And a new polity is aimed at, the view close enough for the tools
+  And a new territory is aimed at, the view close enough for the tools
   When I hover then click the Saône upstream, then near Lyon
   And the Rhône below Lyon, then near Avignon
   Then the Pen follows each river — 16 then 32 vertices
@@ -1104,14 +1104,14 @@ Scenario: the visible border between two anchors does not snap (H-38, open)
 ### An outline may stay open (the dev, 2026-11-05 — `open-outlines.md`)
 
 > *"An outline must be allowed not to be closed. One must be able to stop it, resume it."* — *"Closed or not, an
-> outline is saved when you change polity."* — then, the same evening: *"as soon as you leave the outline, for whatever
-> reason, it is saved, and you can resume it"*: another polity, another tool, ‹escape›. Built 2026-11-05 evening in the
+> outline is saved when you change territory."* — then, the same evening: *"as soon as you leave the outline, for whatever
+> reason, it is saved, and you can resume it"*: another territory, another tool, ‹escape›. Built 2026-11-05 evening in the
 > worktree; **not walked yet**.
 
 ```gherkin
 Scenario: leaving the outline keeps it, open
   Given the Pen in France, three points placed, the outline not closed
-  When I select another polity, or take another tool, or press ‹escape›
+  When I select another territory, or take another tool, or press ‹escape›
   Then France's outline is kept, open — stroked without the line between its two ends, filled as if closed by it
   And the bar reads "Tracé de Reaume de France gardé, ouvert : reprenez-le à la plume par une de ses extrémités"
   And one ‹ctrl+Z› takes it back

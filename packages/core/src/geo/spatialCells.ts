@@ -1,7 +1,7 @@
 /**
  * Buckets over a box of `[longitude, latitude]`, to find what lies within a distance of a point without reading
  * everything — the weld at paste reads thousands of points against tens of thousands (`editor/pasteWeld.ts`;
- * measured 2026-11-05: one polity of the backup took 4.8 s to paste without them, 66 ms with).
+ * measured 2026-11-05: one territory of the backup took 4.8 s to paste without them, 66 ms with).
  *
  * **Each cell is at least `km` on a side at every latitude of the box**: its height is `km` in degrees of latitude,
  * its width `km` in degrees of longitude at the box's latitude farthest from the equator, where a degree is

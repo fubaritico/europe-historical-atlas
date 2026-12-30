@@ -6,23 +6,23 @@ import { AlignButton } from './AlignButton'
 import { CheckGroup } from './CheckGroup'
 import { CheckRow } from './CheckRow'
 
-import type { TiedPolity } from '@europe-historical-atlas/core/data/cmsAlignment'
+import type { TiedTerritory } from '@europe-historical-atlas/core/data/cmsAlignment'
 
 /**
- * « To confirm »: the polities tied by their Wikidata item only — each aligned on the author's click, the two names side
+ * « To confirm »: the territories tied by their Wikidata item only — each aligned on the author's click, the two names side
  * by side, Cliopatria's items being sometimes wrong (the dev, 2026-11-27).
  * @param props - the rows and the actions
- * @param props.rows - the polities
- * @param props.onAlign - aligns one polity
- * @param props.onOpen - opens a polity's form
- * @returns the group — its tab is made only when a polity is in it
+ * @param props.rows - the territories
+ * @param props.onAlign - aligns one territory
+ * @param props.onOpen - opens a territory's form
+ * @returns the group — its tab is made only when a territory is in it
  */
 export function ToConfirmGroup({
   rows,
   onAlign,
   onOpen,
 }: {
-  rows: readonly TiedPolity[]
+  rows: readonly TiedTerritory[]
   onAlign: (id: string) => void
   onOpen: (id: string) => void
 }) {

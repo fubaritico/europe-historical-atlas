@@ -12,7 +12,7 @@ import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /**
  * The sentence the error dialogue shows when the geometry refused an overlap (CARTO-364) — the dev, 2026-11-06:
- * *« toujours le point de vue utilisateur »*: the polities by their names, what the author sees, what to do.
+ * *« toujours le point de vue utilisateur »*: the territories by their names, what the author sees, what to do.
  *
  * A refusal is said once: the cache says a refused shape, pair or cut only when it fails on shapes it had not failed
  * on, so the next gesture elsewhere does not say it again; touching the outline computes it again, and says it again
@@ -28,9 +28,10 @@ export function refusalText(
   t: Translate<CanvasMessageKey>
 ): string | null {
   if (answer.refused.length === 0) return null
-  // A refused id is one of the document's polities (the cache reads them from it): the id stands only for a polity
+  // A refused id is one of the document's territories (the cache reads them from it): the id stands only for a territory
   // removed between the computation and this sentence, which a single repaint does not leave room for.
-  const name = (id: string): string => document.polities.find((each) => each.id === id)?.name ?? id
+  const name = (id: string): string =>
+    document.territories.find((each) => each.id === id)?.name ?? id
   const pairs = answer.refused.map(({ a, b }) =>
     b === null ? name(a) : t('overlapPair', { a: name(a), b: name(b) })
   )

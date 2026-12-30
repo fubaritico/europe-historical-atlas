@@ -13,10 +13,10 @@ import {
   weldAnchor,
 } from '@europe-historical-atlas/core/editor/anchorWeld'
 import {
-  addPolity,
+  addTerritory,
   moveAnchors,
-  removePolity,
-  updatePolity,
+  removeTerritory,
+  updateTerritory,
 } from '@europe-historical-atlas/core/editor/documentEdits'
 import { eraseEdge } from '@europe-historical-atlas/core/editor/eraseEdge'
 import { createHistory } from '@europe-historical-atlas/core/editor/history'
@@ -36,7 +36,7 @@ import type { PasteActions } from './pasteActions'
 import type { ScriptedActions } from './scriptedActions'
 import type { BorderPatch, Segment } from '@europe-historical-atlas/core/data/borderOverrides'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type { AnchorRemoval } from '@europe-historical-atlas/core/editor/anchorEdits'
 import type { WeldDone, WeldRefusal } from '@europe-historical-atlas/core/editor/anchorWeld'
 import type {
@@ -62,7 +62,7 @@ import type { StateCreator } from 'zustand'
  *
  * **Why this is a slice and not the store.** The split is by **who owns a piece of state**, which is the
  * dev's Redux reflex ("one slice per zone", 2026-10-05) corrected on one fact: the document is read by the
- * canvas *and* by `{Polities}`, `{Details}` and `{Overrides}`, so no panel owns it. The slices that do line
+ * canvas *and* by `{Territories}`, `{Details}` and `{Overrides}`, so no panel owns it. The slices that do line
  * up with a panel are the ones where that panel is the sole owner — the active tool, the visible layers, a
  * panel's own expanded rows. Those arrive when their state does; writing them empty now would be a structure
  * for nothing.
@@ -117,7 +117,7 @@ export interface EditionState {
  * **No action takes a state.** The slice *is* the working document, so `commit` reads it rather than being
  * handed it — which is also what makes it impossible for a caller to record a document the slice is not on.
  *
- * Every action that changes the document **mutates and records together** — {@link EditionActions.createPolity},
+ * Every action that changes the document **mutates and records together** — {@link EditionActions.createTerritory},
  * {@link EditionActions.drawOutline}, {@link EditionActions.moveAnchors} — so no caller can do the first half
  * and forget the commit.
  */
@@ -131,7 +131,7 @@ export interface EditionActions
    * **Territory-less is the normal starting state of this map, not a transient one** — at 1100 OHM gives
    * the Kingdom of France its name, its rank and its Wikidata id and **no geometry at all**, and `s07`'s
    * bulk import creates dozens of such entries at once. `s02` settles the consequence: changing tool
-   * without having drawn keeps the polity.
+   * without having drawn keeps the territory.
    *
    * **It mutates and records together**, rather than leaving the caller to do both. The two-call shape —
    * mutate the document, then `commit` — is available and is the one a caller forgets half of, and the
@@ -142,52 +142,56 @@ export interface EditionActions
    * {@link EditionState.rows} and so can only miss through a programming fault, a taken id is something
    * the **author** typed: the form has to be able to point at the id field and say so. Nothing is recorded
    * when it returns `false` — the document is untouched and the line has not moved.
-   * @param polity - the identity to add, its id already chosen (see `core/editor/polityId`)
+   * @param territory - the identity to add, its id already chosen (see `core/editor/territoryId`)
    * @param step - how `{History}` and `[↶ Undo]` will name the gesture
-   * @param inFrontOf - the polity to create it just in front of — the one selected (CARTO-242) — or `null`
+   * @param inFrontOf - the territory to create it just in front of — the one selected (CARTO-242) — or `null`
    *   for the front of the stacking order
    * @returns `false` when the id is already taken, and nothing happened
    */
-  createPolity: (polity: YearPolity, step: HistoryStep, inFrontOf?: string | null) => boolean
+  createTerritory: (
+    territory: YearTerritory,
+    step: HistoryStep,
+    inFrontOf?: string | null
+  ) => boolean
   /**
-   * Change a polity's properties, as one undoable step — `s07`'s *"reopen a polity's form and change
+   * Change a territory's properties, as one undoable step — `s07`'s *"reopen a territory's form and change
    * it"*. Its id stays; a suzerain closing a loop of homage is refused by the document.
-   * @param polity - the new properties, under the id of the polity to change
+   * @param territory - the new properties, under the id of the territory to change
    * @param step - how the gesture is named — *"edit Reaume de France"*
-   * @returns `false` when no polity has that id or the suzerain would loop — and nothing happened
+   * @returns `false` when no territory has that id or the suzerain would loop — and nothing happened
    */
-  editPolity: (polity: YearPolity, step: HistoryStep) => boolean
+  editTerritory: (territory: YearTerritory, step: HistoryStep) => boolean
   /**
-   * Change several polities' properties, as one undoable step — [Check this year]'s « Tout aligner » (CARTO-568).
+   * Change several territories' properties, as one undoable step — [Check this year]'s « Tout aligner » (CARTO-568).
    * All or nothing: every id is checked before any is changed, so a refusal leaves the document as it was.
-   * @param polities - the new properties, each under the id of the polity to change
+   * @param territories - the new properties, each under the id of the territory to change
    * @param step - how the gesture is named
-   * @returns `false` when a polity is unknown or one change is refused — and nothing happened
+   * @returns `false` when a territory is unknown or one change is refused — and nothing happened
    */
-  editPolities: (polities: readonly YearPolity[], step: HistoryStep) => boolean
+  editTerritories: (territories: readonly YearTerritory[], step: HistoryStep) => boolean
   /**
-   * Delete a polity, as one undoable step — the trash of `{Polities}`'s action bar (`s07`, *Removing*).
+   * Delete a territory, as one undoable step — the trash of `{Territories}`'s action bar (`s07`, *Removing*).
    *
-   * **Its outline goes, never a point** (`removePolity`): the anchors it shared with a neighbour stay, or
+   * **Its outline goes, never a point** (`removeTerritory`): the anchors it shared with a neighbour stay, or
    * that neighbour's border would move with no one having touched it — `s00`'s first real constraint. Its
    * vassals become sovereign; the ground is left unclaimed. ‹ctrl+z› gives everything back, sharing
    * included, because the step is a snapshot of the document and a snapshot keeps indices, not copies.
-   * @param polityId - who to delete
+   * @param territoryId - who to delete
    * @param step - how the gesture is named — *"delete Duchy of Normandy"*
-   * @returns what went, or `null` when no polity has that id — and nothing happened
+   * @returns what went, or `null` when no territory has that id — and nothing happened
    */
-  deletePolity: (polityId: string, step: HistoryStep) => RemovalReport | null
+  deleteTerritory: (territoryId: string, step: HistoryStep) => RemovalReport | null
   /**
-   * Delete several polities, as **one** undoable step — the trash of `{Polities}` on a choice of several (CARTO-769,
-   * `s26`). **All or nothing**: every id is checked before any is removed, so one polity no longer in the year
-   * refuses the whole deletion and the document stays as it was. Each goes as `deletePolity` takes one — its outline,
+   * Delete several territories, as **one** undoable step — the trash of `{Territories}` on a choice of several (CARTO-769,
+   * `s26`). **All or nothing**: every id is checked before any is removed, so one territory no longer in the year
+   * refuses the whole deletion and the document stays as it was. Each goes as `deleteTerritory` takes one — its outline,
    * never a shared point; its vassals left become sovereign; one deleted with its suzerain simply goes.
-   * @param polityIds - who to delete
-   * @param step - how the gesture is named — *"delete 3 polities"*
+   * @param territoryIds - who to delete
+   * @param step - how the gesture is named — *"delete 3 territories"*
    * @returns what went with each, in the order given, or `null` when one id is unknown or the list is empty — and
    *   nothing happened
    */
-  deletePolities: (polityIds: readonly string[], step: HistoryStep) => RemovalReport[] | null
+  deleteTerritories: (territoryIds: readonly string[], step: HistoryStep) => RemovalReport[] | null
   /**
    * Dress some segments of the borders with a hand — or give them back to the rule with `null` — as one
    * undoable step (`s13`: *give a line a pattern*). The unit is the segment, so half a border may be
@@ -199,8 +203,8 @@ export interface EditionActions
    */
   dressSegments: (segments: readonly Segment[], patch: BorderPatch, step: HistoryStep) => boolean
   /**
-   * Dress the whole limit between two polities — or clear its hand — as one undoable step.
-   * @param between - the two polities
+   * Dress the whole limit between two territories — or clear its hand — as one undoable step.
+   * @param between - the two territories
    * @param patch - the pattern, the ink or the weight to set — `null` gives that one back to the rule
    * @param step - how the gesture is named
    * @returns `false` when the two are one — and nothing happened
@@ -225,7 +229,7 @@ export interface EditionActions
   /**
    * Insert an anchor on a stretch, as one undoable step — the idle Pen's click on a stretch (`s03`).
    *
-   * Every ring running over the stretch gains it, so two polities sharing that border keep sharing it.
+   * Every ring running over the stretch gains it, so two territories sharing that border keep sharing it.
    * The point is reported by eye.
    * @param a - one end of the stretch
    * @param b - the other end
@@ -240,8 +244,8 @@ export interface EditionActions
    * other keeps its points and is named (`removeAnchors`).
    * @param indices - the anchors to remove
    * @param step - how the gesture is named
-   * @param owner - the polity whose rings may go whole — the target
-   * @returns the polities that held any of them, how many rings went whole and who kept the points, or
+   * @param owner - the territory whose rings may go whole — the target
+   * @returns the territories that held any of them, how many rings went whole and who kept the points, or
    *   `null` when nothing was removed — and nothing was recorded
    */
   deleteAnchors: (
@@ -252,7 +256,7 @@ export interface EditionActions
   /**
    * Erase the edge between two anchors from every outline drawing it, as one undoable step — ‹delete› on an edge the
    * white arrow selected (CARTO-397). A closed outline opens there, an open one is cut in two; no anchor goes, and an
-   * edge two polities share leaves both (the dev, 2026-11-08: *"c'est spécialement pour les lacs"*).
+   * edge two territories share leaves both (the dev, 2026-11-08: *"c'est spécialement pour les lacs"*).
    * @param a - one anchor of the edge
    * @param b - the other
    * @param step - how the gesture is named
@@ -265,7 +269,7 @@ export interface EditionActions
    * @param from - the anchor dragged
    * @param into - the anchor it is dropped on
    * @param step - how the gesture is named
-   * @returns the polities now holding `into`, a refusal, or `null` — and then nothing was recorded
+   * @returns the territories now holding `into`, a refusal, or `null` — and then nothing was recorded
    */
   weldAnchor: (from: number, into: number, step: HistoryStep) => WeldDone | WeldRefusal | null
   /**
@@ -276,7 +280,7 @@ export interface EditionActions
    * @param b - the other end
    * @param point - where on the stretch, as `[longitude, latitude]`
    * @param step - how the gesture is named
-   * @returns the polities whose rings gained the anchor, a refusal, or `null` — and then nothing was
+   * @returns the territories whose rings gained the anchor, a refusal, or `null` — and then nothing was
    *   recorded
    */
   threadAnchor: (
@@ -287,9 +291,9 @@ export interface EditionActions
     step: HistoryStep
   ) => WeldDone | WeldRefusal | null
   /**
-   * Replace a stretch of a polity's ring by a new run, as one undoable step — ⟨retrace⟩'s last click
+   * Replace a stretch of a territory's ring by a new run, as one undoable step — ⟨retrace⟩'s last click
    * (`H-46`). Every ring running over the stretch takes the run, so a neighbour on it follows.
-   * @param polityId - whose ring is retraced
+   * @param territoryId - whose ring is retraced
    * @param from - the anchor the retrace starts on
    * @param to - the anchor it ends on
    * @param replaced - the anchors strictly between them that go, from `from`
@@ -298,7 +302,7 @@ export interface EditionActions
    * @returns what it did, or why it was refused — and then nothing happened
    */
   retraceStretch: (
-    polityId: string,
+    territoryId: string,
     from: number,
     to: number,
     replaced: readonly number[],
@@ -306,25 +310,25 @@ export interface EditionActions
     step: HistoryStep
   ) => RetraceDone | RetraceRefusal
   /**
-   * Move a polity among its siblings, its vassals with it, as one undoable step — `s16`'s four
-   * commands, from the menu of a row of `{Polities}`.
-   * @param polityId - which polity
+   * Move a territory among its siblings, its vassals with it, as one undoable step — `s16`'s four
+   * commands, from the menu of a row of `{Territories}`.
+   * @param territoryId - which territory
    * @param move - the command
    * @param step - how the gesture is named — *"bring to front — Duchy of Normandy"*
-   * @returns `false` when the polity is unknown or the move would change nothing — and nothing happened
+   * @returns `false` when the territory is unknown or the move would change nothing — and nothing happened
    */
-  restackPolity: (polityId: string, move: StackingMove, step: HistoryStep) => boolean
+  restackTerritory: (territoryId: string, move: StackingMove, step: HistoryStep) => boolean
   /**
-   * Put a polity just in front of, or behind, a sibling, its vassals with it, as one undoable step — a row dragged and
-   * dropped in `{Polities}` (CARTO-457).
-   * @param polityId - the polity dragged
+   * Put a territory just in front of, or behind, a sibling, its vassals with it, as one undoable step — a row dragged and
+   * dropped in `{Territories}` (CARTO-457).
+   * @param territoryId - the territory dragged
    * @param besideId - the sibling it is dropped on
    * @param side - in front of it, or behind it
    * @param step - how the gesture is named
    * @returns `false` when the two are not siblings or nothing would change — and nothing happened
    */
-  restackPolityBeside: (
-    polityId: string,
+  restackTerritoryBeside: (
+    territoryId: string,
     besideId: string,
     side: StackingSide,
     step: HistoryStep
@@ -447,12 +451,12 @@ function required(restored: Edition | null, what: string): Edition {
  */
 function stackingActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
-): Pick<EditionSlice, 'restackPolity' | 'restackPolityBeside'> {
+): Pick<EditionSlice, 'restackTerritory' | 'restackTerritoryBeside'> {
   return {
-    restackPolity: (polityId, move, step) =>
-      record((document) => restack(document, polityId, move), step),
-    restackPolityBeside: (polityId, besideId, side, step) =>
-      record((document) => restackBeside(document, polityId, besideId, side), step),
+    restackTerritory: (territoryId, move, step) =>
+      record((document) => restack(document, territoryId, move), step),
+    restackTerritoryBeside: (territoryId, besideId, side, step) =>
+      record((document) => restackBeside(document, territoryId, besideId, side), step),
   }
 }
 
@@ -499,55 +503,56 @@ function overrideActions(
 }
 
 /**
- * The edits of a polity's identity — create one, change one, delete one — each one recorded step.
+ * The edits of a territory's identity — create one, change one, delete one — each one recorded step.
  *
- * `addPolity` and `updatePolity` copy what they keep, so the caller's object cannot be mutated from here
+ * `addTerritory` and `updateTerritory` copy what they keep, so the caller's object cannot be mutated from here
  * later.
  * @param record - the runner every recorded action goes through
- * @returns `createPolity`, `editPolity`, `editPolities`, `deletePolity` and `deletePolities`
+ * @returns `createTerritory`, `editTerritory`, `editTerritories`, `deleteTerritory` and `deleteTerritories`
  */
-function polityActions(
+function territoryActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
 ): Pick<
   EditionActions,
-  'createPolity' | 'editPolity' | 'editPolities' | 'deletePolity' | 'deletePolities'
+  'createTerritory' | 'editTerritory' | 'editTerritories' | 'deleteTerritory' | 'deleteTerritories'
 > {
   return {
-    createPolity: (polity, step, inFrontOf = null): boolean =>
-      record((document) => addPolity(document, polity, inFrontOf), step),
-    editPolity: (polity, step): boolean =>
-      record((document) => updatePolity(document, polity), step),
-    editPolities: (polities, step): boolean =>
+    createTerritory: (territory, step, inFrontOf = null): boolean =>
+      record((document) => addTerritory(document, territory, inFrontOf), step),
+    editTerritory: (territory, step): boolean =>
+      record((document) => updateTerritory(document, territory), step),
+    editTerritories: (territories, step): boolean =>
       record((document) => {
-        // Checked whole first: `updatePolity` changes the document as it goes, and a refusal halfway would leave it
+        // Checked whole first: `updateTerritory` changes the document as it goes, and a refusal halfway would leave it
         // half changed outside any step. A homage the batch itself would loop is the one refusal left after the check
-        const known = new Set(document.polities.map((polity) => polity.id))
-        if (polities.length === 0 || !polities.every((polity) => known.has(polity.id))) return false
-        const before = document.polities.slice()
-        if (polities.every((polity) => updatePolity(document, polity))) return true
-        document.polities.splice(0, document.polities.length, ...before)
+        const known = new Set(document.territories.map((territory) => territory.id))
+        if (territories.length === 0 || !territories.every((territory) => known.has(territory.id)))
+          return false
+        const before = document.territories.slice()
+        if (territories.every((territory) => updateTerritory(document, territory))) return true
+        document.territories.splice(0, document.territories.length, ...before)
         return false
       }, step),
-    deletePolity: (polityId, step): RemovalReport | null => {
+    deleteTerritory: (territoryId, step): RemovalReport | null => {
       let report: RemovalReport | null = null
       record((document) => {
-        report = removePolity(document, polityId)
+        report = removeTerritory(document, territoryId)
         return report !== null
       }, step)
       return report
     },
-    deletePolities: (polityIds, step): RemovalReport[] | null => {
+    deleteTerritories: (territoryIds, step): RemovalReport[] | null => {
       let reports: RemovalReport[] | null = null
       record((document) => {
-        // Checked whole first: `removePolity` changes the document as it goes, and a refusal halfway would leave it
+        // Checked whole first: `removeTerritory` changes the document as it goes, and a refusal halfway would leave it
         // half emptied outside any step.
-        const known = new Set(document.polities.map((polity) => polity.id))
-        const ids = [...new Set(polityIds)]
+        const known = new Set(document.territories.map((territory) => territory.id))
+        const ids = [...new Set(territoryIds)]
         if (ids.length === 0 || !ids.every((id) => known.has(id))) return false
-        const went = ids.map((id) => removePolity(document, id))
+        const went = ids.map((id) => removeTerritory(document, id))
         if (went.some((report) => report === null)) {
           throw new Error(
-            `[Cartographer] a polity checked present could not be removed: ${ids.join(', ')}`
+            `[Cartographer] a territory checked present could not be removed: ${ids.join(', ')}`
           )
         }
         reports = went.filter((report) => report !== null)
@@ -583,11 +588,18 @@ function anchorActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
 ): Pick<EditionActions, 'insertAnchor' | 'deleteAnchors' | 'retraceStretch' | 'eraseEdge'> {
   return {
-    retraceStretch: (polityId, from, to, replaced, points, step): RetraceDone | RetraceRefusal => {
+    retraceStretch: (
+      territoryId,
+      from,
+      to,
+      replaced,
+      points,
+      step
+    ): RetraceDone | RetraceRefusal => {
       // Overwritten at once: `record` runs the edit synchronously, and the answer comes back out of it.
       let answer: RetraceDone | RetraceRefusal = { kind: 'no-ring' }
       record((document) => {
-        answer = retraceStretch(document, polityId, from, to, replaced, points)
+        answer = retraceStretch(document, territoryId, from, to, replaced, points)
         return !isRetraceRefusal(answer)
       }, step)
       return answer
@@ -695,8 +707,8 @@ export function editionActions(
       line.commit(step, current())
       publish(current())
     },
-    // `addPolity` copies what it keeps, so the caller's object cannot be mutated from here later.
-    ...polityActions(record),
+    // `addTerritory` copies what it keeps, so the caller's object cannot be mutated from here later.
+    ...territoryActions(record),
     ...pasteActions(record, backToTheLine(line, publish)),
     ...overrideActions(record),
     ...outlineActions(record),

@@ -164,7 +164,7 @@ def state_of(qid) -> str:
     """The state a QID belongs to, for comparing two chains.
 
     Args:
-        qid (str | None): a polity's QID.
+        qid (str | None): a territory's QID.
 
     Returns:
         str: the group's name, the QID itself outside every group, '' for None.
@@ -194,7 +194,7 @@ def state_colour(state: str) -> str:
 
 
 def read_steps(chain) -> list:
-    """The names of a chain read in the works, holder first, the sovereign polity last.
+    """The names of a chain read in the works, holder first, the sovereign territory last.
 
     Args:
         chain (list[dict] | None): links with 'lord', 'holdsOf'.
@@ -233,14 +233,14 @@ def states(rec: dict) -> tuple:
     """The three sovereigns of a city, as states.
 
     Args:
-        rec (dict): a saisie record (topPolityQid, cmsChain, planQid, planState).
+        rec (dict): a saisie record (topTerritoryQid, cmsChain, planQid, planState).
 
     Returns:
         tuple[str, str, str]: (read in the books, held by the base, drawn on the map), '' where there is none.
     """
     cms = rec.get("cmsChain") or []
     base = state_of(cms[-1].get("qid")) if cms else state_of(rec.get("baseHolderQid"))
-    return (state_of(rec.get("topPolityQid")), base,
+    return (state_of(rec.get("topTerritoryQid")), base,
             state_of(rec.get("planQid")) or (rec.get("planState") or ""))
 
 
@@ -277,7 +277,7 @@ def chain_table(rec: dict) -> str:
     must fit in a table to be compared").
 
     Args:
-        rec (dict): a saisie record (chain, holder, existed, cmsChain, topPolityQid, planQid, planState).
+        rec (dict): a saisie record (chain, holder, existed, cmsChain, topTerritoryQid, planQid, planState).
 
     Returns:
         str: HTML.
@@ -335,21 +335,21 @@ def load_drawn_map(pointer: pathlib.Path):
     """The drawn map of the zone, as shapes to draw — read from the Cartographer's files the pointer names.
 
     Args:
-        pointer (pathlib.Path): resultats/carte-dessinee.json, {"polities": <polities.json>, "registry": <registry.json>};
+        pointer (pathlib.Path): resultats/carte-dessinee.json, {"territories": <territories.json>, "registry": <registry.json>};
             may be missing.
 
     Returns:
-        list[tuple[str, list[list[tuple[float, float]]]]] | None: (state, rings of (lon, lat)) a polity; None without a
+        list[tuple[str, list[list[tuple[float, float]]]]] | None: (state, rings of (lon, lat)) a territory; None without a
         pointer. A pointer naming a file that is missing raises: the report never silently drops the map it was given.
     """
     if not pointer.exists():
         return None
     where = json.loads(pointer.read_text(encoding="utf-8"))
-    doc = json.loads(pathlib.Path(where["polities"]).read_text(encoding="utf-8"))
+    doc = json.loads(pathlib.Path(where["territories"]).read_text(encoding="utf-8"))
     registry = json.loads(pathlib.Path(where["registry"]).read_text(encoding="utf-8"))
-    qid = {p.get("id"): p.get("wikidata") for p in registry.get("polities", [])}
+    qid = {p.get("id"): p.get("wikidata") for p in registry.get("territories", [])}
     anchors = doc.get("anchors") or []
-    return [(state_of(qid.get(c.get("polity"))), [[tuple(anchors[i]) for i in ring] for ring in c.get("rings", [])])
+    return [(state_of(qid.get(c.get("territory"))), [[tuple(anchors[i]) for i in ring] for ring in c.get("rings", [])])
             for c in doc.get("claims", [])]
 
 
@@ -565,7 +565,7 @@ def section_cadre(rows: list) -> str:
     if not rows:
         return ""
     cells = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (
-        esc(r.get("polity_name")), esc(r.get("regions_or_districts")), esc(r.get("source_maps"))) for r in rows)
+        esc(r.get("territory_name")), esc(r.get("regions_or_districts")), esc(r.get("source_maps"))) for r in rows)
     return ("<h2>Le cadre des cartes</h2><p class=\"sub\">Les États que les cartes de la cartothèque montrent pour cette zone ; "
             "chaque ville est confrontée à ce cadre.</p><table><tr><th>État</th><th>Régions</th><th>Cartes</th></tr>%s</table>" % cells)
 
@@ -632,15 +632,15 @@ def build_page(year: int, zone: str, records: list, cadre: list, audits: list, b
     symbol = map_symbol(shapes, frame) if shapes else ""
     NAMES.clear()
     for row in cadre or []:
-        if row.get("polity_qid") and row.get("polity_name"):
-            NAMES.setdefault(state_of(row["polity_qid"]), row["polity_name"])
+        if row.get("territory_qid") and row.get("territory_name"):
+            NAMES.setdefault(state_of(row["territory_qid"]), row["territory_name"])
     for rec in records:
         if rec.get("planQid") and rec.get("planState"):
             NAMES.setdefault(state_of(rec["planQid"]), rec["planState"])
         if rec.get("baseHolderQid") and rec.get("baseHolderName"):
             NAMES.setdefault(state_of(rec["baseHolderQid"]), rec["baseHolderName"])
-        if rec.get("topPolityQid") and rec.get("chain"):
-            NAMES.setdefault(state_of(rec["topPolityQid"]), (read_steps(rec["chain"]) or [""])[-1])
+        if rec.get("topTerritoryQid") and rec.get("chain"):
+            NAMES.setdefault(state_of(rec["topTerritoryQid"]), (read_steps(rec["chain"]) or [""])[-1])
     counts = {k: sum(1 for r in records if situation(r)[0] == k) for k, _ in KINDS}
     cards = "".join('<button type="button" class="card %s" data-kind="%s"><b>%d</b><span>%s</span></button>' % (k, k, counts[k], esc(label))
                     for k, label in KINDS)

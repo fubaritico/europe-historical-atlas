@@ -6,11 +6,11 @@ import { createYearDocument, saveYearDocument } from '../data/yearDocument'
 import { latitudeToVertical, longitudeToHorizontal, verticalToLatitude } from '../geo/mercator'
 import { pointInRing } from '../geo/pointInRing'
 
-import { addAnchor, addPolity, closeRing } from './documentEdits'
+import { addAnchor, addTerritory, closeRing } from './documentEdits'
 
 import type { LandMask } from '../data/landMask'
 import type { YearDocument } from '../data/yearDocument'
-import type { AuthoredYear, YearPolity } from '../data/yearFormat'
+import type { AuthoredYear, YearTerritory } from '../data/yearFormat'
 
 const bbox = { west: -5, south: -5, east: 35, north: 15 }
 const SHORE = 'Shore (CC0)'
@@ -19,7 +19,7 @@ const sources = [
   { id: 1, name: 'Shore', licence: 'CC0' },
 ]
 
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -43,7 +43,7 @@ function uniformMask(land: boolean, source = SHORE): LandMask {
 }
 
 /**
- * The polities on land and the sea all round (CORE-421): the land is what the year's outlines enclose, with a margin
+ * The territories on land and the sea all round (CORE-421): the land is what the year's outlines enclose, with a margin
  * thinner than the far-side offset, so a border is never cut by the coast and no unclaimed ground lies beyond it.
  * Cells of 0.025°, under the derivation's 0.05° look across a line.
  */
@@ -91,8 +91,8 @@ function sideBySide(suzerain: string | null = null): YearDocument {
     [20, 10],
     [20, 0],
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('hre', suzerain))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('hre', suzerain))
   closeRing(doc, 'france', [0, 1, 2, 3])
   closeRing(doc, 'hre', [1, 4, 5, 2])
   return doc
@@ -111,7 +111,7 @@ function alone(source = 0): YearDocument {
     ],
     source
   )
-  addPolity(doc, polity('france'))
+  addTerritory(doc, territory('france'))
   closeRing(doc, 'france', [0, 1, 2, 3])
   return doc
 }
@@ -153,7 +153,7 @@ describe('exactBordersOf', () => {
     // The dev, 2026-10-18: « on ne peut pas considérer une tribu comme un état » — the kingdom's frontier.
     it('draws the border between a tribe and a kingdom as the kingdom’s frontier, never a cased border', () => {
       const doc = sideBySide()
-      const hre = doc.polities.find((each) => each.id === 'hre')
+      const hre = doc.territories.find((each) => each.id === 'hre')
       if (hre) hre.rank = 'tribe'
 
       const { borders } = exactBordersOf(authored(doc), bbox, seaAround(doc))
@@ -164,9 +164,9 @@ describe('exactBordersOf', () => {
     })
 
     // So the atlas can lay a line beside a frontier on the unclaimed side (29/10).
-    it('runs a frontier with its polity on the left, north up, whichever side the polity is on', () => {
+    it('runs a frontier with its territory on the left, north up, whichever side the territory is on', () => {
       const doc = sideBySide()
-      const france = doc.polities.find((each) => each.id === 'france')
+      const france = doc.territories.find((each) => each.id === 'france')
       if (france) france.rank = 'tribe'
 
       const { borders } = exactBordersOf(authored(doc), bbox, seaAround(doc))
@@ -177,7 +177,7 @@ describe('exactBordersOf', () => {
 
     it('draws no border between two tribes side by side — only their fading colour', () => {
       const doc = sideBySide()
-      for (const polity of doc.polities) polity.rank = 'tribe'
+      for (const territory of doc.territories) territory.rank = 'tribe'
 
       const { borders } = exactBordersOf(authored(doc), bbox, seaAround(doc))
 
@@ -186,7 +186,7 @@ describe('exactBordersOf', () => {
 
     it('draws no line along a tribe’s edge against unclaimed ground', () => {
       const doc = sideBySide()
-      for (const polity of doc.polities) polity.rank = 'tribe'
+      for (const territory of doc.territories) territory.rank = 'tribe'
 
       const { borders } = exactBordersOf(authored(doc), bbox, uniformMask(true))
 
@@ -260,7 +260,7 @@ describe('exactBordersOf', () => {
       expect(patterns.get('0:0')).toBe('dashed')
     })
 
-    it('draws a polity against unclaimed land as a frontier, not a cased border', () => {
+    it('draws a territory against unclaimed land as a frontier, not a cased border', () => {
       const { borders, patterns } = exactBordersOf(authored(alone()), bbox, uniformMask(true))
 
       expect(borders.between).toEqual([])
@@ -280,7 +280,7 @@ describe('exactBordersOf', () => {
         [30, 10],
         [30, 0],
       ])
-      addPolity(doc, polity('hungary'))
+      addTerritory(doc, territory('hungary'))
       closeRing(doc, 'hungary', [4, 6, 7, 5])
 
       const { borders, patterns } = exactBordersOf(authored(doc), bbox, seaAround(doc))
@@ -310,10 +310,10 @@ describe('exactBordersOf', () => {
 
     it('files two vassals of different lords at split level 0', () => {
       const doc = sideBySide()
-      addPolity(doc, polity('aquitaine'))
-      addPolity(doc, polity('poland'))
-      const france = doc.polities.find((each) => each.id === 'france')
-      const hre = doc.polities.find((each) => each.id === 'hre')
+      addTerritory(doc, territory('aquitaine'))
+      addTerritory(doc, territory('poland'))
+      const france = doc.territories.find((each) => each.id === 'france')
+      const hre = doc.territories.find((each) => each.id === 'hre')
       if (france) france.suzerain = 'aquitaine'
       if (hre) hre.suzerain = 'poland'
 
@@ -326,13 +326,13 @@ describe('exactBordersOf', () => {
     // `borders.frontier`, drawn at every zoom.
     it('draws a tribe vassal of a kingdom against its lord and its fellow vassal from the level it is shown at', () => {
       const doc = sideBySide('france')
-      const hre = doc.polities.find((each) => each.id === 'hre')
+      const hre = doc.territories.find((each) => each.id === 'hre')
       if (hre) hre.rank = 'tribe'
       anchors(doc, [
         [30, 10],
         [30, 0],
       ])
-      addPolity(doc, polity('hungary', 'france'))
+      addTerritory(doc, territory('hungary', 'france'))
       closeRing(doc, 'hungary', [4, 6, 7, 5])
 
       const { borders, levels } = exactBordersOf(authored(doc), bbox, seaAround(doc))
@@ -346,8 +346,8 @@ describe('exactBordersOf', () => {
 
     it('draws a vassal tribe against a foreign kingdom as a border of states from afar, a frontier once it is shown', () => {
       const doc = sideBySide('aquitaine')
-      addPolity(doc, polity('aquitaine'))
-      const hre = doc.polities.find((each) => each.id === 'hre')
+      addTerritory(doc, territory('aquitaine'))
+      const hre = doc.territories.find((each) => each.id === 'hre')
       if (hre) hre.rank = 'tribe'
 
       const { borders, levels, patterns } = exactBordersOf(authored(doc), bbox, seaAround(doc))
@@ -361,8 +361,8 @@ describe('exactBordersOf', () => {
 
     it('draws a vassal tribe against a free one as its suzerain’s frontier from afar, and no line once it is shown', () => {
       const doc = sideBySide('aquitaine')
-      addPolity(doc, polity('aquitaine'))
-      for (const each of doc.polities) if (each.id !== 'aquitaine') each.rank = 'tribe'
+      addTerritory(doc, territory('aquitaine'))
+      for (const each of doc.territories) if (each.id !== 'aquitaine') each.rank = 'tribe'
 
       const { borders } = exactBordersOf(authored(doc), bbox, seaAround(doc))
 
@@ -416,8 +416,8 @@ describe('exactBordersOf', () => {
     // atlas, like that one, until it has a dot.
     it('draws a limit between two vassals of one lord in the vassal’s stroke', () => {
       const doc = sideBySide('lord')
-      addPolity(doc, polity('lord'))
-      doc.polities.forEach((each) => {
+      addTerritory(doc, territory('lord'))
+      doc.territories.forEach((each) => {
         if (each.id === 'france') each.suzerain = 'lord'
       })
 

@@ -28,7 +28,7 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   worktree comes back to `main` and is committed like code, then pushed. The `*.autosave.*` folders beside them stay
   the Cartographer's copies, ignored; the historian's copy of a map before drawing goes to the archive disk
   (`/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/<year>/`), never beside it. **Severity: à savoir.**
-- **Since 2026-11-28 `years/1200` is made from `years/1200-dessin`, never drawn in directly**: the detail (472 polities,
+- **Since 2026-11-28 `years/1200` is made from `years/1200-dessin`, never drawn in directly**: the detail (472 territories,
   318 868 ring points) lives in `1200-dessin` (ignored by git); the atlas's `1200` is its half-simplified, folded copy
   (153 809 points), written by `/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/1200/hre/_outils/atlas_from_detail.sh 1200`, which
   refuses to write while a shape fails. The atlas's `1200` is committed and published (drawn, since `12fdbe05`); `1200-dessin` stays ignored. A
@@ -38,7 +38,7 @@ Open issues of the data on disk: `years/`, the relief, the spikes that write the
   map, from Cliopatria, is kept as `years/1300-cliopatria-avant-2026-12-04` (ignored, never to publish). **GISCO settled by the dev, 2026-12-04, 11 h** (relayed by the coder): the maps
   with GISCO's communes go in the free access, the paid maps will be drawn without GISCO; nothing changes in LICENSE.
   Pushed (`871f6400`). **Severity: à savoir** — a paid map is never drawn on GISCO.
-- **Les cartes portent des numéros CMS qui n'existent plus** (25/12) : le champ `territory` des registres de 1100 à 1500 nomme des territoires effacés de la base ; seule 1400 est juste, en entier (26/12) ; restent 1100, 1200, 1300 et 1500. La base numérote à la suite, donc aucun ancien numéro ne resservira tant que le plus grand (2593 et plus) reste en base. **Remède** : relier chaque pays quand il
+- **Les cartes portent des numéros CMS qui n'existent plus** (25/12) : le champ `cmsId` des registres de 1100 à 1500 nomme des territoires effacés de la base ; seule 1400 est juste, en entier (26/12) ; restent 1100, 1200, 1300 et 1500. La base numérote à la suite, donc aucun ancien numéro ne resservira tant que le plus grand (2593 et plus) reste en base. **Remède** : relier chaque pays quand il
   est refait (`files/plans/cartographer/map-rules.md`). **Sévérité : gênant.**
 - **L'Écosse porte l'identifiant Wikidata d'Alba** (Q1991742) dans les registres de 1100, 1200, 1300 et 1500 ; corrigé en Q230791 dans 1400 le 26/12. Une couleur suivie d'un siècle à
   l'autre par Wikidata la manque. **Remède** : corriger quand ces cartes sont refaites. **Sévérité : à savoir.**

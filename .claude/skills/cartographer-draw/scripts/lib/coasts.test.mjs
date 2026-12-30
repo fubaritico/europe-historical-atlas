@@ -8,7 +8,7 @@ describe('placeLobeRefusals', () => {
 
   it('places a refusal on its island, at its first coast point', () => {
     assert.deepEqual(placeLobeRefusals([{ island: 7, why: 'no lobe' }], islands), [
-      { polity: 'island #7', at: [12.1, 55.4], why: 'no lobe' },
+      { territory: 'island #7', at: [12.1, 55.4], why: 'no lobe' },
     ])
   })
 

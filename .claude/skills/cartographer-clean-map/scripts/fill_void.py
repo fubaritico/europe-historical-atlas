@@ -1,5 +1,5 @@
 """Fill the voids of a year's map from a plan, touching nothing drawn (the dev, 2026-12-07: « combler les vides de la carte
-1400 … faire attention à ne pas casser la carte dessinée »). Each entry of the plan gives a polity (declared in the registry
+1400 … faire attention à ne pas casser la carte dessinée »). Each entry of the plan gives a territory (declared in the registry
 when new) and the ground read for it: today's regions (`units`, `ISO3:name` of ne-admin1.geojson, or a geoBoundaries
 file:name), and/or the land within `km` of its places. Only FREE land is given — Natural Earth's land minus every fill of
 the map, minus what an earlier entry of the plan took — so no outline of the map moves. Run partition.py after.
@@ -18,7 +18,7 @@ from shapely.geometry import shape, Point, box
 from shapely.ops import unary_union
 mp, plan = sys.argv[1].rstrip('/'), json.load(open(sys.argv[2]))
 U = f'{ARCHIVE}/outils/geodata/naturalearth/ne-admin1-units.geojson'
-d = json.load(open(mp + '/polities.json')); R = json.load(open(mp + '/registry.json')); reg = {p['id']: p for p in R['polities']}
+d = json.load(open(mp + '/territories.json')); R = json.load(open(mp + '/registry.json')); reg = {p['id']: p for p in R['territories']}
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
 taken = unary_union([g.buffer(0) for g in compose.fills(d, reg).values()]).buffer(0)
 cache = {}
@@ -42,7 +42,7 @@ free = land.difference(taken).buffer(0)
 src = next((s['id'] for s in d['sources'] if s['name'].startswith('computed by script')), None)
 if src is None:
     src = max(s['id'] for s in d['sources']) + 1; d['sources'].append({'id': src, 'name': "computed by script from the year's city sheets (Voronoi cells, smoothing, corridors, slivers)", 'licence': 'fact'})
-cl = {c['polity']: c for c in d['claims']}
+cl = {c['territory']: c for c in d['claims']}
 A = d['anchors']
 for e in plan['entries']:
     pid = e['id']
@@ -57,14 +57,15 @@ for e in plan['entries']:
     give = give.buffer(-0.01).buffer(0.01).intersection(free).buffer(0)   # no hair
     if km2(give) < 30:
         print(f'{pid}: no free land — not declared'); continue
+    if 'territory' in e: raise SystemExit(f'{pid}: the plan gives the CMS number under « territory »; it is « cmsId » since 2026-12-30')
     if pid not in reg:
         p = {k: e.get(k) for k in ('id', 'name', 'rank')}; p.update(status='country', suzerain=e.get('suzerain'), existsFrom=None, existsTo=None,
-              colour=e.get('colour', '#9a8f7a'), wikidata=e.get('wikidata'), territory=e.get('territory'))
-        if p['territory'] is None: del p['territory']
+              colour=e.get('colour', '#9a8f7a'), wikidata=e.get('wikidata'), cmsId=e.get('cmsId'))
+        if p['cmsId'] is None: del p['cmsId']
         # wikidata stays, null when unknown: the registry's schema requires the key (2026-12-09, cities:alerts refused four maps)
-        R['polities'].append(p); reg[pid] = p; print(f'declared {pid} ({e["rank"]}) under {e.get("suzerain")}')
+        R['territories'].append(p); reg[pid] = p; print(f'declared {pid} ({e["rank"]}) under {e.get("suzerain")}')
     free = free.difference(give).buffer(0)
-    if pid not in cl: cl[pid] = {'polity': pid, 'rings': []}; d['claims'].append(cl[pid])
+    if pid not in cl: cl[pid] = {'territory': pid, 'rings': []}; d['claims'].append(cl[pid])
     n = 0
     for poly in getattr(give, 'geoms', [give]):
         if poly.geom_type != 'Polygon' or km2(poly) < 30: continue
@@ -77,4 +78,4 @@ for e in plan['entries']:
     print(f'{pid}: {km2(give):.0f} km² of free land, {n} rings')
 print(f'free land left in the plan\'s area: {km2(free):.0f} km²')
 if '--write' in sys.argv:
-    json.dump(d, open(mp + '/polities.json', 'w')); json.dump(R, open(mp + '/registry.json', 'w'), ensure_ascii=False, indent=2); print('written', mp)
+    json.dump(d, open(mp + '/territories.json', 'w')); json.dump(R, open(mp + '/registry.json', 'w'), ensure_ascii=False, indent=2); print('written', mp)

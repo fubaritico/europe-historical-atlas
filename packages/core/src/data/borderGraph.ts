@@ -27,9 +27,9 @@ export interface BorderEdge {
   /** The higher anchor index. */
   high: number
   /**
-   * The polities whose rings run over this edge, each once, in the order the document lists them.
+   * The territories whose rings run over this edge, each once, in the order the document lists them.
    *
-   * One owner is a limit against something that is not a claim — the sea, unclaimed ground, or a polity
+   * One owner is a limit against something that is not a claim — the sea, unclaimed ground, or a territory
    * whose ring merely *encloses* it without sharing a point. Two is the peer case, named with no further
    * question. Three or more is a vassal whose own limit coincides with its lord's.
    */
@@ -56,7 +56,7 @@ function edgeKey(a: number, b: number): string {
 
 /**
  * The key an owner set is grouped by, so two edges of the same border chain together.
- * @param owners - the ids of the polities holding an edge, in any order
+ * @param owners - the ids of the territories holding an edge, in any order
  * @returns the ids sorted and joined with `|`, the same whatever their order
  */
 function ownersKey(owners: readonly string[]): string {
@@ -64,7 +64,7 @@ function ownersKey(owners: readonly string[]): string {
 }
 
 /**
- * Every edge of every claim, with the polities holding it.
+ * Every edge of every claim, with the territories holding it.
  *
  * A ring's closure is implied, so the last vertex joins back to the first and that edge counts like any
  * other — a boundary that stopped one segment short of closing would leave a gap nobody drew. **An open outline
@@ -72,7 +72,7 @@ function ownersKey(owners: readonly string[]): string {
  *
  * **Declared gaps and dressed runs are not owners.** A `deliberateGaps` ring is unclaimed ground by
  * definition, and a run override is dress rather than a claim; counting either as an owner would invent a
- * border with a polity that does not exist.
+ * border with a territory that does not exist.
  * @param doc - the document to read
  * @returns the edges, keyed so callers can look one up
  */
@@ -89,8 +89,8 @@ export function collectBorderEdges(doc: YearDocument): Map<string, BorderEdge> {
         const key = edgeKey(a, b)
         const found = edges.get(key)
         if (found === undefined)
-          edges.set(key, { low: Math.min(a, b), high: Math.max(a, b), owners: [claim.polity] })
-        else if (!found.owners.includes(claim.polity)) found.owners.push(claim.polity)
+          edges.set(key, { low: Math.min(a, b), high: Math.max(a, b), owners: [claim.territory] })
+        else if (!found.owners.includes(claim.territory)) found.owners.push(claim.territory)
       }
     }
   }

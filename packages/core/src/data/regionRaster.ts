@@ -5,7 +5,7 @@ import type { Region } from './regionSource'
 import type { RgbColor } from '../utils/color'
 
 /**
- * Which polity occupies each cell of a grid.
+ * Which territory occupies each cell of a grid.
  */
 export interface RegionRaster {
   /** Grid width in cells. */
@@ -15,7 +15,7 @@ export interface RegionRaster {
   /** The raw per-cell indices, row-major, `-1` where unclaimed. */
   cells: Int16Array
   /**
-   * The index into the region list at a normalized coordinate, or `-1` where no polity claims it.
+   * The index into the region list at a normalized coordinate, or `-1` where no territory claims it.
    * @param u - horizontal coordinate `[0, 1]` (0 = west edge)
    * @param v - vertical coordinate `[0, 1]` (0 = north edge)
    * @returns the region index, or `-1`
@@ -49,13 +49,13 @@ export function createRegionRaster(width: number, height: number, cells: Int16Ar
 }
 
 /**
- * Bucket a polity's edges by the grid rows they span.
+ * Bucket a territory's edges by the grid rows they span.
  *
  * Bucketed rather than tested row by row against every edge: a century holds thousands of vertices and a
  * raster holds thousands of rows, so the naive pairing is the difference between a millisecond and a
  * second. Each bucket holds flat `[au, av, bu, bv]` quadruples — a flat array rather than objects,
- * because this is allocated once per polity per year.
- * @param region - the polity
+ * because this is allocated once per territory per year.
+ * @param region - the territory
  * @param height - grid height in cells
  * @returns the edges that cross each row
  */
@@ -101,12 +101,12 @@ export function rowCrossings(bucket: readonly number[], v: number, out: number[]
 }
 
 /**
- * Claim the cells between each pair of crossings for one polity — the even-odd fill itself.
+ * Claim the cells between each pair of crossings for one territory — the even-odd fill itself.
  * @param cells - the index grid
  * @param width - grid width in cells
  * @param row - the row being filled
  * @param crossings - that row's crossings, sorted
- * @param index - the polity claiming them
+ * @param index - the territory claiming them
  * @returns nothing; `cells` is written in place
  */
 export function fillRowSpans(
@@ -124,20 +124,20 @@ export function fillRowSpans(
 }
 
 /**
- * Rasterise dated polities into a per-cell index grid by even-odd scanline fill.
+ * Rasterise dated territories into a per-cell index grid by even-odd scanline fill.
  *
  * Rasterised in the browser rather than shipped per year: the geometry is small (a few thousand
  * vertices), whereas an index grid is one byte per cell per year, which would make switching centuries
  * an asset download instead of a millisecond of work.
  *
- * **Who keeps a cell two polities cover** is the caller's: by default the later one, which keeps enclaves drawn on top
- * of the power surrounding them; the names ask for the earlier one — on ground two polities contest, the polity that
+ * **Who keeps a cell two territories cover** is the caller's: by default the later one, which keeps enclaves drawn on top
+ * of the power surrounding them; the names ask for the earlier one — on ground two territories contest, the territory that
  * was there keeps its name (the dev, 2026-11-09, ATLAS-399: _"the name does not change"_). Vassals are carved out of
  * their suzerain, so they share no cell with it either way (measured 2026-11-09: none of 1100's 23, nor 1200's 20).
- * @param regions - the polities, in normalized grid coordinates
+ * @param regions - the territories, in normalized grid coordinates
  * @param width - grid width in cells
  * @param height - grid height in cells
- * @param overlap - which of two polities covering a cell keeps it: `'later'` (the default) or `'earlier'`
+ * @param overlap - which of two territories covering a cell keeps it: `'later'` (the default) or `'earlier'`
  * @returns the index grid
  */
 export function rasteriseRegions(
@@ -149,7 +149,7 @@ export function rasteriseRegions(
   const cells = new Int16Array(width * height).fill(-1)
   if (width >= 2 && height >= 2) {
     const crossings: number[] = []
-    // The last written keeps a cell, so the earlier polities are written last when they are to keep it.
+    // The last written keeps a cell, so the earlier territories are written last when they are to keep it.
     const order = regions.map((_, index) => index)
     if (overlap === 'earlier') order.reverse()
     for (const index of order) {
@@ -166,13 +166,13 @@ export function rasteriseRegions(
 }
 
 /**
- * Pick a stable colour for a polity from its name.
+ * Pick a stable colour for a territory from its name.
  *
  * Keyed on the name rather than the index so a power keeps its colour from one century to the next —
- * indices shuffle as polities appear and vanish, and a France that changes hue between 1500 and 1600
+ * indices shuffle as territories appear and vanish, and a France that changes hue between 1500 and 1600
  * reads as a different country. Saturation and lightness stay in a narrow band so the tint sits on
  * parchment without fighting it.
- * @param name - the polity's name, or `null`
+ * @param name - the territory's name, or `null`
  * @returns the tint
  */
 export function regionColor(name: string | null): RgbColor {
@@ -194,7 +194,7 @@ const NEIGHBOUR_STEPS = [
 ] as const
 
 /**
- * Every cell already claimed by a polity — the wave front the growth starts from.
+ * Every cell already claimed by a territory — the wave front the growth starts from.
  * @param cells - the index grid
  * @returns the claimed cell indices
  */
@@ -238,7 +238,7 @@ export function claimNeighbours(
 }
 
 /**
- * Grow the claimed areas into any land cell no polity reached, each taking its nearest claim.
+ * Grow the claimed areas into any land cell no territory reached, each taking its nearest claim.
  *
  * The political geometry and the coastline come from different sources at very different levels of
  * generalisation: the historical polygons are schematic, so where one falls short of the real shoreline
@@ -249,7 +249,7 @@ export function claimNeighbours(
  * Growing the claims settles it the way historical atlases do: the coastline is the modern one, and only
  * the internal divisions come from the historical source, which is exactly where its approximation is
  * legitimate. A breadth-first expansion from every claimed cell at once makes each unclaimed cell take
- * its nearest neighbour's polity.
+ * its nearest neighbour's territory.
  * @param raster - the rasterised claims
  * @param isLand - whether a normalized coordinate is land
  * @param maxCells - how far a claim may grow, in cells; keeps an island from adopting a distant power
@@ -276,10 +276,10 @@ export function expandRegionsOverLand(
 }
 
 /**
- * Record that two polities touch, in both directions.
+ * Record that two territories touch, in both directions.
  * @param neighbours - the adjacency sets, by region index
- * @param here - one polity
- * @param other - the cell beside it, which may be unclaimed or the same polity
+ * @param here - one territory
+ * @param other - the cell beside it, which may be unclaimed or the same territory
  * @returns nothing; `neighbours` is written in place
  */
 function linkNeighbours(neighbours: Set<number>[], here: number, other: number): void {
@@ -289,13 +289,13 @@ function linkNeighbours(neighbours: Set<number>[], here: number, other: number):
 }
 
 /**
- * Which polities touch which, read off the raster rather than the geometry.
+ * Which territories touch which, read off the raster rather than the geometry.
  *
  * The raster is the truth here: polygons that merely look neighbourly may not touch, and once the claims
  * have grown over the coast two powers can become neighbours that were never drawn adjacent.
  * @param raster - the rasterised claims
- * @param regionCount - how many polities there are
- * @returns the adjacency set of each polity, by index
+ * @param regionCount - how many territories there are
+ * @returns the adjacency set of each territory, by index
  */
 export function buildAdjacency(raster: RegionRaster, regionCount: number): Set<number>[] {
   const { width, height, cells } = raster
@@ -314,14 +314,14 @@ export function buildAdjacency(raster: RegionRaster, regionCount: number): Set<n
 }
 
 /**
- * Give each polity a palette slot no neighbour of its own is using.
+ * Give each territory a palette slot no neighbour of its own is using.
  *
  * Most-connected first, which is the greedy order that needs fewest colours: a power hemmed in by six
  * others constrains the choice far more than an island does, so it picks while the palette is still open.
  * @param neighbours - who touches whom
- * @param skip - polities that already have an editorial colour and take no slot
+ * @param skip - territories that already have an editorial colour and take no slot
  * @param paletteSize - how many slots there are
- * @returns the slot each polity takes, or `-1` for a skipped one
+ * @returns the slot each territory takes, or `-1` for a skipped one
  */
 export function chooseColorSlots(
   neighbours: readonly ReadonlySet<number>[],
@@ -347,7 +347,7 @@ export function chooseColorSlots(
 }
 
 /**
- * Assign each polity a colour from a palette so that no two that share a border get the same one.
+ * Assign each territory a colour from a palette so that no two that share a border get the same one.
  *
  * A hash of the name spreads colours evenly over the wheel but has no idea what touches what, so two
  * neighbours regularly land on near-identical tints and the border between them stops reading. A map is
@@ -355,14 +355,14 @@ export function chooseColorSlots(
  * observation — so adjacency is what the assignment has to respect, not variety for its own sake.
  *
  * Adjacency is read off the raster rather than the geometry: polygons that merely look neighbourly may
- * not touch, and after the claims have grown over the coast the raster is the truth anyway. Polities are
+ * not touch, and after the claims have grown over the coast the raster is the truth anyway. Territories are
  * coloured most-connected first, which is the greedy order that needs fewest colours.
- * Polities with a pinned colour take it and are skipped: an editorial choice outranks the automatic
+ * Territories with a pinned colour take it and are skipped: an editorial choice outranks the automatic
  * one, and since the pinned colours sit outside the palette they cannot collide with it either.
  * @param raster - the rasterised claims
- * @param regions - the polities, in index order
+ * @param regions - the territories, in index order
  * @param palette - the colours to choose from, in preference order
- * @param pinnedFor - an editorial colour for a polity, or `null` to let the palette decide
+ * @param pinnedFor - an editorial colour for a territory, or `null` to let the palette decide
  * @returns one colour per region index
  */
 export function assignRegionColors(

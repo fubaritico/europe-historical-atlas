@@ -1,4 +1,4 @@
-import { SYNC_POLITY_MESSAGES } from '../i18n/syncPolity'
+import { SYNC_TERRITORY_MESSAGES } from '../i18n/syncTerritory'
 
 import { useTranslation } from './useTranslation'
 
@@ -13,7 +13,7 @@ import type { OfflineChannel } from '../utils/cmsChannel'
  */
 export function useSyncFailure(channel: OfflineChannel) {
   // Context
-  const t = useTranslation(SYNC_POLITY_MESSAGES)
+  const t = useTranslation(SYNC_TERRITORY_MESSAGES)
 
   // Handlers
   const said = (failure: SyncFailure): void => {

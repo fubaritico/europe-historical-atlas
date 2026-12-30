@@ -464,7 +464,7 @@ describe('imageModeTakes', () => {
       expect(warn).toHaveBeenCalledOnce()
     })
 
-    it('takes the double-click, which would open the form of a polity out of sight', () => {
+    it('takes the double-click, which would open the form of a territory out of sight', () => {
       const { store, it } = setup()
       store.getState().setImageMode(true)
 

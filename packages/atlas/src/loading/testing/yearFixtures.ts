@@ -1,5 +1,5 @@
 /**
- * The loading's test fixtures: a small frame, a year of one polity covering it, and the same frame as the
+ * The loading's test fixtures: a small frame, a year of one territory covering it, and the same frame as the
  * Cartographer authored it.
  */
 
@@ -22,7 +22,7 @@ export const META: HeightmapMeta = {
   encoding: 'int16-le-metres',
 }
 
-/** One polity covering the whole frame. */
+/** One territory covering the whole frame. */
 export const YEAR: RegionSet = {
   year: 1500,
   regions: [
@@ -55,7 +55,7 @@ export const AUTHORED_YEAR: RegionSet = {
  */
 function tribeYear(): RegionSet {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre === undefined) throw new Error('fixture: no Empire in the shared-border document')
   hre.rank = 'tribe'
   const files = { year: 1100, ...saveYearDocument(doc) }
@@ -74,7 +74,7 @@ export const TRIBE_YEAR: RegionSet = tribeYear()
  */
 function vassalYear(): RegionSet {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre === undefined) throw new Error('fixture: no Empire in the shared-border document')
   hre.suzerain = 'fr-couronne'
   const files = { year: 1100, ...saveYearDocument(doc) }

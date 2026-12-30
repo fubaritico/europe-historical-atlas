@@ -30,7 +30,7 @@ const FRENCH_NAMES: readonly Rename[] = [
   { id: 171, was: 'abbaye de St Bavon', now: 'abbaye Saint-Bavon de Gand' },
   {
     id: 174,
-    was: 'Republic of Ragusa (the later polity of the city)',
+    was: 'Republic of Ragusa (the later territory of the city)',
     now: "république de Raguse (l'État ultérieur de la ville)",
   },
   { id: 177, was: 'Bursfelde Abbey', now: 'abbaye de Bursfelde' },

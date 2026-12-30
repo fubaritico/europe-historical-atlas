@@ -14,8 +14,8 @@ import {
 } from '@europe-historical-atlas/core/data/yearManifest'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
 } from '@europe-historical-atlas/core/data/yearSource'
 import { BAKED_NAMES_VERSION } from '@europe-historical-atlas/core/pipeline/bakedNames'
 import { placeYearNames } from '@europe-historical-atlas/core/pipeline/yearNames'
@@ -38,8 +38,8 @@ import type { GlyphMetric } from '@europe-historical-atlas/core/pipeline/yearNam
 export interface YearFilesJson {
   /** `registry.json`. */
   readonly registry: unknown
-  /** `polities.json`. */
-  readonly polities: unknown
+  /** `territories.json`. */
+  readonly territories: unknown
   /** `borders.json`. */
   readonly borders: unknown
 }
@@ -94,14 +94,14 @@ export function bakeYearNames(inputs: BakeInputs): BakedNames {
   const read = authoredYearRegions(
     {
       registry: parseYearRegistry(files.registry, `${folder}/registry.json`),
-      polities: parseYearPolities(files.polities, `${folder}/polities.json`),
+      territories: parseYearTerritories(files.territories, `${folder}/territories.json`),
       borders: parseYearBorders(files.borders, `${folder}/borders.json`),
     },
     folder,
     manifest.bbox
   )
   const regions = { ...read, authored: namedYear(read.authored, inputs.territories, inputs.locale) }
-  const names = writtenNames(regions.authored.year.registry.polities, params)
+  const names = writtenNames(regions.authored.year.registry.territories, params)
   const glyphs = inputs.measure(charactersToMeasure(names))
   return {
     version: BAKED_NAMES_VERSION,

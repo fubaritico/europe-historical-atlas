@@ -116,7 +116,7 @@ describe('mapFolders', () => {
 
   describe('managed errors', () => {
     it('refuses a file baked outside its year’s folder', () => {
-      expect(() => placedIn('maps/1100-k3f', 1100, 'years/1200/polities.json')).toThrow(
+      expect(() => placedIn('maps/1100-k3f', 1100, 'years/1200/territories.json')).toThrow(
         /not a file of 1100/
       )
     })
@@ -134,7 +134,7 @@ describe('mapFolders', () => {
     it('after the build, places each year’s files and keeps in the store only the maps and names published', () => {
       const out = folderOfItsOwn()
       mkdirSync(join(out, 'years', '1100'), { recursive: true })
-      writeFileSync(join(out, 'years', '1100', 'polities.json'), '{}')
+      writeFileSync(join(out, 'years', '1100', 'territories.json'), '{}')
       const store = memoryStore()
       const files = [{ path: 'years/1100/x', bytes: new Uint8Array() }]
       for (const key of ['1100-k3f', '1100-nq7a', '1100-old']) store.write(key, files)
@@ -154,17 +154,17 @@ describe('mapFolders', () => {
           (set) => set !== null
         )
       ).toEqual([true, true, false])
-      expect(existsSync(join(out, 'maps/1100-k3f/polities.json'))).toBe(true)
+      expect(existsSync(join(out, 'maps/1100-k3f/territories.json'))).toBe(true)
     })
 
     it('moves a year’s own files into its map’s folder, its reference images left out', () => {
       const out = folderOfItsOwn()
       const year = join(out, 'years', '1100')
       mkdirSync(join(year, 'images'), { recursive: true })
-      for (const file of ['polities.json', 'images.json', 'images/a.png'])
+      for (const file of ['territories.json', 'images.json', 'images/a.png'])
         writeFileSync(join(year, file), '{}')
       moveYearFiles(out, '1100', 'maps/1100-k3f')
-      expect(existsSync(join(out, 'maps/1100-k3f/polities.json'))).toBe(true)
+      expect(existsSync(join(out, 'maps/1100-k3f/territories.json'))).toBe(true)
       expect(existsSync(join(out, 'maps/1100-k3f/images.json'))).toBe(false)
       expect(existsSync(join(year, 'images/a.png'))).toBe(true)
     })

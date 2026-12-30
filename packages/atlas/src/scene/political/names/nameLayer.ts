@@ -73,12 +73,12 @@ export interface NameLayerOptions {
   /** How the map's blurs are drawn (ATLAS-304). */
   readonly blurMethod: BlurMethod
   /**
-   * The polities whose names are written inverted — white ink on an edge of the ink's colour: the tribes, an
+   * The territories whose names are written inverted — white ink on an edge of the ink's colour: the tribes, an
    * experiment of the dev's, 2026-10-29 (*« pour les tribus, leur nom, tu vas inverser le noir et le blanc »*).
    */
   readonly inverted: ReadonlySet<string>
   /**
-   * The polities whose names are written faint — the ink alone, no white edge, at {@link NameLayerOptions.faintOpacity}:
+   * The territories whose names are written faint — the ink alone, no white edge, at {@link NameLayerOptions.faintOpacity}:
    * the distant countries (CARTO-447).
    */
   readonly faint: ReadonlySet<string>
@@ -214,7 +214,7 @@ function levelMeshes(
       haloCells: options.haloCells,
     })
   const geometry = geometryOf(
-    names.filter(({ polity }) => !options.inverted.has(polity) && !options.faint.has(polity))
+    names.filter(({ territory: id }) => !options.inverted.has(id) && !options.faint.has(id))
   )
   const edgeOpacity = { value: 0 }
   const inkOpacity = { value: 0 }
@@ -225,7 +225,7 @@ function levelMeshes(
     blending: MultiplyBlending,
   })
   const faint = faintMeshes(names, options, geometryOf, textures.letters)
-  const invertedNames = names.filter(({ polity }) => options.inverted.has(polity))
+  const invertedNames = names.filter(({ territory }) => options.inverted.has(territory))
   if (invertedNames.length === 0)
     return { geometry, edge, edgeOpacity, ink, inkOpacity, inverted: null, faint }
   // The ink white in the ordinary blend — multiplied, white would change nothing — on an edge of the ink's colour.
@@ -254,7 +254,7 @@ function levelMeshes(
  * A level's faint names — a distant country's (CARTO-447): the ink alone, multiplied as an ordinary name's, no white
  * edge, at an opacity of its own; hidden until a detail is set.
  * @param placed - the level's names, the faint ones among them
- * @param options - the faint polities and the ink
+ * @param options - the faint territories and the ink
  * @param geometryOf - the tiles of a set of names, as the level makes its own
  * @param letters - the letters' texture
  * @returns the meshes, or `null` for a level with none
@@ -265,7 +265,7 @@ function faintMeshes(
   geometryOf: (names: NameLayerOptions['names']['levels'][number]['placed']) => BufferGeometry,
   letters: CanvasTexture
 ): LevelMeshes['faint'] {
-  const names = placed.filter(({ polity }) => options.faint.has(polity))
+  const names = placed.filter(({ territory }) => options.faint.has(territory))
   if (names.length === 0) return null
   const geometry = geometryOf(names)
   const inkOpacity = { value: 0 }

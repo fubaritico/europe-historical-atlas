@@ -6,20 +6,20 @@ import { sendMapSync } from './sendMapSync'
 
 import type { CartographerStore } from '../../../../state/store'
 import type { MapDifference } from '@europe-historical-atlas/core/data/mapSync'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 /** The map's side alone: the CMS is not asked. */
 const CMS = { sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() } }
 
 /**
- * A polity whose beginning the CMS knows.
+ * A territory whose beginning the CMS knows.
  * @param id - its id
  * @returns the difference
  */
 const difference = (id: string): MapDifference => ({
-  polity: id,
+  territory: id,
   name: id,
-  territory: 1,
+  cmsId: 1,
   rows: [
     {
       field: 'existsFrom',
@@ -31,17 +31,19 @@ const difference = (id: string): MapDifference => ({
 })
 
 /**
- * A store's state whose document refuses some polities.
+ * A store's state whose document refuses some territories.
  * @param refused - their ids
  * @returns the state
  */
 function state(refused: readonly string[]) {
-  const polities = ['a', 'b'].map((id) => ({ id, name: id, territory: 1 }) as unknown as YearPolity)
-  const editPolities = vi.fn<CartographerStore['editPolities']>(
+  const territories = ['a', 'b'].map(
+    (id) => ({ id, name: id, cmsId: 1 }) as unknown as YearTerritory
+  )
+  const editTerritories = vi.fn<CartographerStore['editTerritories']>(
     (each) => !each.some(({ id }) => refused.includes(id))
   )
-  const document = { year: 1500, polities } as unknown as ReturnType<typeof openYearDocument>
-  return { document, territories: [{ id: 1, name: 'x', wikidata: null }], editPolities }
+  const document = { year: 1500, territories } as unknown as ReturnType<typeof openYearDocument>
+  return { document, cmsTerritories: [{ id: 1, name: 'x', wikidata: null }], editTerritories }
 }
 
 afterEach(() => {
@@ -65,7 +67,7 @@ describe('sendMapSync', () => {
     }
     const outcome = await sendMapSync(CMS, () => held, order)
     expect(outcome).toEqual({ refusals: [], stopped: null, written: new Set(['a', 'b']) })
-    expect(held.editPolities).toHaveBeenCalledTimes(1)
+    expect(held.editTerritories).toHaveBeenCalledTimes(1)
     expect(CMS.sync.write).not.toHaveBeenCalled()
   })
 
@@ -79,7 +81,7 @@ describe('sendMapSync', () => {
       label: 's',
       onProgress: vi.fn(),
     })
-    expect(outcome.refusals.map(({ polity, reason }) => [polity, reason])).toEqual([
+    expect(outcome.refusals.map(({ territory, reason }) => [territory, reason])).toEqual([
       ['gone', null],
       ['b', null],
     ])

@@ -48,7 +48,7 @@
   year T — the painting), *border* (**derived, never authored**). Consequence: **there is no border
   editor**. This is also the structural fix for the interrupted-borders issue — fills and borders stop
   being two sources of truth for the same object.
-- **Two authoring apps**: **Studio** (Payload — polity registry *and* events; a registry is relational
+- **Two authoring apps**: **Studio** (Payload — territory registry *and* events; a registry is relational
   text, so no custom CRUD app to build) and **Cartographer** (2D canvas — territory painting, the one
   thing a CMS cannot do). Payload is an **authoring-time** tool: the published atlas stays a static build
   with no server and no DB, fed by exported JSON behind a `ContentSource` port.
@@ -59,11 +59,11 @@
 - **Monorepo: the trigger has arrived.** Three apps sharing projection + data logic is the seam
   `rules/troubleshooting.md` was waiting for → pnpm workspaces + Turbo, `packages/core` (pure TS, no
   three.js). Do it when the second app actually exists, not before.
-- **Temporal model = dated snapshots** for now; interval-based polities **recorded and deferred** at the
-  dev's request (memory `polity-temporal-model`) — he has an idea from 2026-09-14 to revisit.
+- **Temporal model = dated snapshots** for now; interval-based territories **recorded and deferred** at the
+  dev's request (memory `territory-temporal-model`) — he has an idea from 2026-09-14 to revisit.
 - **Accepted limits of a grid**: no overlapping claims (condominium / contested zones — vassalage is
   expressed through the identity hierarchy instead); border annotations attach to a *derived* segment
-  keyed by the pair of polities it separates; resolution is bounded (~3.8 km at 2× the DEM).
+  keyed by the pair of territories it separates; resolution is bounded (~3.8 km at 2× the DEM).
 
 ## Pending (before / during Milestone 1)
 

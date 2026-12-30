@@ -24,7 +24,7 @@
 | 3b | a state the plate only tints (France) | `classer_teintes.py … --green-margin 8 [--with-peach] --close 14` | ring + area | proof picture; its edge is ragged: **control, not drawing** |
 | 3c | a state drawn from a real map | `france_propre.py <spec>` | the state's land from Natural Earth, minus the neighbours' outlines, minus the enclaves, sea shared by `mordre_mer.py` | picture; no overlap with the neighbour by construction |
 | 4 | small zones in true km (a band, a disc) | `zones_km.py <spec> <dir>` | one ring per zone | a zone in two pieces is refused |
-| 5 | put the states in one plan | `assembler_plan.py <spec>` | `polities.json` + `registry.json` in the Cartographer's format | **stops if an added state overlaps another** |
+| 5 | put the states in one plan | `assembler_plan.py <spec>` | `territories.json` + `registry.json` in the Cartographer's format | **stops if an added state overlaps another** |
 | 6 | draw it | `rendre_plan.py <plan dir> <png> --crop=… --px 2600 --line 1` | the plan over the atlas's relief | the dev looks |
 | 7 | set every place of the CMS against it | `projeter.py <spec>` (for now Iberia only) | `confrontation.*`, `cadre-lieux.tsv` (both with `lieu_id`) | agree / disagree counts |
 

@@ -59,5 +59,5 @@ describe('bakeYearImageTiles', () => {
 
   // L2: N/A — one way to paint; the tiers are core's (imageTiles.test.ts).
   // L4: N/A — a file that does not read throws as Node throws it.
-  // L5: N/A — a year with no polity paints no tile, core's case.
+  // L5: N/A — a year with no territory paints no tile, core's case.
 })

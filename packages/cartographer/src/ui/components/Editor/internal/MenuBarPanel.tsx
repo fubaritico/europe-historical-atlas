@@ -1,17 +1,17 @@
-import { isSeveral } from '../../../../state/polityChoice'
+import { isSeveral } from '../../../../state/territoryChoice'
 import { useLocale } from '../../../hooks/useLocale'
 import { useShortcut } from '../../../hooks/useShortcut'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
 import { pasteCommand } from '../../../utils/pasteCommand'
 import { MenuBar } from '../../MenuBar'
-import { usePolitiesMenuState } from '../hooks/usePolitiesMenuState'
+import { useTerritoriesMenuState } from '../hooks/useTerritoriesMenuState'
 import { EDITOR_MESSAGES } from '../i18n'
 import { editorMenus } from '../utils/editorMenus'
 import { greyed } from '../utils/greyed'
 import { imageMenuState } from '../utils/imageMenuState'
 import { menuGestures } from '../utils/menuGestures'
-import { polityGestures } from '../utils/polityGestures'
+import { territoryGestures } from '../utils/territoryGestures'
 
 import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { CartographerStoreHook } from '../../../../state/store'
@@ -26,7 +26,7 @@ export interface MenuBarPanelProps extends Omit<
   | 'onToggleImageMode'
   | 'onToggleImageLock'
   | 'onArrangeImage'
-  | 'polities'
+  | 'territories'
 > {
   /** The store the history's state, the selection and the choice of the autosave copies are read from. */
   store: CartographerStoreHook
@@ -36,7 +36,7 @@ export interface MenuBarPanelProps extends Omit<
   disabled?: boolean
   /** Whether a map is open — `false` on the start screen, where a new map and *Open…* alone act (CARTO-536). */
   mapOpen: boolean
-  /** Says what a stacking command did — on an image (CARTO-708), on a polity (CARTO-795) — in the status bar's result zone. */
+  /** Says what a stacking command did — on an image (CARTO-708), on a territory (CARTO-795) — in the status bar's result zone. */
   onResult: (message: string) => void
 }
 
@@ -49,7 +49,7 @@ export interface MenuBarPanelProps extends Omit<
  * @param props.history - the canvas's undo and redo
  * @param props.disabled - nobody signed in: the menus greyed whole
  * @param props.mapOpen - whether a map is open — Édition and Territoires greyed whole on the start screen
- * @param props.onResult - says what a stacking command did, on an image or a polity
+ * @param props.onResult - says what a stacking command did, on an image or a territory
  * @returns the menu bar
  */
 export function MenuBarPanel({
@@ -63,7 +63,7 @@ export function MenuBarPanel({
   // Store
   const undoLabel = store((state) => state.undoLabel)
   const redoLabel = store((state) => state.redoLabel)
-  // Two points or more, or a choice of several polities (CARTO-769, `s26`) — copied without a polity selected.
+  // Two points or more, or a choice of several territories (CARTO-769, `s26`) — copied without a territory selected.
   const copiesMany = store((state) => state.selectedAnchors.length >= 2 || isSeveral(state.choice))
   // What the clipboard holds, as the root mirrors it — the one route every menu reads it by (`clipboardSlice`).
   const held = store((state) => state.held)
@@ -73,11 +73,11 @@ export function MenuBarPanel({
   const imageMode = store((state) => state.imageMode)
   const images = store((state) => state.images)
   const selectedImageId = store((state) => state.selectedImageId)
-  // A string, compared by value: run again at every change of the store, so a renamed polity is seen at once.
+  // A string, compared by value: run again at every change of the store, so a renamed territory is seen at once.
   const selected = store(
-    (state) => state.document.polities.find((each) => each.id === state.target)?.name ?? null
+    (state) => state.document.territories.find((each) => each.id === state.target)?.name ?? null
   )
-  const polities = usePolitiesMenuState(store)
+  const territories = useTerritoriesMenuState(store)
 
   // Context
   const t = useTranslation(EDITOR_MESSAGES)
@@ -98,9 +98,9 @@ export function MenuBarPanel({
       keepAutosaveCopies: keepCopies,
       imageMode,
       image: imageMenuState(imageMode, images, selectedImageId),
-      polities,
+      territories,
     },
-    { ...gestures, ...own, polities: polityGestures(store, gestures, { onResult, locale }) },
+    { ...gestures, ...own, territories: territoryGestures(store, gestures, { onResult, locale }) },
     { action, shortcut }
   )
 

@@ -15,7 +15,7 @@ import type { OverlapAnswer, OverlapCache } from './overlapCache'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 // CARTO-364 — the dev, 2026-11-06: a refused overlap is said in the console *and* in an error dialogue, from the
-// author's side: the polities by their names, what to do.
+// author's side: the territories by their names, what to do.
 
 /**
  * A 1100 with France and the Empire in its registry, nothing drawn.
@@ -27,7 +27,7 @@ function franceAndEmpire(): YearDocument {
     ['france', 'Kingdom of France'],
     ['empire', 'Holy Roman Empire'],
   ] as const) {
-    document.polities.push({
+    document.territories.push({
       id,
       name,
       rank: 'kingdom',
@@ -63,7 +63,7 @@ const REFUSED: OverlapAnswer = { pieces: [], refused: [{ a: 'france', b: 'empire
 
 describe('overlapsOnCanvas', () => {
   describe('happy path', () => {
-    it('names the polities of a refused pair, and what to do', () => {
+    it('names the territories of a refused pair, and what to do', () => {
       const text = refusalText(REFUSED, franceAndEmpire(), canvasWords('en').t)
 
       expect(text).toContain('Kingdom of France and Holy Roman Empire')
@@ -80,7 +80,7 @@ describe('overlapsOnCanvas', () => {
     })
 
     it('hands the pieces to the painter, and says the refusals on the way', () => {
-      const piece = { polities: ['france', 'empire'], rings: [] }
+      const piece = { territories: ['france', 'empire'], rings: [] }
       const it_ = attachment({ pieces: [piece], refused: REFUSED.refused })
 
       expect(overlapsToPaint(it_)).toEqual([piece])
@@ -89,7 +89,7 @@ describe('overlapsOnCanvas', () => {
   })
 
   describe('variants', () => {
-    it('names a polity whose own shape was refused, alone', () => {
+    it('names a territory whose own shape was refused, alone', () => {
       const text = refusalText(
         { pieces: [], refused: [{ a: 'france', b: null }] },
         franceAndEmpire(),
@@ -139,7 +139,7 @@ describe('overlapsOnCanvas', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('falls back on the id of a polity gone from the registry', () => {
+    it('falls back on the id of a territory gone from the registry', () => {
       const answer: OverlapAnswer = { pieces: [], refused: [{ a: 'gone', b: null }] }
 
       expect(refusalText(answer, franceAndEmpire(), canvasWords('en').t)).toContain(

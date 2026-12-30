@@ -1,7 +1,7 @@
 /**
- * **The polities laid on the relief by pictures, not triangles** (`files/plans/atlas/image-tiles.md`, the dev,
+ * **The territories laid on the relief by pictures, not triangles** (`files/plans/atlas/image-tiles.md`, the dev,
  * 2026-12-14: _« faut aller jusqu'au bout de ce procédé »_). A year is a pyramid of tiers of tiles painted at the build
- * (`core/pipeline/imageTiles`): each pixel its polity and its distances to the edge of its colour block. The relief's
+ * (`core/pipeline/imageTiles`): each pixel its territory and its distances to the edge of its colour block. The relief's
  * own geometry is drawn a second time with this material (`imageTileShader`): nothing is cut, nothing is laid per
  * vertex — a tile placed is one layer uploaded in the store all the maps share (`tileCache`) and one byte of the year's
  * page.
@@ -42,11 +42,11 @@ import type { BlendMode } from '@europe-historical-atlas/core/pipeline/terrainOp
 import type { RgbColor } from '@europe-historical-atlas/core/utils/color'
 import type { BufferGeometry, Texture } from 'three'
 
-/** The polities' look, by the index the tiles carry less one. */
+/** The territories' look, by the index the tiles carry less one. */
 export interface ImageTileTints {
-  /** Each display level's tint of each polity, level 0 first; `null` for one not painted at that level. */
+  /** Each display level's tint of each territory, level 0 first; `null` for one not painted at that level. */
   readonly levels: readonly (readonly (RgbColor | null)[])[]
-  /** Each polity's depth of homage: `0` for a sovereign. */
+  /** Each territory's depth of homage: `0` for a sovereign. */
   readonly depths: readonly number[]
 }
 
@@ -58,7 +58,7 @@ export interface ImageTileLayerDeps {
   readonly meta: ImageTilesMeta
   /** The store every map's tiles share. */
   readonly store: TileStore
-  /** The polities' tints and depths of homage. */
+  /** The territories' tints and depths of homage. */
   readonly tints: ImageTileTints
   /** The terrain, the blend and the land mask, as the fills read them. */
   readonly tint: TintLook
@@ -132,7 +132,7 @@ export interface ImageTileLayer {
 }
 
 /**
- * The polities' tints as a texture: a row a level — the tint, alpha `255` painted, `0` not — then a row saying whether
+ * The territories' tints as a texture: a row a level — the tint, alpha `255` painted, `0` not — then a row saying whether
  * each is a sovereign.
  * @param look - the tints and the depths of homage
  * @returns the texture

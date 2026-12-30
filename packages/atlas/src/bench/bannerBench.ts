@@ -1,7 +1,7 @@
 /**
  * The territory banners' bench (ATLAS-611), on the atlas's dev server at `/banners.html`, never built: the six
  * degrees side by side under the icons' lights, large from the front, and small, about the size they will have on the
- * map — every finial, each on a polity of its rank (`scene/banner/meshes/finials`).
+ * map — every finial, each on a territory of its rank (`scene/banner/meshes/finials`).
  */
 
 import '@fontsource/cinzel/600.css'
@@ -40,7 +40,7 @@ const BENCH_PIXELS_PER_UNIT = 300
 
 /**
  * Every finial the map wears, by degree then rank (the dev, 2026-12-01: the size the degree's, the finial the rank's),
- * each on a polity of its rank — its name as a registry would write it.
+ * each on a territory of its rank — its name as a registry would write it.
  */
 const FINIAL_SAMPLES: readonly Omit<Sample, 'label'>[] = [
   { degree: 6, finial: 'closedCrown', name: 'Holy Roman Empire', colour: '#c06c59' },

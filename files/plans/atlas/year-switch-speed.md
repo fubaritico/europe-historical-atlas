@@ -35,7 +35,7 @@ browser**: the absolute numbers will differ in Chrome; the ranking is what this 
    authored year already (`mapPipeline.retraceBorders`). The grid path stays for the dev panel's _exact fills_ off.
 3. What is left on a change of year is ~0.5 s of main thread (read, lines, fills, borders), then the names.
 
-## Measured again, 2026-11-08 — the Cliopatria 1100, 44,150 anchors, 107 polities
+## Measured again, 2026-11-08 — the Cliopatria 1100, 44,150 anchors, 107 territories
 
 The dev's target, the same night: **under a second, and lower still**. Node, the real files, the relief at its 1280
 segments:
@@ -120,7 +120,7 @@ qui se passe ? »_; the mock-up `1b · Écran de chargement` — the step's name
 are guesses (`STARTUP_SPLIT`, 60 % the year, 35 % the names — gone in an instant since the names are baked), it stands
 still through the 2 s of cut and borders on the main thread, and the splash before it measures nothing. So:
 
-1. **every step counts its own units, known ahead** — bytes to download, polities to cut, border groups, bake rows — and
+1. **every step counts its own units, known ahead** — bytes to download, territories to cut, border groups, bake rows — and
    says _done / total_; a file's true size written by the build (the server's `Content-Length` is the compressed one);
 2. **each step weighed by its measured time**, not a guess; their sum is the percentage;
 3. **the heavy work off the main thread** (B), sending its counts — or the bar cannot repaint at all;

@@ -16,7 +16,7 @@ export interface TerritoryToAdd {
   name: string
   /** Its English name. */
   nameEn: string
-  /** The polity's rank, which is the territory's kind. */
+  /** Its rank on the map, which is the record's kind in the CMS. */
   kind: string
   /** Its Wikidata item, or `null` for a territory that has none: its number in the CMS is then all that names it. */
   wikidata: string | null
@@ -28,7 +28,7 @@ export interface TerritoryToAdd {
 
 /** How the creation ended. */
 export type TerritoryAdded =
-  /** The polity's territory: created now, or found by its Wikidata item. */
+  /** The territory's record: created now, or found by its Wikidata item. */
   | { kind: 'linked'; id: number; created: boolean }
   /** The CMS did not answer — not started. */
   | { kind: 'offline' }
@@ -37,10 +37,10 @@ export type TerritoryAdded =
   /** Refused — by the CMS in its words, or by the dev server. */
   | { kind: 'refused'; reason: string }
 
-/** The port the polity's dialogue adds a territory through. */
+/** The port the territory's dialogue adds a territory through. */
 export interface CmsTerritoryPort {
   /**
-   * Create a polity's territory in the CMS, or find the one its Wikidata item already has.
+   * Create a territory's record in the CMS, or find the one its Wikidata item already has.
    * @param territory - what to create
    * @returns how it ended; never throws for an answer of the server — only when the server itself is gone
    */

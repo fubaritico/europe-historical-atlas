@@ -37,8 +37,8 @@ describe('borderStyles', () => {
   })
 
   describe('managed errors', () => {
-    it('falls back to solid when a polity has no name', () => {
-      // An unnamed polity cannot be matched, and guessing would be worse than drawing a plain line.
+    it('falls back to solid when a territory has no name', () => {
+      // An unnamed territory cannot be matched, and guessing would be worse than drawing a plain line.
       expect(borderPatternFor(null, 'Crown of Aragon')).toBe('solid')
       expect(borderPatternFor('Crown of Castile', null)).toBe('solid')
     })
@@ -70,14 +70,14 @@ describe('borderStyles', () => {
       for (const rule of BORDER_STYLE_RULES) expect(rule.label.length).toBeGreaterThan(0)
     })
 
-    it('does not match a polity against itself', () => {
-      // A polity has no border with itself; if a rule ever claimed one it would be a table bug.
+    it('does not match a territory against itself', () => {
+      // A territory has no border with itself; if a rule ever claimed one it would be a table bug.
       expect(borderPatternFor('Crown of Castile', 'Crown of Castile')).toBe('solid')
     })
 
     it('stops firing once a union has been absorbed into one name', () => {
       // Measured on the real 1500 data: by then the dataset says `Poland-Lithuania`, a single name that
-      // satisfies *both* halves of the Poland/Lithuania rule. Two fragments of that one polity must not
+      // satisfies *both* halves of the Poland/Lithuania rule. Two fragments of that one territory must not
       // end up separated by a broken line.
       expect(borderPatternFor('Poland-Lithuania', 'Poland-Lithuania')).toBe('solid')
     })

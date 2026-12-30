@@ -66,7 +66,7 @@ function busyBecause(context: PipelineContext): string | null {
  * Lay a prepared year where the shown one was, set it aside, and put the shown one back — one block, no wait in it.
  * @param context - the pipeline's world
  * @param year - the year prepared
- * @param loaded - its polities
+ * @param loaded - its territories
  * @param cut - what the worker prepared for it
  * @throws what laying it throws — a defect — once the half-laid map is freed and the shown one put back (review
  *   ARCH-004); or when the shown map does not come back, a defect said as such
@@ -159,14 +159,14 @@ function cannotSetAside(context: PipelineContext, loaded: RegionSet): string | n
  * is touched: the worker cuts, the page waits.
  * @param context - the pipeline's world
  * @param year - the year
- * @returns its polities and the worker's cut — the one in flight when there is one
+ * @returns its territories and the worker's cut — the one in flight when there is one
  * @throws an {@link AheadReadFailure} when the year cannot be read, what the compute throws otherwise
  */
 export function computeAhead(context: PipelineContext, year: number): Promise<AheadYear> {
   const stamp = context.layers.yearStamp()
   return context.computed.start(year, stamp, (report) =>
     timedStep(context.clock, year, 'ahead', async () => {
-      // Every file of the map started beside its polities (`earlyFiles`).
+      // Every file of the map started beside its territories (`earlyFiles`).
       context.startYearFiles(year)
       const loaded = await context.assets.regions.load(year).catch((error: unknown) => {
         throw new AheadReadFailure(error)
@@ -222,7 +222,7 @@ async function computed(
  * so tried again later, never given up (review QUAL-001).
  * @param context - the pipeline's world
  * @param year - the year
- * @param ahead - its polities, its cut and the stamp it was computed under
+ * @param ahead - its territories, its cut and the stamp it was computed under
  * @param compute - the compute that gave it, as the register holds it — no longer held once the reader took it
  * @returns `ready` once laid, or `later`
  * @throws what laying it throws — a defect

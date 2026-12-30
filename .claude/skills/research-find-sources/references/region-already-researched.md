@@ -11,7 +11,7 @@
    influence « source requise », existence not attested, a homage or a link without source in the chain, a top outside the
    frame, an isolated place, two sheets for one place). It writes, under `<year>/correction/`: `resultats/bilan.md` (the
    measure, to say to the dev), `bilan.tsv`, `lots-ordre.tsv`, and the lots — **one power a lot** (the frame's expected
-   polity, else the top of the base's chain), near places together, thirteen at most, the most fragile first.
+   territory, else the top of the base's chain), near places together, thirteen at most, the most fragile first.
    `--territoires` (REPO-782): the lots of territories first, `t-<power>-<country>-NN` — the fiefs that hold the year's
    towns, the deepest first, measured on the base's « sous l'autorité de » elements;
    their climbs fill the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice, and the lots of towns that follow meet their territory at the first rung (the

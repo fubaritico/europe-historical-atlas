@@ -40,7 +40,7 @@ export interface NameDevParams {
    * quand même que ça puisse chevaucher un petit peu entre voisins »*).
    */
   neighbourBite: number
-  /** The smallest size a name is written at, in cells; a polity whose short name fits nowhere at it has none. */
+  /** The smallest size a name is written at, in cells; a territory whose short name fits nowhere at it has none. */
   minSize: number
   /**
    * The smallest size a full name is written at, in cells; under it, the short one is written instead — « France »

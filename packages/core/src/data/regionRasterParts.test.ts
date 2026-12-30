@@ -61,7 +61,7 @@ describe('bucketEdgesByRow', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('files nothing for a polity with no rings', () => {
+    it('files nothing for a territory with no rings', () => {
       expect(bucketEdgesByRow({ rings: [] } as unknown as Region, 5).size).toBe(0)
     })
   })
@@ -185,7 +185,7 @@ const allLand = (): boolean => true
 
 describe('claimedCells and claimNeighbours', () => {
   describe('happy path', () => {
-    it('reports only the cells a polity already holds', () => {
+    it('reports only the cells a territory already holds', () => {
       const cells = Int16Array.from([-1, 4, -1, -1])
       expect(claimedCells(cells)).toEqual([1])
     })
@@ -215,7 +215,7 @@ describe('claimedCells and claimNeighbours', () => {
       expect([...cells].filter((c) => c === 5)).toHaveLength(1)
     })
 
-    it('leaves a cell another polity already holds', () => {
+    it('leaves a cell another territory already holds', () => {
       const cells = Int16Array.from([-1, 2, -1, -1, 5, -1, -1, -1, -1])
       claimNeighbours(cells, 3, 3, 4, allLand, [])
       expect(cells[1]).toBe(2)
@@ -239,7 +239,7 @@ describe('claimedCells and claimNeighbours', () => {
 })
 
 describe('buildAdjacency', () => {
-  /** Two polities side by side, plus unclaimed sea on the right. */
+  /** Two territories side by side, plus unclaimed sea on the right. */
   const raster = createRegionRaster(3, 1, Int16Array.from([0, 1, -1]))
 
   describe('happy path', () => {
@@ -251,7 +251,7 @@ describe('buildAdjacency', () => {
   })
 
   describe('variants', () => {
-    it('does not make a polity its own neighbour', () => {
+    it('does not make a territory its own neighbour', () => {
       const wide = createRegionRaster(3, 1, Int16Array.from([0, 0, 0]))
       expect(buildAdjacency(wide, 1)[0]?.size).toBe(0)
     })
@@ -269,7 +269,7 @@ describe('buildAdjacency', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('returns one empty set per polity for an unclaimed grid', () => {
+    it('returns one empty set per territory for an unclaimed grid', () => {
       const empty = createRegionRaster(2, 2, new Int16Array(4).fill(-1))
       expect(buildAdjacency(empty, 3).map((s) => s.size)).toEqual([0, 0, 0])
     })
@@ -291,7 +291,7 @@ describe('chooseColorSlots', () => {
   })
 
   describe('variants', () => {
-    it('lets two polities that do not touch share a slot', () => {
+    it('lets two territories that do not touch share a slot', () => {
       const slots = chooseColorSlots([new Set(), new Set()], [false, false], 4)
       expect(slots[0]).toBe(slots[1])
     })
@@ -307,7 +307,7 @@ describe('chooseColorSlots', () => {
       expect(slots[0]).not.toBe(0)
     })
 
-    it('takes no slot for a polity that already has an editorial colour', () => {
+    it('takes no slot for a territory that already has an editorial colour', () => {
       expect(chooseColorSlots([new Set([1]), new Set([0])], [true, false], 4)[0]).toBe(-1)
     })
   })
@@ -324,13 +324,13 @@ describe('chooseColorSlots', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('returns nothing for no polities', () => {
+    it('returns nothing for no territories', () => {
       expect(chooseColorSlots([], [], 4)).toHaveLength(0)
     })
   })
 
   describe('edge cases', () => {
-    it('gives every polity the one slot there is', () => {
+    it('gives every territory the one slot there is', () => {
       const slots = chooseColorSlots([new Set([1]), new Set([0])], [false, false], 1)
       expect([...slots]).toEqual([0, 0])
     })

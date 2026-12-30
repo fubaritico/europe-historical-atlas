@@ -1,12 +1,12 @@
 /**
  * The point of a shape farthest from its edges — where a label sits best (ATLAS-611: the territory's banner « at the
  * centre of the surface a territory covers, or at the centre of its largest part », the dev, 2026-12-01). Unlike a
- * centroid it is always inside, even in a crescent or a ring, and in a polity of many parts it lands in the widest one.
+ * centroid it is always inside, even in a crescent or a ring, and in a territory of many parts it lands in the widest one.
  *
  * The method is Mapbox's *polylabel* (2016, ISC; written from its description, no code copied): cover the shape's
  * box with square cells, and keep splitting the cell that could still hold a better point — a cell's best possible
  * distance is its centre's plus half its diagonal — until none can beat the best found by more than the precision.
- * The shape is asked for through its signed distance alone, so a polity made of neighbours whose shared borders are
+ * The shape is asked for through its signed distance alone, so a territory made of neighbours whose shared borders are
  * not edges of the whole can be asked the same way as one ring.
  */
 

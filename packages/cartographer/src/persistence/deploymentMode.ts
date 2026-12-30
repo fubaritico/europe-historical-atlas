@@ -1,6 +1,6 @@
 /**
  * Whether the Cartographer runs on the author's machine or online — the dev's rule, 2026-11-25 (CARTO-498): *the
- * address decides*. On the machine, a polity is added to the CMS of that machine and the base exported by hand (the
+ * address decides*. On the machine, a territory is added to the CMS of that machine and the base exported by hand (the
  * flow offline); online, a contribution goes through a pull request (REPO-533).
  *
  * Read once, at the composition root, and handed down: nothing else reads the address to decide. It steers the

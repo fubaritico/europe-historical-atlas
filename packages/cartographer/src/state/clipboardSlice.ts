@@ -2,22 +2,22 @@ import type { ClipboardContent } from '@europe-historical-atlas/core/editor/clip
 import type { StateCreator } from 'zustand'
 
 /**
- * What the chrome reads of the clipboard, and the two requests a polity's context menu makes of it (CARTO-345, the dev,
- * 2026-11-05: Copy and Paste the sheet in the menu of a polity, *"to understand that it is what one does"*).
+ * What the chrome reads of the clipboard, and the two requests a territory's context menu makes of it (CARTO-345, the dev,
+ * 2026-11-05: Copy and Paste the sheet in the menu of a territory, *"to understand that it is what one does"*).
  *
  * **The clipboard itself stays at the root** (`state/heldClipboard.ts`, kept in the tab): this slice holds what it
- * holds, said, so a panel deep in `{Polities}` can light a command without being handed the clipboard; and the
- * requests, a counter and a polity, which the root answers — the copy goes through the one ‹cmd+C›.
+ * holds, said, so a panel deep in `{Territories}` can light a command without being handed the clipboard; and the
+ * requests, a counter and a territory, which the root answers — the copy goes through the one ‹cmd+C›.
  */
 
 /** What the clipboard holds, as the menus name it. */
 export type HeldSummary =
-  /** Polities, by name, and the map they came from. */
-  | { kind: 'polities'; names: readonly string[]; map: string }
-  /** Points of a polity, and the map they came from. */
-  | { kind: 'points'; polity: string; map: string }
-  /** A polity's sheet alone, by its name, and the map it came from. */
-  | { kind: 'sheet'; polity: string; map: string }
+  /** Territories, by name, and the map they came from. */
+  | { kind: 'territories'; names: readonly string[]; map: string }
+  /** Points of a territory, and the map they came from. */
+  | { kind: 'points'; territory: string; map: string }
+  /** A territory's sheet alone, by its name, and the map it came from. */
+  | { kind: 'sheet'; territory: string; map: string }
 
 /**
  * What a clipboard holds, as the menus name it — the one summary the root mirrors into the store and Édition reads.
@@ -26,16 +26,16 @@ export type HeldSummary =
  */
 export function summariseClipboard(content: ClipboardContent | null): HeldSummary | null {
   if (content === null) return null
-  if (content.kind === 'polities') {
+  if (content.kind === 'territories') {
     return {
-      kind: 'polities',
-      names: content.polities.map((copied) => copied.polity.name),
+      kind: 'territories',
+      names: content.territories.map((copied) => copied.territory.name),
       map: content.map,
     }
   }
   if (content.kind === 'sheet')
-    return { kind: 'sheet', polity: content.polity.name, map: content.map }
-  return { kind: 'points', polity: content.polity, map: content.map }
+    return { kind: 'sheet', territory: content.territory.name, map: content.map }
+  return { kind: 'points', territory: content.territory, map: content.map }
 }
 
 /** The slice's state. */
@@ -43,13 +43,13 @@ export interface ClipboardState {
   /** What the clipboard holds, or `null` when it is empty — mirrored by the root on each change. */
   held: HeldSummary | null
   /**
-   * The last copy a polity's menu asked for — the polity whole, or its sheet alone — a new object each time so asking
-   * twice is two copies; `null` until one is. The root selects the polity, then copies as ‹cmd+C› or ‹shift+cmd+C›.
+   * The last copy a territory's menu asked for — the territory whole, or its sheet alone — a new object each time so asking
+   * twice is two copies; `null` until one is. The root selects the territory, then copies as ‹cmd+C› or ‹shift+cmd+C›.
    */
-  copyAsked: { polity: string; what: 'all' | 'sheet' } | null
-  /** The last paste a polity's menu asked for, onto it — a new object each time; the root pastes as ‹cmd+V›. */
-  pasteAsked: { polity: string } | null
-  /** The polity whose sheet's paste dialogue is open, or `null`. */
+  copyAsked: { territory: string; what: 'all' | 'sheet' } | null
+  /** The last paste a territory's menu asked for, onto it — a new object each time; the root pastes as ‹cmd+V›. */
+  pasteAsked: { territory: string } | null
+  /** The territory whose sheet's paste dialogue is open, or `null`. */
   sheetPasteFor: string | null
 }
 
@@ -61,21 +61,21 @@ export interface ClipboardActions {
    */
   setHeld: (held: HeldSummary | null) => void
   /**
-   * Ask the root to copy a polity — its menu's « Copier » or « Copier la fiche ».
-   * @param polity - the polity's id
-   * @param what - the polity whole, or its sheet alone
+   * Ask the root to copy a territory — its menu's « Copier » or « Copier la fiche ».
+   * @param territory - the territory's id
+   * @param what - the territory whole, or its sheet alone
    */
-  askCopy: (polity: string, what: 'all' | 'sheet') => void
+  askCopy: (territory: string, what: 'all' | 'sheet') => void
   /**
-   * Ask the root to paste onto a polity — its menu's « Coller … ».
-   * @param polity - the polity's id
+   * Ask the root to paste onto a territory — its menu's « Coller … ».
+   * @param territory - the territory's id
    */
-  askPaste: (polity: string) => void
+  askPaste: (territory: string) => void
   /**
-   * Open the sheet's paste dialogue onto a polity — its menu's, or Édition's, « Coller la fiche… ».
-   * @param polity - the polity's id
+   * Open the sheet's paste dialogue onto a territory — its menu's, or Édition's, « Coller la fiche… ».
+   * @param territory - the territory's id
    */
-  askSheetPaste: (polity: string) => void
+  askSheetPaste: (territory: string) => void
   /** Close the sheet's paste dialogue. */
   closeSheetPaste: () => void
 }
@@ -101,14 +101,14 @@ export const createClipboardSlice: StateCreator<
   setHeld: (held): void => {
     set({ held })
   },
-  askCopy: (polity, what): void => {
-    set({ copyAsked: { polity, what } })
+  askCopy: (territory, what): void => {
+    set({ copyAsked: { territory, what } })
   },
-  askPaste: (polity): void => {
-    set({ pasteAsked: { polity } })
+  askPaste: (territory): void => {
+    set({ pasteAsked: { territory } })
   },
-  askSheetPaste: (polity): void => {
-    set({ sheetPasteFor: polity })
+  askSheetPaste: (territory): void => {
+    set({ sheetPasteFor: territory })
   },
   closeSheetPaste: (): void => {
     set({ sheetPasteFor: null })

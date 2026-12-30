@@ -58,9 +58,9 @@ export interface TestimonyValues {
   reason: number | string | null
   /** The community's confession, by its id — read when the subject is a community; `null` before one is chosen. */
   confession: number | string | null
-  /** The polity it names, as typed — read when the subject is the holder. */
+  /** The territory it names, as typed — read when the subject is the holder. */
   holderName: string
-  /** That polity's Wikidata id, as typed — read when the subject is the holder. */
+  /** That territory's Wikidata id, as typed — read when the subject is the holder. */
   holderQid: string
   /** The holder's name as the source writes it, as typed — read when the subject is the holder (CMS-422). */
   holderAsWritten: string
@@ -112,9 +112,9 @@ export interface SheetValues {
    * (CMS-495). Its text is shown by Payload's own field, which reads it.
    */
   periodName: number | string | null
-  /** The polity that held it, by its name, as typed — « tenue par ». */
+  /** The territory that held it, by its name, as typed — « tenue par ». */
   holderName: string
-  /** That polity's Wikidata id, as typed. */
+  /** That territory's Wikidata id, as typed. */
   holderQid: string
   /** Whether the atlas shows it (CMS-391) — unticked for a new sheet, as the collection's default. */
   showInAtlas: boolean
@@ -136,7 +136,7 @@ export interface TestimonyBody {
   reason: number | string | null
   /** The confession, for a line about a community. */
   confession: number | string | null
-  /** The polity, for a line about the holder. */
+  /** The territory, for a line about the holder. */
   holderName: string | null
   /** Its Wikidata id, for a line about the holder. */
   holderQid: string | null
@@ -443,7 +443,7 @@ export function communityBody(community: CommunityValues): CommunityBody {
 }
 
 /**
- * A line's holder as the collection stores it: for a line about the holder, the polity, its id, the name as the source
+ * A line's holder as the collection stores it: for a line about the holder, the territory, its id, the name as the source
  * writes it and whether it is inferred from the district (CMS-507); `null` and `false` for any other line.
  * @param line - the form's line
  * @returns the four fields

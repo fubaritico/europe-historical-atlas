@@ -1,10 +1,10 @@
 import { Badge } from '@fubaritico/react/Badge'
 import { Tabs } from '@fubaritico/react/Tabs'
 
-import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/politySync'
+import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/territorySync'
 
 import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
+import { SYNC_TERRITORY_MESSAGES } from '../../../i18n/syncTerritory'
 import { SYNC_MAP_MESSAGES } from '../i18n'
 import { linesOf } from '../utils/linesOf'
 
@@ -29,7 +29,7 @@ export function FieldTabs({
 }) {
   // Context
   const t = useTranslation(SYNC_MAP_MESSAGES)
-  const sync = useTranslation(SYNC_POLITY_MESSAGES)
+  const sync = useTranslation(SYNC_TERRITORY_MESSAGES)
 
   // Derived
   const tabs = SYNC_FIELDS.map((field) => ({ field, lines: linesOf(differences, field) })).filter(

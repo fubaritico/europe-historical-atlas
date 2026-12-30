@@ -26,7 +26,7 @@ export const STIFF_SEGMENT_KM = 25
 export const SPIKE_DEGREES = 60
 
 /**
- * A polity whose own segments pass closer than this to an anchor a retouch touched keeps a blade there (the dev's
+ * A territory whose own segments pass closer than this to an anchor a retouch touched keeps a blade there (the dev's
  * correction at Besalú, 2026-11-08). Below the precision any of our witnesses gives, so never a deliberate shape.
  */
 export const SLIVER_KM = 1.5
@@ -67,14 +67,14 @@ export const SEA_MIN_KM2 = 100_000
 export const OFF_COAST_KM = 2
 
 /**
- * …and is measured only within this distance of the shore: farther out at sea, it is an island's ring or a polity
+ * …and is measured only within this distance of the shore: farther out at sea, it is an island's ring or a territory
  * across the water, not a coast. The farthest coarse coast measured on 1300 lay 78 km off (Crimea). Claude's,
  * 2026-11-09.
  */
 export const SHORE_REACH_KM = 100
 
 /**
- * A shore nobody holds with a polity's edge this close behind it is a coast drawn short of the sea; farther, the shore is
+ * A shore nobody holds with a territory's edge this close behind it is a coast drawn short of the sea; farther, the shore is
  * truly empty. The Aegean coast of Turkey in 1300 lay up to 17 km short. Claude's, 2026-11-09.
  */
 export const SHORT_OF_SHORE_KM = 30
@@ -86,7 +86,7 @@ export const ON_SHORE_KM = 0.1
 export const LEFTOVER_MAX_POINTS = 4
 
 /**
- * …and of this area or less: a large polity drawn coarsely in four points is not waste. Proposed by Claude, 2026-11-09,
+ * …and of this area or less: a large territory drawn coarsely in four points is not waste. Proposed by Claude, 2026-11-09,
  * just above the largest four-point ring of the 1300 import (290 km²); found by a test, not on a map.
  */
 export const LEFTOVER_MAX_KM2 = 300

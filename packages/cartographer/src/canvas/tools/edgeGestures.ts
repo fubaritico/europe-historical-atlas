@@ -13,14 +13,14 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
  * The white arrow's edge — the line between two anchors (CARTO-397, the dev, 2026-11-08: *"il faudrait qu'on puisse
  * enlever un trait entre deux points"*). A click on one of the target's edges selects it; ‹delete› erases it from every
  * outline drawing it — a closed outline opens there, an open one is cut in two, no anchor goes. **A shared edge leaves
- * both polities** (*"c'est spécialement pour les lacs"*): one line on screen, both shores opened at once.
+ * both territories** (*"c'est spécialement pour les lacs"*): one line on screen, both shores opened at once.
  */
 
 /** The step kind an erased edge is recorded under. */
 export const ERASE_EDGE_KIND = 'erase-edge'
 
 /**
- * The names of every polity whose outline draws an edge, in claim order.
+ * The names of every territory whose outline draws an edge, in claim order.
  * @param document - the document
  * @param a - one anchor of the edge
  * @param b - the other
@@ -34,7 +34,10 @@ export function edgeHolders(document: YearDocument, a: number, b: number): strin
     )
     if (!draws) continue
     // An id the registry lacks is a fault `documentFaults` reports; here the id says who holds it.
-    names.push(document.polities.find((polity) => polity.id === claim.polity)?.name ?? claim.polity)
+    names.push(
+      document.territories.find((territory) => territory.id === claim.territory)?.name ??
+        claim.territory
+    )
   }
   return names
 }
@@ -50,7 +53,7 @@ export function selectEdgeAt(
   context: AnchorGestureContext,
   at: readonly [number, number]
 ): boolean {
-  // From afar the click only chooses a polity (H-34): an edge there would be chosen blind, kilometres wide.
+  // From afar the click only chooses a territory (H-34): an edge there would be chosen blind, kilometres wide.
   if (context.fromAfar?.() === true) return false
   const { document, target } = context.store.getState()
   const aimed = describeDrawingTarget(document, target)

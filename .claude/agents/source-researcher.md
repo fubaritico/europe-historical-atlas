@@ -26,12 +26,12 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 2. **Wikipedia is priming only:** Never validate a `holder` or `chain` link on Wikipedia or Wikidata alone. If no `primary`, `scholarly`, or `historian-atlas` text confirms it, set `holder: null`, `fragile: true`, and queue missing books in `ROOT/a-lire.jsonl`.
 3. **Complete Hierarchical Chain (District → Supreme Sovereign):**
    - Establish the `chain` **once per district** (`districts` array) and link towns via `districtRef` (do not duplicate `chain` inside `towns`).
-   - Climb territory by territory (`lord` → `holdsOf`, **both territories**: « County of Urgell » → « Kingdom of Aragon », never a person) towards the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topPolityQid` to the QID of the top polity (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
+   - Climb territory by territory (`lord` → `holdsOf`, **both territories**: « County of Urgell » → « Kingdom of Aragon », never a person) towards the supreme sovereign (`status: "sovereign"`, e.g. King, Emperor, Caliph, or `"independent"` / `"unknown"`). Set `topTerritoryQid` to the QID of the top territory (e.g. Kingdom of Aragon `Q173065`, NOT the person's QID). Every link requires its own `witness`.
    - The chain is the territories' (the dev, 2026-12-21 and 22): a town at `YEAR` is **under the authority of** a territory; a territory has **« sous l'autorité de » elements**, one per suzerain territory, never one per person. For each link ask: under the authority of which territory, **since when (`start`), until when (`end`, `null` when the work does not say), in fact (`nature: "effective"`) or by homage alone (`"homage"`)** — or of none (`status: "sovereign"`; « unknown » is not « sovereign »: it is a territory no work has read). The holder is a bonus (`persons`), recorded when a work says it — it reinforces a link, its absence is never a fault. A chain that stops before the sovereign stops at its last attested territory (`status: "unknown"`) and is reported as it is.
    - **The list of the territories already researched for the year and the junction** (REPO-782): before researching a territory, read `/Volumes/Acer/atlas-historien/workspaces/find-sources/<YEAR>/releve.json` (`releve.py`): a territory with a period in force at `YEAR` is the junction — copy its chain from there (its links carry the witnesses of the lot that read them, mark them `"fromReleve": true`) and research nothing above it. `chasse.py` writes the list of the territories already researched for the year, which the research lots share so as never to research the same territory twice; you only read it.
 4. **Cartotheque Macro-Frame & Enclave Alarm:**
-   - Copy `expectedMacroQid` and `expectedMacroPolity` from `ROOT/lots/<LOT>.json` onto every town.
-   - If `topPolityQid` differs from `expectedMacroQid` (an enclave or a shifted macro border), set `"borderConflict": true` and keep it as read: one work is enough.
+   - Copy `expectedMacroQid` and `expectedMacroTerritory` from `ROOT/lots/<LOT>.json` onto every town.
+   - If `topTerritoryQid` differs from `expectedMacroQid` (an enclave or a shifted macro border), set `"borderConflict": true` and keep it as read: one work is enough.
 5. **The persons as a bonus & Calendar:**
    - A homage or a tribute says a dependence of the territory (an alliance or a marriage none); when a work says the bond's nature, record it — a homage owed elsewhere in `deJureSuzerain`. If a place changed hands during `YEAR`, assign the holder for the **longer part of `YEAR`**.
 
@@ -43,7 +43,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
 2. **Wikipedia (Priming & Bibliography Extraction):**
    - Run `python3 -I /Users/stephanecottereau/Desktop/WebstormProjects/europe-map/.claude/skills/research-bulk-entry/scripts/follow_links.py ROOT/sources/<LOT>/wiki <lang> "<Title>"` to extract maps and cited scholarly works. Ignore sentences flagged `citation needed`.
 3. **Fetch & File Books (`archive.org`, Persée, OpenEdition):**
-   - Search by polity, region, and actors. Save texts to `ROOT/sources/<LOT>/` and immediately file every useful work into `/Volumes/Acer/atlas-historien/atlas et livres/livres/` via `archive.py work ...`. Read passages via script (`passages.txt`), never dumping full books into context.
+   - Search by territory, region, and actors. Save texts to `ROOT/sources/<LOT>/` and immediately file every useful work into `/Volumes/Acer/atlas-historien/atlas et livres/livres/` via `archive.py work ...`. Read passages via script (`passages.txt`), never dumping full books into context.
 4. **Climb the Ladder when stuck:**
    - (1) Alternate spellings/languages → (2) Parent district/castle/bishopric → (3) Nearest dates before & after `YEAR` → (4) Chronicles / _Tabula Imperii_ / episcopal lists → (5) Bibliographies of read books → (6) Queue unreachable books (BnF, JSTOR, Gallica, loan-only) into `ROOT/a-lire.jsonl`.
 
@@ -59,7 +59,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
       "district": "County of Urgell",
       "holder": "Ermengol V",
       "holderQid": "Q...",
-      "topPolityQid": "Q173065",
+      "topTerritoryQid": "Q173065",
       "deJureSuzerain": null,
       "chain": [
         {
@@ -103,7 +103,7 @@ Your prompt provides: `YEAR`, `ROOT` (`/Volumes/Acer/atlas-historien/workspaces/
       "holderQid": "Q...",
       "districtRef": "County of Urgell",
       "expectedMacroQid": "Q173065",
-      "expectedMacroPolity": "Royaume d'Aragon",
+      "expectedMacroTerritory": "Royaume d'Aragon",
       "borderConflict": false,
       "holderBasis": "town|district",
       "fragile": false,

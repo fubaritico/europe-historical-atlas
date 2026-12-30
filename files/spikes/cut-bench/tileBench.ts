@@ -20,7 +20,7 @@ const q = (sorted: number[], p: number): number => sorted[Math.min(sorted.length
 const rows: Record<string, string | number>[] = []
 for (const year of process.argv.slice(3).map(Number)) {
   const { regions, authored } = readYearOnDisk(years, year, bbox)
-  const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+  const cut = vassalBandCut(regions, authored.year.registry.territories, authored.bbox)
   let s = t()
   const whole = fillTriangles(cut.regions, grid)
   const wholeMs = t() - s

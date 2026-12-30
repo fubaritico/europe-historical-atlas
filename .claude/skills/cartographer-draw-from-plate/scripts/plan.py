@@ -1,4 +1,4 @@
-"""Plan the Pen gestures that draw one polity from a plate: extract, classify, sequence."""
+"""Plan the Pen gestures that draw one territory from a plate: extract, classify, sequence."""
 import sys, json, math
 import numpy as np
 from PIL import Image
@@ -63,7 +63,7 @@ def run(spec):
         return sea[y0:y1,x0:x1].mean()>0.08
     # existing rings
     doc=year(); A=doc['anchors']
-    rings=[[A[i] for i in r] for cl in doc['claims'] if cl['polity']!=spec.get('id') for r in cl['rings']]
+    rings=[[A[i] for i in r] for cl in doc['claims'] if cl['territory']!=spec.get('id') for r in cl['rings']]
     allA=[a for r in rings for a in r]
     def near_anchor(p):
         best=(1e9,None)

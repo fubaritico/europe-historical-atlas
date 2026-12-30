@@ -146,12 +146,12 @@ Cartographer (maps) and the contribution tool (content).
 ## 4. The unit of the map — territory, holder, bond
 
 **The exception that exposed the model** (the dev, 19/10). In France around 1100 some great fiefs are
-certain — Aquitaine, Normandy, Toulouse. Champagne and the Orléanais do not fit the polity we defined,
-because that polity was zoned after Euratlas, which groups lands by **house** — Blois-Champagne. What
+certain — Aquitaine, Normandy, Toulouse. Champagne and the Orléanais do not fit the territory we defined,
+because that territory was zoned after Euratlas, which groups lands by **house** — Blois-Champagne. What
 matters is the fief and its bond to the crown — and that Champagne, Berry or the Bourbonnais are reunited
 to the royal domain later.
 
-**The cause: our polity merges three things.** Separated, the case stops being an exception (principle 0):
+**The cause: our territory merges three things.** Separated, the case stops being an exception (principle 0):
 
 | notion | what it is | example | changes when |
 | --- | --- | --- | --- |
@@ -165,7 +165,7 @@ a reunion to the royal domain is a dated change of holder. Vassalage is personal
 about a land — and the model says so.
 
 **Decided by the dev, 19/10 (§8, point 2): split, territory first, the bond last.** Not small: today's
-`YearPolity` is the merged unit, and 137 polities of 1100 are drawn in it — the split is a format change,
+`YearTerritory` is the merged unit, and 137 territories of 1100 are drawn in it — the split is a format change,
 to be designed as such, with the migration of 1100. **Severity: worth knowing** — it blocks nothing drawn,
 it decides how the next years are drawn.
 
@@ -279,7 +279,7 @@ tooling.md` deferred on purpose.
    2. **which territory it depends on** (Champagne depends on the Kingdom of France) — the direct vassals
       of the first tier;
    3. **the bond, last** — the holder, the one to whom the territory belongs, and his homage.
-   This answers the split of the polity: yes, in that order.
+   This answers the split of the territory: yes, in that order.
 3. **Vassals in the atlas: *c* reached through *a*** — the three answers of §5, for the record:
    - **a — sovereigns only**: the kingdoms drawn crisp, nothing inside them. Simple and true, but France in
      1100 shows a king who held little as if he held it all.
@@ -311,7 +311,7 @@ tooling.md` deferred on purpose.
 | no exception outside the machine — even the exceptions are handled by the system | the dev | 2026-10-19 |
 | imprecision, doubt and ignorance shown as blur and hatching, able to show doubtful vassal zones | the dev | 2026-10-19 |
 | the theme: the management of uncertainty, in the contribution and in the map the atlas shows | the dev | 2026-10-19 |
-| the polity split: territory → the territory it depends on → the bond (the holder) last; first tier, direct vassals | the dev | 2026-10-19 |
+| the territory split: territory → the territory it depends on → the bond (the holder) last; first tier, direct vassals | the dev | 2026-10-19 |
 | vassals in the atlas: *c* reached through *a* | the dev | 2026-10-19 |
 | uncertainty answered systematically with sources; a source register in the contribution | the dev | 2026-10-19 |
 | the machine and the system before CORE-217 and CORE-252, grounded on the literature of map representation | the dev | 2026-10-19 |
@@ -334,7 +334,7 @@ Each rung is verified and committed alone; each becomes a checklist item on DESI
    answer as evidence in the register's terms.
 5. **Arbitration in the Cartographer** — a territory's dependence shown with its evidence and its
    concordance; the choice saved, signed, the alternatives kept.
-6. **The year format split** — territory → dependence → bond, and the migration of 1100's 137 polities.
+6. **The year format split** — territory → dependence → bond, and the migration of 1100's 137 territories.
 7. **The atlas at *a*** — sovereigns crisp; then the direct vassals as their dependence is attested, with
    hatching for a doubtful belonging and blur for an uncertain limit (§5, §6).
 8. **The disputed zone** — drawn by hand, a third kind of ring, hatched in each claimant's colours.

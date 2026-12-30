@@ -36,7 +36,7 @@ import type { MultiPolygon, Polygon } from 'polygon-clipping'
 export interface Carving {
   /**
    * The suzerain whose own domain was carved — on a carving in front, the top of the family whose ground was taken
-   * (review ARCH-004), the polity itself when it owes nobody; `taken` names the polities.
+   * (review ARCH-004), the territory itself when it owes nobody; `taken` names the territories.
    */
   suzerain: string
   /** How many anchors were placed where the new outline crossed the suzerain's limit. */
@@ -44,7 +44,7 @@ export interface Carving {
   /** How many rings the suzerain's own domain holds afterwards. */
   rings: number
   /**
-   * Set only by a closing in front (‹alt›, {@link carveInFront}): every polity whose ground the outline took, in the
+   * Set only by a closing in front (‹alt›, {@link carveInFront}): every territory whose ground the outline took, in the
    * order of the family — the status bar names them.
    */
   taken?: string[]
@@ -98,21 +98,21 @@ const KM_PER_DEGREE = 111
  * vassal is closed: the closing is refused then, nothing written (the dev, 2026-11-05: a vassal is never left over a
  * suzerain it cannot be carved from — `open-outlines.md`).
  * @param doc - the document
- * @param vassalId - the polity about to be closed
+ * @param vassalId - the territory about to be closed
  * @returns the suzerain's id, or `null` when the closing may go on
  */
 export function openSuzerainOf(doc: YearDocument, vassalId: string): string | null {
-  const suzerain = doc.polities.find((polity) => polity.id === vassalId)?.suzerain ?? null
+  const suzerain = doc.territories.find((territory) => territory.id === vassalId)?.suzerain ?? null
   if (suzerain === null) return null
   const domain = ownDomainOf(doc, suzerain)
   return domain !== null && 'held' in domain ? suzerain : null
 }
 
 /**
- * Close an outline for a polity and carve it out of its suzerain's own domain — what the Pen does at close,
+ * Close an outline for a territory and carve it out of its suzerain's own domain — what the Pen does at close,
  * in one edit so one undo takes both back.
  * @param doc - the document
- * @param polityId - who the outline is drawn for
+ * @param territoryId - who the outline is drawn for
  * @param points - the outline's points, closure implied
  * @param front - closed in front (‹alt›): it takes the ground of its whole family, {@link carveInFront}
  * @returns `closed: false` when the document refused the outline — and nothing was written; otherwise what
@@ -120,21 +120,22 @@ export function openSuzerainOf(doc: YearDocument, vassalId: string): string | nu
  */
 export function addOutlineCarving(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   points: readonly OutlinePoint[],
   front = false
 ): { closed: false } | { closed: true; carving: Carving | CarvingFault | CarvingHeld | null } {
-  if (!addOutline(doc, polityId, points, false)) return { closed: false }
-  const ring = doc.claims.find((claim) => claim.polity === polityId)?.rings.at(-1)
+  if (!addOutline(doc, territoryId, points, false)) return { closed: false }
+  const ring = doc.claims.find((claim) => claim.territory === territoryId)?.rings.at(-1)
   // `addOutline` has just pushed this ring: its absence is a defect, reported as a fault, never skipped.
   if (ring === undefined) {
-    const suzerain = doc.polities.find((polity) => polity.id === polityId)?.suzerain ?? polityId
+    const suzerain =
+      doc.territories.find((territory) => territory.id === territoryId)?.suzerain ?? territoryId
     return {
       closed: true,
       carving: { suzerain, reason: 'the closed outline is not in the document' },
     }
   }
-  return { closed: true, carving: carveClosedRing(doc, polityId, ring, front) }
+  return { closed: true, carving: carveClosedRing(doc, territoryId, ring, front) }
 }
 
 /**
@@ -142,18 +143,18 @@ export function addOutlineCarving(
  * ({@link carveOutOfSuzerain}) — the one place the choice is made, for every closing (review ARCH-002). A paste closes
  * no ring in front, and calls {@link carveOutOfSuzerain} itself.
  * @param doc - the document, the ring already closed into it
- * @param polityId - the polity whose ring was closed
+ * @param territoryId - the territory whose ring was closed
  * @param ring - the ring's anchors, edited in place by crossings
  * @param front - whether ‹alt› was held at the close
  * @returns what the carving did
  */
 export function carveClosedRing(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   ring: number[],
   front: boolean
 ): Carving | CarvingFault | CarvingHeld | null {
-  return front ? carveInFront(doc, polityId, ring) : carveOutOfSuzerain(doc, polityId, ring)
+  return front ? carveInFront(doc, territoryId, ring) : carveOutOfSuzerain(doc, territoryId, ring)
 }
 
 /**
@@ -163,7 +164,7 @@ export function carveClosedRing(
  * @returns its claim; `null` with no own domain; held back when one of its outlines is open
  */
 function ownDomainOf(doc: YearDocument, suzerain: string): YearClaim | CarvingHeld | null {
-  const claim = doc.claims.find((each) => each.polity === suzerain)
+  const claim = doc.claims.find((each) => each.territory === suzerain)
   if (claim === undefined || claim.rings.length === 0) return null
   return claim.open === undefined ? claim : { suzerain, held: 'open-outline' }
 }
@@ -171,7 +172,7 @@ function ownDomainOf(doc: YearDocument, suzerain: string): YearClaim | CarvingHe
 /**
  * Carve a vassal's newly closed outline out of its suzerain's own domain.
  * @param doc - the document, the outline already closed into it
- * @param vassalId - the polity whose outline was closed
+ * @param vassalId - the territory whose outline was closed
  * @param ring - the outline's anchors — the ring as it sits in the document, edited in place by crossings
  * @returns what was carved; `null` when there was nothing to carve (no suzerain, no own domain, no overlap);
  *   a fault when it could not be done — and then the document is exactly as it was before the call:
@@ -183,7 +184,7 @@ export function carveOutOfSuzerain(
   vassalId: string,
   ring: number[]
 ): Carving | CarvingFault | CarvingHeld | null {
-  const suzerain = doc.polities.find((polity) => polity.id === vassalId)?.suzerain ?? null
+  const suzerain = doc.territories.find((territory) => territory.id === vassalId)?.suzerain ?? null
   if (suzerain === null) return null
   const domain = ownDomainOf(doc, suzerain)
   if (domain !== null && 'held' in domain) return domain
@@ -200,11 +201,11 @@ export function carveOutOfSuzerain(
 }
 
 /**
- * Take an outline out of the closed claims of some polities, as one transaction — the one both carvings share
+ * Take an outline out of the closed claims of some territories, as one transaction — the one both carvings share
  * (review ARCH-001): a crossing that cannot be placed, or a shape the clipping cannot read, puts the whole document
  * back as it was.
  * @param doc - the document
- * @param ids - the polities to carve, in order
+ * @param ids - the territories to carve, in order
  * @param ring - the outline
  * @returns the crossings placed and whose domains were carved; `null` when none was; the fault's reason, the document
  *   put back
@@ -229,45 +230,45 @@ function carveAll(
 
 /**
  * Carve a newly closed outline **in front** (the dev, 2026-11-12, Hungary's coastal towns in Croatia, its vassal):
- * held ‹alt› at the close, the outline takes the ground under it from every polity of its family — the extent of its
+ * held ‹alt› at the close, the outline takes the ground under it from every territory of its family — the extent of its
  * topmost suzerain, its own vassals included, itself left out. Pathfinder's Minus Front, asked for: without ‹alt› a
- * suzerain's outline never takes from its vassals, or redrawing it would wipe them out. A polity outside the family is
+ * suzerain's outline never takes from its vassals, or redrawing it would wipe them out. A territory outside the family is
  * never touched; an open outline reads no area and is left as it is.
  * @param doc - the document, the outline already closed into it
- * @param polityId - the polity whose outline was closed
+ * @param territoryId - the territory whose outline was closed
  * @param ring - the outline's anchors, edited in place by crossings
  * @returns what was carved, `taken` naming whose ground; `null` when the outline covered nobody of its family; a
  *   fault when it could not be done — and then the document is exactly as it was
  */
 export function carveInFront(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   ring: number[]
 ): Carving | CarvingFault | null {
-  const root = topSuzerainOf(doc, polityId)
+  const root = topSuzerainOf(doc, territoryId)
   const done = carveAll(
     doc,
-    extentMembers(doc, root).filter((id) => id !== polityId),
+    extentMembers(doc, root).filter((id) => id !== territoryId),
     ring
   )
   if (typeof done === 'string') return { suzerain: root, reason: done }
   if (done === null) return null
-  const rings = doc.claims.find((claim) => claim.polity === root)?.rings.length ?? 0
+  const rings = doc.claims.find((claim) => claim.territory === root)?.rings.length ?? 0
   return { suzerain: root, crossings: done.crossings, rings, taken: done.carved }
 }
 
 /**
- * The topmost suzerain above a polity — itself when it owes nobody. A loop of homage, which the form refuses, stops
- * at the first polity met twice.
+ * The topmost suzerain above a territory — itself when it owes nobody. A loop of homage, which the form refuses, stops
+ * at the first territory met twice.
  * @param doc - the document
- * @param polityId - the polity
+ * @param territoryId - the territory
  * @returns the id at the top of its chain
  */
-function topSuzerainOf(doc: YearDocument, polityId: string): string {
-  const seen = new Set<string>([polityId])
-  let top = polityId
+function topSuzerainOf(doc: YearDocument, territoryId: string): string {
+  const seen = new Set<string>([territoryId])
+  let top = territoryId
   for (;;) {
-    const above = doc.polities.find((polity) => polity.id === top)?.suzerain ?? null
+    const above = doc.territories.find((territory) => territory.id === top)?.suzerain ?? null
     if (above === null || seen.has(above)) return top
     seen.add(above)
     top = above
@@ -304,22 +305,22 @@ function carveHosts(
     if (typeof placed === 'string') return placed
     crossings += placed
     host.rings = differenceOf(doc, host.rings, ring)
-    carved.push(host.polity)
+    carved.push(host.territory)
   }
   return { crossings, carved }
 }
 
 /**
- * The claims of some polities an outline may take ground from — a vassal's suzerain and its co-vassals (the dev,
+ * The claims of some territories an outline may take ground from — a vassal's suzerain and its co-vassals (the dev,
  * 2026-11-12: *"it must carve the suzerain, or a vassal if the ground was held by a vassal"*), or a whole family in
  * front. One whose outline is open reads no area, and is left as it is.
  * @param doc - the document
- * @param ids - the polities, in the order they are carved
+ * @param ids - the territories, in the order they are carved
  * @returns their closed claims holding rings
  */
 function closedClaimsOf(doc: YearDocument, ids: readonly string[]): YearClaim[] {
   return ids.flatMap((id) => {
-    const claim = doc.claims.find((each) => each.polity === id)
+    const claim = doc.claims.find((each) => each.territory === id)
     return claim !== undefined && claim.rings.length > 0 && claim.open === undefined ? [claim] : []
   })
 }

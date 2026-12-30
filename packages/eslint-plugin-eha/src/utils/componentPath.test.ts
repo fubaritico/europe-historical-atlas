@@ -23,7 +23,7 @@ describe('componentPathOf', () => {
 
   describe('managed errors', () => {
     it('answers null for a flat file at the components’ root, and outside them', () => {
-      expect(componentPathOf('/r/src/components/PolityList.tsx', DIR)).toBeNull()
+      expect(componentPathOf('/r/src/components/TerritoryList.tsx', DIR)).toBeNull()
       expect(componentPathOf('/r/src/state/store.ts', DIR)).toBeNull()
     })
   })

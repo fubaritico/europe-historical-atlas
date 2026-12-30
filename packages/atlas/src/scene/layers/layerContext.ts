@@ -62,13 +62,13 @@ export interface LayerHandles {
    */
   borders: LevelledBorderLayer | null
   /**
-   * An authored year's polities laid from its image tiles (`files/plans/atlas/image-tiles.md`), or `null` when the
+   * An authored year's territories laid from its image tiles (`files/plans/atlas/image-tiles.md`), or `null` when the
    * texture carries them.
    */
   fills: ImageTileLayer | null
   /** The tribes' colour fading at their limit (ATLAS-258), or `null` when there is none to draw. */
   tribes: TribeLayer | null
-  /** The overlaps hatched in their polities' colours (ATLAS-399), or `null` when there is none to draw. */
+  /** The overlaps hatched in their territories' colours (ATLAS-399), or `null` when there is none to draw. */
   hatches: HatchLayer | null
   /**
    * The last tribe patches built, and what from (`mapTribeLayer`'s key): they depend on the year, the grid and the land, not the heights, so a height-curve slider re-lays them

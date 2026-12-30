@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { copyPolities } from '@europe-historical-atlas/core/editor/clipboard'
+import { copyTerritories } from '@europe-historical-atlas/core/editor/clipboard'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import { CLIPBOARD_KEY, keepClipboard, keptClipboard } from './clipboardStorage'
@@ -25,7 +25,7 @@ function memory(): ClipboardStorage & { held: Map<string, string> } {
  * @returns the copy
  */
 function france(): ClipboardContent {
-  const copy = copyPolities(sharedBorderDocument(), ['fr-couronne'], '1100')
+  const copy = copyTerritories(sharedBorderDocument(), ['fr-couronne'], '1100')
   if (copy === null) throw new Error('the fixture holds France')
   return copy
 }
@@ -77,7 +77,7 @@ describe('the clipboard kept in the tab', () => {
       const storage = memory()
       storage.held.set(
         CLIPBOARD_KEY,
-        JSON.stringify({ kind: 'polities', map: '1100', polities: [] })
+        JSON.stringify({ kind: 'territories', map: '1100', territories: [] })
       )
 
       expect(keptClipboard(storage)).toBeNull()

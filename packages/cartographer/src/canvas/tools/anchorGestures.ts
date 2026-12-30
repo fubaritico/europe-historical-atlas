@@ -19,7 +19,7 @@ import type { AnchorRemoval } from '@europe-historical-atlas/core/editor/anchorE
  * ‹delete› or ‹backspace› removes the ones the white arrow selected.
  *
  * **Both go through the store's recorded actions**, so each is one undo step, and both act on every
- * ring that holds the anchor — a border two polities share stays one border.
+ * ring that holds the anchor — a border two territories share stays one border.
  */
 
 /**
@@ -36,7 +36,7 @@ export interface AnchorGestureContext extends BorderSnapContext, FrameSnapContex
   /**
    * Whether the view is zoomed too far out for the tools to act (`s17`) — the canvas's `tooFarToEdit`. **Optional by
    * contract**: a context without it is near enough, which is what a gesture test needs. From afar the white arrow's
-   * click only chooses a polity (H-34), so it selects no edge (CARTO-397, review ARCH-001).
+   * click only chooses a territory (H-34), so it selects no edge (CARTO-397, review ARCH-001).
    */
   fromAfar?: () => boolean
 }
@@ -48,16 +48,16 @@ export const INSERT_ANCHOR_KIND = 'insert-anchor'
 export const DELETE_ANCHOR_KIND = 'delete-anchor'
 
 /**
- * Every stretch of a polity's rings, as pairs of anchor indices — the closing one included, except an open outline's
+ * Every stretch of a territory's rings, as pairs of anchor indices — the closing one included, except an open outline's
  * (`open-outlines.md`): its two ends are joined by no stretch.
  * @param document - the document to read
- * @param polityId - whose rings
+ * @param territoryId - whose rings
  * @returns each stretch once per ring that runs over it
  */
-export function targetStretches(document: YearDocument, polityId: string): [number, number][] {
+export function targetStretches(document: YearDocument, territoryId: string): [number, number][] {
   const stretches: [number, number][] = []
   for (const claim of document.claims) {
-    if (claim.polity !== polityId) continue
+    if (claim.territory !== territoryId) continue
     for (const [position, ring] of claim.rings.entries()) {
       const segments = segmentCount(ring, isRingOpen(claim, position))
       ring.forEach((index, at) => {
@@ -72,19 +72,19 @@ export function targetStretches(document: YearDocument, polityId: string): [numb
 /**
  * The target's stretch under the pointer, or `null` — nobody aimed at, or no stretch within reach.
  * @param context - the store, the session and the projected anchors
- * @param polityId - the target's id
+ * @param territoryId - the target's id
  * @param at - the pointer, in screen pixels
  * @returns the stretch and the point on it, or `null`
  */
 export function stretchUnder(
   context: AnchorGestureContext,
-  polityId: string,
+  territoryId: string,
   at: readonly [number, number]
 ): StretchHit | null {
   const document = context.store.getState().document
   return nearestStretch(
     context.anchorsOnScreen(),
-    targetStretches(document, polityId),
+    targetStretches(document, territoryId),
     [at[0], at[1]],
     context.radius
   )
@@ -113,16 +113,16 @@ export function penInsertHit(
  * point on a path. **The Pen's alone** (the dev, 2026-10-14): the white arrow selects, it does not add —
  * a point is inserted with ‹P›, then dragged with ‹A›.
  * @param context - the session and the store
- * @param polityId - the target's id
+ * @param territoryId - the target's id
  * @param at - the pointer, in screen pixels
  * @returns `true` when the click was on a stretch — inserted, or refused and said
  */
 export function insertOnStretch(
   context: AnchorGestureContext,
-  polityId: string,
+  territoryId: string,
   at: readonly [number, number]
 ): boolean {
-  const hit = stretchUnder(context, polityId, at)
+  const hit = stretchUnder(context, territoryId, at)
   if (hit === null) return false
   const point = screenToLonLatOnBackdrop(hit.at, context.frame, context.store.getState().viewport)
   if (point === null) {
@@ -142,15 +142,15 @@ export function insertOnStretch(
 }
 
 /**
- * The names of the polities that held a removed anchor, verbatim — their ids when the registry lacks them.
+ * The names of the territories that held a removed anchor, verbatim — their ids when the registry lacks them.
  * @param document - the document to read
- * @param ids - the polities' ids
+ * @param ids - the territories' ids
  * @returns their names, in the order given
  */
 function namesOf(document: YearDocument, ids: readonly string[]): string[] {
   // An id the registry lacks is a fault `documentFaults` already reports once per version; here the
   // message only has to say who held the point, and the id says it.
-  return ids.map((id) => document.polities.find((polity) => polity.id === id)?.name ?? id)
+  return ids.map((id) => document.territories.find((territory) => territory.id === id)?.name ?? id)
 }
 
 /**
@@ -181,7 +181,7 @@ function stillTargets(context: AnchorGestureContext, index: number): boolean {
  * ‹delete› or ‹backspace› under ⟨edit⟩: remove the selected anchors from every ring holding them — one,
  * or a marquee's dozen (`s03`, *"all twelve are removed in one undo step"*).
  *
- * **A shared anchor is removed without asking** — `s03` wants a confirmation naming both polities, and
+ * **A shared anchor is removed without asking** — `s03` wants a confirmation naming both territories, and
  * there is no dialogue for it yet. The result zone names them instead, and one undo puts it back.
  * Never refused (the dev, 2026-10-14): a ring of the target that would fall under three anchors goes
  * whole, a neighbour's keeps its points and is named.
@@ -216,17 +216,17 @@ export function deleteSelected(context: AnchorGestureContext): boolean {
   }
   const said =
     removal.rings === 0
-      ? removalReport(context, kept.length, removal.polities)
+      ? removalReport(context, kept.length, removal.territories)
       : ringRemovalReport(context, removal, kept.length, owner)
   context.report(said + sparedReport(context, removal.spared))
   return true
 }
 
 /**
- * What the result zone adds when another polity's outline kept the points it would have lost — it would
+ * What the result zone adds when another territory's outline kept the points it would have lost — it would
  * have fallen under three anchors, and a gesture on the target's points never deletes a neighbour's.
  * @param context - the store, for the names
- * @param spared - the polities whose outline kept its points
+ * @param spared - the territories whose outline kept its points
  * @returns the clause to append, empty when none did
  */
 function sparedReport(context: AnchorGestureContext, spared: readonly string[]): string {
@@ -246,7 +246,7 @@ function deleteStep(context: AnchorGestureContext, count: number): { kind: strin
 }
 
 /**
- * The polity whose rings a deletion may take whole — the target, as the selection is its points.
+ * The territory whose rings a deletion may take whole — the target, as the selection is its points.
  * @param context - the store
  * @returns its id, or none when nobody is aimed at
  */
@@ -257,11 +257,11 @@ function resolvedOwner(context: AnchorGestureContext): string | undefined {
 
 /**
  * What deleting whole rings says — *"removed 1 ring (47 anchors)"* — and, when the selection also took
- * points from another polity's outline, whose (review ARCH-002): a neighbour's outline never changes unsaid.
+ * points from another territory's outline, whose (review ARCH-002): a neighbour's outline never changes unsaid.
  * @param context - the store, for the names
  * @param removal - what the deletion touched
  * @param anchors - how many anchors the selection held
- * @param owner - the polity whose rings went whole
+ * @param owner - the territory whose rings went whole
  * @returns the sentence
  */
 function ringRemovalReport(
@@ -272,25 +272,25 @@ function ringRemovalReport(
 ): string {
   const { t } = context.words
   const rings = t('removedRings', { rings: removal.rings, anchors })
-  const others = removal.polities.filter((polity) => polity !== owner)
+  const others = removal.territories.filter((territory) => territory !== owner)
   if (others.length === 0) return rings
   const names = namesOf(context.store.getState().document, others).join(', ')
   return rings + t('pointsTakenFrom', { names })
 }
 
 /**
- * What the result zone says after a deletion — the polities named when a shared border was touched.
+ * What the result zone says after a deletion — the territories named when a shared border was touched.
  * @param context - the store
  * @param count - how many anchors went
- * @param polities - the polities that held them
+ * @param territories - the territories that held them
  * @returns the sentence
  */
 function removalReport(
   context: AnchorGestureContext,
   count: number,
-  polities: readonly string[]
+  territories: readonly string[]
 ): string {
   // Held by one path, the names are not said: the paths' count chooses, in the catalogue.
-  const names = namesOf(context.store.getState().document, polities).join(', ')
-  return context.words.t('removedAnchors', { count, paths: polities.length, names })
+  const names = namesOf(context.store.getState().document, territories).join(', ')
+  return context.words.t('removedAnchors', { count, paths: territories.length, names })
 }

@@ -3,9 +3,9 @@
  * hovered is **the deepest the zoom shows** — a vassal once its colour is revealed, its suzerain before — and its
  * banner stands **at the centre of the surface it covers, or at the centre of its largest part**.
  *
- * Read on the year's regions, in the map's grid coordinates, with the year's homage: the polity drawn under the point
+ * Read on the year's regions, in the map's grid coordinates, with the year's homage: the territory drawn under the point
  * is the deepest of those whose rings hold it, and at a display level it shows as its ancestor at that depth
- * (`homageLevels.ancestorAt`) — the very polity whose colour the fills paint there. Its territory at that level is the
+ * (`homageLevels.ancestorAt`) — the very territory whose colour the fills paint there. Its territory at that level is the
  * union of every region showing as it; the centre is that union's point farthest from its edges
  * (`geo/poleOfInaccessibility`), the borders it shares inside itself left out — so the royal domain does not pull the
  * banner of France aside — and in a realm of many parts it lands in the widest.
@@ -19,10 +19,10 @@ import type { UvPoint } from './coastlineSource'
 import type { HomageLevels } from './homageLevels'
 import type { RingIndex } from '../geo/pointInRing'
 
-/** A region as the locator reads it: the polity it was adapted from and its rings, even-odd. */
+/** A region as the locator reads it: the territory it was adapted from and its rings, even-odd. */
 export interface TerritoryRegion {
-  /** The polity's id; a region built by hand without one (a test, a bench) is never pointed at. */
-  readonly polityId?: string
+  /** The territory's id; a region built by hand without one (a test, a bench) is never pointed at. */
+  readonly territoryId?: string
   /** Every ring, outer and holes alike, in grid coordinates. */
   readonly rings: readonly (readonly UvPoint[])[]
 }
@@ -31,7 +31,7 @@ export interface TerritoryRegion {
 export interface TerritoryLocatorDeps {
   /** The year's regions. */
   readonly regions: readonly TerritoryRegion[]
-  /** The year's homage: a polity's chain, and its ancestor at a depth. */
+  /** The year's homage: a territory's chain, and its ancestor at a depth. */
   readonly homage: Pick<HomageLevels, 'chainOf' | 'ancestorAt'>
   /**
    * The grid's width over its height: a step in `u` is this many steps in `v` on the ground, so distances are
@@ -45,22 +45,22 @@ export interface TerritoryLocatorDeps {
 /** The territories of a year, asked by point. */
 export interface TerritoryLocator {
   /**
-   * The polity drawn under a point: the deepest of those whose rings hold it.
+   * The territory drawn under a point: the deepest of those whose rings hold it.
    * @param point - the point, in grid coordinates
-   * @returns its id, or `null` over the sea or land no polity holds
+   * @returns its id, or `null` over the sea or land no territory holds
    */
-  polityAt: (point: UvPoint) => string | null
+  deepestAt: (point: UvPoint) => string | null
   /**
-   * The territory a point shows at a display level: the polity drawn there, as its ancestor at that depth.
+   * The territory a point shows at a display level: the territory drawn there, as its ancestor at that depth.
    * @param point - the point, in grid coordinates
    * @param level - the display level, `0` and up
-   * @returns the territory's polity id, or `null` where none is drawn
+   * @returns the territory's id, or `null` where none is drawn
    */
   territoryAt: (point: UvPoint, level: number) => string | null
   /**
    * Where a territory's banner stands: the point of its surface at a level farthest from its edges — computed once
    * per territory and level, then kept.
-   * @param id - the territory's polity id
+   * @param id - the territory's id
    * @param level - the display level it is shown at
    * @returns the point, or `null` when no region shows as it at that level
    */
@@ -72,8 +72,8 @@ const DEFAULT_PRECISION = 0.002
 
 /** One region, indexed for the point test. */
 interface IndexedRegion {
-  /** Its polity. */
-  readonly polityId: string
+  /** Its territory. */
+  readonly territoryId: string
   /** Its rings, as `[x, y]` on the ground's proportions. */
   readonly rings: readonly (readonly [number, number][])[]
   /** Its rings indexed. */
@@ -99,22 +99,22 @@ function edgeKey(a: readonly [number, number], b: readonly [number, number]): st
 export function createTerritoryLocator(deps: TerritoryLocatorDeps): TerritoryLocator {
   const { homage, aspect } = deps
   const precision = deps.precision ?? DEFAULT_PRECISION
-  const regions: IndexedRegion[] = deps.regions.flatMap(({ polityId, rings }) => {
-    if (polityId === undefined) return []
+  const regions: IndexedRegion[] = deps.regions.flatMap(({ territoryId, rings }) => {
+    if (territoryId === undefined) return []
     const ground = rings.map((ring) => ring.map(({ u, v }): [number, number] => [u * aspect, v]))
-    return [{ polityId, rings: ground, index: indexRings(ground) }]
+    return [{ territoryId, rings: ground, index: indexRings(ground) }]
   })
   const centres = new Map<string, UvPoint | null>()
 
-  const polityAt = ({ u, v }: UvPoint): string | null => {
+  const deepestAt = ({ u, v }: UvPoint): string | null => {
     const at: [number, number] = [u * aspect, v]
     let deepest: string | null = null
     let depth = -1
     for (const region of regions) {
       if (!pointInIndexedRings(at, region.index)) continue
-      const chain = homage.chainOf(region.polityId).length
+      const chain = homage.chainOf(region.territoryId).length
       if (chain > depth) {
-        deepest = region.polityId
+        deepest = region.territoryId
         depth = chain
       }
     }
@@ -122,21 +122,21 @@ export function createTerritoryLocator(deps: TerritoryLocatorDeps): TerritoryLoc
   }
 
   const territoryAt = (point: UvPoint, level: number): string | null => {
-    const polity = polityAt(point)
-    return polity === null ? null : homage.ancestorAt(polity, level)
+    const territory = deepestAt(point)
+    return territory === null ? null : homage.ancestorAt(territory, level)
   }
 
   const centreOf = (id: string, level: number): UvPoint | null => {
     const key = `${id}@${String(level)}`
     const known = centres.get(key)
     if (known !== undefined) return known
-    const members = regions.filter((region) => homage.ancestorAt(region.polityId, level) === id)
+    const members = regions.filter((region) => homage.ancestorAt(region.territoryId, level) === id)
     const centre = members.length === 0 ? null : poleOf(members, precision)
     centres.set(key, centre === null ? null : { u: centre[0] / aspect, v: centre[1] })
     return centres.get(key) ?? null
   }
 
-  return { polityAt, territoryAt, centreOf }
+  return { deepestAt: deepestAt, territoryAt, centreOf }
 }
 
 /**

@@ -4,7 +4,7 @@ import type { MapHolderChoice } from './holderChoices'
  * A suzerain's box covers its whole descent (CARTO-388, the dev, 2026-11-08: *"si je coche le royaume de France, ça
  * devrait inclure ses vassaux aussi"*). The map's « Royaume de France » is what is left once its vassals are carved out —
  * the royal domain — and a city is filtered by who holds it directly; so ticking France ticks the keys of France **and
- * of every polity under it**, its vassals and theirs. The tree is {Polities}' (`polityRows`): a polity is followed by
+ * of every territory under it**, its vassals and theirs. The tree is {Territories}' (`territoryRows`): a territory is followed by
  * its descent, each one deeper.
  */
 
@@ -12,10 +12,10 @@ import type { MapHolderChoice } from './holderChoices'
 export type TreeBoxState = 'checked' | 'mixed' | 'unchecked'
 
 /**
- * Each polity's keys in the filter — its own and its whole descent's, the polities without a Wikidata id having none.
- * @param onMap - the map's polities as the dialogue lists them, in the tree's order, the whole list (never one a filter
+ * Each territory's keys in the filter — its own and its whole descent's, the territories without a Wikidata id having none.
+ * @param onMap - the map's territories as the dialogue lists them, in the tree's order, the whole list (never one a filter
  *   narrowed: a vassal hidden by what is typed is still under its suzerain)
- * @returns the keys each polity's box stands for, by the polity's id
+ * @returns the keys each territory's box stands for, by the territory's id
  */
 export function treeKeys(
   onMap: readonly MapHolderChoice[]
@@ -33,11 +33,11 @@ export function treeKeys(
 }
 
 /**
- * The keys one polity's box stands for.
- * @param keys - every polity's keys, from {@link treeKeys} over the whole list
- * @param id - the polity's id
+ * The keys one territory's box stands for.
+ * @param keys - every territory's keys, from {@link treeKeys} over the whole list
+ * @param id - the territory's id
  * @returns its keys
- * @throws when the polity is not in the list the keys were built from — a defect: the rows shown are always drawn from
+ * @throws when the territory is not in the list the keys were built from — a defect: the rows shown are always drawn from
  *   that list, so a box standing for nothing would silently filter nothing; the zone's error boundary shows it instead
  */
 export function keysOf(

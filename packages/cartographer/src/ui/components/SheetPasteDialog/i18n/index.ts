@@ -4,9 +4,9 @@ import fr from './fr.json'
 import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /**
- * A message of {@link SHEET_PASTE_MESSAGES} (CARTO-345, `s22` « # 3 »). `from` is the copied polity's name, `name` the
- * polity of the map, `map` the map the sheet was copied in, `count` how many fields. The fields' own names are the
- * polity form's (`PolityForm/i18n`), the « Cancel » the shared action's.
+ * A message of {@link SHEET_PASTE_MESSAGES} (CARTO-345, `s22` « # 3 »). `from` is the copied territory's name, `name` the
+ * territory of the map, `map` the map the sheet was copied in, `count` how many fields. The fields' own names are the
+ * territory form's (`TerritoryForm/i18n`), the « Cancel » the shared action's.
  *
  * Its messages, and the values they take:
  * - `title` — The dialogue's title and accessible name: `from`, `name`.
@@ -18,7 +18,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `same` — The two sheets are the same: `from`, `name`.
  * - `pasted` — Done: `name`, `count`.
  * - `nothingChosen` — No field ticked.
- * - `nameTaken`, `homage`, `noPolity` — Why nothing was pasted: `name`.
+ * - `nameTaken`, `homage`, `noTerritory` — Why nothing was pasted: `name`.
  * - `step` — The history's name of the paste: `name`.
  */
 export type SheetPasteMessageKey = keyof typeof en

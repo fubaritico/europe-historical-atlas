@@ -1,7 +1,7 @@
 /**
  * The hatches' shaders (ATLAS-399): each stripe is read from a small image repeated on the ground — **baked, never
  * resized with the zoom** (the dev, 2026-11-09: _"it vibrates when you zoom, because it resizes"_) — and the colour of
- * its polity is blended over the baked terrain as a fill's is.
+ * its territory is blended over the baked terrain as a fill's is.
  *
  * The stripes run at 45° on the map, as in the Cartographer: the image is read along `x + z`, one stripe every
  * `stripeWorld` world units. Each image holds one channel per colour (`hatchTextures`), so its mipmaps — the reduced
@@ -93,7 +93,7 @@ export function hatchVertexShader(levels: number): string {
     vColour3 = colour3;
     vPresence = presence;
     vCount = count;
-    // A contested polity's band, as a fill's: at each level, along the outline of the pieces the same realms contest
+    // A contested territory's band, as a fill's: at each level, along the outline of the pieces the same realms contest
     // there — in a sovereign's look from afar, a vassal's as its colour comes.
     float bandBelow = floor(max(detail, 0.0));
     float bandAbove = bandBelow + 1.0;
@@ -135,7 +135,7 @@ export const HATCH_FRAGMENT_SHADER = /* glsl */ `
     vec4 three = texture2D(stripes3, vec2(vStripe / 3.0, 0.5));
     vec4 four = texture2D(stripes4, vec2(vStripe / 4.0, 0.5));
     vec4 weights = vCount < 2.5 ? two : (vCount < 3.5 ? three : four);
-    // An empty stripe (a polity with no fill, CORE-486) weighs nothing: the tint is the painted stripes' alone, laid only
+    // An empty stripe (a territory with no fill, CORE-486) weighs nothing: the tint is the painted stripes' alone, laid only
     // as much as they cover — so from afar, where the stripes blend, the colour pales toward the relief, never darkens.
     vec4 painted = weights * vPresence;
     float cover = painted.r + painted.g + painted.b + painted.a;

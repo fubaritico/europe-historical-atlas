@@ -7,7 +7,7 @@
  * border that quietly moved. An anchor no ring holds any more is simply unreferenced; it disappears when
  * the document is saved, where the renumbering happens once, in one function, with a test on it.
  *
- * What that buys, and it is the reason the invariant is written first: **deleting a polity removes its
+ * What that buys, and it is the reason the invariant is written first: **deleting a territory removes its
  * claim and never a point.** Its coastline anchors are its neighbour's too, and deleting them would move a
  * border nobody touched — the sliver, arriving from the least suspicious gesture in the editor
  * (`files/plans/cartographer/scenarii/s05-derive-a-year.md`, the one blocking vulnerability).
@@ -27,8 +27,8 @@ import type {
   PairBorder,
   RunBorder,
   YearClaim,
-  YearPolity,
   YearProvenance,
+  YearTerritory,
 } from './yearFormat'
 
 /**
@@ -59,12 +59,12 @@ export interface YearDocument {
   /** Which source each anchor came from. Parallel to {@link anchors}. */
   anchorSource: number[]
   /** Who exists this year. */
-  polities: YearPolity[]
+  territories: YearTerritory[]
   /** What each of them holds, as rings of anchor indices. */
   claims: YearClaim[]
   /** Ground left unclaimed on purpose. */
   deliberateGaps: DeliberateGap[]
-  /** Borders dressed by pair of polities. */
+  /** Borders dressed by pair of territories. */
   pairs: PairBorder[]
   /** Borders dressed by run of anchors, which wins over a pair. */
   runs: RunBorder[]
@@ -86,7 +86,7 @@ export function createYearDocument(year: number, sources: YearProvenance[] = [])
     sources: sources.map((provenance) => ({ ...provenance })),
     anchors: [],
     anchorSource: [],
-    polities: [],
+    territories: [],
     claims: [],
     deliberateGaps: [],
     pairs: [],
@@ -115,9 +115,9 @@ export function cloneYearDocument(doc: YearDocument): YearDocument {
     sources: doc.sources.map((provenance) => ({ ...provenance })),
     anchors: doc.anchors.map(([lon, lat]) => [lon, lat]),
     anchorSource: [...doc.anchorSource],
-    polities: doc.polities.map((polity) => ({ ...polity })),
+    territories: doc.territories.map((territory) => ({ ...territory })),
     claims: doc.claims.map((claim) => ({
-      polity: claim.polity,
+      territory: claim.territory,
       rings: claim.rings.map((ring) => [...ring]),
       ...openOf(claim),
     })),
@@ -143,12 +143,12 @@ export function cloneYearDocument(doc: YearDocument): YearDocument {
 export function openYearDocument(authored: AuthoredYear): YearDocument {
   return cloneYearDocument({
     year: authored.year,
-    sources: authored.polities.sources,
-    anchors: authored.polities.anchors,
-    anchorSource: authored.polities.anchorSource,
-    polities: authored.registry.polities,
-    claims: authored.polities.claims,
-    deliberateGaps: authored.polities.deliberateGaps,
+    sources: authored.territories.sources,
+    anchors: authored.territories.anchors,
+    anchorSource: authored.territories.anchorSource,
+    territories: authored.registry.territories,
+    claims: authored.territories.claims,
+    deliberateGaps: authored.territories.deliberateGaps,
     pairs: authored.borders.pairs,
     runs: authored.borders.runs,
   })
@@ -242,16 +242,20 @@ export function saveYearDocument(doc: YearDocument): YearFiles {
     registry: {
       version: 1,
       year: doc.year,
-      polities: doc.polities.map((polity) => ({ ...polity })),
+      territories: doc.territories.map((territory) => ({ ...territory })),
     },
-    polities: {
+    territories: {
       version: 1,
       year: doc.year,
       sources: doc.sources.map((provenance) => ({ ...provenance })),
       anchors,
       anchorSource,
       claims: doc.claims.map((claim) => {
-        const saved = { polity: claim.polity, rings: claim.rings.map(rewrite), ...openOf(claim) }
+        const saved = {
+          territory: claim.territory,
+          rings: claim.rings.map(rewrite),
+          ...openOf(claim),
+        }
         keepRings(saved, (ring, _at, open) => ring.length >= outlineFloor(open))
         return saved
       }),

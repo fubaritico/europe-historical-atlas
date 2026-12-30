@@ -16,8 +16,8 @@ export interface OverrideWords {
 }
 
 /**
- * Word a row of `{Overrides}` **by its place, never by the polities it touches** (the dev, 2026-12-07): a stretch laid
- * on a suzerain's extent runs along twenty polities, and naming them all filled the row, the tooltip and the dialog. A
+ * Word a row of `{Overrides}` **by its place, never by the territories it touches** (the dev, 2026-12-07): a stretch laid
+ * on a suzerain's extent runs along twenty territories, and naming them all filled the row, the tooltip and the dialog. A
  * weight the override does not set is the rule's: normal.
  * @param row - the row
  * @param number - its place in the list, from 1

@@ -110,7 +110,7 @@ const REGIONS = {
   ],
 } as unknown as RegionSet
 
-/** An authored year of one square polity in the middle of the map. */
+/** An authored year of one square territory in the middle of the map. */
 const AUTHORED = {
   year: 1100,
   regions: [
@@ -131,7 +131,7 @@ const AUTHORED = {
   // A registry with no vassal: no fill wears the band (ATLAS-398).
   authored: {
     bbox: { west: -10, south: 35, east: 10, north: 60 },
-    year: { registry: { polities: [] } },
+    year: { registry: { territories: [] } },
   },
 } as unknown as RegionSet
 
@@ -261,12 +261,12 @@ function withTribe(): ReturnType<typeof build> {
   const built = build()
   built.sources.regionSet = {
     ...AUTHORED,
-    // The two polities whose common ground the hatches' fixture stripes.
+    // The two territories whose common ground the hatches' fixture stripes.
     authored: {
       bbox: META.bbox,
       year: {
         registry: {
-          polities: [
+          territories: [
             { id: 'a', suzerain: null },
             { id: 'b', suzerain: null },
           ],
@@ -275,7 +275,7 @@ function withTribe(): ReturnType<typeof build> {
     },
   } as unknown as RegionSet
   built.sources.tintLevels = [[{ r: 200, g: 40, b: 10 }]]
-  built.sources.tribes = [{ polity: 'prussians', colour: '#41580b', rings: [TRIBE_RING] }]
+  built.sources.tribes = [{ territory: 'prussians', colour: '#41580b', rings: [TRIBE_RING] }]
   built.layers.rebuildRelief()
   built.layers.setTexture(new DataTexture(new Uint8Array(16), 2, 2))
   built.layers.rebuildFills()
@@ -798,7 +798,7 @@ describe('createMapLayers', () => {
     it('draws no border stroke for a tribe, whose fading colour is its limit', () => {
       const { scene, sources, layers } = build()
       sources.derivedBorders = { between: [], frontier: [] }
-      sources.tribes = [{ polity: 'prussians', colour: '#41580b', rings: [TRIBE_RING] }]
+      sources.tribes = [{ territory: 'prussians', colour: '#41580b', rings: [TRIBE_RING] }]
       layers.rebuildBorders()
       expect(borderStrokes(scene)).toHaveLength(0)
     })
@@ -924,7 +924,7 @@ describe('createMapLayers', () => {
       sources.regionSet = {
         ...AUTHORED,
         regions: [...AUTHORED.regions],
-        authored: { bbox: META.bbox, year: { registry: { polities: [] } } },
+        authored: { bbox: META.bbox, year: { registry: { territories: [] } } },
       } as unknown as RegionSet
       layers.rebuildFills()
       expect(measured).toHaveBeenCalledTimes(2)
@@ -937,7 +937,7 @@ describe('createMapLayers', () => {
       sources.regionSet = {
         ...AUTHORED,
         regions,
-        authored: { bbox: { ...META.bbox, north: 61 }, year: { registry: { polities: [] } } },
+        authored: { bbox: { ...META.bbox, north: 61 }, year: { registry: { territories: [] } } },
       } as unknown as RegionSet
       layers.rebuildFills()
       expect(measured).toHaveBeenCalledTimes(2)
@@ -1020,7 +1020,7 @@ describe('createMapLayers', () => {
       expect(looks.map((look) => look.visible)).toEqual([false, true])
     })
 
-    it('shows every border level when the texture carries the colour, as the bake shows every polity', () => {
+    it('shows every border level when the texture carries the colour, as the bake shows every territory', () => {
       const { scene, sources, layers } = build()
       sources.homageDepth = 1 // REGIONS: a payload year, never filled as geometry
       sources.derivedBorders = {
@@ -1344,7 +1344,7 @@ describe('createMapLayers', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('takes a border pair naming polities it has never heard of', () => {
+    it('takes a border pair naming territories it has never heard of', () => {
       // The raster indexes regions; a stale region set must give a plain border, not an exception.
       const { scene, sources, layers } = build()
       sources.regionSet = null
@@ -1382,7 +1382,7 @@ describe('createMapLayers', () => {
           {
             placed: [
               {
-                polity: 'p',
+                territory: 'p',
                 text: 'A',
                 form: 'short',
                 piece: 0,
@@ -1430,7 +1430,7 @@ describe('createMapLayers', () => {
           {
             placed: [
               {
-                polity: 'p',
+                territory: 'p',
                 text: 'A',
                 form: 'short',
                 piece: 0,
@@ -1900,7 +1900,7 @@ describe('primeTribeCut', () => {
 /** A piece of common ground in the fixture's frame, red and blue in turn. */
 const HATCH = {
   bandDepth: 0,
-  polities: ['a', 'b'],
+  territories: ['a', 'b'],
   colours: [
     { r: 255, g: 0, b: 0 },
     { r: 0, g: 0, b: 255 },

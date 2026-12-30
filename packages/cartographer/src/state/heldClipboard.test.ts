@@ -7,7 +7,7 @@ import type { ClipboardContent } from '@europe-historical-atlas/core/editor/clip
 const STRETCH: ClipboardContent = {
   kind: 'points',
   map: '1100',
-  polity: 'Kingdom of Poland',
+  territory: 'Kingdom of Poland',
   pieces: [
     {
       closed: false,

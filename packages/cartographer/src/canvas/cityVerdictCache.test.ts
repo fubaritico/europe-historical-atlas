@@ -28,13 +28,13 @@ const METZ: CityMark = {
 const PARIS: CityMark = { ...METZ, id: 'paris', name: 'Paris', lon: 1, holder: FRANCE }
 
 /**
- * The two-polity fixture of 1100, its polities given their Wikidata ids.
+ * The two-territory fixture of 1100, its territories given their Wikidata ids.
  * @returns the document
  */
 function documentWithIds(): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities)
-    polity.wikidata = polity.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
+  for (const territory of document.territories)
+    territory.wikidata = territory.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
   return document
 }
 
@@ -59,24 +59,24 @@ describe('createCityVerdictCache', () => {
     })
 
     // The dev, 2026-12-08: every gesture over a second on the 1400, `{Cities}` judging ten thousand cities each time.
-    it('keeps the very same verdicts when a version only dresses a border or recolours a polity', () => {
+    it('keeps the very same verdicts when a version only dresses a border or recolours a territory', () => {
       const cache = createCityVerdictCache()
       const document = documentWithIds()
       const cities = [PARIS, METZ]
       const before = cache.verdictsOf(document, 0, cities)
       document.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
-      const france = document.polities.find((polity) => polity.id !== 'hre')
+      const france = document.territories.find((territory) => territory.id !== 'hre')
       if (france !== undefined) france.colour = '#123456'
       expect(cache.verdictsOf(document, 1, cities)).toBe(before)
     })
 
     // Review QUAL-002 of 2026-12-08: what a verdict reads of the registry still judges again.
-    it('judges again once a polity’s Wikidata id changes', () => {
+    it('judges again once a territory’s Wikidata id changes', () => {
       const cache = createCityVerdictCache()
       const document = documentWithIds()
       const cities = [PARIS, METZ]
       const before = cache.verdictsOf(document, 0, cities)
-      const empire = document.polities.find((polity) => polity.id === 'hre')
+      const empire = document.territories.find((territory) => territory.id === 'hre')
       if (empire !== undefined) empire.wikidata = 'Q1'
       const after = cache.verdictsOf(document, 1, cities)
       expect(after).not.toBe(before)

@@ -3,7 +3,7 @@
 ## The rules of the drawing
 
 - **Never an outline of another century, no GISCO, no Cliopatria in Europe.** What no map shows is said as missing.
-- **The divisions of a country** (counties, provinces) are polities under it, in **its** colour — a hundred tones is the
+- **The divisions of a country** (counties, provinces) are territories under it, in **its** colour — a hundred tones is the
   rainbow he refused. Their links are proposals for the historian, never proof (CARTO-793).
 - **An occupation is hatched** (the dev, 2026-12-23): the occupied state keeps its ground and its own suzerain, and the
   occupier's claim gets the same rings; neither being the other's suzerain, the Cartographer hatches both colours.

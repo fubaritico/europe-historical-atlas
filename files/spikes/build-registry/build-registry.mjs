@@ -4,7 +4,7 @@
  * cached, and **measure what is missing** — the registry is the file every year file refers to, and nothing
  * in the editor can open until it exists (`files/plans/cartographer/format.md`).
  *
- * THE QUESTION THIS SPIKE PROBES: an OHM relation is not a polity, it is *a polity during one period*. The
+ * THE QUESTION THIS SPIKE PROBES: an OHM relation is not a territory, it is *a territory during one period*. The
  * Kingdom of France appears several times. So the work is **grouping**, and the only real decision is the
  * key: the Wikidata id when there is one, the normalised name otherwise. Grouping by name can merge two
  * homonyms from different eras, so that is counted rather than assumed away.
@@ -24,7 +24,7 @@
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
-/** A span longer than this, in years, makes a name-grouped polity a suspected bad merge. */
+/** A span longer than this, in years, makes a name-grouped territory a suspected bad merge. */
 const SUSPECT_SPAN_YEARS = 200
 
 /**
@@ -91,7 +91,7 @@ function slugify(name) {
 }
 
 /**
- * Pick the value seen most often, so a polity whose relations disagree about its rank still gets one.
+ * Pick the value seen most often, so a territory whose relations disagree about its rank still gets one.
  * @param {(string | undefined)[]} values - the candidate values, undefined where the tag was absent
  * @returns {string | null} the most frequent value, or `null` when none was present
  */
@@ -166,7 +166,7 @@ for (const element of elements) {
 /** @type {Set<string>} */
 const takenIds = new Set()
 /** @type {Record<string, unknown>[]} */
-const polities = []
+const territories = []
 
 for (const [, group] of groups) {
   const { members } = group
@@ -174,7 +174,7 @@ for (const [, group] of groups) {
   else stats.groupedByName += 1
 
   // One entry per distinct display name, dated by the earliest relation that carries it. This is what
-  // `format.md`'s dated names are for: regnum Francorum → regnum Franciae, one polity throughout.
+  // `format.md`'s dated names are for: regnum Francorum → regnum Franciae, one territory throughout.
   /** @type {Map<string, {text: string, from: number | null, lang: string}>} */
   const frenchNames = new Map()
   /** @type {Map<string, {text: string, lang: string}>} */
@@ -232,7 +232,7 @@ for (const [, group] of groups) {
   }
   takenIds.add(id)
 
-  polities.push({
+  territories.push({
     id,
     wikidata: group.qid,
     rank,
@@ -247,7 +247,7 @@ for (const [, group] of groups) {
   })
 }
 
-polities.sort((a, b) => String(a.id).localeCompare(String(b.id)))
+territories.sort((a, b) => String(a.id).localeCompare(String(b.id)))
 
 mkdirSync(dirname(outPath), { recursive: true })
 writeFileSync(
@@ -256,7 +256,7 @@ writeFileSync(
     {
       version: 1,
       source: 'OpenHistoricalMap (CC0) — identities only, built by files/spikes/build-registry',
-      polities,
+      territories,
       // OHM carries no suzerainty. Relations are editorial and will be entered in the Cartographer.
       relations: [],
     },
@@ -265,16 +265,16 @@ writeFileSync(
   )
 )
 
-/** @param {number} count @returns {string} the count as a percentage of the polities emitted */
-const pct = (count) => `${((count / Math.max(1, polities.length)) * 100).toFixed(1)} %`
+/** @param {number} count @returns {string} the count as a percentage of the territories emitted */
+const pct = (count) => `${((count / Math.max(1, territories.length)) * 100).toFixed(1)} %`
 
 console.warn(
-  `wrote ${outPath} — ${String(polities.length)} polities, ` +
+  `wrote ${outPath} — ${String(territories.length)} territories, ` +
     `${(statSync(outPath).size / 1024).toFixed(0)} KB\n` +
     `\nGROUPING (the question this spike probes)\n` +
     `  relations in cache     ${String(stats.elements)}\n` +
     `  nameless, skipped      ${String(stats.nameless)}\n` +
-    `  polities emitted       ${String(polities.length)}\n` +
+    `  territories emitted       ${String(territories.length)}\n` +
     `  grouped by Wikidata    ${String(stats.groupedByQid)}  (${pct(stats.groupedByQid)})\n` +
     `  grouped by name only   ${String(stats.groupedByName)}  (${pct(stats.groupedByName)})\n` +
     `  ...of those, spanning >${String(SUSPECT_SPAN_YEARS)}y — SUSPECT MERGES  ${String(stats.suspectMerges)}\n` +

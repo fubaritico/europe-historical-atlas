@@ -21,16 +21,16 @@ export interface MapSync extends Omit<HeldPicks, 'forget'> {
   differences: readonly MapDifference[] | null
   /** How far the writing is, or `null` when nothing is being written. */
   progress: { readonly done: number; readonly count: number } | null
-  /** The polities the last synchronisation could not write. */
+  /** The territories the last synchronisation could not write. */
   refusals: readonly SyncRefusal[]
   /** Write what is picked, then read the differences left. */
   synchronize: () => void
   /**
    * Name a suzerain.
-   * @param territory - its territory's number
+   * @param record - its record's number
    * @returns « royaume de France (Q70972) »
    */
-  suzerainName: (territory: number) => string
+  suzerainName: (record: number) => string
 }
 
 /**

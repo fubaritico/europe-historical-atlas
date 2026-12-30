@@ -27,7 +27,7 @@ const chunk = (body: Uint8Array): Uint8Array => {
 describe('png', () => {
   describe('happy path', () => {
     it('reads back every byte written, a nought alpha keeping its colour', () => {
-      // A polity's index in red and green, an edge's distance of nought in alpha: what a canvas would wipe out.
+      // A territory's index in red and green, an edge's distance of nought in alpha: what a canvas would wipe out.
       const pixels = new Uint8Array([7, 1, 200, 0, 9, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 0])
       expect(readBack(encodePng(pixels, 2, 2))).toEqual(pixels)
     })

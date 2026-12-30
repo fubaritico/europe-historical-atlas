@@ -1,6 +1,6 @@
 import { matchesFilter } from './matchesFilter'
 
-/** A row of a tree of polities: its id, its name, and how deep it stands — what the filter needs of it. */
+/** A row of a tree of territories: its id, its name, and how deep it stands — what the filter needs of it. */
 export interface TreeRow {
   /** Its id. */
   readonly id: string
@@ -10,7 +10,7 @@ export interface TreeRow {
   readonly depth: number
 }
 
-/** A tree of polities cut down to what answers a filter — `{Polities}`' rows, or `{Cities}`' advanced filters' boxes. */
+/** A tree of territories cut down to what answers a filter — `{Territories}`' rows, or `{Cities}`' advanced filters' boxes. */
 export interface FilteredRows<Row extends TreeRow = TreeRow> {
   /** The rows kept, in the tree's order: those that answer, and the suzerains above them. */
   rows: Row[]
@@ -25,7 +25,7 @@ export interface FilteredRows<Row extends TreeRow = TreeRow> {
  * is still read in its tree: « Champagne » shows the Kingdom of France, greyed, then the Champagne. The order is the
  * tree's, unchanged. An empty filter keeps every row and greys none.
  *
- * Pure, on rows in the tree's order (`polityRows`, or `{Cities}`' boxes built from them, CARTO-370): their depth is what
+ * Pure, on rows in the tree's order (`territoryRows`, or `{Cities}`' boxes built from them, CARTO-370): their depth is what
  * says who stands above whom — a row's suzerain is the nearest row before it one level up.
  * @param rows - the tree's rows, in its order
  * @param query - what was typed in the filter

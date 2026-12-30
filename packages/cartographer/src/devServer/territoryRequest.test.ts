@@ -77,7 +77,7 @@ describe('readTerritoryRequest', () => {
       expect(readTerritoryRequest('null')).toEqual({ refused: 'the request is not an object' })
     })
 
-    it('takes a polity that lasted a single year', () => {
+    it('takes a territory that lasted a single year', () => {
       expect(readTerritoryRequest(body({ existsFrom: 1100, existsTo: 1100 }))).not.toHaveProperty(
         'refused'
       )

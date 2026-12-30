@@ -30,11 +30,11 @@ const map = yearMapFrom(
       [11, 45],
     ],
     claims: [
-      { polity: 'west', rings: [[0, 1, 2, 3, 4, 5]] },
-      { polity: 'far', rings: [[6, 7, 8]] },
+      { territory: 'west', rings: [[0, 1, 2, 3, 4, 5]] },
+      { territory: 'far', rings: [[6, 7, 8]] },
     ],
   },
-  { polities: [{ id: 'west', name: 'West' }, { id: 'far', name: 'Far' }] }
+  { territories: [{ id: 'west', name: 'West' }, { id: 'far', name: 'Far' }] }
 )
 
 describe('shoreDistance', () => {
@@ -53,7 +53,7 @@ describe('offCoastStretches', () => {
   const found = offCoastStretches(map, shoreDistance(shores), isLand)
 
   it('finds the bulge into the sea, from the anchor where it leaves the shore to the one where it comes back', () => {
-    const west = found.filter((s) => s.polity === 'west')
+    const west = found.filter((s) => s.territory === 'west')
     assert.equal(west.length, 1)
     assert.equal(west[0].from, 2)
     assert.equal(west[0].to, 4)
@@ -61,26 +61,26 @@ describe('offCoastStretches', () => {
   })
 
   it('never counts a land border with nobody\u2019s ground as off the shore', () => {
-    assert.equal(found.filter((s) => s.polity === 'west').length, 1)
+    assert.equal(found.filter((s) => s.territory === 'west').length, 1)
   })
 
-  it('leaves a polity out of reach of the sea alone', () => {
-    assert.equal(found.some((s) => s.polity === 'far'), false)
+  it('leaves a territory out of reach of the sea alone', () => {
+    assert.equal(found.some((s) => s.territory === 'far'), false)
   })
 
-  it('leaves an edge another polity also draws: a land border is not a coast', () => {
+  it('leaves an edge another territory also draws: a land border is not a coast', () => {
     const shared = yearMapFrom(
       {
         year: 1300,
         anchors: map.anchors,
         claims: [
-          { polity: 'west', rings: [[0, 1, 2, 3, 4, 5]] },
-          { polity: 'other', rings: [[2, 3, 4, 7]] },
+          { territory: 'west', rings: [[0, 1, 2, 3, 4, 5]] },
+          { territory: 'other', rings: [[2, 3, 4, 7]] },
         ],
       },
-      { polities: [{ id: 'west', name: 'West' }, { id: 'other', name: 'Other' }] }
+      { territories: [{ id: 'west', name: 'West' }, { id: 'other', name: 'Other' }] }
     )
-    const west = offCoastStretches(shared, shoreDistance(shores), isLand).filter((s) => s.polity === 'west')
+    const west = offCoastStretches(shared, shoreDistance(shores), isLand).filter((s) => s.territory === 'west')
     assert.deepEqual(west, [])
   })
 })
@@ -93,25 +93,25 @@ describe('unclaimedShores', () => {
   const shore = [{ points: Array.from({ length: 21 }, (_, k) => /** @type {[number, number]} */ ([2, 44 + k / 10])), closed: false }]
   const square = (/** @type {number} */ east) =>
     yearMapFrom(
-      { year: 1300, anchors: [[0, 43.5], [east, 43.5], [east, 46.5], [0, 46.5]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [[0, 43.5], [east, 43.5], [east, 46.5], [0, 46.5]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
 
-  it('finds the shore a polity stops short of, all along it', () => {
+  it('finds the shore a territory stops short of, all along it', () => {
     const m = square(1.8)
     const found = unclaimedShores(m, shore, isLand, (p) => holdersAt(m, p))
     assert.equal(found.length, 1)
-    assert.equal(found[0].polity, 'p')
+    assert.equal(found[0].territory, 'p')
     assert.equal(found[0].points, 21)
     assert.ok(found[0].worstKm > 14 && found[0].worstKm < 18, String(found[0].worstKm))
   })
 
-  it('leaves a shore alone when the nearest polity is farther than a coast drawn short', () => {
+  it('leaves a shore alone when the nearest territory is farther than a coast drawn short', () => {
     const m = square(1.4)
     assert.deepEqual(unclaimedShores(m, shore, isLand, (p) => holdersAt(m, p)), [])
   })
 
-  it('finds nothing where the polity reaches the shore', () => {
+  it('finds nothing where the territory reaches the shore', () => {
     const m = square(2)
     assert.deepEqual(unclaimedShores(m, shore, isLand, (p) => holdersAt(m, p)), [])
   })
@@ -127,9 +127,9 @@ describe('shoreRetraces', () => {
     {
       year: 1300,
       anchors: [[0, 44], [2, 44], [2, 44.5], [2.3, 45], [2, 45.5], [2, 46], [0, 46]],
-      claims: [{ polity: 'p', rings: [[0, 1, 2, 3, 4, 5, 6]] }],
+      claims: [{ territory: 'p', rings: [[0, 1, 2, 3, 4, 5, 6]] }],
     },
-    { polities: [{ id: 'p', name: 'P' }] }
+    { territories: [{ id: 'p', name: 'P' }] }
   )
   const distance = shoreDistance(shore)
   const out = offCoastStretches(m, distance, isLand)
@@ -149,22 +149,22 @@ describe('shoreRetraces', () => {
 
   it('sends a ring wholly off the shore to the islands\u2019 ledger, never a retrace of one anchor', () => {
     const lone = yearMapFrom(
-      { year: 1300, anchors: [[2.3, 44], [3, 44], [3, 46], [2.3, 46]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [[2.3, 44], [3, 44], [3, 46], [2.3, 46]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const r = shoreRetraces(lone, shore, distance, isLand, offCoastStretches(lone, distance, isLand), [])
     assert.equal(r.runs.length, 0)
     assert.match(r.refused[0].why, /whole ring is off the shore/)
   })
 
-  it('brings a polity that stops short of the sea out to it, through a junction inland at each end', () => {
+  it('brings a territory that stops short of the sea out to it, through a junction inland at each end', () => {
     const short = yearMapFrom(
       {
         year: 1300,
         anchors: [[0, 44.2], [1.8, 44.2], [1.8, 44.6], [1.8, 45], [1.8, 45.4], [1.8, 45.8], [0, 45.8]],
-        claims: [{ polity: 'p', rings: [[0, 1, 2, 3, 4, 5, 6]] }],
+        claims: [{ territory: 'p', rings: [[0, 1, 2, 3, 4, 5, 6]] }],
       },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const shoreFound = unclaimedShores(short, shore, isLand, (q) => holdersAt(short, q))
     const r = shoreRetraces(short, shore, distance, isLand, [], shoreFound)
@@ -174,10 +174,10 @@ describe('shoreRetraces', () => {
 
   it('does not plan a retrace that would change nothing', () => {
     const onIt = yearMapFrom(
-      { year: 1300, anchors: [[0, 44], [2, 44], [2, 46], [0, 46]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [[0, 44], [2, 44], [2, 46], [0, 46]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
-    const r = shoreRetraces(onIt, shore, distance, isLand, [{ polity: 'p', ring: 0, from: 1, to: 2 }], [])
+    const r = shoreRetraces(onIt, shore, distance, isLand, [{ territory: 'p', ring: 0, from: 1, to: 2 }], [])
     assert.equal(r.runs.length, 0)
   })
 })
@@ -201,8 +201,8 @@ describe('ringsOnContours', () => {
   it('names a ring drawn on its contour, and not one off it', () => {
     const loop = /** @type {[number, number][]} */ ([[5, 44], [5.2, 44], [5.2, 44.2], [5, 44.2]])
     const m = yearMapFrom(
-      { year: 1300, anchors: [...loop, [6, 44], [6.4, 44], [6.4, 44.4]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3], [4, 5, 6]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [...loop, [6, 44], [6.4, 44], [6.4, 44.4]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3], [4, 5, 6]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const on = ringsOnContours(m, shoreDistance([{ points: loop, closed: true }]))
     assert.deepEqual([...on], [m.claims[0].rings[0]])
@@ -235,18 +235,18 @@ describe('the review of 2026-11-09, second round', () => {
   const shoreLine = [{ points: Array.from({ length: 21 }, (_, k) => /** @type {[number, number]} */ ([2, 44 + k / 10])), closed: false }]
   const landWest = (/** @type {readonly [number, number]} */ p) => p[0] < 2
 
-  it('plans the stretch on the ring of its own claim, when a polity holds two claims', () => {
+  it('plans the stretch on the ring of its own claim, when a territory holds two claims', () => {
     // Two claims of p: the first far inland, the second bulging out to sea between 44.5 and 45.5° N.
     const m = yearMapFrom(
       {
         year: 1300,
         anchors: [[-5, 40], [-4, 40], [-4, 41], [0, 44], [2, 44], [2, 44.5], [2.3, 45], [2, 45.5], [2, 46], [0, 46]],
         claims: [
-          { polity: 'p', rings: [[0, 1, 2]] },
-          { polity: 'p', rings: [[3, 4, 5, 6, 7, 8, 9]] },
+          { territory: 'p', rings: [[0, 1, 2]] },
+          { territory: 'p', rings: [[3, 4, 5, 6, 7, 8, 9]] },
         ],
       },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const distance = shoreDistance(shoreLine)
     const out = offCoastStretches(m, distance, landWest)
@@ -262,11 +262,11 @@ describe('the review of 2026-11-09, second round', () => {
     const sea = { points: /** @type {[number, number][]} */ ([[4, 45], [4, 44], [6, 44], [6, 46], [4, 46], [4, 45.5]]), closed: true }
     const land = (/** @type {readonly [number, number]} */ p) => p[0] < 4 || p[0] > 6 || p[1] < 44 || p[1] > 46
     const m = yearMapFrom(
-      { year: 1300, anchors: [[0, 43], [3.8, 43], [3.8, 47], [0, 47]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [[0, 43], [3.8, 43], [3.8, 47], [0, 47]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const found = unclaimedShores(m, [sea], land, (q) => holdersAt(m, q))
-    assert.equal(found.filter((f) => f.polity === 'p').length, 1)
+    assert.equal(found.filter((f) => f.territory === 'p').length, 1)
   })
 })
 
@@ -274,15 +274,15 @@ describe('the review of 2026-11-09, third round', () => {
   it('refuses a stretch whose anchors are not in its ring any more, never walking it round', () => {
     const shore = [{ points: Array.from({ length: 21 }, (_, k) => /** @type {[number, number]} */ ([2, 44 + k / 10])), closed: false }]
     const m = yearMapFrom(
-      { year: 1300, anchors: [[0, 44], [2, 44], [2, 46], [0, 46], [9, 9]], claims: [{ polity: 'p', rings: [[0, 1, 2, 3]] }] },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { year: 1300, anchors: [[0, 44], [2, 44], [2, 46], [0, 46], [9, 9]], claims: [{ territory: 'p', rings: [[0, 1, 2, 3]] }] },
+      { territories: [{ id: 'p', name: 'P' }] }
     )
-    const stale = [{ polity: 'p', claim: 0, ring: 0, from: 1, to: 4, whole: false }]
+    const stale = [{ territory: 'p', claim: 0, ring: 0, from: 1, to: 4, whole: false }]
     const r = shoreRetraces(m, shore, shoreDistance(shore), (p) => p[0] < 2, stale, [])
     assert.match(r.refused[0].why, /not in the map any more/)
   })
 
-  it('takes a closed shore wholly short of one polity as one stretch round, its closing segment counted', () => {
+  it('takes a closed shore wholly short of one territory as one stretch round, its closing segment counted', () => {
     // A small closed sea inside p's ground, p's hole drawn 16 km short of its shore all round.
     const sea = { points: /** @type {[number, number][]} */ ([[4, 44], [6, 44], [6, 46], [4, 46]]), closed: true }
     const land = (/** @type {readonly [number, number]} */ p) => p[0] < 4 || p[0] > 6 || p[1] < 44 || p[1] > 46
@@ -290,9 +290,9 @@ describe('the review of 2026-11-09, third round', () => {
       {
         year: 1300,
         anchors: [[0, 40], [10, 40], [10, 50], [0, 50], [3.8, 43.85], [6.2, 43.85], [6.2, 46.15], [3.8, 46.15]],
-        claims: [{ polity: 'p', rings: [[0, 1, 2, 3], [4, 5, 6, 7]] }],
+        claims: [{ territory: 'p', rings: [[0, 1, 2, 3], [4, 5, 6, 7]] }],
       },
-      { polities: [{ id: 'p', name: 'P' }] }
+      { territories: [{ id: 'p', name: 'P' }] }
     )
     const found = unclaimedShores(m, [sea], land, (q) => holdersAt(m, q))
     assert.equal(found.length, 1)

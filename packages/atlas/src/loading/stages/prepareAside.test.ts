@@ -256,7 +256,7 @@ describe('prepareAside', () => {
     it('qualifies a network failure recoverable, an absent file irreversible', async () => {
       const { pipeline } = await startedOn1100((year) => {
         if (year === 1200) return Promise.reject(new TypeError('Failed to fetch'))
-        if (year === 1300) return Promise.reject(httpError('yearPolities', '/years/1300', 404))
+        if (year === 1300) return Promise.reject(httpError('yearTerritories', '/years/1300', 404))
         return Promise.resolve(authoredIn(year))
       })
       const network = await pipeline.prepareAside(1200, () => true, QUIET)
@@ -378,7 +378,7 @@ describe('prepareAside', () => {
         assets: fakeAssets({
           regions: { load: (year: number) => Promise.resolve(authoredIn(year)) },
           imageTiles: {
-            // The key is the map's polities and registry, the same for every year here.
+            // The key is the map's territories and registry, the same for every year here.
             meta: () => Promise.resolve(tilesMeta(overlapsKey(AUTHORED_FILES))),
             tile: () => Promise.resolve(picture),
           },

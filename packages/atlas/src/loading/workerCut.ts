@@ -30,9 +30,9 @@ export interface WorkerCut {
   readonly settled: SettledYear
 }
 
-/** A year computed ahead (ATLAS-396): its polities as read, and what the worker prepared for them. */
+/** A year computed ahead (ATLAS-396): its territories as read, and what the worker prepared for them. */
 export interface AheadYear {
-  /** The year's polities — the very object the cut was keyed by, so laying it recuts nothing. */
+  /** The year's territories — the very object the cut was keyed by, so laying it recuts nothing. */
   readonly loaded: RegionSet
   /** What the worker prepared for them; `null` when nothing could be — a year the texture carries, no relief yet. */
   readonly cut: WorkerCut | null

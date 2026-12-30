@@ -11,7 +11,7 @@ export const ZONES = [
   'map',
   'dock',
   'status-bar',
-  'polities-panel',
+  'territories-panel',
   'layers-panel',
   'images-panel',
   'envelope-panel',
@@ -20,7 +20,7 @@ export const ZONES = [
   'overrides-panel',
   'line-panel',
   'stacking-menu',
-  'polity-dialogs',
+  'territory-dialogs',
   'tool-menu',
 ] as const
 

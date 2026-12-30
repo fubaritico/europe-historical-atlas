@@ -40,7 +40,7 @@ export function rebuildHatches(context: LayerContext, grid: { segX: number; segY
     (message) => {
       console.warn(message)
     },
-    { bounds, reachKm: BAND_REACH_KM, homage: homageLevels(authored.year.registry.polities) }
+    { bounds, reachKm: BAND_REACH_KM, homage: homageLevels(authored.year.registry.territories) }
   )
   handles.hatches = createHatchLayer({
     arrays,

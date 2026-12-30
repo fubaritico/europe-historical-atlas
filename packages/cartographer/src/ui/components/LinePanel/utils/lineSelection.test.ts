@@ -85,7 +85,7 @@ describe('readLineSelection', () => {
     })
 
     // The dev, 2026-12-07: a suzerain's extent shows its vassals' outline, and a marquee there must dress it.
-    it('reads a selected segment of another polity’s ring, the target’s first', () => {
+    it('reads a selected segment of another territory’s ring, the target’s first', () => {
       expect(selectedSegments(sharedBorderDocument(), 'fr-couronne', [1, 2, 4])).toEqual([
         [1, 2],
         [1, 4],

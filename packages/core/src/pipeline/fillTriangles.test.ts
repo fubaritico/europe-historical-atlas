@@ -144,7 +144,7 @@ describe('fillTriangles', () => {
       expect(area(fill ?? new Float32Array())).toBeCloseTo(64 - 36 + 16 - 4, 6)
     })
 
-    it('fills two separate rings of one polity, its mainland and an island', () => {
+    it('fills two separate rings of one territory, its mainland and an island', () => {
       const [fill] = fillTriangles(
         [{ rings: [ring([0, 0], [2, 0], [2, 2], [0, 2]), ring([5, 5], [6.5, 5], [6.5, 6.5])] }],
         GRID
@@ -152,7 +152,7 @@ describe('fillTriangles', () => {
       expect(area(fill ?? new Float32Array())).toBeCloseTo(4 + 1.125, 6)
     })
 
-    it('leaves empty what two overlapping rings of one polity cover twice, by the even-odd rule', () => {
+    it('leaves empty what two overlapping rings of one territory cover twice, by the even-odd rule', () => {
       // Two squares overlapping on [2, 4] × [2, 4]: a triangulator counts the overlap twice; the even-odd
       // rule — the editor's — leaves it empty.
       const a = ring([0, 0], [4, 0], [4, 4], [0, 4])
@@ -177,7 +177,7 @@ describe('fillTriangles', () => {
       expect(fillTriangles([{ rings: [square, square] }], GRID)[0]?.length).toBe(0)
     })
 
-    it('keeps the polities in the order given, one fill each', () => {
+    it('keeps the territories in the order given, one fill each', () => {
       const fills = fillTriangles(
         [
           { rings: [ring([0, 0], [1, 0], [1, 1], [0, 1])] },
@@ -193,7 +193,7 @@ describe('fillTriangles', () => {
   })
 
   describe('managed errors', () => {
-    it('returns an empty fill for a polity with no ring', () => {
+    it('returns an empty fill for a territory with no ring', () => {
       expect(fillTriangles([{ rings: [] }], GRID)[0]?.length).toBe(0)
     })
 

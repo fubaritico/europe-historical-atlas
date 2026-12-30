@@ -47,7 +47,7 @@ const jiraLabel = (name) => name.replaceAll(' · ', '-').replaceAll(/[\s']+/g, '
 /**
  * Trello's Markdown → Jira's wiki markup, the format the import's own sample uses (`_italics_ or *bold*`).
  * Code is set aside first so nothing inside it is rewritten; a brace outside code is escaped, or Jira would read
- * `{Polities}` as a macro.
+ * `{Territories}` as a macro.
  * @param {string} text - A description or a comment as Trello holds it.
  * @param {string} key - The Jira project key, for links between tickets.
  * @returns {string} The same text in wiki markup.

@@ -5,15 +5,15 @@ import { createYearDocument } from '../data/yearDocument'
 import { pointInRings } from '../geo/pointInRing'
 
 import { carveInFront, carveOutOfSuzerain } from './carve'
-import { addAnchor, addPolity, closeRing } from './documentEdits'
+import { addAnchor, addTerritory, closeRing } from './documentEdits'
 
 import type { Carving, CarvingFault, CarvingHeld } from './carve'
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 const source = [{ id: 0, name: 'reported by eye', licence: 'fact' }]
 
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -46,28 +46,28 @@ function france(): YearDocument {
     [0, 20],
     [0, 10],
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('aquitaine', 'france'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('aquitaine', 'france'))
   closeRing(doc, 'france', [0, 1, 2, 3, 4, 5])
   return doc
 }
 
-/** Close an outline for a polity and carve it, as the Cartographer does at close. */
+/** Close an outline for a territory and carve it, as the Cartographer does at close. */
 function closeAndCarve(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   ring: number[]
 ): Carving | CarvingFault | CarvingHeld | null {
-  closeRing(doc, polityId, ring)
-  const claim = doc.claims.find((each) => each.polity === polityId)
+  closeRing(doc, territoryId, ring)
+  const claim = doc.claims.find((each) => each.territory === territoryId)
   const closed = claim?.rings.at(-1)
   if (closed === undefined) throw new Error('fixture: the outline did not close')
-  return carveOutOfSuzerain(doc, polityId, closed)
+  return carveOutOfSuzerain(doc, territoryId, closed)
 }
 
 /** France's own rings, as coordinates. */
 function domainOf(doc: YearDocument, id = 'france'): [number, number][][] {
-  const rings = doc.claims.find((claim) => claim.polity === id)?.rings ?? []
+  const rings = doc.claims.find((claim) => claim.territory === id)?.rings ?? []
   return rings.map((ring) =>
     ring.flatMap((index) => {
       const point = doc.anchors[index]
@@ -91,7 +91,7 @@ describe('carveOutOfSuzerain', () => {
       expect(carving).toEqual({ suzerain: 'france', crossings: 0, rings: 1 })
       expect(frenchAt(doc, [5, 5])).toBe(false)
       expect(frenchAt(doc, [15, 15])).toBe(true)
-      const ring = doc.claims.find((claim) => claim.polity === 'france')?.rings[0] ?? []
+      const ring = doc.claims.find((claim) => claim.territory === 'france')?.rings[0] ?? []
       expect(ring).toContain(inner)
       expect(ring).not.toContain(0)
     })
@@ -101,7 +101,7 @@ describe('carveOutOfSuzerain', () => {
     // The dev, 2026-11-05 (open-outlines.md): the suzerain is not carved while its outline is open.
     it('holds the carving back, writing nothing to the suzerain, while its outline is open', () => {
       const doc = france()
-      const suzerain = doc.claims.find((claim) => claim.polity === 'france')
+      const suzerain = doc.claims.find((claim) => claim.territory === 'france')
       if (suzerain !== undefined) suzerain.open = [0]
       const before = [...(suzerain?.rings[0] ?? [])]
       const [inner] = anchors(doc, [[10, 10]])
@@ -122,7 +122,7 @@ describe('carveOutOfSuzerain', () => {
       ])
       closeAndCarve(doc, 'aquitaine', hole)
 
-      const rings = doc.claims.find((claim) => claim.polity === 'france')?.rings ?? []
+      const rings = doc.claims.find((claim) => claim.territory === 'france')?.rings ?? []
       expect(rings).toHaveLength(2)
       expect(rings.some((ring) => [...ring].sort().join() === [...hole].sort().join())).toBe(true)
       expect(frenchAt(doc, [6, 6])).toBe(false)
@@ -141,8 +141,8 @@ describe('carveOutOfSuzerain', () => {
 
       expect(carving).toEqual({ suzerain: 'france', crossings: 2, rings: 1 })
       const crossings = [6 + 4, 6 + 5]
-      const frenchRing = doc.claims.find((claim) => claim.polity === 'france')?.rings[0] ?? []
-      const vassalRing = doc.claims.find((claim) => claim.polity === 'aquitaine')?.rings[0] ?? []
+      const frenchRing = doc.claims.find((claim) => claim.territory === 'france')?.rings[0] ?? []
+      const vassalRing = doc.claims.find((claim) => claim.territory === 'aquitaine')?.rings[0] ?? []
       for (const index of crossings) {
         expect(frenchRing).toContain(index)
         expect(vassalRing).toContain(index)
@@ -158,7 +158,7 @@ describe('carveOutOfSuzerain', () => {
         [30, 0],
         [30, 20],
       ])
-      addPolity(doc, polity('hre'))
+      addTerritory(doc, territory('hre'))
       closeRing(doc, 'hre', [2, empire[0] ?? -1, empire[1] ?? -1, 3])
       closeAndCarve(
         doc,
@@ -171,7 +171,7 @@ describe('carveOutOfSuzerain', () => {
         ])
       )
 
-      const hreRing = doc.claims.find((claim) => claim.polity === 'hre')?.rings[0] ?? []
+      const hreRing = doc.claims.find((claim) => claim.territory === 'hre')?.rings[0] ?? []
       expect(hreRing).toHaveLength(6)
     })
 
@@ -188,7 +188,7 @@ describe('carveOutOfSuzerain', () => {
         ])
       )
 
-      expect(doc.claims.find((claim) => claim.polity === 'france')?.rings).toHaveLength(2)
+      expect(doc.claims.find((claim) => claim.territory === 'france')?.rings).toHaveLength(2)
       expect(frenchAt(doc, [10, 4])).toBe(true)
       expect(frenchAt(doc, [10, 16])).toBe(true)
       expect(frenchAt(doc, [10, 10])).toBe(false)
@@ -224,9 +224,9 @@ describe('carveOutOfSuzerain', () => {
   })
 
   describe('managed errors', () => {
-    it('carves nothing for a polity owing nobody', () => {
+    it('carves nothing for a territory owing nobody', () => {
       const doc = france()
-      addPolity(doc, polity('castile'))
+      addTerritory(doc, territory('castile'))
       const before = JSON.stringify(doc.claims[0])
       const ring = anchors(doc, [
         [5, 5],
@@ -241,8 +241,8 @@ describe('carveOutOfSuzerain', () => {
 
     it('carves nothing from a suzerain with no domain of its own', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('hre'))
-      addPolity(doc, polity('saxony', 'hre'))
+      addTerritory(doc, territory('hre'))
+      addTerritory(doc, territory('saxony', 'hre'))
 
       expect(
         closeAndCarve(
@@ -259,7 +259,7 @@ describe('carveOutOfSuzerain', () => {
 
     it('carves nothing for an outline lying wholly outside the suzerain', () => {
       const doc = france()
-      const before = doc.claims.find((claim) => claim.polity === 'france')?.rings[0]?.slice()
+      const before = doc.claims.find((claim) => claim.territory === 'france')?.rings[0]?.slice()
 
       expect(
         closeAndCarve(
@@ -272,13 +272,13 @@ describe('carveOutOfSuzerain', () => {
           ])
         )
       ).toBeNull()
-      expect(doc.claims.find((claim) => claim.polity === 'france')?.rings[0]).toEqual(before)
+      expect(doc.claims.find((claim) => claim.territory === 'france')?.rings[0]).toEqual(before)
     })
 
     // The dev, 2026-11-12, Hum over Serbia, both Duklja's: a co-vassal under the outline gives its ground too.
     it('carves a co-vassal the outline covers, as it carves the suzerain', () => {
       const doc = france()
-      addPolity(doc, polity('poitou', 'france'))
+      addTerritory(doc, territory('poitou', 'france'))
       const aquitaine = anchors(doc, [
         [30, 0],
         [40, 0],
@@ -302,9 +302,9 @@ describe('carveOutOfSuzerain', () => {
       expect(pointInRings([37, 7], domainOf(doc, 'poitou'))).toBe(true)
     })
 
-    it('never carves a polity outside the suzerain’s extent', () => {
+    it('never carves a territory outside the suzerain’s extent', () => {
       const doc = france()
-      addPolity(doc, polity('empire'))
+      addTerritory(doc, territory('empire'))
       const empire = anchors(doc, [
         [30, 0],
         [40, 0],
@@ -323,7 +323,7 @@ describe('carveOutOfSuzerain', () => {
         ])
       )
 
-      expect(doc.claims.find((claim) => claim.polity === 'empire')?.rings).toEqual([empire])
+      expect(doc.claims.find((claim) => claim.territory === 'empire')?.rings).toEqual([empire])
     })
 
     // Croatia in Hungary, Bosnia in Serbia (1100, 2026-11-12): a side running along the suzerain's limit between
@@ -352,7 +352,7 @@ describe('carveOutOfSuzerain', () => {
     // A refusal on the second domain puts back the first one carved, and the crossings it placed.
     it('puts the whole document back when the difference throws on a later domain', () => {
       const doc = france()
-      addPolity(doc, polity('poitou', 'france'))
+      addTerritory(doc, territory('poitou', 'france'))
       closeRing(
         doc,
         'poitou',
@@ -380,7 +380,7 @@ describe('carveOutOfSuzerain', () => {
 
       const carving = closeAndCarve(doc, 'aquitaine', outline)
       spy.mockRestore()
-      doc.claims = doc.claims.filter((claim) => claim.polity !== 'aquitaine')
+      doc.claims = doc.claims.filter((claim) => claim.territory !== 'aquitaine')
 
       expect(carving).toEqual({
         suzerain: 'france',
@@ -401,8 +401,8 @@ describe('carveOutOfSuzerain', () => {
         [20, 20],
         [0, 20],
       ])
-      addPolity(doc, polity('france'))
-      addPolity(doc, polity('aquitaine', 'france'))
+      addTerritory(doc, territory('france'))
+      addTerritory(doc, territory('aquitaine', 'france'))
       closeRing(
         doc,
         'france',
@@ -439,8 +439,8 @@ describe('carveOutOfSuzerain', () => {
         [20, 20],
         [0, 20],
       ])
-      addPolity(doc, polity('france'))
-      addPolity(doc, polity('aquitaine', 'france'))
+      addTerritory(doc, territory('france'))
+      addTerritory(doc, territory('aquitaine', 'france'))
       closeRing(
         doc,
         'france',
@@ -476,7 +476,7 @@ describe('carveOutOfSuzerain', () => {
         ])
       )
 
-      expect(doc.claims.find((claim) => claim.polity === 'france')?.rings).toEqual([])
+      expect(doc.claims.find((claim) => claim.territory === 'france')?.rings).toEqual([])
     })
   })
 })
@@ -492,8 +492,8 @@ function family(): YearDocument {
     [20, 0],
     [20, 10],
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('aquitaine', 'france'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('aquitaine', 'france'))
   closeRing(doc, 'france', [0, 1, 2, 3])
   closeRing(doc, 'aquitaine', [1, 4, 5, 2])
   return doc
@@ -502,7 +502,7 @@ function family(): YearDocument {
 /** Close an outline for France in front, as ‹alt› does at the close. */
 function closeInFront(doc: YearDocument, ring: number[]): Carving | CarvingFault | null {
   closeRing(doc, 'france', ring)
-  const closed = doc.claims.find((each) => each.polity === 'france')?.rings.at(-1)
+  const closed = doc.claims.find((each) => each.territory === 'france')?.rings.at(-1)
   if (closed === undefined) throw new Error('fixture: the outline did not close')
   return carveInFront(doc, 'france', closed)
 }
@@ -531,7 +531,7 @@ describe('carveInFront', () => {
   describe('variants', () => {
     it('takes a co-vassal’s ground for a vassal, up its whole family', () => {
       const doc = family()
-      addPolity(doc, polity('poitou', 'france'))
+      addTerritory(doc, territory('poitou', 'france'))
       closeRing(
         doc,
         'poitou',
@@ -550,7 +550,7 @@ describe('carveInFront', () => {
         [4, 6],
       ])
       closeRing(doc, 'aquitaine', ring)
-      const closed = doc.claims.find((each) => each.polity === 'aquitaine')?.rings.at(-1) ?? []
+      const closed = doc.claims.find((each) => each.territory === 'aquitaine')?.rings.at(-1) ?? []
       const carving = carveInFront(doc, 'aquitaine', closed)
 
       expect(carving).toMatchObject({ taken: ['france', 'poitou'] })
@@ -562,7 +562,7 @@ describe('carveInFront', () => {
     // Review QUAL-004: a family member whose outline is open reads no area — left as it is, not named.
     it('leaves a family member whose outline is open as it is', () => {
       const doc = family()
-      const aquitaine = doc.claims.find((claim) => claim.polity === 'aquitaine')
+      const aquitaine = doc.claims.find((claim) => claim.territory === 'aquitaine')
       if (aquitaine === undefined) throw new Error('fixture: no Aquitaine')
       aquitaine.open = [0]
       const before = JSON.stringify(aquitaine.rings)
@@ -580,9 +580,9 @@ describe('carveInFront', () => {
       expect(JSON.stringify(aquitaine.rings)).toBe(before)
     })
 
-    it('never takes from a polity outside the family', () => {
+    it('never takes from a territory outside the family', () => {
       const doc = family()
-      addPolity(doc, polity('empire'))
+      addTerritory(doc, territory('empire'))
       const empire = anchors(doc, [
         [30, 0],
         [40, 0],
@@ -601,7 +601,7 @@ describe('carveInFront', () => {
       )
 
       expect(carving).toBeNull()
-      expect(doc.claims.find((claim) => claim.polity === 'empire')?.rings).toEqual([empire])
+      expect(doc.claims.find((claim) => claim.territory === 'empire')?.rings).toEqual([empire])
     })
   })
 
@@ -620,7 +620,7 @@ describe('carveInFront', () => {
       })
       const carving = closeInFront(doc, outline)
       spy.mockRestore()
-      const france = doc.claims.find((claim) => claim.polity === 'france')
+      const france = doc.claims.find((claim) => claim.territory === 'france')
       france?.rings.pop()
 
       expect(carving).toHaveProperty('reason')

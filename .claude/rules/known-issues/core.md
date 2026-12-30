@@ -14,7 +14,7 @@ Open issues of `packages/core`: the document model, the history, the derivations
   exiger que les deux ancres soient **consécutives sur le trait de côte**, pas seulement prises dessus.
   **Sévérité : à savoir.**
 - **Un geste modifie le document AVANT que l'historique l'enregistre : si la copie échoue entre les deux,
-  `ctrl+z` ne peut plus revenir dessus.** Relevé en écrivant `createPolity` (4d-2 (c1), 08/10), et **écrit
+  `ctrl+z` ne peut plus revenir dessus.** Relevé en écrivant `createTerritory` (4d-2 (c1), 08/10), et **écrit
   une fois ici plutôt qu'argumenté à chaque action** : les gestes de dessin de `(d)` — poser une ancre, en
   déplacer une, fermer un anneau — auront tous cette forme.
   **Dans l'ordre** : (1) le geste modifie le document, (2) l'historique en prend une copie pour pouvoir y
@@ -69,8 +69,8 @@ Open issues of `packages/core`: the document model, the history, the derivations
   **Severity: cosmétique.**
 - **A hole that overflows its outline makes the atlas fail the whole year** (2026-11-13): `polygon-clipping`'s union of a
   realm (`pipeline/vassalBands.ts`, `unionRings`) threw *"Unable to find segment … in SweepLine tree"* on a Hungarian
-  enclave whose corner lay 40 m outside Croatia — no polity drawn, a message nobody can read. Fixed in the data
-  (`3e5d00c`). **Remedy**: the maps' diagnostic in the CI, which names the polity, the ring and the point — CORE-428.
+  enclave whose corner lay 40 m outside Croatia — no territory drawn, a message nobody can read. Fixed in the data
+  (`3e5d00c`). **Remedy**: the maps' diagnostic in the CI, which names the territory, the ring and the point — CORE-428.
   **Severity: gênant.**
 - **The rank check says nothing of a rank with no score** (2026-11-20, CORE-489, reviews ARCH-002 · QUAL-003;
   `data/ranks.rankScore`): the despotate (the dev: not decided — it does not appear before 1204, to settle before the
@@ -80,15 +80,15 @@ Open issues of `packages/core`: the document model, the history, the derivations
   call); and, on the CMS's city sheet, a title whose territory's kind the answer did not carry. A chain through one
   of them is not checked at that step, and no line says so. **Remedy**: a score for the episcopal lordship and the
   despotate, the dev's to give. **Severity: à savoir.**
-- **The fold leaves slivers where a folded polity and its neighbours do not share their anchors, and one receiver's
+- **The fold leaves slivers where a folded territory and its neighbours do not share their anchors, and one receiver's
   shape is then refused** (2026-11-29, CARTO-588, seen in the dev's atlas): `data/atlasFold` removes a shared limit by
   its two anchor indices, so it needs both outlines on the same anchors. Measured: 73 rings of six points or fewer left
   in the 24 receivers of the detailed 1200, 78 in the atlas's 1200 — in the drawing, not made by the simplification —
   and `polygon-clipping` refuses the folded shape of the Duchy of Spoleto (and of Aquitaine in the detail): *"Unable to
   complete output ring"*, a `console.error`, **its overlaps not hatched**; its fill, its borders and its name are drawn.
   Unfolded, no shape of either map is refused. Dropping the rings of no area (six of them) did not cure Spoleto — tried
-  and taken back. **Remedy**: in the data, the folded polities welded on their neighbours' anchors (the historian's
+  and taken back. **Remedy**: in the data, the folded territories welded on their neighbours' anchors (the historian's
   scripts; `editor/anchorWeld` does it for a paste); in the code, only if the data cannot — the diagnostic of CORE-428
-  naming the polity and the point. **Since the evening of 2026-11-29** the historian's
+  naming the territory and the point. **Since the evening of 2026-11-29** the historian's
   clean-up welded the map: 23 such rings left in 1200, and no shape refused any more — Spoleto's overlaps are hatched.
   **Severity: cosmétique.**

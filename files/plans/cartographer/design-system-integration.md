@@ -28,7 +28,7 @@ no longer accepted as props, and a `defaultValue` matching no tab selects the fi
 READMEs ship in `node_modules/@fubaritico/react/dist/components/<Name>/README.md`; read their
 **Notes** before using a component.
 
-**Every component the polity form needs is there**: `Modal`, `Input`, `Dropdown`, `Listbox`,
+**Every component the territory form needs is there**: `Modal`, `Input`, `Dropdown`, `Listbox`,
 `Checkbox`, `Button`, `IconButton`, `Typography`, `Tabs`, `Tooltip`, `Alert`.
 
 **What is not there, and only one of them matters to us**: no colour picker, no `Toast`, no
@@ -191,10 +191,10 @@ reading of the screens), not the `{Details}` panel `design/03` drew.
 
 ### 5 · Then, and only then, `4d-2 (c2)`
 
-The polity form itself, which is what all of the above exists for: `[+ New polity]`, the eight
+The territory form itself, which is what all of the above exists for: `[+ New territory]`, the eight
 fields, the target notice. The **state is already built and tested** (step `4d-2 (c1)`, 2026-10-08):
-`createPolity`, `toolSlice.aimAt`, `describeDrawingTarget`, `core/editor/polityId`. The wiring is two
-lines — `if (createPolity(p, step)) aimAt(p.id)`.
+`createTerritory`, `toolSlice.aimAt`, `describeDrawingTarget`, `core/editor/territoryId`. The wiring is two
+lines — `if (createTerritory(p, step)) aimAt(p.id)`.
 
 **The colour field, and the dev's call of 2026-10-09**: there is no colour picker in the design
 system and he will look at building one *after* a `Toast`. Until then the form offers **no colour**

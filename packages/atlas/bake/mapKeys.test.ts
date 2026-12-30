@@ -76,16 +76,18 @@ function bakedOutput(paths: YearBakePaths): Record<string, string> {
 // the same day, the level a people gives way at (`READY_YEAR_VERSION` 10).
 // The same day, version 4: the names' texts by the short name's new rule (CARTO-836) — this fixture's are the same.
 // 2026-12-30, version 5: the short name of the language written (CARTO-840) — this fixture's are the same.
+// The same day, what a map draws named a territory in the files too (`BAKED_OVERLAPS_VERSION` 2, `BAKED_NAMES_VERSION` 2,
+// `READY_YEAR_VERSION` 11, CARTO-844), in the fingerprints; the tiles' pictures are the same bytes.
 const BAKED_AT_VERSION = {
   version: 5,
   output: {
-    'years/1100/overlaps.json': 'xedpc4.15bqkjo.104',
-    'years/1100/tiles.json': 'qbi0zj.1ohrvp.460',
+    'years/1100/overlaps.json': 'bq5nek.15200zg.108',
+    'years/1100/tiles.json': '1jp0q1p.rz69ol.460',
     'years/1100/tiles/0/0-0.png': '5a3emp.iczi3.1398104',
     'years/1100/tiles/1/0-0.png': '1vbbzgz.1a4iqp1.1398104',
     'years/1100/tiles/2/0-0.png': 'c984p2.1ke1pf6.1398104',
     'years/1100/tiles/3/0-0.png': '1wtohbz.n6zfh7.1398104',
-    'years/1100/year.ready.bin': '159lg.12ruk30.964',
+    'years/1100/year.ready.bin': 'v68jmm.30xf54.968',
   },
 } as const
 

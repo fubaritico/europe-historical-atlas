@@ -11,7 +11,7 @@ free under the licence of section 2.
    distribute it, make changes or new works based on it, or use it commercially.
 
 2. THE MAPS' OUTLINES — the geometry of the historical years drawn for this project
-   (`packages/atlas/public/years/<year>/polities.json`, the borders derived from it, `borders.json`) and every
+   (`packages/atlas/public/years/<year>/territories.json`, the borders derived from it, `borders.json`) and every
    download of those outlines the site offers — are licensed under the Creative Commons
    Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0,
    <https://creativecommons.org/licenses/by-sa/4.0/>). Credit them as « Europe Historical Atlas, Stéphane

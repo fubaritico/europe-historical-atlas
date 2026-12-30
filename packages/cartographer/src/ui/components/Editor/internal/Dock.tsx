@@ -16,7 +16,7 @@ import type { DockGeometry, DropTarget } from '../../PanelFrame'
 const IMAGE_MODE_PANELS: readonly PanelId[] = ['images', 'envelope', 'transform']
 
 /**
- * The panels — `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}`, `{Images}` — docked in the right column in the order
+ * The panels — `{Territories}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}`, `{Images}` — docked in the right column in the order
  * the author left them, or floating over the window (CARTO-342). Each is in a frame that moves and resizes it; the
  * column holds the insertion line a dragged panel docks at, and its left edge widens or narrows it.
  *

@@ -13,7 +13,7 @@ Every control name below is **provisional**. It names an _intention_, not a deci
 | notation         | means                                            |
 | ---------------- | ------------------------------------------------ |
 | `[Do the thing]` | a button or menu item                            |
-| `{Panel}`        | a named region of the screen; `{Polities}` is the panel titled « Territoires » since 2026-12-30 (CARTO-844) — the prose below says « a polity » until the code is renamed |
+| `{Panel}`        | a named region of the screen; `{Territories}` is the panel titled « Territoires » since 2026-12-30 (CARTO-844) — the prose below says « a territory » until the code is renamed |
 | `‹key›`          | a keyboard key                                   |
 | `⟨tool⟩`         | a selected tool, which changes what a click does |
 
@@ -25,7 +25,7 @@ Every control name below is **provisional**. It names an _intention_, not a deci
 | #   | file                                                      | what it covers                                                                      |
 | --- | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | 01  | [open and navigate](s01-open-and-navigate.md)             | open an existing OHM payload, read it, move around it                               |
-| 02  | [create a polity](s02-create-france-1100.md)              | **the central case** — the Kingdom of France at 1100, which OHM has no geometry for |
+| 02  | [create a territory](s02-create-france-1100.md)              | **the central case** — the Kingdom of France at 1100, which OHM has no geometry for |
 | 03  | [edit an existing border](s03-edit-existing-border.md)    | improve what was imported: move, insert, delete vertices                            |
 | 04  | [save and reopen](s04-save-and-reopen.md)                 | the round trip — an editor that only exports is a sketchpad                         |
 | 05  | [derive a year](s05-derive-a-year.md)                     | 1100 → 1110: seed, add, remove, modify, and the diff                                |
@@ -39,18 +39,18 @@ Every control name below is **provisional**. It names an _intention_, not a deci
 | 13  | [overrides](s13-overrides.md)                             | taking the hand on colours and lines, and the one place they are all visible        |
 | 14  | [the History panel](s14-history-panel.md)                 | the line listed, reached in one click, and the markers that survive a truncation    |
 | 15  | [offline and online](s15-offline-and-online.md)         | **integration, not interface** — where a saved year goes, and how the atlas reads it |
-| 16  | [stacking order](s16-stacking-order.md)                   | which fill is painted over which: Illustrator's four Arrange commands, from {Polities} |
+| 16  | [stacking order](s16-stacking-order.md)                   | which fill is painted over which: Illustrator's four Arrange commands, from {Territories} |
 | 17  | [the tools wait for the zoom](s17-tools-wait-for-the-zoom.md) | from afar the overview, close up the tools: a snap reach on the ground decides (`H-34`) |
 | 18  | [nothing drawn is lost](s18-autosave.md)                  | ~~the draft~~, replaced 2026-11-02 by the automatic save of s19; rung 3 (the map changed on disk) stays (CARTO-238) |
 | 19  | [a map is a folder](s19-maps-as-folders.md)               | Open…, Save, Save as…, Save a copy; the question before opening; the view kept; the automatic save (CARTO-340) |
 | 20  | [the cities as guides](s20-cities-panel.md)               | `{Cities}`: an eye per city, none at opening; a double-click says who holds it (CARTO-193) |
 | 21  | [the panels moved and docked](s21-panels-moved-and-docked.md) | dragged by the head, floating or docked, magnetised to the right column, resized, kept (CARTO-342) |
-| 22  | [copy and paste between maps](s22-copy-paste.md) | a polity, a stretch, a sheet — copied in one map, pasted in place in another; the menu bar (CARTO-345) |
+| 22  | [copy and paste between maps](s22-copy-paste.md) | a territory, a stretch, a sheet — copied in one map, pasted in place in another; the menu bar (CARTO-345) |
 | 23  | [behind the CMS's account](s23-sign-in.md) | the sign-in where the map would be, the chrome greyed, the session kept, expired, the CMS stopped (CARTO-535) |
 | 24  | [the start screen](s24-start-screen.md) | no map opened by itself: « Nouvelle carte… », « Ouvrir… », the last maps; « Fermer la carte »; no address (CARTO-536) |
 | 25  | [bending and merging a reference image](s25-reference-image-envelope.md) | {Enveloppe} and {Transformer}, the gear of a row, « Fusionner la transformation », « Réinitialiser », the original set aside (CARTO-703, CARTO-705) |
-| 26  | [choosing several polities](s26-choose-several-polities.md) | the choice in {Polities} by an operating system's rules (a click, ‹ctrl›, ‹shift›), the target kept apart, deleting the choice in one step (CARTO-769) |
-| 27  | [synchronizing a polity with the CMS](s27-synchronize-polity.md) | « Synchronize territory »: found by an identifier, looked for or created, the value kept picked field by field, written on both sides (CARTO-794) |
+| 26  | [choosing several territories](s26-choose-several-territories.md) | the choice in {Territories} by an operating system's rules (a click, ‹ctrl›, ‹shift›), the target kept apart, deleting the choice in one step (CARTO-769) |
+| 27  | [synchronizing a territory with the CMS](s27-synchronize-territory.md) | « Synchronize territory »: found by an identifier, looked for or created, the value kept picked field by field, written on both sides (CARTO-794) |
 
 ## The two tools — decided 2026-09-22
 
@@ -112,7 +112,7 @@ avec un bord bleu, comme dans Illustrator."_
 | the anchor just placed, while drawing      | solid blue — the rubber band starts there |
 | earlier anchors of the outline being drawn | white, blue outline                       |
 
-**The selection blue is a reserved ink**, never one of the polity palette's colours: the palette holds a
+**The selection blue is a reserved ink**, never one of the territory palette's colours: the palette holds a
 slate blue `#54719b`, and a solid blue anchor sitting on it would vanish. A11Y-101 measured that on this
 palette no single ink clears the contrast floor everywhere, which is why the white square keeps its blue
 outline — the two inks sit at opposite ends of the lightness scale, so one of them always separates from
@@ -130,11 +130,11 @@ transform box, and for the same reason: nothing here is ever rotated or scaled.
 > _"Le lien entre les dates, ce sont les personnes qui s'y connaissent en histoire. L'application est une
 > visionneuse, avec une quantité d'informations que l'on peut consulter au clic."_
 
-**Nothing models continuity across time.** No entity says "this is the same polity two centuries later" —
+**Nothing models continuity across time.** No entity says "this is the same territory two centuries later" —
 that is the reader's judgement, and it is what a reader of a historical atlas is better at than we are.
 Hence: a registry per year, no dated names, no derivation tree. And hence, on the other side,
 **repetition is free**: reloading a year reloads everything anyway, so anything that helps an author
-validate a polity is carried from year to year without a second thought.
+validate a territory is carried from year to year without a second thought.
 
 ## Every rule in these files is a default, not a law
 
@@ -171,7 +171,7 @@ Background:
   And it carries [↶ Undo] and [↷ Redo], both disabled
   And ⟨navigate⟩ is the active tool
   And no file is loaded
-  And the {Polities} panel is empty
+  And the {Territories} panel is empty
   And the title bar reads "Cartographer — no file"
 ```
 
@@ -179,10 +179,10 @@ Background:
 
 Measured 2026-09-22, recorded in the groundwork document:
 
-- `europe-1100.json` holds **51 polities**, assembled from OHM at 98.1 %.
+- `europe-1100.json` holds **51 territories**, assembled from OHM at 98.1 %.
 - **The Kingdom of France has no geometry at all** — it exists in OHM as a label-only relation carrying
   its name, `border_type=kingdom` and `place=country`, and produced no ring.
-- Median **108 vertices per polity**; the heaviest in frame is the Holy Roman Empire at 894, Byzantium at
+- Median **108 vertices per territory**; the heaviest in frame is the Holy Roman Empire at 894, Byzantium at
   2 258 out of 51.
 - Rasterising a year at the 4× grid costs **~825 ms** — so a raster refresh cannot happen per vertex.
 - Coverage is **~45 % of Europe**: Castile, Kievan Rus', Denmark, Bohemia, northern Italy and al-Andalus
@@ -190,9 +190,9 @@ Measured 2026-09-22, recorded in the groundwork document:
 
 ## Vocabulary
 
-- **polity** — an entity with an identity: a name, a rank, dates, possibly a suzerain. `Kingdom of
-France`, `Duchy of Aquitaine`. One polity per _title_, so a person holding two titles is two polities.
-- **claim** — a polity's territory at a date, as closed rings.
+- **territory** — an entity with an identity: a name, a rank, dates, possibly a suzerain. `Kingdom of
+France`, `Duchy of Aquitaine`. One territory per _title_, so a person holding two titles is two territories.
+- **claim** — a territory's ground at a date, as closed rings.
 - **anchor** — a point of an outline, as Illustrator names it. Same thing as a **vertex**; "anchor" when
   talking about the gesture, "vertex" when talking about the stored data.
 - **handle** — the small square drawn on screen for an anchor, so it can be aimed at. **Not** a Bézier
@@ -204,4 +204,4 @@ France`, `Duchy of Aquitaine`. One polity per _title_, so a person holding two t
   drawing.
 - **stretch** — a run of border between two anchors, carrying its own provenance.
 - **derived border** — the line between two fills. Never drawn by hand, always computed.
-- **unclaimed** — land no polity claims. The thing the contributor is hunting.
+- **unclaimed** — land no territory claims. The thing the contributor is hunting.

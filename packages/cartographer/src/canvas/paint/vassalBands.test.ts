@@ -38,7 +38,7 @@ vi.mock('@europe-historical-atlas/core/geo/signedDistance', async (importOrigina
 /** The Empire made a vassal of France. */
 const withVassal = (): YearDocument => {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.suzerain = 'fr-couronne'
   return doc
 }
@@ -58,18 +58,18 @@ const plansOf = (doc: YearDocument, colours = COLOURS): ReturnType<typeof vassal
   vassalBandPlans(doc, colours, TEST_BACKDROP_FRAME, createGridProjection(TEST_BACKDROP_FRAME))
 
 /**
- * Each pixel of a polity's band against the shade of the signed distance at its centre, measured here.
+ * Each pixel of a territory's band against the shade of the signed distance at its centre, measured here.
  * @param doc - the document
- * @param polity - the polity's id
+ * @param territory - the territory's id
  * @param look - the look its band should have
  * @returns every grey the raster holds
  */
-function expectRasterOfLook(doc: YearDocument, polity: string, look: BandLook): number[] {
+function expectRasterOfLook(doc: YearDocument, territory: string, look: BandLook): number[] {
   const raster = plansOf(doc)
-    .find((plan) => plan.polity === polity)
+    .find((plan) => plan.territory === territory)
     ?.raster()
   if (!raster) throw new Error('test: a raster')
-  const claim = doc.claims.find((each) => each.polity === polity)
+  const claim = doc.claims.find((each) => each.territory === territory)
   const projection = createGridProjection(TEST_BACKDROP_FRAME)
   const rings = (claim?.rings ?? []).map((ring) =>
     ring.flatMap((index) => {
@@ -93,16 +93,16 @@ function expectRasterOfLook(doc: YearDocument, polity: string, look: BandLook): 
 
 describe('vassalBands', () => {
   describe('happy path', () => {
-    it('plans one band per polity filled, a vassal’s look for the vassal and a sovereign’s for the sovereign', () => {
+    it('plans one band per territory filled, a vassal’s look for the vassal and a sovereign’s for the sovereign', () => {
       const plans = plansOf(withVassal())
-      const modes = new Map(plans.map((plan) => [plan.polity, plan.signature.mode]))
+      const modes = new Map(plans.map((plan) => [plan.territory, plan.signature.mode]))
       expect(modes).toEqual(
         new Map([
           ['fr-couronne', 'sovereign-band'],
           ['hre', 'vassal-band'],
         ])
       )
-      expect(plans.find((plan) => plan.polity === 'hre')?.signature.colour).toBe('')
+      expect(plans.find((plan) => plan.territory === 'hre')?.signature.colour).toBe('')
     })
 
     // Mutation: the colour darkened in the raster, as before CARTO-602, fails here — r, g and b would differ.
@@ -135,14 +135,14 @@ describe('vassalBands', () => {
         )
     })
 
-    // Mutation: banding every polity whatever its rank would band a tribe, which keeps its own band.
+    // Mutation: banding every territory whatever its rank would band a tribe, which keeps its own band.
     it('plans no band for a tribe, vassal or sovereign', () => {
       const doc = withVassal()
-      for (const polity of doc.polities) polity.rank = 'tribe'
+      for (const territory of doc.territories) territory.rank = 'tribe'
       expect(plansOf(doc)).toEqual([])
     })
 
-    it('plans a sovereign’s band for every polity of a year of sovereigns', () => {
+    it('plans a sovereign’s band for every territory of a year of sovereigns', () => {
       expect(plansOf(sharedBorderDocument()).map((plan) => plan.signature.mode)).toEqual([
         'sovereign-band',
         'sovereign-band',
@@ -151,16 +151,16 @@ describe('vassalBands', () => {
 
     it('points each plan at the document’s own claim, which the scene matches its fill by', () => {
       const doc = withVassal()
-      expect(plansOf(doc).find((plan) => plan.polity === 'hre')?.claim).toBe(
-        doc.claims.find((claim) => claim.polity === 'hre')
+      expect(plansOf(doc).find((plan) => plan.territory === 'hre')?.claim).toBe(
+        doc.claims.find((claim) => claim.territory === 'hre')
       )
     })
   })
 
   describe('managed errors', () => {
-    it('skips a polity with no colour, as its fill is skipped', () => {
+    it('skips a territory with no colour, as its fill is skipped', () => {
       const plans = plansOf(withVassal(), new Map([['fr-couronne', '#aa0000']]))
-      expect(plans.map((plan) => plan.polity)).toEqual(['fr-couronne'])
+      expect(plans.map((plan) => plan.territory)).toEqual(['fr-couronne'])
     })
   })
 

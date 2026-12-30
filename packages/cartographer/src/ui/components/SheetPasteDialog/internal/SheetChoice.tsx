@@ -4,11 +4,11 @@ import { useState } from 'react'
 
 import { SHEET_FIELDS } from '@europe-historical-atlas/core/editor/pasteSheet'
 
-import { POLITY_MESSAGES } from '../../../../i18n/polity'
+import { TERRITORY_MESSAGES } from '../../../../i18n/territory'
 import { autofocusOnOpen } from '../../../hooks/autofocusOnOpen'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
-import { POLITY_FORM_MESSAGES } from '../../PolityForm'
+import { TERRITORY_FORM_MESSAGES } from '../../TerritoryForm'
 import { SHEET_PASTE_MESSAGES } from '../i18n'
 import { sheetTable } from '../utils/sheetRow'
 
@@ -17,9 +17,9 @@ import type { ChangeEvent } from 'react'
 
 /** What the choice shows and reports. */
 export interface SheetChoiceProps {
-  /** The copied polity's name. */
+  /** The copied territory's name. */
   from: string
-  /** The polity of the map's name. */
+  /** The territory of the map's name. */
   name: string
   /** The map the sheet was copied in. */
   map: string
@@ -36,8 +36,8 @@ export interface SheetChoiceProps {
  * offered, greyed when not (a suzerain the map does not hold). Mounted afresh at each opening, so every box starts
  * ticked (`s22` « # 3 »).
  * @param props - the two names, the map, the lines and the two answers
- * @param props.from - the copied polity's name
- * @param props.name - the polity of the map's name
+ * @param props.from - the copied territory's name
+ * @param props.name - the territory of the map's name
  * @param props.map - the map the sheet was copied in
  * @param props.lines - the fields that differ
  * @param props.onPaste - pastes the fields ticked
@@ -47,8 +47,8 @@ export interface SheetChoiceProps {
 export function SheetChoice({ from, name, map, lines, onPaste, onCancel }: SheetChoiceProps) {
   // Context
   const t = useTranslation(SHEET_PASTE_MESSAGES)
-  const field = useTranslation(POLITY_FORM_MESSAGES)
-  const polity = useTranslation(POLITY_MESSAGES)
+  const field = useTranslation(TERRITORY_FORM_MESSAGES)
+  const territory = useTranslation(TERRITORY_MESSAGES)
   const action = useTranslation(ACTION_MESSAGES)
 
   // State
@@ -83,7 +83,7 @@ export function SheetChoice({ from, name, map, lines, onPaste, onCancel }: Sheet
       <Card.Header>{t('title', { from, name })}</Card.Header>
       <Card.Body>
         <p className="short-dialogue__text">{t('intro', { map, name })}</p>
-        {sheetTable(lines, ticked, (each) => field(each), handleToggle, t, polity)}
+        {sheetTable(lines, ticked, (each) => field(each), handleToggle, t, territory)}
       </Card.Body>
       <Card.Footer align="end">
         <Button type="button" variant="secondary" onClick={onCancel}>

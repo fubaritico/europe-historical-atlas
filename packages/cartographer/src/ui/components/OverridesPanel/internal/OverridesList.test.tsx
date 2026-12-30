@@ -75,7 +75,7 @@ describe('OverridesList', () => {
       expect(spies.onClear).toHaveBeenCalledWith(DOTTED, 'Override 1')
     })
 
-    // The dev, 2026-12-08: the list clickable as the cities' and the polities' are — the name opens the edit dialog.
+    // The dev, 2026-12-08: the list clickable as the cities' and the territories' are — the name opens the edit dialog.
     it('opens the edit dialog on a click on the name, as the pencil does', async () => {
       const spies = mount([DOTTED])
       await userEvent.setup().click(screen.getByRole('button', { name: 'Override 1 - normal' }))
@@ -103,9 +103,9 @@ describe('OverridesList', () => {
     })
   })
 
-  // The dev, 2026-12-07: never the polities' names — a stretch on a suzerain's extent runs along twenty of them.
+  // The dev, 2026-12-07: never the territories' names — a stretch on a suzerain's extent runs along twenty of them.
   describe('names by place', () => {
-    it('numbers the rows in order, whatever polities they run along', () => {
+    it('numbers the rows in order, whatever territories they run along', () => {
       mount([DOTTED, { ...DOTTED, index: 1, weight: 1.5 }])
       expect(screen.getByText('Override 1 - normal')).toBeDefined()
       expect(screen.getByText('Override 2 - heavy')).toBeDefined()

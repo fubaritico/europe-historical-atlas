@@ -28,7 +28,7 @@ packages/cartographer/src/state/
 ├── citiesSlice.ts    # the {Cities} panel: the chosen city, its filters
 ├── clipboardSlice.ts # what was copied, for the paste between maps
 ├── panelsSlice.ts    # where each panel sits, docked or floating
-└── …                 # helpers: drawingTarget, openEmptyYear, polityColourSource, outlineActions, pasteActions,
+└── …                 # helpers: drawingTarget, openEmptyYear, territoryColourSource, outlineActions, pasteActions,
                       #   heldClipboard, keepCityFilters
 ```
 
@@ -36,7 +36,7 @@ packages/cartographer/src/state/
 dev's call — *"si j'avais fait ça avec Redux il y aurait une slice par zone"* — with one
 correction that came out of the code: a slice goes with **who writes a piece of state**,
 not with the panel that displays it. The document is read by the canvas *and* by
-`{Polities}`, `{Details}` and `{Overrides}`, so no panel owns it. The active tool belongs
+`{Territories}`, `{Details}` and `{Overrides}`, so no panel owns it. The active tool belongs
 to `{Tools}` alone, hence `toolSlice`.
 
 **A factory, never a module-level store.** `createCartographerStore(deps)` is built at the
@@ -50,7 +50,7 @@ slice and no store. `useState` is the answer: a panel's expanded rows, which for
 hover. **Escalate only on a named criterion**, and the criterion is *someone outside this component
 has to read it*.
 
-What that criterion decides, concretely: the open/expanded state of `{Polities}` stays local unless
+What that criterion decides, concretely: the open/expanded state of `{Territories}` stays local unless
 it must survive the panel being collapsed and remounted, or be saved with the file. That is a
 product question and the dev's to answer — **ask it before writing a `panelSlice`.**
 

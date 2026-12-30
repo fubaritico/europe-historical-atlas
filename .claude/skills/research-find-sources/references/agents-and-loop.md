@@ -21,9 +21,9 @@
    question. The one answer dropped: a quotation not found in the book, said in `journal.md`.
 5. **The names become clues** for the next rounds; a work cited is looked for on the disk (read next round) or queued in
    `travail/a-lire.jsonl`; a new spelling sends the subject's search again.
-6. **The chain climbs**: an answer that names a holder opens « of whom does he hold, in fact? », until a polity of the
+6. **The chain climbs**: an answer that names a holder opens « of whom does he hold, in fact? », until a territory of the
    frame (`cadre.tsv`). A top said sovereign outside the frame is kept as read, marked « hors cadre »; a place landing on
-   another polity of the frame than its maps expect is kept as read too: no second work is asked (the dev, 2026-12-21).
+   another territory of the frame than its maps expect is kept as read too: no second work is asked (the dev, 2026-12-21).
 
 The reader's gestures, kept on one card per place (`travail/chasse/<lot>/fiches/<lieu>.md`): the highlighted sentence
 (checked, judged); a margin note on every passage read, useful or not (a crossed-out passage never comes back for that

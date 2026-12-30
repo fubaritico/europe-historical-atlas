@@ -12,8 +12,8 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `groupLabel` — A group's menu, named after the tool heading it; `tool` is its name.
  * - `noTarget`, `noTargetHint` — The swatch with nobody aimed at: its name, and its tooltip saying why it
  *   does nothing.
- * - `colourOf`, `colourHint` — The swatch of the polity aimed at: its name, and its tooltip; `name` is the
- *   polity's.
+ * - `colourOf`, `colourHint` — The swatch of the territory aimed at: its name, and its tooltip; `name` is the
+ *   territory's.
  */
 export type ToolRailMessageKey = keyof typeof en
 

@@ -41,19 +41,19 @@ describe('atlasBoxOf', () => {
       expect(atlasBoxOf(draft('bohemia', false), null, YEAR)).toEqual({ shown: false })
     })
 
-    // Guard against a box read off the saved polity: the form's suzerain is the one that counts.
+    // Guard against a box read off the saved territory: the form's suzerain is the one that counts.
     it('follows the suzerain chosen in the form, not the one saved', () => {
       expect(atlasBoxOf(draft('france'), 'brittany', YEAR)).toEqual({ shown: true })
       expect(atlasBoxOf(draft(null), 'brittany', YEAR)).toBeNull()
     })
 
-    it('reads a new polity, which has no id in the year yet', () => {
+    it('reads a new territory, which has no id in the year yet', () => {
       expect(atlasBoxOf(draft('normandy'), null, YEAR)).toEqual({ shown: false })
     })
   })
 
   describe('managed errors', () => {
-    // A choice left on a polity made a sovereign is kept in the draft and not read: no box.
+    // A choice left on a territory made a sovereign is kept in the draft and not read: no box.
     it('gives no box to a sovereign even with a choice left from before', () => {
       expect(atlasBoxOf(draft(null, false), 'brittany', YEAR)).toBeNull()
     })
@@ -62,13 +62,13 @@ describe('atlasBoxOf', () => {
   describe('unmanaged errors', () => {
     it('throws on a suzerain the year lacks — the form offers none', () => {
       const silent = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-      expect(() => atlasBoxOf(draft('nobody'), null, YEAR)).toThrow(/names no polity/)
+      expect(() => atlasBoxOf(draft('nobody'), null, YEAR)).toThrow(/names no territory/)
       silent.mockRestore()
     })
   })
 
   describe('edge cases', () => {
-    it('reads the first polity of an empty year', () => {
+    it('reads the first territory of an empty year', () => {
       expect(atlasBoxOf(draft(null), null, [])).toBeNull()
     })
   })

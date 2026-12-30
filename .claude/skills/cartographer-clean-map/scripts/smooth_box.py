@@ -1,7 +1,7 @@
-"""Smooth the polities of a map inside a box (the dev, 2026-12-02: the comb teeth left by a carve against provinces):
-every polity's ground in the box opened then closed by --km (2): what is thinner than twice that — a spike, a notch, a
+"""Smooth the territories of a map inside a box (the dev, 2026-12-02: the comb teeth left by a carve against provinces):
+every territory's ground in the box opened then closed by --km (2): what is thinner than twice that — a spike, a notch, a
 sliver — goes; then any part under --min-km2 (50) left in the box is dropped. Outside the box nothing moves. Each
-touched polity is rebuilt as rings (new points sourced 7); /cartographer-clean-map's partition fills what was freed and welds.
+touched territory is rebuilt as rings (new points sourced 7); /cartographer-clean-map's partition fills what was freed and welds.
 usage: py smooth_box.py <map folder> <w,s,e,n> [--km 2] [--min-km2 50] [--out <folder>]"""
 import json, sys, math
 from shapely.geometry import Polygon, box
@@ -24,7 +24,7 @@ folder, bx = sys.argv[1], [float(v) for v in sys.argv[2].split(',')]
 KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 2
 MIN = float(sys.argv[sys.argv.index('--min-km2') + 1]) if '--min-km2' in sys.argv else 50
 out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else folder
-doc = json.load(open(folder + '/polities.json')); A = doc['anchors']
+doc = json.load(open(folder + '/territories.json')); A = doc['anchors']
 frame = box(*bx); lat = (bx[1] + bx[3]) / 2; d = KM / (111.32 * math.cos(math.radians(lat)))
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(lat))
 n_touched = 0
@@ -47,5 +47,5 @@ for c in doc['claims']:
             if len(pts) < 3: continue
             rings.append(list(range(len(A), len(A) + len(pts)))); A += [list(x) for x in pts]; doc['anchorSource'] += [computed_source(doc)] * len(pts)
     c['rings'] = rings; n_touched += 1
-json.dump(doc, open(out + '/polities.json', 'w'))
-print(f'{n_touched} polities smoothed in the box')
+json.dump(doc, open(out + '/territories.json', 'w'))
+print(f'{n_touched} territories smoothed in the box')

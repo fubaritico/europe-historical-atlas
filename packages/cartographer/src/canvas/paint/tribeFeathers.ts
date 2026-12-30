@@ -28,7 +28,7 @@ import type { Rect } from '../../geometry/marquee'
 import type { BackdropFrame } from '../../viewport/projection'
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type { TribeFeather } from '@europe-historical-atlas/core/editor/tribeFeather'
 import type {
   GridBox,
@@ -42,7 +42,7 @@ import type {
  *
  * **One pixel of the image per backdrop pixel**, which is one DEM cell — the density the atlas's relief has
  * one vertex per. Each pixel's opacity is `tribeOpacityAt` at its centre: the ramp of the signed distance to
- * the tribe's outline (`core/geo/signedDistance`), cut beyond it over any other polity's ground and over the
+ * the tribe's outline (`core/geo/signedDistance`), cut beyond it over any other territory's ground and over the
  * sea (the dev, 2026-10-18: *« si ça déborde, c'est pas bon »*) — the very rule the atlas's shader reads, so
  * the two applications fade a tribe alike. The painter composites the image like a fill (`overlay` at the
  * fills' layer opacity), and the canvas scales it smoothly to the view.
@@ -144,7 +144,7 @@ export function ringsOnGrid(
 /** A tribe's claim on the backdrop's grid. */
 interface GridClaim {
   /** Whose claim it is. */
-  polity: string
+  territory: string
   /** Its rings, on the backdrop's grid. */
   rings: GridPoint[][]
 }
@@ -187,33 +187,33 @@ export function pixelBoxOf(grid: GridBox, frame: BackdropFrame): Rect | null {
 /**
  * Say that a tribe's fade is not a number, once per raster — it is not drawn rather than drawn transparent
  * (QUAL-006, the dev's call of 2026-10-18): a NaN alpha would become 0, a tribe silently absent.
- * @param polity - the tribe, its id and name
- * @param polity.id - its id
- * @param polity.name - its name
+ * @param territory - the tribe, its id and name
+ * @param territory.id - its id
+ * @param territory.name - its name
  */
-function sayNotANumber(polity: { id: string; name: string }): void {
+function sayNotANumber(territory: { id: string; name: string }): void {
   console.error(
-    `[Cartographer] The fade of the tribe "${polity.name}" (${polity.id}) is not a number — the tribe is not drawn.`
+    `[Cartographer] The fade of the tribe "${territory.name}" (${territory.id}) is not a number — the tribe is not drawn.`
   )
 }
 
 /**
  * One tribe's fade over the box its colour can touch.
  *
- * **The other polities' distance and the land are measured only where they decide** (QUAL-003,
+ * **The other territories' distance and the land are measured only where they decide** (QUAL-003,
  * `tribeOpacityAt`): beyond the outline, within an outset spill. In inset neither is ever measured, and the
  * neighbours' field is not even built.
- * @param polity - the tribe, named in a refusal
- * @param polity.id - its id
- * @param polity.name - its name
+ * @param territory - the tribe, named in a refusal
+ * @param territory.id - its id
+ * @param territory.name - its name
  * @param rings - its rings, on the backdrop's grid
- * @param near - the other polities' rings near its box, whose ground its spill is cut over
+ * @param near - the other territories' rings near its box, whose ground its spill is cut over
  * @param colour - its `#rrggbb`
  * @param ground - the frame, the fade and the land
  * @returns the raster, or `null` for rings with no point, a box with no pixel, or a fade that is not a number
  */
 function featherRaster(
-  polity: { id: string; name: string },
+  territory: { id: string; name: string },
   rings: readonly (readonly GridPoint[])[],
   near: readonly (readonly (readonly GridPoint[])[])[],
   colour: string,
@@ -225,7 +225,7 @@ function featherRaster(
   if (placed === null) return null
   const { box, grown } = placed
   if (![box.x, box.y, box.width, box.height].every(Number.isFinite)) {
-    sayNotANumber(polity)
+    sayNotANumber(territory)
     return null
   }
   // As deep as the limit is drawn: the band's widest where it undulates, the fade's width otherwise (core's rule).
@@ -251,7 +251,7 @@ function featherRaster(
         { u, v }
       )
       if (Number.isNaN(opacity)) {
-        sayNotANumber(polity)
+        sayNotANumber(territory)
         return null
       }
       const at = 4 * (row * box.width + col)
@@ -278,7 +278,7 @@ export interface FeatherSignature {
   mode: string
   /**
    * Its rings' points on the grid, each ring led by its length; then, **only when the fade reaches past the
-   * outline** (outset), the rings of every other polity near its box, the same way — in inset nothing beyond
+   * outline** (outset), the rings of every other territory near its box, the same way — in inset nothing beyond
    * the tribe's own outline is ever read, so a neighbour's edit leaves it alone.
    */
   numbers: Float64Array
@@ -329,7 +329,7 @@ export function flattenRings(sets: readonly (readonly (readonly GridPoint[])[])[
 /** One tribe's fade, before it is measured: what it reads, and how to measure it. */
 export interface TribeFeatherPlan {
   /** The tribe's id. */
-  polity: string
+  territory: string
   /** What its raster reads — compared with the last one's before measuring again. */
   signature: FeatherSignature
   /**
@@ -347,7 +347,7 @@ export interface TribeFeatherPlan {
  * @param own - the ground it is drawn on
  * @returns the look's name
  */
-function signedLook(tribe: Pick<YearPolity, 'rank' | 'style'>, own: FeatherGround): string {
+function signedLook(tribe: Pick<YearTerritory, 'rank' | 'style'>, own: FeatherGround): string {
   const style = tribeStyleOf(tribe)
   return style === null || style === 'band' ? own.feather.mode : style
 }
@@ -359,7 +359,10 @@ function signedLook(tribe: Pick<YearPolity, 'rank' | 'style'>, own: FeatherGroun
  * @param ground - the backdrop's frame, the fade and the land mask
  * @returns the ground, its feather the people's
  */
-function groundOf(tribe: Pick<YearPolity, 'rank' | 'style'>, ground: FeatherGround): FeatherGround {
+function groundOf(
+  tribe: Pick<YearTerritory, 'rank' | 'style'>,
+  ground: FeatherGround
+): FeatherGround {
   const style = tribeStyleOf(tribe)
   if (style === 'outlined') return { ...ground, feather: TRIBE_OUTLINED_FEATHER }
   if (style === 'margin') return { ...ground, feather: TRIBE_MARGIN_FEATHER }
@@ -371,11 +374,11 @@ function groundOf(tribe: Pick<YearPolity, 'rank' | 'style'>, ground: FeatherGrou
 /**
  * Every tribe's fade, in painting order — one plan per claim of a tribe, nothing measured yet.
  *
- * A claim whose polity has no colour is skipped, as `projectedFills` skips it: `polityColours` colours every
- * polity of the registry but an uncoloured one (CARTO-445), which has no fade; any other names a polity the registry
+ * A claim whose territory has no colour is skipped, as `projectedFills` skips it: `territoryColours` colours every
+ * territory of the registry but an uncoloured one (CARTO-445), which has no fade; any other names a territory the registry
  * lacks, which `documentFaults` reports once.
  * @param document - the document to read
- * @param colours - each polity's colour, by id
+ * @param colours - each territory's colour, by id
  * @param ground - the backdrop's frame, the fade and the land mask
  * @param projection - where an anchor falls on the grid, over the same frame — kept by the caller across
  *   versions so an unmoved anchor is not projected again
@@ -387,25 +390,25 @@ export function tribeFeatherPlans(
   ground: FeatherGround,
   projection: GridProjection
 ): TribeFeatherPlan[] {
-  const tribes = unfilledIds(document.polities)
+  const tribes = unfilledIds(document.territories)
   const tribesById = new Map(
-    document.polities.filter((polity) => tribes.has(polity.id)).map((polity) => [polity.id, polity])
+    document.territories.filter(({ id }) => tribes.has(id)).map((tribe) => [tribe.id, tribe])
   )
   const reachesBeyond = featherShiftKm(ground.feather.mode, ground.feather.widthKm) > 0
   const ordered = claimsInPaintOrder(document)
   // The neighbours are projected only when a fade can reach them: in inset, only the tribes are.
-  const onGrid: GridClaim[] = ordered.flatMap((claim) =>
-    reachesBeyond || tribes.has(claim.polity)
-      ? [{ polity: claim.polity, rings: ringsOnGrid(claim.rings, document.anchors, projection) }]
-      : []
-  )
+  const onGrid = ordered
+    .filter(({ territory }) => reachesBeyond || tribes.has(territory))
+    .map(({ territory, rings }): GridClaim => {
+      return { territory, rings: ringsOnGrid(rings, document.anchors, projection) }
+    })
   const cutBoxes = reachesBeyond
     ? onGrid.map((claim) => paddedBox(claim.rings, ground.frame.bounds, CLAIM_CUT_REACH_KM))
     : []
   const out: TribeFeatherPlan[] = []
   for (const claim of onGrid) {
-    const colour = colours.get(claim.polity)
-    const tribe = tribesById.get(claim.polity)
+    const colour = colours.get(claim.territory)
+    const tribe = tribesById.get(claim.territory)
     if (colour === undefined || tribe === undefined) continue
     const own = groundOf(tribe, ground)
     const grown = reachesBeyond ? featherBox(claim.rings, own)?.grown : undefined
@@ -417,18 +420,18 @@ export function tribeFeatherPlans(
         : onGrid
             .filter((other, index) => {
               const box = cutBoxes[index]
-              return other.polity !== claim.polity && box != null && boxesOverlap(box, grown)
+              return other.territory !== claim.territory && box != null && boxesOverlap(box, grown)
             })
             .map((other) => other.rings)
-    const polity = { id: tribe.id, name: tribe.name }
+    const named = { id: tribe.id, name: tribe.name }
     out.push({
-      polity: claim.polity,
+      territory: claim.territory,
       signature: {
         colour,
         mode: signedLook(tribe, own),
         numbers: flattenRings([claim.rings, ...near]),
       },
-      raster: () => featherRaster(polity, claim.rings, near, colour, own),
+      raster: () => featherRaster(named, claim.rings, near, colour, own),
     })
   }
   return out
@@ -437,7 +440,7 @@ export function tribeFeatherPlans(
 /**
  * Every tribe's fade, measured, in painting order — {@link tribeFeatherPlans}, each measured.
  * @param document - the document to read
- * @param colours - each polity's colour, by id
+ * @param colours - each territory's colour, by id
  * @param ground - the backdrop's frame, the fade and the land mask
  * @returns the rasters, back to front; a tribe with nothing to draw has none
  */

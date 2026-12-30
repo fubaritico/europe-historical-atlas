@@ -29,7 +29,7 @@ function meta(width: number, height: number): HeightmapMeta {
   }
 }
 
-/** A polity covering a rectangle of the unit square. */
+/** A territory covering a rectangle of the unit square. */
 function box(name: string | null, u0: number, v0: number, u1: number, v1: number): Region {
   return {
     name,
@@ -149,7 +149,7 @@ describe('createInlineMapCompute', () => {
       const result = await compute.computePolitical(REQUEST)
 
       expect(result.tints).toHaveLength(2)
-      // Two polities side by side over land: they must be told apart, and the line between them drawn.
+      // Two territories side by side over land: they must be told apart, and the line between them drawn.
       expect(result.tints[0]).not.toEqual(result.tints[1])
       expect(result.borders.between.length + result.borders.frontier.length).toBeGreaterThan(0)
     })
@@ -226,7 +226,7 @@ describe('createInlineMapCompute', () => {
       // The grid itself is the compute's business; what a caller can see is the line it produces, and a
       // grid at twice the resolution walks twice as many cell edges along the same frontier.
       // Adjacent, not merely near: the shared REQUEST leaves a gap between 0.45 and 0.55, and a finer
-      // grid is precisely what reveals such a gap — at eight cells the two polities touch, at sixteen
+      // grid is precisely what reveals such a gap — at eight cells the two territories touch, at sixteen
       // they do not, and there is no border at all to count.
       const touching = [box('Alpha', 0, 0, 0.5, 1), box('Beta', 0.5, 0, 1, 1)]
       const points = async (rasterScale: number): Promise<number> => {
@@ -277,7 +277,7 @@ describe('createInlineMapCompute', () => {
       ])
     })
 
-    it('offers the polity’s own name when not colouring by suzerain', async () => {
+    it('offers the territory’s own name when not colouring by suzerain', async () => {
       const seen: (string | null)[] = []
       const compute = createInlineMapCompute({
         pinnedFor: (name) => {
@@ -398,7 +398,7 @@ describe('createInlineMapCompute', () => {
   })
 
   describe('edge cases', () => {
-    it('handles a request with no polities at all', async () => {
+    it('handles a request with no territories at all', async () => {
       const compute = createInlineMapCompute()
       await compute.setSources(sources(ALL_LAND))
       const result = await compute.computePolitical({ ...REQUEST, regions: [] })
@@ -472,9 +472,9 @@ describe('cutTribes', () => {
     { u: 0.75, v: 0.75 },
     { u: 0.25, v: 0.75 },
   ]
-  const tribe = { polity: 'prussians', colour: '#41580b', rings: [square] }
+  const tribe = { territory: 'prussians', colour: '#41580b', rings: [square] }
   const request = {
-    claims: [{ polityId: 'prussians', rings: [square] }],
+    claims: [{ territoryId: 'prussians', rings: [square] }],
     bounds: { west: 0, south: 50, east: 10, north: 60 },
     grid: { segX: 4, segY: 4 },
     reachKm: 60,

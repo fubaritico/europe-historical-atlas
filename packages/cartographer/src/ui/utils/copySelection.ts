@@ -1,33 +1,40 @@
-import { copyPoints, copyPolities, copySheet } from '@europe-historical-atlas/core/editor/clipboard'
+import {
+  copyPoints,
+  copySheet,
+  copyTerritories,
+} from '@europe-historical-atlas/core/editor/clipboard'
 import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 
 import { CANVAS_MESSAGES } from '../../canvas/i18n'
-import { isSeveral } from '../../state/polityChoice'
+import { isSeveral } from '../../state/territoryChoice'
 import { CLIPBOARD_MESSAGES } from '../i18n/clipboard'
 
 import type { CanvasMessageKey } from '../../canvas/i18n'
 import type { ClipboardMessageKey } from '../i18n/clipboard'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import type { ClipboardContent, CopiedPolity } from '@europe-historical-atlas/core/editor/clipboard'
+import type {
+  ClipboardContent,
+  CopiedTerritory,
+} from '@europe-historical-atlas/core/editor/clipboard'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 
 /**
  * ‹cmd+C› — Édition › Copier (CARTO-345, `files/plans/cartographer/copy-paste-between-maps.md`): **one copies what one
  * selected**. Points selected with the white arrow, two or more, are copied whatever they make (the dev, 2026-11-05,
- * `open-outlines.md`); otherwise the polity selected is copied whole, sheet and outline. Nothing in the map changes,
+ * `open-outlines.md`); otherwise the territory selected is copied whole, sheet and outline. Nothing in the map changes,
  * and the history gains no step.
  */
 
-/** What a copy reads of the store: the map, the polity selected, the anchors selected. */
+/** What a copy reads of the store: the map, the territory selected, the anchors selected. */
 export interface CopySelection {
   /** The map open. */
   document: YearDocument
-  /** The polity selected, or `null` — it may name one the document no longer holds (an undo). */
+  /** The territory selected, or `null` — it may name one the document no longer holds (an undo). */
   target: string | null
   /** The anchors the white arrow has selected. */
   selectedAnchors: readonly number[]
-  /** The polities chosen together in `{Polities}`, two or more (CARTO-769, `s26`) — copied all; empty otherwise. */
+  /** The territories chosen together in `{Territories}`, two or more (CARTO-769, `s26`) — copied all; empty otherwise. */
   choice: readonly string[]
 }
 
@@ -68,15 +75,15 @@ export interface CopyDeps {
 }
 
 /**
- * The first copied polity's name — the one a sentence names when one was copied or pasted.
- * @param polities - polities copied
+ * The first copied territory's name — the one a sentence names when one was copied or pasted.
+ * @param territories - territories copied
  * @returns its name
  * @throws when there is none, which a copy's schema forbids
  */
-export function firstName(polities: readonly CopiedPolity[]): string {
-  const first = polities[0]
-  if (first === undefined) throw new Error('[Cartographer] a copy of polities holds none.')
-  return first.polity.name
+export function firstName(territories: readonly CopiedTerritory[]): string {
+  const first = territories[0]
+  if (first === undefined) throw new Error('[Cartographer] a copy of territories holds none.')
+  return first.territory.name
 }
 
 /**
@@ -88,22 +95,22 @@ export function firstName(polities: readonly CopiedPolity[]): string {
 export function copiedSentence(content: ClipboardContent, words: ClipboardWords): string {
   if (content.kind === 'sheet') {
     return words.clipboard('copiedSheet', {
-      name: content.polity.name,
+      name: content.territory.name,
       map: content.map,
       paste: words.paste,
     })
   }
   if (content.kind === 'points') {
     return words.clipboard('copiedPoints', {
-      name: content.polity,
+      name: content.territory,
       count: content.pieces.reduce((sum, piece) => sum + piece.points.length, 0),
       map: content.map,
       paste: words.paste,
     })
   }
-  return words.clipboard('copiedPolities', {
-    count: content.polities.length,
-    name: firstName(content.polities),
+  return words.clipboard('copiedTerritories', {
+    count: content.territories.length,
+    name: firstName(content.territories),
     map: content.map,
     paste: words.paste,
   })
@@ -117,14 +124,14 @@ export function copiedSentence(content: ClipboardContent, words: ClipboardWords)
  */
 export function heldSentence(content: ClipboardContent, words: ClipboardWords): string {
   if (content.kind === 'points') {
-    return words.clipboard('heldPoints', { name: content.polity, map: content.map })
+    return words.clipboard('heldPoints', { name: content.territory, map: content.map })
   }
   if (content.kind === 'sheet') {
-    return words.clipboard('heldSheet', { name: content.polity.name, map: content.map })
+    return words.clipboard('heldSheet', { name: content.territory.name, map: content.map })
   }
-  return words.clipboard('heldPolities', {
-    count: content.polities.length,
-    name: firstName(content.polities),
+  return words.clipboard('heldTerritories', {
+    count: content.territories.length,
+    name: firstName(content.territories),
     map: content.map,
   })
 }
@@ -138,8 +145,8 @@ interface CopyOf {
 }
 
 /**
- * What the selection copies: the points when two or more are selected, otherwise the polities chosen together in the
- * list (`s26`), otherwise the polity selected.
+ * What the selection copies: the points when two or more are selected, otherwise the territories chosen together in the
+ * list (`s26`), otherwise the territory selected.
  * @param selection - the map and what is selected
  * @param map - the map's name
  * @returns the copy, or the message saying why there is none, and the points left out
@@ -151,8 +158,8 @@ function copyOf(selection: CopySelection, map: string): CopyOf {
     return { copy: points.copy ?? 'pointsAlone', alone: points.alone }
   }
   const ids = isSeveral(choice) ? choice : target === null ? [] : [target]
-  const polities = ids.length === 0 ? null : copyPolities(document, ids, map)
-  return { copy: polities ?? 'nothingSelected', alone: 0 }
+  const territories = ids.length === 0 ? null : copyTerritories(document, ids, map)
+  return { copy: territories ?? 'nothingSelected', alone: 0 }
 }
 
 /**
@@ -179,9 +186,9 @@ export function copySelection(selection: CopySelection, deps: CopyDeps): Clipboa
 }
 
 /**
- * ‹shift+cmd+C› — « Copier la fiche » (the dev, 2026-11-05): the polity selected's sheet alone, its outline left
+ * ‹shift+cmd+C› — « Copier la fiche » (the dev, 2026-11-05): the territory selected's sheet alone, its outline left
  * behind, kept in the tab and said.
- * @param selection - the map and the polity selected
+ * @param selection - the map and the territory selected
  * @param deps - the map's name, the keeper, the status bar, the words
  * @returns what was copied, or `null` when nothing was — said, either way
  */
@@ -192,7 +199,7 @@ export function copySheetOfSelection(
   const copy =
     selection.target === null ? null : copySheet(selection.document, selection.target, deps.map)
   if (copy === null) {
-    console.warn('[Cartographer] sheet copy refused: no polity selected.')
+    console.warn('[Cartographer] sheet copy refused: no territory selected.')
     deps.say(deps.words.clipboard('nothingSelected'))
     return null
   }
@@ -205,10 +212,10 @@ export function copySheetOfSelection(
 }
 
 /**
- * A polity's menu's copy (the dev, 2026-11-05): « Copier le territoire » copies the polity whole — even with points
+ * A territory's menu's copy (the dev, 2026-11-05): « Copier le territoire » copies the territory whole — even with points
  * selected, which ‹cmd+C› would copy instead — « Copier la fiche » its sheet alone.
- * @param selection - the map, the polity — selected by the menu before this runs — and the points selected
- * @param what - the polity whole, or its sheet alone
+ * @param selection - the map, the territory — selected by the menu before this runs — and the points selected
+ * @param what - the territory whole, or its sheet alone
  * @param deps - the map's name, the keeper, the status bar, the words
  * @returns what was copied, or `null` when nothing was — said, either way
  */

@@ -10,9 +10,9 @@ import { CHROME_PAINT_STYLE } from '../../../canvas/paint/style'
 import { createReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import { createResultRelay } from '../../../persistence/resultRelay'
 import { openEmptyYear } from '../../../state/openEmptyYear'
-import { createPolityColourSource } from '../../../state/polityColourSource'
 import { createSessionStore } from '../../../state/sessionStore'
 import { createCartographerStore } from '../../../state/store'
+import { createTerritoryColourSource } from '../../../state/territoryColourSource'
 import { UNFRAMED } from '../../../viewport/viewport'
 import { renderInEnglish } from '../../testing/renderInEnglish'
 import { createMapNameStore } from '../../utils/mapNameSource'
@@ -27,7 +27,7 @@ import type { SessionHandle } from './editorProps'
 const NO_WIKIDATA = { read: () => Promise.resolve({ found: new Map(), unknown: [] }) }
 
 /** One colour source for the mounts below, over the shipped palette. */
-const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
+const COLOURS = createTerritoryColourSource(AUTOMATIC_PALETTE)
 
 /**
  * What the stand-in `MapArea` was handed, last time it rendered.
@@ -151,7 +151,7 @@ function resultText(): string | null | undefined {
 
 describe('Editor', () => {
   describe('happy path', () => {
-    it('puts the map in the canvas zone, the tools in the rail, {Polities} in the dock, the bars on top, and leaves no zone empty', () => {
+    it('puts the map in the canvas zone, the tools in the rail, {Territories} in the dock, the bars on top, and leaves no zone empty', () => {
       mount()
 
       expect(document.querySelector('.shell__canvas [data-testid="map-area"]')).not.toBeNull()

@@ -1,6 +1,6 @@
 /**
  * The steps of a year's work in the worker, said on the loading bar as each starts (EHA-595, the dev, 2026-11-29: the
- * bar stood still at 29 % while the overlaps were settled, the polities cut and the tribes measured — *« ça reste
+ * bar stood still at 29 % while the overlaps were settled, the territories cut and the tribes measured — *« ça reste
  * bloqué, et puis c'est tout »*). Pure: a report in, the steps to call out.
  *
  * **The bar moves by steps, not continuously**: a step says its name and where the bar stands when it starts; a long

@@ -143,7 +143,7 @@ describe('patternStrokes', () => {
 })
 
 describe('frontierStrokes', () => {
-  // A run heading east, north up: its polity on the left, the north; the unclaimed ground south, on its right.
+  // A run heading east, north up: its territory on the left, the north; the unclaimed ground south, on its right.
   const east = [
     [
       { u: 0, v: 0.5 },

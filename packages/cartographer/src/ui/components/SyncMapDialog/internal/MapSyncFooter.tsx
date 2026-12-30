@@ -2,7 +2,7 @@ import { Button } from '@fubaritico/react/Button'
 
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
-import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
+import { SYNC_TERRITORY_MESSAGES } from '../../../i18n/syncTerritory'
 import { SYNC_MAP_MESSAGES } from '../i18n'
 
 import type { MapSync } from '../hooks/useMapSync'
@@ -17,7 +17,7 @@ import type { MapSync } from '../hooks/useMapSync'
 export function MapSyncFooter({ map, onClose }: { map: MapSync; onClose: () => void }) {
   // Context
   const t = useTranslation(SYNC_MAP_MESSAGES)
-  const sync = useTranslation(SYNC_POLITY_MESSAGES)
+  const sync = useTranslation(SYNC_TERRITORY_MESSAGES)
   const action = useTranslation(ACTION_MESSAGES)
 
   // Derived

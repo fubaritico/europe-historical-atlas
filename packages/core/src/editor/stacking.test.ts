@@ -7,15 +7,15 @@ import { FIXTURE_SOURCES } from './documentFixtures'
 import { areSiblings, availableMoves, restack, restackBeside } from './stacking'
 
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 /**
- * A polity with only what the stack reads: its id and its suzerain.
+ * A territory with only what the stack reads: its id and its suzerain.
  * @param id - its id
  * @param suzerain - whom it owes, or `null`
- * @returns the polity
+ * @returns the territory
  */
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -30,24 +30,30 @@ function polity(id: string, suzerain: string | null = null): YearPolity {
 }
 
 /**
- * A year holding these polities, in this list order.
- * @param polities - the polities
+ * A year holding these territories, in this list order.
+ * @param territories - the territories
  * @returns the document
  */
-function yearOf(...polities: YearPolity[]): YearDocument {
+function yearOf(...territories: YearTerritory[]): YearDocument {
   const doc = createYearDocument(1100, FIXTURE_SOURCES)
-  doc.polities = polities
+  doc.territories = territories
   return doc
 }
 
 /** France with two vassals, then the Empire — `s16`'s groups. */
 function groups(): YearDocument {
-  return yearOf(polity('fr'), polity('normandy', 'fr'), polity('aquitaine', 'fr'), polity('hre'))
+  return yearOf(
+    territory('fr'),
+    territory('normandy', 'fr'),
+    territory('aquitaine', 'fr'),
+    territory('hre')
+  )
 }
 
-const painted = (doc: YearDocument): string[] => paintOrder(doc.polities).order
+const painted = (doc: YearDocument): string[] => paintOrder(doc.territories).order
 
-const three = () => yearOf(polity('fr'), polity('a', 'fr'), polity('b', 'fr'), polity('c', 'fr'))
+const three = () =>
+  yearOf(territory('fr'), territory('a', 'fr'), territory('b', 'fr'), territory('c', 'fr'))
 
 describe('stacking', () => {
   describe('happy path', () => {
@@ -120,10 +126,10 @@ describe('stacking', () => {
     it('refuses front on the front group, the order unchanged', () => {
       const doc = groups()
       expect(restack(doc, 'hre', 'front')).toBe(false)
-      expect(doc.polities.map((held) => held.id)).toEqual(['fr', 'normandy', 'aquitaine', 'hre'])
+      expect(doc.territories.map((held) => held.id)).toEqual(['fr', 'normandy', 'aquitaine', 'hre'])
     })
 
-    it('refuses a polity the list does not hold, and disables every move', () => {
+    it('refuses a territory the list does not hold, and disables every move', () => {
       const doc = groups()
       expect(restack(doc, 'leon', 'front')).toBe(false)
       expect(Object.values(availableMoves(doc, 'leon'))).toEqual([false, false, false, false])
@@ -131,21 +137,21 @@ describe('stacking', () => {
   })
 
   describe('unmanaged errors', () => {
-    // Only the siblings' slots change: every other polity keeps its place in the list.
-    it('leaves the other polities where they are in the list', () => {
+    // Only the siblings' slots change: every other territory keeps its place in the list.
+    it('leaves the other territories where they are in the list', () => {
       const doc = yearOf(
-        polity('fr'),
-        polity('normandy', 'fr'),
-        polity('hre'),
-        polity('aquitaine', 'fr')
+        territory('fr'),
+        territory('normandy', 'fr'),
+        territory('hre'),
+        territory('aquitaine', 'fr')
       )
       restack(doc, 'aquitaine', 'back')
-      expect(doc.polities.map((held) => held.id)).toEqual(['fr', 'aquitaine', 'hre', 'normandy'])
+      expect(doc.territories.map((held) => held.id)).toEqual(['fr', 'aquitaine', 'hre', 'normandy'])
     })
 
     // A suzerain the list lacks counts as none, as paintOrder reads it.
-    it('moves a polity whose suzerain is missing among the top-level groups', () => {
-      const doc = yearOf(polity('fr'), polity('normandy', 'gone'))
+    it('moves a territory whose suzerain is missing among the top-level groups', () => {
+      const doc = yearOf(territory('fr'), territory('normandy', 'gone'))
       restack(doc, 'normandy', 'back')
       expect(painted(doc)).toEqual(['normandy', 'fr'])
     })
@@ -153,7 +159,7 @@ describe('stacking', () => {
 
   describe('edge cases', () => {
     it('disables every move for an only child', () => {
-      const doc = yearOf(polity('fr'), polity('normandy', 'fr'))
+      const doc = yearOf(territory('fr'), territory('normandy', 'fr'))
       expect(Object.values(availableMoves(doc, 'normandy'))).toEqual([false, false, false, false])
       expect(restack(doc, 'normandy', 'front')).toBe(false)
     })
@@ -167,58 +173,73 @@ describe('stacking', () => {
 /**
  * The ids in list order, back to front.
  * @param doc - the document
- * @returns its polities' ids
+ * @returns its territories' ids
  */
-const order = (doc: YearDocument) => doc.polities.map((each) => each.id)
+const order = (doc: YearDocument) => doc.territories.map((each) => each.id)
 
-// CARTO-457, the dev, 2026-11-16: a row dragged in {Polities} lands beside a sibling — « c'est un déplacement entre siblings »
+// CARTO-457, the dev, 2026-11-16: a row dragged in {Territories} lands beside a sibling — « c'est un déplacement entre siblings »
 describe('restackBeside', () => {
   describe('happy path', () => {
     it('puts the back vassal in front of the front one, in one move', () => {
-      const doc = yearOf(polity('fr'), polity('a', 'fr'), polity('b', 'fr'), polity('c', 'fr'))
+      const doc = yearOf(
+        territory('fr'),
+        territory('a', 'fr'),
+        territory('b', 'fr'),
+        territory('c', 'fr')
+      )
       expect(restackBeside(doc, 'a', 'c', 'front')).toBe(true)
       expect(order(doc)).toEqual(['fr', 'b', 'c', 'a'])
     })
   })
 
   describe('variants', () => {
-    it('puts a polity behind a sibling', () => {
-      const doc = yearOf(polity('fr'), polity('a', 'fr'), polity('b', 'fr'), polity('c', 'fr'))
+    it('puts a territory behind a sibling', () => {
+      const doc = yearOf(
+        territory('fr'),
+        territory('a', 'fr'),
+        territory('b', 'fr'),
+        territory('c', 'fr')
+      )
       expect(restackBeside(doc, 'c', 'a', 'back')).toBe(true)
       expect(order(doc)).toEqual(['fr', 'c', 'a', 'b'])
     })
 
     it('moves a top-level group with its vassals, the others in their slots', () => {
-      const doc = yearOf(polity('fr'), polity('norm', 'fr'), polity('hre'))
+      const doc = yearOf(territory('fr'), territory('norm', 'fr'), territory('hre'))
       expect(restackBeside(doc, 'hre', 'fr', 'back')).toBe(true)
-      expect(paintOrder(doc.polities).order).toEqual(['hre', 'fr', 'norm'])
+      expect(paintOrder(doc.territories).order).toEqual(['hre', 'fr', 'norm'])
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a polity dropped among another suzerain’s vassals, nothing moved', () => {
-      const doc = yearOf(polity('fr'), polity('a', 'fr'), polity('hre'), polity('b', 'hre'))
+    it('refuses a territory dropped among another suzerain’s vassals, nothing moved', () => {
+      const doc = yearOf(
+        territory('fr'),
+        territory('a', 'fr'),
+        territory('hre'),
+        territory('b', 'hre')
+      )
       expect(areSiblings(doc, 'a', 'b')).toBe(false)
       expect(restackBeside(doc, 'a', 'b', 'front')).toBe(false)
       expect(order(doc)).toEqual(['fr', 'a', 'hre', 'b'])
     })
 
     it('refuses a vassal dropped on its own suzerain — never siblings', () => {
-      const doc = yearOf(polity('fr'), polity('a', 'fr'))
+      const doc = yearOf(territory('fr'), territory('a', 'fr'))
       expect(restackBeside(doc, 'a', 'fr', 'front')).toBe(false)
     })
   })
 
   describe('unmanaged errors', () => {
     it('refuses an id the list does not hold', () => {
-      const doc = yearOf(polity('fr'), polity('hre'))
+      const doc = yearOf(territory('fr'), territory('hre'))
       expect(restackBeside(doc, 'nobody', 'fr', 'front')).toBe(false)
     })
   })
 
   describe('edge cases', () => {
-    it('changes nothing for a polity dropped on itself, or where it already stands', () => {
-      const doc = yearOf(polity('a'), polity('b'))
+    it('changes nothing for a territory dropped on itself, or where it already stands', () => {
+      const doc = yearOf(territory('a'), territory('b'))
       expect(restackBeside(doc, 'a', 'a', 'front')).toBe(false)
       expect(restackBeside(doc, 'a', 'b', 'back')).toBe(false)
       expect(order(doc)).toEqual(['a', 'b'])

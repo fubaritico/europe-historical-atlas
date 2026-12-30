@@ -211,8 +211,8 @@ describe('isRecoverableLoadFailure', () => {
   describe('happy path', () => {
     it('retries a server failing on its side, never a file it says is absent', () => {
       expect([
-        isRecoverableLoadFailure(httpError('yearPolities', '/years/1200/polities.json', 503)),
-        isRecoverableLoadFailure(httpError('yearPolities', '/years/1200/polities.json', 404)),
+        isRecoverableLoadFailure(httpError('yearTerritories', '/years/1200/territories.json', 503)),
+        isRecoverableLoadFailure(httpError('yearTerritories', '/years/1200/territories.json', 404)),
       ]).toEqual([true, false])
     })
   })
@@ -256,7 +256,7 @@ describe('isRecoverableLoadFailure', () => {
     it('gives up on a file that arrived and cannot be read', () => {
       const failures = ['schema', 'consistency', 'semantic'] as const
       expect(
-        failures.map((f) => isRecoverableLoadFailure(assetError('yearPolities', f, '/x', 'bad')))
+        failures.map((f) => isRecoverableLoadFailure(assetError('yearTerritories', f, '/x', 'bad')))
       ).toEqual([false, false, false])
     })
 

@@ -5,7 +5,7 @@ import {
   cloneYearDocument,
   createYearDocument,
 } from '@europe-historical-atlas/core/data/yearDocument'
-import { copyPolities, copySheet } from '@europe-historical-atlas/core/editor/clipboard'
+import { copySheet, copyTerritories } from '@europe-historical-atlas/core/editor/clipboard'
 import {
   AQUITAINE_IDENTITY,
   sharedBorderDocument,
@@ -24,7 +24,7 @@ import type {
   CopiedPoints,
 } from '@europe-historical-atlas/core/editor/clipboard'
 
-// s22-copy-paste.md, « # 1 — a whole polity ».
+// s22-copy-paste.md, « # 1 — a whole territory ».
 
 const WORDS = clipboardWords('fr', '⌘V')
 
@@ -40,7 +40,7 @@ function onePiece(points: ClipboardPoint[], closed = false): CopiedPoints {
   return {
     kind: 'points',
     map: '1100-backup',
-    polity: 'Kingdom of Poland',
+    territory: 'Kingdom of Poland',
     pieces: [{ closed, points }],
   }
 }
@@ -69,7 +69,7 @@ function storeOn(document: YearDocument) {
  * @returns the copy
  */
 function copiedEmpire(): ClipboardContent {
-  const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100-backup')
+  const copied = copyTerritories(sharedBorderDocument(), ['hre'], '1100-backup')
   if (copied === null) throw new Error('fixture: nothing copied')
   return copied
 }
@@ -85,7 +85,7 @@ function paste(store: ReturnType<typeof storeOn>, content: ClipboardContent | nu
   const {
     document,
     target,
-    pastePolities,
+    pasteTerritories,
     pastePoints,
     chooseTarget,
     raiseWarning,
@@ -95,7 +95,7 @@ function paste(store: ReturnType<typeof storeOn>, content: ClipboardContent | nu
     content,
     document,
     target,
-    pastePolities,
+    pasteTerritories,
     pastePoints,
     chooseTarget,
     raiseWarning,
@@ -108,13 +108,13 @@ function paste(store: ReturnType<typeof storeOn>, content: ClipboardContent | nu
 
 describe('pasteClipboard', () => {
   describe('happy path', () => {
-    it('pastes the polity into the map open, selects it and says what was done', () => {
+    it('pastes the territory into the map open, selects it and says what was done', () => {
       const store = storeOn(createYearDocument(1200))
       const { ids, said } = paste(store, copiedEmpire())
 
       expect(ids).toEqual(['hre'])
       expect(store.getState().target).toBe('hre')
-      expect(store.getState().document.polities.map((polity) => polity.name)).toEqual([
+      expect(store.getState().document.territories.map((territory) => territory.name)).toEqual([
         'Sacrum Imperium',
       ])
       expect(said).toEqual([
@@ -128,13 +128,13 @@ describe('pasteClipboard', () => {
 
       expect(store.getState().undoLabel).toBe('Coller Sacrum Imperium')
       store.getState().undo()
-      expect(store.getState().document.polities).toEqual([])
+      expect(store.getState().document.territories).toEqual([])
       expect(store.getState().document.claims).toEqual([])
     })
   })
 
   describe('variants', () => {
-    it('merges a piece into the polity selected, one step, and says it', () => {
+    it('merges a piece into the territory selected, one step, and says it', () => {
       const store = storeOn(sharedBorderDocument())
       store.getState().chooseTarget('fr-couronne')
       const { ids, said } = paste(store, WEST_BULGE)
@@ -165,7 +165,7 @@ describe('pasteClipboard', () => {
       ])
     })
 
-    it('adds a whole outline to the polity selected and says how much was welded', () => {
+    it('adds a whole outline to the territory selected and says how much was welded', () => {
       const store = storeOn(sharedBorderDocument())
       store.getState().chooseTarget('fr-couronne')
       const { said } = paste(
@@ -187,9 +187,9 @@ describe('pasteClipboard', () => {
 
     it('says a vassal was pasted sovereign when its suzerain is not in the map', () => {
       const source = sharedBorderDocument()
-      source.polities.push(AQUITAINE_IDENTITY)
-      source.claims.push({ polity: 'aquitaine', rings: [[0, 1, 2]] })
-      const copied = copyPolities(source, ['aquitaine'], '1100')
+      source.territories.push(AQUITAINE_IDENTITY)
+      source.claims.push({ territory: 'aquitaine', rings: [[0, 1, 2]] })
+      const copied = copyTerritories(source, ['aquitaine'], '1100')
       const { said } = paste(storeOn(createYearDocument(1200)), copied)
 
       expect(said[0]).toContain(
@@ -197,9 +197,9 @@ describe('pasteClipboard', () => {
       )
     })
 
-    it('pastes two polities as one step, the second welded to the first, the last one selected', () => {
+    it('pastes two territories as one step, the second welded to the first, the last one selected', () => {
       const store = storeOn(createYearDocument(1200))
-      const both = copyPolities(sharedBorderDocument(), ['fr-couronne', 'hre'], '1100-backup')
+      const both = copyTerritories(sharedBorderDocument(), ['fr-couronne', 'hre'], '1100-backup')
       const { ids, said } = paste(store, both)
 
       expect(ids).toEqual(['fr-couronne', 'hre'])
@@ -208,15 +208,15 @@ describe('pasteClipboard', () => {
         'Collé : 2 territoires, de 1100-backup — 8 points, dont 2 soudés aux voisins',
       ])
       store.getState().undo()
-      expect(store.getState().document.polities).toEqual([])
+      expect(store.getState().document.territories).toEqual([])
     })
 
     it('pastes what it can and says what it refused, selecting the one pasted', () => {
       const target = sharedBorderDocument()
-      target.polities = target.polities.filter((polity) => polity.id !== 'hre')
-      target.claims = target.claims.filter((claim) => claim.polity !== 'hre')
+      target.territories = target.territories.filter((territory) => territory.id !== 'hre')
+      target.claims = target.claims.filter((claim) => claim.territory !== 'hre')
       const store = storeOn(target)
-      const both = copyPolities(sharedBorderDocument(), ['fr-couronne', 'hre'], '1100-backup')
+      const both = copyTerritories(sharedBorderDocument(), ['fr-couronne', 'hre'], '1100-backup')
       const { ids, said } = paste(store, both)
 
       expect(ids).toEqual(['hre'])
@@ -232,7 +232,7 @@ describe('pasteClipboard', () => {
   })
 
   describe('managed errors', () => {
-    it('refuses a polity whose name is already in the map, records nothing and says why', () => {
+    it('refuses a territory whose name is already in the map, records nothing and says why', () => {
       const store = storeOn(sharedBorderDocument())
       const { ids, said } = paste(store, copiedEmpire())
 
@@ -247,7 +247,7 @@ describe('pasteClipboard', () => {
     it('refuses a vassal its suzerain would seat too deep, and says so with the suzerain’s name', () => {
       const target = createYearDocument(1200)
       for (let depth = 0; depth <= MAX_HOMAGE_DEPTH; depth += 1) {
-        target.polities.push({
+        target.territories.push({
           ...AQUITAINE_IDENTITY,
           id: `link-${String(depth)}`,
           name: `Link ${String(depth)}`,
@@ -256,11 +256,11 @@ describe('pasteClipboard', () => {
       }
       const deepest = `Link ${String(MAX_HOMAGE_DEPTH)}`
       const { ids, said } = paste(storeOn(target), {
-        kind: 'polities',
+        kind: 'territories',
         map: '1100',
-        polities: [
+        territories: [
           {
-            polity: { ...AQUITAINE_IDENTITY, suzerain: 'elsewhere' },
+            territory: { ...AQUITAINE_IDENTITY, suzerain: 'elsewhere' },
             suzerainName: deepest,
             rings: [],
           },
@@ -286,7 +286,7 @@ describe('pasteClipboard', () => {
       warn.mockRestore()
     })
 
-    it('asks for a polity when points are pasted with none selected, and records nothing', () => {
+    it('asks for a territory when points are pasted with none selected, and records nothing', () => {
       const store = storeOn(sharedBorderDocument())
       const { said } = paste(store, WEST_BULGE)
 
@@ -332,9 +332,9 @@ describe('pasteClipboard', () => {
     })
   })
 
-  // The dev, 2026-11-05: ‹cmd+V› with a sheet on the clipboard opens its dialogue onto the polity selected.
+  // The dev, 2026-11-05: ‹cmd+V› with a sheet on the clipboard opens its dialogue onto the territory selected.
   describe('a sheet', () => {
-    it('opens the sheet’s paste onto the polity selected, recording nothing yet', () => {
+    it('opens the sheet’s paste onto the territory selected, recording nothing yet', () => {
       const store = storeOn(sharedBorderDocument())
       store.getState().chooseTarget('fr-couronne')
       const { ids } = paste(store, copySheet(sharedBorderDocument(), 'hre', '1100'))
@@ -344,7 +344,7 @@ describe('pasteClipboard', () => {
       expect(store.getState().canUndo).toBe(false)
     })
 
-    it('asks for a polity when a sheet is pasted with none selected', () => {
+    it('asks for a territory when a sheet is pasted with none selected', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const store = storeOn(sharedBorderDocument())
       const { said } = paste(store, copySheet(sharedBorderDocument(), 'hre', '1100'))
@@ -355,13 +355,13 @@ describe('pasteClipboard', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('throws when the store answers fewer polities than were pasted', () => {
+    it('throws when the store answers fewer territories than were pasted', () => {
       expect(() =>
         pasteClipboard({
           content: copiedEmpire(),
           document: createYearDocument(1200),
           target: null,
-          pastePolities: () => [],
+          pasteTerritories: () => [],
           pastePoints: vi.fn(),
           raiseWarning: vi.fn(),
           askSheetPaste: vi.fn(),
@@ -373,34 +373,34 @@ describe('pasteClipboard', () => {
     })
 
     it('puts the map back, records nothing and throws again when a paste fails after writing', () => {
-      // The second polity's ring of two points is a defect `pastePolity` throws on — after the first was written.
+      // The second territory's ring of two points is a defect `pasteTerritory` throws on — after the first was written.
       const store = storeOn(createYearDocument(1200))
-      const empire = copyPolities(sharedBorderDocument(), ['hre'], '1100')?.polities[0]
+      const empire = copyTerritories(sharedBorderDocument(), ['hre'], '1100')?.territories[0]
       if (empire === undefined) throw new Error('fixture: nothing copied')
       const broken = {
         ...empire,
-        polity: { ...empire.polity, id: 'broken', name: 'Broken' },
+        territory: { ...empire.territory, id: 'broken', name: 'Broken' },
         rings: [empire.rings[0]?.slice(0, 2) ?? []],
       }
-      const { pastePolities } = store.getState()
+      const { pasteTerritories } = store.getState()
 
-      expect(() => pastePolities([empire, broken], { kind: 'paste-polities', label: 'x' })).toThrow(
-        /a ring under its floor of points/
-      )
-      expect(store.getState().document.polities).toEqual([])
+      expect(() =>
+        pasteTerritories([empire, broken], { kind: 'paste-territories', label: 'x' })
+      ).toThrow(/a ring under its floor of points/)
+      expect(store.getState().document.territories).toEqual([])
       expect(store.getState().document.anchors).toEqual([])
       expect(store.getState().canUndo).toBe(false)
     })
   })
 
   describe('edge cases', () => {
-    it('refuses the second paste of one polity into the same map', () => {
+    it('refuses the second paste of one territory into the same map', () => {
       const store = storeOn(createYearDocument(1200))
       paste(store, copiedEmpire())
       const { ids } = paste(store, copiedEmpire())
 
       expect(ids).toEqual([])
-      expect(store.getState().document.polities).toHaveLength(1)
+      expect(store.getState().document.territories).toHaveLength(1)
     })
   })
 })

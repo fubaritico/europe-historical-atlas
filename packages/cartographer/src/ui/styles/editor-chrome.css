@@ -84,12 +84,12 @@
   block-size: 10px;
 }
 
-.polity-form .ui-checkbox-field {
+.territory-form .ui-checkbox-field {
   padding-inline-start: calc(88px + 8px);
 }
 
 /* A box inside a field's row is in the controls' column already (« Montrer dans l'atlas », with its line under it). */
-.polity-form .ui-field > .ui-checkbox-field {
+.territory-form .ui-field > .ui-checkbox-field {
   padding-inline-start: 0;
 }
 
@@ -221,7 +221,7 @@
  * « Affichage sur la carte » (CARTO-843): what this map alone holds, set apart by a hairline and a head from what the CMS
  * holds too. Its rows keep the form's own rhythm.
  */
-.polity-form__display {
+.territory-form__display {
   display: flex;
   flex-direction: column;
   gap: inherit;
@@ -231,14 +231,14 @@
   border-block: 1px solid var(--line);
 }
 
-.polity-form__display > legend {
+.territory-form__display > legend {
   float: left;
   color: var(--ink-dim);
   font-size: 11.5px;
 }
 
 /* The dialogue's width: wide enough for a long period name, as `design/03`'s panel is. */
-.polity-form {
+.territory-form {
   width: 340px;
 }
 /*
@@ -246,7 +246,7 @@
  * 26px `icon-btn` boxes. Every size is a whole pixel — the bar is 24 plus its hairline, so each box is
  * 26 × 24 and the 18px glyph sits 4px in and 3px down: on whole pixels, as the dev's drawings need.
  */
-.polities__actions {
+.territories__actions {
   display: flex;
   flex: 0 0 auto;
   /* Flush right — the dev's call, 2026-10-12. */
@@ -258,7 +258,7 @@
 }
 
 /*
- * A bar's button — the design's 26 × 24 `icon-btn` box, the glyph on whole pixels — shared by {Polities}' add and
+ * A bar's button — the design's 26 × 24 `icon-btn` box, the glyph on whole pixels — shared by {Territories}' add and
  * delete and by the copy and paste of a line's style (the dev, 2026-12-08: « pareil que le bouton Ajouter … du panneau
  * Entité politique »). Greyed either natively (`disabled`) or by `aria-disabled`, which keeps a click to say why.
  */
@@ -476,15 +476,15 @@
 }
 
 /*
- * The short dialogues — deleting a polity, and the map on disk's: resuming a draft, overwriting, opening a map,
+ * The short dialogues — deleting a territory, and the map on disk's: resuming a draft, overwriting, opening a map,
  * saving it as another, an alarm (CARTO-238, REPO-275): as wide as the form, the text in the panel's.
  */
-.polity-delete,
+.territory-delete,
 .short-dialogue {
   width: 340px;
 }
 
-.polity-delete__question,
+.territory-delete__question,
 .short-dialogue__text {
   margin: 0;
   color: var(--ink);
@@ -502,7 +502,7 @@
 
 /*
  * [Check this year] (CARTO-568, `s10`): one tab per group (the dev, 2026-11-27: one long list « fait juste peur »),
- * wide enough for the four labels side by side; in a tab, its help beside its action, then its rows — a polity's name
+ * wide enough for the four labels side by side; in a tab, its help beside its action, then its rows — a territory's name
  * as a button that opens its sheet, what the CMS says, the row's action.
  */
 .map-check {
@@ -590,7 +590,7 @@
   line-height: 18px;
 }
 
-.map-check__polity {
+.map-check__territory {
   padding: 0;
   border: 0;
   background: none;
@@ -600,11 +600,11 @@
   cursor: pointer;
 }
 
-.map-check__polity:hover {
+.map-check__territory:hover {
   text-decoration: underline;
 }
 
-.map-check__polity:focus-visible {
+.map-check__territory:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -615,14 +615,14 @@
 }
 
 /*
- * « Synchronize polity » (CARTO-794, the dev's mockup of 2026-12-23): the map's boxes on the left, the value kept in the
+ * « Synchronize territory » (CARTO-794, the dev's mockup of 2026-12-23): the map's boxes on the left, the value kept in the
  * middle between two hairlines, the CMS's boxes on the right.
  */
-.sync-polity {
+.sync-territory {
   width: 640px;
 }
 
-.sync-polity__name {
+.sync-territory__name {
   margin: 0 0 6px;
   color: var(--ink);
   font-size: 13px;
@@ -630,51 +630,51 @@
   line-height: 18px;
 }
 
-.sync-polity__text {
+.sync-territory__text {
   margin: 0 0 14px;
   color: var(--ink-dim);
   font-size: 12px;
   line-height: 17px;
 }
 
-.sync-polity__sides,
-.sync-polity__row {
+.sync-territory__sides,
+.sync-territory__row {
   display: grid;
   grid-template-columns: 170px minmax(0, 1fr) 130px;
 }
 
-.sync-polity__sides {
+.sync-territory__sides {
   color: var(--ink-dim);
   font-size: 11px;
   line-height: 20px;
 }
 
-.sync-polity__sides > :last-child {
+.sync-territory__sides > :last-child {
   grid-column: 3;
   padding-inline-start: 12px;
 }
 
-.sync-polity__rows {
+.sync-territory__rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sync-polity__row {
+.sync-territory__row {
   align-items: stretch;
   min-height: 28px;
 }
 
-.sync-polity__row > * {
+.sync-territory__row > * {
   display: flex;
   align-items: center;
 }
 
-.sync-polity__row > :last-child {
+.sync-territory__row > :last-child {
   padding-inline-start: 12px;
 }
 
-.sync-polity__value {
+.sync-territory__value {
   padding: 0 12px;
   border-inline: 1px solid var(--line-soft);
   color: var(--ink-off);
@@ -683,18 +683,18 @@
   overflow-wrap: anywhere;
 }
 
-.sync-polity__value[data-settled='true'] {
+.sync-territory__value[data-settled='true'] {
   color: var(--ink-dim);
 }
 
-.sync-polity__others {
+.sync-territory__others {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
   margin-top: 12px;
 }
 
-.sync-polity__link {
+.sync-territory__link {
   padding: 2px 0;
   border: 0;
   background: none;
@@ -705,17 +705,17 @@
   cursor: pointer;
 }
 
-.sync-polity__link:hover {
+.sync-territory__link:hover {
   color: var(--ink);
 }
 
-.sync-polity__link:focus-visible {
+.sync-territory__link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 /*
- * The whole map's synchronisation (CARTO-842): [Check this year]'s frame and tabs, wider — a polity, the map's value, the
+ * The whole map's synchronisation (CARTO-842): [Check this year]'s frame and tabs, wider — a territory, the map's value, the
  * CMS's —, a row over the list for the side picked for all.
  */
 .map-sync {
@@ -776,7 +776,7 @@
 
 /*
  * Every dialogue at most 80 % of the window's height, its body scrolling between the title and the buttons, which stay
- * in view (CARTO-464, the dev, 2026-11-17: a city's or a polity's sheet can be very tall). The design system's card is
+ * in view (CARTO-464, the dev, 2026-11-17: a city's or a territory's sheet can be very tall). The design system's card is
  * already a column that clips; its body takes the room left and scrolls. Its menus (Dropdown, Typeahead, the colour
  * field's Popover) open in a portal or the top layer, so the scroll never cuts them.
  */
@@ -935,11 +935,11 @@
 }
 
 /*
- * `{Polities}`' list, after `design/01`: a subhead naming the year and the count, then one 24px row per
- * polity — its swatch, its name, the *"no territory"* chip, its rank and dates. The target is the
+ * `{Territories}`' list, after `design/01`: a subhead naming the year and the count, then one 24px row per
+ * territory — its swatch, its name, the *"no territory"* chip, its rank and dates. The target is the
  * selected row: on the raised fill, ringed in the selection blue, as the design draws it.
  */
-.polities__subhead {
+.territories__subhead {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -1029,7 +1029,7 @@
   line-height: 12px;
 }
 
-/* « Filtres avancés » (CARTO-370): two sections of boxes, the map's polities as the tree of {Polities}. */
+/* « Filtres avancés » (CARTO-370): two sections of boxes, the map's territories as the tree of {Territories}. */
 .city-filters__section + .city-filters__section {
   margin-top: 14px;
 }
@@ -1051,20 +1051,20 @@
 }
 
 .city-filters__box {
-  --polity-indent: calc(12px + 8px);
+  --territory-indent: calc(12px + 8px);
 
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 24px;
-  padding-inline-start: calc(var(--polity-depth, 0) * var(--polity-indent));
+  padding-inline-start: calc(var(--territory-depth, 0) * var(--territory-indent));
 }
 
 /*
  * « Importer des pays… » (CARTO-736): the territories as their chains, each vassal indented under its suzerain as in
- * {Polities}, in a list that scrolls inside the dialogue; how many are ticked, left of the buttons.
+ * {Territories}, in a list that scrolls inside the dialogue; how many are ticked, left of the buttons.
  */
-.import-polities__list {
+.import-territories__list {
   max-height: 420px;
   margin: 0;
   padding: 0;
@@ -1072,13 +1072,13 @@
   list-style: none;
 }
 
-.import-polities__row {
-  --polity-indent: calc(12px + 8px);
+.import-territories__row {
+  --territory-indent: calc(12px + 8px);
 
-  padding-inline-start: calc(var(--polity-depth, 0) * var(--polity-indent));
+  padding-inline-start: calc(var(--territory-depth, 0) * var(--territory-indent));
 }
 
-.import-polities__count {
+.import-territories__count {
   margin-inline-end: auto;
   color: var(--ink);
   font-size: 12px;
@@ -1090,13 +1090,13 @@
   border-bottom: 0;
 }
 
-/* A suzerain kept only to hold a vassal found under the filter — greyed, as in {Polities}. */
+/* A suzerain kept only to hold a vassal found under the filter — greyed, as in {Territories}. */
 .city-filters__box[data-dimmed='true'] .ui-checkbox__label {
   color: var(--ink-off);
 }
 
 /* A round dot, as the cities drawn as points: square beside the box, it read as a second box (Claude in the app, 07/11). */
-.city-filters__box > .polity-row__swatch {
+.city-filters__box > .territory-row__swatch {
   flex: 0 0 auto;
   border-radius: 50%;
 }
@@ -1106,19 +1106,19 @@
 }
 
 /* A suzerain listed only to hold its vassal found under a filter — greyed, as a hidden layer is. */
-.polity-row[data-dimmed='true'] .polity-row__name,
-.polity-row[data-dimmed='true'] .polity-row__tags {
+.territory-row[data-dimmed='true'] .territory-row__name,
+.territory-row[data-dimmed='true'] .territory-row__tags {
   color: var(--ink-off);
 }
 
-.polities__empty {
+.territories__empty {
   margin: 0;
   padding: 8px 10px;
   color: var(--ink-dim);
   font-size: 11.5px;
 }
 
-/* Read by assistive tech, never seen — the tree's hierarchy in {Polities}. */
+/* Read by assistive tech, never seen — the tree's hierarchy in {Territories}. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -1130,7 +1130,7 @@
 
 /* The design system's listbox, flattened into the panel: no frame of its own, rows edge to edge. Two
    classes, so it wins over the Dropdown's `.ui-listbox` further down, which gave it back a frame. */
-.ui-listbox.polities__list {
+.ui-listbox.territories__list {
   --ui-listbox-bg: var(--panel);
   --ui-listbox-border-color: transparent;
   --ui-listbox-shadow: none;
@@ -1151,16 +1151,16 @@
 
 /* The rows and the two gaps standing for those out of view keep their height: free to shrink in this flex column, the
    rows came out 23px tall and a gap would lose its place in the scroll (`utils/rowWindow`). */
-.polities__list > li {
+.territories__list > li {
   flex: 0 0 auto;
 }
 
-.polities__list:focus-visible {
+.territories__list:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
 
-.polity-row {
+.territory-row {
   --ui-listbox-item-padding-block: 0;
   --ui-listbox-item-padding-inline: 10px;
   --ui-listbox-item-font-size: 11.5px;
@@ -1174,53 +1174,53 @@
   height: 24px;
   /* The tree of groups (s16): one step per level — the swatch's 12px column and the 8px gap above — so a
      vassal's swatch sits under its suzerain's name. */
-  --polity-indent: calc(12px + 8px);
+  --territory-indent: calc(12px + 8px);
 
-  padding-inline-start: calc(10px + var(--polity-depth, 0) * var(--polity-indent));
+  padding-inline-start: calc(10px + var(--territory-depth, 0) * var(--territory-indent));
 }
 
 /* The groups, told apart by the line above a row (the dev, 2026-10-11): solid above a suzerain owing
    nobody — the start of a group — a shade quieter than the panel's own hairlines; dashed above a vassal;
    dotted above a vassal's vassal and deeper. The first row has nothing above it. */
-.polity-row {
-  --polity-group-line: color-mix(in srgb, var(--line) 70%, var(--panel));
+.territory-row {
+  --territory-group-line: color-mix(in srgb, var(--line) 70%, var(--panel));
 
-  border-top: 1px solid var(--polity-group-line);
+  border-top: 1px solid var(--territory-group-line);
 }
 
-.polity-row[data-depth='1'] {
+.territory-row[data-depth='1'] {
   border-top-style: dashed;
 }
 
-.polity-row:not([data-depth='0'], [data-depth='1']) {
+.territory-row:not([data-depth='0'], [data-depth='1']) {
   border-top-style: dotted;
 }
 
-.polity-row:first-child {
+.territory-row:first-child {
   border-top-color: transparent;
 }
 
-.polity-row[aria-selected='true'] {
+.territory-row[aria-selected='true'] {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 /* A row dragged over another (CARTO-457): a line on the side it would land — above, in front of it; below, behind */
-.polity-row[data-drop='front'] {
+.territory-row[data-drop='front'] {
   box-shadow: inset 0 2px 0 var(--accent);
 }
 
-.polity-row[data-drop='back'] {
+.territory-row[data-drop='back'] {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
-.polity-row__swatch {
+.territory-row__swatch {
   width: 11px;
   height: 11px;
   border: 1px solid var(--ink-off);
 }
 
 /* No colour to show: struck through, as the rail's empty swatch is — never a blank that reads as white. */
-.polity-row__swatch[data-empty='true'] {
+.territory-row__swatch[data-empty='true'] {
   background: var(--raised)
     linear-gradient(
       to bottom right,
@@ -1231,13 +1231,13 @@
     );
 }
 
-.polity-row__name {
+.territory-row__name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.polity-row__tags {
+.territory-row__tags {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1245,14 +1245,14 @@
   font-size: 11px;
 }
 
-.polity-row__chip {
+.territory-row__chip {
   padding: 0 4px;
   border: 1px solid var(--ink-off);
   font-size: 10.5px;
   line-height: 15px;
 }
 
-.polity-row__dates {
+.territory-row__dates {
   font-family: ui-monospace, monospace;
 }
 
@@ -1526,15 +1526,15 @@
   outline: none;
 }
 
-/* The stacking menu of a {Polities} row (s16): opened at the right-click, a hairline and no shadow, rows
+/* The stacking menu of a {Territories} row (s16): opened at the right-click, a hairline and no shadow, rows
    at a field's height — the tool flyout's look, over the design system's Menu. */
-.polity-stack-menu {
+.territory-stack-menu {
   /* Wide enough for "Send Backward" and its keys at the item's 12px, with the item's 10px either side. */
-  --polity-stack-menu-width: 210px;
+  --territory-stack-menu-width: 210px;
 
   position: fixed;
   z-index: 10;
-  min-width: var(--polity-stack-menu-width);
+  min-width: var(--territory-stack-menu-width);
   border: 1px solid var(--line);
   background: var(--raised);
 }
@@ -1542,11 +1542,11 @@
 /* One edge, the hairline above: the list inside would otherwise draw the field boundary `.ui-listbox` gives a
    Dropdown's list (--ink-off), the strongest line of the palette — a second, louder frame. Two classes, so
    it wins over `.ui-listbox`. */
-.polity-stack-menu .ui-listbox {
+.territory-stack-menu .ui-listbox {
   --ui-listbox-border-color: transparent;
 }
 
-.polity-stack-menu [role='option'] {
+.territory-stack-menu [role='option'] {
   --ui-listbox-item-padding-block: 0;
   --ui-listbox-item-padding-inline: 10px;
   --ui-listbox-item-font-size: 12px;
@@ -1558,11 +1558,11 @@
 }
 
 /* A command's keys at the row's right end, quieter than its name (the dev, 2026-10-16). */
-.polity-stack-menu__label {
+.territory-stack-menu__label {
   flex: 1;
 }
 
-.polity-stack-menu__keys {
+.territory-stack-menu__keys {
   margin-inline-start: 16px;
   font-family: inherit;
   font-size: 11px;
@@ -1851,7 +1851,7 @@
   font-family: ui-monospace, monospace;
 }
 
-/* The dock: its four panels stacked, as the mockup's dock — {Polities} takes what is left. */
+/* The dock: its four panels stacked, as the mockup's dock — {Territories} takes what is left. */
 .dock-stack {
   display: flex;
   flex-direction: column;
@@ -1862,7 +1862,7 @@
 /*
  * The shell every panel of the dock is (`components/Panel/Panel.tsx`, decided by the dev on 2026-10-14): a head
  * with its name as a tab, a body, an optional foot. How a panel sizes lives here, once — the four used to
- * hold their height each its own way, and a long {Polities} squeezed its head to 14px.
+ * hold their height each its own way, and a long {Territories} squeezed its head to 14px.
  */
 .panel {
   flex: 0 0 auto;
@@ -2029,7 +2029,7 @@
   cursor: ew-resize;
 }
 
-/* The panel that takes what the dock has left — {Polities}: its body scrolls, its head and foot stay. */
+/* The panel that takes what the dock has left — {Territories}: its body scrolls, its head and foot stay. */
 .panel--fill {
   height: 100%;
   min-height: 0;
@@ -2268,8 +2268,8 @@
 /*
  * Two levels of alert (CARTO-386, the dev, 2026-11-07). In yellow, the map to correct: a city whose holder the map puts
  * elsewhere — move the border — or whose holder the map has not drawn yet. In red, the research to do: a city nobody
- * has entered a holder for, under a polity with no Wikidata id, or whose chain needs a title the map has not drawn. The dev's rule of 2026-11-16: yellow not at the right
- * place — a hierarchical chain that stops short of the polity under it included — red a problem in the data, plain at
+ * has entered a holder for, under a territory with no Wikidata id, or whose chain needs a title the map has not drawn. The dev's rule of 2026-11-16: yellow not at the right
+ * place — a hierarchical chain that stops short of the territory under it included — red a problem in the data, plain at
  * the right place; the slate of CARTO-435 is gone. An alert stays in its
  * colour on a hidden city, over the hidden row's dimming (same weight, written after): the eye says it is hidden.
  */
@@ -2331,7 +2331,7 @@
   color: var(--alert-warning);
 }
 
-/* The city chosen — on the map with the white arrow, or by a click on its name (CARTO-384): ringed as {Polities}' target. */
+/* The city chosen — on the map with the white arrow, or by a click on its name (CARTO-384): ringed as {Territories}' target. */
 .city-row[data-selected='true'] {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
@@ -2432,7 +2432,7 @@
   outline-offset: 1px;
 }
 
-/* The row lights up under the pointer as a city's or a polity's does: its name opens the edit dialog (2026-12-08). */
+/* The row lights up under the pointer as a city's or a territory's does: its name opens the edit dialog (2026-12-08). */
 .override-row:hover {
   background: var(--hover);
 }

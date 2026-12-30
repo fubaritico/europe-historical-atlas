@@ -18,7 +18,7 @@ date, CORE-217) and nothing else.
 | a file on disk, a register to edit | rung 3, the source register |
 | fetching evidence from Wikidata or elsewhere | rung 4, REPO-261 |
 | recording a choice between claims | rung 5, arbitration (its type is sketched in §6 so the rest leaves room for it) |
-| splitting `YearPolity` into territory, holder, bond in the year files | rung 6 |
+| splitting `YearTerritory` into territory, holder, bond in the year files | rung 6 |
 | blur and hatching on the map | rungs 7 and 8 |
 | events | CORE-252, afterwards: an event is one more kind of claim (§7) |
 
@@ -50,7 +50,7 @@ interface Holder    { id: string; name: string; kind: 'person' | 'house'; wikida
 ```
 
 The three notions of §4 of the plan, separated: the **territory** is the land, stable across years; the
-**holder** is who holds it; the **bond** is a claim between them (below). Nothing here touches `YearPolity` —
+**holder** is who holds it; the **bond** is a claim between them (below). Nothing here touches `YearTerritory` —
 the year files keep their merged unit until rung 6.
 
 ## 4. The claim and its evidence
@@ -90,7 +90,7 @@ say it), hence the mark. Measured on his example (the emirate of Kemakh-Erzincan
 Wikipedia, so the whole answer is **one witness**, an encyclopaedia. Whether *to-verify* weighs less in concordance
 is **not decided** — for now it is shown, not weighed.
 
-**Existence is claimed, not a field.** Today `existsFrom` / `existsTo` sit on `YearPolity` as facts. In the
+**Existence is claimed, not a field.** Today `existsFrom` / `existsTo` sit on `YearTerritory` as facts. In the
 machine they are `begins` and `ends` claims with evidence like the rest — principle 0, nothing outside the machine. This rung only
 defines the kind; moving the year files' dates into it is rung 6.
 

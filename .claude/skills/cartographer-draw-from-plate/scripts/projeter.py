@@ -6,7 +6,7 @@
 Steps, always in this order: (1) calibrate the plate by its graticule (caler_grille.py), error in km; (2) trace each state on the
 plate (suivre_ligne.py); (3) complete the partition (etats_peninsule.py); (4) join the borders of the states (raccord_frontieres.py: median line, `prefer` pairs, one simplification per border), then the direct vassals of the
 states named in `vassals_of` from the CMS (the territory under the sovereign in each place's chain, a Voronoi cell of its places
-inside the state's outline); (5) write `polities.json` and `registry.json` in the Cartographer's format with SHARED anchors
+inside the state's outline); (5) write `territories.json` and `registry.json` in the Cartographer's format with SHARED anchors
 (exporter_plan.py); (6) draw them over the atlas's relief (rendre_plan.py); (7) optionally set every place of the CMS against the
 states (montrer_peninsule.py). Every intermediate file goes through espace_travail.Workspace: when the run ends well, the script
 itself deletes them, and `manifest.json` says what stays and what went; when it fails, it deletes nothing and names the folder.
@@ -80,10 +80,10 @@ def chain_rows(chains, territory_id: int, year: int) -> list:
             for tid in (paths[0]['ids'] if paths else [])]
 
 
-def vassal_polities(db, year: int, sovereign: dict, outline, plane) -> tuple:
-    """Build the direct vassals of one state, as polity records with a provisional territory each.
+def vassal_territories(db, year: int, sovereign: dict, outline, plane) -> tuple:
+    """Build the direct vassals of one state, as territory records with a provisional territory each.
 
-    A place held by the sovereign himself reserves its Voronoi cell for him (no polity); a vassal with no place inside the outline gets no territory and is reported.
+    A place held by the sovereign himself reserves its Voronoi cell for him (no territory); a vassal with no place inside the outline gets no territory and is reported.
 
     Args:
         db (sqlite3.Connection): the CMS database, read-only.
@@ -93,7 +93,7 @@ def vassal_polities(db, year: int, sovereign: dict, outline, plane) -> tuple:
         plane (plan_geo.Plane): the region's plane, to read the areas of the report in true km2.
 
     Returns:
-        tuple: (polity records with 'geometry' in the working plane, report lines).
+        tuple: (territory records with 'geometry' in the working plane, report lines).
     """
     words = [w.lower() for w in sovereign['words']]
     chains = BP.Chains(db)
@@ -115,17 +115,17 @@ def vassal_polities(db, year: int, sovereign: dict, outline, plane) -> tuple:
         else:
             outside[label] = outside.get(label, 0) + 1
     cells = MV.partition(sites, labels, outline)
-    polities, report = [], []
+    territories, report = [], []
     colours = ['#c0392b', '#2471a3', '#d4ac0d', '#1e8449', '#7d3c98', '#117a8b', '#cb4b8a', '#7e5109', '#4d4d4d']
     for i, label in enumerate(sorted((l for l in set(labels) if l != MV.DIRECT), key=lambda l: -labels.count(l))):
         tr = info[label]
-        polities.append({'id': X.slug(label), 'name': label, 'rank': tr[2] or 'lordship', 'colour': colours[i % len(colours)],
-                         'suzerain': sovereign['id'], 'geometry': cells[label], 'wikidata': tr[3], 'territory': tr[0]})
+        territories.append({'id': X.slug(label), 'name': label, 'rank': tr[2] or 'lordship', 'colour': colours[i % len(colours)],
+                         'suzerain': sovereign['id'], 'geometry': cells[label], 'wikidata': tr[3], 'cmsId': tr[0]})
         report.append('%-50s %4d lieux dans le contour, territoire provisoire %7.0f km2' % (label, labels.count(label), plane.true_km2(cells[label].area)))
     for label, n in sorted(outside.items(), key=lambda kv: -kv[1]):
         report.append('%-50s %4d lieux HORS du contour (îles, Roussillon, Sicile… : à dessiner ailleurs) %s' % (
             label, n, '— et %d dans le contour' % labels.count(label) if label in labels else ''))
-    return polities, report
+    return territories, report
 
 
 def main() -> None:
@@ -187,17 +187,17 @@ def main() -> None:
         sea_gain = {c: PG.true_area_km2(polys[c]) - PG.true_area_km2(land_polys[c]) for c in polys}      # true areas, geodesic: exact from Portugal to Norway
         year = spec['year']
         db = sqlite3.connect('file:%s?mode=ro' % K.DB, uri=True)
-        polities, report = [], []
+        territories, report = [], []
         for st in spec['states']:
-            polities.append({'id': st['id'], 'name': st['name'], 'rank': st['rank'], 'colour': st['colour'], 'suzerain': None,
+            territories.append({'id': st['id'], 'name': st['name'], 'rank': st['rank'], 'colour': st['colour'], 'suzerain': None,
                              'geometry': polys[st['code']], 'wikidata': st.get('wikidata')})
         for st in spec['states']:
             if st['code'] in spec.get('vassals_of', []):
-                vp, vr = vassal_polities(db, year, st, polys[st['code']], plane)
-                polities += vp
+                vp, vr = vassal_territories(db, year, st, polys[st['code']], plane)
+                territories += vp
                 report += ['', 'Vassaux directs de %s :' % st['name']] + vr
-        plan, registry = X.build(polities, year)
-        X.write(ws.deliver('polities.json'), ws.deliver('registry.json'), plan, registry)
+        plan, registry = X.build(territories, year)
+        X.write(ws.deliver('territories.json'), ws.deliver('registry.json'), plan, registry)
         areas = ['%-40s terre %8.0f km2 + mer %6.0f km2 (jusqu\'à %g km)%s' % (st['name'], PG.true_area_km2(land_polys[st['code']]), sea_gain[st['code']], sea_km,
                  ' (PROVISOIRE : province actuelle)' if st['code'] == 'NAV' else '') for st in spec['states']]
         from shapely.ops import unary_union

@@ -12,7 +12,7 @@ function file(): Record<string, unknown> {
         {
           placed: [
             {
-              polity: 'france',
+              territory: 'france',
               text: 'Fr',
               form: 'short',
               piece: 0,
@@ -56,9 +56,9 @@ describe('readBakedNames', () => {
 
   describe('managed errors', () => {
     it('refuses a file of another version, naming the file', () => {
-      expect(() => readBakedNames({ ...file(), version: 2 }, 'years/1100/names.json')).toThrow(
-        "years/1100/names.json is not a year's baked names: version"
-      )
+      expect(() =>
+        readBakedNames({ ...file(), version: BAKED_NAMES_VERSION + 1 }, 'years/1100/names.json')
+      ).toThrow("years/1100/names.json is not a year's baked names: version")
     })
 
     it('refuses a file with no key', () => {

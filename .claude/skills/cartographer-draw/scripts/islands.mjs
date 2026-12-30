@@ -8,7 +8,7 @@ import { REPO_ROOT, commandLine, folderOf, print, readJson } from './lib/system.
 import { readYearMap } from './lib/yearMap.mjs'
 
 /**
- * Every island of the coast the Pen follows, down to four points: the polity it goes to, and whether the map draws it
+ * Every island of the coast the Pen follows, down to four points: the territory it goes to, and whether the map draws it
  * on the coast (`done`), otherwise (`redo`, its rings to erase), or not at all (`missing`). Lakes' shores are left out.
  * With `--json`, the list is written to a file for the pilot that draws them.
  */
@@ -43,18 +43,18 @@ for (const loop of loops) {
   const now = islandOwner(map, loop.points)
   const measured = islandState(map, loop.points, {
     ...now,
-    polity: owner.polity,
+    territory: owner.territory,
     how: now.how === 'covers' ? 'covers' : 'nearest',
   })
   const rings = measured.rings
-  // No polity within reach: not ours to give — listed for the dev, never drawn.
-  const state = owner.polity === null ? 'none' : measured.state
+  // No territory within reach: not ours to give — listed for the dev, never drawn.
+  const state = owner.territory === null ? 'none' : measured.state
   counts[state] += 1
   if (state === 'done' && !values.all) continue
   listed.push({
     id: loop.id,
     state,
-    owner: owner.polity,
+    owner: owner.territory,
     how: owner.how,
     km: owner.km,
     areaKm2: Math.abs(signedAreaKm(loop.points)),
@@ -71,7 +71,7 @@ print([
     .join(', ')}`,
   ...listed.map(
     (i) =>
-      `${i.state.padEnd(8)} #${String(i.id).padEnd(5)} ${String(i.points.length).padStart(4)} pts ${i.areaKm2.toFixed(1).padStart(9)} km²  ${formatLonLat(i.at)}  → ${i.owner ?? '(none)'}${i.how === 'nearest' ? ` (nearest, ${i.km.toFixed(0)} km)` : ''}${i.how === 'none' ? ` (nearest ${i.km.toFixed(0)} km)` : ''}${i.rings.length > 0 ? `  erase ${i.rings.map((r) => `${r.polity}[${r.ring}]`).join(' ')}` : ''}`
+      `${i.state.padEnd(8)} #${String(i.id).padEnd(5)} ${String(i.points.length).padStart(4)} pts ${i.areaKm2.toFixed(1).padStart(9)} km²  ${formatLonLat(i.at)}  → ${i.owner ?? '(none)'}${i.how === 'nearest' ? ` (nearest, ${i.km.toFixed(0)} km)` : ''}${i.how === 'none' ? ` (nearest ${i.km.toFixed(0)} km)` : ''}${i.rings.length > 0 ? `  erase ${i.rings.map((r) => `${r.territory}[${r.ring}]`).join(' ')}` : ''}`
   ),
 ])
 if (values.json !== undefined) writeFileSync(String(values.json), JSON.stringify(listed))

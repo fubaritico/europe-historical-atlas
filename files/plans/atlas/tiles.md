@@ -44,7 +44,7 @@ the map as it is online, and the tiers above it are lighter, never finer.
   (`fillTriangles.crossesPiece`): **1200 from 3.4 s to 1.3 s, 1300 from 2.6 s to 1.4 s, 1100 from 1.6 s to 1.5 s.**
 - **Past that, the cut follows the surface, not the drawing**: the historian's simplified 1300s, from 15 k to 120 k
   points, cut in 0.8 to 1.9 s (one pass each, noisy) into 0.90 to 1.04 M triangles — the two planes of every cell a
-  polity covers. So a coarser drawing alone does not make the top tier instant: **it needs fewer cells** — the dev's
+  territory covers. So a coarser drawing alone does not make the top tier instant: **it needs fewer cells** — the dev's
   mesh of half the polygons from afar — or a cut made at the build.
 - **By tile, on the real maps** (`files/spikes/cut-bench/tileBench.ts`): the tiles' triangles are the whole cut's, exactly; a
   tile of 64 cells cuts in ~3 ms at the median, ~30 ms at the 95th centile; preparing a year's outlines for its
@@ -86,7 +86,7 @@ the map as it is online, and the tiers above it are lighter, never finer.
   | 1200 | 0.21 s | 0.88 s | 0.71 s | 1.18 s |
   | 1300 | 0.15 s | 0.73 s | 0.85 s | 1.58 s |
 
-  No polity measured despite the file, under Node as the build. **The file is what makes it fast**: without it the four
+  No territory measured despite the file, under Node as the build. **The file is what makes it fast**: without it the four
   tiles cost half the whole year, the distances' preparation being the year's. The page's side — which tiles are in
   frame, the two requests, the former date under — is the next point.
 - **The page lays a year it is asked for where the reader looks first** (2026-12-05, `loading/stages/frameFirst`,
@@ -160,7 +160,7 @@ in place of their computation, and the lighter tier fully out (step 2).
 
 ## The design
 
-0. **The pyramid: one tier per zoom stop, each the image of its stop.** A tier holds only the polities its stop
+0. **The pyramid: one tier per zoom stop, each the image of its stop.** A tier holds only the territories its stop
    shows — the top tier the sovereigns alone, their vassals merged into them; each tier below, the vassals that come
    in — drawn at the precision its stop needs (a pixel is ~2.3 km fully out, ~1.5 km at 0.45, ~1.1 km at 0.65,
    ~0.4 km at the closest), in tiles sized to its stop: few large ones at the top, more and smaller ones below. **The
@@ -182,7 +182,7 @@ in place of their computation, and the lighter tier fully out (step 2).
    gestures (`app/quietTime`), the newest request winning (`core/utils/latestOnly`). The year's facts — who borders
    whom, homage levels, colours, names, cities — are computed once for the year, as today.
 3. **Everything a tile needs is local**: the cut reads the edges inside the tile; a band reads the edges within its
-   reach; tints are a lookup by polity; the hatch stripes are anchored on the ground (`data/hatchStripes`) and join
+   reach; tints are a lookup by territory; the hatch stripes are anchored on the ground (`data/hatchStripes`) and join
    across tiles by themselves.
 4. **The cache is a budget of tiles, across years** — it replaces the window of three whole maps: the framed tiles
    of the years around the one shown are prepared ahead, more of them in the direction the reader moves the timeline;
@@ -199,7 +199,7 @@ in place of their computation, and the lighter tier fully out (step 2).
    tiers never disagree on who holds what. Whether a tier is cut at the build or on the page is chosen by measure
    (`year-switch-speed.md`, 2026-11-08: baked fills were as long to download as to compute — for a whole year).
 
-**Left whole on purpose**: the names (placed per polity over the whole map, one small baked file), the cities and
+**Left whole on purpose**: the names (placed per territory over the whole map, one small baked file), the cities and
 the events (a few hundred points), the relief (its own tiles and its detail close up are another ticket, which would
 reuse this grid), the Cartographer (it shows the map whole).
 
@@ -208,7 +208,7 @@ reuse this grid), the Cartographer (it shows the map whole).
 | # | what | proves | measured by |
 | --- | --- | --- | --- |
 | **1** | `tileGrid` in core; **the bottom tier**: today's map cut and laid by tile, the frame first; three culls what is out of frame — no change of data or format | no seam; a date ready in ~0.1 s close up; the frame's cost close up | the bench per tile; GPU ms and draw calls at zoom 0.65 and 1 (the probe of `performance.md`); a still of a border across a tile line; a flight while tiles are laid |
-| **2** | **the tiers above**: each stop's polities merged and simplified, cut in its own tiles; the swap from a tier to the next at a zoom stop | a date ready at once fully out; no hole and no jump at a stop | seconds to the top tier, bytes; a still on each side of a stop |
+| **2** | **the tiers above**: each stop's territories merged and simplified, cut in its own tiles; the swap from a tier to the next at a zoom stop | a date ready at once fully out; no hole and no jump at a stop | seconds to the top tier, bytes; a still on each side of a stop |
 | **3** | the cache in tiles across years, replacing the window of three; the timeline's direction | the reader plays with the dates without a bar | dates held for a framing; the page's heap over a long session |
 | **4** | failures, the flight, the change of date mid-load, the loading's place on screen | nothing is silent | the scenarios written with the step |
 

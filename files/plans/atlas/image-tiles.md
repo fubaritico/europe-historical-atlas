@@ -9,7 +9,7 @@
 
 | what                                       | time    | nature                                   |
 | ------------------------------------------ | ------- | ---------------------------------------- |
-| the year's polities, borders, registry     | 414 ms  | the host asked again (`max-age=0`)       |
+| the year's territories, borders, registry     | 414 ms  | the host asked again (`max-age=0`)       |
 | the files the build prepared               | ~290 ms | the host asked again, a second wave      |
 | the cut in frame, in the worker            | 325 ms  | building triangles                       |
 | laying the fills and the lines on the page | ~350 ms | building and uploading ~60 MB of buffers |
@@ -28,12 +28,12 @@ stop its own resolution, and the closest tier can be as fine as needed — the s
 
 1. **One political picture per tile and per tier**, made at the build (`bake/`), beside the year's files in the maps'
    folder. Not colours: **what each pixel belongs to**, so one picture serves every setting of the palette —
-   - **the polity's index** at the tier's display level (two bytes): its tint, its suzerain's at that level, its
+   - **the territory's index** at the tier's display level (two bytes): its tint, its suzerain's at that level, its
      tribe's or vassal's band, all looked up in a small table per year (`year.ready.bin` already holds them);
    - **the distance to the nearest edge** (one byte, signed, clamped to the widest band, 12 km): the shader draws the
      edge where the distance crosses nought, so the edge stays sharp between two pixels, however close the camera —
      and the vassals' and tribes' bands come out of the same byte (today `pipeline/vassalBands` per vertex);
-   - **the overlap's index** where two polities share ground (one byte), for the hatches already drawn by the shader.
+   - **the overlap's index** where two territories share ground (one byte), for the hatches already drawn by the shader.
 2. **Laid by the relief itself**: the relief's shader reads the political picture of the tile under each fragment —
    the tiles of the tier in frame in one `DataArrayTexture` (three 0.186, `src/textures/DataArrayTexture.js`: one
    layer a tile, uploaded layer by layer with `addLayerUpdate`), and a small table giving each tile's layer. The fills'
@@ -68,7 +68,7 @@ fills', the lakes are cut by the land mask in both.
 and 32 s a year**, of which a view reads its frame alone: **the whole of Europe from afar, 365 kB**. On the dev
 server, the four tiers followed the camera (‹ i ›): from afar and at the second stop, the same map as the fills', 47 to
 60 frames a second. **A trap met**: a PNG read through a canvas comes back premultiplied by its alpha, and the alpha
-holds a distance — `0` on every edge — so every edge pixel lost its polity; the tiles are read byte for byte
+holds a distance — `0` on every edge — so every edge pixel lost its territory; the tiles are read byte for byte
 (`scene/political/imageTiles/pngRgba.ts`).
 
 If the trial passes: the tiers above it, then the atlas's fills replaced, one ticket a step (his rule of 2026-12-04).
@@ -106,8 +106,8 @@ direct upload: **14 ms and 15 ms for 21 tiles** (a synthetic tile in Chrome — 
 
 - **Safari multiplies the colour by the alpha** — measured on the dev's Mac (Safari 26.5, a test page): every pixel whose
   alpha was `0` or `1` lost its colour; Chrome kept the bytes. **The dev's call**: the tiles' format changed rather than
-  two decoders kept — each pixel packed in its three colours, its alpha always `255`: the polity's index plus one on
-  12 bits (4 095 polities a map — the painter refuses more, naming the count), each distance on 6 bits (~190 m a step,
+  two decoders kept — each pixel packed in its three colours, its alpha always `255`: the territory's index plus one on
+  12 bits (4 095 territories a map — the painter refuses more, naming the count), each distance on 6 bits (~190 m a step,
   the closest tier's pixel ~470 m). `IMAGE_TILES_VERSION` 2; every map painted again once.
 - **No copy in the page**: the tiles' texture is only allocated on the GPU (`dataReady` false); each tile goes there as
   the browser decoded it (`app/tileUpload`, three's `copyTextureToTexture`), and the picture is let go. The page's
@@ -117,7 +117,7 @@ direct upload: **14 ms and 15 ms for 21 tiles** (a synthetic tile in Chrome — 
   mottled — a defect of step 2, not of the decoding: the tiles on the GPU were read back byte for byte equal to the
   files). Two causes: the distances were clamped at 12 km while a sovereign's band is 20, so a sovereign's whole ground
   read as standing in its band and was darkened where its vassals' was not; and at level 0 a vassal was given a vassal's
-  band where the fills gave every polity a sovereign's (it wears its sovereign's block there). Now the distances run to
+  band where the fills gave every territory a sovereign's (it wears its sovereign's block there). Now the distances run to
   the widest band (`IMAGE_BAND_KM` from `data/vassalBand`, ~320 m a step), and the shader mixes the two levels' bands as
   the fills did. `IMAGE_TILES_VERSION` 3; every map painted again once. Proved on the dev server against the site, the
   same camera: with the band switched off on the GPU, the two maps were the same.

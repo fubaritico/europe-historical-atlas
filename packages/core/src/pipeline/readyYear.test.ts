@@ -55,7 +55,7 @@ const SETTLED: SettledYear = {
   ]),
   tribes: [
     {
-      polity: 't',
+      territory: 't',
       colour: '#102030',
       rings: [
         [
@@ -177,7 +177,7 @@ describe('a year prepared by the build', () => {
     it('refuses a file of version 8, written before a tribe said the level it is drawn from', () => {
       const old = encodeReadyYear(YEAR).slice()
       old[4] = 8
-      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([10, 'version 8, 10 expected'])
+      expect([READY_YEAR_VERSION, refusal(old)]).toEqual([11, 'version 8, 11 expected'])
     })
 
     it('refuses bytes that are not the file, another version, and a file cut short', () => {

@@ -1,4 +1,4 @@
-import type { PolityMessageKey } from '../../../../i18n/polity'
+import type { TerritoryMessageKey } from '../../../../i18n/territory'
 import type { SheetPasteMessageKey } from '../i18n'
 import type { SheetField, SheetValue } from '@europe-historical-atlas/core/editor/pasteSheet'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
@@ -8,16 +8,16 @@ import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
  * @param field - the field it is of
  * @param value - the value
  * @param t - the dialogue's words
- * @param polity - the polities' vocabulary
+ * @param territory - the territories' vocabulary
  * @returns the text
  */
 export function sheetValueText(
   field: SheetField,
   value: SheetValue,
   t: Translate<SheetPasteMessageKey>,
-  polity: Translate<PolityMessageKey>
+  territory: Translate<TerritoryMessageKey>
 ): string {
   if (value === null) return t('none')
   if (typeof value === 'boolean') return t(value ? 'yes' : 'no')
-  return field === 'style' ? polity('styleName', { style: String(value) }) : String(value)
+  return field === 'style' ? territory('styleName', { style: String(value) }) : String(value)
 }

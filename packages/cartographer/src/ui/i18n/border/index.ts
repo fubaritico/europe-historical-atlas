@@ -12,7 +12,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `handButton` — A hand on its own button.
  * - `stretch` — A stretch: how many segments, and whom it separates (or `orphaned`).
  * - `orphaned` — In place of the names, for a stretch no ring holds any more.
- * - `wholeBorder` — A pair override: the whole border between two polities.
+ * - `wholeBorder` — A pair override: the whole border between two territories.
  * - `pastedStyle` — The history's word for a style pasted on a line (the dev, 2026-12-07).
  * - `dressStep` — The history's name for dressing a line: the hand, then what was dressed.
  * - `weightName` — A weight inside a sentence or a row (CARTO-665): `weight` the step — `thin`, `normal`, `heavy`, `veryHeavy` — or `auto` for the rule's.

@@ -30,7 +30,7 @@ CHECKS = {
     "quote_mismatch": "citation introuvable mot pour mot dans le livre",
     "missing_file": "le texte du livre est introuvable",
     "wikipedia_only_holder": "détenteur sur une encyclopédie seule",
-    "missing_top_polity": "chaîne sans souverain",
+    "missing_top_territory": "chaîne sans souverain",
     "incomplete_chain": "chaîne incomplète",
     "empty_chain": "district ou territoire sans chaîne",
     "weak_chain_source": "maillon de chaîne sur une source faible",

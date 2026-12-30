@@ -34,7 +34,7 @@ export interface CityCanvas {
  * have a source, and to prioritise the search for sources by zone"*): **`missing`**, red — nobody has entered its
  * holder; **`toCorrect`**, yellow — the map puts it elsewhere, or lacks its holder. The same two levels as the list's
  * names (CARTO-386); `canvas/cityVerdict`'s `cityAlert` reads them from a verdict. **`disputed`** (CARTO-511) — right
- * by the sources, on ground two polities share: its ring in both their colours.
+ * by the sources, on ground two territories share: its ring in both their colours.
  */
 export type CityAlert = 'missing' | 'toCorrect' | 'disputed'
 
@@ -62,13 +62,13 @@ export interface CityOnScreen {
   readonly name: string
   /** Its point, in screen pixels. */
   readonly at: readonly [number, number]
-  /** The colour of the polity holding it by the sources, or `null` when none is entered or the map lacks it. */
+  /** The colour of the territory holding it by the sources, or `null` when none is entered or the map lacks it. */
   readonly colour: string | null
   /** What its point says (CARTO-389), or `null` when all is well — and always `null` for a named city. */
   readonly alert: CityAlert | null
   /**
-   * In a disputed zone, the colour of the polity on top it shares the ground with; `null` otherwise, or when that
-   * polity has no colour (CARTO-511).
+   * In a disputed zone, the colour of the territory on top it shares the ground with; `null` otherwise, or when that
+   * territory has no colour (CARTO-511).
    */
   readonly sharedColour: string | null
 }
@@ -177,8 +177,8 @@ const DISPUTED_SECTORS = 8
 
 /**
  * Lay a disputed point's status ring (CARTO-511, the dev's choice of 2026-11-24 on the workbench): sectors in turn of
- * the colour of the polity holding it and of the one it shares the ground with, starting at 45° as the hatches lean.
- * **A polity with no colour gives its sectors the light ring's cream** — as it gives a hollow dot: nothing is coloured
+ * the colour of the territory holding it and of the one it shares the ground with, starting at 45° as the hatches lean.
+ * **A territory with no colour gives its sectors the light ring's cream** — as it gives a hollow dot: nothing is coloured
  * that the map does not colour.
  * @param ctx - the context
  * @param city - the city on screen
@@ -216,7 +216,7 @@ function paintSharedBand(
  * and on dark alike — the look of 2026-11-05, unchanged. **With an alert** (the dev, 2026-11-08, after trying a status
  * ring between two light ones, *"not very readable"*: *"the colour, a white stroke, a thick status stroke, a black
  * stroke"*): the light ring, the status ring — red for a problem in the data, yellow to correct on the map, the two
- * polities' colours in turn in a disputed zone (CARTO-511) — three strokes wide, and the dark ring outside, the same
+ * territories' colours in turn in a disputed zone (CARTO-511) — three strokes wide, and the dark ring outside, the same
  * edge as a city where all is well.
  * @param ctx - the context
  * @param city - the city on screen
@@ -245,7 +245,7 @@ function paintRings(ctx: CityCanvas, city: CityOnScreen, style: CityStyle): void
 
 /**
  * One city as a point (the dev, 2026-11-05: *"a coloured dot ringed, painted normally, not in overlay"*): a dot in the
- * colour of the polity holding it by the sources, inside its rings ({@link paintRings}). A city whose holder is not
+ * colour of the territory holding it by the sources, inside its rings ({@link paintRings}). A city whose holder is not
  * entered, or not in the map, is a hollow ring: nothing is coloured that the sources do not say.
  * @param ctx - the context — its compositing the painter's ordinary one at this point of the scene
  * @param city - the city on screen

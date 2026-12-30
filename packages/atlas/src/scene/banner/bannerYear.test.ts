@@ -7,7 +7,7 @@ import { franceYear } from './testing/franceYear'
 import type { BannerYearSources } from './bannerYear'
 import type { Heightmap } from '@europe-historical-atlas/core/data/heightmap'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 const BLUE = { r: 5, g: 93, b: 217 }
 const GREEN = { r: 89, g: 192, b: 102 }
@@ -99,9 +99,9 @@ describe('describerOf', () => {
   })
 
   describe('variants', () => {
-    it('dresses a polity the map does not fill in its colour from the registry', () => {
+    it('dresses a territory the map does not fill in its colour from the registry', () => {
       const year = franceYear()
-      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      const france = year.authored?.year.registry.territories.find(({ id }) => id === 'fr-couronne')
       if (france === undefined) throw new Error('no France in the fixture')
       ;(france as { colour: string | null }).colour = '#c9a46a'
       const map = { ...sources(year), tintLevels: [[null, null]] } as BannerYearSources
@@ -113,16 +113,16 @@ describe('describerOf', () => {
     // The cloth is the colour under the pointer: from afar, the ground the tributary peoples share.
     it('dresses a tributary people in the colour of the ground it shares from afar, in its own close up', () => {
       const year = franceYear()
-      const polities: YearPolity[] = year.authored?.year.registry.polities ?? []
-      const aquitaine = polities.find(({ id }) => id === 'aquitaine')
+      const territories: YearTerritory[] = year.authored?.year.registry.territories ?? []
+      const aquitaine = territories.find(({ id }) => id === 'aquitaine')
       if (aquitaine === undefined) throw new Error('no Aquitaine in the fixture')
       const people = { ...aquitaine, rank: 'tribe', status: 'tributary', suzerain: 'fr-couronne' }
       Object.assign(aquitaine, people, { colour: '#222222' })
-      polities.push({ ...people, id: 'first', colour: '#111111' })
+      territories.push({ ...people, id: 'first', colour: '#111111' })
       // Laid first, so it stands for both, whatever the registry's order.
       const [ground] = year.regions
       if (ground === undefined) throw new Error('no region in the fixture')
-      year.regions.unshift({ ...ground, polityId: 'first' })
+      year.regions.unshift({ ...ground, territoryId: 'first' })
       const map = {
         ...sources(year),
         tintLevels: [
@@ -142,7 +142,7 @@ describe('describerOf', () => {
     // ATLAS-448: the country's name read from its territory, in the page's language
     it('writes the territory’s name in the page’s language, with its capital', () => {
       const year = franceYear()
-      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      const france = year.authored?.year.registry.territories.find(({ id }) => id === 'fr-couronne')
       if (france === undefined) throw new Error('no France in the fixture')
       const territory = {
         id: 106,
@@ -151,7 +151,7 @@ describe('describerOf', () => {
         names: [{ language: 'en' as const, form: 'Kingdom of France' }],
       }
       const map = { ...sources(year), territories: [territory] }
-      if (france.wikidata === null) (france as { territory?: number }).territory = 106
+      if (france.wikidata === null) (france as { cmsId?: number }).cmsId = 106
       const describe = (locale: 'fr' | 'en') =>
         describerOf(map, yearReader(map, vi.fn()), locale)('fr-couronne', 0)?.name
       expect([describe('fr'), describe('en')]).toEqual(['Royaume de France', 'Kingdom of France'])
@@ -160,9 +160,9 @@ describe('describerOf', () => {
     // ATLAS-815: « none » handed on as a colour left the cloth in the last banner's
     it('gives a people known by its name alone the plain cloth, and its title in the page’s language only', () => {
       const year = franceYear()
-      const france = year.authored?.year.registry.polities.find(({ id }) => id === 'fr-couronne')
+      const france = year.authored?.year.registry.territories.find(({ id }) => id === 'fr-couronne')
       if (france === undefined) throw new Error('no France in the fixture')
-      Object.assign(france, { colour: 'none', rank: 'tribe', wikidata: null, territory: 3316 })
+      Object.assign(france, { colour: 'none', rank: 'tribe', wikidata: null, cmsId: 3316 })
       const territory = { id: 3316, name: 'Marcomans', wikidata: null, names: [] }
       const map = {
         ...sources(year),

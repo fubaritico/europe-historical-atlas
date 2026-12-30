@@ -91,11 +91,11 @@ Scenario: never overwrite the import in place
 Scenario: reopen and find it identical
   Given I have saved my work
   When I reopen the file
-  Then all 52 polities are present
+  Then all 52 territories are present
   And every vertex sits where it sat, to the last decimal
   And every name, rank, status, date, suzerain and colour is unchanged
   And every stretch still carries its provenance
-  And stretches shared by two polities are still shared, not duplicated
+  And stretches shared by two territories are still shared, not duplicated
   And the fills and derived borders are identical to what was on screen before saving
 ```
 
@@ -104,7 +104,7 @@ Scenario: reopen and find it identical
 
 ```gherkin
 Scenario: the saved file loses nothing the editor knew
-  Given the editor holds: polity ids, ranks, statuses, dated names, suzerains,
+  Given the editor holds: territory ids, ranks, statuses, dated names, suzerains,
     per-stretch provenance, and shared-stretch identity
   When the file is written
   Then all of it is in the file
@@ -121,7 +121,7 @@ Scenario: export the shape the atlas consumes today
   Given the working file is in the editor's own format
   When I press [Export for the atlas…]
   Then a RegionPayload is written, with names resolved for the year
-  And shared stretches are flattened into each polity's own rings
+  And shared stretches are flattened into each territory's own rings
   And the atlas renders it with no code change
 ```
 
@@ -169,7 +169,7 @@ Scenario: see the edited year in 3D
   When I run the atlas and set the year to 1100
   Then the Kingdom of France is painted in its colour
   And its border with the Holy Roman Empire is drawn
-  And it is drawn with the vassal hand wherever the registry says a polity owes another
+  And it is drawn with the vassal hand wherever the registry says a territory owes another
   And nothing in the atlas's source had to change
 ```
 
@@ -183,7 +183,7 @@ Scenario: see the edited year in 3D
 Scenario: derived things are not saved as data
   When the file is written
   Then it contains no border geometry
-  And it contains no per-polity colour that the palette computed
+  And it contains no per-territory colour that the palette computed
   And it contains no raster
 ```
 
@@ -217,7 +217,7 @@ Scenario: select a line and give it a style
 ```
 
 > **The dev's requirement, 2026-09-27**: _"il faut que les traits soient sélectionnables. Comme dans
-> Illustrator."_ Keyed on the **run of anchors**, not on the pair of polities — otherwise half a boundary
+> Illustrator."_ Keyed on the **run of anchors**, not on the pair of territories — otherwise half a boundary
 > cannot be dressed differently from the other half. The run is made of the anchors it dresses, so moving
 > one moves the styling with it.
 
@@ -259,7 +259,7 @@ Scenario: nothing recomputes an authored hand away
 > no second source of truth. The line stays derived from the shared anchors and cannot come apart from the
 > territory, because it _is_ the territory's own points; only its dress is authored.
 > `data/borderStyles.ts` already does half of this — `solid | dashed | double`, per
-> pair of polities — but by matching **names with regular expressions**, which is why
+> pair of territories — but by matching **names with regular expressions**, which is why
 > `Poland-Lithuania` once satisfied both halves of its own rule. Keyed on ids from H-12, that class of bug
 > disappears.
 >

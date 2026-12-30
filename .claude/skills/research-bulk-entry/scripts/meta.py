@@ -1,6 +1,6 @@
 """Lot V: names (fr, de), country, region (the CMS rule) by QLever -> meta.json {q: {...}}.
 
-The holder is never the polity drawn under the point (the dev, 2026-11-23: the map is not a base to verify against).
+The holder is never the territory drawn under the point (the dev, 2026-11-23: the map is not a base to verify against).
 It comes only from <lot>/holders.json, written from the region's note once its books are read:
   {q: {"underAuthorityOf": <id in territories>, "sourceUrl" or "sourceTitle": ..., "where": ..., "quote": ...}}
 (REPO-783: the territory the place is under the authority of, no title any more — a holders.json still giving

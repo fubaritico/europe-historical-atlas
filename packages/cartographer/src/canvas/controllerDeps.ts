@@ -4,8 +4,8 @@ import type { PaintStyle } from './paint/painter'
 import type { ReferenceImageDesk } from './referenceImageDesk'
 import type { RasterToImage } from './tribeFeatherCache'
 import type { VectorLayers } from '../loaders/vectorLayers'
-import type { PolityColourSource } from '../state/polityColourSource'
 import type { CartographerStoreHook } from '../state/store'
+import type { TerritoryColourSource } from '../state/territoryColourSource'
 import type { BackdropFrame } from '../viewport/projection'
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 
@@ -64,8 +64,8 @@ export interface CanvasControllerDeps {
    * subject. Reported only when it changes; raw like `onHover`, the bar decides how to show it.
    */
   onAction: (sentence: string | null) => void
-  /** Where the polities' colours come from — the same source `{Polities}` and the layer read. */
-  colours: PolityColourSource
+  /** Where the territories' colours come from — the same source `{Territories}` and the layer read. */
+  colours: TerritoryColourSource
   /**
    * The status bar's result zone — what a gesture did, *"inserted 412 vertices from the coastline"* —
    * or `null` to clear it. Beside the action, never in its place (`s02`, the dev's call of 2026-10-08).
@@ -81,7 +81,7 @@ export interface CanvasControllerDeps {
   history: HistoryRelay
   /** Which ground is dry — what tells a frontier against unclaimed land from a coast. */
   landMask: LandMask
-  /** What is under the pointer — a border, or a polity's fill — for the status bar; `null` for nothing. */
+  /** What is under the pointer — a border, or a territory's fill — for the status bar; `null` for nothing. */
   onFeature: (feature: string | null) => void
   /**
    * How a raster — a tribe's fade or a vassal's band — becomes a drawable image: `rasterToCanvas` in the application, a

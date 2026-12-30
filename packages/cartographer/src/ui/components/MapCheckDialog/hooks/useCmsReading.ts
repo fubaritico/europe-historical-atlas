@@ -45,8 +45,8 @@ export function useCmsReading(
     const mine = press.current
     const sink: ReadingSink = {
       current: () => mine === press.current,
-      read: (territories) => {
-        store.getState().setTerritories(territories)
+      read: (records) => {
+        store.getState().setCmsTerritories(records)
         setPhase('read')
       },
       close,

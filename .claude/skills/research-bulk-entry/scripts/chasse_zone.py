@@ -284,7 +284,7 @@ def towns_of(zones):
                 p = places.get(t.get("name")) or {}
                 out.append({"zone": z, "lot": n, "name": t.get("name"), "district": t.get("districtRef"),
                             "holder": d.get("holder") or t.get("holder"), "holderQid": d.get("holderQid") or t.get("holderQid"),
-                            "top": d.get("topPolityQid"), "lonlat": (p["lon"], p["lat"]) if p.get("lon") is not None and p.get("lat") is not None else None})
+                            "top": d.get("topTerritoryQid"), "lonlat": (p["lon"], p["lat"]) if p.get("lon") is not None and p.get("lat") is not None else None})
     return out
 
 

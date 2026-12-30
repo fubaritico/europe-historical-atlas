@@ -23,7 +23,7 @@ export type { RgbColor } from '../utils/color'
  * compositor.
  *
  * Declared here, by the consumer, rather than in the data layer: the terrain compositor needs to know
- * that *some* area carries *some* tint, and nothing about polities, dates or borders.
+ * that *some* area carries *some* tint, and nothing about territories, dates or borders.
  */
 export interface AreaTint {
   /**
@@ -131,7 +131,7 @@ export const DEFAULT_TERRAIN_OPTIONS: TerrainTextureOptions = {
   // Scandinavia and Iceland under snow from ~400 m while keeping the Atlas bare below ~2100 m.
   snowLatitudeRef: 46,
   snowLatitudeDrop: 55,
-  // `normal` rather than `multiply`: multiply can only darken, so on pale parchment every polity slid
+  // `normal` rather than `multiply`: multiply can only darken, so on pale parchment every territory slid
   // toward the same muddy olive. A straight interpolation keeps the hue, and the hillshade applied
   // afterwards is what keeps the relief legible under the colour.
   politicalMode: 'overlay',

@@ -10,15 +10,15 @@
  *   ["delete", [[lon, lat], …]]                         anchors removed from every ring (one history step)
  *   ["chain", [lon, lat], [lon, lat], [[lon, lat], …]]  points inserted one after the other on the stretch a–b, which
  *                                                       every ring holding both shares (one step per point)
- *   ["create", {polity}]                                a new polity of the registry (rank, suzerain, colour, wikidata)
- *   ["ring", "polity-id", [[lon, lat], …], {options}]   an outline laid in one step (`placeRing`, CARTO-584): an anchor
+ *   ["create", {territory}]                                a new territory of the registry (rank, suzerain, colour, wikidata)
+ *   ["ring", "territory-id", [[lon, lat], …], {options}]   an outline laid in one step (`placeRing`, CARTO-584): an anchor
  *                                                       within 1 m reused, no snap, then the Pen's closing — a vassal
  *                                                       is carved out of its suzerain
  *   ["replace", [lon, lat], [lon, lat], [[lon, lat], …], {options}]
  *                                                       the stretch between two anchors replaced (`replaceRun`)
- *   ["pen", "polity-id", [[lon, lat], …]]               the same outline with the Pen, a click per point (the old way)
- *   ["edit", "polity-id", {fields}]                     a polity's registry fields changed
- *   ["unring", "polity-id", [[lon, lat], …]]             the polity's ring with exactly these anchors taken away (a
+ *   ["pen", "territory-id", [[lon, lat], …]]               the same outline with the Pen, a click per point (the old way)
+ *   ["edit", "territory-id", {fields}]                     a territory's registry fields changed
+ *   ["unring", "territory-id", [[lon, lat], …]]             the territory's ring with exactly these anchors taken away (a
  *                                                       sovereign's ring, laid again after without a vassal's ground)
  *
  * Loaded with: await import('http://127.0.0.1:<port>/page-ops.js') — `serve.py` serves it beside the plan's ops.json;
@@ -53,20 +53,20 @@ function idx(p0) {
   return best
 }
 
-/** @returns {number[][]} the rings of a polity, as anchor indices */
-const rings = (polity) => S().document.claims.find((c) => c.polity === polity)?.rings ?? []
+/** @returns {number[][]} the rings of a territory, as anchor indices */
+const rings = (territory) => S().document.claims.find((c) => c.territory === territory)?.rings ?? []
 
 /**
  * Draw an outline with the Pen, a click per point, closed on the first.
- * @param {string} polity - the polity aimed
+ * @param {string} territory - the territory aimed
  * @param {number[][]} pts - the planned points
  * @returns {Promise<object>} what was drawn: points planned and got, the points the Pen moved (over 1 m)
  */
-async function drawRing(polity, pts) {
-  S().aimAt(polity)
+async function drawRing(territory, pts) {
+  S().aimAt(territory)
   S().selectTool('draw')
   await frame()
-  const before = new Set(rings(polity).map((r) => r.join(',')))
+  const before = new Set(rings(territory).map((r) => r.join(',')))
   const targets = pts.map(where)
   const odd = []
   for (const [k, p] of [...targets, targets[0]].entries()) {
@@ -76,7 +76,7 @@ async function drawRing(polity, pts) {
     if (k > 0 && k < targets.length && /^(Suit|Following)/.test(r.hover)) odd.push([k, r.hover.slice(0, 60)])
   }
   await frame()
-  const fresh = rings(polity).filter((r) => !before.has(r.join(',')))
+  const fresh = rings(territory).filter((r) => !before.has(r.join(',')))
   if (fresh.length !== 1) return { ok: false, why: `${fresh.length} new rings`, odd }
   const A = S().document.anchors
   const ring = fresh[0].map((i) => A[i])
@@ -123,7 +123,7 @@ async function op(o) {
     }
     return { ok: true, n: o[3].length }
   }
-  if (kind === 'create') return { ok: S().createPolity(o[1], { kind: 'create-polity', label: `Create ${o[1].name}` }) }
+  if (kind === 'create') return { ok: S().createTerritory(o[1], { kind: 'create-territory', label: `Create ${o[1].name}` }) }
   if (kind === 'ring') {
     // CARTO-584: the whole outline in one step, an anchor within 1 m reused, no snap, then the Pen's own closing
     const r = S().placeRing(o[1], o[2], { kind: 'place-ring', label: `Place an outline of ${o[1]}` }, o[3] ?? {})
@@ -144,14 +144,14 @@ async function op(o) {
     const holds = (r, p) => r.some((i) => A[i] && near(A[i], where(p)))
     // every planned point, plus the crossings the vassal's laying placed on the ring just before (Styria, 27/11)
     const ring = rings(o[1]).find((r) => o[2].every((p) => holds(r, p)) && r.length - o[2].length <= 64)
-    if (!ring) return { ok: false, why: 'unring: no ring of the polity holds these anchors' }
-    const r = P().removeRings([{ polity: o[1], anchors: ring }])
+    if (!ring) return { ok: false, why: 'unring: no ring of the territory holds these anchors' }
+    const r = P().removeRings([{ territory: o[1], anchors: ring }])
     return { ok: r.done === 1, ...r }
   }
   if (kind === 'pen') return drawRing(o[1], o[2])
   if (kind === 'edit') {
-    const cur = S().document.polities.find((p) => p.id === o[1])
-    return { ok: S().editPolity({ ...cur, ...o[2] }, { kind: 'edit-polity', label: `Edit ${o[1]}` }) }
+    const cur = S().document.territories.find((p) => p.id === o[1])
+    return { ok: S().editTerritory({ ...cur, ...o[2] }, { kind: 'edit-territory', label: `Edit ${o[1]}` }) }
   }
   return { ok: false, why: 'unknown op' }
 }

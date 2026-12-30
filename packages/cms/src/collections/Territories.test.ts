@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
+import { TERRITORY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
 import { REQUIRED_OTHER_LANGUAGES, validateOtherNames } from '../fields/nameForms'
 
@@ -36,7 +36,7 @@ function otherNames() {
 
 describe('Territories', () => {
   describe('happy path', () => {
-    // CARTO-843: the Cartographer's form has them in this order, under these words (PolityFields.test.tsx)
+    // CARTO-843: the Cartographer's form has them in this order, under these words (TerritoryFields.test.tsx)
     it('opens with the fields the Cartographer’s form has too, in its order', () => {
       const labels = Territories.fields
         .flatMap((field) => (field.type === 'row' ? field.fields : [field]))
@@ -153,8 +153,8 @@ describe('Territories', () => {
       expect(
         kindOptions()
           .map(({ value }) => value)
-          .slice(0, POLITY_RANKS.length)
-      ).toEqual([...POLITY_RANKS])
+          .slice(0, TERRITORY_RANKS.length)
+      ).toEqual([...TERRITORY_RANKS])
     })
 
     it('names the five ranks the register lacked until 2026-11-20', () => {
@@ -170,7 +170,7 @@ describe('Territories', () => {
       expect(
         kindOptions()
           .map(({ value }) => value)
-          .slice(POLITY_RANKS.length)
+          .slice(TERRITORY_RANKS.length)
       ).toEqual(['patriarchate', 'episcopal_lordship', 'bishopric', 'abbey', 'city', 'office'])
     })
   })

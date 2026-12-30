@@ -81,7 +81,7 @@ export interface PipelineContext extends MapPipelineDeps {
   /** The five payload ports, defaults filled in. */
   assets: MapAssetSources
   /**
-   * Start a map's files but its polities — the year the build prepared, its image tiles' description, its names — for its steps
+   * Start a map's files but its territories — the year the build prepared, its image tiles' description, its names — for its steps
    * to take as they come to them (`earlyFiles`).
    * @param year - the map's year
    */

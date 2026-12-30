@@ -28,7 +28,7 @@ const t = (): number => performance.now()
 const rows: Record<string, string | number>[] = []
 for (const year of yearArgs.map(Number)) {
   const { regions, authored } = readYearOnDisk(years, year, bbox)
-  const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+  const cut = vassalBandCut(regions, authored.year.registry.territories, authored.bbox)
   let s = t()
   cutYearFills(cut.regions, grid, cut.band)
   const wholeMs = t() - s

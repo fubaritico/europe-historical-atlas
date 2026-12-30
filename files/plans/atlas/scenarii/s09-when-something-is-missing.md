@@ -73,7 +73,7 @@ Scenario: the year does not come
   And the events still show — valid events are not hidden because another file did not come
 ```
 
-> **The messages for the year's three files** — its registry, its polities, its borders' style — exist, each with what
+> **The messages for the year's three files** — its registry, its territories, its borders' style — exist, each with what
 > it loses (« Les pays s'affichent sans nom, sans rang et sans lien de vassalité… »), **and can never show**: every
 > failure of a year is reported as the historical borders' (`loading/stages/political.ts`). [s99](s99-holes.md) A-09.
 

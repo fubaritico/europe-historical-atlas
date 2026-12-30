@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { backdropToLonLat, screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { drawOutlineAt, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { drawOutlineAt, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { frameEdgeUnder, freeLonLatAt } from './frameSnap'
 import { pencilDrag, pencilEnd, pencilStart } from './pencil'
@@ -19,15 +19,17 @@ const { width, height } = TEST_BACKDROP_FRAME.size
  */
 function norway() {
   const store = testStore()
-  store.getState().createPolity(testPolity('no', 'Kingdom of Norway'), { kind: 'c', label: 'no' })
+  store
+    .getState()
+    .createTerritory(testTerritory('no', 'Kingdom of Norway'), { kind: 'c', label: 'no' })
   store.getState().aimAt('no')
   return { store, ...testGestureContext(store) }
 }
 
-/** The anchors of a polity's first ring, in degrees. */
-function ringOf(store: CartographerStoreHook, polityId: string): [number, number][] {
+/** The anchors of a territory's first ring, in degrees. */
+function ringOf(store: CartographerStoreHook, territoryId: string): [number, number][] {
   const { document } = store.getState()
-  const ring = document.claims.find((claim) => claim.polity === polityId)?.rings[0] ?? []
+  const ring = document.claims.find((claim) => claim.territory === territoryId)?.rings[0] ?? []
   return ring.map((index) => document.anchors[index] ?? [Number.NaN, Number.NaN])
 }
 
@@ -155,7 +157,7 @@ describe('frameSnap in the gestures (CARTO-257)', () => {
     // The coast comes first: a coast vertex within reach of the pointer and of the edge is followed.
     it('follows a coast vertex within reach rather than clamping to the edge', () => {
       const store = testStore()
-      store.getState().createPolity(testPolity('gl', 'Greenland'), { kind: 'c', label: 'gl' })
+      store.getState().createTerritory(testTerritory('gl', 'Greenland'), { kind: 'c', label: 'gl' })
       store.getState().aimAt('gl')
       const coast = [
         {
@@ -179,7 +181,7 @@ describe('frameSnap in the gestures (CARTO-257)', () => {
     // A neighbour's anchor within reach is reused, not a clamped free point beside it.
     it('reuses a neighbour’s anchor within reach rather than clamping to the edge', () => {
       const { store, context } = norway()
-      store.getState().createPolity(testPolity('se', 'Sweden'), { kind: 'c', label: 'se' })
+      store.getState().createTerritory(testTerritory('se', 'Sweden'), { kind: 'c', label: 'se' })
       drawOutlineAt(store, 'se', [
         [3, 500],
         [100, 500],

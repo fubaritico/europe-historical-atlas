@@ -137,7 +137,7 @@ describe('pointInRings', () => {
   })
 
   describe('managed errors', () => {
-    it('says no when a polity holds nothing', () => {
+    it('says no when a territory holds nothing', () => {
       expect(pointInRings([5, 5], [])).toBe(false)
     })
   })

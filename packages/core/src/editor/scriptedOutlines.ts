@@ -21,7 +21,7 @@ import type { YearDocument } from '../data/yearDocument'
  *   the same refusals — no side path.
  * - {@link replaceScriptedRun} replaces the stretch between two anchors in every ring running over it, **through the
  *   retrace** (`retrace.retraceStretch`): the neighbours follow together. Which way round is the stretch: the one with
- *   fewer anchors, every polity holding both anchors agreeing, or the polity named.
+ *   fewer anchors, every territory holding both anchors agreeing, or the territory named.
  *
  * **A position is where the anchor goes** — never snapped to a river or the coast; it **is** a live anchor (one a ring
  * holds) lying within {@link REUSE_METRES} of it, so the border is shared, never doubled. Everything is checked before
@@ -56,10 +56,10 @@ export interface ScriptedOptions {
   /** How near a live anchor a position is that anchor, in metres; {@link REUSE_METRES} by default. */
   reuseMetres?: number
   /**
-   * Whose ring decides the run, where two polities' rings run between the two anchors differently — read by
+   * Whose ring decides the run, where two territories' rings run between the two anchors differently — read by
    * {@link replaceScriptedRun} only.
    */
-  polity?: string
+  territory?: string
 }
 
 /** A position, `[longitude, latitude]`. */
@@ -269,30 +269,30 @@ function holdsAnAnchorTwice(points: readonly OutlinePoint[]): boolean {
 /**
  * Why a ring's positions cannot be laid, or `null` when they can.
  * @param doc - the document
- * @param polityId - whose ring
+ * @param territoryId - whose ring
  * @param positions - the ring
  * @returns the refusal, or `null`
  */
 function ringRefusal(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   positions: readonly Position[]
 ): string | null {
-  if (!doc.polities.some((polity) => polity.id === polityId))
-    return `no polity "${polityId}" on this map`
+  if (!doc.territories.some((territory) => territory.id === territoryId))
+    return `no territory "${territoryId}" on this map`
   if (positions.length < 3) return 'a ring needs three positions at least'
   if (!allFinite(positions)) return 'a position is not two finite numbers'
   if (ringCrossesItself(positions)) return 'the ring crosses itself'
-  const open = openSuzerainOf(doc, polityId)
+  const open = openSuzerainOf(doc, territoryId)
   if (open !== null) return `its suzerain "${open}" has an open outline: it could not be carved`
   return null
 }
 
 /**
- * Close a ring for a polity from its positions, as the Pen closes one: reused anchors, new points, then the carving of
+ * Close a ring for a territory from its positions, as the Pen closes one: reused anchors, new points, then the carving of
  * a vassal out of its suzerain's own domain, with an anchor where limits cross.
  * @param doc - the document to edit
- * @param polityId - whose ring
+ * @param territoryId - whose ring
  * @param positions - `[longitude, latitude]`, three at least, the first not repeated at the end
  * @param provenance - a new point's provenance — the Pen's « reported by eye »
  * @param options - how near an anchor a position is that anchor
@@ -300,19 +300,19 @@ function ringRefusal(
  */
 export function placeScriptedRing(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   positions: readonly Position[],
   provenance: Provenance,
   options: ScriptedOptions = {}
 ): ScriptedAnswer {
-  const refusal = ringRefusal(doc, polityId, positions)
+  const refusal = ringRefusal(doc, territoryId, positions)
   if (refusal !== null) return refused(refusal)
   const laid = checkedPoints(doc, positions, provenance, options)
   if (typeof laid === 'string') return refused(laid)
   const { points, reused } = laid
-  const drawn = addOutlineCarving(doc, polityId, points)
+  const drawn = addOutlineCarving(doc, territoryId, points)
   if (!drawn.closed) return refused('the document refused the ring')
-  const ring = doc.claims.find((claim) => claim.polity === polityId)?.rings.at(-1) ?? []
+  const ring = doc.claims.find((claim) => claim.territory === territoryId)?.rings.at(-1) ?? []
   return {
     ok: true,
     ring: [...ring],
@@ -338,23 +338,23 @@ function carvingAnswer(
 }
 
 /**
- * The stretch a polity's ring runs between two anchors: the way round with **fewer anchors** — not the shorter on the
+ * The stretch a territory's ring runs between two anchors: the way round with **fewer anchors** — not the shorter on the
  * ground, as the Pen's retrace counts — or the only one on an open outline; the stretch replaced is in the answer, for a
  * script to check.
  * @param doc - the document
- * @param polityId - whose ring
+ * @param territoryId - whose ring
  * @param from - one anchor
  * @param to - the other
- * @returns the anchors strictly between them from `from`, `null` when no ring of the polity holds both, or `tie` when
+ * @returns the anchors strictly between them from `from`, `null` when no ring of the territory holds both, or `tie` when
  *   both ways are as long
  */
 function shorterArc(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   from: number,
   to: number
 ): number[] | 'tie' | null {
-  const arcs = retraceArcs(doc, polityId, from, to)
+  const arcs = retraceArcs(doc, territoryId, from, to)
   if (arcs === null) return null
   if (arcs.only === 'forward') return arcs.forward
   if (arcs.only === 'backward') return arcs.backward
@@ -363,7 +363,7 @@ function shorterArc(
 }
 
 /**
- * The polities whose rings hold two anchors.
+ * The territories whose rings hold two anchors.
  * @param doc - the document
  * @param from - one anchor
  * @param to - the other
@@ -372,8 +372,8 @@ function shorterArc(
 function holdersOf(doc: YearDocument, from: number, to: number): string[] {
   return [
     ...new Set(
-      everyOutline(doc.claims).flatMap(({ ring, polity }) =>
-        ring.includes(from) && ring.includes(to) ? [polity] : []
+      everyOutline(doc.claims).flatMap(({ ring, territory }) =>
+        ring.includes(from) && ring.includes(to) ? [territory] : []
       )
     ),
   ]
@@ -391,9 +391,9 @@ function sameStretch(arc: number[] | 'tie' | null, replaced: readonly number[]):
 }
 
 /**
- * The polities whose rings decide the stretch: the one named, or every one holding both anchors.
- * @param holders - the polities holding both anchors
- * @param named - the polity the caller named, if any
+ * The territories whose rings decide the stretch: the one named, or every one holding both anchors.
+ * @param holders - the territories holding both anchors
+ * @param named - the territory the caller named, if any
  * @returns the deciders, or why there are none
  */
 function decidersOf(holders: readonly string[], named: string | undefined): string[] | string {
@@ -403,31 +403,34 @@ function decidersOf(holders: readonly string[], named: string | undefined): stri
 }
 
 /**
- * The stretch a run replaces, decided: the polity named, or every polity holding both anchors agreeing on it.
+ * The stretch a run replaces, decided: the territory named, or every territory holding both anchors agreeing on it.
  * @param doc - the document
  * @param from - one anchor
  * @param to - the other
- * @param named - the polity the caller named, if any
- * @returns the polity and the stretch, or why it cannot be decided
+ * @param named - the territory the caller named, if any
+ * @returns the territory and the stretch, or why it cannot be decided
  */
 function decidedStretch(
   doc: YearDocument,
   from: number,
   to: number,
   named: string | undefined
-): { polity: string; replaced: number[] } | string {
+): { territory: string; replaced: number[] } | string {
   const holders = holdersOf(doc, from, to)
   const deciders = decidersOf(holders, named)
   if (typeof deciders === 'string') return deciders
-  const arcs = deciders.map((polity) => ({ polity, arc: shorterArc(doc, polity, from, to) }))
+  const arcs = deciders.map((territory) => ({
+    territory,
+    arc: shorterArc(doc, territory, from, to),
+  }))
   const [first] = arcs
   const replaced = first?.arc ?? null
   if (first === undefined || replaced === null) return 'no ring holds both anchors'
   if (replaced === 'tie')
-    return `both ways round "${first.polity}" are as long: no stretch to choose`
+    return `both ways round "${first.territory}" are as long: no stretch to choose`
   if (arcs.some(({ arc }) => !sameStretch(arc, replaced)))
-    return `the rings of ${holders.join(', ')} run differently between the anchors: name the polity`
-  return { polity: first.polity, replaced }
+    return `the rings of ${holders.join(', ')} run differently between the anchors: name the territory`
+  return { territory: first.territory, replaced }
 }
 
 /**
@@ -453,7 +456,7 @@ export function replaceScriptedRun(
   if (!live.has(from) || !live.has(to)) return refused('an end is no live anchor')
   if (from === to) return refused('the two ends are one anchor')
   if (!allFinite(positions)) return refused('a position is not two finite numbers')
-  const stretch = decidedStretch(doc, from, to, options.polity)
+  const stretch = decidedStretch(doc, from, to, options.territory)
   if (typeof stretch === 'string') return refused(stretch)
   const laid = checkedPoints(
     doc,
@@ -465,7 +468,7 @@ export function replaceScriptedRun(
   if (typeof laid === 'string') return refused(laid)
   const { points, reused } = laid
   const firstNew = doc.anchors.length
-  const done = retraceStretch(doc, stretch.polity, from, to, stretch.replaced, points)
+  const done = retraceStretch(doc, stretch.territory, from, to, stretch.replaced, points)
   if (isRetraceRefusal(done)) return refused(`the retrace refused it: ${done.kind}`)
   let next = firstNew
   const run = points.map((point) => (typeof point.anchor === 'number' ? point.anchor : next++))

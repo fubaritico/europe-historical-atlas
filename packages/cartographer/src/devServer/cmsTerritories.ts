@@ -104,7 +104,7 @@ export async function ask(fetchFile: FetchLike, url: string, init: RequestInit):
 
 /**
  * The record's number in an answer, refused loudly when there is none: a creation that answers no number cannot be
- * written on the polity.
+ * written on the territory.
  * @param value - the number found
  * @returns it
  * @throws {CmsRefusalError} when it is not a number

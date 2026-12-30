@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { drawOutlineAt, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { drawOutlineAt, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { edgeHolders, eraseSelectedEdge, keptEdge, selectEdgeAt } from './edgeGestures'
 import { arrowPress, arrowRelease, toolKey } from './toolGestures'
@@ -8,7 +8,7 @@ import { arrowPress, arrowRelease, toolKey } from './toolGestures'
 import type { CartographerStoreHook } from '../../state/store'
 
 // CARTO-397 — the dev, 2026-11-08: "il faudrait qu'on puisse enlever un trait entre deux points"; a shared edge leaves
-// both polities ("c'est spécialement pour les lacs"). France is a square 0 → 1 → 2 → 3, the Empire beside it shares
+// both territories ("c'est spécialement pour les lacs"). France is a square 0 → 1 → 2 → 3, the Empire beside it shares
 // its right-hand side, anchors 1 and 2.
 
 afterEach(() => {
@@ -37,8 +37,12 @@ const EAST: [number, number][] = [
  */
 function openSquares() {
   const store = testStore()
-  store.getState().createPolity(testPolity('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
-  store.getState().createPolity(testPolity('hre', 'Sacrum Imperium'), { kind: 'c', label: 'hre' })
+  store
+    .getState()
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
+  store
+    .getState()
+    .createTerritory(testTerritory('hre', 'Sacrum Imperium'), { kind: 'c', label: 'hre' })
   drawOutlineAt(store, 'fr', SQUARE)
   drawOutlineAt(store, 'hre', EAST, [1, null, null, 2])
   store.getState().aimAt('fr')
@@ -47,13 +51,13 @@ function openSquares() {
 }
 
 /**
- * A polity's claim.
+ * A territory's claim.
  * @param store - the store
- * @param polity - whose
+ * @param territory - whose
  * @returns its rings and open positions
  */
-function claimOf(store: CartographerStoreHook, polity: string) {
-  return store.getState().document.claims.find((claim) => claim.polity === polity)
+function claimOf(store: CartographerStoreHook, territory: string) {
+  return store.getState().document.claims.find((claim) => claim.territory === territory)
 }
 
 /**
@@ -68,7 +72,7 @@ function click(context: Parameters<typeof arrowPress>[0], at: [number, number]):
 
 describe('edgeGestures', () => {
   describe('happy path', () => {
-    it('selects the shared edge on a click on it, and names both polities', () => {
+    it('selects the shared edge on a click on it, and names both territories', () => {
       const { context, reports } = openSquares()
 
       click(context, [300, 200])
@@ -79,7 +83,7 @@ describe('edgeGestures', () => {
       )
     })
 
-    it('erases the shared edge from both polities on ‹delete›, in one step', () => {
+    it('erases the shared edge from both territories on ‹delete›, in one step', () => {
       const { store, context, reports } = openSquares()
       click(context, [300, 200])
 
@@ -178,7 +182,7 @@ describe('edgeGestures', () => {
       )
     })
 
-    it('selects no edge from afar: the click chooses the polity under it, as it always did', () => {
+    it('selects no edge from afar: the click chooses the territory under it, as it always did', () => {
       const { store, context } = openSquares()
       context.fromAfar = () => true
 

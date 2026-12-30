@@ -210,9 +210,9 @@ def render(polys: dict, out_png: str, year: int, crop: str = '-11,35.5,5,45', px
         for name, lon, lat, on_map, cms, depth, verdict, chain, away, place_id in sorted(table, key=lambda r: -r[8]):      # the most absurd first: farthest from the state the CMS gives
             f.write('%s\t%.4f\t%.4f\t%s\t%s\t%.1f\t%s\t%s\t%.1f\t%s\n' % (name, lon, lat, on_map, cms, depth, verdict, chain, away, place_id))
     with open(os.path.join(os.path.dirname(out_png), 'cadre-lieux.tsv'), 'w', encoding='utf-8') as f:
-        f.write('lieu\tlon\tlat\texpectedMacroQid\texpectedMacroPolity\tdistance_frontiere_km\tincertain_pres_de_la_frontiere\tlieu_id\n')
-        for name, lon, lat, qid, polity, dist, unsure, place_id in sorted(frame_rows):
-            f.write('%s\t%.4f\t%.4f\t%s\t%s\t%.1f\t%s\t%s\n' % (name, lon, lat, qid, polity, dist, unsure, place_id))
+        f.write('lieu\tlon\tlat\texpectedMacroQid\texpectedMacroTerritory\tdistance_frontiere_km\tincertain_pres_de_la_frontiere\tlieu_id\n')
+        for name, lon, lat, qid, territory, dist, unsure, place_id in sorted(frame_rows):
+            f.write('%s\t%.4f\t%.4f\t%s\t%s\t%.1f\t%s\t%s\n' % (name, lon, lat, qid, territory, dist, unsure, place_id))
     near = sum(1 for r in table if r[6] == 'proche de la frontière')
     print('%s : %d lieux, %d d\'accord, %d en désaccord (%d près de la frontière, %d CMS à vérifier)' % (out_png, n_total, ok, bad, near, bad - near))
     return {'total': n_total, 'agree': ok, 'disagree': bad, 'near': near, 'far': bad - near}

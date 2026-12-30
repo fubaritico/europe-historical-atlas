@@ -36,7 +36,7 @@ function stubArchive(overrides: Partial<YearArchive> = {}): YearArchive {
     listMaps: vi.fn(() => Promise.resolve(['1100'])),
     open: vi.fn(() => Promise.resolve(sharedBorderDocument())),
     save: vi.fn((document: YearDocument, map: string) =>
-      Promise.resolve({ map, polities: document.polities.length, vertices: 6 })
+      Promise.resolve({ map, territories: document.territories.length, vertices: 6 })
     ),
     ...overrides,
   }
@@ -114,7 +114,7 @@ function changedOnDiskOnce(changedAt: number | null = CHANGED_AT) {
     .fn<YearArchive['save']>()
     .mockRejectedValueOnce(new YearChangedOnDisk('1100', changedAt))
     .mockImplementation((document, map) =>
-      Promise.resolve({ map, polities: document.polities.length, vertices: 6 })
+      Promise.resolve({ map, territories: document.territories.length, vertices: 6 })
     )
 }
 
@@ -133,7 +133,10 @@ describe('createYearSession', () => {
       const { yearSession, state, reports, tones } = session()
       await yearSession.openOnStartup()
 
-      expect(state.document.polities.map((polity) => polity.id)).toEqual(['fr-couronne', 'hre'])
+      expect(state.document.territories.map((territory) => territory.id)).toEqual([
+        'fr-couronne',
+        'hre',
+      ])
       expect(yearSession.phase()).toBe('ready')
       expect(reports).toEqual(['opened 1100 · 2 territories · 6 vertices'])
       expect(tones).toEqual(['success/year'])
@@ -168,7 +171,7 @@ describe('createYearSession', () => {
       await yearSession.openOnStartup()
 
       expect(archive.open).not.toHaveBeenCalled()
-      expect(state.document.polities).toEqual([])
+      expect(state.document.territories).toEqual([])
       expect(reports).toEqual(['no map named 1300 — Open… lists the maps there are'])
       expect(tones).toEqual(['alarm/year'])
       expect(yearSession.phase()).toBe('blocked')
@@ -177,7 +180,7 @@ describe('createYearSession', () => {
     // The dev's rule (REPO-275): a save is never cut, but one the server has not confirmed in time is said.
     it('says a save the server has not confirmed within ten seconds, then what it saved when it comes', async () => {
       let confirm:
-        ((summary: { map: string; polities: number; vertices: number }) => void) | undefined
+        ((summary: { map: string; territories: number; vertices: number }) => void) | undefined
       const { yearSession, reports, tones, elapse } = session(
         stubArchive({
           save: () =>
@@ -195,7 +198,7 @@ describe('createYearSession', () => {
       )
       // The doubt is a dialogue; the confirmation, a toast of the same topic, which closes it.
       expect(tones.at(-1)).toBe('alarm/year')
-      confirm?.({ map: '1100', polities: 2, vertices: 6 })
+      confirm?.({ map: '1100', territories: 2, vertices: 6 })
       expect(await saving).toBe(true)
       expect(reports.at(-1)).toBe('saved 1100 · 2 territories · 6 vertices')
       expect(tones.at(-1)).toBe('success/year')
@@ -216,7 +219,7 @@ describe('createYearSession', () => {
       const { yearSession, reports, tones, archive } = session(
         stubArchive({
           open: () =>
-            Promise.reject(new Error('yearPolities (schema) …: anchors[3]: expected number')),
+            Promise.reject(new Error('yearTerritories (schema) …: anchors[3]: expected number')),
         })
       )
       await yearSession.openOnStartup()
@@ -233,7 +236,7 @@ describe('createYearSession', () => {
       // The reader's own words are English whatever the page: the console has them, not the bar.
       expect(console.error).toHaveBeenCalledWith(
         '[Cartographer] 1100 could not be read from disk',
-        new Error('yearPolities (schema) …: anchors[3]: expected number')
+        new Error('yearTerritories (schema) …: anchors[3]: expected number')
       )
     })
 
@@ -334,7 +337,7 @@ describe('createYearSession', () => {
       const save = vi
         .fn<YearArchive['save']>()
         .mockRejectedValueOnce(new Error('down'))
-        .mockResolvedValueOnce({ map: '1100', polities: 2, vertices: 6 })
+        .mockResolvedValueOnce({ map: '1100', territories: 2, vertices: 6 })
       const { yearSession, reports } = session(stubArchive({ save }))
       await yearSession.openOnStartup()
       await yearSession.save()
@@ -349,9 +352,9 @@ describe('createYearSession', () => {
       let finish: () => void = () => undefined
       const save = vi.fn(
         () =>
-          new Promise<{ map: string; polities: number; vertices: number }>((resolve) => {
+          new Promise<{ map: string; territories: number; vertices: number }>((resolve) => {
             finish = () => {
-              resolve({ map: '1100', polities: 2, vertices: 6 })
+              resolve({ map: '1100', territories: 2, vertices: 6 })
             }
           })
       )
@@ -673,7 +676,7 @@ describe('createYearSession, a map saved as another', () => {
       const save = vi
         .fn<YearArchive['save']>()
         .mockImplementationOnce((document, map) =>
-          Promise.resolve({ map, polities: document.polities.length, vertices: 6 })
+          Promise.resolve({ map, territories: document.territories.length, vertices: 6 })
         )
         .mockRejectedValueOnce(new YearChangedOnDisk('1200-essai', CHANGED_AT))
       const { yearSession, onMapChanged } = session(stubArchive({ save }))
@@ -749,9 +752,9 @@ describe('createYearSession, the map saved silently', () => {
       let finish = (): void => undefined
       const save = vi.fn(
         (document: YearDocument, map: string) =>
-          new Promise<{ map: string; polities: number; vertices: number }>((resolve) => {
+          new Promise<{ map: string; territories: number; vertices: number }>((resolve) => {
             finish = () => {
-              resolve({ map, polities: document.polities.length, vertices: 6 })
+              resolve({ map, territories: document.territories.length, vertices: 6 })
             }
           })
       )
@@ -797,16 +800,16 @@ describe('createYearSession, the map saved silently', () => {
 
 describe('describeYearContents', () => {
   it('names the counts in the singular for one, and groups thousands', () => {
-    expect(describeYearContents({ polities: 1, vertices: 1 }, EN_WORDS)).toBe(
+    expect(describeYearContents({ territories: 1, vertices: 1 }, EN_WORDS)).toBe(
       '1 territory · 1 vertex'
     )
-    expect(describeYearContents({ polities: 52, vertices: 17104 }, EN_WORDS)).toBe(
+    expect(describeYearContents({ territories: 52, vertices: 17104 }, EN_WORDS)).toBe(
       '52 territories · 17,104 vertices'
     )
   })
 
   it('writes the counts the French way on a French page', () => {
-    expect(describeYearContents({ polities: 52, vertices: 17104 }, persistenceWords('fr'))).toBe(
+    expect(describeYearContents({ territories: 52, vertices: 17104 }, persistenceWords('fr'))).toBe(
       '52 territoires · 17\u202f104 sommets'
     )
   })

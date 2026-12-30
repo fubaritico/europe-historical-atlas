@@ -58,8 +58,8 @@ export function territoryNumberOf(id: DocId, where: string): number {
 }
 
 /**
- * Every territory of the CMS, as the Cartographer offers them to a polity of the map (CARTO-450): its number, its name,
- * its Wikidata id — and its kind and the years it exists between, which the polity's form proposes (CARTO-488), and
+ * Every territory of the CMS, as the Cartographer offers them to a territory of the map (CARTO-450): its number, its name,
+ * its Wikidata id — and its kind and the years it exists between, which the territory's form proposes (CARTO-488), and
  * its names in the languages other than French (CMS-495), its short names and its colour when it has some (CARTO-840, CMS-832).
  * @param docs - the territories, in French
  * @returns the territories

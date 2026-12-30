@@ -13,15 +13,15 @@ cut alone came out at 0.37–0.43 s, as on 09/11, so the load did not distort th
 | part of the cut                                                  | 1100    | 1200    | 1300    |
 | ---------------------------------------------------------------- | ------- | ------- | ------- |
 | the fills cut, no band                                           | 0.37 s  | 0.37 s  | 0.43 s  |
-| **each polity's band** — every vertex against its own outline    | 0.82 s  | 0.90 s  | 1.19 s  |
+| **each territory's band** — every vertex against its own outline    | 0.82 s  | 0.90 s  | 1.19 s  |
 | the realm's band from afar — the union and every member's vertex | 0.46 s  | 0.03 s  | 0.12 s  |
-| building the distance fields (every polity)                      | 4 ms    | 4 ms    | 4 ms    |
+| building the distance fields (every territory)                      | 4 ms    | 4 ms    | 4 ms    |
 | **the undulation**                                               | **0**   | **0**   | **0**   |
 
 - **The undulation costs nothing in the cut**: it is computed per fragment in the fill shader
   (`scene/political/fills/fillShader`, `bandWave`). Keeping it or not is a question of look only.
 - **The cost is the query at every vertex** — 440,000 to 585,000 of them a year. Half of each query is the even-odd ray
-  across the whole row of buckets, which a fill's vertex does not need (it lies inside its polity). **Dropping the ray
+  across the whole row of buckets, which a fill's vertex does not need (it lies inside its territory). **Dropping the ray
   was measured too: it halves the query, a map still ~1 s** — not enough on its own, so not the remedy.
 
 **What a year's distances weigh** (the two distances of every banded vertex):
@@ -45,12 +45,12 @@ today — the only place they are computed live.
 | decision | by | why |
 | --- | --- | --- |
 | the distances computed at the build, read by the page | the dev, 2026-11-10 | measured above |
-| per vertex, in the cut's order — not an image of distances per year | Claude, proposed | two polities' fills overlap on contested ground: one pixel cannot hold both their distances; per vertex the shader is unchanged |
+| per vertex, in the cut's order — not an image of distances per year | Claude, proposed | two territories' fills overlap on contested ground: one pixel cannot hold both their distances; per vertex the shader is unchanged |
 | one byte a distance, steps of ⅓ km, clamped to ±127 steps | Claude, proposed | a band 10 or 20 km wide on cells ~7 km across: ⅓ km is below what the interpolation shows |
 | **gzipped by the build, inflated by the page** (`DecompressionStream`) | Claude | the host serves a `.bin` uncompressed — checked on the site, 2026-11-10: the relief's `.bin` leaves at its 6.7 MB, `content-encoding` absent — so a year would cross at 0.9–1.2 MB; gzipped, 308–399 kB, whatever the host |
 | **no fallback**: the built site always reads the file, the dev server always measures | the dev, 2026-11-10 | _"why would the file be missing?"_ — on the site it never is: the build writes it with the map, both shipped together, and the build stops on a year it cannot read. A file that does not arrive is a failed load, the rule of 08/11 (ATLAS-394, ATLAS-395): a whole map or an error, never a map computed another way |
-| the file carries the grid and the count of polities; a mismatch throws | Claude | another grid or another year is another map: a defect, said before a distance is laid on the wrong vertex |
-| **checked polity by polity**: each polity's count of vertices and a print of where they lie; a polity whose cut differs is measured on the page, it alone, exactly, said in the console | the dev, 2026-11-10 | found on his test of the built site: Chrome and Node do not compute the projection's `Math.log` and `Math.tan` to the same last digit (measured on 200,000 latitudes), and one last digit adds or drops vertices of the cut (1100: 441,721 in Node, 441,717 in Chrome; rings moved by one ulp in Node: 441,724) |
+| the file carries the grid and the count of territories; a mismatch throws | Claude | another grid or another year is another map: a defect, said before a distance is laid on the wrong vertex |
+| **checked territory by territory**: each territory's count of vertices and a print of where they lie; a territory whose cut differs is measured on the page, it alone, exactly, said in the console | the dev, 2026-11-10 | found on his test of the built site: Chrome and Node do not compute the projection's `Math.log` and `Math.tan` to the same last digit (measured on 200,000 latitudes), and one last digit adds or drops vertices of the cut (1100: 441,721 in Node, 441,717 in Chrome; rings moved by one ulp in Node: 441,724) |
 | a projection that gives the same digits everywhere, our own logarithm and tangent | the dev, 2026-11-10, a ticket | CORE-412 — _"if you can do that, it means we really master everything that happens"_ |
 
 **For later, to know**: a quality level (ATLAS-305) or a relief made finer for the machine (ATLAS-165) changes the

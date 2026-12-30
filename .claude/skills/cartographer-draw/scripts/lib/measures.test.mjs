@@ -11,14 +11,14 @@ import {
   riverCandidates,
   spikes,
   stiffSegments,
-  undatedPolities,
+  undatedTerritories,
   verdictAfterMove,
   verdictChanges,
 } from './measures.mjs'
 import { yearMapFrom } from './yearMap.mjs'
 
 /*
- * Two polities side by side along latitude 40° N, west and east of longitude 1, sharing the segment 1-2:
+ * Two territories side by side along latitude 40° N, west and east of longitude 1, sharing the segment 1-2:
  *   West  0 (0,39) – 1 (1,39) – 2 (1,41) – 3 (0,41)
  *   East  1 (1,39) – 4 (2,39) – 5 (2,41) – 2 (1,41)
  * The shared border runs north along longitude 1 for 222 km.
@@ -35,12 +35,12 @@ const map = yearMapFrom(
       [2, 41],
     ],
     claims: [
-      { polity: 'west', rings: [[0, 1, 2, 3]] },
-      { polity: 'east', rings: [[1, 4, 5, 2]] },
+      { territory: 'west', rings: [[0, 1, 2, 3]] },
+      { territory: 'east', rings: [[1, 4, 5, 2]] },
     ],
   },
   {
-    polities: [
+    territories: [
       { id: 'west', name: 'West', wikidata: 'Q1' },
       { id: 'east', name: 'East', wikidata: 'Q2' },
     ],
@@ -63,11 +63,11 @@ describe('citySide', () => {
     assert.equal(citySide(map, city('a', [0.5, 40], 'Q1')).verdict, 'ok')
   })
 
-  it('is wrong on the other polity ground', () => {
+  it('is wrong on the other territory ground', () => {
     assert.equal(citySide(map, city('a', [1.5, 40], 'Q1')).verdict, 'wrong')
   })
 
-  it('is absent when its holder is not a polity of the map', () => {
+  it('is absent when its holder is not a territory of the map', () => {
     assert.equal(citySide(map, city('a', [0.5, 40], 'Q9')).verdict, 'absent')
   })
 
@@ -133,9 +133,9 @@ describe('spikes', () => {
         [1, 40.25],
         [1, 40],
       ],
-      claims: [{ polity: 'west', rings: [[0, 1, 2]] }],
+      claims: [{ territory: 'west', rings: [[0, 1, 2]] }],
     },
-    { polities: [{ id: 'west', name: 'West' }] }
+    { territories: [{ id: 'west', name: 'West' }] }
   )
 
   it('finds the 18° tip of a sliver', () => {
@@ -157,7 +157,7 @@ describe('spikes', () => {
 })
 
 describe('slivers', () => {
-  // A polity with a hole whose corner (anchor 5) comes 100 m from its own outline (0-1-2-3): a blade, as at Besalú.
+  // A territory with a hole whose corner (anchor 5) comes 100 m from its own outline (0-1-2-3): a blade, as at Besalú.
   const bladed = yearMapFrom(
     {
       year: 1100,
@@ -172,7 +172,7 @@ describe('slivers', () => {
       ],
       claims: [
         {
-          polity: 'host',
+          territory: 'host',
           rings: [
             [0, 1, 2, 3],
             [4, 5, 6],
@@ -180,7 +180,7 @@ describe('slivers', () => {
         },
       ],
     },
-    { polities: [{ id: 'host', name: 'Host' }] }
+    { territories: [{ id: 'host', name: 'Host' }] }
   )
 
   it('finds the hole corner 85 m from the outline', () => {
@@ -205,11 +205,11 @@ describe('slivers', () => {
   })
 })
 
-describe('undatedPolities', () => {
+describe('undatedTerritories', () => {
   const registered = yearMapFrom(
     { year: 1100, anchors: [], claims: [] },
     {
-      polities: [
+      territories: [
         { id: 'roussillon', name: 'Roussillon', wikidata: 'Q1541813' },
         {
           id: 'barcelona',
@@ -224,9 +224,9 @@ describe('undatedPolities', () => {
     }
   )
 
-  it('lists a polity with a Wikidata id and no dates, and one with a date missing', () => {
+  it('lists a territory with a Wikidata id and no dates, and one with a date missing', () => {
     assert.deepEqual(
-      undatedPolities(registered).map((p) => [p.id, p.missing]),
+      undatedTerritories(registered).map((p) => [p.id, p.missing]),
       [
         ['cerdanya', ['existsTo']],
         ['roussillon', ['existsFrom', 'existsTo']],
@@ -234,8 +234,8 @@ describe('undatedPolities', () => {
     )
   })
 
-  it('leaves out a dated polity and one without a Wikidata id', () => {
-    const ids = undatedPolities(registered).map((p) => p.id)
+  it('leaves out a dated territory and one without a Wikidata id', () => {
+    const ids = undatedTerritories(registered).map((p) => p.id)
     assert.equal(ids.includes('barcelona'), false)
     assert.equal(ids.includes('tribe'), false)
   })
@@ -252,14 +252,14 @@ describe('doubledPoints', () => {
         [1, 40],
         [1, 41],
       ],
-      claims: [{ polity: 'west', rings: [[0, 1, 2, 3]] }],
+      claims: [{ territory: 'west', rings: [[0, 1, 2, 3]] }],
     },
-    { polities: [{ id: 'west', name: 'West' }] }
+    { territories: [{ id: 'west', name: 'West' }] }
   )
 
   it('names the segment between two anchors at one position', () => {
     assert.deepEqual(doubledPoints(doubled, undefined), [
-      { polity: 'west', a: 1, b: 2, at: [1, 40] },
+      { territory: 'west', a: 1, b: 2, at: [1, 40] },
     ])
   })
 
@@ -276,14 +276,14 @@ describe('doubledPoints', () => {
 })
 
 describe('stiffSegments', () => {
-  it('lists the 223 km shared border once, with both polities', () => {
+  it('lists the 223 km shared border once, with both territories', () => {
     const stiff = stiffSegments(map, undefined)
     assert.equal(stiff.length, 1)
-    assert.deepEqual(stiff[0].polities, ['east', 'west'])
+    assert.deepEqual(stiff[0].territories, ['east', 'west'])
     assert.equal(Math.round(stiff[0].km), 223)
   })
 
-  it('leaves out the borders of a polity not named', () => {
+  it('leaves out the borders of a territory not named', () => {
     assert.deepEqual(stiffSegments(map, 'south'), [])
   })
 })
@@ -295,11 +295,11 @@ describe('verdictAfterMove', () => {
     assert.equal(verdictAfterMove(wrong, 'west'), 'ok')
   })
 
-  it('lands wrong when the zone goes to another polity', () => {
+  it('lands wrong when the zone goes to another territory', () => {
     assert.equal(verdictAfterMove(citySide(map, city('b', [0.5, 40], 'Q1')), 'east'), 'wrong')
   })
 
-  it('in an overlap, keeps right a city of the polity already there', () => {
+  it('in an overlap, keeps right a city of the territory already there', () => {
     const western = citySide(map, city('d', [0.5, 40], 'Q1'))
     assert.equal(verdictAfterMove(western, 'east', true), 'ok')
     assert.equal(verdictAfterMove(western, 'east'), 'wrong')
@@ -311,7 +311,7 @@ describe('verdictAfterMove', () => {
 })
 
 describe('verdictChanges and anchorsAddedSince', () => {
-  // The same two polities after a retouch: the border pushed east to longitude 1.6, so a city at 1.5 changes side.
+  // The same two territories after a retouch: the border pushed east to longitude 1.6, so a city at 1.5 changes side.
   // The anchors are renumbered, as the Cartographer does at every save.
   const after = yearMapFrom(
     {
@@ -325,12 +325,12 @@ describe('verdictChanges and anchorsAddedSince', () => {
         [2, 41],
       ],
       claims: [
-        { polity: 'west', rings: [[1, 2, 0, 3]] },
-        { polity: 'east', rings: [[2, 4, 5, 0]] },
+        { territory: 'west', rings: [[1, 2, 0, 3]] },
+        { territory: 'east', rings: [[2, 4, 5, 0]] },
       ],
     },
     {
-      polities: [
+      territories: [
         { id: 'west', name: 'West', wikidata: 'Q1' },
         { id: 'east', name: 'East', wikidata: 'Q2' },
       ],

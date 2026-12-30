@@ -29,7 +29,7 @@ export type TestimonyValue =
   | { subject: Extract<TestimonySubject, 'importance'>; importance: CityImportance }
   /** One reason for its importance. */
   | { subject: Extract<TestimonySubject, 'reason'>; reason: RecordId }
-  /** Which polity held the city at that date (CMS-335): its name, and its Wikidata id when it has one. */
+  /** Which territory held the city at that date (CMS-335): its name, and its Wikidata id when it has one. */
   | {
       subject: Extract<TestimonySubject, 'holder'>
       holderName: string
@@ -76,13 +76,13 @@ export interface CitySheet {
   /** The religious communities attested there, each named by a line of the sources (CMS-433); none before entered. */
   communities: CityCommunity[]
   /**
-   * The polity that held it at that date — « tenue par » (CMS-335) — by its name, as the dev arbitrated it from the
+   * The territory that held it at that date — « tenue par » (CMS-335) — by its name, as the dev arbitrated it from the
    * lines; none before it is entered. What the Cartographer's cities layer checks a border against (CARTO-193).
    */
   holderName?: string | null | undefined
   /**
-   * That polity's Wikidata id, when it has one: the key the cities layer compares with the polity drawn under the city,
-   * the same in every map whatever the polity's id there. A polity with none is entered by its name alone.
+   * That territory's Wikidata id, when it has one: the key the cities layer compares with the territory drawn under the city,
+   * the same in every map whatever the territory's id there. A territory with none is entered by its name alone.
    */
   holderQid?: string | null | undefined
 }
@@ -96,8 +96,8 @@ const recordId = z.union([z.int(), z.string().check(z.minLength(1))])
 /** A Wikidata id, or none. */
 const optionalQid = z.optional(z.nullable(z.string().check(z.regex(WIKIDATA_ID))))
 
-/** A polity's name: a text with something in it besides blanks. */
-const polityName = z.string().check(z.regex(/\S/, 'should name the polity'))
+/** A territory's name: a text with something in it besides blanks. */
+const territoryName = z.string().check(z.regex(/\S/, 'should name the territory'))
 
 /** What a line has whatever its subject. */
 const lineBase = {
@@ -114,7 +114,7 @@ const testimonySchema: z.ZodMiniType<CityTestimony> = z.discriminatedUnion('subj
   z.object({
     ...lineBase,
     subject: z.literal('holder'),
-    holderName: polityName,
+    holderName: territoryName,
     holderQid: optionalQid,
   }),
   z.object({ ...lineBase, subject: z.literal('community'), confession: recordId }),
@@ -142,7 +142,7 @@ export const citySheetSchema: z.ZodMiniType<CitySheet> = z
     reasons: z.array(recordId),
     testimonies: z.array(testimonySchema),
     communities: z.array(communitySchema),
-    holderName: z.optional(z.nullable(polityName)),
+    holderName: z.optional(z.nullable(territoryName)),
     holderQid: optionalQid,
   })
   .check(

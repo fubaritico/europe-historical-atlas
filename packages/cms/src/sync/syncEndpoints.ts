@@ -1,6 +1,6 @@
 import { APIError } from 'payload'
 
-import { syncRequestSchema } from '@europe-historical-atlas/core/data/politySyncExchange'
+import { syncRequestSchema } from '@europe-historical-atlas/core/data/territorySyncExchange'
 
 import {
   readSyncTerritories,

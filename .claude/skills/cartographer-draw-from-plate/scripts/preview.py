@@ -1,4 +1,4 @@
-"""One picture of a zone before any click: the year's polities as they are, the rivers (HydroRIVERS), the district
+"""One picture of a zone before any click: the year's territories as they are, the rivers (HydroRIVERS), the district
 limits (GISCO NUTS 3), the lines of a plan, and the witness cities — so the plan is judged on the screen, by me and by
 the dev, before the Cartographer is touched (the dev, 2026-11-27: "I need to see what you do").
 
@@ -53,14 +53,14 @@ def main(argv):
     except OSError:
         font = ImageFont.load_default()
 
-    # the year's polities, filled lightly in their colour, outlined
+    # the year's territories, filled lightly in their colour, outlined
     if 'map' in opt:
         folder = opt['map'].rstrip('/') + '/'
-        doc = json.load(open(folder + 'polities.json'))
-        reg = {p['id']: p for p in json.load(open(folder + 'registry.json'))['polities']}
+        doc = json.load(open(folder + 'territories.json'))
+        reg = {p['id']: p for p in json.load(open(folder + 'registry.json'))['territories']}
         A = doc['anchors']
         for c in doc['claims']:
-            col = reg.get(c['polity'], {}).get('colour') or '#999999'
+            col = reg.get(c['territory'], {}).get('colour') or '#999999'
             rgb = tuple(int(col[k:k + 2], 16) for k in (1, 3, 5))
             for r in c['rings']:
                 pts = [(X(A[j][0]), Y(A[j][1])) for j in r]

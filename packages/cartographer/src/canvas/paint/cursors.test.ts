@@ -21,12 +21,12 @@ const AT_REST: CursorState = {
 
 describe('cursorFor', () => {
   describe('too far out to act (H-34)', () => {
-    it('refuses with the Pen and the arrow when the view is too far out, a polity aimed at or not', () => {
+    it('refuses with the Pen and the arrow when the view is too far out, a territory aimed at or not', () => {
       expect(cursorFor({ ...AT_REST, tool: 'draw', hasTarget: true, tooFar: true })).toBe(REFUSED)
       expect(cursorFor({ ...AT_REST, tool: 'edit', hasTarget: true, tooFar: true })).toBe(REFUSED)
     })
 
-    it('keeps the arrow over a fill from afar, where its click chooses the polity', () => {
+    it('keeps the arrow over a fill from afar, where its click chooses the territory', () => {
       expect(
         cursorFor({ ...AT_REST, tool: 'edit', hasTarget: true, tooFar: true, overFill: true })
       ).toBe('arrow')
@@ -103,7 +103,7 @@ describe('cursorFor', () => {
       expect(cursorFor({ ...pen, closing: true })).toBe('cross-close')
     })
 
-    // With nobody aimed at, the arrow over a fill can still choose its polity — so it does not refuse.
+    // With nobody aimed at, the arrow over a fill can still choose its territory — so it does not refuse.
     it('lets the arrow over a fill even with nobody aimed at, and refuses elsewhere', () => {
       expect(cursorFor({ ...AT_REST, tool: 'edit', overFill: true })).toBe('arrow')
       expect(cursorFor({ ...AT_REST, tool: 'edit' })).toBe(REFUSED)
@@ -120,7 +120,7 @@ describe('cursorFor', () => {
       expect(cursorFor({ ...AT_REST, panning: true, spaceHeld: true })).toBe('hand-closed')
     })
 
-    it('needs no subject for ⟨navigate⟩ — panning belongs to no polity', () => {
+    it('needs no subject for ⟨navigate⟩ — panning belongs to no territory', () => {
       expect(cursorFor({ ...AT_REST, hasTarget: false })).toBe('hand-open')
     })
   })

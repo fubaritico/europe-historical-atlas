@@ -14,7 +14,7 @@ import {
 } from './vassalBand'
 
 /** A small registry: a crown, its vassal, its sub-vassal, a vassal tribe and an independent realm. */
-const POLITIES = [
+const TERRITORIES = [
   { id: 'crown', suzerain: null, rank: 'kingdom' },
   { id: 'duchy', suzerain: 'crown', rank: 'duchy' },
   { id: 'county', suzerain: 'duchy', rank: 'county' },
@@ -37,17 +37,21 @@ describe('vassalBand', () => {
       expect(isBandedVassal({ suzerain: null, rank: 'kingdom' })).toBe(false)
     })
 
-    it('gives each region its polity’s depth when banded, nought otherwise', () => {
-      const regions = [{ polityId: 'crown' }, { polityId: 'duchy' }, { polityId: 'county' }]
-      expect(regionBandDepths(regions, bandedVassalIds(POLITIES), homageLevels(POLITIES))).toEqual([
-        0, 1, 2,
-      ])
+    it('gives each region its territory’s depth when banded, nought otherwise', () => {
+      const regions = [
+        { territoryId: 'crown' },
+        { territoryId: 'duchy' },
+        { territoryId: 'county' },
+      ]
+      expect(
+        regionBandDepths(regions, bandedVassalIds(TERRITORIES), homageLevels(TERRITORIES))
+      ).toEqual([0, 1, 2])
     })
   })
 
   describe('variants', () => {
     it('lists every vassal of a registry but the tribe', () => {
-      expect([...bandedVassalIds(POLITIES)].sort()).toEqual(['county', 'duchy'])
+      expect([...bandedVassalIds(TERRITORIES)].sort()).toEqual(['county', 'duchy'])
     })
 
     // The distance reaches past the band, or nothing reads deeper. Held against the tribes' band in its own suite.
@@ -63,8 +67,10 @@ describe('vassalBand', () => {
       expect(isBandedVassal({ suzerain: 'crown', rank: 'tribe' })).toBe(false)
     })
 
-    it('gives a region that names no polity no band', () => {
-      expect(regionBandDepths([{}], bandedVassalIds(POLITIES), homageLevels(POLITIES))).toEqual([0])
+    it('gives a region that names no territory no band', () => {
+      expect(
+        regionBandDepths([{}], bandedVassalIds(TERRITORIES), homageLevels(TERRITORIES))
+      ).toEqual([0])
     })
   })
 
@@ -74,10 +80,10 @@ describe('vassalBand', () => {
       expect(vassalBandShade(-4, Number.NaN)).toBeNaN()
     })
 
-    it('throws for a banded polity the homage does not hold — a defect, never depth nought', () => {
+    it('throws for a banded territory the homage does not hold — a defect, never depth nought', () => {
       expect(() =>
-        regionBandDepths([{ polityId: 'ghost' }], new Set(['ghost']), homageLevels(POLITIES))
-      ).toThrow(/names no polity/)
+        regionBandDepths([{ territoryId: 'ghost' }], new Set(['ghost']), homageLevels(TERRITORIES))
+      ).toThrow(/names no territory/)
     })
   })
 

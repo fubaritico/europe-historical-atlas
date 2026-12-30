@@ -108,7 +108,7 @@
         </sc-if>
         <sc-if value="{{ noTarget }}" hint-placeholder-val="{{ false }}">
           <span style="width:18px;height:18px;border-radius:2px;border:1.5px dashed #6b2a1c"></span>
-          <span style="color:#6b2a1c"><span style="font-weight:600">No drawing target.</span> Select a polity in Polities before placing an anchor.</span>
+          <span style="color:#6b2a1c"><span style="font-weight:600">No drawing target.</span> Select a territory in Territories before placing an anchor.</span>
         </sc-if>
       </div>
       <div role="group" aria-label="Zoom" style="position:absolute;right:18px;bottom:18px;display:flex;flex-direction:column;border:1px solid #bfb49f;border-radius:3px;background:#fbf9f4;box-shadow:0 1px 6px rgba(42,38,31,.2);overflow:hidden">
@@ -122,11 +122,11 @@
     <aside style="border-left:1px solid #d8cfbd;background:#f7f3eb;display:grid;grid-template-rows:minmax(0,1fr) 300px;min-height:0">
       <section style="display:flex;flex-direction:column;min-height:0;border-bottom:1px solid #d8cfbd">
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px 8px">
-          <div style="display:flex;gap:8px;align-items:baseline"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6a6255;font-weight:500">Polities</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6a6255">52</span></div>
-          <button style="height:24px;padding:0 10px;border:1px solid #cfc5b2;background:#fbf9f4;border-radius:3px;font-size:12px">+ New polity</button>
+          <div style="display:flex;gap:8px;align-items:baseline"><span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6a6255;font-weight:500">Territories</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6a6255">52</span></div>
+          <button style="height:24px;padding:0 10px;border:1px solid #cfc5b2;background:#fbf9f4;border-radius:3px;font-size:12px">+ New territory</button>
         </div>
         <div style="overflow:auto;padding:0 6px 8px;min-height:0">
-          <sc-for list="{{ polities }}" as="p" hint-placeholder-count="14">
+          <sc-for list="{{ territories }}" as="p" hint-placeholder-count="14">
             <div style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;height:28px;padding:0 6px;border-radius:3px;background:{{ p.bg }};box-shadow:{{ p.ring }}" style-hover="background:#e8e0cf">
               <span style="width:12px;height:12px;border-radius:2px;background:{{ p.color }};box-shadow:inset 0 0 0 1px rgba(42,38,31,.25)"></span>
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</span>
@@ -140,7 +140,7 @@
       </section>
       <section style="padding:12px;display:flex;flex-direction:column;gap:10px">
         <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6a6255;font-weight:500">Details</div>
-        <sc-if value="{{ noTarget }}" hint-placeholder-val="{{ false }}"><div style="color:#6a6255">No polity selected.</div></sc-if>
+        <sc-if value="{{ noTarget }}" hint-placeholder-val="{{ false }}"><div style="color:#6a6255">No territory selected.</div></sc-if>
         <sc-if value="{{ hasTarget }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;align-items:center;gap:10px">
@@ -178,7 +178,7 @@
       <span role="status" style="padding:2px 8px;background:#2a261f;color:#f7f3eb;border-radius:2px">{{ msg }}</span>
     </sc-if>
     <span style="flex:1"></span>
-    <span style="font-family:'IBM Plex Mono',monospace;color:#4a443a">52 polities · 16 991 vertices · unclaimed land 55 %</span>
+    <span style="font-family:'IBM Plex Mono',monospace;color:#4a443a">52 territories · 16 991 vertices · unclaimed land 55 %</span>
   </footer>
 </div>
 </x-dc>
@@ -195,7 +195,7 @@ class Component extends DCLogic {
       ['Kingdom of Poland','kingdom'],['Kingdom of Scotland','kingdom'],['Kingdom of Sweden','kingdom'],['Principality of Antioch','principality']
     ];
     const sel = hasTarget ? 'Kingdom of France' : null;
-    const polities = P.map(([name, rank, nt], i) => ({
+    const territories = P.map(([name, rank, nt], i) => ({
       name, rank, noTerritory: !!nt,
       color: name === 'Kingdom of France' ? '#c99a45' : pal[(i * 3 + 1) % pal.length],
       bg: name === sel ? '#fbf9f4' : 'transparent',
@@ -218,11 +218,11 @@ class Component extends DCLogic {
         note: 'CANVAS — code. Cross + snap mark with the feature’s name. 412 vertices just inserted along the coast from the Somme to the tip of Brittany; the last one solid blue.' }
     }[mode];
     return {
-      modes, layers, polities, hasTarget, noTarget: !hasTarget,
+      modes, layers, territories, hasTarget, noTarget: !hasTarget,
       coords: S.coords, anchors: hasTarget ? S.anchors : 0,
       hasMsg: hasTarget && !!S.msg, msg: S.msg,
       undoStep: S.undo, undoStepLabel: 'Undo — ' + S.undo, undoStepTip: 'Undo ' + S.undo + ' (Ctrl+Z, ⌘Z on Mac)',
-      canvasNote: hasTarget ? S.note : 'CANVAS — code. Cross cursor; the Pen refuses to place an anchor until a polity is selected.'
+      canvasNote: hasTarget ? S.note : 'CANVAS — code. Cross cursor; the Pen refuses to place an anchor until a territory is selected.'
     };
   }
 }

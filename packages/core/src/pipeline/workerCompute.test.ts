@@ -38,7 +38,7 @@ const HEIGHTMAP_META: HeightmapMeta = {
   encoding: 'int16-le-metres',
 }
 
-/** A polity covering a rectangle of the unit square. */
+/** A territory covering a rectangle of the unit square. */
 function box(name: string, u0: number, u1: number): Region {
   return {
     name,
@@ -94,14 +94,14 @@ interface Loopback {
   terminated: () => boolean
 }
 
-/** One square polity, one letter, one level — the smallest year of names. */
+/** One square territory, one letter, one level — the smallest year of names. */
 const NAMES_REQUEST: YearNamesRequest = {
   regions: [
     {
       name: 'k',
       subjectTo: null,
       partOf: null,
-      polityId: 'k',
+      territoryId: 'k',
       rings: [
         [
           { u: 0.05, v: 0.05 },
@@ -195,7 +195,7 @@ describe('createWorkerMapCompute', () => {
       const link = loopback(createInlineMapCompute())
       const client = createWorkerMapCompute({ spawn: () => link.handle })
       const names = await client.placeYearNames(NAMES_REQUEST)
-      expect(names.levels[0]?.placed.map(({ polity }) => polity)).toEqual(['k'])
+      expect(names.levels[0]?.placed.map(({ territory }) => territory)).toEqual(['k'])
     })
 
     it('bakes a terrain image across the wire', async () => {
@@ -266,9 +266,9 @@ describe('createWorkerMapCompute', () => {
         { u: 0.75, v: 0.75 },
         { u: 0.25, v: 0.75 },
       ]
-      const tribe = { polity: 'prussians', colour: '#41580b', rings: [square] }
+      const tribe = { territory: 'prussians', colour: '#41580b', rings: [square] }
       const request = {
-        claims: [{ polityId: 'prussians', rings: [square] }],
+        claims: [{ territoryId: 'prussians', rings: [square] }],
         bounds: { west: 0, south: 50, east: 10, north: 60 },
         grid: { segX: 4, segY: 4 },
         reachKm: 60,
@@ -298,7 +298,7 @@ describe('createWorkerMapCompute', () => {
         { u: 0.25, v: 0.75 },
       ]
       const request = {
-        claims: [{ polityId: 'pomerania', rings: [square] }],
+        claims: [{ territoryId: 'pomerania', rings: [square] }],
         bounds: { west: 0, south: 50, east: 10, north: 60 },
         grid: { segX: 4, segY: 4 },
         reachKm: 60,
@@ -309,7 +309,7 @@ describe('createWorkerMapCompute', () => {
       const [rim] = await client.cutTribes(
         [
           {
-            polity: 'pomerania',
+            territory: 'pomerania',
             colour: '#8bc059',
             rings: [square],
             style: 'margin',

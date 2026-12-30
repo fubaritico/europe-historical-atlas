@@ -26,7 +26,7 @@ function grid(rows: number[][]): RegionRaster {
   return createRegionRaster(rows[0]?.length ?? 0, rows.length, Int16Array.from(rows.flat()))
 }
 
-/** A polity covering a rectangle of the unit square. */
+/** A territory covering a rectangle of the unit square. */
 function box(u0: number, v0: number, u1: number, v1: number): Region {
   return {
     name: null,
@@ -76,13 +76,13 @@ const PALETTE: RgbColor[] = [
 
 describe('regionRaster', () => {
   describe('happy path', () => {
-    it('rasterises a polity into the cells its ring covers', () => {
+    it('rasterises a territory into the cells its ring covers', () => {
       const raster = rasteriseRegions([box(0, 0, 1, 0.5)], 4, 4)
       expect(raster.indexAt(0.5, 0)).toBe(0)
       expect(raster.indexAt(0.5, 1)).toBe(-1)
     })
 
-    it('derives a border between two polities that touch', () => {
+    it('derives a border between two territories that touch', () => {
       const segments = between(
         grid([
           [0, 1],
@@ -97,7 +97,7 @@ describe('regionRaster', () => {
       }
     })
 
-    it('gives adjacent polities different colours', () => {
+    it('gives adjacent territories different colours', () => {
       const raster = grid([
         [0, 1],
         [0, 1],
@@ -106,7 +106,7 @@ describe('regionRaster', () => {
       expect(colors[0]).not.toEqual(colors[1])
     })
 
-    it('keeps a polity’s colour stable across centuries by keying on its name', () => {
+    it('keeps a territory’s colour stable across centuries by keying on its name', () => {
       expect(regionColor('France')).toEqual(regionColor('France'))
       expect(regionColor('France')).not.toEqual(regionColor('Aragon'))
     })
@@ -114,18 +114,18 @@ describe('regionRaster', () => {
 
   describe('variants', () => {
     // An enclave drawn over the power around it keeps its ground.
-    it('gives a cell two polities cover to the later one by default', () => {
+    it('gives a cell two territories cover to the later one by default', () => {
       const raster = rasteriseRegions([box(0, 0, 1, 1), box(0, 0, 0.5, 0.5)], 4, 4)
       expect(raster.indexAt(0.1, 0.1)).toBe(1)
     })
 
-    // ATLAS-399: on contested ground the polity that was there keeps its name.
+    // ATLAS-399: on contested ground the territory that was there keeps its name.
     it('gives it to the earlier one when asked, the rest of the later one’s ground still its own', () => {
       const raster = rasteriseRegions([box(0, 0, 0.5, 0.5), box(0, 0, 1, 1)], 4, 4, 'earlier')
       expect([raster.indexAt(0.1, 0.1), raster.indexAt(0.7, 0.7)]).toEqual([0, 1])
     })
 
-    it('emits horizontal edges when the polities are stacked', () => {
+    it('emits horizontal edges when the territories are stacked', () => {
       const segments = between(
         grid([
           [0, 0],
@@ -173,7 +173,7 @@ describe('regionRaster', () => {
       expect(raster.cells[1]).toBe(-1)
     })
 
-    it('traces a frontier where a polity meets land nobody claims', () => {
+    it('traces a frontier where a territory meets land nobody claims', () => {
       // What lets a map stop declaring nations before it runs out of paper.
       const borders = extractRegionBorders(
         grid([
@@ -191,7 +191,7 @@ describe('regionRaster', () => {
     })
 
     it('keeps the frontier out of the shared borders', () => {
-      // Two polities and a void: the negotiated border and the edge of the map are different objects and
+      // Two territories and a void: the negotiated border and the edge of the map are different objects and
       // must stay separable, or they cannot be drawn in different hands.
       const borders = extractRegionBorders(
         grid([
@@ -220,7 +220,7 @@ describe('regionRaster', () => {
   })
 
   describe('managed errors', () => {
-    it('draws no shared border where a polity faces unclaimed ground', () => {
+    it('draws no shared border where a territory faces unclaimed ground', () => {
       // One claimant is not a border between two states, whatever lies on the far side.
       expect(
         between(
@@ -244,7 +244,7 @@ describe('regionRaster', () => {
       expect(borders.frontier).toEqual([])
     })
 
-    it('stays silent where a polity meets open sea', () => {
+    it('stays silent where a territory meets open sea', () => {
       const borders = extractRegionBorders(
         grid([
           [0, -1],
@@ -256,7 +256,7 @@ describe('regionRaster', () => {
       expect(borders.between).toEqual([])
     })
 
-    it('draws no border inside a single polity', () => {
+    it('draws no border inside a single territory', () => {
       expect(
         between(
           grid([
@@ -296,7 +296,7 @@ describe('regionRaster', () => {
       expect(() => assignRegionColors(grid([[7]]), [{ name: 'a' }], PALETTE)).not.toThrow()
     })
 
-    it('keys a nameless polity without throwing', () => {
+    it('keys a nameless territory without throwing', () => {
       expect(() => regionColor(null)).not.toThrow()
     })
   })
@@ -307,7 +307,7 @@ describe('regionRaster', () => {
     })
 
     it('closes the loop around an enclave', () => {
-      // Polity 1 fully surrounded by polity 0: the border must come back on itself, so every endpoint
+      // Territory 1 fully surrounded by territory 0: the border must come back on itself, so every endpoint
       // is shared by exactly two segments — the property that proves there is no gap.
       const segments = between(
         grid([
@@ -327,7 +327,7 @@ describe('regionRaster', () => {
     })
 
     it('breaks the line at a tripoint rather than guessing a continuation', () => {
-      // Three polities meeting at one corner: the shared point carries three stretches, so it cannot be
+      // Three territories meeting at one corner: the shared point carries three stretches, so it cannot be
       // walked through — each branch has to end there.
       const segments = between(
         grid([

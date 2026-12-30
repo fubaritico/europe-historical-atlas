@@ -17,15 +17,15 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `hint` — Under the list: what a double-click does.
  * - `coordinatesTitle`, `bySourcesTitle`, `sourcesTitle`, `personTitle`, `onMapTitle`, `chainTitle` — The headings of a
  *   city's detail (the dev's screen of 2026-11-16; `personTitle`, the person holding it as a bonus, CARTO-780).
- * - `unclaimed` — The verdict when the map has no polity under the city: not at the right place.
- * - `noPolity` — Under « On the map », no polity under the city.
+ * - `unclaimed` — The verdict when the map has no territory under the city: not at the right place.
+ * - `noTerritory` — Under « On the map », no territory under the city.
  * - `notEntered` — Under « By the sources », nobody has entered the holder yet.
- * - `agrees`, `misplaced`, `toDeclare`, `cannotCompare` — The verdict of the comparison by Wikidata id; `polity` is the
+ * - `agrees`, `misplaced`, `toDeclare`, `cannotCompare` — The verdict of the comparison by Wikidata id; `territory` is the
  *   sources' holder.
- * - `misplacedLevel` — The chain not followed on the map (the dev, 2026-11-16); `city` is the city, `polity` the title
- *   it should depend on, with the map's name for it, `onMap` the polity the map puts the city in.
+ * - `misplacedLevel` — The chain not followed on the map (the dev, 2026-11-16); `city` is the city, `territory` the title
+ *   it should depend on, with the map's name for it, `onMap` the territory the map puts the city in.
  * - `misplacedChain`, `incomplete`, `cannotCompareMap` — The verdict by the city's hierarchical chain (CARTO-435);
- *   `polity` is the polity the map has under it.
+ *   `territory` is the territory the map has under it.
  * - `chainEnd` — After the last title of a reading of the chain, how the chain ends; `end` is one of
  *   `chainSovereign`, `chainUnknown`, `chainLoop`.
  * - `chainRankInversion` — Under a reading, a step where the vassal's rank scores higher than its suzerain's
@@ -44,14 +44,14 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `byState`, `byStateHint` — The section of the states (CARTO-369), and what ticking one does.
  * - `stateMisplaced`, `stateToDeclare`, `stateCannotCompare`, `stateDisputed`, `stateAgrees` — A state's box; `count`
  *   is how many cities of the year are in it.
- * - `disputed` — The verdict of a city in a disputed zone (CARTO-511): `onMap` is the polity under it that holds it by
- *   the sources — by its chain, or by the holder entered —, `polity` the one drawn over it, sharing the ground.
+ * - `disputed` — The verdict of a city in a disputed zone (CARTO-511): `onMap` is the territory under it that holds it by
+ *   the sources — by its chain, or by the holder entered —, `territory` the one drawn over it, sharing the ground.
  * - `sortBy` — The sort menu's name (CARTO-382); `sortOn` — its button's, `order` the order in use.
  * - `sortExport`, `sortName`, `sortVerification`, `sortHolder` — The orders in the menu.
- * - `byHolder`, `byHolderHint` — The section of the map's polities, and what ticking one does.
+ * - `byHolder`, `byHolderHint` — The section of the map's territories, and what ticking one does.
  * - `holderCount` — A box: `name` is the holder's, `count` how many cities of the year the sources give it.
- * - `noWikidata` — A polity of the map with neither a Wikidata id nor a CMS territory, greyed; `name` is its name.
- * - `offMap`, `offMapHint` — The section of the holders no polity of the map carries.
+ * - `noWikidata` — A territory of the map with neither a Wikidata id nor a CMS record, greyed; `name` is its name.
+ * - `offMap`, `offMapHint` — The section of the holders no territory of the map carries.
  * - `noHolder` — The box of the cities nobody has entered a holder for; `count` is how many.
  * - `untickAll`, `closeFilters` — The dialogue's two buttons.
  * - `filterHolders` — The filter field at the head of the dialogue: its accessible name.

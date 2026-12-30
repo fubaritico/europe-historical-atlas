@@ -14,7 +14,7 @@ import type { TribeFeather } from '@europe-historical-atlas/core/editor/tribeFea
 /** The Empire made a tribe, beside the kingdom of France. */
 const withTribe = (): YearDocument => {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = 'tribe'
   return doc
 }

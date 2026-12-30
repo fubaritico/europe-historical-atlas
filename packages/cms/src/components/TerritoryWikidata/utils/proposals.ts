@@ -103,7 +103,7 @@ function heldText(held: HeldMoment): string | null {
 
 /**
  * What Wikidata gives for the name and the two dates, beside what the form holds — one line each, as the Cartographer's
- * form of a polity shows them, the ones that agree included. The name is compared to the letter: « Royaume » or
+ * form of a territory shows them, the ones that agree included. The name is compared to the letter: « Royaume » or
  * « royaume » is the contributor's to choose.
  * @param held - what the form holds
  * @param item - what Wikidata says

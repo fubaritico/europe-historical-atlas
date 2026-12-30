@@ -1,6 +1,6 @@
 import type { DerivedBorder } from './derivedBorders'
 import type { HomageLevels } from './homageLevels'
-import type { PolityStyle, YearPolity } from './yearFormat'
+import type { TerritoryStyle, YearTerritory } from './yearFormat'
 
 /**
  * A **tribe** is a people not yet sovereign — the Prussians, the Cumans, the Obotrites — and it is drawn as
@@ -11,12 +11,12 @@ import type { PolityStyle, YearPolity } from './yearFormat'
  * pointillés »*).
  *
  * **Read off the style its author chose on the map, else off the rank** (CARTO-841): the rank, a free text of the
- * registry, says what a polity is and gives six of its values a style by default ({@link defaultStyleOf}); the style alone
+ * registry, says what a territory is and gives six of its values a style by default ({@link defaultStyleOf}); the style alone
  * changes how it is drawn ({@link styleOf}, {@link tribeStyleOf}).
  *
  * **Its fading colour is its limit, except against a state**: a derived border between two tribes, or between
  * a tribe and the sea or unclaimed ground, is not drawn — a hard line along a limit drawn as vague would
- * contradict it. A border between a tribe and a polity that is not one **is** drawn — as that polity's
+ * contradict it. A border between a tribe and a territory that is not one **is** drawn — as that territory's
  * **frontier**, the one dark stroke it shows against ground no state holds, never as a border between two
  * states, whatever hand the pair would get (the dev, 2026-10-18: the state's border stays a solid line where a
  * tribe touches it, but *« on ne peut pas considérer une tribu comme un état »*). {@link asSeenAcrossTribes}.
@@ -81,7 +81,7 @@ export type TribeStyle = 'band' | 'outlined' | 'margin' | 'distant' | 'wide'
 export type MarkedTribeStyle = Exclude<TribeStyle, 'band'>
 
 /** Each people's rank and the style it is drawn in by default — the one table both applications read. */
-const STYLE_OF_RANK: Readonly<Record<string, PolityStyle>> = {
+const STYLE_OF_RANK: Readonly<Record<string, TerritoryStyle>> = {
   [CONFEDERATION_RANK]: 'band',
   [TRIBE_OUTLINED_RANK]: 'outlined',
   [TRIBE_RANK]: 'margin',
@@ -95,7 +95,7 @@ const STYLE_OF_RANK: Readonly<Record<string, PolityStyle>> = {
  * @param rank - the rank, or `null` for none
  * @returns the style: `filled` for every rank that is no people's nor a distant country's
  */
-export function defaultStyleOf(rank: string | null): PolityStyle {
+export function defaultStyleOf(rank: string | null): TerritoryStyle {
   // A rank is free text: read the table's own keys only, never a name it inherits (`constructor`).
   return rank !== null && Object.hasOwn(STYLE_OF_RANK, rank)
     ? (STYLE_OF_RANK[rank] ?? 'filled')
@@ -103,23 +103,23 @@ export function defaultStyleOf(rank: string | null): PolityStyle {
 }
 
 /**
- * The style a polity is drawn in: its author's choice on the map, else its rank's (CARTO-841).
- * @param polity - the polity, its rank and its style
+ * The style a territory is drawn in: its author's choice on the map, else its rank's (CARTO-841).
+ * @param territory - the territory, its rank and its style
  * @returns the style
  */
-export function styleOf(polity: Pick<YearPolity, 'rank' | 'style'>): PolityStyle {
-  return polity.style ?? defaultStyleOf(polity.rank)
+export function styleOf(territory: Pick<YearTerritory, 'rank' | 'style'>): TerritoryStyle {
+  return territory.style ?? defaultStyleOf(territory.rank)
 }
 
 /**
- * Whether a polity is a **people** — a confederation, a tribe, an outlined tribe, tribe 4 or a people known by its
+ * Whether a territory is a **people** — a confederation, a tribe, an outlined tribe, tribe 4 or a people known by its
  * name alone: no fill, **no border against another
  * people**, its name inverted. A distant country is not one: it keeps its borders (the dev, 2026-11-15, CARTO-447).
- * @param polity - the polity, its rank and its style
+ * @param territory - the territory, its rank and its style
  * @returns `true` when it is drawn as one of the five
  */
-export function isTribe(polity: Pick<YearPolity, 'rank' | 'style'>): boolean {
-  const style = tribeStyleOf(polity)
+export function isTribe(territory: Pick<YearTerritory, 'rank' | 'style'>): boolean {
+  const style = tribeStyleOf(territory)
   // The peoples' four styles by name — a people known by its name alone wears the tribe's — never « every style but
   // the distant country's »: a style added later is no people
   // until it is said to be one (review ARCH-002).
@@ -127,45 +127,47 @@ export function isTribe(polity: Pick<YearPolity, 'rank' | 'style'>): boolean {
 }
 
 /**
- * Whether a polity is **drawn with no fill**, by a band at its limit — a people, or a distant country (CARTO-447).
- * @param polity - the polity, its rank and its style
+ * Whether a territory is **drawn with no fill**, by a band at its limit — a people, or a distant country (CARTO-447).
+ * @param territory - the territory, its rank and its style
  * @returns `true` when it is drawn as a people or a distant country
  */
-export function isUnfilled(polity: Pick<YearPolity, 'rank' | 'style'>): boolean {
-  return tribeStyleOf(polity) !== null
+export function isUnfilled(territory: Pick<YearTerritory, 'rank' | 'style'>): boolean {
+  return tribeStyleOf(territory) !== null
 }
 
 /**
  * The ids of every distant country of a registry (CARTO-447) — whose names the atlas writes faint.
- * @param polities - the registry's polities
+ * @param territories - the registry's territories
  * @returns their ids
  */
 export function distantIds(
-  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+  territories: readonly Pick<YearTerritory, 'id' | 'rank' | 'style'>[]
 ): Set<string> {
   return new Set(
-    polities.filter((polity) => tribeStyleOf(polity) === 'distant').map((polity) => polity.id)
+    territories
+      .filter((territory) => tribeStyleOf(territory) === 'distant')
+      .map((territory) => territory.id)
   )
 }
 
 /**
- * The ids of every polity of a registry drawn with no fill — the peoples and the distant countries.
- * @param polities - the registry's polities
+ * The ids of every territory of a registry drawn with no fill — the peoples and the distant countries.
+ * @param territories - the registry's territories
  * @returns their ids
  */
 export function unfilledIds(
-  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+  territories: readonly Pick<YearTerritory, 'id' | 'rank' | 'style'>[]
 ): Set<string> {
-  return new Set(polities.filter(isUnfilled).map((polity) => polity.id))
+  return new Set(territories.filter(isUnfilled).map((territory) => territory.id))
 }
 
 /**
  * How a people's limit is drawn.
- * @param polity - the polity, its rank and its style
- * @returns its style, or `null` for a polity that is no people
+ * @param territory - the territory, its rank and its style
+ * @returns its style, or `null` for a territory that is no people
  */
-export function tribeStyleOf(polity: Pick<YearPolity, 'rank' | 'style'>): TribeStyle | null {
-  const style = styleOf(polity)
+export function tribeStyleOf(territory: Pick<YearTerritory, 'rank' | 'style'>): TribeStyle | null {
+  const style = styleOf(territory)
   if (style === 'filled') return null
   // A tribe's margin, were a people known by its name given a colour; it has none.
   return style === 'name' ? 'margin' : style
@@ -173,13 +175,13 @@ export function tribeStyleOf(polity: Pick<YearPolity, 'rank' | 'style'>): TribeS
 
 /**
  * The ids of every tribe of a registry.
- * @param polities - the registry's polities
+ * @param territories - the registry's territories
  * @returns the ids of those that are tribes
  */
 export function tribeIds(
-  polities: readonly Pick<YearPolity, 'id' | 'rank' | 'style'>[]
+  territories: readonly Pick<YearTerritory, 'id' | 'rank' | 'style'>[]
 ): Set<string> {
-  return new Set(polities.filter(isTribe).map((polity) => polity.id))
+  return new Set(territories.filter(isTribe).map((territory) => territory.id))
 }
 
 /**
@@ -187,11 +189,11 @@ export function tribeIds(
  * stood apart from it, as if they were independent). Before it, a people that owes homage is a vassal like any other —
  * full of the colour of the suzerain it is folded into, no margin, no line of its own. Under a people it is one ground
  * with it from afar (`pipeline/peopleStages`).
- * @param id - the polity
- * @param unfilled - the ids of the year's polities drawn with no fill ({@link unfilledIds})
+ * @param id - the territory
+ * @param unfilled - the ids of the year's territories drawn with no fill ({@link unfilledIds})
  * @param homage - the year's homage read as levels
  * @returns the first level whose colour-bearer is drawn with no fill: `0` for a people that owes nobody, whose sovereign
- *   is one, or that is a tributary, never folded (`data/tributary`), and for a polity drawn with a fill
+ *   is one, or that is a tributary, never folded (`data/tributary`), and for a territory drawn with a fill
  */
 export function peopleShownFrom(
   id: string,
@@ -208,7 +210,7 @@ export function peopleShownFrom(
  * there and nothing is drawn: two tribes side by side, or a tribe against the sea or unclaimed ground.
  * @param border - the border, who it separates at least
  * @param tribes - the ids of the year's tribes
- * @returns `true` when one of the polities it separates is a tribe and none is anything else
+ * @returns `true` when one of the territories it separates is a tribe and none is anything else
  */
 export function isTribeEdge(
   border: Pick<DerivedBorder, 'between'>,

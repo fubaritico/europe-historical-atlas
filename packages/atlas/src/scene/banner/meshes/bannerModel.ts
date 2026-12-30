@@ -1,8 +1,8 @@
 /**
- * The territory's banner as a model (ATLAS-611): what rises over a polity the reader hovers. Chosen on its bench,
+ * The territory's banner as a model (ATLAS-611): what rises over a territory the reader hovers. Chosen on its bench,
  * `/banners.html`, the dev, 2026-12-01 (*"it looks good"*): from the top, a finial that says the rank, the panel the
  * name is written on, and the conquest bench's hanging banner « D » (ATLAS-477, 2026-11-20: hung from its crossbar,
- * a swallow's tail at its foot, floating a little) in the polity's colour — its emblem in a later iteration — on a
+ * a swallow's tail at its foot, floating a little) in the territory's colour — its emblem in a later iteration — on a
  * mast and its stepped foot. **Six degrees**, by the rank's score (`core/data/bannerName.bannerDegreeOf`), give its
  * size, smaller at each degree (`BANNER_SIZES`); the finial is the rank's (`meshes/finials`).
  */
@@ -144,7 +144,7 @@ interface Span {
   from: number
   /** Its right edge. */
   to: number
-  /** Its colour — the polity's, or the gold of its band. */
+  /** Its colour — the territory's, or the gold of its band. */
   colour: keyof EventIconPalette
 }
 

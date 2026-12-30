@@ -1,13 +1,13 @@
 import { isIdentified } from '@europe-historical-atlas/core/data/territoryMatch'
 
-import { holderColour, polityCarrying } from '../../../../canvas/paint/scene'
+import { holderColour, territoryCarrying } from '../../../../canvas/paint/scene'
 
 import type { CityHolder } from '../../../../state/citiesSlice'
 import type { CitiesPanelMessageKey } from '../i18n'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 /**
- * The dot of a city's row in `{Cities}` (CARTO-367, the dev, 2026-11-07): the colour of the polity holding it by the
+ * The dot of a city's row in `{Cities}` (CARTO-367, the dev, 2026-11-07): the colour of the territory holding it by the
  * sources — the same as its point on the canvas (`holderColour`) — and what its bubble says on hover.
  */
 
@@ -26,7 +26,7 @@ export interface HolderDot {
  * territory's number where one lacks an id (CARTO-591) — and its direct
  * suzerain read in the map's registry — the first tier only.
  * @param document - the year open
- * @param colours - each polity's colour, by id
+ * @param colours - each territory's colour, by id
  * @param holder - the city's holder by the sources, or `null` while not entered
  * @returns the colour and the bubble's message
  */
@@ -38,17 +38,19 @@ export function holderDot(
   if (holder === null) return { colour: null, key: 'dotNotEntered', values: {} }
   if (!isIdentified(holder))
     return { colour: null, key: 'noWikidata', values: { name: holder.name } }
-  const polity = polityCarrying(document, holder)
-  if (polity === undefined) return { colour: null, key: 'dotOffMap', values: { name: holder.name } }
-  const colour = holderColour(colours, polity.id)
-  if (polity.suzerain === null) return { colour, key: 'dotHolder', values: { name: polity.name } }
-  const suzerainId = polity.suzerain
-  const suzerain = document.polities.find((each) => each.id === suzerainId)
+  const territory = territoryCarrying(document, holder)
+  if (territory === undefined)
+    return { colour: null, key: 'dotOffMap', values: { name: holder.name } }
+  const colour = holderColour(colours, territory.id)
+  if (territory.suzerain === null)
+    return { colour, key: 'dotHolder', values: { name: territory.name } }
+  const suzerainId = territory.suzerain
+  const suzerain = document.territories.find((each) => each.id === suzerainId)
   // A suzerain the registry lacks is a fault `documentFaults` already reports: its id stands in, visibly an id rather
   // than a plausible name — as `cityVerdict` and `featureUnder` do.
   return {
     colour,
     key: 'dotVassal',
-    values: { name: polity.name, suzerain: suzerain?.name ?? suzerainId },
+    values: { name: territory.name, suzerain: suzerain?.name ?? suzerainId },
   }
 }

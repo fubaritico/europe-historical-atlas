@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { FREE_POINT_PROVENANCE } from '../../state/editionSlice'
 import { backdropToLonLat } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { TEST_SHORE, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { TEST_SHORE, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { leaveLayerAtAnchor, waterVertexOf } from './waterVertex'
 
@@ -15,7 +15,7 @@ const at = (backdrop: [number, number]) => ({
 /** France drawn on a shore vertex (anchor 0, backdrop 150,200) and two points inland (anchors 1 and 2). */
 function openShore() {
   const store = testStore()
-  store.getState().createPolity(testPolity('fr'), { kind: 'create', label: 'fr' })
+  store.getState().createTerritory(testTerritory('fr'), { kind: 'create', label: 'fr' })
   store.getState().drawOutline('fr', [at([150, 200]), at([200, 300]), at([100, 300])], {
     kind: 'draw-outline',
     label: 'fr',

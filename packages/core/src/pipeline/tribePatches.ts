@@ -15,7 +15,7 @@
  * runs in the shader, so switching inset and outset, or dragging the width, rewrites a uniform only.
  *
  * **Beside it, what cuts an outset spill** (`tribeOpacity`, the dev's *« si ça déborde, c'est pas bon »*):
- * each vertex's signed distance to every other polity's ground, and whether it is land. A distance rather
+ * each vertex's signed distance to every other territory's ground, and whether it is land. A distance rather
  * than an in-or-out flag, so the shader cuts where the interpolated distance crosses zero — on the
  * neighbour's outline — instead of fading over a cell of the neighbour's ground.
  *
@@ -41,8 +41,8 @@ import type { RgbColor } from '../utils/color'
 
 /** A tribe as the patches are measured from: its id, its colour and its rings. */
 export interface TribeOutline {
-  /** The tribe's id — so its spill is cut over every polity's ground but its own. */
-  readonly polity: string
+  /** The tribe's id — so its spill is cut over every territory's ground but its own. */
+  readonly territory: string
   /** The `#rrggbb` the tribe would have been filled in. */
   readonly colour: string
   /** Its rings, outer and holes alike, in grid coordinates. */
@@ -65,7 +65,7 @@ export interface TribePatch {
   indices: Uint32Array
   /** Each vertex's signed distance to its outline, in km, negative inside — one per vertex. */
   distances: Float32Array
-  /** Each vertex's signed distance to every other polity's ground, km, negative inside it — one per vertex. */
+  /** Each vertex's signed distance to every other territory's ground, km, negative inside it — one per vertex. */
   claimed: Float32Array
   /** Each vertex's land: `1` dry, `0` wet — one per vertex. */
   land: Float32Array
@@ -77,10 +77,10 @@ export interface TribePatch {
   shownUntil: number | null
 }
 
-/** Everyone's ground, for the cut: each region's polity and rings. */
+/** Everyone's ground, for the cut: each region's territory and rings. */
 export interface ClaimedGround {
-  /** The polity's id, or `undefined` for a region that names none. */
-  polityId?: string | undefined
+  /** The territory's id, or `undefined` for a region that names none. */
+  territoryId?: string | undefined
   /** Its rings, in grid coordinates. */
   rings: readonly (readonly UvPoint[])[]
 }
@@ -104,7 +104,7 @@ export interface TribeGround {
   claimReachKm: number
   /**
    * Whether the colour may spill past the outline — `outset` alone. Without it the patch is the tribe's own box and no
-   * other polity's ground is measured: that measure cost 5 s for the Kimek-Kipchak on the dev's 1100 (2026-11-02).
+   * other territory's ground is measured: that measure cost 5 s for the Kimek-Kipchak on the dev's 1100 (2026-11-02).
    */
   spill: boolean
 }
@@ -169,16 +169,16 @@ function lookOf(
 export function tribePatches(tribes: readonly TribeOutline[], ground: TribeGround): TribePatch[] {
   const { claims, land, bounds, grid, reachKm, claimReachKm, spill } = ground
   return tribes.flatMap((tribe) => {
-    const { polity, colour, rings } = tribe
+    const { territory, colour, rings } = tribe
     // The tribe's box, grown by the reach; a tribe with no ring point has none.
     const box = paddedBox(rings, bounds, spill ? reachKm : 0)
     if (box === null) return []
-    // The distance fields: to the tribe's own outline, and to every other polity's ground.
+    // The distance fields: to the tribe's own outline, and to every other territory's ground.
     const distance = distanceOf(tribe, ground)
     // Nobody's ground is in the way of a colour that stays inside: every point reads as free, never measured.
     const claimedAt = spill
       ? unionDistanceField(
-          claims.filter((claim) => claim.polityId !== polity).map((claim) => claim.rings),
+          claims.filter((claim) => claim.territoryId !== territory).map((claim) => claim.rings),
           bounds,
           claimReachKm,
           box

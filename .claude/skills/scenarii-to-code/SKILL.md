@@ -140,14 +140,14 @@ here is added in the commit that writes it. `s00` and `s99` hold no Gherkin (the
 
 | scenario | what it specifies | the step that owes it |
 | --- | --- | --- |
-| `s01-open-and-navigate` | opening a payload, reading what is under the pointer, pan/zoom, the tool strip, framing a polity | 4d-1 (navigation), 5 (opening) |
-| `s02-create-france-1100` | creating a polity, the Pen, snapping to a coast or a river, closing a ring | 4c (snapping), 4d-2 (the Pen) |
+| `s01-open-and-navigate` | opening a payload, reading what is under the pointer, pan/zoom, the tool strip, framing a territory | 4d-1 (navigation), 5 (opening) |
+| `s02-create-france-1100` | creating a territory, the Pen, snapping to a coast or a river, closing a ring | 4c (snapping), 4d-2 (the Pen) |
 | `s03-edit-existing-border` | Direct Selection, moving anchors, what an undo must give back | 3 (history), 4d-2 (the tool) |
 | `s04-save-and-reopen` | the round trip, and that it keeps the sharing | 1, 2 |
 | `s05-derive-a-year` | "save as" as the whole mechanism of deriving a year | 5 |
 | `s06-replace-a-gpl-year` | a GPL source, read-only mode, the banner | 5 |
-| `s07-manage-the-registry` | identities, bulk import, polities with no territory | 5 |
-| `s08-vassalage` | the polity tree, the vassal's hand, inclusion | 5 |
+| `s07-manage-the-registry` | identities, bulk import, territories with no ground | 5 |
+| `s08-vassalage` | the territory tree, the vassal's hand, inclusion | 5 |
 | `s09-place-the-names` | labels, and size by rank never by area | 5 |
 | `s10-check-before-publishing` | the check report | 5 |
 | `s11-islands` | an island no polygon claims | 4d-2, 5 |
@@ -163,7 +163,7 @@ here is added in the commit that writes it. `s00` and `s99` hold no Gherkin (the
 | `s21-panels-moved-and-docked` | panels moved, resized, magnetised to the right column | 5 (CARTO-342) |
 | `s22-copy-paste` | copy and paste between maps | 5 (CARTO-345) |
 | `s23-sign-in` | the Cartographer behind the CMS's account: the sign-in, the greyed chrome, the session expired | 5 (CARTO-535) |
-| `s27-synchronize-polity` | a polity and its CMS territory, side by side, the value kept picked field by field | CARTO-794 |
+| `s27-synchronize-territory` | a territory and its CMS territory, side by side, the value kept picked field by field | CARTO-794 |
 | `s24-start-screen` | the start screen: no map by default, « Nouvelle carte… », the last maps, « Fermer la carte », no address | 5 (CARTO-536) |
 
 **The atlas** — `files/plans/atlas/scenarii/`, written 2026-11-01 (ATLAS-324) **from the code**, then checked

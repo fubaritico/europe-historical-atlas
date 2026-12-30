@@ -53,7 +53,7 @@ Precedence, highest first: ‹space› held (hand) › marquee drag › hover st
 
 ## The cursors are the canvas's, and nowhere else
 
-Added 2026-10-08, from the dev's own scenario. Over the **chrome** — `{Polities}`, a form, a button, the
+Added 2026-10-08, from the dev's own scenario. Over the **chrome** — `{Territories}`, a form, a button, the
 status bar — the pointer is whatever the platform says it is: an arrow over a row, a caret over a field.
 None of the ten images in the table above ever appears there. A cross hovering over a list would claim that clicking
 there puts a point down, and the gesture that selects a drawing target is a click in exactly that list.
@@ -87,7 +87,7 @@ decision, because the document someone opens to build from still asks the questi
   subject is missing. So the cross *disappears* while there is no target, rather than being marked.
   **It applies to ⟨edit⟩ too**, the half the handoff never asked about: selecting points with nobody
   selected is selecting *whose* points? Same missing subject, same refusal.
-  It is also the cursor after a **`ctrl+z`** takes the target's polity away under a tool already in hand —
+  It is also the cursor after a **`ctrl+z`** takes the target's territory away under a tool already in hand —
   derived from whether the target resolves, so nothing has to watch for it.
   [s02](../scenarii/s02-create-france-1100.md) has the scenarios, including the walk across the zones.
 

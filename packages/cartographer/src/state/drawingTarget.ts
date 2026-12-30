@@ -11,7 +11,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 /** The target as the banner reads it — flat, and built from the document each time it is asked. */
 export interface DrawingTarget {
-  /** The polity's id, as the slice holds it. */
+  /** The territory's id, as the slice holds it. */
   id: string
   /** Its name, so the banner reads *"Dessin : Reaume de France"* and not an id. */
   name: string
@@ -23,8 +23,8 @@ export interface DrawingTarget {
  * Resolve the aimed-at id against the document.
  *
  * **`null` is returned for an id the document does not hold, and that is load-bearing rather than
- * defensive.** The target is session state while the polity is document state, and the undo line moves the
- * second without touching the first — so undoing the creation of a polity leaves the slice aiming at
+ * defensive.** The target is session state while the territory is document state, and the undo line moves the
+ * second without touching the first — so undoing the creation of a territory leaves the slice aiming at
  * something gone. Asking the document every time makes that self-correcting: the banner disappears and the
  * Pen refuses, with no listener, no cleanup and nothing to remember to clear. The alternative — clearing
  * the target from inside `undo` — would put a session concern inside the edition slice and have to be
@@ -36,7 +36,7 @@ export interface DrawingTarget {
  * `version` (a number, stable) and calls this during the render, where a new object costs nothing.
  *
  * **A `null` colour is passed through, not substituted**: it means *"automatic"*, which is a choice, not
- * a missing value. The colour the canvas actually paints is `core/editor/polityColours`' — the palette
+ * a missing value. The colour the canvas actually paints is `core/editor/territoryColours`' — the palette
  * slot read off the document's shared edges, no raster needed — and a banner wanting a swatch reads it
  * there rather than inventing one here (`rules/error-handling.md`).
  * @param document - the year being edited
@@ -48,7 +48,7 @@ export function describeDrawingTarget(
   target: string | null
 ): DrawingTarget | null {
   if (target === null) return null
-  const polity = document.polities.find((candidate) => candidate.id === target)
-  if (polity === undefined) return null
-  return { id: polity.id, name: polity.name, colour: polity.colour }
+  const territory = document.territories.find((candidate) => candidate.id === target)
+  if (territory === undefined) return null
+  return { id: territory.id, name: territory.name, colour: territory.colour }
 }

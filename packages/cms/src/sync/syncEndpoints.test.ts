@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { readAllSyncHandler, readSyncHandler, writeSyncHandler } from './syncEndpoints'
 
 import type { SyncRouteRequest } from './syncEndpoints'
-import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/territorySyncExchange'
 import type { Payload } from 'payload'
 
 /** The two routes over a real base (CARTO-794) — Payload on a temporary SQLite file, never the dev's. */

@@ -3,14 +3,14 @@ import { assembleAuthoredYear } from '@europe-historical-atlas/core/data/yearCon
 import { openYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
 } from '@europe-historical-atlas/core/data/yearSource'
 
 import { cityAlert, cityVerdicts } from '../canvas/cityVerdict'
 import { citiesOfYear } from '../state/citiesSlice'
 
-import type { CityVerdict, CityVerdictKind, PolityOnMap } from '../canvas/cityVerdict'
+import type { CityVerdict, CityVerdictKind, TerritoryOnMap } from '../canvas/cityVerdict'
 import type { CityAlert } from '../canvas/paint/cityPainter'
 import type { CityMark } from '../state/citiesSlice'
 import type { ChainEnd } from '@europe-historical-atlas/core/data/chainEnd'
@@ -50,7 +50,7 @@ export interface CityAlertReport {
   /** The cities on alert, sorted by their alert, then by name. */
   readonly alerted: readonly AlertedCity[]
   /**
-   * The cities in a disputed zone, by name — not on alert, but listed apart (CARTO-511): a polity spilling over its
+   * The cities in a disputed zone, by name — not on alert, but listed apart (CARTO-511): a territory spilling over its
    * neighbour by a slip of the hand reads the same, so the historian sees them.
    */
   readonly disputed: readonly DisputedCity[]
@@ -142,7 +142,7 @@ function isAlert(kind: CityVerdictKind): kind is AlertKind {
 }
 
 /**
- * What a polity of the map is recognised by, said: its Wikidata id, else its CMS territory (CARTO-450).
+ * What a territory of the map is recognised by, said: its Wikidata id, else its CMS territory (CARTO-450).
  * @param ids - its ids
  * @param ids.wikidata - its Wikidata id
  * @param ids.territory - its CMS territory number
@@ -297,11 +297,11 @@ export function formatCityAlerts(
   return [head, ...counts, '', ...alerted.map(formatCity), ...apart].join('\n')
 }
 
-const polity = (on: PolityOnMap | null): string =>
+const territory = (on: TerritoryOnMap | null): string =>
   on === null ? 'aucun pays' : `${on.name} (${idText(on)})`
 
 /**
- * One city in a disputed zone, as a line: its sheet, the polity under it holding it by the sources, and the one on top it shares
+ * One city in a disputed zone, as a line: its sheet, the territory under it holding it by the sources, and the one on top it shares
  * the ground with.
  * @param disputed - the city and its verdict
  * @param disputed.city - the city
@@ -309,7 +309,7 @@ const polity = (on: PolityOnMap | null): string =>
  * @returns the line
  */
 function formatDisputed({ city, verdict }: DisputedCity): string {
-  return `  ${city.name} — fiche ${city.id} — ${polity(verdict.onMap)}, sous ${polity(verdict.disputedWith)}`
+  return `  ${city.name} — fiche ${city.id} — ${territory(verdict.onMap)}, sous ${territory(verdict.disputedWith)}`
 }
 
 /**
@@ -363,7 +363,7 @@ function formatCity({ city, verdict, kind }: AlertedCity): string {
   } else {
     verdict.chain.forEach((reading, index) => {
       const titles = reading.territories
-        // Its CMS territory's number where it has no Wikidata id, as the polity under the city (CARTO-591)
+        // Its CMS territory's number where it has no Wikidata id, as the territory under the city (CARTO-591)
         .map((title) => `${title.name} (${idText(title)})`)
         .join(' → ')
       lines.push(`  chaîne ${String(index + 1)}, ${ENDS[reading.end]} : ${titles}`)
@@ -385,16 +385,16 @@ export async function openMapFolder(
   read: (file: string) => Promise<string>
 ): Promise<YearDocument> {
   const json = async (file: string): Promise<unknown> => JSON.parse(await read(file)) as unknown
-  const [registry, polities, borders] = await Promise.all([
+  const [registry, territories, borders] = await Promise.all([
     json('registry.json'),
-    json('polities.json'),
+    json('territories.json'),
     json('borders.json'),
   ])
   return openYearDocument(
     assembleAuthoredYear(
       {
         registry: parseYearRegistry(registry, `${folder}/registry.json`),
-        polities: parseYearPolities(polities, `${folder}/polities.json`),
+        territories: parseYearTerritories(territories, `${folder}/territories.json`),
         borders: parseYearBorders(borders, `${folder}/borders.json`),
       },
       folder

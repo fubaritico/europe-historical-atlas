@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isIdentified, sameTerritory } from './territoryMatch'
+import { idsOnMap, isIdentified, sameTerritory } from './territoryMatch'
 
 describe('sameTerritory', () => {
   describe('happy path', () => {
@@ -58,5 +58,20 @@ describe('isIdentified', () => {
     [{ wikidata: null }, false],
   ])('says whether %j carries an id', (ids, expected) => {
     expect(isIdentified(ids)).toBe(expected)
+  })
+})
+
+describe('idsOnMap', () => {
+  describe('happy path', () => {
+    // Mutation: the number left under the map's name, and a territory with no Wikidata id is tied to nothing
+    it('gives the number a map carries as the contribution names it', () => {
+      expect(idsOnMap({ wikidata: null, cmsId: 42 })).toEqual({ wikidata: null, territory: 42 })
+    })
+  })
+
+  describe('edge cases', () => {
+    it('gives no number when the map carries none', () => {
+      expect(idsOnMap({ wikidata: 'Q1' })).toEqual({ wikidata: 'Q1' })
+    })
   })
 })

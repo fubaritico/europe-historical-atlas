@@ -9,11 +9,11 @@ import type { MapHolderChoice } from '../utils/holderChoices'
 import type { CSSProperties } from 'react'
 
 /**
- * One polity of the map in the advanced filters: a dot of its colour, its box, indented as {Polities} indents it; greyed
+ * One territory of the map in the advanced filters: a dot of its colour, its box, indented as {Territories} indents it; greyed
  * without a Wikidata id, and greyed too when the filter keeps it only to hold a vassal found under it. Its box stands for
  * it and its whole descent (CARTO-388): ticking France ticks Champagne and Normandy under it.
- * @param props - the polity, whether it is kept only for the tree, its keys, the holders ticked and the callback
- * @param props.choice - the polity
+ * @param props - the territory, whether it is kept only for the tree, its keys, the holders ticked and the callback
+ * @param props.choice - the territory
  * @param props.dimmed - whether it is kept only to hold a vassal found under it
  * @param props.keys - its key and its descent's
  * @param props.ticked - the holders ticked
@@ -41,11 +41,11 @@ export function MapHolderRow({
     <li
       className="city-filters__box"
       data-dimmed={dimmed}
-      // The tree's indent, as {Polities} draws it — the width is the stylesheet's.
-      style={{ '--polity-depth': choice.depth } as CSSProperties}
+      // The tree's indent, as {Territories} draws it — the width is the stylesheet's.
+      style={{ '--territory-depth': choice.depth } as CSSProperties}
     >
       <span
-        className="polity-row__swatch"
+        className="territory-row__swatch"
         data-empty={choice.colour === null}
         style={choice.colour === null ? undefined : { background: choice.colour }}
         aria-hidden="true"

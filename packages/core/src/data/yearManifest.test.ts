@@ -12,7 +12,7 @@ const manifest = { version: 1, bbox, years: [1100] }
 const registry = {
   version: 1,
   year: 1100,
-  polities: [
+  territories: [
     {
       id: 'fr-couronne',
       name: 'Reaume de France',
@@ -27,7 +27,7 @@ const registry = {
   ],
 }
 
-const polities = {
+const territories = {
   version: 1,
   year: 1100,
   sources: [{ id: 0, name: 'Natural Earth 10m coastline', licence: 'public domain' }],
@@ -38,7 +38,7 @@ const polities = {
     [0, 46],
   ],
   anchorSource: [0, 0, 0, 0],
-  claims: [{ polity: 'fr-couronne', rings: [[0, 1, 2, 3]] }],
+  claims: [{ territory: 'fr-couronne', rings: [[0, 1, 2, 3]] }],
   deliberateGaps: [],
 }
 
@@ -48,7 +48,7 @@ const borders = { version: 1, year: 1100, pairs: [], runs: [] }
 const served: Record<string, unknown> = {
   '/years/index.json': manifest,
   '/years/1100/registry.json': registry,
-  '/years/1100/polities.json': polities,
+  '/years/1100/territories.json': territories,
   '/years/1100/borders.json': borders,
 }
 
@@ -125,7 +125,7 @@ describe('parseYearManifest', () => {
 })
 
 const entry = (id: string, suzerain: string | null, rank: string, more: object = {}) => ({
-  ...registry.polities[0],
+  ...registry.territories[0],
   id,
   name: id,
   suzerain,
@@ -135,7 +135,7 @@ const entry = (id: string, suzerain: string | null, rank: string, more: object =
 
 const chain = (more: object) => ({
   ...registry,
-  polities: [
+  territories: [
     entry('fr-couronne', null, 'kingdom'),
     entry('normandie', 'fr-couronne', 'duchy'),
     entry('bretagne', 'normandie', 'duchy', more),
@@ -156,37 +156,40 @@ describe('createAuthoredYearSource', () => {
       stubFetch(served)
       const set = await source().load(1100)
       expect(set.authored?.bbox).toEqual(bbox)
-      expect(set.authored?.year.polities.anchors).toEqual(polities.anchors)
+      expect(set.authored?.year.territories.anchors).toEqual(territories.anchors)
     })
   })
 
   describe('variants', () => {
     // CARTO-588 — the one place a year is folded: the page's regions and the year kept beside them are the general
     // map's. A duke's vassal is folded by the rule, and shown once its box is ticked.
-    it('folds a polity not shown in the atlas into its suzerain, and keeps one whose box is ticked', async () => {
+    it('folds a territory not shown in the atlas into its suzerain, and keeps one whose box is ticked', async () => {
       const claims = {
-        ...polities,
+        ...territories,
         claims: [
-          { polity: 'fr-couronne', rings: [[0, 1, 2, 3]] },
-          { polity: 'bretagne', rings: [[0, 1, 2]] },
+          { territory: 'fr-couronne', rings: [[0, 1, 2, 3]] },
+          { territory: 'bretagne', rings: [[0, 1, 2]] },
         ],
       }
       const load = async (more: object) => {
         stubFetch({
           ...served,
           '/years/1100/registry.json': chain(more),
-          '/years/1100/polities.json': claims,
+          '/years/1100/territories.json': claims,
         })
         return source().load(1100)
       }
       const folded = await load({})
-      expect(folded.regions.map((region) => region.polityId)).toEqual(['fr-couronne', 'normandie'])
-      expect(folded.authored?.year.registry.polities.map(({ id }) => id)).toEqual([
+      expect(folded.regions.map((region) => region.territoryId)).toEqual([
+        'fr-couronne',
+        'normandie',
+      ])
+      expect(folded.authored?.year.registry.territories.map(({ id }) => id)).toEqual([
         'fr-couronne',
         'normandie',
       ])
       const shown = await load({ showInAtlas: true })
-      expect(shown.regions.map((region) => region.polityId)).toEqual(['fr-couronne', 'bretagne'])
+      expect(shown.regions.map((region) => region.territoryId)).toEqual(['fr-couronne', 'bretagne'])
     })
 
     it('fetches the manifest once and keeps it, so a slider costs no round trip', async () => {
@@ -240,9 +243,9 @@ describe('createAuthoredYearSource', () => {
 
     it('fails loudly when a LISTED year cannot be loaded', async () => {
       // The whole reason the manifest exists: a 404 on a listed folder is a failure, said as one.
-      stubFetch(served, ['/years/1100/polities.json'])
+      stubFetch(served, ['/years/1100/territories.json'])
       await expect(source().load(1100)).rejects.toMatchObject({
-        asset: 'yearPolities',
+        asset: 'yearTerritories',
         failure: 'transport',
       })
     })

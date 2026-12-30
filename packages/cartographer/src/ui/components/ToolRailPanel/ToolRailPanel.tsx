@@ -1,21 +1,21 @@
 import { describeDrawingTarget } from '../../../state/drawingTarget'
 import { isPenMode } from '../../../state/toolSlice'
 import { useTranslation } from '../../hooks/useTranslation'
-import { pickedColour, recolouring } from '../../utils/polityColourValue'
+import { pickedColour, recolouring } from '../../utils/territoryColourValue'
 import { ToolRail } from '../ToolRail'
 
 import { TOOL_RAIL_PANEL_MESSAGES } from './i18n'
 
-import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../state/store'
+import type { TerritoryColourSource } from '../../../state/territoryColourSource'
 import type { HsvaColor } from '@fubaritico/behaviors'
 
 /** What the binding needs. */
 export interface ToolRailPanelProps {
   /** The store the tool is read from and chosen through. */
   store: CartographerStoreHook
-  /** Where the polities' colours come from — the canvas reads the same source. */
-  colours: PolityColourSource
+  /** Where the territories' colours come from — the canvas reads the same source. */
+  colours: TerritoryColourSource
 }
 
 /**
@@ -23,7 +23,7 @@ export interface ToolRailPanelProps {
  *
  * It selects the tool, the target and the version (the document is mutated in place, so the version is
  * what changes), and resolves the swatch during the render, never in a selector: `describeDrawingTarget`
- * and `polityColours` build new objects, which a selector would hand React as a fresh snapshot each time.
+ * and `territoryColours` build new objects, which a selector would hand React as a fresh snapshot each time.
  * @param props - the store
  * @param props.store - the store the tool, the target and the colour are read from and chosen through
  * @param props.colours - where the swatch's colour comes from, the source the canvas reads too
@@ -39,7 +39,7 @@ export function ToolRailPanel({ store, colours }: ToolRailPanelProps) {
   // Store actions
   const selectTool = store((state) => state.selectTool)
   const choosePenMode = store((state) => state.choosePenMode)
-  const editPolity = store((state) => state.editPolity)
+  const editTerritory = store((state) => state.editTerritory)
 
   // Context
   const t = useTranslation(TOOL_RAIL_PANEL_MESSAGES)
@@ -48,7 +48,7 @@ export function ToolRailPanel({ store, colours }: ToolRailPanelProps) {
   const { document, target } = store.getState()
   const aimed = describeDrawingTarget(document, target)
   const colour = aimed === null ? undefined : colours.coloursOf(document, version).get(aimed.id)
-  const polity = aimed === null ? undefined : document.polities.find((p) => p.id === aimed.id)
+  const territory = aimed === null ? undefined : document.territories.find((p) => p.id === aimed.id)
 
   // Handlers
   const handlePenMode = (id: string) => {
@@ -58,11 +58,11 @@ export function ToolRailPanel({ store, colours }: ToolRailPanelProps) {
   }
 
   const handleColour = (picked: HsvaColor | null) => {
-    if (polity === undefined) return
-    const change = recolouring(polity, picked, t('colourStep', { name: polity.name }))
+    if (territory === undefined) return
+    const change = recolouring(territory, picked, t('colourStep', { name: territory.name }))
     if (change === null) return
-    if (!editPolity(change.polity, change.step))
-      console.error(`[Cartographer] the colour of "${polity.id}" was refused by the document.`)
+    if (!editTerritory(change.territory, change.step))
+      console.error(`[Cartographer] the colour of "${territory.id}" was refused by the document.`)
   }
 
   // Render
@@ -73,9 +73,9 @@ export function ToolRailPanel({ store, colours }: ToolRailPanelProps) {
       penMode={penMode}
       onPenMode={handlePenMode}
       swatch={
-        polity === undefined || colour === undefined
+        territory === undefined || colour === undefined
           ? null
-          : { name: polity.name, colour, picked: pickedColour(polity) }
+          : { name: territory.name, colour, picked: pickedColour(territory) }
       }
       onColour={handleColour}
     />

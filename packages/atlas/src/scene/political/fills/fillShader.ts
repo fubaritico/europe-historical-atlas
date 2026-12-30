@@ -1,6 +1,6 @@
 /**
  * The bands' GLSL — **darker within a band at the edge of the colour shown** (ATLAS-597, ATLAS-398, ATLAS-603,
- * `core/data/vassalBand`): at each level, along the outline of the polities wearing one colour there — regular for a
+ * `core/data/vassalBand`): at each level, along the outline of the territories wearing one colour there — regular for a
  * vassal and a sovereign alike since ATLAS-597. Read by the hatches' shader and, for its band function, the image
  * tiles' (`imageTiles/imageTileShader`); the triangle fills that first wore it are gone since 2026-12-15 (ATLAS-635).
  */
@@ -18,7 +18,7 @@ import {
 import { bandWave } from '@europe-historical-atlas/core/editor/tribeFeather'
 
 /**
- * A polity's band read off its vertex, at the two display levels the zoom stands between (ATLAS-603, the dev,
+ * A territory's band read off its vertex, at the two display levels the zoom stands between (ATLAS-603, the dev,
  * 2026-11-30: *"il faut afficher les bandes partout … tu te bases sur le zoom"*): at each, its distance to the outline of
  * the colour it wears there (`kmAt`), in a sovereign's look where that colour is a sovereign's — level 0, or a sovereign
  * at every level — a vassal's otherwise. So a band runs along every edge of colour the screen shows, as the tints are
@@ -80,7 +80,7 @@ export const BAND_SHADE_GLSL = /* glsl */ `
  * @param at - what one fragment reads
  * @param at.levelKm - at each display level, level 0 first, the signed distance to the outline of the colour worn
  *   there, km
- * @param at.bandDepth - its polity's depth of homage, `0` for a sovereign
+ * @param at.bandDepth - its territory's depth of homage, `0` for a sovereign
  * @param at.u - the fragment's frame `u`, for the undulation
  * @param at.v - its frame `v`, north to south
  * @param detail - the display level, continuous

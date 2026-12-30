@@ -5,7 +5,7 @@ Why (the dev, 2026-11-02, comparing with YearMaps): each Cliopatria row is one d
 139 valid in 1100 are valid for more than a century (Kievan Rus' drawn once for 1040-1235) — so a year picks up
 drawings of several epochs, stacked. The rule uses nothing but the rows' dates.
 
-Before cutting, a newer drawing lying mostly (>= 80 %) inside an older one names that older polity its suzerain
+Before cutting, a newer drawing lying mostly (>= 80 %) inside an older one names that older territory its suzerain
 (`SuzerainHint`): Kievan Rus' over its principalities becomes their suzerain, not a layer under them.
 
 Run (needs shapely: python3 -m venv <venv> && <venv>/bin/pip install shapely):
@@ -29,7 +29,7 @@ for feature in features:
     p = feature["properties"]
     if feature["geometry"] is None or not (p["FromYear"] <= year <= p["ToYear"]):
         continue
-    if p["Type"] != "POLITY" or p["Name"].startswith("("):
+    if p["Type"] != "TERRITORY" or p["Name"].startswith("("):
         continue
     geometry = make_valid(shape(feature["geometry"]))
     rows.append({"feature": feature, "geometry": geometry, "start": p["FromYear"]})
@@ -50,9 +50,9 @@ for i, newer in enumerate(rows):
         older["geometry"] = make_valid(older["geometry"].difference(newer["geometry"]))
         cut += 1
 
-# The coasts: each polity cut by Natural Earth's land minus its lakes (public domain, the source the land mask comes from),
-# so the coasts and the islands are Natural Earth's, not Cliopatria's coarse ones. An island no polity covers goes to the
-# nearest polity within 30 km; farther, it is left unclaimed and listed — the dev decides when cleaning the coasts.
+# The coasts: each territory cut by Natural Earth's land minus its lakes (public domain, the source the land mask comes from),
+# so the coasts and the islands are Natural Earth's, not Cliopatria's coarse ones. An island no territory covers goes to the
+# nearest territory within 30 km; farther, it is left unclaimed and listed — the dev decides when cleaning the coasts.
 if len(sys.argv) > 5:
     from shapely.geometry import box as make_box
     from shapely.ops import unary_union
@@ -79,7 +79,7 @@ if len(sys.argv) > 5:
         else:
             c = island.representative_point()
             left.append(f"{c.x:.2f},{c.y:.2f} ({island.area * 111 * 111:.0f} km², {degrees * 111:.0f} km from {nearest['feature']['properties']['Name']})")
-    print(f"coasts from Natural Earth; islands no polity covered: {len(islands)}, given to the nearest within 30 km: {given}", file=sys.stderr)
+    print(f"coasts from Natural Earth; islands no territory covered: {len(islands)}, given to the nearest within 30 km: {given}", file=sys.stderr)
     print(f"left unclaimed ({len(left)}): " + "; ".join(sorted(left)[:40]), file=sys.stderr)
 
 kept = []

@@ -33,13 +33,13 @@ afterEach(() => {
 
 describe('settleAddition', () => {
   describe('happy path', () => {
-    it('ties the polity to the territory created, and says it', () => {
+    it('ties the territory to the territory created, and says it', () => {
       const sink = sinkWith()
       const result = { kind: 'linked', id: 512, created: true } as const
 
       settleAddition(result, 'Q272033', sink)
 
-      expect(sink.onField).toHaveBeenCalledWith('territory', '512')
+      expect(sink.onField).toHaveBeenCalledWith('cmsId', '512')
       expect(sink.setOutcome).toHaveBeenCalledWith(result)
       expect(sink.setSending).toHaveBeenCalledWith(false)
     })
@@ -101,7 +101,7 @@ describe('settleAddition', () => {
   })
 
   describe('edge cases', () => {
-    it('still opens the session dialogue when the polity dialogue was closed, and writes nothing else', () => {
+    it('still opens the session dialogue when the territory dialogue was closed, and writes nothing else', () => {
       const sink = sinkWith({ open: false })
 
       settleAddition({ kind: 'signedOut' }, 'Q272033', sink)
@@ -110,7 +110,7 @@ describe('settleAddition', () => {
       expect(sink.setOutcome).not.toHaveBeenCalled()
     })
 
-    it('still opens the alarm when the CMS does not answer after the polity dialogue closed', () => {
+    it('still opens the alarm when the CMS does not answer after the territory dialogue closed', () => {
       const sink = sinkWith({ open: false })
 
       settleAddition({ kind: 'offline' }, 'Q272033', sink)
@@ -119,7 +119,7 @@ describe('settleAddition', () => {
       expect(sink.setOutcome).not.toHaveBeenCalled()
     })
 
-    it('ties nothing when the polity was tied to another territory meanwhile', () => {
+    it('ties nothing when the territory was tied to another territory meanwhile', () => {
       const sink = sinkWith({ offered: null })
 
       settleAddition({ kind: 'linked', id: 42, created: false }, 'Q272033', sink)

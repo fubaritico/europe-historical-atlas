@@ -1,6 +1,6 @@
 ---
 name: cartographer-draw
-description: Draw or retouch a map in the Cartographer through Chrome — a polity, a border, a vassal, an island, a coast, an enclave — measuring first with the skill's scripts (who holds each witness city, rivers, spikes, enclaves), deciding by the table of upstream decisions, then drawing with the Pen, the retrace tool and the white arrow, and proving the result in the file. Use whenever asked to draw or change something on a map, in French or English, with or without the word Cartographe.
+description: Draw or retouch a map in the Cartographer through Chrome — a territory, a border, a vassal, an island, a coast, an enclave — measuring first with the skill's scripts (who holds each witness city, rivers, spikes, enclaves), deciding by the table of upstream decisions, then drawing with the Pen, the retrace tool and the white arrow, and proving the result in the file. Use whenever asked to draw or change something on a map, in French or English, with or without the word Cartographe.
 when_to_use: « dessine », « dessine ceci dans le Cartographe », « dessine-moi la Navarre », « retouche », « retouche la frontière », « retouche ceci dans le Cartographe », « corrige la carte », « déplace la frontière », « fais passer la frontière entre … et … », « trace », « ajoute un pays / un vassal / une île », « enclave », « zone disputée », « ferme le contour », « mets cette ville du bon côté », « applique tes recherches à la carte », draw, retouch, trace, move a border, fix the map. For copying a plate of a historical atlas, /cartographer-draw-from-plate first, then this.
 metadata:
   author: europe-map
@@ -16,7 +16,7 @@ metadata:
 > (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
 
 The Cartographer (`packages/cartographer`) is the dev's 2D editor of the maps the atlas publishes. An agent uses it as
-he does, **through Chrome** — never by writing `polities.json`, which would bypass the shared anchors. The outcome is a
+he does, **through Chrome** — never by writing `territories.json`, which would bypass the shared anchors. The outcome is a
 map changed exactly where asked, **nothing else moved**, proved in the file.
 
 **The loop: measure → decide → draw → measure again.** The measures are scripts, the decisions a table taken upstream,
@@ -37,7 +37,7 @@ the countries the research contributed, their sheets, their territories, their r
 Cliopatria enters, ever**: not its outlines, not its registry, not its names, not its Wikidata ids, not its suzerains
 (« là où il y a du Cliopatria, tout est faux »). The nations of Asia and Africa may be taken from it as they are, at the
 very end, to fill the land no research covers; the Rus' and the Horde are settled with him. Checked before the map is
-written: no polity of Europe without its CMS territory. **A country drawn from the CMS carries the CMS's data, and nothing
+written: no territory of Europe without its CMS territory. **A country drawn from the CMS carries the CMS's data, and nothing
 else** (the dev, 2026-12-07: « ce sont les données du CMS, c'est tout ») — its name, its rank, its suzerain, its territory.
 
 ## Where a map comes from — the layers (the dev, 2026-11-09: *"c'est systématique"*)
@@ -69,18 +69,18 @@ Each prints plain lines; `--help` gives its usage. `--map` is a folder of `years
 
 | script | answers |
 | --- | --- |
-| `sides.mjs --map 1100 [--box=w,s,e,n] [--against <copy>] [--all]` | which polity holds each CMS city, against its sourced holder (`ok`, `wrong`, `absent`, `unsourced`); with `--against`, what changed |
+| `sides.mjs --map 1100 [--box=w,s,e,n] [--against <copy>] [--all]` | which territory holds each CMS city, against its sourced holder (`ok`, `wrong`, `absent`, `unsourced`); with `--against`, what changed |
 | `simulate.mjs --map 1100 --plan plan.json` | which cities a planned zone moves, and whether each lands right — **before the first click** |
 | `enclaves.mjs --map 1100 [--box=…]` | for each city still wrong: its nearest opposing witness, enclave (and its radius) or disputed zone |
-| `rivers.mjs --map 1100 --polity <id>` | the runs of a polity's borders near one river, sampled every 5 km |
-| `shape.mjs --map 1100 [--polity <id>] [--against <copy>] [--stiff]` | the spikes (at the anchors added) and the straight cuts |
-| `registry.mjs --map 1100` | every polity with a Wikidata id and no dates — the « Use » forgotten in its form |
+| `rivers.mjs --map 1100 --territory <id>` | the runs of a territory's borders near one river, sampled every 5 km |
+| `shape.mjs --map 1100 [--territory <id>] [--against <copy>] [--stiff]` | the spikes (at the anchors added) and the straight cuts |
+| `registry.mjs --map 1100` | every territory with a Wikidata id and no dates — the « Use » forgotten in its form |
 | `screen.mjs --a "x,y,<bar text>" --b "x,y,<bar text>" -- lon,lat …` | the pixel of each target, from two hovers |
-| `lint.mjs --map 1100 [--polity <id>] [--box=…] [--stairs] [--drawn]` | what the import left: rings of three or four points, pixelated paths; with `--stairs`, the steps inside the paths that stay |
-| `overlaps.mjs --map 1100 [--box=…] [--min-km2 0.1]` (`tsx`) | every zone two polities or more cover, largest first — each one erased and redrawn whole |
-| `coasts.mjs --map 1100 [--polity <id>] [--refused] [--json out.json] [--sea] [--lobes islands.json]` (`tsx`) | every coast run planned: the junctions inland, the old anchors that leave, the area gained or lost |
-| `islands.mjs --map 1100 [--owners-from <copy>] [--box=…] [--all] [--json out.json]` (`tsx`) | every island of the coast: its polity, and `done`, `redo` or `missing` |
-| `lakes.mjs --map 1100 [--crossed] [--json out.json]` (`tsx`) | the lakes to carve, wholly in one polity; with `--crossed`, those two polities share |
+| `lint.mjs --map 1100 [--territory <id>] [--box=…] [--stairs] [--drawn]` | what the import left: rings of three or four points, pixelated paths; with `--stairs`, the steps inside the paths that stay |
+| `overlaps.mjs --map 1100 [--box=…] [--min-km2 0.1]` (`tsx`) | every zone two territories or more cover, largest first — each one erased and redrawn whole |
+| `coasts.mjs --map 1100 [--territory <id>] [--refused] [--json out.json] [--sea] [--lobes islands.json]` (`tsx`) | every coast run planned: the junctions inland, the old anchors that leave, the area gained or lost |
+| `islands.mjs --map 1100 [--owners-from <copy>] [--box=…] [--all] [--json out.json]` (`tsx`) | every island of the coast: its territory, and `done`, `redo` or `missing` |
+| `lakes.mjs --map 1100 [--crossed] [--json out.json]` (`tsx`) | the lakes to carve, wholly in one territory; with `--crossed`, those two territories share |
 | `offcoast.mjs --map 1100 [--min-km 5]` (`tsx`) | the coasts the shore pass left wrong: `short` before the shore (a defect); `out` over the sea is **wanted** since 2026-11-28 (coasts are never followed) |
 
 The CMS base is read **read-only**, from the main checkout when the worktree has none. The tests, from the checkout's
@@ -119,7 +119,7 @@ gap); Prettier does when called with `--ignore-path /dev/null`.
    Sea, Turkey, the Levant, Egypt, Libya, the Maghreb, West Africa; then the Red Sea, the Indian Ocean, the Persian
    Gulf, the Caspian Sea.
 2. **Retouch the borders by the sources** — the loop below, zone by zone; a zone is finished before the next.
-3. **Add the polities** the sources attest and the map lacks — when the dev says they existed.
+3. **Add the territories** the sources attest and the map lacks — when the dev says they existed.
 
 `shape.mjs` gathers what the cleaning needs (spikes, stiff cuts, doubled points); every new kind of fault met while
 cleaning becomes a measure of `lib/measures.mjs` with its test — a crenellation detector is the next one to write.
@@ -129,7 +129,7 @@ cleaning becomes a measure of `lib/measures.mjs` with its test — a crenellatio
 - `sides.mjs` with the cities shown on the map ({Cities}: « Show all the cities », « Show as points »).
 - Read `decide.md`; write the plan of each zone as a polygon of anchor indices and free points; `simulate.mjs` it.
 - **Before erasing many points, write the redraw plan** (the dev, 2026-11-09), in the journal: the paths to redraw; the
-  polity of each; the joints where each path starts and ends; how each meets its neighbours (snapped on a border, on
+  territory of each; the joints where each path starts and ends; how each meets its neighbours (snapped on a border, on
   the coast then joined to the neighbour, an inland point…); every step in order. The report is read against it: what
   went wrong is where the drawing left the plan, and that is what improves the approach.
 - Draw by `gestures.md`, reading the status bar before every click; after each gesture, the result zone.

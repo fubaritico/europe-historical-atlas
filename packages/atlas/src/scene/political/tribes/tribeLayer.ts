@@ -13,7 +13,7 @@
  * is cut there (below), so the two applications agree.
  *
  * **Cut beyond the outline over anyone else's ground and over the sea** (`tribeOpacity`, the dev's *« si ça
- * déborde, c'est pas bon »*): each vertex carries its signed distance to the other polities' ground and its
+ * déborde, c'est pas bon »*): each vertex carries its signed distance to the other territories' ground and its
  * land, and the fragment drops the colour where it lies beyond its own outline and either is claimed
  * (`step` on the interpolated distance, so the cut falls on the neighbour's outline, never a cell inside it)
  * or wet (`step(0.5, …)` on the interpolated land, so the cut falls half a cell either side of the mask's

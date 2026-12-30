@@ -5,7 +5,7 @@ import { holdersAt, readYearMap, segmentOwners } from './yearMap.mjs'
 
 // A county with a vassal carved out of it: the vassal's ring is also a hole in its suzerain's.
 const files = {
-  'y/polities.json': {
+  'y/territories.json': {
     year: 1100,
     anchors: [
       [0, 0],
@@ -19,17 +19,17 @@ const files = {
     ],
     claims: [
       {
-        polity: 'suzerain',
+        territory: 'suzerain',
         rings: [
           [0, 1, 2, 3],
           [4, 5, 6, 7],
         ],
       },
-      { polity: 'vassal', rings: [[4, 5, 6, 7]] },
+      { territory: 'vassal', rings: [[4, 5, 6, 7]] },
     ],
   },
   'y/registry.json': {
-    polities: [
+    territories: [
       { id: 'suzerain', name: 'S', wikidata: 'Q1' },
       { id: 'vassal', name: 'V' },
     ],
@@ -38,8 +38,8 @@ const files = {
 const map = readYearMap('y', (path) => files[path])
 
 describe('readYearMap', () => {
-  it('maps the registry Wikidata ids to the polities, and leaves out a polity without one', () => {
-    assert.deepEqual([...map.polityByQid], [['Q1', 'suzerain']])
+  it('maps the registry Wikidata ids to the territories, and leaves out a territory without one', () => {
+    assert.deepEqual([...map.territoryByQid], [['Q1', 'suzerain']])
   })
 })
 

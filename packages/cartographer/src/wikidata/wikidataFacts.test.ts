@@ -87,7 +87,7 @@ const JERUSALEM = {
   },
 }
 
-/** Q25167513, entered for the Emirate of Mosul: a Wikipedia category, not a polity. */
+/** Q25167513, entered for the Emirate of Mosul: a Wikipedia category, not a territory. */
 const MOSUL_CATEGORY = {
   id: 'Q25167513',
   labels: { en: { language: 'en', value: 'Category:Hamdanid emirate of Mosul' } },
@@ -108,8 +108,8 @@ function facts(entity: unknown): WikidataFacts {
   return read
 }
 
-/** The year's polities, as the suzerain match reads them. */
-const POLITIES = [
+/** The year's territories, as the suzerain match reads them. */
+const TERRITORIES = [
   { id: 'jerusalem', name: 'Kingdom of Jerusalem', wikidata: 'Q55502' },
   { id: 'cilicia', name: 'Barony of Cilician Armenia', wikidata: 'Q335088' },
 ]
@@ -184,15 +184,15 @@ describe('readEntity', () => {
       expect(facts(entity).inception).toBe(1098)
     })
 
-    it('says when an item is a Wikipedia category rather than a polity', () => {
+    it('says when an item is a Wikipedia category rather than a territory', () => {
       expect(facts(MOSUL_CATEGORY).notASubject).toBe('category')
     })
 
-    it('says when an item is a person rather than a polity', () => {
+    it('says when an item is a person rather than a territory', () => {
       expect(facts(BERNARD_ATON).notASubject).toBe('person')
     })
 
-    it('says nothing of a polity', () => {
+    it('says nothing of a territory', () => {
       expect(facts(JERUSALEM).notASubject).toBeNull()
     })
 
@@ -269,7 +269,7 @@ describe('anachronism', () => {
     })
   })
 
-  it('warns that a polity no longer exists after its end', () => {
+  it('warns that a territory no longer exists after its end', () => {
     expect(anachronism(1300, facts(JERUSALEM))).toEqual({
       when: 'noLonger',
       name: 'Kingdom of Jerusalem',
@@ -351,13 +351,13 @@ function named(language: string, value: string) {
  */
 function offered(language: string, value: string) {
   const item = facts(named(language, value))
-  return suggestionsFor(EMPTY, item, POLITIES, 1100).map((s) => [s.field, s.value])
+  return suggestionsFor(EMPTY, item, TERRITORIES, 1100).map((s) => [s.field, s.value])
 }
 
 describe('suggestionsFor', () => {
   describe('happy path', () => {
     it('offers the name, the years and the suzerain found in the year, for an empty form', () => {
-      expect(suggestionsFor(EMPTY, facts(TRIPOLI), POLITIES, 1100)).toEqual([
+      expect(suggestionsFor(EMPTY, facts(TRIPOLI), TERRITORIES, 1100)).toEqual([
         { field: 'name', value: 'comté de Tripoli', shown: 'comté de Tripoli', state: 'empty' },
         { field: 'nameEn', value: 'County of Tripoli', shown: 'County of Tripoli', state: 'empty' },
         { field: 'existsFrom', value: '1102', shown: '1102', state: 'empty' },
@@ -370,7 +370,7 @@ describe('suggestionsFor', () => {
   describe('variants', () => {
     it('marks a field the author filled differently, and one that agrees', () => {
       const form = { ...EMPTY, name: 'County of tripoly', existsFrom: '1102' }
-      const states = suggestionsFor(form, facts(TRIPOLI), POLITIES, 1100).map((s) => [
+      const states = suggestionsFor(form, facts(TRIPOLI), TERRITORIES, 1100).map((s) => [
         s.field,
         s.state,
       ])
@@ -379,9 +379,9 @@ describe('suggestionsFor', () => {
     })
 
     it('offers no suzerain the year does not hold — modern states are left out', () => {
-      // Jerusalem's country is Syria and Lebanon: neither is a polity of 1100.
+      // Jerusalem's country is Syria and Lebanon: neither is a territory of 1100.
       expect(
-        suggestionsFor(EMPTY, facts(JERUSALEM), POLITIES, 1100).map((s) => s.field)
+        suggestionsFor(EMPTY, facts(JERUSALEM), TERRITORIES, 1100).map((s) => s.field)
       ).not.toContain('suzerain')
     })
 
@@ -402,7 +402,7 @@ describe('suggestionsFor', () => {
 
   describe('edge cases', () => {
     it('offers nothing for an item that says nothing', () => {
-      expect(suggestionsFor(EMPTY, facts({ id: 'Q1' }), POLITIES, 1100)).toEqual([])
+      expect(suggestionsFor(EMPTY, facts({ id: 'Q1' }), TERRITORIES, 1100)).toEqual([])
     })
 
     it('gives the French field the English name when there is no French one', () => {

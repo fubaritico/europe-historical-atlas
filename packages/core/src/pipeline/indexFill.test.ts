@@ -40,7 +40,7 @@ describe('indexFill', () => {
   })
 
   describe('variants', () => {
-    it('shares far more than it keeps over a polity cut on a fine grid', () => {
+    it('shares far more than it keeps over a territory cut on a fine grid', () => {
       const square = [
         { u: 0.1, v: 0.1 },
         { u: 0.9, v: 0.1 },

@@ -96,10 +96,10 @@ describe('createYearsFolderOnDisk', () => {
     it('answers when a file under the root was last modified, as the disk says', () => {
       const { calls, log } = disk()
 
-      expect(createYearsFolderOnDisk('/repo/years', calls).modifiedAt('1100/polities.json')).toBe(
-        1_700_000_000_000
-      )
-      expect(log).toEqual(['stat /repo/years/1100/polities.json'])
+      expect(
+        createYearsFolderOnDisk('/repo/years', calls).modifiedAt('1100/territories.json')
+      ).toBe(1_700_000_000_000)
+      expect(log).toEqual(['stat /repo/years/1100/territories.json'])
     })
   })
 

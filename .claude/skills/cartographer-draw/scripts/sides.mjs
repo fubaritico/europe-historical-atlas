@@ -14,14 +14,14 @@ import {
 import { readYearMap } from './lib/yearMap.mjs'
 
 /**
- * Which polity of the map holds each witness city, against the holder its sources name — the first measure of every
+ * Which territory of the map holds each witness city, against the holder its sources name — the first measure of every
  * retouch, and the last. With `--against`, only the cities whose verdict changed since another folder (the copy made
  * before touching the map).
  */
 
 const USAGE = `node sides.mjs --map 1100 [--box=west,south,east,north] [--against 1100.before-claude-2026-11-08] [--all]
-  ok      on its sourced holder's ground        wrong      on another polity's ground
-  absent  its holder is not a polity of the map  unsourced  no holder entered
+  ok      on its sourced holder's ground        wrong      on another territory's ground
+  absent  its holder is not a territory of the map  unsourced  no holder entered
   without --all, the ok cities are left out`
 
 const { values } = commandLine({ against: { type: 'string' }, all: { type: 'boolean' } }, USAGE)

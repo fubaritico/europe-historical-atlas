@@ -35,7 +35,7 @@ describe('CityVerdictLine', () => {
       expect(alertOf('incomplete')?.className).toContain('ui-alert--warning')
     })
 
-    it('says a polity to declare in an error', () => {
+    it('says a territory to declare in an error', () => {
       expect(alertOf('toDeclare')?.className).toContain('ui-alert--error')
     })
 

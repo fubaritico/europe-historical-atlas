@@ -7,18 +7,18 @@ import { sharedBorderDocument } from './documentFixtures'
 import { edgePosition, eraseEdge, openAt } from './eraseEdge'
 
 // CARTO-397 — the dev, 2026-11-08: "il faudrait qu'on puisse enlever un trait entre deux points"; a shared edge leaves
-// both polities ("c'est spécialement pour les lacs"). The fixture: France 0 → 1 → 2 → 3, the Empire 1 → 4 → 5 → 2,
+// both territories ("c'est spécialement pour les lacs"). The fixture: France 0 → 1 → 2 → 3, the Empire 1 → 4 → 5 → 2,
 // sharing the edge 1–2.
 
 /**
  * A claim of the fixture.
  * @param doc - the document
- * @param polity - whose claim
+ * @param territory - whose claim
  * @returns the claim
  */
-function claimOf(doc: ReturnType<typeof sharedBorderDocument>, polity: string) {
-  const claim = doc.claims.find((each) => each.polity === polity)
-  if (claim === undefined) throw new Error(`no claim for ${polity}`)
+function claimOf(doc: ReturnType<typeof sharedBorderDocument>, territory: string) {
+  const claim = doc.claims.find((each) => each.territory === territory)
+  if (claim === undefined) throw new Error(`no claim for ${territory}`)
   return claim
 }
 
@@ -64,13 +64,13 @@ describe('eraseEdge — L2 variants: what an outline becomes', () => {
 
 describe('eraseEdge — L1 happy path, L3 managed errors, L5 edge cases', () => {
   // L4: N/A — pure, synchronous, no input it does not read; an anchor out of the table is simply not on any edge.
-  it('opens both polities’ outlines at an edge they share', () => {
+  it('opens both territories’ outlines at an edge they share', () => {
     const doc = sharedBorderDocument()
 
     const erasure = eraseEdge(doc, 1, 2)
 
     expect(erasure).toEqual({
-      polities: ['fr-couronne', 'hre'],
+      territories: ['fr-couronne', 'hre'],
       opened: 2,
       cut: 0,
       dropped: 0,
@@ -90,12 +90,12 @@ describe('eraseEdge — L1 happy path, L3 managed errors, L5 edge cases', () => 
     expect(doc.anchors).toEqual(anchors)
   })
 
-  it('opens only the polity drawing an edge no one shares', () => {
+  it('opens only the territory drawing an edge no one shares', () => {
     const doc = sharedBorderDocument()
 
     const erasure = eraseEdge(doc, 0, 1)
 
-    expect(erasure?.polities).toEqual(['fr-couronne'])
+    expect(erasure?.territories).toEqual(['fr-couronne'])
     expect(claimOf(doc, 'hre').open).toBeUndefined()
   })
 
@@ -106,7 +106,7 @@ describe('eraseEdge — L1 happy path, L3 managed errors, L5 edge cases', () => 
     const erasure = eraseEdge(doc, 2, 3)
 
     expect(erasure).toEqual({
-      polities: ['fr-couronne'],
+      territories: ['fr-couronne'],
       opened: 0,
       cut: 1,
       dropped: 0,
@@ -130,7 +130,7 @@ describe('eraseEdge — L1 happy path, L3 managed errors, L5 edge cases', () => 
     const erasure = eraseEdge(doc, 3, 0)
 
     expect(erasure).toEqual({
-      polities: ['fr-couronne'],
+      territories: ['fr-couronne'],
       opened: 0,
       cut: 0,
       dropped: 0,
@@ -148,7 +148,7 @@ describe('eraseEdge — L1 happy path, L3 managed errors, L5 edge cases', () => 
     const erasure = eraseEdge(doc, 3, 0)
 
     expect(erasure).toEqual({
-      polities: ['fr-couronne'],
+      territories: ['fr-couronne'],
       opened: 0,
       cut: 1,
       dropped: 1,

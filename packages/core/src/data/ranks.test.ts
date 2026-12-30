@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { POLITY_RANKS, RANK_SCORES, outranks, rankScore } from './ranks'
+import { RANK_SCORES, TERRITORY_RANKS, outranks, rankScore } from './ranks'
 import { isTribe, isUnfilled, tribeStyleOf } from './tribes'
 
-describe('POLITY_RANKS', () => {
+describe('TERRITORY_RANKS', () => {
   describe('happy path', () => {
     it('offers the ranks the dev named on 2026-11-20, beside the ones the form had', () => {
       for (const rank of [
@@ -25,12 +25,12 @@ describe('POLITY_RANKS', () => {
         'despotate',
         'people',
       ])
-        expect(POLITY_RANKS).toContain(rank)
+        expect(TERRITORY_RANKS).toContain(rank)
     })
 
     it('starts with the empire and ends with the two ranks of no importance', () => {
-      expect(POLITY_RANKS[0]).toBe('empire')
-      expect(POLITY_RANKS.slice(-2)).toEqual(['people', 'distant'])
+      expect(TERRITORY_RANKS[0]).toBe('empire')
+      expect(TERRITORY_RANKS.slice(-2)).toEqual(['people', 'distant'])
     })
   })
 
@@ -44,7 +44,7 @@ describe('POLITY_RANKS', () => {
         'distant',
         'people',
       ]) {
-        expect(POLITY_RANKS).toContain(rank)
+        expect(TERRITORY_RANKS).toContain(rank)
         expect(isUnfilled({ rank })).toBe(true)
       }
     })
@@ -63,7 +63,7 @@ describe('POLITY_RANKS', () => {
         'distant',
         'people',
       ])
-      for (const rank of POLITY_RANKS.filter((each) => !unfilled.has(each)))
+      for (const rank of TERRITORY_RANKS.filter((each) => !unfilled.has(each)))
         expect(isUnfilled({ rank })).toBe(false)
     })
   })
@@ -73,11 +73,11 @@ describe('POLITY_RANKS', () => {
 
   describe('edge cases', () => {
     it('names no rank twice', () => {
-      expect(new Set(POLITY_RANKS).size).toBe(POLITY_RANKS.length)
+      expect(new Set(TERRITORY_RANKS).size).toBe(TERRITORY_RANKS.length)
     })
 
     it('no longer offers « state », which is no rank', () => {
-      expect(POLITY_RANKS).not.toContain('state')
+      expect(TERRITORY_RANKS).not.toContain('state')
     })
   })
 })
@@ -113,7 +113,7 @@ describe('rankScore', () => {
     })
 
     it('lists the ranks from the greatest score down, the unscored despotate left where it stands', () => {
-      const scores = POLITY_RANKS.map(rankScore).filter((score) => score !== null)
+      const scores = TERRITORY_RANKS.map(rankScore).filter((score) => score !== null)
       expect(scores).toEqual([...scores].sort((a, b) => b - a))
     })
   })

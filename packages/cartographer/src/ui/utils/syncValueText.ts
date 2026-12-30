@@ -1,22 +1,22 @@
 import { NO_COLOUR } from '@europe-historical-atlas/core/data/yearFormat'
 
-import type { PolityMessageKey } from '../../i18n/polity'
-import type { SyncPolityMessageKey } from '../i18n/syncPolity'
-import type { SyncCell, SyncField } from '@europe-historical-atlas/core/data/politySync'
+import type { TerritoryMessageKey } from '../../i18n/territory'
+import type { SyncTerritoryMessageKey } from '../i18n/syncTerritory'
+import type { SyncCell, SyncField } from '@europe-historical-atlas/core/data/territorySync'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /** What a value is worded with. */
 export interface SyncWords {
   /** The dialogue's messages. */
-  t: Translate<SyncPolityMessageKey>
+  t: Translate<SyncTerritoryMessageKey>
   /** The ranks' names. */
-  polity: Translate<PolityMessageKey>
+  territory: Translate<TerritoryMessageKey>
   /**
-   * A territory of the CMS, named.
-   * @param territory - its number
+   * A record of the CMS, named.
+   * @param record - its number
    * @returns « Kingdom of France (Q70972) »
    */
-  suzerainName: (territory: number) => string
+  suzerainName: (record: number) => string
 }
 
 /**
@@ -29,7 +29,7 @@ export interface SyncWords {
 export function syncValueText(field: SyncField, cell: SyncCell, words: SyncWords): string {
   const { value } = cell
   if (value === null) return words.t('empty')
-  if (field === 'rank') return words.polity('rankName', { rank: String(value) })
+  if (field === 'rank') return words.territory('rankName', { rank: String(value) })
   if (field === 'suzerain' && value === 'sovereign') return words.t('sovereign')
   if (field === 'suzerain') return words.suzerainName(Number(value))
   if (value === NO_COLOUR && field === 'colour') return words.t('noColour')

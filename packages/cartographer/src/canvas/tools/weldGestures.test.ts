@@ -4,7 +4,7 @@ import { MIN_RING_ANCHORS } from '@europe-historical-atlas/core/data/yearDocumen
 
 import { screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { drawOutlineAt, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { drawOutlineAt, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { arrowDrag, arrowPress, arrowRelease } from './toolGestures'
 import { releaseWeld, weldOfferAt } from './weldGestures'
@@ -28,7 +28,7 @@ function threeOutlines() {
     ['hre', 'Sacrum Imperium'],
     ['march', 'Marca'],
   ] as const) {
-    store.getState().createPolity(testPolity(id, name), { kind: 'c', label: id })
+    store.getState().createTerritory(testTerritory(id, name), { kind: 'c', label: id })
   }
   drawOutlineAt(store, 'fr', [
     [100, 100],
@@ -58,9 +58,11 @@ function threeOutlines() {
   return { store, ...testGestureContext(store) }
 }
 
-/** The rings of a polity, as anchor indices. */
-function ringsOf(store: CartographerStoreHook, polityId: string): number[][] {
-  return store.getState().document.claims.find((claim) => claim.polity === polityId)?.rings ?? []
+/** The rings of a territory, as anchor indices. */
+function ringsOf(store: CartographerStoreHook, territoryId: string): number[][] {
+  return (
+    store.getState().document.claims.find((claim) => claim.territory === territoryId)?.rings ?? []
+  )
 }
 
 /** Press on a point, drag it to another, release there. */
@@ -205,10 +207,10 @@ describe('weldGestures', () => {
       expect(weldOfferAt(context, 1, [498, 200])).toBeNull()
     })
 
-    // ARCH-004: held by no other polity's claim — a deliberate gap alone — there is no name to give.
-    it('names nobody when no other polity holds the anchor welded onto', () => {
+    // ARCH-004: held by no other territory's claim — a deliberate gap alone — there is no name to give.
+    it('names nobody when no other territory holds the anchor welded onto', () => {
       const { store, context, reports } = threeOutlines()
-      store.setState({ weldAnchor: () => ({ polities: ['fr'] }) })
+      store.setState({ weldAnchor: () => ({ territories: ['fr'] }) })
       expect(releaseWeld(context, 0, { kind: 'anchor', into: 7, at: [0, 0] })).toBe(true)
       expect(reports.at(-1)).toBe('welded onto the anchor')
     })

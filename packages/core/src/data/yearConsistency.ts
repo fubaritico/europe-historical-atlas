@@ -4,7 +4,7 @@
  * A schema can say a ring holds whole non-negative numbers. Only this layer can say that index 4 102 is
  * past the end of a table of 412 anchors, and **that is the class of failure this project fears most**: an
  * out-of-range index resolves to `undefined`, whose coordinates are `NaN`, and a `NaN` ring rasterises as a
- * polity claiming nothing anywhere — a country silently absent from the map, with no error and nothing to
+ * territory claiming nothing anywhere — a country silently absent from the map, with no error and nothing to
  * see. Same shape as the `reliefWorldY` defect recorded in `rules/error-handling.md`: a plausible answer
  * replacing a broken one.
  *
@@ -17,14 +17,14 @@ import { MAX_HOMAGE_DEPTH } from './paintOrder'
 import { YEAR_FORMAT_VERSION } from './yearFormat'
 
 import type { AssetKind } from './assetError'
-import type { AuthoredYear, YearBorders, YearPolities, YearRegistry } from './yearFormat'
+import type { AuthoredYear, YearBorders, YearRegistry, YearTerritories } from './yearFormat'
 
 /** The three files of one year, each already checked against its own schema. */
 export interface YearFiles {
   /** Who exists. */
   registry: YearRegistry
   /** What they hold. */
-  polities: YearPolities
+  territories: YearTerritories
   /** How their limits are dressed. */
   borders: YearBorders
 }
@@ -51,7 +51,7 @@ function disagree(asset: AssetKind, source: string, detail: string): never {
 function checkVersions(files: YearFiles, source: string): void {
   const seen: [AssetKind, number][] = [
     ['yearRegistry', files.registry.version],
-    ['yearPolities', files.polities.version],
+    ['yearTerritories', files.territories.version],
     ['yearBorders', files.borders.version],
   ]
   for (const [asset, version] of seen)
@@ -74,11 +74,11 @@ function checkVersions(files: YearFiles, source: string): void {
  */
 function checkYears(files: YearFiles, source: string): void {
   const expected = files.registry.year
-  if (files.polities.year !== expected)
+  if (files.territories.year !== expected)
     disagree(
-      'yearPolities',
+      'yearTerritories',
       source,
-      `year ${String(files.polities.year)}, the registry says ${String(expected)}`
+      `year ${String(files.territories.year)}, the registry says ${String(expected)}`
     )
   if (files.borders.year !== expected)
     disagree(
@@ -94,7 +94,7 @@ function checkYears(files: YearFiles, source: string): void {
  * the fills would vanish without a word.
  *
  * **The cycle check earns its place by what it prevents, not by what it catches.** Anything walking the
- * chain to find a polity's depth — which is what decides who paints a cell and how heavy a border is drawn
+ * chain to find a territory's depth — which is what decides who paints a cell and how heavy a border is drawn
  * — would spin for ever on a loop. A hang has no message and no stack worth reading.
  * @param registry - the year's registry
  * @param source - where it came from
@@ -102,22 +102,22 @@ function checkYears(files: YearFiles, source: string): void {
  */
 function checkRegistry(registry: YearRegistry, source: string): Set<string> {
   const ids = new Set<string>()
-  for (const polity of registry.polities) {
-    if (ids.has(polity.id))
-      disagree('yearRegistry', source, `two polities share the id "${polity.id}"`)
-    ids.add(polity.id)
+  for (const territory of registry.territories) {
+    if (ids.has(territory.id))
+      disagree('yearRegistry', source, `two territories share the id "${territory.id}"`)
+    ids.add(territory.id)
   }
 
   const suzerainOf = new Map<string, string>()
-  for (const polity of registry.polities) {
-    if (polity.suzerain === null) continue
-    if (!ids.has(polity.suzerain))
+  for (const territory of registry.territories) {
+    if (territory.suzerain === null) continue
+    if (!ids.has(territory.suzerain))
       disagree(
         'yearRegistry',
         source,
-        `"${polity.id}" owes "${polity.suzerain}", which is in no registry entry`
+        `"${territory.id}" owes "${territory.suzerain}", which is in no registry entry`
       )
-    suzerainOf.set(polity.id, polity.suzerain)
+    suzerainOf.set(territory.id, territory.suzerain)
   }
 
   for (const start of suzerainOf.keys()) {
@@ -129,7 +129,7 @@ function checkRegistry(registry: YearRegistry, source: string): Set<string> {
       walked.add(current)
       current = suzerainOf.get(current)
     }
-    // `walked` holds the polity and every suzerain above it: its depth is the rest.
+    // `walked` holds the territory and every suzerain above it: its depth is the rest.
     const depth = walked.size - 1
     if (depth > MAX_HOMAGE_DEPTH)
       disagree(
@@ -145,7 +145,7 @@ function checkRegistry(registry: YearRegistry, source: string): Set<string> {
  * Refuse a ring that points past the end of the anchor table.
  *
  * **The single most valuable check in this file.** An index of 4 102 into 412 anchors resolves to
- * `undefined`, whose coordinates read as `NaN`, and a `NaN` ring rasterises as a polity claiming nothing
+ * `undefined`, whose coordinates read as `NaN`, and a `NaN` ring rasterises as a territory claiming nothing
  * anywhere. The map loses a country and says nothing.
  * @param asset - which file holds the ring
  * @param ring - the indices to check
@@ -169,7 +169,7 @@ function checkRingRange(
  * Whether a position lies on the globe: finite, a longitude within −180…180, a latitude within −90…90.
  *
  * **Refused rather than clamped** (the dev's call, 2026-10-18, SEC-001): an anchor at a longitude of 1e9 is
- * a broken file, not a place, and a clamped one would draw a polity reaching to the antimeridian as if it
+ * a broken file, not a place, and a clamped one would draw a territory reaching to the antimeridian as if it
  * had been drawn so. The editor's own operations never produce one.
  * @param lon - the longitude, degrees
  * @param lat - the latitude, degrees
@@ -182,29 +182,29 @@ function onTheGlobe(lon: number, lat: number): boolean {
 /**
  * Check the anchor table: every anchor on the globe, and the table against its parallel source array and
  * the declared sources.
- * @param polities - the year's territory
+ * @param territories - the year's outlines
  * @param source - where it came from
  */
-function checkAnchorTable(polities: YearPolities, source: string): void {
-  const anchorCount = polities.anchors.length
-  if (polities.anchorSource.length !== anchorCount)
+function checkAnchorTable(territories: YearTerritories, source: string): void {
+  const anchorCount = territories.anchors.length
+  if (territories.anchorSource.length !== anchorCount)
     disagree(
-      'yearPolities',
+      'yearTerritories',
       source,
-      `${String(polities.anchorSource.length)} anchor sources for ${String(anchorCount)} anchors`
+      `${String(territories.anchorSource.length)} anchor sources for ${String(anchorCount)} anchors`
     )
-  for (const [index, [lon, lat]] of polities.anchors.entries())
+  for (const [index, [lon, lat]] of territories.anchors.entries())
     if (!onTheGlobe(lon, lat))
       disagree(
-        'yearPolities',
+        'yearTerritories',
         source,
         `anchor ${String(index)} at (${String(lon)}, ${String(lat)}) is not on the globe — a longitude lies within −180…180 and a latitude within −90…90`
       )
-  const sourceIds = new Set(polities.sources.map((provenance) => provenance.id))
-  for (const [index, id] of polities.anchorSource.entries())
+  const sourceIds = new Set(territories.sources.map((provenance) => provenance.id))
+  for (const [index, id] of territories.anchorSource.entries())
     if (!sourceIds.has(id))
       disagree(
-        'yearPolities',
+        'yearTerritories',
         source,
         `anchorSource[${String(index)}] names source ${String(id)}, undeclared`
       )
@@ -212,36 +212,36 @@ function checkAnchorTable(polities: YearPolities, source: string): void {
 
 /**
  * Check every claim and every declared gap against the registry and the anchor table.
- * @param polities - the year's territory
- * @param ids - the registry's polity ids
+ * @param territories - the year's outlines
+ * @param ids - the registry's territory ids
  * @param source - where it came from
  */
-function checkClaims(polities: YearPolities, ids: ReadonlySet<string>, source: string): void {
-  const anchorCount = polities.anchors.length
-  for (const claim of polities.claims) {
-    if (!ids.has(claim.polity))
+function checkClaims(territories: YearTerritories, ids: ReadonlySet<string>, source: string): void {
+  const anchorCount = territories.anchors.length
+  for (const claim of territories.claims) {
+    if (!ids.has(claim.territory))
       disagree(
-        'yearPolities',
+        'yearTerritories',
         source,
-        `a claim names "${claim.polity}", which is in no registry entry`
+        `a claim names "${claim.territory}", which is in no registry entry`
       )
     for (const [r, ring] of claim.rings.entries())
       checkRingRange(
-        'yearPolities',
+        'yearTerritories',
         ring,
         anchorCount,
-        `"${claim.polity}" ring ${String(r)}`,
+        `"${claim.territory}" ring ${String(r)}`,
         source
       )
   }
-  for (const [g, gap] of polities.deliberateGaps.entries())
-    checkRingRange('yearPolities', gap.ring, anchorCount, `deliberateGaps[${String(g)}]`, source)
+  for (const [g, gap] of territories.deliberateGaps.entries())
+    checkRingRange('yearTerritories', gap.ring, anchorCount, `deliberateGaps[${String(g)}]`, source)
 }
 
 /**
- * Check the borders dressed by pair of polities.
+ * Check the borders dressed by pair of territories.
  * @param borders - the year's border table
- * @param ids - the registry's polity ids
+ * @param ids - the registry's territory ids
  * @param sourceIds - the declared provenance ids
  * @param source - where it came from
  */
@@ -307,15 +307,15 @@ export function assembleAuthoredYear(files: YearFiles, source: string): Authored
   checkVersions(files, source)
   checkYears(files, source)
   const ids = checkRegistry(files.registry, source)
-  checkAnchorTable(files.polities, source)
-  checkClaims(files.polities, ids, source)
-  const sourceIds = new Set(files.polities.sources.map((provenance) => provenance.id))
+  checkAnchorTable(files.territories, source)
+  checkClaims(files.territories, ids, source)
+  const sourceIds = new Set(files.territories.sources.map((provenance) => provenance.id))
   checkPairBorders(files.borders, ids, sourceIds, source)
-  checkRunBorders(files.borders, files.polities.anchors.length, sourceIds, source)
+  checkRunBorders(files.borders, files.territories.anchors.length, sourceIds, source)
   return {
     year: files.registry.year,
     registry: files.registry,
-    polities: files.polities,
+    territories: files.territories,
     borders: files.borders,
   }
 }

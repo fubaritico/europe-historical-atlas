@@ -32,4 +32,4 @@ Writes `out/cities-<year>.csv`; prints the sixty largest on stderr.
 
 **Found (29/10, 1100)**: 1 552 cities on the map's extent — Bosker 136, Buringh 1 479, Chandler 54; 16 in all three.
 Constantinople 200 thousand in all three; Paris 65~ (Bosker) against 25 (Buringh, from its 230 ha); Palermo 40 / 42 / 90.
-Chandler reaches India and Central Asia, on the map's extent but outside its polities.
+Chandler reaches India and Central Asia, on the map's extent but outside its territories.

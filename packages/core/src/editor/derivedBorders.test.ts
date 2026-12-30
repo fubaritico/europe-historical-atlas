@@ -5,14 +5,14 @@ import { coastSourceIds, deriveBorders, maskDerivationDeps } from '../data/deriv
 import { createLandMask } from '../data/landMask'
 import { createYearDocument } from '../data/yearDocument'
 
-import { addAnchor, addPolity, closeRing } from './documentEdits'
+import { addAnchor, addTerritory, closeRing } from './documentEdits'
 
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 const source = [{ id: 0, name: 'reported by eye — Duby (reference)', licence: 'fact' }]
 
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -46,8 +46,8 @@ function sideBySide(): YearDocument {
     [20, 10],
     [20, 0],
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('hre'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('hre'))
   closeRing(doc, 'france', [0, 1, 2, 3])
   closeRing(doc, 'hre', [1, 4, 5, 2])
   return doc
@@ -72,8 +72,8 @@ function vassalInside(): YearDocument {
     [70, 30],
     [30, 30], // Aquitaine's, 4..7
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('aquitaine', 'france'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('aquitaine', 'france'))
   closeRing(doc, 'france', [0, 1, 2, 3])
   closeRing(doc, 'aquitaine', [4, 5, 6, 7])
   return doc
@@ -102,7 +102,7 @@ describe('collectBorderEdges', () => {
       expect(collectBorderEdges(doc).get('1:2')?.owners).toHaveLength(2)
     })
 
-    it('counts a polity holding the same edge twice only once', () => {
+    it('counts a territory holding the same edge twice only once', () => {
       const doc = sideBySide()
       closeRing(doc, 'france', [1, 2, 3])
       expect(
@@ -115,7 +115,7 @@ describe('collectBorderEdges', () => {
 
   describe('managed errors', () => {
     it('does not count a declared gap as an owner', () => {
-      // Unclaimed ground by definition; counting it would invent a border with a polity that is not there.
+      // Unclaimed ground by definition; counting it would invent a border with a territory that is not there.
       const doc = sideBySide()
       doc.deliberateGaps.push({ ring: [0, 1, 2], reason: 'marches' })
       expect(collectBorderEdges(doc).get('0:1')?.owners).toEqual(['france'])
@@ -129,7 +129,7 @@ describe('collectBorderEdges', () => {
 
     it('ignores a ring too small to enclose an area', () => {
       const doc = sideBySide()
-      doc.claims.push({ polity: 'hre', rings: [[0, 1]] })
+      doc.claims.push({ territory: 'hre', rings: [[0, 1]] })
       expect(collectBorderEdges(doc).get('0:1')?.owners).toEqual(['france'])
     })
   })
@@ -137,7 +137,7 @@ describe('collectBorderEdges', () => {
   describe('unmanaged errors', () => {
     it('ignores an edge whose two ends are the same anchor', () => {
       const doc = sideBySide()
-      doc.claims.push({ polity: 'hre', rings: [[3, 3, 3]] })
+      doc.claims.push({ territory: 'hre', rings: [[3, 3, 3]] })
       expect(collectBorderEdges(doc).has('3:3')).toBe(false)
     })
   })
@@ -156,7 +156,7 @@ describe('borderRunsOf', () => {
       expect(shared?.run.sort()).toEqual([1, 2])
     })
 
-    it('chains a polity’s own edges into runs, not one per segment', () => {
+    it('chains a territory’s own edges into runs, not one per segment', () => {
       // Three of France's four edges are hers alone and connect end to end, so they are one stretch of
       // four anchors. The filter must exclude the shared edge, which France also owns — writing it as
       // `owners[0] === 'france'` caught that one too and is how this test first failed.
@@ -196,7 +196,7 @@ describe('borderRunsOf', () => {
         [20, 0],
         [20, 10],
       ])
-      addPolity(doc, polity('x'))
+      addTerritory(doc, territory('x'))
       closeRing(doc, 'x', [0, 1, 2, 3])
       closeRing(doc, 'x', [1, 4, 5, 2])
       expect(() => borderRunsOf(doc)).not.toThrow()
@@ -261,8 +261,8 @@ describe('deriveBorders', () => {
         [-10, 10],
         [-10, 0],
       ])
-      addPolity(doc, polity('hre'))
-      addPolity(doc, polity('bohemia', 'hre'))
+      addTerritory(doc, territory('hre'))
+      addTerritory(doc, territory('bohemia', 'hre'))
       closeRing(doc, 'bohemia', [0, 1, 2, 3])
       // The Empire beside Bohemia to the west, its ring running out along Bohemia's north and east sides
       // and back the same way: a path of no width there, chained with the real west limit into one run.
@@ -277,7 +277,7 @@ describe('deriveBorders', () => {
 
     it('draws a coast a vassal shares with its lord, from the same side, as coast', () => {
       const doc = coastAndLand()
-      addPolity(doc, polity('normandy', 'france'))
+      addTerritory(doc, territory('normandy', 'france'))
       addAnchor(doc, [5, 5], 0)
       closeRing(doc, 'normandy', [2, 3, 4])
       const coast = deriveBorders(doc, { isLand: () => false, coastSources: new Set([1]) }).find(
@@ -288,7 +288,7 @@ describe('deriveBorders', () => {
 
     it('keeps the vassal hand where only the vassal and its lord hold the stretch', () => {
       const doc = sideBySide()
-      addPolity(doc, polity('aquitaine', 'france'))
+      addTerritory(doc, territory('aquitaine', 'france'))
       closeRing(doc, 'aquitaine', [1, 2, 3])
       // Anchor 1 is on France's own chain as well, so looking it up by index alone finds the wrong run.
       // What identifies the stretch is who holds it.
@@ -300,9 +300,9 @@ describe('deriveBorders', () => {
 
     // H-44, 2026-10-15: Bohemia, the Empire and Poland on one stretch — the Empire tied with Poland on depth
     // and won by document order, so the Bohemia–Poland frontier came out dotted.
-    it('drops the lord from a stretch its vassal holds against a foreign polity', () => {
+    it('drops the lord from a stretch its vassal holds against a foreign territory', () => {
       const doc = sideBySide()
-      addPolity(doc, polity('aquitaine', 'france'))
+      addTerritory(doc, territory('aquitaine', 'france'))
       closeRing(doc, 'aquitaine', [1, 2, 3])
       const stretch = deriveBorders(doc).find(
         (border) => border.run.length === 2 && border.run.includes(1) && border.run.includes(2)
@@ -408,9 +408,9 @@ describe('deriveBorders', () => {
       expect(deriveBorders(createYearDocument(1100))).toEqual([])
     })
 
-    it('survives a claim naming a polity the registry lacks', () => {
+    it('survives a claim naming a territory the registry lacks', () => {
       const doc = sideBySide()
-      doc.claims.push({ polity: 'nowhere', rings: [[0, 1, 3]] })
+      doc.claims.push({ territory: 'nowhere', rings: [[0, 1, 3]] })
       expect(() => deriveBorders(doc)).not.toThrow()
     })
   })
@@ -418,10 +418,10 @@ describe('deriveBorders', () => {
   describe('edge cases', () => {
     it('treats two co-vassals as neither sovereign nor vassal', () => {
       const doc = sideBySide()
-      doc.polities = [polity('france'), polity('a', 'france'), polity('b', 'france')]
+      doc.territories = [territory('france'), territory('a', 'france'), territory('b', 'france')]
       doc.claims = [
-        { polity: 'a', rings: [[0, 1, 2, 3]] },
-        { polity: 'b', rings: [[1, 4, 5, 2]] },
+        { territory: 'a', rings: [[0, 1, 2, 3]] },
+        { territory: 'b', rings: [[1, 4, 5, 2]] },
       ]
       const shared = deriveBorders(doc).find((border) => border.between.length === 2)
       expect(shared?.relation).toBe('co-vassal')
@@ -438,7 +438,7 @@ describe('deriveBorders', () => {
 })
 
 /**
- * One square polity, its west and south sides taken from the coast (source 1), its east and north reported
+ * One square territory, its west and south sides taken from the coast (source 1), its east and north reported
  * by eye (source 0): `0 (0,10) → 1 (10,10) → 2 (10,0) → 3 (0,0)`. North and east are sides 0→1 and 1→2.
  */
 function coastAndLand(clockwise = true): YearDocument {
@@ -450,7 +450,7 @@ function coastAndLand(clockwise = true): YearDocument {
   addAnchor(doc, [10, 10], 0)
   addAnchor(doc, [10, 0], 1)
   addAnchor(doc, [0, 0], 1)
-  addPolity(doc, polity('france'))
+  addTerritory(doc, territory('france'))
   closeRing(doc, 'france', clockwise ? [0, 1, 2, 3] : [3, 2, 1, 0])
   return doc
 }
@@ -462,7 +462,7 @@ const eastIsLand = (lon: number): boolean => lon > 10
 // coast came out as a frontier against unclaimed ground (1 042 anchors).
 describe('deriveBorders — the far side, segment by segment', () => {
   describe('happy path', () => {
-    it('cuts a polity’s outer limit where the far side turns from land to sea', () => {
+    it('cuts a territory’s outer limit where the far side turns from land to sea', () => {
       const borders = deriveBorders(coastAndLand(), { isLand: eastIsLand })
       const unclaimed = borders.filter((border) => border.relation === 'unclaimed')
       const coast = borders.filter((border) => border.relation === 'coastline')
@@ -498,7 +498,7 @@ describe('deriveBorders — the far side, segment by segment', () => {
         addAnchor(doc, [8, -0.5], 1),
         addAnchor(doc, [2, -0.5], 1),
       ]
-      addPolity(doc, polity('venice'))
+      addTerritory(doc, territory('venice'))
       closeRing(doc, 'venice', island)
       const borders = deriveBorders(doc, { isLand: () => false, coastSources: new Set([1]) })
       expect(borders.filter((border) => border.between.length === 2)).toEqual([])
@@ -513,7 +513,7 @@ describe('deriveBorders — the far side, segment by segment', () => {
   })
 
   // L4: N/A — the readers refuse a document whose anchors or sources are missing; the derivation skips a
-  // segment whose anchor is absent, covered by 'survives a claim naming a polity the registry lacks'.
+  // segment whose anchor is absent, covered by 'survives a claim naming a territory the registry lacks'.
 })
 
 /** A square of land, its west side on the frame's west edge, everything around it dry and unclaimed. */
@@ -525,7 +525,7 @@ function againstTheFrame(): YearDocument {
     [10, 0],
     [0, 0],
   ])
-  addPolity(doc, polity('greenland'))
+  addTerritory(doc, territory('greenland'))
   closeRing(doc, 'greenland', [0, 1, 2, 3])
   return doc
 }
@@ -609,8 +609,8 @@ function longShared(): YearDocument {
     [10, 7],
     [10, 3],
   ])
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('hre'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('hre'))
   closeRing(doc, 'france', [0, 1, 6, 7, 2, 3])
   closeRing(doc, 'hre', [1, 4, 5, 2, 7, 6])
   return doc

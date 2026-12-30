@@ -12,7 +12,7 @@ import type { ControlTable } from '@europe-historical-atlas/core/utils/controlSp
 
 /** Whether the levels of homage are revealed by the levels of detail. */
 export interface VassalDevParams {
-  /** Off, every polity wears its own colour and every border shows — the look before levels. */
+  /** Off, every territory wears its own colour and every border shows — the look before levels. */
   enabled: boolean
 }
 

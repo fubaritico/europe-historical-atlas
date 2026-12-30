@@ -1,7 +1,7 @@
 {
   "version": 1,
   "year": 1300,
-  "polities": [
+  "territories": [
     {
       "id": "novgorod-republic",
       "name": "république de Novgorod",
@@ -12,7 +12,7 @@
       "existsTo": null,
       "colour": "#ad8377",
       "wikidata": "Q151536",
-      "territory": 773
+      "cmsId": 773
     },
     {
       "id": "principality-of-vladimir-suzdal",
@@ -24,7 +24,7 @@
       "existsTo": null,
       "colour": "#996a5c",
       "wikidata": "Q83546",
-      "territory": 147
+      "cmsId": 147
     },
     {
       "id": "golden-horde",
@@ -36,7 +36,7 @@
       "existsTo": null,
       "colour": "#a97c70",
       "wikidata": "Q79965",
-      "territory": 1052
+      "cmsId": 1052
     },
     {
       "id": "ilkhanate",
@@ -48,7 +48,7 @@
       "existsTo": 1335,
       "colour": "#70a97f",
       "wikidata": "Q178084",
-      "territory": 1022
+      "cmsId": 1022
     },
     {
       "id": "sames",
@@ -60,7 +60,7 @@
       "existsTo": null,
       "colour": "#aea594",
       "wikidata": "Q48199",
-      "territory": 1830
+      "cmsId": 1830
     },
     {
       "id": "tribus-bedouines-d-arabie",
@@ -83,7 +83,7 @@
       "existsTo": null,
       "colour": "#7d85b4",
       "wikidata": "Q34",
-      "territory": 129
+      "cmsId": 129
     },
     {
       "id": "mamluk-sultanate",
@@ -95,7 +95,7 @@
       "existsTo": null,
       "colour": "#a37e60",
       "wikidata": "Q282428",
-      "territory": 1030
+      "cmsId": 1030
     },
     {
       "id": "royaume-de-norvege",
@@ -107,7 +107,7 @@
       "existsTo": null,
       "colour": "#a97086",
       "wikidata": "Q2196956",
-      "territory": 324
+      "cmsId": 324
     },
     {
       "id": "inuits-du-groenland",
@@ -141,7 +141,7 @@
       "existsTo": null,
       "colour": "#a38b60",
       "wikidata": "Q217196",
-      "territory": 808
+      "cmsId": 808
     },
     {
       "id": "grand-duchy-of-lithuania",
@@ -153,7 +153,7 @@
       "existsTo": null,
       "colour": "#604839",
       "wikidata": "Q49683",
-      "territory": 1153
+      "cmsId": 1153
     },
     {
       "id": "marinid-sultanate",
@@ -165,7 +165,7 @@
       "existsTo": null,
       "colour": "#a2a063",
       "wikidata": "Q582861",
-      "territory": 1177
+      "cmsId": 1177
     },
     {
       "id": "galicie-volhynie",
@@ -177,7 +177,7 @@
       "existsTo": null,
       "colour": "#a27265",
       "wikidata": null,
-      "territory": 766
+      "cmsId": 766
     },
     {
       "id": "royaume-d-ecosse",
@@ -189,7 +189,7 @@
       "existsTo": null,
       "colour": "#8a7c5b",
       "wikidata": "Q1991742",
-      "territory": 140
+      "cmsId": 140
     },
     {
       "id": "kingdom-of-england",
@@ -201,7 +201,7 @@
       "existsTo": null,
       "colour": "#a33131",
       "wikidata": "Q179876",
-      "territory": 118
+      "cmsId": 118
     },
     {
       "id": "empire-byzantin",
@@ -213,7 +213,7 @@
       "existsTo": null,
       "colour": "#5b3c69",
       "wikidata": "Q12544",
-      "territory": 2
+      "cmsId": 2
     },
     {
       "id": "principaute-de-tchernigov",
@@ -225,7 +225,7 @@
       "existsTo": null,
       "colour": "#a27265",
       "wikidata": "Q1322662",
-      "territory": 134
+      "cmsId": 134
     },
     {
       "id": "kingdom-of-denmark",
@@ -237,7 +237,7 @@
       "existsTo": null,
       "colour": "#a79367",
       "wikidata": "Q756617",
-      "territory": 107
+      "cmsId": 107
     },
     {
       "id": "kingdom-of-georgia",
@@ -249,7 +249,7 @@
       "existsTo": null,
       "colour": "#68a477",
       "wikidata": "Q154667",
-      "territory": 515
+      "cmsId": 515
     },
     {
       "id": "ordre-livonien",
@@ -261,7 +261,7 @@
       "existsTo": null,
       "colour": "#a7a6a7",
       "wikidata": "Q29140",
-      "territory": 1172
+      "cmsId": 1172
     },
     {
       "id": "etat-monastique-des-chevaliers-teutoniques",
@@ -273,7 +273,7 @@
       "existsTo": null,
       "colour": "#b3b2b3",
       "wikidata": "Q156020",
-      "territory": 1174
+      "cmsId": 1174
     },
     {
       "id": "sharifate-of-mecca",
@@ -285,7 +285,7 @@
       "existsTo": null,
       "colour": "#a78468",
       "wikidata": "Q4121369",
-      "territory": 1189
+      "cmsId": 1189
     },
     {
       "id": "hafsid-dynasty",
@@ -297,7 +297,7 @@
       "existsTo": null,
       "colour": "#70a9a6",
       "wikidata": "Q752662",
-      "territory": 1179
+      "cmsId": 1179
     },
     {
       "id": "royaume-de-france",
@@ -309,7 +309,7 @@
       "existsTo": null,
       "colour": "#1a5ebd",
       "wikidata": "Q70972",
-      "territory": 106
+      "cmsId": 106
     },
     {
       "id": "terre-de-viatka",
@@ -321,7 +321,7 @@
       "existsTo": null,
       "colour": "#ac8075",
       "wikidata": "Q4130481",
-      "territory": 1819
+      "cmsId": 1819
     },
     {
       "id": "royaume-zianide-de-tlemcen",
@@ -333,7 +333,7 @@
       "existsTo": null,
       "colour": "#bc94a1",
       "wikidata": null,
-      "territory": 1178
+      "cmsId": 1178
     },
     {
       "id": "sultanat-de-roum",
@@ -345,7 +345,7 @@
       "existsTo": null,
       "colour": "#7aaf88",
       "wikidata": "Q975405",
-      "territory": 218
+      "cmsId": 218
     },
     {
       "id": "royaume-de-pologne",
@@ -357,7 +357,7 @@
       "existsTo": null,
       "colour": "#c05963",
       "wikidata": "Q1649871",
-      "territory": 1599
+      "cmsId": 1599
     },
     {
       "id": "kingdom-of-naples",
@@ -369,7 +369,7 @@
       "existsTo": null,
       "colour": "#a9a8a9",
       "wikidata": "Q173065",
-      "territory": 785
+      "cmsId": 785
     },
     {
       "id": "papal-states",
@@ -381,7 +381,7 @@
       "existsTo": null,
       "colour": "#b3b2b3",
       "wikidata": "Q170174",
-      "territory": 1
+      "cmsId": 1
     },
     {
       "id": "principality-of-smolensk",
@@ -393,7 +393,7 @@
       "existsTo": null,
       "colour": "#b1887d",
       "wikidata": "Q1483495",
-      "territory": 165
+      "cmsId": 165
     },
     {
       "id": "crown-of-aragon",
@@ -416,7 +416,7 @@
       "existsTo": null,
       "colour": "#ba978d",
       "wikidata": null,
-      "territory": 776
+      "cmsId": 776
     },
     {
       "id": "principaute-de-dmitrov-et-galitch",
@@ -428,7 +428,7 @@
       "existsTo": null,
       "colour": "#b1887d",
       "wikidata": null,
-      "territory": 1165
+      "cmsId": 1165
     },
     {
       "id": "royaume-de-serbie",
@@ -440,7 +440,7 @@
       "existsTo": null,
       "colour": "#a99570",
       "wikidata": "Q2415003",
-      "territory": 1044
+      "cmsId": 1044
     },
     {
       "id": "kingdom-of-portugal",
@@ -452,7 +452,7 @@
       "existsTo": null,
       "colour": "#70a97a",
       "wikidata": "Q45670",
-      "territory": 415
+      "cmsId": 415
     },
     {
       "id": "second-bulgarian-empire",
@@ -464,7 +464,7 @@
       "existsTo": 1396,
       "colour": "#9da970",
       "wikidata": "Q420759",
-      "territory": 511
+      "cmsId": 511
     },
     {
       "id": "principaute-de-rostov",
@@ -476,7 +476,7 @@
       "existsTo": null,
       "colour": "#ad8378",
       "wikidata": null,
-      "territory": 1161
+      "cmsId": 1161
     },
     {
       "id": "pskov-republic",
@@ -488,7 +488,7 @@
       "existsTo": null,
       "colour": "#a5776a",
       "wikidata": "Q317078",
-      "territory": 1152
+      "cmsId": 1152
     },
     {
       "id": "principality-of-moldavia",
@@ -500,7 +500,7 @@
       "existsTo": null,
       "colour": "#a97770",
       "wikidata": "Q10957559",
-      "territory": 1614
+      "cmsId": 1614
     },
     {
       "id": "principality-of-wallachia",
@@ -512,7 +512,7 @@
       "existsTo": null,
       "colour": "#854927",
       "wikidata": "Q171393",
-      "territory": 1644
+      "cmsId": 1644
     },
     {
       "id": "kingdom-of-hungary",
@@ -524,7 +524,7 @@
       "existsTo": null,
       "colour": "#7c4424",
       "wikidata": "Q171150",
-      "territory": 15
+      "cmsId": 15
     },
     {
       "id": "principaute-de-gorodets-et-nijni-novgorod",
@@ -547,7 +547,7 @@
       "existsTo": null,
       "colour": "#b1887d",
       "wikidata": null,
-      "territory": 164
+      "cmsId": 164
     },
     {
       "id": "principaute-de-beloozero",
@@ -559,7 +559,7 @@
       "existsTo": null,
       "colour": "#996a5c",
       "wikidata": null,
-      "territory": 1164
+      "cmsId": 1164
     },
     {
       "id": "domaine-des-koszegi",
@@ -582,7 +582,7 @@
       "existsTo": null,
       "colour": "#a27e5e",
       "wikidata": "Q42585",
-      "territory": 627
+      "cmsId": 627
     },
     {
       "id": "royaume-de-germanie",
@@ -594,7 +594,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q175211",
-      "territory": 346
+      "cmsId": 346
     },
     {
       "id": "holy-roman-empire-minor-states",
@@ -606,7 +606,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q12548",
-      "territory": 42
+      "cmsId": 42
     },
     {
       "id": "republic-of-venice",
@@ -618,7 +618,7 @@
       "existsTo": null,
       "colour": "#8aa2bb",
       "wikidata": "Q4948",
-      "territory": 4
+      "cmsId": 4
     },
     {
       "id": "voivodat-de-transylvanie",
@@ -630,7 +630,7 @@
       "existsTo": null,
       "colour": "#854d2d",
       "wikidata": "Q39473",
-      "territory": 953
+      "cmsId": 953
     },
     {
       "id": "duchy-of-brittany",
@@ -642,7 +642,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q71747",
-      "territory": 234
+      "cmsId": 234
     },
     {
       "id": "tver",
@@ -654,7 +654,7 @@
       "existsTo": null,
       "colour": "#a5776a",
       "wikidata": "Q163268",
-      "territory": 1158,
+      "cmsId": 1158,
       "showName": false
     },
     {
@@ -667,7 +667,7 @@
       "existsTo": null,
       "colour": "#7084a3",
       "wikidata": "Q148499",
-      "territory": 609
+      "cmsId": 609
     },
     {
       "id": "principaute-de-iaroslavl",
@@ -679,7 +679,7 @@
       "existsTo": null,
       "colour": "#b68f85",
       "wikidata": null,
-      "territory": 1163
+      "cmsId": 1163
     },
     {
       "id": "empire-of-trebizond",
@@ -691,7 +691,7 @@
       "existsTo": null,
       "colour": "#a98370",
       "wikidata": "Q178913",
-      "territory": 1023
+      "cmsId": 1023
     },
     {
       "id": "duchy-of-bavaria",
@@ -703,7 +703,7 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": "Q47261",
-      "territory": 231
+      "cmsId": 231
     },
     {
       "id": "beylik-of-menteshe",
@@ -715,7 +715,7 @@
       "existsTo": null,
       "colour": "#637ba2",
       "wikidata": "Q1400572",
-      "territory": 1020
+      "cmsId": 1020
     },
     {
       "id": "principaute-de-polotsk",
@@ -727,7 +727,7 @@
       "existsTo": null,
       "colour": "#584234",
       "wikidata": "Q517333",
-      "territory": 204
+      "cmsId": 204
     },
     {
       "id": "principaute-de-pereiaslavl",
@@ -739,7 +739,7 @@
       "existsTo": null,
       "colour": "#a47468",
       "wikidata": null,
-      "territory": 162
+      "cmsId": 162
     },
     {
       "id": "duche-de-mazovie",
@@ -751,7 +751,7 @@
       "existsTo": null,
       "colour": "#b4868b",
       "wikidata": null,
-      "territory": 765
+      "cmsId": 765
     },
     {
       "id": "royaume-de-trinacrie",
@@ -763,7 +763,7 @@
       "existsTo": null,
       "colour": "#90865e",
       "wikidata": "Q3932086",
-      "territory": 788
+      "cmsId": 788
     },
     {
       "id": "sultanat-rassoulide",
@@ -775,7 +775,7 @@
       "existsTo": null,
       "colour": "#b5a382",
       "wikidata": null,
-      "territory": 1188
+      "cmsId": 1188
     },
     {
       "id": "domaine-des-subic",
@@ -798,7 +798,7 @@
       "existsTo": null,
       "colour": "#a2657d",
       "wikidata": null,
-      "territory": 429,
+      "cmsId": 429,
       "showName": false
     },
     {
@@ -812,7 +812,7 @@
       "existsTo": null,
       "colour": "#1b63c7",
       "wikidata": "Q7703611",
-      "territory": 9
+      "cmsId": 9
     },
     {
       "id": "domaine-de-matthieu-csak",
@@ -835,7 +835,7 @@
       "existsTo": null,
       "colour": "#b1887d",
       "wikidata": "Q892631",
-      "territory": 239
+      "cmsId": 239
     },
     {
       "id": "mordves",
@@ -858,7 +858,7 @@
       "existsTo": null,
       "colour": "#bb4c57",
       "wikidata": null,
-      "territory": 763
+      "cmsId": 763
     },
     {
       "id": "marches-galloises",
@@ -870,7 +870,7 @@
       "existsTo": null,
       "colour": "#9c2f2f",
       "wikidata": null,
-      "territory": 2129
+      "cmsId": 2129
     },
     {
       "id": "principaute-de-mourom",
@@ -882,7 +882,7 @@
       "existsTo": null,
       "colour": "#82574b",
       "wikidata": null,
-      "territory": 284
+      "cmsId": 284
     },
     {
       "id": "duche-d-autriche",
@@ -894,7 +894,7 @@
       "existsTo": null,
       "colour": "#7084a3",
       "wikidata": "Q3624335",
-      "territory": 626
+      "cmsId": 626
     },
     {
       "id": "royaume-de-connacht",
@@ -906,7 +906,7 @@
       "existsTo": null,
       "colour": "#b33636",
       "wikidata": null,
-      "territory": 406,
+      "cmsId": 406,
       "showName": false
     },
     {
@@ -919,7 +919,7 @@
       "existsTo": null,
       "colour": "#a9956a",
       "wikidata": "Q2991382",
-      "territory": 102
+      "cmsId": 102
     },
     {
       "id": "domaine-d-amedee-aba",
@@ -942,7 +942,7 @@
       "existsTo": null,
       "colour": "#406039",
       "wikidata": "Q238445",
-      "territory": 809
+      "cmsId": 809
     },
     {
       "id": "germiyanids",
@@ -954,7 +954,7 @@
       "existsTo": null,
       "colour": "#396039",
       "wikidata": "Q1324889",
-      "territory": 1018
+      "cmsId": 1018
     },
     {
       "id": "county-of-savoy",
@@ -966,7 +966,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q1232887",
-      "territory": 543
+      "cmsId": 543
     },
     {
       "id": "duche-de-brunswick-lunebourg",
@@ -979,7 +979,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q556263",
-      "territory": 888
+      "cmsId": 888
     },
     {
       "id": "petits-territoires-d-empire",
@@ -1014,7 +1014,7 @@
       "existsTo": null,
       "colour": "#a970a0",
       "wikidata": "Q174306",
-      "territory": 175
+      "cmsId": 175
     },
     {
       "id": "comte-de-champagne",
@@ -1026,7 +1026,7 @@
       "existsTo": null,
       "colour": "#1650a2",
       "wikidata": "Q546266",
-      "territory": 130
+      "cmsId": 130
     },
     {
       "id": "seigneurie-de-munster-desmond",
@@ -1049,7 +1049,7 @@
       "existsTo": null,
       "colour": "#c4656e",
       "wikidata": "Q684501",
-      "territory": 962,
+      "cmsId": 962,
       "showName": false
     },
     {
@@ -1062,7 +1062,7 @@
       "existsTo": null,
       "colour": "#996a5c",
       "wikidata": "Q170770",
-      "territory": 1159
+      "cmsId": 1159
     },
     {
       "id": "domaine-de-jacques-borsa",
@@ -1085,7 +1085,7 @@
       "existsTo": 1560,
       "colour": "#a97b70",
       "wikidata": "Q669032",
-      "territory": 1807
+      "cmsId": 1807
     },
     {
       "id": "duche-d-estonie",
@@ -1108,7 +1108,7 @@
       "existsTo": null,
       "colour": "#3d614e",
       "wikidata": null,
-      "territory": 620
+      "cmsId": 620
     },
     {
       "id": "comte-d-ulster",
@@ -1120,7 +1120,7 @@
       "existsTo": null,
       "colour": "#ab3939",
       "wikidata": null,
-      "territory": 449
+      "cmsId": 449
     },
     {
       "id": "duchy-of-styria",
@@ -1132,7 +1132,7 @@
       "existsTo": null,
       "colour": "#6d9088",
       "wikidata": "Q580447",
-      "territory": 634
+      "cmsId": 634
     },
     {
       "id": "thessaly",
@@ -1144,7 +1144,7 @@
       "existsTo": null,
       "colour": "#70a99b",
       "wikidata": "Q166919",
-      "territory": 1040
+      "cmsId": 1040
     },
     {
       "id": "guanches",
@@ -1167,7 +1167,7 @@
       "existsTo": null,
       "colour": "#b3b2b3",
       "wikidata": "Q777981",
-      "territory": 1051,
+      "cmsId": 1051,
       "showName": false
     },
     {
@@ -1180,7 +1180,7 @@
       "existsTo": null,
       "colour": "#bdbcbd",
       "wikidata": "Q332005",
-      "territory": 1046,
+      "cmsId": 1046,
       "showName": false
     },
     {
@@ -1194,7 +1194,7 @@
       "existsTo": null,
       "colour": "#894b28",
       "wikidata": null,
-      "territory": 1233
+      "cmsId": 1233
     },
     {
       "id": "duche-de-pomeranie-wolgast",
@@ -1206,7 +1206,7 @@
       "existsTo": null,
       "colour": "#a26463",
       "wikidata": "Q109235030",
-      "territory": 982,
+      "cmsId": 982,
       "showName": false
     },
     {
@@ -1220,7 +1220,7 @@
       "existsTo": null,
       "colour": "#a56945",
       "wikidata": "Q836676",
-      "territory": 815
+      "cmsId": 815
     },
     {
       "id": "beylik-de-karasi",
@@ -1254,7 +1254,7 @@
       "existsTo": null,
       "colour": "#78a263",
       "wikidata": "Q15890801",
-      "territory": 783,
+      "cmsId": 783,
       "showName": false
     },
     {
@@ -1289,7 +1289,7 @@
       "existsTo": null,
       "colour": "#6aa57a",
       "wikidata": "Q2713047",
-      "territory": 1029
+      "cmsId": 1029
     },
     {
       "id": "domaine-d-ugrin-csak",
@@ -1312,7 +1312,7 @@
       "existsTo": null,
       "colour": "#89805f",
       "wikidata": "Q642314",
-      "territory": 20
+      "cmsId": 20
     },
     {
       "id": "lordship-of-leinster",
@@ -1324,7 +1324,7 @@
       "existsTo": null,
       "colour": "#9c2f2f",
       "wikidata": null,
-      "territory": 447
+      "cmsId": 447
     },
     {
       "id": "comte-de-holstein",
@@ -1336,7 +1336,7 @@
       "existsTo": null,
       "colour": "#b18e76",
       "wikidata": "Q28961113",
-      "territory": 558,
+      "cmsId": 558,
       "showName": false
     },
     {
@@ -1349,7 +1349,7 @@
       "existsTo": null,
       "colour": "#9f3030",
       "wikidata": "Q904346",
-      "territory": 453
+      "cmsId": 453
     },
     {
       "id": "duchy-of-burgundy",
@@ -1361,7 +1361,7 @@
       "existsTo": null,
       "colour": "#3175d4",
       "wikidata": "Q4712",
-      "territory": 18
+      "cmsId": 18
     },
     {
       "id": "kingdom-of-cyprus",
@@ -1373,7 +1373,7 @@
       "existsTo": null,
       "colour": "#a99f70",
       "wikidata": "Q213638",
-      "territory": 509,
+      "cmsId": 509,
       "showName": false
     },
     {
@@ -1386,7 +1386,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q571428",
-      "territory": 633,
+      "cmsId": 633,
       "showName": false
     },
     {
@@ -1399,7 +1399,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q19955992",
-      "territory": 878
+      "cmsId": 878
     },
     {
       "id": "comte-de-flandre",
@@ -1411,7 +1411,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q157070",
-      "territory": 110,
+      "cmsId": 110,
       "showName": false
     },
     {
@@ -1424,7 +1424,7 @@
       "existsTo": null,
       "colour": "#c45252",
       "wikidata": "Q1483510",
-      "territory": 1592
+      "cmsId": 1592
     },
     {
       "id": "possessions-des-habsbourg",
@@ -1448,7 +1448,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q16543832",
-      "territory": 784
+      "cmsId": 784
     },
     {
       "id": "despotate-of-epirus",
@@ -1460,7 +1460,7 @@
       "existsTo": null,
       "colour": "#a9708c",
       "wikidata": "Q187684",
-      "territory": 1041,
+      "cmsId": 1041,
       "showName": false
     },
     {
@@ -1473,7 +1473,7 @@
       "existsTo": null,
       "colour": "#a97c6f",
       "wikidata": null,
-      "territory": 1160
+      "cmsId": 1160
     },
     {
       "id": "beylik-of-karaman",
@@ -1485,7 +1485,7 @@
       "existsTo": null,
       "colour": "#657381",
       "wikidata": "Q1469100",
-      "territory": 1021
+      "cmsId": 1021
     },
     {
       "id": "duche-de-lorraine",
@@ -1497,7 +1497,7 @@
       "existsTo": null,
       "colour": "#a97089",
       "wikidata": null,
-      "territory": 256
+      "cmsId": 256
     },
     {
       "id": "duche-d-athenes",
@@ -1509,7 +1509,7 @@
       "existsTo": null,
       "colour": "#acabac",
       "wikidata": null,
-      "territory": 1047
+      "cmsId": 1047
     },
     {
       "id": "comte-de-hollande",
@@ -1521,7 +1521,7 @@
       "existsTo": null,
       "colour": "#a58762",
       "wikidata": "Q762943",
-      "territory": 583,
+      "cmsId": 583,
       "showName": false
     },
     {
@@ -1534,7 +1534,7 @@
       "existsTo": null,
       "colour": "#ab8891",
       "wikidata": "Q837128",
-      "territory": 584,
+      "cmsId": 584,
       "showName": false
     },
     {
@@ -1569,7 +1569,7 @@
       "existsTo": null,
       "colour": "#b3b38f",
       "wikidata": null,
-      "territory": 1019
+      "cmsId": 1019
     },
     {
       "id": "landgraviat-de-thuringe",
@@ -1581,7 +1581,7 @@
       "existsTo": null,
       "colour": "#808954",
       "wikidata": "Q92032280",
-      "territory": 589,
+      "cmsId": 589,
       "showName": false
     },
     {
@@ -1594,7 +1594,7 @@
       "existsTo": null,
       "colour": "#7084a3",
       "wikidata": "Q152420",
-      "territory": 546,
+      "cmsId": 546,
       "showName": false
     },
     {
@@ -1607,7 +1607,7 @@
       "existsTo": null,
       "colour": "#396039",
       "wikidata": "Q2096678",
-      "territory": 1025,
+      "cmsId": 1025,
       "showName": false
     },
     {
@@ -1631,7 +1631,7 @@
       "existsTo": null,
       "colour": "#bda9a8",
       "wikidata": null,
-      "territory": 128
+      "cmsId": 128
     },
     {
       "id": "republic-of-pisa",
@@ -1643,7 +1643,7 @@
       "existsTo": null,
       "colour": "#7370a9",
       "wikidata": "Q1365493",
-      "territory": 116,
+      "cmsId": 116,
       "showName": false
     },
     {
@@ -1667,7 +1667,7 @@
       "existsTo": null,
       "colour": "#a63232",
       "wikidata": null,
-      "territory": 454
+      "cmsId": 454
     },
     {
       "id": "ottoman-empire",
@@ -1679,7 +1679,7 @@
       "existsTo": null,
       "colour": "#2f7952",
       "wikidata": "Q12560",
-      "territory": 1017
+      "cmsId": 1017
     },
     {
       "id": "marche-d-ancone",
@@ -1691,7 +1691,7 @@
       "existsTo": null,
       "colour": "#bbbabb",
       "wikidata": "Q1054409",
-      "territory": 152,
+      "cmsId": 152,
       "showName": false
     },
     {
@@ -1704,7 +1704,7 @@
       "existsTo": null,
       "colour": "#a27e5e",
       "wikidata": "Q159856",
-      "territory": 549,
+      "cmsId": 549,
       "showName": false
     },
     {
@@ -1728,7 +1728,7 @@
       "existsTo": null,
       "colour": "#a26388",
       "wikidata": "Q389360",
-      "territory": 1173
+      "cmsId": 1173
     },
     {
       "id": "comte-de-luxembourg",
@@ -1740,7 +1740,7 @@
       "existsTo": null,
       "colour": "#8b94a9",
       "wikidata": "Q5177890",
-      "territory": 274,
+      "cmsId": 274,
       "showName": false
     },
     {
@@ -1753,7 +1753,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q732738",
-      "territory": 258,
+      "cmsId": 258,
       "showName": false
     },
     {
@@ -1777,7 +1777,7 @@
       "existsTo": null,
       "colour": "#a97c6f",
       "wikidata": "Q4445623",
-      "territory": 1166
+      "cmsId": 1166
     },
     {
       "id": "principaute-archiepiscopale-de-salzbourg",
@@ -1789,7 +1789,7 @@
       "existsTo": null,
       "colour": "#9d716d",
       "wikidata": "Q701614",
-      "territory": 92
+      "cmsId": 92
     },
     {
       "id": "kingdom-of-navarre",
@@ -1802,7 +1802,7 @@
       "existsTo": null,
       "colour": "#7b5a80",
       "wikidata": "Q200262",
-      "territory": 411
+      "cmsId": 411
     },
     {
       "id": "eveche-de-courlande",
@@ -1814,7 +1814,7 @@
       "existsTo": 1562,
       "colour": "#a99070",
       "wikidata": "Q870877",
-      "territory": 1806
+      "cmsId": 1806
     },
     {
       "id": "comte-d-oldenbourg",
@@ -1826,7 +1826,7 @@
       "existsTo": null,
       "colour": "#a263a1",
       "wikidata": "Q170390",
-      "territory": 877,
+      "cmsId": 877,
       "showName": false
     },
     {
@@ -1839,7 +1839,7 @@
       "existsTo": null,
       "colour": "#a0837a",
       "wikidata": "Q836894",
-      "territory": 96,
+      "cmsId": 96,
       "showName": false
     },
     {
@@ -1852,7 +1852,7 @@
       "existsTo": null,
       "colour": "#7db18a",
       "wikidata": "Q335088",
-      "territory": 520
+      "cmsId": 520
     },
     {
       "id": "principaute-d-utrecht",
@@ -1864,7 +1864,7 @@
       "existsTo": null,
       "colour": "#977c6f",
       "wikidata": "Q707767",
-      "territory": 582,
+      "cmsId": 582,
       "showName": false
     },
     {
@@ -1877,7 +1877,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q2070440",
-      "territory": 272,
+      "cmsId": 272,
       "showName": false
     },
     {
@@ -1890,7 +1890,7 @@
       "existsTo": null,
       "colour": "#7663a2",
       "wikidata": "Q15694417",
-      "territory": 984,
+      "cmsId": 984,
       "showName": false
     },
     {
@@ -1903,7 +1903,7 @@
       "existsTo": null,
       "colour": "#a2a970",
       "wikidata": "Q1761381",
-      "territory": 138
+      "cmsId": 138
     },
     {
       "id": "marche-de-lusace",
@@ -1916,7 +1916,7 @@
       "existsTo": null,
       "colour": "#baa088",
       "wikidata": "Q677501",
-      "territory": 1002
+      "cmsId": 1002
     },
     {
       "id": "principaute-d-ouglitch",
@@ -1928,7 +1928,7 @@
       "existsTo": null,
       "colour": "#885b4e",
       "wikidata": null,
-      "territory": 1162
+      "cmsId": 1162
     },
     {
       "id": "duche-de-schweidnitz",
@@ -1951,7 +1951,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": "Q2991084",
-      "territory": 98,
+      "cmsId": 98,
       "showName": false
     },
     {
@@ -1964,7 +1964,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q695322",
-      "territory": 933,
+      "cmsId": 933,
       "showName": false
     },
     {
@@ -1977,7 +1977,7 @@
       "existsTo": null,
       "colour": "#867ba3",
       "wikidata": "Q702224",
-      "territory": 363,
+      "cmsId": 363,
       "showName": false
     },
     {
@@ -1990,7 +1990,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q19336869",
-      "territory": 246,
+      "cmsId": 246,
       "showName": false
     },
     {
@@ -2003,7 +2003,7 @@
       "existsTo": null,
       "colour": "#a63434",
       "wikidata": "Q16257815",
-      "territory": 448,
+      "cmsId": 448,
       "showName": false
     },
     {
@@ -2017,7 +2017,7 @@
       "existsTo": null,
       "colour": "#6aa57a",
       "wikidata": "Q2501069",
-      "territory": 1028
+      "cmsId": 1028
     },
     {
       "id": "cujavie",
@@ -2040,7 +2040,7 @@
       "existsTo": null,
       "colour": "#a08172",
       "wikidata": "Q170180",
-      "territory": 127,
+      "cmsId": 127,
       "showName": false
     },
     {
@@ -2053,7 +2053,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q591233",
-      "territory": 318,
+      "cmsId": 318,
       "showName": false
     },
     {
@@ -2066,7 +2066,7 @@
       "existsTo": null,
       "colour": "#6393a2",
       "wikidata": "Q320536",
-      "territory": 996,
+      "cmsId": 996,
       "showName": false
     },
     {
@@ -2079,7 +2079,7 @@
       "existsTo": null,
       "colour": "#70a97f",
       "wikidata": null,
-      "territory": 545
+      "cmsId": 545
     },
     {
       "id": "domaine-d-etienne-akos",
@@ -2103,7 +2103,7 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": "Q697254",
-      "territory": 578
+      "cmsId": 578
     },
     {
       "id": "giudicato-of-gallura",
@@ -2115,7 +2115,7 @@
       "existsTo": null,
       "colour": "#a97096",
       "wikidata": "Q2723760",
-      "territory": 188
+      "cmsId": 188
     },
     {
       "id": "le-pale-seigneurie-d-irlande",
@@ -2138,7 +2138,7 @@
       "existsTo": null,
       "colour": "#6383a2",
       "wikidata": null,
-      "territory": 650,
+      "cmsId": 650,
       "showName": false
     },
     {
@@ -2151,7 +2151,7 @@
       "existsTo": null,
       "colour": "#9c2f2f",
       "wikidata": null,
-      "territory": 407
+      "cmsId": 407
     },
     {
       "id": "marche-de-carniole",
@@ -2163,7 +2163,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q3000380",
-      "territory": 994,
+      "cmsId": 994,
       "showName": false
     },
     {
@@ -2176,7 +2176,7 @@
       "existsTo": null,
       "colour": "#72a09a",
       "wikidata": "Q284667",
-      "territory": 191,
+      "cmsId": 191,
       "showName": false
     },
     {
@@ -2189,7 +2189,7 @@
       "existsTo": null,
       "colour": "#bb4c57",
       "wikidata": "Q325725",
-      "territory": 1517
+      "cmsId": 1517
     },
     {
       "id": "electorat-de-cologne",
@@ -2201,7 +2201,7 @@
       "existsTo": null,
       "colour": "#63a29c",
       "wikidata": "Q7904317",
-      "territory": 1312,
+      "cmsId": 1312,
       "showName": false
     },
     {
@@ -2214,7 +2214,7 @@
       "existsTo": null,
       "colour": "#3d614e",
       "wikidata": null,
-      "territory": 677
+      "cmsId": 677
     },
     {
       "id": "comte-palatin-du-rhin",
@@ -2226,7 +2226,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q22880",
-      "territory": 557,
+      "cmsId": 557,
       "showName": false
     },
     {
@@ -2239,7 +2239,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q1659522",
-      "territory": 280,
+      "cmsId": 280,
       "showName": false
     },
     {
@@ -2252,7 +2252,7 @@
       "existsTo": null,
       "colour": "#a27163",
       "wikidata": "Q1945565",
-      "territory": 1346,
+      "cmsId": 1346,
       "showName": false
     },
     {
@@ -2265,7 +2265,7 @@
       "existsTo": null,
       "colour": "#8cb6a6",
       "wikidata": "Q661980",
-      "territory": 767,
+      "cmsId": 767,
       "showName": false
     },
     {
@@ -2278,7 +2278,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q16543131",
-      "territory": 19,
+      "cmsId": 19,
       "showName": false
     },
     {
@@ -2291,7 +2291,7 @@
       "existsTo": null,
       "colour": "#aea373",
       "wikidata": "Q1794352",
-      "territory": 179,
+      "cmsId": 179,
       "showName": false
     },
     {
@@ -2304,7 +2304,7 @@
       "existsTo": null,
       "colour": "#7ba38f",
       "wikidata": null,
-      "territory": 544
+      "cmsId": 544
     },
     {
       "id": "royaume-de-tir-eoghain",
@@ -2316,7 +2316,7 @@
       "existsTo": null,
       "colour": "#b33636",
       "wikidata": "Q953965",
-      "territory": 847,
+      "cmsId": 847,
       "showName": false
     },
     {
@@ -2329,7 +2329,7 @@
       "existsTo": null,
       "colour": "#978a6f",
       "wikidata": null,
-      "territory": 722,
+      "cmsId": 722,
       "showName": false
     },
     {
@@ -2353,7 +2353,7 @@
       "existsTo": null,
       "colour": "#a28063",
       "wikidata": "Q693562",
-      "territory": 1003,
+      "cmsId": 1003,
       "showName": false
     },
     {
@@ -2366,7 +2366,7 @@
       "existsTo": null,
       "colour": "#657a81",
       "wikidata": "Q881030",
-      "territory": 587,
+      "cmsId": 587,
       "showName": false
     },
     {
@@ -2379,7 +2379,7 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": "Q636389",
-      "territory": 635,
+      "cmsId": 635,
       "showName": false
     },
     {
@@ -2392,7 +2392,7 @@
       "existsTo": null,
       "colour": "#95ac95",
       "wikidata": null,
-      "territory": 733
+      "cmsId": 733
     },
     {
       "id": "comte-d-angouleme",
@@ -2404,7 +2404,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 279,
+      "cmsId": 279,
       "showName": false
     },
     {
@@ -2428,7 +2428,7 @@
       "existsTo": null,
       "colour": "#9f3030",
       "wikidata": null,
-      "territory": 829
+      "cmsId": 829
     },
     {
       "id": "giudicato-of-arborea",
@@ -2440,7 +2440,7 @@
       "existsTo": null,
       "colour": "#70a9a3",
       "wikidata": "Q1241847",
-      "territory": 160
+      "cmsId": 160
     },
     {
       "id": "comte-de-henneberg",
@@ -2452,7 +2452,7 @@
       "existsTo": null,
       "colour": "#90886d",
       "wikidata": "Q315027",
-      "territory": 621,
+      "cmsId": 621,
       "showName": false
     },
     {
@@ -2465,7 +2465,7 @@
       "existsTo": null,
       "colour": "#9d7e6d",
       "wikidata": "Q1231403",
-      "territory": 53,
+      "cmsId": 53,
       "showName": false
     },
     {
@@ -2489,7 +2489,7 @@
       "existsTo": null,
       "colour": "#6379a2",
       "wikidata": "Q671899",
-      "territory": 959
+      "cmsId": 959
     },
     {
       "id": "principaute-de-starodoub",
@@ -2512,7 +2512,7 @@
       "existsTo": null,
       "colour": "#aeadae",
       "wikidata": "Q149846",
-      "territory": 507,
+      "cmsId": 507,
       "showName": false
     },
     {
@@ -2525,7 +2525,7 @@
       "existsTo": null,
       "colour": "#aaaaaa",
       "wikidata": "Q506218",
-      "territory": 1175
+      "cmsId": 1175
     },
     {
       "id": "principaute-episcopale-de-durham",
@@ -2537,7 +2537,7 @@
       "existsTo": null,
       "colour": "#c45252",
       "wikidata": "Q2992329",
-      "territory": 418
+      "cmsId": 418
     },
     {
       "id": "comte-de-comminges",
@@ -2549,7 +2549,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q13406636",
-      "territory": 32,
+      "cmsId": 32,
       "showName": false
     },
     {
@@ -2562,7 +2562,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q5176792",
-      "territory": 927,
+      "cmsId": 927,
       "showName": false
     },
     {
@@ -2575,7 +2575,7 @@
       "existsTo": null,
       "colour": "#97acc2",
       "wikidata": null,
-      "territory": 174
+      "cmsId": 174
     },
     {
       "id": "seigneurie-de-padoue",
@@ -2587,7 +2587,7 @@
       "existsTo": null,
       "colour": "#5d5da1",
       "wikidata": "Q106395492",
-      "territory": 1740,
+      "cmsId": 1740,
       "showName": false
     },
     {
@@ -2600,7 +2600,7 @@
       "existsTo": null,
       "colour": "#708c61",
       "wikidata": "Q158835",
-      "territory": 285,
+      "cmsId": 285,
       "showName": false
     },
     {
@@ -2613,7 +2613,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 692,
+      "cmsId": 692,
       "showName": false
     },
     {
@@ -2626,7 +2626,7 @@
       "existsTo": null,
       "colour": "#816573",
       "wikidata": null,
-      "territory": 641
+      "cmsId": 641
     },
     {
       "id": "comte-d-artois",
@@ -2638,7 +2638,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q778266",
-      "territory": 480,
+      "cmsId": 480,
       "showName": false
     },
     {
@@ -2652,7 +2652,7 @@
       "existsTo": null,
       "colour": "#957ea1",
       "wikidata": "Q309460",
-      "territory": 126
+      "cmsId": 126
     },
     {
       "id": "burgraviat-de-nuremberg",
@@ -2664,7 +2664,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q568473",
-      "territory": 632,
+      "cmsId": 632,
       "showName": false
     },
     {
@@ -2688,7 +2688,7 @@
       "existsTo": null,
       "colour": "#867ba3",
       "wikidata": "Q561334",
-      "territory": 77,
+      "cmsId": 77,
       "showName": false
     },
     {
@@ -2701,7 +2701,7 @@
       "existsTo": null,
       "colour": "#3175d4",
       "wikidata": "Q921473",
-      "territory": 482,
+      "cmsId": 482,
       "showName": false
     },
     {
@@ -2725,7 +2725,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": "Q1608290",
-      "territory": 469,
+      "cmsId": 469,
       "showName": false
     },
     {
@@ -2738,7 +2738,7 @@
       "existsTo": null,
       "colour": "#638fa2",
       "wikidata": null,
-      "territory": 940
+      "cmsId": 940
     },
     {
       "id": "diocese-de-cammin",
@@ -2750,7 +2750,7 @@
       "existsTo": null,
       "colour": "#7463a2",
       "wikidata": "Q247175",
-      "territory": 619,
+      "cmsId": 619,
       "showName": false
     },
     {
@@ -2763,7 +2763,7 @@
       "existsTo": null,
       "colour": "#7284a0",
       "wikidata": "Q700198",
-      "territory": 580,
+      "cmsId": 580,
       "showName": false
     },
     {
@@ -2776,7 +2776,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": null,
-      "territory": 297
+      "cmsId": 297
     },
     {
       "id": "republique-de-lucques",
@@ -2788,7 +2788,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": "Q1235720",
-      "territory": 673,
+      "cmsId": 673,
       "showName": false
     },
     {
@@ -2801,7 +2801,7 @@
       "existsTo": null,
       "colour": "#a09272",
       "wikidata": "Q21011805",
-      "territory": 554,
+      "cmsId": 554,
       "showName": false
     },
     {
@@ -2814,7 +2814,7 @@
       "existsTo": null,
       "colour": "#657a81",
       "wikidata": null,
-      "territory": 961
+      "cmsId": 961
     },
     {
       "id": "duche-d-opava",
@@ -2826,7 +2826,7 @@
       "existsTo": null,
       "colour": "#a9708f",
       "wikidata": "Q566639",
-      "territory": 1000,
+      "cmsId": 1000,
       "showName": false
     },
     {
@@ -2839,7 +2839,7 @@
       "existsTo": null,
       "colour": "#6d9088",
       "wikidata": "Q4918043",
-      "territory": 203,
+      "cmsId": 203,
       "showName": false
     },
     {
@@ -2852,7 +2852,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q52084137",
-      "territory": 855,
+      "cmsId": 855,
       "showName": false
     },
     {
@@ -2865,7 +2865,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q836937",
-      "territory": 893,
+      "cmsId": 893,
       "showName": false
     },
     {
@@ -2889,7 +2889,7 @@
       "existsTo": null,
       "colour": "#639da2",
       "wikidata": "Q313175",
-      "territory": 995,
+      "cmsId": 995,
       "showName": false
     },
     {
@@ -2902,7 +2902,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q1411349",
-      "territory": 462,
+      "cmsId": 462,
       "showName": false
     },
     {
@@ -2915,7 +2915,7 @@
       "existsTo": null,
       "colour": "#a27d63",
       "wikidata": "Q706152",
-      "territory": 1225,
+      "cmsId": 1225,
       "showName": false
     },
     {
@@ -2928,7 +2928,7 @@
       "existsTo": null,
       "colour": "#1858b1",
       "wikidata": "Q3556998",
-      "territory": 1294,
+      "cmsId": 1294,
       "showName": false
     },
     {
@@ -2941,7 +2941,7 @@
       "existsTo": null,
       "colour": "#6372a2",
       "wikidata": "Q106394714",
-      "territory": 782,
+      "cmsId": 782,
       "showName": false
     },
     {
@@ -2954,7 +2954,7 @@
       "existsTo": null,
       "colour": "#195ab5",
       "wikidata": null,
-      "territory": 505
+      "cmsId": 505
     },
     {
       "id": "comte-de-hoya",
@@ -2966,7 +2966,7 @@
       "existsTo": null,
       "colour": "#a27963",
       "wikidata": "Q468378",
-      "territory": 1308,
+      "cmsId": 1308,
       "showName": false
     },
     {
@@ -2979,7 +2979,7 @@
       "existsTo": null,
       "colour": "#aea594",
       "wikidata": null,
-      "territory": 639
+      "cmsId": 639
     },
     {
       "id": "principaute-de-rjev",
@@ -3002,7 +3002,7 @@
       "existsTo": null,
       "colour": "#a6967c",
       "wikidata": "Q173863",
-      "territory": 616,
+      "cmsId": 616,
       "showName": false
     },
     {
@@ -3015,7 +3015,7 @@
       "existsTo": null,
       "colour": "#b44242",
       "wikidata": "Q1277249",
-      "territory": 370
+      "cmsId": 370
     },
     {
       "id": "comte-de-looz",
@@ -3027,7 +3027,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q707584",
-      "territory": 581,
+      "cmsId": 581,
       "showName": false
     },
     {
@@ -3040,7 +3040,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q1431527",
-      "territory": 257,
+      "cmsId": 257,
       "showName": false
     },
     {
@@ -3053,7 +3053,7 @@
       "existsTo": null,
       "colour": "#a49a7b",
       "wikidata": "Q681348",
-      "territory": 682,
+      "cmsId": 682,
       "showName": false
     },
     {
@@ -3066,7 +3066,7 @@
       "existsTo": null,
       "colour": "#aca695",
       "wikidata": "Q477035",
-      "territory": 570,
+      "cmsId": 570,
       "showName": false
     },
     {
@@ -3079,7 +3079,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q1541839",
-      "territory": 915,
+      "cmsId": 915,
       "showName": false
     },
     {
@@ -3092,7 +3092,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q1947408",
-      "territory": 86,
+      "cmsId": 86,
       "showName": false
     },
     {
@@ -3105,7 +3105,7 @@
       "existsTo": null,
       "colour": "#c3626b",
       "wikidata": "Q570702",
-      "territory": 957,
+      "cmsId": 957,
       "showName": false
     },
     {
@@ -3119,7 +3119,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": "Q148540",
-      "territory": 674
+      "cmsId": 674
     },
     {
       "id": "comte-de-ponthieu",
@@ -3131,7 +3131,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": "Q60930",
-      "territory": 339,
+      "cmsId": 339,
       "showName": false
     },
     {
@@ -3155,7 +3155,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q650489",
-      "territory": 930,
+      "cmsId": 930,
       "showName": false
     },
     {
@@ -3168,7 +3168,7 @@
       "existsTo": null,
       "colour": "#9d9a84",
       "wikidata": "Q879951",
-      "territory": 644,
+      "cmsId": 644,
       "showName": false
     },
     {
@@ -3181,7 +3181,7 @@
       "existsTo": null,
       "colour": "#ac3434",
       "wikidata": null,
-      "territory": 180
+      "cmsId": 180
     },
     {
       "id": "county-of-foix",
@@ -3193,7 +3193,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q1481436",
-      "territory": 31,
+      "cmsId": 31,
       "showName": false
     },
     {
@@ -3206,7 +3206,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 713,
+      "cmsId": 713,
       "showName": false
     },
     {
@@ -3219,7 +3219,7 @@
       "existsTo": null,
       "colour": "#96866c",
       "wikidata": null,
-      "territory": 717,
+      "cmsId": 717,
       "showName": false
     },
     {
@@ -3232,7 +3232,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q3685388",
-      "territory": 678,
+      "cmsId": 678,
       "showName": false
     },
     {
@@ -3245,7 +3245,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": null,
-      "territory": 866,
+      "cmsId": 866,
       "showName": false
     },
     {
@@ -3258,7 +3258,7 @@
       "existsTo": null,
       "colour": "#aaa9aa",
       "wikidata": null,
-      "territory": 716,
+      "cmsId": 716,
       "showName": false
     },
     {
@@ -3271,7 +3271,7 @@
       "existsTo": null,
       "colour": "#9e63a2",
       "wikidata": "Q21034736",
-      "territory": 920,
+      "cmsId": 920,
       "showName": false
     },
     {
@@ -3284,7 +3284,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q877953",
-      "territory": 586,
+      "cmsId": 586,
       "showName": false
     },
     {
@@ -3297,7 +3297,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q632634",
-      "territory": 478,
+      "cmsId": 478,
       "showName": false
     },
     {
@@ -3310,7 +3310,7 @@
       "existsTo": null,
       "colour": "#819381",
       "wikidata": "Q675363",
-      "territory": 245,
+      "cmsId": 245,
       "showName": false
     },
     {
@@ -3323,7 +3323,7 @@
       "existsTo": null,
       "colour": "#3175d4",
       "wikidata": null,
-      "territory": 412
+      "cmsId": 412
     },
     {
       "id": "principaute-episcopale-de-verdun",
@@ -3335,7 +3335,7 @@
       "existsTo": null,
       "colour": "#867ba3",
       "wikidata": "Q17015016",
-      "territory": 173,
+      "cmsId": 173,
       "showName": false
     },
     {
@@ -3348,7 +3348,7 @@
       "existsTo": null,
       "colour": "#65817a",
       "wikidata": "Q10985042",
-      "territory": 672,
+      "cmsId": 672,
       "showName": false
     },
     {
@@ -3372,7 +3372,7 @@
       "existsTo": null,
       "colour": "#b0afb0",
       "wikidata": "Q109376669",
-      "territory": 671,
+      "cmsId": 671,
       "showName": false
     },
     {
@@ -3385,7 +3385,7 @@
       "existsTo": null,
       "colour": "#a0837a",
       "wikidata": "Q771332",
-      "territory": 146,
+      "cmsId": 146,
       "showName": false
     },
     {
@@ -3398,7 +3398,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 691,
+      "cmsId": 691,
       "showName": false
     },
     {
@@ -3411,7 +3411,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q649192",
-      "territory": 892,
+      "cmsId": 892,
       "showName": false
     },
     {
@@ -3424,7 +3424,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": "Q736727",
-      "territory": 683,
+      "cmsId": 683,
       "showName": false
     },
     {
@@ -3448,7 +3448,7 @@
       "existsTo": null,
       "colour": "#a26393",
       "wikidata": null,
-      "territory": 875
+      "cmsId": 875
     },
     {
       "id": "comtat-venaissin-saint-siege",
@@ -3460,7 +3460,7 @@
       "existsTo": null,
       "colour": "#a7a6a7",
       "wikidata": null,
-      "territory": 905
+      "cmsId": 905
     },
     {
       "id": "comte-de-deux-ponts",
@@ -3472,7 +3472,7 @@
       "existsTo": null,
       "colour": "#636da2",
       "wikidata": null,
-      "territory": 894,
+      "cmsId": 894,
       "showName": false
     },
     {
@@ -3485,7 +3485,7 @@
       "existsTo": null,
       "colour": "#a29563",
       "wikidata": "Q688630",
-      "territory": 1339,
+      "cmsId": 1339,
       "showName": false
     },
     {
@@ -3509,7 +3509,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 711,
+      "cmsId": 711,
       "showName": false
     },
     {
@@ -3522,7 +3522,7 @@
       "existsTo": null,
       "colour": "#c4656e",
       "wikidata": "Q564882",
-      "territory": 956,
+      "cmsId": 956,
       "showName": false
     },
     {
@@ -3535,7 +3535,7 @@
       "existsTo": null,
       "colour": "#a68364",
       "wikidata": "Q661110",
-      "territory": 1001,
+      "cmsId": 1001,
       "showName": false
     },
     {
@@ -3559,7 +3559,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": null,
-      "territory": 687,
+      "cmsId": 687,
       "showName": false
     },
     {
@@ -3572,7 +3572,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q1622364",
-      "territory": 551,
+      "cmsId": 551,
       "showName": false
     },
     {
@@ -3607,7 +3607,7 @@
       "existsTo": null,
       "colour": "#9a7878",
       "wikidata": "Q319586",
-      "territory": 561,
+      "cmsId": 561,
       "showName": false
     },
     {
@@ -3620,7 +3620,7 @@
       "existsTo": null,
       "colour": "#a07295",
       "wikidata": "Q315288",
-      "territory": 559,
+      "cmsId": 559,
       "showName": false
     },
     {
@@ -3633,7 +3633,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 1054,
+      "cmsId": 1054,
       "showName": false
     },
     {
@@ -3646,7 +3646,7 @@
       "existsTo": null,
       "colour": "#195ab5",
       "wikidata": "Q3137677",
-      "territory": 282,
+      "cmsId": 282,
       "showName": false
     },
     {
@@ -3659,7 +3659,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q452332",
-      "territory": 569,
+      "cmsId": 569,
       "showName": false
     },
     {
@@ -3672,7 +3672,7 @@
       "existsTo": null,
       "colour": "#a2637c",
       "wikidata": "Q12404",
-      "territory": 1404,
+      "cmsId": 1404,
       "showName": false
     },
     {
@@ -3685,7 +3685,7 @@
       "existsTo": null,
       "colour": "#74a263",
       "wikidata": "Q18589761",
-      "territory": 1341,
+      "cmsId": 1341,
       "showName": false
     },
     {
@@ -3698,7 +3698,7 @@
       "existsTo": null,
       "colour": "#a2639f",
       "wikidata": null,
-      "territory": 298,
+      "cmsId": 298,
       "showName": false
     },
     {
@@ -3711,7 +3711,7 @@
       "existsTo": null,
       "colour": "#ac95ac",
       "wikidata": null,
-      "territory": 144
+      "cmsId": 144
     },
     {
       "id": "duche-de-limbourg",
@@ -3723,7 +3723,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q697787",
-      "territory": 579,
+      "cmsId": 579,
       "showName": false
     },
     {
@@ -3736,7 +3736,7 @@
       "existsTo": null,
       "colour": "#a08a9a",
       "wikidata": null,
-      "territory": 768
+      "cmsId": 768
     },
     {
       "id": "comte-de-ferrette",
@@ -3748,7 +3748,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q478169",
-      "territory": 885,
+      "cmsId": 885,
       "showName": false
     },
     {
@@ -3761,7 +3761,7 @@
       "existsTo": null,
       "colour": "#6399a2",
       "wikidata": "Q1614435",
-      "territory": 985,
+      "cmsId": 985,
       "showName": false
     },
     {
@@ -3774,7 +3774,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q14164803",
-      "territory": 911,
+      "cmsId": 911,
       "showName": false
     },
     {
@@ -3798,7 +3798,7 @@
       "existsTo": null,
       "colour": "#6d9088",
       "wikidata": "Q574644",
-      "territory": 572,
+      "cmsId": 572,
       "showName": false
     },
     {
@@ -3811,7 +3811,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q1364921",
-      "territory": 263,
+      "cmsId": 263,
       "showName": false
     },
     {
@@ -3824,7 +3824,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 710,
+      "cmsId": 710,
       "showName": false
     },
     {
@@ -3837,7 +3837,7 @@
       "existsTo": null,
       "colour": "#9fa263",
       "wikidata": "Q2196143",
-      "territory": 1332,
+      "cmsId": 1332,
       "showName": false
     },
     {
@@ -3850,7 +3850,7 @@
       "existsTo": null,
       "colour": "#a28863",
       "wikidata": "Q3137802",
-      "territory": 1342,
+      "cmsId": 1342,
       "showName": false
     },
     {
@@ -3863,7 +3863,7 @@
       "existsTo": null,
       "colour": "#a6967c",
       "wikidata": null,
-      "territory": 698,
+      "cmsId": 698,
       "showName": false
     },
     {
@@ -3876,7 +3876,7 @@
       "existsTo": null,
       "colour": "#8fa1b3",
       "wikidata": "Q650645",
-      "territory": 574,
+      "cmsId": 574,
       "showName": false
     },
     {
@@ -3889,7 +3889,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q2485101",
-      "territory": 1083,
+      "cmsId": 1083,
       "showName": false
     },
     {
@@ -3902,7 +3902,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q663278",
-      "territory": 932,
+      "cmsId": 932,
       "showName": false
     },
     {
@@ -3915,7 +3915,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q2991474",
-      "territory": 882,
+      "cmsId": 882,
       "showName": false
     },
     {
@@ -3928,7 +3928,7 @@
       "existsTo": null,
       "colour": "#77a263",
       "wikidata": null,
-      "territory": 800,
+      "cmsId": 800,
       "showName": false
     },
     {
@@ -3941,7 +3941,7 @@
       "existsTo": null,
       "colour": "#97876f",
       "wikidata": "Q318987",
-      "territory": 622,
+      "cmsId": 622,
       "showName": false
     },
     {
@@ -3954,7 +3954,7 @@
       "existsTo": null,
       "colour": "#7ba263",
       "wikidata": "Q130752852",
-      "territory": 906,
+      "cmsId": 906,
       "showName": false
     },
     {
@@ -3967,7 +3967,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": null,
-      "territory": 486,
+      "cmsId": 486,
       "showName": false
     },
     {
@@ -3980,7 +3980,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 900,
+      "cmsId": 900,
       "showName": false
     },
     {
@@ -3995,7 +3995,7 @@
       "existsTo": null,
       "colour": "#90bfbf",
       "wikidata": "Q13496558",
-      "territory": 109
+      "cmsId": 109
     },
     {
       "id": "principaute-episcopale-d-halberstadt",
@@ -4007,7 +4007,7 @@
       "existsTo": null,
       "colour": "#7084a3",
       "wikidata": "Q15880986",
-      "territory": 614,
+      "cmsId": 614,
       "showName": false
     },
     {
@@ -4020,7 +4020,7 @@
       "existsTo": null,
       "colour": "#acabac",
       "wikidata": null,
-      "territory": 1730
+      "cmsId": 1730
     },
     {
       "id": "comte-de-namur",
@@ -4032,7 +4032,7 @@
       "existsTo": null,
       "colour": "#8a7796",
       "wikidata": "Q599613",
-      "territory": 573,
+      "cmsId": 573,
       "showName": false
     },
     {
@@ -4045,7 +4045,7 @@
       "existsTo": null,
       "colour": "#6374a2",
       "wikidata": "Q1541789",
-      "territory": 1355,
+      "cmsId": 1355,
       "showName": false
     },
     {
@@ -4058,7 +4058,7 @@
       "existsTo": null,
       "colour": "#1c67cf",
       "wikidata": null,
-      "territory": 869,
+      "cmsId": 869,
       "showName": false
     },
     {
@@ -4071,7 +4071,7 @@
       "existsTo": null,
       "colour": "#9ea263",
       "wikidata": null,
-      "territory": 899,
+      "cmsId": 899,
       "showName": false
     },
     {
@@ -4084,7 +4084,7 @@
       "existsTo": null,
       "colour": "#8d86a8",
       "wikidata": "Q884763",
-      "territory": 94,
+      "cmsId": 94,
       "showName": false
     },
     {
@@ -4097,7 +4097,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q11954526",
-      "territory": 461,
+      "cmsId": 461,
       "showName": false
     },
     {
@@ -4110,7 +4110,7 @@
       "existsTo": null,
       "colour": "#a2639e",
       "wikidata": "Q1614394",
-      "territory": 1353,
+      "cmsId": 1353,
       "showName": false
     },
     {
@@ -4134,7 +4134,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 721,
+      "cmsId": 721,
       "showName": false
     },
     {
@@ -4158,7 +4158,7 @@
       "existsTo": null,
       "colour": "#8f7ba3",
       "wikidata": "Q573290",
-      "territory": 571,
+      "cmsId": 571,
       "showName": false
     },
     {
@@ -4171,7 +4171,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q553182",
-      "territory": 1217,
+      "cmsId": 1217,
       "showName": false
     },
     {
@@ -4184,7 +4184,7 @@
       "existsTo": null,
       "colour": "#638da2",
       "wikidata": null,
-      "territory": 1708,
+      "cmsId": 1708,
       "showName": false
     },
     {
@@ -4197,7 +4197,7 @@
       "existsTo": null,
       "colour": "#63a29e",
       "wikidata": "Q315840",
-      "territory": 1322,
+      "cmsId": 1322,
       "showName": false
     },
     {
@@ -4221,7 +4221,7 @@
       "existsTo": null,
       "colour": "#93a263",
       "wikidata": "Q707771",
-      "territory": 1211,
+      "cmsId": 1211,
       "showName": false
     },
     {
@@ -4245,7 +4245,7 @@
       "existsTo": null,
       "colour": "#a48b6f",
       "wikidata": null,
-      "territory": 712
+      "cmsId": 712
     },
     {
       "id": "comte-d-ahr",
@@ -4268,7 +4268,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q2991416",
-      "territory": 850,
+      "cmsId": 850,
       "showName": false
     },
     {
@@ -4292,7 +4292,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q458264",
-      "territory": 83,
+      "cmsId": 83,
       "showName": false
     },
     {
@@ -4305,7 +4305,7 @@
       "existsTo": null,
       "colour": "#a5b0b2",
       "wikidata": null,
-      "territory": 93
+      "cmsId": 93
     },
     {
       "id": "county-of-guines",
@@ -4317,7 +4317,7 @@
       "existsTo": null,
       "colour": "#195ab5",
       "wikidata": "Q1426372",
-      "territory": 489
+      "cmsId": 489
     },
     {
       "id": "comte-d-astarac",
@@ -4362,7 +4362,7 @@
       "existsTo": null,
       "colour": "#7084a3",
       "wikidata": null,
-      "territory": 648,
+      "cmsId": 648,
       "showName": false
     },
     {
@@ -4375,7 +4375,7 @@
       "existsTo": null,
       "colour": "#a09272",
       "wikidata": "Q2353902",
-      "territory": 922,
+      "cmsId": 922,
       "showName": false
     },
     {
@@ -4388,7 +4388,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q9294375",
-      "territory": 645,
+      "cmsId": 645,
       "showName": false
     },
     {
@@ -4401,7 +4401,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q314666",
-      "territory": 142,
+      "cmsId": 142,
       "showName": false
     },
     {
@@ -4414,7 +4414,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q16831619",
-      "territory": 615,
+      "cmsId": 615,
       "showName": false
     },
     {
@@ -4427,7 +4427,7 @@
       "existsTo": null,
       "colour": "#6763a2",
       "wikidata": null,
-      "territory": 895,
+      "cmsId": 895,
       "showName": false
     },
     {
@@ -4440,7 +4440,7 @@
       "existsTo": null,
       "colour": "#ac95a6",
       "wikidata": null,
-      "territory": 1400
+      "cmsId": 1400
     },
     {
       "id": "commune-de-citta-di-castello",
@@ -4452,7 +4452,7 @@
       "existsTo": null,
       "colour": "#b0afb0",
       "wikidata": null,
-      "territory": 797,
+      "cmsId": 797,
       "showName": false
     },
     {
@@ -4465,7 +4465,7 @@
       "existsTo": null,
       "colour": "#6375a2",
       "wikidata": null,
-      "territory": 1737,
+      "cmsId": 1737,
       "showName": false
     },
     {
@@ -4489,7 +4489,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q1615484",
-      "territory": 470,
+      "cmsId": 470,
       "showName": false
     },
     {
@@ -4502,7 +4502,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q517940",
-      "territory": 887,
+      "cmsId": 887,
       "showName": false
     },
     {
@@ -4515,7 +4515,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q1978341",
-      "territory": 848,
+      "cmsId": 848,
       "showName": false
     },
     {
@@ -4528,7 +4528,7 @@
       "existsTo": null,
       "colour": "#a695ac",
       "wikidata": null,
-      "territory": 1323
+      "cmsId": 1323
     },
     {
       "id": "seigneurie-de-chateauroux",
@@ -4540,7 +4540,7 @@
       "existsTo": null,
       "colour": "#1858b1",
       "wikidata": null,
-      "territory": 496,
+      "cmsId": 496,
       "showName": false
     },
     {
@@ -4553,7 +4553,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 1235
+      "cmsId": 1235
     },
     {
       "id": "eveche-de-mersebourg",
@@ -4565,7 +4565,7 @@
       "existsTo": null,
       "colour": "#8770a9",
       "wikidata": null,
-      "territory": 606
+      "cmsId": 606
     },
     {
       "id": "seigneurie-de-bouillon",
@@ -4588,7 +4588,7 @@
       "existsTo": null,
       "colour": "#9b63a2",
       "wikidata": "Q1597796",
-      "territory": 876,
+      "cmsId": 876,
       "showName": false
     },
     {
@@ -4612,7 +4612,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q320360",
-      "territory": 623,
+      "cmsId": 623,
       "showName": false
     },
     {
@@ -4625,7 +4625,7 @@
       "existsTo": null,
       "colour": "#636da2",
       "wikidata": "Q1900722",
-      "territory": 987,
+      "cmsId": 987,
       "showName": false
     },
     {
@@ -4638,7 +4638,7 @@
       "existsTo": null,
       "colour": "#aeadae",
       "wikidata": "Q106396892",
-      "territory": 1729,
+      "cmsId": 1729,
       "showName": false
     },
     {
@@ -4651,7 +4651,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": "Q16034048",
-      "territory": 550,
+      "cmsId": 550,
       "showName": false
     },
     {
@@ -4675,7 +4675,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": "Q445892",
-      "territory": 567,
+      "cmsId": 567,
       "showName": false
     },
     {
@@ -4688,7 +4688,7 @@
       "existsTo": null,
       "colour": "#5e6888",
       "wikidata": null,
-      "territory": 686
+      "cmsId": 686
     },
     {
       "id": "comte-de-clermont-en-beauvaisis",
@@ -4700,7 +4700,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": null,
-      "territory": 247,
+      "cmsId": 247,
       "showName": false
     },
     {
@@ -4724,7 +4724,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": null,
-      "territory": 498,
+      "cmsId": 498,
       "showName": false
     },
     {
@@ -4737,7 +4737,7 @@
       "existsTo": null,
       "colour": "#bbbabb",
       "wikidata": null,
-      "territory": 796,
+      "cmsId": 796,
       "showName": false
     },
     {
@@ -4750,7 +4750,7 @@
       "existsTo": null,
       "colour": "#a970a5",
       "wikidata": null,
-      "territory": 117
+      "cmsId": 117
     },
     {
       "id": "abbaye-de-disentis",
@@ -4773,7 +4773,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q155699",
-      "territory": 548,
+      "cmsId": 548,
       "showName": false
     },
     {
@@ -4786,7 +4786,7 @@
       "existsTo": null,
       "colour": "#73a263",
       "wikidata": "Q457468",
-      "territory": 1410,
+      "cmsId": 1410,
       "showName": false
     },
     {
@@ -4810,7 +4810,7 @@
       "existsTo": null,
       "colour": "#a26392",
       "wikidata": "Q165763",
-      "territory": 1209,
+      "cmsId": 1209,
       "showName": false
     },
     {
@@ -4823,7 +4823,7 @@
       "existsTo": null,
       "colour": "#aaa9aa",
       "wikidata": null,
-      "territory": 1728,
+      "cmsId": 1728,
       "showName": false
     },
     {
@@ -4836,7 +4836,7 @@
       "existsTo": null,
       "colour": "#a5b0b2",
       "wikidata": null,
-      "territory": 617
+      "cmsId": 617
     },
     {
       "id": "canton-de-schwyz",
@@ -4848,7 +4848,7 @@
       "existsTo": null,
       "colour": "#68a263",
       "wikidata": "Q12433",
-      "territory": 1403,
+      "cmsId": 1403,
       "showName": false
     },
     {
@@ -4872,7 +4872,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q896562",
-      "territory": 935,
+      "cmsId": 935,
       "showName": false
     },
     {
@@ -4896,7 +4896,7 @@
       "existsTo": null,
       "colour": "#a5b0b2",
       "wikidata": null,
-      "territory": 605
+      "cmsId": 605
     },
     {
       "id": "eveche-de-bobbio",
@@ -4919,7 +4919,7 @@
       "existsTo": null,
       "colour": "#296dcc",
       "wikidata": null,
-      "territory": 1287,
+      "cmsId": 1287,
       "showName": false
     },
     {
@@ -4943,7 +4943,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": null,
-      "territory": 865,
+      "cmsId": 865,
       "showName": false
     },
     {
@@ -4956,7 +4956,7 @@
       "existsTo": null,
       "colour": "#1a5ebc",
       "wikidata": null,
-      "territory": 1283
+      "cmsId": 1283
     },
     {
       "id": "comte-de-salm-vosges",
@@ -4990,7 +4990,7 @@
       "existsTo": null,
       "colour": "#7096a9",
       "wikidata": null,
-      "territory": 1324
+      "cmsId": 1324
     },
     {
       "id": "landgraviat-de-leuchtenberg",
@@ -5002,7 +5002,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q15825160",
-      "territory": 613,
+      "cmsId": 613,
       "showName": false
     },
     {
@@ -5015,7 +5015,7 @@
       "existsTo": null,
       "colour": "#5e5e88",
       "wikidata": null,
-      "territory": 1389
+      "cmsId": 1389
     },
     {
       "id": "ville-de-berne",
@@ -5027,7 +5027,7 @@
       "existsTo": null,
       "colour": "#5e885e",
       "wikidata": null,
-      "territory": 938
+      "cmsId": 938
     },
     {
       "id": "seigneurie-de-barby",
@@ -5039,7 +5039,7 @@
       "existsTo": null,
       "colour": "#7463a2",
       "wikidata": "Q877296",
-      "territory": 1006,
+      "cmsId": 1006,
       "showName": false
     },
     {
@@ -5052,7 +5052,7 @@
       "existsTo": null,
       "colour": "#4084e3",
       "wikidata": "Q513498",
-      "territory": 476,
+      "cmsId": 476,
       "showName": false
     },
     {
@@ -5065,7 +5065,7 @@
       "existsTo": null,
       "colour": "#b38fb3",
       "wikidata": null,
-      "territory": 629
+      "cmsId": 629
     },
     {
       "id": "canton-d-unterwald",
@@ -5077,7 +5077,7 @@
       "existsTo": null,
       "colour": "#9aaa9e",
       "wikidata": null,
-      "territory": 1405
+      "cmsId": 1405
     },
     {
       "id": "eveche-de-havelberg",
@@ -5089,7 +5089,7 @@
       "existsTo": null,
       "colour": "#3d614e",
       "wikidata": null,
-      "territory": 630
+      "cmsId": 630
     },
     {
       "id": "principaute-de-stavelot-malmedy",
@@ -5101,7 +5101,7 @@
       "existsTo": null,
       "colour": "#a09272",
       "wikidata": "Q697781",
-      "territory": 1082,
+      "cmsId": 1082,
       "showName": false
     },
     {
@@ -5147,7 +5147,7 @@
       "existsTo": null,
       "colour": "#89a263",
       "wikidata": "Q320530",
-      "territory": 1263,
+      "cmsId": 1263,
       "showName": false
     },
     {
@@ -5160,7 +5160,7 @@
       "existsTo": null,
       "colour": "#63a28e",
       "wikidata": "Q1154377",
-      "territory": 873,
+      "cmsId": 873,
       "showName": false
     },
     {
@@ -5184,7 +5184,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 694
+      "cmsId": 694
     },
     {
       "id": "comte-de-wied",
@@ -5207,7 +5207,7 @@
       "existsTo": null,
       "colour": "#aea373",
       "wikidata": "Q55522390",
-      "territory": 268,
+      "cmsId": 268,
       "showName": false
     },
     {
@@ -5220,7 +5220,7 @@
       "existsTo": null,
       "colour": "#63a28f",
       "wikidata": "Q2082254",
-      "territory": 879,
+      "cmsId": 879,
       "showName": false
     },
     {
@@ -5233,7 +5233,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q896856",
-      "territory": 588,
+      "cmsId": 588,
       "showName": false
     },
     {
@@ -5246,7 +5246,7 @@
       "existsTo": null,
       "colour": "#1856ad",
       "wikidata": "Q125745163",
-      "territory": 161,
+      "cmsId": 161,
       "showName": false
     },
     {
@@ -5259,7 +5259,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": null,
-      "territory": 492,
+      "cmsId": 492,
       "showName": false
     },
     {
@@ -5272,7 +5272,7 @@
       "existsTo": null,
       "colour": "#7170a9",
       "wikidata": null,
-      "territory": 991
+      "cmsId": 991
     },
     {
       "id": "abbaye-de-murbach",
@@ -5295,7 +5295,7 @@
       "existsTo": null,
       "colour": "#70a97a",
       "wikidata": null,
-      "territory": 624
+      "cmsId": 624
     },
     {
       "id": "seigneurie-d-eppstein",
@@ -5307,7 +5307,7 @@
       "existsTo": null,
       "colour": "#a2639d",
       "wikidata": "Q1347661",
-      "territory": 1363,
+      "cmsId": 1363,
       "showName": false
     },
     {
@@ -5320,7 +5320,7 @@
       "existsTo": null,
       "colour": "#8a63a2",
       "wikidata": "Q876826",
-      "territory": 1388,
+      "cmsId": 1388,
       "showName": false
     },
     {
@@ -5344,7 +5344,7 @@
       "existsTo": null,
       "colour": "#906d79",
       "wikidata": null,
-      "territory": 896,
+      "cmsId": 896,
       "showName": false
     },
     {
@@ -5357,7 +5357,7 @@
       "existsTo": null,
       "colour": "#a26863",
       "wikidata": null,
-      "territory": 1688,
+      "cmsId": 1688,
       "showName": false
     },
     {
@@ -5403,7 +5403,7 @@
       "existsTo": null,
       "colour": "#7f8f75",
       "wikidata": "Q2281221",
-      "territory": 556,
+      "cmsId": 556,
       "showName": false
     },
     {
@@ -5416,7 +5416,7 @@
       "existsTo": null,
       "colour": "#94a970",
       "wikidata": null,
-      "territory": 637
+      "cmsId": 637
     },
     {
       "id": "commune-d-alba",
@@ -5428,7 +5428,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": null,
-      "territory": 685
+      "cmsId": 685
     },
     {
       "id": "eveche-de-worms",
@@ -5440,7 +5440,7 @@
       "existsTo": null,
       "colour": "#816581",
       "wikidata": null,
-      "territory": 604
+      "cmsId": 604
     },
     {
       "id": "comte-de-vaudemont",
@@ -5452,7 +5452,7 @@
       "existsTo": null,
       "colour": "#b3b38f",
       "wikidata": null,
-      "territory": 560
+      "cmsId": 560
     },
     {
       "id": "seigneurie-de-gourdon",
@@ -5475,7 +5475,7 @@
       "existsTo": null,
       "colour": "#6d9088",
       "wikidata": "Q1541623",
-      "territory": 610,
+      "cmsId": 610,
       "showName": false
     },
     {
@@ -5488,7 +5488,7 @@
       "existsTo": null,
       "colour": "#a4a970",
       "wikidata": null,
-      "territory": 542
+      "cmsId": 542
     },
     {
       "id": "abbaye-de-quedlinbourg",
@@ -5500,7 +5500,7 @@
       "existsTo": null,
       "colour": "#867ba3",
       "wikidata": "Q829708",
-      "territory": 642,
+      "cmsId": 642,
       "showName": false
     },
     {
@@ -5546,7 +5546,7 @@
       "existsTo": null,
       "colour": "#aea373",
       "wikidata": "Q876141",
-      "territory": 643,
+      "cmsId": 643,
       "showName": false
     },
     {
@@ -5570,7 +5570,7 @@
       "existsTo": null,
       "colour": "#1c67cf",
       "wikidata": "Q679107",
-      "territory": 479,
+      "cmsId": 479,
       "showName": false
     },
     {
@@ -5583,7 +5583,7 @@
       "existsTo": null,
       "colour": "#b7b6b7",
       "wikidata": null,
-      "territory": 787
+      "cmsId": 787
     },
     {
       "id": "vicomte-de-narbonne",
@@ -5595,7 +5595,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q58701851",
-      "territory": 8,
+      "cmsId": 8,
       "showName": false
     },
     {
@@ -5608,7 +5608,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q2159313",
-      "territory": 880,
+      "cmsId": 880,
       "showName": false
     },
     {
@@ -5621,7 +5621,7 @@
       "existsTo": null,
       "colour": "#4c8de6",
       "wikidata": "Q2078690",
-      "territory": 490,
+      "cmsId": 490,
       "showName": false
     },
     {
@@ -5634,7 +5634,7 @@
       "existsTo": null,
       "colour": "#1858b1",
       "wikidata": "Q1565727",
-      "territory": 467,
+      "cmsId": 467,
       "showName": false
     },
     {
@@ -5647,7 +5647,7 @@
       "existsTo": null,
       "colour": "#1c65cb",
       "wikidata": null,
-      "territory": 287
+      "cmsId": 287
     },
     {
       "id": "comte-de-montbeliard",
@@ -5659,7 +5659,7 @@
       "existsTo": null,
       "colour": "#a5b0b2",
       "wikidata": null,
-      "territory": 891
+      "cmsId": 891
     },
     {
       "id": "eveche-de-toul",
@@ -5671,7 +5671,7 @@
       "existsTo": null,
       "colour": "#70a97f",
       "wikidata": null,
-      "territory": 883
+      "cmsId": 883
     },
     {
       "id": "commune-de-cesene",
@@ -5683,7 +5683,7 @@
       "existsTo": null,
       "colour": "#bdbcbd",
       "wikidata": null,
-      "territory": 693
+      "cmsId": 693
     },
     {
       "id": "vicomte-de-marsan",
@@ -5695,7 +5695,7 @@
       "existsTo": null,
       "colour": "#1858b1",
       "wikidata": null,
-      "territory": 341
+      "cmsId": 341
     },
     {
       "id": "comte-de-tonnerre",
@@ -5707,7 +5707,7 @@
       "existsTo": null,
       "colour": "#397ddc",
       "wikidata": "Q2991449",
-      "territory": 853,
+      "cmsId": 853,
       "showName": false
     },
     {
@@ -5720,7 +5720,7 @@
       "existsTo": null,
       "colour": "#1a5ebc",
       "wikidata": "Q1503220",
-      "territory": 84,
+      "cmsId": 84,
       "showName": false
     },
     {
@@ -5733,7 +5733,7 @@
       "existsTo": null,
       "colour": "#9b8e7d",
       "wikidata": "Q110133597",
-      "territory": 599,
+      "cmsId": 599,
       "showName": false
     },
     {
@@ -5746,7 +5746,7 @@
       "existsTo": null,
       "colour": "#a97b70",
       "wikidata": "Q1541731",
-      "territory": 1221,
+      "cmsId": 1221,
       "showName": false
     }
   ]

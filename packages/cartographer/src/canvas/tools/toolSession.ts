@@ -53,7 +53,7 @@ export interface ToolSession {
   edge: [number, number] | null
   /**
    * A press of the white arrow off any handle and any stretch, not yet decided (the dev, 2026-10-12):
-   * released where it began, it is a click — choose the polity under it, or deselect; dragged, it is a
+   * released where it began, it is a click — choose the territory under it, or deselect; dragged, it is a
    * marquee. Deciding on release is what lets a marquee start on the sea without deselecting first.
    */
   pending: { at: [number, number]; shift: boolean } | null
@@ -99,12 +99,12 @@ export interface ToolSession {
    * it"*) — whose, where, and what it held — so the outline in hand is put back in its place, open or closed;
    * `null` for a new outline.
    */
-  resumed: (ResumedOutline & { polity: string }) | null
+  resumed: (ResumedOutline & { territory: string }) | null
 }
 
 /**
- * A weld on offer under a dragged anchor: onto another polity's anchor, or onto a point of another
- * polity's stretch — where, in degrees, so the drag shows the anchor where it will land.
+ * A weld on offer under a dragged anchor: onto another territory's anchor, or onto a point of another
+ * territory's stretch — where, in degrees, so the drag shows the anchor where it will land.
  */
 export type WeldOffer =
   | { kind: 'anchor'; into: number; at: [number, number] }
@@ -290,11 +290,11 @@ export function dropDrag(session: ToolSession): boolean {
  */
 export function targetHandles(document: YearDocument, target: string | null): number[] {
   if (target === null) return []
-  return ascending(anchorsHeldBy(document, (polity) => polity === target))
+  return ascending(anchorsHeldBy(document, (territory) => territory === target))
 }
 
 /**
- * Every anchor any outline holds — where a retrace may start and end for a polity that has no territory yet
+ * Every anchor any outline holds — where a retrace may start and end for a territory that has no ground yet
  * (`retrace.ts`, the dev, 2026-11-13: Upper Lotharingia taken out of the Empire along its borders).
  * @param document - the document to read
  * @returns the anchor indices, ascending
@@ -304,16 +304,16 @@ export function everyHandle(document: YearDocument): number[] {
 }
 
 /**
- * Every anchor held by the polities a test accepts — **the one walk over the claims**, which
+ * Every anchor held by the territories a test accepts — **the one walk over the claims**, which
  * {@link targetHandles}, {@link extentHandles} and {@link neighbourAnchors} share (review ARCH-101, 2026-10-15).
  * @param document - the document to read
- * @param holds - whether a polity's rings count
+ * @param holds - whether a territory's rings count
  * @returns the anchor indices, each once
  */
-function anchorsHeldBy(document: YearDocument, holds: (polity: string) => boolean): Set<number> {
+function anchorsHeldBy(document: YearDocument, holds: (territory: string) => boolean): Set<number> {
   const held = new Set<number>()
   for (const claim of document.claims)
-    if (holds(claim.polity))
+    if (holds(claim.territory))
       for (const ring of claim.rings) for (const index of ring) held.add(index)
   return held
 }
@@ -329,12 +329,12 @@ function ascending(indices: ReadonlySet<number>): number[] {
 
 /**
  * The anchors the white arrow may pick up: the target's own and those of its **extent** outline — a vassal's
- * limit against a foreign polity is the suzerain's limit too, so it is edited from the suzerain (the dev,
+ * limit against a foreign territory is the suzerain's limit too, so it is edited from the suzerain (the dev,
  * 2026-10-15).
  *
  * **The limits between the suzerain and its vassals are not offered** (the dev, same evening): an anchor the
  * target shares with one of its vassals is the vassal's to edit, so taking it from the suzerain while clearing
- * its own domain from under the vassals would drag the vassal along. A tripoint against a foreign polity is on
+ * its own domain from under the vassals would drag the vassal along. A tripoint against a foreign territory is on
  * the outline and stays; the target's own ring still lying under a vassal, sharing nothing, stays too — it is
  * what the author removes.
  * @param document - the document to read
@@ -349,7 +349,7 @@ export function extentHandles(
 ): number[] {
   if (target === null) return []
   const vassals = new Set(extentMembers(document, target).slice(1))
-  const vassalHeld = anchorsHeldBy(document, (polity) => vassals.has(polity))
+  const vassalHeld = anchorsHeldBy(document, (territory) => vassals.has(territory))
   const held = new Set(targetHandles(document, target).filter((index) => !vassalHeld.has(index)))
   for (const run of outline) for (const index of run) held.add(index)
   return ascending(held)
@@ -368,8 +368,8 @@ export function extentHandles(
  * @returns anchor indices, ascending, each once
  */
 export function neighbourAnchors(document: YearDocument, target: string): number[] {
-  const own = anchorsHeldBy(document, (polity) => polity === target)
-  const theirs = anchorsHeldBy(document, (polity) => polity !== target)
+  const own = anchorsHeldBy(document, (territory) => territory === target)
+  const theirs = anchorsHeldBy(document, (territory) => territory !== target)
   return ascending(new Set([...theirs].filter((index) => !own.has(index))))
 }
 
@@ -504,9 +504,9 @@ export interface ActionInputs {
 }
 
 /**
- * What the Pen is doing, for the polity it draws in.
+ * What the Pen is doing, for the territory it draws in.
  * @param inputs - whether closing, joining an anchor, inserting, snapping or following a layer
- * @param targetName - the polity's name, verbatim
+ * @param targetName - the territory's name, verbatim
  * @returns the sentence
  */
 function penSentence(inputs: ActionInputs, targetName: string): string {
@@ -519,7 +519,7 @@ function penSentence(inputs: ActionInputs, targetName: string): string {
   if (inputs.snapping !== null) return t('following', { ...name, ...inputs.snapping })
   // CARTO-257 — a free point near the frame lands on its edge, or in its corner.
   if (inputs.edge !== null) return t('drawing', { ...name, edge: inputs.edge })
-  // s02's "place points freely", before the click (QUAL-110). The polity is kept: the bar always names
+  // s02's "place points freely", before the click (QUAL-110). The territory is kept: the bar always names
   // whom the action is for.
   if (inputs.following === null) return t('drawing', { ...name, edge: 'none' })
   return t('drawingNoWater', { ...name, layer: inputs.following })
@@ -529,7 +529,7 @@ function penSentence(inputs: ActionInputs, targetName: string): string {
  * What ⟨retrace⟩ is doing: its own sentence when it has one (starting, or over an end anchor), otherwise
  * what the click would lay — the water followed, or the end still to click.
  * @param inputs - ⟨retrace⟩'s sentence, and what the Pen's machinery offers under the pointer
- * @param targetName - the polity's name, verbatim
+ * @param targetName - the territory's name, verbatim
  * @returns the sentence
  */
 function retraceSentence(inputs: ActionInputs, targetName: string): string {
@@ -544,9 +544,9 @@ function retraceSentence(inputs: ActionInputs, targetName: string): string {
 }
 
 /**
- * The status bar's description of the action — a verb, and the polity it acts on.
+ * The status bar's description of the action — a verb, and the territory it acts on.
  *
- * **The dev's pattern, 2026-10-08**: present participle, the polity's name verbatim, never its id — so a
+ * **The dev's pattern, 2026-10-08**: present participle, the territory's name verbatim, never its id — so a
  * new gesture needs no new decision. The bar is what guards the mistake the whole drawing target exists
  * for (four hundred anchors in the wrong country), because unlike the transient notice it never leaves.
  * @param inputs - the tool, the target, and the session

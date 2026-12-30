@@ -58,7 +58,7 @@ function world(open: 'none' | 'saved' | 'modified'): MapGesturesDeps & { calls: 
           : Promise.resolve(createYearDocument(1100)),
       save: (_document, map) => {
         calls.push(`write ${map}`)
-        return Promise.resolve({ map, polities: 0, vertices: 0 })
+        return Promise.resolve({ map, territories: 0, vertices: 0 })
       },
     },
     emptyYear: createYearDocument,

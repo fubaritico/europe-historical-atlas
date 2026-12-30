@@ -1,9 +1,9 @@
 /**
- * A polity's **extent**: its own domain plus the extent of each of its vassals, recursively (the dev,
+ * A territory's **extent**: its own domain plus the extent of each of its vassals, recursively (the dev,
  * 2026-10-15). A suzerain need not hold a ring of its own — the Empire can be nothing but its duchies — and
  * it still has territory.
  *
- * Computed from the registry, never drawn: what is drawn is each polity's own domain. Overlap between them is
+ * Computed from the registry, never drawn: what is drawn is each territory's own domain. Overlap between them is
  * allowed while the author corrects by hand, so nothing here assumes the members are disjoint.
  */
 
@@ -16,29 +16,29 @@ import type { BorderEdge } from '../data/borderGraph'
 import type { YearDocument } from '../data/yearDocument'
 
 /**
- * The polities whose drawn domain makes up a polity's extent: itself, then its vassals at any depth.
+ * The territories whose drawn domain makes up a territory's extent: itself, then its vassals at any depth.
  * @param doc - the document
  * @param id - whose extent
- * @returns the ids, the polity first
+ * @returns the ids, the territory first
  */
 export function extentMembers(doc: YearDocument, id: string): string[] {
-  return [id, ...vassalsOf(doc.polities, id)]
+  return [id, ...vassalsOf(doc.territories, id)]
 }
 
 /**
- * Every polity whose extent holds ground — a ring of its own, or one of a vassal at any depth. **The document read
- * once**: from each polity with a ring up its suzerains, rather than down the vassals of every one.
+ * Every territory whose extent holds ground — a ring of its own, or one of a vassal at any depth. **The document read
+ * once**: from each territory with a ring up its suzerains, rather than down the vassals of every one.
  * @param doc - the document
  * @returns their ids
  */
-export function politiesWithExtent(doc: YearDocument): ReadonlySet<string> {
-  const suzerainOf = new Map(doc.polities.map((polity) => [polity.id, polity.suzerain]))
+export function territoriesWithExtent(doc: YearDocument): ReadonlySet<string> {
+  const suzerainOf = new Map(doc.territories.map((territory) => [territory.id, territory.suzerain]))
   const held = new Set<string>()
   for (const claim of doc.claims) {
     if (claim.rings.length === 0) continue
     // Stops at one already marked: its suzerains are too, and a loop of homage ends there.
     for (
-      let at: string | null = claim.polity;
+      let at: string | null = claim.territory;
       at !== null && !held.has(at);
       at = suzerainOf.get(at) ?? null
     )
@@ -55,7 +55,7 @@ export function politiesWithExtent(doc: YearDocument): ReadonlySet<string> {
 const SIDE_STEP = 1e-3
 
 /**
- * The outline of a polity's extent: every segment of a member's ring with the extent on **one side only**.
+ * The outline of a territory's extent: every segment of a member's ring with the extent on **one side only**.
  *
  * A limit between two members — France against Aquitaine, Aquitaine against Normandy — has the extent on
  * both sides and drops out; so does a stretch of France's own ring still lying under Aquitaine while the
@@ -70,7 +70,7 @@ export function extentOutline(doc: YearDocument, id: string): number[][] {
   // Each member's rings indexed once for the whole outline (CARTO-240): a test then walks only the edges
   // of its latitude band — Norway's 16 235 vertices made every test walk them all, seconds per gesture.
   const memberIndexes = doc.claims
-    .filter((claim) => members.has(claim.polity))
+    .filter((claim) => members.has(claim.territory))
     .map((claim) =>
       indexRings(
         claim.rings.map((ring) =>
@@ -85,7 +85,7 @@ export function extentOutline(doc: YearDocument, id: string): number[][] {
 
   const kept = new Map<string, BorderEdge>()
   for (const claim of doc.claims) {
-    if (!members.has(claim.polity)) continue
+    if (!members.has(claim.territory)) continue
     for (const ring of claim.rings) {
       if (ring.length < MIN_RING_ANCHORS) continue
       ring.forEach((from, at) => {

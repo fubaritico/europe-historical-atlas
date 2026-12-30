@@ -1,6 +1,6 @@
 /**
  * The hatches' stripe images (ATLAS-399): one per count of colours, two to four, each a single row repeated along the
- * map's diagonal. Stripe `k` of an image lights its channel `k` — red the first polity's, green the second's, blue
+ * map's diagonal. Stripe `k` of an image lights its channel `k` — red the first territory's, green the second's, blue
  * the third's, alpha the fourth's — so the shader reads, at any point, how much of each colour to lay.
  *
  * **Mipmapped**: from afar the GPU reads a reduced copy, where neighbouring stripes average into a mix of the colours

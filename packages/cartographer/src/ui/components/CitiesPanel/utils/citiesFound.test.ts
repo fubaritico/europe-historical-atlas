@@ -5,7 +5,7 @@ import { holderChoices } from './holderChoices'
 
 import type { CityVerdict } from '../../../../canvas/cityVerdict'
 import type { CityHolder, CityMark } from '../../../../state/citiesSlice'
-import type { PolityRow } from '../../../utils/polityRows'
+import type { TerritoryRow } from '../../../utils/territoryRows'
 
 const EMPIRE: CityHolder = { name: 'Sacrum Imperium', wikidata: 'Q12548' }
 const VENICE: CityHolder = { name: 'Repubblica di Venezia', wikidata: 'Q4948' }
@@ -155,17 +155,17 @@ describe('citiesFound — by state', () => {
 
   // CARTO-591: the comté de Juliers, drawn with no Wikidata id and tied to its CMS territory.
   describe('by the CMS territory’s number', () => {
-    const JULIERS_ROW: PolityRow = {
+    const JULIERS_ROW: TerritoryRow = {
       id: 'juliers',
       name: 'Comté de Juliers',
       rank: '',
       dates: '',
       colour: null,
-      hasTerritory: true,
+      hasGround: true,
       depth: 0,
       suzerainName: null,
       wikidata: null,
-      territory: 412,
+      cmsId: 412,
     }
 
     it('lists the cities whose holder has the number of the box ticked, Wikidata or not, and no other', () => {

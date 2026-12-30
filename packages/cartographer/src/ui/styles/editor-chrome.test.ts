@@ -7,34 +7,34 @@ const rule = (selector: string): string => sheetRule(chrome, 'editor-chrome.css'
 
 // jsdom has no cascade of layers, so the computed height cannot be read here: the sheet is read as text,
 // and the real height was measured in the browser (2026-10-14: 240px before, the dock's height after).
-describe('editor-chrome.css — the {Polities} list', () => {
+describe('editor-chrome.css — the {Territories} list', () => {
   describe('happy path', () => {
     it('lifts the design system cap of 240px on a listbox', () => {
-      expect(rule('.ui-listbox.polities__list')).toContain('--ui-listbox-max-block-size: none;')
+      expect(rule('.ui-listbox.territories__list')).toContain('--ui-listbox-max-block-size: none;')
     })
   })
 
   describe('variants', () => {
     it('grows to the dock height and scrolls inside it', () => {
-      const list = rule('.ui-listbox.polities__list')
+      const list = rule('.ui-listbox.territories__list')
       expect(list).toContain('flex: 1 1 auto;')
       expect(list).toContain('min-height: 0;')
       expect(list).toContain('overflow-y: auto;')
     })
 
-    // Measured on 1100 (137 polities): without it, 46 absolute « vassal of » spans escaped the scroller and
+    // Measured on 1100 (137 territories): without it, 46 absolute « vassal of » spans escaped the scroller and
     // the document scrolled to 3 236px in a 903px window.
     it('is positioned, so the absolute visually-hidden spans of its rows stay clipped inside it', () => {
       expect(rule('.visually-hidden')).toContain('position: absolute;')
-      expect(rule('.ui-listbox.polities__list')).toContain('position: relative;')
+      expect(rule('.ui-listbox.territories__list')).toContain('position: relative;')
     })
   })
 
   describe('edge cases', () => {
-    // Measured on 1100 (137 polities, 2026-10-14): the head was squeezed to 14px against the others' 24.
+    // Measured on 1100 (137 territories, 2026-10-14): the head was squeezed to 14px against the others' 24.
     it('never lets the list squeeze the panel head or the subhead', () => {
       expect(rule('.panel__head')).toContain('flex: 0 0 auto;')
-      expect(rule('.polities__subhead')).toContain('flex: 0 0 auto;')
+      expect(rule('.territories__subhead')).toContain('flex: 0 0 auto;')
     })
   })
 
@@ -104,7 +104,7 @@ describe('editor-chrome.css — the {Cities} alerts', () => {
 
     // CARTO-435, the dev of 2026-11-15: « we don't know » never looks like « right ».
     // The dev's rule of 2026-11-16: the slate is gone — a chain that stops short is yellow, no Wikidata id is red.
-    it('writes a chain that stops short in yellow, and a polity with no Wikidata id in red', () => {
+    it('writes a chain that stops short in yellow, and a territory with no Wikidata id in red', () => {
       expect(declarationsFor(row('incomplete'))).toContain('color: var(--caution);')
       expect(declarationsFor(detail('incomplete'))).toContain('color: var(--caution);')
       expect(declarationsFor(row('cannotCompare'))).toContain('color: var(--warn);')
@@ -144,6 +144,6 @@ describe('editor-chrome.css — the {Cities} list', () => {
     })
   })
 
-  // L3: N/A — the reader's own error is tested once, under {Polities}.
+  // L3: N/A — the reader's own error is tested once, under {Territories}.
   // L4: N/A — a static sheet read at build time, nothing asynchronous or optional.
 })

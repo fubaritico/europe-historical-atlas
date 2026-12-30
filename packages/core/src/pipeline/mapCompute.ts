@@ -56,22 +56,22 @@ export interface ComputeSources {
  * is the module that owns the grid — not each caller in turn.
  */
 export interface PoliticalRequest {
-  /** The polities to draw, as rings in normalized grid coordinates. */
+  /** The territories to draw, as rings in normalized grid coordinates. */
   regions: readonly Region[]
   /** Political grid cells per DEM cell, per axis (1 = the DEM's own resolution). */
   rasterScale: number
   /** How far a claim may grow over unclaimed land, in *DEM* cells. */
   snapToCoast: number
-  /** Colour by the power a polity answers to rather than by the polity itself. */
+  /** Colour by the power a territory answers to rather than by the territory itself. */
   colorBySuzerain: boolean
-  /** The automatic palette, for every polity no editorial rule pins. */
+  /** The automatic palette, for every territory no editorial rule pins. */
   palette: readonly RgbColor[]
   /** Chaikin rounds applied to the derived border lines. */
   borderSmoothing: number
   /**
    * The colour of each region, indexed as `regions` — given for an authored year, whose colours are the
-   * Cartographer's (`core/editor/polityColours`). When present it replaces the automatic palette, the
-   * editorial name rules and `colorBySuzerain`: the author already chose — `null` for a polity drawn with no fill
+   * Cartographer's (`core/editor/territoryColours`). When present it replaces the automatic palette, the
+   * editorial name rules and `colorBySuzerain`: the author already chose — `null` for a territory drawn with no fill
    * (CARTO-445).
    */
   colours?: readonly (RgbColor | null)[]

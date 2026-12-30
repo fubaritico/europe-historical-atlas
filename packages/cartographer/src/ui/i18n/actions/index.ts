@@ -15,7 +15,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `saveCopy` — Write a copy of the map, and stay on it.
  * - `bakeTexture` — Save the map, then have the atlas compute it ahead, so it loads without computing (ATLAS-598).
  * - `openImage` — Lay a plate from the disk over the map, to trace borders from it (CARTO-697).
- * - `importPolities` — Tick territories of the CMS into the map, their chains of vassalage kept (CARTO-736).
+ * - `importTerritories` — Tick territories of the CMS into the map, their chains of vassalage kept (CARTO-736).
  * - `editImages`, `editMap` — The mode of the reference images and its way back, one menu entry named after where it goes (CARTO-697).
  * - `lockImage`, `unlockImage` — Lock the reference image selected, so a click goes through it, or unlock it (CARTO-708).
  * - `keepAutosaveCopies` — Whether the automatic save also writes `<map>.autosave.<date>` — a choice ticked or not.
@@ -26,11 +26,11 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `redo` — Redo, with nothing to redo — the bare verb.
  * - `undoStep` — Undo a named step; `step` is the history's name for it.
  * - `redoStep` — Redo a named step; `step` is the history's name for it.
- * - `newPolity` — Create a polity.
- * - `menuPolities` — The title of the polities' menu, on the bar at the top (CARTO-795).
- * - `deletePolities` — Delete the polities chosen; `count` is how many (`s26`).
- * - `editProperties` — Open the chosen polity's dialogue — the contextual menu's first item (`s07`).
- * - `deletePolity` — Delete the chosen polity.
+ * - `newTerritory` — Create a territory.
+ * - `menuTerritories` — The title of the territories' menu, on the bar at the top (CARTO-795).
+ * - `deleteTerritories` — Delete the territories chosen; `count` is how many (`s26`).
+ * - `editProperties` — Open the chosen territory's dialogue — the contextual menu's first item (`s07`).
+ * - `deleteTerritory` — Delete the chosen territory.
  * - `close` — Close a dialogue or a menu.
  * - `ok` — Accept a dialogue's form — its submit button.
  * - `cancel` — Leave a dialogue without doing what it offered.
@@ -38,13 +38,13 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `front`, `forward`, `backward`, `back` — The four stacking commands — Illustrator's own names, in each
  *   language's Illustrator.
  * - `menuFile`, `menuEdit` — The menu bar's two menus (CARTO-345).
- * - `copy` — Copy the polity selected, sheet and outline, or the points selected.
- * - `copyPolity` — Copy a polity whole, sheet and outline — a polity's menu.
- * - `copySheet` — Copy the polity selected's sheet alone.
+ * - `copy` — Copy the territory selected, sheet and outline, or the points selected.
+ * - `copyTerritory` — Copy a territory whole, sheet and outline — a territory's menu.
+ * - `copySheet` — Copy the territory selected's sheet alone.
  * - `paste` — Paste, the clipboard empty.
- * - `pastePolities` — Paste the polities copied, each whole, in place.
- * - `selectAll` — Select every point of the polity selected, none selected; `selectAllOf` the same, `name` the polity.
- * - `pastePoints`, `pasteSheet` — Paste onto the polity selected the points, or the sheet, the clipboard holds — short,
+ * - `pasteTerritories` — Paste the territories copied, each whole, in place.
+ * - `selectAll` — Select every point of the territory selected, none selected; `selectAllOf` the same, `name` the territory.
+ * - `pastePoints`, `pasteSheet` — Paste onto the territory selected the points, or the sheet, the clipboard holds — short,
  *   no name (the dev, 2026-11-05: « dix fois trop longs »).
  */
 export type ActionMessageKey = keyof typeof en

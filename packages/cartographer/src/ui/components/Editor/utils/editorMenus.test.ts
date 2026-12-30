@@ -22,7 +22,7 @@ const WORDS = {
  */
 function gestures(): EditorMenuGestures {
   return {
-    polities: {
+    territories: {
       onNew: vi.fn(),
       onEdit: vi.fn(),
       onSync: vi.fn(),
@@ -40,7 +40,7 @@ function gestures(): EditorMenuGestures {
     onSaveCopy: vi.fn(),
     onBakeTexture: vi.fn(),
     onOpenImage: vi.fn(),
-    onImportPolities: vi.fn(),
+    onImportTerritories: vi.fn(),
     onToggleImageMode: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
@@ -72,7 +72,7 @@ function menus(over: Partial<EditorMenuState> = {}, to = gestures()): MenuDefini
       keepAutosaveCopies: false,
       imageMode: false,
       image: null,
-      polities: { moves: null, chosen: 0, canSync: true },
+      territories: { moves: null, chosen: 0, canSync: true },
       ...over,
     },
     to,
@@ -142,9 +142,9 @@ describe('editorMenus', () => {
 
     it('runs « Importer des territoires… » through its gesture (CARTO-736)', () => {
       const to = gestures()
-      find(menus({}, to), 'importPolities').onChoose()
+      find(menus({}, to), 'importTerritories').onChoose()
 
-      expect(to.onImportPolities).toHaveBeenCalledOnce()
+      expect(to.onImportTerritories).toHaveBeenCalledOnce()
     })
 
     it('runs « Nouvelle carte… » and « Fermer la carte » through their gestures (CARTO-536)', () => {
@@ -311,7 +311,7 @@ describe('editorMenus', () => {
       expect(to.onPaste).toHaveBeenCalledOnce()
     })
 
-    it('offers « Copier la fiche » under ⇧⌘C for the polity selected', () => {
+    it('offers « Copier la fiche » under ⇧⌘C for the territory selected', () => {
       const to = gestures()
       const copy = find(menus({ selected: 'Republic of Venice' }, to), 'copySheet')
       copy.onChoose()
@@ -337,12 +337,12 @@ describe('editorMenus', () => {
       expect(find(menus(), 'copy').enabled).toBe(false)
     })
 
-    it('greys « Copier la fiche » with no polity selected', () => {
+    it('greys « Copier la fiche » with no territory selected', () => {
       expect(find(menus(), 'copySheet').enabled).toBe(false)
     })
 
-    // open-outlines.md, the dev, 2026-11-05: ‹cmd+A›, its scope the polity selected, named in the menu.
-    it('offers « Tout sélectionner » with the polity selected named, under ⌘A', () => {
+    // open-outlines.md, the dev, 2026-11-05: ‹cmd+A›, its scope the territory selected, named in the menu.
+    it('offers « Tout sélectionner » with the territory selected named, under ⌘A', () => {
       const to = gestures()
       const all = find(menus({ selected: 'Republic of Venice' }, to), 'selectAll')
       all.onChoose()
@@ -355,7 +355,7 @@ describe('editorMenus', () => {
       expect(to.onSelectAll).toHaveBeenCalledOnce()
     })
 
-    it('greys « Tout sélectionner » with no polity selected', () => {
+    it('greys « Tout sélectionner » with no territory selected', () => {
       const all = find(menus({ selected: null }, gestures()), 'selectAll')
 
       expect([all.enabled, all.label]).toEqual([false, 'Tout sélectionner'])

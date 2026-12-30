@@ -19,8 +19,8 @@
 export interface YearTexts {
   /** `registry.json`. */
   registry: string | null
-  /** `polities.json`. */
-  polities: string | null
+  /** `territories.json`. */
+  territories: string | null
   /** `borders.json`. */
   borders: string | null
 }
@@ -31,7 +31,7 @@ export interface YearTexts {
  */
 export const ABSENT_YEAR = {
   registry: null,
-  polities: null,
+  territories: null,
   borders: null,
 } as const satisfies YearTexts
 
@@ -64,7 +64,7 @@ function fold(hash: number, text: string): number {
  */
 export function yearStamp(texts: YearTexts): string {
   let hash = FNV_OFFSET
-  for (const text of [texts.registry, texts.polities, texts.borders]) {
+  for (const text of [texts.registry, texts.territories, texts.borders]) {
     hash = fold(hash, text === null ? '\u0001' : `${text.replace(/^\uFEFF/, '')}\u0000`)
   }
   return hash.toString(16).padStart(8, '0')

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { createDialogueOpener } from '../../../utils/dialogueOpener'
-import { ImportPolitiesDialog } from '../../ImportPolitiesDialog'
+import { ImportTerritoriesDialog } from '../../ImportTerritoriesDialog'
 
 import { AppBarPanel } from './AppBarPanel'
 
@@ -14,15 +14,15 @@ import type { AppBarPanelProps } from './AppBarPanel'
  * @param props - the bar's props but the import's gesture, which is this bar's own
  * @returns the bar and the dialogue
  */
-export function OpenMapAppBar(props: Omit<AppBarPanelProps, 'onImportPolities'>) {
+export function OpenMapAppBar(props: Omit<AppBarPanelProps, 'onImportTerritories'>) {
   // State
   const [importPicker] = useState(createDialogueOpener)
 
   // Render
   return (
     <>
-      <AppBarPanel {...props} onImportPolities={importPicker.open} />
-      <ImportPolitiesDialog picker={importPicker} store={props.store} say={props.onResult} />
+      <AppBarPanel {...props} onImportTerritories={importPicker.open} />
+      <ImportTerritoriesDialog picker={importPicker} store={props.store} say={props.onResult} />
     </>
   )
 }

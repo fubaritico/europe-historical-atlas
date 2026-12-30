@@ -43,7 +43,7 @@ describe('panelsSlice', () => {
       const store = testStore()
       store.getState().floatPanel('layers', RECT)
       expect(store.getState().panelLayout.docked).toEqual([
-        'polities',
+        'territories',
         'line',
         'overrides',
         'cities',
@@ -58,7 +58,7 @@ describe('panelsSlice', () => {
       store.getState().dockPanel('layers', 0)
       expect(store.getState().panelLayout.docked).toEqual([
         'layers',
-        'polities',
+        'territories',
         'line',
         'overrides',
         'cities',
@@ -73,7 +73,7 @@ describe('panelsSlice', () => {
   describe('variants', () => {
     it('moves a docked panel within the column', () => {
       expect(withPanelDocked(DEFAULT_PANEL_LAYOUT, 'cities', 1).docked).toEqual([
-        'polities',
+        'territories',
         'cities',
         'line',
         'overrides',
@@ -129,7 +129,9 @@ describe('panelsSlice', () => {
     })
 
     it('docks at the bottom a place past the end', () => {
-      expect(withPanelDocked(DEFAULT_PANEL_LAYOUT, 'polities', 99).docked.at(-1)).toBe('polities')
+      expect(withPanelDocked(DEFAULT_PANEL_LAYOUT, 'territories', 99).docked.at(-1)).toBe(
+        'territories'
+      )
     })
 
     it('stays out of the undo line', () => {
@@ -166,7 +168,7 @@ describe('panelsSlice', () => {
     it('leaves a docked panel out of the order when it is brought forward', () => {
       const store = testStore()
       store.getState().floatPanel('cities', RECT)
-      store.getState().bringPanelToFront('polities')
+      store.getState().bringPanelToFront('territories')
       expect(store.getState().panelFront).toEqual(['cities'])
     })
 
@@ -192,20 +194,24 @@ describe('panelsSlice', () => {
 
   // CARTO-336, the dev: one docked panel open at a time.
   describe('the docked panel open', () => {
-    it('opens {Polities}, and the one chosen once it is', () => {
+    it('opens {Territories}, and the one chosen once it is', () => {
       const store = testStore()
-      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('polities')
+      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe(
+        'territories'
+      )
       store.getState().openDockedPanel('cities')
       expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('cities')
     })
 
     it('opens the column’s first when the one chosen floats, and the one chosen again once docked back', () => {
       const store = testStore()
-      store.getState().floatPanel('polities', RECT)
+      store.getState().floatPanel('territories', RECT)
       const { panelLayout, openPanel } = store.getState()
       expect(openDocked(panelLayout, openPanel)).toBe(panelLayout.docked[0])
-      store.getState().dockPanel('polities', 2)
-      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe('polities')
+      store.getState().dockPanel('territories', 2)
+      expect(openDocked(store.getState().panelLayout, store.getState().openPanel)).toBe(
+        'territories'
+      )
     })
 
     // The dev: « lorsque je sors un panneau du doc, il doit être sorti ouvert »
@@ -229,14 +235,14 @@ describe('panelsSlice', () => {
 
     it('floats the open panel, and resizes a floating one, at the rectangle handed over', () => {
       const store = testStore()
-      store.getState().floatPanel('polities', { x: 10, y: 20, width: 280, height: 500 })
-      expect(store.getState().panelLayout.floating.polities?.height).toBe(500)
-      store.getState().floatPanel('polities', { x: 10, y: 20, width: 280, height: 90 })
-      expect(store.getState().panelLayout.floating.polities?.height).toBe(90)
+      store.getState().floatPanel('territories', { x: 10, y: 20, width: 280, height: 500 })
+      expect(store.getState().panelLayout.floating.territories?.height).toBe(500)
+      store.getState().floatPanel('territories', { x: 10, y: 20, width: 280, height: 90 })
+      expect(store.getState().panelLayout.floating.territories?.height).toBe(90)
     })
 
     it('has none open in an empty column', () => {
-      expect(openDocked({ ...DEFAULT_PANEL_LAYOUT, docked: [] }, 'polities')).toBeNull()
+      expect(openDocked({ ...DEFAULT_PANEL_LAYOUT, docked: [] }, 'territories')).toBeNull()
     })
   })
 })

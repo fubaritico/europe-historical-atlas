@@ -4,7 +4,7 @@
  * `nameConstruction` read.
  *
  * **An owner** is whoever wears a colour at the display level being named — the caller resolves each cell to it (a
- * polity, or its suzerain from afar, through `editor/homageLevels`). So the space of a suzerain whose vassals are shown
+ * territory, or its suzerain from afar, through `editor/homageLevels`). So the space of a suzerain whose vassals are shown
  * is what is left to it, with nothing computed here: its vassals' cells already carry their own owner.
  */
 

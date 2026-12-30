@@ -32,14 +32,14 @@ describe('YearDocument', () => {
     it('opens empty', () => {
       const doc = createYearDocument(1100)
       expect(doc.anchors).toEqual([])
-      expect(doc.polities).toEqual([])
+      expect(doc.territories).toEqual([])
       expect(doc.year).toBe(1100)
     })
 
     it('survives a save and a reopen with its shape intact', () => {
       const reopened = roundTrip(sharedBorderDocument())
       expect(reopened.year).toBe(1100)
-      expect(reopened.polities).toHaveLength(2)
+      expect(reopened.territories).toHaveLength(2)
       expect(reopened.claims).toHaveLength(2)
       expect(reopened.anchors).toHaveLength(6)
     })
@@ -61,7 +61,7 @@ describe('YearDocument', () => {
       const orphan = addAnchor(doc, [30, 30], 0)
       expect(doc.anchors).toHaveLength(7) // still there while the document is open
       expect(referencedAnchors(doc).has(orphan)).toBe(false)
-      expect(saveYearDocument(doc).polities.anchors).toHaveLength(6)
+      expect(saveYearDocument(doc).territories.anchors).toHaveLength(6)
     })
 
     it('keeps an anchor a dressed run holds, even when no ring does', () => {
@@ -70,7 +70,7 @@ describe('YearDocument', () => {
       const a = addAnchor(doc, [30, 30], 0)
       const b = addAnchor(doc, [31, 31], 0)
       doc.runs.push({ run: [a, b], hand: 'bold', source: null, note: null })
-      expect(saveYearDocument(doc).polities.anchors).toHaveLength(8)
+      expect(saveYearDocument(doc).territories.anchors).toHaveLength(8)
     })
 
     it('keeps an anchor only a declared gap holds', () => {
@@ -79,12 +79,12 @@ describe('YearDocument', () => {
       const b = addAnchor(doc, [31, 31], 0)
       const c = addAnchor(doc, [32, 30], 0)
       doc.deliberateGaps.push({ ring: [a, b, c], reason: 'marches' })
-      expect(saveYearDocument(doc).polities.anchors).toHaveLength(9)
+      expect(saveYearDocument(doc).territories.anchors).toHaveLength(9)
     })
 
     it('keeps the anchors in their original order, so a saved year diffs readably', () => {
       const doc = sharedBorderDocument()
-      expect(saveYearDocument(doc).polities.anchors.slice(0, 3)).toEqual([
+      expect(saveYearDocument(doc).territories.anchors.slice(0, 3)).toEqual([
         [0, 48],
         [2, 48],
         [2, 46],
@@ -97,7 +97,7 @@ describe('YearDocument', () => {
       const a = addAnchor(doc, [0, 0], 0)
       const b = addAnchor(doc, [1, 0], 0)
       const c = addAnchor(doc, [1, 1], 0)
-      doc.polities.push({
+      doc.territories.push({
         id: 'x',
         name: 'X',
         rank: null,
@@ -111,8 +111,8 @@ describe('YearDocument', () => {
       closeRing(doc, 'x', [a, b, c])
       expect(orphan).toBe(0) // the orphan sits *before* the live ones, so everything shifts
       const saved = saveYearDocument(doc)
-      expect(saved.polities.anchors).toHaveLength(3)
-      expect(saved.polities.claims[0]?.rings[0]).toEqual([0, 1, 2])
+      expect(saved.territories.anchors).toHaveLength(3)
+      expect(saved.territories.claims[0]?.rings[0]).toEqual([0, 1, 2])
     })
 
     it('copies rather than aliases what it opened', () => {
@@ -120,7 +120,7 @@ describe('YearDocument', () => {
       const files = saveYearDocument(original)
       const doc = openYearDocument(assembleAuthoredYear(files, 'copy'))
       moveAnchor(doc, 0, [77, 77])
-      expect(files.polities.anchors[0]).toEqual([0, 48])
+      expect(files.territories.anchors[0]).toEqual([0, 48])
     })
   })
 
@@ -130,7 +130,7 @@ describe('YearDocument', () => {
       // and a two-point ring encloses no area, which the schema would refuse anyway.
       const doc = createYearDocument(1100, source)
       const a = addAnchor(doc, [0, 0], 0)
-      doc.polities.push({
+      doc.territories.push({
         id: 'x',
         name: 'X',
         rank: null,
@@ -141,8 +141,8 @@ describe('YearDocument', () => {
         colour: null,
         wikidata: null,
       })
-      doc.claims.push({ polity: 'x', rings: [[a, 98, 99]] })
-      expect(saveYearDocument(doc).polities.claims[0]?.rings).toEqual([])
+      doc.claims.push({ territory: 'x', rings: [[a, 98, 99]] })
+      expect(saveYearDocument(doc).territories.claims[0]?.rings).toEqual([])
     })
 
     it('drops a dressed run that falls below two indices', () => {
@@ -159,31 +159,31 @@ describe('YearDocument', () => {
     it('gives an anchor with no declared provenance source zero rather than undefined', () => {
       const doc = sharedBorderDocument()
       doc.anchorSource = [0, 0, 0] // shorter than the anchors, which no operation does
-      expect(saveYearDocument(doc).polities.anchorSource).toEqual([0, 0, 0, 0, 0, 0])
+      expect(saveYearDocument(doc).territories.anchorSource).toEqual([0, 0, 0, 0, 0, 0])
     })
   })
 
   describe('edge cases', () => {
     it('saves an empty document into three readable files', () => {
       const files = saveYearDocument(createYearDocument(1100, source))
-      expect(files.polities.anchors).toEqual([])
-      expect(files.registry.polities).toEqual([])
+      expect(files.territories.anchors).toEqual([])
+      expect(files.registry.territories).toEqual([])
       expect(() => assembleAuthoredYear(files, 'empty')).not.toThrow()
     })
 
-    // s16: the stack is the order of the polities list, so a save must not re-sort it.
-    it('keeps the polities in their list order, unsorted, across a round trip', () => {
+    // s16: the stack is the order of the territories list, so a save must not re-sort it.
+    it('keeps the territories in their list order, unsorted, across a round trip', () => {
       const doc = sharedBorderDocument()
-      const [first, second] = doc.polities
+      const [first, second] = doc.territories
       if (first === undefined || second === undefined) throw new Error('fixture changed')
-      doc.polities = [
+      doc.territories = [
         { ...second, id: 'zz', name: 'Z' },
         second,
         { ...first, id: 'aa', name: 'A' },
         first,
       ]
-      const order = doc.polities.map((polity) => polity.id)
-      expect(roundTrip(doc).polities.map((polity) => polity.id)).toEqual(order)
+      const order = doc.territories.map((territory) => territory.id)
+      expect(roundTrip(doc).territories.map((territory) => territory.id)).toEqual(order)
     })
 
     it('survives two round trips unchanged', () => {
@@ -253,7 +253,7 @@ describe('cloneYearDocument', () => {
       const doc = sharedBorderDocument()
       const copy = cloneYearDocument(doc)
       moveAnchor(copy, 0, [77, 77])
-      copy.polities.push({
+      copy.territories.push({
         id: 'later',
         name: 'Later',
         rank: null,
@@ -265,7 +265,7 @@ describe('cloneYearDocument', () => {
         wikidata: null,
       })
       expect(ringOf(doc, 'fr-couronne')).not.toContainEqual([77, 77])
-      expect(doc.polities).toHaveLength(2)
+      expect(doc.territories).toHaveLength(2)
     })
   })
 
@@ -283,7 +283,7 @@ describe('cloneYearDocument', () => {
     it('copies a ring holding an index the anchor table does not, rather than silently pruning it', () => {
       // Pruning here would be a repair nobody asked for; saving is where a dangling index is dropped.
       const doc = sharedBorderDocument()
-      doc.claims.push({ polity: 'nowhere', rings: [[0, 1, 500]] })
+      doc.claims.push({ territory: 'nowhere', rings: [[0, 1, 500]] })
       expect(cloneYearDocument(doc).claims.at(-1)?.rings[0]).toEqual([0, 1, 500])
     })
   })

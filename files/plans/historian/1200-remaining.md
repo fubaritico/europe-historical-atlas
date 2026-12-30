@@ -7,23 +7,23 @@
 > `/Volumes/Acer/atlas-historien/workspaces/find-sources/1200/toutes-zones/travail/revue-2026-12-02/`. Ticket: **CARTO-580**.
 > **« from memory »** marks what no work has been read for yet: to be checked before it is entered or drawn.
 
-**The state in the morning.** 515 polities in the registry, 372 drawn, 143 declared without a shape. 6 366 city sheets
-of 1200, 1 041 in alert: 285 under a polity not in their chain, 116 with a chain cut short, 23 whose checked holder is
+**The state in the morning.** 515 territories in the registry, 372 drawn, 143 declared without a shape. 6 366 city sheets
+of 1200, 1 041 in alert: 285 under a territory not in their chain, 116 with a chain cut short, 23 whose checked holder is
 not drawn, 617 with no holder at all.
 
 ## Done on 2026-12-02 (pushed `2b4e2a86`, `02e56ea5`)
 
-**The state in the evening**: 508 polities in the registry, 456 drawn; 6 446 sheets, **857 in alert — 87 % right**,
+**The state in the evening**: 508 territories in the registry, 456 drawn; 6 446 sheets, **857 in alert — 87 % right**,
 over the dev's bar of about 80 % (his rule of the day: a map passes at about 80 % of good cities).
 
 - **The lords' enclaves of the Empire (point 5)**: tested on the dev's word, the discs welded after his look (« c'est
   mieux comme ça »); kept.
-- **One chain per polity, the closest lord** (the dev's call): the 19 polities placed directly under the Empire moved
+- **One chain per territory, the closest lord** (the dev's call): the 19 territories placed directly under the Empire moved
   under their lord or their king; Guelders under Brabant, as a county.
 - **The Middle East (point 1)** — CARTO-619: researched (Le Strange 1905, Bosworth, Humphreys 1977), 80 sheets entered,
-  ten polities assembled from Natural Earth's provinces; 19 polities from Cliopatria (India, Tibet, Africa, Shirvan,
+  ten territories assembled from Natural Earth's provinces; 19 territories from Cliopatria (India, Tibet, Africa, Shirvan,
   the Uyunids); the Ghurids brought back east of Iran; Antioch cut by its witness cities; Wrocław's land to Silesia.
-- **Polities dead before 1200 out** (by Wikidata's dates): the Great Seljuks, the Hamdanids and six more; Halych and
+- **Territories dead before 1200 out** (by Wikidata's dates): the Great Seljuks, the Hamdanids and six more; Halych and
   Volhynia one Galicia-Volhynia; one patriarchate of Aquileia.
 - **The frames gone before 1200** (Franconia, the marches of Verona and Tuscany, Lower Lorraine, Romagna): each one's
   successor read, or none; their 29 vassals under the suzerain read, 22 links entered
@@ -43,7 +43,7 @@ Przemyśl, Sanok, Czerwień and Polonne (Roman's) still under Hungary, Sandomier
 
 **To draw, from `1200-cliopatria`** (accepted by the dev, 2026-12-02):
 
-| zone | polities |
+| zone | territories |
 | --- | --- |
 | India | Ghurids, Gahadavala, Chauhan, Chaulukya, Paramara, Seuna, Kakatiya, Hoysala, Chola, Kashmir |
 | Tibet | Tibetans |
@@ -53,7 +53,7 @@ Przemyśl, Sanok, Czerwień and Polonne (Roman's) still under Hungary, Sandomier
 
 **Not to take from Cliopatria — and what goes on their ground instead** (from memory, each to be read):
 
-| Cliopatria's polity | why not | its ground today | what to draw there | research | cities |
+| Cliopatria's territory | why not | its ground today | what to draw there | research | cities |
 | --- | --- | --- | --- | --- | --- |
 | Great Seljuk Empire (≈ 1 025 000 km², Iran and Iraq) | ended 1194 (Toghrul III killed by the Khwarazmshah) | 6 % covered (Irbil, Ildeguzids, Georgia, Ahlat); **≈ 960 000 km² empty** | the **Abbasid caliphate** of al-Nasir (Iraq, Khuzestan) — **absent from the registry**; the **Khwarazmshahs** (Rayy, Hamadan, Isfahan since 1194; in the registry, check their shape); the Ildeguzids and the Ahmadilids (Azerbaijan); the Salghurids (Fars); the Hazaraspids (Luristan); the Nizaris (Alamut); Kerman | **yes** — the Iranian plateau in 1200 is a mosaic; one lot | the base has 41 sheets between 44° and 60° E (Azerbaijan), **none for Baghdad**; Tabriz, Ardabil, Maragha, Khoy, Ourmia, Marand, Ahar fall on empty land |
 | Habbari dynasty (≈ 229 000 km², Sindh) | ended 1025 | empty | the **Soomras** (lower Sindh); the **Ghurids** in Multan and Uch | yes, short | none in the base |
@@ -61,8 +61,8 @@ Przemyśl, Sanok, Czerwień and Polonne (Roman's) still under Hungary, Sandomier
 | Mahdids (≈ 91 000 km², drawn in Oman) | a Yemeni dynasty, ended 1174; misplaced by Cliopatria | empty | **Oman** — the Nabhanids (from memory) | yes, short | none |
 | Lohara dynasty (≈ 227 000 km², Gilgit and the Hindu Kush) | ended 1171; a double of Kashmir | empty | local rulers of Gilgit and Badakhshan, or left blank (high mountains) — the dev's call | yes, short | none |
 | Ayyubid Sultanate (≈ 2 145 000 km²) | a double of the « Sultanat ayyoubide » already drawn | 49 % covered; **empty**: Arabia (≈ 816 000 km²), **Cyrenaica** (≈ 169 000), Egypt's western desert (≈ 67 000), a strip of Iraq (≈ 25 000) | **Ayyubid Yemen** (al-Mu'izz Isma'il); the **Hejaz** of the sharifs of Mecca; Najd's tribes (blank or « peoples »); **Cyrenaica** — Barqa, Benghazi, Ajdabiya (held by no one in the base); the western desert to the Ayyubid sultanate | yes — Yemen, Hejaz, Cyrenaica | Barqa, Benghazi, Ajdabiya, Awjila, Ghadamès in the base with no holder |
-| Brythons | not a polity; no shape | — | remove from the registry | no | — |
-| Viking settlements (Hebrides) | not a polity | 100 % covered (Alba, Man) | remove from the registry | no | 2, held |
+| Brythons | not a territory; no shape | — | remove from the registry | no | — |
+| Viking settlements (Hebrides) | not a territory | 100 % covered (Alba, Man) | remove from the registry | no | 2, held |
 
 **Cities to add**: the base has **no sheet east of 60° E nor south of 20° N**. Proposed: none for India, Tibet and
 Africa (outside the atlas's area of study — the dev's call), **the capitals only** for the Near East and Iran if their
@@ -75,7 +75,7 @@ Harjumaa, Saaremaa, Rävala (7).
 
 ### 3. Vassals declared without a shape (111) — the « third level », decided by the dev through the boxes
 
-About 40 communes of Italy, 14 polities of the kingdom of Arles and of Provence (Savoy, Lyon, Vienne…), about 45 in
+About 40 communes of Italy, 14 territories of the kingdom of Arles and of Provence (Savoy, Lyon, Vienne…), about 45 in
 Germany (Fulda, Paderborn, Württemberg, Baden…).
 
 ### 4. Holes in the Empire — 3 072 km² in 13 pieces
@@ -93,7 +93,7 @@ registry the dev saved on 2026-12-01 at 17:22 is carried into it first.
 6. **617 cities with no holder**, 584 in the Empire — deduced from their read neighbours, « source requise », by script.
 7. **Chains cut short**: Poland 62 (Sandomierz 34, Greater Poland 18, Opole 10), the Rus' 16, the British Isles 6
    (Chirk, Llangollen, Llandovery, Pilleth, Iona, Kintyre).
-8. **About 75 cities outside the Empire under a polity not in their chain**: Anatolia (Rum, Cilicia, Byzantium), the
+8. **About 75 cities outside the Empire under a territory not in their chain**: Anatolia (Rum, Cilicia, Byzantium), the
    Levant, Frisia.
 
 ## C. To be read in works
@@ -101,7 +101,7 @@ registry the dev saved on 2026-12-01 at 17:22 is carried into it first.
 9. **The true reading of the Empire**, zone by zone — the costliest step; its cost said before it starts.
 10. **Done from memory on 2026-11-30**: Galloway limited to Wigtownshire and Kirkcudbrightshire; Man under the kingdom
     of Man; the four Tees towns (Mickleton, Romaldkirk, Ovington, Yarm) given to the bishop of Durham.
-11. **Already waiting**: the 14 polities the base puts under two suzerains; the Weimar-Orlamünde link; the 61 suzerains
+11. **Already waiting**: the 14 territories the base puts under two suzerains; the Weimar-Orlamünde link; the 61 suzerains
     of the map that differ from the base; Lebus, Bosnia, Aquitaine.
 
 ## D. The dev's calls

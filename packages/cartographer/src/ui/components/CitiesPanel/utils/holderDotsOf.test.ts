@@ -34,12 +34,13 @@ function city(id: string, holder: CityMark['holder']): CityMark {
 }
 
 /**
- * The two-polity fixture, the Empire carrying its Wikidata id.
+ * The two-territory fixture, the Empire carrying its Wikidata id.
  * @returns the document
  */
 function documentWithEmpire(): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities) if (polity.id === 'hre') polity.wikidata = EMPIRE.wikidata
+  for (const territory of document.territories)
+    if (territory.id === 'hre') territory.wikidata = EMPIRE.wikidata
   return document
 }
 
@@ -89,7 +90,8 @@ describe('holderDotsOf', () => {
       const document = documentWithEmpire()
       const before = holderDotsOf(document, COLOURS)
       before(city('metz', EMPIRE))
-      for (const polity of document.polities) if (polity.id === 'hre') polity.wikidata = null
+      for (const territory of document.territories)
+        if (territory.id === 'hre') territory.wikidata = null
       const after = holderDotsOf(document, COLOURS)
       expect([before(city('metz', EMPIRE)).key, after(city('metz', EMPIRE)).key]).toEqual([
         'dotHolder',

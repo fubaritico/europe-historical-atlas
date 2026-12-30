@@ -49,7 +49,7 @@ export interface BinaryFolder extends DiskFolder {
 export interface YearFolder extends DiskFolder {
   /**
    * When a file was last modified.
-   * @param relativePath - e.g. `1100/polities.json`
+   * @param relativePath - e.g. `1100/territories.json`
    * @returns milliseconds since the epoch, or `null` when there is no such file
    */
   modifiedAt: (relativePath: string) => number | null

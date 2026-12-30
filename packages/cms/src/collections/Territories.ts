@@ -1,4 +1,4 @@
-import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
+import { TERRITORY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
 import { territoryEndpoints } from '../authorityElements/territoryEndpoints'
 import { colourField } from '../fields/colour'
@@ -29,8 +29,8 @@ const REFUSALS = registerRefusals({ subject: 'Ce territoire', cited: 'cité' })
  * the historian has reclassed the sheets that carry it.
  */
 export const TERRITORY_KINDS = [
-  // The ranks of a polity: core's one list, which the Cartographer's form offers too (CARTO-487, the dev, 2026-11-20).
-  ...POLITY_RANKS,
+  // The ranks of a territory: core's one list, which the Cartographer's form offers too (CARTO-487, the dev, 2026-11-20).
+  ...TERRITORY_RANKS,
   // What only the register holds: a cleric's other powers, a city, an abbey, an office.
   'patriarchate',
   'episcopal_lordship',
@@ -104,7 +104,7 @@ export const Territories: CollectionConfig = {
     beforeDelete: [REFUSALS.beforeDelete],
   },
   // CARTO-843: the fields the Cartographer's form has too stand first, in its order and under its words
-  // (`politySync.SYNC_FIELDS`); what only the CMS has comes after.
+  // (`territorySync.SYNC_FIELDS`); what only the CMS has comes after.
   fields: [
     {
       type: 'row',

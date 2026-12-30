@@ -17,12 +17,12 @@ import type { PlacedYearName } from '@europe-historical-atlas/core/pipeline/year
 import type { Mesh, ShaderMaterial } from 'three'
 
 /**
- * A name of one letter for a polity.
- * @param polity - whose
+ * A name of one letter for a territory.
+ * @param territory - whose
  * @returns the name, placed
  */
-const name = (polity: string): PlacedYearName => ({
-  polity,
+const name = (territory: string): PlacedYearName => ({
+  territory,
   text: 'A',
   form: 'short',
   piece: 0,
@@ -126,7 +126,7 @@ describe('haloAtZoom', () => {
 })
 
 /**
- * The first level's four meshes when its polity is inverted: its own edge and ink, then the inverted ones.
+ * The first level's four meshes when its territory is inverted: its own edge and ink, then the inverted ones.
  * @returns the layer and the inverted pair
  */
 function invertedKing(): {
@@ -220,7 +220,7 @@ describe('createNameLayer', () => {
 
   // The dev, 2026-10-29: « pour les tribus, leur nom, tu vas inverser le noir et le blanc ».
   describe('inverted names', () => {
-    it('writes an inverted polity’s name in white, laid over the map, on an edge of the ink’s colour', () => {
+    it('writes an inverted territory’s name in white, laid over the map, on an edge of the ink’s colour', () => {
       const { edge, ink } = invertedKing()
       expect(ink?.material.blending).toBe(NormalBlending)
       expect((ink?.material.uniforms.ink?.value as Color).getHexString()).toBe('ffffff')
@@ -277,7 +277,7 @@ describe('createNameLayer', () => {
 
   // CARTO-447: a distant country's name is a country's — the multiplied ink — faint, with no white edge.
   describe('faint names', () => {
-    it('writes a faint polity’s name in the ordinary ink, multiplied, with no edge of its own', () => {
+    it('writes a faint territory’s name in the ordinary ink, multiplied, with no edge of its own', () => {
       const layer = createNameLayer({ ...options(), faint: new Set(['king']) })
       const [ordinaryEdge, ordinaryInk, faint, ...rest] = meshes(layer)
       expect([meshes(layer).length, rest.length]).toEqual([5, 2])

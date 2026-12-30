@@ -25,16 +25,16 @@ import type {
  */
 export interface ScriptedActions {
   /**
-   * Close a ring for a polity from its positions, as the Pen closes one — a live anchor within a metre reused, never a
+   * Close a ring for a territory from its positions, as the Pen closes one — a live anchor within a metre reused, never a
    * snap to a river or the coast, a vassal carved out of its suzerain's own domain.
-   * @param polityId - whose ring
+   * @param territoryId - whose ring
    * @param positions - `[longitude, latitude]`, three at least, the first not repeated at the end
    * @param step - how `{History}` and ‹⌘Z› name the gesture
    * @param options - how near an anchor a position is that anchor (1 m by default)
    * @returns what was done, or why nothing was
    */
   placeRing: (
-    polityId: string,
+    territoryId: string,
     positions: readonly Position[],
     step: HistoryStep,
     options?: ScriptedOptions
@@ -82,10 +82,10 @@ export function scriptedActions(
   provenance: Provenance
 ): ScriptedActions {
   return {
-    placeRing: (polityId, positions, step, options): ScriptedAnswer => {
+    placeRing: (territoryId, positions, step, options): ScriptedAnswer => {
       let answer: ScriptedAnswer | null = null
       record((document) => {
-        answer = placeScriptedRing(document, polityId, positions, provenance, options)
+        answer = placeScriptedRing(document, territoryId, positions, provenance, options)
         return answer.ok
       }, step)
       return said('placeRing', answerOf(answer))

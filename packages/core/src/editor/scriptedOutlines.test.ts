@@ -21,7 +21,7 @@ const ELEVEN_METRES = 1e-4
  */
 function withCounty(): YearDocument {
   const doc = sharedBorderDocument()
-  doc.polities.push({
+  doc.territories.push({
     id: 'county',
     name: 'County',
     rank: 'county',
@@ -53,7 +53,7 @@ describe('scriptedOutlines', () => {
 
         expect(answer).toMatchObject({ ok: true, reused: 0, created: 4, carved: 'hre' })
         expect(answer.ring).toHaveLength(4)
-        expect(doc.claims.find((claim) => claim.polity === 'hre')?.rings).toHaveLength(2)
+        expect(doc.claims.find((claim) => claim.territory === 'hre')?.rings).toHaveLength(2)
       })
 
       it('lays each position exactly where it is given — no snap', () => {
@@ -125,7 +125,7 @@ describe('scriptedOutlines', () => {
 
     describe('managed errors', () => {
       it.each([
-        ['an unknown polity', 'nobody', INSIDE_EMPIRE, 'no polity "nobody" on this map'],
+        ['an unknown territory', 'nobody', INSIDE_EMPIRE, 'no territory "nobody" on this map'],
         [
           'two positions',
           'county',
@@ -155,11 +155,11 @@ describe('scriptedOutlines', () => {
         ],
       ] as [string, string, Position[], string][])(
         'refuses %s, writing nothing',
-        (_case, polity, positions, refusal) => {
+        (_case, territory, positions, refusal) => {
           const doc = withCounty()
           const anchors = doc.anchors.length
 
-          expect(placeScriptedRing(doc, polity, positions, BY_EYE)).toMatchObject({
+          expect(placeScriptedRing(doc, territory, positions, BY_EYE)).toMatchObject({
             ok: false,
             refusal,
           })
@@ -169,7 +169,7 @@ describe('scriptedOutlines', () => {
 
       it('refuses a vassal whose suzerain’s outline is open, as the Pen does', () => {
         const doc = withCounty()
-        const hre = doc.claims.find((claim) => claim.polity === 'hre')
+        const hre = doc.claims.find((claim) => claim.territory === 'hre')
         if (hre === undefined) throw new Error('fixture changed')
         hre.open = [0]
 
@@ -257,7 +257,7 @@ describe('scriptedOutlines', () => {
 
   describe('replaceScriptedRun', () => {
     describe('happy path', () => {
-      it('moves the border two polities share, both rings following', () => {
+      it('moves the border two territories share, both rings following', () => {
         const doc = sharedBorderDocument()
 
         const answer = replaceScriptedRun(doc, 1, 2, [[2.5, 47]], BY_EYE)
@@ -283,24 +283,24 @@ describe('scriptedOutlines', () => {
         expect(answer.ring.slice(1, -1).map((index) => doc.anchors[index])).toEqual(run)
       })
 
-      it('decides the stretch by the polity named when rings run differently', () => {
+      it('decides the stretch by the territory named when rings run differently', () => {
         const doc = differentRuns()
 
-        const answer = replaceScriptedRun(doc, 1, 2, [[2.5, 47]], BY_EYE, { polity: 'hre' })
+        const answer = replaceScriptedRun(doc, 1, 2, [[2.5, 47]], BY_EYE, { territory: 'hre' })
 
         expect(answer).toMatchObject({ ok: true, replaced: [] })
-        const third = doc.claims.find((claim) => claim.polity === 'third')?.rings[0]
+        const third = doc.claims.find((claim) => claim.territory === 'third')?.rings[0]
         expect(third).not.toContain(answer.ring[1])
       })
 
       it('takes a neighbour’s live anchor within a metre into the run', () => {
         const doc = differentRuns()
-        const middle = doc.claims.find((claim) => claim.polity === 'third')?.rings[0]?.[1]
+        const middle = doc.claims.find((claim) => claim.territory === 'third')?.rings[0]?.[1]
         if (middle === undefined) throw new Error('fixture changed')
         const [lon, lat] = doc.anchors[middle] ?? [0, 0]
 
         const answer = replaceScriptedRun(doc, 1, 2, [[lon, lat + TENTH_OF_A_METRE]], BY_EYE, {
-          polity: 'hre',
+          territory: 'hre',
         })
 
         expect(answer).toMatchObject({ ok: true, reused: 1, ring: [1, middle, 2] })
@@ -317,20 +317,20 @@ describe('scriptedOutlines', () => {
         )
       })
 
-      it('refuses rings running differently between the anchors, unless a polity is named', () => {
+      it('refuses rings running differently between the anchors, unless a territory is named', () => {
         const doc = differentRuns()
         const anchors = doc.anchors.length
 
         expect(replaceScriptedRun(doc, 1, 2, [[2.5, 47]], BY_EYE).refusal).toContain(
-          'name the polity'
+          'name the territory'
         )
         expect(doc.anchors).toHaveLength(anchors)
       })
 
-      it('refuses a polity named that holds no ring over both', () => {
+      it('refuses a territory named that holds no ring over both', () => {
         const doc = withCounty()
 
-        expect(replaceScriptedRun(doc, 1, 2, [], BY_EYE, { polity: 'county' }).refusal).toBe(
+        expect(replaceScriptedRun(doc, 1, 2, [], BY_EYE, { territory: 'county' }).refusal).toBe(
           'no ring of "county" holds both anchors'
         )
       })
@@ -385,7 +385,7 @@ describe('scriptedOutlines', () => {
 })
 
 /**
- * The shared border, with a third polity whose ring runs between anchors 1 and 2 another way.
+ * The shared border, with a third territory whose ring runs between anchors 1 and 2 another way.
  * @returns the document
  */
 function differentRuns(): YearDocument {
@@ -393,7 +393,7 @@ function differentRuns(): YearDocument {
   const a = addAnchor(doc, [1.5, 47], 0)
   const b = addAnchor(doc, [1, 50], 0)
   const c = addAnchor(doc, [3, 50], 0)
-  doc.polities.push({
+  doc.territories.push({
     id: 'third',
     name: 'Third',
     rank: 'county',

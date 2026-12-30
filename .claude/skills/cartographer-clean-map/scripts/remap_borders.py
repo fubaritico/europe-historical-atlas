@@ -5,7 +5,7 @@ still has two points; nothing is guessed. usage: py remap_borders.py <before map
 import sys, json
 before, after = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/')
 b = json.load(open(before + '/borders.json'))
-A0 = json.load(open(before + '/polities.json'))['anchors']; A1 = json.load(open(after + '/polities.json'))['anchors']
+A0 = json.load(open(before + '/territories.json'))['anchors']; A1 = json.load(open(after + '/territories.json'))['anchors']
 key = lambda a: (round(a[0], 7), round(a[1], 7))
 where = {}
 for i, a in enumerate(A1): where.setdefault(key(a), i)

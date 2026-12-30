@@ -8,7 +8,7 @@ import type { TerritoryLocator } from '@europe-historical-atlas/core/data/territ
 
 /** West of u = 0.5 the kingdom, whose east half is a duchy owing it; east of it the sea. */
 const LOCATOR: TerritoryLocator = {
-  polityAt: ({ u }) => (u < 0.25 ? 'kingdom' : u < 0.5 ? 'duchy' : null),
+  deepestAt: ({ u }) => (u < 0.25 ? 'kingdom' : u < 0.5 ? 'duchy' : null),
   territoryAt: ({ u }, level) =>
     u < 0.25 ? 'kingdom' : u < 0.5 ? (level >= 1 ? 'duchy' : 'kingdom') : null,
   centreOf: (id) => (id === 'kingdom' ? { u: 0.2, v: 0.5 } : { u: 0.4, v: 0.5 }),

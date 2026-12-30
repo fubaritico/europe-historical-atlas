@@ -21,7 +21,7 @@ import type { ContentChainReading } from '@europe-historical-atlas/core/data/con
  */
 function map() {
   const document = sharedBorderDocument()
-  const [france, empire] = document.polities
+  const [france, empire] = document.territories
   if (france === undefined || empire === undefined) throw new Error('fixture changed')
   france.wikidata = 'Q70972'
   empire.wikidata = 'Q12548'
@@ -118,7 +118,7 @@ const STOPPED: ContentChainReading[] = [
  */
 function mapWithAnonymousEmpire() {
   const document = map()
-  const empire = document.polities[1]
+  const empire = document.territories[1]
   if (empire === undefined) throw new Error('fixture changed')
   empire.wikidata = null
   return document
@@ -221,7 +221,7 @@ function mapWithRival() {
     [0.5, 46.6],
   ] as [number, number][])
     addAnchor(document, point, 0)
-  document.polities.push({
+  document.territories.push({
     id: 'normandy',
     name: 'Normandie',
     rank: 'duchy',
@@ -237,7 +237,7 @@ function mapWithRival() {
 }
 
 describe('cityAlertReport', () => {
-  // CARTO-511: a city of its chain's polity, under another drawn over it — listed apart, never on alert.
+  // CARTO-511: a city of its chain's territory, under another drawn over it — listed apart, never on alert.
   describe('a disputed zone', () => {
     it('lists apart a city in a disputed zone, and keeps it off the alerts', () => {
       const report = cityAlertReport(mapWithRival(), [RIGHT, ACROSS], null)
@@ -248,7 +248,7 @@ describe('cityAlertReport', () => {
       ])
     })
 
-    it('tells a city in a disputed zone on one line: the polity holding it, under the other', () => {
+    it('tells a city in a disputed zone on one line: the territory holding it, under the other', () => {
       const text = formatCityAlerts(cityAlertReport(mapWithRival(), [RIGHT], null), '1100')
 
       expect(text.split('\n')).toEqual([
@@ -496,7 +496,7 @@ describe('openMapFolder', () => {
   const saved = saveYearDocument(map())
   const FILES = {
     'registry.json': saved.registry,
-    'polities.json': saved.polities,
+    'territories.json': saved.territories,
     'borders.json': saved.borders,
   }
 
@@ -504,7 +504,7 @@ describe('openMapFolder', () => {
     it('opens the map its three files hold', async () => {
       const document = await openMapFolder('years/1100', readerOf(FILES))
 
-      expect([document.year, document.polities.map(({ wikidata }) => wikidata)]).toEqual([
+      expect([document.year, document.territories.map(({ wikidata }) => wikidata)]).toEqual([
         1100,
         ['Q70972', 'Q12548'],
       ])
@@ -532,7 +532,7 @@ describe('openMapFolder', () => {
 
     it('refuses a file that is not JSON', async () => {
       const read = (file: string) =>
-        file === 'polities.json' ? Promise.resolve('{ not json') : readerOf(FILES)(file)
+        file === 'territories.json' ? Promise.resolve('{ not json') : readerOf(FILES)(file)
 
       await expect(openMapFolder('years/1100', read)).rejects.toThrow(SyntaxError)
     })

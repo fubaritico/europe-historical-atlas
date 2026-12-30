@@ -1,23 +1,23 @@
-import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
+import { TERRITORY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
-import type { PolityDraft } from './polityDraft'
+import type { TerritoryDraft } from './territoryDraft'
 import type { WikidataView } from './wikidataView'
 import type { TerritoryToAdd } from '../../persistence/cmsTerritory'
 import type { WikidataFacts } from '../../wikidata/wikidataFacts'
 
 /**
- * What the polity's form offers about the CMS (CARTO-498, the flow offline): the page of the territory it is tied to,
- * the territory ready to be added, or why it cannot be yet. Pure, so the dialogue's binding stays a few lines.
+ * What the territory's form offers about the CMS (CARTO-498, the flow offline): the page of the record it is tied to,
+ * the record ready to be added, or why it cannot be yet. Pure, so the dialogue's binding stays a few lines.
  */
 export type AddToCmsOffer =
-  /** Tied to a territory: its page, to complete it. */
+  /** Tied to a record: its page, to complete it. */
   | { kind: 'linked'; id: number }
   /** Ready: « Ajouter au CMS » creates this. */
   | { kind: 'ready'; territory: TerritoryToAdd }
   /** Not yet, and why — the form says it under the field. */
   | { kind: 'blocked'; reason: AddToCmsBlock }
 
-/** Why a polity cannot be added to the CMS yet. */
+/** Why a territory cannot be added to the CMS yet. */
 export type AddToCmsBlock =
   /** The Wikidata item is still being read. */
   | 'readingWikidata'
@@ -25,9 +25,9 @@ export type AddToCmsBlock =
   | 'wikidataFailed'
   /** What is typed is no Wikidata item: malformed, or unknown to Wikidata. */
   | 'badWikidata'
-  /** The item is a person or a page about Wikipedia, not a polity. */
-  | 'notAPolity'
-  /** No rank chosen: it is the territory's kind, required by the CMS. */
+  /** The item is a person or a page about Wikipedia, not a territory. */
+  | 'notATerritory'
+  /** No rank chosen: it is the record's kind, required by the CMS. */
   | 'noRank'
   /** Neither Wikidata nor the form gives a French name: the CMS's « Nom » is required. */
   | 'noFrenchName'
@@ -37,7 +37,7 @@ export type AddToCmsBlock =
   | 'badYear'
 
 /** The ranks, for the draft's rank to be checked among them. */
-const RANKS: ReadonlySet<string> = new Set(POLITY_RANKS)
+const RANKS: ReadonlySet<string> = new Set(TERRITORY_RANKS)
 
 /**
  * A year of the form, else Wikidata's when the field is empty.
@@ -53,21 +53,21 @@ function yearOf(typed: string, wikidata: number | null): number | null | undefin
 
 /** What the offer reads of the form. */
 type OfferDraft = Pick<
-  PolityDraft,
-  'name' | 'nameEn' | 'territory' | 'rank' | 'existsFrom' | 'existsTo' | 'wikidata'
+  TerritoryDraft,
+  'name' | 'nameEn' | 'cmsId' | 'rank' | 'existsFrom' | 'existsTo' | 'wikidata'
 >
 
 /**
- * What Wikidata says of the polity, or why it cannot be read yet. **No item typed is no obstacle** (CARTO-794, the dev,
- * 2026-12-23): the territory is created without one, and its number in the CMS is its identifier.
+ * What Wikidata says of the territory, or why it cannot be read yet. **No item typed is no obstacle** (CARTO-794, the dev,
+ * 2026-12-23): the record is created without one, and its number in the CMS is its identifier.
  * @param typed - the form's Wikidata field
  * @param view - what Wikidata says about it
- * @returns the facts, `null` for a polity with no item, or the reason to wait
+ * @returns the facts, `null` for a territory with no item, or the reason to wait
  */
 function factsOf(typed: string, view: WikidataView): WikidataFacts | null | AddToCmsBlock {
   switch (view.kind) {
     case 'found':
-      return view.facts.notASubject === null ? view.facts : 'notAPolity'
+      return view.facts.notASubject === null ? view.facts : 'notATerritory'
     case 'none':
       return typed.trim() === '' ? null : 'badWikidata'
     case 'unknown':
@@ -80,15 +80,15 @@ function factsOf(typed: string, view: WikidataView): WikidataFacts | null | AddT
 }
 
 /**
- * The names and the kind of the territory, or why they are missing: the French name is Wikidata's, else the form's; the
- * English one the form's, else Wikidata's (CARTO-843). Typed in the polity's form, it is saved on the map too; typed in
+ * The names and the kind of the record, or why they are missing: the French name is Wikidata's, else the form's; the
+ * English one the form's, else Wikidata's (CARTO-843). Typed in the territory's form, it is saved on the map too; typed in
  * the synchronisation dialogue, it goes to the CMS alone, and the map takes it when the author picks the CMS's side.
  * @param draft - the form's two names and its rank
- * @param facts - what Wikidata says, or `null` for a polity with no item
- * @returns the names and the kind, or the reason the polity cannot go to the CMS yet
+ * @param facts - what Wikidata says, or `null` for a territory with no item
+ * @returns the names and the kind, or the reason the territory cannot go to the CMS yet
  */
 function namesOf(
-  draft: Pick<PolityDraft, 'name' | 'nameEn' | 'rank'>,
+  draft: Pick<TerritoryDraft, 'name' | 'nameEn' | 'rank'>,
   facts: WikidataFacts | null
 ): Pick<TerritoryToAdd, 'name' | 'nameEn' | 'kind'> | AddToCmsBlock {
   if (draft.rank === null || !RANKS.has(draft.rank)) return 'noRank'
@@ -101,29 +101,29 @@ function namesOf(
 }
 
 /**
- * Whether the author has to type the English name the CMS requires: the polity is tied to no territory, it has none on
+ * Whether the author has to type the English name the CMS requires: the territory is tied to no record, it has none on
  * the map, and it has no Wikidata item, or one with no English name.
  * @param draft - the form's values
  * @param view - what Wikidata says about the item typed
- * @returns whether the synchronisation dialogue asks for it — the polity's form always shows the field
+ * @returns whether the synchronisation dialogue asks for it — the territory's form always shows the field
  */
 export function asksEnglishName(
-  draft: Pick<PolityDraft, 'territory' | 'nameEn' | 'wikidata'>,
+  draft: Pick<TerritoryDraft, 'cmsId' | 'nameEn' | 'wikidata'>,
   view: WikidataView
 ): boolean {
-  if (draft.territory !== null || draft.nameEn.trim() !== '') return false
+  if (draft.cmsId !== null || draft.nameEn.trim() !== '') return false
   const facts = factsOf(draft.wikidata, view)
   return typeof facts !== 'string' && (facts?.labels.en ?? null) === null
 }
 
 /**
- * The years of the territory — the form's, else Wikidata's.
+ * The years of the record — the form's, else Wikidata's.
  * @param draft - the form's years, as typed
- * @param facts - what Wikidata says, or `null` for a polity with no item
+ * @param facts - what Wikidata says, or `null` for a territory with no item
  * @returns the two years, or the reason when one is not a whole year
  */
 function yearsOf(
-  draft: Pick<PolityDraft, 'existsFrom' | 'existsTo'>,
+  draft: Pick<TerritoryDraft, 'existsFrom' | 'existsTo'>,
   facts: WikidataFacts | null
 ): Pick<TerritoryToAdd, 'existsFrom' | 'existsTo'> | AddToCmsBlock {
   const existsFrom = yearOf(draft.existsFrom, facts?.inception ?? null)
@@ -138,7 +138,7 @@ function yearsOf(
  * @returns the offer
  */
 export function addToCmsOffer(draft: OfferDraft, view: WikidataView): AddToCmsOffer {
-  const linked = draft.territory === null ? NaN : Number(draft.territory)
+  const linked = draft.cmsId === null ? NaN : Number(draft.cmsId)
   if (Number.isInteger(linked)) return { kind: 'linked', id: linked }
   const facts = factsOf(draft.wikidata, view)
   if (typeof facts === 'string') return { kind: 'blocked', reason: facts }

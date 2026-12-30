@@ -37,11 +37,14 @@ const reaching = (source: string, folder: string) => ({
 describe('eha/no-reach-into-component', () => {
   describe('happy path', () => {
     ruleTester.run('through the barrel only', rule, {
-      valid: [from('Editor.tsx', "import { PolitiesPanel } from './PolitiesPanel'")],
+      valid: [from('Editor.tsx', "import { TerritoriesPanel } from './TerritoriesPanel'")],
       invalid: [
         {
-          ...from('Editor.tsx', "import { useForm } from './PolitiesPanel/hooks/usePolityForm'"),
-          errors: [reaching('./PolitiesPanel/hooks/usePolityForm', 'PolitiesPanel')],
+          ...from(
+            'Editor.tsx',
+            "import { useForm } from './TerritoriesPanel/hooks/useTerritoryForm'"
+          ),
+          errors: [reaching('./TerritoriesPanel/hooks/useTerritoryForm', 'TerritoriesPanel')],
         },
       ],
     })
@@ -50,12 +53,18 @@ describe('eha/no-reach-into-component', () => {
   describe('variants', () => {
     ruleTester.run('every way in, and every way allowed', rule, {
       valid: [
-        from('Editor.tsx', "import { PolitiesPanel } from './PolitiesPanel/index'"),
+        from('Editor.tsx', "import { TerritoriesPanel } from './TerritoriesPanel/index'"),
         // Inside the folder, its files reach one another freely.
-        from('PolitiesPanel/PolitiesPanel.tsx', "import { Foot } from './internal/PolitiesFoot'"),
-        from('PolitiesPanel/internal/PolitiesFoot.tsx', "import { useX } from '../hooks/useX'"),
+        from(
+          'TerritoriesPanel/TerritoriesPanel.tsx',
+          "import { Foot } from './internal/TerritoriesFoot'"
+        ),
+        from(
+          'TerritoriesPanel/internal/TerritoriesFoot.tsx',
+          "import { useX } from '../hooks/useX'"
+        ),
         // A flat file at the components' root is no folder's inside.
-        from('Editor.tsx', "import { PolityList } from './PolityList'"),
+        from('Editor.tsx', "import { TerritoryList } from './TerritoryList'"),
         // A package is no component.
         from('Editor.tsx', "import { useState } from 'react'"),
         // What several components use sits beside `components/`, no folder's inside (the dev, 2026-10-22).
@@ -66,8 +75,8 @@ describe('eha/no-reach-into-component', () => {
       invalid: [
         // A folder named `shared` is no exception any more: a folder in `components/` is a component's.
         {
-          ...from('Editor/Editor.tsx', "import { polityRows } from '../shared/polityRows'"),
-          errors: [reaching('../shared/polityRows', 'shared')],
+          ...from('Editor/Editor.tsx', "import { territoryRows } from '../shared/territoryRows'"),
+          errors: [reaching('../shared/territoryRows', 'shared')],
         },
         // Nor are a component's helpers and catalogue anyone else's.
         {
@@ -75,32 +84,41 @@ describe('eha/no-reach-into-component', () => {
           errors: [reaching('../ToolRail/utils/headLabel', 'ToolRail')],
         },
         {
-          ...from('Editor.tsx', "import { Foot } from './PolitiesPanel/internal/PolitiesFoot'"),
-          errors: [reaching('./PolitiesPanel/internal/PolitiesFoot', 'PolitiesPanel')],
+          ...from(
+            'Editor.tsx',
+            "import { Foot } from './TerritoriesPanel/internal/TerritoriesFoot'"
+          ),
+          errors: [reaching('./TerritoriesPanel/internal/TerritoriesFoot', 'TerritoriesPanel')],
         },
         {
-          ...from('Editor.tsx', "import { PolitiesPanel } from './PolitiesPanel/PolitiesPanel'"),
+          ...from(
+            'Editor.tsx',
+            "import { TerritoriesPanel } from './TerritoriesPanel/TerritoriesPanel'"
+          ),
           errors: 1,
         },
         {
           ...from(
             'ToolRail/ToolRail.tsx',
-            "import { Foot } from '../PolitiesPanel/internal/PolitiesFoot'"
+            "import { Foot } from '../TerritoriesPanel/internal/TerritoriesFoot'"
           ),
           errors: 1,
         },
         {
-          ...from('Editor.tsx', "export { useX } from './PolitiesPanel/hooks/useX'"),
+          ...from('Editor.tsx', "export { useX } from './TerritoriesPanel/hooks/useX'"),
           errors: 1,
         },
-        { ...from('Editor.tsx', "export * from './PolitiesPanel/hooks/useX'"), errors: 1 },
+        { ...from('Editor.tsx', "export * from './TerritoriesPanel/hooks/useX'"), errors: 1 },
         {
-          ...from('Editor.tsx', "const m = import('./PolitiesPanel/internal/PolitiesFoot')"),
-          errors: [reaching('./PolitiesPanel/internal/PolitiesFoot', 'PolitiesPanel')],
+          ...from('Editor.tsx', "const m = import('./TerritoriesPanel/internal/TerritoriesFoot')"),
+          errors: [reaching('./TerritoriesPanel/internal/TerritoriesFoot', 'TerritoriesPanel')],
         },
         {
-          ...from('Editor.tsx', "type F = import('./PolitiesPanel/internal/PolitiesFoot').Foot"),
-          errors: [reaching('./PolitiesPanel/internal/PolitiesFoot', 'PolitiesPanel')],
+          ...from(
+            'Editor.tsx',
+            "type F = import('./TerritoriesPanel/internal/TerritoriesFoot').Foot"
+          ),
+          errors: [reaching('./TerritoriesPanel/internal/TerritoriesFoot', 'TerritoriesPanel')],
         },
       ],
     })
@@ -111,7 +129,7 @@ describe('eha/no-reach-into-component', () => {
       valid: [],
       invalid: [
         {
-          code: "import { Foot } from '../components/PolitiesPanel/internal/PolitiesFoot'",
+          code: "import { Foot } from '../components/TerritoriesPanel/internal/TerritoriesFoot'",
           filename: '/repo/packages/cartographer/src/state/store.ts',
           errors: 1,
         },
@@ -133,15 +151,15 @@ describe('eha/no-reach-into-component', () => {
     ruleTester.run('a path that climbs out and back in', rule, {
       valid: [
         from(
-          'PolitiesPanel/hooks/usePolityForm.ts',
-          "import { x } from '../../PolitiesPanel/internal/EditDialog'"
+          'TerritoriesPanel/hooks/useTerritoryForm.ts',
+          "import { x } from '../../TerritoriesPanel/internal/EditDialog'"
         ),
       ],
       invalid: [
         {
           ...from(
             'ToolRail/hooks/useX.ts',
-            "import { x } from '../../PolitiesPanel/hooks/usePolityForm'"
+            "import { x } from '../../TerritoriesPanel/hooks/useTerritoryForm'"
           ),
           errors: 1,
         },

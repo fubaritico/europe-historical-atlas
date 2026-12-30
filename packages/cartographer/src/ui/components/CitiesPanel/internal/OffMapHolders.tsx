@@ -8,7 +8,7 @@ import { FilterBox } from './FilterBox'
 import type { CityFiltersProps } from '../cityFiltersProps'
 
 /**
- * « Pas encore sur la carte » (CARTO-370, the dev, 2026-11-07): the holders the sources give that no polity of the map
+ * « Pas encore sur la carte » (CARTO-370, the dev, 2026-11-07): the holders the sources give that no territory of the map
  * carries, by name, then « Sans détenteur » — so that the cities in red, « pays à déclarer », can be reached too. Under
  * the dialogue's filter, only the boxes whose label answers it.
  * @param props - the choices, what is typed, the holders ticked and the callback

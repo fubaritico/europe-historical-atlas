@@ -82,8 +82,8 @@ describe('bake events', () => {
 
 describe('bakeFailureReason', () => {
   it('answers the last line the command said', () => {
-    expect(bakeFailureReason('a warning\n\nError: polities.json does not read\n  \n', 1)).toBe(
-      'Error: polities.json does not read'
+    expect(bakeFailureReason('a warning\n\nError: territories.json does not read\n  \n', 1)).toBe(
+      'Error: territories.json does not read'
     )
   })
 

@@ -15,7 +15,7 @@ export function keepListView(store: CartographerStoreHook, storage: PageStorage)
   const kept = readListView(storage)
   if (kept !== null) {
     const state = store.getState()
-    state.setListQuery('polities', kept.polityQuery)
+    state.setListQuery('territories', kept.territoryQuery)
     state.setListQuery('cities', kept.cityQuery)
     state.setCitiesShown(kept.shownCities, true)
     state.setCitiesAsPoints(kept.citiesAsPoints)
@@ -26,7 +26,7 @@ export function keepListView(store: CartographerStoreHook, storage: PageStorage)
       // A failed load of the cities empties those shown: the kept ones stay kept for the next load (review ARCH-002).
       if (store.getState().citiesLoad.state === 'failed') return
       writeListView(storage, {
-        polityQuery: queries.polities,
+        territoryQuery: queries.territories,
         cityQuery: queries.cities,
         shownCities: [...shown],
         citiesAsPoints: asPoints,

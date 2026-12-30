@@ -6,7 +6,7 @@
  * through a schema here rather than through hand-written guards
  * (`packages/core/src/data/yearFormat.ts` says why).
  *
- * **What this layer does NOT do**: the checks that need two files at once — a claim naming a polity the
+ * **What this layer does NOT do**: the checks that need two files at once — a claim naming a territory the
  * registry has never heard of, a ring index past the end of the anchor table. Those are `consistency`
  * failures and they live in `yearConsistency.ts`, because the taxonomy is only useful if a reader can tell
  * "this file is malformed" from "these files disagree".
@@ -15,10 +15,10 @@
 import { fetchWithin } from '../utils/fetchWithin'
 
 import { assetError, httpError } from './assetError'
-import { yearBordersSchema, yearPolitiesSchema, yearRegistrySchema } from './yearFormat'
+import { yearBordersSchema, yearRegistrySchema, yearTerritoriesSchema } from './yearFormat'
 
 import type { AssetKind } from './assetError'
-import type { YearBorders, YearPolities, YearRegistry } from './yearFormat'
+import type { YearBorders, YearRegistry, YearTerritories } from './yearFormat'
 import type { FetchLike } from '../utils/fetchWithin'
 
 /** Where the three files of one year are fetched from. */
@@ -26,7 +26,7 @@ export interface YearPaths {
   /** The registry's URL. */
   registry: string
   /** The territory file's URL. */
-  polities: string
+  territories: string
   /** The borders file's URL. */
   borders: string
 }
@@ -48,7 +48,7 @@ export interface SchemaError {
 }
 
 /**
- * Render an issue's path the way a person reads it: `polities[0].colour`.
+ * Render an issue's path the way a person reads it: `territories[0].colour`.
  * @param path - the issue's path segments, numbers for array indices
  * @returns the path as one string, `payload` when the problem is the value itself
  */
@@ -105,8 +105,8 @@ export function parseYearRegistry(value: unknown, source: string): YearRegistry 
  * @param source - where it came from, for the message
  * @returns the territory
  */
-export function parseYearPolities(value: unknown, source: string): YearPolities {
-  return checkPayload('yearPolities', source, yearPolitiesSchema, value)
+export function parseYearTerritories(value: unknown, source: string): YearTerritories {
+  return checkPayload('yearTerritories', source, yearTerritoriesSchema, value)
 }
 
 /**
@@ -154,13 +154,13 @@ async function fetchAndRead<T>(
 export async function fetchYearFiles(
   paths: YearPaths,
   fetchFile: FetchLike = fetchWithin
-): Promise<{ registry: YearRegistry; polities: YearPolities; borders: YearBorders }> {
-  const [registry, polities, borders] = await Promise.all([
+): Promise<{ registry: YearRegistry; territories: YearTerritories; borders: YearBorders }> {
+  const [registry, territories, borders] = await Promise.all([
     fetchAndRead('yearRegistry', paths.registry, parseYearRegistry, fetchFile),
-    fetchAndRead('yearPolities', paths.polities, parseYearPolities, fetchFile),
+    fetchAndRead('yearTerritories', paths.territories, parseYearTerritories, fetchFile),
     fetchAndRead('yearBorders', paths.borders, parseYearBorders, fetchFile),
   ])
-  return { registry, polities, borders }
+  return { registry, territories, borders }
 }
 
 /**
@@ -173,7 +173,7 @@ export function yearPaths(base: string, forYear: number | string): YearPaths {
   const folder = `${base.replace(/\/$/, '')}/${String(forYear)}`
   return {
     registry: `${folder}/registry.json`,
-    polities: `${folder}/polities.json`,
+    territories: `${folder}/territories.json`,
     borders: `${folder}/borders.json`,
   }
 }

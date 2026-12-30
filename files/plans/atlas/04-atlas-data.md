@@ -120,7 +120,7 @@ everything else automatically from an editable palette, respecting adjacency so 
 - **More pinned colours, one per power, stable across all centuries.** This is what EU4 actually does —
   a country has *its* colour, always, and recognising Castile at a glance is the whole point. It is also
   a straight extension of what exists: rules added to `REGION_COLOR_RULES`.
-- **A different palette per era.** The same polity would then change colour between centuries, which
+- **A different palette per era.** The same territory would then change colour between centuries, which
   costs the recognition the first reading is built on. It buys period flavour — a 12th-century sheet
   that does not look like an 18th-century one.
 
@@ -146,7 +146,7 @@ What it needs:
 - an explicit, versioned mapping — year (or interval) → provider → licence → local path,
 - provenance visible in the app, since CC-BY-style sources require attribution,
 - coverage stated per provider: OHM is 93.8 % of Europe by surface at 1700 and 61.8 % at 1500, measured
-  by **area, never by counting polities**.
+  by **area, never by counting territories**.
 
 This precedes the contribution tooling of chapter 06 rather than waiting for it: hand-authored years will
 need somewhere to declare their own provenance, and that is the same table.

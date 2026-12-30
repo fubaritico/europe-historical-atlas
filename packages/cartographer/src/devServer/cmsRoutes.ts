@@ -11,7 +11,7 @@
 export const CMS_SESSION_ROUTE = '/__cms/session'
 
 /**
- * « Ajouter au CMS » (CARTO-498): `POST` creates a polity's territory with the session of whoever is signed in. The two
+ * « Ajouter au CMS » (CARTO-498): `POST` creates a territory's record with the session of whoever is signed in. The two
  * statuses the page acts on: **503** when the CMS does not answer (the page asks to start it and try again), **401**
  * when nobody is signed in or the CMS refuses the session (the page opens the session's dialogue).
  */

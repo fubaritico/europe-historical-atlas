@@ -1,0 +1,19 @@
+{
+  "title": "Territories",
+  "actionsLabel": "Territory actions",
+  "deleteNeedsTerritory": "Select a territory to delete",
+  "deleteQuestion": "{what, select, none {Delete {name}?} rings {Delete {name}? Its {rings, plural, one {# ring goes} other {# rings go}}.} vassals {Delete {name}? Its {vassals, plural, one {# vassal becomes} other {# vassals become}} sovereign.} both {Delete {name}? Its {rings, plural, one {# ring goes} other {# rings go}}; its {vassals, plural, one {# vassal becomes} other {# vassals become}} sovereign.} other {{what}}}",
+  "deleteResult": "deleted {name} — {rings, plural, one {# ring} other {# rings}}{vassals, plural, =0 {} one {, # vassal now sovereign} other {, # vassals now sovereign}} · ctrl+Z brings it back",
+  "createStep": "create {name}",
+  "editStep": "edit {name}",
+  "deleteStep": "delete {name}",
+  "deleteGone": "nothing deleted: {name} is no longer in the year",
+  "deleteSeveralQuestion": "Delete {count} territories: {names}?{rings, plural, =0 {} one { Their # ring goes.} other { Their # rings go.}}{vassals, plural, =0 {} one { # vassal becomes sovereign.} other { # vassals become sovereign.}}",
+  "deleteSeveralResult": "deleted {count} territories — {rings, plural, one {# ring} other {# rings}}{vassals, plural, =0 {} one {, # vassal now sovereign} other {, # vassals now sovereign}} · ctrl+Z brings them back",
+  "deleteSeveralStep": "delete {count} territories",
+  "deleteSeveralGone": "You cannot delete these {count} territories: one of them is no longer in the year — an undo took it out after you chose it. Choose them again in the list.",
+  "dropStep": "put {name} {side, select, front {in front of} back {behind} other {{side}}} {beside}",
+  "dropped": "{name} put {side, select, front {in front of} back {behind} other {{side}}} {beside} · ctrl+Z undoes it",
+  "dropRefused": "nothing moved: {name} is ranged among its siblings, and {beside} owes another suzerain",
+  "dropInPlace": "nothing moved: {name} already stands there"
+}

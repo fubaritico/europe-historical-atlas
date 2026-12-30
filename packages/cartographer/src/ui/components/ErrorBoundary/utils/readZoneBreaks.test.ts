@@ -9,7 +9,7 @@ afterEach(() => {
 describe('readZoneBreaks', () => {
   describe('happy path', () => {
     it('breaks the zone the address names', () => {
-      expect([...readZoneBreaks('?break=polities-panel')]).toEqual(['polities-panel'])
+      expect([...readZoneBreaks('?break=territories-panel')]).toEqual(['territories-panel'])
     })
 
     it('breaks nothing when the address names nothing', () => {
@@ -34,10 +34,10 @@ describe('readZoneBreaks', () => {
   describe('managed errors', () => {
     it('leaves out a name that is no zone, and says so with the zones there are', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      expect([...readZoneBreaks('?break=polities,map')]).toEqual(['map'])
+      expect([...readZoneBreaks('?break=territories,map')]).toEqual(['map'])
       expect(warn).toHaveBeenCalledTimes(1)
-      expect(warn.mock.calls[0]?.[0]).toContain('?break=polities names no zone')
-      expect(warn.mock.calls[0]?.[0]).toContain('polities-panel')
+      expect(warn.mock.calls[0]?.[0]).toContain('?break=territories names no zone')
+      expect(warn.mock.calls[0]?.[0]).toContain('territories-panel')
     })
 
     it('does not match a zone by another case', () => {

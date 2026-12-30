@@ -27,8 +27,8 @@ from shapely.geometry import shape, Point
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 mp, before = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/')
-d = json.load(open(mp + '/polities.json')); A = d['anchors']
-db = json.load(open(before + '/polities.json')); regb = {p['id']: p for p in json.load(open(before + '/registry.json'))['polities']}
+d = json.load(open(mp + '/territories.json')); A = d['anchors']
+db = json.load(open(before + '/territories.json')); regb = {p['id']: p for p in json.load(open(before + '/registry.json'))['territories']}
 held = unary_union([g.buffer(0) for g in compose.fills(db, regb).values()]).buffer(0.0005)   # ~50 m
 CLOSE = (float(sys.argv[sys.argv.index('--close-m') + 1]) if '--close-m' in sys.argv else 150.0) / 1000
 SEA_TOL = float(sys.argv[sys.argv.index('--sea-km') + 1]) if '--sea-km' in sys.argv else 2.0
@@ -97,4 +97,4 @@ for c in d['claims']:
     c['rings'] = [next(it) for _ in c['rings']]
 print(f'ring points {start} → {sum(len(r) for r in rings)}')
 if '--write' in sys.argv:
-    json.dump(d, open(mp + '/polities.json', 'w')); print('written', mp)
+    json.dump(d, open(mp + '/territories.json', 'w')); print('written', mp)

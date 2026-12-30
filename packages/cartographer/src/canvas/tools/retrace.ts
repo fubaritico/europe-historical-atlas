@@ -16,7 +16,7 @@ import {
   onTakeStart,
   retraceHandles,
   takeSentences,
-  takesTerritory,
+  takesGround,
 } from './retraceTake'
 import {
   closeOutline,
@@ -46,7 +46,7 @@ import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
  * points, the Pencil), and a click on another of its anchors, on the same outline, replaces the stretch
  * between them — in one undo step, every ring over that stretch following.
  *
- * **A polity with no territory yet takes one with it** (the dev, 2026-11-13: *« creuser le duché dans l'espace non
+ * **A territory with no ground yet takes one with it** (the dev, 2026-11-13: *« creuser le duché dans l'espace non
  * vassalisé du Saint-Empire »*, refused because it had no anchor to start on): the run starts and ends on any anchor of
  * any outline, and the stretch of that outline between the two closes it — the side the run changes least, the other with ‹alt› —
  * then it closes as the Pen closes, carved out of its suzerain.
@@ -59,8 +59,8 @@ import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 /** The step kind a retrace is recorded under. */
 export const RETRACE_KIND = 'retrace'
 
-/** A polity the tools act on: its id and its name. */
-interface Polity {
+/** A territory the tools act on: its id and its name. */
+interface Territory {
   /** Its id. */
   id: string
   /** Its name, verbatim, for what the bar says. */
@@ -70,17 +70,17 @@ interface Polity {
 /**
  * The target's anchor under the pointer that a retrace may start or end on — not one the run already holds.
  * @param context - the document, the session and the projection
- * @param polityId - the target
+ * @param territoryId - the target
  * @param at - the pointer, in screen pixels
  * @returns the anchor, or `null`
  */
 export function retraceAnchorUnder(
   context: GestureContext,
-  polityId: string,
+  territoryId: string,
   at: Point
 ): number | null {
   const held = new Set(context.session.outline.map((point) => point.anchor))
-  const handles = retraceHandles(context.store.getState().document, polityId).filter(
+  const handles = retraceHandles(context.store.getState().document, territoryId).filter(
     (index) => !held.has(index)
   )
   return nearestAmong(context.anchorsOnScreen(), handles, at, context.radius)
@@ -92,19 +92,19 @@ export function retraceAnchorUnder(
  * both start here, so a run can never begin on anything but an anchor of the outline it corrects — a run
  * begun on a free point could never end.
  * @param context - the session and the store
- * @param polity - the target
+ * @param territory - the target
  * @param at - the pointer, in screen pixels
  * @returns `true` when the run started, `false` when the press was refused — and said
  */
-function startRetrace(context: GestureContext, polity: Polity, at: Point): boolean {
-  const anchor = retraceAnchorUnder(context, polity.id, at)
+function startRetrace(context: GestureContext, territory: Territory, at: Point): boolean {
+  const anchor = retraceAnchorUnder(context, territory.id, at)
   if (anchor === null) {
-    const taking = takesTerritory(context.store.getState().document, polity.id)
+    const taking = takesGround(context.store.getState().document, territory.id)
     console.warn(
-      `${TAG} nothing retraced: the press is on no anchor of ${taking ? 'any outline' : polity.name}.`
+      `${TAG} nothing retraced: the press is on no anchor of ${taking ? 'any outline' : territory.name}.`
     )
     context.report(
-      context.words.t(taking ? 'takeStartPrompt' : 'retraceStartPrompt', { name: polity.name })
+      context.words.t(taking ? 'takeStartPrompt' : 'retraceStartPrompt', { name: territory.name })
     )
     return false
   }
@@ -136,10 +136,10 @@ export function retracePencilStart(
   if (context.store.getState().tool !== 'retrace' || context.session.outline.length > 0) {
     return 'drawing'
   }
-  const polity = resolvedTarget(context)
+  const territory = resolvedTarget(context)
   // Nobody aimed at: the Pencil's own refusal says so.
-  if (polity === null) return 'drawing'
-  return startRetrace(context, polity, at) ? 'started' : 'refused'
+  if (territory === null) return 'drawing'
+  return startRetrace(context, territory, at) ? 'started' : 'refused'
 }
 
 /**
@@ -191,7 +191,7 @@ export function replacedSide(
  * Why a retrace was refused, in the words of the gesture — the reason alone, each caller leading it with
  * its own words (*"not retraced: "* after a click, *"cannot end here: "* before one, QUAL-002).
  * @param refusal - what the document answered
- * @param document - for the polities' names
+ * @param document - for the territories' names
  * @param targetName - the target's name
  * @param t - the canvas's messages
  * @returns the reason
@@ -209,7 +209,7 @@ export function refusalReason(
       return t('refusedDressedRun')
     case 'too-short':
       return t('refusedTooShort', {
-        holder: nameOf(document, refusal.polity, t),
+        holder: nameOf(document, refusal.territory, t),
         min: MIN_RING_ANCHORS,
       })
     case 'not-an-arc':
@@ -221,7 +221,7 @@ export function refusalReason(
 /**
  * Say, after the click, why a retrace was refused.
  * @param refusal - what the document answered
- * @param document - for the polities' names
+ * @param document - for the territories' names
  * @param targetName - the target's name
  * @param t - the canvas's messages
  * @returns the sentence, for the result zone
@@ -236,20 +236,20 @@ export function refusalMessage(
 }
 
 /**
- * A ring holder's name: a polity's, verbatim, or "a deliberate gap".
+ * A ring holder's name: a territory's, verbatim, or "a deliberate gap".
  * @param document - the document
- * @param polity - the polity's id, or `null` for a gap
+ * @param territory - the territory's id, or `null` for a gap
  * @param t - the canvas's messages, for the gap's words
  * @returns the name
  */
 function nameOf(
   document: YearDocument,
-  polity: string | null,
+  territory: string | null,
   t: Translate<CanvasMessageKey>
 ): string {
-  if (polity === null) return t('deliberateGap')
+  if (territory === null) return t('deliberateGap')
   // An id the registry lacks is reported by `documentFaults`; here the id itself is the honest name.
-  return document.polities.find((each) => each.id === polity)?.name ?? polity
+  return document.territories.find((each) => each.id === territory)?.name ?? territory
 }
 
 /**
@@ -278,7 +278,7 @@ export function doneMessage(
  * What a retrace does to the others, for the bar and the result zone: the neighbours that follow, and the
  * rings that touch the stretch and keep their points — never left unsaid (`rules/error-handling.md`).
  * @param effect - the neighbours that follow and the holders left untouched
- * @param effect.neighbours - the polities whose rings take the new run too
+ * @param effect.neighbours - the territories whose rings take the new run too
  * @param effect.untouched - the holders of rings that only touch the stretch
  * @param document - for the names
  * @param t - the canvas's messages
@@ -321,14 +321,14 @@ function refuseEnd(context: GestureContext, before: number, message: string): vo
  * The two ends of the stretch, when the click just landed on another of the target's anchors — `null`
  * while the run is still being drawn: the click landed on a free point, the water, or a neighbour's anchor.
  * @param context - the session and the store
- * @param polity - the target
+ * @param territory - the target
  * @param before - how many points the run held before the click: the last of them is where the run was, what the
  *   click laid on its way to the end (a point on the water) not counted
  * @returns the start and end anchors, or `null`
  */
 function endsOfRun(
   context: GestureContext,
-  polity: Polity,
+  territory: Territory,
   before: number
 ): { from: number; to: number } | null {
   const outline = context.session.outline
@@ -336,57 +336,57 @@ function endsOfRun(
   const to = outline.at(-1)?.anchor ?? null
   if (outline.length < 2 || from === null || to === null) return null
   const { document } = context.store.getState()
-  if (!retraceHandles(document, polity.id).includes(to)) return null
+  if (!retraceHandles(document, territory.id).includes(to)) return null
   // A target taking its territory follows a border while it clicks that border's points (`endsTheRun`).
-  return endsTheRun(document, polity.id, outline[before - 1], to) ? { from, to } : null
+  return endsTheRun(document, territory.id, outline[before - 1], to) ? { from, to } : null
 }
 
 /**
  * End a run for a target with no territory: the border between the two ends closes it — the side the run changes least, the other
  * with ‹alt› — and it closes as the Pen closes, carved out of its suzerain (`closeOutline`).
  * @param context - the session and the store
- * @param polity - the target
+ * @param territory - the target
  * @param ends - the run's two ends
  * @param ends.from - the anchor the run starts on
  * @param ends.to - the anchor it ends on
  * @param before - how many points the run held before the click
  */
-function takeTerritory(
+function takeGround(
   context: GestureContext,
-  polity: Polity,
+  territory: Territory,
   ends: { from: number; to: number },
   before: number
 ): void {
-  const arcs = borderBetween(context.store.getState().document, polity.id, ends)
+  const arcs = borderBetween(context.store.getState().document, territory.id, ends)
   if (arcs === null) {
-    refuseEnd(context, before, context.words.t('takeNoBorder', { name: polity.name }))
+    refuseEnd(context, before, context.words.t('takeNoBorder', { name: territory.name }))
     return
   }
   if (!closeWithBorder(context, replacedSide(context, arcs, ends, outlineOnScreen(context)))) {
-    refuseEnd(context, before, context.words.t('takeNoSource', { name: polity.name }))
+    refuseEnd(context, before, context.words.t('takeNoSource', { name: territory.name }))
   }
 }
 
 /**
  * After a click: when it landed on another of the target's anchors, replace the stretch.
  * @param context - the session and the store
- * @param polity - the target
+ * @param territory - the target
  * @param before - how many points the run held before the click
  */
-function endRetrace(context: GestureContext, polity: Polity, before: number): void {
-  const ends = endsOfRun(context, polity, before)
+function endRetrace(context: GestureContext, territory: Territory, before: number): void {
+  const ends = endsOfRun(context, territory, before)
   if (ends === null) return
   const { document } = context.store.getState()
-  if (takesTerritory(document, polity.id)) {
-    takeTerritory(context, polity, ends, before)
+  if (takesGround(document, territory.id)) {
+    takeGround(context, territory, ends, before)
     return
   }
-  const arcs = retraceArcs(document, polity.id, ends.from, ends.to)
+  const arcs = retraceArcs(document, territory.id, ends.from, ends.to)
   if (arcs === null) {
     refuseEnd(
       context,
       before,
-      refusalMessage({ kind: 'no-ring' }, document, polity.name, context.words.t)
+      refusalMessage({ kind: 'no-ring' }, document, territory.name, context.words.t)
     )
     return
   }
@@ -396,21 +396,24 @@ function endRetrace(context: GestureContext, polity: Polity, before: number): vo
     return
   }
   const replaced = replacedSide(context, arcs, ends, outlineOnScreen(context))
-  const step = { kind: RETRACE_KIND, label: context.words.t('stepRetrace', { name: polity.name }) }
+  const step = {
+    kind: RETRACE_KIND,
+    label: context.words.t('stepRetrace', { name: territory.name }),
+  }
   const answer = context.store
     .getState()
-    .retraceStretch(polity.id, ends.from, ends.to, replaced, points, step)
+    .retraceStretch(territory.id, ends.from, ends.to, replaced, points, step)
   if (!isRetraceRefusal(answer)) {
     clearOutline(context.session)
     context.report(
-      doneMessage(answer, context.store.getState().document, polity.name, context.words.t)
+      doneMessage(answer, context.store.getState().document, territory.name, context.words.t)
     )
     return
   }
   if (answer.kind === 'not-an-arc' || answer.kind === 'bad-anchor') {
     console.error(`${TAG} the document refused a retrace the tool had checked (${answer.kind}).`)
   }
-  refuseEnd(context, before, refusalMessage(answer, document, polity.name, context.words.t))
+  refuseEnd(context, before, refusalMessage(answer, document, territory.name, context.words.t))
 }
 
 /**
@@ -455,21 +458,21 @@ function slideStart(context: GestureContext): void {
  * @param at - the pointer, in screen pixels
  */
 export function retraceClick(context: GestureContext, at: Point): void {
-  const polity = resolvedTarget(context)
-  if (polity === null) {
-    console.warn(`${TAG} nothing retraced: select a polity to retrace first.`)
+  const territory = resolvedTarget(context)
+  if (territory === null) {
+    console.warn(`${TAG} nothing retraced: select a territory to retrace first.`)
     return
   }
   if (context.session.outline.length === 0) {
-    startRetrace(context, polity, at)
+    startRetrace(context, territory, at)
     return
   }
   // A territory closes on its first point too, as the Pen closes an outline.
-  if (onTakeStart(context, at) && takesTerritory(context.store.getState().document, polity.id)) {
+  if (onTakeStart(context, at) && takesGround(context.store.getState().document, territory.id)) {
     closeOutline(context)
     return
   }
-  const end = retraceAnchorUnder(context, polity.id, at)
+  const end = retraceAnchorUnder(context, territory.id, at)
   const before = context.session.outline.length
   // Following the water, the end is reached along it (`H-46`: the stretch is replaced by *the water that
   // joins them*); otherwise the click places as the Pen does.
@@ -477,7 +480,7 @@ export function retraceClick(context: GestureContext, at: Point): void {
   // The preview promised this anchor (`retraceView` reads the same lookup): keep what the click laid and
   // join it, rather than let the water nearby take the end.
   if (end !== null && context.session.outline.at(-1)?.anchor !== end) joinEnd(context, end)
-  endRetrace(context, polity, before)
+  endRetrace(context, territory, before)
 }
 
 /**
@@ -530,37 +533,37 @@ export interface RetraceView {
  * What ⟨retrace⟩ shows for the pointer where it is — the one rule its preview and its sentence read, so
  * what the bar promises is what the click does.
  * @param context - the session, the store, and whether ‹alt› is held
- * @param polity - the target
+ * @param territory - the target
  * @param pointer - the pointer, in screen pixels, or `null` off the canvas
  * @returns the stretch it would replace and the sentence
  */
 export function retraceView(
   context: GestureContext,
-  polity: Polity,
+  territory: Territory,
   pointer: Point | null
 ): RetraceView {
   const outline = context.session.outline
-  const under = pointer === null ? null : retraceAnchorUnder(context, polity.id, pointer)
-  if (takesTerritory(context.store.getState().document, polity.id)) {
-    return { replaced: null, ...takeSentences(context, polity.name, under, pointer) }
+  const under = pointer === null ? null : retraceAnchorUnder(context, territory.id, pointer)
+  if (takesGround(context.store.getState().document, territory.id)) {
+    return { replaced: null, ...takeSentences(context, territory.name, under, pointer) }
   }
   if (outline.length === 0) {
     return {
       replaced: null,
       sentence: context.words.t(under === null ? 'retracingToStart' : 'retracingStartHere', {
-        name: polity.name,
+        name: territory.name,
       }),
     }
   }
   const from = outline[0]?.anchor ?? null
   if (from === null || under === null || pointer === null) return { replaced: null, sentence: null }
-  return endView(context, polity, { from, to: under }, pointer)
+  return endView(context, territory, { from, to: under }, pointer)
 }
 
 /**
  * What ending on the anchor under the pointer would do: the stretch it would replace, or why it would not.
  * @param context - the session, the store, and whether ‹alt› is held
- * @param polity - the target
+ * @param territory - the target
  * @param ends - the start anchor and the one under the pointer
  * @param ends.from - the anchor the retrace started on
  * @param ends.to - the anchor under the pointer, where it would end
@@ -569,40 +572,40 @@ export function retraceView(
  */
 function endView(
   context: GestureContext,
-  polity: Polity,
+  territory: Territory,
   ends: { from: number; to: number },
   pointer: Point
 ): RetraceView {
   const { document } = context.store.getState()
-  const arcs = retraceArcs(document, polity.id, ends.from, ends.to)
+  const arcs = retraceArcs(document, territory.id, ends.from, ends.to)
   if (arcs === null) {
     return {
       replaced: null,
-      sentence: context.words.t('retracingOtherOutline', { name: polity.name }),
+      sentence: context.words.t('retracingOtherOutline', { name: territory.name }),
     }
   }
   const run: OutlinePoint[] = context.session.outline.slice(1)
   if (movesStart(run, arcs)) {
     return {
       replaced: null,
-      sentence: context.words.t('retracingMovesStart', { name: polity.name }),
+      sentence: context.words.t('retracingMovesStart', { name: territory.name }),
     }
   }
   const replaced = replacedSide(context, arcs, ends, [...outlineOnScreen(context), pointer])
-  const check = checkRetraceRun(document, polity.id, ends.from, ends.to, replaced, run)
+  const check = checkRetraceRun(document, territory.id, ends.from, ends.to, replaced, run)
   if (isRetraceRefusal(check)) {
     return {
       replaced: null,
       sentence: context.words.t('retracingCannotEnd', {
-        name: polity.name,
-        reason: refusalReason(check, document, polity.name, context.words.t),
+        name: territory.name,
+        reason: refusalReason(check, document, territory.name, context.words.t),
       }),
     }
   }
   return {
     replaced: stretchOnScreen(context, ends.from, replaced, ends.to),
     sentence: context.words.t('retracingReplaces', {
-      name: polity.name,
+      name: territory.name,
       count: replaced.length,
       consequences: consequences(check, document, context.words.t),
     }),

@@ -6,11 +6,11 @@ import { IconButton } from '@fubaritico/react/IconButton'
 import { Input } from '@fubaritico/react/Input'
 
 import { ErrorBoundary } from '../components/ErrorBoundary'
-import { PolityForm } from '../components/PolityForm'
-import { PolityList } from '../components/PolityList'
-import { PolityStackMenu } from '../components/PolityStackMenu'
+import { TerritoryForm } from '../components/TerritoryForm'
+import { TerritoryList } from '../components/TerritoryList'
+import { TerritoryStackMenu } from '../components/TerritoryStackMenu'
 import { ToolRail } from '../components/ToolRail'
-import { EMPTY_DRAFT, RANKS } from '../utils/polityDraft'
+import { EMPTY_DRAFT, RANKS } from '../utils/territoryDraft'
 
 import { BarIconCandidates } from './BarIconCandidates'
 import { BrokenZone } from './BrokenZone'
@@ -19,9 +19,9 @@ import { StartIconCandidates } from './StartIconCandidates'
 import { StartScreenPlate } from './StartScreenPlate'
 
 import type { WorkbenchEntry } from './Workbench'
-import type { PolityRow } from '../utils/polityRows'
+import type { TerritoryRow } from '../utils/territoryRows'
 
-/** Polities a new one could owe homage to, as the suzerain list offers them. */
+/** Territories a new one could owe homage to, as the suzerain list offers them. */
 const SUZERAINS = [
   { value: 'hre', label: 'Holy Roman Empire' },
   { value: 'byzantium', label: 'Byzantine Empire' },
@@ -50,15 +50,15 @@ const INERT = {
  * can be looked at the second it is saved. Add one whenever a piece of the chrome has a state worth
  * judging on its own: an empty form, a filled one, an error.
  */
-/** {Polities}' rows for the plate: two groups and a vassal, front first (s16). */
-const PLATE_ROWS: PolityRow[] = [
+/** {Territories}' rows for the plate: two groups and a vassal, front first (s16). */
+const PLATE_ROWS: TerritoryRow[] = [
   {
     id: 'hre',
     name: 'Holy Roman Empire',
     rank: 'empire',
     dates: '962–1806',
     colour: '#c29646',
-    hasTerritory: true,
+    hasGround: true,
     depth: 0,
     suzerainName: null,
     wikidata: null,
@@ -69,7 +69,7 @@ const PLATE_ROWS: PolityRow[] = [
     rank: 'kingdom',
     dates: '987–',
     colour: '#54719b',
-    hasTerritory: true,
+    hasGround: true,
     depth: 0,
     suzerainName: null,
     wikidata: null,
@@ -80,7 +80,7 @@ const PLATE_ROWS: PolityRow[] = [
     rank: 'duchy',
     dates: '–',
     colour: '#6f8a52',
-    hasTerritory: true,
+    hasGround: true,
     depth: 1,
     suzerainName: 'Reaume de France',
     wikidata: null,
@@ -91,7 +91,7 @@ const PLATE_ROWS: PolityRow[] = [
     rank: 'kingdom',
     dates: '1025–',
     colour: '#b8554a',
-    hasTerritory: false,
+    hasGround: false,
     depth: 0,
     suzerainName: null,
     wikidata: null,
@@ -178,12 +178,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     render: () => <ColorPicker defaultValue={BLUE} nullable density="compact" />,
   },
   {
-    id: 'polity-list',
+    id: 'territory-list',
     title: 'Territories list',
     note: "{Territories}' list after design/01: a subhead naming the year and the count, one 24px row per territory — swatch, name, the no-outline chip, rank and dates — as the tree of groups, front first, Aquitaine a vassal of France (s16). Reaume de France is the target. Click a row, or focus the list and use the arrows and Enter.",
     render: () => (
       <div className="workbench__panel">
-        <PolityList
+        <TerritoryList
           year={1100}
           targetId="fr-couronne"
           onChoose={() => undefined}
@@ -200,13 +200,13 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     ),
   },
   {
-    id: 'polity-stack-menu',
+    id: 'territory-stack-menu',
     title: 'Stacking menu',
     note: "A {Territories} row's menu (s16), opened at a point: Edit properties…, Copy, Copy the sheet, the paste named after the clipboard (CARTO-345), then the four Arrange commands, Bring to Front and Bring Forward disabled — the territory is already at the front among its siblings. The design system's Menu, placed by our shell.",
     width: 300,
     render: () => (
       <div className="workbench__panel" style={{ height: 220 }}>
-        <PolityStackMenu
+        <TerritoryStackMenu
           name="Reaume de France"
           at={{ x: 40, y: 40 }}
           moves={{ front: false, forward: false, backward: true, back: true }}
@@ -330,12 +330,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     ),
   },
   {
-    id: 'polity-form',
+    id: 'territory-form',
     title: 'Territory form',
     note: '[+ New territory] opens this, inside the Modal. Empty: nothing typed, every list on none.',
     width: 360,
     render: () => (
-      <PolityForm
+      <TerritoryForm
         title="New territory"
         draft={EMPTY_DRAFT}
         errors={{}}
@@ -351,12 +351,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     ),
   },
   {
-    id: 'polity-form-refused',
+    id: 'territory-form-refused',
     title: 'Territory form, refused',
     note: 'OK pressed with an id the year already holds and a year that is not a number: each message sits under its own field. The short name is forced: its box ticked.',
     width: 360,
     render: () => (
-      <PolityForm
+      <TerritoryForm
         title="New territory"
         draft={{
           ...EMPTY_DRAFT,
@@ -384,12 +384,12 @@ export const WORKBENCH_ENTRIES: readonly WorkbenchEntry[] = [
     ),
   },
   {
-    id: 'polity-form-colour',
+    id: 'territory-form-colour',
     title: 'Territory form, colour chosen',
     note: 'Colour taken off automatic: the swatch shows it and the hex reads it. Press the swatch to judge the compact popover against the fields — it opens above, as it does inside the Modal.',
     width: 360,
     render: () => (
-      <PolityForm
+      <TerritoryForm
         title="New territory"
         draft={{
           ...EMPTY_DRAFT,

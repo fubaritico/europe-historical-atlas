@@ -1,7 +1,7 @@
 /**
- * Cut each polity into triangles that lie flat on the relief — the geometry of an exact fill.
+ * Cut each territory into triangles that lie flat on the relief — the geometry of an exact fill.
  *
- * The atlas used to colour polities through a 1.9 km grid baked into the terrain texture, so at close
+ * The atlas used to colour territories through a 1.9 km grid baked into the terrain texture, so at close
  * zoom the colour missed the border line by a cell (2026-10-16). Cut from the same outlines as the
  * lines, a fill meets them exactly at any zoom.
  *
@@ -14,7 +14,7 @@
  *   kept when the even-odd rule says its centroid is in.
  *
  * **The fill rule is even-odd, the Cartographer's**, and it holds exactly even where a ring crosses
- * itself or overlaps another of the same polity — 19 polities of 1100 did on 2026-10-16, and a
+ * itself or overlaps another of the same territory — 19 territories of 1100 did on 2026-10-16, and a
  * triangulator filled their overlaps wrong (the first version of this module, `earcut`, did).
  *
  * Works in **cell units** (`x = u · segX`, `y = v · segY`), where the grid lines are the integers, and
@@ -85,7 +85,7 @@ export function edgesOf(rings: readonly (readonly number[])[]): Edge[] {
 
 /**
  * The edges filed by the grid rows they span, so a test reads only the edges that can cross its row —
- * the rings of a large polity run to thousands of vertices. Clamped to the grid, so an aberrant coordinate
+ * the rings of a large territory run to thousands of vertices. Clamped to the grid, so an aberrant coordinate
  * cannot file an edge under billions of rows (session review SEC-001).
  * @param edges - the edges
  * @param grid - the relief's subdivision
@@ -474,7 +474,7 @@ function fillInteriorRow(
 }
 
 /**
- * A polity's outline made ready to be cut: its edges by row, the cells they cross, and the even-odd test.
+ * A territory's outline made ready to be cut: its edges by row, the cells they cross, and the even-odd test.
  */
 export interface PreparedFill {
   /** The outline's edges filed by the rows they span. */
@@ -486,8 +486,8 @@ export interface PreparedFill {
 }
 
 /**
- * Make a polity's outline ready to be cut.
- * @param region - the polity, its rings in `(u, v)`, outer and holes alike
+ * Make a territory's outline ready to be cut.
+ * @param region - the territory, its rings in `(u, v)`, outer and holes alike
  * @param region.rings - the rings
  * @param grid - the relief's subdivision
  * @returns what the cut reads
@@ -504,10 +504,10 @@ export function prepareFill(
 }
 
 /**
- * Every polity's fill, as triangles lying flat on the relief.
- * @param regions - the polities, each with its rings in `(u, v)`, outer and holes alike
+ * Every territory's fill, as triangles lying flat on the relief.
+ * @param regions - the territories, each with its rings in `(u, v)`, outer and holes alike
  * @param grid - the relief's subdivision
- * @returns one flat `u, v` list per polity, three vertices per triangle, in the order given
+ * @returns one flat `u, v` list per territory, three vertices per triangle, in the order given
  */
 export function fillTriangles(
   regions: readonly { rings: readonly (readonly UvPoint[])[] }[],

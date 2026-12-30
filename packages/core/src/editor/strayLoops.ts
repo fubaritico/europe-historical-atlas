@@ -1,12 +1,12 @@
 /**
  * The loops a retrace leaves in a ring that follows it, and which of them go.
  *
- * A new run may land on anchors the following ring keeps — the run of a polity pushed to the sea follows its
+ * A new run may land on anchors the following ring keeps — the run of a territory pushed to the sea follows its
  * neighbour's coast back to the end of the stretch. Spliced in, the neighbour's ring then visits those anchors
  * twice: out along the new run, back along its own coast. The dev, 2026-11-08: *"faut tout autoriser, faut rien
  * interdire"* — the retrace is never refused for it. The ring is cut where it touches itself, and each loop is
  * judged by its area: **a loop that encloses nothing, or that winds the other way from the ring it came from,
- * is the land the aimed polity took** — it leaves the neighbour. A loop that winds the same way is a real
+ * is the land the aimed territory took** — it leaves the neighbour. A loop that winds the same way is a real
  * pinch, drawn on purpose, and stays.
  */
 

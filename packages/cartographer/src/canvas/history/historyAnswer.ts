@@ -52,7 +52,7 @@ function runHistory(it: LiveCanvas, direction: HistoryDirection, repeat: boolean
 }
 
 /**
- * ‹ctrl+Z› pressed in `{Polities}` or on its bar, and the document bar's buttons, take the canvas's own
+ * ‹ctrl+Z› pressed in `{Territories}` or on its bar, and the document bar's buttons, take the canvas's own
  * path, so an outline in progress is taken back before the history moves (`historyShortcut.ts`,
  * `historyRelay.ts`, ARCH-101).
  * @param it - the attachment

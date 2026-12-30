@@ -7,7 +7,7 @@ you what happened there — the event, its consequences, its actors — **and ho
 ## Live Demo
 
 **<a href="https://europe-historical-atlas.netlify.app" target="_blank" rel="noopener noreferrer">https://europe-historical-atlas.netlify.app</a>**
-— the atlas, the year **1100**: relief, coast, rivers, the polities of Europe with their vassals and their
+— the atlas, the year **1100**: relief, coast, rivers, the territories of Europe with their vassals and their
 tribes, all drawn by hand in this repository's own editor.
 
 **The Cartographer** — the editor the map is drawn with — is not online yet; its link will stand here when
@@ -101,13 +101,13 @@ Like any interactive map, the shell is a stack of layers, each one standing on t
 1. **the bare terrain** — the relief, painted;
 2. **the coasts**;
 3. **the rivers**;
-4. **the contributed map** — the polities of a year, drawn in the Cartographer;
+4. **the contributed map** — the territories of a year, drawn in the Cartographer;
 5. **the dates and the events** — battles, periods, intellectual and religious movements — contributed
    through the contribution tool (planned).
 
-Clicking a polity or an event will lead on to **Wikipedia**, in the reader's language, with **Wikidata** as
+Clicking a territory or an event will lead on to **Wikipedia**, in the reader's language, with **Wikidata** as
 the link that keeps names and dates consistent — planned; the Cartographer already reads Wikidata to check
-a polity's dates and its lord.
+a territory's dates and its lord.
 
 **One year is one snapshot**: going from one year to another loads that year's map; nothing morphs the
 borders in between. That is a decision, not a missing feature — an interpolated border would assert a
@@ -125,7 +125,7 @@ course that no source gives.
 - **The physical layers are lines in 3D**: coastline, rivers, graticule — drawn as geometry rather than baked
   into the texture, which was too blurry. The sheet, its frame, the compass rose and the title make it read
   as an old printed map.
-- **The political layer is the year drawn in the Cartographer**, read from its files: each polity's fill is
+- **The political layer is the year drawn in the Cartographer**, read from its files: each territory's fill is
   cut from its outline into triangles laid on the relief and blended in a shader, so its edge is exact;
   **the borders are derived from the fills**, never drawn apart; a **vassal** wears its suzerain's colour
   from afar, its own colour and its border fading in as you zoom, level of homage by level of homage; a
@@ -140,7 +140,7 @@ course that no source gives.
    chosen year.
 2. Each file is **validated as it is read** (Zod schemas in `core`); a failed asset posts a notice that says
    what is missing and what the map does without it — never a silent fallback.
-3. The **worker** computes the painted terrain and the polities' geometry; the main thread only uploads it.
+3. The **worker** computes the painted terrain and the territories' geometry; the main thread only uploads it.
 4. The **render loop** draws; nothing is rebuilt per frame. A click asks _where_ (the picking), and the data
    layer answers _what_.
 
@@ -152,15 +152,15 @@ course that no source gives.
 
 The only complete free set of historical borders is under the GPL with no separate data licence, which
 would put the whole atlas under the GPL. So the borders are **drawn here**, and the Cartographer is the tool
-they are drawn with — the year 1100 online was drawn in it: 142 polities, their vassals, their tribes.
+they are drawn with — the year 1100 online was drawn in it: 142 territories, their vassals, their tribes.
 
 **How it is built**: a **2D canvas** owned imperatively (the backdrop is the same terrain the atlas paints,
 baked by the same code, with no political tint), surrounded by a **React chrome** with a **Zustand** store —
-panels, the tree of polities, forms, the history. Per-frame state never goes through React.
+panels, the tree of territories, forms, the history. Per-frame state never goes through React.
 
 **What makes it a cartographer's tool rather than a drawing program**:
 
-- **a polity is a list of anchor indices**, and neighbours share the anchors of their common border: move
+- **a territory is a list of anchor indices**, and neighbours share the anchors of their common border: move
   one point, both outlines follow, and saving keeps that sharing;
 - **snapping to geography already owned** — the coast, the rivers — so _"along the Meuse to its mouth"_ is
   one gesture, not two thousand points;
@@ -183,7 +183,7 @@ in use and still growing. Every gesture is first written as a scenario
 ## 3. Contributing — maps, then contents
 
 **The maps are contributed through the Cartographer.** A year is drawn, saved as its files (registry,
-polities, borders, and its entry in the manifest), committed; the CI rebuilds and the atlas publishes it.
+territories, borders, and its entry in the manifest), committed; the CI rebuilds and the atlas publishes it.
 Writing a year online will come once the editor is.
 
 **The contents are the next chantier**: the places — cities with their icons and 3D models — and the events
@@ -217,7 +217,7 @@ to show how well it is known** — and how several people can build that without
 
 - **Which date.** One map per period, each a snapshot; nothing is interpolated between two.
 - **Whose borders.** Ours, drawn and sourced — never a source we may not redistribute.
-- **Which units.** A polity, in this design, is three things rather than one: a **territory** (the fief),
+- **Which units.** A territory, in this design, is three things rather than one: a **territory** (the fief),
   the **territory it depends on**, and the **bond** — who holds it, and of whom. That is how the feudal world
   was built, and it is what keeps a case such as Champagne — grouped by one atlas under its ruling house —
   from becoming an exception.
@@ -389,7 +389,7 @@ The design of the project, as it was decided — reversals and rejected alternat
 - [Save and open a year](files/plans/cartographer/save-open-plan.md)
 - [Stacking order by groups](files/plans/cartographer/stacking-order-plan.md)
 - [Vassals add to their suzerain — the extent](files/plans/cartographer/vassal-carving-plan.md)
-- [The action bar of the polities panel](files/plans/cartographer/polities-footer-plan.md)
+- [The action bar of the territories panel](files/plans/cartographer/territories-footer-plan.md)
 - [The general test — a night drawn alone](files/plans/cartographer/general-test-night.md)
 - [Component inventory](files/plans/cartographer/ui-inventory.md)
 - [The screens](files/plans/cartographer/design/README.md) ·
@@ -450,7 +450,7 @@ of any part of it is permitted to anyone but its author — except the maps' out
 - **The software** (`packages/`, `scripts/`, the root configuration) is under the
   [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0): read it and run it for
   a noncommercial purpose; no distribution, no changes or derived works, no commercial use.
-- **The maps' outlines** (each year's `polities.json` and `borders.json` under `packages/atlas/public/years/`,
+- **The maps' outlines** (each year's `territories.json` and `borders.json` under `packages/atlas/public/years/`,
   and their downloads on the site) are under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): free to reuse, crediting the atlas and
   sharing alike. They are built in part on Cliopatria (CC BY 4.0) and Natural Earth (public domain).

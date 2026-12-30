@@ -1,7 +1,7 @@
 {
   "version": 1,
   "year": 1000,
-  "polities": [
+  "territories": [
     {
       "id": "rus-de-kiev",
       "name": "Rus' de Kiev",

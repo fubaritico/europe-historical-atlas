@@ -9,8 +9,8 @@ import { CityDialog } from './internal/CityDialog'
 import { CityList } from './internal/CityList'
 import { citiesStatus } from './utils/citiesStatus'
 
-import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../state/store'
+import type { TerritoryColourSource } from '../../../state/territoryColourSource'
 
 /**
  * `{Cities}` (CARTO-193, the dev, 2026-11-02) — the contribution's cities of the year open, as guides for the
@@ -27,15 +27,15 @@ import type { CartographerStoreHook } from '../../../state/store'
 export interface CitiesPanelProps {
   /** The store the cities and the document live in. */
   store: CartographerStoreHook
-  /** The polities' colours, for the advanced filters' swatches and the rows' dots — the canvas reads the same source. */
-  colours: PolityColourSource
+  /** The territories' colours, for the advanced filters' swatches and the rows' dots — the canvas reads the same source. */
+  colours: TerritoryColourSource
 }
 
 /**
  * `{Cities}`, bound to the store.
- * @param props - the store and the polities' colours
+ * @param props - the store and the territories' colours
  * @param props.store - the store the cities and the document live in
- * @param props.colours - where the polities' colours come from, for the advanced filters' swatches — the canvas reads
+ * @param props.colours - where the territories' colours come from, for the advanced filters' swatches — the canvas reads
  *   the same source
  * @returns the panel
  */

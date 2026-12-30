@@ -5,8 +5,8 @@ import {
   TEST_RIVER_PROVENANCE,
   TEST_SHORE,
   testGestureContext,
-  testPolity,
   testStore,
+  testTerritory,
 } from '../testGestureContext'
 
 import { nearestLayer } from './layerHits'
@@ -40,7 +40,7 @@ function waterContext(mode: PenMode) {
   const store = testStore()
   store
     .getState()
-    .createPolity(testPolity('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
   store.getState().aimAt('fr')
   store.getState().choosePenMode(mode)
   return testGestureContext(store, [TEST_SHORE], [MAAS])
@@ -196,7 +196,7 @@ describe('the Pen finding a coast or a river by itself (s02)', () => {
       const { context, reports } = besideATriangle('free')
       context.store
         .getState()
-        .createPolity(testPolity('hre', 'Empire'), { kind: 'create', label: 'hre' })
+        .createTerritory(testTerritory('hre', 'Empire'), { kind: 'create', label: 'hre' })
       context.store.getState().aimAt('hre')
       penClick(context, [150, 204])
       penClick(context, [300, 400])

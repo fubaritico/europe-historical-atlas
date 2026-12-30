@@ -1,7 +1,7 @@
 /**
  * The image tiles' shaders (`imageTileLayer`): the vertex stage reads the relief's uv from the world position, as the
  * fills do; the fragment stage finds its tile in the tier the zoom asks for or the nearest above that holds one, reads
- * its polity and its distances, mixes the tints of the two levels the zoom stands between and darkens the band.
+ * its territory and its distances, mixes the tints of the two levels the zoom stands between and darkens the band.
  */
 
 import {
@@ -50,7 +50,7 @@ const UNIFORMS_GLSL = /* glsl */ `
 
 /**
  * A tile's pixel unpacked (core's `pipeline/imageTiles`, `tilePixels`): 24 bits in its three colours, its alpha full —
- * the polity's index plus one on twelve, the distance at the tier's level on six, at the next level, one deeper, on six.
+ * the territory's index plus one on twelve, the distance at the tier's level on six, at the next level, one deeper, on six.
  */
 const PACKED_GLSL = /* glsl */ `
   #define DISTANCE_STEPS ${IMAGE_DISTANCE_STEPS.toFixed(1)}
@@ -112,7 +112,7 @@ const bandAt = (km: number, sovereign: boolean): number =>
  * @param at.tier - the tier of the tile it found
  * @param at.nearKm - the tile's distance at its tier's level, km, positive inside
  * @param at.nextKm - its distance at the next level, km
- * @param at.sovereign - whether its polity is a sovereign
+ * @param at.sovereign - whether its territory is a sovereign
  * @param detail - the display level, continuous
  * @param levels - the year's display levels, at least one
  * @returns the multiplier, `VASSAL_BAND_SHADE` or `SOVEREIGN_BAND_SHADE` to `1`
@@ -162,7 +162,7 @@ export function imageTileFragmentShader(levels: number): string {
     vec4 tint = mix(texelFetch(tints, ivec2(index, int(below)), 0), texelFetch(tints, ivec2(index, int(above)), 0), d - below);
     if (tint.a < 0.01) discard;
     // The band of each of the two levels the zoom stands between, mixed as the tints are — as the fills did
-    // (\`fillShader.shaderBandShade\`): at level 0 every polity wears its sovereign's block, so its band is a sovereign's.
+    // (\`fillShader.shaderBandShade\`): at level 0 every territory wears its sovereign's block, so its band is a sovereign's.
     // The tile holds the distances of its tier's level and the next; a tier shown for another level (the one above,
     // while the asked one comes in) gives its own level's for both.
     float own = min(float(found.tier), ${top});

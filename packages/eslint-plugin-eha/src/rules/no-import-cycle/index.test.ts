@@ -226,15 +226,15 @@ describe('eha/no-import-cycle', () => {
           ...lint(
             'tsx',
             {
-              'PolityForm.tsx':
-                "import { PolityFields } from './internal/PolityFields'\nexport type PolityFormProps = { id: string }",
-              'internal/PolityFields.tsx':
-                "import type { PolityFormProps } from '../PolityForm'\nexport const PolityFields = (props: PolityFormProps) => <p>{props.id}</p>",
+              'TerritoryForm.tsx':
+                "import { TerritoryFields } from './internal/TerritoryFields'\nexport type TerritoryFormProps = { id: string }",
+              'internal/TerritoryFields.tsx':
+                "import type { TerritoryFormProps } from '../TerritoryForm'\nexport const TerritoryFields = (props: TerritoryFormProps) => <p>{props.id}</p>",
             },
-            'PolityForm.tsx'
+            'TerritoryForm.tsx'
           ),
           languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
-          errors: [cycle('PolityForm.tsx', 'internal/PolityFields.tsx', 'PolityForm.tsx')],
+          errors: [cycle('TerritoryForm.tsx', 'internal/TerritoryFields.tsx', 'TerritoryForm.tsx')],
         },
         {
           // Seen from the child, the path climbs.

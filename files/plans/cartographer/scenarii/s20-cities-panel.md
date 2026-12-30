@@ -1,7 +1,7 @@
 # 20 — `{Cities}`: the contribution's cities as guides for the borders
 
 > [Index](s00-index.md) · CARTO-193 · H-15. **The dev, 2026-11-02**: _"I need a panel showing cities. It would be like
-> the polities, except there is a little eye, as for the layers, to show the city or not, so that I have a guide to
+> the territories, except there is a little eye, as for the layers, to show the city or not, so that I have a guide to
 > place my borders. And when you double-click a city, you know whom it belongs to — on the map. Or not on the map: it
 > may be a political entity not declared yet, which would have to be declared."_ And, the same evening: _"the panel
 > lists the cities, but none shows by itself: I choose, city by city, the ones I show to set my borders."_
@@ -10,7 +10,7 @@
 >
 > - the panel lists the contribution's cities of the year open, **an eye per city, none shown at opening**;
 > - a city shown is **a point and its name** on the canvas, at its position;
-> - **a double-click says who holds it**: the polity the map has under it, and the one the sources give.
+> - **a double-click says who holds it**: the territory the map has under it, and the one the sources give.
 >
 > **Proposed by Claude, not objected to**: one eye heading the list for every city of the year; the cities read from
 > the contribution's export (`content/years/<year>.json`, the city sheets of the map's year, read once the map is open — CMS-676; the atlas reads its own `atlas.json`, CMS-223), so the CMS's server need not run while drawing.
@@ -48,7 +48,7 @@ Scenario: the holder's dot on each row — CARTO-367, the dev, 2026-11-07
   When {Cities} lists the cities of 1100
   Then between the eye and the name, each row has a dot of its holder's colour by the sources, ringed in light ink —
     the colour of its point on the canvas
-  And a hollow ring when no holder is entered, when the holder has no Wikidata id, or when no polity of the map carries it
+  And a hollow ring when no holder is entered, when the holder has no Wikidata id, or when no territory of the map carries it
 
 Scenario: the holder's bubble
   When I hover Troyes's dot
@@ -58,18 +58,18 @@ Scenario: the holder's bubble
 
 Scenario: who holds a city — at the right place
   Given the sources say Metz was held by the Holy Roman Empire, Q12548, by Duby p. 46
-  And the map's polity under Metz carries Q12548
+  And the map's territory under Metz carries Q12548
   When I double-click "Metz" in the list
   Then ~~the panel says~~ Metz's information box says (CARTO-384, 2026-11-07) "By the sources: <the holder's name>", "Source: Duby, p. 46", "On the map: <the territory's name>"
   And "At the right place."
 
 Scenario: not at the right place
-  Given the map's polity under Metz carries another id, or no polity is under it
+  Given the map's territory under Metz carries another id, or no territory is under it
   Then ~~the panel~~ the box says "Not at the right place: the sources put it in <the holder>."
   And Metz's name is in yellow in the list — the map to correct, move the border (CARTO-386, the dev, 2026-11-07)
 
-Scenario: a polity to declare
-  Given no polity of the map carries the holder's id
+Scenario: a territory to declare
+  Given no territory of the map carries the holder's id
   Then ~~the panel~~ the box says "<the holder> is not declared in this map: to declare."
   And the city's name is in yellow in the list — the map to complete (CARTO-386, my proposal, to confirm by the dev)
 
@@ -98,7 +98,7 @@ Scenario: no city that year
 
 ## Filtering the list — CARTO-360, built 2026-11-05
 
-> **The dev, 2026-11-05**: a search field at the head of {Polities} and {Cities}, _"it saves an enormous amount of
+> **The dev, 2026-11-05**: a search field at the head of {Territories} and {Cities}, _"it saves an enormous amount of
 > time"_; filtering the list, his choice of the two ways the ticket named, and a little magnifier in the field.
 > **Proposed by Claude, taken by his « vazy »**: case and accents ignored, a match anywhere in the name; ‹esc› clears;
 > the eye heading the list acts on the cities found. **Used by Claude in the app on 2026-11-05, not walked by the dev yet.**
@@ -132,33 +132,33 @@ Scenario: nothing answers
 > - ~~**the city in red on the canvas** — the alert is in the list and the detail only;~~ — built 2026-11-08 by
 >   CARTO-389: as points, the status ring (« The city's status on its point », below);
 > - **the comparison is by Wikidata id**: a wrong id in the map's registry reads as a misplaced city — which is how it is
->   found (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/wikidata.md`, 11 wrong in 1100); ~~a polity with none cannot be compared~~ — since
->   CARTO-450 (2026-11-16), by the CMS territory it is tied to where Wikidata has no id (`s07`, « tie a polity with no
+>   found (`/Volumes/Acer/atlas-historien/workspaces/find-sources/1100/toutes-zones/resultats/wikidata.md`, 11 wrong in 1100); ~~a territory with none cannot be compared~~ — since
+>   CARTO-450 (2026-11-16), by the CMS territory it is tied to where Wikidata has no id (`s07`, « tie a territory with no
 >   Wikidata id to its CMS territory »); the comparison is `core`'s `data/territoryMatch`;
-> - ~~**a double-click on the canvas**: the white arrow's double-click there opens the polity's form (CARTO-246), so a
+> - ~~**a double-click on the canvas**: the white arrow's double-click there opens the territory's form (CARTO-246), so a
 >   city is double-clicked in the list only — how to tell the two apart on the canvas is the dev's call;~~ — settled
->   2026-11-07 by CARTO-384, below: on a city's point it opens the city's box, elsewhere in a fill the polity's form;
+>   2026-11-07 by CARTO-384, below: on a city's point it opens the city's box, elsewhere in a fill the territory's form;
 > - the check before publishing (s10, _a city on the wrong side of a border_) is not built.
 
 ## The advanced filters — by country, by the sources (CARTO-370, the dev, 2026-11-06/07)
 
 > **The dev, 2026-11-06**: the advanced filters do not all fit in the panel (_"one has to be reasonable"_): a funnel
 > beside the name filter opens a dialogue of advanced filters, the first of them **by country** — the entities of
-> {Polities}, ticked; a city stays when its holder by the sources is ticked. **Proposed by Claude, taken by the dev on
+> {Territories}, ticked; a city stays when its holder by the sources is ticked. **Proposed by Claude, taken by the dev on
 > 2026-11-07** (_"the better we can see things, that is the whole point of this panel"_): a section « Pas encore sur la
-> carte » — the holders the sources give that no polity of the map carries, and « Sans détenteur » — so that every
+> carte » — the holders the sources give that no territory of the map carries, and « Sans détenteur » — so that every
 > city, the red ones first, can be reached by the filter. The funnel is the dev's own drawing (`~/Desktop/Icons`).
 >
 > **Proposed by Claude**: a box applies at once, there is no OK; the countries are matched by **Wikidata id**, as the
-> verdict and the points' colour are, so a polity without one is listed greyed and cannot be ticked; the filter lives in
+> verdict and the points' colour are, so a territory without one is listed greyed and cannot be ticked; the filter lives in
 > the store, so it survives the panel docked or floated, and is keyed by Wikidata id, so it means the same in every map;
 > a box ticked for a holder the map open does not list filters nothing.
 >
 > **Changed 2026-11-28, on the dev's word** (CARTO-591: _« il faudrait que le CMS id soit pris en compte si pas de
-> wikidata ID dans tout ce qui nécessite un lien de donnée, partout dans le code »_): a polity and a holder are matched
+> wikidata ID dans tout ce qui nécessite un lien de donnée, partout dans le code »_): a territoire and a holder are matched
 > by the verdict's own rule (`core/data/territoryMatch`) — Wikidata when both carry an id, the CMS territory's number
-> otherwise — so a polity tied to its CMS territory is ticked by it, Wikidata or not. The export gives a holder its
-> territory's number for that. A box ticked before, kept by the Wikidata id alone, stands for no box of a polity tied to its CMS territory (its key carries both ids): it shows unticked and filters nothing, as any key no box stands for (`tickedHolders`) — tick it again once. **Not walked yet.**
+> otherwise — so a territory tied to its CMS territory is ticked by it, Wikidata or not. The export gives a holder its
+> territory's number for that. A box ticked before, kept by the Wikidata id alone, stands for no box of a territory tied to its CMS territory (its key carries both ids): it shows unticked and filters nothing, as any key no box stands for (`tickedHolders`) — tick it again once. **Not walked yet.**
 
 ```gherkin
 Scenario: the funnel opens the advanced filters
@@ -167,21 +167,21 @@ Scenario: the funnel opens the advanced filters
   When I click it
   Then the dialogue « Filtres avancés » opens
 
-Scenario: the countries of the map, as {Polities} lists them
+Scenario: the countries of the map, as {Territories} lists them
   Given the dialogue open
-  Then under « Par territoire, selon les sources » every polity of the map is listed as the tree of {Polities}: a dot of its colour,
+  Then under « Par territoire, selon les sources » every territory of the map is listed as the tree of {Territories}: a dot of its colour,
     its vassals indented under it, and how many cities of the year the sources give it, « Royaume de France (12) »
-  And a polity with neither a Wikidata id nor a CMS territory is greyed, « Comté de X — sans Wikidata ni territoire du
+  And a territory with neither a Wikidata id nor a CMS territory is greyed, « Comté de X — sans Wikidata ni territoire du
     CMS », and cannot be ticked
 
-Scenario: a polity without Wikidata is ticked by its CMS territory
+Scenario: a territory without Wikidata is ticked by its CMS territory
   Given the comté de Juliers drawn on the 1200 map with no Wikidata id, tied to its territory of the CMS
   And the sources give Düren to the comté de Juliers, by a title of that territory
   When I tick « Comté de Juliers »
   Then Düren is listed, and the count beside Juliers is not 0
 
 Scenario: the holders not on the map yet
-  Given the sources give Almudévar to a holder no polity of the map carries
+  Given the sources give Almudévar to a holder no territory of the map carries
   Then under « Pas encore sur la carte » that holder is listed with its count, the holders in alphabetical order
   And last « Sans détenteur (<n>) », the cities nobody has entered a holder for
 
@@ -260,7 +260,7 @@ Scenario: filter the dialogue's lists — the dev, 2026-11-07, after trying it: 
   Given the dialogue open
   When I type "barc" in the field at its head, « Filtrer les territoires »
   Then both sections keep only the boxes whose name holds "barc", case and accents ignored — « Comté de Barcelone (12) »
-  And a polity of the map found under its suzerain keeps the suzerain above it, greyed, as in {Polities}
+  And a territory of the map found under its suzerain keeps the suzerain above it, greyed, as in {Territories}
   And a section where nothing answers says « Aucun territoire ne répond à « barc ». »
   And ‹esc› in the field empties it; closing the dialogue empties it too
 
@@ -275,13 +275,13 @@ Scenario: nothing answers the filters
 > dialogue is the browser's `<dialog>`, unobservable in jsdom: to check in the
 > app, not tried yet. **What it does not do**: the filters are forgotten at a reload
 > (CARTO-371, which awaits the dev's decision on a browser's storage refused); the sort is CARTO-382; the filter by
-> state is CARTO-369. Two polities of the map carrying the same Wikidata id are ticked together — a wrong id in the
+> state is CARTO-369. Two territories of the map carrying the same Wikidata id are ticked together — a wrong id in the
 > registry, which the verdict already shows.
 
 ## The cities as points — visual milestones for a border (the dev, 2026-11-05/06)
 
-> _"I need visual milestones"_ — to slalom a border between the cities of two polities. The holder is the one the
-> sources give (CMS-335, the historian's testimonies), matched to a polity of the map by its Wikidata id, as the verdict
+> _"I need visual milestones"_ — to slalom a border between the cities of two territories. The holder is the one the
+> sources give (CMS-335, the historian's testimonies), matched to a territory of the map by its Wikidata id, as the verdict
 > is. Built and **walked by the dev** on Sarkel (green, its holder's colour, _"normal colour, no overlay — it works"_);
 > the points made smaller at his word.
 
@@ -295,30 +295,30 @@ Scenario: two boxes head the list
 Scenario: the cities shown as points
   Given cities shown on the canvas
   When I tick « Afficher comme des points »
-  Then each city shown is a dot in the colour of the polity holding it by the sources, inside a light ring and a dark
+  Then each city shown is a dot in the colour of the territory holding it by the sources, inside a light ring and a dark
     one, painted as it is — no overlay — and no name
-  And a dot of one colour on another polity's ground shows at once that the border passes on the wrong side of it
+  And a dot of one colour on another territory's ground shows at once that the border passes on the wrong side of it
 
 Scenario: a city whose holder cannot be coloured
-  Given a city whose holder is not entered, has no Wikidata id, or is not a polity of the map
+  Given a city whose holder is not entered, has no Wikidata id, or is not a territory of the map
   When the cities are shown as points
   Then it is a hollow grey ring: nothing is coloured that the sources do not say
 
 Scenario: a city in a disputed zone — CARTO-511, the historian's request and the dev's mark, 2026-11-24
   # Miliana, held by the Almoravids by its chain, under the Hammadids drawn over them: hatched ground, two powers.
-  Given the polity painted on top of a city is not in its chain
-  And another polity under it is, and neither of the two is the other's suzerain — their common ground is hatched
+  Given the territory painted on top of a city is not in its chain
+  And another territory under it is, and neither of the two is the other's suzerain — their common ground is hatched
   When the cities are shown as points
-  Then its point is a dot in the colour of the polity of its chain, its status ring cut in eight sectors, that
-    polity's colour and the other's in turn — a polity with no colour gives its sectors the light ring's cream
+  Then its point is a dot in the colour of the territory of its chain, its status ring cut in eight sectors, that
+    territory's colour and the other's in turn — a territory with no colour gives its sectors the light ring's cream
   And every point keeps its radius of 3 — 4, chosen on the workbench, took too much room on the map and the points
     overlapped (the dev, 2026-11-24, the same day)
-  And its box says "In a disputed zone: <the polity of its chain>, which holds it by the sources, shares the ground
+  And its box says "In a disputed zone: <the territory of its chain>, which holds it by the sources, shares the ground
     with <the other>, drawn over it." in an information, neither a warning nor an error — a sheet with no title, its
     holder entered, is judged the same way
   And « Par vérification » counts it under « En zone disputée (n) », between « Comparaison impossible » and « Au bon
     endroit »
-  And `pnpm cities:alerts` lists it apart, not on alert: a polity spilling over its neighbour by a slip of the hand
+  And `pnpm cities:alerts` lists it apart, not on alert: a territory spilling over its neighbour by a slip of the hand
     reads the same, the model declaring no disputed zone
 
 Scenario: a vassal drawn inside its suzerain is no disputed zone
@@ -327,19 +327,19 @@ Scenario: a vassal drawn inside its suzerain is no disputed zone
 ```
 
 > **Not built (the dev, 2026-11-24)**: the status rings pulsing — the yellow and the red from white to their ink, a
-> disputed ring's sectors from one polity's colour to the other's. It needs the canvas cut in two layers, the cities
+> disputed ring's sectors from one territory's colour to the other's. It needs the canvas cut in two layers, the cities
 > and the edit strokes redrawn alone while a point pulses — CARTO-512.
 
 ## The city chosen on the map, and its information box (CARTO-384, the dev, 2026-11-07)
 
 > _"A city's point on the map does not lead to the city in the Cities panel, and its sheet opens at the bottom of the
 > panel."_ **Decided by the dev**: a click on a city's point selects it in the list and scrolls to it, as a click on a
-> polity with the white arrow ‹A› does in {Polities}; a double-click, in the list or on the point, opens its information
+> territory with the white arrow ‹A› does in {Territories}; a double-click, in the list or on the point, opens its information
 > box instead of the sheet under the list — **a modal, like the advanced filters', for now** (_"floating — floating
 > where, floating how? To define in a ticket"_: CARTO-387).
 >
-> **Proposed by Claude, taken by his go**: an anchor of the polity aimed at wins over a city's point under it, as the
-> press grabs the anchor first; choosing a city leaves the polity aimed at and the points selected as they were; a click
+> **Proposed by Claude, taken by his go**: an anchor of the territory aimed at wins over a city's point under it, as the
+> press grabs the anchor first; choosing a city leaves the territory aimed at and the points selected as they were; a click
 > on the city's name in the list chooses it too.
 
 ```gherkin
@@ -347,13 +347,13 @@ Scenario: a click on a city's point chooses it in the list
   Given Troyes is shown on the canvas and {Cities} lists it below the fold
   When I click Troyes' point with the white arrow
   Then Troyes' row is ringed in the list, and the list has scrolled to it
-  And the polity aimed at and the points selected are as they were
+  And the territory aimed at and the points selected are as they were
 
 Scenario: a double-click on a city's point opens its box
   When I double-click Troyes' point with the white arrow
   Then Troyes' information box opens, a modal named "Troyes", with who holds it by the sources and on the map
   And Troyes is chosen in the list
-  And no polity's form opens
+  And no territory's form opens
 
 Scenario: a double-click on a city's name opens the same box
   When I double-click "Troyes" in the list, or press ‹enter› on it
@@ -367,7 +367,7 @@ Scenario: ‹enter› opens the box of the city chosen — the dev, 2026-11-07: 
 Scenario: a click off every city drops the city chosen
   Given Troyes is chosen by a click on its point
   When I click in France's fill, away from every city
-  Then France becomes the polity aimed at, and no city is chosen
+  Then France becomes the territory aimed at, and no city is chosen
 
 Scenario: close the box
   When I click « Fermer », press ‹esc› or click outside it
@@ -376,7 +376,7 @@ Scenario: close the box
 Scenario: a city hidden is not there to be clicked
   Given Troyes' eye is off
   When I click where Troyes is, inside France's fill
-  Then France becomes the polity aimed at, and no city is chosen
+  Then France becomes the territory aimed at, and no city is chosen
 
 Scenario: an anchor wins over a city's point
   Given France is aimed at and one of its anchors lies on a city's point

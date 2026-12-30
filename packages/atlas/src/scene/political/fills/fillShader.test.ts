@@ -62,7 +62,7 @@ describe('shaderBandShade', () => {
 
     // ATLAS-603, the dev, 2026-11-30: a German duchy wears the kingdom of Germany's colour at level 1, so its band runs
     // along the kingdom's outline against Bohemia — in a vassal's look — not along its own, nor nowhere.
-    // Mutation: reading the own level's distance (levelKm at the polity's depth) leaves the duchy unbanded there.
+    // Mutation: reading the own level's distance (levelKm at the territory's depth) leaves the duchy unbanded there.
     it('bands a vassal at level 1 along its kingdom’s group outline, in a vassal’s look', () => {
       const duchy = fragment([DEEP, -2, DEEP], 2)
       expect(shaderBandShade(duchy, 1)).toBe(vassalBandShade(-2, VASSAL_BAND_WIDTH_KM))

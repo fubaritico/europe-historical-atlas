@@ -3,7 +3,7 @@
  * file>')`), it sets `window.pilot`.
  *
  * **What it touches, and what it never does.** The store is reached through React's tree, and only for what a gesture
- * already does: the view (`setViewport`, the hand and the wheel), the polity aimed (`aimAt`, a row clicked), the tool
+ * already does: the view (`setViewport`, the hand and the wheel), the territory aimed (`aimAt`, a row clicked), the tool
  * (`selectTool`, the rail). **Every drawing is pointer events on the canvas** — hover, press, release — so the Pen
  * follows the coast, snaps and closes exactly as under the dev's mouse, and every gesture lands in the history.
  *
@@ -175,15 +175,15 @@ async function click(p) {
 }
 
 /**
- * Draw an island for a polity: aim it, the Pen, three coast clicks round the loop, the point just before the first,
+ * Draw an island for a territory: aim it, the Pen, three coast clicks round the loop, the point just before the first,
  * and close on the first. The loop is the coast the Pen follows (`islands.mjs --json`), so every click is on it.
- * @param {string} polity - the polity's id
+ * @param {string} territory - the territory's id
  * @param {readonly LonLat[]} coast - the island's coast loop
  * @returns {Promise<{ steps: { hover: string, result: string }[] }>} what the bar said at every click
  */
-async function island(polity, coast) {
+async function island(territory, coast) {
   const { store } = reach()
-  store.getState().aimAt(polity)
+  store.getState().aimAt(territory)
   // The Pen's name in the store (`EditorTool`: navigate · draw · edit · retrace).
   store.getState().selectTool('draw')
   const n = coast.length
@@ -230,24 +230,24 @@ function show(coast) {
 }
 
 /**
- * The rings of a polity in the page's document.
- * @param {string} polity - its id
+ * The rings of a territory in the page's document.
+ * @param {string} territory - its id
  * @returns {number[][]} its rings, as anchor indices
  */
-function ringsOf(polity) {
+function ringsOf(territory) {
   const doc = reach().store.getState().document
-  return doc.claims.find((/** @type {{ polity: string }} */ c) => c.polity === polity)?.rings ?? []
+  return doc.claims.find((/** @type {{ territory: string }} */ c) => c.territory === territory)?.rings ?? []
 }
 
 /**
- * Whether a polity's newest ring is the island: one ring more than before, its points exactly the coast loop's.
- * @param {string} polity - its id
+ * Whether a territory's newest ring is the island: one ring more than before, its points exactly the coast loop's.
+ * @param {string} territory - its id
  * @param {readonly LonLat[]} coast - the island's coast loop
  * @param {number} before - how many rings it had before the gesture
  * @returns {string | null} what is wrong, or `null`
  */
-function check(polity, coast, before) {
-  const rings = ringsOf(polity)
+function check(territory, coast, before) {
+  const rings = ringsOf(territory)
   if (rings.length !== before + 1) return `${rings.length - before} rings added, not 1`
   const anchors = reach().store.getState().document.anchors
   const ring = rings[rings.length - 1]
@@ -276,14 +276,14 @@ function inside(p, ring) {
 }
 
 /**
- * Erase the old ring a polity draws on an island (Cliopatria's coarse one) before drawing its coast: ‹delete› on
+ * Erase the old ring a territory draws on an island (Cliopatria's coarse one) before drawing its coast: ‹delete› on
  * the ring's points, one step, through the action the white arrow's ‹delete› calls. Refused when the island holds
- * not exactly one such ring, or when another polity shares its points — those go to the agent, not to a series.
- * @param {string} polity - the island's polity
+ * not exactly one such ring, or when another territory shares its points — those go to the agent, not to a series.
+ * @param {string} territory - the island's territory
  * @param {readonly LonLat[]} coast - the island's coast loop
  * @returns {string | null} what stopped it, or `null` once erased
  */
-function erase(polity, coast) {
+function erase(territory, coast) {
   const { store } = reach()
   const doc = store.getState().document
   const xs = coast.map((p) => p[0])
@@ -300,19 +300,19 @@ function erase(polity, coast) {
     ])
     return inside(c, coast)
   }
-  const rings = ringsOf(polity).filter(
+  const rings = ringsOf(territory).filter(
     (/** @type {number[]} */ r) => r.every((i) => inBox(doc.anchors[i])) && centred(r)
   )
-  if (rings.length !== 1) return `${rings.length} rings of ${polity} on the island, not 1`
+  if (rings.length !== 1) return `${rings.length} rings of ${territory} on the island, not 1`
   const ring = rings[0]
   const mine = new Set(ring)
-  const shared = doc.claims.some((/** @type {{ polity: string, rings: number[][] }} */ c) =>
+  const shared = doc.claims.some((/** @type {{ territory: string, rings: number[][] }} */ c) =>
     c.rings.some((r) => r !== ring && r.some((i) => mine.has(i)))
   )
   if (shared) return 'its points are shared with another ring'
-  const before = ringsOf(polity).length
-  store.getState().deleteAnchors(ring, { kind: 'delete-anchor', label: `Delete ${ring.length} anchors` }, polity)
-  return ringsOf(polity).length === before - 1 ? null : 'the ring did not go'
+  const before = ringsOf(territory).length
+  store.getState().deleteAnchors(ring, { kind: 'delete-anchor', label: `Delete ${ring.length} anchors` }, territory)
+  return ringsOf(territory).length === before - 1 ? null : 'the ring did not go'
 }
 
 /**
@@ -427,16 +427,16 @@ async function hoverRead(p, alt) {
 }
 
 /**
- * Retrace a coast run: aim the polity, ‹R›, its first anchor, the coast click by click, and its last anchor — clicked
+ * Retrace a coast run: aim the territory, ‹R›, its first anchor, the coast click by click, and its last anchor — clicked
  * only once the bar says it replaces exactly the run's own anchors (‹alt› for the other side when the default is not
- * it). The run's old anchors must then be out of the polity.
- * @param {{ polity: string, from: number, to: number, fromAt: LonLat, toAt: LonLat, interior: number, path: LonLat[] }}
+ * it). The run's old anchors must then be out of the territory.
+ * @param {{ territory: string, from: number, to: number, fromAt: LonLat, toAt: LonLat, interior: number, path: LonLat[] }}
  *   run - from `coasts.mjs --json`
  * @returns {Promise<string | null>} what went wrong, or `null`
  */
 async function retrace(run) {
   const { store } = reach()
-  store.getState().aimAt(run.polity)
+  store.getState().aimAt(run.territory)
   store.getState().selectTool('retrace')
   const path = run.path
   // Coast clicks close enough that each pair follows the coast the right way, never round a closed sea the long way.
@@ -451,7 +451,7 @@ async function retrace(run) {
   for (const p of picks) {
     centre(p, CLICK_SCALE)
     await frameDone()
-    // A coast point on the polity's own border would move the start there (the retrace's rule, 5b8c0c0), not
+    // A coast point on the territory's own border would move the start there (the retrace's rule, 5b8c0c0), not
     // follow the coast — skipped; the next one carries the run (Hungary at Rijeka, 2026-11-08).
     // Nor a coast point on one of its own anchors, where the click would end the retrace there ("replaces N
     // anchors") and leave the rest of the run in place (Sandomierz, 3 offered for 34, 2026-11-08).
@@ -466,7 +466,7 @@ async function retrace(run) {
   // checked after.
   const status = await hoverRead(run.toAt, false)
   const offered = Number(/replaces (\d+) anchors?/.exec(status)?.[1] ?? NaN)
-  const ringLength = ringsOf(run.polity).find((r) => r.some((i) => samePlace(i, run.fromAt)))?.length ?? NaN
+  const ringLength = ringsOf(run.territory).find((r) => r.some((i) => samePlace(i, run.fromAt)))?.length ?? NaN
   // Within two of the plan: the junction point itself may be an anchor of the run or not (inserted, or already
   // there); what leaves is checked in the document after the click anyway.
   const near = (/** @type {number} */ n) => Math.abs(offered - n) <= 2
@@ -483,19 +483,19 @@ async function retrace(run) {
   canvas().dispatchEvent(new PointerEvent('pointerdown', { ...options, button: 0, buttons: 1 }))
   canvas().dispatchEvent(new PointerEvent('pointerup', { ...options, button: 0, buttons: 0 }))
   await frameDone()
-  // The run's own anchors out of the polity, every other anchor of the ring still in it — else undone.
-  // In the ring retraced only: an anchor of the run may also be one of another ring of the polity (an island).
-  const held = new Set(ringsOf(run.polity).find((r) => r.some((i) => samePlace(i, run.fromAt))) ?? [])
+  // The run's own anchors out of the territory, every other anchor of the ring still in it — else undone.
+  // In the ring retraced only: an anchor of the run may also be one of another ring of the territory (an island).
+  const held = new Set(ringsOf(run.territory).find((r) => r.some((i) => samePlace(i, run.fromAt))) ?? [])
   const stillThere = run.interiorAt.filter((p) => [...held].some((i) => samePlace(i, p))).length
   if (stillThere > 0) {
     reach().store.getState().undo()
     await frameDone()
-    return `${stillThere} of the run's ${run.interior} anchors still in ${run.polity} — undone`
+    return `${stillThere} of the run's ${run.interior} anchors still in ${run.territory} — undone`
   }
-  if ((ringsOf(run.polity).find((r) => r.some((i) => samePlace(i, run.fromAt)))?.length ?? 0) < ringLength - run.interior) {
+  if ((ringsOf(run.territory).find((r) => r.some((i) => samePlace(i, run.fromAt)))?.length ?? 0) < ringLength - run.interior) {
     reach().store.getState().undo()
     await frameDone()
-    return `the ring of ${run.polity} lost more than the run — undone`
+    return `the ring of ${run.territory} lost more than the run — undone`
   }
   return null
 }
@@ -524,7 +524,7 @@ async function coastSeries(runs) {
   for (const run of runs) {
     // Every refusal leaves the map as it was (taken back or undone), so the series goes on and lists it.
     const why = await retrace(run)
-    if (why !== null) skipped.push({ run: { polity: run.polity, from: run.from, to: run.to }, why })
+    if (why !== null) skipped.push({ run: { territory: run.territory, from: run.from, to: run.to }, why })
     else done += 1
   }
   return { done, skipped }
@@ -568,7 +568,7 @@ function ringAreaKm(ring) {
  * Retrace a coast the dev's way (`references/gestures.md`, the junction point): insert the junction point inland on
  * each land border when it is not an anchor yet, retrace from one to the other along the coast, and check — the run's
  * old anchors out, the area changed as planned. Anything else is undone, inserts included.
- * @param {{ polity: string, startAt: LonLat, startEdge: LonLat[] | null, endAt: LonLat, endEdge: LonLat[] | null,
+ * @param {{ territory: string, startAt: LonLat, startEdge: LonLat[] | null, endAt: LonLat, endEdge: LonLat[] | null,
  *   interior: number, interiorAt: LonLat[], path: LonLat[], expectedKm2: number }} plan - from `coasts.mjs --json`
  * @returns {Promise<string | null>} what went wrong, or `null`
  */
@@ -600,15 +600,15 @@ async function junction(plan) {
     }
     steps += 1
   }
-  const ring = () => ringsOf(plan.polity).find((r) => r.some((i) => samePlace(i, plan.startAt)))
+  const ring = () => ringsOf(plan.territory).find((r) => r.some((i) => samePlace(i, plan.startAt)))
   const before = ring()
   if (before === undefined) {
     await undoAll()
-    return 'no ring of the polity holds the junction'
+    return 'no ring of the territory holds the junction'
   }
   const areaBefore = ringAreaKm(before)
   const why = await retrace({
-    polity: plan.polity,
+    territory: plan.territory,
     fromAt: plan.startAt,
     toAt: plan.endAt,
     interior: plan.interior,
@@ -632,25 +632,25 @@ async function junction(plan) {
 /**
  * Retrace coasts the dev's way one after the other; a refused one is undone and listed.
  * @param {readonly Parameters<typeof junction>[0][]} plans - from `coasts.mjs --json`
- * @returns {Promise<{ done: number, skipped: { polity: string, at: LonLat, why: string }[] }>} the outcome
+ * @returns {Promise<{ done: number, skipped: { territory: string, at: LonLat, why: string }[] }>} the outcome
  */
 async function junctions(plans) {
   let done = 0
-  /** @type {{ polity: string, at: LonLat, why: string }[]} */
+  /** @type {{ territory: string, at: LonLat, why: string }[]} */
   const skipped = []
   for (const plan of plans) {
     const why = await junction(plan)
     if (why === null) done += 1
-    else skipped.push({ polity: plan.polity, at: plan.startAt, why: why.slice(0, 160) })
+    else skipped.push({ territory: plan.territory, at: plan.startAt, why: why.slice(0, 160) })
   }
   return { done, skipped }
 }
 
 /**
- * Open a lake two polities share and close each shore — the dev's gesture (CARTO-397): erase the border's edges over the
- * water, which opens both outlines; then each polity, with the Pen, takes its open outline up by one end, follows its
+ * Open a lake two territories share and close each shore — the dev's gesture (CARTO-397): erase the border's edges over the
+ * water, which opens both outlines; then each territory, with the Pen, takes its open outline up by one end, follows its
  * own shore, and closes on the other end. Checked after: no outline left open. Anything else is undone, whole.
- * @param {{ lake: number, sides: { polity: string, ends: LonLat[], edges: LonLat[][], shore: LonLat[] }[] }} plan -
+ * @param {{ lake: number, sides: { territory: string, ends: LonLat[], edges: LonLat[][], shore: LonLat[] }[] }} plan -
  *   from `lakes.mjs --crossed --json`
  * @returns {Promise<string | null>} what went wrong, or `null`
  */
@@ -676,7 +676,7 @@ async function crossLake(plan) {
     }
   }
   for (const side of plan.sides) {
-    store.getState().aimAt(side.polity)
+    store.getState().aimAt(side.territory)
     store.getState().selectTool('draw')
     const n = side.shore.length
     const step = Math.max(1, Math.min(150, Math.floor(n / 4)))
@@ -689,11 +689,11 @@ async function crossLake(plan) {
       await click(p)
     }
     steps += 1
-    const claim = store.getState().document.claims.find((c) => c.polity === side.polity)
+    const claim = store.getState().document.claims.find((c) => c.territory === side.territory)
     if (claim?.open !== undefined) {
       await takeBack(picks.length + 2)
       await undoAll()
-      return `${side.polity} is still open after its shore`
+      return `${side.territory} is still open after its shore`
     }
   }
   if (store.getState().document.claims.length !== before) {
@@ -705,9 +705,9 @@ async function crossLake(plan) {
 
 /**
  * Cut a ring along the sea and close each piece on its own coast (`coasts.mjs --sea`): erase the edges crossing the
- * sea — no other polity draws them — then for each piece, with the Pen, take it up by its end, follow the coast, and
- * close it on its start. Checked after: none of the polity's outlines left open. Anything else is undone, whole.
- * @param {{ polity: string, edges: LonLat[][], closings: { endAt: LonLat, startAt: LonLat, path: LonLat[] }[] }} plan
+ * sea — no other territory draws them — then for each piece, with the Pen, take it up by its end, follow the coast, and
+ * close it on its start. Checked after: none of the territory's outlines left open. Anything else is undone, whole.
+ * @param {{ territory: string, edges: LonLat[][], closings: { endAt: LonLat, startAt: LonLat, path: LonLat[] }[] }} plan
  * @returns {Promise<string | null>} what went wrong, or `null`
  */
 async function seaCut(plan) {
@@ -729,7 +729,7 @@ async function seaCut(plan) {
     if (a < 0 || b < 0) continue
     store.getState().eraseEdge(a, b, { kind: 'erase-edge', label: 'erase edge' })
   }
-  store.getState().aimAt(plan.polity)
+  store.getState().aimAt(plan.territory)
   for (const closing of plan.closings) {
     store.getState().selectTool('draw')
     const n = closing.path.length
@@ -743,16 +743,16 @@ async function seaCut(plan) {
       await click(p)
     }
   }
-  const claim = store.getState().document.claims.find((c) => c.polity === plan.polity)
+  const claim = store.getState().document.claims.find((c) => c.territory === plan.territory)
   if (claim?.open !== undefined) {
     await undoAll()
-    return `${plan.polity} still has an open outline`
+    return `${plan.territory} still has an open outline`
   }
   return null
 }
 
 /**
- * Every ring of the page's document, as `polity:anchor,anchor,…`, in the document's order — what a gesture of a series
+ * Every ring of the page's document, as `territory:anchor,anchor,…`, in the document's order — what a gesture of a series
  * is checked against.
  * @returns {string[]} the rings
  */
@@ -760,8 +760,8 @@ function ringKeys() {
   const { store } = reach()
   return store
     .getState()
-    .document.claims.flatMap((/** @type {{ polity: string, rings: number[][] }} */ c) =>
-      c.rings.map((r) => `${c.polity}:${r.join(',')}`)
+    .document.claims.flatMap((/** @type {{ territory: string, rings: number[][] }} */ c) =>
+      c.rings.map((r) => `${c.territory}:${r.join(',')}`)
     )
 }
 
@@ -814,10 +814,10 @@ function runSeries(items, plan, act, name) {
 
 /**
  * Remove the lint of a map, ring by ring (the dev, 2026-11-09: the cleaning pass, nothing redrawn): each ring deleted
- * whole through the white arrow's ‹delete› with its polity aimed, so its points stay with every other ring holding them
+ * whole through the white arrow's ‹delete› with its territory aimed, so its points stay with every other ring holding them
  * (`core/editor/anchorEdits.removeAnchors`). A ring that is not the planned one, or whose removal changes any other
  * ring, is set aside ({@link runSeries}).
- * @param {readonly { polity: string, anchors: readonly number[] }[]} rings - the rings, by their exact anchors
+ * @param {readonly { territory: string, anchors: readonly number[] }[]} rings - the rings, by their exact anchors
  * @returns {ReturnType<typeof runSeries>} the report
  */
 function removeRings(rings) {
@@ -825,27 +825,27 @@ function removeRings(rings) {
   return runSeries(
     rings,
     (item, before) => {
-      const target = `${item.polity}:${item.anchors.join(',')}`
+      const target = `${item.territory}:${item.anchors.join(',')}`
       return before.includes(target)
         ? { expected: before.filter((k) => k !== target) }
         : { why: 'not the planned ring' }
     },
     (item) => {
-      store.getState().aimAt(item.polity)
+      store.getState().aimAt(item.territory)
       store
         .getState()
-        .deleteAnchors([...item.anchors], { kind: 'delete-anchor', label: `Delete ${item.anchors.length} anchors` }, item.polity)
+        .deleteAnchors([...item.anchors], { kind: 'delete-anchor', label: `Delete ${item.anchors.length} anchors` }, item.territory)
     },
-    (item) => `${item.polity} [${item.anchors[0]}…]`
+    (item) => `${item.territory} [${item.anchors[0]}…]`
   )
 }
 
 /**
- * Take an island out of the mainland's path it was joined to (the dev, 2026-11-09): the points of the polity's ring that
- * lie on the island, deleted in one ‹delete› with the polity aimed — the path then runs straight across the strait, the
+ * Take an island out of the mainland's path it was joined to (the dev, 2026-11-09): the points of the territory's ring that
+ * lie on the island, deleted in one ‹delete› with the territory aimed — the path then runs straight across the strait, the
  * mainland's coast is retraced after, the island redrawn on its own. An island whose points are not all in one ring of
- * the polity, or whose removal changes anything but that ring losing exactly those points, is set aside.
- * @param {readonly { polity: string, anchors: readonly number[] }[]} items - per island, its polity and the points
+ * the territory, or whose removal changes anything but that ring losing exactly those points, is set aside.
+ * @param {readonly { territory: string, anchors: readonly number[] }[]} items - per island, its territory and the points
  * @returns {ReturnType<typeof runSeries>} the report
  */
 function removePoints(items) {
@@ -856,10 +856,10 @@ function removePoints(items) {
       const gone = new Set(item.anchors)
       const holds = (/** @type {string} */ k) => k.slice(k.indexOf(':') + 1).split(',').some((a) => gone.has(Number(a)))
       const holders = before.filter(holds)
-      if (holders.length !== 1 || !holders[0].startsWith(`${item.polity}:`))
-        return { why: `${holders.length} rings hold the points, not one of the polity` }
-      const kept = `${item.polity}:${holders[0]
-        .slice(item.polity.length + 1)
+      if (holders.length !== 1 || !holders[0].startsWith(`${item.territory}:`))
+        return { why: `${holders.length} rings hold the points, not one of the territory` }
+      const kept = `${item.territory}:${holders[0]
+        .slice(item.territory.length + 1)
         .split(',')
         .filter((a) => !gone.has(Number(a)))
         .join(',')}`
@@ -867,12 +867,12 @@ function removePoints(items) {
       return { expected: before.map((k) => (k === holders[0] ? kept : k)) }
     },
     (item) => {
-      store.getState().aimAt(item.polity)
+      store.getState().aimAt(item.territory)
       store
         .getState()
-        .deleteAnchors([...item.anchors], { kind: 'delete-anchor', label: `Delete ${item.anchors.length} anchors` }, item.polity)
+        .deleteAnchors([...item.anchors], { kind: 'delete-anchor', label: `Delete ${item.anchors.length} anchors` }, item.territory)
     },
-    (item) => `${item.polity} [${item.anchors.length} points from ${item.anchors[0]}]`
+    (item) => `${item.territory} [${item.anchors.length} points from ${item.anchors[0]}]`
   )
 }
 

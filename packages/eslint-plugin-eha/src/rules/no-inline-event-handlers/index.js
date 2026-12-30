@@ -83,7 +83,7 @@ const proposeName = (attribute, element, scope, proposed) => {
 }
 
 /**
- * The name of the element carrying an attribute: `button`, `PolityList`, `Menu.Item` gives `Item`. It only
+ * The name of the element carrying an attribute: `button`, `TerritoryList`, `Menu.Item` gives `Item`. It only
  * tells two proposed names apart, so an element with no plain name — `<svg:rect>` — gives none, and the
  * number that follows does that work: a decision, not a value standing in for one that failed to arrive.
  * @param {import('estree').Node | null} opening - the opening element

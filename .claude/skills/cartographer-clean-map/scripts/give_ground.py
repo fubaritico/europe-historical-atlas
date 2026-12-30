@@ -1,11 +1,11 @@
-"""Give ground to a polity from a reading (2026-12-03, the Middle East of 1200: the Shirvan read between the Gök Çay and
+"""Give ground to a territory from a reading (2026-12-03, the Middle East of 1200: the Shirvan read between the Gök Çay and
 the Caspian, Antioch by its districts, Cyrenaica held by the Banu Sulaym) — two ways, both on a copy, partition.py after:
-  --units <geojson>:<name>|<name>…   today's districts (geoBoundaries shapeName): they go to the polity, taken from
-                                     whoever holds them; with --replace the polity keeps only them (the rest of its
+  --units <geojson>:<name>|<name>…   today's districts (geoBoundaries shapeName): they go to the territory, taken from
+                                     whoever holds them; with --replace the territory keeps only them (the rest of its
                                      old ground left empty, for partition.py to give by the sheets inside)
-  --free <lon,lat>;… --km R          the land no polity holds within R km of those points (the cities read), so a
+  --free <lon,lat>;… --km R          the land no territory holds within R km of those points (the cities read), so a
                                      region nobody holds is given only as far as the reading reaches (the 150 km rule)
-usage: py give_ground.py <map> <polity id> (--units … | --free … --km R) [--clip-units <geojson>:<name>|…] [--write]"""
+usage: py give_ground.py <map> <territory id> (--units … | --free … --km R) [--clip-units <geojson>:<name>|…] [--write]"""
 import os as _os
 ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..', '..', '..'))   # the repository
 import json, sys, math
@@ -17,7 +17,7 @@ mp, pid = sys.argv[1].rstrip('/'), sys.argv[2]
 arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
-d = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
+d = json.load(open(mp + '/territories.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['territories']}
 if pid not in reg: raise SystemExit(f'{pid} is not in the registry: declare it first')
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 def units(spec):
@@ -48,7 +48,7 @@ else: print(f'   {pid}: gains {km2(piece.difference(F.get(pid, Polygon()))):.0f}
 if '--write' in sys.argv:
     A, S = d['anchors'], d['anchorSource']; index = {}
     for n, a in enumerate(A): index.setdefault((a[0], a[1]), n)
-    claims = {cl['polity']: cl for cl in d['claims']}
+    claims = {cl['territory']: cl for cl in d['claims']}
     for i, g in G.items():
         out = []
         for p in polys(g):
@@ -60,5 +60,5 @@ if '--write' in sys.argv:
                     if not idx or idx[-1] != n: idx.append(n)
                 if len(set(idx)) >= 3: out.append(idx)
         if i in claims: claims[i]['rings'] = out
-        else: d['claims'].append({'polity': i, 'rings': out})
-    json.dump(d, open(mp + '/polities.json', 'w'), ensure_ascii=False, indent=2); print('written', mp)
+        else: d['claims'].append({'territory': i, 'rings': out})
+    json.dump(d, open(mp + '/territories.json', 'w'), ensure_ascii=False, indent=2); print('written', mp)

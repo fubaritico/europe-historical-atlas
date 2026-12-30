@@ -4,7 +4,7 @@
  *
  * This is the image the atlas lays on the relief — parchment, hypsometric tint, hillshade and vellum
  * grain — not the greyscale DEM that `dem-to-bitmap` produces. It exists so the Cartographer's interface
- * can be designed **over the real backdrop**: the polity palette runs from gold to slate blue over a
+ * can be designed **over the real backdrop**: the territory palette runs from gold to slate blue over a
  * parchment ground, and a panel colour that disappears against it is obvious on sight and invisible in a
  * description.
  *
@@ -13,7 +13,7 @@
  * build step and no extra dependency.
  *
  * The political tint is left out on purpose: the Cartographer's default backdrop is the terrain with no
- * polity colours on it.
+ * territory colours on it.
  *
  * Usage:
  *   node files/spikes/terrain-bitmap/terrain-bitmap.mjs \

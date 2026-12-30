@@ -49,7 +49,7 @@
 | the export carries each city's name of the time (content format 10), and one rule names a city for the atlas and the Cartographer: the name of the time in the reader's language, else the place's name                                               | done, 2026-11-22                                                                           |
 | the present name on the place and the sort of the 13 684 names                                                                                                                                                                                        | to do                                                                                      |
 | the territories' names in the other languages: the table, its migration (the four English names already entered copied into it; proved up and down on a copy), the export                                                                             | done on the coder's tree, 2026-11-22 — not in `main` while the historian draws there       |
-| the rule that names a drawn country from the contribution, and the control of what is still to tie or to translate (`core/data/polityName`: the territory's name in the reader's language, else its French one, else the map's own — the origin said) | done on the coder's tree, 2026-11-22                                                       |
+| the rule that names a drawn country from the contribution, and the control of what is still to tie or to translate (`core/data/territoryName`: the territory's name in the reader's language, else its French one, else the map's own — the origin said) | done on the coder's tree, 2026-11-22                                                       |
 | the atlas and the Cartographer writing countries by that rule                                                                                                                                                                                         | to do — see « The countries, measured »                                                    |
 
 **Two rules the code holds that the dev did not dictate** (said to him, his to strike): a sheet takes only a name of its
@@ -160,7 +160,7 @@ every page, the route `POST /api/export-content` for a signed-in contributor, th
   territories given Wikidata's English label — 13 558 places of 13 717 and 319 territories of 396 now have one. Left to
   the historian, in French, `noms-anglais-a-faire.md`: 159 places and 21 territories Wikidata names in no English, 56
   territories with no Wikidata id, 60 English place names carrying a qualifier (« Jesenice, Omiš ») or not in English,
-  and the 311 territory names to read — Wikidata sometimes names something else than the polity (« Roman Catholic
+  and the 311 territory names to read — Wikidata sometimes names something else than the territory (« Roman Catholic
   Archdiocese of Cologne »).
 - **Required, 2026-11-23**: a territory's table requires a line in every language the site is read in but French
   (`validateOtherNames`, core's `LOCALES`: English today), the others optional (`8f89e26f`). **A place gets the same

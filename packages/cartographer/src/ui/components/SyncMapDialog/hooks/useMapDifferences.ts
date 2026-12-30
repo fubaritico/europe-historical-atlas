@@ -19,7 +19,7 @@ type Reading =
 /**
  * Read the CMS and compare it with the map as it stands once the answers are there. The list the rest of the chrome reads
  * is kept as fresh as the comparison.
- * @param store - the store the territories are written to
+ * @param store - the store the records are written to
  * @param channel - the CMS
  * @returns what differs, or the failure
  */
@@ -33,9 +33,9 @@ async function readDifferences(
   ])
   if (listed.kind !== 'read') return { ok: false, failure: listed }
   if (answer.kind !== 'read') return { ok: false, failure: answer }
-  store.getState().setTerritories(listed.territories)
-  const { polities } = store.getState().document
-  return { ok: true, differences: mapDifferences(polities, answer.territories) }
+  store.getState().setCmsTerritories(listed.territories)
+  const { territories } = store.getState().document
+  return { ok: true, differences: mapDifferences(territories, answer.territories) }
 }
 
 /** The differences, and the two ways they change. */
@@ -50,7 +50,7 @@ export interface MapDifferences {
   /**
    * Take what is written out of the list, without a reading.
    * @param picks - the sides picked
-   * @param written - the polities written, by id
+   * @param written - the territories written, by id
    */
   leaveOut: (picks: MapPicks, written: ReadonlySet<string>) => void
 }

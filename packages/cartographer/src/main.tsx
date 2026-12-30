@@ -48,8 +48,8 @@ import { summariseClipboard } from './state/clipboardSlice'
 import { createHeldClipboard } from './state/heldClipboard'
 import { keepAuthorChoices } from './state/keepAuthorChoices'
 import { openEmptyYear } from './state/openEmptyYear'
-import { createPolityColourSource } from './state/polityColourSource'
 import { createCartographerStore } from './state/store'
+import { createTerritoryColourSource } from './state/territoryColourSource'
 import { AlarmDialog } from './ui/components/AlarmDialog'
 import { BakeDialog } from './ui/components/BakeDialog'
 import { ChromeContexts } from './ui/components/ChromeContexts'
@@ -237,13 +237,13 @@ const backdrop = preparedBackdrop(loadTheBackdrop)
 if (MAP !== null) void backdrop.prepare()
 
 /**
- * The polities' colours, for the canvas and every panel alike — one source, with the palette given here
+ * The territories' colours, for the canvas and every panel alike — one source, with the palette given here
  * and nowhere else, so a fill and the swatch beside its name cannot disagree.
  */
-const colours = createPolityColourSource(AUTOMATIC_PALETTE)
+const colours = createTerritoryColourSource(AUTOMATIC_PALETTE)
 
 /**
- * Wikidata, read by the polity form to propose names, dates and a suzerain, and to warn of an anachronism
+ * Wikidata, read by the territory form to propose names, dates and a suzerain, and to warn of an anachronism
  * (CARTO-243). The public API, anonymously: only the ids are sent. Down the props, like the colours.
  */
 const wikidata = createWikidataApiSource({
@@ -474,8 +474,8 @@ const handleSaveCopy = onMap('saveCopy', (mapSession) => {
 })
 /** « Générer la texture » (ATLAS-598, CARTO-648): saved first, computed in a window (`persistence/bakeTexture`). */
 const bake = bakeGesture(writeFetch, YEAR_BAKE_ROUTE, saveFirstQuestions.ask, notices, diskWords)
-// ‹cmd+↑ ↓›, with ‹shift› to the end: the selected polity — or image, in the images' mode (CARTO-708) — up or down the
-// stacking order, from anywhere. Gated like every other command (review ARCH-004 of 2026-11-25): a polity still selected
+// ‹cmd+↑ ↓›, with ‹shift› to the end: the selected territory — or image, in the images' mode (CARTO-708) — up or down the
+// stacking order, from anywhere. Gated like every other command (review ARCH-004 of 2026-11-25): a territory still selected
 // from before a sign-out would otherwise be moved in the pile with nobody signed in
 listenForStackingKeys(document, (move) => {
   onMap('stacking', () => {
@@ -517,19 +517,19 @@ const copyDeps = (mapSession: YearSession) => ({
   words: clipboardWordsNow(),
 })
 
-/** Copy the points or the polity selected, kept in the tab for the next map (CARTO-345) — ‹cmd+C› and Édition › Copier. */
+/** Copy the points or the territory selected, kept in the tab for the next map (CARTO-345) — ‹cmd+C› and Édition › Copier. */
 const handleCopy = onDrawing('copy', (mapSession) => {
   copySelection(store.getState(), copyDeps(mapSession))
 })
 listenForCommand(document, 'copy', handleCopy)
 
-/** Copy the polity selected's sheet alone (the dev, 2026-11-05) — ‹shift+cmd+C› and « Copier la fiche ». */
+/** Copy the territory selected's sheet alone (the dev, 2026-11-05) — ‹shift+cmd+C› and « Copier la fiche ». */
 const handleCopySheet = onDrawing('copySheet', (mapSession) => {
   copySheetOfSelection(store.getState(), copyDeps(mapSession))
 })
 listenForCommand(document, 'copySheet', handleCopySheet)
 
-/** Paste what the clipboard holds — polities into this map, a stretch onto the polity selected — one step (CARTO-345). */
+/** Paste what the clipboard holds — territories into this map, a stretch onto the territory selected — one step (CARTO-345). */
 const handlePaste = onDrawing('paste', () => {
   pasteClipboard({
     ...store.getState(),
@@ -540,21 +540,21 @@ const handlePaste = onDrawing('paste', () => {
 })
 listenForCommand(document, 'paste', handlePaste)
 
-// What the clipboard holds, said to the store, so a polity's menu and Édition can light their commands (CARTO-345).
+// What the clipboard holds, said to the store, so a territory's menu and Édition can light their commands (CARTO-345).
 const summarise = (): void => {
   store.getState().setHeld(summariseClipboard(clipboard.get()))
 }
 summarise()
 clipboard.subscribe(summarise)
 
-// A polity's menu (the dev, 2026-11-05): « Copier » and « Copier la fiche » copy that polity — whole, even with
+// A territory's menu (the dev, 2026-11-05): « Copier » and « Copier la fiche » copy that territory — whole, even with
 // points selected, or its sheet alone; « Coller … » pastes onto it, as ‹cmd+V›.
 store.subscribe(
   (state) => state.copyAsked,
   (asked) => {
     if (asked === null) return
     onDrawing('copy', (mapSession) => {
-      store.getState().chooseTarget(asked.polity)
+      store.getState().chooseTarget(asked.territory)
       answerCopyRequest(store.getState(), asked.what, copyDeps(mapSession))
     })()
   }
@@ -563,19 +563,19 @@ store.subscribe(
   (state) => state.pasteAsked,
   (asked) => {
     if (asked === null) return
-    store.getState().chooseTarget(asked.polity)
+    store.getState().chooseTarget(asked.territory)
     handlePaste()
   }
 )
 
 /**
- * ‹cmd+A› — Édition › Tout sélectionner (`open-outlines.md`): every point of the polity selected, the white arrow
+ * ‹cmd+A› — Édition › Tout sélectionner (`open-outlines.md`): every point of the territory selected, the white arrow
  * taken. With none selected, the status bar says so.
  */
 const handleSelectAll = onDrawing('selectAll', () => {
   const { target, askSelectAll } = store.getState()
   if (target === null) {
-    console.warn('[Cartographer] select all refused: no polity selected.')
+    console.warn('[Cartographer] select all refused: no territory selected.')
     results.say(clipboardWordsNow().clipboard('selectAllNoTarget'))
     return
   }
@@ -598,7 +598,7 @@ const history = createHistoryRelay()
 const images = referenceImages({ store, mapName, report: notices, words: diskWords })
 
 /**
- * The zones to make fail on purpose, `?break=polities-panel` in the address, so a boundary's fallback can be seen
+ * The zones to make fail on purpose, `?break=territories-panel` in the address, so a boundary's fallback can be seen
  * in its real place (the dev, 2026-10-22). **Development only**: a build turns `import.meta.env.DEV` into `false`
  * and drops the reading, so no address can break the published Cartographer.
  */

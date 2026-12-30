@@ -11,7 +11,7 @@ The search forms go to the oracle's full-text index (FTS5, accents ignored by it
   - the stem of a single word of seven letters or more, as a prefix (« Godegis* »: Godegiselus, Godegisels,
     Godegisilus); the hunt drops a stem the index finds everywhere (too vague, as a reader would).
 Wikidata's labels are cleaned first (the verification of 2026-12-15): a label's disambiguation is cut (« Sion i Sveits »,
-« Sion, Uswisi », « Apt (France) », « Belley vald » -> the name alone, then once), and a label that names a polity in a
+« Sion, Uswisi », « Apt (France) », « Belley vald » -> the name alone, then once), and a label that names a territory in a
 language of no book on the disk (« Kraljevstvo Burgunda », « Läänegootide kuningriik ») is left out; the words for
 « kingdom », « empire », « duchy »… of every language never make a stem (« Kraljevs* », « Regne* » found everything).
 """
@@ -26,10 +26,10 @@ STOP = {
 }
 
 
-# The words for a polity, folded, as prefixes. FOREIGN: in languages no book on the disk is written in (the books are in
+# The words for a territory, folded, as prefixes. FOREIGN: in languages no book on the disk is written in (the books are in
 # French, German, English, Latin, Italian, Spanish, Catalan, Portuguese): a label holding one is left out. GENERIC: the
 # same words in the books' languages, kept in a label (« royaume des Burgondes » is a phrase a book writes) but never a stem.
-FOREIGN_POLITY = (
+FOREIGN_TERRITORY = (
     "kraljev", "kraljest", "kraljevin", "krolest", "kralovst", "kralovstv", "kraliyst", "kiralysag", "karalyst", "karalist",
     "kuningri", "kuningaskun", "valtakun", "keisarikun", "kongedom", "kongerik", "konungarik", "kongerig", "koninkrijk",
     "keiserrik", "kejsardom", "krallig", "kralligi", "carligi", "regatul", "reglando", "imperiestr", "erresum",
@@ -38,7 +38,7 @@ FOREIGN_POLITY = (
     "hercegseg", "hertugdom", "hertigdom", "hertogdom", "grofovij", "hrabstw", "vuong", "qiraliq", "kenyerseg",
     "rijk", "kungarik", "ufalme", "rejio", "taifa ", "sultanlig", "hanl", "kenigrik", "kunigaikst", "kunigaiksti", "hertsogi", "hertsogkon", "principat ",
 )
-GENERIC_POLITY = (
+GENERIC_TERRITORY = (
     "royaume", "regnum", "regno", "reino", "regne", "reiaume", "reinu", "kingdom", "konigreich", "koenigreich", "reich",
     "empire", "imperium", "impero", "imperio", "imperi", "kaiserreich", "duche", "ducatus", "ducato", "ducado", "ducat",
     "duchy", "herzogtum", "comte", "comitatus", "contea", "condado", "comtat", "county", "grafschaft", "principaute",
@@ -46,7 +46,7 @@ GENERIC_POLITY = (
     "republic", "sultanat", "sultanate", "khanat", "khanate", "emirat", "emirate", "califat", "caliphate", "kalifat",
     "despotat", "marquisat", "marche", "margraviat", "markgrafschaft", "seigneurie", "lordship", "eveche", "bishopric",
     "bistum", "archeveche", "abbaye", "state", "etat", "staat", "land", "lando",
-) + FOREIGN_POLITY
+) + FOREIGN_TERRITORY
 # A word in the Latin script, accented letters included (« Reĝlando », « Wizygotów »): the books' script.
 LATIN_WORD = r"[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F\u1E00-\u1EFF]+"
 # A label's disambiguation: « Apt (France) », « Valence, France », « Sion i Sveits », « Belley vald », « Ohrid kommune ».
@@ -59,7 +59,7 @@ _DISAMBIGUATION = (
 
 
 def clean_label(label):
-    """A Wikidata label without its disambiguation (« Sion i Sveits » -> « Sion »), or None when it names a polity in a
+    """A Wikidata label without its disambiguation (« Sion i Sveits » -> « Sion »), or None when it names a territory in a
     language of no book on the disk (« Kraljevstvo Burgunda »).
 
     Args:
@@ -74,15 +74,15 @@ def clean_label(label):
     for rx in _DISAMBIGUATION:
         lab = rx.sub("", lab).strip()
     words = fold(lab).split()
-    if any(w.startswith(f.strip()) for w in words for f in FOREIGN_POLITY if len(w) >= 3):
+    if any(w.startswith(f.strip()) for w in words for f in FOREIGN_TERRITORY if len(w) >= 3):
         return None
     return lab or None
 
 
 def generic_word(word):
-    """Whether a word is a word for a polity (in any language): never a stem of its own."""
+    """Whether a word is a word for a territory (in any language): never a stem of its own."""
     k = fold(word)
-    return any(k.startswith(g.strip()) for g in GENERIC_POLITY)
+    return any(k.startswith(g.strip()) for g in GENERIC_TERRITORY)
 
 
 def fold(text):
@@ -103,7 +103,7 @@ def fold(text):
 
 def ambiguous(name):
     """Whether a name is too short or too common to be searched alone (« Die », « Apt », « Sion »): it is then searched
-    close to its context (its region, the frame's polity) until its other names are known.
+    close to its context (its region, the frame's territory) until its other names are known.
 
     Args:
         name (str): a name.
@@ -251,7 +251,7 @@ def near_query(firsts, seconds, distance=30, limit=12):
 
 
 def key_stems(names, n=4):
-    """The distinctive words of a polity's names, as prefixes for any language: « royaume wisigoth » -> « wisig* ».
+    """The distinctive words of a territory's names, as prefixes for any language: « royaume wisigoth » -> « wisig* ».
 
     Args:
         names (list[str]): its names (the frame's, Wikidata's labels).

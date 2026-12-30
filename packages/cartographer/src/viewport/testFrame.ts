@@ -37,7 +37,7 @@ export const TEST_BACKDROP_FRAME: BackdropFrame = {
 /**
  * A land mask over the same frame that says **sea everywhere** — as a test fixture, under the same rule.
  *
- * The quiet answer, so a test that does not care about the far side draws no frontier: a polity's own
+ * The quiet answer, so a test that does not care about the far side draws no frontier: a territory's own
  * outer limit derives as a coastline, which paints nothing.
  */
 export const TEST_LAND_MASK = createLandMask(

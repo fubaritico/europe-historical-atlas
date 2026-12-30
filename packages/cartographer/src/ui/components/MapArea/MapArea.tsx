@@ -9,8 +9,8 @@ import type { BackdropLoad } from './editorAssets'
 import type { HistoryRelay } from '../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../canvas/paint/painter'
 import type { ReferenceImageDesk } from '../../../canvas/referenceImageDesk'
-import type { PolityColourSource } from '../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../state/store'
+import type { TerritoryColourSource } from '../../../state/territoryColourSource'
 import type { RefObject } from 'react'
 
 /**
@@ -19,7 +19,7 @@ import type { RefObject } from 'react'
  *
  * **Why the area and not the application.** The dev's call, 2026-10-07: a missing backdrop must not stop
  * the window from opening. The other regions appear in their resting state — which `s00`'s Background
- * already specifies (*"no file is loaded"*, `{Polities}` empty, Undo and Redo disabled) and which owes
+ * already specifies (*"no file is loaded"*, `{Territories}` empty, Undo and Redo disabled) and which owes
  * nothing to the terrain. What is blocked is **this area and what depends on it**: without the DEM there
  * is no coordinate system, so a year has nothing to project against. The order is the one he stated —
  * the backdrop is baked, *then* a year is laid on it.
@@ -52,10 +52,10 @@ export interface MapAreaProps {
   actionRef: RefObject<HTMLElement | null>
   /** The status bar's result zone, beside the action. */
   resultRef: RefObject<HTMLElement | null>
-  /** The status bar's zone naming what is under the pointer — a border or a polity. */
+  /** The status bar's zone naming what is under the pointer — a border or a territory. */
   featureRef: RefObject<HTMLElement | null>
-  /** Where the polities' colours come from — shared with the panels. */
-  colours: PolityColourSource
+  /** Where the territories' colours come from — shared with the panels. */
+  colours: TerritoryColourSource
   /** Where the canvas installs its undo and redo, for the document bar's buttons. */
   history: HistoryRelay
   /** The reference images' pixels, and where the canvas tells the middle of the screen (CARTO-697). */
@@ -73,7 +73,7 @@ export interface MapAreaProps {
  * @param props.actionRef - the status bar's action zone
  * @param props.resultRef - the status bar's result zone
  * @param props.featureRef - the status bar's zone naming what is under the pointer
- * @param props.colours - where the polities' colours come from, shared with the panels
+ * @param props.colours - where the territories' colours come from, shared with the panels
  * @param props.history - where the canvas installs its undo and redo
  * @param props.imageDesk - the reference images' pixels, and where the canvas tells the middle of the screen
  * @returns the waiting notice, the failure notice, or the canvas

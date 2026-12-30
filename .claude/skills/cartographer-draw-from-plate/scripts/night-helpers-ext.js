@@ -44,8 +44,8 @@ __d.key = function (key, extra) {
     }),
   );
 };
-__d.newPolity = async function (name) {
-  document.querySelector('button[aria-label="New polity"]').click();
+__d.newTerritory = async function (name) {
+  document.querySelector('button[aria-label="New territory"]').click();
   await this.sleep(400);
   const inp = document.querySelector("dialog[open] input");
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(
@@ -70,7 +70,7 @@ __d.select = async function (name) {
   return true;
 };
 __d.del = async function () {
-  document.querySelector('button[aria-label="Delete polity"]').click();
+  document.querySelector('button[aria-label="Delete territory"]').click();
   await this.sleep(400);
   [...document.querySelectorAll("dialog[open] button")]
     .find((b) => b.textContent.trim() === "Delete")
@@ -153,7 +153,7 @@ __d.seq = async function (steps, kinds, log) {
   return log;
 };
 __d.draw = async function (name, steps, kinds) {
-  if (name) await this.newPolity(name);
+  if (name) await this.newTerritory(name);
   const log = await this.seq(steps, kinds);
   this.key("Escape");
   log.push(await this.save());
@@ -172,7 +172,7 @@ __d.coastFar = async function (lo, la) { await this.show(lo, la); for (const rad
 __d.closeNear = async function (p) { for (const rad of [0, 0.005, 0.01, 0.02, 0.03, 0.05]) { const n = rad ? 16 : 1; for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n, q = [p[0] + rad * Math.cos(a) / Math.cos(p[1] * Math.PI / 180), p[1] + rad * Math.sin(a)]; const h = await this.hoverAt(...q); if (/^Closing/.test(h)) { await this.click(...q); return 'closed'; } } } return 'NOT CLOSED'; };
 __d.island = async function (pts, log) { log = log || []; const r0 = await this.coast(...pts[0]); if (r0.fail) { log.push('START FAIL ' + pts[0]); return log; } await this.seq(pts.slice(1), 'c'.repeat(pts.length - 1), log); log.push('close: ' + await this.closeNear(r0.at)); return log; };
 // One closed ring: kinds a (anchor/step), f (free, nudged off water), c (coast); closed with closeNear, saved.
-__d.ring = async function (name, steps, kinds) { if (name) await this.newPolity(name); const log = []; let first = null; for (let i = 0; i < steps.length; i++) { const k = kinds[i]; if (k === 'c') { const r = await this.coast(...steps[i]); if (i === 0) first = r.at; log.push('coast ' + steps[i] + ' → ' + (r.result ?? ('FAIL ' + r.action))); } else if (k === 'f') await this.freeStep(steps[i], log); else await this.step(steps[i], log); if (i === 0 && k !== 'c') first = steps[i]; } log.push('close: ' + await this.closeNear(first)); this.key('Escape'); log.push(await this.save()); return log; };
+__d.ring = async function (name, steps, kinds) { if (name) await this.newTerritory(name); const log = []; let first = null; for (let i = 0; i < steps.length; i++) { const k = kinds[i]; if (k === 'c') { const r = await this.coast(...steps[i]); if (i === 0) first = r.at; log.push('coast ' + steps[i] + ' → ' + (r.result ?? ('FAIL ' + r.action))); } else if (k === 'f') await this.freeStep(steps[i], log); else await this.step(steps[i], log); if (i === 0 && k !== 'c') first = steps[i]; } log.push('close: ' + await this.closeNear(first)); this.key('Escape'); log.push(await this.save()); return log; };
 'ext ok';
 // Steps from groups — the kinds string is built from the lists, so its length is right by construction.
 __d.parts = function (...groups) { const st = [], k = []; for (const [kind, pts] of groups) { for (const p of pts) { st.push(p); k.push(kind); } } return [st, k.join('')]; };
@@ -186,7 +186,7 @@ __d.river = async function (p, name, log) { const q = await this.waterNear(p[0],
 __d.islandAt = async function (lo, la, r, log) { const c = Math.cos(la * Math.PI / 180); return await this.island([[lo, la + r], [lo + r / c, la], [lo, la - r], [lo - r / c, la]], log); };
 'ext ok';
 // Play a plan from plan.py written to files/resources/euratlas/ops/<file> (shared runs end to end: E=0).
-__d.auto = async function (name, file, E) { const r = await (await fetch('/@fs/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/files/resources/euratlas/ops/' + file + '?t=' + Date.now())).json(); const ops = r.ops; await this.show(...ops[0][1]); if (name) await this.newPolity(name); const body = ops.slice(0, -1); const log = await this.exec(body, E ?? 0); log.push('close: ' + await this.closeNear(ops[ops.length - 1][1])); this.key('Escape'); log.push(await this.save()); return log; };
+__d.auto = async function (name, file, E) { const r = await (await fetch('/@fs/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/files/resources/euratlas/ops/' + file + '?t=' + Date.now())).json(); const ops = r.ops; await this.show(...ops[0][1]); if (name) await this.newTerritory(name); const body = ops.slice(0, -1); const log = await this.exec(body, E ?? 0); log.push('close: ' + await this.closeNear(ops[ops.length - 1][1])); this.key('Escape'); log.push(await this.save()); return log; };
 // Same, with every run of coast ops played by the adaptive coastRun.
-__d.autoC = async function (name, file) { const r = await (await fetch('/@fs/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/files/resources/euratlas/ops/' + file + '?t=' + Date.now())).json(); const ops = r.ops; await this.show(...ops[0][1]); if (name) await this.newPolity(name); const body = ops.slice(0, -1); const log = []; let i = 0; while (i < body.length) { if (body[i][0] === 'coast') { const run = []; while (i < body.length && body[i][0] === 'coast') { run.push(body[i][1]); i++; } await this.coastRun(run, log, null); } else { log.push(...await this.exec([body[i]], 0)); i++; } } log.push('close: ' + await this.closeNear(ops[ops.length - 1][1])); this.key('Escape'); log.push(await this.save()); return log; };
+__d.autoC = async function (name, file) { const r = await (await fetch('/@fs/Users/stephanecottereau/Desktop/WebstormProjects/europe-map/files/resources/euratlas/ops/' + file + '?t=' + Date.now())).json(); const ops = r.ops; await this.show(...ops[0][1]); if (name) await this.newTerritory(name); const body = ops.slice(0, -1); const log = []; let i = 0; while (i < body.length) { if (body[i][0] === 'coast') { const run = []; while (i < body.length && body[i][0] === 'coast') { run.push(body[i][1]); i++; } await this.coastRun(run, log, null); } else { log.push(...await this.exec([body[i]], 0)); i++; } } log.push('close: ' + await this.closeNear(ops[ops.length - 1][1])); this.key('Escape'); log.push(await this.save()); return log; };
 'ext ok';

@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest'
 
 import { filterRows } from './filterRows'
 
-import type { PolityRow } from './polityRows'
+import type { TerritoryRow } from './territoryRows'
 
 /** A row of the tree, at its depth. */
-function row(name: string, depth: number): PolityRow {
+function row(name: string, depth: number): TerritoryRow {
   return {
     id: name.toLowerCase(),
     name,
     rank: '',
     dates: '',
     colour: '#888888',
-    hasTerritory: true,
+    hasGround: true,
     depth,
     suzerainName: null,
     wikidata: null,
@@ -35,7 +35,7 @@ function names(query: string): string[] {
 
 describe('filterRows', () => {
   describe('happy path', () => {
-    it('keeps a polity at the top that answers, alone', () => {
+    it('keeps a territory at the top that answers, alone', () => {
       expect(names('pologne')).toEqual(['Pologne'])
     })
 
@@ -70,7 +70,7 @@ describe('filterRows', () => {
       expect(names('france')).toEqual(['France'])
     })
 
-    it('does not carry a chain over to the next polity at the top', () => {
+    it('does not carry a chain over to the next territory at the top', () => {
       expect(names('pol')).toEqual(['Pologne'])
     })
   })

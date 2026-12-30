@@ -12,9 +12,9 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 /** France and the Empire with their Wikidata ids, and Aquitaine, France's vassal, with its own. */
 function document1100(): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities)
-    polity.wikidata = polity.id === 'hre' ? 'Q12548' : 'Q70972'
-  document.polities.push({ ...AQUITAINE_IDENTITY, wikidata: 'Q1033' })
+  for (const territory of document.territories)
+    territory.wikidata = territory.id === 'hre' ? 'Q12548' : 'Q70972'
+  document.territories.push({ ...AQUITAINE_IDENTITY, wikidata: 'Q1033' })
   return document
 }
 
@@ -45,17 +45,17 @@ describe('holderDot', () => {
     })
 
     // CARTO-591: Aquitaine drawn with no Wikidata id, tied to its CMS territory.
-    it('colours a holder by the CMS territory’s number where the map’s polity has no Wikidata id', () => {
+    it('colours a holder by the CMS territory’s number where the map’s territory has no Wikidata id', () => {
       const document = document1100()
-      const aquitaine = document.polities.find((polity) => polity.id === 'aquitaine')
-      if (aquitaine !== undefined) Object.assign(aquitaine, { wikidata: null, territory: 77 })
+      const aquitaine = document.territories.find((territory) => territory.id === 'aquitaine')
+      if (aquitaine !== undefined) Object.assign(aquitaine, { wikidata: null, cmsId: 77 })
 
       expect(
         holderDot(document, COLOURS, { name: 'Aquitaine', wikidata: 'Q1033', territory: 77 }).colour
       ).toBe('#55aa33')
     })
 
-    it('rings hollow a holder no polity of the map carries, and says it is not on the map yet', () => {
+    it('rings hollow a holder no territory of the map carries, and says it is not on the map yet', () => {
       expect(
         holderDot(document1100(), COLOURS, { name: 'Comté de Barcelone', wikidata: 'Q1360966' })
       ).toEqual({ colour: null, key: 'dotOffMap', values: { name: 'Comté de Barcelone' } })
@@ -82,7 +82,7 @@ describe('holderDot', () => {
     // A registry fault `documentFaults` reports: the id stands in, never a plausible name.
     it('names the suzerain by its id when the registry lacks it', () => {
       const document = document1100()
-      const aquitaine = document.polities.find(({ id }) => id === 'aquitaine')
+      const aquitaine = document.territories.find(({ id }) => id === 'aquitaine')
       if (aquitaine === undefined) throw new Error('the fixture lost Aquitaine')
       aquitaine.suzerain = 'gone'
       expect(holderDot(document, COLOURS, { name: 'Aquitaine', wikidata: 'Q1033' }).values).toEqual(

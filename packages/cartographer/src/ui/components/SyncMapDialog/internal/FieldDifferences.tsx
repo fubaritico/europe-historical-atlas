@@ -1,6 +1,6 @@
-import { POLITY_MESSAGES } from '../../../../i18n/polity'
+import { TERRITORY_MESSAGES } from '../../../../i18n/territory'
 import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
+import { SYNC_TERRITORY_MESSAGES } from '../../../i18n/syncTerritory'
 import { syncValueText } from '../../../utils/syncValueText'
 import { SYNC_MAP_MESSAGES } from '../i18n'
 
@@ -9,13 +9,13 @@ import { ForAll } from './ForAll'
 
 import type { MapSync } from '../hooks/useMapSync'
 import type { DifferenceLineData } from '../utils/linesOf'
-import type { SyncField, SyncRow, SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncField, SyncRow, SyncSide } from '@europe-historical-atlas/core/data/territorySync'
 
 /**
- * A field's differences: the side picked for all of them, then one line a polity — its name, the map's value, the CMS's.
+ * A field's differences: the side picked for all of them, then one line a territory — its name, the map's value, the CMS's.
  * @param props - the field
  * @param props.field - the field
- * @param props.lines - the polities that differ on it
+ * @param props.lines - the territories that differ on it
  * @param props.map - the picks and the gestures
  * @returns the panel
  */
@@ -30,11 +30,11 @@ export function FieldDifferences({
 }) {
   // Context
   const t = useTranslation(SYNC_MAP_MESSAGES)
-  const sync = useTranslation(SYNC_POLITY_MESSAGES)
-  const polity = useTranslation(POLITY_MESSAGES)
+  const sync = useTranslation(SYNC_TERRITORY_MESSAGES)
+  const territory = useTranslation(TERRITORY_MESSAGES)
 
   // Derived
-  const words = { t: sync, polity, suzerainName: map.suzerainName }
+  const words = { t: sync, territory, suzerainName: map.suzerainName }
   const writing = map.progress !== null
 
   // Handlers
@@ -61,9 +61,9 @@ export function FieldDifferences({
       <ul className="map-check__rows">
         {lines.map((line) => (
           <DifferenceLine
-            key={line.polity}
+            key={line.territory}
             line={line}
-            picked={map.picks[line.polity]?.[field]}
+            picked={map.picks[line.territory]?.[field]}
             texts={{ map: textOf(line.row, 'map'), cms: textOf(line.row, 'cms') }}
             disabled={writing}
             onToggle={map.toggle}

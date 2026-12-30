@@ -32,7 +32,7 @@ describe('toContentTerritories', () => {
       ])
     })
 
-    it('gives its kind and the years it exists between, for the polity’s form to propose (CARTO-488)', () => {
+    it('gives its kind and the years it exists between, for the territory’s form to propose (CARTO-488)', () => {
       const jable = {
         id: 372,
         name: 'Jablé',

@@ -9,9 +9,9 @@
 ids, never names.
 
 ```
-years/1100/registry.json              years/1100/polities.json
+years/1100/registry.json              years/1100/territories.json
   fr-couronne                           claims:
-    name     : "Reaume de France"          - polity : fr-couronne     ← the id only
+    name     : "Reaume de France"          - territory : fr-couronne     ← the id only
     rank     : kingdom                       rings  : [ … indices … ]
     suzerain : null
     wikidata : Q237131
@@ -30,34 +30,34 @@ intervals and dated relations all existed only to serve the sharing. See
 OHM relations by Wikidata id and split the **Kingdom of France into four**, because OHM gives each period
 its own Q-id. Per year the question does not arise — 52 relations are alive at 1100, each exactly once.
 
-**What ids still fix, measured in the data we ship**: today a polity _is_ its string, which is why the 1700
+**What ids still fix, measured in the data we ship**: today a territory _is_ its string, which is why the 1700
 payload holds **two entries named `Spain`** with no way to say they are one thing, why colours need nine
 regular expressions, and why the British rule must be tested before the Irish one. With ids, renaming
 breaks neither the colour, nor the border's hand, nor a vassal tie. The Wikidata id is kept **for checking
-that two entries mean the same polity** — never as the identity, since it is per period rather than per
-polity.
+that two entries mean the same territory** — never as the identity, since it is per period rather than per
+territory.
 
-**The cost, stated**: a polity's name, rank and colour are written once per year rather than once in total,
+**The cost, stated**: a territory's name, rank and colour are written once per year rather than once in total,
 so a rename or a recolour across centuries is one edit per year. Deriving a year copies them
 ([s05](s05-derive-a-year.md)), which covers the normal path; authoring a year from scratch does not.
 
-## Editing a polity that already exists
+## Editing a territory that already exists
 
 ```gherkin
-Scenario: reopen a polity's form and change it
+Scenario: reopen a territory's form and change it
   Given "europe-1100.json" is loaded
-  When I select "Royaume des Francs", on the canvas or in {Polities}
+  When I select "Royaume des Francs", on the canvas or in {Territories}
   And I press [Edit properties…]
   Then the same form as creation opens, filled with its current values
   And I can change name, short name, rank, status, dates, suzerain, colour and Wikidata id
   When I validate
   Then the change lands in the registry, not in the year file
-  And every year using that polity shows it, without being opened
+  And every year using that territory shows it, without being opened
 ```
 
 ```gherkin
 # CARTO-450, the dev's rule of 2026-11-16: « Wikidata d'abord, à défaut le numéro du territoire du CMS »
-Scenario: tie a polity with no Wikidata id to its CMS territory
+Scenario: tie a territory with no Wikidata id to its CMS territory
   Given the map 1100 is open, and its « Thuringia » has no Wikidata id
   And the CMS export lists the territory « Thuringe », number 42
   When I open Thuringia's form and type « thur » in « Territoire du CMS » (« CMS ID » until CARTO-498: read as a number to
@@ -74,12 +74,12 @@ Scenario: tie a polity with no Wikidata id to its CMS territory
 > **« Ajouter au CMS » — built 2026-11-26 (CARTO-498). Walked by me the same evening** on a copy of the base (trial
 > CMS 3110, my Cartographer 5199, a throwaway account): found (657), created (779), session closed from the CMS's admin
 > then signed in again — each as written below. **Not walked by the dev.** The flow offline: on the author's
-> machine, a polity tied to Wikidata and to no territory gets its territory created in the CMS from its form, **in the
+> machine, a territory tied to Wikidata and to no territory gets its territory created in the CMS from its form, **in the
 > name of whoever is signed in** — the dev server relays the session's cookie (CARTO-535); no key on disk. Online, the
 > form offers no button (REPO-533). Written from the code, its messages quoted as the code writes them.
 
 ```gherkin
-Scenario: add a polity to the CMS from its form
+Scenario: add a territory to the CMS from its form
   Given I am signed in, the CMS runs, and « County of Tripoli » is tied to Wikidata Q272033 and to no CMS territory
   When I open its form and press « Ajouter au CMS »
   Then the button reads « Ajout au CMS… », greyed, while the CMS answers
@@ -87,11 +87,11 @@ Scenario: add a polity to the CMS from its form
     asked to export the base: the territory is in the list at once now, CARTO-794)
   And « Compléter la fiche dans le CMS » opens the territory's page in the CMS
   When I validate
-  Then the polity carries the territory 512
+  Then the territory carries the territory 512
 
 # Built 2026-12-23 (CARTO-794), not walked yet — the dev: linked by an id, never by a name; the CMS's number is the id
-# of a polity that has no Wikidata item
-Scenario: add a polity with no Wikidata id
+# of a territory that has no Wikidata item
+Scenario: add a territory with no Wikidata id
   Given « Thuringe » has a rank, no Wikidata id and no CMS territory
   When I open its form
   Then « Nom anglais, pour le CMS » is asked for, and the line under it reads « Pour l’ajouter au CMS, tapez son nom anglais. »
@@ -99,8 +99,8 @@ Scenario: add a polity with no Wikidata id
   Then the CMS creates the territory « Thuringe » and gives it its number, 513
   And the form shows « Thuringe — CMS ID 513 » under « Territoire du CMS »
   When I validate
-  Then the polity carries the territory 513
-  But if I cancel, the polity is not tied, and « Thuringe — CMS ID 513 » can be chosen in the list
+  Then the territory carries the territory 513
+  But if I cancel, the territory is not tied, and « Thuringe — CMS ID 513 » can be chosen in the list
 
 Scenario: the CMS already has the territory
   Given the CMS already has a territory for Wikidata Q272033, number 42
@@ -128,59 +128,59 @@ Scenario: the CMS does not answer, or refuses
 ```gherkin
 Scenario: rename from the map, mid-century
   Given I am drawing the year 1200
-  And the polity is still called "Royaume des Francs"
+  And the territory is still called "Royaume des Francs"
   When I open its form and press [Add a name…] with "Royaume de France" from 1190
   Then 1200 shows "Royaume de France"
   And 1100 still shows "Royaume des Francs", without being touched
-  And it is the same polity, with the same id
+  And it is the same territory, with the same id
 ```
 
 > **The gap the dev found while reading [s05](s05-derive-a-year.md)**, 2026-09-22: _"je veux changer le nom
 > d'un pays, je puisse sélectionner, ravoir le formulaire pour éditer ses propriétés."_ The form existed at
 > creation ([s02](s02-create-france-1100.md)) and in the registry's own list below, but **the plainest
 > gesture of all — select, edit, validate — was written nowhere.** His example is the textbook case:
-> _regnum Francorum_ becomes _regnum Franciae_ under Philip Augustus, around 1190. One polity, two names,
+> _regnum Francorum_ becomes _regnum Franciae_ under Philip Augustus, around 1190. One territory, two names,
 > each with its own date.
 
 ### Opening the form from the map — built 2026-10-17 (`7f0b2be`, CARTO-246)
 
 ```gherkin
-Scenario: double-click a polity on the map with the white arrow
+Scenario: double-click a territory on the map with the white arrow
   Given ⟨edit⟩ is in hand
   When I double-click inside the fill of "Royaume de Bourgogne" on the map
   Then the form of Royaume de Bourgogne opens, filled with its current values
   And the first click of the two has already selected it, as a single click does
   Given a vassal painted over its suzerain
   When I double-click inside the vassal's fill
-  Then the form that opens is the vassal's — the polity on top, as a click chooses it
+  Then the form that opens is the vassal's — the territory on top, as a click chooses it
 
-Scenario: a double-click on a point, or off every polity, opens nothing
+Scenario: a double-click on a point, or off every territory, opens nothing
   When I double-click on an anchor
   Then no form opens
   And the console warns "a double-click on a point opens no form: a point may be shared — double-click inside a fill."
-  When I double-click in the sea, outside every polity
+  When I double-click in the sea, outside every territory
   Then no form opens
-  And the console warns "a double-click outside every polity opens no form."
+  And the console warns "a double-click outside every territory opens no form."
 
 Scenario: the other tools ignore a double-click
   Given ⟨draw⟩, or any tool but ⟨edit⟩, is in hand — or ‹space› is held
   When I double-click on the map
   Then nothing new happens
-  And a double-click on a row of {Polities} still opens that polity's form, whatever the tool
+  And a double-click on a row of {Territories} still opens that territory's form, whatever the tool
 ```
 
-### Opening the form with ‹enter› in {Polities} — built 2026-10-29
+### Opening the form with ‹enter› in {Territories} — built 2026-10-29
 
 ```gherkin
-Scenario: ‹enter› opens the form of the polity chosen
-  Given I click "Normandie" in {Polities}
+Scenario: ‹enter› opens the form of the territory chosen
+  Given I click "Normandie" in {Territories}
   When I press ‹enter›
   Then the form of Normandie opens, filled with its current values
 
 Scenario: with the keys, ‹enter› chooses, a second ‹enter› opens
-  Given the focus is in {Polities}
+  Given the focus is in {Territories}
   When I move to a row with ‹↓› and press ‹enter›
-  Then that polity is chosen, and no form opens
+  Then that territory is chosen, and no form opens
   When I press ‹enter› again
   Then its form opens
   And ‹space› only ever chooses
@@ -188,25 +188,25 @@ Scenario: with the keys, ‹enter› chooses, a second ‹enter› opens
 
 > **The dev, 2026-10-29**: *« quand je sélectionne un item dans la liste […] si j'appuie sur la touche entrée, il faut
 > que ça ouvre la modale »* — chosen with the pointer, the keys had not moved, and ‹enter› read nothing. The keys' row
-> is the polity chosen until they move, as for the row's menu (`PolityList/utils/listKeys.formToOpen`). **Not walked
+> is the territory chosen until they move, as for the row's menu (`TerritoryList/utils/listKeys.formToOpen`). **Not walked
 > yet.**
 
-> **The dev's request, 2026-10-17** (the ticket): to change a polity's properties while working on the map,
-> without finding it in {Polities}. A point opens nothing because it may be held by several polities and
+> **The dev's request, 2026-10-17** (the ticket): to change a territory's properties while working on the map,
+> without finding it in {Territories}. A point opens nothing because it may be held by several territories and
 > choosing one would be arbitrary. **Tested by the dev the same day**: *« le double-clic avec l'outil A
-> fonctionne, c'est parfait »*; no walk written down. The form whose polity an undo takes away is
+> fonctionne, c'est parfait »*; no walk written down. The form whose territory an undo takes away is
 > forgotten, so a redo does not reopen it. Amends `H-04` in [s99](s99-holes.md), which said double-click
 > was not used.
 
 > **Not built, by decision** (the dev, 2026-11-06, CARTO-184 archived; its greyed button removed from the top bar on
-> 2026-11-18, CARTO-375). The registry is read and edited through `{Polities}` — its tree and its filter by name —
-> a polity's form and the Wikidata panel; a table of its own would only have added the columns and the filter by
+> 2026-11-18, CARTO-375). The registry is read and edited through `{Territories}` — its tree and its filter by name —
+> a territory's form and the Wikidata panel; a table of its own would only have added the columns and the filter by
 > rank. The scenario below stays as what was planned, not as something to build.
 
 ```gherkin
 Scenario: open the registry
   When I press [Registry]
-  Then every polity of the open year is listed
+  Then every territory of the open year is listed
   And each row shows: name, rank, suzerain, colour, and its Wikidata id
   And I can filter by name and by rank
   And a row is marked "no outline" when nothing in the year claims it
@@ -215,18 +215,18 @@ Scenario: open the registry
 ## Naming
 
 > **The first two scenarios are superseded on 2026-11-06** (CARTO-187 archived): a map is one date (H-14) and every map
-> is independent (CORE-211), so a polity bears the name of its date in that year's registry — no dated names. The
+> is independent (CORE-211), so a territory bears the name of its date in that year's registry — no dated names. The
 > short name below is built.
 
 ```gherkin
-Scenario: a polity is renamed over time
+Scenario: a territory is renamed over time
   Given "Kingdom of France" exists from 987
   When I press [Add a name…]
   And I enter "France" valid from 1500
   Then the registry holds two dated names
   And 1100 shows "Kingdom of France"
   And 1500 shows "France"
-  And it is still one polity, with one id
+  And it is still one territory, with one id
 ```
 
 > The whole point of ids. Today the atlas matches `Kingdom of France` and `France` with a regex, and has
@@ -244,13 +244,13 @@ Scenario: a name in French
 
 ```gherkin
 Scenario: the form suggests the short name, and keeps the one typed
-  Given the polity form is open for "Kingdom of France"
+  Given the territory form is open for "Kingdom of France"
   Then under "French name" a field "French short name" says "Written on the French map where the full name does not fit."
   And left empty, it shows "France" greyed — the name without its title, what the atlas writes instead
   When I type "France" and press [OK]
   Then the registry of the year holds "shortName": "France" beside "name": "Kingdom of France"
 
-Scenario: a polity with no short name
+Scenario: a territory with no short name
   Given the short name is left empty
   When I press [OK]
   Then the registry holds no "shortName" for it — absent, never an empty string
@@ -260,7 +260,7 @@ Scenario: the atlas writes the short name
   Given "Kingdom of England" has the short name "England"
   When the atlas places the year's names
   Then "England" is written where "Kingdom of England" does not fit
-  And a polity with no short name is written without its title, « France » for « Kingdom of France »
+  And a territory with no short name is written without its title, « France » for « Kingdom of France »
   And the console says once "[atlas] N countries have no short name — the map writes their name without its title: …"
 ```
 
@@ -304,7 +304,7 @@ Scenario: a khanate drawn as a tribe 4 stays a khanate
 
 Scenario: a year saved before the style existed
   Given its registry holds no "style"
-  Then every polity is drawn by its rank, as it was
+  Then every territory is drawn by its rank, as it was
 ```
 
 > **Built 2026-10-29 (uncommitted, the dev's request)** — the box « force the short name », for the Obotrites, whose full
@@ -313,7 +313,7 @@ Scenario: a year saved before the style existed
 
 ```gherkin
 Scenario: the short name forced everywhere
-  Given the polity form is open for "Obotrites Tribes Confederation", short name "Obotrites"
+  Given the territory form is open for "Obotrites Tribes Confederation", short name "Obotrites"
   Then in the block "Display on the map" a box reads "Always the short name on the map" (« Toujours le nom court sur la carte »)
   When I tick it and press [OK]
   Then the registry of the year holds "forceShortName": true for it
@@ -345,13 +345,13 @@ Scenario: the box unticked
 
 > **Built 2026-11-29 (CARTO-599, the dev's request, relayed by the historian)** — the box « Afficher le nom », before the
 > hundred principalities of 1200's Empire at the third level of zoom: *not every name can be written*, so he chooses
-> them by hand, polity by polity, as he does for « Montrer dans l'atlas ». Every polity has the box, a sovereign too.
+> them by hand, territory by territory, as he does for « Montrer dans l'atlas ». Every territory has the box, a sovereign too.
 > **Where it sits is my reading, not his word**: the ticket says « in the same block as "Montrer dans l'atlas" and
 > "Afficher le nom court" », and those two are not together in the form — it is laid under the short name, above the box
 > that forces it, with a line of its own. Tried in the suite; not walked by the dev yet.
 
 ```gherkin
-Scenario: every polity carries the box « Afficher le nom », ticked
+Scenario: every territory carries the box « Afficher le nom », ticked
   When I open the properties of "Kingdom of France"
   Then in the block "Display on the map" a box reads "Show the name" (« Afficher le nom »), ticked
   And under it: "Unticked, the atlas does not write its name. Its colour and its borders do not change."
@@ -373,29 +373,29 @@ Scenario: no name, so no short name to force
   Then it is back as I left it, ticked
   And saved while the name is hidden, the registry keeps "forceShortName": true
 
-Scenario: a polity folded into its suzerain keeps its boxes free
+Scenario: a territory folded into its suzerain keeps its boxes free
   Given the properties of "Duchy of Normandy" are open
   When I untick « Montrer dans l'atlas »
   Then "Show the name" and "Always the short name on the map" still answer a click
 ```
 
-> ~~A folded polity's two name boxes are greyed~~ — asked by the ticket, built, and **refused by the dev the same
+> ~~A folded territory's two name boxes are greyed~~ — asked by the ticket, built, and **refused by the dev the same
 > evening (2026-11-29)** on small territories he could not untick: *a rule that restricts*. The box alone decides.
 
-> **The dev's call, 2026-10-29**: a usage name entered with the polity, as Crusader Kings does, after two evenings of
-> rules that shortened names badly; one short name, not one per language, for now; a polity without one is written
+> **The dev's call, 2026-10-29**: a usage name entered with the territory, as Crusader Kings does, after two evenings of
+> rules that shortened names badly; one short name, not one per language, for now; a territory without one is written
 > without its title and *« signalé par la console »* — *« faut afficher les informations, c'est primordial »*. The field
 > is the registry's one optional field, so the 1100 saved before it stays valid with no conversion
 > (`core/data/yearFormat.ts`). **Not walked yet.**
 
 ## Merging duplicates
 
-> **Superseded on 2026-11-06** (the dev, archiving CARTO-185): a duplicate is prevented, not merged — two polities of a
+> **Superseded on 2026-11-06** (the dev, archiving CARTO-185): a duplicate is prevented, not merged — two territories of a
 > map never bear the same name (his rule, 2026-11-05). Pasting already refuses a taken name (`core/editor/paste.ts`);
-> the new-polity form will too — CARTO-380. The scenario below is kept as history; it was never built.
+> the new-territory form will too — CARTO-380. The scenario below is kept as history; it was never built.
 
 ```gherkin
-Scenario: two entries are the same polity
+Scenario: two entries are the same territory
   Given the 1700 payload contains two separate entries both named "Spain"
   When I select both in the registry
   And I press [Merge…]
@@ -411,7 +411,7 @@ Scenario: two entries are the same polity
 ```gherkin
 Scenario: the tool proposes merges
   When I press [Find duplicates]
-  Then polities sharing a name, or a Wikidata id, or overlapping heavily in the same year are listed
+  Then territories sharing a name, or a Wikidata id, or overlapping heavily in the same year are listed
   And each is offered for merge or dismissal
   And a dismissal is remembered, so the same pair is not proposed again
 ```
@@ -441,11 +441,11 @@ Scenario: refuse a cycle
 
 ```gherkin
 Scenario: type a few letters to choose the suzerain
-  Given the polity form is open, in a year of about 150 polities
+  Given the territory form is open, in a year of about 150 territories
   Then the "Suzerain" field reads "Type a name to choose…"
   And the suzerain held is shown above the field, or "none"
   When I type "ile"
-  Then the polities whose name matches are offered from the first letter, the typed part in bold
+  Then the territories whose name matches are offered from the first letter, the typed part in bold
   And case and accents do not count — "Île-de-France" is offered
   And the names that start with what I typed come first, then those that contain it
   And at most 30 are offered at once
@@ -453,7 +453,7 @@ Scenario: type a few letters to choose the suzerain
   Then it is the suzerain held, shown above the field, and the field is cleared
 
 Scenario: nothing matches
-  When I type letters no polity's name contains
+  When I type letters no territory's name contains
   Then the list reads "No territory of the map matches"
 
 Scenario: remove the suzerain
@@ -465,16 +465,16 @@ Scenario: remove the suzerain
 Scenario: a loop of homage is never offered
   Given Normandy owes France
   When I open France's form and type "Nor"
-  Then Normandy is not offered — nor any polity owing France, at any depth
+  Then Normandy is not offered — nor any territory owing France, at any depth
 ```
 
-> **The dev's request, 2026-10-17** (the ticket): the suzerain was chosen in a drop-down of every polity of
+> **The dev's request, 2026-10-17** (the ticket): the suzerain was chosen in a drop-down of every territory of
 > the year, about 150 in 1100. The field is the design system's `Typeahead`, which brings the keyboard and
-> the combobox pattern; the search is `ui/components/PolityForm/utils/suzerainSearch.ts`. A suzerain held that the list does
+> the combobox pattern; the search is `ui/components/TerritoryForm/utils/suzerainSearch.ts`. A suzerain held that the list does
 > not offer (a loop already in a file) is shown as its id and warned once in the console. **Tested by the
 > dev, 2026-10-17** (the ticket); no walk written down.
 
-### The house that holds a polity — the owner, chosen by typing — **not built**, CMS-311
+### The house that holds a territory — the owner, chosen by typing — **not built**, CMS-311
 
 ```gherkin
 Scenario: a person is contributed with a house, or none
@@ -484,7 +484,7 @@ Scenario: a person is contributed with a house, or none
   And I can leave him with none
 
 Scenario: type a few letters to choose the owner
-  Given the polity form is open for "Kingdom of France"
+  Given the territory form is open for "Kingdom of France"
   Then a field "Owner" reads "Type a name to choose…", under "Suzerain"
   When I type "cap"
   Then the houses contributed whose name matches are offered, as the suzerain's are
@@ -499,7 +499,7 @@ Scenario: remove the owner
   Then the owner held reads "none"
 ```
 
-> **The dev's request, 2026-10-29**: the house that holds a polity — *« pas la personne […] la France c'est Capet »* —
+> **The dev's request, 2026-10-29**: the house that holds a territoire — *« pas la personne […] la France c'est Capet »* —
 > which explains the conflicts of suzerainty; contributed in the CMS, where a person actor may have a house, and
 > chosen in the Cartographer *« comme pour le suzerain, un autocomplete »*, as **owner**. **Not built**; three
 > questions open in [s99](s99-holes.md), `H-47`: which identifier names the house, how the Cartographer reaches the
@@ -509,15 +509,15 @@ Scenario: remove the owner
 ```gherkin
 Scenario: see the tree
   When I press [Hierarchy] for a given year
-  Then polities are shown as a tree: crowns at the root, their vassals beneath
-  And polities owing nobody sit at the root
+  Then territories are shown as a tree: crowns at the root, their vassals beneath
+  And territories owing nobody sit at the root
 ```
 
 ## What Wikidata says, in the form — built 2026-10-17 (`8c817fc`, CARTO-243 rung 1; `d85bdb4`, CARTO-248)
 
 ```gherkin
 Scenario: the item is read a moment after the id is typed
-  Given the polity form is open for the County of Tripoli
+  Given the territory form is open for the County of Tripoli
   When I type "Q272033" in the "Wikidata id" field
   Then 400 ms after the last keystroke, the panel under the field reads "Reading Q272033 on Wikidata…"
   When Wikidata answers
@@ -539,10 +539,10 @@ Scenario: the suzerain proposed is the one of the year edited
   And Wikidata gives Flanders the country Kingdom of France 864–1529, then the Holy Roman Empire 1529–1556
   When the item of Flanders is read in 1100
   Then the panel proposes "Suzerain · Kingdom of France"
-  And in 1540 it would propose the Holy Roman Empire, if a polity of that year carries its Q-id
+  And in 1540 it would propose the Holy Roman Empire, if a territory of that year carries its Q-id
   And a lord dated in the year comes before an undated one; one dated outside it is never proposed
   And a State of the Holy Roman Empire is proposed the Empire
-  And only a polity of the year that carries the lord's Q-id is ever proposed — never a modern state
+  And only a territory of the year that carries the lord's Q-id is ever proposed — never a modern state
   And an item that is an instance of a vassal state says " · a vassal state" after its years
 
 Scenario: the year edited is outside the item's dates
@@ -551,7 +551,7 @@ Scenario: the year edited is outside the item's dates
   And for an item dissolved before the year, "… — no longer exists in <year>"
   And nothing is refused: the form validates as before
 
-Scenario: the id names a Wikipedia page, not a polity
+Scenario: the id names a Wikipedia page, not a territory
   When the id typed is a Wikipedia category
   Then the panel warns "<id> is a Wikipedia category, not a territory — check the id"
   And it proposes nothing
@@ -581,32 +581,32 @@ Scenario: an unknown id, or no network
 ## The panel's action bar — the dev, 2026-10-12
 
 ```gherkin
-Scenario: the actions sit at the foot of {Polities}
+Scenario: the actions sit at the foot of {Territories}
   Given a year is open
-  Then {Polities} carries a bar at its foot, holding [New territory] and [Delete territory]
+  Then {Territories} carries a bar at its foot, holding [New territory] and [Delete territory]
   And the two buttons sit flush right
   And the panel's title bar carries no action any more
-  When no polity is selected
+  When no territory is selected
   Then [Delete territory] is disabled
   When I select "Duchy of Normandy" in the list
   Then [Delete territory] is enabled
 ```
 
-> **The dev's request, 2026-10-12**: *"pouvoir ajouter ou supprimer une polity à partir d'une petite barre
+> **The dev's request, 2026-10-12**: *"pouvoir ajouter ou supprimer un territoire à partir d'une petite barre
 > localisée en bas du panneau. Supprimez l'icône plus située dans la barre en haut du panneau. Regrouper
 > ces manipulations et toutes manipulations ultérieures dans la barre en bas du panneau."* Every later
 > action of the panel goes there too. **The glyphs are the dev's own pixel drawings** (a
 > `+` framed in dots, a three-slatted trash), filled shapes on whole pixels — his verdict of 2026-10-12,
 > *"ce qui doit être net est net"*, after the tool glyphs' 1.4 stroke was measured blurry.
 >
-> **Where [New territory] puts the new polity in the stack** — just above the one selected, in its group
-> (CARTO-242, 2026-10-17) — is written in [s16](s16-stacking-order.md), *Where a new polity lands*.
+> **Where [New territory] puts the new territory in the stack** — just above the one selected, in its group
+> (CARTO-242, 2026-10-17) — is written in [s16](s16-stacking-order.md), *Where a new territory lands*.
 
 ## Removing — rewritten 2026-10-12
 
 ```gherkin
-Scenario: delete a polity
-  Given "Duchy of Normandy" is selected, holds 3 rings, and 2 polities owe it homage
+Scenario: delete a territory
+  Given "Duchy of Normandy" is selected, holds 3 rings, and 2 territories owe it homage
   When I press [Delete territory]
   Then a dialogue asks "Delete Duchy of Normandy?"
   And it says its 3 rings go, and its 2 vassals become sovereign
@@ -614,32 +614,32 @@ Scenario: delete a polity
   When I press [Cancel], or ‹escape›
   Then nothing changes
   When I press [Delete territory] again and then [Delete]
-  Then the polity and its outline are gone, in one undo step
+  Then the territory and its outline are gone, in one undo step
   And the anchors it shared with a neighbour stay, so the neighbour's border does not move
   And its vassals owe homage to nobody
   And the ground it held is left unclaimed
   And the result zone reads "deleted Duchy of Normandy"
-  And no polity is selected any more, so [Delete territory] is disabled again
+  And no territory is selected any more, so [Delete territory] is disabled again
   When I press ‹ctrl+z›
-  Then the polity comes back with its outline, its vassals and the anchors it shared
+  Then the territory comes back with its outline, its vassals and the anchors it shared
 
-Scenario: delete a polity that holds nothing
+Scenario: delete a territory that holds nothing
   Given "Kingdom of Dublin" is selected, with no territory and no vassal
   When I press [Delete territory]
   Then the dialogue asks "Delete Kingdom of Dublin?" and lists nothing else
 ```
 
-> **Decided by the dev, 2026-10-12**: deleting removes *"la polity et son tracé"*; it is always confirmed
-> (*"il vaut mieux demander confirmation"*); it acts on the selected polity, the trash enabled only then.
+> **Decided by the dev, 2026-10-12**: deleting removes *"la territory et son tracé"*; it is always confirmed
+> (*"il vaut mieux demander confirmation"*); it acts on the selected territory, the trash enabled only then.
 > **The shared anchors staying is not a new rule** but `s00`'s first real constraint: a neighbour's border
-> must never move because someone else was deleted — `removePolity` in `core` already keeps them, and
+> must never move because someone else was deleted — `removeTerritory` in `core` already keeps them, and
 > what nothing holds any more leaves at save.
 >
 > **Mine, proposed with the plan**: [Cancel] holds the focus, so ‹enter› on a reflex deletes nothing; the
 > ground is left unclaimed, and giving it to a neighbour is a gesture of its own, later.
 >
 > **What changed from the 2026-09-22 version**: it read *"appears in 1 year"* and offered to reassign the
-> territory. The registry became **per year** on 2026-09-27 (P3), so a polity appears in exactly one, and
+> territory. The registry became **per year** on 2026-09-27 (P3), so a territory appears in exactly one, and
 > the reassignment is set aside. The old *"used nowhere: removed with no further question"* is replaced:
 > every deletion asks.
 
@@ -648,20 +648,20 @@ Scenario: delete a polity that holds nothing
 ```gherkin
 Scenario: delete a neighbour and take it back from the panel
   Given "Royaume de Bourgogne" shares its western border with "Royaume de France"
-  When I select "Royaume de Bourgogne" in {Polities} and press the trash
+  When I select "Royaume de Bourgogne" in {Territories} and press the trash
   Then the dialogue asks "Delete Royaume de Bourgogne? Its 1 ring goes." and [Cancel] has the focus
   When I press [Delete]
   Then Burgundy is gone, France's outline has not moved
   And the result zone reads "deleted Royaume de Bourgogne — 1 ring · ctrl+Z brings it back"
-  And the focus is on the {Polities} list, the trash disabled
-  When I press ‹ctrl+z› with the focus still in {Polities}
+  And the focus is on the {Territories} list, the trash disabled
+  When I press ‹ctrl+z› with the focus still in {Territories}
   Then Burgundy comes back with its shared border, selected, and the trash is enabled again
   When I press ‹ctrl+shift+z›
   Then it is gone again
 
 Scenario: ‹ctrl+z› in the panel takes back an outline in progress first
   Given two anchors of an outline are placed with the Pen, the outline still open
-  When I click a row of {Polities} and press ‹ctrl+z›
+  When I click a row of {Territories} and press ‹ctrl+z›
   Then the outline's last anchor is taken back, and no step of the history is undone
 ```
 
@@ -676,24 +676,24 @@ Scenario: ‹ctrl+z› in the panel takes back an outline in progress first
 > The second scenario is proven by a unit test, not walked: from the opening view the Pen is refused
 > (`s17`).
 >
-> **The bar ignores the zoom**, unlike the tools (`s17`): creating or deleting a whole polity asks for no
+> **The bar ignores the zoom**, unlike the tools (`s17`): creating or deleting a whole territory asks for no
 > precision on the map, the dialogue says what goes, and undo brings it back. Mine, said to the dev the
 > same night, his to overrule.
 
 ## A tribe — the rank that draws without a fill (built 2026-10-15, `220ae18`)
 
 ```gherkin
-Scenario: rank a polity "tribe"
+Scenario: rank a territory "tribe"
   Given "Obotrites" holds an outline and is ranked "duchy"
   When I open its form and choose the rank "tribe"
   Then its outline is no longer filled
   And it is stroked dashed, in its colour, at a border's width, under the borders layer's setting
   And no derived border touching it is drawn — its dashed outline is the line there
   When I click inside its outline with ⟨edit⟩
-  Then it is selected, as a filled polity would be
+  Then it is selected, as a filled territory would be
 
 Scenario: the rank list offers every rank the year uses
-  When I open the "Rank" list of any polity
+  When I open the "Rank" list of any territory
   Then it offers the usual ranks, "tribe" among them, then every other rank the year already uses, in alphabetical order
 ```
 
@@ -708,7 +708,7 @@ Scenario: the rank list offers every rank the year uses
 ## Import
 
 > **Superseded on 2026-11-06** (CARTO-186 archived): identities arrive with the borders — the Cliopatria import gives
-> every polity its name and Wikidata QID (107 of 107 in 1100's registry). Kept as history; never built.
+> every territory its name and Wikidata QID (107 of 107 in 1100's registry). Kept as history; never built.
 
 ```gherkin
 Scenario: import identities in bulk from OHM
@@ -719,7 +719,7 @@ Scenario: import identities in bulk from OHM
   And none of them brings geometry
 ```
 
-## The polities' menu — built 2026-12-23 (CARTO-795)
+## The territories' menu — built 2026-12-23 (CARTO-795)
 
 > **The dev, 2026-12-23**: *« c'est un point très important, car les entités sont un thème en eux-mêmes. Je te laisse définir tout
 > ce qui touche aux entités politiques pour en faire un menu »*. A third menu at the top, after Fichier and Édition. **Claude's
@@ -727,7 +727,7 @@ Scenario: import identities in bulk from OHM
 > sélectionner », which takes points, stays in Édition alone. **Not walked yet.**
 
 ```gherkin
-Scenario: everything done to a polity, in one menu
+Scenario: everything done to a territory, in one menu
   Given a map is open and « Kingdom of France » is selected
   When I open Entités politiques in the top bar
   Then it reads « Nouveau territoire », « Importer des territoires… », a hairline, « Propriétés… », « Synchroniser avec le CMS… »,
@@ -735,25 +735,25 @@ Scenario: everything done to a polity, in one menu
     « Supprimer le territoire »
   And a move that would change nothing is greyed
 
-Scenario: a command acts on the polity selected
+Scenario: a command acts on the territory selected
   When I choose « Synchroniser avec le CMS… »
   Then « Synchronize territory » opens on Kingdom of France
   When I choose « Supprimer le territoire »
   Then the confirmation opens first, as from the trash
 
 Scenario: nothing selected
-  Then only « Nouveau territoire », « Importer des territoires… » and the paste of polities can act
+  Then only « Nouveau territoire », « Importer des territoires… » and the paste of territories can act
 
-Scenario: several polities chosen in the list
-  Given three polities are chosen together
-  Then « Copier » and « Supprimer les 3 territoires » can act, and what asks for one polity is greyed
+Scenario: several territories chosen in the list
+  Given three territories are chosen together
+  Then « Copier » and « Supprimer les 3 territoires » can act, and what asks for one territory is greyed
 
 Scenario: no map open, or the images being edited
   Then the whole menu is greyed
 
 Scenario: the panel is folded
-  Given {Polities} is folded on its head
-  When I choose a command of the menu, or double-click a polity on the map
+  Given {Territories} is folded on its head
+  When I choose a command of the menu, or double-click a territory on the map
   Then its dialogue opens and shows (before 2026-12-23 it opened unseen inside the folded panel, and held the page)
 ```
 
@@ -821,7 +821,7 @@ Scenario: a vassal enters with its chain
 
 Scenario: the import, one step
   When I press [Importer]
-  Then each ticked territory is a polity of the map — its name, its kind as its rank, its Wikidata id, its tie to the CMS
+  Then each ticked territory is a territory of the map — its name, its kind as its rank, its Wikidata id, its tie to the CMS
   And « comté de Toulouse » is the vassal of « royaume de France »
   And none has an outline: they wait to be drawn
   And the status bar says « Importé : 2 territoires, sans contour »

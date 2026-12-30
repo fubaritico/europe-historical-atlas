@@ -35,7 +35,7 @@ const EYE = { name: 'reported by eye — Duby (reference)', licence: 'fact' }
  */
 function franceOpen(): ReturnType<typeof sharedBorderDocument> {
   const doc = sharedBorderDocument()
-  const france = doc.claims.find((claim) => claim.polity === 'fr-couronne')
+  const france = doc.claims.find((claim) => claim.territory === 'fr-couronne')
   if (france !== undefined) france.open = [0]
   return doc
 }
@@ -46,7 +46,7 @@ function franceOpen(): ReturnType<typeof sharedBorderDocument> {
  * @returns the claim
  */
 function france(doc: ReturnType<typeof sharedBorderDocument>): YearClaim | undefined {
-  return doc.claims.find((claim) => claim.polity === 'fr-couronne')
+  return doc.claims.find((claim) => claim.territory === 'fr-couronne')
 }
 
 describe('open outlines', () => {
@@ -67,10 +67,10 @@ describe('open outlines', () => {
     })
 
     it('saves an open outline with its position, and a map with none without the key', () => {
-      const saved = saveYearDocument(franceOpen()).polities.claims
-      const plain = saveYearDocument(sharedBorderDocument()).polities.claims
+      const saved = saveYearDocument(franceOpen()).territories.claims
+      const plain = saveYearDocument(sharedBorderDocument()).territories.claims
 
-      expect(saved.find((claim) => claim.polity === 'fr-couronne')?.open).toEqual([0])
+      expect(saved.find((claim) => claim.territory === 'fr-couronne')?.open).toEqual([0])
       expect(plain.every((claim) => !('open' in claim))).toBe(true)
     })
   })
@@ -78,7 +78,7 @@ describe('open outlines', () => {
   describe('variants', () => {
     it('keeps the open positions sorted, and drops the key with the last', () => {
       const claim: YearClaim = {
-        polity: 'x',
+        territory: 'x',
         rings: [
           [0, 1],
           [2, 3],
@@ -96,7 +96,7 @@ describe('open outlines', () => {
 
     it('renumbers the open positions with the rings kept', () => {
       const claim: YearClaim = {
-        polity: 'x',
+        territory: 'x',
         rings: [
           [0, 1, 2],
           [3, 4],
@@ -107,7 +107,7 @@ describe('open outlines', () => {
       keepRings(claim, (_ring, at) => at !== 1)
 
       expect(claim).toEqual({
-        polity: 'x',
+        territory: 'x',
         rings: [
           [0, 1, 2],
           [5, 6],
@@ -183,21 +183,21 @@ describe('open outlines', () => {
 
   describe('managed errors', () => {
     it('reads an open outline of two indices, and refuses a closed ring of two', () => {
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, 1]], open: [0] }).success).toBe(
-        true
-      )
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, 1]] }).success).toBe(false)
+      expect(
+        yearClaimSchema.safeParse({ territory: 'x', rings: [[0, 1]], open: [0] }).success
+      ).toBe(true)
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [[0, 1]] }).success).toBe(false)
     })
 
     it('refuses open positions naming no ring, unsorted, or empty', () => {
       const ring = [0, 1, 2]
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [ring], open: [1] }).success).toBe(
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [ring], open: [1] }).success).toBe(
         false
       )
       expect(
-        yearClaimSchema.safeParse({ polity: 'x', rings: [ring, ring], open: [1, 0] }).success
+        yearClaimSchema.safeParse({ territory: 'x', rings: [ring, ring], open: [1, 0] }).success
       ).toBe(false)
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [ring], open: [] }).success).toBe(
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [ring], open: [] }).success).toBe(
         false
       )
     })
@@ -220,7 +220,7 @@ describe('open outlines — the edits that write them', () => {
     const doc = franceOpen()
     const done = weldAnchor(doc, 3, 0)
 
-    expect(done).toEqual({ polities: ['fr-couronne'] })
+    expect(done).toEqual({ territories: ['fr-couronne'] })
     expect(france(doc)?.rings[0]).toEqual([0, 1, 2])
     expect(france(doc)?.open).toBeUndefined()
   })
@@ -234,7 +234,7 @@ describe('open outlines — the edits that write them', () => {
     }))
 
     expect(replaceOutline(doc, 'fr-couronne', 0, [0, 1, 2, 3], points, false)).toBe(true)
-    expect(france(doc)).toEqual({ polity: 'fr-couronne', rings: [[0, 1, 2, 3]] })
+    expect(france(doc)).toEqual({ territory: 'fr-couronne', rings: [[0, 1, 2, 3]] })
   })
 
   it('refuses to put back an outline that changed since it was taken up, writing nothing', () => {

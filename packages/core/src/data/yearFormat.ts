@@ -1,7 +1,7 @@
 /**
  * The Cartographer's working format: **one folder per year, three files inside it.**
  *
- * `registry.json` says who exists that year, `polities.json` what they hold, `borders.json` how their
+ * `registry.json` says who exists that year, `territories.json` what they hold, `borders.json` how their
  * limits are dressed. Nothing is shared between years and no file refers to another folder — decided
  * 2026-09-27, and the reason is that the link between two dates is made by the reader, not by the data
  * (`files/plans/cartographer/format.md`).
@@ -39,7 +39,7 @@ import { CLOSED_RING_FLOOR, OPEN_RING_FLOOR } from './ringFloors'
 import { WIKIDATA_ID } from './wikidataId'
 
 /**
- * The colour of a polity drawn with its borders and its name but no fill (CARTO-445, the dev, 2026-11-14): its history
+ * The colour of a territory drawn with its borders and its name but no fill (CARTO-445, the dev, 2026-11-14): its history
  * is not told — too far, no direct dealings with Europe. No palette slot, no tint, no hatch, in both applications.
  */
 export const NO_COLOUR = 'none'
@@ -54,8 +54,8 @@ export const mapColourSchema: z.ZodMiniType<string> = z.union([
 const hexColour = z.nullable(mapColourSchema)
 
 /**
- * Whether a polity's colour is {@link NO_COLOUR}.
- * @param colour - the polity's `colour`
+ * Whether a territory's colour is {@link NO_COLOUR}.
+ * @param colour - the territory's `colour`
  * @returns `true` when it is drawn with no fill
  */
 export function isUncoloured(colour: string | null): boolean {
@@ -74,67 +74,67 @@ const year = z.int()
 const anchorIndex = z.int().check(z.nonnegative())
 
 /**
- * One polity, valid for the year of the file it sits in.
+ * One territory, valid for the year of the file it sits in.
  *
  * Every field is that year's truth and is written once in it. A name is a string, not a dated list: two
  * years are two files, so *regnum Francorum* in 1100 and *Royaume de France* in 1659 need no machinery to
  * tell apart.
  */
-export interface YearPolity {
+export interface YearTerritory {
   /** Ours, readable, unique within this year. Never a display name. */
   id: string
   /** The name that year, as it was written — "Reaume de France" is period spelling, not a typo. */
   name: string
   /**
    * The French name the atlas writes on the map where the full one does not fit — « England » for « Kingdom of England »
-   * (CARTO-307, the dev, 2026-10-29: a usage name entered with the polity, as in Crusader Kings). **Absent when the
+   * (CARTO-307, the dev, 2026-10-29: a usage name entered with the territory, as in Crusader Kings). **Absent when the
    * author has given none**: the atlas then writes the CMS's short name in the language of the name, else the name
-   * without its title, and says so in the console (`polityName.politiesInLanguage`).
+   * without its title, and says so in the console (`territoryName.territoriesInLanguage`).
    *
    * **Optional, as every field added since the first years were saved**: the first ones are written `null` when empty,
    * but a required field would have made every year saved before it invalid — a new format version and 1100's 137
-   * polities to convert. Absent, older files read as they are, and a polity carries it from the first save that gives it
+   * territories to convert. Absent, older files read as they are, and a territory carries it from the first save that gives it
    * one.
    */
   shortName?: string
   /**
    * Its name in English (CARTO-843, the dev, 2026-12-30: the same information on the map and in the CMS) — {@link
-   * YearPolity.name} is the French one. The atlas writes the CMS's name where the polity is tied to it, this one where it
+   * YearTerritory.name} is the French one. The atlas writes the CMS's name where the territory is tied to it, this one where it
    * is not. Absent when none was given.
    */
   nameEn?: string
   /**
    * The same short name in English (CARTO-840, the dev, 2026-12-30: one a language, on the map and in the CMS alike).
-   * {@link YearPolity.shortName} is the French one. Absent when none was given.
+   * {@link YearTerritory.shortName} is the French one. Absent when none was given.
    */
   shortNameEn?: string
   /**
    * The short name written everywhere, even where the full one fits — the dev, 2026-10-29, for the Obotrites, whose
    * full name fits and makes *« un super gros nom »*: *« je veux avoir le choix […] forcer le nom court »*. **Absent
-   * unless forced**, optional for the same reason as {@link YearPolity.shortName}.
+   * unless forced**, optional for the same reason as {@link YearTerritory.shortName}.
    */
   forceShortName?: true
   /**
    * Its dignity: `empire`, `kingdom`, `duchy`, `county`… OHM's `border_type`.
    *
    * Left open rather than a union: OHM is a wiki, the vocabulary grows, and a closed union would reject
-   * real data. Measured 2026-09-27 — only 28 of the 52 polities alive at 1100 carry one at all.
+   * real data. Measured 2026-09-27 — only 28 of the 52 territories alive at 1100 carry one at all.
    */
   rank: string | null
   /** Its standing: `country`, `personal_union`, `condominium`… OHM's `place`, and ours, `tributary` (`data/tributary`). Open, for the same reason. */
   status: string | null
   /**
-   * The id, **in this same file**, of the polity it owes homage to. `null` when it owes nobody.
+   * The id, **in this same file**, of the territory it owes homage to. `null` when it owes nobody.
    *
    * A plain field because the file is one year: in 1100 Aquitaine owes France and the 1100 registry says
    * so; in 1260 it does not and the 1260 registry does not. A rear-vassal is a chain of these.
    */
   suzerain: string | null
   /**
-   * When the polity began.
+   * When the territory began.
    *
-   * **A fact about the polity, not a reference to another file** — which is the distinction that keeps it
-   * here: it is read against this same file's `year`, and that is what warns "this polity did not exist in
+   * **A fact about the territory, not a reference to another file** — which is the distinction that keeps it
+   * here: it is read against this same file's `year`, and that is what warns "this territory did not exist in
    * 1110" after a year is derived from an earlier one.
    */
   existsFrom: number | null
@@ -146,49 +146,49 @@ export interface YearPolity {
    */
   colour: string | null
   /**
-   * Wikidata `Q…`, for **checking** that two entries mean the same polity — never for identity.
+   * Wikidata `Q…`, for **checking** that two entries mean the same territory — never for identity.
    *
    * Measured 2026-09-27: OHM gives each period its own Q-id, so grouping by it split the Kingdom of France
-   * into four. It identifies a polity *during a period*, which is not a polity.
+   * into four. It identifies a territory *during a period*, which is not a territory.
    */
   wikidata: string | null
   /**
    * The number of its territory in the CMS (CARTO-450) — what a city's chain finds it by where it has no Wikidata id:
    * the Thuringia of 1100 has no fair item. Absent when none is chosen.
    */
-  territory?: number
+  cmsId?: number
   /**
    * Whether the atlas's general map shows it, **when the author said so** — the box « Montrer dans l'atlas » of the
    * Cartographer's form (CARTO-588, the dev, 2026-11-28: a choice of display, never a loss of data). `false`, it is
    * folded into its first suzerain shown (`data/atlasFold`); `true`, it is shown where the rule would fold it.
    * **Absent, the rule decides** by its depth in the homage chain (`data/atlasDisplay`), and it is not read on a
    * sovereign, which is always shown. Optional for the same reason as
-   * {@link YearPolity.shortName}.
+   * {@link YearTerritory.shortName}.
    */
   showInAtlas?: boolean
   /**
    * Whether the atlas writes its name, **when the author said so** — the box « Afficher le nom » of the Cartographer's
    * form (CARTO-599, the dev, 2026-11-29, before the hundred principalities of 1200's Empire: the names shown are
-   * chosen by hand, polity by polity). `false`, the atlas writes no name for it at any level; its fill and its borders
+   * chosen by hand, territory by territory). `false`, the atlas writes no name for it at any level; its fill and its borders
    * do not change. **Absent, the name is written** — read through `isNameShown` (`data/shortName`). Optional for the
-   * same reason as {@link YearPolity.shortName}.
+   * same reason as {@link YearTerritory.shortName}.
    */
   showName?: boolean
   /**
    * How it is drawn, **when the author said so** — the field « Style » of the Cartographer's form (CARTO-841, the dev,
    * 2026-12-30: the rank says what the territory is, the style how it is drawn — a khanate drawn as a tribe 4 stays a
    * khanate). **Absent, its rank decides** (`data/tribes.tribeStyleOf`). A matter of this map alone: never synchronised
-   * with the CMS. Optional for the same reason as {@link YearPolity.shortName}.
+   * with the CMS. Optional for the same reason as {@link YearTerritory.shortName}.
    */
-  style?: PolityStyle
+  style?: TerritoryStyle
 }
 
 /**
- * The ways a polity can be drawn (CARTO-841): `filled`, a state — sovereign or vassal by whom it owes, never by its
+ * The ways a territory can be drawn (CARTO-841): `filled`, a state — sovereign or vassal by whom it owes, never by its
  * style; the four tribes, `band`, `margin`, `outlined` and `wide` (tribes 1 to 4); `name`, a people known by its name
  * alone; `distant`, a distant country. What each looks like is `data/tribes`'.
  */
-export const POLITY_STYLES = [
+export const TERRITORY_STYLES = [
   'filled',
   'band',
   'margin',
@@ -198,11 +198,11 @@ export const POLITY_STYLES = [
   'distant',
 ] as const
 
-/** One of {@link POLITY_STYLES}. */
-export type PolityStyle = (typeof POLITY_STYLES)[number]
+/** One of {@link TERRITORY_STYLES}. */
+export type TerritoryStyle = (typeof TERRITORY_STYLES)[number]
 
-/** {@link YearPolity}. */
-export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
+/** {@link YearTerritory}. */
+export const yearTerritorySchema: z.ZodMiniType<YearTerritory> = z.strictObject({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1)),
   shortName: z.exactOptional(z.string().check(z.minLength(1))),
@@ -216,10 +216,10 @@ export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
   existsTo: z.nullable(year),
   colour: hexColour,
   wikidata: wikidataId,
-  territory: z.exactOptional(z.int().check(z.gte(1))),
+  cmsId: z.exactOptional(z.int().check(z.gte(1))),
   showInAtlas: z.exactOptional(z.boolean()),
   showName: z.exactOptional(z.boolean()),
-  style: z.exactOptional(z.enum(POLITY_STYLES)),
+  style: z.exactOptional(z.enum(TERRITORY_STYLES)),
 })
 
 /** `<year>/registry.json` — who exists that year. */
@@ -228,15 +228,15 @@ export interface YearRegistry {
   version: number
   /** The year, inside the file — not only in its folder's name. */
   year: number
-  /** Every polity of that year. */
-  polities: YearPolity[]
+  /** Every territory of that year. */
+  territories: YearTerritory[]
 }
 
 /** {@link YearRegistry}. */
 export const yearRegistrySchema: z.ZodMiniType<YearRegistry> = z.strictObject({
   version: z.int().check(z.gte(1)),
   year,
-  polities: z.array(yearPolitySchema),
+  territories: z.array(yearTerritorySchema),
 })
 
 /** Where a stretch of geometry came from, and under what terms. */
@@ -256,12 +256,12 @@ export const yearProvenanceSchema: z.ZodMiniType<YearProvenance> = z.strictObjec
   licence: z.string().check(z.minLength(1)),
 })
 
-/** What one polity holds that year, as rings of anchor indices. */
+/** What one territory holds that year, as rings of anchor indices. */
 export interface YearClaim {
   /** An id from the same year's registry. No name here, ever. */
-  polity: string
+  territory: string
   /**
-   * Every ring, outer and hole alike, each an ordered list of indices into {@link YearPolities.anchors}.
+   * Every ring, outer and hole alike, each an ordered list of indices into {@link YearTerritories.anchors}.
    *
    * Which ring is a hole and which is a second piece is decided by inclusion, not declared — the same
    * even-odd contract the atlas already consumes. A closed ring holds three indices at least, an open one two
@@ -295,7 +295,7 @@ export function claimHoldsTogether(claim: YearClaim): boolean {
 /** {@link YearClaim}. */
 export const yearClaimSchema: z.ZodMiniType<YearClaim> = z
   .strictObject({
-    polity: z.string().check(z.minLength(1)),
+    territory: z.string().check(z.minLength(1)),
     rings: z.array(z.array(anchorIndex).check(z.minLength(OPEN_RING_FLOOR))),
     open: z.optional(z.array(z.int().check(z.nonnegative())).check(z.minLength(1))),
   })
@@ -315,8 +315,8 @@ export const deliberateGapSchema: z.ZodMiniType<DeliberateGap> = z.strictObject(
   reason: z.string().check(z.minLength(1)),
 })
 
-/** `<year>/polities.json` — what was held that year. */
-export interface YearPolities {
+/** `<year>/territories.json` — what was held that year. */
+export interface YearTerritories {
   /** Format version. */
   version: number
   /** The year. */
@@ -327,14 +327,14 @@ export interface YearPolities {
   anchors: [number, number][]
   /** Which source each anchor came from. Parallel to {@link anchors}, same length. */
   anchorSource: number[]
-  /** What each polity holds. */
+  /** What each territory holds. */
   claims: YearClaim[]
   /** Unclaimed ground declared on purpose. */
   deliberateGaps: DeliberateGap[]
 }
 
-/** {@link YearPolities}. The anchors/anchorSource length agreement is a consistency check, not a schema one. */
-export const yearPolitiesSchema: z.ZodMiniType<YearPolities> = z.strictObject({
+/** {@link YearTerritories}. The anchors/anchorSource length agreement is a consistency check, not a schema one. */
+export const yearTerritoriesSchema: z.ZodMiniType<YearTerritories> = z.strictObject({
   version: z.int().check(z.gte(1)),
   year,
   sources: z.array(yearProvenanceSchema),
@@ -448,7 +448,7 @@ export interface YearBorders {
   version: number
   /** The year. */
   year: number
-  /** Dressed by pair of polities. */
+  /** Dressed by pair of territories. */
   pairs: PairBorder[]
   /** Dressed by run of anchors, which wins over a pair. */
   runs: RunBorder[]
@@ -469,7 +469,7 @@ export interface AuthoredYear {
   /** Who existed. */
   registry: YearRegistry
   /** What they held. */
-  polities: YearPolities
+  territories: YearTerritories
   /** How their limits are dressed. */
   borders: YearBorders
 }

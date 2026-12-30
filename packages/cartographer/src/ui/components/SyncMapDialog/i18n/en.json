@@ -9,7 +9,7 @@
   "allMap": "The map",
   "allCms": "The CMS",
   "allNone": "None",
-  "polity": "{name}: {side}",
+  "territory": "{name}: {side}",
   "tieSuzerain": "suzerain not tied to the CMS yet",
   "drawSuzerain": "{value}, not drawn on this map",
   "picked": "{count, plural, =0 {No value picked} one {# value picked} other {# values picked}}",

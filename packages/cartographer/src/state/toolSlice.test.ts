@@ -20,10 +20,10 @@ import { isPenMode, isPenTool, modeLabel, nextPenMode } from './toolSlice'
 import type { HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
 /** The gesture `s02` creates with. */
-const CREATE: HistoryStep = { kind: 'create-polity', label: 'create territory' }
+const CREATE: HistoryStep = { kind: 'create-territory', label: 'create territory' }
 
 /**
- * A store on the two-polity fixture — `fr-couronne` and `hre` both exist in it.
+ * A store on the two-territory fixture — `fr-couronne` and `hre` both exist in it.
  *
  * **`editionSlice.test.ts` has one of these too, and the copy is deliberate** — raised in review on
  * 2026-10-08 together with the `AQUITAINE_IDENTITY` copy, which *was* extracted. The two are not the same
@@ -55,7 +55,7 @@ describe('toolSlice', () => {
     })
 
     // THE guard of `aimAt`. The plausible shape is two actions — set the target, then select the tool —
-    // and the half a caller forgets is the tool, which leaves a banner naming a polity the author
+    // and the half a caller forgets is the tool, which leaves a banner naming a territory the author
     // cannot draw for. `s02` states both as one consequence of pressing [OK].
     it('aiming hands over the Pen as well as the target, in one action', () => {
       const { store } = openStore()
@@ -136,22 +136,22 @@ describe('toolSlice', () => {
       store.getState().selectTool('edit')
       expect(store.getState().rows).toHaveLength(rowsBefore)
 
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
       store.getState().selectTool('draw')
       store.getState().undo()
 
       expect(store.getState().tool).toBe('draw')
     })
 
-    // THE guard of the whole rung. The target is session state and the polity is document state, so the
+    // THE guard of the whole rung. The target is session state and the territory is document state, so the
     // undo line moves the second without touching the first — and the honest answer is that the target
     // stops resolving, which is what makes the banner vanish and the Pen refuse with nothing to clear.
-    // The plausible implementation holds the polity object instead of its id, and goes on naming a
-    // polity the document no longer has.
+    // The plausible implementation holds the territory object instead of its id, and goes on naming a
+    // territory the document no longer has.
     it('undoing the creation makes the target stop resolving, on its own', () => {
       const { store } = openStore()
 
-      expect(store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)).toBe(true)
+      expect(store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)).toBe(true)
       store.getState().aimAt(AQUITAINE_IDENTITY.id)
       expect(describeDrawingTarget(store.getState().document, store.getState().target)?.name).toBe(
         'Duché d’Aquitaine'
@@ -166,7 +166,7 @@ describe('toolSlice', () => {
     it('redoing the creation makes the same target resolve again', () => {
       const { store } = openStore()
 
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
       store.getState().aimAt(AQUITAINE_IDENTITY.id)
       store.getState().undo()
       store.getState().redo()
@@ -186,7 +186,7 @@ describe('toolSlice', () => {
       store.getState().open(createYearDocument(1110))
 
       // The tool stays in the author's hand; the target stops resolving because the new year does not
-      // hold that polity. Opening a file is not a reason to take someone's tool away.
+      // hold that territory. Opening a file is not a reason to take someone's tool away.
       expect(store.getState().tool).toBe('draw')
       expect(describeDrawingTarget(store.getState().document, store.getState().target)).toBeNull()
     })
@@ -231,7 +231,7 @@ describe('toolSlice', () => {
 
   describe('chooseTarget', () => {
     // A click in a fill aims without changing the tool: the arrow stays the arrow.
-    it('aims at a polity and leaves the tool in hand', () => {
+    it('aims at a territory and leaves the tool in hand', () => {
       const { store } = openStore()
       store.getState().selectTool('edit')
       store.getState().chooseTarget('fr-couronne')
@@ -357,11 +357,11 @@ describe('modeLabel', () => {
   })
 })
 
-describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => {
+describe('toolSlice — the choice of several territories (CARTO-769, s26)', () => {
   const ORDER = ['normandy', 'brittany', 'anjou', 'maine', 'blois']
 
   describe('happy path', () => {
-    it('leaves no target once two polities are chosen with ‹ctrl›', () => {
+    it('leaves no target once two territories are chosen with ‹ctrl›', () => {
       const { store } = openStore()
       store.getState().chooseTarget('anjou')
       store.getState().chooseWith('normandy', 'toggle', ORDER)
@@ -371,7 +371,7 @@ describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => 
       expect(store.getState().choiceAnchor).toBe('normandy')
     })
 
-    it('makes the one polity left chosen the target again', () => {
+    it('makes the one territory left chosen the target again', () => {
       const { store } = openStore()
       store.getState().chooseTarget('anjou')
       store.getState().chooseWith('normandy', 'toggle', ORDER)
@@ -392,7 +392,7 @@ describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => 
       expect(store.getState().target).toBeNull()
     })
 
-    it('replaces the choice by one polity at a plain choice — a click in the list or on the map', () => {
+    it('replaces the choice by one territory at a plain choice — a click in the list or on the map', () => {
       const { store } = openStore()
       store.getState().chooseTarget('brittany')
       store.getState().chooseWith('blois', 'range', ORDER)
@@ -403,7 +403,7 @@ describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => 
       expect(store.getState().choiceAnchor).toBe('maine')
     })
 
-    it('replaces the choice when the Pen is aimed at a polity', () => {
+    it('replaces the choice when the Pen is aimed at a territory', () => {
       const { store } = openStore()
       store.getState().chooseTarget('brittany')
       store.getState().chooseWith('blois', 'range', ORDER)
@@ -418,7 +418,7 @@ describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => 
   // L4: N/A — synchronous setters over ids.
 
   describe('edge cases', () => {
-    it('keeps only the polities still shown when the filter narrows a choice of several', () => {
+    it('keeps only the territories still shown when the filter narrows a choice of several', () => {
       const { store } = openStore()
       store.getState().chooseTarget('anjou')
       store.getState().chooseWith('blois', 'range', ORDER)
@@ -427,7 +427,7 @@ describe('toolSlice — the choice of several polities (CARTO-769, s26)', () => 
       expect(store.getState().choice).toEqual(['anjou', 'blois'])
     })
 
-    it('makes the one polity a narrowing leaves the target', () => {
+    it('makes the one territory a narrowing leaves the target', () => {
       const { store } = openStore()
       store.getState().chooseTarget('anjou')
       store.getState().chooseWith('maine', 'range', ORDER)

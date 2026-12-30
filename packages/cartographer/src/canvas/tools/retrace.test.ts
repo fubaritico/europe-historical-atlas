@@ -6,7 +6,7 @@ import { FREE_POINT_PROVENANCE } from '../../state/editionSlice'
 import { screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
 import { CANVAS_MESSAGES } from '../i18n'
-import { TEST_SHORE, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { TEST_SHORE, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import {
   doneMessage,
@@ -53,8 +53,8 @@ function lonLat(store: CartographerStoreHook, at: Point): [number, number] {
 function openRetrace(coast: readonly SnapLine[] = []) {
   const store = testStore()
   const state = store.getState()
-  state.createPolity(testPolity('fr', 'France'), { kind: 'create', label: 'fr' })
-  state.createPolity(testPolity('hre', 'Empire'), { kind: 'create', label: 'hre' })
+  state.createTerritory(testTerritory('fr', 'France'), { kind: 'create', label: 'fr' })
+  state.createTerritory(testTerritory('hre', 'Empire'), { kind: 'create', label: 'hre' })
   const free = (at: Point) => ({ at: lonLat(store, at), provenance: FREE_POINT_PROVENANCE })
   state.drawOutline('fr', HEXAGON.map(free), { kind: 'draw-outline', label: 'fr' })
   const shared = (index: number) => ({ ...free(HEXAGON[index] ?? [0, 0]), anchor: index })
@@ -69,12 +69,12 @@ function openRetrace(coast: readonly SnapLine[] = []) {
 
 /** France's ring. */
 function france(store: CartographerStoreHook): number[] {
-  return store.getState().document.claims.find((claim) => claim.polity === 'fr')?.rings[0] ?? []
+  return store.getState().document.claims.find((claim) => claim.territory === 'fr')?.rings[0] ?? []
 }
 
 /** The Empire's ring. */
 function empire(store: CartographerStoreHook): number[] {
-  return store.getState().document.claims.find((claim) => claim.polity === 'hre')?.rings[0] ?? []
+  return store.getState().document.claims.find((claim) => claim.territory === 'hre')?.rings[0] ?? []
 }
 
 /** A ring walked from one of its anchors. */
@@ -112,8 +112,8 @@ describe('retrace', () => {
     it('goes straight to the end rather than follow a neighbour along the border it replaces', () => {
       const store = testStore()
       const state = store.getState()
-      state.createPolity(testPolity('fr', 'France'), { kind: 'create', label: 'fr' })
-      state.createPolity(testPolity('hre', 'Empire'), { kind: 'create', label: 'hre' })
+      state.createTerritory(testTerritory('fr', 'France'), { kind: 'create', label: 'fr' })
+      state.createTerritory(testTerritory('hre', 'Empire'), { kind: 'create', label: 'hre' })
       const free = (at: Point) => ({ at: lonLat(store, at), provenance: FREE_POINT_PROVENANCE })
       state.drawOutline('fr', HEXAGON.map(free), { kind: 'draw-outline', label: 'fr' })
       const shared = (index: number) => ({ ...free(HEXAGON[index] ?? [0, 0]), anchor: index })
@@ -139,7 +139,7 @@ describe('retrace', () => {
     it('replaces the other side with ‹alt› held', () => {
       const { store, context } = openRetrace()
       // Without the Empire: the other side runs through 1, where it would meet France.
-      store.getState().deletePolity('hre', { kind: 'delete', label: 'hre' })
+      store.getState().deleteTerritory('hre', { kind: 'delete', label: 'hre' })
       const before = store.getState().document.anchors.length
       context.flipSide = true
       retraceClick(context, [350, 200])
@@ -176,7 +176,7 @@ describe('retrace', () => {
     // not joined in a straight line across the cape.
     it('follows the water the run is on up to an end anchor placed by eye', () => {
       const { store, context, reports } = openRetrace([TEST_SHORE])
-      store.getState().deletePolity('hre', { kind: 'delete', label: 'hre' })
+      store.getState().deleteTerritory('hre', { kind: 'delete', label: 'hre' })
       retraceClick(context, [150, 200])
       retraceClick(context, [350, 200])
       expect(context.session.outline).toEqual([])
@@ -194,12 +194,12 @@ describe('retrace', () => {
       expect(france(store)).toContain(2)
     })
     // The dev, 2026-11-13: Upper Lotharingia, a vassal of the Empire with no territory yet, taken out of the Empire
-    // with the retrace — refused until then, its press on « no anchor » of a polity that had none.
+    // with the retrace — refused until then, its press on « no anchor » of a territory that had none.
     it('takes a territory for a vassal that has none, closed by the border between the two clicks, carved in one step', () => {
       const { store, context } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -207,7 +207,7 @@ describe('retrace', () => {
       retraceClick(context, [380, 160])
       retraceClick(context, [450, 200])
       const ring =
-        store.getState().document.claims.find((claim) => claim.polity === 'lor')?.rings[0] ?? []
+        store.getState().document.claims.find((claim) => claim.territory === 'lor')?.rings[0] ?? []
       const laid = store.getState().document.anchors.length - 1
       expect(context.session.outline).toEqual([])
       // The run 1 → laid → 7, closed back along the Empire's border by its anchor 2, the side the run changes least;
@@ -216,7 +216,7 @@ describe('retrace', () => {
       expect(empire(store)).toContain(laid)
       store.getState().undo()
       expect(
-        store.getState().document.claims.find((claim) => claim.polity === 'lor')?.rings ?? []
+        store.getState().document.claims.find((claim) => claim.territory === 'lor')?.rings ?? []
       ).toEqual([])
     })
 
@@ -225,8 +225,8 @@ describe('retrace', () => {
     it('follows a border while its points are clicked, and ends only when the run comes back to a border', () => {
       const { store, context } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -236,7 +236,7 @@ describe('retrace', () => {
       retraceClick(context, [420, 170])
       retraceClick(context, [350, 200])
       const ring =
-        store.getState().document.claims.find((claim) => claim.polity === 'lor')?.rings[0] ?? []
+        store.getState().document.claims.find((claim) => claim.territory === 'lor')?.rings[0] ?? []
       expect(context.session.outline).toEqual([])
       expect([ring.includes(1), ring.includes(6), ring.includes(2)]).toEqual([true, true, true])
     })
@@ -244,8 +244,8 @@ describe('retrace', () => {
     it('closes a territory on its first point, as the Pen closes', () => {
       const { store, context } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -254,7 +254,7 @@ describe('retrace', () => {
       retraceClick(context, [420, 170])
       retraceClick(context, [300, 100])
       const ring =
-        store.getState().document.claims.find((claim) => claim.polity === 'lor')?.rings[0] ?? []
+        store.getState().document.claims.find((claim) => claim.territory === 'lor')?.rings[0] ?? []
       expect([context.session.outline, ring.length]).toEqual([[], 3])
     })
 
@@ -262,8 +262,8 @@ describe('retrace', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { store, context, reports } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -278,8 +278,8 @@ describe('retrace', () => {
     it('starts a territory on any outline’s point, and says it takes one before the first click', () => {
       const { store, context } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -293,8 +293,8 @@ describe('retrace', () => {
     it('asks, while a territory is drawn, for a border’s point to end — not for the target’s anchors', () => {
       const { store, context } = openRetrace()
       const state = store.getState()
-      state.createPolity(
-        { ...testPolity('lor', 'Lotharingia'), suzerain: 'hre' },
+      state.createTerritory(
+        { ...testTerritory('lor', 'Lotharingia'), suzerain: 'hre' },
         { kind: 'create', label: 'lor' }
       )
       state.chooseTarget('lor')
@@ -349,7 +349,7 @@ describe('retrace', () => {
 
     // The dev, 2026-10-14: "c'est les Obotrites qui comptent" — the Empire meets France at 1, inside
     // 0 → 2: France is retraced, the Empire keeps its points, and the result says so.
-    it('retraces through a junction, the polity met there keeping its points, and says so', () => {
+    it('retraces through a junction, the territory met there keeping its points, and says so', () => {
       const { store, context, reports } = openRetrace()
       const empireBefore = [...empire(store)]
       retraceClick(context, [200, 100])
@@ -367,7 +367,7 @@ describe('retrace', () => {
       retraceClick(context, [200, 100])
       expect(context.session.outline).toEqual([])
       expect(warn).toHaveBeenCalledWith(
-        '[Cartographer] nothing retraced: select a polity to retrace first.'
+        '[Cartographer] nothing retraced: select a territory to retrace first.'
       )
     })
   })
@@ -393,7 +393,7 @@ describe('retrace', () => {
       expect(said({ kind: 'dressed-run' })).toBe(
         'not retraced: a border dressed by hand runs over this stretch — clear it in the Overrides panel first'
       )
-      expect(said({ kind: 'too-short', polity: 'fr' })).toBe(
+      expect(said({ kind: 'too-short', territory: 'fr' })).toBe(
         'not retraced: France would be left with fewer than 3 anchors'
       )
     })
@@ -475,7 +475,7 @@ describe('retraceView', () => {
     )
   })
 
-  it('says before the click which polity keeps its points', () => {
+  it('says before the click which territory keeps its points', () => {
     const { context } = openRetrace()
     retraceClick(context, [200, 100])
     retraceClick(context, [300, 90])

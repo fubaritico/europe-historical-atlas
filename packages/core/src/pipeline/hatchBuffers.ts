@@ -1,6 +1,6 @@
 /**
  * The hatches' geometry (ATLAS-399): every piece of common ground cut on the relief's planes, as a fill is, its
- * vertices laid at the relief's height — each carrying the colours of the polities covering it and how many there are,
+ * vertices laid at the relief's height — each carrying the colours of the territories covering it and how many there are,
  * so the shader picks one per stripe.
  *
  * The cut and the laying are the fills' own (`cutYearFills`, `fillBuffers`), so a hatched piece covers exactly the ground
@@ -20,7 +20,7 @@ import type { RgbColor } from '../utils/color'
 
 /** What the hatches' bands are measured with: the fills' frame and reach, and the homage their pieces are joined by. */
 export interface HatchBand extends FillBand {
-  /** The year's homage: the block each polity is part of at a display level, and the deepest level. */
+  /** The year's homage: the block each territory is part of at a display level, and the deepest level. */
   readonly homage: Pick<HomageLevels, 'blockAt' | 'deepest'>
 }
 
@@ -35,10 +35,10 @@ export interface HatchArrays {
   bandKm: Float32Array[]
   /** Three floats per vertex, in world space. */
   positions: Float32Array
-  /** Three bytes per vertex for each of the {@link HATCH_MAX_COLOURS} colours, the first polity's first. */
+  /** Three bytes per vertex for each of the {@link HATCH_MAX_COLOURS} colours, the first territory's first. */
   colours: Uint8Array[]
   /**
-   * Four bytes per vertex, one per stripe: `255` where it is painted, `0` where its polity has no fill and the stripe is
+   * Four bytes per vertex, one per stripe: `255` where it is painted, `0` where its territory has no fill and the stripe is
    * left empty — the relief bare between the others' (CORE-486).
    */
   presence: Uint8Array
@@ -89,28 +89,28 @@ function paintStripes(
 }
 
 /**
- * Who contests a piece at each display level: the polities covering it, each read as the block it is part of there,
+ * Who contests a piece at each display level: the territories covering it, each read as the block it is part of there,
  * the fills' own (`imageTiles.groupLevelsOf`).
  * Two pieces with one answer are measured against their outline together, so the limits between a suzerain's vassals
  * vanish from afar under the hatches as they do in the fills (ATLAS-603's rule).
- * @param polities - the polities covering the piece
+ * @param territories - the territories covering the piece
  * @param homage - the year's homage read as levels
- * @returns one key per level, level 0 first; the polities' order does not change it
+ * @returns one key per level, level 0 first; the territories' order does not change it
  */
 export function hatchGroups(
-  polities: readonly string[],
+  territories: readonly string[],
   homage: Pick<HomageLevels, 'blockAt' | 'deepest'>
 ): string[] {
   return Array.from({ length: homage.deepest + 1 }, (_, level) =>
-    JSON.stringify([...new Set(polities.map((id) => homage.blockAt(id, level)))].sort())
+    JSON.stringify([...new Set(territories.map((id) => homage.blockAt(id, level)))].sort())
   )
 }
 
 /**
  * Lay a year's hatches on the relief.
- * @param hatches - the pieces of common ground, in their polities' colours
+ * @param hatches - the pieces of common ground, in their territories' colours
  * @param surface - the relief they are laid on
- * @param warn - where a piece of more than {@link HATCH_MAX_COLOURS} polities is said: its first ones take turns
+ * @param warn - where a piece of more than {@link HATCH_MAX_COLOURS} territories is said: its first ones take turns
  * @param band - the frame, the reach and the homage the pieces are measured with — at each level against the outline of
  *   the pieces the same realms contest there, so a contested vassal's own outline once its colour is shown; `null`
  *   measures none
@@ -124,10 +124,10 @@ export function hatchBuffers(
 ): HatchArrays {
   const fills = cutYearFills(
     // Every piece measured: a sovereigns' piece wears the sovereigns' band, a vassal's the vassals' (the dev's trial).
-    hatches.map(({ rings, polities }) =>
+    hatches.map(({ rings, territories }) =>
       band === null
         ? { rings }
-        : { rings, banded: true, groups: hatchGroups(polities, band.homage) }
+        : { rings, banded: true, groups: hatchGroups(territories, band.homage) }
     ),
     surface.grid,
     band
@@ -154,7 +154,7 @@ export function hatchBuffers(
     const run = Math.floor(fill.vertices.length / 2)
     if (hatch.colours.length > HATCH_MAX_COLOURS)
       warn(
-        `[atlas] ${String(hatch.colours.length)} polities overlap on one piece (${hatch.polities.join(', ')}): only the first ${String(HATCH_MAX_COLOURS)} are striped`
+        `[atlas] ${String(hatch.colours.length)} territories overlap on one piece (${hatch.territories.join(', ')}): only the first ${String(HATCH_MAX_COLOURS)} are striped`
       )
     const taken = hatch.colours.slice(0, HATCH_MAX_COLOURS)
     paintStripes({ colours, presence }, taken, at, run)

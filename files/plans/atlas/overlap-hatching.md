@@ -47,7 +47,7 @@ by mistake). Measured: 25 overlaps in 1100, 16 in 1200, ~1.3 s to compute each y
 | --- | --- | --- |
 | stripes 25 km wide (_"un petit peu plus grandes"_ than 18) | the dev | 2026-11-09 |
 | the overlaps computed at the site's build (`years/<year>/overlaps.json`, `bake/overlapsBake`), the dev server live; a file for another version of the year computed again, the names' rule | the dev (_"go"_), the rule his of 08/11 | 2026-11-09 |
-| on contested ground **the name does not change**: the polity higher in the list keeps its name (`regionRaster`'s `'earlier'`, the names only) | the dev | 2026-11-09 |
+| on contested ground **the name does not change**: the territory higher in the list keeps its name (`regionRaster`'s `'earlier'`, the names only) | the dev | 2026-11-09 |
 | a contested vassal's hatch wears its band, revealed with the zoom | the dev | 2026-11-09 |
 | **trial**: the sovereigns banded too, 60 % of their colour over an undulating width of at most 20 km (the tribes' wave); the vassals 50 % over 10 km; from afar a realm banded on its outline, sovereign and vassals together | the dev | 2026-11-09 |
 | the borders' close-up look and their dashes change **by step**, with the rest — no fade with the zoom | the dev | 2026-11-09 |
@@ -55,7 +55,7 @@ by mistake). Measured: 25 overlaps in 1100, 16 in 1200, ~1.3 s to compute each y
 | the trial committed as it is, its cost (below) a ticket of its own | the dev | 2026-11-09 |
 
 **Measured** on 1100, 1200, 1300 (Node, the cut at 1280 cells): the cut 0.38–0.43 s alone, **1.8–2.3 s with the bands of
-every polity and of every realm** — in the worker, so a map not prepared arrives ~1.5 s later. Remedy, its own ticket: the
+every territory and of every realm** — in the worker, so a map not prepared arrives ~1.5 s later. Remedy, its own ticket: the
 distances computed when the site is built (a distance image per year, read by the shader, as the stripes are).
 
 ## Open

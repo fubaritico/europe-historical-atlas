@@ -29,11 +29,11 @@ function found(facts: Partial<WikidataFacts> = {}): WikidataView {
   return { kind: 'found', facts: { ...TRIPOLI, ...facts }, warning: null, suggestions: [] }
 }
 
-/** The form: a county with its Wikidata item, no years typed, no territory. */
+/** The form: a county with its Wikidata item, no years typed, no record. */
 const DRAFT = {
   name: 'Tripoli',
   nameEn: '',
-  territory: null,
+  cmsId: null,
   rank: 'county',
   existsFrom: '',
   existsTo: '',
@@ -64,8 +64,8 @@ describe('addToCmsOffer', () => {
   })
 
   describe('variants', () => {
-    it('offers the page of a polity already tied', () => {
-      expect(addToCmsOffer({ ...DRAFT, territory: '42' }, found())).toEqual({
+    it('offers the page of a territory already tied', () => {
+      expect(addToCmsOffer({ ...DRAFT, cmsId: '42' }, found())).toEqual({
         kind: 'linked',
         id: 42,
       })
@@ -78,8 +78,8 @@ describe('addToCmsOffer', () => {
       ).toEqual([1109, 1289])
     })
 
-    // CARTO-794: a territory needs no Wikidata item, the CMS's number is its identifier
-    it('offers a polity with no item, under the names typed', () => {
+    // CARTO-794: a record needs no Wikidata item, the CMS's number is its identifier
+    it('offers a territory with no item, under the names typed', () => {
       expect(addToCmsOffer({ ...NO_ITEM, nameEn: ' County of Tripoli ' }, NOTHING_READ)).toEqual({
         kind: 'ready',
         territory: {
@@ -109,7 +109,7 @@ describe('addToCmsOffer', () => {
       [DRAFT, { kind: 'failed', id: 'Q272033' }, 'wikidataFailed'],
       [DRAFT, { kind: 'unknown', id: 'Q272033' }, 'badWikidata'],
       [{ ...DRAFT, wikidata: 'Tripoli' }, NOTHING_READ, 'badWikidata'],
-      [DRAFT, found({ notASubject: 'person' }), 'notAPolity'],
+      [DRAFT, found({ notASubject: 'person' }), 'notATerritory'],
       [{ ...DRAFT, rank: null }, found(), 'noRank'],
       [{ ...NO_ITEM, name: ' ' }, NOTHING_READ, 'noFrenchName'],
       [NO_ITEM, NOTHING_READ, 'noEnglishName'],
@@ -123,7 +123,7 @@ describe('addToCmsOffer', () => {
   // L4: N/A — pure, over values the form and Wikidata's reader already shaped
 
   describe('edge cases', () => {
-    it('refuses a rank that is not a polity’s', () => {
+    it('refuses a rank that is not a territory’s', () => {
       expect(addToCmsOffer({ ...DRAFT, rank: 'abbey' }, found())).toEqual({
         kind: 'blocked',
         reason: 'noRank',
@@ -146,7 +146,7 @@ describe('asksEnglishName', () => {
     ['an item with one', DRAFT, found(), false],
     ['an item still being read', DRAFT, { kind: 'reading', id: 'Q272033' }, false],
     ['a territory named in English on the map', { ...NO_ITEM, nameEn: 'x' }, NOTHING_READ, false],
-    ['a territory already tied', { ...NO_ITEM, territory: '42' }, NOTHING_READ, false],
+    ['a territory already tied', { ...NO_ITEM, cmsId: '42' }, NOTHING_READ, false],
   ] as const)('%s', (_case, draft, view, asked) => {
     expect(asksEnglishName(draft, view)).toBe(asked)
   })

@@ -29,7 +29,7 @@ import { YEARS_FOLDER } from './yearBake'
 import type { Plugin } from 'vite'
 
 /** The files a year is computed from: a baked file older than any of them is stale. */
-const YEAR_SOURCES = ['registry.json', 'polities.json', 'borders.json'] as const
+const YEAR_SOURCES = ['registry.json', 'territories.json', 'borders.json'] as const
 
 /** The names' files, one per language of the page (ATLAS-448). */
 const NAMES_FILES: ReadonlySet<string> = new Set(LOCALES.map(bakedNamesFile))

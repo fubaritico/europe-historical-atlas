@@ -1,10 +1,10 @@
-"""Neighbour anchors to aim at: a polity's ring between two points, or the anchors nearest a point.
-usage: anchors.py <polity-id> lon,lat [lon,lat]   — one point: the 3 nearest; two: the ring between them"""
+"""Neighbour anchors to aim at: a territory's ring between two points, or the anchors nearest a point.
+usage: anchors.py <territory-id> lon,lat [lon,lat]   — one point: the 3 nearest; two: the ring between them"""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from plates import year
 p = year(); A = p['anchors']
-ring = [A[i] for c in p['claims'] if c['polity'] == sys.argv[1] for i in c['rings'][0]]
+ring = [A[i] for c in p['claims'] if c['territory'] == sys.argv[1] for i in c['rings'][0]]
 q = [tuple(map(float, s.split(','))) for s in sys.argv[2:]]
 d = lambda a, b: (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 if len(q) == 1:

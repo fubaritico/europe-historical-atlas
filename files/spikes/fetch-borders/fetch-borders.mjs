@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Crop a `historical-basemaps` year to the DEM's bounding box and emit a compact per-year file holding
- * the polity rings — used both as fill areas and as border lines.
+ * the territory rings — used both as fill areas and as border lines.
  *
  * Source: https://github.com/aourednik/historical-basemaps
  *
@@ -107,7 +107,7 @@ for (const feature of source.features ?? []) {
       : geometry.type === 'Polygon'
         ? [geometry.coordinates]
         : []
-  // Every ring of a polity is kept in one flat list: an even-odd fill then handles its holes without
+  // Every ring of a territory is kept in one flat list: an even-odd fill then handles its holes without
   // the consumer needing to know which ring is which.
   const rings = []
   for (const polygon of polygons) {
@@ -142,7 +142,7 @@ writeFileSync(
 )
 
 console.warn(
-  `wrote ${outPath} — year ${year}, ${String(regions.length)} polities, ` +
+  `wrote ${outPath} — year ${year}, ${String(regions.length)} territories, ` +
     `${String(keptVertices)} of ${String(sourceVertices)} vertices kept, ` +
     `${(statSync(outPath).size / 1024).toFixed(0)} KB`
 )

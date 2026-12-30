@@ -67,7 +67,7 @@ describe('vassalBands', () => {
       ]).toEqual([true, true])
     })
 
-    it('measures a polity alone in its group against its own outline at every level', () => {
+    it('measures a territory alone in its group against its own outline at every level', () => {
       const [alone] = cutYearFills([{ ...SOVEREIGN, banded: true, groups: ['crown'] }], GRID, BAND)
       const distance = signedDistanceField(SOVEREIGN.rings, BOUNDS, BAND.reachKm)
       const own = alone?.levelKm?.[0]

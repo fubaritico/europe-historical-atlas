@@ -15,7 +15,7 @@ import type { LonLat } from '../../../../viewport/coordinateLabel'
 /**
  * Where a city is, and who holds it — the body of its information box ({@link CityDialog}), as the dev's screen of
  * 2026-11-16 draws it: a heading per section — its coordinates, the holder by the sources, the sources numbered (each
- * work's title in italics), the person holding it as a bonus (CARTO-780), the polity on the map, the chain one
+ * work's title in italics), the person holding it as a bonus (CARTO-780), the territory on the map, the chain one
  * territory per line — then the verdict. **Its coordinates are written as
  * the status bar writes the pointer's** (CARTO-368): degrees and minutes, a hemisphere letter, never a minus sign. A
  * verdict to correct or to research is said in an alert (the dev, 2026-11-16).
@@ -67,13 +67,13 @@ export function CityDetail({
         </CityDetailSection>
       )}
       <CityDetailSection title={t('onMapTitle')}>
-        <p>{onMap === null ? t('noPolity') : onMap.name}</p>
+        <p>{onMap === null ? t('noTerritory') : onMap.name}</p>
       </CityDetailSection>
       {chain !== null && chain.length > 0 && <CityChainSection readings={chain} />}
       {said !== null && (
         <CityVerdictLine
           kind={kind}
-          text={t(said.key, { polity: said.polity, city: name, onMap: onMap?.name ?? '' })}
+          text={t(said.key, { territory: said.territory, city: name, onMap: onMap?.name ?? '' })}
         />
       )}
     </section>

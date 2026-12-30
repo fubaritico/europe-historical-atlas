@@ -41,7 +41,7 @@ for word is a **citation**, in quotation marks with its author — never paraphr
 ## Steps
 
 1. **Ask for what is missing — always the URL first.** Nothing is written without it: no URL, no line. Then the
-   year, the regions or polities it served, and whether he traced it or read it. One question, only for what he has
+   year, the regions or territories it served, and whether he traced it or read it. One question, only for what he has
    not said. A guess at CALQUE is never written. A printed book with no URL: its full reference (author, title,
    publisher, year, page) stands in for it, and the line says *sans URL*.
 2. **Validate the provenance chain — the dev asked for this step by name (22/10): how I knew is part of the answer.**

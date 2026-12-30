@@ -74,7 +74,7 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 ## The frame — never crossed
 
 - **Since 2026-11-23, `/research-find-sources` (« Never », « The run ») comes first** (the dev): a holder is entered only from a work
-  read — never from Wikipedia alone, never from the polity drawn on the map; a case the research cannot solve goes to
+  read — never from Wikipedia alone, never from the territory drawn on the map; a case the research cannot solve goes to
   him (**J'AI BESOIN DE TOI**) instead of being decided. Where a rule below says otherwise — « Then decide », « the
   map's vassal », a point valid by the duchy drawn under it — the obligation wins. A place whose holder is not read yet
   is entered with its line of existence and no holder, and listed in the region's note as _holder to read_: a debt
@@ -131,8 +131,8 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
   MVP stops at one hierarchical level for readability, *"but later we will have to send everything"*). Bautzen in 1100
   is held by Wiprecht of Groitzsch, who holds it of the Duke of Bohemia: the sheet names Wiprecht, even though the map
   draws only Bohemia. The Cartographer then says « to declare » until the base knows who that lord holds of — CMS-422
-  (a polity entered like a place, with the source of its suzerain) and CARTO-435 (climbing the chain) close it. A
-  sovereign or a polity is named only when no lord below it is proven.
+  (a territory entered like a place, with the source of its suzerain) and CARTO-435 (climbing the chain) close it. A
+  sovereign or a territory is named only when no lord below it is proven.
 - **The holder is the superior, never the owner** (the dev, 2026-11-14: *"it lets us lay our little plots to cut the
   territory — so stop this hypocrisy"*). The holder is the lord the place answers to — count, margrave, duke, a church
   only where it holds the lordship (comital rights, an immunity). An abbey given the village, a bishop drawing a rent or
@@ -159,8 +159,8 @@ id created or found; exit 0 all through, 2 with refusals, 1 an unreadable file. 
 
 - **Every sheet gets an entity, an identity, an identifier**: a holder and its QID. « Musulmane », « chrétienne »,
   « taïfa non établie » are not holders — they are where the research goes on.
-- **Climb two or three degrees of separation.** The polity a source names ended before the date → who replaced it
-  (Wikidata « replaced by », « followed by », the polity's own page) → who held the place at the date. A neighbouring
+- **Climb two or three degrees of separation.** The territory a source names ended before the date → who replaced it
+  (Wikidata « replaced by », « followed by », the territory's own page) → who held the place at the date. A neighbouring
   town of the same district whose holder is known at that date is a degree too. Lived on 06/11: the taifa of Tortosa
   ends in 1099 on Wikidata → who took Tortosa → so who held Siurana and Horta in 1100.
 - **Where to look, beyond Wikipedia**: `/research-find-sources` — the libraries in their order, archive.org among them, and the
@@ -271,7 +271,7 @@ that exists is reused (its id), never created again.
      `large-city`, `city`.
    - `periodName` — the id of the place's name of the time, when it differs from today's (step 2); the server
      refuses a name entered for another place.
-   - `holderName` + `holderQid` — the polity holding it at that date. **Never the id without the name.**
+   - `holderName` + `holderQid` — the territory holding it at that date. **Never the id without the name.**
    - `testimonies`, one line per thing a source says: `source` (its id), `subject` and the one value it names —
      `holder` → `holderName` (+ `holderQid`) · `population` → `population` · `importance` → `importance` ·
      `reason` → `reason` · `community` → `confession` — plus `where` (page, chapter, section) and `quotation` (the

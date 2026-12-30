@@ -1,6 +1,6 @@
 /**
  * **A map's files asked for together** (the dev, 2026-12-14: a map not prepared took 1.3 s on the site). A change of
- * year read its files in three waves, each waiting for the last: the year's polities, then the files the build prepared
+ * year read its files in three waves, each waiting for the last: the year's territories, then the files the build prepared
  * (`year.ready.bin`, and then `fills.tiles.bin`, gone since 2026-12-15), then its names once the map was laid — three round trips to the host, measured
  * at 210 to 330 ms each. They depend on the year alone, so they are started together the moment a map is asked for, and
  * each step takes its own when it comes to it.
@@ -80,7 +80,7 @@ export interface EarlyFiles {
   /** The sources, the year's prepared files and names taken from their early start when there is one. */
   readonly assets: MapAssetSources
   /**
-   * Start every file a map is laid from but its polities: the year the build prepared, its image tiles' description,
+   * Start every file a map is laid from but its territories: the year the build prepared, its image tiles' description,
    * its names.
    * @param year - the map's year
    */

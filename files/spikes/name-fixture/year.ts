@@ -56,30 +56,30 @@ function place(): Row[] {
   }
   const files = {
     registry: json('packages/atlas/public/years/1100/registry.json'),
-    polities: json('packages/atlas/public/years/1100/polities.json'),
+    territories: json('packages/atlas/public/years/1100/territories.json'),
     borders: json('packages/atlas/public/years/1100/borders.json'),
   } as Parameters<typeof assembleAuthoredYear>[0]
   const authored = assembleAuthoredYear(files, '1100')
   const { regions } = projectRegions(toRegionPayload(authored, manifest.bbox))
-  const polities = authored.registry.polities
+  const territories = authored.registry.territories
   const levels = bearersByLevel(
-    regions.map(({ polityId }) => {
-      if (polityId === undefined) throw new Error('a region with no polity')
-      return polityId
+    regions.map(({ territoryId }) => {
+      if (territoryId === undefined) throw new Error('a region with no territory')
+      return territoryId
     }),
-    homageLevels(polities)
+    homageLevels(territories)
   )
-  const texts = polities.flatMap((polity) => [polity.name, shortNameOf(polity)]).join('')
+  const texts = territories.flatMap((territory) => [territory.name, shortNameOf(territory)]).join('')
   const glyphs: Record<string, GlyphMetric> = {}
   for (const char of texts) glyphs[char] = { advance: 0.55, ascent: 0.72, descent: 0.22 }
   const names = placeYearNames({
     regions,
     bearersByLevel: levels,
-    names: Object.fromEntries(polities.map((polity) => [polity.id, shortNameOf(polity)])),
+    names: Object.fromEntries(territories.map((territory) => [territory.id, shortNameOf(territory)])),
     fullNames: Object.fromEntries(
-      polities.flatMap((polity) => {
-        const full = fullNameOf(polity)
-        return full === null ? [] : [[polity.id, full]]
+      territories.flatMap((territory) => {
+        const full = fullNameOf(territory)
+        return full === null ? [] : [[territory.id, full]]
       })
     ),
     glyphs,
@@ -88,7 +88,7 @@ function place(): Row[] {
     options: DEFAULT_NAME_PLACEMENT,
   })
   return names.levels.flatMap(({ placed }, level) =>
-    placed.map(({ polity, piece, text, size, glyphs: letters }) => {
+    placed.map(({ territory, piece, text, size, glyphs: letters }) => {
       const [first, last] = [letters[0], letters.at(-1)]
       const slant =
         first === undefined || last === undefined
@@ -96,7 +96,7 @@ function place(): Row[] {
           : (Math.atan2(last.y - first.y, last.x - first.x) * 180) / Math.PI
       const run = first === undefined || last === undefined ? 0 : Math.hypot(last.x - first.x, last.y - first.y)
       return {
-        key: `${String(level)} ${polity} #${String(piece)}`,
+        key: `${String(level)} ${territory} #${String(piece)}`,
         text,
         size: Number(size.toFixed(1)),
         slant: Math.round(slant),

@@ -16,8 +16,8 @@ import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
  */
 function readFrance(): { read: ReadYear; regions: RegionSet; centres: string[] } {
   const regions = franceYear()
-  const polities = regions.authored?.year.registry.polities ?? []
-  const homage = homageLevels(polities)
+  const territories = regions.authored?.year.registry.territories ?? []
+  const homage = homageLevels(territories)
   const locator = createTerritoryLocator({ regions: regions.regions, homage, aspect: 1 })
   const centres: string[] = []
   const counted = {

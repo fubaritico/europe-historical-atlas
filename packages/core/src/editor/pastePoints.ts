@@ -1,19 +1,19 @@
 /**
- * Pasting points onto a polity of the map (CARTO-345, `files/plans/cartographer/open-outlines.md`, the dev,
+ * Pasting points onto a territory of the map (CARTO-345, `files/plans/cartographer/open-outlines.md`, the dev,
  * 2026-11-05: *"it must copy the points and carry them over"*).
  *
  * The points come sorted into pieces (`clipboard.ts`); each is put down in the clipboard's order, the lot one step of
  * the history:
  *
- * - **A whole closed outline** becomes **one more outline** of the polity, welded onto the map at the weld distance as
- *   a pasted polity's are — onto a polity with nothing drawn it is its outline; onto one already drawn the two overlap,
+ * - **A whole closed outline** becomes **one more outline** of the territory, welded onto the map at the weld distance as
+ *   a pasted territory's are — onto a territory with nothing drawn it is its outline; onto one already drawn the two overlap,
  *   and that is seen (the dev, 2026-11-05: no outline replacement).
- * - **A piece that is not closed** is **merged into the polity's outline**: each end hooks onto **the nearest point**
+ * - **A piece that is not closed** is **merged into the territory's outline**: each end hooks onto **the nearest point**
  *   of one of its outlines, however far (the dev: *"you take the nearest point to merge it with"*), and the stretch
  *   between them is replaced — ⟨retracer⟩ fed by the clipboard (`retrace.ts`), the smaller change as it chooses
  *   (`geo/retraceSide.ts`), a neighbour running over the whole replaced stretch following.
- * - **Onto a polity with nothing drawn**, a piece that is not closed has nothing to merge into: it becomes an **open
- *   outline** of the polity, to be resumed with the Pen.
+ * - **Onto a territory with nothing drawn**, a piece that is not closed has nothing to merge into: it becomes an **open
+ *   outline** of the territory, to be resumed with the Pen.
  * - **A piece hooked onto the two ends of an open outline closes it**, as Illustrator joins two ends — rather than
  *   replacing everything between them.
  *
@@ -43,15 +43,15 @@ import type { YearClaim } from '../data/yearFormat'
 export interface PointsPasted {
   /** How many whole outlines were added. */
   outlines: number
-  /** How many pieces became open outlines — onto a polity with nothing drawn. */
+  /** How many pieces became open outlines — onto a territory with nothing drawn. */
   open: number
-  /** How many pieces were merged into the polity's outline. */
+  /** How many pieces were merged into the territory's outline. */
   merged: number
   /** How many points were put down. */
   points: number
   /** How many of them took a point of the map. */
   welded: number
-  /** The other polities whose outline took a merged piece too, each once. */
+  /** The other territories whose outline took a merged piece too, each once. */
   neighbours: string[]
   /** Why each piece left out was, in the clipboard's order. */
   leftOut: PieceRefusal[]
@@ -67,8 +67,8 @@ export type PieceRefusal = RetraceRefusal | { kind: 'suzerain-open'; suzerain: s
 
 /** Why no point was pasted — nothing was written. */
 export interface PointsPasteRefusal {
-  /** The polity aimed at is not in the map: the selection and the map disagree. */
-  refused: 'no-polity'
+  /** The territory aimed at is not in the map: the selection and the map disagree. */
+  refused: 'no-territory'
 }
 
 /**
@@ -123,10 +123,10 @@ interface Hooks {
 }
 
 /**
- * Where a piece's two ends hook onto a polity's outline: on the outline whose points lie nearest both ends, each end on
+ * Where a piece's two ends hook onto a territory's outline: on the outline whose points lie nearest both ends, each end on
  * its nearest point — the last on the nearest other than the first's, so there is a stretch between them.
  * @param doc - the map
- * @param rings - the polity's outlines
+ * @param rings - the territory's outlines
  * @param first - the piece's first point
  * @param last - its last point
  * @returns the two anchors, or `null` when no outline holds two anchors
@@ -153,7 +153,7 @@ function hooksOn(
  * @param doc - the map
  * @param index - the anchor
  * @returns its `[longitude, latitude]`
- * @throws when the index is past the table — every index read here comes from the polity's own outlines
+ * @throws when the index is past the table — every index read here comes from the territory's own outlines
  */
 function positionOf(doc: YearDocument, index: number): [number, number] {
   const at = doc.anchors[index]
@@ -166,20 +166,20 @@ function positionOf(doc: YearDocument, index: number): [number, number] {
  * last anchor and the first, the outline marked closed — rather than replacing everything between the two ends, the
  * one way an open outline otherwise offers (Illustrator joins two ends the same way).
  * @param doc - the map, edited in place when the piece closes the outline
- * @param polityId - the polity pasted onto
- * @param ring - the outline both hooks lie on, found by identity among the polity's
+ * @param territoryId - the territory pasted onto
+ * @param ring - the outline both hooks lie on, found by identity among the territory's
  * @param hooks - the two anchors the piece's ends hook onto
  * @param between - the piece's points between its ends
  * @returns the outline, live, when it closed it; `null` otherwise
  */
 function closesOpenOutline(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   ring: readonly number[],
   hooks: Hooks,
   between: readonly OutlinePoint[]
 ): number[] | null {
-  const held = openRingOf(doc, polityId, ring)
+  const held = openRingOf(doc, territoryId, ring)
   const way = endsJoined(ring, hooks)
   // Closed, it must enclose something: a line of two anchors closed by nothing between them stays open.
   if (held === null || way === null || ring.length + between.length < MIN_RING_ANCHORS) return null
@@ -193,29 +193,29 @@ function closesOpenOutline(
 }
 
 /**
- * Whether one of a polity's outlines, found by identity, is open.
+ * Whether one of a territory's outlines, found by identity, is open.
  * @param doc - the map
- * @param polityId - the polity
+ * @param territoryId - the territory
  * @param ring - the outline
  * @returns `true` when it is
  */
-function isOpen(doc: YearDocument, polityId: string, ring: readonly number[]): boolean {
-  return openRingOf(doc, polityId, ring) !== null
+function isOpen(doc: YearDocument, territoryId: string, ring: readonly number[]): boolean {
+  return openRingOf(doc, territoryId, ring) !== null
 }
 
 /**
- * A polity's open outline, found by identity, with its claim and position.
+ * A territory's open outline, found by identity, with its claim and position.
  * @param doc - the map
- * @param polityId - the polity
+ * @param territoryId - the territory
  * @param ring - the outline
- * @returns where it lies, or `null` when it is not an open outline of the polity
+ * @returns where it lies, or `null` when it is not an open outline of the territory
  */
 function openRingOf(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   ring: readonly number[]
 ): { claim: YearClaim; at: number; live: number[] } | null {
-  const claim = doc.claims.find((each) => each.polity === polityId)
+  const claim = doc.claims.find((each) => each.territory === territoryId)
   const at = claim?.rings.findIndex((each) => each === ring) ?? -1
   const live = claim?.rings[at]
   return claim === undefined || live === undefined || !isRingOpen(claim, at)
@@ -237,62 +237,62 @@ function endsJoined(ring: readonly number[], hooks: Hooks): 'forward' | 'backwar
 
 /** What merging one piece did. */
 interface Merged {
-  /** How many anchors of the polity's outline it replaced. */
+  /** How many anchors of the territory's outline it replaced. */
   removed: number
-  /** The other polities whose outline took it too. */
+  /** The other territories whose outline took it too. */
   neighbours: string[]
   /** What carving the suzerain answered, when the piece closed an open outline — as the Pen's closing does. */
   carving: Carving | CarvingFault | CarvingHeld | null
 }
 
 /**
- * Where a piece's ends hook onto a polity's outline.
+ * Where a piece's ends hook onto a territory's outline.
  * @param doc - the map
  * @param piece - the piece
- * @param polityId - the polity
+ * @param territoryId - the territory
  * @returns the two anchors, or `null` when the piece has no ends or no outline holds two anchors
  */
-function pieceHooks(doc: YearDocument, piece: CopiedPiece, polityId: string): Hooks | null {
+function pieceHooks(doc: YearDocument, piece: CopiedPiece, territoryId: string): Hooks | null {
   const first = piece.points[0]
   const last = piece.points.at(-1)
-  const rings = doc.claims.find((claim) => claim.polity === polityId)?.rings ?? []
+  const rings = doc.claims.find((claim) => claim.territory === territoryId)?.rings ?? []
   return first && last ? hooksOn(doc, rings, first.at, last.at) : null
 }
 
 /**
- * Merge a piece into a polity's outline: its ends hooked on the nearest points, the stretch between them replaced.
+ * Merge a piece into a territory's outline: its ends hooked on the nearest points, the stretch between them replaced.
  * @param doc - the map, edited in place
  * @param piece - the piece, not closed
- * @param polityId - the polity it is pasted onto, with something drawn
+ * @param territoryId - the territory it is pasted onto, with something drawn
  * @returns what was done, or why ⟨retracer⟩ refused it — and then nothing was written
  */
 function mergePiece(
   doc: YearDocument,
   piece: CopiedPiece,
-  polityId: string
+  territoryId: string
 ): Merged | PieceRefusal {
-  const hooks = pieceHooks(doc, piece, polityId)
-  // No outline of the polity holds two anchors: there is no stretch to merge into.
+  const hooks = pieceHooks(doc, piece, territoryId)
+  // No outline of the territory holds two anchors: there is no stretch to merge into.
   if (hooks === null) return { kind: 'no-ring' }
-  const arcs = retraceArcs(doc, polityId, hooks.from, hooks.to)
+  const arcs = retraceArcs(doc, territoryId, hooks.from, hooks.to)
   if (arcs === null) return { kind: 'no-ring' }
 
   const between: OutlinePoint[] = piece.points
     .slice(1, -1)
     .map((point) => ({ at: point.at, provenance: point.provenance }))
   // A piece that would close a vassal over a suzerain still open is left out, nothing written (the dev, 2026-11-05).
-  const suzerain = openSuzerainOf(doc, polityId)
+  const suzerain = openSuzerainOf(doc, territoryId)
   if (
     suzerain !== null &&
     endsJoined(arcs.ring, hooks) !== null &&
-    isOpen(doc, polityId, arcs.ring)
+    isOpen(doc, territoryId, arcs.ring)
   ) {
     return { kind: 'suzerain-open', suzerain }
   }
-  const closed = closesOpenOutline(doc, polityId, arcs.ring, hooks, between)
+  const closed = closesOpenOutline(doc, territoryId, arcs.ring, hooks, between)
   // Closed by a paste as by the Pen: a vassal's outline carves its suzerain (review ARCH-003, 2026-11-05).
   if (closed !== null) {
-    return { removed: 0, neighbours: [], carving: carveOutOfSuzerain(doc, polityId, closed) }
+    return { removed: 0, neighbours: [], carving: carveOutOfSuzerain(doc, territoryId, closed) }
   }
   const ends = (run: readonly number[]): [number, number][] => [
     positionOf(doc, hooks.from),
@@ -307,29 +307,32 @@ function mergePiece(
   // On an open outline there is one way between two anchors; on a closed one, the smaller change.
   const side = arcs.only ?? smallerSide(run, ends(arcs.forward), ends(arcs.backward))
   const replaced = side === 'forward' ? arcs.forward : arcs.backward
-  const done = retraceStretch(doc, polityId, hooks.from, hooks.to, replaced, between)
+  const done = retraceStretch(doc, territoryId, hooks.from, hooks.to, replaced, between)
   if (isRetraceRefusal(done)) return done
   return { removed: done.removed, neighbours: done.neighbours, carving: null }
 }
 
 /**
- * Paste points onto a polity of the map, piece by piece.
+ * Paste points onto a territory of the map, piece by piece.
  * @param doc - the map, edited in place
  * @param copied - the points from the clipboard
- * @param polityId - the polity selected in the map
+ * @param territoryId - the territory selected in the map
  * @param weldKm - the weld distance, `PASTE_WELD_KM` in the application: an outline added welds onto the map within it
  * @returns what was done, the pieces left out named; or why nothing was
- * @throws when an outline is refused by the document once welded — a defect: it holds its floor of points, the polity
+ * @throws when an outline is refused by the document once welded — a defect: it holds its floor of points, the territory
  *   is in the map and its anchors are the map's
  */
 export function pastePoints(
   doc: YearDocument,
   copied: CopiedPoints,
-  polityId: string,
+  territoryId: string,
   weldKm: number
 ): PointsPasted | PointsPasteRefusal {
-  if (!doc.polities.some((polity) => polity.id === polityId)) return { refused: 'no-polity' }
-  const drawn = doc.claims.some((claim) => claim.polity === polityId && claim.rings.length > 0)
+  if (!doc.territories.some((territory) => territory.id === territoryId))
+    return { refused: 'no-territory' }
+  const drawn = doc.claims.some(
+    (claim) => claim.territory === territoryId && claim.rings.length > 0
+  )
   // What is added whole — every closed outline, and every piece when nothing is drawn — is welded onto the map before
   // the paste, read once, so the pieces never weld onto one another.
   const added = copied.pieces.filter((piece) => piece.closed || !drawn)
@@ -352,15 +355,17 @@ export function pastePoints(
   )
   added.forEach((piece, at) => {
     const welded = welds[at]
-    if (welded === undefined || !addOutline(doc, polityId, welded.points, !piece.closed)) {
-      throw new Error(`[Cartographer] the document refused an outline pasted onto "${polityId}".`)
+    if (welded === undefined || !addOutline(doc, territoryId, welded.points, !piece.closed)) {
+      throw new Error(
+        `[Cartographer] the document refused an outline pasted onto "${territoryId}".`
+      )
     }
     if (piece.closed) done.outlines += 1
     else done.open += 1
     done.points += piece.points.length
     done.welded += welded.welded
   })
-  for (const piece of merged) mergeInto(doc, piece, polityId, done)
+  for (const piece of merged) mergeInto(doc, piece, territoryId, done)
   return done
 }
 
@@ -368,16 +373,16 @@ export function pastePoints(
  * Merge one piece and count it in what the paste did — or name it left out.
  * @param doc - the map, edited in place
  * @param piece - the piece, not closed
- * @param polityId - the polity pasted onto
+ * @param territoryId - the territory pasted onto
  * @param done - what the paste did so far, added to
  */
 function mergeInto(
   doc: YearDocument,
   piece: CopiedPiece,
-  polityId: string,
+  territoryId: string,
   done: PointsPasted
 ): void {
-  const answer = mergePiece(doc, piece, polityId)
+  const answer = mergePiece(doc, piece, territoryId)
   if ('kind' in answer) {
     done.leftOut.push(answer)
     return
@@ -386,7 +391,7 @@ function mergeInto(
   done.points += piece.points.length
   if (answer.carving !== null && 'reason' in answer.carving) {
     console.error(
-      `[Cartographer] the outline of "${polityId}" was closed but not carved out of "${answer.carving.suzerain}": ${answer.carving.reason}; they overlap.`
+      `[Cartographer] the outline of "${territoryId}" was closed but not carved out of "${answer.carving.suzerain}": ${answer.carving.reason}; they overlap.`
     )
   } else if (answer.carving !== null) done.carved.push(answer.carving)
   for (const name of answer.neighbours) {

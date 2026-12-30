@@ -1,5 +1,5 @@
 /**
- * How an authored year's polities are laid on the relief — by the image tiles the build painted
+ * How an authored year's territories are laid on the relief — by the image tiles the build painted
  * (`files/plans/atlas/image-tiles.md`, `imageTiles/imageTileLayer`) — and when they are; the tribes and the hatches,
  * laid over them, with them.
  */
@@ -28,7 +28,7 @@ interface YearToTile {
   readonly relief: NonNullable<LayerContext['handles']['relief']>
   /** The baked terrain the tints blend over. */
   readonly texture: NonNullable<LayerContext['handles']['texture']>
-  /** The year's polities. */
+  /** The year's territories. */
   readonly regionSet: NonNullable<LayerContext['sources']['regionSet']>
   /** Its tints by level. */
   readonly tintLevels: NonNullable<LayerContext['sources']['tintLevels']>
@@ -134,7 +134,7 @@ function tileLayerOf(context: LayerContext, year: YearToTile): ImageTileLayer {
 }
 
 /**
- * Lay an authored year's polities on the relief from its image tiles, or clear them when the texture carries the
+ * Lay an authored year's territories on the relief from its image tiles, or clear them when the texture carries the
  * colour (a payload year, or the panel's switch off).
  *
  * Drawn over the relief mesh on screen — its very geometry — so a new relief asks for new fills; and composited onto

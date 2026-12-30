@@ -13,6 +13,6 @@
   "nothingChosen": "Aucun champ coché : rien n’est collé",
   "nameTaken": "Ce nom est déjà celui d’un autre territoire de cette carte : rien n’est collé",
   "homage": "Ce suzerain fermerait une boucle d’hommage ou placerait {name} trop bas dans la chaîne : rien n’est collé",
-  "noPolity": "{name} n’est plus dans cette carte : rien n’est collé",
+  "noTerritory": "{name} n’est plus dans cette carte : rien n’est collé",
   "step": "Coller la fiche sur {name}"
 }

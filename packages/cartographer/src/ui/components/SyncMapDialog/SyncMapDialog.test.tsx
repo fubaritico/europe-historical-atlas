@@ -16,18 +16,18 @@ import type { CmsSyncPort } from '../../../persistence/cmsSync'
 import type { CmsTerritoryPort } from '../../../persistence/cmsTerritory'
 import type { Report } from '../../../persistence/notice'
 import type { CmsChannel } from '../../utils/cmsChannel'
-import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/politySync'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/territorySync'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type { ReactNode } from 'react'
 
 /**
- * A sovereign duchy of the map, tied to its territory.
+ * A sovereign duchy of the map, tied to its record.
  * @param id - its id and its name
- * @param territory - its territory's number
+ * @param record - its record's number
  * @param existsFrom - its beginning
- * @returns the polity
+ * @returns the territory
  */
-function duchy(id: string, territory: number, existsFrom: number | null = null): YearPolity {
+function duchy(id: string, record: number, existsFrom: number | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -38,7 +38,7 @@ function duchy(id: string, territory: number, existsFrom: number | null = null):
     existsTo: null,
     colour: null,
     wikidata: null,
-    territory,
+    cmsId: record,
   }
 }
 
@@ -47,7 +47,7 @@ function duchy(id: string, territory: number, existsFrom: number | null = null):
  * @param id - its number
  * @param name - its name
  * @param existsFrom - its beginning
- * @returns the territory
+ * @returns the record
  */
 function land(id: number, name: string, existsFrom: number | null): SyncTerritory {
   return {
@@ -70,7 +70,7 @@ const MAP = [duchy('Milan', 1), duchy('Ferrara', 2, 1264), duchy('Modena', 3, 12
 
 /**
  * The dialogue open on a map of three duchies, over a CMS that keeps what it is sent.
- * @param refuse - why the CMS refuses a territory, or `null`
+ * @param refuse - why the CMS refuses a record, or `null`
  * @returns the store, the ports, the notices and the user
  */
 function open(refuse: (id: number) => string | null = () => null) {
@@ -78,8 +78,8 @@ function open(refuse: (id: number) => string | null = () => null) {
     edition: { document: openEmptyYear(1500), clone: cloneYearDocument },
     viewport: { viewport: UNFRAMED },
   })
-  for (const polity of MAP)
-    store.getState().createPolity(polity, { kind: 'create-polity', label: 'create' })
+  for (const territory of MAP)
+    store.getState().createTerritory(territory, { kind: 'create-territory', label: 'create' })
   const base = new Map(
     [land(1, 'Milan', 1395), land(2, 'Ferrara', 1471), land(3, 'Modena', null)].map((each) => [
       each.id,
@@ -94,12 +94,12 @@ function open(refuse: (id: number) => string | null = () => null) {
     write: vi.fn<CmsSyncPort['write']>((id, { values }) => {
       const reason = refuse(id)
       if (reason !== null) return Promise.resolve({ kind: 'refused', reason })
-      const territory = { ...base.get(id), ...(values as Partial<SyncValues>) } as SyncTerritory
-      base.set(id, territory)
-      return Promise.resolve({ kind: 'read', territory })
+      const record = { ...base.get(id), ...(values as Partial<SyncValues>) } as SyncTerritory
+      base.set(id, record)
+      return Promise.resolve({ kind: 'read', territory: record })
     }),
   }
-  const territories = {
+  const records = {
     add: vi.fn<CmsTerritoryPort['add']>(),
     list: vi.fn<CmsTerritoryPort['list']>(() =>
       Promise.resolve({
@@ -112,7 +112,7 @@ function open(refuse: (id: number) => string | null = () => null) {
   const sessionLost = vi.fn()
   const channel: CmsChannel = {
     mode: 'offline',
-    territories,
+    territories: records,
     sync,
     pageOf: String,
     sessionLost,
@@ -126,19 +126,19 @@ function open(refuse: (id: number) => string | null = () => null) {
   act(() => {
     store.getState().openMapSync()
   })
-  const beginnings = () => store.getState().document.polities.map((each) => each.existsFrom)
+  const beginnings = () => store.getState().document.territories.map((each) => each.existsFrom)
   return { store, sync, report, sessionLost, beginnings, user: userEvent.setup() }
 }
 
 /**
  * A box of the list.
- * @param polity - the polity
+ * @param territory - the territory
  * @param side - `map` or `CMS`
  * @returns the box
  */
-const box = (polity: string, side: string) =>
+const box = (territory: string, side: string) =>
   screen.getByRole<HTMLInputElement>('checkbox', {
-    name: new RegExp(`^${polity}: Exists from — the ${side}`),
+    name: new RegExp(`^${territory}: Exists from — the ${side}`),
   })
 
 /**

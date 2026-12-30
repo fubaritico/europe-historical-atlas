@@ -71,7 +71,7 @@ shoreline. The most expensive phase — it walks the whole land surface.
 
 - `buildAdjacency` (`:315`) reads who touches whom **off the raster**, never off the geometry.
 - `pinnedRegionColor` (`src/data/regionPalette.ts:55`) applies editorial rules — **9 regexes matched
-  against the polity's name**.
+  against the territory's name**.
 - `chooseColorSlots` (`:341`) assigns the rest greedily, most-connected first, so no two neighbours share
   a tint.
 
@@ -80,13 +80,13 @@ Output: `tints[]`, indexed as `regions` was.
 ### ⑦ Borders — derived, never authored
 
 `extractRegionBorders` (`src/data/regionBorders.ts:411`). Every cell edge whose two sides hold different
-polities → keyed on a **doubled integer lattice** (corners coincide exactly, no epsilon) → chained into
+territories → keyed on a **doubled integer lattice** (corners coincide exactly, no epsilon) → chained into
 polylines, stopping at tripoints (degree ≠ 2) → Chaikin corner-cutting.
 
 Two outputs:
 
 - `between[]` — grouped **by pair of region indices**;
-- `frontier[]` — polity against unclaimed *land* (requires `isLand`; against sea it stays silent, because
+- `frontier[]` — territory against unclaimed *land* (requires `isLand`; against sea it stays silent, because
   the shoreline is already drawn from a better source).
 
 ### ⑧ Back from the worker
@@ -109,7 +109,7 @@ coordinate, and nothing about history."*
 
 ## 2. Input, derived, editorial
 
-**Input — the only thing a contribution tool must produce:** dated rings in lon/lat, per polity. That is
+**Input — the only thing a contribution tool must produce:** dated rings in lon/lat, per territory. That is
 step ①. Everything from ④ onward is mechanical.
 
 **Derived — must never be authored:**
@@ -132,22 +132,22 @@ compiled code, keyed on display strings.
 
 ### ⚠️ Gap ① — there is no identity, only strings
 
-A polity **is** its name. Everything downstream keys on that string:
+A territory **is** its name. Everything downstream keys on that string:
 
-- the colour rules are regexes because *"the dataset renames a polity from one century to the next"* —
+- the colour rules are regexes because *"the dataset renames a territory from one century to the next"* —
   `Kingdom of France` in 1000, `France` in 1500;
 - `REGION_COLOR_RULES` has a load-bearing **order**, because `United Kingdom of Great Britain and Ireland`
   contains "Ireland";
 - `pattern: /byzan|eastern roman/i` exists because one state has two names across centuries, and it must
   deliberately avoid matching `Holy Roman Empire`;
 - `borderPatternFor` needs an `a === b` guard, because `Poland-Lithuania` satisfies **both halves of its
-  own rule**, which would have put a dashed line between two fragments of one polity;
+  own rule**, which would have put a dashed line between two fragments of one territory;
 - and the 1700 payload carries **two entries both named `Spain`**.
 
 Every one of those is the same defect. **The colour code cannot be contributed while the key is a display
 name.**
 
-### ⚠️ Gap ② — one polity per cell
+### ⚠️ Gap ② — one territory per cell
 
 `RegionRaster.cells` is an `Int16Array`. Vassalage, homage, condominium, the Plantagenets holding land of
 two crowns: not representable. Already recorded in chapter 06 (Alsace-Lorraine section, point 2) and in
@@ -162,14 +162,14 @@ two crowns: not representable. Already recorded in chapter 06 (Alsace-Lorraine s
 
 ### ⚠️ Gap ③ — no time, only snapshots
 
-One file per round year. A polity has no start and no end, and nothing states that the France of 1500 is
+One file per round year. A territory has no start and no end, and nothing states that the France of 1500 is
 the France of 1600. A decade-stepped slideshow over five centuries is **~50 hand-authored states** under
-this model. Recorded as chapter 06's open question 7, and as memory `polity-temporal-model`.
+this model. Recorded as chapter 06's open question 7, and as memory `territory-temporal-model`.
 
 ### ⚠️ Gap ④ — "how names are displayed" does not exist at all
 
 **No country label is rendered anywhere.** `scene/mapTitle` and `scene/frameLabels` show the technique
-(SVG → texture) but for the sheet's own title and the degree gradations, not for polities.
+(SVG → texture) but for the sheet's own title and the degree gradations, not for territories.
 
 So this is not a tunable to expose — it is **a layer to create, needing data nobody produces**: an anchor
 point, an orientation, an appearance threshold. Chapter 06 mentions label anchors in one line of the
@@ -200,11 +200,11 @@ contributable content — which is literally the dev's step 1.
 ### Tier 1 — the registry (independent of any year)
 
 ```ts
-interface Polity {
-  id: PolityId                    // stable, opaque, never a display name
+interface Territory {
+  id: TerritoryId                    // stable, opaque, never a display name
   names: { from: number; to: number | null; name: string }[]
-  subjectTo: { from: number; to: number | null; polity: PolityId }[]
-  partOf: PolityId | null
+  subjectTo: { from: number; to: number | null; territory: TerritoryId }[]
+  partOf: TerritoryId | null
   color: string | null            // editorial pin; null = let the palette decide
   existsFrom: number
   existsTo: number | null
@@ -212,7 +212,7 @@ interface Polity {
 }
 ```
 
-**What this kills:** `REGION_COLOR_RULES` entirely. A pinned colour becomes a field on the polity instead
+**What this kills:** `REGION_COLOR_RULES` entirely. A pinned colour becomes a field on the territory instead
 of a regex racing eight others in a load-bearing order.
 
 **What it costs less than it looks:** the OHM ingest already carries `wikidata` on **94 % of 2 059
@@ -227,17 +227,17 @@ interface TerritorySnapshot {
   bbox: GeoBounds
   source: string
   licence: string                 // provenance per payload — chapter 06 §"Provenance per feature"
-  claims: { polity: PolityId; rings: [number, number][][] }[]
+  claims: { territory: TerritoryId; rings: [number, number][][] }[]
 }
 ```
 
-The only change against today's payload: three name strings collapse into one `polity` reference.
+The only change against today's payload: three name strings collapse into one `territory` reference.
 
 ### Tier 3 — relations (editorial, keyed on ids)
 
 ```ts
 interface BorderStyle {
-  between: readonly [PolityId, PolityId]
+  between: readonly [TerritoryId, TerritoryId]
   pattern: 'solid' | 'dashed' | 'double'
   from?: number                   // a personal union has dates
   to?: number
@@ -252,7 +252,7 @@ authorable — today it is implemented, tested, and produced by no rule.
 
 ```ts
 interface LabelAnchor {
-  polity: PolityId
+  territory: TerritoryId
   year: number
   u: number; v: number            // pole of inaccessibility by default, movable by hand
   angle?: number                  // labels on old maps follow the territory's axis
@@ -270,7 +270,7 @@ and not to the renderer.
 TerritorySnapshot + Registry ──adapter──▶ RegionPayload ──▶ steps ②…⑨ unchanged
 ```
 
-The adapter resolves each claim's `polity` to the name valid at that year, and its suzerain likewise.
+The adapter resolves each claim's `territory` to the name valid at that year, and its suzerain likewise.
 **Not one line of the rasteriser, the compute, the compositor or the line layer changes.**
 
 Then, as a second and separable step, `Region` grows an **optional** `id` field which
@@ -294,13 +294,13 @@ B does not touch gap ②. That remains `Int16Array`, one owner per cell. Three w
 equal:
 
 1. **Express it in the registry hierarchy only.** A cell has one *direct* holder; the suzerain is read
-   through `Polity.subjectTo`. This is what historical atlases and strategy games do, and chapter 06
+   through `Territory.subjectTo`. This is what historical atlases and strategy games do, and chapter 06
    already chose it. **Cost: zero on the grid.**
 2. A second parallel `Int16Array` of suzerain per cell. +45 MB a year; doubles the derivation.
 3. A list of claims per cell. Real overlapping-claims model; expensive in memory and in every consumer.
 
 **The correction, against what was said in conversation before the code was read:** layered sovereignty is
-*not* a hard wall for feudal France. Under (1), the royal domain is one polity, Plantagenet Normandy is
+*not* a hard wall for feudal France. Under (1), the royal domain is one territory, Plantagenet Normandy is
 another with `subjectTo: france`, and the map is coherent. What (1) genuinely cannot express is a **true
 condominium** — two suzerains with no hierarchy between them — which is rare.
 
@@ -323,7 +323,7 @@ The dev's correction: **a vassal inside its suzerain must be drawn with its own 
 
 Half of it is built. `composedLineLayer` renders dashes and doubles, `patternStrokes` (`:337`) gives any
 non-solid pattern a single dark pass — *"its meaning is in its shape, and a light inlay would break that
-shape up"* — and `patternForPair` (`mapLayerBuilders.ts:50`) already receives **the pair of polities**.
+shape up"* — and `patternForPair` (`mapLayerBuilders.ts:50`) already receives **the pair of territories**.
 
 So this is not construction. It is **changing where that decision reads from**:
 
@@ -427,9 +427,9 @@ possible and tracing only as a last resort.**
 
 - **Identity** — dated names, existence interval, colour, Q-id, and **dated `subjectTo`** — is relational
   text. It belongs to a form, not to the canvas.
-- **Territory** — pick a polity from a list, then draw. A loaded brush.
+- **Territory** — pick a territory from a list, then draw. A loaded brush.
 
-**Vassalage is never drawn.** It is a dated field on the polity, because homage changes without the
+**Vassalage is never drawn.** It is a dated field on the territory, because homage changes without the
 territory moving. The render consequence follows for free: `colorBySuzerain` merges the colours and the
 internal borders vanish on their own, being derived from the fills.
 
@@ -457,13 +457,13 @@ validated in the tool is what ships in 3D.
 
 Three displays the atlas does not have and a contributor needs: **unclaimed land highlighted**, **a diff
 against the seed**, and **the covered-land percentage live** — chapter 06's own metric (by surface, never
-by polity count), which doubles as the progress gauge.
+by territory count), which doubles as the progress gauge.
 
 ### Interface
 
 ```
 ┌──────────────────────────────────────────────────────────┬──────────────┐
-│ [register] [trace] [paint]            ← modes            │  POLITIES    │
+│ [register] [trace] [paint]            ← modes            │  TERRITORIES    │
 ├──────────────────────────────────────────────────────────┤  filter…     │
 │  ⊹  ~  ≈  ⌇   ✥  ◍  ▩  ⌫  ⚲          ← operations       │  ▸ France  ■ │
 ├──────────────────────────────────────────────────────────┤  ▸ Burgundy  │
@@ -505,7 +505,7 @@ neighbour's and it becomes yours too. One object, two owners — so a gap is not
 **impossible**, and the Empire drawn as a block today subdivides later without its outer boundary moving.
 
 **Paint** *(retouching)* — ⑧ brush, ⑨ fill (bounded by coast and existing owners), ⑩ eraser (back to
-unclaimed), ⑪ eyedropper (load the polity under the cursor).
+unclaimed), ⑪ eyedropper (load the territory under the cursor).
 
 **Transverse** — pan (space + hand), zoom (wheel), undo/redo.
 
@@ -530,7 +530,7 @@ The dev's correction: **a vassal inside its suzerain must be drawn with its own 
 
 Half of it is built. `composedLineLayer` renders dashes and doubles, `patternStrokes` (`:337`) gives any
 non-solid pattern a single dark pass — *"its meaning is in its shape, and a light inlay would break that
-shape up"* — and `patternForPair` (`mapLayerBuilders.ts:50`) already receives **the pair of polities**.
+shape up"* — and `patternForPair` (`mapLayerBuilders.ts:50`) already receives **the pair of territories**.
 
 So this is not construction. It is **changing where that decision reads from**:
 
@@ -635,9 +635,9 @@ possible and tracing only as a last resort.**
 
 - **Identity** — dated names, existence interval, colour, Q-id, and **dated `subjectTo`** — is relational
   text. It belongs to a form, not to the canvas.
-- **Territory** — pick a polity from a list, then draw. A loaded brush.
+- **Territory** — pick a territory from a list, then draw. A loaded brush.
 
-**Vassalage is never drawn.** It is a dated field on the polity, because homage changes without the
+**Vassalage is never drawn.** It is a dated field on the territory, because homage changes without the
 territory moving. The render consequence follows for free: `colorBySuzerain` merges the colours and the
 internal borders vanish on their own, being derived from the fills.
 
@@ -665,13 +665,13 @@ validated in the tool is what ships in 3D.
 
 Three displays the atlas does not have and a contributor needs: **unclaimed land highlighted**, **a diff
 against the seed**, and **the covered-land percentage live** — chapter 06's own metric (by surface, never
-by polity count), which doubles as the progress gauge.
+by territory count), which doubles as the progress gauge.
 
 ### Interface
 
 ```
 ┌──────────────────────────────────────────────────────────┬──────────────┐
-│ [register] [trace] [paint]            ← modes            │  POLITIES    │
+│ [register] [trace] [paint]            ← modes            │  TERRITORIES    │
 ├──────────────────────────────────────────────────────────┤  filter…     │
 │  ⊹  ~  ≈  ⌇   ✥  ◍  ▩  ⌫  ⚲          ← operations       │  ▸ France  ■ │
 ├──────────────────────────────────────────────────────────┤  ▸ Burgundy  │
@@ -713,7 +713,7 @@ neighbour's and it becomes yours too. One object, two owners — so a gap is not
 **impossible**, and the Empire drawn as a block today subdivides later without its outer boundary moving.
 
 **Paint** *(retouching)* — ⑧ brush, ⑨ fill (bounded by coast and existing owners), ⑩ eraser (back to
-unclaimed), ⑪ eyedropper (load the polity under the cursor).
+unclaimed), ⑪ eyedropper (load the territory under the cursor).
 
 **Transverse** — pan (space + hand), zoom (wheel), undo/redo.
 
@@ -763,8 +763,8 @@ than typed.
 The king of England is **duke of Aquitaine**, and as such **vassal of the king of France**. A king can be
 a vassal. One rank plus one dependency on a single "England" entity breaks.
 
-**Resolution, at no cost: one polity per title.** `Kingdom of England` and `Duchy of Aquitaine` are two
-polities, two ranks, two dependencies, two territories — the same mechanism that already models the
+**Resolution, at no cost: one territory per title.** `Kingdom of England` and `Duchy of Aquitaine` are two
+territories, two ranks, two dependencies, two territories — the same mechanism that already models the
 Castile + Aragon personal union as two entities.
 
 ### What rank is for
@@ -782,7 +782,7 @@ Castile + Aragon personal union as two entities.
 `pinnedRegionColor` + `assignRegionColors` already do exactly this: explicit colour when there is one,
 adjacency-safe palette otherwise. B only moves the colour from a regex to a form field.
 
-**One trap:** if *every* polity gets an explicit colour, the adjacency anti-collision stops doing anything
+**One trap:** if *every* territory gets an explicit colour, the adjacency anti-collision stops doing anything
 and two neighbours can come out identical. Keep the automatic path as the default; pin only what matters.
 
 ### Measured bonus
@@ -798,13 +798,13 @@ it, and create one**; editing is **point-level** (add a point, remove a point); 
 
 ### What OHM actually holds at 1100 — measured 2026-09-22
 
-`node fetch-ohm.mjs --year 1100` → **51 polities assembled of 52 relations (98.1 %), zero unclosed
+`node fetch-ohm.mjs --year 1100` → **51 territories assembled of 52 relations (98.1 %), zero unclosed
 chains** — as clean as 1700. 16 579 vertices kept of 306 298, 291 KB.
 
 Coverage by surface, measured with a purpose-written sampler (`$CLAUDE_JOB_DIR/tmp/coverage.py`,
 1-in-8 sampling against `public/masks/europe-land`):
 
-| year | DEM frame | Europe proper | polities |
+| year | DEM frame | Europe proper | territories |
 |---|---|---|---|
 | **1100** | 24.6 % | **45.2 %** | 51 |
 | 1500 | 39.0 % | 54.9 % | 57 |
@@ -835,7 +835,7 @@ Absent: **France**, Castile, Kievan Rus', Denmark, Bohemia, northern Italy, al-A
 
 ### Point-level editing is practicable — measured
 
-Median **108 vertices per polity**; 36 of 51 under 300. Only five exceed 1 000 (Byzantium 2 258, Seljuks
+Median **108 vertices per territory**; 36 of 51 under 300. Only five exceed 1 000 (Byzantium 2 258, Seljuks
 1 943, Abbasids 1 802, Norway 1 185, Fatimids 1 115) and **three of those five are out of frame**. England
 is 398, Poland 310, the Empire 894. Adding and removing points by hand is a real gesture at this size.
 
@@ -925,7 +925,7 @@ removed georeferencing in the first place.
    "honest trade-off", to be settled at the start of the POC and not during it.
 4. **The label layer** is unbuilt on both ends: no renderer, no data. It is part of the dev's step 1 and
    has no home in any chapter yet.
-5. Interval-based polities vs dated snapshots (gap ③), deferred since 2026-09-14. §6 ter recommends
+5. Interval-based territories vs dated snapshots (gap ③), deferred since 2026-09-14. §6 ter recommends
    **intervals for writing, a slider for reading**; not yet ruled on.
 6. **Does the vassalage hand cascade?** `subjectTo` is direct today; rear-vassals are the common case in
    the century the dev has named (§6 bis, riders).
@@ -946,7 +946,7 @@ removed georeferencing in the first place.
   status (`place`); only the dependency's *target* is ours to hold.
 - **2026-09-22 — the tool must read an existing JSON, edit it, and create one.** Round trip, not export.
 - **2026-09-22 — the first contributed map is 1100**, and editing is **point-level**. Measured: OHM
-  assembles 51 polities there at 98.1 %, covering ~45 % of Europe, median 108 vertices each — and
+  assembles 51 territories there at 98.1 %, covering ~45 % of Europe, median 108 vertices each — and
   **France has no geometry at all**. §6 quinquies.
 - **2026-09-22 — the reference map is reported by eye, never traced.** Kills georeferencing, the
   `fetch-atlas` spike and the watermark; **unlocks Duby and Euratlas as fact references**. §6 quinquies.

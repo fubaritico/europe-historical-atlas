@@ -72,16 +72,16 @@ function authoredAt(year: number): RegionSet {
 }
 
 /**
- * A pipeline whose year's polities wait, and whose prepared file counts its reads.
- * @returns the pipeline, the wait on the polities, and the reads of the prepared file
+ * A pipeline whose year's territories wait, and whose prepared file counts its reads.
+ * @returns the pipeline, the wait on the territories, and the reads of the prepared file
  */
-function waitingPolities(): {
+function waitingTerritories(): {
   pipeline: ReturnType<typeof build>['pipeline']
   dev: ReturnType<typeof build>['dev']
-  polities: ReturnType<typeof deferred<RegionSet>>
+  territories: ReturnType<typeof deferred<RegionSet>>
   ready: ReturnType<typeof vi.fn>
 } {
-  const polities = deferred<RegionSet>()
+  const territories = deferred<RegionSet>()
   let first = true
   const ready = vi.fn(() => Promise.resolve({ kind: 'computed' as const }))
   const { pipeline, dev } = build({
@@ -89,7 +89,7 @@ function waitingPolities(): {
       // The startup's year comes at once; the next waits, so what starts beside it can be seen.
       regions: {
         load: () => {
-          if (!first) return polities.promise
+          if (!first) return territories.promise
           first = false
           return Promise.resolve(AUTHORED_YEAR)
         },
@@ -97,7 +97,7 @@ function waitingPolities(): {
       readyYear: { load: ready },
     }),
   })
-  return { pipeline, dev, polities, ready }
+  return { pipeline, dev, territories, ready }
 }
 
 describe('createMapPipeline', () => {
@@ -314,7 +314,7 @@ describe('createMapPipeline', () => {
     })
 
     it('bakes an authored year bare when the fills carry its colour, tinted when they do not', async () => {
-      // A finer grid than the suite's default, so the authored polities cover cells and a tint shows.
+      // A finer grid than the suite's default, so the authored territories cover cells and a tint shows.
       const exact = build({
         assets: fakeAssets({ regions: { load: () => Promise.resolve(AUTHORED_YEAR) } }),
       })
@@ -1207,38 +1207,38 @@ describe('createMapPipeline', () => {
     })
   })
   describe('a map’s files asked for together (the dev, 2026-12-14)', () => {
-    it('starts a changed year’s prepared file before its polities have arrived', async () => {
-      const { pipeline, dev, polities, ready } = waitingPolities()
+    it('starts a changed year’s prepared file before its territories have arrived', async () => {
+      const { pipeline, dev, territories, ready } = waitingTerritories()
       await pipeline.start()
       ready.mockClear()
       dev.political.year = 1200
       const change = pipeline.rebuildPolitical()
       await flush()
       expect(ready).toHaveBeenCalledWith(1200)
-      polities.resolve(authoredAt(1200))
+      territories.resolve(authoredAt(1200))
       await change
     })
 
     it('reads the prepared file once, the early read taken by its step', async () => {
-      const { pipeline, dev, polities, ready } = waitingPolities()
+      const { pipeline, dev, territories, ready } = waitingTerritories()
       await pipeline.start()
       ready.mockClear()
       dev.political.year = 1200
       const change = pipeline.rebuildPolitical()
       await flush()
-      polities.resolve(authoredAt(1200))
+      territories.resolve(authoredAt(1200))
       await change
       expect(ready.mock.calls.filter(([year]) => year === 1200)).toHaveLength(1)
     })
 
-    it('starts a map prepared in the background’s files before its polities have arrived', async () => {
-      const { pipeline, polities, ready } = waitingPolities()
+    it('starts a map prepared in the background’s files before its territories have arrived', async () => {
+      const { pipeline, territories, ready } = waitingTerritories()
       await pipeline.start()
       ready.mockClear()
       pipeline.computeAhead(1300)
       await flush()
       expect(ready).toHaveBeenCalledWith(1300)
-      polities.resolve(authoredAt(1300))
+      territories.resolve(authoredAt(1300))
     })
   })
 })

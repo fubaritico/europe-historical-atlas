@@ -6,7 +6,7 @@ import { createCmsTerritorySync, syncRouteOf } from './cmsTerritorySync'
 
 import type { CmsTerritories } from './cmsTerritories'
 import type { EndpointRequest } from './httpEndpoint'
-import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/territorySync'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /** The Calabria Citra, as the CMS's route answers it. */

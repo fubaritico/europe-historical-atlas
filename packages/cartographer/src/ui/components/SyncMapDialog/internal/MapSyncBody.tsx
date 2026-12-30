@@ -19,20 +19,20 @@ export function MapSyncBody({ map }: { map: MapSync }) {
   const { differences, refusals } = map
 
   // Render
-  if (differences === null) return <p className="sync-polity__text">{t('reading')}</p>
+  if (differences === null) return <p className="sync-territory__text">{t('reading')}</p>
   return (
     <>
       {refusals.length > 0 && (
         <div className="map-sync__refusals" role="alert">
           <p>{t('refusals', { count: refusals.length })}</p>
           <ul>
-            {refusals.map(({ polity, name, reason }) => (
-              <li key={polity}>{t('refusal', { name, reason: reason ?? t('mapRefused') })}</li>
+            {refusals.map(({ territory, name, reason }) => (
+              <li key={territory}>{t('refusal', { name, reason: reason ?? t('mapRefused') })}</li>
             ))}
           </ul>
         </div>
       )}
-      <p className="sync-polity__text map-sync__intro">
+      <p className="sync-territory__text map-sync__intro">
         {differences.length === 0 ? (
           t('nothing')
         ) : (

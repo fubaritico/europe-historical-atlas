@@ -19,7 +19,7 @@ import type { WeldDone, WeldRefusal } from '@europe-historical-atlas/core/editor
 
 /*
  * Welding with the white arrow (`H-37`, the dev, 2026-10-14): an anchor of the target dragged alone near
- * another polity's anchor snaps onto it, and released there the two become one; near another polity's
+ * another territory's anchor snaps onto it, and released there the two become one; near another territory's
  * stretch it snaps onto the stretch, and released there the neighbour gains it. Either way the border is
  * shared from then on — never two outlines that only coincide.
  *
@@ -38,13 +38,13 @@ export interface WeldContext
 export const WELD_ANCHOR_KIND = 'weld-anchor'
 
 /**
- * The rings of every polity but one.
+ * The rings of every territory but one.
  * @param document - the document to read
- * @param polityId - the polity left out
- * @returns the other polities' rings
+ * @param territoryId - the territory left out
+ * @returns the other territories' rings
  */
-function otherRings(document: YearDocument, polityId: string): OutlineOf[] {
-  return everyOutline(document.claims.filter((claim) => claim.polity !== polityId))
+function otherRings(document: YearDocument, territoryId: string): OutlineOf[] {
+  return everyOutline(document.claims.filter((claim) => claim.territory !== territoryId))
 }
 
 /**
@@ -73,8 +73,8 @@ function stretchKey([a, b]: readonly [number, number]): string {
 }
 
 /**
- * What an anchor of the target, dragged alone, would weld onto with the pointer here: another polity's
- * anchor within reach first — the border is already there — then a point of another polity's stretch.
+ * What an anchor of the target, dragged alone, would weld onto with the pointer here: another territory's
+ * anchor within reach first — the border is already there — then a point of another territory's stretch.
  * Never the target's own: those are its points, not a neighbour's border.
  * @param context - the store, the frame and the projected anchors
  * @param index - the anchor dragged
@@ -89,7 +89,7 @@ export function weldOfferAt(
   const { document, target, viewport } = context.store.getState()
   const aimed = describeDrawingTarget(document, target)
   if (aimed === null) return null
-  const own = everyOutline(document.claims.filter((claim) => claim.polity === aimed.id))
+  const own = everyOutline(document.claims.filter((claim) => claim.territory === aimed.id))
   const held = new Set(own.flatMap((outline) => outline.ring))
   const others = otherRings(document, aimed.id)
   const anchors = [...new Set(others.flatMap((outline) => outline.ring))].filter(
@@ -115,13 +115,13 @@ export function weldOfferAt(
 }
 
 /**
- * The names of polities, verbatim — their ids when the registry lacks them.
+ * The names of territories, verbatim — their ids when the registry lacks them.
  * @param document - the document to read
- * @param ids - the polities
+ * @param ids - the territories
  * @returns the names, joined
  */
 function names(document: YearDocument, ids: readonly string[]): string {
-  return ids.map((id) => document.polities.find((p) => p.id === id)?.name ?? id).join(', ')
+  return ids.map((id) => document.territories.find((p) => p.id === id)?.name ?? id).join(', ')
 }
 
 /**
@@ -154,8 +154,8 @@ export function releaseWeld(context: WeldContext, index: number, offer: WeldOffe
   }
   const document = context.store.getState().document
   const aimed = describeDrawingTarget(document, state.target)
-  const others = result.polities.filter((polity) => polity !== aimed?.id)
-  // Held by no other polity's claim — a deliberate gap's ring alone: no name to give (ARCH-004).
+  const others = result.territories.filter((territory) => territory !== aimed?.id)
+  // Held by no other territory's claim — a deliberate gap's ring alone: no name to give (ARCH-004).
   context.report(
     t('welded', {
       whose: others.length > 0 ? 'named' : 'none',

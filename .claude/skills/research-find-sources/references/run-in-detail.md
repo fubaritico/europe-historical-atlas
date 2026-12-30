@@ -15,7 +15,7 @@
   and the context is mine to build.
 - Never a fact from memory. Never a quotation not found word for word in the text read.
 - Every researcher or book-reader report is audited by `source-auditor` (`audit_lot.py` + the judge of meaning); its errors are remarks, never a refusal (the dev, 2026-12-21: a research always gives a result).
-- Never a holder from Wikipedia alone, nor from the polity drawn on our map. The map is not an input, not a check.
+- Never a holder from Wikipedia alone, nor from the territory drawn on our map. The map is not an input, not a check.
 - **Never weigh Wikipedia like a work** (the dev, 2026-11-24, on Lérida: _"Wikipedia is popularisation; a
   professional's work has more value and credibility"_). Against a work read, a Wikipedia sentence loses. **An
   annotated sentence is climbed** to the work and the page its note cites, and stands only if that work says it there
@@ -134,7 +134,7 @@
     text, OCR included, is in `atlas et livres/atlases/transcripts/<book>/texte.txt` page by page (REPO-553), and in the oracle — searched there first; the PDF
     itself opened for its maps and legends, or ruled out with its reason (title, period, index — one test is enough).
 12. archive.org: `find_book.py search "<title> <author>"`, then `find_book.py get <identifier> <folder>`. **Then by
-    subject, by myself** (the dev, 2026-11-23): the polities, the actors, the region, the period — never only the
+    subject, by myself** (the dev, 2026-11-23): the territories, the actors, the region, the period — never only the
     titles he gave. The free scholarly works filed, the loan-only listed; **to him, only what was not found**.
     **An empty search is never an answer** (the dev, 2026-11-24, on « Sandnes neighbouring farms Roussell », dropped
     after one try): the script shows its reformulations, to judge; then find the book's **exact title** by a web
@@ -181,7 +181,7 @@
 ## What comes back, per place
 
     ## <place> — <date>
-    Most probable holder: <polity> (<QID>) — <why: n witnesses against m>
+    Most probable holder: <territory> (<QID>) — <why: n witnesses against m>
 
     | holder read | work (author, title, year, publisher) | kind | where | quotation | verified |
     Fragile: yes — one witness / Wikipedia alone | no

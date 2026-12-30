@@ -13,6 +13,6 @@
   "nothingChosen": "No field ticked: nothing is pasted",
   "nameTaken": "This name is another territory's in this map: nothing is pasted",
   "homage": "This suzerain would close a loop of homage or seat {name} too low in the chain: nothing is pasted",
-  "noPolity": "{name} is no longer in this map: nothing is pasted",
+  "noTerritory": "{name} is no longer in this map: nothing is pasted",
   "step": "Paste the sheet onto {name}"
 }

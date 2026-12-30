@@ -12,14 +12,14 @@ import { assembleAuthoredYear } from '@europe-historical-atlas/core/data/yearCon
 import { saveYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
 } from '@europe-historical-atlas/core/data/yearSource'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import BORDERS from '../../public/years/1100/borders.json?raw'
-import POLITIES from '../../public/years/1100/polities.json?raw'
 import REGISTRY from '../../public/years/1100/registry.json?raw'
+import TERRITORIES from '../../public/years/1100/territories.json?raw'
 import MANIFEST from '../../public/years/index.json?raw'
 import { createSeparateImagesBlur } from '../scene/blur/separateImages'
 import { createMapLayers } from '../scene/layers/mapLayers'
@@ -126,9 +126,9 @@ function loadedYear(authored: AuthoredYear, bbox: GeoBounds): RegionSet {
 }
 
 describe('an authored year with tribes, through the application’s path', () => {
-  it('settles and draws a year whose polity is a tribe, its ground faded rather than stroked', () => {
+  it('settles and draws a year whose territory is a tribe, its ground faded rather than stroked', () => {
     const doc = sharedBorderDocument()
-    const hre = doc.polities.find((polity) => polity.id === 'hre')
+    const hre = doc.territories.find((territory) => territory.id === 'hre')
     if (hre) hre.rank = 'tribe'
     const bbox = { west: -10, south: 35, east: 10, north: 60 }
     const year = { year: 1100, ...saveYearDocument(doc) }
@@ -139,7 +139,7 @@ describe('an authored year with tribes, through the application’s path', () =>
     expect(scene.children.some((child) => child.renderOrder === TRIBE_RENDER_ORDER)).toBe(true)
   })
 
-  // The published year, imported as text and never written: its tribes, and its 137 polities' borders,
+  // The published year, imported as text and never written: its tribes, and its 137 territories' borders,
   // through the same path. Slow-ish (the borders of the whole year are derived), hence its own budget.
   // SKIPPED by the dev's call, 2026-11-02: `years/1100/` on disk now holds the Cliopatria import (no tribes, 748
   // crumbs under 20 km²), which takes two minutes here. To reopen on a fixed fixture, not the published file
@@ -149,18 +149,18 @@ describe('an authored year with tribes, through the application’s path', () =>
     const authored = assembleAuthoredYear(
       {
         registry: parseYearRegistry(JSON.parse(REGISTRY), '1100/registry.json'),
-        polities: parseYearPolities(JSON.parse(POLITIES), '1100/polities.json'),
+        territories: parseYearTerritories(JSON.parse(TERRITORIES), '1100/territories.json'),
         borders: parseYearBorders(JSON.parse(BORDERS), '1100/borders.json'),
       },
       '1100'
     )
     const loaded = loadedYear(authored, manifest.bbox)
-    const tribes = tribeIds(authored.registry.polities)
+    const tribes = tribeIds(authored.registry.territories)
 
     const { scene, sources } = drawYear(loaded)
 
     const expected = loaded.regions.filter(
-      (region) => region.polityId !== undefined && tribes.has(region.polityId)
+      (region) => region.territoryId !== undefined && tribes.has(region.territoryId)
     ).length
     expect(sources.tribes).toHaveLength(expected)
     expect(scene.children.some((child) => child.renderOrder === TRIBE_RENDER_ORDER)).toBe(

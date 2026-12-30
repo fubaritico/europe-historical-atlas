@@ -12,12 +12,12 @@
 
 ```gherkin
 Scenario: derive a new year
-  Given "1100" is open with 52 polities
+  Given "1100" is open with 52 territories
   When I press [Save as…] and type the year 1110
   Then "1110" is written as a full, independent copy of 1100
   And "1100" is closed and left untouched on disk
   And "1110" is loaded in its place
-  And it holds the same 52 polities and the same territory
+  And it holds the same 52 territories and the same territory
   And the title bar reads "Cartographer — 1110"
 ```
 
@@ -33,8 +33,8 @@ Scenario: the copy is complete, and nothing is referenced
 Scenario: the registry is copied with everything else
   Given "1110" was saved from "1100"
   Then 1110 has its own registry, copied from 1100's
-  And it carries the same polity ids, names, ranks, suzerains and colours
-  And renaming a polity in 1110 changes nothing in 1100
+  And it carries the same territory ids, names, ranks, suzerains and colours
+  And renaming a territory in 1110 changes nothing in 1100
 ```
 
 > **Deriving a year is copying the folder** — registry, territory and borders together
@@ -42,7 +42,7 @@ Scenario: the registry is copied with everything else
 > to assert a registry shared by every year, which was **my** factoring rather than the dev's decision. H-11
 > applies without exception — _"une année c'est une année"_.
 >
-> **What it costs, stated**: renaming a polity across twenty-one centuries is one edit per century. What it
+> **What it costs, stated**: renaming a territory across twenty-one centuries is one edit per century. What it
 > buys is that no file depends on another, and that a name is simply the name that year — no dated-name
 > machinery, no dated relations, no cross-century identity to reconcile. The `build-registry` spike
 > measured the alternative: grouping OHM by Wikidata id split the Kingdom of France into four.
@@ -81,7 +81,7 @@ Scenario: a border that moved between the two dates
 ```
 
 ```gherkin
-Scenario: a polity ceases to exist
+Scenario: a territory ceases to exist
   Given the Kingdom of Dublin is in 1110 and ended in 1104
   When I select it and press [Remove from this year]
   Then it leaves 1110's territory
@@ -90,7 +90,7 @@ Scenario: a polity ceases to exist
 ```
 
 ```gherkin
-Scenario: hand a vanished polity's ground to its successor
+Scenario: hand a vanished territory's ground to its successor
   Given I am removing the Kingdom of Dublin from 1110
   When I choose [Reassign its territory to…] and pick "Kingdom of Leinster"
   Then every ring it held passes to Leinster
@@ -103,22 +103,22 @@ Scenario: the registry warns before I do
   And its entry says it ended in 1104
   When I open 1110
   Then it is flagged "did not exist in 1110 — ended 1104"
-  And any polity whose "exists from" is after 1110 is flagged the same way
+  And any territory whose "exists from" is after 1110 is flagged the same way
   And nothing is deleted for me
 ```
 
 > **`existsFrom` / `existsTo` are kept on every entry**, and the dev's point, 2026-09-27, is why: keeping two
-> dates is not the same as sharing a file. They are **facts about the polity**, sitting in that year's own
+> dates is not the same as sharing a file. They are **facts about the territory**, sitting in that year's own
 > registry, compared against that same file's `year`. No lookup, no interval arithmetic, no reference to
-> another folder — and it catches the commonest authoring slip, a polity carried into a year it did not live
+> another folder — and it catches the commonest authoring slip, a territory carried into a year it did not live
 > in. Deriving a year copies them along with everything else, so the flag appears the moment 1110 opens.
 >
-> **It warns and never deletes**: a polity outliving its recorded end date is often the record being wrong,
+> **It warns and never deletes**: a territory outliving its recorded end date is often the record being wrong,
 > not the map. OHM supplies both dates — the `build-registry` spike measured **zero** relations without a
 > start date.
 
 ```gherkin
-Scenario: a polity appears
+Scenario: a territory appears
   Given the County of Portugal becomes a kingdom in 1139
   When I press [+ New territory] in year 1140
   Then it exists in that file, and in no other
@@ -128,7 +128,7 @@ Scenario: a polity appears
 
 > _"Je vais ouvrir l'année 1100 et faire enregistrer sous… puis je supprime des États car j'obtiens des
 > warnings… puis je m'occupe des pays qui viennent juste de commencer à exister… puis j'ajuste les traits…
-> je peux appliquer des couleurs ou pas… je peux aussi créer certaines polities qui ne sont pas présentes
+> je peux appliquer des couleurs ou pas… je peux aussi créer certaines territoires qui ne sont pas présentes
 > dans le registre."_
 >
 > What follows is that pass, in order, with one thing settled first because the rest depends on it.
@@ -140,7 +140,7 @@ Scenario: a year derived from one that exists
   Given "1100" is open
   When I press [Save as…] and type 1110
   Then 1110's registry is a COPY of 1100's — nothing is generated
-  And every polity arrives with its name, rank, suzerain, colour and dates
+  And every territory arrives with its name, rank, suzerain, colour and dates
   And no identity was invented, so nothing has to be checked
 ```
 
@@ -153,19 +153,19 @@ Scenario: a year with nothing to copy from
 ```
 
 > **Nothing is ever generated silently**, and that is the decision: filling a new year with fifty-two
-> polities nobody asked for would be an import disguised as an opening, and the author would then have to
+> territories nobody asked for would be an import disguised as an opening, and the author would then have to
 > audit a list they did not write. Copying is safe because the author already validated the source year;
 > importing is a gesture.
 
 ### The catalogue — what "not in the registry" means
 
-**The dev's step 9 needs a second object, and this names it.** With one registry per year, a polity you
+**The dev's step 9 needs a second object, and this names it.** With one registry per year, a territory you
 create is in that year's registry by definition — there is nothing for it to be absent from. So what step 9
-is talking about is a **catalogue**: the pool of polities the project knows about, which exists to *fill in
+is talking about is a **catalogue**: the pool of territories the project knows about, which exists to *fill in
 forms*.
 
 ```
-catalogue.json        every polity ever named in this project, plus what OHM supplied
+catalogue.json        every territory ever named in this project, plus what OHM supplied
                       ↓ prefills a form. Never read to draw anything.
 years/1110/registry.json   who exists in 1110 — the only thing the map reads
 ```
@@ -186,9 +186,9 @@ years/1110/registry.json   who exists in 1110 — the only thing the map reads
 ### The list is a synthesis — pre-existing, began, ended
 
 ```gherkin
-Scenario: what {Polities} shows the moment 1110 opens
+Scenario: what {Territories} shows the moment 1110 opens
   Given 1110 was derived from 1100 and its year is 1110
-  Then every polity is listed in one list, each carrying one of three marks:
+  Then every territory is listed in one list, each carrying one of three marks:
     "carried over"  — its dates span 1110, nothing to do
     "ended 1104"    — its "exists to" is before 1110
     "begins 1115"   — its "exists from" is after 1110
@@ -197,7 +197,7 @@ Scenario: what {Polities} shows the moment 1110 opens
 ```
 
 ```gherkin
-Scenario: where the polities that BEGAN between the two years come from
+Scenario: where the territories that BEGAN between the two years come from
   Given the County of Portugal begins in 1109 and is in no year I have authored
   Then it is NOT in the list, because nothing in 1100's folder could know about it
   When I press [Find territories beginning by 1110…]
@@ -210,15 +210,15 @@ Scenario: where the polities that BEGAN between the two years come from
 > is not** — a year derived from 1100 cannot know what appeared after 1100. That column is the one reason
 > the catalogue has to exist, and it is why the dev's step 6 needs a source rather than a filter.
 
-### Ended polities are visible but not drawn
+### Ended territories are visible but not drawn
 
 ```gherkin
-Scenario: an ended polity holds ground until I decide
+Scenario: an ended territory holds ground until I decide
   Given the Kingdom of Dublin is marked "ended 1104"
   Then its fill is NOT painted and its borders are NOT drawn
   And its outline is shown as a thin dashed ghost, in the editor only
   And its ground reads as unclaimed underneath
-  And its row in {Polities} is dimmed
+  And its row in {Territories} is dimmed
 ```
 
 > **Shown, and not rendered** — the dev's own rule, and the reason it must be *shown* anyway: deleting
@@ -227,7 +227,7 @@ Scenario: an ended polity holds ground until I decide
 ### Deleting them — and the one dangerous step in the whole pass
 
 ```gherkin
-Scenario: remove an ended polity
+Scenario: remove an ended territory
   Given the Kingdom of Dublin is marked "ended 1104" and holds 3 rings
   When I press [Remove from this year]
   Then its claim is deleted — the rings, which are lists of indices
@@ -239,14 +239,14 @@ Scenario: remove an ended polity
 
 ```gherkin
 Scenario: remove several at once
-  Given 2 polities are marked "ended"
+  Given 2 territories are marked "ended"
   When I select both and press [Remove from this year]
   Then I am told what it touches before it runs
   And it is ONE undo step
 ```
 
 > **This is where the pass can silently break the map, and it is worth stating hard.** Dublin's coastline
-> anchors are shared with whoever is next to it. Deleting *the polity's points* would move a neighbour's
+> anchors are shared with whoever is next to it. Deleting *the territory's points* would move a neighbour's
 > border without the neighbour being touched — the sliver, arriving from the one gesture nobody would suspect.
 > **What is deleted is the claim; anchors go only when their reference count reaches zero** ([H-06](s99-holes.md),
 > [s03](s03-edit-existing-border.md)). The count already exists for the delete confirmation, so this costs
@@ -255,7 +255,7 @@ Scenario: remove several at once
 ### Then the rest of the pass, in the dev's order
 
 ```gherkin
-Scenario: the polities that have just begun
+Scenario: the territories that have just begun
   Given I accepted the County of Portugal from the catalogue
   Then it is in the registry with no territory
   When I press [Draw territory]
@@ -272,13 +272,13 @@ Scenario: adjust the lines
 ```gherkin
 Scenario: colours are optional
   Given I have changed nothing about colour
-  Then every polity keeps the colour copied from 1100
+  Then every territory keeps the colour copied from 1100
   When I pin a new one on any of them
   Then only 1110 changes
 ```
 
 ```gherkin
-Scenario: create a polity the catalogue has never heard of
+Scenario: create a territory the catalogue has never heard of
   Given no catalogue entry matches "Lordship of the Isles"
   When I create it by hand and validate the form
   Then it is in 1110's registry
@@ -290,16 +290,16 @@ Scenario: create a polity the catalogue has never heard of
 
 ```gherkin
 Scenario: save writes the whole year
-  Given I have removed 2 polities, added 1, moved 40 anchors and pinned a colour
+  Given I have removed 2 territories, added 1, moved 40 anchors and pinned a colour
   When I press [Save]
-  Then registry.json, polities.json and borders.json are ALL written
+  Then registry.json, territories.json and borders.json are ALL written
   And they are written together, or none of them is
   And the catalogue is written too, if it learnt anything
 ```
 
 > **There is no "save just the registry", and refusing it is the point.** The dev's step 11 offers it as an
-> optimisation — save the registry only if a new polity was created. It buys nothing measurable and it can
-> leave a folder where `polities.json` names an id `registry.json` does not have, which is precisely the
+> optimisation — save the registry only if a new territory was created. It buys nothing measurable and it can
+> leave a folder where `territories.json` names an id `registry.json` does not have, which is precisely the
 > consistency failure `format.md` lists as needing a declared severity. Three small files written together
 > cost a millisecond; a year that half-saved costs an evening.
 
@@ -309,11 +309,11 @@ Scenario: save writes the whole year
 
 | # | what breaks | severity | the way out |
 | --- | --- | --- | --- |
-| **1** | **Deleting an ended polity deletes anchors its neighbours share**, moving a border nobody touched. The sliver, from the least suspicious gesture in the pass | **blocking** — it corrupts the map and looks fine on screen | delete the *claim*, never the points; drop an anchor only when its reference count hits zero. Test it by breaking it on purpose |
+| **1** | **Deleting an ended territory deletes anchors its neighbours share**, moving a border nobody touched. The sliver, from the least suspicious gesture in the pass | **blocking** — it corrupts the map and looks fine on screen | delete the *claim*, never the points; drop an anchor only when its reference count hits zero. Test it by breaking it on purpose |
 | **2** | **"The registry" means two different things** — the year's file and the project's pool. Left ambiguous, both get built and they disagree | **blocking, and cheap now** | name them apart, as above: **catalogue** (input aid, never rendered) vs **registry** (the year, the truth). Decided in this file |
-| **3** | **A partial save** leaves `polities.json` naming an id `registry.json` lacks | worth knowing | one [Save] writes all three, atomically. No per-file save |
+| **3** | **A partial save** leaves `territories.json` naming an id `registry.json` lacks | worth knowing | one [Save] writes all three, atomically. No per-file save |
 | **4** | **"Began by 1110" has no source** in a derived year — nothing in 1100's folder knows what appeared after 1100 | worth knowing; it silently truncates the pass | the catalogue and the OHM cache, searched on an explicit gesture |
-| **5** | **Ended polities not drawn are also not findable** — you delete what you cannot see | worth knowing | the dashed ghost above, editor-only |
+| **5** | **Ended territories not drawn are also not findable** — you delete what you cannot see | worth knowing | the dashed ghost above, editor-only |
 | **6** | **The warnings are computed against the year inside the file.** If [Save as] takes a wrong year, every warning is wrong and plausible | worth knowing | already covered: [Save as] **asks** for the year and writes it inside the file ([s04](s04-save-and-reopen.md)) |
 | **7** | **The undo history is emptied by [Save as]**, so the deletions in this pass cannot be undone past the save | cosmetic, and deliberate | the backup-on-replace above; the history belongs to the file that was closed |
 
@@ -324,7 +324,7 @@ Scenario: what changed
   Given "1110" and "1100" are both on disk
   When I press [Compare with…] and pick 1100
   Then ground that changed hands is hatched in the new owner's colour
-  And polities added are outlined in green, removed in red
+  And territories added are outlined in green, removed in red
   And a list reads: "gained 2 · lost 1 · area changed 11 400 km²"
   And the pairs whose limit moved are named: "France–Empire · Empire–Bohemia"
 ```
@@ -410,7 +410,7 @@ Scenario: replacing keeps the old one anyway
 > **Why the warning has to be specific.** Since H-11 every year is independent, so a replaced year is
 > unrecoverable — nothing is shared with any other file, and the undo history was just emptied by this very
 > save ([s04](s04-save-and-reopen.md)). "A file exists, overwrite?" is not enough to decide with; the
-> polity count, the anchor count and the date are.
+> territory count, the anchor count and the date are.
 >
 > **Why the backup rather than a stronger dialogue.** A confirmation only reduces how often the mistake
 > happens; renaming the old file removes the consequence. It costs one line and turns an irreversible

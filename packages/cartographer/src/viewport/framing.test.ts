@@ -112,7 +112,7 @@ describe('framing', () => {
       )
     })
 
-    it('fits a one-pixel box, which is the smallest thing a polity can be', () => {
+    it('fits a one-pixel box, which is the smallest thing a territory can be', () => {
       const view = fitBox(WIDE_CANVAS, { x: 639, y: 581, width: 1, height: 1 }, 0)
 
       expect(view.scale).toBeCloseTo(900, 12)

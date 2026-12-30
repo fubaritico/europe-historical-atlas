@@ -126,7 +126,7 @@ function territoryOf(register: ChainRegister, territory: number, where: string):
 
 /**
  * The holder of a city whose sheet names the territory it is under the authority of: that territory — what a map's
- * polity is compared by.
+ * territory is compared by.
  * @param register - the territories
  * @param territory - the sheet's « Sous l'autorité de », bare or resolved
  * @param where - which sheet, for the error

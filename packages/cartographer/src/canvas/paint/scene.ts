@@ -2,8 +2,12 @@ import { handFor } from '@europe-historical-atlas/core/data/borderHands'
 import { isRingOpen } from '@europe-historical-atlas/core/data/outlines'
 import { isHatched, stripeInks } from '@europe-historical-atlas/core/data/overlapHatches'
 import { paintRanks } from '@europe-historical-atlas/core/data/paintOrder'
-import { uncolouredIds } from '@europe-historical-atlas/core/data/polityColours'
-import { isIdentified, sameTerritory } from '@europe-historical-atlas/core/data/territoryMatch'
+import { uncolouredIds } from '@europe-historical-atlas/core/data/territoryColours'
+import {
+  idsOnMap,
+  isIdentified,
+  sameTerritory,
+} from '@europe-historical-atlas/core/data/territoryMatch'
 import {
   asSeenAcrossTribes,
   isTribeEdge,
@@ -22,7 +26,7 @@ import type { CityAlert } from './cityPainter'
 import type { ImageOnScreen } from './imagePainter'
 import type { ScreenMesh } from './meshTriangles'
 import type { BorderKind, CanvasScene } from './painter'
-import type { PolityRings } from '../../geometry/fillHit'
+import type { TerritoryRings } from '../../geometry/fillHit'
 import type { Rect } from '../../geometry/marquee'
 import type { VectorLayers } from '../../loaders/vectorLayers'
 import type { LayerSettings } from '../../state/layersSlice'
@@ -71,13 +75,13 @@ export interface SceneInputs {
   handles: readonly number[]
   /** Which anchors get a snap dot, by index — see {@link CanvasScene.snapAnchors}. */
   snapAnchors: readonly number[]
-  /** The aimed polity's extent outline, as runs of anchor indices — see {@link CanvasScene.extentOutline}. */
+  /** The aimed territory's extent outline, as runs of anchor indices — see {@link CanvasScene.extentOutline}. */
   extentOutline: readonly (readonly number[])[]
   /** The document's borders, derived from its shared anchors (`core/editor/derivedBorders`). */
   borders: readonly DerivedBorder[]
   /** What `{Layers}` shows, and how opaque. */
   layers: LayerSettings
-  /** Each polity's colour, by id — see `core/editor/polityColours`. */
+  /** Each territory's colour, by id — see `core/editor/territoryColours`. */
   colours: ReadonlyMap<string, string>
   /**
    * Each tribe's fading colour as an image over its box **in backdrop pixels**, back to front — made once per
@@ -111,33 +115,33 @@ export interface SceneInputs {
   vectorLayers: VectorLayers | null
   /**
    * The cities `{Cities}` shows (CARTO-193), with their positions in longitude and latitude and the Wikidata id of the
-   * polity holding each by the sources, or `null` when none is entered.
+   * territory holding each by the sources, or `null` when none is entered.
    */
   cities: readonly {
     readonly name: string
     readonly lonLat: Point
-    /** The registry id of the polity whose colour fills its point, or `null` for a hollow one. */
+    /** The registry id of the territory whose colour fills its point, or `null` for a hollow one. */
     readonly holder: string | null
     /** What its point says: a holder to enter, the map to correct, or `null` when all is well (CARTO-389). */
     readonly alert: CityAlert | null
-    /** In a disputed zone, the registry id of the polity it shares the ground with; `null` otherwise (CARTO-511). */
+    /** In a disputed zone, the registry id of the territory it shares the ground with; `null` otherwise (CARTO-511). */
     readonly sharedWith: string | null
   }[]
   /** Whether the cities are drawn as points in their holder's colour, rather than as a dot and its name. */
   citiesAsPoints: boolean
   /**
-   * Where the polities' outlines overlap (CARTO-364), each piece **in backdrop pixels** with the polities covering it —
+   * Where the territories' outlines overlap (CARTO-364), each piece **in backdrop pixels** with the territories covering it —
    * computed once per version by the caller (`canvas/overlapCache`), remapped through the view here.
    */
   overlaps: readonly OverlapPiece[]
 }
 
 /**
- * The colour of the polity holding a city — the one `cityVerdict.paintedHolder` names, by Wikidata id or CMS territory
+ * The colour of the territory holding a city — the one `cityVerdict.paintedHolder` names, by Wikidata id or CMS territory
  * number (CARTO-450) — painted on the city's point, so a point of one colour on another's ground shows at once (the
  * dev, 2026-11-05).
- * @param colours - each polity's colour, by id
- * @param holder - the registry id of the polity to paint, or `null` when the map has none
+ * @param colours - each territory's colour, by id
+ * @param holder - the registry id of the territory to paint, or `null` when the map has none
  * @returns the colour, or `null` when none is to paint
  */
 export function holderColour(
@@ -148,18 +152,20 @@ export function holderColour(
 }
 
 /**
- * The polity of the map that is a holder's territory — by the rule of the verdict (`core/data/territoryMatch`):
+ * The territory of the map that is a holder's territory — by the rule of the verdict (`core/data/territoryMatch`):
  * Wikidata when both carry an id, the CMS territory's number otherwise (CARTO-591) — for its dot and bubble in
  * `{Cities}` (CARTO-367).
  * @param document - the map
  * @param holder - the holder's ids by the sources, at least one of them set
- * @returns the first polity that is it, or `undefined` when none of the map is
+ * @returns the first territory that is it, or `undefined` when none of the map is
  */
-export function polityCarrying(
+export function territoryCarrying(
   document: YearDocument,
   holder: TerritoryIds
-): YearDocument['polities'][number] | undefined {
-  return document.polities.find((each) => isIdentified(each) && sameTerritory(each, holder))
+): YearDocument['territories'][number] | undefined {
+  return document.territories.find(
+    (each) => isIdentified(idsOnMap(each)) && sameTerritory(idsOnMap(each), holder)
+  )
 }
 
 /**
@@ -182,7 +188,7 @@ export function backdropRect(frame: BackdropFrame, inputs: SceneInputs): Rect {
  * The outlines of everything the document claims, as runs of screen positions.
  *
  * Every ring of every claim, flattened: the painter strokes outlines and has no interest in who holds
- * them. Who holds what is `{Polities}`'s question, and it reads the document directly.
+ * them. Who holds what is `{Territories}`'s question, and it reads the document directly.
  * @param document - the document to read
  * @param anchors - the projected anchor table, parallel to `document.anchors`
  * @param which - every outline, the closed ones only, or the open ones only (`open-outlines.md`)
@@ -201,7 +207,7 @@ export function projectedRings(
       const run: Point[] = []
       for (const index of ring) {
         const point = anchors[index]
-        // An index with no anchor cannot be produced by any operation — `removePolity` drops a claim,
+        // An index with no anchor cannot be produced by any operation — `removeTerritory` drops a claim,
         // never a point — so dropping it here is not a fallback for a case that happens. It keeps a
         // corrupt file from throwing inside a paint, where there is nothing useful to say about it.
         if (point !== undefined) run.push(point)
@@ -213,33 +219,33 @@ export function projectedRings(
 }
 
 /**
- * The claims back to front — the polities' `paintOrder`, the same function the atlas paints by
- * (`s16`), so the Cartographer and the atlas show one map. A claim naming a polity the registry lacks is
+ * The claims back to front — the territories' `paintOrder`, the same function the atlas paints by
+ * (`s16`), so the Cartographer and the atlas show one map. A claim naming a territory the registry lacks is
  * left out: it is not painted, and `documentFaults` reports it once per version.
  * @param document - the document to read
  * @returns the claims, back to front
  */
 export function claimsInPaintOrder(document: YearDocument): YearDocument['claims'] {
-  const rank = paintRanks(document.polities)
+  const rank = paintRanks(document.territories)
   return (
     document.claims
-      .filter((claim) => rank.has(claim.polity))
+      .filter((claim) => rank.has(claim.territory))
       // Every claim left has a rank (the filter above); `?? 0` only satisfies the indexed lookup.
-      .sort((a, b) => (rank.get(a.polity) ?? 0) - (rank.get(b.polity) ?? 0))
+      .sort((a, b) => (rank.get(a.territory) ?? 0) - (rank.get(b.territory) ?? 0))
   )
 }
 
 /**
- * Each claim's rings in its polity's colour, in painting order — the claims of one kind only: the
- * polities that are filled, or the tribes, which are not (`core/editor/tribes`).
+ * Each claim's rings in its territory's colour, in painting order — the claims of one kind only: the
+ * territories that are filled, or the tribes, which are not (`core/editor/tribes`).
  *
- * A claim whose polity has no colour in the map is skipped: `polityColours` gives one to every polity of
+ * A claim whose territory has no colour in the map is skipped: `territoryColours` gives one to every territory of
  * the registry but an uncoloured one (CARTO-445), which is meant to show bare; any other miss is a claim naming a
- * polity the registry lacks — which the file could not have been opened with, and which painting in an invented
+ * territory the registry lacks — which the file could not have been opened with, and which painting in an invented
  * colour would hide.
  * @param document - the document to read
  * @param anchors - the projected anchor table, parallel to `document.anchors`
- * @param colours - each polity's colour, by id
+ * @param colours - each territory's colour, by id
  * @param tribal - the ids of the year's tribes
  * @param tribes - `true` for the tribes' claims, `false` for everyone else's
  * @returns one entry per claim of that kind
@@ -253,8 +259,8 @@ function colouredClaims(
 ): { claim: YearDocument['claims'][number]; rings: Point[][]; colour: string }[] {
   const out: { claim: YearDocument['claims'][number]; rings: Point[][]; colour: string }[] = []
   for (const claim of claimsInPaintOrder(document)) {
-    const colour = colours.get(claim.polity)
-    if (colour === undefined || tribal.has(claim.polity) !== tribes) continue
+    const colour = colours.get(claim.territory)
+    if (colour === undefined || tribal.has(claim.territory) !== tribes) continue
     out.push({ claim, rings: projectedRings({ ...document, claims: [claim] }, anchors), colour })
   }
   return out
@@ -273,17 +279,17 @@ function boxOnScreen(box: Rect, viewport: Viewport): Rect {
 }
 
 /**
- * Each claim's rings as one fill in its polity's colour — **a tribe's excepted**: a tribe is not yet
+ * Each claim's rings as one fill in its territory's colour — **a tribe's excepted**: a tribe is not yet
  * sovereign, and a fill is the mark of sovereignty (the dev, 2026-10-15); nor a distant country's (CARTO-447).
  * @param document - the document to read
  * @param anchors - the projected anchor table, parallel to `document.anchors`
- * @param colours - each polity's colour, by id
- * @param unfilled - the ids of the polities drawn with no fill — the peoples and the distant countries (`unfilledIds`),
+ * @param colours - each territory's colour, by id
+ * @param unfilled - the ids of the territories drawn with no fill — the peoples and the distant countries (`unfilledIds`),
  *   built once per scene; never `tribeIds`, which leaves the distant countries out
  * @param bands - each vassal claim's band (ATLAS-398) and the view it is laid through
  * @param bands.images - each band, in backdrop pixels, by the claim it fills; a claim with none is filled whole
  * @param bands.viewport - the current view, for the bands' boxes
- * @returns one fill per claim of a polity that is filled, a vassal's with its band
+ * @returns one fill per claim of a territory that is filled, a vassal's with its band
  */
 export function projectedFills(
   document: YearDocument,
@@ -321,7 +327,7 @@ export function projectedTribeFeathers(
 }
 
 /**
- * Each claim's rings with the polity that holds them, in painting order — what the white arrow's click
+ * Each claim's rings with the territory that holds them, in painting order — what the white arrow's click
  * in a fill is tested against (`geometry/fillHit`).
  * @param document - the document to read
  * @param anchors - the projected anchor table, parallel to `document.anchors`
@@ -330,13 +336,13 @@ export function projectedTribeFeathers(
 export function projectedTerritories(
   document: YearDocument,
   anchors: readonly Point[]
-): PolityRings[] {
-  // A claim naming a polity the registry lacks is not painted (`projectedFills`), so it is not
+): TerritoryRings[] {
+  // A claim naming a territory the registry lacks is not painted (`projectedFills`), so it is not
   // selectable either (QUAL-002); and the order is the paint order, so a click lands on the fill seen.
   // A tribe is listed too, though it has no fill: a click inside its outline selects it, which is the only
   // way to select one with the white arrow (review QUAL-004, 2026-10-16).
   return claimsInPaintOrder(document).map((claim) => ({
-    polity: claim.polity,
+    territory: claim.territory,
     rings: projectedRings({ ...document, claims: [claim] }, anchors),
   }))
 }
@@ -383,14 +389,14 @@ export function projectedBorders(
 }
 
 /**
- * Each overlap on screen, in the colours of the polities covering it, in turn (CARTO-364). **A polity drawn with no
+ * Each overlap on screen, in the colours of the territories covering it, in turn (CARTO-364). **A territory drawn with no
  * fill lays an empty stripe** (CORE-486, the dev, 2026-11-19: the Karelians half Novgorod's, half no one's): the bare
- * relief between the others' stripes, as the atlas does (`core/data/overlapHatches`). A polity with no colour that is
+ * relief between the others' stripes, as the atlas does (`core/data/overlapHatches`). A territory with no colour that is
  * not one of those is one the registry lacks — not painted (`projectedFills`), so it lays no stripe at all. A piece
  * left with fewer than two stripes, or with no colour, is no longer an overlap on screen.
  * @param overlaps - the overlaps, in backdrop pixels
- * @param colours - each polity's colour, by id
- * @param uncoloured - the polities drawn with no fill (`uncolouredIds`)
+ * @param colours - each territory's colour, by id
+ * @param uncoloured - the territories drawn with no fill (`uncolouredIds`)
  * @param viewport - the current view
  * @returns the pieces to hatch
  */
@@ -400,9 +406,9 @@ export function projectedHatches(
   uncoloured: ReadonlySet<string>,
   viewport: Viewport
 ): CanvasScene['hatches'] {
-  return overlaps.flatMap(({ polities, rings }) => {
-    // The polities the registry lacks lay no stripe at all, as before CORE-486.
-    const { inks } = stripeInks(polities, { colours, uncoloured })
+  return overlaps.flatMap(({ territories, rings }) => {
+    // The territories the registry lacks lay no stripe at all, as before CORE-486.
+    const { inks } = stripeInks(territories, { colours, uncoloured })
     if (!isHatched(inks)) return []
     return [
       {
@@ -414,8 +420,8 @@ export function projectedHatches(
 }
 
 /**
- * The scene's hatches: the overlaps through the view, a polity drawn with no fill laying an empty stripe.
- * @param document - the document, whose polities say which have no fill
+ * The scene's hatches: the overlaps through the view, a territory drawn with no fill laying an empty stripe.
+ * @param document - the document, whose territories say which have no fill
  * @param inputs - the overlaps, the colours and the view
  * @returns the pieces to hatch
  */
@@ -423,7 +429,7 @@ function sceneHatches(document: YearDocument, inputs: SceneInputs): CanvasScene[
   return projectedHatches(
     inputs.overlaps,
     inputs.colours,
-    uncolouredIds(document.polities),
+    uncolouredIds(document.territories),
     inputs.viewport
   )
 }
@@ -542,8 +548,8 @@ export function buildScene(document: YearDocument, inputs: SceneInputs): CanvasS
   const anchors = remapToScreen(inputs.anchorsInBackdrop, inputs.viewport)
   // Two sets (CARTO-447): what is not filled — the peoples and the distant countries — and the peoples alone, whose
   // borders between them are not drawn; a distant country keeps its borders.
-  const unfilled = unfilledIds(document.polities)
-  const tribes = tribeIds(document.polities)
+  const unfilled = unfilledIds(document.territories)
+  const tribes = tribeIds(document.territories)
   return {
     backdrop: backdropOnScreen(inputs),
     imageMode: inputs.imageMode,

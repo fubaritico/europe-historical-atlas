@@ -115,7 +115,7 @@ completion. Commits per step; **no push** (he pushes).
 | 1 | the package, JS + JSDoc checked by `tsc` | `bd0fd45` |
 | — | **found on the way**: Turbo replayed a green lint after a rule or a root config changed. `globalDependencies` + `lint` → `^lint` | `c8eaa25` |
 | 2 | `eha/component-body-order`: groups, separators (fixable), props in the signature, store values before actions by type | `fa6b2cf` |
-| 3 | wired in the Cartographer at `error`: 91 separators by `--fix`, 13 moves by hand, `openingOf` in `PolityDialog` | `47e0394` |
+| 3 | wired in the Cartographer at `error`: 91 separators by `--fix`, 13 moves by hand, `openingOf` in `TerritoryDialog` | `47e0394` |
 | 4 | `eha/hoist-independent-function`, every package: 38 functions moved by its fix (1 in source, 37 in tests) | this step |
 | 5 | **dropped** — `injected-deps-first` | — |
 | 6 | **dropped** — `factory-body-order` | — |
@@ -142,6 +142,6 @@ above the module); an arrow reading `super` or `new.target` stays.
 including one reading a `.map` row — a move JavaScript cannot make. Here that case gets its own message:
 give the row a component of its own (Fluid's README already said so). Measured: none in the Cartographer
 today. JSX that no component renders — a test's `it` callback — is outside the rule by definition, not by
-a file glob. `PolityArrangeMenu` was split the same way: its handlers read a polity resolved after an early
-return, so the menu of a polity known to exist became `KnownPolityMenu`, rather than a silent guard or a
+a file glob. `TerritoryArrangeMenu` was split the same way: its handlers read a territory resolved after an early
+return, so the menu of a territory known to exist became `KnownTerritoryMenu`, rather than a silent guard or a
 `?? ''` in each handler (`rules/error-handling.md`).

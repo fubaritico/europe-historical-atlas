@@ -3,7 +3,7 @@
  * exercisable with literals.
  *
  * Every one of them respects the document's invariant: **the anchor table only grows.** Moving a point
- * writes into it, deleting a ring or a polity writes only to the lists of indices, and the renumbering
+ * writes into it, deleting a ring or a territory writes only to the lists of indices, and the renumbering
  * happens once at save.
  */
 
@@ -13,11 +13,11 @@ import { MIN_RING_ANCHORS, referencedAnchors } from '../data/yearDocument'
 
 import type { Provenance } from '../data/provenance'
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
-/** What removing a polity touched, in the terms the status bar reports. */
+/** What removing a territory touched, in the terms the status bar reports. */
 export interface RemovalReport {
-  /** How many rings the polity held. */
+  /** How many rings the territory held. */
   rings: number
   /** Anchors still held by someone else — untouched, and the reason nothing moved. */
   anchorsKept: number
@@ -99,113 +99,113 @@ export function pathsHolding(doc: YearDocument, index: number): number {
 }
 
 /**
- * Add a polity to the year's registry, with no territory.
+ * Add a territory to the year's registry, with no territory.
  *
  * Territory-less is the normal starting state, not a transient one: at 1100 OHM gives the Kingdom of France
  * its identity and no geometry at all.
  *
- * **Where it lands in the stacking order** (CARTO-242, the dev's call of 2026-10-17): the polities list is the
- * order, back to front, **read by sibling groups** — polities owing the same suzerain (`stacking.ts`). By
- * default the new polity goes to the end of the list: the front of its group, the top of it in `{Polities}`.
- * Given `inFrontOf` **and the two are siblings**, it goes right after that polity in the list: just in front of
+ * **Where it lands in the stacking order** (CARTO-242, the dev's call of 2026-10-17): the territories list is the
+ * order, back to front, **read by sibling groups** — territories owing the same suzerain (`stacking.ts`). By
+ * default the new territory goes to the end of the list: the front of its group, the top of it in `{Territories}`.
+ * Given `inFrontOf` **and the two are siblings**, it goes right after that territory in the list: just in front of
  * it, so a group of neighbours drawn one after another stays together without being moved by hand. Not
- * siblings — the new polity owes another suzerain — the list position near the target would say nothing about
- * its rank in its own group, so it takes the default. An `inFrontOf` naming no polity of the year is the same
- * as none: the target is an id that may cease to resolve (a polity deleted, an undo), a legitimate state.
+ * siblings — the new territory owes another suzerain — the list position near the target would say nothing about
+ * its rank in its own group, so it takes the default. An `inFrontOf` naming no territory of the year is the same
+ * as none: the target is an id that may cease to resolve (a territory deleted, an undo), a legitimate state.
  *
- * **A suzerain that would seat the polity deeper than `MAX_HOMAGE_DEPTH` is refused** — as in
- * {@link updatePolity}: the document is the authority, and the reader would refuse the year once saved.
- * **So is a suzerain that would close a loop of homage** — itself, or a polity that already owes it.
+ * **A suzerain that would seat the territory deeper than `MAX_HOMAGE_DEPTH` is refused** — as in
+ * {@link updateTerritory}: the document is the authority, and the reader would refuse the year once saved.
+ * **So is a suzerain that would close a loop of homage** — itself, or a territory that already owes it.
  * @param doc - the document to edit
- * @param polity - the identity to add
- * @param inFrontOf - the polity to place it just in front of when they are siblings, or `null`
+ * @param territory - the identity to add
+ * @param inFrontOf - the territory to place it just in front of when they are siblings, or `null`
  * @returns `false` when the id is already taken, which is refused rather than merged, or the suzerain would
  *   exceed the depth of homage or close a loop — and nothing changed
  */
-export function addPolity(
+export function addTerritory(
   doc: YearDocument,
-  polity: YearPolity,
+  territory: YearTerritory,
   inFrontOf: string | null = null
 ): boolean {
-  if (doc.polities.some((existing) => existing.id === polity.id)) return false
-  if (wouldLoopHomage(doc, polity.id, polity.suzerain)) return false
-  if (wouldExceedHomageDepth(doc.polities, polity.id, polity.suzerain)) return false
-  doc.polities.push({ ...polity })
+  if (doc.territories.some((existing) => existing.id === territory.id)) return false
+  if (wouldLoopHomage(doc, territory.id, territory.suzerain)) return false
+  if (wouldExceedHomageDepth(doc.territories, territory.id, territory.suzerain)) return false
+  doc.territories.push({ ...territory })
   if (inFrontOf === null) return true
-  const anchor = doc.polities.findIndex((existing) => existing.id === inFrontOf)
-  const suzerains = effectiveSuzerains(doc.polities)
-  if (anchor === -1 || suzerains.get(inFrontOf) !== suzerains.get(polity.id)) return true
-  const added = doc.polities.pop()
-  if (added !== undefined) doc.polities.splice(anchor + 1, 0, added)
+  const anchor = doc.territories.findIndex((existing) => existing.id === inFrontOf)
+  const suzerains = effectiveSuzerains(doc.territories)
+  if (anchor === -1 || suzerains.get(inFrontOf) !== suzerains.get(territory.id)) return true
+  const added = doc.territories.pop()
+  if (added !== undefined) doc.territories.splice(anchor + 1, 0, added)
   return true
 }
 
 /**
- * Whether making `suzerain` the lord of `polityId` would close a loop of homage — the polity itself, or
+ * Whether making `suzerain` the lord of `territoryId` would close a loop of homage — the territory itself, or
  * one of its own vassals, at any depth.
  * @param doc - the document
- * @param polityId - the polity whose suzerain changes
+ * @param territoryId - the territory whose suzerain changes
  * @param suzerain - the suzerain proposed, or `null`
- * @returns `true` when `suzerain` is the polity itself or one of its vassals (`vassalsOf`)
+ * @returns `true` when `suzerain` is the territory itself or one of its vassals (`vassalsOf`)
  */
 export function wouldLoopHomage(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   suzerain: string | null
 ): boolean {
   if (suzerain === null) return false
-  return suzerain === polityId || vassalsOf(doc.polities, polityId).has(suzerain)
+  return suzerain === territoryId || vassalsOf(doc.territories, territoryId).has(suzerain)
 }
 
 /**
- * Change a polity's properties — `s07`'s *"reopen a polity's form and change it"*. **Its id stays**:
- * claims, vassals, borders and colours point at it, and `s07` keeps *"the same polity, with the same
- * id"*. The polity keeps its place in the list, so its place in the stack (`s16`).
+ * Change a territory's properties — `s07`'s *"reopen a territory's form and change it"*. **Its id stays**:
+ * claims, vassals, borders and colours point at it, and `s07` keeps *"the same territory, with the same
+ * id"*. The territory keeps its place in the list, so its place in the stack (`s16`).
  *
  * **A loop of homage is refused here**, not only by the form's list: the document is the authority, and
- * a loop would leave `paintOrder` painting the polities last and `documentFaults` saying so forever.
+ * a loop would leave `paintOrder` painting the territories last and `documentFaults` saying so forever.
  *
- * **So is a chain deeper than `MAX_HOMAGE_DEPTH`** — counting the vassals below the polity, which go down
+ * **So is a chain deeper than `MAX_HOMAGE_DEPTH`** — counting the vassals below the territory, which go down
  * with it: the reader refuses such a year, so saving it would lose the author's work at the next load.
  * @param doc - the document to edit
- * @param polity - the new properties, under the id of the polity to change
- * @returns `false` when no polity has that id, or the suzerain would close a loop or exceed the depth of
+ * @param territory - the new properties, under the id of the territory to change
+ * @returns `false` when no territory has that id, or the suzerain would close a loop or exceed the depth of
  *   homage — and nothing changed
  */
-export function updatePolity(doc: YearDocument, polity: YearPolity): boolean {
-  const at = doc.polities.findIndex((existing) => existing.id === polity.id)
-  if (at < 0 || wouldLoopHomage(doc, polity.id, polity.suzerain)) return false
-  if (wouldExceedHomageDepth(doc.polities, polity.id, polity.suzerain)) return false
-  doc.polities[at] = { ...polity }
+export function updateTerritory(doc: YearDocument, territory: YearTerritory): boolean {
+  const at = doc.territories.findIndex((existing) => existing.id === territory.id)
+  if (at < 0 || wouldLoopHomage(doc, territory.id, territory.suzerain)) return false
+  if (wouldExceedHomageDepth(doc.territories, territory.id, territory.suzerain)) return false
+  doc.territories[at] = { ...territory }
   return true
 }
 
 /**
- * Close a ring for a polity, from a list of anchors already placed.
+ * Close a ring for a territory, from a list of anchors already placed.
  * @param doc - the document to edit
- * @param polityId - who is drawing
+ * @param territoryId - who is drawing
  * @param ring - the anchor indices, in order, closure implied
- * @returns `false` when the polity is unknown or the ring cannot enclose an area
+ * @returns `false` when the territory is unknown or the ring cannot enclose an area
  */
-export function closeRing(doc: YearDocument, polityId: string, ring: number[]): boolean {
-  return placeRing(doc, polityId, ring, false)
+export function closeRing(doc: YearDocument, territoryId: string, ring: number[]): boolean {
+  return placeRing(doc, territoryId, ring, false)
 }
 
 /**
- * Give a polity a ring, closed or open (`editor/outlines.ts`).
+ * Give a territory a ring, closed or open (`editor/outlines.ts`).
  * @param doc - the document to edit
- * @param polityId - who is drawing
+ * @param territoryId - who is drawing
  * @param ring - the anchor indices, in order
  * @param open - whether the author left it open — a line of two points stands, a closed ring needs three
- * @returns `false` when the polity is unknown, an index is not an anchor, or the ring is under its floor
+ * @returns `false` when the territory is unknown, an index is not an anchor, or the ring is under its floor
  */
-function placeRing(doc: YearDocument, polityId: string, ring: number[], open: boolean): boolean {
+function placeRing(doc: YearDocument, territoryId: string, ring: number[], open: boolean): boolean {
   if (ring.length < outlineFloor(open)) return false
-  if (!doc.polities.some((polity) => polity.id === polityId)) return false
+  if (!doc.territories.some((territory) => territory.id === territoryId)) return false
   if (ring.some((index) => index < 0 || index >= doc.anchors.length)) return false
-  let claim = doc.claims.find((existing) => existing.polity === polityId)
+  let claim = doc.claims.find((existing) => existing.territory === territoryId)
   if (claim === undefined) {
-    claim = { polity: polityId, rings: [] }
+    claim = { territory: territoryId, rings: [] }
     doc.claims.push(claim)
   }
   pushRing(claim, [...ring], open)
@@ -252,32 +252,32 @@ export interface OutlinePoint {
 }
 
 /**
- * Give a polity a closed outline drawn point by point — what the Pen commits when the ring closes.
+ * Give a territory a closed outline drawn point by point — what the Pen commits when the ring closes.
  *
  * **The whole outline enters at once, and only when it closes** (the dev's call, 2026-10-11): until then
  * it is the session's, not the document's, so ‹escape› has nothing to take back and one `ctrl+z` removes
  * the lot — `H-10`'s *one gesture is one step*, applied to the outline. Refusals are checked **before**
  * anything is written, so a refused outline leaves no anchor and no source behind.
  *
- * **Or an open one** (the dev, 2026-11-05): the Pen commits the outline it holds when the author changes polity,
+ * **Or an open one** (the dev, 2026-11-05): the Pen commits the outline it holds when the author changes territory,
  * closed or not, and a pasted piece with nothing to merge into stays open (`files/plans/cartographer/open-outlines.md`).
  * @param doc - the document to edit
- * @param polityId - who the outline is drawn for
+ * @param territoryId - who the outline is drawn for
  * @param points - each anchor, in order, with its own provenance
  * @param open - whether the outline is left open
- * @returns `false` when the polity is unknown, the points are under the outline's floor, or a point names an
+ * @returns `false` when the territory is unknown, the points are under the outline's floor, or a point names an
  *   anchor the document does not hold — and nothing was written
  */
 export function addOutline(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   points: readonly OutlinePoint[],
   open: boolean
 ): boolean {
   if (points.length < outlineFloor(open)) return false
-  if (!doc.polities.some((polity) => polity.id === polityId)) return false
+  if (!doc.territories.some((territory) => territory.id === territoryId)) return false
   const ring = anchorsFor(doc, points)
-  return ring !== null && placeRing(doc, polityId, ring, open)
+  return ring !== null && placeRing(doc, territoryId, ring, open)
 }
 
 /**
@@ -305,23 +305,23 @@ export function anchorsFor(doc: YearDocument, points: readonly OutlinePoint[]): 
  * its position replaced by the points in hand, open or now closed, in place — the claim's other rings keep theirs.
  * Refusals are checked **before** anything is written, as {@link addOutline}'s.
  * @param doc - the document to edit
- * @param polityId - whose outline
- * @param at - the ring's position in the polity's claim
+ * @param territoryId - whose outline
+ * @param at - the ring's position in the territory's claim
  * @param expected - the anchors the ring held when the Pen took it up — a ring that changed since is not replaced
  * @param points - each anchor, in order, with its own provenance
  * @param open - whether the outline stays open
- * @returns `false` when the polity holds no such ring, it changed since, the points are under the floor, or a point
+ * @returns `false` when the territory holds no such ring, it changed since, the points are under the floor, or a point
  *   names an anchor the document does not hold — and nothing was written
  */
 export function replaceOutline(
   doc: YearDocument,
-  polityId: string,
+  territoryId: string,
   at: number,
   expected: readonly number[],
   points: readonly OutlinePoint[],
   open: boolean
 ): boolean {
-  const claim = doc.claims.find((existing) => existing.polity === polityId)
+  const claim = doc.claims.find((existing) => existing.territory === territoryId)
   const ring = claim?.rings[at]
   if (claim === undefined || ring === undefined) return false
   if (ring.length !== expected.length || ring.some((index, i) => index !== expected[i]))
@@ -335,7 +335,7 @@ export function replaceOutline(
 }
 
 /**
- * Give one polity a path running over another's anchors.
+ * Give one territory a path running over another's anchors.
  *
  * **The list is duplicated, the anchors are not** — the dev's own mechanism, and the condition the whole
  * thing turns on. Reversed, because two owners walk their shared boundary in opposite directions. Copying
@@ -343,14 +343,14 @@ export function replaceOutline(
  * deriving borders from the raster abolished at render time.
  * @param doc - the document to edit
  * @param run - the anchor indices to reuse, in the source's order
- * @param intoPolity - who gains the path
- * @returns `false` when the polity is unknown or the run cannot enclose anything
+ * @param intoTerritory - who gains the path
+ * @returns `false` when the territory is unknown or the run cannot enclose anything
  */
-export function duplicateRun(doc: YearDocument, run: number[], intoPolity: string): boolean {
+export function duplicateRun(doc: YearDocument, run: number[], intoTerritory: string): boolean {
   if (run.length < MIN_RING_ANCHORS) return false
-  if (!doc.polities.some((polity) => polity.id === intoPolity)) return false
+  if (!doc.territories.some((territory) => territory.id === intoTerritory)) return false
   if (run.some((index) => index < 0 || index >= doc.anchors.length)) return false
-  return closeRing(doc, intoPolity, [...run].reverse())
+  return closeRing(doc, intoTerritory, [...run].reverse())
 }
 
 /**
@@ -370,9 +370,9 @@ function accountForAnchors(
 }
 
 /**
- * Remove a polity from the year: its identity, its claim, and the borders that named it.
+ * Remove a territory from the year: its identity, its claim, and the borders that named it.
  *
- * **It never touches the anchor table, and that is the point.** A vanished polity's coastline anchors are
+ * **It never touches the anchor table, and that is the point.** A vanished territory's coastline anchors are
  * its neighbour's too; deleting them would move a border nobody edited, on screen, with no error — the
  * sliver by the back door. What goes is the *claim*: the lists of indices. Anchors nothing holds any more
  * leave at save, through the one renumbering, counted here so the author is told.
@@ -380,25 +380,26 @@ function accountForAnchors(
  * Dressed **runs are left alone**, even when every anchor under them is now orphaned: a hand-set stroke is
  * a decision, and dropping it here would undo it silently. It shows in `{Overrides}` as orphaned.
  *
- * A vassal of the removed polity is left **sovereign rather than dangling**: an id pointing at nothing is a
+ * A vassal of the removed territory is left **sovereign rather than dangling**: an id pointing at nothing is a
  * consistency failure the file could not be reopened with.
  * @param doc - the document to edit
- * @param polityId - who to remove
- * @returns what it touched, or `null` when the polity was not there
+ * @param territoryId - who to remove
+ * @returns what it touched, or `null` when the territory was not there
  */
-export function removePolity(doc: YearDocument, polityId: string): RemovalReport | null {
-  const index = doc.polities.findIndex((polity) => polity.id === polityId)
+export function removeTerritory(doc: YearDocument, territoryId: string): RemovalReport | null {
+  const index = doc.territories.findIndex((territory) => territory.id === territoryId)
   if (index === -1) return null
 
-  const claim = doc.claims.find((existing) => existing.polity === polityId)
+  const claim = doc.claims.find((existing) => existing.territory === territoryId)
   const held = new Set<number>()
   if (claim) for (const ring of claim.rings) for (const i of ring) held.add(i)
 
-  doc.polities.splice(index, 1)
-  doc.claims = doc.claims.filter((existing) => existing.polity !== polityId)
+  doc.territories.splice(index, 1)
+  doc.claims = doc.claims.filter((existing) => existing.territory !== territoryId)
   const before = doc.pairs.length
-  doc.pairs = doc.pairs.filter((pair) => !pair.between.includes(polityId))
-  for (const polity of doc.polities) if (polity.suzerain === polityId) polity.suzerain = null
+  doc.pairs = doc.pairs.filter((pair) => !pair.between.includes(territoryId))
+  for (const territory of doc.territories)
+    if (territory.suzerain === territoryId) territory.suzerain = null
 
   return {
     rings: claim?.rings.length ?? 0,

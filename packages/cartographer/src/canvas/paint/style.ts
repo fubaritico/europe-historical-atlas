@@ -17,7 +17,7 @@ export const CHROME_PAINT_STYLE: PaintStyle = {
   // `.canvas { background: #d9ccad … }` — the vellum the baked terrain will sit on at step 4d-3.
   background: '#d9ccad',
   // The edit stroke: "fin, net, bleu, sans gaine" (2026-09-22). `--accent: #5b93d6` is the selection
-  // blue, RESERVED by the design and never served to a polity — so a trace can never be read as a
+  // blue, RESERVED by the design and never served to a territory — so a trace can never be read as a
   // territory.
   pathStroke: '#5b93d6',
   pathWidth: 1,

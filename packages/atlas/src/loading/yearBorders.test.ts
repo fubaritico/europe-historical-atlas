@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   authoredRegionColours,
-  polityColours,
-} from '@europe-historical-atlas/core/data/polityColours'
+  territoryColours,
+} from '@europe-historical-atlas/core/data/territoryColours'
 import { openYearDocument, saveYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 import { settleAuthoredYear } from '@europe-historical-atlas/core/pipeline/settleYear'
@@ -68,11 +68,11 @@ const PAYLOAD_YEAR: RegionSet = { year: 1500, regions: [] }
  */
 function withTribe(): RegionSet {
   const year = authoredYear()
-  const hre = year.authored?.year.registry.polities.find((polity) => polity.id === 'hre')
+  const hre = year.authored?.year.registry.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = 'tribe'
   year.regions = [
-    { polityId: 'fr-couronne' },
-    { polityId: 'hre', rings: [TRIBE_RING] },
+    { territoryId: 'fr-couronne' },
+    { territoryId: 'hre', rings: [TRIBE_RING] },
   ] as RegionSet['regions']
   return year
 }
@@ -100,9 +100,9 @@ function authoredYear(): RegionSet {
  */
 function withVassal(): RegionSet {
   const year = authoredYear()
-  const hre = year.authored?.year.registry.polities.find((polity) => polity.id === 'hre')
+  const hre = year.authored?.year.registry.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.suzerain = 'fr-couronne'
-  year.regions = [{ polityId: 'fr-couronne' }, { polityId: 'hre' }] as RegionSet['regions']
+  year.regions = [{ territoryId: 'fr-couronne' }, { territoryId: 'hre' }] as RegionSet['regions']
   return year
 }
 
@@ -138,7 +138,10 @@ describe('settleYearBorders', () => {
     it('fills every region and has no tribe in a year without one', () => {
       const sources = createMapSources()
       const year = authoredYear()
-      year.regions = [{ polityId: 'fr-couronne' }, { polityId: 'hre' }] as RegionSet['regions']
+      year.regions = [
+        { territoryId: 'fr-couronne' },
+        { territoryId: 'hre' },
+      ] as RegionSet['regions']
 
       settleYearBorders(sources, year, { borders: TRACED, tints: [RED, BLUE] }, PALETTE)
 
@@ -161,7 +164,7 @@ describe('settleYearBorders', () => {
     it('paints a vassal in its suzerain’s colour at level 0 and its own at the deepest', () => {
       const sources = createMapSources()
       const year = withVassal()
-      const france = polityColours(openYearDocument(year.authored?.year ?? fail()), PALETTE).get(
+      const france = territoryColours(openYearDocument(year.authored?.year ?? fail()), PALETTE).get(
         'fr-couronne'
       )
 
@@ -191,7 +194,10 @@ describe('settleYearBorders', () => {
     it('files the border between two sovereigns at level 0, in one level of tints', () => {
       const sources = createMapSources()
       const year = authoredYear()
-      year.regions = [{ polityId: 'fr-couronne' }, { polityId: 'hre' }] as RegionSet['regions']
+      year.regions = [
+        { territoryId: 'fr-couronne' },
+        { territoryId: 'hre' },
+      ] as RegionSet['regions']
 
       settleYearBorders(sources, year, { borders: TRACED, tints: [RED, BLUE] }, PALETTE)
 
@@ -204,7 +210,9 @@ describe('settleYearBorders', () => {
     it('fills a vassal tribe in its suzerain’s colour from afar only', () => {
       const sources = createMapSources()
       const year = withVassal()
-      const hre = year.authored?.year.registry.polities.find((polity) => polity.id === 'hre')
+      const hre = year.authored?.year.registry.territories.find(
+        (territory) => territory.id === 'hre'
+      )
       if (hre) hre.rank = 'tribe'
 
       settleYearBorders(sources, year, { borders: TRACED, tints: [RED, BLUE] }, PALETTE)
@@ -263,7 +271,7 @@ describe('settleYearBorders', () => {
     it('settles an authored year with no claim to no line at all', () => {
       const sources = createMapSources()
       const empty = authoredYear()
-      if (empty.authored) empty.authored.year.polities.claims = []
+      if (empty.authored) empty.authored.year.territories.claims = []
 
       settleYearBorders(sources, empty, COMPUTED, PALETTE)
 
@@ -295,7 +303,7 @@ function settled(
 
 const HATCH = {
   bandDepth: 0,
-  polities: ['fr-couronne', 'hre'],
+  territories: ['fr-couronne', 'hre'],
   colours: [RED, BLUE],
   rings: [
     [

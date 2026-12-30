@@ -1,0 +1,10 @@
+{
+  "label": "Territories",
+  "drawnAt": "Drawn at {year}",
+  "vassalOf": ", vassal of {name}",
+  "noGround": "no outline",
+  "empty": "No territory in this year yet.",
+  "filter": "Filter the territories",
+  "countOf": "{found} of {total}",
+  "noMatch": "No territory answers “{query}”."
+}

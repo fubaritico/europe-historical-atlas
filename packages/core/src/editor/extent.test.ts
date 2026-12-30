@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { createYearDocument } from '../data/yearDocument'
 
-import { addAnchor, addPolity, closeRing } from './documentEdits'
-import { extentMembers, extentOutline, politiesWithExtent } from './extent'
+import { addAnchor, addTerritory, closeRing } from './documentEdits'
+import { extentMembers, extentOutline, territoriesWithExtent } from './extent'
 
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 const source = [{ id: 0, name: 'reported by eye', licence: 'fact' }]
 
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -62,9 +62,9 @@ function franceAquitaineCastile(): YearDocument {
     [30, 0],
   ] as [number, number][])
     addAnchor(doc, point, 0)
-  addPolity(doc, polity('france'))
-  addPolity(doc, polity('aquitaine', 'france'))
-  addPolity(doc, polity('castile'))
+  addTerritory(doc, territory('france'))
+  addTerritory(doc, territory('aquitaine', 'france'))
+  addTerritory(doc, territory('castile'))
   closeRing(doc, 'france', [0, 1, 2, 3])
   closeRing(doc, 'aquitaine', [1, 4, 5, 2])
   closeRing(doc, 'castile', [4, 6, 7, 5])
@@ -72,22 +72,22 @@ function franceAquitaineCastile(): YearDocument {
 }
 
 describe('extentMembers', () => {
-  it('lists the polity first, then its vassals at any depth', () => {
+  it('lists the territory first, then its vassals at any depth', () => {
     const doc = createYearDocument(1100, source)
-    addPolity(doc, polity('france'))
-    addPolity(doc, polity('aquitaine', 'france'))
-    addPolity(doc, polity('poitou', 'aquitaine'))
-    addPolity(doc, polity('castile'))
+    addTerritory(doc, territory('france'))
+    addTerritory(doc, territory('aquitaine', 'france'))
+    addTerritory(doc, territory('poitou', 'aquitaine'))
+    addTerritory(doc, territory('castile'))
     expect(extentMembers(doc, 'france')).toEqual(['france', 'aquitaine', 'poitou'])
   })
 })
 
-/** Whether one polity is among those whose extent holds ground. */
-const hasExtent = (doc: YearDocument, id: string): boolean => politiesWithExtent(doc).has(id)
+/** Whether one territory is among those whose extent holds ground. */
+const hasExtent = (doc: YearDocument, id: string): boolean => territoriesWithExtent(doc).has(id)
 
-describe('politiesWithExtent', () => {
+describe('territoriesWithExtent', () => {
   describe('happy path', () => {
-    it('is true for a polity holding a ring of its own', () => {
+    it('is true for a territory holding a ring of its own', () => {
       expect(hasExtent(franceAquitaineCastile(), 'castile')).toBe(true)
     })
   })
@@ -95,18 +95,18 @@ describe('politiesWithExtent', () => {
   describe('variants', () => {
     it('is true for a suzerain with no ring of its own whose vassal holds one', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('hre'))
-      addPolity(doc, polity('saxony', 'hre'))
+      addTerritory(doc, territory('hre'))
+      addTerritory(doc, territory('saxony', 'hre'))
       closeRing(doc, 'saxony', square(doc, 0, 0))
       expect(hasExtent(doc, 'hre')).toBe(true)
     })
   })
 
   describe('managed errors', () => {
-    it('is false for a polity with nothing drawn, itself or below', () => {
+    it('is false for a territory with nothing drawn, itself or below', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('hre'))
-      addPolity(doc, polity('saxony', 'hre'))
+      addTerritory(doc, territory('hre'))
+      addTerritory(doc, territory('saxony', 'hre'))
       expect(hasExtent(doc, 'hre')).toBe(false)
     })
   })
@@ -115,7 +115,7 @@ describe('politiesWithExtent', () => {
     it('ends on a loop of homage rather than spinning', () => {
       const doc = createYearDocument(1100, source)
       // A loop the document refuses, as a hand-edited file could still hold it.
-      doc.polities.push(polity('a', 'b'), polity('b', 'a'))
+      doc.territories.push(territory('a', 'b'), territory('b', 'a'))
       closeRing(doc, 'b', square(doc, 0, 0))
       expect(hasExtent(doc, 'a')).toBe(true)
     })
@@ -124,9 +124,9 @@ describe('politiesWithExtent', () => {
   describe('edge cases', () => {
     it('does not count a vassal’s ground for its suzerain’s sibling', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('france'))
-      addPolity(doc, polity('england'))
-      addPolity(doc, polity('normandy', 'france'))
+      addTerritory(doc, territory('france'))
+      addTerritory(doc, territory('england'))
+      addTerritory(doc, territory('normandy', 'france'))
       closeRing(doc, 'normandy', square(doc, 0, 0))
       expect(hasExtent(doc, 'england')).toBe(false)
     })
@@ -148,22 +148,22 @@ describe('extentOutline', () => {
   })
 
   describe('variants', () => {
-    it('keeps the vassal’s limit against a foreign polity, as the suzerain’s own', () => {
+    it('keeps the vassal’s limit against a foreign territory, as the suzerain’s own', () => {
       expect(segments(extentOutline(franceAquitaineCastile(), 'france'))).toContain('4:5')
     })
 
     it('outlines a suzerain with no ring of its own by its vassals alone', () => {
       const doc = franceAquitaineCastile()
-      doc.claims = doc.claims.filter((claim) => claim.polity !== 'france')
+      doc.claims = doc.claims.filter((claim) => claim.territory !== 'france')
       expect(segments(extentOutline(doc, 'france'))).toEqual(['1:2', '1:4', '2:5', '4:5'])
     })
 
     it('takes a rear-vassal’s ground into the extent', () => {
       const doc = franceAquitaineCastile()
-      addPolity(doc, polity('poitou', 'aquitaine'))
+      addTerritory(doc, territory('poitou', 'aquitaine'))
       // Castile's ground handed to Poitou: the Aquitaine–Poitou limit is now inside France's extent.
       doc.claims = doc.claims.map((claim) =>
-        claim.polity === 'castile' ? { ...claim, polity: 'poitou' } : claim
+        claim.territory === 'castile' ? { ...claim, territory: 'poitou' } : claim
       )
       expect(segments(extentOutline(doc, 'france'))).toEqual([
         '0:1',
@@ -180,8 +180,8 @@ describe('extentOutline', () => {
     // The hand correction of 2026-10-15: France still drawn under Aquitaine, sharing not one anchor.
     it('leaves out a suzerain’s ring still lying under its vassal, while the author corrects it', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('france'))
-      addPolity(doc, polity('aquitaine', 'france'))
+      addTerritory(doc, territory('france'))
+      addTerritory(doc, territory('aquitaine', 'france'))
       const outer = [
         [0, 20],
         [20, 20],
@@ -195,9 +195,9 @@ describe('extentOutline', () => {
   })
 
   describe('managed errors', () => {
-    it('is empty for a polity with nothing drawn', () => {
+    it('is empty for a territory with nothing drawn', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('hre'))
+      addTerritory(doc, territory('hre'))
       expect(extentOutline(doc, 'hre')).toEqual([])
     })
   })
@@ -205,7 +205,7 @@ describe('extentOutline', () => {
   describe('unmanaged errors', () => {
     it('skips a segment whose anchor is missing rather than throwing', () => {
       const doc = franceAquitaineCastile()
-      doc.claims.push({ polity: 'france', rings: [[0, 3, 99]] })
+      doc.claims.push({ territory: 'france', rings: [[0, 3, 99]] })
       expect(() => extentOutline(doc, 'france')).not.toThrow()
     })
   })
@@ -213,14 +213,14 @@ describe('extentOutline', () => {
   describe('edge cases', () => {
     it('ignores a ring too small to enclose an area', () => {
       const doc = franceAquitaineCastile()
-      doc.claims.push({ polity: 'france', rings: [[6, 7]] })
+      doc.claims.push({ territory: 'france', rings: [[6, 7]] })
       expect(segments(extentOutline(doc, 'france'))).not.toContain('6:7')
     })
 
     it('keeps both banks of a channel narrower than the derivation’s far-side step', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('venice'))
-      addPolity(doc, polity('croatia'))
+      addTerritory(doc, territory('venice'))
+      addTerritory(doc, territory('croatia'))
       closeRing(doc, 'croatia', square(doc, 0, 0))
       closeRing(doc, 'venice', square(doc, 0, -10.02))
       expect(segments(extentOutline(doc, 'croatia'))).toEqual(['0:1', '0:3', '1:2', '2:3'])

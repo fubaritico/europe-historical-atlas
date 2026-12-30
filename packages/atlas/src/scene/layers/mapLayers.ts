@@ -86,7 +86,7 @@ export interface MapLayers {
    */
   rebuildBorders: () => void
   /**
-   * Lay an authored year's polities on the relief from its image tiles, or clear them when the texture carries the
+   * Lay an authored year's territories on the relief from its image tiles, or clear them when the texture carries the
    * colour. Needed after a new year, a new relief or the panel's switch.
    * @returns nothing
    */

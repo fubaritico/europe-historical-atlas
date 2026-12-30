@@ -1,8 +1,8 @@
 /**
- * A change of year: its polities fetched, computed into tints and lines, baked into the texture, laid on the relief.
+ * A change of year: its territories fetched, computed into tints and lines, baked into the texture, laid on the relief.
  */
 
-import { authoredRegionColours } from '@europe-historical-atlas/core/data/polityColours'
+import { authoredRegionColours } from '@europe-historical-atlas/core/data/territoryColours'
 import { overlapsKey } from '@europe-historical-atlas/core/pipeline/bakedOverlaps'
 import { scaleProgress } from '@europe-historical-atlas/core/pipeline/inlineCompute'
 import { readyYearStamp } from '@europe-historical-atlas/core/pipeline/readyYear'
@@ -69,7 +69,7 @@ export function centuryOf(context: PipelineContext): number {
 }
 
 /**
- * Draw a year: its polities fetched, computed into tints and lines, baked into the texture, the fills and the borders
+ * Draw a year: its territories fetched, computed into tints and lines, baked into the texture, the fills and the borders
  * laid on the relief — reporting from nought to one of the share of the bar it is given.
  *
  * Every await below is a place a second rebuild can start — the palette pickers fire continuously, and a year fetched
@@ -96,10 +96,10 @@ async function drawYear(
     endRestore()
     return { loaded: restored, restored: true }
   }
-  // 1. The year's polities: from its compute in flight when the map was being prepared — joined where it stands, never
+  // 1. The year's territories: from its compute in flight when the map was being prepared — joined where it stands, never
   //    a second load beside it on the one worker (ATLAS-396) — fetched otherwise. Drop out if torn down or overtaken.
   const ahead = context.computed.take(asked, context.layers.yearStamp())
-  // Not computed ahead: every file of the map started now, beside its polities — not one wave after the other.
+  // Not computed ahead: every file of the map started now, beside its territories — not one wave after the other.
   if (ahead === null) context.startYearFiles(asked)
   const { loaded, cut } =
     ahead === null
@@ -116,7 +116,7 @@ async function drawYear(
   // of PR #7) — no one else lays it (`prepareAside` checks the register holds it still).
   if (context.isDisposed() || !isCurrent()) return discardCut(cut)
   // 2. The year's tints and traced lines: from the compute's grid, or — for a year the fills paint — straight from it,
-  //    its polities then settled and cut in the worker, each step said on the bar as it starts (`prepareYear`).
+  //    its territories then settled and cut in the worker, each step said on the bar as it starts (`prepareYear`).
   const exact = yearPaintsExactFills(context.dev, loaded)
   // A year the fills paint traces nothing: its lines and tints are settled from its anchors, in the worker.
   const result = exact
@@ -149,9 +149,9 @@ async function joinAhead(ahead: Promise<AheadYear>): Promise<AheadYear> {
  * Put a year read and computed on screen: the one shown set aside, the year's lines settled, the terrain baked when it
  * must be, the fills, borders and events laid.
  * @param context - the pipeline's world
- * @param year - the year asked, its polities and what the compute settled
+ * @param year - the year asked, its territories and what the compute settled
  * @param year.asked - the year asked for
- * @param year.loaded - its polities
+ * @param year.loaded - its territories
  * @param year.result - its tints and traced lines from the grid; `null` for a year the fills paint, settled in the
  *   worker
  * @param year.cut - what the worker prepared when the year was computed ahead; `null` to prepare it now
@@ -183,7 +183,7 @@ async function installYear(
   // or failing leaves the map — and the years set aside — as they were (reviews QUAL-001, ARCH-001).
   if (asked !== sources.askedYear) setShownYearAside(context)
   // The year and its lines change together: a redraw between the two would read one year's pairs against the
-  // other's polities, or one kind of year's patterns against the other kind's lines.
+  // other's territories, or one kind of year's patterns against the other kind's lines.
   sources.regionSet = loaded
   settle()
   // The worker's work, once the sources hold the year it was done for: laying the tribes measures nothing here.
@@ -267,7 +267,7 @@ export function primeWorkerCut(context: PipelineContext, cut: WorkerCut): void {
  * **A year without its image tiles is not shown** (the dev, 2026-12-14): the page does not paint them — their
  * description missing, or painted from another state of the map, fails the year, its message naming the command.
  * @param context - the pipeline's world
- * @param loaded - the year's polities
+ * @param loaded - the year's territories
  * @param report - where the bake's progress goes
  * @returns what was prepared, or `null` when the texture carries the year or no relief is in yet — the fills then say
  *   what they wait for, as they always did
@@ -350,7 +350,7 @@ async function yearImageTiles(
 /**
  * A year as the build prepared it — settled, its tribes measured — when the site holds it for what the page shows now.
  * @param context - the pipeline's world
- * @param loaded - the year's polities
+ * @param loaded - the year's territories
  * @param page - the year's key and the relief's grid
  * @param page.key - makes the key of the year's files
  * @param page.grid - the relief's subdivision
@@ -423,7 +423,7 @@ function readyTribes(context: PipelineContext, patches: TribePatch[]): MeasuredT
  * Settle a year in the worker — its overlaps from the build when the site holds them for it (ATLAS-399), else computed
  * there. The palette is read now: a change of it starts a newer year, which this one gives way to.
  * @param context - the pipeline's world
- * @param loaded - the year's polities
+ * @param loaded - the year's territories
  * @param authored - its files and its frame
  * @returns the year settled
  */
@@ -480,7 +480,7 @@ async function measureTribes(
 
 /** A year on screen, and whether it came back from the years set aside rather than being built. */
 interface DrawnYear {
-  /** The year's polities. */
+  /** The year's territories. */
   readonly loaded: RegionSet
   /** Whether it was put back whole — its names with it, when they had come before it was left. */
   readonly restored: boolean
@@ -515,7 +515,7 @@ export function setShownYearAside(context: PipelineContext): void {
  * the year on screen can be set aside in turn. Otherwise nothing moves, and the year is built.
  * @param context - the pipeline's world
  * @param asked - the year asked for
- * @returns its polities when it came back; `null` when it must be built
+ * @returns its territories when it came back; `null` when it must be built
  */
 function restoreYear(context: PipelineContext, asked: number): RegionSet | null {
   const { sources, layers } = context
@@ -670,10 +670,10 @@ export async function startYear(
  *
  * **An authored year's claims are never grown toward the coast.** The growth exists for the per-century
  * payloads, whose schematic outlines miss the shore; an authored outline already runs along it, so the
- * growth only spreads each polity over the unclaimed land beside it — ~20 km past the line its author drew
+ * growth only spreads each territory over the unclaimed land beside it — ~20 km past the line its author drew
  * and the atlas now draws exactly (seen 2026-10-13: Burgundy over the Alps, France over Lorraine).
  * @param dev - the live tunables
- * @param loaded - the year's polities
+ * @param loaded - the year's territories
  * @returns the request
  */
 export function politicalRequest(
@@ -689,7 +689,7 @@ export function politicalRequest(
     colorBySuzerain: dev.political.colorBySuzerain,
     palette: palette.map(hexToRgb),
     borderSmoothing: dev.political.borderSmoothing,
-    // An authored year is painted in the Cartographer's colours, polity by polity: the editor shows what
+    // An authored year is painted in the Cartographer's colours, territory by territory: the editor shows what
     // the atlas publishes, or it is not an editor. `settleYearBorders` derives the same colours again after
     // the compute, for the tint levels and the tribes: a per-year cache across that await would cost more
     // than the second walk of the neighbour graph (ARCH-013).

@@ -50,7 +50,7 @@ sys.exit(code)
 
 
 def town(name, district, holder, top, hq=None):
-    return {"name": name, "districtRef": district, "holder": holder, "holderQid": hq}, {"district": district, "holder": holder, "holderQid": hq, "topPolityQid": top}
+    return {"name": name, "districtRef": district, "holder": holder, "holderQid": hq}, {"district": district, "holder": holder, "holderQid": hq, "topTerritoryQid": top}
 
 
 def lot(name, places, towns=(), code=0, mode=None):
@@ -84,7 +84,7 @@ class ZoneRuns(unittest.TestCase):
                 json.dump(data, f)
         if frame:
             with open(os.path.join(zdir, "resultats", "cadre.tsv"), "w") as f:
-                f.write("polity_qid\tpolity_name\tregions_or_districts\tsource_maps\n")
+                f.write("territory_qid\tterritory_name\tregions_or_districts\tsource_maps\n")
         return zdir
 
     def calls(self):

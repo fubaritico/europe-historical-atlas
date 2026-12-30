@@ -6,7 +6,7 @@
 ## The label appears on its own
 
 ```gherkin
-Scenario: a polity with territory gets a label
+Scenario: a territory with ground gets a label
   Given the Kingdom of France has just been drawn
   Then its name appears on its territory
   And its anchor is computed as the pole of inaccessibility, not the centroid
@@ -55,7 +55,7 @@ Scenario: a label follows the shape of its territory
 
 ```gherkin
 Scenario: labels thin out as I pull back
-  Given fifty polities are on screen
+  Given fifty territories are on screen
   When I zoom out
   Then duchies and counties disappear first
   And kingdoms and empires remain
@@ -66,7 +66,7 @@ Scenario: labels thin out as I pull back
 Scenario: force a label to show or hide
   When I set a label's "appears from" zoom by hand
   Then it overrides the rank rule
-  And a polity can be hidden entirely without losing its name
+  And a territory can be hidden entirely without losing its name
 ```
 
 > **Semantic zoom.** This is the real answer to the Holy Roman Empire: *draw all several hundred
@@ -88,7 +88,7 @@ Scenario: two labels want the same space
 Scenario: a label longer than its territory
   Given "Monastic State of the Order of Malta" holds an island
   Then the label is drawn beside it with a leader line
-  And the leader line does not cross another polity's label
+  And the leader line does not cross another territory's label
 ```
 
 ## What is stored

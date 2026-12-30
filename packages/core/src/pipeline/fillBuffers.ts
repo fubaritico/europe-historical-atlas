@@ -1,5 +1,5 @@
 /**
- * The fills' geometry: every filled triangle placed on the relief, with its polity's tint at each level of homage — and
+ * The fills' geometry: every filled triangle placed on the relief, with its territory's tint at each level of homage — and
  * a vassal's band (ATLAS-398): its depth of homage and each vertex's distance to its outline.
  *
  * The countries themselves are image tiles since 2026-12-14 (ATLAS-635, `imageTiles`): what lays triangles on the relief
@@ -32,17 +32,17 @@ export interface FillSurface {
 
 /** What the fills' geometry is built from: the triangles, their tints by level, and the surface. */
 export interface FillGeometry extends FillSurface {
-  /** Each polity's triangles, their vertices shared — the cut's output (`indexFill`). */
+  /** Each territory's triangles, their vertices shared — the cut's output (`indexFill`). */
   fills: readonly IndexedFill[]
   /**
-   * Each display level's tints, level 0 first, each one per polity in the fills' order. The last level
-   * decides what is filled: `null` there leaves the polity unfilled at every level. A year with no homage
+   * Each display level's tints, level 0 first, each one per territory in the fills' order. The last level
+   * decides what is filled: `null` there leaves the territory unfilled at every level. A year with no homage
    * to reveal — a payload year — has one level.
    */
   tintLevels: readonly (readonly (RgbColor | null)[])[]
   /**
-   * Each polity's band depth, in the fills' order (`core/data/vassalBand`): its depth of homage when it wears the
-   * vassals' band — its fill then carries its distances (`bandKm`) — `0` for a polity that wears none.
+   * Each territory's band depth, in the fills' order (`core/data/vassalBand`): its depth of homage when it wears the
+   * vassals' band — its fill then carries its distances (`bandKm`) — `0` for a territory that wears none.
    */
   bandDepths: readonly number[]
 }
@@ -53,11 +53,11 @@ export interface FillArrays {
   positions: Float32Array
   /** {@link TINT_BYTES} per vertex for each level of homage, level 0 first: the colour, and whether it is painted. */
   tints: Uint8Array[]
-  /** Each vertex's polity band depth, `0` for a sovereign — one byte a vertex. */
+  /** Each vertex's territory band depth, `0` for a sovereign — one byte a vertex. */
   bandDepth: Uint8Array
   /**
    * One array per level of homage, level 0 first: each vertex's signed distance to the outline of the colour it wears
-   * there, km (ATLAS-603); `UNMEASURED_BAND_KM` for a polity cut with no band to measure, so it wears its colour whole.
+   * there, km (ATLAS-603); `UNMEASURED_BAND_KM` for a territory cut with no band to measure, so it wears its colour whole.
    */
   bandKm: Float32Array[]
   /** Three indices per triangle. */
@@ -65,24 +65,24 @@ export interface FillArrays {
 }
 
 /**
- * The positions and per-level tints of every filled polity's vertices, in world space, and its triangles as indices.
+ * The positions and per-level tints of every filled territory's vertices, in world space, and its triangles as indices.
  *
- * Two passes: the first counts the vertices and indices of the filled polities, so every buffer is allocated once at
- * its exact size; the second resolves each polity's tints and writes its vertices and its triangles. A vertex is never
- * shared between two polities: each has its own tints.
+ * Two passes: the first counts the vertices and indices of the filled territories, so every buffer is allocated once at
+ * its exact size; the second resolves each territory's tints and writes its vertices and its triangles. A vertex is never
+ * shared between two territories: each has its own tints.
  * @param options - the fills, their tints by level, their band depths and the surface
  * @returns three floats per vertex, four bytes per vertex for each level — the tint, and whether it is painted (`255`) or
  *   left bare (`0`, CARTO-445) — the band's depth and distance per vertex,
  *   and three indices per triangle
- * @throws when no level is given — a defect, never a year with no tint; and when a banded polity's fill was cut
+ * @throws when no level is given — a defect, never a year with no tint; and when a banded territory's fill was cut
  *   without its distances, or has no depth — the cut and the settling read one registry
  */
 export function fillBuffers(options: FillGeometry): FillArrays {
-  // A polity painted at some level is filled; one painted at none — a tribe, an uncoloured polity alone — is not.
+  // A territory painted at some level is filled; one painted at none — a tribe, an uncoloured territory alone — is not.
   const levels = options.tintLevels
   if (levels.length === 0) throw new Error('fill layer: no tint level given')
-  const filled = (polity: number): boolean => levels.some((level) => level[polity])
-  // 1. Count the vertices and indices of the filled polities, so every buffer is allocated at its exact size.
+  const filled = (territory: number): boolean => levels.some((level) => level[territory])
+  // 1. Count the vertices and indices of the filled territories, so every buffer is allocated at its exact size.
   let vertices = 0
   let corners = 0
   options.fills.forEach((fill, i) => {
@@ -96,36 +96,36 @@ export function fillBuffers(options: FillGeometry): FillArrays {
   const bandDepth = new Uint8Array(vertices)
   const bandKm = levels.map(() => new Float32Array(vertices))
   const indices = new Uint32Array(corners)
-  // 3. Write each filled polity's triangles, vertices and tints, one polity after the other.
+  // 3. Write each filled territory's triangles, vertices and tints, one territory after the other.
   let at = 0
   let corner = 0
   options.fills.forEach((fill, i) => {
     if (!filled(i)) return
-    // Its triangles, shifted past the vertices of the polities written before it.
+    // Its triangles, shifted past the vertices of the territories written before it.
     for (const index of fill.indices) indices[corner++] = at + index
-    writeBand(fill, polityBandDepth(options.bandDepths, i), { bandDepth, bandKm }, at)
-    at = writeFill(fill.vertices, polityTints(levels, i), { positions, tints }, at, options)
+    writeBand(fill, territoryBandDepth(options.bandDepths, i), { bandDepth, bandKm }, at)
+    at = writeFill(fill.vertices, territoryTints(levels, i), { positions, tints }, at, options)
   })
   return { positions, tints, bandDepth, bandKm, indices }
 }
 
 /**
- * One filled polity's band depth.
- * @param depths - each polity's band depth
- * @param polity - the polity's index in the fills
+ * One filled territory's band depth.
+ * @param depths - each territory's band depth
+ * @param territory - the territory's index in the fills
  * @returns its depth, `0` for none
  * @throws when it has none — the depths are settled one per region, so a defect
  */
-function polityBandDepth(depths: readonly number[], polity: number): number {
-  const depth = depths[polity]
+function territoryBandDepth(depths: readonly number[], territory: number): number {
+  const depth = depths[territory]
   if (depth === undefined)
-    throw new Error(`fill layer: polity ${String(polity)} is filled but has no band depth`)
+    throw new Error(`fill layer: territory ${String(territory)} is filled but has no band depth`)
   return depth
 }
 
 /**
- * Write one polity's band: its depth over its whole run, and its distances at every level.
- * @param fill - the polity's fill, a banded one with its distances
+ * Write one territory's band: its depth over its whole run, and its distances at every level.
+ * @param fill - the territory's fill, a banded one with its distances
  * @param depth - its band depth, `0` for a sovereign
  * @param buffers - the buffers, written in place
  * @param buffers.bandDepth - one byte per vertex
@@ -156,36 +156,39 @@ function writeBand(
   // level laid with another level's distances, which would draw the band along the wrong edges (review QUAL-001).
   if (measured.length !== buffers.bandKm.length)
     throw new Error(
-      `fill layer: a polity's band holds ${String(measured.length)} levels for ${String(buffers.bandKm.length)} levels of tints`
+      `fill layer: a territory's band holds ${String(measured.length)} levels for ${String(buffers.bandKm.length)} levels of tints`
     )
   buffers.bandKm.forEach((level, index) => {
     const distances = measured[index]
     if (distances?.length !== count)
       throw new Error(
-        `fill layer: a polity's band holds ${String(distances?.length ?? 0)} distances for ${String(count)} vertices`
+        `fill layer: a territory's band holds ${String(distances?.length ?? 0)} distances for ${String(count)} vertices`
       )
     level.set(distances, at)
   })
 }
 
 /**
- * One filled polity's tint at every level — `null` where it is left bare: an uncoloured polity close up, or a vassal
+ * One filled territory's tint at every level — `null` where it is left bare: an uncoloured territory close up, or a vassal
  * from afar while it wears an uncoloured suzerain's colour (CARTO-445).
- * @param levels - each level's tints, one per polity
- * @param polity - the polity's index in the fills
+ * @param levels - each level's tints, one per territory
+ * @param territory - the territory's index in the fills
  * @returns its tint at each level, level 0 first
  */
-function polityTints(levels: FillGeometry['tintLevels'], polity: number): (RgbColor | null)[] {
-  return levels.map((level) => level[polity] ?? null)
+function territoryTints(
+  levels: FillGeometry['tintLevels'],
+  territory: number
+): (RgbColor | null)[] {
+  return levels.map((level) => level[territory] ?? null)
 }
 
 /**
- * Write one polity's vertices: each placed on the relief, then its tint at every level over the whole run.
+ * Write one territory's vertices: each placed on the relief, then its tint at every level over the whole run.
  *
  * One tight loop per buffer, no call per vertex but the plane's (ATLAS-333): the 2.17 million vertices of 1100 took
  * ~420 ms of the page in Chrome when each read its four nodes through a reader and wrote its tints through a
  * `forEach` (measured 2026-11-08) — and shared, a fifth as many are placed.
- * @param fill - the polity's distinct vertices, flat `u, v`
+ * @param fill - the territory's distinct vertices, flat `u, v`
  * @param own - its tint at every level
  * @param buffers - the buffers, written in place
  * @param buffers.positions - three floats per vertex
@@ -215,7 +218,7 @@ function writeFill(
     positions[p + 1] = planeHeightIn(u, v, grid, nodes)
     positions[p + 2] = (v - 0.5) * worldDepth
   }
-  // Its polity's tint at every level, over the whole run.
+  // Its territory's tint at every level, over the whole run.
   own.forEach((tint, level) => {
     const bytes = tints[level]
     if (bytes) paintRun(bytes, tint, at, count)

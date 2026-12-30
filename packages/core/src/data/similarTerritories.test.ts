@@ -17,7 +17,7 @@ const OTHERS = [
   { id: 200 + at, name: `comté de ${place}` },
 ])
 
-/** The CMS's territories the cases look for. */
+/** The CMS's records the cases look for. */
 const TERRITORIES = [
   {
     id: 1,
@@ -38,8 +38,8 @@ const TERRITORIES = [
 const NAMES = territoryNames(TERRITORIES)
 
 /**
- * The numbers of the territories a name resembles.
- * @param names - the polity's names
+ * The numbers of the records a name resembles.
+ * @param names - the territory's names
  * @returns the numbers, the closest first
  */
 const found = (...names: string[]) => similarTerritories(names, NAMES).map(({ id }) => id)
@@ -65,7 +65,7 @@ describe('similarTerritories', () => {
       expect(found('Burg')).toEqual([3])
     })
 
-    it('compares with every language of the CMS, and every name of the polity', () => {
+    it('compares with every language of the CMS, and every name of the territory', () => {
       expect(found('Duchy of Austria')).toEqual([4])
       expect(found('Österreich', 'Austria')).toEqual([4])
     })

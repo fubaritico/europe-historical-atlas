@@ -1,4 +1,4 @@
-"""Draw a drawing plan (polities.json + registry.json, as the Cartographer reads them) over the atlas's relief, in the same Web Mercator
+"""Draw a drawing plan (territories.json + registry.json, as the Cartographer reads them) over the atlas's relief, in the same Web Mercator
 frame — the proof that what was exported is what was traced: it reads only the plan's anchors and rings, nothing else.
 
   O=/Volumes/Acer/atlas-historien/outils
@@ -20,11 +20,11 @@ FONT = '/System/Library/Fonts/Supplemental/Arial.ttf'
 
 
 def depth(reg: dict, pid: str) -> int:
-    """Count the suzerains above a polity.
+    """Count the suzerains above a territory.
 
     Args:
         reg (dict): the registry as {id: entry}, each entry with a 'suzerain' key.
-        pid (str): the polity's id.
+        pid (str): the territory's id.
 
     Returns:
         int: 0 for a sovereign, 1 for its direct vassal and so on; a cycle stops the count.
@@ -51,7 +51,7 @@ def hex_rgb(h: str):
 
 
 def outline_width(vassal: bool, line: int) -> int:
-    """Choose the width of a polity's outline.
+    """Choose the width of a territory's outline.
 
     Args:
         vassal (bool): True for a vassal (drawn thinner than a sovereign by default).
@@ -71,14 +71,14 @@ def render(plan_dir: str, out_png: str, crop: str, px_width: int, line: int = 0)
     Reads only the plan's anchors, rings and registry: it proves what was exported is what was traced.
 
     Args:
-        plan_dir (str): folder with polities.json and registry.json.
+        plan_dir (str): folder with territories.json and registry.json.
         out_png (str): output picture.
         crop (str): 'west,south,east,north' in degrees, the part of the frame to show.
         px_width (int): width of the picture in pixels.
         line (int): width of every outline in pixels; 0 keeps the defaults (see `outline_width`): a whole-Europe window wants 1.
     """
-    plan = json.load(open(os.path.join(plan_dir, 'polities.json'), encoding='utf-8'))
-    reg = {p['id']: p for p in json.load(open(os.path.join(plan_dir, 'registry.json'), encoding='utf-8'))['polities']}
+    plan = json.load(open(os.path.join(plan_dir, 'territories.json'), encoding='utf-8'))
+    reg = {p['id']: p for p in json.load(open(os.path.join(plan_dir, 'registry.json'), encoding='utf-8'))['territories']}
     relief, frame = M.load_relief(1)
     w, s, e, n = [float(v) for v in crop.split(',')]
     x0, y0 = frame.to_px(w, n)
@@ -102,9 +102,9 @@ def render(plan_dir: str, out_png: str, crop: str, px_width: int, line: int = 0)
     layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     small = ImageFont.truetype(FONT, 13)
-    for c in sorted(plan['claims'], key=lambda c: depth(reg, c['polity'])):
-        colour = hex_rgb(reg[c['polity']]['colour'])
-        vassal = depth(reg, c['polity']) > 0
+    for c in sorted(plan['claims'], key=lambda c: depth(reg, c['territory'])):
+        colour = hex_rgb(reg[c['territory']]['colour'])
+        vassal = depth(reg, c['territory']) > 0
         for ring in c['rings']:
             pts = [px(plan['anchors'][i]) for i in ring]
             d.polygon(pts, fill=colour + (150 if vassal else 80,))
@@ -112,11 +112,11 @@ def render(plan_dir: str, out_png: str, crop: str, px_width: int, line: int = 0)
         if vassal and c['rings']:
             big = max(c['rings'], key=len)
             pts = [px(plan['anchors'][i]) for i in big]
-            d.text((sum(p[0] for p in pts) / len(pts) - 30, sum(p[1] for p in pts) / len(pts)), reg[c['polity']]['name'], fill=(0, 0, 0, 255),
+            d.text((sum(p[0] for p in pts) / len(pts) - 30, sum(p[1] for p in pts) / len(pts)), reg[c['territory']]['name'], fill=(0, 0, 0, 255),
                    font=small, stroke_width=2, stroke_fill=(255, 255, 255, 255))
     img = Image.alpha_composite(img, layer).convert('RGB')
     head = Image.new('RGB', (px_width, 56), (255, 255, 255))
-    ImageDraw.Draw(head).text((16, 12), 'Plan de dessin %d — %d polities, %d points d\'ancrage' % (
+    ImageDraw.Draw(head).text((16, 12), 'Plan de dessin %d — %d territories, %d points d\'ancrage' % (
         plan['year'], len(plan['claims']), len(plan['anchors'])), fill=(0, 0, 0), font=ImageFont.truetype(FONT, 26))
     full = Image.new('RGB', (px_width, head.height + img.height), (255, 255, 255))
     full.paste(head, (0, 0))

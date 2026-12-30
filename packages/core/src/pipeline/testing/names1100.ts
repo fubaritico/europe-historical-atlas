@@ -9,7 +9,7 @@ import FIXTURE from './names1100.json'
 
 /** One country of the fixture. */
 export interface NameShape {
-  /** Its polity id in 1100. */
+  /** Its territory id in 1100. */
   readonly id: string
   /** Its name in the registry. */
   readonly name: string
@@ -45,7 +45,7 @@ function decoded(runs: readonly number[], size: number): Int16Array {
   return grid
 }
 
-/** The nine countries, by polity id. */
+/** The nine countries, by territory id. */
 export const NAME_SHAPES: ReadonlyMap<string, NameShape> = new Map(
   FIXTURE.shapes.map(({ id, name, level, why, width, height, runs }) => [
     id,
@@ -55,7 +55,7 @@ export const NAME_SHAPES: ReadonlyMap<string, NameShape> = new Map(
 
 /**
  * One country of the fixture.
- * @param id - its polity id
+ * @param id - its territory id
  * @returns it
  * @throws when the fixture does not hold it
  */

@@ -97,7 +97,7 @@ export function splitBordersByLevel(
   borders: RegionBorders,
   levelFor: (pair: readonly [number, number]) => number
 ): Map<number, RegionBorders> {
-  // Level 0 holds the frontier, which has no pair, and starts with no border between polities.
+  // Level 0 holds the frontier, which has no pair, and starts with no border between territories.
   const byLevel = new Map<number, RegionBorders>([[0, { between: [], frontier: borders.frontier }]])
   const bucketAt = (level: number): RegionBorders => {
     const bucket = byLevel.get(level) ?? { between: [], frontier: [] }

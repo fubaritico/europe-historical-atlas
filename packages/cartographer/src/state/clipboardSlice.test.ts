@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { copyPoints, copyPolities, copySheet } from '@europe-historical-atlas/core/editor/clipboard'
+import {
+  copyPoints,
+  copySheet,
+  copyTerritories,
+} from '@europe-historical-atlas/core/editor/clipboard'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import { summariseClipboard } from './clipboardSlice'
@@ -9,22 +13,22 @@ import { summariseClipboard } from './clipboardSlice'
 
 describe('summariseClipboard', () => {
   describe('happy path', () => {
-    it('names the polities copied, the points’ polity, and a sheet’s', () => {
+    it('names the territories copied, the points’ territory, and a sheet’s', () => {
       const doc = sharedBorderDocument()
 
-      expect(summariseClipboard(copyPolities(doc, ['hre'], 'm'))).toEqual({
-        kind: 'polities',
+      expect(summariseClipboard(copyTerritories(doc, ['hre'], 'm'))).toEqual({
+        kind: 'territories',
         names: ['Sacrum Imperium'],
         map: 'm',
       })
       expect(summariseClipboard(copyPoints(doc, [1, 2], 'm', 'hre').copy)).toEqual({
         kind: 'points',
-        polity: 'Sacrum Imperium',
+        territory: 'Sacrum Imperium',
         map: 'm',
       })
       expect(summariseClipboard(copySheet(doc, 'hre', 'm'))).toEqual({
         kind: 'sheet',
-        polity: 'Sacrum Imperium',
+        territory: 'Sacrum Imperium',
         map: 'm',
       })
     })

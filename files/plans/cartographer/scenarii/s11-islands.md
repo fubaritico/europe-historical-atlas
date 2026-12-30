@@ -16,7 +16,7 @@ Scenario: see the islands nobody claims
 > claim, islands never do. Listing them together hides both.
 
 ```gherkin
-Scenario: give an island to a polity
+Scenario: give an island to a territory
   Given Majorca is unclaimed
   When I select ⟨eyedropper⟩ on the Kingdom of Aragon
   And I click Majorca
@@ -38,7 +38,7 @@ Scenario: an archipelago at once
 ```
 
 ```gherkin
-Scenario: an island split between two polities
+Scenario: an island split between two territories
   Given Ireland holds several kingdoms in 1100
   When I draw a border across it with the normal tools
   Then it behaves like any mainland border

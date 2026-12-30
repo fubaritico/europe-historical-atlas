@@ -4,7 +4,7 @@ import { TextField } from './TextField'
 import type { Say } from '../utils/say'
 
 /**
- * The value of a line about the holder (CMS-335): the polity the source names, its Wikidata id when it has one, and
+ * The value of a line about the holder (CMS-335): the territory the source names, its Wikidata id when it has one, and
  * the name as the source writes it (CMS-422 — the identity is a claim, kept beside the reading).
  * @param props - the line's path and the translator
  * @param props.path - the line's path in the form's values, `testimonies.0`

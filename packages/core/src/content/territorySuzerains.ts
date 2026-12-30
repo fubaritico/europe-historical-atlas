@@ -1,6 +1,6 @@
 /**
  * The territory each territory answers to in a year (CARTO-736): what the Cartographer's « Importer des pays » lays the
- * territories of the CMS out by, each vassal under its suzerain, and what an imported polity's suzerain is.
+ * territories of the CMS out by, each vassal under its suzerain, and what an imported territory's suzerain is.
  *
  * Read from the « sous l'autorité de » elements (CMS-779, epic CMS-772) by the rule of the chain of territories
  * (`data/territoryChain.elementsInForce`): the effective elements in force that year, else the homages in force. **An

@@ -106,7 +106,7 @@ export function Shell({
         {status ?? <div className="shell__status" />}
       </ErrorBoundary>
       {/* A failing dialogue shows its line under the status bar, and leaves the menus and the map standing. */}
-      <ErrorBoundary zone="polity-dialogs" compact>
+      <ErrorBoundary zone="territory-dialogs" compact>
         {dialogues}
       </ErrorBoundary>
     </div>

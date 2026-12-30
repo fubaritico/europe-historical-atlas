@@ -90,7 +90,7 @@ const CITIES = [
  * The cities of Hungary, Poland, the Rus' lands and Scandinavia (the dev, 2026-10-31: *« ajoute plus de villes […] en
  * Hongrie, dans Pologne, les pays russes. Un peu la Scandinavie »*): Bosker gives them no role and seldom a figure, so
  * the rule above would keep none. **These are the cities Buringh attests there**, ranked a city — **a capital where
- * Wikidata dates the city « capital of » (P1376) a polity over 1100** ({@link WIKIDATA_CAPITALS}). Resolved like the
+ * Wikidata dates the city « capital of » (P1376) a territory over 1100** ({@link WIKIDATA_CAPITALS}). Resolved like the
  * first list, the descriptions read (2026-10-31).
  */
 const EAST = [
@@ -152,16 +152,16 @@ const EAST = [
 ]
 
 /**
- * The « capital of » (P1376) claims Wikidata dates over 1100, read on 2026-10-31 — one per city, the polity named as
+ * The « capital of » (P1376) claims Wikidata dates over 1100, read on 2026-10-31 — one per city, the territory named as
  * Wikidata names it. A claim with no start, or one that starts after 1100 (Novgorod's republic, from 1136), does not
  * count: the seats of Novgorod, Chernigov, Smolensk, Polotsk, Rostov, Roskilde and Nidaros wait for a source of their
  * own.
  */
 const WIKIDATA_CAPITALS = {
-  Q171353: { polity: 'Kingdom of Hungary', id: 'Q171150', from: 1001, to: 1256 },
-  Q130212: { polity: 'Kingdom of Hungary', id: 'Q171150', from: 1000, to: 1543 },
-  Q104725: { polity: 'Kingdom of Poland', id: 'Q8890160', from: 1079, to: 1138 },
-  Q1899: { polity: "Kievan Rus'", id: 'Q1108445', from: 882, to: 1132 },
+  Q171353: { territory: 'Kingdom of Hungary', id: 'Q171150', from: 1001, to: 1256 },
+  Q130212: { territory: 'Kingdom of Hungary', id: 'Q171150', from: 1000, to: 1543 },
+  Q104725: { territory: 'Kingdom of Poland', id: 'Q8890160', from: 1079, to: 1138 },
+  Q1899: { territory: "Kievan Rus'", id: 'Q1108445', from: 882, to: 1132 },
 }
 
 /**
@@ -292,7 +292,7 @@ function eastSheet([key, wikidata]) {
   const claim = WIKIDATA_CAPITALS[wikidata]
   const testimonies = []
   if (claim !== undefined) {
-    const where = `« capitale de » (P1376) ${claim.polity} (${claim.id}), ${claim.from}–${claim.to}, sur l’item ${wikidata} — lu le 31/10/2026`
+    const where = `« capitale de » (P1376) ${claim.territory} (${claim.id}), ${claim.from}–${claim.to}, sur l’item ${wikidata} — lu le 31/10/2026`
     testimonies.push({ source: WIKIDATA, subject: 'importance', importance: 'capital', where })
   }
   if (roles.includes('capital')) {

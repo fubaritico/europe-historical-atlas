@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { drawOutlineAt, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { drawOutlineAt, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { arrowDoubleClick } from './arrowDoubleClick'
 import { cityUnder } from './cityHit'
@@ -51,7 +51,9 @@ function cityAt(store: CartographerStoreHook, id: string, at: Point): CityMark {
  */
 function openFrance() {
   const store = testStore()
-  store.getState().createPolity(testPolity('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
+  store
+    .getState()
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
   drawOutlineAt(store, 'fr', [
     [100, 100],
     [300, 100],
@@ -90,7 +92,7 @@ describe('cityHit', () => {
       expect(store.getState().target).toBeNull()
     })
 
-    it("opens Troyes' box on a double-click on its point, and no polity's form", () => {
+    it("opens Troyes' box on a double-click on its point, and no territory's form", () => {
       const { store, context } = openFrance()
 
       arrowDoubleClick(context, [200, 200])
@@ -99,7 +101,7 @@ describe('cityHit', () => {
         'troyes',
         'troyes',
       ])
-      expect(store.getState().polityForm).toBeNull()
+      expect(store.getState().territoryForm).toBeNull()
     })
   })
 
@@ -137,7 +139,7 @@ describe('cityHit', () => {
 
       arrowDoubleClick(context, [150, 250])
 
-      expect(store.getState().polityForm).toBe('fr')
+      expect(store.getState().territoryForm).toBe('fr')
       expect(store.getState().openedCity).toBeNull()
     })
 

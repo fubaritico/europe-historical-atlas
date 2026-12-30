@@ -46,7 +46,7 @@ function shown(label: string, scope: Pick<typeof screen, 'getByRole'> = screen):
   return scope.getByRole('button', { name: label }).textContent
 }
 
-/** How the fixture's two polities are named on a step's label. */
+/** How the fixture's two territories are named on a step's label. */
 const BETWEEN = 'Reaume de France – Sacrum Imperium'
 
 /**

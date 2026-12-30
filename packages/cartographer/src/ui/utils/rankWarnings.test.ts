@@ -25,7 +25,7 @@ describe('rankWarnings', () => {
   })
 
   describe('variants', () => {
-    it('says a vassal that outranks the polity once its own rank is lowered', () => {
+    it('says a vassal that outranks the territory once its own rank is lowered', () => {
       // Anjou made a viscounty: Maine, a county, now outranks its suzerain.
       expect(
         rankWarnings({ name: 'Anjou', rank: 'viscounty', suzerain: 'france' }, 'anjou', YEAR)
@@ -61,7 +61,7 @@ describe('rankWarnings', () => {
   })
 
   describe('managed errors', () => {
-    it('says nothing while the polity has no rank, or its suzerain none', () => {
+    it('says nothing while the territory has no rank, or its suzerain none', () => {
       expect(rankWarnings({ name: 'X', rank: null, suzerain: 'anjou' }, 'x', YEAR)).toEqual([])
       const unranked = [{ ...ANJOU, rank: null }]
       expect(
@@ -84,13 +84,13 @@ describe('rankWarnings', () => {
       expect(rankWarnings({ name: 'X', rank: 'empire', suzerain: 'gone' }, null, YEAR)).toEqual([])
     })
 
-    it('gives a new polity no vassal: none can name it yet', () => {
+    it('gives a new territory no vassal: none can name it yet', () => {
       const orphan = [{ id: 'a', name: 'A', rank: 'empire', suzerain: null }]
       expect(rankWarnings({ name: 'B', rank: 'tribe', suzerain: null }, null, orphan)).toEqual([])
     })
 
-    it('does not take the polities with no suzerain for the vassals of a new polity', () => {
-      // A new polity's id is `null` in the form, and so is the suzerain of a sovereign: they must not be matched.
+    it('does not take the territories with no suzerain for the vassals of a new territory', () => {
+      // A new territory's id is `null` in the form, and so is the suzerain of a sovereign: they must not be matched.
       expect(rankWarnings({ name: 'B', rank: 'tribe', suzerain: null }, null, [FRANCE])).toEqual([])
     })
   })

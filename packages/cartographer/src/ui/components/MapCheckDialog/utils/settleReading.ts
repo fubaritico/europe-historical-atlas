@@ -10,7 +10,7 @@ export interface ReadingSink {
    * Install the territories read, and show the groups.
    * @param territories - every territory of the CMS
    */
-  read: (territories: ContentTerritory[]) => void
+  read: (records: ContentTerritory[]) => void
   /** Close the dialogue: nothing on the map changes. */
   close: () => void
   /** Say that the CMS refused the session — the session's dialogue opens. */

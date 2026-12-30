@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/politySync'
-import { POLITY_STYLES } from '@europe-historical-atlas/core/data/yearFormat'
+import { SYNC_FIELDS } from '@europe-historical-atlas/core/data/territorySync'
+import { TERRITORY_STYLES } from '@europe-historical-atlas/core/data/yearFormat'
 import { catalogueMismatches, createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { LOCALES } from '@europe-historical-atlas/core/i18n/locale'
 import { parseMessage } from '@europe-historical-atlas/core/i18n/messageFormat'
@@ -17,7 +17,7 @@ import type { Anachronism, WikidataField, WikidataSuggestion } from './wikidata/
 import type { HandPattern } from '@europe-historical-atlas/core/data/borderHands'
 import type { BorderRelation } from '@europe-historical-atlas/core/data/borderRelation'
 import type { DateField } from '@europe-historical-atlas/core/data/cmsAlignment'
-import type { SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncSide } from '@europe-historical-atlas/core/data/territorySync'
 import type { NotASubject } from '@europe-historical-atlas/core/data/wikidataSubject'
 import type { WeldRefusal } from '@europe-historical-atlas/core/editor/anchorWeld'
 import type { StackingSide } from '@europe-historical-atlas/core/editor/stacking'
@@ -68,9 +68,9 @@ const YES_NO = all<'yes' | 'no'>({ yes: true, no: true })
  * a defect reaches, and visibly. Keyed by catalogue, message and argument.
  */
 const CLOSED: Readonly<Record<string, readonly string[]>> = {
-  'SYNC_POLITY_MESSAGES.field.field': SYNC_FIELDS,
-  'POLITY_MESSAGES.styleName.style': POLITY_STYLES,
-  'SYNC_POLITY_MESSAGES.side.side': all<SyncSide>({ map: true, cms: true }),
+  'SYNC_TERRITORY_MESSAGES.field.field': SYNC_FIELDS,
+  'TERRITORY_MESSAGES.styleName.style': TERRITORY_STYLES,
+  'SYNC_TERRITORY_MESSAGES.side.side': all<SyncSide>({ map: true, cms: true }),
   // Where the atlas lays a dressing: close up only, or at every level (2026-12-08).
   'BORDER_MESSAGES.reachName.reach': all<'close' | 'all'>({ close: true, all: true }),
   'MAP_CHECK_MESSAGES.dateFields.fields': all<'both' | DateField>({
@@ -78,8 +78,8 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     existsFrom: true,
     existsTo: true,
   }),
-  'POLITIES_PANEL_MESSAGES.dropStep.side': all<StackingSide>({ front: true, back: true }),
-  'POLITIES_PANEL_MESSAGES.dropped.side': all<StackingSide>({ front: true, back: true }),
+  'TERRITORIES_PANEL_MESSAGES.dropStep.side': all<StackingSide>({ front: true, back: true }),
+  'TERRITORIES_PANEL_MESSAGES.dropped.side': all<StackingSide>({ front: true, back: true }),
   'ALARM_MESSAGES.title.topic': all<NoticeTopic>({
     year: true,
     autosave: true,
@@ -178,7 +178,7 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     double: true,
     none: true,
   }),
-  'POLITIES_PANEL_MESSAGES.deleteQuestion.what': all<'none' | 'rings' | 'vassals' | 'both'>({
+  'TERRITORIES_PANEL_MESSAGES.deleteQuestion.what': all<'none' | 'rings' | 'vassals' | 'both'>({
     none: true,
     rings: true,
     vassals: true,
@@ -207,23 +207,23 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
     same: true,
   }),
   // What the CMS's territory proposes under « Territoire du CMS » (CARTO-488).
-  'POLITY_FORM_MESSAGES.proposalField.field': all<TerritoryProposalField>({
+  'TERRITORY_FORM_MESSAGES.proposalField.field': all<TerritoryProposalField>({
     name: true,
     nameEn: true,
     rank: true,
     existsFrom: true,
     existsTo: true,
   }),
-  'POLITY_FORM_MESSAGES.proposalVerb.state': all<TerritoryProposal['state']>({
+  'TERRITORY_FORM_MESSAGES.proposalVerb.state': all<TerritoryProposal['state']>({
     empty: true,
     differs: true,
     same: true,
   }),
-  'POLITY_FORM_MESSAGES.cmsBlock.reason': all<AddToCmsBlock>({
+  'TERRITORY_FORM_MESSAGES.cmsBlock.reason': all<AddToCmsBlock>({
     readingWikidata: true,
     wikidataFailed: true,
     badWikidata: true,
-    notAPolity: true,
+    notATerritory: true,
     noRank: true,
     noFrenchName: true,
     noEnglishName: true,
@@ -261,8 +261,8 @@ const OPEN = new Set([
   'BORDER_MESSAGES.weightName.weight',
   // An opacity is any whole percent (2026-12-08).
   'BORDER_MESSAGES.opacityName.opacity',
-  'POLITY_MESSAGES.rankName.rank',
-  'POLITY_MESSAGES.statusName.status',
+  'TERRITORY_MESSAGES.rankName.rank',
+  'TERRITORY_MESSAGES.statusName.status',
   'TOOL_MESSAGES.keyName.key',
 ])
 

@@ -23,7 +23,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
  */
 const withTribe = (): YearDocument => {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = 'confederation'
   return doc
 }
@@ -113,7 +113,7 @@ const half = (feather: FeatherGround['feather']) =>
  */
 const ranked = (rank: string): YearDocument => {
   const doc = withTribe()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = rank
   return doc
 }
@@ -283,7 +283,7 @@ describe('tribeFeatherRasters', () => {
   describe('unmanaged errors', () => {
     it('makes no raster for a tribe whose ring names no anchor', () => {
       const doc = withTribe()
-      const claim = doc.claims.find((each) => each.polity === 'hre')
+      const claim = doc.claims.find((each) => each.territory === 'hre')
       if (claim) claim.rings = [[999, 1000, 1001]]
       expect(tribeFeatherRasters(doc, COLOURS, ground())).toEqual([])
     })

@@ -68,10 +68,10 @@ year**, then the suzerain's link, and so on to a title that answers to no one. N
 | --- | --- |
 | a link missing at that date | stops there and says so — *beyond, we do not know*, the third cause of uncertainty, never a silent gap |
 | two links diverge | splits; both branches shown — the hatching |
-| the holder changes within the year, once or more (Bretislav II dies on 22/12/1100; England in 1066: Edward, Harold II, William) | all, in order, each with its dates — a succession, not a doubt: no hatching. Which polity is painted under a town that changed hands (Barbastro, 18/10/1100) is the drawing's, the dev's |
+| the holder changes within the year, once or more (Bretislav II dies on 22/12/1100; England in 1066: Edward, Harold II, William) | all, in order, each with its dates — a succession, not a doubt: no hatching. Which territory is painted under a town that changed hands (Barbastro, 18/10/1100) is the drawing's, the dev's |
 
 **Where it lives**: in `core`, pure, tested with literals (`evidence-system.md` §3: the measure shared by the apps).
-The CMS shows it under the holder; the Cartographer compares a city with the polity drawn under it through it
+The CMS shows it under the holder; the Cartographer compares a city with the territory drawn under it through it
 (CARTO-435); the atlas, on click, later.
 
 ## Steps — in dependency order, each standing alone

@@ -1,4 +1,4 @@
-"""Land no polity holds (Natural Earth's land minus every fill), open to the sea, so the partition's faces miss it
+"""Land no territory holds (Natural Earth's land minus every fill), open to the sea, so the partition's faces miss it
 (Scania, 2026-11-29). A piece with sheets of the year inside goes to their holders — the whole piece to one holder, or shared
 between several by the nearest sheet — with 10 km of its sea; a piece with no sheet stays empty and is listed (the
 research). Run partition.py after it, so the new edges are shared.
@@ -9,7 +9,7 @@ import json, sys, math, time, collections
 sys.path.insert(0, ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from holder_polity import polity_of  # noqa: E402
+from holder_territory import territory_of  # noqa: E402
 from shapely.geometry import shape, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -18,16 +18,16 @@ mp = sys.argv[1].rstrip('/'); MIN = float(sys.argv[sys.argv.index('--min-km2') +
 MAX = 50000; REACH = 150   # km², km: a bigger piece is a zone of blur (the steppe, Siberia), never filled from sheets
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
-d = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
+d = json.load(open(mp + '/territories.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['territories']}
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 ft = STRtree(list(F.values())); fid = list(F)
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
-byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
+byt = {p['cmsId']: i for i, p in reg.items() if p.get('cmsId') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
-sheets = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x, byt, byw)) for x in c['cities']
+sheets = [(Point(x['place']['lon'], x['place']['lat']), territory_of(x, byt, byw)) for x in c['cities']
           if x['date'].get('at', {}).get('year') == d['year'] and x['place'].get('lon') is not None]
 sheets = [(p, i) for p, i in sheets if i]; st = STRtree([p for p, _ in sheets])
-# the land of the area the map covers (its polities' envelope)
+# the land of the area the map covers (its territories' envelope)
 env = unary_union(list(F.values())).envelope
 ne = [shape(f['geometry']).buffer(0) for f in json.load(open(compose.GEO + 'naturalearth/ne_10m_admin_1.geojson'))['features']]
 ne = [g for g in ne if g.intersects(env)]
@@ -37,7 +37,7 @@ for g in ne:
     rest = g.difference(unary_union(held)) if held else g
     free += [q for q in polys(rest.buffer(0)) if km2(q) > 0.5]
 free = [q for q in polys(unary_union(free).buffer(0)) if km2(q) >= MIN]
-log(f'1/3 {len(free)} pieces of land held by no polity, {sum(km2(q) for q in free):.0f} km²')
+log(f'1/3 {len(free)} pieces of land held by no territory, {sum(km2(q) for q in free):.0f} km²')
 add = collections.defaultdict(list); left = []
 for q in sorted(free, key=lambda q: -q.area):
     inside = [(sheets[j][0], sheets[j][1]) for j in st.query(q) if q.contains(sheets[j][0])]
@@ -60,11 +60,11 @@ for q in sorted(free, key=lambda q: -q.area):
         for i, ps in parts.items(): add[i].append(unary_union(ps))
         print('   shared', round(km2(q)), where, {i: round(km2(unary_union(ps))) for i, ps in parts.items()})
 for r in left: print('   left empty (no sheet)', *r)
-log(f'2/3 {sum(len(v) for v in add.values())} pieces to {len(add)} polities; {len(left)} left empty ({sum(r[0] for r in left)} km²)')
+log(f'2/3 {sum(len(v) for v in add.values())} pieces to {len(add)} territories; {len(left)} left empty ({sum(r[0] for r in left)} km²)')
 others = unary_union(list(F.values()))
 A, S = d['anchors'], d['anchorSource']; index = {}
 for n, a in enumerate(A): index.setdefault((a[0], a[1]), n)
-claims = {cl['polity']: cl for cl in d['claims']}
+claims = {cl['territory']: cl for cl in d['claims']}
 for i, ps in add.items():
     piece = unary_union(ps)
     lat = piece.centroid.y; k10 = 10 / (111.32 * math.cos(math.radians(lat)))
@@ -81,7 +81,7 @@ for i, ps in add.items():
                 if not idx or idx[-1] != n: idx.append(n)
             if len(set(idx)) >= 3: out.append(idx)
     if i in claims: claims[i]['rings'] = out
-    else: d['claims'].append({'polity': i, 'rings': out})
+    else: d['claims'].append({'territory': i, 'rings': out})
 if '--write' in sys.argv:
-    json.dump(d, open(mp + '/polities.json', 'w'), ensure_ascii=False, indent=2); log(f'3/3 written {mp}/polities.json')
+    json.dump(d, open(mp + '/territories.json', 'w'), ensure_ascii=False, indent=2); log(f'3/3 written {mp}/territories.json')
 else: log('3/3 plan only')

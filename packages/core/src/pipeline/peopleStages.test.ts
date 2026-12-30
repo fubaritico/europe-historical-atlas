@@ -5,7 +5,7 @@ import { homageLevels } from '../data/homageLevels'
 import { drawnPeoples, peopleStages } from './peopleStages'
 
 import type { PeopleStage } from './peopleStages'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 /** Moscow, a country, and a tribe under it; the Khazars, a people, a tribe under them and one under that tribe. */
 const YEAR = [
@@ -30,13 +30,13 @@ function stages(uncoloured: readonly string[] = []): PeopleStage[] {
 
 /**
  * One people's stages, as members and levels.
- * @param polity - the people
+ * @param territory - the people
  * @param from - the stages to look in
  * @returns its members, the level it is drawn from and the one it gives way at, stage by stage
  */
-function of(polity: string, from = stages()): unknown[] {
+function of(territory: string, from = stages()): unknown[] {
   return from
-    .filter((stage) => stage.polity === polity)
+    .filter((stage) => stage.territory === territory)
     .map((stage) => [stage.members, stage.from, stage.until])
 }
 
@@ -92,7 +92,7 @@ describe('peopleStages', () => {
         { id: 'franks', suzerain: null },
       ]
       expect(peopleStages(under, under, homageLevels(year))[0]).toMatchObject({
-        polity: 'avars',
+        territory: 'avars',
         members: ['pannonians', 'avars'],
       })
     })
@@ -119,13 +119,13 @@ describe('peopleStages', () => {
 })
 
 /**
- * A polity of the year, nothing filled in beyond its rank and colour.
+ * A territory of the year, nothing filled in beyond its rank and colour.
  * @param id - its id
  * @param rank - its rank
  * @param colour - its colour, `null` for the palette's
- * @returns the polity
+ * @returns the territory
  */
-const polity = (id: string, rank: string, colour: string | null): YearPolity => ({
+const territory = (id: string, rank: string, colour: string | null): YearTerritory => ({
   id,
   name: id,
   rank,
@@ -139,16 +139,16 @@ const polity = (id: string, rank: string, colour: string | null): YearPolity => 
 
 describe('drawnPeoples', () => {
   it('lists the coloured peoples that have ground, in the order it is laid', () => {
-    const polities = [
-      polity('landless', 'tribe', '#111111'),
-      polity('avars', 'tribe', null),
-      polity('sorbs', 'tribe', '#222222'),
-      polity('sami', 'people', 'none'),
-      polity('franks', 'empire', '#333333'),
+    const territories = [
+      territory('landless', 'tribe', '#111111'),
+      territory('avars', 'tribe', null),
+      territory('sorbs', 'tribe', '#222222'),
+      territory('sami', 'people', 'none'),
+      territory('franks', 'empire', '#333333'),
     ]
-    const regions = ['franks', 'sorbs', 'sami', undefined, 'avars'].map((polityId) => ({
-      polityId,
+    const regions = ['franks', 'sorbs', 'sami', undefined, 'avars'].map((territoryId) => ({
+      territoryId,
     }))
-    expect([...drawnPeoples(regions, polities)]).toEqual(['sorbs', 'avars'])
+    expect([...drawnPeoples(regions, territories)]).toEqual(['sorbs', 'avars'])
   })
 })

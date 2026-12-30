@@ -16,7 +16,7 @@ const REGIONS = ['king', 'duke', 'count']
 
 describe('regionBearers', () => {
   describe('happy path', () => {
-    it('gives every region to the polity whose colour it wears from afar', () => {
+    it('gives every region to the territory whose colour it wears from afar', () => {
       expect(regionBearers(REGIONS, HOMAGE, 0)).toEqual(['king', 'king', 'king'])
     })
   })
@@ -26,15 +26,15 @@ describe('regionBearers', () => {
       expect(regionBearers(REGIONS, HOMAGE, 1)).toEqual(['king', 'duke', 'duke'])
     })
 
-    it('gives every polity its own region at the deepest level', () => {
+    it('gives every territory its own region at the deepest level', () => {
       expect(regionBearers(REGIONS, HOMAGE, 2)).toEqual(REGIONS)
     })
   })
 
-  // L3: N/A — it refuses nothing itself; the homage refuses an unknown polity (L4).
+  // L3: N/A — it refuses nothing itself; the homage refuses an unknown territory (L4).
 
   describe('unmanaged errors', () => {
-    it('lets a region naming no polity of the year throw from the homage', () => {
+    it('lets a region naming no territory of the year throw from the homage', () => {
       expect(() => regionBearers(['nobody'], HOMAGE, 0)).toThrow(/nobody/)
     })
   })

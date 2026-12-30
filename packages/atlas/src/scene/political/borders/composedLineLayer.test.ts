@@ -145,7 +145,7 @@ describe('composedLineLayer', () => {
       expect(buildBorderStrokes(borders(0, 0), STYLE)).toEqual([])
     })
 
-    it('still draws the frontier when no two polities touch', () => {
+    it('still draws the frontier when no two territories touch', () => {
       const strokes = buildBorderStrokes(borders(0, 2), STYLE)
       expect(strokes.map(({ role }) => role)).toEqual(['far', 'side', 'side', 'frontier'])
     })

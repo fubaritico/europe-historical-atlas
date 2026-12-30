@@ -44,7 +44,7 @@ import type { PlannedFile } from './yearWritePlan'
  * Write the planned files: each one beside its target first, then all of them renamed into place.
  *
  * **Why the two passes.** A save interrupted half-way — a full disk, a killed server — must not leave a
- * year with a new `polities.json` beside an old `registry.json`: that pair would be refused at the next
+ * year with a new `territories.json` beside an old `registry.json`: that pair would be refused at the next
  * open, and the work of both saves lost to the author. Writing everything to `.tmp` first means a failure
  * leaves the previous year whole; only the renames can be interrupted, and each of those is atomic. The
  * manifest is the last file of the plan, so it is renamed last.
@@ -61,10 +61,10 @@ function writeAll(folder: DiskFolder, files: readonly PlannedFile[]): void {
  * @param folder - the map's name
  * @returns the three relative paths
  */
-function yearFilePaths(folder: string): { registry: string; polities: string; borders: string } {
+function yearFilePaths(folder: string): { registry: string; territories: string; borders: string } {
   return {
     registry: `${folder}/registry.json`,
-    polities: `${folder}/polities.json`,
+    territories: `${folder}/territories.json`,
     borders: `${folder}/borders.json`,
   }
 }
@@ -79,7 +79,7 @@ function stampOf(map: string, read: (relativePath: string) => string | null): st
   const paths = yearFilePaths(map)
   return yearStamp({
     registry: read(paths.registry),
-    polities: read(paths.polities),
+    territories: read(paths.territories),
     borders: read(paths.borders),
   })
 }

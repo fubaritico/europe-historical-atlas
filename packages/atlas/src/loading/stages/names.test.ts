@@ -77,7 +77,7 @@ describe('rebuildYearNames', () => {
       expect(rebuildNames).toHaveBeenCalledTimes(2)
     })
 
-    it('asks for every level, by the year’s polities, with the placement the dev chose', async () => {
+    it('asks for every level, by the year’s territories, with the placement the dev chose', async () => {
       const { context, placeYearNames } = stage()
       await rebuildYearNames(context, AUTHORED_YEAR)
       const request = placeYearNames.mock.calls[0]?.[0] as Parameters<
@@ -104,11 +104,11 @@ describe('rebuildYearNames', () => {
     })
 
     it('places the names again once the year is saved with other content', async () => {
-      const [first, ...rest] = AUTHORED_FILES.registry.polities
-      if (first === undefined) throw new Error('no polity in the test year')
+      const [first, ...rest] = AUTHORED_FILES.registry.territories
+      if (first === undefined) throw new Error('no territory in the test year')
       const registry = {
         ...AUTHORED_FILES.registry,
-        polities: [{ ...first, shortName: 'Francia' }, ...rest],
+        territories: [{ ...first, shortName: 'Francia' }, ...rest],
       }
       const saved = {
         ...AUTHORED_YEAR,
@@ -185,12 +185,12 @@ describe('rebuildYearNames', () => {
     })
 
     // CARTO-307: the short name entered in the Cartographer is written as is.
-    it('writes a polity’s own short name as it was entered', async () => {
-      const [first, ...rest] = AUTHORED_FILES.registry.polities
-      if (first === undefined) throw new Error('no polity in the test year')
+    it('writes a territory’s own short name as it was entered', async () => {
+      const [first, ...rest] = AUTHORED_FILES.registry.territories
+      if (first === undefined) throw new Error('no territory in the test year')
       const registry = {
         ...AUTHORED_FILES.registry,
-        polities: [{ ...first, shortName: 'Francia' }, ...rest],
+        territories: [{ ...first, shortName: 'Francia' }, ...rest],
       }
       const year = {
         ...AUTHORED_YEAR,
@@ -205,13 +205,13 @@ describe('rebuildYearNames', () => {
     })
 
     // The dev, 2026-10-29: « je veux pouvoir, dans certains cas, forcer le nom court ».
-    it('offers only the short name of a polity whose short name is forced, its full name kept for the others', async () => {
-      const [first, second, ...rest] = AUTHORED_FILES.registry.polities
+    it('offers only the short name of a territory whose short name is forced, its full name kept for the others', async () => {
+      const [first, second, ...rest] = AUTHORED_FILES.registry.territories
       if (first === undefined || second === undefined)
-        throw new Error('two polities wanted in the test year')
+        throw new Error('two territories wanted in the test year')
       const registry = {
         ...AUTHORED_FILES.registry,
-        polities: [{ ...first, forceShortName: true as const }, second, ...rest],
+        territories: [{ ...first, forceShortName: true as const }, second, ...rest],
       }
       const year = {
         ...AUTHORED_YEAR,
@@ -316,7 +316,7 @@ describe('rebuildYearNames', () => {
 
 /**
  * A placement whose levels refuse these countries.
- * @param refused - the polities each level found no room for
+ * @param refused - the territories each level found no room for
  * @returns the placement
  */
 const levels = (...refused: string[][]): Pick<YearNames, 'levels'> => ({
@@ -367,7 +367,7 @@ describe('missingNotes', () => {
 
 // ATLAS-310: a country no level names is said in the console, never left silent (the dev, 2026-10-11).
 describe('unplacedNote', () => {
-  const POLITIES = [
+  const TERRITORIES = [
     { id: 'duchy-of-naples', name: 'Duchy of Naples' },
     { id: 'duchy-of-amalfi', name: 'Duchy of Amalfi' },
     { id: 'republic-of-ragusa', name: 'Republic of Ragusa' },
@@ -375,7 +375,7 @@ describe('unplacedNote', () => {
 
   describe('happy path', () => {
     it('names the countries no room was found for, by their registry name', () => {
-      expect(unplacedNote(levels(['duchy-of-naples', 'duchy-of-amalfi']), POLITIES)).toBe(
+      expect(unplacedNote(levels(['duchy-of-naples', 'duchy-of-amalfi']), TERRITORIES)).toBe(
         '[atlas] No room for the name of 2 countries, at one level at least: Duchy of Naples, Duchy of Amalfi.'
       )
     })
@@ -386,7 +386,7 @@ describe('unplacedNote', () => {
       expect(
         unplacedNote(
           levels(['republic-of-ragusa'], ['duchy-of-naples', 'republic-of-ragusa']),
-          POLITIES
+          TERRITORIES
         )
       ).toBe(
         '[atlas] No room for the name of 2 countries, at one level at least: Duchy of Naples, Republic of Ragusa.'
@@ -398,7 +398,7 @@ describe('unplacedNote', () => {
 
   describe('edge cases', () => {
     it('says nothing when every country is named', () => {
-      expect(unplacedNote(levels([], []), POLITIES)).toBeNull()
+      expect(unplacedNote(levels([], []), TERRITORIES)).toBeNull()
     })
   })
 })
@@ -406,7 +406,7 @@ describe('unplacedNote', () => {
 // CARTO-307, the dev, 2026-10-29: « un pays sans nom court est signalé par la console ».
 describe('unshortenedNote', () => {
   describe('happy path', () => {
-    it('names the polities with no short name entered, by their formal name', () => {
+    it('names the territories with no short name entered, by their formal name', () => {
       expect(
         unshortenedNote([
           { id: 'fr', name: 'Kingdom of France' },
@@ -422,7 +422,7 @@ describe('unshortenedNote', () => {
   // L2, L3, L4: N/A — one list filtered into one sentence.
 
   describe('edge cases', () => {
-    it('says nothing when every polity has its short name', () => {
+    it('says nothing when every territory has its short name', () => {
       expect(
         unshortenedNote([{ id: 'en', name: 'Kingdom of England', shortName: 'England' }])
       ).toBeNull()
@@ -433,14 +433,14 @@ describe('unshortenedNote', () => {
 describe('rebuildYearNames, the countries named nowhere', () => {
   it('warns once a placement of the countries it found no room for', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const [first] = AUTHORED_FILES.registry.polities
-    if (first === undefined) throw new Error('no polity in the test year')
+    const [first] = AUTHORED_FILES.registry.territories
+    if (first === undefined) throw new Error('no territory in the test year')
     const { context } = stage(() =>
       Promise.resolve({ ...PLACED, levels: [{ placed: [], tooSmall: [first.id] }] })
     )
     await rebuildYearNames(context, AUTHORED_YEAR)
     expect(warn.mock.calls.filter(([text]) => String(text).includes('No room'))).toHaveLength(1)
-    // The year's polities have no short name: that is said once too.
+    // The year's territories have no short name: that is said once too.
     expect(warn.mock.calls.filter(([text]) => String(text).includes('no short name'))).toHaveLength(
       1
     )
@@ -457,7 +457,7 @@ function keyOfTestYear(): string {
   return namesKey(authored.year, { names: createDevState().names, bbox: authored.bbox, grid: META })
 }
 
-/** Names the build placed, one level, one polity too small to name. */
+/** Names the build placed, one level, one territory too small to name. */
 const BUILT: YearNames = {
   levels: [{ placed: [], tooSmall: ['byz'] }],
   gridWidth: NAME_GRID_WIDTH,
@@ -480,7 +480,7 @@ describe('rebuildYearNames, the names placed at the build', () => {
   describe('happy path', () => {
     it('lays the build’s names under the page’s key, without asking for a placement', async () => {
       const { context, sources, placeYearNames } = stage(undefined, () =>
-        Promise.resolve({ version: 1, key: keyOfTestYear(), names: BUILT })
+        Promise.resolve({ version: 2, key: keyOfTestYear(), names: BUILT })
       )
       await rebuildYearNames(context, AUTHORED_YEAR)
       expect(placeYearNames).not.toHaveBeenCalled()
@@ -501,7 +501,7 @@ describe('rebuildYearNames, the names placed at the build', () => {
     it('places the names here when the build placed them for another version of the year', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { context, sources } = stage(undefined, () =>
-        Promise.resolve({ version: 1, key: 'an older year', names: BUILT })
+        Promise.resolve({ version: 2, key: 'an older year', names: BUILT })
       )
       await rebuildYearNames(context, AUTHORED_YEAR)
       expect(sources.yearNames).toBe(PLACED)
@@ -522,7 +522,7 @@ describe('rebuildYearNames, the names placed at the build', () => {
   describe('edge cases', () => {
     it('keeps the build’s names, so the year comes back from the cache', async () => {
       const load = vi.fn(() =>
-        Promise.resolve({ version: 1 as const, key: keyOfTestYear(), names: BUILT })
+        Promise.resolve({ version: 2 as const, key: keyOfTestYear(), names: BUILT })
       )
       const { context } = stage(undefined, load)
       await rebuildYearNames(context, AUTHORED_YEAR)

@@ -5,7 +5,7 @@ import { pickCount, pickForAll, picksHeld } from '@europe-historical-atlas/core/
 import { togglePick } from '../../../utils/togglePick'
 
 import type { MapDifference, MapPicks } from '@europe-historical-atlas/core/data/mapSync'
-import type { SyncField, SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncField, SyncSide } from '@europe-historical-atlas/core/data/territorySync'
 
 /** The sides picked, and how they change. */
 export interface HeldPicks {
@@ -14,27 +14,27 @@ export interface HeldPicks {
   /** How many values are picked. */
   picked: number
   /**
-   * Tick or untick a side of a polity's field.
-   * @param polity - the polity
+   * Tick or untick a side of a territory's field.
+   * @param territory - the territory
    * @param field - the field
    * @param side - the side
    */
-  toggle: (polity: string, field: SyncField, side: SyncSide) => void
+  toggle: (territory: string, field: SyncField, side: SyncSide) => void
   /**
-   * Pick a side of a field for every polity, or none.
+   * Pick a side of a field for every territory, or none.
    * @param field - the field
    * @param side - the side, `null` for none
    */
   pickAll: (field: SyncField, side: SyncSide | null) => void
   /**
-   * Forget the picks of the polities written: what was refused, or left when it stopped, keeps its own.
-   * @param written - the polities, by id
+   * Forget the picks of the territories written: what was refused, or left when it stopped, keeps its own.
+   * @param written - the territories, by id
    */
   forget: (written: ReadonlySet<string>) => void
 }
 
 /**
- * The sides picked for a whole map (CARTO-842): for every polity of a field at once, or one by one.
+ * The sides picked for a whole map (CARTO-842): for every territory of a field at once, or one by one.
  * @param differences - what differs
  * @returns the picks, and the gestures
  */
@@ -48,8 +48,8 @@ export function useMapPicks(differences: readonly MapDifference[] | null): HeldP
   const picked = pickCount(picks)
 
   // Handlers
-  const toggle: HeldPicks['toggle'] = (polity, field, side) => {
-    setPicks((held) => ({ ...held, [polity]: togglePick(held[polity] ?? {}, field, side) }))
+  const toggle: HeldPicks['toggle'] = (territory, field, side) => {
+    setPicks((held) => ({ ...held, [territory]: togglePick(held[territory] ?? {}, field, side) }))
   }
   const pickAll: HeldPicks['pickAll'] = (field, side) => {
     setPicks((held) => pickForAll(held, differences ?? [], field, side))

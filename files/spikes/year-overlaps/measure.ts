@@ -1,8 +1,8 @@
 /**
- * How much the polities of a map cover one another — read-only, the map's files are never written. The plan of 1200
- * (`files/plans/historian/autonomy-and-1200.md`) asks it of `years/1200/`, which Cliopatria left with polities of
+ * How much the territories of a map cover one another — read-only, the map's files are never written. The plan of 1200
+ * (`files/plans/historian/autonomy-and-1200.md`) asks it of `years/1200/`, which Cliopatria left with territories of
  * several epochs laid over one another (`rules/known-issues/data.md`). The same computation the atlas hatches with
- * (`core/data/yearOverlaps`); each piece is weighed against the smaller of its two polities, so « Mann inside Alba »
+ * (`core/data/yearOverlaps`); each piece is weighed against the smaller of its two territories, so « Mann inside Alba »
  * reads 100 %.
  *
  *   packages/core/node_modules/.bin/tsx files/spikes/year-overlaps/measure.ts <years folder> <map>
@@ -13,11 +13,11 @@ import { join } from 'node:path'
 
 import { assembleAuthoredYear } from '../../../packages/core/src/data/yearConsistency'
 import { openYearDocument } from '../../../packages/core/src/data/yearDocument'
-import { polityShape } from '../../../packages/core/src/data/overlaps'
+import { territoryShape } from '../../../packages/core/src/data/overlaps'
 import { yearOverlaps } from '../../../packages/core/src/data/yearOverlaps'
 import {
   parseYearBorders,
-  parseYearPolities,
+  parseYearTerritories,
   parseYearRegistry,
 } from '../../../packages/core/src/data/yearSource'
 
@@ -59,33 +59,33 @@ const source = join(folder, map)
 const year = assembleAuthoredYear(
   {
     registry: parseYearRegistry(read('registry.json'), source),
-    polities: parseYearPolities(read('polities.json'), source),
+    territories: parseYearTerritories(read('territories.json'), source),
     borders: parseYearBorders(read('borders.json'), source),
   },
   source
 )
 const document = openYearDocument(year)
-const names = new Map(year.registry.polities.map((polity) => [polity.id, polity.name]))
+const names = new Map(year.registry.territories.map((territory) => [territory.id, territory.name]))
 const sizes = new Map<string, number>()
 const sizeOf = (id: string): number => {
   const known = sizes.get(id)
   if (known !== undefined) return known
-  const shape = polityShape(document, id)
+  const shape = territoryShape(document, id)
   const size = shape === null ? 0 : areaKm2(shape.shape)
   sizes.set(id, size)
   return size
 }
 const { pieces, refused } = yearOverlaps(document)
 const rows = pieces
-  .filter((piece) => piece.polities.length >= 2)
+  .filter((piece) => piece.territories.length >= 2)
   .map((piece) => {
-    const [a = '', b = ''] = piece.polities
+    const [a = '', b = ''] = piece.territories
     const area = areaKm2(piece.area)
     const smaller = Math.min(sizeOf(a), sizeOf(b))
     return { a, b, area, share: smaller === 0 ? 0 : area / smaller }
   })
   .sort((x, y) => y.share - x.share)
-console.warn(`${map}: ${String(year.registry.polities.length)} polities, ${String(rows.length)} pieces covered twice`)
+console.warn(`${map}: ${String(year.registry.territories.length)} territories, ${String(rows.length)} pieces covered twice`)
 for (const row of rows) {
   console.warn(
     `${String(Math.round(row.share * 100)).padStart(3)} %  ${String(Math.round(row.area)).padStart(7)} km²  ${names.get(row.a) ?? row.a}  ×  ${names.get(row.b) ?? row.b}`

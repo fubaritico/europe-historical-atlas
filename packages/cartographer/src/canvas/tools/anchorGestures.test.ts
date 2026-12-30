@@ -6,7 +6,7 @@ import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/docum
 import { createCartographerStore } from '../../state/store'
 import { screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { drawOutlineAt, testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { drawOutlineAt, testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { deleteSelected, editHandlesOf, insertOnStretch, targetStretches } from './anchorGestures'
 import { arrowDrag, arrowPress, arrowRelease, toolKey } from './toolGestures'
@@ -41,8 +41,12 @@ const EAST: [number, number][] = [
  */
 function openSquare(shared = false) {
   const store = testStore()
-  store.getState().createPolity(testPolity('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
-  store.getState().createPolity(testPolity('hre', 'Sacrum Imperium'), { kind: 'c', label: 'hre' })
+  store
+    .getState()
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
+  store
+    .getState()
+    .createTerritory(testTerritory('hre', 'Sacrum Imperium'), { kind: 'c', label: 'hre' })
   drawOutlineAt(store, 'fr', SQUARE)
   if (shared) drawOutlineAt(store, 'hre', EAST, [1, null, null, 2])
   store.getState().aimAt('fr')
@@ -51,8 +55,10 @@ function openSquare(shared = false) {
 }
 
 /** France's rings, as anchor indices. */
-function ringsOf(store: CartographerStoreHook, polityId: string): number[][] {
-  return store.getState().document.claims.find((claim) => claim.polity === polityId)?.rings ?? []
+function ringsOf(store: CartographerStoreHook, territoryId: string): number[][] {
+  return (
+    store.getState().document.claims.find((claim) => claim.territory === territoryId)?.rings ?? []
+  )
 }
 
 describe('anchorGestures', () => {
@@ -105,7 +111,7 @@ describe('anchorGestures', () => {
       expect(store.getState().rows.map((row) => row.label)).not.toContain('insert anchor')
     })
 
-    it('inserts into both polities when the stretch is their shared border', () => {
+    it('inserts into both territories when the stretch is their shared border', () => {
       const { store, context } = openSquare(true)
 
       insertOnStretch(context, 'fr', [303, 200])
@@ -115,7 +121,7 @@ describe('anchorGestures', () => {
       expect(ringsOf(store, 'hre')).toEqual([[1, 4, 5, 2, added]])
     })
 
-    it('removes a shared anchor from both rings, and names both polities', () => {
+    it('removes a shared anchor from both rings, and names both territories', () => {
       const { store, context, reports } = openSquare(true)
       context.session.selected = [1]
 
@@ -229,7 +235,7 @@ describe('anchorGestures', () => {
       expect(ringsOf(store, 'fr')).toEqual([[0, 1, 2, 3]])
     })
 
-    it('inserts nothing on another polity’s stretch — only the target is edited', () => {
+    it('inserts nothing on another territory’s stretch — only the target is edited', () => {
       const { store, context } = openSquare(true)
 
       insertOnStretch(context, 'fr', [400, 103])
@@ -254,7 +260,7 @@ describe('deleting a whole ring beside a shared border (review ARCH-002)', () =>
     const document = sharedBorderDocument()
     document.anchors.push([10, 50], [11, 50], [10, 51])
     document.anchorSource.push(0, 0, 0)
-    document.claims.find((claim) => claim.polity === 'fr-couronne')?.rings.push([6, 7, 8])
+    document.claims.find((claim) => claim.territory === 'fr-couronne')?.rings.push([6, 7, 8])
     const store = createCartographerStore({
       edition: { document, clone: cloneYearDocument },
       viewport: { viewport: { scale: 1, originX: 0, originY: 0 } },
@@ -273,7 +279,7 @@ describe('deleting a whole ring beside a shared border (review ARCH-002)', () =>
 })
 
 // The dev, 2026-10-15: from a suzerain, the anchors of its extent outline — a vassal's limit against a
-// foreign polity — are picked up like its own.
+// foreign territory — are picked up like its own.
 describe('anchorGestures — the extent’s handles', () => {
   describe('happy path', () => {
     it('picks up an anchor the context offers beyond the target’s own rings', () => {

@@ -19,7 +19,7 @@ export interface ShellBodyProps {
   rail?: ReactNode
   /** The map. The only zone that exists today. */
   canvas: ReactNode
-  /** The panels' column: `{Polities}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}` — docked or floating (CARTO-342). */
+  /** The panels' column: `{Territories}`, `{Line}`, `{Overrides}`, `{Layers}`, `{Cities}` — docked or floating (CARTO-342). */
   dock?: ReactNode
   /**
    * The panels' column width, in CSS pixels — or `null` when no panel is docked: the column disappears and the canvas

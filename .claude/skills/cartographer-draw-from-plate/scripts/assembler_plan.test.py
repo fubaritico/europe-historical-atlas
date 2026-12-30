@@ -74,16 +74,16 @@ class Added(unittest.TestCase):
 class RoundTrip(unittest.TestCase):
     def test_a_plan_read_back_gives_the_same_states_and_areas(self):
         plan, reg = X.build([state('a', square(0, 40)), state('b', square(5, 40, 2.0))], 1400)
-        back = A.polities_of_plan(plan, reg)
+        back = A.territories_of_plan(plan, reg)
         self.assertEqual([p['id'] for p in back], ['a', 'b'])
         self.assertAlmostEqual(PG.true_area_km2(back[1]['geometry']), PG.true_area_km2(square(5, 40, 2.0)), delta=50.0)
 
     def test_an_added_state_is_written_beside_the_others(self):
         plan, reg = X.build([state('a', square(0, 40))], 1400)
-        polities = A.polities_of_plan(plan, reg) + [state('c', square(10, 50))]
-        new_plan, new_reg = X.build(polities, 1400)
-        self.assertEqual([c['polity'] for c in new_plan['claims']], ['a', 'c'])
-        self.assertEqual(len(new_reg['polities']), 2)
+        territories = A.territories_of_plan(plan, reg) + [state('c', square(10, 50))]
+        new_plan, new_reg = X.build(territories, 1400)
+        self.assertEqual([c['territory'] for c in new_plan['claims']], ['a', 'c'])
+        self.assertEqual(len(new_reg['territories']), 2)
 
 
 if __name__ == '__main__':

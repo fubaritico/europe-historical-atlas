@@ -103,7 +103,7 @@ describe('overrideRows', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('names a polity the registry lacks by its id', () => {
+    it('names a territory the registry lacks by its id', () => {
       const doc = sharedBorderDocument()
       doc.pairs.push({
         between: ['fr-couronne', 'ghost'],
@@ -137,7 +137,7 @@ describe('overrideRows', () => {
 
     it('shows the vassals’ black between a vassal and its suzerain', () => {
       const doc = sharedBorderDocument()
-      const empire = doc.polities.find((polity) => polity.id === 'hre')
+      const empire = doc.territories.find((territory) => territory.id === 'hre')
       if (empire !== undefined) empire.suzerain = 'fr-couronne'
       doc.runs.push({ run: [1, 2], hand: null, weight: 2, source: null, note: null })
       expect(overrideRows(doc, EN)[0]?.shownColor).toBe('#000000')

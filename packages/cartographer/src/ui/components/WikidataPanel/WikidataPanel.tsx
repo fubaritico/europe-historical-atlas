@@ -8,7 +8,7 @@ import type { WikidataField } from '../../../wikidata/wikidataFacts'
 import type { WikidataView } from '../../utils/wikidataView'
 
 /**
- * What Wikidata says about the polity in the form (CARTO-243): its name, its years, its Wikipedia articles,
+ * What Wikidata says about the territory in the form (CARTO-243): its name, its years, its Wikipedia articles,
  * a warning when the year edited lies outside its dates, whether it calls itself a vassal state (CARTO-248),
  * and one button per field it can fill. The view of
  * the shell/view/binding split — literals in, a click out; the dialogue reads Wikidata and decides nothing
@@ -18,7 +18,7 @@ import type { WikidataView } from '../../utils/wikidataView'
  * differently shows *[Replace]*; it changes only on that click.
  *
  * **One live region, always there, holding only the short messages** (review A11Y-010): reading, failed,
- * unknown, not a polity, the anachronism. A region inserted already full is often not announced, and one
+ * unknown, not a territory, the anachronism. A region inserted already full is often not announced, and one
  * wrapping links and buttons would re-read them all; so the summary and the buttons sit outside it.
  */
 

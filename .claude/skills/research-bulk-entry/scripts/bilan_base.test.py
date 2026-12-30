@@ -74,9 +74,9 @@ def build(tmp, frames=True):
         os.makedirs(os.path.join(d, "resultats"))
         os.makedirs(os.path.join(d, "travail", "lots"))
         with open(os.path.join(d, "resultats", "cadre.tsv"), "w", encoding="utf-8") as f:
-            f.write("polity_qid\tpolity_name\tregions_or_districts\tsource_maps\nQ30\troyaume A\tîle\tCarte 1\n")
+            f.write("territory_qid\tterritory_name\tregions_or_districts\tsource_maps\nQ30\troyaume A\tîle\tCarte 1\n")
         with open(os.path.join(d, "travail", "lots", "old.json"), "w", encoding="utf-8") as f:
-            json.dump({"lot": "old", "places": [{"qid": "Q101", "name": "Ville", "region": "île", "expectedMacroQid": "Q30", "expectedMacroPolity": "royaume A"}]}, f)
+            json.dump({"lot": "old", "places": [{"qid": "Q101", "name": "Ville", "region": "île", "expectedMacroQid": "Q30", "expectedMacroTerritory": "royaume A"}]}, f)
     os.makedirs(os.path.join(arch, "workspaces/bulk-entry/research-log"), exist_ok=True)
     return db, arch
 
@@ -176,7 +176,7 @@ class Bilan(unittest.TestCase):
     def test_the_historians_frame_is_never_overwritten_and_lots_are_not_rewritten_by_accident(self):
         code, zone = self.run_bilan("--toutes")
         with open(os.path.join(zone, "resultats", "cadre.tsv"), "w", encoding="utf-8") as f:
-            f.write("polity_qid\tpolity_name\tregions_or_districts\tsource_maps\nQ30\troyaume A\tîle\tl'historien\n")
+            f.write("territory_qid\tterritory_name\tregions_or_districts\tsource_maps\nQ30\troyaume A\tîle\tl'historien\n")
         self.assertEqual(self.run_bilan("--toutes")[0], 1, "lots already there")
         first = sorted(os.listdir(os.path.join(zone, "travail", "lots")))[0][:-5]
         os.makedirs(os.path.join(zone, "travail", "chasse", first))
@@ -210,7 +210,7 @@ def place(name, top, lon, lat, pays="", weak="sans_ligne", expected=None):
     p = {"name": name, "lon": lon, "lat": lat, "pays": pays,
          "base": {"sommet": {"qid": "Q" + str(abs(hash(top)) % 1000), "nom": top}, "detenteur": top, "faiblesses": [weak]}}
     if expected:
-        p["expectedMacroQid"], p["expectedMacroPolity"] = expected
+        p["expectedMacroQid"], p["expectedMacroTerritory"] = expected
     return p
 
 

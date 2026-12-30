@@ -16,7 +16,7 @@ import type { YearClaim } from './yearFormat'
 
 /**
  * Whether one of a claim's rings is open.
- * @param claim - the claim, or a copied polity — what holds the open positions
+ * @param claim - the claim, or a copied territory — what holds the open positions
  * @param claim.open - the positions of its open rings
  * @param at - the ring's position in it
  * @returns `true` when the author left it open
@@ -103,8 +103,8 @@ export interface OutlineOf {
   ring: number[]
   /** Whether it is open. */
   open: boolean
-  /** The polity holding it. */
-  polity: string
+  /** The territory holding it. */
+  territory: string
 }
 
 /**
@@ -114,7 +114,11 @@ export interface OutlineOf {
  */
 export function everyOutline(claims: readonly YearClaim[]): OutlineOf[] {
   return claims.flatMap((claim) =>
-    claim.rings.map((ring, at) => ({ ring, open: isRingOpen(claim, at), polity: claim.polity }))
+    claim.rings.map((ring, at) => ({
+      ring,
+      open: isRingOpen(claim, at),
+      territory: claim.territory,
+    }))
   )
 }
 

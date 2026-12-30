@@ -8,7 +8,7 @@ spec.json:
    "prefer": [["winner id", "loser id"], ..],
    "gap_km": 10, "simplify_km": 0.4, "area_tol_pct": 0.5}
 
-The base plan's states are read back as polygons (`assembler_plan.polities_of_plan`), the added ones are laid beside them, and
+The base plan's states are read back as polygons (`assembler_plan.territories_of_plan`), the added ones are laid beside them, and
 `raccord_frontieres.raccord` makes ONE partition: where two states overlap or leave a strip, the border is the median line, except
 against a `prefer` loser, where the winner's own trace holds. Thresholds are TRUE km at `lat_ref`. numpy-free; shapely.
 """
@@ -61,7 +61,7 @@ def valid_polygons(geom):
     return parts[0] if len(parts) == 1 else MultiPolygon(parts)
 
 
-def join_states(polities: list, prefer: list, plane, gap_km: float = 10.0, simplify_km: float = 0.4, area_tol_pct: float = 0.5) -> tuple:
+def join_states(territories: list, prefer: list, plane, gap_km: float = 10.0, simplify_km: float = 0.4, area_tol_pct: float = 0.5) -> tuple:
     """Join the borders of all the states of a list into one partition, one pair of neighbours at a time.
 
     Each pair of states closer than twice `gap_km` goes through `raccord_frontieres.raccord` alone; the two joined polygons replace the
@@ -69,7 +69,7 @@ def join_states(polities: list, prefer: list, plane, gap_km: float = 10.0, simpl
     before the others touch it. (One joint run over every state failed on Voronoi cells squeezed between three or more states.)
 
     Args:
-        polities (list): dicts with 'id' and 'geometry' (in the working plane), as `assembler_plan.polities_of_plan` returns.
+        territories (list): dicts with 'id' and 'geometry' (in the working plane), as `assembler_plan.territories_of_plan` returns.
         prefer (list): (winner id, loser id) pairs.
         plane (plan_geo.Plane): converts true km to the working plane.
         gap_km (float): half the widest strip filled between two states, in true km.
@@ -77,14 +77,14 @@ def join_states(polities: list, prefer: list, plane, gap_km: float = 10.0, simpl
         area_tol_pct (float): the greatest area the simplification may move, in percent.
 
     Returns:
-        tuple: (the polities with their joined 'geometry', report dict: 'repaired' ids and 'pairs' joined as (a, b, overlap km2, strips km2)).
+        tuple: (the territories with their joined 'geometry', report dict: 'repaired' ids and 'pairs' joined as (a, b, overlap km2, strips km2)).
 
     Raises:
         RaccordError: if a pair fails its checks.
         ValueError: if `prefer` names a state that is not in the list.
     """
-    repaired = [p['id'] for p in polities if not p['geometry'].is_valid]
-    polys = {p['id']: valid_polygons(p['geometry']) for p in polities}
+    repaired = [p['id'] for p in territories if not p['geometry'].is_valid]
+    polys = {p['id']: valid_polygons(p['geometry']) for p in territories}
     unknown = sorted({c for pair in prefer for c in pair if c not in polys})
     if unknown:
         raise ValueError('prefer names unknown state(s): %s' % ', '.join(unknown))
@@ -99,7 +99,7 @@ def join_states(polities: list, prefer: list, plane, gap_km: float = 10.0, simpl
                               spacing_km=plane.km(0.5), simplify_km=plane.km(simplify_km), area_tol_pct=area_tol_pct)
         polys[a], polys[b] = out[a], out[b]
         joined_pairs.append((a, b, rep['overlap_km2'], rep['strips_km2']))
-    return [dict(p, geometry=polys[p['id']]) for p in polities], {'repaired': repaired, 'pairs': joined_pairs}
+    return [dict(p, geometry=polys[p['id']]) for p in territories], {'repaired': repaired, 'pairs': joined_pairs}
 
 
 def main() -> None:
@@ -110,19 +110,19 @@ def main() -> None:
         RaccordError: if the join fails its checks.
     """
     spec = json.load(open(sys.argv[1], encoding='utf-8'))
-    plan = json.load(open(os.path.join(spec['base'], 'polities.json'), encoding='utf-8'))
+    plan = json.load(open(os.path.join(spec['base'], 'territories.json'), encoding='utf-8'))
     registry = json.load(open(os.path.join(spec['base'], 'registry.json'), encoding='utf-8'))
-    polities = A.polities_of_plan(plan, registry)
+    territories = A.territories_of_plan(plan, registry)
     for add in spec['add']:
         geom = unary_union([PG.polygon(ring_of(p)) for p in add['rings']])
-        polities.append({'id': add['id'], 'name': add['name'], 'rank': add['rank'], 'colour': add['colour'], 'suzerain': None,
+        territories.append({'id': add['id'], 'name': add['name'], 'rank': add['rank'], 'colour': add['colour'], 'suzerain': None,
                          'wikidata': add.get('wikidata'), 'geometry': geom})
     plane = PG.Plane(spec.get('lat_ref', 47.0))
-    joined, report = join_states(polities, spec.get('prefer', []), plane, spec.get('gap_km', 10.0), spec.get('simplify_km', 0.4),
+    joined, report = join_states(territories, spec.get('prefer', []), plane, spec.get('gap_km', 10.0), spec.get('simplify_km', 0.4),
                                  spec.get('area_tol_pct', 0.5))
     new_plan, new_registry = X.build(joined, spec['year'])
     os.makedirs(spec['out'], exist_ok=True)
-    X.write(os.path.join(spec['out'], 'polities.json'), os.path.join(spec['out'], 'registry.json'), new_plan, new_registry)
+    X.write(os.path.join(spec['out'], 'territories.json'), os.path.join(spec['out'], 'registry.json'), new_plan, new_registry)
     if report['repaired']:
         print('géométrie invalide réparée (make_valid) : %s' % ', '.join(report['repaired']))
     for a, b, overlap, strips in report['pairs']:

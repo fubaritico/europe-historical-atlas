@@ -41,7 +41,7 @@ demand: `files/plans/evidence-system.md`; definitions: `files/plans/glossaire.md
 - **No exception outside the machine**: a case that does not fit changes the model, never gets a side path.
 - **Uncertainty has three causes** (vague · divided history · we do not know) and **two marks**: **blur** = the limit is
   uncertain, **hatching** = the belonging is; the *why* is on click. Nothing is shown more certain than it is.
-- **A polity is three things**: territory → the territory it depends on → the bond (the holder) last. First tier: direct vassals.
+- **A territory is three things**: territory → the territory it depends on → the bond (the holder) last. First tier: direct vassals.
 - **The atlas shows vassals by *c* through *a***: sovereigns crisp first, each vassal entering as well as it is known.
 - **Order**: the machine and the system first, grounded on the literature of map representation; I bring graded
   references (*found* / *from memory*) to the plan's §7, the dev reads them.

@@ -78,9 +78,9 @@ Scenario: move several anchors at once
 
 ```gherkin
 Scenario: a selected anchor is legible over any fill
-  Given an anchor sits on a polity whose fill is the slate blue palette slot `#54719b`
+  Given an anchor sits on a territory whose fill is the slate blue palette slot `#54719b`
   When I select it
-  Then the selection blue it takes is a reserved ink, never served to a polity
+  Then the selection blue it takes is a reserved ink, never served to a territory
   And it still separates from the fill underneath
 ```
 
@@ -196,9 +196,9 @@ Scenario: delete an anchor
 ```
 
 > **Walked by me, 2026-11-07** (Aragon–Zaragoza in 1100, from the sources): a shared anchor moved with the white arrow
-> moved for both polities, the fill of each following at once; two clicks of the Pen on the shared stretch, after
+> moved for both territories, the fill of each following at once; two clicks of the Pen on the shared stretch, after
 > *"Inserting a point into Kingdom of Aragon"* showed in the bar, each inserted one anchor into both rings, then dragged
-> with the white arrow — saved, 13 shared anchors, contiguous, only those two polities changed. **Not observed**: the
+> with the white arrow — saved, 13 shared anchors, contiguous, only those two territories changed. **Not observed**: the
 > insert-then-drag in one press the first rung describes — a press-and-drag of the Pen on the stretch inserted nothing,
 > driven by the browser extension, whose press comes in the same instant as its move. Not yet tried by hand; if the dev
 > sees the same, it belongs in `s99`.
@@ -220,12 +220,12 @@ Scenario: delete an anchor
 > **What the first rung does, and does not** (2026-10-11): a click on one of the **target's** stretches
 > inserts a point reported by eye into every ring over it, and keeping the pointer down drags it — two
 > undo steps, the insertion then the move. ‹delete›/‹backspace› remove the selected anchor from every
-> ring. **Not yet**: the confirmation naming both polities before a shared anchor goes (the result zone
+> ring. **Not yet**: the confirmation naming both territories before a shared anchor goes (the result zone
 > names them after, and one undo puts it back), and deleting several at once, which waits on the
 > marquee.
 
 ```gherkin
-Scenario: delete an anchor two polities stand on
+Scenario: delete an anchor two territories stand on
   Given an anchor on the Meuse is held by 2 paths
   When I select it and press ‹delete› or ‹backspace›
   Then I am told "held by 2 paths — France, Holy Roman Empire"
@@ -264,7 +264,7 @@ Scenario: select an edge
 ```
 
 ```gherkin
-Scenario: erase an edge two polities share
+Scenario: erase an edge two territories share
   Given the edge selected lies on the border France shares with the Empire
   When I press ‹delete› or ‹backspace›
   Then the edge is erased from both outlines, and no anchor is removed
@@ -303,14 +303,14 @@ Scenario: the selected edge goes
 Scenario: from afar, no edge
   Given the view is zoomed out too far for the tools to act
   When I click on the target's outline
-  Then no edge is selected — the click chooses the polity under it, as from afar it always did
+  Then no edge is selected — the click chooses the territory under it, as from afar it always did
   When an edge was selected before zooming out and I press ‹delete›
   Then it is refused, as for anchors: "too far to edit — zoom in (…)"
 ```
 
 > **Built 2026-11-08 (CARTO-397), not walked yet.** The dev's call, same evening: *"il faudrait qu'on puisse enlever
 > un trait entre deux points"* — and, for a shared edge, *"les deux pays à la fois … c'est spécialement pour les lacs"*:
-> a lake a border crosses is opened on both shores at once, each polity then closing its own. **Only the target's
+> a lake a border crosses is opened on both shores at once, each territory then closing its own. **Only the target's
 > edges are selected**, as only its anchors are: a neighbour's edge is reached by aiming the neighbour. An edge an undo
 > took away since the click is declined at ‹delete›, said in the console.
 
@@ -331,7 +331,7 @@ Scenario: from afar, no edge
 > correction"*). Its glyph is provisional until the dev draws it.
 
 ```gherkin
-Scenario: retrace a stretch of the aimed polity
+Scenario: retrace a stretch of the aimed territory
   Given the Emirate of the Balearic Islands is aimed at, and ⟨retrace⟩ is in hand
   When I click one of its anchors
   Then the run starts there, and the bar reads "Retracing … — click one of its anchors to end"
@@ -373,9 +373,9 @@ Scenario: what is refused, said before the click
 ```
 
 > **The dev's call, 2026-10-14 — "c'est les Obotrites qui comptent"**: the first version refused a stretch
-> through a junction (a third polity meeting it at one anchor), on the argument that it would open a gap
+> through a junction (a third territory meeting it at one anchor), on the argument that it would open a gap
 > there. Walked on the Obotrites, it blocked the correction for a neighbour the author was not editing. Now
-> the aimed polity is retraced and the one meeting it keeps its points; what that leaves between them is
+> the aimed territory is retraced and the one meeting it keeps its points; what that leaves between them is
 > visible, said, and corrected by retracing the neighbour. **A border shared along the whole stretch still
 > moves as one** — the sliver `H-06` forbids would come back otherwise. Whether a shared border may ever be
 > *detached* on purpose is asked, not decided (`s99`, `H-46`).
@@ -389,9 +389,9 @@ Scenario: what is refused, said before the click
 > smaller change. **What it found that is not the tool's**: the cape of Formentor is a contour of
 > its own in the coastline data, so no single coast line joins its two sides — the author removes the point
 > that strays and joins the two coast anchors. And the derivation of borders cost 5.7 s after every
-> gesture on 137 polities: fixed the same day (0.34 s).
+> gesture on 137 territories: fixed the same day (0.34 s).
 
-### Taking a territory — a polity with none yet (2026-11-13)
+### Taking a territory — a territory with none yet (2026-11-13)
 
 > The dev, carving Upper Lotharingia out of the Empire's own ground with ⟨retrace⟩: every press refused, *"the press is
 > on no anchor of Upper Lotharingia"* — it had none (read in the refusals' journal). Built the same day
@@ -416,7 +416,7 @@ Then nothing is drawn, the click is taken back, and the bar says the two are not
 ## The shared border — settled
 
 ```gherkin
-Scenario: move an anchor two polities stand on
+Scenario: move an anchor two territories stand on
   Given the Kingdom of France and the Holy Roman Empire both run along the Meuse
   And their two paths reference the same anchors
   When I move one of those anchors
@@ -428,7 +428,7 @@ Scenario: move an anchor two polities stand on
 
 ```gherkin
 Scenario: what the tool must never do
-  Given two polities run along the same stretch
+  Given two territories run along the same stretch
   Then they must never hold two separate copies of those anchors
   And no gesture in the tool produces such a copy
 ```
@@ -509,7 +509,7 @@ Scenario: the gesture in progress goes first
 > **The dev's call, 2026-10-11**: *"que ça enlève juste la fermeture de la zone"* — one step at a time,
 > as Illustrator does. **The document's history does not change for it**: a ring still enters the
 > document closed, in one step, so a saved file never holds an open outline; the reopening happens in
-> the session. It only reopens for the polity the Pen is drawing for — under another tool, the undo
+> the session. It only reopens for the territory the Pen is drawing for — under another tool, the undo
 > takes the ring back and says, in the console, that nothing was put back. A redo after a reopened
 > outline has been changed drops the change first: the author's edit is not overwritten silently.
 
@@ -532,7 +532,7 @@ Scenario: the gesture in progress goes first
 ## Reassigning ground
 
 ```gherkin
-Scenario: hand a piece of territory to another polity
+Scenario: hand a piece of territory to another territory
   Given Flanders is currently claimed by the Kingdom of France
   When I select the ring
   And I press [Reassign…]
@@ -541,6 +541,6 @@ Scenario: hand a piece of territory to another polity
   And both fills and the border between them refresh
 ```
 
-> **H-11 settled 2026-09-22: every drawn year is independent.** A ring belongs to its polity, in its year,
+> **H-11 settled 2026-09-22: every drawn year is independent.** A ring belongs to its territory, in its year,
 > as the format already has it — so reassigning is moving it from one list to the other. Sharing _inside_ a
 > year stays (H-06); sharing across years is refused.

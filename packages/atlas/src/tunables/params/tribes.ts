@@ -34,7 +34,7 @@ export const DEFAULT_TRIBE_PARAMS: TribeDevParams = { ...TRIBE_FEATHER }
 export interface TribeCut {
   /** How far a tribe's fade may reach past its outline, in kilometres. */
   readonly reachKm: number
-  /** How far a polity's ground cuts a spill, in kilometres. */
+  /** How far a territory's ground cuts a spill, in kilometres. */
   readonly claimReachKm: number
   /** Whether the colour spills past the outline — the `outset` mode alone. */
   readonly spill: boolean

@@ -13,16 +13,16 @@
  * fill. **A country under a people is no part of the ground**: it keeps its fill, in the people's colour.
  */
 
-import { uncolouredIds } from '../data/polityColours'
+import { uncolouredIds } from '../data/territoryColours'
 import { peopleShownFrom, unfilledIds } from '../data/tribes'
 
 import type { HomageLevels } from '../data/homageLevels'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 /** One ground drawn over a run of display levels. */
 export interface PeopleStage {
   /** The people whose colour and style it wears — of tributaries drawn as one, the first in the order they are drawn. */
-  readonly polity: string
+  readonly territory: string
   /** The peoples whose ground it is — the one alone, or a suzerain and those folded into it. */
   readonly members: readonly string[]
   /** The display level it is drawn from. */
@@ -34,7 +34,7 @@ export interface PeopleStage {
 /**
  * The grounds shown at one display level: the peoples drawn there, by the one whose colour each wears.
  * @param drawn - the peoples that have a colour, in the order they are drawn
- * @param unfilled - every polity of the year drawn with no fill
+ * @param unfilled - every territory of the year drawn with no fill
  * @param homage - the year's homage read as levels
  * @param level - the display level
  * @returns each ground's members, by the people it is drawn as
@@ -54,7 +54,7 @@ function groundsAt(
     const ground = block !== above || drawn.has(above) ? block : id
     blocks.set(ground, [...(blocks.get(ground) ?? []), id])
   }
-  // Tributaries as one ground go by no polity's id: the first of them stands for all, never a people under one.
+  // Tributaries as one ground go by no territory's id: the first of them stands for all, never a people under one.
   const headOf = (ground: string, members: readonly string[]): string =>
     drawn.has(ground)
       ? ground
@@ -66,19 +66,19 @@ function groundsAt(
  * The peoples a year draws: those with ground and a colour, in the order the ground is laid — the one list the map and
  * its banner read, since the first of a block gives it its colour.
  * @param regions - the year's regions, in the order they are drawn
- * @param polities - the year's polities
+ * @param territories - the year's territories
  * @returns their ids, in that order
  */
 export function drawnPeoples(
-  regions: readonly { readonly polityId?: string | undefined }[],
-  polities: readonly YearPolity[]
+  regions: readonly { readonly territoryId?: string | undefined }[],
+  territories: readonly YearTerritory[]
 ): Set<string> {
-  const unfilled = unfilledIds(polities)
-  const uncoloured = uncolouredIds(polities)
+  const unfilled = unfilledIds(territories)
+  const uncoloured = uncolouredIds(territories)
   return new Set(
-    regions.flatMap(({ polityId }) =>
-      polityId !== undefined && unfilled.has(polityId) && !uncoloured.has(polityId)
-        ? [polityId]
+    regions.flatMap(({ territoryId }) =>
+      territoryId !== undefined && unfilled.has(territoryId) && !uncoloured.has(territoryId)
+        ? [territoryId]
         : []
     )
   )
@@ -87,7 +87,7 @@ export function drawnPeoples(
 /**
  * Every ground a year's peoples are drawn as, each over the levels it lasts.
  * @param drawn - the peoples that have a colour, in the order they are drawn
- * @param unfilled - every polity of the year drawn with no fill (`unfilledIds`)
+ * @param unfilled - every territory of the year drawn with no fill (`unfilledIds`)
  * @param homage - the year's homage read as levels
  * @returns the stages, the farthest first; one per people, at every level, for a year whose peoples owe nobody
  */
@@ -100,14 +100,17 @@ export function peopleStages(
   let open = new Map<string, PeopleStage>()
   for (let level = 0; level <= homage.deepest; level += 1) {
     const next = new Map<string, PeopleStage>()
-    for (const [polity, members] of groundsAt(drawn, unfilled, homage, level)) {
-      const before = open.get(polity)
+    for (const [territory, members] of groundsAt(drawn, unfilled, homage, level)) {
+      const before = open.get(territory)
       const same = before?.members.join('\n') === members.join('\n')
-      next.set(polity, before && same ? before : { polity, members, from: level, until: null })
+      next.set(
+        territory,
+        before && same ? before : { territory, members, from: level, until: null }
+      )
     }
     // A ground the next level draws otherwise, or no more, ends there.
-    for (const [polity, stage] of open)
-      if (next.get(polity) !== stage) ended.push({ ...stage, until: level })
+    for (const [territory, stage] of open)
+      if (next.get(territory) !== stage) ended.push({ ...stage, until: level })
     open = next
   }
   return [...ended, ...open.values()]

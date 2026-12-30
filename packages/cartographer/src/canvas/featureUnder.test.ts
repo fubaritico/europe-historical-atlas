@@ -61,8 +61,8 @@ function inputs(at: Point, borders: readonly DerivedBorder[] = [SHARED, COAST]):
     borders,
     anchors: ANCHORS,
     territories: [
-      { polity: 'fr-couronne', rings: [ring([0, 1, 2, 3])] },
-      { polity: 'hre', rings: [ring([1, 4, 5, 2])] },
+      { territory: 'fr-couronne', rings: [ring([0, 1, 2, 3])] },
+      { territory: 'hre', rings: [ring([1, 4, 5, 2])] },
     ],
     at,
     radius: 8,
@@ -72,13 +72,13 @@ function inputs(at: Point, borders: readonly DerivedBorder[] = [SHARED, COAST]):
 
 describe('featureUnder', () => {
   describe('happy path', () => {
-    it('names the two polities a border separates, and their relation', () => {
+    it('names the two territories a border separates, and their relation', () => {
       expect(featureUnder(inputs([103, 50]))).toBe('Reaume de France – Sacrum Imperium · sovereign')
     })
   })
 
   describe('variants', () => {
-    it('names the polity whose fill the pointer is over, with its rank', () => {
+    it('names the territory whose fill the pointer is over, with its rank', () => {
       expect(featureUnder(inputs([40, 50]))).toBe('Reaume de France · kingdom')
     })
 
@@ -95,7 +95,7 @@ describe('featureUnder', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('falls back on the id for a polity the registry lacks, rather than naming nothing', () => {
+    it('falls back on the id for a territory the registry lacks, rather than naming nothing', () => {
       const stranger: DerivedBorder = { ...SHARED, between: ['ghost', 'hre'] }
       expect(featureUnder(inputs([103, 50], [stranger]))).toBe(
         'ghost – Sacrum Imperium · sovereign'

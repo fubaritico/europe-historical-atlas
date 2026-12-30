@@ -3,8 +3,8 @@ import { useEffect, useEffectEvent } from 'react'
 import type { CityMark } from '../../../../state/citiesSlice'
 
 /**
- * Scroll `{Cities}`' list to the city chosen (CARTO-384) — on the map with the white arrow, as `{Polities}` scrolls to
- * the polity chosen there — **by its place in the list, its row drawn or not** (CARTO-485: only the rows in view are in
+ * Scroll `{Cities}`' list to the city chosen (CARTO-384) — on the map with the white arrow, as `{Territories}` scrolls to
+ * the territory chosen there — **by its place in the list, its row drawn or not** (CARTO-485: only the rows in view are in
  * the page). A city the filters hide has no place, and nothing scrolls. The scroll follows the city chosen, never a
  * list filtered or sorted again under it.
  * @param cities - the cities listed, filtered and sorted

@@ -11,7 +11,7 @@ Read at the first run of `/auto-improve` in a session.
 | failed calls | same, last section | gestures redone |
 | research attempts per channel | `pnpm research-log` (journal on Acer) | which channel is slow or fruitless |
 | sheets entered per hour, per zone | `saisie.md` of the zone ÷ the zone's span (`/timeline`) | the research-and-entry yield |
-| polities drawn per hour, km² per run | `build_communes.py` logs, the map's file | the drawing yield |
+| territories drawn per hour, km² per run | `build_communes.py` logs, the map's file | the drawing yield |
 | wall time of a step | `measure.py` (call → result), the scripts' own `— N s` | what the dev waits for |
 
 ## The questions, per costly step

@@ -10,10 +10,10 @@ scénarios, ils donnent carrément la forme à l'application."_
 A mockup built on the inventory alone comes out plausible and wrong, because none of this is guessable
 from a list of components:
 
-- validating the polity form **switches to the Pen on its own**, with that polity as the target;
+- validating the territory form **switches to the Pen on its own**, with that territory as the target;
 - the drawing target stays on screen for as long as the Pen is active;
-- closing a ring inside another polity **asks who holds that ground**, right then;
-- a polity with no territory is kept, not discarded, and is the normal starting state;
+- closing a ring inside another territory **asks who holds that ground**, right then;
+- a territory with no ground is kept, not discarded, and is the normal starting state;
 - undo never changes the tool in your hand, and never moves the view.
 
 **Reading order for the design work:**
@@ -54,7 +54,7 @@ otherwise: the drawing surface should appear in any screen as a grey rectangle w
 ┌────────────────────────────────────────────────────────────────┐
 │ title bar — "Cartographer — 1110"  + modified marker           │
 ├───────────┬────────────────────────────────────┬───────────────┤
-│ {Tools}   │                                    │ {Polities}    │
+│ {Tools}   │                                    │ {Territories}    │
 │           │          the canvas                │ {Details}     │
 │ {Layers}  │        (code, not design)          │               │
 ├───────────┴────────────────────────────────────┴───────────────┤
@@ -62,7 +62,7 @@ otherwise: the drawing surface should appear in any screen as a grey rectangle w
 └────────────────────────────────────────────────────────────────┘
 ```
 
-Plus a **drawing-target notice**, raised when a polity is selected and withdrawing on its own — see "Bars and banners".
+Plus a **drawing-target notice**, raised when a territory is selected and withdrawing on its own — see "Bars and banners".
 
 ## Panels
 
@@ -71,8 +71,8 @@ Plus a **drawing-target notice**, raised when a polity is selected and withdrawi
 | `{Tools}`           | ⟨navigate⟩ · ⟨draw⟩ ‹P› · ⟨edit⟩ ‹A› · `[↶ Undo]` `[↷ Redo]` (disabled states carry the undo stack's only visible reading, and each names its step: "Undo — move anchor") |
 | `{Tools}` sub-strip | shown under ⟨draw⟩ only: ⟨free point⟩ · ⟨snap to river⟩ · ⟨snap to coast⟩                                                                                                 |
 | `{Layers}`          | backdrop · coastline · rivers · graticule · cities · fills · borders · unclaimed · diff. Each with visibility and opacity                                                 |
-| `{Polities}`        | the year's polities as a **nested tree**, like Illustrator's layers: a vassal sits under its lord, and `[+ New polity inside]` is what creates one. Colour swatch, name, rank. Markers: "no territory", "ended 1104", "begins 1115", licence, personal union. A branch is labelled with its relation ("owes France"); dragging a row asks before changing homage. Hover highlights the fill |
-| `{Details}`         | the selected polity's card, and the creation/edit form (below)                                                                                                            |
+| `{Territories}`        | the year's territories as a **nested tree**, like Illustrator's layers: a vassal sits under its lord, and `[+ New territory inside]` is what creates one. Colour swatch, name, rank. Markers: "no territory", "ended 1104", "begins 1115", licence, personal union. A branch is labelled with its relation ("owes France"); dragging a row asks before changing homage. Hover highlights the fill |
+| `{Details}`         | the selected territory's card, and the creation/edit form (below)                                                                                                            |
 | `{Hands}`           | border hands set by hand, listed as exceptions to the derived rules                                                                                                       |
 | `{Reference}`       | a hand-placed reference image, when one is loaded                                                                                                                         |
 
@@ -80,13 +80,13 @@ Plus a **drawing-target notice**, raised when a polity is selected and withdrawi
 
 |                                                    | fields / choices                                                                                                      |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **polity form** (creation and edit, the same form) | name · rank · status · exists from · exists to · suzerain · colour (or "automatic") · Wikidata id — `[OK]` `[Cancel]` |
+| **territory form** (creation and edit, the same form) | name · rank · status · exists from · exists to · suzerain · colour (or "automatic") · Wikidata id — `[OK]` `[Cancel]` |
 | **OHM identity import**                            | search box, result rows "name (Q…) — rank · status · no geometry", multi-select                                       |
-| **who holds this hole?**                           | an existing polity · a new polity · nobody, deliberately (+ a reason)                                                 |
+| **who holds this hole?**                           | an existing territory · a new territory · nobody, deliberately (+ a reason)                                                 |
 | **overlap between peers**                          | take the ground · leave it · adjust the outline, with the area in km²                                                 |
-| **save over an existing year**                     | "1110 already exists — 52 polities, 17 104 anchors, modified 3 days ago" → replace · choose another year · cancel     |
+| **save over an existing year**                     | "1110 already exists — 52 territories, 17 104 anchors, modified 3 days ago" → replace · choose another year · cancel     |
 | **delete a shared anchor**                         | "held by 2 paths — France, Holy Roman Empire" → confirm · cancel                                                      |
-| **delete a polity**                                | "appears in 1 year, holds 3 rings" → reassign to… · leave unclaimed · cancel                                          |
+| **delete a territory**                                | "appears in 1 year, holds 3 rings" → reassign to… · leave unclaimed · cancel                                          |
 | **merge duplicates**                               | which identity survives                                                                                               |
 | **unsaved work on close**                          | save · discard · cancel                                                                                               |
 
@@ -95,19 +95,19 @@ Plus a **drawing-target notice**, raised when a polity is selected and withdrawi
 |                           | content                                                                                                                                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **title bar**             | `Cartographer — <file> — <year>`, modified marker                                                                                                                                                                   |
-| **status bar**            | **At rest**: pointer coordinates · the polity holding that cell · scale in km/px · counts. **During a gesture, the action and whose it is** (the dev, 2026-10-08): "Drawing in Kingdom of France", "Selecting path from…", "Moving path from…", "Closing the outline of…", and "Select a polity to draw in" when there is no subject — see [s02](scenarii/s02-create-france-1100.md). This is the **continuous** guarantee that anchors land where the author thinks they do; the target notice only announces a change of subject and withdraws. **Plus transient results, shown at the same time and not instead**: "inserted 412 vertices from the coastline", "no river within 12 km", "undone off screen — [show me]". Two zones side by side (the dev, 2026-10-08: *"je ne vois pas pourquoi l’un prendrait la place de l’autre"*) — a result that blanked the action would hide the subject exactly when four hundred anchors are going down. **All of it in English**, this interface being English throughout |
-| **drawing-target notice** | "Drawing: Kingdom of France" + colour swatch, raised when a polity is selected in `{Polities}`. **Transient — about five seconds, then it withdraws** (the dev, 2026-10-08: *"un petit peu comme une sting bar"*), and never pinned to the cursor. It may instead shrink into a corner of the canvas viewport rather than vanish; **not decided, and not a priority**. What is non-negotiable is not the banner but the **refusal**: with no target the Pen places no anchor |
+| **status bar**            | **At rest**: pointer coordinates · the territory holding that cell · scale in km/px · counts. **During a gesture, the action and whose it is** (the dev, 2026-10-08): "Drawing in Kingdom of France", "Selecting path from…", "Moving path from…", "Closing the outline of…", and "Select a territory to draw in" when there is no subject — see [s02](scenarii/s02-create-france-1100.md). This is the **continuous** guarantee that anchors land where the author thinks they do; the target notice only announces a change of subject and withdraws. **Plus transient results, shown at the same time and not instead**: "inserted 412 vertices from the coastline", "no river within 12 km", "undone off screen — [show me]". Two zones side by side (the dev, 2026-10-08: *"je ne vois pas pourquoi l’un prendrait la place de l’autre"*) — a result that blanked the action would hide the subject exactly when four hundred anchors are going down. **All of it in English**, this interface being English throughout |
+| **drawing-target notice** | "Drawing: Kingdom of France" + colour swatch, raised when a territory is selected in `{Territories}`. **Transient — about five seconds, then it withdraws** (the dev, 2026-10-08: *"un petit peu comme une sting bar"*), and never pinned to the cursor. It may instead shrink into a corner of the canvas viewport rather than vanish; **not decided, and not a priority**. What is non-negotiable is not the banner but the **refusal**: with no target the Pen places no anchor |
 | **GPL banner** — dropped 06/11 (CARTO-182 archived) | persistent, on a read-only file: "GPL-3.0 source — reference only"                                                                                                                                                  |
 | **backdrop warning**      | "backdrop resolution exceeded — position from the vectors"                                                                                                                                                          |
 
 ## Buttons, by where they live
 
 - **file**: `[Open…]` · `[Open as reference…]` · `[Save]` · `[Save as…]` · `[Export for the atlas…]` · `[Load backdrop image…]`
-- **polities**: `[+ New polity]` · `[Edit properties…]` · `[Draw territory]` · `[Edit vertices]` · `[Add a name…]` · `[Reassign…]` · `[Remove from this year]` · `[Delete]`
-- **geometry**: `[Duplicate into the selected polity]` · `[Hand ▸ …]` · `[Reset anchor]`
+- **territories**: `[+ New territory]` · `[Edit properties…]` · `[Draw territory]` · `[Edit vertices]` · `[Add a name…]` · `[Reassign…]` · `[Remove from this year]` · `[Delete]`
+- **geometry**: `[Duplicate into the selected territory]` · `[Hand ▸ …]` · `[Reset anchor]`
 - **registry**: `[Registry]` · `[Merge…]` · `[Find duplicates]` · `[Hierarchy]` · `[Import identities from OHM…]`
 - **checking**: `[Check this year]` · `[Compare with…]` · `[Provenance report]` · `[Accept]` · `[Border hands]`
-- **zone**: `[Remove out-of-zone polities]`
+- **zone**: `[Remove out-of-zone territories]`
 
 ## Zoom controls — missing from the scenarios, found on the first mockup
 
@@ -165,7 +165,7 @@ puts every anchor in the wrong place, and it is invisible until someone measures
 
 ## The backdrop image for mockups
 
-Design the panels **over the real terrain**, not over grey. The reason is concrete: the polity palette runs
+Design the panels **over the real terrain**, not over grey. The reason is concrete: the territory palette runs
 from gold `#d4b24a` to slate blue `#54719b` over a parchment ground, which is what makes a blue selection
 colour disappear on a blue country. That class of mistake is obvious on sight and invisible in a
 description.
@@ -173,7 +173,7 @@ description.
 Two ways to get the image, and the cheap one is enough:
 
 1. **A screenshot of the atlas** — `pnpm dev`, **political layer off** (the Cartographer's backdrop is the
-   terrain without the polity tint), Europe framed flat. Costs nothing and is literally what the user will
+   terrain without the territory tint), Europe framed flat. Costs nothing and is literally what the user will
    see.
 2. **Bake it in Node** — `pipeline/composeTerrainRgba` is pure, with no DOM and no three.js (the ESLint
    boundary enforces it), so a ~40-line spike can read the DEM and the land mask, compose, and write a PNG
@@ -186,15 +186,15 @@ Two ways to get the image, and the cheap one is enough:
 each saying what is wrong, where, and what it would take to fix; clicking frames it on the canvas. Plus one
 line: "publishable: yes / no". It is the contributor's to-do list and the only completion gauge.
 
-**The registry** ([s07](scenarii/s07-manage-the-registry.md)) — every polity **of the open year**: name,
+**The registry** ([s07](scenarii/s07-manage-the-registry.md)) — every territory **of the open year**: name,
 rank, existence dates, suzerain, colour, Wikidata id. Filterable by name and rank, with "no territory"
 marked. Corrected 2026-09-27: one registry per year, so there is no "which years it appears in".
 
 ## Screens worth mocking first
 
-1. **The editor at rest** — a year open, polities listed, nothing selected. Establishes the whole layout.
+1. **The editor at rest** — a year open, territories listed, nothing selected. Establishes the whole layout.
 2. **Drawing** — Pen active, target notice up, sub-strip visible, status bar live. The mockup draws it as a permanent banner, which the dev revised on 2026-10-08: read it as the notice in the instant it is raised.
-3. **The polity form** — used at creation and at edit, so it carries the identity model.
+3. **The territory form** — used at creation and at edit, so it carries the identity model.
 4. **The check report** — the densest list, and the one that decides whether the tool feels finished.
 
 ## To add to the existing mockups — 2026-09-27
@@ -202,7 +202,7 @@ marked. Corrected 2026-09-27: one registry per year, so there is no "which years
 The five screens in `design/` predate three decisions and do not show them. None needs a redesign; each is
 an addition to a panel that already exists.
 
-1. **`{Polities}` becomes a nested tree** ([s08](scenarii/s08-vassalage.md)) — the dev's request, the one
+1. **`{Territories}` becomes a nested tree** ([s08](scenarii/s08-vassalage.md)) — the dev's request, the one
    that matters most because it changes a gesture rather than a display: a vassal is created *inside* its
    lord, so the relation can no longer be forgotten in a form field. To show: the disclosure triangles, two
    levels of indent (France → Aquitaine → Poitou), the relation label on the branch, and the confirmation
@@ -210,7 +210,7 @@ an addition to a panel that already exists.
    is homage, not stacking, and the mockup has to make that legible or the metaphor misleads.
 2. **The three marks on a derived year** ([s05](scenarii/s05-derive-a-year.md)) — "carried over", "ended
    1104", "begins 1115", with the counts line and the filter. Plus the **dashed ghost** on canvas for an
-   ended polity: visible, not rendered.
+   ended territory: visible, not rendered.
 3. **`{Overrides}`** ([s13](scenarii/s13-overrides.md)) — a panel that does not exist in any screen yet:
    rows grouped by kind, each with its target, the derived value it replaced, `[Clear]` and `[Show me]`, and
    the count in the status bar. Plus the **style bar** that appears when a marquee has selected segments:

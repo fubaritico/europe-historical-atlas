@@ -3,16 +3,16 @@ import { insideRing } from './geo.mjs'
 /**
  * A map of `years/` as the measures need it — read once, then queried by pure functions.
  *
- * The files are the Cartographer's own (`polities.json`: an anchor table and rings of indices; `registry.json`: the
- * polities' identities). Nothing here writes: a map is changed in the Cartographer, never by a script (the skill's
+ * The files are the Cartographer's own (`territories.json`: an anchor table and rings of indices; `registry.json`: the
+ * territories' identities). Nothing here writes: a map is changed in the Cartographer, never by a script (the skill's
  * first rule).
  */
 
 /**
  * @typedef {import('./geo.mjs').LonLat} LonLat
- * @typedef {{ polity: string, rings: number[][] }} Claim
+ * @typedef {{ territory: string, rings: number[][] }} Claim
  * @typedef {{ id: string, name: string, wikidata?: string | null, existsFrom?: number | null,
- *   existsTo?: number | null }} RegistryPolity
+ *   existsTo?: number | null }} RegistryTerritory
  */
 
 /**
@@ -20,28 +20,28 @@ import { insideRing } from './geo.mjs'
  * @typedef {object} YearMap
  * @property {number} year - the year the folder draws
  * @property {LonLat[]} anchors - every anchor, by index
- * @property {Claim[]} claims - each polity's rings, as lists of anchor indices
- * @property {Map<string, string>} polityByQid - the registry's Wikidata ids, to the polity ids of the map
- * @property {RegistryPolity[]} registry - the registry's polities, as written
+ * @property {Claim[]} claims - each territory's rings, as lists of anchor indices
+ * @property {Map<string, string>} territoryByQid - the registry's Wikidata ids, to the territory ids of the map
+ * @property {RegistryTerritory[]} registry - the registry's territories, as written
  */
 
 /**
  * Build a map from the two files' contents.
- * @param {{ year: number, anchors: LonLat[], claims: Claim[] }} polities - `polities.json`, parsed
- * @param {{ polities: RegistryPolity[] }} registry - `registry.json`, parsed
+ * @param {{ year: number, anchors: LonLat[], claims: Claim[] }} territories - `territories.json`, parsed
+ * @param {{ territories: RegistryTerritory[] }} registry - `registry.json`, parsed
  * @returns {YearMap} the map
  */
-export function yearMapFrom(polities, registry) {
-  const polityByQid = new Map()
-  for (const polity of registry.polities) {
-    if (polity.wikidata) polityByQid.set(polity.wikidata, polity.id)
+export function yearMapFrom(territories, registry) {
+  const territoryByQid = new Map()
+  for (const territory of registry.territories) {
+    if (territory.wikidata) territoryByQid.set(territory.wikidata, territory.id)
   }
   return {
-    year: polities.year,
-    anchors: polities.anchors,
-    claims: polities.claims,
-    polityByQid,
-    registry: registry.polities,
+    year: territories.year,
+    anchors: territories.anchors,
+    claims: territories.claims,
+    territoryByQid,
+    registry: registry.territories,
   }
 }
 
@@ -53,7 +53,7 @@ export function yearMapFrom(polities, registry) {
  */
 export function readYearMap(folder, readJson) {
   return yearMapFrom(
-    /** @type {never} */ (readJson(`${folder}/polities.json`)),
+    /** @type {never} */ (readJson(`${folder}/territories.json`)),
     /** @type {never} */ (readJson(`${folder}/registry.json`))
   )
 }
@@ -69,10 +69,10 @@ export function ringPoints(map, ring) {
 }
 
 /**
- * Every polity holding a point — even-odd over each polity's rings, so a hole carved by a vassal is out.
+ * Every territory holding a point — even-odd over each territory's rings, so a hole carved by a vassal is out.
  * @param {YearMap} map - the map
  * @param {LonLat} point - the point
- * @returns {string[]} polity ids; empty on the sea or on ground nobody claims
+ * @returns {string[]} territory ids; empty on the sea or on ground nobody claims
  */
 export function holdersAt(map, point) {
   return map.claims
@@ -80,7 +80,7 @@ export function holdersAt(map, point) {
       (claim) =>
         claim.rings.filter((ring) => insideRing(point, ringPoints(map, ring))).length % 2 === 1
     )
-    .map((claim) => claim.polity)
+    .map((claim) => claim.territory)
 }
 
 /**
@@ -94,9 +94,9 @@ export function segmentKey(a, b) {
 }
 
 /**
- * Who holds each segment — a border is a segment held by two polities.
+ * Who holds each segment — a border is a segment held by two territories.
  * @param {YearMap} map - the map
- * @returns {Map<string, Set<string>>} segment key to the polities whose rings run along it
+ * @returns {Map<string, Set<string>>} segment key to the territories whose rings run along it
  */
 export function segmentOwners(map) {
   const owners = new Map()
@@ -105,7 +105,7 @@ export function segmentOwners(map) {
       ring.forEach((anchor, k) => {
         const key = segmentKey(anchor, ring[(k + 1) % ring.length])
         if (!owners.has(key)) owners.set(key, new Set())
-        owners.get(key).add(claim.polity)
+        owners.get(key).add(claim.territory)
       })
     }
   }
@@ -113,18 +113,18 @@ export function segmentOwners(map) {
 }
 
 /**
- * Each consecutive vertex triple of every ring of a polity, or of every polity.
+ * Each consecutive vertex triple of every ring of a territory, or of every territory.
  * @param {YearMap} map - the map
- * @param {string | undefined} polity - one polity id, or every polity when omitted
- * @returns {{ polity: string, at: number, previous: number, next: number }[]} one entry per vertex
+ * @param {string | undefined} territory - one territory id, or every territory when omitted
+ * @returns {{ territory: string, at: number, previous: number, next: number }[]} one entry per vertex
  */
-export function ringVertices(map, polity) {
+export function ringVertices(map, territory) {
   return map.claims
-    .filter((claim) => polity === undefined || claim.polity === polity)
+    .filter((claim) => territory === undefined || claim.territory === territory)
     .flatMap((claim) =>
       claim.rings.flatMap((ring) =>
         ring.map((at, k) => ({
-          polity: claim.polity,
+          territory: claim.territory,
           at,
           previous: ring[(k - 1 + ring.length) % ring.length],
           next: ring[(k + 1) % ring.length],

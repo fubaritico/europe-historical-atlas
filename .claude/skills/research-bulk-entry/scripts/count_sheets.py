@@ -5,7 +5,7 @@ base only (cms.db, read-only). The zone is a box of longitudes and latitudes.
   python3 -I count_sheets.py <year> <west> <south> <east> <north> [--list]
 
 The holder of a sheet is carried by: nothing (`sans détenteur`); a holder with no line (`détenteur sans ligne` —
-copied from the polity drawn under the city); lines of an encyclopaedia only (`Wikipédia seule`); a line of a work
+copied from the territory drawn under the city); lines of an encyclopaedia only (`Wikipédia seule`); a line of a work
 (`un ouvrage cité` — to re-read in its text: the old ones came through agents' reports). `--list` names the places.
 """
 

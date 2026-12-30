@@ -7,8 +7,8 @@
  * was recorded under — a point keeps its source wherever it goes. Pasting (`paste.ts`) puts each point **in place**,
  * at those coordinates, as a new anchor of the target map: it shares none with the map's own.
  *
- * **What it holds is either polities or points** — one pastes what one selected: a polity whole, sheet and outline,
- * or several from `{Polities}`; or **any points**, whatever they make (the dev, 2026-11-05: *"it's the points we
+ * **What it holds is either territories or points** — one pastes what one selected: a territory whole, sheet and outline,
+ * or several from `{Territories}`; or **any points**, whatever they make (the dev, 2026-11-05: *"it's the points we
  * want … that they make one or several outlines is not my business"*). The points are sorted into **pieces** along
  * the outlines they lie on — a whole closed outline, or a run of points that follow one another
  * (`files/plans/cartographer/open-outlines.md`).
@@ -18,12 +18,12 @@ import { z } from 'zod/mini'
 
 import { everyOutline, isRingOpen, outlineFloor } from '../data/outlines'
 import { MIN_OPEN_ANCHORS } from '../data/yearDocument'
-import { yearPolitySchema } from '../data/yearFormat'
+import { yearTerritorySchema } from '../data/yearFormat'
 
 import type { Provenance } from './documentEdits'
 import type { OutlineOf } from '../data/outlines'
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 /** One copied point: where it is, and what it was taken from. */
 export interface ClipboardPoint {
@@ -33,36 +33,36 @@ export interface ClipboardPoint {
   provenance: Provenance
 }
 
-/** One copied polity: its sheet, and its rings resolved into points. */
-export interface CopiedPolity {
+/** One copied territory: its sheet, and its rings resolved into points. */
+export interface CopiedTerritory {
   /** The sheet, copied — id included, though a paste never trusts it to be free. */
-  polity: YearPolity
+  territory: YearTerritory
   /**
    * Its suzerain's name in the map it was copied from, or `null` when it is sovereign — said back when the target
    * map does not hold that suzerain, since only its id travels in the sheet.
    */
   suzerainName: string | null
-  /** Every ring of its claim, each point in place; empty for a polity with no territory. */
+  /** Every ring of its claim, each point in place; empty for a territory with no ground. */
   rings: ClipboardPoint[][]
   /** The positions in {@link rings} of its open outlines, as the claim holds them; absent when every one is closed. */
   open?: number[] | undefined
 }
 
-/** Polities copied from a map — one, or several selected in `{Polities}`. */
-export interface CopiedPolities {
+/** Territories copied from a map — one, or several selected in `{Territories}`. */
+export interface CopiedTerritories {
   /** What the clipboard holds. */
-  kind: 'polities'
+  kind: 'territories'
   /** The map they were copied from — its folder's name, said back when pasting. */
   map: string
-  /** The polities, in the order the map lists them. */
-  polities: CopiedPolity[]
+  /** The territories, in the order the map lists them. */
+  territories: CopiedTerritory[]
 }
 
 /** One piece of the points copied: a whole closed outline, or points that follow one another along one. */
 export interface CopiedPiece {
   /**
    * Whether it is a whole closed outline, closure implied. Pasted, it is added as one more outline; a piece that is
-   * not closed is merged into the polity's outline, or left open when nothing is drawn.
+   * not closed is merged into the territory's outline, or left open when nothing is drawn.
    */
   closed: boolean
   /** The points, in the outline's order — two at least, three when closed. */
@@ -75,18 +75,18 @@ export interface CopiedPoints {
   kind: 'points'
   /** The map they were copied from. */
   map: string
-  /** The name of the polity the points were copied from — the one aimed at, said back in the status bar. */
-  polity: string
-  /** The pieces, the polity aimed at's first. */
+  /** The name of the territory the points were copied from — the one aimed at, said back in the status bar. */
+  territory: string
+  /** The pieces, the territory aimed at's first. */
   pieces: CopiedPiece[]
 }
 
 /** What the clipboard holds. */
-export type ClipboardContent = CopiedPolities | CopiedPoints | CopiedSheet
+export type ClipboardContent = CopiedTerritories | CopiedPoints | CopiedSheet
 
 /**
- * A polity's sheet copied alone, without its outline — « Copier la fiche », ‹shift+cmd+C› (the dev, 2026-11-05: the
- * polity whole with ‹cmd+C›, its sheet alone with ‹shift+cmd+C›). Pasted onto a polity of another map, field by field.
+ * A territory's sheet copied alone, without its outline — « Copier la fiche », ‹shift+cmd+C› (the dev, 2026-11-05: the
+ * territory whole with ‹cmd+C›, its sheet alone with ‹shift+cmd+C›). Pasted onto a territory of another map, field by field.
  */
 export interface CopiedSheet {
   /** What the clipboard holds. */
@@ -94,7 +94,7 @@ export interface CopiedSheet {
   /** The map it was copied from. */
   map: string
   /** The sheet, copied. */
-  polity: YearPolity
+  territory: YearTerritory
   /** Its suzerain's name in the map it was copied from, or `null` when it is sovereign. */
   suzerainName: string | null
 }
@@ -120,64 +120,64 @@ function pointOf(doc: YearDocument, index: number): ClipboardPoint {
 }
 
 /**
- * A polity's name, by its id.
+ * A territory's name, by its id.
  * @param doc - the map
- * @param id - the polity's id, or `null`
+ * @param id - the territory's id, or `null`
  * @returns its name, or `null` when the id is `null`
- * @throws when the id names no polity of the map — a suzerain the registry lacks is refused when a map opens, so
+ * @throws when the id names no territory of the map — a suzerain the registry lacks is refused when a map opens, so
  *   this is a defect said loudly, never a name made up
  */
 function nameOf(doc: YearDocument, id: string | null): string | null {
   if (id === null) return null
-  const found = doc.polities.find((polity) => polity.id === id)
+  const found = doc.territories.find((territory) => territory.id === id)
   if (found === undefined) {
-    throw new Error(`[Cartographer] the suzerain "${id}" names no polity of the map.`)
+    throw new Error(`[Cartographer] the suzerain "${id}" names no territory of the map.`)
   }
   return found.name
 }
 
 /**
- * Copy polities, sheet and outline, resolved into points.
+ * Copy territories, sheet and outline, resolved into points.
  * @param doc - the map being copied from
- * @param polityIds - the polities selected
+ * @param territoryIds - the territories selected
  * @param map - the map's name
- * @returns the copy, in the map's order; `null` when none of the ids names a polity of the map
+ * @returns the copy, in the map's order; `null` when none of the ids names a territory of the map
  */
-export function copyPolities(
+export function copyTerritories(
   doc: YearDocument,
-  polityIds: readonly string[],
+  territoryIds: readonly string[],
   map: string
-): CopiedPolities | null {
-  const wanted = new Set(polityIds)
-  const polities = doc.polities
-    .filter((polity) => wanted.has(polity.id))
-    .map((polity): CopiedPolity => {
-      const claim = doc.claims.find((each) => each.polity === polity.id)
+): CopiedTerritories | null {
+  const wanted = new Set(territoryIds)
+  const territories = doc.territories
+    .filter((territory) => wanted.has(territory.id))
+    .map((territory): CopiedTerritory => {
+      const claim = doc.claims.find((each) => each.territory === territory.id)
       return {
-        polity: structuredClone(polity),
-        suzerainName: nameOf(doc, polity.suzerain),
+        territory: structuredClone(territory),
+        suzerainName: nameOf(doc, territory.suzerain),
         rings: (claim?.rings ?? []).map((ring) => ring.map((index) => pointOf(doc, index))),
         ...(claim?.open === undefined ? {} : { open: [...claim.open] }),
       }
     })
-  return polities.length === 0 ? null : { kind: 'polities', map, polities }
+  return territories.length === 0 ? null : { kind: 'territories', map, territories }
 }
 
 /**
- * Copy a polity's sheet alone, its outline left behind.
+ * Copy a territory's sheet alone, its outline left behind.
  * @param doc - the map being copied from
- * @param polityId - the polity selected
+ * @param territoryId - the territory selected
  * @param map - the map's name
- * @returns the copy, or `null` when no polity of the map has that id
+ * @returns the copy, or `null` when no territory of the map has that id
  */
-export function copySheet(doc: YearDocument, polityId: string, map: string): CopiedSheet | null {
-  const polity = doc.polities.find((each) => each.id === polityId)
-  if (polity === undefined) return null
+export function copySheet(doc: YearDocument, territoryId: string, map: string): CopiedSheet | null {
+  const territory = doc.territories.find((each) => each.id === territoryId)
+  if (territory === undefined) return null
   return {
     kind: 'sheet',
     map,
-    polity: structuredClone(polity),
-    suzerainName: nameOf(doc, polity.suzerain),
+    territory: structuredClone(territory),
+    suzerainName: nameOf(doc, territory.suzerain),
   }
 }
 
@@ -224,13 +224,13 @@ export interface PointsCopy {
 }
 
 /**
- * Copy any points selected, sorted into pieces along the outlines they lie on — the polity aimed at's outlines first,
- * so a border two polities share is copied as the one aimed at runs it. A point shared by two outlines goes into the
+ * Copy any points selected, sorted into pieces along the outlines they lie on — the territory aimed at's outlines first,
+ * so a border two territories share is copied as the one aimed at runs it. A point shared by two outlines goes into the
  * first piece that takes it.
  * @param doc - the map being copied from
  * @param anchors - the anchors selected
  * @param map - the map's name
- * @param aimedAt - the polity selected, whose outlines are read first, or `null`
+ * @param aimedAt - the territory selected, whose outlines are read first, or `null`
  * @returns the copy and the points left out
  */
 export function copyPoints(
@@ -241,7 +241,7 @@ export function copyPoints(
 ): PointsCopy {
   const remaining = new Set(anchors)
   const outlines = everyOutline(doc.claims).sort(
-    (a, b) => Number(b.polity === aimedAt) - Number(a.polity === aimedAt)
+    (a, b) => Number(b.territory === aimedAt) - Number(a.territory === aimedAt)
   )
   const pieces: CopiedPiece[] = []
   let owner: string | null = null
@@ -251,16 +251,16 @@ export function copyPoints(
       const indices = run.positions.flatMap((at) => outline.ring.slice(at, at + 1))
       pieces.push({ closed: run.whole, points: indices.map((index) => pointOf(doc, index)) })
       for (const index of indices) remaining.delete(index)
-      owner ??= outline.polity
+      owner ??= outline.territory
     }
   }
   const name = owner === null ? null : nameOf(doc, owner)
-  const copy = name === null ? null : { kind: 'points' as const, map, polity: name, pieces }
+  const copy = name === null ? null : { kind: 'points' as const, map, territory: name, pieces }
   return { copy, alone: remaining.size }
 }
 
 /**
- * Whether a copied polity's open positions name rings it has, ascending and each once, and every ring holds its
+ * Whether a copied territory's open positions name rings it has, ascending and each once, and every ring holds its
  * floor — the year file's rule (`claimHoldsTogether`), on rings of points rather than of indices.
  * @param rings - the copied rings
  * @param open - their open positions, or none
@@ -297,13 +297,13 @@ const pieceSchema = z
 /** {@link ClipboardContent}, as it is read back from the tab's storage. */
 const clipboardSchema: z.ZodMiniType<ClipboardContent> = z.discriminatedUnion('kind', [
   z.strictObject({
-    kind: z.literal('polities'),
+    kind: z.literal('territories'),
     map: z.string(),
-    polities: z
+    territories: z
       .array(
         z
           .strictObject({
-            polity: yearPolitySchema,
+            territory: yearTerritorySchema,
             suzerainName: z.nullable(z.string()),
             // An open outline stands on two points, a closed ring on three; the claim's own rule says which is which.
             rings: z.array(z.array(pointSchema).check(z.minLength(MIN_OPEN_ANCHORS))),
@@ -312,7 +312,7 @@ const clipboardSchema: z.ZodMiniType<ClipboardContent> = z.discriminatedUnion('k
           // A vassal is copied with its suzerain's name, a sovereign with none.
           .check(
             z.refine(
-              (copied) => (copied.polity.suzerain === null) === (copied.suzerainName === null)
+              (copied) => (copied.territory.suzerain === null) === (copied.suzerainName === null)
             )
           )
           // The open positions as the year file holds them: rings it has, ascending, each ring over its floor (review
@@ -325,16 +325,16 @@ const clipboardSchema: z.ZodMiniType<ClipboardContent> = z.discriminatedUnion('k
     .strictObject({
       kind: z.literal('sheet'),
       map: z.string(),
-      polity: yearPolitySchema,
+      territory: yearTerritorySchema,
       suzerainName: z.nullable(z.string()),
     })
     .check(
-      z.refine((copied) => (copied.polity.suzerain === null) === (copied.suzerainName === null))
+      z.refine((copied) => (copied.territory.suzerain === null) === (copied.suzerainName === null))
     ),
   z.strictObject({
     kind: z.literal('points'),
     map: z.string(),
-    polity: z.string(),
+    territory: z.string(),
     pieces: z.array(pieceSchema).check(z.minLength(1)),
   }),
 ])

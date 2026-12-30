@@ -13,11 +13,11 @@ export interface PanelProps {
   /** Its zone — stable whatever the language, for the console and `?break=` (`ErrorBoundary`). */
   zone: Zone
   /**
-   * Whether it takes the height the dock has left, its body scrolling inside it — `{Polities}`, the one
+   * Whether it takes the height the dock has left, its body scrolling inside it — `{Territories}`, the one
    * long list. Without it, the panel is as tall as what it holds.
    */
   fill?: boolean
-  /** A bar pinned at its foot, under the body however long — `{Polities}`' actions. */
+  /** A bar pinned at its foot, under the body however long — `{Territories}`' actions. */
   foot?: ReactNode
   /** The view the panel holds. */
   children: ReactNode
@@ -31,7 +31,7 @@ export interface PanelProps {
  * and a thin binding reads the slice"*).
  *
  * **One shell for the four panels, decided by the dev on 2026-10-14.** Each used to build its own head and
- * borrow `{Polities}`' class for it; the two height defects of that day struck only `{Polities}`, the one
+ * borrow `{Territories}`' class for it; the two height defects of that day struck only `{Territories}`, the one
  * that took the rest of the dock, because each panel held its height its own way.
  *
  * **Presentational, and it stays so**: it is named by its visible heading (`aria-labelledby`, so the two

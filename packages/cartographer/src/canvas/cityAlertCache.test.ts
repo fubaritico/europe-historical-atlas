@@ -32,13 +32,13 @@ const PARIS: CityMark = { ...METZ, id: 'paris', name: 'Paris', lon: 1, holder: n
 const METZ_FRENCH: CityMark = { ...METZ, holder: FRANCE }
 
 /**
- * The two-polity fixture of 1100, its polities given their Wikidata ids.
+ * The two-territory fixture of 1100, its territories given their Wikidata ids.
  * @returns the document
  */
 function documentWithIds(): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities)
-    polity.wikidata = polity.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
+  for (const territory of document.territories)
+    territory.wikidata = territory.id === 'hre' ? EMPIRE.wikidata : FRANCE.wikidata
   return document
 }
 
@@ -68,13 +68,13 @@ describe('createCityAlertCache', () => {
     })
 
     // Review QUAL-001 of 2026-12-08: a gesture that only dresses a border keeps the alerts, as the verdicts' cache does.
-    it('keeps the very same alerts when a version only dresses a border or recolours a polity', () => {
+    it('keeps the very same alerts when a version only dresses a border or recolours a territory', () => {
       const cache = createCityAlertCache()
       const document = documentWithIds()
       const cities = [PARIS, METZ]
       const before = cache.alertsOf(document, 0, cities)
       document.runs.push({ run: [1, 2], hand: null, color: '#aa2200', source: null, note: null })
-      const first = document.polities[0]
+      const first = document.territories[0]
       if (first !== undefined) first.colour = '#123456'
       expect(cache.alertsOf(document, 1, cities)).toBe(before)
     })
@@ -106,7 +106,7 @@ describe('createCityAlertCache', () => {
         [2.5, 46.5],
       ] as [number, number][])
         addAnchor(document, point, 0)
-      document.polities.push({
+      document.territories.push({
         id: 'rival',
         name: 'Rival',
         rank: 'duchy',

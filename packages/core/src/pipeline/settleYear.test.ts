@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { authoredRegionColours } from '../data/polityColours'
 import { projectRegions } from '../data/regionSource'
+import { authoredRegionColours } from '../data/territoryColours'
 import { franceAndAquitaine } from '../data/testing/authoredYearFixture'
 import { TWO_OVERLAPPING, squaresDocument } from '../data/testing/overlapFixtures'
 import { toRegionPayload } from '../data/toRegionPayload'
@@ -33,7 +33,7 @@ function requestFor(year: AuthoredYear): SettleRequest {
  */
 function withTribe(): AuthoredYear {
   const year = franceAndAquitaine()
-  const aquitaine = year.registry.polities.find((polity) => polity.id === 'aquitaine')
+  const aquitaine = year.registry.territories.find((territory) => territory.id === 'aquitaine')
   if (aquitaine) {
     aquitaine.rank = 'tribe'
     aquitaine.suzerain = null
@@ -48,7 +48,7 @@ function withTribe(): AuthoredYear {
  */
 function styleAs(rank: string): string {
   const year = withTribe()
-  const aquitaine = year.registry.polities.find((polity) => polity.id === 'aquitaine')
+  const aquitaine = year.registry.territories.find((territory) => territory.id === 'aquitaine')
   if (aquitaine) aquitaine.rank = rank
   const [tribe] = settleAuthoredYear(requestFor(year), null).tribes
   return tribe === undefined ? 'no tribe' : (tribe.style ?? 'unmarked')
@@ -62,7 +62,7 @@ describe('settleAuthoredYear', () => {
       const request = requestFor(franceAndAquitaine())
       const settled = settleAuthoredYear(request, null)
       const own = authoredRegionColours(request.year, request.regions, PALETTE)
-      const france = request.regions.findIndex((region) => region.polityId === 'fr-couronne')
+      const france = request.regions.findIndex((region) => region.territoryId === 'fr-couronne')
       expect(settled.homageDepth).toBe(1)
       expect(settled.tints).toEqual(own)
       expect(settled.tintLevels).toEqual([own.map(() => own[france]), own])
@@ -73,7 +73,7 @@ describe('settleAuthoredYear', () => {
       const request = requestFor(franceAndAquitaine())
       const settled = settleAuthoredYear(request, null)
       expect(settled.bandDepths).toEqual(
-        request.regions.map((region) => (region.polityId === 'aquitaine' ? 1 : 0))
+        request.regions.map((region) => (region.territoryId === 'aquitaine' ? 1 : 0))
       )
     })
 
@@ -81,17 +81,17 @@ describe('settleAuthoredYear', () => {
     // tribe layer. Mutation: the tint dropped at every level, the hole the dev saw round Moscow's tribes.
     it('fills a vassal that is a tribe in its suzerain’s colour from afar, then leaves it to its own drawing', () => {
       const year = franceAndAquitaine()
-      const aquitaine = year.registry.polities.find((polity) => polity.id === 'aquitaine')
+      const aquitaine = year.registry.territories.find((territory) => territory.id === 'aquitaine')
       if (aquitaine) aquitaine.rank = 'tribe'
       const request = requestFor(year)
       const settled = settleAuthoredYear(request, null)
       const at = (id: string): number =>
-        request.regions.findIndex(({ polityId }) => polityId === id)
+        request.regions.findIndex(({ territoryId }) => territoryId === id)
       expect(settled.tintLevels.map((level) => level[at('aquitaine')])).toEqual([
         settled.tints[at('fr-couronne')],
         null,
       ])
-      expect(settled.tribes.map(({ polity, shownFrom }) => [polity, shownFrom])).toEqual([
+      expect(settled.tribes.map(({ territory, shownFrom }) => [territory, shownFrom])).toEqual([
         ['aquitaine', 1],
       ])
       expect(settled.bandDepths[at('aquitaine')]).toBe(1)
@@ -100,19 +100,19 @@ describe('settleAuthoredYear', () => {
     // The dev, 2026-12-29, on the Khazars: from afar « tout est ensemble », close up « séparé … avec chacun son style ».
     it('draws a people and its vassal people as one ground from afar, then each apart in its own style', () => {
       const year = franceAndAquitaine()
-      const [france, aquitaine] = year.registry.polities
+      const [france, aquitaine] = year.registry.territories
       if (france) Object.assign(france, { rank: 'confederation', colour: '#b08f4c' })
       if (aquitaine) Object.assign(aquitaine, { rank: 'tribe', colour: '#a07040' })
       // Two triangles of the square, side by side: together, the square.
-      year.polities.claims = [
-        { polity: 'aquitaine', rings: [[0, 1, 2]] },
-        { polity: 'fr-couronne', rings: [[0, 2, 3]] },
+      year.territories.claims = [
+        { territory: 'aquitaine', rings: [[0, 1, 2]] },
+        { territory: 'fr-couronne', rings: [[0, 2, 3]] },
       ]
       const { tribes } = settleAuthoredYear(requestFor(year), null)
       expect(tribes.map(({ rings: _, ...drawn }) => drawn)).toEqual([
-        { polity: 'fr-couronne', colour: '#b08f4c', shownUntil: 1 },
-        { polity: 'fr-couronne', colour: '#b08f4c', shownFrom: 1 },
-        { polity: 'aquitaine', colour: '#a07040', style: 'margin', shownFrom: 1 },
+        { territory: 'fr-couronne', colour: '#b08f4c', shownUntil: 1 },
+        { territory: 'fr-couronne', colour: '#b08f4c', shownFrom: 1 },
+        { territory: 'aquitaine', colour: '#a07040', style: 'margin', shownFrom: 1 },
       ])
       // The limit between them is gone: four corners, the ring closed on its first.
       expect(tribes[0]?.rings.map((ring) => ring.length)).toEqual([5])
@@ -132,11 +132,11 @@ describe('settleAuthoredYear', () => {
     it('leaves a tribe unfilled at every level, its ground apart in its colour', () => {
       const request = requestFor(withTribe())
       const settled = settleAuthoredYear(request, null)
-      const tribe = request.regions.findIndex((region) => region.polityId === 'aquitaine')
+      const tribe = request.regions.findIndex((region) => region.territoryId === 'aquitaine')
       expect(settled.tintLevels.map((level) => level[tribe])).toEqual(
         settled.tintLevels.map(() => null)
       )
-      expect(settled.tribes.map(({ polity }) => polity)).toEqual(['aquitaine'])
+      expect(settled.tribes.map(({ territory }) => territory)).toEqual(['aquitaine'])
       expect(settled.tribes[0]).not.toHaveProperty('shownFrom')
       expect(settled.tribes[0]?.colour).toMatch(/^#[0-9a-f]{6}$/i)
     })
@@ -154,7 +154,7 @@ describe('settleAuthoredYear', () => {
     // CARTO-445: an uncoloured tribe is drawn with its borders only — no band, and no error said for its missing colour.
     it('draws no band for an uncoloured tribe, and says nothing', () => {
       const year = withTribe()
-      const aquitaine = year.registry.polities.find((polity) => polity.id === 'aquitaine')
+      const aquitaine = year.registry.territories.find((territory) => territory.id === 'aquitaine')
       if (aquitaine) aquitaine.colour = 'none'
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const settled = settleAuthoredYear(requestFor(year), null)
@@ -164,10 +164,10 @@ describe('settleAuthoredYear', () => {
 
     it('leaves an uncoloured sovereign unfilled at every level', () => {
       const year = franceAndAquitaine()
-      const france = year.registry.polities.find((polity) => polity.id === 'fr-couronne')
+      const france = year.registry.territories.find((territory) => territory.id === 'fr-couronne')
       if (france) france.colour = 'none'
       const request = requestFor(year)
-      const at = request.regions.findIndex((region) => region.polityId === 'fr-couronne')
+      const at = request.regions.findIndex((region) => region.territoryId === 'fr-couronne')
       const settled = settleAuthoredYear(request, null)
       expect(settled.tintLevels.map((level) => level[at])).toEqual(
         settled.tintLevels.map(() => null)
@@ -191,7 +191,7 @@ describe('settleAuthoredYear', () => {
   describe('edge cases', () => {
     it('settles a year with no claim to no line and no tint', () => {
       const year = franceAndAquitaine()
-      year.polities.claims = []
+      year.territories.claims = []
       const settled = settleAuthoredYear({ ...requestFor(year), regions: [] }, null)
       expect([settled.borders, settled.tints, settled.tribes]).toEqual([
         { between: [], frontier: [] },
@@ -201,13 +201,13 @@ describe('settleAuthoredYear', () => {
     })
   })
 
-  // ATLAS-399: the overlaps, in their polities' colours, for the hatching.
+  // ATLAS-399: the overlaps, in their territories' colours, for the hatching.
   describe('overlaps', () => {
     it('hands test1 and test2’s shared band to hatch, in their colours, nothing refused', () => {
       const year = { year: 1100, ...saveYearDocument(squaresDocument(TWO_OVERLAPPING)) }
       const settled = settleAuthoredYear(requestFor(year), null)
       expect([
-        settled.hatches.map(({ polities }) => polities),
+        settled.hatches.map(({ territories }) => territories),
         settled.hatches[0]?.colours[0],
         settled.hatchRefusals,
       ]).toEqual([[['test1', 'test2']], { r: 0xff, g: 0x20, b: 0x00 }, []])

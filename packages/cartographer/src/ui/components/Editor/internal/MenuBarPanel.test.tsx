@@ -3,7 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import { copyPoints, copyPolities, copySheet } from '@europe-historical-atlas/core/editor/clipboard'
+import {
+  copyPoints,
+  copySheet,
+  copyTerritories,
+} from '@europe-historical-atlas/core/editor/clipboard'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import { createHistoryRelay } from '../../../../canvas/history/historyRelay'
@@ -52,7 +56,7 @@ function mount(shared = store(), held: ClipboardContent | null = null) {
       onSaveCopy={vi.fn()}
       onBakeTexture={vi.fn()}
       onOpenImage={vi.fn()}
-      onImportPolities={vi.fn()}
+      onImportTerritories={vi.fn()}
       onNewMap={vi.fn()}
       onCloseMap={vi.fn()}
       mapOpen
@@ -97,7 +101,7 @@ describe('MenuBarPanel', () => {
       expect(titles()).toEqual([null, null, null])
     })
 
-    // The dev, 2026-11-05: one paste, named after what the clipboard holds and the polity selected.
+    // The dev, 2026-11-05: one paste, named after what the clipboard holds and the territory selected.
     it('names the paste after a sheet held, short', async () => {
       const shared = store()
       act(() => {
@@ -108,7 +112,7 @@ describe('MenuBarPanel', () => {
       expect((await editCommand(user, /^Paste sheet/)).getAttribute('aria-disabled')).toBe('false')
     })
 
-    it('copies through the gesture handed, once a polity is selected', async () => {
+    it('copies through the gesture handed, once a territory is selected', async () => {
       const shared = store()
       act(() => {
         shared.getState().chooseTarget('fr-couronne')
@@ -120,7 +124,7 @@ describe('MenuBarPanel', () => {
     })
 
     // CARTO-769, s26: a choice of several has no target, and Copier copies it all the same.
-    it('copies a choice of several polities, with no polity selected', async () => {
+    it('copies a choice of several territories, with no territory selected', async () => {
       const shared = store()
       act(() => {
         shared.getState().chooseTarget('fr-couronne')
@@ -132,8 +136,8 @@ describe('MenuBarPanel', () => {
       expect(onCopy).toHaveBeenCalledOnce()
     })
 
-    it('pastes through the gesture handed when the clipboard holds polities', async () => {
-      const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100-backup')
+    it('pastes through the gesture handed when the clipboard holds territories', async () => {
+      const copied = copyTerritories(sharedBorderDocument(), ['hre'], '1100-backup')
       if (copied === null) throw new Error('fixture: nothing copied')
       const { user, onPaste } = mount(store(), copied)
       await user.click(await editCommand(user, /^Paste territories/))
@@ -168,7 +172,7 @@ describe('MenuBarPanel', () => {
 
     it('lights Paste territories as soon as a copy is held, with no other change in the store', async () => {
       const shared = store()
-      const copied = copyPolities(sharedBorderDocument(), ['hre'], '1100')
+      const copied = copyTerritories(sharedBorderDocument(), ['hre'], '1100')
       if (copied === null) throw new Error('fixture: nothing copied')
       const { user } = mount(shared)
       act(() => {
@@ -180,7 +184,7 @@ describe('MenuBarPanel', () => {
       )
     })
 
-    it('names the paste after points held, greyed with no polity to paste them onto', async () => {
+    it('names the paste after points held, greyed with no territory to paste them onto', async () => {
       const stretch = copyPoints(sharedBorderDocument(), [1, 2], '1100', 'hre').copy
       if (stretch === null) throw new Error('fixture: no points')
       const { user } = mount(store(), stretch)
@@ -188,7 +192,7 @@ describe('MenuBarPanel', () => {
       expect((await editCommand(user, /^Paste points/)).getAttribute('aria-disabled')).toBe('true')
     })
 
-    it('lets Copy act on two anchors selected, with no polity', async () => {
+    it('lets Copy act on two anchors selected, with no territory', async () => {
       const shared = store()
       act(() => {
         shared.getState().setSelectedAnchors([1, 2])
@@ -237,20 +241,20 @@ describe('MenuBarPanel', () => {
   // L4: N/A — the store and the relay are real; nothing is fetched.
 
   describe('edge cases', () => {
-    it('follows a renamed polity, the document being edited in place', async () => {
+    it('follows a renamed territory, the document being edited in place', async () => {
       const shared = store()
       act(() => {
         shared.getState().chooseTarget('hre')
       })
       const { user } = mount(shared, copySheet(sharedBorderDocument(), 'fr-couronne', '1100'))
-      const polity = shared.getState().document.polities.find((each) => each.id === 'hre')
+      const territory = shared.getState().document.territories.find((each) => each.id === 'hre')
       act(() => {
-        if (polity !== undefined)
+        if (territory !== undefined)
           shared
             .getState()
-            .editPolity(
-              { ...polity, name: 'Regnum Teutonicum' },
-              { kind: 'edit-polity', label: 'rename' }
+            .editTerritory(
+              { ...territory, name: 'Regnum Teutonicum' },
+              { kind: 'edit-territory', label: 'rename' }
             )
       })
 
@@ -260,7 +264,7 @@ describe('MenuBarPanel', () => {
 })
 
 /**
- * Choose a command of the polities' menu, France selected.
+ * Choose a command of the territories' menu, France selected.
  * @param name - the command
  * @param shared - the store
  * @returns the store
@@ -275,48 +279,52 @@ async function choose(name: RegExp, shared = store()) {
   return { shared, onCopy }
 }
 
-// CARTO-795: everything done to a polity, from the bar
-describe('MenuBarPanel — the polities’ menu', () => {
+// CARTO-795: everything done to a territory, from the bar
+describe('MenuBarPanel — the territories’ menu', () => {
   describe('happy path', () => {
-    it('asks the store for each dialogue on the polity selected', async () => {
+    it('asks the store for each dialogue on the territory selected', async () => {
       const { shared } = await choose(/^(Edit )?[Pp]roperties/)
-      expect(shared.getState().polityForm).toBe('fr-couronne')
+      expect(shared.getState().territoryForm).toBe('fr-couronne')
     })
   })
 
   describe('variants', () => {
-    it('opens a new polity’s dialogue', async () => {
+    it('opens a new territory’s dialogue', async () => {
       const { shared } = await choose(/^New territory/)
-      expect(shared.getState().newPolity).toEqual({ open: true, opening: 1 })
+      expect(shared.getState().newTerritory).toEqual({ open: true, opening: 1 })
     })
 
     it('asks to delete, never deletes at once', async () => {
       const { shared } = await choose(/^Delete territory/)
       expect(shared.getState().deletionAsked).toBe(1)
-      expect(shared.getState().document.polities.some(({ id }) => id === 'fr-couronne')).toBe(true)
+      expect(shared.getState().document.territories.some(({ id }) => id === 'fr-couronne')).toBe(
+        true
+      )
     })
 
-    it('copies the polity whole, not the points selected', async () => {
+    it('copies the territory whole, not the points selected', async () => {
       const shared = store()
       act(() => {
         shared.getState().setSelectedAnchors([0, 1])
       })
       const { onCopy } = await choose(/^Copy territory/, shared)
-      expect(shared.getState().copyAsked).toEqual({ polity: 'fr-couronne', what: 'all' })
+      expect(shared.getState().copyAsked).toEqual({ territory: 'fr-couronne', what: 'all' })
       expect(onCopy).not.toHaveBeenCalled()
     })
 
     it('moves it in the stack', async () => {
       const before = store()
-      const order = before.getState().document.polities.map(({ id }) => id)
+      const order = before.getState().document.territories.map(({ id }) => id)
       const moves = order.indexOf('fr-couronne') === 0 ? /^Bring to Front/ : /^Send to Back/
       const { shared } = await choose(moves, before)
-      expect(shared.getState().document.polities.map(({ id }) => id)).toEqual([...order].reverse())
+      expect(shared.getState().document.territories.map(({ id }) => id)).toEqual(
+        [...order].reverse()
+      )
     })
   })
 
   describe('edge cases', () => {
-    it('is greyed whole while the images are edited: the polities are out of sight', () => {
+    it('is greyed whole while the images are edited: the territories are out of sight', () => {
       const shared = store()
       act(() => {
         shared.getState().setImageMode(true)

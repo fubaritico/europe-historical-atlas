@@ -6,7 +6,7 @@
  * back an outline in progress or a drag, and only then the history. A second path straight to the store
  * rewound the document under an open outline — found in review as ARCH-101, for the page's ‹ctrl+Z›. A
  * button is the same case: an outline can be open when the author reaches for it. So the button asks the
- * canvas, through this relay, exactly as a key pressed in `{Polities}` does.
+ * canvas, through this relay, exactly as a key pressed in `{Territories}` does.
  *
  * **Why a relay rather than a prop.** The controller starts once the backdrop is baked, deep inside the map
  * area; the buttons sit in the document bar, beside it. Neither owns the other, so the controller

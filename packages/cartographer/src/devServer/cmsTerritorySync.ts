@@ -2,14 +2,14 @@ import {
   syncRequestSchema,
   syncTerritoryListSchema,
   syncTerritorySchema,
-} from '@europe-historical-atlas/core/data/politySyncExchange'
+} from '@europe-historical-atlas/core/data/territorySyncExchange'
 
 import { CmsRefusalError, ask, headers } from './cmsTerritories'
 import { answer } from './httpEndpoint'
 
 import type { EndpointRequest, EndpointResponse } from './httpEndpoint'
-import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
-import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/territorySync'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/territorySyncExchange'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /**

@@ -76,25 +76,25 @@ export function isPixelRing(points) {
 }
 
 /**
- * Every suzerain above a polity and every vassal under it — the ground they share is a hierarchical tie, not an overflow.
+ * Every suzerain above a territory and every vassal under it — the ground they share is a hierarchical tie, not an overflow.
  * @param {YearMap} map - the map
- * @param {string} polity - the polity
- * @returns {Set<string>} the related polities
+ * @param {string} territory - the territory
+ * @returns {Set<string>} the related territories
  */
-function relatives(map, polity) {
+function relatives(map, territory) {
   /** @type {Map<string, string | null>} */
   const suzerain = new Map(
     map.registry.map((p) => [p.id, /** @type {{ suzerain?: string | null }} */ (p).suzerain ?? null])
   )
   const related = new Set()
-  for (let next = suzerain.get(polity) ?? null; next !== null && !related.has(next); ) {
+  for (let next = suzerain.get(territory) ?? null; next !== null && !related.has(next); ) {
     related.add(next)
     next = suzerain.get(next) ?? null
   }
   for (const id of suzerain.keys()) {
     for (let up = suzerain.get(id) ?? null, seen = new Set(); up !== null && !seen.has(up); up = suzerain.get(up) ?? null) {
       seen.add(up)
-      if (up === polity) related.add(id)
+      if (up === territory) related.add(id)
     }
   }
   return related
@@ -114,17 +114,17 @@ function inBox(p, box) {
  * The crumbs: rings of {@link LEFTOVER_MAX_POINTS} points or fewer and {@link LEFTOVER_MAX_KM2} or less, and the rings
  * the grid made.
  * @param {YearMap} map - the map
- * @param {{ polity?: string, box?: readonly number[], skip?: Set<number[]> }} [only] - one polity; a box their middle
+ * @param {{ territory?: string, box?: readonly number[], skip?: Set<number[]> }} [only] - one territory; a box their middle
  *   lies in; rings to leave out (an island or a lake drawn on its contour)
- * @returns {{ polity: string, ring: number, points: number, km2: number, at: LonLat, pixel: boolean,
+ * @returns {{ territory: string, ring: number, points: number, km2: number, at: LonLat, pixel: boolean,
  *   overflows: string[], whole: boolean }[]} each crumb, the ones overflowing a neighbour first, then the smallest;
- *   `overflows` names the polities also holding its middle (suzerains and vassals left out); `whole` says the ring is
- *   the polity's largest — removing it would remove the polity, so it is redrawn, never removed
+ *   `overflows` names the territories also holding its middle (suzerains and vassals left out); `whole` says the ring is
+ *   the territory's largest — removing it would remove the territory, so it is redrawn, never removed
  */
 export function crumbs(map, only = {}) {
   const found = []
   for (const claim of map.claims) {
-    if (only.polity !== undefined && claim.polity !== only.polity) continue
+    if (only.territory !== undefined && claim.territory !== only.territory) continue
     claim.rings.forEach((ring, index) => {
       if (only.skip?.has(ring)) return
       const points = ringPoints(map, ring)
@@ -133,13 +133,13 @@ export function crumbs(map, only = {}) {
       if (!few && !pixel) return
       const at = meanPoint(points)
       if (!inBox(at, only.box)) return
-      const related = relatives(map, claim.polity)
-      const overflows = holdersAt(map, at).filter((id) => id !== claim.polity && !related.has(id))
+      const related = relatives(map, claim.territory)
+      const overflows = holdersAt(map, at).filter((id) => id !== claim.territory && !related.has(id))
       const km2 = ringAreaKm2(points)
       const whole = map.claims
-        .filter((other) => other.polity === claim.polity)
+        .filter((other) => other.territory === claim.territory)
         .every((other) => other.rings.every((r) => r === ring || ringAreaKm2(ringPoints(map, r)) <= km2))
-      found.push({ polity: claim.polity, ring: index, points: points.length, km2, at, pixel, overflows, whole })
+      found.push({ territory: claim.territory, ring: index, points: points.length, km2, at, pixel, overflows, whole })
     })
   }
   return found.sort((a, b) => b.overflows.length - a.overflows.length || a.km2 - b.km2)
@@ -148,18 +148,18 @@ export function crumbs(map, only = {}) {
 /**
  * The stairs: in rings that are not crumbs, runs of short edges where of any two in a row one at least lies flat — the
  * grid's steps — with {@link STAIR_MIN_TREADS} flat treads or more. A run on a shared border is listed once, with every
- * polity holding it.
+ * territory holding it.
  * @param {YearMap} map - the map
- * @param {{ polity?: string, box?: readonly number[], skip?: Set<number[]> }} [only] - one polity; a box the run's
+ * @param {{ territory?: string, box?: readonly number[], skip?: Set<number[]> }} [only] - one territory; a box the run's
  *   first point lies in; rings to leave out (an island or a lake drawn on its contour)
- * @returns {{ polities: string[], from: number, to: number, treads: number, anchors: number, km: number, at: LonLat }[]}
+ * @returns {{ territories: string[], from: number, to: number, treads: number, anchors: number, km: number, at: LonLat }[]}
  *   each run from its first anchor to its last, the longest first; `anchors` counts the points between them
  */
 export function stairs(map, only = {}) {
-  /** @type {Map<string, { polities: string[], from: number, to: number, treads: number, anchors: number, km: number, at: LonLat }>} */
+  /** @type {Map<string, { territories: string[], from: number, to: number, treads: number, anchors: number, km: number, at: LonLat }>} */
   const runs = new Map()
   for (const claim of map.claims) {
-    if (only.polity !== undefined && claim.polity !== only.polity) continue
+    if (only.territory !== undefined && claim.territory !== only.territory) continue
     for (const ring of claim.rings) {
       if (only.skip?.has(ring)) continue
       const points = ringPoints(map, ring)
@@ -190,8 +190,8 @@ export function stairs(map, only = {}) {
         if (!inBox(at, only.box)) continue
         const key = from < to ? `${from}-${to}` : `${to}-${from}`
         const known = runs.get(key)
-        if (known !== undefined) known.polities.push(claim.polity)
-        else runs.set(key, { polities: [claim.polity], from, to, treads, anchors: k - first - 1, km, at })
+        if (known !== undefined) known.territories.push(claim.territory)
+        else runs.set(key, { territories: [claim.territory], from, to, treads, anchors: k - first - 1, km, at })
       }
     }
   }

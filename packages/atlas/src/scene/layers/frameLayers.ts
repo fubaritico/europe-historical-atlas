@@ -46,7 +46,7 @@ export function frameRelief(context: LayerContext, zoom: number): void {
  * vassal's colour and its border arrive together (ATLAS-253).
  *
  * **Only where the fills can follow**: when the texture carries the colour — a payload year, or the panel's
- * exact-fills switch off — the bake paints every polity in its own colour, so every border shows too
+ * exact-fills switch off — the bake paints every territory in its own colour, so every border shows too
  * rather than hiding a line between two colours the map does tell apart.
  * @param context - the layers and what they read
  * @param view - the level of detail's values for this frame

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPalette'
 
 import { testStore } from '../../../../canvas/testGestureContext'
-import { createPolityColourSource } from '../../../../state/polityColourSource'
+import { createTerritoryColourSource } from '../../../../state/territoryColourSource'
 import { renderInEnglish } from '../../../testing/renderInEnglish'
 
 import { InertToolRail } from './InertToolRail'
@@ -16,7 +16,7 @@ import { InertToolRail } from './InertToolRail'
 function mount() {
   const store = testStore()
   const { container } = renderInEnglish(
-    <InertToolRail store={store} colours={createPolityColourSource(AUTOMATIC_PALETTE)} />
+    <InertToolRail store={store} colours={createTerritoryColourSource(AUTOMATIC_PALETTE)} />
   )
   const wrapper = container.querySelector<HTMLElement>('.image-mode-inert')
   if (wrapper === null) throw new Error('the rail is not wrapped')

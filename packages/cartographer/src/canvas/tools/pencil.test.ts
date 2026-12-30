@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import {
   PENCIL_INTERVAL_MS,
@@ -27,7 +27,7 @@ function pencilContext(aimed = true): GestureContext {
   const store = testStore()
   store
     .getState()
-    .createPolity(testPolity('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
   if (aimed) store.getState().aimAt('fr')
   store.getState().choosePenMode('pencil')
   return testGestureContext(store).context
@@ -117,7 +117,7 @@ describe('pencil', () => {
   })
 
   describe('managed errors', () => {
-    it('lays nothing with no polity aimed at, and says so', () => {
+    it('lays nothing with no territory aimed at, and says so', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const context = pencilContext(false)
       drag(context, [
@@ -125,7 +125,7 @@ describe('pencil', () => {
         [110, 100],
       ])
       expect(context.session.outline).toEqual([])
-      expect(warn).toHaveBeenCalledWith(expect.stringContaining('select a polity'))
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('select a territory'))
     })
 
     it('skips the samples off the map and says how many, once, at the end', () => {

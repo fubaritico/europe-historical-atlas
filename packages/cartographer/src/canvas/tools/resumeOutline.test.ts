@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { lonLatToScreen } from '../../viewport/projection'
-import { testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { keepOutlineInHand, resumeClick } from './resumeOutline'
 import { penClick } from './toolGestures'
 
 import type { GestureContext } from './toolGestures'
 
-// open-outlines.md — the dev, 2026-11-05: "closed or not, an outline is saved when you change polity"; "one must be
+// open-outlines.md — the dev, 2026-11-05: "closed or not, an outline is saved when you change territory"; "one must be
 // able to stop it, resume it".
 
 /** Three corners, apart enough that no click closes on another. */
@@ -26,7 +26,7 @@ function openContext(): { context: GestureContext; reports: string[] } {
   const store = testStore()
   store
     .getState()
-    .createPolity(testPolity('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
   store.getState().aimAt('fr')
   return testGestureContext(store)
 }
@@ -37,7 +37,7 @@ function openContext(): { context: GestureContext; reports: string[] } {
  * @returns the claim, or `undefined`
  */
 function france(context: GestureContext) {
-  return context.store.getState().document.claims.find((claim) => claim.polity === 'fr')
+  return context.store.getState().document.claims.find((claim) => claim.territory === 'fr')
 }
 
 /**
@@ -53,7 +53,7 @@ function onScreen(context: GestureContext, index: number): [number, number] {
 }
 
 /**
- * Draw France's three points and keep them open, as a change of polity does.
+ * Draw France's three points and keep them open, as a change of territory does.
  * @param context - the gesture context
  */
 function keptOpen(context: GestureContext): void {
@@ -68,11 +68,11 @@ afterEach(() => {
 
 describe('resumeOutline', () => {
   describe('happy path', () => {
-    it('keeps the outline in hand, open, as one step named for the polity', () => {
+    it('keeps the outline in hand, open, as one step named for the territory', () => {
       const { context, reports } = openContext()
       keptOpen(context)
 
-      expect(france(context)).toEqual({ polity: 'fr', rings: [[0, 1, 2]], open: [0] })
+      expect(france(context)).toEqual({ territory: 'fr', rings: [[0, 1, 2]], open: [0] })
       expect(context.store.getState().undoLabel).toBe('keep outline of Reaume de France')
       expect(reports.at(-1)).toBe(
         'Outline of Reaume de France kept, open: take it up with the Pen by one of its ends'
@@ -85,7 +85,7 @@ describe('resumeOutline', () => {
 
       expect(resumeClick(context, onScreen(context, 2))).toBe(true)
       expect(context.session.outline.map((point) => point.anchor)).toEqual([0, 1, 2])
-      expect(context.session.resumed).toEqual({ polity: 'fr', at: 0, anchors: [0, 1, 2] })
+      expect(context.session.resumed).toEqual({ territory: 'fr', at: 0, anchors: [0, 1, 2] })
       expect(reports.at(-1)).toMatch(/^Open outline of Reaume de France taken up/)
     })
 
@@ -111,14 +111,14 @@ describe('resumeOutline', () => {
       expect(context.session.outline.map((point) => point.anchor)).toEqual([2, 1, 0])
     })
 
-    it('puts a resumed outline back in its place, still open, when the polity changes', () => {
+    it('puts a resumed outline back in its place, still open, when the territory changes', () => {
       const { context } = openContext()
       keptOpen(context)
       penClick(context, onScreen(context, 2))
       penClick(context, [100, 200])
       keepOutlineInHand(context, 'fr')
 
-      expect(france(context)).toEqual({ polity: 'fr', rings: [[0, 1, 2, 3]], open: [0] })
+      expect(france(context)).toEqual({ territory: 'fr', rings: [[0, 1, 2, 3]], open: [0] })
     })
 
     it('records nothing for a resumed outline left as it was', () => {
@@ -141,7 +141,7 @@ describe('resumeOutline', () => {
       const step = { kind: 'create', label: 'hre' }
       context.store
         .getState()
-        .createPolity({ ...testPolity('hre', 'Sacrum Imperium'), suzerain: 'fr' }, step)
+        .createTerritory({ ...testTerritory('hre', 'Sacrum Imperium'), suzerain: 'fr' }, step)
       keptOpen(context)
       context.store.getState().aimAt('hre')
       for (const at of [
@@ -153,7 +153,7 @@ describe('resumeOutline', () => {
       penClick(context, [120, 120])
 
       const { document, warning } = context.store.getState()
-      expect(document.claims.find((claim) => claim.polity === 'hre')).toBeUndefined()
+      expect(document.claims.find((claim) => claim.territory === 'hre')).toBeUndefined()
       expect(context.session.outline).toEqual([])
       expect(warning?.text).toMatch(
         /^Sacrum Imperium is not closed: the outline of its suzerain, Reaume de France/
@@ -185,7 +185,7 @@ describe('resumeOutline', () => {
       expect(resumeClick(context, onScreen(context, 2))).toBe(false)
     })
 
-    it('says loudly an outline in hand drawn for a polity the map no longer holds', () => {
+    it('says loudly an outline in hand drawn for a territory the map no longer holds', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const { context } = openContext()
       for (const at of LINE) penClick(context, at)

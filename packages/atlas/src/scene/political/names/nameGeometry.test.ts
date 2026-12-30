@@ -29,7 +29,7 @@ const VERTICES = 4
  */
 function name(text: string, angle = 0): PlacedYearName {
   return {
-    polity: 'p',
+    territory: 'p',
     text,
     form: 'short',
     piece: 0,

@@ -25,7 +25,7 @@ export interface VassalBandCache {
    * Each vassal's band, as an image over its box, by the claim it fills.
    * @param document - the document to read
    * @param version - the edition's version counter
-   * @param colours - each polity's colour, by id
+   * @param colours - each territory's colour, by id
    * @returns the images, by claim; the same map at the same version
    */
   bandsOf: (

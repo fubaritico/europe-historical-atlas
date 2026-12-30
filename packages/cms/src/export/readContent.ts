@@ -76,7 +76,7 @@ export async function readContent(
     pagination: false,
     sort: 'date.start.year',
   })
-  // Every territory, for a polity of the map to be tied to one where it has no Wikidata id (CARTO-450)
+  // Every territory, for a territory of the map to be tied to one where it has no Wikidata id (CARTO-450)
   const territories = await payload.find({
     collection: 'territories',
     locale: 'fr',

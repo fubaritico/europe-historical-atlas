@@ -4,7 +4,7 @@
  *
  * **Among the images shown**: the hidden original of a merge keeps its slot and is neither moved nor counted — nothing of
  * it is painted, so it is never in front of or behind anything. The shown images are permuted among the slots they already
- * hold, as the polities are among their siblings (`stacking.ts`).
+ * hold, as the territories are among their siblings (`stacking.ts`).
  */
 
 import { destination } from './stacking'

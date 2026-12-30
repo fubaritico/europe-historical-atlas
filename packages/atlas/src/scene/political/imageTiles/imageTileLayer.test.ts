@@ -243,7 +243,7 @@ describe('createImageTileLayer', () => {
       expect(layer.follow(WHOLE, 0, 0, true)).toBe(0)
     })
 
-    it('paints a sovereign’s row and leaves a polity not painted at a level transparent', () => {
+    it('paints a sovereign’s row and leaves a territory not painted at a level transparent', () => {
       const texture = tintTexture({ levels: [[{ r: 1, g: 2, b: 3 }, null]], depths: [0, 1] })
       expect(Array.from(texture.image.data ?? [])).toEqual([
         1, 2, 3, 255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0,

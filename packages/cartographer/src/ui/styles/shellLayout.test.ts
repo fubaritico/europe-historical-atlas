@@ -6,7 +6,7 @@ import shell from './shell.css?raw'
 const rule = (selector: string): string => sheetRule(shell, 'shell.css', selector)
 
 // jsdom computes no grid, so the sheet is read as text. The heights were measured in the browser on 1100
-// (137 polities, 2026-10-14): the body's row was 3 646px before, the window's height minus 80px after.
+// (137 territories, 2026-10-14): the body's row was 3 646px before, the window's height minus 80px after.
 describe('shell.css — the rows hold the window', () => {
   describe('happy path', () => {
     it('bounds the body row of the shell to what the bars leave', () => {

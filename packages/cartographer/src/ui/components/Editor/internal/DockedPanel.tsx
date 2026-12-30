@@ -7,21 +7,21 @@ import { ImagesPanel } from '../../ImagesPanel'
 import { LayersPanel } from '../../LayersPanel'
 import { LinePanel } from '../../LinePanel'
 import { OverridesPanel } from '../../OverridesPanel'
-import { PolitiesPanel } from '../../PolitiesPanel'
+import { TerritoriesPanel } from '../../TerritoriesPanel'
 import { TransformPanel } from '../../TransformPanel'
 
 import type { PanelId } from '../../../../state/panelsSlice'
-import type { PolityColourSource } from '../../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../../state/store'
+import type { TerritoryColourSource } from '../../../../state/territoryColourSource'
 import type { PanelFold } from '../../../utils/panelFold'
 
 /** What the panels need, between them. */
 export interface PanelDeps {
   /** The store. */
   store: CartographerStoreHook
-  /** The polities' colours. */
-  colours: PolityColourSource
-  /** The status bar's result zone, for what `{Polities}` did. */
+  /** The territories' colours. */
+  colours: TerritoryColourSource
+  /** The status bar's result zone, for what `{Territories}` did. */
   onResult: (message: string | null) => void
 }
 
@@ -47,7 +47,7 @@ interface DockedPanelProps extends PanelDeps {
  * @param props.folded - whether it is folded on its head; `null` for a floating panel
  * @param props.onOpen - opens it, the others folding
  * @param props.store - the store
- * @param props.colours - the polities' colours
+ * @param props.colours - the territories' colours
  * @param props.onResult - says what a command did
  * @returns the panel
  */
@@ -87,8 +87,8 @@ export const DockedPanel = memo(function DockedPanel({
  */
 function panelOf(id: PanelId, deps: PanelDeps) {
   switch (id) {
-    case 'polities':
-      return <PolitiesPanel {...deps} />
+    case 'territories':
+      return <TerritoriesPanel {...deps} />
     case 'line':
       return <LinePanel store={deps.store} />
     case 'overrides':

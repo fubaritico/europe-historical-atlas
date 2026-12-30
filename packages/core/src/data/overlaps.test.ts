@@ -5,18 +5,18 @@ import {
   isOverlapPair,
   overlapCandidates,
   pairOverlap,
-  polityShape,
   suzerainsOf,
+  territoryShape,
 } from './overlaps'
 import { createYearDocument } from './yearDocument'
 
-import type { Overlap, PolityShape } from './overlaps'
+import type { Overlap, TerritoryShape } from './overlaps'
 import type { YearDocument } from './yearDocument'
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 import type { MultiPolygon } from 'polygon-clipping'
 
-/** A polity's identity the tests copy, renaming it — data/ reads nothing of the editor's fixtures. */
-const IDENTITY: YearPolity = {
+/** A territory's identity the tests copy, renaming it — data/ reads nothing of the editor's fixtures. */
+const IDENTITY: YearTerritory = {
   id: 'aquitaine',
   name: 'Duché d’Aquitaine',
   rank: 'duchy',
@@ -32,17 +32,17 @@ const IDENTITY: YearPolity = {
 // four over one another, four — "it must be computed that way".
 
 /**
- * A square of anchors added to a document, claimed by a polity.
+ * A square of anchors added to a document, claimed by a territory.
  * @param document - the document to add it to
- * @param polity - who claims it
+ * @param territory - who claims it
  * @param west - its west edge, in degrees
  * @param south - its south edge
  * @param side - its side
- * @param suzerain - the polity's suzerain, if any
+ * @param suzerain - the territory's suzerain, if any
  */
 function square(
   document: YearDocument,
-  polity: string,
+  territory: string,
   [west, south, side]: [number, number, number],
   suzerain: string | null = null
 ): void {
@@ -54,8 +54,8 @@ function square(
     [west, south + side]
   )
   document.anchorSource.push(0, 0, 0, 0)
-  document.polities.push({ ...IDENTITY, id: polity, name: polity, suzerain })
-  document.claims.push({ polity, rings: [[from, from + 1, from + 2, from + 3]] })
+  document.territories.push({ ...IDENTITY, id: territory, name: territory, suzerain })
+  document.claims.push({ territory, rings: [[from, from + 1, from + 2, from + 3]] })
 }
 
 /**
@@ -79,13 +79,13 @@ function areaOf(shape: MultiPolygon): number {
 }
 
 /**
- * Every polity's shape, in the order of the registry.
+ * Every territory's shape, in the order of the registry.
  * @param document - the document
- * @returns the shapes of the polities that enclose something
+ * @returns the shapes of the territories that enclose something
  */
-function shapesOf(document: YearDocument): PolityShape[] {
-  return document.polities.flatMap((polity) => {
-    const shape = polityShape(document, polity.id)
+function shapesOf(document: YearDocument): TerritoryShape[] {
+  return document.territories.flatMap((territory) => {
+    const shape = territoryShape(document, territory.id)
     return shape === null ? [] : [shape]
   })
 }
@@ -100,7 +100,7 @@ function overlapsOf(document: YearDocument): Overlap[] {
   for (const [a, b] of overlapCandidates(document, shapesOf(document))) {
     const area = pairOverlap(a, b)
     if (area.length > 0)
-      pieces = addOverlap(document, pieces, { polities: [a.polity, b.polity], area })
+      pieces = addOverlap(document, pieces, { territories: [a.territory, b.territory], area })
   }
   return pieces
 }
@@ -114,27 +114,27 @@ describe('overlaps', () => {
 
       const pieces = overlapsOf(document)
 
-      expect(pieces.map((piece) => piece.polities)).toEqual([['france', 'empire']])
+      expect(pieces.map((piece) => piece.territories)).toEqual([['france', 'empire']])
       expect(areaOf(pieces[0]?.area ?? [])).toBeCloseTo(2)
     })
 
-    it('gives three polities over one ground as one piece of three', () => {
+    it('gives three territories over one ground as one piece of three', () => {
       const document = createYearDocument(1100)
       square(document, 'a', [0, 0, 2])
       square(document, 'b', [1, 0, 2])
       square(document, 'c', [1, 1, 2])
 
-      const triple = overlapsOf(document).filter((piece) => piece.polities.length === 3)
+      const triple = overlapsOf(document).filter((piece) => piece.territories.length === 3)
 
-      expect(triple.map((piece) => [...piece.polities].sort())).toEqual([['a', 'b', 'c']])
+      expect(triple.map((piece) => [...piece.territories].sort())).toEqual([['a', 'b', 'c']])
       expect(areaOf(triple[0]?.area ?? [])).toBeCloseTo(1)
     })
 
-    it('gives four polities over one ground as one piece of four', () => {
+    it('gives four territories over one ground as one piece of four', () => {
       const document = createYearDocument(1100)
       for (const id of ['a', 'b', 'c', 'd']) square(document, id, [0, 0, 1])
 
-      expect(overlapsOf(document).map((piece) => [...piece.polities].sort())).toEqual([
+      expect(overlapsOf(document).map((piece) => [...piece.territories].sort())).toEqual([
         ['a', 'b', 'c', 'd'],
       ])
     })
@@ -172,10 +172,10 @@ describe('overlaps', () => {
       square(document, 'anjou', [1, 1, 2], 'france')
       square(document, 'maine', [2, 1, 2], 'france')
 
-      expect(overlapsOf(document).map((piece) => piece.polities)).toEqual([['anjou', 'maine']])
+      expect(overlapsOf(document).map((piece) => piece.territories)).toEqual([['anjou', 'maine']])
     })
 
-    it('leaves the suzerain out of a ground its vassal shares with a third polity', () => {
+    it('leaves the suzerain out of a ground its vassal shares with a third territory', () => {
       const document = createYearDocument(1100)
       square(document, 'france', [0, 0, 4])
       square(document, 'flanders', [2, 2, 1], 'france')
@@ -183,10 +183,11 @@ describe('overlaps', () => {
 
       const pieces = overlapsOf(document)
 
-      expect(pieces.some((piece) => piece.polities.includes('flanders'))).toBe(true)
+      expect(pieces.some((piece) => piece.territories.includes('flanders'))).toBe(true)
       expect(
         pieces.every(
-          (piece) => !piece.polities.includes('france') || !piece.polities.includes('flanders')
+          (piece) =>
+            !piece.territories.includes('france') || !piece.territories.includes('flanders')
         )
       ).toBe(true)
     })
@@ -206,14 +207,14 @@ describe('overlaps', () => {
       expect(areaOf(overlapsOf(document)[0]?.area ?? [])).toBeCloseTo(0.5)
     })
 
-    it('takes a polity’s two claims together', () => {
+    it('takes a territory’s two claims together', () => {
       const document = createYearDocument(1100)
       square(document, 'france', [0, 0, 1])
       square(document, 'france-bis', [3, 0, 1])
       const second = document.claims[1]
-      if (second !== undefined) second.polity = 'france'
+      if (second !== undefined) second.territory = 'france'
 
-      expect(polityShape(document, 'france')?.shape).toHaveLength(2)
+      expect(territoryShape(document, 'france')?.shape).toHaveLength(2)
     })
 
     it('reads a ring inside another of the same claim as a hole', () => {
@@ -223,15 +224,15 @@ describe('overlaps', () => {
       const [outer, inner] = document.claims
       if (outer !== undefined && inner !== undefined) outer.rings.push(...inner.rings)
 
-      expect(areaOf(polityShape(document, 'france')?.shape ?? [])).toBeCloseTo(12)
+      expect(areaOf(territoryShape(document, 'france')?.shape ?? [])).toBeCloseTo(12)
     })
   })
 
   describe('managed errors', () => {
-    it('gives no shape to a polity with no claim', () => {
+    it('gives no shape to a territory with no claim', () => {
       const document = createYearDocument(1100)
 
-      expect(polityShape(document, 'nobody')).toBeNull()
+      expect(territoryShape(document, 'nobody')).toBeNull()
     })
 
     it('gives no shape to an open line of two points, which encloses nothing', () => {
@@ -243,7 +244,7 @@ describe('overlaps', () => {
         claim.open = [0]
       }
 
-      expect(polityShape(document, 'france')).toBeNull()
+      expect(territoryShape(document, 'france')).toBeNull()
     })
   })
 
@@ -253,7 +254,7 @@ describe('overlaps', () => {
       square(document, 'france', [0, 0, 1])
       document.anchors[1] = [Number.NaN, 0]
 
-      expect(() => polityShape(document, 'france')).toThrow(/degenerate/)
+      expect(() => territoryShape(document, 'france')).toThrow(/degenerate/)
     })
   })
 
@@ -276,8 +277,8 @@ describe('overlaps', () => {
   })
 })
 
-const shared = (polity: string): ReadonlySet<string> =>
-  new Set(polity === 'x' || polity === 'y' ? ['kingdom'] : [])
+const shared = (territory: string): ReadonlySet<string> =>
+  new Set(territory === 'x' || territory === 'y' ? ['kingdom'] : [])
 
 // CARTO-511, review ARCH-001: the one rule the hatches and a city's disputed zone are cut by.
 describe('isOverlapPair', () => {
@@ -288,10 +289,10 @@ describe('isOverlapPair', () => {
     kingdom: [],
     march: [],
   }
-  const above = (polity: string): ReadonlySet<string> => new Set(SUZERAINS[polity] ?? [])
+  const above = (territory: string): ReadonlySet<string> => new Set(SUZERAINS[territory] ?? [])
 
   describe('happy path', () => {
-    it('makes an overlap of two polities neither of which owes the other homage', () => {
+    it('makes an overlap of two territories neither of which owes the other homage', () => {
       expect(isOverlapPair(above, 'march', 'duchy')).toBe(true)
     })
   })

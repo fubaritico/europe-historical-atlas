@@ -35,7 +35,7 @@ export interface TintLook {
  *
  * **Off the relief there is no land** (ATLAS-566): `offMap` is true outside the mask's square, and `overWater` with it.
  * The mask's textures clamp to their edge, so without it the land of the map's last column ran on past the relief, and a
- * polity drawn beyond the frame (the Golden Horde, Ifat in 1400) coloured the margin. Core's `isLandAt` says the same for
+ * territory drawn beyond the frame (the Golden Horde, Ifat in 1400) coloured the margin. Core's `isLandAt` says the same for
  * the borders.
  */
 export const LAND_GLSL = /* glsl */ `

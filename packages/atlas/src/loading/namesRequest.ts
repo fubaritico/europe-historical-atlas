@@ -5,8 +5,8 @@
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
-import { politiesInLanguage } from '@europe-historical-atlas/core/data/polityName'
 import { fullNameOf, isNameShown, shortNameOf } from '@europe-historical-atlas/core/data/shortName'
+import { territoriesInLanguage } from '@europe-historical-atlas/core/data/territoryName'
 import { bearersByLevel } from '@europe-historical-atlas/core/editor/regionBearers'
 import { LEADER_DOT } from '@europe-historical-atlas/core/pipeline/nameOffset'
 import { NAME_GRID_WIDTH } from '@europe-historical-atlas/core/pipeline/yearNames'
@@ -24,16 +24,16 @@ import type {
   YearNamesRequest,
 } from '@europe-historical-atlas/core/pipeline/yearNames'
 
-/** A year's names as the map writes them, every form, by polity id. */
+/** A year's names as the map writes them, every form, by territory id. */
 export interface WrittenNames {
   /** The short names — the registry's own, or the formal one without its title where it has none (CARTO-307). */
   readonly short: Record<string, string>
-  /** The full names — the registry's own; none for a polity whose short name is forced. */
+  /** The full names — the registry's own; none for a territory whose short name is forced. */
   readonly full: Record<string, string>
 }
 
-/** What a polity gives the names: its id, its formal name, and the short one its author entered, if any. */
-export interface NamedPolity {
+/** What a territory gives the names: its id, its formal name, and the short one its author entered, if any. */
+export interface NamedTerritory {
   /** Its id. */
   readonly id: string
   /** Its formal name, the registry's. */
@@ -50,45 +50,47 @@ export interface NamedPolity {
 type Authored = NonNullable<RegionSet['authored']>
 
 /**
- * A year as its names are written for the reader (ATLAS-448): each country named by its territory of the contribution
- * in the page's language (`polityName.politiesInLanguage`), the map's own name where none is tied — so the names placed,
+ * A year as its names are written for the reader (ATLAS-448): each country named by its record of the contribution
+ * in the page's language (`territoryName.territoriesInLanguage`), the map's own name where none is tied — so the names placed,
  * their key in the cache and the build's file all follow the language and the contribution. One function for the page
  * and the build.
  * @param authored - the authored year
- * @param territories - the contribution's territories
+ * @param records - the contribution's records
  * @param locale - the page's language
  * @returns the year, its countries renamed — nothing else changed
  */
 export function namedYear(
   authored: Authored,
-  territories: readonly ContentTerritory[],
+  records: readonly ContentTerritory[],
   locale: Locale
 ): Authored {
   const { registry } = authored.year
-  const polities = politiesInLanguage(registry.polities, territories, locale)
-  return { ...authored, year: { ...authored.year, registry: { ...registry, polities } } }
+  const territories = territoriesInLanguage(registry.territories, records, locale)
+  return { ...authored, year: { ...authored.year, registry: { ...registry, territories } } }
 }
 
 /**
- * Each polity's name as the map writes it, short and full, as it is written — in capitals only when the panel says so.
- * **A polity whose author unticked « Afficher le nom » has neither** (CARTO-599): absent from the names, the placement
+ * Each territory's name as the map writes it, short and full, as it is written — in capitals only when the panel says so.
+ * **A territory whose author unticked « Afficher le nom » has neither** (CARTO-599): absent from the names, the placement
  * writes nothing for it (`YearNamesRequest.names`), and its ground stays its own — no other name is laid over it.
- * @param polities - the year's polities
+ * @param territories - the year's territories
  * @param params - the names' settings
- * @returns the names, by polity id
+ * @returns the names, by territory id
  */
 export function writtenNames(
-  polities: readonly NamedPolity[],
+  territories: readonly NamedTerritory[],
   params: NameDevParams
 ): WrittenNames {
   const written = (text: string): string => (params.capitals ? text.toLocaleUpperCase('en') : text)
-  const named = polities.filter(isNameShown)
+  const named = territories.filter(isNameShown)
   return {
-    short: Object.fromEntries(named.map((polity) => [polity.id, written(shortNameOf(polity))])),
+    short: Object.fromEntries(
+      named.map((territory) => [territory.id, written(shortNameOf(territory))])
+    ),
     full: Object.fromEntries(
-      named.flatMap((polity) => {
-        const full = fullNameOf(polity)
-        return full === null ? [] : [[polity.id, written(full)]]
+      named.flatMap((territory) => {
+        const full = fullNameOf(territory)
+        return full === null ? [] : [[territory.id, written(full)]]
       })
     ),
   }
@@ -107,15 +109,16 @@ export function charactersToMeasure(names: WrittenNames): string[] {
 }
 
 /**
- * Each region's polity, in the regions' order.
+ * Each region's territory, in the regions' order.
  * @param loaded - an authored year's regions
- * @returns their polities' ids
- * @throws when a region carries no polity id — an authored region always does, so a miss is a defect
+ * @returns their territories' ids
+ * @throws when a region carries no territory id — an authored region always does, so a miss is a defect
  */
-function regionPolities(loaded: RegionSet): string[] {
-  return loaded.regions.map(({ polityId }) => {
-    if (polityId === undefined) throw new Error('[atlas] an authored region carries no polity id')
-    return polityId
+function regionTerritories(loaded: RegionSet): string[] {
+  return loaded.regions.map(({ territoryId }) => {
+    if (territoryId === undefined)
+      throw new Error('[atlas] an authored region carries no territory id')
+    return territoryId
   })
 }
 
@@ -143,8 +146,8 @@ export function yearNamesRequest(inputs: NamesInputs): YearNamesRequest {
   return {
     regions: loaded.regions,
     bearersByLevel: bearersByLevel(
-      regionPolities(loaded),
-      homageLevels(loaded.authored.year.registry.polities)
+      regionTerritories(loaded),
+      homageLevels(loaded.authored.year.registry.territories)
     ),
     names: names.short,
     fullNames: names.full,

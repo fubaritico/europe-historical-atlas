@@ -23,9 +23,9 @@ function joined(doc: YearDocument, index: number): OutlinePoint {
   return { at, provenance: BY_EYE, anchor: index }
 }
 
-/** A polity's first ring. */
-function ringOf(doc: YearDocument, polity: string): number[] {
-  return doc.claims.find((claim) => claim.polity === polity)?.rings[0] ?? []
+/** A territory's first ring. */
+function ringOf(doc: YearDocument, territory: string): number[] {
+  return doc.claims.find((claim) => claim.territory === territory)?.rings[0] ?? []
 }
 
 /** The ring walked from one of its anchors, so two rotations of one ring compare equal. */
@@ -69,7 +69,7 @@ describe('retrace', () => {
   describe('variants', () => {
     // The dev, 2026-10-14: "c'est les Obotrites qui comptent" — a ring that only touches the stretch is
     // not edited for it, and is named.
-    it('replaces a stretch through a junction, the polity met there keeping its points', () => {
+    it('replaces a stretch through a junction, the territory met there keeping its points', () => {
       const doc = sharedBorderDocument()
       const empire = [...ringOf(doc, 'hre')]
       const result = retraceStretch(doc, 'fr-couronne', 0, 2, [1], [free(1.5, 47.5)])
@@ -89,7 +89,7 @@ describe('retrace', () => {
 
     it('replaces the other way round, the run laid from the start towards the end', () => {
       const doc = sharedBorderDocument()
-      doc.claims = doc.claims.filter((claim) => claim.polity === 'fr-couronne')
+      doc.claims = doc.claims.filter((claim) => claim.territory === 'fr-couronne')
       const result = retraceStretch(doc, 'fr-couronne', 0, 1, [3, 2], [free(1, 44)])
       const added = doc.anchors.length - 1
       expect(result).toEqual({ removed: 2, added: 1, neighbours: [], untouched: [] })
@@ -139,7 +139,7 @@ describe('retrace', () => {
       // The Empire gets a coast 5–7–6–2 to the south; France runs out along it to 7 and back to 2.
       doc.anchors.push([2.5, 45.5], [3.5, 45.5])
       doc.anchorSource.push(0, 0)
-      const hre = doc.claims.find((claim) => claim.polity === 'hre')
+      const hre = doc.claims.find((claim) => claim.territory === 'hre')
       if (hre === undefined) throw new Error('the fixture has no Empire')
       hre.rings[0] = [1, 4, 5, 7, 6, 2]
       retraceStretch(doc, 'fr-couronne', 1, 2, [], [free(3, 47), joined(doc, 7), joined(doc, 6)])
@@ -176,19 +176,19 @@ describe('retrace', () => {
 
     it('refuses a ring left too short to enclose an area', () => {
       const doc = sharedBorderDocument()
-      doc.claims = doc.claims.filter((claim) => claim.polity === 'fr-couronne')
+      doc.claims = doc.claims.filter((claim) => claim.territory === 'fr-couronne')
       expect(retraceStretch(doc, 'fr-couronne', 0, 1, [3, 2], [])).toEqual({
         kind: 'too-short',
-        polity: 'fr-couronne',
+        territory: 'fr-couronne',
       })
     })
 
     // CORE-426, the dev, 2026-11-12: Venice retraced off a Hungarian exclave drawn on its very points.
     it('lets a neighbour’s ring that following would leave too short keep its points', () => {
       const doc = sharedBorderDocument()
-      const empire = doc.claims.find((claim) => claim.polity === 'hre')
+      const empire = doc.claims.find((claim) => claim.territory === 'hre')
       if (empire === undefined) throw new Error('fixture: no Empire')
-      const france = doc.claims.find((claim) => claim.polity === 'fr-couronne')
+      const france = doc.claims.find((claim) => claim.territory === 'fr-couronne')
       if (france === undefined) throw new Error('fixture: no France')
       // France and the Empire share 1 → 4 → 2; the run straight from 1 to 2 would leave the Empire two anchors.
       france.rings = [[0, 1, 4, 2, 3]]
@@ -200,7 +200,7 @@ describe('retrace', () => {
       expect(empire.rings).toEqual([[1, 4, 2]])
     })
 
-    it('refuses two anchors no ring of the polity holds together', () => {
+    it('refuses two anchors no ring of the territory holds together', () => {
       const doc = sharedBorderDocument()
       expect(retraceStretch(doc, 'fr-couronne', 0, 4, [], [])).toEqual({ kind: 'no-ring' })
       expect(retraceArcs(doc, 'fr-couronne', 0, 0)).toBeNull()
@@ -237,7 +237,7 @@ describe('retrace', () => {
       if (!isRetraceRefusal(check)) expect(check.neighbours).toEqual(['hre'])
     })
 
-    it('reads a polity with no territory as holding no ring', () => {
+    it('reads a territory with no ground as holding no ring', () => {
       const doc = sharedBorderDocument()
       expect(retraceArcs(doc, 'nobody', 0, 1)).toBeNull()
     })

@@ -32,7 +32,7 @@ export function writeAtlasFolder(root: string, years: readonly number[] = [1100]
     JSON.stringify({ version: 1, bbox: META.bbox, years })
   )
   writeFileSync(join(year, 'registry.json'), JSON.stringify(AUTHORED_FILES.registry))
-  writeFileSync(join(year, 'polities.json'), JSON.stringify(AUTHORED_FILES.polities))
+  writeFileSync(join(year, 'territories.json'), JSON.stringify(AUTHORED_FILES.territories))
   writeFileSync(join(year, 'borders.json'), JSON.stringify(AUTHORED_FILES.borders))
   writeFileSync(join(root, 'meta.json'), JSON.stringify(META))
   mkdirSync(join(root, 'public', 'content'))

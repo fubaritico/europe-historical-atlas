@@ -15,8 +15,8 @@ export interface MapCheckDialogProps {
   /** The check, `useMapCheck`'s. */
   check: MapCheck
   /**
-   * The address of a territory's page in the CMS's admin.
-   * @param id - the territory's number
+   * The address of a record's page in the CMS's admin.
+   * @param id - the record's number
    * @returns the address
    */
   pageOf: (id: number) => string
@@ -25,10 +25,10 @@ export interface MapCheckDialogProps {
 /**
  * [Check this year]'s dialogue (CARTO-568, `s10`): the map against the CMS, in four groups, one tab each — different
  * from the CMS (aligned all at once), to confirm (one at a time), to enter in the CMS, tied to nothing. A row's name opens the
- * polity's form; « Synchronize the map… » opens the list of every difference (CARTO-842). The view: it takes the check and draws it.
+ * territory's form; « Synchronize the map… » opens the list of every difference (CARTO-842). The view: it takes the check and draws it.
  * @param props - the check and the CMS's pages
  * @param props.check - the check
- * @param props.pageOf - the address of a territory's page
+ * @param props.pageOf - the address of a record's page
  * @returns the dialogue
  */
 export function MapCheckDialog({ check, pageOf }: MapCheckDialogProps) {

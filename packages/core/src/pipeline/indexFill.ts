@@ -1,5 +1,5 @@
 /**
- * A polity's fill with its vertices shared (ATLAS-333): `fillTriangles` hands back three vertices a triangle, and a
+ * A territory's fill with its vertices shared (ATLAS-333): `fillTriangles` hands back three vertices a triangle, and a
  * relief cell's two triangles and its neighbours' meet on the same grid nodes — 2.6 million vertices for 1100's
  * countries, 518,000 of them distinct (measured 2026-11-08). Shared, a year's fills weigh half on the page and on the
  * GPU, and the page reads the relief under a fifth as many vertices.
@@ -19,9 +19,9 @@ export interface IndexedFill {
   /** Three indices into `vertices` per triangle, in the order the triangles came. */
   readonly indices: Uint32Array
   /**
-   * At each display level, level 0 first, each vertex's signed distance to the outline of the colour its polity wears
+   * At each display level, level 0 first, each vertex's signed distance to the outline of the colour its territory wears
    * there, km, negative inside — its own outline where it wears its own colour, its suzerain's group's where it wears
-   * its suzerain's (`vassalBands`, ATLAS-398, ATLAS-603). **Absent for a polity that wears no band**, which is what it
+   * its suzerain's (`vassalBands`, ATLAS-398, ATLAS-603). **Absent for a territory that wears no band**, which is what it
    * means, not a value missing.
    */
   readonly levelKm?: readonly Float32Array[]
@@ -35,7 +35,7 @@ const SPAN = 2 ** 26
 
 /**
  * Share the vertices of a fill.
- * @param triangles - a polity's triangles, flat `u, v`, three vertices a triangle — `fillTriangles`' output
+ * @param triangles - a territory's triangles, flat `u, v`, three vertices a triangle — `fillTriangles`' output
  * @returns each distinct vertex once, and the triangles as indices into them
  */
 export function indexFill(triangles: Float32Array): IndexedFill {

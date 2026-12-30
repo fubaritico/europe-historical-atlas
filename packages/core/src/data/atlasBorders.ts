@@ -98,19 +98,19 @@ const ATLAS_PATTERN: Readonly<Record<Exclude<HandPattern, 'none'>, BorderPattern
 const SIDE_OFFSET_DEG = 0.05
 
 /**
- * Whether the polity a frontier bounds lies on the left of its run, north up — tried at the run's middle segment. A
+ * Whether the territory a frontier bounds lies on the left of its run, north up — tried at the run's middle segment. A
  * sliver narrower than the offset, where neither or both sides are its, is left as it runs.
  * @param run - the frontier's anchors, in order
- * @param owner - the polity it bounds
+ * @param owner - the territory it bounds
  * @param doc - the document, for the anchors
- * @param holds - whether a polity's claim encloses a point
- * @returns `false` only when the polity is clearly on the right
+ * @param holds - whether a territory's claim encloses a point
+ * @returns `false` only when the territory is clearly on the right
  */
 function heldOnTheLeft(
   run: readonly number[],
   owner: string,
   doc: YearDocument,
-  holds: (polity: string, point: readonly [number, number]) => boolean
+  holds: (territory: string, point: readonly [number, number]) => boolean
 ): boolean {
   const middle = Math.max(0, Math.floor((run.length - 2) / 2))
   // Every index resolves (`assembleAuthoredYear` refused the year otherwise), and a run has two anchors at least.
@@ -129,20 +129,20 @@ function heldOnTheLeft(
 }
 
 /**
- * A frontier's run with its polity on the left, north up — reversed when the polity is on the right.
+ * A frontier's run with its territory on the left, north up — reversed when the territory is on the right.
  * @param run - the frontier's anchors, in order
- * @param owner - the polity it bounds, as the border names it
+ * @param owner - the territory it bounds, as the border names it
  * @param doc - the document, for the anchors
- * @param holds - whether a polity's claim encloses a point
+ * @param holds - whether a territory's claim encloses a point
  * @returns the run, oriented
  */
 function leftHanded(
   run: number[],
   owner: string | undefined,
   doc: YearDocument,
-  holds: (polity: string, point: readonly [number, number]) => boolean
+  holds: (territory: string, point: readonly [number, number]) => boolean
 ): number[] {
-  // A frontier always names its one polity; without it, the run stays as it was derived.
+  // A frontier always names its one territory; without it, the run stays as it was derived.
   if (owner === undefined || heldOnTheLeft(run, owner, doc, holds)) return run
   return [...run].reverse()
 }
@@ -203,9 +203,9 @@ function runOnGrid(run: readonly number[], doc: YearDocument, bbox: GeoBounds): 
  * @returns the levels, by id
  */
 function tribesShownFrom(doc: YearDocument, homage: HomageLevels): Map<string, number> {
-  const unfilled = unfilledIds(doc.polities)
+  const unfilled = unfilledIds(doc.territories)
   return new Map(
-    [...tribeIds(doc.polities)].map((id) => [id, peopleShownFrom(id, unfilled, homage)])
+    [...tribeIds(doc.territories)].map((id) => [id, peopleShownFrom(id, unfilled, homage)])
   )
 }
 
@@ -222,7 +222,7 @@ interface BorderStage {
 /**
  * The looks a border takes as the zoom shows the year's homage: one for a border whose sides never change, another from
  * each level a vassal tribe beside it is drawn as a tribe (ATLAS-828).
- * @param between - the polities the border separates
+ * @param between - the territories the border separates
  * @param tribes - each tribe's level it is drawn as one from, by id
  * @returns the looks, the farthest first
  */
@@ -280,7 +280,7 @@ export function exactBordersOf(
   warn: (message: string) => void = (message) => {
     console.warn(message)
   },
-  homage: HomageLevels = homageLevels(authored.registry.polities)
+  homage: HomageLevels = homageLevels(authored.registry.territories)
 ): ExactBorders {
   const doc = openYearDocument(authored)
   const derived = deriveBorders(doc, mask === null ? {} : maskDerivationDeps(doc, mask))
@@ -304,7 +304,7 @@ export function exactBordersOf(
     if (!hand.cased) {
       // An authored pattern, ink or weight on a frontier is drawn in the one frontier stroke — said, never silent.
       if (isDressed(seen)) undrawn.add(border)
-      // The polity a frontier bounds: its one side, or across a tribe the side that is not one.
+      // The territory a frontier bounds: its one side, or across a tribe the side that is not one.
       const owner = seen.between.find((id) => !stage.tribes.has(id))
       fileFrontier(borders, stage, overLand(toGrid(leftHanded(border.run, owner, doc, holds))))
       return

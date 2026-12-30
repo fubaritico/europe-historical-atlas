@@ -4,7 +4,7 @@ import {
 } from '@europe-historical-atlas/core/data/derivedBorders'
 import { extentOutline } from '@europe-historical-atlas/core/editor/extent'
 
-import { polityAt } from '../geometry/fillHit'
+import { territoryAt } from '../geometry/fillHit'
 import { nearestAmong } from '../geometry/hitTest'
 import { isClosingOffered } from '../geometry/ringClosure'
 import { describeDrawingTarget } from '../state/drawingTarget'
@@ -118,7 +118,7 @@ export interface LiveCanvas {
   wasTooFar: boolean | null
   /** The document's borders, derived once per version — `null` until the first paint asks. */
   borders: { version: number; list: DerivedBorder[] } | null
-  /** The aimed polity's extent outline, once per version and target — `null` until the first paint asks. */
+  /** The aimed territory's extent outline, once per version and target — `null` until the first paint asks. */
   extent: { version: number; target: string; outline: number[][] } | null
   /** What the status bar last said is under the pointer — written again only when it changes. */
   feature: string | null
@@ -129,11 +129,11 @@ export interface LiveCanvas {
 }
 
 /**
- * Each polity's colour, from the shared source — cached there on the edition's version, so a pan,
+ * Each territory's colour, from the shared source — cached there on the edition's version, so a pan,
  * which repaints on every pointer move, never re-derives them.
  * @param it - the attachment
  * @param it.deps - the store holding the document and the shared colour source
- * @returns the colour of each polity, by id
+ * @returns the colour of each territory, by id
  */
 export function coloursOf(it: {
   deps: Pick<CanvasControllerDeps, 'store' | 'colours'>
@@ -405,7 +405,7 @@ export function showCursor(
         overStretch: inserting,
         snapping: offer.kind === 'layer',
         // Only read when it can change the cursor — nobody aimed at, or too far for anything but choosing
-        // a polity — so not tested on every move (QUAL-001).
+        // a territory — so not tested on every move (QUAL-001).
         overFill: (!hasTarget || tooFar) && overFill(it),
       })
     )
@@ -430,7 +430,7 @@ export function snapReachOf(it: LiveCanvas): number {
 
 /**
  * Whether the tool in hand is a drawing tool held too far out to act (`H-34`): the Pen and the Pencil
- * place nothing, and the white arrow only chooses a polity by its fill. The hand is never too far.
+ * place nothing, and the white arrow only chooses a territory by its fill. The hand is never too far.
  * @param it - the attachment
  * @returns `true` when the Pen, the Pencil or the white arrow must wait for a closer view
  */
@@ -442,7 +442,7 @@ export function tooFarToEdit(it: LiveCanvas): boolean {
 
 /**
  * The document's borders, derived from its shared anchors once per version of the document — a derivation
- * walks every run (~0.3 s on the 137 polities of 1100, measured 2026-10-14), so it never runs per pointer move.
+ * walks every run (~0.3 s on the 137 territories of 1100, measured 2026-10-14), so it never runs per pointer move.
  *
  * **The far side is asked of the land mask, the coast of the anchors' provenance**: a segment between two
  * anchors the Pen took from the coastline is coast, whatever the mask finds across a narrow estuary.
@@ -458,11 +458,11 @@ export function bordersOf(it: LiveCanvas): DerivedBorder[] {
 }
 
 /**
- * The aimed polity's extent outline (`core/editor/extent`) — its own domain and its vassals' as one
+ * The aimed territory's extent outline (`core/editor/extent`) — its own domain and its vassals' as one
  * contour. Asked once per version and target: a pan repaints per pointer move, and the outline tests both
  * sides of every segment of every member.
  * @param it - the attachment
- * @param target - the aimed polity's id, or `null`
+ * @param target - the aimed territory's id, or `null`
  * @returns runs of anchor indices, empty when nobody is aimed
  */
 export function extentOutlineOf(it: LiveCanvas, target: string | null): number[][] {
@@ -475,7 +475,7 @@ export function extentOutlineOf(it: LiveCanvas, target: string | null): number[]
 }
 
 /**
- * The aimed polity's handles under the white arrow: its own anchors and its extent outline's
+ * The aimed territory's handles under the white arrow: its own anchors and its extent outline's
  * (`extentHandles`), the outline read from the cache.
  * @param it - the attachment
  * @returns anchor indices, ascending
@@ -488,7 +488,7 @@ export function editHandlesIn(it: LiveCanvas): number[] {
 }
 
 /**
- * What is under a point of the canvas: a border, else a polity's fill (`featureUnder`).
+ * What is under a point of the canvas: a border, else a territory's fill (`featureUnder`).
  * @param it - the attachment
  * @param at - the point, in device pixels
  * @returns the sentence for the bar, or `null`
@@ -557,13 +557,13 @@ export function snapAnchorsOf(it: LiveCanvas, target: string | null): number[] {
 }
 
 /**
- * Whether the white arrow is over a polity's fill — where its click chooses that polity.
+ * Whether the white arrow is over a territory's fill — where its click chooses that territory.
  * @param it - the attachment
  * @returns `true` over a fill, under ⟨edit⟩
  */
 function overFill(it: LiveCanvas): boolean {
   if (it.deps.store.getState().tool !== 'edit' || it.pointer === null) return false
-  return polityAt(gestureOf(it).territoriesOnScreen(), it.pointer) !== null
+  return territoryAt(gestureOf(it).territoriesOnScreen(), it.pointer) !== null
 }
 
 /**

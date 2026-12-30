@@ -9,13 +9,13 @@ import { REPO_ROOT, commandLine, folderOf, print, readJson } from './lib/system.
 import { readYearMap } from './lib/yearMap.mjs'
 
 /**
- * The lakes to carve: every shore loop around water lying wholly in one polity, its water and its whole shore. The
- * gesture is an island's — aim the polity, the shore, the shore, close — and the ring drawn a second time over the
- * polity's own ground is a hole. Lakes a border crosses are left (CARTO-397). With `--json`, for the pilot's series.
+ * The lakes to carve: every shore loop around water lying wholly in one territory, its water and its whole shore. The
+ * gesture is an island's — aim the territory, the shore, the shore, close — and the ring drawn a second time over the
+ * territory's own ground is a hole. Lakes a border crosses are left (CARTO-397). With `--json`, for the pilot's series.
  */
 
 const USAGE = `node_modules/.bin/tsx lakes.mjs --map 1200 [--crossed] [--json out.json]
-  --crossed plans the lakes two polities share: the border's edges over the water, each polity's shore`
+  --crossed plans the lakes two territories share: the border's edges over the water, each territory's shore`
 
 const { values } = commandLine({ json: { type: 'string' }, crossed: { type: 'boolean' } }, USAGE)
 const map = readYearMap(folderOf(String(values.map)), readJson)
@@ -23,8 +23,8 @@ const lakes = (await traceCoast(REPO_ROOT)).filter((c) => c.closed && !c.land)
 if (values.crossed) {
   const { plans, left } = lakeCrossings(map, lakes)
   print([
-    `lakes two polities share: ${String(plans.length)} to open, ${String(left.length)} left`,
-    ...plans.map((p) => `open   #${String(p.lake).padEnd(5)} ${p.sides.map((s) => `${s.polity} (${String(s.edges.length)} edges, shore ${String(s.shore.length)} pts)`).join(' · ')}`),
+    `lakes two territories share: ${String(plans.length)} to open, ${String(left.length)} left`,
+    ...plans.map((p) => `open   #${String(p.lake).padEnd(5)} ${p.sides.map((s) => `${s.territory} (${String(s.edges.length)} edges, shore ${String(s.shore.length)} pts)`).join(' · ')}`),
     ...left.map((l) => `left   #${String(l.lake).padEnd(5)} ${l.why}`),
   ])
   if (values.json !== undefined) writeFileSync(String(values.json), JSON.stringify(plans))

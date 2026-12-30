@@ -1,7 +1,7 @@
 import { STACKING_MOVES } from '@europe-historical-atlas/core/editor/stacking'
 
 import { greyed } from './greyed'
-import { politiesMenu } from './politiesMenu'
+import { territoriesMenu } from './territoriesMenu'
 
 import type { MenuCommand, MenuDefinition, MenuEntry } from '../../MenuBar'
 import type { EditorMenuGestures, EditorMenuState, EditorMenuWords } from '../editorMenusProps'
@@ -38,7 +38,7 @@ function mapOpenEntries(
 
 /**
  * What *Fichier* brings into the map open: an image to lay over it (CARTO-697). The CMS's territories come in by the
- * polities' menu (CARTO-795).
+ * territories' menu (CARTO-795).
  * @param mapOpen - whether a map is open
  * @param gestures - what they do
  * @param words - the words
@@ -116,8 +116,8 @@ function fileMenu(
 }
 
 /**
- * The copies of the *Édition* menu (the dev, 2026-11-05): « Copier », the polity whole or the points selected, under
- * ‹cmd+C›; « Copier la fiche », the polity selected's sheet alone, under ‹shift+cmd+C›.
+ * The copies of the *Édition* menu (the dev, 2026-11-05): « Copier », the territory whole or the points selected, under
+ * ‹cmd+C›; « Copier la fiche », the territory selected's sheet alone, under ‹shift+cmd+C›.
  * @param state - what is selected
  * @param gestures - what they do
  * @param words - the words and the keys
@@ -150,9 +150,9 @@ function copyEntries(
 }
 
 /**
- * « Tout sélectionner » — its scope the polity selected, named, so the author sees whose points it takes (the dev,
+ * « Tout sélectionner » — its scope the territory selected, named, so the author sees whose points it takes (the dev,
  * 2026-11-05, `open-outlines.md`); greyed with none selected.
- * @param selected - the polity selected's name, or `null`
+ * @param selected - the territory selected's name, or `null`
  * @param onSelectAll - what it does
  * @param words - the words and the keys
  * @returns the entry
@@ -322,12 +322,12 @@ export function editorMenus(
   words: EditorMenuWords
 ): MenuDefinition[] {
   const edit = editMenu(state, gestures, words)
-  const polities = politiesMenu(state, gestures, words)
-  // No map, nothing to edit: both greyed whole, never hidden (the dev's table, CARTO-535). The polities are out of sight
+  const territories = territoriesMenu(state, gestures, words)
+  // No map, nothing to edit: both greyed whole, never hidden (the dev's table, CARTO-535). The territories are out of sight
   // while the images are edited: their menu waits too.
   return [
     fileMenu(state, gestures, words),
     ...(state.mapOpen ? [edit] : greyed([edit])),
-    ...(state.mapOpen && !state.imageMode ? [polities] : greyed([polities])),
+    ...(state.mapOpen && !state.imageMode ? [territories] : greyed([territories])),
   ]
 }

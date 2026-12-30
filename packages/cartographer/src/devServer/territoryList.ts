@@ -9,7 +9,7 @@ import type { NameForm } from '@europe-historical-atlas/core/data/periodName'
  * year]): the export's `ContentTerritory`, so the live reading and the export's are one list in the store.
  *
  * **A territory the CMS requires a field of and answers without it refuses the whole reading** — a number, a French
- * name, a kind: a list with a hole would tell the check « tied to nothing » of a polity that is tied. The same rule as
+ * name, a kind: a list with a hole would tell the check « tied to nothing » of a territory that is tied. The same rule as
  * the export's (`packages/cms/src/export/toContentTerritory.ts`).
  */
 

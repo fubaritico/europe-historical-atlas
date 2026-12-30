@@ -1,13 +1,13 @@
 /**
- * A year's fills cut on the relief's grid, **each filled polity's vertices carrying, at every display level, their signed
+ * A year's fills cut on the relief's grid, **each filled territory's vertices carrying, at every display level, their signed
  * distance to the outline of the colour they wear there** — what the atlas's fill shader turns into the bands
- * (ATLAS-398, `data/vassalBand`). At a level, the polities wearing one colour — a suzerain's, its vassals in it — are
+ * (ATLAS-398, `data/vassalBand`). At a level, the territories wearing one colour — a suzerain's, its vassals in it — are
  * measured against their outline together, the limits between them cancelled: **a band runs along every edge of colour
  * the screen shows, and along no other** (ATLAS-603, the dev, 2026-11-30: *"il faut afficher les bandes partout … tu te
- * bases sur le zoom"*). Before, a polity was measured against its own outline and its realm's only, so a kingdom made of
+ * bases sur le zoom"*). Before, a territory was measured against its own outline and its realm's only, so a kingdom made of
  * its duchies (Germany in 1200) wore no band on its inner edges at the level that shows it.
  *
- * **Measured once per vertex, here, not per frame** — as a tribe's distance is (`tribePatches`). **Every filled polity is
+ * **Measured once per vertex, here, not per frame** — as a tribe's distance is (`tribePatches`). **Every filled territory is
  * measured** since the trial: the sovereigns wear a band too (`banded` means measured); a tribe is not filled, and is
  * not. **At a level where a region wears its own colour, against its own rings** — one claim, one region — so its band
  * runs along every edge of its ground: against its suzerain, against a foreign realm and along the sea, as
@@ -34,15 +34,15 @@ import type { UvPoint } from '../data/coastlineSource'
 import type { GeoBounds } from '../geo/mercator'
 import type { Polygon } from 'polygon-clipping'
 
-/** A polity's outline as the fills are cut from it — its rings in `(u, v)`, outer and holes alike. */
+/** A territory's outline as the fills are cut from it — its rings in `(u, v)`, outer and holes alike. */
 export interface FillRegion {
   /** The rings. */
   readonly rings: readonly (readonly UvPoint[])[]
   /** Whether it wears a band (`data/vassalBand`), its vertices then measured; absent, it does not. */
   readonly banded?: boolean
   /**
-   * The polity whose colour it wears at each display level, level 0 first (`HomageLevels.ancestorAt`) — the regions
-   * naming one polity at a level are measured against their outline together (ATLAS-603). Absent, the region is
+   * The territory whose colour it wears at each display level, level 0 first (`HomageLevels.ancestorAt`) — the regions
+   * naming one territory at a level are measured against their outline together (ATLAS-603). Absent, the region is
    * measured against its own outline, one level.
    */
   readonly groups?: readonly string[]
@@ -164,7 +164,7 @@ function bandMeasure(
 }
 
 /**
- * Each level's groups: the banded regions wearing one colour there, by the polity whose colour it is.
+ * Each level's groups: the banded regions wearing one colour there, by the territory whose colour it is.
  * @param regions - the regions, whether they wear the band and the colour they wear at each level
  * @returns one map a level, level 0 first, from a group's key to its regions' indices
  */
@@ -184,7 +184,7 @@ function groupsByLevel(regions: readonly FillRegion[]): Map<string, number[]>[] 
 }
 
 /**
- * The group a region belongs to at a level: the polity whose colour it wears there, or — past the levels it names, or
+ * The group a region belongs to at a level: the territory whose colour it wears there, or — past the levels it names, or
  * naming none — the region itself.
  * @param region - the region
  * @param index - its index, standing for itself

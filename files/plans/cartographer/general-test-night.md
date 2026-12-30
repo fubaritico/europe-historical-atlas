@@ -12,7 +12,7 @@
   gets no `requestAnimationFrame` and timers throttled to one per minute; plus `freeStep`, `seq`, `draw`, `back`).
 - Zoom: `__d.zoomAt(lon,lat,n)`; work at ≥ 885 % (C ≈ 180+ css px per degree).
 - Scripts in scratchpad: `near.py` (neighbour anchors in a plate box, overlay coords = 2×crop), `steps.py`
-  (`polity:idx` or plate `x,y` → lon/lat), `idx.py` (ring index nearest a point). Venv: `scratchpad/venv`.
+  (`territory:idx` or plate `x,y` → lon/lat), `idx.py` (ring index nearest a point). Venv: `scratchpad/venv`.
 - **Method that works**: compose by hand. Anchor clicks to follow a neighbour (cut a follow into short
   chunks when the shorter way would go round the wrong side); coast with `c` steps (`__d.coast`); free
   points nudged off water. Check with `check.py` + `overlay.py`, look at the overlay.
@@ -32,7 +32,7 @@ bottom 32.3°N), Balearics (4 islands), Hammadids (Béjaïa), Zirids (Ifriqiya +
 Banu Jami, Banu Sulaym. Then (00:52) Papal States, Capua, Naples, Amalfi, Apulia-Calabria, Sicily (+Malta,
 Gozo), Pisa (Corsica, Sardinia, mainland strip OVER the Empire), Venice (OVER the Empire), Provence, Genoa,
 Elba (a ring of the Empire), Croatia, Bosnia, Raška, Zachlumia, Ragusa, Travunia, Duklja, Byzantium's Balkan
-ring + 26 islands (Crete, Cyprus, Rhodes, Aegean, Ionian). 48 polities, backup `1100.euratlas-48`.
+ring + 26 islands (Crete, Cyprus, Rhodes, Aegean, Ionian). 48 territories, backup `1100.euratlas-48`.
 Meta (rank/status/suzerain/colour) applied for the first 30; Italy's 10 written in `meta-1100.json`, not
 applied yet — run `apply-meta.py` after a ‹ctrl+S› and reload. Still to add to meta: Croatia…Byzantium.
 
@@ -50,7 +50,7 @@ as a vassal of the Franks, flag it.
 Anatolia, Levant, Caucasus, Egypt, Mesopotamia: Rûm, Danishmends, Kemakh, Erzurum, Melitene, Gerger, Cilician
 Armenia, Edessa, Keysun, Amida, Sason, Moks, Ahlat, Mosul, Antioch, Aleppo, Jerusalem, Damascus, Fatimids,
 Baghdad, Kars, Ani, Lori, Syunik, Georgia, Sarir, Derbent, Alania; Byzantium's Anatolian ring (135 anchors
-of 12 neighbours, clicked one by one) and its Crimean strip. 76 polities at 01:16, backup `1100.euratlas-76`,
+of 12 neighbours, clicked one by one) and its Crimean strip. 76 territories at 01:16, backup `1100.euratlas-76`,
 meta applied to all 76.
 
 Plans for the semi-automatic ones are in `files/resources/euratlas/ops/` (fetched by `__d.auto`/`__d.autoC`,
@@ -86,7 +86,7 @@ Scandinavia (Denmark: Jutland, Scania, 11 islands; Sweden + Gotland, Öland; Nor
 (Pomeranian Lordships, Rana, Obotrites, Liutizians, Pomerelia), the German marches (Lusatia, Meissen, Merseburg,
 Zeitz), Copnic, Anjou, Aquitaine, Blois-Champagne (two rings), Roussillon, Friesland, the Rus (Kiev, Polotsk,
 Smolensk, Chernigov + Tmutarakan, Pereyaslav, Novgorod, Rostov-Suzdal, Galicia-Volhynia), the nine Baltic
-peoples, the steppe (Pechenegs, Oghuz, Cumans ×2 rings, Vlachs, Khazars). **137 polities at 02:02**, backup
+peoples, the steppe (Pechenegs, Oghuz, Cumans ×2 rings, Vlachs, Khazars). **137 territories at 02:02**, backup
 `1100.euratlas-137`, metadata applied to all (peoples: colour automatic — Euratlas draws them as dashed
 outlines with no fill).
 
@@ -99,6 +99,6 @@ To finish: screenshots of Euratlas 1100's north and east.
 
 ## End of the night — 02:20
 
-137 polities, overview rendered from the file: `files/resources/euratlas/overview-1100-night.png` (private). Nothing
+137 territories, overview rendered from the file: `files/resources/euratlas/overview-1100-night.png` (private). Nothing
 committed after `4de406c`; doc changes left uncommitted for the dev (SKILL.md, s99 `H-46`, next.md, known-issues,
 drawing-as-claude.md, this file and the defects journal).

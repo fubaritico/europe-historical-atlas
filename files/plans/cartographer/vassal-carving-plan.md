@@ -15,15 +15,15 @@
 
 - **Borders reason by lineage** (`borderRelation.ts`): Aquitaine–Castile is sovereign, Aquitaine–Normandy
   co-vassal, Aquitaine–France vassal. A France made only of its duchies has the right borders today.
-- **Retouching France under Aquitaine**: the white arrow picks only the aimed polity's anchors
+- **Retouching France under Aquitaine**: the white arrow picks only the aimed territory's anchors
   (`hitTest.ts:97`), ⟨retrace⟩ too. Friction: a map click over Aquitaine aims Aquitaine — aim France from
-  `{Polities}`. A gesture to aim the polity underneath, only if the dev asks.
+  `{Territories}`. A gesture to aim the territory underneath, only if the dev asks.
 - **Holes**: even-odd everywhere, nothing to declare.
 
 ## The steps
 
 1. **`extentOf`** in `core/editor` — own claim + vassals' extents, recursively; loop-safe; tests at five levels.
-2. **The *"no territory"* chip** (`polityRows.ts:70`) reads the extent: a suzerain made of vassals has territory.
+2. **The *"no territory"* chip** (`territoryRows.ts:70`) reads the extent: a suzerain made of vassals has territory.
 
 Later, on the dev's call: the atlas click (vassal or whole extent?), "colour by suzerain" (`s08`).
 

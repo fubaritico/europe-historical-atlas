@@ -3,21 +3,21 @@ import { describe, expect, it } from 'vitest'
 import { MAX_HOMAGE_DEPTH } from '../data/paintOrder'
 import { cloneYearDocument, createYearDocument } from '../data/yearDocument'
 
-import { copyPolities, readClipboard } from './clipboard'
+import { copyTerritories, readClipboard } from './clipboard'
 import {
   AQUITAINE_IDENTITY,
   ringOf,
   sharedAnchorsBetween,
   sharedBorderDocument,
 } from './documentFixtures'
-import { isPolityPasteRefusal, pastePolity } from './paste'
+import { isTerritoryPasteRefusal, pasteTerritory } from './paste'
 import { PASTE_WELD_KM } from './pasteWeld'
 
-import type { CopiedPolity } from './clipboard'
+import type { CopiedTerritory } from './clipboard'
 import type { YearDocument } from '../data/yearDocument'
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
-// s22-copy-paste.md, « # 1 — a whole polity ».
+// s22-copy-paste.md, « # 1 — a whole territory ».
 
 const EYE = { name: 'reported by eye — Duby (reference)', licence: 'fact' }
 const COAST = { name: 'Natural Earth 10m land minus lakes', licence: 'public domain' }
@@ -26,23 +26,23 @@ const KM = PASTE_WELD_KM
 
 /**
  * France copied from the fixture map.
- * @returns the copied polity
+ * @returns the copied territory
  */
-function copiedFrance(): CopiedPolity {
-  const copy = copyPolities(sharedBorderDocument(), ['fr-couronne'], '1100')?.polities[0]
+function copiedFrance(): CopiedTerritory {
+  const copy = copyTerritories(sharedBorderDocument(), ['fr-couronne'], '1100')?.territories[0]
   if (copy === undefined) throw new Error('fixture: France was not copied')
   return copy
 }
 
 /**
- * A copied polity with one square ring, its sheet changed by `sheet`.
+ * A copied territory with one square ring, its sheet changed by `sheet`.
  * @param sheet - the fields that differ from Aquitaine's identity
  * @param suzerainName - the name of its suzerain in the source map
- * @returns the copied polity
+ * @returns the copied territory
  */
-function copiedSquare(sheet: Partial<YearPolity>, suzerainName: string | null): CopiedPolity {
+function copiedSquare(sheet: Partial<YearTerritory>, suzerainName: string | null): CopiedTerritory {
   return {
-    polity: { ...AQUITAINE_IDENTITY, ...sheet },
+    territory: { ...AQUITAINE_IDENTITY, ...sheet },
     suzerainName,
     rings: [
       [
@@ -61,7 +61,7 @@ function copiedSquare(sheet: Partial<YearPolity>, suzerainName: string | null): 
 function deepChain(): YearDocument {
   const doc = createYearDocument(1100)
   for (let depth = 0; depth <= MAX_HOMAGE_DEPTH; depth += 1) {
-    doc.polities.push({
+    doc.territories.push({
       ...AQUITAINE_IDENTITY,
       id: `link-${String(depth)}`,
       name: `Link ${String(depth)}`,
@@ -71,14 +71,14 @@ function deepChain(): YearDocument {
   return doc
 }
 
-describe('pastePolity', () => {
+describe('pasteTerritory', () => {
   describe('happy path', () => {
-    it('pastes a polity into a map started empty, its sheet as copied and its ring in place', () => {
+    it('pastes a territory into a map started empty, its sheet as copied and its ring in place', () => {
       const doc = createYearDocument(1200)
-      const result = pastePolity(doc, copiedFrance(), KM)
+      const result = pasteTerritory(doc, copiedFrance(), KM)
 
       expect(result).toEqual({ id: 'fr-couronne', points: 4, welded: 0, sovereignWithout: null })
-      expect(doc.polities).toEqual([copiedFrance().polity])
+      expect(doc.territories).toEqual([copiedFrance().territory])
       expect(ringOf(doc, 'fr-couronne')).toEqual([
         [0, 48],
         [2, 48],
@@ -87,11 +87,15 @@ describe('pastePolity', () => {
       ])
     })
 
-    it('puts the pasted polity at the end of the list, so at the top of {Polities}', () => {
+    it('puts the pasted territory at the end of the list, so at the top of {Territories}', () => {
       const doc = sharedBorderDocument()
-      pastePolity(doc, copiedSquare({}, 'Reaume de France'), KM)
+      pasteTerritory(doc, copiedSquare({}, 'Reaume de France'), KM)
 
-      expect(doc.polities.map((polity) => polity.id)).toEqual(['fr-couronne', 'hre', 'aquitaine'])
+      expect(doc.territories.map((territory) => territory.id)).toEqual([
+        'fr-couronne',
+        'hre',
+        'aquitaine',
+      ])
     })
 
     it('welds the pasted outline onto its neighbour: they share the points they meet on, and it says how many', () => {
@@ -105,7 +109,7 @@ describe('pastePolity', () => {
           { at: [4.01, 46], provenance: EYE },
         ],
       ]
-      const result = pastePolity(doc, copy, KM)
+      const result = pasteTerritory(doc, copy, KM)
 
       expect(result).toMatchObject({ points: 4, welded: 2 })
       expect(sharedAnchorsBetween(doc, 'aquitaine', 'hre')).toEqual([4, 5])
@@ -115,7 +119,7 @@ describe('pastePolity', () => {
   describe('variants', () => {
     it('declares in the target map a source it did not have, and records each point under its own', () => {
       const doc = createYearDocument(1200, [{ id: 0, name: 'Cliopatria', licence: 'CC BY 4.0' }])
-      pastePolity(doc, copiedSquare({ suzerain: null }, null), KM)
+      pasteTerritory(doc, copiedSquare({ suzerain: null }, null), KM)
 
       expect(doc.sources.map((source) => source.name)).toEqual(['Cliopatria', COAST.name, EYE.name])
       expect(doc.anchorSource).toEqual([1, 1, 2])
@@ -123,65 +127,77 @@ describe('pastePolity', () => {
 
     it('records a point under the target map’s own declaration of its source, declaring nothing twice', () => {
       const doc = sharedBorderDocument()
-      pastePolity(doc, copiedSquare({ suzerain: null, name: 'Gascogne', id: 'gascogne' }, null), KM)
+      pasteTerritory(
+        doc,
+        copiedSquare({ suzerain: null, name: 'Gascogne', id: 'gascogne' }, null),
+        KM
+      )
 
       expect(doc.sources).toHaveLength(2)
       expect(doc.anchorSource.slice(-1)).toEqual([0])
     })
 
-    it('gives the pasted polity the first free id when its own is another polity’s of the map', () => {
+    it('gives the pasted territory the first free id when its own is another territory’s of the map', () => {
       const doc = sharedBorderDocument()
-      doc.polities.push({ ...AQUITAINE_IDENTITY, id: 'fr-couronne-2', name: 'Another' })
-      const result = pastePolity(doc, copiedSquare({ id: 'fr-couronne', suzerain: null }, null), KM)
+      doc.territories.push({ ...AQUITAINE_IDENTITY, id: 'fr-couronne-2', name: 'Another' })
+      const result = pasteTerritory(
+        doc,
+        copiedSquare({ id: 'fr-couronne', suzerain: null }, null),
+        KM
+      )
 
       expect(result).toMatchObject({ id: 'fr-couronne-3' })
-      expect(doc.claims.at(-1)?.polity).toBe('fr-couronne-3')
+      expect(doc.claims.at(-1)?.territory).toBe('fr-couronne-3')
     })
 
-    it('keeps the suzerain when the target map holds it, as a vassal of that polity', () => {
+    it('keeps the suzerain when the target map holds it, as a vassal of that territory', () => {
       const doc = sharedBorderDocument()
-      const result = pastePolity(doc, copiedSquare({}, 'Reaume de France'), KM)
+      const result = pasteTerritory(doc, copiedSquare({}, 'Reaume de France'), KM)
 
       expect(result).toMatchObject({ sovereignWithout: null })
-      expect(doc.polities.at(-1)?.suzerain).toBe('fr-couronne')
+      expect(doc.territories.at(-1)?.suzerain).toBe('fr-couronne')
     })
 
-    it('pastes as sovereign a polity whose suzerain the target map does not hold, and names that suzerain', () => {
+    it('pastes as sovereign a territory whose suzerain the target map does not hold, and names that suzerain', () => {
       const doc = createYearDocument(1200)
-      const result = pastePolity(doc, copiedSquare({}, 'Reaume de France'), KM)
+      const result = pasteTerritory(doc, copiedSquare({}, 'Reaume de France'), KM)
 
       expect(result).toMatchObject({ sovereignWithout: 'Reaume de France' })
-      expect(doc.polities[0]?.suzerain).toBeNull()
+      expect(doc.territories[0]?.suzerain).toBeNull()
     })
 
     it('finds the suzerain by its name when the target map holds it under another id', () => {
       const doc = sharedBorderDocument()
-      const result = pastePolity(
+      const result = pasteTerritory(
         doc,
         copiedSquare({ suzerain: 'kingdom-of-france' }, 'Reaume de France'),
         KM
       )
 
       expect(result).toMatchObject({ sovereignWithout: null })
-      expect(doc.polities.at(-1)?.suzerain).toBe('fr-couronne')
+      expect(doc.territories.at(-1)?.suzerain).toBe('fr-couronne')
     })
 
-    it('pastes as sovereign a vassal whose suzerain’s id is another polity’s of the target map', () => {
+    it('pastes as sovereign a vassal whose suzerain’s id is another territory’s of the target map', () => {
       const doc = sharedBorderDocument()
-      const result = pastePolity(doc, copiedSquare({ suzerain: 'hre' }, 'Holy Roman Empire'), KM)
+      const result = pasteTerritory(doc, copiedSquare({ suzerain: 'hre' }, 'Holy Roman Empire'), KM)
 
       expect(result).toMatchObject({ sovereignWithout: 'Holy Roman Empire' })
-      expect(doc.polities.at(-1)?.suzerain).toBeNull()
+      expect(doc.territories.at(-1)?.suzerain).toBeNull()
     })
 
     it('keeps a tribe’s rank and dates a year leaves out, as copied, saying nothing about them', () => {
       const doc = createYearDocument(1100)
-      pastePolity(doc, copiedSquare({ rank: 'tribe', existsFrom: 1120, suzerain: null }, null), KM)
+      pasteTerritory(
+        doc,
+        copiedSquare({ rank: 'tribe', existsFrom: 1120, suzerain: null }, null),
+        KM
+      )
 
-      expect(doc.polities[0]).toMatchObject({ rank: 'tribe', existsFrom: 1120 })
+      expect(doc.territories[0]).toMatchObject({ rank: 'tribe', existsFrom: 1120 })
     })
 
-    it('pastes every ring of a polity held in several pieces', () => {
+    it('pastes every ring of a territory held in several pieces', () => {
       const doc = createYearDocument(1200)
       const copy = copiedSquare({ suzerain: null }, null)
       copy.rings.push([
@@ -189,7 +205,7 @@ describe('pastePolity', () => {
         { at: [21, 40], provenance: EYE },
         { at: [21, 39], provenance: EYE },
       ])
-      const result = pastePolity(doc, copy, KM)
+      const result = pasteTerritory(doc, copy, KM)
 
       expect(result).toMatchObject({ points: 6 })
       expect(doc.claims[0]?.rings).toEqual([
@@ -198,21 +214,25 @@ describe('pastePolity', () => {
       ])
     })
 
-    it('pastes a polity with no territory as a sheet alone', () => {
+    it('pastes a territory with no ground as a sheet alone', () => {
       const doc = createYearDocument(1200)
-      const result = pastePolity(doc, { ...copiedSquare({ suzerain: null }, null), rings: [] }, KM)
+      const result = pasteTerritory(
+        doc,
+        { ...copiedSquare({ suzerain: null }, null), rings: [] },
+        KM
+      )
 
       expect(result).toMatchObject({ points: 0 })
-      expect(doc.polities).toHaveLength(1)
+      expect(doc.territories).toHaveLength(1)
       expect(doc.claims).toEqual([])
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a polity whose name the map already holds, and writes nothing', () => {
+    it('refuses a territory whose name the map already holds, and writes nothing', () => {
       const doc = sharedBorderDocument()
       const before = cloneYearDocument(doc)
-      const result = pastePolity(
+      const result = pasteTerritory(
         doc,
         copiedSquare({ name: 'Reaume de France' }, 'Reaume de France'),
         KM
@@ -226,17 +246,17 @@ describe('pastePolity', () => {
       const doc = deepChain()
       const before = cloneYearDocument(doc)
       const deepest = `Link ${String(MAX_HOMAGE_DEPTH)}`
-      const result = pastePolity(doc, copiedSquare({ suzerain: 'elsewhere' }, deepest), KM)
+      const result = pasteTerritory(doc, copiedSquare({ suzerain: 'elsewhere' }, deepest), KM)
 
       expect(result).toEqual({ refused: 'homage' })
       expect(doc).toEqual(before)
     })
 
     it('tells a refusal from a paste', () => {
-      expect(isPolityPasteRefusal({ refused: 'name-taken' })).toBe(true)
-      expect(isPolityPasteRefusal({ id: 'x', points: 0, welded: 0, sovereignWithout: null })).toBe(
-        false
-      )
+      expect(isTerritoryPasteRefusal({ refused: 'name-taken' })).toBe(true)
+      expect(
+        isTerritoryPasteRefusal({ id: 'x', points: 0, welded: 0, sovereignWithout: null })
+      ).toBe(false)
     })
   })
 
@@ -246,45 +266,48 @@ describe('pastePolity', () => {
       const copy = copiedSquare({ suzerain: null }, null)
       copy.rings[0]?.pop()
 
-      expect(() => pastePolity(doc, copy, KM)).toThrow(/a ring under its floor of points/)
-      expect(doc.polities).toEqual([])
+      expect(() => pasteTerritory(doc, copy, KM)).toThrow(/a ring under its floor of points/)
+      expect(doc.territories).toEqual([])
     })
 
     it('throws on a vassal copied without its suzerain’s name before writing anything', () => {
       const doc = createYearDocument(1200)
 
-      expect(() => pastePolity(doc, copiedSquare({}, null), KM)).toThrow(/without its name/)
-      expect(doc.polities).toEqual([])
+      expect(() => pasteTerritory(doc, copiedSquare({}, null), KM)).toThrow(/without its name/)
+      expect(doc.territories).toEqual([])
     })
   })
 
   describe('edge cases', () => {
-    it('refuses the second paste of one polity, its name being in the map since the first', () => {
+    it('refuses the second paste of one territory, its name being in the map since the first', () => {
       const doc = createYearDocument(1200)
-      pastePolity(doc, copiedFrance(), KM)
+      pasteTerritory(doc, copiedFrance(), KM)
 
-      expect(pastePolity(doc, copiedFrance(), KM)).toEqual({ refused: 'name-taken' })
+      expect(pasteTerritory(doc, copiedFrance(), KM)).toEqual({ refused: 'name-taken' })
     })
 
-    it('pastes a name written otherwise as another polity', () => {
+    it('pastes a name written otherwise as another territory', () => {
       const doc = sharedBorderDocument()
-      const result = pastePolity(
+      const result = pasteTerritory(
         doc,
         copiedSquare({ name: 'Royaume de France', suzerain: null }, null),
         KM
       )
 
-      expect(isPolityPasteRefusal(result)).toBe(false)
+      expect(isTerritoryPasteRefusal(result)).toBe(false)
     })
 
     it('pastes what was read back through the text the tab keeps', () => {
-      const copy = copyPolities(sharedBorderDocument(), ['fr-couronne'], '1100')
+      const copy = copyTerritories(sharedBorderDocument(), ['fr-couronne'], '1100')
       const read = readClipboard(JSON.parse(JSON.stringify(copy)))
       const doc = createYearDocument(1200)
-      if (read?.kind !== 'polities' || read.polities[0] === undefined)
+      if (read?.kind !== 'territories' || read.territories[0] === undefined)
         throw new Error('not read back')
 
-      expect(pastePolity(doc, read.polities[0], KM)).toMatchObject({ id: 'fr-couronne', points: 4 })
+      expect(pasteTerritory(doc, read.territories[0], KM)).toMatchObject({
+        id: 'fr-couronne',
+        points: 4,
+      })
     })
   })
 })

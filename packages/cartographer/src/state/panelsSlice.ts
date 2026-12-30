@@ -11,7 +11,7 @@ import type { StateCreator } from 'zustand'
 
 /** The panels of the dock, in their opening order. */
 export const PANEL_IDS = [
-  'polities',
+  'territories',
   'line',
   'overrides',
   'layers',
@@ -44,7 +44,7 @@ export interface PanelLayout {
   readonly floating: Readonly<Partial<Record<PanelId, PanelRect>>>
   /** The column's width, in CSS pixels. */
   readonly dockWidth: number
-  /** A docked panel's height when the author set one; otherwise it takes its content's, `{Polities}` what is left. */
+  /** A docked panel's height when the author set one; otherwise it takes its content's, `{Territories}` what is left. */
   readonly heights: Readonly<Partial<Record<PanelId, number>>>
 }
 
@@ -72,8 +72,8 @@ export const DEFAULT_PANEL_LAYOUT: PanelLayout = {
   heights: {},
 }
 
-/** The lists whose filter text the store holds — `{Polities}`' and `{Cities}`'. */
-export type FilteredList = 'polities' | 'cities'
+/** The lists whose filter text the store holds — `{Territories}`' and `{Cities}`'. */
+export type FilteredList = 'territories' | 'cities'
 
 /** The panels' state. */
 export interface PanelsState {
@@ -92,7 +92,7 @@ export interface PanelsState {
   /**
    * The docked panel open (CARTO-336, the dev: *"on ne va pas avoir cinquante panneaux ouverts"*): the other docked
    * panels are folded on their head. When it is not docked — floated, or never docked — the column's first panel is
-   * the open one ({@link openDocked}). Not part of the kept layout: a reload opens `{Polities}`.
+   * the open one ({@link openDocked}). Not part of the kept layout: a reload opens `{Territories}`.
    */
   openPanel: PanelId
 }
@@ -219,7 +219,7 @@ export function floatedRect(
 }
 
 /**
- * The docked panel open, `{Polities}` until another is chosen, and its setter (CARTO-336).
+ * The docked panel open, `{Territories}` until another is chosen, and its setter (CARTO-336).
  * @param set - the store's setter
  * @param get - the store's getter
  * @returns the state and its action
@@ -229,7 +229,7 @@ function foldActions(
   get: () => Pick<PanelsSlice, 'openPanel'>
 ): Pick<PanelsSlice, 'openPanel' | 'openDockedPanel'> {
   return {
-    openPanel: 'polities',
+    openPanel: 'territories',
     openDockedPanel: (id): void => {
       if (get().openPanel !== id) set({ openPanel: id })
     },
@@ -272,7 +272,7 @@ export const createPanelsSlice: StateCreator<
   PanelsSlice
 > = (set, get) => ({
   panelLayout: DEFAULT_PANEL_LAYOUT,
-  listQueries: { polities: '', cities: '' },
+  listQueries: { territories: '', cities: '' },
   panelFront: [],
   ...foldActions(set, get),
   setListQuery: (list, query): void => {

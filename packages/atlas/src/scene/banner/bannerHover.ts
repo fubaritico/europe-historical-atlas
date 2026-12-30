@@ -39,7 +39,7 @@ export interface BannerHoverDeps {
   readonly locator: () => TerritoryLocator | null
   /**
    * A territory as the year writes it.
-   * @param id - its polity id
+   * @param id - its territory id
    * @param level - the level it is shown at, for its colour
    * @returns it, or `null` when the year does not know it
    */

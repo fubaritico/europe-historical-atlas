@@ -114,7 +114,7 @@ def build_archive(tmp, places, cadre, lot="L1", year=500, zone="test"):
     with open(os.path.join(zone_dir, "travail", "lots", lot + ".json"), "w", encoding="utf-8") as f:
         json.dump({"lot": lot, "places": places}, f)
     with open(os.path.join(zone_dir, "resultats", "cadre.tsv"), "w", encoding="utf-8") as f:
-        f.write("polity_qid\tpolity_name\tregions_or_districts\tsource_maps\n")
+        f.write("territory_qid\tterritory_name\tregions_or_districts\tsource_maps\n")
         for q, name in cadre.items():
             f.write("%s\t%s\t-\t-\n" % (q, name))
     return zone_dir
@@ -181,7 +181,7 @@ class Names(unittest.TestCase):
         self.assertEqual(N.find_quote(text, "zog sich nach Avignon zurück"), "zog sich nach Avig- non zurück")
         self.assertIsNone(N.find_quote(text, "zog sich nach Lyon zurück"))
 
-    def test_a_polity_gives_stems_in_every_language(self):
+    def test_a_territory_gives_stems_in_every_language(self):
         self.assertEqual(N.key_stems(["royaume wisigoth", "Westgotenreich"]), ["wisig*", "Westgo*"])
 
 
@@ -191,7 +191,7 @@ class Territory(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["ATLAS_JOURNAL"] = os.path.join(self.tmp.name, "journal.log")
-        self.zone = build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}],
+        self.zone = build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}],
                                   {"Q13590051": "royaume des Burgondes", "Q126936": "royaume wisigoth"})
 
     def tearDown(self):
@@ -224,7 +224,7 @@ class Territory(unittest.TestCase):
         report = json.load(open(os.path.join(self.zone, "travail", "reports", "L1-chasse.json"), encoding="utf-8"))
         town = report["towns"][0]
         self.assertEqual((town["existedAtYear"], town["holder"], town["districtRef"]), ("existed", "royaume des Burgondes", "royaume des Burgondes"))
-        self.assertEqual(report["districts"][0]["topPolityQid"], "Q13590051")
+        self.assertEqual(report["districts"][0]["topTerritoryQid"], "Q13590051")
         self.assertEqual(report["districts"][0]["chain"][-1]["status"], "sovereign")
         # the work cited and absent is queued for the historian
         queued = open(os.path.join(self.zone, "travail", "a-lire.jsonl"), encoding="utf-8").read()
@@ -285,7 +285,7 @@ class Feudal(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["ATLAS_JOURNAL"] = os.path.join(self.tmp.name, "journal.log")
         self.zone = build_archive(self.tmp.name, [
-            {"qid": "Q1", "name": "Balaguer", "expectedMacroQid": "Q173065", "expectedMacroPolity": "Royaume d'Aragon"}],
+            {"qid": "Q1", "name": "Balaguer", "expectedMacroQid": "Q173065", "expectedMacroTerritory": "Royaume d'Aragon"}],
             {"Q173065": "Royaume d'Aragon"}, year=1100)
 
     def tearDown(self):
@@ -328,7 +328,7 @@ class Feudal(unittest.TestCase):
         chain = report["districts"][0]["chain"]
         self.assertEqual([(l["lord"], l["holdsOf"], l["status"]) for l in chain],
                          [("comté d'Urgell", "Royaume d'Aragon", "vassal"), ("Royaume d'Aragon", None, "sovereign")])
-        self.assertEqual(report["districts"][0]["topPolityQid"], "Q173065")
+        self.assertEqual(report["districts"][0]["topTerritoryQid"], "Q173065")
         self.assertGreaterEqual(hunt.s["tour"], 2)
         # the element was read without its dates: they were asked, and the start the work gives is the element's
         dates = [q for q in hunt.s["questions"].values() if q["type"] == "dates"]
@@ -453,13 +453,13 @@ class Enclave(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["ATLAS_JOURNAL"] = os.path.join(self.tmp.name, "journal.log")
         self.zone = build_archive(self.tmp.name, [{"qid": "Q1", "name": "Apt", "region": "narbonensis secunda",
-                                                   "expectedMacroQid": "Q126936", "expectedMacroPolity": "royaume wisigoth"}],
+                                                   "expectedMacroQid": "Q126936", "expectedMacroTerritory": "royaume wisigoth"}],
                                   {"Q126936": "royaume wisigoth", "Q13590051": "royaume des Burgondes"})
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_a_place_outside_its_expected_polity_needs_a_second_work(self):
+    def test_a_place_outside_its_expected_territory_needs_a_second_work(self):
         def reader(questions, passages):
             out = {"reponses": [], "noms": [], "variantes": [], "oeuvres": [], "pistes": []}
             for q in questions:
@@ -538,7 +538,7 @@ class Gestures(unittest.TestCase):
         self.tmp.cleanup()
 
     def feudal(self):
-        self.zone = build_archive(self.tmp.name, [{"qid": "Q1", "name": "Balaguer", "expectedMacroQid": "Q173065", "expectedMacroPolity": "Royaume d'Aragon"}],
+        self.zone = build_archive(self.tmp.name, [{"qid": "Q1", "name": "Balaguer", "expectedMacroQid": "Q173065", "expectedMacroTerritory": "Royaume d'Aragon"}],
                                   {"Q173065": "Royaume d'Aragon"}, year=1100)
 
     def test_every_passage_gets_a_margin_note_and_a_crossed_out_one_never_comes_back(self):
@@ -600,7 +600,7 @@ class Gestures(unittest.TestCase):
         self.assertTrue(any("Ermengol V tenia lo comtat" in p.text for p in ps))
 
     def test_a_contradiction_is_on_the_card_at_once_and_asked(self):
-        build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}],
+        build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}],
                       {"Q13590051": "royaume des Burgondes"})
 
         def reader(questions, passages):
@@ -620,7 +620,7 @@ class Gestures(unittest.TestCase):
         self.assertIn("royaume des Ostrogoths", card)
 
     def test_the_card_keeps_highlights_notes_and_books_to_find(self):
-        build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}],
+        build_archive(self.tmp.name, [{"qid": "Q6397", "name": "Avignon", "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}],
                       {"Q13590051": "royaume des Burgondes"})
         hunt = chasse.Hunt(500, "test", "L1", archive=self.tmp.name, oracle=offline_oracle(self.tmp.name), model_fn=FakeModel(Territory.reader.__get__(self)))
         hunt.run(max_rounds=4)
@@ -637,7 +637,7 @@ class BookWithoutIndex(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["ATLAS_JOURNAL"] = os.path.join(self.tmp.name, "journal.log")
-        build_archive(self.tmp.name, [{"qid": "Q1", "name": "Carpentras", "expectedMacroQid": "Q13590051", "expectedMacroPolity": "royaume des Burgondes"}],
+        build_archive(self.tmp.name, [{"qid": "Q1", "name": "Carpentras", "expectedMacroQid": "Q13590051", "expectedMacroTerritory": "royaume des Burgondes"}],
                       {"Q13590051": "royaume des Burgondes"})
         self.o = offline_oracle(self.tmp.name)
 

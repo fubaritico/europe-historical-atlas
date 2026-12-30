@@ -14,7 +14,7 @@ import type { ColorValue } from '@fubaritico/behaviors'
 import type { TextFieldClientProps } from 'payload'
 
 /**
- * The colour of a territory (CMS-796): the design system's colour field, the one the Cartographer's « Edit polity »
+ * The colour of a territory (CMS-796): the design system's colour field, the one the Cartographer's « Edit territory »
  * uses, on a text field of Payload — a colour, « Automatique » (nothing stored) or « Aucune » (drawn unfilled).
  * @param props - Payload's props of a text field
  * @param props.field - the field, for its label and its description

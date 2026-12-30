@@ -14,9 +14,9 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  *   relief raised with the sheet and its decor (ATLAS-333).
  * - `phaseEvents` — The progress caption while the startup places the events, last before the splash goes.
  * - `heightmapFailed`, `landMaskFailed`, `regionsFailed`, `riversFailed`, `yearRegistryFailed`,
- *   `yearPolitiesFailed`, `yearBordersFailed` — What failed, per asset, with a case per `failure`:
+ *   `yearTerritoriesFailed`, `yearBordersFailed` — What failed, per asset, with a case per `failure`:
  *   transport, schema, consistency, semantic, other.
- * - `heightmapLoss`, `landMaskLoss`, `regionsLoss`, `riversLoss`, `yearRegistryLoss`, `yearPolitiesLoss`,
+ * - `heightmapLoss`, `landMaskLoss`, `regionsLoss`, `riversLoss`, `yearRegistryLoss`, `yearTerritoriesLoss`,
  *   `yearBordersLoss` — What the reader loses, per asset.
  * - `assetNotice` — A failure's headline: what failed, then what it costs.
  * - `unexpectedError` — The headline of an error nothing anticipated.

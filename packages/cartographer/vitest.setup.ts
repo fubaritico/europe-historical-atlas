@@ -83,7 +83,7 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   this.removeAttribute('open')
   // The browser's closing steps give the focus back to what held it before the dialogue opened; when that
   // element can no longer take it (a button disabled meanwhile), the focus falls to the body. Found in the
-  // browser on 2026-10-12, where it threw the focus of the polity panel away — the stand-in now does it too.
+  // browser on 2026-10-12, where it threw the focus of the territory panel away — the stand-in now does it too.
   const before = focusedBeforeOpening.get(this)
   focusedBeforeOpening.delete(this)
   if (before instanceof HTMLElement) {
@@ -124,14 +124,14 @@ HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
 }
 
 /**
- * `scrollIntoView`, because jsdom has none and lays nothing out. `{Polities}` scrolls the row the keys
+ * `scrollIntoView`, because jsdom has none and lays nothing out. `{Territories}` scrolls the row the keys
  * are on into view; under jsdom there is nothing to scroll, so the stub records nothing and only has to
  * exist — the same reason as the 2D context above.
  */
 Element.prototype.scrollIntoView = noop
 
 /**
- * `scrollTo` and `matchMedia`, for the same reason: `{Polities}` and `{Cities}` scroll to the row chosen by its place
+ * `scrollTo` and `matchMedia`, for the same reason: `{Territories}` and `{Cities}` scroll to the row chosen by its place
  * (`showListRow`), smoothly unless the system asks for less motion. A test of the scroll records its own.
  */
 Element.prototype.scrollTo = noop

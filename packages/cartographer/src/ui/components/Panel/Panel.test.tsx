@@ -42,7 +42,7 @@ describe('Panel', () => {
       )
       expect(screen.getByRole('region').classList.contains('panel--fill')).toBe(false)
       rerender(
-        <Panel title="Territories" zone="polities-panel" fill>
+        <Panel title="Territories" zone="territories-panel" fill>
           x
         </Panel>
       )
@@ -51,7 +51,7 @@ describe('Panel', () => {
 
     it('pins a foot after the body, outside it', () => {
       render(
-        <Panel title="Territories" zone="polities-panel" foot={<footer>actions</footer>}>
+        <Panel title="Territories" zone="territories-panel" foot={<footer>actions</footer>}>
           rows
         </Panel>
       )
@@ -63,7 +63,7 @@ describe('Panel', () => {
     it('hands its element to a ref, for a binding that gives the focus back into it', () => {
       const ref = createRef<HTMLElement>()
       render(
-        <Panel title="Territories" zone="polities-panel" ref={ref}>
+        <Panel title="Territories" zone="territories-panel" ref={ref}>
           rows
         </Panel>
       )

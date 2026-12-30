@@ -1,8 +1,8 @@
-import { polityAt } from '../geometry/fillHit'
+import { territoryAt } from '../geometry/fillHit'
 import { nearestStretch } from '../geometry/stretchHit'
 
 import type { CanvasWords } from './canvasWords'
-import type { PolityRings } from '../geometry/fillHit'
+import type { TerritoryRings } from '../geometry/fillHit'
 import type { Point } from '../viewport/viewport'
 import type { DerivedBorder } from '@europe-historical-atlas/core/data/derivedBorders'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
@@ -10,7 +10,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 /**
  * What the status bar says is under the pointer (2026-10-13, after the mockup's bar: *"Holy Roman Empire ·
  * empire"*): a border when the pointer is on one — *"Royaume de France – Royaume de Bourgogne ·
- * sovereign"* — else the polity whose fill it is over, else nothing.
+ * sovereign"* — else the territory whose fill it is over, else nothing.
  *
  * A border before a fill: a border lies on the edge of two fills, so the pointer on it is over one of them
  * too, and the border is the more specific thing to name. A coast is not named — the coastline says it.
@@ -18,14 +18,14 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 
 /** Everything {@link featureUnder} reads. */
 export interface FeatureInputs {
-  /** The document, for the polities' names and ranks. */
+  /** The document, for the territories' names and ranks. */
   document: YearDocument
   /** The document's borders. */
   borders: readonly DerivedBorder[]
   /** Every anchor, on screen, parallel to the document's table. */
   anchors: readonly Point[]
-  /** Each polity's rings on screen, in paint order. */
-  territories: readonly PolityRings[]
+  /** Each territory's rings on screen, in paint order. */
+  territories: readonly TerritoryRings[]
   /** The pointer, on screen. */
   at: Point
   /** How near a border the pointer must be, on screen. */
@@ -63,17 +63,18 @@ function borderUnder(inputs: FeatureInputs): DerivedBorder | null {
  */
 export function featureUnder(inputs: FeatureInputs): string | null {
   const nameOf = (id: string): string =>
-    inputs.document.polities.find((polity) => polity.id === id)?.name ?? id
+    inputs.document.territories.find((territory) => territory.id === id)?.name ?? id
   const border = borderUnder(inputs)
   if (border !== null)
     return inputs.words.t('borderUnder', {
       names: border.between.map(nameOf).join(' – '),
       relation: border.relation,
     })
-  const holder = polityAt(inputs.territories, inputs.at)
+  const holder = territoryAt(inputs.territories, inputs.at)
   if (holder === null) return null
-  const rank = inputs.document.polities.find((polity) => polity.id === holder)?.rank ?? null
+  const rank =
+    inputs.document.territories.find((territory) => territory.id === holder)?.rank ?? null
   if (rank === null) return nameOf(holder)
-  const { t, polity } = inputs.words
-  return t('polityUnder', { name: nameOf(holder), rank: polity('rankName', { rank }) })
+  const { t, territory } = inputs.words
+  return t('territoryUnder', { name: nameOf(holder), rank: territory('rankName', { rank }) })
 }

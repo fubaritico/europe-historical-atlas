@@ -9,8 +9,8 @@ import {
   TEST_SHORE,
   drawOutlineAt,
   testGestureContext,
-  testPolity,
   testStore,
+  testTerritory,
 } from '../testGestureContext'
 
 import { waterTaking } from './borderSnap'
@@ -54,10 +54,10 @@ function openContext(
   const store = testStore()
   store
     .getState()
-    .createPolity(testPolity('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
   store
     .getState()
-    .createPolity(testPolity('hre', 'Sacrum Imperium'), { kind: 'create', label: 'hre' })
+    .createTerritory(testTerritory('hre', 'Sacrum Imperium'), { kind: 'create', label: 'hre' })
   if (aimed) store.getState().aimAt('fr')
   return testGestureContext(store, coast, rivers).context
 }
@@ -92,7 +92,7 @@ function watchConsole() {
 
 describe('toolGestures', () => {
   describe('happy path', () => {
-    // s02 — "a click places an anchor in that polity": in the session, until the ring closes.
+    // s02 — "a click places an anchor in that territory": in the session, until the ring closes.
     it('places each Pen click in the outline, not yet in the document', () => {
       const context = openContext()
       for (const at of TRIANGLE) penClick(context, at)
@@ -106,7 +106,7 @@ describe('toolGestures', () => {
       const before = context.store.getState().rows.length
       drawTriangle(context)
       const state = context.store.getState()
-      expect(state.document.claims).toEqual([{ polity: 'fr', rings: [[0, 1, 2]] }])
+      expect(state.document.claims).toEqual([{ territory: 'fr', rings: [[0, 1, 2]] }])
       expect(state.rows).toHaveLength(before + 1)
       expect(state.undoLabel).toBe('draw outline of Reaume de France')
       expect(context.session.outline).toEqual([])
@@ -158,7 +158,7 @@ describe('toolGestures', () => {
       toolKey(context, 'Escape')
       expect(context.session.outline).toEqual([])
       expect(context.store.getState().document.claims).toEqual([
-        { polity: 'fr', rings: [[0, 1, 2]], open: [0] },
+        { territory: 'fr', rings: [[0, 1, 2]], open: [0] },
       ])
     })
 
@@ -167,7 +167,7 @@ describe('toolGestures', () => {
       const context = openContext()
       drawTriangle(context)
       const document = context.store.getState().document
-      document.claims.push({ polity: 'hre', rings: [[1, 2, 0]] })
+      document.claims.push({ territory: 'hre', rings: [[1, 2, 0]] })
       context.store.getState().selectTool('edit')
       arrowPress(context, [300, 100], false)
       arrowDrag(context, [320, 120])
@@ -197,10 +197,10 @@ describe('toolGestures', () => {
       const context = openContext(false)
       penClick(context, [100, 100])
       expect(context.session.outline).toEqual([])
-      expect(logged.warn).toHaveBeenCalledWith(expect.stringContaining('select a polity'))
+      expect(logged.warn).toHaveBeenCalledWith(expect.stringContaining('select a territory'))
     })
 
-    // s02 — "a click selects nothing — there is no polity whose points it could select".
+    // s02 — "a click selects nothing — there is no territory whose points it could select".
     it('selects nothing with the arrow when nobody is aimed at', () => {
       const context = openContext()
       drawTriangle(context)
@@ -241,7 +241,7 @@ describe('toolGestures', () => {
       expect(logged.warn).toHaveBeenCalledWith(expect.stringContaining('off the map'))
     })
 
-    // The target is gone (an undo took the polity): the outline stays on screen, nothing is lost to it.
+    // The target is gone (an undo took the territory): the outline stays on screen, nothing is lost to it.
     it('keeps the outline when the target no longer resolves at closing, and says so', () => {
       const logged = watchConsole()
       const context = openContext()
@@ -249,7 +249,7 @@ describe('toolGestures', () => {
       context.store.setState({ target: 'gone' })
       closeOutline(context)
       expect(context.session.outline).toHaveLength(3)
-      expect(logged.warn).toHaveBeenCalledWith(expect.stringContaining('no polity is selected'))
+      expect(logged.warn).toHaveBeenCalledWith(expect.stringContaining('no territory is selected'))
     })
 
     // What no gesture should reach: the document refusing what the tool checked. Loud, at error level.
@@ -720,9 +720,9 @@ describe('the Pen following the coast', () => {
   })
 
   describe('a click in a fill', () => {
-    // The dev, 2026-10-11: clicking in a polity's fill selects it, as {Polities} does.
+    // The dev, 2026-10-11: clicking in a territory's fill selects it, as {Territories} does.
     // Decided on release (the dev, 2026-10-12): the press alone changes nothing.
-    it('aims at the polity whose fill the arrow clicks, on release, the arrow staying in hand', () => {
+    it('aims at the territory whose fill the arrow clicks, on release, the arrow staying in hand', () => {
       const context = openContext()
       drawTriangle(context)
       context.store.getState().chooseTarget('hre')
@@ -786,7 +786,7 @@ describe('the Pen following the coast', () => {
       expect(reports).toEqual(['followed 1 anchor of a shared border'])
     })
 
-    // The point of it all: the two polities hold one border, so moving it moves both.
+    // The point of it all: the two territories hold one border, so moving it moves both.
     it('closes onto the shared anchors without copying them, so one move moves both borders', () => {
       const context = neighbourContext()
       penClick(context, [300, 100])
@@ -795,7 +795,9 @@ describe('the Pen following the coast', () => {
       penClick(context, [301, 101])
       const { document } = context.store.getState()
       expect(document.anchors).toHaveLength(4)
-      expect(document.claims.find((claim) => claim.polity === 'hre')?.rings[0]).toEqual([1, 2, 3])
+      expect(document.claims.find((claim) => claim.territory === 'hre')?.rings[0]).toEqual([
+        1, 2, 3,
+      ])
       context.store
         .getState()
         .moveAnchors([{ index: 1, to: [5, 5] }], { kind: MOVE_ANCHOR_KIND, label: 'move anchor' })
@@ -1095,7 +1097,7 @@ function idlePenOnTriangle() {
 /** France's rings. */
 function franceRings(context: GestureContext): number[][] {
   return (
-    context.store.getState().document.claims.find((claim) => claim.polity === 'fr')?.rings ?? []
+    context.store.getState().document.claims.find((claim) => claim.territory === 'fr')?.rings ?? []
   )
 }
 
@@ -1147,7 +1149,7 @@ describe('the Pen inserting a point on the target’s outline', () => {
 
   describe('unmanaged errors', () => {
     // L4: N/A beyond the arrow's — the same insertion runs; its refusal is tested in anchorGestures.
-    it('inserts nothing on a polity that is not the target', () => {
+    it('inserts nothing on a territory that is not the target', () => {
       const context = idlePenOnTriangle()
       context.store.getState().aimAt('hre')
 
@@ -1428,7 +1430,7 @@ describe('the white arrow’s selection and marquee (s03)', () => {
   })
 
   describe('managed errors', () => {
-    // The dev, 2026-10-12: a marquee may start on the sea without deselecting the polity.
+    // The dev, 2026-10-12: a marquee may start on the sea without deselecting the territory.
     it('keeps the target when a marquee starts outside its fill', () => {
       const context = hexagonContext()
       drag(context, [900, 900], [250, 250])
@@ -1594,10 +1596,10 @@ function anchorBesideRiver() {
   const store = testStore()
   store
     .getState()
-    .createPolity(testPolity('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
+    .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'create', label: 'fr' })
   store
     .getState()
-    .createPolity(testPolity('hre', 'Sacrum Imperium'), { kind: 'create', label: 'hre' })
+    .createTerritory(testTerritory('hre', 'Sacrum Imperium'), { kind: 'create', label: 'hre' })
   store.getState().aimAt('fr')
   drawTriangle(testGestureContext(store).context)
   store.getState().aimAt('hre')
@@ -1684,7 +1686,9 @@ describe('a neighbour’s anchor placed by eye beside a river', () => {
 describe('closeOutline — a vassal carving its suzerain', () => {
   it('reports the carving beside the closing', () => {
     const store = testStore()
-    store.getState().createPolity(testPolity('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
+    store
+      .getState()
+      .createTerritory(testTerritory('fr', 'Reaume de France'), { kind: 'c', label: 'fr' })
     drawOutlineAt(store, 'fr', [
       [100, 100],
       [400, 100],
@@ -1693,7 +1697,7 @@ describe('closeOutline — a vassal carving its suzerain', () => {
     ])
     store
       .getState()
-      .createPolity({ ...testPolity('anjou'), suzerain: 'fr' }, { kind: 'c', label: 'anjou' })
+      .createTerritory({ ...testTerritory('anjou'), suzerain: 'fr' }, { kind: 'c', label: 'anjou' })
     store.getState().aimAt('anjou')
     const { context, reports } = testGestureContext(store)
 
@@ -1704,7 +1708,7 @@ describe('closeOutline — a vassal carving its suzerain', () => {
 
     expect(reports).toContain("carved out of Reaume de France's own domain")
     expect(
-      store.getState().document.claims.find((claim) => claim.polity === 'fr')?.rings
+      store.getState().document.claims.find((claim) => claim.territory === 'fr')?.rings
     ).toHaveLength(2)
   })
 })

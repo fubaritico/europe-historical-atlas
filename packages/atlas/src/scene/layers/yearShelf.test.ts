@@ -43,7 +43,7 @@ function emptyHandles(): LayerHandles {
 }
 
 /**
- * A map showing a year: its polities in the sources, its fills and borders on the scene.
+ * A map showing a year: its territories in the sources, its fills and borders on the scene.
  * @param capacity - how many years the shelf keeps
  * @returns the scene, the sources, the handles, the shelf, and a way to draw a year on screen
  */

@@ -19,7 +19,7 @@ Scenario: opening the list
   Given the atlas open on 1100
   When I click the list button in the bar at the bottom right, or press ‹L›
   Then a panel opens on the left: « Ce que montre la carte en 1100 »
-  And it holds the sovereign polities, in the order of their importance
+  And it holds the sovereign territories, in the order of their importance
   And each one unfolds to its direct vassals, then to its cities, then to its events
   And the keyboard's focus is on the panel's first line
 

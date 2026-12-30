@@ -204,15 +204,15 @@ The spike ran: `files/spikes/build-registry/build-registry.mjs`, over `fetch-ohm
 `relations.json`. **What it found is worth more than what it emitted.**
 
 - Grouping 2 059 relations by Wikidata id **split the Kingdom of France into four**, because OHM gives each
-  period its own Q-id. A Q-id identifies _a polity during a period_, not a polity.
+  period its own Q-id. A Q-id identifies _a territory during a period_, not a territory.
 - `s02` was wrong on the central case: the France alive at 1100 (relation 2810170, "Reaume de France",
   1050→1212) carries **no Q-id and no `name:fr`**. Its French name is `name` itself, in period spelling.
-- The `admin_level=2` catalogue reaches back to the Cernavodă culture at −4000: **748 polities**, of which
+- The `admin_level=2` catalogue reaches back to the Cernavodă culture at −4000: **748 territories**, of which
   **52** are alive at 1100 (49 with a Q-id, 42 with `name:fr` — the recorded 81 % holds, 28 with a rank).
 
 **Hence the dev's decision, the same day: one registry per year, nothing shared** — which deletes dated
 names, dated relations and the whole grouping problem — while **keeping `existsFrom` / `existsTo`**, which
-are facts in the year's own file and are what warn that a polity was carried into a year it did not live in.
+are facts in the year's own file and are what warn that a territory was carried into a year it did not live in.
 `format.md` rewritten,
 `s04`/`s05`/`s07`/`s99` and the glossary corrected.
 
@@ -228,7 +228,7 @@ are facts in the year's own file and are what warn that a polity was carried int
 | **2** | The **document model**: anchors once, rings as index lists, and the operations — place, move, delete, **duplicate a path**, close a ring. Plus the **border derivation** (count owners, inclusion for single-owner runs) | A document that can be exercised in tests, with no screen                                 | a save/load round trip **keeps the sharing**: move an anchor afterwards and both outlines follow             |
 | **3** | The **history manager**: one snapshot per gesture                                                                                                                                                           | `ctrl+z`                                                                                  | same trap as 2 — a restore must restore the **sharing**, not the coordinates                                 |
 | **4** | The **2D canvas**, cut in two: the **arithmetic** (hit-test, marquee, rubber band, screen↔world) which is pure, and the **drawing**, a shell with no logic                                                   | Something on screen                                                                       | the arithmetic is tested with literals — and that cut is what makes it testable at all                       |
-| **5** | The **chrome**: `{Polities}` as a tree, the forms, `{Overrides}`, the three marks of a derived year                                                                                                          | The application                                                                           | values ported from `design/chrome.css`, never its markup; `initDocks` becomes `ui/panelDock.ts` with its suite |
+| **5** | The **chrome**: `{Territories}` as a tree, the forms, `{Overrides}`, the three marks of a derived year                                                                                                          | The application                                                                           | values ported from `design/chrome.css`, never its markup; `initDocks` becomes `ui/panelDock.ts` with its suite |
 
 **Steps 4 and 5 create `packages/cartographer/`** — a third package, as the dev's own taxonomy in
 `architecture.md` has it: Payload is an app, the atlas is an app, `core` is a resource.
@@ -243,16 +243,16 @@ controls. Gate after every change: `pnpm type-check && pnpm lint && pnpm test`, 
 **Why step 1 first**: it is the smallest, it is pure, it ends with something visible, and it **defines the
 types the other four use** — doing the geometry model first would mean inventing them twice.
 
-**The reservation, stated**: the blocking vulnerability — deleting a polity must not delete anchors its
+**The reservation, stated**: the blocking vulnerability — deleting a territory must not delete anchors its
 neighbours share ([s05](cartographer/scenarii/s05-derive-a-year.md)) — lives in **step 2**, and cannot be
 tested before the document model exists. It waits one step. Deliberate, not forgotten.
 
 ### Step 1, broken down
 
-1. `data/yearFormat.ts` — the types for `registry.json`, `polities.json`, `borders.json`.
+1. `data/yearFormat.ts` — the types for `registry.json`, `territories.json`, `borders.json`.
 2. `data/registrySource.ts` — the reader, with its five-level suite.
-3. `data/politiesSource.ts` + `data/bordersSource.ts` — same shape.
-4. One **cross-file consistency check**: `polities.json` naming an id `registry.json` lacks is a
+3. `data/territoriesSource.ts` + `data/bordersSource.ts` — same shape.
+4. One **cross-file consistency check**: `territories.json` naming an id `registry.json` lacks is a
    `consistency` failure, not a schema one.
 5. `data/toRegionPayload.ts` — indices resolved to `[lon, lat]`, the name written flat, `subjectTo` from
    `suzerain`.
@@ -281,7 +281,7 @@ Added 2026-10-06 at the dev's request, because it decides where the two applicat
 said so. **Both go on Netlify**, as separate static bundles.
 
 **Offline is the mode, and it is the mode for a while.** The Cartographer writes three files per year —
-`<year>/registry.json`, `<year>/polities.json`, `<year>/borders.json` — plus the one global
+`<year>/registry.json`, `<year>/territories.json`, `<year>/borders.json` — plus the one global
 `years/index.json` manifest. The author puts them under the atlas's `public/years/`, commits them, and
 the CI redeploys. The atlas reads them over a **relative URL**, exactly as it reads the DEM and the
 rivers, and the readers for this already exist (`core/data/yearSource.ts`, `yearManifest.ts`). Nothing
@@ -323,7 +323,7 @@ moves one into the other, copying `public/` wholesale into `dist/`. So:
 in git                                               →  served at
 packages/atlas/public/heightmaps/europe-dem-z5.bin   →  /heightmaps/europe-dem-z5.bin
 packages/atlas/public/years/index.json               →  /years/index.json
-packages/atlas/public/years/1100/polities.json       →  /years/1100/polities.json
+packages/atlas/public/years/1100/territories.json       →  /years/1100/territories.json
 ```
 
 **One file already proves it**: `years/index.json` is committed today and `mapPipeline.ts` reads it at
@@ -451,7 +451,7 @@ language it had never been designed to leave.
 | | what it is | where it lives |
 |---|---|---|
 | **interface strings** | notices, buttons, panel labels — about 24 today | **files in the repository**, written in **ICU MessageFormat**, versioned with the code that uses them |
-| **content** | place names, event texts, polity names by century | **Payload**, which localises natively |
+| **content** | place names, event texts, territory names by century | **Payload**, which localises natively |
 
 ### Which application speaks which language — decided 2026-10-08, by the dev
 
@@ -481,7 +481,7 @@ would be a branch nothing reaches.
 
 **Two things this corrects in the row above**: the Cartographer's chrome is *not* part of the ICU
 surface — it is plain English literals, which is why the "about 24 today" count no longer includes it.
-And **content is never translated by us**: a polity's name is a historical fact in a period spelling
+And **content is never translated by us**: a territory's name is a historical fact in a period spelling
 (*"Reaume de France"*), so EN/FR in the Payload form means two authored texts, not a translation of one.
 
 ### Two things get contributed, not one — the dev, 2026-10-08
@@ -556,7 +556,7 @@ in every browser and already know that French writes `31 200 km²` with a narrow
 ### For the content: Payload's own localisation
 
 Fields marked `localized` give one value per locale, which is what a CMS is for. It fits what the data
-already carries — OHM supplies `name:fr` on 81 % of the polities at 1100, and Natural Earth's rivers come
+already carries — OHM supplies `name:fr` on 81 % of the territories at 1100, and Natural Earth's rivers come
 in the local language (`Schelde`, `Maas`). Those are **content**: they belong with the events and the
 places, not in a code table. The export follows the pattern already chosen — one static file per locale,
 beside the year files.

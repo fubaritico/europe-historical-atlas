@@ -5,8 +5,8 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import { placeReferenceImage } from '@europe-historical-atlas/core/editor/referenceImage'
 
 import { openEmptyYear } from '../state/openEmptyYear'
-import { createPolityColourSource } from '../state/polityColourSource'
 import { createCartographerStore } from '../state/store'
+import { createTerritoryColourSource } from '../state/territoryColourSource'
 import { TEST_BACKDROP_FRAME, TEST_LAND_MASK } from '../viewport/testFrame'
 import { UNFRAMED } from '../viewport/viewport'
 
@@ -16,12 +16,12 @@ import { createHistoryRelay } from './history/historyRelay'
 import { CHROME_PAINT_STYLE } from './paint/style'
 import { createReferenceImageDesk } from './referenceImageDesk'
 import { paintOnGuides } from './storeAnswers'
-import { testPolity } from './testGestureContext'
+import { testTerritory } from './testGestureContext'
 
 import type { CartographerStoreHook } from '../state/store'
 
 // open-outlines.md — the dev, 2026-11-05: "as soon as you leave the outline, for whatever reason, it is saved, and you
-// can resume it"; ‹cmd+A› selects every point of the polity selected. Through the real controller, so the order of the
+// can resume it"; ‹cmd+A› selects every point of the territory selected. Through the real controller, so the order of the
 // subscriptions — keep, then start over — is what is tested.
 
 /** Three canvas points, apart enough that none closes on another. */
@@ -91,15 +91,15 @@ function threePointsInFrance(): {
     maxSnapReachKm: Infinity,
     style: CHROME_PAINT_STYLE,
     overlay: document.createElement('canvas'),
-    colours: createPolityColourSource(AUTOMATIC_PALETTE),
+    colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
     history: createHistoryRelay(),
     landMask: TEST_LAND_MASK,
     tribeImage: () => document.createElement('canvas'),
     words: () => canvasWords('en'),
   })
-  const step = { kind: 'create-polity', label: 'create' }
-  store.getState().createPolity(testPolity('fr', 'Reaume de France'), step)
-  store.getState().createPolity(testPolity('hre', 'Sacrum Imperium'), step)
+  const step = { kind: 'create-territory', label: 'create' }
+  store.getState().createTerritory(testTerritory('fr', 'Reaume de France'), step)
+  store.getState().createTerritory(testTerritory('hre', 'Sacrum Imperium'), step)
   store.getState().aimAt('fr')
   for (const at of LINE) {
     node.dispatchEvent(pointer('pointerdown', at))
@@ -114,7 +114,7 @@ function threePointsInFrance(): {
  * @returns the claim, or `undefined`
  */
 function france(store: CartographerStoreHook) {
-  return store.getState().document.claims.find((claim) => claim.polity === 'fr')
+  return store.getState().document.claims.find((claim) => claim.territory === 'fr')
 }
 
 afterEach(() => {
@@ -123,7 +123,7 @@ afterEach(() => {
 
 describe('storeAnswers', () => {
   describe('happy path', () => {
-    it('keeps the outline in hand, open, when another polity is selected', () => {
+    it('keeps the outline in hand, open, when another territory is selected', () => {
       const { store, dispose } = threePointsInFrance()
       store.getState().chooseTarget('hre')
 
@@ -132,7 +132,7 @@ describe('storeAnswers', () => {
       dispose()
     })
 
-    it('selects every point of the polity selected on ‹cmd+A›, the white arrow taken', () => {
+    it('selects every point of the territory selected on ‹cmd+A›, the white arrow taken', () => {
       const { store, dispose } = threePointsInFrance()
       store.getState().chooseTarget('hre')
       store.getState().chooseTarget('fr')
@@ -217,7 +217,7 @@ describe('storeAnswers', () => {
   })
 
   describe('managed errors', () => {
-    it('warns, and selects nothing, when the polity selected has no point', () => {
+    it('warns, and selects nothing, when the territory selected has no point', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { store, dispose } = threePointsInFrance()
       store.getState().chooseTarget('hre')

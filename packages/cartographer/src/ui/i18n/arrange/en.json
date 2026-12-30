@@ -1,6 +1,6 @@
 {
   "moved": "{move} — {name}",
-  "needsPolity": "Select a territory to {move}",
+  "needsTerritory": "Select a territory to {move}",
   "alreadyInPlace": "{move} — {name}: already in place",
   "needsImage": "Select an image to {move}",
   "imageLocked": "lock the image {name}",

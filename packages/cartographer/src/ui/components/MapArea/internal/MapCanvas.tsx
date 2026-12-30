@@ -8,8 +8,8 @@ import type { HistoryRelay } from '../../../../canvas/history/historyRelay'
 import type { PaintStyle } from '../../../../canvas/paint/painter'
 import type { ReferenceImageDesk } from '../../../../canvas/referenceImageDesk'
 import type { VectorLayers } from '../../../../loaders/vectorLayers'
-import type { PolityColourSource } from '../../../../state/polityColourSource'
 import type { CartographerStoreHook } from '../../../../state/store'
+import type { TerritoryColourSource } from '../../../../state/territoryColourSource'
 import type { BackdropFrame } from '../../../../viewport/projection'
 import type { LandMask } from '@europe-historical-atlas/core/data/landMask'
 
@@ -47,14 +47,14 @@ export interface MapCanvasProps {
   onAction: (sentence: string | null) => void
   /** What a gesture did, or `null` to clear it — the status bar's result zone. */
   onResult: (message: string | null) => void
-  /** What is under the pointer — a border or a polity — or `null`; the status bar's feature zone. */
+  /** What is under the pointer — a border or a territory — or `null`; the status bar's feature zone. */
   onFeature: (feature: string | null) => void
   /** The colours and sizes, from `design/chrome.css`. */
   style: PaintStyle
   /** What a screen reader is told this surface is. */
   label: string
-  /** Where the polities' colours come from — shared with the panels. */
-  colours: PolityColourSource
+  /** Where the territories' colours come from — shared with the panels. */
+  colours: TerritoryColourSource
   /** Where the controller installs its undo and redo, for the document bar's buttons. */
   history: HistoryRelay
   /** Which ground is dry — what tells a frontier against unclaimed land from a coast. */
@@ -99,7 +99,7 @@ const OVERLAY_STYLE = {
  *
  * **The real remaining gap is narrower than it was**: there is no DOM shadow of the document itself, so a
  * screen-reader user can move the view but cannot reach an anchor or hear what is under it. That waits on
- * the tools and `{Polities}`, which is what will give a keyboard reader a list to walk.
+ * the tools and `{Territories}`, which is what will give a keyboard reader a list to walk.
  * @param props - the store, the frame, the style and the names
  * @param props.label - what a screen reader is told the drawing surface is; the rest goes to the controller
  * @returns the canvas element

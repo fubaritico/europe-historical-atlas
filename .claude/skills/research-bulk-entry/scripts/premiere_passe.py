@@ -8,7 +8,7 @@ Two pairs of dates, each kept only when Wikidata states it, never guessed:
   (P17), what it is part of (P361), where it lies (P131), its parent organization (P749) — and its start time (P580),
   end time (P582) qualifiers. The comté de Flandre under the royaume de France: P17 with P580 864, P582 1529.
 
-The Wikipedia article is not read here: its infobox gives the existence of a polity, which Wikidata already holds, and
+The Wikipedia article is not read here: its infobox gives the existence of a territory, which Wikidata already holds, and
 its prose is read by the hunt like any text. A date found here enters the base as the element's (or the territory's),
 its source the Wikidata item (kind « crowd-database »); what Wikidata does not date stays the hunt's question.
 

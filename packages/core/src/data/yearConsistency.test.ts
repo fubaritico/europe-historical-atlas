@@ -13,7 +13,7 @@ function validYear(): YearFiles {
     registry: {
       version: 1,
       year: 1100,
-      polities: [
+      territories: [
         {
           id: 'fr-couronne',
           name: 'Reaume de France',
@@ -38,7 +38,7 @@ function validYear(): YearFiles {
         },
       ],
     },
-    polities: {
+    territories: {
       version: 1,
       year: 1100,
       sources: [{ id: 0, name: 'Natural Earth 10m coastline', licence: 'public domain' }],
@@ -50,8 +50,8 @@ function validYear(): YearFiles {
       ],
       anchorSource: [0, 0, 0, 0],
       claims: [
-        { polity: 'fr-couronne', rings: [[0, 1, 2, 3]] },
-        { polity: 'aquitaine', rings: [[0, 1, 2]] },
+        { territory: 'fr-couronne', rings: [[0, 1, 2, 3]] },
+        { territory: 'aquitaine', rings: [[0, 1, 2]] },
       ],
       deliberateGaps: [],
     },
@@ -75,14 +75,14 @@ function validYear(): YearFiles {
 /**
  * Hang a chain of vassals below Aquitaine (depth 1) until the deepest one sits at `depth`.
  * @param files - the year to extend
- * @param depth - the depth of the deepest polity once done
- * @returns the id of that deepest polity
+ * @param depth - the depth of the deepest territory once done
+ * @returns the id of that deepest territory
  */
 function chainTo(files: YearFiles, depth: number): string {
   let lord = 'aquitaine'
   for (let level = 2; level <= depth; level += 1) {
     const id = `level-${String(level)}`
-    files.registry.polities.push({
+    files.registry.territories.push({
       id,
       name: id,
       rank: null,
@@ -114,15 +114,15 @@ describe('assembleAuthoredYear', () => {
     it('binds three agreeing files into one year', () => {
       const year = assembleAuthoredYear(validYear(), 'years/1100')
       expect(year.year).toBe(1100)
-      expect(year.registry.polities).toHaveLength(2)
-      expect(year.polities.claims).toHaveLength(2)
+      expect(year.registry.territories).toHaveLength(2)
+      expect(year.territories.claims).toHaveLength(2)
     })
 
     it('accepts a year with nothing drawn yet', () => {
       const files = validYear()
-      files.polities.anchors = []
-      files.polities.anchorSource = []
-      files.polities.claims = []
+      files.territories.anchors = []
+      files.territories.anchorSource = []
+      files.territories.claims = []
       files.borders.pairs = []
       files.borders.runs = []
       expect(assembleAuthoredYear(files, 'years/1100').year).toBe(1100)
@@ -133,14 +133,14 @@ describe('assembleAuthoredYear', () => {
     it('accepts a chain of homage exactly as deep as the limit', () => {
       const files = validYear()
       chainTo(files, MAX_HOMAGE_DEPTH)
-      expect(assembleAuthoredYear(files, 'years/1100').registry.polities).toHaveLength(
+      expect(assembleAuthoredYear(files, 'years/1100').registry.territories).toHaveLength(
         MAX_HOMAGE_DEPTH + 1
       )
     })
 
     it('accepts a chain of homage several links deep', () => {
       const files = validYear()
-      files.registry.polities.push({
+      files.registry.territories.push({
         id: 'poitou',
         name: 'Comté de Poitou',
         rank: 'county',
@@ -151,47 +151,47 @@ describe('assembleAuthoredYear', () => {
         colour: null,
         wikidata: null,
       })
-      expect(assembleAuthoredYear(files, 'years/1100').registry.polities).toHaveLength(3)
+      expect(assembleAuthoredYear(files, 'years/1100').registry.territories).toHaveLength(3)
     })
 
-    it('accepts a polity with no territory, which is the normal starting state', () => {
+    it('accepts a territory with no ground, which is the normal starting state', () => {
       const files = validYear()
-      files.polities.claims = [{ polity: 'fr-couronne', rings: [[0, 1, 2, 3]] }]
-      expect(assembleAuthoredYear(files, 'years/1100').registry.polities).toHaveLength(2)
+      files.territories.claims = [{ territory: 'fr-couronne', rings: [[0, 1, 2, 3]] }]
+      expect(assembleAuthoredYear(files, 'years/1100').registry.territories).toHaveLength(2)
     })
 
     it('accepts a declared gap whose ring is in range', () => {
       const files = validYear()
-      files.polities.deliberateGaps = [{ ring: [0, 1, 2], reason: 'marches' }]
-      expect(assembleAuthoredYear(files, 'years/1100').polities.deliberateGaps).toHaveLength(1)
+      files.territories.deliberateGaps = [{ ring: [0, 1, 2], reason: 'marches' }]
+      expect(assembleAuthoredYear(files, 'years/1100').territories.deliberateGaps).toHaveLength(1)
     })
   })
 
   describe('managed errors', () => {
     it('refuses a ring pointing past the end of the anchor table', () => {
       // The check this file exists for: index 4 of 4 anchors resolves to undefined, whose coordinates
-      // are NaN, and a NaN ring rasterises as a polity claiming nothing anywhere.
+      // are NaN, and a NaN ring rasterises as a territory claiming nothing anywhere.
       const files = validYear()
-      files.polities.claims[0] = { polity: 'fr-couronne', rings: [[0, 1, 4]] }
+      files.territories.claims[0] = { territory: 'fr-couronne', rings: [[0, 1, 4]] }
       const error = failureOf(files)
       expect(error.failure).toBe('consistency')
-      expect(error.asset).toBe('yearPolities')
+      expect(error.asset).toBe('yearTerritories')
       expect(error.detail).toContain('anchor 4 of 4')
     })
 
-    it('refuses a claim naming a polity the registry has never heard of', () => {
+    it('refuses a claim naming a territory the registry has never heard of', () => {
       const files = validYear()
-      files.polities.claims[0] = { polity: 'burgundy', rings: [[0, 1, 2]] }
+      files.territories.claims[0] = { territory: 'burgundy', rings: [[0, 1, 2]] }
       const error = failureOf(files)
       expect(error.failure).toBe('consistency')
       expect(error.detail).toContain('burgundy')
     })
 
-    it('refuses two polities sharing an id', () => {
+    it('refuses two territories sharing an id', () => {
       const files = validYear()
-      const first = files.registry.polities[0]
+      const first = files.registry.territories[0]
       if (first === undefined) throw new Error('fixture')
-      files.registry.polities.push({ ...first, name: 'something else' })
+      files.registry.territories.push({ ...first, name: 'something else' })
       const error = failureOf(files)
       expect(error.asset).toBe('yearRegistry')
       expect(error.detail).toContain('share the id')
@@ -199,7 +199,7 @@ describe('assembleAuthoredYear', () => {
 
     it('refuses a suzerain that is in no registry entry', () => {
       const files = validYear()
-      const vassal = files.registry.polities[1]
+      const vassal = files.registry.territories[1]
       if (vassal === undefined) throw new Error('fixture')
       vassal.suzerain = 'hre'
       const error = failureOf(files)
@@ -209,14 +209,14 @@ describe('assembleAuthoredYear', () => {
 
     it('refuses a loop of homage, which would hang anything walking the chain', () => {
       const files = validYear()
-      const [crown, vassal] = files.registry.polities
+      const [crown, vassal] = files.registry.territories
       if (crown === undefined || vassal === undefined) throw new Error('fixture')
       crown.suzerain = vassal.id
       const error = failureOf(files)
       expect(error.detail).toContain('loop')
     })
 
-    it('refuses a chain of homage one level deeper than the limit, naming the polity and its depth', () => {
+    it('refuses a chain of homage one level deeper than the limit, naming the territory and its depth', () => {
       const files = validYear()
       const deepest = chainTo(files, MAX_HOMAGE_DEPTH + 1)
       const error = failureOf(files)
@@ -227,9 +227,9 @@ describe('assembleAuthoredYear', () => {
 
     it('refuses three files that do not describe the same year', () => {
       const files = validYear()
-      files.polities.year = 1110
+      files.territories.year = 1110
       const error = failureOf(files)
-      expect(error.asset).toBe('yearPolities')
+      expect(error.asset).toBe('yearTerritories')
       expect(error.detail).toContain('the registry says 1100')
     })
 
@@ -244,34 +244,34 @@ describe('assembleAuthoredYear', () => {
 
     it('refuses an anchor source table of the wrong length', () => {
       const files = validYear()
-      files.polities.anchorSource = [0, 0]
+      files.territories.anchorSource = [0, 0]
       const error = failureOf(files)
       expect(error.detail).toContain('2 anchor sources for 4 anchors')
     })
 
     it('refuses an anchor at a longitude of 1e9, naming it, as a consistency failure', () => {
       const files = validYear()
-      files.polities.anchors[2] = [1e9, 47]
+      files.territories.anchors[2] = [1e9, 47]
       const error = failureOf(files)
       expect(error.failure).toBe('consistency')
-      expect(error.asset).toBe('yearPolities')
+      expect(error.asset).toBe('yearTerritories')
       expect(error.detail).toContain('anchor 2 at (1000000000, 47) is not on the globe')
     })
 
     it('refuses an anchor whose latitude is past a pole', () => {
       const files = validYear()
-      files.polities.anchors[0] = [0, -91]
+      files.territories.anchors[0] = [0, -91]
       expect(failureOf(files).detail).toContain('anchor 0 at (0, -91)')
     })
 
     it('refuses an anchor citing a provenance nobody declared', () => {
       const files = validYear()
-      files.polities.anchorSource = [0, 0, 0, 7]
+      files.territories.anchorSource = [0, 0, 0, 7]
       const error = failureOf(files)
       expect(error.detail).toContain('names source 7, undeclared')
     })
 
-    it('refuses a border naming a polity the registry lacks', () => {
+    it('refuses a border naming a territory the registry lacks', () => {
       const files = validYear()
       files.borders.pairs = [
         { between: ['fr-couronne', 'hre'], type: 'agreed', hand: null, source: null, note: null },
@@ -291,7 +291,7 @@ describe('assembleAuthoredYear', () => {
 
     it('refuses a declared gap pointing past the anchor table', () => {
       const files = validYear()
-      files.polities.deliberateGaps = [{ ring: [0, 1, 50], reason: 'marches' }]
+      files.territories.deliberateGaps = [{ ring: [0, 1, 50], reason: 'marches' }]
       expect(failureOf(files).detail).toContain('anchor 50 of 4')
     })
   })
@@ -300,16 +300,16 @@ describe('assembleAuthoredYear', () => {
     // L4: no async operation and no external collaborator — the input is three already-checked payloads.
 
     it('names the file holding the bad reference, not the file it points at', () => {
-      // A claim citing an unknown polity is the territory file's problem: that is the file to edit.
+      // A claim citing an unknown territory is the territory file's problem: that is the file to edit.
       const files = validYear()
-      files.polities.claims[0] = { polity: 'nowhere', rings: [[0, 1, 2]] }
-      expect(failureOf(files).asset).toBe('yearPolities')
+      files.territories.claims[0] = { territory: 'nowhere', rings: [[0, 1, 2]] }
+      expect(failureOf(files).asset).toBe('yearTerritories')
     })
 
     it('reports the first disagreement and stops, rather than guessing which file is right', () => {
       const files = validYear()
-      files.polities.year = 1110
-      files.polities.claims[0] = { polity: 'nowhere', rings: [[0, 1, 2]] }
+      files.territories.year = 1110
+      files.territories.claims[0] = { territory: 'nowhere', rings: [[0, 1, 2]] }
       // The year is checked before the claims, so that is what is reported.
       expect(failureOf(files).detail).toContain('the registry says 1100')
     })
@@ -318,19 +318,19 @@ describe('assembleAuthoredYear', () => {
   describe('edge cases', () => {
     it('accepts an index exactly one below the anchor count', () => {
       const files = validYear()
-      files.polities.claims[0] = { polity: 'fr-couronne', rings: [[1, 2, 3]] }
-      expect(assembleAuthoredYear(files, 'years/1100').polities.claims).toHaveLength(2)
+      files.territories.claims[0] = { territory: 'fr-couronne', rings: [[1, 2, 3]] }
+      expect(assembleAuthoredYear(files, 'years/1100').territories.claims).toHaveLength(2)
     })
 
     it('accepts anchors exactly on the globe’s limits: ±180 in longitude, ±90 in latitude', () => {
       const files = validYear()
-      files.polities.anchors = [
+      files.territories.anchors = [
         [-180, 90],
         [180, 90],
         [180, -90],
         [-180, -90],
       ]
-      expect(assembleAuthoredYear(files, 'years/1100').polities.anchors).toHaveLength(4)
+      expect(assembleAuthoredYear(files, 'years/1100').territories.anchors).toHaveLength(4)
     })
 
     it('refuses an anchor just past the limits, in longitude and in latitude', () => {
@@ -341,7 +341,7 @@ describe('assembleAuthoredYear', () => {
         [0, -90.000001],
       ] as [number, number][]) {
         const files = validYear()
-        files.polities.anchors[1] = [lon, lat]
+        files.territories.anchors[1] = [lon, lat]
         expect(failureOf(files).detail).toContain('is not on the globe')
       }
     })
@@ -349,20 +349,20 @@ describe('assembleAuthoredYear', () => {
     it('refuses an anchor that is not a finite number, should one reach the assembly unparsed', () => {
       for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
         const files = validYear()
-        files.polities.anchors[1] = [bad, 47]
+        files.territories.anchors[1] = [bad, 47]
         expect(failureOf(files).detail).toContain('is not on the globe')
       }
     })
 
     it('refuses an index exactly at the anchor count', () => {
       const files = validYear()
-      files.polities.claims[0] = { polity: 'fr-couronne', rings: [[1, 2, 4]] }
+      files.territories.claims[0] = { territory: 'fr-couronne', rings: [[1, 2, 4]] }
       expect(failureOf(files).detail).toContain('anchor 4 of 4')
     })
 
-    it('refuses a polity owing itself, which is the shortest loop there is', () => {
+    it('refuses a territory owing itself, which is the shortest loop there is', () => {
       const files = validYear()
-      const crown = files.registry.polities[0]
+      const crown = files.registry.territories[0]
       if (crown === undefined) throw new Error('fixture')
       crown.suzerain = crown.id
       expect(failureOf(files).detail).toContain('loop')
@@ -370,10 +370,10 @@ describe('assembleAuthoredYear', () => {
 
     it('accepts an empty registry with an empty territory', () => {
       const files = validYear()
-      files.registry.polities = []
-      files.polities.claims = []
+      files.registry.territories = []
+      files.territories.claims = []
       files.borders.pairs = []
-      expect(assembleAuthoredYear(files, 'years/1100').registry.polities).toHaveLength(0)
+      expect(assembleAuthoredYear(files, 'years/1100').registry.territories).toHaveLength(0)
     })
   })
 })

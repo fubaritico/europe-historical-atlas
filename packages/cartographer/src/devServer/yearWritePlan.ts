@@ -4,8 +4,8 @@ import { assembleAuthoredYear } from '@europe-historical-atlas/core/data/yearCon
 import { parseYearManifest } from '@europe-historical-atlas/core/data/yearManifest'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
 } from '@europe-historical-atlas/core/data/yearSource'
 
 import { formatYearJson } from './yearJson'
@@ -128,13 +128,13 @@ function readManifest(text: string | null): YearManifest | YearWriteRefusal {
  */
 function readYearFiles(body: unknown, folder: string): AuthoredYear | YearWriteRefusal {
   if (body === null || typeof body !== 'object' || Array.isArray(body))
-    return { status: 400, reason: 'the body should be { registry, polities, borders }' }
-  const { registry, polities, borders } = body as Record<string, unknown>
+    return { status: 400, reason: 'the body should be { registry, territories, borders }' }
+  const { registry, territories, borders } = body as Record<string, unknown>
   try {
     return assembleAuthoredYear(
       {
         registry: parseYearRegistry(registry, `${folder}/registry.json`),
-        polities: parseYearPolities(polities, `${folder}/polities.json`),
+        territories: parseYearTerritories(territories, `${folder}/territories.json`),
         borders: parseYearBorders(borders, `${folder}/borders.json`),
       },
       folder
@@ -180,7 +180,7 @@ export function planYearWrite(request: YearWriteRequest): YearWriteDecision {
 
   const planned: PlannedFile[] = [
     { relativePath: `${map}/registry.json`, text: formatYearJson(authored.registry) },
-    { relativePath: `${map}/polities.json`, text: formatYearJson(authored.polities) },
+    { relativePath: `${map}/territories.json`, text: formatYearJson(authored.territories) },
     { relativePath: `${map}/borders.json`, text: formatYearJson(authored.borders) },
   ]
   const year = yearNamed(map)

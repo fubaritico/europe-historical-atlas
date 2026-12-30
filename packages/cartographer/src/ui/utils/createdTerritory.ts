@@ -6,10 +6,11 @@ import type { ContentTerritory } from '@europe-historical-atlas/core/data/conten
  * with no export of the base (CARTO-794).
  * @param id - the number the CMS gave it
  * @param territory - what was sent
+ * @param record
  * @returns the territory
  */
-export function createdTerritory(id: number, territory: TerritoryToAdd): ContentTerritory {
-  const { name, nameEn, kind, wikidata, existsFrom, existsTo } = territory
+export function createdTerritory(id: number, record: TerritoryToAdd): ContentTerritory {
+  const { name, nameEn, kind, wikidata, existsFrom, existsTo } = record
   return {
     id,
     name,

@@ -4,7 +4,7 @@
   $O/py relever_region.py <calage.json> <out.json> --name Portugal --colour green --box x0,y0,x1,y1 [--close 3] [--scale 2]
 
 How: the boundary line is isolated by colour, the gaps of the line are closed by a dilation, the plate is cut into
-regions by that line, and the regions inside --box that are not the big outside one are the wanted region (a polity
+regions by that line, and the regions inside --box that are not the big outside one are the wanted region (a territory
 drawn with inner province lines gives several regions: they are joined). The region is then grown back by the
 dilation, vectorised, converted to (lon, lat) by the calibration, and its area is computed on the sphere — the one
 number that can be set against what is known (a leak into the neighbour shows at once as a doubled area). Output:

@@ -37,7 +37,7 @@ describe('verdictText', () => {
         verdictText(verdict({ kind: 'misplaced', bySources: { name: 'Hongrie', wikidata: 'Q2' } }))
       ).toEqual({
         key: 'misplaced',
-        polity: 'Hongrie',
+        territory: 'Hongrie',
       })
     })
   })
@@ -56,32 +56,32 @@ describe('verdictText', () => {
         )
       ).toEqual({
         key: 'misplacedLevel',
-        polity: 'Saint-Empire romain germanique (Holy Roman Empire)',
+        territory: 'Saint-Empire romain germanique (Holy Roman Empire)',
       })
     })
 
-    it('names the polity under the city for a city judged by its chain', () => {
+    it('names the territory under the city for a city judged by its chain', () => {
       expect(verdictText(verdict({ kind: 'misplaced', chain: CHAIN }))).toEqual({
         key: 'misplacedChain',
-        polity: 'Mainz',
+        territory: 'Mainz',
       })
       expect(verdictText(verdict({ kind: 'incomplete', chain: CHAIN }))).toEqual({
         key: 'incomplete',
-        polity: 'Mainz',
+        territory: 'Mainz',
       })
       expect(verdictText(verdict({ kind: 'cannotCompare', chain: CHAIN }))).toEqual({
         key: 'cannotCompareMap',
-        polity: 'Mainz',
+        territory: 'Mainz',
       })
     })
 
-    // CARTO-511: said with the polity of its chain (the detail's `onMap`) and the one drawn over it.
-    it('names the polity drawn over a city in a disputed zone, by its chain or by its holder alone', () => {
+    // CARTO-511: said with the territory of its chain (the detail's `onMap`) and the one drawn over it.
+    it('names the territory drawn over a city in a disputed zone, by its chain or by its holder alone', () => {
       const over = { id: 'papal', name: 'Papal States', wikidata: 'Q170174' }
       for (const chain of [CHAIN, null])
         expect(verdictText(verdict({ kind: 'disputed', chain, disputedWith: over }))).toEqual({
           key: 'disputed',
-          polity: 'Papal States',
+          territory: 'Papal States',
         })
     })
   })
@@ -93,10 +93,10 @@ describe('verdictText', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('says « no polity on the map » for a city judged by its chain over unclaimed ground', () => {
+    it('says « no territory on the map » for a city judged by its chain over unclaimed ground', () => {
       expect(verdictText(verdict({ kind: 'misplaced', chain: CHAIN, onMap: null }))).toEqual({
         key: 'unclaimed',
-        polity: '',
+        territory: '',
       })
     })
   })

@@ -22,8 +22,8 @@ export interface CityFiltersDialogProps extends CityFiltersProps {
 }
 
 /**
- * « Filtres avancés » (CARTO-370, CARTO-369, `s20`): the states of a city, then the polities of the map, then the holders
- * no polity of the map carries and « Sans détenteur ». **A box applies at once**: the list behind follows, there is no
+ * « Filtres avancés » (CARTO-370, CARTO-369, `s20`): the states of a city, then the territories of the map, then the holders
+ * no territory of the map carries and « Sans détenteur ». **A box applies at once**: the list behind follows, there is no
  * OK. A filter field heads the countries, as the panels' (the dev, 2026-11-07: *« il nous faut le quick filter pour les
  * listes longues »*): it narrows their two sections; what is typed is the dialogue's own, emptied when it closes.
  * @param props - the choices, the holders ticked, the callbacks, and whether it is open
@@ -53,7 +53,7 @@ export function CityFiltersDialog({
   // Render
   return (
     <Modal isOpen={open} onClose={handleClose} aria-label={t('filters')}>
-      {/* Closed, it holds nothing: a box a polity, some eight thousand elements built again at each render. */}
+      {/* Closed, it holds nothing: a box a territory, some eight thousand elements built again at each render. */}
       {open ? (
         <div className="short-dialogue short-dialogue--wide">
           <Card>

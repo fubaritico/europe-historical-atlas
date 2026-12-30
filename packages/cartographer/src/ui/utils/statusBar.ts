@@ -59,7 +59,7 @@ export const REPEAT_MARK = '\u200B'
  * Its own zone beside the action, so neither ever takes the other's place (`s02`).
  *
  * **The same message twice is still said twice.** The zone is the bar's one `role="status"`, and a live
- * region whose text does not change may not be read again — the second ‹cmd+↑› on a polity already on top
+ * region whose text does not change may not be read again — the second ‹cmd+↑› on a territory already on top
  * would be silent. So a repeat toggles {@link REPEAT_MARK} at its end: the text changes, the screen does not.
  * Synchronous on purpose — clearing and rewriting after a delay is the usual remedy, and it would bring a
  * timer and a race with the next message.

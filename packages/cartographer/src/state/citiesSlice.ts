@@ -28,7 +28,7 @@ export interface CityMark {
   readonly lat: number
   /** When the sheet holds: a year alone counts for that year, an interval for every year it covers. */
   readonly date: HistoricalDate
-  /** The polity holding it by the sources (CMS-335), or `null` while nobody has entered it. */
+  /** The territory holding it by the sources (CMS-335), or `null` while nobody has entered it. */
   readonly holder: CityHolder | null
   /** The sources that say who held it, each with where in it. */
   readonly holderSources: readonly HolderSource[]
@@ -42,13 +42,13 @@ export interface CityMark {
 }
 
 /**
- * The polity holding a city by the sources: its name, its Wikidata id and its CMS territory's number — what a map's
- * polity is compared by, Wikidata first, the number when either lacks an id (`core/data/territoryMatch`, CARTO-591).
+ * The territory holding a city by the sources: its name, its Wikidata id and its CMS territory's number — what a map's
+ * territory is compared by, Wikidata first, the number when either lacks an id (`core/data/territoryMatch`, CARTO-591).
  */
 export interface CityHolder {
   /** Its name, as entered. */
   readonly name: string
-  /** Its Wikidata id, or `null` for a polity that has none. */
+  /** Its Wikidata id, or `null` for a territory that has none. */
   readonly wikidata: string | null
   /** The number of its territory in the CMS, absent for a holder typed as text. */
   readonly territory?: number
@@ -60,7 +60,7 @@ export interface HolderSource {
   readonly title: string
   /** Where in it — a page, a line — or `null`. */
   readonly where: string | null
-  /** The polity it names, which may differ from another source's. */
+  /** The territory it names, which may differ from another source's. */
   readonly holder: CityHolder
 }
 
@@ -78,11 +78,11 @@ export interface CitiesState {
    */
   cities: readonly CityMark[]
   /**
-   * Every territory of the CMS, for a polity of the map to be tied to one (CARTO-450); empty until read. The export's
+   * Every territory of the CMS, for a territory of the map to be tied to one (CARTO-450); empty until read. The export's
    * at a map's opening, replaced by the CMS read live at [Check this year] (CARTO-568) — the last written wins, nothing
    * says which it holds (`rules/known-issues/cartographer.md`).
    */
-  territories: readonly ContentTerritory[]
+  cmsTerritories: readonly ContentTerritory[]
   /**
    * The territories each territory answers to at the map's year, by the CMS's links (`core/content/territorySuzerains`,
    * CARTO-736) — what « Importer des territoires » lays the territories out by; empty until the export is read, and for a year
@@ -93,15 +93,15 @@ export interface CitiesState {
    * The territories present at the map's year (`core/content/territoriesOfYear`, CARTO-736) — the ones « Importer des
    * pays » lists; empty until the export is read.
    */
-  yearTerritories: ReadonlySet<number>
+  cmsTerritoriesOfYear: ReadonlySet<number>
   /** Where the load stands. */
   citiesLoad: CitiesLoad
   /** The ids of the cities shown on the canvas. */
   shownCities: ReadonlySet<string>
   /**
-   * Whether the cities shown are drawn as points — a dot in the colour of the polity holding each by the sources,
+   * Whether the cities shown are drawn as points — a dot in the colour of the territory holding each by the sources,
    * ringed, no name — rather than as a dot and its name (the dev, 2026-11-05: *"I need visual milestones"*, to slalom
-   * a border between the cities of two polities).
+   * a border between the cities of two territories).
    */
   citiesAsPoints: boolean
   /**
@@ -142,7 +142,7 @@ export interface CitiesActions {
    * Install the CMS's territories — read from the export (CARTO-450), or live by [Check this year] (CARTO-568).
    * @param territories - every territory
    */
-  setTerritories: (territories: readonly ContentTerritory[]) => void
+  setCmsTerritories: (territories: readonly ContentTerritory[]) => void
   /**
    * Install the territories each territory answers to at the map's year (CARTO-736).
    * @param suzerains - by territory number, its suzerains' numbers
@@ -152,7 +152,7 @@ export interface CitiesActions {
    * Install the territories present at the map's year (CARTO-736).
    * @param present - their numbers
    */
-  setYearTerritories: (present: ReadonlySet<number>) => void
+  setCmsTerritoriesOfYear: (present: ReadonlySet<number>) => void
   /**
    * Say the cities could not be read; the panel shows it, the canvas draws none.
    * @param reason - what went wrong, for the panel and the console
@@ -251,7 +251,7 @@ export function isCitySort(value: unknown): value is CitySort {
 
 /**
  * A holder's key in the advanced filters (CARTO-370): its Wikidata id and its CMS territory's number
- * (`holderMatch.territoryKey`, CARTO-591) — matched to a map's polity by the rule of the verdict and the points' colour
+ * (`holderMatch.territoryKey`, CARTO-591) — matched to a map's territory by the rule of the verdict and the points' colour
  * (`CitiesPanel/utils/holderChoices.boxOf`, `tickedHolders`) — or its name for a holder that has neither, or {@link NO_HOLDER}.
  * @param holder - the holder by the sources, or `null` while not entered
  * @returns its key
@@ -297,7 +297,7 @@ export function shownCityPoints(
     }))
 }
 
-/** A city shown on the canvas: its name, its point, and the Wikidata id of the polity holding it by the sources. */
+/** A city shown on the canvas: its name, its point, and the Wikidata id of the territory holding it by the sources. */
 export interface ShownCity {
   /** Its sheet's id — what a click on its point chooses (CARTO-384). */
   id: string
@@ -305,7 +305,7 @@ export interface ShownCity {
   name: string
   /** Its point, `[longitude, latitude]`. */
   lonLat: [number, number]
-  /** The holder's Wikidata id by the sources — what a map's polity is matched by — or `null` when none is entered. */
+  /** The holder's Wikidata id by the sources — what a map's territory is matched by — or `null` when none is entered. */
   holder: string | null
 }
 
@@ -365,29 +365,31 @@ function filterActions(
  */
 function territoryActions(
   set: (
-    partial: Partial<Pick<CitiesSlice, 'territories' | 'territorySuzerains' | 'yearTerritories'>>
+    partial: Partial<
+      Pick<CitiesSlice, 'cmsTerritories' | 'territorySuzerains' | 'cmsTerritoriesOfYear'>
+    >
   ) => void
 ): Pick<
   CitiesSlice,
-  | 'territories'
-  | 'setTerritories'
+  | 'cmsTerritories'
+  | 'setCmsTerritories'
   | 'territorySuzerains'
   | 'setTerritorySuzerains'
-  | 'yearTerritories'
-  | 'setYearTerritories'
+  | 'cmsTerritoriesOfYear'
+  | 'setCmsTerritoriesOfYear'
 > {
   return {
-    territories: [],
-    setTerritories: (territories): void => {
-      set({ territories })
+    cmsTerritories: [],
+    setCmsTerritories: (territories): void => {
+      set({ cmsTerritories: territories })
     },
     territorySuzerains: new Map(),
     setTerritorySuzerains: (territorySuzerains): void => {
       set({ territorySuzerains })
     },
-    yearTerritories: new Set(),
-    setYearTerritories: (yearTerritories): void => {
-      set({ yearTerritories })
+    cmsTerritoriesOfYear: new Set(),
+    setCmsTerritoriesOfYear: (cmsTerritoriesOfYear): void => {
+      set({ cmsTerritoriesOfYear })
     },
   }
 }

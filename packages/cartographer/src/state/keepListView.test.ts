@@ -44,7 +44,7 @@ function memory(kept: Record<string, string> = {}) {
 }
 
 const KEPT = {
-  polityQuery: 'Hung',
+  territoryQuery: 'Hung',
   cityQuery: 'zad',
   shownCities: ['zadar'],
   citiesAsPoints: true,
@@ -57,7 +57,7 @@ describe('keepListView', () => {
       const store = testStore()
       keepListView(store, memory({ [LIST_VIEW_KEY]: JSON.stringify(KEPT) }).storage)
       const state = store.getState()
-      expect(state.listQueries).toEqual({ polities: 'Hung', cities: 'zad' })
+      expect(state.listQueries).toEqual({ territories: 'Hung', cities: 'zad' })
       expect([...state.shownCities]).toEqual(['zadar'])
       expect(state.citiesAsPoints).toBe(true)
     })
@@ -66,8 +66,8 @@ describe('keepListView', () => {
       const store = testStore()
       const { storage, items } = memory()
       keepListView(store, storage)
-      store.getState().setListQuery('polities', 'Hung')
-      expect(JSON.parse(items.get(LIST_VIEW_KEY) ?? '{}')).toMatchObject({ polityQuery: 'Hung' })
+      store.getState().setListQuery('territories', 'Hung')
+      expect(JSON.parse(items.get(LIST_VIEW_KEY) ?? '{}')).toMatchObject({ territoryQuery: 'Hung' })
     })
   })
 
@@ -98,8 +98,11 @@ describe('keepListView', () => {
     it('puts nothing back from a kept state that is not one, and says so', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const store = testStore()
-      keepListView(store, memory({ [LIST_VIEW_KEY]: JSON.stringify({ polityQuery: 3 }) }).storage)
-      expect(store.getState().listQueries).toEqual({ polities: '', cities: '' })
+      keepListView(
+        store,
+        memory({ [LIST_VIEW_KEY]: JSON.stringify({ territoryQuery: 3 }) }).storage
+      )
+      expect(store.getState().listQueries).toEqual({ territories: '', cities: '' })
       expect(warn).toHaveBeenCalledOnce()
     })
   })

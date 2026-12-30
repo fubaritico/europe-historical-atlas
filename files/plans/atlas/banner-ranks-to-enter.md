@@ -7,7 +7,7 @@
 ## How to enter one
 
 1. Open the year in the Cartographer.
-2. Select the territory (by its name, in the panel of polities).
+2. Select the territory (by its name, in the panel of territories).
 3. In its form, field **Rang**, choose the rank. The map saves itself two seconds later.
 4. In the atlas, hover the territory at the second level of detail or closer (zoom 0.65 and over): the banner rises.
 

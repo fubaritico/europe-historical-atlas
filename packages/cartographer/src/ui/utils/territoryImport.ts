@@ -1,23 +1,23 @@
-import { EMPTY_DRAFT, RANKS, readDraft, withName, withRank } from './polityDraft'
+import { EMPTY_DRAFT, RANKS, readDraft, withName, withRank } from './territoryDraft'
 
 import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
-import type { CopiedPolity } from '@europe-historical-atlas/core/editor/clipboard'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
+import type { CopiedTerritory } from '@europe-historical-atlas/core/editor/clipboard'
 
 /**
- * « Importer des territoires » (CARTO-736, the dev, 2026-12-15 and 16): the territories of the CMS laid out as their chains of
+ * « Importer des territoires » (CARTO-736, the dev, 2026-12-15 and 16): the records of the CMS laid out as their chains of
  * vassalage at the map's year, each vassal under its suzerain, for the author to tick the ones the map takes in — by
  * the research's rules of a chain (REPO-765, `core/content/territorySuzerains`): a homage says a dependence, an
- * effective subjection reinforces it, an independent territory is at the top, a contested one shows both readings. The
+ * effective subjection reinforces it, an independent record is at the top, a contested one shows both readings. The
  * chains are reproduced: ticking a vassal ticks its suzerains up to one the map holds, unticking a suzerain unticks its
- * vassals, and each polity enters under its suzerain. Nothing is drawn: an imported polity has no outline.
+ * vassals, and each territory enters under its suzerain. Nothing is drawn: an imported territory has no outline.
  *
- * Pure — the dialogue renders it and the store pastes what it gives (`pastePolities`, one undoable step).
+ * Pure — the dialogue renders it and the store pastes what it gives (`pasteTerritories`, one undoable step).
  */
 
-/** One of the suzerains a contested territory is divided between. */
+/** One of the suzerains a contested record is divided between. */
 export interface ImportReading {
-  /** The suzerain's territory number. */
+  /** The suzerain's record number. */
   readonly id: number
   /** Its name, or `null` when the export does not list it. */
   readonly name: string | null
@@ -25,11 +25,11 @@ export interface ImportReading {
 
 /** One line of the list. */
 export interface ImportRow {
-  /** The CMS's territory. */
+  /** The CMS's record. */
   readonly territory: ContentTerritory
-  /** How deep in its chain: 0 for a territory that answers to no one the CMS knows at the year. */
+  /** How deep in its chain: 0 for a record that answers to no one the CMS knows at the year. */
   readonly depth: number
-  /** The territory it answers to at the year, `null` for none — or for two, when the sources divide. */
+  /** The record it answers to at the year, `null` for none — or for two, when the sources divide. */
   readonly suzerain: number | null
   /** Whether the sources put it under two suzerains that year: it is listed at the top, under neither. */
   readonly contested: boolean
@@ -38,33 +38,36 @@ export interface ImportRow {
    * export does not list has no name (`null`): the row shows its number (said once at the load, `loaders/cityLoad`).
    */
   readonly readings: readonly ImportReading[]
-  /** The polity of the map that is it already — tied to it, else by its Wikidata id, else by its name — or `null`. */
+  /** The territory of the map that is it already — tied to it, else by its Wikidata id, else by its name — or `null`. */
   readonly inMap: string | null
 }
 
 /**
- * The polity of the map that is this territory, if any: tied to it (CARTO-450), else bearing its Wikidata id, else
+ * The territory of the map that is this record, if any: tied to it (CARTO-450), else bearing its Wikidata id, else
  * its name.
- * @param territory - the CMS's territory
- * @param polities - the map's polities
- * @returns the polity's id, or `null`
+ * @param record - the CMS's record
+ * @param territories - the map's territories
+ * @returns the territory's id, or `null`
  */
-function polityOf(territory: ContentTerritory, polities: readonly YearPolity[]): string | null {
-  const tied = polities.find((polity) => polity.territory === territory.id)
+function territoryOf(
+  record: ContentTerritory,
+  territories: readonly YearTerritory[]
+): string | null {
+  const tied = territories.find((territory) => territory.cmsId === record.id)
   if (tied !== undefined) return tied.id
   const sameItem =
-    territory.wikidata === null
+    record.wikidata === null
       ? undefined
-      : polities.find((polity) => polity.wikidata === territory.wikidata)
-  // The same name: a paste would refuse it (two polities cannot share a name), so it is the map's already.
-  return (sameItem ?? polities.find((polity) => polity.name === territory.name))?.id ?? null
+      : territories.find((territory) => territory.wikidata === record.wikidata)
+  // The same name: a paste would refuse it (two territories cannot share a name), so it is the map's already.
+  return (sameItem ?? territories.find((territory) => territory.name === record.name))?.id ?? null
 }
 
 /**
- * A contested territory's reading as its suzerain: its number and its name. A suzerain the export does not list among
- * its territories (a defect of the export, which writes every title's territory) keeps its number and no name — never
+ * A contested record's reading as its suzerain: its number and its name. A suzerain the export does not list among
+ * its records (a defect of the export, which writes every title's record) keeps its number and no name — never
  * a name that would pass for read.
- * @param known - the territories, by number
+ * @param known - the records, by number
  * @param id - the suzerain's number
  * @returns the reading
  */
@@ -73,57 +76,57 @@ function readingOf(known: ReadonlyMap<number, ContentTerritory>, id: number): Im
 }
 
 /**
- * The territories of the CMS as their chains at the map's year: each suzerain followed by its vassals, by name.
- * @param territories - every territory of the CMS
- * @param suzerains - by territory, the territories it answers to at the year (`core/content/territorySuzerains`)
- * @param polities - the map's polities
+ * The records of the CMS as their chains at the map's year: each suzerain followed by its vassals, by name.
+ * @param records - every record of the CMS
+ * @param suzerains - by record, the records it answers to at the year (`core/content/territorySuzerains`)
+ * @param territories - the map's territories
  * @returns the rows, a suzerain always before its vassals
  */
 export function importRows(
-  territories: readonly ContentTerritory[],
+  records: readonly ContentTerritory[],
   suzerains: ReadonlyMap<number, readonly number[]>,
-  polities: readonly YearPolity[]
+  territories: readonly YearTerritory[]
 ): ImportRow[] {
-  const known = new Map(territories.map((territory) => [territory.id, territory]))
+  const known = new Map(records.map((record) => [record.id, record]))
   const above = (id: number): number | null => {
     const all = suzerains.get(id) ?? []
     return all.length === 1 && known.has(all[0] ?? NaN) ? (all[0] ?? null) : null
   }
   const vassals = new Map<number | null, ContentTerritory[]>()
-  for (const territory of territories) {
-    const key = above(territory.id)
-    vassals.set(key, [...(vassals.get(key) ?? []), territory])
+  for (const record of records) {
+    const key = above(record.id)
+    vassals.set(key, [...(vassals.get(key) ?? []), record])
   }
   for (const list of vassals.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const rows: ImportRow[] = []
   const placed = new Set<number>()
-  const place = (territory: ContentTerritory, depth: number): void => {
-    if (placed.has(territory.id)) return
-    placed.add(territory.id)
-    const all = suzerains.get(territory.id) ?? []
+  const place = (record: ContentTerritory, depth: number): void => {
+    if (placed.has(record.id)) return
+    placed.add(record.id)
+    const all = suzerains.get(record.id) ?? []
     rows.push({
-      territory,
+      territory: record,
       depth,
-      suzerain: depth === 0 ? null : above(territory.id),
+      suzerain: depth === 0 ? null : above(record.id),
       contested: all.length > 1,
       readings: all.length > 1 ? all.map((id) => readingOf(known, id)) : [],
-      inMap: polityOf(territory, polities),
+      inMap: territoryOf(record, territories),
     })
-    for (const vassal of vassals.get(territory.id) ?? []) place(vassal, depth + 1)
+    for (const vassal of vassals.get(record.id) ?? []) place(vassal, depth + 1)
   }
   for (const root of vassals.get(null) ?? []) place(root, 0)
-  // A loop of the links (A under B, B under A) has no top: its territories are listed at the top, said nowhere else.
-  for (const territory of [...territories].sort((a, b) => a.name.localeCompare(b.name, 'fr')))
-    place(territory, 0)
+  // A loop of the links (A under B, B under A) has no top: its records are listed at the top, said nowhere else.
+  for (const record of [...records].sort((a, b) => a.name.localeCompare(b.name, 'fr')))
+    place(record, 0)
   return rows
 }
 
 /**
  * The ids of a row's chain above it — itself, then each suzerain in turn — up to a row the map already holds, or past it.
- * @param byId - the rows by territory number
+ * @param byId - the rows by record number
  * @param id - the row to start from
  * @param stopAtMap - whether to stop at a suzerain the map holds (a tick), or climb to the top (a search)
- * @returns the territory numbers, the row's first
+ * @returns the record numbers, the row's first
  */
 function chainAbove(
   byId: ReadonlyMap<number, ImportRow>,
@@ -142,7 +145,7 @@ function chainAbove(
  * The ids of the rows under one in the list: its vassals, theirs, and so on — the rows after it that are deeper.
  * @param rows - the rows, as {@link importRows} gives them
  * @param index - the row's place in them
- * @returns the territory numbers below it
+ * @returns the record numbers below it
  */
 function chainBelow(rows: readonly ImportRow[], index: number): number[] {
   const depth = rows[index]?.depth ?? 0
@@ -155,18 +158,18 @@ function chainBelow(rows: readonly ImportRow[], index: number): number[] {
 }
 
 /**
- * Whether a territory's name, or one of its names in other languages, holds the words.
- * @param territory - the territory
+ * Whether a record's name, or one of its names in other languages, holds the words.
+ * @param record - the record
  * @param words - the words, lower case
  * @returns `true` when one name holds them
  */
-function named(territory: ContentTerritory, words: string): boolean {
-  const names = [territory.name, ...(territory.names ?? []).map(({ form }) => form)]
+function named(record: ContentTerritory, words: string): boolean {
+  const names = [record.name, ...(record.names ?? []).map(({ form }) => form)]
   return names.some((name) => name.toLocaleLowerCase('fr').includes(words))
 }
 
 /**
- * The rows a search keeps: the territories whose name holds the words, with their suzerains above and their vassals
+ * The rows a search keeps: the records whose name holds the words, with their suzerains above and their vassals
  * below, so a chain is never shown cut.
  * @param rows - the rows, as {@link importRows} gives them
  * @param query - what the author typed; blank keeps every row
@@ -189,20 +192,22 @@ export function rowsMatching(rows: readonly ImportRow[], query: string): ImportR
 export type TickState = 'checked' | 'unchecked' | 'mixed'
 
 /**
- * The territories a dialogue opens with ticked: every one the map does not hold yet (the dev, 2026-12-17: everything
+ * The records a dialogue opens with ticked: every one the map does not hold yet (the dev, 2026-12-17: everything
  * ticked by default, the author unticks what the map does not take).
  * @param rows - every row ({@link importRows})
  * @returns their numbers
  */
 export function initiallyTicked(rows: readonly ImportRow[]): Set<number> {
-  return new Set(rows.filter(({ inMap }) => inMap === null).map(({ territory }) => territory.id))
+  return new Set(
+    rows.filter(({ inMap }) => inMap === null).map(({ territory: record }) => record.id)
+  )
 }
 
 /**
  * A row's box: checked when it and every vassal below it are ticked (or already in the map), unchecked when it is not,
  * mixed when it is but some vassal below is not. Reads only the row and the vassals right under it — the rows keep a
  * suzerain's descent together, so the whole list's states cost the size of the descents, never the list squared.
- * @param ticked - the territories ticked
+ * @param ticked - the records ticked
  * @param rows - every row ({@link importRows})
  * @param index - the row's place in them
  * @returns its state
@@ -225,27 +230,27 @@ export function tickState(
 }
 
 /**
- * The territories of the CMS present at the map's year (`core/content/territoriesOfYear`): what the dialogue lists, so a
+ * The records of the CMS present at the map's year (`core/content/territoriesOfYear`): what the dialogue lists, so a
  * map of 1400 is not offered the peoples of 500.
- * @param territories - every territory of the CMS
+ * @param records - every record of the CMS
  * @param present - the numbers of those present at the year
- * @returns the territories present, in their order
+ * @returns the records present, in their order
  */
 export function ofYear(
-  territories: readonly ContentTerritory[],
+  records: readonly ContentTerritory[],
   present: ReadonlySet<number>
 ): ContentTerritory[] {
-  return territories.filter(({ id }) => present.has(id))
+  return records.filter(({ id }) => present.has(id))
 }
 
 /**
- * Click a territory's box: checked, it is unticked with every vassal below it; unchecked or mixed, it is ticked with
+ * Click a record's box: checked, it is unticked with every vassal below it; unchecked or mixed, it is ticked with
  * every vassal below it and its suzerains above, up to one the map already holds — a vassal never enters without its
  * suzerain.
- * @param ticked - the territories ticked
+ * @param ticked - the records ticked
  * @param rows - every row ({@link importRows}), for the chains
- * @param id - the territory clicked
- * @returns the territories ticked after the click
+ * @param id - the record clicked
+ * @returns the records ticked after the click
  */
 export function toggleTicked(
   ticked: ReadonlySet<number>,
@@ -267,77 +272,76 @@ export function toggleTicked(
 }
 
 /**
- * The polity a territory becomes, read by the polity form's own rules: its name, an id the map does not hold, its kind
- * as its rank when the form offers it as one (a city, an abbey, an office is no polity's rank), its Wikidata id, its tie
+ * The territory a record becomes, read by the territory form's own rules: its name, an id the map does not hold, its kind
+ * as its rank when the form offers it as one (a city, an abbey, an office is no territory's rank), its Wikidata id, its tie
  * to the CMS, an automatic colour.
- * @param territory - the CMS's territory
- * @param taken - the ids already taken, in the map and by the polities imported before it
- * @returns the polity, sovereign
+ * @param record - the CMS's record
+ * @param taken - the ids already taken, in the map and by the territories imported before it
+ * @returns the territory, sovereign
  * @throws {Error} when the form refuses it — a name the export's schema already requires, so a defect
  */
-function polityFor(territory: ContentTerritory, taken: ReadonlySet<string>): YearPolity {
+function territoryFor(record: ContentTerritory, taken: ReadonlySet<string>): YearTerritory {
   const blank = {
     ...EMPTY_DRAFT,
-    wikidata: territory.wikidata ?? '',
-    territory: String(territory.id),
+    wikidata: record.wikidata ?? '',
+    cmsId: String(record.id),
   }
-  const rank =
-    territory.kind !== undefined && RANKS.includes(territory.kind) ? territory.kind : null
-  const reading = readDraft(withRank(withName(blank, territory.name, taken), rank), taken)
+  const rank = record.kind !== undefined && RANKS.includes(record.kind) ? record.kind : null
+  const reading = readDraft(withRank(withName(blank, record.name, taken), rank), taken)
   if (!reading.ok)
     throw new Error(
-      `[Cartographer] the CMS's territory ${String(territory.id)} « ${territory.name} » cannot be a polity: ${JSON.stringify(reading.errors)}`
+      `[Cartographer] the CMS's territory ${String(record.id)} « ${record.name} » cannot be a territory: ${JSON.stringify(reading.errors)}`
     )
-  return reading.polity
+  return reading.territory
 }
 
 /**
- * The polities of the map that rows stand for, by territory number: what a vassal imported is seated under.
+ * The territories of the map that rows stand for, by record number: what a vassal imported is seated under.
  * @param rows - every row ({@link importRows})
- * @param polities - the map's polities
- * @returns each held territory's polity id and name
+ * @param territories - the map's territories
+ * @returns each held record's territory id and name
  */
-function heldPolities(
+function heldTerritories(
   rows: readonly ImportRow[],
-  polities: readonly YearPolity[]
+  territories: readonly YearTerritory[]
 ): Map<number, { id: string; name: string }> {
-  const byId = new Map(polities.map((polity) => [polity.id, polity]))
+  const byId = new Map(territories.map((territory) => [territory.id, territory]))
   const out = new Map<number, { id: string; name: string }>()
-  for (const { territory, inMap } of rows) {
-    const polity = inMap === null ? undefined : byId.get(inMap)
-    if (polity !== undefined) out.set(territory.id, { id: polity.id, name: polity.name })
+  for (const { territory: record, inMap } of rows) {
+    const territory = inMap === null ? undefined : byId.get(inMap)
+    if (territory !== undefined) out.set(record.id, { id: territory.id, name: territory.name })
   }
   return out
 }
 
 /**
- * The polities the ticked territories become, as a paste takes them: in the rows' order, so a suzerain is in the map
+ * The territories the ticked records become, as a paste takes them: in the rows' order, so a suzerain is in the map
  * before its vassal is seated under it by its name — the chains reproduced. Nothing is drawn: no outline.
- * @param ticked - the territories ticked
+ * @param ticked - the records ticked
  * @param rows - every row ({@link importRows})
- * @param polities - the map's polities
- * @returns the polities to paste
- * @throws {Error} as {@link polityFor} does
+ * @param territories - the map's territories
+ * @returns the territories to paste
+ * @throws {Error} as {@link territoryFor} does
  */
-export function importedPolities(
+export function importedTerritories(
   ticked: ReadonlySet<number>,
   rows: readonly ImportRow[],
-  polities: readonly YearPolity[]
-): CopiedPolity[] {
-  const taken = new Set(polities.map(({ id }) => id))
-  const nameOf = heldPolities(rows, polities)
-  const out: CopiedPolity[] = []
+  territories: readonly YearTerritory[]
+): CopiedTerritory[] {
+  const taken = new Set(territories.map(({ id }) => id))
+  const nameOf = heldTerritories(rows, territories)
+  const out: CopiedTerritory[] = []
   for (const row of rows.filter(
-    ({ territory, inMap }) => ticked.has(territory.id) && inMap === null
+    ({ territory: record, inMap }) => ticked.has(record.id) && inMap === null
   )) {
     const suzerain = nameOf.get(row.suzerain ?? NaN)
-    const polity: YearPolity = {
-      ...polityFor(row.territory, taken),
+    const territory: YearTerritory = {
+      ...territoryFor(row.territory, taken),
       suzerain: suzerain?.id ?? null,
     }
-    taken.add(polity.id)
-    nameOf.set(row.territory.id, { id: polity.id, name: polity.name })
-    out.push({ polity, suzerainName: suzerain?.name ?? null, rings: [] })
+    taken.add(territory.id)
+    nameOf.set(row.territory.id, { id: territory.id, name: territory.name })
+    out.push({ territory, suzerainName: suzerain?.name ?? null, rings: [] })
   }
   return out
 }

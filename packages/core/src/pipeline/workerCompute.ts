@@ -134,11 +134,11 @@ function cutsOver(send: SendCommand): Pick<MapCompute, 'cutTribes' | 'settleYear
       request: TribeCutRequest
     ): Promise<TribePatch[]> {
       // The ground's outlines and ids alone cross over: nothing else of a region is read by the cut.
-      const claims = request.claims.map(({ polityId, rings }) => ({ polityId, rings }))
+      const claims = request.claims.map(({ territoryId, rings }) => ({ territoryId, rings }))
       // The tribe's style crosses too (CARTO-439, CARTO-447): left behind, every tribe was cut as a confederation. So does
       // the level it is drawn from (ATLAS-828): left behind, a vassal tribe would be drawn over its suzerain from afar.
-      const outlines = tribes.map(({ polity, colour, rings, style, shownFrom, shownUntil }) => ({
-        polity,
+      const outlines = tribes.map(({ territory, colour, rings, style, shownFrom, shownUntil }) => ({
+        territory,
         colour,
         rings,
         ...(style === undefined ? {} : { style }),
@@ -156,8 +156,8 @@ function cutsOver(send: SendCommand): Pick<MapCompute, 'cutTribes' | 'settleYear
 
     async settleYear(request: SettleRequest): Promise<SettledYear> {
       // The regions' ids and outlines alone cross over, like the cuts'.
-      const regions = request.regions.map(({ polityId, rings }) =>
-        polityId === undefined ? { rings } : { polityId, rings }
+      const regions = request.regions.map(({ territoryId, rings }) =>
+        territoryId === undefined ? { rings } : { territoryId, rings }
       )
       const event = await send((id) => ({
         kind: 'settleYear',

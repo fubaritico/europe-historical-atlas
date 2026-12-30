@@ -1,4 +1,4 @@
-# Exact fills — the atlas paints polities from their outlines, not from a grid (2026-10-16)
+# Exact fills — the atlas paints territories from their outlines, not from a grid (2026-10-16)
 
 **Why**: on an authored year the border line is exact (`exactBordersOf`) while the fill goes through a 1.9 km
 grid and a baked texture, so at close zoom the colour stops a cell short of — or spills a cell past — the line
@@ -15,7 +15,7 @@ p99 3.8 km); what shows is a cell of grid plus a texel of texture plus bilinear 
    there, then removed). Grid split = three's `PlaneGeometry`: quad `(ix, iy)` → `(a, b, d)` and
    `(b, c, d)`, diagonal `s + t = 1` in cell coordinates. Measure: triangle count and time on `years/1100`.
 2. **atlas** — heights per triangle plane (not bilinear: the fill must lie *on* the terrain's triangles),
-   one mesh per polity colour group, `polygonOffset` against z-fighting, colour composited `overlay` on the
+   one mesh per territory colour group, `polygonOffset` against z-fighting, colour composited `overlay` on the
    bare baked terrain like the Cartographer; the bake drops the political tint for an authored year.
 3. **coast** — the fill is clipped where the mask says sea (the baked texture's alpha carries coverage).
 4. **dev** — compare with the Cartographer; tune the blend strength.
@@ -24,14 +24,14 @@ Payload years (GPL, per century) keep the grid path; the exact path is for autho
 
 ## Costs measured before starting (years/1100)
 
-137 polities, 28 225 ring vertices. On the 1280 grid: 139 535 inside cells + 20 786 edge cells →
+137 territories, 28 225 ring vertices. On the 1280 grid: 139 535 inside cells + 20 786 edge cells →
 **~0.45 M triangles, ~16 MB** of positions, against the relief's ~3 M triangles.
 
 ## Step 1 — measured (2026-10-16, years/1100, 1280 grid)
 
-- **0.44 M triangles in ~170 ms**; the area matches a fine even-odd sampling of every polity.
+- **0.44 M triangles in ~170 ms**; the area matches a fine even-odd sampling of every territory.
   (First version with `earcut`: 1.15 M triangles, then 0.60 M, and wrong on self-crossing rings.)
-- **19 polities have a ring that crosses itself** — a drawing slip, to fix in the Cartographer. Near the
+- **19 territories have a ring that crosses itself** — a drawing slip, to fix in the Cartographer. Near the
   crossing the fill follows the even-odd rule exactly, as the editor does — so these show there as they
   show in the Cartographer, holes where the ring folds over itself:
   Roman Empire (15.46E), Deheubarth (−3.59E), Hungary (22.20E), Croatia (15.39E, 14.96E), León and
@@ -47,7 +47,7 @@ Payload years (GPL, per century) keep the grid path; the exact path is for autho
 - **Prove the split in the atlas** (ARCH-003): a test that builds a real `PlaneGeometry(segX, segY)` and
   checks that a whole cell's two fill triangles are the geometry's own two (index buffer `a, b, d` /
   `b, c, d`, uv `v = row / segY` north→south). `core` cannot import three, so the check lives there.
-- **Worker** (ARCH-004): key the results by polity id, transfer the buffers.
+- **Worker** (ARCH-004): key the results by territory id, transfer the buffers.
 - Heights on the triangle's **plane**, not bilinear (`meshSurfaceY` is bilinear).
 - **Share the even-odd step** (re-review ARCH-013): `crossesRay` here and `crosses` in the Cartographer's
   `geometry/fillHit.ts` are two copies of one rule, in different float orders. Once the fill draws, put one

@@ -4,14 +4,14 @@ import { foldForAtlas, mergeSharedEdges } from './atlasFold'
 import { borderRunsOf } from './borderGraph'
 import { openYearDocument } from './yearDocument'
 
-import type { AuthoredYear, PairBorder, YearClaim, YearPolity } from './yearFormat'
+import type { AuthoredYear, PairBorder, YearClaim, YearTerritory } from './yearFormat'
 
-const polity = (
+const territory = (
   id: string,
   suzerain: string | null = null,
   rank: string | null = null,
   showInAtlas?: boolean
-): YearPolity => ({
+): YearTerritory => ({
   id,
   name: id,
   rank,
@@ -52,7 +52,7 @@ const edges = (rings: readonly (readonly number[])[]): string[] =>
  */
 function year(
   overrides: {
-    polities?: YearPolity[]
+    territories?: YearTerritory[]
     claims?: YearClaim[]
     pairs?: PairBorder[]
   } = {}
@@ -62,26 +62,26 @@ function year(
     registry: {
       version: 1,
       year: 1200,
-      polities: overrides.polities ?? [
-        polity('france', null, 'kingdom'),
-        polity('normandy', 'france', 'duchy'),
-        polity('brittany', 'normandy', 'duchy'),
-        polity('leon', 'brittany', 'viscounty'),
-        polity('england', null, 'kingdom'),
+      territories: overrides.territories ?? [
+        territory('france', null, 'kingdom'),
+        territory('normandy', 'france', 'duchy'),
+        territory('brittany', 'normandy', 'duchy'),
+        territory('leon', 'brittany', 'viscounty'),
+        territory('england', null, 'kingdom'),
       ],
     },
-    polities: {
+    territories: {
       version: 1,
       year: 1200,
       sources: [{ id: 0, name: 'test', licence: 'public domain' }],
       anchors: ANCHORS,
       anchorSource: ANCHORS.map(() => 0),
       claims: overrides.claims ?? [
-        { polity: 'france', rings: [square(0)] },
-        { polity: 'normandy', rings: [square(1)] },
-        { polity: 'brittany', rings: [square(2)] },
-        { polity: 'leon', rings: [square(3)] },
-        { polity: 'england', rings: [square(4)] },
+        { territory: 'france', rings: [square(0)] },
+        { territory: 'normandy', rings: [square(1)] },
+        { territory: 'brittany', rings: [square(2)] },
+        { territory: 'leon', rings: [square(3)] },
+        { territory: 'england', rings: [square(4)] },
       ],
       deliberateGaps: [],
     },
@@ -90,7 +90,7 @@ function year(
 }
 
 const claimOf = (folded: AuthoredYear, id: string): YearClaim | undefined =>
-  folded.polities.claims.find((claim) => claim.polity === id)
+  folded.territories.claims.find((claim) => claim.territory === id)
 
 describe('mergeSharedEdges', () => {
   describe('happy path', () => {
@@ -159,29 +159,29 @@ describe('mergeSharedEdges', () => {
 
 describe('foldForAtlas', () => {
   describe('happy path', () => {
-    it('gives the folded polities’ ground to the first suzerain shown, as one ring', () => {
+    it('gives the folded territories’ ground to the first suzerain shown, as one ring', () => {
       const folded = foldForAtlas(year())
       const normandy = claimOf(folded, 'normandy')
       expect(normandy?.rings).toHaveLength(1)
       expect(edges(normandy?.rings ?? [])).toEqual(edges([[1, 2, 3, 4, 10, 9, 8, 7]]))
     })
 
-    it('takes the folded polities out of the registry and of the claims', () => {
+    it('takes the folded territories out of the registry and of the claims', () => {
       const folded = foldForAtlas(year())
-      expect(folded.registry.polities.map(({ id }) => id)).toEqual([
+      expect(folded.registry.territories.map(({ id }) => id)).toEqual([
         'france',
         'normandy',
         'england',
       ])
-      expect(folded.polities.claims.map((claim) => claim.polity)).toEqual([
+      expect(folded.territories.claims.map((claim) => claim.territory)).toEqual([
         'france',
         'normandy',
         'england',
       ])
     })
 
-    // The proof the map needs: no border is derived between a folded polity and its receiver.
-    it('leaves no border where a folded polity met its receiver', () => {
+    // The proof the map needs: no border is derived between a folded territory and its receiver.
+    it('leaves no border where a folded territory met its receiver', () => {
       const runs = borderRunsOf(openYearDocument(foldForAtlas(year())))
       const walked = runs.flatMap(({ run }) =>
         run.slice(1).map((to, at) => {
@@ -200,31 +200,31 @@ describe('foldForAtlas', () => {
   })
 
   describe('variants', () => {
-    it('moves a shown polity one rank up when its suzerain is folded', () => {
+    it('moves a shown territory one rank up when its suzerain is folded', () => {
       const folded = foldForAtlas(
         year({
-          polities: [
-            polity('france', null, 'kingdom'),
-            polity('normandy', 'france', 'duchy'),
-            polity('brittany', 'normandy', 'duchy'),
-            polity('leon', 'brittany', 'viscounty', true),
-            polity('england', null, 'kingdom'),
+          territories: [
+            territory('france', null, 'kingdom'),
+            territory('normandy', 'france', 'duchy'),
+            territory('brittany', 'normandy', 'duchy'),
+            territory('leon', 'brittany', 'viscounty', true),
+            territory('england', null, 'kingdom'),
           ],
         })
       )
-      expect(folded.registry.polities.find(({ id }) => id === 'leon')?.suzerain).toBe('normandy')
+      expect(folded.registry.territories.find(({ id }) => id === 'leon')?.suzerain).toBe('normandy')
       expect(claimOf(folded, 'leon')?.rings).toEqual([square(3)])
     })
 
-    it('keeps a polity whose box is ticked', () => {
+    it('keeps a territory whose box is ticked', () => {
       const folded = foldForAtlas(
         year({
-          polities: [
-            polity('france', null, 'kingdom'),
-            polity('normandy', 'france', 'duchy'),
-            polity('brittany', 'normandy', 'duchy', true),
-            polity('leon', 'brittany', 'viscounty'),
-            polity('england', null, 'kingdom'),
+          territories: [
+            territory('france', null, 'kingdom'),
+            territory('normandy', 'france', 'duchy'),
+            territory('brittany', 'normandy', 'duchy', true),
+            territory('leon', 'brittany', 'viscounty'),
+            territory('england', null, 'kingdom'),
           ],
         })
       )
@@ -232,7 +232,7 @@ describe('foldForAtlas', () => {
       expect(edges(claimOf(folded, 'brittany')?.rings ?? [])).toEqual(edges([[2, 3, 4, 10, 9, 8]]))
     })
 
-    it('hands a folded polity’s dressed border to its receiver', () => {
+    it('hands a folded territory’s dressed border to its receiver', () => {
       const pair: PairBorder = {
         between: ['leon', 'england'],
         type: 'contested',
@@ -244,7 +244,7 @@ describe('foldForAtlas', () => {
       expect(folded.borders.pairs).toEqual([{ ...pair, between: ['normandy', 'england'] }])
     })
 
-    it('drops a dressed border between a folded polity and its receiver', () => {
+    it('drops a dressed border between a folded territory and its receiver', () => {
       const pair: PairBorder = {
         between: ['brittany', 'normandy'],
         type: 'agreed',
@@ -255,8 +255,8 @@ describe('foldForAtlas', () => {
       expect(foldForAtlas(year({ pairs: [pair] })).borders.pairs).toEqual([])
     })
 
-    // Guard against the folded polity's dress replacing the one the author gave the pair shown.
-    it('keeps the author’s dress of a pair shown over a folded polity’s', () => {
+    // Guard against the folded territory's dress replacing the one the author gave the pair shown.
+    it('keeps the author’s dress of a pair shown over a folded territory’s', () => {
       const dress = { type: 'agreed' as const, source: null, note: null }
       const folded = foldForAtlas(
         year({
@@ -275,8 +275,8 @@ describe('foldForAtlas', () => {
       const folded = foldForAtlas(
         year({
           claims: [
-            { polity: 'france', rings: [square(0)] },
-            { polity: 'brittany', rings: [square(2)] },
+            { territory: 'france', rings: [square(0)] },
+            { territory: 'brittany', rings: [square(2)] },
           ],
         })
       )
@@ -285,12 +285,12 @@ describe('foldForAtlas', () => {
   })
 
   describe('managed errors', () => {
-    it('does not draw the open outline of a folded polity', () => {
+    it('does not draw the open outline of a folded territory', () => {
       const folded = foldForAtlas(
         year({
           claims: [
-            { polity: 'normandy', rings: [square(1)] },
-            { polity: 'brittany', rings: [square(2), [3, 4]], open: [1] },
+            { territory: 'normandy', rings: [square(1)] },
+            { territory: 'brittany', rings: [square(2), [3, 4]], open: [1] },
           ],
         })
       )
@@ -303,8 +303,8 @@ describe('foldForAtlas', () => {
       const folded = foldForAtlas(
         year({
           claims: [
-            { polity: 'normandy', rings: [[4, 5], square(1)], open: [0] },
-            { polity: 'brittany', rings: [square(2)] },
+            { territory: 'normandy', rings: [[4, 5], square(1)], open: [0] },
+            { territory: 'brittany', rings: [square(2)] },
           ],
         })
       )
@@ -318,19 +318,22 @@ describe('foldForAtlas', () => {
   describe('unmanaged errors', () => {
     // L4: N/A — no async operation; a year whose suzerain names nobody is refused before, by `assembleAuthoredYear`.
     it('throws on a suzerain the registry lacks', () => {
-      expect(() => foldForAtlas(year({ polities: [polity('a', 'nobody')], claims: [] }))).toThrow(
-        /names no polity/
-      )
+      expect(() =>
+        foldForAtlas(year({ territories: [territory('a', 'nobody')], claims: [] }))
+      ).toThrow(/names no territory/)
     })
   })
 
   describe('edge cases', () => {
     it('hands back the year itself when nothing is folded', () => {
       const whole = year({
-        polities: [polity('france', null, 'kingdom'), polity('normandy', 'france', 'duchy')],
+        territories: [
+          territory('france', null, 'kingdom'),
+          territory('normandy', 'france', 'duchy'),
+        ],
         claims: [
-          { polity: 'france', rings: [square(0)] },
-          { polity: 'normandy', rings: [square(1)] },
+          { territory: 'france', rings: [square(0)] },
+          { territory: 'normandy', rings: [square(1)] },
         ],
       })
       expect(foldForAtlas(whole)).toBe(whole)

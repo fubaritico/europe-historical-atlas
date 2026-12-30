@@ -20,7 +20,7 @@
 > consulter au clic. Le lien, c'est l'expertise de la personne qui se sert de l'application."_
 
 **So there is no model of continuity across time, anywhere.** Not a lesser version of one, not a deferred
-one — none. Nothing in the data says "this is the same polity as that one, two centuries later", because
+one — none. Nothing in the data says "this is the same territory as that one, two centuries later", because
 that connection is a reader's act of judgement, and it is the one thing a reader of a historical atlas is
 better at than the tool.
 
@@ -32,10 +32,10 @@ better at than the tool.
 | no dated names         | a name is the name that year; two years are two facts                           |
 | no derivation tree, no copy-on-write | H-11 — every drawn year is independent                            |
 | **repetition is free** | reloading a year reloads everything anyway. A fact repeated in 21 files is 21 true facts, not one fact stored badly |
-| **the registry is rich** | anything that helps an author validate a polity belongs in it: dates, Wikidata id, aliases, notes, sources. Carry it from year to year and do not think about the duplication |
+| **the registry is rich** | anything that helps an author validate a territory belongs in it: dates, Wikidata id, aliases, notes, sources. Carry it from year to year and do not think about the duplication |
 
 **The one refinement this forces, rather than an objection**: if the reader makes the link, the data must be
-legible enough for them to make it. So the same polity should keep the same **id** and the same **colour**
+legible enough for them to make it. So the same territory should keep the same **id** and the same **colour**
 from year to year — not because any machine resolves them, but because a reader following France across
 twenty-one maps needs the cue. Deriving a year copies both, so it happens on its own.
 
@@ -45,14 +45,14 @@ twenty-one maps needs the cue. Deriving a year copies both, so it happens on its
 years/
 ├── 1100/
 │   ├── registry.json    who exists that year
-│   ├── polities.json    what they hold — the anchors and the rings
+│   ├── territories.json    what they hold — the anchors and the rings
 │   └── borders.json     the border table — types, strokes, sources
 ├── 1101/
 └── 2390/
 ```
 
 **Why three files and not one.** They are written by three different gestures and they are three different
-sizes: `polities.json` carries every anchor and is the big one, while the other two are a few kilobytes.
+sizes: `territories.json` carries every anchor and is the big one, while the other two are a few kilobytes.
 Restyling a border should not rewrite a megabyte of geometry, and a diff should stay readable.
 
 **Why nothing is shared.** H-11 — every drawn year is independent. Applied without exception this time.
@@ -65,16 +65,16 @@ Deriving 1110 from 1100 is **copying the folder** ([s05](scenarii/s05-derive-a-y
 | ----------------------------------- | ----------------------------------------------------------------- |
 | dated names (`names[{text, from}]`) | the file is one year, so a name is a string                       |
 | dated relations (`{from, to}`)      | the file is one instant; a suzerainty either holds or it does not |
-| cross-century identity grouping     | a polity appears once per year, so there is nothing to merge      |
+| cross-century identity grouping     | a territory appears once per year, so there is nothing to merge      |
 
 **`existsFrom` / `existsTo` stay**, and the distinction is the one that matters: they are **facts about the
-polity**, written in this year's own file, not a lookup into another. Nothing resolves them against anything
+territory**, written in this year's own file, not a lookup into another. Nothing resolves them against anything
 — they are read once, against the year in the same file, which is what powers the warning
-"this polity did not exist in 1110" ([s05](scenarii/s05-derive-a-year.md)). A date is not the problem; a
+"this territory did not exist in 1110" ([s05](scenarii/s05-derive-a-year.md)). A date is not the problem; a
 reference between files was.
 
 **That last row is measured, not argued.** The `build-registry` spike (2026-09-27) tried to group the 2 059
-cached OHM relations into polities and split the Kingdom of France into **four**, because OHM gives each
+cached OHM relations into territories and split the Kingdom of France into **four**, because OHM gives each
 period its own Wikidata id. Per year, the question does not arise: 52 relations are alive at 1100, each once.
 
 ## `<year>/registry.json` — who exists that year
@@ -83,14 +83,14 @@ period its own Wikidata id. Per year, the question does not arise: 52 relations 
 {
   "version": 1,
   "year": 1100,
-  "polities": [
+  "territories": [
     {
       "id": "fr-couronne", // ours, readable, unique within this year. Never a display name. See below.
       "name": "Reaume de France", // the name that year, as it was written
       "rank": "kingdom", // empire · kingdom · duchy · county … (OHM's border_type)
       "status": "country", // country · personal_union · condominium … (OHM's place)
       "suzerain": null, // an id in this same file, or null
-      "existsFrom": 987, // a fact about the polity, not a reference to another file
+      "existsFrom": 987, // a fact about the territory, not a reference to another file
       "existsTo": null, // null = it outlives this year as far as we know
       "colour": null, // null = palette by adjacency; a hex pins it
       "wikidata": "Q237131", // null where there is none. For checking, never for identity.
@@ -103,22 +103,22 @@ period its own Wikidata id. Per year, the question does not arise: 52 relations 
 does not, so the 1260 registry does not. A fact true in two years is written in both files. A rear-vassal is
 a chain of these fields ([s08](scenarii/s08-vassalage.md)).
 
-**Ids should be kept the same from year to year** when it is the same polity — deriving a year copies them,
+**Ids should be kept the same from year to year** when it is the same territory — deriving a year copies them,
 so it happens by itself. Nothing enforces it, and nothing breaks if it drifts: no file refers to another.
 
 **Where an id comes from — the dev's call, 2026-10-08** (`H-31`, and it had never been written down). The
 creation form **proposes** one, slugged from the name, and the author may rewrite it: that is the only one
 of the three candidate rules under which `fr-couronne` above is reachable from *"Reaume de France"*. A
 frozen slug could only ever produce `reaume-de-france`; an opaque counter would put `"between":
-["polity-1", "polity-7"]` in `borders.json`, which is the unreadable key ids exist to retire.
+["territory-1", "territory-7"]` in `borders.json`, which is the unreadable key ids exist to retire.
 
 **The name is read once, at creation, and never again** — which is what makes [s07](scenarii/s07-manage-the-registry.md)'s
 rename possible: three places name an id (this file's `suzerain`, `borders.json`'s `between`, a colour
 override), and re-deriving it from the name would break all three at once. The proposal lives in
-`core/editor/polityId.ts`; a name in a non-latin script yields **no** proposal rather than a transliteration,
+`core/editor/territoryId.ts`; a name in a non-latin script yields **no** proposal rather than a transliteration,
 and the only ids refused are the empty one and one already taken.
 
-## `<year>/polities.json` — what they hold
+## `<year>/territories.json` — what they hold
 
 ```jsonc
 {
@@ -143,7 +143,7 @@ and the only ids refused are the empty one and one already taken.
 
   "claims": [
     {
-      "polity": "fr-couronne", // an id from this year's registry; no name here, ever
+      "territory": "fr-couronne", // an id from this year's registry; no name here, ever
       "rings": [
         [0, 1, 2], // a ring is an ordered list of anchor indices
         [7, 8, 9, 10], // a second ring: a hole or an exclave, by inclusion
@@ -163,7 +163,7 @@ and the only ids refused are the empty one and one already taken.
   "version": 1,
   "year": 1100,
   "borders": [
-    // Keyed on a PAIR — dresses the whole boundary between two polities.
+    // Keyed on a PAIR — dresses the whole boundary between two territories.
     {
       "between": ["fr-couronne", "hre"], // ids from this year's registry; the pair is unordered
       "type": "agreed", // the limit as a FACT: agreed · de-facto · contested · undefined
@@ -178,7 +178,7 @@ and the only ids refused are the empty one and one already taken.
 }
 ```
 
-**A run indexes into `polities.json`'s `anchors`.** The two files of one year are read together — which is
+**A run indexes into `territories.json`'s `anchors`.** The two files of one year are read together — which is
 not a cross-reference between years, and does not touch H-11.
 
 ## The one idea in the whole format
@@ -205,8 +205,8 @@ limit, so the border _is_ that shared run — and finding it is counting how man
 
 | a run of anchors held by | is                                                                                                                                                                                                                                                        |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **2 paths**              | the border between those two polities. **The peer case, and it needs no second question** — the pair is named by the run itself                                                                                                                            |
-| **1 path**               | **ask what holds the ground on the far side.** Nothing, and wet → the coastline. Nothing, and dry → a frontier against unclaimed ground. **Another polity's claim containing it → the border with that polity** — which is the vassal-inside-suzerain case |
+| **2 paths**              | the border between those two territories. **The peer case, and it needs no second question** — the pair is named by the run itself                                                                                                                            |
+| **1 path**               | **ask what holds the ground on the far side.** Nothing, and wet → the coastline. Nothing, and dry → a frontier against unclaimed ground. **Another territory's claim containing it → the border with that territory** — which is the vassal-inside-suzerain case |
 | **3 or more**            | a vassal whose own limit coincides with its suzerain's — Aquitaine, France and the Empire on one stretch of the Rhône. The pair that gets drawn is the deepest one (H-05a)                                                                                  |
 
 **Why this beats deriving from the rasterised fills**: the shared run is the authored geometry itself, so
@@ -233,7 +233,7 @@ Illustrator."_ And the gesture, settled the same day: **one marquee**. It select
 between consecutive selected anchors come with them, because a segment _is_ its two endpoints. Dragging
 moves points, the style bar dresses segments. No second selection mechanic — [s13](scenarii/s13-overrides.md).
 
-So a hand is keyed on **a run of anchors** as well as on a pair of polities, and the run is the sharper of
+So a hand is keyed on **a run of anchors** as well as on a pair of territories, and the run is the sharper of
 the two: half a boundary may be bold and the other half not. **Precedence: a run beats a pair, a pair beats
 the derived rule.**
 
@@ -254,13 +254,13 @@ indices, applied once more.
 
 ```
 1100/registry.json  ┐
-1100/polities.json  ├──► toRegionPayload(1100) ──► RegionPayload ──► the atlas, unchanged
+1100/territories.json  ├──► toRegionPayload(1100) ──► RegionPayload ──► the atlas, unchanged
 1100/borders.json   ┘
 ```
 
 - indices are resolved back into `[lon, lat]` pairs;
 - the name is written flat, straight from that year's registry — no lookup by date any more;
-- shared anchors become duplicated coordinates in each polity's rings — **correct for a consumer that
+- shared anchors become duplicated coordinates in each territory's rings — **correct for a consumer that
   modifies nothing**;
 - `subjectTo` is the registry's `suzerain` field, copied.
 
@@ -277,12 +277,12 @@ truth. Already stated in [s04](scenarii/s04-save-and-reopen.md).
   at 45°N, so about a fifth of a pixel; 2 decimals is 1.1 km, coarser than a pixel and therefore visible;
   6 decimals is 11 cm, sixty times finer than anything anyone can see or aim at. `fetch-ohm` already writes
   4, so rounding imported geometry to 3 on save loses nothing on screen.
-- **What happens when `polities.json` names an id `registry.json` does not have.** Within one year, so it is
+- **What happens when `territories.json` names an id `registry.json` does not have.** Within one year, so it is
   a plain consistency failure — it needs the same hand-written reader and declared severity as the atlas's
   four assets (`data/assetError.ts`, taxonomy `transport | schema | consistency | semantic`).
 - **`deliberateGaps` and a `run` override both key on anchor indices**, and break if those anchors are later
   deleted. [s13](scenarii/s13-overrides.md) settles the override half — the run keeps what remains and is
   listed as orphaned when nothing remains. `deliberateGaps` has no answer yet.
-- **Colour drift between years.** A polity's colour now lives in each year's registry, so nothing keeps
+- **Colour drift between years.** A territory's colour now lives in each year's registry, so nothing keeps
   France blue across twenty-one maps. Deriving a year copies it, which covers the normal path; authoring a
   year from scratch does not.

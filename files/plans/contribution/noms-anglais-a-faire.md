@@ -511,7 +511,7 @@
 | 171 | abbaye de St Bavon | St Bavo's Abbey, Ghent | Q1635891 |
 | 172 | Huysburg | Huysburg | Q1639470 |
 | 173 | Principauté épiscopale de Verdun | Prince-Bishopric of Verdun | Q17015016 |
-| 174 | Republic of Ragusa (the later polity of the city) | Republic of Ragusa | Q208169 |
+| 174 | Republic of Ragusa (the later territory of the city) | Republic of Ragusa | Q208169 |
 | 175 | république de Gênes | Republic of Genoa | Q174306 |
 | 176 | royaume de León | Kingdom of Leon | Q175276 |
 | 177 | Bursfelde Abbey | Bursfelde Abbey | Q1775099 |

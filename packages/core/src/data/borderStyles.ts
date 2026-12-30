@@ -1,5 +1,5 @@
 /**
- * How a border between two particular polities is drawn.
+ * How a border between two particular territories is drawn.
  *
  * A border is not one thing. Between two sovereigns it is a solid line; between two crowns held by one
  * person it is a fiction the map should admit to, and atlases say so with a broken line; where two states
@@ -8,7 +8,7 @@
  */
 export type BorderPattern = 'solid' | 'dashed' | 'double'
 
-/** A drawing pattern pinned to whichever pair of polities matches two patterns. */
+/** A drawing pattern pinned to whichever pair of territories matches two patterns. */
 export interface BorderStyleRule {
   /** What the rule is for, in plain words. */
   label: string
@@ -22,7 +22,7 @@ export interface BorderStyleRule {
  * Editorial border styles, in priority order — the first rule that matches a pair wins.
  *
  * Matched by pattern rather than by exact name, for the same reason the colours are: the dataset renames
- * a polity from one century to the next. Anything unmatched is drawn solid, which is the honest default —
+ * a territory from one century to the next. Anything unmatched is drawn solid, which is the honest default —
  * a line the map has nothing special to say about.
  *
  * Seeded with the unions a reader of a 1500 map will look for. Expect this table to grow: it is data, and
@@ -54,15 +54,15 @@ export const BORDER_STYLE_RULES: BorderStyleRule[] = [
 ]
 
 /**
- * Pick how the border between two polities is drawn.
- * @param a - one polity's name, or `null` where the dataset has none
- * @param b - the other polity's name
+ * Pick how the border between two territories is drawn.
+ * @param a - one territory's name, or `null` where the dataset has none
+ * @param b - the other territory's name
  * @returns the rule's pattern, or `solid` when no rule claims the pair
  */
 export function borderPatternFor(a: string | null, b: string | null): BorderPattern {
   if (a === null || b === null) return 'solid'
   // Once a union has been absorbed into a single name the rule must stop firing, or two fragments of
-  // that same polity get a broken line between them. `Poland-Lithuania` is exactly this: by 1500 the
+  // that same territory get a broken line between them. `Poland-Lithuania` is exactly this: by 1500 the
   // dataset carries one name containing both halves of the rule, so a name compared with itself would
   // satisfy both patterns at once.
   if (a === b) return 'solid'

@@ -197,7 +197,7 @@ function flatLimits(
  * expression, so the shader's cut can be compared with core's `tribeOpacity` without a GPU (QUAL-004).
  * @param at - what one fragment reads: its distance, its neighbours' distance and its land, `1` dry
  * @param at.distance - the signed distance to the tribe's outline, km
- * @param at.claimed - the signed distance to every other polity's ground, km
+ * @param at.claimed - the signed distance to every other territory's ground, km
  * @param at.land - `1` dry, `0` wet, as the interpolated attribute
  * @param at.u - the fragment's frame `u`, for the band's undulation
  * @param at.v - the fragment's frame `v`, north to south

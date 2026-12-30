@@ -1,14 +1,14 @@
 /**
- * The year on screen as the banner reads it (ATLAS-611): its territories and homage from the polities the
- * Cartographer drew (`regionSet.authored`, the polities not shown folded into their suzerain, CARTO-588), read once
+ * The year on screen as the banner reads it (ATLAS-611): its territories and homage from the territories the
+ * Cartographer drew (`regionSet.authored`, the territories not shown folded into their suzerain, CARTO-588), read once
  * per region set, and each territory in the colour the fills paint it at a level (`tintLevels`) — so the cloth is the
  * colour the reader sees under the pointer. A year read from the per-century payloads has no registry: no reading.
  */
 
 import { homageLevels } from '@europe-historical-atlas/core/data/homageLevels'
-import { polityNaming } from '@europe-historical-atlas/core/data/polityName'
 import { rankTitle, writesRankTitles } from '@europe-historical-atlas/core/data/rankTitle'
 import { createTerritoryLocator } from '@europe-historical-atlas/core/data/territoryAt'
+import { territoryNaming } from '@europe-historical-atlas/core/data/territoryName'
 import { unfilledIds } from '@europe-historical-atlas/core/data/tribes'
 import { isUncoloured } from '@europe-historical-atlas/core/data/yearFormat'
 import { drawnPeoples, peopleStages } from '@europe-historical-atlas/core/pipeline/peopleStages'
@@ -20,7 +20,7 @@ import type { MapSources } from '../../sources/mapSources'
 import type { HomageLevels } from '@europe-historical-atlas/core/data/homageLevels'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { TerritoryLocator } from '@europe-historical-atlas/core/data/territoryAt'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type { Locale } from '@europe-historical-atlas/core/i18n/locale'
 import type { PeopleStage } from '@europe-historical-atlas/core/pipeline/peopleStages'
 import type { RgbColor } from '@europe-historical-atlas/core/utils/color'
@@ -62,15 +62,15 @@ export function yearReader(
     if (grid === undefined) return null
     let year: ReadYear | null = null
     if (authored !== undefined) {
-      const { polities } = authored.year.registry
-      const homage = homageLevels(polities)
+      const { territories } = authored.year.registry
+      const homage = homageLevels(territories)
       const aspect = grid.width / grid.height
       year = {
         locator: createTerritoryLocator({ regions: regions.regions, homage, aspect }),
         homage,
         peoples: peopleStages(
-          drawnPeoples(regions.regions, polities),
-          unfilledIds(polities),
+          drawnPeoples(regions.regions, territories),
+          unfilledIds(territories),
           homage
         ),
       }
@@ -97,44 +97,44 @@ function cssOf({ r, g, b }: RgbColor): string {
  * The colour the fills paint a territory at a level: that of any region showing as it there.
  * @param sources - the map's sources, for the tints by level
  * @param regions - the year's regions
- * @param showsAs - whether a region's polity shows as the territory at the level
+ * @param showsAs - whether a region's territory shows as the territory at the level
  * @param level - the level
  * @returns the colour, or `null` when no region shows as it or that region has no fill
  */
 function tintOf(
   sources: BannerYearSources,
   regions: RegionSet,
-  showsAs: (polityId: string) => boolean,
+  showsAs: (territoryId: string) => boolean,
   level: number
 ): RgbColor | null {
   const levels = sources.tintLevels
   const tints = levels?.[Math.min(level, levels.length - 1)]
   const index = regions.regions.findIndex(
-    ({ polityId }) => polityId !== undefined && showsAs(polityId)
+    ({ territoryId }) => territoryId !== undefined && showsAs(territoryId)
   )
   return index < 0 ? null : (tints?.[index] ?? null)
 }
 
 /**
- * The cloth of a polity the map does not fill: its colour from the registry — or, for a people drawn from afar in one
+ * The cloth of a territory the map does not fill: its colour from the registry — or, for a people drawn from afar in one
  * ground with others, the colour of the one that stands for them.
- * @param polity - the polity
- * @param polities - the year's polities
+ * @param territory - the territory
+ * @param territories - the year's territories
  * @param peoples - the grounds its peoples are drawn as
  * @param level - the level
  * @returns the colour; the plain cloth for one with none
  */
 function ownCloth(
-  polity: YearPolity,
-  polities: readonly YearPolity[],
+  territory: YearTerritory,
+  territories: readonly YearTerritory[],
   peoples: readonly PeopleStage[],
   level: number
 ): string | null {
   const ground = peoples.find(
     ({ members, from, until }) =>
-      members.includes(polity.id) && from <= level && (until === null || level < until)
+      members.includes(territory.id) && from <= level && (until === null || level < until)
   )
-  const { colour } = polities.find(({ id }) => id === ground?.polity) ?? polity
+  const { colour } = territories.find(({ id }) => id === ground?.territory) ?? territory
   return isUncoloured(colour) ? UNCOLOURED_CLOTH : colour
 }
 
@@ -153,28 +153,28 @@ export function describerOf(
   return (id, level) => {
     const regions = sources.regionSet
     const read = year()
-    const polities = regions?.authored?.year.registry.polities ?? []
-    const polity = polities.find((entry) => entry.id === id)
-    if (regions === null || read === null || polity === undefined) return null
+    const territories = regions?.authored?.year.registry.territories ?? []
+    const territory = territories.find((entry) => entry.id === id)
+    if (regions === null || read === null || territory === undefined) return null
     const tint = tintOf(
       sources,
       regions,
-      (polityId) => read.homage.ancestorAt(polityId, level) === id,
+      (territoryId) => read.homage.ancestorAt(territoryId, level) === id,
       level
     )
     // A people drawn with no fill — a tribe — wears its own colour from the registry, the one its band is drawn in (the
     // dev, 2026-12-01: a banner for the peoples too, so for those the map does not fill).
     // One known by its name alone has the colour « none », which is no cloth: it wears the plain one.
-    const own = ownCloth(polity, polities, read.peoples, level)
-    const naming = polityNaming(polity, sources.territories, locale)
+    const own = ownCloth(territory, territories, read.peoples, level)
+    const naming = territoryNaming(territory, sources.territories, locale)
     return {
       name: naming.name,
       // Only on a map whose titles were read, and over a name in the page's language, the title's own.
       title:
         writesRankTitles(regions.year) && naming.origin === 'territory'
-          ? rankTitle(naming.name, polity.rank, locale)
+          ? rankTitle(naming.name, territory.rank, locale)
           : null,
-      rank: polity.rank,
+      rank: territory.rank,
       colour: tint === null ? own : cssOf(tint),
     }
   }

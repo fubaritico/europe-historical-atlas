@@ -5,8 +5,8 @@ import { cloneYearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import { openEmptyYear } from '../state/openEmptyYear'
-import { createPolityColourSource } from '../state/polityColourSource'
 import { createCartographerStore } from '../state/store'
+import { createTerritoryColourSource } from '../state/territoryColourSource'
 import { TEST_BACKDROP_FRAME, TEST_LAND_MASK } from '../viewport/testFrame'
 import { UNFRAMED } from '../viewport/viewport'
 import { screenToBackdrop } from '../viewport/viewport'
@@ -153,7 +153,7 @@ function attach(maxSnapReachKm = Infinity): {
     maxSnapReachKm,
     style: CHROME_PAINT_STYLE,
     overlay: document.createElement('canvas'),
-    colours: createPolityColourSource(AUTOMATIC_PALETTE),
+    colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
     history,
     landMask: TEST_LAND_MASK,
     tribeImage: tribeImageStandIn,
@@ -519,7 +519,7 @@ describe('startCanvasController', () => {
           maxSnapReachKm: Infinity,
           style: CHROME_PAINT_STYLE,
           overlay: document.createElement('canvas'),
-          colours: createPolityColourSource(AUTOMATIC_PALETTE),
+          colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
         })
       ).toThrow(/no 2D context/)
     })
@@ -823,7 +823,7 @@ describe('the tool keys and the cursor', () => {
   describe('managed errors', () => {
     // THE guard of this rung. A tool can always be picked up; the cursor is what refuses, and it
     // refuses for BOTH tools — selecting points with nobody selected is selecting whose points?
-    it('refuses under either tool while no polity is selected', () => {
+    it('refuses under either tool while no territory is selected', () => {
       const { node, store, dispose } = attach()
 
       store.getState().selectTool('draw')
@@ -834,9 +834,9 @@ describe('the tool keys and the cursor', () => {
       dispose()
     })
 
-    it('stops refusing the moment a polity is aimed at, and refuses again after an undo', () => {
+    it('stops refusing the moment a territory is aimed at, and refuses again after an undo', () => {
       const { node, store, dispose } = attach()
-      store.getState().createPolity(
+      store.getState().createTerritory(
         {
           id: 'aquitaine',
           name: 'Duché d’Aquitaine',
@@ -848,13 +848,13 @@ describe('the tool keys and the cursor', () => {
           colour: null,
           wikidata: null,
         },
-        { kind: 'create-polity', label: 'create territory' }
+        { kind: 'create-territory', label: 'create territory' }
       )
 
       store.getState().aimAt('aquitaine')
       expect(node.style.cursor).toContain('crosshair')
 
-      // The target is session state and the polity is document state, so `ctrl+z` takes the subject
+      // The target is session state and the territory is document state, so `ctrl+z` takes the subject
       // away under a tool that was legitimate a second earlier. Nothing watches for it: the cursor is
       // derived from whether the target resolves.
       store.getState().undo()
@@ -973,11 +973,11 @@ const FRANCE_IDENTITY = {
 }
 
 /**
- * Create a polity and aim the Pen at it, as `[+ New territory]`'s OK does.
+ * Create a territory and aim the Pen at it, as `[+ New territory]`'s OK does.
  * @param store - the store
  */
 function aimAtFrance(store: CartographerStoreHook): void {
-  store.getState().createPolity(FRANCE_IDENTITY, { kind: 'create-polity', label: 'create' })
+  store.getState().createTerritory(FRANCE_IDENTITY, { kind: 'create-territory', label: 'create' })
   store.getState().aimAt('fr')
 }
 
@@ -1054,7 +1054,7 @@ describe('the tools from too far out (H-34)', () => {
       for (const at of CANVAS_TRIANGLE) click(node, at)
       click(node, [301, 201])
 
-      expect(store.getState().document.claims).toEqual([{ polity: 'fr', rings: [[0, 1, 2]] }])
+      expect(store.getState().document.claims).toEqual([{ territory: 'fr', rings: [[0, 1, 2]] }])
       dispose()
     })
   })
@@ -1128,7 +1128,7 @@ describe('the tools from too far out (H-34)', () => {
   })
 
   describe('managed errors', () => {
-    it('lets the white arrow choose a polity by its fill from afar, and nothing else', () => {
+    it('lets the white arrow choose a territory by its fill from afar, and nothing else', () => {
       const { node, store, dispose } = attach(TEN_KM)
       aimAtFrance(store)
       viewAtScale(store, 8)
@@ -1245,7 +1245,7 @@ describe('the tools from too far out (H-34)', () => {
       viewAtScale(store, 8)
       node.dispatchEvent(keyEvent('Enter'))
       expect(store.getState().document.claims).toEqual([
-        { polity: 'fr', rings: [[0, 1, 2]], open: [0] },
+        { territory: 'fr', rings: [[0, 1, 2]], open: [0] },
       ])
       warn.mockRestore()
       dispose()
@@ -1314,7 +1314,7 @@ describe('the tools on the canvas', () => {
       for (const at of CANVAS_TRIANGLE) click(node, at)
       expect(store.getState().document.claims).toEqual([])
       click(node, [301, 201])
-      expect(store.getState().document.claims).toEqual([{ polity: 'fr', rings: [[0, 1, 2]] }])
+      expect(store.getState().document.claims).toEqual([{ territory: 'fr', rings: [[0, 1, 2]] }])
       dispose()
     })
 
@@ -1378,7 +1378,7 @@ describe('the tools on the canvas', () => {
 
   describe('managed errors', () => {
     // s02 — "no subject, so the bar says what to do about it".
-    it('asks for a polity, and places nothing, with the Pen and no target', () => {
+    it('asks for a territory, and places nothing, with the Pen and no target', () => {
       const { node, store, acted, dispose } = attach()
       node.dispatchEvent(keyEvent('p'))
       node.dispatchEvent(pointerEvent('pointermove', { offsetX: 300, offsetY: 200 }))
@@ -1391,7 +1391,7 @@ describe('the tools on the canvas', () => {
   })
 
   describe('unmanaged errors', () => {
-    // An outline begun for one polity is never closed into another; leaving it keeps it, open (open-outlines.md).
+    // An outline begun for one territory is never closed into another; leaving it keeps it, open (open-outlines.md).
     it('keeps the outline in progress, open, when the tool changes — the next Enter closes nothing', () => {
       const { node, store, dispose } = attach()
       aimAtFrance(store)
@@ -1400,7 +1400,7 @@ describe('the tools on the canvas', () => {
       node.dispatchEvent(keyEvent('p'))
       node.dispatchEvent(keyEvent('Enter'))
       expect(store.getState().document.claims).toEqual([
-        { polity: 'fr', rings: [[0, 1, 2]], open: [0] },
+        { territory: 'fr', rings: [[0, 1, 2]], open: [0] },
       ])
       dispose()
     })
@@ -1436,7 +1436,7 @@ describe('the tools on the canvas', () => {
         maxSnapReachKm: Infinity,
         style: CHROME_PAINT_STYLE,
         overlay,
-        colours: createPolityColourSource(AUTOMATIC_PALETTE),
+        colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
       })
       expect([overlay.width, overlay.height]).toEqual([
         BOX.width * window.devicePixelRatio,
@@ -1516,7 +1516,7 @@ describe('the tools — what the review found', () => {
         maxSnapReachKm: Infinity,
         style: CHROME_PAINT_STYLE,
         overlay,
-        colours: createPolityColourSource(AUTOMATIC_PALETTE),
+        colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
       })
       aimAtFrance(store)
       for (const at of CANVAS_TRIANGLE.slice(0, 2)) click(node, at)
@@ -1598,22 +1598,22 @@ describe('the tools — what the review found', () => {
         edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
         viewport: { viewport: UNFRAMED },
       })
-      const it = { deps: { store, colours: createPolityColourSource(AUTOMATIC_PALETTE) } }
+      const it = { deps: { store, colours: createTerritoryColourSource(AUTOMATIC_PALETTE) } }
       const first = coloursOf(it)
       expect(coloursOf(it)).toBe(first)
       aimAtFrance(store)
       expect(coloursOf(it)).not.toBe(first)
     })
 
-    // The painters skip a claim naming an unknown polity; this is where that is said — once per version.
+    // The painters skip a claim naming an unknown territory; this is where that is said — once per version.
     it('reports a faulty document once per version, not once per frame', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const store = createCartographerStore({
         edition: { document: openEmptyYear(1100), clone: cloneYearDocument },
         viewport: { viewport: UNFRAMED },
       })
-      store.getState().document.claims.push({ polity: 'ghost', rings: [] })
-      const it = { deps: { store, colours: createPolityColourSource(AUTOMATIC_PALETTE) } }
+      store.getState().document.claims.push({ territory: 'ghost', rings: [] })
+      const it = { deps: { store, colours: createTerritoryColourSource(AUTOMATIC_PALETTE) } }
       coloursOf(it)
       coloursOf(it)
       expect(error).toHaveBeenCalledTimes(1)
@@ -1649,7 +1649,7 @@ describe('undo and redo from the keyboard', () => {
   })
 
   describe('variants', () => {
-    // ARCH-101: from {Polities}, ctrl+Z takes the same path as on the canvas — an outline in progress is
+    // ARCH-101: from {Territories}, ctrl+Z takes the same path as on the canvas — an outline in progress is
     // taken back first, never the history under it.
     it('takes back the outline in progress on ‹ctrl+Z› pressed in the panel, not the history', () => {
       const { node, store, dispose } = attach()
@@ -1661,7 +1661,7 @@ describe('undo and redo from the keyboard', () => {
       const undo = chord({ key: 'z', ctrlKey: true })
       list.dispatchEvent(undo)
       expect(undo.defaultPrevented).toBe(true)
-      expect(store.getState().document.polities).toHaveLength(1)
+      expect(store.getState().document.territories).toHaveLength(1)
       expect(store.getState().canUndo).toBe(true)
       dispose()
     })
@@ -1673,7 +1673,7 @@ describe('undo and redo from the keyboard', () => {
       const undo = chord({ key: 'z', ctrlKey: true })
       document.body.dispatchEvent(undo)
       expect(undo.defaultPrevented).toBe(false)
-      expect(store.getState().document.polities).toHaveLength(1)
+      expect(store.getState().document.territories).toHaveLength(1)
     })
 
     it('answers ‹cmd› as ‹ctrl›', () => {
@@ -1693,7 +1693,7 @@ describe('undo and redo from the keyboard', () => {
       click(node, first)
       click(node, second)
       expect(history.run('undo')).toBe(true)
-      expect(store.getState().document.polities).toHaveLength(1)
+      expect(store.getState().document.territories).toHaveLength(1)
       expect(store.getState().canUndo).toBe(true)
       dispose()
     })
@@ -1752,8 +1752,8 @@ describe('undo and redo from the keyboard', () => {
   })
 
   describe('edge cases', () => {
-    // s03 — the undo takes the polity's creation back too, and the Pen loses its subject on its own.
-    it('walks back past the outline to the polity’s creation', () => {
+    // s03 — the undo takes the territory's creation back too, and the Pen loses its subject on its own.
+    it('walks back past the outline to the territory’s creation', () => {
       const { node, store, dispose } = attach()
       aimAtFrance(store)
       for (const at of [...CANVAS_TRIANGLE, [301, 201] as const]) click(node, at)
@@ -1763,7 +1763,7 @@ describe('undo and redo from the keyboard', () => {
       node.dispatchEvent(keyEvent('Escape'))
       node.dispatchEvent(chord({ key: 'z', ctrlKey: true }))
       node.dispatchEvent(chord({ key: 'z', ctrlKey: true }))
-      expect(store.getState().document.polities).toEqual([])
+      expect(store.getState().document.territories).toEqual([])
       expect(node.style.cursor).toBe('not-allowed')
       dispose()
     })
@@ -1860,7 +1860,7 @@ function attachWithShore(
     maxSnapReachKm: Infinity,
     style: CHROME_PAINT_STYLE,
     overlay,
-    colours: createPolityColourSource(AUTOMATIC_PALETTE),
+    colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
   })
   aimAtFrance(store)
   store.getState().choosePenMode(mode)
@@ -1887,7 +1887,7 @@ describe('the Pen following the coast, on the canvas', () => {
       expect(resulted).toHaveBeenLastCalledWith('inserted 10 vertices from the coastline')
       node.dispatchEvent(keyEvent('Escape'))
       // Left on ‹escape›, the outline is kept, open (open-outlines.md).
-      expect(store.getState().document.claims).toMatchObject([{ polity: 'fr', open: [0] }])
+      expect(store.getState().document.claims).toMatchObject([{ territory: 'fr', open: [0] }])
       dispose()
     })
   })
@@ -2006,9 +2006,9 @@ describe('the Pen following the coast, on the canvas', () => {
       click(node, [61, 219])
       store
         .getState()
-        .createPolity(
+        .createTerritory(
           { ...FRANCE_IDENTITY, id: 'pt', name: 'Portucale' },
-          { kind: 'create-polity', label: 'create' }
+          { kind: 'create-territory', label: 'create' }
         )
       store.getState().aimAt('pt')
       store.getState().choosePenMode('coast')
@@ -2098,9 +2098,9 @@ describe('the Pen following the coast, on the canvas', () => {
   })
 })
 
-describe('choosing a polity by its fill, on the canvas', () => {
+describe('choosing a territory by its fill, on the canvas', () => {
   describe('happy path', () => {
-    it('aims at the polity pressed in with the arrow, and the cursor stops refusing over it', () => {
+    it('aims at the territory pressed in with the arrow, and the cursor stops refusing over it', () => {
       const { node, store, dispose } = attach()
       aimAtFrance(store)
       for (const at of [...CANVAS_TRIANGLE, [301, 201] as const]) click(node, at)
@@ -2169,7 +2169,7 @@ describe('the Pen meeting a shared border, on the canvas', () => {
     const { node, store, acted, dispose } = attach()
     aimAtFrance(store)
     for (const at of [...CANVAS_TRIANGLE, [301, 201] as const]) click(node, at)
-    store.getState().createPolity(
+    store.getState().createTerritory(
       {
         id: 'hre',
         name: 'Sacrum Imperium',
@@ -2181,7 +2181,7 @@ describe('the Pen meeting a shared border, on the canvas', () => {
         colour: null,
         wikidata: null,
       },
-      { kind: 'create-polity', label: 'create' }
+      { kind: 'create-territory', label: 'create' }
     )
     store.getState().aimAt('hre')
     node.dispatchEvent(pointerEvent('pointermove', { offsetX: 501, offsetY: 201 }))
@@ -2243,11 +2243,11 @@ describe('the Pen meeting a shared border, on the canvas', () => {
       maxSnapReachKm: Infinity,
       style: CHROME_PAINT_STYLE,
       overlay,
-      colours: createPolityColourSource(AUTOMATIC_PALETTE),
+      colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
     })
     aimAtFrance(store)
     for (const at of [...CANVAS_TRIANGLE, [301, 201] as const]) click(node, at)
-    store.getState().createPolity(
+    store.getState().createTerritory(
       {
         id: 'hre',
         name: 'Sacrum Imperium',
@@ -2259,7 +2259,7 @@ describe('the Pen meeting a shared border, on the canvas', () => {
         colour: null,
         wikidata: null,
       },
-      { kind: 'create-polity', label: 'create' }
+      { kind: 'create-territory', label: 'create' }
     )
     store.getState().aimAt('hre')
     const lastPaint = () => widths.slice(widths.lastIndexOf('clear'))
@@ -2284,12 +2284,12 @@ function franceWithTheArrow() {
  * France's triangle drawn and closed, the white arrow in hand.
  * @returns the attached canvas
  */
-describe('double-clicking a polity on the canvas opens its form (CARTO-246)', () => {
+describe('double-clicking a territory on the canvas opens its form (CARTO-246)', () => {
   describe('happy path', () => {
-    it('opens the form of the polity double-clicked in its fill with the white arrow', () => {
+    it('opens the form of the territory double-clicked in its fill with the white arrow', () => {
       const { node, store, dispose } = franceWithTheArrow()
       doubleClick(node, [450, 260])
-      expect(store.getState().polityForm).toBe('fr')
+      expect(store.getState().territoryForm).toBe('fr')
       dispose()
     })
   })
@@ -2299,7 +2299,7 @@ describe('double-clicking a polity on the canvas opens its form (CARTO-246)', ()
       const { node, store, dispose } = franceWithTheArrow()
       node.dispatchEvent(keyEvent('p'))
       node.dispatchEvent(pointerEvent('dblclick', { offsetX: 450, offsetY: 260 }))
-      expect(store.getState().polityForm).toBeNull()
+      expect(store.getState().territoryForm).toBeNull()
       dispose()
     })
   })
@@ -2310,7 +2310,7 @@ describe('double-clicking a polity on the canvas opens its form (CARTO-246)', ()
       const { node, store, dispose } = franceWithTheArrow()
       store.setState({ target: 'fr' })
       doubleClick(node, [500, 200])
-      expect(store.getState().polityForm).toBeNull()
+      expect(store.getState().territoryForm).toBeNull()
       expect(
         warn.mock.calls.some(([message]) => String(message).includes('double-click on a point'))
       ).toBe(true)
@@ -2318,13 +2318,13 @@ describe('double-clicking a polity on the canvas opens its form (CARTO-246)', ()
       dispose()
     })
 
-    it('opens nothing outside every polity, and says so', () => {
+    it('opens nothing outside every territory, and says so', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const { node, store, dispose } = franceWithTheArrow()
       doubleClick(node, [100, 500])
-      expect(store.getState().polityForm).toBeNull()
+      expect(store.getState().territoryForm).toBeNull()
       expect(
-        warn.mock.calls.some(([message]) => String(message).includes('outside every polity'))
+        warn.mock.calls.some(([message]) => String(message).includes('outside every territory'))
       ).toBe(true)
       warn.mockRestore()
       dispose()
@@ -2338,7 +2338,7 @@ describe('double-clicking a polity on the canvas opens its form (CARTO-246)', ()
       const { node, store, dispose } = franceWithTheArrow()
       dispose()
       node.dispatchEvent(pointerEvent('dblclick', { offsetX: 450, offsetY: 260 }))
-      expect(store.getState().polityForm).toBeNull()
+      expect(store.getState().territoryForm).toBeNull()
     })
   })
 })
@@ -2837,7 +2837,7 @@ describe('⟨retrace⟩ on the canvas (H-46)', () => {
   })
 })
 
-/** A button outside the canvas, holding the focus — a rail button, a row of {Polities}. */
+/** A button outside the canvas, holding the focus — a rail button, a row of {Territories}. */
 function focusedButton(): HTMLButtonElement {
   const button = document.createElement('button')
   document.body.append(button)
@@ -3035,7 +3035,7 @@ describe('‹space› on a control reached with Tab (A11Y-001)', () => {
   })
 })
 
-/** A polity identity for these tests. */
+/** A territory identity for these tests. */
 function identity(id: string, suzerain: string | null = null) {
   return { ...FRANCE_IDENTITY, id, name: id, suzerain }
 }
@@ -3045,10 +3045,10 @@ function empireOfSaxony() {
   const opened = attach()
   const { store } = opened
   viewAtScale(store, 1)
-  const step = { kind: 'create-polity', label: 'create' }
-  store.getState().createPolity(identity('hre'), step)
-  store.getState().createPolity(identity('saxony', 'hre'), step)
-  store.getState().createPolity(identity('poland'), step)
+  const step = { kind: 'create-territory', label: 'create' }
+  store.getState().createTerritory(identity('hre'), step)
+  store.getState().createTerritory(identity('saxony', 'hre'), step)
+  store.getState().createTerritory(identity('poland'), step)
   drawOutlineAt(store, 'saxony', [
     [300, 200],
     [400, 200],
@@ -3081,7 +3081,7 @@ function drag(node: HTMLCanvasElement, from: [number, number], to: [number, numb
 }
 
 // The dev, 2026-10-15: aimed at a suzerain, the white arrow takes the anchors of its extent outline — here a
-// vassal's limit against a foreign polity — and not the limits between the suzerain and its vassals.
+// vassal's limit against a foreign territory — and not the limits between the suzerain and its vassals.
 describe('the extent’s handles, wired', () => {
   it('moves a vassal’s anchor on the extent outline from the suzerain', () => {
     const { node, store, dispose } = empireOfSaxony()
@@ -3093,7 +3093,7 @@ describe('the extent’s handles, wired', () => {
     dispose()
   })
 
-  it('takes no anchor a foreign polity holds alone, off the suzerain’s outline', () => {
+  it('takes no anchor a foreign territory holds alone, off the suzerain’s outline', () => {
     const { node, store, dispose } = empireOfSaxony()
     const before = store.getState().document.anchors.map((anchor) => [...anchor])
 
@@ -3116,7 +3116,7 @@ const TRIBE_MOVE = { kind: 'move-anchor', label: 'move anchor' } as const
 function attachWithTribe() {
   const frames = frameControl()
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.rank = 'tribe'
   const store = createCartographerStore({
     edition: { document: doc, clone: cloneYearDocument },
@@ -3156,7 +3156,7 @@ function attachWithTribe() {
     maxSnapReachKm: Infinity,
     style: CHROME_PAINT_STYLE,
     overlay: document.createElement('canvas'),
-    colours: createPolityColourSource(AUTOMATIC_PALETTE),
+    colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
     history: createHistoryRelay(),
     landMask: TEST_LAND_MASK,
     tribeImage,
@@ -3182,7 +3182,7 @@ function isBandRaster(pixels: Uint8ClampedArray): boolean {
 
 /**
  * The images the maker made for a tribe — the one maker makes the bands' too (`documentCaches`), and since CARTO-602
- * every polity filled is banded, the fixture's France with it.
+ * every territory filled is banded, the fixture's France with it.
  * @param tribeImage - the injected maker
  * @returns what it returned for a tribe, in order
  */
@@ -3242,8 +3242,8 @@ describe('the tribes’ fade on the canvas', () => {
   describe('edge cases', () => {
     it('makes no tribe image for a document without a tribe', () => {
       const { store, tribeImage, tribeImages, settle, dispose } = attachWithTribe()
-      const hre = store.getState().document.polities.find((polity) => polity.id === 'hre')
-      if (hre) store.getState().editPolity({ ...hre, rank: 'empire' }, TRIBE_MOVE)
+      const hre = store.getState().document.territories.find((territory) => territory.id === 'hre')
+      if (hre) store.getState().editTerritory({ ...hre, rank: 'empire' }, TRIBE_MOVE)
       tribeImage.mockClear()
       settle()
       expect(tribeImages()).toEqual([])
@@ -3253,7 +3253,7 @@ describe('the tribes’ fade on the canvas', () => {
 })
 
 /**
- * A canvas over the two-polity fixture, its static context recording every name written and every fill colour set.
+ * A canvas over the two-territory fixture, its static context recording every name written and every fill colour set.
  * @returns the store, the names written, the fill colours set, the frames and the teardown
  */
 function attachWritingNames() {
@@ -3299,7 +3299,7 @@ function attachWritingNames() {
     maxSnapReachKm: Infinity,
     style: CHROME_PAINT_STYLE,
     overlay: document.createElement('canvas'),
-    colours: createPolityColourSource(AUTOMATIC_PALETTE),
+    colours: createTerritoryColourSource(AUTOMATIC_PALETTE),
     history: createHistoryRelay(),
     landMask: TEST_LAND_MASK,
     tribeImage: () => document.createElement('canvas'),

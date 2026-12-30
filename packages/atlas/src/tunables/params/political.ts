@@ -21,7 +21,7 @@ export interface PoliticalDevParams {
   /** Draw the border lines on top of the tinted areas. */
   showBorders: boolean
   /**
-   * Paint an authored year's polities as geometry cut from their outlines, so the colour meets the border
+   * Paint an authored year's territories as geometry cut from their outlines, so the colour meets the border
    * line at any zoom (2026-10-16); off, the colour goes through the grid and the texture as before. A
    * per-century payload year always takes the grid.
    */
@@ -67,7 +67,7 @@ export interface PoliticalDevParams {
   borderEdgeColor: string
   /** Width of that under-stroke in CSS pixels. Anything at or below the core width hides it. */
   borderEdgeWidth: number
-  /** Draw the frontier between a polity and land nobody claims. */
+  /** Draw the frontier between a territory and land nobody claims. */
   showFrontier: boolean
   /** Frontier line colour (hex string). */
   frontierColor: string
@@ -116,10 +116,10 @@ export interface PoliticalDevParams {
    * fills it is meant to divide; easing it back lets the colours carry the map and the line support it.
    */
   borderOpacityZoomOut: number
-  /** Colour areas by the power they answer to (`SUBJECTO`) rather than by polity. */
+  /** Colour areas by the power they answer to (`SUBJECTO`) rather than by territory. */
   colorBySuzerain: boolean
   /**
-   * How far, in DEM cells, a polity's claim may grow to reach land its schematic outline missed. 0
+   * How far, in DEM cells, a territory's claim may grow to reach land its schematic outline missed. 0
    * leaves the raw polygons and their bare coastal strips.
    */
   snapToCoast: number

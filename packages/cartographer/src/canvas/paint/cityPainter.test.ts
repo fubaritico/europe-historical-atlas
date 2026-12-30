@@ -151,7 +151,7 @@ describe('paintCities', () => {
       ])
     })
 
-    // CARTO-511, the dev's choice of 2026-11-24 on the workbench: the ring in the two polities' colours, in turn.
+    // CARTO-511, the dev's choice of 2026-11-24 on the workbench: the ring in the two territories' colours, in turn.
     it('rings a city in a disputed zone with eight sectors, its holder’s colour and the other’s in turn', () => {
       const { ctx, calls } = recorder()
       paintCities(
@@ -184,8 +184,8 @@ describe('paintCities', () => {
       ])
     })
 
-    // Review QUAL-008: the other side — the polity drawn over it has no colour.
-    it('gives the cream to the sectors of a polity drawn over it with no colour', () => {
+    // Review QUAL-008: the other side — the territory drawn over it has no colour.
+    it('gives the cream to the sectors of a territory drawn over it with no colour', () => {
       const { ctx, calls } = recorder()
       paintCities(
         ctx,
@@ -209,7 +209,7 @@ describe('paintCities', () => {
       )
     })
 
-    it('gives a polity with no colour the light ring’s cream in a disputed ring, as it gives a hollow dot', () => {
+    it('gives a territory with no colour the light ring’s cream in a disputed ring, as it gives a hollow dot', () => {
       const { ctx, calls } = recorder()
       paintCities(
         ctx,

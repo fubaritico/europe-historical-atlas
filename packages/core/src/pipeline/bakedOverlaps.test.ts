@@ -38,7 +38,7 @@ describe('overlapsKey and the file', () => {
       const read = readBakedOverlaps(JSON.parse(JSON.stringify(baked)), 'overlaps.json')
       expect([
         read.key === overlapsKey(YEAR),
-        read.overlaps.pieces.map(({ polities }) => polities),
+        read.overlaps.pieces.map(({ territories }) => territories),
       ]).toEqual([true, [['test1', 'test2']]])
     })
   })
@@ -57,7 +57,7 @@ describe('overlapsKey and the file', () => {
   describe('edge cases', () => {
     it('keys a year moved since the build otherwise, so the page computes it again', () => {
       const moved = structuredClone(YEAR)
-      moved.polities.anchors[0] = [0.5, 40]
+      moved.territories.anchors[0] = [0.5, 40]
       expect(overlapsKey(moved)).not.toBe(overlapsKey(YEAR))
     })
 
@@ -81,16 +81,16 @@ describe('readBakedOverlaps', () => {
       )
     })
 
-    it('refuses a piece of one polity: an overlap is two at least', () => {
+    it('refuses a piece of one territory: an overlap is two at least', () => {
       const baked = bakeYearOverlaps(YEAR)
       const lone = {
         ...baked,
         overlaps: {
           ...baked.overlaps,
-          pieces: [{ polities: ['test1'], area: baked.overlaps.pieces[0]?.area ?? [] }],
+          pieces: [{ territories: ['test1'], area: baked.overlaps.pieces[0]?.area ?? [] }],
         },
       }
-      expect(() => readBakedOverlaps(lone, 'f')).toThrow(/overlaps\.pieces\.0\.polities/)
+      expect(() => readBakedOverlaps(lone, 'f')).toThrow(/overlaps\.pieces\.0\.territories/)
     })
   })
 

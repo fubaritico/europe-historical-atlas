@@ -85,7 +85,7 @@ describe('namesKey', () => {
 
   it('gives another key when an anchor moved', () => {
     const moved = structuredClone(AUTHORED_FILES)
-    const anchor = moved.polities.anchors[0]
+    const anchor = moved.territories.anchors[0]
     if (anchor === undefined) throw new Error('no anchor in the test year')
     anchor[0] += 0.000001
     expect(namesKey(moved, {})).not.toBe(namesKey(AUTHORED_FILES, {}))

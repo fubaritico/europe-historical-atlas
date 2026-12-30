@@ -24,7 +24,7 @@ const measure: MeasureName = (text) => ({
 const OPTIONS: NamePlacementOptions = DEFAULT_NAME_PLACEMENT
 
 /**
- * Each country's short name, as the atlas writes it for a polity with no short name entered (`data/shortName`, the
+ * Each country's short name, as the atlas writes it for a territory with no short name entered (`data/shortName`, the
  * formal name without its title), frozen here so a change of the rule cannot move the fixture's input unseen: a test
  * below holds the two together.
  */

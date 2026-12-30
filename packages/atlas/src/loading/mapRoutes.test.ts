@@ -26,7 +26,7 @@ describe('mapRoutes', () => {
       for (const url of [
         '/atlas/years/index.json',
         '/atlas/masks/europe-land.bin',
-        '/atlas/years/1200/polities.json',
+        '/atlas/years/1200/territories.json',
       ])
         expect(mapFileUrl(url, '/atlas/', FOLDERS)).toBe(url)
     })
@@ -48,8 +48,8 @@ describe('mapRoutes', () => {
     })
 
     it('leaves an address outside the base as asked', () => {
-      expect(mapFileUrl('/years/1100/polities.json', '/atlas/', FOLDERS)).toBe(
-        '/years/1100/polities.json'
+      expect(mapFileUrl('/years/1100/territories.json', '/atlas/', FOLDERS)).toBe(
+        '/years/1100/territories.json'
       )
     })
 

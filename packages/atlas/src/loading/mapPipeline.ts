@@ -47,7 +47,7 @@ export interface MapPipeline {
    */
   rebuildTexture: (onProgress?: ProgressReport) => Promise<void>
   /**
-   * A change of year, end to end: fetch the polities, hand them to the compute, hang the result up.
+   * A change of year, end to end: fetch the territories, hand them to the compute, hang the result up.
    * @returns once the year is on screen
    */
   rebuildPolitical: () => Promise<void>

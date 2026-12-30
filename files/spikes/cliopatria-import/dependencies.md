@@ -1,8 +1,8 @@
 # Cliopatria — every dependency it states
 
-> Generated 2026-11-02 by the `cliopatria-import` spike from `cliopatria_polities_only_v021.geojson` (CC BY 4.0). Two kinds:
-> **a member of a group « (X) » that holds a polity « X »** — read as « vassal of X »; a member of a group with no such
-> polity is marked *(grouping)* (« (Taifas of Iberia) »: a set, not a lord); and Cliopatria's own **RELATION** rows
+> Generated 2026-11-02 by the `cliopatria-import` spike from `cliopatria_territories_only_v021.geojson` (CC BY 4.0). Two kinds:
+> **a member of a group « (X) » that holds a territory « X »** — read as « vassal of X »; a member of a group with no such
+> territory is marked *(grouping)* (« (Taifas of Iberia) »: a set, not a lord); and Cliopatria's own **RELATION** rows
 > (« (Vassalage of …) », « (Personal union of …) », « (Allegiance of …) »). Years are the span over which Cliopatria states it.
 
 ## Between 500 and 1500

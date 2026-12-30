@@ -30,7 +30,7 @@ owns it; the drawn geometry is an expression and copying it is what the licence 
 Scenario: start from what is free
   Given no CC0 payload exists for 1500 in the project
   When I run the OHM ingest for 1500
-  Then a payload of 57 polities is produced, covering 55 % of Europe
+  Then a payload of 57 territories is produced, covering 55 % of Europe
   And its source field reads "OpenHistoricalMap (CC0)"
   And it is publishable as it stands
 ```
@@ -40,7 +40,7 @@ Scenario: open the GPL map beside it as a reference
   Given "europe-1500.json" from historical-basemaps
   When I open it with [Open as reference…]
   Then it is drawn as a ghosted underlay in a distinct colour
-  And its polities are listed in a separate {Reference} panel
+  And its territories are listed in a separate {Reference} panel
   And no vertex of it can be selected, moved, copied or snapped to
   And the status bar reads "reference: GPL-3.0 — readable, never importable"
 ```
@@ -50,9 +50,9 @@ Scenario: open the GPL map beside it as a reference
 
 ```gherkin
 Scenario: take a fact from the reference
-  Given the reference shows a polity our CC0 payload lacks
+  Given the reference shows a territory our CC0 payload lacks
   When I press [Create territory from reference…]
-  Then a new empty polity is created
+  Then a new empty territory is created
   And its name, rank and dates are copied
   And **no geometry is copied**
   And its provenance reads "identity reported from historical-basemaps (fact)"
@@ -104,5 +104,5 @@ Scenario: measure the gap, not guess it
   And the status bar reads "unclaimed land 45 % · publishable: yes"
 ```
 
-> Coverage is measured **by surface**, never by counting polities — chapter 06 withdrew two metrics for
+> Coverage is measured **by surface**, never by counting territories — chapter 06 withdrew two metrics for
 > getting that wrong.

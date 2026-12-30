@@ -26,10 +26,10 @@ const CHAMPAGNE: MapHolderChoice = {
 }
 
 /**
- * The section over the polities, France ticked or not, under a filter or none.
+ * The section over the territories, France ticked or not, under a filter or none.
  * @param ticked - the holders ticked
  * @param query - what is typed in the dialogue's filter
- * @param onMap - the polities of the map; the two by default
+ * @param onMap - the territories of the map; the two by default
  * @returns the callback a box reports to
  */
 function mount(
@@ -68,9 +68,9 @@ function rowOf(name: string): HTMLElement {
   return row
 }
 
-const swatch = (name: string) => rowOf(name).querySelector('.polity-row__swatch')
+const swatch = (name: string) => rowOf(name).querySelector('.territory-row__swatch')
 
-// CARTO-370, `s20`: the polities of the map as {Polities} lists them — swatch, tree, count; greyed without an id.
+// CARTO-370, `s20`: the territories of the map as {Territories} lists them — swatch, tree, count; greyed without an id.
 describe('MapHolders', () => {
   describe('happy path', () => {
     // Champagne has no Wikidata id: France's box stands for France's key alone (CARTO-388).
@@ -92,12 +92,12 @@ describe('MapHolders', () => {
       expect(onTickHolders).toHaveBeenCalledWith(['wd:Q70972'], false)
     })
 
-    it('indents the Champagne one step under France, as the tree of {Polities}', () => {
+    it('indents the Champagne one step under France, as the tree of {Territories}', () => {
       mount()
       expect([
-        rowOf('Royaume de France (12)').style.getPropertyValue('--polity-depth'),
+        rowOf('Royaume de France (12)').style.getPropertyValue('--territory-depth'),
         rowOf('Comté de Champagne — no Wikidata id nor CMS territory').style.getPropertyValue(
-          '--polity-depth'
+          '--territory-depth'
         ),
       ]).toEqual(['0', '1'])
     })
@@ -107,18 +107,18 @@ describe('MapHolders', () => {
 
   describe('edge cases', () => {
     // The dialogue opens on the first forty boxes, the rest drawn right after.
-    it('ends with every polity of a long map in the page', async () => {
+    it('ends with every territory of a long map in the page', async () => {
       const many = Array.from({ length: 90 }, (_, index) => ({
         ...FRANCE,
         id: `p${String(index)}`,
-        name: `Polity ${String(index)}`,
+        name: `Territory ${String(index)}`,
       }))
       mount([], '', many)
-      expect(await screen.findByRole('checkbox', { name: /^Polity 89\b/ })).toBeTruthy()
+      expect(await screen.findByRole('checkbox', { name: /^Territory 89\b/ })).toBeTruthy()
       expect(screen.getAllByRole('checkbox')).toHaveLength(90)
     })
 
-    // The dev, 2026-11-07: the dialogue's filter, as {Polities}' — a vassal found under its suzerain, greyed.
+    // The dev, 2026-11-07: the dialogue's filter, as {Territories}' — a vassal found under its suzerain, greyed.
     it('keeps France, greyed, above the Champagne found by « champ »', () => {
       mount([], 'champ')
       expect([

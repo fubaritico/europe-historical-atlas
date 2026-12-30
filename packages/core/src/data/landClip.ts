@@ -1,5 +1,5 @@
 /**
- * A line kept over land only — CORE-421: a polity's outline may run over the sea, and the fill stops on the coast; a
+ * A line kept over land only — CORE-421: a territory's outline may run over the sea, and the fill stops on the coast; a
  * border drawn along such an outline must stop there too, or it shows as a stroke on the water.
  *
  * The land is the mask's, read as the tint layers read it: its bilinear coverage, the coast at one half.

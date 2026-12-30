@@ -1,5 +1,5 @@
 /**
- * The territories of the CMS whose name resembles a polity's (CARTO-794) — what is shown when **no identifier** ties the
+ * The records of the CMS whose name resembles a territory's (CARTO-794) — what is shown when **no identifier** ties the
  * two, so the author sees the record that already exists before creating a second one. **It proposes, it never ties**:
  * two records find each other by an identifier (`tiedTerritory`), the author's click gives it (the dev, 2026-12-23).
  *
@@ -10,15 +10,15 @@
  * - **trigrams** measure how alike two words are: « Thuringe » and « Thüringen » share all but one;
  * - **Levenshtein**, one letter apart, for the short words trigrams break on: « Berg » and « Burg ».
  *
- * Pure: the caller reads the territories, live from the CMS.
+ * Pure: the caller reads the records, live from the CMS.
  */
 
 import type { ContentTerritory } from './contentFormat'
 
-/** The most territories proposed: a short list to read, the search by typing is under it. */
+/** The most records proposed: a short list to read, the search by typing is under it. */
 export const MAX_SIMILAR = 5
 
-/** The least a name must resemble the polity's to be proposed, from 0 to 1 — measured on the maps' tied polities. */
+/** The least a name must resemble the territory's to be proposed, from 0 to 1 — measured on the maps' tied territories. */
 const LEAST_LIKENESS = 0.5
 
 /** The longest word compared letter by letter: longer ones have trigrams enough. */
@@ -30,11 +30,11 @@ const ONE_LETTER_APART = 0.7
 /** The likeness under which two words are two different words. */
 const LEAST_WORD_LIKENESS = 0.5
 
-/** How much of the likeness is the polity's words found in the territory's name; the rest is the reverse. */
+/** How much of the likeness is the territory's words found in the record's name; the rest is the reverse. */
 const FOUND_SHARE = 0.7
 
-/** What the comparison reads of a territory. */
-type NamedTerritory = Pick<ContentTerritory, 'id' | 'name' | 'names'>
+/** What the comparison reads of a record. */
+type NamedRecord = Pick<ContentTerritory, 'id' | 'name' | 'names'>
 
 /**
  * A name's words, in lower case, without accents, hyphens nor the elided « d' » and « l' ».
@@ -77,36 +77,36 @@ function oneLetterApart(a: string, b: string): boolean {
 interface KnownWord {
   /** Its pieces of three letters. */
   readonly pieces: ReadonlySet<string>
-  /** What it says of a name: the rarer among the territories, the more. */
+  /** What it says of a name: the rarer among the records, the more. */
   readonly weight: number
 }
 
 /** The CMS's names, prepared once so that a comparison follows the typing. */
 export interface TerritoryNames<Territory> {
-  /** Each territory with the words of each of its names. */
+  /** Each record with the words of each of its names. */
   readonly entries: readonly { readonly territory: Territory; readonly forms: string[][] }[]
   /** Every word met. */
   readonly words: ReadonlyMap<string, KnownWord>
-  /** The weight of a word no territory holds. */
+  /** The weight of a word no record holds. */
   readonly unknownWeight: number
 }
 
 /**
- * Prepare the names of the CMS's territories, in every language they are given in.
- * @param territories - every territory of the CMS
+ * Prepare the names of the CMS's records, in every language they are given in.
+ * @param records - every record of the CMS
  * @returns the names, for `similarTerritories`
  */
-export function territoryNames<Territory extends NamedTerritory>(
-  territories: readonly Territory[]
+export function territoryNames<Territory extends NamedRecord>(
+  records: readonly Territory[]
 ): TerritoryNames<Territory> {
-  const entries = territories.map((territory) => ({
-    territory,
-    forms: [territory.name, ...(territory.names ?? []).map(({ form }) => form)].map(wordsOf),
+  const entries = records.map((record) => ({
+    territory: record,
+    forms: [record.name, ...(record.names ?? []).map(({ form }) => form)].map(wordsOf),
   }))
   const met = new Map<string, number>()
   for (const { forms } of entries)
     for (const word of new Set(forms.flat())) met.set(word, (met.get(word) ?? 0) + 1)
-  const weightOf = (count: number) => Math.log(1 + territories.length / (1 + count))
+  const weightOf = (count: number) => Math.log(1 + records.length / (1 + count))
   return {
     entries,
     words: new Map(
@@ -138,7 +138,7 @@ function wordLikeness(
   return likeness < LEAST_WORD_LIKENESS ? 0 : likeness
 }
 
-/** A word of the polity's name: its weight, and the CMS's words it resembles. */
+/** A word of the territory's name: its weight, and the CMS's words it resembles. */
 interface WantedWord {
   /** Its weight. */
   readonly weight: number
@@ -147,10 +147,10 @@ interface WantedWord {
 }
 
 /**
- * How much a territory's name resembles the polity's, each word weighed by its rarity: mostly the polity's words found
+ * How much a record's name resembles the territory's, each word weighed by its rarity: mostly the territory's words found
  * in it, then the reverse, so that of two names holding them the one with nothing more comes first.
- * @param wanted - the polity's words
- * @param form - the territory's
+ * @param wanted - the territory's words
+ * @param form - the record's
  * @param names - the CMS's names
  * @returns from 0 to 1
  */
@@ -177,16 +177,16 @@ function likenessOf(
 }
 
 /**
- * The territories whose name — in any of the CMS's languages — resembles one of a polity's, the closest first.
- * @param polity - the polity's names: the map's, Wikidata's when they are known; a blank one is ignored
+ * The records whose name — in any of the CMS's languages — resembles one of a territory's, the closest first.
+ * @param territory - the territory's names: the map's, Wikidata's when they are known; a blank one is ignored
  * @param names - the CMS's, `territoryNames`'
- * @returns the territories, {@link MAX_SIMILAR} at most, none when nothing resembles
+ * @returns the records, {@link MAX_SIMILAR} at most, none when nothing resembles
  */
-export function similarTerritories<Territory extends NamedTerritory>(
-  polity: readonly string[],
+export function similarTerritories<Territory extends NamedRecord>(
+  territory: readonly string[],
   names: TerritoryNames<Territory>
 ): Territory[] {
-  const wanted = polity.map((name) =>
+  const wanted = territory.map((name) =>
     wordsOf(name).map((word): WantedWord => {
       const pieces = trigramsOf(word)
       const like = new Map<string, number>()
@@ -198,8 +198,8 @@ export function similarTerritories<Territory extends NamedTerritory>(
     })
   )
   return names.entries
-    .map(({ territory, forms }) => ({
-      territory,
+    .map(({ territory: record, forms }) => ({
+      territory: record,
       score: Math.max(
         0,
         ...wanted.flatMap((words) => forms.map((form) => likenessOf(words, form, names)))
@@ -208,5 +208,5 @@ export function similarTerritories<Territory extends NamedTerritory>(
     .filter(({ score }) => score >= LEAST_LIKENESS)
     .sort((a, b) => b.score - a.score || a.territory.id - b.territory.id)
     .slice(0, MAX_SIMILAR)
-    .map(({ territory }) => territory)
+    .map(({ territory: record }) => record)
 }

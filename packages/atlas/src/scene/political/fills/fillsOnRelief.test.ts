@@ -11,13 +11,13 @@ import {
   LORD,
   VASSAL,
   WORLD_WIDTH,
-  bandedPolities,
+  bandedTerritories,
   nodeY,
   options,
   raycastHeight,
   segX,
   segY,
-  twoPolities,
+  twoTerritories,
 } from './testing/fillFixtures'
 
 describe('planeHeight', () => {
@@ -68,7 +68,7 @@ describe('planeHeight', () => {
 
 describe('fillBuffers', () => {
   describe('happy path', () => {
-    it('lays every vertex on the relief and paints it its polity tint', () => {
+    it('lays every vertex on the relief and paints it its territory tint', () => {
       const { positions, tints } = fillBuffers(options())
       expect(positions.length).toBeGreaterThan(0)
       for (let k = 0; k < positions.length; k += 3) {
@@ -83,7 +83,7 @@ describe('fillBuffers', () => {
 
   describe('variants', () => {
     it('writes one tint buffer per level, the vassal in its lord’s colour at level 0', () => {
-      const fills = twoPolities()
+      const fills = twoTerritories()
       const { positions, tints } = fillBuffers(
         options({
           fills,
@@ -102,9 +102,9 @@ describe('fillBuffers', () => {
       expect(lordVertices).toBeGreaterThan(0)
     })
 
-    // ATLAS-333: each polity's indices point at its own vertices, past those of the polities written before it.
+    // ATLAS-333: each territory's indices point at its own vertices, past those of the territories written before it.
     it('draws the vassal’s triangles on the vassal’s vertices, not on its lord’s', () => {
-      const fills = twoPolities()
+      const fills = twoTerritories()
       const { positions, indices } = fillBuffers(
         options({
           fills,
@@ -116,7 +116,7 @@ describe('fillBuffers', () => {
       )
       const lord = fills[0]
       const vassal = fills[1]
-      if (lord === undefined || vassal === undefined) throw new Error('test: two polities')
+      if (lord === undefined || vassal === undefined) throw new Error('test: two territories')
       const drawn = Array.from(indices.slice(lord.indices.length)).map((index) =>
         Math.round(((positions[3 * index] ?? 0) / WORLD_WIDTH + 0.5) * 1e6)
       )
@@ -129,7 +129,7 @@ describe('fillBuffers', () => {
     // ATLAS-398: the vassal's band depth and distances over its own run; the lord, unmeasured, reads deep inside — its
     // colour whole, never a distance of nought that would band all of it (review ARCH-002, 2026-11-09).
     it('writes the vassal’s band depth and distances over its own vertices, the unmeasured lord deep inside', () => {
-      const fills = bandedPolities()
+      const fills = bandedTerritories()
       const { bandDepth, bandKm } = fillBuffers(
         options({
           fills,
@@ -156,10 +156,10 @@ describe('fillBuffers', () => {
       }
     })
 
-    it('starts the indices at the first written vertex when the polity before is unfilled', () => {
+    it('starts the indices at the first written vertex when the territory before is unfilled', () => {
       const { indices } = fillBuffers(
         options({
-          fills: twoPolities(),
+          fills: twoTerritories(),
           tintLevels: [
             [null, VASSAL],
             [null, VASSAL],
@@ -171,15 +171,15 @@ describe('fillBuffers', () => {
   })
 
   describe('managed errors', () => {
-    it('leaves out a polity with no tint at the deepest level', () => {
+    it('leaves out a territory with no tint at the deepest level', () => {
       const { positions } = fillBuffers(options({ tintLevels: [[null]] }))
       expect(positions.length).toBe(0)
     })
 
-    it('leaves a polity out of every level when its deepest tint is null', () => {
+    it('leaves a territory out of every level when its deepest tint is null', () => {
       const { positions, tints } = fillBuffers(
         options({
-          fills: twoPolities(),
+          fills: twoTerritories(),
           tintLevels: [
             [LORD, null],
             [LORD, null],
@@ -192,7 +192,7 @@ describe('fillBuffers', () => {
 
     // CARTO-445: an uncoloured suzerain leaves its vassal bare from afar, its own colour close up.
     it('fills a vassal bare at the levels it wears an uncoloured suzerain, painted at its own', () => {
-      const fills = twoPolities()
+      const fills = twoTerritories()
       const { positions, tints } = fillBuffers(
         options({
           fills,
@@ -212,7 +212,7 @@ describe('fillBuffers', () => {
     it('fills an uncoloured vassal in its lord’s colour from afar, bare at its own level', () => {
       const { positions, tints } = fillBuffers(
         options({
-          fills: twoPolities(),
+          fills: twoTerritories(),
           tintLevels: [
             [LORD, LORD],
             [LORD, null],
@@ -235,7 +235,7 @@ describe('fillBuffers', () => {
       expect(() =>
         fillBuffers(
           options({
-            fills: twoPolities(),
+            fills: twoTerritories(),
             tintLevels: [
               [LORD, LORD],
               [LORD, VASSAL],
@@ -246,17 +246,17 @@ describe('fillBuffers', () => {
       ).toThrow(/was cut without its band/)
     })
 
-    it('throws when a filled polity has no band depth', () => {
+    it('throws when a filled territory has no band depth', () => {
       expect(() =>
         fillBuffers(
-          options({ fills: twoPolities(), tintLevels: [[LORD, VASSAL]], bandDepths: [0] })
+          options({ fills: twoTerritories(), tintLevels: [[LORD, VASSAL]], bandDepths: [0] })
         )
-      ).toThrow(/polity 1 is filled but has no band depth/)
+      ).toThrow(/territory 1 is filled but has no band depth/)
     })
   })
 
   describe('edge cases', () => {
-    it('writes nothing for no polity', () => {
+    it('writes nothing for no territory', () => {
       const { positions, tints } = fillBuffers(options({ fills: [], tintLevels: [[], []] }))
       expect(positions.length).toBe(0)
       expect(tints.map((bytes) => bytes.length)).toEqual([0, 0])

@@ -1,54 +1,57 @@
-import { mapLinksAbove, syncedPolity } from '@europe-historical-atlas/core/data/politySyncExchange'
+import {
+  mapLinksAbove,
+  syncedTerritory,
+} from '@europe-historical-atlas/core/data/territorySyncExchange'
 
 import type { CartographerStore } from '../../state/store'
-import type { SyncValues } from '@europe-historical-atlas/core/data/politySync'
-import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { SyncValues } from '@europe-historical-atlas/core/data/territorySync'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/territorySyncExchange'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
-/** What both synchronisations with the CMS write (CARTO-794, one polity; CARTO-842, a whole map), side by side. */
+/** What both synchronisations with the CMS write (CARTO-794, one territory; CARTO-842, a whole map), side by side. */
 
 /**
- * What the CMS is asked to write on a polity's territory.
+ * What the CMS is asked to write on a territory's record.
  * @param document - the map
- * @param document.polities
+ * @param document.territories
  * @param document.year
- * @param polity - the polity
+ * @param territory - the territory
  * @param values - the values picked on the map
  * @returns the request
  */
 export function cmsRequest(
-  { polities, year }: Pick<CartographerStore['document'], 'polities' | 'year'>,
-  polity: YearPolity,
+  { territories, year }: Pick<CartographerStore['document'], 'territories' | 'year'>,
+  territory: YearTerritory,
   values: SyncValues
 ): SyncRequest {
-  return { year, map: String(year), values, above: mapLinksAbove(polity, polities) }
+  return { year, map: String(year), values, above: mapLinksAbove(territory, territories) }
 }
 
 /** The state both read the map's side from. */
-type MapState = Pick<CartographerStore, 'document' | 'territories'>
+type MapState = Pick<CartographerStore, 'document' | 'cmsTerritories'>
 
 /**
- * The polity as the CMS's values leave it on the map, tied to its territory.
- * @param state - the store's state **now**: the polity may have been edited since the click
+ * The territory as the CMS's values leave it on the map, tied to its record.
+ * @param state - the store's state **now**: the territory may have been edited since the click
  * @param state.document
- * @param state.territories
- * @param id - the polity
+ * @param state.cmsTerritories
+ * @param id - the territory
  * @param values - the values picked in the CMS
- * @param territory - its territory's number
- * @returns the polity; `'same'` when nothing changes on the map; `'gone'` when it is no longer there
+ * @param cmsId - its record's number
+ * @returns the territory; `'same'` when nothing changes on the map; `'gone'` when it is no longer there
  */
 export function mapSideOf(
-  { document, territories }: MapState,
+  { document, cmsTerritories: records }: MapState,
   id: string,
   values: SyncValues,
-  territory: number
-): YearPolity | 'same' | 'gone' {
-  const found = document.polities.find((each) => each.id === id)
+  cmsId: number
+): YearTerritory | 'same' | 'gone' {
+  const found = document.territories.find((each) => each.id === id)
   if (found === undefined) return 'gone'
-  const { territory: number, ...untied } = found
-  // A number no territory has any more ties nothing: the one chosen takes its place. A good one changes by its box alone
-  const held = territories.some((each) => each.id === number) ? found : untied
+  const { cmsId: tied, ...untied } = found
+  // A number no record has any more ties nothing: the one chosen takes its place. A good one changes by its box alone
+  const held = records.some((each) => each.id === tied) ? found : untied
   // Nothing for the map, and already tied: no step of its history that changes nothing
-  if (Object.keys(values).length === 0 && 'territory' in held) return 'same'
-  return syncedPolity(held, document.polities, values, territory)
+  if (Object.keys(values).length === 0 && 'cmsId' in held) return 'same'
+  return syncedTerritory(held, document.territories, values, cmsId)
 }

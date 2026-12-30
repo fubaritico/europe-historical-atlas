@@ -15,7 +15,7 @@ Measured where a measure exists; otherwise said as seen.
 | 2 | **No stopping rule for proof** | a question reopened round after round (Anatolia: three rounds, 29 lots, ~50 books for 138 sheets); the dev heard about sources he never asked for | method (historian) |
 | 3 | **The research flow rewritten instead of run** | more than six hours on 23/11 reformulating `/find-sources`, `/bulk-entry` and two agents | historian |
 | 4 | **Agents writing the CMS** | quotations deformed by entry agents, then rechecked and repaired by hand (8 on 23/11); lots too big, stopped at their limit with no report | historian |
-| 5 | **Bookkeeping alerts mistaken for history** | Azov, Carcassonne: the map and the CMS naming one polity with two identifiers — red cities with nothing historical wrong | tooling + historian |
+| 5 | **Bookkeeping alerts mistaken for history** | Azov, Carcassonne: the map and the CMS naming one territory with two identifiers — red cities with nothing historical wrong | tooling + historian |
 | 6 | **Plumbing between the two sessions** | « je saisis » / « CMS libre » for every write; one commit and a full check per export (about ten on 23–24/11, one to two minutes each); the CMS's MCP tools read once per session; CMS restarts | tooling (coder § 5) |
 | 7 | **The map's holder of truth split in two** | `years/` uncommitted and the dev's, the alerts reading it: the 39 sheets removed then restored on 24/11 came from there | tooling |
 | 8 | **My mistakes, the costliest** | five sheets deleted as witness-less (they had witnesses, 23/11); 39 sheets deleted instead of researched (24/11, 1 h 08); his tab assumed open without a check; 2 pages of 30 of his atlas read before answering; a person's Wikidata given for a country; drawing he judged calamitous (Anatolia, 22/11) | historian |
@@ -45,7 +45,7 @@ done by script in the page (the pilot, § 3.4).
    oppose make a **dispute** (the zone hatched between the two), no proof at all takes the city out of the year. **To
    apply first to the circles drawn round the 39 cities on 24/11**: kept, hatched or removed by this rule.
 3. **Everything is done by script** (the dev, 24/11: *"every skill must have its arms and hands lengthened by
-   scripts"*) — every gesture repeated becomes a tested script in its skill: the drawing too (a polity traced round its
+   scripts"*) — every gesture repeated becomes a tested script in its skill: the drawing too (a territory traced round its
    proved cities along its neighbours and rivers, the shape of a free plate laid by `/draw-from-plate`, the enclaves
    sorted by their proof), the CMS above all. On 24/11 the 39 alerts took 30 minutes by script; the Anatolia drawn by
    hand on 22/11 was refused. **Scripts write the CMS, agents never do.** **In TypeScript wherever the two are equal,
@@ -81,7 +81,7 @@ For a zone of 1200 (§ 4), unattended, in this order:
 | 3.2 the political frame | the zone's sovereigns and direct vassals in 1200, from a general work (the Cambridge Medieval History, Shepherd 1911 — public domain — and the dev's atlases) → a list of territories with their districts | historian | Opus, high |
 | 3.3 the lords | per territory: holder in 1200, suzerain, one quotation from a work — **lots of 10 territories per research agent**, at most 10 agents at once | `source-researcher` agents | Opus, high (judgement); `book-reader` for a single book |
 | 3.4 the map first | the zone's coasts checked (the 1200 map no longer stacks periods — § 5), then the zone's territories and vassals drawn from 3.2–3.3: **real shapes along their districts**, never circles | historian through the pilot (`/use-cartographer`) | Opus, high |
-| 3.5 the cities | each candidate given the title **its district's research (3.3) names** — never the polity drawn under it: our map is never a witness (23/11). The sheet says it is **deduced from its district**, and carries the lord's own source line. The others listed | script — **to be written by the coder** | none |
+| 3.5 the cities | each candidate given the title **its district's research (3.3) names** — never the territory drawn under it: our map is never a witness (23/11). The sheet says it is **deduced from its district**, and carries the lord's own source line. The others listed | script — **to be written by the coder** | none |
 | 3.6 the entry | sources, titles, links, sheets of 1200 — payloads built by script, posted through the MCP one by one, checked against a copy | script + historian | Sonnet is enough to drive it; the checks are scripts |
 | 3.7 the measure | `cities:alerts --map 1200`; every alert classed: identity (fix the link), border (retouch), history (back to 3.3, round 2 or 3) | script, then the loop | — |
 | 3.8 the close | the stopping rule (§ 2.2) applied to what remains; export; the coder commits; one line to the dev | historian | — |
@@ -124,7 +124,7 @@ said in changes, the time will be measured on the first zone.
 | a | **An export's commit runs the whole check** (`.husky/pre-commit`: lint-staged, the type-check of the repository, the five packages' tests, the hooks' tests — for one JSON file) | when only `packages/atlas/public/content/*.json` is staged, the hook runs only `committedContent.test.ts` and the format check | a few lines in the hook, one test | **the dev's decision** — his rule says the whole check at every commit |
 | b | **Who commits the export** — the most frequent round trip of the night (about ten) | the historian commits the two export files himself, named, after its script check | one line in each role page, plus (a) | **the dev's decision** — a change of role |
 | c | **Restoring a deleted record** | Payload 3.92's trash on city sheets, places, titles, links, sources: a deletion dates the record instead of erasing it; the 39 sheets of 24/11 would have come back with no script | a migration adding one column per table, tests; check first that the MCP deletes to the trash | a ticket to create |
-| d | **Deleting a polity or a person** — refused on purpose by the MCP (`mcpAccess.ts`, the dev, 02/11) | open it on the key, keeping the refusal of what a sheet cites, with (c) | two lines and their tests | **the dev's decision** — he had closed it |
+| d | **Deleting a territory or a person** — refused on purpose by the MCP (`mcpAccess.ts`, the dev, 02/11) | open it on the key, keeping the refusal of what a sheet cites, with (c) | two lines and their tests | **the dev's decision** — he had closed it |
 | e | **Merging two duplicates** (Ponthieu, by hand on 23/11) | `pnpm cms:merge <collection> <keep> <remove>`: moves every citation to the kept record, then trashes the other, after a copy of the base | a script and its tests on a test base | a ticket to create |
 | f | Renaming in bulk | not a gap: `updateTerritories` / `updatePeople` rename one by one, the hook follows; `renameRecords` exists for a scripted batch | — | — |
 | g | **The test base** — CMS-279 (in progress): the seed no longer builds a new base since English became required | the seed reads Wikidata's English label, plus the integration test | the condition to prove (c), (d), (e) without copying the dev's base by hand | — |
@@ -134,7 +134,7 @@ said in changes, the time will be measured on the first zone.
 measure of 1200 in parallel, since it does not touch the CMS.
 
 **The map of 1200 — measured by the coder on 24/11, read-only on the dev's working copy**: it no longer stacks
-periods. Its 112 polities overlap only in 66 border slivers, each under 1 % of the smaller polity (the largest, 916 km²,
+periods. Its 112 territories overlap only in 66 border slivers, each under 1 % of the smaller territory (the largest, 916 km²,
 Qara Khitai × Kimek; Mann over Alba, 7 km²). The known issue of 08/11 is closed and archived. **No cleaning by script
 is needed**: what remains is what Cliopatria lacks — the vassals outside France, the cities, the coasts to check, as for
 1100. The measure, to run after every retouch: `files/spikes/year-overlaps/measure.ts`.
@@ -169,5 +169,5 @@ effort; the review with its four reviewers as they are.
    **It pushes too.** On the board, **a map is an epic and a zone a story**: the historian creates its zones' stories,
    carries each to Fait and says when it is done; several zones at once where it can (research in parallel, the
    drawing and the entry one at a time). Still open: the light check for an export's commit (§ 5 a).
-5. Deletion of polities and persons opened to the historian, with the trash (§ 5 c, d).
+5. Deletion of territories and persons opened to the historian, with the trash (§ 5 c, d).
 6. A private cloud transit, or the nights on the Mac only (§ 6).

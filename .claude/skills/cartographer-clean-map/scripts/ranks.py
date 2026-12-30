@@ -1,8 +1,8 @@
-"""Give every polity of a year's map a rank (the dev, 2026-12-07: « toutes les entités politiques doivent avoir un rang,
+"""Give every territory of a year's map a rank (the dev, 2026-12-07: « toutes les entités politiques doivent avoir un rang,
 toutes ; s'il n'y a pas de source, on s'en fout, tu es obligé de trouver un truc »).
 
-The rank comes from the base first — the kind of the polity's CMS territory, the one truth of the facts — and, for a
-polity with no territory (a hole filled from a reference map), from its name or its nature, deduced. Every polity ends
+The rank comes from the base first — the kind of the territory's CMS record, the one truth of the facts — and, for a
+territory with no ground (a hole filled from a reference map), from its name or its nature, deduced. Every territory ends
 with a rank; the ones deduced are listed. Writes the registry of years/<year> and of its detail on Acer when it exists
 (the two stay equal).
 
@@ -52,8 +52,8 @@ def main(argv):
     doc = json.loads(src)
     kinds = dict(sqlite3.connect(DB, uri=True).execute('select id, kind from territories where deleted_at is null'))
     from_base, deduced, changed = 0, [], 0
-    for p in doc['polities']:
-        kind = kinds.get(p.get('territory'))
+    for p in doc['territories']:
+        kind = kinds.get(p.get('cmsId'))
         if kind:
             rank, how = kind, 'base'
         else:
@@ -69,7 +69,7 @@ def main(argv):
             deduced.append((p['name'], rank))
         p['rank'] = rank
     print(f'[ranks] {year}: {changed} ranks set — {from_base} from the base, {len(deduced)} deduced; '
-          f'{sum(1 for p in doc["polities"] if not p.get("rank"))} left without')
+          f'{sum(1 for p in doc["territories"] if not p.get("rank"))} left without')
     for name, rank in deduced:
         print(f'  deduced  {name} → {rank}')
     if write:

@@ -5,35 +5,35 @@ import type { AuthoredYear } from './yearFormat'
 import type { GeoBounds } from '../geo/mercator'
 
 /**
- * One polity at a given date, as closed rings in normalized grid coordinates.
+ * One territory at a given date, as closed rings in normalized grid coordinates.
  */
 export interface Region {
-  /** The polity's name, where the dataset has one. */
+  /** The territory's name, where the dataset has one. */
   name: string | null
-  /** The power it answers to (`SUBJECTO`) — useful for colouring by empire rather than by polity. */
+  /** The power it answers to (`SUBJECTO`) — useful for colouring by empire rather than by territory. */
   subjectTo: string | null
   /** A wider cultural grouping (`PARTOF`). */
   partOf: string | null
   /**
-   * The id of the polity it was adapted from, whose colours are the Cartographer's and are looked up by it. Absent
+   * The id of the territory it was adapted from, whose colours are the Cartographer's and are looked up by it. Absent
    * from a region built by hand, in a test or a bench.
    */
-  polityId?: string
+  territoryId?: string
   /**
-   * Every ring of the polity, outer and holes alike, in one flat list. An even-odd fill then handles
+   * Every ring of the territory, outer and holes alike, in one flat list. An even-odd fill then handles
    * the holes without the consumer having to know which ring is which.
    */
   rings: UvPoint[][]
 }
 
-/** A dated set of polities. */
+/** A dated set of territories. */
 export interface RegionSet {
   /** The year the map depicts (negative for BCE). */
   year: number
-  /** The polities. */
+  /** The territories. */
   regions: Region[]
   /**
-   * The year as the Cartographer authored it — **as the general map shows it**, the polities not shown folded into
+   * The year as the Cartographer authored it — **as the general map shows it**, the territories not shown folded into
    * their suzerain (`data/atlasFold`, CARTO-588) — and the frame its anchors project against — present only
    * when the year was read from `years/<year>/`. Kept past the lossy adapter so the atlas can draw the
    * borders **exact**, from the shared anchors, with their hands and overrides (D1, 2026-10-13); the
@@ -49,13 +49,13 @@ export interface RegionSource {
   /**
    * Load one year.
    * @param year - the year to load
-   * @returns the polities at that date
+   * @returns the territories at that date
    */
   load(year: number): Promise<RegionSet>
 }
 
 /**
- * A year's polities as lon/lat rings, before projection — what an authored year is adapted to (`toRegionPayload`). The
+ * A year's territories as lon/lat rings, before projection — what an authored year is adapted to (`toRegionPayload`). The
  * per-century files it was first read from, under the GPL, are no longer read by anything (ATLAS-373).
  */
 export interface RegionPayload {
@@ -67,13 +67,13 @@ export interface RegionPayload {
   bbox: GeoBounds
   /** Douglas-Peucker tolerance applied, in degrees. */
   tolerance: number
-  /** The polities, as rings of `[longitude, latitude]` pairs. */
+  /** The territories, as rings of `[longitude, latitude]` pairs. */
   regions: {
     name: string | null
     subjectTo: string | null
     partOf: string | null
-    /** The authored polity's id. */
-    polityId?: string
+    /** The authored territory's id. */
+    territoryId?: string
     rings: [number, number][][]
   }[]
 }
@@ -85,7 +85,7 @@ export interface RegionPayload {
  * this bounding box the two disagree by about twelve degrees mid-frame, which would slide every border
  * north or south of the terrain it belongs to.
  * @param payload - the loaded payload
- * @returns the polities in normalized grid coordinates
+ * @returns the territories in normalized grid coordinates
  */
 export function projectRegions(payload: RegionPayload): RegionSet {
   const regions: Region[] = []
@@ -103,7 +103,7 @@ export function projectRegions(payload: RegionPayload): RegionSet {
       name: region.name,
       subjectTo: region.subjectTo,
       partOf: region.partOf,
-      ...(region.polityId === undefined ? {} : { polityId: region.polityId }),
+      ...(region.territoryId === undefined ? {} : { territoryId: region.territoryId }),
       rings,
     })
   }

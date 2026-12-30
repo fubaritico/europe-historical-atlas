@@ -49,7 +49,7 @@ describe('top bars, bound', () => {
           onSaveCopy={vi.fn()}
           onBakeTexture={vi.fn()}
           onOpenImage={vi.fn()}
-          onImportPolities={vi.fn()}
+          onImportTerritories={vi.fn()}
           onNewMap={vi.fn()}
           onCloseMap={vi.fn()}
           onCopy={vi.fn()}
@@ -124,12 +124,12 @@ describe('top bars, bound', () => {
 })
 
 describe('the bar of the map open, with its import (CARTO-736)', () => {
-  it('opens « Import territories… » from Polities, and says the import in the status bar', async () => {
+  it('opens « Import territories… » from Territories, and says the import in the status bar', async () => {
     const shared = store()
     shared
       .getState()
-      .setTerritories([{ id: 7, name: 'royaume de Hongrie', wikidata: null, kind: 'kingdom' }])
-    shared.getState().setYearTerritories(new Set([7]))
+      .setCmsTerritories([{ id: 7, name: 'royaume de Hongrie', wikidata: null, kind: 'kingdom' }])
+    shared.getState().setCmsTerritoriesOfYear(new Set([7]))
     const onResult = vi.fn()
     const user = userEvent.setup()
     renderInEnglish(
@@ -158,7 +158,7 @@ describe('the bar of the map open, with its import (CARTO-736)', () => {
     expect(document.querySelector('dialog[open]')).not.toBeNull()
     await user.click(screen.getByRole('button', { name: 'Import' }))
     expect(onResult).toHaveBeenCalledWith('Imported: royaume de Hongrie, without outline')
-    expect(shared.getState().document.polities.map(({ name }) => name)).toContain(
+    expect(shared.getState().document.territories.map(({ name }) => name)).toContain(
       'royaume de Hongrie'
     )
   })

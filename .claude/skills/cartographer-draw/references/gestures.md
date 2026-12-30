@@ -22,7 +22,7 @@ every session is [`journal.md`](journal.md) (local, never committed).
   tab in front): a click or a wheel notch sent before is lost. Screenshot first, act after.
 - **Show the cities**: in {Cities}, tick « Show all the cities of <year> » and « Show as points » — before any retouch
   (the dev, 2026-11-08: *"display those cities!"*). A ring round a point is its holder's colour.
-- **Aim a polity** in {Polities}: type in its filter, click the row. **With the white arrow in hand, a click on empty
+- **Aim a territory** in {Territories}: type in its filter, click the row. **With the white arrow in hand, a click on empty
   ground un-aims it** — take tools from the rail (left), never by clicking the map to focus it.
 - **Read the bar by script**, not by screenshot: `document.querySelector('.shell__status').textContent` (what a click
   will do, and the position) and `.shell__result` (what the last gesture did).
@@ -54,7 +54,7 @@ click after a hover unread.
 
 ## Retracing a border ‹R›
 
-- Aim the polity, ‹R›, click one of its anchors, lay the run, hover another of its anchors: the bar says « replaces N
+- Aim the territory, ‹R›, click one of its anchors, lay the run, hover another of its anchors: the bar says « replaces N
   anchors · X follows » (the neighbour takes the new run) or « X keeps its points » (a gap or an overlap appears).
   **Check N against the plan before the last click.**
 - **A run that would take a neighbour's coast is refused** (« passes again through an anchor X keeps »): retrace the
@@ -67,11 +67,11 @@ click after a hover unread.
 > rejoindre le point qui est dans les terres pour fermer ton tracé. Ensuite, la frontière du voisin, tu ramènes un de ses
 > points et tu l'aimantes vers le point qui est sur la côte."* — *"il n'y a pas d'autre moyen"*.
 
-1. **A point inland on the land border**, a few kilometres back from the shore: it is shared by both polities (inserted
+1. **A point inland on the land border**, a few kilometres back from the shore: it is shared by both territories (inserted
    into their common border).
-2. **The first polity's coast** is retraced from that point: to the shore, along it as far as needed, and back to its
+2. **The first territory's coast** is retraced from that point: to the shore, along it as far as needed, and back to its
    inland point at the other end. The old junction (Cliopatria's, often offshore) leaves with the run.
-3. **The neighbour** is then joined on the shore: one of its border points welded onto the first polity's coast point —
+3. **The neighbour** is then joined on the shore: one of its border points welded onto the first territory's coast point —
    or, retraced from the same inland point, its first coast click lands on that coast point and the snap shares it.
 
 **Make room first** (the dev, 2026-11-09): the inland point goes at **each end** of the predicted run, and the existing
@@ -93,11 +93,11 @@ swallows the wrong side. The pilot (`scripts/pilot.js`) does it this way, and ch
 ## A lake a border crosses (the dev's gesture, 2026-11-09)
 
 1. **A point on the border at each side of the lake**, where the border meets the shore — inserted with the Pen.
-2. **Delete the segment of path the two polities share** between those two points — the border over the water goes
+2. **Delete the segment of path the two territories share** between those two points — the border over the water goes
    (the white arrow on the edge, CARTO-397).
 3. **Outline the lake from one of the two points**: the Pen snaps on the lake's shore and follows it round, up to the
    shore point nearest the second one.
-4. The two shore points this creates are snapped — they hold the second side when the other polity's part of the lake
+4. The two shore points this creates are snapped — they hold the second side when the other territory's part of the lake
    is outlined the same way.
 
 The pilot's `crossLake` (2026-11-08) erases the border's edges over the water and closes each side along its shore; it
@@ -106,34 +106,34 @@ does not insert the two points on the shore first. Reported to the dev, lake by 
 ## Moving, deleting, giving
 
 - **The snap merges points that are too close** (the dev, 2026-11-08): a click on an existing point reuses it — drawing
-  never makes two points in one place. **A weld is a gesture of its own** (`s03`): aim the polity holding the anchor
+  never makes two points in one place. **A weld is a gesture of its own** (`s03`): aim the territory holding the anchor
   **but not the other one**, white arrow, drag it onto the neighbour's anchor — « welded onto X's anchor ». With the
-  polity that holds both aimed, nothing welds: the release is a plain move (tried 2026-11-08, 95 m left apart).
-- **Close a third polity's blade** (the dev's correction at Besalú, 2026-11-08): after a retrace or a carve, look for the
-  thin strip a polity keeps between two of its own rings — `shape.mjs --against` lists them as « sliver » — and weld the
+  territory that holds both aimed, nothing welds: the release is a plain move (tried 2026-11-08, 95 m left apart).
+- **Close a third territory's blade** (the dev's correction at Besalú, 2026-11-08): after a retrace or a carve, look for the
+  thin strip a territory keeps between two of its own rings — `shape.mjs --against` lists them as « sliver » — and weld the
   neighbour's anchor onto yours, as above. **The import can**: 1100 had
   three segments between two anchors at one position (Cliopatria near Cuenca, the Natural Earth coast near Bruges),
   and they blind the spike measure there; `shape.mjs` names them.
 - **Insert, then move — never in one drag**: the Pen inserts (« Inserting a point into X »), the white arrow drags.
-- **Moving a shared anchor moves it for every polity holding it** — a three-polity junction dragged removes a sliver
+- **Moving a shared anchor moves it for every territory holding it** — a three-territory junction dragged removes a sliver
   between them at once (Milagro, 2026-11-08).
 - **Deleting an anchor** removes it from every ring; **deleting all of a ring's points** deletes that ring and leaves the
   points to the neighbours sharing them.
-- **Giving a territory to another polity — the collateral polity first** (the dev's method, shown at Camarasa and
+- **Giving a territory to another territory — the collateral territory first** (the dev's method, shown at Camarasa and
   Barcelona–Tortosa, 2026-11-08: *"le pays qui va subir une modification collatérale … il faut d'abord modifier ce pays,
-  et après modifier le pays que tu avais l'intention de modifier"*). **Every gesture touches one polity**, so the tool
+  et après modifier le pays que tu avais l'intention de modifier"*). **Every gesture touches one territoire**, so the tool
   has nothing to guess and nothing to refuse:
-  1. **The polity that loses**, aimed: free the place — a retrace that pulls its border back, or, for a pocket inside
+  1. **The territory that loses**, aimed: free the place — a retrace that pulls its border back, or, for a pocket inside
      it, the Pen round the zone and closed: the ring drawn a second time is a hole (grey, nobody's).
-  2. **The polity that gains**, aimed: fill it **on the same points** — a retrace replaying the loser's new anchors, or
+  2. **The territory that gains**, aimed: fill it **on the same points** — a retrace replaying the loser's new anchors, or
      the Pen clicking the hole's anchors in turn and closing.
   Never the other order: a retrace of the gainer that runs over the loser's border or coast is what failed for an
   hour on 2026-11-08 (Barcelona into Tortosa). « Reassign… » of `s03` is not built.
-- **A new polity**: `[+]` at the foot of {Polities}; name, rank, status, dates, Wikidata id (it proposes the dates);
+- **A new territory**: `[+]` at the foot of {Territories}; name, rank, status, dates, Wikidata id (it proposes the dates);
   « OK » hands over the Pen — ‹Escape› to put it down. **An existing one**: double-click its row.
 - **After typing a Wikidata id — never « OK » before** (forgotten four times on 2026-11-08): « Replace » or « Agrees » on
   the name, then **« Use » on both dates**, unless our sources contradict one (then type ours — Cerdanya ends 1118, joined
-  to Barcelona, not Wikidata's 1403 — and say so in the sources file). `scripts/registry.mjs` lists every polity with an id
+  to Barcelona, not Wikidata's 1403 — and say so in the sources file). `scripts/registry.mjs` lists every territory with an id
   and no dates: run it at the end of every zone. A form left with empty dates may also take Wikidata's on « OK » by itself
   (Barcelona did): read the file after.
 - **Type in the filter only after clicking it**: a filter not focused sends the letters to the map, where P, A, R and the

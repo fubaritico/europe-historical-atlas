@@ -10,7 +10,7 @@ import type { Zone } from '../zones'
 const isZone = (name: string): name is Zone => (ZONES as readonly string[]).includes(name)
 
 /**
- * The zones the address asks to fail: `?break=polities-panel`, several by commas or by repeating the parameter.
+ * The zones the address asks to fail: `?break=territories-panel`, several by commas or by repeating the parameter.
  * A name that is no zone is said to the console and left out — a typo in an address the dev typed himself.
  * @param search - the address's query, `location.search`
  * @returns the zones to break, none when the address names none

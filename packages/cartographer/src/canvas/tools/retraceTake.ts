@@ -13,7 +13,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 import type { RetraceArcs } from '@europe-historical-atlas/core/editor/retrace'
 
 /**
- * ⟨retrace⟩ for a polity with no territory yet (the dev, 2026-11-13: *« creuser le duché dans l'espace non vassalisé du
+ * ⟨retrace⟩ for a territory with no ground yet (the dev, 2026-11-13: *« creuser le duché dans l'espace non vassalisé du
  * Saint-Empire »* — Upper Lotharingia, refused because it had no anchor to start on): the run starts and ends on any
  * anchor of any outline, and the stretch of that outline between the two closes it — then it closes as the Pen
  * closes, carved out of its suzerain (`closeOutline`).
@@ -22,23 +22,23 @@ import type { RetraceArcs } from '@europe-historical-atlas/core/editor/retrace'
 /**
  * Whether the target has no territory yet: the retrace then takes one, along an outline already drawn.
  * @param document - the document
- * @param polityId - the target
+ * @param territoryId - the target
  * @returns `true` when no ring of the target holds an anchor
  */
-export function takesTerritory(document: YearDocument, polityId: string): boolean {
-  return targetHandles(document, polityId).length === 0
+export function takesGround(document: YearDocument, territoryId: string): boolean {
+  return targetHandles(document, territoryId).length === 0
 }
 
 /**
  * The anchors a retrace may start or end on: the target's own — or, for a target with no territory yet, any outline's.
  * @param document - the document
- * @param polityId - the target
+ * @param territoryId - the target
  * @returns the anchor indices
  */
-export function retraceHandles(document: YearDocument, polityId: string): number[] {
-  return takesTerritory(document, polityId)
+export function retraceHandles(document: YearDocument, territoryId: string): number[] {
+  return takesGround(document, territoryId)
     ? everyHandle(document)
-    : targetHandles(document, polityId)
+    : targetHandles(document, territoryId)
 }
 
 /**
@@ -67,18 +67,18 @@ export function returnsToBorder(
  * Whether a click on an anchor the retrace may end on ends the run: always for a target with its own outline, and for
  * one taking its territory only when the run comes back to a border ({@link returnsToBorder}).
  * @param document - the document
- * @param polityId - the target
+ * @param territoryId - the target
  * @param previous - the run's point before the end
  * @param end - the anchor clicked
  * @returns `true` when the click ends the run
  */
 export function endsTheRun(
   document: YearDocument,
-  polityId: string,
+  territoryId: string,
   previous: SessionPoint | undefined,
   end: number
 ): boolean {
-  return !takesTerritory(document, polityId) || returnsToBorder(document, previous, end)
+  return !takesGround(document, territoryId) || returnsToBorder(document, previous, end)
 }
 
 /**
@@ -95,18 +95,19 @@ export function onTakeStart(context: GestureContext, at: Point): boolean {
 }
 
 /**
- * The suzerains of a polity, from the nearest — a loop of homage, which the form refuses, stops the walk.
+ * The suzerains of a territory, from the nearest — a loop of homage, which the form refuses, stops the walk.
  * @param document - the document
- * @param polityId - the polity
+ * @param territoryId - the territory
  * @returns their ids
  */
-function suzerainsOf(document: YearDocument, polityId: string): string[] {
+function suzerainsOf(document: YearDocument, territoryId: string): string[] {
   const found: string[] = []
-  let next = document.polities.find((polity) => polity.id === polityId)?.suzerain ?? null
+  let next =
+    document.territories.find((territory) => territory.id === territoryId)?.suzerain ?? null
   while (next !== null && !found.includes(next)) {
     found.push(next)
     const holder = next
-    next = document.polities.find((polity) => polity.id === holder)?.suzerain ?? null
+    next = document.territories.find((territory) => territory.id === holder)?.suzerain ?? null
   }
   return found
 }
@@ -128,7 +129,7 @@ export function borderBetween(
 ): RetraceArcs | null {
   const suzerains = suzerainsOf(document, targetId)
   const others = document.claims
-    .map((claim) => claim.polity)
+    .map((claim) => claim.territory)
     .filter((id) => !suzerains.includes(id))
   for (const holder of [...suzerains, ...others]) {
     const arcs = retraceArcs(document, holder, ends.from, ends.to)

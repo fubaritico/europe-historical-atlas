@@ -12,7 +12,7 @@ import type { Say } from '../utils/say'
 import type { SheetLists, SheetValues } from '../utils/sheetValues'
 
 /**
- * The one value a line's subject names: the inhabitants for the population, an importance, a reason, the polity that
+ * The one value a line's subject names: the inhabitants for the population, an importance, a reason, the territory that
  * held the city with its Wikidata id, a community's confession — nothing until the subject is chosen.
  * @param props - the line's rank, the CMS's lists and the translator
  * @param props.index - the line's rank, from 0

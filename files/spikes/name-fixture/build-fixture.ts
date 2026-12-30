@@ -71,7 +71,7 @@ const relief = json('packages/atlas/public/heightmaps/europe-dem-z6-1920.json') 
 }
 const files = {
   registry: json('packages/atlas/public/years/1100/registry.json'),
-  polities: json('packages/atlas/public/years/1100/polities.json'),
+  territories: json('packages/atlas/public/years/1100/territories.json'),
   borders: json('packages/atlas/public/years/1100/borders.json'),
 } as Parameters<typeof assembleAuthoredYear>[0]
 const authored = assembleAuthoredYear(files, '1100')
@@ -79,13 +79,13 @@ const { regions } = projectRegions(toRegionPayload(authored, manifest.bbox))
 const gridHeight = Math.round((GRID_WIDTH * relief.height) / relief.width)
 const { cells } = rasteriseRegions(regions, GRID_WIDTH, gridHeight)
 const levels = bearersByLevel(
-  regions.map(({ polityId }) => {
-    if (polityId === undefined) throw new Error('a region with no polity')
-    return polityId
+  regions.map(({ territoryId }) => {
+    if (territoryId === undefined) throw new Error('a region with no territory')
+    return territoryId
   }),
-  homageLevels(authored.registry.polities)
+  homageLevels(authored.registry.territories)
 )
-const nameOf = new Map(authored.registry.polities.map(({ id, name }) => [id, name]))
+const nameOf = new Map(authored.registry.territories.map(({ id, name }) => [id, name]))
 
 const shapes = TARGETS.map(({ id, level, why }) => {
   const bearers = levels[level]

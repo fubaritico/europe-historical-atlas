@@ -7,26 +7,27 @@ import type { CanvasWords } from '../canvasWords'
 import type { CanvasMessageKey } from '../i18n'
 import type { LayerHitContext } from './layerHits'
 import type { ToolSession } from './toolSession'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 import type { Carving, CarvingHeld } from '@europe-historical-atlas/core/editor/carve'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 
 /**
  * What the status bar says of a carving (`s08`, 2026-10-15) — *"carved out of Kingdom of France's own
  * domain, 2 anchors placed where the limits cross"*.
- * @param polities - the year's polities, for the suzerain's name
+ * @param territories - the year's territories, for the suzerain's name
  * @param carving - what the carving did
  * @param t - the canvas's messages
  * @returns the sentence
  */
 export function carvedReport(
-  polities: readonly YearPolity[],
+  territories: readonly YearTerritory[],
   carving: Carving,
   t: Translate<CanvasMessageKey>
 ): string {
   // The suzerain comes from a vassal's `suzerain` field, which the readers check against the registry:
   // the id is shown only if that check was bypassed, and showing it beats showing nothing.
-  const nameOf = (id: string): string => polities.find((polity) => polity.id === id)?.name ?? id
+  const nameOf = (id: string): string =>
+    territories.find((territory) => territory.id === id)?.name ?? id
   // Closed in front (‹alt›): whose ground the outline took, every one of them.
   if (carving.taken !== undefined) {
     return t('carvedFront', {
@@ -54,15 +55,15 @@ export function carvingAnswer(
 ): (carving: Carving | CarvingHeld) => void {
   const { t } = context.words
   return (carving) => {
-    const { polities } = context.store.getState().document
+    const { territories } = context.store.getState().document
     if ('held' in carving) {
       const suzerain =
-        polities.find((polity) => polity.id === carving.suzerain)?.name ?? carving.suzerain
+        territories.find((territory) => territory.id === carving.suzerain)?.name ?? carving.suzerain
       console.warn(`${TAG} "${carving.suzerain}" was not carved: its outline is open.`)
       context.store.getState().raiseWarning(t('carveHeld', { name, suzerain }))
       return
     }
-    carved.push(carvedReport(polities, carving, t))
+    carved.push(carvedReport(territories, carving, t))
   }
 }
 
@@ -83,7 +84,8 @@ export function refusedOverOpenSuzerain(
   const { document } = context.store.getState()
   const suzerainId = openSuzerainOf(document, target.id)
   if (suzerainId === null) return false
-  const suzerain = document.polities.find((polity) => polity.id === suzerainId)?.name ?? suzerainId
+  const suzerain =
+    document.territories.find((territory) => territory.id === suzerainId)?.name ?? suzerainId
   console.warn(`${TAG} "${target.id}" not closed: its suzerain "${suzerainId}" is still open.`)
   clearOutline(context.session)
   context.store

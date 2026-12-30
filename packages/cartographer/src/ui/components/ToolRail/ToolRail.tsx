@@ -10,7 +10,7 @@ import { moveAlongToolbar } from './utils/moveAlongToolbar'
 import { railTools } from './utils/railTools'
 import { unwiredGroup } from './utils/unwiredGroup'
 
-import type { SwatchPolity } from './internal/SwatchPicker'
+import type { SwatchTerritory } from './internal/SwatchPicker'
 import type { RailTool } from './utils/railTools'
 import type { EditorTool } from '../../../state/toolSlice'
 import type { HsvaColor } from '@fubaritico/behaviors'
@@ -21,8 +21,8 @@ export interface ToolRailProps {
   tool: EditorTool
   /** A tool was chosen — a click, or a variant of its group. */
   onSelect: (tool: EditorTool) => void
-  /** The polity the tools act on and the colour it is painted in, or `null` when nobody is aimed at. */
-  swatch: SwatchPolity | null
+  /** The territory the tools act on and the colour it is painted in, or `null` when nobody is aimed at. */
+  swatch: SwatchTerritory | null
   /** A colour was chosen from the swatch's picker, or "automatic" (`null`). */
   onColour: (picked: HsvaColor | null) => void
   /** A group to show open from the start — the workbench's plate of the flyout. Closed otherwise. */
@@ -44,7 +44,7 @@ export interface ToolRailProps {
  * @param props - the tool in hand, the swatch, and the choice
  * @param props.tool - the tool in hand, shown pressed
  * @param props.onSelect - takes a tool — a click, or a variant of its group
- * @param props.swatch - the polity the tools act on and its colour, or `null` when nobody is aimed at
+ * @param props.swatch - the territory the tools act on and its colour, or `null` when nobody is aimed at
  * @param props.onColour - applies a colour picked from the swatch, `null` for "automatic"
  * @param props.initiallyOpen - a group to show open from the start, as the workbench does; closed otherwise
  * @param props.penMode - the Pen's variant in use, marked in its group
@@ -99,7 +99,7 @@ export function ToolRail({
         ))}
       </div>
       <div className="tool-rail__foot">
-        <ActiveSwatch polity={swatch} onColour={onColour} />
+        <ActiveSwatch territory={swatch} onColour={onColour} />
       </div>
     </div>
   )

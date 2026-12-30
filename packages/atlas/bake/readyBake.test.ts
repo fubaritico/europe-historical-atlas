@@ -27,7 +27,7 @@ afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true })
 })
 
-/** The grid the tribes are cut on — coarse, the fixtures are a few polities. */
+/** The grid the tribes are cut on — coarse, the fixtures are a few territories. */
 const GRID = { segX: 16, segY: 16 }
 
 /** The frame and the grid the build bakes in. */
@@ -37,19 +37,19 @@ const FRAME = { bbox: META.bbox, grid: GRID }
  * A public folder on disk holding a year's three files as 1100, and a land mask of four cells by four, all dry.
  * @param files - the year's files, the fixture's shared border unless given
  * @param files.registry - its registry
- * @param files.polities - its polities
+ * @param files.territories - its territories
  * @param files.borders - its borders
  * @param mask - `false` to leave the land mask out
  * @returns the folder
  */
 function publicFolder(
-  files: { registry: unknown; polities: unknown; borders: unknown } = AUTHORED_FILES,
+  files: { registry: unknown; territories: unknown; borders: unknown } = AUTHORED_FILES,
   mask = true
 ): string {
   const root = mkdtempSync(join(tmpdir(), 'ready-bake-'))
   folders.push(root)
   mkdirSync(join(root, 'years', '1100'), { recursive: true })
-  for (const name of ['registry', 'polities', 'borders'] as const)
+  for (const name of ['registry', 'territories', 'borders'] as const)
     writeFileSync(join(root, 'years', '1100', `${name}.json`), JSON.stringify(files[name]))
   if (!mask) return root
   mkdirSync(join(root, 'masks'))

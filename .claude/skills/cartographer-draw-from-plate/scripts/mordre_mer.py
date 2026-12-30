@@ -1,8 +1,8 @@
-"""Make every polity BITE INTO THE SEA instead of stopping at the shore (the dev's rule of 2026-11-28, « les côtes ne doivent pas être
+"""Make every territory BITE INTO THE SEA instead of stopping at the shore (the dev's rule of 2026-11-28, « les côtes ne doivent pas être
 suivies : le dessin de remplissage doit empiéter sur la mer »).
 
-Each polity takes the sea next to it, up to `sea_km` from its own land; where two polities' margins meet, every stretch of sea goes to
-the polity whose border is NEAREST (a Voronoi diagram of points along every polity's outline), so neighbours share one sea border.
+Each territory takes the sea next to it, up to `sea_km` from its own land; where two territories' margins meet, every stretch of sea goes to
+the territory whose border is NEAREST (a Voronoi diagram of points along every territory's outline), so neighbours share one sea border.
 The sea is everything that is not land: the atlas cuts the coast again at render time with its own land mask, so the exact modern
 coast is not needed — only a land mask good enough to keep the bite out of another country's land. 40 km is a ceiling, not a rule
 (the dev, same day: his own 1100 runs 15 to 19 km out to sea, median); the default of the callers is 20 km.
@@ -16,7 +16,7 @@ from shapely.geometry import MultiPoint, Point, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-BORDER_TOL_KM = 1e-6      # a sample this close to another polity's land is on their common border, not on a coast
+BORDER_TOL_KM = 1e-6      # a sample this close to another territory's land is on their common border, not on a coast
 
 
 def boundary_points(geom: BaseGeometry, spacing_km: float) -> List[tuple]:
@@ -42,10 +42,10 @@ def bite_sea(polys: Dict[str, BaseGeometry], land: BaseGeometry, sea_km: float, 
     """Extend every polygon into the sea, up to `sea_km`, sharing the sea between neighbours by the nearest outline.
 
     Args:
-        polys (dict): polity id to its geometry in km (disjoint land polygons).
+        polys (dict): territory id to its geometry in km (disjoint land polygons).
         land (BaseGeometry): all the land of the region in km (the sea is its complement); it only keeps the bite out of other land.
-        sea_km (float): the greatest distance a polity's sea margin may reach from its own land. 40 is the ceiling the dev set.
-        spacing_km (float): spacing of the outline samples that decide which polity owns a piece of sea (default 4.0).
+        sea_km (float): the greatest distance a territory's sea margin may reach from its own land. 40 is the ceiling the dev set.
+        spacing_km (float): spacing of the outline samples that decide which territory owns a piece of sea (default 4.0).
 
     Returns:
         dict: the same ids, each geometry now the land plus its share of the sea. The land part is unchanged.
@@ -76,14 +76,14 @@ def bite_sea(polys: Dict[str, BaseGeometry], land: BaseGeometry, sea_km: float, 
 
 
 def added_km2(before: Dict[str, BaseGeometry], after: Dict[str, BaseGeometry]) -> Dict[str, float]:
-    """Measure the sea each polity took.
+    """Measure the sea each territory took.
 
     Args:
-        before (dict): polity id to its land geometry in km.
+        before (dict): territory id to its land geometry in km.
         after (dict): the same ids after `bite_sea`.
 
     Returns:
-        dict: polity id to the area added, in km2.
+        dict: territory id to the area added, in km2.
     """
     return {pid: after[pid].area - before[pid].area for pid in before}
 
@@ -93,7 +93,7 @@ def reach_km(before: BaseGeometry, after: BaseGeometry) -> float:
 
     Args:
         before (BaseGeometry): the land geometry in km.
-        after (BaseGeometry): the same polity after `bite_sea`.
+        after (BaseGeometry): the same territory after `bite_sea`.
 
     Returns:
         float: the greatest distance in km from the added part's boundary to the land; 0.0 when nothing was added.

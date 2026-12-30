@@ -12,8 +12,8 @@ import type { Chord, Platform } from '@europe-historical-atlas/core/i18n/shortcu
  * chrome. The keys the dev validated on 2026-11-03, in `files/plans/cartographer/copy-paste-between-maps.md`; the
  * stacking keys are his of 2026-10-16 (`s16`).
  *
- * **One paste key, ‹cmd+V›: it pastes what the clipboard holds** — polities, points, or a sheet onto the polity
- * selected (the dev, 2026-11-05); ‹shift+cmd+C› copies a polity's sheet alone, ‹cmd+C› the polity whole. The outline's, ‹alt+cmd+V›, went with « Coller le tracé », struck by the dev
+ * **One paste key, ‹cmd+V›: it pastes what the clipboard holds** — territories, points, or a sheet onto the territory
+ * selected (the dev, 2026-11-05); ‹shift+cmd+C› copies a territory's sheet alone, ‹cmd+C› the territory whole. The outline's, ‹alt+cmd+V›, went with « Coller le tracé », struck by the dev
  * on 2026-11-05.
  */
 export const COMMAND_KEYS = {

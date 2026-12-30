@@ -185,7 +185,7 @@ target.z)` would be coherent with the navigation that already exists.
   lightness band as the casing, and four units from pinned Spain — a gold border on a gold country.)_
   **Given up by the dev's call, 2026-11-29 → 30** (ATLAS-597, CARTO-602, review A11Y-001): the states' casing at **25 %**
   (*"more transparency"*, 0.6 → 0.4 → 0.25), the vassals' line at 5 %, the frontier at 75 % (`data/borderDisplay`) —
-  about 1.1 to 1.7:1 against the fills, computed by the review, not measured. What parts two polities now is the
+  about 1.1 to 1.7:1 against the fills, computed by the review, not measured. What parts two territories now is the
   fill's difference and the darker band on every edge of colour (ATLAS-603), itself a lightness cue of about 1.2 to
   1.9:1. The 0.9 above is history. **Severity: worth knowing** — a decided trade, reopened only by him.
   **Still open**: `assignRegionColors` knows nothing about either stroke, so it cannot avoid a fill that
@@ -310,7 +310,7 @@ target.z)` would be coherent with the navigation that already exists.
   from `main.ts`. **Severity: worth knowing.**
 - **Startup's first frame compiles the shaders on the main thread** — 249 ms, and **37 ms the first time the blurs
   switch on** (their shaders and targets) — ATLAS-304 (measured 2026-10-29 on the dev server, unminified; production
-  not measured). The 2.2 s measured beside them then was the cut of the 137 polities on the relief's grid — gone since
+  not measured). The 2.2 s measured beside them then was the cut of the 137 territories on the relief's grid — gone since
   2026-12-15, the countries are image tiles — and the 143 k line instances of the borders, still built on this thread
   (`rebuildBorders`); not measured again since. **Remedy**: `renderer.compileAsync` before the first frame; the borders
   timed with `performance.mark` before anything else. **Severity: worth knowing.**
@@ -348,7 +348,7 @@ target.z)` would be coherent with the navigation that already exists.
   change to `frameLayers.ts`, remove it whole. **Severity: cosmetic.**
 - **An authored year is settled in the worker, so what the settling says lands in the worker's console** (2026-11-08,
   ATLAS-333, review ARCH-001): `core/pipeline/settleYear` warns of a border hand the atlas cannot draw yet, and writes a
-  `console.error` for a tribe with no colour — a branch no year reaches (every polity is coloured, the reader refuses a
+  `console.error` for a tribe with no colour — a branch no year reaches (every territory is coloured, the reader refuses a
   claim naming none). Both ran on the page before; now they show in the worker's own console, never in the dialog an
   error owes the reader (`rules/error-handling.md`). **Remedy, with ATLAS-394**: the settling returns its faults as data,
   the page says them. **Severity: worth knowing.**
@@ -467,7 +467,7 @@ target.z)` would be coherent with the navigation that already exists.
   No map is before 1100, and the years' format still accepts a year 0 (`known-issues/core.md`). **Remedy**: the error
   screen of ATLAS-394, or the years' manifest refusing such a year at its reader. **Severity: worth knowing.**
 - **A year not baked again since its map was retouched does not load on the dev server** (2026-11-28, CARTO-588 /
-  EHA-588, EHA-594, EHA-595; rewritten 2026-12-15). Measured then under Node on 1200 covered (274 polities drawn): 58 s
+  EHA-588, EHA-594, EHA-595; rewritten 2026-12-15). Measured then under Node on 1200 covered (274 territories drawn): 58 s
   for the fill cut and the vassals' bands — both removed on 2026-12-15, the countries are image tiles — 22 s for its
   1 007 names, 3.2 s for its overlaps. **Since 2026-12-14 a year without its image tiles is not shown**: their
   description missing, or painted from an older state of the map, fails the year with a message naming
@@ -538,8 +538,8 @@ target.z)` would be coherent with the navigation that already exists.
   vassal tribe says the level it is drawn from, ATLAS-828 — the image tiles painted before keep a band round it from afar
   and are not refused: `bake:year`; 8 since a
   hatch's band depth is chosen from its painted stripes only, PR #9 — a file of 7 may give a piece its uncoloured
-  polity's band; 7 since an
-  uncoloured polity lays an empty stripe in a hatch, CORE-486 — a file of 6 left such a piece unhatched; 2 since
+  territory's band; 7 since an
+  uncoloured territory lays an empty stripe in a hatch, CORE-486 — a file of 6 left such a piece unhatched; 2 since
   CARTO-665, 3 its opacity on 2026-12-08, 4 since ATLAS-566 — the borders stop at the relief's frame, a file of 3 holds
   lines run out over the margin; 6 since the tribes' vertices are shared, `tribePatches` through `indexFill`, their
   indices written as differences — a file of 4 holds three vertices a triangle, 2.07 million for 1400's tribes where 350,551 are distinct): it carries each border
@@ -581,7 +581,7 @@ target.z)` would be coherent with the navigation that already exists.
   picture and bakes as before. **Severity: worth knowing.**
 - **The vassals' bands follow their displayed suzerain again, not their colour** (2026-12-16, ATLAS-735, seen by the dev in
   1100 and 1200): the tiles measured a band to the edge of a block of one colour, so the Empire's duchies of 1100 (241
-  polities, 89 colours) lost theirs; `core/pipeline/imageTiles.groupLevelsOf` groups by `HomageLevels.ancestorAt`, the rule
+  territories, 89 colours) lost theirs; `core/pipeline/imageTiles.groupLevelsOf` groups by `HomageLevels.ancestorAt`, the rule
   of the fills before the tiles (ATLAS-603), and the tiles in frame are split down to the tier of the level shown
   (`tileFrame.wantedTiles`'s floor). **Two things to know**: (1) when the budget of 80 runs out, the far side keeps a
   coarser tier and its suzerains' bands only (review ARCH-004, tested); (2) **the dev server's `.baked/` tiles painted

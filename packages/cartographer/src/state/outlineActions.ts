@@ -8,7 +8,7 @@ import type { HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
 /** An outline the Pen took up to resume it (`open-outlines.md`): where it sits, and what it held then. */
 export interface ResumedOutline {
-  /** Its position in the polity's claim. */
+  /** Its position in the territory's claim. */
   at: number
   /** The anchors it held when taken up — it is put back only if it still holds them. */
   anchors: readonly number[]
@@ -17,11 +17,11 @@ export interface ResumedOutline {
 /** Closing, keeping and putting back an outline — the Pen's edits of the document, each one recorded step. */
 export interface OutlineActions {
   /**
-   * Give a polity a closed outline, as one undoable step — what the Pen does when the ring closes.
+   * Give a territory a closed outline, as one undoable step — what the Pen does when the ring closes.
    *
    * The points are the session's until now; they enter the document here, all at once, each under its
    * own provenance — reported by eye, or snapped onto the coast. One step takes the whole outline back.
-   * @param polityId - who the outline is drawn for
+   * @param territoryId - who the outline is drawn for
    * @param points - each anchor and its provenance, in order, closure implied
    *
    * **A vassal's outline carves its suzerain's own domain** in the same step (`s08`, the dev, 2026-10-15):
@@ -29,10 +29,10 @@ export interface OutlineActions {
    * @param step - how `{History}` and `[↶ Undo]` will name the gesture
    * @param onCarved - told what a carving did, for the status bar; a carving that failed is logged here
    * @param front - closed with ‹alt›: the outline takes the ground of its whole family (`carveInFront`)
-   * @returns `false` when the polity is unknown or the points enclose nothing — and nothing happened
+   * @returns `false` when the territory is unknown or the points enclose nothing — and nothing happened
    */
   drawOutline: (
-    polityId: string,
+    territoryId: string,
     points: readonly OutlinePoint[],
     step: HistoryStep,
     onCarved?: (carving: Carving | CarvingHeld) => void,
@@ -40,9 +40,9 @@ export interface OutlineActions {
   ) => boolean
   /**
    * Keep the Pen's outline as it stands, open or closed, as one undoable step (`open-outlines.md`, the dev,
-   * 2026-11-05): a new outline left open when the author changes polity; or an outline the Pen resumed, put back in
+   * 2026-11-05): a new outline left open when the author changes territory; or an outline the Pen resumed, put back in
    * its place — open still, or now closed. A vassal's outline closed carves its suzerain, as {@link drawOutline}.
-   * @param polityId - whose outline
+   * @param territoryId - whose outline
    * @param resumed - the outline the Pen took up — its position and the anchors it held — or `null` for a new one
    * @param points - each anchor and its provenance, in order
    * @param open - whether it stays open
@@ -52,7 +52,7 @@ export interface OutlineActions {
    * @returns `false` when the document refused it — and nothing happened
    */
   keepOutline: (
-    polityId: string,
+    territoryId: string,
     resumed: ResumedOutline | null,
     points: readonly OutlinePoint[],
     open: boolean,
@@ -65,19 +65,19 @@ export interface OutlineActions {
 /**
  * What a carving answered, said: a fault loudly in the console — the overlap left for the author to correct — a
  * carving done or held back to the caller, which says it to the author.
- * @param polityId - the vassal whose outline was closed
+ * @param territoryId - the vassal whose outline was closed
  * @param carving - what the carving answered
  * @param onCarved - told what was carved, or that it was held back
  */
 function answerCarving(
-  polityId: string,
+  territoryId: string,
   carving: Carving | CarvingFault | CarvingHeld | null,
   onCarved: ((carving: Carving | CarvingHeld) => void) | undefined
 ): void {
   if (carving === null) return
   if ('reason' in carving) {
     console.error(
-      `[Cartographer] the outline of "${polityId}" was closed but not carved out of "${carving.suzerain}": ${carving.reason}; they overlap.`
+      `[Cartographer] the outline of "${territoryId}" was closed but not carved out of "${carving.suzerain}": ${carving.reason}; they overlap.`
     )
     return
   }
@@ -94,25 +94,27 @@ export function outlineActions(
   record: (edit: (document: YearDocument) => boolean, step: HistoryStep) => boolean
 ): OutlineActions {
   return {
-    keepOutline: (polityId, resumed, points, open, step, onCarved, front): boolean =>
+    keepOutline: (territoryId, resumed, points, open, step, onCarved, front): boolean =>
       record((document) => {
-        if (resumed === null) return addOutline(document, polityId, points, open)
-        if (!replaceOutline(document, polityId, resumed.at, resumed.anchors, points, open))
+        if (resumed === null) return addOutline(document, territoryId, points, open)
+        if (!replaceOutline(document, territoryId, resumed.at, resumed.anchors, points, open))
           return false
-        const ring = document.claims.find((claim) => claim.polity === polityId)?.rings[resumed.at]
+        const ring = document.claims.find((claim) => claim.territory === territoryId)?.rings[
+          resumed.at
+        ]
         if (!open && ring !== undefined) {
           answerCarving(
-            polityId,
-            carveClosedRing(document, polityId, ring, front === true),
+            territoryId,
+            carveClosedRing(document, territoryId, ring, front === true),
             onCarved
           )
         }
         return true
       }, step),
-    drawOutline: (polityId, points, step, onCarved, front): boolean =>
+    drawOutline: (territoryId, points, step, onCarved, front): boolean =>
       record((document) => {
-        const drawn = addOutlineCarving(document, polityId, points, front === true)
-        if (drawn.closed) answerCarving(polityId, drawn.carving, onCarved)
+        const drawn = addOutlineCarving(document, territoryId, points, front === true)
+        if (drawn.closed) answerCarving(territoryId, drawn.carving, onCarved)
         return drawn.closed
       }, step),
   }

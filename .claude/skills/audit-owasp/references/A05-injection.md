@@ -14,7 +14,7 @@ OWASP Top 10 #5 (was #3 in 2021). Untrusted data sent to an interpreter as part 
 #### OWASP-A05-002: HTML injection into the DOM
 - **Where**: `packages/atlas/src/ui/` (`notice.ts`, `errorNet.ts`, `splash.ts`, `progressOverlay.ts`), `packages/atlas/src/devPanel/devPanel.ts` (lil-gui labels), `packages/cartographer/src/ui/`
 - **Check**: No `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `dangerouslySetInnerHTML`, `eval` or `new Function`; overlays write with `textContent`
-- **Check**: Text that comes from data — polity names from `years/*/registry.json`, Wikidata labels, error messages — is rendered as text (React children or `textContent`), never as markup
+- **Check**: Text that comes from data — territory names from `years/*/registry.json`, Wikidata labels, error messages — is rendered as text (React children or `textContent`), never as markup
 
 #### OWASP-A05-003: Command injection
 - **Where**: `scripts/merge-coverage.mjs`, `.claude/skills/*/scripts/`, `.husky/`, `.github/workflows/*.yml`, any `child_process` use
@@ -28,7 +28,7 @@ OWASP Top 10 #5 (was #3 in 2021). Untrusted data sent to an interpreter as part 
 - **Check**: Every `target="_blank"` keeps `rel="noreferrer"` (or `noopener`)
 
 #### OWASP-A05-005: CSS injection from data
-- **Where**: `packages/cartographer/src/ui/components/ToolRail/internal/SwatchPicker.tsx` (`style={{ background: polity.colour }}`), canvas `fillStyle` / `strokeStyle` in `packages/cartographer/src/canvas/paint/`, `packages/core/src/data/yearFormat.ts` (`hexColour`)
+- **Where**: `packages/cartographer/src/ui/components/ToolRail/internal/SwatchPicker.tsx` (`style={{ background: territory.colour }}`), canvas `fillStyle` / `strokeStyle` in `packages/cartographer/src/canvas/paint/`, `packages/core/src/data/yearFormat.ts` (`hexColour`)
 - **Check**: A colour read from a year file is held to `#rrggbb` by the schema before it reaches a style; no other data-driven string reaches a `style` or a CSS variable
 
 #### OWASP-A05-006: Message-format injection

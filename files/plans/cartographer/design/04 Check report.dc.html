@@ -138,7 +138,7 @@
     <span style="color:#6a6255">·</span>
     <span style="font-family:'IBM Plex Mono',monospace">3.2 km/px</span>
     <span style="flex:1"></span>
-    <span style="font-family:'IBM Plex Mono',monospace;color:#4a443a">52 polities · 17 104 vertices · unclaimed land 41 %</span>
+    <span style="font-family:'IBM Plex Mono',monospace;color:#4a443a">52 territories · 17 104 vertices · unclaimed land 41 %</span>
   </footer>
 </div>
 </x-dc>
@@ -174,14 +174,14 @@ class Component extends DCLogic {
         row('Kingdom of Croatia — 5 stretches', '96 km', 'Record a source for each, or redraw by snapping.')
       ]},
       { title: 'No name in French', note: 'the atlas would fall back to English', rows: [
-        row('Volga Bulgaria', 'registry', 'Add a French name in the polity form.'),
-        row('Sultanate of Rum', 'registry', 'Add a French name in the polity form.')
+        row('Volga Bulgaria', 'registry', 'Add a French name in the territory form.'),
+        row('Sultanate of Rum', 'registry', 'Add a French name in the territory form.')
       ]},
       { title: 'Unclaimed land', note: '41 % of land, by surface · biggest first', rows: [
-        row('Castile and León', '94 800 km²', 'Draw the polity that held it, or accept it as unclaimed.', { accept: true }),
-        row('Kievan Rus’, northern half', '88 300 km²', 'Draw the polity that held it, or accept it as unclaimed.', { accept: true }),
-        row('Bohemia', '52 100 km²', 'Draw the polity that held it, or accept it as unclaimed.', { accept: true }),
-        row('Denmark', '43 000 km²', 'Draw the polity that held it, or accept it as unclaimed.', { accept: true })
+        row('Castile and León', '94 800 km²', 'Draw the territory that held it, or accept it as unclaimed.', { accept: true }),
+        row('Kievan Rus’, northern half', '88 300 km²', 'Draw the territory that held it, or accept it as unclaimed.', { accept: true }),
+        row('Bohemia', '52 100 km²', 'Draw the territory that held it, or accept it as unclaimed.', { accept: true }),
+        row('Denmark', '43 000 km²', 'Draw the territory that held it, or accept it as unclaimed.', { accept: true })
       ]}
     ];
     if (pub) groups = groups.filter(g => g.key !== 'gpl');
@@ -196,7 +196,7 @@ class Component extends DCLogic {
         { label: 'no provenance', value: '11.8 % → 6.2 %' },
         { label: 'fixed since yesterday', value: '14' }
       ],
-      clean: 'polities outside their existence interval · rings outside the frame.'
+      clean: 'territories outside their existence interval · rings outside the frame.'
     };
   }
 }

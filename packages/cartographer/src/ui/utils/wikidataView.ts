@@ -2,7 +2,7 @@ import { anachronism, suggestionsFor } from '../../wikidata/wikidataFacts'
 
 import type {
   Anachronism,
-  PolityWithWikidata,
+  TerritoryWithWikidata,
   WikidataComparable,
   WikidataFacts,
   WikidataSuggestion,
@@ -31,19 +31,19 @@ export type WikidataView =
 
 /**
  * What the form's Wikidata panel shows, from where the reading stands (CARTO-243): the anachronism for the
- * year edited and one suggestion per field, the suzerain among the lords of that year (CARTO-248). An item that is a Wikipedia category, not a polity, offers
+ * year edited and one suggestion per field, the suzerain among the lords of that year (CARTO-248). An item that is a Wikipedia category, not a territory, offers
  * nothing and warns of nothing but that. Pure, so the dialogue's binding stays a few lines.
  * @param reading - where the reading of the item stands
  * @param form - the form's current values
  * @param year - the year being edited
- * @param polities - the polities of the year, the one edited excluded
+ * @param territories - the territories of the year, the one edited excluded
  * @returns the panel's view
  */
 export function wikidataViewOf(
   reading: WikidataReading,
   form: WikidataComparable,
   year: number,
-  polities: readonly PolityWithWikidata[]
+  territories: readonly TerritoryWithWikidata[]
 ): WikidataView {
   if (reading.kind !== 'found') return reading
   const { facts } = reading
@@ -52,6 +52,6 @@ export function wikidataViewOf(
     kind: 'found',
     facts,
     warning: anachronism(year, facts),
-    suggestions: suggestionsFor(form, facts, polities, year),
+    suggestions: suggestionsFor(form, facts, territories, year),
   }
 }

@@ -2,7 +2,7 @@
  * What is under the pointer, geometrically.
  *
  * This layer answers **where**, never **what**. A raycast returns a triangle and a point; a triangle has
- * no meaning on its own, and giving one a name is the job of whatever knows about polities and dates.
+ * no meaning on its own, and giving one a name is the job of whatever knows about territories and dates.
  * Keeping the two apart is what lets a click mean something different later without this changing.
  *
  * The relief is displaced on the CPU precisely so this works: with a GPU `displacementMap` the geometry

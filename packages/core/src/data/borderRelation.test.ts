@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { relationBetween } from './borderRelation'
 
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 
 /** An identity with nothing filled in beyond its homage. */
-function polity(id: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name: id,
@@ -23,16 +23,16 @@ function polity(id: string, suzerain: string | null = null): YearPolity {
  * The eleventh-century shape: France and the Empire owe nobody, Aquitaine and Normandy owe France,
  * Poitou and Saintonge owe Aquitaine, and a bishopric owes the Empire.
  */
-function realm(): Map<string, YearPolity> {
+function realm(): Map<string, YearTerritory> {
   return new Map(
     [
-      polity('france'),
-      polity('hre'),
-      polity('aquitaine', 'france'),
-      polity('normandy', 'france'),
-      polity('poitou', 'aquitaine'),
-      polity('saintonge', 'aquitaine'),
-      polity('bishopric', 'hre'),
+      territory('france'),
+      territory('hre'),
+      territory('aquitaine', 'france'),
+      territory('normandy', 'france'),
+      territory('poitou', 'aquitaine'),
+      territory('saintonge', 'aquitaine'),
+      territory('bishopric', 'hre'),
     ].map((p) => [p.id, p])
   )
 }
@@ -43,11 +43,11 @@ describe('relationBetween', () => {
     const SOVEREIGN = { relation: 'sovereign', degree: 0 }
     const byId = new Map(
       [
-        polity('franks'),
-        polity('saxony', 'franks'),
-        { ...polity('sorbs', 'franks'), status: 'tributary' },
-        { ...polity('avars', 'franks'), status: 'tributary' },
-        polity('pannonia', 'avars'),
+        territory('franks'),
+        territory('saxony', 'franks'),
+        { ...territory('sorbs', 'franks'), status: 'tributary' },
+        { ...territory('avars', 'franks'), status: 'tributary' },
+        territory('pannonia', 'avars'),
       ].map((one) => [one.id, one])
     )
 
@@ -126,7 +126,7 @@ describe('relationBetween', () => {
       })
     })
 
-    it('gives the same degree whichever polity is passed first', () => {
+    it('gives the same degree whichever territory is passed first', () => {
       // The bug this caught: counting links from one side made a border's weight depend on argument
       // order, so the same line came out at two thicknesses depending on who asked.
       const realmOf = realm()
@@ -149,7 +149,7 @@ describe('relationBetween', () => {
       })
     })
 
-    it('treats a polity the registry does not have as owing nobody', () => {
+    it('treats a territory the registry does not have as owing nobody', () => {
       expect(relationBetween('france', 'nowhere', realm())).toEqual({
         relation: 'sovereign',
         degree: 0,
@@ -162,20 +162,20 @@ describe('relationBetween', () => {
       // Refused when files are read, but a document being edited can hold one between two gestures —
       // and anything walking the chain without a guard would hang, which has no message and no stack.
       const looped = new Map([
-        ['a', polity('a', 'b')],
-        ['b', polity('b', 'a')],
+        ['a', territory('a', 'b')],
+        ['b', territory('b', 'a')],
       ])
       expect(relationBetween('a', 'b', looped).relation).toBe('vassal')
     })
 
-    it('terminates on a polity owing itself', () => {
-      const selfish = new Map([['a', polity('a', 'a')]])
+    it('terminates on a territory owing itself', () => {
+      const selfish = new Map([['a', territory('a', 'a')]])
       expect(() => relationBetween('a', 'b', selfish)).not.toThrow()
     })
   })
 
   describe('edge cases', () => {
-    it('calls a polity against itself sovereign rather than anything odd', () => {
+    it('calls a territory against itself sovereign rather than anything odd', () => {
       expect(relationBetween('france', 'france', realm())).toEqual({
         relation: 'sovereign',
         degree: 0,

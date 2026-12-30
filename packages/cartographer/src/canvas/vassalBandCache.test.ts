@@ -13,7 +13,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 /** The Empire made a vassal of France. */
 const withVassal = (): YearDocument => {
   const doc = sharedBorderDocument()
-  const hre = doc.polities.find((polity) => polity.id === 'hre')
+  const hre = doc.territories.find((territory) => territory.id === 'hre')
   if (hre) hre.suzerain = 'fr-couronne'
   return doc
 }
@@ -36,21 +36,21 @@ function counting(): {
 }
 
 /**
- * A document's claim of a polity.
+ * A document's claim of a territory.
  * @param doc - the document
- * @param polity - the polity's id
+ * @param territory - the territory's id
  * @returns its claim
  */
-function claimOf(doc: YearDocument, polity: string): YearDocument['claims'][number] {
-  const claim = doc.claims.find((each) => each.polity === polity)
-  if (claim === undefined) throw new Error(`test: the claim of ${polity}`)
+function claimOf(doc: YearDocument, territory: string): YearDocument['claims'][number] {
+  const claim = doc.claims.find((each) => each.territory === territory)
+  if (claim === undefined) throw new Error(`test: the claim of ${territory}`)
   return claim
 }
 
 describe('createVassalBandCache', () => {
   describe('happy path', () => {
-    // CARTO-602: every polity filled is banded, the sovereign as the vassal.
-    it('makes one image per claim of a polity filled, by the claim it fills', () => {
+    // CARTO-602: every territory filled is banded, the sovereign as the vassal.
+    it('makes one image per claim of a territory filled, by the claim it fills', () => {
       const { cache, toImage } = counting()
       const doc = withVassal()
       const bands = cache.bandsOf(doc, 1, COLOURS)
@@ -74,7 +74,7 @@ describe('createVassalBandCache', () => {
     })
 
     // An edit elsewhere must not measure the vassal again. Anchor 0 is France's alone.
-    it('reuses the image when the edit touched nothing the polity reads, and makes it again when it did', () => {
+    it('reuses the image when the edit touched nothing the territory reads, and makes it again when it did', () => {
       const { cache, toImage } = counting()
       const doc = withVassal()
       const claim = claimOf(doc, 'hre')
@@ -91,7 +91,7 @@ describe('createVassalBandCache', () => {
     })
 
     // The raster is a grey since CARTO-602: a colour changed leaves every band as it was.
-    it('keeps the images when only a polity’s colour changes', () => {
+    it('keeps the images when only a territory’s colour changes', () => {
       const { cache, toImage } = counting()
       const doc = withVassal()
       cache.bandsOf(doc, 1, COLOURS)
@@ -101,10 +101,10 @@ describe('createVassalBandCache', () => {
   })
 
   describe('managed errors', () => {
-    it('answers an empty map for a year whose polities are all tribes', () => {
+    it('answers an empty map for a year whose territories are all tribes', () => {
       const { cache, toImage } = counting()
       const doc = sharedBorderDocument()
-      for (const polity of doc.polities) polity.rank = 'tribe'
+      for (const territory of doc.territories) territory.rank = 'tribe'
       expect(cache.bandsOf(doc, 1, COLOURS).size).toBe(0)
       expect(toImage).not.toHaveBeenCalled()
     })
@@ -130,7 +130,7 @@ describe('createVassalBandCache', () => {
       const doc = withVassal()
       const claim = claimOf(doc, 'hre')
       const asVassal = cache.bandsOf(doc, 1, COLOURS).get(claim)
-      const hre = doc.polities.find((polity) => polity.id === 'hre')
+      const hre = doc.territories.find((territory) => territory.id === 'hre')
       if (hre) hre.suzerain = null
       const bands = cache.bandsOf(doc, 2, COLOURS)
       expect(bands.size).toBe(2)

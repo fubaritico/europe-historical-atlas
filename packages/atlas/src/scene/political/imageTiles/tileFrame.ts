@@ -110,7 +110,7 @@ export function footprintOnMap(
 }
 
 /**
- * The tiles of a tier a rectangle covers, a tile of margin around, that hold a polity — the others have no file.
+ * The tiles of a tier a rectangle covers, a tile of margin around, that hold a territory — the others have no file.
  * @param meta - the year's tiles
  * @param tier - the tier's index
  * @param rect - the rectangle

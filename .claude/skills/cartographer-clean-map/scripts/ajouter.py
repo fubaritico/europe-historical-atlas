@@ -3,9 +3,9 @@ choses … je t'ai demandé d'ajouter, de combler les trous »).
 
 <before> is his map, kept byte for byte in what it has: every anchor at its index, every ring, every registry entry, his
 borders.json untouched (the indices do not move). From <proposal> (tonight's map, whose ground is right but whose
-partition touched his) only the ground NO polity of <before> holds is taken: for each polity, its proposal fill minus
-the union of every fill of <before>. That ground is written as NEW rings — appended to the polity's claim (a polity of
-his extended) or to a new claim (a new polity, its registry entry copied from the proposal). A vertex that lies on one of
+partition touched his) only the ground NO territory of <before> holds is taken: for each territory, its proposal fill minus
+the union of every fill of <before>. That ground is written as NEW rings — appended to the territory's claim (a territory of
+his extended) or to a new claim (a new territory, its registry entry copied from the proposal). A vertex that lies on one of
 his anchors (same coordinates) reuses his index, so the new rings meet his lines on his very points; every other vertex
 is a new anchor at the end. Slivers of free land under 5 km2 left between his line and a new ring go to the new ring
 they touch. Pieces under 1 km2 are dropped. Checked after: his anchors and rings equal to <before>, every shape valid.
@@ -25,9 +25,9 @@ from shapely.ops import unary_union
 b, p, out = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/'), sys.argv[3].rstrip('/')
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for x in getattr(g, 'geoms', []) for q in polys(x)]
-db = json.load(open(b + '/polities.json')); Rb = json.load(open(b + '/registry.json')); rb = {q['id']: q for q in Rb['polities']}
-dp = json.load(open(p + '/polities.json')); rp = {q['id']: q for q in json.load(open(p + '/registry.json'))['polities']}
-his_anchors = [list(a) for a in db['anchors']]; his_rings = {c['polity']: [list(r) for r in c['rings']] for c in db['claims']}
+db = json.load(open(b + '/territories.json')); Rb = json.load(open(b + '/registry.json')); rb = {q['id']: q for q in Rb['territories']}
+dp = json.load(open(p + '/territories.json')); rp = {q['id']: q for q in json.load(open(p + '/registry.json'))['territories']}
+his_anchors = [list(a) for a in db['anchors']]; his_rings = {c['territory']: [list(r) for r in c['rings']] for c in db['claims']}
 held = unary_union([g.buffer(0) for g in compose.fills(db, rb).values()]).buffer(0)
 shapely.prepare(held)
 add = {}
@@ -50,9 +50,9 @@ src = next((s['id'] for s in db['sources'] if s['name'].startswith('computed by 
 if src is None:
     src = max(s['id'] for s in db['sources']) + 1
     db['sources'].append({'id': src, 'name': "computed by script from the year's city sheets (Voronoi cells, smoothing, corridors, slivers)", 'licence': 'fact'})
-claims = {c['polity']: c for c in db['claims']}
+claims = {c['territory']: c for c in db['claims']}
 newp, refused = [], []
-was_bad = set()   # filled after valid() is defined: his polities already invalid in <before> (their rings are added, nothing made worse)
+was_bad = set()   # filled after valid() is defined: his territories already invalid in <before> (their rings are added, nothing made worse)
 def valid(rings):   # check_shapes' test: the rings under the even-odd rule, as the atlas builds them; a ring that breaks it is not added
     try:
         g = None
@@ -61,13 +61,13 @@ def valid(rings):   # check_shapes' test: the rings under the even-odd rule, as 
         return g is None or g.is_valid
     except Exception:
         return False
-was_bad = {c['polity'] for c in db['claims'] if c['rings'] and not valid(c['rings'])}
-print(f'his polities already invalid before: {sorted(was_bad)}')
+was_bad = {c['territory'] for c in db['claims'] if c['rings'] and not valid(c['rings'])}
+print(f'his territories already invalid before: {sorted(was_bad)}')
 for pid, g in add.items():
     if pid not in claims:
-        claims[pid] = {'polity': pid, 'rings': []}; db['claims'].append(claims[pid])
+        claims[pid] = {'territory': pid, 'rings': []}; db['claims'].append(claims[pid])
     if pid not in rb:
-        e = dict(rp[pid]); e.setdefault('wikidata', None); Rb['polities'].append(e); rb[pid] = e; newp.append(pid)
+        e = dict(rp[pid]); e.setdefault('wikidata', None); Rb['territories'].append(e); rb[pid] = e; newp.append(pid)
     n = 0
     for poly in polys(g):
         for ring in [poly.exterior, *poly.interiors]:
@@ -82,14 +82,14 @@ for pid, g in add.items():
                 claims[pid]['rings'].append(idx)
                 if pid in was_bad or valid(claims[pid]['rings']): n += 1
                 else: claims[pid]['rings'].pop(); refused.append((pid, round(km2(Polygon(ring)))))
-    print(f'{pid}: +{km2(g):,.0f} km2, {n} rings' + (' (new polity)' if pid in newp else ''))
+    print(f'{pid}: +{km2(g):,.0f} km2, {n} rings' + (' (new territory)' if pid in newp else ''))
 # proofs: his anchors and rings unchanged
 assert A[:len(his_anchors)] == his_anchors, 'his anchors moved'
 for c in db['claims']:
-    if c['polity'] in his_rings: assert c['rings'][:len(his_rings[c['polity']])] == his_rings[c['polity']], c['polity'] + ': his rings changed'
+    if c['territory'] in his_rings: assert c['rings'][:len(his_rings[c['territory']])] == his_rings[c['territory']], c['territory'] + ': his rings changed'
 print(f'{len(refused)} rings not added (the shape would break): ' + ', '.join(f'{p} {a} km2' for p, a in refused[:20]))
-print(f'his {len(his_anchors)} anchors and rings unchanged; {len(A) - len(his_anchors)} anchors added; {len(newp)} polities added')
+print(f'his {len(his_anchors)} anchors and rings unchanged; {len(A) - len(his_anchors)} anchors added; {len(newp)} territories added')
 os.makedirs(out, exist_ok=True)
-json.dump(db, open(out + '/polities.json', 'w')); json.dump(Rb, open(out + '/registry.json', 'w'), ensure_ascii=False, indent=2)
+json.dump(db, open(out + '/territories.json', 'w')); json.dump(Rb, open(out + '/registry.json', 'w'), ensure_ascii=False, indent=2)
 open(out + '/borders.json', 'w').write(open(b + '/borders.json').read())
 print('written', out)

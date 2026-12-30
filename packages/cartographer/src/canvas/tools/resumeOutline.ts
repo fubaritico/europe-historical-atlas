@@ -13,22 +13,22 @@ import type { OutlinePoint } from '@europe-historical-atlas/core/editor/document
 import type { HistoryStep } from '@europe-historical-atlas/core/editor/history'
 
 /**
- * Resuming an open outline with the Pen, and keeping the outline in hand when the author changes polity
+ * Resuming an open outline with the Pen, and keeping the outline in hand when the author changes territory
  * (`files/plans/cartographer/open-outlines.md`, the dev, 2026-11-05: *"an outline must be allowed not to be closed — one
- * must be able to stop it, resume it"*; *"closed or not, an outline is saved when you change polity"*).
+ * must be able to stop it, resume it"*; *"closed or not, an outline is saved when you change territory"*).
  *
- * - **A Pen click on an end of an open outline of the polity selected**, nothing in hand, takes it up: its points come
+ * - **A Pen click on an end of an open outline of the territory selected**, nothing in hand, takes it up: its points come
  *   into the Pen in order, the end clicked last, and the next clicks go on from there. A click on its other end closes
  *   it, as any outline closes on its first point.
- * - **Changing polity keeps the outline in hand** — a new one, or one taken up — open, one step of the history.
+ * - **Changing territory keeps the outline in hand** — a new one, or one taken up — open, one step of the history.
  */
 
-/** The step kind an outline kept on a change of polity, or closed after being resumed, is recorded under. */
+/** The step kind an outline kept on a change of territory, or closed after being resumed, is recorded under. */
 export const KEEP_OUTLINE_KIND = 'keep-outline'
 
 /** An end of an open outline under the pointer. */
 interface OpenEnd {
-  /** The outline's position in the polity's claim. */
+  /** The outline's position in the territory's claim. */
   at: number
   /** Its anchors. */
   ring: readonly number[]
@@ -37,14 +37,16 @@ interface OpenEnd {
 }
 
 /**
- * The end of an open outline of the polity selected nearest the pointer, within the Pen's reach.
+ * The end of an open outline of the territory selected nearest the pointer, within the Pen's reach.
  * @param context - the session and the store
- * @param polityId - the polity selected
+ * @param territoryId - the territory selected
  * @param at - the pointer, in screen pixels
  * @returns the end, or `null` when none is within reach
  */
-function openEndAt(context: BorderSnapContext, polityId: string, at: Point): OpenEnd | null {
-  const claim = context.store.getState().document.claims.find((each) => each.polity === polityId)
+function openEndAt(context: BorderSnapContext, territoryId: string, at: Point): OpenEnd | null {
+  const claim = context.store
+    .getState()
+    .document.claims.find((each) => each.territory === territoryId)
   if (claim === undefined) return null
   const onScreen = context.anchorsOnScreen()
   const ends = claim.rings.flatMap((ring, position): (OpenEnd & { index: number | undefined })[] =>
@@ -66,7 +68,7 @@ function openEndAt(context: BorderSnapContext, polityId: string, at: Point): Ope
 }
 
 /**
- * Take up an open outline of the polity selected where the Pen clicks one of its ends, nothing in hand.
+ * Take up an open outline of the territory selected where the Pen clicks one of its ends, nothing in hand.
  * @param context - the session and the store
  * @param at - the pointer, in screen pixels
  * @returns `true` when the click took an outline up — or was refused, and said
@@ -90,42 +92,44 @@ export function resumeClick(context: BorderSnapContext, at: Point): boolean {
     points.push(point)
   }
   context.session.outline = end.first ? points.reverse() : points
-  context.session.resumed = { polity: target.id, at: end.at, anchors: [...end.ring] }
+  context.session.resumed = { territory: target.id, at: end.at, anchors: [...end.ring] }
   context.report(context.words.t('resumedOutline', { name: target.name }))
   return true
 }
 
 /**
- * Keep the outline in hand, open, for the polity it was drawn for — what a change of polity does, so nothing drawn is
+ * Keep the outline in hand, open, for the territory it was drawn for — what a change of territory does, so nothing drawn is
  * lost (the dev, 2026-11-05). An outline taken up and left as it was changes nothing, and records nothing.
  * @param context - the session and the store
- * @param polityId - the polity the outline was drawn for — the one selected before the change
+ * @param territoryId - the territory the outline was drawn for — the one selected before the change
  */
-export function keepOutlineInHand(context: BorderSnapContext, polityId: string): void {
+export function keepOutlineInHand(context: BorderSnapContext, territoryId: string): void {
   const { session, store } = context
   const { resumed, outline } = session
   if (outline.length < 2) return
   const anchors = outline.map((point) => point.anchor)
-  const held = resumed?.polity === polityId ? resumed : null
+  const held = resumed?.territory === territoryId ? resumed : null
   if (
     held !== null &&
     (sameRun(anchors, held.anchors) || sameRun([...anchors].reverse(), held.anchors))
   )
     return
-  const name = store.getState().document.polities.find((polity) => polity.id === polityId)?.name
+  const name = store
+    .getState()
+    .document.territories.find((territory) => territory.id === territoryId)?.name
   if (name === undefined) {
     console.error(
-      `${TAG} the outline in hand was drawn for "${polityId}", which the map no longer holds: it is lost.`
+      `${TAG} the outline in hand was drawn for "${territoryId}", which the map no longer holds: it is lost.`
     )
     return
   }
   const step = { kind: KEEP_OUTLINE_KIND, label: context.words.t('stepKeepOutline', { name }) }
-  if (store.getState().keepOutline(polityId, held, outline, true, step)) {
+  if (store.getState().keepOutline(territoryId, held, outline, true, step)) {
     context.report(context.words.t('keptOutline', { name }))
     return
   }
   console.error(
-    `${TAG} the open outline of "${polityId}" was refused by the map: it is lost with the change of polity.`
+    `${TAG} the open outline of "${territoryId}" was refused by the map: it is lost with the change of territory.`
   )
 }
 
@@ -140,10 +144,10 @@ function sameRun(anchors: readonly (number | null)[], ring: readonly number[]): 
 }
 
 /**
- * Close the outline in hand into the polity's territory, one step: an outline the Pen took up is put back in its
+ * Close the outline in hand into the territory's ground, one step: an outline the Pen took up is put back in its
  * place, closed now; a new one is drawn, a vassal's carving its suzerain.
  * @param context - the session and the store
- * @param polityId - the polity closed
+ * @param territoryId - the territory closed
  * @param outline - the points, the closing ones laid
  * @param step - how the gesture is named
  * @param onCarved - told what the carving did
@@ -152,7 +156,7 @@ function sameRun(anchors: readonly (number | null)[], ring: readonly number[]): 
  */
 export function closeInHand(
   context: BorderSnapContext,
-  polityId: string,
+  territoryId: string,
   outline: readonly OutlinePoint[],
   step: HistoryStep,
   onCarved: (carving: Carving | CarvingHeld) => void,
@@ -160,7 +164,7 @@ export function closeInHand(
 ): boolean {
   const { resumed } = context.session
   const state = context.store.getState()
-  return resumed?.polity === polityId
-    ? state.keepOutline(polityId, resumed, outline, false, step, onCarved, front)
-    : state.drawOutline(polityId, outline, step, onCarved, front)
+  return resumed?.territory === territoryId
+    ? state.keepOutline(territoryId, resumed, outline, false, step, onCarved, front)
+    : state.drawOutline(territoryId, outline, step, onCarved, front)
 }

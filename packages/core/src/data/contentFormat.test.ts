@@ -534,7 +534,7 @@ function acceptsTerritory(territory: unknown): boolean {
   }).success
 }
 
-// CARTO-488: a territory carries its kind and the years it exists between, for the polity's form to propose.
+// CARTO-488: a territory carries its kind and the years it exists between, for the territory's form to propose.
 describe('contentFileSchema — a territory’s kind and years', () => {
   it('reads a territory with its kind and its years', () => {
     expect(

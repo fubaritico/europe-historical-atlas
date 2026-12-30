@@ -35,7 +35,7 @@ that day: **the MCP is removed; the entry is done by scripts, one command for a 
 - **What I know is the first layer of verification, before Wikipedia** (the dev, 2026-12-09) — `<year>/evidents.md`,
   « START FROM WHAT YOU KNOW » above. An alarm, never a proof.
 - **Wikipedia is only the second layer, the priming of a research — never a point of validation.** A holder needs a
-  work read; it never comes from Wikipedia alone nor from the polity drawn on our map. **The existence of a place at
+  work read; it never comes from Wikipedia alone nor from the territory drawn on our map. **The existence of a place at
   the date is verified in a work too, as far as possible** (same day).
 - **Three phases**: the setup (his axes, his names, his resources, asked by forms, one at a time; **then my own
   briefing of the ten years before the date**, written in the region's note before anything is searched), the execution

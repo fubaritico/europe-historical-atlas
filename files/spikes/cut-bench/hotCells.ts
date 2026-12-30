@@ -1,4 +1,4 @@
-// Bench (ATLAS-638): where the cut's time goes — the cells holding the most edges, and their polities.
+// Bench (ATLAS-638): where the cut's time goes — the cells holding the most edges, and their territories.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -16,8 +16,8 @@ const bbox = JSON.parse(readFileSync(resolve(ATLAS_BAKE_PATHS.publicDir, 'years/
 const meta = JSON.parse(readFileSync(ATLAS_BAKE_PATHS.heightmapMeta, 'utf8'))
 const grid = meshVertexGrid(parseHeightmapMeta(meta, 'meta'), ATLAS_BAKE_PATHS.segments)
 const { regions, authored } = readYearOnDisk(years, year, bbox)
-const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
-const names = new Map(authored.year.registry.polities.map((p) => [p.id, p.name]))
+const cut = vassalBandCut(regions, authored.year.registry.territories, authored.bbox)
+const names = new Map(authored.year.registry.territories.map((p) => [p.id, p.name]))
 const cells: { ms: number; edges: number; ix: number; iy: number; who: string }[] = []
 let total = 0
 cut.regions.forEach((region, index) => {
@@ -30,7 +30,7 @@ cut.regions.forEach((region, index) => {
     fillTrianglesIn(prepared, grid, { x0: ix, y0: iy, x1: ix + 1, y1: iy + 1 })
     const ms = performance.now() - s
     total += ms
-    const id = (regions[index] as { polityId?: string }).polityId ?? '?'
+    const id = (regions[index] as { territoryId?: string }).territoryId ?? '?'
     cells.push({ ms: +ms.toFixed(1), edges: edges.length, ix, iy, who: names.get(id) ?? id })
   }
 })

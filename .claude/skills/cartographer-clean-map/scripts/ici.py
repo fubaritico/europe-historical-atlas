@@ -5,7 +5,7 @@ import json,sys,math,collections
 sys.path.insert(0,ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose
 from shapely.geometry import Point
-d=json.load(open(sys.argv[1]+'/polities.json')); reg={p['id']:p for p in json.load(open(sys.argv[1]+'/registry.json'))['polities']}
+d=json.load(open(sys.argv[1]+'/territories.json')); reg={p['id']:p for p in json.load(open(sys.argv[1]+'/registry.json'))['territories']}
 F={i:g.buffer(0) for i,g in compose.fills(d,reg).items()}
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
 cs=[x for x in c['cities'] if x['date'].get('at',{}).get('year')==d['year']]

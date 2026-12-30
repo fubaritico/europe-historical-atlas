@@ -1,5 +1,5 @@
 """Tests of chasse_noms.py's cleaning of Wikidata's labels (the verification of 2026-12-15, on the labels the hunt of
-G2-burgondes had cached): a label's disambiguation cut, a polity named in a language of no book left out, the words for
+G2-burgondes had cached): a label's disambiguation cut, a territory named in a language of no book left out, the words for
 « kingdom » never a stem, a stem only in the books' script: python3 -I <this file>.
 """
 import os
@@ -28,7 +28,7 @@ class Labels(unittest.TestCase):
                       "Saint-Martin-des-Vignes"):
             self.assertEqual(N.clean_label(label), label)
 
-    def test_a_polity_named_in_a_language_of_no_book_is_left_out(self):
+    def test_a_territory_named_in_a_language_of_no_book_is_left_out(self):
         for label in ("Kraljevstvo Burgunda", "Burgundska kraljevina", "Läänegootide kuningriik", "Visigoottien valtakunta",
                       "Fisigoatyske Ryk", "Kerajaan Burgundian", "Koninkrijk der Bourgondiërs", "Reĝlando de la Visigotoj",
                       "Burgundiarren Erresuma"):

@@ -16,7 +16,7 @@ const YEAR = [
 
 describe('homageLevels', () => {
   describe('happy path', () => {
-    it('reads each chain from its root down to the polity', () => {
+    it('reads each chain from its root down to the territory', () => {
       const levels = homageLevels(YEAR)
       expect(levels.chainOf('france')).toEqual(['france'])
       expect(levels.chainOf('burgundy')).toEqual(['france', 'burgundy'])
@@ -123,13 +123,13 @@ describe('homageLevels', () => {
       expect(levels.blockAt('sorbs', 1)).toBe('sorbs')
     })
 
-    it('reads the block of any other polity as the one whose colour it wears', () => {
+    it('reads the block of any other territory as the one whose colour it wears', () => {
       expect([0, 1].map((level) => levels.blockAt('saxony', level))).toEqual(['franks', 'saxony'])
     })
   })
 
   describe('managed errors', () => {
-    it('breaks a loop of homage, each polity on it read as its own root, and says it once', () => {
+    it('breaks a loop of homage, each territory on it read as its own root, and says it once', () => {
       const report = vi.fn()
       const levels = homageLevels([p('a', 'b'), p('b', 'a'), p('c', 'a')], report)
       expect(levels.chainOf('a')).toEqual(['a'])
@@ -140,7 +140,7 @@ describe('homageLevels', () => {
       expect(report.mock.calls[0]?.[0]).toMatch(/^\[atlas\] homage forms a loop through "a", "b"/)
     })
 
-    it('reads a polity owing itself as its own root', () => {
+    it('reads a territory owing itself as its own root', () => {
       const report = vi.fn()
       expect(homageLevels([p('a', 'a')], report).chainOf('a')).toEqual(['a'])
       expect(report).toHaveBeenCalledTimes(1)
@@ -154,8 +154,8 @@ describe('homageLevels', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('throws on an id that names no polity of the year', () => {
-      expect(() => homageLevels(YEAR).chainOf('ghost')).toThrow(/"ghost" names no polity/)
+    it('throws on an id that names no territory of the year', () => {
+      expect(() => homageLevels(YEAR).chainOf('ghost')).toThrow(/"ghost" names no territory/)
     })
 
     // The reader refuses such a year (`checkRegistry`); asked anyway, nothing is guessed.
@@ -165,7 +165,7 @@ describe('homageLevels', () => {
   })
 
   describe('edge cases', () => {
-    it('answers a deepest level of 0 for no polity at all', () => {
+    it('answers a deepest level of 0 for no territory at all', () => {
       expect(homageLevels([]).deepest).toBe(0)
     })
 

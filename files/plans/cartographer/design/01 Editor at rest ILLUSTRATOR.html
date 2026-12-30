@@ -24,17 +24,17 @@
     </main>
 
     <aside class="dock">
-      <section class="group" data-collapsed="false" data-panel-name="Polities">
+      <section class="group" data-collapsed="false" data-panel-name="Territories">
         <div class="tabs" role="tablist" aria-label="Document panels">
-          <button class="collapse hoverable" aria-expanded="true" aria-controls="panel-polities" aria-label="Collapse the Polities panel" title="Collapse the Polities panel"></button>
-          <button role="tab" aria-selected="true">Polities</button>
+          <button class="collapse hoverable" aria-expanded="true" aria-controls="panel-territories" aria-label="Collapse the Territories panel" title="Collapse the Territories panel"></button>
+          <button role="tab" aria-selected="true">Territories</button>
           <button role="tab" aria-selected="false" class="hoverable">Registry</button>
           <span class="grow"></span>
-          <button class="tab-action hoverable" aria-label="New polity" title="New polity"></button>
+          <button class="tab-action hoverable" aria-label="New territory" title="New territory"></button>
         </div>
-        <div class="panel" id="panel-polities" role="tabpanel" aria-label="Polities">
+        <div class="panel" id="panel-territories" role="tabpanel" aria-label="Territories">
           <div class="subhead"><span>Drawn at 1100</span><span class="mono">51</span></div>
-          <div id="polity-list"></div>
+          <div id="territory-list"></div>
         </div>
       </section>
 
@@ -46,7 +46,7 @@
         <div class="tabs" role="tablist" aria-label="Inspector panels">
           <button class="collapse hoverable" aria-expanded="true" aria-controls="panel-layers" aria-label="Collapse the Layers panel" title="Collapse the Layers panel"></button>
           <button role="tab" aria-selected="true">Layers</button>
-          <button role="tab" aria-selected="false" class="hoverable" title="Details — no polity selected">Details</button>
+          <button role="tab" aria-selected="false" class="hoverable" title="Details — no territory selected">Details</button>
         </div>
         <div class="panel" id="panel-layers" role="tabpanel" aria-label="Layers"><div id="layer-list"></div></div>
       </section>
@@ -66,9 +66,9 @@
     file: 'europe-1100.json', year: 1100, zoom: '48 %', zoomStatus: '48 %',
     tool: 'navigate', swatch: null, undo: null, redo: null,
     coords: '11°34′E 48°08′N', holder: 'Holy Roman Empire · empire', scale: '6.1 km/px',
-    totals: '51 polities · 16 579 vertices · unclaimed land 55 %'
+    totals: '51 territories · 16 579 vertices · unclaimed land 55 %'
   })
-  Mock.renderPolities(document.getElementById('polity-list'))
+  Mock.renderTerritories(document.getElementById('territory-list'))
   Mock.renderLayers(document.getElementById('layer-list'))
 </script>
 </body>

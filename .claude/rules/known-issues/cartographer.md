@@ -16,7 +16,7 @@ Open issues of `packages/cartographer`, its tests and its tooling. Loaded by pat
   **The same trap from `core`, and there it blocks** (2026-11-29, CARTO-588): the write endpoint keeps the year's
   schema it loaded (`core/data/yearFormat`, a strict object), so **a key added to the year's format is refused by a
   server started before the commit** — every save of a year carrying it answers 422 (_« yearRegistry (schema) …
-  polities[132]: Invalid input »_: 1200's Duchy of Brittany, the one polity with `showInAtlas`, the dev's server up
+  territories[132]: Invalid input »_: 1200's Duchy of Brittany, the one territory with `showInAtlas`, the dev's server up
   since 27/11, the key committed on 28/11). **Remedy**: a commit that changes the year's format says, in the same
   breath, that the Cartographer's server must be restarted; the lasting one is above. **Severity: blocking until the
   restart.**
@@ -25,7 +25,7 @@ Open issues of `packages/cartographer`, its tests and its tooling. Loaded by pat
   largeur sur une répétition ; pas d'essai au lecteur d'écran, par décision du dev (_« l'accessibilité pour la
   politesse »_ dans un outil de dessin). (2)
   ARCH-001 : la règle « une flèche modifiée ne fait ni défiler la carte ni bouger le curseur de la liste » est écrite à
-  trois endroits (`controller.panFromKeys`, `PolityList`, `stackingShortcut`) ; à mettre en commun au prochain
+  trois endroits (`controller.panFromKeys`, `TerritoryList`, `stackingShortcut`) ; à mettre en commun au prochain
   raccourci du même genre. **Sévérité : cosmétique.**
 - **Recreuser un vassal après coup est impossible depuis l'outil** — CARTO-189 (16/10). Le creusement ne tourne qu'à la fermeture
   d'un contour neuf (`addOutlineCarving`), à la fermeture d'un tracé ouvert repris (05/11, `outlineActions.keepOutline`) et
@@ -50,13 +50,13 @@ Open issues of `packages/cartographer`, its tests and its tooling. Loaded by pat
   entière décale tout ce qui le suit d'une fraction. **Sévérité : cosmétique.**
 - **La revue de fin de session du 11/10 a laissé ouvert, par décision de moi, ce qui suit — aucun n'est
   bloquant pour un éditeur à un seul auteur, tout est à reprendre avec l'étape 5.** — CARTO-121, CARTO-207
-  **Accessibilité** : (1) ~~la hiérarchie de l'arbre `{Polities}` n'est pas annoncée~~ — **fait** (`1d2429c`) :
-  un texte masqué _« vassal of X »_ sur la ligne (`PolityList.tsx`). (2) ~~le changement d'outil au clavier et
+  **Accessibilité** : (1) ~~la hiérarchie de l'arbre `{Territories}` n'est pas annoncée~~ — **fait** (`1d2429c`) :
+  un texte masqué _« vassal of X »_ sur la ligne (`TerritoryList.tsx`). (2) ~~le changement d'outil au clavier et
   un déplacement dans la pile ne sont pas annoncés~~ — **fait** (`1d2429c`, `toolKeys.ts`, `arrange.ts`). (3)
   **Tracer au clavier est impossible** (plume et crayon), déjà connu pour l'étape 5 (_« the anchor
   list »_) ; le rail annonce pourtant ces outils. (4) Le groupe de la plume s'ouvre à ‹→›, sans
   `aria-keyshortcuts`. (5) Cibles de 24–30 px, densité Illustrator assumée. (6) **La poubelle désactivée ne dit pas pourquoi au clavier** (12/10,
-  A11Y-001) : un bouton `disabled` ne prend pas le focus et son `title` _« Select a polity to delete »_ ne
+  A11Y-001) : un bouton `disabled` ne prend pas le focus et son `title` _« Select a territoire to delete »_ ne
   s'entend qu'au survol. Laissé tel quel : D3 veut la poubelle grisée sans cible, et la barre d'état dit déjà
   _« Sélectionnez un pays »_. Remède si besoin : `aria-disabled` + une description masquée.
   (7) **⟨retracer⟩ ne se trace pas au clavier non plus** (14/10, A11Y-002) — même manque que (3) : le rail l'annonce
@@ -72,12 +72,12 @@ Open issues of `packages/cartographer`, its tests and its tooling. Loaded by pat
   par couche (`canvas/tools/snapLayers.ts`), la géométrie renommée `lineSnap`. (7)
   `paintRanks` est recalculé à chaque repeinture — ~50 pays, négligeable ; à mettre en cache par
   version si le document grossit. **Sévérité : à savoir.**
-- **Le menu d'empilement de `{Polities}` (11/10) a une limite connue, laissée ouverte.** — CARTO-122
-  (1) ~~Il peut déborder du bord de la fenêtre~~ — **fait** (`2c3acf8`, `ui/components/PolityStackMenu/utils/menuPlacement.ts`) : il se replie.
+- **Le menu d'empilement de `{Territories}` (11/10) a une limite connue, laissée ouverte.** — CARTO-122
+  (1) ~~Il peut déborder du bord de la fenêtre~~ — **fait** (`2c3acf8`, `ui/components/TerritoryStackMenu/utils/menuPlacement.ts`) : il se replie.
   (2) **Il est annoncé comme une liste, pas comme un menu** : c'est le `Menu` du design system, qui rend
   un `role="listbox"` d'`option`. Le remède est au design system (un `role="menu"`) : **demande rédigée le 18/10**,
   `files/plans/cartographer/ds-request-menu-role.md`, à transmettre par le dev à son Claude. **Une boucle d'hommage est refusée à la saisie depuis le 12/10**
-  (`updatePolity` / `vassalsOf`, et la liste des suzerains ne la propose pas) — l'entrée écrite ici le
+  (`updateTerritory` / `vassalsOf`, et la liste des suzerains ne la propose pas) — l'entrée écrite ici le
   11/10 disait à tort que rien ne permettait de choisir un suzerain : le formulaire l'avait depuis le
   09/10. Un fichier qui en contient une est peint en dernier, et `documentFaults` le dit une fois. **Sévérité : cosmétique.**
 - **Le texte d'erreur sous un champ n'atteint pas 4,5:1 — la palette n'a pas d'encre d'alerte assez claire.**
@@ -200,7 +200,7 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   ARCH-002): a docked panel lives in the column, a floating one in a portal on `body` (in the floating panels' layer,
 `.dock-floating`, since CARTO-710) — two parents, so React remounts it
   on each move between them. What is in the store survives; a panel's own state does not (a list's scroll, an open
-  menu, a draft in `{Polities}`' dialogue). **Remedy if it bites**: one parent for every frame, the floating ones placed
+  menu, a draft in `{Territories}`' dialogue). **Remedy if it bites**: one parent for every frame, the floating ones placed
   by `position: fixed` — and then `dockGeometry`'s `:scope > .panel-frame` must leave the floating ones out.
   **Severity: à savoir.**
 - **A stretch pasted leaves its points unselected** (2026-11-05, CARTO-345, `s22` « # 2 ») — the scenario asks for them
@@ -235,20 +235,20 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   — at every change by `state/keepView.ts`, and once more by `changeMap`'s `carryView`; redundant, harmless. (2) **Each
   keystroke in a list's filter rewrites the whole kept state**, the cities shown included (`state/keepListView.ts`) —
   not measured; debounce, flushed on `pagehide`, if a long selection ever makes typing lag. (3) **The retrace's report
-  reasons by polity, not by ring** (`core/editor/retrace.ts`, `detached`): a polity with two rings over one stretch, one
+  reasons by territory, not by ring** (`core/editor/retrace.ts`, `detached`): a territory with two rings over one stretch, one
   letting go, would be said to keep its points. **Severity: cosmétique.**
 - **The retrace's scenario still says the start moves to any anchor further along** (2026-11-13): since `4e563cb` a
   second click on a non-neighbouring anchor ends the run on a straight segment, and on an open outline the two ends are
   no neighbours. **Remedy**: `/scenarii-to-code` §7 on `s03`'s _Retracing a stretch_. **Severity: à savoir.**
-- **A polity with no colour (`none`): the form offers it, the rail's swatch does not** (2026-11-19, CARTO-484). The
+- **A territory with no colour (`none`): the form offers it, the rail's swatch does not** (2026-11-19, CARTO-484). The
   form's colour field holds three states — a colour, « automatic », « none » (`allowNone`, design system 0.10.0) — and a
   tribe set to « none » is the **name-only people** (the Sámi and the Kvens of 1100): no fill, no fade, no edge, its
   name alone; in the Cartographer it keeps the tool's blue outline, as every outline does. **Left as it is**: the rail's
   swatch offers a colour or « automatic » only (`ui/utils/colourOrAutomatic` refuses a `'none'` there), and « automatic »
-  pressed in it on a polity with no colour changes nothing (`recolouring`); the list shows the struck swatch.
-  **An overlap with a polity with no colour lays an empty stripe since 2026-12-17** (CORE-486, one rule for both
-  applications, `core/data/overlapHatches.stripeInks`): the other polity's stripes over the bare ground; a piece of
-  uncoloured polities alone is not hatched. **Severity: à savoir.**
+  pressed in it on a territory with no colour changes nothing (`recolouring`); the list shows the struck swatch.
+  **An overlap with a territory with no colour lays an empty stripe since 2026-12-17** (CORE-486, one rule for both
+  applications, `core/data/overlapHatches.stripeInks`): the other territory's stripes over the bare ground; a piece of
+  uncoloured territories alone is not hatched. **Severity: à savoir.**
 - **The sign-in (CARTO-535) leaves five points open, by my decision after its review of 2026-11-25** (the dev: « tu es
   libre »): (1) **the account gate is the page's only** — the dev server's write routes (`/__years`) take any request
   from this machine, signed in or not; harmless while the Cartographer runs on the dev's machine alone — since
@@ -261,7 +261,7 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   be reading is never closed under him. (5) **Screen-reader courtesies** (the editor's rule): the greyed « Se
   connecter » is natively `disabled` (silent at ‹Tab›), the focus is not put back on the password after a refusal,
   « Vérification… » is a live region mounted with its text. **Severity: à savoir.**
-- **Le glisser d'un pays dans `{Polities}` laisse deux points ouverts** (CARTO-457, revue du 16/11, ma décision) : un
+- **Le glisser d'un pays dans `{Territories}` laisse deux points ouverts** (CARTO-457, revue du 16/11, ma décision) : un
   relâcher hors des lignes n'est dit qu'en console, pas dans la zone de résultat ; les écouteurs du glisser se réinscrivent
   à chaque rendu du panneau (correct, le glisser vit dans une référence). **Sévérité : cosmétique.**
 - **The tabs of the maps open are a tablist half made** (2026-11-25, CARTO-556, review A11Y-001, my decision): each tab's
@@ -295,8 +295,8 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   away, never hold a wrong value. **Trigger**: the dev missing a lock — then the live list outlives a map's opening.
   (2) **The reading of a Payload territory is written twice**, the export's (`packages/cms/src/export/toContentTerritory.ts`)
   and the dev server's (`devServer/territoryList.ts`); the CMS package cannot be imported by the Cartographer. **Trigger**:
-  a field of the territories changed — then one reader in core taking `unknown`. (3) **`editPolities` rolls back by the
-  polities' array** (ARCH-005): right while `updatePolity` writes nothing else. (4) **The check's hook runs online too**,
+  a field of the territories changed — then one reader in core taking `unknown`. (3) **`editTerritories` rolls back by the
+  territories' array** (ARCH-005): right while `updateTerritory` writes nothing else. (4) **The check's hook runs online too**,
   subscribed to every document version while the dialogue is never mounted (ARCH-002 of the second batch): the bar
   re-renders at each gesture, as it does already for its undo label. (5) **« Aligner » leaves the focus on the page's
   body** when its row goes (A11Y-002), the editor's screen-reader courtesy as CARTO-498's point 3. **Severity: à savoir.**
@@ -376,7 +376,7 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   handed inline (`style={{…}}`) or a wrapped `colours` — the map slow again at every render, silently. **Remedy then**: the
   handlers behind a ref read at call time, the restart list reduced to what the canvas is made of (store, backdrop,
   layers). **Severity: à savoir.**
-- **The choice of several polities in `{Polities}` is made with the pointer only** (2026-12-21, CARTO-769, review A11Y-001
+- **The choice of several territories in `{Territories}` is made with the pointer only** (2026-12-21, CARTO-769, review A11Y-001
   · A11Y-002, my decision): ‹ctrl›/‹cmd›-click and ‹shift›-click build it; at the keyboard ‹enter› chooses one row, and
   ‹shift›+↑↓ or ‹ctrl›+‹space› are not built (declared in `s26`) — the list says `aria-multiselectable` all the same. And
   the size of the choice is said nowhere but in the confirmation's question; the dialogue keeps its fixed name. **Trigger**:
@@ -384,18 +384,18 @@ return`), le second setup sort immédiatement : il n'enregistre **aucun** nouvel
   stacking shortcuts (‹cmd›+arrows) kept, and a live region already mounted for the count. **Remedy for both, later**:
   the rule lifted into the design system's behaviours (a list-selection service, its keys with it), which the dev
   asked about the same evening. **Severity: cosmétique** (the editor's courtesy).
-- **« Synchronize polity » and « Ajouter au CMS » without a Wikidata id leave two points open** (2026-12-23, CARTO-794, before its review):
+- **« Synchronize territory » and « Ajouter au CMS » without a Wikidata id leave two points open** (2026-12-23, CARTO-794, before its review):
   (1) **a creation cut after the CMS accepted it is made twice** when the territory has no Wikidata id: the page says « Rien n'a été
   écrit » and the form open does not read the CMS again — close and reopen it: the first one then shows among the records of a like name
-  (`core/data/similarTerritories.ts`). A record whose name shares no word with the polity's (« Principality of Hum », « Zachlumie ») is not
-  proposed: 13 of the 1 493 tied polities of 1100 to 1500, measured by hiding their identifiers — the search by typing stays. (2) ~~a suzerain corrected in
+  (`core/data/similarTerritories.ts`). A record whose name shares no word with the territory's (« Principality of Hum », « Zachlumie ») is not
+  proposed: 13 of the 1 493 tied territories of 1100 to 1500, measured by hiding their identifiers — the search by typing stays. (2) ~~a suzerain corrected in
   place keeps the citations of the reading it replaces~~ and (3) ~~several suzerains in force are corrected one only~~ — done on 2026-12-23
   (CMS-797): what is in force is ended or put in the bin whole, never rewritten; the dialogue still *shows* the first only. (4) The map named with a proposed suzerain is its **year** (« 1300 »), never its folder (`1300-sans-gisco`).
   **Trigger**: the dev's walk. **Severity: à savoir** ((1) gênant if it happens).
-- **The polities' menu leaves two points open, by my decision after its review** (2026-12-23, CARTO-795): (1) `PolityDialogs` and what only it
-  uses still live in `ui/components/PolitiesPanel/internal/`, though the editor mounts them and no longer the panel; their own folder
-  asks to split the panel's catalogue and `utils/polityDeletion`. (2) The focus goes back to the list by the class `.polities__list`, read
-  in `utils/focusPolityList.ts` and `hooks/useArrangeMenu.ts`: renamed in `PolityList`, it would stop without a word. **Trigger**: the next change
+- **The territories' menu leaves two points open, by my decision after its review** (2026-12-23, CARTO-795): (1) `TerritoryDialogs` and what only it
+  uses still live in `ui/components/TerritoriesPanel/internal/`, though the editor mounts them and no longer the panel; their own folder
+  asks to split the panel's catalogue and `utils/territoryDeletion`. (2) The focus goes back to the list by the class `.territories__list`, read
+  in `utils/focusTerritoryList.ts` and `hooks/useArrangeMenu.ts`: renamed in `TerritoryList`, it would stop without a word. **Trigger**: the next change
   of either file. **Severity: cosmétique**.
-- **The locks of an aligned polity are gone** (2026-12-23, CARTO-794): what the entry on [Check this year] says of them (its point 1) no longer
+- **The locks of an aligned territory are gone** (2026-12-23, CARTO-794): what the entry on [Check this year] says of them (its point 1) no longer
   holds.

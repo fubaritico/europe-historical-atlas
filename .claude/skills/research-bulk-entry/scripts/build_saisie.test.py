@@ -87,7 +87,7 @@ def run(tmp, base=None):
                           capture_output=True, text=True)
 
 
-PAZIN = {"territory": "comté de Pazin", "titleId": None, "date": "1400", "topPolityQid": "Q131964",
+PAZIN = {"territory": "comté de Pazin", "titleId": None, "date": "1400", "topTerritoryQid": "Q131964",
          "expectedMacroQid": "Q131964", "chain": [
     {"lord": "comté de Pazin", "holdsOf": "ducs d'Autriche", "holdsOfQid": None, "status": "vassal"},
     {"lord": "ducs d'Autriche", "holdsOf": None, "status": "sovereign"}]}

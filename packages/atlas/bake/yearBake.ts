@@ -144,7 +144,7 @@ function bakeNamesEveryLanguage(
   const measure = faceMeasure(readFileSync(paths.face))
   const files = {
     registry: readJson(resolve(folder, 'registry.json')),
-    polities: readJson(resolve(folder, 'polities.json')),
+    territories: readJson(resolve(folder, 'territories.json')),
     borders: readJson(resolve(folder, 'borders.json')),
   }
   return LOCALES.map((locale) => ({

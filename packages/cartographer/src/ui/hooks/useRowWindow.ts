@@ -18,7 +18,7 @@ export interface RowWindowHandle {
 }
 
 /**
- * The rows of a long list — `{Cities}`', `{Polities}`' — that are in view (CARTO-485, `rowWindow`), bound to the list element: its scroll and its
+ * The rows of a long list — `{Cities}`', `{Territories}`' — that are in view (CARTO-485, `rowWindow`), bound to the list element: its scroll and its
  * height are listened to, and the window moves **only when the first row in view changes** — a scroll within a row
  * renders nothing.
  * @param count - how many rows the list holds

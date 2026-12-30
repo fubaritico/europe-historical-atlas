@@ -3,7 +3,7 @@
  *
  * Lossy and one-way by design: the export is for rendering, the folder is the truth
  * (`files/plans/cartographer/scenarii/s04-save-and-reopen.md`). Shared anchors become duplicated
- * coordinates in each polity's rings, which is correct for a consumer that modifies nothing.
+ * coordinates in each territory's rings, which is correct for a consumer that modifies nothing.
  *
  * **Three conversions here are not obvious, and each would have failed quietly:**
  *
@@ -22,7 +22,7 @@
 import { paintRanks } from './paintOrder'
 
 import type { RegionPayload } from './regionSource'
-import type { AuthoredYear, YearPolity } from './yearFormat'
+import type { AuthoredYear, YearTerritory } from './yearFormat'
 import type { GeoBounds } from '../geo/mercator'
 
 /**
@@ -52,16 +52,16 @@ function resolveRing(
 
 /**
  * Adapt one claim into a region, flattening the identity the registry holds.
- * @param claim - what the polity holds
- * @param polity - its registry entry
- * @param byId - every polity of the year, for the suzerain's name
+ * @param claim - what the territory holds
+ * @param territory - its registry entry
+ * @param byId - every territory of the year, for the suzerain's name
  * @param anchors - the year's anchor table
  * @returns the region, or `null` when no ring survived
  */
 function toRegion(
-  claim: AuthoredYear['polities']['claims'][number],
-  polity: YearPolity,
-  byId: ReadonlyMap<string, YearPolity>,
+  claim: AuthoredYear['territories']['claims'][number],
+  territory: YearTerritory,
+  byId: ReadonlyMap<string, YearTerritory>,
   anchors: readonly [number, number][]
 ): RegionPayload['regions'][number] | null {
   const rings: [number, number][][] = []
@@ -70,17 +70,17 @@ function toRegion(
     if (resolved !== null) rings.push(resolved)
   }
   if (rings.length === 0) return null
-  const suzerain = polity.suzerain === null ? undefined : byId.get(polity.suzerain)
+  const suzerain = territory.suzerain === null ? undefined : byId.get(territory.suzerain)
   return {
-    name: polity.name,
+    name: territory.name,
     // The suzerain's *name*, not its id: the atlas groups and pins on display names, and this is the
     // "name written flat" the format promises. A suzerain the registry lacks was refused upstream.
     subjectTo: suzerain?.name ?? null,
     // OHM carries no equivalent of historical-basemaps' PARTOF, and the format declares none. Saying
     // `null` is the honest answer; inventing a grouping here would be a second source of truth.
     partOf: null,
-    // Carried so the atlas paints it in the Cartographer's colour, which is decided per polity id.
-    polityId: polity.id,
+    // Carried so the atlas paints it in the Cartographer's colour, which is decided per territory id.
+    territoryId: territory.id,
     rings,
   }
 }
@@ -92,18 +92,18 @@ function toRegion(
  * @returns the payload, ready for `projectRegions`
  */
 export function toRegionPayload(year: AuthoredYear, bbox: GeoBounds): RegionPayload {
-  const byId = new Map(year.registry.polities.map((polity) => [polity.id, polity]))
+  const byId = new Map(year.registry.territories.map((territory) => [territory.id, territory]))
   // Back to front. A loop of homage cannot reach here: `assembleAuthoredYear` refuses it on load, and
-  // refuses a claim naming no polity — so every claim has a rank, and `?? -1` only satisfies the type.
-  const rank = paintRanks(year.registry.polities)
-  const ordered = year.polities.claims
-    .map((claim) => ({ claim, polity: byId.get(claim.polity) }))
-    .sort((a, b) => (rank.get(a.claim.polity) ?? -1) - (rank.get(b.claim.polity) ?? -1))
+  // refuses a claim naming no territory — so every claim has a rank, and `?? -1` only satisfies the type.
+  const rank = paintRanks(year.registry.territories)
+  const ordered = year.territories.claims
+    .map((claim) => ({ claim, territory: byId.get(claim.territory) }))
+    .sort((a, b) => (rank.get(a.claim.territory) ?? -1) - (rank.get(b.claim.territory) ?? -1))
 
   const regions: RegionPayload['regions'] = []
-  for (const { claim, polity } of ordered) {
-    if (polity === undefined) continue // refused upstream; never named as an unknown power
-    const region = toRegion(claim, polity, byId, year.polities.anchors)
+  for (const { claim, territory } of ordered) {
+    if (territory === undefined) continue // refused upstream; never named as an unknown power
+    const region = toRegion(claim, territory, byId, year.territories.anchors)
     if (region !== null) regions.push(region)
   }
 

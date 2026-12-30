@@ -2,12 +2,12 @@ import { kmBetween, kmToSegment, toKm } from './geo.mjs'
 import { holdersAt, ringPoints } from './yearMap.mjs'
 
 /**
- * A polity's coasts against the coast the Pen follows — the measure of the cleaning's second step (the dev,
+ * A territory's coasts against the coast the Pen follows — the measure of the cleaning's second step (the dev,
  * 2026-11-08: the coasts before the islands). Pure.
  *
- * A **free run** is a stretch of a polity's ring no other polity draws: between two anchors it shares with its
+ * A **free run** is a stretch of a territory's ring no other territory draws: between two anchors it shares with its
  * neighbours (where a land border meets the sea), it faces the sea or nobody's ground. Matched to the coast — both ends
- * near the same coast contour, the stretch running along it — it is a **coast run** to retrace: aim the polity, ‹R›,
+ * near the same coast contour, the stretch running along it — it is a **coast run** to retrace: aim the territory, ‹R›,
  * its first anchor, the coast, its last anchor. A free run that runs along no coast (a border with nobody's land) is
  * left: it is not a coast.
  */
@@ -27,9 +27,9 @@ export const ON_COAST_KM = 0.05
 export const ALONG_KM = 25
 
 /**
- * The polities drawing each edge, keyed by its two anchors in order.
+ * The territories drawing each edge, keyed by its two anchors in order.
  * @param {YearMap} map - the map
- * @returns {Map<string, Set<string>>} edge → polities
+ * @returns {Map<string, Set<string>>} edge → territories
  */
 export function edgeHolders(map) {
   /** @type {Map<string, Set<string>>} */
@@ -41,7 +41,7 @@ export function edgeHolders(map) {
         const b = ring[(i + 1) % ring.length]
         const key = a < b ? `${a}-${b}` : `${b}-${a}`
         const set = holders.get(key) ?? new Set()
-        set.add(claim.polity)
+        set.add(claim.territory)
         holders.set(key, set)
       }
     }
@@ -50,18 +50,18 @@ export function edgeHolders(map) {
 }
 
 /**
- * The free runs of a polity: maximal stretches of its rings whose every edge no other polity draws, between two
- * anchors that are not free on both sides. A ring wholly free (an island, a polity alone) has none: its coast is an
+ * The free runs of a territory: maximal stretches of its rings whose every edge no other territory draws, between two
+ * anchors that are not free on both sides. A ring wholly free (an island, a territory alone) has none: its coast is an
  * island's gesture, not a retrace.
  * @param {YearMap} map - the map
- * @param {string} polity - the polity
+ * @param {string} territory - the territory
  * @param {Map<string, Set<string>>} holders - from {@link edgeHolders}
  * @returns {{ ring: number, anchors: number[] }[]} each run's anchors, first and last shared
  */
-export function freeRuns(map, polity, holders) {
+export function freeRuns(map, territory, holders) {
   /** @type {{ ring: number, anchors: number[] }[]} */
   const runs = []
-  const claim = map.claims.find((c) => c.polity === polity)
+  const claim = map.claims.find((c) => c.territory === territory)
   if (claim === undefined) return runs
   claim.rings.forEach((ring, index) => {
     const n = ring.length
@@ -191,9 +191,9 @@ export function matchRun(run, contours, { endKm = END_KM, alongKm = ALONG_KM } =
  * Every coast run of a map, ready to retrace.
  * @param {YearMap} map - the map
  * @param {readonly { points: LonLat[], closed: boolean }[]} contours - the coast
- * @returns {{ runs: { polity: string, from: number, to: number, interior: number, interiorAt: LonLat[],
+ * @returns {{ runs: { territory: string, from: number, to: number, interior: number, interiorAt: LonLat[],
  *   path: LonLat[], km: number }[],
- *   refused: { polity: string, from: number, to: number, why: string }[] }} the runs to retrace, and the free runs
+ *   refused: { territory: string, from: number, to: number, why: string }[] }} the runs to retrace, and the free runs
  *   left with the reason
  */
 export function coastRuns(map, contours) {
@@ -201,22 +201,22 @@ export function coastRuns(map, contours) {
   const runs = []
   const refused = []
   for (const claim of map.claims) {
-    for (const run of freeRuns(map, claim.polity, holders)) {
+    for (const run of freeRuns(map, claim.territory, holders)) {
       for (const anchors of nearCoast(map, run.anchors, contours)) {
         const points = ringPoints(map, anchors)
         const from = anchors[0]
         const to = anchors[anchors.length - 1]
         const match = matchRun(points, contours)
-        if ('refused' in match) refused.push({ polity: claim.polity, from, to, why: match.refused })
+        if ('refused' in match) refused.push({ territory: claim.territory, from, to, why: match.refused })
         // Already on the coast — retraced before, or drawn on it: its ends are the land borders, off the shore.
         else if (points.slice(1, -1).every((p) => meanKmTo([p], match.path) <= ON_COAST_KM)) continue
         else
           runs.push({
-            polity: claim.polity,
+            territory: claim.territory,
             from,
             to,
             interior: anchors.length - 2,
-            // Where the run's own anchors are, so the pilot can check they left the polity after the retrace.
+            // Where the run's own anchors are, so the pilot can check they left the territory after the retrace.
             interiorAt: points.slice(1, -1),
             ...match,
           })
@@ -235,14 +235,14 @@ export const INLAND_REACH_KM = 40
 /** A retrace changes at most this many km² per km of the old stretch: a coarse coast is wrong by tens of km, not more. */
 export const AREA_PER_KM = 40
 
-/** Above this share of its coast path held by another polity, a run would take a neighbour's ground: refused. */
+/** Above this share of its coast path held by another territory, a run would take a neighbour's ground: refused. */
 export const OTHERS_MAX = 0.3
 
 /**
- * The junction point of a run's end: walking the polity's ring away from the run, the first place on land at least
+ * The junction point of a run's end: walking the territory's ring away from the run, the first place on land at least
  * {@link INLAND_KM} from the shore — an anchor when one is there, else a point to insert on the edge it lies on.
  * @param {YearMap} map - the map
- * @param {readonly number[]} ring - the polity's ring
+ * @param {readonly number[]} ring - the territory's ring
  * @param {number} at - the end's position in the ring
  * @param {1 | -1} away - the way along the ring that leaves the run
  * @param {readonly { points: LonLat[] }[]} contours - the coast
@@ -280,7 +280,7 @@ export function junctionPoint(map, ring, at, away, contours, isLand, inlandKm = 
 }
 
 /**
- * The signed area between a polity's old stretch and its new coast, in km² — what the retrace should change.
+ * The signed area between a territory's old stretch and its new coast, in km² — what the retrace should change.
  * @param {readonly LonLat[]} old - the old stretch, from junction to junction
  * @param {readonly LonLat[]} path - the coast between them
  * @returns {number} the area, unsigned
@@ -300,18 +300,18 @@ export function areaBetween(old, path) {
 
 /**
  * Every coast run planned the dev's way: a junction point inland at each end, the coast between, the old anchors that
- * leave, and the area the polity should gain or lose — refused when the coast runs through another polity.
+ * leave, and the area the territory should gain or lose — refused when the coast runs through another territory.
  * @param {YearMap} map - the map
  * @param {readonly { points: LonLat[], closed: boolean }[]} contours - the coast
  * @param {(p: LonLat) => boolean} isLand - the mask
- * @returns {{ runs: object[], refused: { polity: string, at: LonLat, why: string }[] }} the plans, and the runs left
+ * @returns {{ runs: object[], refused: { territory: string, at: LonLat, why: string }[] }} the plans, and the runs left
  */
 export function junctionRuns(map, contours, isLand) {
   const holders = edgeHolders(map)
   const runs = []
   const refused = []
   for (const claim of map.claims) {
-    for (const run of freeRuns(map, claim.polity, holders)) {
+    for (const run of freeRuns(map, claim.territory, holders)) {
       const ring = claim.rings[run.ring]
       for (const anchors of nearCoast(map, run.anchors, contours)) {
         const points = ringPoints(map, anchors)
@@ -327,29 +327,29 @@ export function junctionRuns(map, contours, isLand) {
           junctionPoint(map, ring, endAt, 1, contours, isLand) ??
           junctionPoint(map, ring, endAt, 1, contours, isLand, 1)
         if (start === null || end === null) {
-          refused.push({ polity: claim.polity, at, why: 'no junction point inland within reach' })
+          refused.push({ territory: claim.territory, at, why: 'no junction point inland within reach' })
           continue
         }
         const leaving = [...[...start.passed].reverse(), ...anchors, ...end.passed]
         const old = [start.point, ...leaving.map((a) => map.anchors[a]), end.point]
         const match = matchRun(old, contours)
         if ('refused' in match) {
-          refused.push({ polity: claim.polity, at, why: match.refused })
+          refused.push({ territory: claim.territory, at, why: match.refused })
           continue
         }
-        const others = match.path.filter((p) => holdersAt(map, p).some((h) => h !== claim.polity)).length
+        const others = match.path.filter((p) => holdersAt(map, p).some((h) => h !== claim.territory)).length
         if (others > OTHERS_MAX * match.path.length) {
-          refused.push({ polity: claim.polity, at, why: `its coast runs through another polity (${others}/${match.path.length})` })
+          refused.push({ territory: claim.territory, at, why: `its coast runs through another territory (${others}/${match.path.length})` })
           continue
         }
         const expectedKm2 = areaBetween(old, match.path)
         const lengthKm = old.slice(1).reduce((s, p, k) => s + kmBetween(old[k], p), 0)
         if (expectedKm2 > AREA_PER_KM * Math.max(lengthKm, 1)) {
-          refused.push({ polity: claim.polity, at, why: `it would change ${expectedKm2.toFixed(0)} km² for ${lengthKm.toFixed(0)} km` })
+          refused.push({ territory: claim.territory, at, why: `it would change ${expectedKm2.toFixed(0)} km² for ${lengthKm.toFixed(0)} km` })
           continue
         }
         runs.push({
-          polity: claim.polity,
+          territory: claim.territory,
           startAt: start.point,
           startEdge: start.edge === null ? null : start.edge.map((a) => map.anchors[a]),
           endAt: end.point,
@@ -367,7 +367,7 @@ export function junctionRuns(map, contours, isLand) {
 }
 
 /**
- * The lobes to cut: an island a polity holds through a ring that also holds the mainland (Sicily with Calabria, the
+ * The lobes to cut: an island a territory holds through a ring that also holds the mainland (Sicily with Calabria, the
  * Aegean islands with Greece and Anatolia) is freed by retracing the mainland's coast across the lobe the ring makes
  * round it — the dev's gesture, 2026-11-08: *"tu enlèves la Sicile, tu fermes l'Italie, tu redessines la Sicile"*. The
  * lobe is the ring's anchors nearer the island than any other land; its two neighbours on the ring are the retrace's
@@ -382,11 +382,11 @@ export function lobeCuts(map, contours, islands) {
   const plans = new Map()
   const refused = []
   for (const island of islands) {
-    const claim = map.claims.find((c) => c.polity === island.owner)
+    const claim = map.claims.find((c) => c.territory === island.owner)
     const inside = samplesInsideRing(island.points)
     const ring = claim?.rings.find((r) => insideOf(inside, ringPoints(map, r)))
     if (ring === undefined) {
-      refused.push({ island: island.id, why: 'no ring of its polity holds it' })
+      refused.push({ island: island.id, why: 'no ring of its territory holds it' })
       continue
     }
     const others = contours.filter((c) => c.id !== island.id && c.land)
@@ -434,15 +434,15 @@ export function lobeCuts(map, contours, islands) {
       refused.push({ island: island.id, why: `the mainland coast between its ends runs ${path.length} points` })
       continue
     }
-    // A mainland coast another polity holds is not this polity's to close on (the Vikings on Alba's Kintyre, 2026-11-08).
+    // A mainland coast another territory holds is not this territory's to close on (the Vikings on Alba's Kintyre, 2026-11-08).
     const held = path.filter((p) => holdersAt(map, p).some((h) => h !== island.owner)).length
     if (held > OTHERS_MAX * path.length) {
-      refused.push({ island: island.id, why: `the mainland coast is another polity's (${held}/${path.length})` })
+      refused.push({ island: island.id, why: `the mainland coast is another territory's (${held}/${path.length})` })
       continue
     }
     const old = [pa, ...lobe.map((x) => map.anchors[x]), pb]
     plans.set(key, {
-      polity: island.owner,
+      territory: island.owner,
       startAt: pa,
       startEdge: null,
       endAt: pb,
@@ -493,7 +493,7 @@ function insideOf(points, ring) {
 /**
  * The parts of a free run that lie along a coast: its maximal stretches of anchors within {@link END_KM} of one. A free
  * run can leave a border with nobody's ground inland (the steppe, a desert), follow the sea, and go inland again; only
- * the part along the sea is a coast, retraced between two of the polity's own anchors.
+ * the part along the sea is a coast, retraced between two of the territory's own anchors.
  * @param {YearMap} map - the map
  * @param {readonly number[]} anchors - the run's anchors, in order
  * @param {readonly { points: LonLat[] }[]} contours - the coast
@@ -541,14 +541,14 @@ export function crossesSea(a, b, isLand) {
 }
 
 /**
- * The sea cuts of a map — the dev's gesture for a polity whose ring spans a sea (the Aegean between Greece and
+ * The sea cuts of a map — the dev's gesture for a territory whose ring spans a sea (the Aegean between Greece and
  * Anatolia, a strait): erase the edges that cross the sea, which cuts the ring into pieces, then close each piece with
- * the Pen along its own coast, on the side the polity held. Only edges no other polity draws are erased, so no
+ * the Pen along its own coast, on the side the territory held. Only edges no other territory draws are erased, so no
  * neighbour is ever opened. Each piece's coast is the way round its contour that runs mostly inside the old ring.
  * @param {YearMap} map - the map
  * @param {readonly { points: LonLat[], closed: boolean }[]} contours - the coast, every contour
  * @param {(p: LonLat) => boolean} isLand - the mask
- * @returns {{ plans: object[], refused: { polity: string, why: string }[] }} one plan per ring cut, and the rings left
+ * @returns {{ plans: object[], refused: { territory: string, why: string }[] }} one plan per ring cut, and the rings left
  */
 export function seaCuts(map, contours, isLand) {
   const holders = edgeHolders(map)
@@ -603,10 +603,10 @@ export function seaCuts(map, contours, isLand) {
         }
         closings.push({ endAt: last, startAt: first, path: best.path })
       }
-      if (why !== null) refused.push({ polity: claim.polity, why })
+      if (why !== null) refused.push({ territory: claim.territory, why })
       else {
         const edges = ring.flatMap((a, i) => (sea[i] ? [[map.anchors[a], map.anchors[ring[(i + 1) % n]]]] : []))
-        plans.push({ polity: claim.polity, edges, closings })
+        plans.push({ territory: claim.territory, edges, closings })
       }
     })
   }
@@ -633,7 +633,7 @@ function insideRingEO(p, ring) {
  * The lobes' refusals, each placed on its island — never at 0,0 (review of 2026-11-09).
  * @param {readonly { island: number, why: string }[]} refused - from {@link lobeCuts}
  * @param {readonly { id: number, points: readonly LonLat[] }[]} islands - the islands it was given
- * @returns {{ polity: string, at: LonLat, why: string }[]} each refusal, named by its island, at its first coast point
+ * @returns {{ territory: string, at: LonLat, why: string }[]} each refusal, named by its island, at its first coast point
  * @throws when a refusal names an island not given: a defect of the measure, said aloud
  */
 export function placeLobeRefusals(refused, islands) {
@@ -641,6 +641,6 @@ export function placeLobeRefusals(refused, islands) {
   return refused.map((r) => {
     const at = placeOf.get(r.island)
     if (at === undefined) throw new Error(`[cartographer-draw] lobeCuts refused island #${r.island}, not one of the islands given`)
-    return { polity: `island #${r.island}`, at, why: r.why }
+    return { territory: `island #${r.island}`, at, why: r.why }
   })
 }

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FREE_POINT_PROVENANCE } from '../../state/editionSlice'
 import { screenToLonLatOnBackdrop } from '../../viewport/projection'
 import { TEST_BACKDROP_FRAME } from '../../viewport/testFrame'
-import { testGestureContext, testPolity, testStore } from '../testGestureContext'
+import { testGestureContext, testStore, testTerritory } from '../testGestureContext'
 
 import { anchorClick, anchorHit, anchorSentence, borderRunTo } from './borderSnap'
 
@@ -29,8 +29,8 @@ const HEXAGON: [number, number][] = [
  */
 function openContext() {
   const store = testStore()
-  store.getState().createPolity(testPolity('fr'), { kind: 'create', label: 'fr' })
-  store.getState().createPolity(testPolity('hre'), { kind: 'create', label: 'hre' })
+  store.getState().createTerritory(testTerritory('fr'), { kind: 'create', label: 'fr' })
+  store.getState().createTerritory(testTerritory('hre'), { kind: 'create', label: 'hre' })
   const points = HEXAGON.map((at) => {
     const lonLat = screenToLonLatOnBackdrop(at, TEST_BACKDROP_FRAME, store.getState().viewport)
     if (lonLat === null) throw new Error('off the backdrop')

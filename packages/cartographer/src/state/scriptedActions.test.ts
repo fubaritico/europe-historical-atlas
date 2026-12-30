@@ -18,7 +18,7 @@ const REPLACE: HistoryStep = { kind: 'replace-run', label: 'replace a run' }
  */
 function openStore() {
   const document = sharedBorderDocument()
-  document.polities.push({
+  document.territories.push({
     id: 'county',
     name: 'County',
     rank: 'county',
@@ -63,8 +63,8 @@ describe('scriptedActions', () => {
       expect(store.getState().undoLabel).toBe('place a ring')
       store.getState().undo()
       const { document } = store.getState()
-      expect(document.claims.find((claim) => claim.polity === 'county')).toBeUndefined()
-      expect(document.claims.find((claim) => claim.polity === 'hre')?.rings).toHaveLength(1)
+      expect(document.claims.find((claim) => claim.territory === 'county')).toBeUndefined()
+      expect(document.claims.find((claim) => claim.territory === 'hre')?.rings).toHaveLength(1)
       expect(document.anchors).toHaveLength(anchors)
     })
 
@@ -90,7 +90,7 @@ describe('scriptedActions', () => {
       expect(answer.ok).toBe(false)
       expect(store.getState().canUndo).toBe(false)
       expect(console.warn).toHaveBeenCalledWith(
-        '[Cartographer] placeRing refused: no polity "nobody" on this map'
+        '[Cartographer] placeRing refused: no territory "nobody" on this map'
       )
     })
 

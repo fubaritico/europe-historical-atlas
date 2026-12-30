@@ -1,57 +1,57 @@
 /**
  * A map confronted with the CMS (CARTO-568, `s10`'s « the map against the CMS »). The dev's calls: the CMS is the only
- * source of truth (2026-11-25); the map keeps each polity's name and dates, aligned on the CMS's (2026-11-27). **They are
- * locked no more** (the dev, 2026-12-23): either side is corrected, then the two synchronised (`politySync`).
+ * source of truth (2026-11-25); the map keeps each territory's name and dates, aligned on the CMS's (2026-11-27). **They are
+ * locked no more** (the dev, 2026-12-23): either side is corrected, then the two synchronised (`territorySync`).
  *
- * - a polity tied by **its territory's number** is aligned with the others at once;
- * - a polity tied by **its Wikidata item only** is aligned one at a time, on the author's click — Cliopatria's items are
+ * - a territory tied by **its record's number** is aligned with the others at once;
+ * - a territory tied by **its Wikidata item only** is aligned one at a time, on the author's click — Cliopatria's items are
  *   sometimes wrong (« Buyid Dynasty » carries the Abbasid Caliphate's) — and aligning it writes the number;
  * - the name taken is the CMS's French one, the register's own;
  * - **a date the CMS does not have is never erased**: the map keeps its own, editable, listed « to enter in the CMS ».
  *
- * Pure: the territories are read by the caller, live from the CMS.
+ * Pure: the records are read by the caller, live from the CMS.
  */
 
 import type { ContentTerritory } from './contentFormat'
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 
-/** The two dates a polity and a territory both carry. */
+/** The two dates a territory and a record both carry. */
 export type DateField = 'existsFrom' | 'existsTo'
 
 /** The dates, in the form's order. */
 const DATE_FIELDS: readonly DateField[] = ['existsFrom', 'existsTo']
 
-/** A polity of the map, as a check names it. */
-export interface PolityNamed {
+/** A territory of the map, as a check names it. */
+export interface TerritoryNamed {
   /** Its id on the map. */
   readonly id: string
   /** Its name on the map. */
   readonly name: string
 }
 
-/** A polity tied to nothing in the CMS. */
-export interface UntiedPolity extends PolityNamed {
+/** A territory tied to nothing in the CMS. */
+export interface UntiedTerritory extends TerritoryNamed {
   /**
-   * Why: `none` — neither a number nor a Wikidata item the CMS knows; `missing` — it carries a number no territory of the
+   * Why: `none` — neither a number nor a Wikidata item the CMS knows; `missing` — it carries a number no record of the
    * CMS has any more (removed or merged since).
    */
   readonly reason: 'none' | 'missing'
   /** The number it carries, when `missing`. */
-  readonly territory?: number
+  readonly cmsId?: number
 }
 
-/** A polity tied to a territory of the CMS, and how far apart the two are. */
-export interface TiedPolity extends PolityNamed {
-  /** The territory. */
+/** A territory tied to a record of the CMS, and how far apart the two are. */
+export interface TiedTerritory extends TerritoryNamed {
+  /** The record. */
   readonly cms: ContentTerritory
-  /** How it is tied: by its territory's number, or by its Wikidata item only. */
+  /** How it is tied: by its record's number, or by its Wikidata item only. */
   readonly tie: 'number' | 'wikidata'
   /** Whether its name is not the CMS's French name. */
   readonly nameDiffers: boolean
   /**
-   * Whether it carries another Wikidata item than its territory's — a polity tied by number to one territory and, by
+   * Whether it carries another Wikidata item than its record's — a territory tied by number to one record and, by
    * `territoryMatch.sameTerritory` (Wikidata first, the dev's rule of 2026-11-16), to another: the atlas would name it
-   * after that other one. Aligning writes the territory's item.
+   * after that other one. Aligning writes the record's item.
    */
   readonly wikidataDiffers: boolean
   /** The dates the CMS gives and the map writes otherwise. */
@@ -62,126 +62,128 @@ export interface TiedPolity extends PolityNamed {
 
 /** A map confronted with the CMS, in the map's order within each group. */
 export interface MapAlignment {
-  /** The polities tied to nothing. */
-  readonly untied: readonly UntiedPolity[]
+  /** The territories tied to nothing. */
+  readonly untied: readonly UntiedTerritory[]
   /** Tied by number, and apart from the CMS in their name or a date: aligned all at once. */
-  readonly toAlign: readonly TiedPolity[]
+  readonly toAlign: readonly TiedTerritory[]
   /** Tied by their Wikidata item only: each aligned on the author's click, which writes its number. */
-  readonly toConfirm: readonly TiedPolity[]
+  readonly toConfirm: readonly TiedTerritory[]
   /** Tied by number, with a date the CMS lacks — whether or not anything else differs. */
-  readonly toEnterInCms: readonly TiedPolity[]
+  readonly toEnterInCms: readonly TiedTerritory[]
 }
 
 /**
- * A territory's date, an export written before CARTO-488 carrying none read as « none given ».
- * @param territory - the territory
+ * A record's date, an export written before CARTO-488 carrying none read as « none given ».
+ * @param record - the record
  * @param field - which date
  * @returns the year, or `null`
  */
-function cmsDate(territory: ContentTerritory, field: DateField): number | null {
-  return territory[field] ?? null
+function cmsDate(record: ContentTerritory, field: DateField): number | null {
+  return record[field] ?? null
 }
 
 /**
- * How a polity is tied to the CMS: by its number when it carries one — the author's or the alignment's choice —, else
+ * How a territory is tied to the CMS: by its number when it carries one — the author's or the alignment's choice —, else
  * by its Wikidata item.
- * @param polity - the polity
- * @param byNumber - the territories by number
- * @param byWikidata - the territories by Wikidata item
- * @returns the territory and the tie, `missing` for a number the CMS no longer has, or `null` when nothing ties it
+ * @param territory - the territory
+ * @param byNumber - the records by number
+ * @param byWikidata - the records by Wikidata item
+ * @returns the record and the tie, `missing` for a number the CMS no longer has, or `null` when nothing ties it
  */
 function tieOf(
-  polity: Pick<YearPolity, 'wikidata' | 'territory'>,
+  territory: Pick<YearTerritory, 'wikidata' | 'cmsId'>,
   byNumber: ReadonlyMap<number, ContentTerritory>,
   byWikidata: ReadonlyMap<string, ContentTerritory>
-): { cms: ContentTerritory; tie: TiedPolity['tie'] } | 'missing' | null {
-  if (polity.territory !== undefined) {
-    const cms = byNumber.get(polity.territory)
+): { cms: ContentTerritory; tie: TiedTerritory['tie'] } | 'missing' | null {
+  if (territory.cmsId !== undefined) {
+    const cms = byNumber.get(territory.cmsId)
     return cms === undefined ? 'missing' : { cms, tie: 'number' }
   }
-  const cms = polity.wikidata === null ? undefined : byWikidata.get(polity.wikidata)
+  const cms = territory.wikidata === null ? undefined : byWikidata.get(territory.wikidata)
   return cms === undefined ? null : { cms, tie: 'wikidata' }
 }
 
 /**
- * Whether a polity and its territory carry two different Wikidata items — the case where the number ties one territory
+ * Whether a territory and its record carry two different Wikidata items — the case where the number ties one record
  * and `sameTerritory`, which compares the items first, another.
- * @param polity - the polity
- * @param cms - its territory
+ * @param territory - the territory
+ * @param cms - its record
  * @returns whether both carry an item, and they differ
  */
 function wikidataConflict(
-  polity: Pick<YearPolity, 'wikidata'>,
+  territory: Pick<YearTerritory, 'wikidata'>,
   cms: Pick<ContentTerritory, 'wikidata'>
 ): boolean {
-  return polity.wikidata !== null && cms.wikidata !== null && polity.wikidata !== cms.wikidata
+  return territory.wikidata !== null && cms.wikidata !== null && territory.wikidata !== cms.wikidata
 }
 
 /**
- * A tied polity's distance from its territory.
- * @param polity - the polity
- * @param cms - its territory
+ * A tied territory's distance from its record.
+ * @param territory - the territory
+ * @param cms - its record
  * @param tie - how it is tied
  * @returns the comparison
  */
-function compare(polity: YearPolity, cms: ContentTerritory, tie: TiedPolity['tie']): TiedPolity {
+function compare(
+  territory: YearTerritory,
+  cms: ContentTerritory,
+  tie: TiedTerritory['tie']
+): TiedTerritory {
   return {
-    id: polity.id,
-    name: polity.name,
+    id: territory.id,
+    name: territory.name,
     cms,
     tie,
-    nameDiffers: polity.name !== cms.name,
-    wikidataDiffers: wikidataConflict(polity, cms),
+    nameDiffers: territory.name !== cms.name,
+    wikidataDiffers: wikidataConflict(territory, cms),
     datesDiffer: DATE_FIELDS.filter((field) => {
       const given = cmsDate(cms, field)
-      return given !== null && given !== polity[field]
+      return given !== null && given !== territory[field]
     }),
     missingInCms: DATE_FIELDS.filter(
-      (field) => cmsDate(cms, field) === null && polity[field] !== null
+      (field) => cmsDate(cms, field) === null && territory[field] !== null
     ),
   }
 }
 
 /**
- * Whether a tied polity has something to align: its name, its Wikidata item or a date the CMS gives.
+ * Whether a tied territory has something to align: its name, its Wikidata item or a date the CMS gives.
  * @param tied - the comparison
  * @returns whether aligning would change it
  */
-function isApart(tied: TiedPolity): boolean {
+function isApart(tied: TiedTerritory): boolean {
   return tied.nameDiffers || tied.wikidataDiffers || tied.datesDiffer.length > 0
 }
 
 /** The four groups, as `alignMap` fills them. */
 interface Groups {
   /** {@link MapAlignment.untied}. */
-  untied: UntiedPolity[]
+  untied: UntiedTerritory[]
   /** {@link MapAlignment.toAlign}. */
-  toAlign: TiedPolity[]
+  toAlign: TiedTerritory[]
   /** {@link MapAlignment.toConfirm}. */
-  toConfirm: TiedPolity[]
+  toConfirm: TiedTerritory[]
   /** {@link MapAlignment.toEnterInCms}. */
-  toEnterInCms: TiedPolity[]
+  toEnterInCms: TiedTerritory[]
 }
 
 /**
- * Put one polity in its groups.
- * @param polity - the polity
+ * Put one territory in its groups.
+ * @param territory - the territory
  * @param found - how it is tied, `tieOf`'s
  * @param groups - the groups, filled in place
  */
-function place(polity: YearPolity, found: ReturnType<typeof tieOf>, groups: Groups): void {
+function place(territory: YearTerritory, found: ReturnType<typeof tieOf>, groups: Groups): void {
   if (found === null || found === 'missing') {
     groups.untied.push({
-      id: polity.id,
-      name: polity.name,
+      id: territory.id,
+      name: territory.name,
       reason: found === null ? 'none' : 'missing',
-      ...(found === 'missing' && polity.territory !== undefined
-        ? { territory: polity.territory }
-        : {}),
+      ...(found === 'missing' && territory.cmsId !== undefined ? { cmsId: territory.cmsId } : {}),
     })
     return
   }
-  const tied = compare(polity, found.cms, found.tie)
+  const tied = compare(territory, found.cms, found.tie)
   if (tied.tie === 'wikidata') {
     groups.toConfirm.push(tied)
     return
@@ -191,40 +193,41 @@ function place(polity: YearPolity, found: ReturnType<typeof tieOf>, groups: Grou
 }
 
 /**
- * Confront a map's polities with the CMS's territories.
- * @param polities - the map's polities
- * @param territories - every territory of the CMS, read live
+ * Confront a map's territories with the CMS's records.
+ * @param territories - the map's territories
+ * @param records - every record of the CMS, read live
  * @returns the four groups
  */
 export function alignMap(
-  polities: readonly YearPolity[],
-  territories: readonly ContentTerritory[]
+  territories: readonly YearTerritory[],
+  records: readonly ContentTerritory[]
 ): MapAlignment {
-  const byNumber = new Map(territories.map((territory) => [territory.id, territory]))
+  const byNumber = new Map(records.map((record) => [record.id, record]))
   const byWikidata = new Map<string, ContentTerritory>()
-  for (const territory of territories) {
-    if (territory.wikidata !== null) byWikidata.set(territory.wikidata, territory)
+  for (const record of records) {
+    if (record.wikidata !== null) byWikidata.set(record.wikidata, record)
   }
   const groups: Groups = { untied: [], toAlign: [], toConfirm: [], toEnterInCms: [] }
-  for (const polity of polities) place(polity, tieOf(polity, byNumber, byWikidata), groups)
+  for (const territory of territories)
+    place(territory, tieOf(territory, byNumber, byWikidata), groups)
   return groups
 }
 
 /**
- * A polity aligned on its territory: the CMS's French name, its number, its Wikidata item when it has one — so the tie
- * by number and `sameTerritory`'s by item name the same territory — and every date the CMS gives; a date or an item it
+ * A territory aligned on its record: the CMS's French name, its number, its Wikidata item when it has one — so the tie
+ * by number and `sameTerritory`'s by item name the same record — and every date the CMS gives; a date or an item it
  * lacks stays the map's (the dev, 2026-11-27: nothing erased, nothing invented).
- * @param polity - the polity
- * @param cms - its territory
- * @returns the polity aligned, a new object
+ * @param territory - the territory
+ * @param cms - its record
+ * @returns the territory aligned, a new object
  */
-export function alignedPolity(polity: YearPolity, cms: ContentTerritory): YearPolity {
+export function alignedTerritory(territory: YearTerritory, cms: ContentTerritory): YearTerritory {
   return {
-    ...polity,
+    ...territory,
     name: cms.name,
-    territory: cms.id,
-    wikidata: cms.wikidata ?? polity.wikidata,
-    existsFrom: cmsDate(cms, 'existsFrom') ?? polity.existsFrom,
-    existsTo: cmsDate(cms, 'existsTo') ?? polity.existsTo,
+    cmsId: cms.id,
+    wikidata: cms.wikidata ?? territory.wikidata,
+    existsFrom: cmsDate(cms, 'existsFrom') ?? territory.existsFrom,
+    existsTo: cmsDate(cms, 'existsTo') ?? territory.existsTo,
   }
 }

@@ -2,24 +2,24 @@ import {
   addOverlap,
   overlapCandidates,
   pairOverlap,
-  polityShape,
+  territoryShape,
 } from '@europe-historical-atlas/core/data/overlaps'
 
-import type { Overlap, PolityShape } from '@europe-historical-atlas/core/data/overlaps'
+import type { Overlap, TerritoryShape } from '@europe-historical-atlas/core/data/overlaps'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 /** A ground, in longitude and latitude — the geometry's own shape, read through core. */
 type MultiPolygon = Overlap['area']
 
 /**
- * Where the polities' outlines overlap, for the hatching (CARTO-364) — computed again only where a gesture moved
+ * Where the territories' outlines overlap, for the hatching (CARTO-364) — computed again only where a gesture moved
  * something.
  *
  * **Keyed as the tribes' images are** (`tribeFeatherCache`): the edition's version first, so a pan costs one
- * comparison; then, when it moves, each polity is matched against its last shape by what its shape reads — its
+ * comparison; then, when it moves, each territory is matched against its last shape by what its shape reads — its
  * rings' coordinates, claim by claim. A pair is intersected again only when one of its two shapes was made again.
- * Measured 2026-11-06 on the dev's 1100, 107 polities: every shape and every pair from nothing, ~0.8 s — once, at the
- * opening; a gesture on one polity, the pairs it is in, tens of milliseconds.
+ * Measured 2026-11-06 on the dev's 1100, 107 territories: every shape and every pair from nothing, ~0.8 s — once, at the
+ * opening; a gesture on one territory, the pairs it is in, tens of milliseconds.
  *
  * **A shape or a pair the geometry refuses is skipped, and said** (the dev, 2026-11-06: the pair left unhatched, the
  * console, and an error dialogue): the cache hands the refusals back with the overlaps, and the caller says them.
@@ -30,15 +30,15 @@ type Point = readonly [number, number]
 
 /** One overlap, in backdrop pixels. */
 export interface OverlapPiece {
-  /** Every polity covering it. */
-  polities: readonly string[]
+  /** Every territory covering it. */
+  territories: readonly string[]
   /** Its rings, even-odd, in backdrop pixels. */
   rings: readonly (readonly Point[])[]
 }
 
 /** One refusal of the geometry. */
 export interface Refusal {
-  /** The polity, or the first of the pair. */
+  /** The territory, or the first of the pair. */
   a: string
   /** The second of the pair; `null` when the refusal is the shape of `a` alone. */
   b: string | null
@@ -49,7 +49,7 @@ export interface OverlapAnswer {
   /** The overlaps, each piece once. */
   pieces: readonly OverlapPiece[]
   /**
-   * What the geometry refused at this version: a pair's overlap (`b` its second polity), or one polity's shape (`b`
+   * What the geometry refused at this version: a pair's overlap (`b` its second territory), or one territory's shape (`b`
    * `null`), whose overlaps then all go unhatched.
    */
   refused: readonly Refusal[]
@@ -66,41 +66,41 @@ export interface OverlapCache {
   overlapsOf: (document: YearDocument, version: number) => OverlapAnswer
 }
 
-/** One polity as last shaped: what its shape read, and the shape — `null` when it encloses nothing. */
+/** One territory as last shaped: what its shape read, and the shape — `null` when it encloses nothing. */
 interface MadeShape {
   /** What its shape read. */
   signature: readonly number[]
   /** Its shape. */
-  shape: PolityShape | null
+  shape: TerritoryShape | null
 }
 
 /** One pair as last intersected: the two shapes it read, and what they share. */
 interface MadePair {
   /** The first shape. */
-  a: PolityShape
+  a: TerritoryShape
   /** The second. */
-  b: PolityShape
+  b: TerritoryShape
   /** What they share. */
   area: MultiPolygon
 }
 
 /**
- * What a polity's shape reads: for each claim its count of rings — rings are combined even-odd within a claim and
+ * What a territory's shape reads: for each claim its count of rings — rings are combined even-odd within a claim and
  * united across claims, so the same rings grouped otherwise are another shape (review QUAL-002) — then each ring's
  * length and its points. **Not whether a ring is open**: the shape closes every ring by the line between its ends,
  * open or not, as the fill is painted — opening one changes no ground (review QUAL-003, answered by the geometry).
  * @param document - the document
- * @param polity - the polity
+ * @param territory - the territory
  * @returns the numbers, compared one by one
  */
-function signatureOf(document: YearDocument, polity: string): number[] {
+function signatureOf(document: YearDocument, territory: string): number[] {
   const out: number[] = []
   for (const claim of document.claims) {
-    if (claim.polity !== polity) continue
+    if (claim.territory !== territory) continue
     out.push(-claim.rings.length)
     for (const ring of claim.rings) {
       out.push(ring.length)
-      // An index with no anchor cannot be produced by any operation (`removePolity` drops a claim, never a point); the
+      // An index with no anchor cannot be produced by any operation (`removeTerritory` drops a claim, never a point); the
       // shape leaves it out as the fill does (`projectedRings`), and the signature keeps its place so the counts align.
       for (const index of ring) out.push(...(document.anchors[index] ?? [Number.NaN, Number.NaN]))
     }
@@ -129,7 +129,7 @@ function reasonOf(error: unknown): string {
 
 /** What the cache keeps between two versions. */
 interface Kept {
-  /** Each polity's last shape, by id — only the polities of the last version. */
+  /** Each territory's last shape, by id — only the territories of the last version. */
   shapes: Map<string, MadeShape>
   /** Each pair's last share, by the two ids — only the pairs of the last version. */
   pairs: Map<string, MadePair>
@@ -146,40 +146,40 @@ interface Kept {
 }
 
 /**
- * A polity's shape: the last one when what it reads did not move, made again otherwise — `null`, said, when the
+ * A territory's shape: the last one when what it reads did not move, made again otherwise — `null`, said, when the
  * geometry refuses it.
  * @param kept - what the cache keeps
  * @param last - the shapes of the version before
  * @param document - the document
- * @param polity - the polity
+ * @param territory - the territory
  * @returns its shape, or `null` when it encloses nothing or was refused
  */
 function shapeOf(
   kept: Kept,
   last: ReadonlyMap<string, MadeShape>,
   document: YearDocument,
-  polity: string
-): PolityShape | null {
-  const signature = signatureOf(document, polity)
-  const before = last.get(polity)
-  let shape: PolityShape | null = null
+  territory: string
+): TerritoryShape | null {
+  const signature = signatureOf(document, territory)
+  const before = last.get(territory)
+  let shape: TerritoryShape | null = null
   if (before !== undefined && sameSignature(before.signature, signature)) shape = before.shape
   else {
     try {
-      shape = polityShape(document, polity)
+      shape = territoryShape(document, territory)
     } catch (error) {
-      kept.refused.push({ a: polity, b: null })
+      kept.refused.push({ a: territory, b: null })
       kept.log(
-        `[Cartographer] the shape of "${polity}" could not be computed, so its overlaps are not hatched: ${reasonOf(error)}`
+        `[Cartographer] the shape of "${territory}" could not be computed, so its overlaps are not hatched: ${reasonOf(error)}`
       )
     }
   }
-  kept.shapes.set(polity, { signature, shape })
+  kept.shapes.set(territory, { signature, shape })
   return shape
 }
 
 /**
- * What two polities share: the last answer when both shapes are the ones it read, intersected again otherwise —
+ * What two territories share: the last answer when both shapes are the ones it read, intersected again otherwise —
  * nothing, said, when the geometry refuses it.
  * @param kept - what the cache keeps
  * @param last - the pairs of the version before
@@ -190,10 +190,10 @@ function shapeOf(
 function shareOf(
   kept: Kept,
   last: ReadonlyMap<string, MadePair>,
-  a: PolityShape,
-  b: PolityShape
+  a: TerritoryShape,
+  b: TerritoryShape
 ): MultiPolygon {
-  const key = `${a.polity}\u0000${b.polity}`
+  const key = `${a.territory}\u0000${b.territory}`
   const before = last.get(key)
   let area: MultiPolygon = []
   if (before?.a === a && before.b === b) area = before.area
@@ -201,9 +201,9 @@ function shareOf(
     try {
       area = pairOverlap(a, b)
     } catch (error) {
-      kept.refused.push({ a: a.polity, b: b.polity })
+      kept.refused.push({ a: a.territory, b: b.territory })
       kept.log(
-        `[Cartographer] the overlap of "${a.polity}" and "${b.polity}" could not be computed, so it is not hatched: ${reasonOf(error)}`
+        `[Cartographer] the overlap of "${a.territory}" and "${b.territory}" could not be computed, so it is not hatched: ${reasonOf(error)}`
       )
     }
   }
@@ -222,8 +222,8 @@ function overlapsAt(kept: Kept, document: YearDocument): Overlap[] {
   const lastPairs = kept.pairs
   kept.shapes = new Map()
   kept.pairs = new Map()
-  const made = document.polities.flatMap((polity) => {
-    const shape = shapeOf(kept, lastShapes, document, polity.id)
+  const made = document.territories.flatMap((territory) => {
+    const shape = shapeOf(kept, lastShapes, document, territory.id)
     return shape === null ? [] : [shape]
   })
   const lastCuts = kept.cuts
@@ -233,7 +233,7 @@ function overlapsAt(kept: Kept, document: YearDocument): Overlap[] {
     const area = shareOf(kept, lastPairs, a, b)
     if (area.length === 0) continue
     try {
-      overlaps = addOverlap(document, overlaps, { polities: [a.polity, b.polity], area })
+      overlaps = addOverlap(document, overlaps, { territories: [a.territory, b.territory], area })
     } catch (error) {
       cutRefused(kept, lastCuts, { a, b, area }, error)
     }
@@ -254,13 +254,13 @@ function cutRefused(
   pair: MadePair,
   error: unknown
 ): void {
-  const key = `${pair.a.polity}\u0000${pair.b.polity}`
+  const key = `${pair.a.territory}\u0000${pair.b.territory}`
   kept.cuts.set(key, pair)
   const before = last.get(key)
   if (before?.a === pair.a && before.b === pair.b) return
-  kept.refused.push({ a: pair.a.polity, b: pair.b.polity })
+  kept.refused.push({ a: pair.a.territory, b: pair.b.territory })
   kept.log(
-    `[Cartographer] the overlap of "${pair.a.polity}" and "${pair.b.polity}" could not be cut against the others, so it is not hatched: ${reasonOf(error)}`
+    `[Cartographer] the overlap of "${pair.a.territory}" and "${pair.b.territory}" could not be cut against the others, so it is not hatched: ${reasonOf(error)}`
   )
 }
 
@@ -281,8 +281,8 @@ export function createOverlapCache(
     overlapsOf(document, version) {
       if (answer !== null && version === at) return answer
       kept.refused = []
-      const pieces = overlapsAt(kept, document).map(({ polities, area }) => ({
-        polities,
+      const pieces = overlapsAt(kept, document).map(({ territories, area }) => ({
+        territories,
         rings: area.flatMap((polygon) =>
           polygon.map((ring) => ring.map((point) => toBackdrop(point)))
         ),

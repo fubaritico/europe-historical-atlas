@@ -52,7 +52,7 @@ the excess grows with the zoom. That is the finding that reorders the remedy.
 
 **Startup** (the dev server, unminified modules — `three.module.js` alone is 5.8 MB; not production, H7): seven long
 tasks on the main thread, 3.2 s in all, one of **2.2 s** right before the fills and the borders appear (their
-construction: the 137 polities cut on the relief's grid, 143 k line instances), then 249 ms for their first frame (shader
+construction: the 137 territories cut on the relief's grid, 143 k line instances), then 249 ms for their first frame (shader
 compilation); the relief ≈ 260 ms. JS heap 334 MB. The names arrive 15 to 60 s after navigation depending on the run
 (their worker computes ~10 s, the rest is waiting). The icons' shadows upload one texture per redraw.
 

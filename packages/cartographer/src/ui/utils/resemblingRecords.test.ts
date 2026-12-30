@@ -19,8 +19,8 @@ const NAMES = territoryNames([THURINGIA])
 /** No Wikidata item typed. */
 const NOTHING_READ: WikidataView = { kind: 'none' }
 
-/** A polity whose French name has no word of the record's. */
-const DRAFT = { name: 'Landgraviat', nameEn: '', territory: null, wikidata: '' }
+/** A territory whose French name has no word of the record's. */
+const DRAFT = { name: 'Landgraviat', nameEn: '', cmsId: null, wikidata: '' }
 
 describe('resemblingRecords', () => {
   // CARTO-843: the English name on the map keeps a record from being created twice
@@ -32,7 +32,7 @@ describe('resemblingRecords', () => {
   })
 
   it('looks at no name once a territory is tied', () => {
-    const tied = { ...DRAFT, nameEn: 'Thuringia', territory: '42' }
+    const tied = { ...DRAFT, nameEn: 'Thuringia', cmsId: '42' }
     expect(resemblingRecords(tied, NOTHING_READ, NAMES)).toEqual([])
   })
 })

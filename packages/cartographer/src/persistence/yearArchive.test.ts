@@ -11,7 +11,7 @@ const SERVED = (() => {
   const files = saveYearDocument(sharedBorderDocument())
   return {
     registry: JSON.stringify(files.registry),
-    polities: JSON.stringify(files.polities),
+    territories: JSON.stringify(files.territories),
     borders: JSON.stringify(files.borders),
   }
 })()
@@ -41,9 +41,9 @@ function archiveWith(
       )
     }
     if (input === '/__years') return Promise.resolve(listing())
-    const name = /\/(?:1100|1100-essai)\/(registry|polities|borders)\.json$/.exec(input)?.[1]
+    const name = /\/(?:1100|1100-essai)\/(registry|territories|borders)\.json$/.exec(input)?.[1]
     if (name === 'registry') return Promise.resolve(new Response(SERVED.registry))
-    if (name === 'polities') return Promise.resolve(new Response(SERVED.polities))
+    if (name === 'territories') return Promise.resolve(new Response(SERVED.territories))
     if (name === 'borders') return Promise.resolve(new Response(SERVED.borders))
     return Promise.resolve(new Response('', { status: 404 }))
   })
@@ -156,7 +156,7 @@ describe('createDevServerYearArchive, conditional saves (CARTO-238, rung 3)', ()
 
       expect(await archive.save(sharedBorderDocument(), '1100')).toEqual({
         map: '1100',
-        polities: 2,
+        territories: 2,
         vertices: 6,
       })
     })

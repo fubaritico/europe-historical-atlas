@@ -1,18 +1,24 @@
 import { citiesOfYear, shownCityPoints } from '../state/citiesSlice'
 
-import { cityAlert, cityVerdicts, mapPolities, paintedHolder, verdictGround } from './cityVerdict'
+import {
+  cityAlert,
+  cityVerdicts,
+  mapTerritories,
+  paintedHolder,
+  verdictGround,
+} from './cityVerdict'
 
 import type { CityAlert } from './paint/cityPainter'
 import type { CitiesState, CityMark, ShownCity } from '../state/citiesSlice'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
-/** What a city's point shows: its alert ring, and the polity whose colour fills it. */
+/** What a city's point shows: its alert ring, and the territory whose colour fills it. */
 export interface CityPaint {
   /** Its alert, or `null` at the right place. */
   readonly alert: CityAlert | null
-  /** The registry id of the polity whose colour fills the dot — `null` for a hollow dot (CARTO-450). */
+  /** The registry id of the territory whose colour fills the dot — `null` for a hollow dot (CARTO-450). */
   readonly holder: string | null
-  /** In a disputed zone, the registry id of the polity on top it shares the ground with; `null` otherwise (CARTO-511). */
+  /** In a disputed zone, the registry id of the territory on top it shares the ground with; `null` otherwise (CARTO-511). */
   readonly sharedWith: string | null
 }
 
@@ -20,7 +26,7 @@ export interface CityPaint {
  * Each city's alert and colour on the map (CARTO-389), kept for one document version — a pan repaints on every pointer move, and
  * a verdict projects every anchor of the document. **Keyed on the document, the cities read and what a verdict reads of
  * the map** (`verdictGround`): another map opened, the cities read again, or a gesture that moves a point, an outline
- * or the registry computes them anew; a version that only dresses a border or recolours a polity keeps them (2026-12-08).
+ * or the registry computes them anew; a version that only dresses a border or recolours a territory keeps them (2026-12-08).
  */
 
 /** The cache. */
@@ -82,7 +88,7 @@ export function createCityAlertCache(): CityAlertCache {
  */
 function paintsOf(document: YearDocument, cities: readonly CityMark[]): Map<string, CityPaint> {
   const alerts = new Map<string, CityPaint>()
-  const map = mapPolities(document)
+  const map = mapTerritories(document)
   for (const [id, verdict] of cityVerdicts(document, citiesOfYear(cities, document.year))) {
     alerts.set(id, {
       alert: cityAlert(verdict.kind),

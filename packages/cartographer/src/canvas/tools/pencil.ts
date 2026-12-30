@@ -119,7 +119,7 @@ function layOnLayer(context: GestureContext, drawing: PencilSample, at: Point): 
  */
 export function pencilStart(context: GestureContext, at: Point, time: number): void {
   if (resolvedTarget(context) === null) {
-    console.warn(`${TAG} nothing drawn: select a polity to draw in first.`)
+    console.warn(`${TAG} nothing drawn: select a territory to draw in first.`)
     return
   }
   // Under ⟨retrace⟩ the drag must start the run on one of the target's anchors, as the first click must.

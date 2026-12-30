@@ -377,7 +377,7 @@ async function loadCmsTerritoryMiddleware(server: ViteDevServer): Promise<Middle
 }
 
 /**
- * « Ajouter au CMS » from a polity's form: `POST /__cms/territories` creates its territory in the CMS of the dev's
+ * « Ajouter au CMS » from a territory's form: `POST /__cms/territories` creates its territory in the CMS of the dev's
  * machine — the flow offline (CARTO-498). `apply: 'serve'`: the built site has no such server, and online the
  * contribution goes another way (REPO-533).
  * @returns the plugin

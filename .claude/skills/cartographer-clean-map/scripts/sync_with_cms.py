@@ -3,7 +3,7 @@ de vérité … dès le départ … le script de vérification peut aussi corrig
 Replaces align_suzerains.py. Read-only on the base; writes the registry of years/<year> (and of years/<year>-dessin
 when it exists — the two must be equal before).
 
-1. TIE every country of the map to its CMS territory: its Wikidata, else its name (the territory's French name or one of
+1. TIE every country of the map to its CMS record: its Wikidata, else its name (the territory's French name or one of
    its other names), and only when exactly one territory answers and no other country holds it already.
 2. SUZERAIN of every tied country, from the base's « sous l'autorité de » elements at the year (sourced ones first, the
    unsourced when none is sourced): the suzerain's territory, or — when that territory is not drawn — the first drawn territory
@@ -49,7 +49,7 @@ tail = '\n' if src.endswith('\n') else ''
 dump = lambda o: json.dumps(o, indent=2, ensure_ascii=False) + tail
 if dump(doc) != src:
     sys.exit('NOT RUN — the registry does not survive a read and a write unchanged: its format is not this script\'s')
-reg = doc['polities']
+reg = doc['territories']
 byid = {p['id']: p for p in reg}
 
 db = sqlite3.connect(f'file:{DB}?mode=ro', uri=True)
@@ -72,23 +72,23 @@ for tid, (name, wd) in terr.items():
         by_name[name.strip().lower()].add(tid)
     for n in other[tid]:
         by_name[n].add(tid)
-held = {p['territory'] for p in reg if p.get('territory') is not None}
+held = {p['cmsId'] for p in reg if p.get('cmsId') is not None}
 tied, untied, ambiguous = [], [], []
 for p in reg:
-    if p.get('territory') is not None:
+    if p.get('cmsId') is not None:
         continue
     cands = (by_wd.get(p.get('wikidata')) if p.get('wikidata') else None) or by_name.get(p['name'].strip().lower(), set())
     cands = set(cands)
     if len(cands) == 1 and not cands & held:
         tid = cands.pop()
-        p['territory'] = tid
+        p['cmsId'] = tid
         held.add(tid)
         tied.append((p['name'], terr[tid][0]))
     elif cands:
         ambiguous.append((p['name'], sorted(terr[t][0] for t in cands)))
     else:
         untied.append(p['name'])
-by_t = {p['territory']: p['id'] for p in reg if p.get('territory') is not None}
+by_t = {p['cmsId']: p['id'] for p in reg if p.get('cmsId') is not None}
 
 # 2. SUZERAIN
 # The elements « sous l'autorité de » in force at the year, by the one rule of the base's chains (base_periodes.py, which is
@@ -153,7 +153,7 @@ moved_all, made_all, moved_elements = [], [], {}
 for _pass in range(5):  # a move can free another (a cycle that is no longer one): until nothing moves
     moved, same, made_sovereign, several, not_drawn, silent, cycles = [], 0, [], [], [], [], []
     for p in reg:
-        t = p.get('territory')
+        t = p.get('cmsId')
         if t is None:
             continue
         sz = suzerains_of(t)

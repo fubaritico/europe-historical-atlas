@@ -45,7 +45,7 @@
   "refusedDisagree": "l’outil et le document ne sont pas d’accord",
   "deliberateGap": "un vide voulu",
   "borderUnder": "{names} · {relation, select, sovereign {souverains} vassal {vassal} co-vassal {covassaux} unclaimed {terres sans maître} coastline {côte} other {{relation}}}",
-  "polityUnder": "{name} · {rank}",
+  "territoryUnder": "{name} · {rank}",
   "edgeSelected": "arête sélectionnée — {names} · ‹suppr› l’efface",
   "erasedEdge": "arête effacée — {names}{opened, plural, =0 {} one { : un contour ouvert} other { : # contours ouverts}}{cut, plural, =0 {} one { · un tracé coupé en deux} other { · # tracés coupés en deux}}{dropped, plural, =0 {} one { · un morceau d’un seul point retiré} other { · # morceaux d’un seul point retirés}}{removed, plural, =0 {} one { · un tracé de deux points supprimé} other { · # tracés de deux points supprimés}}",
   "stepEraseEdge": "effacer une arête",

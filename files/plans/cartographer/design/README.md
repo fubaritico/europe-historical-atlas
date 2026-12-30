@@ -6,7 +6,7 @@
 
 ## Start here — the working screens (2026-09-24)
 
-Open **`01 Editor at rest ILLUSTRATOR.html`**, **`03 Polity form.html`**, **`04 Check report.html`**.
+Open **`01 Editor at rest ILLUSTRATOR.html`**, **`03 Territory form.html`**, **`04 Check report.html`**.
 They are plain HTML with no runtime: the panels really collapse and really resize.
 
 The dev's brief: _Illustrator's **form**, the atlas's **gamut**_. So the warm dark palette is unchanged
@@ -18,7 +18,7 @@ strips, a document tab bar, hairlines instead of gutters, and **no `border-radiu
 | `chrome.css`   | the tokens and the chrome. **Meant to survive into the editor almost verbatim.** |
 | `chrome.js`    | `mountShell` (the four identical bars) + `initDocks` (collapse and resize)       |
 | `screen.js`    | fills the icon-only controls, then mounts the shell and the docks                |
-| `mock-data.js` | the only throwaway file: 28 polities, 9 layers, the palette                      |
+| `mock-data.js` | the only throwaway file: 28 territories, 9 layers, the palette                      |
 
 **Collapse is not a second mechanism.** A collapsed group is its tab strip and nothing else — exactly the
 lower bound of the same resize. One number drives both, so they cannot disagree, and folding remembers
@@ -37,7 +37,7 @@ because collapsing the whole dock would have to be a horizontal gesture that is 
 | `01 Editor at rest.dc.html`                          | as Claude Design produced it — light, fixed 1440×900            |
 | `01 Editor at rest DARK.dc.html`                     | **the same screen, reworked by hand**: dark chrome, full height |
 | `02 Drawing.dc.html`                                 | the canvas mid-gesture — **the only version of this screen**    |
-| `03 Polity form.dc.html` · `04 Check report.dc.html` | superseded by the `.html` above                                 |
+| `03 Territory form.dc.html` · `04 Check report.dc.html` | superseded by the `.html` above                                 |
 | `05 Cursors.dc.html`, `cursors/`                     | the cursor sheet and its assets — **final, use as they are**    |
 | `support.js`, `assets/`                              | the runtime and the backdrop; the pages need both to open       |
 
@@ -69,7 +69,7 @@ were applied by hand with `sed`. Fifteen values and one line:
 
 1. **The active tool and `Check this year` flip to dark-on-light.** They were the only light-on-dark
    elements; on a dark panel they would have vanished into it.
-2. **The polity swatches' hairline flips from dark to light** — `rgba(42,38,31,.25)` becomes
+2. **The territory swatches' hairline flips from dark to light** — `rgba(42,38,31,.25)` becomes
    `rgba(255,250,240,.35)`. Without it the palette's darkest slot, slate blue `#54719b`, computes to
    **2.86:1** against `#2b2926`, under the 3:1 floor of WCAG 1.4.11. Same reasoning as the map's own
    border casing: no single ink reads across a palette spanning gold to slate, so the outline has to sit
@@ -90,7 +90,7 @@ Measured by reading the source, not by eye:
 - `minmax(0,1fr)` on rows and columns with `min-height:0` on the scrollers — the layout plumbing is
   correct, only the root's fixed size was wrong;
 - the status bar carrying the scenarios' real figures — `11°34′E 48°08′N · Holy Roman Empire · empire ·
-6.1 km/px`, `51 polities · 16 579 vertices · unclaimed land 55 %`.
+6.1 km/px`, `51 territories · 16 579 vertices · unclaimed land 55 %`.
 
 ## The cursors — [`CURSORS.md`](CURSORS.md)
 
@@ -108,7 +108,7 @@ It left four questions open. Answering them here rather than leaving them to the
    (hand) › marquee drag › hover state (first anchor › existing anchor › snap range / handle › stretch) ›
    tool default. ‹space› is a global override, and a gesture in progress outranks a hover.
 2. **The Pen with no drawing target** → `not-allowed`. It is standard, understood without a legend, and
-   matches what s02 already says the Pen does: refuse, and name the polity to select.
+   matches what s02 already says the Pen does: refuse, and name the territory to select.
 3. **While dragging an anchor or a selection, the cursor does not change** — it keeps whatever it was when
    the press began. Every editor does this, and re-evaluating the hover mid-drag makes the pointer flicker
    across its own handles.
@@ -118,7 +118,7 @@ It left four questions open. Answering them here rather than leaving them to the
 
 ## Still open on these screens
 
-- The polity list holds **28 entries while the counter says 51**. The list under real load is the thing
+- The territory list holds **28 entries while the counter says 51**. The list under real load is the thing
   being judged.
 - Screens 02, 03 and 04 have not been reworked — they are still light and fixed-size.
 

@@ -1,5 +1,5 @@
 /**
- * The hatches as one renderable (ATLAS-399): every piece of common ground, striped in its polities' colours, blended over
+ * The hatches as one renderable (ATLAS-399): every piece of common ground, striped in its territories' colours, blended over
  * the baked terrain as the fills are.
  *
  * **Laid over the fills and the tribes**, so neither shows through it: two states no longer hide one another, a tribe's

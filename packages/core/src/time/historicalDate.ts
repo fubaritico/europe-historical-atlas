@@ -1,7 +1,7 @@
 /**
  * A historical date — what this project dates things with, in place of `Date` (`plan.md`, P8; CORE-217).
  *
- * What we hold is almost never a day: a map is a year, a battle a year, a war an interval, a polity's
+ * What we hold is almost never a day: a map is a year, a battle a year, a war an interval, a territory's
  * beginning "circa". `Date` forces a day we do not have, in a calendar that is not the period's. So a date
  * here is **an instant or an interval**, each end as precise as it is known — a year, a month, a day — and
  * marked *circa* when it is approximate. Only a day carries a calendar, because only a day can differ by it.

@@ -7,7 +7,7 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
 /**
  * The cities' verdicts, kept for one state of the map (CARTO-485): `{Cities}` renders at every box ticked, and a
  * verdict tests each city of the year against the map. **Keyed on the document, its version and the cities judged**,
- * as `state/polityColourSource` is: the document is edited in place, so its identity alone does not say a border
+ * as `state/territoryColourSource` is: the document is edited in place, so its identity alone does not say a border
  * moved — the version does — and two documents may both be at version 0.
  */
 export interface CityVerdictCache {

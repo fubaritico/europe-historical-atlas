@@ -1,29 +1,29 @@
-import { alignedPolity } from '@europe-historical-atlas/core/data/cmsAlignment'
+import { alignedTerritory } from '@europe-historical-atlas/core/data/cmsAlignment'
 
 import type { CartographerStore } from '../../../../state/store'
-import type { TiedPolity } from '@europe-historical-atlas/core/data/cmsAlignment'
+import type { TiedTerritory } from '@europe-historical-atlas/core/data/cmsAlignment'
 
 /**
- * Align rows of [Check this year] on the CMS (CARTO-568), as one undoable step: each polity takes its territory's French
- * name, number and the dates it gives (`alignedPolity`).
+ * Align rows of [Check this year] on the CMS (CARTO-568), as one undoable step: each territory takes its record's French
+ * name, number and the dates it gives (`alignedTerritory`).
  * @param state - the store's state, read at the click
  * @param rows - the rows to align
- * @param label - the history's name of the gesture, from the polities aligned
- * @returns whether the document took them — `false` for a polity gone or a change refused, and nothing changed
+ * @param label - the history's name of the gesture, from the territories aligned
+ * @returns whether the document took them — `false` for a territory gone or a change refused, and nothing changed
  */
 export function alignRows(
   state: CartographerStore,
-  rows: readonly TiedPolity[],
+  rows: readonly TiedTerritory[],
   label: (count: number, name: string) => string
 ): boolean {
-  const polities = rows.flatMap((row) => {
-    const polity = state.document.polities.find(({ id }) => id === row.id)
-    return polity === undefined ? [] : [alignedPolity(polity, row.cms)]
+  const territories = rows.flatMap((row) => {
+    const territory = state.document.territories.find(({ id }) => id === row.id)
+    return territory === undefined ? [] : [alignedTerritory(territory, row.cms)]
   })
-  const [first] = polities
-  if (first === undefined || polities.length !== rows.length) return false
-  return state.editPolities(polities, {
+  const [first] = territories
+  if (first === undefined || territories.length !== rows.length) return false
+  return state.editTerritories(territories, {
     kind: 'align-on-cms',
-    label: label(polities.length, first.name),
+    label: label(territories.length, first.name),
   })
 }

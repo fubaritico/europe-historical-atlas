@@ -3,8 +3,8 @@ import { assembleAuthoredYear } from '@europe-historical-atlas/core/data/yearCon
 import { openYearDocument, saveYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 import {
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
   yearPaths,
 } from '@europe-historical-atlas/core/data/yearSource'
 import { ABSENT_YEAR, yearStamp } from '@europe-historical-atlas/core/data/yearStamp'
@@ -25,12 +25,12 @@ import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocume
  * cross-checks, then the working document. A year the Cartographer opens is a year the atlas renders.
  */
 
-/** What a save reports back, for the status bar's *"saved · 52 polities · 17 104 vertices"* (`s04`). */
+/** What a save reports back, for the status bar's *"saved · 52 territories · 17 104 vertices"* (`s04`). */
 export interface SavedYearSummary {
   /** The map written. */
   map: string
-  /** How many polities the registry holds. */
-  polities: number
+  /** How many territories the registry holds. */
+  territories: number
   /** How many anchors the saved file holds — after the save dropped the ones nothing referenced. */
   vertices: number
 }
@@ -238,8 +238,8 @@ async function saveThroughDevServer(
   }
   return {
     map,
-    polities: files.registry.polities.length,
-    vertices: files.polities.anchors.length,
+    territories: files.registry.territories.length,
+    vertices: files.territories.anchors.length,
   }
 }
 
@@ -301,21 +301,21 @@ export function createDevServerYearArchive(
 
     open: async (map) => {
       const paths = yearPaths(base, map)
-      const [registry, polities, borders] = await Promise.all([
+      const [registry, territories, borders] = await Promise.all([
         readYearFile(deps.fetch, 'yearRegistry', paths.registry, parseYearRegistry),
-        readYearFile(deps.fetch, 'yearPolities', paths.polities, parseYearPolities),
+        readYearFile(deps.fetch, 'yearTerritories', paths.territories, parseYearTerritories),
         readYearFile(deps.fetch, 'yearBorders', paths.borders, parseYearBorders),
       ])
       const folder = `${base}/${map}`
       const document = openYearDocument(
         assembleAuthoredYear(
-          { registry: registry.value, polities: polities.value, borders: borders.value },
+          { registry: registry.value, territories: territories.value, borders: borders.value },
           folder
         )
       )
       stamps.set(
         map,
-        yearStamp({ registry: registry.text, polities: polities.text, borders: borders.text })
+        yearStamp({ registry: registry.text, territories: territories.text, borders: borders.text })
       )
       return document
     },

@@ -7,9 +7,9 @@ import { renderInEnglish } from '../../../testing/renderInEnglish'
 
 import { ActiveSwatch } from './ActiveSwatch'
 
-import type { SwatchPolity } from './SwatchPicker'
+import type { SwatchTerritory } from './SwatchPicker'
 
-const FRANCE: SwatchPolity = {
+const FRANCE: SwatchTerritory = {
   name: 'Reaume de France',
   colour: '#54719b',
   picked: { h: 215, s: 46, v: 61, a: 1 },
@@ -24,20 +24,22 @@ afterEach(() => {
 
 /**
  * Render the swatch with a spy on the colour chosen.
- * @param polity - the polity aimed at, or `null`
+ * @param territory - the territory aimed at, or `null`
  * @param defaultOpen - the picker open from the start: jsdom cannot click a `popovertarget` open
  * @returns the spy and a user
  */
-function mount(polity: SwatchPolity | null = FRANCE, defaultOpen = false) {
+function mount(territory: SwatchTerritory | null = FRANCE, defaultOpen = false) {
   const onColour = vi.fn()
-  renderInEnglish(<ActiveSwatch polity={polity} onColour={onColour} defaultOpen={defaultOpen} />)
+  renderInEnglish(
+    <ActiveSwatch territory={territory} onColour={onColour} defaultOpen={defaultOpen} />
+  )
   return { onColour, user: userEvent.setup() }
 }
 
 describe('ActiveSwatch', () => {
   describe('happy path', () => {
     // The click that opens it is the browser's `popovertarget`, absent from jsdom: walked in Chrome instead.
-    it('shows the polity’s colour on a button that opens the picker', () => {
+    it('shows the territory’s colour on a button that opens the picker', () => {
       mount()
       const swatch = screen.getByRole('button', { name: 'Colour of Reaume de France' })
 
@@ -52,7 +54,7 @@ describe('ActiveSwatch', () => {
       expect(onColour).toHaveBeenCalledWith(null)
     })
 
-    // CARTO-465, the dev, 2026-11-17: copy a polity's colour, select another, paste it
+    // CARTO-465, the dev, 2026-11-17: copy a territory's colour, select another, paste it
     it('hands the document a colour pasted from the clipboard', async () => {
       const { onColour, user } = mount({ ...FRANCE, picked: null }, true)
       await navigator.clipboard.writeText('#ff0000')
@@ -63,7 +65,7 @@ describe('ActiveSwatch', () => {
       })
     })
 
-    it('copies the polity’s colour to the clipboard', async () => {
+    it('copies the territory’s colour to the clipboard', async () => {
       const { user } = mount(FRANCE, true)
       await user.click(screen.getByRole('button', { name: 'Copy color' }))
       expect(await navigator.clipboard.readText()).toBe(hsvaToHex(FRANCE.picked ?? RED))
@@ -71,7 +73,7 @@ describe('ActiveSwatch', () => {
   })
 
   describe('variants', () => {
-    it('names the picker after the polity, and starts it from the polity’s colour', () => {
+    it('names the picker after the territory, and starts it from the territory’s colour', () => {
       mount(FRANCE, true)
       expect(screen.getByRole('dialog', { name: 'Colour of Reaume de France' })).toBeDefined()
       expect(screen.getByRole('radio', { name: 'Automatic', checked: false })).toBeDefined()
@@ -97,7 +99,7 @@ describe('ActiveSwatch', () => {
   // L4: N/A — a view; what the document refuses is said by the binding, tested in ToolRail.test.tsx.
 
   describe('edge cases', () => {
-    it('opens on "automatic" when the polity has no colour of its own', () => {
+    it('opens on "automatic" when the territory has no colour of its own', () => {
       mount({ ...FRANCE, picked: null }, true)
       expect(screen.getByRole('radio', { name: 'Automatic', checked: true })).toBeDefined()
     })

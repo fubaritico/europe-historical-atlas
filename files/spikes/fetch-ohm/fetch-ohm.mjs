@@ -285,7 +285,7 @@ for (const element of geometry.elements) {
     continue
   }
   stats.assembled += 1
-  // Every ring of a polity goes into one flat list: an even-odd fill then handles its holes without the
+  // Every ring of a territory goes into one flat list: an even-odd fill then handles its holes without the
   // consumer needing to know which ring is which — same contract as `fetch-borders`.
   const kept = []
   for (const ring of rings) {
@@ -301,7 +301,7 @@ for (const element of geometry.elements) {
     continue
   }
   regions.push({
-    // English names keep the polity patterns in `data/regionPalette` matchable across languages.
+    // English names keep the territory patterns in `data/regionPalette` matchable across languages.
     name: tags['name:en'] ?? tags.name ?? null,
     // OHM carries no equivalent of historical-basemaps' SUBJECTO / PARTOF — the identity hierarchy will
     // come from the Studio registry instead.
@@ -325,7 +325,7 @@ writeFileSync(
 
 const assembledPct = ((stats.assembled / Math.max(1, stats.relations)) * 100).toFixed(1)
 console.warn(
-  `\nwrote ${outPath} — ${String(regions.length)} polities, ` +
+  `\nwrote ${outPath} — ${String(regions.length)} territories, ` +
     `${String(stats.keptVertices)} of ${String(stats.sourceVertices)} vertices kept, ` +
     `${(statSync(outPath).size / 1024).toFixed(0)} KB\n` +
     `\nRING ASSEMBLY (the question this spike probes)\n` +

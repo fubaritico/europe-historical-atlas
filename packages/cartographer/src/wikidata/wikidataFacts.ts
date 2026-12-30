@@ -1,5 +1,5 @@
 /**
- * What a Wikidata item says about a polity, read from the API's answer, and what the editor makes of it
+ * What a Wikidata item says about a territory, read from the API's answer, and what the editor makes of it
  * (CARTO-243, the dev's call of 2026-10-17: names, dates and suzerain, *« le plus d'informations, le mieux »*).
  *
  * **Wikidata proposes, the author decides.** A medieval item is often thin — the Kingdom of Norway's has no
@@ -37,7 +37,7 @@ const PROPERTY = {
   endTime: 'P582',
 } as const
 
-/** The kinds of item (P31) that say something of a polity's lord. */
+/** The kinds of item (P31) that say something of a territory's lord. */
 const KIND = {
   /** *State of the Holy Roman Empire* — its lord is the Empire. */
   imperialState: 'Q26830017',
@@ -46,7 +46,7 @@ const KIND = {
 /** The Holy Roman Empire, lord of every *State of the Holy Roman Empire*. */
 const HOLY_ROMAN_EMPIRE = 'Q12548'
 
-/** One item a polity belonged to, with the years the item gives for it. */
+/** One item a territory belonged to, with the years the item gives for it. */
 export interface Belonging {
   /** The item it belonged to, `Q…`. */
   id: string
@@ -78,7 +78,7 @@ export interface WikidataFacts {
   successors: string[]
   /** Its Wikipedia articles, by language, as URLs. */
   wikipedia: { en: string | null; fr: string | null }
-  /** When the item is not a polity at all — a page about Wikipedia, or a person — or `null`. */
+  /** When the item is not a territory at all — a page about Wikipedia, or a person — or `null`. */
   notASubject: NotASubject | null
 }
 
@@ -301,7 +301,7 @@ export interface Anachronism {
 }
 
 /**
- * Whether the year edited falls outside the polity's Wikidata dates — *"County of Tripoli 1102–1289:
+ * Whether the year edited falls outside the territory's Wikidata dates — *"County of Tripoli 1102–1289:
  * does not exist yet in 1100"*. A warning, never a refusal (the correction tools' rule).
  * @param year - the year being edited
  * @param facts - the item's facts
@@ -321,7 +321,7 @@ export type WikidataField = 'name' | 'nameEn' | 'existsFrom' | 'existsTo' | 'suz
 export interface WikidataSuggestion {
   /** The field. */
   field: WikidataField
-  /** The value to write into the form, as the form holds it (a year as text, a polity's id). */
+  /** The value to write into the form, as the form holds it (a year as text, a territory's id). */
   value: string
   /** What the author reads — the suzerain's name rather than its id. */
   shown: string
@@ -343,8 +343,8 @@ export interface WikidataComparable {
   suzerain: string | null
 }
 
-/** A polity of the year, reduced to what the suzerain match reads. */
-export interface PolityWithWikidata {
+/** A territory of the year, reduced to what the suzerain match reads. */
+export interface TerritoryWithWikidata {
   /** Its id. */
   id: string
   /** Its name. */
@@ -376,7 +376,7 @@ function isDated(belonging: Belonging): boolean {
 }
 
 /**
- * The items that may be the polity's lord in the year edited, the likeliest first: the belongings whose
+ * The items that may be the territory's lord in the year edited, the likeliest first: the belongings whose
  * years hold the year, then the undated ones, then the Holy Roman Empire for one of its States. A belonging
  * dated outside the year is no lord of it — Flanders' Empire of 1529–1556 in 1100.
  * @param facts - the item's facts
@@ -413,19 +413,19 @@ function compare(
 /**
  * What Wikidata proposes for the form: the French name (else the English one), the English
  * name (CARTO-843), the two years, and the suzerain —
- * the first of its lords in the year edited (`lordsIn`) that a polity of this year carries as its own
+ * the first of its lords in the year edited (`lordsIn`) that a territory of this year carries as its own
  * Wikidata id. Wikidata's *country* on a medieval item mixes modern states in, so nothing outside the year's
  * registry is offered.
  * @param form - the form's current values
  * @param facts - the item's facts
- * @param polities - the polities of the year, the one edited excluded
+ * @param territories - the territories of the year, the one edited excluded
  * @param year - the year being edited
  * @returns one suggestion per field Wikidata has something for
  */
 export function suggestionsFor(
   form: WikidataComparable,
   facts: WikidataFacts,
-  polities: readonly PolityWithWikidata[],
+  territories: readonly TerritoryWithWikidata[],
   year: number
 ): WikidataSuggestion[] {
   const out: WikidataSuggestion[] = []
@@ -440,8 +440,8 @@ export function suggestionsFor(
   if (facts.dissolved !== null)
     out.push(compare('existsTo', form.existsTo, String(facts.dissolved), String(facts.dissolved)))
   const lord = lordsIn(facts, year)
-    .map((id) => polities.find((polity) => polity.wikidata === id))
-    .find((polity) => polity !== undefined)
+    .map((id) => territories.find((territory) => territory.wikidata === id))
+    .find((territory) => territory !== undefined)
   if (lord !== undefined) out.push(compare('suzerain', form.suzerain, lord.id, lord.name))
   return out
 }

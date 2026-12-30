@@ -19,7 +19,7 @@ const NOT_A_TERRITORY: Readonly<Record<NotASubject, string>> = {
 
 /**
  * Under a territory's Wikidata id, what Wikidata says of it (CMS-803; the dev, 2026-12-25): its name, what it is, its
- * dates, its Wikipedia articles — as the Cartographer's form of a polity does. Two kingdoms of Poland bear one name, and
+ * dates, its Wikipedia articles — as the Cartographer's form of a territory does. Two kingdoms of Poland bear one name, and
  * only the item tells 1300–1320 from 1386–1569. The search by the name is beside the name (`TerritorySearch`).
  *
  * **It proposes, it never writes**: a field changes on « Reprendre » alone, and the base on « Save ».

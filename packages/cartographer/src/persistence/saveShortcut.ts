@@ -7,7 +7,7 @@ import { COMMAND_KEYS } from '../i18n/commandKeys'
  *
  * **Bound on the window, unlike every tool key**, and the difference is deliberate. The tool keys live on
  * the canvas so that a text field keeps its own keystrokes (`canvas/controller.ts` says why). Saving is the
- * opposite case: an author typing a polity's name in a dialog and pressing ‹ctrl+S› means *save*, and the
+ * opposite case: an author typing a territory's name in a dialog and pressing ‹ctrl+S› means *save*, and the
  * browser's own answer — *"Save page as…"*, a dialog writing the editor's HTML to disk — is never what they
  * meant. So the key is taken from the browser everywhere on the page.
  */

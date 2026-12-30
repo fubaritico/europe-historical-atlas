@@ -70,7 +70,7 @@ export function keyRefusedFromAfar(it: LiveCanvas, key: string): boolean {
 
 /**
  * Finish a tool's press: the white arrow releases (a click, a marquee, a move), the Pen places — unless
- * the view is too far out. From afar the arrow's click still chooses a polity (its press was recorded as a
+ * the view is too far out. From afar the arrow's click still chooses a territory (its press was recorded as a
  * bare click), but a drag is refused; the Pen and the Pencil are refused outright.
  * @param it - the attachment
  * @param at - where the button came up, in screen pixels

@@ -13,7 +13,7 @@
 import type { UvPoint } from './coastlineSource'
 import type { RegionRaster } from './regionRaster'
 
-/** A border stretch between two polities, in normalized grid coordinates. */
+/** A border stretch between two territories, in normalized grid coordinates. */
 export type RegionBorderSegment = readonly [UvPoint, UvPoint]
 
 /**
@@ -46,7 +46,7 @@ export interface RegionBorderOptions {
   smoothing?: number
   /**
    * Whether a normalized coordinate is land. Supplying it turns on the **frontier** line — the boundary
-   * between a polity and land nobody claims. Without it only shared borders are traced, because a raster
+   * between a territory and land nobody claims. Without it only shared borders are traced, because a raster
    * of claims cannot tell unclaimed land from open sea, and drawing over the sea would double the
    * shoreline the map already renders from a better source.
    */
@@ -63,7 +63,7 @@ export interface RegionBorderOptions {
 export type RegionBorderLine = UvPoint[]
 
 /**
- * Every run of border shared by one pair of polities.
+ * Every run of border shared by one pair of territories.
  */
 export interface RegionBorderGroup {
   /** The two region indices it separates, lower index first. */
@@ -92,14 +92,14 @@ export interface StagedFrontier {
  */
 export interface RegionBorders {
   /**
-   * Runs separating two different polities, grouped by which pair they separate — which is what lets a
+   * Runs separating two different territories, grouped by which pair they separate — which is what lets a
    * union be dashed while a contested line is doubled, without either becoming a second geometry.
    */
   between: RegionBorderGroup[]
   /**
-   * Runs where a polity meets land nobody claims. Empty unless `isLand` was supplied. Drawing this is
+   * Runs where a territory meets land nobody claims. Empty unless `isLand` was supplied. Drawing this is
    * what frees a map from having to declare nations all the way to its own edge. An authored year's runs
-   * have their polity on their left, north up (`editor/atlasBorders`), so a line beside one can be laid on
+   * have their territory on their left, north up (`editor/atlasBorders`), so a line beside one can be laid on
    * the unclaimed side; a raster-derived year's are not oriented.
    */
   frontier: RegionBorderLine[]
@@ -144,7 +144,7 @@ function chaikin(points: readonly UvPoint[], closed: boolean): UvPoint[] {
 }
 
 /**
- * The endpoint keys of every cell edge shared by two different polities, as two parallel lists.
+ * The endpoint keys of every cell edge shared by two different territories, as two parallel lists.
  */
 interface SharedEdges {
   /** One endpoint key per edge. */
@@ -185,24 +185,24 @@ function decodeLatticeKey(key: number, stride: number, width: number, height: nu
 /** The shared edges, split by what lies on either side of them. */
 interface ClassifiedEdges {
   /**
-   * Edges with a different polity on each side, bucketed by which pair — keyed `low * PAIR_RADIX + high`.
+   * Edges with a different territory on each side, bucketed by which pair — keyed `low * PAIR_RADIX + high`.
    * Bucketing here rather than later is what keeps a chain from ever spanning two different borders.
    */
   between: Map<number, SharedEdges>
-  /** Edges where a polity meets land nobody claims — the edge of the mapped world. */
+  /** Edges where a territory meets land nobody claims — the edge of the mapped world. */
   frontier: SharedEdges
 }
 
 /**
  * File one shared edge under the kind its two sides call for.
  *
- * A border is a relation, not an object: what decides where this edge goes is which polities sit either
+ * A border is a relation, not an object: what decides where this edge goes is which territories sit either
  * side of it, never anything authored about the edge itself.
- * @param between - buckets keyed by the pair of polities an edge separates
+ * @param between - buckets keyed by the pair of territories an edge separates
  * @param frontier - the line against unclaimed land
  * @param isLandCell - whether a cell is land, when a mask is available
- * @param here - the polity on this side, `-1` when unclaimed
- * @param other - the polity on the far side, `-1` when unclaimed
+ * @param here - the territory on this side, `-1` when unclaimed
+ * @param other - the territory on the far side, `-1` when unclaimed
  * @param bare - the unclaimed cell's column and row, when exactly one side is unclaimed
  * @param a - one endpoint key of the shared edge
  * @param b - the other endpoint key
@@ -218,7 +218,7 @@ function fileSharedEdge(
   a: number,
   b: number
 ): void {
-  if (here === other) return // same polity, or unclaimed on both sides
+  if (here === other) return // same territory, or unclaimed on both sides
   let target: SharedEdges | null = null
   if (here >= 0 && other >= 0) {
     // Keyed low-index-first, so the France|Spain border is one bucket however the scan met it.
@@ -235,7 +235,7 @@ function fileSharedEdge(
 }
 
 /**
- * Collect the cell edge shared by every pair of adjacent cells that are not held by the same polity, and
+ * Collect the cell edge shared by every pair of adjacent cells that are not held by the same territory, and
  * sort those edges into the two kinds a map draws differently.
  *
  * A claim facing an *unclaimed* neighbour is the interesting case, and it is two situations at once: the
@@ -411,13 +411,13 @@ export function smoothChain(
 
 /**
  * Derive the border lines from the raster itself: emit the shared edge of any two adjacent cells held by
- * different polities, chain those edges into polylines, and round the staircase away.
+ * different territories, chain those edges into polylines, and round the staircase away.
  *
  * **Why this rather than tracing the source polygons.** The fills come from the raster, so taking the
  * borders from the polygon rings means drawing geometry A while the eye compares it to geometry B — and
  * {@link expandRegionsOverLand} guarantees the two differ, since it deliberately grows each claim past its
  * ring to reach our coastline. A ring segment then sits *inside* the grown territory, a fixed-distance
- * probe reads the same polity on both sides, and the stretch is dropped: interrupted borders, worst
+ * probe reads the same territory on both sides, and the stretch is dropped: interrupted borders, worst
  * wherever the expansion moved the frontier furthest. Deriving the line from the fills makes it the
  * boundary of what is drawn, so it is gapless by construction and can never disagree with the colour.
  *

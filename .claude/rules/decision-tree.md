@@ -37,7 +37,7 @@
 | **A variant of the atlas's window frame** — a new box, a corner, a top motif, Claude Design's pieces, the joins | **`/ui-atlas-frame-variant`** |
 | **The atlas's typography** — a text style, a role, Claude Design's fonts and sizes                           | **`/ui-atlas-extract-typography`** |
 | **A button of the atlas's interface** — round or long, its ring, its side pieces, `Button` or `IconButton`   | **`/ui-atlas-buttons`**    |
-| **Draw or retouch a map in the Cartographer** — « dessine », « retouche », move a border, a polity, a vassal | **`/cartographer-draw`**    |
+| **Draw or retouch a map in the Cartographer** — « dessine », « retouche », move a border, a territory, a vassal | **`/cartographer-draw`**    |
 | **Draw a whole year's map from existing maps, or redo a part of it the dev disputes** — general maps first, a detailed one where he disputes | **`/cartographer-draw-year-from-maps`** |
 | Copy a plate of a historical atlas into the Cartographer (then `/cartographer-draw`)                          | `/cartographer-draw-from-plate`         |
 | **Clean a year's map** — gaps, overlaps, borders not sharing their points, unclaimed land (after a drawing, before the chain) | **`/cartographer-clean-map`** |

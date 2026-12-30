@@ -587,7 +587,7 @@ describe('painter', () => {
   })
 
   describe('edge cases', () => {
-    // The dev, 2026-10-15: the aimed polity's extent outline, over the thin ones.
+    // The dev, 2026-10-15: the aimed territory's extent outline, over the thin ones.
     it('strokes the extent outline at twice the edit width, as open runs, after the rings', () => {
       const { ctx, calls } = recordingContext()
 
@@ -970,9 +970,9 @@ describe('painter — fills and handles', () => {
       expect(ctx.globalCompositeOperation).toBe('source-over')
     })
 
-    // ATLAS-398, CARTO-602: a band is a grey image multiplied over the fill already blended, clipped by the polity's own
+    // ATLAS-398, CARTO-602: a band is a grey image multiplied over the fill already blended, clipped by the territory's own
     // outline. Mutation: drawing the image in the fills' blend, or unclipped, or in place of the fill, fails here.
-    it('fills a banded polity first, then draws its band clipped by its outline in multiply', () => {
+    it('fills a banded territory first, then draws its band clipped by its outline in multiply', () => {
       const { ctx, calls } = recordingContext()
       const image = {} as CanvasImageSource
       const layers = { ...DEFAULT_LAYERS, fills: { ...DEFAULT_LAYERS.fills, opacity: 40 } }
@@ -1089,7 +1089,7 @@ describe('painter — fills and handles', () => {
 
   describe('edge cases', () => {
     // H-07 — a ring inside another is a hole: one path, filled even-odd.
-    it('fills all of a polity’s rings in one path', () => {
+    it('fills all of a territory’s rings in one path', () => {
       const { ctx, calls } = recordingContext()
       const inner: Point[] = [
         [120, 120],

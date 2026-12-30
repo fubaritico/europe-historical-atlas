@@ -273,7 +273,7 @@ describe('unionDistanceField', () => {
   const RIGHT: GridPoint[] = LEFT.map(({ u, v }) => ({ u: u + 0.6, v }))
 
   describe('happy path', () => {
-    it('reads a point inside either polity as inside the union', () => {
+    it('reads a point inside either territory as inside the union', () => {
       const union = unionDistanceField([[LEFT], [RIGHT]], EQUATOR, 50, WHOLE)
       expect(union(0.2, 0.5)).toBeLessThan(0)
       expect(union(0.8, 0.5)).toBeLessThan(0)
@@ -286,20 +286,20 @@ describe('unionDistanceField', () => {
   })
 
   describe('variants', () => {
-    it('does not read two overlapping polities as a hole, as one even-odd set would', () => {
+    it('does not read two overlapping territories as a hole, as one even-odd set would', () => {
       const shifted = LEFT.map(({ u, v }) => ({ u: u + 0.1, v }))
       const union = unionDistanceField([[LEFT], [shifted]], EQUATOR, 50, WHOLE)
       expect(union(0.25, 0.5)).toBeLessThan(0)
     })
 
-    it('leaves out a polity far from the box it is asked over', () => {
+    it('leaves out a territory far from the box it is asked over', () => {
       const union = unionDistanceField([[RIGHT]], EQUATOR, 5, { u0: 0, v0: 0, u1: 0.2, v1: 0.2 })
       expect(union(0.8, 0.5)).toBe(5)
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a reach of zero, even with no polity near', () => {
+    it('refuses a reach of zero, even with no territory near', () => {
       expect(() => unionDistanceField([], EQUATOR, 0, WHOLE)).toThrow(/reach/)
     })
   })
@@ -311,7 +311,7 @@ describe('unionDistanceField', () => {
   })
 
   describe('edge cases', () => {
-    it('answers the reach everywhere for no polity', () => {
+    it('answers the reach everywhere for no territory', () => {
       expect(unionDistanceField([], EQUATOR, 7, WHOLE)(0.5, 0.5)).toBe(7)
     })
   })

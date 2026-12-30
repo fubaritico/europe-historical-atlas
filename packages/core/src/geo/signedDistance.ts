@@ -369,13 +369,13 @@ export function boxesOverlap(a: GridBox, b: GridBox): boolean {
 }
 
 /**
- * The signed distance to the union of several sets of rings — several polities' ground: negative inside any
+ * The signed distance to the union of several sets of rings — several territories' ground: negative inside any
  * of them. The smallest of their own signed distances, which is exact outside them all and has the right sign
- * everywhere; each set keeps its own even-odd rule, so two polities that overlap are not read as a hole.
+ * everywhere; each set keeps its own even-odd rule, so two territories that overlap are not read as a hole.
  *
  * **Only the sets near `within` are kept**: a set whose box, grown by the reach, misses it can only answer
  * `+reachKm` there.
- * @param sets - each polity's rings, in the grid's normalized coordinates
+ * @param sets - each territory's rings, in the grid's normalized coordinates
  * @param bounds - the grid's geographic bounds
  * @param reachKm - the clamp, as {@link signedDistanceField}'s
  * @param within - the box the distance will be asked over

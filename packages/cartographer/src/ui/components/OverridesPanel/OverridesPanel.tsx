@@ -33,7 +33,7 @@ const NO_LINE: EditedLine = { segments: [], pair: null, between: '', label: '' }
  * @returns its stretch or its pair, named
  */
 function lineOf(row: OverrideRow, title: string): EditedLine {
-  // Named by its place in the history too: a stretch on a suzerain's extent runs along twenty polities.
+  // Named by its place in the history too: a stretch on a suzerain's extent runs along twenty territories.
   return { segments: row.segments, pair: row.pair, between: title, label: title }
 }
 

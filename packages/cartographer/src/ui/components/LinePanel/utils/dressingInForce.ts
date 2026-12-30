@@ -20,7 +20,7 @@ export interface DressingInForce {
 /**
  * The dressing in force for the scope chosen: the whole border's pair override, or the stretch's run overrides.
  * @param doc - the document
- * @param pair - the two polities the whole border runs between, or `null` when the scope is the stretch
+ * @param pair - the two territories the whole border runs between, or `null` when the scope is the stretch
  * @param selection - the stretch, as read
  * @returns what reads as chosen
  */
@@ -44,7 +44,7 @@ export function dressingInForce(
 /**
  * The dressing a pair's override holds, each field `null` where it sets none.
  * @param doc - the document
- * @param pair - the two polities
+ * @param pair - the two territories
  * @returns what is in force on the whole border
  */
 function pairDressing(doc: YearDocument, pair: readonly [string, string]): DressingInForce {

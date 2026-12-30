@@ -26,7 +26,7 @@ SRC, OUT = sys.argv[1].rstrip('/'), sys.argv[2].rstrip('/')
 TOL = float(sys.argv[sys.argv.index('--border-km') + 1]) if '--border-km' in sys.argv else .5
 if os.path.realpath(SRC) == os.path.realpath(OUT): raise SystemExit('the copy must not be the map itself')
 PUBLIC = f'{REPO}/packages/atlas/public/'
-D = json.load(open(SRC + '/polities.json')); YEAR = D['year']
+D = json.load(open(SRC + '/territories.json')); YEAR = D['year']
 overrides = json.load(open(SRC + '/borders.json')) if os.path.exists(SRC + '/borders.json') else {}
 
 META = json.load(open(PUBLIC + 'masks/europe-land.json')); W, H, BOX = META['width'], META['height'], META['bbox']
@@ -86,7 +86,7 @@ def shapes(D):
     for c in D['claims']:
         g = Polygon()
         for r in c['rings']: g = shapely.symmetric_difference(g, Polygon([A[k] for k in r]).buffer(0))
-        o[c['polity']] = g
+        o[c['territory']] = g
     return o
 
 
@@ -194,7 +194,7 @@ before_over = (sum(g.area for g in start.values()) - shapely.union_all(list(star
 broken = [k for k, g in end.items() if g.is_empty or not g.is_valid]
 most = sorted(((round(base[k].symmetric_difference(end[k]).area / base[k].area * 100, 1), k) for k in base if base[k].area), reverse=True)[:5]
 print('cities that change hands:', [(m[0], m[2], m[3]) for m in moved]); print(f'overlap km2: {before_over:.1f} -> {over:.1f}; broken shapes: {broken}; most changed by the borders pass (% of area): {most}')
-os.makedirs(OUT, exist_ok=True); json.dump(done, open(OUT + '/polities.json', 'w'))
+os.makedirs(OUT, exist_ok=True); json.dump(done, open(OUT + '/territories.json', 'w'))
 if overrides.get('pairs') or overrides.get('runs'): print('THE MAP HAS HAND-STYLED BORDERS: run remap_borders.py <before> <after> --write, the anchors are renumbered')
 if changed or moved or broken or over > before_over + 1: raise SystemExit('NOT CLEAN: do not install this copy')
 print('clean:', OUT)

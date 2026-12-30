@@ -41,7 +41,7 @@ Scenario: the row's icon does not come from its name
 ```
 
 > **The icon is keyed on the operation, never on its label** — my deduction, 2026-09-29, and it comes
-> straight from this project's own scar: a polity **being** its display string is what gave the old payload
+> straight from this project's own scar: a territory **being** its display string is what gave the old payload
 > nine colour regexes and an ordering that had to test the United Kingdom before Ireland
 > ([s00](s00-index.md)). So a step carries a `kind` (`move-anchor`) beside its `label`, and the icon table is
 > a small editorial table indexed on `kind`, exactly as the hands table is for borders

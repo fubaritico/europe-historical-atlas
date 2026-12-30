@@ -28,7 +28,7 @@ FRAME = {FRANCE: "royaume de France"}
 
 
 def town(name):
-    return {"qid": None, "name": name, "expectedMacroQid": FRANCE, "expectedMacroPolity": "royaume de France"}
+    return {"qid": None, "name": name, "expectedMacroQid": FRANCE, "expectedMacroTerritory": "royaume de France"}
 
 
 class Junction(unittest.TestCase):
@@ -95,7 +95,7 @@ class Junction(unittest.TestCase):
                          [("duché de Bretagne", "royaume de France", "vassal"), ("royaume de France", None, "sovereign")])
         self.assertTrue(all(l["fromReleve"] for l in chain))
         self.assertEqual(chain[0]["witness"]["where"], "p. 2")  # the witness the first lot read
-        self.assertEqual(report["districts"][0]["topPolityQid"], FRANCE)
+        self.assertEqual(report["districts"][0]["topTerritoryQid"], FRANCE)
 
     def test_two_counties_of_one_duchy_join_at_the_second_rung(self):
         self.lot("L1", [town("Clamecy")])
@@ -129,7 +129,7 @@ class Junction(unittest.TestCase):
         hunt = self.hunt("L2")
         self.assertEqual(hunt.open_questions(), [])
         terr = hunt.territories_of_report()
-        self.assertEqual(terr[0]["topPolityQid"], FRANCE)
+        self.assertEqual(terr[0]["topTerritoryQid"], FRANCE)
         self.assertEqual([l["lord"] for l in terr[0]["chain"]], ["duché de Bretagne", "royaume de France"])
 
     def test_the_climb_goes_on_where_the_releve_stops(self):
@@ -158,7 +158,7 @@ class Junction(unittest.TestCase):
         self.assertEqual([(l["lord"], l["holdsOf"], l["status"]) for l in terr["chain"]],
                          [("seigneurie de Donzy", "comté d'Auxerre", "vassal"), ("comté d'Auxerre", "royaume de France", "vassal"),
                           ("royaume de France", None, "sovereign")])
-        self.assertEqual(terr["topPolityQid"], FRANCE)
+        self.assertEqual(terr["topTerritoryQid"], FRANCE)
         self.assertEqual(terr["chain"][0]["witness"]["where"], "p. 9")
 
     def test_a_divided_junction_is_said(self):

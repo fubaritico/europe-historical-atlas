@@ -112,7 +112,7 @@ function positionOf(event: { offsetX: number; offsetY: number }): [number, numbe
  */
 function repaint(it: LiveCanvas): void {
   const state = it.deps.store.getState()
-  // The aimed polity's outline shows under every tool, the hand included: it says who is selected.
+  // The aimed territory's outline shows under every tool, the hand included: it says who is selected.
   const aimed = resolvedTarget(gestureOf(it))
   const target = state.tool === 'navigate' ? null : aimed
   const scene = buildScene(state.document, {
@@ -276,7 +276,7 @@ function onPointerDown(it: LiveCanvas, event: PointerEvent): void {
   it.node.setPointerCapture(event.pointerId)
   if (handInHand(it) || it.deps.store.getState().tool !== 'edit') return
   if (tooFarToEdit(it)) {
-    // From afar the arrow only chooses a polity (H-34): no handle is caught, nothing is inserted, and the
+    // From afar the arrow only chooses a territory (H-34): no handle is caught, nothing is inserted, and the
     // press is a click to be decided on release, never the start of a marquee.
     dropDrag(it.session)
     it.session.pending = { at: it.pressAt, shift: event.shiftKey }
@@ -334,7 +334,7 @@ function onPointerLeave(it: LiveCanvas): void {
 }
 
 /**
- * A double-click on the canvas: with the white arrow, it opens the form of the polity under it (CARTO-246) — or, on a
+ * A double-click on the canvas: with the white arrow, it opens the form of the territory under it (CARTO-246) — or, on a
  * shown city's point, that city's information box (CARTO-384); any other tool, or the hand borrowed, ignores it. Heard
  * through the gated listener, so the images' mode takes it first.
  * @param it - the attachment
@@ -409,7 +409,7 @@ function keyTakenFirst(it: LiveCanvas, event: KeyboardEvent): boolean {
 }
 
 /**
- * Pan for an arrow key — a bare one: ‹cmd+↑› and its kin restack the selected polity
+ * Pan for an arrow key — a bare one: ‹cmd+↑› and its kin restack the selected territory
  * (`ui/utils/stackingShortcut`), and must reach the page rather than move the map.
  * @param it - the attachment
  * @param event - the key event
@@ -434,7 +434,7 @@ function panFromKeys(it: LiveCanvas, event: KeyboardEvent): boolean {
  *
  * **Bound on the node, never on `window`, and that is the half that matters.** The atlas binds its keys
  * app-wide and guards them with an `isEditableFocused` check — a shape `known-issues.md` warns about for
- * exactly the reason that bites here: step 5 brings real text fields ({Details}, a polity search,
+ * exactly the reason that bites here: step 5 brings real text fields ({Details}, a territory search,
  * {Overrides}), and a window-level arrow listener would eat their keystrokes. Scoped to a focusable
  * canvas, the question never arises.
  *
@@ -545,7 +545,7 @@ function listen(it: LiveCanvas): () => void {
  * the first change, so an untouched editor is not a blank canvas.
  *
  * **Three change the cursor**: which tool is in hand, who is aimed at, and — through the version —
- * whether that polity still exists. The last is not redundant: an undo takes the target's polity away
+ * whether that territory still exists. The last is not redundant: an undo takes the target's territory away
  * without touching the target, so the refusal has to come back on its own.
  * @param it - the attachment
  * @param paint - the coalesced repaint
@@ -555,7 +555,7 @@ function watchStore(it: LiveCanvas, paint: () => void): () => void {
   const refresh = (): void => {
     refreshTools(it)
   }
-  // A new tool or a new subject starts the session over: an outline begun for one polity must not be
+  // A new tool or a new subject starts the session over: an outline begun for one territory must not be
   // closed into another, and a selection is the selection of *someone's* points.
   const restart = (): void => {
     it.session = idleSession()
@@ -582,7 +582,7 @@ function watchStore(it: LiveCanvas, paint: () => void): () => void {
     // Another mode of the Pen offers another layer: refresh what is offered, and keep the outline in
     // hand — switching from the coast to a river mid-border is what the two modes are for.
     it.deps.store.subscribe((state) => state.penMode, refresh),
-    // Leaving the outline — another polity, another tool — keeps it; ‹cmd+A› selects (open-outlines.md).
+    // Leaving the outline — another territory, another tool — keeps it; ‹cmd+A› selects (open-outlines.md).
     ...answerOutlinesAndSelection(it, paint, restart),
   ]
   return (): void => {

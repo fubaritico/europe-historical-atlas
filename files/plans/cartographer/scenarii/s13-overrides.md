@@ -3,7 +3,7 @@
 > [Index](s00-index.md) · **the dev's standing requirement**, stated 2026-09-22 and reiterated 2026-09-27:
 > _"je veux pouvoir avoir la main sur les couleurs et les lignes. Je veux pouvoir surcharger."_
 >
-> Everything the tool derives — a border's hand, its weight, a polity's colour — is a **default**. This file
+> Everything the tool derives — a border's hand, its weight, a territory's colour — is a **default**. This file
 > is the set of gestures that beat it, the place they are all visible, and the way back.
 
 ## The two guarantees
@@ -20,7 +20,7 @@ twice. That asymmetry is why the panel below exists.
 
 | what        | strongest              | then                    | weakest                     |
 | ----------- | ---------------------- | ----------------------- | --------------------------- |
-| **a line**  | a run of anchors       | a pair of polities      | the derived hand and weight |
+| **a line**  | a run of anchors       | a pair of territories      | the derived hand and weight |
 | **a fill**  | a colour pinned a year | a colour in the registry | the palette by adjacency    |
 
 ## Selecting a line — there is nothing to add
@@ -83,12 +83,12 @@ Scenario: give a line its own ink
 ## Overriding a colour
 
 ```gherkin
-Scenario: pin a polity's colour for the whole atlas
+Scenario: pin a territory's colour for the whole atlas
   Given "Kingdom of France" takes a palette colour
   When I open its card and pick a colour
   Then it is drawn in that colour
   And it keeps it in every year it appears in
-  And the registry records the hex on the polity
+  And the registry records the hex on the territory
 ```
 
 ```gherkin
@@ -116,7 +116,7 @@ Scenario: a pinned colour that clashes with a neighbour
 
 > **Warned, not forbidden** — [s00](s00-index.md)'s rule. But the reason it must be warned at all is
 > measured and already recorded: `assignRegionColors` avoids collisions **among the colours it chooses**, so
-> every pin removes one polity from its reach. Pin enough of them and the anti-collision has nothing left to
+> every pin removes one territory from its reach. Pin enough of them and the anti-collision has nothing left to
 > work with, and two neighbours come out identical with nothing to explain it.
 
 ## Where every override lives
@@ -169,7 +169,7 @@ Scenario: the anchors under a styled line are deleted
 ```
 
 ```gherkin
-Scenario: a polity carrying overrides is merged into another
+Scenario: a territory carrying overrides is merged into another
   Given "Spain" and "Spain (Habsburg)" are duplicates, one of them pinned gold
   When I merge them in the registry
   Then I am asked which of the two colours the survivor keeps
@@ -192,7 +192,7 @@ Scenario: a polity carrying overrides is merged into another
 - **H-28 — does an override survive [Save as] into another year?** [s05](s05-derive-a-year.md) derives 1110
   from 1100 by copying the file. The anchors come along, so a `run` override still resolves — but a border
   hand authored for 1100's politics may be wrong for 1110's, and it will be invisible.
-- **H-29 — per-year colour and the registry drifting apart.** Nothing stops a polity being pinned blue in
+- **H-29 — per-year colour and the registry drifting apart.** Nothing stops a territory being pinned blue in
   the registry and red in nineteen of twenty-one years. The panel shows it; nothing decides whether that is
   a defect.
 
@@ -230,7 +230,7 @@ Scenario: a stretch over a dressed border, both listed, one cleared
 > Cartographer**, to show what was laid, and **at the rule's opacity in the atlas** (the dev, 2026-12-07). `{Line}`
 > reads any outline the white arrow selects — a suzerain's extent, a clicked edge — and copies or pastes a style.
 > `{Overrides}`, laid out as the dev drew it (2026-12-07): one row per override, *"Surcharge 1 - épais"* — numbered,
-> never named by the polities it runs along — its colour square (the rule's colour when it sets none; a click picks
+> never named by the territories it runs along — its colour square (the rule's colour when it sets none; a click picks
 > one), a tooltip *"318 segments · colour #cc0606 · heavy"*, copy, paste, a pencil opening `{Line}`'s fields in a
 > dialog, and a bin.
 > The `[Border hands]` table is still a constant in `core` (`borderHands.ts`), not a panel.

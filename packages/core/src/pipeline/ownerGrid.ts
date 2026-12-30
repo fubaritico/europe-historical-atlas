@@ -8,15 +8,15 @@
 export interface OwnerGrid {
   /** Row-major, the owner of each cell — an index into `ids` — or `-1` where no region lies. */
   readonly owners: Int32Array
-  /** The polity each owner stands for, by owner. */
+  /** The territory each owner stands for, by owner. */
   readonly ids: readonly string[]
 }
 
 /**
  * The owners of a grid's cells, from each region's bearer.
  * @param cells - row-major, each cell's region index, `-1` where none
- * @param bearers - the polity each region's colour belongs to at the level, in the regions' order
- * @returns each cell's owner, and the polity id of each owner
+ * @param bearers - the territory each region's colour belongs to at the level, in the regions' order
+ * @returns each cell's owner, and the territory id of each owner
  * @throws when a cell names a region the list does not hold — the raster and the list are built from one
  *   list of regions, so a miss is a defect
  */

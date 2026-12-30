@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import { createYearDocument } from '@europe-historical-atlas/core/data/yearDocument'
-import { addPolity } from '@europe-historical-atlas/core/editor/documentEdits'
+import { addTerritory } from '@europe-historical-atlas/core/editor/documentEdits'
 import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/documentFixtures'
 
 import { describeDrawingTarget } from './drawingTarget'
 
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
-/** An identity with a pinned colour, which the fixture's two polities deliberately lack. */
-const PINNED: YearPolity = {
+/** An identity with a pinned colour, which the fixture's two territories deliberately lack. */
+const PINNED: YearTerritory = {
   id: 'hre-bourgogne',
   name: 'Royaume de Bourgogne',
   rank: 'kingdom',
@@ -24,9 +24,9 @@ const PINNED: YearPolity = {
 describe('describeDrawingTarget', () => {
   describe('happy path', () => {
     // The plausible naive version trusts the id and answers `{ id: target, name: target }` without
-    // looking anything up — which puts `fr-couronne` in the banner instead of the polity's name, and
+    // looking anything up — which puts `fr-couronne` in the banner instead of the territory's name, and
     // never returns null. This asserts the name, which is the half that catches it here.
-    it('reads the aimed-at polity out of the document', () => {
+    it('reads the aimed-at territory out of the document', () => {
       const document = sharedBorderDocument()
 
       expect(describeDrawingTarget(document, 'fr-couronne')).toEqual({
@@ -40,7 +40,7 @@ describe('describeDrawingTarget', () => {
   describe('variants', () => {
     it('passes a pinned colour through', () => {
       const document = sharedBorderDocument()
-      addPolity(document, PINNED)
+      addTerritory(document, PINNED)
 
       expect(describeDrawingTarget(document, 'hre-bourgogne')?.colour).toBe('#d4b24a')
     })
@@ -54,7 +54,7 @@ describe('describeDrawingTarget', () => {
       expect(describeDrawingTarget(document, 'hre')?.colour).toBeNull()
     })
 
-    it('tells the two polities of the fixture apart', () => {
+    it('tells the two territories of the fixture apart', () => {
       const document = sharedBorderDocument()
 
       expect(describeDrawingTarget(document, 'hre')?.name).toBe('Sacrum Imperium')
@@ -74,7 +74,7 @@ describe('describeDrawingTarget', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('answers nothing against a document with no polities at all', () => {
+    it('answers nothing against a document with no territories at all', () => {
       const empty = createYearDocument(1100)
 
       expect(describeDrawingTarget(empty, 'fr-couronne')).toBeNull()
@@ -87,7 +87,7 @@ describe('describeDrawingTarget', () => {
 
   describe('edge cases', () => {
     // An id is matched whole. A prefix match would make `fr` resolve to `fr-couronne`, so aiming at a
-    // polity that was deleted could silently land on a different one — the worst available outcome,
+    // territory that was deleted could silently land on a different one — the worst available outcome,
     // since the banner would look right.
     it('matches an id exactly, never as a prefix', () => {
       const document = sharedBorderDocument()
@@ -96,9 +96,9 @@ describe('describeDrawingTarget', () => {
       expect(describeDrawingTarget(document, 'fr-couronne-2')).toBeNull()
     })
 
-    it('does not hand back the stored polity, so the banner cannot mutate the document', () => {
+    it('does not hand back the stored territory, so the banner cannot mutate the document', () => {
       const document = sharedBorderDocument()
-      const stored = document.polities[0]
+      const stored = document.territories[0]
 
       expect(describeDrawingTarget(document, 'fr-couronne')).not.toBe(stored)
     })

@@ -313,7 +313,7 @@ export function featherOpacity(
 }
 
 /**
- * How far from the other polities' ground the cut needs their signed distance, in km — a little over a DEM
+ * How far from the other territories' ground the cut needs their signed distance, in km — a little over a DEM
  * cell's diagonal at the map's south edge, so a triangle or a pixel straddling a neighbour's outline has its
  * true distance at both ends and the cut falls on the outline, not a cell off it.
  */
@@ -323,7 +323,7 @@ export const CLAIM_CUT_REACH_KM = 20
 export interface TribePoint {
   /** The signed distance to the tribe's own outline, km, negative inside (`geo/signedDistance`). */
   signedKm: number
-  /** The signed distance to every other polity's ground, km, negative inside any of it (`unionDistanceField`). */
+  /** The signed distance to every other territory's ground, km, negative inside any of it (`unionDistanceField`). */
   claimedKm: number
   /** Whether the point is land. */
   land: boolean
@@ -338,9 +338,9 @@ export interface TribePoint {
 export const BEYOND_OUTLINE_KM = 1e-6
 
 /**
- * A tribe's opacity at a point: the ramp, **cut beyond its outline wherever the ground is another polity's
+ * A tribe's opacity at a point: the ramp, **cut beyond its outline wherever the ground is another territory's
  * or the sea** (the dev, 2026-10-18: *« si ça déborde, c'est pas bon »* — a tribe's colour never covers
- * another polity's territory, sovereign or not).
+ * another territory's ground, sovereign or not).
  *
  * Inside its own outline the tribe is coloured as a fill would be — lakes included, as a fill paints them;
  * beyond it, an outset fade lies only on land nobody claims, as a fill never paints the sea. Inset never

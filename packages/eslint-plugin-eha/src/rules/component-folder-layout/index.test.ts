@@ -85,7 +85,7 @@ describe('eha/component-folder-layout', () => {
         at('Panel/index.ts', "export { Panel } from './Panel'"),
         at('Panel/Panel.test.tsx', `${MAIN}\n${CHILD}\n${HOOK}`),
         // A flat file at the components' root has no folder yet: not held until it moves.
-        at('PolityList.tsx', `${CHILD}\n${HOOK}`),
+        at('TerritoryList.tsx', `${CHILD}\n${HOOK}`),
         // Outside the components entirely.
         { code: HOOK, filename: '/repo/packages/cartographer/src/state/useForm.ts' },
       ],

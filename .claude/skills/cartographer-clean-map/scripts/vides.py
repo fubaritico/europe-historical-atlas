@@ -1,6 +1,6 @@
 """The voids of a year's map (the dev, 2026-12-09: fill the 1100, 1200 and 1300 like the 1400): Natural Earth's land
-within the map's extent minus every polity's fill; each piece over --min km2 with its area, centre, the regions of today
-it covers and the polities on its edge. Reads only. usage: py vides.py <map folder> [--min 1000]"""
+within the map's extent minus every territory's fill; each piece over --min km2 with its area, centre, the regions of today
+it covers and the territories on its edge. Reads only. usage: py vides.py <map folder> [--min 1000]"""
 
 import os as _os
 import sys as _sys
@@ -15,7 +15,7 @@ from shapely.geometry import shape, box
 from shapely.ops import unary_union
 mp = sys.argv[1].rstrip('/'); MIN = float(sys.argv[sys.argv.index('--min') + 1]) if '--min' in sys.argv else 1000
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y)) if not g.is_empty else 0
-d = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
+d = json.load(open(mp + '/territories.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['territories']}
 F = {k: g.buffer(0) for k, g in compose.fills(d, reg).items()}
 taken = unary_union(list(F.values())).buffer(0)
 ext = box(*taken.bounds).intersection(box(-45, 11.18, 78.75, 76.84))   # the map's bounds (the relief)

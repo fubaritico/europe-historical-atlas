@@ -96,13 +96,13 @@ describe('rowWindow', () => {
 })
 
 describe('LIST_ROW_HEIGHT', () => {
-  it.each(['layer-row', 'polity-row'])('is the height the stylesheet gives a .%s', (row) => {
+  it.each(['layer-row', 'territory-row'])('is the height the stylesheet gives a .%s', (row) => {
     const height = new RegExp(`\\n\\.${row} \\{[^}]*?\\n {2}height: (\\d+)px;`).exec(chrome)?.[1]
     expect(height).toBe(String(LIST_ROW_HEIGHT))
   })
 
-  // {Polities}' list is a flex column: rows free to shrink came out 23 px tall, and the gaps would shrink with them.
-  it('is held by the rows of {Polities}, which may not shrink', () => {
-    expect(chrome).toMatch(/\n\.polities__list > li \{\n {2}flex: 0 0 auto;/)
+  // {Territories}' list is a flex column: rows free to shrink came out 23 px tall, and the gaps would shrink with them.
+  it('is held by the rows of {Territories}, which may not shrink', () => {
+    expect(chrome).toMatch(/\n\.territories__list > li \{\n {2}flex: 0 0 auto;/)
   })
 })

@@ -18,9 +18,9 @@ import type { ImageCorners } from '@europe-historical-atlas/core/editor/imageGeo
 /**
  * Which cursor the canvas shows, and the CSS that says so.
  *
- * **These are the canvas's cursors and nowhere else's.** Over the chrome — `{Polities}`, a form, a
+ * **These are the canvas's cursors and nowhere else's.** Over the chrome — `{Territories}`, a form, a
  * button — the pointer is whatever the platform gives, and that is load-bearing rather than tidy: the
- * gesture that gives the Pen a subject is a **click in `{Polities}`**, so the pointer has to look
+ * gesture that gives the Pen a subject is a **click in `{Territories}`**, so the pointer has to look
  * clickable exactly where the canvas refuses it. Verified in Illustrator by the dev on 2026-10-08 — the
  * selected tool's cursor appears only over the work area.
  *
@@ -51,7 +51,7 @@ export type CursorName =
 export interface CursorState {
   /** The tool in hand. */
   tool: EditorTool
-  /** Whether the aimed-at polity resolves against the document. */
+  /** Whether the aimed-at territory resolves against the document. */
   hasTarget: boolean
   /**
    * Whether the view is too far out for the drawing tools to act (`H-34`, `viewport/toolReach.ts`): the snap
@@ -74,7 +74,7 @@ export interface CursorState {
    */
   overStretch: boolean
   /**
-   * Whether the pointer is over a polity's fill — where the white arrow's click chooses it, with nobody
+   * Whether the pointer is over a territory's fill — where the white arrow's click chooses it, with nobody
    * aimed at or from too far out.
    */
   overFill: boolean
@@ -122,7 +122,7 @@ const IMAGE: Record<CursorName, string> = {
   'arrow-handle': arrowHandleUrl,
 }
 
-/** What the pointer shows when a tool has no polity to act on — a CSS keyword, not an image of ours. */
+/** What the pointer shows when a tool has no territory to act on — a CSS keyword, not an image of ours. */
 export const REFUSED = 'not-allowed'
 
 /**
@@ -145,7 +145,7 @@ export function cursorFor(state: CursorState): CursorName | typeof REFUSED {
   // selecting points with nobody selected is selecting *whose* points? (the dev, 2026-10-08). And both
   // need a close enough view (H-34, the dev's call of 2026-10-12). One refusal for the two, because it is
   // one message — not here, not like this — and in both cases the arrow keeps the one thing that is not
-  // about points: a click in a fill chooses its polity.
+  // about points: a click in a fill chooses its territory.
   if (!state.hasTarget || state.tooFar)
     return state.tool === 'edit' && state.overFill ? 'arrow' : REFUSED
   return isPenTool(state.tool) ? drawCursor(state) : arrowCursor(state)

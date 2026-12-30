@@ -5,17 +5,17 @@ import * as overlapsModule from './overlaps'
 import { TWO_OVERLAPPING, squaresDocument } from './testing/overlapFixtures'
 import { yearOverlaps } from './yearOverlaps'
 
-import type { SquarePolity } from './testing/overlapFixtures'
+import type { SquareTerritory } from './testing/overlapFixtures'
 
-// ATLAS-399: the overlaps projected on the year's frame, in their polities' colours.
+// ATLAS-399: the overlaps projected on the year's frame, in their territories' colours.
 
 /** A frame of 4° by 4°, so the shared band — longitude 1 to 2, latitude 40 to 42 — falls inside. */
 const BBOX = { west: 0, south: 40, east: 4, north: 44 }
 
-/** No polity wears the vassals' band. */
+/** No territory wears the vassals' band. */
 const NO_BAND = (): number => 0
 
-/** Each fixture polity's colour, by id. */
+/** Each fixture territory's colour, by id. */
 const COLOURS = {
   colours: new Map(TWO_OVERLAPPING.map(({ id, colour }) => [id, colour])),
   uncoloured: new Set<string>(),
@@ -61,7 +61,7 @@ describe('overlapHatches', () => {
       const from = document.anchors.length
       document.anchors.push([-1, 40], [0.5, 40], [0.5, 41], [-1, 41])
       document.anchorSource.push(0, 0, 0, 0)
-      document.claims.push({ polity: 'test2', rings: [[from, from + 1, from + 2, from + 3]] })
+      document.claims.push({ territory: 'test2', rings: [[from, from + 1, from + 2, from + 3]] })
       const [hatch] = overlapHatches(yearOverlaps(document), BBOX, COLOURS, NO_BAND).hatches
       expect(hatch?.rings).toHaveLength(2)
     })
@@ -80,12 +80,12 @@ describe('overlapHatches', () => {
 
   describe('a contested vassal', () => {
     // The dev, 2026-11-09: a contested vassal keeps its band at the zoom, as any vassal.
-    it('gives a piece the depth of the first of its polities that wears the band', () => {
+    it('gives a piece the depth of the first of its territories that wears the band', () => {
       const [hatch] = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
         COLOURS,
-        (polity) => (polity === 'test2' ? 1 : 0)
+        (territory) => (territory === 'test2' ? 1 : 0)
       ).hatches
       expect(hatch?.bandDepth).toBe(1)
     })
@@ -126,22 +126,22 @@ describe('overlapHatches', () => {
     })
   })
 
-  // CORE-486 (the dev, 2026-11-19): an uncoloured polity lays an empty stripe — the Karelians half Novgorod's, half
+  // CORE-486 (the dev, 2026-11-19): an uncoloured territory lays an empty stripe — the Karelians half Novgorod's, half
   // no one's. It replaced CARTO-445's rule, where such a piece was not hatched at all.
-  describe('uncoloured polities', () => {
-    const THREE: SquarePolity[] = [
+  describe('uncoloured territories', () => {
+    const THREE: SquareTerritory[] = [
       ...TWO_OVERLAPPING,
       { id: 'test3', square: [0.5, 40, 2], colour: '#20ff40' },
     ]
 
-    it('hatches a piece an uncoloured polity shares with a coloured one, its stripe left empty', () => {
+    it('hatches a piece an uncoloured territory shares with a coloured one, its stripe left empty', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
         { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
         NO_BAND
       )
-      expect(hatches.map(({ polities, colours }) => [polities, colours])).toEqual([
+      expect(hatches.map(({ territories, colours }) => [territories, colours])).toEqual([
         [
           ['test1', 'test2'],
           [null, { r: 0x20, g: 0x40, b: 0xff }],
@@ -149,7 +149,7 @@ describe('overlapHatches', () => {
       ])
     })
 
-    it('keeps an uncoloured polity’s empty stripe among several coloured ones', () => {
+    it('keeps an uncoloured territory’s empty stripe among several coloured ones', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(THREE)),
         BBOX,
@@ -162,16 +162,16 @@ describe('overlapHatches', () => {
         },
         NO_BAND
       )
-      const three = hatches.find((hatch) => hatch.polities.length === 3)
+      const three = hatches.find((hatch) => hatch.territories.length === 3)
       expect(three?.colours.filter((colour) => colour === null)).toHaveLength(1)
     })
 
-    it('never takes the band depth from an uncoloured polity, its stripe empty', () => {
+    it('never takes the band depth from an uncoloured territory, its stripe empty', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
         { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
-        (polity) => (polity === 'test1' ? 1 : 0)
+        (territory) => (territory === 'test1' ? 1 : 0)
       )
       expect(hatches[0]?.bandDepth).toBe(0)
     })
@@ -181,12 +181,12 @@ describe('overlapHatches', () => {
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
         { colours: new Map([['test2', '#2040ff']]), uncoloured: new Set(['test1']) },
-        (polity) => (polity === 'test1' ? 1 : polity === 'test2' ? 2 : 0)
+        (territory) => (territory === 'test1' ? 1 : territory === 'test2' ? 2 : 0)
       )
       expect(hatches[0]?.bandDepth).toBe(2)
     })
 
-    it('hatches no piece shared by uncoloured polities alone', () => {
+    it('hatches no piece shared by uncoloured territories alone', () => {
       const { hatches } = overlapHatches(
         yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
         BBOX,
@@ -198,7 +198,7 @@ describe('overlapHatches', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('throws when a polity of a piece has no colour — every polity is coloured, so a defect', () => {
+    it('throws when a territory of a piece has no colour — every territory is coloured, so a defect', () => {
       expect(() =>
         overlapHatches(
           yearOverlaps(squaresDocument(TWO_OVERLAPPING)),
@@ -234,14 +234,14 @@ describe('stripeInks', () => {
     uncoloured: new Set(['karelians']),
   }
 
-  it('gives a coloured polity its colour and an uncoloured one an empty stripe, in order', () => {
+  it('gives a coloured territory its colour and an uncoloured one an empty stripe, in order', () => {
     expect(stripeInks(['karelians', 'novgorod'], PAINTED)).toEqual({
       inks: [null, '#2a8a3a'],
       missing: [],
     })
   })
 
-  it('sets aside a polity neither coloured nor uncoloured, laying no stripe for it', () => {
+  it('sets aside a territory neither coloured nor uncoloured, laying no stripe for it', () => {
     expect(stripeInks(['novgorod', 'unknown'], PAINTED)).toEqual({
       inks: ['#2a8a3a'],
       missing: ['unknown'],

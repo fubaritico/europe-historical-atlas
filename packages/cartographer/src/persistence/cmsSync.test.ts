@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { createCmsSyncClient, syncAnswerOf, syncListAnswerOf } from './cmsSync'
 
-import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/territorySync'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /** The Kingdom of Sicily, as the dev server answers it. */

@@ -4,7 +4,7 @@ import { PANEL_LAYOUT_KEY, readPanelLayout, writePanelLayout } from './panelLayo
 
 import type { LayoutStorage, StoredPanelLayout } from './panelLayoutStorage'
 
-const IDS = ['polities', 'line', 'layers'] as const
+const IDS = ['territories', 'line', 'layers'] as const
 type Id = (typeof IDS)[number]
 
 /**
@@ -25,7 +25,7 @@ function memory(kept: string | null = null) {
 }
 
 const LAYOUT: StoredPanelLayout<Id> = {
-  docked: ['layers', 'polities'],
+  docked: ['layers', 'territories'],
   floating: { line: { x: 10, y: 20, width: 300, height: 200 } },
   dockWidth: 320,
   heights: { layers: 150 },
@@ -55,7 +55,7 @@ describe('panelLayoutStorage', () => {
       const kept = JSON.stringify({ ...LAYOUT, floating: {} })
       expect(readPanelLayout(memory(kept).storage, IDS)?.docked).toEqual([
         'layers',
-        'polities',
+        'territories',
         'line',
       ])
       expect(warn).toHaveBeenCalledTimes(1)
@@ -81,12 +81,12 @@ describe('panelLayoutStorage', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => undefined)
       const kept = JSON.stringify({
         docked: ['gone', 'layers', 'layers'],
-        floating: { polities: { x: 0, y: 0, width: 0, height: 10 }, line: LAYOUT.floating.line },
+        floating: { territories: { x: 0, y: 0, width: 0, height: 10 }, line: LAYOUT.floating.line },
         dockWidth: 300,
         heights: { gone: 50, layers: 'tall' },
       })
       expect(readPanelLayout(memory(kept).storage, IDS)).toEqual({
-        docked: ['layers', 'polities'],
+        docked: ['layers', 'territories'],
         floating: { line: LAYOUT.floating.line },
         dockWidth: 300,
         heights: {},

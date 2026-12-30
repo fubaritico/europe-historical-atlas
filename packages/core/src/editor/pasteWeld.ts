@@ -12,10 +12,10 @@
  *    the weld distance of a point put so takes that same point;
  * 3. and **between two points of the pasted outline welded onto one neighbour's outline**, the pasted outline
  *    follows the neighbour's points (the dev, 2026-11-05): the map's border wins, as it wins the cut. The shorter
- *    way round — measured on the backup's 118 polities absent from `1100`, 2026-11-05: of 17 481 such pairs, 99 %
+ *    way round — measured on the backup's 118 territories absent from `1100`, 2026-11-05: of 17 481 such pairs, 99 %
  *    follow a run as long as their own straight edge, none over three times it beyond 5 km.
  *
- * **The map it welds onto is the map before the paste**: the pasted polity's rings do not weld onto one another.
+ * **The map it welds onto is the map before the paste**: the pasted territory's rings do not weld onto one another.
  */
 
 import { openRings, outlineFloor, segmentCount } from '../data/outlines'
@@ -455,11 +455,11 @@ function unwelded(ring: readonly ClipboardPoint[]): WeldedRing {
 }
 
 /**
- * Weld a pasted polity's rings onto the map they land in: each point onto a point of the map within `km`, else onto
+ * Weld a pasted territory's rings onto the map they land in: each point onto a point of the map within `km`, else onto
  * a stretch of it, and the run between two welded points onto the neighbour's points.
  *
  * **The map they weld onto is the map before the paste**, read once for all the rings — the rings do not weld onto
- * one another, and a polity of two hundred islands (Norway in the backup) costs one reading, not two hundred.
+ * one another, and a territory of two hundred islands (Norway in the backup) costs one reading, not two hundred.
  *
  * **A ring the weld would leave under its floor (`outlineFloor`) points keeps its own points** — an islet narrower than
  * the weld distance, met wholly by the map's points (my choice, 2026-11-05). Decided before anything is written when

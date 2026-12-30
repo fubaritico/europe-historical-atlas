@@ -494,19 +494,19 @@ describe('editionSlice', () => {
 })
 
 /** The gesture `s02` creates with — its own, because `{History}`'s icon table is keyed on `kind`. */
-const CREATE: HistoryStep = { kind: 'create-polity', label: 'create territory' }
+const CREATE: HistoryStep = { kind: 'create-territory', label: 'create territory' }
 
-describe('editionSlice.createPolity', () => {
+describe('editionSlice.createTerritory', () => {
   describe('happy path', () => {
     it('adds an identity with no territory, and records one step', () => {
       const { store } = openStore()
       const rowsBefore = store.getState().rows.length
 
-      expect(store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)).toBe(true)
+      expect(store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)).toBe(true)
 
       const state = store.getState()
-      expect(state.document.polities.map((polity) => polity.id)).toContain('aquitaine')
-      expect(state.document.claims.some((claim) => claim.polity === 'aquitaine')).toBe(false)
+      expect(state.document.territories.map((territory) => territory.id)).toContain('aquitaine')
+      expect(state.document.claims.some((claim) => claim.territory === 'aquitaine')).toBe(false)
       expect(state.rows).toHaveLength(rowsBefore + 1)
       expect(state.undoLabel).toBe('create territory')
     })
@@ -517,7 +517,7 @@ describe('editionSlice.createPolity', () => {
       const { store } = openStore()
       const before = store.getState().version
 
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
 
       expect(store.getState().version).toBe(before + 1)
     })
@@ -525,20 +525,20 @@ describe('editionSlice.createPolity', () => {
     it('an undo takes the identity back, and a redo puts it there again', () => {
       const { store } = openStore()
 
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
       store.getState().undo()
-      expect(store.getState().document.polities.map((p) => p.id)).not.toContain('aquitaine')
+      expect(store.getState().document.territories.map((p) => p.id)).not.toContain('aquitaine')
 
       store.getState().redo()
-      expect(store.getState().document.polities.map((p) => p.id)).toContain('aquitaine')
+      expect(store.getState().document.territories.map((p) => p.id)).toContain('aquitaine')
     })
 
     it('keeps the suzerain tie, which is what the vassal hand is derived from', () => {
       const { store } = openStore()
 
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
 
-      const stored = store.getState().document.polities.find((p) => p.id === 'aquitaine')
+      const stored = store.getState().document.territories.find((p) => p.id === 'aquitaine')
       expect(stored?.suzerain).toBe('fr-couronne')
     })
   })
@@ -550,15 +550,15 @@ describe('editionSlice.createPolity', () => {
     it('refuses a taken id and changes nothing at all', () => {
       const { store } = openStore()
       const before = store.getState()
-      const politiesBefore = before.document.polities.length
+      const territoriesBefore = before.document.territories.length
       const rowsBefore = before.rows.length
       const versionBefore = before.version
 
       const taken = { ...AQUITAINE_IDENTITY, id: 'fr-couronne' }
-      expect(store.getState().createPolity(taken, CREATE)).toBe(false)
+      expect(store.getState().createTerritory(taken, CREATE)).toBe(false)
 
       const after = store.getState()
-      expect(after.document.polities).toHaveLength(politiesBefore)
+      expect(after.document.territories).toHaveLength(territoriesBefore)
       expect(after.rows).toHaveLength(rowsBefore)
       expect(after.version).toBe(versionBefore)
       expect(after.canUndo).toBe(false)
@@ -568,11 +568,11 @@ describe('editionSlice.createPolity', () => {
       const { store } = openStore()
 
       const sameName = { ...AQUITAINE_IDENTITY, id: 'aquitaine-2', name: 'Duché d’Aquitaine' }
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
 
-      expect(store.getState().createPolity(sameName, CREATE)).toBe(true)
+      expect(store.getState().createTerritory(sameName, CREATE)).toBe(true)
       expect(
-        store.getState().document.polities.filter((p) => p.name === 'Duché d’Aquitaine')
+        store.getState().document.territories.filter((p) => p.name === 'Duché d’Aquitaine')
       ).toHaveLength(2)
     })
   })
@@ -582,7 +582,7 @@ describe('editionSlice.createPolity', () => {
     // construction, so a copier that always throws would never reach the action under test.
     //
     // **What this records is a real exposure, not a guarantee.** The document is mutated before the line
-    // is asked to record, so the polity is in the document and not in the line: an undo cannot take it
+    // is asked to record, so the territory is in the document and not in the line: an undo cannot take it
     // back. Every geometric action at 4d-2 (d) will have the same shape, so it is written up once in
     // `known-issues.md` rather than argued per action. The assertion here is the honest one — the line
     // did not move, and the failure is loud.
@@ -601,7 +601,7 @@ describe('editionSlice.createPolity', () => {
       })
       failing = true
 
-      expect(() => store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)).toThrow(
+      expect(() => store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)).toThrow(
         'copier refused'
       )
       expect(store.getState().rows).toHaveLength(1)
@@ -611,16 +611,16 @@ describe('editionSlice.createPolity', () => {
   })
 
   describe('edge cases', () => {
-    // The caller's object must not stay wired to the document: `addPolity` copies what it keeps, so a
-    // form reusing its own draft object cannot rewrite a polity already recorded.
+    // The caller's object must not stay wired to the document: `addTerritory` copies what it keeps, so a
+    // form reusing its own draft object cannot rewrite a territory already recorded.
     it('does not hold the caller’s object', () => {
       const { store } = openStore()
       const draft = { ...AQUITAINE_IDENTITY }
 
-      store.getState().createPolity(draft, CREATE)
+      store.getState().createTerritory(draft, CREATE)
       draft.name = 'rewritten after the fact'
 
-      const stored = store.getState().document.polities.find((p) => p.id === 'aquitaine')
+      const stored = store.getState().document.territories.find((p) => p.id === 'aquitaine')
       expect(stored?.name).toBe('Duché d’Aquitaine')
     })
 
@@ -631,8 +631,8 @@ describe('editionSlice.createPolity', () => {
         viewport: { viewport: UNFRAMED },
       })
 
-      expect(store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)).toBe(true)
-      expect(store.getState().document.polities).toHaveLength(1)
+      expect(store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)).toBe(true)
+      expect(store.getState().document.territories).toHaveLength(1)
     })
   })
 })
@@ -744,7 +744,7 @@ describe('editionSlice.insertAnchor and deleteAnchors', () => {
       const { store } = openStore()
 
       expect(store.getState().deleteAnchors([1], DELETE)).toEqual({
-        polities: ['fr-couronne', 'hre'],
+        territories: ['fr-couronne', 'hre'],
         rings: 0,
         spared: [],
       })
@@ -805,9 +805,9 @@ describe('editionSlice.insertAnchor and deleteAnchors', () => {
 })
 
 const ids = (store: ReturnType<typeof openStore>['store']): string[] =>
-  store.getState().document.polities.map((polity) => polity.id)
+  store.getState().document.territories.map((territory) => territory.id)
 
-describe('editionSlice.restackPolity', () => {
+describe('editionSlice.restackTerritory', () => {
   /** How s16 names the step. */
   const FRONT: HistoryStep = { kind: 'restack', label: 'bring to front — Sacrum Imperium' }
 
@@ -816,7 +816,7 @@ describe('editionSlice.restackPolity', () => {
     it('moves a group as one step, and the undo puts the order back', () => {
       const { store } = openStore()
       const before = ids(store)
-      expect(store.getState().restackPolity(before[0] ?? '', 'front', FRONT)).toBe(true)
+      expect(store.getState().restackTerritory(before[0] ?? '', 'front', FRONT)).toBe(true)
       expect(ids(store)).toEqual([...before].reverse())
       expect(store.getState().undoLabel).toBe('bring to front — Sacrum Imperium')
       store.getState().undo()
@@ -828,7 +828,7 @@ describe('editionSlice.restackPolity', () => {
     it('publishes the move, so the canvas repaints', () => {
       const { store } = openStore()
       const version = store.getState().version
-      store.getState().restackPolity(ids(store)[0] ?? '', 'front', FRONT)
+      store.getState().restackTerritory(ids(store)[0] ?? '', 'front', FRONT)
       expect(store.getState().version).toBeGreaterThan(version)
     })
   })
@@ -837,16 +837,16 @@ describe('editionSlice.restackPolity', () => {
     it('records nothing for a move that would change nothing', () => {
       const { store } = openStore()
       const version = store.getState().version
-      expect(store.getState().restackPolity(ids(store)[1] ?? '', 'front', FRONT)).toBe(false)
+      expect(store.getState().restackTerritory(ids(store)[1] ?? '', 'front', FRONT)).toBe(false)
       expect(store.getState().version).toBe(version)
       expect(store.getState().canUndo).toBe(false)
     })
   })
 
   describe('unmanaged errors', () => {
-    it('records nothing for a polity the year does not hold', () => {
+    it('records nothing for a territory the year does not hold', () => {
       const { store } = openStore()
-      expect(store.getState().restackPolity('nobody', 'back', FRONT)).toBe(false)
+      expect(store.getState().restackTerritory('nobody', 'back', FRONT)).toBe(false)
       expect(store.getState().canUndo).toBe(false)
     })
   })
@@ -854,81 +854,83 @@ describe('editionSlice.restackPolity', () => {
   // L5: the edge cases of the order itself are `core/editor/stacking`'s; this only records it.
 })
 
-describe('editionSlice.editPolity', () => {
-  const EDIT: HistoryStep = { kind: 'edit-polity', label: 'edit Royaume de France' }
+describe('editionSlice.editTerritory', () => {
+  const EDIT: HistoryStep = { kind: 'edit-territory', label: 'edit Royaume de France' }
 
   describe('happy path', () => {
     // s07 — "When I validate / Then the change lands".
-    it('changes a polity as one step, and the undo puts it back', () => {
+    it('changes a territory as one step, and the undo puts it back', () => {
       const { store } = openStore()
-      const france = store.getState().document.polities[0]
+      const france = store.getState().document.territories[0]
       if (france === undefined) throw new Error('fixture changed')
-      expect(store.getState().editPolity({ ...france, name: 'Royaume de France' }, EDIT)).toBe(true)
-      expect(store.getState().document.polities[0]?.name).toBe('Royaume de France')
+      expect(store.getState().editTerritory({ ...france, name: 'Royaume de France' }, EDIT)).toBe(
+        true
+      )
+      expect(store.getState().document.territories[0]?.name).toBe('Royaume de France')
       expect(store.getState().undoLabel).toBe('edit Royaume de France')
       store.getState().undo()
-      expect(store.getState().document.polities[0]?.name).toBe(france.name)
+      expect(store.getState().document.territories[0]?.name).toBe(france.name)
     })
   })
 
   describe('managed errors', () => {
     it('records nothing for a suzerain that would loop', () => {
       const { store } = openStore()
-      const france = store.getState().document.polities[0]
+      const france = store.getState().document.territories[0]
       if (france === undefined) throw new Error('fixture changed')
-      expect(store.getState().editPolity({ ...france, suzerain: france.id }, EDIT)).toBe(false)
+      expect(store.getState().editTerritory({ ...france, suzerain: france.id }, EDIT)).toBe(false)
       expect(store.getState().canUndo).toBe(false)
     })
   })
 
-  // L2/L4/L5: the variants and edges of the change are `core/editor/documentEdits.updatePolity`'s.
+  // L2/L4/L5: the variants and edges of the change are `core/editor/documentEdits.updateTerritory`'s.
 })
 
 /**
- * The two polities of the fixture.
+ * The two territories of the fixture.
  * @param store - the store opened
  * @returns France and the Empire
  */
 function both(store: ReturnType<typeof openStore>['store']) {
-  const [france, empire] = store.getState().document.polities
+  const [france, empire] = store.getState().document.territories
   if (france === undefined || empire === undefined) throw new Error('fixture changed')
   return { france, empire }
 }
 
-describe('editionSlice.editPolities', () => {
+describe('editionSlice.editTerritories', () => {
   const ALIGN: HistoryStep = { kind: 'align-on-cms', label: 'align 2 territories on the CMS' }
 
   describe('happy path', () => {
-    it('changes several polities as one step, and one undo puts them all back', () => {
+    it('changes several territories as one step, and one undo puts them all back', () => {
       const { store } = openStore()
       const { france, empire } = both(store)
 
-      const done = store.getState().editPolities(
+      const done = store.getState().editTerritories(
         [
           { ...france, name: 'royaume de France' },
-          { ...empire, territory: 5 },
+          { ...empire, cmsId: 5 },
         ],
         ALIGN
       )
 
       expect(done).toBe(true)
-      expect(store.getState().document.polities.map((polity) => polity.name)).toContain(
+      expect(store.getState().document.territories.map((territory) => territory.name)).toContain(
         'royaume de France'
       )
-      expect(store.getState().document.polities[1]?.territory).toBe(5)
+      expect(store.getState().document.territories[1]?.cmsId).toBe(5)
       expect(store.getState().undoLabel).toBe('align 2 territories on the CMS')
       store.getState().undo()
-      expect(store.getState().document.polities[0]?.name).toBe(france.name)
-      expect(store.getState().document.polities[1]?.territory).toBeUndefined()
+      expect(store.getState().document.territories[0]?.name).toBe(france.name)
+      expect(store.getState().document.territories[1]?.cmsId).toBeUndefined()
     })
   })
 
   describe('managed errors', () => {
-    it('changes nothing when one polity is unknown, the known one included', () => {
+    it('changes nothing when one territory is unknown, the known one included', () => {
       const { store } = openStore()
       const { france } = both(store)
 
-      const done = store.getState().editPolities(
+      const done = store.getState().editTerritories(
         [
           { ...france, name: 'royaume de France' },
           { ...france, id: 'nobody' },
@@ -937,17 +939,17 @@ describe('editionSlice.editPolities', () => {
       )
 
       expect(done).toBe(false)
-      expect(store.getState().document.polities[0]?.name).toBe(france.name)
+      expect(store.getState().document.territories[0]?.name).toBe(france.name)
       expect(store.getState().canUndo).toBe(false)
     })
 
     it('puts back what it changed when a later change is refused', () => {
-      // The trap: `updatePolity` changes the document as it goes, so the first polity would stay renamed outside any
+      // The trap: `updateTerritory` changes the document as it goes, so the first territory would stay renamed outside any
       // step if the second is refused — here a suzerain that would loop
       const { store } = openStore()
       const { france, empire } = both(store)
 
-      const done = store.getState().editPolities(
+      const done = store.getState().editTerritories(
         [
           { ...france, name: 'royaume de France' },
           { ...empire, suzerain: empire.id },
@@ -956,7 +958,7 @@ describe('editionSlice.editPolities', () => {
       )
 
       expect(done).toBe(false)
-      expect(store.getState().document.polities[0]?.name).toBe(france.name)
+      expect(store.getState().document.territories[0]?.name).toBe(france.name)
       expect(store.getState().canUndo).toBe(false)
     })
   })
@@ -965,7 +967,7 @@ describe('editionSlice.editPolities', () => {
     it('records nothing for an empty list', () => {
       const { store } = openStore()
 
-      expect(store.getState().editPolities([], ALIGN)).toBe(false)
+      expect(store.getState().editTerritories([], ALIGN)).toBe(false)
       expect(store.getState().canUndo).toBe(false)
     })
   })
@@ -973,17 +975,19 @@ describe('editionSlice.editPolities', () => {
   // L4: N/A — no async; a throw of the copier propagates as every recorded action's (`recorder`).
 })
 
-const REMOVE: HistoryStep = { kind: 'delete-polity', label: 'delete Reaume de France' }
+const REMOVE: HistoryStep = { kind: 'delete-territory', label: 'delete Reaume de France' }
 
-describe('editionSlice.deletePolity', () => {
+describe('editionSlice.deleteTerritory', () => {
   describe('happy path', () => {
-    it('deletes the polity and its outline as one step, and reports what went', () => {
+    it('deletes the territory and its outline as one step, and reports what went', () => {
       const { store } = openStore()
-      const report = store.getState().deletePolity('fr-couronne', REMOVE)
+      const report = store.getState().deleteTerritory('fr-couronne', REMOVE)
 
       expect(report).toEqual({ rings: 1, anchorsKept: 2, anchorsOrphaned: 2, bordersDropped: 0 })
-      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['hre'])
-      expect(store.getState().document.claims.map((claim) => claim.polity)).toEqual(['hre'])
+      expect(store.getState().document.territories.map((territory) => territory.id)).toEqual([
+        'hre',
+      ])
+      expect(store.getState().document.claims.map((claim) => claim.territory)).toEqual(['hre'])
       expect(store.getState().undoLabel).toBe('delete Reaume de France')
     })
 
@@ -991,7 +995,7 @@ describe('editionSlice.deletePolity', () => {
       // The trap: an undo that restored coordinates rather than indices would bring France back beside
       // the Empire on its own copy of the border — moving one anchor would then move one outline only.
       const { store } = openStore()
-      store.getState().deletePolity('fr-couronne', REMOVE)
+      store.getState().deleteTerritory('fr-couronne', REMOVE)
       store.getState().undo()
       const restored = store.getState().document
       const shared = firstSharedAnchor(restored)
@@ -1006,20 +1010,24 @@ describe('editionSlice.deletePolity', () => {
     it('leaves the neighbour’s border where it was — no shared anchor moves or goes', () => {
       const { store } = openStore()
       const before = ringOf(store.getState().document, 'hre')
-      store.getState().deletePolity('fr-couronne', REMOVE)
+      store.getState().deleteTerritory('fr-couronne', REMOVE)
 
       expect(ringOf(store.getState().document, 'hre')).toEqual(before)
     })
 
     it('frees its vassals, and binds them again on undo', () => {
       const { store } = openStore()
-      store.getState().createPolity({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
-      store.getState().deletePolity('fr-couronne', REMOVE)
-      const freed = store.getState().document.polities.find((polity) => polity.id === 'aquitaine')
+      store.getState().createTerritory({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
+      store.getState().deleteTerritory('fr-couronne', REMOVE)
+      const freed = store
+        .getState()
+        .document.territories.find((territory) => territory.id === 'aquitaine')
       expect(freed?.suzerain).toBeNull()
 
       store.getState().undo()
-      const bound = store.getState().document.polities.find((polity) => polity.id === 'aquitaine')
+      const bound = store
+        .getState()
+        .document.territories.find((territory) => territory.id === 'aquitaine')
       expect(bound?.suzerain).toBe('fr-couronne')
     })
   })
@@ -1029,55 +1037,59 @@ describe('editionSlice.deletePolity', () => {
       const { store } = openStore()
       const version = store.getState().version
 
-      expect(store.getState().deletePolity('nobody', REMOVE)).toBeNull()
+      expect(store.getState().deleteTerritory('nobody', REMOVE)).toBeNull()
       expect(store.getState().version).toBe(version)
       expect(store.getState().canUndo).toBe(false)
     })
   })
 
-  // L4: N/A — the edit is synchronous and its collaborator, removePolity, is pure and tested in core.
+  // L4: N/A — the edit is synchronous and its collaborator, removeTerritory, is pure and tested in core.
 
   describe('edge cases', () => {
-    it('deletes a polity with no territory, reporting no ring', () => {
+    it('deletes a territory with no ground, reporting no ring', () => {
       const { store } = openStore()
-      store.getState().createPolity(AQUITAINE_IDENTITY, CREATE)
+      store.getState().createTerritory(AQUITAINE_IDENTITY, CREATE)
 
-      expect(store.getState().deletePolity('aquitaine', REMOVE)?.rings).toBe(0)
+      expect(store.getState().deleteTerritory('aquitaine', REMOVE)?.rings).toBe(0)
     })
 
-    it('makes the target stop resolving when the aimed-at polity is deleted, with nothing to clear', () => {
+    it('makes the target stop resolving when the aimed-at territory is deleted, with nothing to clear', () => {
       const { store } = openStore()
       store.getState().chooseTarget('fr-couronne')
-      store.getState().deletePolity('fr-couronne', REMOVE)
+      store.getState().deleteTerritory('fr-couronne', REMOVE)
 
       expect(
-        store.getState().document.polities.some((polity) => polity.id === store.getState().target)
+        store
+          .getState()
+          .document.territories.some((territory) => territory.id === store.getState().target)
       ).toBe(false)
     })
   })
 })
 
-const REMOVE_SEVERAL: HistoryStep = { kind: 'delete-polity', label: 'delete 2 territories' }
+const REMOVE_SEVERAL: HistoryStep = { kind: 'delete-territory', label: 'delete 2 territories' }
 
-describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
+describe('editionSlice.deleteTerritories (CARTO-769, s26)', () => {
   describe('happy path', () => {
-    it('deletes several polities and their outlines as one step, reporting each', () => {
+    it('deletes several territories and their outlines as one step, reporting each', () => {
       const { store } = openStore()
-      store.getState().createPolity({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
-      const reports = store.getState().deletePolities(['fr-couronne', 'hre'], REMOVE_SEVERAL)
+      store.getState().createTerritory({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
+      const reports = store.getState().deleteTerritories(['fr-couronne', 'hre'], REMOVE_SEVERAL)
 
       expect(reports?.map((report) => report.rings)).toEqual([1, 1])
-      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['aquitaine'])
+      expect(store.getState().document.territories.map((territory) => territory.id)).toEqual([
+        'aquitaine',
+      ])
       expect(store.getState().document.claims).toEqual([])
       expect(store.getState().undoLabel).toBe('delete 2 territories')
     })
 
     it('gives all of them back with one undo', () => {
       const { store } = openStore()
-      store.getState().deletePolities(['fr-couronne', 'hre'], REMOVE_SEVERAL)
+      store.getState().deleteTerritories(['fr-couronne', 'hre'], REMOVE_SEVERAL)
       store.getState().undo()
 
-      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual([
+      expect(store.getState().document.territories.map((territory) => territory.id)).toEqual([
         'fr-couronne',
         'hre',
       ])
@@ -1088,18 +1100,18 @@ describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
   describe('variants', () => {
     it('deletes a vassal with its suzerain, and frees a vassal left behind', () => {
       const { store } = openStore()
-      store.getState().createPolity({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
+      store.getState().createTerritory({ ...AQUITAINE_IDENTITY, suzerain: 'fr-couronne' }, CREATE)
       store
         .getState()
-        .createPolity(
+        .createTerritory(
           { ...AQUITAINE_IDENTITY, id: 'poitou', name: 'Poitou', suzerain: 'fr-couronne' },
           CREATE
         )
-      store.getState().deletePolities(['fr-couronne', 'aquitaine'], REMOVE_SEVERAL)
-      const polities = store.getState().document.polities
+      store.getState().deleteTerritories(['fr-couronne', 'aquitaine'], REMOVE_SEVERAL)
+      const territories = store.getState().document.territories
 
-      expect(polities.map((polity) => polity.id)).toEqual(['hre', 'poitou'])
-      expect(polities.find((polity) => polity.id === 'poitou')?.suzerain).toBeNull()
+      expect(territories.map((territory) => territory.id)).toEqual(['hre', 'poitou'])
+      expect(territories.find((territory) => territory.id === 'poitou')?.suzerain).toBeNull()
     })
   })
 
@@ -1108,8 +1120,10 @@ describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
       const { store } = openStore()
       const version = store.getState().version
 
-      expect(store.getState().deletePolities(['fr-couronne', 'nobody'], REMOVE_SEVERAL)).toBeNull()
-      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual([
+      expect(
+        store.getState().deleteTerritories(['fr-couronne', 'nobody'], REMOVE_SEVERAL)
+      ).toBeNull()
+      expect(store.getState().document.territories.map((territory) => territory.id)).toEqual([
         'fr-couronne',
         'hre',
       ])
@@ -1120,20 +1134,22 @@ describe('editionSlice.deletePolities (CARTO-769, s26)', () => {
     it('refuses an empty list, recording nothing', () => {
       const { store } = openStore()
 
-      expect(store.getState().deletePolities([], REMOVE_SEVERAL)).toBeNull()
+      expect(store.getState().deleteTerritories([], REMOVE_SEVERAL)).toBeNull()
       expect(store.getState().canUndo).toBe(false)
     })
   })
 
-  // L4: N/A — `removePolity` answers null only for an id the year lacks, which the check refuses first; the throw
+  // L4: N/A — `removeTerritory` answers null only for an id the year lacks, which the check refuses first; the throw
   // after it is a defect no input reaches.
 
   describe('edge cases', () => {
-    it('deletes a polity named twice only once', () => {
+    it('deletes a territory named twice only once', () => {
       const { store } = openStore()
 
-      expect(store.getState().deletePolities(['hre', 'hre'], REMOVE_SEVERAL)).toHaveLength(1)
-      expect(store.getState().document.polities.map((polity) => polity.id)).toEqual(['fr-couronne'])
+      expect(store.getState().deleteTerritories(['hre', 'hre'], REMOVE_SEVERAL)).toHaveLength(1)
+      expect(store.getState().document.territories.map((territory) => territory.id)).toEqual([
+        'fr-couronne',
+      ])
     })
   })
 })
@@ -1173,7 +1189,7 @@ describe('editionSlice.retraceStretch (H-46)', () => {
 /** The fixture with Anjou declared a vassal of France, before the store opens it. */
 function withAnjou() {
   const opened = openStore()
-  opened.store.getState().createPolity(
+  opened.store.getState().createTerritory(
     {
       id: 'anjou',
       name: 'County of Anjou',
@@ -1185,13 +1201,13 @@ function withAnjou() {
       colour: null,
       wikidata: null,
     },
-    { kind: 'create-polity', label: 'create' }
+    { kind: 'create-territory', label: 'create' }
   )
   return opened
 }
 
 const franceRings = (store: ReturnType<typeof openStore>['store']) =>
-  store.getState().document.claims.find((claim) => claim.polity === 'fr-couronne')?.rings ?? []
+  store.getState().document.claims.find((claim) => claim.territory === 'fr-couronne')?.rings ?? []
 
 // s08, the dev, 2026-10-15: a vassal's outline carves its suzerain's own domain, in the same step.
 describe('editionSlice.drawOutline — carving the suzerain', () => {
@@ -1221,7 +1237,7 @@ describe('editionSlice.drawOutline — carving the suzerain', () => {
 
     expect(store.getState().drawOutline('fr-couronne', inside, DRAW, onCarved, true)).toBe(true)
 
-    const anjou = store.getState().document.claims.find((claim) => claim.polity === 'anjou')
+    const anjou = store.getState().document.claims.find((claim) => claim.territory === 'anjou')
     expect(anjou?.rings).toEqual([])
     expect(onCarved).toHaveBeenCalledWith(expect.objectContaining({ taken: ['anjou'] }))
   })
@@ -1234,7 +1250,7 @@ describe('editionSlice.drawOutline — carving the suzerain', () => {
 
     expect(franceRings(store)).toHaveLength(1)
     expect(
-      store.getState().document.claims.find((claim) => claim.polity === 'anjou')
+      store.getState().document.claims.find((claim) => claim.territory === 'anjou')
     ).toBeUndefined()
   })
 

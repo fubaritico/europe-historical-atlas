@@ -301,7 +301,7 @@ export type ContentTestimonyValue =
   /** One reason for its importance, named. */
   | { subject: 'reason'; reason: LocalizedText }
   /**
-   * Which polity held it at that date (CMS-335); `byDistrict` when the source proves the lord of the city's district,
+   * Which territory held it at that date (CMS-335); `byDistrict` when the source proves the lord of the city's district,
    * not the city by name — the holder inferred (CMS-507), absent when the city itself is attested.
    */
   | { subject: 'holder'; holder: ContentHolder; byDistrict?: true }
@@ -321,14 +321,14 @@ export type ContentTestimony = ContentTestimonyValue & {
 /** A territory number of the CMS: a whole number from one. */
 const territoryNumber = z.int().check(z.gte(1))
 
-/** A polity that held a city at a date — « tenue par » (CMS-335). */
+/** A territory that held a city at a date — « tenue par » (CMS-335). */
 export interface ContentHolder {
   /** Its name, as entered in the contribution. */
   name: string
-  /** Its Wikidata id — what a map's polity is compared by first — or `null` for a polity that has none. */
+  /** Its Wikidata id — what a map's territory is compared by first — or `null` for a territory that has none. */
   wikidata: string | null
   /**
-   * The number of its territory in the CMS — what a map's polity is compared by when either has no Wikidata id
+   * The number of its territory in the CMS — what a map's territory is compared by when either has no Wikidata id
    * (CARTO-591, the dev, 2026-11-28: « le CMS id pris en compte si pas de wikidata ID … partout »). Absent for a
    * holder typed as text, which has no territory, and from an export written before.
    */
@@ -392,7 +392,7 @@ export interface ContentChainStep {
   territory: number
   /** Its name, French. */
   name: string
-  /** Its Wikidata id — what a map's polity is compared by — or `null` when it has none. */
+  /** Its Wikidata id — what a map's territory is compared by — or `null` when it has none. */
   wikidata: string | null
   /**
    * Its kind, as the CMS stores it — its rank, which the chain's coherence is checked by (CARTO-491, `data/ranks`);
@@ -504,7 +504,7 @@ const authorityElementSchema: z.ZodMiniType<ContentAuthorityElement> = z
 export const authorityElementListSchema: z.ZodMiniType<ContentAuthorityElement[]> =
   z.array(authorityElementSchema)
 
-/** A territory of the CMS, as the Cartographer offers it to a polity of the map (CARTO-450). */
+/** A territory of the CMS, as the Cartographer offers it to a territory of the map (CARTO-450). */
 export interface ContentTerritory {
   /** Its number in the CMS. */
   id: number
@@ -514,7 +514,7 @@ export interface ContentTerritory {
   wikidata: string | null
   /**
    * Its kind, as the CMS stores it — a rank (`county`, `emirate`) or what only the register holds (`city`, `office`):
-   * what the Cartographer proposes as a polity's rank (CARTO-488). Absent from an export written before it.
+   * what the Cartographer proposes as a territory's rank (CARTO-488). Absent from an export written before it.
    */
   kind?: string
   /** The year it exists from, `null` when the CMS gives none; absent from an export written before CARTO-488. */
@@ -626,7 +626,7 @@ export interface ContentCity {
   /** What the sources say of it — the « why » the atlas can show on a click. */
   testimonies: ContentTestimony[]
   /**
-   * The territory it is under the authority of at that date (« Sous l'autorité de », CMS-779) — what a map's polity is
+   * The territory it is under the authority of at that date (« Sous l'autorité de », CMS-779) — what a map's territory is
    * compared by — or `null` before it is entered.
    */
   holder: ContentHolder | null
@@ -677,7 +677,7 @@ export interface ContentFile {
   /** Every city at a date, in the order the export wrote them. */
   cities: ContentCity[]
   /**
-   * Every territory of the CMS, for a polity of the map to be tied to one (CARTO-450); absent from an export written
+   * Every territory of the CMS, for a territory of the map to be tied to one (CARTO-450); absent from an export written
    * before it. Added without a version: a reader of 9 that knows it reads both, and the atlas never looks at it.
    */
   territories?: ContentTerritory[]

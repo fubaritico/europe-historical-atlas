@@ -1,4 +1,4 @@
-"""Tests of what the drawing plans read of the CMS — projeter.chain_rows, projeter.vassal_polities and compose.sheets —
+"""Tests of what the drawing plans read of the CMS — projeter.chain_rows, projeter.vassal_territories and compose.sheets —
 on a small base (CMS-784: the « sous l'autorité de » elements, no title any more):
   /Volumes/Acer/atlas-historien/outils/py projeter.test.py   (needs shapely, numpy, pillow, pyshp)"""
 import json
@@ -55,13 +55,13 @@ class Chain(Base):
 
     def test_the_direct_vassal_gets_its_ground_and_the_sovereigns_own_place_none(self):
         outline = box(*K.to_km(-2, 40), *K.to_km(3, 43))
-        polities, _ = projeter.vassal_polities(self.db, 1400, {'id': 'aragon', 'words': ['aragon']}, outline, PG.Plane(41.5))
-        self.assertEqual([(p['name'], p['suzerain'], p['territory']) for p in polities], [("comté d'Urgell", 'aragon', 2)])
+        territories, _ = projeter.vassal_territories(self.db, 1400, {'id': 'aragon', 'words': ['aragon']}, outline, PG.Plane(41.5))
+        self.assertEqual([(p['name'], p['suzerain'], p['cmsId']) for p in territories], [("comté d'Urgell", 'aragon', 2)])
 
     def test_a_base_without_the_elements_stops_the_run(self):
         self.db.execute('drop table authority_elements')
         with self.assertRaises(SystemExit):
-            projeter.vassal_polities(self.db, 1400, {'id': 'aragon', 'words': ['aragon']}, box(0, 0, 1, 1), PG.Plane(41.5))
+            projeter.vassal_territories(self.db, 1400, {'id': 'aragon', 'words': ['aragon']}, box(0, 0, 1, 1), PG.Plane(41.5))
 
 
 class Sheets(Base):

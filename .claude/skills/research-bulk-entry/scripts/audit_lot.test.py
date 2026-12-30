@@ -20,7 +20,7 @@ def report(tmp, top=None, macro='Q173065', ref='Urgell', conflict=False, extra_w
     district = {'district': 'Urgell', 'holder': 'Ermengol',
                 'chain': [{'rank': 'sovereign', 'lord': 'King of Aragon', 'status': chain_status, 'witness': w}]}
     if top:
-        district['topPolityQid'] = top
+        district['topTerritoryQid'] = top
     town = {'name': 'Balaguer', 'qid': 'Q1', 'holder': 'Ermengol', 'districtRef': ref, 'holderBasis': 'district',
             'expectedMacroQid': macro, 'witnesses': [w] * extra_witness}
     if conflict:
@@ -36,33 +36,33 @@ def checks(path):
 
 
 class MacroFrame(unittest.TestCase):
-    def test_same_polity_passes(self):
+    def test_same_territory_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(checks(report(tmp, top='Q173065')), [])
 
-    def test_other_polity_without_conflict_is_an_unverified_enclave(self):
+    def test_other_territory_without_conflict_is_an_unverified_enclave(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(checks(report(tmp, top='Q142')), ['unverified_enclave'])
 
-    def test_other_polity_with_conflict_flag_but_one_witness_is_still_refused(self):
+    def test_other_territory_with_conflict_flag_but_one_witness_is_still_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(checks(report(tmp, top='Q142', conflict=True, extra_witness=1)), ['unverified_enclave'])
 
-    def test_other_polity_with_conflict_flag_and_two_witnesses_passes(self):
+    def test_other_territory_with_conflict_flag_and_two_witnesses_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(checks(report(tmp, top='Q142', conflict=True, extra_witness=2)), [])
 
-    def test_a_missing_top_polity_is_refused_not_passed(self):
+    def test_a_missing_top_territory_is_refused_not_passed(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(checks(report(tmp, top=None)), ['missing_top_polity'])
+            self.assertEqual(checks(report(tmp, top=None)), ['missing_top_territory'])
 
-    def test_an_unknown_chain_end_may_lack_a_top_polity(self):
+    def test_an_unknown_chain_end_may_lack_a_top_territory(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(checks(report(tmp, top=None, chain_status='unknown')), [])
 
     def test_an_unknown_district_ref_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(checks(report(tmp, top='Q142', ref='Autre')), ['missing_top_polity', 'unknown_district_ref'])
+            self.assertEqual(checks(report(tmp, top='Q142', ref='Autre')), ['missing_top_territory', 'unknown_district_ref'])
 
     def test_a_town_without_a_macro_qid_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -260,7 +260,7 @@ def territory_report(tmp, top='Q173065', macro='Q173065', works=('Bisson',), kin
               'witness': {'kind': kind, 'file': src, 'quote': quote or QUOTE, 'work': works[0]}}]
     chain.append({'rank': 'souverain', 'lord': 'King of Aragon', 'status': status,
                   'witness': {'kind': kind, 'file': src, 'quote': QUOTE, 'work': works[-1]}})
-    territory = {'territory': 'comté d\'Urgell', 'titleId': 12, 'chain': chain, 'topPolityQid': top, 'expectedMacroQid': macro}
+    territory = {'territory': 'comté d\'Urgell', 'titleId': 12, 'chain': chain, 'topTerritoryQid': top, 'expectedMacroQid': macro}
     path = os.path.join(tmp, 'r.json')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump({'lot': 'L', 'districts': [], 'towns': [], 'territories': [territory]}, f)
@@ -337,9 +337,9 @@ class Territories(unittest.TestCase):
             json.dump(data, open(path, 'w'))
             self.assertEqual(checks(path), [])
 
-    def test_a_closed_chain_needs_its_top_polity(self):
+    def test_a_closed_chain_needs_its_top_territory(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIn('missing_top_polity', checks(territory_report(tmp, top=None)))
+            self.assertIn('missing_top_territory', checks(territory_report(tmp, top=None)))
 
     def test_an_empty_chain_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

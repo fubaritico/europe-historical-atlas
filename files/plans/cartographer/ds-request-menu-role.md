@@ -7,7 +7,7 @@
 ## What the Cartographer does with `Menu`
 
 `@fubaritico/react` **0.6.0**, `Menu` + `Menu.Item`, used as a **context menu of commands**: right-click a row of the
-polity list (or ‹shift+F10›) → *Bring to Front / Bring Forward / Send Backward / Send to Back*. Each item runs an
+territory list (or ‹shift+F10›) → *Bring to Front / Bring Forward / Send Backward / Send to Back*. Each item runs an
 action; nothing is "selected". Each item carries `aria-keyshortcuts` (passed through to `Menu.Item`) and a `<kbd>`.
 
 ## What `Menu` renders today (read in `dist/components/Menu/Menu.js`)
@@ -41,4 +41,4 @@ A command menu, following the WAI-ARIA Authoring Practices *Menu and Menubar* pa
 - ‹↓›/‹↑›/‹Home›/‹End›/‹Enter›/‹Escape› behave as today; ‹Tab› closes it.
 - `aria-keyshortcuts` on `Menu.Item` lands on the `menuitem` element.
 - Released as a minor (`0.7.0` or later); we bump our three `@fubaritico/*` lines together, then switch
-  `PolityStackMenu` (which today focuses `[role="listbox"]`) and drop our own ‹Tab› handling if yours covers it.
+  `TerritoryStackMenu` (which today focuses `[role="listbox"]`) and drop our own ‹Tab› handling if yours covers it.

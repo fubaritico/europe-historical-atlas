@@ -44,7 +44,7 @@ function geometry(
 
 describe('fillBuffers', () => {
   describe('happy path', () => {
-    it('lays every vertex at the relief’s height, in world space, its polity’s tint on it', () => {
+    it('lays every vertex at the relief’s height, in world space, its territory’s tint on it', () => {
       const { positions, tints, indices } = fillBuffers(geometry())
       const ys = positions.filter((_, k) => k % 3 === 1)
       expect(new Set(ys)).toEqual(new Set([2]))
@@ -67,7 +67,7 @@ describe('fillBuffers', () => {
       expect(positions.length / 3).toBeLessThan(indices.length)
     })
 
-    it('lays a banded polity’s distances at every level, and its depth', () => {
+    it('lays a banded territory’s distances at every level, and its depth', () => {
       const fills = cutYearFills(
         [{ rings: [SQUARE], banded: true, groups: ['alone', 'alone'] }],
         GRID,
@@ -81,14 +81,14 @@ describe('fillBuffers', () => {
       expect(new Set(bandDepth)).toEqual(new Set([1]))
     })
 
-    it('gives an unmeasured polity a distance deep inside, so it wears its colour whole', () => {
+    it('gives an unmeasured territory a distance deep inside, so it wears its colour whole', () => {
       const { bandKm } = fillBuffers(geometry())
       expect(new Set(bandKm[0])).toEqual(new Set([UNMEASURED_BAND_KM]))
     })
   })
 
   describe('managed errors', () => {
-    it('leaves a polity unfilled at the deepest level out of every buffer', () => {
+    it('leaves a territory unfilled at the deepest level out of every buffer', () => {
       const { positions, indices } = fillBuffers(geometry({ tintLevels: [[null]] }))
       expect([positions.length, indices.length]).toEqual([0, 0])
     })
@@ -100,7 +100,7 @@ describe('fillBuffers', () => {
 
   describe('unmanaged errors', () => {
     // Review QUAL-001: a cut of another depth is a defect said, never a level laid with another level's distances.
-    it('refuses a polity measured on fewer levels than the tints', () => {
+    it('refuses a territory measured on fewer levels than the tints', () => {
       const fills = cutYearFills([{ rings: [SQUARE], banded: true }], GRID, BAND)
       expect(() =>
         fillBuffers(geometry({ fills, tintLevels: [[TINT], [TINT]], bandDepths: [1] }))
@@ -122,7 +122,7 @@ describe('fillBuffers', () => {
   })
 
   describe('edge cases', () => {
-    it('lays nothing for no polity', () => {
+    it('lays nothing for no territory', () => {
       const { positions, tints } = fillBuffers(geometry({ fills: [], tintLevels: [[]] }))
       expect([positions.length, tints[0]?.length]).toEqual([0, 0])
     })

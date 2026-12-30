@@ -10,8 +10,8 @@ import type { BodyStream, EndpointRequest, EndpointResponse, ResponseSink } from
 
 /**
  * The dev server's « Ajouter au CMS » endpoint (CARTO-498, the flow offline) — `POST /__cms/territories` creates a
- * polity's territory in the CMS on the dev's machine, or finds the one its Wikidata item already has, and answers its
- * number, which the page writes on the polity. `GET /__cms/territories` answers every territory of the CMS, read live,
+ * territory's record in the CMS on the dev's machine, or finds the one its Wikidata item already has, and answers its
+ * number, which the page writes on the territory. `GET /__cms/territories` answers every territory of the CMS, read live,
  * for [Check this year] (CARTO-568).
  *
  * **Why the dev server.** The page's origin is the Cartographer's, the CMS's another; the dev server speaks to the CMS
@@ -28,7 +28,7 @@ import type { BodyStream, EndpointRequest, EndpointResponse, ResponseSink } from
  * CMS (401, the page asks to sign in again), the CMS's own refusal in its words (502).
  */
 
-/** What the endpoint answers once the territory is the polity's. */
+/** What the endpoint answers once the territory is the territory's. */
 export interface TerritoryAnswer {
   /** The territory's number in the CMS. */
   id: number

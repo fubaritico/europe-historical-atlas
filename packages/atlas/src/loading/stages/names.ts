@@ -12,21 +12,23 @@ import { yearNamesKey } from '../nameCache'
 import { charactersToMeasure, namedYear, writtenNames, yearNamesRequest } from '../namesRequest'
 
 import type { CachedNames } from '../nameCache'
-import type { NamedPolity, WrittenNames } from '../namesRequest'
+import type { NamedTerritory, WrittenNames } from '../namesRequest'
 import type { PipelineContext } from '../pipelineContext'
 import type { RegionSet } from '@europe-historical-atlas/core/data/regionSource'
 import type { YearNames } from '@europe-historical-atlas/core/pipeline/yearNames'
 
 /**
- * What the console says of the polities with no short name entered (CARTO-307, the dev, 2026-10-29: *« un pays sans
+ * What the console says of the territories with no short name entered (CARTO-307, the dev, 2026-10-29: *« un pays sans
  * nom court est signalé par la console »*): the map writes their formal name without its title instead. Said once a
  * placement, as {@link unplacedNote}.
- * @param polities - the year's polities
- * @returns the warning, the polities by their formal name, in the registry's order; `null` when each has its short
+ * @param territories - the year's territories
+ * @returns the warning, the territories by their formal name, in the registry's order; `null` when each has its short
  *   name
  */
-export function unshortenedNote(polities: readonly NamedPolity[]): string | null {
-  const bare = polities.filter(({ shortName }) => shortName === undefined).map(({ name }) => name)
+export function unshortenedNote(territories: readonly NamedTerritory[]): string | null {
+  const bare = territories
+    .filter(({ shortName }) => shortName === undefined)
+    .map(({ name }) => name)
   if (bare.length === 0) return null
   return `[atlas] ${String(bare.length)} countries have no short name — the map writes their name without its title: ${bare.join(', ')}.`
 }
@@ -36,17 +38,17 @@ export function unshortenedNote(polities: readonly NamedPolity[]): string | null
  * dev, 2026-10-11), and a country named nowhere is one the reader cannot find on the map. Said once a placement, never
  * a frame — the names are placed once a year, and again only when the panel moves them.
  * @param placed - the year's names, every level
- * @param polities - the year's registry, for the names said
+ * @param territories - the year's registry, for the names said
  * @returns the warning, the countries by their registry name, each once, in the registry's order; `null` when every
  *   country shown is named somewhere
  */
 export function unplacedNote(
   placed: Pick<YearNames, 'levels'>,
-  polities: readonly { readonly id: string; readonly name: string }[]
+  territories: readonly { readonly id: string; readonly name: string }[]
 ): string | null {
   const refused = new Set(placed.levels.flatMap(({ tooSmall }) => tooSmall))
-  // The levels' owners are the registry's polities (`bearersByLevel`), so each refused id has its name there.
-  const listed = polities.filter(({ id }) => refused.has(id)).map(({ name }) => name)
+  // The levels' owners are the registry's territories (`bearersByLevel`), so each refused id has its name there.
+  const listed = territories.filter(({ id }) => refused.has(id)).map(({ name }) => name)
   if (listed.length === 0) return null
   return `[atlas] No room for the name of ${String(listed.length)} countries, at one level at least: ${listed.join(', ')}.`
 }
@@ -56,16 +58,18 @@ export function unplacedNote(
  * with no short name entered, or with no room for its name. **A name its author hid** (« Afficher le nom » unticked,
  * CARTO-599) **is a choice, not a lack**: it is left out of every count.
  * @param placed - the year's names, every level
- * @param polities - the year's countries as written — named in the page's language (ATLAS-448)
- *   and the short name of that language beside it (`polityName.politiesInLanguage`)
+ * @param territories - the year's countries as written — named in the page's language (ATLAS-448)
+ *   and the short name of that language beside it (`territoryName.territoriesInLanguage`)
  * @returns the warnings, in that order; none when nothing is missing
  */
 export function missingNotes(
   placed: Pick<YearNames, 'levels' | 'unnamed'>,
-  polities: readonly NamedPolity[]
+  territories: readonly NamedTerritory[]
 ): string[] {
-  const named = polities.filter(isNameShown)
-  const hidden = new Set(polities.filter((polity) => !isNameShown(polity)).map(({ id }) => id))
+  const named = territories.filter(isNameShown)
+  const hidden = new Set(
+    territories.filter((territory) => !isNameShown(territory)).map(({ id }) => id)
+  )
   const unnamed = placed.unnamed.filter((id) => !hidden.has(id))
   return [
     unnamed.length === 0
@@ -219,7 +223,7 @@ async function namesOf(
   const fromBuild = bakedNamesFor(context, loaded.year, key)
   await nameFace(context)
   if (context.isDisposed() || !isCurrent()) return null
-  const names = writtenNames(authored.year.registry.polities, dev.names)
+  const names = writtenNames(authored.year.registry.territories, dev.names)
   const { sheet, glyphs } = sheetOf(names)
   const placed =
     (await fromBuild) ??
@@ -302,7 +306,7 @@ async function placeNames(
   try {
     const cached = await namesOf(context, loaded, placement)
     if (cached === null || context.isDisposed() || !isCurrent()) return
-    for (const note of missingNotes(cached.placed, authored.year.registry.polities))
+    for (const note of missingNotes(cached.placed, authored.year.registry.territories))
       console.warn(note)
     layNames(context, cached)
   } catch (error: unknown) {
@@ -315,7 +319,7 @@ async function placeNames(
  * Ask for a year's names, and lay them on the map when they come back — unless the year has changed meanwhile.
  * A year named before from the same content and settings is laid at once, from the cache.
  *
- * Only an authored year is named: a year read from the per-century payloads knows no polity by id, and its names
+ * Only an authored year is named: a year read from the per-century payloads knows no territory by id, and its names
  * would be the payload's, which no one wrote for this map. Said once in the console.
  * @param context - the pipeline's world
  * @param loaded - the year now on screen

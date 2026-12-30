@@ -27,14 +27,14 @@ class Tagging(unittest.TestCase):
     def test_one_match_tags_the_place(self):
         lot = {'district': '', 'places': [{'name': 'Rennes', 'region': 'Bretagne'}]}
         self.assertEqual(cadre.tag_lot(lot, FRAME), (1, [], []))
-        self.assertEqual((lot['places'][0]['expectedMacroQid'], lot['places'][0]['expectedMacroPolity']), ('Q142', 'France'))
+        self.assertEqual((lot['places'][0]['expectedMacroQid'], lot['places'][0]['expectedMacroTerritory']), ('Q142', 'France'))
 
     def test_no_match_is_reported_and_left_untagged(self):
         lot = {'places': [{'name': 'Lund', 'region': 'Scanie'}]}
         self.assertEqual(cadre.tag_lot(lot, FRAME), (0, ['Lund'], []))
         self.assertNotIn('expectedMacroQid', lot['places'][0])
 
-    def test_two_polities_for_one_place_is_ambiguous_not_first_wins(self):
+    def test_two_territories_for_one_place_is_ambiguous_not_first_wins(self):
         lot = {'places': [{'name': 'Landshut', 'region': 'Bavière', 'district': 'marche de France'}]}
         tagged, untagged, ambiguous = cadre.tag_lot(lot, FRAME)
         self.assertEqual((tagged, untagged, len(ambiguous)), (0, [], 1))

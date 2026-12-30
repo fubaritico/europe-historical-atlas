@@ -5,7 +5,7 @@ import { sharedBorderDocument } from '@europe-historical-atlas/core/editor/docum
 import { holderChoices } from './holderChoices'
 
 import type { CityHolder, CityMark } from '../../../../state/citiesSlice'
-import type { PolityRow } from '../../../utils/polityRows'
+import type { TerritoryRow } from '../../../utils/territoryRows'
 import type { YearDocument } from '@europe-historical-atlas/core/data/yearDocument'
 
 const EMPIRE: CityHolder = { name: 'Sacrum Imperium', wikidata: 'Q12548' }
@@ -38,37 +38,37 @@ function city(id: string, holder: CityHolder | null): CityMark {
 }
 
 /**
- * The two-polity fixture: the Empire (`hre`) with its Wikidata id, France with the one given.
+ * The two-territory fixture: the Empire (`hre`) with its Wikidata id, France with the one given.
  * @param france - France's Wikidata id
  * @returns the document
  */
 function map(france: string | null): YearDocument {
   const document = sharedBorderDocument()
-  for (const polity of document.polities)
-    polity.wikidata = polity.id === 'hre' ? EMPIRE.wikidata : france
+  for (const territory of document.territories)
+    territory.wikidata = territory.id === 'hre' ? EMPIRE.wikidata : france
   return document
 }
 
 /**
- * The document's polities as rows, in its own order, top level.
+ * The document's territories as rows, in its own order, top level.
  * @param document - the map
  * @returns the rows
  */
-function rows(document: YearDocument): PolityRow[] {
-  return document.polities.map(({ id, name, wikidata }) => ({
+function rows(document: YearDocument): TerritoryRow[] {
+  return document.territories.map(({ id, name, wikidata }) => ({
     id,
     name,
     wikidata,
     rank: '',
     dates: '',
     colour: '#123456',
-    hasTerritory: true,
+    hasGround: true,
     depth: 0,
     suzerainName: null,
   }))
 }
 
-// CARTO-370, `s20`: the map's polities, then the holders not on the map, then « Sans détenteur ».
+// CARTO-370, `s20`: the map's territories, then the holders not on the map, then « Sans détenteur ».
 describe('holderChoices', () => {
   describe('happy path', () => {
     it('counts the Empire two cities, France none, and lists Venice as not on the map', () => {
@@ -127,9 +127,7 @@ describe('holderChoices', () => {
   describe('by the CMS territory’s number', () => {
     it('counts France, with no Wikidata id but its CMS number, the cities whose holder has that number', () => {
       const document = map(null)
-      const france = rows(document).map((row) =>
-        row.id === 'hre' ? row : { ...row, territory: 412 }
-      )
+      const france = rows(document).map((row) => (row.id === 'hre' ? row : { ...row, cmsId: 412 }))
       const juliers: CityHolder = { name: 'comté de Juliers', wikidata: 'Q2110', territory: 412 }
       const choices = holderChoices(france, [city('juliers', juliers), city('duren', juliers)])
       const row = choices.onMap.find(({ id }) => id !== 'hre')
@@ -140,9 +138,7 @@ describe('holderChoices', () => {
 
     it('never counts a holder whose Wikidata id is another, whatever its number', () => {
       const document = map('Q142')
-      const france = rows(document).map((row) =>
-        row.id === 'hre' ? row : { ...row, territory: 412 }
-      )
+      const france = rows(document).map((row) => (row.id === 'hre' ? row : { ...row, cmsId: 412 }))
       const other: CityHolder = { name: 'comté de Juliers', wikidata: 'Q2110', territory: 412 }
       const choices = holderChoices(france, [city('juliers', other)])
 
@@ -164,7 +160,7 @@ describe('holderChoices', () => {
   })
 
   describe('edge cases', () => {
-    it("carries a vassal's depth and a polity's missing colour into its choice, as {Polities} lists them", () => {
+    it("carries a vassal's depth and a territory's missing colour into its choice, as {Territories} lists them", () => {
       const document = map('Q70972')
       const [first, second] = rows(document)
       if (first === undefined || second === undefined)
@@ -184,7 +180,7 @@ describe('holderChoices', () => {
       expect([choices.offMap, choices.onMap.find(({ id }) => id === 'hre')?.count]).toEqual([[], 1])
     })
 
-    it('offers the map polities and « none » with no city at all', () => {
+    it('offers the map territories and « none » with no city at all', () => {
       const document = map('Q70972')
       const choices = holderChoices(rows(document), [])
       expect([choices.onMap.length, choices.offMap, choices.noHolder]).toEqual([2, [], 0])

@@ -10,7 +10,7 @@ import type { ClipboardPoint } from './clipboard'
 import type { WeldedRing } from './pasteWeld'
 import type { YearDocument } from '../data/yearDocument'
 
-// s22-copy-paste.md, « paste a polity onto free ground »: « where its edge comes within the weld distance of a
+// s22-copy-paste.md, « paste a territory onto free ground »: « where its edge comes within the weld distance of a
 // neighbour's or of the coast, it takes their points ». At 48° north, 0.01° of longitude is about 0.75 km.
 
 const EYE = { name: 'reported by eye — Duby (reference)', licence: 'fact' }
@@ -26,7 +26,7 @@ function pasted(coordinates: [number, number][]): ClipboardPoint[] {
 }
 
 /**
- * Weld one pasted ring, as a polity of one ring is.
+ * Weld one pasted ring, as a territory of one ring is.
  * @param doc - the map
  * @param ring - the pasted points
  * @param km - the weld distance
@@ -45,19 +45,19 @@ function weldOne(doc: YearDocument, ring: ClipboardPoint[], km: number): WeldedR
 function bentEmpire(): { doc: YearDocument; bend: number } {
   const doc = sharedBorderDocument()
   const bend = addAnchor(doc, [4.5, 47], 0)
-  const empire = doc.claims.find((claim) => claim.polity === 'hre')
+  const empire = doc.claims.find((claim) => claim.territory === 'hre')
   empire?.rings[0]?.splice(2, 0, bend)
   return { doc, bend }
 }
 
 /**
- * The anchors of a polity's first ring.
+ * The anchors of a territory's first ring.
  * @param doc - the map
- * @param polity - its id
+ * @param territory - its id
  * @returns the ring
  */
-function ringOfPolity(doc: YearDocument, polity: string): number[] {
-  return doc.claims.find((claim) => claim.polity === polity)?.rings[0] ?? []
+function ringOfTerritory(doc: YearDocument, territory: string): number[] {
+  return doc.claims.find((claim) => claim.territory === territory)?.rings[0] ?? []
 }
 
 describe('weldPastedRings', () => {
@@ -112,7 +112,7 @@ describe('weldPastedRings', () => {
 
       expect(welded.welded).toBe(2)
       expect(doc.anchors[first ?? -1]).toEqual([4, 47.6])
-      expect(ringOfPolity(doc, 'hre')).toEqual([1, 4, first, last, 5, 2])
+      expect(ringOfTerritory(doc, 'hre')).toEqual([1, 4, first, last, 5, 2])
     })
 
     it('records a point put on a stretch under the neighbour’s source', () => {
@@ -147,7 +147,7 @@ describe('weldPastedRings', () => {
       const placed = welded.points[0]?.anchor
 
       expect(welded.welded).toBe(2)
-      expect(ringOfPolity(doc, 'hre')).toEqual([1, 4, placed, 5, 2])
+      expect(ringOfTerritory(doc, 'hre')).toEqual([1, 4, placed, 5, 2])
     })
 
     it('welds a second ring onto a stretch the first ring’s weld split', () => {
@@ -169,7 +169,7 @@ describe('weldPastedRings', () => {
         KM
       )
 
-      expect(ringOfPolity(doc, 'hre')).toEqual([
+      expect(ringOfTerritory(doc, 'hre')).toEqual([
         1,
         4,
         first?.points[0]?.anchor,
@@ -189,7 +189,7 @@ describe('weldPastedRings', () => {
         [4, 47],
       ] as [number, number][])
         addAnchor(doc, point, 0)
-      doc.polities.push({ ...AQUITAINE_IDENTITY, suzerain: null })
+      doc.territories.push({ ...AQUITAINE_IDENTITY, suzerain: null })
       closeRing(doc, 'aquitaine', [0, 1, 2, 3])
       const welded = weldOne(
         doc,
@@ -276,7 +276,7 @@ describe('weldPastedRings', () => {
   })
 
   describe('edge cases', () => {
-    it('never welds two rings of one pasted polity onto each other', () => {
+    it('never welds two rings of one pasted territory onto each other', () => {
       const doc = createYearDocument(1200)
       const [first, second] = weldPastedRings(
         doc,
@@ -299,7 +299,7 @@ describe('weldPastedRings', () => {
       expect(second?.welded).toBe(0)
     })
 
-    it('welds a polity’s ring while leaving its islet unwelded', () => {
+    it('welds a territory’s ring while leaving its islet unwelded', () => {
       const doc = sharedBorderDocument()
       const [mainland, islet] = weldPastedRings(
         doc,

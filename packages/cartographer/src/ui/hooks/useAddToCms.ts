@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-import { POLITY_FORM_MESSAGES } from '../components/PolityForm'
+import { TERRITORY_FORM_MESSAGES } from '../components/TerritoryForm'
 import { failAddition, settleAddition } from '../utils/settleAddition'
 
 import { useAdditionRefs } from './useAdditionRefs'
 import { useTranslation } from './useTranslation'
 
 import type { TerritoryAdded, TerritoryToAdd } from '../../persistence/cmsTerritory'
-import type { AddToCmsProps, PolityFormField } from '../components/PolityForm'
+import type { AddToCmsProps, TerritoryFormField } from '../components/TerritoryForm'
 import type { AddToCmsOffer } from '../utils/addToCmsOffer'
 import type { CmsChannel } from '../utils/cmsChannel'
 import type { AdditionSink } from '../utils/settleAddition'
@@ -25,19 +25,19 @@ export interface AdditionForm {
    * @param field - the field
    * @param value - its value
    */
-  onField: (field: PolityFormField, value: string | null) => void
+  onField: (field: TerritoryFormField, value: string | null) => void
   /**
-   * A territory was created in the CMS — even when the dialogue closed before the answer.
+   * A record was created in the CMS — even when the dialogue closed before the answer.
    * @param id - the number the CMS gave it
-   * @param territory - what was sent
+   * @param record - what was sent
    */
-  onCreated: (id: number, territory: TerritoryToAdd) => void
+  onCreated: (id: number, record: TerritoryToAdd) => void
 }
 
 /**
- * « Ajouter au CMS » from the polity's dialogue (CARTO-498, the flow offline) — the binding: it sends the territory
+ * « Ajouter au CMS » from the territory's dialogue (CARTO-498, the flow offline) — the binding: it sends the record
  * through the channel, waits, and writes the number the CMS answered into the form's « Territoire du CMS », as a
- * choice in the list would (saved with the polity at OK, like every field of the dialogue).
+ * choice in the list would (saved with the territory at OK, like every field of the dialogue).
  *
  * **What the author is told**: the outcome under the button — created, found, or why nothing was written; a session the
  * CMS refused also opens the session's dialogue, to sign in again (`channel.sessionLost`), and a CMS
@@ -55,7 +55,7 @@ export function useAddToCms(
   form: AdditionForm
 ): AddToCmsProps | null {
   // Context
-  const t = useTranslation(POLITY_FORM_MESSAGES)
+  const t = useTranslation(TERRITORY_FORM_MESSAGES)
 
   // Refs
   const { open, offeredNow } = useAdditionRefs(offer.kind === 'linked' ? null : form.item.trim())
@@ -79,8 +79,8 @@ export function useAddToCms(
     }
     setSending(true)
     setOutcome(null)
-    const { territory } = offer
-    const sent = territory.wikidata ?? ''
+    const { territory: record } = offer
+    const sent = record.wikidata ?? ''
     const sink: AdditionSink = {
       open: () => open.current,
       offeredNow: () => offeredNow.current,
@@ -89,13 +89,13 @@ export function useAddToCms(
         channel.report({ tone: 'alarm', topic: 'cms', text: t('cmsOffline') })
       },
       created: (id) => {
-        form.onCreated(id, territory)
+        form.onCreated(id, record)
       },
       onField: form.onField,
       setSending,
       setOutcome,
     }
-    channel.territories.add(territory).then(
+    channel.territories.add(record).then(
       (result) => {
         settleAddition(result, sent, sink)
       },

@@ -44,23 +44,23 @@ export interface OverrideRow {
   shownColor: string
   /** The stretch's segments, to dress it again from the edit dialog; empty for a pair. */
   segments: Segment[]
-  /** The two polities of a pair override; `null` for a stretch. */
+  /** The two territories of a pair override; `null` for a stretch. */
   pair: readonly [string, string] | null
   /** Whether no ring holds its segments any more. */
   orphaned: boolean
 }
 
 /**
- * The rule's ink for a line between polities (`data/borderDisplay`): the vassals' black between two of one lordship, the
+ * The rule's ink for a line between territories (`data/borderDisplay`): the vassals' black between two of one lordship, the
  * states' cream otherwise, the frontier's brown against nobody — what the Cartographer draws when nothing is inked.
  * @param doc - the document
- * @param holders - the polities the line separates, in any order
+ * @param holders - the territories the line separates, in any order
  * @returns the ink, `#rrggbb`
  */
 function ruleColour(doc: YearDocument, holders: readonly string[]): string {
   const [a, b] = holders
   if (a === undefined || b === undefined) return BORDER_DISPLAY.frontier.color
-  const byId = new Map(doc.polities.map((polity) => [polity.id, polity]))
+  const byId = new Map(doc.territories.map((territory) => [territory.id, territory]))
   const { relation } = relationBetween(a, b, byId)
   return relation === 'vassal' || relation === 'co-vassal'
     ? BORDER_DISPLAY.vassal.color
@@ -83,7 +83,7 @@ function segmentsOf(run: readonly number[]): Segment[] {
 }
 
 /**
- * Who holds each segment of the map: every polity whose rings walk it, in claim order — built once for all the rows,
+ * Who holds each segment of the map: every territory whose rings walk it, in claim order — built once for all the rows,
  * where reading every ring again for each row froze the Cartographer once 62 stretches were pasted (2026-12-08).
  * @param doc - the document
  * @returns each walked segment's holders, by `segmentKey`
@@ -95,19 +95,19 @@ function holdersBySegment(doc: YearDocument): Map<string, string[]> {
       for (const [a, b] of ringSegments(ring, isRingOpen(claim, position))) {
         const key = segmentKey(a, b)
         const here = holders.get(key)
-        if (here === undefined) holders.set(key, [claim.polity])
-        else if (!here.includes(claim.polity)) here.push(claim.polity)
+        if (here === undefined) holders.set(key, [claim.territory])
+        else if (!here.includes(claim.territory)) here.push(claim.territory)
       }
     })
   return holders
 }
 
 /**
- * Who holds a run's segments: every polity whose rings walk one of them.
- * @param order - every polity that claims, in claim order — read once for all the rows (review ARCH-002)
+ * Who holds a run's segments: every territory whose rings walk one of them.
+ * @param order - every territory that claims, in claim order — read once for all the rows (review ARCH-002)
  * @param bySegment - each segment's holders, from {@link holdersBySegment}
  * @param run - the run's anchors
- * @returns the polities' ids, in claim order
+ * @returns the territories' ids, in claim order
  */
 function holdersOf(
   order: readonly string[],
@@ -116,8 +116,8 @@ function holdersOf(
 ): string[] {
   const found = new Set<string>()
   for (const [a, b] of segmentsOf(run))
-    for (const polity of bySegment.get(segmentKey(a, b)) ?? []) found.add(polity)
-  return order.filter((polity) => found.has(polity))
+    for (const territory of bySegment.get(segmentKey(a, b)) ?? []) found.add(territory)
+  return order.filter((territory) => found.has(territory))
 }
 
 /**
@@ -127,10 +127,10 @@ function holdersOf(
  * @returns the rows
  */
 export function overrideRows(doc: YearDocument, t: Translate<BorderMessageKey>): OverrideRow[] {
-  const names = new Map(doc.polities.map((polity) => [polity.id, polity.name]))
+  const names = new Map(doc.territories.map((territory) => [territory.id, territory.name]))
   const nameOf = (id: string): string => names.get(id) ?? id
   const bySegment = doc.runs.length === 0 ? new Map<string, string[]>() : holdersBySegment(doc)
-  const order = [...new Set(doc.claims.map((claim) => claim.polity))]
+  const order = [...new Set(doc.claims.map((claim) => claim.territory))]
   const stretches = doc.runs.map((override, index): OverrideRow => {
     const holders = holdersOf(order, bySegment, override.run)
     const segments = override.run.length - 1

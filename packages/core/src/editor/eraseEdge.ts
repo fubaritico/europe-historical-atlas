@@ -6,9 +6,9 @@
  * from one end of the edge round to the other (`open-outlines.md`); an open outline erased at one of its edges is cut
  * in two, and a piece left with a single anchor is nothing and goes (the open floor is two).
  *
- * **An edge two polities share leaves both** (the dev, same evening: *"pour une arête partagée, les deux pays à la
+ * **An edge two territories share leaves both** (the dev, same evening: *"pour une arête partagée, les deux pays à la
  * fois … c'est spécialement pour les lacs"*): on screen it is one line, and a lake crossed by a border is opened on
- * both sides at once, each polity then closing its own shore.
+ * both sides at once, each territory then closing its own shore.
  */
 
 import { isRingOpen, outlineFloor, ringSegments } from '../data/outlines'
@@ -18,8 +18,8 @@ import type { YearClaim } from '../data/yearFormat'
 
 /** What an erasure did — for the result zone, and for a test to read. */
 export interface EdgeErasure {
-  /** The polities whose outlines lost the edge, in claim order. */
-  polities: string[]
+  /** The territories whose outlines lost the edge, in claim order. */
+  territories: string[]
   /** How many closed outlines it opened. */
   opened: number
   /** How many open outlines it cut in two. */
@@ -123,15 +123,15 @@ function eraseFromClaim(
  */
 export function eraseEdge(document: YearDocument, a: number, b: number): EdgeErasure | null {
   if (a === b) return null
-  const erasure: EdgeErasure = { polities: [], opened: 0, cut: 0, dropped: 0, removed: 0 }
+  const erasure: EdgeErasure = { territories: [], opened: 0, cut: 0, dropped: 0, removed: 0 }
   for (const claim of document.claims) {
     const done = eraseFromClaim(claim, a, b)
     if (done.opened + done.cut + done.removed === 0) continue
-    erasure.polities.push(claim.polity)
+    erasure.territories.push(claim.territory)
     erasure.opened += done.opened
     erasure.cut += done.cut
     erasure.dropped += done.dropped
     erasure.removed += done.removed
   }
-  return erasure.polities.length === 0 ? null : erasure
+  return erasure.territories.length === 0 ? null : erasure
 }

@@ -9,8 +9,8 @@ import { createTranslator } from '@europe-historical-atlas/core/i18n/catalogue'
 import { TOOL_KEYS } from '../../../canvas/navigation'
 import { TOOL_MESSAGES } from '../../../i18n/tools'
 import { openEmptyYear } from '../../../state/openEmptyYear'
-import { createPolityColourSource } from '../../../state/polityColourSource'
 import { createCartographerStore } from '../../../state/store'
+import { createTerritoryColourSource } from '../../../state/territoryColourSource'
 import { PEN_MODES } from '../../../state/toolSlice'
 import { UNFRAMED } from '../../../viewport/viewport'
 import { renderInEnglish } from '../../testing/renderInEnglish'
@@ -26,7 +26,7 @@ import type { RailTool } from './utils/railTools'
 const TOOLS_EN = createTranslator(TOOL_MESSAGES, 'en')
 
 /** One colour source for the mounts below, over the shipped palette. */
-const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
+const COLOURS = createTerritoryColourSource(AUTOMATIC_PALETTE)
 
 afterEach(() => {
   vi.useRealTimers()
@@ -229,7 +229,7 @@ describe('ToolRail', () => {
       expect(onPenMode).toHaveBeenCalledWith('free')
     })
 
-    it('shows the aimed-at polity’s colour at the foot', () => {
+    it('shows the aimed-at territory’s colour at the foot', () => {
       mount({ swatch: { name: 'Reaume de France', colour: '#54719b', picked: null } })
       const swatch = screen.getByRole('button', { name: 'Colour of Reaume de France' })
       expect(swatch.getAttribute('style')).toContain('background')
@@ -391,12 +391,12 @@ describe('ToolRailPanel', () => {
   })
 
   describe('unmanaged errors', () => {
-    // An undo that takes the polity away empties the swatch on its own: the target stops resolving.
-    it('empties the swatch when the aimed-at polity is undone', () => {
+    // An undo that takes the territory away empties the swatch on its own: the target stops resolving.
+    it('empties the swatch when the aimed-at territory is undone', () => {
       const store = openStore()
       renderInEnglish(<ToolRailPanel store={store} colours={COLOURS} />)
       act(() => {
-        store.getState().createPolity(
+        store.getState().createTerritory(
           {
             id: 'fr',
             name: 'Reaume de France',
@@ -408,7 +408,7 @@ describe('ToolRailPanel', () => {
             colour: '#54719b',
             wikidata: null,
           },
-          { kind: 'create-polity', label: 'create' }
+          { kind: 'create-territory', label: 'create' }
         )
         store.getState().aimAt('fr')
       })
@@ -421,9 +421,9 @@ describe('ToolRailPanel', () => {
   })
 
   describe('edge cases', () => {
-    it('shows the pinned colour of the aimed-at polity', () => {
+    it('shows the pinned colour of the aimed-at territory', () => {
       const store = openStore()
-      store.getState().createPolity(
+      store.getState().createTerritory(
         {
           id: 'fr',
           name: 'France',
@@ -435,7 +435,7 @@ describe('ToolRailPanel', () => {
           colour: '#123456',
           wikidata: null,
         },
-        { kind: 'create-polity', label: 'create' }
+        { kind: 'create-territory', label: 'create' }
       )
       store.getState().aimAt('fr')
       renderInEnglish(<ToolRailPanel store={store} colours={COLOURS} />)

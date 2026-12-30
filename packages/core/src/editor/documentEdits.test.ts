@@ -6,25 +6,25 @@ import { createYearDocument } from '../data/yearDocument'
 import {
   addAnchor,
   addOutline,
-  addPolity,
+  addTerritory,
   closeRing,
   declareSource,
   duplicateRun,
   moveAnchor,
   moveAnchors,
   pathsHolding,
-  removePolity,
-  updatePolity,
+  removeTerritory,
+  updateTerritory,
   wouldLoopHomage,
 } from './documentEdits'
 import { FIXTURE_SOURCES, sharedBorderDocument } from './documentFixtures'
 
-import type { YearPolity } from '../data/yearFormat'
+import type { YearTerritory } from '../data/yearFormat'
 
 const source = FIXTURE_SOURCES
 
 /** An identity with nothing filled in beyond what it needs. */
-function polity(id: string, name: string, suzerain: string | null = null): YearPolity {
+function territory(id: string, name: string, suzerain: string | null = null): YearTerritory {
   return {
     id,
     name,
@@ -40,15 +40,15 @@ function polity(id: string, name: string, suzerain: string | null = null): YearP
 
 /**
  * A document holding chains of homage, each `<prefix>0` ← `<prefix>1` ← … ← `<prefix><depth>`.
- * @param chains - each chain's prefix and the depth of its last polity
+ * @param chains - each chain's prefix and the depth of its last territory
  * @returns the document, no territory drawn
  */
 function chainedDocument(chains: readonly (readonly [string, number])[]) {
   const doc = createYearDocument(1100, source)
   for (const [prefix, depth] of chains)
     for (let level = 0; level <= depth; level += 1)
-      doc.polities.push(
-        polity(
+      doc.territories.push(
+        territory(
           `${prefix}${String(level)}`,
           `${prefix}${String(level)}`,
           level === 0 ? null : `${prefix}${String(level - 1)}`
@@ -136,17 +136,17 @@ describe('anchors', () => {
   })
 })
 
-describe('polities and rings', () => {
+describe('territories and rings', () => {
   describe('happy path', () => {
     it('adds an identity with no territory, which is the normal starting state', () => {
       const doc = createYearDocument(1100, source)
-      expect(addPolity(doc, polity('fr-couronne', 'Reaume de France'))).toBe(true)
+      expect(addTerritory(doc, territory('fr-couronne', 'Reaume de France'))).toBe(true)
       expect(doc.claims).toEqual([])
     })
 
-    it('closes a ring onto a polity that had none', () => {
+    it('closes a ring onto a territory that had none', () => {
       const doc = createYearDocument(1100, source)
-      addPolity(doc, polity('x', 'X'))
+      addTerritory(doc, territory('x', 'X'))
       for (const point of [
         [0, 0],
         [1, 0],
@@ -159,83 +159,87 @@ describe('polities and rings', () => {
   })
 
   describe('variants', () => {
-    it('adds a polity just in front of the one named, the others keeping their order', () => {
+    it('adds a territory just in front of the one named, the others keeping their order', () => {
       // CARTO-242: the list is the stacking order, back to front — "in front of" is right after it.
       const doc = neighbours()
-      const before = doc.polities.map((held) => held.id)
-      expect(addPolity(doc, polity('x', 'X'), before[0] ?? null)).toBe(true)
-      expect(doc.polities.map((held) => held.id)).toEqual([before[0], 'x', ...before.slice(1)])
+      const before = doc.territories.map((held) => held.id)
+      expect(addTerritory(doc, territory('x', 'X'), before[0] ?? null)).toBe(true)
+      expect(doc.territories.map((held) => held.id)).toEqual([before[0], 'x', ...before.slice(1)])
     })
 
     it('adds a vassal just in front of a co-vassal of the same suzerain', () => {
       // The dev's case: neighbours of one lord drawn one after another stay side by side.
       const doc = neighbours()
-      const lord = doc.polities[0]?.id ?? ''
-      addPolity(doc, polity('a', 'A', lord))
-      addPolity(doc, polity('b', 'B', lord))
-      addPolity(doc, polity('c', 'C', lord), 'a')
-      const ids = doc.polities.map((held) => held.id)
+      const lord = doc.territories[0]?.id ?? ''
+      addTerritory(doc, territory('a', 'A', lord))
+      addTerritory(doc, territory('b', 'B', lord))
+      addTerritory(doc, territory('c', 'C', lord), 'a')
+      const ids = doc.territories.map((held) => held.id)
       expect(ids.indexOf('c')).toBe(ids.indexOf('a') + 1)
     })
 
-    it('adds a polity owing another suzerain than the target at the front of its own group', () => {
+    it('adds a territory owing another suzerain than the target at the front of its own group', () => {
       // Review QUAL-001: not siblings, the list position near the target would mean nothing.
       const doc = neighbours()
-      const lord = doc.polities[0]?.id ?? ''
-      addPolity(doc, polity('a', 'A', lord))
+      const lord = doc.territories[0]?.id ?? ''
+      addTerritory(doc, territory('a', 'A', lord))
       // b behind a in the list: in front of a and at the front of the list are now two different places.
-      addPolity(doc, polity('b', 'B', lord))
-      addPolity(doc, polity('free', 'Free'), 'a')
-      expect(doc.polities.at(-1)?.id).toBe('free')
+      addTerritory(doc, territory('b', 'B', lord))
+      addTerritory(doc, territory('free', 'Free'), 'a')
+      expect(doc.territories.at(-1)?.id).toBe('free')
     })
 
     it("adds a vassal of the target at the front of the target's vassals, not beside it", () => {
       const doc = neighbours()
-      const lord = doc.polities[0]?.id ?? ''
-      addPolity(doc, polity('child', 'Child', lord), lord)
-      expect(doc.polities.at(-1)?.id).toBe('child')
+      const lord = doc.territories[0]?.id ?? ''
+      addTerritory(doc, territory('child', 'Child', lord), lord)
+      expect(doc.territories.at(-1)?.id).toBe('child')
     })
 
-    it('adds a polity at the front when the one named is not in the year', () => {
-      // A target is an id that may cease to resolve (a polity deleted, an undo): it is the same as none.
+    it('adds a territory at the front when the one named is not in the year', () => {
+      // A target is an id that may cease to resolve (a territory deleted, an undo): it is the same as none.
       const doc = neighbours()
-      addPolity(doc, polity('x', 'X'), 'gone')
-      expect(doc.polities.at(-1)?.id).toBe('x')
+      addTerritory(doc, territory('x', 'X'), 'gone')
+      expect(doc.territories.at(-1)?.id).toBe('x')
     })
 
-    it('adds a new polity seated exactly at the limit of homage', () => {
+    it('adds a new territory seated exactly at the limit of homage', () => {
       const doc = chainedDocument([['c', MAX_HOMAGE_DEPTH - 1]])
-      expect(addPolity(doc, polity('deep', 'Deep', `c${String(MAX_HOMAGE_DEPTH - 1)}`))).toBe(true)
+      expect(addTerritory(doc, territory('deep', 'Deep', `c${String(MAX_HOMAGE_DEPTH - 1)}`))).toBe(
+        true
+      )
     })
 
-    it('adds a second ring to a polity that already holds one', () => {
+    it('adds a second ring to a territory that already holds one', () => {
       const doc = neighbours()
       expect(closeRing(doc, 'fr-couronne', [1, 2, 3])).toBe(true)
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toHaveLength(2)
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toHaveLength(2)
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a duplicate id rather than merging two polities', () => {
+    it('refuses a duplicate id rather than merging two territories', () => {
       const doc = neighbours()
-      expect(addPolity(doc, polity('fr-couronne', 'something else'))).toBe(false)
-      expect(doc.polities).toHaveLength(2)
+      expect(addTerritory(doc, territory('fr-couronne', 'something else'))).toBe(false)
+      expect(doc.territories).toHaveLength(2)
     })
 
-    it('refuses a new polity seated one level deeper than the limit of homage, and adds nothing', () => {
+    it('refuses a new territory seated one level deeper than the limit of homage, and adds nothing', () => {
       const doc = chainedDocument([['c', MAX_HOMAGE_DEPTH]])
-      const before = structuredClone(doc.polities)
-      expect(addPolity(doc, polity('deep', 'Deep', `c${String(MAX_HOMAGE_DEPTH)}`))).toBe(false)
-      expect(doc.polities).toEqual(before)
+      const before = structuredClone(doc.territories)
+      expect(addTerritory(doc, territory('deep', 'Deep', `c${String(MAX_HOMAGE_DEPTH)}`))).toBe(
+        false
+      )
+      expect(doc.territories).toEqual(before)
     })
 
-    it('refuses a new polity whose suzerain already owes it homage, and adds nothing', () => {
+    it('refuses a new territory whose suzerain already owes it homage, and adds nothing', () => {
       const doc = neighbours()
-      expect(addPolity(doc, polity('a', 'A', 'b'))).toBe(true)
-      const before = structuredClone(doc.polities)
-      expect(addPolity(doc, polity('b', 'B', 'a'))).toBe(false)
-      expect(addPolity(doc, polity('self', 'Self', 'self'))).toBe(false)
-      expect(doc.polities).toEqual(before)
+      expect(addTerritory(doc, territory('a', 'A', 'b'))).toBe(true)
+      const before = structuredClone(doc.territories)
+      expect(addTerritory(doc, territory('b', 'B', 'a'))).toBe(false)
+      expect(addTerritory(doc, territory('self', 'Self', 'self'))).toBe(false)
+      expect(doc.territories).toEqual(before)
     })
 
     it('refuses a ring of fewer than three anchors', () => {
@@ -243,7 +247,7 @@ describe('polities and rings', () => {
       expect(closeRing(doc, 'fr-couronne', [0, 1])).toBe(false)
     })
 
-    it('refuses a ring for a polity that does not exist', () => {
+    it('refuses a ring for a territory that does not exist', () => {
       const doc = neighbours()
       expect(closeRing(doc, 'burgundy', [0, 1, 2])).toBe(false)
       expect(doc.claims).toHaveLength(2)
@@ -276,7 +280,7 @@ describe('duplicateRun', () => {
       const anchorsBefore = doc.anchors.length
       expect(duplicateRun(doc, [0, 1, 2], 'hre')).toBe(true)
       expect(doc.anchors).toHaveLength(anchorsBefore)
-      const empire = doc.claims.find((claim) => claim.polity === 'hre')
+      const empire = doc.claims.find((claim) => claim.territory === 'hre')
       expect(empire?.rings[1]).toEqual([2, 1, 0])
     })
 
@@ -295,7 +299,7 @@ describe('duplicateRun', () => {
     it('reverses the run, because two owners walk their boundary in opposite directions', () => {
       const doc = neighbours()
       duplicateRun(doc, [0, 1, 2, 3], 'hre')
-      expect(doc.claims.find((claim) => claim.polity === 'hre')?.rings[1]).toEqual([3, 2, 1, 0])
+      expect(doc.claims.find((claim) => claim.territory === 'hre')?.rings[1]).toEqual([3, 2, 1, 0])
     })
 
     it('raises the reference count rather than adding geometry', () => {
@@ -311,7 +315,7 @@ describe('duplicateRun', () => {
       expect(duplicateRun(neighbours(), [0, 1], 'hre')).toBe(false)
     })
 
-    it('refuses an unknown target polity', () => {
+    it('refuses an unknown target territory', () => {
       expect(duplicateRun(neighbours(), [0, 1, 2], 'burgundy')).toBe(false)
     })
 
@@ -330,15 +334,15 @@ describe('duplicateRun', () => {
   })
 
   describe('edge cases', () => {
-    it('lets a polity duplicate its own run, which is how an exclave over the same points starts', () => {
+    it('lets a territory duplicate its own run, which is how an exclave over the same points starts', () => {
       const doc = neighbours()
       expect(duplicateRun(doc, [0, 1, 2], 'fr-couronne')).toBe(true)
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings).toHaveLength(2)
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings).toHaveLength(2)
     })
   })
 })
 
-describe('removePolity', () => {
+describe('removeTerritory', () => {
   describe('happy path', () => {
     it('removes the identity, the claim and the borders naming it', () => {
       const doc = neighbours()
@@ -349,11 +353,11 @@ describe('removePolity', () => {
         source: null,
         note: null,
       })
-      const report = removePolity(doc, 'hre')
+      const report = removeTerritory(doc, 'hre')
       expect(report?.rings).toBe(1)
       expect(report?.bordersDropped).toBe(1)
-      expect(doc.polities.map((p) => p.id)).toEqual(['fr-couronne'])
-      expect(doc.claims.map((c) => c.polity)).toEqual(['fr-couronne'])
+      expect(doc.territories.map((p) => p.id)).toEqual(['fr-couronne'])
+      expect(doc.claims.map((c) => c.territory)).toEqual(['fr-couronne'])
     })
   })
 
@@ -362,28 +366,30 @@ describe('removePolity', () => {
       // The sharpest failure in the whole editor, and the least suspicious gesture. Deleting the
       // Empire's *points* would move France's eastern limit, on screen, with no error anywhere.
       const doc = neighbours()
-      const franceRing = [...(doc.claims.find((c) => c.polity === 'fr-couronne')?.rings[0] ?? [])]
+      const franceRing = [
+        ...(doc.claims.find((c) => c.territory === 'fr-couronne')?.rings[0] ?? []),
+      ]
       const coordinates = franceRing.map((index) => doc.anchors[index])
 
-      removePolity(doc, 'hre')
+      removeTerritory(doc, 'hre')
 
-      expect(doc.claims.find((c) => c.polity === 'fr-couronne')?.rings[0]).toEqual(franceRing)
+      expect(doc.claims.find((c) => c.territory === 'fr-couronne')?.rings[0]).toEqual(franceRing)
       expect(franceRing.map((index) => doc.anchors[index])).toEqual(coordinates)
       expect(doc.anchors).toHaveLength(6)
     })
 
     it('reports what was kept because it is shared, and what is now orphaned', () => {
       // The Empire held 1, 4, 5, 2. Anchors 1 and 2 are France's too; 4 and 5 were the Empire's alone.
-      const report = removePolity(neighbours(), 'hre')
+      const report = removeTerritory(neighbours(), 'hre')
       expect(report?.anchorsKept).toBe(2)
       expect(report?.anchorsOrphaned).toBe(2)
     })
 
     it('leaves a vassal sovereign rather than pointing at nothing', () => {
       const doc = neighbours()
-      addPolity(doc, polity('aquitaine', 'Aquitaine', 'fr-couronne'))
-      removePolity(doc, 'fr-couronne')
-      expect(doc.polities.find((p) => p.id === 'aquitaine')?.suzerain).toBeNull()
+      addTerritory(doc, territory('aquitaine', 'Aquitaine', 'fr-couronne'))
+      removeTerritory(doc, 'fr-couronne')
+      expect(doc.territories.find((p) => p.id === 'aquitaine')?.suzerain).toBeNull()
     })
 
     it('leaves a dressed run alone even when every anchor under it is orphaned', () => {
@@ -391,33 +397,33 @@ describe('removePolity', () => {
       // in {Overrides} as orphaned and is cleared by hand.
       const doc = neighbours()
       doc.runs.push({ run: [4, 5], hand: 'bold', source: null, note: null })
-      removePolity(doc, 'hre')
+      removeTerritory(doc, 'hre')
       expect(doc.runs).toHaveLength(1)
     })
 
     it('reports zero orphans when every anchor was shared', () => {
       const doc = neighbours()
       duplicateRun(doc, [1, 4, 5, 2], 'fr-couronne')
-      const report = removePolity(doc, 'hre')
+      const report = removeTerritory(doc, 'hre')
       expect(report?.anchorsOrphaned).toBe(0)
       expect(report?.anchorsKept).toBe(4)
     })
   })
 
   describe('managed errors', () => {
-    it('answers null for a polity that was not there, and changes nothing', () => {
+    it('answers null for a territory that was not there, and changes nothing', () => {
       const doc = neighbours()
       const before = JSON.stringify(doc)
-      expect(removePolity(doc, 'burgundy')).toBeNull()
+      expect(removeTerritory(doc, 'burgundy')).toBeNull()
       expect(JSON.stringify(doc)).toBe(before)
     })
   })
 
   describe('unmanaged errors', () => {
-    it('removes a polity that holds no territory at all', () => {
+    it('removes a territory that holds no ground at all', () => {
       const doc = neighbours()
-      addPolity(doc, polity('ghost', 'Ghost'))
-      const report = removePolity(doc, 'ghost')
+      addTerritory(doc, territory('ghost', 'Ghost'))
+      const report = removeTerritory(doc, 'ghost')
       expect(report).toEqual({
         rings: 0,
         anchorsKept: 0,
@@ -430,17 +436,17 @@ describe('removePolity', () => {
   describe('edge cases', () => {
     it('removing both neighbours leaves an empty year rather than a broken one', () => {
       const doc = neighbours()
-      removePolity(doc, 'hre')
-      removePolity(doc, 'fr-couronne')
-      expect(doc.polities).toEqual([])
+      removeTerritory(doc, 'hre')
+      removeTerritory(doc, 'fr-couronne')
+      expect(doc.territories).toEqual([])
       expect(doc.claims).toEqual([])
       expect(doc.anchors).toHaveLength(6) // still open, still untouched
     })
 
-    it('a polity holding several rings reports all of them', () => {
+    it('a territory holding several rings reports all of them', () => {
       const doc = neighbours()
       closeRing(doc, 'hre', [1, 2, 4])
-      expect(removePolity(doc, 'hre')?.rings).toBe(2)
+      expect(removeTerritory(doc, 'hre')?.rings).toBe(2)
     })
   })
 })
@@ -460,17 +466,17 @@ const TRIANGLE = TRIANGLE_AT.map((at) => ({ at, provenance: BY_EYE }))
 describe('addOutline', () => {
   describe('happy path', () => {
     // s02 — the Pen's outline closes: its anchors and its ring enter the document together.
-    it('adds the anchors and closes them into a ring for the polity', () => {
+    it('adds the anchors and closes them into a ring for the territory', () => {
       const doc = createYearDocument(1100)
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       expect(addOutline(doc, 'fr', TRIANGLE, false)).toBe(true)
       expect(doc.anchors).toEqual(TRIANGLE_AT)
-      expect(doc.claims).toEqual([{ polity: 'fr', rings: [[0, 1, 2]] }])
+      expect(doc.claims).toEqual([{ territory: 'fr', rings: [[0, 1, 2]] }])
     })
 
     it('records every new anchor under the provenance given', () => {
       const doc = createYearDocument(1100)
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       addOutline(doc, 'fr', TRIANGLE, false)
       expect(doc.sources).toEqual([{ id: 0, ...BY_EYE }])
       expect(doc.anchorSource).toEqual([0, 0, 0])
@@ -480,7 +486,7 @@ describe('addOutline', () => {
   describe('variants', () => {
     it('reuses a provenance already declared rather than declaring it twice', () => {
       const doc = createYearDocument(1100, [{ id: 0, ...BY_EYE }])
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       addOutline(doc, 'fr', TRIANGLE, false)
       addOutline(doc, 'fr', TRIANGLE, false)
       expect(doc.sources).toHaveLength(1)
@@ -491,7 +497,7 @@ describe('addOutline', () => {
       const doc = sharedBorderDocument()
       const before = doc.anchors.length
       addOutline(doc, 'fr-couronne', TRIANGLE, false)
-      expect(doc.claims.find((claim) => claim.polity === 'fr-couronne')?.rings[1]).toEqual([
+      expect(doc.claims.find((claim) => claim.territory === 'fr-couronne')?.rings[1]).toEqual([
         before,
         before + 1,
         before + 2,
@@ -501,7 +507,7 @@ describe('addOutline', () => {
 
   describe('managed errors', () => {
     // Checked before writing: a refused outline leaves nothing behind for the save to clean up.
-    it('refuses an unknown polity and writes nothing', () => {
+    it('refuses an unknown territory and writes nothing', () => {
       const doc = createYearDocument(1100)
       expect(addOutline(doc, 'nobody', TRIANGLE, false)).toBe(false)
       expect(doc.anchors).toEqual([])
@@ -510,7 +516,7 @@ describe('addOutline', () => {
 
     it('refuses two points, which enclose nothing, and writes nothing', () => {
       const doc = createYearDocument(1100)
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       expect(addOutline(doc, 'fr', TRIANGLE.slice(0, 2), false)).toBe(false)
       expect(doc.anchors).toEqual([])
       expect(doc.claims).toEqual([])
@@ -521,7 +527,7 @@ describe('addOutline', () => {
     // The caller's array is copied point by point: mutating it afterwards cannot reach the document.
     it('keeps its own copy of each point', () => {
       const doc = createYearDocument(1100)
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       const points = TRIANGLE_AT.map((at): [number, number] => [at[0], at[1]])
       addOutline(
         doc,
@@ -539,7 +545,7 @@ describe('addOutline', () => {
     it('reuses an existing anchor by its index, without copying it', () => {
       const doc = sharedBorderDocument()
       const before = doc.anchors.length
-      addPolity(doc, polity('lu', 'Lotharingia'))
+      addTerritory(doc, territory('lu', 'Lotharingia'))
       addOutline(
         doc,
         'lu',
@@ -551,13 +557,13 @@ describe('addOutline', () => {
         false
       )
       expect(doc.anchors).toHaveLength(before + 1)
-      expect(doc.claims.find((claim) => claim.polity === 'lu')?.rings[0]).toEqual([4, 5, before])
+      expect(doc.claims.find((claim) => claim.territory === 'lu')?.rings[0]).toEqual([4, 5, before])
     })
 
     it('refuses an outline naming an anchor the document does not hold, and writes nothing', () => {
       const doc = sharedBorderDocument()
       const before = doc.anchors.length
-      addPolity(doc, polity('lu', 'Lotharingia'))
+      addTerritory(doc, territory('lu', 'Lotharingia'))
       expect(
         addOutline(
           doc,
@@ -576,7 +582,7 @@ describe('addOutline', () => {
     // One ring may mix points placed by eye and points snapped onto the coast.
     it('records each point under its own provenance', () => {
       const doc = createYearDocument(1100)
-      addPolity(doc, polity('fr', 'France'))
+      addTerritory(doc, territory('fr', 'France'))
       const coast = { name: 'Natural Earth 10m land minus lakes', licence: 'public domain' }
       addOutline(
         doc,
@@ -608,39 +614,39 @@ describe('addOutline', () => {
 })
 
 /**
- * The shared-border document with a third polity, a vassal of France.
+ * The shared-border document with a third territory, a vassal of France.
  * @returns the document
  */
 function withVassal() {
   const doc = sharedBorderDocument()
-  const [france] = doc.polities
+  const [france] = doc.territories
   if (france === undefined) throw new Error('fixture changed')
-  doc.polities.push({ ...france, id: 'normandy', name: 'Normandie', suzerain: 'fr-couronne' })
+  doc.territories.push({ ...france, id: 'normandy', name: 'Normandie', suzerain: 'fr-couronne' })
   return doc
 }
 
 /**
- * The document's first polity — France.
+ * The document's first territory — France.
  * @param doc - the document
  * @returns it
  */
-function first(doc: ReturnType<typeof withVassal>): YearPolity {
-  const polity = doc.polities[0]
-  if (polity === undefined) throw new Error('fixture changed')
-  return polity
+function first(doc: ReturnType<typeof withVassal>): YearTerritory {
+  const territory = doc.territories[0]
+  if (territory === undefined) throw new Error('fixture changed')
+  return territory
 }
 
-describe('updatePolity', () => {
+describe('updateTerritory', () => {
   describe('happy path', () => {
     // s07 — "the same form as creation opens … I can change name, rank, status, dates, suzerain, colour".
-    it('changes a polity’s properties under the same id, in the same place in the list', () => {
+    it('changes a territory’s properties under the same id, in the same place in the list', () => {
       const doc = withVassal()
-      const [france] = doc.polities
+      const [france] = doc.territories
       if (france === undefined) throw new Error('fixture changed')
-      expect(updatePolity(doc, { ...france, name: 'Royaume de France', colour: '#3355aa' })).toBe(
-        true
-      )
-      expect(doc.polities[0]).toMatchObject({
+      expect(
+        updateTerritory(doc, { ...france, name: 'Royaume de France', colour: '#3355aa' })
+      ).toBe(true)
+      expect(doc.territories[0]).toMatchObject({
         id: 'fr-couronne',
         name: 'Royaume de France',
         colour: '#3355aa',
@@ -649,62 +655,64 @@ describe('updatePolity', () => {
   })
 
   describe('variants', () => {
-    it('moves a polity under another suzerain', () => {
+    it('moves a territory under another suzerain', () => {
       const doc = withVassal()
-      const normandy = doc.polities[2]
+      const normandy = doc.territories[2]
       if (normandy === undefined) throw new Error('fixture changed')
-      expect(updatePolity(doc, { ...normandy, suzerain: 'hre' })).toBe(true)
-      expect(doc.polities[2]?.suzerain).toBe('hre')
+      expect(updateTerritory(doc, { ...normandy, suzerain: 'hre' })).toBe(true)
+      expect(doc.territories[2]?.suzerain).toBe('hre')
     })
 
     it('keeps its own copy, so the caller’s object cannot change it later', () => {
       const doc = withVassal()
       const france = { ...first(doc) }
-      updatePolity(doc, france)
+      updateTerritory(doc, france)
       france.name = 'changed after'
-      expect(doc.polities[0]?.name).not.toBe('changed after')
+      expect(doc.territories[0]?.name).not.toBe('changed after')
     })
   })
 
   describe('managed errors', () => {
-    it('refuses a polity no one in the year has, and changes nothing', () => {
+    it('refuses a territory no one in the year has, and changes nothing', () => {
       const doc = withVassal()
-      const before = structuredClone(doc.polities)
-      expect(updatePolity(doc, { ...first(doc), id: 'nobody' })).toBe(false)
-      expect(doc.polities).toEqual(before)
+      const before = structuredClone(doc.territories)
+      expect(updateTerritory(doc, { ...first(doc), id: 'nobody' })).toBe(false)
+      expect(doc.territories).toEqual(before)
     })
 
     // A loop of homage is refused by the document, not only by the form's list.
     it('refuses France as a vassal of its own vassal, and of itself', () => {
       const doc = withVassal()
       const france = first(doc)
-      expect(updatePolity(doc, { ...france, suzerain: 'normandy' })).toBe(false)
-      expect(updatePolity(doc, { ...france, suzerain: 'fr-couronne' })).toBe(false)
-      expect(doc.polities[0]?.suzerain).toBeNull()
+      expect(updateTerritory(doc, { ...france, suzerain: 'normandy' })).toBe(false)
+      expect(updateTerritory(doc, { ...france, suzerain: 'fr-couronne' })).toBe(false)
+      expect(doc.territories[0]?.suzerain).toBeNull()
     })
 
-    it('refuses a suzerain seating the polity one level deeper than the limit of homage', () => {
+    it('refuses a suzerain seating the territory one level deeper than the limit of homage', () => {
       const doc = chainedDocument([
         ['c', MAX_HOMAGE_DEPTH],
         ['v', 0],
       ])
-      const lone = doc.polities.find((p) => p.id === 'v0')
+      const lone = doc.territories.find((p) => p.id === 'v0')
       if (lone === undefined) throw new Error('fixture')
-      expect(updatePolity(doc, { ...lone, suzerain: `c${String(MAX_HOMAGE_DEPTH)}` })).toBe(false)
-      expect(doc.polities.find((p) => p.id === 'v0')?.suzerain).toBeNull()
+      expect(updateTerritory(doc, { ...lone, suzerain: `c${String(MAX_HOMAGE_DEPTH)}` })).toBe(
+        false
+      )
+      expect(doc.territories.find((p) => p.id === 'v0')?.suzerain).toBeNull()
     })
 
     // The trap: v0 under c4 sits at 5, well within the limit — but its vassal v4 would sit at 9.
-    it('refuses a suzerain that pushes a vassal below the polity past the limit of homage', () => {
+    it('refuses a suzerain that pushes a vassal below the territory past the limit of homage', () => {
       const doc = chainedDocument([
         ['c', 4],
         ['v', 4],
       ])
-      const head = doc.polities.find((p) => p.id === 'v0')
+      const head = doc.territories.find((p) => p.id === 'v0')
       if (head === undefined) throw new Error('fixture')
-      const before = structuredClone(doc.polities)
-      expect(updatePolity(doc, { ...head, suzerain: 'c4' })).toBe(false)
-      expect(doc.polities).toEqual(before)
+      const before = structuredClone(doc.territories)
+      expect(updateTerritory(doc, { ...head, suzerain: 'c4' })).toBe(false)
+      expect(doc.territories).toEqual(before)
     })
   })
 
@@ -721,9 +729,9 @@ describe('updatePolity', () => {
         ['c', 4],
         ['v', 3],
       ])
-      const head = doc.polities.find((p) => p.id === 'v0')
+      const head = doc.territories.find((p) => p.id === 'v0')
       if (head === undefined) throw new Error('fixture')
-      expect(updatePolity(doc, { ...head, suzerain: 'c4' })).toBe(true)
+      expect(updateTerritory(doc, { ...head, suzerain: 'c4' })).toBe(true)
     })
 
     it('sees a loop already in the document without walking for ever', () => {

@@ -147,7 +147,7 @@ function ringRunTo(context: BorderSnapContext, to: number): number[] | null {
   const { document, tool, target } = context.store.getState()
   const own = tool === 'retrace' ? new Set(targetHandles(document, target)) : null
   for (const claim of document.claims) {
-    if (own !== null && claim.polity === target) continue
+    if (own !== null && claim.territory === target) continue
     for (const ring of claim.rings) {
       const run = followableRun(ring, from, to, own)
       if (run !== null) return run
@@ -157,13 +157,13 @@ function ringRunTo(context: BorderSnapContext, to: number): number[] | null {
 }
 
 /**
- * A ring's run between two of its anchors, the shorter way — unless it lies wholly on the retraced polity's
+ * A ring's run between two of its anchors, the shorter way — unless it lies wholly on the retraced territory's
  * own border. The dev, 2026-11-08: *"ça m'autorise à le faire"* — such a run would lay the stretch being
  * replaced back, so the click goes straight to the anchor instead.
  * @param ring - the ring
  * @param from - the anchor the run leaves
  * @param to - the anchor it reaches
- * @param own - the retraced polity's anchors, or `null` outside ⟨retrace⟩
+ * @param own - the retraced territory's anchors, or `null` outside ⟨retrace⟩
  * @returns the run, `from` included, or `null`
  */
 function followableRun(

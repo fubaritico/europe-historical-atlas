@@ -1,10 +1,10 @@
-import { polityAt } from '../../geometry/fillHit'
+import { territoryAt } from '../../geometry/fillHit'
 import { nearestAmong } from '../../geometry/hitTest'
 import { normaliseRect, pointsInRect } from '../../geometry/marquee'
 import { canCloseRing, isClosingOffered } from '../../geometry/ringClosure'
 import { describeDrawingTarget } from '../../state/drawingTarget'
 import { FREE_POINT_PROVENANCE } from '../../state/editionSlice'
-import { isSeveral } from '../../state/polityChoice'
+import { isSeveral } from '../../state/territoryChoice'
 import { isPenTool } from '../../state/toolSlice'
 import { lonLatToScreen, screenToLonLatOnBackdrop } from '../../viewport/projection'
 
@@ -34,7 +34,7 @@ import type { AnchorGestureContext } from './anchorGestures'
 import type { SessionPoint, SnapLayer, SnapVertex, ToolSession, WeldOffer } from './toolSession'
 import type { WaterClosingContext } from './waterClosing'
 import type { WeldContext } from './weldGestures'
-import type { PolityRings } from '../../geometry/fillHit'
+import type { TerritoryRings } from '../../geometry/fillHit'
 import type { SnapLine } from '../../geometry/lineSnap'
 import type { Point } from '../../viewport/viewport'
 import type { AnchorMove, Provenance } from '@europe-historical-atlas/core/editor/documentEdits'
@@ -55,8 +55,8 @@ import type { AnchorMove, Provenance } from '@europe-historical-atlas/core/edito
  * imports run one way, from here down.
  */
 export interface GestureContext extends AnchorGestureContext, WaterClosingContext, WeldContext {
-  /** Every polity's rings in screen pixels, in painting order — what a click in a fill is tested on. */
-  territoriesOnScreen: () => readonly PolityRings[]
+  /** Every territory's rings in screen pixels, in painting order — what a click in a fill is tested on. */
+  territoriesOnScreen: () => readonly TerritoryRings[]
   /**
    * Whether ‹alt› is held — under ⟨retrace⟩ it takes the other side of the ring than the one the new run
    * lies closer to (`H-46`). Absent is not held.
@@ -95,7 +95,7 @@ export function outlineOnScreen(context: GestureContext): Point[] {
 }
 
 /**
- * The name of the polity the tools act on, or `null` when nobody is aimed at or the target is gone.
+ * The name of the territory the tools act on, or `null` when nobody is aimed at or the target is gone.
  * @param context - the store
  * @returns the target's name and id, or `null`
  */
@@ -117,7 +117,7 @@ export function resolvedTarget(context: GestureContext): { id: string; name: str
 export function closeOutline(context: GestureContext, followWater = false): void {
   const target = resolvedTarget(context)
   if (target === null) {
-    console.warn(`${TAG} the outline was not closed: no polity is selected to close it into.`)
+    console.warn(`${TAG} the outline was not closed: no territory is selected to close it into.`)
     return
   }
   if (!canCloseRing(outlineOnScreen(context))) {
@@ -148,13 +148,13 @@ export function closeOutline(context: GestureContext, followWater = false): void
  * A Pen click: close the ring if the first anchor is offering, otherwise place an anchor.
  *
  * **With no target it does nothing**, and that is the refusal `s02` specifies — the cursor already says
- * `not-allowed` and the status bar says which polity to select first.
+ * `not-allowed` and the status bar says which territory to select first.
  * @param context - the session and the store
  * @param at - the pointer, in screen pixels
  */
 export function penClick(context: GestureContext, at: Point): void {
   if (resolvedTarget(context) === null) {
-    console.warn(`${TAG} no anchor placed: select a polity to draw in first.`)
+    console.warn(`${TAG} no anchor placed: select a territory to draw in first.`)
     return
   }
   if (isClosingOffered(outlineOnScreen(context), at, context.radius)) {
@@ -352,7 +352,7 @@ function placeOnLayer(
  *   the selection or drops it;
  * - **anywhere else, it decides nothing yet** (the dev, 2026-10-12): released in place it is a click,
  *   dragged it is a marquee — see {@link arrowRelease}. So a marquee may start on the sea without first
- *   deselecting the polity.
+ *   deselecting the territory.
  * @param context - the session and the store
  * @param at - the pointer, in screen pixels
  * @param shift - whether ‹shift› is held
@@ -507,7 +507,7 @@ export function selectionMoves(
 
 /**
  * A click of the white arrow off any handle and stretch: **on a city's point** it chooses the city in `{Cities}`,
- * the target and the anchors selected left as they were (CARTO-384); in a polity's fill it makes the polity the
+ * the target and the anchors selected left as they were (CARTO-384); in a territory's fill it makes the territory the
  * target, the tool staying the arrow (the dev, 2026-10-11); over unclaimed ground it deselects, as Illustrator
  * does — and the anchors selected are dropped.
  *
@@ -524,8 +524,8 @@ function arrowClick(context: GestureContext, at: Point, shift: boolean): void {
   context.session.selected = []
   context.session.edge = null
   const target = resolvedTarget(context)
-  const under = polityAt(context.territoriesOnScreen(), at)
-  // A choice of several in {Polities} has no target: a click on the map replaces it all the same (`s26`).
+  const under = territoryAt(context.territoriesOnScreen(), at)
+  // A choice of several in {Territories} has no target: a click on the map replaces it all the same (`s26`).
   const { choice, chooseTarget } = context.store.getState()
   if (under !== (target?.id ?? null) || isSeveral(choice)) chooseTarget(under)
 }
@@ -548,7 +548,7 @@ function marqueeSelect(
   const target = resolvedTarget(context)
   if (target === null) {
     console.warn(
-      `${TAG} the marquee selected nothing: select a polity first, its points are what it catches.`
+      `${TAG} the marquee selected nothing: select a territory first, its points are what it catches.`
     )
     return
   }
@@ -592,14 +592,16 @@ export function toolKey(context: GestureContext, key: string): boolean {
 }
 
 /**
- * The rings a polity holds, as lists of anchor indices.
+ * The rings a territory holds, as lists of anchor indices.
  * @param context - the store
- * @param polityId - whose rings
+ * @param territoryId - whose rings
  * @returns its rings, in the order they were closed
  */
-function ringsOf(context: GestureContext, polityId: string): number[][] {
-  const claim = context.store.getState().document.claims.find((held) => held.polity === polityId)
-  // No claim is a polity with no territory — the normal starting state (`s02`), not a failed lookup.
+function ringsOf(context: GestureContext, territoryId: string): number[][] {
+  const claim = context.store
+    .getState()
+    .document.claims.find((held) => held.territory === territoryId)
+  // No claim is a territory with no ground — the normal starting state (`s02`), not a failed lookup.
   return claim?.rings ?? []
 }
 
@@ -632,8 +634,8 @@ function pointsOf(context: GestureContext, ring: readonly number[]): SessionPoin
  * **The document's history is untouched by this**: a ring still enters the document closed, in one step,
  * so a saved file never holds an open outline. Only the session is given the points back.
  *
- * It reopens only when the step undone took a ring away from the polity the Pen is drawing for. Undoing
- * a closing under another tool, or for another polity, takes the ring back without handing anything —
+ * It reopens only when the step undone took a ring away from the territory the Pen is drawing for. Undoing
+ * a closing under another tool, or for another territory, takes the ring back without handing anything —
  * and says so (`rules/error-handling.md`, no refusal is silent).
  * @param context - the session and the store
  */

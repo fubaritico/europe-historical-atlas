@@ -18,7 +18,7 @@ const grid = { segX, segY }
 const t = (): number => performance.now()
 const rows: Record<string, string | number>[] = []
 for (const year of process.argv.slice(3).map(Number)) {
-  const files = ['registry.json', 'polities.json', 'borders.json'].map((f) => resolve(years, String(year), f))
+  const files = ['registry.json', 'territories.json', 'borders.json'].map((f) => resolve(years, String(year), f))
   const raw = files.reduce((n, f) => n + statSync(f).size, 0)
   const gz = files.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0)
   let s = t()
@@ -27,7 +27,7 @@ for (const year of process.argv.slice(3).map(Number)) {
   s = t()
   const { regions, authored } = readYearOnDisk(years, year, bbox)
   const settleMs = t() - s
-  const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+  const cut = vassalBandCut(regions, authored.year.registry.territories, authored.bbox)
   s = t()
   const plain = cutYearFills(cut.regions, grid, null)
   const cutMs = t() - s
@@ -41,7 +41,7 @@ for (const year of process.argv.slice(3).map(Number)) {
   }
   void plain
   rows.push({
-    year, polities: authored.year.registry.polities.length,
+    year, territories: authored.year.registry.territories.length,
     'MB disk': +(raw / 1e6).toFixed(1), 'MB gzip': +(gz / 1e6).toFixed(2),
     'parse ms': Math.round(parseMs), 'settle ms': Math.round(settleMs),
     'cut ms': Math.round(cutMs), 'bands ms': Math.round(bandMs),

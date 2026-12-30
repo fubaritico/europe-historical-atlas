@@ -1,6 +1,6 @@
 """Carry the colours of one century's map to the next (the dev, 2026-12-07: « tu reportes les couleurs d'un siècle à
 l'autre pour les pays qui existent d'un siècle à l'autre »): every country of the year that existed in the year before
-takes its colour — found by its id, else its CMS territory, else its Wikidata, else its name. A colour the dev changed in
+takes its colour — found by its id, else its CMS record's number (`cmsId`), else its Wikidata, else its name. A colour the dev changed in
 the year (it differs from the one this script wrote last) is never touched: `--keep <id,…>`.
 
 usage: py colours.py <year> <year before> [--keep <id,…>] [--write]
@@ -30,10 +30,10 @@ def main(argv):
     """Carry the colours, and with --write write the year's registry (and its detail on Acer when it exists)."""
     year, before, write = argv[1], argv[2], '--write' in argv
     keep = set(argv[argv.index('--keep') + 1].split(',')) if '--keep' in argv else set()
-    old = json.load(open(f'{YEARS}{before}/registry.json', encoding='utf-8'))['polities']
+    old = json.load(open(f'{YEARS}{before}/registry.json', encoding='utf-8'))['territories']
     index = {}
     for p in old:
-        for key in ('id', 'territory', 'wikidata'):
+        for key in ('id', 'cmsId', 'wikidata'):
             if p.get(key) is not None:
                 index.setdefault((key, p[key]), p)
         index.setdefault(('name', norm(p['name'])), p)
@@ -41,10 +41,10 @@ def main(argv):
     src = open(path, encoding='utf-8').read()
     doc = json.loads(src)
     changed = 0
-    for p in doc['polities']:
+    for p in doc['territories']:
         if p['id'] in keep:
             continue
-        match = next((index[(k, p[k])] for k in ('id', 'territory', 'wikidata') if p.get(k) is not None and (k, p[k]) in index),
+        match = next((index[(k, p[k])] for k in ('id', 'cmsId', 'wikidata') if p.get(k) is not None and (k, p[k]) in index),
                      index.get(('name', norm(p['name']))))
         if match and match.get('colour') and match['colour'] != p.get('colour'):
             p['colour'] = match['colour']

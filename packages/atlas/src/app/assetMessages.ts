@@ -45,7 +45,11 @@ export const ASSET_POLICY: Record<AssetKind, AssetPolicy> = {
   rivers: { severity: 'degraded', failed: 'riversFailed', loss: 'riversLoss' },
   // The list of the maps (`years/index.json`): without it no year can be opened (ATLAS-618, review ARCH-001).
   yearRegistry: { severity: 'blocking', failed: 'yearRegistryFailed', loss: 'yearRegistryLoss' },
-  yearPolities: { severity: 'degraded', failed: 'yearPolitiesFailed', loss: 'yearPolitiesLoss' },
+  yearTerritories: {
+    severity: 'degraded',
+    failed: 'yearTerritoriesFailed',
+    loss: 'yearTerritoriesLoss',
+  },
   yearBorders: { severity: 'degraded', failed: 'yearBordersFailed', loss: 'yearBordersLoss' },
   content: { severity: 'degraded', failed: 'contentFailed', loss: 'contentLoss' },
 }

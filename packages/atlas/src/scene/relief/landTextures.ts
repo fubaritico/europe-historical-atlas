@@ -1,5 +1,5 @@
 /**
- * The land mask on the GPU, for the layers that tint the relief to stop on the coast (CORE-421: a polity's outline may
+ * The land mask on the GPU, for the layers that tint the relief to stop on the coast (CORE-421: a territory's outline may
  * run over the sea; its colour, its tribes' and its hatches' stop where the mask's land does). Two textures side by
  * side, west and east: the mask is 5 120 cells wide, past the 4 096 a GPU may refuse — split, it keeps its full
  * fineness on every machine (the dev's choice, 2026-11-12, over halving it).

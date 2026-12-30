@@ -153,7 +153,7 @@ describe('mapComputeOver', () => {
 
     // ATLAS-333 (review): the ground's ids and outlines alone cross the wire, and an answer of another kind is refused.
     it('sends the tribes’ cut their outlines and the ground’s ids alone, and refuses an answer of another kind', async () => {
-      const PATCHES = [{ polity: 'Cumans' }] as unknown as Awaited<
+      const PATCHES = [{ territory: 'Cumans' }] as unknown as Awaited<
         ReturnType<ReturnType<typeof mapComputeOver>['cutTribes']>
       >
       const cut = answering((id) => ({
@@ -162,8 +162,8 @@ describe('mapComputeOver', () => {
         payload: { kind: 'tribes', patches: PATCHES },
       }))
       const rings = [[{ u: 0, v: 0 }]]
-      const tribe = { polity: 'Cumans', colour: [1, 2, 3] as const, rings, name: 'Cumans' }
-      const claim = { polityId: 'Cumans', rings, name: 'Cumans', colour: '#c00' }
+      const tribe = { territory: 'Cumans', colour: [1, 2, 3] as const, rings, name: 'Cumans' }
+      const claim = { territoryId: 'Cumans', rings, name: 'Cumans', colour: '#c00' }
       const request = {
         claims: [claim],
         bounds: { west: 0, south: 50, east: 10, north: 60 },
@@ -182,8 +182,8 @@ describe('mapComputeOver', () => {
       expect(cut.sent.mock.calls[0]?.[0]).toEqual({
         kind: 'cutTribes',
         id: 7,
-        tribes: [{ polity: 'Cumans', colour: [1, 2, 3], rings }],
-        request: { ...request, claims: [{ polityId: 'Cumans', rings }] },
+        tribes: [{ territory: 'Cumans', colour: [1, 2, 3], rings }],
+        request: { ...request, claims: [{ territoryId: 'Cumans', rings }] },
       })
       const acked = answering((id) => ({ kind: 'done', id, payload: { kind: 'ack' } }))
       await expect(mapComputeOver(acked.send, vi.fn()).cutTribes(tribes, request)).rejects.toThrow(
@@ -206,7 +206,7 @@ describe('mapComputeOver', () => {
         year: { year: 1100 },
         bbox: { west: 0, south: 50, east: 10, north: 60 },
         regions: [
-          { polityId: 'aragon', rings, name: 'Aragon', subjectTo: null },
+          { territoryId: 'aragon', rings, name: 'Aragon', subjectTo: null },
           { rings, name: 'nobody' },
         ],
         palette: ['#c00'],
@@ -215,7 +215,7 @@ describe('mapComputeOver', () => {
       expect(settle.sent.mock.calls[0]?.[0]).toEqual({
         kind: 'settleYear',
         id: 7,
-        request: { ...request, regions: [{ polityId: 'aragon', rings }, { rings }] },
+        request: { ...request, regions: [{ territoryId: 'aragon', rings }, { rings }] },
       })
       const acked = answering((id) => ({ kind: 'done', id, payload: { kind: 'ack' } }))
       await expect(mapComputeOver(acked.send, vi.fn()).settleYear(request)).rejects.toThrow(

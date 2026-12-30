@@ -4,8 +4,8 @@ import { isAssetError } from './assetError'
 import {
   fetchYearFiles,
   parseYearBorders,
-  parseYearPolities,
   parseYearRegistry,
+  parseYearTerritories,
   yearPaths,
 } from './yearSource'
 
@@ -14,7 +14,7 @@ import type { AssetError } from './assetError'
 const registry = {
   version: 1,
   year: 1100,
-  polities: [
+  territories: [
     {
       id: 'fr-couronne',
       name: 'Reaume de France',
@@ -29,7 +29,7 @@ const registry = {
   ],
 }
 
-const polities = {
+const territories = {
   version: 1,
   year: 1100,
   sources: [{ id: 0, name: 'Natural Earth 10m coastline', licence: 'public domain' }],
@@ -39,7 +39,7 @@ const polities = {
     [1, 47],
   ],
   anchorSource: [0, 0, 0],
-  claims: [{ polity: 'fr-couronne', rings: [[0, 1, 2]] }],
+  claims: [{ territory: 'fr-couronne', rings: [[0, 1, 2]] }],
   deliberateGaps: [],
 }
 
@@ -82,7 +82,7 @@ describe('yearPaths', () => {
     it('builds the three files of a year’s folder', () => {
       expect(yearPaths('/years', 1100)).toEqual({
         registry: '/years/1100/registry.json',
-        polities: '/years/1100/polities.json',
+        territories: '/years/1100/territories.json',
         borders: '/years/1100/borders.json',
       })
     })
@@ -94,7 +94,7 @@ describe('yearPaths', () => {
     })
 
     it('handles a year before the common era', () => {
-      expect(yearPaths('/years', -500).polities).toBe('/years/-500/polities.json')
+      expect(yearPaths('/years', -500).territories).toBe('/years/-500/territories.json')
     })
   })
 
@@ -111,7 +111,7 @@ describe('the three readers', () => {
   describe('happy path', () => {
     it('reads each file and gives back a typed value', () => {
       expect(parseYearRegistry(registry, 'r.json').year).toBe(1100)
-      expect(parseYearPolities(polities, 'p.json').anchors).toHaveLength(3)
+      expect(parseYearTerritories(territories, 'p.json').anchors).toHaveLength(3)
       expect(parseYearBorders(borders, 'b.json').pairs).toEqual([])
     })
   })
@@ -119,29 +119,32 @@ describe('the three readers', () => {
   describe('variants', () => {
     it('reports the failure under its own asset kind, so a notice can name the file', () => {
       expect(failureOf(() => parseYearRegistry({}, 'r.json')).asset).toBe('yearRegistry')
-      expect(failureOf(() => parseYearPolities({}, 'p.json')).asset).toBe('yearPolities')
+      expect(failureOf(() => parseYearTerritories({}, 'p.json')).asset).toBe('yearTerritories')
       expect(failureOf(() => parseYearBorders({}, 'b.json')).asset).toBe('yearBorders')
     })
 
-    // CARTO-445: a polity drawn with no fill — a third value beside a colour and the palette's `null`.
-    it('reads a polity whose colour is none', () => {
-      const uncoloured = { ...registry, polities: [{ ...registry.polities[0], colour: 'none' }] }
-      expect(parseYearRegistry(uncoloured, 'r.json').polities[0]?.colour).toBe('none')
+    // CARTO-445: a territory drawn with no fill — a third value beside a colour and the palette's `null`.
+    it('reads a territory whose colour is none', () => {
+      const uncoloured = {
+        ...registry,
+        territories: [{ ...registry.territories[0], colour: 'none' }],
+      }
+      expect(parseYearRegistry(uncoloured, 'r.json').territories[0]?.colour).toBe('none')
     })
   })
 
   describe('managed errors', () => {
     it('names the field that is wrong, the way a person reads a path', () => {
-      const broken = { ...registry, polities: [{ ...registry.polities[0], colour: 'blue' }] }
+      const broken = { ...registry, territories: [{ ...registry.territories[0], colour: 'blue' }] }
       const error = failureOf(() => parseYearRegistry(broken, 'r.json'))
       expect(error.failure).toBe('schema')
-      expect(error.detail).toContain('polities[0].colour')
+      expect(error.detail).toContain('territories[0].colour')
     })
 
     it('counts the problems it is not reporting, so nobody fixes one and stops', () => {
       // A schema finds every issue at once; `detail` is one clause by contract. The count is what
       // says the wall exists.
-      const broken = { ...registry, year: 'soon', polities: 'none' }
+      const broken = { ...registry, year: 'soon', territories: 'none' }
       expect(failureOf(() => parseYearRegistry(broken, 'r.json')).detail).toContain('and 1 more')
     })
 
@@ -169,8 +172,8 @@ describe('the three readers', () => {
   })
 
   describe('edge cases', () => {
-    it('reads a registry with no polity in it', () => {
-      expect(parseYearRegistry({ ...registry, polities: [] }, 'r.json').polities).toEqual([])
+    it('reads a registry with no territory in it', () => {
+      expect(parseYearRegistry({ ...registry, territories: [] }, 'r.json').territories).toEqual([])
     })
   })
 })
@@ -179,7 +182,7 @@ describe('fetchYearFiles', () => {
   const paths = yearPaths('/years', 1100)
   const allThree = {
     [paths.registry]: { ok: true, body: registry },
-    [paths.polities]: { ok: true, body: polities },
+    [paths.territories]: { ok: true, body: territories },
     [paths.borders]: { ok: true, body: borders },
   }
 
@@ -188,7 +191,7 @@ describe('fetchYearFiles', () => {
       stubFetch(allThree)
       const files = await fetchYearFiles(paths)
       expect(files.registry.year).toBe(1100)
-      expect(files.polities.claims).toHaveLength(1)
+      expect(files.territories.claims).toHaveLength(1)
       expect(files.borders.runs).toEqual([])
     })
   })
@@ -216,9 +219,9 @@ describe('fetchYearFiles', () => {
     })
 
     it('reports a malformed file as schema, under its own kind', async () => {
-      stubFetch({ ...allThree, [paths.polities]: { ok: true, body: { version: 1 } } })
+      stubFetch({ ...allThree, [paths.territories]: { ok: true, body: { version: 1 } } })
       await expect(fetchYearFiles(paths)).rejects.toMatchObject({
-        asset: 'yearPolities',
+        asset: 'yearTerritories',
         failure: 'schema',
       })
     })
@@ -238,7 +241,7 @@ describe('fetchYearFiles', () => {
     it('fails on the first bad file even when two are bad', async () => {
       stubFetch({
         [paths.registry]: { ok: false, status: 500 },
-        [paths.polities]: { ok: false, status: 404 },
+        [paths.territories]: { ok: false, status: 404 },
         [paths.borders]: { ok: true, body: borders },
       })
       const error = await fetchYearFiles(paths).catch((caught: unknown) => caught)

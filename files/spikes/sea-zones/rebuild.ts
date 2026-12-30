@@ -2,16 +2,16 @@
  * Rebuild a year's islands and coastal seas from the land mask — CORE-421, the passes agreed with the dev on 2026-11-12:
  *
  * 1. **Inventory** — every island of the mask at its full precision, and who covers it as the year is drawn.
- * 2. **Clean** — every ring that holds nothing but islands of one polity (or none) is removed. A ring that touches the
- *    mainland, an island shared between two polities, or no land at all (a lake's hole) is kept as drawn.
- * 3. **Attribute** — each island keeps the polity that covered most of it; an uncovered one takes the polity of the
+ * 2. **Clean** — every ring that holds nothing but islands of one territory (or none) is removed. A ring that touches the
+ *    mainland, an island shared between two territories, or no land at all (a lake's hole) is kept as drawn.
+ * 3. **Attribute** — each island keeps the territory that covered most of it; an uncovered one takes the territory of the
  *    nearest covered land within {@link SEA_KM}, else none (listed).
- * 4. **Sea surfaces** — every sea cell within {@link SEA_KM} of the shore takes the polity of the nearest held land, so
- *    two surfaces never overlap: a cell has one polity. A strip of coast no outline reaches (within {@link STRIP_KM} of
+ * 4. **Sea surfaces** — every sea cell within {@link SEA_KM} of the shore takes the territory of the nearest held land, so
+ *    two surfaces never overlap: a cell has one territory. A strip of coast no outline reaches (within {@link STRIP_KM} of
  *    the sea) takes it too, so the colour meets the coast.
- * 5. **Merge** — a polity's surface (its islands, its sea, its strip, less what its kept rings already hold) is traced
+ * 5. **Merge** — a territory's surface (its islands, its sea, its strip, less what its kept rings already hold) is traced
  *    on the mask's grid, simplified, and added to its claim as rings. Its land borders are not touched.
- * 6. **Check** — land covered by two polities that was not before, islands not held by their polity, the year reads.
+ * 6. **Check** — land covered by two territories that was not before, islands not held by their territory, the year reads.
  *
  * The fill is cut by the land mask in both applications, so the surfaces' outlines lie at sea and never show.
  *
@@ -24,7 +24,7 @@ import { chainSegments } from '../../../packages/core/src/data/coastlineChain'
 import { createFieldCoastlineSource } from '../../../packages/core/src/data/coastlineSource'
 import { createPackedLandMask, parseLandMaskMeta } from '../../../packages/core/src/data/landMask'
 import { assembleAuthoredYear } from '../../../packages/core/src/data/yearConsistency'
-import { parseYearPolities } from '../../../packages/core/src/data/yearSource'
+import { parseYearTerritories } from '../../../packages/core/src/data/yearSource'
 import {
   horizontalToLongitude,
   latitudeToVertical,
@@ -36,12 +36,12 @@ import { formatYearJson } from '../../../packages/cartographer/src/devServer/yea
 
 import type { MultiPolygon, Polygon } from '../../../packages/core/node_modules/polygon-clipping'
 
-import type { YearPolities } from '../../../packages/core/src/data/yearFormat'
+import type { YearTerritories } from '../../../packages/core/src/data/yearFormat'
 
-/** How far from the shore a polity's sea reaches, in km. */
+/** How far from the shore a territory's sea reaches, in km. */
 const SEA_KM = 15
 
-/** How far inland a coast no outline reaches may be taken by the nearest polity, in km. */
+/** How far inland a coast no outline reaches may be taken by the nearest territory, in km. */
 const STRIP_KM = 3
 
 /** Land bodies larger than this, in cells, are mainland (Great Britain, Ireland, Iceland among them). */
@@ -67,9 +67,9 @@ const N = W * H
 const started = Date.now()
 const say = (line: string): void => console.warn(`[${((Date.now() - started) / 1000).toFixed(1)} s] ${line}`)
 
-const path = join(folder, 'polities.json')
-const doc = parseYearPolities(JSON.parse(readFileSync(path, 'utf8')), path)
-const polityIds = [...new Set(doc.claims.map((c) => c.polity))]
+const path = join(folder, 'territories.json')
+const doc = parseYearTerritories(JSON.parse(readFileSync(path, 'utf8')), path)
+const territoryIds = [...new Set(doc.claims.map((c) => c.territory))]
 
 /** Fractional mask column of a longitude. */
 const colOf = (lon: number): number => longitudeToHorizontal(lon, bbox) * (W - 1)
@@ -204,13 +204,13 @@ function rasterRings(rings: readonly (readonly number[])[], anchors: readonly [n
 /**
  * Who covers each cell, and how many do.
  * @param year - the year
- * @returns the last polity covering a cell, and the count of polities covering it
+ * @returns the last territory covering a cell, and the count of territories covering it
  */
-function coverage(year: YearPolities): { owner: Int16Array; count: Uint8Array } {
+function coverage(year: YearTerritories): { owner: Int16Array; count: Uint8Array } {
   const owner = new Int16Array(N).fill(NONE)
   const count = new Uint8Array(N)
   for (const claim of year.claims) {
-    const p = polityIds.indexOf(claim.polity)
+    const p = territoryIds.indexOf(claim.territory)
     rasterRings(claim.rings, year.anchors, (i) => {
       owner[i] = p
       if ((count[i] as number) < 255) count[i] = (count[i] as number) + 1
@@ -224,7 +224,7 @@ const coastSources = new Set(doc.sources.filter((s) => /natural earth/i.test(s.n
 
 // --- pass 1: the inventory ------------------------------------------------------------------------------------------
 const before = coverage(doc)
-/** Each island body's polity as drawn: the one covering most of it, SPLIT when two cover it, NONE when nobody does. */
+/** Each island body's territory as drawn: the one covering most of it, SPLIT when two cover it, NONE when nobody does. */
 const drawnOwner = new Map<number, number>()
 {
   const tallies = new Map<number, Map<number, number>>()
@@ -244,10 +244,10 @@ const drawnOwner = new Map<number, number>()
   for (let b = 0; b < bodySize.length; b++) if (isIsland(b) && !drawnOwner.has(b)) drawnOwner.set(b, NONE)
 }
 const values = [...drawnOwner.values()]
-say(`pass 1 — islands: ${String(values.length)}; held by one polity ${String(values.filter((v) => v >= 0).length)}, shared ${String(values.filter((v) => v === SPLIT).length)}, held by none ${String(values.filter((v) => v === NONE).length)}`)
+say(`pass 1 — islands: ${String(values.length)}; held by one territory ${String(values.filter((v) => v >= 0).length)}, shared ${String(values.filter((v) => v === SPLIT).length)}, held by none ${String(values.filter((v) => v === NONE).length)}`)
 
 // --- pass 2: clean ----------------------------------------------------------------------------------------------------
-const kept: YearPolities = {
+const kept: YearTerritories = {
   ...doc,
   claims: doc.claims.map((claim) => {
     const rings = claim.rings.filter((ring) => {
@@ -269,7 +269,7 @@ const kept: YearPolities = {
     const open = (claim.open ?? [])
       .filter((k) => rings.includes(claim.rings[k] as number[]))
       .map((k) => rings.indexOf(claim.rings[k] as number[]))
-    return open.length > 0 ? { ...claim, rings, open } : { polity: claim.polity, rings }
+    return open.length > 0 ? { ...claim, rings, open } : { territory: claim.territory, rings }
   }),
 }
 const removed = doc.claims.reduce((n, c, k) => n + c.rings.length - (kept.claims[k]?.rings.length ?? 0), 0)
@@ -303,9 +303,9 @@ for (let i = 0; i < N; i++) if (!land[i]) waterDist[i] = 0
 }
 
 /**
- * Land no polity holds, as a neighbour in the spread: water between a polity and such land is shared halfway, so a
+ * Land no territory holds, as a neighbour in the spread: water between a territory and such land is shared halfway, so a
  * border crosses a lake rather than following its far shore (the dev, 2026-11-12). Its coast strip is left out of it,
- * so the strip still goes to the polity whose outline stopped short of the shore.
+ * so the strip still goes to the territory whose outline stopped short of the shore.
  */
 const UNCLAIMED = 32_000
 
@@ -325,7 +325,7 @@ for (let i = 0; i < N; i++) {
     dist[i] = 0
   }
 }
-/** One chamfer pass, carrying the nearest held land's polity. */
+/** One chamfer pass, carrying the nearest held land's territory. */
 const relax = (i: number, j: number, step: number): void => {
   const d = (dist[j] as number) + step
   if (d < (dist[i] as number)) {
@@ -359,7 +359,7 @@ for (let r = H - 1; r >= 0; r--) {
 }
 for (let i = 0; i < N; i++) if ((dist[i] as number) > SEA_KM || label[i] === UNCLAIMED) label[i] = NONE
 
-/** Each island's polity once attributed: as drawn, else the most frequent label of its cells, else none. */
+/** Each island's territory once attributed: as drawn, else the most frequent label of its cells, else none. */
 const islandOwner = new Map<number, number>()
 {
   const tallies = new Map<number, Map<number, number>>()
@@ -385,9 +385,9 @@ const islandOwner = new Map<number, number>()
 }
 const given = [...drawnOwner].filter(([b, p]) => p === NONE && (islandOwner.get(b) as number) >= 0).length
 const orphans = [...islandOwner.values()].filter((p) => p === NONE).length
-say(`pass 3 — islands given a polity: ${String(given)}; left without: ${String(orphans)}`)
+say(`pass 3 — islands given a territory: ${String(given)}; left without: ${String(orphans)}`)
 
-/** The polity each cell's surface adds, NONE where it adds nothing. */
+/** The territory each cell's surface adds, NONE where it adds nothing. */
 const surface = new Int16Array(N).fill(NONE)
 for (let i = 0; i < N; i++) {
   const b = body[i] as number
@@ -396,7 +396,7 @@ for (let i = 0; i < N; i++) {
     if (isIsland(b) && drawnOwner.get(b) !== SPLIT) p = islandOwner.get(b) as number
     else if (held.owner[i] === NONE && (waterDist[i] as number) <= STRIP_KM) p = label[i] as number
   } else p = label[i] as number
-  // Never what the polity's kept rings hold already: two rings over one ground would make a hole by the even-odd rule.
+  // Never what the territory's kept rings hold already: two rings over one ground would make a hole by the even-odd rule.
   if (p !== NONE && held.owner[i] !== p) surface[i] = p
 }
 say('pass 4 — sea and lake surfaces laid')
@@ -438,8 +438,8 @@ function simplify(pts: [number, number][], tolerance: number): [number, number][
 
 const SEA_SOURCE = Math.max(...doc.sources.map((s) => s.id)) + 1
 /**
- * Trace a polity's sea surface (its islands, its sea, its strip) as polygons in degrees.
- * @param p - the polity
+ * Trace a territory's sea surface (its islands, its sea, its strip) as polygons in degrees.
+ * @param p - the territory
  * @returns the closed contours, outer ones and holes alike
  */
 function traceSurface(p: number): [number, number][][] {
@@ -489,7 +489,7 @@ function evenOdd(rings: [number, number][][]): MultiPolygon {
   return polys.length === 1 ? [polys[0] as Polygon] : polygonClipping.xor(polys[0] as Polygon, ...polys.slice(1))
 }
 
-const result: YearPolities = {
+const result: YearTerritories = {
   ...kept,
   sources: [...kept.sources, { id: SEA_SOURCE, name: 'sea surface computed from the land mask (CORE-421)', licence: 'fact' }],
   anchors: kept.anchors.map((a) => [a[0], a[1]] as [number, number]),
@@ -523,8 +523,8 @@ let merged = 0
 let slivers = 0
 let failed = 0
 let added = 0
-polityIds.forEach((polity, p) => {
-  const claim = result.claims.find((c) => c.polity === polity)
+territoryIds.forEach((territory, p) => {
+  const claim = result.claims.find((c) => c.territory === territory)
   if (!claim) return
   const sea = traceSurface(p)
   if (sea.length === 0) return
@@ -533,8 +533,8 @@ polityIds.forEach((polity, p) => {
   try {
     union = polygonClipping.union(evenOdd(drawn), evenOdd(sea))
   } catch (error) {
-    // Said, and the polity left as drawn with its surface beside it: two rings over one sea, which the mask hides.
-    console.error(`[rebuild] ${polity}: the union failed (${error instanceof Error ? error.message : String(error)}) — its surface added beside`)
+    // Said, and the territory left as drawn with its surface beside it: two rings over one sea, which the mask hides.
+    console.error(`[rebuild] ${territory}: the union failed (${error instanceof Error ? error.message : String(error)}) — its surface added beside`)
     failed += 1
     for (const ring of sea) claim.rings.push(ring.map(anchorAt))
     return
@@ -551,7 +551,7 @@ polityIds.forEach((polity, p) => {
   const rings: number[][] = []
   for (const polygon of union) {
     const [outer, ...holes] = polygon.map((ring) => ring.slice(0, -1) as [number, number][])
-    // Clean after the union: a piece holding none of the polity's land is a sliver between the drawn coast and the
+    // Clean after the union: a piece holding none of the territory's land is a sliver between the drawn coast and the
     // surface's, at sea — the mask hides it; a hole holding no one else's land is one too.
     if (!outer || outer.length < 3 || !encloses(outer, inGround)) {
       slivers += 1 + holes.length
@@ -572,7 +572,7 @@ polityIds.forEach((polity, p) => {
   delete claim.open
   merged += 1
 })
-say(`pass 5 — polities merged with their sea: ${String(merged)}; union failed, surface added beside: ${String(failed)}; rings gained: ${String(added)}; slivers dropped: ${String(slivers)}`)
+say(`pass 5 — territories merged with their sea: ${String(merged)}; union failed, surface added beside: ${String(failed)}; rings gained: ${String(added)}; slivers dropped: ${String(slivers)}`)
 
 // --- pass 6: check --------------------------------------------------------------------------------------------------------
 const after = coverage(result)
@@ -590,13 +590,13 @@ for (let i = 0; i < N; i++) {
   const p = islandOwner.get(b) as number
   if (p !== NONE && after.owner[i] !== p) islandMiss.add(b)
 }
-say(`pass 6 — land cells newly covered by two polities: ${String(newCollisions)}; islands not wholly held by their polity: ${String(islandMiss.size)}; land cells lost: ${String(lost)}`)
+say(`pass 6 — land cells newly covered by two territories: ${String(newCollisions)}; islands not wholly held by their territory: ${String(islandMiss.size)}; land cells lost: ${String(lost)}`)
 {
-  // Which pairs of polities newly share land, and how much — the first two covering a cell.
+  // Which pairs of territories newly share land, and how much — the first two covering a cell.
   const first = new Int16Array(N).fill(NONE)
   const pairs = new Map<string, number>()
   for (const claim of result.claims) {
-    const p = polityIds.indexOf(claim.polity)
+    const p = territoryIds.indexOf(claim.territory)
     const mine = new Uint8Array(0)
     void mine
     rasterRings(claim.rings, result.anchors, (i) => {
@@ -604,22 +604,22 @@ say(`pass 6 — land cells newly covered by two polities: ${String(newCollisions
       const f = first[i] as number
       if (f === NONE) first[i] = p
       else if (f !== p) {
-        const key = `${polityIds[f] as string} / ${claim.polity}`
+        const key = `${territoryIds[f] as string} / ${claim.territory}`
         pairs.set(key, (pairs.get(key) ?? 0) + 1)
       }
     })
   }
   for (const [key, n] of [...pairs].sort((a, b) => b[1] - a[1]).slice(0, 12)) say(`  collision ${key}: ${String(n)} cells`)
 }
-for (const id of (process.env.DEBUG_POLITIES ?? '').split(',').filter(Boolean)) {
-  const k = doc.claims.findIndex((c) => c.polity === id)
+for (const id of (process.env.DEBUG_TERRITORIES ?? '').split(',').filter(Boolean)) {
+  const k = doc.claims.findIndex((c) => c.territory === id)
   const was = doc.claims[k]
   const now = result.claims[k]
   say(`  ${id}: rings ${String(was?.rings.length)} → kept ${String(kept.claims[k]?.rings.length)} → ${String(now?.rings.length)}; open ${JSON.stringify(was?.open ?? [])} → ${JSON.stringify(now?.open ?? [])}; sizes ${JSON.stringify(was?.rings.map((r) => r.length))} → ${JSON.stringify(now?.rings.map((r) => r.length))}`)
 }
 const registry = JSON.parse(readFileSync(join(folder, 'registry.json'), 'utf8'))
 const borders = JSON.parse(readFileSync(join(folder, 'borders.json'), 'utf8'))
-assembleAuthoredYear({ registry, polities: result, borders }, folder)
+assembleAuthoredYear({ registry, territories: result, borders }, folder)
 say('the year still reads')
 
 /**
@@ -629,7 +629,7 @@ say('the year still reads')
  * @param runs - the border runs of the year's borders file
  * @returns the year, compacted
  */
-function compact(year: YearPolities, runs: readonly unknown[]): YearPolities {
+function compact(year: YearTerritories, runs: readonly unknown[]): YearTerritories {
   if (runs.length > 0) {
     say('compaction skipped: a border run names anchors')
     return year
@@ -647,7 +647,7 @@ function compact(year: YearPolities, runs: readonly unknown[]): YearPolities {
 
 if (write) {
   const compacted = compact(result, (borders as { runs?: unknown[] }).runs ?? [])
-  assembleAuthoredYear({ registry, polities: compacted, borders }, folder)
+  assembleAuthoredYear({ registry, territories: compacted, borders }, folder)
   writeFileSync(path, formatYearJson(compacted))
   say(`written: ${path}`)
 } else say('nothing written (dry run) — add --write')

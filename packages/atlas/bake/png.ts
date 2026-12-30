@@ -1,6 +1,6 @@
 /**
  * A PNG of 8-bit RGBA pixels, written by the build for the image tiles (`files/plans/atlas/image-tiles.md`): lossless —
- * a pixel holds a polity's index and distances, which a lossy picture would turn into other polities. Each row filtered
+ * a pixel holds a territory's index and distances, which a lossy picture would turn into other territories. Each row filtered
  * by « Up » (its difference with the row above: a tile's rows repeat), deflated at the strongest level.
  */
 

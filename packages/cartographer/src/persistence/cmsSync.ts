@@ -1,13 +1,13 @@
 import {
   syncTerritoryListSchema,
   syncTerritorySchema,
-} from '@europe-historical-atlas/core/data/politySyncExchange'
+} from '@europe-historical-atlas/core/data/territorySyncExchange'
 
 import { territoryAddedOf } from './cmsTerritory'
 
 import type { TerritoryAdded } from './cmsTerritory'
-import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
-import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
+import type { SyncTerritory } from '@europe-historical-atlas/core/data/territorySync'
+import type { SyncRequest } from '@europe-historical-atlas/core/data/territorySyncExchange'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /**

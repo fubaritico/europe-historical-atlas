@@ -13,32 +13,34 @@
  *   états »* (the dev, same day).
  */
 
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 
-/** The `status` of a polity that pays tribute to its `suzerain`. */
+/** The `status` of a territory that pays tribute to its `suzerain`. */
 export const TRIBUTARY_STATUS = 'tributary'
 
-/** What the question reads of a polity: its status is absent from the shapes that never carry one. */
-export type MaybeTributary = Partial<Pick<YearPolity, 'status' | 'suzerain'>>
+/** What the question reads of a territory: its status is absent from the shapes that never carry one. */
+export type MaybeTributary = Partial<Pick<YearTerritory, 'status' | 'suzerain'>>
 
 /**
- * Whether a polity is a tributary: its status says so, and it has someone to pay.
- * @param polity - the polity, its status and suzerain at least
+ * Whether a territory is a tributary: its status says so, and it has someone to pay.
+ * @param territory - the territory, its status and suzerain at least
  * @returns `true` when both are set
  */
-export function isTributary(polity: MaybeTributary): boolean {
+export function isTributary(territory: MaybeTributary): boolean {
   return (
-    polity.status === TRIBUTARY_STATUS && polity.suzerain !== null && polity.suzerain !== undefined
+    territory.status === TRIBUTARY_STATUS &&
+    territory.suzerain !== null &&
+    territory.suzerain !== undefined
   )
 }
 
 /**
- * Whether tribute parts two polities: one side pays it below the ancestor they share, and the other does not — a
+ * Whether tribute parts two territories: one side pays it below the ancestor they share, and the other does not — a
  * tributary's ground against the realm it pays, or against another's under that realm. The one rule a border's kind
  * (`borderRelation`) and the level it shows from (`homageLevels.splitLevel`) both read.
  * @param one - one side's chain of homage, its root first and itself last
  * @param other - the other side's
- * @param pays - whether a polity is a tributary
+ * @param pays - whether a territory is a tributary
  * @returns `true` when exactly one side does; `false` between two tributaries, and between one and its own vassals
  */
 export function partedByTribute(

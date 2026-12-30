@@ -3,7 +3,7 @@ import { Button } from '@fubaritico/react/Button'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { SYNC_MAP_MESSAGES } from '../i18n'
 
-import type { SyncSide } from '@europe-historical-atlas/core/data/politySync'
+import type { SyncSide } from '@europe-historical-atlas/core/data/territorySync'
 
 /**
  * « For all »: the map, the CMS, or no side, for every line of a field.

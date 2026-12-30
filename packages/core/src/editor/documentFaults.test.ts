@@ -11,9 +11,9 @@ describe('documentFaults', () => {
   })
 
   describe('variants', () => {
-    it('names a claim whose polity the registry does not hold', () => {
+    it('names a claim whose territory the registry does not hold', () => {
       const doc = sharedBorderDocument()
-      doc.polities.pop()
+      doc.territories.pop()
       expect(documentFaults(doc)).toEqual(['a claim names "hre", which the registry does not hold'])
     })
 
@@ -28,11 +28,11 @@ describe('documentFaults', () => {
 
   describe('managed errors', () => {
     // Painted last by `paintOrder` rather than walked for ever — and said, once per version.
-    it('names the polities caught in a loop of homage', () => {
+    it('names the territories caught in a loop of homage', () => {
       const doc = sharedBorderDocument()
-      doc.polities = doc.polities.map((polity) => ({
-        ...polity,
-        suzerain: polity.id === 'hre' ? 'fr-couronne' : 'hre',
+      doc.territories = doc.territories.map((territory) => ({
+        ...territory,
+        suzerain: territory.id === 'hre' ? 'fr-couronne' : 'hre',
       }))
       expect(documentFaults(doc)).toEqual(['homage forms a loop through "fr-couronne", "hre"'])
     })
@@ -47,7 +47,7 @@ describe('documentFaults', () => {
   describe('unmanaged errors', () => {
     it('reports every fault, not the first', () => {
       const doc = sharedBorderDocument()
-      doc.polities.length = 0
+      doc.territories.length = 0
       expect(documentFaults(doc)).toHaveLength(2)
     })
   })
@@ -56,7 +56,7 @@ describe('documentFaults', () => {
     it('finds nothing wrong with an empty year', () => {
       const doc = sharedBorderDocument()
       doc.claims.length = 0
-      doc.polities.length = 0
+      doc.territories.length = 0
       expect(documentFaults(doc)).toEqual([])
     })
   })

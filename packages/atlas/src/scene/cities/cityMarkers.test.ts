@@ -250,7 +250,7 @@ describe('createCityMarkers', () => {
         {
           placed: [
             {
-              polity: 'k',
+              territory: 'k',
               text: 'Kingdom',
               form: 'short' as const,
               piece: 0,

@@ -20,7 +20,7 @@
 ## Declaring it
 
 ```gherkin
-Scenario: make a polity a vassal
+Scenario: make a territory a vassal
   Given "Duchy of Aquitaine" and "Kingdom of France" both hold territory in 1100
   When I select Aquitaine
   And I set its suzerain to "Kingdom of France" in {Details}
@@ -36,8 +36,8 @@ Scenario: make a polity a vassal
 
 > **The dev, 2026-11-28**: the historian draws the whole chain of homage — duchies, then the counties, bishoprics and
 > abbeys inside them — and the atlas's general map shows only what it should. *Hiding is a choice of display, never a
-> loss of data*: the polity stays drawn here and in the year's files. The rule and its table:
-> [`../../atlas/vassal-lod.md`](../../atlas/vassal-lod.md), « A polity shown or not in the atlas ». **Built 2026-11-28**
+> loss of data*: the territory stays drawn here and in the year's files. The rule and its table:
+> [`../../atlas/vassal-lod.md`](../../atlas/vassal-lod.md), « A territory shown or not in the atlas ». **Built 2026-11-28**
 > (`core/data/atlasDisplay`, the form's `ShowInAtlasField`), tried in the suite, not walked by the dev yet.
 
 ```gherkin
@@ -46,7 +46,7 @@ Scenario: a vassal of a vassal carries the box
   When I open Brittany's properties
   Then under its suzerain a box reads « Montrer dans l'atlas », with a line saying what unticking does
   And it is unticked, because Brittany's suzerain is not a king
-  And nothing changes on the Cartographer's canvas, ticked or not: every polity is drawn here
+  And nothing changes on the Cartographer's canvas, ticked or not: every territory is drawn here
 
 Scenario: a direct vassal of a king under the emperor is shown by default
   Given "Margraviate of Moravia" owes "Kingdom of Bohemia", which owes the Holy Roman Empire
@@ -77,11 +77,11 @@ Scenario: an untouched box writes nothing
   Then the registry carries `"showInAtlas": true`, and it holds whatever the rule would say later
 ```
 
-## The tree is the gesture — {Polities} nests, like Illustrator's layers
+## The tree is the gesture — {Territories} nests, like Illustrator's layers
 
-> **The dev, 2026-09-27**: _"si une polity a des suzerains, pouvoir faire un genre de calque sous-calque
+> **The dev, 2026-09-27**: _"si un territoire a des suzerains, pouvoir faire un genre de calque sous-calque
 > comme dans Illustrator. Ce qui voudra dire que si l'on veut faire un vassal, ce n'est pas le chevauchement
-> du tracé qui provoque le vassal, c'est la création de la sous-polity dans une polity."_
+> du tracé qui provoque le vassal, c'est la création de la sous-territoire dans un territoire."_
 >
 > **Taken, and it closes a hole rather than adding a feature.** The vulnerability in the derived hand was the
 > `suzerain` field left empty — the limit came out sovereign, silently, and a duchy inside a kingdom it does
@@ -91,10 +91,10 @@ Scenario: an untouched box writes nothing
 
 ```gherkin
 Scenario: create a vassal by creating it inside its lord
-  Given "Kingdom of France" is in {Polities}
+  Given "Kingdom of France" is in {Territories}
   When I select it and press [+ New territory inside]
   Then the form opens with its suzerain already set to "Kingdom of France", not editable as a blank
-  And on validation the new polity appears nested under France in the list
+  And on validation the new territory appears nested under France in the list
   And the branch reads "owes Kingdom of France"
   When I then draw its outline, anywhere
   Then the vassal hand is already in force, whatever the geometry turned out to be
@@ -118,21 +118,21 @@ Scenario: a vassal drawn outside its lord stays a vassal
 ```
 
 > **Inclusion keeps a smaller job, and losing sight of that is the trap.** The tree says **that** two
-> polities are lord and vassal. Inclusion still answers **where** their shared limit runs, which is what
+> territories are lord and vassal. Inclusion still answers **where** their shared limit runs, which is what
 > the single-owner run needs ([`format.md`](../format.md)). The dev's point stands exactly as stated: overlap
 > no longer *causes* vassalage — and a vassal holding ground away from its lord is ordinary medieval
 > geography, so requiring inclusion would forbid a fact.
 
 ### Changing homage by dragging a row — not built (CARTO-188, ergonomics, Backlog)
 
-> **Where it stands, 2026-11-06** (checked in the code): {Polities} has no drag and no `[+ New territory inside]`. A
-> suzerain is changed in the polity's form, field « Suzerain » — which already leaves out every polity that would close
+> **Where it stands, 2026-11-06** (checked in the code): {Territories} has no drag and no `[+ New territory inside]`. A
+> suzerain is changed in the territory's form, field « Suzerain » — which already leaves out every territory that would close
 > a loop of homage or seat it deeper than `MAX_HOMAGE_DEPTH` (`core/data/paintOrder.ts`) — or by pasting a sheet. The
 > stacking order is changed by the four Arrange commands (`ui/utils/arrange.ts`), never by dragging. **The dev,
 > 2026-11-06: ergonomics, not a lack** — Illustrator's gesture, which his hand knows; kept in Backlog.
 
 ```gherkin
-Scenario: moving a polity in the tree is a change of homage, and says so
+Scenario: moving a territory in the tree is a change of homage, and says so
   Given "Duchy of Aquitaine" is nested under France
   When I drag it onto "Kingdom of England"
   Then I am asked to confirm, naming what changes:
@@ -152,7 +152,7 @@ Scenario: a row that cannot take it does not open under the pointer
   When I drag "Kingdom of France" over "Duchy of Normandy"
   Then the row does not light up as a target — France under Normandy would close a loop of homage
   And dropping there moves nothing, and the console warns once "[Cartographer] … would close a loop of homage"
-  And the same holds for a row that would seat the polity deeper than the map allows
+  And the same holds for a row that would seat the territory deeper than the map allows
 
 Scenario: no geometry moves
   Given "Duchy of Aquitaine" is dragged under England and confirmed
@@ -160,7 +160,7 @@ Scenario: no geometry moves
   And only what the relation decides changes: the hand of its borders and its place in the stacking groups
 
 Scenario: create a vassal inside its lord from the tree
-  Given "Kingdom of France" is selected in {Polities}
+  Given "Kingdom of France" is selected in {Territories}
   When I press [+ New territory inside]
   Then the form opens with « Suzerain » set to "Kingdom of France"
 ```
@@ -173,7 +173,7 @@ Scenario: create a vassal inside its lord from the tree
 > visibility; here it declares a legal tie. The two gestures look identical, so a silent reparent would turn
 > a tidy-up into a change of history. Hence: the branch is **labelled** with the relation, and every move
 > asks. The confirmation names the consequence, not the action — the same reason the overwrite warning counts
-> polities and anchors instead of saying "a file exists" ([s05](s05-derive-a-year.md)).
+> territories and anchors instead of saying "a file exists" ([s05](s05-derive-a-year.md)).
 
 ```gherkin
 Scenario: what the tree cannot express
@@ -261,7 +261,7 @@ Scenario: a vassal drawn inside its suzerain
 ```gherkin
 Scenario: the outline of a new vassal carves its suzerain's own domain
   Given "Kingdom of France" holds its own domain
-  And I create "Duchy of Aquitaine" inside France in {Polities}, with no territory yet
+  And I create "Duchy of Aquitaine" inside France in {Territories}, with no territory yet
   When I draw Aquitaine's outline over France's own domain and close it
   Then the ground under Aquitaine is no longer France's own domain
   And France and Aquitaine share the anchors of their new common limit
@@ -304,7 +304,7 @@ Scenario: a new vassal's outline over a co-vassal carves it too
   Then the ground under Poitou is no longer Aquitaine's, as it is no longer France's own domain
   And Aquitaine's new limit is Poitou's, by the same anchors
 
-Scenario: a new vassal's outline over a polity outside its suzerain's extent overlaps it
+Scenario: a new vassal's outline over a territory outside its suzerain's extent overlaps it
   Given "Holy Roman Empire" owes nothing to France
   When I close an outline for Aquitaine that overlaps the Empire
   Then the Empire is not touched — the two overlap, hatched
@@ -365,11 +365,11 @@ Scenario: recarving a vassal from the tool — the remedy, not built
   Then the ground under Champagne is no longer France's own domain, by the same anchors
   And the status bar reads "carved out of Kingdom of France's own domain"
   And one undo puts both back as they were
-  When I ask to recarve a polity with no suzerain
+  When I ask to recarve a territory with no suzerain
   Then nothing changes and the status bar says why
 ```
 
-> Where the gesture lives — {Polities}' action bar, a shortcut, the Édition menu — is the dev's to choose (CARTO-189).
+> Where the gesture lives — {Territories}' action bar, a shortcut, the Édition menu — is the dev's to choose (CARTO-189).
 
 ## Aiming at a suzerain — built 2026-10-15 (`186d017`)
 
@@ -391,7 +391,7 @@ Scenario: a suzerain with no ring of its own
 ```
 
 > **The dev, 2026-10-15** — point 3 of the note at the top of this file, now a contract: a vassal's limit
-> against a foreign polity is its suzerain's limit too, so it is edited from the suzerain; the limits with
+> against a foreign territory is its suzerain's limit too, so it is edited from the suzerain; the limits with
 > its vassals are theirs (*same evening*). The extent is computed (`core/editor/extent.ts`), cached per
 > version. No walk written down.
 
@@ -486,7 +486,7 @@ Scenario: a vassal of a vassal
 ## The empires view
 
 ```gherkin
-Scenario: colour by crown instead of by polity
+Scenario: colour by crown instead of by territory
   Given Aquitaine, Normandy and Poitou all owe France
   When I enable "colour by suzerain"
   Then all four take the French colour

@@ -128,7 +128,7 @@ function declares(sheet: string): Set<string> {
 }
 
 /** Custom properties a component sets in its `style`, not a sheet. */
-const SET_BY_COMPONENTS = new Set(['--polity-depth']) // PolityOption: a row's depth in the tree
+const SET_BY_COMPONENTS = new Set(['--territory-depth']) // TerritoryOption: a row's depth in the tree
 
 describe('theme.css', () => {
   describe('happy path', () => {

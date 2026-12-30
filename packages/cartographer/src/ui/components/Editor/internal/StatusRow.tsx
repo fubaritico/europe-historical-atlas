@@ -11,7 +11,7 @@ import type { RefObject } from 'react'
  * @param props.action - what is being done, and to whom
  * @param props.result - what a gesture did
  * @param props.position - where the pointer is
- * @param props.feature - what is under it — a border, or a polity
+ * @param props.feature - what is under it — a border, or a territory
  * @returns the row
  */
 export function StatusRow({

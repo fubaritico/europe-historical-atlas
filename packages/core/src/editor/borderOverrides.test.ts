@@ -93,7 +93,7 @@ describe('dressSegments, dressPair, clearOverride', () => {
       expect(coveringRun(runCover(doc), 2, 1)).toBe(0)
     })
 
-    it('dresses a whole limit between two polities', () => {
+    it('dresses a whole limit between two territories', () => {
       const doc = sharedBorderDocument()
       dressPair(doc, ['hre', 'fr-couronne'], { hand: 'double' })
       expect(doc.pairs).toEqual([
@@ -169,7 +169,7 @@ describe('dressSegments, dressPair, clearOverride', () => {
       expect(doc.runs).toEqual([])
     })
 
-    it('refuses a pair of one polity with itself', () => {
+    it('refuses a pair of one territory with itself', () => {
       expect(dressPair(sharedBorderDocument(), ['hre', 'hre'], { hand: 'dotted' })).toBe(false)
     })
 

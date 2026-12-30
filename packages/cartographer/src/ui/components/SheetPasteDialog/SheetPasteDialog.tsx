@@ -14,14 +14,14 @@ import type { SheetField } from '@europe-historical-atlas/core/editor/pasteSheet
 
 /**
  * « Coller la fiche… » (CARTO-345, `s22` « # 3 », the dev, 2026-11-05): the fields of the sheet on the clipboard —
- * copied alone with ‹shift+cmd+C› — onto the polity chosen, by ‹cmd+V›, Édition's paste or its menu in `{Polities}`.
+ * copied alone with ‹shift+cmd+C› — onto the territory chosen, by ‹cmd+V›, Édition's paste or its menu in `{Territories}`.
  * Each field that differs is a line, ticked; the id is never offered, a suzerain the map lacks is shown and greyed.
  * One step of the history; the outline is untouched. Two sheets the same open nothing: the status bar says so.
  */
 
 /** What the dialogue needs. */
 export interface SheetPasteDialogProps {
-  /** The store: which polity the dialogue is open for, the map, the paste. */
+  /** The store: which territory the dialogue is open for, the map, the paste. */
   store: CartographerStoreHook
   /** What the clipboard holds. */
   clipboard: HeldClipboard
@@ -30,7 +30,7 @@ export interface SheetPasteDialogProps {
 }
 
 /**
- * Render the sheet's paste, open while a polity is asked for and the clipboard holds a sheet.
+ * Render the sheet's paste, open while a territory is asked for and the clipboard holds a sheet.
  * @param props - the store, the clipboard and the status bar
  * @param props.store - the store
  * @param props.clipboard - what the clipboard holds
@@ -56,7 +56,7 @@ export function SheetPasteDialog({ store, clipboard, say }: SheetPasteDialogProp
   const view = sheetPasteView(store.getState().document, content, target)
   const same = view.open ? null : view.same
   const title = view.open
-    ? t('title', { from: view.copied.polity.name, name: view.polity.name })
+    ? t('title', { from: view.copied.territory.name, name: view.territory.name })
     : ''
 
   // Handlers
@@ -66,7 +66,7 @@ export function SheetPasteDialog({ store, clipboard, say }: SheetPasteDialogProp
   }
 
   // Effects
-  // Asked with nothing to show — the sheets the same, no sheet copied, the polity gone: said, and closed.
+  // Asked with nothing to show — the sheets the same, no sheet copied, the territory gone: said, and closed.
   useEffect(() => {
     if (target === null || view.open) return
     if (same === null)
@@ -81,9 +81,9 @@ export function SheetPasteDialog({ store, clipboard, say }: SheetPasteDialogProp
       <div className="short-dialogue short-dialogue--wide">
         {view.open ? (
           <SheetChoice
-            key={view.polity.id}
-            from={view.copied.polity.name}
-            name={view.polity.name}
+            key={view.territory.id}
+            from={view.copied.territory.name}
+            name={view.territory.name}
             map={view.copied.map}
             lines={view.lines}
             onPaste={handlePaste}

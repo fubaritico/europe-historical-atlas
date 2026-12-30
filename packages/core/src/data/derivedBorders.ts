@@ -28,7 +28,7 @@ import type { RunCover } from './borderOverrides'
 import type { BorderRelation } from './borderRelation'
 import type { LandMask } from './landMask'
 import type { YearDocument } from './yearDocument'
-import type { BorderDress, YearPolity } from './yearFormat'
+import type { BorderDress, YearTerritory } from './yearFormat'
 import type { GeoBounds } from '../geo/mercator'
 import type { RingIndex } from '../geo/pointInRing'
 
@@ -165,7 +165,7 @@ function onFrameEdge(
 /** One claim resolved for inclusion tests: its rings in coordinates, and the box around them. */
 interface ResolvedClaim {
   /** Whose claim. */
-  polity: string
+  territory: string
   /** Its rings, as `[lon, lat]`. */
   rings: [number, number][][]
   /** The box around every ring: a point outside it is outside the claim, with no ring walked. */
@@ -174,7 +174,7 @@ interface ResolvedClaim {
   index: RingIndex
 }
 
-/** The index of a polity holding no ring: every point is outside it. */
+/** The index of a territory holding no ring: every point is outside it. */
 const NO_RINGS: RingIndex = indexRings([])
 
 /**
@@ -182,10 +182,10 @@ const NO_RINGS: RingIndex = indexRings([])
  *
  * **Once, not per segment — the defect of 2026-10-14**: the far side of each segment of a single-owner run
  * resolved every claim's rings afresh and walked all of them, so a derivation grew with segments × anchors.
- * On the 137 polities of 1100 it took 5.7 s, and the Cartographer paid it after every gesture. Resolved
+ * On the 137 territories of 1100 it took 5.7 s, and the Cartographer paid it after every gesture. Resolved
  * here, and skipped by their box, the answer is the same and the cost is the segments.
  * @param doc - the document
- * @returns each claim's rings, box and index, by polity id
+ * @returns each claim's rings, box and index, by territory id
  */
 function resolveClaims(doc: YearDocument): Map<string, ResolvedClaim> {
   const resolved = new Map<string, ResolvedClaim>()
@@ -204,23 +204,28 @@ function resolveClaims(doc: YearDocument): Map<string, ResolvedClaim> {
         box.north = Math.max(box.north, lat)
       }
     }
-    resolved.set(claim.polity, { polity: claim.polity, rings, box, index: indexRings(rings) })
+    resolved.set(claim.territory, {
+      territory: claim.territory,
+      rings,
+      box,
+      index: indexRings(rings),
+    })
   }
   return resolved
 }
 
 /**
- * Whether a polity's own claim encloses a point, every claim resolved once for the document — what tells the atlas
- * which side of a frontier its polity holds.
+ * Whether a territory's own claim encloses a point, every claim resolved once for the document — what tells the atlas
+ * which side of a frontier its territory holds.
  * @param doc - the document
- * @returns the test, by polity id and `[lon, lat]`; `false` for a polity with no claim
+ * @returns the test, by territory id and `[lon, lat]`; `false` for a territory with no claim
  */
 export function claimEnclosure(
   doc: YearDocument
-): (polity: string, point: readonly [number, number]) => boolean {
+): (territory: string, point: readonly [number, number]) => boolean {
   const claims = resolveClaims(doc)
-  return (polity, point) => {
-    const claim = claims.get(polity)
+  return (territory, point) => {
+    const claim = claims.get(territory)
     return claim !== undefined && encloses(point, claim)
   }
 }
@@ -240,31 +245,31 @@ function encloses(point: readonly [number, number], claim: ResolvedClaim): boole
 }
 
 /**
- * Who holds the ground on the far side of a run held by one polity.
+ * Who holds the ground on the far side of a run held by one territory.
  *
  * **The deepest claim wins**, which is H-05a: a duchy inside a kingdom inside an empire has all three
- * enclosing its midpoint, and the one the line belongs to is the nearest — the most specific polity, the
+ * enclosing its midpoint, and the one the line belongs to is the nearest — the most specific territory, the
  * same rule that decides who paints a cell.
- * @param owner - the polity holding the run
+ * @param owner - the territory holding the run
  * @param point - the run's midpoint
  * @param claims - every claim, resolved once for the derivation
- * @param byId - every polity, by id
- * @returns the enclosing polity's id, or `null` when nothing claims it
+ * @param byId - every territory, by id
+ * @returns the enclosing territory's id, or `null` when nothing claims it
  */
 function farSideOf(
   owner: string,
   point: [number, number],
   claims: ReadonlyMap<string, ResolvedClaim>,
-  byId: ReadonlyMap<string, YearPolity>
+  byId: ReadonlyMap<string, YearTerritory>
 ): string | null {
   let best: string | null = null
   let bestDepth = -1
   for (const claim of claims.values()) {
-    if (claim.polity === owner) continue
+    if (claim.territory === owner) continue
     if (!encloses(point, claim)) continue
-    const depth = chainDepth(claim.polity, byId)
+    const depth = chainDepth(claim.territory, byId)
     if (depth > bestDepth) {
-      best = claim.polity
+      best = claim.territory
       bestDepth = depth
     }
   }
@@ -272,13 +277,13 @@ function farSideOf(
 }
 
 /**
- * How many links of homage sit above a polity.
- * @param id - the polity whose depth is wanted
- * @param byId - the year's polities, by id
- * @returns `0` for a polity owing nobody; a loop of homage is counted only up to the first polity seen
+ * How many links of homage sit above a territory.
+ * @param id - the territory whose depth is wanted
+ * @param byId - the year's territories, by id
+ * @returns `0` for a territory owing nobody; a loop of homage is counted only up to the first territory seen
  * twice
  */
-function chainDepth(id: string, byId: ReadonlyMap<string, YearPolity>): number {
+function chainDepth(id: string, byId: ReadonlyMap<string, YearTerritory>): number {
   let depth = 0
   const seen = new Set<string>([id])
   let current = byId.get(id)?.suzerain ?? null
@@ -416,14 +421,14 @@ function sidesOf(
 const SIDE_STEP = 1e-3
 
 /**
- * The deepest of some polities in the chain of homage — the most specific; the first on a tie.
- * @param ids - the polities
- * @param byId - every polity, by id
+ * The deepest of some territories in the chain of homage — the most specific; the first on a tie.
+ * @param ids - the territories
+ * @param byId - every territory, by id
  * @returns the deepest, or `undefined` for none
  */
 function deepest(
   ids: readonly string[],
-  byId: ReadonlyMap<string, YearPolity>
+  byId: ReadonlyMap<string, YearTerritory>
 ): string | undefined {
   return [...ids].sort((x, y) => chainDepth(y, byId) - chainDepth(x, byId))[0]
 }
@@ -438,7 +443,7 @@ type SharedLabel =
  * Whether two segments are judged alike, so they make one border.
  * @param x - one segment's judgement
  * @param y - the next one's
- * @returns `true` when they name the same polities the same way
+ * @returns `true` when they name the same territories the same way
  */
 function sameLabel(x: SharedLabel, y: SharedLabel): boolean {
   if (x.kind === 'pair' && y.kind === 'pair') return x.one === y.one && x.other === y.other
@@ -451,7 +456,7 @@ function sameLabel(x: SharedLabel, y: SharedLabel): boolean {
  * @param a - the segment's first anchor
  * @param b - its second
  * @param owners - who holds the run
- * @param derivation - the polities and the claims resolved
+ * @param derivation - the territories and the claims resolved
  * @returns the judgement
  */
 function labelOf(
@@ -485,7 +490,7 @@ function labelOf(
  * a segment of no length: the owners as counted, the deepest two.
  * @param run - the anchors, in order
  * @param owners - who holds them
- * @param derivation - the document, the polities, the claims resolved and the mask
+ * @param derivation - the document, the territories, the claims resolved and the mask
  * @returns the borders
  */
 function bordersOfShared(
@@ -506,12 +511,12 @@ function bordersOfShared(
 }
 
 /**
- * A border between two polities over a run.
+ * A border between two territories over a run.
  * @param run - the anchors, in order
  * @param first - one side
  * @param second - the other
  * @param doc - the document, for its pair overrides
- * @param byId - every polity, by id
+ * @param byId - every territory, by id
  * @returns the border, its relation read off the chain of homage
  */
 function borderOfPair(
@@ -519,7 +524,7 @@ function borderOfPair(
   first: string,
   second: string,
   doc: YearDocument,
-  byId: ReadonlyMap<string, YearPolity>
+  byId: ReadonlyMap<string, YearTerritory>
 ): DerivedBorder {
   const between = [first, second]
   return { run, between, ...relationBetween(first, second, byId), ...dressingFor(between, doc) }
@@ -580,21 +585,21 @@ function onCoast(
   return sa !== undefined && sb !== undefined && coast.has(sa) && coast.has(sb)
 }
 
-/** What a derivation reads, gathered once: the document, the polities by id, the claims resolved, the mask. */
+/** What a derivation reads, gathered once: the document, the territories by id, the claims resolved, the mask. */
 interface Derivation {
   /** The document. */
   doc: YearDocument
-  /** Every polity, by id. */
-  byId: ReadonlyMap<string, YearPolity>
-  /** Every claim's rings and box, by polity id. */
+  /** Every territory, by id. */
+  byId: ReadonlyMap<string, YearTerritory>
+  /** Every claim's rings and box, by territory id. */
   claims: ReadonlyMap<string, ResolvedClaim>
   /** The land mask and the coast's sources. */
   deps: DerivationDeps
 }
 
-/** What lies beyond one segment of a single-owner run: a polity, or nothing — dry or wet. */
+/** What lies beyond one segment of a single-owner run: a territory, or nothing — dry or wet. */
 interface FarSide {
-  /** The enclosing polity, or `null`. */
+  /** The enclosing territory, or `null`. */
   far: string | null
   /** Whether the ground there is land, when nothing claims it. */
   dry: boolean
@@ -604,13 +609,13 @@ interface FarSide {
  * A run held by one owner: the far-side question, which is the half that costs something.
  *
  * **Asked segment by segment, and the run cut where the answer changes** (2026-10-13). It was asked once,
- * at the run's midpoint — and a polity's whole outer limit is one run, so on the 1100 France its Atlantic
+ * at the run's midpoint — and a territory's whole outer limit is one run, so on the 1100 France its Atlantic
  * and Channel coasts and its land limit in Flanders came out as one 1 042-anchor "unclaimed" border: every
  * coast drawn as a frontier. Each segment is now judged just outside itself (`outsideOf`), and consecutive
  * segments with the same far side make one border.
  * @param run - the anchors, in order
- * @param owner - the polity holding them
- * @param derivation - the document, the polities, the claims resolved and the mask
+ * @param owner - the territory holding them
+ * @param derivation - the document, the territories, the claims resolved and the mask
  * @returns one border per stretch of one far side
  */
 function bordersOfSingle(run: number[], owner: string, derivation: Derivation): DerivedBorder[] {
@@ -637,9 +642,9 @@ function sameSide(a: FarSide | null | undefined, b: FarSide | null | undefined):
  * it, else whoever encloses the point just outside it, else what the mask says of that point.
  * @param from - the segment's first anchor
  * @param to - its second
- * @param owner - the polity holding it
+ * @param owner - the territory holding it
  * @param own - the owner's rings, indexed
- * @param derivation - the document, the polities, the claims resolved and the mask
+ * @param derivation - the document, the territories, the claims resolved and the mask
  * @returns the far side; `null` when an anchor is missing, or when the segment lies on the frame — no border there
  */
 function segmentSide(
@@ -666,10 +671,10 @@ function segmentSide(
 /**
  * One stretch of a single-owner run, all of one far side.
  * @param run - its anchors
- * @param owner - the polity holding it
+ * @param owner - the territory holding it
  * @param side - what lies beyond it
  * @param doc - the document
- * @param byId - every polity, by id
+ * @param byId - every territory, by id
  * @returns the border
  */
 function borderOfStretch(
@@ -677,7 +682,7 @@ function borderOfStretch(
   owner: string,
   side: FarSide,
   doc: YearDocument,
-  byId: ReadonlyMap<string, YearPolity>
+  byId: ReadonlyMap<string, YearTerritory>
 ): DerivedBorder {
   if (side.far !== null) {
     const between = [owner, side.far]
@@ -708,7 +713,7 @@ function borderOfStretch(
  * @returns one entry per border stretch
  */
 export function deriveBorders(doc: YearDocument, deps: DerivationDeps = {}): DerivedBorder[] {
-  const byId = new Map(doc.polities.map((polity) => [polity.id, polity]))
+  const byId = new Map(doc.territories.map((territory) => [territory.id, territory]))
   const derivation: Derivation = { doc, byId, claims: resolveClaims(doc), deps }
   const out: DerivedBorder[] = []
   for (const { run, owners } of borderRunsOf(doc)) {

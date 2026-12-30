@@ -23,7 +23,7 @@ export const WARM_PIECES = 4
  * @param banner - the banner, whose models are built
  * @param year - the year's reading and its regions
  * @param year.read - its territories and homage
- * @param year.regions - its regions, whose polities are the territories to centre
+ * @param year.regions - its regions, whose territories are the territories to centre
  * @param run - the scheduler, and whether the warm-up is still wanted
  * @param run.idle - runs a piece when the page has time
  * @param run.wanted - `false` once the layer is gone or another year is read
@@ -39,8 +39,8 @@ export function warmUp(
   })
   for (let level = 0; level <= homage.deepest; level++) {
     const shown = new Set(
-      year.regions.regions.flatMap(({ polityId }) =>
-        polityId === undefined ? [] : [homage.ancestorAt(polityId, level)]
+      year.regions.regions.flatMap(({ territoryId }) =>
+        territoryId === undefined ? [] : [homage.ancestorAt(territoryId, level)]
       )
     )
     for (const id of shown) pieces.push(() => locator.centreOf(id, level))

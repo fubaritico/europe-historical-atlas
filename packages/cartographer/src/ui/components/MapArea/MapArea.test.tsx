@@ -10,8 +10,8 @@ import { createHistoryRelay } from '../../../canvas/history/historyRelay'
 import { CHROME_PAINT_STYLE } from '../../../canvas/paint/style'
 import { createReferenceImageDesk } from '../../../canvas/referenceImageDesk'
 import { openEmptyYear } from '../../../state/openEmptyYear'
-import { createPolityColourSource } from '../../../state/polityColourSource'
 import { createCartographerStore } from '../../../state/store'
+import { createTerritoryColourSource } from '../../../state/territoryColourSource'
 import { TEST_BACKDROP_FRAME, TEST_LAND_MASK } from '../../../viewport/testFrame'
 import { UNFRAMED } from '../../../viewport/viewport'
 import { renderInEnglish } from '../../testing/renderInEnglish'
@@ -26,7 +26,7 @@ import type { EditorAssets } from './editorAssets'
 import type { OpeningProgress } from '../../../loaders/opening'
 
 /** One colour source for the mounts below, over the shipped palette. */
-const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
+const COLOURS = createTerritoryColourSource(AUTOMATIC_PALETTE)
 
 /**
  * A ready backdrop.

@@ -5,7 +5,7 @@
 > and behind the atlas — a path in a repository, a build, a URL served. Written 2026-10-06 at the dev's
 > request, because nothing said where the files live and that decides more than it looks.
 >
-> The gestures themselves are specified elsewhere and are **not repeated here**: creating a polity in
+> The gestures themselves are specified elsewhere and are **not repeated here**: creating a territory in
 > [s02](s02-create-france-1100.md), editing in [s03](s03-edit-existing-border.md), saving and reopening
 > in [s04](s04-save-and-reopen.md). `s04` says *"the file is written"* and deliberately never says where.
 > This is where.
@@ -43,7 +43,7 @@ Scenario: create a year, draw it, and save it — offline
   Given the Cartographer runs on the author's machine
   And no year 1100 exists yet
   When the author draws the Kingdom of France and presses ‹ctrl+s›
-  Then three files are written: registry.json, polities.json, borders.json
+  Then three files are written: registry.json, territories.json, borders.json
   And they carry the year 1100 inside them, not only in their path
   And nothing else is written — no border geometry, no computed colour
 ```
@@ -54,7 +54,7 @@ Scenario: the atlas picks the year up — offline
   And years/index.json lists 1100
   When the atlas is built
   Then public/ is copied wholesale into dist/
-  And the atlas fetches /years/1100/polities.json as a static file
+  And the atlas fetches /years/1100/territories.json as a static file
   And it fetches it exactly as it fetches /heightmaps/europe-dem-z5.bin
 ```
 
@@ -96,7 +96,7 @@ Scenario: the editor opens the saved year by itself
   Given years/index.json lists 1100 and years/1100/ holds its three files
   When I load http://localhost:5174/
   Then a green toast reads "opened 1100 · 1 territory · 1,101 vertices" before the backdrop has finished baking
-  And {Polities} lists the saved polities
+  And {Territories} lists the saved territories
   And the undo line starts fresh on the opened year
 ```
 
@@ -113,7 +113,7 @@ Scenario: save in place
   Given I have drawn the Kingdom of France
   When I press ‹ctrl+S›
   Then a green toast reads "saved 1100 · 1 territory · 1,101 vertices"
-  And registry.json, polities.json and borders.json are written under years/1100/
+  And registry.json, territories.json and borders.json are written under years/1100/
   And years/index.json lists 1100, written last
   And the page does not reload, and the drawing stays on screen
 ```
@@ -124,12 +124,12 @@ Scenario: reopen and find it identical, to the byte
   When I reload the page, then press ‹ctrl+S› without touching anything
   Then the three files and the manifest are rewritten
   And their contents are byte-for-byte what they were
-  And two polities that shared 61 anchors still share 61
+  And two territories that shared 61 anchors still share 61
 ```
 
 ```gherkin
 Scenario: an unreadable year blocks saving rather than being overwritten
-  Given years/index.json lists 1100 and its polities.json fails its schema
+  Given years/index.json lists 1100 and its territories.json fails its schema
   When I load the Cartographer
   Then the editor starts on an empty map
   And the alarm dialogue says why 1100 could not be read, and that saving is blocked
@@ -183,7 +183,7 @@ Scenario: the deployment catches up
   When the CI builds
   Then it runs the same assertions it runs for every build
   And Netlify serves the new dist/
-  And /years/1100/polities.json answers from then on
+  And /years/1100/territories.json answers from then on
 ```
 
 ```gherkin

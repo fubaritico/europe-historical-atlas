@@ -83,7 +83,7 @@ describe('imageTileFragmentShader', () => {
   describe('variants', () => {
     // Seen by the dev, 2026-12-14: at level 0 a vassal wears its sovereign's block — given a vassal's band there, the
     // ground of France and of the Teutonic Order came out in patches.
-    it('gives every polity a sovereign’s band at level 0, its own beyond', () => {
+    it('gives every territory a sovereign’s band at level 0, its own beyond', () => {
       const source = imageTileFragmentShader(3)
       expect(source).toContain('below < 0.5 ? 1.0 : sovereign')
       expect(source).toContain('above < 0.5 ? 1.0 : sovereign')

@@ -72,7 +72,7 @@ Scenario: open a year that OHM supplies
   When I press [Open…]
   And I choose "europe-1100.json"
   Then the file is read and validated field by field
-  And the {Polities} panel lists 51 entries, sorted by name
+  And the {Territories} panel lists 51 entries, sorted by name
   And each entry shows its colour swatch, its name, and its rank
   And the fills are painted on the backdrop
   And the derived borders are drawn over the fills
@@ -101,7 +101,7 @@ Scenario: the payload carries a licence we cannot publish
   And a persistent banner reads "GPL-3.0 source — reference only. Editing it would make the result
     GPL-3.0."
   And [Save] is disabled
-  And every polity in the {Polities} panel carries a licence marker
+  And every territory in the {Territories} panel carries a licence marker
 ```
 
 > **Why this is in scenario 01 and not an afterthought.** `public/borders/europe-1100.json` exists today
@@ -117,51 +117,51 @@ Scenario: identify what is under the pointer
   Then the status bar reads "2°21′E 48°51′N · unclaimed"
   When I move the pointer over Bavaria
   Then the status bar reads "11°34′E 48°08′N · Holy Roman Empire · empire"
-  And the Holy Roman Empire's entry in {Polities} is highlighted while the pointer is over it
+  And the Holy Roman Empire's entry in {Territories} is highlighted while the pointer is over it
 ```
 
 ```gherkin
 Scenario: find what is missing
   Given "europe-1100.json" is loaded
   When I enable the "unclaimed" layer
-  Then every land cell no polity claims is hatched
+  Then every land cell no territory claims is hatched
   And the hatching covers the whole of France, Castile, Denmark, Bohemia and northern Italy
   And the status bar reads "unclaimed land 55 %"
 ```
 
 > This is the contributor's to-do list, and it is the metric chapter 06 imposes — by surface, never by
-> polity count.
+> territory count.
 
 ```gherkin
-Scenario: select a polity from the list
+Scenario: select a territory from the list
   Given "europe-1100.json" is loaded
-  When I click "Holy Roman Empire" in {Polities}
-  Then it becomes the selected polity
+  When I click "Holy Roman Empire" in {Territories}
+  Then it becomes the selected territory
   And its fill is outlined
   And its 894 anchors are NOT drawn as handles yet
   And {Details} shows its name, rank, status, dates, suzerain and colour
 ```
 
-> Handles belong to ⟨edit⟩, not to selection: selecting a polity in a list is reading, not editing.
+> Handles belong to ⟨edit⟩, not to selection: selecting a territory in a list is reading, not editing.
 > **Hole H-03** is about *when* they appear once ⟨edit⟩ is active — 894 of them at continent scale is a
 > smear. See [99-holes](s99-holes.md).
 
 ```gherkin
 # CARTO-360, built 2026-11-05 — the dev's ask; used by Claude in the app, not walked by the dev yet.
-Scenario: filter {Polities} by a part of a name
-  Given the map of 1100 is open, 144 polities in {Polities}
-  When I type "bohe" in the field at the head of {Polities}, the one with the magnifier
+Scenario: filter {Territories} by a part of a name
+  Given the map of 1100 is open, 144 territories in {Territories}
+  When I type "bohe" in the field at the head of {Territories}, the one with the magnifier
   Then the list shows "Kingdom of Bohemia" under "Holy Roman Empire", the Empire greyed
   And the subhead counts "1 of 144"
   And no letter typed there picks a tool
 
-Scenario: clear the filter of {Polities}
+Scenario: clear the filter of {Territories}
   Given "bohe" is typed in the filter
   When I press ‹esc› in the field
   Then the field is empty, the whole tree is listed again, none greyed, and the subhead counts 144
 
-Scenario: no polity answers
-  When I type "kiev" and no polity of the year holds it
+Scenario: no territory answers
+  When I type "kiev" and no territory of the year holds it
   Then the panel says "No territory answers “kiev”." in place of the list
 ```
 
@@ -220,7 +220,7 @@ Scenario: the tool strip and its two keys
   Then ⟨draw⟩ becomes the active tool and the cursor becomes a cross
   When I press ‹A›
   Then ⟨edit⟩ becomes the active tool and the cursor becomes a white arrow
-  And the handles of the selected polity appear
+  And the handles of the selected territory appear
   When I press ‹escape› with nothing in progress
   Then ⟨navigate⟩ becomes the active tool
 ```
@@ -228,7 +228,7 @@ Scenario: the tool strip and its two keys
 ```gherkin
 Scenario: there is no whole-path selection tool
   Given ⟨edit⟩ is active
-  When I click a polity's outline away from any handle
+  When I click a territory's outline away from any handle
   Then no transform box appears
   And the path is not selected as one object
   And nothing can be rotated or scaled
@@ -250,12 +250,12 @@ Scenario: a drag that ends where it started must not count as a click
 > threshold. `MapControls.pointerDragged` decides it once, against a 4 px tolerance. **Do not decide it a
 > second time here** — the same tolerance, in the same place.
 
-> ~~`Scenario: frame a polity` — When I double-click "Kingdom of Poland" in {Polities}, Then the view zooms and
+> ~~`Scenario: frame a territory` — When I double-click "Kingdom of Poland" in {Territories}, Then the view zooms and
 > pans so its extent fills the canvas with a margin.~~
 >
-> **Superseded 2026-10-12** (`21bb1a2`, `s07` *edit a polity that already exists*): a double-click on a row of
-> {Polities} opens that polity's form, and since 2026-10-17 a double-click in its fill on the map does too
-> (CARTO-246). **Framing a polity has no gesture today** — it waits on the canvas's zoom buttons and "fit"
+> **Superseded 2026-10-12** (`21bb1a2`, `s07` *edit a territory that already exists*): a double-click on a row of
+> {Territories} opens that territory's form, and since 2026-10-17 a double-click in its fill on the map does too
+> (CARTO-246). **Framing a territory has no gesture today** — it waits on the canvas's zoom buttons and "fit"
 > (CARTO-172). Struck on 2026-10-18 by the scenario audit, which found the line contradicting the code.
 
 ## Layers

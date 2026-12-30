@@ -11,7 +11,7 @@ import type { RegionBorders } from '@europe-historical-atlas/core/data/regionBor
 
 /**
  * Derived borders with whichever kinds the test needs, all under one pair.
- * @param between - how many runs between the two polities
+ * @param between - how many runs between the two territories
  * @param frontier - how many runs of frontier against unclaimed land
  * @returns the borders
  */

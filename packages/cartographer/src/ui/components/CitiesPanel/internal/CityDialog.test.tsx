@@ -222,8 +222,8 @@ describe('CityDialog', () => {
       )
     })
 
-    // CARTO-511, review QUAL-006: both polities named, in an information — neither a warning nor an error.
-    it('says a city in a disputed zone, the polity holding it and the one drawn over it, in an information', () => {
+    // CARTO-511, review QUAL-006: both territories named, in an information — neither a warning nor an error.
+    it('says a city in a disputed zone, the territory holding it and the one drawn over it, in an information', () => {
       renderInEnglish(
         <CityDialog
           openedCity={METZ}

@@ -25,7 +25,7 @@ import type { ReferenceImage } from '@europe-historical-atlas/core/editor/refere
  * The shell/view/binding split (`react-canvas-and-panels`): {@link ImageList} takes the images and the callbacks,
  * {@link ImagesPanel} is the one place that knows there is a store, and words the steps of the history.
  * A right-click on a row opens its menu — the lock and the four stacking commands (CARTO-708) — whose results are said in
- * the status bar's result zone, as the polities' are.
+ * the status bar's result zone, as the territories' are.
  * @param props - the store and where to say what was done
  * @param props.store - the store the images live in
  * @param props.onResult - says what a command did, in the status bar's result zone

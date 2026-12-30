@@ -2,7 +2,7 @@
  * The overlaps hatched (CARTO-364) — beside the painter, which calls it in its order, as it calls the cities.
  *
  * The dev, 2026-11-06: where outlines overlap, *"a zone hatched in the colour of the one and of the other"*; four
- * polities, four colours in turn. Inside each piece the relief is laid again, so the stripes read clean rather than
+ * territories, four colours in turn. Inside each piece the relief is laid again, so the stripes read clean rather than
  * over the fills already doubled there, then the stripes go on as a fill does — `overlay`, at the fills' opacity. The
  * stripes run at 45°, a fixed width on screen at any zoom, and are pinned to the map rather than to the screen, so a
  * pan carries them with the ground.
@@ -47,11 +47,11 @@ export interface HatchCanvas {
   globalCompositeOperation: GlobalCompositeOperation
 }
 
-/** One overlap on screen: its rings, even-odd, and the colours of the polities covering it, in turn. */
+/** One overlap on screen: its rings, even-odd, and the colours of the territories covering it, in turn. */
 export interface HatchOnScreen {
   /** Its rings, in device pixels. */
   readonly rings: readonly (readonly Point[])[]
-  /** One colour per polity covering it, two at least — `null` for a stripe left empty, the relief bare (CORE-486). */
+  /** One colour per territory covering it, two at least — `null` for a stripe left empty, the relief bare (CORE-486). */
   readonly colours: readonly (string | null)[]
 }
 

@@ -4,7 +4,7 @@ import { paintHatches } from './hatchPainter'
 
 import type { HatchCanvas, HatchLayout, HatchOnScreen } from './hatchPainter'
 
-// CARTO-364 — the dev, 2026-11-06: an overlap hatched in the colour of each polity covering it, in turn.
+// CARTO-364 — the dev, 2026-11-06: an overlap hatched in the colour of each territory covering it, in turn.
 
 /** One call the fake recorded, with the state it was made in. */
 interface Call {
@@ -73,7 +73,7 @@ function recording(): { ctx: HatchCanvas; calls: Call[] } {
   return { ctx, calls }
 }
 
-/** A square piece, 20 pixels a side, covered by two polities. */
+/** A square piece, 20 pixels a side, covered by two territories. */
 const SQUARE: HatchOnScreen = {
   rings: [
     [
@@ -154,14 +154,14 @@ describe('paintHatches', () => {
   })
 
   describe('variants', () => {
-    it('gives four polities four colours in turn', () => {
+    it('gives four territories four colours in turn', () => {
       const { ctx, calls } = recording()
       paintHatches(ctx, [{ ...SQUARE, colours: ['#a00', '#0a0', '#00a', '#aa0'] }], layout())
 
       expect(stripeFills(calls)).toEqual(['#a00', '#0a0', '#00a', '#aa0'])
     })
 
-    // CORE-486: a polity drawn with no fill leaves its stripes as the relief laid under them — nothing is filled there.
+    // CORE-486: a territory drawn with no fill leaves its stripes as the relief laid under them — nothing is filled there.
     it('lays no stripe for an empty one, the others’ keeping their rank', () => {
       const { ctx, calls } = recording()
       paintHatches(ctx, [{ ...SQUARE, colours: ['#0000ff', null] }], layout())

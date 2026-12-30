@@ -149,7 +149,7 @@ describe('fullNameOf', () => {
 // CARTO-599: the box « Afficher le nom », absent from every year saved before it.
 describe('isNameShown', () => {
   describe('happy path', () => {
-    it('writes the name of a polity whose registry says nothing', () => {
+    it('writes the name of a territory whose registry says nothing', () => {
       expect(isNameShown({})).toBe(true)
     })
   })

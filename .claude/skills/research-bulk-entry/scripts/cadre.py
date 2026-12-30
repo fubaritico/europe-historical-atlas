@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Tag every place of a zone's lots with the polity the cartotheque's macro-frame gives it.
+"""Tag every place of a zone's lots with the territory the cartotheque's macro-frame gives it.
 
   python3 -I cadre.py <year> <zone>
 
-Reads <year>/<zone>/resultats/cadre.tsv (columns polity_qid, polity_name, regions_or_districts, source_maps) and every
+Reads <year>/<zone>/resultats/cadre.tsv (columns territory_qid, territory_name, regions_or_districts, source_maps) and every
 <year>/<zone>/travail/lots/*.json, each a dict {"lot": ..., "places": [...]}. Writes expectedMacroQid and
-expectedMacroPolity on each place — and writes NOTHING unless every place is tagged exactly once. Exit 0 = all tagged.
+expectedMacroTerritory on each place — and writes NOTHING unless every place is tagged exactly once. Exit 0 = all tagged.
 """
 
 import os as _os
@@ -26,18 +26,18 @@ def load_cadre(tsv_path: pathlib.Path) -> list:
     """Read the macro-frame table.
 
     Args:
-        tsv_path (pathlib.Path): cadre.tsv with columns polity_qid, polity_name, regions_or_districts (comma-separated), source_maps.
+        tsv_path (pathlib.Path): cadre.tsv with columns territory_qid, territory_name, regions_or_districts (comma-separated), source_maps.
 
     Returns:
-        list[dict]: one row per polity: {'qid', 'name', 'keys' (lower-case names), 'maps'}.
+        list[dict]: one row per territory: {'qid', 'name', 'keys' (lower-case names), 'maps'}.
     """
     rows = []
     with open(tsv_path, "r", encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             keys = [k.strip().lower() for k in (row.get("regions_or_districts") or "").split(",") if k.strip()]
             rows.append({
-                "qid": (row.get("polity_qid") or "").strip(),
-                "name": (row.get("polity_name") or "").strip(),
+                "qid": (row.get("territory_qid") or "").strip(),
+                "name": (row.get("territory_name") or "").strip(),
                 "keys": keys,
                 "maps": (row.get("source_maps") or "").strip(),
             })
@@ -57,7 +57,7 @@ def key_in(key: str, haystack: str) -> bool:
     return re.search(r"(?<!\w)" + re.escape(key) + r"(?!\w)", haystack) is not None
 
 
-def match_polities(place: dict, district_name: str, cadre: list) -> list:
+def match_territories(place: dict, district_name: str, cadre: list) -> list:
     """List the frame rows whose keys name a place.
 
     Args:
@@ -73,23 +73,23 @@ def match_polities(place: dict, district_name: str, cadre: list) -> list:
 
 
 def tag_lot(data: dict, cadre: list) -> tuple:
-    """Tag the places of one lot with their expected polity, in place.
+    """Tag the places of one lot with their expected territory, in place.
 
     Args:
         data (dict): a lot, {'lot', 'district'?, 'places': [...]}.
         cadre (list[dict]): rows from `load_cadre`.
 
     Returns:
-        tuple: (number tagged, names with no match, 'name: A / B' strings for places matching two polities). Only places with exactly one match receive expectedMacroQid and expectedMacroPolity.
+        tuple: (number tagged, names with no match, 'name: A / B' strings for places matching two territories). Only places with exactly one match receive expectedMacroQid and expectedMacroTerritory.
     """
     tagged, untagged, ambiguous = 0, [], []
     dname = data.get("district", "")
     for place in data.get("places", []):
-        found = match_polities(place, dname, cadre)
+        found = match_territories(place, dname, cadre)
         name = place.get("name", place.get("qid"))
         if len(found) == 1:
             place["expectedMacroQid"] = found[0]["qid"]
-            place["expectedMacroPolity"] = found[0]["name"]
+            place["expectedMacroTerritory"] = found[0]["name"]
             tagged += 1
         elif not found:
             untagged.append(name)

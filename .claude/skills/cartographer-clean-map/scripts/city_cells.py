@@ -1,9 +1,9 @@
 """Move a misplaced city's ground to its holder (the dev, 2026-12-03: « traite ces villes » — cities are border
 pivots): around each city of the list, the cell of a Voronoi diagram of all the base's sheets of the year (--year, 1200 by default) in the box, cut from
-the polity drawn under it, smoothed by --km (3), goes to the holder's polity — only when the cell touches that polity
+the territory drawn under it, smoothed by --km (3), goes to the holder's territory — only when the cell touches that territory
 (else it would be an enclave: listed, left), or when the holder has no shape yet (its first ground). On a copy;
 /cartographer-clean-map's partition welds after. usage: py city_cells.py <map folder> <w,s,e,n> <cities.json> [--km 3] [--cap-km 45] [--year 1200]
-cities.json: [{"name", "x", "y", "to": <registry polity id>}]"""
+cities.json: [{"name", "x", "y", "to": <registry territory id>}]"""
 
 import os as _os
 import sys as _sys
@@ -40,8 +40,8 @@ pts = [Point(x, y) for x, y in db.execute("""select json_extract(p.location,'$.c
   and pp.date_start_year <= ? and coalesce(pp.date_end_year, pp.date_start_year) >= ?""", (YEAR, YEAR))
        if x is not None and bx[0] - 1 <= x <= bx[2] + 1 and bx[1] - 1 <= y <= bx[3] + 1]
 cells = list(voronoi_polygons(MultiPoint(pts), extend_to=box(bx[0] - 2, bx[1] - 2, bx[2] + 2, bx[3] + 2)).geoms)
-doc = json.load(open(folder + '/polities.json')); A = doc['anchors']
-cl = {c['polity']: c for c in doc['claims']}
+doc = json.load(open(folder + '/territories.json')); A = doc['anchors']
+cl = {c['territory']: c for c in doc['claims']}
 def fill(pid):
     g = None
     for r in cl[pid]['rings'] if pid in cl else []:
@@ -50,7 +50,7 @@ def fill(pid):
     return g.buffer(0) if g is not None else None
 F = {k: fill(k) for k in cl}
 def add(pid, geom):
-    if pid not in cl: doc['claims'].append({'polity': pid, 'rings': []}); cl[pid] = doc['claims'][-1]
+    if pid not in cl: doc['claims'].append({'territory': pid, 'rings': []}); cl[pid] = doc['claims'][-1]
     for q in getattr(geom, 'geoms', [geom]):
         if q.geom_type != 'Polygon': continue
         for ring in [q.exterior, *q.interiors]:
@@ -73,4 +73,4 @@ for c in cities:
     add(under, piece); add(to, piece)                    # even-odd: out of the one, into the other
     F[under] = F[under].difference(piece); F[to] = piece if tg is None else unary_union([tg, piece])
     print(f"  {c['name']}: {piece.area * 111.32**2 * math.cos(math.radians(lat)):.0f} km² from {under} to {to}")
-json.dump(doc, open(folder + '/polities.json', 'w'))
+json.dump(doc, open(folder + '/territories.json', 'w'))

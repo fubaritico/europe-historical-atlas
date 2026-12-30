@@ -12,9 +12,9 @@ export interface EditorMenuState {
   undoLabel: string | null
   /** The gesture a redo would apply again, or `null`. */
   redoLabel: string | null
-  /** The name of the polity selected, or `null` when none is. */
+  /** The name of the territory selected, or `null` when none is. */
   selected: string | null
-  /** Whether something is selected that ‹cmd+C› copies — a polity, or two anchors and more. */
+  /** Whether something is selected that ‹cmd+C› copies — a territory, or two anchors and more. */
   canCopy: boolean
   /** The one paste, named after what the clipboard holds (`ui/utils/pasteCommand`). */
   paste: PasteCommand
@@ -27,33 +27,33 @@ export interface EditorMenuState {
    * when none is, or the mode is off (CARTO-708).
    */
   image: { locked: boolean; moves: Record<StackingMove, boolean> } | null
-  /** What the polities' menu reads besides (CARTO-795). */
-  polities: PolitiesMenuState
+  /** What the territories' menu reads besides (CARTO-795). */
+  territories: TerritoriesMenuState
 }
 
-/** What the polities' menu reads (CARTO-795) — what is selected and the paste are {@link EditorMenuState}'s. */
-export interface PolitiesMenuState {
-  /** Which stacking moves would change anything for the polity selected, or `null` when none is. */
+/** What the territories' menu reads (CARTO-795) — what is selected and the paste are {@link EditorMenuState}'s. */
+export interface TerritoriesMenuState {
+  /** Which stacking moves would change anything for the territory selected, or `null` when none is. */
   moves: Record<StackingMove, boolean> | null
-  /** How many polities are chosen together in the list (`s26`); below two, the one selected is what counts. */
+  /** How many territories are chosen together in the list (`s26`); below two, the one selected is what counts. */
   chosen: number
   /** Whether the CMS can be reached — not online. */
   canSync: boolean
 }
 
-/** What the commands of the polities' menu do, on the polity selected — or those chosen, for the copy and the deletion. */
-export interface PolitiesMenuGestures {
+/** What the commands of the territories' menu do, on the territory selected — or those chosen, for the copy and the deletion. */
+export interface TerritoriesMenuGestures {
   /** « Nouveau territoire »: its dialogue. */
   onNew: () => void
   /** « Propriétés… »: its dialogue, filled. */
   onEdit: () => void
   /** « Synchroniser avec le CMS… » (CARTO-794). */
   onSync: () => void
-  /** « Copier le territoire »: the polity whole, even with points selected. */
+  /** « Copier le territoire »: the territory whole, even with points selected. */
   onCopy: () => void
   /** « Copier la fiche »: its sheet alone. */
   onCopySheet: () => void
-  /** The paste, onto the polity selected. */
+  /** The paste, onto the territory selected. */
   onPaste: () => void
   /** A stacking command. */
   onArrange: (move: StackingMove) => void
@@ -63,8 +63,8 @@ export interface PolitiesMenuGestures {
 
 /** What the menus' commands do. */
 export interface EditorMenuGestures {
-  /** The polities' menu (CARTO-795). */
-  polities: PolitiesMenuGestures
+  /** The territories' menu (CARTO-795). */
+  territories: TerritoriesMenuGestures
   /** « Nouvelle carte… »: a year and a name, then an empty map (CARTO-536). */
   onNewMap: () => void
   /** « Fermer la carte »: back to the start screen (CARTO-536). */
@@ -82,7 +82,7 @@ export interface EditorMenuGestures {
   /** « Ouvrir une image… »: a plate from the disk, laid over the map (CARTO-697). */
   onOpenImage: () => void
   /** « Importer des territoires… »: territories of the CMS ticked into the map, their chains kept (CARTO-736). */
-  onImportPolities: () => void
+  onImportTerritories: () => void
   /** Undo, the gesture in progress first. */
   onUndo: () => void
   /** Redo. */
@@ -91,9 +91,9 @@ export interface EditorMenuGestures {
   onCopy: () => void
   /** Paste what the clipboard holds. */
   onPaste: () => void
-  /** Select every point of the polity selected. */
+  /** Select every point of the territory selected. */
   onSelectAll: () => void
-  /** Copy the polity selected's sheet alone. */
+  /** Copy the territory selected's sheet alone. */
   onCopySheet: () => void
   /** « Éditer les images chargées » / « Éditer la carte »: change of mode (CARTO-697). */
   onToggleImageMode: () => void

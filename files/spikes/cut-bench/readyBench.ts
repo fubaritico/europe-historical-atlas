@@ -20,7 +20,7 @@ const gz = (a: ArrayBufferView): number => gzipSync(new Uint8Array(a.buffer, a.b
 const rows: Record<string, string | number>[] = []
 for (const year of process.argv.slice(3).map(Number)) {
   const { regions, authored } = readYearOnDisk(years, year, bbox)
-  const cut = vassalBandCut(regions, authored.year.registry.polities, authored.bbox)
+  const cut = vassalBandCut(regions, authored.year.registry.territories, authored.bbox)
   const start = performance.now()
   const fills = cutYearFills(cut.regions, { segX, segY }, cut.band)
   const buildMs = performance.now() - start

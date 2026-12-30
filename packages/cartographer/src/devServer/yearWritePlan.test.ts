@@ -40,7 +40,7 @@ describe('planYearWrite', () => {
       expect([plan.map, plan.year]).toEqual(['1100', 1100])
       expect(plan.files.map((file) => file.relativePath)).toEqual([
         '1100/registry.json',
-        '1100/polities.json',
+        '1100/territories.json',
         '1100/borders.json',
         'index.json',
       ])
@@ -50,10 +50,10 @@ describe('planYearWrite', () => {
       const plan = accepted(
         planYearWrite({ mapSegment: '1100', body: savedBody(), manifestText: EMPTY_MANIFEST })
       )
-      const polities = plan.files.find((file) => file.relativePath === '1100/polities.json')
+      const territories = plan.files.find((file) => file.relativePath === '1100/territories.json')
 
-      expect(JSON.parse(polities?.text ?? 'null')).toEqual(
-        saveYearDocument(sharedBorderDocument()).polities
+      expect(JSON.parse(territories?.text ?? 'null')).toEqual(
+        saveYearDocument(sharedBorderDocument()).territories
       )
     })
 
@@ -84,7 +84,7 @@ describe('planYearWrite', () => {
       expect([plan.map, plan.year]).toEqual(['1100-backup-2026-11-02', 1100])
       expect(plan.files.map((file) => file.relativePath)).toEqual([
         '1100-backup-2026-11-02/registry.json',
-        '1100-backup-2026-11-02/polities.json',
+        '1100-backup-2026-11-02/territories.json',
         '1100-backup-2026-11-02/borders.json',
       ])
     })
@@ -108,7 +108,7 @@ describe('planYearWrite', () => {
 
     it('keeps the listed years in order when one is added among them', () => {
       const body = savedBody() as Record<string, Record<string, unknown>>
-      for (const file of ['registry', 'polities', 'borders'])
+      for (const file of ['registry', 'territories', 'borders'])
         body[file] = { ...body[file], year: 1150 }
       const listed = JSON.stringify({ ...JSON.parse(EMPTY_MANIFEST), years: [1200, 1100] })
       const plan = accepted(planYearWrite({ mapSegment: '1150', body, manifestText: listed }))
@@ -176,18 +176,18 @@ describe('planYearWrite', () => {
     })
 
     it('refuses a file that fails its schema, naming the field', () => {
-      const body = savedBody() as { registry: { polities: Record<string, unknown>[] } }
-      const first = body.registry.polities[0]
+      const body = savedBody() as { registry: { territories: Record<string, unknown>[] } }
+      const first = body.registry.territories[0]
       if (first !== undefined) first.rank = 42
       const decision = planYearWrite({ mapSegment: '1100', body, manifestText: EMPTY_MANIFEST })
 
       expect(decision.accepted ? null : decision.refusal.status).toBe(422)
-      expect(decision.accepted ? '' : decision.refusal.reason).toContain('polities[0].rank')
+      expect(decision.accepted ? '' : decision.refusal.reason).toContain('territories[0].rank')
     })
 
     it('refuses three files that disagree, the way opening them would', () => {
-      const body = savedBody() as { polities: { claims: { rings: number[][] }[] } }
-      const ring = body.polities.claims[0]?.rings[0]
+      const body = savedBody() as { territories: { claims: { rings: number[][] }[] } }
+      const ring = body.territories.claims[0]?.rings[0]
       if (ring !== undefined) ring[0] = 999
       const decision = planYearWrite({ mapSegment: '1100', body, manifestText: EMPTY_MANIFEST })
 
@@ -225,10 +225,10 @@ describe('planYearWrite', () => {
     })
 
     it('refuses an object missing one of the three files, as a schema failure', () => {
-      const { registry, polities } = savedBody() as Record<string, unknown>
+      const { registry, territories } = savedBody() as Record<string, unknown>
       const decision = planYearWrite({
         mapSegment: '1100',
-        body: { registry, polities },
+        body: { registry, territories },
         manifestText: EMPTY_MANIFEST,
       })
 
@@ -247,7 +247,7 @@ describe('planYearWrite', () => {
   describe('edge cases', () => {
     it('accepts a year before the common era', () => {
       const body = savedBody() as Record<string, Record<string, unknown>>
-      for (const file of ['registry', 'polities', 'borders'])
+      for (const file of ['registry', 'territories', 'borders'])
         body[file] = { ...body[file], year: -52 }
       const plan = accepted(
         planYearWrite({ mapSegment: '-52', body, manifestText: EMPTY_MANIFEST })
@@ -292,13 +292,13 @@ describe('planYearWrite', () => {
 
     it('saves an empty year — a map nothing has been drawn on yet', () => {
       const body = savedBody() as {
-        registry: { polities: unknown[] }
-        polities: { anchors: unknown[]; anchorSource: unknown[]; claims: unknown[] }
+        registry: { territories: unknown[] }
+        territories: { anchors: unknown[]; anchorSource: unknown[]; claims: unknown[] }
       }
-      body.registry.polities = []
-      body.polities.anchors = []
-      body.polities.anchorSource = []
-      body.polities.claims = []
+      body.registry.territories = []
+      body.territories.anchors = []
+      body.territories.anchorSource = []
+      body.territories.claims = []
 
       expect(
         planYearWrite({ mapSegment: '1100', body, manifestText: EMPTY_MANIFEST }).accepted

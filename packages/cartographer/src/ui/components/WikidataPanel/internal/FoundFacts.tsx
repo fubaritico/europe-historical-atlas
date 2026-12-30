@@ -12,7 +12,7 @@ import type { WikidataView } from '../../../utils/wikidataView'
  * @param props - the found view and the click
  * @param props.view - the facts and the suggestions
  * @param props.onUse - take a value
- * @returns the block, or nothing for an item that is not a polity
+ * @returns the block, or nothing for an item that is not a territory
  */
 export function FoundFacts({
   view,

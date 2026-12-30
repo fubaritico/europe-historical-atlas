@@ -1,5 +1,5 @@
 /**
- * What two polities are to each other, read off the chain of homage.
+ * What two territories are to each other, read off the chain of homage.
  *
  * **Two axes, never mixed** ([s08](../../../files/plans/cartographer/scenarii/s08-vassalage.md)). *Across*
  * the hierarchy — a vassal facing its own lord — is the **hand**, dotted. *Within* one lordship — two
@@ -20,7 +20,7 @@
 
 import { isTributary, partedByTribute } from './tributary'
 
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 
 /** What a derived border is, before anyone dresses it. */
 export type BorderRelation = 'sovereign' | 'vassal' | 'co-vassal' | 'unclaimed' | 'coastline'
@@ -30,7 +30,7 @@ export interface RelationVerdict {
   /** What the two are to each other. */
   relation: BorderRelation
   /**
-   * How deep the line sits: 0 for a limit between two polities owing nobody in common.
+   * How deep the line sits: 0 for a limit between two territories owing nobody in common.
    *
    * For `vassal` it is the number of links between them — a rear-vassal facing its overlord is 2. For
    * `co-vassal` it is the depth of their lowest common suzerain, which is what the weight follows.
@@ -39,13 +39,13 @@ export interface RelationVerdict {
 }
 
 /**
- * The chain of suzerains above a polity, nearest first, ending at one owing nobody.
- * @param id - the polity whose overlords are wanted
- * @param byId - the year's polities, by id
- * @returns the suzerain ids, nearest first; empty for a polity owing nobody. A loop of homage stops the
- * walk at the first polity seen twice
+ * The chain of suzerains above a territory, nearest first, ending at one owing nobody.
+ * @param id - the territory whose overlords are wanted
+ * @param byId - the year's territories, by id
+ * @returns the suzerain ids, nearest first; empty for a territory owing nobody. A loop of homage stops the
+ * walk at the first territory seen twice
  */
-function chainAbove(id: string, byId: ReadonlyMap<string, YearPolity>): string[] {
+function chainAbove(id: string, byId: ReadonlyMap<string, YearTerritory>): string[] {
   const chain: string[] = []
   const seen = new Set<string>([id])
   let current = byId.get(id)?.suzerain ?? null
@@ -58,8 +58,8 @@ function chainAbove(id: string, byId: ReadonlyMap<string, YearPolity>): string[]
 }
 
 /**
- * A polity's whole chain of homage, turned round.
- * @param id - the polity
+ * A territory's whole chain of homage, turned round.
+ * @param id - the territory
  * @param above - its suzerains, nearest first ({@link chainAbove})
  * @returns the chain, its root first and itself last
  */
@@ -68,20 +68,20 @@ function rootFirst(id: string, above: readonly string[]): string[] {
 }
 
 /**
- * What one polity is to another.
+ * What one territory is to another.
  *
  * Terminates on a loop of homage rather than spinning, but a loop is refused when the files are read
  * (`assembleAuthoredYear`) — the guard here is for a document being edited, where a loop can exist for the
  * moment between two gestures.
- * @param a - one polity's id
+ * @param a - one territory's id
  * @param b - the other's
- * @param byId - every polity of the year, by id
+ * @param byId - every territory of the year, by id
  * @returns what they are to each other, and how deep
  */
 export function relationBetween(
   a: string,
   b: string,
-  byId: ReadonlyMap<string, YearPolity>
+  byId: ReadonlyMap<string, YearTerritory>
 ): RelationVerdict {
   if (a === b) return { relation: 'sovereign', degree: 0 }
 
@@ -108,7 +108,7 @@ export function relationBetween(
   //
   // The degree is **the common suzerain's own depth**, plus one — not the number of links up to it from
   // one side. That distinction is not cosmetic: counting from one side makes the answer depend on which
-  // polity was passed first, so the same border came out at two different weights depending on the order
+  // territory was passed first, so the same border came out at two different weights depending on the order
   // the caller happened to use. Found by a test disagreeing with this code on 2026-09-28.
   for (const suzerain of aboveA)
     if (aboveB.includes(suzerain))

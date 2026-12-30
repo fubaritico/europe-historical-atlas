@@ -3,11 +3,11 @@ import { Checkbox } from '@fubaritico/react/Checkbox'
 import { treeBoxState } from '../utils/holderTree'
 
 /**
- * A polity's box in the advanced filters (CARTO-388): it stands for the polity **and its whole descent**. Checked when
+ * A territory's box in the advanced filters (CARTO-388): it stands for the territory **and its whole descent**. Checked when
  * all of them are ticked, in the design system's mixed state (a dash) when some are; a click ticks them all, or unticks
  * them all when all are.
  * @param props - the keys it stands for, its label, the holders ticked and the callback
- * @param props.keys - the polity's key and its descent's (`treeKeys`)
+ * @param props.keys - the territory's key and its descent's (`treeKeys`)
  * @param props.label - its label, its count in it
  * @param props.ticked - the holders ticked
  * @param props.onTickHolders - its keys were ticked or unticked, all at once

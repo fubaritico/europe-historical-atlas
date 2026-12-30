@@ -7,7 +7,7 @@ const pays = (id: string): boolean => id === 'sorbs' || id === 'avars'
 
 describe('isTributary', () => {
   describe('happy path', () => {
-    it('reads a polity that pays tribute to a suzerain', () => {
+    it('reads a territory that pays tribute to a suzerain', () => {
       expect(isTributary({ status: TRIBUTARY_STATUS, suzerain: 'franks' })).toBe(true)
     })
   })

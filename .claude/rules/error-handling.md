@@ -41,7 +41,7 @@ application's) tag. Two levels, and the line is whether anything should have pre
 - **`console.warn`** — a gesture of the author's that the tool declines (a click off the map, ‹enter› on
   two anchors). Ordinary, and logged because the screen may show nothing.
 - **`console.error`** — what no gesture should reach (the document refusing what the tool checked, a
-  claim naming a polity the registry lacks). A defect, said loudly.
+  claim naming a territory the registry lacks). A defect, said loudly.
 
 **Never per frame.** A check that would run on every repaint is run once per document version instead
 (`documentFaults`), or the log drowns everything else. A refusal with an on-screen answer still logs —

@@ -1,5 +1,5 @@
 /**
- * Whether a point falls inside a closed ring, and inside a polity made of several.
+ * Whether a point falls inside a closed ring, and inside a territory made of several.
  *
  * Ray casting with the even-odd rule, which is the same contract the raster already fills by
  * (`data/regionRaster` walks it row by row): a ring inside a ring is a hole, without anyone declaring it.
@@ -36,13 +36,13 @@ export function pointInRing(point: [number, number], ring: readonly [number, num
 }
 
 /**
- * Whether a point is inside a polity, which may be several rings.
+ * Whether a point is inside a territory, which may be several rings.
  *
  * Even-odd across all of them together: two rings enclosing the same ground cancel, which is how a hole
- * works with nothing declaring it to be one. A polity's outer ring and an exclave are disjoint, so they
+ * works with nothing declaring it to be one. A territory's outer ring and an exclave are disjoint, so they
  * never cancel each other.
  * @param point - the `[longitude, latitude]` pair to test
- * @param rings - every ring the polity holds, outer and hole alike
+ * @param rings - every ring the territory holds, outer and hole alike
  * @returns `true` when the point is held
  */
 export function pointInRings(
@@ -54,7 +54,7 @@ export function pointInRings(
   return inside
 }
 
-/** A polity's rings prepared for many point tests: its box, and its edges sorted into latitude bands. */
+/** A territory's rings prepared for many point tests: its box, and its edges sorted into latitude bands. */
 export interface RingIndex {
   /** The box around every ring — a point outside it is outside. */
   box: { west: number; east: number; south: number; north: number }
@@ -70,7 +70,7 @@ export interface RingIndex {
 const EDGES_PER_BAND = 8
 
 /**
- * Prepare a polity's rings for many point tests (CARTO-240): `pointInIndexedRings` then gives the answer
+ * Prepare a territory's rings for many point tests (CARTO-240): `pointInIndexedRings` then gives the answer
  * `pointInRings` gives, looking only at the edges of the point's latitude band instead of every vertex.
  *
  * **Why it gives the same answer.** Even-odd across several rings is the parity of *all* the edges a
@@ -78,7 +78,7 @@ const EDGES_PER_BAND = 8
  * only if its span contains `y` — the `(yi > y) !== (yj > y)` test — so every edge that can count is filed
  * in that band, and the crossing test itself is the very same arithmetic. Measured on the dev's 1100,
  * 2026-10-17: Norway's 16 235 vertices made one test walk all of them, and a gesture cost seconds.
- * @param rings - every ring the polity holds, outer and hole alike
+ * @param rings - every ring the territory holds, outer and hole alike
  * @returns the index
  */
 export function indexRings(rings: readonly (readonly [number, number][])[]): RingIndex {
@@ -117,9 +117,9 @@ export function indexRings(rings: readonly (readonly [number, number][])[]): Rin
 }
 
 /**
- * Whether a point is inside a polity, through its index — the same answer as `pointInRings`.
+ * Whether a point is inside a territory, through its index — the same answer as `pointInRings`.
  * @param point - the `[longitude, latitude]` pair to test
- * @param index - the polity's rings, indexed by `indexRings`
+ * @param index - the territory's rings, indexed by `indexRings`
  * @returns `true` when the point is held
  */
 export function pointInIndexedRings(point: readonly [number, number], index: RingIndex): boolean {

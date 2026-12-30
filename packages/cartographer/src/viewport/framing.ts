@@ -66,7 +66,7 @@ export function fitScale(canvas: PixelSize, box: BackdropBox, marginPx: number):
  * The view that shows a box of the backdrop as large as it will go, centred, with a margin.
  *
  * The extent is the caller's to compute: this module deals in rectangles, not in geometry. No gesture
- * calls it today — a double-click on a row opens the polity's form (`s07`).
+ * calls it today — a double-click on a row opens the territory's form (`s07`).
  * @param canvas - the canvas, in screen pixels
  * @param box - the rectangle to frame, in backdrop pixels
  * @param marginPx - screen pixels to leave on every side

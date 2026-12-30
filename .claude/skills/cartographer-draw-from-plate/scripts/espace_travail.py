@@ -3,7 +3,7 @@ exactly those — nothing remembered, nothing guessed (the dev, 2026-12-10: "c'e
 
     ws = Workspace('/Volumes/Acer/atlas-historien/workspaces/draw-from-plate/iberie-1400')
     mask = ws.work('masque-jaune.png')           # <root>/.travail/masque-jaune.png — an intermediate, registered
-    plan = ws.deliver('polities.json')           # <root>/polities.json — a deliverable, registered, kept
+    plan = ws.deliver('territories.json')           # <root>/territories.json — a deliverable, registered, kept
     ...
     ws.finish(ok=True)                           # deletes the registered intermediates, its `._` twins, the empty .travail/,
                                                  # writes <root>/manifest.json (what stays, with sizes and sha256; what went)

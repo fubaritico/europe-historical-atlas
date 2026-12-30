@@ -38,7 +38,7 @@ function inputs(
     year: 1100,
     files: {
       registry,
-      polities: AUTHORED_FILES.polities,
+      territories: AUTHORED_FILES.territories,
       borders: AUTHORED_FILES.borders,
     },
     manifest: MANIFEST,
@@ -61,7 +61,7 @@ async function pageKey(
   const files: Record<string, unknown> = {
     '/years/index.json': MANIFEST,
     '/years/1100/registry.json': registry,
-    '/years/1100/polities.json': AUTHORED_FILES.polities,
+    '/years/1100/territories.json': AUTHORED_FILES.territories,
     '/years/1100/borders.json': AUTHORED_FILES.borders,
   }
   vi.stubGlobal(
@@ -104,11 +104,11 @@ describe('bakeYearNames', () => {
     // ATLAS-448: the names are written in the page's language, from the contribution's territories
     it('bakes each language under the key the page of that language computes, a named country renaming it', async () => {
       // The fixture's first country tied to a territory of the contribution by its Wikidata id
-      const [first, ...rest] = AUTHORED_FILES.registry.polities
-      if (first === undefined) throw new Error('fixture: no polity')
+      const [first, ...rest] = AUTHORED_FILES.registry.territories
+      if (first === undefined) throw new Error('fixture: no territory')
       const registry = {
         ...AUTHORED_FILES.registry,
-        polities: [{ ...first, wikidata: 'Q999' }, ...rest],
+        territories: [{ ...first, wikidata: 'Q999' }, ...rest],
       }
       const tied: ContentTerritory[] = [
         {

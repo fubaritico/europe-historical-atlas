@@ -17,7 +17,7 @@ const SQUARE = [
   { u: 0.4, v: 0.6 },
 ]
 
-const TRIBE: TribeOutline = { polity: 'prussians', colour: '#41580b', rings: [SQUARE] }
+const TRIBE: TribeOutline = { territory: 'prussians', colour: '#41580b', rings: [SQUARE] }
 
 /** A kingdom east of the tribe, sharing its eastern edge. */
 const KINGDOM = [
@@ -37,8 +37,8 @@ const LAND = { isLand: (u: number): boolean => u < 0.9 }
  */
 const ground = (over: Partial<TribeGround> = {}): TribeGround => ({
   claims: [
-    { polityId: 'prussians', rings: [SQUARE] },
-    { polityId: 'poland', rings: [KINGDOM] },
+    { territoryId: 'prussians', rings: [SQUARE] },
+    { territoryId: 'poland', rings: [KINGDOM] },
   ],
   land: LAND,
   bounds: BOUNDS,
@@ -170,7 +170,7 @@ describe('tribePatches', () => {
 
     it('hands back one patch for each of two tribes', () => {
       const other = {
-        polity: 'cumans',
+        territory: 'cumans',
         colour: '#123456',
         rings: [SQUARE.map(({ u, v }) => ({ u: u - 0.3, v }))],
       }
@@ -179,7 +179,7 @@ describe('tribePatches', () => {
   })
 
   describe('the cut of an outset spill', () => {
-    it('reads every vertex inside the kingdom as claimed by another polity', () => {
+    it('reads every vertex inside the kingdom as claimed by another territory', () => {
       const inKingdom = vertices(tribePatches([TRIBE], ground())[0]).filter(
         ({ u, v }) => u > 0.61 && u < 0.79 && v > 0.41 && v < 0.59
       )
@@ -204,7 +204,7 @@ describe('tribePatches', () => {
   describe('managed errors', () => {
     it('hands back no patch for a tribe with no ring point — it has no ground', () => {
       expect(
-        tribePatches([{ polity: 'prussians', colour: '#41580b', rings: [] }], ground())
+        tribePatches([{ territory: 'prussians', colour: '#41580b', rings: [] }], ground())
       ).toEqual([])
     })
   })
@@ -218,7 +218,7 @@ describe('tribePatches', () => {
   describe('edge cases', () => {
     it('holds a tribe at the map’s edge within the grid', () => {
       const edge = {
-        polity: 'prussians',
+        territory: 'prussians',
         colour: '#41580b',
         rings: [SQUARE.map(({ u, v }) => ({ u: u - 0.4, v }))],
       }

@@ -8,7 +8,7 @@ import type { StackingMove } from '@europe-historical-atlas/core/editor/stacking
 
 /**
  * The reference images' stacking and lock (CARTO-708), one way for every place they are asked from — a row's context
- * menu, the *Édition* menu, the stacking keys in the images' mode — as `arrange.ts` is for the polities: the step named
+ * menu, the *Édition* menu, the stacking keys in the images' mode — as `arrange.ts` is for the territories: the step named
  * as theirs is, *"bring to front — plate.png"*, and what was done said in the result zone.
  */
 
@@ -101,7 +101,7 @@ export function toggleImageLock(
 }
 
 /**
- * The stacking keys' command: the image selected while the images are edited, the polity selected otherwise — the
+ * The stacking keys' command: the image selected while the images are edited, the territory selected otherwise — the
  * drawing is out of sight in the images' mode, so a key never moves it there.
  * @param state - the store's state, read when the key is pressed
  * @param move - the command
@@ -112,7 +112,7 @@ export function arrangeSelectedOfMode(
   state: ImageCommandState &
     Pick<
       CartographerStore,
-      'selectedImageId' | 'imageMode' | 'document' | 'target' | 'restackPolity'
+      'selectedImageId' | 'imageMode' | 'document' | 'target' | 'restackTerritory'
     >,
   move: StackingMove,
   onResult: (message: string) => void,

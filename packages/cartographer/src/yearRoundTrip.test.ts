@@ -128,8 +128,8 @@ describe('createDevServerYearArchive', () => {
     })
 
     it('reopens a saved year with its shared anchors still shared, not duplicated', async () => {
-      // `s04`: *"stretches shared by two polities are still shared"*. Equal coordinates would pass a
-      // naive save that gave each polity its own copy of its points; moving one anchor tells them apart.
+      // `s04`: *"stretches shared by two territories are still shared"*. Equal coordinates would pass a
+      // naive save that gave each territory its own copy of its points; moving one anchor tells them apart.
       const { archive } = devServer()
       await archive.save(sharedBorderDocument(), '1100')
       const reopened = await archive.open('1100')
@@ -140,12 +140,12 @@ describe('createDevServerYearArchive', () => {
       expect(ringOf(reopened, 'hre')).toContainEqual([3, 47])
     })
 
-    it('reports what it saved — the map, its polities and its vertices', async () => {
+    it('reports what it saved — the map, its territories and its vertices', async () => {
       const { archive } = devServer()
 
       expect(await archive.save(sharedBorderDocument(), '1100')).toEqual({
         map: '1100',
-        polities: 2,
+        territories: 2,
         vertices: 6,
       })
     })
@@ -254,12 +254,12 @@ describe('createDevServerYearArchive', () => {
     it('carries the server’s reason when it refuses a save', async () => {
       const { archive } = devServer()
       const document = sharedBorderDocument()
-      document.polities[0] = {
-        ...document.polities[0],
+      document.territories[0] = {
+        ...document.territories[0],
         id: '',
-      } as (typeof document.polities)[number]
+      } as (typeof document.territories)[number]
 
-      await expect(archive.save(document, '1100')).rejects.toThrow(/polities\[0\]\.id/)
+      await expect(archive.save(document, '1100')).rejects.toThrow(/territories\[0\]\.id/)
     })
 
     it('refuses a save over a year another writer changed after it was opened', async () => {
@@ -347,7 +347,7 @@ describe('createDevServerYearArchive', () => {
     it('saves and reopens a year with nothing drawn in it', async () => {
       const { archive } = devServer()
       const document = sharedBorderDocument()
-      document.polities = []
+      document.territories = []
       document.claims = []
 
       expect((await archive.open((await archive.save(document, '1100')).map)).anchors).toEqual([])

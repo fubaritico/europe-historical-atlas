@@ -1,6 +1,6 @@
 /**
  * The four stacking commands on the keyboard — the dev, 2026-10-16: *« c'est une opération que je dois
- * répéter plein de fois »*. ‹cmd+↑› brings the selected polity forward, ‹cmd+↓› sends it backward, and with
+ * répéter plein de fois »*. ‹cmd+↑› brings the selected territory forward, ‹cmd+↓› sends it backward, and with
  * ‹shift› all the way to the front or the back (‹ctrl› off a Mac). The keys he proposed, shown in the
  * menu beside each command.
  *
@@ -54,7 +54,7 @@ export interface StackingKeyTarget {
  * menu, and never for a key already handled elsewhere.
  *
  * A held key repeats, and each repetition moves one more step — which is what holding ‹cmd+↓› to walk a
- * polity down a long list should do.
+ * territory down a long list should do.
  * @param target - where to listen
  * @param onMove - what a command does
  * @returns a function that stops listening
@@ -67,7 +67,7 @@ export function listenForStackingKeys(
     const move = stackingMoveFor(event)
     if (move === null || event.defaultPrevented || keepsItsOwnKeys(event.target)) return
     // The stacking menu, open, keeps its arrows: one key, one effect.
-    if (event.target instanceof Element && event.target.closest('.polity-stack-menu')) return
+    if (event.target instanceof Element && event.target.closest('.territory-stack-menu')) return
     event.preventDefault()
     onMove(move)
   }

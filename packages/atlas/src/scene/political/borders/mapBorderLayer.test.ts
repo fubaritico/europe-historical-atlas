@@ -41,7 +41,7 @@ describe('patternForPair', () => {
       expect(patternForPair(contextOver(sources), [0, 1])).toBe('solid')
     })
 
-    it('reads the authored pattern even with no polity named under the index', () => {
+    it('reads the authored pattern even with no territory named under the index', () => {
       const sources = createMapSources()
       sources.borderPatterns = new Map([['4:4', 'dashed']])
 

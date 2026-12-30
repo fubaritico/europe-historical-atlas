@@ -2,7 +2,7 @@
  * Mock data for the design screens — the one file here that will NOT survive into the editor.
  *
  * The figures are not invented: they are what was measured on OpenHistoricalMap at 1100
- * (51 polities assembled out of 52, 45.2 % of Europe covered, median 108 vertices), which is
+ * (51 territories assembled out of 52, 45.2 % of Europe covered, median 108 vertices), which is
  * why the screens are worth judging at all. A list of twelve pretty names would show nothing.
  */
 ;(() => {
@@ -23,7 +23,7 @@
   ]
 
   /** `[name, rank, hasNoTerritory]` — France really does come back from OHM with an identity and no geometry. */
-  const POLITIES = [
+  const TERRITORIES = [
     ['Almoravid Emirate', 'emirate'],
     ['Byzantine Empire', 'empire'],
     ['County of Barcelona', 'county'],
@@ -68,17 +68,17 @@
   ]
 
   /**
-   * Render the polity list into a container.
+   * Render the territory list into a container.
    * @param {Element} host the scrolling element to fill
    * @param {object} [options]
-   * @param {string} [options.selected] the polity drawn as selected
+   * @param {string} [options.selected] the territory drawn as selected
    * @returns {void}
    */
-  function renderPolities(host, options = {}) {
-    host.innerHTML = POLITIES.map(([name, rank, noTerritory], i) => {
+  function renderTerritories(host, options = {}) {
+    host.innerHTML = TERRITORIES.map(([name, rank, noTerritory], i) => {
       const selected = name === options.selected
       return `
-        <div class="row polity" ${selected ? 'aria-selected="true"' : ''}>
+        <div class="row territory" ${selected ? 'aria-selected="true"' : ''}>
           <span class="swatch" style="background:${PALETTE[(i * 3) % PALETTE.length]}"></span>
           <span class="name">${Chrome.escape(name)}</span>
           <span class="tags">${noTerritory ? '<span class="chip">no territory</span>' : ''}<span>${rank}</span></span>
@@ -104,5 +104,5 @@
     ).join('')
   }
 
-  window.Mock = { PALETTE, POLITIES, LAYERS, renderPolities, renderLayers }
+  window.Mock = { PALETTE, TERRITORIES, LAYERS, renderTerritories, renderLayers }
 })()

@@ -70,7 +70,7 @@ limits »), plus hourly caps on runs.
 | **the Sonar report** | `/sonar` by hand | cloud task, weekly, a short report | cloud | read-only | yes | Claude |
 | **the instruction audit** — weekly (`/doctor prompt-audit`) | asked at end-session | cloud task — **to check**: whether `/doctor` runs outside an interactive session | cloud? | a PR | to check first | Claude |
 | **the historian's research lots** (`/find-sources`) | a session in front of the dev | cloud session or task: the lots' results written to a `claude/research-…` branch | cloud | web reads; a PR | yes, once the network is widened; **the entry in the CMS stays local** | Claude |
-| **a map's cleaning script** — the 1200 superposed polities (`rules/known-issues/data.md`) | the historian, the dev watching | cloud session on the committed year; the result as a PR the dev opens in the Cartographer | cloud | a PR | yes, for committed years only | Claude |
+| **a map's cleaning script** — the 1200 superposed territories (`rules/known-issues/data.md`) | the historian, the dev watching | cloud session on the committed year; the result as a PR the dev opens in the Cartographer | cloud | a PR | yes, for committed years only | Claude |
 | **a code ticket** with a clear scenario | a session in front of the dev | cloud session, the PR tested by the dev | cloud | a PR | once the version check, the Sonar report and the worktree sync have run a while | Claude |
 | **the source manager's mail** (CMS-332) | not built | an MCP of the mail service, every send validated | local | **yes** | last | Claude |
 

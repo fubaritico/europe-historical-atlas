@@ -1,6 +1,6 @@
 /**
  * How a vassal's border follows its colour (ATLAS-253, `files/plans/atlas/vassal-lod.md`): the **detail** is a display
- * level made continuous — `0` shows every polity in its root's colour and no border inside a realm, `1` the direct
+ * level made continuous — `0` shows every territory in its root's colour and no border inside a realm, `1` the direct
  * vassals apart, `1.5` halfway to the sub-vassals. **Which detail** is no longer the zoom's: the levels of detail set it,
  * faded in time (`scene/detail`, the dev, 2026-10-31); the reveal by zoom, start, end and fade, went with them.
  */

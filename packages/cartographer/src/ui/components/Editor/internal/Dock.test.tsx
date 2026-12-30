@@ -5,7 +5,7 @@ import { AUTOMATIC_PALETTE } from '@europe-historical-atlas/core/data/regionPale
 
 import { testStore } from '../../../../canvas/testGestureContext'
 import { UNFOLDED_FLOAT_HEIGHT } from '../../../../state/panelsSlice'
-import { createPolityColourSource } from '../../../../state/polityColourSource'
+import { createTerritoryColourSource } from '../../../../state/territoryColourSource'
 import { renderInEnglish } from '../../../testing/renderInEnglish'
 
 import { Dock } from './Dock'
@@ -16,7 +16,7 @@ import { Dock } from './Dock'
  * tall, in its order.
  */
 
-const COLOURS = createPolityColourSource(AUTOMATIC_PALETTE)
+const COLOURS = createTerritoryColourSource(AUTOMATIC_PALETTE)
 
 /** What a command did goes nowhere here — one function for good, as the editor hands it to the memoised panels. */
 const SAID = (): undefined => undefined
@@ -177,7 +177,7 @@ function clickTitle(title: string): void {
 describe('Dock', () => {
   describe('happy path', () => {
     // CARTO-336, the dev: « en ouvrir un replie les autres »
-    it('opens {Polities} alone, the other docked panels folded on their head, and opens another clicked on its title', () => {
+    it('opens {Territories} alone, the other docked panels folded on their head, and opens another clicked on its title', () => {
       const store = mount()
       expect([expanded('Territories'), expanded('Cities'), expanded('Layers')]).toEqual([
         'true',
@@ -200,7 +200,7 @@ describe('Dock', () => {
       act(() => {
         store.getState().floatPanel('layers', { x: 400, y: 200, width: 280, height: 200 })
       })
-      // {Polities} and {Cities} read the colours at each of their renders.
+      // {Territories} and {Cities} read the colours at each of their renders.
       expect(coloursOf).toHaveBeenCalled()
       coloursOf.mockClear()
       drag('Layers', [500, 210], [300, 300])
@@ -221,7 +221,7 @@ describe('Dock', () => {
       drag('Layers', [1000, 310], [500, 300])
       expect(store.getState().panelLayout.docked).not.toContain('layers')
       expect(store.getState().panelLayout.floating.layers).toBeDefined()
-      expect(store.getState().openPanel).toBe('polities')
+      expect(store.getState().openPanel).toBe('territories')
     })
 
     it('gives a folded panel no foot, so the height set for its opening stays', () => {
@@ -239,12 +239,12 @@ describe('Dock', () => {
     it('keeps a floating panel open, and opens the column’s first when the open one is floated', () => {
       const store = mount()
       act(() => {
-        store.getState().floatPanel('polities', { x: 100, y: 100, width: 300, height: 400 })
+        store.getState().floatPanel('territories', { x: 100, y: 100, width: 300, height: 400 })
       })
       const first = store.getState().panelLayout.docked[0]
       expect(first).toBe('line')
       expect(expanded('Line')).toBe('true')
-      // The floating {Polities} has no fold: its title opens nothing
+      // The floating {Territories} has no fold: its title opens nothing
       expect(titleOf('Territories').getAttribute('aria-expanded')).toBeNull()
     })
 
@@ -264,7 +264,7 @@ describe('Dock', () => {
       })
       drag('Cities', [450, 210], [1000, 120])
       expect(store.getState().panelLayout.docked).toEqual([
-        'polities',
+        'territories',
         'cities',
         'line',
         'overrides',
@@ -325,7 +325,7 @@ describe('Dock', () => {
       drag('Layers', [1000, 310], [1000, 20])
       expect(store.getState().panelLayout.docked).toEqual([
         'layers',
-        'polities',
+        'territories',
         'line',
         'overrides',
         'cities',

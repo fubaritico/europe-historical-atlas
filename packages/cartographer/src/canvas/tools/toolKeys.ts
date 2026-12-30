@@ -111,7 +111,7 @@ export function releaseSpace(it: LiveCanvas): void {
  * map (the dev, 2026-10-14: *"quel que soit l'outil qu'on a en cours, si on fait espace, on a la main"*).
  *
  * **Why the page and not only the canvas.** The canvas hears its own keys, and only while it has the focus;
- * after a click on a rail button or a row of `{Polities}`, ‹space› went to them — the button fired, the list
+ * after a click on a rail button or a row of `{Territories}`, ‹space› went to them — the button fired, the list
  * reacted — and the hand never came. **Heard in the capture phase**, so the focused control never sees it:
  * a bubbling listener would run after the button or the list had already acted.
  *

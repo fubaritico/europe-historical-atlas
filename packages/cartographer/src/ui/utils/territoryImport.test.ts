@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   importRows,
-  importedPolities,
+  importedTerritories,
   initiallyTicked,
   ofYear,
   rowsMatching,
@@ -11,7 +11,7 @@ import {
 } from './territoryImport'
 
 import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
-import type { YearPolity } from '@europe-historical-atlas/core/data/yearFormat'
+import type { YearTerritory } from '@europe-historical-atlas/core/data/yearFormat'
 
 const FRANCE: ContentTerritory = {
   id: 1,
@@ -49,13 +49,13 @@ const CHAIN = new Map<number, number[]>([
 ])
 
 /**
- * A polity of the map, as little as the import reads of it.
+ * A territory of the map, as little as the import reads of it.
  * @param id - its id
  * @param name - its name
- * @param tie - its CMS territory and Wikidata id
- * @returns the polity
+ * @param tie - its CMS record and Wikidata id
+ * @returns the territory
  */
-const polity = (id: string, name: string, tie: Partial<YearPolity> = {}): YearPolity => ({
+const territory = (id: string, name: string, tie: Partial<YearTerritory> = {}): YearTerritory => ({
   id,
   name,
   rank: null,
@@ -69,7 +69,7 @@ const polity = (id: string, name: string, tie: Partial<YearPolity> = {}): YearPo
 })
 
 const names = (rows: readonly { territory: ContentTerritory; depth: number }[]): string[] =>
-  rows.map(({ territory, depth }) => `${'  '.repeat(depth)}${territory.name}`)
+  rows.map(({ territory: record, depth }) => `${'  '.repeat(depth)}${record.name}`)
 
 describe('territoryImport', () => {
   describe('happy path', () => {
@@ -84,12 +84,12 @@ describe('territoryImport', () => {
       ])
     })
 
-    it('makes the ticked ones polities under their suzerain, the suzerain first, with no outline', () => {
+    it('makes the ticked ones territories under their suzerain, the suzerain first, with no outline', () => {
       const rows = importRows(ALL, CHAIN, [])
       const ticked = toggleTicked(new Set(), rows, 3)
-      const out = importedPolities(ticked, rows, [])
+      const out = importedTerritories(ticked, rows, [])
       expect(
-        out.map(({ polity: p }) => [p.name, p.rank, p.wikidata, p.territory, p.colour])
+        out.map(({ territory: p }) => [p.name, p.rank, p.wikidata, p.cmsId, p.colour])
       ).toEqual([
         ['royaume de France', 'kingdom', 'Q70972', 1, null],
         ['comté de Toulouse', 'county', 'Q1', 2, null],
@@ -106,15 +106,17 @@ describe('territoryImport', () => {
 
   describe('variants', () => {
     it('ticks the whole chain above a vassal, and stops at a suzerain the map holds', () => {
-      const rows = importRows(ALL, CHAIN, [polity('france', 'Reaume de France', { territory: 1 })])
+      const rows = importRows(ALL, CHAIN, [territory('france', 'Reaume de France', { cmsId: 1 })])
       expect([...toggleTicked(new Set(), rows, 3)].sort()).toEqual([2, 3])
     })
 
-    it('seats a vassal under the polity the map already holds for its suzerain, by that polity’s name', () => {
-      const map = [polity('france', 'Reaume de France', { wikidata: 'Q70972' })]
+    it('seats a vassal under the territory the map already holds for its suzerain, by that territory’s name', () => {
+      const map = [territory('france', 'Reaume de France', { wikidata: 'Q70972' })]
       const rows = importRows(ALL, CHAIN, map)
-      const out = importedPolities(toggleTicked(new Set(), rows, 2), rows, map)
-      expect(out.map(({ polity: p, suzerainName }) => [p.name, p.suzerain, suzerainName])).toEqual([
+      const out = importedTerritories(toggleTicked(new Set(), rows, 2), rows, map)
+      expect(
+        out.map(({ territory: p, suzerainName }) => [p.name, p.suzerain, suzerainName])
+      ).toEqual([
         ['comté de Toulouse', 'france', 'Reaume de France'],
         ['vicomté de Carcassonne', expect.any(String), 'comté de Toulouse'],
       ])
@@ -157,10 +159,10 @@ describe('territoryImport', () => {
       expect(rowsMatching(rows, '  ')).toHaveLength(6)
     })
 
-    it('gives no rank for a kind that is no polity’s, and the people’s colour for a tribe as for the form', () => {
+    it('gives no rank for a kind that is no territory’s, and the people’s colour for a tribe as for the form', () => {
       const rows = importRows(ALL, new Map(), [])
-      const out = importedPolities(new Set([6, 5]), rows, [])
-      expect(out.map(({ polity: p }) => [p.name, p.rank])).toEqual([
+      const out = importedTerritories(new Set([6, 5]), rows, [])
+      expect(out.map(({ territory: p }) => [p.name, p.rank])).toEqual([
         ['abbaye de Cluny', null],
         ['Hephtalites', 'tribe'],
       ])
@@ -169,49 +171,49 @@ describe('territoryImport', () => {
 
   describe('managed errors', () => {
     it('marks a territory the map already has, and never makes it twice', () => {
-      const map = [polity('gupta', 'Gupta', { territory: 4 })]
+      const map = [territory('gupta', 'Gupta', { cmsId: 4 })]
       const rows = importRows(ALL, new Map(), map)
-      expect(rows.find(({ territory }) => territory.id === 4)?.inMap).toBe('gupta')
-      expect(importedPolities(new Set([4, 5]), rows, map).map(({ polity: p }) => p.name)).toEqual([
-        'Hephtalites',
-      ])
+      expect(rows.find(({ territory: record }) => record.id === 4)?.inMap).toBe('gupta')
+      expect(
+        importedTerritories(new Set([4, 5]), rows, map).map(({ territory: p }) => p.name)
+      ).toEqual(['Hephtalites'])
     })
 
-    it('takes a polity of the same name for the territory, as a paste would refuse a second', () => {
-      const map = [polity('toulouse', 'comté de Toulouse')]
-      expect(importRows(ALL, CHAIN, map).find(({ territory }) => territory.id === 2)?.inMap).toBe(
-        'toulouse'
-      )
+    it('takes a territory of the same name for the territory, as a paste would refuse a second', () => {
+      const map = [territory('toulouse', 'comté de Toulouse')]
+      expect(
+        importRows(ALL, CHAIN, map).find(({ territory: record }) => record.id === 2)?.inMap
+      ).toBe('toulouse')
     })
 
-    it('gives a new polity an id the map does not hold', () => {
-      const map = [polity('hephtalites', 'Autre chose')]
-      const out = importedPolities(new Set([5]), importRows(ALL, new Map(), map), map)
-      expect(out[0]?.polity.id).not.toBe('hephtalites')
+    it('gives a new territory an id the map does not hold', () => {
+      const map = [territory('hephtalites', 'Autre chose')]
+      const out = importedTerritories(new Set([5]), importRows(ALL, new Map(), map), map)
+      expect(out[0]?.territory.id).not.toBe('hephtalites')
     })
   })
 
-  // L4: N/A — the territories come from an export the reader has already checked (`contentFormat`).
+  // L4: N/A — the records come from an export the reader has already checked (`contentFormat`).
 
   describe('edge cases', () => {
     it('lists at the top, under neither, a territory the sources put under two suzerains, and says so', () => {
       const rows = importRows(ALL, new Map([[3, [1, 2]]]), [])
-      const row = rows.find(({ territory }) => territory.id === 3)
+      const row = rows.find(({ territory: record }) => record.id === 3)
       expect([row?.depth, row?.suzerain, row?.contested]).toEqual([0, null, true])
     })
 
     it('names both suzerains of a contested territory, its two readings (REPO-765)', () => {
       const rows = importRows(ALL, new Map([[3, [1, 2]]]), [])
-      expect(rows.find(({ territory }) => territory.id === 3)?.readings).toEqual([
+      expect(rows.find(({ territory: record }) => record.id === 3)?.readings).toEqual([
         { id: 1, name: 'royaume de France' },
         { id: 2, name: 'comté de Toulouse' },
       ])
-      expect(rows.find(({ territory }) => territory.id === 1)?.readings).toEqual([])
+      expect(rows.find(({ territory: record }) => record.id === 1)?.readings).toEqual([])
     })
 
     it('keeps a suzerain the export does not list by its number, with no name that would pass for read', () => {
       const rows = importRows(ALL, new Map([[3, [1, 99]]]), [])
-      expect(rows.find(({ territory }) => territory.id === 3)?.readings).toEqual([
+      expect(rows.find(({ territory: record }) => record.id === 3)?.readings).toEqual([
         { id: 1, name: 'royaume de France' },
         { id: 99, name: null },
       ])
@@ -226,7 +228,7 @@ describe('territoryImport', () => {
         ]),
         []
       )
-      expect(rows.map(({ territory, depth }) => [territory.id, depth])).toEqual([
+      expect(rows.map(({ territory: record, depth }) => [record.id, depth])).toEqual([
         [2, 0],
         [1, 1],
       ])

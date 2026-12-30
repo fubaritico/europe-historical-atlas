@@ -10,7 +10,7 @@
 | --- | --- |
 | `borders.json` | in the format, read and written by the Cartographer — `pairs` and `runs`, each with a hand, a type, a source. **Empty** in `years/1100/` |
 | the exact derivation | `core/editor/borderGraph.ts` (runs held by 2+ rings), `derivedBorders.ts` (far side by inclusion, relation from the registry, precedence run > pair > rule), `borderRelation.ts`. **Tested, no caller** |
-| the Cartographer | draws the polities' outlines and fills. **No border, no hand, no override** |
+| the Cartographer | draws the territories' outlines and fills. **No border, no hand, no override** |
 | the atlas | derives its lines from the **raster** of the fills (`regionBorders.ts`, 1.9 km cells, Chaikin-smoothed), split `between` / `frontier`. Reads an authored year where the manifest lists one, the 21 GPL payloads elsewhere (`mapPipeline.ts`, `unauthored`) |
 
 ## Decisions
@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | **D1** | **The atlas draws an authored year's borders from the anchors** — exact lines, their hands and their overrides — and no longer from the raster. The raster stays for the years still read from the GPL payloads. This reverses `format.md`'s *"the atlas keeps deriving from the raster"*: through the raster the atlas sees no anchor, so no run override and no hand could ever reach it. | dev | 2026-10-13 |
 | **D3** | ~~The line may stay geometric, assumed — straight strokes between the anchors, as Duby's plates are~~ (2026-10-13, replaced by his word of 2026-11-08). **The line is not too geometric**: it follows the coasts, rivers and relief the tools offer, and elsewhere is drawn by hand, no straight run of more than ~25 km — *"a drawing with uncertainties, granted, but still aesthetic"*; never over-drawn either (`/use-cartographer`). **Why**: geometry is relative to the scale — the world atlases built on Cliopatria keep its coarse lines; a European atlas must be more precise, Cliopatria retouched on sourced research (*"less area covered, more precision"*). **Kept: what matters is that a city falls on the right side of its border**; the cities are the pivots. Still no smoothing — more anchors, not rounded corners. | dev | 2026-11-08 |
-| **D4** | **What is shown is the author's, in `{Layers}`** — the mockup's panel (`design/`, screenshot 2026-10-11 22.34.58): an eye and an opacity per layer — backdrop, coastline, rivers, graticule, cities, fills, borders, unclaimed. Step 1 builds it for the layers that exist. **Whether the blue edit outlines stay on every polity or only on the aimed one is decided by use**, not in advance: *"il faut se servir de l'application"*. | dev | 2026-10-13 |
+| **D4** | **What is shown is the author's, in `{Layers}`** — the mockup's panel (`design/`, screenshot 2026-10-11 22.34.58): an eye and an opacity per layer — backdrop, coastline, rivers, graticule, cities, fills, borders, unclaimed. Step 1 builds it for the layers that exist. **Whether the blue edit outlines stay on every territory or only on the aimed one is decided by use**, not in advance: *"il faut se servir de l'application"*. | dev | 2026-10-13 |
 | D2 | Where the hands table lives. **Claude's proposal**: one constant in `core`, read by both apps (as `riverDisplay.ts`), a panel to edit it later; a per-year table in `borders.json` only if a century ever needs other hands. | — | open |
 
 **Claude's proposal, from D3 — no smoothing by default on an authored year's lines**: smoothing cuts the
@@ -48,7 +48,7 @@ atlas so we know what we publish.
 
 | | commit | what |
 | --- | --- | --- |
-| 1a | `997cbb1` | the derivation cut where a polity's far side turns from sea to land, the coast read from the anchors' provenance — 11 true borders on the 1100 year |
+| 1a | `997cbb1` | the derivation cut where a territory's far side turns from sea to land, the coast read from the anchors' provenance — 11 true borders on the 1100 year |
 | 1b | `19d316f` | the Cartographer draws the borders in their hands (`core/editor/borderHands.ts`, D2 as proposed), and the status bar names what is under the pointer |
 | 1c | `4799226` | `{Layers}` — eye and opacity for backdrop, fills, coastline, rivers, borders, unclaimed |
 | 3a | `ae34714` | the run overrides dress their own segments only (a defect: one shared anchor dressed a whole border); the arrow's selection reaches `{Line}`, six patterns, this stretch or the whole border |

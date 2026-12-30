@@ -2,7 +2,7 @@
 
 Configuration, all optional:
   PLATES — path to the plates file (default: files/resources/euratlas/plates/plates.json under the repository root)
-  YEAR   — path to the year's polities.json (default: packages/atlas/public/years/1100/polities.json)
+  YEAR   — path to the year's territories.json (default: packages/atlas/public/years/1100/territories.json)
 
 A plate is calibrated by its graticule, read with grid.py: the x of each meridian (one every 5 degrees, from
 `lon0`), and two or more parallels as [y, latitude]. Latitude goes through Mercator, as Euratlas's plates do.
@@ -11,7 +11,7 @@ import json, math, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../..'))
 PLATES = os.environ.get('PLATES', os.path.join(ROOT, 'files/resources/euratlas/plates/plates.json'))
-YEAR = os.environ.get('YEAR', os.path.join(ROOT, 'packages/atlas/public/years/1100/polities.json'))
+YEAR = os.environ.get('YEAR', os.path.join(ROOT, 'packages/atlas/public/years/1100/territories.json'))
 
 
 def M(lat):

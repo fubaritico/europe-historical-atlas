@@ -27,22 +27,22 @@ import { holdersAt, segmentKey, segmentOwners, ringVertices } from './yearMap.mj
  * @param {YearMap} map - the map
  * @param {City} city - the city
  * @returns {{ city: City, verdict: 'ok' | 'wrong' | 'absent' | 'unsourced', wanted: string | null, held: string[] }}
- *   `absent`: the holder is not a polity of the map; `unsourced`: the city has no holder
+ *   `absent`: the holder is not a territory of the map; `unsourced`: the city has no holder
  */
 export function citySide(map, city) {
   const held = holdersAt(map, city.at)
   if (city.holderQid === null) return { city, verdict: 'unsourced', wanted: null, held }
-  const wanted = map.polityByQid.get(city.holderQid) ?? null
+  const wanted = map.territoryByQid.get(city.holderQid) ?? null
   if (wanted === null) return { city, verdict: 'absent', wanted, held }
   return { city, verdict: held.includes(wanted) ? 'ok' : 'wrong', wanted, held }
 }
 
 /**
  * What a planned zone does to a city inside it. A **cession** gives the ground to `to`: the city is right when its
- * sourced holder is `to`. An **overlap** — a disputed zone — adds `to` over the polity already there: the city is right
+ * sourced holder is `to`. An **overlap** — a disputed zone — adds `to` over the territory already there: the city is right
  * when its sourced holder is either (Valtierra stays Zaragoza's under the Aragonese overlap of Arguedas).
  * @param {ReturnType<typeof citySide>} side - the city's side today
- * @param {string} to - the polity the zone goes to, or is added for
+ * @param {string} to - the territory the zone goes to, or is added for
  * @param {boolean} [overlap] - `true` for a disputed zone; a cession by default
  * @returns {'ok' | 'wrong' | 'absent' | 'unsourced'} a city whose holder is not on the map, or has none, keeps that
  *   verdict — the plan cannot set it right
@@ -106,17 +106,17 @@ export function enclaveRule(city, cities) {
 }
 
 /**
- * The spikes: vertices of a polity's rings whose angle is under the threshold.
+ * The spikes: vertices of a territory's rings whose angle is under the threshold.
  * @param {YearMap} map - the map
- * @param {string | undefined} polity - one polity, or every polity
+ * @param {string | undefined} territory - one territory, or every territory
  * @param {(anchor: number) => boolean} [touched] - keeps only the vertices this accepts (the anchors changed); all by default
- * @returns {{ polity: string, anchor: number, at: LonLat, degrees: number }[]} sharpest first
+ * @returns {{ territory: string, anchor: number, at: LonLat, degrees: number }[]} sharpest first
  */
-export function spikes(map, polity, touched = () => true) {
-  return ringVertices(map, polity)
+export function spikes(map, territory, touched = () => true) {
+  return ringVertices(map, territory)
     .filter((v) => touched(v.at) || touched(v.previous) || touched(v.next))
     .map((v) => ({
-      polity: v.polity,
+      territory: v.territory,
       anchor: v.at,
       at: map.anchors[v.at],
       degrees: angleAt(map.anchors[v.previous], map.anchors[v.at], map.anchors[v.next]),
@@ -131,27 +131,27 @@ export function spikes(map, polity, touched = () => true) {
  * angle there cannot be measured — {@link spikes} would drop them without a word, and the measure would read clean
  * where it is blind (the dev's call, 2026-11-08: name them, do not stop).
  * @param {YearMap} map - the map
- * @param {string | undefined} polity - one polity, or every polity
- * @returns {{ polity: string, a: number, b: number, at: LonLat }[]} each doubled segment, once per ring holding it
+ * @param {string | undefined} territory - one territory, or every territory
+ * @returns {{ territory: string, a: number, b: number, at: LonLat }[]} each doubled segment, once per ring holding it
  */
-export function doubledPoints(map, polity) {
-  return ringVertices(map, polity)
+export function doubledPoints(map, territory) {
+  return ringVertices(map, territory)
     .filter((v) => {
       const [p, q] = [map.anchors[v.at], map.anchors[v.next]]
       return v.at !== v.next && p[0] === q[0] && p[1] === q[1]
     })
-    .map((v) => ({ polity: v.polity, a: v.at, b: v.next, at: map.anchors[v.at] }))
+    .map((v) => ({ territory: v.territory, a: v.at, b: v.next, at: map.anchors[v.at] }))
 }
 
 /**
- * The slivers: an anchor a retouch touched that runs within {@link SLIVER_KM} of a segment of the same polity that is
- * not its own neighbour — the thin blade a polity keeps between two of its rings (its outline and a hole) or between two
+ * The slivers: an anchor a retouch touched that runs within {@link SLIVER_KM} of a segment of the same territory that is
+ * not its own neighbour — the thin blade a territory keeps between two of its rings (its outline and a hole) or between two
  * stretches of one ring. Each ring taken alone has no sharp angle there, so {@link spikes} cannot see it: found by the
  * dev at Besalú's tip on 2026-11-08, a Roussillon blade between Besalú and Cerdanya, closed by dragging the neighbour's
  * anchor onto Besalú's.
  * @param {YearMap} map - the map
  * @param {(anchor: number) => boolean} touched - the anchors to examine (those the retouch added or moved)
- * @returns {{ polity: string, anchor: number, at: LonLat, km: number }[]} narrowest first, one per anchor and polity
+ * @returns {{ territory: string, anchor: number, at: LonLat, km: number }[]} narrowest first, one per anchor and territory
  */
 export function slivers(map, touched) {
   const found = new Map()
@@ -170,9 +170,9 @@ export function slivers(map, touched) {
           if (pa[0] === p[0] && pa[1] === p[1]) continue
           if (pb[0] === p[0] && pb[1] === p[1]) continue
           const km = kmToSegment(p, pa, pb)
-          const key = `${claim.polity}#${anchor}`
+          const key = `${claim.territory}#${anchor}`
           if (km < SLIVER_KM && km < (found.get(key)?.km ?? Number.POSITIVE_INFINITY)) {
-            found.set(key, { polity: claim.polity, anchor, at: p, km })
+            found.set(key, { territory: claim.territory, anchor, at: p, km })
           }
         }
       }
@@ -182,42 +182,42 @@ export function slivers(map, touched) {
 }
 
 /**
- * The registry's forgotten dates: polities given a Wikidata id but no `existsFrom` or no `existsTo`. The form proposes
+ * The registry's forgotten dates: territories given a Wikidata id but no `existsFrom` or no `existsTo`. The form proposes
  * Wikidata's dates beside the id, and the step that takes them — « Use » — is forgotten mid-gesture (four counties on
  * 2026-11-08); this measure catches it at the end of a zone, so no one has to remember (the dev's call, same day).
  * @param {YearMap} map - the map
  * @returns {{ id: string, name: string, wikidata: string, missing: ('existsFrom' | 'existsTo')[] }[]} by id
  */
-export function undatedPolities(map) {
+export function undatedTerritories(map) {
   return map.registry
-    .filter((polity) => typeof polity.wikidata === 'string' && polity.wikidata !== '')
-    .map((polity) => ({
-      id: polity.id,
-      name: polity.name,
-      wikidata: /** @type {string} */ (polity.wikidata),
+    .filter((territory) => typeof territory.wikidata === 'string' && territory.wikidata !== '')
+    .map((territory) => ({
+      id: territory.id,
+      name: territory.name,
+      wikidata: /** @type {string} */ (territory.wikidata),
       missing: /** @type {('existsFrom' | 'existsTo')[]} */ (
-        ['existsFrom', 'existsTo'].filter((field) => typeof polity[field] !== 'number')
+        ['existsFrom', 'existsTo'].filter((field) => typeof territory[field] !== 'number')
       ),
     }))
-    .filter((polity) => polity.missing.length > 0)
+    .filter((territory) => territory.missing.length > 0)
     .sort((a, b) => a.id.localeCompare(b.id))
 }
 
 /**
- * The stiff segments: borders between two polities longer than the threshold, each counted once. **Land borders only**:
- * a segment one polity holds alone — a coast, an edge on unclaimed ground — is not listed, or every straight stretch of
+ * The stiff segments: borders between two territories longer than the threshold, each counted once. **Land borders only**:
+ * a segment one territory holds alone — a coast, an edge on unclaimed ground — is not listed, or every straight stretch of
  * Cliopatria's coasts would drown the borders (decide.md says so).
  * @param {YearMap} map - the map
- * @param {string | undefined} polity - only the borders of this polity, or every border
- * @returns {{ a: number, b: number, km: number, polities: string[] }[]} longest first
+ * @param {string | undefined} territory - only the borders of this territory, or every border
+ * @returns {{ a: number, b: number, km: number, territories: string[] }[]} longest first
  */
-export function stiffSegments(map, polity) {
+export function stiffSegments(map, territory) {
   const out = []
   for (const [key, owners] of segmentOwners(map)) {
-    if (owners.size < 2 || (polity !== undefined && !owners.has(polity))) continue
+    if (owners.size < 2 || (territory !== undefined && !owners.has(territory))) continue
     const [a, b] = key.split('-').map(Number)
     const km = kmBetween(map.anchors[a], map.anchors[b])
-    if (km > STIFF_SEGMENT_KM) out.push({ a, b, km, polities: [...owners].sort() })
+    if (km > STIFF_SEGMENT_KM) out.push({ a, b, km, territories: [...owners].sort() })
   }
   return out.sort((x, y) => y.km - x.km)
 }
@@ -276,22 +276,22 @@ export function nearestRiver(point, rivers) {
 }
 
 /**
- * A border walked every few kilometres: one sample per step along each land segment of a polity's rings, with the
+ * A border walked every few kilometres: one sample per step along each land segment of a territory's rings, with the
  * neighbour across it.
  * @param {YearMap} map - the map
- * @param {string} polity - the polity
+ * @param {string} territory - the territory
  * @returns {{ at: LonLat, neighbour: string | null, stepKm: number }[][]} one list per ring, in ring order;
  *   `neighbour` is `null` along a coast or unclaimed ground
  */
-export function borderSamples(map, polity) {
+export function borderSamples(map, territory) {
   const owners = segmentOwners(map)
   return map.claims
-    .filter((claim) => claim.polity === polity)
+    .filter((claim) => claim.territory === territory)
     .flatMap((claim) => claim.rings)
     .map((ring) =>
       ring.flatMap((a, k) => {
         const b = ring[(k + 1) % ring.length]
-        const others = [...(owners.get(segmentKey(a, b)) ?? [])].filter((p) => p !== polity).sort()
+        const others = [...(owners.get(segmentKey(a, b)) ?? [])].filter((p) => p !== territory).sort()
         const points = sampleSegment(map.anchors[a], map.anchors[b], RIVER_SAMPLE_KM).slice(0, -1)
         const stepKm = kmBetween(map.anchors[a], map.anchors[b]) / Math.max(1, points.length)
         return points.map((at) => ({
@@ -304,18 +304,18 @@ export function borderSamples(map, polity) {
 }
 
 /**
- * The river candidates of a polity: runs of its land borders whose samples all stay near one river, over a length
+ * The river candidates of a territory: runs of its land borders whose samples all stay near one river, over a length
  * that makes it a course — measured sample by sample, because a long straight segment can graze a river along half
  * its length (the Tagus in 1100: no segment wholly near, 180 km of samples within 8 km).
  * @param {YearMap} map - the map
- * @param {string} polity - the polity
+ * @param {string} territory - the territory
  * @param {readonly River[]} rivers - the rivers
  * @returns {{ river: string | null, neighbour: string, km: number, from: LonLat, to: LonLat, maxGapKm: number }[]}
  *   longest first
  */
-export function riverCandidates(map, polity, rivers) {
+export function riverCandidates(map, territory, rivers) {
   const out = []
-  for (const samples of borderSamples(map, polity)) {
+  for (const samples of borderSamples(map, territory)) {
     let run = null
     const flush = () => {
       if (run !== null && run.km >= RIVER_MIN_RUN_KM) {

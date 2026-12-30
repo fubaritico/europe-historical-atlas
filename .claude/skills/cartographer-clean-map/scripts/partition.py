@@ -1,9 +1,9 @@
-"""Rebuild the polities touching a box as ONE partition (the dev, 2026-11-29: borders that do not share their points,
+"""Rebuild the territories touching a box as ONE partition (the dev, 2026-11-29: borders that do not share their points,
 white dots between neighbours, unclaimed zones in the Empire). All their outlines are noded together and cut into
-faces; each face goes to the polity whose fill holds it; a face held by two (an overlap) goes to the one it shares the
+faces; each face goes to the territory whose fill holds it; a face held by two (an overlap) goes to the one it shares the
 longest edge with; a face held by none (a gap) is filled — by the sheets of the year inside it when it has some (their holder
-climbed to a polity of the map), else by the neighbour with the longest shared edge (deduced, listed). Each polity is
-written back from its faces, so two neighbours share the very same points. Polities outside the set are untouched;
+climbed to a territory of the map), else by the neighbour with the longest shared edge (deduced, listed). Each territory is
+written back from its faces, so two neighbours share the very same points. Territories outside the set are untouched;
 their points are reused by position. Unused anchors are dropped at the end (all rings renumbered).
 usage: py partition.py <map> lon0,lat0,lon1,lat1 [--write]"""
 import os as _os
@@ -12,7 +12,7 @@ import json, sys, math, time, collections
 sys.path.insert(0, ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from holder_polity import polity_of  # noqa: E402
+from holder_territory import territory_of  # noqa: E402
 from shapely.geometry import box, Polygon, Point
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -20,14 +20,14 @@ T0 = time.perf_counter(); log = lambda m: print(f'[partition] {m} — {time.perf
 mp = sys.argv[1].rstrip('/'); B = box(*[float(x) for x in sys.argv[2].split(',')]); LAT = B.centroid.y
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(LAT))
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
-d = json.load(open(mp + '/polities.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['polities']}
+d = json.load(open(mp + '/territories.json')); reg = {p['id']: p for p in json.load(open(mp + '/registry.json'))['territories']}
 A, S = d['anchors'], d['anchorSource']
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 ids = [i for i, g in F.items() if g.intersects(B)]
-log(f'1/6 {len(ids)} polities touching the box')
+log(f'1/6 {len(ids)} territories touching the box')
 lines = []
 for c in d['claims']:
-    if c['polity'] in ids:
+    if c['territory'] in ids:
         for r in c['rings']:
             pts = [tuple(A[n]) for n in r]
             if len(pts) >= 3: lines.append(shapely.LineString(pts + [pts[0]]))
@@ -42,12 +42,12 @@ for k, f in enumerate(faces):
     hold = [ids[j] for j in ft.query(p) if F[ids[j]].contains(p)]
     if len(hold) == 1: owner[k] = hold[0]
     elif hold: multi[k] = hold
-    elif any(F[o].contains(p) for o in outside_tree_query(p)): owner[k] = None   # a hole of a polity of the set filled by one outside it (Milan in the kingdom of Italy, 2026-12-03): not a gap
+    elif any(F[o].contains(p) for o in outside_tree_query(p)): owner[k] = None   # a hole of a territory of the set filled by one outside it (Milan in the kingdom of Italy, 2026-12-03): not a gap
     else: none.append(k)
 log(f'3/6 faces held by one: {len(owner)}, by several: {len(multi)}, by none: {len(none)}')
 facet = STRtree(faces)
 def edges(k):
-    """polity → length of the edge face k shares with that polity's assigned faces"""
+    """territory → length of the edge face k shares with that territory's assigned faces"""
     out = collections.Counter(); f = faces[k]
     for j in facet.query(f):
         if j != k and j in owner:
@@ -56,9 +56,9 @@ def edges(k):
     return out
 # the sheets of the year, to vote on a gap
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
-byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
+byt = {p['cmsId']: i for i, p in reg.items() if p.get('cmsId') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
-sheets = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x, byt, byw)) for x in c['cities']
+sheets = [(Point(x['place']['lon'], x['place']['lat']), territory_of(x, byt, byw)) for x in c['cities']
           if x['date'].get('at', {}).get('year') == d['year'] and x['place'].get('lon') is not None]
 sheets = [(p, i) for p, i in sheets if i]
 st = STRtree([p for p, _ in sheets])
@@ -110,7 +110,7 @@ for k in sorted(none, key=lambda k: faces[k].area):
                 if ln.length == 0: continue
                 n = max(int(ln.length / (2 / 111.32)), 1)
                 for q in range(n + 1): seeds.append(ln.interpolate(q / n, normalized=True)); slab.append(i)
-        for j in st.query(f):   # only sheets of the polities rebuilt here: a far holder's sheet would rebuild it from this piece alone
+        for j in st.query(f):   # only sheets of the territories rebuilt here: a far holder's sheet would rebuild it from this piece alone
             if f.contains(sheets[j][0]) and sheets[j][1] in ids: seeds.append(sheets[j][0]); slab.append(sheets[j][1])
         if seeds:
             cells = shapely.get_parts(shapely.voronoi_polygons(shapely.MultiPoint(seeds), extend_to=f.envelope.buffer(0.5)))
@@ -125,7 +125,7 @@ for k in sorted(none, key=lambda k: faces[k].area):
             report.append((round(a), [round(v, 2) for v in f.representative_point().coords[0]], 'shared', ', '.join(f'{i} {km2(unary_union(ps)):.0f}' for i, ps in sorted(parts.items(), key=lambda t: -unary_union(t[1]).area)[:6])))
             continue
     if votes:
-        # a polity of the registry with no outline anywhere, named by sheets inside the gap, has nowhere else: it takes it
+        # a territory of the registry with no outline anywhere, named by sheets inside the gap, has nowhere else: it takes it
         undrawn = {i: n for i, n in votes.items() if i not in F}
         pool = undrawn or votes; top = max(pool.values()); tied = [i for i, n in pool.items() if n == top]
         if len(tied) > 1:
@@ -146,18 +146,18 @@ new = collections.defaultdict(list)
 for k, i in owner.items():
     if i: new[i].append(faces[k])
 for i, g in shared + shared_ov: new[i].append(g)
-# a polity outside the box that receives a gap keeps its own ground (2026-12-03: a box run over Veneto rebuilt Eichstätt,
+# a territory outside the box that receives a gap keeps its own ground (2026-12-03: a box run over Veneto rebuilt Eichstätt,
 # Milan, Savoy from the one piece their sheets won, and dropped the rest)
 geom = {i: unary_union(fs + ([F[i]] if i in F and i not in ids else [])).buffer(0) for i, fs in new.items()}
 lost = [i for i in ids if i not in geom]
-log(f'5/6 {len(geom)} polities rebuilt; lost: {lost}')
-if lost: raise SystemExit('a polity lost all its ground: stop')
+log(f'5/6 {len(geom)} territories rebuilt; lost: {lost}')
+if lost: raise SystemExit('a territory lost all its ground: stop')
 index = {}
 for n, a in enumerate(A): index.setdefault((a[0], a[1]), n)
-before = {cl['polity']: sum(len(r) for r in cl['rings']) for cl in d['claims']}
+before = {cl['territory']: sum(len(r) for r in cl['rings']) for cl in d['claims']}
 src = S[0]; added = 0
 for cl in d['claims']:
-    i = cl['polity']
+    i = cl['territory']
     if i not in geom: continue
     out = []
     for p in polys(geom[i]):
@@ -170,7 +170,7 @@ for cl in d['claims']:
             if len(idx) > 1 and idx[0] == idx[-1]: idx.pop()
             if len(set(idx)) >= 3: out.append(idx)
     cl['rings'] = out
-have = {cl['polity'] for cl in d['claims']}
+have = {cl['territory'] for cl in d['claims']}
 for i in geom:
     if i in have: continue
     out = []
@@ -182,14 +182,14 @@ for i in geom:
                 if n is None: n = len(A); A.append([x, y]); S.append(src); index[(x, y)] = n; added += 1
                 if not idx or idx[-1] != n: idx.append(n)
             if len(set(idx)) >= 3: out.append(idx)
-    d['claims'].append({'polity': i, 'rings': out}); before[i] = 0
+    d['claims'].append({'territory': i, 'rings': out}); before[i] = 0
     print(f'   new outline: {i}, {km2(geom[i]):.0f} km²')
 used = sorted({n for cl in d['claims'] for r in cl['rings'] for n in r})
 ren = {o: k for k, o in enumerate(used)}
 d['anchors'] = [A[o] for o in used]; d['anchorSource'] = [S[o] for o in used]
 for cl in d['claims']: cl['rings'] = [[ren[n] for n in r] for r in cl['rings']]
-after = {cl['polity']: sum(len(r) for r in cl['rings']) for cl in d['claims']}
-print(f'   points of the rebuilt polities: {sum(before[i] for i in geom)} → {sum(after[i] for i in geom)}; anchors of the map: {len(A)} → {len(d["anchors"])}')
+after = {cl['territory']: sum(len(r) for r in cl['rings']) for cl in d['claims']}
+print(f'   points of the rebuilt territories: {sum(before[i] for i in geom)} → {sum(after[i] for i in geom)}; anchors of the map: {len(A)} → {len(d["anchors"])}')
 if '--write' in sys.argv:
-    json.dump(d, open(mp + '/polities.json', 'w'), ensure_ascii=False, indent=2); log(f'6/6 written {mp}/polities.json')
+    json.dump(d, open(mp + '/territories.json', 'w'), ensure_ascii=False, indent=2); log(f'6/6 written {mp}/territories.json')
 else: log('6/6 plan only')

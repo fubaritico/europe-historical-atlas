@@ -52,7 +52,7 @@ export function rebuildNames(context: LayerContext): void {
   tellTheCities(context, null)
   const relief = handles.relief
   if (yearNames === null || nameSheet === null || relief === null) return
-  const polities = sources.regionSet?.authored?.year.registry.polities ?? []
+  const territories = sources.regionSet?.authored?.year.registry.territories ?? []
   handles.names = createNameLayer({
     names: yearNames,
     sheet: nameSheet,
@@ -62,9 +62,9 @@ export function rebuildNames(context: LayerContext): void {
     haloOpacity: NAME_HALO_OPACITY,
     haloCells: NAME_HALO_CELLS,
     blurMethod,
-    inverted: dev.names.tribesInverted ? tribeIds(polities) : new Set(),
+    inverted: dev.names.tribesInverted ? tribeIds(territories) : new Set(),
     // A distant country's name is a country's, faint and with no white edge (CARTO-447).
-    faint: distantIds(polities),
+    faint: distantIds(territories),
     faintOpacity: DISTANT_NAME_OPACITY,
   })
   handles.names.object.scale.setY(relief.scale.y)

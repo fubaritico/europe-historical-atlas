@@ -33,13 +33,14 @@ export const READY_YEAR_FILE = 'year.ready.bin'
  * at the relief's frame (ATLAS-566, 2026-12-09) — a file of 3 holds lines run out over the margin; 6 since the tribes'
  * vertices are shared and their indices written as differences (2026-12-15) — a file of 4 holds three vertices a
  * triangle, six times the vertices (5, the indices as they are, lived an hour on the coder's machine, never published);
- * 7 since a polity drawn with no fill lays an empty stripe in a hatch (CORE-486, 2026-12-17) — a file of 6 left such a
+ * 7 since a territory drawn with no fill lays an empty stripe in a hatch (CORE-486, 2026-12-17) — a file of 6 left such a
  * piece unhatched; 8 since a hatch's band depth is chosen from its painted stripes only (Copilot's review of PR #9,
- * 2026-12-20) — a file of 7 may give a piece the band of its uncoloured polity; 9 since a vassal tribe is folded into
+ * 2026-12-20) — a file of 7 may give a piece the band of its uncoloured territory; 9 since a vassal tribe is folded into
  * its suzerain from afar (ATLAS-828, 2026-12-29) — a file of 8 holds no level a tribe is drawn from; 10 since a
- * people and its vassal peoples are one ground from afar (2026-12-29) — a file of 9 holds no level a tribe gives way at.
+ * people and its vassal peoples are one ground from afar (2026-12-29) — a file of 9 holds no level a tribe gives way at;
+ * 11 since what a map draws is named a territory in the file too (CARTO-844, 2026-12-30).
  */
-export const READY_YEAR_VERSION = 10
+export const READY_YEAR_VERSION = 11
 
 /** The four bytes that open the file. */
 const MAGIC = [0x45, 0x48, 0x41, 0x59] as const

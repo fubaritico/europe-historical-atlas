@@ -21,7 +21,7 @@ function pressedOn(target: Element, init: KeyboardEventInit, canvas: Element): b
   return answer
 }
 
-/** A canvas in the page, and a list beside it — `{Polities}`. */
+/** A canvas in the page, and a list beside it — `{Territories}`. */
 function page() {
   const canvas = document.body.appendChild(document.createElement('canvas'))
   const list = document.body.appendChild(document.createElement('ul'))

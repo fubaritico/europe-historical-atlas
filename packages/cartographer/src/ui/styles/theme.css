@@ -9,7 +9,7 @@
  *
  * **Every colour here is ours**, from `files/plans/cartographer/design/chrome.css`, and each is declared
  * once: the palette first, then the design system's colour roles pointing at it. Nothing is invented,
- * and `theme.test.ts` checks the contrast of every pair the polity form will show.
+ * and `theme.test.ts` checks the contrast of every pair the territory form will show.
  *
  * **Since fubaritico-ds 0.7.0 every role is named after what it paints** (`--color-<what>-<role>`), and
  * a role left unset keeps the design system's light value — silently, so each one the chrome paints is
@@ -31,7 +31,7 @@
   --ink: #e8e3d8; /* primary text */
   --ink-dim: #a49a8c; /* secondary text — 5.23:1 on --panel */
   --ink-off: #7d7468; /* a field's boundary — 3.54:1 on --bg, over 1.4.11's 3:1 */
-  --accent: #5b93d6; /* selection blue — RESERVED, never served to a polity; the focus ring */
+  --accent: #5b93d6; /* selection blue — RESERVED, never served to a territory; the focus ring */
   --warn: #c86a52; /* refusal, an invalid field; a city with no holder (CARTO-386) */
   --caution: #d9b44a; /* to correct on the map: a city on the wrong side, a holder not drawn yet (CARTO-386) */
   --alert-warning: #e8912d; /* a warning alert, its edge, text and glyph (the dev, 2026-11-16) */

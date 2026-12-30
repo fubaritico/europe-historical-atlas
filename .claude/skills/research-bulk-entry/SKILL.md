@@ -16,7 +16,7 @@ metadata:
 > (`workspaces/<skill>/`, `atlas et livres/`, `cartes/cartotheque/`).
 
 **Outcome**: every place a source attests at the year is in the base, each with the page's own sentence as its line of
-existence, and its holder only as the region's note read it in books (below — never the polity drawn under it); the run is checked by script against the base; what will serve again
+existence, and its holder only as the region's note read it in books (below — never the territory drawn under it); the run is checked by script against the base; what will serve again
 (the reading register, the dated extracts, the verdicts, the notes) is kept; the downloaded copies are deleted. Written
 2026-11-18 from the night of 17–18/11 (1 389 places of western Germany, two waves of 8 agents) and from the dev's call
 that day: _"the disk is lent — it must stay tidy, never cluttered or saturated"_ (`.claude/roles/historian.md`).
@@ -29,14 +29,14 @@ The rules of entry are `/research-enter-in-cms`'s and the rules of reading `/res
 2026-12-09); **Wikipedia only the second, the priming of a research — never a point of validation** (the dev, 2026-11-23).
 
 The ten steps below prove one thing only: **that a place existed at the year**, by its page's sentence. **They never
-give a holder.** A place takes its district's holder from the region's note; the polity drawn under it is never used
+give a holder.** A place takes its district's holder from the region's note; the territory drawn under it is never used
 (`/research-find-sources`, « Never » and « The run »):
 
 1. **Before any place of a region**: the region's holders at the year are read in books — the works its Wikipedia
    pages cite (listed from the pages, the most cited first), their notes, bibliography and index, the atlases on disk,
    the BnF — district by district, every attempt logged in `workspaces/bulk-entry/registre/attempts.jsonl`, the result in the region's note
    (`/Volumes/Acer/atlas-historien/workspaces/find-sources/<year>/<zone>/resultats/note-de-region.md`: holders, chain, index references, attempts counted).
-2. **A place takes the holder of its district from that note**, with the book's line and quotation. **The polity
+2. **A place takes the holder of its district from that note**, with the book's line and quotation. **The territory
    drawn under the point is not used at all** — not as a holder, not as a check (the dev, 2026-11-23: _"we do not care
    whether the city is in the country drawn"_). What step 8
    checks is only that the base holds what was read — the quotation, the source, the name — never an agreement with
@@ -77,7 +77,7 @@ Nothing of a run is on the Mac's disk, not even the session's scratchpad; the Py
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | ------------------------- |
 | 0   | **Before**: **say what the run will cost and what dominates it** (pages, round trips, tokens, hours — measured), with the cheaper way, unasked (`roles/historian.md`, « SAY WHAT COSTS »); give him the journal's `tail -f` command; run `region_gate.py` (refused → the books first, « The holder is read in books first »); write the resume point in `next-historian.md`; the reading is `/research-find-sources`'s hunt — `chasse.py`, `chasse_zone.py` for many lots, three processes at most, never a team of agents (2026-12-15); a year already in base: the correction mode (`bilan_base.py`)             | a resumable run                   | —                         |
 | 1   | **Candidates**: a list from Wikidata (QLever) or a pool; drop a QID already in the base and a point within 1.5 km of a sheet of the year (one sign per place)                                                                  | `cand.json`                       | `cand.py`                 |
-| 2   | **Place data**: name (fr, else de/en label — **Wikidata's label is the present name, which the place bears; a name of the time that differs is a record of `period-names`, read in the sources at step 3**, `/research-enter-in-cms` « The place »), country, region (the CMS rule: P17, first-level division of P131*), **its district and the territory the region's note puts it under the authority of (`underAuthorityOf` in `holders.json`, REPO-783; no title any more) — none when the note has none; never the polity drawn under the point** | `meta.json`                       | `meta.py`                 |
+| 2   | **Place data**: name (fr, else de/en label — **Wikidata's label is the present name, which the place bears; a name of the time that differs is a record of `period-names`, read in the sources at step 3**, `/research-enter-in-cms` « The place »), country, region (the CMS rule: P17, first-level division of P131*), **its district and the territory the region's note puts it under the authority of (`underAuthorityOf` in `holders.json`, REPO-783; no title any more) — none when the note has none; never the territory drawn under the point** | `meta.json`                       | `meta.py`                 |
 | 3   | **Reading**: the **rendered** page, once, through the REST API (`/api/rest_v1/page/html/`, 4 threads), said in the journal                                                                                                     | `rend/` (temporary)               | `fetch_rest.py`           |
 | 4   | *(no step: the number stays so that the others do not move)*                                                                                                                                                                  | —                                 | —                         |
 | 5   | **Sorting**: agents (Sonnet) read up to 5 dated sentences per place and return **the index** of the one proving the place at the year, never a copied sentence; I read 25 random yes and 8 no per lot before going on          | `verdict-*.json`                  | the sorting prompt below  |

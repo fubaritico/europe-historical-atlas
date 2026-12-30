@@ -10,17 +10,17 @@ ROOT = _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..', '..', '.
 sys.path.insert(0, ROOT + '/.claude/skills/cartographer-draw-from-plate/scripts')
 import compose, shapely
 sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
-from holder_polity import polity_of  # noqa: E402
+from holder_territory import territory_of  # noqa: E402
 from shapely.geometry import Point, LineString, Polygon, MultiPoint, box
 from shapely.ops import nearest_points, unary_union
 m = sys.argv[1].rstrip('/'); KM = float(sys.argv[sys.argv.index('--km') + 1]) if '--km' in sys.argv else 40
 ENC = float(sys.argv[sys.argv.index("--enc-km") + 1]) if "--enc-km" in sys.argv else 15
-d = json.load(open(m + '/polities.json')); reg = {p['id']: p for p in json.load(open(m + '/registry.json'))['polities']}
+d = json.load(open(m + '/territories.json')); reg = {p['id']: p for p in json.load(open(m + '/registry.json'))['territories']}
 F = {i: g.buffer(0) for i, g in compose.fills(d, reg).items()}
 c = {'cities': compose.year_sheets(d['year'])}   # the export, cut a file a year (CMS-676)
-byt = {p['territory']: i for i, p in reg.items() if p.get('territory') is not None}
+byt = {p['cmsId']: i for i, p in reg.items() if p.get('cmsId') is not None}
 byw = {p['wikidata']: i for i, p in reg.items() if p.get('wikidata')}
-S = [(Point(x['place']['lon'], x['place']['lat']), polity_of(x, byt, byw)) for x in c['cities']
+S = [(Point(x['place']['lon'], x['place']['lat']), territory_of(x, byt, byw)) for x in c['cities']
      if x['date'].get('at', {}).get('year') == d['year'] and x['place'].get('lon') is not None]
 polys = lambda g: [] if g.is_empty else [g] if isinstance(g, Polygon) else [q for p in getattr(g, 'geoms', []) for q in polys(p)]
 km2 = lambda g: g.area * 111.32 ** 2 * math.cos(math.radians(g.centroid.y))
@@ -74,7 +74,7 @@ if '--write' in sys.argv and gives:
     cut = unary_union([g for gs in gives.values() for g in gs])
     for i, h in F.items():
         if i not in G and h.intersects(cut): G[i] = h.difference(cut).buffer(0)
-    claims = {cl['polity']: cl for cl in d['claims']}
+    claims = {cl['territory']: cl for cl in d['claims']}
     for i, g in G.items():
         out = []
         for pg in polys(g):
@@ -86,4 +86,4 @@ if '--write' in sys.argv and gives:
                     if not idx or idx[-1] != n: idx.append(n)
                 if len(set(idx)) >= 3: out.append(idx)
         claims[i]['rings'] = out
-    json.dump(d, open(m + '/polities.json', 'w'), ensure_ascii=False, indent=2); print('written', m)
+    json.dump(d, open(m + '/territories.json', 'w'), ensure_ascii=False, indent=2); print('written', m)

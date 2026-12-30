@@ -1,5 +1,5 @@
 // Spike (image tiles, files/plans/atlas/image-tiles.md, step 3a): a year's closest tier painted into pictures over a
-// window, each pixel the polity it belongs to and its distance to the nearest edge; the tiles' weight measured, and a
+// window, each pixel the territory it belongs to and its distance to the nearest edge; the tiles' weight measured, and a
 // preview in colours at the scale of the closest zoom, to compare with the atlas.
 //
 // Run from the repository root, under Node 24:
@@ -55,7 +55,7 @@ let s = t()
 const { regions } = readYearOnDisk(yearsDir, year, bbox)
 const readMs = t() - s
 
-// The polities in the window's own coordinates: a pixel centre at (col + 0.5) / width.
+// The territories in the window's own coordinates: a pixel centre at (col + 0.5) / width.
 s = t()
 const local = regions.map((region) => ({
   ...region,
@@ -131,7 +131,7 @@ function png(rgba: Uint8Array, w: number, h: number): Buffer {
   ])
 }
 
-// The tiles as the build would write them: R, G the polity's index plus one (0 = no one), B the distance.
+// The tiles as the build would write them: R, G the territory's index plus one (0 = no one), B the distance.
 s = t()
 const tilesX = width / tilePx
 const tilesY = height / tilePx
@@ -165,7 +165,7 @@ writeFileSync(
   JSON.stringify({ year, u0, v0, tileU, tileV, tilesX, tilesY, tilePx, bandKm: BAND_KM, files })
 )
 
-// The preview: each polity a colour from its index, darker toward its edge over the band (the vassals' shade, 0.74),
+// The preview: each territory a colour from its index, darker toward its edge over the band (the vassals' shade, 0.74),
 // a thin dark line where the distance is under a pixel — what the shader would draw.
 const preview = new Uint8Array(width * height * 4)
 for (let i = 0; i < width * height; i++) {

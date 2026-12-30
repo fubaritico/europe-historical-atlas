@@ -5,7 +5,7 @@ import { SOVEREIGN_BAND_WIDTH_KM, VASSAL_BAND_WIDTH_KM } from '../data/vassalBan
 import {
   IMAGE_BAND_KM,
   IMAGE_DISTANCE_STEPS,
-  IMAGE_MAX_POLITIES,
+  IMAGE_MAX_TERRITORIES,
   IMAGE_TIERS,
   IMAGE_TILES_VERSION,
   distanceStep,
@@ -25,10 +25,10 @@ import type { Region } from '../data/regionSource'
 import type { RgbColor } from '../utils/color'
 
 /**
- * A rectangle of the map as a polity.
+ * A rectangle of the map as a territory.
  * @param name - its name
  * @param box - west, north, east, south, normalized
- * @returns the polity
+ * @returns the territory
  */
 function rect(name: string, [w, n, e, s]: [number, number, number, number]): Region {
   return {
@@ -50,7 +50,7 @@ const BLUE: RgbColor = { r: 40, g: 80, b: 200 }
 const GOLD: RgbColor = { r: 210, g: 170, b: 60 }
 
 /**
- * A map of 512 × 512 cells — one tile of the farthest tier over its north-west quarter — holding two polities side by side
+ * A map of 512 × 512 cells — one tile of the farthest tier over its north-west quarter — holding two territories side by side
  * in its north-west quarter: at level 0 both wear blue, one block; at level 1 the east one wears gold.
  * @returns the year
  */
@@ -72,7 +72,7 @@ function twoNeighbours(): ImageTileYear {
 }
 
 /**
- * The polity index and the two distance bytes of a tile's pixel.
+ * The territory index and the two distance bytes of a tile's pixel.
  * @param pixels - the tile
  * @param tilePx - its side
  * @param x - the column
@@ -98,10 +98,10 @@ function smallMap(): ImageTileYear {
 
 describe('imageTiles', () => {
   describe('happy path', () => {
-    it('paints each pixel with the polity that holds it', () => {
+    it('paints each pixel with the territory that holds it', () => {
       const tile = paintImageTile(twoNeighbours(), { tier: 0, tx: 0, ty: 0 })
       const side = IMAGE_TIERS[0]?.tilePx ?? 0
-      // The tile is the map's 256 west and north cells: the West polity's middle at a fifth, the East's at seven tenths.
+      // The tile is the map's 256 west and north cells: the West territory's middle at a fifth, the East's at seven tenths.
       expect(tile).not.toBeNull()
       expect(pixelAt(tile ?? new Uint8Array(), side, side * 0.3, side * 0.5)[0]).toBe(1)
       expect(pixelAt(tile ?? new Uint8Array(), side, side * 0.7, side * 0.5)[0]).toBe(2)
@@ -117,7 +117,7 @@ describe('imageTiles', () => {
       expect(below).toBeLessThanOrEqual(distanceStep(3.8))
     })
 
-    it('describes every tier of a year, the tiles holding a polity listed', () => {
+    it('describes every tier of a year, the tiles holding a territory listed', () => {
       const taken: string[] = []
       const meta = paintImageTiles(smallMap(), 'key', ({ at }) => {
         taken.push(`${String(at.tier)}/${String(at.tx)}/${String(at.ty)}`)
@@ -190,7 +190,7 @@ describe('imageTiles', () => {
 
     // The dev, 2026-12-14: a browser that decodes the picture multiplies the colour by the alpha (Safari, measured):
     // the alpha carries nothing, full everywhere.
-    it('leaves every pixel’s alpha full, the polity and its distances in the three colours', () => {
+    it('leaves every pixel’s alpha full, the territory and its distances in the three colours', () => {
       const tile = paintImageTile(smallMap(), { tier: 0, tx: 0, ty: 0 })
       if (tile === null) throw new Error('test: nothing painted')
       const alphas = new Set(tile.filter((_, i) => i % 4 === 3))
@@ -226,16 +226,16 @@ describe('imageTiles', () => {
   })
 
   describe('unmanaged errors', () => {
-    it('refuses a year of more polities than the tiles tell apart, naming the count', () => {
+    it('refuses a year of more territories than the tiles tell apart, naming the count', () => {
       const year = smallMap()
       const many = {
         ...year,
         regions: Array.from(
-          { length: IMAGE_MAX_POLITIES + 1 },
+          { length: IMAGE_MAX_TERRITORIES + 1 },
           () => year.regions[0] ?? rect('A', [0, 0, 1, 1])
         ),
       }
-      expect(() => paintImageTile(many, { tier: 0, tx: 0, ty: 0 })).toThrow('4096 polities')
+      expect(() => paintImageTile(many, { tier: 0, tx: 0, ty: 0 })).toThrow('4096 territories')
     })
 
     it('refuses a description that is no object', () => {
@@ -266,11 +266,11 @@ describe('imageTiles', () => {
       expect(westLast).toBeGreaterThan(eastFirst)
     })
 
-    it('paints no tile where no polity is', () => {
+    it('paints no tile where no territory is', () => {
       expect(paintImageTile(twoNeighbours(), { tier: 0, tx: 1, ty: 1 })).toBeNull()
     })
 
-    it('fills a tile a polity covers whole, none of its points inside', () => {
+    it('fills a tile a territory covers whole, none of its points inside', () => {
       const year = {
         ...twoNeighbours(),
         regions: [rect('All', [-0.1, -0.1, 1.1, 1.1])],
@@ -296,11 +296,11 @@ describe('groupLevelsOf', () => {
       return chain[Math.min(level, chain.length - 1)] ?? id
     },
   }
-  const regions = [{ polityId: 'saxony' }, { polityId: 'bavaria' }, { polityId: 'tribe' }]
+  const regions = [{ territoryId: 'saxony' }, { territoryId: 'bavaria' }, { territoryId: 'tribe' }]
   const ORANGE: RgbColor = { r: 200, g: 110, b: 60 }
 
   describe('happy path', () => {
-    it('groups each polity by the suzerain whose colour it wears at each level, whatever the colours', () => {
+    it('groups each territory by the suzerain whose colour it wears at each level, whatever the colours', () => {
       const tints = [ORANGE, ORANGE, BLUE]
       const groups = groupLevelsOf(regions, [tints, tints, tints], homage)
       expect(groups[0]?.[0]).toBe(groups[0]?.[1])
@@ -310,13 +310,13 @@ describe('groupLevelsOf', () => {
   })
 
   describe('variants', () => {
-    it('makes a polity with no tint at a level a block of its own', () => {
+    it('makes a territory with no tint at a level a block of its own', () => {
       const groups = groupLevelsOf(regions, [[ORANGE, ORANGE, null]], homage)
       expect(groups[0]).toEqual([0, 0, -4])
     })
 
-    it('makes a polity with no id a block of its own', () => {
-      const groups = groupLevelsOf([{}, { polityId: 'saxony' }], [[ORANGE, ORANGE]], homage)
+    it('makes a territory with no id a block of its own', () => {
+      const groups = groupLevelsOf([{}, { territoryId: 'saxony' }], [[ORANGE, ORANGE]], homage)
       expect(groups[0]).toEqual([-2, 0])
     })
   })

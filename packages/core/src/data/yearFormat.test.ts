@@ -6,15 +6,15 @@ import {
   runBorderSchema,
   yearBordersSchema,
   yearClaimSchema,
-  yearPolitiesSchema,
-  yearPolitySchema,
   yearRegistrySchema,
+  yearTerritoriesSchema,
+  yearTerritorySchema,
 } from './yearFormat'
 
-import type { YearBorders, YearPolities, YearPolity, YearRegistry } from './yearFormat'
+import type { YearBorders, YearRegistry, YearTerritories, YearTerritory } from './yearFormat'
 
 /** The Kingdom of France as OHM actually holds it at 1100 — no Wikidata id there, measured 2026-09-27. */
-const polity: YearPolity = {
+const territory: YearTerritory = {
   id: 'fr-couronne',
   name: 'Reaume de France',
   rank: 'kingdom',
@@ -26,9 +26,9 @@ const polity: YearPolity = {
   wikidata: 'Q237131',
 }
 
-const registry: YearRegistry = { version: 1, year: 1100, polities: [polity] }
+const registry: YearRegistry = { version: 1, year: 1100, territories: [territory] }
 
-const polities: YearPolities = {
+const territories: YearTerritories = {
   version: 1,
   year: 1100,
   sources: [{ id: 0, name: 'Natural Earth 10m coastline', licence: 'public domain' }],
@@ -38,7 +38,7 @@ const polities: YearPolities = {
     [2.5, 49],
   ],
   anchorSource: [0, 0, 0],
-  claims: [{ polity: 'fr-couronne', rings: [[0, 1, 2]] }],
+  claims: [{ territory: 'fr-couronne', rings: [[0, 1, 2]] }],
   deliberateGaps: [],
 }
 
@@ -69,7 +69,7 @@ describe('yearFormat schemas', () => {
     })
 
     it('reads a territory file, rings as index lists', () => {
-      const parsed = yearPolitiesSchema.parse(polities)
+      const parsed = yearTerritoriesSchema.parse(territories)
       expect(parsed.claims[0]?.rings[0]).toEqual([0, 1, 2])
       expect(parsed.anchors[0]).toEqual([2.35, 48.85])
     })
@@ -82,9 +82,9 @@ describe('yearFormat schemas', () => {
   })
 
   describe('variants', () => {
-    it('accepts null everywhere the format allows it — most of a polity is optional data', () => {
+    it('accepts null everywhere the format allows it — most of a territory is optional data', () => {
       const bare = {
-        ...polity,
+        ...territory,
         rank: null,
         status: null,
         suzerain: null,
@@ -93,33 +93,33 @@ describe('yearFormat schemas', () => {
         colour: null,
         wikidata: null,
       }
-      expect(yearPolitySchema.parse(bare)).toEqual(bare)
+      expect(yearTerritorySchema.parse(bare)).toEqual(bare)
     })
 
     // CARTO-307: the short name the atlas writes, absent from every year saved before it.
-    it('accepts a polity with a short name, and one without, as older years are', () => {
-      const named = withField(polity, { shortName: 'France' })
-      expect([yearPolitySchema.parse(named), yearPolitySchema.parse(polity)]).toEqual([
+    it('accepts a territory with a short name, and one without, as older years are', () => {
+      const named = withField(territory, { shortName: 'France' })
+      expect([yearTerritorySchema.parse(named), yearTerritorySchema.parse(territory)]).toEqual([
         named,
-        polity,
+        territory,
       ])
     })
 
     // CARTO-588: the box « Montrer dans l'atlas », absent from every year saved before it.
-    it('accepts a polity shown in the atlas or not, and keeps the field', () => {
-      const shown = withField(polity, { showInAtlas: true })
-      const folded = withField(polity, { showInAtlas: false })
-      expect([yearPolitySchema.parse(shown), yearPolitySchema.parse(folded)]).toEqual([
+    it('accepts a territory shown in the atlas or not, and keeps the field', () => {
+      const shown = withField(territory, { showInAtlas: true })
+      const folded = withField(territory, { showInAtlas: false })
+      expect([yearTerritorySchema.parse(shown), yearTerritorySchema.parse(folded)]).toEqual([
         shown,
         folded,
       ])
     })
 
     // CARTO-599: the box « Afficher le nom », absent from every year saved before it.
-    it('accepts a polity whose name is hidden or shown, and keeps the field', () => {
-      const hidden = withField(polity, { showName: false })
-      const shown = withField(polity, { showName: true })
-      expect([yearPolitySchema.parse(hidden), yearPolitySchema.parse(shown)]).toEqual([
+    it('accepts a territory whose name is hidden or shown, and keeps the field', () => {
+      const hidden = withField(territory, { showName: false })
+      const shown = withField(territory, { showName: true })
+      expect([yearTerritorySchema.parse(hidden), yearTerritorySchema.parse(shown)]).toEqual([
         hidden,
         shown,
       ])
@@ -127,22 +127,22 @@ describe('yearFormat schemas', () => {
 
     // CARTO-841: how the map draws it, absent from every year saved before it
     it('accepts a style, and keeps it', () => {
-      expect(yearPolitySchema.parse(withField(polity, { style: 'wide' })).style).toBe('wide')
-      expect(yearPolitySchema.parse(polity)).not.toHaveProperty('style')
+      expect(yearTerritorySchema.parse(withField(territory, { style: 'wide' })).style).toBe('wide')
+      expect(yearTerritorySchema.parse(territory)).not.toHaveProperty('style')
     })
 
     it('accepts a suzerain, which is how a hierarchical tie is declared', () => {
-      const vassal = withField(polity, { id: 'aquitaine', suzerain: 'fr-couronne' })
-      expect(yearPolitySchema.safeParse(vassal).success).toBe(true)
+      const vassal = withField(territory, { id: 'aquitaine', suzerain: 'fr-couronne' })
+      expect(yearTerritorySchema.safeParse(vassal).success).toBe(true)
     })
 
     it('accepts a pinned colour as six hex digits', () => {
-      expect(yearPolitySchema.safeParse(withField(polity, { colour: '#b8554a' })).success).toBe(
-        true
-      )
-      expect(yearPolitySchema.safeParse(withField(polity, { colour: '#B8554A' })).success).toBe(
-        true
-      )
+      expect(
+        yearTerritorySchema.safeParse(withField(territory, { colour: '#b8554a' })).success
+      ).toBe(true)
+      expect(
+        yearTerritorySchema.safeParse(withField(territory, { colour: '#B8554A' })).success
+      ).toBe(true)
     })
 
     it('accepts a year before the common era', () => {
@@ -157,7 +157,7 @@ describe('yearFormat schemas', () => {
 
     it('accepts several rings on one claim — a hole or an exclave, told apart by inclusion', () => {
       const twoRings = {
-        polity: 'pl-couronne',
+        territory: 'pl-couronne',
         rings: [
           [0, 1, 2, 3],
           [4, 5, 6],
@@ -170,52 +170,60 @@ describe('yearFormat schemas', () => {
   describe('managed errors', () => {
     it('refuses an unrecognised key rather than dropping it — the reason every object is strict', () => {
       // `colours` for `colour` is the case this guards: stripped in silence, a pinned colour would
-      // vanish and the polity would quietly take a palette colour instead.
-      const result = yearPolitySchema.safeParse(withField(polity, { colours: '#b8554a' }))
+      // vanish and the territory would quietly take a palette colour instead.
+      const result = yearTerritorySchema.safeParse(withField(territory, { colours: '#b8554a' }))
       expect(result.success).toBe(false)
     })
 
     it('refuses an empty short name, or one written as null — absent is how none is said', () => {
       for (const shortName of ['', null])
-        expect(yearPolitySchema.safeParse(withField(polity, { shortName })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { shortName })).success).toBe(
+          false
+        )
     })
 
     it('refuses a box « Montrer dans l’atlas » that is not true or false', () => {
       for (const showInAtlas of ['yes', 1, null])
-        expect(yearPolitySchema.safeParse(withField(polity, { showInAtlas })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { showInAtlas })).success).toBe(
+          false
+        )
     })
 
     it('refuses a box « Afficher le nom » that is not true or false', () => {
       for (const showName of ['no', 0, null])
-        expect(yearPolitySchema.safeParse(withField(polity, { showName })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { showName })).success).toBe(
+          false
+        )
     })
 
     it('refuses a style that is none of the list', () => {
       for (const style of ['tribe', '', null])
-        expect(yearPolitySchema.safeParse(withField(polity, { style })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { style })).success).toBe(false)
     })
 
     it('refuses a colour that is not six hex digits', () => {
       for (const colour of ['blue', '#fff', '#1234567', 'b8554a'])
-        expect(yearPolitySchema.safeParse(withField(polity, { colour })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { colour })).success).toBe(false)
     })
 
     it('refuses a Wikidata id that is not a Q-number', () => {
       for (const wikidata of ['70972', 'q237131', 'Q', 'Q12a'])
-        expect(yearPolitySchema.safeParse(withField(polity, { wikidata })).success).toBe(false)
+        expect(yearTerritorySchema.safeParse(withField(territory, { wikidata })).success).toBe(
+          false
+        )
     })
 
     it('refuses a territory file that still carries an editorial zone', () => {
       // The zone left the format on 2026-10-18. A file written before then is refused, not stripped,
       // like any other unrecognised key.
-      const legacy = withField(polities, {
+      const legacy = withField(territories, {
         editorialZone: { west: -45, south: 20, east: 60, north: 76 },
       })
-      expect(yearPolitiesSchema.safeParse(legacy).success).toBe(false)
+      expect(yearTerritoriesSchema.safeParse(legacy).success).toBe(false)
     })
 
     it('refuses a ring of fewer than three indices, which encloses no area', () => {
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, 1]] }).success).toBe(false)
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [[0, 1]] }).success).toBe(false)
     })
 
     it('refuses a run of fewer than two indices, which is not a segment', () => {
@@ -225,21 +233,21 @@ describe('yearFormat schemas', () => {
     })
 
     it('refuses a negative anchor index', () => {
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, -1, 2]] }).success).toBe(false)
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [[0, -1, 2]] }).success).toBe(false)
     })
 
     it('refuses an empty id or an empty name', () => {
-      expect(yearPolitySchema.safeParse(withField(polity, { id: '' })).success).toBe(false)
-      expect(yearPolitySchema.safeParse(withField(polity, { name: '' })).success).toBe(false)
+      expect(yearTerritorySchema.safeParse(withField(territory, { id: '' })).success).toBe(false)
+      expect(yearTerritorySchema.safeParse(withField(territory, { name: '' })).success).toBe(false)
     })
 
     it('names the field that is wrong, so a message can say where', () => {
       const result = yearRegistrySchema.safeParse(
-        withField(registry, { polities: [withField(polity, { colour: 'blue' })] })
+        withField(registry, { territories: [withField(territory, { colour: 'blue' })] })
       )
       expect(result.success).toBe(false)
       if (result.success) return
-      expect(result.error.issues[0]?.path).toEqual(['polities', 0, 'colour'])
+      expect(result.error.issues[0]?.path).toEqual(['territories', 0, 'colour'])
     })
   })
 
@@ -261,23 +269,23 @@ describe('yearFormat schemas', () => {
     it('refuses a non-finite coordinate, which is the guarantee `.finite()` used to state', () => {
       // Zod 4 rejects NaN and Infinity from `z.number()` by default, which is why the explicit
       // `.finite()` calls were removed on 2026-09-27. Asserted rather than taken on trust: a NaN
-      // coordinate rasterises as a polity claiming nothing anywhere — a country silently absent.
+      // coordinate rasterises as a territory claiming nothing anywhere — a country silently absent.
       for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
         expect(
-          yearPolitiesSchema.safeParse(withField(polities, { anchors: [[bad, 48]] })).success
+          yearTerritoriesSchema.safeParse(withField(territories, { anchors: [[bad, 48]] })).success
         ).toBe(false)
       }
     })
 
     it('refuses an anchor that is not a pair', () => {
-      expect(yearPolitiesSchema.safeParse(withField(polities, { anchors: [[2.35]] })).success).toBe(
-        false
-      )
+      expect(
+        yearTerritoriesSchema.safeParse(withField(territories, { anchors: [[2.35]] })).success
+      ).toBe(false)
     })
 
     it('refuses a missing field rather than reading it as null', () => {
-      const { colour: _colour, ...withoutColour } = polity
-      expect(yearPolitySchema.safeParse(withoutColour).success).toBe(false)
+      const { colour: _colour, ...withoutColour } = territory
+      expect(yearTerritorySchema.safeParse(withoutColour).success).toBe(false)
     })
   })
 
@@ -290,34 +298,36 @@ describe('yearFormat schemas', () => {
       expect(yearRegistrySchema.safeParse(withField(registry, { version: 0 })).success).toBe(false)
     })
 
-    it('accepts an empty registry — a year created from nothing starts with no polity', () => {
-      expect(yearRegistrySchema.safeParse(withField(registry, { polities: [] })).success).toBe(true)
+    it('accepts an empty registry — a year created from nothing starts with no territory', () => {
+      expect(yearRegistrySchema.safeParse(withField(registry, { territories: [] })).success).toBe(
+        true
+      )
     })
 
     it('accepts a territory file with nothing drawn yet', () => {
-      const empty = withField(polities, { anchors: [], anchorSource: [], claims: [] })
-      expect(yearPolitiesSchema.safeParse(empty).success).toBe(true)
+      const empty = withField(territories, { anchors: [], anchorSource: [], claims: [] })
+      expect(yearTerritoriesSchema.safeParse(empty).success).toBe(true)
     })
 
     it('accepts a ring of exactly three and a run of exactly two', () => {
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, 1, 2]] }).success).toBe(true)
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [[0, 1, 2]] }).success).toBe(true)
       expect(
         runBorderSchema.safeParse({ run: [0, 1], hand: null, source: null, note: null }).success
       ).toBe(true)
     })
 
     it('accepts anchor index zero, which is a real anchor and not an absence', () => {
-      expect(yearClaimSchema.safeParse({ polity: 'x', rings: [[0, 1, 2]] }).success).toBe(true)
+      expect(yearClaimSchema.safeParse({ territory: 'x', rings: [[0, 1, 2]] }).success).toBe(true)
     })
 
-    it('lets a polity end before it began, because that is not a schema question', () => {
+    it('lets a territory end before it began, because that is not a schema question', () => {
       // Deliberate: `existsTo < existsFrom` is a *consistency* failure, and the taxonomy keeps those
       // out of the schema layer. Asserted so nobody adds the check here and splits the taxonomy.
-      const impossible = withField(polity, { existsFrom: 1200, existsTo: 1100 })
-      expect(yearPolitySchema.safeParse(impossible).success).toBe(true)
+      const impossible = withField(territory, { existsFrom: 1200, existsTo: 1100 })
+      expect(yearTerritorySchema.safeParse(impossible).success).toBe(true)
     })
 
-    it('lets a pair name a polity twice, for the same reason', () => {
+    it('lets a pair name a territory twice, for the same reason', () => {
       const selfPair = withField(borders.pairs[0] ?? {}, {
         between: ['fr-couronne', 'fr-couronne'],
       })

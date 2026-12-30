@@ -18,7 +18,7 @@
  * width, a constant here** — no setting in the atlas's panel (the dev, 2026-11-09: *"we don't do settings like that any
  * more — that was for starting the project"*), so the two applications cannot differ.
  *
- * **The sovereigns' band, a trial of the same evening, in the atlas only**: every filled polity is banded — a sovereign
+ * **The sovereigns' band, a trial of the same evening, in the atlas only**: every filled territory is banded — a sovereign
  * at `SOVEREIGN_BAND_SHADE` over its own regular width, the realm together from afar. The Cartographer draws the
  * sovereigns' band too since CARTO-602, as the atlas does close up.
  */
@@ -28,7 +28,7 @@ import { clamp01 } from '../utils/math'
 import { isUnfilled } from './tribes'
 
 import type { HomageLevels } from './homageLevels'
-import type { YearPolity } from './yearFormat'
+import type { YearTerritory } from './yearFormat'
 
 /**
  * How dark a vassal's band is: what its fill colour is multiplied by inside the band — `1` would be no band. A first
@@ -94,72 +94,76 @@ export function sovereignBandWidthKm(wave: number): number {
 export const VASSAL_BAND_REACH_KM = 2 * VASSAL_BAND_WIDTH_KM
 
 /**
- * How deep the atlas's cut measures every filled polity, km — twice the widest band, the sovereigns' (the trial of
+ * How deep the atlas's cut measures every filled territory, km — twice the widest band, the sovereigns' (the trial of
  * 2026-11-09): the vassals' own reach would clip a sovereign's band. The Cartographer measures a vassal to
  * {@link VASSAL_BAND_REACH_KM} and a sovereign to this reach (CARTO-602).
  */
 export const BAND_REACH_KM = 2 * SOVEREIGN_BAND_WIDTH_KM
 
 /**
- * What an unmeasured fill's distances read, km — deeper than any band, so a polity cut with no band to measure wears its
+ * What an unmeasured fill's distances read, km — deeper than any band, so a territory cut with no band to measure wears its
  * colour whole (review ARCH-002: a sovereign wears a band since the trial, and a distance of nought would put the whole
  * of it in its band, with nothing said).
  */
 export const UNMEASURED_BAND_KM = -1e6
 
 /**
- * A polity's depth of homage when it wears the vassals' band, `0` otherwise — the one rule the fills' and the hatches'
+ * A territory's depth of homage when it wears the vassals' band, `0` otherwise — the one rule the fills' and the hatches'
  * depths are read with (review ARCH-005).
- * @param polityId - the polity, or none
- * @param banded - the ids of the polities wearing the band ({@link bandedVassalIds})
+ * @param territoryId - the territory, or none
+ * @param banded - the ids of the territories wearing the band ({@link bandedVassalIds})
  * @param homage - the year's homage read as levels
  * @returns its depth, `0` for none
  */
 export function bandDepthOf(
-  polityId: string | undefined,
+  territoryId: string | undefined,
   banded: ReadonlySet<string>,
   homage: Pick<HomageLevels, 'chainOf'>
 ): number {
-  return polityId !== undefined && banded.has(polityId) ? homage.chainOf(polityId).length - 1 : 0
+  return territoryId !== undefined && banded.has(territoryId)
+    ? homage.chainOf(territoryId).length - 1
+    : 0
 }
 
 /**
- * Whether a polity's fill wears the vassals' band: it owes homage (`suzerain` set — the definition `homageLevels`
+ * Whether a territory's fill wears the vassals' band: it owes homage (`suzerain` set — the definition `homageLevels`
  * reads) and is not a tribe, which keeps its own band (`tribeFeather`).
- * @param polity - the polity, its suzerain, its rank and its style
+ * @param territory - the territory, its suzerain, its rank and its style
  * @returns `true` for a vassal that is not a tribe
  */
-export function isBandedVassal(polity: Pick<YearPolity, 'suzerain' | 'rank' | 'style'>): boolean {
-  return polity.suzerain !== null && !isUnfilled(polity)
+export function isBandedVassal(
+  territory: Pick<YearTerritory, 'suzerain' | 'rank' | 'style'>
+): boolean {
+  return territory.suzerain !== null && !isUnfilled(territory)
 }
 
 /**
- * The ids of every polity of a registry whose fill wears the band.
- * @param polities - the registry's polities
+ * The ids of every territory of a registry whose fill wears the band.
+ * @param territories - the registry's territories
  * @returns the ids of the vassals that are not tribes
  */
 export function bandedVassalIds(
-  polities: readonly Pick<YearPolity, 'id' | 'suzerain' | 'rank' | 'style'>[]
+  territories: readonly Pick<YearTerritory, 'id' | 'suzerain' | 'rank' | 'style'>[]
 ): Set<string> {
-  return new Set(polities.filter(isBandedVassal).map((polity) => polity.id))
+  return new Set(territories.filter(isBandedVassal).map((territory) => territory.id))
 }
 
 /**
- * Each region's band depth: its polity's depth in the homage chain when it wears the band, `0` otherwise — the atlas
+ * Each region's band depth: its territory's depth in the homage chain when it wears the band, `0` otherwise — the atlas
  * reveals a vassal's band as it reveals its colour, between the display levels `depth − 1` and `depth`.
- * @param regions - the year's regions, each with the id of its polity, in the order the fills are laid
- * @param banded - the ids of the polities wearing the band ({@link bandedVassalIds}), and of the peoples that wear their
+ * @param regions - the year's regions, each with the id of its territory, in the order the fills are laid
+ * @param banded - the ids of the territories wearing the band ({@link bandedVassalIds}), and of the peoples that wear their
  *   suzerain's from afar (ATLAS-828), which the settling adds
  * @param homage - the year's homage read as levels
- * @returns one depth per region; `0` for a region of no polity, of a sovereign or of a people that owes nobody
- * @throws when a banded id names no polity of the year — `homage.chainOf`'s refusal, every id coming from the registry
+ * @returns one depth per region; `0` for a region of no territory, of a sovereign or of a people that owes nobody
+ * @throws when a banded id names no territory of the year — `homage.chainOf`'s refusal, every id coming from the registry
  */
 export function regionBandDepths(
-  regions: readonly { readonly polityId?: string | undefined }[],
+  regions: readonly { readonly territoryId?: string | undefined }[],
   banded: ReadonlySet<string>,
   homage: Pick<HomageLevels, 'chainOf'>
 ): number[] {
-  return regions.map(({ polityId }) => bandDepthOf(polityId, banded, homage))
+  return regions.map(({ territoryId }) => bandDepthOf(territoryId, banded, homage))
 }
 
 /**

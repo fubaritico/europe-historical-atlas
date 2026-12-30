@@ -16,13 +16,13 @@ def sq(x0, y0, x1, y1):
 
 
 def P(pid, geom, suz=None, rank='kingdom'):
-    """A polity record."""
+    """A territory record."""
     return {'id': pid, 'name': pid, 'rank': rank, 'colour': '#000000', 'suzerain': suz, 'geometry': geom}
 
 
 def ring_of(plan, pid):
-    """The anchors of the first ring of a polity as coordinate tuples."""
-    c = next(c for c in plan['claims'] if c['polity'] == pid)
+    """The anchors of the first ring of a territory as coordinate tuples."""
+    c = next(c for c in plan['claims'] if c['territory'] == pid)
     return [tuple(plan['anchors'][i]) for i in c['rings'][0]]
 
 
@@ -56,13 +56,13 @@ class Vassal(unittest.TestCase):
     def test_a_vassal_keeps_its_suzerain_whole_and_shares_its_border_anchors(self):
         king, vassal = sq(0, 0, 20, 20), sq(0, 0, 8, 8)
         plan, reg = X.build([P('king', king), P('vassal', vassal, suz='king', rank='county')], 1400)
-        self.assertEqual({c['polity'] for c in plan['claims']}, {'king', 'vassal'})
-        self.assertEqual({p['id']: p['suzerain'] for p in reg['polities']}, {'king': None, 'vassal': 'king'})
+        self.assertEqual({c['territory'] for c in plan['claims']}, {'king', 'vassal'})
+        self.assertEqual({p['id']: p['suzerain'] for p in reg['territories']}, {'king': None, 'vassal': 'king'})
         self.assertGreaterEqual(len(set(ring_of(plan, 'king')) & set(ring_of(plan, 'vassal'))), 1)
 
     def test_the_registry_says_the_format_of_a_year(self):
         _, reg = X.build([P('a', sq(0, 0, 1, 1))], 1400)
-        self.assertEqual(set(reg['polities'][0]), {'id', 'name', 'rank', 'status', 'suzerain', 'existsFrom', 'existsTo', 'colour', 'showName'})
+        self.assertEqual(set(reg['territories'][0]), {'id', 'name', 'rank', 'status', 'suzerain', 'existsFrom', 'existsTo', 'colour', 'showName'})
 
 
 class Uncovered(unittest.TestCase):

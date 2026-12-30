@@ -10,7 +10,7 @@ READ = [{'lord': 'Bispo do Porto', 'holdsOf': 'João I'}, {'lord': 'João I', 'h
 ARAGON = [{'name': 'Galceran — Urgell', 'qid': None}, {'name': 'Martin — Aragon', 'qid': 'Q199442'}]
 PORTUGAL = [{'name': 'João I — Portugal', 'qid': 'Q45670'}]
 REC = {'name': 'Porto', 'action': 'rattacher', 'holder': 'Bispo do Porto', 'fragile': False, 'divergence': None,
-       'chain': READ, 'topPolityQid': 'Q45670', 'cmsChain': ARAGON, 'planQid': 'Q45670', 'nearBorder': False,
+       'chain': READ, 'topTerritoryQid': 'Q45670', 'cmsChain': ARAGON, 'planQid': 'Q45670', 'nearBorder': False,
        'lines': [{'subject': 'holder', 'work': 'Pinho Leal, Portugal antigo', 'where': 'vol. 7', 'kind': 'scholarly',
                   'quote': 'o senhorio da cidade'}]}
 
@@ -55,7 +55,7 @@ class Situation(unittest.TestCase):
 
     def test_nothing_read_keeps_the_base_and_asks_nothing(self):
         # the dev, 2026-12-21: a holder is a bonus — none read, the base is kept, no choice asked
-        kind, action, options = R.situation(dict(REC, holder=None, topPolityQid=None, chain=None))
+        kind, action, options = R.situation(dict(REC, holder=None, topTerritoryQid=None, chain=None))
         self.assertEqual((kind, options), ('garde', ()))
         self.assertIn('la base est gardée', action)
 
@@ -84,7 +84,7 @@ class Card(unittest.TestCase):
         self.assertNotIn('type="radio"', R.city_card(REC))
 
     def test_nothing_read_says_why(self):
-        rec = dict(REC, holder=None, topPolityQid=None, chain=None, divergence='No passage on disk names this place')
+        rec = dict(REC, holder=None, topTerritoryQid=None, chain=None, divergence='No passage on disk names this place')
         html = R.city_card(rec)
         self.assertIn('Pourquoi rien lu', html)
         self.assertIn('rien lu', html)
@@ -144,7 +144,7 @@ class Page(unittest.TestCase):
 
     def test_the_count_cards_are_buttons_and_the_remark_has_a_name(self):
         # review A11Y-001/002: reached by the keyboard, named for a screen reader
-        page = R.build_page(1400, 'iberie', [dict(REC, holder=None, topPolityQid=None, chain=None, planQid='Q217196')], [], [], [])
+        page = R.build_page(1400, 'iberie', [dict(REC, holder=None, topTerritoryQid=None, chain=None, planQid='Q217196')], [], [], [])
         self.assertIn('<button type="button" class="card choix" data-kind="choix">', page)
         self.assertNotIn('<div class="card ', page)
         self.assertIn('aria-label="Une remarque"', R.city_card(dict(REC, planQid='Q217196')))
@@ -167,7 +167,7 @@ class Page(unittest.TestCase):
 
 
 
-NOTED = dict(REC, action='corriger', topPolityQid=None, chain=None, holder='Théodoric (Ostrogoths)',
+NOTED = dict(REC, action='corriger', topTerritoryQid=None, chain=None, holder='Théodoric (Ostrogoths)',
             blocages=[{'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
                        'detail': 'Valence burgonde selon T2.w0, gothe selon D1.c0'},
                       {'source': 'juge', 'check': 'calendar_conflict', 'label': 'deux affirmations ne tiennent pas ensemble à cette date',
@@ -224,7 +224,7 @@ class Gauge(unittest.TestCase):
 
     def test_the_page_names_the_states_and_needs_no_drawn_map(self):
         rec = dict(REC, planQid='Q13590051', planState='royaume des Burgondes', cmsChain=[])
-        html = R.build_page(500, 'correction', [rec], [{'polity_qid': 'Q45670', 'polity_name': 'Portugal (cadre)'}], [], [], None, self.COSTS)
+        html = R.build_page(500, 'correction', [rec], [{'territory_qid': 'Q45670', 'territory_name': 'Portugal (cadre)'}], [], [], None, self.COSTS)
         self.assertIn('royaume des Burgondes</td>', html)
         self.assertIn('Ce que la recherche a consommé', html)
         self.assertNotIn('<symbol id="carte"', html)
