@@ -162,7 +162,7 @@ describe('PolityDialog — « Ajouter au CMS »', () => {
         { ...TRIPOLI_ON_MAP, name: 'Thuringe', wikidata: null }
       )
       expect(screen.queryByRole('button', { name: 'Add to the CMS' })).toBeNull()
-      await user.type(screen.getByLabelText('English name, for the CMS'), 'Thuringia')
+      await user.type(screen.getByLabelText('English name'), 'Thuringia')
       await user.click(screen.getByRole('button', { name: 'Add to the CMS' }))
       expect(territories.add).toHaveBeenCalledWith({
         name: 'Thuringe',
@@ -186,7 +186,7 @@ describe('PolityDialog — « Ajouter au CMS »', () => {
         () => Promise.resolve({ kind: 'linked', id: 513, created: true }),
         { ...TRIPOLI_ON_MAP, name: 'Thuringe', wikidata: null }
       )
-      await user.type(screen.getByLabelText('English name, for the CMS'), 'Thuringia')
+      await user.type(screen.getByLabelText('English name'), 'Thuringia')
       await user.click(screen.getByRole('button', { name: 'Add to the CMS' }))
       await screen.findByText(/^Created in the CMS, no\. 513\./)
       await user.click(screen.getByRole('button', { name: 'Cancel' }))

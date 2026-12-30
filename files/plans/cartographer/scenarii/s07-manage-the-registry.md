@@ -245,7 +245,7 @@ Scenario: a name in French
 ```gherkin
 Scenario: the form suggests the short name, and keeps the one typed
   Given the polity form is open for "Kingdom of France"
-  Then under Name a field "French short name" says "Written on the French map where the full name does not fit."
+  Then under "French name" a field "French short name" says "Written on the French map where the full name does not fit."
   And left empty, it shows "France" greyed — the name without its title, what the atlas writes instead
   When I type "France" and press [OK]
   Then the registry of the year holds "shortName": "France" beside "name": "Kingdom of France"
@@ -262,6 +262,30 @@ Scenario: the atlas writes the short name
   Then "England" is written where "Kingdom of England" does not fit
   And a polity with no short name is written without its title, « France » for « Kingdom of France »
   And the console says once "[atlas] N countries have no short name — the map writes their name without its title: …"
+```
+
+### The same record on both sides — built 2026-12-30 (CARTO-843), not walked yet
+
+```gherkin
+Scenario: the form and the CMS's page say the same things
+  Given « comté de Périgord » is tied to its territory of the CMS
+  When I open its form in the Cartographer, and its page in the CMS
+  Then both open with, in this order: French name, French short name, English name, English short name, rank,
+    exists from, exists to, Wikidata id, suzerain, colour
+  And in the CMS the two English names are the « Anglais » line of the table of the other languages
+  And in the CMS the suzerain is the dated sequence « sous l'autorité de »
+
+Scenario: what is only the map's stands apart
+  When I open its form
+  Then a block "Display on the map" holds: show in the atlas, show the name, always the short name, the style
+  And the id, the status and the CMS territory come after it
+  And none of the four is on the CMS's page, nor in [Synchronize…]
+
+Scenario: the English name on the map
+  When I type « County of Périgord » as its English name and press [OK]
+  Then the registry of the year holds "nameEn" — absent when the field is empty
+  And [Synchronize…] offers it as a line of its own; the CMS refuses an empty one, its English name is required
+  And the atlas in English writes the CMS's English name; the map's own only for a territory tied to none
 ```
 
 ### The style apart from the rank — built 2026-12-30 (CARTO-841)
@@ -290,7 +314,7 @@ Scenario: a year saved before the style existed
 ```gherkin
 Scenario: the short name forced everywhere
   Given the polity form is open for "Obotrites Tribes Confederation", short name "Obotrites"
-  Then under the short names a box reads "Always the short name on the map" (« Toujours le nom court sur la carte »)
+  Then in the block "Display on the map" a box reads "Always the short name on the map" (« Toujours le nom court sur la carte »)
   When I tick it and press [OK]
   Then the registry of the year holds "forceShortName": true for it
   And the atlas writes "Obotrites" everywhere, even where "Obotrites Tribes Confederation" would fit
@@ -329,7 +353,7 @@ Scenario: the box unticked
 ```gherkin
 Scenario: every polity carries the box « Afficher le nom », ticked
   When I open the properties of "Kingdom of France"
-  Then under Short name a box reads "Show the name" (« Afficher le nom »), ticked
+  Then in the block "Display on the map" a box reads "Show the name" (« Afficher le nom »), ticked
   And under it: "Unticked, the atlas does not write its name. Its colour and its borders do not change."
   When I press [OK] without touching it
   Then the registry holds no "showName" for it — a year saved before the box opens and saves as it was

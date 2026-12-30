@@ -5,21 +5,19 @@ import { TRIBUTARY_STATUS } from '@europe-historical-atlas/core/data/tributary'
 
 import { renderInEnglish } from '../../../testing/renderInEnglish'
 
-import { StandingFields } from './StandingFields'
+import { StatusField } from './StatusField'
 
-describe('StandingFields', () => {
+describe('StatusField', () => {
   describe('happy path', () => {
     // The dev, 2026-12-29: the map draws a tributary its own way, so the form must be able to say it.
     it('offers the tributary by its name and reports it as it is stored', () => {
-      const onField = vi.fn()
-      renderInEnglish(
-        <StandingFields ranks={['tribe']} rank="tribe" status={null} onField={onField} />
-      )
+      const onSelect = vi.fn()
+      renderInEnglish(<StatusField status={null} onSelect={onSelect} />)
 
       fireEvent.click(screen.getByRole('button', { name: 'Status' }))
       fireEvent.click(screen.getByRole('option', { name: 'tributary' }))
 
-      expect(onField).toHaveBeenCalledWith('status', TRIBUTARY_STATUS)
+      expect(onSelect).toHaveBeenCalledWith(TRIBUTARY_STATUS)
     })
   })
 

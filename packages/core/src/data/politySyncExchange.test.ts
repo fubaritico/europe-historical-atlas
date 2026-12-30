@@ -84,6 +84,9 @@ describe('syncedPolity', () => {
 
   it('writes and empties the English short name apart from the French one', () => {
     const named = { ...SICILY, shortName: 'Sicile' }
+    const english = syncedPolity(named, MAP, { nameEn: 'Kingdom of Sicily' }, 2)
+    expect(english).toEqual({ ...named, nameEn: 'Kingdom of Sicily' })
+    expect(syncedPolity(english, MAP, { nameEn: null }, 2)).toEqual(named)
     const both = syncedPolity(named, MAP, { shortNameEn: 'Sicily' }, 2)
     expect(both).toEqual({ ...named, shortNameEn: 'Sicily' })
     expect(syncedPolity(both, MAP, { shortNameEn: null }, 2)).toEqual(named)

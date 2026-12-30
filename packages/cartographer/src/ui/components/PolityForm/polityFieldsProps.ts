@@ -28,16 +28,6 @@ export interface AddToCmsProps {
   offer: AddToCmsOffer
   /** The records that may already be the polity's, shown before a second one is created. */
   similar: SimilarRecordsProps
-  /** The English name the author types where Wikidata gives none (CARTO-794); `null` when it is not asked for. */
-  nameEn: {
-    /** As typed. */
-    value: string
-    /**
-     * It changed.
-     * @param value - its new value
-     */
-    onChange: (value: string) => void
-  } | null
   /** Whether a creation is on its way — the button waits. */
   sending: boolean
   /** How the last creation ended, or `null` before any. */

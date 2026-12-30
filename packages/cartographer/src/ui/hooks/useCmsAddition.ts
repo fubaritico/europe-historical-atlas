@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 
 import { territoryNames } from '@europe-historical-atlas/core/data/similarTerritories'
 
-import { addToCmsOffer, asksEnglishName } from '../utils/addToCmsOffer'
+import { addToCmsOffer } from '../utils/addToCmsOffer'
 import { createdTerritory } from '../utils/createdTerritory'
 import { resemblingRecords } from '../utils/resemblingRecords'
 
@@ -15,8 +15,7 @@ import type { PolityDraft } from '../utils/polityDraft'
 import type { WikidataView } from '../utils/wikidataView'
 
 /**
- * « Ajouter au CMS » for the polity a dialogue edits (CARTO-498, CARTO-794): the English name typed where Wikidata gives
- * none, what is offered, and the territory created put in the store's list — so the form names it at once, and finds it
+ * « Ajouter au CMS » for the polity a dialogue edits (CARTO-498, CARTO-794): what is offered and the territory created put in the store's list — so the form names it at once, and finds it
  * later even when the dialogue is cancelled: with no Wikidata item, its number is all that identifies it.
  * @param store - the store holding the CMS's territories
  * @param draft - the form's values
@@ -42,26 +41,22 @@ export function useCmsAddition(
   // Context
   const channel = useCmsChannel()
 
-  // State
-  const [nameEn, setNameEn] = useState('')
-
   // Derived
   // The CMS's two thousand names, prepared once: only the comparison follows the typing
   const names = useMemo(() => territoryNames(territories), [territories])
 
   // Return
-  return useAddToCms(channel, addToCmsOffer(draft, view, nameEn), {
+  return useAddToCms(channel, addToCmsOffer(draft, view), {
     item: draft.wikidata,
     pending: { sending, setSending },
     over: {
       similar: {
-        records: resemblingRecords(draft, view, nameEn, names),
+        records: resemblingRecords(draft, view, names),
         stale: stale && draft.territory === null,
         onTie: (territory) => {
           onField('territory', String(territory))
         },
       },
-      nameEn: asksEnglishName(draft, view) ? { value: nameEn, onChange: setNameEn } : null,
     },
     onField,
     onCreated: (id, territory) => {

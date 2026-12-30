@@ -52,7 +52,8 @@ const KIND_LABELS: Record<TerritoryKind, string> = {
   duchy: 'Duché',
   republic: 'République',
   imamate: 'Imamat',
-  archiepiscopal_lordship: 'Seigneurie archiépiscopale',
+  // The dev's words, the Cartographer's too (CARTO-843)
+  archiepiscopal_lordship: 'Archevêché souverain',
   khanate: 'Khanat',
   despotate: 'Despotat',
   principality: 'Principauté',
@@ -102,6 +103,8 @@ export const Territories: CollectionConfig = {
     beforeChange: [refuseRestoringOverBin, REFUSALS.beforeChange, writeCmsName],
     beforeDelete: [REFUSALS.beforeDelete],
   },
+  // CARTO-843: the fields the Cartographer's form has too stand first, in its order and under its words
+  // (`politySync.SYNC_FIELDS`); what only the CMS has comes after.
   fields: [
     {
       type: 'row',
@@ -109,7 +112,7 @@ export const Territories: CollectionConfig = {
         {
           name: 'name',
           type: 'text',
-          label: 'Nom',
+          label: 'Nom français',
           required: true,
           // The column's default, which SQLite needs to add a required column to a filled table (migration
           // `plain_french_names`); never saved — the field is required, and an empty name is refused.
@@ -131,50 +134,30 @@ export const Territories: CollectionConfig = {
         },
       ],
     },
-    {
-      name: 'cmsName',
-      type: 'text',
-      label: 'CMS name',
-      admin: {
-        readOnly: true,
-        description:
-          'Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.',
-      },
-    },
     // CARTO-794: what a map writes where the name does not fit; synchronised with the Cartographer's « Nom court »
     {
       name: 'shortName',
       type: 'text',
-      label: 'Nom court',
+      label: 'Nom court français',
       hooks: { beforeValidate: [trimmedText] },
       admin: {
         description:
           'Le nom court français, écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ». Le nom court anglais se saisit à côté du nom anglais, dans le tableau ci-dessous.',
       },
     },
+    // CMS-495: one name a language (the dev, 2026-11-22) — the French one is the field above, which the elements and
+    // the chains read; the others stand in this table, shared with the places.
+    otherNamesField('pour le comté de Champagne : anglais « County of Champagne »', true),
     {
       name: 'kind',
       type: 'select',
-      label: 'Sorte',
+      label: 'Rang',
       required: true,
       options: TERRITORY_KINDS.map((value) => ({ value, label: KIND_LABELS[value] })),
       admin: {
         description: 'Une terre tenue — d’un empire à une seigneurie — ou une charge exercée.',
       },
     },
-    // CMS-495: one name a language (the dev, 2026-11-22) — the French one is the field above, which the elements and
-    // the chains read; the others stand in this table, shared with the places.
-    otherNamesField('pour le comté de Champagne : anglais « County of Champagne »', true),
-    wikidataField,
-    // CMS-803: a block of the page, no column — what Wikidata says of that id, as in the Cartographer
-    {
-      name: 'wikidataItem',
-      type: 'ui',
-      admin: {
-        components: { Field: '/components/TerritoryWikidata/TerritoryWikidata#TerritoryWikidata' },
-      },
-    },
-    colourField,
     {
       type: 'row',
       fields: [
@@ -191,12 +174,32 @@ export const Territories: CollectionConfig = {
         }),
       ],
     },
+    { ...wikidataField, label: 'Identifiant Wikidata' },
+    // CMS-803: a block of the page, no column — what Wikidata says of that id, as in the Cartographer
+    {
+      name: 'wikidataItem',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/TerritoryWikidata/TerritoryWikidata#TerritoryWikidata' },
+      },
+    },
     // CMS-777: a block of the page, no column — its dated sequence « sous l’autorité de » and the cities under it
     {
       name: 'authoritySequence',
       type: 'ui',
       admin: {
         components: { Field: '/components/TerritorySequence/TerritorySequence#TerritorySequence' },
+      },
+    },
+    colourField,
+    {
+      name: 'cmsName',
+      type: 'text',
+      label: 'CMS name',
+      admin: {
+        readOnly: true,
+        description:
+          'Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.',
       },
     },
   ],

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { territoryProposals } from './territoryProposals'
 
-const BLANK = { name: '', rank: null, existsFrom: '', existsTo: '' }
+const BLANK = { name: '', nameEn: '', rank: null, existsFrom: '', existsTo: '' }
 const JABLE = {
   id: 372,
   name: 'Jablé',
@@ -26,13 +26,29 @@ describe('territoryProposals', () => {
 
   describe('variants', () => {
     it('says a field the author filled otherwise differs, and one that agrees is the same', () => {
-      const draft = { name: 'Jabala', rank: 'emirate', existsFrom: ' 1081 ', existsTo: '1110' }
+      const draft = {
+        ...BLANK,
+        name: 'Jabala',
+        rank: 'emirate',
+        existsFrom: ' 1081 ',
+        existsTo: '1110',
+      }
       expect(territoryProposals(draft, JABLE).map(({ state }) => state)).toEqual([
         'differs',
         'same',
         'same',
         'differs',
       ])
+    })
+
+    // CARTO-843: the English name is on the map too
+    it('proposes the English name the territory has', () => {
+      const names = [{ language: 'en' as const, form: 'Jableh' }]
+      expect(territoryProposals(BLANK, { ...JABLE, names })[1]).toEqual({
+        field: 'nameEn',
+        value: 'Jableh',
+        state: 'empty',
+      })
     })
 
     it('proposes no rank for a kind that is none: a city, an abbey, an office', () => {

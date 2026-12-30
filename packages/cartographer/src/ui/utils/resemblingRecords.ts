@@ -11,19 +11,17 @@ import type { TerritoryNames } from '@europe-historical-atlas/core/data/similarT
  * territory, or whose Wikidata item a territory has, needs no look at the names.
  * @param draft - the form's values
  * @param view - what Wikidata says about the item typed: its names are compared too
- * @param nameEn - the English name typed for the CMS
  * @param names - the names of the CMS's territories
  * @returns the records, the closest first
  */
 export function resemblingRecords(
-  draft: Pick<PolityDraft, 'name' | 'territory' | 'wikidata'>,
+  draft: Pick<PolityDraft, 'name' | 'nameEn' | 'territory' | 'wikidata'>,
   view: WikidataView,
-  nameEn: string,
   names: TerritoryNames<ContentTerritory>
 ): ContentTerritory[] {
   if (draft.territory !== null) return []
   const item = draft.wikidata.trim()
   if (item !== '' && names.entries.some(({ territory }) => territory.wikidata === item)) return []
   const labels = view.kind === 'found' ? view.facts.labels : null
-  return similarTerritories([draft.name, nameEn, labels?.fr ?? '', labels?.en ?? ''], names)
+  return similarTerritories([draft.name, draft.nameEn, labels?.fr ?? '', labels?.en ?? ''], names)
 }

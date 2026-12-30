@@ -90,8 +90,8 @@ describe('PolityDialog — a polity aligned on the CMS', () => {
   it('leaves its name and its dates to be corrected, and saves them', async () => {
     const { store, user } = open(ALIGNED)
 
-    await user.clear(screen.getByLabelText('Name'))
-    await user.type(screen.getByLabelText('Name'), 'couronne de Castille')
+    await user.clear(screen.getByLabelText('French name'))
+    await user.type(screen.getByLabelText('French name'), 'couronne de Castille')
     await user.clear(screen.getByLabelText('Exists from'))
     await user.type(screen.getByLabelText('Exists from'), '1037')
     await user.click(screen.getByRole('button', { name: 'OK' }))

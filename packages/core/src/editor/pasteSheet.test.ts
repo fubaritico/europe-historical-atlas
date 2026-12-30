@@ -138,6 +138,11 @@ describe('pasteSheet', () => {
     it('takes the English short name alone, then drops it when the copied sheet has none', () => {
       const doc = sharedBorderDocument()
       const sheet = franceElsewhere({ shortName: 'La France', shortNameEn: 'France' })
+      const named = franceElsewhere({ nameEn: 'Kingdom of France' })
+      expect(pasteSheet(doc, named, 'fr-couronne', ['nameEn'])).toBe(true)
+      expect(doc.polities[0]).toHaveProperty('nameEn', 'Kingdom of France')
+      expect(pasteSheet(doc, sheet, 'fr-couronne', ['nameEn'])).toBe(true)
+      expect(doc.polities[0]).not.toHaveProperty('nameEn')
       expect(pasteSheet(doc, sheet, 'fr-couronne', ['shortNameEn'])).toBe(true)
       expect(doc.polities[0]).toHaveProperty('shortNameEn', 'France')
       expect(doc.polities[0]).not.toHaveProperty('shortName')

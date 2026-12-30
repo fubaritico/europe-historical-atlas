@@ -9,9 +9,11 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * Its messages, and the values they take:
  * - `editTitle` — The title when editing a polity; creating one is titled by the shared action « New polity
  *   ».
- * - `name`, `shortName`, `shortNameEn`, `id`, `rank`, `status`, `existsFrom`, `existsTo`, `suzerain`, `colour`, `wikidata` — The
- *   fields' labels, in `s02`'s order.
- * - `shortNameHint`, `shortNameEnHint` — What each short name is for, under its field (CARTO-307, CARTO-840).
+ * - `name`, `shortName`, `nameEn`, `shortNameEn`, `id`, `rank`, `status`, `existsFrom`, `existsTo`, `suzerain`, `colour`, `wikidata` — The
+ *   fields' labels.
+ * - `shortNameHint`, `nameEnHint`, `shortNameEnHint` — What each name is for, under its field (CARTO-307, CARTO-840,
+ *   CARTO-843).
+ * - `mapDisplay` — The head of the block of what this map alone holds: how the territory is shown on it (CARTO-843).
  * - `showName`, `showNameHint` — The box « Afficher le nom » and what unticking does (CARTO-599).
  * - `stillExists` — The end year's placeholder — empty means it still exists.
  * - `none` — The choice standing for no value in a list, and for no suzerain.
@@ -33,7 +35,6 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `cmsCreated`, `cmsFound` — How it ended: created now, or found by its Wikidata item; `id` the territory's number.
  * - `cmsOffline`, `cmsSignedOut`, `cmsRefused` — Why nothing was written: the CMS not started, the session expired, or its refusal
  *   in its words (`reason`).
- * - `nameEn`, `nameEnHelp` — The English name to type for the CMS where Wikidata gives none (CARTO-794).
  * - `cmsBlock` — Why it cannot be added yet, by `reason` — `addToCmsOffer`'s `AddToCmsBlock`.
  * - `rankWarning` — A vassal ranking higher than its suzerain (CORE-489), under the suzerain: `vassal` and `suzerain`
  *   their names, `vassalRank` and `suzerainRank` their ranks, named.

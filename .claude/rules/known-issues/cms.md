@@ -238,7 +238,7 @@ Open issues of `packages/cms`, the contribution system (Payload). Loaded by path
 - **The export does not carry « proposé »** (2026-12-23, CARTO-794; the short names since CARTO-840 and the colours since CMS-832 are carried):
   `toContentElements.ts` leaves it out, so a proposed suzerain would leave the base as one read. **Trigger**: the next export, already blocked by the
   cities without a territory (first entry). **Severity: gênant at the export.**
-- **A territory's kind has no date** (2026-12-25, met on Poland): one « Sorte » a record, while a land changes rank — the record 942, 1138 to 1320, says
+- **A territory's kind has no date** (2026-12-25, met on Poland): one « Rang » a record, while a land changes rank — the record 942, 1138 to 1320, says
   « Royaume » and was held by dukes in 1200. A map keeps its own rank, so 1200 can write a duchy; a synchronisation of « Rang » would then show the two as different.
   **Remedy**: the dev's call — a dated kind, or a record a period; until then, leave « Rang » unticked there. **Severity: à savoir.**
 - **Left open by the review of CMS-803** (2026-12-25): the keyboard's focus is lost after « Réessayer » and after a search in Wikidata, on a place's form too; `lookupClient` still

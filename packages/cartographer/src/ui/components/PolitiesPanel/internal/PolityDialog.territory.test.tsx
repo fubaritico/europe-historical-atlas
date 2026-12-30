@@ -126,17 +126,17 @@ describe('PolityDialog — what the CMS territory proposes', () => {
     await chooseJable(user)
     const list = screen.getByRole('list', { name: 'What the CMS proposes' })
     expect([...list.querySelectorAll('li')].map((line) => line.textContent)).toEqual([
-      'NameJabléUse',
+      'French nameJabléUse',
       'RankemirateUse',
       'Exists from1081Use',
     ])
-    expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('')
+    expect(screen.getByLabelText<HTMLInputElement>('French name').value).toBe('')
   })
 
   it('takes each value on its « Use », and saves the polity with them', async () => {
     const { store, user } = openDialog(null, [JABLE_CMS])
     await chooseJable(user)
-    await user.click(screen.getByRole('button', { name: 'Use “Jablé” for Name' }))
+    await user.click(screen.getByRole('button', { name: 'Use “Jablé” for French name' }))
     await user.click(screen.getByRole('button', { name: 'Use “emirate” for Rank' }))
     await user.click(screen.getByRole('button', { name: 'Use “1081” for Exists from' }))
     await user.click(screen.getByRole('button', { name: 'OK' }))
@@ -150,18 +150,20 @@ describe('PolityDialog — what the CMS territory proposes', () => {
 
   it('offers « Replace » on a name the author wrote otherwise, and « Agrees », inert, once taken', async () => {
     const { user } = openDialog(null, [JABLE_CMS])
-    await user.type(screen.getByLabelText('Name'), 'Jabala')
+    await user.type(screen.getByLabelText('French name'), 'Jabala')
     await chooseJable(user)
-    await user.click(screen.getByRole('button', { name: 'Replace “Jablé” for Name' }))
-    expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Jablé')
+    await user.click(screen.getByRole('button', { name: 'Replace “Jablé” for French name' }))
+    expect(screen.getByLabelText<HTMLInputElement>('French name').value).toBe('Jablé')
     expect(
-      screen.getByRole('button', { name: 'Agrees “Jablé” for Name' }).getAttribute('aria-disabled')
+      screen
+        .getByRole('button', { name: 'Agrees “Jablé” for French name' })
+        .getAttribute('aria-disabled')
     ).toBe('true')
   })
 
   it('proposes the year it exists to when the CMS gives one, and saves it on « Use »', async () => {
     const { store, user } = openDialog(null, [{ ...JABLE_CMS, existsTo: 1109 }])
-    await user.type(screen.getByLabelText('Name'), 'Jabala')
+    await user.type(screen.getByLabelText('French name'), 'Jabala')
     await chooseJable(user)
     await user.click(screen.getByRole('button', { name: 'Use “1109” for Exists to' }))
     await user.click(screen.getByRole('button', { name: 'OK' }))

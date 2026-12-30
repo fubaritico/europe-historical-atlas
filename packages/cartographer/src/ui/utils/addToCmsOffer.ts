@@ -54,7 +54,7 @@ function yearOf(typed: string, wikidata: number | null): number | null | undefin
 /** What the offer reads of the form. */
 type OfferDraft = Pick<
   PolityDraft,
-  'name' | 'territory' | 'rank' | 'existsFrom' | 'existsTo' | 'wikidata'
+  'name' | 'nameEn' | 'territory' | 'rank' | 'existsFrom' | 'existsTo' | 'wikidata'
 >
 
 /**
@@ -80,37 +80,38 @@ function factsOf(typed: string, view: WikidataView): WikidataFacts | null | AddT
 }
 
 /**
- * The names and the kind of the territory — Wikidata's names, else the author's — or why they are missing.
- * @param draft - the form's name, taken as the French one, and its rank
+ * The names and the kind of the territory, or why they are missing: the French name is Wikidata's, else the form's; the
+ * English one the form's, else Wikidata's (CARTO-843). Typed in the polity's form, it is saved on the map too; typed in
+ * the synchronisation dialogue, it goes to the CMS alone, and the map takes it when the author picks the CMS's side.
+ * @param draft - the form's two names and its rank
  * @param facts - what Wikidata says, or `null` for a polity with no item
- * @param nameEn - the English name as typed
  * @returns the names and the kind, or the reason the polity cannot go to the CMS yet
  */
 function namesOf(
-  draft: Pick<PolityDraft, 'name' | 'rank'>,
-  facts: WikidataFacts | null,
-  nameEn: string
+  draft: Pick<PolityDraft, 'name' | 'nameEn' | 'rank'>,
+  facts: WikidataFacts | null
 ): Pick<TerritoryToAdd, 'name' | 'nameEn' | 'kind'> | AddToCmsBlock {
   if (draft.rank === null || !RANKS.has(draft.rank)) return 'noRank'
   const french = facts?.labels.fr ?? draft.name.trim()
   if (french === '') return 'noFrenchName'
-  const english = facts?.labels.en ?? nameEn.trim()
+  const typed = draft.nameEn.trim()
+  const english = typed === '' ? (facts?.labels.en ?? '') : typed
   if (english === '') return 'noEnglishName'
   return { name: french, nameEn: english, kind: draft.rank }
 }
 
 /**
- * Whether the author has to type the English name the CMS requires: the polity is tied to no territory, and it has no
- * Wikidata item, or one with no English name.
+ * Whether the author has to type the English name the CMS requires: the polity is tied to no territory, it has none on
+ * the map, and it has no Wikidata item, or one with no English name.
  * @param draft - the form's values
  * @param view - what Wikidata says about the item typed
- * @returns whether the form asks for it
+ * @returns whether the synchronisation dialogue asks for it — the polity's form always shows the field
  */
 export function asksEnglishName(
-  draft: Pick<PolityDraft, 'territory' | 'wikidata'>,
+  draft: Pick<PolityDraft, 'territory' | 'nameEn' | 'wikidata'>,
   view: WikidataView
 ): boolean {
-  if (draft.territory !== null) return false
+  if (draft.territory !== null || draft.nameEn.trim() !== '') return false
   const facts = factsOf(draft.wikidata, view)
   return typeof facts !== 'string' && (facts?.labels.en ?? null) === null
 }
@@ -134,19 +135,14 @@ function yearsOf(
  * What the form offers about the CMS.
  * @param draft - the form's values
  * @param view - what Wikidata says about the item typed
- * @param nameEn - the English name as typed, read only where Wikidata gives none
  * @returns the offer
  */
-export function addToCmsOffer(
-  draft: OfferDraft,
-  view: WikidataView,
-  nameEn: string
-): AddToCmsOffer {
+export function addToCmsOffer(draft: OfferDraft, view: WikidataView): AddToCmsOffer {
   const linked = draft.territory === null ? NaN : Number(draft.territory)
   if (Number.isInteger(linked)) return { kind: 'linked', id: linked }
   const facts = factsOf(draft.wikidata, view)
   if (typeof facts === 'string') return { kind: 'blocked', reason: facts }
-  const names = namesOf(draft, facts, nameEn)
+  const names = namesOf(draft, facts)
   if (typeof names === 'string') return { kind: 'blocked', reason: names }
   const years = yearsOf(draft, facts)
   if (typeof years === 'string') return { kind: 'blocked', reason: years }

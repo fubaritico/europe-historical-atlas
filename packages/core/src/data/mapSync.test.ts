@@ -44,6 +44,7 @@ function territory(id: number, name: string, fields: Partial<SyncTerritory> = {}
     existsFrom: null,
     existsTo: null,
     shortName: null,
+    nameEn: null,
     shortNameEn: null,
     colour: null,
     suzerain: 'sovereign',

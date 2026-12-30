@@ -21,22 +21,45 @@ type Sheet = Pick<CopiedPolity, 'polity' | 'suzerainName'>
 export const SHEET_FIELDS = [
   'name',
   'shortName',
+  'nameEn',
   'shortNameEn',
-  'forceShortName',
   'rank',
-  'status',
-  'suzerain',
   'existsFrom',
   'existsTo',
-  'colour',
-  'style',
   'wikidata',
+  'suzerain',
+  'colour',
+  'forceShortName',
+  'style',
+  'status',
   // The other half of what a city's chain finds it by (CARTO-450): a Thuringia pasted keeps its CMS territory
   'territory',
 ] as const
 
 /** One field of {@link SHEET_FIELDS}. */
 export type SheetField = (typeof SHEET_FIELDS)[number]
+
+/** The fields of {@link SHEET_FIELDS} the format leaves out when they hold nothing. */
+const OPTIONAL_FIELDS = [
+  'shortName',
+  'nameEn',
+  'shortNameEn',
+  'forceShortName',
+  'style',
+  'territory',
+] as const satisfies readonly SheetField[]
+
+/** One of {@link OPTIONAL_FIELDS}. */
+type OptionalField = (typeof OPTIONAL_FIELDS)[number]
+
+/**
+ * Whether a field is one the format leaves out when it holds nothing.
+ * @param field - the field
+ * @returns whether it is
+ */
+function isOptional(field: SheetField): field is OptionalField {
+  return OPTIONAL_FIELDS.some((each) => each === field)
+}
 
 /** A field's value as the dialogue shows it — the suzerain by its name. */
 export type SheetValue = string | number | boolean | null
@@ -136,13 +159,7 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
     if (found === undefined)
       throw new Error(`[Cartographer] the suzerain "${String(name)}" is not in the map.`)
     next.suzerain = found === null ? null : found.id
-  } else if (
-    field === 'shortName' ||
-    field === 'shortNameEn' ||
-    field === 'forceShortName' ||
-    field === 'style' ||
-    field === 'territory'
-  ) {
+  } else if (isOptional(field)) {
     takeOptional(next, source, field)
   } else {
     Object.assign(next, { [field]: source[field] })
@@ -156,16 +173,13 @@ function takeField(doc: YearDocument, next: YearPolity, copied: Sheet, field: Sh
  * @param source - the copied polity
  * @param field - the optional field
  */
-function takeOptional(
-  next: YearPolity,
-  source: YearPolity,
-  field: 'shortName' | 'shortNameEn' | 'forceShortName' | 'style' | 'territory'
-): void {
+function takeOptional(next: YearPolity, source: YearPolity, field: OptionalField): void {
   if (source[field] !== undefined) {
     Object.assign(next, { [field]: source[field] })
     return
   }
   if (field === 'shortName') delete next.shortName
+  else if (field === 'nameEn') delete next.nameEn
   else if (field === 'shortNameEn') delete next.shortNameEn
   else if (field === 'forceShortName') delete next.forceShortName
   else if (field === 'style') delete next.style

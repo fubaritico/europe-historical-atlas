@@ -6,7 +6,7 @@
   "anachronism": "Wikidata: {name} {span} — {when, select, notYet {does not exist yet in {year}} noLonger {no longer exists in {year}} other {{when}}}",
   "vassalState": " · a vassal state",
   "proposals": "What Wikidata proposes",
-  "fieldName": "{field, select, name {Name} existsFrom {Exists from} existsTo {Exists to} suzerain {Suzerain} other {{field}}}",
+  "fieldName": "{field, select, name {French name} nameEn {English name} existsFrom {Exists from} existsTo {Exists to} suzerain {Suzerain} other {{field}}}",
   "verb": "{state, select, empty {Use} differs {Replace} same {Agrees} other {{state}}}",
   "suggestionLabel": "{verb} {value} for {field}"
 }

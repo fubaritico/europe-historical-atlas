@@ -47,7 +47,7 @@ export function otherNamesField(example: string, withShort = false): ArrayField 
     admin: {
       description:
         `Une ligne par langue — par exemple, ${example}. Obligatoire en ${required} ; les autres langues sont ` +
-        'facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.',
+        'facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.',
     },
     fields: [
       {

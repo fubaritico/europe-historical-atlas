@@ -43,6 +43,7 @@ const text = z.nullable(z.string())
 const values: z.ZodMiniType<SyncValues> = z.strictObject({
   name: z.exactOptional(text),
   shortName: z.exactOptional(text),
+  nameEn: z.exactOptional(text),
   shortNameEn: z.exactOptional(text),
   rank: z.exactOptional(text),
   existsFrom: z.exactOptional(z.nullable(year)),
@@ -75,6 +76,7 @@ export const syncTerritorySchema: z.ZodMiniType<SyncTerritory> = z.strictObject(
   existsFrom: z.exactOptional(z.nullable(z.int())),
   existsTo: z.exactOptional(z.nullable(z.int())),
   shortName: z.nullable(z.string()),
+  nameEn: z.nullable(z.string()),
   shortNameEn: z.nullable(z.string()),
   colour: z.nullable(z.string()),
   suzerain: z.nullable(z.union([number, z.literal('sovereign')])),
@@ -108,14 +110,14 @@ export function mapLinksAbove(polity: YearPolity, polities: readonly YearPolity[
 }
 
 /**
- * A short name of the polity once synchronised, absent when it has none: the format never holds an empty one.
- * @param field - the short name's field
+ * An optional name of the polity once synchronised, absent when it has none: the format never holds an empty one.
+ * @param field - the name's field
  * @param picked - the value picked, `null` to empty it, `undefined` when not picked
  * @param held - what the polity held
  * @returns the field, or nothing
  */
 function given(
-  field: 'shortName' | 'shortNameEn',
+  field: 'shortName' | 'nameEn' | 'shortNameEn',
   picked: SyncValues[SyncField],
   held: string | undefined
 ): Partial<YearPolity> {
@@ -138,13 +140,14 @@ export function syncedPolity(
   values: SyncValues,
   territory: number
 ): YearPolity {
-  const { suzerain, shortName, shortNameEn, name, territory: picked, ...plain } = values
-  const { shortName: heldFr, shortNameEn: heldEn, ...rest } = polity
+  const { suzerain, shortName, nameEn, shortNameEn, name, territory: picked, ...plain } = values
+  const { shortName: heldFr, nameEn: heldName, shortNameEn: heldEn, ...rest } = polity
   return {
     ...rest,
     ...(plain as Partial<YearPolity>),
     ...(typeof name === 'string' ? { name } : {}),
     ...given('shortName', shortName, heldFr),
+    ...given('nameEn', nameEn, heldName),
     ...given('shortNameEn', shortNameEn, heldEn),
     ...(suzerain === undefined
       ? {}

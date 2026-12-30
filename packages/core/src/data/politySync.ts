@@ -16,17 +16,18 @@
 import type { ContentTerritory } from './contentFormat'
 import type { YearPolity } from './yearFormat'
 
-/** The fields the two sides share, in the dialogue's order. */
+/** The fields the two sides share, in the order of the territory's record — the CMS's page and the Cartographer's form (CARTO-843). */
 export const SYNC_FIELDS = [
   'name',
   'shortName',
+  'nameEn',
   'shortNameEn',
   'rank',
   'existsFrom',
   'existsTo',
+  'wikidata',
   'suzerain',
   'colour',
-  'wikidata',
   'territory',
 ] as const
 
@@ -67,6 +68,8 @@ export interface SyncRow {
 export interface SyncTerritory extends Omit<ContentTerritory, 'colour'> {
   /** Its French short name, or `null`. */
   readonly shortName: string | null
+  /** Its English name, or `null` (CARTO-843). */
+  readonly nameEn: string | null
   /** Its English short name, or `null` (CARTO-840). */
   readonly shortNameEn: string | null
   /** The colour it wears in the map's year (CMS-832), as a map holds one — a hex string, or « no colour » —, or `null`. */
@@ -161,6 +164,7 @@ export function syncRows(
   const cells: Record<SyncField, readonly [SyncCell, SyncCell]> = {
     name: [cell(polity.name), cell(territory.name)],
     shortName: [cell(polity.shortName), cell(territory.shortName)],
+    nameEn: [cell(polity.nameEn), cell(territory.nameEn)],
     shortNameEn: [cell(polity.shortNameEn), cell(territory.shortNameEn)],
     rank: [cell(polity.rank), cell(territory.kind)],
     existsFrom: [cell(polity.existsFrom), cell(territory.existsFrom)],

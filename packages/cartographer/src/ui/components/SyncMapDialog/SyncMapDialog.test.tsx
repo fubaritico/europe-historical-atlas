@@ -58,6 +58,7 @@ function land(id: number, name: string, existsFrom: number | null): SyncTerritor
     existsFrom,
     existsTo: null,
     shortName: null,
+    nameEn: null,
     shortNameEn: null,
     colour: null,
     suzerain: 'sovereign',

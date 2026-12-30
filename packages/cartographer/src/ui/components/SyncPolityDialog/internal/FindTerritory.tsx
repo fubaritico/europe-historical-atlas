@@ -1,11 +1,16 @@
+import { useState } from 'react'
+
 import { useCmsAddition } from '../../../hooks/useCmsAddition'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { useWikidataItem } from '../../../hooks/useWikidataItem'
 import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
+import { asksEnglishName } from '../../../utils/addToCmsOffer'
 import { draftOf } from '../../../utils/polityDraft'
 import { territoryOptions } from '../../../utils/territoryOptions'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { AddToCms, POLITY_FORM_MESSAGES, TerritoryField } from '../../PolityForm'
+
+import { EnglishNameField } from './EnglishNameField'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { WikidataSource } from '../../../../wikidata/wikidataSource'
@@ -22,7 +27,8 @@ function focusSearch(node: HTMLElement | null): void {
 
 /**
  * The CMS's side when no identifier ties the polity to a territory (the dev, 2026-12-23): its territory looked for by its
- * name, and chosen — or created there, by the same « Ajouter au CMS » as the polity's form.
+ * name, and chosen — or created there, by the same « Ajouter au CMS » as the polity's form, its English name typed here
+ * where neither the map nor Wikidata gives one (CARTO-794).
  * @param props - the polity and where the choice goes
  * @param props.store - the store the territories are read from
  * @param props.polity - the polity
@@ -49,11 +55,14 @@ export function FindTerritory({
   const form = useTranslation(POLITY_FORM_MESSAGES)
 
   // State
+  const [nameEn, setNameEn] = useState('')
   const reading = useWikidataItem(wikidata, polity.wikidata ?? '')
 
   // Derived
   // Its number, if it carries one, is no territory's any more: it is not tied
-  const draft = { ...draftOf(polity), territory: null }
+  const held = { ...draftOf(polity), territory: null }
+  const draft = held.nameEn === '' ? { ...held, nameEn } : held
+  const view = wikidataViewOf(reading, draft, store.getState().document.year, [])
 
   const options = territoryOptions(territories, (values) => form('territoryLabel', values))
 
@@ -65,7 +74,7 @@ export function FindTerritory({
   const addition = useCmsAddition(
     store,
     draft,
-    wikidataViewOf(reading, draft, store.getState().document.year, []),
+    view,
     (field, value) => {
       if (field === 'territory') choose(value)
     },
@@ -78,6 +87,9 @@ export function FindTerritory({
     <div className="sync-polity__find" ref={focusSearch}>
       <p className="sync-polity__text">{t('search', { name: polity.name })}</p>
       <TerritoryField options={options} value={null} onSelect={choose} />
+      {addition !== null && asksEnglishName(held, view) && (
+        <EnglishNameField value={nameEn} onChange={setNameEn} />
+      )}
       {addition !== null && <AddToCms {...addition} />}
     </div>
   )

@@ -125,6 +125,24 @@ describe('polityName', () => {
       expect(english).toEqual({ ...friesland, shortName: 'Frisia' })
     })
 
+    // CARTO-843: the map's own English name, for a country the CMS does not name
+    it('writes the map’s English name to an English reader of a country tied to no territory', () => {
+      const both = { ...friesland, name: 'Frise', nameEn: 'Friesland', shortName: 'Fr.' }
+      expect(politiesInLanguage([both], TERRITORIES, 'en')).toEqual([
+        { ...friesland, name: 'Friesland' },
+      ])
+      expect(politiesInLanguage([both], TERRITORIES, 'fr')).toEqual([
+        { ...friesland, name: 'Frise', shortName: 'Fr.' },
+      ])
+      expect(polityNaming(both, TERRITORIES, 'en')).toEqual({ name: 'Friesland', origin: 'map' })
+    })
+
+    it('passes the CMS’s English name before the map’s, which never goes further', () => {
+      expect(politiesInLanguage([{ ...champagne, nameEn: 'X' }], TERRITORIES, 'en')).toEqual(
+        politiesInLanguage([champagne], TERRITORIES, 'en')
+      )
+    })
+
     it('writes the map’s own name for a country tied to no territory, and says so', () => {
       expect(polityNaming(friesland, TERRITORIES, 'fr')).toEqual({
         name: 'Friesland',

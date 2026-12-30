@@ -10,7 +10,7 @@ import {
 import { authorityElementsOfBase } from '../authorityElements/authorityElementsOfBase'
 import { colourOf } from '../fields/authorityElementOf'
 import { FOLLOWED_NATURE } from '../fields/linkNature'
-import { shortNameForms } from '../fields/nameForms'
+import { nameForms, shortNameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
 
 import type { Territory } from '../payload-types'
@@ -70,6 +70,7 @@ function recordFields(doc: Territory) {
     existsFrom: doc.existsFrom?.year ?? null,
     existsTo: doc.existsTo?.year ?? null,
     shortName: doc.shortName ?? null,
+    nameEn: formIn(nameForms(doc.otherNames), 'en'),
     shortNameEn: formIn(shortNameForms(null, doc.otherNames), 'en'),
   }
 }
@@ -148,7 +149,7 @@ function momentOf(year: unknown): Record<string, unknown> {
 
 /**
  * The fields of the territory's record the values write — its suzerain is an element of its own, its number the base's,
- * its English short name a line of its table ({@link withEnglishShortName}), its colour its own or a period's
+ * its English names a line of its table ({@link withEnglishNames}), its colour its own or a period's
  * ({@link writeColour}).
  * @param values - the values picked
  * @returns the fields, by the names the collection gives them
@@ -157,7 +158,8 @@ export function recordOf(values: SyncValues): Record<string, unknown> {
   const {
     suzerain: _element,
     territory: _number,
-    shortNameEn: _line,
+    nameEn: _line,
+    shortNameEn: _short,
     colour: _worn,
     rank,
     existsFrom,
@@ -172,23 +174,37 @@ export function recordOf(values: SyncValues): Record<string, unknown> {
   }
 }
 
+/** A territory's English names, as the author picked them; one absent is left as it is. */
+type EnglishNames = Pick<SyncValues, 'nameEn' | 'shortNameEn'>
+
 /**
- * A territory's names in the other languages, its English short name written beside its English name (CARTO-840).
+ * A territory's names in the other languages, its English ones written on the English line (CARTO-840, CARTO-843) — a
+ * line of its own when the record has none yet. An English name emptied is refused by the table's own rule, in its words.
  * @param req - the request
  * @param id - its number
- * @param short - the short name, or `null` to empty it
+ * @param names - the names picked, `null` to empty one
  * @returns the whole table, the other lines as they were
- * @throws {APIError} when the record has no English name to write it beside: said to the author, nothing written
+ * @throws {APIError} when the record has no English name to write the short one beside: said to the author, nothing
+ *   written
  */
-async function withEnglishShortName(req: SyncBase, id: number, short: string | null) {
+async function withEnglishNames(req: SyncBase, id: number, names: EnglishNames) {
   const { otherNames } = await recordAt(req, id)
   const lines = otherNames ?? []
-  if (!lines.some(({ language }) => language === 'en'))
+  const written = {
+    ...(names.nameEn === undefined ? {} : { form: String(names.nameEn ?? '') }),
+    ...(names.shortNameEn === undefined
+      ? {}
+      : { shortForm: names.shortNameEn === null ? null : String(names.shortNameEn) }),
+  }
+  if (lines.some(({ language }) => language === 'en'))
+    return lines.map((line) => (line.language === 'en' ? { ...line, ...written } : line))
+  const { form } = written
+  if (form === undefined)
     throw new APIError(
-      'La fiche n’a pas de nom anglais : saisissez-le dans le CMS, puis synchronisez le nom court anglais.',
+      'La fiche n’a pas de nom anglais : synchronisez-le depuis la carte, ou saisissez-le dans le CMS, puis synchronisez le nom court anglais.',
       400
     )
-  return lines.map((line) => (line.language === 'en' ? { ...line, shortForm: short } : line))
+  return [...lines, { language: 'en' as const, ...written, form }]
 }
 
 /** Where a suzerain comes from: the map's year and its name. */
@@ -394,7 +410,7 @@ async function writePicked(
   asked: SyncRequest,
   back: WayBack
 ): Promise<void> {
-  const { suzerain, shortNameEn, colour } = asked.values
+  const { suzerain, nameEn, shortNameEn, colour } = asked.values
   if (suzerain !== undefined) {
     // The suzerain's own place in the year, from the highest down: an element is refused under a territory that has none
     for (const link of asked.above)
@@ -407,15 +423,9 @@ async function writePicked(
     await writeColour(req, id, asked.year, colour === null ? null : String(colour), back)
   const data = {
     ...recordOf(asked.values),
-    ...(shortNameEn === undefined
+    ...(nameEn === undefined && shortNameEn === undefined
       ? {}
-      : {
-          otherNames: await withEnglishShortName(
-            req,
-            id,
-            shortNameEn === null ? null : String(shortNameEn)
-          ),
-        }),
+      : { otherNames: await withEnglishNames(req, id, asked.values) }),
   }
   if (Object.keys(data).length === 0) return
   await req.payload.update({ collection: 'territories', id, data, locale: 'fr', depth: 0, req })

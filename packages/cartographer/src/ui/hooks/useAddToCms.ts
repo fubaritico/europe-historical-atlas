@@ -18,8 +18,8 @@ export interface AdditionForm {
   item: string
   /** Whether a write to the CMS is on its way, and how to say it: the store's, so a dialogue opened again knows. */
   pending: { sending: boolean; setSending: (sending: boolean) => void }
-  /** What it shows over the button: the records of a like name, and the English name to type. */
-  over: Pick<AddToCmsProps, 'similar' | 'nameEn'>
+  /** What it shows over the button: the records of a like name. */
+  over: Pick<AddToCmsProps, 'similar'>
   /**
    * Writes a field of the form.
    * @param field - the field

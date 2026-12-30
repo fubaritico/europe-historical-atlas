@@ -50,7 +50,7 @@ describe('PolityDialog', () => {
     // s02 — "validating the form hands me the Pen": created with no territory, aimed at, Pen in hand.
     it('creates the polity, aims the Pen at it and closes', async () => {
       const { store, onClose, user } = openDialog()
-      await user.type(field('Name'), 'Reaume de France')
+      await user.type(field('French name'), 'Reaume de France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
 
       const state = store.getState()
@@ -62,7 +62,7 @@ describe('PolityDialog', () => {
 
     it('proposes the id from the name as it is typed', async () => {
       const { user } = openDialog()
-      await user.type(field('Name'), 'Bohême')
+      await user.type(field('French name'), 'Bohême')
       expect(field('Id').value).toBe('boheme')
     })
   })
@@ -71,17 +71,17 @@ describe('PolityDialog', () => {
     // H-31: proposed, then the author's.
     it('keeps the id the author wrote', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'Reaume')
+      await user.type(field('French name'), 'Reaume')
       await user.clear(field('Id'))
       await user.type(field('Id'), 'fr-couronne')
-      await user.type(field('Name'), ' de France')
+      await user.type(field('French name'), ' de France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(store.getState().document.polities[0]?.id).toBe('fr-couronne')
     })
 
     it('records a rank chosen from its list', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'Rank' }))
       await user.click(screen.getByRole('option', { name: 'kingdom' }))
       await user.click(screen.getByRole('button', { name: 'OK' }))
@@ -91,7 +91,7 @@ describe('PolityDialog', () => {
     // s02 — "explicit when given": the hex typed in the field, applied on Enter, reaches the file as #rrggbb.
     it('records a colour chosen in the field', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       // By role: the hex input is named through `aria-labelledby` (itself + the field's label), which
       // `getByLabelText` does not compose — the accessible name does.
       await user.type(screen.getByRole('textbox', { name: 'Hex color Colour' }), '6699cc{Enter}')
@@ -105,7 +105,7 @@ describe('PolityDialog', () => {
     // reaches the file — the author who types a hex and presses OK has chosen it.
     it('records a colour typed without Enter', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.type(screen.getByRole('textbox', { name: 'Hex color Colour' }), '#6699cc')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(store.getState().document.polities[0]?.colour).toBe('#6699cc')
@@ -114,14 +114,14 @@ describe('PolityDialog', () => {
     // s02 — "I leave the colour on automatic": nothing touched, the palette decides.
     it('leaves the colour automatic when it is not touched', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(store.getState().document.polities[0]?.colour).toBeNull()
     })
 
     it('names the step after the polity, for {History}', async () => {
       const { store, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(store.getState().rows.at(-1)?.label).toBe('create France')
     })
@@ -131,7 +131,7 @@ describe('PolityDialog', () => {
     it('refuses an id the year already holds, beside the id, and creates nothing', async () => {
       const { store, onClose, user } = openDialog()
       store.getState().createPolity(EMPIRE, STEP)
-      await user.type(field('Name'), 'Empire')
+      await user.type(field('French name'), 'Empire')
       await user.clear(field('Id'))
       await user.type(field('Id'), 'hre')
       await user.click(screen.getByRole('button', { name: 'OK' }))
@@ -153,7 +153,7 @@ describe('PolityDialog', () => {
           return false
         },
       })
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
 
       expect(screen.getByText('This id is already used in this year.')).toBeTruthy()
@@ -168,7 +168,7 @@ describe('PolityDialog', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
       const { store, onClose, user } = openDialog()
       store.setState({ createPolity: () => false })
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
 
       expect(screen.queryByText('This id is already used in this year.')).toBeNull()
@@ -190,7 +190,7 @@ describe('PolityDialog', () => {
     // The trap of a form: a button with no type submits. The cross must close, never create.
     it('closes on the cross without creating, even with a valid name typed', async () => {
       const { store, onClose, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'Close' }))
       expect(store.getState().document.polities).toHaveLength(0)
       expect(onClose).toHaveBeenCalledOnce()
@@ -218,17 +218,17 @@ describe('PolityDialog', () => {
 
     it('cancels without creating, and opens blank the next time', async () => {
       const { store, onClose, user } = openDialog()
-      await user.type(field('Name'), 'France')
+      await user.type(field('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
       expect(store.getState().document.polities).toHaveLength(0)
       expect(onClose).toHaveBeenCalledOnce()
-      expect(field('Name').value).toBe('')
+      expect(field('French name').value).toBe('')
     })
 
     it('offers the polities of the year as suzerains', async () => {
       const { store, user } = openDialog()
       store.getState().createPolity(EMPIRE, STEP)
-      await user.type(field('Name'), 'Duchy of Lorraine')
+      await user.type(field('French name'), 'Duchy of Lorraine')
       await user.type(screen.getByRole('combobox', { name: 'Suzerain' }), 'holy')
       await user.click(await screen.findByRole('option', { name: 'Holy Roman Empire' }))
       await user.click(screen.getByRole('button', { name: 'OK' }))
@@ -239,7 +239,7 @@ describe('PolityDialog', () => {
       // Review A11Y-001 / A11Y-010 / QUAL-001: the cross unmounts with the suzerain it removes.
       const { store, user } = openDialog()
       store.getState().createPolity(EMPIRE, STEP)
-      await user.type(field('Name'), 'Duchy of Lorraine')
+      await user.type(field('French name'), 'Duchy of Lorraine')
       await user.type(screen.getByRole('combobox', { name: 'Suzerain' }), 'holy')
       await user.click(await screen.findByRole('option', { name: 'Holy Roman Empire' }))
       await user.click(
@@ -264,7 +264,7 @@ describe('PolityDialog', () => {
       // CARTO-241: about 150 polities in 1100 — typing narrows them, the arrows and enter choose.
       const { store, user } = openDialog()
       store.getState().createPolity(EMPIRE, STEP)
-      await user.type(field('Name'), 'Duchy of Lorraine')
+      await user.type(field('French name'), 'Duchy of Lorraine')
       await user.type(screen.getByRole('combobox', { name: 'Suzerain' }), 'emp')
       await user.keyboard('{ArrowDown}{Enter}')
       expect(screen.getByText('Holy Roman Empire')).toBeTruthy()

@@ -315,7 +315,7 @@ export function anachronism(year: number, facts: WikidataFacts): Anachronism | n
 }
 
 /** A field of the form Wikidata can fill. */
-export type WikidataField = 'name' | 'existsFrom' | 'existsTo' | 'suzerain'
+export type WikidataField = 'name' | 'nameEn' | 'existsFrom' | 'existsTo' | 'suzerain'
 
 /** What Wikidata proposes for one field of the form. */
 export interface WikidataSuggestion {
@@ -331,8 +331,10 @@ export interface WikidataSuggestion {
 
 /** The form's fields Wikidata is compared with, as the form holds them. */
 export interface WikidataComparable {
-  /** As typed. */
+  /** The French one, as typed. */
   name: string
+  /** The English one, as typed. */
+  nameEn: string
   /** As typed: empty, or a year. */
   existsFrom: string
   /** As typed: empty, or a year. */
@@ -409,7 +411,8 @@ function compare(
 }
 
 /**
- * What Wikidata proposes for the form: the name (English, else French), the two years, and the suzerain —
+ * What Wikidata proposes for the form: the French name (else the English one), the English
+ * name (CARTO-843), the two years, and the suzerain —
  * the first of its lords in the year edited (`lordsIn`) that a polity of this year carries as its own
  * Wikidata id. Wikidata's *country* on a medieval item mixes modern states in, so nothing outside the year's
  * registry is offered.
@@ -426,8 +429,10 @@ export function suggestionsFor(
   year: number
 ): WikidataSuggestion[] {
   const out: WikidataSuggestion[] = []
-  const name = facts.labels.en ?? facts.labels.fr
+  const { fr, en } = facts.labels
+  const name = fr ?? en
   if (name !== null) out.push(compare('name', form.name, name, name))
+  if (en !== null) out.push(compare('nameEn', form.nameEn, en, en))
   if (facts.inception !== null)
     out.push(
       compare('existsFrom', form.existsFrom, String(facts.inception), String(facts.inception))

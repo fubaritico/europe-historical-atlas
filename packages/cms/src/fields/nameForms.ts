@@ -76,7 +76,7 @@ export const REQUIRED_OTHER_LANGUAGES: readonly NameLanguage[] = LOCALES.filter(
 export function validateOtherNames(value: unknown): string | true {
   const forms = nameForms(value)
   if (forms.some(({ language }) => language === 'fr')) {
-    return 'Le nom français est le champ « Nom », au-dessus : ce tableau tient les autres langues.'
+    return 'Le nom français a son propre champ, au-dessus : ce tableau tient les autres langues.'
   }
   const twice = repeatedLanguage(forms)
   if (twice !== null) {

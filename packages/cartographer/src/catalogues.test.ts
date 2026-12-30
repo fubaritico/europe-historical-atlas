@@ -196,6 +196,7 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
   }),
   'WIKIDATA_PANEL_MESSAGES.fieldName.field': all<WikidataField>({
     name: true,
+    nameEn: true,
     existsFrom: true,
     existsTo: true,
     suzerain: true,
@@ -208,6 +209,7 @@ const CLOSED: Readonly<Record<string, readonly string[]>> = {
   // What the CMS's territory proposes under « Territoire du CMS » (CARTO-488).
   'POLITY_FORM_MESSAGES.proposalField.field': all<TerritoryProposalField>({
     name: true,
+    nameEn: true,
     rank: true,
     existsFrom: true,
     existsTo: true,

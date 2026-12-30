@@ -110,6 +110,7 @@ describe('the Cartographer’s synchronisation', () => {
       const { status, body } = await write(sicily, {
         values: {
           shortName: 'Sicile',
+          nameEn: 'Kingdom of Sicily',
           shortNameEn: 'Sicily',
           colour: '#0768f0',
           existsFrom: 1130,
@@ -125,6 +126,7 @@ describe('the Cartographer’s synchronisation', () => {
         existsFrom: 1130,
         existsTo: null,
         shortName: 'Sicile',
+        nameEn: 'Kingdom of Sicily',
         shortNameEn: 'Sicily',
         colour: '#0768f0',
         suzerain: null,
@@ -478,6 +480,23 @@ describe('the Cartographer’s synchronisation', () => {
       const { status, body } = await write(sicily, { values: { shortNameEn: 'Sicily' } })
       expect(status).toBe(400)
       expect(JSON.stringify(body)).toContain('pas de nom anglais')
+    })
+
+    // CARTO-843
+    it('adds the English line a record lacks, the English name with it', async () => {
+      await payload.db.drizzle.run(
+        sql`DELETE FROM territories_other_names WHERE _parent_id = ${sicily}`
+      )
+      const names = { nameEn: 'Kingdom of Sicily', shortNameEn: 'Sicily' }
+      expect((await write(sicily, { values: names })).body).toMatchObject(names)
+    })
+
+    it('refuses to empty the English name, which the CMS requires, and keeps it', async () => {
+      const { status, body } = await write(sicily, { values: { nameEn: null } })
+      expect(status).toBe(400)
+      expect(JSON.stringify(body)).toContain('Le nom en anglais est obligatoire')
+      const read = await readSyncHandler(request(sicily, { query: { year: '1500' } }))
+      expect(await read.json()).toHaveProperty('nameEn', expect.any(String))
     })
 
     it('says a request it cannot read', async () => {

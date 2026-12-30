@@ -54,7 +54,7 @@ function tableSource(table: Record<string, WikidataFacts>) {
 }
 
 /** An empty form. */
-const EMPTY = { name: '', existsFrom: '', existsTo: '', suzerain: null }
+const EMPTY = { name: '', nameEn: '', existsFrom: '', existsTo: '', suzerain: null }
 
 beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -78,6 +78,7 @@ describe('wikidataViewOf', () => {
     })
     expect(view.kind === 'found' && view.suggestions.map((s) => s.field)).toEqual([
       'name',
+      'nameEn',
       'existsFrom',
       'existsTo',
       'suzerain',
@@ -291,7 +292,7 @@ describe('WikidataPanel', () => {
     )
     expect(screen.getByRole('button', { name: 'Use 1102 for Exists from' }).textContent).toBe('Use')
     expect(
-      screen.getByRole('button', { name: 'Replace County of Tripoli for Name' }).textContent
+      screen.getByRole('button', { name: 'Replace County of Tripoli for French name' }).textContent
     ).toBe('Replace')
     // Review A11Y-008: a field that agrees keeps its button, inert, so focus is never pulled from under it.
     const agrees = screen.getByRole('button', { name: 'Agrees 1289 for Exists to' })
@@ -363,7 +364,7 @@ describe('PolityDialog with Wikidata (CARTO-243)', () => {
         'Wikidata did not answer — the form works without it (details in the console)'
       )
     ).toBeTruthy()
-    await user.type(screen.getByLabelText('Name'), 'County of Tripoli')
+    await user.type(screen.getByLabelText('French name'), 'County of Tripoli')
     await user.click(screen.getByRole('button', { name: 'OK' }))
 
     expect(store.getState().document.polities.map((polity) => polity.name)).toEqual([

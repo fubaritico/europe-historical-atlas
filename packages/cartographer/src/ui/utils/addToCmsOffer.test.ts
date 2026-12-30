@@ -32,6 +32,7 @@ function found(facts: Partial<WikidataFacts> = {}): WikidataView {
 /** The form: a county with its Wikidata item, no years typed, no territory. */
 const DRAFT = {
   name: 'Tripoli',
+  nameEn: '',
   territory: null,
   rank: 'county',
   existsFrom: '',
@@ -48,7 +49,7 @@ const NOTHING_READ: WikidataView = { kind: 'none' }
 describe('addToCmsOffer', () => {
   describe('happy path', () => {
     it('offers Tripoli with Wikidata’s names and years', () => {
-      expect(addToCmsOffer(DRAFT, found(), '')).toEqual({
+      expect(addToCmsOffer(DRAFT, found())).toEqual({
         kind: 'ready',
         territory: {
           name: 'comté de Tripoli',
@@ -64,14 +65,14 @@ describe('addToCmsOffer', () => {
 
   describe('variants', () => {
     it('offers the page of a polity already tied', () => {
-      expect(addToCmsOffer({ ...DRAFT, territory: '42' }, found(), '')).toEqual({
+      expect(addToCmsOffer({ ...DRAFT, territory: '42' }, found())).toEqual({
         kind: 'linked',
         id: 42,
       })
     })
 
     it('takes the years the author typed over Wikidata’s', () => {
-      const offer = addToCmsOffer({ ...DRAFT, existsFrom: '1109' }, found(), '')
+      const offer = addToCmsOffer({ ...DRAFT, existsFrom: '1109' }, found())
       expect(
         offer.kind === 'ready' && [offer.territory.existsFrom, offer.territory.existsTo]
       ).toEqual([1109, 1289])
@@ -79,7 +80,7 @@ describe('addToCmsOffer', () => {
 
     // CARTO-794: a territory needs no Wikidata item, the CMS's number is its identifier
     it('offers a polity with no item, under the names typed', () => {
-      expect(addToCmsOffer(NO_ITEM, NOTHING_READ, ' County of Tripoli ')).toEqual({
+      expect(addToCmsOffer({ ...NO_ITEM, nameEn: ' County of Tripoli ' }, NOTHING_READ)).toEqual({
         kind: 'ready',
         territory: {
           name: 'Tripoli',
@@ -92,9 +93,9 @@ describe('addToCmsOffer', () => {
       })
     })
 
-    it('takes the typed English name only where Wikidata has none', () => {
-      const labels = { en: null, fr: 'comté de Tripoli' }
-      const offer = addToCmsOffer(DRAFT, found({ labels }), 'Typed')
+    // CARTO-843: the form's English name is the map's: both sides then hold the same
+    it('takes the English name typed over Wikidata’s, and the French one of Wikidata', () => {
+      const offer = addToCmsOffer({ ...DRAFT, nameEn: 'Typed' }, found())
       expect(offer.kind === 'ready' && [offer.territory.name, offer.territory.nameEn]).toEqual([
         'comté de Tripoli',
         'Typed',
@@ -115,7 +116,7 @@ describe('addToCmsOffer', () => {
       [DRAFT, found({ labels: { en: null, fr: 'comté de Tripoli' } }), 'noEnglishName'],
       [{ ...DRAFT, existsTo: 'vers 1289' }, found(), 'badYear'],
     ] as const)('says why not yet: %#', (draft, view, reason) => {
-      expect(addToCmsOffer(draft, view, '')).toEqual({ kind: 'blocked', reason })
+      expect(addToCmsOffer(draft, view)).toEqual({ kind: 'blocked', reason })
     })
   })
 
@@ -123,14 +124,14 @@ describe('addToCmsOffer', () => {
 
   describe('edge cases', () => {
     it('refuses a rank that is not a polity’s', () => {
-      expect(addToCmsOffer({ ...DRAFT, rank: 'abbey' }, found(), '')).toEqual({
+      expect(addToCmsOffer({ ...DRAFT, rank: 'abbey' }, found())).toEqual({
         kind: 'blocked',
         reason: 'noRank',
       })
     })
 
     it('keeps no years when neither the form nor Wikidata gives any', () => {
-      const offer = addToCmsOffer(DRAFT, found({ inception: null, dissolved: null }), '')
+      const offer = addToCmsOffer(DRAFT, found({ inception: null, dissolved: null }))
       expect(
         offer.kind === 'ready' && [offer.territory.existsFrom, offer.territory.existsTo]
       ).toEqual([null, null])
@@ -144,6 +145,7 @@ describe('asksEnglishName', () => {
     ['an item with no English name', DRAFT, found({ labels: { en: null, fr: 'x' } }), true],
     ['an item with one', DRAFT, found(), false],
     ['an item still being read', DRAFT, { kind: 'reading', id: 'Q272033' }, false],
+    ['a polity named in English on the map', { ...NO_ITEM, nameEn: 'x' }, NOTHING_READ, false],
     ['a polity already tied', { ...NO_ITEM, territory: '42' }, NOTHING_READ, false],
   ] as const)('%s', (_case, draft, view, asked) => {
     expect(asksEnglishName(draft, view)).toBe(asked)

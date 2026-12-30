@@ -118,8 +118,7 @@ function mountOffline() {
  * The English name to type for the CMS.
  * @returns its field
  */
-const english = () =>
-  screen.getByLabelText<HTMLInputElement>('English name, for the CMS', { exact: false })
+const english = () => screen.getByLabelText<HTMLInputElement>('English name')
 
 describe('PolitiesPanel', () => {
   // The review of 2026-12-23: one dialogue served every new polity
@@ -151,7 +150,7 @@ describe('PolitiesPanel', () => {
     it('opens with the focus in Name', async () => {
       const { user } = mount()
       await user.click(screen.getByRole('button', { name: 'New polity' }))
-      expect(document.activeElement).toBe(screen.getByLabelText('Name'))
+      expect(document.activeElement).toBe(screen.getByLabelText('French name'))
     })
 
     it('closes it again on Cancel', async () => {
@@ -164,7 +163,7 @@ describe('PolitiesPanel', () => {
     it('closes it once the polity is created', async () => {
       const { store, user } = mount()
       await user.click(screen.getByRole('button', { name: 'New polity' }))
-      await user.type(screen.getByLabelText('Name'), 'France')
+      await user.type(screen.getByLabelText('French name'), 'France')
       await user.click(screen.getByRole('button', { name: 'OK' }))
       expect(dialog()?.hasAttribute('open')).toBe(false)
       expect(store.getState().document.polities).toHaveLength(1)
@@ -328,7 +327,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
         store.getState().chooseTarget('fr')
       })
       await user.click(screen.getByRole('button', { name: 'New polity' }))
-      await user.type(open().getByLabelText('Name'), 'Bourgogne')
+      await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       expect(rowNames()).toEqual(['Sacrum Imperium', 'Bourgogne', 'Reaume de France'])
     })
@@ -338,7 +337,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
     it('creates it at the top when nothing is selected, as before', async () => {
       const { user } = mountTwo()
       await user.click(screen.getByRole('button', { name: 'New polity' }))
-      await user.type(open().getByLabelText('Name'), 'Bourgogne')
+      await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       expect(rowNames()).toEqual(['Bourgogne', 'Sacrum Imperium', 'Reaume de France'])
     })
@@ -353,7 +352,7 @@ describe('PolitiesPanel — creating a polity next to the one selected (CARTO-24
         store.getState().chooseTarget('fr')
       })
       await user.click(screen.getByRole('button', { name: 'New polity' }))
-      await user.type(open().getByLabelText('Name'), 'Bourgogne')
+      await user.type(open().getByLabelText('French name'), 'Bourgogne')
       await user.click(open().getByRole('button', { name: 'OK' }))
       act(() => {
         store.getState().undo()
@@ -369,7 +368,7 @@ describe('PolitiesPanel — the form opened from the map (CARTO-246)', () => {
     act(() => {
       store.getState().openPolityForm('fr')
     })
-    expect(valueOf(open().getByLabelText('Name'))).toBe('Reaume de France')
+    expect(valueOf(open().getByLabelText('French name'))).toBe('Reaume de France')
   })
 
   it('closes it in the store on Cancel', async () => {
@@ -604,7 +603,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
     it('opens the form filled on a double-click, and OK changes the polity as one step', async () => {
       const { store, user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
-      const name = open().getByLabelText('Name')
+      const name = open().getByLabelText('French name')
       expect(valueOf(name)).toBe('Reaume de France')
       await user.clear(name)
       await user.type(name, 'Royaume de France')
@@ -620,7 +619,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       const { user } = mountGroup()
       await user.pointer({ keys: '[MouseRight]', target: screen.getByText('Normandie') })
       await user.click(screen.getByRole('option', { name: 'Edit properties…' }))
-      expect(valueOf(open().getByLabelText('Name'))).toBe('Normandie')
+      expect(valueOf(open().getByLabelText('French name'))).toBe('Normandie')
     })
 
     // The wiring of the suzerain list: France's own vassal is not offered to it (review QUAL-002).
@@ -660,7 +659,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       const { user } = mountGroup()
       await user.click(screen.getByText('Normandie'))
       await user.keyboard('{Enter}')
-      expect(valueOf(open().getByLabelText('Name'))).toBe('Normandie')
+      expect(valueOf(open().getByLabelText('French name'))).toBe('Normandie')
     })
 
     it('chooses a polity with the arrows and ‹enter›, then opens it with a second ‹enter›', async () => {
@@ -670,7 +669,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect(document.querySelector('dialog[open]')).toBeNull()
       const chosen = store.getState().target
       await user.keyboard('{Enter}')
-      expect(valueOf(open().getByLabelText('Name'))).toBe(
+      expect(valueOf(open().getByLabelText('French name'))).toBe(
         store.getState().document.polities.find(({ id }) => id === chosen)?.name
       )
     })
@@ -679,7 +678,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
     it('suggests the name without its title, and keeps the short name typed', async () => {
       const { store, user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
-      const name = open().getByLabelText('Name')
+      const name = open().getByLabelText('French name')
       await user.clear(name)
       await user.type(name, 'Kingdom of France')
       const short = open().getByLabelText('French short name')
@@ -689,11 +688,43 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
       expect(store.getState().document.polities[0]?.shortName).toBe('France')
     })
 
+    // CARTO-843: the CMS's page has the first ones in this order, under these words (Territories.test.ts)
+    it('shows the fields of the territory’s record first, the map’s own display in a block apart', async () => {
+      const { store, user } = mountGroup()
+      await user.dblClick(screen.getByText('Reaume de France'))
+      const text = document.querySelector('dialog[open] form')?.textContent ?? ''
+      const heads = [
+        'French name',
+        'French short name',
+        'English name',
+        'English short name',
+        'Rank',
+        'Exists from',
+        'Exists to',
+        'Wikidata id',
+        'Suzerain',
+        'Colour',
+        'Display on the map',
+        'Status',
+        'CMS territory',
+      ].map((label) => text.indexOf(label))
+      expect(heads).not.toContain(-1)
+      expect(heads).toEqual([...heads].sort((a, b) => a - b))
+      const block = within(open().getByRole('group', { name: 'Display on the map' }))
+      for (const box of ['Show the name', 'Always the short name on the map'])
+        expect(block.getByRole('checkbox', { name: box })).toBeTruthy()
+      expect(block.getByRole('button', { name: 'Style on the map' })).toBeTruthy()
+      await user.type(open().getByLabelText('English name'), 'Kingdom of France')
+      expect(open().getByLabelText('English short name').getAttribute('placeholder')).toBe('France')
+      await user.click(open().getByRole('button', { name: 'OK' }))
+      expect(store.getState().document.polities[0]?.nameEn).toBe('Kingdom of France')
+    })
+
     // CARTO-836: ticked, the box takes more titles off — the form shows what the atlas will write.
     it('suggests a shorter name once the short name is forced', async () => {
       const { user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
-      const name = open().getByLabelText('Name')
+      const name = open().getByLabelText('French name')
       await user.clear(name)
       await user.type(name, "Sandjak d'Ohrid")
       const short = open().getByLabelText('French short name')
@@ -837,7 +868,7 @@ describe('PolitiesPanel — editing a polity (s07)', () => {
     it('changes nothing on Cancel', async () => {
       const { store, user } = mountGroup()
       await user.dblClick(screen.getByText('Reaume de France'))
-      await user.type(open().getByLabelText('Name'), ' bis')
+      await user.type(open().getByLabelText('French name'), ' bis')
       await user.click(open().getByRole('button', { name: 'Cancel' }))
       expect(store.getState().document.polities[0]?.name).toBe('Reaume de France')
       expect(store.getState().undoLabel).toBe('c')

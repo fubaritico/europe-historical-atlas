@@ -35,8 +35,8 @@ export interface PolityNaming {
   readonly origin: NameOrigin
 }
 
-/** What a drawn country is named from: its ids, and the name its map bears. */
-export type NamedPolity = Pick<YearPolity, 'id' | 'name' | 'wikidata' | 'territory'>
+/** What a drawn country is named from: its ids, and the names its map bears. */
+export type NamedPolity = Pick<YearPolity, 'id' | 'name' | 'nameEn' | 'wikidata' | 'territory'>
 
 /**
  * The territory of the CMS a drawn country is.
@@ -69,6 +69,17 @@ export function territoryForms(territory: Pick<ContentTerritory, 'name' | 'names
 }
 
 /**
+ * The map's own name for a country: its English one to an English reader when its author gave one (CARTO-843), else the
+ * one every country has.
+ * @param polity - the country
+ * @param language - the reader's language
+ * @returns the name
+ */
+function mapName(polity: Pick<YearPolity, 'name' | 'nameEn'>, language: NameLanguage): string {
+  return language === 'en' ? (polity.nameEn ?? polity.name) : polity.name
+}
+
+/**
  * The formal name a map writes for a drawn country, and where it comes from.
  * @param polity - the country
  * @param territories - every territory of the export
@@ -82,7 +93,7 @@ export function polityNaming(
 ): PolityNaming {
   const territory = territoryOf(polity, territories)
   const named = territory === null ? null : nameIn(territoryForms(territory), language)
-  if (named === null) return { name: polity.name, origin: 'map' }
+  if (named === null) return { name: mapName(polity, language), origin: 'map' }
   return {
     name: capitalised(named.form, named.language),
     origin: named.language === language ? 'territory' : 'territory-fallback',
@@ -120,12 +131,13 @@ function withShortName<P extends object>(
 /**
  * A map's countries as a reader is shown them: each one's formal name the contribution's in their language
  * ({@link polityNaming}), and beside it **the short name entered in the language of that name**, the map's before the
- * CMS's — none entered, the map writes the name without its title (`shortName.shortNameOf`). A country tied to no territory keeps the map's own name,
- * whose language nothing says: its short name is the reader's, else the one there is.
+ * CMS's — none entered, the map writes the name without its title (`shortName.shortNameOf`). A country tied to no
+ * territory keeps the map's own name: its English one for an English reader, the English short name beside it; with none,
+ * the name there is, whose language nothing says — its short name is then the reader's, else the one there is.
  * @param polities - the map's countries
  * @param territories - every territory of the export
  * @param language - the reader's language
- * @returns the countries, renamed, their one short name in `shortName` — the other fields as they were
+ * @returns the countries, renamed: one name in `name`, one short name in `shortName` — the other fields as they were
  */
 export function politiesInLanguage<P extends NamedPolity & ShortNames>(
   polities: readonly P[],
@@ -133,10 +145,12 @@ export function politiesInLanguage<P extends NamedPolity & ShortNames>(
   language: NameLanguage
 ): P[] {
   return polities.map((polity) => {
-    const { shortName: french, shortNameEn: english, ...rest } = polity
+    const { nameEn, shortName: french, shortNameEn: english, ...rest } = polity
     const territory = territoryOf(polity, territories)
     const named = territory === null ? null : nameIn(territoryForms(territory), language)
     if (territory === null || named === null) {
+      if (language === 'en' && nameEn !== undefined)
+        return withShortName({ ...rest, name: nameEn }, english) as P
       return withShortName(rest, shortNameIn(polity, language) ?? french ?? english) as P
     }
     return withShortName(

@@ -58,7 +58,7 @@ function openDialog() {
  * @returns nothing
  */
 async function nameAndRank(user: ReturnType<typeof userEvent.setup>, name: string, rank: string) {
-  await user.type(screen.getByLabelText('Name'), name)
+  await user.type(screen.getByLabelText('French name'), name)
   await user.click(screen.getByRole('button', { name: 'Rank' }))
   await user.click(screen.getByRole('option', { name: rank }))
 }

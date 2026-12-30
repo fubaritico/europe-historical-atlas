@@ -91,11 +91,18 @@ export interface YearPolity {
    * author has given none**: the atlas then writes the CMS's short name in the language of the name, else the name
    * without its title, and says so in the console (`polityName.politiesInLanguage`).
    *
-   * **The one optional field of the registry**: the others are written `null` when empty, but a required field would
-   * have made every year saved before it invalid — a new format version and 1100's 137 polities to convert. Absent,
-   * older files read as they are, and a polity carries it from the first save that gives it one.
+   * **Optional, as every field added since the first years were saved**: the first ones are written `null` when empty,
+   * but a required field would have made every year saved before it invalid — a new format version and 1100's 137
+   * polities to convert. Absent, older files read as they are, and a polity carries it from the first save that gives it
+   * one.
    */
   shortName?: string
+  /**
+   * Its name in English (CARTO-843, the dev, 2026-12-30: the same information on the map and in the CMS) — {@link
+   * YearPolity.name} is the French one. The atlas writes the CMS's name where the polity is tied to it, this one where it
+   * is not. Absent when none was given.
+   */
+  nameEn?: string
   /**
    * The same short name in English (CARTO-840, the dev, 2026-12-30: one a language, on the map and in the CMS alike).
    * {@link YearPolity.shortName} is the French one. Absent when none was given.
@@ -199,6 +206,7 @@ export const yearPolitySchema: z.ZodMiniType<YearPolity> = z.strictObject({
   id: z.string().check(z.minLength(1)),
   name: z.string().check(z.minLength(1)),
   shortName: z.exactOptional(z.string().check(z.minLength(1))),
+  nameEn: z.exactOptional(z.string().check(z.minLength(1))),
   shortNameEn: z.exactOptional(z.string().check(z.minLength(1))),
   forceShortName: z.exactOptional(z.literal(true)),
   rank: z.nullable(z.string()),

@@ -36,6 +36,24 @@ function otherNames() {
 
 describe('Territories', () => {
   describe('happy path', () => {
+    // CARTO-843: the Cartographer's form has them in this order, under these words (PolityFields.test.tsx)
+    it('opens with the fields the Cartographer’s form has too, in its order', () => {
+      const labels = Territories.fields
+        .flatMap((field) => (field.type === 'row' ? field.fields : [field]))
+        .flatMap((field) => ('label' in field ? [field.label] : []))
+      expect(labels).toEqual([
+        'Nom français',
+        'Nom court français',
+        'Le nom dans les autres langues',
+        'Rang',
+        'Existe depuis',
+        'Existe jusqu’à',
+        'Identifiant Wikidata',
+        'Couleur',
+        'CMS name',
+      ])
+    })
+
     it('offers every kind of the register, in its order', () => {
       expect(kindOptions().map(({ value }) => value)).toEqual([...TERRITORY_KINDS])
     })
@@ -101,7 +119,7 @@ describe('Territories', () => {
 
     it('refuses French, which is the field « Nom », and a language written twice', () => {
       expect(validateOtherNames([{ language: 'fr', form: 'comté de Champagne' }])).toContain(
-        'Le nom français est le champ « Nom »'
+        'Le nom français a son propre champ'
       )
       expect(
         validateOtherNames([
@@ -116,7 +134,7 @@ describe('Territories', () => {
     it('offers the two ranks of a cleric’s temporal power and the patriarchate, under their French names', () => {
       const labels = new Map(kindOptions().map(({ value, label }) => [value, label]))
       expect(labels.get('episcopal_lordship')).toBe('Seigneurie épiscopale')
-      expect(labels.get('archiepiscopal_lordship')).toBe('Seigneurie archiépiscopale')
+      expect(labels.get('archiepiscopal_lordship')).toBe('Archevêché souverain')
       expect(labels.get('patriarchate')).toBe('Patriarcat')
     })
 

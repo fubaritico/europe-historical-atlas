@@ -196,7 +196,7 @@ export interface EventType {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour « Bataille » : anglais « Battle ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour « Bataille » : anglais « Battle ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -224,7 +224,7 @@ export interface Place {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour Ankara : anglais « Ankara », allemand « Ankara ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour Ankara : anglais « Ankara », allemand « Ankara ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -302,7 +302,7 @@ export interface Person {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour Bohémond de Tarente : anglais « Bohemond I of Antioch ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour Bohémond de Tarente : anglais « Bohemond I of Antioch ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -465,7 +465,7 @@ export interface SiegeEngine {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour « Trébuchet à contrepoids » : anglais « Counterweight trebuchet ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour « Trébuchet à contrepoids » : anglais « Counterweight trebuchet ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -730,7 +730,7 @@ export interface ImportanceReason {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour « siège épiscopal » : anglais « episcopal see ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour « siège épiscopal » : anglais « episcopal see ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -757,13 +757,26 @@ export interface Territory {
    */
   name: string;
   /**
-   * Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.
-   */
-  cmsName?: string | null;
-  /**
    * Le nom court français, écrit sur la carte là où le nom complet ne tient pas : « Aquitaine ». Le nom court anglais se saisit à côté du nom anglais, dans le tableau ci-dessous.
    */
   shortName?: string | null;
+  /**
+   * Une ligne par langue — par exemple, pour le comté de Champagne : anglais « County of Champagne ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
+   */
+  otherNames?:
+    | {
+        language: 'en' | 'es' | 'it' | 'de';
+        /**
+         * Le nom tel que cette langue l’écrit.
+         */
+        form: string;
+        /**
+         * Écrit sur la carte dans cette langue, là où le nom complet ne tient pas : « Aquitaine ». Facultatif.
+         */
+        shortForm?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Une terre tenue — d’un empire à une seigneurie — ou une charge exercée.
    */
@@ -798,31 +811,6 @@ export interface Territory {
     | 'city'
     | 'office';
   /**
-   * Une ligne par langue — par exemple, pour le comté de Champagne : anglais « County of Champagne ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
-   */
-  otherNames?:
-    | {
-        language: 'en' | 'es' | 'it' | 'de';
-        /**
-         * Le nom tel que cette langue l’écrit.
-         */
-        form: string;
-        /**
-         * Écrit sur la carte dans cette langue, là où le nom complet ne tient pas : « Aquitaine ». Facultatif.
-         */
-        shortForm?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * L’identifiant de l’élément, par exemple Q1218 pour Jérusalem. Unique : une seconde fiche avec le même identifiant est refusée.
-   */
-  wikidata?: string | null;
-  /**
-   * La couleur par défaut de ce territoire sur les cartes. Sur une période où il en porte une autre, elle se choisit dans l’élément « sous l’autorité de » de cette période.
-   */
-  colour?: string | null;
-  /**
    * Sa création, ou sa première mention.
    */
   existsFrom?: {
@@ -850,6 +838,18 @@ export interface Territory {
     margin?: number | null;
     calendar?: ('julian' | 'gregorian') | null;
   };
+  /**
+   * L’identifiant de l’élément, par exemple Q1218 pour Jérusalem. Unique : une seconde fiche avec le même identifiant est refusée.
+   */
+  wikidata?: string | null;
+  /**
+   * La couleur par défaut de ce territoire sur les cartes. Sur une période où il en porte une autre, elle se choisit dans l’élément « sous l’autorité de » de cette période.
+   */
+  colour?: string | null;
+  /**
+   * Écrit à l’enregistrement, à partir du nom et des années de « Existe depuis » et « Existe jusqu’à » : « royaume de Pologne 1138-1320 ». Il distingue les territoires de même nom dans le CMS ; les cartes écrivent le nom.
+   */
+  cmsName?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -867,7 +867,7 @@ export interface Confession {
    */
   name: string;
   /**
-   * Une ligne par langue — par exemple, pour « juive » : anglais « Jewish ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français est le champ « Nom », au-dessus. Une seule forme par langue.
+   * Une ligne par langue — par exemple, pour « juive » : anglais « Jewish ». Obligatoire en anglais ; les autres langues sont facultatives. Le nom français a son propre champ, au-dessus. Une seule forme par langue.
    */
   otherNames?:
     | {
@@ -1478,9 +1478,7 @@ export interface PeopleSelect<T extends boolean = true> {
  */
 export interface TerritoriesSelect<T extends boolean = true> {
   name?: T;
-  cmsName?: T;
   shortName?: T;
-  kind?: T;
   otherNames?:
     | T
     | {
@@ -1489,8 +1487,7 @@ export interface TerritoriesSelect<T extends boolean = true> {
         shortForm?: T;
         id?: T;
       };
-  wikidata?: T;
-  colour?: T;
+  kind?: T;
   existsFrom?:
     | T
     | {
@@ -1511,6 +1508,9 @@ export interface TerritoriesSelect<T extends boolean = true> {
         margin?: T;
         calendar?: T;
       };
+  wikidata?: T;
+  colour?: T;
+  cmsName?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

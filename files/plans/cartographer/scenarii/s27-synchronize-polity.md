@@ -14,7 +14,7 @@ Background:
 Scenario: bring the books' dates to the map, and the map's name to the CMS
   Given « Duchy of Aquitaine » carries the CMS number 9, and the CMS holds it from 602 to 1453
   When I right-click it in {Polities} and choose « Synchronize with the CMS… »
-  Then the dialogue shows its ten fields, the map's boxes on the left, the CMS's on the right
+  Then the dialogue shows its eleven fields, in the order of the territory's record (CARTO-843), the map's boxes on the left, the CMS's on the right
   And a field the two sides hold alike shows its value, the others « Select a value »
   When I tick « Name » on the left and « Exists from » on the right, and press [Synchronize]
   Then the CMS and the map both hold the map's name and the beginning 602

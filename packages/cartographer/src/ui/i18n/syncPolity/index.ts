@@ -10,6 +10,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `select`, `empty`, `noColour`, `numbered` — the middle column: nothing picked, no value, no colour, a suzerain with
  *   its Wikidata item.
  * - `tieSuzerain`, `drawSuzerain`, `syncSuzerain` — a suzerain the other side cannot name yet, and the way out.
+ * - `nameEnHelp` — why the English name is asked for, for a territory to create (CARTO-843).
  * - `step` — the history's name of the gesture; `offline`, `refused`, `mapRefused` — why it did not go through.
  */
 export type SyncPolityMessageKey = keyof typeof en

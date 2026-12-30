@@ -15,7 +15,8 @@ Scenario: create a polity from nothing
   Given "europe-1100.json" is loaded
   When I press [+ New polity]
   Then {Details} opens an empty form
-  And the form asks for: name, short name, rank, status, exists from, exists to, suzerain, colour, Wikidata id
+  And the form asks for: French name and short name, English name and short name, rank, exists from, exists to, Wikidata id, suzerain, colour
+  And then, apart, for its display on the map, then its id, its status and its territory of the CMS (CARTO-843, s07)
   And the polity is created with no territory
   And it appears in {Polities} marked "no territory"
   And it becomes the selected polity

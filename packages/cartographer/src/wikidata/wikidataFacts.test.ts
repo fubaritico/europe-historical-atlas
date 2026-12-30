@@ -115,7 +115,7 @@ const POLITIES = [
 ]
 
 /** An empty form. */
-const EMPTY = { name: '', existsFrom: '', existsTo: '', suzerain: null }
+const EMPTY = { name: '', nameEn: '', existsFrom: '', existsTo: '', suzerain: null }
 
 describe('readEntity', () => {
   describe('happy path', () => {
@@ -333,11 +333,33 @@ describe('lordsIn', () => {
   })
 })
 
+/**
+ * An item that says nothing but its name in one language.
+ * @param language - `en`, `fr`
+ * @param value - the name
+ * @returns the item, as the API sends it
+ */
+function named(language: string, value: string) {
+  return { id: 'Q1', labels: { [language]: { language, value } } }
+}
+
+/**
+ * What an item named in one language proposes to an empty form.
+ * @param language - `en`, `fr`
+ * @param value - the name
+ * @returns the fields and their values
+ */
+function offered(language: string, value: string) {
+  const item = facts(named(language, value))
+  return suggestionsFor(EMPTY, item, POLITIES, 1100).map((s) => [s.field, s.value])
+}
+
 describe('suggestionsFor', () => {
   describe('happy path', () => {
     it('offers the name, the years and the suzerain found in the year, for an empty form', () => {
       expect(suggestionsFor(EMPTY, facts(TRIPOLI), POLITIES, 1100)).toEqual([
-        { field: 'name', value: 'County of Tripoli', shown: 'County of Tripoli', state: 'empty' },
+        { field: 'name', value: 'comté de Tripoli', shown: 'comté de Tripoli', state: 'empty' },
+        { field: 'nameEn', value: 'County of Tripoli', shown: 'County of Tripoli', state: 'empty' },
         { field: 'existsFrom', value: '1102', shown: '1102', state: 'empty' },
         { field: 'existsTo', value: '1289', shown: '1289', state: 'empty' },
         { field: 'suzerain', value: 'jerusalem', shown: 'Kingdom of Jerusalem', state: 'empty' },
@@ -383,14 +405,12 @@ describe('suggestionsFor', () => {
       expect(suggestionsFor(EMPTY, facts({ id: 'Q1' }), POLITIES, 1100)).toEqual([])
     })
 
-    it('falls back on the French name when there is no English one', () => {
-      const frenchOnly = {
-        id: 'Q1',
-        labels: { fr: { language: 'fr', value: 'royaume de Bourgogne' } },
-      }
-      expect(suggestionsFor(EMPTY, facts(frenchOnly), POLITIES, 1100)[0]?.value).toBe(
-        'royaume de Bourgogne'
-      )
+    it('gives the French field the English name when there is no French one', () => {
+      expect(offered('en', 'Burgundy')).toEqual([
+        ['name', 'Burgundy'],
+        ['nameEn', 'Burgundy'],
+      ])
+      expect(offered('fr', 'Bourgogne')).toEqual([['name', 'Bourgogne']])
     })
   })
 })

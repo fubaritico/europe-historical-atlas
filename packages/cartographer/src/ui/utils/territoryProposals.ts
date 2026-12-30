@@ -1,10 +1,11 @@
+import { formIn } from '@europe-historical-atlas/core/data/periodName'
 import { POLITY_RANKS } from '@europe-historical-atlas/core/data/ranks'
 
 import type { PolityDraft } from './polityDraft'
 import type { ContentTerritory } from '@europe-historical-atlas/core/data/contentFormat'
 
 /** The fields of the form a territory of the CMS can fill. */
-export type TerritoryProposalField = 'name' | 'rank' | 'existsFrom' | 'existsTo'
+export type TerritoryProposalField = 'name' | 'nameEn' | 'rank' | 'existsFrom' | 'existsTo'
 
 /**
  * What the CMS's territory proposes for one field of the polity's form (CARTO-488, the dev, 2026-11-20: choosing
@@ -41,7 +42,7 @@ function compare(
 }
 
 /**
- * What the territory chosen in « Territoire du CMS » proposes for the form: its name, its kind when it is a rank the form
+ * What the territory chosen in « Territoire du CMS » proposes for the form: its two names, its kind when it is a rank the form
  * offers — a city, an abbey or an office is no rank of a polity — and the years it exists between, each when the CMS
  * gives it.
  * @param draft - the form's values
@@ -54,6 +55,8 @@ export function territoryProposals(
 ): TerritoryProposal[] {
   if (territory === undefined) return []
   const out = [compare('name', draft.name, territory.name)]
+  const english = formIn(territory.names ?? [], 'en')
+  if (english !== null) out.push(compare('nameEn', draft.nameEn, english))
   if (territory.kind !== undefined && RANKS.has(territory.kind))
     out.push(compare('rank', draft.rank, territory.kind))
   if (typeof territory.existsFrom === 'number')

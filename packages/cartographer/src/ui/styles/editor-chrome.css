@@ -217,6 +217,26 @@
   justify-content: space-between;
 }
 
+/*
+ * « Affichage sur la carte » (CARTO-843): what this map alone holds, set apart by a hairline and a head from what the CMS
+ * holds too. Its rows keep the form's own rhythm.
+ */
+.polity-form__display {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-inline-size: 0;
+  padding-block: 8px;
+  border: 0;
+  border-block: 1px solid var(--line);
+}
+
+.polity-form__display > legend {
+  float: left;
+  color: var(--ink-dim);
+  font-size: 11.5px;
+}
+
 /* The dialogue's width: wide enough for a long period name, as `design/03`'s panel is. */
 .polity-form {
   width: 340px;

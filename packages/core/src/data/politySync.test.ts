@@ -44,6 +44,7 @@ const CMS_AQUITAINE: SyncTerritory = {
   id: 9,
   name: 'duché d’Aquitaine',
   shortName: null,
+  nameEn: null,
   shortNameEn: null,
   kind: 'duchy',
   wikidata: 'Q209065',

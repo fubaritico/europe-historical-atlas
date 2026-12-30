@@ -278,6 +278,16 @@ describe('draftOf', () => {
       expect(emptied.ok && 'shortNameEn' in emptied.polity).toBe(false)
     })
 
+    // CARTO-843: a form opened then saved keeps it
+    it('reads back the English name, absent once emptied', () => {
+      const original = { ...polity('fr'), nameEn: 'Duchy of Bavaria' }
+      const filled = draftOf(original)
+      expect(filled.nameEn).toBe('Duchy of Bavaria')
+      expect(readDraft(filled, NONE)).toEqual({ ok: true, polity: original })
+      const emptied = readDraft({ ...filled, nameEn: '  ' }, NONE)
+      expect(emptied.ok && 'nameEn' in emptied.polity).toBe(false)
+    })
+
     it('reads back a polity whose short name is forced, its box ticked', () => {
       const original = { ...polity('fr'), shortName: 'France', forceShortName: true as const }
       expect([draftOf(original).forceShortName, readDraft(draftOf(original), NONE)]).toEqual([

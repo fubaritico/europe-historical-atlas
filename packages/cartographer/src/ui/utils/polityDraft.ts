@@ -19,10 +19,12 @@ import type { ColorValue } from '@fubaritico/behaviors'
  * field and only becomes a year (or an error) when the form is read.
  */
 export interface PolityDraft {
-  /** As typed. */
+  /** The French one, as typed. */
   name: string
   /** The French one, as typed: empty when none is given (CARTO-307; `yearFormat`'s `shortName` says what is written then). */
   shortName: string
+  /** Its English name, as typed: empty when none is given (CARTO-843). */
+  nameEn: string
   /** The English one, as typed (CARTO-840). */
   shortNameEn: string
   /** Whether the short name is written everywhere, even where the full one fits — the box under it. */
@@ -69,6 +71,7 @@ export interface PolityDraft {
 export const EMPTY_DRAFT: PolityDraft = {
   name: '',
   shortName: '',
+  nameEn: '',
   shortNameEn: '',
   forceShortName: false,
   showName: true,
@@ -181,20 +184,22 @@ function readYear(text: string): number | null | undefined {
 }
 
 /**
- * The short names the form gives the polity, one a language, trimmed, and whether it is forced — each **absent rather than empty or
- * false** when not given: optional fields of the format, so a polity without them is written as a year saved before
+ * The names the form gives the polity beside its French one — the English, a short one a language —, trimmed, and whether
+ * the short one is forced: each **absent rather than empty or false** when not given, optional fields of the format, so a polity without them is written as a year saved before
  * they were (CARTO-307; the box, the dev, 2026-10-29). **A name hidden keeps its forced short name** (CARTO-599): the
  * box is greyed, not cleared, so ticking « Afficher le nom » again finds it as it was left.
  * @param draft - the form
- * @returns `{ shortName, shortNameEn, forceShortName, showName }`, each only when given — `showName` only when unticked
+ * @returns `{ shortName, nameEn, shortNameEn, forceShortName, showName }`, each only when given — `showName` only when unticked
  */
-function shortNameOf(
+function otherNamesOf(
   draft: PolityDraft
-): Pick<YearPolity, 'shortName' | 'shortNameEn' | 'forceShortName' | 'showName'> {
+): Pick<YearPolity, 'shortName' | 'nameEn' | 'shortNameEn' | 'forceShortName' | 'showName'> {
   const shortName = draft.shortName.trim()
+  const nameEn = draft.nameEn.trim()
   const shortNameEn = draft.shortNameEn.trim()
   return {
     ...(shortName === '' ? {} : { shortName }),
+    ...(nameEn === '' ? {} : { nameEn }),
     ...(shortNameEn === '' ? {} : { shortNameEn }),
     ...(draft.forceShortName ? { forceShortName: true as const } : {}),
     ...(draft.showName ? {} : { showName: false }),
@@ -234,7 +239,7 @@ export function readDraft(draft: PolityDraft, taken: ReadonlySet<string>): Draft
     polity: {
       id,
       name,
-      ...shortNameOf(draft),
+      ...otherNamesOf(draft),
       rank: draft.rank,
       status: draft.status,
       suzerain: draft.suzerain,
@@ -283,6 +288,7 @@ export function draftOf(polity: YearPolity): PolityDraft {
     name: polity.name,
     // An absent short name is the author's « none », shown as the empty field it was left.
     shortName: polity.shortName ?? '',
+    nameEn: polity.nameEn ?? '',
     shortNameEn: polity.shortNameEn ?? '',
     forceShortName: polity.forceShortName === true,
     showName: isNameShown(polity),

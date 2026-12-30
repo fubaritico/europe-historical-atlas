@@ -56,6 +56,7 @@ const CMS_AQUITAINE: SyncTerritory = {
   id: 9,
   name: 'duché d’Aquitaine',
   shortName: null,
+  nameEn: null,
   shortNameEn: null,
   kind: 'duchy',
   wikidata: 'Q209065',
@@ -159,7 +160,7 @@ async function pending() {
     })
   )
   opened.show()
-  await opened.user.click((await rowOf('Name')).map)
+  await opened.user.click((await rowOf('French name')).map)
   await opened.user.click((await rowOf('Exists from')).cms)
   await opened.user.click(screen.getByRole('button', { name: 'Synchronize' }))
   return {
@@ -184,7 +185,7 @@ describe('SyncPolityDialog', () => {
     it('writes the map’s name in the CMS and brings the books’ dates to the map', async () => {
       const { store, sync, show, user } = open()
       show()
-      await user.click((await rowOf('Name')).map)
+      await user.click((await rowOf('French name')).map)
       await user.click((await rowOf('Exists from')).cms)
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
 
@@ -207,7 +208,7 @@ describe('SyncPolityDialog', () => {
     it('greys the box in front of one ticked, and gives it back once unticked', async () => {
       const { show, user } = open()
       show()
-      const { map, cms, middle } = await rowOf('Name')
+      const { map, cms, middle } = await rowOf('French name')
       expect(middle()).toBe('Select a value')
 
       await user.click(map)
@@ -248,7 +249,7 @@ describe('SyncPolityDialog', () => {
       await user.type(await screen.findByRole('combobox', { name: 'CMS territory' }), 'aquit')
       expect(screen.queryByRole('checkbox')).toBeNull()
       await user.click(await screen.findByRole('option', { name: /duché d’Aquitaine/ }))
-      await rowOf('Name')
+      await rowOf('French name')
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
 
       await waitFor(() => {
@@ -262,9 +263,9 @@ describe('SyncPolityDialog', () => {
       const { territory: _none, ...untied } = AQUITAINE
       const { territories, sync, show, user } = open([FRANCE, { ...untied, wikidata: null }])
       show()
-      await user.type(await screen.findByLabelText('English name, for the CMS'), 'Aquitaine')
+      await user.type(await screen.findByLabelText('English name'), 'Aquitaine')
       await user.click(screen.getByRole('button', { name: 'Add to the CMS' }))
-      await rowOf('Name')
+      await rowOf('French name')
       expect(territories.add).toHaveBeenCalledTimes(1)
       // Every letter of it: the search takes the keyboard once, not at each one
       expect(territories.add.mock.calls[0]?.[0].nameEn).toBe('Aquitaine')
@@ -275,7 +276,7 @@ describe('SyncPolityDialog', () => {
       const { store, show, user } = open([FRANCE, { ...AQUITAINE, wikidata: null, territory: 777 }])
       show()
       await user.click(await screen.findByRole('button', { name: /^Tie to duché d’Aquitaine/ }))
-      await rowOf('Name')
+      await rowOf('French name')
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
       await waitFor(() => {
         expect(aquitaineOf(store)?.territory).toBe(9)
@@ -302,9 +303,9 @@ describe('SyncPolityDialog', () => {
       })
       expect(screen.queryByRole('button', { name: /royaume de France/ })).toBeNull()
       // Nothing is forbidden: the creation stays under it
-      expect(screen.getByLabelText('English name, for the CMS')).toBeTruthy()
+      expect(screen.getByLabelText('English name')).toBeTruthy()
       await user.click(tie)
-      await rowOf('Name')
+      await rowOf('French name')
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
 
       await waitFor(() => {
@@ -330,7 +331,7 @@ describe('SyncPolityDialog', () => {
       const { store, sync, report, show, user } = open()
       sync.write.mockResolvedValue({ kind: 'refused', reason: 'Nom requis' })
       show()
-      const name = await rowOf('Name')
+      const name = await rowOf('French name')
       await user.click(name.map)
       await user.click((await rowOf('Exists from')).cms)
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
@@ -400,7 +401,7 @@ describe('SyncPolityDialog', () => {
       act(() => {
         store.getState().openPolitySync('aquitaine')
       })
-      await rowOf('Name')
+      await rowOf('French name')
       const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Synchronizing…' })
       expect(button.disabled).toBe(true)
       expect(sync.write).toHaveBeenCalledTimes(1)
@@ -440,7 +441,7 @@ describe('SyncPolityDialog', () => {
       const { sync, report, show, user } = open()
       sync.write.mockRejectedValue(new TypeError('Failed to fetch'))
       show()
-      await user.click((await rowOf('Name')).map)
+      await user.click((await rowOf('French name')).map)
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
       await waitFor(() => {
         expect(report.mock.calls[0]?.[0].text).toBe('The CMS refused: Failed to fetch')
@@ -453,7 +454,7 @@ describe('SyncPolityDialog', () => {
     it('leaves no step in the history when nothing changes on the map', async () => {
       const { store, show, user } = open()
       show()
-      await user.click((await rowOf('Name')).map)
+      await user.click((await rowOf('French name')).map)
       const { version } = store.getState()
       await user.click(screen.getByRole('button', { name: 'Synchronize' }))
       await waitFor(() => {
