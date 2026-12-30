@@ -50,6 +50,7 @@ function cms(found: number | null = null) {
 
 /** One territory's reading and writing, unused by the listing and the creation. */
 const NO_SYNC: CmsTerritorySync = {
+  readAll: () => Promise.reject(new Error('no synchronisation is asked here')),
   read: () => Promise.reject(new Error('no synchronisation is asked here')),
   write: () => Promise.reject(new Error('no synchronisation is asked here')),
 }

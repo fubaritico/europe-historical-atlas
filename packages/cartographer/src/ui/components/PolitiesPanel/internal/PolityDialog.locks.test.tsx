@@ -60,7 +60,7 @@ function open(polity: YearPolity) {
   store.getState().setTerritories([CASTILE])
   const channel: CmsChannel = {
     mode: 'offline',
-    sync: { read: vi.fn(), write: vi.fn() },
+    sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() },
     territories: { add: vi.fn(), list: vi.fn() },
     pageOf: (id) => `http://localhost:3100/admin/collections/territories/${String(id)}`,
     sessionLost: vi.fn(),

@@ -84,7 +84,7 @@ function openOffline(
   const report = vi.fn<Report>()
   const channel: CmsChannel = {
     mode: 'offline',
-    sync: { read: vi.fn(), write: vi.fn() },
+    sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() },
     territories,
     pageOf: (id) => `http://localhost:3100/admin/collections/territories/${String(id)}`,
     sessionLost,

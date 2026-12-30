@@ -13,6 +13,7 @@ import { FOLLOWED_NATURE } from '../fields/linkNature'
 import { shortNameForms } from '../fields/nameForms'
 import { relationId } from '../fields/relationId'
 
+import type { Territory } from '../payload-types'
 import type { SyncTerritory, SyncValues } from '@europe-historical-atlas/core/data/politySync'
 import type { MapAbove, SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
 import type { AuthorityElement } from '@europe-historical-atlas/core/data/territoryChain'
@@ -56,25 +57,48 @@ function recordAt(req: SyncBase, id: number) {
 }
 
 /**
- * Whom a territory is under in a year.
- * @param req - the request
- * @param element - its element in force that year, or nothing
- * @returns its suzerain's number and name — « sovereign » when an element says so, `null` when the CMS does not know
+ * What a territory's record says of it, whatever the year.
+ * @param doc - its record, its name in French
+ * @returns the fields
  */
-async function suzerainAt(
-  req: SyncBase,
-  element: AuthorityElement | undefined
-): Promise<Pick<SyncTerritory, 'suzerain' | 'suzerainName'>> {
-  if (element?.answersTo === 'sovereign') return { suzerain: 'sovereign', suzerainName: null }
-  if (element?.answersTo !== 'suzerain') return { suzerain: null, suzerainName: null }
+function recordFields(doc: Territory) {
   return {
-    suzerain: element.suzerain,
-    suzerainName: (await recordAt(req, element.suzerain)).name,
+    id: doc.id,
+    name: doc.name,
+    wikidata: doc.wikidata ?? null,
+    kind: doc.kind,
+    existsFrom: doc.existsFrom?.year ?? null,
+    existsTo: doc.existsTo?.year ?? null,
+    shortName: doc.shortName ?? null,
+    shortNameEn: formIn(shortNameForms(null, doc.otherNames), 'en'),
   }
 }
 
 /**
  * A territory as the dialogue compares it with the map.
+ * @param doc - its record, its name in French
+ * @param inForce - its elements in force in the map's year
+ * @param suzerainName - names the suzerain, from its number
+ * @returns the territory: its suzerain « sovereign » when an element says so, `null` when the CMS does not know
+ */
+function syncTerritoryOf(
+  doc: Territory,
+  inForce: readonly AuthorityElement[],
+  suzerainName: (id: number) => string | null
+): SyncTerritory {
+  const [element] = inForce
+  const under = element?.answersTo === 'suzerain' ? element.suzerain : null
+  return {
+    ...recordFields(doc),
+    // What it wears that year: the element's colour, else its own (CMS-832)
+    colour: colourInForce(inForce, colourOf(doc.colour).colour ?? null),
+    suzerain: element?.answersTo === 'sovereign' ? 'sovereign' : under,
+    suzerainName: under === null ? null : suzerainName(under),
+  }
+}
+
+/**
+ * A territory as it stands in a map's year.
  * @param req - the request
  * @param id - its number
  * @param year - the map's year
@@ -87,19 +111,30 @@ export async function readSyncTerritory(
 ): Promise<SyncTerritory> {
   const doc = await recordAt(req, id)
   const inForce = await elementsAt(req, id, year)
-  return {
-    id,
-    name: doc.name,
-    wikidata: doc.wikidata ?? null,
-    kind: doc.kind,
-    existsFrom: doc.existsFrom?.year ?? null,
-    existsTo: doc.existsTo?.year ?? null,
-    shortName: doc.shortName ?? null,
-    shortNameEn: formIn(shortNameForms(null, doc.otherNames), 'en'),
-    // What it wears that year: the element's colour, else its own (CMS-832)
-    colour: colourInForce(inForce, colourOf(doc.colour).colour ?? null),
-    ...(await suzerainAt(req, inForce[0])),
-  }
+  const under = inForce[0]?.answersTo === 'suzerain' ? inForce[0].suzerain : null
+  const name = under === null ? null : (await recordAt(req, under)).name
+  return syncTerritoryOf(doc, inForce, () => name)
+}
+
+/**
+ * Every territory as it stands in a map's year (CARTO-842), in two reads of the base: a whole map is compared at once.
+ * @param req - the request
+ * @param year - the map's year
+ * @returns the territories, the bin left out
+ */
+export async function readSyncTerritories(req: SyncBase, year: number): Promise<SyncTerritory[]> {
+  const { docs } = await req.payload.find({
+    collection: 'territories',
+    depth: 0,
+    pagination: false,
+    locale: 'fr',
+    req,
+  })
+  const index = authorityElementIndex(await authorityElementsOfBase(req))
+  const names = new Map(docs.map(({ id, name }) => [id, name]))
+  return docs.map((doc) =>
+    syncTerritoryOf(doc, elementsInForce(index, doc.id, year), (id) => names.get(id) ?? null)
+  )
 }
 
 /**

@@ -33,6 +33,8 @@ export interface MapCheck {
    * @param id - the polity's id
    */
   openPolity: (id: string) => void
+  /** Close the dialogue and open the whole map's synchronisation (CARTO-842). */
+  openSync: () => void
 }
 
 /**
@@ -78,6 +80,11 @@ export function useMapCheck(store: CartographerStoreHook, channel: CmsChannel): 
     store.getState().openPolityForm(id)
   }
 
+  const openSync = (): void => {
+    close()
+    store.getState().openMapSync()
+  }
+
   // Return
-  return { phase, alignment, start, close, alignAll, alignOne, openPolity }
+  return { phase, alignment, start, close, alignAll, alignOne, openPolity, openSync }
 }

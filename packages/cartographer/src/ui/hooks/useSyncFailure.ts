@@ -1,8 +1,9 @@
-import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
+import { SYNC_POLITY_MESSAGES } from '../i18n/syncPolity'
 
-import type { OfflineChannel } from '../../../utils/cmsChannel'
-import type { SyncFailure } from '../utils/readSide'
+import { useTranslation } from './useTranslation'
+
+import type { SyncFailure } from '../../persistence/cmsSync'
+import type { OfflineChannel } from '../utils/cmsChannel'
 
 /**
  * How a failure of the synchronisation is said (`rules/error-handling.md`): the session's dialogue for a session refused,
@@ -16,7 +17,7 @@ export function useSyncFailure(channel: OfflineChannel) {
 
   // Handlers
   const said = (failure: SyncFailure): void => {
-    console.warn(`[Cartographer] « Synchronize polity »: ${failure.kind}`)
+    console.warn(`[Cartographer] the synchronisation with the CMS: ${failure.kind}`)
     if (failure.kind === 'signedOut') {
       channel.sessionLost()
       return
@@ -26,7 +27,7 @@ export function useSyncFailure(channel: OfflineChannel) {
     channel.report({ tone: 'alarm', topic: 'cms', text })
   }
   const thrown = (error: unknown): void => {
-    console.error('[Cartographer] « Synchronize polity » failed', error)
+    console.error('[Cartographer] the synchronisation with the CMS failed', error)
     said({ kind: 'refused', reason: error instanceof Error ? error.message : String(error) })
   }
 

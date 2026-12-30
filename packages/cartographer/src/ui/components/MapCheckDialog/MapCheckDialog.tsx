@@ -25,7 +25,7 @@ export interface MapCheckDialogProps {
 /**
  * [Check this year]'s dialogue (CARTO-568, `s10`): the map against the CMS, in four groups, one tab each — different
  * from the CMS (aligned all at once), to confirm (one at a time), to enter in the CMS, tied to nothing. A row's name opens the
- * polity's form. The view: it takes the check and draws it.
+ * polity's form; « Synchronize the map… » opens the list of every difference (CARTO-842). The view: it takes the check and draws it.
  * @param props - the check and the CMS's pages
  * @param props.check - the check
  * @param props.pageOf - the address of a territory's page
@@ -51,6 +51,14 @@ export function MapCheckDialog({ check, pageOf }: MapCheckDialogProps) {
             )}
           </Card.Body>
           <Card.Footer align="end">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={alignment === null}
+              onClick={check.openSync}
+            >
+              {t('synchronizeMap')}
+            </Button>
             <Button type="button" onClick={check.close}>
               {t('close')}
             </Button>

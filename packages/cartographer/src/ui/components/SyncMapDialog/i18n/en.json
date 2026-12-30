@@ -1,0 +1,21 @@
+{
+  "title": "Synchronize the map with the CMS",
+  "intro": "Every difference between the map and the CMS, field by field. Pick a side for all, then settle the exceptions by hand. “For all” never ticks an empty value: it would erase the one in front.",
+  "caution": "In the CMS, this action cannot be undone.",
+  "reading": "Reading the CMS…",
+  "nothing": "The map and the CMS say the same: no difference.",
+  "fields": "The fields that differ",
+  "forAll": "For all",
+  "allMap": "The map",
+  "allCms": "The CMS",
+  "allNone": "None",
+  "polity": "{name}: {side}",
+  "tieSuzerain": "suzerain not tied to the CMS yet",
+  "drawSuzerain": "{value}, not drawn on this map",
+  "picked": "{count, plural, =0 {No value picked} one {# value picked} other {# values picked}}",
+  "progress": "Synchronizing: {done} of {count}…",
+  "refusals": "{count, plural, one {One territory was not synchronized:} other {# territories were not synchronized:}}",
+  "refusal": "{name}: {reason}",
+  "mapRefused": "the map refused these values",
+  "step": "synchronize the map with the CMS"
+}

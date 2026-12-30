@@ -26,7 +26,7 @@ import type { Catalogue } from '@europe-historical-atlas/core/i18n/catalogue'
  * - `cmsRefused` — the CMS's refusal; `reason`, its words.
  * - `alignRefused` — the document refused the alignment.
  * - `alignStep` — the history's name of the gesture; `count`, `name`.
- * - `close` — closes the dialogue.
+ * - `synchronizeMap` — opens the whole map's synchronisation (CARTO-842); `close` — closes the dialogue.
  */
 export type MapCheckMessageKey = keyof typeof en
 

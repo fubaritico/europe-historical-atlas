@@ -4,8 +4,8 @@ import { Modal } from '@fubaritico/react/Modal'
 
 import { useTranslation } from '../../../hooks/useTranslation'
 import { ACTION_MESSAGES } from '../../../i18n/actions'
+import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
 import { usePolitySync } from '../hooks/usePolitySync'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
 
 import { SyncBody } from './SyncBody'
 

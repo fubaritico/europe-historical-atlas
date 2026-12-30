@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
+import { useSyncFailure } from '../../../hooks/useSyncFailure'
 import { readTerritory, readTied } from '../utils/readSide'
-
-import { useSyncFailure } from './useSyncFailure'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { OfflineChannel } from '../../../utils/cmsChannel'

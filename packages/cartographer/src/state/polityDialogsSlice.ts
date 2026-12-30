@@ -17,6 +17,8 @@ export interface PolityDialogsState {
   polityForm: string | null
   /** The polity whose « Synchronize polity » is open (CARTO-794), or `null`. */
   politySync: string | null
+  /** Whether the whole map's synchronisation is open (CARTO-842). */
+  mapSync: boolean
   /**
    * Whether a write to the CMS is on its way (CARTO-794). Held here, not by the dialogue that sent it: closed and opened
    * again before the answer, it would offer to create the same territory twice.
@@ -48,6 +50,10 @@ export interface PolityDialogsActions {
   openPolitySync: (polityId: string) => void
   /** Close « Synchronize polity ». */
   closePolitySync: () => void
+  /** Open the whole map's synchronisation (CARTO-842). */
+  openMapSync: () => void
+  /** Close the whole map's synchronisation. */
+  closeMapSync: () => void
   /**
    * Say whether a write to the CMS is on its way.
    * @param sending - `true` from the click to the answer, a failure included
@@ -78,6 +84,7 @@ export const createPolityDialogsSlice: StateCreator<
 > = (set, get) => ({
   polityForm: null,
   politySync: null,
+  mapSync: false,
   cmsSending: false,
   newPolity: { open: false, opening: 0 },
   deletionAsked: 0,
@@ -92,6 +99,12 @@ export const createPolityDialogsSlice: StateCreator<
   },
   closePolitySync: (): void => {
     set({ politySync: null })
+  },
+  openMapSync: (): void => {
+    set({ mapSync: true })
+  },
+  closeMapSync: (): void => {
+    set({ mapSync: false })
   },
   setCmsSending: (sending): void => {
     set({ cmsSending: sending })

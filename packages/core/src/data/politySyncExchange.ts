@@ -81,6 +81,9 @@ export const syncTerritorySchema: z.ZodMiniType<SyncTerritory> = z.strictObject(
   suzerainName: z.nullable(z.string()),
 })
 
+/** Every territory, as the CMS's route answers them for a whole map (CARTO-842). */
+export const syncTerritoryListSchema: z.ZodMiniType<SyncTerritory[]> = z.array(syncTerritorySchema)
+
 /**
  * The map's chain above a polity, the highest territory first — as far as its polities are tied to the CMS.
  * @param polity - the polity

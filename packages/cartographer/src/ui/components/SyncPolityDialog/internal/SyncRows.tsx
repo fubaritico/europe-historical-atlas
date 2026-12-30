@@ -1,7 +1,7 @@
 import { POLITY_MESSAGES } from '../../../../i18n/polity'
 import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
-import { syncValueText } from '../utils/syncValueText'
+import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
+import { syncValueText } from '../../../utils/syncValueText'
 
 import { SyncRowLine } from './SyncRowLine'
 

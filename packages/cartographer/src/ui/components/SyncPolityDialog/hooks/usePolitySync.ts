@@ -2,9 +2,9 @@ import { useState } from 'react'
 
 import { syncRows } from '@europe-historical-atlas/core/data/politySync'
 
-import { togglePick } from '../utils/togglePick'
+import { useSuzerainNames } from '../../../hooks/useSuzerainNames'
+import { togglePick } from '../../../utils/togglePick'
 
-import { useSuzerainNames } from './useSuzerainNames'
 import { useSyncReading } from './useSyncReading'
 import { useSyncSending } from './useSyncSending'
 

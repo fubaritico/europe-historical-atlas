@@ -96,6 +96,7 @@ function open(polities: readonly YearPolity[] = [FRANCE, AQUITAINE]) {
     read: vi.fn<CmsSyncPort['read']>((id) =>
       Promise.resolve({ kind: 'read', territory: { ...CMS_AQUITAINE, id } })
     ),
+    readAll: vi.fn<CmsSyncPort['readAll']>(),
     write: vi.fn<CmsSyncPort['write']>(() =>
       Promise.resolve({ kind: 'read', territory: CMS_AQUITAINE })
     ),

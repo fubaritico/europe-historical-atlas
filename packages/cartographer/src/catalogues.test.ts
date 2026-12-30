@@ -308,8 +308,8 @@ describe('the Cartographer catalogues', () => {
       // 36 with the start screen and « Nouvelle carte » (CARTO-536); 38 with the map's tab and their list (CARTO-556);
       // 39 with [Check this year] (CARTO-568); 40 with « Générer la texture »'s window (CARTO-648); 41 with the line's
       // style shared by {Line} and {Overrides}' dialog (CARTO-665); 42 with {Images} (CARTO-697); 44 with {Envelope} and {Transform} (EHA-703); 45 with « Importer des pays » (CARTO-736);
-      // 46 with « Synchronize polity » (CARTO-794).
-      expect(CATALOGUES.length).toBe(46)
+      // 47 with the whole map's synchronisation (CARTO-842).
+      expect(CATALOGUES.length).toBe(47)
     })
   })
 

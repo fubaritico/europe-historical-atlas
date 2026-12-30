@@ -1,11 +1,11 @@
 import { useCmsAddition } from '../../../hooks/useCmsAddition'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { useWikidataItem } from '../../../hooks/useWikidataItem'
+import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
 import { draftOf } from '../../../utils/polityDraft'
 import { territoryOptions } from '../../../utils/territoryOptions'
 import { wikidataViewOf } from '../../../utils/wikidataView'
 import { AddToCms, POLITY_FORM_MESSAGES, TerritoryField } from '../../PolityForm'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { WikidataSource } from '../../../../wikidata/wikidataSource'

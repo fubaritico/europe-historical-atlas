@@ -115,7 +115,7 @@ function open(
   const sessionLost = vi.fn()
   const channel: CmsChannel = {
     mode: 'offline',
-    sync: { read: vi.fn(), write: vi.fn() },
+    sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() },
     territories,
     pageOf: (id) => `http://cms/territories/${String(id)}`,
     sessionLost,
@@ -211,6 +211,16 @@ describe('MapCheckDialog', () => {
   })
 
   describe('variants', () => {
+    // CARTO-842: the only way into the whole map's synchronisation
+    it('closes and opens the whole map’s synchronisation, once the CMS is read', async () => {
+      const { store, user } = open()
+      await user.click(screen.getByRole('button', { name: 'press' }))
+      await screen.findAllByRole('tab')
+      await user.click(screen.getByRole('button', { name: 'Synchronize the map…' }))
+      expect(store.getState().mapSync).toBe(true)
+      expect(screen.queryAllByRole('tab')).toEqual([])
+    })
+
     it('links a date to enter to its territory in the CMS', async () => {
       const { user } = open()
       await user.click(screen.getByRole('button', { name: 'press' }))

@@ -80,6 +80,22 @@ describe('the synchronisation’s endpoint', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('JWT session-token')
   })
 
+  // CARTO-842: a whole map
+  it('reads every territory in the map’s year, and writes none without its number', async () => {
+    const fetchFile = cmsAnswering({ territories: [CALABRIA] })
+    const sync = createCmsTerritorySync('http://127.0.0.1:3100', fetchFile)
+    const asked = request({ method: 'GET', path: '/sync?year=1500', body: '' })
+    const answered = await handleTerritoryRequest(asked, NO_TERRITORIES, sync)
+    expect(JSON.parse(answered.body)).toEqual({ territories: [CALABRIA] })
+    expect(fetchFile.mock.calls[0]?.[0]).toBe(
+      'http://127.0.0.1:3100/api/territories/sync?year=1500'
+    )
+    const write = await handleTerritoryRequest(request({ path: '/sync' }), NO_TERRITORIES, sync)
+    expect(write.status).toBe(400)
+    const malformed = createCmsTerritorySync('x', cmsAnswering({ territories: [{ id: 'x' }] }))
+    await expect(malformed.readAll('t', 1500)).rejects.toThrow(CmsRefusalError)
+  })
+
   it('writes what the page asks, and answers the territory again', async () => {
     const fetchFile = cmsAnswering(CALABRIA)
     const sync = createCmsTerritorySync('http://127.0.0.1:3100', fetchFile)
@@ -116,6 +132,7 @@ describe('syncRouteOf', () => {
     ['/513/sync?year=1500', { id: 513, year: 1500 }],
     ['/513/sync?year=-100', { id: 513, year: -100 }],
     ['/513/sync', { id: 513, year: null }],
+    ['/sync?year=1500', { id: null, year: 1500 }],
     ['/', null],
     ['/513/sync/../users', null],
     [undefined, null],

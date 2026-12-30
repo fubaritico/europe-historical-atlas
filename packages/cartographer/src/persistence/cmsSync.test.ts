@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createCmsSyncClient, syncAnswerOf } from './cmsSync'
+import { createCmsSyncClient, syncAnswerOf, syncListAnswerOf } from './cmsSync'
 
 import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
@@ -30,6 +30,19 @@ describe('createCmsSyncClient', () => {
       ['/__cms/territories/2/sync?year=1500', undefined],
       ['/__cms/territories/2/sync', 'POST'],
     ])
+  })
+})
+
+describe('syncListAnswerOf', () => {
+  it('reads every territory, and says why it could not', async () => {
+    const fetchFile = vi.fn<FetchLike>(() =>
+      Promise.resolve(Response.json({ territories: [SICILY] }))
+    )
+    const port = createCmsSyncClient('/__cms/territories', fetchFile)
+    expect(await port.readAll(1500)).toEqual({ kind: 'read', territories: [SICILY] })
+    expect(fetchFile.mock.calls[0]?.[0]).toBe('/__cms/territories/sync?year=1500')
+    expect(syncListAnswerOf(503, {})).toEqual({ kind: 'offline' })
+    expect(syncListAnswerOf(200, { territories: 'x' })).toMatchObject({ kind: 'refused' })
   })
 })
 

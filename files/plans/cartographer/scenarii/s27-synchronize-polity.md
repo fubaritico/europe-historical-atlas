@@ -5,7 +5,7 @@
 > the CMS's number; the same gesture may be offered from several places. **One prohibition, no other**: a box ticked on
 > one side disables the opposite one, until it is unticked. The dialogue creates, corrects and completes.
 > A suzerain drawn on a map enters the CMS « Proposé, à vérifier », for the map's year, with the map's name.
-> Not built in this rung: the list of a whole map ([Check this year] opens no synchronisation yet).
+> **The whole map, built 2026-12-30 (CARTO-842)**: opened from [Check this year], not walked yet — the last section.
 
 ```gherkin
 Background:
@@ -14,7 +14,7 @@ Background:
 Scenario: bring the books' dates to the map, and the map's name to the CMS
   Given « Duchy of Aquitaine » carries the CMS number 9, and the CMS holds it from 602 to 1453
   When I right-click it in {Polities} and choose « Synchronize with the CMS… »
-  Then the dialogue shows its nine fields, the map's boxes on the left, the CMS's on the right
+  Then the dialogue shows its ten fields, the map's boxes on the left, the CMS's on the right
   And a field the two sides hold alike shows its value, the others « Select a value »
   When I tick « Name » on the left and « Exists from » on the right, and press [Synchronize]
   Then the CMS and the map both hold the map's name and the beginning 602
@@ -79,4 +79,42 @@ Scenario: I close the dialogue before the CMS has answered
 Scenario: the CMS does not know the suzerain
   Given the CMS holds no element for Aquitaine in 1300
   Then « Suzerain » on the right says « no value », and « none: it is sovereign » only when an element says so
+```
+
+## The whole map (CARTO-842)
+
+```gherkin
+Background:
+  Given I am signed in, the CMS runs, and the map of 1500 is open
+
+Scenario: list every difference
+  When I press [Check this year], then « Synchronize the map… »
+  Then every field that differs somewhere has its tab, with how many polities differ on it
+  And a tab lists them: the polity's name, the map's value, the CMS's value, a box before each value
+  And a polity tied to no territory is not in the list: [Check this year] shows it
+
+Scenario: the CMS for every date but one
+  Given « Exists from » lists 294 polities
+  When I press « The CMS » beside « For all »
+  Then the CMS's box is ticked on every line, except where the CMS holds no value
+  When I untick it on « Ferrara » and tick the map's
+  And I press [Synchronize]
+  Then every date ticked is the same on both sides, and leaves the list; Ferrara's goes to the CMS
+  And the map takes them in one step, which ‹⌘Z› takes back; the CMS's side is not taken back
+
+Scenario: an empty value is never picked for all
+  Given the CMS does not know a vassal's suzerain
+  When I press « The CMS » for all, in the « Suzerain » tab
+  Then that line stays unticked: it would make the vassal sovereign on the map — I tick it by hand if I mean it
+
+Scenario: the CMS refuses one
+  When I press [Synchronize] and the CMS refuses « Ferrara »
+  Then the others are written, and the top of the dialogue says « Ferrara: <the CMS's words> »
+  And Ferrara stays in the list, its box still ticked
+
+Scenario: the CMS stops answering halfway
+  Then the alarm dialogue says so, what was written leaves the list, and the rest stays ticked, ready to be sent again
+
+Scenario: while it writes
+  Then the foot says « Synchronizing: 12 of 43… », and the dialogue does not close
 ```

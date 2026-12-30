@@ -1,0 +1,21 @@
+{
+  "title": "Synchroniser la carte avec le CMS",
+  "intro": "Tous les écarts entre la carte et le CMS, champ par champ. Choisissez un côté pour tous, puis réglez les exceptions à la main. « Pour tous » ne coche jamais une valeur vide : elle effacerait celle d’en face.",
+  "caution": "Dans le CMS, cette action ne s’annule pas.",
+  "reading": "Lecture du CMS…",
+  "nothing": "La carte et le CMS disent la même chose : aucun écart.",
+  "fields": "Les champs qui diffèrent",
+  "forAll": "Pour tous",
+  "allMap": "La carte",
+  "allCms": "Le CMS",
+  "allNone": "Aucun",
+  "polity": "{name} : {side}",
+  "tieSuzerain": "suzerain pas encore relié au CMS",
+  "drawSuzerain": "{value}, pas dessiné sur cette carte",
+  "picked": "{count, plural, =0 {Aucune valeur choisie} one {# valeur choisie} other {# valeurs choisies}}",
+  "progress": "Synchronisation : {done} sur {count}…",
+  "refusals": "{count, plural, one {Un territoire n’a pas été synchronisé :} other {# territoires n’ont pas été synchronisés :}}",
+  "refusal": "{name} : {reason}",
+  "mapRefused": "la carte a refusé ces valeurs",
+  "step": "synchroniser la carte avec le CMS"
+}

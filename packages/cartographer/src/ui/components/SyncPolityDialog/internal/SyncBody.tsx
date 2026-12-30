@@ -1,5 +1,5 @@
 import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
+import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
 
 import { FindTerritory } from './FindTerritory'
 import { SyncRows } from './SyncRows'

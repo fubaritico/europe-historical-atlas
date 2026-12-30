@@ -695,6 +695,66 @@
 }
 
 /*
+ * The whole map's synchronisation (CARTO-842): [Check this year]'s frame and tabs, wider — a polity, the map's value, the
+ * CMS's —, a row over the list for the side picked for all.
+ */
+.map-sync {
+  width: min(900px, calc(100vw - 32px));
+}
+
+.map-sync .ui-tabs__list {
+  flex-wrap: wrap;
+}
+
+.map-sync__intro {
+  margin-bottom: 0;
+}
+
+.map-sync__all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--ink-dim);
+  font-size: 12px;
+}
+
+.map-sync__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 3px 0;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.map-sync__count {
+  margin-inline-end: auto;
+  color: var(--ink-dim);
+  font-size: 12px;
+}
+
+.map-sync__refusals {
+  max-height: 30%;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-y: auto;
+}
+
+.map-sync__refusals p,
+.map-sync__refusals ul {
+  margin: 0;
+}
+
+/*
  * Every dialogue at most 80 % of the window's height, its body scrolling between the title and the buttons, which stay
  * in view (CARTO-464, the dev, 2026-11-17: a city's or a polity's sheet can be very tall). The design system's card is
  * already a column that clips; its body takes the room left and scrolls. Its menus (Dropdown, Typeahead, the colour

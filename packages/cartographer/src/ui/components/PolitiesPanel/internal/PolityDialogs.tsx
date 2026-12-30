@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom'
 
+import { SyncMapDialog } from '../../SyncMapDialog'
 import { SyncPolityDialog } from '../../SyncPolityDialog'
 import { usePolityDeletion } from '../hooks/usePolityDeletion'
 import { usePolityForm } from '../hooks/usePolityForm'
@@ -23,7 +24,8 @@ export interface PolityDialogsProps {
 }
 
 /**
- * The four dialogues about a polity — a new one, its properties, its synchronisation with the CMS, its deletion — asked
+ * The dialogues about the polities — a new one, its properties, its synchronisation with the CMS and the whole map's, its
+ * deletion — asked
  * for through the store, by `{Polities}`, by the map's double-click and by the menu at the top (CARTO-795).
  *
  * **Beside the panel, never inside it**: a panel folded on its head hides its body and drops its foot, and a dialogue in
@@ -70,6 +72,7 @@ export function PolityDialogs({ store, onResult, wikidata }: PolityDialogsProps)
       />
       <EditDialog store={store} edited={form.edited} onEdited={handleEdited} wikidata={wikidata} />
       <SyncPolityDialog store={store} wikidata={wikidata} />
+      <SyncMapDialog store={store} />
       <PolityDeleteDialog pending={pending} onConfirm={confirmDeletion} onCancel={cancelDeletion} />
     </>
   )

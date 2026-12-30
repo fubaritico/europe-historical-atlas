@@ -1,8 +1,7 @@
+import { useSyncFailure } from '../../../hooks/useSyncFailure'
 import { useTranslation } from '../../../hooks/useTranslation'
-import { SYNC_POLITY_MESSAGES } from '../i18n'
+import { SYNC_POLITY_MESSAGES } from '../../../i18n/syncPolity'
 import { sendSync } from '../utils/sendSync'
-
-import { useSyncFailure } from './useSyncFailure'
 
 import type { CartographerStoreHook } from '../../../../state/store'
 import type { OfflineChannel } from '../../../utils/cmsChannel'

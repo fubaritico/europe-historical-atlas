@@ -5,7 +5,7 @@ import path from 'node:path'
 import { sql } from '@payloadcms/db-sqlite'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { readSyncHandler, writeSyncHandler } from './syncEndpoints'
+import { readAllSyncHandler, readSyncHandler, writeSyncHandler } from './syncEndpoints'
 
 import type { SyncRouteRequest } from './syncEndpoints'
 import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncExchange'
@@ -152,6 +152,30 @@ describe('the Cartographer’s synchronisation', () => {
       expect(await elementsOf(aragon)).toEqual([
         'couronne d’Aragon — souverain (1500–1500, proposé)',
       ])
+    })
+  })
+
+  // CARTO-842: a whole map compared at once
+  describe('every territory at once', () => {
+    it('answers each as its own reading does', async () => {
+      await write(sicily, {
+        values: { suzerain: aragon, shortNameEn: 'Sicily', existsFrom: 1130, colour: '#0768f0' },
+        above: [{ territory: aragon, above: 'sovereign' }],
+      })
+      const all = await readAllSyncHandler(request(0, { query: { year: '1500' } }))
+      const { territories } = (await all.json()) as { territories: { id: number }[] }
+      for (const id of [aragon, sicily, calabria]) {
+        const one = await readSyncHandler(request(id, { query: { year: '1500' } }))
+        expect(territories.find((each) => each.id === id)).toEqual(await one.json())
+      }
+    })
+
+    it('answers nobody who is not signed in, nor a request with no year', async () => {
+      const signedOut = await readAllSyncHandler(
+        request(0, { user: null, query: { year: '1500' } })
+      )
+      expect(signedOut.status).toBe(401)
+      expect((await readAllSyncHandler(request(0))).status).toBe(400)
     })
   })
 

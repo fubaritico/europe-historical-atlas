@@ -1,6 +1,6 @@
 import { tiedTerritory } from '@europe-historical-atlas/core/data/politySync'
 
-import type { SyncAnswer } from '../../../../persistence/cmsSync'
+import type { SyncFailure } from '../../../../persistence/cmsSync'
 import type { CartographerStore } from '../../../../state/store'
 import type { OfflineChannel } from '../../../utils/cmsChannel'
 import type { SyncTerritory } from '@europe-historical-atlas/core/data/politySync'
@@ -14,9 +14,6 @@ export type SyncPhase =
   | { kind: 'search' }
   /** Its territory, as the CMS holds it in the map's year. */
   | { kind: 'compare'; territory: SyncTerritory }
-
-/** An answer that is a failure. */
-export type SyncFailure = Exclude<SyncAnswer, { kind: 'read' }>
 
 /** What a reading gives: where the side stands now, or why it could not be read. */
 export type SideRead = { ok: true; phase: SyncPhase } | { ok: false; failure: SyncFailure }

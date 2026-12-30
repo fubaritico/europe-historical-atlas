@@ -1,7 +1,7 @@
 import { NO_COLOUR } from '@europe-historical-atlas/core/data/yearFormat'
 
-import type { PolityMessageKey } from '../../../../i18n/polity'
-import type { SyncPolityMessageKey } from '../i18n'
+import type { PolityMessageKey } from '../../i18n/polity'
+import type { SyncPolityMessageKey } from '../i18n/syncPolity'
 import type { SyncCell, SyncField } from '@europe-historical-atlas/core/data/politySync'
 import type { Translate } from '@europe-historical-atlas/core/i18n/catalogue'
 

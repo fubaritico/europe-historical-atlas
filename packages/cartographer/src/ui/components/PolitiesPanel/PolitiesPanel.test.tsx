@@ -100,7 +100,7 @@ function mountOffline() {
   )
   const channel: CmsChannel = {
     mode: 'offline',
-    sync: { read: vi.fn(), write: vi.fn() },
+    sync: { read: vi.fn(), readAll: vi.fn(), write: vi.fn() },
     territories: { add: vi.fn(), list },
     pageOf: String,
     sessionLost: vi.fn(),

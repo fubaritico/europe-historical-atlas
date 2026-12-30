@@ -1,7 +1,8 @@
 import { syncWrites } from '@europe-historical-atlas/core/data/politySync'
-import { mapLinksAbove, syncedPolity } from '@europe-historical-atlas/core/data/politySyncExchange'
 
-import type { SyncFailure } from './readSide'
+import { cmsRequest, mapSideOf } from '../../../utils/syncWriting'
+
+import type { SyncFailure } from '../../../../persistence/cmsSync'
 import type { CartographerStore } from '../../../../state/store'
 import type { OfflineChannel } from '../../../utils/cmsChannel'
 import type { SyncPicks, SyncRow } from '@europe-historical-atlas/core/data/politySync'
@@ -41,27 +42,17 @@ export async function sendSync(
   { polity, territory, rows, picks }: SyncOrder,
   label: (name: string) => string
 ): Promise<SyncOutcome> {
-  const { polities, year } = stateNow().document
   const writes = syncWrites(rows, picks)
   if (Object.keys(writes.cms).length > 0) {
-    const answer = await channel.sync.write(territory, {
-      year,
-      map: String(year),
-      values: writes.cms,
-      above: mapLinksAbove(polity, polities),
-    })
+    const asked = cmsRequest(stateNow().document, polity, writes.cms)
+    const answer = await channel.sync.write(territory, asked)
     if (answer.kind !== 'read') return answer
   }
-  const { document, editPolities, territories } = stateNow()
-  const found = document.polities.find(({ id }) => id === polity.id)
-  if (found === undefined) return 'mapRefused'
-  const { territory: number, ...untied } = found
-  // A number no territory has any more ties nothing: the one chosen takes its place. A good one changes by its box alone
-  const held = territories.some(({ id }) => id === number) ? found : untied
-  // Nothing for the map, and already tied: no step of its history that changes nothing
-  if (Object.keys(writes.map).length === 0 && 'territory' in held) return 'done'
-  const next = syncedPolity(held, document.polities, writes.map, territory)
-  return editPolities([next], { kind: 'sync-with-cms', label: label(next.name) })
+  const state = stateNow()
+  const next = mapSideOf(state, polity.id, writes.map, territory)
+  if (next === 'gone') return 'mapRefused'
+  if (next === 'same') return 'done'
+  return state.editPolities([next], { kind: 'sync-with-cms', label: label(next.name) })
     ? 'done'
     : 'mapRefused'
 }

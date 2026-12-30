@@ -2,14 +2,20 @@ import { APIError } from 'payload'
 
 import { syncRequestSchema } from '@europe-historical-atlas/core/data/politySyncExchange'
 
-import { readSyncTerritory, territoryOf, writeSyncTerritory } from './syncTerritory'
+import {
+  readSyncTerritories,
+  readSyncTerritory,
+  territoryOf,
+  writeSyncTerritory,
+} from './syncTerritory'
 
 import type { Endpoint, PayloadRequest } from 'payload'
 
 /**
  * The CMS's side of the Cartographer's « Synchronize polity » (CARTO-794), for whoever is signed in:
  * `GET /api/territories/:id/sync?year=1500` answers the territory as it stands in that year, `POST` writes the values
- * picked and answers it again, as the base now holds it. Refusals in the shape of Payload's own, `{ errors }`, which the
+ * picked and answers it again, as the base now holds it; `GET /api/territories/sync?year=1500` answers every territory,
+ * for a whole map (CARTO-842). Refusals in the shape of Payload's own, `{ errors }`, which the
  * Cartographer already reads.
  */
 
@@ -47,6 +53,30 @@ async function answered(run: () => Promise<object>): Promise<Response> {
 }
 
 /**
+ * The year a request names.
+ * @param request - the request
+ * @returns the year, or `null` when it names none
+ */
+function yearOf(request: SyncRouteRequest): number | null {
+  const year = Number(request.query.year)
+  return Number.isInteger(year) && year !== 0 ? year : null
+}
+
+/**
+ * Read every territory, for a whole map.
+ * @param request - the request
+ * @returns the territories in the year asked, or the refusal
+ */
+export async function readAllSyncHandler(request: SyncRouteRequest): Promise<Response> {
+  if (!request.user) return refusal(401, 'Non connecté.')
+  const year = yearOf(request)
+  if (year === null) return refusal(400, 'Demande illisible : il faut une année entière.')
+  return answered(async () => ({
+    territories: await readSyncTerritories({ payload: request.payload }, year),
+  }))
+}
+
+/**
  * Read a territory for the dialogue.
  * @param request - the request
  * @returns the territory in the year asked, or the refusal
@@ -54,8 +84,8 @@ async function answered(run: () => Promise<object>): Promise<Response> {
 export async function readSyncHandler(request: SyncRouteRequest): Promise<Response> {
   if (!request.user) return refusal(401, 'Non connecté.')
   const id = territoryOf(request.routeParams)
-  const year = Number(request.query.year)
-  if (id === null || !Number.isInteger(year) || year === 0)
+  const year = yearOf(request)
+  if (id === null || year === null)
     return refusal(400, 'Demande illisible : il faut le numéro du territoire et une année entière.')
   return answered(() => readSyncTerritory({ payload: request.payload }, id, year))
 }
@@ -78,8 +108,9 @@ export async function writeSyncHandler(request: SyncRouteRequest): Promise<Respo
   })
 }
 
-/** The two routes, on the collection `territories`. */
+/** The three routes, on the collection `territories`. */
 export const syncEndpoints: Endpoint[] = [
+  { path: '/sync', method: 'get', handler: (request) => readAllSyncHandler(request) },
   { path: '/:id/sync', method: 'get', handler: (request) => readSyncHandler(request) },
   { path: '/:id/sync', method: 'post', handler: (request) => writeSyncHandler(request) },
 ]

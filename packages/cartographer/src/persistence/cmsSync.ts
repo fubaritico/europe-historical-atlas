@@ -1,4 +1,7 @@
-import { syncTerritorySchema } from '@europe-historical-atlas/core/data/politySyncExchange'
+import {
+  syncTerritoryListSchema,
+  syncTerritorySchema,
+} from '@europe-historical-atlas/core/data/politySyncExchange'
 
 import { territoryAddedOf } from './cmsTerritory'
 
@@ -8,7 +11,8 @@ import type { SyncRequest } from '@europe-historical-atlas/core/data/politySyncE
 import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 
 /**
- * « Synchronize polity » from the page (CARTO-794): one territory of the CMS, read and written through the dev server's
+ * « Synchronize polity » from the page (CARTO-794): one territory of the CMS, read and written — or every one, read for a
+ * whole map (CARTO-842) —, through the dev server's
  * endpoint (`devServer/cmsTerritorySync.ts`).
  */
 
@@ -16,6 +20,12 @@ import type { FetchLike } from '@europe-historical-atlas/core/utils/fetchWithin'
 export type SyncAnswer =
   /** The territory, as the CMS holds it. */
   { kind: 'read'; territory: SyncTerritory } | Exclude<TerritoryAdded, { kind: 'linked' }>
+
+/** Why a reading or a writing did not go through. */
+export type SyncFailure = Exclude<SyncAnswer, { kind: 'read' }>
+
+/** How the reading of every territory ended. */
+export type SyncListAnswer = { kind: 'read'; territories: SyncTerritory[] } | SyncFailure
 
 /** The port the dialogue synchronises through; it never throws for an answer of the server, only when that is gone. */
 export interface CmsSyncPort {
@@ -26,6 +36,12 @@ export interface CmsSyncPort {
    * @returns how it ended
    */
   read(id: number, year: number): Promise<SyncAnswer>
+  /**
+   * Read every territory as it stands in a year.
+   * @param year - the map's year
+   * @returns how it ended
+   */
+  readAll(year: number): Promise<SyncListAnswer>
   /**
    * Write on a territory.
    * @param id - its number
@@ -48,10 +64,35 @@ export function syncAnswerOf(status: number, body: unknown): SyncAnswer {
       ? { kind: 'read', territory: read.data }
       : { kind: 'refused', reason: 'the dev server answered a malformed territory' }
   }
+  return failureOf(status, body)
+}
+
+/**
+ * Why the dev server's answer is no reading.
+ * @param status - its HTTP status
+ * @param body - its JSON, or `null`
+ * @returns the failure
+ */
+function failureOf(status: number, body: unknown): SyncFailure {
   const failed = territoryAddedOf(status, body)
   return failed.kind === 'linked'
     ? { kind: 'refused', reason: `the dev server answered HTTP ${String(status)}` }
     : failed
+}
+
+/**
+ * Read the dev server's answer of every territory.
+ * @param status - its HTTP status
+ * @param body - its JSON, or `null`
+ * @returns how it ended — a 200 with no list in it is refused
+ */
+export function syncListAnswerOf(status: number, body: unknown): SyncListAnswer {
+  if (status !== 200) return failureOf(status, body)
+  const listed = (body as { territories?: unknown } | null)?.territories
+  const read = syncTerritoryListSchema.safeParse(listed)
+  return read.success
+    ? { kind: 'read', territories: read.data }
+    : { kind: 'refused', reason: 'the dev server answered a malformed list' }
 }
 
 /**
@@ -61,13 +102,15 @@ export function syncAnswerOf(status: number, body: unknown): SyncAnswer {
  * @returns the port
  */
 export function createCmsSyncClient(route: string, fetchFile: FetchLike): CmsSyncPort {
-  const send = async (path: string, init?: RequestInit): Promise<SyncAnswer> => {
+  const ask = async (path: string, init?: RequestInit): Promise<[number, unknown]> => {
     const response = await fetchFile(`${route}${path}`, init)
-    const body: unknown = await response.json().catch(() => null)
-    return syncAnswerOf(response.status, body)
+    return [response.status, await response.json().catch(() => null)]
   }
+  const send = async (path: string, init?: RequestInit): Promise<SyncAnswer> =>
+    syncAnswerOf(...(await ask(path, init)))
   return {
     read: (id, year) => send(`/${String(id)}/sync?year=${String(year)}`),
+    readAll: async (year) => syncListAnswerOf(...(await ask(`/sync?year=${String(year)}`))),
     write: (id, asked) =>
       send(`/${String(id)}/sync`, {
         method: 'POST',
