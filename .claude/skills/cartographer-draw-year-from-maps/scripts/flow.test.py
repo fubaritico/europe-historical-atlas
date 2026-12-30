@@ -28,7 +28,14 @@ class Flow(unittest.TestCase):
         self.work = tempfile.mkdtemp()
         flow.WORK = self.work
         self.prompts = []
-        flow.agent = lambda prompt, log: self.prompts.append(prompt) or 0
+        self.tools = []
+
+        def agent(prompt, log, tools=flow.AGENT_TOOLS):
+            self.prompts.append(prompt)
+            self.tools.append(tools)
+            return 0
+
+        flow.agent = agent
         self.prepared = []
         flow.prepare = lambda state: self.prepared.append(state['year'])
 
@@ -47,6 +54,27 @@ class Flow(unittest.TestCase):
             run('dessiner', '900')[1], {'box': 'dessiner', 'year': 900, 'ok': True, 'last': '474 territoires'}
         )
 
+    def test_an_agent_runs_under_its_own_session_agent_not_the_project_s_default_one(self):
+        command = flow.agent_command('read the maps')
+        self.assertEqual(command[:3], ['claude', '-p', 'read the maps'])
+        named = command[command.index('--agent') + 1]
+        declared = json.loads(command[command.index('--agents') + 1])
+        self.assertIn(named, declared)
+        self.assertNotIn('initialPrompt', declared[named])
+        self.assertNotEqual(named, 'coder')
+
+    def test_an_agent_does_not_read_the_local_settings_whose_hook_starts_a_work_session(self):
+        command = flow.agent_command('read the maps')
+        sources = command[command.index('--setting-sources') + 1].split(',')
+        # exactly these two: without `project` the guards of the project's hooks would not run either
+        self.assertEqual(sorted(sources), ['project', 'user'])
+
+    def test_an_agent_is_allowed_the_tools_named_for_its_box(self):
+        command = flow.agent_command('find maps', flow.SEARCH_TOOLS)
+        self.assertEqual(command[command.index('--allowedTools') + 1], flow.SEARCH_TOOLS)
+        default = flow.agent_command('read the maps')
+        self.assertNotIn('Web', default[default.index('--allowedTools') + 1])
+
     # variants
     def test_the_synthesis_only_asks_for_the_regions_not_written_yet(self):
         os.makedirs(f'{self.work}/900/synthese')
@@ -55,6 +83,7 @@ class Flow(unittest.TestCase):
         result = run('synthese', '900')[1]
         self.assertFalse(any('file name `nord`' in prompt for prompt in self.prompts))
         self.assertEqual(len(self.prompts), 4)
+        self.assertEqual(set(self.tools), {flow.AGENT_TOOLS})  # the synthesis reads filed maps: no web
         self.assertEqual(sorted(result['failed']), ['est', 'francs', 'orient', 'sud-ouest'])
         self.assertFalse(result['ok'])
 
@@ -65,6 +94,7 @@ class Flow(unittest.TestCase):
         self.assertEqual([run('chercher', '900')[1].get('round') for _ in range(3)], [1, 2, None])
         self.assertEqual(flow.load(900)['given_up'], ['maghreb'])
         self.assertEqual(len(self.prompts), 2)
+        self.assertEqual(self.tools, [flow.SEARCH_TOOLS] * 2)  # the search is the one box given the web
 
     def test_the_tree_puts_each_territory_under_its_suzerain_and_the_counties_on_one_line(self):
         sheets = [

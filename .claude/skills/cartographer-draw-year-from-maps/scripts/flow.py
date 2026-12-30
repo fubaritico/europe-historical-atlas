@@ -31,6 +31,15 @@ REGIONS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'a
 MAX_ROUNDS = 2
 YEAR_BOXES = ('dessiner', 'controler', 'dates', 'valider', 'sortir')
 AGENT_TOOLS = 'Read,Write,Edit,Bash,Glob,Grep'
+# The box that searches maps also needs the web: named here, since a box reads no permission from the local settings.
+SEARCH_TOOLS = AGENT_TOOLS + ',WebSearch,WebFetch'
+# The session agent of a box: its own, so that the project's default agent and its first prompt do not run.
+AGENT_NAME = 'map-flowchart-box'
+AGENT_ROLE = (
+    'You run one box of the flowchart that builds a map of a historical atlas, nobody at the keyboard. Do the work '
+    'your prompt gives, only that, and end with the result it asks for. Do not start a work session, do not read the '
+    'task board, do not message other sessions.'
+)
 
 
 def folder(year):
@@ -64,14 +73,30 @@ def another_round(state, gate):
     return True
 
 
-def agent(prompt, log):
+def agent_command(prompt, tools=AGENT_TOOLS):
+    """The command that runs one agent of the flowchart, allowed the tools named and no other.
+
+    Two things opened every box with a whole `/start-session` before its work (seen in the logs of the pass of 1000,
+    2026-12-30), and each needs its own remedy — both tried, one without the other still starts a session:
+
+    - the project's default agent, `coder`, whose `initialPrompt` is `/start-session coder`: the box runs under an agent
+      of its own, declared in the command;
+    - a `SessionStart` hook of the dev's local settings (`.claude/settings.local.json`) that gives `/start-session` as
+      the first message: the box reads the user's and the project's settings only, whose hooks (the guards) still run.
+    """
+    worker = {AGENT_NAME: {'description': 'One box of the map flowchart.', 'prompt': AGENT_ROLE}}
+    session = ['--agents', json.dumps(worker), '--agent', AGENT_NAME, '--setting-sources', 'user,project']
+    return ['claude', '-p', prompt, *session, '--allowedTools', tools]
+
+
+def agent(prompt, log, tools=AGENT_TOOLS):
     """Run a Claude agent to its end, nobody at the keyboard; its last message goes to the log.
 
     Returns its exit code. The prompt is ours and the command is the `claude` of the PATH n8n was started with.
     """
     with open(log, 'w', encoding='utf-8') as out:
         done = subprocess.run(  # noqa: S603
-            ['claude', '-p', prompt, '--allowedTools', AGENT_TOOLS],  # noqa: S607
+            agent_command(prompt, tools),
             cwd=REPO,
             stdin=subprocess.DEVNULL,
             stdout=out,
@@ -111,7 +136,7 @@ def chercher(state, _):
         'each one in the cartothèque with its sheet, and register it. Change nothing else. End with one line a map '
         'filed.'
     )
-    code = agent(prompt, f'{folder(state["year"])}/chercher-{state["rounds"]["chercher"]}.log')
+    code = agent(prompt, f'{folder(state["year"])}/chercher-{state["rounds"]["chercher"]}.log', SEARCH_TOOLS)
     return {'ok': code == 0, 'searched': missing, 'round': state['rounds']['chercher']}
 
 
